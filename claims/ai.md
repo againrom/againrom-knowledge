@@ -2466,7 +2466,7 @@ the dword count at `+0xbb4` read at `L00460` and tested for zero at `L01022`, ag
 | AI-FOLLOWRANGE-115 | `ord+0x70` is the escort range, it is a closed field, and it can never be 0 at the arm — but only the displacement forms are closed, and a save load is not one. | High / Medium | ● active | [EXP-0127](../experiments/EXP-0127-follow-pair/) |
 | AI-FOLLOWSET-116 | Three sites put an actor into an escort state, they are one shape, and two of them are literally one piece of source emitted twice. | High / Medium | ● active | [EXP-0127](../experiments/EXP-0127-follow-pair/) |
 | AI-FOLLOWAUTH-117 | The editor's own two names for these states are *Defend* and *Follow*, both authoring surfaces reach them, and the resolved script node is addressed by parameter TYPE rather than by index. | High / Medium | ● active | [EXP-0127](../experiments/EXP-0127-follow-pair/) |
-| AI-FOLLOWHEAL-118 | A defender carrying a spell book heals the unit it protects before it fights for it, and the spell is a hard-coded id 6. | High / Unknown | ● active | [EXP-0127](../experiments/EXP-0127-follow-pair/) |
+| AI-FOLLOWHEAL-118 | A defender carrying a spell book heals the unit it protects before it fights for it, and the spell is a hard-coded id 6. | High / Unknown | ● active (amended) | [EXP-0127](../experiments/EXP-0127-follow-pair/) |
 | AI-FOLLOWDEATH-119 | Nothing guards `ord+0x10`: the per-actor machine's only "my subject has died" test is on a different state and a different field. | High / Medium / Unknown | ● active | [EXP-0127](../experiments/EXP-0127-follow-pair/) |
 
 ### AI-DEFEND-111
@@ -2526,6 +2526,8 @@ Action opcode 6's sub-dispatch is on `Par0 − 1`, bound `L01125` comparing the 
 `L01056` reads the field at `+0x140` and `L01134` branches to `L01062` when it is zero, which picks `R0305(self, protected)` over `R0306`. `R0305` selects id **6** (`L01135` loads `0x6`) on two disjoint conditions: `self+0xa0 == 0` **and** `protected+0x94 < protected+0x96` (`L01136`…`L01137`), or `self+0xa0 < self+0x9c + 3` **and** `protected+0x94 < protected+0x96 >> 1` (`L01138`…`L01139`) — that is, at any damage when one term is clear and only below half health otherwise. It then looks the record up with `R0017(self+0x140, 6)` (`L01140`) and casts only if `record+0x0c <= self+0x9a` (`L01141` / the greater-than branch at `L01142`), setting `ord+0x60 = 1` and calling `R0018` (`L01143`/`L01144`) — `AI-STATE-011`'s arm `0xd`. Nothing cast falls straight through to `R0306` (`L01145`). `callto:R0305` = **1 hit / 1 owner / 0 orphan**, `L01146`: this wrapper exists for the defend arm and for nothing else. The follow arm never reaches it (`AI-FOLLOW-112`)
 
 **Confidence.** High for the control flow and the id (the routine is 47 instructions read whole and every cited encoding re-reads; the two conditions are separated by `L01147 JNZ L01138`, a `rel8`). **Unknown** what spell 6 *is* — the id is taken from the instruction, not resolved against a spell table, and `+0x9a`/`+0x9c`/`+0xa0` are read as cost-side operands rather than identified
+
+**Amended.** `AI-965`: the record returned by the lookup at `L01140` is not tested for zero before `L18495` (the whole routine decodes to 59 instructions to `ret 8`, against the 47 counted here; not reconciled). `AI-968`: `+0xa0` is the side-percentage floor of `HERO-MP-006` and `UNIT-DERIVE-003`, not an unidentified cost-side operand.
 
 ### AI-FOLLOWDEATH-119
 
@@ -10583,7 +10585,7 @@ pass.
 | AI-786 | `R0394` draws one kept unit; a unit of the caster's own Player, caster mana full, gets an affordable non-Heal Defensive spell drawn with equal weight up to the modulus, if its Effects bit is clear; an empty draw can cast Slow. | High / Medium | ● active (branch candidate, amended) | [EXP-0643](../experiments/EXP-0643-rom1-mage-support/EXP-0643.md) |
 | AI-787 | `R0018` searches for a target only when passed none; of its 13 sites only the state-0xd re-issue `L14884` can pass a null target with a Defensive spell, so its ally search is not shown reachable. | Medium | ● active (branch candidate) | [EXP-0643](../experiments/EXP-0643-rom1-mage-support/EXP-0643.md) |
 | AI-788 | Of 28 spell rows the 17 non-Defensive go at enemies (Slow also at an own unit); Heal at the caster and units the diplomacy filter keeps (which Players: Medium); the other 10 Defensive rows at own-Player units, 4 also at the caster by slot. | High / Medium | ● active (branch candidate, amended) | [EXP-0643](../experiments/EXP-0643-rom1-mage-support/EXP-0643.md) |
-| AI-789 | `R0015` and `R0305` cast only spell id 6, Heal: `R0015` at itself or the first listed unit below maximum health with word `+0x98` nonzero, not the most damaged; `R0305` at the protected unit. | High / Medium | ● active (branch candidate) | [EXP-0643](../experiments/EXP-0643-rom1-mage-support/EXP-0643.md) |
+| AI-789 | `R0015` and `R0305` cast only spell id 6, Heal: `R0015` at itself or the first listed unit below maximum health with word `+0x98` nonzero, not the most damaged; `R0305` at the protected unit. | High / Medium | ● active (branch candidate, amended) | [EXP-0643](../experiments/EXP-0643-rom1-mage-support/EXP-0643.md) |
 
 ### AI-784
 
@@ -10758,7 +10760,7 @@ from the EN rows of `data-en.tsv`; the RU rows were compared only for the Defens
 **Unknown.** In the original, a Bee and an Ogre in combat: record whether either starts its slot
 cast.
 
-**Amended.** `AI-800`: the Heal and buff list of `R0113`, built by `R0020` with no identity test, can hold the caster (Medium that the caster's cell passes `R0034` and `R0035`).
+**Amended.** `AI-800`: the Heal and buff list of `R0113`, built by `R0020` with no identity test, can hold the caster (Medium that the caster's cell passes `R0034` and `R0035`). `AI-966`: the Heal routes also include the caster arm of `R0209` (no installed class slot holds id 6), the two Heal arms of `R0394` and the unreached segment `L14677`.
 
 ### AI-789
 
@@ -10779,6 +10781,8 @@ word `+0x98` nonzero, and spell id 6 is Heal. `AI-FOLLOWHEAL-118`: its spell id 
 
 **Unknown.** In the original, a participant's mage holding Heal beside two damaged units of its
 Player at different health: record which one `ord+0x28` names.
+
+**Amended.** `AI-965`: the record returned by the lookup at `L01140` in `R0305` is not tested for zero before `L18495`; the cast "at the protected unit" needs a record for id 6 in the book.
 ## What the computer's cast chain counts on the cells of an area spell
 
 Evidence is a static read of committed listings of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`, identical on the EN and RU installs) under `experiments/EXP-0649-rom1-magic-five/evidence/nav/`; no process was run. The chain is the one `MAGIC-237`, `AI-785`, `AI-786` and `AI-788` describe: slot draw `R0009`, arm table `R0209`, order writer `R0018`, heal `R0113`, `R0015`, defensive tail `R0394`, `R0305` and the Mind-gated draw `R0393`.
@@ -10984,6 +10988,136 @@ Listings `evidence/nav/p1/q7-blow-R0246.txt`, `evidence/nav/p3/q7-blow-caller-R0
 **Amended.** By `AI-869`: a whole-image `disp:0x40` census was run; the direct-call closure of `R0265` to depth 8 and the three callers above it hold no other store. Indirect calls and copies stay unread.
 
 **Unknown.** Settle with the original: a melee unit against a high-defence victim; on a blow that leaves the victim's health unchanged, record victim `+0x40` before and after.
+## First-game heal decisions and their mana tests
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-962 | In the EN image 18 rel32 sites call the spell-record lookup `R0017` and no virtual-address dword names it; the AI-run Heal deciders are `R0113`, `R0015`, `R0305`, the `R0394` tail and the unreached `L14677` and slot arm. | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
+| AI-963 | The computer mage's Heal decision `R0113` tests mana once, `cmp word ptr [actor+0x9a], 0xa` then `jle` to its return: it goes on only with signed 16-bit mana above the constant 10. | High | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
+| AI-964 | The participant heal arm `R0015` returns on mana word 0 and on mana not above the floor word `actor+0xa0` (sign-extended 16-bit `cmp`, `jle`); it compares no spell cost. | High | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
+| AI-965 | The escort healer `R0305` casts when the record's cost word is not above the mana word (signed 16-bit, `jg` skips); the floor word picks any-damage (floor 0) or below-half-health, and its lookup result has no null test. | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
+| AI-966 | Other Heal-capable bodies hold no mana compare before the cast (`R0394` arms; slot caster arm of `R0209` per `MAGIC-237`) or one cost compare (`L14677`); no class slot holds Heal; `L14677` has no caller (Medium). | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
+| AI-967 | No two Heal paths share a mana-test routine: `R0113`, `R0015` and `R0305` each hold their compare inline with three different operands; the one shared mana test is the cast admission after `R0018`. | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
+| AI-968 | The floor word `actor+0xa0` is a percentage of maximum mana set by `Player+0x58` (constructor default 95, command-written); no roster record field was found reaching it (Medium), and `R0113` reads neither. | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
+| AI-969 | With no Heal in its book `R0113` and `R0015` return without a cast or buff; `R0305` reads the cost word of a null record when the protected unit is damaged (`L14677`, unreached, the same); a fault is Unknown. | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
+
+### AI-962
+
+Population. The EN `rom.exe`; the RU `ROM.EXE` is the same image (SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` for both, `evidence/images.tsv`), so it is not a second witness. `census.py` sweeps `.text` linearly (554587 instructions, Capstone 5.0.7, `evidence/p2`) and lists every rel32 `call` or `jmp` whose target is `R0017`, with the five preceding instructions; `probe.py` lists every dword equal to `R0017`, `R0138`, `R0305` or `R0209` in every section (`evidence/p7`: none). The dword scan searches the virtual-address value only, at every byte offset; it has no relative-form search, and `L14677` is not among its four targets (the negative for `L14677` is `AI-570` and `AI-925`). Counts: `evidence/derived/counts.tsv`; sites: `evidence/derived/lookup-sites.tsv`.
+
+The lookup returns zero when the id is not below the book's count or the element is null, else the record (`evidence/derived/lookup-returns.tsv`).
+
+The 18 sites, by the routine the address lies in (entry addresses from `AI-784`, `AI-610`, `AI-620`):
+- `L18496` in `R0113` and `L18497` in `R0015`, `push 6`.
+- `L01140`, `L18498` in `R0305`, id in `edi` (6 by `L01135`).
+- `L18499`, `L18500` in `R0394`, `push 6`; `L18501` in the same routine, ids 1 to 28 (`AI-786`).
+- `L18502` in the segment `L14677`, id 6 or `0x12` (`AI-570`).
+- `L05151` in the slot cast table `R0209`, id from its argument (`MAGIC-237`).
+- `L18503`, `L18504`, `L18505`, `L18506`, `L18507` in `R1048`, no caller (`AI-620`); `L05136` in `R0393`, byte-0 spells only (`MAGIC-AI-012`).
+- Outside the AI module: `L16967` (manual cast setters, `AI-610`), `L18508` (constant `0xd`), `L08856` (the `teachSpell` arm that learns a spell, `HERO-EFFECT-019`).
+
+Routes into the deciders, from `AI-784` (rel32 and dword census of 14 entries) and `AI-FOLLOWHEAL-118`: a group member with `ord+0x20` null and `[actor+0x14]+0x28` nonzero and `actor+0x4c` mask 4 set takes `R0113`; with `+0x28` zero, a human owner's unit, it takes `R0015` (`MAGIC-320`, `AI-789`); a member with a book whose protected unit is within `ord+0x70` takes `R0305` from `R0138` (one site `L01146`, window `evidence/p1/listings/w-R0138.txt`, 96 instructions). A computer-owned unit without mask 4 reaches neither group-arm decider (Medium; read at the order-5 arm, not at the other sites).
+
+**Amends.** `MAGIC-221`: it places the call at `L05151` among 10 image-wide callers of the lookup by `EnumRefs`; the linear sweep here lists 18 sites in 11 routines (`L16967`, `L18508`, `L08856`, `R0305`, `L14677`, `R0209`, `R0015`, `R0113`, `R1048`, `R0393`, `R0394`). The two counts are different instruments and the difference of 10 against 11 routines is not explained (Unknown).
+
+**Confidence.** High for the 18 rel32 sites that the linear sweep of `.text` decodes (554587 instructions; the byte-offset census of `AI-784` reports 554722 instruction starts and the two counts are not reconciled) and for the absence of the virtual-address dword of the four targets in any section. No relative-form dword, no register-form call and no computed jump was searched (`AI-784` counts 7053 indirect calls). Medium that these are all the AI-run Heal deciders: the script cast wrappers `R1137` and `R1138` are not read here (`AI-610`), and `L14677` is unreached only by the scans of `AI-570` and `AI-925`. `MAGIC-221` counts 10 callers by `EnumRefs`; the 18 sites lie in 11 routines.
+
+**Unknown.** In the original, a breakpoint on `R0017` over a mission with computer-owned mages, escorts and a human participant records which call sites run; the set shows whether any site outside this list casts Heal.
+
+### AI-963
+
+`R0113` is read whole in the committed listing `experiments/EXP-0386-engagement-under-occupancy/evidence/nowinner-mage-R0113-body.txt` (120 lines). Its tests, in order (`evidence/derived/mana-tests.tsv`): the book dword `+0x140` zero test and `je` to the return (`L18509`, `L17507`); `cmp word ptr [edi + 0x9a], 0xa` (`L15294`) then `jle L18510`, the return (`L18511`); the lookup of id 6 (`L18496`), `test eax, eax` and `je` to the return (`L18512`, `L17509`).
+
+Operands. Left: the mana word at `actor+0x9a`, 16 bits, compared as signed (`jle`). Right: the immediate 10. The body has one mana operand: no `+0x9c`, no `+0xa0`, no record `+0xc` load. A mana of 10 or below returns; the lowest passing mana is 11. Heal's cost is 5 in the EN catalogue (`evidence` of `EXP-0643`, `spell-census.tsv`), so the compare does not cost-check the cast; the refusal for cost above mana is the cast admission (`AI-967`).
+
+The routine heals the caster when its health word differs from its maximum, else the first kept unit below maximum within Heal's range, else it calls the buff tail (`AI-785`, `AI-786`). No setting is read: the diplomacy filter `R0021` selects which Players' units are kept (`AI-785`, Medium).
+
+The same compare is read in `AI-785` (step 1, "mana word `+0x9a` not above 10", `L15294`) and `MAGIC-340` ("`R0113` mana above 10"). This card restates it with the operand width, the signedness and the jump, and adds the order of the tests.
+
+**Confidence.** High for the body and the compare. Callers are those of `AI-784`.
+
+### AI-964
+
+`R0015` is read whole in `experiments/EXP-0547-sighting-response/evidence/listings/b08-heal-ai.txt` (145 lines). Rows of `evidence/derived/mana-tests.tsv`: `cmp dword ptr [eax + 0x140], 0` and `je L00052` (`L18513`, `L00054`); `movsx edx, word ptr [ecx + 0x9a]`, `test edx, edx`, `je L00052` (`L18514`, `L18515`, `L00055`); `movsx ecx, word ptr [eax + 0x9a]`, `movsx eax, word ptr [edx + 0xa0]`, `cmp ecx, eax`, `jle L00052` (`L18516`, `L03908`, `L03909`, `L00056`); the lookup of id 6 and a null test (`L18497`, `L18517`, `L00057`).
+
+Operands. Both words are sign-extended 16-bit values; the left is the mana word, the right is the floor word `actor+0xa0`. The branch `jle` returns when mana is at most the floor, so equality does not pass. A mana of zero returns first. No spell cost is read in the body. The return at `L00052` stores pending 0 (`MAGIC-320`).
+
+Callers: eight rel32 sites (`AI-784`); the four read for the guard (`L00051`, `L00078`, `L00079`, `L00080`) take `R0015` when `[actor+0x14]+0x28` is zero. The sites `L00077`, `L14881`, `L14882` and `L14883` were not read for the guard (`MAGIC-320`: the last "is not read"). The floor value is `AI-968`. This agrees with `MAGIC-320`, `AI-789` and `TOWN-AUTOHEAL-458`.
+
+The same compare is read in `MAGIC-320` (mana word not above `+0xa0`, `L00056`) and `MAGIC-340` ("mana nonzero and above the word `+0xa0`"); `HERO-MP-006` reads `L03908` and `L03909`. This card restates it with the widths, the signedness and the jump.
+
+**Confidence.** High for the body.
+
+### AI-965
+
+`R0305` is decoded whole (`evidence/p1/listings/w-R0305.txt`, 59 instructions, ends at `ret 8`). Rows: `evidence/derived/mana-tests.tsv`.
+
+- Floor test: `mov ax, word ptr [esi + 0xa0]`, `test ax, ax`, `jne L01138` (`L01136`, `L18518`, `L01147`).
+- Floor word zero: `cmp cx, word ptr [eax + 0x96]` of the protected unit's health word `+0x94` against its maximum, `jge` skips (`L18519`, `L01137`); otherwise `edi` = 6 (`L01135`). A signed 16-bit compare: any damage.
+- Floor word nonzero: `movsx edx, word ptr [esi + 0x9c]`, `add edx, 3`, `movsx eax, ax`, `cmp eax, edx`, `jge` skips (`L18520`..`L18521`); then `sar cx, 1` of the maximum, `cmp word ptr [eax + 0x94], cx`, `jge` skips (`L18522`..`L01139`): health below half the maximum, signed. Skipping when the floor is at least maximum mana plus 3 cannot happen for a percentage up to 100.
+- Cost test: the lookup of `edi` (`L01140`), `mov dx, word ptr [eax + 0xc]` (`L18495`), `cmp dx, word ptr [esi + 0x9a]` (`L01141`), `jg L18035` skips (`L01142`): the cast proceeds when the record's cost word is at most the mana word, signed 16-bit. The floor is not compared with mana here. `MAGIC-340` reads the same compare ("`R0305` spell cost `+0xc` against mana `+0x9a` (`L01141`)"); this card adds the widths, the signedness, the jump and the floor test.
+- There is no test of the lookup result between `L01140` and `L18495`.
+
+The caller `R0138` (window `evidence/p1/listings/w-R0138.txt`; rows `evidence/derived/escort-caller.tsv`) takes `R0305` at `L01146` when `mov eax, dword ptr [esi + 0x140]`, `test eax, eax`, `je L01062` (`L01056`, `L18523`, `L01134`) finds a book, after the distance test `cmp al, cl`, `jbe L01056` (`L01055`, `L01057`); without a book it takes the cover routine `R0306`. No test of Heal in the book and none of `Player+0x28` lies in the caller. This restates `AI-FOLLOWHEAL-118` (the same two disjoint health conditions, id 6 and the cost-against-mana cast) with widths, signedness and branches, and `AI-810`, `AI-812` and `AI-DEFEND-111` for the caller and the cover fall-through. `AI-FOLLOWHEAL-118` counts 47 instructions read whole; this window decodes 59 to `ret 8` (`L18402`). The two counts are not reconciled; the older text gives mnemonics from an annotated excerpt (Unknown which instructions the 47 are).
+
+**Amends.** `AI-FOLLOWHEAL-118`, `AI-789`: the record returned by the lookup at `L01140` is not tested for zero before `L18495`; `AI-FOLLOWHEAL-118` states the cast as "only if `record+0x0c <= self+0x9a`" and `AI-789` as a cast "at the protected unit", and neither records that the lookup result may be null.
+
+**Confidence.** High for the listing and the compares. Medium for the null-record consequence: the lookup returns zero when the id is not below the book's count or the element is zero (`lookup-returns.tsv`; `MAGIC-BOOK-002` says the book grows with -1 fill, and that return was not read), so for those two cases the load at `L18495` reads the address `0xc`; whether the original faults there is not shown (`AI-969`).
+
+**Unknown.** In the original, an escort group whose protected unit is damaged and whose member holds a book without Heal (for example a slot class of `AI-966`, if it holds a book): record whether the process faults at `L18495`.
+
+### AI-966
+
+- `R0394` Heal arms (`experiments/EXP-0549-route-refusal-and-hit/evidence/listings/r06-fn-R0394.txt`, rows in `evidence/derived/mana-tests.tsv`): the caster arm `cmp ax, word ptr [ebx + 0x96]`, `je` skip, lookup of id 6, `call R0018` (`L18524`..`L17519`); the drawn-unit arm `L18525`..`L17525`. Neither arm reads a mana word. The mana compares in the routine are `cmp ax, word ptr [ebx + 0x9c]` (`L15293`, mana against maximum mana) and the cost compare `cmp cx, word ptr [ebx + 0x9a]` (`L17528`, `jg` skips); both follow the two Heal arms and gate the buff draw (`AI-786`, `MAGIC-340`; rows in `evidence/derived/mana-tests.tsv`). The routine is entered from `R0113` only (`AI-786`), after that routine's mana-above-10 test (`AI-963`); the caster arm is unreachable there and the drawn-unit arm needs health above maximum (`AI-786`, Medium).
+- Slot caster arm of `R0209` lists id 6 among nine ids aimed at the caster (`MAGIC-237`); the arm reads no mana word (read in `MAGIC-237`, not decoded here: this experiment decoded no window of `R0209`). The EN class catalogue `spell-census.tsv` (`EXP-0643`) names the classes that hold each id in a slot column: none holds id 6 (twelve classes, ids 1, 9, 11, 15, 17, 18, 20, 23, 24, 26, 27, 28). RU class rows were not compared (Medium).
+- The segment `L14677` (`evidence/p5/listings/w-L14677.txt`, 162 instructions) takes id 6 when `movsx ecx, word ptr [ecx + 0x94]` is below twice `movsx edx, word ptr [ecx + 0x96]` (`shl edx, 1`, `cmp ecx, edx`, `jge`; `L18526`..`L18527`), else id `0x12` when the mana and maximum words are equal (`L18528`..`L15386`); after the lookup (no null test, `L18502`) `cmp cx, word ptr [esi + 0x9a]`, `jg L18171` skips when the cost is above mana (`L18529`, `L15397`). It has no direct or dword caller (`AI-570`, `AI-925`). `AI-570` reads the same body at 163 instructions and `AI-619` the cost compare at `L15397`; this window decodes 162 instructions to `ret 8` (`L15032`). The two counts are not reconciled (Unknown). `AI-529` summarises the body as storing pending 0 only, which `AI-570` already amends.
+
+**Amends.** `AI-788`: its Heal routes list `R0113`, `R0015` and `R0305`; the caster arm of `R0209`, the two Heal arms of `R0394` and `L14677` also hold a Heal cast, none reached for an installed class or caller.
+
+**Confidence.** High for the bodies decoded or listed here (the `R0394` arms and compares, `L14677`); the slot caster arm rests on `MAGIC-237`. Medium for the reach of each: the class rows are the EN catalogue, the slot draw `AI-341` is per-class data, and `L14677` rests on scans (`AI-570`).
+
+### AI-967
+
+Calls inside the three bodies that carry a mana compare (from the listings cited in `AI-963`, `AI-964`, `AI-965`):
+- `R0113`: `R0017`, `R0018`, `R0019`, `R0020`, `R0021`, `R0394`.
+- `R0015`: `R0017`, `R0018`, `R0019`, `R0020`, `R0021` and the list iterators `R0027`, `R0028`, `R0029`.
+- `R0305`: `R0017` twice, `R0018`, `R0306`.
+- `L14677` (`evidence/p5/calls.tsv`): `R0017`, `R0040`, `R0019`, `R0045`, `R0306`; no call to `R0018`.
+
+No call passes a mana word or a cost: the compares are instructions inside each body, with three operand sets: the constant 10 (`AI-963`), the floor word (`AI-964`) and the record's cost word (`AI-965`). `R0305` and `L14677` repeat the cost compare, each with its own instructions. No routine is shared for the test.
+
+All paths except `L14677` end in `R0018`, which stores pending kind 8 (`MAGIC-320`); `L14677` stores progress 2 and `actor+0x54` = 0xd itself (`AI-570`) and has no caller. The executor then runs the cast admission for the `R0018` paths, which refuses a mage caster when the cost is above its mana and otherwise subtracts it (`MAGIC-310`, `MAGIC-340`, `MAGIC-CADENCE-127`). That admission test is the same code for those paths; whether the admission `R0268` runs for the `L14677` action is not read in this experiment.
+
+**Confidence.** High that the three read bodies hold the compare inline; the iterators `R0027`, `R0028`, `R0029`, the cover routine `R0306`, `R0021`, `R0045`, `R0020`, `R0019` and `R0040` are not read here (`MAGIC-320` leaves the iterators Unknown), so Medium for the whole claim: a mana test hidden in one of them is not excluded.
+
+### AI-968
+
+The floor word `actor+0xa0` is written by the unit derive `R0836` as `[actor+0x14]+0x58` times maximum mana `+0x9c`, divided by 100, and by the hero derive arm as the same product (`UNIT-DERIVE-003`, `HERO-MP-006`, `L03906`..`L03907`); `Player+0x58` is 95 in the Player constructor (`SAV-666`, Medium) and is written by command `0x46` parameter 3 (`SAV-726`). Saved human protagonist Players hold 0 (77 records) or 50 (19 records) and 312 records hold 95 (`SAV-666`). The Autohealing option sends modes 0, 1, 2 as 100, 50, 0 (`TOWN-AUTOHEAL-458`).
+
+Census `evidence/p3` (`census.py`, `.text` addresses `L17286`..`L07036`; 261 hits outside the zone are counted in `evidence/p3/text.tsv`, not listed; register-base operand `[reg + 0xa0]`): nine 16-bit sites (`evidence/derived/a0-and-slot50-sites.tsv`): stores at `L18530` (constructor, from `+0x9c`), `L18531` (the unit parameter streamer, `+0x9a` after `+0x9a` := `+0x9c`, window `evidence/p6/listings/w-L18532.txt`), `L12588` and `L12589` (unit derive), `L03907` and `L18533` (hero derive); loads at `L08890` (the unit serializer, window `w-L18534.txt`), `L01136` and `L03908`. Only `R0015` and `R0305` read the word for a heal. 31 call sites through `[reg + 0x50]` lie in the same range (derive callers among them; `L08234` and `L04444` read, `evidence/p6`). Ten dword-width `+0xa0` operands in the zone (one store, `L18535`, nine loads, `evidence/derived/a0-and-slot50-sites.tsv`) and seven `[esp + 0xa0]` rows were not read; they may belong to another structure. A store through a base the regex does not match is also outside the census.
+
+So the floor is a side setting; the value for a given unit is the Player's `+0x58` at the last derive, and no map-start or save-load path was read. The type-5 record fields of `formats/alm/placements.md` (colour, control word, a scalar of Unknown effect, name and relations; `ALM-GRP-020`) and the writer sweep of `SAV-666` (`L13163..L06644`, 15 accesses) and `SAV-726` (command `0x46`) show no field of the roster record reaching `Player+0x58`. `ALM-GRP-020` places the roster record in the map's own record; no loader that copies a `CPlayer` field into a session Player `+0x58` was searched (Medium). The roster scalar has an Unknown effect. `R0113` reads `Player+0x28` through its callers and no `+0xa0`, so for the AI-run mage no side percentage enters the mana test. The floor is the constructor default of 95 percent of maximum mana after a derive when the Player is unchanged from its constructor (`SAV-666`, Medium); saved human protagonist Players hold 0 or 50 (`SAV-666`), and the participant arm runs for `Player+0x28` zero, the human side. Between the spawn streamer and a derive the floor equals maximum mana, unscaled. Sites that run a derive for a unit placed by a map were not read.
+
+**Amends.** `MAGIC-320`, `MAGIC-340`, `AI-FOLLOWHEAL-118`: `+0xa0` is the side-percentage floor of `HERO-MP-006` and `UNIT-DERIVE-003`; this card lists the readers in the zone (`R0015`, `R0305`, the unit serializer).
+
+**Confidence.** High for the sites and arithmetic in this range (`HERO-MP-006` is the older sweep of the whole image). Medium for the absence of another writer and for the default: `SAV-726` narrows the producer surface and does not close it, and the population searched is the one named above.
+
+**Unknown.** In the original, a map unit of a computer Player with maximum mana above 1 and a Heal book, loaded from an installed map: record `actor+0xa0` after load, with a watch on `Player+0x58`.
+
+### AI-969
+
+- `R0113`: the lookup returns null, `test eax, eax` and `je L18510` leave through the same return as a missing book or mana at most 10 (`L18512`, `L17509`); the buff tail `R0394` is not tried (`AI-785`).
+- `R0015`: `cmp dword ptr [ebp - 4], 0`, `je L00052` leaves through the return that stores pending 0 (`L18517`, `L00057`; `MAGIC-320`).
+- `R0305`: no test of the record; the caller `R0138` tests only the book dword. With the protected unit undamaged `edi` stays 0 and the routine goes to the cover routine without a lookup (`L18536`, `L18537`, `L18035`). With damage and no Heal, `mov dx, word ptr [eax + 0xc]` reads through zero (`L18495`).
+- `L14677`: the same pattern, `mov cx, word ptr [edx + 0xc]` after the lookup stored in `ord+0x30` (`L18538`..`L18539`); no caller.
+- `R0394`: a null record sends the caster arm to the unit draw (`L18540`, `L18541`), the drawn-unit arm to the mana test (`L18542`, `L18543`).
+
+Units with a book and no Heal at id 6: not enumerated. The twelve slot classes have no Heal in a slot column (`AI-966`, EN catalogue) and manaMax 0 (`AI-788`); whether they hold a book and enter the defend state is Unknown. Any unit whose book lacks id 6 is in the set: the caller `R0138` tests only the book dword, and `MAGIC-BOOK-002` records no enumerated route of the book allocator `R0842`. The null return of the lookup was read for two cases only, an id not below the count and a zero element (`evidence/derived/lookup-returns.tsv`).
+
+**Confidence.** High for the first, second and fifth rows (read in listings). Medium for the null reads: the listing shows no guard, the effect of a read at address `0xc` was not observed, and whether a unit with a book and no Heal is ever in the defend state is not read.
+
+**Unknown.** As `AI-965`: an escort group of a slot-class creature protecting a damaged unit, one pass, recording whether the process faults and what `ord+8` holds.
+
 ## Spell choice: area registration, the Heal list caster and the class slot
 
 | ID | Claim | Confidence | Status | Evidence |

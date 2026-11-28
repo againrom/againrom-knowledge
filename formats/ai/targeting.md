@@ -262,3 +262,9 @@ The group arms assign each member the lowest-scoring candidate of that list by t
 Spell-choice and cast-entry reads: AI-922, AI-923, AI-924, AI-925, AI-926, AI-927.
 
 Withdrawal and retreat reads: the callee `R1362` (body unread) has no direct caller outside the occupy `R0458` (AI-942, Medium; a computed call is not excluded); within the routines read (AI-947, AI-950, Medium) 38 decoded routines that load the scratch record store neither occupant slot through the scratch base (AI-947) and the release `R0057` clears one (AI-950); the capped tails store nothing there (AI-949); the retreat tail's direct callees load no spell id in their own bodies (AI-948, Medium; the closure below the callees and the ordinary cast pick stay as AI-816 states, and the direct callee `R0009` calls the cast table); the occupy calls the recompute that sets plane bit 5 (AI-943, AI-944); a corpse that is not torn down and is alone in the retreat square gives a zero positive-HP count, and whether this occurs in play is Unknown (AI-945), and the list count byte does not wrap for a radius byte of 7 or less (AI-946).
+
+## Heal targets and the mana gate before them (first game)
+
+The mage support arm reaches its Heal targets only past a mana-above-10 test (AI-963); the participant arm only past the floor-word test (AI-964); the defender's heal targets the protected unit past the cost test (AI-965). Which arm a unit takes and the routines that hold a Heal cast without a live route are AI-962 and AI-966; the route list is AI-788. A book with no Heal ends the first two arms and leaves the defender's heal reading a null record when the protected unit is damaged (AI-969).
+
+Heal decision claims for this machine: AI-962, AI-963, AI-964, AI-965, AI-966, AI-967, AI-968, AI-969; the routes they extend were first listed in AI-788. The table is on [behavior.md](behavior.md).

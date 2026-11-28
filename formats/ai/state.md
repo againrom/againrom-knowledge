@@ -198,3 +198,9 @@ AI-449's map-admission clause is superseded; its constructor facts stand.
 Spell-choice and cast-entry reads: AI-922, AI-923, AI-924, AI-925, AI-926, AI-927.
 
 Withdrawal and retreat reads: the cell record's write-back callee and recompute (AI-942, AI-943, AI-944); within the routines read (AI-947, AI-950, Medium) the occupy sets and the release `R0057` clears the occupant slots (AI-947, AI-949, AI-950); the retreat tail's callees load no spell id in their own bodies (AI-948, Medium); the closure below the callees and the ordinary cast pick stay as AI-816 states, and the direct callee `R0009` calls the cast table; the corpse and count bounds of the flee helper (AI-945, AI-946; whether a corpse alone occurs in play is Unknown).
+
+## Heal cast entries in the command states (first game)
+
+The Heal cast entries reached from the command states are censused by their lookup of the spell record (AI-962); the segment `L14677` and the two Heal arms of the buff tail are listed with their reach in AI-966.
+
+Heal decision claims for this machine: AI-962, AI-963, AI-964, AI-965, AI-966, AI-967, AI-968, AI-969; the routes they extend were first listed in AI-788. The table is on [behavior.md](behavior.md).

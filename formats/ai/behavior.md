@@ -528,3 +528,18 @@ Of the routines that load the scratch record, 38 were decoded and none stores an
 Plane bit 5 of a cell is set by the recompute `R0453` for a cell whose record exists (AI-943), and the occupy `R0458` calls it after each slot write-back (AI-944, Medium).
 
 Spell-choice and cast-entry reads: AI-922, AI-923, AI-924, AI-925, AI-926, AI-927.
+
+## Heal decision paths and their mana tests (first game)
+
+The EN image has 18 call sites of the spell-record lookup; no dword names it. The routines that look up Heal (id 6) and decide a cast are in the table; the three read bodies each hold their own mana compare, and none of the three bodies passes a mana word to a callee read here (AI-967, Medium; AI-962). The EN and RU executables are one image. The cast admission after the cast install refuses a mage caster whose mana is below the cost and subtracts the cost (AI-967).
+
+| Path | Routine | Reached for | Mana test before the cast | No Heal in the book |
+|---|---|---|---|---|
+| Computer mage, self or first kept damaged unit | `R0113` | a member with `ord+0x20` null (no engage target), `Player+0x28` nonzero, actor mask 4 | signed 16-bit mana above the constant 10; no cost compare, no floor (AI-963) | returns, no buff tail (AI-969) |
+| Participant's unit, self or first kept damaged unit | `R0015` | a member with `ord+0x20` null (no engage target), `Player+0x28` zero | mana not 0 and above the floor word `actor+0xa0`, signed, equality fails; no cost compare (AI-964) | returns with pending 0 (AI-969) |
+| Defender with a book, protected unit | `R0305` | defend state, protected unit within reach of `R0138` | record cost at most mana, signed 16-bit; the floor word picks any damage (floor 0) or below half health (AI-965) | no null test of the record (AI-965, AI-969; Medium) |
+| Buff tail Heal arms | `R0394` | after the `R0113` mana test | none before the cast; the buff draw after it tests mana (AI-966) | skipped (AI-969) |
+| Slot cast, caster arm | `R0209` | engage slot draw | none (read in MAGIC-237, not decoded in AI-966); no installed class holds Heal in a slot (AI-966, Medium) | a null lookup writes nothing (MAGIC-221) |
+| Segment with no caller | `L14677` | none found | record cost at most mana (AI-966, Medium) | no null test (AI-969, Medium) |
+
+The floor word `actor+0xa0` is the side's percentage `Player+0x58` of maximum mana, set by the derive; the constructor default is 95 (AI-968, SAV-666; Medium) and saved human protagonist Players hold 0 or 50 (SAV-666). No roster record field was found reaching it and the floor word is not a map or group record field (AI-968; Medium, the population searched is named there). A computer-owned unit without actor mask 4 reaches neither group-arm decider (AI-962, Medium).

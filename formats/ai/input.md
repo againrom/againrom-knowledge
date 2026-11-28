@@ -298,3 +298,5 @@ separate boundaries. — AI-SPELLITEM-290
 An explicit Retreat order whose flee walk is refused is followed by a strike on a hostile at reach when the in-position gate passes, not by flight (Medium: composed from listings; the gate tests facing and reach, AI-865; the stand-down of Move state 1 belongs to the Wimpy case, AI-929). — AI-798
 
 A refused reacquisition of an AI-owned unit leaves the target pointer and runs an idle turn (AI-864) whose turn routine stores no order, route or position field in the window read (AI-884; Medium for the call as a whole, AI-395).
+
+Heal decision claims for this machine: AI-962, AI-963, AI-964, AI-965, AI-966, AI-967, AI-968, AI-969; the routes they extend were first listed in AI-788. The table is on [behavior.md](behavior.md).

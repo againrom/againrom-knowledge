@@ -204,3 +204,9 @@ The area-object registration only appends a node and the area pass drives each l
 Spell-choice and cast-entry reads: AI-922, AI-923, AI-924, AI-925, AI-926, AI-927.
 
 Plane bit 5 of a cell is set by the cell-record recompute, which the occupy calls after each slot write-back (AI-943, AI-944).
+
+## Heal mana tests are not policy thresholds (first game)
+
+`R0113` reads no policy field in its body (AI-963); the policy fields were not searched for the other Heal bodies. The participant arm compares mana with the floor word (AI-964; its targets are in AI-789); the lookup sites of the Heal record and the routines without a live route are AI-962 and AI-966.
+
+Heal decision claims for this machine: AI-962, AI-963, AI-964, AI-965, AI-966, AI-967, AI-968, AI-969; the routes they extend were first listed in AI-788. The table is on [behavior.md](behavior.md).

@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5583. Observation: 143. Static analysis: 4693. Mixed: 747.
+Claims labelled: 5591. Observation: 143. Static analysis: 4701. Mixed: 747.
 
 ## Ledger ai
 
@@ -222,7 +222,7 @@ Claims labelled: 5583. Observation: 143. Static analysis: 4693. Mixed: 747.
 | AI-FOLLOWRANGE-115 | static analysis | ● active |
 | AI-FOLLOWSET-116 | static analysis | ● active |
 | AI-FOLLOWAUTH-117 | static analysis | ● active |
-| AI-FOLLOWHEAL-118 | static analysis | ● active |
+| AI-FOLLOWHEAL-118 | static analysis | ● active (amended) |
 | AI-FOLLOWDEATH-119 | static analysis | ● active |
 | AI-SCRIPTATTACK-120 | static analysis | ● active (amended, superseded) |
 | AI-MINIMAP-156 | static analysis | ● active (amended, partially retracted) |
@@ -564,7 +564,7 @@ Claims labelled: 5583. Observation: 143. Static analysis: 4693. Mixed: 747.
 | AI-786 | static analysis | ● active (branch candidate, amended) |
 | AI-787 | static analysis | ● active (branch candidate) |
 | AI-788 | static analysis | ● active (branch candidate, amended) |
-| AI-789 | static analysis | ● active (branch candidate) |
+| AI-789 | static analysis | ● active (branch candidate, amended) |
 | AI-796 | static analysis | ✔ promoted (branch candidate) |
 | AI-797 | static analysis | ✔ promoted (branch candidate) |
 | AI-792 | static analysis | ● active (branch candidate, amended) |
@@ -574,6 +574,14 @@ Claims labelled: 5583. Observation: 143. Static analysis: 4693. Mixed: 747.
 | AI-799 | static analysis | ● active |
 | AI-800 | static analysis | ● active (amended) |
 | AI-801 | static analysis | ● active (amended) |
+| AI-962 | static analysis | ● active |
+| AI-963 | static analysis | ● active |
+| AI-964 | static analysis | ● active |
+| AI-965 | static analysis | ● active |
+| AI-966 | static analysis | ● active |
+| AI-967 | static analysis | ● active |
+| AI-968 | static analysis | ● active |
+| AI-969 | static analysis | ● active |
 | AI-942 | static analysis | ● active (amended) |
 | AI-943 | static analysis | ● active |
 | AI-944 | static analysis | ● active |
@@ -1412,7 +1420,7 @@ Claims labelled: 5583. Observation: 143. Static analysis: 4693. Mixed: 747.
 | MAGIC-MIND-010 | static analysis | ● active |
 | MAGIC-SPIRIT-011 | static analysis | ● active |
 | MAGIC-AI-012 | static analysis | ● active |
-| MAGIC-221 | static analysis | ● active |
+| MAGIC-221 | static analysis | ● active (amended) |
 | MAGIC-CEIL-013 | static analysis | ● active (amended, superseded) |
 | MAGIC-ARM-014 | static analysis | ● active |
 | MAGIC-EFFECT-015 | static analysis | ● active (amended) |

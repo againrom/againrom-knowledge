@@ -58,7 +58,7 @@ current account.
 | MAGIC-MIND-010 | Everything Mind does to magic: the power term, the Prismatic victim cap through the one unclamped helper, the AI's decision to cast at all, and one spell arm that reads the *target's* Mind. Nothing else. | High / Unknown | ● active | [EXP-0066](../experiments/EXP-0066-mind-spirit/) |
 | MAGIC-SPIRIT-011 | Spirit reaches magic through exactly two derived fields and one spell arm — and never directly. | High / Unknown | ● active | [EXP-0066](../experiments/EXP-0066-mind-spirit/) |
 | MAGIC-AI-012 | What decides whether a monster casts — and Mind above 59 makes it cast *less*. | High / Medium | ● active | [EXP-0066](../experiments/EXP-0066-mind-spirit/), [EXP-0387](../experiments/EXP-0387-creature-spellbook/EXP-0387.md) |
-| MAGIC-221 | The spell a creature picked — from either the per-slot draw or the Mind-gated walk — reaches a cast order through `R0209`'s own 28-entry jump table, which sends 16 ids to the shared writer `R0018`, 10 to a kind-9 order ... | High / Medium | ● active | [EXP-0387](../experiments/EXP-0387-creature-spellbook/EXP-0387.md) |
+| MAGIC-221 | The spell a creature picked — from either the per-slot draw or the Mind-gated walk — reaches a cast order through `R0209`'s own 28-entry jump table, which sends 16 ids to the shared writer `R0018`, 10 to a kind-9 order ... | High / Medium | ● active (amended) | [EXP-0387](../experiments/EXP-0387-creature-spellbook/EXP-0387.md) |
 | MAGIC-CEIL-013 | The reachable domain of the power, the one consumer that reads it unclamped, and the twelve expressions that consume it. | High / Medium | ● active (amended, superseded) | [EXP-0066](../experiments/EXP-0066-mind-spirit/) |
 | MAGIC-ARM-014 | 28 spells are 17 rules, and a spell with damage never reaches its own. | High | ● active | [EXP-0067](../experiments/EXP-0067-spell-catalogue/) |
 | MAGIC-EFFECT-015 | What an arm builds: the `Effects` column supplies the kind, the arm supplies the number, and only the first record of the column is ever parsed. | High / Medium | ● active (amended) | [EXP-0067](../experiments/EXP-0067-spell-catalogue/) · [EXP-0332](../experiments/EXP-0332-area-damage-overlap/) |
@@ -328,6 +328,8 @@ current account.
 **Original status.** ● active
 
 **Evidence.** [EXP-0387](../experiments/EXP-0387-creature-spellbook/EXP-0387.md)
+
+**Amended.** `AI-962`: a linear sweep of `.text` lists 18 rel32 sites of the lookup `R0017` in 11 routines against the 10 image-wide callers counted here by `EnumRefs`; the difference is not explained (Unknown). The call at `L05151` stands.
 
 ### MAGIC-CEIL-013
 
@@ -3952,6 +3954,8 @@ unresolved (`AI-349`, `AI-FOLLOWHEAL-118`), and `+0xa0` is unidentified.
 
 **Amended.** `AI-784`: the eighth site `L14883` lies in `R2211`, which no rel32 and no dword in the image names (Medium that no indirect or computed entry exists). `AI-789`: "the most damaged ally" is the first listed unit below maximum health with word `+0x98` nonzero, and spell id 6 is Heal.
 
+**Amended.** `AI-968`: `+0xa0` is the side-percentage floor of `HERO-MP-006` and `UNIT-DERIVE-003` (maximum mana times `Player+0x58` over 100), not unidentified; `AI-964` restates the compare at `L00056` with widths and signedness and reads the four guarded callers `L00051`, `L00078`, `L00079` and `L00080`.
+
 ### MAGIC-321
 
 The panel's cast mode is a cursor state that clears after the consuming click (`AI-PANEL-123`); the cast setters
@@ -4016,6 +4020,8 @@ Population: windows read in EN, listed under `evidence/run1/listings`: the sette
 motion-helper and cleanup frontiers. These cards retain bounded Unknowns
 for callbacks, removed targets and whole-image refunds. Existing admission,
 retry and confidence clauses stand.
+
+**Amended.** `AI-968`: the meaning of `actor+0xa0` is the side-percentage floor of `HERO-MP-006` and `UNIT-DERIVE-003`, which narrows the Unknown on `+0xa0`; the meaning of `+0x9c` is maximum mana (`HERO-MP-006`). `AI-963`, `AI-964`, `AI-965` and `AI-966` restate the selector compares at `L15294`, `L00056`, `L01141` and `L15293` with widths and signedness and add the second compare `L17528` of `R0394`.
 
 ### MAGIC-341
 
