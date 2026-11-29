@@ -147,7 +147,7 @@ L2.05910 is called by the record loader L2.07611 and four other routines
 record has 12 as Slot or kind except the boots (Medium that either is the
 engine's item type; the object +0x44 type of a built item is read only through
 R2-ENGINE-711 and R2-ENGINE-265); a Staff is kind 1, attackType 3, physical 0 to 0 (R2-ASSET-297,
-R2-ASSET-298), and its cast pays no mana (R2-ENGINE-1441, Medium). A weapon's shop price adds its cast spell apart; an
+R2-ASSET-298; the kind of the item ID equals that Slot for all 395 equipment IDs, R2-ASSET-420, R2-ASSET-421), and its cast pays no mana (R2-ENGINE-1441, Medium). A weapon's shop price adds its cast spell apart; an
 armour's or shield's spell enters the effect size S of the surcharge trunc((1.5^(S/70) + 1) x S x 50)
 (R2-ENGINE-1824, High for the order; Medium for the price).
 

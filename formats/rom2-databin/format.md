@@ -306,3 +306,30 @@ pulse; cell validity EN `L2.02717` equals RU `L2.01700` (61 of 61 masked-equal) 
 (the cell rule is High in both roots, R2-ENGINE-1668, amending R2-ENGINE-391 and R2-ENGINE-1533; the probability a/36
 is Medium, R2-ENGINE-1533). The damage object has
 no filter by caster, ally or class beyond the two slots. The rate is not measured in RU; RU is not claimed.
+
+## Item identifier, groups and inventory picture
+
+A ROM2 item is named by one u16 identifier. The 491 identifiers of `world.res` `data/itemname.bin` equal, in order, the identifiers of the
+491 `data/itemname.pkt` records, and `main.res` `text/itemname.txt` has one line per identifier; EN and RU `world.res` are byte-equal
+(R2-ASSET-419, R2-ASSET-423). The identifier splits into bit fields, which the program's field getters read (R2-ENGINE-2061,
+R2-ENGINE-1513, R2-ENGINE-1327):
+
+| Field | Bits | Meaning in the shipped data | Claim |
+|---|---|---|---|
+| kind | 8-11 | Slot (parameter index 4) of the Data.bin row: 1 Weapons, 2 Shields, 4 to 10 and 12 Armors, 14 MagicItems | R2-ASSET-420 |
+| class | 5-7 | index of the seven class-mask words of the row; read as the Shapes row by position (Medium) | R2-ASSET-420, R2-ASSET-421 |
+| material | 12-15 | bit set in that mask word (data match); read as the Materials row by position (Medium); 15 is None | R2-ASSET-420, R2-ASSET-421 |
+| row | 0-4 | 1-based row of the kind's collection; for kind 14 the whole low byte, 1 to 96 | R2-ASSET-420 |
+
+Kind counts over the 491 identifiers are 154 Weapons, 37 Shields, 204 Armors (kinds 4 to 10 and 12) and 96 MagicItems; class and
+material counts are in R2-ASSET-421. For all 395 equipment identifiers the row's Slot equals the kind and the row's class-mask word
+has the material bit set, a data match whose program fill is unread (R2-ASSET-420).
+
+The display name is line i of `itemname.txt` for the i-th identifier of `itemname.bin`; at Medium, the client loader inserts the pairs into one name map keyed by
+the identifier (R2-ENGINE-2060; R2-ENGINE-267 states the same join). EN also ships `text/itemname.pat`, which no ASCII string of `allods2.exe` names (R2-ASSET-423).
+
+In the data, the inventory picture of an identifier is `graphics.res` `inventory/<name>.16a`, with the name formatted from the identifier: material
+(2 digits), kind (2 digits), class (1 digit) and row (2 digits), except that kind 14 uses material, kind and the low byte (3 digits). The
+491 identifiers name the 491 members one to one, byte-equal in EN and RU (R2-ASSET-422). The EN name routine reads the identifier alone
+(R2-ENGINE-2061, High for that routine); that every call site follows it (Medium) and that the program appends `.16a` and the folder as
+the data match does (not traced) are open (R2-ENGINE-2061, R2-ENGINE-2062).

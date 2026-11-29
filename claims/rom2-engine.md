@@ -19130,7 +19130,7 @@ Human of R2-ENGINE-208.
 |---|---|---|---|---|
 | R2-ENGINE-679 | The Astrologer of ROM2 mission 40 is most likely Mage_Hero (record 36, NPC word 23, female Unarmed Mage); the npc= header rule names 23, 2112 and 694 and leaves the identity Unknown. | Medium / Unknown | ● active (branch candidate) | [EXP-2086](../experiments/EXP-2086-rom2-villagers/) |
 | R2-ENGINE-680 | ROM2 client slot +0x28 `L2.03682` draws a non-hero person from units.reg File of its typeID; hero Mage_Hero (+0xe 0x24) gets `heroes\mage\sprites` from `L2.03683`, `heroes\mage_st` when byte +0x8c is 6. | Medium | ● active (branch candidate) | [EXP-2086](../experiments/EXP-2086-rom2-villagers/) |
-| R2-ENGINE-681 | ROM2 panel tail `L2.03684` (head unread), mode +0x70 not 0, paints a unit with flags & 0x11 and & 8 via slot +0x88 `L2.02965`: body `equipment\<class>\<face>.256` from flags & 6 and +0x28; the face set gives all 35 persons those flags. | Medium | ● active (branch candidate) | [EXP-2086](../experiments/EXP-2086-rom2-villagers/) |
+| R2-ENGINE-681 | ROM2 panel tail `L2.03684` (head unread), mode +0x70 not 0, paints a unit with flags & 0x11 and & 8 via slot +0x88 `L2.02965`: body `equipment\<class>\<face>.256` from flags & 6 and +0x28; the face set gives all 35 persons those flags. | Medium | ● active (amended, branch candidate) | [EXP-2086](../experiments/EXP-2086-rom2-villagers/) |
 | R2-ENGINE-682 | ROM2 Unit LOAD restores u16 +0xc and +0xe, u8 +0x49..+0x4c (face +0x4b) and +0x14c; Human LOAD relinks +0x3c to Humans row +0xc, or row 5 when +0xe >= 0x21; the client rebuild path is Medium. | High / Medium | ● active (amended, branch candidate) | [EXP-2086](../experiments/EXP-2086-rom2-villagers/) |
 | R2-ENGINE-683 | Eight ROM2 EN/RU routine pairs of the mission-40 look (draw, paperdoll, client update, units.reg loader, map constructor, panel, template load, serializers) are equal after masking but for sizes, offsets and stack slots. | High | ● active (branch candidate) | [EXP-2086](../experiments/EXP-2086-rom2-villagers/) |
 
@@ -19262,6 +19262,8 @@ mode the mission inspection opens; which routine opens this panel for a
 person in the mission, and the portrait it shows in mode 0 or from the
 cached name. A run of the original that inspects an elder, a guard and the
 mage in mission 40 and records the portrait would settle both.
+
+**Amended.** R2-ENGINE-2061 reads `L2.03708`: it formats the picture name of an item from the u16 at `[this+6]` (material, kind, class, row; kind 14 material, kind, low byte); it is not read as a display name. The grade of this card is not changed.
 
 **Evidence.** [EXP-2086](../experiments/EXP-2086-rom2-villagers/RESULTS.md), question 4.
 
@@ -40112,6 +40114,69 @@ No routine of the four paths reads a health or mana percentage, a map or a Group
 **Unknown.** The behaviour of the getter for a null `this`, and whether a unit with the mage bit and no book exists: a read of the unit constructors' writers of `+0x4c` or a run placing such a unit would settle it.
 
 **Evidence.** [builder window](../experiments/EXP-2221-rom2-heal-mana/evidence/native/pass1/listings/ru-builder-57bed4.txt), [extent](../experiments/EXP-2221-rom2-heal-mana/evidence/derived/builder-extent.tsv).
+
+## ROM2 item identifier: name map and inventory picture name (EXP-2223)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2060 | ROM2 EN loader `L2.04786` reads `itemname.bin` as u16 IDs and inserts ID i with line i of the `itemname.txt` pool into name map `L2.00840`; lookup `L2.04800` keys it by the u16 at item record +6; RU `L2.09491` matches under the mask. | High / Medium | ● active (branch candidate) | [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) |
+| R2-ENGINE-2061 | ROM2 EN `L2.03708` names an item picture from the u16 at record +6: `%02d%02d%1d%02d` of material, kind, class, row, or for kind 14 `%02d%02d%03d` of material, kind and the low byte; RU `L2.09492` is equal under the mask. | High / Medium | ● active (branch candidate) | [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) |
+| R2-ENGINE-2062 | ROM2 EN picture loader `L2.03937` takes each shop cell item's name from `L2.03708`, joins it with the `graphics\inventory\` string and builds the sprite with `L2.00639`; its RU partner is not identified. | High / Medium / Unknown | ● active (branch candidate) | [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) |
+
+### R2-ENGINE-2060
+
+Windows `evidence/derived/nav1/listings/en-itemname-loader-L2.04786.txt` (256 instructions, decoded end `L2.09493`), `nav2/listings/en-name-lookup-L2.04800.txt`, `nav3/listings/en-itemname-txt-user-L2.09494.txt`, `nav4/listings/en-collection-load-L2.02962.txt`, `nav5/listings/ru-itemname-loader-L2.09491.txt`; table `derived/compare/pairs.tsv`.
+
+- EN `L2.04786` pushes `world\data\itemname.bin` (`L2.09495`), opens it (`L2.03656`), takes its size (`L2.05030`), halves it (`shr eax, 1` at `L2.09496`), allocates and reads the file. For index i from 0 while `cmp ecx, [ebp-0x40]` and `jge L2.09497` (`L2.09498`, `L2.09499`) do not leave the loop, it calls `L2.01929` on the object at `L2.09500` with i (`L2.09501`, `L2.09502`) and passes the result and the u16 at buffer + 2i (`mov dx, word ptr [ecx + eax*2]` at `L2.09503`) to `L2.09504` on the object at `L2.00840` (`L2.09505`, `L2.09506`).
+- It then opens `world\data\itemname.pkt` (`L2.09507`) and, later in the window, calls `L2.09504` with `ecx` = `L2.04787` (`L2.09508`, `L2.09509`); the body of that second loop was not read; R2-ASSET-207 holds the record layout.
+- `itemname.txt` is loaded by the start-up chain at `L2.09494`: it pushes `main\text\itemname.txt` (`L2.09510`) with `ecx` = `L2.09500` and calls `L2.02962`. `L2.02962` opens the named file, stores a buffer at `this+4`, sets `this+8` to 0, stores the result of `L2.09511` on `L2.02397` at `this+0xc`, and scans the buffer for CR (`cmp edx, 0xd`, `je` at `L2.09512` and `L2.09513`); the window ends before the routine returns. R2-ENGINE-581 reads this routine for `unitname.txt`: the base is the pool count at load, one entry is appended per CRLF line, and `L2.01929` returns pool line base + index.
+- Lookup `L2.04800` loads the u16 at `[ecx+6]` of the item record, pushes it and calls `L2.09514` on `L2.00840` with that u16 (`L2.09515` to `L2.09516`). The helper `L2.09514` is unread, so the result is read as the line only through the join of the loop above.
+- RU `L2.09491` equals EN `L2.04786` at 256 of 256 instructions after the address column and every hexadecimal number of five or more digits are masked; the RU `itemname.txt` user (`L2.09517`) equals the EN one at 96 of 100 (the population is the `itemname.txt` user window of 100 instructions only), the four differences being offsets `0x598` and `0x5f8` and `0x44c` and `0x464` (`mismatches.tsv`).
+
+**Confidence.** High for the EN loop and the lookup as read. Medium for the line join: `L2.01929`, `L2.02962` and `L2.09504` rest on R2-ENGINE-581 for `unitname.txt`, the helper `L2.09514` and the pool object `L2.02397` were not read, and the join is not run. Medium for RU: only the masked equality of the windows.
+
+**Unknown.** The in-game name an item shows. Settle it with a run of the EN and RU originals that shows one item of each kind and compares its name with line i of `itemname.txt`.
+
+**Amends.** None. R2-ENGINE-267 (High / Medium) states the in-order join of `itemname.txt` lines to `itemname.bin` identifiers into name map `L2.00840`; this card is the read of the loader and of the lookup that 267 leaves unread, and it confirms the join of 267 at Medium (both are consistent; the grade of 267 is not raised). R2-ENGINE-581 is cited as the older read of `L2.01929` and `L2.02962` for `unitname.txt`.
+
+**Evidence.** [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) `evidence/derived/nav1`, `nav2`, `nav3`, `nav4`, `nav5`, `derived/compare`.
+
+### R2-ENGINE-2061
+
+Windows `nav2/listings/en-pic-name-L2.03708.txt` (160 instructions, whole routine `L2.03708..L2.09518` and the start of `L2.09519`), `nav3/listings/en-getter-*.txt`, `nav3/listings/ru-pic-name-L2.09492.txt`, `nav3/scans/en-strat-picture-strings.txt`.
+
+- The four getters read the u16 at `[this+6]`: `L2.03925` returns `(w >> 8) & 0xf` (`sar eax, 8`, `and eax, 0xf`), `L2.09520` `(w >> 12) & 0xf` (`sar eax, 0xc`, `and eax, 0xf`), `L2.09521` `(w >> 5) & 7` (`sar eax, 5`, `and eax, 7`) and `L2.03699` `w & 0x1f` (`and eax, 0x1f`).
+- `L2.03708` calls `L2.03925` and tests `cmp eax, 0xe` then `jne L2.09522` (`L2.09523`, `L2.09524`). Equal to 0xe, it pushes `(class << 5) | row` (`shl esi, 5`, `or esi, eax` at `L2.09525` and `L2.09526`), the kind and the material and calls `L2.04048` with the string at `L2.09527`, `%02d%02d%03d`. Otherwise it pushes row, class, kind and material and calls it with `L2.09528`, `%02d%02d%1d%02d`. `L2.04048` is the formatting call; its body was not read. The text is then copied into the caller's string through `L2.06442` and `L2.00290` (bodies not read).
+- `L2.09519` pushes `L2.09529` (`.16a`) and calls `L2.03708`, then joins `graphics\inventory\` (`L2.09530`) and the returned name through `L2.09483` (`L2.09531` to `L2.09532`). Where the `.16a` string joins the path was not traced (`L2.09483` and `L2.09490` unread).
+- The routine reads no Data.bin row: its inputs are the record word and the format strings. The ID alone fixes the name; kind, class, material and row are bit fields of that word.
+- RU `L2.09492` equals EN `L2.03708` at 160 of 160 instructions under the mask (`pairs.tsv`); its strings are `L2.09533`, `L2.09534`, `L2.09535` and `L2.09536` (same text).
+- Call-site census (E8 and E9 rel32 forms in the executable sections; no scan for the address as a stored dword, so an address taken by a table is not covered): EN 11 calls to `L2.03708` (`L2.09537`, `L2.09538`, `L2.09539`, `L2.09540`, `L2.09541`, `L2.09542`, `L2.09543`, `L2.09544`, `L2.09545`, `L2.09546`, `L2.09547`); RU 11 calls to `L2.09492`. Only `L2.09540` and `L2.09544` were read here (R2-ENGINE-2062).
+
+**Confidence.** High for the EN routine, the getters and the strings. Medium for RU (masked equality of one window). Medium that every picture the original shows follows this rule: nine of the eleven call sites were not read and the record they pass was not traced to its construction, so a call site could pass another word. Medium for the claim that no Data.bin field enters the picture choice: the population is this routine and its four getters, not every caller.
+
+**Unknown.** The picture a sack item shows in the original. Settle it with a run of the original on a copy of a map holding one sack item per kind, comparing the picture with `graphics.res` `inventory/<name>.16a` for the name this rule gives.
+
+**Amends.** R2-ENGINE-681 (Medium, EXP-2086) lists `L2.03708` as "the item name helper" among the bodies not read. This card reads the body: it formats the picture name of an item from the u16 at `[this+6]`, not a display name. R2-ENGINE-1513 (kind and row splits) and R2-ENGINE-403 (item objects, EN 0x54 bytes) are cited and not changed; the four getters agree with the splits of 1513.
+
+**Evidence.** [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) `evidence/derived/nav2`, `nav3`, `derived/compare`.
+
+### R2-ENGINE-2062
+
+Window `nav1/listings/en-pic-loader-L2.03937.txt` (256 instructions, decoded to `L2.09548`: the whole routine, with the loop back-edge `L2.09549 jmp L2.09550`, the epilogue and `ret` at `L2.09551`; the next routine starts at `L2.09552`).
+
+- The loop index `[ebp-0x10]` runs below the smaller of the list count `L2.01221` on `[this+0x84]` and `[this+0x88]*[this+0x8c]` (`L2.09553`, `L2.09554`). A cell is skipped when the entry at that index in the list at `this+0x70` is nonzero (`L2.09555`, `L2.09556`), when the item in the list at `this+0x84` (index plus `[this+0x90]`) is zero (`L2.09557`, `L2.09558`), or when `L2.03921(item)` or `L2.03922(item)` is nonzero (`L2.09559`, `L2.09560`).
+- For a remaining cell it destroys an existing entry returned by `L2.00657` through its vtable slot +4 (`L2.09561` to `L2.09562`), allocates 0x24 bytes (`L2.09563`), pushes `L2.09564` (`.16a`) and calls `L2.03708` with the item (`L2.09565` to `L2.09544`), joins `graphics\inventory\` (`L2.09566`) with the returned name through `L2.09483` (`L2.09567` to `L2.09568`) and passes the string to the sprite constructor `L2.00639` (`L2.09569`); R2-ENGINE-714 names the constructor and the folder. Where `.16a` joins the path was not traced (`L2.09483` and `L2.09490` unread).
+- After the name join, the sprite pointer is stored through `L2.00657` (`L2.09570`, `L2.09571`), `L2.00657` is called again with `0x10, 4, 0` and the index pushed and `L2.00644` is called on the entry (`L2.09572`, `L2.09573`), and the cell flag in the list at `this+0x70` is set to 1 through `L2.03752` (`L2.09574`, `L2.09575`); then the loop returns to its head (`L2.09549`).
+- The entry list at `this+0x5c` is read through `L2.00657(index)`, which forwards to `L2.09576` (`L2.09577` to `L2.09578`); `L2.09576` was not read. `L2.00644` and `L2.03752` were not read.
+- The RU routine at `L2.09579` is the nearest preceding prologue of a call to `L2.09492` at `L2.09580` (the call scan; that call lies beyond the RU window, which ends at `L2.09581`). Its window shows another call sequence (no early `L2.00657` twin, other callees) and another frame (RU `sub esp, 0xe0` at `L2.09582`, EN `sub esp, 0x4c` at `L2.09583`). A frame size alone does not separate a partner from a caller across the two builds (R2-ENGINE-403 records the item objects differing in size), so the call sequence is the support: at Medium it is another caller, not the partner.
+
+**Confidence.** High for the EN routine as read, the whole of it. Medium for what the skipped items are: `L2.03921` and `L2.03922` were not read here (R2-ENGINE-714 names `L2.03922` as the money test). Medium that `L2.09579` is not the partner, on the call sequence of its window. Unknown for the RU partner.
+
+**Unknown.** The RU partner of `L2.03937`. Settle it by a call scan of RU `L2.00639` callers with a read of the one that passes a `graphics\inventory\` string.
+
+**Amends.** None. R2-ENGINE-714 names the loader `L2.03937` and the folder `graphics\inventory\` and the constructor; this card reads the loader body and agrees with it.
+
+**Evidence.** [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) `evidence/derived/nav1/listings/en-pic-loader-L2.03937.txt`, `nav1/listings/en-entry-getter-L2.00657.txt`.
 
 ## Multiplayer death and return
 

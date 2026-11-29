@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5600. Observation: 143. Static analysis: 4710. Mixed: 747.
+Claims labelled: 5608. Observation: 143. Static analysis: 4716. Mixed: 749.
 
 ## Ledger ai
 
@@ -2354,7 +2354,7 @@ Claims labelled: 5600. Observation: 143. Static analysis: 4710. Mixed: 747.
 | R2-ASSET-258 | static analysis | ✔ promoted (branch candidate) |
 | R2-ASSET-259 | static analysis | ✔ promoted (branch candidate) |
 | R2-ASSET-297 | mixed | ● active |
-| R2-ASSET-298 | mixed | ● active |
+| R2-ASSET-298 | mixed | ● active (amended) |
 | R2-ASSET-333 | mixed | ✔ promoted (branch candidate) |
 | R2-ASSET-334 | mixed | ✔ promoted (branch candidate) |
 | R2-ASSET-293 | mixed | ● active |
@@ -2374,6 +2374,11 @@ Claims labelled: 5600. Observation: 143. Static analysis: 4710. Mixed: 747.
 | R2-ASSET-379 | mixed | ● active (branch candidate) |
 | R2-ASSET-403 | mixed | ✔ promoted (branch candidate) |
 | R2-ASSET-397 | static analysis | ✔ promoted (branch candidate) |
+| R2-ASSET-419 | static analysis | ● active (branch candidate) |
+| R2-ASSET-420 | static analysis | ● active (branch candidate) |
+| R2-ASSET-421 | mixed | ● active (branch candidate) |
+| R2-ASSET-422 | static analysis | ● active (branch candidate) |
+| R2-ASSET-423 | mixed | ● active (branch candidate) |
 | R2-ASSET-415 | mixed | ✔ promoted (branch candidate) |
 
 ## Ledger rom2-engine
@@ -3039,7 +3044,7 @@ Claims labelled: 5600. Observation: 143. Static analysis: 4710. Mixed: 747.
 | R2-ENGINE-689 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-679 | mixed | ● active (branch candidate) |
 | R2-ENGINE-680 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-681 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-681 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-682 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-683 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-691 | static analysis | ✔ promoted (amended, branch candidate) |
@@ -3658,6 +3663,9 @@ Claims labelled: 5600. Observation: 143. Static analysis: 4710. Mixed: 747.
 | R2-ENGINE-2041 | static analysis | ✔ promoted |
 | R2-ENGINE-2042 | static analysis | ✔ promoted |
 | R2-ENGINE-2043 | static analysis | ✔ promoted |
+| R2-ENGINE-2060 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-2061 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-2062 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-1864 | static analysis | ✔ promoted (branch candidate) |
 | R2-ENGINE-1865 | static analysis | ✔ promoted (amended, branch candidate) |
 | R2-ENGINE-1866 | static analysis | ✔ promoted (amended, branch candidate) |

@@ -4346,7 +4346,7 @@ Shields and Weapons (R2-ASSET-111).
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ASSET-297 | ROM2 data.bin item rows hold 12 only as Slot of Armors 27 to 30 (boots) and Price of Shields 1; no Weapons or MagicItems field is 12; Staff and Shaman Staff are Slot 1, attackType 3, range 6 and 5. | High / Medium | ● active | [EXP-2182](../experiments/EXP-2182-rom2-staff-flee/) |
-| R2-ASSET-298 | ROM2 itemname.pkt kind (ID >> 8) & 0xf equals the data.bin Slot of the row for all 395 equipment records; kind 12 is 23 records of Armors rows 27 to 30; no record of kind 12 is a weapon. | Medium | ● active | [EXP-2182](../experiments/EXP-2182-rom2-staff-flee/) |
+| R2-ASSET-298 | ROM2 itemname.pkt kind (ID >> 8) & 0xf equals the data.bin Slot of the row for all 395 equipment records; kind 12 is 23 records of Armors rows 27 to 30; no record of kind 12 is a weapon. | Medium | ● active (amended) | [EXP-2182](../experiments/EXP-2182-rom2-staff-flee/) |
 
 ### R2-ASSET-297
 
@@ -4406,6 +4406,8 @@ property of the rows read, not a rule the engine states; R2-ENGINE-1141 gives th
 
 **Unknown.** A second run of `evidence/itempkt.py` into a scratch directory would reproduce or refute the byte
 equality.
+
+**Amended.** R2-ASSET-420 restates the Slot-kind join over the same 395 equipment records at High, from a census program of EXP-2223 whose tables are reproduced byte-equal; R2-ASSET-421 restates the kind census above. The grade of this card is not changed.
 
 **Evidence.** EXP-2182 `generated-itemname/`; `evidence/itempkt.py`.
 
@@ -4996,6 +4998,98 @@ the pass and tick values: matching, S = 100 (R2-ENGINE-1819) and the rate (R2-EN
 
 **Evidence.** [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md) question 1;
 `evidence/derive.sh`, `evidence/derived/q1-maps.tsv`, `q1-percent.tsv`, `q1-flags.tsv`.
+
+## ROM2 item identifiers: names, groups and inventory pictures (EXP-2223)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ASSET-419 | ROM2 `itemname.bin` holds the 491 distinct u16 item IDs of `itemname.pkt` in the same order and `itemname.txt` has 491 lines per root; the program joins line i to ID i (R2-ENGINE-2060). EN and RU files agree in count. | High / Medium | ● active (branch candidate) | [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) |
+| R2-ASSET-420 | A ROM2 item ID splits into kind (bits 8-11), class (5-7), material (12-15), row (0-4); for 395 of 395 equipment IDs kind is the Slot of Data.bin row `row` and bit `material` of the row's word `class` is set. | High / Medium | ● active (branch candidate) | [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) |
+| R2-ASSET-421 | The 491 ROM2 item IDs use kinds 1, 2, 4 to 10, 12 and 14 (Weapons, Shields, Armors Slots 4 to 10 and 12, MagicItems); class values index the 7 Shapes rows and material values the 16 Materials rows by position (Medium). | High / Medium | ● active (branch candidate) | [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) |
+| R2-ASSET-422 | Each ROM2 root's `graphics.res` holds 491 `inventory/*.16a` members, byte-equal in EN and RU; the name rule of R2-ENGINE-2061 plus `.16a` maps the 491 IDs onto them one to one in the data; the program's `.16a` join is unread (Medium). | High / Medium | ● active (branch candidate) | [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) |
+| R2-ASSET-423 | EN and RU agree in `world.res` and the inventory pictures; no RU `itemname.txt` line holds an English Data.bin row name (EN 343 of 395); only EN ships `itemname.pat`, named by no ASCII string of `allods2.exe`. | High / Medium | ● active (branch candidate) | [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) |
+
+### R2-ASSET-419
+
+Population: `world.res` `data/itemname.bin` (982 bytes), `data/itemname.pkt` (7763 bytes) and `main.res` `text/itemname.txt` of `rom2-en` and `rom2-ru`; table `evidence/derived/census/summary.tsv`.
+
+- `itemname.bin` is 491 little-endian u16 values; read in order they equal the u16 at +0 of the 491 `itemname.pkt` records of R2-ASSET-207 (`bin_equals_pkt_order` 1 per root). The 491 values are distinct. The u16 at record +2 is 1 in every record.
+- `itemname.pkt` carries a 9-byte header: three zero bytes, a u32 record count (491) and a u16 payload size (7754); the record walk ends at byte 7763 (R2-ASSET-207). R2-ASSET-012 (High) lists the two files with the sizes 982 and 7763 in `world.res` and `world_srv.res`; R2-ASSET-212 (High / Medium) reads the same 7763-byte payload as 491 records in both roots; the counts agree.
+- `itemname.txt` has 491 CRLF lines in each root (`txt_lines` in `summary.tsv`). The program joins line i to ID i: the loader appends each line to a text pool and inserts ID i with line i into the name map (R2-ENGINE-2060, R2-ENGINE-581, R2-ENGINE-267).
+- `world.res` of the two roots has the same SHA256, so both item tables are byte-equal (`en-ru.tsv`).
+
+**Confidence.** High for the counts, the order equality and the file sizes. Medium for the line join: it rests on the EN loader and the pool routines `L2.02962` and `L2.01929` (R2-ENGINE-2060); the RU loader is equal to the EN one under the mask but its pool routines were not read. A name is never printed here; the join was checked on the data side only by counting how many EN lines contain the Data.bin row name (343 of 395 equipment lines) and the material name (346 of 348 nameable lines), which supports the join but does not prove each line.
+
+**Unknown.** Whether each installed map's sack item word is one of the 491 IDs. Settle it with a static join of the map sack items to `itemname.bin`; no original run is needed.
+
+**Amends.** None. R2-ENGINE-267 (High / Medium) already states that `itemname.txt` lines join in order with `itemname.bin` identifiers into name map `L2.00840`; this card adds the order equality with `itemname.pkt`, the 491 distinct identifiers and the 491 lines per root, and R2-ENGINE-2060 reads the loader that makes the join, at Medium for the join and consistent with 267. R2-ASSET-012, R2-ASSET-207 and R2-ASSET-212 read the same two files and are not changed.
+
+**Evidence.** [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) `evidence/derived/census/summary.tsv`, `items.tsv`, `en-ru.tsv`.
+
+### R2-ASSET-420
+
+The ID is the u16 that the client item record keeps at +6 (R2-ENGINE-2061) and that a sack item word stores in its low word (R2-ENGINE-1327). Fields as the program's getters read them: kind `(w >> 8) & 0xf`, material `(w >> 12) & 0xf`, class `(w >> 5) & 7`, row `w & 0x1f`; kind 14 (MagicItems) takes the whole low byte as the row (R2-ENGINE-1513).
+
+| Kind | Data.bin collection | Row index | IDs |
+|---|---|---|---:|
+| 1 | Weapons (27 rows) | `row`, 1-based | 154 |
+| 2 | Shields (9 rows) | `row`, 1-based | 37 |
+| 4 to 10, 12 | Armors (30 rows) | `row`, 1-based | 204 |
+| 14 | MagicItems (96 rows) | low byte, 1 to 96 | 96 |
+
+- The Slot parameter (parameter index 4, title `Slot`) of the Armors, Shields or Weapons row `row` equals the ID's kind for 395 of 395 equipment IDs (`slot_eq_kind` in `items.tsv`). R2-ASSET-298 (EXP-2182, Medium) reads the same join over the same 395 records with the same kind census (1:154, 2:37, 4:11, 5:14, 6:56, 7:28, 8:30, 9:20, 10:22, 12:23, 14:96, restated in R2-ASSET-421) and corrects its own kind 14 join to the low byte, as here; R2-ASSET-297 reads the Slot values of the rows (Armors 27 to 30 hold 12) and R2-ENGINE-1441 cites the join for type 12. The result is the same as 298's and the two readings do not disagree.
+- The 14-byte raw block of those rows is seven u16 words, one per class value. Bit `material` of word `class` is set for 395 of 395 equipment IDs (`mask_bit` in `items.tsv`). R2-ENGINE-403 states that class indexes the row's mask words and material is the bit tested; this is a data-side correlation with that statement. The program's fill of the descriptor words from this block was not read (the descriptor `+0x1c` source of the validity test `L2.01054` is not stated by any card), so "class-mask word" is the name R2-ENGINE-403 gives the words, not a read of this experiment.
+- All 491 IDs have a row inside the collection; no ID uses kind 0, 3, 11, 13 or 15 (R2-ASSET-319 finds the same for sack items).
+
+**Confidence.** High for the counts and the join over the shipped data, EN and RU (the files are byte-equal). Medium for naming the fields by the program's own read: R2-ENGINE-1513 and R2-ENGINE-2061 read the splits, the constructors' reads of the mask words are R2-ENGINE-403 (Medium on its unread factories). The mask-bit match is a data correlation at High as a count; that the program fills its descriptor from these words is Unknown here.
+
+**Unknown.** The program read that fills the descriptor mask words from the 14-byte block of a row. Settle it with a window on the routine that builds the descriptor read by `L2.01054`.
+
+**Amends.** R2-ASSET-298 (Medium, EXP-2182): the Slot-kind join over the 395 equipment records is restated at High. Reason: this experiment's census program `census.py` computes it again from the archives (generation run `gen1`) and its tables, `items.tsv` among them, are reproduced byte-equal in the run `regen` (`budget.jsonl`, commit `d493fa815`); 298 records its own pkt walk as generated once and not reproduced. The part of 298 that stays Medium (the agreement is a property of the rows, not a rule the engine states) is unchanged here. Cites R2-ASSET-297 and R2-ENGINE-1441, which read the same data and stay as they are.
+
+**Evidence.** [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) `evidence/derived/census/items.tsv`, `rows.tsv`.
+
+### R2-ASSET-421
+
+Counts per kind over the 491 IDs, per root (equal): kind 1 154, 2 37, 4 11, 5 14, 6 56, 7 28, 8 30, 9 20, 10 22, 12 23, 14 96. Kinds 4 and 5 are the Armors rows with Slot 4 (Ring) and 5 (Amulet); kinds 6 to 10 and 12 are the Armors rows with Slot 6 to 10 and 12 (`rows.tsv`). Over the 395 equipment IDs the class values 0 to 6 hold 79, 97, 82, 79, 38, 7 and 13 IDs, and the material values 0 to 12, 14 and 15 hold 25, 48, 35, 6, 7, 43, 61, 32, 18, 21, 14, 15, 7, 16 and 47 IDs; material value 13 occurs in no ID (`totals.tsv`; kind by class and kind by material counts are in `groups.tsv`). For kind 14 the class and material nibbles carry the low byte and are not groups.
+
+- Shapes (7 rows, by Data.bin position): Common, Uncommon, Rare, Very Rare, Elven, Bad, Good. Materials (16 rows): Iron, Bronze, Steel, Silver, Gold, Mithrill, Adamantium, Meteoric, Wood, Magic Wood, Leather, Hard Leather, Dragon Leather, Bone, Crystal, None (`names.tsv`).
+- Class value c is read as Shapes row c+1 and material value m as Materials row m+1. Support: the equipment rows carry exactly seven class words (one per Shapes row), a material has 16 bit positions (one per Materials row), and material 15 (None) is the value of hats, caps, robes, dresses, cloaks, capes, gloves and shoes (R2-ASSET-207). The program's read of the Shapes and Materials rows by class and material (factor tables, R2-ENGINE-1513) was not read in this experiment.
+
+**Confidence.** High for the counts. Medium for naming a class value by a Shapes row and a material value by a Materials row: the join is by position and shape of the data; no body that reads a Shapes or Materials name was read.
+
+**Unknown.** The in-game text that names a class (for example a Rare item) beyond the item name line. Settle it with a run of the original that shows an item of each class and compares the name and the panel text.
+
+**Amends.** R2-ASSET-298 (Medium, EXP-2182) holds the same kind census (1:154, 2:37, 4:11, 5:14, 6:56, 7:28, 8:30, 9:20, 10:22, 12:23, 14:96); the counts here equal it and are restated at High on the generation and reproduction runs named in R2-ASSET-420. R2-ASSET-297 holds the armour Slot values 4, 5, 6, 7, 8, 9, 10 and 12, which agree with the kinds above.
+
+**Evidence.** [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) `evidence/derived/census/groups.tsv`, `names.tsv`, `rows.tsv`.
+
+### R2-ASSET-422
+
+- `graphics.res` has 491 members `inventory/<name>.16a` in each root; names and bytes are equal in EN and RU (491 of 491 members byte-equal; the two `graphics.res` files differ elsewhere).
+- The name of an ID is `%02d%02d%1d%02d` of material, kind, class, row, except kind 14, which is `%02d%02d%03d` of material, kind and the low byte (R2-ENGINE-2061). Over the 491 IDs the rule, with the suffix `.16a` added by this census, names 491 existing members and no member is left over (`ids_with_program_rule_picture` 491, `inventory_members_unreferenced_by_rule` 0 per root in `summary.tsv`; the member list of `graphics.res` is not committed).
+- For example the picture of the ID with kind 1, class 0, material 0 and row 2 is `0001002.16a`; the picture of MagicItems row 44 is `0014044.16a`.
+
+**Confidence.** High for the member census (491 members, byte-equal in EN and RU) and for the data match of the formatted name plus `.16a` against the 491 members (491 of 491). Medium for the one-to-one naming as the program's rule: `L2.03708` returns the name without an extension, and where the program joins `.16a` and `graphics\inventory\` was not traced (R2-ENGINE-2061 and R2-ENGINE-2062, `L2.09483` and `L2.09490` unread); the 491 of 491 match makes that suffix very likely and does not show it. Medium that every picture the original shows for an item is this one: nine of eleven call sites of the name builder were not read (R2-ENGINE-2061).
+
+**Unknown.** The program's join of the name, `.16a` and `graphics\inventory\`. Settle it with a window on `L2.09483` and `L2.09490`.
+
+**Amends.** None. R2-ENGINE-714 names the loader and the folder; R2-ENGINE-2062 reads the loader. R2-ASSET-059 and R2-ASSET-066 read the `.16a` frame format and are not changed.
+
+**Evidence.** [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) `evidence/derived/census/items.tsv`, `summary.tsv`, `en-ru.tsv`.
+
+### R2-ASSET-423
+
+Compared files: `world.res` (`data/itemname.bin`, `data/itemname.pkt`, `data/data.bin`: equal), `graphics.res` `inventory/` (491 equal members), `main.res` `text/itemname.txt` (491 lines each; the text of a line is not committed, and `summary.tsv` shows that 0 of the 395 RU lines of equipment contain the English Data.bin row name against 343 of 395 in EN), `main.res` `text/itemname.pat` (EN 526 non-empty lines of the form `Common Bronze Bracers=Bronze Bracers`; RU has no such member).
+
+- Neither `allods2.exe` holds an ASCII string that names `itemname.pat` (scan of every section of `allods2.exe` of the two roots for NUL-terminated ASCII strings containing `.pat` or `itemname`, `probe.py` `strings`: only `itemname.bin`, `itemname.pkt` and `itemname.txt` match). No UTF-16 form was searched and no other executable of the installs was scanned. Which program reads the pattern file is Unknown.
+- The name builder, loader and picture rule agree EN and RU under the mask (R2-ENGINE-2060, R2-ENGINE-2061).
+
+**Confidence.** High for the file comparison. Medium for the absence of a reader of `itemname.pat`: the scan covers literal ASCII strings of `allods2.exe` only, not a name built from pieces, a UTF-16 form or another executable.
+
+**Unknown.** The reader of `itemname.pat` and whether EN item names are composed from it. Settle it with a run of the EN original on a copy of the install without the member, comparing item names.
+
+**Evidence.** [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) `evidence/derived/census/en-ru.tsv`, `summary.tsv`, `evidence/derived/nav1/scans/en-strings-item.txt`, `evidence/derived/nav2/scans/en-strings-pat.txt`.
 
 ## ROM2 loose root maps: building kinds by state-15 arm (EXP-2214)
 
