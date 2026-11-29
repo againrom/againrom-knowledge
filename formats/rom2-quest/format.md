@@ -154,3 +154,4 @@ Retreat Mode and admission reads (Russian edition for the admission owners). The
 
 Heal decision paths of the RU image, their mana comparisons and the fields they read are stated in R2-ENGINE-2040, R2-ENGINE-2041, R2-ENGINE-2042 and R2-ENGINE-2043.
 The writers of the selected-spell byte are counted in R2-ENGINE-2008.
+The multiplayer record layer is read in R2-SESSION-530, R2-SESSION-533 and R2-SESSION-534; whether the messages of this page pass through it is not read.

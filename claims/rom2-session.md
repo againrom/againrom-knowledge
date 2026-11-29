@@ -81,7 +81,7 @@ DirectPlay is a second, live transport selected at runtime, not dead vocabulary:
 |---|---|---|---|---|
 | R2-SESSION-003 | The 8-byte wire header has four fixed fields (payload length, codec selector, codec input size, passthrough byte) read identically in both binaries; the 150-byte bound is the 142-byte cap plus the header. | High | ✔ promoted | [EXP-2002](../experiments/EXP-2002-session-model/) |
 | R2-SESSION-004 | The receive path ends in a bounded record queue gated by the codec-selector byte, not an opcode dispatcher; its six-field queue state sits at a different offset than previously stated. | High / Unknown | ● active | [EXP-2002](../experiments/EXP-2002-session-model/) |
-| R2-SESSION-005 | `allods2.exe`'s inbound path applies the same XOR transform against the same key table at the same structural position as `a2server.exe`; the call site's arithmetic does not match the earlier +8/-8 reading. | High / Unknown | ● active | [EXP-2002](../experiments/EXP-2002-session-model/) |
+| R2-SESSION-005 | `allods2.exe`'s inbound path applies the same XOR transform against the same key table at the same structural position as `a2server.exe`; the call site's arithmetic does not match the earlier +8/-8 reading. | High / Unknown | ● active (amended) | [EXP-2002](../experiments/EXP-2002-session-model/) |
 
 ### R2-SESSION-003
 
@@ -100,6 +100,8 @@ The function immediately reachable at the end of the receive path in both binari
 `allods2.exe`'s client-side inbound path applies the same XOR transform, against the same key table, at the same structural position, as `a2server.exe`'s server-side path; the one call site's own arithmetic does not match the buffer-plus-eight/length-minus-eight reading this experiment's own review gives it. `allods2.exe R2.0145` and `a2server.exe R2.0146` are byte-identical (byteLen 122, instrCount 42, matching `mnemHash`/`normHash`, matching small-immediate operands `16,12,80,8`) — the same source function compiled into both binaries. Both XOR the record in chunks of up to 80 bytes, restarting the key at its own first byte for every chunk, against an 80-byte table: `a2server.exe`'s table is at file offset `0x234968` (VA `L2.00363`, `.data`), `allods2.exe`'s is at file offset `0x201230` (VA `L2.00364`, `.data`) — different addresses, identical content, sha256 `04863743fcdaac1cdb18a121608be367a3f8b3e06c35c1eeecd0c5e466a33c8d` for both (`evidence/xor-key-crossbinary.txt`, address-independent hashing; independently re-verified by a direct read of both file offsets). `R2.0145` has exactly two callers in `allods2.exe`: `R2.0147` (`CLlDriver::SendData`) and `R2.0143` at call site `L2.00365` — the same receive loop `R2-SESSION-003`/`R2-SESSION-004` already read, immediately before the call into `ReceiveData`, mirroring `R2.0146`'s two callers in `a2server.exe` (`R2.0148`/`SendData`, and `R2.0140`'s receive loop, immediately before its own `ReceiveData` call). This experiment's own confidence review reads that call site as passing "the buffer advanced by eight and the length reduced by eight." Ghidra's decompiler did not surface it either way (`R2.0145();`, no visible operands), so this pass read the raw instructions directly instead (`evidence/allods2-xorcall-disasm.txt`, `tools/ghidra/DisasmFn.java`). The call passes exactly two 4-byte arguments (the stack pointer is raised by 8 immediately after the call, which confirms a 2-dword cdecl cleanup). One is unambiguously a pointer: `rec+16` — pure address arithmetic, no dereference — from a one-line accessor `R2.0149` (`this+8`), compounded by the call site's own addition of 8 to the accessor result, where `rec` is this function's own `[+0x26c]` field. The other is the raw 4-byte value stored at `rec+0xa0`, through a second one-line accessor `R2.0150` (`*(this+0xa0)+8`) whose own internal `+8` the call site's own subtraction of 8 from the accessor result exactly cancels, net displacement 0; this pass does not independently establish whether the value stored there is itself a pointer or a length — the review's own separate finding about a differently-scoped consumer function describes a `record+0xa0` field there as holding a decoded length, but that is a different object (a queued `CBufferManager` record, not this function's own per-connection accumulation buffer) and this pass does not confirm the two share a layout. Either way, the review's specific "buffer advanced by eight, length reduced by eight" arithmetic does not match what this pass reads: the two net displacements are 0 and +16, not +8 and −8
 
 **Confidence.** High for "does `allods2.exe` apply an equivalent transform to `a2server.exe`'s" (identical function body, identical key-table content, identical structural call position, all read directly, ruling out both a missing step and a different key on the client side) and for "the review's specific +8/−8 arithmetic does not match the raw disassembly" (this holds regardless of which argument is a pointer and which is a length) / Unknown for which of the two arguments is the pointer and which (if either) is a length, and what either points at or counts
+
+**Amended.** R2-SESSION-532 reads the call at `L2.00365` that R2-SESSION-005 read: pointer buffer+8 and length size-8 through the accessors `R2.0149` and `R2.0150` (Medium, accessors unread); the statement that the arithmetic does not match the +8/-8 reading is not supported for that call; the High for the transform, the table and the call position stands.
 
 ## Master server and configuration
 
@@ -6440,3 +6442,219 @@ and R2-ENGINE-772: the file dwords stored at `L2.04249..L2.04250` are E +0, +0xc
 `en-full-write-L2.07266.txt`; `evidence/nav/nav2/listings/en-spellmask-L2.04288.txt`; `evidence/generated/data/en-a2c.tsv`;
 committed `out/code/listings/en-charfile-client.txt`, `en-charfile-server.txt` (EXP-2052),
 `evidence/generated/listings/en-chr-writer-L2.08323.txt` (EXP-2209).
+
+## ROM2 session messages after the record header (EXP-2222)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-530 | ROM2 client receivers dispatch on message byte +9 minus 3 through a byte table and an arm table (RU L2.00461 read here, EN L2.00466 at R2-ENGINE-1910); servers compare byte +4 first; the header selects nothing in the receive path read. | High / Medium | ● active (branch candidate) | [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 1 |
+| R2-SESSION-531 | ROM2 header bytes: +4 comes from sender state +0x298, +5 receives the L2.09382 result word (both zeroed on the raw fallback), +7 is copied slot to wire to record; +2 and +3 are not accessed in the windows read. | High / Medium | ● active (branch candidate) | [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 2 |
+| R2-SESSION-532 | ROM2 RU codec: the payload is XORed by R2.0145 (receive thread, and send when +0x4f0 is 4); selector 1 or 2 picks a model object for a bit-walk decoder L2.09383; the encode entry L2.09382 calls the compressor L2.09384. | Medium | ● active (branch candidate) | [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 3 |
+| R2-SESSION-533 | ROM2 builders EN L2.01047 and RU L2.02566 fill a global message (+9, +7, +0xa, +0xe); RU calls bus send L2.00459, EN calls L2.00871; rel32 E8 and E9 scans find 18 sites per root, at most 12 prologues. | High / Medium | ● active (branch candidate) | [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 4 |
+| R2-SESSION-534 | ROM2 connection to map entry, EN: routines L2.03115 (type 4) and L2.09385 (type 0x39) each call L2.00871; the join L2.02723 sends type 6 before its hero test; callers and order of the exchange are Unknown. | Medium / Unknown | ● active (branch candidate) | [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 5 |
+
+### R2-SESSION-530
+
+Dispatch after receipt. Paths below are under `experiments/EXP-2222-rom2-session-messages/evidence/`.
+
+1. Client, RU `allods2.exe` receiver `L2.00461` (`nav/n1/listings/ru-client-head-L2.00461.txt`): the getter `L2.09386` on
+   object `L2.03039` returns a message (`L2.09387`..`L2.09388`); it loads message byte +9 (`L2.09389`), subtracts 3
+   (`L2.09390`), compares with 0xdc and jumps `ja` to the default (`L2.04265`, `L2.09391`), reads a byte table at
+   `L2.00462` (`L2.04777`) and jumps through a dword arm table at `L2.00463` (`L2.04778`). This experiment has a head
+   window for RU `L2.00461` only. EN `L2.00466` rests on R2-ENGINE-1910 at that claim's grade (byte table `L2.00467`,
+   arm table `L2.00468`, bound 0xbe; High in the EN client head it read).
+2. Population (derived from the committed opcode tables, `derived/optables.tsv`): RU client 221 table rows, 65 distinct
+   arms, 153 rows on the modal arm L2.05857, from `nav/n2/data/ru-client-optable-L2.04778.tsv` (read here). The EN client
+   rows (191 rows, 52 arms, 136 rows on the modal arm) and the EN server rows come from the committed data of EXP-2214
+   (`derive.py`), not from a read of this experiment. 191 opcodes are common to both client tables; the RU table has 13
+   more non-modal rows (`derived/en-ru-pairs.tsv`).
+3. Server: RU `allods2.exe` dispatcher `R2.0119` (`nav/n1/listings/ru-disp-head-R2.0119.txt`) compares byte +4 with 1
+   (`L2.09392`, `L2.06752`, `jl` at `L2.06753`) before the opcode tables; the table for byte +4 below 1 has 192 rows and
+   31 arms in RU (30 non-modal rows, `derived/optables.tsv`). RU `a2server.exe` dispatcher `L2.09393`
+   (`nav/n6/listings/ru-srv-disp-head-L2.09393.txt`) tests byte +4 against 1 (`L2.09394`, `L2.09395` `jl`): the
+   1-and-above table has 60 rows and 18 arms through a 21-slot jump table, the below-1 table 207 rows and 32 arms. The
+   factory head `L2.09396` (`nav/n6/listings/ru-srv-factory-head-L2.09396.txt`) has 126 rows and 6 arms; nothing reads it
+   as a report. EN `L2.00171` (192 rows, 32 arms, 31 non-modal) rests on R2-ENGINE-413 at that claim's grade and on the
+   EXP-2214 table; no EN server head window was read here.
+4. Selection by the header: the receive path `R2.0143` to `R2.0141` to the queue
+   (`nav/n3/listings/ru-recvloop-R2.0143.txt`, `ru-receivedata-R2.0141.txt`), the dispatcher heads of item 3 and the
+   getter `L2.09386` (`nav/n2/listings/ru-getter-L2.09386.txt`, which calls `L2.09397`,
+   `nav/n3/listings/ru-bus-msg-L2.09397.txt`) show no selection by a wire header byte. The dequeue `L2.09398`
+   (`nav/n4/listings/ru-dequeue-L2.09398.txt`) and the factory `L2.09399` (`nav/n4/listings/ru-factory-L2.09399.txt`) read a
+   byte of the record; which header byte it is was not decided here. R2-SESSION-004 shows the receive path ends in a
+   queue without dispatch; the wire header fields read are length, codec selector, size and passthrough
+   (R2-SESSION-003), and header bytes +2 and +3 are Unknown (R2-SESSION-531).
+5. Forms searched: indirect jump through a byte-indexed table (scans `nav/n1/scans`, `nav/n7/scans`, `nav/n9/scans`),
+   compare chains (`nav/n5/scans/ru-srv-cmp-dd-switch.txt`, `ru-srv-cmp-bf-switch.txt`), E8 call and dword references
+   (`nav/n1/scans`, `derived/callsites.tsv`).
+
+**Confidence.** High for the RU client shape and the RU table counts (head window and data read here). The EN client
+shape and the EN table counts are at the grade of R2-ENGINE-1910 and the EXP-2214 data, not read again here. High for
+the compare on byte +4 in the RU `allods2.exe` and RU `a2server.exe` heads; EN `L2.00171` at the grade of
+R2-ENGINE-413. Medium for the server dispatchers as a whole: the table populations are counted from the committed
+tables, the arm bodies are not read, and the byte +4 meaning is read only as a compare. Medium for "the header selects
+nothing": the population is the windows of item 4, not a census.
+
+**Unknown.** What byte +4 of the message object means (a source or direction value, not read), and the arm bodies of the
+server tables. Run: start `a2server.exe` (RU root) with one client and break at `L2.09394` to log byte +4 per opcode.
+
+**Amends.** None. Uses R2-ENGINE-1910, R2-ENGINE-413, R2-ENGINE-047, R2-SESSION-003, R2-SESSION-004.
+
+**Evidence.** [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 1; the listings and tables above.
+
+### R2-SESSION-531
+
+The wire header offsets after the DirectPlay and socket paths (R2-SESSION-003). Paths under
+`experiments/EXP-2222-rom2-session-messages/evidence/nav/n3/listings/ru-receivedata-R2.0141.txt` (RU `allods2.exe`,
+`ReceiveData` `R2.0141` and the send method that follows it) unless stated.
+
+1. Receive: byte +4 is read at `L2.09400`, the size word +5 at `L2.09401`; when the selector is nonzero the decoder
+   `L2.09402` is called (`L2.09403`) and the decoded record gets the passthrough byte copied from the wire byte +7
+   (`L2.09404`, `L2.09405`). Nothing in this body reads +2 or +3.
+2. Send method (same listing, from `L2.09406`): the wire record is allocated and zeroed (`L2.09407`, `L2.09408`, which
+   stores 0 in the object's first two dwords, in header +5/+6 and +7, and stores nothing at header +0..+4 (the header
+   starts at object +8, `L2.09409`): `nav/n5/listings/ru-record-init-L2.09408.txt` `L2.09410`, `L2.09411`, `L2.09412`,
+   `L2.01035`), then byte +4 is stored from sender state `+0x298` (`L2.09413`, `L2.09414`). The encode entry `L2.09382`
+   is called at `L2.09415` and `L2.09416` converts its result from a bit count to bytes (`L2.09417`; R2-SESSION-532).
+   When those bytes are not below the raw size (`L2.09418`, `L2.09419`; `0x8f` is stored at `L2.09420` when the codec
+   is not used), +4 and +5 are stored 0 (`L2.09421`, `L2.09422`) and the raw bytes are copied (helper `L2.09423` at
+   `L2.09424`, not read); otherwise word +5 receives the `L2.09382` result (`L2.09425`, the low 16 bits) and the coded
+   bytes are copied (`L2.09426`). Byte +7 is copied from the slot's header (`L2.09427`, `L2.09428`). On the receive
+   side R2-SESSION-003 reads +5 as the codec input size; this claim does not settle how the two readings relate.
+3. The length word +0 is stored by `SendData` `R2.0147` as record size minus 8 (`L2.09429`, `L2.09430`;
+   `nav/n3/listings/ru-senddata-R2.0147.txt`). The check of the stored length against 142 on the receive thread is
+   R2-SESSION-003 (High); this claim reads the store only.
+4. Negative for +2 and +3: a scan of every committed window listing under `nav/n1`..`nav/n10` for byte or word operands
+   `[reg+2]` and `[reg+3]` finds none. This covers 70 windows, not a census of the executable, so +2 and +3 stay Unknown
+   (a dword store at +0 or a copy of the whole header would not show in that form).
+
+**Confidence.** High for +0, +4, +5 and +7 in RU `allods2.exe` on the paths read. Medium for the same fields in `a2server.exe`
+and EN (the receive side was read there by R2-SESSION-003; the send method was not read). Unknown for +2 and +3.
+
+**Unknown.** Bytes +2 and +3. Run: a client and the server on one machine; hash the 8 header bytes of each recorded
+record at `R2.0147` and at `R2.0141` and compare +2 and +3 across records.
+
+**Amends.** None. Uses R2-SESSION-003 (the receive-side reads of +0, +4, +5 and +7 and the 142 check). Narrows
+R2-SESSION-003 (+7 and +4 writer read on the send side).
+
+**Evidence.** [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 2.
+
+### R2-SESSION-532
+
+Codec, RU `allods2.exe`, two layers (the transport transform and the selector codec).
+
+1. Transport transform `R2.0145(ptr, length)` (`nav/n3/listings/ru-xor-R2.0145.txt`): in chunks of at most 0x50
+   bytes it XORs the bytes at `ptr` with a table at `L2.00364` (the table is a program table of 80 bytes; not copied
+   here). It is its own inverse. The receive thread `R2.0143` calls it with pointer buffer+8 and length size-8
+   (`L2.09431`, `L2.09432`, `L2.00365`) before `ReceiveData` (`L2.09433`). `SendData` calls it with the same arguments when
+   state `+0x4f0` equals 4 (`L2.09434`, `L2.09435`) and otherwise calls `L2.09436` (not read).
+2. Selector codec `L2.09402` (`nav/n4/listings/ru-unpack-L2.09402.txt`): argument selector 1 or 2 (`L2.09437`, `L2.09438`,
+   `L2.09439`; any other value returns 0, `L2.09440`) picks the model object at `this+0x90` or `this+0xc94`. With
+   `this+0x18ac` equal to 1 the input is copied and the model is updated by `L2.09441` over size/8 bytes
+   (`L2.09442`..`L2.09443`); otherwise `L2.09383` decodes (`L2.09444`, `L2.09445`).
+3. Decoder `L2.09383` (`nav/n5/listings/ru-decode-L2.09383.txt`): per output byte it walks a node structure one input bit at a
+   time (`and edx,1` at `L2.09446`, `shr ecx,1` at `L2.09447`) until a node whose first dword is zero (`L2.09448`,
+   `L2.09449`). The encoder `L2.09384` (`nav/n5/listings/ru-compress-L2.09384.txt`) emits bit codes into a 32-bit accumulator
+   (`shl` at `L2.09450`, flush at `L2.09451`). The send method calls `L2.09382` (`L2.09415`), the encode entry
+   (`nav/n4/listings/ru-pack-L2.09382.txt`): with `this+0x18ac` not 1 it calls the compressor `L2.09384` (`L2.09452`) and
+   returns its result, a bit count (Medium: the compressor body was read for shape only). `L2.09416`
+   (`nav/n4/listings/ru-pack2-L2.09416.txt`, called at `L2.09417`) converts a bit count to bytes (`sar 3`, plus one when
+   the low three bits are nonzero). The raw fallback is taken when those bytes are not below the raw size (`L2.09418`,
+   `L2.09419`; R2-SESSION-531), and word +5 receives the `L2.09382` result.
+4. Model objects are built by `L2.09453` and `L2.09454` and updated by `L2.09441` (`nav/n6/listings`, `nav/n5/listings`);
+   the table the model starts from is loaded by `L2.09455` (`nav/n7/listings/ru-codec-table-loader-L2.09455.txt`) and is
+   described by its use only: its size and source are not stated here.
+
+**Confidence.** High for the XOR body, its table address and the selector dispatch at `L2.09437`..`L2.09439`.
+Medium for the XOR call arguments (the helpers `R2.0149` and `R2.0150` were not read here: the argument reading
+depends on them as pointer and size accessors). Medium for the codec being a prefix-code walk with a per-model state
+(the bodies of `L2.09441`, `L2.09453`, `L2.09454` and the compressor `L2.09384` were read for shape only).
+
+**Older reading.** R2-SESSION-005 (High for the call position, the key table and the transform; Unknown for which
+argument is the pointer) read the same call at `L2.00365` through the accessors: `R2.0149` returns `this+8` and the call
+site adds 8, giving net displacement +16 for the pointer; `R2.0150` returns `*(this+0xa0)+8` and the call site
+subtracts 8, giving net displacement 0. This card reads the arithmetic at `L2.09431`, `L2.09432`, `L2.00365` as buffer+8
+and size-8 without reading the accessors. The two readings differ in what the accessors return and the committed
+listings here do not settle it; the difference stays Unknown.
+
+**Amends.** R2-SESSION-005: R2-SESSION-532 reads the call at `L2.00365` that R2-SESSION-005 read: pointer buffer+8 and length size-8 through the accessors `R2.0149` and `R2.0150` (Medium, accessors unread); the statement that the arithmetic does not match the +8/-8 reading is not supported for that call; the High for the transform, the table and the call position stands.
+
+**Unknown.** The model's starting data and the exact code assignment; `L2.09436`. Run: encode a recorded record
+with `R2.0147` in the original and compare its coded bytes with a re-implementation.
+
+**Evidence.** [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 3.
+
+### R2-SESSION-533
+
+Send path, RU `allods2.exe` `L2.02566` and EN `L2.01047` (`nav/n2/listings/ru-builder-L2.02566.txt`,
+`en-builder-L2.01047.txt`).
+
+1. Builder (`this`, opcode byte, dword, dword, object): it points at the global message (RU `L2.09278`, EN `L2.08388`),
+   stores the opcode byte at +9 (`L2.09456`), the word at +7 from the object's word +4 or 0 (`L2.09457`, `L2.09458`), the
+   first dword at +0xa (`L2.09459`) and the second at +0xe (`L2.09460`), then the RU builder calls the bus send `L2.00459` (`L2.09461`). The
+   EN builder stores the first dword at `L2.09462` and the second at `L2.09463`, and calls `L2.00871` (`L2.09464`;
+   `en-builder-L2.01047.txt`): the same shape in a 100-instruction window (`nav/n2/listings/en-client-send-L2.00871.txt`)
+   and the twin named by R2-ENGINE-606 (Medium for the EN body).
+2. Bus send RU `L2.00459` (`nav/n3/listings/ru-bus-send-L2.00459.txt`): with message word +7 zero it walks the player list
+   (`this+0x18b8`) and calls each message's virtual method +8 with the player (`L2.09465`), otherwise looks the
+   addressee up with `L2.09466` and calls the same method (`L2.09467`); type 0x64 is followed by `L2.09468`
+   (`L2.09469`, `L2.09470`). The body of the virtual slot was read for one EN vtable only, `L2.09471` (stored by the
+   message constructor `L2.09472`, `nav/n8/listings/en-msg-ctor-L2.09472.txt`), in three windows (`nav/n10`): slot +8
+   `L2.02901` writes from message +9 through `L2.09473` (`L2.09474`). Medium, EN only; no RU slot body was read, and the
+   payload layout per type stays Unknown.
+3. Callers: rel32 E8 and E9 scans of the builders (`nav/n2/scans/en-callctx-L2.01047.txt`, `ru-callctx-L2.02566.txt`):
+   18 rel32 call sites in each root; at most 12 distinct nearest `55 8b ec` prologues (11 prologues and one site with
+   none within 8192 bytes); routines not decoded (`derived/callsites.tsv`). Dword references to the global message: EN
+   21 hits at most 19 prologues, RU 28 hits at most 26 prologues, by the same nearest-prologue rule and the same
+   limits (`derived/callsites.tsv`). A scan of stores of an immediate to byte +9 of any register
+   (`nav/n6/scans/*-store-opcode-byte9.txt`) finds EN 139 and RU 166 sites, 78 and 104 distinct immediates, 33 and 56 of
+   them at least 0x64 (`derived/senders.tsv`, per-site `derived/sender-immediates-*.tsv`). That scan counts stores
+   to any message object, not only the builders, so it is not a caller count. The client send `L2.00871` is reached
+   with such a store just before it (EN `L2.09475`, `L2.09476`, `L2.09477`).
+
+**Confidence.** High for the RU builder body and its call of `L2.00459`. Medium for the EN builder body's call of
+`L2.00871` (the same shape in a 100-instruction window, twin named by R2-ENGINE-606; the stores of the EN builder
+are read in full). Medium for the bus send's virtual call and the EN slot body. Medium for the callers. Searched: rel32
+E8 and E9 to `L2.01047` and `L2.02566` in the executable sections of both roots. Not searched: the builder addresses as
+absolute dwords, dword tables, register and virtual calls. The census is a list of sites found, not of all callers.
+
+**Unknown.** The payload layout of each message type (one EN vtable slot body was read in three windows). Run: log the
+bytes after the 8-byte header at `R2.0147` for each type.
+
+**Amends.** None. Uses R2-ENGINE-047, R2-ENGINE-1910, R2-ENGINE-413, R2-ENGINE-606.
+
+**Evidence.** [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 4.
+
+### R2-SESSION-534
+
+Exchange from connection to map entry, EN `allods2.exe`.
+
+1. The EN routine `L2.03115` stores type 4 (`L2.09475`) and calls `L2.00871` (`L2.09478`); the next routine `L2.09385`
+   stores type 0x39 (`L2.09476`) and calls `L2.00871` (`L2.09479`); the callers and their order are not read. The
+   routine `L2.03115` ends with `ret 4` at `L2.09480` and `L2.09385` starts with `push ebp`, `mov ebp, esp`
+   (`nav/n8/listings/en-client-send-type4-L2.03115.txt`).
+2. The EN server join routine `L2.02723` (`nav/n8/listings/en-server-join-L2.02723.txt`) stores type 6 at `L2.09477` in
+   a message object allocated by `L2.03261` (size `0x40f`, held at `[ebp-0x28]`; not the global message), sends it with
+   `L2.00871` (`L2.09481`) and then tests the client's hero (`cmp dword ptr [ecx + 0x38], 0` at `L2.09482`). The join
+   sends type 6 before it tests the hero. When the hero is absent the path calls a log routine (`L2.09483` with a string
+   at `L2.09484`, 47 bytes), builds a text (string at `L2.09485`, 36 bytes) and calls `L2.00513` (`L2.09486`), then
+   jumps to `L2.09487` (`L2.09488`), a target not read. The window is 120 instructions and ends at `L2.09489`
+   (`decoded_end`), in the path for a client with a hero; no return of `L2.02723` is shown, so the refusal is read as
+   the log and message calls and that jump.
+3. Earlier claims: R2-SESSION-486 reads the join as returning early for a Player without a hero (R2-ENGINE-532, which
+   reads the join body in EXP-2067: "when owner +0x38 (the hero) is null it logs and returns", High) and R2-ENGINE-615
+   says the server sender of type 6 was not read (Medium). This read finds the sender of type 6 at `L2.09477` and its
+   send before the hero test; it does not contradict the early return, which it shows only up to the jump at
+   `L2.09488`.
+
+**Confidence.** Medium for the two client routines' stores and calls and for the join's type-6 send and its order
+before the hero test (read in one 120-instruction window). Medium for the refusal as the log and message calls and the
+jump only. Unknown for the order across the whole exchange (the callers of `L2.03115` and `L2.09385`, who sends first
+at connect, the first message after accept, which arm answers type 4) and for each handler's state change.
+
+**Unknown.** Run: host `a2server.exe` (RU root) and connect one `allods2.exe` client with a hero; log opcode byte +9 at
+`R2.0147` and at `R2.0141` per record in order and compare with the type-to-arm tables of R2-SESSION-530.
+
+**Amends.** Narrows R2-ENGINE-615 (the server sender of type 6 is `L2.09477`) and R2-SESSION-486 (type 6 is sent before the hero test). Uses R2-ENGINE-532, R2-ENGINE-613.
+
+**Evidence.** [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 5.
