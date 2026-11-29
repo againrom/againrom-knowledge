@@ -555,6 +555,33 @@ Medium (R2-ENGINE-1244, R2-ENGINE-1247; per-spell census R2-ENGINE-1248). The EN
 after masking (R2-ENGINE-1249). How often these routines run per simulation
 tick outside the Group pass is Unknown.
 
+Heal decision paths of the RU image, with the mana comparison each carries
+(RU read; EN at the grades of R2-ENGINE-1200 and R2-ENGINE-1249). The cast
+preparer has 35 direct calls in 11 owners (nearest-prologue heuristic) in
+each root and no other form of reference. The RU getter takes the constant
+0x18 at three sites in two routines, and `L2.01512` admits it; operands of the
+other call sites are not tabulated (R2-ENGINE-2040).
+
+| Path | Mana test before the cast | Claim |
+|---|---|---|
+| Computer idle route, heal routine `L2.01513` | signed mana word above the constant 10; no cost compare | R2-ENGINE-2041 |
+| Its support choice `L2.01533`, Heal arms | none of its own; the caller's mana above 10 stands | R2-ENGINE-2041 |
+| Player-kind planner `L2.01512`, self and ally Heal | signed mana word at least 5, then admission `L2.01518`: mana at least the spell cost word | R2-ENGINE-2041 |
+| Router `L2.01527` (selected byte `+0x78`; two of its eight byte stores are written by a client message) | admission `L2.01518` | R2-ENGINE-2041, R2-ENGINE-2042 |
+| Slot cast `L2.02111` (no Units template books Heal in a slot) | none | R2-ENGINE-2041 |
+| Cast routine `L2.00027`, reached by every cast (composed, Medium) | mage without item: cost above mana returns 0, else the cost is subtracted | R2-ENGINE-2041 |
+
+The writers of the selected-spell byte are counted in R2-ENGINE-2008; two of
+the eight stores are the message arm of R2-ENGINE-2042, the others are not
+classified.
+
+No heal path reads a percentage of health or mana, a map or a Group record;
+target choice reads the owner and the relation matrix byte; the preference byte gates the player-kind steps only and the computer
+routines read none (R2-ENGINE-2042, R2-ENGINE-2043). A null getter
+result (Heal absent) returns without a cast in `L2.01513`, `L2.01533`,
+`L2.02111` and `L2.01518`; a null book pointer is tested only in `L2.01513`,
+and the getter's behaviour for a null `this` is Unknown (R2-ENGINE-2043).
+
 The book getter returns 0 for an id at or beyond the stored count or for an empty slot (R2-ENGINE-2000, High RU, EN unread). In the target apply a unit of the three unit classes whose size byte is above 1 (Units tokenSize 2 or 3, 25 of 180 rows) takes the rebuilt cell object, any other unit of those classes a copy of its position (R2-ENGINE-2002, Medium for the set of targets). The support choice's helpers are read in RU: L2.02476 gates on cell flag 0x20, L2.01588 returns the Chebyshev distance to the nearest body cell (R2-ENGINE-1139) and L2.04531 finds then removes a list element (R2-ENGINE-2003, Medium; its callees L2.00322 and L2.04540 are unread).
 
 The point apply routes each spell row by its damage columns and id (RU). Ids 1, 2, 3, 5, 7, 9, 10, 11 and 16 build a damage block and go to the common tail. Ids 4, 6, 8, 12 to 15, 17 to 21 and 27 to 29 take an effect arm and then the tail; the delete branches of ids 12 and 18 return without it. Ids 22 to 26 (Control Spirit, Teleport, Heal, Summon, Drain Life) act directly and return without the tail (R2-ENGINE-2004, R2-ENGINE-2005). The tail aims shape 1 (21 rows) at the target unit and shapes 3, 4 and 5 (ids 2, 3, 6, 7, 9, 14, 15, 17) at the cell object with the row's radius; Delivery 2 (ids 1, 2, 5, 10, 11, 16) adds a projectile object. The branches are High in RU; the join of table columns to the code is Medium; the effect-list add, the area constructor and the area step's cell loops are read (R2-ENGINE-2010, R2-ENGINE-2011, with the cast timing in R2-ENGINE-1262; the area step's cell loops are read (R2-ENGINE-2010); which cells an area hits is R2-ENGINE-793 and R2-ENGINE-795, and the occupant routine tests no owner or relation (R2-ENGINE-985)); the other callees of the arms are unread. The RU stores of the range byte +0x12c in the unit classes are the default 1, a copy, equip, unequip and one type-specific 5 (R2-ENGINE-2007, Medium). A census of RU `mov` stores with displacement 0x78 finds two byte stores through the command pointer at `L2.09176` and `L2.09177`; their routine is unread and the writer of the command byte is Unknown (R2-ENGINE-2008, R2-ENGINE-1142, Medium). The indexed dword store at `L2.09178` is the +0x78+0x14i slot copy of the type-4 pass into a Shop object, made at map load (R2-ENGINE-2009, R2-ENGINE-512, R2-ENGINE-033, Medium). The staff composition is R2-ENGINE-1144.

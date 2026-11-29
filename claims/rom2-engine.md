@@ -803,6 +803,8 @@ RU. A census of `mov` instructions with a memory destination and displacement `0
 
 **Unknown.** Who writes the command byte `+0x78`, and its value when an attack order meets it: a read of arm 4 of `L2.07853` (`L2.07859` to `L2.07860`) and of the routines around `L2.09235` and `L2.09236`, or a write watch in a run, settles it.
 
+**Amended.** R2-ENGINE-2042 reads arm 4 of the type 0x46 handler (RU `L2.07859`): its two byte stores to `+0x78` (`L2.09176`, `L2.09177`) take the value from the message, so those two candidates are written by a client message (High for the body); the other rows stay as stated.
+
 **Amended.** R2-ENGINE-2009 reads the routine around `L2.09178`: the indexed store is the `+0x78+0x14i` slot copy of the type-4 pass into a Shop object, not a command-block write (Medium). The writer of the command byte stays Unknown.
 
 **Evidence.** `experiments/EXP-2219-rom2-spells/evidence/native/pass6/census.tsv`, `derived/store-census.tsv`.
@@ -40036,6 +40038,80 @@ another, and watch which `.a2c` sections change after each step.
 `evidence/nav/nav3/listings/en-rename-caller-L2.08764.txt`; `evidence/nav/nav3/scans/en-calls-L2.08764.txt`;
 `evidence/nav/nav5/listings/en-keyroutine-L2.06472.txt`; `evidence/nav/nav6/scans/en-switch-appkeys-L2.06533.txt`; committed
 `evidence/listings/en-sync-L2.08783.txt` (EXP-2109).
+
+## ROM2 heal decision paths and their mana tests (EXP-2221)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2040 | ROM2 RU and EN: the cast preparer has 35 direct calls in 11 owners per root (nearest-prologue heuristic); the RU getter takes the constant 0x18 (Heal) at three sites in L2.01513 and L2.01533; L2.01512 admits 0x18 (R2-ENGINE-2029). | High / Medium | ✔ promoted | [EXP-2221](../experiments/EXP-2221-rom2-heal-mana/EXP-2221.md) |
+| R2-ENGINE-2041 | ROM2 RU: the computer heal routine tests mana above 10, no cost; the player planner mana at least 5, then cost via L2.01518; support choice and slot cast test none; the cast routine tests cost for a mage without an item (Medium). | High / Medium | ✔ promoted | [EXP-2221](../experiments/EXP-2221-rom2-heal-mana/EXP-2221.md) |
+| R2-ENGINE-2042 | RU message arm selectors 4 and 3 write command byte +0x78 (an equal value clears it) and the owner preference byte +0x20 from the message; the computer heal routines read neither. | High / Medium | ✔ promoted | [EXP-2221](../experiments/EXP-2221-rom2-heal-mana/EXP-2221.md) |
+| R2-ENGINE-2043 | ROM2 RU: a null getter result returns without a cast in L2.01513, L2.01533, L2.02111 and L2.01518; a null book pointer is tested only in L2.01513; L2.02111 and L2.01518 pass it to the getter (null this Unknown). | High / Medium | ✔ promoted | [EXP-2221](../experiments/EXP-2221-rom2-heal-mana/EXP-2221.md) |
+
+### R2-ENGINE-2040
+
+Instrument `evidence/win.py` (Capstone linear sweep of the code sections; direct CALL, JMP and Jcc rel32 or rel8 whose target is the routine; absolute dwords at every offset of every section). Table `evidence/derived/census.tsv`, generator `regen.sh`. RU cast preparer `L2.01524`: 35 calls, 0 jumps, 0 conditional branches, 0 absolute dwords, in 11 owners (nearest preceding frame prologue; the heuristic also governs the owner counts below): the order selector `L2.01725`, `L2.02912`, the special cast `L2.02111`, the router `L2.01527`, the player planner `L2.01512`, the computer heal routine `L2.01513`, the flee and back-off casts `L2.02452` and `L2.07713`, the priority routine `L2.02116`, the offensive choice `L2.00056` and the support choice `L2.01533`. EN twin `L2.06363`: 35 calls, 0 other forms, 11 owners (`L2.02477`, `L2.06573`, `L2.03459`, `L2.04143`, `L2.05315`, `L2.05314`, `L2.07705`, `L2.07714`, `L2.04101`, `L2.04141`, `L2.04142`).
+
+RU book getter `L2.00040`: 20 calls in 10 owners (`evidence/derived/getter-sites.tsv`). The operand pushed before the call is the constant 0x18 at three sites (`L2.01513`; `L2.01533` twice), 0x1b at one (`L2.01533`), 0xb, 0x12, 0xa and 1 in `L2.02116`, and a register or variable at the other twelve; four of the ten getter owners are unread. `L2.01512` is known to admit 0x18 through its admission calls in the older listing (R2-ENGINE-2029), not from a table of the 20 admission operands. RU admission `L2.01518`: 20 calls in 6 owners (the router, `L2.01512` with 11, `L2.02449`, `L2.02452`, `L2.02451`, `L2.07713`); EN `L2.09048`: 20 calls in 6 owners. Callers of the heal routines, RU / EN: `L2.01513` / `L2.05314` one call (the idle wrapper `L2.01531` / `L2.04984`); `L2.01533` / `L2.04142` one call (the heal routine); `L2.01512` / `L2.05315` two calls (the attack planner `L2.01530` / `L2.03461` and `L2.02911` / `L2.05344`); the router `L2.01527` three calls (`L2.01530`, `L2.01525`, `L2.02116`); the special cast `L2.02111` / `L2.03459` two calls, both in the attack planner.
+
+Paths that name Heal, with the routine that decides: (1) the computer idle route `L2.01531` to `L2.01513` and its support choice `L2.01533` (R2-ENGINE-1200, R2-ENGINE-1244); (2) the player-kind idle route `L2.02911` to `L2.01512` (R2-ENGINE-1200, R2-ENGINE-2029); (3) the router `L2.01527`, whose id is the command byte +0x78 (R2-ENGINE-350, R2-ENGINE-458); (4) the slot casts of the attack planner through `L2.02111`, where id 24 aims at the caster (R2-ENGINE-653) and no Units template books Heal in a slot (R2-ASSET-293). Operands were not tabulated for the 17 other admission calls or the 35 preparer calls; the flee and back-off owners are read in R2-ENGINE-1418 (they cast Teleport), and the bodies of `L2.01725`, `L2.02912`, `L2.02116` and `L2.00056` are not read here for their preparer operands, so a Heal operand there is not excluded (Medium). The offensive choice `L2.00056` takes spells whose defensive byte is not 1 and Heal's is 1 (R2-ENGINE-1247). Group and escort: the Group programmes call the idle wrapper or the attack planner per member (R2-ENGINE-1420); in the bodies of R2-ENGINE-1245 and R2-ENGINE-1793, which are not re-read here, the heal targets are chosen by relation, area or the list `+0xaa8`, not by Group membership (Medium).
+
+**Confidence.** High for the census as a census of the forms named, in both roots for the preparer and admission, in RU for the getter and for `L2.00027` (2 calls, both in the actor tick `L2.00028`). Medium that the four paths are every heal decision: the owners `R2.0119`, `L2.00054`, `L2.02912` and `L2.02885` call the getter with a variable id and their bodies are not read here (`R2.0119` is the server dispatcher in R2-ENGINE-137, `L2.00054` is read as effect vtable slot 18 in the ledgers and is not named here, the last two lie in the order handlers); a computed call outside the forms named is not seen. The owner column is the nearest preceding prologue of a linear sweep; the site `L2.09358` is the range producer `L2.01728`, which follows a jump table the sweep decoded.
+
+**Unknown.** Whether a player-issued cast order (selector `L2.01725`, `L2.02912`) can name Heal at a computer unit; a run of the original with a scripted order would settle it. Items that cast a spell (a unit holding an item, R2-ENGINE-544) were not searched for an automatic use.
+
+**Evidence.** [census](../experiments/EXP-2221-rom2-heal-mana/evidence/derived/census.tsv), [getter sites](../experiments/EXP-2221-rom2-heal-mana/evidence/derived/getter-sites.tsv), [raw census rows](../experiments/EXP-2221-rom2-heal-mana/evidence/native/pass1/refs.tsv).
+
+### R2-ENGINE-2041
+
+Branches, from the committed RU listings (EXP-2161 `ru-computer-mage.lst`, `ru-player-mage.lst`; EXP-2042 `ru-admission-affinity-range.txt`, `ru-computer-support.txt`; EXP-2069 `ru-cast-routine.txt`). Every mana value is the signed word at unit `+0x9a` (`movsx`).
+
+| Path | Test before the cast | Listing |
+|---|---|---|
+| Computer heal routine `L2.01513` | book pointer `+0x140` null: `cmp [eax+0x140],0` / `je` skip (`L2.09359`, `L2.09360`); mana against the immediate 10: `cmp edx,0xa` / `jle` skip (`L2.09361`, `L2.09362`), so Heal needs mana of 11 or more; getter result for id 0x18 null: `je` skip (`L2.09363`). No cost compare. | `ru-computer-mage.lst` |
+| Support choice `L2.01533`, Heal arms | hurt test only (`cmp ecx,eax` / `je`, `+0x94` against `+0x96`, both `movsx`); getter result null: `je`. No mana or cost compare in the Heal arms; the caller's mana above 10 stands. The cost compare `cmp edx,ecx` / `jg` (spell word `+0xc` against mana, `L2.09364`, `L2.09365`) sits only in the Defensive-spell loop. | `ru-computer-support.txt` |
+| Player-kind planner `L2.01512`, self and ally Heal | mana against the immediate 5: `cmp ecx,5` / `jge` (`L2.09366`, `L2.03654`), below 5 stores command `+8` = 0 and leaves; preference bit 8 (`and ecx,8` / `jne`, `L2.09367`, `L2.09368`); then admission `L2.01518(unit, 0x18, 0)`: getter result null returns 0, else `cmp eax,edx` / `jl` of mana against spell word `+0xc` returns 0 when mana is below cost. The ally walk needs that admission first (`je L2.09369`, `L2.09370`) and a list count above 1 (`cmp eax,1` / `jle`, `L2.09371`). The threshold 10 (`cmp edx,0xa` / `jge`, `L2.09372`) follows the Heal steps and gates the later steps, not Heal. | `ru-player-mage.lst`, `ru-admission-affinity-range.txt` |
+| Router `L2.01527` | admission `L2.01518(unit, id, 0)` as above (R2-ENGINE-2025). | R2-ENGINE-350 |
+| Slot cast `L2.02111` | none: the getter result null test only (R2-ENGINE-653). | R2-ENGINE-653 |
+| Cast routine `L2.00027`, reached by every cast (composed, Medium) | when `L2.00044` (mage bit) holds and the item field `+0x68` is zero: `cmp edx,ecx` / `jle` (`L2.09373`, `L2.08354`) with edx the spell word `+0xc` and ecx the mana word returns 0 when cost exceeds mana, else the cost is subtracted; a unit without the mage bit, or with an item, is not tested or charged (R2-ENGINE-544). | `ru-cast-routine.txt` |
+
+The operands are constants in the code (10, 5 and the double 1.0 at `L2.01516` for the quotient) and the spell word `+0xc` from the Spells table; no fraction of a maximum is compared for mana. The health test is the integer quotient `+0x94` / `+0x96` (`idiv`) converted to a double and compared with 1.0, or the inequality of the two words.
+
+Shared routines: `L2.01518` serves `L2.01512`, the router and the flee and back-off casts, not `L2.01513`, `L2.01533` or `L2.02111`. The computer heal routine and the planner carry their own comparisons; the support choice and the slot cast carry none; the cast routine tests cost only for a mage without an item. That every cast reaches `L2.00027` is composed from the preparer, the prepared-8 handler and the actor tick (R2-ENGINE-926, R2-ENGINE-544), Medium.
+
+**Confidence.** High for the comparisons and branches cited, read in RU. EN: R2-ENGINE-1200 (first 256 instructions of the player routine), R2-ENGINE-1249 and R2-ENGINE-653 give masked equality; no EN window of these routines was decoded here. Medium for the composed final gate.
+
+**Unknown.** The EN branch of the router (R2-ENGINE-1944 reports a difference). A run of the original with a computer mage at mana 10, 11 and below Heal's cost, one wounded ally in range, would settle the visible behaviour at each value.
+
+**Amends.** R2-ENGINE-346 and R2-ENGINE-1246, which state the same mana thresholds and the cost test at Medium: the thresholds 5 and 10 and the cost compares are now read at the instruction level (High RU). Those cards keep their grades for the rest of their statements.
+
+**Evidence.** The listings named in the table, committed under `experiments/EXP-2161-rom2-order-l`, `EXP-2042-rom2-autocast` and `EXP-2069-rom2-order-machine`.
+
+### R2-ENGINE-2042
+
+Both arms sit in the inner switch on message dword `+0xa` of the type 0x46 arm (3 to `L2.01563`, 4 to `L2.07859`; R2-ENGINE-2023 and the withdraw card read it). RU window `L2.01563` to `L2.09374` and `L2.07859` to `L2.09375` (`evidence/native/pass1/listings/ru-arm3-L2.01563.txt`, `ru-arm4-L2.07859.txt`; 30 and 64 instructions, the second running past the arm into the next one at `L2.07861`). Arm 3 looks up a player by the packet word `+5` (`L2.01565`) and, when the result and its `+0x34` are nonzero, stores packet byte `+0xe` at `[player+0x34]+0x20` (R2-ENGINE-361). Arm 4 looks up a unit by packet word `+5` and the low word of packet dword `+0xe` (`L2.01662`), and, when the unit and its command block `+0x1c4` are nonzero, compares the command byte `+0x78` with packet dword `+0xe` shifted right by 16 (`sar`, `cmp eax,edx`, `jne`); equal stores 0 at `L2.09176`, unequal stores the low byte of that shifted value at `L2.09177`. It then calls `L2.09376` on the session and the command sender `L2.00060`. The two byte stores are two of the eight candidates of R2-ENGINE-2008; this body shows their source is the message, so these two of the eight byte stores to `+0x78` are written by a client message arm. The other six are not classified here.
+
+The computer routines `L2.01513` and `L2.01533` read no preference byte and no `+0x78` (listings of R2-ENGINE-2041). The player-kind planner reads `[[unit+0x14]+0x34]+0x20` bits 8, 0x10 and 0x20 (R2-ENGINE-1200); the constructor of the application preference object sets 0x19 at its `+0x24` (R2-ENGINE-345); no committed read joins that object or offset to `[player+0x34]+0x20`, so the initial value of `[player+0x34]+0x20` is Unknown.
+
+**Confidence.** High for the two arm bodies. Medium that these are the only writers of the byte `+0x78` and of preference `+0x20`: R2-ENGINE-2008's census lists 8 byte stores to displacement `0x78` and this experiment classifies two; the others and block copies are not read here.
+
+**Unknown.** The initial value of `[player+0x34]+0x20`. Whether a map or save file sets the preference or `+0x78` at load; the load paths of a saved Player record were not read. A run loading a save made with each of the three AutoCasting levels, then reading the byte, would settle it.
+
+**Amends.** R2-ENGINE-2008: the writer of the two byte stores through the command pointer is a message arm (High for the arm body), no longer an unread candidate. R2-ENGINE-1142, R2-ENGINE-350 and R2-ENGINE-458: their Unknown on the writer of `+0x78` is narrowed for these two stores; the other six stay unclassified.
+
+**Evidence.** [arm 3](../experiments/EXP-2221-rom2-heal-mana/evidence/native/pass1/listings/ru-arm3-4ff65f.txt), [arm 4](../experiments/EXP-2221-rom2-heal-mana/evidence/native/pass1/listings/ru-arm4-4ff6aa.txt).
+
+### R2-ENGINE-2043
+
+Book and record absence, RU listings of R2-ENGINE-2041. `L2.01513`: a null book pointer and a null getter result each jump to the exit with no cast (`je L2.09377`, `L2.09360` and `L2.09363`). `L2.01533`: a null getter result for 0x18 or 0x1b skips that arm (`je`). `L2.02111`: a null getter result exits with no write (R2-ENGINE-653). `L2.01518`: tests the getter result for null, and passes `[unit+0x140]` as the getter's `this` without a test (`L2.09378` to `L2.09379`); `L2.01512` reads no book pointer itself. The getter body reads through its `this` (R2-ENGINE-2000, High RU); what it does for a null `this` is not read here. A null book pointer is tested only in `L2.01513` (`cmp [eax+0x140],0` / `je`); `L2.01533` is reached only from it. `L2.02111`, `L2.01518` (so `L2.01512` and the router) and the routines that call them pass `[unit+0x140]` to the getter without a test, and the getter's behaviour for a null `this` is Unknown (a crash in play is Unknown). The template loader builds a book whenever it sets the mage bit, for that loader only (R2-ENGINE-652); other creation paths are unread.
+
+No routine of the four paths reads a health or mana percentage, a map or a Group record: the mana operands are the constants 5 and 10, the spell cost word and the mana word; the health operands are the two health words. Fields read besides those: the preference byte (player-kind planner only, R2-ENGINE-2042), the relation matrix byte at `Session+0xa8c4` (affinity `L2.01519` and filter `L2.06768`, R2-ENGINE-1245, R2-ENGINE-1793), and the owner dword `+0x2c` that selects the route (R2-ENGINE-362). Target choice reads the owner (the `+0x14` same-owner compare at `L2.09380`) and the relation matrix byte, which are side fields. The Game Options AutoCasting level reaches the player-kind planner through the preference byte (R2-ENGINE-345, R2-ENGINE-360).
+
+**Confidence.** High for the null tests shown and for the absence of a percentage operand in the bodies read. Medium for the whole path: the helpers `L2.01514` (body read to its ret at `L2.09381`, 151 instructions, role not interpreted: `evidence/derived/builder-extent.tsv`), `L2.01515` and `L2.01520` set the candidate list, are read or not interpreted here, may apply further gates and may read further fields, side fields included (R2-ENGINE-364). The EN bodies are read at the grade of R2-ENGINE-1200 and R2-ENGINE-1249.
+
+**Unknown.** The behaviour of the getter for a null `this`, and whether a unit with the mage bit and no book exists: a read of the unit constructors' writers of `+0x4c` or a run placing such a unit would settle it.
+
+**Evidence.** [builder window](../experiments/EXP-2221-rom2-heal-mana/evidence/native/pass1/listings/ru-builder-57bed4.txt), [extent](../experiments/EXP-2221-rom2-heal-mana/evidence/derived/builder-extent.tsv).
 
 ## Multiplayer death and return
 
