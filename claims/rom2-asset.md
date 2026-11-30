@@ -4089,7 +4089,7 @@ occurring ID in this numeric range was available to resolve in the census.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ASSET-261 | ROM2 installed maps, EN 59 / RU 83: types 1, 2, 3 hold 2WH, WH, WH bytes; type-1 words carry only bit 0x2000 above the tile index; type 2 spans 0..127; type 3 is nonzero in 108,099 EN / 173,349 RU cells, values 1..209. | High | ✔ promoted (branch candidate) | [EXP-2176](../experiments/EXP-2176-rom2-objects-planes-write/RESULTS.md) |
-| R2-ASSET-262 | ROM2 installed type-4 elements of kind 0x21 (EN 10, RU 21) or 0x1000021 (EN 31, RU 149) carry two extra dwords (working label bridge); kind 0x25 is absent, and no type-1 bit marks their assumed footprint cells. | High / Medium | ✔ promoted (branch candidate) | [EXP-2176](../experiments/EXP-2176-rom2-objects-planes-write/RESULTS.md) |
+| R2-ASSET-262 | ROM2 installed type-4 elements of kind 0x21 (EN 10, RU 21) or 0x1000021 (EN 31, RU 149) carry two extra dwords (working label bridge); kind 0x25 is absent, and no type-1 bit marks their assumed footprint cells. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2176](../experiments/EXP-2176-rom2-objects-planes-write/RESULTS.md) |
 | R2-ASSET-263 | ROM2 editor EN L2.07421 (256 instructions): x or y at most 7, or an extent reaching W - 8, H - 8, jumps outside the window; else builds a 0x11f-byte object, kind 0x21 or 0x25, at (cell<<8)+0x80; no cell-plane store seen, tail unread. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2176](../experiments/EXP-2176-rom2-objects-planes-write/RESULTS.md) |
 
 ### R2-ASSET-261
@@ -4139,6 +4139,14 @@ of this experiment; no string or caller was read (Medium).
 element was read in this experiment. Run: a copy of an installed map with one bridge element moved over cells
 the type-3 plane marks (19 EN / 92 RU installed footprint cells carry a nonzero byte), then lead a unit across
 and compare with the original map.
+
+**Amended.** R2-ENGINE-2137 reads the game reader in EN: the low bytes of e0 and e1 become the building size, columns
+along x and rows along y from the anchor, every cell of that rectangle is registered and a refresh of a new cell entry
+clears the plane bit values 1 and 4 (bit positions 0 and 2), the two that make up the value 5 (Medium for the
+passability outcome). The EN game reader registers a by b cells from the low bytes of the two dwords (R2-ENGINE-2137);
+the RU `a2server.exe` init takes the same bytes (R2-ENGINE-2136). The footprint is the game's for EN and the server's
+init for RU, and no registration of RU `allods2.exe` is read, so the Medium footprint assumption stays for it.
+R2-ENGINE-2138 reads the client drawing object that keeps e0 and e1.
 
 ### R2-ASSET-263
 

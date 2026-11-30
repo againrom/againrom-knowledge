@@ -105,6 +105,8 @@ appears to ignore the builder's result and still call TalkTo (Medium).
 Whether the page then draws an empty box or closes is Unknown.
 — R2-ENGINE-343, R2-ENGINE-344, R2-ENGINE-1682
 
+Cross-reference (R2-ENGINE-2141): the only formatted text-file names in the client and server images are `main\text\mission%d.txt` and `main\text\Docs\%d.txt`; no text file named after a map is found (Medium).
+
 The part counter starts at zero and advances before reading. `<...>` headers
 are scanned in source order; temporary lowercase headers match the substring
 `part=<number>`. The first admissible alternative is selected. Hero flag bit

@@ -321,6 +321,8 @@ header tokens were not enumerated. The file the buffer holds when TALK runs
 is Unknown, as are 14 and 2 unclassified references to the EN buffer; the RU mission
 destination is read (R2-ENGINE-344, R2-ENGINE-1682). — R2-ENGINE-499
 
+Cross-reference (R2-ENGINE-2141): the only formatted text-file names in the client and server images are `main\text\mission%d.txt` and `main\text\Docs\%d.txt`; no text file named after a map is found (Medium).
+
 In `text/town.txt` each of the 46 talk keys first hits its own line-leading
 tag in EN; in RU 45 do, and `#npc2006talk110` is not at a line start. It holds `about` for hires 1..7
 and accept and reject sections by hire and stage. — R2-ASSET-115

@@ -233,6 +233,11 @@ cells in missions 10, 20 and 30. The meaning and readers of bytes
 5048..5447 and 10356..10357 beyond the transfer are Unknown. — R2-ENGINE-760,
 R2-SESSION-312
 
+Cross-reference (R2-ENGINE-2130, R2-ENGINE-2132, R2-ENGINE-2133): the win counter Session +0xbe0c is written by the
+init, instant 4 and a detector with no E8/E9 call or raw DWORD reference found (Medium that it never runs), and read by the client and server result ticks (the server tick has the client tick's three branches in this order, R2-ENGINE-2132); the serializer passes its
+value and address, so whether a LOAD restores a nonzero counter is Unknown; a map with no action 4 node sends no
+victory (Medium).
+
 Eight Againrom-written mission-10 files and their original resaves store the
 diagonal as 2 with no cell holding bit 0x10. The EN server sets a Player's
 own relation bit 8, which the fog stamp needs, only from the diagonal's bit
@@ -364,6 +369,8 @@ whose name Multiplayer is inferred (Medium), shows a character list view; its OK
 protocol list and a join, host or local popup to a map choice, which sets the map name that the
 mission start takes. On an eligible EN result tick, a return request is consumed before party placement starts at the recorded cell, a map drop, or the coordinate fallback. The actual cell is Unknown. The EN client sends the return request from the Space key arm when its branch conditions hold (Medium in multiplayer; the one found sender; the delay before the return is Unknown).
 — R2-ENGINE-1844, R2-ENGINE-1846, R2-ENGINE-1843, R2-ENGINE-1865, R2-ENGINE-1908
+
+Cross-reference (R2-ENGINE-2143): besides app +0x5d0, the EN multiplayer map list keeps each map's type-0 64-byte field as the entry's string +4, or the file name when that field fails a character test; what the receiving window shows is Unknown (Medium that it is the displayed name).
 
 Pointer +0x6c is 24 in the five EN saves. No reader of a Building's base
 byte +0x0d and no constructor store to its word +0x0c was found in the read
@@ -1407,6 +1414,8 @@ app +0xd4 and stores the tick period and time stamps at app
 +0x418/+0x414/+0x424. The messages before the 0x64, whether the clock runs
 and what receives 0x408 are Unknown. — R2-ENGINE-613
 
+Cross-reference (R2-ENGINE-2141): the only formatted text-file names in the client and server images are `main\text\mission%d.txt` and `main\text\Docs\%d.txt`; no text file named after a map is found (Medium).
+
 The world half names the map asset by session +0x90, prefixed `Scenario\`
 when session +0xd4 is nonzero. The asset gives terrain size and tiles
 through the terrain constructor, is passed to the script compiler and is
@@ -1419,6 +1428,10 @@ from list +0x3a4: a 0x254 or 0x208 byte object (what it is, Medium) and then
 a 0x1e4 byte object keyed word entry +0x3c + 0x6000. The 0x1e4 object is the client object of
 the map-built unit with that +4. The constructor beyond these loops is
 unread. — R2-ENGINE-616, R2-ENGINE-615, R2-ENGINE-951
+
+Cross-reference (R2-ENGINE-2135): the client map object built from the ALM holds the type-3 copy at +0x14; no reader of it is found in the EN bodies and scans read (Medium).
+
+Cross-reference (R2-ENGINE-2136, R2-ENGINE-2137, R2-ENGINE-2138): a type-4 element of kind 0x21 gives the low bytes of its two extra dwords to the Building init as its size in RU `a2server.exe` and in EN; in EN every cell of that rectangle is registered and a new cell entry loses the plane bit values 1 and 4 (bit positions 0 and 2; Medium for passability), and the client keeps both values for its kind-0x21 object.
 
 LOAD rebuilds rather than reads: Building +0x3c from byte +0x40, base
 +0x18 cleared, each base self key entered in session +0xdc, the base link
@@ -1492,6 +1505,8 @@ structures (Pointer 24618). game1000 and game1236 store 2..17, and the
 original's resaves game0049 and game0048 write 2..17 back. With such a file
 loaded, a sign click's lookup returns 0 and no order, action or text box
 follows; that composed path is Medium. — R2-SESSION-344, R2-ENGINE-858
+
+Cross-reference (R2-ENGINE-2139): a refused map load passes its "Map error :" text to the logger `L2.01042`, which by R2-ENGINE-858 shows it only in mode 3 (Medium for the display gate; EN).
 
 REG restore destinations: GameOptions to client +0xab0..+0xabc, app
 +0x41c and global ShowTimeFlow; View X/Y to client +0x5c/+0x60; SpellBook

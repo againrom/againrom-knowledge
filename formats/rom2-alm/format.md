@@ -75,6 +75,11 @@ individual confidence boundaries. Unread helpers do not establish complete
 player effects. — R2-ENGINE-1312, R2-ENGINE-1313, R2-ENGINE-1314,
 R2-ENGINE-1315
 
+Of the 27 check bodies per root (EN check 27 read to `L2.09860` only), only checks 2 and 22 read the fourth scalar p3,
+and none hands its operand record on (High for 26 bodies and the read part of check 27; Medium for the rest); check 22
+takes a cell and two bytes (R2-ENGINE-1450). Check 2 is the one four-corner area test among the check bodies (Medium
+that no other record carries a rectangle; see [script.md](script.md)). — R2-ENGINE-2134
+
 The final effects of actions 12, 13, 16 to 24, 28 to 30, 32 to 34 and 38 are read
 at their own grades and listed in the action table of [script.md](script.md);
 the shipped action 21 and 24 nodes and their triggers are tabulated there too.
@@ -164,8 +169,15 @@ does not tell a failed open from a load that ran), then bad magic 2, fewer than 
 records 3, version above 0x640 4; after the record loop a missing type 1 gives
 5 and a missing type 2 gives 6, and a missing type 3 becomes a zero buffer of
 the type 2 size. No value of a plane is checked in the bodies read (Medium).
-What the caller does with a nonzero status is Unknown. — R2-ENGINE-1339,
-R2-ASSET-020
+The client's map build accepts the map only when the type-2 pointer at
+map+0x14 is nonzero. Otherwise it picks a message by the status, logs it, frees
+the map and returns 1 (EN; the RU and server builds have the same test and switch; the logged text is shown only in
+mode 3 by R2-ENGINE-858, Medium for the display gate and for the caller's exit 5, EN). In the 40 instructions read after
+each of the other direct callers of the map constructor (three per root and the server) no instruction has a +0x8c or
++0x14 operand, and no row of the 0x8c scan within eight instructions follows any constructor call. The least map
+the build accepts is the magic, at least three records, a version up to 0x640
+and a type-2 record (Medium for the whole least-map sentence). — R2-ENGINE-1339, R2-ASSET-020, R2-ENGINE-2139,
+R2-ENGINE-2140
 
 The terrain build then reads each cell at y×W+x and writes the plane at
 +0x10000 with stride 256: 1 for type 1 bit 0x2000, for tile class 8 and for
@@ -212,6 +224,12 @@ roots); that no other check gates Blizzard placement is Medium, because the rout
 is shared with Summon positioning (R2-ENGINE-789) and its other callers are unread.
 Other readers of the type-3 plane are not excluded. — R2-ENGINE-1667, R2-ENGINE-1668
 
+No reader of the client copy at client map +0x14 is found: the EN client-map bodies read touch it only in the
+destructor (Medium), and no instruction of mnemonic mov, movzx, movsx, lea, add, cmp or push has displacement 0x14
+within four instructions of a +0x80 operand (EN, RU scans); the EN bodies read (`L2.09861`, `L2.09862`, `L2.09864`, the
+destructor, `L2.09863` to `L2.09961`) touch +0x14 only in the destructor (Medium). With the terrain build testing the byte for nonzero only, no code read tells the values 1 to 209 apart (Medium);
+what the client does with them is Unknown. — R2-ENGINE-2135
+
 The route search (RU `L2.05174`, EN `L2.05175`) floods a word grid at +0x30000 + 2 × key from the unit's cell. With
 its flag 1 (walk and approach, Medium) it tests plane +0x10000. With flag 0 (repath) it tests plane +0x20000, which
 the terrain build fills through a copy call whose body is unread (R2-ENGINE-1340) and which R2-ENGINE-809 rebuilds
@@ -253,13 +271,27 @@ Unknown. — R2-ENGINE-1342
 A type 4 element of kind 0x21 or 0x1000021 carries two extra dwords, an extent
 rectangle (EN 41, RU 170; kind 0x25 never occurs). That such an element is a
 bridge is the working label of this experiment (Medium; no string or caller was
-read). Under the assumed footprint of the extra dwords no type 1 bit marks its
-cells, and the game's reader of the element is unread (Medium). The editor's
+read). Under the footprint the game reads (next paragraph; the EN game reader and
+the RU server init, no RU `allods2.exe` registration read) no type 1 bit marks
+its cells (Medium). The editor's
 creator (EN, 256 instructions read) leaves through a jump outside the part read
 for an x or y below 8 or an extent reaching W−8 or H−8, builds the object, and
 writes no cell plane in the part read; whether the id it searches is the new
 object's id is not read, and what the rest of the editor writes is Unknown.
 — R2-ASSET-262, R2-ASSET-263
+
+The game reads the two extra dwords. The loader keeps their low words at element +0xa and +0xc, and RU
+`a2server.exe` does the same and passes them to the init that kind 0x21 reaches, whose stores and order are those of the
+EN Building init. The EN Building init takes their low bytes a and b as the size when a + b is above 0: a columns along
+x and b rows along y from the anchor, every cell registered to the building (EN client; the RU server's cell
+registration is unread). With +0x64 = 0 and +0x68 = -1 the rule tested by the setter does not exclude any cell of the
+rectangle. In EN the map build allocates the terrain object before it calls the type-4 pass (Medium for the order: the
+terrain build call is read from a committed claim, not from a listing), and a refresh of a cell entry the registration
+creates clears the plane bit values 1 and 4 (bit positions 0 and 2), the two that make up the value 5 a nonzero type 3
+byte gave the cell; whether a unit may enter such a cell is Medium (the refresh clears them only where it creates the
+entry) and not run. The client keeps both values in its kind-0x21 object, and one of its methods
+picks one of nine pieces per cell from them (Medium that it draws the bridge). — R2-ENGINE-2136, R2-ENGINE-2137,
+R2-ENGINE-2138
 
 <a id="unit-record-type-6"></a>
 
@@ -982,9 +1014,9 @@ Those comparison values are not admission limits either.
 Type 0 carries two byte fields beside its dwords: 64 bytes at payload
 +0x44..+0x83, loaded to map+0x98, and the closing 512 bytes at
 +0x94..+0x293, loaded to map+0xe8 (offsets at version 1600). Neither is
-compared on load. Their readers, content, encoding and any shorter limit are
-Unknown, so whether they hold the map name and description is not
-established. — R2-ENGINE-2111, R2-ASSET-024
+compared on load. Their content, encoding and any shorter limit are Unknown;
+the EN map list keeps them as an entry's strings +4 and +8, which are probably its displayed name and description
+(Medium; R2-ENGINE-2143). — R2-ENGINE-2111, R2-ASSET-024
 
 The client's map build copies the 64-byte field from map+0x98 into a Session
 string at Session+0x1c8 and then frees the map object. No instruction of six
@@ -992,9 +1024,33 @@ address and byte forms with displacement 0xe8 lies under the four direct
 callers of the record-reading map constructor in either root, so no reader of
 map+0xe8 through the map object in those callers is found (Medium); readers
 that parse the file's type-0 bytes themselves, the callers of the two other map
-constructors and the unclassified rows are not excluded. Where the client
-shows Session+0x1c8 is Unknown.
+constructors and the unclassified rows are not excluded. The two
+readers of Session+0x1c8 that were read put it into the mode-3 announcement text (R2-ENGINE-2142); a
+screen that shows it is not found (Medium: the other mov-form rows are unclassified and `L2.09858` is unread).
 — R2-ENGINE-2112
+
+The only formatted text-file names found in the client and server images are
+`main\text\mission%d.txt` and `main\text\Docs\%d.txt`; no text file named after a
+map is found (Medium: one EN loader call, `L2.10092`, and one RU call, `L2.10100`,
+pass a local buffer whose fill is unread, the names at six RU sites are
+undecoded, and a name assembled at run time is not excluded). — R2-ENGINE-2141
+
+In mode 3 the client formats Session+0x1c8 into the announcement text
+`servername=%s&version=1.01&mapname=%s&mapsize=%dx%d&difficultylevel=%d&players=%d&ip=%s`
+and passes it, for each entry of its announcement list, to a routine whose three
+imports match InternetOpenA, InternetOpenUrlA and InternetReadFile in argument
+shape (Medium), with Session+0x1cc as the difficulty level; an empty name formats
+`mapname=no map` (EN body; RU same shape). — R2-ENGINE-2142
+
+The EN multiplayer map list reads type 0 straight from each map file. The
+64-byte field is kept as the entry's string +4; the file name replaces it when no
+character passes a character test whose body is not read. The 512-byte field,
+with each newline turned into `#`, is kept as string +8; an empty one takes
+the name. An entry is kept and posted with message 0x461 only when the dword after
+the 64-byte field (map+0xd8 in the loader) is above 1; what the receiving window
+shows is Unknown (Medium that these are the displayed name and description). The
+client map loader reads both fields into locals that no instruction of its windows
+up to `L2.09857` names again (Medium for the tail). — R2-ENGINE-2143
 
 Complete ROM2 field meanings, arbitrary malformed-map acceptance, a ROM1
 hard player-count rejection above its installed maximum of nine, and the

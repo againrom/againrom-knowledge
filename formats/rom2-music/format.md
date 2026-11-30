@@ -475,6 +475,8 @@ before the pointer at application+0x3d4. Each client has seven decoded
 events are Medium. — R2-ENGINE-919,
 R2-ENGINE-836
 
+Cross-reference (R2-ENGINE-2142): `L2.01986`, read as an empty-string test, also chooses between the `mapname=no map` text and the map-name text of the mode-3 announcement.
+
 In the EN `values` scan the only direct-displacement store of 0 to the tick
 counter is in the view constructor, which one call site runs; the tick stores it. A per-mission reset is Medium. — R2-ENGINE-920,
 R2-ENGINE-834

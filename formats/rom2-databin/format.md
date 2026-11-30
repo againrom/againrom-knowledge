@@ -281,6 +281,8 @@ is byte +0x4a, read through virtual slot +0x20 of Unit, Human and Humanoid and 0
 the kinds 1 and 2 are written at cell entry +4, kind 3 at +8 and a building at +0xc (R2-ENGINE-1530,
 R2-ENGINE-1532). Medium for the link from the column to the byte and for kind 3 meaning flight. The movementType 3 rows are the targets of the RU strike refusal (R2-ENGINE-1605, Medium for the column-to-byte tie); attackKind is -1 on 165 rows and 3 on 15, equal in EN and RU (R2-ASSET-343).
 
+Cross-reference (R2-ENGINE-2137): a kind-0x21 Building whose extent bytes sum above 0 ends its init with +0x64 = 0 and +0x68 = -1, so the rule tested by the setter does not exclude any cell of the rectangle; whether a unit may enter such a cell is Medium (the refresh clears plane values 1 and 4 only where it creates the entry) and not run.
+
 ## Blizzard reach and rate
 
 Per target cell inside the 6 by 6 window of one pulse, at the two update rates read under a debugger in one

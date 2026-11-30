@@ -270,6 +270,8 @@ serverID (slot 24) equals the id. EN has 241 distinct pairs, RU 250; every recor
 The kind indexes the Buildings collection by position (R2-ENGINE-1289); every kind has a row. Kind 0x21 holds the
 28-byte elements (EN 41, RU 170, R2-ASSET-317, R2-ASSET-318). EN has 176 distinct kinds, RU 178.
 
+Cross-reference (R2-ENGINE-2137, R2-ENGINE-2138): for row 33, the kind of every 28-byte element, the element's extent bytes replace the size when they sum above 0; in EN every cell of the rectangle is registered and the rule tested by the setter excludes none of them (whether a unit may enter such a cell is Medium and not run), and the client keeps the two extents for its kind-0x21 object.
+
 | Kind | Row name | Parameters 0..5 | EN elements | RU elements | Claim |
 |---:|---|---|---:|---:|---|
 | 1 | Goblin Hut | 3;2;4;300;55;63 | 65 | 135 | R2-ASSET-317 |

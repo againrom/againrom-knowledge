@@ -269,6 +269,19 @@ positive +0xbe14 is sent and its low byte stored at +0x40; else a nonzero
 win counter sends 0xb5 and stores 1. Byte +0x13c and +0x42 are Unknown in
 meaning. — R2-ENGINE-624
 
+The win counter Session +0xbe0c has eight raw-displacement users in each of EN and RU `allods2.exe` and RU
+`a2server.exe`: the init stores 0, instant 4 and the detector load and store it, a serializer passes its value and
+address, and the result tick compares it with 0; no check reads it (Medium that no other access exists). —
+R2-ENGINE-2130
+
+The RU server body `L2.09856` adds 1 to +0xbe0c when no class-0x18 unit is listed and +0xbe08 is set (server body
+read); RU `allods2.exe` `L2.03286` holds the load and store of +0xbe0c (decode only). Neither routine has an E8/E9 call
+or a raw DWORD reference in its image (Medium that neither runs). — R2-ENGINE-2131, amending R2-ENGINE-628
+
+The RU server routine `L2.08921`, from `L2.09859` to its `ret 4`, has these three branches in this order (R2-ENGINE-624
+for the client): reason 2, then a positive failure reason sent with 0xb4, then a nonzero win counter sent as 0xb5 with
+owner +0x40 = 1; what reaches that tail is Unknown. — R2-ENGINE-2132
+
 EN request 0x4b sets owner +0xa64 for a present hero with HP <= -40. With +0x41 and +0x43 set, +0x2c zero, +0x40 at least 2 and Session +0x74 nonzero, the result tick consumes the flag at that HP threshold and calls the producer and party placement. The normal cell-recording lookups test Shop and Inn. The recorded cell is the search origin.
 — R2-ENGINE-1843, R2-ENGINE-1865
 
@@ -387,6 +400,8 @@ The complete map caller calls the map builder under Session+0x1ac==0;
 its nonzero arm takes a separate load route. Local source/alternate/map failure
 returns are 3, 4 and 5, without an established UI interpretation. Ordinary caller
 values and callee return effects remain Unknown. — R2-ENGINE-152
+
+Cross-reference (R2-ENGINE-2139): the EN map build returns 1 when the type-2 pointer map+0x14 is zero, after passing a message chosen by the status to the logger `L2.01042`, which by R2-ENGINE-858 shows it only in mode 3 (Medium for the display gate and for the caller's exit 5, EN); the RU and server builds have the same test and switch.
 
 The verified outer wrapper calls that map caller only after initialization
 returns 0. Its map-call argument is prepared through an unexpanded helper.
@@ -860,6 +875,8 @@ the list is the Session Buildings list). A value that names no structure of the 
 one constructor after the zero fill is unread). A zero type-4 file word +0x0c clears Building +0x42 (R2-ENGINE-1288);
 what +0x42 holds is Unknown. — R2-ENGINE-1725
 
+Cross-reference (R2-ENGINE-2136, R2-ENGINE-2137): the extension words +0xa and +0xc of a 28-byte type-4 element are the building size in RU `a2server.exe` and in EN (low bytes; columns along x, rows along y).
+
 | Measure | Count | Claim |
 |---|---|---|
 | Check 21 values that are type-4 ids of the same map (kinds 0x1c / 0x1d) | 24 (12 / 12); RU loose 1 (0x1d) | R2-ASSET-375 |
@@ -936,6 +953,9 @@ defeat. Check 18 also adds one to the failure reason. An actor byte +0x13c state
 (Medium; its meaning is Unknown, R2-ENGINE-624), and a companion's death sends its own reason (R2-ENGINE-625).
 — R2-ENGINE-1729
 
+A map with no action 4 node has no win-counter writer that the read code reaches, so neither the client nor the server
+tick sends victory; the defeat routes above remain (Medium; no original run). — R2-ENGINE-2133
+
 | Measure | Count | Claim |
 |---|---|---|
 | Action 4 nodes; named by a trigger | 46; 46 | R2-ASSET-375 |
@@ -944,13 +964,17 @@ defeat. Check 18 also adds one to the failure reason. An actor byte +0x13c state
 
 ### Rectangular areas
 
-Among the check bodies read (Medium), the script has one rectangle test: check 2 with unit U in its type-4 slot and the scalars left, top, right, bottom in
+Among the 27 check bodies per root, the script has one rectangle test (High for 26 bodies and the read part of check 27;
+Medium for the rest; only checks 2 and 22 read p3, and check 22 takes a cell and two bytes): check 2 with unit U in its type-4 slot and the scalars left, top, right, bottom in
 p0..p3 sets its register to 1 when U's x lies in p0..p2 and its y in p1..p3, bounds included, compared signed. x and y
 are bytes +0 and +1 of U's position object (Medium that they are tile coordinates). No other read check takes four
 corner scalars; action 25 writes one cell event for the single cell (p2, p3) and shapes no rectangle
 (R2-ENGINE-1775). No script operand kind of the 46 campaign maps is a rectangle record (R2-ENGINE-1685), and the type-12 music
 areas are a centre and a radius read by music (R2-ASSET-084); other map record kinds were not read for rectangles
 (Medium). — R2-ENGINE-1730
+
+Check 2 masks x and y to 0..255 and compares them with the four full signed dwords, so a negative p0 or p1 sets no
+lower bound and a p2 or p3 of 255 or more no upper bound. — R2-ENGINE-2134
 
 | Measure | Count | Claim |
 |---|---|---|

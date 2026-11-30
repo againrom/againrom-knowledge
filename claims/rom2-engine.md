@@ -17331,7 +17331,7 @@ or more digits is masked.
 | R2-ENGINE-625 | ROM2 unit death of a class 0x21..0x3f actor with [L2.00805] +0x74 and owner +0x2c zero stores owner +0x40 = identity +0x14c - 19 and sends it as the reason: identity 21 gives 2, 22..30 give 3..11. | High / Medium | ✔ promoted (branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
 | R2-ENGINE-626 | Raw push 0xb4 (68 b4 00 00 00) has 13 EN and 15 RU sites; the packet sender follows only the three result-tick sites and the death routine's site; the rest call other routines. | High / Medium | ● active (branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
 | R2-ENGINE-627 | ROM2 check 18 adds 1 to Session +0xbe14 on each pass while its unit's +0x54 is 0x10 and writes no result; both 46-map corpora hold one check 18: map 10 ID 1 on unit 32, named by no trigger. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
-| R2-ENGINE-628 | EN ROM2 L2.03210, which adds 1 to Session +0xbe14 when no unit of an owner with +0x2c zero remains and +0xbe10 is set, has no call, branch or raw DWORD reference in the EN image. | High / Medium | ● active (branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
+| R2-ENGINE-628 | EN ROM2 L2.03210, which adds 1 to Session +0xbe14 when no unit of an owner with +0x2c zero remains and +0xbe10 is set, has no call, branch or raw DWORD reference in the EN image. | High / Medium | ● active (amended, branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
 | R2-ENGINE-629 | ROM2 UI 0x431 takes failure cache entry reason - 2 through an accessor with no bound; entries run 2..1+E with slots 0x118+n for empty 2..4; what a reason outside them shows is Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
 | R2-ENGINE-630 | In both ROM2 46-map corpora the 81 instant-5 nodes store 0 or 5..9; only map 96's triggered 5 and map 40's untriggered 7 lie outside their mission's failure cache; mission 10 stores 0 and 5. | High / Medium | ✔ promoted (branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
 | R2-ENGINE-631 | In ROM2 play a mission fails when the hero is absent or flagged (2), a class 0x21..0x3f actor dies (identity - 19), instant 5 stores a reason or check 18 sees state 0x10; the screen takes cache entry reason - 2, Unknown outside it. | Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
@@ -17498,6 +17498,11 @@ holds it.
 encodings. Medium that it never runs: a computed or table call through a
 non-literal address lies outside the scans, and the RU image was not
 scanned. The meanings of class 0x18 and `L2.03287` are unread.
+
+**Amended.** R2-ENGINE-2131: the RU partner `L2.03286` has no E8/E9 call and no raw DWORD reference in the RU image
+(rel8 and 0F8x forms not scanned in RU); the RU a2server.exe body `L2.09856` makes steps on +0xbe08, +0xbe0c, +0xbe10
+and +0xbe14 (R2-ENGINE-2131) and has no E8/E9 call or raw DWORD reference in the server image; no equality with the EN
+body is claimed.
 
 ### R2-ENGINE-629
 
@@ -17844,7 +17849,7 @@ five or more digits is masked.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-643 | EN ROM2 fog stamp L2.03326 is slot +0x48 of statics and, via wrapper L2.03327, units; refresh L2.01068 (tick L2.01389, every 32nd tick, while [L2.00989] is 0) calls it; slot +0x44 L2.03328 is a second route (Medium). | High / Medium | ● active (branch candidate) | [EXP-2081](../experiments/EXP-2081-rom2-fog-stamp/) |
+| R2-ENGINE-643 | EN ROM2 fog stamp L2.03326 is slot +0x48 of statics and, via wrapper L2.03327, units; refresh L2.01068 (tick L2.01389, every 32nd tick, while [L2.00989] is 0) calls it; slot +0x44 L2.03328 is a second route (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2081](../experiments/EXP-2081-rom2-fog-stamp/) |
 | R2-ENGINE-644 | EN ROM2 fog walk L2.03329 seeds its centre with (word +0x10a >> 1) + 64 (s 7, K 128); a copied unit's +0x10a is argument word +0xa4, so the hero's seed is 888 for sight 1648 and 872 for sight 1617. | High / Medium | ● active (branch candidate) | [EXP-2081](../experiments/EXP-2081-rom2-fog-stamp/) |
 | R2-ENGINE-645 | EN ROM2 fog walk: rings 1..19 around cell (+0x38, +0x3c); a cell keeps its predecessor's budget minus trunc(128·sqrt(i²+j²)/max(i,j)) and its type-2 height rise over the centre; cells outside 7..W-8 are skipped; an empty ring ends it. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2081](../experiments/EXP-2081-rom2-fog-stamp/) |
 | R2-ENGINE-646 | EN ROM2 fog stamp ORs 0xc000 into fog cells X..X+1, Y..Y+1 for each positive budget cell, X = +0x38 + trunc(size/2) - 20 + i; a one-cell body stamps on the walk centre, sizes 2 and 3 one cell to +x and +y. | High / Medium | ✔ promoted (branch candidate) | [EXP-2081](../experiments/EXP-2081-rom2-fog-stamp/) |
@@ -17931,6 +17936,9 @@ refresh `L2.01068`; it does not exclude `L2.03328`.
 fresh hero before the 32nd tick; whether a unit's creation or move calls
 the stamp outside the refresh. A save of the original at the first frame of
 a mission and a second save a few ticks later (R2-ENGINE-647) settle both.
+
+**Amended.** R2-ENGINE-2138 reads the size slots `L2.03345` and `L2.03346` of the tables `L2.03343` and `L2.03344`: they
+return the two extents the kind-0x21 and kind-0x25 builders store at +0x144 and +0x148.
 
 ### R2-ENGINE-644
 
@@ -33583,7 +33591,7 @@ EN runs the sack stage only when Session +0x74 is 0; the RU stage has no such te
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-1338 | ROM2 loader (EN L2.02484, RU R2.0002, masked-equal): type 1 reads W*H*2 bytes whatever its record says, type 2 reads its own size field, type 3 reads the size left by the last type-2 record; read results are not tested. | High / Medium | ✔ promoted (branch candidate) | [EXP-2176](../experiments/EXP-2176-rom2-objects-planes-write/RESULTS.md) |
-| R2-ENGINE-1339 | ROM2 loader codes at map +0x8c (1 is stored before the open): bad magic 2, under 3 records 3, version above 0x640 4, no type 1 gives 5, no type 2 gives 6; a missing type 3 becomes zeros; the caller's reaction to a status is unread. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2176](../experiments/EXP-2176-rom2-objects-planes-write/RESULTS.md) |
+| R2-ENGINE-1339 | ROM2 loader codes at map +0x8c (1 is stored before the open): bad magic 2, under 3 records 3, version above 0x640 4, no type 1 gives 5, no type 2 gives 6; a missing type 3 becomes zeros; the caller's reaction to a status is unread. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2176](../experiments/EXP-2176-rom2-objects-planes-write/RESULTS.md) |
 | R2-ENGINE-1340 | ROM2 terrain build (EN L2.03175, RU L2.07458, masked-equal): per cell type-1 bit 0x2000, tile class 8, tile bits 0x200 and a nonzero type-3 byte set plane +0x10000 to 1 or 5; the type-2 byte is stored at +0x944f4. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2176](../experiments/EXP-2176-rom2-objects-planes-write/RESULTS.md) |
 | R2-ENGINE-1341 | ROM2 border ring (EN L2.06926, RU L2.07459, masked-equal): after the cell loop the 8-cell ring gets 0x1f in plane +0x10000 (W = H: four sides of W x W; else a 256 x 256 frame plus the real right and bottom edges). | High | ✔ promoted (amended, branch candidate) | [EXP-2176](../experiments/EXP-2176-rom2-objects-planes-write/RESULTS.md) |
 | R2-ENGINE-1342 | ROM2 map load indexes the type-2 and type-3 buffers at y*W+x for every cell with no test against their allocated size; no W, H, tile-index, height or type-3 range test was found in the bodies read. | Medium | ✔ promoted (branch candidate) | [EXP-2176](../experiments/EXP-2176-rom2-objects-planes-write/RESULTS.md) |
@@ -33650,6 +33658,8 @@ before the failure are released. Run: copies of an installed map without the typ
 record; start each in the original and record the outcome.
 
 **Amends.** R2-ASSET-129: adds the zero fill and the initial store.
+
+**Amended.** R2-ENGINE-2139 reads the map build's reaction: it accepts a map on a nonzero type-2 pointer and uses the status only to pick the logged message; R2-ENGINE-2140 finds no status test in the windows read at the other callers.
 
 ### R2-ENGINE-1340
 
@@ -38699,6 +38709,9 @@ one action 25 of distinct corners, saving before and after, would settle the cha
 **Amended.** R2-ENGINE-1775 narrows the Unknown: action 25 hands one six-byte cell event for the single cell
 (low8 p2, low8 p3) to the event writer; it shapes no rectangle of terrain.
 
+**Amended.** R2-ENGINE-2134: the negative among the check bodies is a census of all 27 check bodies per root (EN, RU);
+only checks 2 and 22 read p3, and check 22 takes a cell and two bytes.
+
 ## ROM2 cell event 23: action 25, the event writer and the move at the cell centre (EXP-2204)
 
 Terms shared by these cards: the cell record is the 60-byte terrain entry of R2-SESSION-266, keyed by `(y << 8) + x`;
@@ -39204,7 +39217,7 @@ of `L2.00342`. R2-ENGINE-506: its Human thresholds do not reach a Human built by
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-1801 | ROM2 EN and RU unit list: the two routines the row loop calls on map +0x3a4 have 7 direct call sites per root, all in the row loop, the teardown and the actor builder, and no stored dword; no such route reads row +0x0c or +0x1c. | High / Medium | ✔ promoted (branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
-| R2-ENGINE-1802 | ROM2 type-4 pass (EN L2.00189, RU masked-equal): every arm reads x, y, kind, owner and id; in this pass the Shop, Inn and Pointer arms do not read word +6 (file 0x0c); the Building arm only tests it for zero and copies the zero to +0x42. | High / Medium | ✔ promoted (branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
+| R2-ENGINE-1802 | ROM2 type-4 pass (EN L2.00189, RU masked-equal): every arm reads x, y, kind, owner and id; in this pass the Shop, Inn and Pointer arms do not read word +6 (file 0x0c); the Building arm only tests it for zero and copies the zero to +0x42. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
 | R2-ENGINE-1803 | ROM2 sack word: type-8 arm appends it to list +0x28; stage C (EN only if Session +0x74 is 0, RU always; R2-ENGINE-1328) gives a unit-owned sack's item to owner virtual +0x44 when the word is nonzero, else to the owner's bag. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
 | R2-ENGINE-1804 | ROM2 route search (RU L2.05174, EN masked-equal): flag 1 floods over plane +0x10000, flag 0 over +0x20000; a neighbour whose plane byte AND the unit mask is nonzero is skipped; kind 1 adds the terrain byte to the step cost. | High / Medium | ✔ promoted (branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
 | R2-ENGINE-1805 | ROM2 passability, size-1 flag-1 route test: plane +0x10000 value 1 closes kind 1, 5 kinds 1 and 2, the ring's 0x1f all three; terrain byte 255 only raises kind 1's cost in the workers read; no worker or helper read takes the type-2 byte. | Medium | ✔ promoted (branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
@@ -39284,6 +39297,9 @@ cell coordinates (EN location body read; Medium that they index the planes). R2-
 Building-arm kinds.
 
 **Evidence.** [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) question 2.
+
+**Amended.** R2-ENGINE-2138 reads the client builders `L2.03155` and `L2.03156`: the client map build passes them element
+words +0xa and +0xc, which the object keeps at +0x144 and +0x148.
 
 ### R2-ENGINE-1803
 
@@ -40472,8 +40488,8 @@ tests the cell.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-2110 | ROM2 Shop ctor bodies (RU L2.02545, EN L2.01634) store nothing in +0x70..+0xbf; the stock is the first 11b entry whose dword 0 is the Shop's type-4 id; no Inn or Pointer takes one (units: Medium). | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2226](../experiments/EXP-2226-rom2-editor-records/) |
-| R2-ENGINE-2111 | ROM2 dispatcher case 0 (RU R2.0002, EN L2.02484) reads the 64-byte type-0 field into map+0x98 and the closing 512-byte field into map+0xe8; at version 1600 they sit at payload +0x44 and +0x94. | High / Unknown | ✔ promoted (branch candidate) | [EXP-2226](../experiments/EXP-2226-rom2-editor-records/) |
-| R2-ENGINE-2112 | ROM2 map build copies map+0x98 into Session+0x1c8 (RU L2.09748, EN L2.09749), then frees the map object; no lea/add/push/cmp/movsx/movzx of 0xe8 under the callers of the record-reading map constructor (Medium). | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2226](../experiments/EXP-2226-rom2-editor-records/) |
+| R2-ENGINE-2111 | ROM2 dispatcher case 0 (RU R2.0002, EN L2.02484) reads the 64-byte type-0 field into map+0x98 and the closing 512-byte field into map+0xe8; at version 1600 they sit at payload +0x44 and +0x94. | High / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2226](../experiments/EXP-2226-rom2-editor-records/) |
+| R2-ENGINE-2112 | ROM2 map build copies map+0x98 into Session+0x1c8 (RU L2.09748, EN L2.09749), then frees the map object; no lea/add/push/cmp/movsx/movzx of 0xe8 under the callers of the record-reading map constructor (Medium). | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2226](../experiments/EXP-2226-rom2-editor-records/) |
 | R2-ENGINE-2113 | ROM2 EN L2.03642 stores register[Variable[i]] = Value[i] from section Variables of World\Mission\scr_<argument>.reg; no scr_ REG member in scenario.res or world.res of the two roots; the census finds no register-name string (Medium). | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2226](../experiments/EXP-2226-rom2-editor-records/) |
 
 ### R2-ENGINE-2110
@@ -40545,6 +40561,8 @@ and byte ranges over the 142 installed maps settle them.
 **Evidence.** Committed `experiments/EXP-2068-rom2-map-records/out/listings/ru-dispatcher.txt` and
 `en-dispatcher.txt` lines 227 to 402.
 
+**Amended.** R2-ENGINE-2143 reads the EN map list: it takes both fields from the file; the 64-byte field is kept as the entry's string +4 (the file name replaces it when a character test fails), the 512-byte field as string +8 with each newline turned into `#`; an entry is kept and posted with message 0x461 only when the dword after the name is above 1; what the receiving window shows is Unknown (Medium that these are the displayed name and description). The client map loader `L2.09813` reads them into locals that no instruction of its windows up to `L2.09857` names again (Medium for the tail).
+
 ### R2-ENGINE-2112
 
 In the map build (RU `L2.00113`, EN `L2.00186`), after the Session+0x74 and +0x178 stores of R2-ENGINE-509, the body
@@ -40601,6 +40619,8 @@ marker text in `allods2.exe` and record every screen that shows a marker.
 `*-calls-mapcopy.txt`, `*-dword-mapcopy.txt`, `*-dword-m7r.txt`, `*-disp-1c8-addr.txt`, `*-disp-1c8-mov.txt`);
 committed EXP-2064 `out/listings/ru-world-build.txt` and `en-world-build.txt` lines 205 to 240 and 410 to 437;
 committed EXP-2104 `ru-session-tick.txt` line 19.
+
+**Amended.** R2-ENGINE-2142 reads EN `L2.09809` and RU `L2.04411`: they put Session+0x1c8 into the mode-3 announcement text; a screen that shows it is not found (Medium: the mov-form rows of R2-ENGINE-2112 other than these two are unclassified, and the routine `L2.09858`, which also receives Session+0x1c8 in step 5, is unread). R2-ENGINE-2143 reads `L2.09812` and `L2.09813`.
 
 ### R2-ENGINE-2113
 
@@ -40663,6 +40683,538 @@ section `Variables` with `Variable` = 70 and `Value` = 5 and record register 70 
 (`scenario-members.tsv`, `world-members.tsv`, counts); committed EXP-2085 listings
 `evidence/derived/code/en-site-L2.03654.txt` (loader, 75 instructions) and `en-caller-L2.09842.txt` lines 20 to 140 and 240
 to 272.
+
+## Map editor arcs: win counter, detector and server result tick (EXP-2227)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2130 | ROM2 Session +0xbe0c has 8 raw-DWORD hits in each of EN and RU allods2.exe and RU a2server.exe, in five routines: init stores 0, instant 4 and the detector load and store it, a serializer, the result tick compares it. | High / Medium | ● active (branch candidate) | [EXP-2227](../experiments/EXP-2227-rom2-editor-arcs/) |
+| R2-ENGINE-2131 | ROM2 RU a2server.exe L2.09856 adds 1 to +0xbe0c when no class-0x18 unit is listed and +0xbe08 is set (body read); RU allods2.exe L2.03286: decode only. Neither has an E8/E9 call or raw DWORD reference (Medium that neither runs). | High / Medium | ● active (branch candidate) | [EXP-2227](../experiments/EXP-2227-rom2-editor-arcs/) |
+| R2-ENGINE-2132 | RU a2server.exe L2.08921, L2.09859 to ret 4: reason 2 on a null +0x38 or actor +0x13c, else +0xbe14 above 0 sent with 0xb4, else a nonzero +0xbe0c sends 0xb5 and stores +0x40 = 1; client tick R2-ENGINE-624 has these branches in this order. | High / Unknown | ● active (branch candidate) | [EXP-2227](../experiments/EXP-2227-rom2-editor-arcs/) |
+| R2-ENGINE-2133 | A ROM2 map with no action 4 node has no win-counter writer that the read code reaches, so neither client nor server tick sends 0xb5; defeat by reason 2, a companion's death, action 5 or check 18 remains. | Medium | ● active (branch candidate) | [EXP-2227](../experiments/EXP-2227-rom2-editor-arcs/) |
+| R2-ENGINE-2134 | Of the 27 ROM2 check bodies per root (EN check 27 read to L2.09860 only), checks 2 and 22 read IR scalar p3 (+0x14), none hands the IR pointer on; check 2 is the one four-corner area test among them (Medium that no other record has one). | High / Medium | ● active (branch candidate) | [EXP-2227](../experiments/EXP-2227-rom2-editor-arcs/) |
+| R2-ENGINE-2135 | EN ROM2 client-map bodies read (L2.09861, L2.09862, L2.09863 in part, L2.09864, destructor L2.09865) touch the type-3 copy at +0x14 only in the destructor; no reader of it is found, so no read code tells type-3 values 1..209 apart. | High / Medium / Unknown | ● active (branch candidate) | [EXP-2227](../experiments/EXP-2227-rom2-editor-arcs/) |
+| R2-ENGINE-2136 | RU a2server.exe reads the type-4 extension with the grammar of R2-ENGINE-1288 (kind 0x21 or bit 24: 8 bytes to words +0xa, +0xc); the kind-0x21 arm passes bytes +0xa, +0xc to init L2.09866, whose stores match the EN Building init (prose). | High / Medium | ● active (branch candidate) | [EXP-2227](../experiments/EXP-2227-rom2-editor-arcs/) |
+| R2-ENGINE-2137 | EN ROM2 map build L2.00186 allocates the terrain object, then calls type-4 pass L2.00189 (Medium for the order); kind-0x21 low bytes a, b register a building on a by b cells; a refresh of a new cell entry clears plane bit values 1 and 4. | High / Medium | ● active (branch candidate) | [EXP-2227](../experiments/EXP-2227-rom2-editor-arcs/) |
+| R2-ENGINE-2138 | EN ROM2 client map build passes entry words +0xa, +0xc to the kind-0x21 and kind-0x25 builders; the object keeps them at +0x144, +0x148, returns them from size slots +0x20, +0x24, and slot +0x28 picks one of nine pieces per cell from them. | High / Medium | ● active (branch candidate) | [EXP-2227](../experiments/EXP-2227-rom2-editor-arcs/) |
+| R2-ENGINE-2139 | ROM2 map build EN L2.00186 (RU L2.00113, server L2.09867) accepts the loaded map on a nonzero type-2 pointer map+0x14; else EN picks a message by status map+0x8c, logs it, frees the map, returns 1 (Medium: display gate, caller exit). | High / Medium | ● active (branch candidate) | [EXP-2227](../experiments/EXP-2227-rom2-editor-arcs/) |
+| R2-ENGINE-2140 | In the 40 instructions read after each other direct caller of the ROM2 map constructor (three per root, server) no instruction has a +0x8c or +0x14 operand; a map the build accepts needs the three header gates and a type-2 record (Medium). | High / Medium | ● active (branch candidate) | [EXP-2227](../experiments/EXP-2227-rom2-editor-arcs/) |
+| R2-ENGINE-2141 | ROM2 EN/RU allods2.exe and RU a2server.exe: no .txt literal with a map-name format is found; two loader calls pass an unread local buffer and six RU names are undecoded (Medium); formatted names are mission%d.txt and Docs\%d.txt. | High / Medium | ● active (branch candidate) | [EXP-2227](../experiments/EXP-2227-rom2-editor-arcs/) |
+| R2-ENGINE-2142 | EN ROM2 L2.09809 (RU L2.04411) in mode 3 formats Session+0x1c8 as mapname= into an announcement text passed per entry of list L2.09868 to L2.09869, whose imports match InternetOpenA, InternetOpenUrlA, InternetReadFile (Medium). | High / Medium | ● active (branch candidate) | [EXP-2227](../experiments/EXP-2227-rom2-editor-arcs/) |
+| R2-ENGINE-2143 | EN ROM2 map list L2.09870 keeps each file's 64-byte type-0 field as entry string +4 (file name if a character test fails), the 512-byte field as string +8; posts it (0x461) only if the dword after the name is above 1; shown text Unknown. | High / Medium | ● active (branch candidate) | [EXP-2227](../experiments/EXP-2227-rom2-editor-arcs/) |
+
+### R2-ENGINE-2130
+
+Raw DWORD `0x0000be0c` over every section of each image, each hit decoded from up to 7 bytes back (probe `dword` scan;
+the routine is the nearest preceding `55 8B EC` prologue the scan prints): 8 hits per image, all decoded as an
+instruction whose displacement or immediate is 0xbe0c.
+
+| Use | EN allods2.exe | RU allods2.exe | RU a2server.exe | Classified by |
+|---|---|---|---|---|
+| store 0 | `L2.09871` in `L2.03643` | `L2.09872` in `L2.03644` | `L2.09873` in `L2.09874` | R2-ENGINE-623 (EN init site `L2.03211` in the same routine); server by decode only |
+| load, store | `L2.09875`, `L2.09876` in `L2.00519` | `L2.09877`, `L2.09878` in `L2.00518` | `L2.09879`, `L2.09880` in `L2.09881` | instant 4: R2-ENGINE-760 (EN), R2-ENGINE-060 (RU); server by decode only |
+| load, store | `L2.09882`, `L2.09883` in `L2.03210` | `L2.09884`, `L2.09885` in `L2.03286` | `L2.09886`, `L2.09887` in `L2.09856` | detector: R2-ENGINE-628 (EN, RU), R2-ENGINE-2131 (server) |
+| value; `add ecx, 0xbe0c` address | `L2.09888`; `L2.09889` in `L2.01736` | `L2.09890`; `L2.09891` in `R2.0001` | `L2.09892`; `L2.09893` in `L2.00001` | serializer: R2-ENGINE-760 (EN), R2-ENGINE-623 (the same value-then-address pairing for +0xbe14) |
+| `cmp [reg+0xbe0c], 0` | `L2.09894` in `L2.00524` | `L2.09895` in `L2.00127` | `L2.09896` in `L2.08921` | result tick: R2-ENGINE-624 (client), R2-ENGINE-2132 (server) |
+
+No check arm and no action arm other than instant 4 holds a hit: the check-18 arm that adds to +0xbe14 (R2-ENGINE-623,
+EN `L2.03216`) is not among them. R2-ENGINE-1313 (actions 4 and 5 write +0xbe0c and +0xbe14, role Unknown) is the older claim for the
+instant 4 store above. The same scan of 0xbe08 and 0xbe10 gives 3 and 6 hits per image, in the init
+routine, the detector and (0xbe10) the serializer only.
+
+**Confidence.** High for the 8 hits per image and their instructions (committed scans, derived hit and count tables).
+Medium that nothing else reads or writes +0xbe0c: an access through an embedded base with a smaller displacement, a
+bulk copy, a write through the address the serializer passes, and a computed call lie outside a raw-DWORD scan.
+Medium for the server rows classified by decode only (init, instant 4, serializer): those bodies are not read, and
+R2-ENGINE-008's equal mnemonic hash of the RU and server serializers is the only other tie. Medium that every hit
+addresses the Session object the tick reads; each routine's `this` is not traced.
+
+**Unknown.** Whether a LOAD restores a nonzero +0xbe0c: the serializer's helpers are unread (R2-ENGINE-623 names them).
+
+**Evidence.** `experiments/EXP-2227-rom2-editor-arcs/evidence/derived/nav1/scans/*-dword-be08-be10.txt`;
+`derived/tables/q1-session-be08-be10-hits.tsv` and `-counts.tsv` (`derive.py`; `regen.sh` not rerun after its edit).
+
+### R2-ENGINE-2131
+
+Scans of the RU images (probe `call` scan of E8/E9 rel32 targets over the executable sections; `dword` scan over the
+whole image): RU allods2.exe has no E8/E9 call to `L2.03286` and no raw DWORD `L2.03286`; RU a2server.exe has no E8/E9
+call to `L2.09856` and no raw DWORD `L2.09856`.
+
+The server body from `L2.09856` to `ret` at `L2.09897` (listing `ru-srv-detector-L2.09856.txt`):
+
+1. Byte +0xbdec gains 1; `cmp ecx, 0x1e` / `jle L2.09898` (`L2.09899`, `L2.09900`) skips step 2 while it is at most 30.
+2. Above 30 it is cleared; then a nonzero byte +0xbded is cleared (`test` / `je` at `L2.09901`), else, when byte
+   +0xbdfc is zero (`test` / `jne` at `L2.09902`), +0xbded = `L2.09903(1, 3)` (pushes 3, 1).
+3. The list at `[this+0xa50]` +0xa456c is walked through the unread helpers `L2.09904`, `L2.09905` and `L2.09906`.
+   A unit with class word +0xe = 0x18 sets a flag (`cmp ecx, 0x18` / `jne` at `L2.09907`). A unit whose owner (+0x14)
+   has +0x2c = 0 (`cmp` / `jne` at `L2.09908`) adds 1 to a byte count and, while the flag is clear, calls
+   `[this+0xa50]`'s `L2.09909(L2.09910(unit+0x10), L2.09911(unit+0x10), 0x3f, 0x1a)`; a low byte below 4
+   (`cmp edx, 4` / `jge` at `L2.09912`) stores +0xbe08 = 1.
+4. After the walk: flag clear (`cmp` / `jne` at `L2.09913`) and +0xbe08 nonzero (`cmp` / `je` at `L2.09914`) add 1 to
+   +0xbe0c. A zero count (`test` / `jne` at `L2.09915`) with +0xbe10 nonzero (`cmp` / `je` at `L2.09916`) adds 1 to
+   +0xbe14; a nonzero count with +0xbe10 zero (`cmp` / `jne` at `L2.09917`) stores +0xbe10 = 1 and calls
+   `L2.09918` on `[this+0xa50]`.
+
+**Amends.** R2-ENGINE-628: its open RU clause (the RU image not scanned) now has an E8/E9 and raw-DWORD negative for
+`L2.03286`; the rel8 and 0F8x branch forms were not scanned in RU. The body read is the server's `L2.09856`; for RU
+`allods2.exe` the committed evidence holds the load and store of +0xbe0c at `L2.09884` and `L2.09885` (R2-ENGINE-2130,
+decode only) and the two negatives, not the body.
+
+**Confidence.** High for the server body's stores and branches and for the negatives over E8/E9 rel32 and raw DWORD in
+each image. Medium that neither body runs: a computed or table call through a non-literal address and, in RU, a
+branch of another form lie outside the scans. The helpers named in steps 2 and 3 and the meanings of class 0x18 and of
+`L2.09909` are unread. No RU/server equality of the detector bodies is claimed.
+
+**Evidence.** `experiments/EXP-2227-rom2-editor-arcs/evidence/derived/nav1/scans/ru-calls-detector.txt`,
+`ru-dword-detector.txt`; `derived/nav2/scans/ru-srv-calls-L2.09856-L2.08921.txt`, `ru-srv-dword-L2.09856-L2.08921.txt`;
+`derived/nav2/listings/ru-srv-detector-L2.09856.txt`.
+
+### R2-ENGINE-2132
+
+The client result tick is R2-ENGINE-624; it has the three branches below in this order, compared in the lane's notes
+and not in a committed table. RU a2server.exe, listing `ru-srv-tick-L2.08921-b.txt` lines 94 to 191 (from `L2.09859` to `ret 4` at `L2.09919`); the
+session global is `[L2.09920]`, the owner `[ebp+8]`; each send is `L2.09921(opcode, value, 0, owner)` with ecx
+`L2.09922`.
+
+1. Owner +0x38 null (`cmp [eax+0x38], 0` / `je L2.09923` at `L2.09924`), or that actor's byte +0x13c above 0
+   (`test` / `jle L2.09925` at `L2.09926`): owner +0x40 = 2 and 0xb4 with 2; then, when owner byte +0x42 is nonzero
+   and `[ebp-0x60]` +0x74 is zero (`L2.09927` / `jne`), 0xb4 with 0.
+2. Else Session +0xbe14 above 0 (`cmp` / `jle L2.09928` at `L2.09929`) and owner +0x40 below 2 (`cmp edx, 2` / `jge`
+   at `L2.09930`): string `L2.09931` passed to `L2.09932`, then `L2.09933`; 0xb4 with +0xbe14; owner +0x40 = its low
+   byte.
+3. Else Session +0xbe0c nonzero (`cmp` / `je L2.09934` at `L2.09896`) and owner +0x40 not 1 (`cmp edx, 1` / `je` at
+   `L2.09935`): string `L2.09936` to `L2.09932`, then `L2.09933`; 0xb5 with 0; owner +0x40 = 1.
+
+The one E8 call to `L2.08921` in the image is at `L2.09937`, in the routine whose prologue precedes it at `L2.09938`;
+no raw DWORD holds `L2.08921`.
+
+**Confidence.** High for the branch order, the stores and the sends read in those lines and for the call census.
+Unknown for the conditions that reach `L2.09859` (lines 1 to 93 of the window and the first window are committed and
+not interpreted here), for the helpers `L2.09932`, `L2.09933` and the two strings, for what clients do with the
+server's sends, and for when `L2.09938` runs.
+
+**Evidence.** `experiments/EXP-2227-rom2-editor-arcs/evidence/derived/nav2/listings/ru-srv-tick-L2.08921.txt`,
+`ru-srv-tick-L2.08921-b.txt`; `derived/nav2/scans/ru-srv-calls-L2.09856-L2.08921.txt`, `ru-srv-dword-L2.09856-L2.08921.txt`.
+
+### R2-ENGINE-2133
+
+Composition. The result tick sends victory (0xb5) only when Session +0xbe0c is nonzero (R2-ENGINE-624 client,
+R2-ENGINE-2132 server). Of the writers R2-ENGINE-2130 finds, the init stores 0, the detector has no direct reference
+(R2-ENGINE-628 EN, R2-ENGINE-2131 RU and server), and the one script writer is action 4 (R2-ENGINE-1729; R2-ENGINE-1313 finds actions 4 and 5 writing +0xbe0c and +0xbe14 with the role Unknown); no check
+reads the counter. So on a map with no action 4 node the counter stays 0 and no victory is sent. Defeat sends stay
+available: reason 2 from the owner's +0x38 or byte +0x13c (R2-ENGINE-624), a class 0x21..0x3f companion's death
+(R2-ENGINE-625), action 5 with p0 above 0 and check 18 (R2-ENGINE-1729, R2-ENGINE-623).
+
+**Confidence.** Medium: it composes the Medium negatives of R2-ENGINE-2130 (no other access) and R2-ENGINE-2131 and
+R2-ENGINE-628 (no computed call to the detector), and the Medium of R2-ENGINE-1729 for victory as the player sees it.
+A LOAD of a save holding a nonzero +0xbe0c (serializer helpers unread) is a live alternative path.
+
+**Unknown.** What the player sees on such a map. Run: start `allods2.exe` on a copy of `10.alm` with its action 4 and
+action 5 nodes removed, survive to the end of its targets once and let the hero die once, and record whether a victory
+screen ever appears and which screen follows the death.
+
+**Evidence.** The cited claims and `experiments/EXP-2227-rom2-editor-arcs/evidence/derived/tables/q1-session-be08-be10-counts.tsv`.
+
+### R2-ENGINE-2134
+
+Population: the committed EXP-2174 check listings per root (`{en,ru}-checks-a.txt`, `-b.txt`, `-c.txt`, contiguous
+from EN `L2.07795` / RU `L2.06081` to EN `L2.09939` / RU `L2.09940`), its dispatch listings and tables
+(`{en,ru}-check-dispatch.txt`, `{en,ru}-checks.tsv`). Each check number's table cell leads to an arm whose first call
+is the body; all 27 bodies per root start inside the listings. `derive.py irscalars` records, for each body, every
+memory operand whose base register was last loaded by `mov reg, dword ptr [ebp + 8]` (the IR pointer; IR scalar pN is
+DWORD +8+4·N, R2-ENGINE-1450), and flags a push, a store to memory or a copy into ecx of such a register.
+
+| Checks | IR displacements read (each root; `q2-check-ir-displacements-en-ru.tsv` finds all 27 rows equal) |
+|---|---|
+| 2 | 0x0, 0x8, 0xc, 0x10, 0x14, 0x5c |
+| 22 | 0x0, 0x8, 0xc, 0x10, 0x14 |
+| 3, 25 | three scalars (0x8, 0xc, 0x10), with 0x5c in check 3 |
+| all others | at most two scalars |
+
+No body pushes, stores or copies into ecx the IR pointer, so no callee receives it. Check 22 uses p0 and p1 as the cell
+p0 + 256·p1 and p2, p3 as two bytes for the terrain call (R2-ENGINE-1450). Check 2 compares U's x (getter result
+`and eax, 0xff`) with p0 (`cmp eax, [edx+8]` / `jl` at EN `L2.09941`, `L2.09942`) and p2 (`[edx+0x10]` / `jg` at
+`L2.09943`, `L2.02806`), and y with p1 (`[edx+0xc]` / `jl` at `L2.09944`, `L2.09945`) and p3 (`[edx+0x14]` / `jg` at
+`L2.09946`, `L2.09947`), EXP-2183 `en-check-2.txt`; x and y are 0..255 and the corners full signed dwords, so a
+negative p0 or p1 sets no lower bound and a p2 or p3 of 255 or more no upper bound.
+
+**Amends.** R2-ENGINE-1730: its Medium negative ("not a census of every check number's body") is a census of all 27
+check bodies per root for scalar reads through the IR pointer.
+
+**Confidence.** High for 26 bodies and the read part of check 27 (EN to `L2.09860`): only checks 2 and 22 read +0x14
+through a register loaded from `[ebp + 8]`, and no body passes that register on (linear tracking over listings in which
+every `[ebp + 8]` operand is such a load). Check 2 is the one four-corner area test among the check bodies, an
+inference that no other record carries a rectangle (Medium). Medium for the EN check 27 body past `L2.09860` (the listing window ends inside
+it; R2-ENGINE-1450 reads it from EXP-2183's listing as p1, p2). Medium that no map record other than the script
+carries a rectangle: the record kinds were not read for one (R2-ENGINE-1685, R2-ENGINE-1730). The server's checks are
+unread.
+
+**Evidence.** `experiments/EXP-2227-rom2-editor-arcs/evidence/derived/tables/q2-en-check-ir-displacements.tsv`,
+`q2-ru-check-ir-displacements.tsv` (`derive.py`; `regen.sh` not rerun after its edit); EXP-2174 `evidence/derived/listings/{en,ru}-checks-*.txt`,
+`{en,ru}-check-dispatch.txt`, `evidence/derived/tables/{en,ru}-checks.tsv`; EXP-2183 `generated/listings/en-check-2.txt`.
+
+### R2-ENGINE-2135
+
+The client map object (vtable EN `L2.09948`) holds the type-3 copy at +0x14 (R2-ENGINE-1667). Population searched for
+a reader of that field, EN allods2.exe unless stated:
+
+1. A context scan (probe `ctx`) of every instruction of mnemonic mov, movzx, movsx, lea, add, cmp or push whose
+   displacement or immediate is 0x14 and whose four preceding instructions name 0x80 (the client field that holds the
+   map object, R2-ENGINE-615), in EN and RU: no hit loads a field +0x80 and then reads +0x14 of
+   the loaded object; the one hit that loads `[ecx + 0x80]` (EN `L2.09949`, RU `L2.09950`) pushes the caller's
+   argument `[ebp + 0x14]`.
+2. A direct-entry census (probe `calltargets`) of `L2.09951..L2.09952`. Windows on nine with callers
+   outside the constructor: `L2.09953`, `L2.09954`, `L2.09955` and `L2.09956` decode as instruction interiors (their
+   E8 sources are not calls), and `L2.09957` lies one byte inside `mov fs:[0], esp` of the destructor whose vtable
+   store is at `L2.09958` and whose prologue is `L2.09865` (EXP-2197's vtable scan).
+3. Bodies read: `L2.09861` (three virtual calls on its second argument, no map field); `L2.09862` (a clamp of the double
+   at +0x20); `L2.09864` (vtable slot 1: calls `L2.09865`, then frees the object when bit 0 of its argument is set);
+   the destructor (stores the vtable, then passes +0xc, +0x10, +0x14 and +0x18, each when nonzero, to the unread
+   `L2.07040`, a release by its place in a destructor, Medium; `cmp [eax+0x14], 0` / `je` at
+   `L2.09959`, `L2.09960`); `L2.09863` to the window's end at `L2.09961` (a loop over cells x from argument 1 and y from
+   argument 2 that reads signed bytes of the +0x10 plane in rows y and y+1, indexed with W at +4; no +0x14 operand on a register base).
+
+R2-ENGINE-1666 (the client map build `L2.01385` copies the type-2 height to client+0x10) concerns the +0x10 plane that
+the `L2.09863` loop reads, not the +0x14 copy. With R2-ENGINE-1340 (the terrain build tests the type-3 byte for nonzero
+only) and R2-ENGINE-1667 (the client copy keeps the value), no code read distinguishes the type-3 values 1 to 209.
+
+**Confidence.** High for the bodies and the scan hits named. Medium for the negative: a reader that reaches the map
+object other than through `+0x80` within four instructions, a method outside `L2.09951..L2.09952`, the vtable slots
+other than slot 1 and RU bodies other than the scan lie outside the population. Unknown what, if anything, draws or
+tests the type-3 copy.
+
+**Unknown.** The meaning of the type-3 values to the client. Run: copies of `10.alm` with one interior cell's type-3
+byte set to 1, 50 and 200 (R2-ENGINE-1667's run), loaded in `allods2.exe`, comparing the drawn cell and a memory read of
+client map +0x14 at that cell.
+
+**Evidence.** `experiments/EXP-2227-rom2-editor-arcs/evidence/derived/nav3/scans/en-ctx-client80-14.txt`,
+`ru-ctx-client80-14.txt`, `en-entries-L2.09951-L2.09952.txt`; `derived/nav4/listings/en-m-*.txt`.
+
+### R2-ENGINE-2136
+
+RU `a2server.exe`, bodies read:
+
+1. Type-4 case of the server ALM dispatch loop `R2.0161` (R2-SESSION-010). `cmp [ebp-0x84], 0x21` / `je L2.09962`
+   (`L2.09963`, `L2.09964`), then `and eax, 0x1000000` / `jne L2.09962` (`L2.09965`, `L2.09966`). At `L2.09962` the
+   case stores 0x21 as the kind, reads 8 bytes through stream slot +0x3c into two locals and stores their low words at
+   element +0xa and +0xc (`L2.09967`, `L2.09968`) of a 0x14-byte element. The other path stores 0 at +0xa and +0xc
+   (`L2.09969`, `L2.09970`) and appends the element to map list +0x390 (`L2.09971`). This is the client grammar of
+   R2-ENGINE-1288.
+2. Pass `L2.09972` takes elements from map list +0x390 (`L2.09973`, getter `L2.09974`) and reads kind word +4. Kind
+   0x21 fails the equality tests for 0x22, 0x23, 0x5d..0x5f and 0x69..0x6b (`jne L2.09975` at `L2.09976`) and for
+   0x43..0x45, 0x63..0x65 and 0x6f..0x71 (`jne L2.09977` at `L2.09978`). Then `cmp eax, 0x46` / `jl L2.09979`
+   (`L2.09980`, `L2.09981`) takes it to the arm at `L2.09979`. That arm allocates 0x6c bytes and pushes element byte
+   +0xc, byte +0xa, the position from `L2.09982`(byte +0, byte +2, `[L2.09983]`) and kind byte +4. It then calls the
+   constructor `L2.09984` (`L2.09985`) and tests word +6 (`L2.09986`).
+3. The constructor `L2.09984` stores the kind byte at +0x40, zeroes +0x3c and word +0xe, and passes its third and fourth
+   arguments as bytes to the init `L2.09866` (`L2.09987`..`L2.09988`). The init skips its stores when byte +0x40 is 0
+   (`L2.09989`, `je`) or above `[L2.09990]` - 1 (`L2.09991`, `jle`), and takes the row `[L2.09992]` + 0x1c x kind
+   into +0x3c. When (a & 0xff) + (b & 0xff) is above 0 (`setg` at `L2.09993`, `je L2.09994` at `L2.09995`) it stores
+   +0x60 = a, +0x61 = b, +0x64 = -1 and +0x68 = -1. Both sides of `cmp a x b, 0x20` / `jle` (`L2.09996`, `L2.09997`)
+   then store +0x64 = 0 (`L2.09998`, `L2.09999`). The other branch reads the row (from `L2.09994`).
+
+The EN init (committed EXP-2085 `en-building-init-L2.03611.txt`) has the same order: +0x64 = -1 at `L2.10000`, +0x68 = -1
+at `L2.10001`, `cmp ecx, 0x20` / `jle` at `L2.10002`, and +0x64 = 0 at `L2.10003` and `L2.10004`. The final values
+R2-ENGINE-1212 states hold, and so does its reading of a and b as the constructor's third and fourth arguments
+(R2-ENGINE-2096: element bytes +0xa and +0xc).
+
+**Confidence.** High for the server bodies read. Medium for the append of the 28-byte element, which lies past the
+window, for the position routine `L2.09982` (not read), and for what the server does with +0x60 to +0x68. The server
+cell setter and refresh are not read; the cell effect is read in EN only (R2-ENGINE-1212, R2-ENGINE-2137).
+
+**Evidence.** `experiments/EXP-2227-rom2-editor-arcs/evidence/derived/nav5/scans/ru-srv-ctx-minus1-61.txt`;
+`nav6/scans/ru-srv-ctx-kind-bit24.txt`, `ru-srv-ctx-call-L2.09866.txt`, `nav6/listings/ru-srv-q4-srv-L2.10005.txt`;
+`nav7/listings/ru-srv-q4-srv-L2.09866.txt`, `ru-srv-q4-srv-L2.09984.txt`, `ru-srv-q4-srv-L2.10006.txt`,
+`nav7/scans/ru-srv-ctx-call-L2.09984.txt`; `nav8/listings/ru-srv-q4-srv-L2.09962.txt`, `ru-srv-q4-srv-L2.09972.txt`;
+`nav9/listings/ru-srv-q4-srv-L2.10007.txt`.
+
+### R2-ENGINE-2137
+
+EN `allods2.exe`. Order: the map build `L2.00186` allocates the 0xa4570-byte terrain object at `L2.10008` and pushes
+`[L2.00325]` and the map with ecx the new object (`L2.10009`..`L2.10010`; the terrain constructor call itself lies past the window and is in no committed listing).
+R2-ENGINE-616 reads `L2.03173(map, [L2.00325])` as the terrain constructor that takes the tiles through the terrain
+build `L2.03175`, called at `L2.10011` under the nearest prologue `L2.03173`. The
+type-4 pass `L2.00189` is called at `L2.10012` and the unit build `L2.00192` at `L2.00239`, both under prologue
+`L2.00186` (`ctx-call-order`). So, with the terrain build call read from R2-ENGINE-616 and not from a listing (Medium for the order), the
+type-3 plane values of R2-ENGINE-1340 are written before any building is placed.
+
+Kind-0x21 element (every 28-byte element has kind 0x21, R2-ENGINE-1288), with a and b the low bytes of its two extra
+dwords (R2-ENGINE-2096 passes bytes +0xa and +0xc; R2-ENGINE-2136 reads the init order):
+
+- a + b above 0: +0x60 = a, +0x61 = b, +0x68 = -1, +0x64 = 0 (R2-ENGINE-1212). The setter tests bit n of +0x68 with
+  `shl edx, cl` (committed EXP-2188 `en-bldreg-caller-L2.07952.txt`, `L2.10013`), a shift that uses n mod 32, so every
+  cell of the rectangle is registered: columns 0 to a - 1 added to x and rows 0 to b - 1 added to y. The first extra
+  dword is the extent along x and the second along y.
+- On a cell whose entry the registration creates, the refresh `L2.03572` reads +0x64 at `L2.10014` and tests bit n ( committed
+  EXP-2085 `en-terrain-lin-L2.03582.txt`). With the bit clear it ANDs both planes with 0xfa (`L2.10015`, `L2.10016`) and
+  takes the terrain byte from terrain +0x5414b (`L2.10017`). Plane value 5, which the terrain build writes for a nonzero
+  type-3 byte, is the bit values 1 and 4 (bit positions 0 and 2; R2-ENGINE-1340); 0xfa clears both. R2-ENGINE-673 reads
+  the +0x3a key in the same refresh; the two reads concern different fields.
+- a + b = 0: the row of kind 33 gives the size and masks (R2-ASSET-317 lists its parameters 1;1;0;0;1;1).
+
+So a bridge element marks a rectangle of a by b cells as held by one building and, where the registration creates the
+cell entry, clears the plane bit values 1 and 4 that the type-3 plane gave it. The +0x64 = 0 and +0x68 = -1 mean that
+the rule tested by the setter does not exclude any cell of the rectangle (R2-ENGINE-1212); whether a unit may enter
+such a cell is Medium (the refresh clears plane values 1 and 4 only where it creates the entry) and not run.
+
+**Confidence.** High for each body cited. Medium for the order of the builds (the terrain build call is read from
+R2-ENGINE-616, not from a listing). Medium for the composed effect on passability. An
+existing entry with +0x0c = 0 is written without a refresh (R2-ENGINE-1212), and whether the terrain build creates
+entries for type-3 cells is not read. The later writers of plane bits (R2-ENGINE-1214) are not followed. Whether units
+of kinds 1 and 2 then cross is not run. The pass runs only when global `L2.02538` is nonzero (R2-ENGINE-512).
+
+**Unknown.** Whether units cross a bridge rectangle that lies over nonzero type-3 cells. Run: R2-ASSET-262's run (one
+bridge element moved over type-3 cells in a copy of an installed map, a unit led across, compared with the original).
+
+**Amends.** R2-ASSET-262: the game reader of the two extra dwords is read (EN). The first is the extent along x and
+the second along y, low bytes only. The EN game reader registers a by b cells from the low bytes of the two dwords
+(R2-ENGINE-2137); the RU a2server.exe init takes the same bytes (R2-ENGINE-2136). The footprint is the game's for EN and
+the server's init for RU; no registration of RU allods2.exe is read, so R2-ASSET-262's Medium footprint assumption stays
+for RU allods2.exe.
+
+**Evidence.** `experiments/EXP-2227-rom2-editor-arcs/evidence/derived/nav5/scans/en-ctx-call-order.txt`,
+`en-ctx-minus1-61.txt`; `nav9/listings/en-q5-L2.10018.txt` (`L2.10008`..`L2.10010`); committed listings named above.
+
+### R2-ENGINE-2138
+
+EN `allods2.exe`. The client map build `L2.01385` (R2-ENGINE-615) pushes the sign-extended entry words +0xc and +0xa
+before calling the kind-0x21 builder `L2.03155` (`L2.10019`..`L2.10020`) and the kind-0x25 builder `L2.03156`
+(`L2.10021`..`L2.10022`). A second routine, `L2.09813`, calls both builders with two locals (`L2.10023`, `L2.10024`);
+R2-ENGINE-2112 lists it among the routines that compare the `M7R` signature, and its source of the two values is not
+read.
+
+- Builders: each passes its two arguments to `L2.10025` and stores vtable `L2.03343` (`L2.03155`) or `L2.03344`
+  (`L2.03156`). `L2.10025` calls the static base constructor `L2.03157`, stores vtable `L2.03349` and calls
+  `L2.10026`(e0, e1), which stores e0 at +0x144 and e1 at +0x148.
+- Vtable `L2.03343` (24 words, committed EXP-2081 `en-vt-L2.03343.txt`) differs from the static table `L2.03342` at slots
+  +0, +4, +0x20, +0x24, +0x28, +0x2c and +0x58. Size slots +0x20 `L2.03345` and +0x24 `L2.03346` return +0x144 and +0x148;
+  for statics the same slots return the record size (R2-ENGINE-646). Slot +0x2c `L2.10027` returns at once (`ret 0xc`).
+- Slot +0x28 `L2.10028`(x, y, z) forms dx = x + record +0x5c - obj +0x38 and dy = y + record +0x60 - obj +0x3c, with
+  the record from collection `L2.03005` by obj +0x24. It picks piece 0 to 8 by dx against 0 and +0x144 - 1 and dy
+  against 0 and +0x148 - 1: corners 0, 2, 6, 8, edges 1, 3, 5, 7 and the inside 4.
+  It passes x << 5, (y << 5) - obj +0x10 - obj +0x6c, the piece and z to `L2.10029` and calls slot +0x18 of the
+  result. When `[L2.06474]` is nonzero it does the same through `L2.10030` and slot +0x34.
+
+**Confidence.** High for the bodies and table words cited. Medium that slot +0x28 draws a cell of the bridge: the 32
+factor matches a cell-to-pixel step, but `L2.10029`, `L2.10030`, the two called slots and the callers of slot +0x28 are
+not read. The kind-0x25 class's slots +0x28 `L2.10031` and +0x2c `L2.10032` are not read. The RU client is not read
+here.
+
+**Unknown.** What the nine pieces look like on screen. Run: one installed map with a bridge element, rendered in
+`allods2.exe` with e0 and e1 changed in a copy, comparing the drawn shape.
+
+**Amends.** R2-ENGINE-643: the size slots `L2.03345` and `L2.03346` are read; they return +0x144 and +0x148.
+R2-ENGINE-1802: the builders `L2.03155` and `L2.03156` are read; the client takes element words +0xa and +0xc.
+
+**Evidence.** `experiments/EXP-2227-rom2-editor-arcs/evidence/derived/nav5/scans/en-ctx-call-L2.03155.txt`,
+`nav5/listings/en-q4-L2.03155.txt`; `nav6/listings/en-q4-L2.10025.txt`, `en-q4-L2.03345.txt`, `en-q4-L2.10028.txt`,
+`en-q4-L2.10027.txt`; `nav7/listings/en-q4-L2.10026.txt`.
+
+### R2-ENGINE-2139
+
+EN map build `L2.00186`, after the call of the record-reading map constructor `L2.02484` at `L2.10033`:
+
+1. `cmp dword ptr [ecx + 0x14], 0` / `jne L2.10034` (`L2.10035`, `L2.10036`). A nonzero type-2 pointer map+0x14 takes
+   the success path at `L2.10034`, the path of R2-ENGINE-2112 (Session+0x1c8 and the later stages).
+2. Otherwise the build loads the status map+0x8c (`L2.10037`), subtracts 1 and tests `cmp [ebp-0xa0], 5` / `ja
+   L2.10038` (`L2.10039`, `L2.10040`). Statuses 1 to 6 index the jump table at `L2.00187`; each case pushes one string
+   (`L2.10041`, `L2.10042` "Not a map file", `L2.10043`, `L2.10044` "Map version too new (update loader!)",
+   `L2.10045`, `L2.10046`); any other status takes the default `L2.10038` (`L2.10047`). The case strings `L2.10041`,
+   `L2.10043`, `L2.10045`, `L2.10046` and `L2.10047` were not printed by the scans.
+3. From `L2.10048` the build joins "Map error :" (`L2.10049`), the case string, `L2.10050` and the map name argument
+   `[ebp+8]` and passes the text to `L2.01042` (`L2.10051`). By R2-ENGINE-858 that routine hands the text to `L2.05131`
+   only when app +0x5d8 is 3 and otherwise frees it.
+4. It frees the map with `L2.03168`(map, 1) (`L2.10052`, `L2.10053`), stores 1 in `[ebp-0x6c]` (`L2.10054`) and returns
+   it (`L2.10055`). R2-ENGINE-152 reads the caller `L2.00222`, which leaves with 5 on a nonzero return of the map build (EN only; the RU
+and server callers are not read). R2-ENGINE-1816 states the map build's one direct call site per root, in that caller.
+
+RU `L2.00113` has the same test and switch: `cmp [ecx+0x14], 0` / `jne L2.10056` (`L2.10057`, `L2.10058`), `cmp
+[ebp-0xa0], 5` / `ja L2.10059` (`L2.10060`, `L2.10061`), table jump at `L2.10062`. So has the server map build
+`L2.09867`: `L2.10063` / `L2.10064` (`jne L2.10065`), `L2.10066` / `L2.10067`, table jump at `L2.10068`.
+
+**Confidence.** High for the EN test, switch, message strings, release and return 1, and for the RU and server test
+and switch. Medium for the RU and server message, release and return, which lie past the windows read, and for the
+display gate and the caller's exit 5, which rest on R2-ENGINE-858 and R2-ENGINE-152.
+
+**Unknown.** What the player sees when a hand-edited map is refused outside mode 3. Run: copy a root map, change its
+signature, start it from the map list and record the screen.
+
+**Amends.** R2-ENGINE-1339: the map build reacts to a refused load by the type-2 pointer, not by the status; the status
+only selects the message.
+
+**Evidence.** `experiments/EXP-2227-rom2-editor-arcs/evidence/derived/nav8/listings/en-q5-L2.10033.txt`,
+`nav9/listings/en-q5-L2.10018.txt`, `nav9/listings/ru-q5-L2.06580.txt`, `nav9/listings/ru-srv-q5-srv-L2.10069.txt`,
+`nav9/scans/en-strings-map.txt`.
+
+### R2-ENGINE-2140
+
+The direct callers of the record-reading map constructor are R2-ENGINE-2112's census for the clients and
+`nav8/scans/ru-srv-calls-loader.txt` for `a2server.exe`. Besides the map build (R2-ENGINE-2139), a 40-instruction
+window was read at each of the other callers:
+
+| Image | Windows | What follows the call |
+|---|---|---|
+| EN `allods2.exe` | `L2.10070`, `L2.10071`, `L2.10072` | width and height through `L2.03152` / `L2.03153`; the terrain constructor `L2.03173`; a store at terrain +0x540a0, `L2.03175`, release |
+| RU `allods2.exe` | `L2.10073`, `L2.10074`, `L2.10075` | not described here |
+| RU `a2server.exe` | `L2.10076`, `L2.10077`, `L2.10078` | not described here |
+
+No instruction in the 40 instructions read after each of these calls has a +0x8c or +0x14 memory operand; the later code
+of the caller routine is not read. A context scan for displacement 0x8c within eight
+instructions after any constructor call finds no row in any of the three images (`nav8/scans/*-ctx-8c-after-loader.txt`).
+
+By R2-ENGINE-1339's order of stores, statuses 2 to 4 end the load before the record loop, so map+0x14 stays 0 and the
+map build refuses the map (inference). Status 6 means no type-2 record and is refused. Status 5 (no type 1) with a
+type-2 record passes the map build's test. Types 0 and 3 to 12 set no status: a missing type 3 becomes a zero buffer,
+and a missing type 0 leaves the loader's default width and height (R2-ENGINE-1339). The least map the map build accepts
+is therefore the magic, at least three records, a version up to 0x640 and a type-2 record (Medium).
+
+**Confidence.** High for the windows read and the scan rows. Medium for the least map: the loader epilogue after the
+record loop is not read, a call through a register is not counted, and what the terrain build does with a null type-1
+pointer is not read.
+
+**Unknown.** Whether a map without type 1 loads and plays. Run: a root map copy with the type-1 record removed, started
+from the map list.
+
+**Amends.** R2-ENGINE-1339: R2-ENGINE-2140 finds no status test in the windows read at the other callers. Later code of
+a caller routine is not read. R2-ENGINE-1816 (the map build's one direct call site per root, in R2-ENGINE-152's caller)
+is the older claim for the map build's caller; the other callers here are those of the constructor.
+
+**Evidence.** `experiments/EXP-2227-rom2-editor-arcs/evidence/derived/nav8/listings/en-q5-L2.10070.txt`,
+`en-q5-L2.10071.txt`, `en-q5-L2.10072.txt`; `nav9/listings/ru-q5-L2.10073.txt`, `ru-q5-L2.10074.txt`, `ru-q5-L2.10075.txt`,
+`ru-srv-q5-srv-L2.10076.txt`, `ru-srv-q5-srv-L2.10077.txt`, `ru-srv-q5-srv-L2.10078.txt`; `nav8/scans/`.
+
+### R2-ENGINE-2141
+
+A strings scan for `.txt` (every printable run of at least four bytes ending in NUL, all sections) of EN
+`allods2.exe`, RU `allods2.exe` and RU `a2server.exe` prints rows with a format specifier only for
+`main\text\mission%d.txt` (EN `L2.10079`, RU `L2.10080`, server `L2.10081`) and `main\text\Docs\%d.txt` (EN `L2.10082`,
+RU `L2.10083`, server `L2.10084`). Every other row is a fixed name; no row holds `%s` or `.alm`.
+
+A context scan of direct calls of the text loader (EN `R2.0056`, RU `R2.0055`; R2-ENGINE-344) prints these EN sites
+with their pushed names: `L2.10085` globalmap.txt, `L2.10086` help.txt, `L2.10087`, `L2.10088` and `L2.10089`
+town.txt, `L2.10090` mission%d.txt, `L2.10091` quest.txt, and `L2.10092`, whose name is the local buffer
+`[ebp-0x40c]`, filled before the printed context and unread. The RU sites are `L2.10093`, `L2.10094`, `L2.10095`, `L2.10096`,
+`L2.10097`, `L2.10098`, `L2.10099` and `L2.10100` (`L2.10100` has the same local-buffer shape, with its fill unread); the names at six RU
+sites are not decoded here. In the EN mission entry, `L2.04048` (`L2.10101`) formats mission%d.txt (pushed at `L2.08213`) into a
+local, and `L2.10090` loads it; quest.txt follows at `L2.10091`. R2-ENGINE-613 places both in campaign mode 2.
+
+Inside the map file, type 0 carries a 64-byte and a 512-byte field (R2-ENGINE-2111); the EN map list uses them as the
+map's name and description (R2-ENGINE-2143, Medium). Other records were not searched for text.
+
+**Confidence.** High for the scan rows and the EN sites. The negative is "not found" (Medium): no `.txt` literal with a
+map-name format is found; one EN loader call (`L2.10092`) and one RU call (`L2.10100`) pass a local buffer whose fill is
+unread, and the names at six RU sites are undecoded. A name assembled at run time from parts that carry no `.txt`
+literal, a call of the loader through a register, and the server's text reading are not excluded.
+
+**Unknown.** Whether any file beside a loose map is opened when it loads. Run: start a copied root map with a file-access
+trace and list the files opened next to it.
+
+**Evidence.** `experiments/EXP-2227-rom2-editor-arcs/evidence/derived/nav10/scans/en-strings-txt.txt`,
+`ru-strings-txt.txt`, `ru-srv-strings-txt.txt`, `en-ctx-call-textloader.txt`, `ru-ctx-call-textloader.txt`;
+`nav10/listings/en-q6-L2.08213.txt`.
+
+### R2-ENGINE-2142
+
+EN `L2.09809`, the reader of Session+0x1c8 that R2-ENGINE-2112 names, read from `L2.10102` to its `ret` (`L2.10103`):
+
+1. Its head tests the mode against 3 (`jne L2.10104`) and calls `L2.01986` on Session+0x1c8 (committed EXP-2120
+   listing, `L2.09810`..`L2.09811`); `L2.01986` returns 1 for an empty string (R2-ENGINE-919). `test eax, eax` / `je
+   L2.10105` (`L2.10102`, `L2.10106`).
+2. Empty name: `L2.05909` formats `L2.10107`
+   "servername=%s&version=1.01&mapname=no map&mapsize=0x0&difficultylevel=9&players=-1&ip=%s" with `[L2.10108]` and
+   `[L2.10109]` (`L2.10110`, `L2.10111`).
+3. Other names: `L2.05909` (`L2.10112`) formats `L2.10113`
+   "servername=%s&version=1.01&mapname=%s&mapsize=%dx%d&difficultylevel=%d&players=%d&ip=%s". By push order the
+   arguments are `[L2.10108]`, Session+0x1c8 (`L2.10114`), `L2.08258`([L2.01839]) - 0x10 and `L2.08259`([L2.01839]) -
+   0x10 (`L2.10115`, `L2.10116`), Session+0x1cc (`L2.10117`), the result of `L2.10118`([L2.00292]) (`L2.10119`) and
+   `[L2.10109]`.
+4. For each entry of the list `L2.09868` it calls `L2.09869`(entry, text, 1) (`L2.10120`).
+5. When the string at `L2.10121` is not empty (`L2.01986`, `L2.10122`, `je L2.10123`), it passes that name and 0x1001 to
+   `L2.10124` (`L2.10125`..`L2.10126`), passes Session+0x1c8 to `L2.09858` (`L2.10127`..`L2.10128`), formats
+   `L2.10129` with the result of `L2.10118`, passes it to `L2.09858` (`L2.10130`..`L2.10131`) and calls `L2.10132`.
+
+`L2.09869` returns 0 when either pointer argument is 0 (`L2.10133`, `L2.10134`). It calls the import `[L2.10135]`(`L2.10136`,
+3, 0, 0, 0) (`L2.10137`) and returns 0 on a zero result, turns each space of the text into `+` (`cmp eax, 0x20` at
+`L2.10138`, `push 0x2b` at `L2.10139`), joins the entry, `L2.10140` "?" and the text, handles the prefix "http://"
+(`L2.10141`, `L2.10142`; `L2.10143`..`L2.10144`), and calls the imports `[L2.10145]` with flags 0x84000000 (`L2.10146`,
+`L2.10147`) and `[L2.10148]` (`L2.10149`). The image imports `InternetOpenA`, `InternetOpenUrlA`, `InternetReadFile` and
+`InternetCloseHandle` from `WININET.dll` (strings scan). The next routine `L2.10150` sends the "no map" text `L2.10151`
+in mode 3 (`L2.10152`, `L2.10153`).
+
+RU `L2.04411` has the same shape: `cmp eax, 3` / `jne L2.10154` (`L2.10155`, `L2.10156`), the empty test on +0x1c8
+(`L2.10157`, `L2.05278` at `L2.10158`), the two texts at `L2.10159` and `L2.10160` (same strings), +0x1cc at `L2.10161`,
++0x1c8 at `L2.09808`, the per-entry call `L2.10162` (`L2.10163`), the name at `L2.10164` and 0x1001 (`L2.10165`). The RU
+session tick calls it when its clock advanced by more than 300000 since the last store (R2-ENGINE-778).
+
+**Confidence.** High for the EN branch, the formats and their argument order, the list loop and the RU shape. Medium
+for the network meaning (the slot-to-import mapping of `L2.10148`..`L2.10135` is not read; the argument shapes and
+the flags match `InternetOpenA` and `InternetOpenUrlA`), for the getters `L2.08258`, `L2.08259` and `L2.10118` as
+width, height and player count (bodies not read), for the file write through `L2.10124` and `L2.09858` (not read), and
+for the RU callees. Medium that no other reader shows Session+0x1c8: R2-ENGINE-2112's mov-form rows other than these
+two are unclassified.
+
+**Unknown.** The URLs in `L2.09868` and the file named at `L2.10121`. Run: host a mode-3 game behind an HTTP proxy,
+record the requests, and list files written in the game folder.
+
+**Amends.** R2-ENGINE-2112: the EN reader `L2.09809` and the RU reader `L2.04411` are read; they put the map name into
+an announcement text; a screen that shows it is not found (Medium: the mov-form rows of R2-ENGINE-2112 other than these
+two are unclassified, and the routine `L2.09858`, which also receives Session+0x1c8 in step 5, is unread).
+
+**Evidence.** `experiments/EXP-2227-rom2-editor-arcs/evidence/derived/nav10/listings/en-q7-L2.10102.txt`,
+`ru-q7-L2.04411.txt`; `nav11/listings/en-q7-L2.10131.txt`, `en-q7-L2.09869.txt`; `nav12/listings/en-q7-L2.10166.txt`;
+`nav11/scans/en-strings-fmt-sd.txt`; `nav12/scans/en-strings-announce.txt`, `ru-strings-announce.txt`.
+
+### R2-ENGINE-2143
+
+EN map list routine `L2.09870` (read from its prologue to `ret` at `L2.10167`):
+
+1. It appends the string `L2.10168` (`L2.02015`) to a 0x103-byte path from `L2.02014` and calls the import `[L2.10169]`
+   (path, record at `[ebp-0x14c]`), ending on -1 (`L2.10170`, `L2.10171`). A record with attribute bit 0x10 is skipped
+   (`L2.10172`). A 0x1c-byte entry (constructor `L2.10173`) gets the record name at `[ebp-0x120]` as entry+0
+   (`L2.10174`), and a 0x30-byte object (constructor `L2.09951`) is the receiver of `L2.09812`(entry) (`L2.10175`). A
+   zero return releases both (`je L2.10176` at `L2.10177`).
+2. `L2.09812` opens entry+0 through a 0x20-byte stream (constructor `L2.05468`, slot +0x28 at `L2.10178`), reads a
+   header (`L2.09861`), compares it with the string at `L2.10179` (`L2.02024`, `L2.10180`) and needs the count at
+   `[ebp-0x2c]` to be at least 2 (`cmp`, `jae L2.10181` at `L2.10182`, `L2.10183`); otherwise it returns 0. It reads record
+   headers and handles type 0 (`cmp [ebp-0x2b8], 0` / `je L2.10184` at `L2.10185`, `L2.10186`). There it reads its first
+   two dwords into entry+0x14 and +0x18 (`L2.10187`, `L2.10188`), passes the loader's version gates (0x47e at `L2.10189`,
+   0x4ce at `L2.10190`, 0x514 at `L2.10191`), reads 0x40 bytes into a local and assigns them to the string entry+4
+   (`L2.10192`..`L2.10193`), reads dwords into entry+0xc and +0x10 (`L2.10194`, `L2.10195`), passes gate 0x488
+   (`L2.10196`), reads 0x200 bytes, replaces each byte 0xa by 0x23 `#` (`L2.10197`, `L2.10198`) and assigns them to
+   entry+8 (`L2.10199`). It returns 1 when entry+0xc is above 1 (`cmp [ecx+0xc], 1` / `jle L2.10200` at `L2.10201`,
+   `L2.10202`) and 0 otherwise. The read order is that of the loader's case 0 (R2-ENGINE-2111): entry+4 is the
+   map+0x98 field, entry+0xc the dword at map+0xd8, entry+0x10 the one at map+0xdc, entry+8 the map+0xe8 field.
+3. Back in `L2.09870`, a loop over entry+4 sets a flag when `L2.10203`(c) is nonzero or c is negative
+   (`L2.10204`..`L2.10205`); without the flag entry+4 becomes the record name (`L2.10206`..`L2.10207`). The same loop on
+   entry+8 (`L2.10208`..`L2.10209`) leaves entry+8 = the string `L2.10210` without the flag (`L2.10211`). `L2.10212` runs
+   on both (`L2.10213`, `L2.10214`). An empty entry+8 takes a copy of entry+4 (`L2.10215`, `L2.10216`).
+4. The entry goes to the import `[L2.10217]`(`[L2.05026]`, 0x461, entry, 0) (`L2.10218`..`L2.10219`). The loop calls
+   `[L2.10220]` (`L2.10221`) and goes on while `[L2.10222]`(receiver +0xe8, 0) returns nonzero (`L2.10223`, `L2.10224`);
+   `[L2.10225]` closes (`L2.10226`).
+
+The one direct call of `L2.09812` is `L2.10175`; the scan finds no direct call of `L2.09813`. `L2.09813`, the other
+routine R2-ENGINE-2112 names, reads the two fields into the locals `[ebp-0x288]` and `[ebp-0x218]` (`L2.10227`..`L2.10228`);
+no instruction of its windows from `L2.09813` up to `L2.09857` names those locals again (Medium for the tail).
+
+**Confidence.** High for the bodies read. Medium for the import meanings (a find-first, find-next and close sequence,
+and a message post, by argument shape), for the character test `L2.10203`, `L2.10212`, `L2.02014` and the strings
+`L2.10168`, `L2.10179` and `L2.10210` (not read), and for the tail of `L2.09813` past `L2.09857`. EN only. Unknown
+which window receives 0x461 and shows the entries; R2-ENGINE-1846's map view `L2.08657` is a candidate, not shown.
+
+**Unknown.** What the list shows and whether a map with the dword at map+0xd8 equal to 1 is missing from it. Run: copy a
+root map, write marker text into both fields, make a second copy with that dword set to 1, open the multiplayer map
+list and record the screen.
+
+**Amends.** R2-ENGINE-2111: the map list reads both fields from the file; the 64-byte field is kept as the entry's string
++4 (the file name replaces it when a character test fails), the 512-byte field as string +8 with each newline turned
+into `#`; an entry is kept and posted with message 0x461 only when the dword after the name is above 1; what the
+receiving window shows is Unknown (Medium that these are the displayed name and description). R2-ENGINE-2112: `L2.09812`
+and `L2.09813` are read; the client map loader `L2.09813` reads them into locals that no instruction of its windows up
+to `L2.09857` names again (Medium for the tail).
+
+**Evidence.** `experiments/EXP-2227-rom2-editor-arcs/evidence/derived/nav12/listings/en-q7-L2.09870.txt`;
+`nav10/listings/en-q7-L2.09812.txt`, `en-q7-L2.09813.txt`; `nav11/listings/en-q7-L2.10229.txt`, `en-q7-L2.10230.txt`;
+`nav12/listings/en-q7-L2.10231.txt`; `nav11/scans/en-calls-maphdr.txt`.
 
 ## Multiplayer death and return
 
