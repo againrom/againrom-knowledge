@@ -283,6 +283,22 @@ on the chosen unit, which builds a transient Unit for the cast. The world phase 
 ends (Medium); whether a save written during those few steps stores it is not read. — R2-ENGINE-1008, R2-ENGINE-1560,
 R2-ENGINE-1561, R2-ENGINE-1740
 
+## Player number
+
+A Player's number is the signed word at Player +4. Registration gives the smallest number below 32 that no listed
+Player holds, from 1 or, under three tests, from 16; with none free and +0x2c equal to 0 it takes a counter, of which
+the stored word keeps the low 16 bits, and logs a warning. No compare in the three registration bodies bounds the
+counter value. — R2-ENGINE-2070
+
+The constructor stores 0; a stack-frame Player holds 9999 and is reset to 0 before the routine read as its destructor
+(Medium); LOAD reads the number from the save word (Medium); the client message arm passes the message byte as the
+number (Medium; the store is not read). — R2-ENGINE-2071
+
+Each join with Session +0x74 set builds its own Player; a freed number is free again once its Player is no longer
+listed (when that happens is Unknown); +0xa44 is stored apart from +4. What `MaxPlayers` bounds is Unknown. — R2-ENGINE-2072
+
+No map or cfg field is copied to +4 in the bodies read; the largest number in a save is Unknown. — R2-ENGINE-2074
+
 ## Player body
 
 The scalar prefix has the same 51 bytes and type order as the ROM1 Player,

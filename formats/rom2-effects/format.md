@@ -276,6 +276,8 @@ The player support sweep heals only members of the builder's list +0xaa8 (the ca
 | 0x12 on the diagonal | map build and the original's saves | R2-ENGINE-1794 |
 | (old & 0xfc) + low8(p2) | script action 10, which can store 3 | R2-ENGINE-1794 |
 
+The matrix holds 70 by 70 bytes. Registration gives a number from 1 to 31 when its search finds one. The join (read in EN `allods2.exe` and RU `a2server.exe`) stores presence at M[0][n] and the +0x2c byte at M[n][0] with n the Player's word +4; a Player left at 0 (+0x2c nonzero and no free number) is not excluded (Medium). The join loops columns 1..69 and does not compare the new Player's number with 70 or 32 (R2-ENGINE-1794, R2-ENGINE-2073).
+
 For a Human built by `L2.00130`, a hire or a map Human, no direct call reaches the loader or the threshold setter: the Unit constructor's default name has length 0 and the setter would read the Unit slot +0x30; command +0x40, +0x44 and +0x4c are 0 after creation, with a book or a bow (R2-ENGINE-1795, amending R2-ENGINE-1606, R2-ENGINE-506, R2-ENGINE-1001, R2-ENGINE-1002 and R2-ENGINE-777; Medium).
 
 ## Cell planes in the route search

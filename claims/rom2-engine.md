@@ -38872,7 +38872,7 @@ destination and timing.
 | R2-ENGINE-1791 | ROM2 RU Poison on a unit at -3: one Effect takes m = 2 + floor(2P/45) on each eighth timer call (3 or 4 in any 30 consecutive calls); death waits for health <= -10 after +0x6c runs out; the death removes the Effect. | Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2205](../experiments/EXP-2205-rom2-fidelity-unknowns/RESULTS.md) |
 | R2-ENGINE-1792 | ROM2 RU Heal arm refuses when the caster's Player row holds the target's Player hostile (relation bit 0), given a session and both owners; the refusal exits with no call, after the head's gated cast award ran. | High / Medium | ✔ promoted (branch candidate) | [EXP-2205](../experiments/EXP-2205-rom2-fidelity-unknowns/RESULTS.md) |
 | R2-ENGINE-1793 | ROM2 RU player support: candidates come from builder list +0xaa8 (caster's bit 0 clear) and pass affinity; with Neutral alone an own unit other than the caster fails (diagonal 0x12); bits 0 and 1 together exclude. | High / Medium | ✔ promoted (branch candidate) | [EXP-2205](../experiments/EXP-2205-rom2-fidelity-unknowns/RESULTS.md) |
-| R2-ENGINE-1794 | ROM2 relation matrix: byte Session +0xa8c4 + 70a + b for Player numbers a, b; bit 0 a holds b hostile, bit 1 ally, 0x10 copied by the EN sight routine; diagonal 0x12 at map build; action 10 can store 3. | High / Medium | ✔ promoted (branch candidate) | [EXP-2205](../experiments/EXP-2205-rom2-fidelity-unknowns/RESULTS.md) |
+| R2-ENGINE-1794 | ROM2 relation matrix: byte Session +0xa8c4 + 70a + b for Player numbers a, b; bit 0 a holds b hostile, bit 1 ally, 0x10 copied by the EN sight routine; diagonal 0x12 at map build; action 10 can store 3. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-2205](../experiments/EXP-2205-rom2-fidelity-unknowns/RESULTS.md) |
 | R2-ENGINE-1795 | ROM2 RU Human built by L2.00130 (hire, map Human): no direct call reaches L2.02444 (empty default name, Unit vtable at the call), so command +0x40, +0x44 and +0x4c are 0 after creation, book or bow alike. | High / Medium | ✔ promoted (branch candidate) | [EXP-2205](../experiments/EXP-2205-rom2-fidelity-unknowns/RESULTS.md) |
 
 ### R2-ENGINE-1787
@@ -39133,6 +39133,11 @@ bytes. Here bit n is value 2^n; R2-ENGINE-1245 and R2-ENGINE-1418 number value 2
 
 **Confidence.** High for the address and the bits the cited bodies test. Medium for bit 4: EN body only. Medium for
 the names hostile, ally and sight, which come from the readers' uses.
+
+**Amended.** R2-ENGINE-2073: registration gives a number from 1 to 31 when the search finds one; the join (read in EN
+`allods2.exe` and RU `a2server.exe`) stores presence at M[0][n] and the +0x2c byte at M[n][0] with n the Player's
+word +4; a Player left at 0 (+0x2c nonzero and no free number) is not excluded. The diagonal 0x12 is stored by the
+registration join while the matrix exists, also by the map diplomacy routine (R2-ENGINE-1291). Medium.
 
 **Evidence.** [EXP-2205](../experiments/EXP-2205-rom2-fidelity-unknowns/RESULTS.md) question 6.
 
@@ -40177,6 +40182,91 @@ Window `nav1/listings/en-pic-loader-L2.03937.txt` (256 instructions, decoded to 
 **Amends.** None. R2-ENGINE-714 names the loader `L2.03937` and the folder `graphics\inventory\` and the constructor; this card reads the loader body and agrees with it.
 
 **Evidence.** [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) `evidence/derived/nav1/listings/en-pic-loader-L2.03937.txt`, `nav1/listings/en-entry-getter-L2.00657.txt`.
+
+## ROM2 Player numbers and the relation matrix size (EXP-2224)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2070 | ROM2 registration EN `R2.0082` / RU `R2.0083` / RU server `L2.09584` stores Player word +4 as the smallest k below 32 no listed Player holds, from 1 or, under three tests, 16; with none free and +0x2c equal to 0 it takes counter +0x20. | High / Medium | ● active (branch candidate) | [EXP-2224](../experiments/EXP-2224-rom2-player-numbers/EXP-2224.md) |
+| R2-ENGINE-2071 | ROM2 Player word +4 has more writers read: the constructor stores 0, the stack Player EN `L2.00199` stores 9999 and 0, the EN LOAD serializer reads a save word, the EN client arm passes a message byte (store unread). | High / Medium / Unknown | ● active (branch candidate) | [EXP-2224](../experiments/EXP-2224-rom2-player-numbers/EXP-2224.md) |
+| R2-ENGINE-2072 | ROM2 registration rebuilds its free mask from the listed Players at each call; with Session +0x74 set each join builds its own Player; +0xa44 is stored apart from +4; what MaxPlayers 16 bounds stays unread. | High / Medium / Unknown | ● active (branch candidate) | [EXP-2224](../experiments/EXP-2224-rom2-player-numbers/EXP-2224.md) |
+| R2-ENGINE-2073 | ROM2 relation matrix: the constructor zeroes 4900 bytes (70 by 70); the join uses row 0 and column 0 for presence and +0x2c, loops columns 1..69 and does not compare the Player number with 70 or 32 in the bodies read. | High / Medium | ● active (branch candidate) | [EXP-2224](../experiments/EXP-2224-rom2-player-numbers/EXP-2224.md) |
+| R2-ENGINE-2074 | ROM2 Player word +4 is not read from a map or cfg field in the bodies read: the map builder registers each map Player that does not reuse the first Player and stores record values at +8, +0xa44; a save word reaches +4 through LOAD. | High / Medium / Unknown | ● active (branch candidate) | [EXP-2224](../experiments/EXP-2224-rom2-player-numbers/EXP-2224.md) |
+
+### R2-ENGINE-2070
+
+Listings: EN `R2.0082` (`experiments/EXP-2134-rom2-unit-colour/out/en-owner-registration.txt`), RU `R2.0083` (`evidence/derived/nav1/listings/ru-registration-R2.0083.txt`), RU `a2server.exe` `L2.09584` (`evidence/derived/nav3/listings/ru-srv-registration-L2.09584.txt`, decoded end `L2.09585`). Server addresses below; the EN and RU stores are named where they differ in role.
+
+- Mask. The routine walks the collection's Player list. For a listed Player whose `movsx` word +4 passes `cmp eax, 0x20` / `jge L2.09586` (`L2.09587`, `L2.09588`) it sets bit (+4 - 1) of a local mask. A number of 32 or more sets no bit.
+- Start. k = 1 (`L2.09589`). k = 16 (`L2.09590`) when all three hold: the new Player's +0x2c is 0 (`L2.09591`, `jne` at `L2.09592`); `[L2.09593]+0x74` is nonzero (`L2.09594`, `je` at `L2.09595`; EN `[L2.00805]+0x74`); and `L2.08824(name +0x18, L2.09596)` returns nonzero (`setne` at `L2.09597`, `je` at `L2.09598`). EN and RU call `L2.09599` / `L2.09600` with the string "Self" (EN `L2.09601`); that helper returns 1 when `L2.04058` returns nonzero.
+- Search. While `cmp [ebp-0xc], 0x20` / `jge L2.09602` (`L2.09603`, `L2.09604`) is not taken, the first k whose mask bit is clear is stored as word +4 (server `L2.09605`, EN `L2.09606`, RU `L2.09607`). When k is not below collection +0x20 (`L2.09608`, `jl` at `L2.09609`), +0x20 becomes k + 1 (`L2.09610`).
+- Fallback. When +0x2c is 0 and word +4 is still 0 (`L2.09611` / `jne` at `L2.09612`; `test` at `L2.09613` / `jne` at `L2.09614`), it logs two strings (EN "Warning - no more free scanMask bit's" at `L2.09615` and `L2.09616`), stores word +4 = collection +0x20 (server `L2.09617`, EN `L2.09618`, RU `L2.09619`) and increments +0x20 (`L2.09620`). The constructor sets +0x20 to 1 (R2-ENGINE-154). No compare in the three registration bodies bounds the counter value; the stored word keeps its low 16 bits (`mov word ptr`); other writers of collection +0x20 are unread.
+- After the number. +0x30 = 1 << (signed +4 mod 16), copied to +0x32, as R2-ENGINE-071 states. With +0x2c equal to 0 and a number above 32 (`cmp eax, 0x20` / `jle L2.09621` not taken, `L2.09622`, `L2.09623`) it logs "Warning - player number overflow 32" (EN `L2.09624`, RU `L2.09625`, server `L2.09626`) and keeps the number; with +0x2c nonzero it logs nothing and sets +0x30 = 0 (`L2.09627`), because `L2.09602` / `L2.09612` send a nonzero +0x2c to `L2.09628`, past the fallback and the overflow compare. A Player with +0x2c nonzero and no free k keeps its earlier word +4, which can be 0.
+- Matrix. The EN body appends the Player to the list (`R2.0092`) and, when Session `[L2.01066]` is nonzero, calls the matrix join `L2.04200`. RU calls `L2.09629` at `L2.09630`; the server call to `L2.09631` is at `L2.09632`, found by the call scan `evidence/derived/nav2/scans/ru-srv-calls-matrix.txt`, after the window's end.
+- Equality. EN and RU are equal at every compared position after masking (`evidence/derived/compare/pairs.tsv`, pair `registration-en-ru`). The server body differs in layout (pair `registration-en-srv`) and is read on its own listing.
+- Callers (raw call scans `evidence/derived/nav1/scans/*-calls-player.txt`, `nav3/scans/ru-srv-calls-registration.txt`): EN `L2.09633` in the heap Player routine `L2.00195` and `L2.09634` in the map builder; RU `L2.09635` and `L2.09636`; server `L2.09637`, `L2.09638`, `L2.09639`, unread.
+
+**Uses.** R2-ENGINE-154 (constructor counter +0x20 = 1).
+
+**Amends.** R2-ENGINE-071 (refines it): the third start test and the server body are read; the 16 start needs +0x2c = 0, Session +0x74 nonzero and a nonzero name compare (Medium).
+
+**Confidence.** High for the three bodies as read. Medium for the third start test: `L2.04058` and `L2.08824` are unread, and the server string at `L2.09596` is not resolved. Medium that the server callers are the client paths' partners: unread. The server callers come from a rel32 call scan only (E8/E9; absolute forms, tables and virtual slots not searched). The headline fallback holds for +0x2c equal to 0 and word +4 equal to 0.
+
+**Unknown.** Whether a session reaches the fallback or the overflow log, and the largest number it reaches. Settle it with a run of the RU `a2server.exe` that joins clients to one session until the log shows either warning, reading each Player's word +4 in the process after each join.
+
+### R2-ENGINE-2071
+
+- Constructor EN `R2.0079` stores word +4 = 0 at `L2.09640` (`experiments/EXP-2067-rom2-hire-placement/evidence/navigation/nav5/listings/en-owner-ctor-R2.0079.txt`). The server constructor is `L2.09641`; its +4 store was not read.
+- Stack Player EN `L2.00199` / RU `L2.00200` (`evidence/derived/nav2/listings/en-stack-player-L2.00199.txt`, `ru-stack-player-L2.00200.txt`; pair `stack-player-en-ru`, equal at every compared position). It constructs a Player at `[ebp-0xa8c]`, stores word `[ebp-0xa88]` (+4) = `0x270f` (9999), passes it to `L2.09642`, then optionally calls `L2.00513`, `L2.01047(0xb, arg2, 0, &P)` and `L2.07019(&P)`, stores +4 = 0 at `L2.09643` and calls the routine `L2.00190` (read as the Player destructor: vtable store `L2.09644`, matrix remove `L2.09645`, member frees; Medium). It calls no registration. The RU server partner `L2.09646` (`nav3/listings/ru-srv-stack-player-L2.09646.txt`) stores 9999 at `L2.09647`, copies it to `[arg1]+0x108` and stores 0 at `L2.09648` before the call of `L2.09649`, the server partner of `L2.00190`.
+- The routine `L2.00190` (`nav2/listings/en-after-ctor-L2.00190.txt`) calls the matrix remove `L2.04201` when `[L2.01066]` is nonzero, which clears M[0][+4]; with +4 reset to 0 that is M[0][0].
+- The immediate scans for `0x270f` (`nav2/scans/*-imm-270f.txt`) find, besides the stores above, `mov ecx, 0x270f` at EN `L2.09650`, RU `L2.09651` and server `L2.09652`, none a store to +4.
+- LOAD. The EN serializer `R2.0084` passes the address of +4 to the reader `R2.0012` at `L2.09653` (`experiments/EXP-2076-rom2-save-load/evidence/derived/classes-en/Player-serializer.txt`); no compare of the loaded word follows in that body.
+- Client. The EN client message arm `L2.04972` (`experiments/EXP-2136-rom2-mission-palette-fields/out/stage03/listings/en-player-message-arms.txt`) passes the message byte +0xa & 0xff to `L2.05797` as the Player number (R2-ENGINE-963); the store into +4 is not read, `L2.05797` is unread.
+- Population. This is a positive writer set. The word and byte store scans at displacements 4 and 5 (`nav1/scans/en-store-word-4.txt`, `ru-srv-store-word-4.txt`) list stores whose base objects are not typed; they were not classified.
+
+**Uses.** R2-ENGINE-137 (stack Player), R2-ENGINE-963 (client arm).
+
+**Confidence.** High for the constructor store and the EN, RU and server stack Player bodies. Medium for the reading of `L2.00190` as the Player destructor. Medium for LOAD and the client arm: EN bodies only, from older listings, with `R2.0012` unread. Unknown for other writers among the untyped stores.
+
+**Unknown.** What `L2.09642` and `L2.01047` do with 9999, and any other writer of word +4. Settle it with a run of the EN original that sets a write watch on word +4 of each Player through a session start, a join and a save load.
+
+### R2-ENGINE-2072
+
+- Free number. Registration builds the mask from the listed Players at each call (R2-ENGINE-2070), so a number is free again once its Player is no longer listed (when that happens is Unknown). The window of the routine `L2.00190` (to `L2.09654`; read as the Player destructor, Medium) holds no list unlink; `L2.09655` (`evidence/derived/nav3/listings/en-player-delete-L2.09655.txt`) calls `L2.04986`, `L2.02798`, `L2.03880`, `L2.04533` and `L2.01670`, unread.
+- Own Player. The heap Player routine EN `L2.00195` / RU `L2.00196` (`nav2/listings/en-heap-player-L2.00195.txt`, `ru-heap-player-L2.00196.txt`; pair `heap-player-en-ru`, equal at every compared position): when Session +0x74 is 0 it looks up the Player named "Self" (`L2.09656`) through `L2.01001` on `[L2.00292]` and reuses it; otherwise, or when none is found, it allocates 0xa80 bytes, constructs a Player, stores the name argument at +0x18, +0x2c = 0, +0x3c = 1000 when it is 0, and registers it. Its one caller is the join `L2.00197` (R2-ENGINE-137).
+- MaxPlayers. The cfg key arm keeps a value of 1..16 and stores 16 otherwise: `cmp [ebp-0x48], 1` / `jl`, `cmp [ebp-0x48], 0x10` / `jle`, `mov 0x10` (EN `L2.09657`, global `L2.09658`; RU `L2.09659`, `L2.09660`; server `L2.09661`, `L2.09662`; `nav3/listings/*cfg-maxplayers-*.txt`). Readers of these globals were not read. R2-SESSION-506 holds 16 in both roots.
+- +0xa44. The join `L2.00197` and the map builder store +0xa44 (R2-ENGINE-773); registration stores +4. No read body derives one from the other (population: the EN join `L2.00197` and the builder `R2.0081`, R2-ENGINE-773; the RU join was not compared).
+
+**Confidence.** High for the mask rebuild, the heap routine and the key arm as read. Medium for the meaning of Session +0x74 and for "each join builds its own Player", which rests on the one caller. Medium for reading `L2.00190` as the Player destructor. Unknown for when a Player leaves the list and for what MaxPlayers bounds (its readers were not read; no scan of the globals `L2.09658`, `L2.09660`, `L2.09662` was run), so the bound of the Player count is Unknown.
+
+**Unknown.** Whether a freed number is reused within a session and whether a 17th client is refused. Settle it with a run of the RU `a2server.exe` with MaxPlayers 16: join 17 clients, let one leave, join another, and read each Player's word +4 and +0xa44.
+
+### R2-ENGINE-2073
+
+- Constructor EN `L2.04198` (uses R2-ENGINE-760; `experiments/EXP-2099-rom2-mission-terrain-session/out/code/listings/en-diplo-L2.04200.txt`): it fills object +8 (Session +0xa8c4) with 0 for `0x1324` bytes, 4900 = 70 × 70, then stores the default bytes +0..+3 = 1, 1, 0, 0. The RU server `L2.09663` is equal (pair `matrix-ctor-en-srv`).
+- Join EN `L2.04200` (server `L2.09631`, pair `matrix-join-en-srv`, equal at every compared position), n = the new Player's word +4: M[n][0] = the +0x2c byte (0 when +0x2c is 2); M[0][n] = 1; for i from 1 while `cmp [ebp-4], 0x46` / `jge` (EN `L2.09664`, server `L2.09665`) is not taken, when M[0][i] is nonzero, M[n][i] and M[i][n] take one of the default bytes chosen by M[n][0] and M[i][0]; then M[n][n] = 0x12. No compare of n follows.
+- Remove EN `L2.04201` (pair `matrix-remove-en-srv`): M[0][n] = 0. Its one direct call is `L2.09645` in the routine `L2.00190` (read as the Player destructor, Medium; R2-ENGINE-108 places the address at the end of the constructor range `R2.0079..L2.00190`).
+- The EN attack routine `L2.04202` indexes with the byte +4 & 0xff; the hostility routine `L2.04203` with `movsx` word +4, without a compare.
+- The EN join handler `L2.02723` (`experiments/EXP-2067-rom2-hire-placement/out/listings/en-join.txt`), when Session +0x74 and its second argument are nonzero and `L2.01001` finds the Player named at `L2.09666`, copies for i from 2 while `cmp [ebp-0x3c], 0xf` / `jg L2.09667` (`L2.09668`, `L2.09669`) is not taken M[i][old] to M[i][new] and M[old][i] to M[new][i], then stores M[old][new] = 0x12 (`L2.09670`).
+- Census. The compares with immediate 0x46 (`evidence/derived/nav2/scans/*-cmp-46.txt`) lie, apart from the join loop, in routines that are not matrix routines read here (EN prologues `R2.0075`, `L2.00189`, `L2.09671`, `L2.09672`, `L2.09673`), unread. The index source of each `imul reg, reg, 0x46` site in its 4-instruction context is in `evidence/derived/classify/counts.tsv`: most take word +4; the locals include the two loops above; four EN sites (prologue `L2.05823`), four RU (`L2.05822`) and four server (`L2.09674`) take a dword at [reg+8]; the EN and RU routine is script action 10 (R2-ENGINE-979), whose index is a script scalar that no read body compares with 70; the server twin is not read.
+- Largest index. Registration gives a number from 1 to 31 when its search finds one; the fallback counter (low 16 bits stored), a LOAD word and the stack Player's 9999 are not bounded by a compare in the bodies read (R2-ENGINE-2070, R2-ENGINE-2071). The stack Player is reset to 0 before the remove call in `L2.00190`. No compare of a Player number with 70 was found on the matrix routines read. A script action 10 scalar can index the matrix without being a Player number (R2-ENGINE-979).
+- Older matrix claims. The routines `L2.04198`, `L2.04200`, `L2.04201`, `L2.04202` and `L2.04203` are named in R2-ENGINE-760, R2-ENGINE-981 and R2-ENGINE-982; the join handler `L2.02723` in R2-ENGINE-532 and R2-ENGINE-1270. The map diplomacy routine `L2.09675` fills columns 1..16 of the Player's row and stores the diagonal 0x12 at `L2.04973` (R2-ENGINE-1291); the registration join stores it too. New here: the server twin, the join loop bound 69 and the join handler's reading.
+
+**Amends.** R2-ENGINE-1794: registration gives a number from 1 to 31 when the search finds one; the join (read in EN `allods2.exe` and RU `a2server.exe`) stores presence at M[0][n] and the +0x2c byte at M[n][0] with n the Player's word +4; a Player left at 0 (+0x2c nonzero and no free number) is not excluded. The diagonal 0x12 is stored by the registration join while the matrix exists, also by the map diplomacy routine (R2-ENGINE-1291).
+
+**Confidence.** High for the constructor, join, remove and join handler bodies and the EN/server equalities. Medium for the census clause: the routines of the other 0x46 compares and the [reg+8] sites are unread, so a bound elsewhere is not excluded. Medium for the amendment: the RU `allods2.exe` join `L2.09629` was scanned (14 stride sites, compare `L2.09676`), not read.
+
+**Unknown.** Whether any session gives a Player a number of 70 or more. Settle it with a run of the RU `a2server.exe` that joins clients until the "player number overflow 32" log appears, reading word +4 and the bytes at Session +0xa8c4 after each join.
+
+### R2-ENGINE-2074
+
+- Map path. The map builder `R2.0081` (R2-ENGINE-773) stores +8 = the record ordinal and +0xa44 = record +0xc + 1, and calls registration at `L2.09634`, which assigns word +4 (R2-ENGINE-2070). The builder registers each map Player that does not reuse the first Player: entry 1 with Session +0x74 equal to 0 and `L2.00223` returning 1 reuses the first Player and constructs and registers none (R2-ENGINE-773, R2-ENGINE-071, Medium). R2-ASSET-238 records at most 15 players per shipped map.
+- cfg path. The key arm in R2-ENGINE-2072 stores MaxPlayers in a global; a store of it into a Player is not read (the readers of the globals were not read).
+- Save path. LOAD reads a save word into +4 (R2-ENGINE-2071). The largest value a save carries was not tabulated: owner saves are outside this population.
+
+**Confidence.** High for the map builder and registration stores read. Medium that no other file field reaches +4: the writer set of R2-ENGINE-2071 is positive only. Unknown for save values.
+
+**Unknown.** The largest word +4 in a save of the original. Settle it with a run of the EN original that saves a multiplayer session of 16 players and a save after a client has left and rejoined, then read the saved Player words.
 
 ## Multiplayer death and return
 

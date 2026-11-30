@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5608. Observation: 143. Static analysis: 4716. Mixed: 749.
+Claims labelled: 5613. Observation: 143. Static analysis: 4721. Mixed: 749.
 
 ## Ledger ai
 
@@ -3636,7 +3636,7 @@ Claims labelled: 5608. Observation: 143. Static analysis: 4716. Mixed: 749.
 | R2-ENGINE-1791 | static analysis | ✔ promoted (branch candidate) |
 | R2-ENGINE-1792 | static analysis | ✔ promoted (branch candidate) |
 | R2-ENGINE-1793 | static analysis | ✔ promoted (branch candidate) |
-| R2-ENGINE-1794 | static analysis | ✔ promoted (branch candidate) |
+| R2-ENGINE-1794 | static analysis | ✔ promoted (branch candidate, amended) |
 | R2-ENGINE-1795 | static analysis | ✔ promoted (branch candidate) |
 | R2-ENGINE-1801 | static analysis | ✔ promoted (branch candidate) |
 | R2-ENGINE-1802 | static analysis | ✔ promoted (branch candidate) |
@@ -3666,6 +3666,11 @@ Claims labelled: 5608. Observation: 143. Static analysis: 4716. Mixed: 749.
 | R2-ENGINE-2060 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-2061 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-2062 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-2070 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-2071 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-2072 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-2073 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-2074 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-1864 | static analysis | ✔ promoted (branch candidate) |
 | R2-ENGINE-1865 | static analysis | ✔ promoted (amended, branch candidate) |
 | R2-ENGINE-1866 | static analysis | ✔ promoted (amended, branch candidate) |
