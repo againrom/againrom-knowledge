@@ -248,6 +248,11 @@ The five EN
 mission-10 saves hold 901 = 1 and 999 = 1, 1, 17, 141 and 0.
 — R2-SESSION-265
 
+Cross-reference (R2-ENGINE-2113): the REG register loader reads section
+`Variables` of `World\Mission\scr_<name>.reg`, register number from key
+`Variable` and value from key `Value`; no such member is in `scenario.res` or
+`world.res` of the two roots (Medium; whether the body runs is Unknown).
+
 The six register compares of the trigger runner `L2.00517` read registers
 named by check slots for check ids present in the map, below 54 in both
 46-map corpora; a trigger naming an absent id is unread. Registers 100..999

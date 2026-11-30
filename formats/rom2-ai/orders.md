@@ -151,6 +151,12 @@ R2-ASSET-298; the kind of the item ID equals that Slot for all 395 equipment IDs
 armour's or shield's spell enters the effect size S of the surcharge trunc((1.5^(S/70) + 1) x S x 50)
 (R2-ENGINE-1824, High for the order; Medium for the price).
 
+Cross-reference (R2-ENGINE-2110): the Shop constructor bodies (RU `L2.02545`, EN `L2.01634`) store nothing in +0x70..+0xbf; the stock in that range is the first 11b entry whose dword 0 is the Shop's type-4 id.
+
+Cross-reference (R2-ENGINE-2112): the client's map build copies the 64-byte type-0 field from map+0x98 into Session+0x1c8.
+
+Cross-reference (R2-ENGINE-2113): the EN register loader stores `Variable[i]` into register `Value[i]` through the count getter `L2.02664` and the element accessor `L2.02667`, which are read for other receivers; that its receivers are the same class is not shown (Medium).
+
 ## Keyboard orders and the defend order
 
 The mission letter keys G, T, R, P and L send input types 0x17, 0x18, 0x14,

@@ -395,6 +395,12 @@ The read npc.reg and units.reg key-name census supplies no key containing
 rect, crop or portrait. This is a bounded Medium negative; other names,
 registries and reader routes remain open. — R2-ENGINE-820
 
+Cross-reference (R2-ENGINE-2113): the string census over EN and RU
+`allods2.exe`, RU `a2server.exe` and EN and RU `scenario.dll` finds no string
+matching `variab`, `vars`, `regist` or `.reg` other than the loader keys, the
+unread `VariableSize`, REG paths, error texts and imports; register names that
+match none of the patterns are not searched (Medium).
+
 ## Dialogue page speech opening
 
 The selected EN/RU dialogue open constructs part counter zero and calls

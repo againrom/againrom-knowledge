@@ -573,6 +573,13 @@ entries from the Shop's 11b fields, in the order of the Scenario.dll
 ordinal-15 record; otherwise from that record. — R2-ENGINE-536,
 R2-ASSET-131, R2-ENGINE-539
 
+A stock record added to a map is an 11b entry whose dword 0 is the selling
+Shop's type-4 id, with type-0 +0x38 raised by one; neither the loader nor the
+type-4 pass compares a field value, and the pass reads 11b on Shop kinds only,
+so no unit, Inn or Pointer takes one (Medium for units; Medium that no other
+reader exists in EN). The Shop constructor bodies store nothing in +0x70..+0xbf; what a Shop
+with no matching entry holds there is Unknown. — R2-ENGINE-2110
+
 With Session+0x74 nonzero (Medium that this is multiplayer), the EN Inn and Shop entries call L2.04906
 (takes the hero off the map, Medium: the bodies of L2.03601 and L2.00312 were not read); the Shop leave
 method and the Inn method L2.01850 call L2.01848, which tries the hero's own cell at radius 0 and then 3.
@@ -971,6 +978,23 @@ slots, while the installed maximum player count is 15. R2-ASSET-027 is
 partially retracted only on attribution of the ROM1 comparison maxima:
 478 objects belong to EN Beast.ALM, and 1815 units to EN Horror.alm.
 Those comparison values are not admission limits either.
+
+Type 0 carries two byte fields beside its dwords: 64 bytes at payload
++0x44..+0x83, loaded to map+0x98, and the closing 512 bytes at
++0x94..+0x293, loaded to map+0xe8 (offsets at version 1600). Neither is
+compared on load. Their readers, content, encoding and any shorter limit are
+Unknown, so whether they hold the map name and description is not
+established. — R2-ENGINE-2111, R2-ASSET-024
+
+The client's map build copies the 64-byte field from map+0x98 into a Session
+string at Session+0x1c8 and then frees the map object. No instruction of six
+address and byte forms with displacement 0xe8 lies under the four direct
+callers of the record-reading map constructor in either root, so no reader of
+map+0xe8 through the map object in those callers is found (Medium); readers
+that parse the file's type-0 bytes themselves, the callers of the two other map
+constructors and the unclassified rows are not excluded. Where the client
+shows Session+0x1c8 is Unknown.
+— R2-ENGINE-2112
 
 Complete ROM2 field meanings, arbitrary malformed-map acceptance, a ROM1
 hard player-count rejection above its installed maximum of nine, and the

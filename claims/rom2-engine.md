@@ -40467,6 +40467,203 @@ tests the cell.
 **Evidence.** `experiments/EXP-2175-rom2-placement-write/evidence/derived/listings/en-sack-stage-c.txt` lines 207 to
 220.
 
+## Map editor records: stock record and type-0 text fields (EXP-2226)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2110 | ROM2 Shop ctor bodies (RU L2.02545, EN L2.01634) store nothing in +0x70..+0xbf; the stock is the first 11b entry whose dword 0 is the Shop's type-4 id; no Inn or Pointer takes one (units: Medium). | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2226](../experiments/EXP-2226-rom2-editor-records/) |
+| R2-ENGINE-2111 | ROM2 dispatcher case 0 (RU R2.0002, EN L2.02484) reads the 64-byte type-0 field into map+0x98 and the closing 512-byte field into map+0xe8; at version 1600 they sit at payload +0x44 and +0x94. | High / Unknown | ✔ promoted (branch candidate) | [EXP-2226](../experiments/EXP-2226-rom2-editor-records/) |
+| R2-ENGINE-2112 | ROM2 map build copies map+0x98 into Session+0x1c8 (RU L2.09748, EN L2.09749), then frees the map object; no lea/add/push/cmp/movsx/movzx of 0xe8 under the callers of the record-reading map constructor (Medium). | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2226](../experiments/EXP-2226-rom2-editor-records/) |
+| R2-ENGINE-2113 | ROM2 EN L2.03642 stores register[Variable[i]] = Value[i] from section Variables of World\Mission\scr_<argument>.reg; no scr_ REG member in scenario.res or world.res of the two roots; the census finds no register-name string (Medium). | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2226](../experiments/EXP-2226-rom2-editor-records/) |
+
+### R2-ENGINE-2110
+
+The Shop constructor, read to its `ret 8` in both roots, calls the base constructor (RU `L2.02550`, EN `L2.02575`),
+stores the Shop vtable (RU `L2.02546`, EN `L2.01635`), stores +0xc0 = 0x989680 (10000000), allocates 0x98 bytes (RU
+`L2.03294`, EN `L2.04063`, operator new by R2-SESSION-503), builds the helper with the Shop as argument (RU `L2.02547`,
+EN `L2.01636`; R2-ENGINE-539) and stores it, or 0, at +0x6c. The body's only stores through the object pointer are
+those three: RU `L2.09750`, `L2.09751`, `L2.09752`; EN `L2.09753`, `L2.09754`, `L2.09755`. None addresses
++0x70..+0xbf. The base constructor and the helper constructor receive the Shop pointer; their stores into the Shop are
+not read here.
+
+The type-4 pass fills Shop +0x70..+0xbf from the first 11b entry whose dword 0 equals element +0x10, the type-4 file
+word 0x12 sign-extended, on kinds 0x22, 0x23, 0x5d..0x5f and 0x69..0x6b only, reading every byte of the entry and
+storing its twenty dwords 0x04..0x53 (R2-ENGINE-512, R2-ENGINE-2009, R2-ASSET-121); dword 0, the id, is compared and not
+stored. The RU pass window `L2.00114..L2.09179` (R2-ENGINE-2009) allocates 0xc4 bytes, builds the Shop through `L2.02545`,
+compares the entry's first dword and copies four slots; the pass arm table is R2-ENGINE-1802, and the three EN
+constructors `L2.01632`, `L2.01633` and `L2.01634` install the same vtable `L2.01635` (R2-ENGINE-374; the two siblings of
+`L2.01634` are unread here). The +0x34, +0x38 and +0x3c of type 0 are the type-11 counts `a`, `b` and `c` (R2-ASSET-231).
+The loader reads the 11b entries whole, 84 bytes each, counted by type-0 +0x38 from
+version 0x4ce on, with no compare of any field and no payload-size check (R2-ASSET-129, R2-ASSET-022). So, in the bodies
+those claims and this card read, a stock record the loader and the pass take needs: dword 0 equal to the selling
+structure's type-4 id, the twenty i32 of R2-ASSET-131 at 0x04..0x53, type-0 +0x38 raised by one and the type-11 payload
+grown by 84 bytes between the 11a and 11c arrays. No field value is compared. The binding field is dword 0; it names a
+type-4 structure record. An entry whose id no Shop carries is not read by the pass; the root map `SHALLOW.ALM` ships five
+such entries (R2-ASSET-130). The pass reads 11b on the Shop arm only, so an Inn or Pointer cannot take one (Medium for units: the reverse-reference
+scan is RU only, R2-ASSET-121).
+The Shop uses these fields only when Session+0x74 is nonzero (R2-ENGINE-539).
+
+**Confidence.** High for the constructor stores: both bodies read to the return. High for the join and the absence of a
+field compare: R2-ENGINE-512, R2-ASSET-121 and R2-ASSET-129 at High. Medium that nothing else reads the 11b list or binds
+it to a unit: the reverse-reference scan of map+0x310..+0x35f is RU only (R2-ASSET-121) and no EN scan ran. Unknown what
++0x70..+0xbf hold on a Shop with no matching entry: the pass's no-match path after the committed window ends at
+`L2.09179` (R2-ENGINE-2009) and the base constructor's callees `L2.03609`, `L2.03615` and `L2.03611` were not read
+here; the base constructor `L2.02550` and the helper constructor are read as calls only.
+
+**Unknown.** The stock of a Shop with no 11b entry when Session+0x74 is set. One window on the RU type-4 pass after
+`L2.09179` and one on the callees of `L2.02550` settle what the pass leaves; an EN displacement scan for 0x324 settles the
+reader population in EN.
+
+**Evidence.** Committed `experiments/EXP-2068-rom2-map-records/out/listings/ru-shop-ctor.txt` and `en-shop-ctor.txt`
+lines 2 to 49 (calls at lines 18, 25 and 33, stores at lines 21, 23 and 42, return at line 49).
+
+### R2-ENGINE-2111
+
+In case 0 of the record dispatcher, after the twelve unconditional dwords and the three gated groups R2-ASSET-024
+tables (68 bytes when every gate passes; gates `cmp [ebp-0x44]` against 0x47e, 0x4ce and 0x514, each with `jb` past
+its reads: RU `L2.09756`, `L2.09757`, `L2.09758`; EN `L2.09759`, `L2.09760`, `L2.09761`), the case reads 0x40 bytes
+into map+0x98 (RU `L2.09762` `push 0x40`, `L2.09763` `add eax, 0x98`, `L2.09764` read call; EN `L2.09765`,
+`L2.09766`), a dword into map+0xd8 and one into map+0xdc, then `cmp [ebp-0x44], 0x488` and `jb` past two dwords into
+map+0xe0 and map+0xe4 (RU `L2.09767`, `L2.09768`; EN `L2.09769`, `L2.09770`), then 0x200 bytes into map+0xe8 (RU
+`L2.09771` `push 0x200`, `L2.09772` `add eax, 0xe8`; EN `L2.09773`, `L2.09774`) and leaves the case (RU `L2.09775`, EN
+`L2.09776`). At version 1600 every gate passes, so the 64-byte field is payload +0x44..+0x83, map+0xd8 is payload
+dword 0x84 (R2-ASSET-130) and the 512-byte field is +0x94..+0x293, the 660 bytes of R2-ASSET-024. No byte of either
+field is compared in the case.
+
+The editor's own writers store the same two fields from map+0x98 and map+0xe8 (R2-ASSET-231, R2-ASSET-232), so the
+offsets confirm the editor's object layout. R2-ENGINE-434 and R2-ENGINE-462 (a campaign map's title and description come
+from `globalmap.txt`) bear on what Session+0x1c8 can show and are related, not settling.
+
+**Confidence.** High for the reads and destinations: both listings, same positions. Unknown for
+what the two fields hold and who reads map+0x98 and map+0xe8: no reader was searched, so a name and description reading
+is not established, nor an encoding or a length limit beyond the read widths.
+
+**Unknown.** Readers of map+0x98 and map+0xe8 in the client, and the content class of the two fields over the installed
+maps. A displacement scan for 0x98 and 0xe8 restricted to the map-owner routines and a census of the two fields' lengths
+and byte ranges over the 142 installed maps settle them.
+
+**Evidence.** Committed `experiments/EXP-2068-rom2-map-records/out/listings/ru-dispatcher.txt` and
+`en-dispatcher.txt` lines 227 to 402.
+
+### R2-ENGINE-2112
+
+In the map build (RU `L2.00113`, EN `L2.00186`), after the Session+0x74 and +0x178 stores of R2-ENGINE-509, the body
+pushes map+0x98 (RU `L2.09748` `mov eax, [ebp-0x10]`, `L2.09777` `add eax, 0x98`, `L2.09778` `push eax`; EN
+`L2.09749`..`L2.09779`) and calls RU `L2.00348` (EN `L2.00346`) with ecx = Session (RU `[L2.01317]`, EN `[L2.00805]`)
++ 0x1c8 (RU `L2.09780`..`L2.09781`, EN `L2.09782`..`L2.09783`). The callee, read to its `ret 4` in both roots, returns
+its receiver; for a non-null argument it takes a length through the import slot RU `[L2.08528]` (EN `[L2.09784]`) and
+passes length and pointer to RU `L2.09785` (EN `L2.06092`), which is not read. R2-ENGINE-1064 reads EN `L2.00346` as
+a C-string copy into a CString. After the builders the map build passes the map object to RU `L2.09786` with argument
+1 (`L2.09787`..`L2.09788`; EN `L2.03168`, `L2.09789`..`L2.09790`). That body, read to its `ret 4` in both roots, calls
+RU `L2.07905` (EN `L2.07901`, the map teardown of R2-ENGINE-1510) on the object and, when bit 0 of the argument is set,
+RU `L2.06284` (EN `L2.07040`, the free of R2-ENGINE-1510): the release R2-ENGINE-616 states for the EN world-half load;
+the RU reading extends R2-ENGINE-616, which states EN only.
+
+The call scans find four direct callers of the record-reading map object constructor (RU `R2.0002`, EN `L2.02484`) per
+root: EN `L2.01385`, `L2.00243`,
+`L2.09791`, `L2.00186`; RU `L2.01386`, `R2.0120`, `L2.09792`, `L2.00113`. The displacement scans for 0xe8 and 0x98
+in lea, add, push, cmp, movsx and movzx form attribute no 0xe8 row to those callers' prologues, and one 0x98 row
+besides the hand-off (EN `L2.09793`, RU `L2.09794`); in EN it adds 0x98 to the document pointer `[ebp-0x90]` before
+the script compiler call of R2-ENGINE-616, not to the map object (committed EXP-2078 listing). The 0xe8 rows near the
+map code lie in the constructor (the case-0 read of R2-ENGINE-2111) and in the map object constructor EN `L2.07896` /
+RU `L2.07899` of R2-ENGINE-1510, which copies +0x98 and +0xe8 from a source map object with strcpy (EN `L2.04049`,
+R2-ENGINE-908; RU `L2.05425`, R2-ENGINE-909) at EN `L2.09795`..`L2.09796` and RU `L2.09797`..`L2.09798` (committed
+EXP-2186 listings). The call scans find no direct call of that constructor and the dword scans no stored copy of its
+address in either root. No 0xe8 row that has a prologue lies under a routine at or above L2.09799 except EN `L2.09800`
+and RU `L2.09801`; three EN rows (`L2.09802`, `L2.09803`, `L2.09804`) and three RU rows (`L2.09805`, `L2.09806`,
+`L2.09807`) have no prologue. The EN and RU 0xe8 rows that lie neither under the four callers nor in the map code
+above are unclassified. R2-ENGINE-1510 names two more map object constructors per root (EN `L2.07895`, `L2.07897`; RU
+`L2.07898`, `L2.07900`); their callers are not scanned.
+
+Session+0x1c8: a context scan of 0x1c8 that keeps a row only when the Session global appears in the six preceding
+instructions finds the hand-off alone in each root. A mov-form scan finds 10 EN and 11 RU rows; RU `L2.09808`, under
+the prologue `L2.04411` that the session tick calls with its own object (R2-ENGINE-778; the committed tick listing, line
+19, shows the object), loads `[eax+0x1c8]`; whether `eax` is the Session is not shown, because the mov scan covers every
+class with a +0x1c8 member and the two rows are candidates. EN `L2.09809` adds 0x1c8 to its receiver and calls `L2.01986`
+after a mode test against 3 (committed EXP-2120 listing, `L2.09810`..`L2.09811`). What these two do with the field is
+not read.
+
+**Confidence.** High for the hand-off and the release: both listings in both roots. Medium that no reader of map+0xe8
+goes through the map object in the callers of `L2.02484` / `R2.0002`: the census covers six instruction forms and the
+four direct callers of that constructor; a mov-form read, a read in an unread callee that receives the map object, a
+call through a pointer, a routine that parses the file's type-0 bytes itself, the callers of the two other map object
+constructors and the unclassified rows are not excluded. Unknown what text the two fields hold and where the client
+shows Session+0x1c8.
+
+**Unknown.** The readers of Session+0x1c8 (windows on RU `L2.04411` and EN `L2.09809` and their callees) and the
+routines that compare the `M7R` signature outside the constructor, which may read the file's type-0 bytes without the map
+object, found by the dword scans and not read: EN `L2.09812` and `L2.09813`, RU `L2.09814` and `L2.09815`. Run: load a copy of a root map whose 64-byte and 512-byte fields carry
+marker text in `allods2.exe` and record every screen that shows a marker.
+
+**Evidence.** `experiments/EXP-2226-rom2-editor-records/evidence/derived/nav1/` (listings `ru-cstr-copy-L2.00348.txt`,
+`en-cstr-copy-L2.00346.txt`, `ru-release-L2.09786.txt`, `en-release-L2.03168.txt`; scans `*-calls-mapctor.txt`,
+`*-disp-e8.txt`, `*-disp-98.txt`, `*-ctx-session-1c8.txt`, `*-strings-m7r.txt`) and `derived/nav2/` (scans
+`*-calls-mapcopy.txt`, `*-dword-mapcopy.txt`, `*-dword-m7r.txt`, `*-disp-1c8-addr.txt`, `*-disp-1c8-mov.txt`);
+committed EXP-2064 `out/listings/ru-world-build.txt` and `en-world-build.txt` lines 205 to 240 and 410 to 437;
+committed EXP-2104 `ru-session-tick.txt` line 19.
+
+### R2-ENGINE-2113
+
+Register names. The register loader R2-SESSION-265 names, EN `L2.03642`, asks the REG object at Session+0xeb1c
+(`L2.09816`, `L2.09817`) through `L2.09818` for two arrays: section `Variables` key `Variable` (`L2.09819` push
+`L2.09820` "Variable", `L2.09821` push `L2.09822` "Variables") and section `Variables` key `Value` (`L2.09823` push
+`L2.09824` "Value", `L2.09825` push `L2.09826` "Variables"). It compares the two counts from `L2.02664` (`L2.09827`
+`cmp esi, eax`, `L2.09828` `je L2.09829`, else `L2.09830` `jmp L2.09831`, the exit) and then, for i from 0 while i is
+below the value of `L2.09832` plus 1 (`L2.09833` `cmp [ebp-0x24], eax`, `L2.09834` `jge L2.09831`), stores the dword of
+`Value` element i into the register whose number is the dword of `Variable` element i (`L2.03654` `mov [edx+ecx*4+
+0xc784], eax`). The count getter `L2.02664` returns dword +8 of its receiver (the parameter count) and the element accessor `L2.02667` ->
+`L2.04051` returns `[this+4] + 4*i`; both are read for other receivers (R2-ENGINE-742, R2-ENGINE-1512, R2-ENGINE-940,
+R2-ENGINE-1012). `L2.09818` and `L2.09832` are not read. The caller body from `L2.03655` copies `L2.09835`
+"World\Mission\scr_" to Session+0xeab8 through `L2.04049`, copies its argument (`[ebp+8]` of `L2.03655`; no caller is
+traced, so its provenance is unread), cuts it at a `.` through `L2.05409` (`L2.09836` push 0x2e; strchr by
+R2-ENGINE-908, so the first `.`; the body of `L2.05409` is not read here; Medium), appends it and `L2.09837`
+".reg" through `L2.02015`, stores the loaded REG object at Session+0xeb1c (`L2.09838`), pushes `L2.09839` "SCRIPT:
+Cannot load script %s\n" with Session+0xeab8 to `L2.09840` on one path (`L2.09841`), and calls `L2.03642` at
+`L2.09842`. RU: the context scan of 0xeb1c places the same shape at RU `L2.09843` (pushes `L2.09844` "Variable",
+`L2.09845` "Variables", `L2.09846`, `L2.09847` "Variables"; `L2.09846` is not resolved) called at `L2.09848` in the body
+from `L2.09849`; the RU compare, loop and store are not read, and no EN-RU equality of the loader is claimed. The context scans find 26 instructions with displacement 0xeb1c in each root,
+in five bodies: EN `L2.03655`, `L2.03642`, `L2.09850`, `L2.09851`, `L2.09852`; RU `L2.09849`, `L2.09843`, `L2.09853`,
+`L2.09854`, `L2.09855`. The three bodies after the loader are not read.
+
+Installed files: no `scr_` REG member lies in `scenario.res` or `world.res` of the EN and RU roots (committed member
+lists). `world.res` holds one directory `data` and five files (`ai.reg`, `data.bin`, `itemname.bin`, `itemname.pkt`,
+`map.reg`) in EN and RU; `scenario.res` holds the 46 campaign `.alm` maps and `npc.reg`, whose key names R2-ENGINE-820
+reads (Multiplayer and four face arrays). A check for a loose `.reg` file in the two roots was made and is not
+committed (Medium). `graphics.res`, `main.res`, `patch.res`, `sfx.res`, `speech.res`, `movies.res`, `music.res`,
+`video.res` and RU `world_srv.res` are not listed.
+
+Strings: the case-insensitive scan matched the words `variab`, `var(s)`, `regist` and `.reg` over every section of EN
+and RU `allods2.exe` (31 hits each), RU `a2server.exe` (31; no EN server image exists in the population) and EN and RU
+`scenario.dll` (5 each). It finds no string matching `variab`, `vars`, `regist` or `.reg` other than the loader keys
+`Variable` and `Variables` (twice), the unread `VariableSize`, REG paths, error texts and imports; the client and server
+lists are equal in section and text. A register name that matches none of the patterns is not searched for (Medium).
+Medium: registers are numbers in the three node kinds and the running check index censused in the 46 campaign maps per
+root (check registers by a running index, R2-ENGINE-1727, RU Medium; map-slot registers as operand p0 of actions 3 and 8
+and check 19, R2-ASSET-375) and in the one EN file loader; other readers of registers are not read.
+
+**Amends.** R2-SESSION-265: its REG Unknown is narrowed to the file name and the two keys above.
+
+**Confidence.** High for the pushes, the count compare, the loop bound compare and the indexed store in EN, and for
+the RU pushes and call (context scan rows); High for the member lists of `scenario.res` and `world.res` and for the
+string hits of the census over the five images. Medium that the register number is the `Variable` element: the element
+accessor and the count getter are read for other receivers, `L2.09818` and `L2.09832` are not read, and that the REG
+arrays are the same class is not shown. Medium that no reader takes a register name from a file and for the absence of a
+register-name string: the census patterns name only four words, the three other bodies that use the REG object, the
+loose-file check and the unlisted archives are not covered by a committed read, and a name built at run time from a
+format string is not excluded. Unknown whether `L2.03655` runs in the
+shipped game: R2-SESSION-265 finds no direct branch or raw-DWORD reference to it in EN.
+
+**Unknown.** The bodies EN `L2.09850`, `L2.09851`, `L2.09852` (RU `L2.09853`, `L2.09854`, `L2.09855`), the helpers
+`L2.09818` and `L2.09832`, the readers of the string `VariableSize` (client and server), the provenance of the argument
+of `L2.03655` and its reachability. Run: start `allods2.exe` on a campaign map with a `World\Mission\scr_<map>.reg` holding
+section `Variables` with `Variable` = 70 and `Value` = 5 and record register 70 and any file open of that path.
+
+**Evidence.** `experiments/EXP-2226-rom2-editor-records/evidence/derived/nav3/` (scans `en-strat-regvars.txt`,
+`*-ctx-eb1c.txt`, `*-strings-vars.txt`, `ru-srv-strings-vars.txt`, `*-dll-strings-vars.txt`) and `derived/q2/`
+(`scenario-members.tsv`, `world-members.tsv`, counts); committed EXP-2085 listings
+`evidence/derived/code/en-site-L2.03654.txt` (loader, 75 instructions) and `en-caller-L2.09842.txt` lines 20 to 140 and 240
+to 272.
+
 ## Multiplayer death and return
 
 | ID | Claim | Confidence | Status | Evidence |

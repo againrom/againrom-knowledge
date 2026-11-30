@@ -89,6 +89,21 @@ with no explicit guard in the verified export bodies. NewGame initially clears
 1024 DWORDs and later explicitly sets slot 768=10. Safe external index bounds
 and all final defaults are Unknown. — R2-ENGINE-045
 
+Medium: registers are numbers in the three node kinds and the running check
+index censused in the 46 campaign maps per root (R2-ASSET-375, R2-ENGINE-1727;
+RU Medium) and in the one EN file loader; other readers of registers are not
+read. Map records name check registers by a running index and map-slot
+registers by operand p0. The EN client body that loads
+`World\Mission\scr_<argument>.reg` (argument provenance unread) sets register
+`Variable[i]` to `Value[i]` from section `Variables`. No `scr_` REG member is in
+`scenario.res` or `world.res` of the EN and RU roots (seven other archives
+unlisted), and no string matching `variab`, `vars`, `regist` or `.reg` other
+than the loader keys, the unread `VariableSize`, REG paths, error texts and
+imports lies in EN and RU `allods2.exe`, RU `a2server.exe` and EN and RU
+`scenario.dll`; register names that match none of the patterns are not
+searched. Medium for the index source (two array helpers unread) and for the
+negatives; whether that body runs is Unknown. — R2-ENGINE-2113
+
 ## Added declared arms
 
 Action 10 dispatches to the one-direction relation writer in the body read

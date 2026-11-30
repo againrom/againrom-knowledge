@@ -3632,6 +3632,11 @@ not scanned; Medium), and, for check ids present in the map, the six compares of
 read registers named by check slots, below 54 in both 46-map corpora; a trigger naming an
 absent id is unread (R2-SESSION-313).
 
+**Amended.** R2-ENGINE-2113 narrows the REG Unknown: the caller body `L2.03655` names the file
+`World\Mission\scr_` + its argument up to a `.` + `.reg` (argument provenance unread), and `L2.03642` takes the
+register index from the `Variable` array and the value from the `Value` array of section `Variables` (helpers
+`L2.09818` and `L2.09832` unread; Medium).
+
 ### R2-SESSION-266
 
 The terrain sub-object at terrain `+0x54084` maps a u16 cell key

@@ -243,6 +243,16 @@ or reader route supplying portrait coordinates: that conclusion is Medium.
 All 185 read infowindow BMP headers per root measure 160 by 240, 24 bpp.
 — R2-ENGINE-820
 
+Mission script registry: the EN client names a per-mission registry `World\Mission\scr_` + its
+argument up to a `.` + `.reg` (argument provenance unread). Its register loader reads two arrays of section
+`Variables`, keys `Variable` (register number) and `Value` (value), requires
+equal counts and stores each value into its register. No `scr_` REG member is in
+`scenario.res` or `world.res` of the EN and RU roots (committed lists): `world.res`
+holds only `data` with `ai.reg`, `data.bin`, `itemname.bin`, `itemname.pkt` and
+`map.reg`; a loose-file check was made and is not committed (Medium); seven other
+archives and RU `world_srv.res` are unlisted. Two array helpers are unread
+(Medium); whether the loading body runs is Unknown. — R2-ENGINE-2113
+
 The selected dialogue builder uses the type's InfoPicture string and the
 client unit's variant to form its bitmap path. The source-box operands in
 the selected route come from constants and a program table indexed by type;
