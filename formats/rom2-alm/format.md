@@ -323,9 +323,18 @@ and each named sack holds the unit's id at +0x04 and its x and y. A unit is skip
 is not rejected, when its owner is not found, when the built actor's word +0x0e is 0 (set by the object build; not a record field) or when it cannot be placed on its tile.
 — R2-ASSET-253, R2-ENGINE-1325, R2-ENGINE-1326
 
+A unit whose cell lies in the 8-cell border band is not refused for it: the placement clamp sets x below 8 to 8 and
+above W-9 to W-9 (y likewise with H) and returns 0 when it moved a coordinate (R2-ENGINE-2092 in EN, R2-ENGINE-2093
+in RU), and positioning ignores that return at both calls, so the unit is tested at the clamped cell and skipped
+with the log line when that test fails, or, in EN with Session +0x74 nonzero and a clamped y below 12, because the test
+is skipped and the search returns 0 (R2-ENGINE-2094, R2-ENGINE-531) (R2-ENGINE-2094 in EN, R2-ENGINE-2095 in RU; the
+outcome is Medium).
+
 **Type 8 (sack).** Head: item count (+0x00), owner id (+0x04), x (+0x08), y (+0x0c), +0x10; then per item a u32
 id, a u16 word and a u32 binding. +0x04 is a unit id, which the game resolves through the unit table, or 0 for
-a ground sack (25 per root, x low byte 128), which the game places at x>>8, y>>8 with +0x10. A unit-owned sack
+a ground sack (25 per root, x low byte 128), which the game places at x>>8, y>>8 with +0x10. Whether a ground sack in the 8-cell border band is kept, moved
+or refused is Unknown: its position is built with no comparison and the placing call is unread
+(R2-ENGINE-2097, EN). A unit-owned sack
 uses none of x, y and +0x10 in the game. The item id's high word is 0; its low word splits into A (bits
 8-11), B (12-15), C (5-7) and D (0-4), and an id the builder cannot build is skipped. A = 1 builds a weapon, A = 2 a
 shield, A = 3..13 an armour, A = 0xe a magic item whose row is the low id byte (table names by use, Medium); A = 0 and A = 0xf build nothing. The
@@ -858,6 +867,10 @@ dword (+0x08); word +0x0c; owner word (+0x0e, low word of a dword); id (+0x12, i
 parameters 0 and 1 (the size, Medium; all 41 EN and 170 RU 28-byte elements of the census do, so the census
 cannot show the other case). Shop, Inn and Pointer kinds select those classes; every other kind is a Building.
 An unknown owner keeps the building and logs a warning. — R2-ENGINE-1288, R2-ENGINE-1289, R2-ASSET-237
+
+A Building whose cell lies in the 8-cell border band is not moved or refused on the EN path read: the position
+build and the constructor compare nothing; that it stays at its cell is Medium (base constructor unread).
+— R2-ENGINE-2096
 
 Readers of each element field in the type-4 pass, per arm (EN and RU masked-equal; every load of the element in the
 pass is followed by a dereference, and an element copy held elsewhere is not followed, Medium; other readers of map

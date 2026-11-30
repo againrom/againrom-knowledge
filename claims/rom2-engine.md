@@ -14891,6 +14891,11 @@ both roots. Occupants, buildings and effects set those bits (R2-ENGINE-758); ter
 map load stay unread. The ground place `L2.00314` can still return 0 on a cell record that holds a
 unit (layer kinds 1 to 3; kind 0 unread). The RU draw range is 0..r (R2-ENGINE-391, R2-ENGINE-790).
 
+**Amended.** R2-ENGINE-2092 (EN) and R2-ENGINE-2093 (RU) read the clamp to its `ret`: it also returns 0 when it
+moved a coordinate and 1 otherwise. R2-ENGINE-2094 (EN) and R2-ENGINE-2095 (RU) read that positioning discards this
+return at both clamp calls; a map unit in the 8-cell band is tested at the clamped cell (Medium for the outcome; in EN
+with Session +0x74 nonzero and a clamped y below 12 the test is skipped and the unit is skipped, R2-ENGINE-2094).
+
 **Evidence.** [EXP-2067](../experiments/EXP-2067-rom2-hire-placement/)
 
 ### R2-ENGINE-532
@@ -35494,6 +35499,10 @@ are High, in rows 3 and 27 Medium; row 22's cell lookup L2.07790 stays Medium.
 
 **Amended.** R2-ENGINE-1744 reads `L2.01848`, `L2.07384` and `L2.00312`, and R2-ENGINE-1747 reads `L2.00497`; those two helpers leave its list of unread helpers.
 
+**Amended.** R2-ENGINE-2090 (EN) and R2-ENGINE-2091 (RU) settle the out-of-range Unknown: the dispatch's unsigned
+bound test sends operation 0 and every operation above 39 to the same arm as action 37's cell (EN L2.00511,
+RU L2.00510), the Bad instant arm of R2-ENGINE-058.
+
 ### R2-ENGINE-1451
 
 Script tick EN L2.03284 (RU L2.03648, EN = RU masked equal in R2-ENGINE-761): add 1 to DWORD+0xd720 (register 999); call
@@ -37032,7 +37041,7 @@ the table is loaded from.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-1545 | ROM2 RU Acid Stream heading is the byte of L2.02635(caster, point) shifted right by 5: an octant 0..7 from the cell offset by slope thresholds 1/2 and 2, ties to the diagonal; a zero offset gives 7. | High / Medium | ● active (branch candidate) | [EXP-2189](../experiments/EXP-2189-rom2-summon-dead/RESULTS.md) |
-| R2-ENGINE-1546 | ROM2 RU Acid Stream hits, per heading, the cone cells of R2-ENGINE-795 turned by a builder table; a cell with byte x or y below 8 or above map size minus 9 is skipped whole, not clamped or shifted. | High / Medium | ● active (branch candidate) | [EXP-2189](../experiments/EXP-2189-rom2-summon-dead/RESULTS.md) |
+| R2-ENGINE-1546 | ROM2 RU Acid Stream hits, per heading, the cone cells of R2-ENGINE-795 turned by a builder table; a cell with byte x or y below 8 or above map size minus 9 is skipped whole, not clamped or shifted. | High / Medium | ● active (amended, branch candidate) | [EXP-2189](../experiments/EXP-2189-rom2-summon-dead/RESULTS.md) |
 | R2-ENGINE-1547 | ROM2 unit state word +0x54 = 0x10: the immediate stores of 0x10 (mov, displacement 0x54; EN immediate form only) are two per root, both on the death path (RU L2.07958, L2.07959; EN L2.07960, L2.03248). | High / Medium | ● active (branch candidate) | [EXP-2189](../experiments/EXP-2189-rom2-summon-dead/RESULTS.md) |
 | R2-ENGINE-1548 | ROM2 RU cast orders 0xd and 0xe are outside the order selector's state 0x10 test (orders 3, 8, 0x11); the cast planner, routine and apply head test the target for null in the lines read; the apply head also tests target +0x4c bit 8. | High / Medium | ● active (branch candidate) | [EXP-2189](../experiments/EXP-2189-rom2-summon-dead/RESULTS.md) |
 | R2-ENGINE-1549 | ROM2 RU: none of the 16 Summon key sites (displacement 0x148 in L2.04391..L2.04392) tests the caster; 65 sites lie at L2.07956..L2.07957 and four sampled show no key shape; no caster-dependent removal found at the sites read. | Medium | ● active (branch candidate) | [EXP-2189](../experiments/EXP-2189-rom2-summon-dead/RESULTS.md) |
@@ -37121,6 +37130,12 @@ an offset of R2-ENGINE-810 is not read here (R2-ENGINE-792 builds the area at th
 selected offset to the caster's cell bytes), so the table does not say which map cells are hit. The meaning of the
 clamped store of `L2.02927`. An original run settles the edge: cast Acid Stream with a target three cells from each map
 edge and note which cells take damage.
+
+**Amended.** R2-ENGINE-2093 reads `L2.01700` to its `ret`: it is also the clamp of R2-ENGINE-531. A coordinate out of
+bounds is set to 8, W-9 or H-9, the clamped pair goes to `L2.02927`, and 0 is returned; the Acid Stream stage acts
+only on the returned 0. What stands of this card: the stage skips the damage cells whole and does not clamp or shift
+them (R2-ENGINE-2093 does not change it). What changes: the routine itself clamps its argument and stores the clamped
+pair into the position object; the stage does not use that pair.
 
 **Evidence.** [EXP-2189](../experiments/EXP-2189-rom2-summon-dead/RESULTS.md) question 4.
 
@@ -40267,6 +40282,190 @@ Listings: EN `R2.0082` (`experiments/EXP-2134-rom2-unit-colour/out/en-owner-regi
 **Confidence.** High for the map builder and registration stores read. Medium that no other file field reaches +4: the writer set of R2-ENGINE-2071 is positive only. Unknown for save values.
 
 **Unknown.** The largest word +4 in a save of the original. Settle it with a run of the EN original that saves a multiplayer session of 16 players and a save after a client has left and rejoined, then read the saved Player words.
+
+## ROM2 editor surfaces: the action dispatch bound, the border clamp and the placement paths (EXP-2225)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2090 | EN action dispatch: op-1 is compared with 0x26 (L2.09677) and ja L2.00511 (L2.09678) sends op 0 and every op above 39 to the Bad instant arm that action 37's table cell also names. | High | ✔ promoted | [EXP-2225](../experiments/EXP-2225-rom2-editor-scripts/) |
+| R2-ENGINE-2091 | RU action dispatch: op-1 is compared with 0x26 (L2.09679) and ja L2.00510 (L2.09680) sends op 0 and every op above 39 to the Bad instant arm that action 37's table cell also names. | High | ✔ promoted | [EXP-2225](../experiments/EXP-2225-rom2-editor-scripts/) |
+| R2-ENGINE-2092 | EN cell clamp L2.02717 sets byte x below 8 to 8 and above W-9 to W-9, y likewise with H, stores the cell through L2.03602 and returns 0 when it moved a coordinate, else 1. | High / Medium | ✔ promoted | [EXP-2225](../experiments/EXP-2225-rom2-editor-scripts/) |
+| R2-ENGINE-2093 | RU cell clamp L2.01700 sets byte x below 8 to 8 and above W-9 to W-9, y likewise with H, stores the cell through L2.02927 and returns 0 when it moved a coordinate, else 1: the body of R2-ENGINE-1546's edge test. | High / Medium | ✔ promoted | [EXP-2225](../experiments/EXP-2225-rom2-editor-scripts/) |
+| R2-ENGINE-2094 | EN positioning L2.00312 ignores the clamp's return at both calls (L2.09681, L2.09682); a map unit whose cell lies in the 8-cell band is moved to the nearest inner cell and tested there, or skipped with a log line. | High / Medium | ✔ promoted | [EXP-2225](../experiments/EXP-2225-rom2-editor-scripts/) |
+| R2-ENGINE-2095 | RU positioning L2.00313 ignores the clamp's return at both calls (L2.09683, L2.09684); a map unit in the 8-cell band is tested at the clamped cell and skipped with a log line when the test fails. | High / Medium | ✔ promoted | [EXP-2225](../experiments/EXP-2225-rom2-editor-scripts/) |
+| R2-ENGINE-2096 | EN type-4 Building path: the tail builds the position with L2.07308 from element bytes +0 and +2 and passes it to the constructor L2.02575; neither these bodies nor L2.02713 compare the cell with the band. | High / Medium | ✔ promoted | [EXP-2225](../experiments/EXP-2225-rom2-editor-scripts/) |
+| R2-ENGINE-2097 | EN ground sack stage builds the position with L2.07308 (no comparison) and passes it to L2.09685; whether L2.09685 tests the cell is unread, so what happens to a sack in the band is Unknown. | High / Unknown | ✔ promoted | [EXP-2225](../experiments/EXP-2225-rom2-editor-scripts/) |
+
+### R2-ENGINE-2090
+
+In the EN script action dispatch (entry `L2.07383`, R2-ENGINE-1312) the operation number held at `[ebp-0x184]` is
+decreased by 1 (`L2.09686`) and compared: `L2.09677 cmp dword ptr [ebp-0x184], 0x26`, then `L2.09678 ja L2.00511`.
+Below or equal, `L2.09687` jumps through the table at `L2.00509`. `ja` is an unsigned test, so op-1 above 0x26 is
+taken by the branch: operation 0 (op-1 wraps to the largest dword) and every operation above 39. The target `L2.00511`
+is the arm R2-ENGINE-058 reads as the Bad instant default (it formats "Script: Bad instant" with the number, sends
+packet 0x91 when Session+0x170 holds a nonzero dword, and returns normally), and it is the address the table cell of
+action 37 holds (R2-ENGINE-058; EXP-2174 `tables/en-actions.tsv` row 36 holds `L2.00511`). The dispatch sends operation
+0 and every operation above 39 to this arm when such an operation reaches it; whether the action compiler
+(R2-ENGINE-1316) admits such a number into the IR, and whether `a2server.exe` has the same dispatch, is unread.
+
+**Amends.** R2-ENGINE-1450: its Unknown "whether the out-of-range default is the same arm" is settled for EN: it is
+the same address.
+
+**Confidence.** High: the comparison and the jump are read from the committed listing; the arm's body is
+R2-ENGINE-058's reading.
+
+**Evidence.** `experiments/EXP-2174-rom2-script-arms/evidence/derived/listings/en-action-dispatch-a.txt` lines
+152 to 158; `experiments/EXP-2174-rom2-script-arms/evidence/derived/tables/en-actions.tsv` row 36 (`L2.09688` holds
+`L2.00511`).
+
+### R2-ENGINE-2091
+
+In the RU script action dispatch (entry `L2.02490`, R2-ENGINE-1312) the operation number at `[ebp-0x184]` is
+decreased by 1 (`L2.09689`) and compared: `L2.09679 cmp dword ptr [ebp-0x184], 0x26`, then `L2.09680 ja L2.00510`.
+Below or equal, `L2.09690` jumps through the table at `L2.00508`. The unsigned test sends operation 0 and every
+operation above 39 to `L2.00510`, the RU Bad instant arm that the table cell of action 37 also holds (R2-ENGINE-058;
+EXP-2174 `tables/ru-actions.tsv` row 36 holds `L2.00510`), when such an operation reaches the dispatch; whether the
+action compiler (R2-ENGINE-1316) admits such a number into the IR, and whether `a2server.exe` has the same dispatch, is
+unread.
+
+**Amends.** R2-ENGINE-1450: its Unknown "whether the out-of-range default is the same arm" is settled for RU: it is
+the same address.
+
+**Confidence.** High: comparison and jump from the committed listing; the arm's body is R2-ENGINE-058's reading.
+
+**Evidence.** `experiments/EXP-2174-rom2-script-arms/evidence/derived/listings/ru-action-dispatch-a.txt` lines
+152 to 158; `experiments/EXP-2174-rom2-script-arms/evidence/derived/tables/ru-actions.tsv` row 36 (`L2.09691` holds
+`L2.00510`).
+
+### R2-ENGINE-2092
+
+The EN clamp `L2.02717(x, y)` (this-call on a position object; whole body to `ret 8` at `L2.08257`) copies the two
+byte arguments to locals and stores 1 in the flag `[ebp-4]` (`L2.09692`). Then:
+
+| Test | Comparison and jump | Store runs when | Store |
+|---|---|---|---|
+| x below 8 | `L2.09693 cmp edx, 8` / `L2.09694 jge L2.09695` | x is 0..7 | x = 8, flag = 0 (`L2.09696`, `L2.09697`) |
+| x above W-9 | `L2.09698 cmp esi, eax` / `L2.09699 jle L2.09700` | x above `L2.08258()` - 9 | x = W-9, flag = 0 (`L2.09701`, `L2.09702`) |
+| y below 8 | `L2.09703 cmp edx, 8` / `L2.09704 jge L2.09705` | y is 0..7 | y = 8, flag = 0 (`L2.09706`, `L2.09707`) |
+| y above H-9 | `L2.09708 cmp esi, eax` / `L2.09709 jle L2.09710` | y above `L2.08259()` - 9 | y = H-9, flag = 0 (`L2.09711`, `L2.09712`) |
+
+W and H are the values `L2.08258` and `L2.08259` return for the map pointer at the object's +8. It then calls
+`L2.03602(x, y)` on the object (`L2.09713`) and returns the flag (`L2.09714 mov eax, [ebp-4]`). So the routine both
+clamps and reports: 1 when the cell was inside 8..W-9 and 8..H-9, 0 when it moved a coordinate.
+
+**Amends.** R2-ENGINE-531: its clamp step ("keeps x in [8, W-9] and y in [8, H-9]") also returns this flag.
+
+**Uses.** R2-ENGINE-1668 (EXP-2197, High in both roots) already reads this body: `L2.02717` / `L2.01700` 61 of 61
+instructions masked-equal, the EN getters `L2.08258` and `L2.08259` to `[terrain+0x50000]` and `[terrain+0x50004]`,
+the rule "returns 1 iff in band, else clamps and returns 0", and `L2.03602` as SetCell. New here beyond R2-ENGINE-1668:
+the listing lines with their addresses, that this body is the clamp step of R2-ENGINE-531 and the edge test of
+R2-ENGINE-1546, and the unit-placement call sites that ignore the return (R2-ENGINE-2094, R2-ENGINE-2095).
+
+**Confidence.** High for the body. Uses R2-ENGINE-1668 for the EN getters `L2.08258`, `L2.08259` (High there; the
+field meaning as width and height is Medium, R2-ENGINE-1340). The position set `L2.03602` is read as SetCell in
+R2-ENGINE-1668 and R2-ENGINE-531.
+
+**Evidence.** `experiments/EXP-2067-rom2-hire-placement/out/listings/en-pos-clamp.txt` (whole).
+
+### R2-ENGINE-2093
+
+The RU clamp `L2.01700(x, y)` (whole body to `ret 8` at `L2.09715`) stores flag 1 (`L2.09716`); x below 8
+(`L2.09717 cmp edx, 8` / `L2.09718 jge L2.09719`) sets x = 8 and flag 0 (`L2.09720`); x above `L2.02777()` - 9
+(`L2.06925 cmp esi, eax` / `L2.09721 jle L2.09722`) sets x to that value and flag 0 (`L2.09723`); y below 8
+(`L2.09724` / `L2.09725 jge L2.09726`) sets y = 8 and flag 0 (`L2.09727`); y above `L2.06570()` - 9 (`L2.09728` /
+`L2.09729 jle L2.09730`) sets y to that value and flag 0 (`L2.09731`). It calls `L2.02927(x, y)` on the object
+(`L2.09732`) with the clamped pair and returns the flag (`L2.09733`). R2-ENGINE-1546's "returns 0 outside those bounds"
+and R2-ENGINE-531's clamp describe this one body: it clamps and returns 0 when it clamped.
+
+**Amends.** R2-ENGINE-1546: the routine it reads as an edge test also clamps; the pair it passes to `L2.02927` is the
+clamped cell.
+
+**Uses.** R2-ENGINE-1668 (EXP-2197, High in both roots) reads the same body (`L2.02717` / `L2.01700` 61 of 61
+masked-equal) and the getters `L2.02777` / `L2.06570`. New here beyond it: the listing lines with their addresses, the
+identity of the body with R2-ENGINE-531 and R2-ENGINE-1546, and the RU unit-placement call sites that ignore the return
+(R2-ENGINE-2095).
+
+**Confidence.** High for the body. The pair goes to `L2.02927`, read as SetCell in R2-ENGINE-1668 and R2-ENGINE-705
+(High in R2-ENGINE-1668; the field meaning of W and H as map width and height is Medium, R2-ENGINE-1340).
+
+**Evidence.** `experiments/EXP-2197-rom2-map-planes-records/evidence/nav1-out/listings/ru-blizzard-valid-L2.01700.txt`
+lines 8 to 68.
+
+### R2-ENGINE-2094
+
+The EN positioning listing has two calls of the clamp `L2.02717`. After the first (`L2.09681`) the next
+instructions are `L2.09734 mov edx, [ebp-0x24]`, `L2.09735 mov ecx, [edx+0x10]` and `L2.08880 call L2.00489`, whose
+result replaces eax; after the second (`L2.09682`) `L2.09736 mov eax, [ebp-0x24]` replaces eax before the cell test
+`L2.09737 call L2.02718`. Neither site reads the clamp's return. With R2-ENGINE-531 (the search and the cell test),
+R2-ENGINE-789 (what a failed cell means) and R2-ENGINE-1325 (unit load calls positioning at (x>>8, y>>8, 0), and a
+failure logs "Can't place unit" and skips the unit without rejecting the map): a unit record whose cell lies in the
+8-cell band is moved to x = 8 or W-9 and y = 8 or H-9 and tested there; with r = 0 the clamped cell is tried twice
+and a double failure skips the unit with the log line. When Session +0x74 is nonzero and the clamped y is below 12
+the test is skipped (R2-ENGINE-531), so the search returns 0 and the unit is skipped.
+
+**Amends.** R2-ENGINE-531: the clamp's return value is not used by positioning.
+
+**Confidence.** High that both sites discard the return. Medium for the composed outcome for a band unit: it rests
+on R2-ENGINE-531 and R2-ENGINE-1325 at their grades, on the EN width and height getters (R2-ENGINE-1668, R2-ENGINE-2092)
+and on the meaning of Session +0x74, which is unread.
+
+**Evidence.** `experiments/EXP-2067-rom2-hire-placement/out/listings/en-positioning.txt` lines 57 to 64 and 137 to
+144.
+
+### R2-ENGINE-2095
+
+The RU positioning listing has two calls of the clamp `L2.01700`. After `L2.09683` come `L2.09738 mov edx,
+[ebp-0x24]`, `L2.09739 mov ecx, [edx+0x10]` and `L2.09740 call L2.00487`, whose result replaces eax; after
+`L2.09684`, `L2.09741 mov eax, [ebp-0x24]` replaces eax before the cell test `L2.09742 call L2.02106`. Neither site
+reads the return. With R2-ENGINE-531 and R2-ENGINE-1325 (RU actor builder `L2.00115`), a unit record in the 8-cell
+band is tested at the clamped cell and is skipped with the log line when the test fails; the map is not rejected.
+
+**Amends.** R2-ENGINE-531: the clamp's return value is not used by RU positioning.
+
+**Confidence.** High that both sites discard the return. Medium for the composed outcome: it rests on
+R2-ENGINE-531 and R2-ENGINE-1325 at their grades (the RU store `L2.02927` is read in R2-ENGINE-1668 and R2-ENGINE-705).
+
+**Evidence.** `experiments/EXP-2067-rom2-hire-placement/out/listings/ru-positioning.txt` lines 57 to 64 and 137 to
+144.
+
+### R2-ENGINE-2096
+
+The EN type-4 tail (R2-ENGINE-1288) at `L2.09743`..`L2.09744` calls `L2.07308` on a local position object
+(`lea ecx, [ebp-0x98]`) with the element's byte +0, its byte +2 and the map pointer `[L2.01839]`, then calls the
+Building constructor `L2.02575` with the element's byte +4, the returned position pointer and the element's bytes +0xa
+and +0xc. `L2.07308` passes its three arguments to `L2.02713`, which stores x at +0, y at +1, the word (y << 8) + x at
++2, 0x80 at +4 and +5 and the map pointer at +8 and returns, with no comparison. The constructor passes the position
+to `L2.03609` (`L2.09745`), calls `L2.03615` on +0x4a, stores the kind byte at +0x40 and calls the initialiser
+`L2.03611`; its listing has no cmp or test instruction. The initialiser tests only the kind (R2-ENGINE-1289), and the
+cell setter `L2.06901` has no bound test (R2-ENGINE-1212). So on the path read nothing compares a building's cell with
+8, W-9 or H-9: a band position is not moved or refused there.
+
+**Confidence.** High for the bodies read (EN only; the RU tail is masked-equal per R2-ENGINE-1288, but the RU partner of
+`L2.07308` is not read). `L2.03609` is read in EN as stores to +0x14 and +0x10 (R2-ENGINE-674, R2-ENGINE-677); whether
+those stores use the position's x and y is not read here. Medium that a building in the band is kept at its cell: that
+use of the position by `L2.03609`, `L2.03615` and the cell entry create `L2.03594` (R2-ENGINE-1212) are unread. A ledger
+search by `L2.07308` and `L2.02713` returns R2-ENGINE-1802 and R2-ENGINE-530, cited here as the older readings of that
+position build.
+
+**Evidence.** `experiments/EXP-2172-rom2-map-placements/evidence/derived/listings/en-t4-tail.txt` lines 89 to 110,
+`experiments/EXP-2172-rom2-map-placements/evidence/derived/listings/en-bld-ctor.txt` (whole),
+`experiments/EXP-2067-rom2-hire-placement/evidence/navigation/nav3/listings/en-pos-L2.07308.txt` lines 2 to 67.
+
+### R2-ENGINE-2097
+
+In the EN ground sack stage (R2-ENGINE-1326, R2-ENGINE-1327, R2-ENGINE-1328) `L2.09746`..`L2.09747` calls `L2.07308`
+on a local position (`lea ecx, [ebp-0xe4]`) with the stage bytes `[ebp-0x9c]` and `[ebp-0xa0]` (x and y,
+R2-ENGINE-1328) and the map pointer `[L2.01839]`, then passes the returned pointer to `L2.09685`, called on the
+object at `[[ebp-0xe8]+0x24]+8`. The position build compares nothing (R2-ENGINE-2096). `L2.09685` has no claim and no
+committed listing, so whether a sack whose cell lies in the 8-cell band is kept, moved or refused is Unknown.
+
+**Confidence.** High for the stage lines. Unknown for the outcome: one window on EN `L2.09685` settles whether it
+tests the cell.
+
+**Unknown.** The outcome for a ground sack in the band, in EN and RU; the RU stage is not read here.
+
+**Evidence.** `experiments/EXP-2175-rom2-placement-write/evidence/derived/listings/en-sack-stage-c.txt` lines 207 to
+220.
 
 ## Multiplayer death and return
 

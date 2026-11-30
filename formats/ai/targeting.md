@@ -105,6 +105,8 @@ stamp(actor at cell C, scanRange = actor+0xa5):
      if allBlocked: stop
 ```
 
+Second-game cross-reference, not evidence for this page: the second game's clamp (R2-ENGINE-2092 EN, R2-ENGINE-2093 RU; High for the bodies) uses limits written the same way as above, and EN map-load positioning ignores its return at both calls (R2-ENGINE-2094, EN, High that the return is ignored, Medium for the outcome). On the EN type-4 Building path the bodies read do not compare the cell with the band (R2-ENGINE-2096, EN, High for the bodies read, Medium for the outcome). RU positioning L18544 ignores the clamp's return at both calls (R2-ENGINE-2095, RU, High that the return is ignored, Medium for the outcome). The EN ground sack stage passes its position to L18545 without a comparison; whether L18545 tests the cell is unread, so what happens to a sack in the band is Unknown (R2-ENGINE-2097, EN, High for the stage lines).
+
 The stamp uses a height-sensitive budget:
 `acc(n) = seed − Σcost − Σh(cell) + n·h(observer)`.
 The observer's height is added at every step; each traversed cell's height is

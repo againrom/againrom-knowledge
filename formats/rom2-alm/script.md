@@ -680,8 +680,11 @@ admission. — R2-ENGINE-1319
 The executable parses action numbers 1..39 and check numbers 1..27. Every check cell and 38
 action cells reach a wrapper call (R2-ENGINE-1312). The cell of action 37 (EN L2.00511,
 RU L2.00510) leads to a message-formatting arm that calls L2.04048 (EN) and posts through
-L2.00513 when the diagnostic object is set; its meaning and whether the out-of-range default
-is the same arm are Unknown. Bodies of the numbers that occur in no installed map are read in
+L2.00513 when the diagnostic object is set; its meaning is Unknown. The out-of-range default
+is the same arm: the dispatch compares the number minus 1 with 0x26 as unsigned and jumps there
+when above, so the dispatch sends operation 0 and every operation above 39 to it when such an operation reaches it
+(R2-ENGINE-2090 in EN, R2-ENGINE-2091 in RU); whether the compiler (R2-ENGINE-1316) admits such a number and the server
+partner are unread. Bodies of the numbers that occur in no installed map are read in
 both roots except action 37, equal after masking; delegated helper effects stay Medium, and
 the x/y reads of checks 2, 3, 22 and 27 are Medium.
 Pointer names U/V/P/G are as in R2-ENGINE-1313. — R2-ENGINE-1450
