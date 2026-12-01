@@ -209,6 +209,8 @@ a loaded unit or building. The routines that make a Unit from the file and
 their constructors are unread, and no save was counted against the building
 and unit records. — R2-ENGINE-1222
 
+Cross-reference (R2-ENGINE-2154): the message sink EN `L2.06997` (RU `L2.05959`), called by the actor builder, the script compiler and the mission-load stage, formats its argument and logs it or sends it to chat, then returns after its calls (Medium that the load goes on: its callees are unread).
+
 These are readings of both executables; no run of the original observed a step, a death or a load.
 
 Session is 4,000, 1,000, 48, 400 and 4,908 raw bytes, then `u8`, `u8`, `u32` and
@@ -363,6 +365,8 @@ the counters +0xa48 and +0xa4c. In EN every mission start (application mode not 
 message 0x04 (Medium for the completeness of the four call sites); its server arm runs the join
 handler, which sends 0xba to a Player with a hero. Whether loading a save runs that mission start is not read (Unknown).
 — R2-SESSION-486
+
+Cross-reference (R2-ENGINE-2157): a mission started from one map constructs owners with `+0x38` cleared when Session `+0x74` is nonzero (set by mode below 2 or by map dword 0x84 above 1; Medium, R2-ENGINE-108, R2-ENGINE-334); the join refuses a character outside the bound read from map dword 0x88 (Medium for that identity, R2-ENGINE-1842); party placement draws from a drop list at Session `+0xc0` whose writer is not found; a Player without a hero joins with no party; a campaign mission is marked and targeted only for records on the `scenario.dll` available list (R2-ENGINE-430) and entered through the 0x468 case (R2-ENGINE-523), and IsMissionAvailable has no client caller (Medium, R2-ENGINE-421), so no further availability test is shown.
 
 By the bodies read (Medium for the order a player sees; no run): main-menu button 1 (0x426),
 whose name Multiplayer is inferred (Medium), shows a character list view; its OK leads through a
@@ -643,6 +647,8 @@ adds its reference tag and 46 bytes. Item +0x3c, +0x4c, +0x4d and +0x50
 are not stored; LOAD rebuilds +0x3c from +0xc. The order and widths are
 High; constructor values for the unstored fields are Medium; no save with
 a nonempty bag was read. — R2-SESSION-165, R2-ENGINE-403
+
+Cross-reference (R2-ENGINE-2155): a map sack item (u32 id, u16 word, u32 binding) has no field that sets a use limit of its own: the id selects the item row, and the limit the equip test applies is parameter 15 of that row (EN `L2.08558`, RU `L2.01311`, equal under the address mask): Armor, Shield or Weapon needs bit 0 for a non-mage or bit 1 for a mage (Medium for the class names, the row identity and other limits; reached only for a nonzero item word, which is 0 in every installed item).
 
 Unit initialization builds the bag. An empty bag stores count 0, +0x1c
 32767 and +0x20 0, the constructor values; the four frozen saves hold
@@ -1429,9 +1435,15 @@ a 0x1e4 byte object keyed word entry +0x3c + 0x6000. The 0x1e4 object is the cli
 the map-built unit with that +4. The constructor beyond these loops is
 unread. — R2-ENGINE-616, R2-ENGINE-615, R2-ENGINE-951
 
+Cross-reference (R2-ENGINE-2156): in the second game, the loader's type-4 branches (EN, RU) send the Shop, Inn and Pointer kinds to their own object types and every other kind to the plain Building path, and kind 0x21 reads the size extension; the EN client map build gives kinds 0x21 and 0x25 nine-piece objects and every other kind a static object, and the EN state-15 arms branch on 29 placed kinds (Medium that no other kind reader exists).
+
 Cross-reference (R2-ENGINE-2135): the client map object built from the ALM holds the type-3 copy at +0x14; no reader of it is found in the EN bodies and scans read (Medium).
 
 Cross-reference (R2-ENGINE-2136, R2-ENGINE-2137, R2-ENGINE-2138): a type-4 element of kind 0x21 gives the low bytes of its two extra dwords to the Building init as its size in RU `a2server.exe` and in EN; in EN every cell of that rectangle is registered and a new cell entry loses the plane bit values 1 and 4 (bit positions 0 and 2; Medium for passability), and the client keeps both values for its kind-0x21 object.
+
+Cross-reference (R2-ENGINE-2151): a refreshed building cell whose bit is clear takes its terrain byte from terrain `+0x5414b`, the CostCracked value (EN and RU `allods2.exe`); that read, the classifier's and the terrain build's are the only reads of the terrain tables `+0x540a6..+0x54150` a displacement census finds in EN and RU `allods2.exe` and RU `a2server.exe` (Medium that no other reader exists; the server's `+0x5414b` read lies in a routine not read).
+
+Cross-reference (R2-ENGINE-2153): a type-6 record changes its unit's definition values only through 0x24 and 0x26, which, when not -1, replace health `+0x94` and healthMax `+0x96` after the row load and, in the Units arm when `+0xd8` is not 2 and `+0x74` is 0, after the difficulty factor (0.5 or 1.5 in EN and RU); the person arm drops an equal pair; the stores run only for an actor whose word `+0x0e` is nonzero (Medium for the composition; 0x0a and 0x20 have no reader in the census, Medium).
 
 LOAD rebuilds rather than reads: Building +0x3c from byte +0x40, base
 +0x18 cleared, each base self key entered in session +0xdc, the base link

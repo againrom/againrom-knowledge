@@ -42,6 +42,8 @@ classes of R2-ENGINE-512 at all 24 indices; that a type-4 kind indexes
 Buildings is Medium, because no read body was followed from the kind to the
 collection.
 
+Cross-reference (R2-ENGINE-2156): in the second game, the loader's type-4 branches (EN, RU) send the Shop, Inn and Pointer kinds to their own object types and every other kind to the plain Building path, and kind 0x21 reads the size extension; the EN client map build gives kinds 0x21 and 0x25 nine-piece objects and every other kind a static object, and the EN state-15 arms branch on 29 placed kinds (Medium that no other kind reader exists).
+
 | Index | Name | Parameters |
 |---|---|---|
 | 0x22, 0x23 | Shop, Shop 2 | 3,3,4,0,447,511 |
@@ -283,6 +285,10 @@ R2-ENGINE-1532). Medium for the link from the column to the byte and for kind 3 
 
 Cross-reference (R2-ENGINE-2137): a kind-0x21 Building whose extent bytes sum above 0 ends its init with +0x64 = 0 and +0x68 = -1, so the rule tested by the setter does not exclude any cell of the rectangle; whether a unit may enter such a cell is Medium (the refresh clears plane values 1 and 4 only where it creates the entry) and not run.
 
+Cross-reference (R2-ENGINE-2151): a refreshed building cell whose bit is clear takes its terrain byte from terrain `+0x5414b`, the CostCracked value (EN and RU `allods2.exe`); that read, the classifier's and the terrain build's are the only reads of the terrain tables `+0x540a6..+0x54150` a displacement census finds in EN and RU `allods2.exe` and RU `a2server.exe` (Medium that no other reader exists; the server's `+0x5414b` read lies in a routine not read).
+
+Cross-reference (R2-ENGINE-2153, R2-ENGINE-1712): the EN named Unit constructor `L2.01063` passes its argument to init `L2.01793` (committed listing; the chain's grade is unchanged), and a type-6 record changes its unit's definition values only through 0x24 and 0x26, which, when not -1, replace health `+0x94` and healthMax `+0x96` after the row load and, in the Units arm when `+0xd8` is not 2 and `+0x74` is 0, after the difficulty factor (0.5 or 1.5); the person arm drops an equal pair; the stores run only for an actor whose word `+0x0e` is nonzero (Medium for the composition).
+
 ## Blizzard reach and rate
 
 Per target cell inside the 6 by 6 window of one pulse, at the two update rates read under a debugger in one
@@ -326,6 +332,8 @@ R2-ENGINE-1513, R2-ENGINE-1327):
 Kind counts over the 491 identifiers are 154 Weapons, 37 Shields, 204 Armors (kinds 4 to 10 and 12) and 96 MagicItems; class and
 material counts are in R2-ASSET-421. For all 395 equipment identifiers the row's Slot equals the kind and the row's class-mask word
 has the material bit set, a data match whose program fill is unread (R2-ASSET-420).
+
+Cross-reference (R2-ENGINE-2155): a map sack item (u32 id, u16 word, u32 binding) has no field that sets a use limit of its own: the id selects the item row, and the limit the equip test applies is parameter 15 of that row (EN `L2.08558`, RU `L2.01311`, equal under the address mask): Armor, Shield or Weapon needs bit 0 for a non-mage or bit 1 for a mage (Medium for the class names, the row identity and other limits; reached only for a nonzero item word, which is 0 in every installed item).
 
 The display name is line i of `itemname.txt` for the i-th identifier of `itemname.bin`; at Medium, the client loader inserts the pairs into one name map keyed by
 the identifier (R2-ENGINE-2060; R2-ENGINE-267 states the same join). EN also ships `text/itemname.pat`, which no ASCII string of `allods2.exe` names (R2-ASSET-423).

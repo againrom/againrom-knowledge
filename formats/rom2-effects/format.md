@@ -240,6 +240,8 @@ root with displacement 0x54, both on the death path; a unit removed from play is
 linear decode of `.text`; EN immediate-0x10 form only). Register stores (29 in RU, 27 unread), other store forms and the
 EN register stores are not read (R2-ENGINE-1547, High for the sites, Medium that no other writer exists).
 
+Cross-reference (R2-ENGINE-2156): in the second game, the loader's type-4 branches (EN, RU) send the Shop, Inn and Pointer kinds to their own object types and every other kind to the plain Building path, and kind 0x21 reads the size extension; the EN client map build gives kinds 0x21 and 0x25 nine-piece objects and every other kind a static object, and the EN state-15 arms branch on 29 placed kinds (Medium that no other kind reader exists).
+
 ## Strike refusal
 
 The RU unit strike refuses a blow from a non-mage Human-kind attacker of attack type other than 5 against a movementType 3 target, and from any attacker for a missing party or owner, health at or below 0 or a range below the distance (R2-ENGINE-1605, Medium that a Human's attack type byte is the weapon's attackType; the EN strike body has no such test, EN behaviour Medium).
@@ -287,6 +289,10 @@ The route search (RU `L2.05174`, EN `L2.05175`) floods its word grid at +0x30000
 Cross-reference (R2-ENGINE-2135): no reader of the client copy of the type-3 plane (client map +0x14) is found in the EN bodies and scans read, so no code read tells the type-3 values 1 to 209 apart (Medium).
 
 Cross-reference (R2-ENGINE-2136, R2-ENGINE-2137, R2-ENGINE-2138): a type-4 element of kind 0x21 gives the low bytes of its two extra dwords to the Building init as its size in RU `a2server.exe` and in EN; in EN every cell of that rectangle is registered and a new cell entry loses the plane bit values 1 and 4 (bit positions 0 and 2; Medium for passability), and the client keeps both values for its kind-0x21 object.
+
+Cross-reference (R2-ENGINE-2150, R2-ENGINE-2151, R2-ENGINE-2152): by the classifier's arithmetic, 632 of the 1024 `word & 0x3ff` values take classes 1 to 10, 224 take 0xff and 168 (groups 13 to 15) have no class pair; class 8 and every value with `(tile & 0x300) == 0x200` set the cell's plane `+0x10000` byte to 1 in the terrain build (closed to kind 1 units only, Medium, R2-ENGINE-1805). A displacement census of EN and RU `allods2.exe` and RU `a2server.exe` finds the terrain tables read only by the constructor's stores, the classifier, the terrain build and, in EN and RU `allods2.exe`, the refresh (Medium that no other reader exists), and the server's build and classifier equal EN's under an address mask.
+
+Cross-reference (R2-ENGINE-2153): a type-6 record changes its unit's definition values only through 0x24 and 0x26, which, when not -1, replace health `+0x94` and healthMax `+0x96` after the row load and, in the Units arm when `+0xd8` is not 2 and `+0x74` is 0, after the difficulty factor (0.5 or 1.5 in EN and RU); the person arm drops an equal pair; the stores run only for an actor whose word `+0x0e` is nonzero (Medium for the composition; 0x0a and 0x20 have no reader in the census, Medium); the RU double `L2.05252` is 0.5 (R2-ENGINE-884 names it unread).
 
 The RU reads of the route search loop, the group target scan, the defender list, the hostile filter and the Teleport admission, and the older cards they amend, are cited here: R2-ENGINE-502, R2-ENGINE-1418, R2-ENGINE-1440, R2-ENGINE-1804, R2-ENGINE-1879, R2-ENGINE-1880.
 

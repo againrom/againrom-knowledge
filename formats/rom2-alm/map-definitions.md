@@ -270,7 +270,13 @@ serverID (slot 24) equals the id. EN has 241 distinct pairs, RU 250; every recor
 The kind indexes the Buildings collection by position (R2-ENGINE-1289); every kind has a row. Kind 0x21 holds the
 28-byte elements (EN 41, RU 170, R2-ASSET-317, R2-ASSET-318). EN has 176 distinct kinds, RU 178.
 
+Cross-reference (R2-ENGINE-2156): in the second game, the loader's type-4 branches (EN, RU) send the Shop, Inn and Pointer kinds to their own object types and every other kind to the plain Building path, and kind 0x21 reads the size extension; the EN client map build gives kinds 0x21 and 0x25 nine-piece objects and every other kind a static object, and the EN state-15 arms branch on 29 placed kinds (Medium that no other kind reader exists).
+
 Cross-reference (R2-ENGINE-2137, R2-ENGINE-2138): for row 33, the kind of every 28-byte element, the element's extent bytes replace the size when they sum above 0; in EN every cell of the rectangle is registered and the rule tested by the setter excludes none of them (whether a unit may enter such a cell is Medium and not run), and the client keeps the two extents for its kind-0x21 object.
+
+Cross-reference (R2-ENGINE-2151): a refreshed building cell whose bit is clear takes its terrain byte from terrain `+0x5414b`, the CostCracked value (EN and RU `allods2.exe`); that read, the classifier's and the terrain build's are the only reads of the terrain tables `+0x540a6..+0x54150` a displacement census finds in EN and RU `allods2.exe` and RU `a2server.exe` (Medium that no other reader exists; the server's `+0x5414b` read lies in a routine not read).
+
+Cross-reference (R2-ENGINE-2153): a type-6 record changes its unit's definition values only through 0x24 and 0x26, which, when not -1, replace health `+0x94` and healthMax `+0x96` after the row load and, in the Units arm when `+0xd8` is not 2 and `+0x74` is 0, after the difficulty factor (0.5 or 1.5 in EN and RU); the person arm drops an equal pair; the stores run only for an actor whose word `+0x0e` is nonzero (Medium for the composition; 0x0a and 0x20 have no reader in the census, Medium).
 
 | Kind | Row name | Parameters 0..5 | EN elements | RU elements | Claim |
 |---:|---|---|---:|---:|---|

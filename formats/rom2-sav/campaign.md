@@ -69,6 +69,8 @@ DWORD is 1 for ID 10, 2 for ID 30, 3 for IDs 70 and 80 only under opposite
 slot 777/778 gates, and 5 or 4 for ID 110 by slot 779. — R2-ENGINE-146,
 R2-ENGINE-147, R2-ENGINE-148, R2-ENGINE-419
 
+Cross-reference (R2-ENGINE-2157): a mission started from one map constructs owners with `+0x38` cleared when Session `+0x74` is nonzero (set by mode below 2 or by map dword 0x84 above 1; Medium, R2-ENGINE-108, R2-ENGINE-334); the join refuses a character outside the bound read from map dword 0x88 (Medium for that identity, R2-ENGINE-1842); party placement draws from a drop list at Session `+0xc0` whose writer is not found; a Player without a hero joins with no party; a campaign mission is marked and targeted only for records on the `scenario.dll` available list (R2-ENGINE-430) and entered through the 0x468 case (R2-ENGINE-523), and IsMissionAvailable has no client caller (Medium, R2-ENGINE-421), so no further availability test is shown.
+
 A nonzero slot 775 first clears availability and appends 42 unconditional fixed
 records and one of four records chosen by slots 776 and 781: towns 2 and 3,
 missions 21, 30..32, 40..43, 50..53, 60..63, 70..77, 80..87, 90..92 and

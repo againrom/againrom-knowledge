@@ -76,6 +76,8 @@ actor's owner pointer and groups actors by actor-row DWORD(+0x40). Template
 contents, skipped rows and complete entering membership remain Unknown.
 — R2-ENGINE-108
 
+Cross-reference (R2-ENGINE-2157): a mission started from one map constructs owners with `+0x38` cleared when Session `+0x74` is nonzero (set by mode below 2 or by map dword 0x84 above 1; Medium, R2-ENGINE-108, R2-ENGINE-334); the join refuses a character outside the bound read from map dword 0x88 (Medium for that identity, R2-ENGINE-1842); party placement draws from a drop list at Session `+0xc0` whose writer is not found; a Player without a hero joins with no party; a campaign mission is marked and targeted only for records on the `scenario.dll` available list (R2-ENGINE-430) and entered through the 0x468 case (R2-ENGINE-523), and IsMissionAvailable has no client caller (Medium, R2-ENGINE-421), so no further availability test is shown.
+
 Literal group compilation visits the current owner list, then each owner's
 group list, storing each group pointer under its complete DWORD number.
 Duplicate numbers select the last visited group. The selected owner
@@ -732,6 +734,8 @@ Pointer names U/V/P/G are as in R2-ENGINE-1313. — R2-ENGINE-1450
 | 33 | action 17's helper on each member of G | | |
 | 34 | p0 6, 15, 16 stores p1 at U+0x94, +0xbe, +0xc0 | | |
 
+Cross-reference (R2-ENGINE-2156): in the second game, the loader's type-4 branches (EN, RU) send the Shop, Inn and Pointer kinds to their own object types and every other kind to the plain Building path, and kind 0x21 reads the size extension; the EN client map build gives kinds 0x21 and 0x25 nine-piece objects and every other kind a static object, and the EN state-15 arms branch on 29 placed kinds (Medium that no other kind reader exists).
+
 Rows for the other numbers are in the tables above. — R2-ENGINE-1450 (amended), R2-ENGINE-1696, R2-ENGINE-1699, R2-ENGINE-1700, R2-ENGINE-1701 (amended), R2-ENGINE-1820, R2-ENGINE-1821
 
 One script tick adds 1 to register 999, runs the check loop, runs the trigger runner and
@@ -774,6 +778,8 @@ an uncommitted pass and the message sink is unread (Medium). No reader of the te
 or of the trigger prefix was found; this is a census of direct accessor calls (13 sites per
 root) and a displacement scan for +0x98 over `.text` whose 174 sites outside the loader region
 were not classified, so it is Medium. — R2-ENGINE-1681
+
+Cross-reference (R2-ENGINE-2154, R2-ENGINE-1681): the message sink EN `L2.06997` (RU `L2.05959`) that a failed check reaches formats its argument and logs it or sends it to chat, then returns after its calls; its body reads no node name or text field (Medium that the load goes on: its callees are unread).
 
 Mission entry loads `mission<N>.txt` into the one global string that the dialogue lookup of the
 TALK action also searches (High for the loader and the TALK body; Medium for the lookup's use of
@@ -876,6 +882,8 @@ one constructor after the zero fill is unread). A zero type-4 file word +0x0c cl
 what +0x42 holds is Unknown. — R2-ENGINE-1725
 
 Cross-reference (R2-ENGINE-2136, R2-ENGINE-2137): the extension words +0xa and +0xc of a 28-byte type-4 element are the building size in RU `a2server.exe` and in EN (low bytes; columns along x, rows along y).
+
+Cross-reference (R2-ENGINE-2151): a refreshed building cell whose bit is clear takes its terrain byte from terrain `+0x5414b`, the CostCracked value (EN and RU `allods2.exe`); that read, the classifier's and the terrain build's are the only reads of the terrain tables `+0x540a6..+0x54150` a displacement census finds in EN and RU `allods2.exe` and RU `a2server.exe` (Medium that no other reader exists; the server's `+0x5414b` read lies in a routine not read).
 
 | Measure | Count | Claim |
 |---|---|---|

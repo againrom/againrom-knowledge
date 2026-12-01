@@ -34,6 +34,8 @@ Cancel posts 0x421 or closes the program, by whether an application string is em
 this route offers the campaign's choices: no mode test on it was read. — R2-ENGINE-1840,
 R2-ENGINE-1844
 
+Cross-reference (R2-ENGINE-2157): a mission started from one map constructs owners with `+0x38` cleared when Session `+0x74` is nonzero (set by mode below 2 or by map dword 0x84 above 1; Medium, R2-ENGINE-108, R2-ENGINE-334); the join refuses a character outside the bound read from map dword 0x88 (Medium for that identity, R2-ENGINE-1842); party placement draws from a drop list at Session `+0xc0` whose writer is not found; a Player without a hero joins with no party; a campaign mission is marked and targeted only for records on the `scenario.dll` available list (R2-ENGINE-430) and entered through the 0x468 case (R2-ENGINE-523), and IsMissionAvailable has no client caller (Medium, R2-ENGINE-421), so no further availability test is shown.
+
 ## Pre-create screen
 
 | Control | Rectangle | Mask | Art |

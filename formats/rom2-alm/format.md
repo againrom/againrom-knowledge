@@ -211,6 +211,44 @@ the routine). — R2-ENGINE-1340, R2-ENGINE-1341, R2-ENGINE-1472, R2-ENGINE-1665
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | `(c0, c1)` at `+0x54126 + grp*2` | (2,1) | (5,1) | (4,1) | (7,1) | (6,1) | (5,6) | (3,7) | (8,6) | (10,1) | R2-ENGINE-1665 |
 
+Tile classes per `word & 0x3ff` value, as the arithmetic above gives them (1024 values; "installed" counts values
+present in an installed map of either root; bytes are the terrain bytes stored at `+key`, with the code defaults and
+with the shipped `map.reg` costs of R2-ASSET-383, Medium that the engine applies them). Within a group the class is `c0` for weight above 2 and `c1`
+otherwise, so tiles of one class share a terrain byte only when their weight blends agree. Every value of groups 8 to
+11 (`(tile & 0x300) == 0x200`) and the 35 class-8 values set the cell's plane `+0x10000` byte to 1 in the terrain build
+(R2-ENGINE-1340; R2-ENGINE-1805 composes that value as closed to kind 1 units and open to kinds 2 and 3, Medium); class 9
+occurs only in groups 8 to 11. Groups 13 to 15 receive no class-pair store; their class is Unknown and no installed cell
+uses them.
+
+| Class (`[Terrain]` key) | Values | Installed | Bytes, defaults | Bytes, shipped | Plane `+0x10000` = 1 | Claim |
+|---|---:|---:|---|---|---:|---|
+| 1 Land | 130 | 80 | 7, 8, 9 | 7, 8, 9 | 4 | R2-ENGINE-2150 |
+| 2 Grass | 35 | 34 | 8 | 8 | 0 | R2-ENGINE-2150 |
+| 3 Flowers | 35 | 35 | 9, 10 | 8 | 0 | R2-ENGINE-2150 |
+| 4 Sand | 35 | 25 | 11, 12, 14 | 11, 12, 14 | 0 | R2-ENGINE-2150 |
+| 5 Cracked | 70 | 40 | 6, 7, 9 | 6, 7, 9 | 0 | R2-ENGINE-2150 |
+| 6 Stones | 77 | 31 | 10, 11, 12, 13 | 10, 11, 12, 13 | 0 | R2-ENGINE-2150 |
+| 7 Savanna | 56 | 43 | 9, 10, 11 | 8 | 0 | R2-ENGINE-2150 |
+| 8 Mountain | 35 | 23 | 14, 15, 16 | 14, 15, 16 | 35 | R2-ENGINE-2150 |
+| 9 Water | 124 | 84 | 8 | 8 | 124 | R2-ENGINE-2150 |
+| 10 Road | 35 | 23 | 6, 7 | 6, 7 | 0 | R2-ENGINE-2150 |
+| 0xff (`T[0]`) | 224 | 3 | 255 | 255 | 128 | R2-ENGINE-2150 |
+| none (groups 13 to 15) | 168 | 0 | - | - | 0 | R2-ENGINE-2150 |
+
+A displacement census (every instruction of the executable sections whose displacement or immediate is a start offset
+`0x540a0..0x54150`) of EN and RU `allods2.exe` and RU `a2server.exe` finds 102 rows per image: the constructor's 85 table
+stores, 12 classifier reads, the terrain build's read of `T[0]`, one read of `+0x5414b` (CostCracked, the byte a
+refreshed building cell takes; the refresh in EN and RU `allods2.exe`, in RU `a2server.exe` the read at `L2.10251` in
+the routine whose nearest prologue is `L2.10252`, not read) and three touches of the separate dword `+0x540a0`; no
+other reader (Medium; a pointer formed without the displacement or a bulk copy is outside the census). A scan of
+printable ASCII strings of 6 or more characters in every section, pattern `^(Cost|Pass)[A-Z][a-z]+$` case-insensitive,
+finds the ten `Cost*` keys of R2-ENGINE-1472 in each image and no `Pass*` key, so the `Pass*` entries of the shipped
+`map.reg` are named by no literal string (Medium that nothing reads them). — R2-ENGINE-2151, R2-ENGINE-1472
+
+RU `a2server.exe` holds the terrain build `L2.10235` and the classifier `L2.10236`, masked-equal to EN `L2.03175` (214
+of 214 instructions) and `L2.06958` (173 of 173) under an address mask (callee and jump-table identity not compared), with the constructor's 85 table
+stores equal in order; the server's `map.reg` source is unread. — R2-ENGINE-2152
+
 Type-3 plane readers: client map builder EN `L2.01385` / RU `L2.01386` zero-fills
 `client+0x14` (`W×H` bytes) and copies only the interior rows `y = 8..H-5`,
 columns `x = 8..W-9` from `asset+0x10` (High; downstream client readers of
@@ -280,6 +318,8 @@ writes no cell plane in the part read; whether the id it searches is the new
 object's id is not read, and what the rest of the editor writes is Unknown.
 — R2-ASSET-262, R2-ASSET-263
 
+Cross-reference (R2-ENGINE-2156): in the second game, the loader's type-4 branches (EN, RU) send the Shop, Inn and Pointer kinds to their own object types and every other kind to the plain Building path, and kind 0x21 reads the size extension; the EN client map build gives kinds 0x21 and 0x25 nine-piece objects and every other kind a static object, and the EN state-15 arms branch on 29 placed kinds (Medium that no other kind reader exists).
+
 The game reads the two extra dwords. The loader keeps their low words at element +0xa and +0xc, and RU
 `a2server.exe` does the same and passes them to the init that kind 0x21 reaches, whose stores and order are those of the
 EN Building init. The EN Building init takes their low bytes a and b as the size when a + b is above 0: a columns along
@@ -348,6 +388,21 @@ value is the row's healthMax in 917 of 935 EN Units-arm pairs (RU 1,934 of 2,168
 reset to -1 by the builder and so has no effect (EN 220, RU 344 records). That the actor words are current and
 maximum health is Medium. — R2-ASSET-315, R2-ENGINE-1511
 
+Health a record pair leaves. The row load writes the definition's healthMax to `+0x96` and `+0x94`; in the Units arm
+the difficulty block, when `+0xd8` is not 2 and `+0x74` is 0, multiplies `+0x96` by 0.5 or 1.5 (doubles read in EN and
+RU) and sets `+0x94` to it; then the pair applies, only for an actor whose word `+0x0e` is nonzero. No other record field writes a field the row load writes (Medium; the builder and the mission-load
+loop are the bodies read).
+
+| 0x24 | 0x26 | Units arm `+0x94`, `+0x96` (scaled only under the difficulty condition above) | Person arm `+0x94`, `+0x96` | Claim |
+|---|---|---|---|---|
+| -1 | -1 | both the scaled row healthMax | both the row HealthMax | R2-ENGINE-2153 |
+| h | m, m not h | h, m | h, m | R2-ENGINE-2153 |
+| v | v (not -1) | v, v | both the row HealthMax | R2-ENGINE-2153 |
+| h | -1 | h, the scaled row healthMax | h, the row HealthMax | R2-ENGINE-2153 |
+| -1 | m | m, m | m, m | R2-ENGINE-2153 |
+
+The EN factors are the doubles at `L2.07921` (0.5) and `L2.07922` (1.5). — R2-ENGINE-2153, R2-ENGINE-1511
+
 In every installed map (EN 59, RU 83) the 0x28 high word equals the low word of x and the low word is never 0;
 the game reads the low word only and keys its unit table by it. The id never repeats within a map and never
 equals a type-4 id; types 4 and 6 are in ascending id order. 90 EN and 343 RU units name a sack through 0x1c,
@@ -395,6 +450,14 @@ type-8 payload with 0 bytes left over across all 59 EN and 83 RU maps.
 | item id | u32 | appended to the sack | low word decoded to A, B, C, D; a null build skips the item | R2-ENGINE-1327, R2-ENGINE-1513 |
 | item word | u16 | sack list +0x28 | unit-owned sack, stage C (EN only when Session +0x74 is 0, RU always): nonzero to slot +0x44 (equip, Medium), 0 to the bag (Medium) | R2-ENGINE-1803 |
 | item binding | u32 | sack list +0x14 | type-9 test; a failed test skips the item | R2-ENGINE-1327, R2-ENGINE-1803 |
+
+No item field sets a use limit of its own. Stage B reads the id as a word and the decode keeps its low 16 bits, so
+the id's high word (0 in every installed item) is not read; the id's class bits 5-7 select the item's class, not its
+user (Medium). The id selects the item row, and the limit the equip test applies is parameter 15 of that row: the
+equip test, Human slot `+0x40` (EN `L2.08558`, RU `L2.01311`, equal under the address mask), returns an Armor, Shield
+or Weapon unused when bit 0 is clear for a unit that is not a mage or bit 1 is clear for a mage (Medium for the class
+names, the row identity and other limits). A nonzero item word reaches that test through the Human slot `+0x44`;
+the other vtable's slot `+0x44` and a word of 0 (the bag) skip it; the word is 0 in every installed item. — R2-ENGINE-2155, R2-ENGINE-1803, R2-ENGINE-1327
 
 Actor +0x1a0 also receives 1 from two unique-spell arms and, when
 Session+0x74 is set, from the map build for the units of owners whose
@@ -476,6 +539,8 @@ rewrites it in its placed-item loop, and whether that loop gives the same value 
 game beyond the join's level gate below is Unknown.
 — R2-ASSET-120, R2-ASSET-122, R2-ASSET-130, R2-ASSET-255, R2-ENGINE-509, R2-ENGINE-510,
 R2-ENGINE-538, R2-ENGINE-1816, R2-ENGINE-1819
+
+Cross-reference (R2-ENGINE-2157): a mission started from one map constructs owners with `+0x38` cleared when Session `+0x74` is nonzero (set by mode below 2 or by map dword 0x84 above 1; Medium, R2-ENGINE-108, R2-ENGINE-334); the join refuses a character outside the bound read from map dword 0x88 (Medium for that identity, R2-ENGINE-1842); party placement draws from a drop list at Session `+0xc0` whose writer is not found; a Player without a hero joins with no party; a campaign mission is marked and targeted only for records on the `scenario.dll` available list (R2-ENGINE-430) and entered through the 0x468 case (R2-ENGINE-523), and IsMissionAvailable has no client caller (Medium, R2-ENGINE-421), so no further availability test is shown.
 
 The EN join compares its receiver's +0x1cc with two bounds sent for the joining character: below
 the lower bound it refuses the character as too strong for the map, above the upper bound as too
@@ -864,6 +929,13 @@ nor the caster constructor (`L2.05956`/`L2.05954`) reads the trailing count or `
 (High for the read bodies, Medium that no other routine reads `+0x1a`); all 412 installed mode-4 elements (98 EN,
 314 RU) have count 0; of the 9 mode-5 records the 1 EN record has count 0 and 7 of
 the 8 RU records carry count 1..3 (the sack binding of 5 RU mode-5 elements is R2-ASSET-254). — R2-ENGINE-1006, R2-ENGINE-1669, R2-ASSET-230
+
+Each element is bound to one building, by key `+0x12` against the building's `+8`, the type-4 id, and builds its own
+caster: two elements with one key build two casters, and the stage arm and caster constructor read do not treat the
+elements of one building as a set (Medium for other routines). A key that names no building reaches the message sink EN
+`L2.06997` (RU `L2.05959`), which logs the message or sends it to chat and returns after its calls; the stage loop goes on to the next element (Medium that the load goes on: the sink's
+callees are unread). The sink adds no reader of a script node's name or text fields. — R2-ENGINE-2154, R2-ENGINE-1006,
+R2-ENGINE-1681
 
 The turn routine, once per 16 session ticks (Medium), runs a consumer that walks the objects in the session list. For
 each object the spell table at Session `+0xf8` gives T; a unit chosen by the relation bit against T `+0xa` is passed to

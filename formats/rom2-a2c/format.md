@@ -82,6 +82,8 @@ R2-SESSION-513
 | 0x30 | 1 | client field; the rename stores N of a `:N` name suffix (1..16, else 0); the server writer stores owner byte +0xa44 | R2-SESSION-514 |
 | 0x31..0x33 | 3 | not read by the client or server loader bodies read; Unknown | R2-SESSION-514 |
 
+Cross-reference (R2-ENGINE-2157): a mission started from one map constructs owners with `+0x38` cleared when Session `+0x74` is nonzero (set by mode below 2 or by map dword 0x84 above 1; Medium, R2-ENGINE-108, R2-ENGINE-334); the join refuses a character outside the bound read from map dword 0x88 (Medium for that identity, R2-ENGINE-1842); party placement draws from a drop list at Session `+0xc0` whose writer is not found; a Player without a hero joins with no party; a campaign mission is marked and targeted only for records on the `scenario.dll` available list (R2-ENGINE-430) and entered through the 0x468 case (R2-ENGINE-523), and IsMissionAvailable has no client caller (Medium, R2-ENGINE-421), so no further availability test is shown.
+
 The server loader reads only +0x2c, +0x2d and +0x2e of A (Medium). The uses of
 +0x2f and +0x30 after a client load are Unknown. — R2-SESSION-514
 
