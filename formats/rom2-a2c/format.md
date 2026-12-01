@@ -201,6 +201,18 @@ other events call the writer is unresolved. At EN death, the checked unit must e
 The RU dedicated death block increments owner +0xa54 and passes the victim to L2.08813 before setting HP to -50. That routine reads owner +0x3c and +0xa54, unit +0x240..+0x250, equipment slots and the bag. Field meanings and the RU write interpretation are Medium. The committed RU death excerpts omit L2.08820..L2.08821. The RU return XP step depends on the server mode (mode names Medium; which caller is the return tick is Medium; the arm runs only when actor byte +0x13c is above 0): the 9/10 scaling for mode 0 and unlisted values as in EN, XP kept for mode 3, and in modes 1 and 2 the helper stores skill 70 with the final skill Unknown (R2-ENGINE-1909). EN Shop buy and sell call the server writer when more than 15000 ms have passed since owner +0xa74, the last write time; the writer returns unless Session +0x74 is nonzero and +0x1a8 is zero, and other call sites exist (R2-ENGINE-1911, R2-ENGINE-1841). Successful writes and the next write after return are Unknown. — R2-ENGINE-1868, R2-ENGINE-1841, R2-SESSION-514,
 R2-SESSION-516, R2-SESSION-517
 
+The experience award ends with an automatic save: when the award is not returned early, the amount is nonzero and
+Session +0x74 is nonzero, it reads
+KERNEL32 GetTickCount, subtracts the owner's last-save time (client owner +0xa74, RU `a2server.exe` owner +0xa7c) and
+calls the character writer only when the unsigned difference is above 15000 ms (`cmp 0x3a98`, `jbe` skips). The raise
+branch and the no-raise branch both reach the test, so a skill rise is not a condition. Read in EN and RU
+`allods2.exe` and in the RU `a2server.exe` copy of the award, which also returns at entry when a global dword is
+nonzero (meaning unread). — R2-ENGINE-2170
+
+The writer resets that time first: RU `allods2.exe` past its Session +0x1a8/+0x74 guard, RU `a2server.exe` with no
+guard, each stores GetTickCount in the owner's last-save field before any other call (RU windows not read to the
+writer's return). Which process runs the award in a network game is Unknown. — R2-ENGINE-2171
+
 ## Relation to the save
 
 The save's Player body carries a 2,560-byte raw block of the same size as

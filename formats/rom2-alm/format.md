@@ -687,6 +687,8 @@ character writer when more than 15000 ms have passed since its last write; the w
 +0x74 is nonzero and +0x1a8 is zero, and other call sites exist (R2-ENGINE-1841). By a direct-call census the
 Shop and Inn entries and the Inn choice arm call no writer; indirect calls, the unread Inn reward arms and the
 arm for values of 0x100 and above are outside it (Medium). — R2-ENGINE-1912, R2-ENGINE-1911, R2-ENGINE-1841
+The time is KERNEL32 GetTickCount, and the experience award saves through the same 15000 ms test (EN and RU
+`allods2.exe`, RU `a2server.exe` on owner +0xa7c). — R2-ENGINE-2170
 
 The kinds that receive type-11 fields build structure classes: 0x46..0x4b
 Pointer (0x70 bytes), 0x22, 0x23, 0x5d..0x5f, 0x69..0x6b Shop (0xc4) and
