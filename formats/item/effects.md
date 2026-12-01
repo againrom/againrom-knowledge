@@ -101,8 +101,11 @@ for kind 42 (remove passes the negated id). A signed modifier speed above `0x18`
 every dispatch. The shipped equipment cells carry 266 accepted effects per root over 16 keys, equal
 in EN and RU, none of them belonging to an arm body that stores into the damage-kind block. The Unit
 family's recompute `R0836` writes only `+0xa0` and does not fold the modifier protections into a
-non-humanoid actor's live block; no other reader was searched (`MAGIC-476`, amending
-`ITEM-EFFKEY-147`). Only the Human derive bounds protection, to 0..100.
+non-humanoid actor's live block (`MAGIC-476`, amending
+`ITEM-EFFKEY-147`). Only the Human derive bounds protection, to 0..100. A census of the readers of
+`+0x102..+0x10c` finds the six words touched in `.text` `L13163..L15278` only by `R0843` and
+`R1562`; 86 owners outside that range are not classified (Medium); the one fold into the live block runs at
+creation and in the Human derive (Medium, `MAGIC-484`).
 
 
 ### A weapon's numbers — `R0856`

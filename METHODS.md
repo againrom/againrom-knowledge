@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5674. Observation: 143. Static analysis: 4780. Mixed: 751.
+Claims labelled: 5684. Observation: 143. Static analysis: 4790. Mixed: 751.
 
 ## Ledger ai
 
@@ -1630,7 +1630,7 @@ Claims labelled: 5674. Observation: 143. Static analysis: 4780. Mixed: 751.
 | MAGIC-399 | static analysis | ✔ promoted (branch candidate) |
 | MAGIC-400 | static analysis | ✔ promoted (branch candidate) |
 | MAGIC-403 | static analysis | ✔ promoted (branch candidate) |
-| MAGIC-404 | static analysis | ✔ promoted (branch candidate) |
+| MAGIC-404 | static analysis | ✔ promoted (branch candidate, amended) |
 | MAGIC-405 | static analysis | ✔ promoted (branch candidate) |
 | MAGIC-406 | static analysis | ✔ promoted (branch candidate) |
 | MAGIC-407 | static analysis | ✔ promoted (branch candidate) |
@@ -1667,7 +1667,17 @@ Claims labelled: 5674. Observation: 143. Static analysis: 4780. Mixed: 751.
 | MAGIC-473 | static analysis | ● active |
 | MAGIC-474 | static analysis | ● active |
 | MAGIC-475 | static analysis | ● active |
-| MAGIC-476 | static analysis | ● active |
+| MAGIC-476 | static analysis | ● active (amended) |
+| MAGIC-481 | static analysis | ● active |
+| MAGIC-482 | static analysis | ● active |
+| MAGIC-483 | static analysis | ● active |
+| MAGIC-484 | static analysis | ● active |
+| MAGIC-485 | static analysis | ● active |
+| MAGIC-486 | static analysis | ● active |
+| MAGIC-487 | static analysis | ● active |
+| MAGIC-488 | static analysis | ● active |
+| MAGIC-489 | static analysis | ● active |
+| MAGIC-490 | static analysis | ● active |
 | MAGIC-463 | static analysis | ● active (amended) |
 | MAGIC-464 | static analysis | ● active |
 | MAGIC-465 | static analysis | ● active |

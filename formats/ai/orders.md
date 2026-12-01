@@ -263,6 +263,10 @@ shipped `Units` charge is at least 2; weapon and hero charges are not counted (`
 | actor cast 0x1e, cell cast 0x1f | command state 0xd/0xe, queued target and Spell, action 0, pending 0; no direct progress or active-victim store | rows 8/9 at progress zero load progress 2 and active target/Spell (`AI-356`) |
 | scroll actor/cell cast, 0x25/0x26 | writes item `actor+0x68` before using the same cast setters | old cast or weapon-proc cleanup can overwrite or clear that pointer (`AI-357`) |
 
+A scroll's Prismatic Spray passes the cast admission like a book cast: the admission selects the
+secondaries and applies every ray before the wind-up countdown is loaded, and the release at the
+countdown's end skips spell 14 (`MAGIC-487`).
+
 With the active fields retained, the running strike passes the old victim even
 when the queued victim differs. For a retained cycle with recovery-zero tick T0,
 the new in-position cycle can start at T0+2 if the counter/completion gate clears

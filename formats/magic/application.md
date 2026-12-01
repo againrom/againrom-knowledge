@@ -416,7 +416,10 @@ These readers do not replay a fresh Potion or reset its timer. Native drink-save
 `R0269` constructs a local output list and calls
 `R0109(session,caster,primary,out,cap)`. The cap is
 `(u8)min(power/20+2,7)`: book power comes from Sphere 2, while an item/staff uses the signed
-kind-`0x29` effect's `+0x42`. It is a final victim count, not a distance. This call is the
+kind-`0x29` effect's `+0x42`. It strikes at most that many units, not a distance: 2 at book power 0..19,
+one more per 20, 7 from power 100 (the clamped forms stop at 100; the helper `R0253` is unclamped, up to 170);
+item power from −20 to −39 gives 1, from −40 to −59 gives 0, and below −59 the byte
+wraps to 255 and below (`MAGIC-486`). This call is the
 selector's one rel32 caller (census of rel32 transfers in `.text` and aligned dwords; immediates and computed calls not searched;
 `MAGIC-474`).
 
@@ -510,12 +513,25 @@ the respective byte is zero. B is narrowed before the subtraction.
 The x87 entry precision and rounding state remain Unknown.
 — MAGIC-300, MAGIC-301
 
+The products are rounded to the x87 precision before T. Over the 909 book cells of the nine shipped
+damage pairs (power 0..100), 95 cells differ among PC24, PC53 and PC64. The x87 precision at the fill
+is not established; if it is PC53, 10 of the 909 book cells differ from exact arithmetic (Medium for
+the precision). Poison's word is T(signed template health × f) with f recomputed from the signed
+power; with the template word −2 (parsed from the Effects text, Medium: `MAGIC-POISONINPUT-157`) the
+magnitude is 2 + floor(power/15). — MAGIC-481
+
 The landed damage stores its caster at victim `+0x40` and, for a mage caster, the damage kind
 at `+0x48`; the kill award reads that kind as a Spells id, so a mage's spell kill pays the Fire
 slot for kinds 1..5 (High as code; Medium for the school paid in play). — MAGIC-473
 
 A Human's protection reaches this expression clamped to 0..100 by its derive; protection effects
-floor their modifier word at 0; no arm caps it; readers not censused. — MAGIC-476
+floor their modifier word at 0; no arm caps it. — MAGIC-476
+
+On a non-humanoid the protection spells change only the modifier words `+0x102..+0x10c`. The one
+fold of the modifier block into the live block runs at creation and in the Human derive. The census
+finds the six modifier words `+0x102..+0x10c` touched in `.text` `L13163..L15278` only by
+`R0843` and `R1562`; 86 owners outside that range (other object families by address) are not
+classified, so a monster's live resistance is unchanged (Medium). — MAGIC-484
 
 Fire Ball 2 area application first divides a copied B/S by the product
 of two target virtual+1c byte results, then applies that copy. The
@@ -543,6 +559,11 @@ a0.5 bias on periodic HP subtraction; its decoded branch has no random
 draw. Heal 6 requests B+1..B+S for positive S, then caps against missing
 HP. None of these is the generic harmful row-pair path. — MAGIC-302
 
+Heal applies only to a target with signed health above −10 and a nonzero health regeneration period
+`+0x98`; Catapult and Ballista ship a zero period, so the gate skips them unless `+0x98` is written later
+(writers of `+0x98` not censused, Medium). A full-health target gets 0, and a body
+at −9..0 is healed and revived by the health helper. — MAGIC-485
+
 A timed Effect keeps its owner as a raw pointer at `+0x44`, found by no id and no registry in the bodies read (other readers and writers of `+0x44` are Medium / Unknown, `MAGIC-454`). Poison 8
 tests it with the owner's signed health word: below zero it clears the pointer, makes no credit call and
 still subtracts the damage. A direct-damage Effect passes the pointer as the attacker of the target's
@@ -557,6 +578,13 @@ their lifetime operand. Invisibility 15 uses literal 48*pow(1.05,power),
 capped at 65000 before truncation. Stone 20 additionally scales the word
 by signed Earth resistance and replaces zero by one. Exact native pow
 integer boundaries and entry x87 state remain Unknown. — MAGIC-303
+
+Stone's scaling is D × (100 − Earth) / 100 by signed integer division, so resistance −100 doubles
+the duration; the 16-bit words are the only ceiling (3780 at book power 100 and resistance −100; the
+table covers resistance −100..100). In the Drain Life arm (`L03256..L16490`) and in the rest of
+the apply body `R0003`, no resistance operand is read except Stone Curse's Earth read (census of
+displacements `0xc0..0xcd`, base other than `esp` or `ebp`); the callees reached through `vt+0x64` and
+`R0059` are not read (Medium). — MAGIC-482
 
 Freezing 7, Poison 8 and Light 12 retain inner template counters 320,128,16.
 Their ordinary areas use a separate+4c word:240+trunc(16*power/10) for

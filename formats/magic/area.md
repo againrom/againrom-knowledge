@@ -4,6 +4,12 @@
 
 ## Staged area effects
 
+### Cloud footprint over buildings
+
+The cloud-mode painter (six spells, Poison Cloud among them) walks a diamond, |dx| + |dy| ≤ r + 1, with no map-bounds test. A cell is skipped
+when the map holds a structure there and the cell's plane byte has value 4 set (building-occupied);
+every other cell, a passable footprint cell included, is painted. — MAGIC-489
+
 ### Cell aliases and direct-damage dispatch
 
 The ring and single-pass blast read cell occupants in `+4`, `+8`, `+0xc` order and immediately

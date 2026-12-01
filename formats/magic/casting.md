@@ -11,7 +11,13 @@ without a draw. Exactly equal buckets require n+1 to divide 32768; a shared
 CRT stream can have preceding consumers. — MAGIC-284, MAGIC-301
 
 The effect dispatcher zeroes a speed modifier above 24 before each arm, and protection arms
-floor their modifier word at 0; no arm caps it; readers not censused. — MAGIC-476
+floor their modifier word at 0; no arm caps it. — MAGIC-476
+
+The modifier protections reach a live block only through the fold at creation and the Human derive;
+a monster's live resistance does not change under a protection spell (Medium). — MAGIC-484
+
+The x87 precision at the fill is not established; if it is PC53, 10 of the 909 book damage cells
+differ from exact arithmetic (Medium for the precision). — MAGIC-481
 
 Runtime `Data.bin` column *i* is title *i+1* throughout.
 
@@ -461,6 +467,18 @@ payload+5b/+5c with elemental kind at+5d. The target consumer reads that
 payload, not the popup aggregate. Fire Sacrifice 4, Poison 8 and Heal 6 have
 separate HP arms. The whole release-to-target timing join is Medium.
 — MAGIC-300, MAGIC-302
+
+Heal's arm gates on health above −10 and a nonzero regeneration period `+0x98`. — MAGIC-485
+
+For a PointEffect target whose `vt+0x2c` is true (a unit), the tick jumps from `L18629` or
+`L18631` to `L18628`, past the child's `vt+0x3c`, so a unit whose owner is 0 takes no damage.
+For a target whose `vt+0x2c` is false and `vt+0x34` is true the child's `vt+0x3c` is called at
+`L05868` with no owner test (target classes not read, Unknown). — MAGIC-483
+
+A Prismatic Spray cast, from a scroll or a book, reaches the id 0xe arm through the delivery-2 branch
+(`L03034`; the other branch returns at `L06150` when `R0416(caster)` is nonzero) and selects its secondaries and applies every ray at
+admission, before the wind-up countdown is loaded; the release at the countdown's end skips spell
+14. — MAGIC-487
 
 The kind at+5d also reaches the victim's attacker record `+0x48` when the caster is a mage, and
 the kill award looks it up as a Spells id (High as code; Medium for the school paid in play).

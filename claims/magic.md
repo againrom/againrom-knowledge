@@ -3356,6 +3356,8 @@ would settle those joins. Runtime target eligibility was not observed.
 
 **Amended.** `MAGIC-465` reads the Heal arm's diplomacy branch: it exits to the epilogue when the low bit of the caster-to-target byte is 1 (Medium: polarity from `AI-FILTER-001`).
 
+**Amended.** By `MAGIC-485`: the Heal gate read as "nonzero maxMana" tests s16 `+0x98`, the health regeneration period; Catapult and Ballista ship a zero period, so the gate skips them unless `+0x98` is written later (writers not censused, Medium).
+
 ### MAGIC-303
 
 At Apply preparation, signed32 power is the clamped skill+Mind-30
@@ -4376,7 +4378,7 @@ For one stationary single-cell target visited once per pulse by one area, the co
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MAGIC-403 | At phase-5 zero, ROM1 releases through R0002 for actor aim or R0003 for cell aim; the local release branch repeats no mana, reach, facing or sight gate. | High / Medium | ✔ promoted (branch candidate) | [EXP-0595](../experiments/EXP-0595-cast-release/) |
-| MAGIC-404 | ROM1 application has spell-specific target checks; PointEffect tests target class and owner, while Unit/Humanoid/Human virtual +0x2c returns 1 without testing health. | High / Medium | ✔ promoted (branch candidate) | [EXP-0595](../experiments/EXP-0595-cast-release/) |
+| MAGIC-404 | ROM1 application has spell-specific target checks; PointEffect tests target class and owner, while Unit/Humanoid/Human virtual +0x2c returns 1 without testing health. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0595](../experiments/EXP-0595-cast-release/) |
 | MAGIC-405 | The loaded-cast helper R0014 preserves action 0xd/0xe with completion 0; the cut routine R1380 clears Spell, phase, action and command state, with no direct mana refund. | High / Medium | ✔ promoted (branch candidate) | [EXP-0595](../experiments/EXP-0595-cast-release/) |
 | MAGIC-406 | An admitted ROM1 book cast has paid mana before wind-up; phase-5 release has no second payment branch, but whole-image refunds and mana writes remain unclosed. | High / Medium | ✔ promoted (branch candidate) | [EXP-0595](../experiments/EXP-0595-cast-release/) |
 | MAGIC-407 | The unread MAGIC-340 motion helpers compute bearing or distance and perform approach; the acquired bodies contain no additional spell-admission or mana-refund branch. | High / Medium | ✔ promoted (branch candidate) | [EXP-0595](../experiments/EXP-0595-cast-release/) |
@@ -4441,6 +4443,8 @@ Trace R1133 and target-reference cleanup callbacks and child vt+0x3c.
 An owner mission 1 Lightning cast while another actor kills its target
 during wind-up would distinguish retained HP 0..-9, terminal death and
 removal. That observation was not made.
+
+**Amended.** By `MAGIC-483`: the owner test at `L05864` is reached only for a target whose `vt+0x2c` is true; a target whose `vt+0x2c` is false and `vt+0x34` true takes the child's `vt+0x3c` at `L05868` with no owner test (target classes not read).
 
 ### MAGIC-405
 
@@ -5371,7 +5375,7 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-476 | The protection arms floor their modifier word at 0 and store no cap; only the Human derive was found to clamp protection to 0..100 (no census of readers of `+0x102..+0x10c`); a speed modifier above 24 is zeroed at every effect dispatch. | High / Medium | ● active | [EXP-0651](../experiments/EXP-0651-rom1-fidelity-batch4/) |
+| MAGIC-476 | The protection arms floor their modifier word at 0 and store no cap; only the Human derive was found to clamp protection to 0..100 (no census of readers of `+0x102..+0x10c`); a speed modifier above 24 is zeroed at every effect dispatch. | High / Medium | ● active (amended) | [EXP-0651](../experiments/EXP-0651-rom1-fidelity-batch4/) |
 
 ### MAGIC-476
 
@@ -5389,6 +5393,164 @@ Listings `evidence/nav/p2/q9-dispatch-head-R0843.txt`, `evidence/nav/p3/q9-dispa
 **Amends.** `ITEM-EFFKEY-147`: the Unit family's `vt+0x50` (`R0836`) does not fold modifier protections into the live block.
 
 **Unknown.** Settle with the original: cast Protection from Fire on a monster and on a hero, then strike each with Fire Arrow and compare damage; give a hero stacked Slow effects and record speed and the mover byte.
+
+**Amended.** By `MAGIC-484`: the census of operands at `+0xfe..+0x10d` is run; it finds the six modifier words `+0x102..+0x10c` touched in `.text` `L13163..L15278` only by `R0843` and `R1562`, 86 owners outside that range are not classified, and the fold `R0840` is called at creation and in the Human derive (Medium).
+
+## Spell power rounding, resistance signs, protection, Heal, Prismatic Spray and ground layers
+
+Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` on both roots) in the windows and censuses of `experiments/EXP-0664-rom1-spell-power/evidence/code-en/`, with derived tables in `evidence/derived/`. No original run was made.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-481 | Spell power scales by f = power/30 + 1 (binary64); base B = chop(p16·f), spread S = chop(p17·f − B) and the Poison word chop(−2·f) truncate; 95 of 909 book cells differ among PC24, PC53 and PC64 (PC53: 10 off exact; precision Unknown). | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
+| MAGIC-482 | A negative resistance leaves Drain Life unchanged (no operand read; callees unread, Medium); Stone Curse's D·(100 − Earth)/100 doubles at −100 and has no ceiling but the 16-bit word (3780 at book power 100, −100). | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
+| MAGIC-483 | For a target whose `vt+0x2c` is true and owner `+0x14` is 0, the PointEffect tick jumps past its DirectDamage child's `vt+0x3c`; a `vt+0x2c` false, `vt+0x34` true target takes no owner test. | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
+| MAGIC-484 | Protection on a non-humanoid changes only modifier words `+0x102..+0x10c`; the census finds them touched in `L13163..L15278` only by `R0843` and `R1562`; live resistance unchanged (Medium). | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
+| MAGIC-485 | Heal needs target health above −10 and a nonzero regeneration period `+0x98` (Catapult and Ballista ship 0, skipped unless `+0x98` is later written); the amount is B + 1..S capped at maximum − current, and a body above −10 revives. | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
+| MAGIC-486 | Prismatic Spray strikes at most min(power/20 + 2, 7) units, primary included: 2 at book power 0..19, one more per 20, 7 at 100 and above; an item power (signed `+0x42`, kind 41) below −19 gives 1, 0 or wraps. | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
+| MAGIC-487 | A scroll's Prismatic Spray selects its secondaries and applies every ray at cast admission, before the wind-up countdown is loaded; the release at the countdown's end skips spell 14. | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
+| MAGIC-488 | Light laid on a tile holding Darkness, or Darkness on Light, removes both layers from that tile; with no opposite layer nothing is removed, and no other layer is touched. | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
+| MAGIC-489 | A cloud-mode painter (Poison Cloud among six) skips a footprint tile when the map holds a structure there and the tile's plane byte has value 4 set (building-occupied); every other tile of the diamond is painted, with no bounds test. | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
+| MAGIC-490 | A Fire Ball blast with spread 0 leaves Poison layers on its tiles; with spread above 0 it runs the conflict rule there, removing Poison, then Freezing, and shipped Fire Ball has spread 6..26 at book power. | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
+
+### MAGIC-481
+
+Listings `evidence/code-en/listings/q1-fill-seg.txt`, `q1-chop.txt`, `q1-apply-factor-seg.txt` and `q1-poison-arm-seg.txt`; constants `evidence/code-en/values.tsv`; control-word census `evidence/code-en/census-fpu.tsv` and `imports.tsv`; tables `evidence/derived/damage-fill.tsv`, `damage-fill-pc-sensitive.tsv`, `poison-word.tsv` and `model.json` (`model.py`, exact fractions rounded to a declared precision).
+
+- Factor. The fill `R0625` loads the power's low byte (`L18614..L18615`), divides by the binary64 at `L05069` (30.0), adds the one at `L04115` (1.0) and spills f as binary64 (`L05068..L18616`).
+- Base and spread. When table slot 0x10 (p16) is above 0, B = chop(p16 × f) goes to byte `+0xe` (`L18617..L11181`), else 0. When slot 0x11 (p17) is above 0, S = chop(p17 × f − B) goes to byte `+0xf` (`L18618..L11182`), else 0. chop is `R0279`: it sets the rounding control to toward zero (`or ah, 0xc`), stores a 64-bit integer and restores the control word; the callers keep the low byte.
+- Poison. The apply body recomputes f from the signed power dword (`L18619..L18620`). The Poison arm stores chop(s16 `+0x40` × f) to word `+0x40` (`L05841..L05842`). With the template word −2 (parsed from the Effects text, Medium: `MAGIC-POISONINPUT-157`, `MAGIC-EFFECT-015`) the magnitude is 2 + floor(power/15) over power 0..100: 2 at 0, 3 at 15, 4 at 30, 5 at 45, 6 at 60, 7 at 75, 8 at 90 (`poison-word.tsv`; no precision dependence).
+- Later steps. The Poison tick keeps the magnitude v when the resistance r is 0, else takes chop(v(100 − r)/100 + 0.5) (`MAGIC-302`). A direct hit takes chop(v(100 − r)/100 + 0.75), then 0 at least (`MAGIC-301`).
+- Precision. Each product is rounded to the x87 precision before chop. Over power 0..100 and the 9 shipped damage pairs (909 cells), 95 cells differ between PC24, PC53 and PC64. If the precision is PC53, 10 cells differ from exact arithmetic; PC64 differs from exact arithmetic in 82 and PC24 in 15. Example: Lightning and Prismatic Spray at power 20 give S = 16 under PC53 and 17 under PC64 and exact arithmetic.
+- Control word. The three absolute `fldcw` operands load 0x027F (PC53) in runtime-library math routines (`census-fpu.tsv` rows `L03745`, `L03751`, `L03752`; `ctx-L03745.txt`: the tangent routine loads 0x027F when the control word differs). One `fninit` sits at `L03717` with no committed caller. The precision in force when `R0625` runs is not established by committed lines. The import list holds `ddraw.dll`, `dsound.dll` and `smackw32.dll` and no Direct3D library.
+
+**Confidence.** High for the factor, the two chops and the instructions of the Poison arm, read as instructions with the constants read as values; High / Medium for the shipped Poison magnitude, because the −2 template word is parsed from the Effects text. Medium that the runtime library's math routines run at PC53 (three absolute `fldcw` of 0x027F, committed). Unknown which precision is in force when `R0625` runs: the startup chain (a `_controlfp`-style call with 0x10000 and 0x30000 from `L03697`) was read in passes 5 and 6 whose output is not committed, the caller of `L03697` is unread, and a library may change the control word.
+
+**Unknown.** Settle with the original: cast Lightning at power 20 many times at a unit with zero Air resistance and record the largest health loss: 24 under PC53, 25 under PC64.
+
+### MAGIC-482
+
+Listings `evidence/code-en/listings/q2-drainlife-seg.txt` and `q2-stonecurse-seg.txt`; census `evidence/code-en/census-disp.tsv`; table `evidence/derived/stonecurse-duration.tsv`.
+
+- Drain Life `L03256`. The arm calls the target's `vt+0x2c` (`L18082`), takes byte `+0xe` + `R1715(byte +0xf)` (`L18621`), caps it at target health + 10 (`L17371..L18622`) and writes health directly (`L16319`), with the caster gain through `R0671` (`L18623`). In the Drain Life arm (`L03256..L16490`) and in the rest of the apply body `R0003`, no resistance operand is read except Stone Curse's Earth read `L05230` (census of displacements `0xc0..0xcd`, base other than `esp` or `ebp`). The callees reached through `vt+0x64` (`L16327`) and `R0059` (`L03259`, `L03260`) are not read, so a negative Astral resistance not changing the drain is Medium.
+- Stone Curse `L05759`. D = chop(1.025^power × table value × the binary64 at `L05072`) stored as a word (`L18624..L14919`; 10 × 16 per `MAGIC-303`). With caster `+0x68` and local `ebp-0x28` both nonzero, D = D/7 + 10 (`L18625..L14920`). For a target whose `vt+0x2c` is true, D = u16(D) × (100 − s16 Earth `+0xca`) by signed `imul`, `idiv` 100, stored as a word (`L05230..L14921`); a zero word becomes 1 (`L18626..L18627`).
+- Sign. Resistance −100 doubles D; −50 multiplies it by 1.5. A resistance above 100 makes the quotient negative and its low 16 bits are stored. No compare bounds D; the 16-bit words are the only ceiling. At book power 100 D = 1890, and 3780 at resistance −100 (`stonecurse-duration.tsv` covers resistance −100..100). An item or scroll cast uses the unclamped signed i16 effect power (`MAGIC-303`) and a resistance outside −100..100 gives other words. `L05072` is read as 16.0 from `MAGIC-303`, not from a committed value.
+
+**Confidence.** High for both arms, read as instructions. Medium for the census negative: it covers direct displacements with a base other than `esp` or `ebp`, not a pointer formed elsewhere. Medium for the duration's use: the countdown reader is not read here.
+
+**Unknown.** Settle with the original: cast Stone Curse at power 100 on two units with Earth resistance 0 and −100 and record the petrification length of each; cast Drain Life on a unit with Astral resistance −100 and record the drained amount.
+
+### MAGIC-483
+
+Listings `evidence/code-en/listings/q3-pointeffect-tick.txt` and `q3-directdamage.txt`; slot `evidence/code-en/values.tsv`.
+
+- Fire Arrow is Distribution 1, Delivery 2, delivered by a PointEffect (`MAGIC-SHAPE-008`).
+- The tick `R0266` jumps to `L18628` when the target local is 0 (`L05863..L18629`). The owner test at `L05864` is reached only when the target's `vt+0x2c` is true (`L18630`, `je L05865`); for such a target an owner `+0x14` of 0 jumps from `L18631` to `L18628`. Both jumps pass the call of the child's `vt+0x3c` at `L05993`. When `vt+0x2c` is false the tick calls `vt+0x34` (`L18632`) and, when that is true, the child's `vt+0x3c` at `L05868` with no owner test; which targets take each path is not read. Slot `L02980+0x3c` holds `R0564`, the DirectDamage applier, which has no owner test (`UNIT-AREADIRECT-072`).
+- From `L18628` the tick runs the credit block on caster `+0x3c` and retires the effect (`MAGIC-404`).
+- `MAGIC-404` ("tests target class and owner") carries the gate for every PointEffect delivery at High / Medium; this card narrows it to the `vt+0x2c` path.
+
+**Confidence.** High for the branch, read as instructions. Medium that Fire Arrow reaches only this path (`MAGIC-SHAPE-008`). Unknown which targets have `vt+0x2c` true or `vt+0x34` true (target classes not read), and which shipped units have no owner.
+
+**Amends.** `MAGIC-404`: the owner gate applies on the `vt+0x2c` path only; the `vt+0x34` path calls the child with no owner test.
+
+**Unknown.** Settle with the original: hit a unit with no owner with Fire Arrow and record its health before and after.
+
+### MAGIC-484
+
+Listings `evidence/code-en/listings/q4-protection-arm-seg.txt`, `q4-unit-vt50.txt`, `q4-fold.txt`, `q4-fold-helper.txt`, `q4-addblock.txt`, `q4-subblock.txt`, `q4-block-546c.txt`, `q4-block-5604.txt`, `q4-block-974d.txt` and `q4-modword-fc2e8.txt`; contexts `evidence/code-en/context/ctx-L12761.txt` and `ctx-L18633.txt`; censuses `census-disp.tsv`, `census-base.tsv` and `census-calls.tsv`.
+
+- Write. The protection arm `L05183` stores power/2 in Effect word `+0x40` (`L05195..L18634`); the dispatcher kinds 20..25 add it to modifier words `+0x102..+0x10c`, floor at 0 and call `vt+0x50` (`MAGIC-476`). A Unit's `vt+0x50`, `R0836`, stores only `+0xa0` (`L12588`, `L12589`).
+- Fold. `R0840` runs on the modifier object at actor `+0xd4` (formed at `L18635`). It adds the object's words to `+0x8c`, `+0x92`, `+0x96`, `+0x9c` and `+0xa4`, and adds the 0x16-byte block at object `+0x2a` (actor `+0xfe`) into the live block at actor `+0xbe` through `R0875` and `R0845` (`L18636..L18637`). Its direct callers are `L04002` (creation, in `R0184`) and `L03969` (Human derive `R0280`). `R0845` is called by `R0875` and Armor and Shield equip; `R0847` by their removal.
+- Live stores. Over the census of operands at `+0xc0..+0xcd` (base other than `esp` or `ebp`), sub-dword stores to a live resistance word occur in `R0280` (indexed `+0xc2`) and `R0151`, the placement spawner, which copies nonzero placement bytes into `+0xc4..+0xcc` (`L18638..L12761`). The byte store `L18633` sits among stores to `+0x150..+0x174` in a constructor of another object family (`ANIM-120`). Dword stores at `+0xc0`, `+0xc4`, `+0xc8` and `+0xcc` fall in no Unit routine named in this card and were not classified one by one.
+- Block writers. Routines forming `+0xbe`: the constructors `R0901..L06021`, the template readers `R0180` and `R0657` (archive reads at creation), the fold, the Human derive, `Unit::Serialize` `R0210` and the equip routines. `L17042` copies an object's block into the live block (`L18639..L18640`); no direct call reaches it.
+- Readers of `+0x102..+0x10c`: the census finds the six modifier words touched in `.text` `L13163..L15278` only by the dispatcher `R0843` and the setter `R1562`; 86 owners outside that range (other object families by address) are not classified (Medium). The census also lists weapon equip `R0850` and `R0853` (rows at `+0xfe`) and a block copy in `R2159`. The resolver reads live `+0xc4..+0xcc` (`MAGIC-453`). The "#modify" setter `R1562` writes 100 to all six modifier words and calls `vt+0x50` (`L16297`, `L08131`).
+
+**Confidence.** High for each body read. Medium for the composition: a call through a pointer, a dword store in an unclassified owner, `L17042`'s caller and a save-and-load round trip are not excluded.
+
+**Amends.** `MAGIC-476`: the census of `+0x102..+0x10c` readers is run; it finds the six words touched in `.text` `L13163..L15278` only by `R0843` and `R1562`, and 86 owners outside that range are not classified (Medium).
+
+**Unknown.** Settle with the original: cast Protection from Fire on a monster and on a hero, strike each with Fire Arrow and compare the damage with an unprotected twin; repeat after a save and load.
+
+### MAGIC-485
+
+Listings `evidence/code-en/listings/q5-heal-arm-seg.txt` and `q5-heal-helper.txt`; slot meanings EXP-0072 `databin-slots.csv` and `unit-census.txt`.
+
+- Gates. After the diplomacy test (`MAGIC-302`, amended), the arm leaves when s16 health `+0x94` is at or below −10 (`L17369..L18641`) or s16 `+0x98` is 0 (`L05221..L03246`). `+0x98` is the health regeneration period (slot 5; `HERO-REGEN-021`). Catapult and Ballista ship a zero period (`EXP-0072` `unit-census.txt`, `databin-slots.csv` slot 5), so the gate skips them unless `+0x98` is written later (writers of `+0x98` not censused, Medium). A zero period is a skip, not a divisor.
+- Amount. Byte `+0xe` + `R1715(byte +0xf)` (`L17885..L18642`): B + 1..S, with 1 for S = 0 (`MAGIC-302`). It is capped at s16 `+0x96` − s16 `+0x94` (`L18643..L17886`), so a full-health target gets 0. The arm stores `+0x150` = 0 and calls `R0671(amount)` (`L03248`).
+- Helper `R0671`. It adds the amount to `+0x94`, clamps at `+0x96` and calls `R0672` when health crossed from at or below 0 to above 0 (`L03253`). A body at −9..0 is healed and revived.
+
+**Confidence.** High for the arm and the helper, read as instructions. Medium for the regeneration period of a unit at run time: the Human derive may write `+0x98`.
+
+**Amends.** `MAGIC-302`: the Heal gate it calls "nonzero maxMana" reads `+0x98`, the health regeneration period.
+
+**Unknown.** Settle with the original: cast Heal on a damaged Catapult and on a unit at −5 health, and record health before and after.
+
+### MAGIC-486
+
+Listing `evidence/code-en/listings/q6-spray-select.txt`; table `evidence/derived/prismatic-count.tsv`.
+
+- Item power. The routine `R0269` walks the caster's attachments for kind byte `+0x3c` = 0x29 and takes s16 `+0x42` (`L18644..L18645`), then power/20 by signed `idiv` (toward zero) + 2 (`L18646..L18647`).
+- Book power. It takes `R0253(slot 2 byte)` & 0xff, /20 + 2 (`L18648..L18649`).
+- Cap. A count above 7 becomes 7 (`L18650..L18651`). For book power from the clamped forms (0..100): 2 at 0..19, 3 at 20..39, 4 at 40..59, 5 at 60..79, 6 at 80..99, 7 at 100. The helper `R0253` is unclamped, up to 170, and every value from 100 gives 7 (`MAGIC-CEIL-013`, inert over all 10201 pairs).
+- Item power. The cap is pushed as a byte (`L18652`, `MAGIC-SPRAY-134`): item power from −20 to −39 gives 1, from −40 to −59 gives 0, below −59 the byte wraps to 255 and below (the selector's ten fixed winner slots, `MAGIC-SPRAY-137`). −19 gives 2.
+- The cap is the victim-list length at most: `MAGIC-SPRAY-134` removes the tail while the list exceeds the cap and returns the primary alone for an empty candidate list, so fewer units are struck when fewer candidates exist.
+
+**Confidence.** High for the formula, read as instructions; the item branch rests on `MAGIC-SPRAY-135` (High / Medium / Unknown) and the book domain on `MAGIC-CEIL-013` (High / Medium), so the card is High / Medium.
+
+**Unknown.** An item with no kind-41 effect reaches `L18646` with `[ebp-0x3c]` unset (the window sets it only at `L18645`). Which shipped items carry kind 41 is not read here.
+
+### MAGIC-487
+
+Listings `evidence/code-en/listings/q7-admit-seg.txt`, `q7-release.txt` and `q7-setter.txt`; EXP-0569 `evidence/out/admit.txt` (`L18653..L18654`).
+
+- The scroll arm stores caster `+0x68` = the scroll before the setters (`AI-357`, `MAGIC-317`); the setter `R0011` leads to state 0xd (`MAGIC-428`, `MAGIC-340`).
+- Admission `R0268` returns 1 early at `L14662` only for a non-mage (`R0442` zero) whose worn weapon `+0x74` equals the source `+0x68`. A scroll is not the worn weapon, so a scroll cast reaches `L05387` (inference).
+- The id 0xe arm is reached through the delivery-2 branch (`L03034`, Prismatic Spray ships delivery 2, `en-spells.tsv`); `L18655` jumps to `L18656` for any other delivery, and `L06150` returns 1 there when `R0416(caster)` is nonzero, with no call of `R0269`. The new content here is the order against the countdown; the rest restates `MAGIC-428` and `MAGIC-DELIVERY-170`.
+- Spell 0xe (`L03028..L18657`) calls `R0904` (`L16971`) and `R0269` (`L03027`), which builds the victim list and calls `R0003` once per entry (`MAGIC-SPRAY-134`), and returns 1 (`L14663`).
+- Only after admission returns does the phase-0 body store phase 5 and countdown `+0x6c` = charge (`HERO-196`). At the countdown's end the release `R0002` skips `R0003` for spell 0xe (`L06167..L17699`). A book cast takes the same path; the source `+0x68` only decides mana payment.
+
+**Confidence.** High for the call order, read as instructions. Medium that a scroll cannot equal the worn weapon, and for what the screen shows during the wind-up.
+
+**Unknown.** Settle with the original: read a Prismatic Spray scroll at a group and record the tick the rays strike and the tick the caster's wind-up ends.
+
+### MAGIC-488
+
+Listings `evidence/code-en/listings/q8-paint-cell.txt`, `q8-conflict.txt`, `q8-slots.txt` and `q8-remove.txt`; spell-to-arm mapping EXP-0172 `wall-tables-and-switches.txt`.
+
+- The per-cell paint `R1079` adds the incoming layer, then calls the conflict rule `R0636` (`MAGIC-MAPLAYER-040`).
+- `R0636` takes the cell's slot array from `R1083` (Light at `+0x10`, Darkness at `+0x14`; offsets are relative to the pointer `R1083` returns, snapshot + 0x14 at `L18658`; the order Light then Darkness is the layer index of `MAGIC-MAPLAYER-040`, spell id − 3: Light 4, Darkness 5) and dispatches on spell id − 2 (`L18659..L18660`). Light (12) goes to `L18661`, Darkness (17) to `L18662`.
+- `L18661`: with the Darkness slot 0 it exits (`L18663..L18664`). Otherwise it removes the Light record (`L18665`) and the Darkness record (`L18666`) through `R1077`, then calls `R0635(darkness, 0)` (`L18667`; body not read). `L18662` is the mirror with the Light slot.
+- The two arms touch no other slot. Other rules: Fire Ball and Wall of Fire remove Poison then Freezing; Freezing Cloud removes Fire; Poison Cloud removes its own layer when Fire is present (`MAGIC-MAPLAYER-040`).
+
+**Confidence.** High for the arms, read as instructions. Medium for the area objects: `R0635` is not read here, and the rule was not exercised.
+
+**Unknown.** Settle with the original: cast Darkness, then Light over half of it, and record which tiles stay dark, lit or plain while both spells last.
+
+### MAGIC-489
+
+Listings `evidence/code-en/listings/q9-diamond.txt`, `q8-paint-cell.txt`, `q9-plane.txt` and `q9-struct.txt`.
+
+- The painter `R1067` walks dx and dy over −r..r with r = byte `+0x49` and keeps cells with |dx| + |dy| ≤ r + 1 (`L18668..L18669`), then calls `R1079` per cell (`L18670`). It has no map-bounds test.
+- `R1079` skips the cell when `R1073` (the cell's structure) is nonzero (`L05634..L18671`) and the `R1349` plane byte has value 4 set (`L18672..L18673`); `MAGIC-CELLSET-053`. Value 4 is the building-occupied bit, cleared on a passable footprint (`TERR-STRUCT-071`, `TERR-PASS-073`).
+- The skip runs for every layer the painter lays (six cloud-mode spells), not for Poison Cloud only. `R0376` is read as the absolute value (not in a committed window; the `q1-chop` window ends at `L18674`).
+- So building-blocked tiles are not painted; a structure tile with value 4 clear, a passable footprint tile, is painted.
+
+**Confidence.** High for the test, read as instructions. Medium for the bit's meaning on every shipped building: it rests on `TERR-STRUCT-071` and `TERR-PASS-073`.
+
+**Unknown.** Settle with the original: cast Poison Cloud centred beside a building and record which footprint tiles show the cloud and poison a unit standing there.
+
+### MAGIC-490
+
+Listings `evidence/code-en/listings/q10-blast.txt` and `q10-iskindof.txt`; table `evidence/derived/damage-fill.tsv`.
+
+- The blast `R0630` sets its flag when the inner effect is a kind of `L08689` (DirectDamage, `SAV-774`) and its byte `+0x5c` (the spread S, `MAGIC-294`) is above 0.
+- Per cell it applies the effect to the cell's occupants (`L05409`). With the flag 0 it jumps from `L18675` to `L18676`, past the conflict rule `R0636` (`L18677`) and `R1080` (`L05459`).
+- With the flag set, the conflict rule removes the Poison layer and then the Freezing layer on each blast cell (`MAGIC-MAPLAYER-040`). The Poison area object is not ended (`MAGIC-FIREPOISON-160`).
+- Shipped Fire Ball (7/13) has S = 6 at power 0 and 26 at power 100 (`damage-fill.tsv`, PC53), so a book Fire Ball always takes the conflict branch.
+
+**Confidence.** High for the branch, read as instructions. Medium for a spread-0 Fire Ball in play: no shipped book cast produces one, and an item cast's power was not traced.
+
+**Unknown.** Settle with the original: cast Fire Ball onto a Poison Cloud and record which tiles keep the cloud.
 
 ## Staged stage timing, poison on a body and Heal at a hostile unit
 

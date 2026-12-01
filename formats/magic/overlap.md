@@ -65,6 +65,13 @@ continues its own counter after the area layer disappears
 (`MAGIC-FIREPOISON-160`). The other spell-pair rules retain
 `MAGIC-MAPLAYER-040`'s existing scope and confidence.
 
+A Fire Ball blast runs the conflict rule on its cells only when its inner DirectDamage has spread
+above 0; with spread 0 the Poison layer stays. Shipped Fire Ball has spread 6..26 at book power, so
+a book Fire Ball removes Poison, then Freezing, on each blast cell (`MAGIC-490`).
+
+Light laid on a cell holding Darkness, or Darkness on Light, removes both layers from that cell;
+with no opposite layer present nothing is removed, and no other layer is touched (`MAGIC-488`).
+
 The retained attachment source can also differ from later area credit. Subject
 to the existing domain/source/owner gates, an area application writes its
 producer into target `+0x40` and inner Token id into `+0x48`, even when that
