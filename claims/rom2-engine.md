@@ -22,6 +22,407 @@ table of `data.bin`, not a stored byte layout.
 `allods2.exe` and censuses of the installed ROM2 maps, scripts, text and sprite files. They describe
 what the load reads and which ROM1 grammars still parse, not a new stored byte layout.
 
+## ROM2 spell damage, resistance, protection, heal, Prismatic Spray and ground clouds (EXP-2232)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2230 | RU fill and Poison Cloud chop: base trunc(f min), spread trunc(f max - base), f = P/30+1; poison trunc(-2(P/45+1)). | High / Medium | ● active (amended) | [EXP-2232](../experiments/EXP-2232-rom2-spell-power/) |
+| R2-ENGINE-2231 | RU Fire Ball runs the cell function only if its damage spread byte +0x5c > 0 (jle); at spread 0 a Poison Cloud on blast cells stays. | High / Medium | ● active | [EXP-2232](../experiments/EXP-2232-rom2-spell-power/) |
+| R2-ENGINE-2232 | Drain Life and Stone Curse scale by (100 - w)/100, Astral +0xcc / Earth +0xca read signed, unbounded: negative w raises both. | High / Medium | ● active | [EXP-2232](../experiments/EXP-2232-rom2-spell-power/) |
+| R2-ENGINE-2233 | Fire Arrow's single-target step skips the damage call when the target's owner +0x14 is 0 (je), so an ownerless unit takes 0 damage. | High / Medium | ● active | [EXP-2232](../experiments/EXP-2232-rom2-spell-power/) |
+| R2-ENGINE-2234 | Protection adds to +0x102..+0x10c on any unit; Human recompute adds these to resistances +0xc2..+0xcc; Unit slot +0x58 does not. | High / Medium | ● active | [EXP-2232](../experiments/EXP-2232-rom2-spell-power/) |
+| R2-ENGINE-2235 | Heal tests hostility bit 0, health > -10, +0x98 nonzero; +0x98 = 0 exits before the roll, healing 0; else min(roll, max - health). | High / Medium | ● active | [EXP-2232](../experiments/EXP-2232-rom2-spell-power/) |
+| R2-ENGINE-2236 | Prismatic Spray: the cast routine calls L2.00034 on each victim, target first, at step s; at s + c the apply head skips id 11. | High / Medium | ● active | [EXP-2232](../experiments/EXP-2232-rom2-spell-power/) |
+| R2-ENGINE-2237 | Item Prismatic Spray: first tag-0x29 word w, n = trunc(w/20) + 2, capped at 7, no lower bound; no 0x29 entry leaves n unset. | High / Medium | ● active | [EXP-2232](../experiments/EXP-2232-rom2-spell-power/) |
+| R2-ENGINE-2238 | allods2.exe EN, RU: 38 fldcw each, none below the chop helper; the chop helper sets rounding to chop, keeps precision, restores the word. | High / Medium | ● active | [EXP-2232](../experiments/EXP-2232-rom2-spell-power/) |
+
+### R2-ENGINE-2230
+
+**Where the fraction goes.** Composition, RU `allods2.exe`. The fill rule `L2.00045` (R2-ENGINE-022) computes the
+damage base and spread on the x87 stack and stores each through one call of the truncation helper `L2.01309`, which
+stores with rounding set to chop (R2-ENGINE-478). The committed EXP-2191 listing `p4-ru-win-L2.00045.txt` shows the
+order: `fild` of the row minimum, `fmul qword [ebp-8]` (f = P/30.0 + 1.0), `call L2.01309` at `L2.10594`, byte store
+`+0xe`; then `fild` of that stored base byte, `fsubp`, `call L2.01309` at `L2.10595`, byte store `+0xf`. No add of a
+half, `frndint` or second helper sits between the multiply and the call. So, with min and max the row's damage
+columns and both positive:
+
+- base = trunc(f x min) AND 0xff;
+- spread = trunc(f x max - base) AND 0xff, the base subtracted after its own truncation.
+
+The Poison Cloud arm `L2.00070` (R2-ENGINE-024, R2-ENGINE-1575) does the same once: committed EXP-2191
+`p7-ru-win-L2.00070.txt` shows `movsx` of the Effects-string word `+0x40` (the template -2 of R2-ENGINE-1575, Medium),
+`fild`, `fmul qword [ebp-0x2c]` (s = P/45.0 + 1.0), `call L2.01309` at `L2.10596`, word store `+0x40`. Truncation
+toward zero of the negative product gives -(2 + floor(2P/45)) for the template -2: 2 for P up to 22, 3 for P 23..44,
+4 at P 45. The tick applies that stored integer; no later fraction arises in it. A damage spell's hit adds a second
+rounding: the resolver's resistance cut trunc(v(100 - p)/100 + 0.75) (R2-ENGINE-028).
+
+**Confidence.** High for the RU order of the steps and for one truncation per stored value (the committed listings and
+R2-ENGINE-478). Medium for the exact value where f x min or s x (-2) lies within rounding error of an integer: the
+precision the x87 control word sets when these run was not read (R2-ENGINE-022 Medium). Medium for the template -2
+(R2-ENGINE-1575). EN is not claimed: the EN fill and Poison Cloud arm were not read here.
+
+**Unknown.** The precision control word in force, and the EN bodies. A census of `fldcw` and of control-word calls in
+both `allods2.exe` images settles the first statically; a run settles it directly: RU `allods2.exe`, cast a damage
+spell at a power where f x min is an integer in exact arithmetic (for example P = 30 and an even minimum), and compare
+the damage block's base byte with that integer.
+
+**Amended.** R2-ENGINE-2238 censuses `fldcw` with a memory operand in both images: none lies below the chop helper; the chop helper changes only the rounding bits and restores the word. The image also holds control-word loaders whose bodies and timing were not read, so the precision control at the fill stays Unknown (R2-ENGINE-2238). A hit adds a second rounding: the resolver's resistance cut (above); Drain Life, Stone Curse and the item count truncate again (R2-ENGINE-2232, R2-ENGINE-2237).
+
+**Evidence.** [EXP-2232](../experiments/EXP-2232-rom2-spell-power/EXP-2232.md) question 1; committed listings of
+EXP-2191 `evidence/native/p4-ru-win-L2.00045.txt` and `p7-ru-win-L2.00070.txt`.
+
+### R2-ENGINE-2231
+
+**The branch.** Composition, RU `allods2.exe`. Fire Ball's area runs the mode-0 body `L2.04737` once
+(R2-ENGINE-795, R2-ENGINE-2010). The committed EXP-2108 listing `ru-mode0-body.txt` shows the flag: the class test
+`L2.02629` on owned object `+0x48` with `L2.09258` (`test eax,eax` / `je L2.10597` at `L2.10598`), then the owned
+object's byte `+0x5c` (`test ecx,ecx` / `jle L2.10597` at `L2.10599`); the flag `[ebp-4]` is 1 only when both pass.
+Byte `+0x5c` is the damage block's spread byte (R2-ENGINE-028). In each cell of the square the body passes the three
+occupants to `L2.01708`, then `cmp dword [ebp-4],0` / `je L2.10600` at `L2.10601` skips both `call L2.04759` and
+`call L2.04754`.
+
+**Effect on a Poison Cloud.** With spread above 0, the cell function `L2.04759` for Fire Ball's row unregisters a
+Poison Cloud found in its cell slot and sends that cloud's 0x87 stop (R2-ENGINE-794). With spread 0 the occupants are
+still hit (R2-ENGINE-795), and the cell function does not run on any blast cell, so a Poison Cloud registered there
+stays and keeps pulsing.
+
+**Confidence.** High for the two branches and their order (committed listing; R2-ENGINE-2010). Medium for "stays":
+the occupant routine `L2.01708`, the class test `L2.02629` and `L2.04754` were not read here for a cloud removal, and
+Fire Ball registering no cell of its own (R2-ENGINE-793 lists the marking rows) is taken at R2-ENGINE-793's grade.
+EN is not claimed.
+
+**Unknown.** A run settles it: RU `allods2.exe`, a Fire Ball whose damage block holds spread 0 (a row edit in a test
+copy, or a power where the spread byte wraps to 0) cast on a cell inside a Poison Cloud; compare whether the cloud's
+pulses continue there.
+
+**Evidence.** [EXP-2232](../experiments/EXP-2232-rom2-spell-power/EXP-2232.md) question 10; committed listing
+EXP-2108 `out/listings/ru-mode0-body.txt`.
+
+### R2-ENGINE-2232
+
+**Drain Life.** RU `allods2.exe` arm `L2.00083`, EN `L2.08487` (R2-ENGINE-026, R2-ENGINE-1767, R2-ENGINE-1892). The
+committed EXP-2061 listing `ru-heal-drain.txt` shows, after the target's slot `+0x2c` test: the roll r = byte `+0xe`
+(zero-extended) plus `L2.00092` of byte `+0xf`; `movsx eax, word [edx+0xcc]` at `L2.10602`; `ecx = 100 - eax`;
+`imul eax, ecx` at `L2.10603`; `cdq` / `idiv` by 100 at `L2.10604`. So v = trunc(r x (100 - w) / 100), signed, with
+w the target's Astral word `+0xcc`. No instruction between the read and the multiply bounds w. The cap follows:
+`movsx` of health `+0x94` plus 10, `cmp` / `jge L2.10605` at `L2.10606` keeps the smaller of v and health + 10. Then
+`cmp v, 0` / `jle L2.09219` at `L2.10607` leaves the arm (R2-ENGINE-1892). A negative w therefore raises the drain
+above the roll before the cap: w = -50 gives v = trunc(1.5 r), w = -100 gives 2r, still at most health + 10. EN
+`L2.10608` (`movsx`), `L2.10609` (`imul`), `L2.10610` (`idiv`), `L2.10611` (`jge`), `L2.08848` (`jle`) are the same
+steps.
+
+**Stone Curse.** RU arm `L2.00076`, EN `L2.04135` (R2-ENGINE-025, R2-ENGINE-755). The committed EXP-2098 listing
+`ru-stone-arm.txt` shows: `imul eax, eax, 0xf` and `shl eax, 4` of the local `[ebp-0x40]` (P, R2-ENGINE-025), times
+1 + `sete` of caster `+0x68` equal to 0, `cdq` / `idiv` by 100 at `L2.10612`, word store `+0x42` at `L2.10613`
+(D0 = trunc(240 x P x m / 100)). When the target's slot `+0x2c` returns nonzero (`je L2.10614` at `L2.10615`
+otherwise keeps D0): the word `+0x42` zero-extended, `movsx edx, word [ecx+0xca]` at `L2.10616`, `100 - edx`, `imul`,
+`cdq` / `idiv` by 100 at `L2.10617`, and that quotient is pushed to the draw `R2.0021` at `L2.08159`; its return is
+stored to word `+0x42`, and a 0 releases the effect. So the draw's ceiling is D = trunc(D0 x (100 - E) / 100), signed,
+with E the Earth word `+0xca`. No instruction between the read and the call bounds E or D. A negative E raises the
+ceiling above D0: E = -50 gives trunc(1.5 D0). EN `L2.10618` (`idiv`), `L2.10619` (`movsx`), `L2.10620` (`idiv`),
+`L2.08160` (`call L2.00939`, the EN draw) are the same steps.
+
+**RU/EN.** The committed table `evidence/derived/tables/q2-arms.tsv` (generator `evidence/regen.sh`) compares the
+listings after masking image addresses: Drain Life RU `L2.00083`..`L2.10607` against EN `L2.08487`..`L2.08848`, 46
+instructions each, 46 equal; Stone Curse RU `L2.00076`..`L2.10621` against EN `L2.04135`..`L2.10622`, 96 each, 96
+equal.
+
+**Confidence.** High for the signed read, the signed multiply and divide, the absence of a bound in the arms, the cap
+and the order, in both roots (committed listings and the table). Medium for whether a negative word occurs in play:
+the Human recompute clamps these words to 0 or above after its fold (R2-ENGINE-029); whether another writer or class
+leaves one negative is not read (Medium): the Unit class slot `+0x58` does not recompute (R2-ENGINE-2234), a monster's
+resistance words are not derived at all in the paths read, and writers of `+0xca` and `+0xcc` were not censused here.
+The Stone Curse draw over 0..D rests on R2-ENGINE-025 (Medium). Medium for the draw's
+distribution over 0..D: the body of `R2.0021` is R2-ENGINE-025's (Medium) and was not read here. The names Astral
+and Earth for `+0xcc` and `+0xca` are R2-ENGINE-026's and R2-ENGINE-025's.
+
+**Unknown.** A writer that leaves `+0xca` or `+0xcc` negative. A run settles the outcome: RU `allods2.exe`, a target whose Astral word
+`+0xcc` is set to -50 in the running process, Drain Life on it at a fixed roll, compared with the same cast on a
+target at 0 (expected 1.5 times the drain, up to health + 10).
+
+**Evidence.** [EXP-2232](../experiments/EXP-2232-rom2-spell-power/EXP-2232.md) question 2; committed listings
+EXP-2061 `out/listings/ru-heal-drain.txt` and `en-heal-drain.txt`, EXP-2098 `out/listings/ru-stone-arm.txt` and
+`en-stone-arm.txt`; `evidence/derived/tables/q2-arms.tsv`.
+
+### R2-ENGINE-2233
+
+**The branch.** Fire Arrow (and Ice Missile and Diamond Dust, which take the same route) delivers its damage object
+through the single-target spell object (vtable `L2.02073`; target `+0x48`, payload `+0x4c`), whose step applies the
+payload through the payload's slot `+0x3c` (R2-ENGINE-452); slot `+0x3c` of the damage object is `L2.01702`
+(R2-ENGINE-1398, R2-ENGINE-1531). The committed EXP-2098 listing `ru-single.txt` shows that step, RU `L2.08110`, the
+routine after the constructor's `ret 8`:
+
+1. When the payload and its source `+0x44` are non-null and the source's owner `+0x14` is 0 (`cmp` / `jne L2.10623`
+   at `L2.10624`), payload `+0x44` = 0 at `L2.10625`.
+2. The target's slot `+0x2c` (`test` / `je L2.08165` at `L2.10626`): 0 leaves the payload call and the hook block.
+3. Target null (`cmp` / `je L2.10627` at `L2.10628`) or target owner `+0x14` equal to 0 (`cmp dword [eax+0x14], 0` /
+   `je L2.10627` at `L2.10629`, `L2.10630`) jumps past the only payload call, `call dword [eax+0x3c]` at `L2.08164`.
+4. From `L2.10627` the hook block runs on byte `+0x41` and the source `+0x3c` (R2-ENGINE-1578).
+
+So a living target with no owner takes the branch at `L2.10630`; the damage object never runs, the resolver
+`L2.00101` is not called, and health word `+0x94` keeps its value: 0 damage. A target with an owner gets the damage
+object's amount, the resolver's sum floored at 0 subtracted from `+0x94` (R2-ENGINE-1531, R2-ENGINE-1152,
+R2-ENGINE-2212). The damage object and the resolver themselves take no target-owner branch that changes the amount:
+the RU damage object `L2.01702`..`L2.10631` (EXP-2060 `ru-damage-apply.txt`) has no `+0x14` test; the resolver's one
+target-owner test, `cmp dword [edx+0x14], 0` / `je L2.10632` at `L2.10633`, skips only the hit hook `L2.02074`
+before the return of max(sum, 0) (EXP-2060 `ru-resolver.txt`).
+
+**RU/EN.** `evidence/derived/tables/q3-single.tsv`: the step RU `L2.08110`..`L2.10634` and EN `L2.03442`..`L2.10635`,
+66 instructions each, 66 equal after masking; EN `L2.10636` is the target-owner test. `q3-damage.tsv`: the damage
+object RU `L2.01702`..`L2.10631` and EN `L2.03443`..`L2.10637`, 103 each, 103 equal; the resolver from the source
+test to the owner tests, RU `L2.10638`..`L2.10639` and EN `L2.10640`..`L2.10641`, 32 each, 32 equal; its return,
+9 each, 9 equal.
+
+**Confidence.** High for the single-target step and the damage object in both roots (tables). For the resolver, High
+in RU for the owner tests at `L2.10642`, `L2.10643` and `L2.10633` read in place (`L2.10644` tests the source and is
+read as such); in EN only the 41 compared instructions are equal, and R2-ENGINE-753 keeps the EN resolver Medium. The
+RU resolver lists eight `+0x14` accesses (`L2.10644`, `L2.10645`, `L2.10646`, `L2.10642`, `L2.10643`, `L2.10633`,
+`L2.10647`, `L2.10648`); this card classifies the three named above. The EXP-2098 window ends at
+`L2.10634`, before the step returns; the stores listed are the window's, the rest of the hook block is
+R2-ENGINE-1578's. Fire Arrow reaches this step through the projectile of R2-ENGINE-452 (the vtable slot holding
+`L2.08110` was not read); Ice Missile and Diamond Dust ride on R2-ENGINE-452 (RU High / Medium). Medium that Fire Arrow's object reaches this step: the route (projectile `L2.02075` carrying the
+single-target object, R2-ENGINE-452, R2-ENGINE-1568) and that the effect list runs this routine as the object's step
+are R2-ENGINE-452's; the vtable slot holding `L2.08110` was not read here. Which units have owner `+0x14` equal to 0
+in play is not established here.
+
+**Unknown.** A run settles it: RU `allods2.exe`, a map with a unit whose owner pointer `+0x14` is 0 (read in the
+running process), Fire Arrow on it from a mage, and compare its health before and after with the same cast on an
+owned enemy.
+
+**Amends.** R2-ENGINE-452: its single-target object applies the payload only to a non-null target with an owner.
+
+**Evidence.** [EXP-2232](../experiments/EXP-2232-rom2-spell-power/EXP-2232.md) question 3; committed listings
+EXP-2098 `out/listings/ru-single.txt`, `en-single.txt`, EXP-2060 `out/listings/ru-damage-apply.txt`,
+`en-damage-ctor-and-apply.txt`, `ru-resolver.txt`, `en-strike-and-resolver.txt`;
+`evidence/derived/tables/q3-single.tsv`, `q3-damage.tsv`.
+
+### R2-ENGINE-2234
+
+**The write.** The protection spells (ids 4, 8, 13, 19, magnitude P/2, R2-ENGINE-028) reach the Effect tag dispatch RU
+`L2.00054` / EN `L2.04138`. Its arms for tags 20 to 25 (keys protection0, protectionfire, protectionwater,
+protectionair, protectionearth, protectionastral) add the signed delta to the words `+0x102`, `+0x104`, `+0x106`,
+`+0x108`, `+0x10a`, `+0x10c` and raise a negative result to 0; they have no guard, and every direct arm then calls
+the target's slot `+0x58` (R2-ENGINE-1166; committed EXP-2157 `evidence/derived/kind-slots.tsv`, both roots). The
+write itself therefore does not depend on the unit's class or kind, and it does not touch the live resistance words
+`+0xc4`..`+0xcc` that the resolver reads (R2-ENGINE-1152).
+
+**Where it reaches the live words.** Slot `+0x58` is `L2.00052` in the Human vtable `L2.00218` (committed EXP-2154
+`ru-vt-human.tsv`, row 22) and in the vtable `L2.06391` (committed EXP-2146 `ru-vt-L2.10649.tsv`, cell `L2.10650`).
+That recompute (committed EXP-2132 `ru-human-recompute.txt`) stores Spirit/2 into `[unit + 2i + 0xc2]` for i = 1..5
+(`L2.10651`), calls the fold `L2.00102` with this = unit `+0xd4` (`add ecx, 0xd4` at `L2.10652`, call at `L2.08642`),
+then clamps `[unit + 2i + 0xc2]`, i = 1..5, to 0..min(Spirit/2 + 70, 100) (`L2.10653`..`L2.10654`; R2-ENGINE-029).
+The fold (committed EXP-2060 `ru-modifier-fold.txt`) calls `L2.08643` with this = unit `+0xbe` and argument =
+fold this `+0x2a` = unit `+0xfe` (`L2.10655`..`L2.10656`). `L2.08643` (committed EXP-2060 `ru-unit-predicates.txt`)
+only passes its argument to `L2.01316`. `L2.01316` (pass 1 window, whole routine to `ret 4` at `L2.10657`) adds, as
+16-bit words, `[arg + 2i + 4]` to `[this + 2i + 4]` for i = 0..5 (`add cx, word [esi+eax*2+4]` at `L2.10658`), then
+six bytes `+0x10`..`+0x15`, then the words at `+0` and `+2`. In unit coordinates: `+0xc2` += `+0x102`, `+0xc4` +=
+`+0x104` (fire), ..., `+0xcc` += `+0x10c` (astral), the bytes `+0xce`..`+0xd3` += `+0x10e`..`+0x113`, `+0xbe` +=
+`+0xfe`, `+0xc0` += `+0x100`. So for these two classes a protection's word enters its resistance word at the next
+recompute, before the clamp; word `+0xc2` (tag 20) is outside the clamp loop.
+
+Slot `+0x58` of the Unit vtable `L2.02314` (committed EXP-2154 `ru-vt-unit.tsv`, row 22) is `L2.04100`, which stores
+only `+0xa0` (R2-ENGINE-755, R2-ENGINE-1830). For a target of that class the protection word changes and the live
+resistance words do not, on every path read here.
+
+**RU/EN.** `evidence/derived/tables/q4-block.tsv`: `L2.01316`..`L2.10657` against EN `L2.10659`..`L2.10660` (pass 2),
+55 instructions each, 55 equal after masking; the forwarder RU `L2.08643`..`L2.10661` against EN `L2.10662`..`L2.10663`,
+11 each, 11 equal; the fold from its entry to that call, RU `L2.00102`..`L2.10656` against EN `L2.01058`..`L2.10664`,
+46 each, 46 equal. The EN recompute equals RU after masking per R2-ENGINE-948.
+
+**Confidence.** High for the arms' stores (R2-ENGINE-1166), the slot `+0x58` cells of the three RU vtables as
+committed, the recompute's order, the fold's call and the block add, RU, and for the block add, forwarder and fold
+in EN. Medium for EN slot `+0x58` cells (the EN vtables were not read for slot 22) and for the EN recompute (R2-ENGINE-948).
+Medium that a non-humanoid monster is of the Unit class `L2.02314`: the class binding is R2-ENGINE-754's (Medium)
+and R2-ENGINE-1531's class names. Medium that nothing else moves a Unit's protection word into its resistance words:
+no census of the readers of `+0x102`..`+0x10c` was run.
+
+**Unknown.** Other readers of `+0x102`..`+0x10c`. A run settles it: RU `allods2.exe`, Protection from Fire on a
+non-humanoid monster and on a Human; read `+0x104` and `+0xc4` of each before the cast and after the next recompute,
+and compare the fire damage each takes from the same Fire Arrow.
+
+**Amends.** R2-ENGINE-028: the protection words are `+0x102`..`+0x10c`, and the fold's route to the resistance words is
+`L2.08643` / `L2.01316`. R2-ENGINE-029 and R2-ENGINE-1830: the fold's effect on the resistance words is an addition of
+`+0x104`..`+0x10c` to `+0xc4`..`+0xcc`, through the embedded coordinates `+0xbe` / `+0xfe` that 1830's direct
+displacement read did not follow.
+
+**Evidence.** [EXP-2232](../experiments/EXP-2232-rom2-spell-power/EXP-2232.md) question 4;
+`evidence/native/q4-pass1/listings/ru-ru-block-add.txt`, `en-en-block-fwd.txt`, `q4-pass2/listings/en-en-block-add.txt`;
+`evidence/derived/tables/q4-block.tsv`; committed EXP-2157 `evidence/derived/kind-slots.tsv`, EXP-2132
+`out/stage01/listings/ru-human-recompute.txt`, `out/stage02/listings/en-modifier-fold.txt`, EXP-2060
+`out/listings/ru-modifier-fold.txt`, `ru-unit-predicates.txt`, EXP-2154 `ru-vt-human.tsv`, `ru-vt-unit.tsv`, EXP-2146
+`ru-vt-L2.10649.tsv`.
+
+### R2-ENGINE-2235
+
+**The tests.** The Heal arm RU `L2.00081` (committed EXP-2061 `ru-heal-drain.txt`; `[ebp+8]` the caster, `[ebp+0xc]`
+the target, R2-ENGINE-1792) runs, in order:
+
+1. The relation test of R2-ENGINE-1792: with a Session and both owners `+0x14` nonzero, bit 0 of the caster's row
+   toward the target's Player clears the flag, and `je L2.08524` at `L2.10665` leaves the arm.
+2. `movsx` of target health `+0x94`, `cmp eax, -0xa` / `jle L2.09218` at `L2.10666`, `L2.10667`: health -10 or
+   lower leaves through `jmp L2.04530`.
+3. `movsx` of target word `+0x98`, `test` / `jne L2.10668` at `L2.10669`, `L2.10670`: a word of 0 falls through to
+   the same `jmp L2.04530` at `L2.09218`.
+
+No other test stands before the roll: the arm calls no target slot (Drain Life's slot `+0x2c` test has no
+counterpart here), compares no owner equality and does not compare health with the maximum. So a wounded target
+passes when it is not hostile by bit 0 (or either owner is 0, or there is no Session), its health is above -10 and its
+`+0x98` is nonzero; a fallen unit at -9..0 passes too.
+
+**The amount.** a = byte `+0xe` + `L2.00092`(byte `+0xf`) (`L2.10668`..`L2.10671`; the draw 1..n of R2-ENGINE-026);
+then m = word `+0x96` - word `+0x94` (signed), `cmp a, m` / `jge L2.10672` at `L2.10673`, `L2.10674`: a = min(a, m).
+The arm stores `+0x150` = 0 (`L2.10675`), calls `L2.02360`(a) on the target (`L2.06845`; the health add of
+R2-ENGINE-2213) and posts message 0xffb through `L2.00060`. A target at full health gets a = 0 and the call still
+runs; one above its maximum gets a negative a.
+
+**No regeneration value.** Word `+0x98` is the divisor of the health restoration (R2-ENGINE-1206) and gates it
+(R2-ENGINE-1205, R2-ENGINE-1207). At `+0x98` = 0 the arm leaves at step 3, before the roll: no amount is computed,
+`L2.02360` and the message are not called, and health is unchanged. The value is not substituted or defaulted.
+
+**RU/EN.** `evidence/derived/tables/q5-heal.tsv`: RU `L2.00081`..`L2.08524` against EN `L2.10676`..`L2.10677`, 84
+instructions each, 84 equal after masking; EN `L2.10678` (`cmp -0xa`), `L2.10679` (`+0x98`), `L2.10680` (`jge`),
+`L2.10681` (`+0x150`), `L2.06848` (`call L2.06847`).
+
+**Confidence.** High for the tests, their order, the amount and the cap in both roots (committed listings, table).
+Medium for what `+0x98` means beyond the restoration arithmetic (R2-ENGINE-1206) and which units carry 0 there, for
+the argument roles (R2-ENGINE-1792), and for the draw `L2.00092` (R2-ENGINE-026). The health add `L2.02360` is read in
+R2-ENGINE-2213 (EXP-2231), not here.
+
+**Unknown.** Which unit kinds have `+0x98` = 0. A run settles the outcome: RU `allods2.exe`, Heal on a wounded ally
+whose `+0x98` reads 0 in the running process and on one whose `+0x98` is nonzero; compare health before and after.
+
+**Amends.** R2-ENGINE-1792: the EN arm is read and equals RU. R2-ENGINE-026: its refusal at +0x98 = 0 is confirmed in RU and EN with the tests in order. The exit `L2.04530` as the arm's exit rests on the card that lists the five arms returning to the epilogue and on R2-ENGINE-1792 (Medium for the exit).
+
+**Evidence.** [EXP-2232](../experiments/EXP-2232-rom2-spell-power/EXP-2232.md) question 5; committed listings
+EXP-2061 `out/listings/ru-heal-drain.txt` and `en-heal-drain.txt`; `evidence/derived/tables/q5-heal.tsv`.
+
+### R2-ENGINE-2236
+
+**The branch.** The cast routine RU `L2.00027` (committed EXP-2069 `ru-cast-routine.txt`) compares the spell id byte
+`+8` with 0xb at `L2.10682`. For id 11 it calls the refill `L2.00032` (`L2.10683`) and the spray `L2.00033`
+(`L2.10684`), sets eax = 1 and jumps to the exit `L2.10685` (`L2.10686`, `L2.10687`). That branch calls neither
+`L2.03855` nor the unit sender `L2.02155`, which the other ids reach from `L2.10688`.
+
+**The spray.** `L2.00033` (committed EXP-2203 nav7 `ru-spraycast-L2.00033.txt`) fills its victim list through the
+builder `L2.00094` (`L2.10689`), posts through `L2.02157` (`L2.06817`), then loops `L2.10690`..`L2.10691`: while
+`L2.10692` returns a nonzero entry it takes it through `L2.09138` and calls the per-victim apply `L2.00034` with the
+caster, the entry and two zeros (`L2.10693`). The list is freed (`L2.10694`) and the routine returns. Every entry,
+the target first (R2-ENGINE-1766), gets its `L2.00034` call inside this one call of the cast routine.
+
+**The apply head.** `L2.00035` compares the id byte `+8` with 0xb at `L2.10695`; `je L2.10696` skips its only call
+of `L2.00034` (`L2.10697`) and returns. The head skips id 11 (state 13, the target cast). A point cast enters state 14
+and calls `L2.00034` directly (R2-ENGINE-1262, R2-ENGINE-543); whether an order for spell 11 can enter state 14 is not
+read.
+
+**Against the wind-up.** By R2-ENGINE-1262 a nonzero return of the cast routine at actor step s stores `+0x6c` = byte
+`+0x134`, and substate 5 calls the apply head at s + c. For Prismatic Spray every `L2.00034` call, the target's and
+each secondary victim's, runs at step s, c steps before the wind-up ends; at s + c the apply through the target head
+is empty (target cast; the point-cast state 14 is not excluded, see above). The effect object that `L2.00034` builds
+and the step at which it deals damage are Unknown, so a delay of the rays is not excluded. The routine and the apply
+head test no item field in the ranges read, so a scroll cast (actor `+0x68` nonzero, R2-ENGINE-018, R2-ENGINE-1569;
+Medium composition) takes the same order; the spray's own `+0x68` test chooses only the count (R2-ENGINE-2237). The
+id-11 branch at `L2.10682` is reached only after the gates at `L2.02862` (return 0) and `L2.10698` (return 1).
+
+**RU/EN.** `evidence/derived/tables/q7-spray.tsv`: the id-11 branch RU `L2.10699`..`L2.10687` against EN
+`L2.10700`..`L2.10701` (17 instructions each), the spray RU `L2.00033`..`L2.10702` against EN `L2.08483`..`L2.10703`
+(123 each) and the apply head RU `L2.00035`..`L2.10704` against EN `L2.05342`..`L2.10705` (23 each), all equal after
+masking.
+
+**Confidence.** High for the branch, the loop and the skip in both roots (committed listings, table). Medium for the
+step mapping, which rests on R2-ENGINE-1262. When the effect object that `L2.00034` builds deals its damage stays
+Unknown, as in R2-ENGINE-1262; it is the same for every victim of one spray.
+
+**Unknown.** The step at which each victim's health changes. A run settles it: RU `allods2.exe`, a Prismatic Spray
+scroll cast at a group, log the caster's `+0x6c` and each victim's health `+0x94` per actor step; this claim
+predicts that the secondary victims' health changes no later than the target's.
+
+**Amends.** R2-ENGINE-027: the routine applies `L2.00034` to each victim inside the cast routine's call. R2-ENGINE-1262:
+for spell 11 the apply at s + c through the target head is empty and the victims are applied through `L2.00034` at s.
+
+**Evidence.** [EXP-2232](../experiments/EXP-2232-rom2-spell-power/EXP-2232.md) question 7; committed listings EXP-2069
+`evidence/measured/listings/ru-cast-routine.txt` and `en-cast-routine.txt`, EXP-2203
+`evidence/nav/nav7/listings/ru-spraycast-L2.00033.txt` and `en-spraycast-L2.08483.txt`;
+`evidence/derived/tables/q7-spray.tsv`.
+
+### R2-ENGINE-2237
+
+**The item path.** The spray `L2.00033` (committed EXP-2203 nav7 `ru-spraycast-L2.00033.txt`) tests actor `+0x68` at
+`L2.10706`. Nonzero (an item cast, R2-ENGINE-018): it walks the item's list at `+0x20` through `L2.05659`, `L2.05660`
+and `L2.05661`, stops at the first entry whose byte `+0x3c` is 0x29 (`L2.10707`) and reads its word `+0x42` with
+`movsx` into `[ebp-0x3c]` (`L2.10708`, `L2.10709`). Then n = w / 20 + 2 with `cdq` / `idiv` (truncation toward 0,
+`L2.10710`..`L2.10711`). R2-ENGINE-027 names that entry the castSpell effect.
+
+**The book path.** Actor `+0x68` = 0: `L2.00046` returns the power byte (R2-ENGINE-020), masked with 0xff, so
+n = P / 20 + 2 is at least 2 (`L2.10712`..`L2.10713`).
+
+**The clamp.** Both paths meet at `L2.10714`: n above 7 becomes 7. There is no lower bound. The count goes to the
+builder `L2.00094` as the low byte of n (`L2.10715`). For an item: w 100 or more gives 7, w -19..19 gives 2, w -39..-20
+gives 1, w -59..-40 gives 0, w -60 gives the byte 0xff.
+
+**No tag 0x29.** When the list ends without a 0x29 entry, `L2.05660` / `L2.05661` return 0 and `je L2.10710` reads
+`[ebp-0x3c]`, which no instruction of `L2.00033`..`L2.10702` writes on that path: the count comes from whatever the
+stack slot holds.
+
+**RU/EN.** `evidence/derived/tables/q7-spray.tsv`, pair spray-routine: RU `L2.00033`..`L2.10702` against EN
+`L2.08483`..`L2.10703`, 123 instructions each, 123 equal after masking (EN `L2.10716` `cmp 0x29`, `L2.10717` the store).
+
+**Confidence.** High for the search, the sign, the truncation and the clamp in both roots. Medium for the tag 0x29
+being the castSpell entry (R2-ENGINE-027). How the builder treats a count of 0 or above 7 as a byte, and which
+items carry a castSpell word below 0 or none, are not read.
+
+**Unknown.** The builder's handling of counts 0 and 0xff. A run settles it: RU `allods2.exe`, a Prismatic Spray item
+whose castSpell word is set to -40 and to -60 (script or edited copy), cast at a group; count the victims hit.
+
+**Amends.** R2-ENGINE-027: the item count is truncated signed and bounded above only; a missing 0x29 entry leaves it
+unset.
+
+**Evidence.** [EXP-2232](../experiments/EXP-2232-rom2-spell-power/EXP-2232.md) question 6; committed listings EXP-2203
+`evidence/nav/nav7/listings/ru-spraycast-L2.00033.txt` and `en-spraycast-L2.08483.txt`;
+`evidence/derived/tables/q7-spray.tsv`.
+
+### R2-ENGINE-2238
+
+**The census.** Pass 1 scanned the executable sections of both `allods2.exe` images for every memory form of `fldcw`
+(opcode D9 with ModRM reg 5: 24 second bytes per image) and decoded each hit. Pass 3 swept the same sections linearly
+for `fldcw` at every displacement pass 1 decoded at a hit; each in-stream `fldcw` is a pass 1 hit decoded from the
+same address, so the value list covers it. `evidence/derived/tables/q1-fldcw-census.tsv`: 38 `fldcw` sites in each
+image, RU `L2.10718`..`L2.10719` and EN `L2.10720`..`L2.10721`, under 8 nearest prologues each. The lowest pair is the
+chop helper's own. No game function below the chop helper holds an in-stream `fldcw`; the pass 1 matches there decode
+inside other instructions (RU `L2.10722` is the second byte of `je L2.10723` at `L2.10724`, pass 2 window; EN
+`L2.10725` likewise inside `je L2.10726`).
+
+**The chop helper.** RU `L2.01309` (pass 2 window): `fnstcw [ebp-2]`, `or ah, 0xc` (rounding control bits 10-11 set
+to chop; precision control bits 8-9 kept), `fldcw [ebp-4]`, `fistp qword [ebp-0xc]`, `fldcw [ebp-2]` (the saved word
+back), `ret` with the 64-bit integer in edx:eax. `evidence/derived/tables/q1-chop.tsv`: EN `L2.02708` equals RU after
+masking, 16 instructions each.
+
+**The callers.** Pass 4 (direct `call` / `jmp` rel32) lists the callers of the seven functions that hold the other
+`fldcw` sites. Two lie below the chop helper: RU `L2.10727` calls `L2.10728` (EN `L2.10729` calls
+`L2.10730`), and RU `L2.10731` calls `L2.10732` (EN `L2.10733` calls `L2.10734`). The code after the prologue `L2.10728`
+loads the word at `L2.10735` (EN `L2.03931`) at four sites and calls `L2.10732`; the code after the prologue
+`L2.10732` loads its argument (`fldcw [ebp+8]`, `L2.10736`). The bodies of these
+library functions and the role of `L2.10727` are not read.
+
+**Bearing on the fill rule.** The only control-word load the fill reaches by a direct call is inside the chop helper,
+which changes the rounding bits and restores the word. The image also holds control-word loaders (RU `L2.10728`
+loading `[L2.10735]`, called from `L2.10727` and `L2.10737`; RU `L2.10732` loading its argument) whose bodies,
+callers' roles and time relative to the fill are unread, and the census did not search `fninit`, `fldenv`, `frstor` or
+imported control-word functions. The precision control at the fill is therefore Unknown: the starting word, a word set
+by these loaders, or another module's.
+
+**Confidence.** High for the 38 sites, the chop helper's bits and the RU/EN equality (committed scans, windows,
+tables). Medium for the absence of an in-stream `fldcw` with a memory operand below the chop helper: a linear sweep can misalign at data inside the
+code section, and pass 4 finds direct calls only, not calls through a pointer.
+
+**Unknown.** The precision control in force when the fill runs. A run settles it: RU `allods2.exe` under a debugger,
+break at the `fmul` of the fill rule `L2.00045` (R2-ENGINE-022) and read the FPU control word, or compare the stored base
+byte with the 53-bit and 64-bit products at a power and minimum where they straddle an integer.
+
+**Amends.** R2-ENGINE-2230: its Unknown on the precision control stays Unknown; the census of `fldcw` with a memory operand finds none below the chop helper, but the image's own control-word loaders were not read.
+
+**Evidence.** [EXP-2232](../experiments/EXP-2232-rom2-spell-power/EXP-2232.md) question 1; `evidence/native/q1-pass1`
+to `q1-pass4`; `evidence/derived/tables/q1-fldcw-census.tsv` and `q1-chop.tsv`.
+
 ## ROM2 strike reach, invisibility on attack, script defence, first-fall halving and hero corpse (EXP-2231)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -1544,7 +1945,7 @@ The Darkness area (row 14, kind 5) pulses every 16 updates onto the first occupa
 | R2-ENGINE-1827 | ROM2 RU local route: the trace stores cells to the local goal (none past 1000 steps), a step takes the first, and the list is cleared at each cell centre; unless the wait decision holds the unit, the next walk call searches again (Medium). | High / Medium | ● active (amended) | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 | R2-ENGINE-1828 | ROM2 RU death bag: +0x78, +0x74 (parameter 15 set), Human slots 1..12, then the rolled item; in the death body `L2.01807` the only gold passed to the sack is the rolled gold; a bag reporting 1024 or more merges nothing (Medium). | High / Medium | ● active | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 | R2-ENGINE-1829 | ROM2 RU strike: a non-mage's weapon Spell fires only when the blow's damage and the target's health after it are above 0, or when its id byte is 2, which fires on every strike reaching the cast test (Medium that id 2 is Fire Ball). | High / Medium | ● active | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
-| R2-ENGINE-1830 | ROM2 RU Human speed +0x8c: floor 6 only at overload, no upper bound in the bodies read, may go negative; the 1..63 step clamp applies when type byte +0x44 is 0 (Medium). The resolver bounds no resistance word; it floors the result at 0. | High / Medium | ● active | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
+| R2-ENGINE-1830 | ROM2 RU Human speed +0x8c: floor 6 only at overload, no upper bound in the bodies read, may go negative; the 1..63 step clamp applies when type byte +0x44 is 0 (Medium). The resolver bounds no resistance word; it floors the result at 0. | High / Medium | ● active (amended) | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 | R2-ENGINE-1831 | ROM2 RU wells 15 and 16: the state 15 arm spends a use before any benefit test; Unit +0x44 and Human +0x44 via +0x40 pass the potion to item +0x38, which applies and destroys it, so nothing enters the bag (Medium: potion class). | High / Medium | ● active | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 
 ### R2-ENGINE-1824
@@ -1697,6 +2098,8 @@ The damage resolver `L2.00101` (committed listing `ru-resolver.txt` of EXP-2060)
 **Unknown.** The consumer of step block byte `+0xa`. The fold's effect on the resistance words. A run of the original that gives a hero Agility 60 with Haste and loads a weak hero past capacity under Slow would show whether the step stops at 63 and at 1.
 
 **Amends.** R2-ENGINE-029's Unknown fold: the fold body adds the modifier to `+0x8c` and other words and calls two unread routines; its effect on the resistance words is still Unknown.
+
+**Amended.** R2-ENGINE-2234 reads the two routines the fold calls at `+0xbe`: `L2.08643` forwards to `L2.01316`, which adds the argument block (`+0xfe` of the unit) to `+0xbe`..: words `+0x102`..`+0x10c` into `+0xc2`..`+0xcc`, so the fold adds the protection words to the resistance words before the clamp. The other clauses and the grades stand.
 
 ### R2-ENGINE-1831
 
@@ -3410,6 +3813,8 @@ EXP-2105 partially retracts the Control Spirit clause: the arm takes a unit whos
 **Amended.** R2-ENGINE-1792 reads a further RU Heal refusal before the health tests: the caster's Player row bit 0
 toward the target's Player.
 
+**Amended.** R2-ENGINE-2235 adds the order of the Heal tests, the signed compares and the EN arm; its refusal at +0x98 = 0 is confirmed in RU and EN with the tests in order.
+
 ### R2-ENGINE-027
 
 Prismatic Spray (id 11) bypasses the normal arm: refill `L2.00032`, then `L2.00033`. The victim count is `min(P/20 + 2, 7)`; P is the power byte of `R2-ENGINE-020` for a book cast and `castSpell effect +0x42 / 20 + 2` for an item cast. The routine passes that cap and the spell's range byte (+9) to the list builder `L2.00094` and applies `L2.00034` to each victim. The cap reaches 7 at P = 100. It equals ROM1's (`MAGIC-CEIL-013`).
@@ -3419,6 +3824,8 @@ ROM1: the capped argument and ranked victim selector are in `MAGIC-SPRAY-134`; t
 **Confidence.** High for the cap formula and the call structure. The victim ranking inside `L2.00094` is not read here.
 
 **Amended.** R2-ENGINE-1766 reads the ranking inside `L2.00094`: hostiles that the caster's `+0x70` members see, ordered by edge distance from the caster and then by turn, admitted up to the range byte, with the target first and the list cut to the cap.
+
+**Amended.** R2-ENGINE-2236 reads the loop of `L2.00033`: each victim gets its `L2.00034` call inside the call of the cast routine; R2-ENGINE-2237 reads the item count: the first tag-0x29 word, truncated signed, capped at 7 with no lower bound, unset when no 0x29 entry exists.
 
 ## Resolution of a magic hit
 
@@ -3443,6 +3850,8 @@ ROM1 resolves a spell the same way, as read here against `MAGIC-RESIST-006` (sam
 
 **Amended.** R2-ENGINE-478 narrows "when the physical swing hit": the magic part is admitted when attack value plus roll exceeds defence or the block has no physical bytes; a hit by the roll of 90 or more or by unit flag 0x10 does not admit it. R2-ENGINE-477 gives the roll.
 
+**Amended.** R2-ENGINE-2234 settles the fold Unknown and narrows the protection words: tags 20..25 write `+0x102`..`+0x10c` (fire `+0x104`, astral `+0x10c`), and the Human recompute adds them to `+0xc2`..`+0xcc` through `L2.08643` / `L2.01316` before the clamp; the Unit class slot `+0x58` does not. The other clauses and the grades stand.
+
 ### R2-ENGINE-029
 
 The derive writes `prot[i] = Spirit/2` for the five words +0xc4 to +0xcc, folds the effect protections through `L2.00102`, and clamps with `clamp(min(Spirit/2 + 70, prot), 0, 100)`. The order (set, fold, clamp) matches ROM1 (`HERO-RESIST-012`, `MAGIC-SPIRIT-011`).
@@ -3454,6 +3863,8 @@ For Spirit up to 52 the effective ceiling is 96.
 **Unknown.** The fold `L2.00102`.
 
 **Amended.** R2-ENGINE-1830 reads the fold body in RU: it adds the effect modifier to `+0x8c` and other words and calls two unread routines; its effect on the resistance words is still Unknown.
+
+**Amended.** R2-ENGINE-2234 reads the fold's effect on the words: `L2.01316`, reached through `L2.08643`, adds the protection words `+0x104`..`+0x10c` to `+0xc4`..`+0xcc` (16-bit additions) before the clamp. The order, the base and the clamp stand.
 
 ## Mana regeneration
 
@@ -12672,6 +13083,8 @@ sprite, sound or animation consumer of the projectile object was searched, and
 reading the projectile's draw method (vtable `L2.02076`) would settle it.
 
 **Amended.** R2-ENGINE-753 narrows the EN Unknown for the paired windows it names: the EN apply head, single-target object, projectile object and tick and the kind 2 and kind 4 setters equal RU after masking, callees not compared; the three vtables have equal slot partitions; the EN damage-object builder, default arm and payload method are unread, and the EN resolver is Medium (an RU-only block of 11 lines). The RU clauses and grades stand.
+
+**Amended.** R2-ENGINE-2233 narrows "applies its payload once": the single-target step RU `L2.08110` / EN `L2.03442` calls the payload's slot `+0x3c` only for a non-null target whose owner `+0x14` is nonzero; a target with no owner takes no damage from this route. The other clauses and the grades stand.
 
 ### R2-ENGINE-453
 
@@ -32500,6 +32913,8 @@ the cast order, at the target's health change and at the caster's next order.
 
 **Amended.** R2-ENGINE-2011 reads the list add `L2.04731` (it appends the object to a linked list) and `L2.04675` (it only sets word +0x42 of the area object); R2-ENGINE-2010 reads the area constructor `L2.01691` and the area step's hit loops. The list walker stays unread, so the effect step stays Unknown.
 
+**Amended.** R2-ENGINE-2236 reads spell 11: the cast routine calls `L2.00034` on every Prismatic Spray victim at step s and the apply head `L2.00035` skips id 11 at s + c, so its apply at s + c is empty.
+
 **Amends.** R2-ENGINE-543's Unknown on what L2.01727 does at phase 3 and what
 the apply routines do, narrowed: the append and the suffix are read; the arms and
 the list's reader stay open. R2-ENGINE-1138's Unknown on the apply tail,
@@ -39463,6 +39878,8 @@ The EN arm is not read.
 the cast award under its gates only; its path calls none of `L2.00092`, `L2.02360`, `L2.00060`.
 
 **Evidence.** [EXP-2205](../experiments/EXP-2205-rom2-fidelity-unknowns/RESULTS.md) question 5.
+
+**Amended.** R2-ENGINE-2235 reads the EN arm: EN `L2.10676`..`L2.10677` equals RU `L2.00081`..`L2.08524` after masking (84 instructions each), the relation test included. The RU clauses and the grades stand.
 
 ### R2-ENGINE-1793
 
