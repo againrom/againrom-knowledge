@@ -1795,6 +1795,30 @@ Listings `evidence/nav/p1/q3-kill-award-R1054.txt`, `q6-sink-a-R0810.txt`, `q6-s
 
 **Unknown.** Settle with the original: a hero with known Mind kills ten units of one type in a row; record the skill experience after each kill.
 
+## The valuation a kill reads after skill experience
+
+Evidence is a static read of the EN `rom.exe` (SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`; the RU image was not read in this experiment): the census `experiments/EXP-0665-rom1-spell-items/evidence/p2/text.tsv` (one linear sweep of `.text`, 554587 decoded instructions) and its derived tables `evidence/derived/zone-sites.tsv` and `counts.tsv`, with committed listings of earlier experiments. No original run was made.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-216 | The kill award reads the victim's `+0x1c`; a human's `vt+0x54` stores it, the skill-experience sink does not, so a kill reads the last `vt+0x54` call or a price Effect, unless one of 34 other stores reaches a human. | Medium | ● active | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
+
+### HERO-216
+
+Listings `experiments/EXP-0651-rom1-fidelity-batch4/evidence/nav/p1/q6-sink-a-R0810.txt`, `q6-sink-b.txt`, `q3-kill-award-R1054.txt`, `experiments/EXP-0549-route-refusal-and-hit/evidence/listings/m52-fn-R0280.txt`, `experiments/EXP-0651-rom1-fidelity-batch4/evidence/nav/p2/q10-item-use-R0935.txt`; the census of this experiment. Composed with `HERO-209`, `HERO-KILL-027`, `ITEM-ARMFOLD-033`, and `ITEM-EFFARM-146`.
+
+- Reader. The kill award `R1054` loads the victim's `+0x1c` (`fild dword ptr [edx + 0x1c]` at `L18678`, census row) and pays half of it as the base of the reward (`HERO-209`, `HERO-KILL-027`).
+- Writer on a human. The humanoid `vt+0x54`, `R0978`, stores `ftol(0.01 × Σ actor+0x1cc+4i, i = 1..5)` at `L04739` (`mov dword ptr [ecx + 0x1c], edx`; `ITEM-ARMFOLD-033`).
+- Skill experience. The sink `R0810` adds to `+0x1cc+4i` (`L08072`, `L08075`), has no register-base store at `+0x1c` and calls `vt+0x50` at `L04468`, not `vt+0x54`. The derive `R0280` has no register-base store at `+0x1c` (`HERO-209`, listings above). "Skill experience does not recompute the value" is bounded by the sink `R0810` and the derive `R0280` as read, and by none of their direct callees in the zone having a slot-`0x54` call or a `+0x1c` store in the census.
+- A recompute caller. Item use `R0935` calls the actor's `vt+0x54` at `L18679` after applying the item's Effects.
+- Census. The census matches `mov`-class stores and reads with a `[reg + 0x1c]` operand and calls of the form `call dword ptr [reg + 0x54]` over `.text`; an operand with an index and a slot pointer called through a register are not matched. Inside `L02478..L06646` the sweep finds 142 hits, among them 10 virtual calls through slot `0x54` in 10 functions of the function index and 36 stores whose destination is a register base plus `0x1c` in 20 functions (`derived/counts.tsv`; the rows are `derived/zone-sites.tsv`). A further 3467 hits lie outside the zone and are counted, not classified; the sink's callees `R1561`, `R1343` and `R0059` lie outside the zone. `L04739` is one of the 36 stores; another is `L18680` in the effect dispatcher `R0843`, whose kind 1 (`price`) arm adds an Effect operand to `actor+0x1c` (`ITEM-EFFARM-146`).
+
+So a human gaining skill experience keeps its `+0x1c`; a kill reads the value of the last `vt+0x54` call or of an applied price Effect (or of another `+0x1c` store, if one of the other 34 reaches a human).
+
+**Confidence.** Medium. The reader, `R0978`, the sink and the derive are read whole. Not read: the base object of the other 34 stores (a register-base `+0x1c` operand does not name its struct; 18 further functions hold them), the kind 1 arm of `R0843` beyond the table of `ITEM-EFFARM-146`, the bodies of the 7 other functions that call slot `0x54` (`R0932`, `R0184`, `R0656`, `R0883`, `R1038`, `R1035`, `R1627`; `R0931` and `R0976` are read in EXP-0651 listings and only call it after an item use or give), the sink's callees (`R1561`, `R1343`, `R0903`, `R0059`), the derive's callees (`R0874`, `R2109`, `R0840`, `R0839`, `R0903`), the construction and load paths that first set `+0x1c`, and any caller outside the zone (the sweep lists 3467 further hits for the same patterns, not classified here).
+
+**Unknown.** Settle with the original: a hero of known valuation gains skill experience, then another hero kills it; compare the killer's gain with half the valuation before and after the gain. Statically: windows of the 7 unread slot `0x54` callers and of the 18 unread functions with `+0x1c` stores.
+
 ## The relation an experience award reads
 
 | ID | Claim | Confidence | Status | Evidence |

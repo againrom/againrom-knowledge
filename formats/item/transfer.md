@@ -28,7 +28,10 @@ window; it refuses an amount `<= 0` or one exceeding `Player+0x38`, debits `Play
 adds the amount to the sack's `+0x3c`. CastSpell item use is orders `0x25`/`0x26`;
 ordinary Potion use is session `0x22` destination 1 (`ITEM-USE-113`). A well's potion takes the
 same item use on a Human or a Unit receiver and returns to its container only at health <= 0
-(`ITEM-257`).
+(`ITEM-257`). A Potion is deleted at health above 0; a charges-only Effect it carries is applied
+once through `vt+0x40` and not stored (`ITEM-260`, Medium that a Potion Effect of that mode reaches
+that branch; the shipped Potion rows read in `MAGIC-CONSUME-142` are modes 0 and 1); a mana potion drunk by a fighter with a mana pool is deleted and
+adds to `+0x9a` capped at `+0x9c` (`ITEM-261`, Medium for the mana arm).
 
 ### Carried Potion and Scroll activation
 

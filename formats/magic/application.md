@@ -393,7 +393,10 @@ See [overlap rules](overlap.md) for Fire Wall/Poison Cloud and
 `MAGIC-CONSUME-142`, `MAGIC-CONSUME-143` and `MAGIC-CONSUME-144` qualify this attachment mechanism. Only mode bits 1
 and 2 are timed; charges bit 4 alone is not. Item use turns mode 0 into singleuse 8.
 Current-health/mana potions add 30 or 100, capped at maxima; a well's potion is applied and
-destroyed even when the cap leaves no gain (`ITEM-257`). The four +1 attribute
+destroyed even when the cap leaves no gain (`ITEM-257`). A charges-only effect is applied
+once and stored nowhere, so each repeated cast of a charges-only stat spell adds its modifier to the
+modifier byte again and the recompute bounds the live stat (`MAGIC-502`, `ITEM-260`; Medium for the
+cast route to the attachment and for the live result). The four +1 attribute
 potions change the live attribute without changing its modifier byte and leave no
 timer. The common effect-dispatch tail immediately invokes Human derive, which caps it at 50 plus signed modifier.
 

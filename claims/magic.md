@@ -5552,6 +5552,51 @@ Listings `evidence/code-en/listings/q10-blast.txt` and `q10-iskindof.txt`; table
 
 **Unknown.** Settle with the original: cast Fire Ball onto a Poison Cloud and record which tiles keep the cloud.
 
+## The cost source of the book-cast school award
+
+Evidence is the committed listing `experiments/EXP-0647-rom1-xp-relation/evidence/listings.txt` (`R1053..L18719`, read whole, EN root), a static read of `rom.exe` made by EXP-0647; EXP-0665 runs no native pass for it.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-501 | The hero book-cast award `R1053` reads its amount from the Spells collection `L05046` (column 1, `Mana Cost`) at its spell-id argument and reads no field of the book's Spell object, so the cached `Spell+0x0c` does not enter it. | High / Medium | ● active | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
+
+### MAGIC-501
+
+Listing `experiments/EXP-0647-rom1-xp-relation/evidence/listings.txt`, routine `R1053` (the hero `vt+0x68`, `MAGIC-TRAIN-018`).
+
+- Gate. With the second stack argument `[ebp+0xc]` (the spell id, `MAGIC-TRAIN-018`) zero, `cmp dword ptr [ebp+0xc], 0` at `L18720` and `jz` at `L18721` skip to `L18722`; with the mage predicate `R0442` returning zero, `test eax, eax` at `L18723` and `jz` at `L18724` skip there too (`HERO-CLASS-020`).
+- Skill slot. `push 2`, the id, `mov ecx, L05046`, call `L16239`, `add ecx, 8`, call `R0476` (`L18725..L18726`); the dword at the result is stored at `[ebp-4]` (`L18727`). With it zero, `cmp` at `L18722` and `jz` at `L18728` skip the award.
+- Amount. `push 1`, the id, `mov ecx, L05046`, call `L16239`, `add ecx, 8`, call `R0476` (`L18729..L18730`); `fild dword ptr [eax]` at `L18731`, `fmul` by the double at `L02973` (`L18732`) and a second operation on the same double at `L18733` whose mnemonic the listing does not print, call `R0279`, and the result is pushed after the slot and an immediate 0 to the actor's `vt+0x5c` (`L18734`). The rounding `round(manaCost / 2)` is `MAGIC-TRAIN-018`'s reading of that tail.
+- No instruction of the body reads a Spell object: the two table reads take the constant `L05046` in `ecx` and the id from the stack, and the only `this` use is the caster (`[ebp-8]`, the `vt+0x5c` call). The body reads no matrix cell in its own instructions; the sink it calls through `vt+0x5c` is the reader of the matrix (`HERO-XPCELL-202`).
+
+Helpers. `L16239` calls `L16441`, which returns collection `+4` + 32 × index (`HERO-XPCELL-202`). `R0476`, the column getter, is not read in this experiment. The Spell resolve `R0624` caches the same column (`getParam(row, 1)`) into `Spell+0x0c` at `L05047` (`MAGIC-SPELL-001`).
+
+**Confidence.** High that the body reads the collection `L05046` at the id argument and no field of a Spell object: the two loads and their `ecx` operand are the listed instructions. Medium that the value is the row's `Mana Cost` column: it rests on the column index 1 matching `MAGIC-SPELL-001` and `MAGIC-TRAIN-018`, and the body of `R0476` is not read here. Medium for a loaded book whose `Spell+0x0c` differs from the table: what the nine-byte saved Spell record holds (`SAV-SPELL-044`) is not read here, so whether a save can carry a cost at all is not established.
+
+**Unknown.** Settle with the original: in a save whose hero mage knows a spell, record the school experience before and after one book cast of that spell; compare the gain with half the `Mana Cost` column of the spell in `Data.bin`.
+
+## A charges-only stat effect repeated on one target
+
+Evidence is a static read of the EN `rom.exe` (SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`; the RU image was not read in this experiment) in the committed listing `experiments/EXP-0594-effect-lifetimes/evidence/generated/attachment.txt` (`R0612`), composed with published claims. No original run was made.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-502 | A stat Effect whose only usage is charges takes the untimed branch of `R0612`: no id-bit, Bless/Curse or same-id test, nothing stored; each repeat cast adds its modifier to the modifier byte again; the recompute bounds the live stat. | High / Medium | ● active | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
+
+### MAGIC-502
+
+Composed with `MAGIC-ATTACH-016`, `MAGIC-309`, `MAGIC-CONSUME-142` and `ITEM-EFFSYM-148`; the item-use route is `ITEM-260`.
+
+- Branch. `call R0674` (`L18715`, the timed test: bits 1 and 2 of the usage byte) returns zero for an Effect whose usage is the charges bit alone, and `je L18716` (`L18717`) reaches the apply `call dword ptr [edx + 0x40]` (`L18718`); the branch stores no copy of the Effect (`MAGIC-ATTACH-016`).
+- Skipped tests. The `actor+0x144` id bit, the Bless/Curse test and the search for an Effect of the same id sit inside the timed branches `L18735` and `L18717`, not in this one (`MAGIC-ATTACH-016`).
+- Arithmetic. The apply adds `multiplier × signed +0x40` to the stat at the field's width: kinds 2..5 add to the live word (capped at 100) and to the modifier byte (wrapping modulo 256) (`MAGIC-309`, `ITEM-EFFSYM-148`). A second apply therefore adds again to what the first left (to the modifier byte, wrapping modulo 256, and to the live word, capped at 100). Every arm ends in the `vt+0x50` recompute (`ITEM-EFFSYM-148`), which caps the live value at `50 + signed modifier` (`MAGIC-CONSUME-142`). Nothing is stored for an expiry or a remove of this Effect to reverse (`MAGIC-ATTACH-016`); other writers of the modifier byte (derive, restore, load) are not read.
+
+So the modifier byte of a charges-only stat Effect grows with each cast and is never removed by an Effect-list remove; the live stat is bounded by the recompute (Medium).
+
+**Confidence.** High for the attachment branch and the add arithmetic: the branch is read whole in the committed listing. Medium that a cast stat spell reaches `R0612` through its Effect's `vt+0x3c`: the per-target route from the cast to the attachment is not read in this experiment. Medium for the cap and wrap at kinds other than 2..5. Medium that the live stat after repeated casts equals a sum: the recompute bounds it, and the writers of the modifier byte other than this arm are not read.
+
+**Unknown.** Settle with the original: cast a charges-only stat spell three times on one target; record the stat and its modifier byte after each cast and after 2000 ticks. Statically: the per-target route from the cast to `R0612`.
+
 ## Staged stage timing, poison on a body and Heal at a hostile unit
 
 Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` on both roots) in the windows of `experiments/EXP-0650-rom1-fidelity-unknowns/evidence/nav/` and in committed listings of earlier experiments. No original run was made.

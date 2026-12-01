@@ -4937,3 +4937,57 @@ cursor on a sack whose cell is walled in, and on a cell that loses its sack
 while the hero walks, and record movement, message line and sound. For the
 regrouping, click `pickup` on an empty cell while the hero walks and while it
 fights, and record whether the activity continues.
+
+## An empty item in an item-cast order, charges-only potions and mana potions
+
+Evidence is a static read of the EN `rom.exe` (SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`; the RU image was not read in this experiment): the windows of `experiments/EXP-0665-rom1-spell-items/evidence/p1/` and `evidence/p3/`, and committed listings of earlier experiments. No original run was made.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-259 | Getter `R2173` returns 0 for a list whose dword `+0xc` is zero; scroll arm `L00038` ends the order for 0 with no restore in its window; the unit staying out of the pack is Medium (`ITEM-USE-113`, `ITEM-WHOLE-128`, `ITEM-250`). | High / Medium | ● active | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
+| ITEM-260 | Item use `R0935` at health above 0 deletes the potion; a charges-only (mode 4) Effect is applied once through `vt+0x40` by `R0612` and stored nowhere, and a health kind adds to health capped at `+0x96`. | High / Medium | ● active | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
+| ITEM-261 | A mana potion drunk from the pack by a fighter with a mana pool is deleted at health above 0; kind 9 adds its operand to `+0x9a` capped at `+0x9c` with no mage gate. | High / Medium | ● active | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
+
+### ITEM-259
+
+Listings `experiments/EXP-0665-rom1-spell-items/evidence/p1/listings/w-R2173.txt` and `evidence/p3/listings/w-L18681.txt`, `w-L18682.txt` (derived: `evidence/p1/windows.tsv`, `evidence/p3/windows.tsv`); the arm is `experiments/EXP-0545-*/evidence/listings/b17-scroll-arm.txt` (`AI-617`). Composed with `ITEM-USE-113`, `ITEM-WHOLE-128` and `ITEM-250` for the unit taken from the pack and the exit.
+
+- Getter. `R2173` (16 instructions, one window, ends at its return `L18683`) calls `L18681` on its `ecx` (`L18684`), tests the result (`test eax, eax` at `L18685`, `je L18686` at `L18687`). A nonzero result falls to `xor eax, eax` and `jmp L18688` (`L18689`, `L18690`): the return value is 0. A zero result calls `L18682` (`L18691`) and returns the dword it points at (`mov eax, dword ptr [eax]` at `L18692`).
+- Test helper. `L18681` (12 instructions): `cmp dword ptr [eax + 0xc], 0` and `sete cl` (`L18693`, `L18694`); it returns 1 when the dword at `+0xc` of the list is zero.
+- Address helper. `L18682` (10 instructions): `mov eax, dword ptr [eax + 4]` and `add eax, 8` (`L18695`, `L18696`); it returns the address at offset 8 of the node the list holds at `+4`.
+- Arm. The scroll arm passes `item+0x20` (`add ecx, 0x20` at `L18697`) to the getter (`L18698`), stores the result (`L18699`), and `cmp dword ptr [ebp - 0x3c], 0` at `L18700` with `je L18701` at `L18702` reaches `jmp L08617` (`L18701`); a nonnull record whose byte `+0x3c` differs from 0x29 (`cmp edx, 0x29` at `L14737`, `je` at `L18703`) reaches the same exit. The item came from `R0095` at `L18704`; no instruction of the window `L00038..L18705` returns it to the pack. The exit `L08617` lies outside the window and is not read here; `ITEM-250` (High / Medium / Unknown, stated for order `0x21`) reads it as restoring the frame and sending nothing, and `ITEM-USE-113` and `ITEM-WHOLE-128` read `R0095` as removing one unit.
+
+So an item whose list has dword `+0xc` zero gives a null record and the order ends at `L08617`, with no cast started and, by the older readings, the taken unit not returned to the pack (Medium).
+
+**Confidence.** High for the three bodies and the arm's branches: each is read whole in a committed listing. Medium that "the effect list of an item is empty" is the zero case of dword `+0xc`: the list object's field is named only by the helper's compare, and no published claim reads that field as the element count of the item's list. Medium that `[list+4]` holds the first node rather than a sentinel: the node layout is not read. Medium for the callers other than `L00038`: the other call sites of `R2173` are not censused here. Medium that the taken unit is not returned: the window ends at `L18705`, the exit tail `L08617` is read only through `ITEM-250` for another order, and `R0095` is read only through `ITEM-WHOLE-128`.
+
+**Amends.** `AI-617`: its Unknown on the body of `R2173` is read (EN image).
+
+**Unknown.** Settle with the original: order a hero to use, from its pack, an item whose effect list is empty (a hand-built save item); record the pack before and after the order and whether a cast starts.
+
+### ITEM-260
+
+Listings `experiments/EXP-0651-rom1-fidelity-batch4/evidence/nav/p2/q10-item-use-R0935.txt` (`R0935`, read whole) and `experiments/EXP-0594-effect-lifetimes/evidence/generated/attachment.txt` (`R0612`); composed with `ITEM-257`, `ITEM-USE-113`, `MAGIC-309`, `MAGIC-ATTACH-016`, `MAGIC-CONSUME-144` and `ITEM-EFFSYM-148`.
+
+- Item use. `movsx eax, word ptr [edx + 0x94]` and `jg L18706` (`L18707`, `L18708`): at health at or below 0 the routine returns the item (`L18709`). Above 0, each Effect of the list at `item+0x20` has byte `+0x3d` set to 8 only when it is 0 (`L18710..L18711`), so a nonzero mode such as 4 is kept; each goes through `call dword ptr [eax + 0x3c]` (`L18712`); then the actor's `call dword ptr [edx + 0x54]` (`L18679`); then the item is deleted through `call dword ptr [eax + 4]` with `push 1` (`L18713..L18714`) and the routine returns 0.
+- Attachment. In `R0612`, `call R0674` at `L18715` and `je L18716` at `L18717` take the untimed branch for an Effect whose charges bit is the only usage bit (`MAGIC-ATTACH-016`); `L18718` calls `dword ptr [edx + 0x40]` and no copy of the Effect is stored.
+- Health. The apply reads the signed low word `+0x40`; a health kind (6) adds it to health capped at `+0x96` (`MAGIC-309`, `ITEM-EFFSYM-148`).
+
+So a potion whose only effect uses charges is removed and its health effect applies once.
+
+**Confidence.** High for the item-use branches and the attachment branch (both read whole). Medium that a charges-only Potion Effect is an object whose `vt+0x3c` is `R0612`: the class of the Effect a potion carries is taken from `MAGIC-309` and `MAGIC-CONSUME-144`, not from a read of the item's own list. Medium for the health result of a kind other than 6. The shipped Potion rows read in `MAGIC-CONSUME-142` are modes 0 and 1, so no shipped Potion is read as charges-only; the claim is for an authored Potion Effect of that mode.
+
+**Unknown.** Settle with the original: a hero below full health drinks a potion whose only effect is a health effect in mode 4; record the pack and health.
+
+### ITEM-261
+
+Listing `experiments/EXP-0651-rom1-fidelity-batch4/evidence/nav/p2/q10-item-use-R0935.txt` (`R0935`); composed with `ITEM-USE-113`, `ITEM-257`, `ITEM-EFFARM-146`, `ITEM-EFFSYM-148`, `MAGIC-316` and `MAGIC-CONSUME-142`. The `ITEM-USE-113` wording "the actor's slot `+0x38`" is kept as that claim states it; in the committed listings both routines call the item's `vt+0x38` with the actor as argument.
+
+- Route. Inventory use (session command `0x22`) reaches the actor's slot `+0x38` (`R0933` on a Human, `R0931` on a Unit), which forwards to `R0935` (`ITEM-USE-113`, `ITEM-257`); at health above 0 the item is deleted (`ITEM-260`).
+- Arm. Effect kind 9 adds the operand to the word `+0x9a` and caps it at `+0x9c`; the table row carries no mage test, while kinds 10 and 11 do (`ITEM-EFFARM-146`, `ITEM-EFFSYM-148`).
+
+So a fighter with a mana pool gains mana up to its maximum and loses the potion.
+
+**Confidence.** High for the item fate. Medium for the mana arm and for the absence of a mage test: the arm summary of `ITEM-EFFARM-146` marks kinds 10 and 11 "mage only" and does not mark kind 9 (an absence in a table line, not a read of the arm); it rests on that table and the kind-9 reading of `ITEM-EFFSYM-148` at their grades, and the bodies of the two slot-`+0x38` forwarders are read only through `ITEM-USE-113`. Medium that no other writer of `+0x9a` changes the result (`MAGIC-316`).
+
+**Unknown.** Settle with the original: a fighter with a mana pool below its maximum drinks a mana potion; record the pack and `+0x9a`.

@@ -510,6 +510,10 @@ item selector. The complete cell setter keeps coordinate low bytes and parks
 the Spell. The 0x26 sender Unknown is narrowed; unit sender 0x25 and lower
 reception remain unread. — MAGIC-TELEPORT-365, AI-617
 
+An item-cast order takes one unit from the pack before the item's record is tested; a null record
+from the getter `R2173` (a list whose dword `+0xc` is zero) ends the order without starting a cast
+(High) and without returning the unit (Medium: the exit is read through ITEM-250 and ITEM-WHOLE-128). — ITEM-259, AI-617
+
 Pending kind 9 at progress zero tests the returned heading and maximum
 unsigned-byte coordinate difference against reach. Failure calls approach;
 success calls the install helper. Shared admission subsequently compares

@@ -6979,6 +6979,8 @@ Population: the lawful ROM1 `rom.exe` (EN; the RU `ROM.EXE` has the same SHA256)
 
 **Amended.** MAGIC-TELEPORT-365 reads a complete sender of cell command 0x26: R0090 changes the opcode on nonnegative selected +0x74 and stores item-selected +0x78 at command +0x10. Opcode 0x25 sender R0091, item selection provenance and lower serialization remain unread. The existing reception grades and clauses stand.
 
+**Amended.** By `ITEM-259`: the body of `R2173` is read in the EN image; it returns 0 when the dword `+0xc` of its list is zero and otherwise the dword at node `+8` of `[list+4]`. The Medium for the other helpers (`R0095`, `R0463`, `R0930`) stands, and the unit taken from the pack is not returned only at Medium (the exit `L08617` lies outside the window and is read through `ITEM-250`).
+
 ### AI-618
 
 Population: EN `rom.exe`, windows `R0914..R0075`, `R1139..R1048`, `R0458..L15375`, `L12470..L15376`, `R0262..L15377`, `L15378..L15379`; the decoded rel32 sites of scan S2 (`evidence/run1/sites.tsv`, 555089 instructions).

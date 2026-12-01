@@ -95,6 +95,10 @@ of Q's human-class actors on one of P's actors that leaves P's actor at 0 or mor
 refused, and the mirror blow is not; a blow leaving -9..-1 or a kill passes (HERO-XPCELL-202 High,
 HERO-XPKILL-203 High / Medium; not observed in the original). — HERO-XPCELL-202
 
+The book-cast school award `R1053` reads the Spells collection row `L05046` of the spell id
+(`L16239`); its own body reads no matrix cell, and the sink it calls through `vt+0x5c` is the
+reader described above (MAGIC-501, High / Medium). — MAGIC-501
+
 A spell kill is credited to the caster recorded at victim `+0x40`; a mage's kill pays the Fire
 slot for damage kinds 1..5 (High as code; Medium for the school paid in play). — MAGIC-473
 

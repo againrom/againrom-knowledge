@@ -85,7 +85,9 @@ id; ids 1..5 are Fire spells, so a mage's spell kill pays the Fire slot
 (`MAGIC-473`; High as code; Medium for the school paid in play). Mind is
 the signed word `+0x88`, 30.0 and 0.25 are binary64 constants, the product truncates toward zero,
 and the amount before the cap is the same for the first and the hundredth kill; the cap reads
-the current level (`HERO-209`). The
+the current level (`HERO-209`). The valuation word `+0x1c` the award reads on a human is
+stored by the humanoid `vt+0x54` and not by skill experience as read, so a kill after a skill gain reads the
+last `vt+0x54` call or an applied price Effect, unless another `+0x1c` store reaches a human (`HERO-216`, Medium). The
 clear-bit arm accepts that zero and substitutes the current weapon skill at `+0xb6`; a fighter's
 weapon-borne spell damage therefore trains its weapon, not a school, only after the typeID gate
 above. A low-type map Human receives no item hit, damage or kill award. Item context suppresses the

@@ -8,6 +8,8 @@
 `caster+0x4c & 2` and `caster+0x68 == 0` — calls `caster->vt+0x68(target, spellId)`, an empty stub on
 the monster vtable and `R1053` on both hero ones. It awards `round(manaCost / 2)` into the
 spell's `Sphere`. An item cast keeps `actor+0x68` non-null and gets **none** of that immediate award.
+The amount is the `Mana Cost` column of the Spells collection row of the spell id; the award reads no
+field of the book's Spell object, so its cached cost word `Spell+0x0c` does not enter it. — MAGIC-501
 
 Later `vt+0x64` calls are independent: positive direct damage supplies the resolved amount; Drain
 Life supplies the positive capped transfer; Slow id 28, Stone Curse and Curse id 27 each supply

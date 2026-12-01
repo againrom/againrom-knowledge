@@ -245,7 +245,8 @@ weight and Effects; Armor sets flags before Effects, Shield after. Same-slot
 eviction calls the item; opposite-hand two-handed eviction calls the actor
 wrapper and reinserts before installing the new item (`SAV-EQUIPORDER-552`,
 `HERO-EQUIP-017`, `ITEM-ARMFOLD-033`, whose common event-order clause is
-retracted; its slot store and block add stand).
+retracted; its slot store and block add stand). The valuation word `+0x1c` is stored by the
+humanoid `vt+0x54` from the skill sums; the experience sink and derive as read do not store it, and a kill reads the last `vt+0x54` call or an applied price Effect, unless another register-base store reaches a human (`HERO-216`, Medium).
 
 The active selector comes from definition parameter 5 cached after displacement
 and the new-weapon slot store; melee copies its low byte, ranged 11/12 and
