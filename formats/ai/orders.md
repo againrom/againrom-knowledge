@@ -671,7 +671,10 @@ for every member (`AI-519`).
 A strike starts at progress 0 behind a gate that needs the facing byte equal to
 the direction to the target and the edge distance within reach; the action body
 then winds up, releases on a reach test with no facing or mover access, and
-recovers, while progress 1 and 2 hold the unit (`AI-522`). The hit routine is a
+recovers, while progress 1 and 2 hold the unit (`AI-522`). The swing start of an
+invisible attacker, on the path where the target test at `+0x74` fails or `R0408` or `R0442` returns zero (otherwise the cast admission, which does the same unless the target is the caster), sets the counter of each of its invisibility effects (effect id 15, read as invisibility, Medium) to 1, after
+the gate and the dispatch; the effect tick of the next update ends the invisibility, before the
+impact reach check (`AI-998`, which amends `AI-522`'s reading of that loop). The hit routine is a
 damage computation called by the strike executor and the effect applier; it stores
 the attacker pointer and calls the hook, which sets the turn flag, the attacker's
 cell and the diplomacy flip and stores no pending kind or target (`AI-523`,
@@ -725,6 +728,8 @@ at victim, self or cell. Other special starts remain Unknown. — AI-667
 ## Refused flight and a scroll cast in melee
 
 Under explicit Retreat a refused flee walk reaches the tail's reacquisition, which installs a strike on a hostile at reach when the in-position gate passes and otherwise turns toward it; the next pending move waits while progress is 1 (Medium: composed from listings; the in-position gate is a facing and reach test, AI-865). A unit under its Wimpy bound holding command state 1 is stood down instead (Medium); a unit holding an attack (3) or stand (0xc) command takes the strike path (Medium, AI-929). — AI-798
+
+The strike's reach test at impact reads the target's current cell and sub-cell bytes, so a target between tiles is measured at the cell and sub-cell bytes of its Position record, which the step writes (High / Medium); the blow lands when reach >= d, equality included (reach r: `E` up to 256r+191 sub-cell steps (`E`: the larger axis difference of the centres minus `(sA + sT) * 128 - 256`; the centre gap for two actors of side 1)). — AI-997
 
 A Teleport scroll used in melee installs only after the strike leaves progress 1. The relocation stands the unit down and keeps its target pointer (Medium); values per sub-tick are Unknown. — AI-799
 

@@ -172,6 +172,8 @@ instant 34:
     notify(Target_Unit)                 // also for every unsupported selector
 ```
 
+The hit routine reads both stored words signed with no clamp: a `p1` whose low 16 bits are 32768 to 65535, or a negative `p1`, if a script can carry one (Unknown), gives a negative defence that any to-hit-plus-roll above -25536 beats (for a store of 40000; the to-hit range is not read) or a negative absorption that adds its magnitude to physical damage before the floor at 0 (`AI-999`). The shipped maps' literal stores of instant 34 are selector 6 once (value 1) and selector 16 four times (value 200); selector 15 is absent, and a script that reaches `p1` through a variable is not seen by that count.
+
 The temporary-caster builders place `power` in `skill[Sphere]`. The accessor
 `R0915` reads byte 0 of Spell-row parameter 2, whose title is `Sphere`, and the caller
 masks that result to a byte before indexing the six-word skill vector. Shipped spells use only

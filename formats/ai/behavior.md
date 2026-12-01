@@ -516,6 +516,8 @@ never authored, and it never decides whether a blow lands.
 
 A unit under explicit Retreat whose flee walk is refused strikes a hostile at reach when the in-position gate passes, instead of fleeing (Medium: composed from listings; the gate tests facing and reach, AI-865; the stand-down of Move state 1 belongs to the Wimpy case, AI-929). — AI-798
 
+A strike lands on a target between tiles when, at impact, the gap of the two current fine points gives d <= reach, equality included (reach r: `E` up to 256r+191 sub-cell steps (`E`: the larger axis difference of the centres minus `(sA + sT) * 128 - 256`; the centre gap for two actors of side 1)). — AI-997
+
 The computer mage's Heal candidate list is built with no identity test, so it can hold the caster (Medium); at full health the caster is never the pick. — AI-800
 
 ## Scan radii, defender ranking, group ties, retreat detection (first game)
@@ -529,6 +531,8 @@ The defender and the invisibility test measure distance edge to edge in sub-cell
 Group target ties keep the first scanned candidate of equal cost, scanning members then candidates head to tail (High; the list order and the second scorer's cost function are Medium). — AI-814
 
 The retreat check passes the wounded unit as decider; an invisible enemy stays a candidate when any groupmate's See-invisible byte is at least that distance. — AI-815. The filter `R0021` stores list-node words through its list argument (read as candidate links, Medium), has no order-word store in its own instructions, and calls `R0036` and `R1355`. — AI-849
+
+An invisible unit that starts a swing loses its invisibility: the swing start (on the path where the target test at `+0x74` fails or `R0408` or `R0442` returns zero (otherwise the cast admission, which does the same unless the target is the caster)) sets the counter of each id-15 effect (effect id 15, read as invisibility, Medium) to 1 and the next update's effect tick clears bit `0x8000`, so the filter above sees it from then on. — AI-998
 
 No withdrawal-specific automatic Teleport branch was found in the decoded retreat tail and caster routines (Medium; undecoded callees and nine immediate sites are named in the claim). The cast table has a Teleport arm for id 26 (MAGIC-238) reached by the ordinary pick, and this negative says nothing about that path. — AI-816
 

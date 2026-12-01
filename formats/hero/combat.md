@@ -43,6 +43,8 @@ result = max(sum, 0) ; the melee strike subtracts it from target+0x94
 side effect: target+0x40 = the attacker, target+0x48 = A.elemKind when the attacker is a mage
 ```
 
+`target.defence` and `target.absorption` are signed 16-bit words. A script store of 32768 to 65535 reads negative; a negative absorption raises the physical damage before the floor at 0 (`AI-999`).
+
 With a null attacker the resolver skips Bless and Curse, the auto-hit bit, the flat absorption
 and the attribution tail (no store to `target+0x40` or `+0x48`), and still rolls and returns the
 damage; a null attack record returns 0 (`HERO-205`). The effect-bit test `(1 << n) & actor+0x144`
@@ -168,6 +170,10 @@ an order also requires the actor to be FACING the target before state 3 is enter
 out of reach -> a move-to-actor order and state 1; the strike sub-phases run only in state 3
 ```
 
+At impact `dx`, `dy` are differences of the current fine points (cell byte times 256 plus the sub-cell byte, as
+the step writes them, High / Medium), so a target between tiles is measured at the cell and sub-cell bytes of its Position record; the test `reach >= d` lands the
+blow on equality, and reach r admits `E` up to 256r+191 sub-cell steps (`E`: the larger axis difference of the centres minus `(sA + sT) * 128 - 256`; the centre gap for two actors of side 1) (`AI-997`).
+
 **State 1 and state 3 are mutually exclusive, and a crossing tick cancels the attack-cycle's
 own phase rather than freezing it.** The order machine's own crossing arm forces
 `actor+0x54 = 1` unconditionally while a cell boundary is being crossed and clears it to `0`
@@ -186,7 +192,10 @@ state-1/progress-3 (crossing) records exist, and every one carries `actor+0x6c =
 contains no example of a crossing actor carrying a live countdown (`HERO-CROSSHOLD-146`).
 
 The start routine itself does **not** reject out-of-reach targets: it computes distance for
-extra delay. Application rechecks reach (`HERO-CADENCE-115` as amended, `UNIT-STRUCTREACH-063`). The
+extra delay. When the attacker is invisible it also sets the counter `+0x42` of each of its
+id-15 effects (effect id 15, read as invisibility, Medium) to 1, so the next update's effect tick ends the invisibility before the impact; the cast
+admission does the same unless the target is the caster; the actor tick calls the swing start itself on the path where the target test at `+0x74` fails or `R0408` or `R0442` returns zero (`AI-998`).
+Application rechecks reach (`HERO-CADENCE-115` as amended, `UNIT-STRUCTREACH-063`). The
 Building branch reads only combat bytes `+0x13/+0x14`, with a positive-spread gate and flat
 subtraction 5; ordinary physical `+0x0e/+0x0f` is ignored. A physical Building hit writes the
 word HP without clamping, unlike the direct-effect Building consumer, which clamps at zero.
@@ -214,7 +223,7 @@ death, from the killing blow to the freed id  (HERO-DEATH-026 amended, SESS-TICK
   can also replace owned actors' HP with -50 (MISSION-DEFEAT-045).
 
   A. vt+0x18, R0037, once per SUB-TICK
-  tick 0        health <= 0 : defence halved, cast interrupted,
+  tick 0        health <= 0 : defence halved toward zero (AI-1000), cast interrupted,
                               countdown actor+0x6c = dyingTime - 1
                               the corpse STILL OCCUPIES ITS CELLS
   while > 0     countdown -= 1                       decremented ONLY while positive
@@ -241,6 +250,15 @@ death, from the killing blow to the freed id  (HERO-DEATH-026 amended, SESS-TICK
   below -600    stage 5: the runtime id's bitmap bit is freed, actor+0x4 = 0,
                 health = -10001; below -10000 the routine returns at once
   a Player's primary hero is set to -50 by its teardown and enters at stage 4
+  primary hero (AI-1001): for a Human or Humanoid hero (class not read, Medium)
+  countdown = its Humans row's dyingTime - 1, for a Unit-class hero its Units row's;
+  starts at stage 1 with the health the killing blow and the effect tick of that
+  update left; the defeat reporter sets -50 within one full tick of stage 1 when
+  the Player's gates hold (+0x3d nonzero, +0x28 zero, latch below 2, stepping) and
+  the hero is in the ownership index (Medium); the teardown then follows the
+  countdown; the machine writes stages 2, 3 and 4 in one call, so the body holds
+  stage 4 at once; stage 5 after 1098..1101 more full ticks (Medium), while the
+  simulation steps
 
   so a ground unit felled to -h, 1 <= h <= 9, and left alone:
     >= dyingTime-1 sub-ticks   ~437 ms   the countdown, then it pins
@@ -279,7 +297,8 @@ held for the whole mission at corpse stage 1 (`HERO-ZERO-070`). Flying classes c
 their arm forcing −1000 regardless. And the first tick's
 effects are **reversible**: a heal that carries health back above 0 clears the corpse stage,
 doubles the halved defence and floors health at 1, so a corpse inside the window is a live actor
-with non-positive health (`HERO-REVIVE-068`). −10 is written at three sites, all in
+with non-positive health (`HERO-REVIVE-068`). The halving truncates toward zero, so −5 becomes −2
+and −1 becomes 0, and the doubling at `L04410` returns each odd defence 1 nearer zero at its store; `vt+0x50` follows (Medium) (`AI-1000`). −10 is written at three sites, all in
 `R0246` — the damage numeral, the experience/retaliation call, and the death arm's own
 guard — and it is one line, not three rules.
 
