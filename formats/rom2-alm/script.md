@@ -570,7 +570,7 @@ No accepted-index domain follows from these DWORD accesses.
 | 30 | Iterates U+0x20; matching u16+0x0c==p0 gets u16+0x42=low16(p1) | Final effect below (Medium; R2-ENGINE-1749) |
 | 32 | Iterates G and calls EN L2.04906 | Final effect below (R2-ENGINE-1743) |
 | 33 | L2.01848 on each member of G | Final effect below (R2-ENGINE-1450, R2-ENGINE-1744) |
-| 34 | p0 6, 15, 16 store low16 p1 at U+0x94, +0xbe, +0xc0; other p0 store nothing; notify L2.07789 | Final effect below (Medium; R2-ENGINE-1450, R2-ENGINE-1749) |
+| 34 | p0 6, 15, 16 store low16 p1 at U+0x94, +0xbe, +0xc0; other p0 store nothing; notify L2.07789 | Final effect below (Medium; R2-ENGINE-1450, R2-ENGINE-1749); the hit resolver reads the defence and absorption words as signed words (R2-ENGINE-2212) |
 | 38 | I extraction per iterated terrain unit, optional virtual slot+4(1), refresh call | Final effect below (R2-ENGINE-1747) |
 
 The delegated action table is a wrapper contract in both roots, with EN
@@ -602,7 +602,7 @@ states what the action does in the game; a row that rests on an unread helper ca
 | 30 | 3 | Sets duration p1 on U's effects of spell p0 (Medium) | R2-ENGINE-1749 |
 | 17 | 2 | Puts U back on the map at the cell its stored position gives (Medium, unread getters), else within 3 cells (Medium, unread free-cell test); re-adds it to the registry and clears bit 0x08 | R2-ENGINE-1744 |
 | 18 | 2 | Takes U off the map (Medium) and puts V within 3 cells of U's cell (Medium, unread free-cell test) | R2-ENGINE-1744 |
-| 34 | 1 | Stores p1 as U's health, defence or absorption for p0 6, 15 or 16 (Medium) | R2-ENGINE-1749 |
+| 34 | 1 | Stores p1 as U's health, defence or absorption for p0 6, 15 or 16 (Medium; the hit resolver reads defence and absorption as signed words, R2-ENGINE-2212) | R2-ENGINE-1749, R2-ENGINE-2212 |
 
 With Mind 30 the spell power of actions 21 and 24 equals the power word for 1
 to 255, is clamped to 255 above, and is 0 for a word of 32768 or more (Medium).

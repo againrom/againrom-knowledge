@@ -22,6 +22,156 @@ table of `data.bin`, not a stored byte layout.
 `allods2.exe` and censuses of the installed ROM2 maps, scripts, text and sprite files. They describe
 what the load reads and which ROM1 grammars still parse, not a new stored byte layout.
 
+## ROM2 strike reach, invisibility on attack, script defence, first-fall halving and hero corpse (EXP-2231)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2210 | The unit strike measures a mid-step target at its fine coordinate (256 x cell + fine byte); the blow goes on when range >= distance (jge). | High / Medium | ● active | [EXP-2231](../experiments/EXP-2231-rom2-combat-open/) |
+| R2-ENGINE-2211 | The strike check sets the attacker's own Invisibility to duration 1 after range admission and strike init; the timer ends it at the next actor step, before the blow and its reach test (Medium). A cast at another unit does the same. | High / Medium | ● active | [EXP-2231](../experiments/EXP-2231-rom2-combat-open/) |
+| R2-ENGINE-2212 | Script-stored defence +0xbe and absorption +0xc0 are read signed (movsx) by the hit resolver, which does not clamp them: hit when attack + r > defence; negative absorption adds damage, skipped with no attacker; result floored at 0. | High / Medium | ● active | [EXP-2231](../experiments/EXP-2231-rom2-combat-open/) |
+| R2-ENGINE-2213 | First fall halves signed defence +0xbe toward zero (-5 to -2, -1 to 0, 5 to 2) once per fall: byte +0x13c gates it; a heal from health <= 0 to above 0 clears the byte and doubles the word, so odd values lose 1. | High / Medium | ● active | [EXP-2231](../experiments/EXP-2231-rom2-combat-open/) |
+| R2-ENGINE-2214 | The main character's corpse enters ageing at -50 in EN and RU (High) and the RU server (Medium), kind 4 at once; if its class is 0x21..0x24 (Medium) it loses 1 on even counters to -61 and holds kind 4. | High / Medium | ● active | [EXP-2231](../experiments/EXP-2231-rom2-combat-open/) |
+
+### R2-ENGINE-2210
+
+**The position the impact measures.** The unit strike RU `L2.02313` / EN `L2.05142` (R2-ENGINE-1605, R2-ENGINE-1106) measures attacker A and target T with the distance RU `L2.02339` / EN `L2.06211`. Its coordinates come from the getters RU `L2.03515`, `L2.03516` / EN `L2.04912`, `L2.04913` (R2-ENGINE-810): for the position object at unit `+0x10`, x = 256 x byte `+0` + byte `+4` + 128 x (s - 1), and y the same with bytes `+1` and `+5`, where s is the byte virtual `+0x1c` returns (committed EXP-2152 `ru-actor-x.lst`, `ru-actor-y.lst`; readers `L2.02411`, `L2.02412` in `ru-position-x.lst`, `ru-position-y.lst`). The step advance RU `L2.02876` reads the position through the same two readers (`L2.10469`, `L2.10470`), adds the signed vector bytes of block `+0xb0` and `+0xb1`, and stores the sums through `L2.02120` (call at `L2.10471` when a cell byte changes, at `L2.10472` otherwise; committed EXP-2217 `ru-advance-L2.02876.txt`). `L2.02120` stores byte `+0` = x >> 8, byte `+1` = y >> 8, byte `+4` = the low byte of x, byte `+5` = the low byte of y and word `+2` = (byte `+1` << 8) + byte `+0` (committed EXP-2154 `ru-aim-cell.lst`, `L2.10473` to `L2.10474`). The EN setter `L2.06920`, which the EN advance calls (R2-ENGINE-1760), makes the same five stores (committed EXP-2105 `en-position.txt`, `L2.10475` to `L2.10476`). So a target between two cells is measured at its fine coordinate, the point the last advance stored; its cell byte changes at the advance R2-ENGINE-1760 gives. Neither the step's origin cell nor its destination cell nor the packed cell word `+2` enters the impact distance.
+
+**The comparison.** With E = max(|xA - xT|, |yA - yT|) - ((sA + sB) x 128 - 256), the distance is 1 when E is at most 0x180 (`cmp d[ebp-4],0x180` / `jg L2.10477` at RU `L2.10478`), else (E + 0x40) >> 8 (`L2.10479`, `L2.10480`), returned as a word. The strike loads range byte `+0x12c` of A (RU `L2.10481`, EN `L2.10482`) into esi, sign-extends the distance into edx (RU `L2.10483`, EN `L2.10484`) and tests `cmp esi,edx` then `jge` to the next test (RU `L2.10485`, `L2.10486` to `L2.10487`; EN `L2.10488`, `L2.10489` to `L2.10490`); otherwise it jumps to the exit (RU `L2.10491` to `L2.10492`; EN `L2.10493` to `L2.10494`). The blow goes on when the range is at least the distance; only a distance strictly above the range refuses it. Derived over every axis difference 0..65535 (`derived/tables/q1-reach.tsv`): for sA + sB = 2 a range r of 1 or more admits an axis difference up to 256r + 191 (r = 1: 447, 1.746 cells; r = 2: 703), and range 0 admits none. Two units at rest at cell centres (fine bytes 0x80) are at a multiple of 256, so for them the distance is the cell distance.
+
+**Confidence.** High for the read bodies in both roots: the strike's compare and jumps, the distance (RU and EN equal after masking, EXP-2152 `mask/application-distance.tsv`), the getters (R2-ENGINE-810), the RU advance's reads and setter calls, and both setters. Medium: the size bytes of virtual `+0x1c` are unread for every class, so the offsets of a unit whose size byte is not 1 are not given (the table rows for size sums 3..6 are arithmetic only); writers of the position object other than the advance are not censused (R2-ENGINE-1137), so that nothing else moves the fine bytes during a step is Medium; the EN advance store path rests on R2-ENGINE-1760.
+
+**Unknown.** The size byte per unit class, and whether the fine bytes change outside the advance. A run of the original settles the reach: order a unit with range byte 1 to attack a walking target, break at RU `L2.10485`, and record esi, edx and the position bytes `+0`, `+1`, `+4`, `+5` of both units at each blow and each refusal.
+
+**Amends.** R2-ENGINE-1137: "RU writer L2.02120 stores cell bytes +0 and +1 from its two arguments" is narrowed: it stores the high bytes of its arguments there and their low bytes in the fine bytes `+4` and `+5`. R2-ENGINE-1605: of the helpers it leaves unread, the position getters and the absolute helper are read (R2-ENGINE-810, R2-ENGINE-1106); the size virtual `+0x1c` stays unread.
+
+**Evidence.** `experiments/EXP-2231-rom2-combat-open/evidence/derive_combat.py`, `derived/tables/q1-reach.tsv`, `regen.sh`, `older-claims.tsv`; `experiments/EXP-2152-rom2-order-machine-4/evidence/generated/win/ru-unit-blow.lst`, `en-unit-blow.lst`, `ru-application-distance.lst`, `en-application-distance.lst`, `ru-actor-x.lst`, `ru-actor-y.lst`, `ru-position-x.lst`, `ru-position-y.lst`, `generated/mask/application-distance.tsv`; `experiments/EXP-2217-rom2-routes/evidence/native/pass8/listings/ru-advance-L2.02876.txt`; `experiments/EXP-2154-rom2-staff-sight/evidence/generated/win/ru-aim-cell.lst`; `experiments/EXP-2105-rom2-spell22-raise/out/listings/en-position.txt`.
+
+### R2-ENGINE-2211
+
+**What the strike check does to Invisibility.** The strike check RU `L2.06348` / EN `L2.08470` (unit A, target T, &term; R2-ENGINE-1763, R2-ENGINE-1206) tests T, T `+0x14`, A, A `+0x14` and A's health above 0, stores d = `L2.02339`(A, T) at `[ebp-4]`, then calls the mask test `L2.00042`(12) on A (RU `L2.02097`, EN `L2.10495` to `L2.04640`). When A's word `+0x144` has bit 0x1000, it walks A's effect list at `+0x20` and stores word `+0x42` = 1 in every effect whose id word `+0xc` is 0xc (Invisibility; RU `L2.10496`, EN `L2.10497`). Only then does it set the term and call `L2.06820`(A, T). It never compares d with the range, and it does not touch T's effects (committed EXP-2152 `ru-strike-check.lst`; RU and EN equal after masking, `mask/strike-check.tsv`, 77 of 77).
+
+**When it runs.** The strike check has one direct caller per root: RU `L2.10498` in the actor step `L2.00028`, and EN `L2.10499` in `L2.00263`. It has no dword reference (pass 2). The call sits in the substate-0 arm of states 3, 13 and 14. That arm first moves state 3 to state 13 for a unit whose weapon has a Spell and which passes the mage predicate, and that unit takes the cast routine instead (R2-ENGINE-1144). R2-ENGINE-1763 gives the order within step s:
+
+1. The executor (call `L2.01569`) runs prepared 5.
+2. Its range test `L2.01574` admits the target.
+3. The strike init `L2.02407` sets state 3.
+4. The substate-0 arm of the same step sets the charge and calls the strike check.
+
+Prepared 2 calls the strike init with no range test. Out of range, the executor sets the approach (state 1) and no strike check runs.
+
+**When the effect ends.** The actor step walks the unit's effect list and calls slot `+0x38` of each effect (RU `L2.10500` to `L2.10501`, call at `L2.10502`). This walk comes before the executor call `L2.01569` (committed EXP-2065 `ru-unit-step.txt`). That slot is the effect timer RU `L2.00482` (R2-ENGINE-054, R2-ENGINE-811, R2-ENGINE-786). It runs only when `L2.03774` finds a bit of effect byte `+0x3d` in data byte `L2.01906` or `L2.01908`. A duration above 0x2580 never counts down. Any other duration is decremented. At 0 or below, the timer calls the end slot `+0x44` (unless byte `+0x3d` has a bit of `L2.01908`) and clears bit 1 << id in `+0x144` (`L2.10503` to `L2.10504`; committed EXP-2057 `ru-effect-core.txt`). Duration 1 therefore ends Invisibility at the walk of step s + 1, and bit 0x1000 clears. The blow comes at step s + c with c >= 1 (R2-ENGINE-2193 gives c = 1, the blow on step s + 1). It comes in the substate-5 arm (`L2.10464`), after the walk of that step. So, on the order composed above (Medium), the blow and its reach test (R2-ENGINE-2210) find the attacker's id-12 Invisibility effect already ended; a set bit 0x1000 without an id-12 effect in the list is not shown to clear. Invisibility also ends when the blow is later refused at the reach test, or when the substate-5 test converts the strike to a cast.
+
+**The cast-routine twin.** In the cast routine RU `L2.00027` / EN `L2.03854` (R2-ENGINE-1138), after the aim-cell store (`L2.02120` call at RU `L2.10505`), the routine compares the target with the caster (`cmp eax,d[ebp+8]` / `je L2.10506` at RU `L2.10507`, EN `L2.10508`). When they differ, the same test and walk run on the caster (RU `L2.02098` and `L2.10509`; EN `L2.10510` and `L2.10511`; committed EXP-2069 `ru-cast-routine.txt`, `en-cast-routine.txt`). A cast at another unit ends the caster's Invisibility at its next actor step. A cast at the caster itself keeps it. The actor step calls the cast routine at RU `L2.00029` and `L2.00030`.
+
+**Census.** Per client root, the mask-test helpers RU `L2.00042`, `L2.00043` / EN `L2.04640`, `L2.04641` have six direct calls in three routines (pass 2). Id 12 appears only at the two sites above; the resolver tests ids 20 and 28 (R2-ENGINE-454). The helpers have no dword reference. Among mov instructions to displacement `0x42` with an operand naming 0xc in the eight preceding instructions, the only stores of 1 are these two per client root (pass 3: 46 blocks in each root). No `and` with 0xefff, 0xffffefff, 0xffef or 0xef and no `or` with 0x1000 addresses `+0x142..+0x145` directly (pass 1: 11 and-mask hits EN, 12 RU, 11 server; or-hits 0, 0, 4). The and-mask hits are register and stack operand forms (for example RU `L2.10512 and dh,0xef`, `L2.10513 and al,0xef`), and the 4 server `or ...,0x1000` hits (`L2.10514`, `L2.10515`, `L2.10516`, `L2.10517`) are not classified. In the RU server the same branch stands in two prologues (pass 3, pass 4):
+
+- `L2.10518`, with null tests, health test, distance `L2.10519`, mask test `L2.10520`(12) and the store at `L2.10521`. Its one direct caller is `L2.10522` in `R2.0154`.
+- `L2.10523`, with the store at `L2.10524`. It is called twice from `R2.0154` (`L2.10525`, `L2.10526`).
+
+This is the client's shape: the actor step calls the strike check once and the cast routine twice.
+
+**Confidence.** High for the read bodies in both client roots: the strike-check branch, its single caller, the cast-routine branch with its caster test. High in RU for the effect walk before the executor and the timer body; the EN actor step equals the RU one after masking (R2-ENGINE-1763), and the EN timer `L2.00483` rests on R2-ENGINE-811. Medium:
+- The step order composes R2-ENGINE-1763's table. Its premises are that nothing skips the effect walk in step s + 1, and that no other writer sets the duration. A further premise is that an Invisibility effect passes the timer's entry test. The flag byte `+0x3d` of that effect is unread here, and the mask values rest on R2-ENGINE-1165 (Medium); a timed Invisibility that expires at all must pass this test.
+- The census is bounded by the scans named (direct calls, dword references, the context scan). A store reached through another register pattern, or an indirect call of the helpers, is not excluded.
+- The server bodies are read only up to the store. The server's caster test, timer and actor-step order are unread.
+
+**Unknown.** Whether the server ends Invisibility on the same step as the client, and in which step a hostile target filter (R2-ENGINE-1879) first sees the attacker again. A run of the original settles it. Give a unit Invisibility, order it to attack an adjacent unit, and break at RU `L2.10496`, `L2.00482` and `L2.02315`. Log the session tick of each break and word `+0x144` of the attacker.
+
+**Amends.** R2-ENGINE-1763: its description of the strike check omits the id-12 branch, which sets the unit's Invisibility duration to 1 before the term. R2-ENGINE-454: the id-12 mask-test sites `L2.02097` and `L2.02098` are read: each ends the acting unit's Invisibility at its next actor step.
+
+**Evidence.** `experiments/EXP-2231-rom2-combat-open/evidence/native/q2-pass1/`, `native/q2-pass2/`, `native/q2-pass3/`, `native/q2-pass4/` (plans in `evidence/plans/`), `older-claims.tsv`; `experiments/EXP-2152-rom2-order-machine-4/evidence/generated/win/ru-strike-check.lst`, `en-strike-check.lst`, `generated/mask/strike-check.tsv`; `experiments/EXP-2065-rom2-structure-actions/out/listings/ru-unit-step.txt`; `experiments/EXP-2057-rom2-spell-rules/out/listings/ru-effect-core.txt`; `experiments/EXP-2069-rom2-order-machine/evidence/measured/listings/ru-cast-routine.txt`, `en-cast-routine.txt`; `experiments/EXP-2106-rom2-stone-curse/out/listings/ru-mask-test.txt` (the mask-test helper `L2.00042`).
+
+### R2-ENGINE-2212
+
+**What a script stores.** Action 34 with `p0` 15 or 16 stores `low16(p1)` as the word `+0xbe` (defence) or `+0xc0` (absorption) of unit U (R2-ENGINE-1749, R2-ENGINE-1450). The stored word is the low 16 bits of the parameter, with no range test, so a `p1` of 0x8000 to 0xffff (or a negative `p1`) leaves a word whose sign bit is set. In the EXP-2202 census of the installed EN and RU scenario maps (147 EN nodes, 147 RU nodes and 2 RU loose rows; operation-34 nodes with an immediate `p0`), the one action-34 node (map 74, node 21) has `p0` = 6, health, in both roots (R2-ENGINE-1749; committed EXP-2202 `census/target-nodes.tsv`). No installed scenario map stores defence or absorption in that census. Scripts in saves, maps not installed, and a `p0` not given as an immediate are not covered.
+
+**How the hit resolver reads defence.** The physical hit resolver RU `L2.00101` / EN `L2.04116` (R2-ENGINE-477, R2-ENGINE-478) draws r = U[0,200] - 100 (`R2.0021`(0xc8), `sub eax,0x64` at RU `L2.10527`). It adds r to the attack value, then loads the defence with `movsx eax,w[edx+0xbe]` (RU `L2.10528`, EN `L2.10529`). The comparison is signed: `cmp ecx,d[ebp-0x10]` / `jg` (RU `L2.06369`, `L2.10530`; EN `L2.06370`, `L2.10531`). The blow hits when attack + r > defence. Otherwise it hits when the attacker pointer is non-null and has flag 0x10 in byte `+0x4c`, or when r >= 90. Otherwise the part is 0 (the local `[ebp-0x1c]` starts at 0, RU `L2.06381`). Nothing between the load and the compare clamps the word. A negative defence d therefore makes every blow with attack - 100 > d a hit.
+
+**How it reads absorption.** With the part v = `[ebp-0x1c]` above 0 (`jle` past the block otherwise, RU `L2.10532`, `L2.10533`), and only when the attacker pointer `[ebp+0xc]` is non-null and its flag 0x10 is clear (RU `L2.10534` to `L2.10535`), the resolver subtracts `movsx eax,w[edx+0xc0]` (RU `L2.10536`, `L2.10537`; EN `L2.10538`, `L2.10539`). It then floors the part at 0 (`jge L2.10540` / `mov d[ebp-0x1c],0`, RU `L2.10541` to `L2.10542`; EN `L2.10543`, `L2.10544`). Only after that comes the percentage cut by byte `+0xce` + attack type (R2-ENGINE-478). A negative absorption -k raises a positive part by k before the cut. An absorption at or above the part leaves 0. A hit whose attacker pointer is null is not reduced at all. No instruction in the resolver bounds the word to a range.
+
+**Confidence.** High for the reads, the signed compare, the absorption conditions and the floor in RU. In EN the same instructions stand at the addresses given (committed EXP-2060 `en-strike-and-resolver.txt`). Medium for the effect of a script write, which composes R2-ENGINE-1749 (Medium, no body read for action 34 beyond the wrapper reads of R2-ENGINE-1450). Medium for "nothing else clamps": this covers the resolver only. Other readers of `+0xbe` and `+0xc0`, and other writers that might rewrite the words after a script store, are not censused here.
+
+**Unknown.** Whether an editor or the script loader bounds `p1` before action 34. Which other routines read the two words. A run of the original settles the hit test. Load a map whose script runs action 34 with `p0` 15 and `p1` 0xfff6 (defence -10) on a target. Break at RU `L2.06369` and log ecx and `[ebp-0x10]` for each blow. Do the same with `p0` 16 at `L2.10537`.
+
+**Amends.** R2-ENGINE-478: the absorption step is skipped for a null attacker as well as for flag 0x10, and it applies only to a part above 0. R2-ENGINE-1749: the stored words are read as signed by the resolver.
+
+**Evidence.** `experiments/EXP-2060-rom2-physical-combat/out/listings/ru-resolver.txt`, `en-strike-and-resolver.txt`; `experiments/EXP-2202-rom2-script-actions/evidence/census/target-nodes.tsv`; `experiments/EXP-2231-rom2-combat-open/older-claims.tsv`.
+
+### R2-ENGINE-2213
+
+**The halving.** In the actor step RU `L2.00028` / EN `L2.00263`, a unit whose health word `+0x94` is at most 0 gets order `+0x50` and state `+0x54` set to 0. It then reaches the first-fall test (R2-ENGINE-1943): `mov al,b[edx+0x13c]`, `test eax,eax`, `jne L2.10545` (RU `L2.10546` to `L2.10547`). With the byte at 0, the step stores byte `+0x13c` = 1 (RU `L2.10548`, EN `L2.10549`) and calls `L2.01843`. It then stores `movsx eax,w[+0xbe]`, `cdq`, `sub eax,edx`, `sar eax,1`, `mov w[+0xbe],ax` (RU `L2.10550` to `L2.10551`, EN `L2.10552` to `L2.10553`), and loads byte `+0x6c` from virtual `+0x74` minus 1. `cdq` gives edx = -1 for a negative word, so the subtraction adds 1 before the arithmetic shift. The stored defence is d / 2 rounded toward zero. Derived over all 65536 signed words (`derived/tables/q4-halve.tsv`): every result equals trunc(d / 2), and 16384 differ from floor(d / 2). For example -5 becomes -2, -3 becomes -1, -1 becomes 0, 5 becomes 2, and -32768 becomes -16384. The span RU `L2.02586..L2.10554` and EN `L2.08326..L2.10555` is equal after masking (41 of 41 instructions; `derived/tables/q4-fall-spans.tsv`). The RU server makes the same stores after its first-fall store `L2.10556` in `R2.0154` (`L2.10557` to `L2.10558`, the unit in `[ebp-0xf0]`; pass 2).
+
+**What gates it and what resets the gate.** Any nonzero byte `+0x13c` skips the halving. The pass-1 store census of displacements `0x139..0x13c` lists 21 rows in RU, 21 in EN and 23 in the server.
+
+The RU byte stores, by value:
+
+- 1: the first fall, the halving site above.
+- 2 to 5: the corpse ageing `L2.02525` (R2-ENGINE-1765).
+- 5: `L2.10559` in `L2.06030` and `L2.10560` in `L2.00034`.
+- A register value: the copy method `L2.00106` (R2-ENGINE-1943).
+- 0: `L2.08961` (in `L2.01794`), the record builders `L2.01819` and `L2.01833`, and `L2.10561` in the revival routine `L2.01780`.
+
+The nine dword rows are unclassified. Pass 2 read the revival routine RU `L2.01780` / EN `L2.08828` (46 of 46 instructions equal after masking). In order, it:
+
+1. ORs `+0x150` with 0x4011 and calls `L2.04389` on the position object.
+2. Stores byte `+0x13c` = 0, `+0x58` = 0 and byte `+0x136` = 1.
+3. Doubles the defence word with `mov dx,w[+0xbe]`, `shl dx,1`, `mov w[+0xbe],dx` (RU `L2.10562` to `L2.10563`, EN `L2.10564` to `L2.10565`), a 16-bit shift.
+4. Calls slot `+0x58` and sets health to max(health, 1).
+5. Calls `L2.02636`.
+
+The revival routine has two direct callers per root (pass 2). One is RU `L2.10566` in `L2.01779` (EN `L2.10567` in `L2.08826`); R2-ENGINE-406 describes `L2.01779` as the reuse routine at mission entry. The other is RU `L2.10568` in the health-add routine `L2.02360` (EN `L2.10569` in `L2.06847`; pass 3, 47 of 47 equal). The health-add routine records whether health was at most 0, adds its argument to health as a 16-bit word and caps the sum at word `+0x96`. It calls the revival routine only when health was at most 0 before and is above 0 after (`setle` at RU `L2.10570`, `jle L2.10571` at `L2.10572`).
+
+**What follows.** The halving runs once per fall, and every revival re-arms it. One fall and one revival return an even d. They move an odd d one step toward zero: 5 to 2 to 4, -5 to -2 to -4, and -1 to 0 to 0 (`q4-halve.tsv`, column `after_revival`; 32768 words each way). Repeated fall and revival never grow the magnitude.
+
+**Confidence.** High for the halving arithmetic, its gate, the revival routine and the health-add condition, read in both client roots and equal after masking. High for the server halving instructions. Medium:
+- The census of `+0x13c` stores is a linear sweep by displacement. The nine dword rows and register stores to other displacements are not classified.
+- The census lists other zero stores (RU `L2.08961`, `L2.01819`, `L2.01833` and four dword rows `L2.10573`, `L2.10574`, `L2.10575`, `L2.10576`) that are not classified. Whether any runs on a live unit between a fall and its next fall is not excluded. The revival is the one reset read to run on a live unit.
+- The revival callers in the reuse routine, and the slot `+0x58` and `L2.02636` bodies, are unread.
+- A heal that lifts health above 0 after damage but before the unit's next actor step doubles a defence that was never halved. This order is composed, not observed. For d >= 16384 or d <= -16385 the 16-bit doubling wraps (32768 words; `q4-halve.tsv`).
+
+**Unknown.** Whether a script or effect changes defence between the fall and the revival in shipped play, and whether the heal-before-step order occurs. A run of the original settles both. Give a unit defence -5 (action 34, `p0` 15, `p1` 0xfffb), knock it to 0 health, then heal it. Break at RU `L2.10551` and `L2.10563` and log word `+0xbe` before and after each store.
+
+**Amends.** R2-ENGINE-1943: "halves word `+0xbe`" is a signed halving rounded toward zero, and the gate byte is cleared by the revival routine, which doubles the word again.
+
+**Evidence.** `experiments/EXP-2231-rom2-combat-open/evidence/native/q4-pass1/`, `native/q4-pass2/`, `native/q4-pass3/` (plans in `evidence/plans/`), `derive_combat.py`, `derived/tables/q4-halve.tsv`, `derived/tables/q4-fall-spans.tsv`, `regen.sh`; `experiments/EXP-2065-rom2-structure-actions/out/listings/ru-unit-step.txt`, `en-unit-step.txt`.
+
+### R2-ENGINE-2214
+
+**Starting health.** The death routine is RU `L2.01807` / EN `L2.01806` / RU server `L2.10577`. For the unit whose owner `+0x14` has `+0x38` equal to that unit (the owner's main character), it stores health `+0x94` = -50 (RU `L2.04386`, R2-ENGINE-776; EN, R2-ENGINE-1864; server `L2.10578`, see Confidence). The store comes before the routine's last call, the corpse ageing (RU `L2.04384`; server `L2.10579` in `L2.10577`, pass 1). It does not test health, so it replaces the -1000 the actor step stores for byte `+0x4a` above 1 (R2-ENGINE-1790), the -10000 of a `+0x148` unit (R2-ENGINE-776) and any overkill. Every main-character corpse in EN and RU enters its first ageing call at -50; for the RU server the same holds on the path read (Medium). The server store is the line `L2.10578 mov word ptr [ecx+0x94], 0xffce` (committed EXP-2211 `q1-dedicated-death.txt`).
+
+**Before the corpse: the fall countdown.** On the first actor step with health at or below 0, the unit gets kind byte `+0x13c` = 1 and byte `+0x6c` = virtual `+0x74` - 1 (R2-ENGINE-1790, R2-ENGINE-2213). For a Human (`L2.08522`) that virtual returns the value at index 23 of the unit's row, or the constant 8 (a countdown of 7). Each later actor step decrements a positive `+0x6c`. At 0, health at or below -10 sets state `+0x54` = 0x10 and calls the death routine. With health in -9..0 at count 0, the step changes nothing more. The unit stays fallen until its health reaches -10, or until a heal revives it (R2-ENGINE-2213). The countdown counts actor steps; the row value at index 23 is not read.
+
+**Corpse stages.** In the death call, the ageing body (R2-ENGINE-1765, R2-ENGINE-1825) gives a health of -50 kind 4 at once, because the tests are strict and -50 is below -40. Kinds 2 and 3 are stored and overwritten within that call, and one view message is sent (R2-ENGINE-776). The body lowers health by 1 when Session `+0` is even, so the call leaves -50 or -51. After the death, each world pass, every 16th session tick (Session `+4` mod 16 = 12, R2-ENGINE-778), calls the ageing body on each unit of `[[L2.01317]+0x7c]+0xc` (R2-ENGINE-776). Session `+0` advances by 1 per world pass (R2-ENGINE-1204), so health falls on every second call.
+
+For classes 0x21..0x24 (the hero bodies by R2-ENGINE-739), the decrement runs only while health is -60 or above. From -50, the eleventh decrement gives -61 and stops the loss. Counted from the death call, that is 19 to 22 world passes after the death, if no other caller ages the corpse (Medium); the counter's parity at the death call, and whether it advances before the first pass, select among the four.
+
+After that the body is held: RU and the RU server raise any health below -61 to -61, and EN has no such store but no decrement either. The -600 test never passes. The main character's corpse in EN and RU enters ageing at -50 and is kind 4 at once. If its class word is in 0x21..0x24 (Medium, R2-ENGINE-1825) it loses 1 health on even Session counters down to -61 and holds kind 4, never released by ageing. For another class it would reach kind 5 after 551 decrements.
+
+**The RU server body.** The server ageing `L2.10580` (pass 1, one window) has the RU client's tests and stores, in the same order:
+
+1. A return below -10000 (`cmp ecx,0xffffd8f0`).
+2. Class word `+0xe` in 0x21..0x24 with health below -61 stores -61 (`L2.10581`, `L2.10582`).
+3. The parity of `[[L2.09593]]` with the -60 limit for those classes (`L2.10583` to `L2.10584`).
+4. Kind 2, 3 and 4 below -10, -20 and -40, and below -600 kind 5 with health -10001 (`L2.10585` to `L2.10586`).
+
+It has three direct callers: the death routine (`L2.10579`), `L2.10587` in `L2.10588` and `L2.10589` in `L2.10590`. The two last are not identified here.
+
+**Confidence.** High for the server ageing body and its death-routine call. The -50 store and its order before the ageing call stand at R2-ENGINE-776 (RU) and R2-ENGINE-1864 (EN). The ageing tests stand at R2-ENGINE-1765 and R2-ENGINE-1825. Medium:
+- That the main character's class word is in 0x21..0x24 rests on R2-ENGINE-739 (Medium). For a main character of another class the corpse would reach kind 5 after 551 decrements.
+- The world-pass rate and counter step rest on R2-ENGINE-778 and R2-ENGINE-1204.
+- That the corpse is on the ageing list is unread.
+- The countdown value is unread.
+- No other writer of a corpse's health is censused. A later blow or spell that takes an EN body below -600 would give kind 5 (R2-ENGINE-1825).
+- The server callers `L2.10588` and `L2.10590` are not classified.
+- Medium for the server: the store `L2.10578` (committed EXP-2211 `q1-dedicated-death.txt`) lies before the ageing call `L2.10579` in address order only; the path between them, the server modes (R2-ENGINE-1864 leaves `L2.08818..L2.08819` and `L2.08820..L2.08821` unread) and the identity of `[[L2.09593]]` (the parity read at `L2.10583`) with the Session counter are unread.
+- The 19 to 22 window counts world-pass calls only. A third direct caller of the ageing routine (RU `L2.02521`, EN `L2.08479`, R2-ENGINE-1765) runs it outside the world pass and was not read for a corpse. Each extra call on an even counter takes 1 more health.
+
+**Unknown.** The fall countdown of a Human in actor steps, and the exact world pass at which the corpse reaches -61. A run of the original settles both. Kill the main character in the RU client and break at RU `L2.10591` (return of virtual `+0x74`), `L2.04386` and `L2.02525`. Log Session `+0`, Session `+4`, health `+0x94` and kind `+0x13c` at each ageing call until health holds at -61 for four calls.
+
+**Amends.** R2-ENGINE-1825: the RU server holds the same -61 clamp, limit and stages. For the owner's `+0x38` unit, the -50 of the death routine precedes the first ageing call (High in EN and RU, Medium in the server), so the overkill route to kind 5 does not reach that call.
+
+**Evidence.** `experiments/EXP-2231-rom2-combat-open/evidence/native/q5-pass1/` (plan `evidence/plans/q5-pass1.json`), `native/q4-pass1/scans/ru-srv-q4-store13c.txt`, `older-claims.tsv`; `experiments/EXP-2211-rom2-mp-death-respawn/evidence/generated/q1-dedicated-death.txt` (server store line 43).
+
 ## ROM2 remembered attacker cell and area-defence member stores (EXP-2230)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -728,7 +878,7 @@ RU `L2.03520(a, b)` returns the AND of the low bytes of its two arguments (`ret 
 | R2-ENGINE-1940 | The session tick has four direct call sites per root, each loading its this from the tick global; no absolute reference to the tick, computed-address calls not excluded. High RU for the sites, Medium for no other caller and for EN. | High / Medium | ● active | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
 | R2-ENGINE-1941 | RU point apply L2.00034 (1,280 instructions read): for a target whose virtual +0x1c result 1 or less the cell object copies the target's position, for a larger result it is rebuilt (targets unread); three read tests compare cell words. | Medium | ● active (amended) | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
 | R2-ENGINE-1942 | Session list +0xbbec is touched at 9 sites per root (constructor, 4 appends, clear, 3 destructor); the record destructor is empty in RU; no site reads a record field. No reader found; Medium. | Medium | ● active | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
-| R2-ENGINE-1943 | Unit state +0x54 = 0x10: the only immediate stores in the decoded code are two per root, in the per-tick step and in death finish (two callers). 29 RU register stores and the copy method L2.00106 are unread; entry to 0x10 is Medium. | High / Medium | ● active | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
+| R2-ENGINE-1943 | Unit state +0x54 = 0x10: the only immediate stores in the decoded code are two per root, in the per-tick step and in death finish (two callers). 29 RU register stores and the copy method L2.00106 are unread; entry to 0x10 is Medium. | High / Medium | ● active (amended) | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
 | R2-ENGINE-1944 | Nine of ten RU/EN function pairs: the first 60-512 instructions are equal after normalisation; no window reaches a function end, callees and tables are normalised away; the cast router L2.01527 differs in EN. Admission: 20 sites per root. | High / Medium | ● active | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
 | R2-ENGINE-2000 | RU book getter L2.00040 returns the stored dword for an id below the count (signed compare, no lower bound), else 0; GetAt of the book array (R2-ENGINE-017); helpers L2.02978, L2.03514 read whole. EN unread. | High / Unknown | ● active | [EXP-2219](../experiments/EXP-2219-rom2-spells/RESULTS.md) |
 | R2-ENGINE-2001 | RU point apply L2.00034, 2,024 decoded instructions to its ret 0x10 at L2.07191 (not L2.09174..L2.09175): no operand names +0x134, +0x135 or +0x136, so no arm stores the wind-up, recovery or completion byte directly. | Medium | ● active | [EXP-2219](../experiments/EXP-2219-rom2-spells/RESULTS.md) |
@@ -812,6 +962,8 @@ So the only immediate stores of 0x10 to dword `+0x54` in the decoded code are tw
 **Unknown.** Command `+0x40`/`+0x44` writers: read the classes of the stores in `native/pass8/census.tsv` whose base is the command block; a run with a unit pinned at the threshold would show the flee.
 
 **Evidence.** `experiments/EXP-2216-rom2-targeting/evidence/native/pass5/census.tsv`, `native/pass6/census.tsv`, `native/pass7/listings/*state10-*`, `native/pass8/refs.tsv`, `native/pass9/listings/ru-death-caller-L2.04382.txt`, `en-death-caller-L2.04383.txt`.
+
+**Amended.** R2-ENGINE-2213 reads the first-pass store: "halves word `+0xbe`" is a signed halving rounded toward zero (`cdq`, `sub eax,edx`, `sar eax,1`), and the revival routine RU `L2.01780` / EN `L2.08828` clears byte `+0x13c` and doubles the word, so the halving recurs at every fall after a revival.
 
 ### R2-ENGINE-1944
 
@@ -1387,7 +1539,7 @@ The Darkness area (row 14, kind 5) pulses every 16 updates onto the first occupa
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-1824 | ROM2 pow (RU `L2.02322`, EN `L2.02353`) returns first^second, so the surcharge expression is trunc((1.5^(S/70) + 1) x S x 50), High; every price (8750 at S = 70) is Medium; a weapon prices its cast spell apart. | High / Medium | ● active | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
-| R2-ENGINE-1825 | ROM2 corpse stage tests are strict (kind 2, 3, 4, 5 below -10, -20, -40, -600); RU holds a class 0x21..0x24 body at -61 so ageing never gives it kind 5, while EN gives kind 5 to one below -600. | High / Medium | ● active | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
+| R2-ENGINE-1825 | ROM2 corpse stage tests are strict (kind 2, 3, 4, 5 below -10, -20, -40, -600); RU holds a class 0x21..0x24 body at -61 so ageing never gives it kind 5, while EN gives kind 5 to one below -600. | High / Medium | ● active (amended) | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 | R2-ENGINE-1826 | ROM2 RU: a mage's spell hit stores its Sphere (1..5) in victim byte +0x48 and the kill reads it as a spell id, offering the experience to award index 1 for Spheres 1 to 4 and 2 for Sphere 5 (skill names Unknown; credit in play Medium). | High / Medium | ● active | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 | R2-ENGINE-1827 | ROM2 RU local route: the trace stores cells to the local goal (none past 1000 steps), a step takes the first, and the list is cleared at each cell centre; unless the wait decision holds the unit, the next walk call searches again (Medium). | High / Medium | ● active (amended) | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 | R2-ENGINE-1828 | ROM2 RU death bag: +0x78, +0x74 (parameter 15 set), Human slots 1..12, then the rolled item; in the death body `L2.01807` the only gold passed to the sack is the rolled gold; a bag reporting 1024 or more merges nothing (Medium). | High / Medium | ● active | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
@@ -1447,6 +1599,8 @@ A class 0x21..0x24 body in RU reaches at most -61 after step 2 or 3, so step 5 n
 **Unknown.** Whether the released `+4` is the map entry, so whether kind 5 removes the body from view. A run of the EN original that kills a hero with one blow of more than 600 damage beyond its health and watches the body over 2 world passes settles it.
 
 **Amends.** R2-ENGINE-1765's "classes 0x21..0x24 stop at -61 (kind 4, kept)": in RU always by ageing; in EN only while the body's health is -600 or above at an ageing call.
+
+**Amended.** R2-ENGINE-2214 reads the RU server ageing `L2.10580`: it holds the same -61 clamp, the same decrement limit and the same strict stages. For the owner's `+0x38` unit, the death routine stores -50 before its ageing call (High in EN and RU; Medium for the server, whose path between the store and the call is unread), so an overkill blow or the -1000 of byte `+0x4a` does not reach that unit's first ageing call.
 
 ### R2-ENGINE-1826
 
@@ -1865,6 +2019,8 @@ At substate 5 count 0 the strike runs only when `[unit+0x74]` is unset or `L2.02
 **Amends.** R2-ENGINE-1262's "the order of the executor and the actor step within one tick is not read here": read for the strike.
 
 **Amended.** R2-ENGINE-2193 measures the smallest table charge (1, Units Sheep and MercenaryDruid90) and narrows the order-to-step-s Unknown for group members: the group pass stores prepared 5 before the actor step of the same session tick. The caller of the selector outside a group pass stays Unknown.
+
+**Amended.** R2-ENGINE-2211 reads the strike check's id-12 branch, which this card's description of the check omits: when the unit's word `+0x144` has bit 0x1000, the check sets the duration of the unit's Invisibility effect to 1, before the term; it does not compare the distance.
 
 ## ROM2 enchantment surcharge and corpse ageing by class
 
@@ -12472,7 +12628,7 @@ offsets, not as equal bytes.
 |---|---|---|---|---|
 | R2-ENGINE-452 | In RU, ROM2 Ice Missile (5) and Diamond Dust (16) take Fire Arrow's single-target projectile damage route with water and earth damage kinds; the read bodies hold no row-specific branch or attached effect; EN delivery bodies are Unknown. | High / Medium | ● active (amended) | [EXP-2057](../experiments/EXP-2057-rom2-spell-rules/RESULTS.md) |
 | R2-ENGINE-453 | ROM2 Stone Curse attaches a timed effect with spell id 18 built from its Effects string; the quoted first key matches no effect name, so the effect is blank (tag 0, magnitude 0). | High / Medium | ● active (amended) | [EXP-2057](../experiments/EXP-2057-rom2-spell-rules/RESULTS.md) |
-| R2-ENGINE-454 | In the RU image, a ROM2 Stone Curse effect sets actor mask bit 18, which holds primary command 4 (state 27, no move, attack or cast) until its timer clears the bit; a repeat cast keeps the larger duration; damage taken is unchanged. | Medium / Unknown | ● active (partially retracted) | [EXP-2057](../experiments/EXP-2057-rom2-spell-rules/RESULTS.md) |
+| R2-ENGINE-454 | In the RU image, a ROM2 Stone Curse effect sets actor mask bit 18, which holds primary command 4 (state 27, no move, attack or cast) until its timer clears the bit; a repeat cast keeps the larger duration; damage taken is unchanged. | Medium / Unknown | ● active (partially retracted, amended) | [EXP-2057](../experiments/EXP-2057-rom2-spell-rules/RESULTS.md) |
 | R2-ENGINE-455 | ROM2 Summon creates Squirrel, Turtle or Foot_Animated at level 1..4 for the caster's Player in a new group, placed by a search around the caster's cell; a failed placement aborts the cast; when it leaves is Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-2057](../experiments/EXP-2057-rom2-spell-rules/RESULTS.md) |
 | R2-ENGINE-456 | In RU, a ROM2 creature's template special spell is aimed by a 29-cell per-row table: the victim, its cell, itself, a cell toward the victim (9), a free cell beside it (23) or nothing (22); cells 9 and 23 are Medium. | High / Medium | ● active (amended, branch candidate) | [EXP-2057](../experiments/EXP-2057-rom2-spell-rules/RESULTS.md) |
 | R2-ENGINE-457 | The RU computer-mage offensive book choice aims at the victim and support at self or a same-owner unit; a separate Prismatic, Stone Curse, Lightning, Fire Arrow priority routine aims at the victim but has no found caller. | Medium / Unknown | ● active (amended, branch candidate) | [EXP-2057](../experiments/EXP-2057-rom2-spell-rules/RESULTS.md) |
@@ -12602,6 +12758,8 @@ no unit `+0x144`; "damage taken is unchanged" now covers all 31 hits and stays M
 narrows the appearance Unknown: for mark 44 the client replaces the frame variable and, in the
 unit draw, the palette (R2-ENGINE-784, Medium for entry 16). It narrows the tick Unknown: one
 decrement per actor step in RU (R2-ENGINE-786); the seconds stay Unknown. The headline, the other clauses and the grades stand.
+
+**Amended.** R2-ENGINE-2211 reads the two id-12 branches (`L2.02097` in the strike check, `L2.02098` in the cast routine): each sets the duration word `+0x42` of the acting unit's Invisibility effect to 1, so the effect timer ends it at the unit's next actor step.
 
 ### R2-ENGINE-455
 
@@ -12977,7 +13135,7 @@ only; reading them in RU would settle it.
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-477 | A ROM2 weapon blow on a unit hits when attack value + U[0,200] - 100 exceeds the target's defence word, when that roll term is at least 90, or when the attacker has unit flag 0x10; a blow on a structure takes no roll. | High / Medium | ● active | [EXP-2060](../experiments/EXP-2060-rom2-physical-combat/) |
-| R2-ENGINE-478 | A ROM2 weapon hit deals base + U[0,spread], minus absorption, then cut by the target's percentage byte for the attack type as trunc(v(100-a)/100 + 0.75); the unit strike subtracts the sum of the block's parts from health +0x94. | High / Medium / Unknown | ● active | [EXP-2060](../experiments/EXP-2060-rom2-physical-combat/) |
+| R2-ENGINE-478 | A ROM2 weapon hit deals base + U[0,spread], minus absorption, then cut by the target's percentage byte for the attack type as trunc(v(100-a)/100 + 0.75); the unit strike subtracts the sum of the block's parts from health +0x94. | High / Medium / Unknown | ● active (amended) | [EXP-2060](../experiments/EXP-2060-rom2-physical-combat/) |
 | R2-ENGINE-479 | In RU, a ROM2 human's attack value is trunc((1.1^Body + 1.1^Reaction)/5) + 3 skill[t] + weapon toHit; damage base trunc(1.1^Body/20) + skill[t]/5 + weapon base; spread trunc(1.1^Body/20) + weapon spread. (Medium.) | Medium / Unknown | ● active (amended) | [EXP-2060](../experiments/EXP-2060-rom2-physical-combat/) |
 | R2-ENGINE-480 | A ROM2 weapon hit pays a fighter trunc(V x 0.5 x D / HPmax + 1), V victim value +0x1c, scaled by Mind/30 + 0.25, cut for repeated victim kinds (Medium) and off-main skills, into the weapon's skill; a mage's weapon hit pays none (Medium). | High / Medium / Unknown | ● active (amended) | [EXP-2060](../experiments/EXP-2060-rom2-physical-combat/) |
 | R2-ENGINE-481 | The ROM2 strike body `L2.02313` resolves a melee or ranged weapon blow within range byte +0x12c, calls no object constructor and subtracts the damage in the same call (no projectile object and a cast object on a surviving target: Medium). | High / Medium / Unknown | ● active | [EXP-2060](../experiments/EXP-2060-rom2-physical-combat/) |
@@ -13065,6 +13223,8 @@ RU only.
 writers of +0xce..+0xd3 would settle it.
 
 **Evidence.** [EXP-2060](../experiments/EXP-2060-rom2-physical-combat/)
+
+**Amended.** R2-ENGINE-2212 narrows step 3: the absorption word is subtracted only when the part is above 0 and the attacker pointer is non-null without flag 0x10 (RU `L2.10532` to `L2.10592`, EN `L2.10593` to `L2.10539`), so a hit with no attacker is not reduced; the word is read signed, so a negative absorption raises the part.
 
 ### R2-ENGINE-479
 
@@ -29146,7 +29306,7 @@ questions 2 and 3; `evidence/run-2-player.tsv`, `evidence/run-3-player.tsv`,
 | R2-ENGINE-1128 | EN input cells call the RU method addresses minus 0xa039; order 4 comes from the order-0x19 arm, 0x11 from a script action. | High / Medium | ● active | [EXP-2153](../experiments/EXP-2153-rom2-order-machine-5/) |
 | R2-ENGINE-1129 | ROM2 clock imports are timeGetTime in both roots; in the +0x41c bit-0-set branches RU L2.01223 calls one of four routines (schedulers per R2-ENGINE-1114). | High / Medium | ● active | [EXP-2153](../experiments/EXP-2153-rom2-order-machine-5/) |
 | R2-ENGINE-1136 | Read ROM2 attack bodies from input to cast routine contain no sight operand or call of the sight builders; 92 direct callees without a listing here and the tails of L2.01527, L2.01512 and L2.00034 are unread. | High / Medium | ● active | [EXP-2154](../experiments/EXP-2154-rom2-staff-sight/) |
-| R2-ENGINE-1137 | ROM2 Group sight and the idle builder add a unit when the grid byte at its anchor cell is set, no other body cell read; an empty live list is refilled from fallback +0xa88 with no cell test. | High / Medium | ● active | [EXP-2154](../experiments/EXP-2154-rom2-staff-sight/) |
+| R2-ENGINE-1137 | ROM2 Group sight and the idle builder add a unit when the grid byte at its anchor cell is set, no other body cell read; an empty live list is refilled from fallback +0xa88 with no cell test. | High / Medium | ● active (amended) | [EXP-2154](../experiments/EXP-2154-rom2-staff-sight/) |
 | R2-ENGINE-1138 | ROM2 cast routine, apply call and target sender compare no distance in the bodies read; a staff-armed mage pays no mana; apply tail and four helpers unread. | High / Medium | ● active (amended) | [EXP-2154](../experiments/EXP-2154-rom2-staff-sight/) |
 | R2-ENGINE-1139 | ROM2 approach routes to the target's anchor cell; by the code read, admission needs a unit facing the target with edge distance to the nearest body cell within range; no run was made. | High / Medium | ● active | [EXP-2154](../experiments/EXP-2154-rom2-staff-sight/) |
 | R2-ENGINE-1140 | ROM2 size slot +0x1c returns byte +0x49; Units tokenSize is 2 for typeIDs 66 and 68 and 3 for 71 in EN and RU. | High / Medium | ● active | [EXP-2154](../experiments/EXP-2154-rom2-staff-sight/) |
@@ -29697,6 +29857,8 @@ Two other paths add or mark with no anchor test. The builder (L2.06355..L2.02418
 **Unknown.** Other grid readers, other writers of the position object and whether client display of a unit tests other cells. Read the remaining +0x2a008 readers; run a large unit with only a non-anchor cell in sight.
 
 **Amends.** R2-ENGINE-1112 and R2-ENGINE-502: "units on marked cells" tests only the anchor cell on the marked-cell path.
+
+**Amended.** R2-ENGINE-2210 reads the whole RU `L2.02120` and the EN setter `L2.06920`: byte `+0` and byte `+1` take the high bytes of the two arguments, and bytes `+4` and `+5` take their low bytes, so the step advance moves the fine coordinate through this writer.
 
 **Evidence.** EXP-2154 generated/win/*group-sight.lst, *candidate-builder.lst, *packed-cell.lst, ru-aim-cell.lst and their mask files.
 
@@ -37453,7 +37615,7 @@ a building and at a hero and note success, a held unit, any crash, and the effec
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-1605 | RU unit strike L2.02313 refuses a blow for a missing party or owner, health <= 0, range +0x12c below the distance, and a non-mage Human-kind attacker of attack type not 5 against movementType 3; the EN strike body has no such test. | High / Medium | ● active | [EXP-2193](../experiments/EXP-2193-rom2-combat-stats/RESULTS.md) |
+| R2-ENGINE-1605 | RU unit strike L2.02313 refuses a blow for a missing party or owner, health <= 0, range +0x12c below the distance, and a non-mage Human-kind attacker of attack type not 5 against movementType 3; the EN strike body has no such test. | High / Medium | ● active (amended) | [EXP-2193](../experiments/EXP-2193-rom2-combat-stats/RESULTS.md) |
 | R2-ENGINE-1606 | RU L2.02444 has one direct call site, in the template loader tail (L2.02455); it sets a Human's thresholds to book HPmax and HPmax/4, ranged non-kind-3 HPmax/2 and 0, else 0 and 0, and stores nothing for a Unit. | High / Medium | ● active (amended) | [EXP-2193](../experiments/EXP-2193-rom2-combat-stats/RESULTS.md) |
 | R2-ENGINE-1607 | The EN sheet draws Damage as client bytes +0x154 and +0x155 (min, min + spread; bit 0x80 with flags +0x1b8 & 0x11 clear gives 15 x the low 7 bits and 15 x the second) and Attack as signed word +0x152. | High / Medium | ● active | [EXP-2193](../experiments/EXP-2193-rom2-combat-stats/RESULTS.md) |
 
@@ -37502,6 +37664,8 @@ and a Dragon and compare the Dragon's health; order the same hero with a bow.
 
 **Amends.** R2-ENGINE-482: its Unknown on the meaning of target byte +0x4a is narrowed to movementType 3 (Medium for
 the column-to-byte tie, R2-ASSET-327) and the attacker condition is named.
+
+**Amended.** R2-ENGINE-2210 composes the position getters (R2-ENGINE-810) and the absolute helper (R2-ENGINE-1106) into the strike distance and states the compare: the blow goes on when range is at least the distance (`jge`); the size virtual `+0x1c` stays unread.
 
 **Evidence.** [EXP-2193](../experiments/EXP-2193-rom2-combat-stats/RESULTS.md) question 2.
 
@@ -38529,7 +38693,7 @@ Script action 31 (EN `L2.08361`, RU `L2.08362`; `EXP-2183` `{en,ru}-action-31.tx
 | R2-ENGINE-1746 | ROM2 action 23 adds p0 to player P's +0x3c (named gold, R2-ENGINE-299 Medium; EN L2.01052, RU L2.02367) and sends message 0x67 with the new total; it has no lower bound and no other store. | High / Medium | ● active (branch candidate) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
 | R2-ENGINE-1747 | ROM2 action 12 builds item I into U's bag; 13 takes I out of U's bag and destroys it (take quantity Medium); 38 does that for every unit of one Session list; each sends bag message 0x76, which stores no unit or bag field in its own body. | High / Medium | ● active (branch candidate) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
 | R2-ENGINE-1748 | ROM2 action 20 drops U's bag as a sack at U's cell (Medium) and gives U an empty bag; action 28 moves U's bag into V's; when V's count is 1024 or more (Medium, unread helper) U's items stay in its unowned old bag. | High / Medium | ● active (branch candidate) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
-| R2-ENGINE-1749 | ROM2 action 29 sets remaining time +0x50 = p3 on the area effects of spell p2 at cell (p0, p1); action 30 sets duration +0x42 = p1 on U's effects of spell p0; action 34 stores U health, defence or absorption. | Medium | ● active (branch candidate) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
+| R2-ENGINE-1749 | ROM2 action 29 sets remaining time +0x50 = p3 on the area effects of spell p2 at cell (p0, p1); action 30 sets duration +0x42 = p1 on U's effects of spell p0; action 34 stores U health, defence or absorption. | Medium | ● active (branch candidate, amended) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
 
 ### R2-ENGINE-1740
 
@@ -38681,6 +38845,8 @@ No new body is read for these actions; the statement composes the wrapper reads 
 **Unknown.** Whether a remaining time of 1 ends the wall at the next effect step. The run that settles it: in the original, play map 71 until triggers holding nodes 5 and 6 fire and record the step at which the Wall of Earth at (66, 50) disappears.
 
 **Evidence.** [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) `evidence/census/target-nodes.tsv`, `evidence/derived/census-counts.tsv`.
+
+**Amended.** R2-ENGINE-2212 reads how the physical hit resolver uses the words action 34 stores at `+0xbe` and `+0xc0`: both are sign-extended and neither is clamped, so a `p1` of 0x8000 to 0xffff acts as a negative defence or absorption.
 
 ## ROM2 script authoring: type-9 operand, action 6 arms, word 65538, node fields, outcome and areas (EXP-2201)
 
