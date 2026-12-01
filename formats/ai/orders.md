@@ -245,6 +245,17 @@ a cast admission can refuse with no store, then releases; an item cast is a dive
 whose item and Spell pointers are cleared before recovery. Phase 7 is stored on every path
 out of phase 5 (`HERO-196`, `HERO-198`).
 
+**First blow.** Phase 0 loads the byte count and, on the blow branch, leaves the arm; the cast branch stores
+phase 5 only when `R0268` returns nonzero. Phase 5 subtracts 1, then tests for zero. At zero the arm
+calls the strike for action word 3 when the target test at `+0x74` fails or `R0408` or `R0442`
+returns zero; otherwise it stores action word 0xd and no strike runs in that call (path after
+`L05242` unread). A count C of 1 to 255 reaches the zero test on the C-th update after the
+phase-0 update, where the blow call follows on those paths; 1 reaches it on the next update; 0 wraps
+and reaches it on the 256th. The instruction order inside the arm is High; that `L02936` ends the
+call is Medium (not decoded); the update counts are Medium (one slot call per update, no other count
+writer read). The
+shipped `Units` charge is at least 2; weapon and hero charges are not counted (`AI-982`).
+
 | command | direct setter effect | ordinary executor effect |
 |---|---|---|
 | admitted attack at another actor, 0x19 | command state 3, queued victim replaced, action 0, pending 0; no direct progress or active-victim store | pending 5 copies the queued victim only at progress zero and in position (`AI-355`) |
@@ -433,7 +444,7 @@ every other order that has a "walk there, then do a thing" shape.
   sites (`AI-384`).
 - The AI pass that contains the group tail runs once per 16 ticks on both of its callers (`AI-385`). The driver has two direct call sites and no rel32 site targets the launcher (`AI-904`, `AI-702`).
 - On its engagement path the setter `R0009` stores `ord+0x08` = 5, the target in `ord+0x0c` and `actor+0x12c` in `ord+0x14`; its other paths store through `R0209` and `R0393`; it has 14 direct call sites (`AI-907`, `AI-886`).
-- The dispatcher `R0023` maps the group order to its arm routine (`AI-908`); the Guard arm runs the geometry, list, clip and assignment calls in a fixed order (`AI-905`). The group arms store the assigned target in `ord+0x20` through `R0177` and `R0153` (`AI-909`), and the setter call sites of arms 2 and 5 are `L01990` and `L01708` (`AI-910`). The follow helpers store `ord+0x08` = 4 with the target in `ord+0x18`, and `R0022` stores `ord+0x08` = 6 with the target in `ord+0x0c`; `R0015` stores 0 on its non-heal paths and 8 on the heal path (`AI-911`, `AI-349`). The one immediate store of 0x17 to a displacement-0x50 operand in `L06931..L07036` is in `L18326`, which has no direct caller (`AI-912`; it amends `AI-STATE-043`). The candidate list that feeds the assignment is built by `R0110` (`AI-913`).
+- The dispatcher `R0023` maps the group order to its arm routine (`AI-908`); the Guard arm runs the geometry, list, clip and assignment calls in a fixed order (`AI-905`). The group arms store the assigned target in `ord+0x20` through `R0177` and `R0153` (`AI-909`), and the setter call sites of arms 2 and 5 are `L01990` and `L01708` (`AI-910`). The follow helpers store `ord+0x08` = 4 with the target in `ord+0x18`, and `R0022` stores `ord+0x08` = 6 with the target in `ord+0x0c`; `R0015` stores 0 on its non-heal paths and 8 on the heal path (`AI-911`, `AI-349`). The one immediate store of 0x17 to a displacement-0x50 operand in `L06931..L07036` is in `L18326`, which has no direct caller (`AI-912`; it amends `AI-STATE-043`). The candidate list that feeds the assignment is built by `R0110` (`AI-913`). The `0xff` arm has a call site that runs the standing acquisition per member (Medium; a member of a group whose count is zero is not shown), whose remembered cell adds one cell for 21 stamps and never widens `actor+0x12c` (`AI-983`); the struck hook overwrites that cell (`AI-984`).
 - `actor+0xa5` has 8 operand sites in the AI module's address range and 5 outside it, unclassified; the store at `L00261` sits behind slot 0x17 of the per-actor machine, whose one direct call site is `L14684` (`AI-906`).
 - The pursuit's near search is counted per centred call: `mover+0x78` (a byte) rises on every centred call past the stop test, an
   endpoint-match return included; the one clear in the windows read is the near search (stores to `+0x78` elsewhere are not censused). The near search runs when the dynamic list is empty or

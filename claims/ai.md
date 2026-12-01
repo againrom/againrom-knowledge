@@ -30,6 +30,66 @@ now direct: the complete caller is the id-14 Prismatic Spray selector, which fli
 building secondaries. Its secondaries pass the builder's directional first-member diplomacy test;
 the primary does not.
 
+## First-game first blow: the strike countdown against the impact check (EXP-0662)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-982 | Arm `L00005`: phase 0 loads count C and, on the blow branch, exits; phase 5 decrements and tests zero in one call; C of 1-255 reaches the zero test C updates later, where the blow call follows on the paths listed, 0 wraps to 256. | High / Medium | ● active | [EXP-0662](../experiments/EXP-0662-rom1-machine-open/) |
+| AI-983 | Standing scan `R0022` of an AI unit: candidates on its own sight cells plus the remembered cell `ord+0x58` for 21 stamps, hostile only, lowest score kept within `actor+0x12c`; the cell never widens that cap. | High / Medium | ● active | [EXP-0662](../experiments/EXP-0662-rom1-machine-open/) |
+| AI-984 | Hook `R0226` stores its first actor's cell into the second's `ord+0x58` with count 0; a caster that the Darkness tail reaches as its own unit overwrites its remembered cell with its own, which adds no candidate. | High / Medium | ● active | [EXP-0662](../experiments/EXP-0662-rom1-machine-open/) |
+
+### AI-982
+
+Listings `evidence/code-en/listings/slot-head-multi.txt` (`L00086`), `arm-p0p5-multi.txt` (`L00005`), `p5-exit-multi.txt` (`L05339`); `evidence/code-en/windows.tsv`; census `evidence/charge-census.tsv`.
+
+- Order within one slot call. The slot calls the order machine `R0016` at `L00086`, then loads the action word `actor+0x54` (`L00538`) and jumps through the byte table at `L05333..L01797`; the table contents are read in `HERO-196` and `AI-890`, not here.
+- Phase 0, blow branch. After the swing start `R0245` (`L05237`, extra term at `ebp-0x2c`), the arm stores phase `actor+0x58` = 5 (`L08583`), loads byte `actor+0x134`, adds the extra term and stores the low byte into `actor+0x6c` (`L02726..L04380`), then jumps to `L14659` (`L18546`), which jumps to `L02936`. The cast branch stores phase 5 and the count with no extra term (`L08582..L14861`) only when `R0268` returns nonzero; when it returns zero the branch leaves without storing phase 5 (`L04575`, `L04576`). No phase-5 instruction follows phase 0 in the arm's own instructions; that `L02936` ends the slot call is not decoded here (Medium).
+- Phase 5. The arm loads byte `actor+0x6c`, subtracts 1 and stores it (`L05336..L04381`), then tests the stored byte sign-extended (`movsx` at `L16784`, `test` at `L14859`) and jumps on nonzero (`jne` at `L05338`) to `L05339`, which jumps to `L14659`. At zero it falls through to the action-word test at `L15299` (`jne L05242`, outside the window). For action word 3 it tests the target at `+0x74` (`L18547`) and calls `R0408` and `R0442` (`L18548`, `L18549`). The strike `R0001` (`L00006`, `HERO-198`), whose reach recheck in `R0246` is the impact check, is reached only when one of those three tests fails; when all pass, the arm stores action word 0xd and jumps to `L05242` (`L15270`, `L18550`) with no strike in that call (the path after `L05242` is unread). Where the strike runs, the counter reaches zero in the same call as the impact check, before it.
+- Count. Calling the update that runs phase 0 U, a loaded count C of 1 to 255 reaches the zero test on update U+C, where the blow call follows on the paths above. The smallest nonzero count, 1, reaches it on U+1. A loaded count of 0 becomes 0xff at the first decrement, tests nonzero, and reaches zero on update U+256. The count is the low byte of charge plus extra, so a sum above 255 also wraps.
+- Shipped charge. Over the 56 classes of the committed `Units` combat table, `attackChargeTime` is at least 2: 2 for Catapult and Ballista, 6 or more for every other class (`charge-census.tsv`). A blow at distance term `d` above 1 adds 3 or more (`HERO-197`). Weapon `@.charge` overrides and hero values are not counted here, so whether any shipped strike loads 0 or 1 is Unknown.
+- Start. When the order machine arms action word 3 in the same call, phase 0 runs in that call (`HERO-CADENCE-112`); when the pending order arms it is `AI-355`'s.
+
+**Extends.** `AI-890` and `HERO-196`: the arm is decoded again from the image here; this card adds the phase-0 exit, the order of decrement, test and strike within one call, and the update counts.
+
+**Confidence.** High for the instruction order inside the arm (own decode of the EN image; EN and RU are one image); Medium that `L02936` ends the call (not decoded). Medium for the update counts: they need one slot call per actor update (`SESS-TICK-006`, High / Unknown) and no other writer of `actor+0x6c` between phase 0 and the zero; no `+0x6c` store census was run, and `AI-632` names cancel routines that store phase 0. The slot exit `L02936` and the jump-table contents are not decoded here.
+
+**Unknown.** Settle with the original: `rom.exe` EN, a map with a melee unit and an adjacent hostile; order the attack, save on each update from the order and record `actor+0x54`, `+0x58`, `+0x6c` and the target's `+0x94`; the health drops, where the blow call runs, on the update where `+0x6c` reaches zero, the charge-th update after `+0x58` becomes 5; record `+0x54` there too, to see whether it becomes 0xd instead.
+
+### AI-983
+
+Listings: committed `EXP-0654` `evidence/code-en/listings/sight-stamp.txt` (`R0114`) and `standing-acq.txt` (`R0022`); `EXP-0547` `evidence/calls.tsv` (18 rel32 sites of `R0022`). No window of this experiment: every Q1 row of `older-claims.tsv` says nothing is left to read for this question.
+
+- Paths. A standing unit reaches `R0022` on two read paths: the guard state `0xb` on its post when the post block holds no hostile (site `L00335`; `AI-GUARD-012`, `AI-778`); the default `L00321` of the per-actor state switch under group order 0, which clears `actor+0x54` and calls it (site `L18551`; `AI-STATE-011`). The group order `0xff` arm has a call site (`L18362`; `AI-517`, `AI-908`); the dispatcher sets `0xff` only when the group's member count `[grp+0xc]` is zero (`L00300`) and the arm runs the call per member after `R0070`, so a member of a group whose count is zero is not shown (Unknown). `calls.tsv` of `EXP-0547` lists 18 rel32 sites of `R0022`; three are read here and the others are placed by `AI-517` and `AI-549`, not read here.
+- Own sight. `R0114` clears the byte map at `fog+0x2a008` with `R0145` (`TERR-FOG-088`) and stamps the unit's own sight with `R0135`, which marks the unit's own cell and the cells the line-of-sight march reaches inside a 41 by 41 window bounded by the sight radius (`R0134`; `AI-SIGHT-006`, `AI-SIGHT-093`, `AI-LOS-081`).
+- Remembered cell. In the committed listing the stamp then loads the owner's Player `+0x28` and leaves on zero (`cmp` at `L02348`, `je` at `L18552`), loads the word `ord+0x58` and leaves on zero (`cmp` at `L18553`, `je` at `L18554`), adds 1 to the map byte of that cell (`L18086..L18087`), adds 1 to `ord+0x5a` (`L18088..L18555`), compares that byte with 0x14 (`cmp` at `L00266`) and, unless it is less or equal (`jle` at `L18556`), clears `ord+0x58` (`L14710`). A cell set with count 0 is in the map on 21 stamps; the 21st clears it after marking it. The count rises once per stamp of either consumer, the builder `R0110` and `R0114` (`AI-703`, `AI-828`). The cell is added only for an owner whose Player `+0x28` is nonzero; an owner whose `Player+0x28` is zero (a human participant, `UNIT-OWNER-009`) gets no mark.
+- Population. Every actor of the world list whose own cell has a nonzero map byte (`L00264`, `je` at `L00265`) is appended to list A by `R0032`, the outer list's tail add (`AI-CANDLIST-106`). The filter `R0021` with mode 0 follows (`L14820`, `AI-553`). `R0028` is called at `L18557`, after the filter. In the loop `L18091..L18558` entries whose word `+0x94` is below 1 are removed from list A and added to list B; no other restriction appears in its instructions. `L08089` and `R1133` (called at `L00233`) are unread here (`AI-948`, Medium).
+- Limit. `R0022` keeps the lowest score of `R0036` and uses it only when it does not exceed `actor+0x12c` (`AI-828`, `AI-555`).
+
+So for an AI-owned standing unit the remembered cell adds that one cell to its own sight for 21 stamps. An attacker still standing there is a candidate even outside the unit's sight and is picked only within `actor+0x12c`; an attacker that has left the cell is not found through it; a cell inside the own sight adds nothing.
+
+**Amends.** `AI-828`: its unread callees have older bodies (`R0145` `TERR-FOG-088`, `R0135` and `R0134` `AI-SIGHT-006`, `R0032` `AI-CANDLIST-106`, `R0028` `AI-948`, `R1334` `SAV-GRPMUTATE-569`); its sentence that the restriction to a unit alone in its group comes from `R0028` is narrowed: that call follows the filter and its loop's own instructions show no restriction (`L08089` and `R1133` unread).
+
+**Confidence.** High for the stamp's branches, stores and count (committed listing, read here) and for the bodies the cited High claims read. Medium for the paths: `AI-GUARD-012` is High / Medium / Unknown, and `AI-948` is Medium. Medium for the `0xff` path: whether `R0070` yields a member for a group whose count is zero is not read here. Medium that a stamp is one scan pass: the count rises once per stamp of either consumer (`AI-703`). The card is High / Medium. The effect on a running game is derived, not observed.
+
+**Unknown.** Settle with the original: `rom.exe` EN, one AI unit standing alone on its post, struck by a hostile from outside its sight; at every pass for 21 passes record `ord+0x58`, `ord+0x5a`, `ord+8` and the distance to the attacker, once with the attacker on the struck cell beyond `actor+0x12c`, once within it, once after it moves off.
+
+### AI-984
+
+Listings: committed `EXP-0654` `evidence/code-en/listings/hook.txt` (`R0226`) and `sight-stamp.txt` (`R0114`). No window of this experiment (`older-claims.tsv`).
+
+- Hook. `R0226` takes two stack arguments, the first into `ebx` (`L18559`) and the second into `esi` (`L18560`). It stores 1 at the second actor's `[+0x158]+0x54` (`L00652`), calls `R0019` on the first actor's `+0x10` (`L18561..L18562`) and stores the result word at the second actor's `ord+0x58` (`L00653`), stores 0 at its `ord+0x5a` (`L00654`) and calls the flip `R0126` with both actors (`L15388`). No compare precedes the stores, so any cell remembered before is replaced and its count restarts.
+- Darkness. The Darkness tail calls the hook with the caster first and the reached unit second (`AI-829`), and its loops pass the area that carries the caster (`AI-867`). When the unit the loop reaches is the caster, its `ord+0x58` becomes its own cell and `ord+0x5a` 0, on the first stage and on each later stage that still carries the caster. `AI-867` shows that the area object carries the caster in `+0x3c`; it does not show that the unit a cell lookup returns is the caster. The lookups return one record slot (`+4` for `R0035` and `R1071`, `+8`, `+0xc`), so the caster is the reached unit only if it is the occupant in the slot read at its own cell. The tail also acts only for a unit of movement domain above 0, an area id other than `0xc` and `0x13`, a nonzero `area+0x3c`, a caster with `+0x14` nonzero for the branch that stores, and both owners nonzero before the hook call (`AI-829`).
+- Flip. `R0126` sets bit 0 of the matrix cell of the two owners only when the cell AND 3 is 0 (`AI-829`). For one owner that cell is the diagonal, which the map loader forces to 2 (`L00255`, `AI-DIPLO-005`), so for a player loaded from the map the flip writes nothing (other writers during play are not counted).
+- Next stamp. For an AI owner the stamp marks that cell (`AI-983`); the own sight already marks the own cell (`AI-SIGHT-006`), so no cell is added. The caster is its own list A entry and the filter with mode 0 drops it, since bit 0 of the diagonal is clear (`AI-553`).
+
+So a caster that the Darkness tail reaches as a unit (Medium) loses the cell of any earlier attacker and keeps its own cell for 21 stamps after the last stage that reaches it; its scan is its own sight alone.
+
+**Amends.** `AI-829`: the diagonal byte it leaves Medium is the forced store of `AI-DIPLO-005` for a player loaded from the map.
+
+**Confidence.** Medium that the caster is the unit a loop reaches: it needs the caster to be the occupant in the slot the cell lookup reads and the tail conditions of `AI-829` (domain above 0, area id, both owners nonzero) to hold; High for the hook's stores when it is. High for the hook's stores and their order (committed listing, read here) and for the diagonal of a player loaded from the map (`AI-DIPLO-005`). Medium for a player added by a mission join and for other writers of the matrix during play, which are not counted here. Medium that later stages still carry the caster (`AI-867`). The card is High / Medium.
+
+**Unknown.** Settle with the original: `rom.exe` EN, an AI-owned caster of Darkness that was struck by a hostile, then casts Darkness centred on itself; save before the cast, at the cast and one pass later and compare its `ord+0x54`, `ord+0x58`, `ord+0x5a` and the diplomacy cell of its owner against itself.
+
 ## First-game route ends: the occupancy relaxers, own-bit round trip, the turn routine and the pursuit counters (EXP-0657)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -601,7 +661,7 @@ Listings `evidence/nav5/listings/h-R0393.txt`; `evidence/nav2/listings/h-R0009.t
 |---|---|---|---|---|
 | AI-826 | The Drain Life arm `L03256` has no health store, hook call, flip or `victim+0x40` store on the paths leaving at `L18081` or `L03258`; target slot `+0x2c` and other callees are unread (Medium beyond the arm). | High / Medium | ● active | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
 | AI-827 | Slot `+0x64` of the three vtables holding the hit routine is `R0869` (no store, no call) in one and `R0870` in two; `R0870` calls four helpers and slot `+0x5c`, all unread (Medium). | High / Medium | ● active | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
-| AI-828 | The stamp adds 1 to the count of cell `ord+0x58` in a sight map for an AI owner, cleared after 21 stamps; its occupant passes the hostility filter and cap `actor+0x12c`; `R0145`, `R0135`, `R0028` unread. | High / Medium | ● active | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
+| AI-828 | The stamp adds 1 to the count of cell `ord+0x58` in a sight map for an AI owner, cleared after 21 stamps; its occupant passes the hostility filter and cap `actor+0x12c`; `R0145`, `R0135`, `R0028` unread here; older bodies amended. | High / Medium | ● active (amended) | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
 | AI-829 | The Darkness tail compares no caster with unit and the hook and flip write the stores listed (High); that the loops pass the caster is High for the first stage, Medium for later stages; the locked diagonal is Medium. | Medium | ● active (amended) | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
 | AI-830 | Par0 18 (Dwell) takes the out-of-table exit `L00407`, which stores and calls nothing; no opcode-6 node of the 38 EN and 33 parsable RU maps carries it; a separate consumer is not excluded (Medium). | High / Medium | ● active | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
 | AI-831 | `Guard range` labels Guard (Par0 1) and Dwell (18) only; Guard's setter `R0125` keeps a larger nonzero byte, raises a zero byte to `+0xa9b8` when lower, and sets state 0xb at own cell; the notice circle is Medium. | High / Medium | ● active | [EXP-0654](../experiments/EXP-0654-rom1-machine-five/) |
@@ -661,6 +721,8 @@ So the remembered cell widens the candidate population by one cell at most; it d
 
 **Unknown.** Settle with the original: `rom.exe` EN, one AI unit standing alone with a hostile that struck it from outside its sight; at every pass for 21 passes record `ord+0x58`, `ord+0x5a` and `ord+8` and the distance to the attacker, once with the attacker beyond `+0x12c` and once within it.
 
+**Amended.** By `AI-983`: the callees left unread here have older bodies (`R0145` `TERR-FOG-088`, `R0135` and `R0134` `AI-SIGHT-006`, `R0032` `AI-CANDLIST-106`, `R0028` `AI-948`, `R1334` `SAV-GRPMUTATE-569`); `R0028` is called after the filter, and its loop's own instructions show no restriction; `L08089` and `R1133` stay unread.
+
 ### AI-829
 
 Listings `evidence/code-en/listings/darkness-tail.txt` (`R0267`), `hook.txt`, `flip.txt`, `helper-23360.txt`, `area-loop-a.txt`, `area-loop-b.txt`, `area-loop-c.txt`.
@@ -676,6 +738,8 @@ Listings `evidence/code-en/listings/darkness-tail.txt` (`R0267`), `hook.txt`, `f
 **Confidence.** The card is Medium. High only for the tail having no actor comparison and for the stores the hook and flip bodies write. Medium that the caster is ever passed: the area loops were read only in the windows around their calls (the loop prologues and the cell lookups are unread), and `R0416`'s result for a real caster is not measured. Medium for the diagonal byte (no listing of this experiment shows it) and for the filter step, which rests on it.
 
 **Amended.** By `AI-867`: the loops pass the area object that carries the caster, and `R0416` is read; the caster's own `+0x3c` must be nonzero at the cast for the area to carry it, and the driver `R0641` clears the area's `+0x3c` at `L05391` when the caster's `+0x14` is zero (`MAGIC-AREATICK-036`). The Medium for later stages stays.
+
+**Amended.** By `AI-984`: the diagonal is forced to 2 by the map loader (`L00255`, `AI-DIPLO-005`), High for a player loaded from the map; the hook's stores replace any earlier remembered cell.
 
 **Unknown.** Settle with the original: `rom.exe` EN, an AI-owned caster of Darkness (Dragon face or Daemon) at the centre of its own cloud; save at the cast and one pass later and compare the caster's order block bytes `+0x54`, `+0x58`, `+0x5a`, its `+0x40` and `+0x48`, and the diplomacy cell of the caster's owner against itself.
 

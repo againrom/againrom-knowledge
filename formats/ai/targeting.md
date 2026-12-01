@@ -138,7 +138,7 @@ partially retracted, the four Light and Darkness apply and remove stores (`MAGIC
 `L17538` in `R0840` (`HERO-MOD-016`) and `L17539` in `R0843`. A
 `disp:a5` sweep sees two of the six; the seven `+0xa5` byte reads it lists include the stamp
 seed (`MAGIC-444`). A Humanoid derive keeps Darkness's reduction through `+0xe4`
-(`MAGIC-445`). The Darkness tail that stores the caster has no comparison of caster and unit (`AI-829`). The three area loops pass their own area object, which carries the caster in `+0x3c` when the caster's own `+0x3c` is nonzero at the cast (`AI-867`; Medium for later stages).
+(`MAGIC-445`). The Darkness tail that stores the caster has no comparison of caster and unit (`AI-829`). The three area loops pass their own area object, which carries the caster in `+0x3c` when the caster's own `+0x3c` is nonzero at the cast (`AI-867`; Medium for later stages). When the tail reaches the caster as a unit (Medium), the struck hook then replaces the caster's remembered cell with its own cell and count 0, which adds no candidate (`AI-984`). The standing scan's remembered cell adds one cell for 21 stamps and never widens `actor+0x12c` (`AI-983`).
 
 **Light and Darkness shrink the stamp.** Light lowers a reached plain Unit's sight, and Darkness a
 reached Humanoid's or Human's, by p/30 + 1 whole cells, so the stamp's seed and the candidate set

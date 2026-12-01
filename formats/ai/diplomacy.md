@@ -69,6 +69,8 @@ truncates in the byte store; shipped maps use only `{0, 1, 2}`. Check opcode **1
 Mutual changes require two action nodes, one for each ordered pair;
 one action never updates the reverse relation. — AI-DIPLO-005
 
+For a player loaded from the map, a caster that hooks itself in its own Darkness meets the forced diagonal, so the flip writes nothing (other writers during play are not counted). — AI-984
+
 ### Persistence and the wire
 
 The matrix is serialised **verbatim** as part of the 2508-byte (`8 + 2500`) sub-object at

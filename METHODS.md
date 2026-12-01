@@ -8,12 +8,15 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5656. Observation: 143. Static analysis: 4762. Mixed: 751.
+Claims labelled: 5659. Observation: 143. Static analysis: 4765. Mixed: 751.
 
 ## Ledger ai
 
 | ID | Method | Status |
 |---|---|---|
+| AI-982 | static analysis | ● active |
+| AI-983 | static analysis | ● active |
+| AI-984 | static analysis | ● active |
 | AI-882 | static analysis | ● active (amended) |
 | AI-883 | static analysis | ● active (amended) |
 | AI-884 | static analysis | ● active |
@@ -49,7 +52,7 @@ Claims labelled: 5656. Observation: 143. Static analysis: 4762. Mixed: 751.
 | AI-872 | static analysis | ● active |
 | AI-826 | static analysis | ● active |
 | AI-827 | static analysis | ● active |
-| AI-828 | static analysis | ● active |
+| AI-828 | static analysis | ● active (amended) |
 | AI-829 | static analysis | ● active (amended) |
 | AI-830 | static analysis | ● active |
 | AI-831 | static analysis | ● active |

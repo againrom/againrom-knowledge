@@ -380,11 +380,18 @@ follows only when a later group pass finds it inside the circle. Both negatives 
 writer census above and are Medium. — AI-707
 
 **Remembered cell in a standing scan.** For an AI-owned unit, the sight stamp adds a count to
-the remembered cell in a sight map beside the unit's own sight (the clear and own-sight callees
-and the list builder are unread); the stamped cells' occupants form candidate list A, the
-hostility filter drops friendly and undetected invisible ones, and the nearest is picked only when
-its score does not exceed `actor+0x12c`. The cell adds at most one cell to the population and does
-not widen the cap; the standing acquisition's stamps clear the mark after the 21st. — AI-828, AI-703
+the remembered cell in a sight map beside the unit's own sight; the stamped cells' occupants form
+candidate list A, the hostility filter drops friendly and undetected invisible ones, and the lowest-scoring
+is picked only when its score does not exceed `actor+0x12c`. The cell adds at most one cell to the
+population and does not widen the cap; the standing acquisition's stamps clear the mark after the
+21st stamp (the count rises once per stamp of either consumer). — AI-828, AI-703
+
+A standing unit reaches this scan from the guard state on its post, from the default arm of the
+per-actor state switch and, if a member exists, from the group order `0xff` arm (Medium). The own sight is the line-of-sight
+march inside a 41 by 41 window bounded by the sight radius; the list builder after the filter moves, in its
+own instructions, entries whose health is below 1. An attacker still on the remembered cell is a candidate
+outside the sight and is picked only within `actor+0x12c`; one that has left the cell is not found
+through it. The paths are Medium. — AI-983
 
 **Light and Darkness.** Darkness credits its caster and calls the struck hook on a reached ground actor of any class,
 under `MAGIC-445`'s caster and `+0x14` conditions, and lowers sight only on Humanoids and Humans; Light does neither of the first
@@ -396,6 +403,11 @@ area object, whose `+0x3c` holds the caster when the caster's own `+0x3c` is non
 as the remembered cell and the stamp count 0; the diplomacy flip then finds the locked diagonal and
 writes nothing. That the area still holds the caster in later stages and the diagonal byte are
 Medium. — AI-829
+
+The hook stores its first actor's cell into the second actor's remembered cell with count 0 and no
+compare, so a caster that the Darkness tail reaches as a unit (Medium) loses any earlier attacker's cell and keeps its own
+cell, which its own sight already marks and the filter drops. The map loader forces the diagonal
+to 2, High for a player loaded from the map; a joined player and later stages are Medium. — AI-984
 
 **Alert between groups.** Nothing reached from the hook, the builder or the arms writes another
 group's order, cell or members. An alert crosses groups only through the player-level diplomacy
