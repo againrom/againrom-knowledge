@@ -423,6 +423,184 @@ byte with the 53-bit and 64-bit products at a power and minimum where they strad
 **Evidence.** [EXP-2232](../experiments/EXP-2232-rom2-spell-power/EXP-2232.md) question 1; `evidence/native/q1-pass1`
 to `q1-pass4`; `evidence/derived/tables/q1-fldcw-census.tsv` and `q1-chop.tsv`.
 
+## ROM2 book and item casts, potions, school experience and kill valuation (EXP-2233)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2255 | A ROM2 cast subtracts no mana when caster byte +0x4c lacks bit 4 (EN, RU, RU server); a caster with bit 4 and no item pays word +0xc. | High / Medium | ● active | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
+| R2-ENGINE-2256 | The ROM2 cast award takes the cost from the spell-table row of the spell ID (L2.08633 row +8, dword 1); in RU the slot body reads no book word +0xc. | High / Medium | ● active | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
+| R2-ENGINE-2257 | In RU ROM2 the bodies read of a Stone Curse cast from a staff call no award slot: the award call needs caster +0x68 = 0; callees unread, path Medium. | High / Medium | ● active | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
+| R2-ENGINE-2258 | A RU ROM2 kill pays trunc(0.5 x victim +0x1c), stored by Human slot +0x5c from the experience sum; in the bodies read, awards and recompute leave it (Medium). | High / Medium | ● active | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
+| R2-ENGINE-2259 | RU ROM2 item cast takes one bag item by index; only a tag-41 first effect casts; an empty effect list exits with no code putting the item back (Medium). | High / Medium | ● active | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
+| R2-ENGINE-2260 | ROM2 item use reads no charge count and starts each child Effect once; charges-only is a composition (no installed row); item destroyed is Medium. | High / Medium | ● active | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
+| R2-ENGINE-2261 | A ROM2 charges-only Effect (flags & 3 = 0) starts unrecorded at attach: a repeat adds its stat delta again (cap 100), never maximized; recompute unread (Medium). | High / Medium | ● active | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
+| R2-ENGINE-2262 | A ROM2 mana potion on a living fighter sets mana to min(mana + 30 or 100, max +0x9c); no caster-class test in item use or the mana arm; item not returned. | High / Medium | ● active | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
+
+### R2-ENGINE-2255
+
+**The gate.** The cast routine is RU `L2.00027`, EN `L2.03854` and RU server `L2.10523`. In RU and EN it calls the predicate RU `L2.00044` / EN `L2.01136`, which returns byte `+0x4c` & 4 of the caster (R2-ENGINE-362, R2-ENGINE-544, R2-ENGINE-903). EN: `call L2.01136` at `L2.05345`, `test eax,eax` / `je L2.10738` at `L2.10739`/`L2.10740` (EXP-2126 committed listing `en-L2.03854-cast.txt`). The server tests the byte inline: `mov cl,byte ptr [eax+0x4c]`, `and ecx,4`, `test ecx,ecx` / `je L2.10741` (`L2.10742`..`L2.10743`). Each `je` target lies after the cost compare and the subtraction. A caster with bit 4 clear therefore has no mana value subtracted, and its mana word is not compared with the cost in the routine. With bit 4 set, `cmp dword ptr [edx+0x68],0` / `jne L2.10741` (`L2.10744`, `L2.10745`) skips the same block for a caster with an item. A caster with bit 4 set and no item has the signed spell word `+0xc` compared with signed mana `+0x9a` (`cmp ecx,eax` / `jle L2.10746` at `L2.10747`/`L2.10748`). A cost above mana returns 0 (`xor eax,eax`, `jmp L2.10749`). Otherwise the routine subtracts the word (`sub ax,word ptr [edx+0xc]` at `L2.10750`) and stores the result to `+0x9a` at `L2.10751`. R2-ENGINE-018 identifies word `+0xc` as table column 1 (Mana Cost). The mana maximum and the mana word itself do not enter this gate.
+
+**Other mana subtractions.** A `ctx` scan of displacement `0x9a` (mnemonics mov and arithmetic, five preceding instructions) finds 16 word stores to `+0x9a` in EN `allods2.exe` and 18 in the RU server (`derived/tables/q1-mana-stores.tsv`). In each image exactly one store is classed `sub`: the cast routine's (EN `L2.10752`, server `L2.10751`). RU: the 16 word stores of `ru-wctx-unit-fields.tsv` (EXP-2162), one `sub` (`L2.02861`); R2-ENGINE-1208 does not split the fields. Two stores per image take their value from another unit's `+0x9a` or from a local (EN `L2.10753`, `L2.10754`; server `L2.10755`, `L2.10756`) and are not classified further. The scan does not cover dword stores at `+0x98` overlapping the word, byte stores at `+0x9b`, stores through a computed base, or bulk copies. The table's class `max` means that a read of `+0x9c` is among the five preceding instructions, which covers both full sets and a zero store next to a zeroed maximum.
+
+**Composed.** That a book cast by a computer or player unit reaches the cast routine is composed (R2-ENGINE-2041, R2-ENGINE-1138, R2-ENGINE-2211 for the server routine and its callers), Medium. The computer and player planners test mana thresholds before they choose a spell, whatever bit 4 says (R2-ENGINE-2041, R2-ENGINE-348). That bit 4 marks a mage is Medium (R2-ENGINE-362).
+
+**Confidence.** High for the gate, the compare and the subtraction in the three bodies: EN by the committed EXP-2126 listing, RU by the cited claims (no RU listing was read in this experiment), and the server by the listing read here. Medium for the claim that no other path deducts mana for a cast: the census covers word stores found by a `+0x9a` displacement scan only (EN 16, server 18, RU 16), dword stores at `+0x98`, byte stores at `+0x9b`, computed bases and bulk copies are unread, and two stores per image are unclassified. Medium that bit 4 marks a mage (R2-ENGINE-362).
+
+**Unknown.** Whether any other path charges a caster with bit 4 clear. A run of the original settles it. In `allods2.exe` (RU or EN), load a mission with a unit whose byte `+0x4c` lacks bit 4, whose mana maximum `+0x9c` is above 0, and whose book `+0x140` holds a spell. Break at RU `L2.00027` and record `+0x9a` before the call and after the effect applies.
+
+**Amends.** R2-ENGINE-544, whose Unknown asks for a census of writers of `+0x9a`: the word stores of EN `allods2.exe` and the RU server are classified here. R2-ENGINE-018, whose Medium rests on reading only the cast, apply and Prismatic paths: the word-store census now covers EN and the RU server.
+
+**Evidence.** `experiments/EXP-2233-rom2-spell-items/evidence/native/q1-pass1/scans/en-q1-ctx9a.txt`, `ru-srv-q1-ctx9a.txt`; `native/q1-pass2/listings/ru-srv-cast-head.txt`; `derived/tables/q1-mana-stores.tsv`, `derive_items.py`, `regen.sh`; `older-claims.tsv`. `experiments/EXP-2126-rom2-necro-load/out/code-en/listings/en-L2.03854-cast.txt`; `experiments/EXP-2162-rom2-regeneration/evidence/generated/scan/ru-wctx-unit-fields.tsv`.
+
+### R2-ENGINE-2256
+
+**What the award receives.** The apply head RU `L2.00034` calls the caster's slot `+0x70` under the gates of R2-ENGINE-487. The first gate is local `[ebp-0x10]` equal to 0 (`cmp` / `jne L2.10757` at `L2.10758`/`L2.10759`); the head stores 0 there when `L2.02356` (caster byte `+0x4c` & 2) returns nonzero (`neg`, `sbb`, `inc` at `L2.10760`..`L2.10761`). The second is item `+0x68` equal to 0 (`cmp dword ptr [edx+0x68],0` / `jne L2.10757` at `L2.10762`/`L2.10763`). The head's `this` is the spell object, kept at `[ebp-0x17c]` (`L2.10764`). Its two pushes are byte `+8` of that object, zero-extended (`xor ecx,ecx`, `mov cl,byte ptr [eax+8]` at `L2.10765`/`L2.10766`, `push ecx` at `L2.10767`), then the target `[ebp+0xc]` (`push edx` at `L2.10768`). The call is at `L2.06431`. The slot thus receives the target and the spell ID byte, not the spell object.
+
+**What the award reads.** Slot `+0x70`, RU `L2.02357`, returns unless the second argument is nonzero and the mage predicate `L2.00044` holds (`je L2.10769` at `L2.10770` and `L2.10771`). It calls `L2.02358` with `ecx` = `L2.08633` and the ID, which returns row `[L2.08633+4]` + 32 x ID (R2-ENGINE-1826). It then calls `L2.02312` on row + 8, first with index 2 (the Sphere, `push 2` at `L2.10772`) and then with index 1 (`push 1` at `L2.10773`). It loads the dword at index 1 with `fild` (`L2.10774`), multiplies it and adds the double at `L2.02325` (0.5 by R2-ENGINE-487), truncates through `L2.01309`, and passes the result to slot `+0x64` (`L2.10775`). No instruction of the slot reads the spell object or its word `+0xc`.
+
+**Answer.** The school experience offered by a book cast is computed from parameter 1 of the spell-table row that the spell ID selects. That parameter is the Mana Cost column by R2-ENGINE-018 and R2-ENGINE-487, Medium for the column name. It is stored in the row's parameter array at row + 8 of the table at `L2.08633`. The word `+0xc` that the cast routine subtracts (R2-ENGINE-544), and that the book serializer saves as the cost word (R2-ENGINE-602), does not enter the award. A saved cost that differs from the row therefore changes the mana charge only, not the experience. R2-ENGINE-602 leaves Unknown whether LOAD keeps the saved word or refills it from the row.
+
+**Confidence.** High for the RU bodies read: the apply-head pushes and the slot body (EXP-2061 committed listings). EN rests on R2-ENGINE-487's masked equality of the apply head, not of slot `+0x70`; the EN slot body is unread. Medium for naming `L2.08633` as the client Spells table and parameter 1 as Mana Cost (R2-ENGINE-1826, R2-ENGINE-018). Claimed for `allods2.exe`. The RU server twin is unread.
+
+**Unknown.** The server slot. Whether a loaded book keeps a saved `+0xc` different from its row (R2-ENGINE-602). A run of the original settles both visible effects. Load a save whose book spell cost word differs from its row, cast once as a mage, and compare the mana drop with word `+0xc` and the experience gain with trunc(row parameter 1 x 0.5 + 0.5) after the award scaling of R2-ENGINE-486.
+
+**Amends.** R2-ENGINE-487: its row parameter 1 is confirmed in the slot body; the book word +0xc is not read.
+
+**Evidence.** `experiments/EXP-2061-rom2-hero-growth/out/listings/ru-apply-head.txt` (`L2.10764`..`L2.10776`, `L2.10758`..`L2.06431`), `ru-growth-core.txt` (`L2.02357`..`L2.10777`); `experiments/EXP-2233-rom2-spell-items/older-claims.tsv`. The other claims that hit the apply head (named in `older-claims.tsv`) read its power, fill, arms and damage objects, not this call. R2-ENGINE-1792 reads the same call ahead of a refused Heal.
+
+### R2-ENGINE-2257
+
+**The item field.** Before a staff cast the actor arm stores the weapon at caster `+0x68` (R2-ENGINE-1138). The cast routine charges such a caster no mana (R2-ENGINE-2255). The EN cast listing (`L2.03854`..`L2.10778`) holds no call through displacement `0x64`, `0x6c` or `0x70`.
+
+**The point apply.** RU `L2.00034` is read to its `ret 0x10` at `L2.07191` in committed linear listings (R2-ENGINE-2001; 18 bytes at `L2.09174`..`L2.09175` are not decoded). It holds 12 virtual calls (`derived/tables/q3-apply-vcalls.tsv`): displacement 4 (2), `0x1c`, `0x2c` (3), `0x30` (2), `0x38` (2), `0x6c` (1) and `0x70` (1). The `+0x70` call at `L2.06431` is the cast award of R2-ENGINE-487 and R2-ENGINE-2256. It runs only when caster `+0x68` is 0 (`cmp dword ptr [edx+0x68],0` / `jne L2.10757` at `L2.10762`/`L2.10763`), so a staff cast skips it. The `+0x6c` call at `L2.06428` lies in the Drain Life arm; it pushes the spell ID byte, an amount `[ebp-0x58]` and the victim `[ebp-0x5c]` (`L2.10779`..`L2.10780`; R2-ENGINE-488).
+
+**The Stone Curse arm and the suffix.** The arm RU `L2.00076`..`L2.10621` (R2-ENGINE-025, R2-ENGINE-453, R2-ENGINE-755) calls the allocator `L2.03294`, the effect constructor `L2.00086`, target slot `+0x2c` (the class test of R2-ENGINE-811), the draw `R2.0021` and, on a zero draw, the effect's slot 4. It then jumps to the common suffix `L2.01690` (`jmp` at `L2.10621`). The suffix to `L2.07191` holds no virtual call (EXP-2049 listing). Its direct callees are `L2.02312`, `L2.03294`, `L2.02072`, `L2.01570`, `L2.04516` and `L2.05835` (on a branch that ends at `L2.04530`), `L2.01691`, `L2.01521`, `L2.02635`, `L2.04675`, `L2.04731` and `L2.02075`. For a staff cast the arm takes the item-cast factor m = 1 in the duration P x 240 x m / 100: the `+0x68` test at `L2.10781`, `sete` at `L2.10782` (R2-ENGINE-025, R2-ENGINE-1000). The item's power P (castSpell effect `+0x42`, R2-ENGINE-020) enters only that duration inside the arm.
+
+**Census.** A `ctx` scan of RU `allods2.exe` finds 88 calls through displacements `0x64` (27), `0x6c` (35) and `0x70` (26) (`derived/tables/q3-slot-calls.tsv`). Two lie in the point apply: `L2.06431` and `L2.06428`. No hit has as its nearest prologue the arm's or suffix's direct callees listed above, the recompute `L2.00052` that the Stone Curse start and end reach through target slot `+0x58` (R2-ENGINE-811, R2-ENGINE-486), or the apply routine apart from those two. A `call` scan finds no direct call of the award `L2.00055` or of the slot body `L2.02357`.
+
+**Answer.** In the bodies read (cast routine, point apply, Stone Curse arm, common suffix), a mage's Stone Curse cast from a staff calls no award slot: the point apply's `+0x70` call needs caster +0x68 = 0. No award value is computed in those bodies. The callees listed above are unread, so the whole path is Medium. The values a book cast's award is computed from (row parameter 1, Mind, the off-main cut and the cap; R2-ENGINE-487, R2-ENGINE-486, R2-ENGINE-2256) are not read on this path.
+
+**Confidence.** High for the gate and for the virtual and direct calls of the RU bodies read (committed listings). Medium for the whole path. The bodies of `L2.00086`, `R2.0021`, `L2.02072`, `L2.02075`, `L2.01521`, `L2.02635` and `L2.01570` are unread. The census does not see a call through a register loaded from a slot, and its prologue attribution is the nearest `push ebp; mov ebp,esp` before the hit. The effect timer path of R2-ENGINE-811 is cited, not re-read. Census hits not attributed to a read body include `L2.06429` (nearest prologue `L2.02361`, the function that starts where the attach routine ends), `L2.06430` (`L2.01702`, the damage object), `L2.06427` (`L2.02313`, the unit strike) and `L2.10783` (`+0x70`; nearest prologue `L2.10784` lies before the suffix callee `L2.04516`, whose body is unread, so the rule places it neither inside nor outside that callee). "No hit has the listed callees as its nearest prologue" does not exclude these. Claimed for RU `allods2.exe`. EN rests on R2-ENGINE-487's masked equality of the head only, and the RU server is unread.
+
+**Unknown.** An award reached through an unread callee. A run of the original settles it. Give a mage a staff with castSpell Stone Curse, cast it at a creature, and compare the Earth experience word (R2-ENGINE-320) before and after the cast. Then compare a book Stone Curse cast, which pays through slot `+0x70`.
+
+**Amends.** R2-ENGINE-487, whose Unknown asks whether non-damage arms call an award slot and whose Medium covers item casts: the whole RU point apply holds two award-slot calls, and the Stone Curse arm and suffix hold none.
+
+**Evidence.** `experiments/EXP-2233-rom2-spell-items/evidence/native/q3-pass1/scans/ru-q3-slotcalls.txt`, `ru-q3-awardcalls.txt`; `derived/tables/q3-slot-calls.tsv`, `q3-apply-vcalls.tsv`, `derive_items.py`, `regen.sh`; `older-claims.tsv`. Listings: `experiments/EXP-2216-rom2-targeting/evidence/native/pass2/listings/ru-target-apply-L2.00034.txt`, `pass3/listings/ru-target-apply-cont-L2.09031*.txt`; `experiments/EXP-2219-rom2-spells/evidence/native/pass2/listings/ru-apply-cont-L2.09186*.txt`; `experiments/EXP-2111-rom2-spell-tests/out/listings/ru-q4-stone-arm.txt`; `experiments/EXP-2049-rom2-blizzard/out/code/listings/ru-apply-common-tail.txt`; `experiments/EXP-2126-rom2-necro-load/out/code-en/listings/en-L2.03854-cast.txt`.
+
+### R2-ENGINE-2258
+
+**The value the kill reads.** The RU kill route `L2.04426` (R2-ENGINE-1158) calls the killer's slot +0x68 at `L2.06432`. The Human slot +0x68 `L2.02328` loads the victim's dword +0x1c at `L2.10785` (`fild`), multiplies it by the qword at `L2.02325` (0.5, R2-ENGINE-480), truncates it through `L2.01309` and passes the result to the killer's award slot +0x64 at `L2.06438`. It sums no skill experience and calls no slot +0x5c.
+
+**The writer.** Human slot +0x5c `L2.01304` (vtable `L2.00218` entry `L2.10786`; the dword `L2.01304` also sits at `L2.10787`) adds the dwords +0x240..+0x250 (E(1)..E(5), R2-ENGINE-320), multiplies the sum by the qword at `L2.10788`, truncates it through `L2.01309` and stores it to +0x1c at `L2.10789`. The RU image holds no direct call or jump to `L2.01304`.
+
+**Where slot +0x5c runs.** RU `allods2.exe` holds 33 calls through `[reg + 0x5c]` and 21 through `[reg + 0x68]`. 15 of the 54 lie below `L2.04218`: 9 through +0x5c and 6 through +0x68 (rows of `q4-slot-calls.tsv`). The 9 through +0x5c are these:
+
+| Site | Routine | Role |
+|---|---|---|
+| `L2.01305` | template load `R2.0089` | R2-ENGINE-319 |
+| `L2.10790`, `L2.10791`, `L2.10792` | `L2.08559`, `L2.08556`, `L2.08638` | the RU routines at the masked offsets of EN `L2.01776`, `L2.01777`, `L2.01778`, the item routines of R2-ENGINE-405 |
+| `L2.10793` | item use `L2.01763` | the holder's slot +0x5c after the effects (R2-ENGINE-403) |
+| `L2.10794` | creature template loader `R2.0087` | not a Human |
+| `L2.10795`, `L2.10796`, `L2.10797` | `L2.03732` (R2-ENGINE-691), `L2.00914` (R2-ENGINE-1191) | interface objects, not units |
+
+The growth core `L2.00109`..`L2.00052` (award `L2.00055`, slots +0x68, +0x6c, +0x70), recompute `L2.00052`..`L2.10798` and the kill route `L2.04426`..`L2.10799` hold no slot +0x5c call and no store to +0x1c. The kill route's one +0x1c read (`L2.10800`) is of the object at victim +0x70.
+
+**Other writers of +0x1c.** RU `allods2.exe` holds 408 dword-wide instructions with a memory first operand at displacement 0x1c; 52 lie in `L2.04391`..`L2.10801`, 37 of them `mov`. Among these five stores to `+0x1c` that the unit layout admits in RU `L2.04391`..`L2.10801`, the experience sum is stored by Human slot +0x5c (`L2.01304`); stores outside that range, bulk copies, the save loader and the EN and server forms are not read (Medium). The five are: `L2.10802` (0 in the base initializer `L2.08443`, R2-ENGINE-1740), `L2.10803` (copy constructor `L2.10804`: vtable `L2.05967`, then +0xc, +0xe, +0x14, +8, +0x18 and +0x1c from the argument), `L2.10805` (copy routine `L2.00106`: +0x1c from the argument), `L2.10806` (creature template loader `R2.0087`) and `L2.10789`.
+
+So in the RU bodies read, a Human that gains skill experience through the award keeps the +0x1c of the last `L2.01304` run or copy. A later kill pays trunc(V x 0.5) into the killer's award, V being that stored value. Experience gained since that run does not enter it in those bodies (Medium for completeness).
+
+**Confidence.** High for the kill award, `L2.01304`, the growth core, recompute and the kill route (committed listings and two windows), and for the census counts. Medium for completeness. The sweeps see only calls and stores with a displacement operand, not computed slots. The callees of recompute (`L2.00053`, `L2.00109`, `L2.00108`, `L2.01306`, `L2.00102`, `L2.00041`) and of the kill route were not read for slot +0x5c calls. 32 unit-range and 356 other +0x1c rows are not classified. The callers of `L2.10804` and `L2.00106` are not read. The roles of `L2.08559`, `L2.08556` and `L2.08638` rest on the masked offset to R2-ENGINE-405's EN routines. EN and the server were not read.
+
+**Unknown.** Whether a loaded saved hero reruns slot +0x5c; the EN and server forms. A run of the original settles it. Break at RU `L2.10785` and `L2.10789`, raise a hero's experience by weapon hits without an item change, and compare the +0x1c read at the hero's death with the sum of +0x240..+0x250.
+
+**Amends.** R2-ENGINE-480 "A human victim's V is trunc(0.01 x the sum of its skill experience)" is narrowed: V is the stored +0x1c as of the last run of slot +0x5c `L2.01304` (or a copy), not the current sum.
+
+**Evidence.** `experiments/EXP-2233-rom2-spell-items/evidence/native/q4-pass1/scans/ru-q4-slotcalls.txt`, `ru-q4-valcalls.txt`, `ru-q4-valrefs.txt`; `native/q4-pass2/scans/ru-q4-store1c.txt`; `native/q4-pass3/listings/ru-w L2.10804.txt`, `ru-w L2.00106.txt`; `derived/tables/q4-slot-calls.tsv`, `q4-store1c.tsv`; `older-claims.tsv`. Listings: `experiments/EXP-2061-rom2-hero-growth/out/listings/ru-vt5c.txt`, `ru-growth-core.txt`; `experiments/EXP-2132-rom2-weapon-effect-base/out/stage01/listings/ru-human-recompute.txt`; `experiments/EXP-2103-rom2-town-field-writers/out/code/listings/ru-kill.txt`; `experiments/EXP-2205-rom2-fidelity-unknowns/evidence/generated/gen1/scans/ru-vtable-L2.00218.txt`.
+
+### R2-ENGINE-2259
+
+**The arm.** The RU message-handler arm `L2.10807` (EN `L2.10808`) runs in this order. Message M is `[ebp+8]`, P is `[ebp-0x10]` and the unit is `[ebp-0x18]`.
+
+1. When session `[L2.02609]` is 0 it ends at the handler's common end `L2.06754`.
+2. It calls the bag take `L2.01651(P+0x10, 1)` on the unit's bag +0x7c. This removes one unit of the item at bag position word P+0x10 from the bag (R2-ENGINE-1828 reads the same call as taking one unit). A null result ends the arm.
+3. It calls `L2.10809` on item +0x20, the effect list. `L2.10809` returns 0 when `L2.10810` reports a nonzero result (`test eax, eax; je` at `L2.10811`), else the dword at `L2.10812`'s result. A zero result ends the arm: `cmp dword ptr [ebp - 0x3c], 0` and `je L2.10813` at `L2.10814`, where `L2.10813` jumps to `L2.06754`. So does a first effect whose tag byte +0x3c is not 0x29 (castSpell, R2-ENGINE-414): `cmp ecx, 0x29` and `je L2.10815` at `L2.10816`.
+4. For tag 0x29 it stores the item at unit +0x68. It builds a 0x14-byte spell (`L2.03498` with effect byte +0x40) at unit +0x44 and calls the fill rules `L2.00045` with effect byte +0x42 (R2-ENGINE-022).
+5. When M byte +9 is 0x25 (`cmp ecx, 0x25` and `jne L2.10817` at `L2.10818`) it calls the Group method `L2.04344` with the target and the spell and ends.
+6. Otherwise it calls `L2.10819`. That call ignores its two coordinate arguments and returns 1 when parameter 4 of the spell's row equals 2 (`cmp dword ptr [eax], 2; sete cl` at `L2.10820`). The arm branches with `test eax, eax` and `jne L2.10821` at `L2.10822`. On 1 it calls the Group method `L2.02810` with four values: `[ebp-0x1c]`, P+0xa, P+0xc and the spell. On 0 it puts the item back at its bag position (`L2.01741`), stores 0 at unit +0x68, deletes the spell (its virtual +4 with 1) and stores 0 at unit +0x44.
+
+The common end `L2.06754` restores the exception frame and returns (`ret 4`).
+
+**Eligibility.** In RU, the arm that takes the bag item reads only the bag +0x7c and no item class, kind or tab. It casts only when the first effect is castSpell; a castSpell in a later effect is not looked at. Whether the client sends the message for an item without a castSpell first effect, and the handler's earlier arms, are unread.
+
+**Empty effect list.** An empty Effect list or another first tag ends the arm after the take. No code in the arm puts the item back; the local item pointer is not stored, so nothing destroys it either. That the item is lost is Medium.
+
+**Confidence.** High for the RU arm order, the tests, the stores and the three windows, and for `L2.01651` (committed EXP-2208 listing). Medium that `L2.10810` is the empty-list test and `L2.10812` the head (call shape; not read). Medium that a removed item referenced nowhere is lost: no other holder was searched. Medium for EN: the 124 EN instructions match the RU 124 in 108 places after address masking, and the first difference is a frame offset (`derived/tables/q5-arm-ru-en.tsv`); the other 15 were not classified. The message type that reaches the arm, the client's own filter before sending and the server form were not read.
+
+**Unknown.** Whether the client sends this message for an item without a castSpell first effect, and the title of spell parameter 4. A run of the original settles both. Use a pack item with no effect, and a scroll whose first effect is not castSpell, through the item-cast control, then count the bag.
+
+**Amends.** R2-ENGINE-405 "The bag source arm also handles a tag-41 first effect ... if it cannot start, the item returns to the bag at its index and +0x68 = 0" is narrowed. The tag-41 test is the separate arm `L2.10807`. The item returns only on the cell path when `L2.10819` gives 0. The target path (M byte +9 = 0x25) has no return, and an empty list or another first tag ends with the item out of the bag.
+
+**Evidence.** `experiments/EXP-2233-rom2-spell-items/evidence/native/q5-pass1/listings/ru-list-L2.10809.txt`, `ru-spell-L2.10819.txt`, `ru-end-L2.06754.txt`; `derived/tables/q5-arm-ru-en.tsv`; `older-claims.tsv`. Listings: `experiments/EXP-2051-rom2-inventory/out/code/listings/ru-item-move-arms.txt`, `en-item-move-arms.txt`; `experiments/EXP-2208-rom2-fidelity-batch4/evidence/generated/gen1/listings/ru-bag-take-L2.01651.txt`.
+
+### R2-ENGINE-2260
+
+**Item use.** Item slot +0x38 (RU `L2.01763`, EN `L2.06444`; R2-ENGINE-1169) behaves as follows.
+
+- With the holder's health word +0x94 at 0 or below it returns the item (`test eax, eax` and `jg L2.03617` at `L2.10823`).
+- Otherwise it walks the child Effects of item +0x20. It stores flags byte +0x3d = 8 only when the byte is 0 (`test eax, eax` and `jne L2.10824` at `L2.10825`). It calls each child's slot +0x3c (attach) with the holder.
+- It then calls the holder's slot +0x5c (R2-ENGINE-2258), four name compares and a time-gated call to `L2.00059` (both unread), and the item's slot +4 with 1. It returns 0.
+
+It reads neither flag bit 4 nor word +0x42, where the parser stores the keyword count N << 4 when flags & 7 is nonzero (R2-ENGINE-697). Unit +0x44 puts only a nonzero result into the bag (R2-ENGINE-1831), so a used potion does not return to the bag.
+
+**A charges-only Effect at attach.** Flags 4 are nonzero, so item use leaves them. Attach `L2.00480` calls the entry test `L2.03774` at `L2.10826`. That test returns 1 only when flags & 1 or flags & 2 is set (R2-ENGINE-1165). On 0 attach takes `je L2.10827` at `L2.10828`. The second test at `L2.10829` therefore fails too, and `je L2.10830` at `L2.10831` reaches the branch that calls the incoming Effect's slot +0x40 (start) with the holder. No record is linked and no same-ID search runs. Start dispatches the tag with polarity +1 (R2-ENGINE-1166). With flags & 7 nonzero the delta is signed word +0x40. The health arm (tag 6, RU `L2.10832`, EN `L2.10833`) stores health = min(health + delta, maximum +0x96). The EN bodies are item use `L2.06444` and attach `L2.00481` (R2-ENGINE-986, R2-ENGINE-1169).
+
+**Installed data.** No MagicItems or Spells row of either root holds the keyword `charges`. The census covers 96 MagicItems and 34 Spells rows per root (`q6-effect-keywords.tsv`). The healing potions hold `health=+30` (row 70) and `health=+100` (row 71) with no keyword. Their flags are 0, item use stores 8, and they fail the entry test and start in the same way.
+
+So, as a composition of read bodies (no installed MagicItems or Spells row holds `charges`), a potion whose Effect has flags 4 alone is not returned to the bag, and its slot +4 runs; that slot +4 destroys the item is Medium. A health Effect raises the drinker's health by its magnitude, up to the maximum. A drinker at health 0 or below gets the item back and no change.
+
+**Confidence.** High for item use, the attach branch and the health arm (EN and RU listings), and for the keyword census over the committed EXP-2091 tables. Medium in four places. That slot +4 deletes the item rests on R2-ENGINE-1169. That the parser stores 4 for `charges` alone rests on R2-ENGINE-697, whose values are High. That an item child keeps ID 0 and so is no start special rests on R2-ENGINE-1169. Recompute (slot +0x58) after the arm is unread. No installed potion has flags 4, so the charges-only case is a composition of read bodies.
+
+**Unknown.** The charges-only case cannot be run on the installed data. A run of the original checks the shared path. Have a hero 50 below maximum health drink Potion Medium Healing, then drink another at full health, and compare health and the bag.
+
+**Amends.** R2-ENGINE-1831 "Whether a unit at full health or mana gains anything, and whether health stops at its maximum, depends on Effect slot +0x3c, unread" is narrowed. For a potion Effect with flags 0 (stored as 8) or 4, slot +0x3c starts it directly, and the health and mana arms cap at the maximum, so a unit at the maximum gains nothing.
+
+**Evidence.** `experiments/EXP-2233-rom2-spell-items/evidence/derived/tables/q6-effect-keywords.tsv`, `q6-potion-rows.tsv`, `derive_items.py`, `regen.sh`; `older-claims.tsv`. Listings: `experiments/EXP-2051-rom2-inventory/out/code/listings/ru-item-use.txt`; `experiments/EXP-2157-rom2-effect-meet/evidence/generated/listings/ru-attach-1.txt`, `ru-attach-2.txt`, `ru-tag-1.txt`, `en-item-use.txt`; `experiments/EXP-2157-rom2-effect-meet/evidence/derived/kind-slots.tsv`; `experiments/EXP-2091-rom2-shop/evidence/derived/installed/magic-rows.tsv`, `spell-rows.tsv`.
+
+### R2-ENGINE-2261
+
+**The path.** An Effect whose flags byte +0x3d has neither bit 1 nor bit 2 set fails the entry test of attach `L2.00480` twice (`L2.10826`, `L2.10829`). Charges alone (4) is such a value, and so is singleuse (8). Attach then calls the incoming Effect's slot +0x40 at `L2.10834` and, after it, the notifier `L2.00060` with message `0xffb` and the unit's `+0x150` (`L2.10835`; unread) (R2-ENGINE-986, R2-ENGINE-1164). The mask byte `[L2.10836]` that the stat arms AND with flags (`L2.10837`) is read from the older table `kind-slots.tsv` (flags & 8) and its value was not read here. The opposite-ID cancel for IDs 20 and 28, the same-ID renewal (signed maximum of +0x40, maximum of +0x42; R2-ENGINE-1164, R2-ENGINE-1167) and the record link all lie past the entry test. So a second such Effect neither meets the first nor is kept as a record.
+
+**The stat arms.** Start dispatches the tag with polarity +1 (R2-ENGINE-1166). The four attribute arms are body 2 (`L2.10838`), mind 3 (`L2.10839`), reaction 4 (`L2.10840`) and spirit 5 (`L2.10841`). Each adds the delta to its word (+0x84, +0x88, +0x86, +0x8a) and caps the signed word above at 100. Unless flags & 8 is set, each also adds the low byte of the delta to its modifier byte (+0xd4, +0xd6, +0xd5, +0xd7) (EXP-2157 `kind-slots.tsv`). For flags 4 the delta is signed word +0x40 and both additions run.
+
+**Repeat.** Each application adds its delta again. The stat word grows by the sum up to 100 and the modifier byte by the sum modulo 256 in the arms read. No maximum is taken and the Effect is never linked, so no timer or end slot +0x44 runs for it; whether recompute (slot +0x58, unread) drops the added value is Medium, and no installed row reaches the case.
+
+**Installed data.** No Spells or MagicItems row of either root holds `charges` (`q6-effect-keywords.tsv`). The Spells rows that hold a keyword hold `duration` (12 rows per root) or `continuous` (1), and both pass the entry test. The stat potions, such as `Potion Body` `body=+1`, have flags 0, which item use turns into 8. They take this path, but the modifier bytes are not added.
+
+**Confidence.** High for the attach branches and the attribute arms in EN and RU, and for the keyword census. Medium for the value after recompute. Recompute caps each attribute by a cap plus its modifier byte (R2-ENGINE-321), and the arms' tail calls slot +0x58, which is unread here. Medium that a spell-built Effect reaches attach with the flags it was built with. The apply arms of stat spells OR flag 1 (R2-ENGINE-697), so no installed stat spell is charges-only.
+
+**Unknown.** No installed row reaches the charges-only case, so no run of the installed data exercises it. A run of the original checks the flags-8 variant. Have a hero drink two Potion Body and read Body after each.
+
+**Amends.** R2-ENGINE-1164 "same-ID renewal keeps the old Effect and independently maximizes" is narrowed to Effects that pass the entry test (flags & 3 nonzero). An Effect with flags & 3 = 0 is started again on each attach, and its stat delta adds.
+
+**Evidence.** `experiments/EXP-2233-rom2-spell-items/evidence/derived/tables/q6-effect-keywords.tsv`, `q6-potion-rows.tsv`; `older-claims.tsv`. Listings: `experiments/EXP-2157-rom2-effect-meet/evidence/generated/listings/ru-attach-1.txt`, `ru-attach-2.txt`, `ru-tag-1.txt`; `experiments/EXP-2157-rom2-effect-meet/evidence/derived/kind-slots.tsv`.
+
+### R2-ENGINE-2262
+
+**Data.** Potion Medium Mana (MagicItems row 73) holds `mana=+30` and Potion Big Mana (row 74) holds `mana=+100`, with no keyword, in both roots (`q6-potion-rows.tsv`). Their flags are 0.
+
+**Use.** Item use (RU `L2.01763`) tests only the holder's health above 0. It tests no class, mage bit or mana maximum. It stores flags 8, and attach starts the Effect directly (R2-ENGINE-2260). The tag 9 mana arm (RU `L2.10842`..`L2.10843`, EN `L2.10844`) computes the signed sum mana +0x9a plus the delta. It stores that sum, or the signed maximum +0x9c when the sum is not below it (`cmp ecx, eax` and `jge L2.10845` at `L2.10846`), at `L2.06852`, and ORs 2 into +0x150. The mana arm has no guard; the manamax and manaregeneration arms test a predicate M (EXP-2157 `kind-slots.tsv`). Item use then returns 0 and calls the item's slot +4 with 1. Neither item use nor the mana arm tests the caster's class; the Human slot +0x40 gate of R2-ENGINE-1831 tests the mage bit only for Armor, Shield and Weapon items, and that a potion passes it is Medium.
+
+So a living fighter with a mana pool gains min(30 or 100, maximum - mana), and the item does not return to the bag. A fighter whose maximum is 0 ends with mana min(mana + delta, 0). A drinker at health 0 or below gets the item back unchanged.
+
+**Confidence.** High for item use, the attach branch and the mana arm (EN and RU listings), and for the data rows. Medium in four places. That slot +4 deletes the item rests on R2-ENGINE-1169. Whether the potion's class has slot +0x38 = `L2.01763` is not established: the class of vtable `L2.01751` is unread (R2-ENGINE-1831). That the bag's use control reaches Unit or Human +0x44 rests on R2-ENGINE-405 and R2-ENGINE-1831. Recompute after the arm is unread.
+
+**Unknown.** A run of the original settles it. Give a fighter with a nonzero mana maximum a Potion Medium Mana when mana is 10 below the maximum, then read mana and the bag.
+
+**Amends.** R2-ENGINE-1695 "Effects Unknown" is narrowed. The rows named Potion Big Healing and Potion Big Mana hold `health=+100` and `mana=+100`. The binding of the built Item to these rows by name is Medium.
+
+**Evidence.** `experiments/EXP-2233-rom2-spell-items/evidence/derived/tables/q6-potion-rows.tsv`; `older-claims.tsv`. Listings: `experiments/EXP-2157-rom2-effect-meet/evidence/generated/listings/ru-tag-1.txt`, `ru-tag-2.txt`, `ru-attach-1.txt`, `ru-attach-2.txt`, `ru-item-use.txt`; `experiments/EXP-2157-rom2-effect-meet/evidence/derived/kind-slots.tsv`; `experiments/EXP-2091-rom2-shop/evidence/derived/installed/magic-rows.tsv`.
+
 ## ROM2 strike reach, invisibility on attack, script defence, first-fall halving and hero corpse (EXP-2231)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -1946,7 +2124,7 @@ The Darkness area (row 14, kind 5) pulses every 16 updates onto the first occupa
 | R2-ENGINE-1828 | ROM2 RU death bag: +0x78, +0x74 (parameter 15 set), Human slots 1..12, then the rolled item; in the death body `L2.01807` the only gold passed to the sack is the rolled gold; a bag reporting 1024 or more merges nothing (Medium). | High / Medium | ● active | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 | R2-ENGINE-1829 | ROM2 RU strike: a non-mage's weapon Spell fires only when the blow's damage and the target's health after it are above 0, or when its id byte is 2, which fires on every strike reaching the cast test (Medium that id 2 is Fire Ball). | High / Medium | ● active | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 | R2-ENGINE-1830 | ROM2 RU Human speed +0x8c: floor 6 only at overload, no upper bound in the bodies read, may go negative; the 1..63 step clamp applies when type byte +0x44 is 0 (Medium). The resolver bounds no resistance word; it floors the result at 0. | High / Medium | ● active (amended) | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
-| R2-ENGINE-1831 | ROM2 RU wells 15 and 16: the state 15 arm spends a use before any benefit test; Unit +0x44 and Human +0x44 via +0x40 pass the potion to item +0x38, which applies and destroys it, so nothing enters the bag (Medium: potion class). | High / Medium | ● active | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
+| R2-ENGINE-1831 | ROM2 RU wells 15 and 16: the state 15 arm spends a use before any benefit test; Unit +0x44 and Human +0x44 via +0x40 pass the potion to item +0x38, which applies and destroys it, so nothing enters the bag (Medium: potion class). | High / Medium | ● active (amended) | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 
 ### R2-ENGINE-1824
 
@@ -2119,6 +2297,8 @@ Through either slot the potion is applied and destroyed and nothing enters the b
 **Unknown.** A run of the original in which a hero at full health uses a kind 15 well, and a hero 10 health below maximum uses it again, shows whether the use count still drops and whether health passes the maximum.
 
 **Amends.** R2-ENGINE-1695: Unit `+0x44` is read in RU and has the EN order, which lifts its RU Medium; Human `L2.01310` reaches item `+0x38` through its own slot `+0x40` and its class gate, not by a direct call.
+
+**Amended.** R2-ENGINE-2260 narrows the Unknown on Effect slot +0x3c: for a potion Effect with flags 0 (stored as 8) or 4 it is attach's direct start, and the health and mana arms cap at the maximum, so a unit at the maximum gains nothing.
 
 ## ROM2 map unit-list rows, health words, definition lookup and sack item builder
 
@@ -3634,7 +3814,7 @@ The two 74298-byte mission-10 archive members have SHA256 23d22542745ab0c101a60b
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-017 | `allods2.exe` casts through `L2.00027(caster, target-or-null, x, y)`; the spellbook is an array at actor+0x140 indexed by spell id, and a spell is a 0x14-byte object over a table row. | High | ● active | [EXP-2006](../experiments/EXP-2006-rom2-magic/) |
-| R2-ENGINE-018 | A cast costs the table Mana Cost column once; only a mage casting without an item pays, and no skill or stat term enters the cost. | High / Medium | ● active | [EXP-2006](../experiments/EXP-2006-rom2-magic/) |
+| R2-ENGINE-018 | A cast costs the table Mana Cost column once; only a mage casting without an item pays, and no skill or stat term enters the cost. | High / Medium | ● active (amended) | [EXP-2006](../experiments/EXP-2006-rom2-magic/) |
 | R2-ENGINE-019 | The spell table holds 29 spells with 22 numeric columns and an Effects string; client and server tables are identical, and four spells are new against ROM1. | High | ● active | [EXP-2006](../experiments/EXP-2006-rom2-magic/) |
 
 ### R2-ENGINE-017
@@ -3660,6 +3840,8 @@ The Scroll Cost and Book Cost columns (20 and 21) are not read by the cast or th
 **Confidence.** High for the arithmetic of the charge. Medium that no other deduction exists: the population read is the cast, the apply routine and the Prismatic path, not a census of every writer of actor+0x9a.
 
 **Unknown.** The consumer of columns 20 and 21 (names suggest shop prices; unread). Whether casting trains a school as `MAGIC-TRAIN-018` records for ROM1.
+
+**Amended.** R2-ENGINE-2255 reads the same gate in the RU server cast routine and classifies the word stores to `+0x9a` in EN `allods2.exe` and the RU server: one subtraction each, the cast's. The Medium on other deductions stands for dword, byte and computed-base stores.
 
 ### R2-ENGINE-019
 
@@ -11169,6 +11351,8 @@ source 3 sets bag +0x1c and unit +0x50 = 2.
 
 **Amended.** The town-and-mission dispatch Unknown is narrowed by R2-ENGINE-413: R2-ENGINE-413 reads one dispatcher branch without a map test that reaches this arm; a second 0x22 target in the unread table of the map branch is not excluded (Medium). R2-ENGINE-2155 reads the EN equip test `L2.08558`, equal to the RU body under the address mask; the bit meaning was stated for RU.
 
+**Amended.** R2-ENGINE-2259 narrows the tag-41 sentence: the test is the separate arm `L2.10807`; the item returns to the bag only on its cell path when `L2.10819` gives 0, and an empty effect list or another first tag ends with the item out of the bag (RU).
+
 **Evidence.** [EXP-2051](../experiments/EXP-2051-rom2-inventory/)
 
 ### R2-ENGINE-406
@@ -13770,6 +13954,8 @@ trunc((1.1^L - 1) x 1000) for L 0..149. R2-ENGINE-487 identifies spell row
 parameter 2 as the Sphere (Medium; R2-ENGINE-019 gives the column order and
 R2-ENGINE-028 ties the damage kind to the Sphere column). The other clauses and grades stand.
 
+**Amended.** R2-ENGINE-2258 narrows "A human victim's V is trunc(0.01 x the sum of its skill experience)": V is the stored +0x1c as of the last run of slot +0x5c `L2.01304` (template load, item routines, item use) or a copy; the award, raise and recompute do not refresh it (RU).
+
 **Evidence.** [EXP-2060](../experiments/EXP-2060-rom2-physical-combat/)
 
 ### R2-ENGINE-481
@@ -14249,6 +14435,10 @@ class of its receiver.
 **Amended.** R2-ENGINE-1792: a refused RU Heal runs none of the arm's callees; the apply head's cast award (slot
 `+0x70`) has run under its gates (bit 2, no item, mage, row parameter 2 nonzero) and the mana was paid at the cast;
 no other award runs (Medium for the argument roles).
+
+**Amended.** R2-ENGINE-2256 confirms row parameter 1 as the offered amount in the slot `+0x70` body (`L2.02357`, RU) and reads no spell word +0xc there; the EN body rests on this card's masked equality of the head only (Medium).
+
+**Amended.** R2-ENGINE-2257 narrows the Unknown on the non-damage arms and on item casts. The whole RU point apply holds two award-slot calls: this one (`+0x70`, skipped when `+0x68` is set) and the Drain Life arm's `+0x6c`. The Stone Curse arm and the common suffix call none.
 
 **Evidence.** [EXP-2061](../experiments/EXP-2061-rom2-hero-growth/)
 
@@ -16002,7 +16192,7 @@ R2-ENGINE-471 read.
 | R2-ENGINE-541 | Each ROM2 player-order setter read resets the unit (state 0), replaces order code +0x50 and its parameters at once and stores prepared byte +8 (0; 1 in the two order-1 setters); none writes primary byte +9. | High / Medium | ● active (amended) | [EXP-2069](../experiments/EXP-2069-rom2-order-machine/RESULTS.md) |
 | R2-ENGINE-542 | The ROM2 unit executor (RU L2.00506, EN L2.00507) handles a nonzero primary byte +9 first (1 strike, 2 cast, 3 step, 4 hold) and reads prepared byte +8 only when +9 is zero; other +9 values: all 255 cells read (R2-ENGINE-553). | High / Medium | ● active (amended) | [EXP-2069](../experiments/EXP-2069-rom2-order-machine/RESULTS.md) |
 | R2-ENGINE-543 | A ROM2 cast passes init (+9 = 2, state 13 or 14), a try at the cast routine, wind-up (substate 5) and recovery (substate 7); completion byte +0x136 = 1 lets the executor end it. | High / Medium | ● active (amended, branch candidate) | [EXP-2069](../experiments/EXP-2069-rom2-order-machine/RESULTS.md) |
-| R2-ENGINE-544 | A ROM2 mage's mana is subtracted at the entry of the cast routine (RU L2.02808), before the wind-up, once per call that reaches the delivery; one path returns 0 after it (reachability unread); no refund read. | High / Medium | ● active | [EXP-2069](../experiments/EXP-2069-rom2-order-machine/RESULTS.md) |
+| R2-ENGINE-544 | A ROM2 mage's mana is subtracted at the entry of the cast routine (RU L2.02808), before the wind-up, once per call that reaches the delivery; one path returns 0 after it (reachability unread); no refund read. | High / Medium | ● active (amended) | [EXP-2069](../experiments/EXP-2069-rom2-order-machine/RESULTS.md) |
 | R2-ENGINE-545 | The read RU setters store a new order without writing primary +9; the cast arm ignores prepared +8. Retaining the cast is Medium; later dispatch requires admission and a valid prepared byte. | Medium | ● active (amended) | [EXP-2069](../experiments/EXP-2069-rom2-order-machine/RESULTS.md) |
 | R2-ENGINE-546 | A ROM2 step between cells is primary +9 = 3 with state 1; it ends when the position object's offset bytes +4 and +5 both read 0x80; an arriving order waits for that end. | High / Medium | ● active (amended) | [EXP-2069](../experiments/EXP-2069-rom2-order-machine/RESULTS.md) |
 | R2-ENGINE-547 | The ROM2 actor step runs one of five arms by state: 1 step, 2 lookup, 3/13/14 action substates, 15 structure, others none; the executor writes states 0, 1, 2, 3, 13, 14, 15 and 27 (27 for hold and an unread arm). | High / Medium | ● active (amended) | [EXP-2069](../experiments/EXP-2069-rom2-order-machine/RESULTS.md) |
@@ -16077,6 +16267,8 @@ The cast routine L2.00027(spell, caster, target, x, y) (RU `ru-cast-routine`, 32
 **Confidence.** High for the subtraction point and, for a call that reaches the delivery, once. Medium for the zero return after the subtraction (reachability unread) and for "no refund": the windows are not a census of writers of +0x9a (mana regeneration, R2-ENGINE-030, adds to it in the actor tick).
 
 **Unknown.** A census of writers of +0x9a; whether the spell object's +4 is ever 0 at the cast routine.
+
+**Amended.** R2-ENGINE-2255 narrows the census Unknown: the word stores to `+0x9a` of EN `allods2.exe` (16) and the RU server (18) hold one subtraction each, the cast's; dword, byte and computed-base stores stay unread.
 
 **Evidence.** [EXP-2069](../experiments/EXP-2069-rom2-order-machine/RESULTS.md)
 
@@ -31495,7 +31687,7 @@ So a per-cell field is rebuilt at LOAD only if LOAD reaches the positioning rout
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-1164 | ROM2 same-ID renewal keeps the old Effect and independently maximizes signed magnitude and u16 duration. | High / Medium | ✔ promoted | [EXP-2157](../experiments/EXP-2157-rom2-effect-meet/) |
+| R2-ENGINE-1164 | ROM2 same-ID renewal keeps the old Effect and independently maximizes signed magnitude and u16 duration. | High / Medium | ✔ promoted (amended) | [EXP-2157](../experiments/EXP-2157-rom2-effect-meet/) |
 | R2-ENGINE-1165 | ROM2 Effect entry tests flags&3; timer duration0 wraps to 65535; continuous expiry omits end. | High / Medium | ✔ promoted (amended) | [EXP-2157](../experiments/EXP-2157-rom2-effect-meet/) |
 | R2-ENGINE-1166 | ROM2 Effect slots use ID specials or 50 tag arms; clamps and packed overwrites limit reversibility. | High / Medium | ✔ promoted | [EXP-2157](../experiments/EXP-2157-rom2-effect-meet/) |
 | R2-ENGINE-1167 | ROM2 renewal keeps the less negative magnitude; speed-arm examples are conditional on recomputation. | High / Medium | ✔ promoted | [EXP-2157](../experiments/EXP-2157-rom2-effect-meet/) |
@@ -31593,6 +31785,8 @@ The read copy RU L2.04914 / EN L2.06440 sets the Effect vtable, copies tag3C, fl
 **Unknown.** Duplicate-record order and uniqueness, list cleanup, allocation failure recovery, full source admission and final characteristic. Read the named callees and lifecycle callers; a separately authorized run can compare record pointers across renewal.
 
 **Amends.** R2-ENGINE-986's unread-copy boundary is narrowed to the copied fields and vtable; base-copy and list/callee boundaries remain. It does not upgrade that claim's complete gameplay composition.
+
+**Amended.** R2-ENGINE-2261 narrows the renewal rule to Effects that pass the entry test (flags & 3 nonzero); an Effect with flags & 3 = 0 is started again on each attach and its stat delta adds.
 
 **Evidence.** EXP-2157 RESULTS section1; generated listings *-attach-1, *-attach-2, *-copy, *-entry and tables/equality receipts.
 
@@ -38976,6 +39170,8 @@ In ROM2 actor step state 15 (EN `L2.02595`, RU `L2.02594`; committed `EXP-2065` 
 **Confidence.** Consumption of the built Item by the unit slot `+0x44` is High in EN and Medium in RU (the RU unit slot twin is unread). High for the state-15 branches in both EN and RU, for EN `Unit::vtable[+0x44]` (`L2.01777`) and for `Item::vtable[+0x38]` in both EN and RU, for the item names (native read of the four literals in EN and RU, both "Potion Big Healing" at kind 15 and "Potion Big Mana" at kind 16) and for the arm structure. Medium for the notify body (EN `L2.07789`, RU `L2.02657`: 99 instructions read, no ret reached, not interpreted), for Humanoid/Human `+0x44` dispatch parity across all subclasses (EN `L2.01777` RU twin unread, though `ru-add-item.txt` `L2.01310` also dispatches through `item->vtable[+0x38]` and inserts only when nonzero), for the uses limit (other writers of building `+0x42` not searched) and that no other code path handles using kinds 15, 16, 76 or 77 outside state 15. Unknown for the Data.bin MagicItems rows named by the two strings and so the stat values the effects write.
 
 **Unknown.** The MagicItems rows "Potion Big Healing" and "Potion Big Mana" and the effects they hold (not read). In the original program, load a map containing kind 15 and kind 16 wells in `allods2.exe`, have a wounded hero with reduced mana use each well once, and compare unit HP, mana, active effects and inventory before and after each use.
+
+**Amended.** R2-ENGINE-2262 narrows the Effects Unknown: the rows named Potion Big Healing and Potion Big Mana hold `health=+100` and `mana=+100` (binding of the built Item to these rows by name: Medium).
 
 **Evidence.** [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md) `evidence/derived/summary.tsv`, `evidence/derived/inputs.tsv`, `evidence/native/pass1/strings.tsv` (the four item-name literals), `evidence/native/pass2/strings.tsv`; committed listings `en-unit-step.txt`, `ru-unit-step.txt`, `en-building-lookups.txt`, `en-building-init-L2.03611.txt`, `en-equip-displaced-to-bag-recompute.txt`, `en-item-use.txt` (EXP-2157), `ru-item-use.txt`, `EXP-2186` `en-structure-kinds.tsv`, `EXP-2154` `en-vt-unit.tsv`.
 
