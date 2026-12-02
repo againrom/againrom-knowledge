@@ -33,6 +33,9 @@ where they are *going*.
   (`R0257`) — on a cell the unit has **not yet entered**. `mover+0x80` is the unit's intended
   cell. The pair is asymmetric: the claim ORs unconditionally, the release skips any cell inside the
   unit's current footprint, so releasing never un-occupies the ground it stands on.
+  The claim precedes the facing compare in the same call: a unit that must turn holds its next cell
+  from the first turning call, and later turning calls find `mover+0x80` already equal. The wait turn
+  and the in-range turn of the walk claim nothing. — MOVE-219
 - Every mask includes its own domain's occupancy bit — `0x41` = terrain bit 0 + ground bit 6,
   `0x44` = object bit 2 + bit 6, `0x82` = border bit 1 + air bit 7 — which is why the same predicate
   serves both planes, and why the static search is unit-blind: bits 6/7 are never set on
@@ -54,6 +57,11 @@ where they are *going*.
   search fails at the crowded cell and substitutes independently against a plane that already
   carries the earlier movers' claims. Which arm runs is the same gate that decides the group rate
   term — see [group speed gates](rate.md).
+- **Formation destination at the map edge** (`MOVE-216`). Each axis is an 8-bit sum of the command
+  cell and the offset's low byte, taken modulo 256, then clamped by unsigned compares to
+  `world+0x58ee0..+0x58ee3`, each axis on its own. A sum of 0 to 7 goes to the near bound; a sum
+  below 0 wraps to a high byte and goes to the far bound (or stays, when the wrapped byte is inside);
+  a sum above 255 wraps to a low byte. The stored offsets stay unclamped and no member is refused.
 
 
 ## Tick ordering (`MOVE-TICK-013…017`, `MOVE-ID-016`)
@@ -357,10 +365,14 @@ Medium or Unknown. — MOVE-132
 | B is off-centre | 1 when A Mover word `+06 != C`, otherwise 0 |
 | B absent | 2 if the fallback list contains an off-centre actor whose Mover source word `+70 == C`, otherwise 0 |
 
-The last row is conditional on the fallback list supplied by `R0020`;
-its full cell population is unread. It is not a global absence or wait-policy
+The last row is conditional on the fallback list supplied by `R0020`,
+which appends the ground-slot actors of the 3 by 3 block. It is not a global absence or wait-policy
 claim. The centred and off-centre rows read A's fields, not B's destination.
-— MOVE-132
+— MOVE-132, AI-571
+
+No row reads a movement class or the air slot `+8` of the cell record. A single-cell flyer blocked
+by another flyer over open ground gets verdict 0 and the walk continues to the near search `R0055` (the plan-around is Medium); it waits only when a
+ground unit under the cell meets a row above. — MOVE-220
 
 | Driver | Counter and trigger | Effect |
 |---|---|---|

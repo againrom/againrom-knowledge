@@ -61,12 +61,18 @@ else:
             flag = 0                                        threshold = 2, a code constant
 
 for each member:
-    if flag:  order to (X + (mx - cx), Y + (my - cy))   offsets kept at ord+0x24 / ord+0x26
+    if flag:  order to (X + (mx - cx), Y + (my - cy))   offsets kept at ord+0x24 / ord+0x26; sums mod 256, MOVE-216
               min = min(min, member Speed)               seeded 0xfa
     else:     order to (X, Y)                            every member the same cell
 if flag:  grpAI+0x44 = min
 grpAI+0x20 = 4 or 5 ; grpAI+0x0a = (Y << 8) | X
 ```
+
+The centre sums `cell * 256 + sub-cell` of every member's Position as it stands at the order, divides
+unsigned by the low byte of the group count, and keeps the high byte, so it rounds down; a member
+between tiles counts at its current fraction. No footprint, destination or reserved cell enters.
+`mx`, `my` are Position bytes `+0`, `+1`; the spread test reads the Position word `+2` and a distance
+above the threshold fails. — MOVE-217
 
 **Nothing clears it.** The only instruction in the image that writes `grpAI+0x44 = 0` is inside
 `R0200`, and that routine is unreachable — no call, no reference, no immediate, and no

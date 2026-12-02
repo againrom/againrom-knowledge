@@ -149,6 +149,8 @@ Both call the same distance-3 away picker and install pending move 1. The picker
 Route search, not the picker, handles inaccessible cells. These geometry clauses survive
 the partial correction to `AI-WITHDRAW-028`, whose living-only centroid clause is retracted.
 
+The centre of a formation Move sums the same raw Position `cell * 256 + sub` per axis over the listed members. — MOVE-217 The destination each member then gets is the 8-bit sum of the command cell and its offset per axis, clamped per axis to the playable rectangle. — MOVE-216
+
 After LOAD the flee picker reads the unit's restored raw Position, `cell * 256 + sub` per axis
 (High, `MOVE-174`); when the same walk calls precede its read in both runs (the calls one step takes:
 `MOVE-200`), it reads the same

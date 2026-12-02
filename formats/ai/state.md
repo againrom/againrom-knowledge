@@ -94,6 +94,10 @@ with argument 0, which writes `+0x20` 1, the centroid `+0x24`/`+0x28`, word
 and `+0x39` 0. Both setters store every member's post `ord+0x00`, `ord+0x14`
 and `ord+0x08` 0. — AI-450, AI-451
 
+A player order with a target that is gone at dispatch still leaves a new Group of order byte 0 holding
+the listed members. — AI-1018 The centre of a player's formation order uses the same centroid routine
+as the guard setter: the unsigned mean of fine positions, of which the order takes the high byte. — MOVE-217 The destination each formation member gets is the 8-bit sum of the command cell and its offset per axis, clamped per axis to the playable rectangle. — MOVE-216
+
 The script Guard command calls the same setter with the low byte of its node's Par1. A
 nonzero argument replaces MinimalGuardRange as the floor, so that radius is
 max(`+0x2c`, Par1) with no minimum of 8; the other five direct callers pass 0. The one

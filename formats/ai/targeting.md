@@ -172,6 +172,11 @@ No target path filters at −10 health. A body below 1 health stays a fallback t
 dying arm, the countdown spent, finds health at or below −10, tears it down and the world step
 unlinks it in the same pass (`AI-719`).
 
+## Which occupant the walk's wait verdict reads (first game)
+
+The lookup `R0035`, which the block builder `R0020` and the wait verdict share, returns the ground slot `+4` of the cell's
+record. The wait verdict reads that slot only, for walkers and flyers alike. — MOVE-220
+
 ## What a refused route does to a pursuit order
 
 The route search sets one flag on failure, `mover+0x98`, with exactly three setters and one

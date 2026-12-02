@@ -25,6 +25,11 @@ plane that carries occupancy. Each produces its own route list on the actor.
 
 | ID | Claim | Confidence | Status | Evidence |
 |----|-------|-----------|--------|----------|
+| MOVE-216 | A formation destination is the 8-bit sum of target and offset per axis, then clamped to the playable rectangle; a sum below 0 becomes the byte 256 + sum and goes to the far bound only when that byte exceeds the bound, else it is kept. | High / Medium | ● active | [EXP-0666](../experiments/EXP-0666-rom1-group-moves/) |
+| MOVE-217 | The formation centre is the high byte of each axis's unsigned mean of member positions cell*256+sub, so a member between tiles counts at its fraction; offsets use Position bytes `+0`, `+1`, the spread test word `+2` (equal at Medium). | High / Medium | ● active | [EXP-0666](../experiments/EXP-0666-rom1-group-moves/) |
+| MOVE-218 | A static search of an unlabelled goal with the substitute over 1 cell (2 on a structure) away builds notice 0x92 subtype 1 addressed by the player's word `+4`; the client arm posts `No way` only under `-trace` (delivery Medium). | High / Medium | ● active | [EXP-0666](../experiments/EXP-0666-rom1-group-moves/) |
+| MOVE-219 | A walker that must turn reserves its next tile first: the stepper claims the next route cell before it compares facings, on the first turning call; the wait turn and the in-range turn of the walk claim nothing in their own instructions. | High / Medium | ● active | [EXP-0666](../experiments/EXP-0666-rom1-group-moves/) |
+| MOVE-220 | The wait verdict has no movement-class branch and reads the ground slot `+4` of the next tile's record, never the air slot `+8`: a single-cell flyer does not wait for another flyer there, but a ground unit under the tile can make it wait. | High / Medium | ● active | [EXP-0666](../experiments/EXP-0666-rom1-group-moves/) |
 | MOVE-SEARCH-001 | The route search is `R0053`, and it is a double-buffered label-correcting wave — not Dijkstra, not A\*. | High | ● active | [EXP-0054](../experiments/EXP-0054-unit-movement/) |
 | MOVE-COST-002 | The step costs, read out of the image, and there is no distance estimate at all. | High | ● active | [EXP-0054](../experiments/EXP-0054-unit-movement/) |
 | MOVE-TERM-003 | Termination: three exits, one of them a generation budget — and no node budget, no frontier bound, no closed-set limit. | High / Medium | ● active (amended, partially retracted) | [EXP-0054](../experiments/EXP-0054-unit-movement/), [EXP-0068](../experiments/EXP-0068-alt-goal/) |
@@ -60,7 +65,7 @@ plane that carries occupancy. Each produces its own route list on the actor.
 | MOVE-LIMIT-033 | The customisation limits of the rate (goal G2), by complete enumeration of the law's input domain rather than by sample. | High / Medium | ● active | [EXP-0093](../experiments/EXP-0093-move-rate/) |
 | MOVE-DIR-034 | The eight directions, the diagonal constant, and the per-axis step — the last three things a consumer needs to compute the next position. | High | ● active | [EXP-0093](../experiments/EXP-0093-move-rate/) |
 | MOVE-GATE-035 | The group rate term applies exactly when the group moves in FORMATION — one local flag decides both, and it is governed by two gates neither of which is data. | High | ● active | [EXP-0094](../experiments/EXP-0094-group-rate/) |
-| MOVE-FORM-036 | A group move DOES distribute destinations: there is a formation, there is a per-member offset table, and there is a spread test — `MOVE-ORDER-023`'s headline is refuted, through the blind spot that row's own confidence cell named. | High | ● active | [EXP-0094](../experiments/EXP-0094-group-rate/) |
+| MOVE-FORM-036 | A group move DOES distribute destinations: there is a formation, there is a per-member offset table, and there is a spread test — `MOVE-ORDER-023`'s headline is refuted, through the blind spot that row's own confidence cell named. | High | ● active (amended) | [EXP-0094](../experiments/EXP-0094-group-rate/) |
 | MOVE-GROUP-037 | The complete writer set of `grpAI+0x44`, and the finding that NOTHING clears it — so a group keeps a rate it can no longer justify. | High / Medium | ● active | [EXP-0094](../experiments/EXP-0094-group-rate/) |
 | MOVE-AREA-038 | The complete movement-side reader set for both block planes, and the one channel through which an area effect reaches it. | High / Medium | ● active | [EXP-0174](../experiments/EXP-0174-area-movement/) |
 | MOVE-GATE-039 | (rom.exe) No actor is displaced except from inside one call of the order machine, so an actor the machine refuses cannot move at all. | High / Medium | ● active (amended) | [EXP-0179](../experiments/EXP-0179-effect-action/) |
@@ -68,6 +73,96 @@ plane that carries occupancy. Each produces its own route list on the actor.
 | MOVE-EFFLIST-041 | (rom.exe) No routine in the movement path reads the drawable's effect list, so the list is not a second immobilisation mechanism. | High | ● active | [EXP-0182](../experiments/EXP-0182-effect-at-actor/) |
 | MOVE-072 | Movement rule recorded under MOVE-072. | High / Medium | ● active (amended) | [EXP-0386](../experiments/EXP-0386-engagement-under-occupancy/EXP-0386.md) |
 | MOVE-073 | Movement rule recorded under MOVE-073. | High / Medium / Unknown | ● active | [EXP-0386](../experiments/EXP-0386-engagement-under-occupancy/EXP-0386.md) |
+
+### MOVE-216
+
+Committed listings `EXP-0544` `w12-move-group.txt` (`R0108`) and `w11-move-member.txt` (`R0301`); no native window. Derived table `evidence/derived/clamp-cases.tsv` (arithmetic).
+
+- Offset. Per member, x: `R0299` returns Position byte `+0`, zero-extended in `dx` (`L18783..L18784`), minus the centre cell x (`sub edx, eax` at `L18785`), stored as the word `ord+0x24` (`L01031`). y: Position byte `+1` minus the centre cell y (`L18786`), stored as `ord+0x26` (`L06924`).
+- Sum. The low byte of each word is added to the command's byte: y `mov cl, [eax+0x26]` (`L06926`), `add cl, dl` (`L18787`); x `mov dl, [eax+0x24]` (`L18788`), `add dl, bl` (`L18789`). Both adds are 8-bit, so the sum is taken modulo 256.
+- Clamp. `R0301` reads each argument as a byte. x: `cmp dl, cl` with world byte `+0x58ee0` (`L18790`), `jae` (`L18791`), below takes the minimum; then `cmp dl, cl` with `+0x58ee2` (`L18792`), `jbe` (`L18793`), above takes the maximum. y: the same against `+0x58ee1` (`L18794`, `jae` `L18795`) and `+0x58ee3` (`L18796`, `jbe` `L18797`). The two axes are independent. The clamped pair is stored as `ord+0x0a` = (y << 8) + x (`L18798`).
+- Bounds. `TERR-SIGHT-116`: minimum 8 and maximum width - 9 or height - 9.
+- Consequence. A sum from 0 to 7 goes to the near minimum 8. A sum below 0 becomes 256 + sum: above the maximum it goes to the maximum, the opposite edge, which needs 256 + sum above the bound, that is a sum above `W - 265` (above -201 on width 64, above -9 on width 256); below that the far cell is kept (on a map of width 256 a byte from 8 to 247 is kept as it is). A sum above 255 wraps to a small byte. Table rows: width 64, target 10, offset -11: byte 255, stored 55; offset -10: byte 0, stored 8; width 256, target 247, offset 20: byte 11, stored 11.
+- Not bounded. The words `ord+0x24` and `ord+0x26` keep the unclamped offset, and the group cell `[grp+0x3c]+0x0a` keeps the command's cell (`L18799`). No member is refused. The out-of-formation arm passes the command's cell to the same clamp (`L18800..L14839`).
+- Swarm. `R0157` differs from `R0108` only in the group order byte (`AI-CMDSET45-108`), so the same holds for order `0x1a`.
+
+**Amends.** `MOVE-FORM-036`: "issues `R0301(member, X + dx, Y + dy)`" is a sum modulo 256 per axis, and "clamps the destination into the playable rectangle" is an unsigned byte clamp of that sum. Its other facts stand.
+
+**Extends.** `AI-SPREAD-038` (the threshold 2 that bounds a mode 2 offset), `MOVE-217` (word `+2` against bytes `+0`, `+1`).
+
+**Confidence.** High for the sums, compares and stores (listed instructions, whole bodies). High / Medium for the edge values: the four world bytes are `TERR-SIGHT-116`'s read. Medium for how often play reaches a wrapped sum: in mode 2 the spread threshold is 2 (`AI-SPREAD-038`, High / Medium), which bounds an offset to at most 2 cells only when Position word `+2` equals bytes `+0`, `+1` (`MOVE-217`, Medium), so a sum below 0 needs a target below 2; modes 0 and 2 do not give larger offsets, mode 1 and any other nonzero mode do.
+
+**Unknown.** Settle with the original: `rom.exe` EN on a map of width 64, formation mode 1 (always), two units more than 22 cells apart along x; order a Move to a cell at x = 9 and save. The unit on the low-x side should hold `ord+0x0a` with x = 55.
+
+### MOVE-217
+
+Committed listings `EXP-0550` `b04-R0140.txt`, `EXP-0544` `w12-move-group.txt` and `EXP-0235` `raw-listings.txt` (`R0165..L18801`); no native window. Derived table `evidence/derived/centre-cases.tsv` (arithmetic).
+
+- Positions. `R0140` walks the member list head to tail. For each member it adds `R0165` (Position byte `+0` shifted left 8, plus byte `+4`) to the x sum and `R0166` (byte `+1` shifted left 8, plus byte `+5`) to the y sum, each masked to 16 bits (`L18802..L18803`). No footprint term, destination, next cell or mover field is added.
+- Division. The divisor is the low byte of the group count (`and ecx, 0xff` at `L18804`); a zero low byte returns 0 without a store (`test cl, cl` at `L18805`, `jne` at `L18806`). Both divisions are unsigned `div` (`L00352`, `L18807`), so they round down.
+- Cell. The setter takes the high byte of each half of the returned dword: x `mov cl, ah` (`L18808`), y after `shr eax, 0x10` (`L18809`); the fraction is dropped, which rounds down again. Mode 2 uses the call at `L14962`; any other nonzero mode repeats it at `L14963` with the same extraction. Mode 0 does not call it (`je L18810` at `L06914`).
+- Centred members. A centred member has sub-cell `0x80` (`MOVE-STEP-010`), so the mean of n centred members is the mean of the cells plus one half, rounded down: cells 10 and 11 give 11, cells 10, 10 and 11 give 10. A member one 256th short of the centre moves the result: 11.127 in place of 11.128 gives 10 (`centre-cases.tsv`).
+- Members. The offset subtracts the centre cell from Position bytes `+0` and `+1` (`R0299`, `R0300`; `L18811`, `L18812`): the current cell, not the fine point. The spread test of mode 2 compares the Position word `+2` (`R0019`, `L18813`) with the centre cell through the Chebyshev distance `R0167`; `cmp al, [ecx+0xa824]` at `L01033` with `jbe` at `L06917`: a distance above the threshold clears the flag.
+- Order. The centre is computed after the first reset walk and before any member's order is written, from the Positions at that moment; `R0007` stores no Position.
+
+**Extends.** `MOVE-GATE-035` (the centroid as mean of 1/256-cell positions), `MOVE-STEP-010` (the Position layout: `+0x02` packed cell, `+0x04`, `+0x05` fractions, `0x80` centred; word `+2` rewritten at `L02039`, High), `MOVE-174` (`cell * 256 + sub`; between cells the sub bytes hold the stride-advanced value), `AI-SPREAD-038` (the threshold), `AI-559` (the body), `AI-450` and `AI-739` (the fine mean of the guard setter and the whole-cell mean of the live Guard centroid, a different routine).
+
+**Confidence.** High for the sums, the divisions, the byte extraction and the two field reads (listed instructions, whole bodies; EN and RU are one image). Medium that Position word `+2` equals bytes `+0` and `+1` whenever the setter runs: the writer at `L02039` is `MOVE-STEP-010`'s, and the other writers of word `+2` are not read here.
+
+**Unknown.** Whether every writer of word `+2` keeps it equal to bytes `+0`, `+1`. Settle with the original: `rom.exe` EN, two units, one standing at a cell, the other ordered along the same row; give the pair a formation Move while the second is between cells and save at once. The two `ord+0x24` words should equal the current cell minus the floor of the mean fine position.
+
+### MOVE-218
+
+Committed listings `EXP-0549` `b01-pathsearch.txt` (`R0053`), `EXP-0550` `b02-R0167.txt`, `f06-R0217.txt`, `EXP-0492` `rom-parser.txt` (`R1343`, `R0623`) and `rom-enum.txt`, `EXP-0198` `disasm-strtab-candidate-loaders.txt` (`L18814..L18815`), `EXP-0386` `walk-arm-R0178-body.txt`. Own decode: `evidence/p2/outcalls.tsv`, `evidence/p3/dispany.tsv`, `evidence/p4/callers.tsv`, `evidence/p4/tables.tsv`. Derived table `evidence/derived/counts.tsv`.
+
+- Entry. At the end of the search the goal's label word is compared with `0xffff` (`L06796`); `je L06798` (`L06797`) takes the unlabelled goal. There the static flag decides: `test eax, eax` at `L06798`, `je` at `L18816`; zero, the dynamic search, sends nothing.
+- Distance. The substitute is picker `R0392`'s answer (`L01913`, `bx`). `R0167(substitute, goal)` is the larger of the two absolute cell differences. The compared cells are the substitute and the requested cell, not the last node of the built list.
+- Threshold. With the goal's static-plane bit 5 set (`test ..., 0x20` at `L06841`, `je` at `L18817`), a record found by `R1342` (`test` at `L18818`, `je` at `L18819`) and its dword `+0x0c` nonzero (`L18820`, `je` at `L18821`): `cmp al, 2` at `L18822`, `jbe` at `L18823`. Otherwise: `cmp al, 1` at `L18824`, `jbe` at `L18825`. Both compares are unsigned bytes and `jbe` skips the send. So a route that ends 1 cell short (2 for a goal with a structure slot) sends nothing, 2 (3) sends.
+- Answer of 0, which the caller treats as no substitute (`test bx, bx` at `L01952`; picker `R0392` is not read here). The compare stands before that test. An answer of 0 is measured as cell (0,0): the distance is the larger goal coordinate, at least 8 inside the playable rectangle of `TERR-SIGHT-116`, so the notice is sent, and then the empty list is freed (`L01944`).
+- Send. `R1343(1, 0, player)` with player = `actor+0x14` (`L18826`, `L18827`) builds record `0x92` with subtype 1 and the player's word `+4` as addressee (`R0623`) and passes it to `R0217`: an addressee word of 0 goes to every session, a nonzero one to the session `L08057` finds, or nowhere. The result is not tested and the route is built as before.
+- Cadence. One send per static search with that outcome. The walk runs it when the target differs from `mover+0x74` or byte `mover+9` is above `ctx+0x585bc` (`cmp` at `L02023`, `jne` `L15400`; `cmp` at `L18828`, `jle` `L02024`), so a standing order repeats it at that refresh. `R0053` has four direct sites: the walk `L06802`, the pursuit `L01894`, the near search `L01908` and `L18829`.
+- Client. Subtype 1 is entry 0 of the table `L13238` = `L18830` (subtype minus 1, `evidence/p4/tables.tsv`); it posts string 129 (`No way`) for 3000 ms only when `[L04662]` is nonzero (`cmp` at `L18830`, `jz` at `L18831`), the `-trace` switch (`MISSION-MSGPOST-058`).
+- Population. Of the 1110 direct calls and jumps that leave `L06931..L00612`, one targets `R1343`: `L14988`. The other 24 sites of `R1343` lie in two cheat routines and one hero routine (`EXP-0492` census). The route's last node `actor+0x164` has 9 operands in `R0053..L01111`; the two outside the search's own clears that feed a compare path, `L07001` and `L13296`, copy its cell into `mover+0x76`.
+
+**Extends.** `MOVE-ALT-022` (tolerance 1 or 2 and the message call, High): the compare and jump of each, the zero answer, the addressee, the cadence and the client arm are added. `AI-544`, `AI-394` (the message call's site), `MISSION-MSGPOST-058` (the `-trace` gate), `MOVE-181`, `AI-658`, `AI-659`, `AI-519` (what follows a refused route).
+
+**Confidence.** Medium for delivery between the two arms: the path from `R0217` to the client in a single-player session is not read, and `MISSION-MSGPOST-058` leaves the producers in a single-player session Unknown; the display needs the record to reach the client arm. High for the search tail, the compares, the arguments and the client arm (listed instructions, whole bodies of `R0167`, `R1343`, `R0623`; EN and RU are one image). Medium that this is the only sender of subtype 1: the census covers direct calls, the other 18 sites of `R0623` were counted and their arguments not read, and indirect calls are outside it. Medium for `R1342` (`MOVE-194`'s read) and for the meaning of `+0x0c` (a structure, `TERR-CELLREC-146`).
+
+**Unknown.** Whether the pursuit's search call passes the static flag on every path is `AI-414`'s read. Settle the display with the original: `rom.exe -trace`, order a unit onto a cell inside a lake more than 1 cell from shore and one adjacent to shore; `No way` should show for the first only.
+
+### MOVE-219
+
+Committed listings `EXP-0324` `next-cell.txt` (`R0054..L18832`) and `EXP-0386` `walk-arm-R0178-body.txt` (`R0178`); no native window.
+
+- Order inside `R0054`, for a nonempty dynamic list (`test eax, eax` at `L18833`, `jne` at `L16398`): store the head node's cell in `mover+6` (`L00957`) and the current cell in `mover+0x70` (`L18317`); compare `mover+0x80` with `mover+6` (`L18834`); equal (`je` at `L18835`) skips to the heading; different releases a nonzero old claim (`R0046` at `L07005`), claims `mover+6` (`R0257` at `L07007`) and stores it in `mover+0x80` (`L16394`). Only then: heading `R1356` (`L07008`), desired facing (`L14206`), `cmp cl, al` at `L07009`, `jne L16395` at `L18836`. Unequal calls the turn `R0056` (`L07010`) and returns.
+- So the claim is made on the first call that meets the cell, before any turn, and a later turning call with the same head node finds `mover+0x80` equal to `mover+6` and claims nothing again. The translation step `R0047` (`L06896`) starts on a later call, with the claim held.
+- No plane test precedes the claim in `R0054`.
+- Empty dynamic list: `R0054` calls only the turn leaf `R0249` (`L06979`) and claims nothing.
+- The other two turns of the walk `R0178` are `R0056` at `L01933` (the target is within a nonzero stop distance: `cmp al, cl` at `L18837`, `ja` at `L18838`; `test cl, cl` at `L18839`, `je` at `L07003`) and at `L01934` (the wait verdict is nonzero). Neither path contains a call of `R0257` or a store to `mover+0x80`. A walker that waits before a tile held by another therefore turns without reserving it.
+- A claim made before the turn is given up when the route's next cell changes (release at `L07005`), and by the resets that call `R0045` for a centred unit whose claim differs from its cell (`AI-658`, `AI-888`).
+
+**Extends.** `MOVE-125`, `MOVE-TURN-044`, `MOVE-199`, `AI-888`, `AI-658` (each states the claim before the turn or a part of it), `MOVE-CLAIM-007`, `MOVE-WAIT-008`.
+
+**Confidence.** High for the order of the instructions and the three turn sites (whole committed bodies; EN and RU are one image). Medium for the bodies called between (`R1356`, `R0089`, `R0056`), whose lack of a claim is other claims' reads.
+
+**Unknown.** Settle with the original: `rom.exe` EN, a standing unit facing north ordered south, saved on the first updates; `mover+0x80` should hold the south cell while the facing byte still changes.
+
+### MOVE-220
+
+Committed listings `EXP-0549` `e03-fn-R0402.txt` (`R0402`, whole), `EXP-0386` `cellrec-lookup-R0035-body.txt` (`R0035`, whole) and `walk-arm-R0178-body.txt` (`R0178`); no native window.
+
+- Entry. The walk tests the next static waypoint, at Chebyshev distance 1, on the dynamic plane; for a waypoint not at distance 1 it tests cell 0 and calls `R0402` for it (`MOVE-WAIT-008`, same listing `L07177..L18840`): `test byte [ebx+edi], cl` at `L07177` with `cl` = `mover+5`, `jne` at `L18841`; a set bit calls `R0402(unit, cell)` (`L18840`). For a flyer another flyer's occupancy and its claim of the tile are the same bit `0x80` (`AI-888`), so holding and claiming are not told apart here.
+- Occupant. `R0402` calls `R0035(cell)` (`L18842`). That lookup tests the static-plane bit `0x20` (`L16729`, `je` at `L18843`), copies the 13-dword payload to the scratch and returns its dword `+4` (`L05431`); without a record it returns 0. `+4` is the slot of an actor of movement class 1 or 2; a class 3 actor is in `+8` (`TERR-CELLREC-146`). No instruction of `R0402` reads the scratch or a `+8` slot.
+- Gates on the unit itself, before the occupant is used: footprint side `vt+0x1c` equal to 1 (`cmp al, 1` at `L18844`, `je` at `L18845`; unequal returns 0), `Player+0x28` zero (`test` at `L18846`, `je` at `L18847`; nonzero returns 0), own claim `mover+0x80` different from the cell (`cmp` at `L18848`, `jne` at `L18849`; equal returns 0). None reads the movement class.
+- Air blocker over no ground unit. The lookup returns 0 (`test ebx, ebx` at `L18850`, `jne` at `L18851` not taken). The fallback lists the 3 by 3 block through `R0020(cell, 1)` (`L18852`), which appends the objects `R0035` returns (`AI-571`), ground slots again, and returns 2 only for one whose `mover+0x70` equals the cell (`cmp` at `L18853`, `jne` at `L18854`) and which is off centre (`test` at `L18855`, `je` at `L18856`). A moving flyer is not in that list. With no such ground unit the verdict is 0 (High) and the walk continues to the near search `R0055` (`L01717`); that search plans around the bit is Medium (`MOVE-PLANE-005`'s read of its use of the air bit; no run).
+- Ground unit under the tile. The verdict is that of `MOVE-132`: health word `+0x94` at least 1, and either off centre with the asker's `mover+6` different from the cell (1), or centred with pending 1 or 4 and the asker's `ord+0x0a` different from the cell (2). The flyer then turns and returns without a step although the bit that blocked it is an air unit's.
+- Claim word. The other mover's claim `mover+0x80` is not read; `mover+0x80`, `mover+6` and `ord+0x0a` are read from the asker, `mover+0x70` only from listed ground-slot units.
+
+**Extends.** `MOVE-132` (the verdict's comparisons, High; its Unknown on the fallback list: `AI-571` reads `R0020` whole), `MOVE-130`, `MOVE-WAIT-008`, `TERR-CELLREC-146`, `MOVE-DOM-024`, `AI-888`, `MOVE-181`.
+
+**Confidence.** High for the two bodies' reads and branches (whole committed listings; EN and RU are one image). High / Medium that slot `+4` never holds a class 3 actor: `TERR-CELLREC-146`'s read of the occupy `R0458`. Medium for the composition (a flyer plans around a flyer): the near search's use of the air bit is `MOVE-PLANE-005`'s read and no original run was made.
+
+**Unknown.** Settle with the original: `rom.exe` EN, two human-owned flyers (single-cell, for example after summoning) crossing on one line over open ground, saved each update; the second should change its route without a stop. With a walking ground unit under the contested tile it should stop and turn.
 
 ### MOVE-SEARCH-001
 
@@ -448,6 +543,8 @@ plane that carries occupancy. Each produces its own route list on the actor.
 **Original status.** ● active
 
 **Evidence.** [EXP-0094](../experiments/EXP-0094-group-rate/)
+
+**Amended.** `MOVE-216` narrows two wordings: `X + dx`, `Y + dy` is an 8-bit sum modulo 256 per axis, and the clamp into the playable rectangle is an unsigned byte clamp of that sum, so a sum below 0 does not go to the near edge. The other facts stand.
 
 ### MOVE-GROUP-037
 

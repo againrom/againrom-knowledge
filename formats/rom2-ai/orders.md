@@ -432,6 +432,21 @@ leaves the unit without an occupant reference on its position cell.
 
 These are readings of both executables; no run of the original observed a step, a death or a load.
 
+The step start stores the footprint reference on the next cell's square, not the occupant entry, before it compares
+headings, so this precedes the turn (R2-ENGINE-2317, High order in both roots; Medium that it stays for the whole turn).
+
+## Group moves, formation and order targets
+
+| Input/state | Rule | Claims and clause grades | Unknowns |
+|---|---|---|---|
+| First listed id not found, or its unit +0x54 is 0x10 | For a message with byte +4 of 1 or more, the whole message ends before the Group build; no listed unit gets an order. | R2-ENGINE-2314 High head, Medium helpers; R2-ENGINE-1198 | Byte +4 of a sent ground order |
+| A later id not found | Skipped; the others join the Group and get the order. | R2-ENGINE-2314 | Same |
+| Member held by the effect mask bit 0x40000 | No test of the mask in the bodies read, for message byte +4 of 1 or more: the member joins the new Group and gets order 1. With offsets on (preference byte 1, or 2 with every member within byte +0xa724 of the centre) it gets its own formation destination and a share in the centre and in the least speed; with byte 0, or 2 beyond that distance, the clicked cell and no share. While the bit is set the executor arm does not write command +8, +0xa or unit +0x50 (R2-ENGINE-542); that the unit stays still and walks when the bit clears is Medium (R2-ENGINE-454, R2-ENGINE-560; the executor tail `L2.02883` and the movement callees are unread). | R2-ENGINE-2310 High bodies, Medium play | Client filter; planner writes before the hold ends |
+| Group-order centre | Mean of the members' fine positions (cell * 256 + fine byte), unsigned and truncated; the centre cell is mean >> 8; offset = member cell byte - centre cell byte; the guard tick rewrites the record words from cell bytes. | R2-ENGINE-2312 High bodies, Medium count helper | Byte +0xa724 |
+| Preference byte +0x1f | 0: the clicked cell for all; 1: offsets always; 2: offsets unless a member's cell is farther from the centre cell than byte +0xa724. | R2-ENGINE-2312 High; R2-ENGINE-1726 (amended) | Link to the options radio |
+| Offset beyond the edge | Destination = low byte of target + offset, then clamped per axis to the playable bounds (8, 8, W - 9, H - 9): a sum below 0 or above 255 wraps first, then the same clamp keeps 8 .. W - 9. | R2-ENGINE-2311 High body, Medium bound values | None in the bodies |
+| Message with byte +4 = 3 (meaning unset) whose target id is in neither list | For a message with byte +4 of 1 or more, ends after the members are in the new Group and the release `L2.01843` ran on each: no order setter runs in the head and the release (High); an item with tag 0x29 returns to container +0x7c under the listed conditions (Medium: `L2.10809` and `L2.01313` unread). | R2-ENGINE-2313 High order of calls, Medium item return; R2-ENGINE-1198 | Client selection and cursor |
+
 ## Computer caster spell and target choice
 
 For a computer mage the attack planner calls the offensive choice after its
@@ -724,3 +739,5 @@ Party at a one-map start (R2-ENGINE-2289): in EN the party is the joining hero's
 Type-3 values and the bridge (R2-ENGINE-2291): no body read tells type-3 values 1..209 apart; the terrain build and the server act on a nonzero byte only. A kind-0x21 type-4 element is a building of a by b cells from the low bytes of its two extra dwords, drawn in nine pieces per cell in EN (Medium for the type-3 negative).
 
 The least map (R2-ENGINE-2292): before its record loop the loader sets W = H = 16; the loader sets status 5 without a type 1 and status 6 without a type 2; with no type-0 record the map name and description are empty and the two dwords after the name field are 1; a null +0x3c gets a default 0x4c-byte object. The map build accepts on the type-2 pointer alone; what follows a map without type 1 is Unknown. A start of such a map in play is Unknown.
+
+Cross-reference (R2-ENGINE-2315, R2-ENGINE-2316, R2-ENGINE-2318): in the second game, the route notice thresholds are more than 1 cell, or more than 2 with a goal entry +0xc object (R2-ENGINE-2315); the EN client arm of notice code 1 is gated by dword L2.01083, which `-trace` sets (R2-ENGINE-2316; Medium for the player, the RU arm Unknown); the wait decision reads one field, dword +4 of the scratch object (Medium: the cell entry's +4), so a kind-3 occupant is not found (Medium; R2-ENGINE-2318). Grades as on the cards; Medium for play.

@@ -95,6 +95,27 @@ patrol cursor and opcode `0x1d` exist, no shipped panel or key route leaves Patr
 immediate Retreat command. Exposing Patrol is an authored extension (AI-PANEL-123,
 AI-CURSOR-126).
 
+### Member resolution of a group command
+
+The first listed id decides the whole command: when it does not resolve, the dispatcher exits before
+the group is made and no unit is ordered. Each later id that does not resolve is skipped. An id
+fails when the player word names no player, when the id is not in that player's list, or when the
+found actor's action is `0x10`. This holds for the 15 opcodes whose decoded record type is 1 to 3 (`0x14`, `0x16`..`0x19`,
+`0x1a`..`0x1f`, `0x21`, `0x24`..`0x26`), Move `0x16` included; records of type 0 are another path.
+The list order is the client's walk of its selection map. — AI-1019
+
+A unit held by Stone Curse resolves like any other: the resolver reads no effect bit, and the client's
+Move builder tests only the entry's `+0x7c`. — AI-1017
+
+### Target order whose target is gone
+
+The received-record decoder stores type byte 3 for opcodes `0x19`, `0x1b`, `0x1e` and `0x25`. For
+those the dispatcher resolves the members, builds the new group (order byte 0), moves the members
+into it, calls the parked-scroll helper `R0014` on each and appends the group; only then it looks
+the target id up in the actor list and the structure list. Found in neither, it leaves before the
+order arm: no setter runs, the members keep their own state and order block, and a scroll named by
+the command stays in the pack. — AI-1018
+
 ### Explicit Retreat execution
 
 Ordinary-command Group construction has a narrower cleanup rule than a full sweep:

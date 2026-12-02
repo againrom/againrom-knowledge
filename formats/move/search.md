@@ -183,6 +183,12 @@ On the **static** branch only, the substitute's Chebyshev distance from the requ
 1 — or 2 when the requested cell carries a cell record (`TERR-PASS-051` (amended, superseded) bit 5) with a non-zero
 `+0x0c` — and exceeding it queues a UI message. It does not cancel the move.
 
+The compares are unsigned and the limit itself is quiet (`cmp al, 1` or `cmp al, 2`, `jbe`): 2 cells
+(3 with the record) sends. The distance is from the picked substitute, not from the last node. With
+an answer of 0, which the caller treats as no substitute, the value 0 is measured as cell (0,0) and the message is sent before the list is freed.
+Each such static search builds record `0x92` subtype 1 with the player's word `+4` as addressee; the client arm posts string
+129 for 3000 ms only when the `-trace` flag is nonzero (High for both arms; delivery between them Medium). — MOVE-218
+
 
 ## Route extraction — `R0438` (dynamic) / `R0437` (static)
 

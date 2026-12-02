@@ -30,6 +30,65 @@ now direct: the complete caller is the id-14 Prismatic Spray selector, which fli
 building secondaries. Its secondaries pass the builder's directional first-member diplomacy test;
 the primary does not.
 
+## First-game group commands: held member, vanished target, missing first member (EXP-0666)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1017 | A unit held by Stone Curse is neither refused nor skipped by a group Move: it joins the new group, counts in centre, spread test and rate, gets its own destination and pending Move, and can act on it once its progress-4 hold ends. | High / Medium | ● active | [EXP-0666](../experiments/EXP-0666-rom1-group-moves/) |
+| AI-1018 | When an order's target id is in neither list at dispatch, the dispatcher leaves before the order arm, but after the listed units joined a new group of order 0 and `R0014` ran on each; their own states stay, and no new scroll is taken. | High / Medium | ● active | [EXP-0666](../experiments/EXP-0666-rom1-group-moves/) |
+| AI-1019 | A group command whose first listed unit does not resolve (unknown player, id not in that player's list, or action 0x10) ends at once and no unit gets an order; a later unresolved unit is skipped and the rest are ordered. | High / Medium | ● active | [EXP-0666](../experiments/EXP-0666-rom1-group-moves/) |
+
+### AI-1017
+
+Listings `evidence/p1/listings/r-L08227.txt`, `r-R0079.txt` and `c-R0215.txt` (own decode, whole bodies); committed listings of earlier experiments: `EXP-0544` `w01-dispatcher.txt`, `w11-move-member.txt`, `w12-move-group.txt`; `EXP-0524` `w02-group-ctor.txt`; `EXP-0550` `b04-R0140.txt`; `EXP-0493` `disasm-reset-R0007.txt`; `EXP-0385` `order-machine-R0016-body.txt`. Derived table `evidence/derived/stone-test-absence.tsv`.
+
+- Resolver. `L08227` finds the id in the player's list (`R1571` at `L18736`). With an object it tests one field: `cmp dword [ecx+0x54], 0x10` at `L18737`, `jne` at `L18738`; equal returns 0, unequal returns the object. It reads no effect bit.
+- Group. The dispatcher puts each resolved member into one new group: `R0152` takes it out of its old group (`R1140`, when `[eax+0x70]` is nonzero: `cmp` at `L08348`, `je` at `L18739`) and stores the new one in `actor+0x70` (`L06065`).
+- Setter. `R0108` walks the members of that group three or four times: reset, spread test (formation mode 2 only), reset, destination. It has no test of a member between the list read and the calls. Each member is passed to `R0301` (`L06927` in formation, `L14839` out of it), which stores `actor+0x50` = 1, the destination `ord+0x0a` and `ord+0x08` = 1 and clears `actor+0x54` (`L16212`). The member is in the sum of `R0140`, in the spread compare (`L01033`) and in the minimum Speed (`L18740..L06886`).
+- Absence. No line of the eight committed listings (the seven of the table and the dispatcher prologue `L18741..L00533`) names a displacement from `0x144` to `0x147`; the dword at `0x144` carries bit `0x100000`, the Stone Curse hold (`AI-512`), and that bit also lies in the byte at `+0x146`. `R0014` (read by `AI-490`), `R0068`, `R0069` and the leaf getters are not in that population; a test through a callee is not excluded (Medium).
+- Hold. `R0016` sets progress 4 only when the bit is set and progress is 0 (`test eax, 0x100000` at `L05743`, `je` at `L18742`; `test cl, cl` at `L06940`, `jne` at `L05745`; store at `L00546`). A nonzero progress skips the pending dispatch (`je L00548` at `L00547` is not taken), so the pending kind stays unread. The arm at `L00543` stores `actor+0x54` = `0x1a` and, when the bit is clear (`test` at `L05747`, `jne` at `L05748`), progress 0 (`L05749`); the next pass at progress 0 reads the pending kind at `L05742`. A unit struck by the effect between cells has progress 3 and takes live steps (`L06938`) until it is centred; the hold starts on the pass after progress 0. Older reads give the same head and arm (`AI-513`): during the hold the group pass writes the pending kind, so the kind read after the hold is whatever the last pass stored; whether that is this Move is Unknown.
+- Client. The Move builder `R0215` appends every selected entry whose `+0x7c` is nonzero (`cmp` at `L18743`, `je` at `L18744`); it tests no other field of the entry.
+
+**Extends.** `AI-RETREAT-270`, `AI-639` (the resolver rule; the body is now read whole), `AI-512`, `AI-761` (the hold), `AI-487`, `AI-519`, `MOVE-GATE-035`, `MOVE-FORM-036` (the setter), `AI-513`, `AI-499`, `AI-488`, `AI-762`, `MAGIC-ACTGATE-079`, `AI-502`, `AI-514`, `AI-515`, `AI-459` (the same hold head and arm; the pending kind is written during the hold and read on the pass after it).
+
+**Confidence.** High for the resolver, the group store, the three setters' tests and the executor branches (listed instructions; EN and RU are one image). Medium for the composition over ticks: the byte table that maps progress 4 to `L00543` is `AI-512`'s read, `R0014` and the client paths before the builder are other claims' reads, and no original run was made. Medium that the kind read after the hold is the one the last pass stored: `AI-513` reads the group pass writing the pending kind during the hold, and whether that kind is this Move is Unknown.
+
+**Unknown.** Whether the pending Move is still the stored pending kind when the hold ends. Settle with the original: `rom.exe` EN, a mission with a mage holding Stone Curse and a party of three. Curse one party unit, order a formation Move of all three, save every second. The cursed unit's `ord+0x0a` should hold its own cell offset from the target at once, and it should walk there after the effect ends.
+
+### AI-1018
+
+Committed listings `EXP-0544` `w01-dispatcher.txt` (`R0061..L18705`), `EXP-0270` `ghidra-order.txt` (`R1571`, `R2077`, `R0006`), `EXP-0524` `w02-group-ctor.txt`; own decode `evidence/p1/listings/c-R0213.txt`, `evidence/p6/listings/d-L02428.txt` (256 instructions, window ends before the return) and `evidence/p7/switches.tsv`; derived table `evidence/derived/opcode-types.tsv`.
+
+- Target orders. The received-record decoder `L02428` switches on the opcode minus 2 (byte table `L18745`, dword table `L18746`). Four opcodes reach the arm that stores type byte `+4` = 3 (`L18747`): `0x19` (attack), `0x1b`, `0x1e` and `0x25` (scroll at a unit). Nine store 2 (`L18748`) and `0x17` and `0x18` store 1 (`L18749`; the store is in the p6 listing).
+- Sequence for type 3. The prologue resolves the members, creates the group (`L18750`), adds each member (`L18751`, `L18752`), calls `R0014` on each (`L14655`, `L14656`) and appends the group to the player's list (`L00533`). Then `cmp ecx, 3` at `L18753`, `jne` at `L18754`: type 3 looks the signed word `+0x0e` up through `R1571` in the actor list `[L00240]` (`L18755`) and, when that is 0, through `R2077` in the structure list (`L18756`). Both 0: `cmp [ebp-0x28], 0` at `L18757`, `jne` at `L18758`, `jmp L08617` at `L18759`, the exit. The exit lies outside the committed listing and is read through `ITEM-250`: it restores the frame and sends nothing. The switch at `L18760` is not reached.
+- Units. `R0152` took each from its old group and stored `actor+0x70` (`L06065`). No setter runs: `actor+0x50`, the order block and the mover keep their values. The new group's order byte is the constructor's 0 (`AI-CMD-033`), so the next group pass treats each unit by its own state (`AI-517`, `AI-521`): state 1 walks to the same `ord+0x0a`, state 3 engages the old victim, state 0xb guards, state 0xc acquires. The group order the units had before, 4 or 1 for example, no longer applies to them.
+- Scroll. The scroll of a `0x25` order is stored into `actor+0x68` only inside the arm `L00038` (`AI-617`), which is not reached: the item stays in the pack. A scroll parked by an earlier order is handled by `R0014` before the lookup: for a scroll of effect kind `0x29`, not a begun uncompleted cast, item byte `+0x44` not 2 and the active Spell's id equal to the effect's word `+0x40`, the active Spell is deleted and the scroll returned to the pack with `actor+0x68` = 0; on a mismatch it logs a message; for other items it returns at once (`AI-490`, `AI-639`).
+- Selection. The client's attack builder `R0213` copies the ids of the selection and the target id into the record; its body stores nothing into the selection map at `view+0x9b8`. The two calls after the send (`R2089`, virtual `+0x6c`) are not read.
+- Target still listed. A dying target is found by the lookup, which compares ids only (`L18761`, `L18762`). `R0006` then stores state 3 unless the scorer `R0225` returns `0xffffff` (`cmp` at `L02052`, `je` at `L02053`) or the member is the target (`cmp esi, ebp` at `L18763`, `jne` at `L18764`); a state-3 member whose victim has action 0x10 stands down at the next group pass (`AI-521`).
+
+**Extends.** `UNIT-STRUCTORDER-062` (failure of both lookups exits), `AI-487`, `AI-CMD-032`, `AI-CMD-033`, `AI-490`, `AI-617`, `ITEM-250` (the exit `L08617`), `AI-CLICK-051` (the record), `AI-SURFACE-063` (its inferred class byte: the decoder stores it, and opcode `0x22` is not among the 15 of the table).
+
+**Confidence.** High for the dispatcher's order of calls, the two lookups and the exit, and for the decoder's stores and table (listed instructions and table entries). Medium that every queued record passes the decoder: its callers were not read. Medium that the exit sends nothing: that is `ITEM-250`'s read, not a listing of this experiment. Medium for the later behaviour of the regrouped units, composed from `AI-517` and `AI-521`. Medium that the lists hold no removed object; their unlink sites are `AI-653`'s read.
+
+**Unknown.** Settle with the original: `rom.exe` EN, order a walking pair to attack a summoned unit in the tick it leaves the map, save. Both units should be in a group of order 0 with state 1 and the old `ord+0x0a`.
+
+### AI-1019
+
+Committed listing `EXP-0544` `w01-dispatcher.txt` (`L18741..L00533`) and `EXP-0414` `functions-main.txt` (`R0195`); own decode `evidence/p1/listings/r-L08227.txt`, `r-R0079.txt`, `c-R0215.txt`, `c-R0092.txt` (whole bodies).
+
+- Count. Byte `+0x12` of the record is the number of ids; 0 exits (`test ecx, ecx` at `L18765`, `jne` at `L18766`, `jmp L08617`).
+- First id. The word at `+0x13` goes to the resolver with the player word `+5` (`L18767`); `cmp [ebp-0x18], 0` at `L18768`, `jne` at `L18769`; 0 jumps to the exit `L08617` (`L16214`), which lies outside the committed listing and is read through `ITEM-250` (it restores the frame and sends nothing). This precedes the group creation (`L18750`), so nothing was changed: no group, no scroll return, no order. The target lookup and the arm switch are not reached.
+- Later ids. The loop starts at index 1 and runs while the index is below the count (`cmp` at `L18770`, `jge` at `L18771`). Each id `[record + 2*index + 0x13]` is resolved; 0 takes `je L18772` (`L18773`) to the next index; a resolved one is added to the group (`L18752`) and passed to `R0014` (`L14656`). The list order is the record order.
+- Resolver. `R0195` returns 0 when `R0079` finds no player (`cmp` at `L18774`, `jne` at `L18775`), else calls `L08227`. That routine searches only the named player's list `[player+0x20]` (`L18776`), returns 0 when `R1571` finds no id (`cmp` at `L18777`, `jne` at `L18778`; it formats a text through `R1347` on that path) and returns 0 when the found object's action `+0x54` is 0x10 (`cmp` at `L18737`, `jne` at `L18738`).
+- Owner of the group. The group is created in the list of the first resolved unit's player (`mov ecx, [eax+0x14]` at `L18779`).
+- Who is first. The client builders append ids in the walk order of the selection hash map (`L18780..L18781`), at most 253 (`cmp ecx, 0xfd` at `L00724`, `jge` at `L00725`), and skip entries whose `+0x7c` is 0. The first id is the first occupied bucket's entry, not a leader.
+
+**Extends.** `AI-RETREAT-270` and `AI-639` (first id null ends the command, later nulls skipped): the same prologue serves the 15 opcodes of `opcode-types.tsv` (decoded record type 1 to 3: the prologue takes records of type 1 or more, `cmp ecx, 1` and `jl L06673` at `L18782`; records of type 0 take another path, `AI-CMD-032`), the group Move `0x16` included, and the resolver body is now read whole. `ITEM-250` (the exit). `AI-FANOUT-064` (the cap).
+
+**Confidence.** High for the branches and for the resolver body (listed instructions; EN and RU are one image). Medium for which play states leave an unresolved first id: the interval between the client's send and the dispatch was not measured, and the writers of action 0x10 are other claims' reads.
+
+**Unknown.** Settle with the original: `rom.exe` EN, two units selected, the one whose id the record lists first dying (action 0x10) in the tick of a Move click; the other should not move. With the roles exchanged it should move.
+
 ## First-game combat: reach of a moving target, invisibility on attack, script defence, halving, hero corpse (EXP-0663)
 
 | ID | Claim | Confidence | Status | Evidence |

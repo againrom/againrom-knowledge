@@ -273,6 +273,14 @@ group pass, 6 sub-ticks later (one observation). — AI-754
 
 The follow helpers `R0138` and `R0139` read the target's cell through `R0300` and `R0299` on every call and store the target in `ord+0x18` only while it is beyond the stop byte `ord+0x70`; the pursuit state 5 that `R0009` stores is run by `R0008`, whose arm is not read here, so what that state does when the target's cell changes is Unknown. The setter `R0009` runs again for every member that holds an assigned target in each pass of orders 2, 3 and 5. — AI-911, AI-910
 
+### Centre, reservation and flyer wait of an ordered walk (first game)
+
+The centroid the guard setter stores comes from the routine a formation Move uses; the Move keeps its
+high bytes only. — MOVE-217 The destination each formation member gets is the 8-bit sum of the command cell and its offset per axis, clamped per axis to the playable rectangle. — MOVE-216 The stepper `R0054` claims the next route cell before it compares facings, on the first turning
+call; the walk's wait turn and in-range turn claim nothing. —
+MOVE-219 The wait verdict reads the ground slot of the next cell, so a flyer is not made to wait by
+another flyer there. — MOVE-220
+
 ### Member guard under group order 0
 
 **Where the post comes from is decided one level up, and it is decided twice.** A group under

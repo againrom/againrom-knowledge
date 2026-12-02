@@ -116,6 +116,19 @@ local flag in both cases.
 
 `scn:110.alm` authors `Set formation = 2`, equal to the constructor default.
 
+A unit held by Stone Curse is an ordinary member of a group Move. The member resolver tests the
+player list and action `0x10` only, and in the listings read, neither the dispatcher prologue nor
+the group and member setters name the effect dword `actor+0x144` (callees outside the listings not
+excluded). The held unit joins the new group, enters the centre, the spread test and the rate, and
+gets its own destination and pending Move. The hold keeps the pending kind unread; once bit
+`0x100000` is clear the next pass reads the kind then stored (Medium; whether it is this Move is
+Unknown). — AI-1017
+
+The group centre of a formation order is the floor of the mean fine position of the listed members,
+divided by the low byte of the group count, as they stand when the order is dispatched. — MOVE-217
+
+The destination each formation member gets is the 8-bit sum of the command cell and its offset per axis, clamped per axis to the playable rectangle. — MOVE-216
+
 ## Order execution
 
 The positive-HP actor-tick path calls `R0016` at `L00086` before dispatching
@@ -470,6 +483,21 @@ with flag 0; called from the stepper `R0039` and `R1055`) and by the occupy `R00
 The claim routine ORs 0x40 (class 1 or 2) or 0x80 (class 3) over the footprint at the next route cell and `R0046` clears it
 at seven read call sites (`AI-888`). Whether a size-2 unit refused by the occupy next to a held cell was admitted by the
 search stays Unknown.
+
+### Targets absent at dispatch, route notice and next-cell reservation (first game)
+
+An attack or unit-target scroll order whose target is in no list at dispatch regroups its members
+under group order 0 and stores no unit order. — AI-1018
+
+A Move whose goal cell is unlabelled is not refused. The static search sends the route notice when the
+substitute is more than 1 whole cell (2 on a structure's cell) from the goal, and on an answer of 0
+(which the caller treats as no substitute); the order stays. — MOVE-218
+
+The stepper `R0054` claims the next route cell before it compares facings, on the first turning
+call; the walk's wait turn and in-range turn claim nothing. — MOVE-219
+
+A single-cell flyer blocked by another flyer over open ground gets verdict 0 and does not take the
+wait branch; the walk continues to the near search (the plan-around is Medium). — MOVE-220
 
 ## Retained targets at death and departure
 
