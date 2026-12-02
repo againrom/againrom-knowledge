@@ -22,6 +22,512 @@ table of `data.bin`, not a stored byte layout.
 `allods2.exe` and censuses of the installed ROM2 maps, scripts, text and sprite files. They describe
 what the load reads and which ROM1 grammars still parse, not a new stored byte layout.
 
+## ROM2 map editor facts: unit groups (EXP-2234)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2280 | EN actor builder: a placed unit joins the group in its own owner's list (owner +0x28) whose +0x1c equals row +0x40 (file 0x2c), else a new group appended there; one number used by two owners gives two groups. | High / Medium | ● active | [EXP-2234](../experiments/EXP-2234-rom2-editor-units/) |
+| R2-ENGINE-2281 | A ROM2 placed unit takes statistics, attack, protections, resistances and spells (person arm: skills, items) from its definition row; Units arm: the difficulty block then scales health, toHit, defence; type-6 replaces only the health pair. | Medium | ● active | [EXP-2234](../experiments/EXP-2234-rom2-editor-units/) |
+| R2-ENGINE-2282 | ROM2 EN/RU actor builder and row loop test record 0x0c only for bit 0x10 and record 0x10 only for bits 1, 2, 4, 8 (builder); neither reads 0x0a or 0x20 through the row local; the server is unread. | High / Medium / Unknown | ● active | [EXP-2234](../experiments/EXP-2234-rom2-editor-units/) |
+| R2-ENGINE-2283 | EN actor builder never compares a type-6 id (0x28) with another record; it skips a unit on owner miss, the +0x174/+0x2c gate, word +0x0e of 0, failed placement or null list entry L2.10847 (unclassified); returns if [L2.01839] is 0. | High / Medium | ● active | [EXP-2234](../experiments/EXP-2234-rom2-editor-units/) |
+| R2-ENGINE-2284 | ROM2 script dispatch accepts check IDs 1..27 and action IDs 1..39; beyond the occurring 19 and 29, checks 2, 3, 11, 12, 13, 20, 22, 27 and actions 1, 7, 9, 11, 14, 15, 26, 27, 31 have read bodies; action 37 none found. | High / Medium / Unknown | ● active | [EXP-2234](../experiments/EXP-2234-rom2-editor-units/) |
+| R2-ENGINE-2285 | ROM2 check 1 returns group count G +0xc: living and unconscious members (EN High, RU Medium); building word +0x42 has readers and writers no claim ties to one kind (kinds 15/16, 76/77, casters, check 20, action 26). | High / Medium | ● active | [EXP-2234](../experiments/EXP-2234-rom2-editor-units/) |
+| R2-ENGINE-2286 | ROM2 party placement reads drop places from Session +0xc0, whose writer no claim finds, so no map record is shown to hold them; map header dword 0x84 above 1 sets Session +0x74, the one-map mode (Medium). | Medium / Unknown | ● active | [EXP-2234](../experiments/EXP-2234-rom2-editor-units/) |
+| R2-ENGINE-2287 | ROM2 EN load: a kind-0x21 building over a held cell keeps the cells before it, init untested (High), other kinds Unknown; no read body refuses a repeated sack item or missing script object (Medium); map-name copy takes lstrlenA length. | High / Medium / Unknown | ● active | [EXP-2234](../experiments/EXP-2234-rom2-editor-units/) |
+| R2-ENGINE-2288 | ROM2 map text fields are fixed byte arrays read raw: player name 32, node name 64, ten node texts 64, trigger prefix 128, map name 64 (C-string copy); a unit record has no text; no code page conversion in the arms read. | High / Medium / Unknown | ● active | [EXP-2234](../experiments/EXP-2234-rom2-editor-units/) |
+| R2-ENGINE-2289 | ROM2 EN one-map start: the party is the joining hero's; a Player with no hero gets none; no party-list or drop-list writer is found and no map field declares a party; the map's own units stay their owner's actors. | Medium / Unknown | ● active | [EXP-2234](../experiments/EXP-2234-rom2-editor-units/) |
+| R2-ENGINE-2290 | ROM2 map loaders (EN, RU client; RU server) send a record type above 12, unsigned, to stream slot +0x30 with its header size and 1, then the loop head; it counts toward the record count and sets no status. | High / Medium | ● active | [EXP-2234](../experiments/EXP-2234-rom2-editor-units/) |
+| R2-ENGINE-2291 | ROM2 readers tell type-3 values 1..209 apart nowhere read: the terrain build and the server test only nonzero; an EN kind-0x21 type-4 element is a building of a by b cells (low bytes of its extra dwords) drawn in nine pieces. | High / Medium / Unknown | ● active | [EXP-2234](../experiments/EXP-2234-rom2-editor-units/) |
+| R2-ENGINE-2292 | ROM2 EN loader: W = H = 16 before the loop; no type-0 record: empty name and description, map +0xd8, +0xdc are 1; +0x3c null: default 0x4c object; status 5 without type 1, 6 without type 2; the build accepts on type 2 alone. | High / Medium / Unknown | ● active | [EXP-2234](../experiments/EXP-2234-rom2-editor-units/) |
+| R2-ENGINE-2293 | ROM2 sack item word +0x04: one reader found, stage C (nonzero equips, 0 to the bag); an ASCII strings scan of EN, RU allods2.exe, RU a2server.exe finds only the import CombineRgn (Medium: Cyrillic, wide, zero-less strings unsearched). | High / Medium / Unknown | ● active | [EXP-2234](../experiments/EXP-2234-rom2-editor-units/) |
+
+### R2-ENGINE-2280
+
+**The join.** In the committed EXP-2064 listing of the EN actor builder (`L2.00192`..`L2.00178`), the owner local
+`[ebp-0x14]` is written once, at `L2.10848`, from the owner lookup `L2.00308` on `[L2.00292]` with row word +0x14
+(R2-ENGINE-513: a miss logs and skips the row). After the actor is registered (`L2.00319` on `[L2.00325]`, actor +0x14 =
+owner at `L2.10849`, `L2.00202` on owner +0x24) the tail at `L2.10850` walks the list at owner +0x28 (first `L2.10851`,
+next `L2.10852`). For each group it compares group dword +0x1c with row dword +0x40 (`cmp eax, [edx+0x40]` at
+`L2.10853`, `jne L2.10854` to the next group). On equality it calls `L2.04535(group, actor)` and sets the found flag
+`[ebp-0x20]` to 1. When the walk ends with the flag 0 (`cmp [ebp-0x20], 0` at `L2.10855`, `jne L2.10856` skips the
+creation), it allocates 0x50 bytes (`L2.03261`), constructs a group (`L2.04046`), appends it to owner +0x28
+(`L2.04047`), adds the actor (`L2.04535`) and stores row +0x40 into group +0x1c (`L2.10857`..`L2.10858`).
+
+**Answer.** The builder keys a group on the pair (owner, number). Units of one owner with one number share one group;
+units of two owners with the same number are put in two groups, one in each owner's list. Every unit that reaches the
+tail joins a group, number 0 included. No list of another owner is searched. A script literal group reference keys on
+the number alone over all owners and takes the last group visited (R2-ENGINE-085), so with a number shared by two
+owners a script reaches one of the two groups (High for the lookup at R2-ENGINE-085's grade; which owner comes last
+after every list producer is Unknown there).
+
+**Group numbers the game makes.** Actions 19 and 22 give each unit a new group from the same constructor `L2.04046`
+with no +0x1c store among their read steps (R2-ENGINE-1745); the Outpost respawn sets a re-created group's +0x1c to its
+own +0xac (R2-ENGINE-1818); the four frozen RU saves store +0x1c = 0 in the first Player's only Group (R2-SESSION-147), whose member is
+the hero (R2-SESSION-145). The
+constructor body `L2.04046` is not read here, so that a runtime group takes number 0 is Medium.
+
+**Amends.** R2-ENGINE-108: "forms groups by actor-row DWORD+0x40" is narrowed to the pair of owner and row +0x40.
+
+**Confidence.** High for the EN branch structure and stores of the tail read (committed listing). RU rests on
+R2-ENGINE-513's masked equality of the two builders at its grade; no RU/EN equality is stated here. Medium for the
+runtime group numbers (constructor `L2.04046`, `L2.04535`, `L2.04047`, `L2.10851` and `L2.10852` unread; their list
+roles are taken from R2-ENGINE-732, R2-ENGINE-1745 and R2-ENGINE-085). The server `a2server.exe` builder is not read
+(Unknown for the server).
+
+**Unknown.** Which of two same-numbered groups a script group operation moves in play. Run: on a copy of an
+installed map give one unit of owner 1 and one of owner 2 the group number 5, add a trigger with action 6 selector 4
+on group 5, start the map in `allods2.exe` and see which unit walks.
+
+**Evidence.** `experiments/EXP-2064-rom2-map-records/out/listings/en-actor-builder.txt` (lines 30-50 and 380-461);
+`experiments/EXP-2234-rom2-editor-units/older-claims.tsv`.
+
+### R2-ENGINE-2281
+
+**Composition.** This card states no new body read; it joins the older claims named, each at its own grade, to answer
+what a placed unit takes from its definition row and not from its type-6 record.
+
+**Units arm (flag 0x10 clear).** The builder looks the row up by serverID, parameter 0x37 (R2-ENGINE-1512), and builds
+the unit from the row name (R2-ENGINE-2153). Init calls the template loader RU `R2.0087` / EN `R2.0086` when the name
+length is above 0 (R2-ENGINE-754, R2-ENGINE-1795). The loader's stat reader writes parameters 0..37: body, reaction,
+mind, spirit, healthMax and health, HP and MP regeneration, manaMax, speed, rotation speed, scan range, physical
+damage and attack kind, toHit, defence, absorbtion, charge and relax, five protections, five resistances, typeID,
+face, token size, movement type, the Withdraw, Wimpy and See invisible values and XPvalue; a -1 keeps the default
+of `L2.00105` (R2-ENGINE-777). The loader then stores Spell 1..3 and their probabilities in the command block and
+books them; a knownSpells mask sets the mage bit (R2-ENGINE-652). The row's serverID low word is the kill-count and
+grade key (R2-ENGINE-1712). At death a unit with typeID 64 or above draws its gold and item drop under Units
+parameter 41 (R2-ENGINE-940). The difficulty block then scales health, toHit and defence (R2-ENGINE-1002).
+
+**Person arm (flag 0x10 set).** The builder looks up the top Humans row whose parameter 24 equals the record's
+definition id, sets the hero flag from `_Hero` in its name (R2-ENGINE-742) and calls the template constructor (EN
+`L2.00214`). Its template load (RU `R2.0089`, read in RU; EN `R2.0088` by R2-ENGINE-905's census) writes the four
+attributes, HealthMax and ManaMax at their maxima, speed, rotation speed, scan range, defence, Skill.General and the
+five school skills, typeID from gender and class, face, charge and relax, token size and movement type; it equips the
+row's items, builds the spellbook from knownSpells, sets the mage bits when ManaMax is above 0 and writes `+0x14c`
+from serverID (R2-ENGINE-319).
+
+**What the record carries.** The type-6 record adds position, owner, group, the id at 0x28, the flags of 0x0c and
+0x10, and the health pair 0x24/0x26, which alone replaces a row value (R2-ENGINE-2153, R2-ENGINE-1511). It carries
+no equipment, skill, protection, spell or statistic field: those come from the row; in the Units arm the difficulty
+block then scales health, toHit and defence (R2-ENGINE-1002, Medium).
+
+**Confidence.** Medium, the grade of the weakest link: the Units loader call rests on the name-length helper and the
+matcher (Medium in R2-ENGINE-754 and R2-ENGINE-777); the person-arm template load is read in RU only (R2-ENGINE-319),
+so for EN it is Medium; later writers before play (equipment recompute, R2-ENGINE-2153) are not censused. The Units
+parameters 38..61 other than the spells, knownSpells, 41 and 0x37 have no reader named here (Unknown).
+
+**Unknown.** Whether a Units row's parameters 38..61 beyond those named reach the unit. Run: a window over the EN
+template loader `R2.0086` past the stat reader call, or a run of the original that places one Units row with an
+edited parameter in that range and reads the unit's info panel.
+
+**Evidence.** The claims named; `experiments/EXP-2234-rom2-editor-units/older-claims.tsv`.
+
+### R2-ENGINE-2282
+
+**Table.** `evidence/derived/tables/q3-row-word-reads.tsv` lists every line of the committed EXP-2064 listings
+`{en,ru}-actor-builder.txt` (EN `L2.00192`, RU `L2.00115`) and `{en,ru}-mission-load-rows.txt` (EN `L2.10859`, RU the
+same routine) whose operand has displacement 0xc, 0x1c, 0x48 or 0x50, and marks a line whose base register was loaded
+on the line before from the row local (`[ebp-0x2c]` in the builder, `[ebp-0x34]` in the loop). It has 36 lines, 16
+of them from the row local.
+
+**The reads.** From the row local, row +0x48 (file 0x0c) is read twice per builder and twice per loop, each time
+followed by `and reg, 0x10` (EN builder `L2.10860` with `je L2.07310`, `L2.10861` with `je L2.07927`; EN loop
+`L2.10862` with `je L2.10863`, `L2.10864` with `je L2.10865`; RU `L2.10866`, `L2.10867`, `L2.10868`, `L2.10869`).
+Row +0x50 (file 0x10) is read four times per builder, followed by `and` with 1, 2, 4 and 8 (EN `L2.10870`..`L2.10871`,
+RU `L2.10872`..`L2.10873`), which set actor +0x194, +0x19c, +0x198 and +0x1a0 (R2-ENGINE-513); the loops do not read
+it. Row +0x0c (file 0x0a) and row +0x1c (file 0x20) are not read from the row local: the +0x1c lines of the builders
+are group +0x1c (R2-ENGINE-2280), and the loop's +0xc lines have other bases, classified in R2-ENGINE-1801.
+
+**Answer.** In these four bodies, bit 0x10 of 0x0c and bits 1, 2, 4, 8 of 0x10 are the only bits tested. Bit 0x04 of
+0x0c (values 4 and 20 in root maps) and any bit of 0x10 above 8 change nothing in them; 0x0a and 0x20 are not read
+there. Bits 1, 2, 4 put the unit in Inn offer populations (R2-ENGINE-537); bit 8 removes its death drop and the
+experience paid for it (R2-ENGINE-535, Medium).
+
+**Confidence.** High for the tests listed in the four committed listings (each a whole routine, R2-ENGINE-1510).
+Medium for "the game reads no other bit": a body that receives the row or the list by another route is unread
+(R2-ENGINE-1510, R2-ENGINE-1801), and the builder's other row-local uses were read only for the displacements named.
+Unknown for the server `a2server.exe`, whose builder is not read.
+
+**Unknown.** A server read: a scan of RU `a2server.exe` for its row list and a window on its builder. A run: on a copy
+of an installed map set bit 0x04 of 0x0c on one unit and compare the unit in `allods2.exe` with the unedited map.
+
+**Evidence.** `experiments/EXP-2234-rom2-editor-units/evidence/derived/tables/q3-row-word-reads.tsv` (generator
+`evidence/derive.py rowreads`, run by `evidence/regen.sh`); the EXP-2064 listings named.
+
+### R2-ENGINE-2283
+
+**The row path.** In the committed EXP-2064 listing `en-actor-builder.txt` (EN `L2.00192`..`L2.00178`), each row is
+taken from the list at map +0x3a4 (`L2.10874`..`L2.10875`). The jumps to `L2.10876` (`grep` of the listing:
+`L2.10847`, `L2.04080`, `L2.04082`, `L2.10877`, `L2.10878`, `L2.10856`) are:
+
+1. Owner miss: `L2.00308` on `[L2.00292]` with record 0x18 (row +0x14) returns 0 (`cmp [ebp-0x14], 0` at `L2.10879`,
+   `jne L2.04081` passes a hit); a miss formats a line with row +0x14 and row +0x3c (`L2.10880`), logs it (`L2.06997`)
+   and skips (`L2.04080`).
+2. A silent gate: when `[L2.00805]` +0x174 is nonzero (`L2.10881`, `je L2.04083`) and owner +0x2c is nonzero
+   (`L2.10882`, `je L2.04083`), the row is skipped (`L2.04082`). What the two words mean is not read here.
+3. Built word +0x0e of 0: `test edx, edx` at `L2.10883`, `jne L2.10884` passes; 0 logs with row +0x3c (`L2.10885`)
+   and skips (`L2.10877`).
+4. Placement: `L2.00312(x >> 8, y >> 8, 0)` returning 0 (`cmp [ebp-0x30], 0` at `L2.10886`, `jne L2.05669` passes)
+   logs with row +0x3c, x and y (`L2.10887`), calls the actor's vtable +4 with 1 and skips (`L2.10878`).
+5. `L2.10856` is the normal end of a row after the group join (R2-ENGINE-2280).
+6. `L2.10847` follows `cmp dword ptr [eax], 0` / `jne L2.10888` at `L2.10889`, a null list entry; it is not classified
+   here. The builder also returns as a whole at `L2.10890`..`L2.10891` when `[L2.01839]` is 0 (`cmp [L2.01839], 0`).
+
+These are the skips of R2-ENGINE-1325 (owner, +0x0e, placement) plus the gate of item 2 and the null list entry of item 6.
+
+**The id.** On the passing path the builder stores row +0x3c (record 0x28, sign-extended word) into actor +8
+(`L2.05669`..`L2.05670`) and registers the actor with `L2.00319` on `[L2.00325]` (`L2.05678`); +4 becomes +8 + 0x6000
+(R2-ENGINE-950), and the registration's search result does not gate the append to the owner (R2-ENGINE-156). No
+instruction of the builder compares the id with another record, a script or a type-8 element.
+
+**Answer.** A record whose id appears nowhere else is built like any other. For a given definition reference the
+builder needs: 0x18 naming an existing owner (and, when Session +0x174 is set, an owner whose +0x2c is 0); 0x14 a
+serverID that resolves (a Units miss builds row 0, R2-ENGINE-1290, Medium; a row whose typeID leaves +0x0e at 0 is
+skipped); x, y on a cell that `L2.00312` accepts. 0x0a, 0x20, 0x28 and 0x2c take any value for the builder. Two
+records with the same id are both built (Medium: `L2.00319` is not read here; R2-ENGINE-156 reads its result unused).
+
+**Confidence.** High for the EN branches, comparisons and stores listed. Medium for RU (R2-ENGINE-1325's masked
+equality covers the skips; the gate of item 2 is not compared here), for what `L2.00312` accepts, and for the
+duplicate id. Unknown for the server.
+
+**Unknown.** What Session +0x174 and owner +0x2c mean. Run: on a copy of an installed map add a unit with a fresh id
+and another with a duplicated id, start it in `allods2.exe` and see both units.
+
+**Evidence.** `experiments/EXP-2064-rom2-map-records/out/listings/en-actor-builder.txt` (lines 30-77, 240-282,
+304-400); `experiments/EXP-2234-rom2-editor-units/older-claims.tsv`.
+
+### R2-ENGINE-2284
+
+**Bounds.** The check entry (EN `L2.03274`, RU `L2.03275`) subtracts one, compares unsigned with 26 and dispatches
+through 27 cells; out of range it returns without a body. The action entry (EN `L2.07383`, RU `L2.02490`) compares
+unsigned with 38 before a 39-cell table (R2-ENGINE-1312). In the committed EXP-2174 tables
+`evidence/derived/tables/{en,ru}-{checks,actions}.tsv`, the 27 check cells and the 39 action cells each hold distinct
+case addresses in both roots (an `awk` count of distinct `value_hex`), so every ID in 1..27 and 1..39 reaches its own
+case.
+
+**Beyond the occurring IDs.** `dispatch-coverage.tsv` of EXP-2174 lists the occurring IDs (R2-ASSET-247): checks 1, 4..10,
+14..19, 21, 23..26 and actions 2..6, 8, 10, 12, 13, 16..25, 28..30, 32..36, 38, 39. The set difference with the cells is
+checks 2, 3, 11, 12, 13, 20, 22, 27 and actions 1, 7, 9, 11, 14, 15, 26, 27, 31, 37. R2-ENGINE-1450 reads the bodies
+of all eight checks and of actions 1, 7, 9, 11, 14, 15, 26, 27, 31 in EN and RU (action 9 and checks 11 and 13 return
+at once). Bodies are stated further in R2-ENGINE-1730 (check 2, rectangle), R2-ENGINE-1452 and R2-ENGINE-1696 (check
+20, Buildings with +0x42 above 0), R2-ENGINE-055 and R2-ENGINE-2134 (check 27, tile position), R2-ENGINE-1699 (action
+11, item transfer), R2-ENGINE-1700 (action 27, cell move) and R2-ENGINE-1701 (action 31, Outpost respawn countdown). A
+search of the ROM2 ledger index rows for "action 37" found no claim reading action 37's body.
+
+**Confidence.** High for the bounds and the distinct cells (committed tables, R2-ENGINE-1312). The bodies carry the
+grades of the claims named (High / Medium). Unknown for action 37: its case target is in the tables, its body is not
+read in any claim found; the index-row search covers the forms "action 37" and "actions ..., 37", not card text.
+
+**Unknown.** Action 37's body. Read: a window at its EN case address from `en-actions.tsv` row 36.
+
+**Evidence.** `experiments/EXP-2174-rom2-script-arms/evidence/derived/tables/{en,ru}-{checks,actions}.tsv` and
+`evidence/derived/dispatch-coverage.tsv`; the claims named.
+
+### R2-ENGINE-2285
+
+**Composition.** No new body is read; the older claims named are joined at their grades.
+
+**Check 1.** Check 1 returns dword +0xc of its group G and tests no member state (R2-ENGINE-1452). A unit that dies
+(+0x54 = 0x10) leaves its group list, so the count holds living and unconscious members and not dead ones (EN High,
+RU Medium, R2-ENGINE-1696).
+
+**Building word +0x42.** The readers and writers named in older claims:
+
+| Body | Use of +0x42 | Claim |
+|---|---|---|
+| map load, type-4 Building arm | tests type-4 word +6 (file 0x0c) for zero and copies the zero to +0x42 | R2-ENGINE-1802 |
+| state 15, kinds 76 and 77 | toggles the word | R2-ENGINE-1695 |
+| state 15, kinds 15 and 16 | needs it above 0, decrements it and builds a Potion Big Healing or Potion Big Mana | R2-ENGINE-1695 |
+| resolver `L2.01703` | damage not below +0x42 removes the building's casters | R2-ENGINE-1010, R2-ENGINE-1563 |
+| check 20 | counts a player's Buildings with signed +0x42 above 0 | R2-ENGINE-1452, R2-ENGINE-1696 |
+| script action 26 | stores a u16 at +0x42 of the object at IR+0x70 (low16 of p0); whether that object is a Building is not stated | R2-ENGINE-1450 |
+| Outpost respawn | stores 0xfda7 | R2-ENGINE-1818 |
+| Building Serialize | saved as u16 | R2-ENGINE-618 |
+
+**Answer.** Building word +0x42 has several readers and writers that no claim ties to one kind: kinds 15 and 16 count
+potion charges, kinds 76 and 77 toggle it, a damage not below it removes the building's casters, check 20 counts it
+above 0, and action 26 stores a u16 there for the object at IR+0x70 (R2-ENGINE-1450; whether that object is a Building
+is not stated). On a map-built Building the load leaves
+it 0 when file word 0x0c is 0; the value a nonzero file word leaves is not stated by R2-ENGINE-1802 (Unknown here).
+
+**Confidence.** High / Medium, the grades of the claims named; the table is bounded to the bodies they read, not a
+store census of +0x42.
+
+**Unknown.** The +0x42 value after load for a nonzero file word 0x0c and any other writer. Read: a store census of
+word +0x42 over EN `allods2.exe` (probe scan kind `store`).
+
+**Evidence.** The claims named.
+
+### R2-ENGINE-2286
+
+**Composition.** No new body is read.
+
+**Drop place.** Party placement starts at a random word of the receiver's Session +0xc0 drop list, x in the low byte
+and y in the high byte, or at rand(70)+30 per axis when x*y is 0 (R2-ENGINE-529). R2-ENGINE-2157 found no writer of
+that list. So no map record is shown to hold the drop places: a map whose list stays empty places the party at the
+random fallback (Medium, through R2-ENGINE-529's branch).
+
+**Mode word.** Session +0x74 is nonzero for a start mode below 2 or when map header dword 0x84 is above 1 (Medium,
+R2-ENGINE-108, R2-ENGINE-334, as R2-ENGINE-2157 composes them). Its readers include the owner build, which clears
+owner +0x38 (R2-ENGINE-2157), the Unit-reference and party producers that test Session +0x74 = 0 (R2-ENGINE-105,
+R2-ENGINE-107) and the difficulty block that skips scaling when it is set (R2-ENGINE-1002). Header dword 0x88 is the
+join bound (Medium, R2-ENGINE-1842).
+
+**Confidence.** Medium for the mode word, the grade of R2-ENGINE-2157's composition. Unknown for the drop place's
+source: the writer census of R2-ENGINE-2157 is the only search.
+
+**Unknown.** The writer of Session +0xc0. Read: a store census for displacement 0xc0 with the Session base over EN
+`allods2.exe`, then a window on each writer. Run: start a single map in `allods2.exe` twice and compare where the party
+appears.
+
+**Evidence.** The claims named.
+
+### R2-ENGINE-2287
+
+**Scope.** Seven conditions a map editor may check, against the bodies older claims read and three listings read here.
+EN `allods2.exe` unless stated.
+
+**Answer.** ROM2 EN map load: for a kind-0x21 building over a held cell, the setter returns 0 at the first held cell, the
+init does not test the result and the building is kept with the cells registered before it (High); for other kinds the
+path through the init is Unknown. No read body refuses the map for a repeated sack item (Medium), a missing script
+object (Medium) or a missing dialogue key; the drop place has no map field (Unknown); no message record type exists
+(Medium). The EN map-name copy to Session +0x1c8 takes its length from `lstrlenA` over the source, so it does not stop at
+the 64-byte field end; the destination routine `L2.06092` is unread (Medium).
+
+**Two structures overlap.** The building setter calls the one-cell registration for each footprint cell; on a cell
+whose entry already holds a building the registration returns 0 without a write, and the setter returns 0 at once,
+so the cells registered earlier in its row-major loop stay with the new building and the later ones keep the old one
+(R2-ENGINE-1212, R2-ENGINE-1532; EN and RU). The building init calls the setter at `L2.06905`; the next instructions
+are `pop esi`, `mov esp, ebp`, `pop ebp`, `ret 8` (`L2.10892`..`L2.10893`, committed EXP-2085
+`en-building-init-L2.03611.txt`), so the result is not tested and the building is kept. No log call lies on that path.
+The type-4 pass reaches the init for kind 0x21 (R2-ENGINE-2137); for other kinds the load path through the init is
+the Unknown of R2-ENGINE-1212 (Medium). R2-ENGINE-1222 lists `L2.06905` among the sites outside the LOAD bodies that
+reference a cell writer (Medium / Unknown), and R2-ENGINE-1220 and R2-ENGINE-2139 name the loader callers used here.
+
+**One sack holds the same item twice.** In the type-8 arm (committed EXP-2068 `en-dispatcher.txt` from `L2.08239`;
+EN only; the RU arm is not compared here) the compare instructions are the sack loop bound (`L2.10894`), a null test
+(`L2.10895`), the version test `0x3dd` (`L2.08243`), the item loop bound (`L2.10896`) and a null test (`L2.08241`); none
+compares an item id with another, and each item is appended (`L2.07397`). Stage C builds each item it reads
+(R2-ENGINE-1327, R2-ENGINE-1803), so both copies are given (Medium for play).
+
+**A script names a missing object.** An unresolved literal reference can omit the compiled node (R2-ENGINE-044); a
+type-9 key that names no building reaches the message sink, and the stage goes on (R2-ENGINE-2154, Medium). The map is
+No read body refuses the map for it (Medium).
+
+**A drop place on a blocked cell.** No map record is shown to fill the drop list Session `+0xc0` (R2-ENGINE-2286), so
+the condition has no map field to test (Unknown).
+
+**Two map messages share a place or number.** No record type of the loader's cases 0..12 is a message record in the
+published type list (R2-ASSET-003, R2-ENGINE-1338); the condition has no ROM2 record (Medium).
+
+**A message text missing from the texts.** A dialogue key that is not found leaves a one-byte empty body and no error
+(R2-ENGINE-343, High / Medium).
+
+**A name longer than its field.** Every text field is read at a fixed width with no length test (R2-ENGINE-2111,
+R2-ENGINE-1681, R2-ENGINE-1291), so a file cannot carry a longer name; a field without a zero byte is the case left.
+The map build copies map `+0x98` to Session `+0x1c8` through `L2.00346` (R2-ENGINE-2112). Read here: `L2.00346`
+tests the source for null (`L2.10897` `test edi, edi`, `jne L2.10898`), takes its length from the import at slot
+`L2.09784` (`L2.10899`), which the import directory names KERNEL32 `lstrlenA`, and passes length and source to
+`L2.06092` (`L2.10900`, unread). So the EN copy takes its length from `lstrlenA` over the source and does not stop at the 64-byte field end; the
+destination routine `L2.06092` is unread (Medium). A 64-byte name with no zero byte takes the bytes that follow it in
+the map object only if that routine copies the whole length (Medium; the map object layout after `+0xd7` is
+R2-ENGINE-2143's).
+
+**Confidence.** High for the setter, the init's unchecked call (kind 0x21 only), the type-8 arm's compares and `L2.00346`
+(EN bodies read). Medium for each composed outcome in play, for the message-record negative (the published type list) and for
+the other text readers (not censused). Unknown for the drop place.
+
+**Unknown.** What an overlapped footprint does to movement and to the earlier building's removal. Run: a copy of an
+installed map with a second building placed over one cell of another, loaded in `allods2.exe`, then the first
+building destroyed. The `L2.06092` body: one window.
+
+**Amends.** R2-ENGINE-1064 and R2-ENGINE-2112: the body of `L2.00346` is read; its length comes from `lstrlenA`. Their
+Unknown for the destination routine `L2.06092` stays.
+
+**Evidence.** `experiments/EXP-2234-rom2-editor-units/evidence/derived/nav1/listings/en-copy-L2.00346.txt`,
+`nav2/scans/en-iat-L2.09784.txt`; the committed listings named.
+
+### R2-ENGINE-2288
+
+**Composition** of older claims, with the copy helper read for R2-ENGINE-2287.
+
+| Text | Width in the file | Where the loader keeps it | Reader found | Claim |
+|---|---|---|---|---|
+| Player name, type 5 +0x0c | 32 bytes | row +0x14 | none in the Player builder | R2-ENGINE-1291 |
+| Unit label | no text field in the 48-byte type-6 record | - | - | R2-ENGINE-1510 |
+| Action and check node name, file +0x00 | 64 bytes | object +0 | two compile-failure messages that receive the node pointer | R2-ENGINE-1681 |
+| Node text fields, file +0x9c..+0x31b | ten of 64 bytes | object +0x98 | none found | R2-ENGINE-1681 |
+| Trigger prefix | 128 bytes | copied by the loader | none found | R2-ENGINE-1681 |
+| Map name, type 0 +0x44 (version 1600) | 64 bytes | map +0x98 | map build copy to Session +0x1c8 | R2-ENGINE-2111, R2-ENGINE-2112 |
+| Map description, type 0 +0x94 | 512 bytes | map +0xe8 | the EN map list | R2-ENGINE-2111, R2-ENGINE-2143 |
+
+**Limits.** The loader arms read each field at its width with no length test, so the width is the limit. The map
+name reaches Session `+0x1c8` through `L2.00346`, which takes its length from `lstrlenA` (R2-ENGINE-2287; EN, the
+destination routine unread), so the EN game reads it as a zero-terminated string (Medium): 63 bytes and a zero fit the field. That the other readers also stop at a zero
+byte is Medium: their copy routines are not read. The installed campaign names, texts and prefixes are at most 45, 23
+and 56 bytes (R2-ASSET-364).
+
+**Codec.** The arms read raw bytes with the stream read and convert nothing (R2-ENGINE-2111, R2-ENGINE-1681).
+`CharToOemA` is called on the mission loaders' text (R2-ENGINE-052), not in a map-record arm read. The dialogue font
+remaps bytes `0x80..0xaf` and `0xe0..0xef` only when the locale selector is 1 (RU installed 1, EN 0; R2-ENGINE-052). So
+map text is single-byte text shown through that mapper; which code page the bytes are in is not named by any read
+(Unknown).
+
+**Confidence.** High for the widths and the loader stores at the grades of the claims named, and for the map-name copy
+(EN). Medium for the readers (no census) and for the zero-terminated reading of fields other than the map name.
+Unknown for the code page.
+
+**Unknown.** The code page of map text. Run: a copy of an installed map with one node text holding a byte above 0x7f,
+shown by a script message in `allods2.exe` EN and RU.
+
+**Evidence.** The claims named; `experiments/EXP-2234-rom2-editor-units/evidence/derived/nav1/listings/en-copy-L2.00346.txt`.
+
+### R2-ENGINE-2289
+
+**Composition.** No new body is read; the older claims named are joined at their grades. EN.
+
+**What the client writes.** The one-map start sends the join message 0x04 with the character chosen from the saved
+`.a2c` list or newly created (R2-ENGINE-2157, R2-SESSION-486). Join `L2.02723` logs and returns when owner `+0x38`,
+the hero, is null, so a Player with no hero gets no party placement (R2-ENGINE-532, R2-ENGINE-2157). Party placement
+runs once per owner (byte `+0x41`, R2-ENGINE-532) and starts at a random word of the Session `+0xc0` drop list, or at
+rand(70)+30 per axis when the list gives 0 (R2-ENGINE-529). No writer of that list is found (R2-ENGINE-2157,
+R2-ENGINE-2286), and no other party-list writer for a one-map start is named by a claim.
+
+**What the map can declare.** No type-5 or type-6 field marks a hero or a party (R2-ENGINE-108, Medium; R2-ENGINE-1291).
+A one-map start with Session `+0x74` set constructs owners with `+0x38` cleared (R2-ENGINE-2157). The type-6 units
+of an owner are built as that owner's actors (R2-ENGINE-2280) and stay; whether a `_Hero` definition row's Human
+becomes `+0x38` is not read (R2-ENGINE-742, R2-ENGINE-2157). So the map declares owners and units, not a party.
+
+**Confidence.** Medium, the grade of R2-ENGINE-2157's composition and of R2-ENGINE-108. Unknown for the drop list.
+
+**Unknown.** Whether a map unit can become the party or the hero. Run: start a root map of `allods2.exe` from the map
+view with one character and list the units of the joining Player before and after the join.
+
+**Evidence.** The claims named.
+
+### R2-ENGINE-2290
+
+**EN client** (committed EXP-2068 `en-dispatcher.txt`, `en-dispatcher-tail.txt`; R2-ENGINE-1338 read the arms). The
+loop head `L2.07467` compares the counter `[ebp-0x6c]` with the file's record count `[ebp-0x48]` (`L2.10901` `cmp`,
+`L2.10902` `jae L2.10903`, the epilogue). It reads the record header (`L2.10904` `call L2.02735`) and adds 1 to the
+counter (`L2.10905`..`L2.10906`) before any arm. The type `[ebp-0x34]` is compared with 12 (`L2.10907` `cmp ..., 0xc`,
+`L2.10908` `ja L2.07461`), an unsigned test, so a negative type is also above 12. At `L2.07461` the loop pushes 1 and
+the header dword `[ebp-0x38]` (declared payload size), calls slot `+0x30` of the stream and jumps to the loop head
+(`L2.10909` `jmp L2.07467`). No store to map `+0x8c` lies on that path.
+
+**RU client.** Masked-equal to EN through the tail's `ret` (R2-ENGINE-1338).
+
+**RU server** (`a2server.exe`, windows read here). Loop head `L2.10910`: `cmp edx, [ebp-0x48]`, `jae L2.10911`; header
+read `call R2.0160` (`L2.10912`), counter plus 1 (`L2.10913`..`L2.10914`), type compare `L2.10915`
+`cmp [ebp-0x49c], 0xc` and `L2.10916` `ja L2.10917`. At `L2.10917`: push 1, push `[ebp-0x38]`, call slot `+0x30`,
+`L2.10918` `jmp L2.10910`.
+
+**Meaning.** A record of an unknown type is passed over by its declared size and counted as one of the file's records;
+the loop sets no status on that path. Types 1, 2 and 3 do not seek to the record's end (R2-ENGINE-1338); the arms of the
+other known types were not read here for a seek. The header reader's `0x3e8` case is unread (R2-ENGINE-1666).
+R2-ASSET-129 states that the dispatcher's default skips header `+0x08` bytes through archive slot `+0x30`. A type above
+12 is passed over by its declared size: High for the compares and pushes in the three listings (RU client by
+R2-ENGINE-1338's masked equality), Medium for the seek: that slot `+0x30` with arguments (size, 1) is a seek from the
+current position is Medium, the stream class and its slot body are not read.
+
+**Confidence.** High for the compares, jumps and pushes in the three listings. Medium for the seek and for the skip of
+the other known types' arms (not read here).
+
+**Unknown.** A short or negative declared size. Run: a copy of an installed map with one extra record of type 13
+inserted before type 5 and the record count raised by 1, loaded in `allods2.exe` and in the server.
+
+**Evidence.** `experiments/EXP-2234-rom2-editor-units/evidence/derived/nav1/listings/ru-srv-almloop-b.txt`,
+`nav2/listings/ru-srv-almloop-above12.txt`; the committed EXP-2068 listings named.
+
+### R2-ENGINE-2291
+
+**Composition.** No new body is read; the older claims named are joined at their grades.
+
+**Type-3 values.** The installed planes hold 0 or one of 191 values from 1 to 209 (R2-ASSET-261). The terrain build
+(EN `L2.03175`, RU `L2.07458`, masked-equal) sets the cell's plane value to 5 for any nonzero type-3 byte, the bit
+values 1 and 4 (R2-ENGINE-1340). The EN client map copies the interior of the plane into its own buffer +0x14
+(R2-ENGINE-1667), and no reader of that copy is found in the bodies R2-ENGINE-2135 read. The server writes 5 to its two
+planes for a nonzero byte (R2-ENGINE-1667, Medium). So no read body tells one value of 1..209 from another: to the
+readers read, a nonzero type-3 byte blocks the cell. The load does not test the range (R2-ENGINE-1342).
+
+**The bridge.** A type-4 element of kind 0x21 or with bit 24 carries two extra dwords (R2-ENGINE-1288, R2-ASSET-262).
+The type-4 pass passes their low bytes a and b to the building init, which registers the building on a cells along x
+by b cells along y and, where it creates a cell entry, clears plane bit values 1 and 4 that the type-3 plane gave
+(R2-ENGINE-2137, EN). The client object keeps the two words at +0x144 and +0x148, returns them as its size, and its
+draw slot +0x28 picks one of nine pieces per cell from them (R2-ENGINE-2138, EN). The RU server init takes the same
+bytes (R2-ENGINE-2136). In EN a kind-0x21 bridge over a cell another building holds keeps only the cells before it
+(R2-ENGINE-2287).
+
+**Confidence.** High / Medium, the grades of the claims named. Medium for the composed negative on type-3 values: the
+copy's readers are not censused. Unknown for crossing in play.
+
+**Unknown.** Whether units cross a bridge rectangle over nonzero type-3 cells, and whether any unread reader uses the
+value. Run: R2-ENGINE-2137's run, and a copy of an installed map with type-3 values swapped between two cells,
+compared in `allods2.exe`.
+
+**Evidence.** The claims named.
+
+### R2-ENGINE-2292
+
+**Listings.** Committed EXP-2068 `en-dispatcher.txt` and `en-dispatcher-tail.txt` (EN `L2.02484`); RU `R2.0002` is
+masked-equal through the tail's `ret` (R2-ENGINE-1338).
+
+**Before the record loop.** The loader stores map `+0` = 0x10 and `+4` = 0x10 (`L2.10919`, `L2.10920`; W and H, which
+the type-1 arm reads, R2-ENGINE-1338), `+0x18` = 0, `+0x8c` = 1, `+0x90` = 0, `+0x20` = `+0x24` = 0x20, the plane
+pointers `+0xc`, `+0x10`, `+0x14` = 0, `+0x374`..`+0x37c` = 0, `+0x380`..`+0x38c` = -1 and `+0x3c` = 0
+(`L2.10921`..`L2.10922`), and clears the type-0 flag `[ebp-0x1c]` (`L2.10923`). Case 0 alone sets that flag to 1
+(`L2.10924`).
+
+**After the loop** (`L2.07471`..`L2.10925`). A null `+0xc` stores status 5 and a null `+0x14` status 6, each jumping to
+the exit (R2-ENGINE-1339). A null `+0x10` gets a zero buffer of the last type-2 size. When `+0x3c` is null
+(`L2.10926` `cmp`, `L2.10927` `jne L2.10928`) the loader allocates 0x4c bytes, builds them with `L2.05797(1, 1)`,
+stores the object at `+0x3c`, writes its `+0x10` = 0x1388 and `+0x34` = 0 and appends it to the list at `+0x28`
+(`L2.10929`). When the type-0 flag is 0 (`L2.10928` `cmp`, `L2.10930` `jne L2.07468`) it stores byte `+0x98` = 0,
+byte `+0xe8` = 0, `+0xdc` = 1 and `+0xd8` = 1 (`L2.10931`..`L2.10925`): the map name and the description are empty
+(R2-ENGINE-2111) and the two dwords that follow the 64-byte name field are 1 (R2-ENGINE-2143 places `+0xd8` there; the
+format page reads them as header dwords 0x84 and 0x88, Medium).
+
+**The least map.** The header gates need the magic, at least three records and a version at most 0x640
+(R2-ENGINE-1339); the loader sets status 5 without a type 1 and status 6 without a type 2 (R2-ENGINE-1339); the map build accepts on a
+nonzero `+0x14` alone (R2-ENGINE-2139), so a map with type 2 but no type 1 passes the build's test with a null tile
+pointer; what follows a map without type 1 is Unknown (the caller's reaction to a status is unread). The header
+reader's `0x3e8` case is unread (R2-ENGINE-1666; R2-ASSET-129). With no type-0 record a map is 16 by 16, its type-1 arm reads 512 bytes, the map build's `cmp [eax+0xd8], 1`
+and `setg` (`L2.10932`, committed EXP-2064 `en-world-build.txt`) leave Session `+0x74` at 0, and the counts that size
+types 4, 5, 6 and 10..12 come from no record (which `+0x20`/`+0x24` default of 0x20 is which count is not read).
+
+**Confidence.** High for the stores, compares and jumps named (EN listing; RU by the masked equality). Medium for the
+field names of `+0xd8`/`+0xdc` and for which record arm fills `+0x3c` (no store to `+0x3c` other than `L2.10922` and
+`L2.10933` lies in the listings; the arms' callees are not read). Medium for `L2.05797`, `L2.10929` and the allocator,
+unread. Unknown for a start in play.
+
+**Unknown.** Whether the client starts a three-record map (types 1, 2, 3) and what the unread callees do with the
+defaults. Run: a three-record copy of an installed map's types 1 to 3, with W = H = 16 planes, started in `allods2.exe`.
+
+**Evidence.** The committed listings named.
+
+### R2-ENGINE-2293
+
+**Item word.** Each type-8 item is a u32 id, a u16 word and a u32 binding; the word is the item's +0x04. The type-8
+arm appends it to the sack's list `+0x28`; stage C gives an item of a unit-owned sack whose word is nonzero to the
+owner's slot `+0x44` (equip, a displaced or refused item going to the bag) and one whose word is 0 to the bag
+(R2-ENGINE-1803; EN only when Session `+0x74` is 0, RU always, R2-ENGINE-1328). The word is 0 in every installed item
+(R2-ASSET-254). No other reader of the list `+0x28` word is named by a claim; the value beyond zero or nonzero is not
+read (Medium: no census of the list's readers).
+
+**Recipes.** Strings scans read here, over every section of EN and RU `allods2.exe` and RU `a2server.exe`, for
+printable ASCII runs of at least 4 bytes ending in a zero byte that match `recipe|combin|craft|ingredient|alchem|mixtur`
+(case folded), find one hit per image: the import name `CombineRgn` in `.idata`. No record type 0..12 of the map loader
+is a recipe record (R2-ENGINE-2290, R2-ENGINE-1338). So no recipe or combination record or text is found in that
+population (Medium: Cyrillic code-page strings, strings with no terminating zero, wide strings, names held outside the
+images, such as `Data.bin` or the resource archives, and tables with no text are not searched).
+
+**Confidence.** High for the scans' hits and the stage C reader at R2-ENGINE-1803's grade. Medium for the negatives.
+
+**Unknown.** A nonzero item word in play. Run: R2-ENGINE-1803's run, a copy of an installed map with one unit-owned
+item word set to 1, loaded in `allods2.exe`.
+
+**Evidence.** `experiments/EXP-2234-rom2-editor-units/evidence/derived/nav1/scans/en-recipe-strings.txt`,
+`ru-recipe-strings.txt`, `ru-srv-recipe-strings.txt`.
+
 ## ROM2 spell damage, resistance, protection, heal, Prismatic Spray and ground clouds (EXP-2232)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -4943,7 +5449,7 @@ Complete Fading callbacks EN R2.0117 / RU R2.0118 compare the next segment start
 | R2-ENGINE-105 | Selected EN/RU character producers reuse owner +0x38 or construct and register an actor; their Session +0x74==0 branch writes actor WORD+0x14c=21, with the EN opcode-0x48 submission route traced conditionally. | Medium | ● active | [EXP-2014](../experiments/EXP-2014-rom2-party/) |
 | R2-ENGINE-106 | The selected EN location-leave arm forwards nonzero scenario slot 773 to an EN/RU addition producer whose IDs 21..30 branch avoids new creation when owner actors already contain the incoming WORD+0x14c identity. | Medium | ● active (amended) | [EXP-2014](../experiments/EXP-2014-rom2-party/) |
 | R2-ENGINE-107 | EN/RU literal Unit references 10001..11000 use reference-10001 and compare actor WORD+0x14c-21 in the selected owner's list, gated by Session +0x74==0 and nonnull owner +0x38; complete controlled membership remains unproved. | High / Medium | ● active | [EXP-2014](../experiments/EXP-2014-rom2-party/) |
-| R2-ENGINE-108 | Selected EN/RU map construction conditionally reuses its first owner, matches actor rows through owner DWORD+8 and forms groups by actor-row DWORD+0x40; fresh owners clear +0x38 and complete transition carryover is unproved. | Medium | ● active | [EXP-2014](../experiments/EXP-2014-rom2-party/) |
+| R2-ENGINE-108 | Selected EN/RU map construction conditionally reuses its first owner, matches actor rows through owner DWORD+8 and forms groups by actor-row DWORD+0x40; fresh owners clear +0x38 and complete transition carryover is unproved. | Medium | ● active (amended) | [EXP-2014](../experiments/EXP-2014-rom2-party/) |
 
 ### R2-ENGINE-105
 
@@ -5068,6 +5574,10 @@ reuse branches here and in R2-ENGINE-105 do not prove complete carryover.
 **Unknown.** Initial authored owner/actor rows, reused-owner contents,
 count-wrapper callee semantics, every postactor branch, complete entering
 membership, transition serialization and SAV restoration.
+
+**Amended.** R2-ENGINE-2280 reads the EN group join: the builder searches only the group list of the unit's own owner
+(owner +0x28) for a group whose +0x1c equals row +0x40 and otherwise appends a new group to that list, so groups are
+formed per owner and number, not by row +0x40 alone.
 
 ## Selected construction and literal-list dependencies
 
@@ -29543,7 +30053,7 @@ Twenty pairs have equal instruction text after masking every six-or-more-digit h
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-1064 | ROM2 famehall.dat: u32 count; per row u32 n, n name bytes with NUL, u32 score, two u32 (zero in the files read); the add path keeps 10 rows, descending; EN writer L2.02062, reader L2.06083; RU masked equal. | High / Medium | ● active (branch candidate) | [EXP-2148](../experiments/EXP-2148-rom2-fame-score/) |
+| R2-ENGINE-1064 | ROM2 famehall.dat: u32 count; per row u32 n, n name bytes with NUL, u32 score, two u32 (zero in the files read); the add path keeps 10 rows, descending; EN writer L2.02062, reader L2.06083; RU masked equal. | High / Medium | ● active (amended, branch candidate) | [EXP-2148](../experiments/EXP-2148-rom2-fame-score/) |
 | R2-ENGINE-1065 | ROM2 adds the Hall row at EN L2.04501 in the victory arm when GetVar(768) is at least 120, before credits; insertion is first index with score <= new, list cut to 10. | High / Medium | ● active (branch candidate) | [EXP-2148](../experiments/EXP-2148-rom2-fame-score/) |
 | R2-ENGINE-1066 | ROM2 Hall score is trunc(B/(C*10.0)*A) with C = Hall+4, A = Hall+8, B = hero+0x110, or trunc(B/500000.0*A) when C is 0; x87, truncated by helper L2.02708. | High / Medium | ● active (branch candidate) | [EXP-2148](../experiments/EXP-2148-rom2-fame-score/) |
 | R2-ENGINE-1067 | ROM2 Hall+4 adds [L2.00805]+4 / 16 at the win arm; L2.04497 is called at startup, New Game and L2.06084; a SAV stores Hall+4 and Hall+8; hero+0x110 writers are Unknown. | Medium | ● active (branch candidate) | [EXP-2148](../experiments/EXP-2148-rom2-fame-score/) |
@@ -29589,6 +30099,8 @@ writes through `L2.02062`. Its trigger stays Unknown.
 
 **Evidence.** EXP-2148 evidence/generated/win/en-w-L2.02062.lst, ru-w-L2.06095.lst, en-exit-482526.lst,
 en-load-L2.06089.lst, en-w-L2.06096.lst, en-ctor-L2.06085.lst, en-f-L2.06088.lst; evidence/nav/refs1.tsv.
+
+**Amended.** R2-ENGINE-2287 reads the body of EN `L2.00346`: its length comes from `lstrlenA` over the source and it passes length and source to `L2.06092`, which is unread, so the C-string copy into the CString is Medium for the destination routine.
 
 ### R2-ENGINE-1065
 
@@ -41601,6 +42113,8 @@ committed EXP-2064 `out/listings/ru-world-build.txt` and `en-world-build.txt` li
 committed EXP-2104 `ru-session-tick.txt` line 19.
 
 **Amended.** R2-ENGINE-2142 reads EN `L2.09809` and RU `L2.04411`: they put Session+0x1c8 into the mode-3 announcement text; a screen that shows it is not found (Medium: the mov-form rows of R2-ENGINE-2112 other than these two are unclassified, and the routine `L2.09858`, which also receives Session+0x1c8 in step 5, is unread). R2-ENGINE-2143 reads `L2.09812` and `L2.09813`.
+
+**Amended.** R2-ENGINE-2287 names the import slot EN `[L2.09784]` as KERNEL32 `lstrlenA` (import directory, committed scan) and states that the EN copy takes its length from the source and does not stop at the 64-byte field end; `L2.06092` stays unread.
 
 ### R2-ENGINE-2113
 

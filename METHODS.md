@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5707. Observation: 143. Static analysis: 4813. Mixed: 751.
+Claims labelled: 5721. Observation: 143. Static analysis: 4825. Mixed: 753.
 
 ## Ledger ai
 
@@ -2409,6 +2409,20 @@ Claims labelled: 5707. Observation: 143. Static analysis: 4813. Mixed: 751.
 
 | ID | Method | Status |
 |---|---|---|
+| R2-ENGINE-2280 | static analysis | ● active |
+| R2-ENGINE-2281 | static analysis | ● active |
+| R2-ENGINE-2282 | static analysis | ● active |
+| R2-ENGINE-2283 | static analysis | ● active |
+| R2-ENGINE-2284 | static analysis | ● active |
+| R2-ENGINE-2285 | static analysis | ● active |
+| R2-ENGINE-2286 | mixed | ● active |
+| R2-ENGINE-2287 | static analysis | ● active |
+| R2-ENGINE-2288 | static analysis | ● active |
+| R2-ENGINE-2289 | static analysis | ● active |
+| R2-ENGINE-2290 | static analysis | ● active |
+| R2-ENGINE-2291 | static analysis | ● active |
+| R2-ENGINE-2292 | static analysis | ● active |
+| R2-ENGINE-2293 | mixed | ● active |
 | R2-ENGINE-2230 | static analysis | ● active (amended) |
 | R2-ENGINE-2231 | static analysis | ● active |
 | R2-ENGINE-2232 | static analysis | ● active |
@@ -2667,7 +2681,7 @@ Claims labelled: 5707. Observation: 143. Static analysis: 4813. Mixed: 751.
 | R2-ENGINE-105 | static analysis | ● active |
 | R2-ENGINE-106 | static analysis | ● active (amended) |
 | R2-ENGINE-107 | static analysis | ● active |
-| R2-ENGINE-108 | static analysis | ● active |
+| R2-ENGINE-108 | static analysis | ● active (amended) |
 | R2-ENGINE-123 | static analysis | ✔ promoted |
 | R2-ENGINE-124 | static analysis | ✔ promoted |
 | R2-ENGINE-125 | static analysis | ✔ promoted |
@@ -3347,7 +3361,7 @@ Claims labelled: 5707. Observation: 143. Static analysis: 4813. Mixed: 751.
 | R2-ENGINE-972 | static analysis | ✔ promoted |
 | R2-ENGINE-973 | mixed | ✔ promoted |
 | R2-ENGINE-974 | mixed | ✔ promoted |
-| R2-ENGINE-1064 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-1064 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-1065 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-1066 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-1067 | static analysis | ● active (branch candidate) |

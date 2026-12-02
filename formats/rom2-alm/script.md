@@ -76,6 +76,11 @@ actor's owner pointer and groups actors by actor-row DWORD(+0x40). Template
 contents, skipped rows and complete entering membership remain Unknown.
 — R2-ENGINE-108
 
+The EN builder searches only the group list of the unit's own owner for that
+number and appends a new group there on a miss, so a group is keyed on owner
+and number; a literal group reference keys on the number alone and reaches the
+last visited of same-numbered groups (R2-ENGINE-085). — R2-ENGINE-2280
+
 Cross-reference (R2-ENGINE-2157): a mission started from one map constructs owners with `+0x38` cleared when Session `+0x74` is nonzero (set by mode below 2 or by map dword 0x84 above 1; Medium, R2-ENGINE-108, R2-ENGINE-334); the join refuses a character outside the bound read from map dword 0x88 (Medium for that identity, R2-ENGINE-1842); party placement draws from a drop list at Session `+0xc0` whose writer is not found; a Player without a hero joins with no party; a campaign mission is marked and targeted only for records on the `scenario.dll` available list (R2-ENGINE-430) and entered through the 0x468 case (R2-ENGINE-523), and IsMissionAvailable has no client caller (Medium, R2-ENGINE-421), so no further availability test is shown.
 
 Literal group compilation visits the current owner list, then each owner's
@@ -1016,3 +1021,9 @@ Item use reads no charge count. A potion Effect with flags 0 becomes singleuse (
 Such an Effect starts without a record, so a repeat does not renew it. Its stat delta adds again: attribute words cap at 100, and modifier bytes add unless the singleuse flag is set. No maximum is taken and the Effect is never linked, so no timer ends it; whether recompute (slot +0x58, unread) drops the added value is Medium, and no installed row reaches the case. The same-ID renewal applies only to Effects that pass the entry test (R2-ENGINE-2261, amending R2-ENGINE-1164).
 
 Potion Medium Mana holds mana=+30 and Potion Big Mana holds mana=+100; Potion Big Healing holds health=+100. A living fighter with a mana maximum gains up to the potion's amount, capped at the maximum. Neither item use nor the mana arm tests the caster's class; the Human slot +0x40 gate of R2-ENGINE-1831 tests the mage bit only for Armor, Shield and Weapon items, and that a potion passes it is Medium (R2-ENGINE-2262, amending R2-ENGINE-1695).
+
+Accepted operation IDs (R2-ENGINE-2284): the dispatch takes check IDs 1..27 and action IDs 1..39, each with its own case. Beyond the occurring IDs, the bodies of checks 2, 3, 11, 12, 13, 20, 22, 27 and actions 1, 7, 9, 11, 14, 15, 26, 27, 31 are read (R2-ENGINE-1450); no claim reads action 37's body (Unknown).
+
+Check 1 and building word +0x42 (R2-ENGINE-2285): check 1 returns its group's count, which holds living and unconscious members (EN High, RU Medium; R2-ENGINE-1696). Building word +0x42 has several readers and writers that no claim ties to one kind: kinds 15 and 16 count potion charges, kinds 76 and 77 toggle it, a damage not below it removes the building's casters, check 20 counts it above 0, and action 26 stores a u16 there for the object at IR+0x70 (R2-ENGINE-1450; whether that object is a Building is not stated); it is 0 after load when type-4 word 0x0c is 0.
+
+Text fields (R2-ENGINE-2288): the player name is 32 bytes, a node name and each of ten node texts 64 bytes, a trigger prefix 128 bytes, the map name 64 and the description 512; the 48-byte unit record has no text field. The loader reads them raw at their widths and converts no code page; in EN the map name is copied as a zero-terminated string (Medium), so 63 bytes and a zero fit. The code page is Unknown.

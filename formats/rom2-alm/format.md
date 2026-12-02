@@ -348,15 +348,15 @@ uses other fields.
 | 0x00, 0x04 | i32 | +0x00, +0x04 | x, y; shifted right by 8 into the placement call (the 1/256 tile unit is Medium) |
 | 0x08 | i16 | +0x08 | read by the mission-load row loop, as a lookup index into a collection whose record chooses the object build; no actor-builder read (Medium) |
 | 0x0a | u16 | +0x0c | no reader found in the census of 21 references and of the 7 direct calls of the row routines per root (Medium); 0..7, 0 only in the person arm (R2-ASSET-313, R2-ENGINE-1510, R2-ENGINE-1801) |
-| 0x0c | u32 | +0x48 | flags; bit 0x10 selects the person arm |
-| 0x10 | u32 | +0x50 | bits 1, 2, 4, 8 set actor +0x194, +0x19c, +0x198, +0x1a0; read at version 0x47e and above. Bits 1, 2 and 4 put the unit in Inn offer populations; bit 8 removes its death drop and the experience a human attacker is paid for it (Medium) |
+| 0x0c | u32 | +0x48 | flags; bit 0x10 selects the person arm; the builder and the row loop test no other bit, so bit 0x04 (root maps) has no reader there (R2-ENGINE-2282) |
+| 0x10 | u32 | +0x50 | bits 1, 2, 4, 8 set actor +0x194, +0x19c, +0x198, +0x1a0; read at version 0x47e and above. Bits 1, 2 and 4 put the unit in Inn offer populations; bit 8 removes its death drop and the experience a human attacker is paid for it (Medium); no bit above 8 is tested in the builder, and the row loop tests none (R2-ENGINE-2282) |
 | 0x14 | u32 | +0x10 | definition id; read at version 0x3db and above; names the Units row (flag 0x10 clear) or Humans row by serverID, see [the definition tables](map-definitions.md#type-6-definition-id-to-databin-row) (R2-ENGINE-1512, R2-ASSET-316) |
 | 0x18 | u32 | +0x14 | owner, low word only |
 | 0x1c | u32 | +0x44 | 1-based type-8 index; that type-8 element takes the record's 0x28 low word |
 | 0x20 | u32 | +0x1c | no reader found in the census of 21 references and of the 7 direct calls of the row routines per root (Medium); 0..14, 10 in 6,255 of 6,395 EN Units-arm records (R2-ASSET-313, R2-ENGINE-1510, R2-ENGINE-1801) |
 | 0x24, 0x26 | i16 | +0x20, +0x22 | actor words +0x94 and +0x96 in both arms, after the Units arm's scaling by object +0xd8 (difficulty, Medium, R2-ENGINE-1002); -1 keeps the default; an equal pair other than -1 is reset to -1 in the person arm only (R2-ENGINE-1511) |
 | 0x28 | u32 | +0x3c | low word read; two bytes below version 0x456, four from 0x456 |
-| 0x2c | u32 | +0x40 | group number; the map keeps the maximum |
+| 0x2c | u32 | +0x40 | group number; the map keeps the maximum. The EN builder joins the unit to the group in its own owner's list with this number, else appends a new one there, so one number in two owners makes two groups (R2-ENGINE-2280) |
 
 "No reader found" is bounded to the actor builder, the mission-load
 row loop and the direct calls of the row routines (R2-ENGINE-1801). Installed values in the campaign maps: 0x08 1..107, 0x0a 1..6,
@@ -365,6 +365,21 @@ record), 0x2c 0..38. In the root `.alm` maps: 0x0a 0..7, 0x0c {0, 4, 16,
 20}, 0x10 {0, 1, 2, 3, 4, 5, 8, 9, 11, 12} in EN and also 10 in RU (the builder tests each bit separately; R2-ENGINE-513), 0x18 2..15 with high
 word 0, 0x1c 0..58, 0x20 0..14, 0x2c 0..555.
 — R2-ASSET-119, R2-ASSET-122, R2-ASSET-132, R2-ENGINE-038, R2-ENGINE-513
+
+The record carries no statistic, attack, protection, resistance, spell, skill or
+equipment field. A Units-arm unit takes Units parameters 0..37, Spell 1..3 and
+the knownSpells mask from its row; a person-arm unit takes attributes, skills,
+equipped items and the spellbook from its Humans row. In the Units arm the
+difficulty block then scales health, toHit and defence (R2-ENGINE-1002, Medium).
+Only the health pair 0x24, 0x26 replaces a row value (Medium). — R2-ENGINE-2281
+
+The EN builder does not compare a record's id (0x28) with any other map record:
+a unit whose id appears nowhere else is built. Among the branches read, a unit is
+skipped when its owner is missing, when Session +0x174 and owner +0x2c are both
+nonzero, when its built word +0x0e is 0, when it cannot be placed at
+(x >> 8, y >> 8) or on a null list entry at L2.10847 (not classified); the builder
+returns at once when [L2.01839] is 0. Two records with
+one id are both built (Medium). — R2-ENGINE-2283
 
 The actor builder and the mission-load loop are the only bodies read that take fields from the row (the builder: x,
 y, 0x14, 0x18, 0x24, 0x26, 0x28, 0x2c, 0x0c, 0x10; the loop: the same without 0x10, with 0x08); none of 21 direct
@@ -1196,3 +1211,19 @@ Item use reads no charge count. A potion Effect with flags 0 becomes singleuse (
 Such an Effect starts without a record, so a repeat does not renew it. Its stat delta adds again: attribute words cap at 100, and modifier bytes add unless the singleuse flag is set. No maximum is taken and the Effect is never linked, so no timer ends it; whether recompute (slot +0x58, unread) drops the added value is Medium, and no installed row reaches the case. The same-ID renewal applies only to Effects that pass the entry test (R2-ENGINE-2261, amending R2-ENGINE-1164).
 
 Potion Medium Mana holds mana=+30 and Potion Big Mana holds mana=+100; Potion Big Healing holds health=+100. A living fighter with a mana maximum gains up to the potion's amount, capped at the maximum. Neither item use nor the mana arm tests the caster's class; the Human slot +0x40 gate of R2-ENGINE-1831 tests the mage bit only for Armor, Shield and Weapon items, and that a potion passes it is Medium (R2-ENGINE-2262, amending R2-ENGINE-1695).
+
+Drop places and the map mode word (R2-ENGINE-2286): party placement reads Session +0xc0, whose writer no claim finds, so no map record is shown to hold drop places; map header dword 0x84 above 1 sets Session +0x74, the one-map mode, and dword 0x88 is the join bound (Medium).
+
+Map checks (R2-ENGINE-2287, EN): in the EN bodies read, none of seven editor conditions refuses the load (Medium; kind 0x21 only for the building overlap; the drop place Unknown). For a kind-0x21 building over a held cell the setter returns 0 at the first held cell, the init does not test the result and the building is kept with the cells registered before it (High); for other kinds the path through the init is Unknown. No read body refuses the map for a repeated sack item (Medium), a missing script object (Medium) or a missing dialogue key; no message record type exists (Medium). The EN map-name copy to Session +0x1c8 takes its length from lstrlenA over the source, so it does not stop at the 64-byte field end; the destination routine L2.06092 is unread (Medium).
+
+Text fields (R2-ENGINE-2288): the player name is 32 bytes, a node name and each of ten node texts 64 bytes, a trigger prefix 128 bytes, the map name 64 and the description 512; the 48-byte unit record has no text field. The loader reads them raw at their widths and converts no code page; in EN the map name is copied as a zero-terminated string (Medium), so 63 bytes and a zero fit. The code page is Unknown.
+
+Party at a one-map start (R2-ENGINE-2289): in EN the party is the joining hero's and is placed from the Session +0xc0 drop list or the random fallback; a Player with no hero gets none. No map field declares a party; the map's units stay their owner's actors (Medium).
+
+Unknown record types (R2-ENGINE-2290): the EN and RU client loaders and the RU server loader compare the type with 12 unsigned; a larger type goes to stream slot +0x30 with the header's payload size and 1 (a seek, Medium) and back to the loop head. It counts toward the file's record count and sets no status on that path. Types 1, 2 and 3 do not seek to the record's end (R2-ENGINE-1338); the arms of the other known types were not read here for a seek, and the header reader's 0x3e8 case is unread (R2-ENGINE-1666). A type above 12 is passed over by its declared size: High for the compares and pushes in the three listings (RU client by R2-ENGINE-1338's masked equality), Medium for the seek (R2-ASSET-129).
+
+Type-3 values and the bridge (R2-ENGINE-2291): no body read tells type-3 values 1..209 apart; the terrain build and the server act on a nonzero byte only. A kind-0x21 type-4 element is a building of a by b cells from the low bytes of its two extra dwords, drawn in nine pieces per cell in EN (Medium for the type-3 negative).
+
+The least map (R2-ENGINE-2292): before its record loop the loader sets W = H = 16; the loader sets status 5 without a type 1 and status 6 without a type 2; with no type-0 record the map name and description are empty and the two dwords after the name field are 1; a null +0x3c gets a default 0x4c-byte object. The map build accepts on the type-2 pointer alone; what follows a map without type 1 is Unknown. A start of such a map in play is Unknown.
+
+Sack item word and recipes (R2-ENGINE-2293): the item word's one reader found is stage C, which equips an item whose word is nonzero and bags one whose word is 0. A scan of EN and RU allods2.exe and RU a2server.exe for ASCII strings of four or more bytes ending in a zero byte that match recipe|combin|craft|ingredient|alchem|mixtur finds one hit per image, the import name CombineRgn; Cyrillic, zero-less and wide strings were not searched (Medium). Stage C equips a nonzero word in EN only when Session +0x74 is 0, in RU always (R2-ENGINE-1328). No map record type 0..12 is a recipe record (Medium).
