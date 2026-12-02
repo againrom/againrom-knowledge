@@ -165,8 +165,9 @@ word +0x42 and maximum +0x44. It is 3 for 15/16, 1 for 28/29 and 0 for
 
 Once the geometry and visibility gates admit a usable CStructure, it
 contributes hit bits 0x800 and 0x20 independently of Indestructible. Cursor
-interpretation and all-caller hover-ID coverage keep their existing bounds.
-— UNIT-STRUCTHIT-138
+interpretation keeps its existing bound; the order builder has one direct caller, and a computed or
+tail-call reference to it was not searched.
+— UNIT-STRUCTHIT-138, TAVERN-047
 
 Non-Shop placement zero can replace current with zero; nonzero placement
 leaves the table value. Shop construction shares setup but has a separate
@@ -191,3 +192,7 @@ the bounded local use action. If both nearby lookups resolve that Building,
 the action performs no selector-specific mutation or notification. Mission
 scripts, other receivers and visible native behavior remain Unknown.
 — UNIT-154, UNIT-STRUCTUSE-137, AI-484, AI-485
+
+In the use arm the path for inn kinds 43..45 and school kinds 49..51 holds no store, message, purse, item or
+experience call of its own (High); the lookup helpers' effects, a nearby second receiver and mission scripts are
+not excluded (Medium). — TAVERN-047, AI-485

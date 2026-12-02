@@ -287,6 +287,8 @@ what a duplicate is — is [EXP-0061](../experiments/EXP-0061-shop-trade/); its 
 
 **Amended.** The source claim and status above retain their amendment scope.
 
+**Amended.** `SHOP-161` reads the branch of an owned element of price 0 (skipped by the paid branch; no removal or shelving in the sale body).
+
 ### SHOP-PRICE-011
 
 **The price charged is a property of the item, not of the customer.** Both commit routines read exactly **one** customer-dependent quantity, `Player+0x38` (the money), and take the unit price from `item+0x1c`; the generator that fixes `item+0x1c` sees only `(min, max, tier)` and never a customer, a hero or a player. So a hero-dependent price has no instruction to live on in either path, and two customers at one shop are charged identically. **The Unknown is answered by [EXP-0058]: `item+0x1c` is written by three per-class routines** — `R0960` (Armor), `R0961` (Shield), `R0962` (Weapon) — with byte-identical arithmetic, `item+0x1c = ftol(base × material.+0x30 × tier.+0x30 + 0.5)`, where `base` is parameter slot 2 of the item's own `Data.bin` entry and the two factors are `+0x30` doubles of the Materials entry `L02110[item+0x46]` and the tier entry `L04635[item+0x45]`; the enchantment sum is then added through `R1720` and the result clamped to `9 999 999` (`SHOP-ROUND-017`). Neither factor is a customer, so the absence this row asserts is now bounded by the constructor as well as by the two commits
@@ -2006,3 +2008,75 @@ the potion shelf.
 **Confidence.** High for the keys and the store, read as instructions in EN = RU `rom.exe`.
 
 **Unknown.** The stack value the uninitialised slot holds, and so the order it gives.
+
+## Sale, clear and map item prices (EXP-0667)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-161 | The sale commit skips an owned tray element whose price dword `+0x1c` is 0: it pays nothing; the sale body removes and shelves nothing for it, so it remains in the tray list until the clear (Medium for the screen). | High / Medium | ● active | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
+| SHOP-162 | The clear sends each unowned tray element to a shelf computed from item byte `+0x44` and `vt+0x50`, reading no stored shelf, first to the template's shelf list and, when that merges nothing, to the customer's too. | High / Medium | ● active (amended) | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
+| SHOP-163 | The map builder reprices an item through `vt+0x4c` after each linked Effect; a kind-1 Effect adds 0 points; a scroll has no cap in the body of `ITEM-191`; negative points lower armour, shield and weapon prices with no clamp read (Medium). | High / Medium | ● active | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
+| SHOP-164 | A trade table entry is the Item itself; no write of a shelf number is in the 11 windows read. A non-merging insert appends at the list's end; the template is told -1 after a merge in either list the return goes through. | High / Medium | ● active | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
+
+### SHOP-161
+
+Listing EXP-0667 `evidence/p1/listings/w-R1572.txt` (the whole body, 98 instructions), callers `evidence/p2/callsto.tsv`.
+
+- The walk visits the tray list at `customer+0x78`. `L18881` compares element `+0x14` with 0 and `L18882` jumps on equal to the step `L18883`; `L18884` compares element `+0x1c` with 0 and `L18885` jumps on equal to the same step. Both jumps are `je` in the listing.
+- The paid branch adds the half price to `Player+0x38`, removes the element from the tray (`R2068`), stores 0 to `+0x14` and calls the shelf return `R1717` (`SHOP-SELL-010`). An element with price 0 reaches none of these: the body does not remove it, delete it, shelve it or put it into the pack, so the element remains in the tray list until the clear (the body's result; the screen is Medium).
+- A negative price is not 0 and takes the paid branch.
+- The clear `R1573` (opcode `0x35`, `SHOP-TRAY-025`) sends an element with nonzero `+0x14` to the pack insert `R0929` of `[customer+0x74]+0x7c`. Its own index is the pack's insert index (`ITEM-248`).
+- `R1572` has one `rel32` call in the `.text` sweep (`L18886`), `R1573` one (`L18887`).
+
+**Confidence.** High for the two comparisons and the absence of any other branch in the body. Medium that the element is still in the tray on screen: the state sends `L18888`, `R2319` and `R0059` and the client's redraw are not read.
+
+**Amends.** Corroborates `SHOP-SELL-010` (price `+0x1c` nonzero) and `SAV-CITYRETURN-514`; narrows their silence on the price-0 element. Cites `SAV-CITYSALE-513` (the sale removes tray nodes and calls `R0451` even when nothing sold) and `SAV-CITYRETURN-514` (the clear `R1573` returns owned Items with `R0929`, unowned to shelves, then clears the tray with `R1574`).
+
+**Unknown.** Settle with the original: in the town shop put an item of price 0 (`Quest Documents` has price -1; a class-14 item with price 0 is needed) on the table with a priced item, press Sell; record the table, the pack and the purse; then press Undo.
+
+### SHOP-162
+
+Listings EXP-0667 `evidence/p1/listings/w-R1573.txt`, `w-R1717.txt`, `w-R1719.txt` and `evidence/p4/listings/w-R1743.txt` (whole bodies).
+
+- `R1573` tests element `+0x14` against 0 (`L18889`); equal jumps to `L18890`, which calls `R1717(element, -1)`. The second argument is not read in `R1717`.
+- `R1717` selects the shelf index, 0-based: byte `+0x44` equal to 5, 4 or 3 gives 3; else a zero result of `vt+0x50` gives 2; else `+0x44` equal to 2 gives 1; else equal to 1 gives 0; else 2 after a log call. No load of element `+0x18` occurs in the body.
+- It calls `R1743` on the list at `[customer+0x9c] + 0x1c*index + 0x0c`. A result other than 0 stores 0 to byte `+0x4c` of the element and ends. A result of 0 repeats the call on the list at `customer + 0x1c*index + 4`.
+- `R1743` walks its list from index 0. It merges when both the incoming element's `vt+0x50` is nonzero and `R0928` finds it equal, or when `vt+0x50` is zero, the listed element's count word `+0x42` is 0 and `R0928` finds it equal. A merge adds the count words, deletes the incoming element through `vt+4` and returns 1. Without a merge it calls `L18891` with the element and returns 0.
+- The move arm uses the same routine: `R1719` with a destination code other than 0 calls `R1717` (`L18892`).
+
+**Confidence.** High for the selection and the order of the two calls. Medium for the identity of the two lists (the 0x1c-byte records at `+0x0c` of the template and `+4` of the customer object): `L18891`, `R2319` and `R0928` are not read here, and what the template list shows later is not read.
+
+**Amends.** None. `SHOP-SELL-010` states the shelf map; this card adds the listing, the clear's use of it and the second list. `SAV-CITYRETURN-514` states the clear's call sequence.
+
+**Amended.** `SHOP-164` reads `L18891` and `R2319`, which this card names as unread.
+
+**Unknown.** Settle with the original: take a stackable potion and a non-stacking armour piece from each shelf, press Undo, and compare the shelves with those before the move.
+
+### SHOP-163
+
+Listings EXP-0610 `evidence/probe-en/listings/alm-item-builder.txt`, `armor-price.txt`, `effect-points.txt`; the Magic table EXP-0226 `evidence/magic-table.tsv`.
+
+- For each linked type-9 record the builder `R0461` makes up to three kinds of Effect and calls the item's `vt+0x4c` after each append (`L17591`, `L16141`, `L17592`). A cast Effect takes kind `0x29`, or `0x2a` when item byte `+0x44` is 5 (`L18893`, `jne L18894`); its spell word `+0x40` is record word `+0x16` and its power word `+0x42` is record word `+0x18`. The list at record `+0x1a` copies each pair; a pair of kind `0x29` is stored as kind `0x31` (`L18895`, `L18896`).
+- A scroll sums separately truncated terms `S*2^log_1.2(1+p/30)/50` with `S` from the spell row (parameter 20) and `p` the power word, with no cap in the general-item body (`ITEM-191`; invalid spell ids, p <= -30, an overflowing conversion and signed32 accumulation stay Unknown there, so "no cap" is not "unbounded price"). A zero sum falls back to the row price.
+- A weapon adds each cast term and one non-cast term to its rounded base and keeps the result below 9,999,999, with no lower clamp (`SHOP-103`). An enchanted map weapon takes the same body as a shop weapon.
+- `L09850` tests no kind 1. Its default is the operand dword times parameter 0 of the kind's Magic row; row 1 (`price`) has parameter 0 equal to 0, so a price Effect adds 0 points and neither replaces nor precedes another Effect on armour (`R0960`, `R0961`, `SHOP-158`). The kind-1 weight 0 is the default branch of `L09850` times row 1 parameter 0 (0 in `magic-table.tsv`); a kind-1 pair in the authored list at record `+0x1a` is stored as authored (`L18897..L18898`), and no shipped map was searched for such an Effect.
+- The points sum `N` is signed. `R1720` computes `trunc((1.5^(N/70) + 1) * N * 50)` (`SHOP-102`), which is negative for `N` below 0, and `R0960` adds it to the base; the only clamp is the upper one, `L18899` compare with 9,999,999 and `L18900` `jge`. A negative total lowers the price, to a negative figure when it exceeds the base. "No floor" is read in the armour and shield bodies (`R0960`, `R0961`) and the weapon body (`SHOP-103`); other item classes the builder reprices through `vt+0x4c` were not read.
+
+**Confidence.** High for the builder's stores and calls, the armour body and the row value. Medium for a map item's shown price: the vtable slot `+0x4c` of each class is taken from the published claims and the price shown is not compared.
+
+**Amends.** None. `ITEM-191`, `SHOP-103` and `SHOP-158` state the bodies; this card joins them to the map builder.
+
+**Unknown.** Settle with the original: on a map with a type-9 linked scroll, an armour piece with a price Effect and an armour piece with a negative Effect, record the buy price the town shop offers.
+
+### SHOP-164
+
+Listings EXP-0667 `evidence/p10/listings/w-L18891.txt`, `w-R2319.txt`, `evidence/p1/listings/w-R1719.txt`, `w-L18888.txt`, `w-R1718.txt`, `evidence/p4/listings/arm-L18857-multi.txt`.
+
+- The windows `w-R1719` and `w-506552` hold no write at `+0x14` or `+0x18` of an element. The write at `+0x14` in the read windows of the move is the pack-to-tray arm's `L09717` (`SHOP-TRAY-025`), and the sale's `L18901` clears it. So no write of a shelf number is in the 11 windows read; the clear and the return read no stored shelf, and the return computes one (`SHOP-162`). The windows exclude only themselves: the item constructors, the callees of `R2319` and `L18902` are not read.
+- `L18891` calls `L18902(index, element)` with index = dword `+8` of the list and returns that index: the append position is the list's count. `L18902` is not read.
+- After a take from a shelf, `R1719` calls `R2319(customer, source code)` on the template at `customer+0x9c`. After a return through `R1717` with a nonzero result it calls it with -1 (`L18903`, `L18904`): the template is told -1 after a merge in either list the return goes through, because `R1717` returns the result of its last `R1743` call (`L18905`, `L18906`), the customer's list when the template's did not merge; a zero result skips the call (`cmp 0`, `je L18907`).
+- `R2319` walks the template's collection at `+0x7c` from index 0 to the count, skips zero entries and the customer passed (`je L18908`), and calls `L18888(code)` on each other. `L18888` with 0 calls `L09163`, with another code `L18909`, both on the message object `L00522` with the Player of that customer's `+0x74`.
+
+**Confidence.** High for the branches and the operands. Medium for "customer" and "template" (class sizes of `SHOP-CLS-001` and the `+0x9c` load) and for the append (`L18902`). What the two messages show on the other client is not read.
+
+**Amends.** `SHOP-162` (two callees).

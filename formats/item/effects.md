@@ -333,7 +333,7 @@ drawn kind whose UsableBy shares no bit with a held entry's, and it starts no re
 (`SHOP-144`). The reprice and the MagCap debit count the later payload once (`SHOP-145`); an Armor
 or Shield reprice counts a castSpell Effect's power in the summed points (`SHOP-158`). The map
 loader, the cell parser, the item copy and the book makers append with no kind test
-(`ITEM-155`, `SHOP-146`).
+(`ITEM-155`, `SHOP-146`). The map builder reprices the item after each linked Effect; a kind-1 Effect adds 0 points (`SHOP-163`).
 
 Each Effect node adds its own operand to the modifier word, so two Defence nodes of +1 add 2
 there; the recompute into displayed defence is not established (`ITEM-156`). The campaign

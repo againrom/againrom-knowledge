@@ -43,6 +43,8 @@ The unit price `item+0x1c` is a property of the item. Neither commit path reads 
 the customer except the money at `Player+0x38`, and the generator never sees a customer — so
 two customers at one shop pay the same (`SHOP-PRICE-011`).
 
+The sale body removes and shelves nothing for an owned element of price 0, so the element remains in the tray list until the clear (Medium for the screen); the clear returns it to the pack (`SHOP-161`). The clear sends each unowned element to a shelf computed from its own byte `+0x44` and `vt+0x50`; it reads no stored shelf (`SHOP-162`). No write of a shelf number is in the 11 windows read; a take, or a merge in either list the return goes through, is told to the template's other customers (`SHOP-164`).
+
 ### Where the price comes from, and every rounding
 
 `__ftol` (`R0279`) rounds **toward zero**. The named base, non-cast,
@@ -53,6 +55,7 @@ site-count clause of SHOP-ROUND-017 is retracted (`SHOP-102`,
 - Armor (`R0960`), Shield (`R0961`) and Weapon (`R0962`) all set `item+0x1c = ftol(base * material.+0x30 * tier.+0x30 + 0.5)`, which rounds half up. `base` is parameter slot 2 of the item's own `Data.bin` entry; `material` is `Materials[item+0x46]` (table `L02110`) and `tier` is the entry `[item+0x45]` (table `L04635`).
 - Enchantment addend: `R1720(n) = ftol((1.5^(n/70.0) + 1.0) * n * 50.0)`, which truncates. `item+0x1c` grows by that amount and is then clamped to 9 999 999.
 - Cast addend: `R1780 = ftol(10*S*2^log_1.2(1+power/30))`, which truncates. Only the Weapon prices a castSpell Effect this way; Armor and Shield put its power into `n` (`SHOP-158`).
+- Map items: the map builder reprices through `vt+0x4c` after each linked Effect. A map scroll's price has no cap in the general-item body (ITEM-191; overflow and p <= -30 Unknown); a negative point total lowers an armour, shield or weapon price with no lower clamp in the bodies read (Medium for the shown price); a kind-1 Effect adds 0 points; no shipped map was checked for such an Effect (`SHOP-163`).
 - Sell payout: `R1572 = ftol(0.5 * (qty * price) + 0.5)`, which rounds half up.
 - Buy: `R1628` uses integer multiplication only, no floating point at all.
 

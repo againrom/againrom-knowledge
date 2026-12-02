@@ -2187,3 +2187,13 @@ Item use reads no charge count. A potion Effect with flags 0 becomes singleuse (
 Such an Effect starts without a record, so a repeat does not renew it. Its stat delta adds again: attribute words cap at 100, and modifier bytes add unless the singleuse flag is set. No maximum is taken and the Effect is never linked, so no timer ends it; whether recompute (slot +0x58, unread) drops the added value is Medium, and no installed row reaches the case. The same-ID renewal applies only to Effects that pass the entry test (R2-ENGINE-2261, amending R2-ENGINE-1164).
 
 Potion Medium Mana holds mana=+30 and Potion Big Mana holds mana=+100; Potion Big Healing holds health=+100. A living fighter with a mana maximum gains up to the potion's amount, capped at the maximum. Neither item use nor the mana arm tests the caster's class; the Human slot +0x40 gate of R2-ENGINE-1831 tests the mage bit only for Armor, Shield and Weapon items, and that a potion passes it is Medium (R2-ENGINE-2262, amending R2-ENGINE-1695).
+
+## Goods, inns and transfers
+
+A pack move from entry s to entry d unlinks the entry and inserts it before entry d of the shortened list: it ends at d, and the entries between s and d shift one place. An index at or above the shortened count appends, a negative one inserts first. A stackable item joins the first stackable entry of equal ID, so a part of a stack returns to its entry. High for the bodies, Medium for the order seen in play (R2-ENGINE-2338, amending R2-ENGINE-402).
+
+An Inn's skill training spreads A = 250 x trunc(R / 250) over skills 1 to 5 in order with a carry c: the main skill and skill 5 do c += trunc(A / 5), each other sets c = (c >> 3) + trunc(A / 40). Experience is held at T(100); the excess passes to the next skill and what remains after skill 5 is lost. The level is written only for a skill left below T(100). High for the arithmetic, Medium for the meaning in play (R2-ENGINE-2343, amending R2-ENGINE-489 and R2-ENGINE-536).
+
+Script action 28 moves every item of U's pack to V's when V's pack holds fewer than 1024 entries; the count is tested once. At 1024 or more V's pack is unchanged, U gets a new empty pack, and U's items stay in an old pack that no field read holds (lost in play: Medium). High for the bodies (R2-ENGINE-2344, amending R2-ENGINE-1748 and R2-ENGINE-1828).
+
+The reward list builder `L2.00058` is read for its clamp 250..16383000, its gold entry and its skill entry; the item entries of its list stay unread (R2-ENGINE-2342, amending R2-ENGINE-943).

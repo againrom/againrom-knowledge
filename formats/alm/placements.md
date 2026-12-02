@@ -597,6 +597,9 @@ ALM-OWN-039 (amended), UNIT-LOAD-159, ITEM-LOAD-180,
 ITEM-OWNED-028 (amended), ALM-LINK-321, ALM-LINK-322,
 ALM-EFFLINK-072 (amended)
 
+An owned type-8 record whose unit id two placed units share stocks only the last such actor of the
+registry's head-to-tail order (`ITEM-270`, Medium for the load order).
+
 Type8 record and element counts are u32 on wire but signed loop operands;
 the 2^32-1 execution-limit clauses of ALM-LIM-067 are partially retracted.
 The selected corpus reaches seven elements per loot record. Arbitrary

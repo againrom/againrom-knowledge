@@ -189,6 +189,308 @@ The footprint reference (`+0x2c`, `+0x30` for kind 3) is stored on the next cell
 
 **Evidence.** EXP-2203 `evidence/nav/nav1/listings/ru-wait-L2.08467.txt`, `ru-celltest-L2.03520.txt`, `evidence/nav/nav2/listings/en-wait-L2.08468.txt`; EXP-2085 `evidence/derived/code/ru-terrain-lin-L2.06912.txt`, `en-terrain-lin-L2.03582.txt`; EXP-2235 `evidence/derived/tables/pairs.tsv`. Older claims: R2-ENGINE-1762, R2-ENGINE-1761, R2-ENGINE-1213, R2-ENGINE-1214, R2-ENGINE-809, R2-ENGINE-1530, R2-ENGINE-1535, R2-ENGINE-2003, R2-ENGINE-1188, R2-ENGINE-793.
 
+## ROM2 goods, inns and transfers (EXP-2236)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2335 | A ROM2 map scroll's price is MagicItems column 0 of its row: the base item price slot (RU L2.11006, EN L2.11007) reads no effect unless type is 5 (book, Spells parameter 21); the embedded power does not enter (Medium for play). | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
+| R2-ENGINE-2336 | ROM2 map weapon price: base product + each tag-41 effect's own price + one surcharge on S, then min(total, 19999999) by a signed compare (RU L2.11008); a tag-1 effect returns its dword uncapped; recomputed after each attached effect. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
+| R2-ENGINE-2337 | ROM2 armour price slot (RU L2.08475, EN L2.00842; town too): the first tag-1 effect ends the walk, its dword is the price, uncapped; a negative size sum S adds the negative trunc((1.5^(S/70) + 1) x S x 50); no lower-bound compare. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
+| R2-ENGINE-2338 | ROM2 pack move s to d: the entry is unlinked, then inserted before entry d of the shortened list (d < 0: first; d >= count: last), ending at d, those between shift one; a stack part merges into the first equal stackable entry. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
+| R2-ENGINE-2339 | ROM2 sale: a pending item with price 0 (dword +0x1c) is skipped: no credit, no unlink, owner kept; undo, or the EN leave message (undo, then leave), puts it in the pack; leave by shop tick or transition without undo: Unknown. | High / Medium / Unknown | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
+| R2-ENGINE-2340 | EN shop cancel: an item taken from a shelf by a base-item or armour clone keeps tag byte +0x4d = shelf 1..4; undo places a tagged item by tag - 1 before any type rule (High, EN); other clones, RU shop, restored stock unread (Medium). | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
+| R2-ENGINE-2341 | ROM2 map Inn: past the entry exits of R2-ENGINE-536, block 10 offers an item delivery (word as item: Medium) if the helper holds over one Inn and word +0xd4 is nonzero; no owner, distance or item test read there; completion Unknown. | High / Medium / Unknown | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
+| R2-ENGINE-2342 | ROM2 Inn gold reward: R = the finished quest's reward dword, held to 250..16383000; the offer word is trunc(R / 250) and choosing it pays word x 250 gold at once, so gold is paid in steps of 250. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
+| R2-ENGINE-2343 | ROM2 Inn skill training: A = 250 x trunc(R / 250); skills 1..5 in order, main skill and skill 5 add A/5 to a carry, others set carry/8 + A/40; a skill takes the carry up to T(100), the excess passes on; level rises only without excess. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
+| R2-ENGINE-2344 | ROM2 action 28 with recipient V at 1024 or more pack entries: V's pack is unchanged, U gets a new empty pack, and U's items stay in an old pack that no field read holds; below 1024 every item moves, past 1024 too. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
+| R2-ENGINE-2345 | ROM2 map stock with a unit owner: a later unit of one identity in the list replaces the earlier (High); EN builder registers type-6 rows in index order, so goods go to the highest index placed (High, EN); RU order, file order Medium. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
+
+### R2-ENGINE-2335
+
+**The slot.** The base item price slot is RU `L2.11006` and EN `L2.11007`, 61 of 61 instructions equal under the address mask (`derived/tables/q1-base-slot-ru-en.tsv`). It stores parameter 0 of the row at `[item+0x3c]` in `+0x1c`. It then compares type byte `+0x44` with 5 (`cmp byte ptr [ebp-0x14],5` / `je L2.11009`, RU `L2.11010`, `L2.11011`):
+
+- type 5 with an empty effect list (`cmp dword ptr [ebp-4],0` / `je L2.11012`): `+0x1c` = 0;
+- type 5 otherwise: `+0x1c` = parameter 0x15 of the spell-table row (`L2.08633` in RU, `L2.05912` in EN) that the signed word `+0x40` of the first effect selects;
+- any other type: the effect list is not read.
+
+Type 4 reads parameter 0 of the row a second time (`cmp eax,4` / `jne`), which gives the same value. The slot has no cap and no surcharge.
+
+**Which items.** The magic setup RU `L2.03944` gives type 3 to row names that start with Potion, 5 to Book and 4 to Scroll or SuperScroll (R2-ENGINE-709; RU listing `ru-mgset-L2.03944.txt`), then calls slot `+0x4c` (`L2.11013`). The map factory builds kind 0xe with the base Item constructor and vtable `L2.01751` (R2-ENGINE-1513). A dword scan finds the slot address once per image, at `L2.11014` = `L2.01751` + 0x4c in RU and at `L2.11015` in EN; a raw E8/E9 scan finds no direct call of it in either image.
+
+**The map loader.** Stage B and C (EN `L2.11016`..`L2.11017`) attach the type-9 element of a sack item as Effect objects in three forms and call the item's slot `+0x4c` after each form or pair (`L2.11018`, `L2.11019`, `L2.11020`). The spell form runs when word `+0x16` is nonzero: tag 0x2a for an item of type 5, else 0x29; word `+0x16` goes to effect `+0x40` and word `+0x18` to effect `+0x42`. The RU stages are equal under the mask (R2-ENGINE-1328: 160 of 163 and 217 of 217). The recompute after the attach goes through the base slot, so a scroll's price stays the row's column.
+
+**Values.** `derived/tables/q1-scroll-rows.tsv` lists the 58 scroll rows per locale with their column 0 and effect text (EXP-2091 committed table); Scroll Fire Arrow is 100 with power 50, SuperScroll rows have power 100 and their own column.
+
+**Confidence.** High for the two slot bodies, the vtable words, the attach order and the recompute calls in both roots. Medium that the vtable at RU `L2.01751` is every scroll's at run time (the constructor and factory are read, no vtable write after them was searched), that parameter 0 is the price column by name, and for the price a player sees. The server twin is unread.
+
+**Unknown.** Whether any other writer replaces `+0x1c` of a scroll later. The committed RU store scan of dword `+0x1c` (EXP-2233 `ru-q4-store1c.txt`) has, in `L2.11021..L2.11022`, only the four price slots, the book admission store `L2.11023` and two list-object stores; stores elsewhere were not classified. A run of the original settles it: in a copy of a map give a sack one scroll item bound to a type-9 element with spell power 1 and one with power 100, open a shop, and compare the two sale prices.
+
+**Amends.** R2-ENGINE-267: its "magic items use MagicItems column 0 and books use spell column 21" now has its body, in both roots. R2-ENGINE-941: its Medium for the scroll price "set by the unread virtual +0x4c" is read here.
+
+**Evidence.** `experiments/EXP-2236-rom2-goods-inns/evidence/native/q1-pass2/listings/en-item-price-L2.11007.txt`, `scans/en-q1-base-vt.txt`, `scans/en-q1-base-calls.txt`; `native/q1-pass1/scans/ru-q1-price-vt.txt`, `ru-q1-price-calls.txt`; `experiments/EXP-2052-rom2-inventory-mission/out/code/listings/ru-item-slot19.txt`; `experiments/EXP-2144-rom2-structure-casters/evidence/generated/listings/en-stage-b.txt`; `experiments/EXP-2175-rom2-placement-write/evidence/derived/listings/en-sack-stage-c.txt`; `experiments/EXP-2091-rom2-shop/evidence/derived/code/ru-mgset-L2.03944.txt`; `older-claims.tsv`, `regen.sh`. Other claims on the factory and setup: R2-ENGINE-1141, R2-ENGINE-1367, R2-ENGINE-1514, R2-ENGINE-711, R2-ENGINE-715, R2-ENGINE-403, R2-ENGINE-414, R2-ENGINE-1831, R2-ENGINE-2262.
+
+### R2-ENGINE-2336
+
+**The weapon slot.** RU `L2.07612` / EN `L2.00844` (R2-ENGINE-1764, R2-ENGINE-1366; RU and EN listings equal under the mask, R2-ENGINE-1764) is the only price slot of the weapon vtable: its address occurs once per image as a dword, at RU `L2.11024` and EN `L2.11025`, and no direct call names it. It computes the base product, then walks the effect list `+0x20` in list order:
+
+1. tag 1: `+0x1c` = effect dword `+0x40`, jump past the surcharge and the cap to the return (a later effect is not read and an earlier sum is dropped);
+2. tag 0x29: the value of the effect's slot `+0x4c` (RU `L2.01910`, EN `L2.00821`; the slot occurs in two effect vtables per image, RU `L2.11026` and `L2.11027`, EN `L2.11028` and `L2.11029`) is added to `+0x1c` at once (`L2.11030`..`L2.11031`);
+3. any other tag: the size routine's value is added to S.
+
+After the walk it adds the surcharge of S once and compares `+0x1c` with 0x1312cff (`cmp dword ptr [ecx+0x1c],0x1312cff` / `jge L2.11032`, RU `L2.11008`, `L2.11033`, signed): at or above the bound `+0x1c` becomes 19999999, else it keeps the total. The cap is on the whole total, after the spell price, and it reads no map or town state.
+
+**The spell price.** Slot `+0x4c` of a tag-0x29 effect is trunc(10 x c20 x 2^(ln(1 + L/30)/ln 1.2)), c20 = Spells parameter 0x14 of the row the signed word `+0x40` selects and L = the signed word `+0x42` (R2-ENGINE-265; RU listing `ru-effect-slot19.txt`). The result is stored as the low 32 bits of the truncation in effect `+0x1c`. For any other tag the slot stores 0.
+
+**On a map.** The sack loader stores type-9 word `+0x18` as the level `+0x42` unchanged and calls the weapon slot after each attached form (R2-ENGINE-2335), so a map weapon has the same base, spell price, surcharge and cap as any other. The spell price takes the type-9 power without the shop's level bound (R2-ENGINE-265); the word is 16 bits, signed. No compare stands between the read of `+0x18` and the store of `+0x42` (`L2.11034`..`L2.11035`).
+
+**Confidence.** High for the order, the signed compare, the uncapped tag-1 return, the level store and the recompute calls, in both roots (slot and loader; the RU loader by R2-ENGINE-1328's masked equality). Medium for prices in play: the helper roundings (R2-ENGINE-1824), and a total that passes the 32-bit range before the compare is not read beyond the instruction widths. The server twin is unread.
+
+**Unknown.** The price a shop shows for a capped weapon. Run: in a copy of a map give a sack a weapon with a type-9 spell of power 1000 and one with a pair of tag 1 and value 30000000, sell each in a shop and read the offered prices.
+
+**Amends.** R2-ENGINE-267: "the total caps at 19999999" does not hold for the tag-1 path, which returns before the cap.
+
+**Evidence.** `experiments/EXP-2203-rom2-fidelity-checks/evidence/generated/gen1/listings/ru-weapon-price-L2.07612.txt`, `en-weapon-price-L2.00844.txt`; `experiments/EXP-2052-rom2-inventory-mission/out/code/listings/ru-effect-slot19.txt`; `experiments/EXP-2175-rom2-placement-write/evidence/derived/listings/en-sack-stage-c.txt`; `experiments/EXP-2236-rom2-goods-inns/evidence/native/q1-pass1/scans/{ru,en}-q1-price-vt.txt`, `{ru,en}-q1-price-calls.txt`; `older-claims.tsv`.
+
+### R2-ENGINE-2337
+
+**The walk.** The armour slot (bodies of R2-ENGINE-1764, RU and EN listings committed) sets `+0x1c` to the base product and walks the effect list `+0x20` in list order. For tag byte `+0x3c` equal to 1 (`cmp ecx,1` / `jne L2.11036`, RU `L2.11037`, `L2.11038`) it stores the effect's dword `+0x40` in `+0x1c` and jumps to the return (`jmp L2.11039`). Consequences in the body:
+
+- the first tag-1 effect in list order decides the price;
+- sizes of effects that stand before it are summed and dropped, effects after it are not read;
+- the surcharge and the 19999999 compare are skipped.
+
+On a map the sack loader appends the type-9 forms in the order damage pair, spell, value pairs (R2-ENGINE-2335) and recomputes after each, so a tag-1 pair at any position of the pairs leaves its own value as the final price.
+
+**Negative sum.** Every other effect adds the signed size of R2-ENGINE-1764 to the 32-bit sum S, and the surcharge routine (RU `L2.08477`) loads S as a signed integer (`fild dword ptr [ebp+8]`). The power routine returns 1.5^(S/70) (R2-ENGINE-1824); its exponent helper RU `L2.08626` (read here: `frndint`, `f2xm1`, `fscale`) has no test of the sign. The term is negative for S below 0, and the truncation is toward zero (R2-ENGINE-478). It is added to the base price. The only compare after it is the signed one with 0x1312cff (`jge`, RU `L2.11040`, `L2.11041`), so no lower-bound compare stands in the slot and a total below 0 is kept.
+
+| S | Surcharge (host doubles, `derived/tables/q2-surcharge.tsv`) |
+|---|---|
+| -1 | -99 |
+| -10 | -971 |
+| -35 | -3178 |
+| -70 | -5833 |
+| -140 | -10111 |
+
+The shield slot (RU `L2.08476`) and the weapon slot have the same walk except the weapon's tag-41 arm (R2-ENGINE-1764, R2-ENGINE-2336).
+
+**Town and map.** The armour slot's address occurs once per image as a dword (RU `L2.11042`, EN `L2.11043`) and no direct call names it. A town armour and a map armour of this vtable are priced by the same body, which reads no town or campaign state.
+
+**Confidence.** High for the walk, the return, the signed arithmetic and the single vtable word in both roots (the RU slots equal their EN twins, R2-ENGINE-1764); the exponent helper is read in RU only. Medium for exact prices (host doubles; helper rounding, R2-ENGINE-1824) and for a price at or below 0 in play: no reader of a non-positive armour price is read here.
+
+**Unknown.** Whether a shop draw can produce a negative S: the drawn effect values come through an unread virtual (R2-ENGINE-711). The sign of each tag weight. Run: in a copy of a map give a sack an armour with a type-9 value pair of a counted tag and value -70, and an armour with the same pair and a tag-1 pair; offer both in a shop and read the prices against the plain armour.
+
+**Amends.** R2-ENGINE-1824: its "unread exponent helper" is read, for the sign only. R2-ENGINE-267: the cap clause does not hold for the tag-1 path.
+
+**Evidence.** `experiments/EXP-2203-rom2-fidelity-checks/evidence/generated/gen1/listings/ru-armour-price-L2.08475.txt`, `en-armour-price-L2.00842.txt`, `ru-surcharge-L2.08477.txt`, `ru-effect-size-L2.08478.txt`; `experiments/EXP-2236-rom2-goods-inns/evidence/native/q1-pass1/listings/ru-exp-helper-L2.08626.txt`, `scans/{ru,en}-q1-price-vt.txt`, `{ru,en}-q1-price-calls.txt`; `evidence/derive_goods.py`; `older-claims.tsv`.
+
+### R2-ENGINE-2338
+
+**The message arm.** For source 2 and destination 2 (R2-ENGINE-405) the arm RU `L2.11044`..`L2.11045` calls take(source index, quantity) on `[unit+0x7c]` (`L2.11046`), leaves when the result is 0 (`cmp` / `je`, `L2.11047`, `L2.11048`), then calls insert-at(destination index) on the same list (`L2.11049`). Both indices are signed words of the packet (`movsx`), the quantity an unsigned word. No compare of the two indices stands between.
+
+**Take** (RU `L2.01651`, EN `L2.01646`): index above the count returns 0 (`cmp [ebp+8],eax` / `jle`, `L2.11050`, `L2.11051`). At the index, quantity word `+0x42` not above n (`cmp eax,[ebp+0xc]` / `jle L2.11052`) unlinks the whole entry; otherwise n-1 is subtracted from the entry, its virtual `+0x40` gives one unit, and that unit's quantity is set to n.
+
+**Insert-at** (RU `L2.01741`, EN `L2.08358`): a stackable item (virtual `+0x50`) is first compared with every entry from the head; the first entry with an equal ID that is stackable takes its quantity and the moved object is destroyed, with no use of the index. Otherwise the index is compared with the count (`cmp [ebp+8],eax` / `jl L2.11053`, signed): at or above the count it appends at the tail (`L2.01748`); below, it steps from the head while i < index (`cmp ecx,[ebp+8]` / `jge L2.11054`) and inserts before that node (`L2.11055`). A negative index does no step and inserts before the head; with no node `L2.11055` adds at the head (`L2.11056`).
+
+**Order after a whole-entry move** from s to d of n entries:
+
+| Case | Final order |
+|---|---|
+| d > s, d < n | entries s+1..d move one place down; the item stands at d |
+| d < s | entries d..s-1 move one place up; the item stands at d |
+| d = s | unchanged |
+| d >= n-1 | entries s+1..n-1 move one place down; the item is last |
+| d < 0 | the item is first |
+
+A part of a stack moved inside the pack merges into the first equal stackable entry, which is the entry it left unless an earlier entry has the same ID; then its order does not change.
+
+**The EN client index.** The base drop commit `L2.01883` calls its slot `+0x78`(item, cell index) and sends the returned value as destination index and `[app+0x3f8]` as source index (R2-ENGINE-413). The base insert `L2.07502` returns the index of the entry it merges with (`L2.07503`); else the given index when it is 0 or more and below the list size (`jl`, `jge`, `L2.11057`, `L2.11058`); else, when the last entry passes `L2.03921`, it inserts before that entry and returns its new position, and otherwise appends. The pickup `L2.01656` has removed a whole entry from the display list before the drop (`L2.11059`), so the client's index also counts the shortened list. The pointer handler `L2.04839` passes slot `+0x8c`(point) as the cell index.
+
+**Confidence.** High for the arm, take, insert-at and list helpers: RU and EN take and insert-at equal under the mask (72 of 72 and 139 of 139, `derived/tables/q3-list-ru-en.tsv`), arm by R2-ENGINE-405; the helpers are read in RU. The count is dword `+0xc` of the list: `+0xc` is returned by the getter `L2.01747`; that it counts entries (a stack one entry) rests on the writers `L2.11060` and the node free after `L2.11061`, unread (Medium). The EN count getters `L2.08465` (merge) and `L2.11062` (insert-at) are unread. Medium for the order seen in play: the cell hit test `+0x8c`, the display merge test `L2.07503`, the client's reload of its list after the message, and which panel classes use the base insert (two of the four tables holding the commit have it at slot `+0x78`) are not read. The server twin is unread.
+
+**Unknown.** The run: in the original, with five different items in a pack, drag the first onto the fourth cell and the fifth onto the second, and compare the two orders with the table.
+
+**Amends.** R2-ENGINE-402: its Medium for the append position, the RU count getter and EN insert-at and take; the writers of `+0xc` stay unread. R2-ENGINE-1803: its Medium for `L2.08358`: the EN insert-at body is read and equals RU.
+
+**Evidence.** `experiments/EXP-2236-rom2-goods-inns/evidence/native/q3-pass1/listings/*.txt`, `scans/*.txt`; `native/q3-pass2/listings/en-insert-at-L2.08358.txt`, `en-ui-input-L2.01652.txt`, `en-ui-input-cont.txt`, `ru-list-count-L2.01747.txt`, `ru-list-addhead-L2.11056.txt`; `experiments/EXP-2051-rom2-inventory/out/code/listings/ru-item-move-arms.txt`, `ru-list-insert-at.txt`; `experiments/EXP-2202-rom2-script-actions/evidence/native/pass2/listings/{ru-bag-take-L2.01651,en-bag-take-L2.01646}.txt`; `experiments/EXP-2052-rom2-inventory-mission/out/code/listings/en-op22-caller2.txt`; `older-claims.tsv`. Other claims on these bodies: R2-ENGINE-375, R2-ENGINE-407, R2-ENGINE-861, R2-ENGINE-1353, R2-ENGINE-1699, R2-ENGINE-1748, R2-ENGINE-1803, R2-ENGINE-1828, R2-ENGINE-2259.
+
+### R2-ENGINE-2339
+
+**The sale.** Sell (RU `L2.11063`, EN `L2.00832`) walks the pending list, deal `+0x78`. Two compares send an item to the loop step: owner dword `+0x14` equal to 0 (`cmp dword ptr [ecx+0x14],0` / `je L2.11064`, RU `L2.11065`, `L2.11066`) and price dword `+0x1c` equal to 0 (`cmp dword ptr [edx+0x1c],0` / `je L2.11064`, `L2.11067`, `L2.11068`). The skipped item gets no credit, no unlink, no owner store and no placement call. The compare is with 0 alone: a negative price (R2-ENGINE-2337) passes it and credits trunc(q x P x 0.5 + 0.5), a negative amount.
+
+Any other owned item is credited, unlinked (`L2.08357`), gets owner 0 and goes to placement `L2.01358` (R2-ENGINE-266, R2-ENGINE-333).
+
+**Afterwards.** A second sale skips it again. Undo (RU `L2.11069`, EN `L2.00839`) inserts each pending item with an owner in the customer's bag and empties the pending list. The EN server arm for leaving (`L2.11070`..`L2.11071`) calls the undo wrapper `L2.00836` (`L2.11072`) and then the leave wrapper `L2.08932` (`L2.11073`), with no branch between, so in EN the item goes back to the pack at an undo or at the leave message, and no money is paid. The RU leave arm is unread. A leave by the shop tick or a transition without undo is Unknown (next paragraph).
+
+**A leave without undo.** Shop tick `L2.00828` (Session `+0x74` nonzero) calls the leave wrapper alone (`L2.11074`) for a deal whose customer owner has byte `+0x43` equal to 0 (`test eax,eax` / `jne L2.11075`). Transition `L2.11076` calls leave `L2.00830` alone. Leave deletes the deal (virtual `+4`); the deal destructor calls the list destructor `L2.11077` on `+0x78`, whose callees `L2.11078` and `L2.11079` are unread. The fate of items on the table there is Unknown.
+
+**Confidence.** High for the sale, undo and the two compares (RU and EN equal under the mask, 101 of 101 and 54 of 54, `derived/tables/q4-sell-ru-en.tsv`) and for the EN leave arm. Medium for what the player sees on the table after the sale: the client refresh of the trade list is not read. The RU leave arm is unread.
+
+**Unknown.** The client list after the sale, and the pending items on a leave without undo. Run: put one item of price 0 and one of price above 0 on the table, sell, look at the table, leave, and look in the pack.
+
+**Amends.** R2-ENGINE-266: "Sell credits for each hero item with nonzero P" now has the fate of the item with P = 0.
+
+**Evidence.** `experiments/EXP-2051-rom2-inventory/out/code/listings/{ru,en}-shop-sell.txt`, `{ru,en}-shop-undo-apply.txt`; `experiments/EXP-2214-rom2-mp-return-buildings/evidence/generated/listings/en-q4-arms-35-3f-L2.08939.txt`; `experiments/EXP-2046-rom2-town-shops/out/selected/en-allods2.exe-shop-owner-and-lists.txt`; `experiments/EXP-2236-rom2-goods-inns/evidence/native/q4-pass1/listings/en-list-dtor-L2.11077.txt`, `scans/en-q4-leave-calls.txt`; `older-claims.tsv`. Other claims on these bodies: R2-ENGINE-328, R2-ENGINE-404, R2-ENGINE-407, R2-ENGINE-412, R2-ENGINE-710, R2-ENGINE-1383, R2-ENGINE-1590, R2-ENGINE-1912.
+
+### R2-ENGINE-2340
+
+**Shelf numbers.** The EN shop constructor `L2.02217` stores 1, 2, 3 and 4 in the dword `+4` of the four category lists (`L2.11080`, `L2.11081`, `L2.11082`, `L2.11083`; list k at shop `+0xc + k x 0x1c`). A deal's own four lists keep -1 there (`L2.11084`); the deal constructor copies only the list elements.
+
+**The tag.** Byte item `+0x4d` takes the low byte of that number in shelf insert `L2.00833` (`L2.11085`), insert-at `L2.11086` (`L2.11087`, `L2.11088`) and shop fill `L2.00803` (`L2.11089`). The bag insert clears it (R2-ENGINE-402).
+
+**Taking from a shelf.** Deal transfer `L2.01647` with a source kind of 1..4 (after the minus 4) calls category removal `L2.01641`. It always takes a copy through virtual `+0x40`, for the whole quantity too. The base clone `L2.01642` and armour clone `L2.01643` build it with copy constructors `L2.11090` and `L2.08833` (which calls `L2.11090`); that body copies byte `+0x4d` (`L2.11091`..`L2.11092`) with ID, quantity, type and weight fields. The pending insert `L2.01649` merges a stackable item only with an entry of equal ID and equal tag (`cmp ecx,eax` / `jne L2.11093`, `L2.11094`, `L2.11095`), so equal goods of two shelves stay two table entries. The clone methods of R2-ENGINE-375 are four (`L2.01642`, `L2.01643`, `L2.01644`, `L2.01645`); this card reads the base-item and armour clones. The shield and weapon clones and their copy constructors are unread.
+
+**Cancel.** Undo `L2.00839` passes each pending item without an owner to placement `L2.00804`. A nonzero tag (`test ecx,ecx` / `je L2.11096`, `L2.11097`, `L2.11098`) selects category tag - 1 and the type, stack and kind rules of R2-ENGINE-333 are not reached. The second argument of placement is not read. Shelf insert then merges with an equal stackable entry or the quantity-0 placeholder that removal left, so the item stands in its old place; a drag back from the table (transfer to kinds 1..4) runs the same placement, so its shelf is the tag's and not the one named in the message.
+
+| Table item | Cancel puts it |
+|---|---|
+| taken from shelf k by a base-item or armour clone (tag k) | on shelf k (EN) |
+| from the pack (owner set, tag cleared by the bag) | in the pack (R2-ENGINE-404) |
+| sold earlier | not on the table; its sale ran the type rule of R2-ENGINE-333, and insert gave it that shelf's tag |
+
+**Confidence.** EN shop cancel: an item taken from a shelf by a base-item or armour clone keeps tag byte +0x4d = the shelf number 1..4 that insert and fill stored; undo places an item with a tag by tag - 1 before any type rule (High, EN; undo and placement equal in RU). The weapon and shield copy constructors, the RU constructor, fill and pending insert, and a restored stock are unread (Medium). High for the number stores, the copy of the tag, the merge test and the placement branch in EN, and for undo and placement in both roots (undo 54 of 54; the base copy constructor equal on 91 of 91 instructions after the frame setup, `derived/tables/q4-sell-ru-en.tsv`). Medium that every shelf item is tagged at run time: a stock restored from a save and other writers of `+0x4d` were not scanned, and the shield and weapon copy constructors are not read. RU shop constructor, fill and pending insert are unread here.
+
+**Unknown.** A shelf item with tag 0 (a restored stock) would fall to the type rule. Run: load a save made in a shop town, take a non-stackable weapon from the second shelf, cancel, and look at which shelf shows it; repeat with a fresh stock.
+
+**Amends.** R2-ENGINE-375: its "unmeasured item subclasses" for the armour copy; R2-ENGINE-333: the origin of the tag. R2-ENGINE-1867: `L2.08833` is read; which of the copied bytes is the durability stays unread.
+
+**Evidence.** `experiments/EXP-2046-rom2-town-shops/out/selected/en-allods2.exe-shop-owner-and-lists.txt`, `en-allods2.exe-pending-list-helpers.txt`, `en-allods2.exe-magic-clone.txt`, `en-allods2.exe-armor-clone.txt`; `experiments/EXP-2091-rom2-shop/evidence/derived/code/en-place-L2.00804.txt`; `experiments/EXP-2051-rom2-inventory/out/code/listings/{ru,en}-shop-undo-apply.txt`; `experiments/EXP-2236-rom2-goods-inns/evidence/native/q4-pass1/listings/en-item-copy-L2.11090.txt`, `ru-item-copy-L2.11099.txt`, `en-armour-copy-L2.08833.txt`; `older-claims.tsv`. Other claims on these bodies: R2-ENGINE-266, R2-ENGINE-472, R2-ENGINE-709, R2-ENGINE-711, R2-ENGINE-715, R2-ENGINE-1353, R2-ENGINE-1867.
+
+### R2-ENGINE-2341
+
+**Before any block.** The Inn entry gives rewards instead of offers when the player has a finished quest of this Inn: predicate RU `L2.02766` returns the first helper entry with player `+8`, Inn ID `+0xc` and state `+0x10` equal to 1. The generator leaves when the helper holds an open quest of the same player and Inn (lookup `L2.02773` with 0x11; slot `+0x14` body `L2.11100` compares `+8`, `+0xc` and needs `L2.11101` to be 0, unread) or when the Inn's list for the player has an entry (`L2.02775`: count above 0, `setg`).
+
+**The buildings.** Map build (RU `L2.11102`..`L2.11103`) adds each placed building of the Inn class (record `L2.02585`, `je L2.11104`) to the map at helper `+0x3c` under its ID `+4` (`L2.11105`; its one direct call). The other-Inn helper RU `L2.02784` (EN `L2.11106`, 52 of 52 instructions equal):
+
+1. element count (`+0xc` of that map) not above 1 (`cmp eax,1` / `jg L2.11107`): result 0;
+2. draws rand(count - 1) + 1 and walks that many entries from the first (rand is inclusive, R2-ENGINE-391);
+3. repeats from step 1 while the entry's ID equals the own Inn's ID (`cmp ecx,[ebp+8]` / `je L2.11107`, `L2.11108`, `L2.11109`).
+
+The helper reads no owner, diplomacy, distance, class gate or player visit. An Inn that is the only one on the map offers no delivery.
+
+| Block | Kind | Conditions after the helper | Offer fields |
+|---|---|---|---|
+| 10 item delivery (`L2.02738`) | 5 | word Inn `+0xd4` nonzero (`test ecx,ecx` / `je L2.11110`, `L2.11111`, `L2.11112`) | `+0x14` item word, `+0x18` target Inn ID, `+0x1c` 0, reward `+0x24` = H `+0x130` / 100 |
+| 9 message delivery (`L2.02791`) | 6 (Medium) | building by ID `L2.02792`(target) not 0 (`L2.11113`, `L2.11114`) | `+0x14` H `+4`, `+0x18` target Inn ID, `+0x1c` time, reward H `+0x130` / 50 |
+| 6 escort to an Inn (`L2.02783`) | 4 | a candidate unit of R2-ENGINE-537 | R2-ENGINE-536 |
+
+In block 10 `L2.11115`..`L2.11112` no building lookup is made, and no item test: the word is not looked up in a table, and no pack, sack or unit is searched. The word comes from the 11a entry (R2-ENGINE-512).
+
+**When taken.** The request tail (RU `L2.11116`..`L2.11117`) moves the offer to the helper with state 0 and jumps on kind - 4 (table words at `L2.11118`, `L2.11119`, `L2.11120`): kind 4 `L2.11121` needs the unit to exist (`L2.06756`), else the quest is removed; kind 5 `L2.11122` builds an item with constructor `L2.05637`(0xe, word) and inserts it in the hero's pack (`L2.01313`) with no test of the pack count in the arm; kind 6 `L2.11123` calls `L2.11124` (unread). 3661..3680 is kind 0xe with rows 0x4d..0x60 under the packed ID of R2-ENGINE-1513.
+
+**Confidence.** ROM2 map Inn: after the entry exits of R2-ENGINE-536 (finished quest, open quest of this player and Inn, an existing offer list), block 10 adds an item-delivery offer when the quest helper holds more than one Inn and the Inn's 11a word +0xd4 is nonzero; in the helper `L2.02784`, block 10 `L2.11115`..`L2.11112` and the item arm `L2.11122` no owner, distance or item test stands. What completes or fails a delivery is Unknown. High for the helper (both roots), the block gates (generator equal in both roots, R2-ENGINE-536; RU `L2.02768` and EN `L2.02769` equal under the mask, R2-ENGINE-1670), the offer fields, the registration and the taken arms in RU. Medium that kind 6 is the message delivery (slot `+0x28` body `L2.11125` unread), for the EN registration and tail (EN tail read for the item arm only), for the ID reading of the word (the offer holds that word as item), and for the receiver of the entry method, which inherits the Medium of R2-ENGINE-536 (the method has no read caller). The map's hash order decides which Inn a draw names; it is not read.
+
+**Unknown.** What completes or fails a delivery, and what the player sees. Run: on a copy of a root map with two Inns, one with a 11a flag 2 and word 3661, enter it alone, read the offers, take the delivery, and enter the second Inn; repeat with the second Inn removed.
+
+**Amends.** R2-ENGINE-536: what an offer of blocks 6, 9 and 10 is. R2-ASSET-132: the 11a word is read as the item word of the delivery offer (Medium).
+
+**Evidence.** `experiments/EXP-2236-rom2-goods-inns/evidence/native/q6-pass1/listings/*.txt`, `scans/*.txt`; `native/q6-pass2/listings/*.txt`, `scans/*.txt`; `native/q6-pass3/listings/*.txt`, `scans/ru-q6-arms.txt`; `derived/tables/q6-inn-ru-en.tsv`; `older-claims.tsv`; `experiments/EXP-2068-rom2-map-records/out/listings/{ru,en}-offer-b.txt`; `experiments/EXP-2135-rom2-start-facing/out/stage01/listings/ru-map-build.txt`; `experiments/EXP-2077-rom2-signpost/evidence/measured/listings/ru-building-by-id.txt`. Other claims on these bodies: R2-ENGINE-412, R2-ENGINE-489, R2-ENGINE-490, R2-ENGINE-491, R2-ENGINE-521, R2-ENGINE-1590, R2-ENGINE-1670, R2-ENGINE-1746, R2-ENGINE-537, R2-ENGINE-607, R2-ENGINE-1198, R2-ENGINE-1912, R2-ENGINE-2214.
+
+### R2-ENGINE-2342
+
+**The value.** The builder RU `L2.00058` (EN `L2.05646`) takes R from dword `+0x24` (`L2.11126`) of the first helper entry with this player, this Inn and state 1. Without one it leaves, unless owner byte `+0xa78` is above 0x32 (`L2.11127`). Then it holds R: above 0xf9fc18 to 0xf9fc18 (`cmp` / `jle L2.11128`), below 0xfa to 0xfa (`cmp` / `jge L2.11129`; `L2.11130`..`L2.11131`, EN `L2.11132`..`L2.11133`). It leaves when the Inn already holds a reward list for the player (`L2.11134` on Inn `+0x88`).
+
+**The offer.** Gold is always one entry: an item with class word `+0x40` = 0xffff and quantity word `+0x42` = the signed quotient R / 0xfa (`cdq`, `idiv ecx`; RU `L2.11135`..`L2.11136`, EN `L2.11137`..`L2.11138`). The remainder is dropped. The largest word is 65532, below the word's limit.
+
+**The payment.** The request method (RU `L2.02366`, EN `L2.01850`) with an argument below 0x100 takes that list element; class 0xffff (`je L2.11139`) multiplies the unsigned word `+0x42` by 0xfa and calls the gold payer `L2.02367`(amount, 0) on the owner of the unit (RU `L2.11139`..`L2.11140`, EN `L2.08948`). The whole amount is paid in that one call, when the reward is chosen; then the Inn's list for the player is removed (`L2.11141`, `L2.11142`) and the finished quest is removed from the helper (`L2.11143`..`L2.11144`). The other rewards of the list are destroyed with it: the item entries that R2-ENGINE-943 describes for the builder, which this card does not read.
+
+| R | Word | Gold paid |
+|---|---|---|
+| 0..250 | 1 | 250 |
+| 499 | 1 | 250 |
+| 500 | 2 | 500 |
+| 1249 | 4 | 1000 |
+| 16383000 and above | 65532 | 16383000 |
+
+So a delivery reward H `+0x130` / 100 (R2-ENGINE-2341) is cut to a multiple of 250 and never pays below 250.
+
+**Confidence.** High for the clamp, the quotient and the payment in both roots (the request arms are equal but for three frame offsets, 141 of 144; the EN builder differs in frame offsets, register choice, helper call targets and one allocation size, each difference outside the clamp and the gold and skill entries read, `derived/tables/q6-inn-ru-en.tsv`, and its gold entry is read). Medium that list element order shown to the player equals the request number, and that `L2.02367` adds the amount to the purse (R2-ENGINE-490). Whether the client shows word x 250 is not read.
+
+**Unknown.** The shown number. Run: on a copy of a root map finish one quest with a small reward, enter the Inn, note the gold line, take it and compare the purse.
+
+**Amends.** R2-ENGINE-536: the unread reward builder `L2.00058`. R2-ENGINE-1912: the EN arms 0xffff and 0xfffe. R2-ENGINE-943: its Unknown on what `L2.00058` is: the reward list builder; the clamp 250..16383000 is the one read there, and the item entries it describes are the other entries of the list, not read here.
+
+**Evidence.** `experiments/EXP-2236-rom2-goods-inns/evidence/native/q6-pass1/listings/*.txt`, `scans/*.txt`; `native/q6-pass2/listings/*.txt`, `scans/*.txt`; `native/q6-pass3/listings/*.txt`, `scans/ru-q6-arms.txt`; `derived/tables/q6-inn-ru-en.tsv`; `older-claims.tsv`; `experiments/EXP-2131-rom2-death-items/evidence/derived/code/p7-ru-gencaller-L2.00058.txt`; `experiments/EXP-2061-rom2-hero-growth/out/listings/{ru,en}-item-use.txt`. Other claims on these bodies: R2-ENGINE-412, R2-ENGINE-489, R2-ENGINE-491, R2-ENGINE-521, R2-ENGINE-943, R2-ENGINE-1590, R2-ENGINE-1746.
+
+### R2-ENGINE-2343
+
+**The amount.** The reward builder adds an item of class word 0xfffe with word `+0x42` = trunc(R / 250), R as in R2-ENGINE-2342 (RU `L2.11145`..`L2.11146`, EN `L2.11147`..`L2.11148`). Choosing it gives A = 250 x that word (`imul edx,edx,0xfa`, RU `L2.11149`, EN `L2.11150`).
+
+**The spread** (RU `L2.11151`..`L2.11152`, EN `L2.08947`..), with c = 0 at the start, E(s) = dword U `+0x23c + 4s`, U being the first argument of the request method, the unit that entered the Inn (R2-ENGINE-1912; whether U is the hero H of the generator, `+0x130`, is not read), T = T(100) from `L2.02348`(0x64), all divisions signed and toward zero:
+
+1. For s = 1..5: when s is 5 (`je L2.11153`) or equals the main skill, dword U `+0x23c` (`cmp` / `jne L2.11154`): c += A / 5. Otherwise c = (c >> 3) + A / 40.
+2. E(s) >= T (`cmp` / `jl L2.11155`): E(s) = T; c is kept for the next skill.
+3. E(s) + c >= T (`cmp` / `jl L2.11156`): c -= T - E(s); E(s) = T; the base and the skill word are not written in this arm.
+4. Otherwise E(s) += c, c = 0, and L = level from E(s) (`L2.01782`). When L is above the base word `+0x116 + 2s` (`cmp` / `jle L2.11157`): message `L2.02354`(2, s, owner), base = L, skill word `+0xa8 + 2s` = min(base, 100) + modifier `+0xe8 + 2s`.
+
+After skill 5 a remaining carry is lost. The notification `L2.00060` with mask 0xa31fffff follows. The arm writes neither the sum `+0x130` nor calls the recompute (R2-ENGINE-489).
+
+| Case, no skill at T(100) | Awarded in all |
+|---|---|
+| main skill 1..4 | 2 x trunc(A/5) + 3 x trunc(A/40) |
+| main skill 5 or 0 | trunc(A/5) + 4 x trunc(A/40) |
+
+With A = 1000 and main skill 1: 200, 25, 25, 25, 200.
+
+**Confidence.** High for the arithmetic, the order and the branches in both roots (RU and EN arms equal but for three frame offsets, `derived/tables/q6-inn-ru-en.tsv`). Medium that the numbers are skill experience as the player sees it, and that skill 5 is the one unit classes share (R2-ENGINE-486 names only the off-main exception).
+
+**Unknown.** The level and the health and mana shown after the reward, since no recompute is called here. Run: on a copy of a root map finish a quest, note the skill experience of the hero, take the skill reward and compare.
+
+**Amends.** R2-ENGINE-489: the class 0xfffe item is named, its EN arm read and its capped arm stated. R2-ENGINE-536: the skill entry of the reward builder.
+
+**Evidence.** `experiments/EXP-2236-rom2-goods-inns/evidence/native/q6-pass1/listings/*.txt`, `scans/*.txt`; `native/q6-pass2/listings/*.txt`, `scans/*.txt`; `native/q6-pass3/listings/*.txt`, `scans/ru-q6-arms.txt`; `derived/tables/q6-inn-ru-en.tsv`; `older-claims.tsv`; `experiments/EXP-2061-rom2-hero-growth/out/listings/{ru,en}-item-use.txt`; `experiments/EXP-2131-rom2-death-items/evidence/derived/code/p7-ru-gencaller-L2.00058.txt`. Other claims on these bodies: R2-ENGINE-412, R2-ENGINE-491, R2-ENGINE-521, R2-ENGINE-943, R2-ENGINE-1590, R2-ENGINE-1912.
+
+### R2-ENGINE-2344
+
+**The order of calls.** Action 28 (RU `L2.01827`, EN `L2.01826`, equal under the mask) calls the merge on V's pack `[V+0x7c]` with U's pack `[U+0x7c]`, then allocates a 0x24 pack, constructs it and stores it in `U+0x7c`, then sends the pack message for U and for V. No branch on the merge's result: the merge returns nothing the wrapper reads, and no compare of U with V, of unit class or of weight stands in the wrapper.
+
+**The limit.** The merge (RU `L2.01743`, EN `L2.01786`) tests V's count once, before the first item: `cmp eax,0x400` / `jl L2.11158` (signed; `L2.11159`, `L2.11160`). `+0xc` of the list is returned by the getter; that it counts entries (a stack one entry) rests on the writers `L2.11060` and the node free after `L2.11061`, unread (Medium). At or above it jumps to the return (`jmp L2.11161`) without touching either list.
+
+| State before | V's pack after | U's pack after |
+|---|---|---|
+| V below 1024 entries, U any | V's entries, then U's units in U's order, one unit at a time: a stackable unit joins an equal stackable entry, others go to the tail | empty (new) |
+| V at 1023, U with n unlike items | 1023 + n entries: the count is not tested again | empty (new) |
+| V at 1024 or more | unchanged, also for items that would stack | empty (new) |
+| V has any count, U with an empty pack | unchanged | empty (new) |
+
+At the limit U's old pack object keeps all its items. The merge does not clear it, and the wrapper overwrites the one pointer read; nothing is dropped on the ground and nothing is destroyed. In play the items are gone from both units (Medium).
+
+Below the limit the old pack is cleared (`L2.01791`) and destroyed (`L2.05645`(1)). Worn items are not read by the wrapper.
+
+**Confidence.** High for the two bodies and the count in RU; wrapper and merge equal in EN (`derived/tables/q9-merge-ru-en.tsv`). Medium for the EN count getters `L2.08465` (merge) and `L2.11062` (insert-at), unread, for the entry count of `+0xc` (writers unread), for the tail order (pack `+0x1c` = 0x7fff from the constructor, R2-ENGINE-1748; a compare with the count sends it to the tail, R2-ENGINE-2338), for the split of a stack by item classes whose `+0x40` is unread, and for "lost": no search for another holder of the pack pointer was made, so "lost" is no more than that no read field holds the old pack. The wrapper with U equal to V is not resolved: the loop would take from and add to one list.
+
+**Unknown.** The save after such a transfer. Run: in a copy of a map give V 1024 unlike entries by script action 12, run action 28 from a U with one sword, and compare both packs in a save made after.
+
+**Amends.** R2-ENGINE-1748: its Medium for the RU count. R2-ENGINE-1828: its unread `L2.01747`.
+
+**Evidence.** `experiments/EXP-2174-rom2-script-arms/evidence/derived/listings/{ru,en}-actions-e.txt`; `experiments/EXP-2202-rom2-script-actions/evidence/native/pass1/listings/{ru,en}-bag-merge-*.txt`, `{ru,en}-bag-ctor-*.txt`; `experiments/EXP-2236-rom2-goods-inns/evidence/native/q3-pass1/listings/ru-list-count-L2.01746.txt`, `native/q3-pass2/listings/ru-list-count-L2.01747.txt`; `older-claims.tsv`. Other claims on these bodies: R2-ENGINE-402, R2-ENGINE-940, R2-ENGINE-1314, R2-ENGINE-1747.
+
+### R2-ENGINE-2345
+
+**The table.** The stage that places type-8 goods (EN `L2.02687`, RU `L2.00117`) first walks the unit list `[L2.00325]+4` (RU `[L2.00326]+4`) from its head and, for each unit, runs index(unit `+8`) on a local table and stores the unit in the node's value (`L2.11162`..`L2.11163`; RU `L2.11164`..`L2.11165`). No test of an existing value stands before the store.
+
+**A repeated identity.** The index (EN `L2.02688`, RU `L2.11166`) looks up first (`L2.11167`, RU `L2.11168`): bucket = (key >> 4, unsigned) modulo the size, then the chain from its head until a node's dword equals the key (EN `L2.07798`, `sete`). A found node is returned (`cmp` / `jne L2.11169`), so a second unit with the same `+8` writes over the first. Only a missing key adds a node.
+
+**The order.** The step `L2.00210` (RU `L2.00211`) follows the node's next pointer from the head. The actor builder takes the type-6 rows of map `+0x3a4` by index 1..n (`L2.11170`..`L2.11171`, `jg`) and registers each placed unit with `L2.00319`, whose append `L2.00203` -> `L2.00204` (RU `L2.00206` -> `L2.00207`) links at the tail. The second registration site, `L2.05677`, is the Outpost respawn, which re-registers its members after the map load (R2-ENGINE-1818). So the table ends with the unit of the highest type-6 index among the units placed with that identity. A row the builder skips (R2-ENGINE-2283) is not in the list.
+
+**The goods.** The owner lookup of each sack with dword `+0x3c` nonzero (EN `L2.07445`..`L2.11172`, RU `L2.11173`..`L2.11174`) uses the same table, so every sack naming the identity gets the same unit: bag items, worn items (R2-ENGINE-1803) and type-9 enchantments of them. A sack matches no second unit.
+
+| Units placed with identity n, in type-6 order | Goods of every sack owned by n |
+|---|---|
+| one | that unit |
+| A, then B | B |
+| A placed, B skipped by the builder | A |
+| none | a new node whose value is not written by the lookup (R2-ENGINE-1326) |
+
+The compare is of 32-bit `+8`, the sign-extended word of type-6 0x28.
+
+**Confidence.** ROM2 map stock with a unit owner: the table fill, the key compare and the lookup are equal in RU and EN, and a later unit of the same identity in the unit list replaces the earlier (High); in EN the builder registers the type-6 rows in index order, so the goods go to the unit of the highest index placed (High, EN); the RU builder order, the row order in the file and registrations by other callers are Medium. High for the fill, the index, the lookup, the append and the step in both roots (27, 48, 44, 32 and 16 instructions equal, `derived/tables/q10-owner-ru-en.tsv`; the owner lookup differs in register choice and is read in both) and for the builder's row order in EN. Medium for the RU builder's order, for rows standing in the file's order in `+0x3a4` (the reader's append is unread), and for units registered by the other direct call of the registration, `L2.05677` (the Outpost respawn, R2-ENGINE-1818), which may carry an equal `+8` and stand later in the list. The scan `en-q10-reg-calls.txt` also lists five direct callers of `L2.04536` (`L2.05679`, `L2.05680`, `L2.05681`, `L2.05682`, `L2.05683`), not read here. Other writers of the list between the builder and the stage were not searched.
+
+**Unknown.** The result in play. Run: in a copy of a map give two units of the player one identity and one sack with an item for it, load it, and look in both packs; swap the two rows and repeat.
+
+**Amends.** R2-ENGINE-1326: its Medium for the RU population, and the repeated key. R2-ENGINE-1818: `L2.00319` is read (find, then append at the tail).
+
+**Evidence.** `experiments/EXP-2144-rom2-structure-casters/evidence/generated/listings/{en,ru}-stage-a.txt`, `{en,ru}-stage-b.txt`; `experiments/EXP-2175-rom2-placement-write/evidence/derived/listings/{en,ru}-unitmap-index.txt`; `experiments/EXP-2064-rom2-map-records/out/listings/en-actor-builder.txt`; `experiments/EXP-2133-rom2-client-unit-key/out/code/en-registry-L2.00202.txt`, `ru-registry-L2.00205.txt`; `experiments/EXP-2236-rom2-goods-inns/evidence/native/q10-pass1/listings/*.txt`, `scans/*.txt`; `native/q10-pass2/listings/*.txt`; `older-claims.tsv`. Other claims on these bodies: R2-ENGINE-156, R2-ENGINE-527, R2-ENGINE-950, R2-ENGINE-1263, R2-ENGINE-1327, R2-ENGINE-1328, R2-ENGINE-1818, R2-ENGINE-2280.
+
 ## ROM2 map editor facts: unit groups (EXP-2234)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2580,7 +2882,7 @@ So the planner names nine distinct ids in its admission calls and none is Telepo
 | R2-ENGINE-1909 | RU a2server.exe hero reuse: XP helper L2.08895 by mode dword L2.01089: 3 keeps XP; 1, 2 store skill 70; 0 and others scale XP 9/10. Mode names and the return caller are Medium; runs only for actor byte +0x13c above 0. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
 | R2-ENGINE-1910 | EN client: server messages 0x83 and 0x84 become application messages 0x42a and 0x42b, whose arms call selectors L2.00602 and L2.00425, each one found direct call site. Which page a multiplayer game opens is Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
 | R2-ENGINE-1911 | EN server: the Shop buy (0x33) and sell (0x34) arms call the character writer L2.08323 after the deal only when timeGetTime minus owner +0xa74, the writer's last-write time, is above 15000 ms. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
-| R2-ENGINE-1912 | EN Inn and Shop: with Session +0x74 nonzero (Medium: multiplayer), entry calls L2.04906 (off the map, Medium); request 0x3a gives dword +0xe to L2.01850: 0xaaaaaaaa leaves, below 0x100 indexes a list; 0x100 up unread. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
+| R2-ENGINE-1912 | EN Inn and Shop: with Session +0x74 nonzero (Medium: multiplayer), entry calls L2.04906 (off the map, Medium); request 0x3a gives dword +0xe to L2.01850: 0xaaaaaaaa leaves, below 0x100 indexes a list; 0x100 up unread. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
 | R2-ENGINE-1913 | EN actor step state 15, building kind 0x42 (Multiplayer Church, a table name): when getter L2.08896 on L2.08702 returns 4, it calls L2.08897 with the owner id, then L2.08898 and L2.08899, and stores Session dword +0 in owner +0xa50. | High / Unknown | ✔ promoted (branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
 
 ### R2-ENGINE-1908
@@ -2669,6 +2971,8 @@ The request 0x3a arm L2.08935 finds U by word +5 and dword +0xa (L2.01661) and t
 **Amended.** R2-ENGINE-1920 reads the body of L2.04906: it sets bit 8 of the unit byte +0x4c and calls L2.02926 and L2.04531 with the unit (helper bodies unread, so "off the map" stays Medium).
 
 **Amends.** R2-ENGINE-1843: its Unknown on what the two lookup targets are (L2.01637 and L2.02764, "unread"); R2-ENGINE-1912 reads their entry order, and names them in the cell-recording arms.
+
+**Amended.** R2-ENGINE-2342 and R2-ENGINE-2343 read the EN arms 0xffff (gold) and 0xfffe (skill training).
 
 **Evidence.** [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/RESULTS.md) questions 4 and 5: `evidence/generated/listings/en-q4-inn-methods-L2.02764.txt`, `en-q4-arm-3a-L2.08935.txt`, `en-q4-shop-method-L2.01637.txt`, `en-q4-unit-shop-L2.04906.txt`.
 
@@ -2790,11 +3094,11 @@ The Darkness area (row 14, kind 5) pulses every 16 updates onto the first occupa
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-1824 | ROM2 pow (RU `L2.02322`, EN `L2.02353`) returns first^second, so the surcharge expression is trunc((1.5^(S/70) + 1) x S x 50), High; every price (8750 at S = 70) is Medium; a weapon prices its cast spell apart. | High / Medium | ● active | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
+| R2-ENGINE-1824 | ROM2 pow (RU `L2.02322`, EN `L2.02353`) returns first^second, so the surcharge expression is trunc((1.5^(S/70) + 1) x S x 50), High; every price (8750 at S = 70) is Medium; a weapon prices its cast spell apart. | High / Medium | ● active (amended) | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 | R2-ENGINE-1825 | ROM2 corpse stage tests are strict (kind 2, 3, 4, 5 below -10, -20, -40, -600); RU holds a class 0x21..0x24 body at -61 so ageing never gives it kind 5, while EN gives kind 5 to one below -600. | High / Medium | ● active (amended) | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 | R2-ENGINE-1826 | ROM2 RU: a mage's spell hit stores its Sphere (1..5) in victim byte +0x48 and the kill reads it as a spell id, offering the experience to award index 1 for Spheres 1 to 4 and 2 for Sphere 5 (skill names Unknown; credit in play Medium). | High / Medium | ● active | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 | R2-ENGINE-1827 | ROM2 RU local route: the trace stores cells to the local goal (none past 1000 steps), a step takes the first, and the list is cleared at each cell centre; unless the wait decision holds the unit, the next walk call searches again (Medium). | High / Medium | ● active (amended) | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
-| R2-ENGINE-1828 | ROM2 RU death bag: +0x78, +0x74 (parameter 15 set), Human slots 1..12, then the rolled item; in the death body `L2.01807` the only gold passed to the sack is the rolled gold; a bag reporting 1024 or more merges nothing (Medium). | High / Medium | ● active | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
+| R2-ENGINE-1828 | ROM2 RU death bag: +0x78, +0x74 (parameter 15 set), Human slots 1..12, then the rolled item; in the death body `L2.01807` the only gold passed to the sack is the rolled gold; a bag reporting 1024 or more merges nothing (Medium). | High / Medium | ● active (amended) | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 | R2-ENGINE-1829 | ROM2 RU strike: a non-mage's weapon Spell fires only when the blow's damage and the target's health after it are above 0, or when its id byte is 2, which fires on every strike reaching the cast test (Medium that id 2 is Fire Ball). | High / Medium | ● active | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 | R2-ENGINE-1830 | ROM2 RU Human speed +0x8c: floor 6 only at overload, no upper bound in the bodies read, may go negative; the 1..63 step clamp applies when type byte +0x44 is 0 (Medium). The resolver bounds no resistance word; it floors the result at 0. | High / Medium | ● active (amended) | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
 | R2-ENGINE-1831 | ROM2 RU wells 15 and 16: the state 15 arm spends a use before any benefit test; Unit +0x44 and Human +0x44 via +0x40 pass the potion to item +0x38, which applies and destroys it, so nothing enters the bag (Medium: potion class). | High / Medium | ● active (amended) | [EXP-2208](../experiments/EXP-2208-rom2-fidelity-batch4/) |
@@ -2833,6 +3137,8 @@ Cast spell (tag 41, R2-ENGINE-414): the weapon slot adds the effect's own price 
 **Unknown.** The rounding of the exponent helper at an integral exponent. A run of the original that shows the shop price of an armour with one effect of size 70 next to its plain price settles 8750 against 8749.
 
 **Amends.** R2-ENGINE-1764's "7000 for S = 70, 26798 for two of 70" and its arithmetic paragraph: the power is 1.5^(S/70), giving 8750 and 22750. R2-ENGINE-267's "other effects add trunc(50*S*(1+(S/70)^1.5))": the surcharge is trunc((1.5^(S/70) + 1) x S x 50).
+
+**Amended.** R2-ENGINE-2337 reads the exponent helper `L2.08626` and applies the expression to a negative S.
 
 ### R2-ENGINE-1825
 
@@ -2911,6 +3217,8 @@ In the death body `L2.01807` the gold passed to the sack placement is the local 
 **Unknown.** Bag `+0x1c`. A run of the original that kills a hero carrying two items and wearing a weapon and an armour shows the sack's order; a run that drops a 1025th item on one cell shows the refusal.
 
 **Amends.** R2-ENGINE-940's Unknown on `L2.01743` and `L2.05626` and "whether a sack merge bounds the bag": read; a sack bag of 1024 or more items takes nothing.
+
+**Amended.** R2-ENGINE-2344: the count helper `L2.01746` calls `L2.01747`, which returns list dword +0xc (R2-ENGINE-2338).
 
 ### R2-ENGINE-1829
 
@@ -8249,6 +8557,8 @@ the refill events and the stock's SAV round trip at their own grades.
 
 **Amended.** R2-ENGINE-539 and R2-ASSET-131 name the deal source: the Shop's own 11b fields at [helper+0x94]+0x70, used when Session+0x74 is not 0. When that applies stays Medium (R2-ASSET-130, R2-ENGINE-509). The grades above stay.
 
+**Amended.** R2-ENGINE-2339: an owned item with price 0 stays in the pending list at the sale; message 0x36 runs undo before leave.
+
 ### R2-ENGINE-267
 
 Name: `main.res` `text/itemname.txt` lines join in order with `world.res`
@@ -8283,6 +8593,10 @@ helper-derived spell clauses were not executed.
 **Amended.** R2-ENGINE-1764 reads the effect walk of the three price slots: S is the sum of the effect sizes and the surcharge is added once on it; the weapon's tag-41 effect adds its own price outside S.
 
 **Amended.** R2-ENGINE-1824 reads the power routine: the other effects add trunc((1.5^(S/70) + 1) x S x 50), not trunc(50*S*(1+(S/70)^1.5)).
+
+**Amended.** R2-ENGINE-2335 reads the base item slot in both roots: types other than 5 take the row's parameter 0 and no effect; type 5 takes Spells parameter 21 of the first effect, 0 with no effect.
+
+**Amended.** R2-ENGINE-2336 and R2-ENGINE-2337: the 19999999 cap is skipped when a tag-1 effect returns.
 
 ### R2-ENGINE-268
 
@@ -9839,7 +10153,7 @@ are read.
 | R2-ENGINE-330 | ROM2 NewGame writes shop records 1 and 2; departures rewrite record-2 masks after missions 30, 40, 60, 80 and 90, write record 3 after mission 50 and raise record 2 and 3 price bounds at stages 30..110. | High / Medium | ✔ promoted (branch candidate) | [EXP-2039](../experiments/EXP-2039-rom2-shop-pool/) |
 | R2-ENGINE-331 | ROM2 shop record 3 category 3 has no class bit until TalkTo kind 0, NPC 0x2a3, topic 0x4e ORs in class 4; EnterInn offers that word at location 3 when stage > 60 and bank 770 is 1. | High / Medium | ✔ promoted (branch candidate) | [EXP-2039](../experiments/EXP-2039-rom2-shop-pool/) |
 | R2-ENGINE-332 | Under the record values the Scenario.dll direct stores write, ROM2 shops admit 458 data.bin keys (190 armour, 35 shield, 146 weapon, 64 MagicItems, 23 books); none selects class 5 or 6. | High / Unknown | ✔ promoted (branch candidate, amended) | [EXP-2039](../experiments/EXP-2039-rom2-shop-pool/), [EXP-2091](../experiments/EXP-2091-rom2-shop/) |
-| R2-ENGINE-333 | ROM2 sold-item placement L2.00804 tests the item tag, type and stackability and the category kind bits and bit 29, never class, material or row; a stackable item prefers a category without bit 29. | High | ✔ promoted (branch candidate) | [EXP-2039](../experiments/EXP-2039-rom2-shop-pool/) |
+| R2-ENGINE-333 | ROM2 sold-item placement L2.00804 tests the item tag, type and stackability and the category kind bits and bit 29, never class, material or row; a stackable item prefers a category without bit 29. | High | ✔ promoted (amended, branch candidate) | [EXP-2039](../experiments/EXP-2039-rom2-shop-pool/) |
 | R2-ENGINE-334 | The ROM2 server object's init sets +0x74 to (mode < 2); campaign start passes mode 2 (Medium), so shop fills read the Scenario.dll record; network paths pass 0; other +0x74 stores are unclassified. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2039](../experiments/EXP-2039-rom2-shop-pool/) |
 
 ### R2-ENGINE-327
@@ -10027,6 +10341,8 @@ shop category list ([deal+0x9c]+0xc+k*0x1c); an appended item also enters
 the deal list +4+k*0x1c. The body reads no class, material or row.
 
 **Confidence.** High: complete body with its insert.
+
+**Amended.** R2-ENGINE-2340: the tag is written by shelf insert and fill from the list's number (1..4) and copied by the item copy constructor (EN).
 
 ### R2-ENGINE-334
 
@@ -11197,7 +11513,7 @@ any dialogue appears before clicking. No original runtime was executed.
 |---|---|---|---|---|
 | R2-ENGINE-373 | Selected EN/RU town-2/3 shop selectors reach the shop-entry request despite a zero EnterShop result; completed trading is unobserved. | Medium | ● active (branch candidate) | [EXP-2046](../experiments/EXP-2046-rom2-town-shops/) |
 | R2-ENGINE-374 | The selected EN shop-owner constructors allocate one shop at +0x6c; its local entry and refill paths share four category lists, with per-town delivery at Medium. | Medium | ● active (branch candidate) | [EXP-2046](../experiments/EXP-2046-rom2-town-shops/) |
-| R2-ENGINE-375 | Selected EN stack-transfer helpers leave Q-n units in a category source and n in the transferred clone for valid positive requests; full UI-to-pending delivery is unverified. | Medium | ● active (branch candidate) | [EXP-2046](../experiments/EXP-2046-rom2-town-shops/) |
+| R2-ENGINE-375 | Selected EN stack-transfer helpers leave Q-n units in a category source and n in the transferred clone for valid positive requests; full UI-to-pending delivery is unverified. | Medium | ● active (amended, branch candidate) | [EXP-2046](../experiments/EXP-2046-rom2-town-shops/) |
 
 ### R2-ENGINE-373
 
@@ -11230,6 +11546,8 @@ EN inventory input L2.01652 supplies either one or the displayed quantity under 
 **Confidence.** Medium for the composed selection contract. Native item arithmetic and the display producer are distinct operations; a copied display item is not proof of an accepted server transfer.
 
 **Unknown.** The quantity predicate and copy-helper internals, full UI-to-server delivery, nonpositive requests, allocation failure, unmeasured item subclasses and RU UI/clone bindings. An owner split of a known stack followed by buy and undo, or a closed producer-to-consumer trace, would settle these limits.
+
+**Amended.** R2-ENGINE-2340 reads the copy constructors of the base item and armour: bytes +0x3c..+0x4d are copied field by field, so the clone keeps the shelf tag (EN; the shield and weapon copy constructors are unread).
 
 ## Campaign party producers and transition boundary
 
@@ -11871,6 +12189,8 @@ loader in both roots would settle it. Also unknown: the third I/O caller (RU
 stored +0x1c value.
 
 **Amended.** The Unknown on the allocation site is settled by R2-ENGINE-410: Unit initialization stores +0x7c. A limit in a caller stays Unknown.
+
+**Amended.** R2-ENGINE-2338 reads the count getter `L2.01747` (dword +0xc), the append `L2.01748` and the insert-before `L2.11055` in RU, and the EN insert-at and take equal RU; the writers of `+0xc` and the EN count getters stay unread.
 
 **Evidence.** [EXP-2051](../experiments/EXP-2051-rom2-inventory/)
 
@@ -15217,6 +15537,8 @@ Mission-end awards: no census of award-slot callers was run. The caller of
 
 **Amended.** R2-SESSION-517: the records' dwords +0x20..+0x30 are section E +0x20..+0x30 (High in EN).
 
+**Amended.** R2-ENGINE-2343: the class 0xfffe item is the Inn's skill training reward; the spread is read in both roots, with the capped arm that updates no level.
+
 **Evidence.** [EXP-2061](../experiments/EXP-2061-rom2-hero-growth/)
 
 ### R2-ENGINE-490
@@ -16596,7 +16918,7 @@ it settles its class.
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-535 | A ROM2 actor with +0x1a0 set drops no bag or gold at death and pays no human attacker experience (Medium); type-6 0x10 bit 8, two spell arms and the map build (diplomacy byte toward "Self" bits 0..2 clear) set it. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2068](../experiments/EXP-2068-rom2-map-records/) |
-| R2-ENGINE-536 | A ROM2 Inn builds a player's offer list from ten blocks gated by its 11a fields +0xc4, +0xc8, +0xcc, +0xd0 and word +0xd4 (receiver Medium), each candidate within a level window of the hero's top skill; an offer stays Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2068](../experiments/EXP-2068-rom2-map-records/) |
+| R2-ENGINE-536 | A ROM2 Inn builds a player's offer list from ten blocks gated by its 11a fields +0xc4, +0xc8, +0xcc, +0xd0 and word +0xd4 (receiver Medium), each candidate within a level window of the hero's top skill; an offer stays Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2068](../experiments/EXP-2068-rom2-map-records/) |
 | R2-ENGINE-537 | ROM2 Inn offer blocks draw from flagged actors and groups: +0x194, +0x19c and +0x198 (type-6 0x10 bits 1, 2, 4) and group +0x48, +0x4c (type-10 e2 bits 4, 8); RU block 3 skips the Inn owner's groups, EN does not. | High / Medium | ✔ promoted (branch candidate) | [EXP-2068](../experiments/EXP-2068-rom2-map-records/) |
 | R2-ENGINE-538 | ROM2 L2.02502 returns its receiver's dword +0xc: a group with 0 there gets no type-10 object, and slot 5 (Medium, R2-ENGINE-510) re-creates only at 0 or below; RU re-creates over the member spread, EN at radius 0 (Medium). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2068](../experiments/EXP-2068-rom2-map-records/) |
 | R2-ENGINE-539 | When Session+0x74 is not 0, a ROM2 Shop fill reads its stock record from the Shop's own 11b fields (+0x70) through helper +0x94, which the Shop constructor sets to the Shop; otherwise from Scenario.dll ordinal 15. | High / Medium | ✔ promoted (branch candidate) | [EXP-2068](../experiments/EXP-2068-rom2-map-records/) |
@@ -16763,6 +17085,10 @@ site, no pointer), the method's own address was not; a scan for it in
 Inn +0xc4..+0xd4: the preregistered scans cover actor +0x194..+0x1a3, map
 +0x310..+0x35f and +0x3a4 only; a `.text` displacement scan for those Inn
 offsets in both roots, classified against the Inn class, settles it.
+
+**Amended.** R2-ENGINE-2341 reads the other-Inn helper, the offer fields, two entry predicates and the arms run when an offer is taken: block 10 is an item delivery and block 9 a delivery of the hero's message to another Inn.
+
+**Amended.** R2-ENGINE-2342: the reward list builder RU L2.00058 (EN L2.05646) is read for the reward value, the gold and the skill entries.
 
 **Evidence.** [EXP-2068](../experiments/EXP-2068-rom2-map-records/)
 
@@ -28609,9 +28935,9 @@ question 3; listings `en-order3-setter-L2.05582`, `en-group-attack-570946`,
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-940 | A ROM2 unit death with typeID +0xe of 64 or more and +0x1a0 = 0 draws rand(100) for gold, then for an item; below Units parameter 41, entry rand(n − 1) of the generated list, when the list is not empty, goes to the bag and the ground sack. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2131](../experiments/EXP-2131-rom2-death-items/RESULTS.md) |
-| R2-ENGINE-941 | The ROM2 death item comes from the shop draw for {parameters 42, 43, 100 draws, bound 1, mask 44}: magic adds every admitted book and six potions; bit 29 enchants each draw (with bit 28, only when rand(100) > 50) and keeps it in [min, max]. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2131](../experiments/EXP-2131-rom2-death-items/RESULTS.md) |
+| R2-ENGINE-941 | The ROM2 death item comes from the shop draw for {parameters 42, 43, 100 draws, bound 1, mask 44}: magic adds every admitted book and six potions; bit 29 enchants each draw (with bit 28, only when rand(100) > 50) and keeps it in [min, max]. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2131](../experiments/EXP-2131-rom2-death-items/RESULTS.md) |
 | R2-ENGINE-942 | In the EN and RU data.bin, 66 of 180 Units rows reach the ROM2 death item roll: orcs, undead and necromancers at chance 30, ogres at 40, dragons and Urd at 100; Urd and Orc_ShamanLeader admit no item. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2131](../experiments/EXP-2131-rom2-death-items/RESULTS.md) |
-| R2-ENGINE-943 | A ROM2 unit death first bags items +0x78, +0x74 (what +0x48 returns: Medium, R2-ENGINE-410) and the slots; a template name holding NPC or +0x1a0 discards them, and with +0x1a0 = 0 the roll still runs and its item and gold still drop. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2131](../experiments/EXP-2131-rom2-death-items/RESULTS.md) |
+| R2-ENGINE-943 | A ROM2 unit death first bags items +0x78, +0x74 (what +0x48 returns: Medium, R2-ENGINE-410) and the slots; a template name holding NPC or +0x1a0 discards them, and with +0x1a0 = 0 the roll still runs and its item and gold still drop. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2131](../experiments/EXP-2131-rom2-death-items/RESULTS.md) |
 
 ### R2-ENGINE-940
 
@@ -28715,6 +29041,8 @@ magic admission 7, admission arms 4)). Medium for the scroll price, set by the u
 +0x4c; MagicItems parameter 0 reproduces R2-ENGINE-801's counts. Unknown
 which enchanted clones are kept, and which items stack.
 
+**Amended.** R2-ENGINE-2335 reads the scroll price slot +0x4c: parameter 0 of the MagicItems row, no effect term.
+
 **Evidence.** [EXP-2131](../experiments/EXP-2131-rom2-death-items/RESULTS.md), question 3; listings `p1-*-setup-*`, `p1-*-draw-*`, `p2-*-kind-*`, `p2-*-magicadm-*`, `p2-*-merge-*`, `p2-*-cntbound-*`, `p2-*-enchant-*`, `p3-*-admit-*`, `p4-*`.
 
 ### R2-ENGINE-942
@@ -28800,6 +29128,8 @@ Unknown what `L2.00058` and list +0x20 are.
 R2-ENGINE-535's Unknown on what the name test at `L2.01289` matches.
 
 **Evidence.** [EXP-2131](../experiments/EXP-2131-rom2-death-items/RESULTS.md), question 5; listings `p1-*-death-*`, `p5-*-nametext-*`, `p5-*-nametest-*`, `p6-*-gencaller-*`, `p7-*-gencaller-*`, `p8-*`, `s1-*-call-*`, `s2-*`.
+
+**Amended.** R2-ENGINE-2342 reads `L2.00058` (EN `L2.05646`) for the reward value, the gold entry and the skill entry: its Unknown on what `L2.00058` is is answered (the reward list builder); the clamp 250..16383000 is the one read there, and the item entries this card describes are the other entries of the list, not read there.
 
 ## Unit keys, client binding and sight messages
 
@@ -35150,7 +35480,7 @@ question 5; `evidence/derived/pairs.tsv`.
 |---|---|---|---|---|
 | R2-ENGINE-1324 | ROM2 map load bounds the type-4, 6 and 8 loops and the unit 0x1c test by type-0 +0x20, +0x24, +0x2c; the +0x28 dword is overwritten by the type-7 case; no count-to-payload comparison found. | High / Medium | ✔ promoted (branch candidate) | [EXP-2175](../experiments/EXP-2175-rom2-placement-write/RESULTS.md) |
 | R2-ENGINE-1325 | ROM2 unit load skips, with a log line, a unit with an unresolved owner, whose built actor's word +0x0e is 0 or that cannot be placed at (x>>8, y>>8); the map is not rejected. EN and RU masked-equal. | High | ✔ promoted (branch candidate) | [EXP-2175](../experiments/EXP-2175-rom2-placement-write/RESULTS.md) |
-| R2-ENGINE-1326 | ROM2 sack stage finds a sack's owner through the unit table keyed by unit +8 (the 0x28 low word, sign-extended), not by record position; EN population read, RU lookup only; a missed key inserts a node through unread NewAssoc L2.07442. | High / Medium | ✔ promoted (branch candidate) | [EXP-2175](../experiments/EXP-2175-rom2-placement-write/RESULTS.md) |
+| R2-ENGINE-1326 | ROM2 sack stage finds a sack's owner through the unit table keyed by unit +8 (the 0x28 low word, sign-extended), not by record position; EN population read, RU lookup only; a missed key inserts a node through unread NewAssoc L2.07442. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2175](../experiments/EXP-2175-rom2-placement-write/RESULTS.md) |
 | R2-ENGINE-1327 | ROM2 sack items: the id low word is decoded to A, B, C, D and a null build skips the item; a binding keeps it only for a type-9 element with +8 = 0, +0xc = 0 and +4 nonzero. Builder arms other than A = 1, 2 unread. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2175](../experiments/EXP-2175-rom2-placement-write/RESULTS.md) |
 | R2-ENGINE-1328 | ROM2 ground sack (+0x04 = 0) is placed at x>>8, y>>8 with +0x10; a unit-owned sack uses none of the three; EN runs the sack stage only when Session +0x74 is 0, RU has no such test. | High | ✔ promoted (branch candidate) | [EXP-2175](../experiments/EXP-2175-rom2-placement-write/RESULTS.md) |
 
@@ -35202,6 +35532,8 @@ Medium for the RU population of the key (not read). Medium for the insert on a m
 (NewAssoc unread). Unknown: the outcome when +0x04 names no unit. Run: load a copy of map 10 whose type-8 +0x04
 names an absent id and observe crash or load. Likewise Unknown: a unit id equal to a structure id (see
 R2-ASSET-256).
+
+**Amended.** R2-ENGINE-2345 reads the lookup, the key compare and the table fill in both roots (RU population included): a repeated key keeps one node, whose value is the last unit of the list.
 
 ### R2-ENGINE-1327
 
@@ -39994,7 +40326,7 @@ Script action 31 (EN `L2.08361`, RU `L2.08362`; `EXP-2183` `{en,ru}-action-31.tx
 | R2-ENGINE-1745 | ROM2 actions 19 and 22 (EN L2.07385) give U to player P: leave old group and owner list, +0x14 = P, join P+0x24 and a new group in P+0x28, clear the +0x30 bits of both players in +0x18, message, +0x204 = 1. | High / Medium | ● active (branch candidate) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
 | R2-ENGINE-1746 | ROM2 action 23 adds p0 to player P's +0x3c (named gold, R2-ENGINE-299 Medium; EN L2.01052, RU L2.02367) and sends message 0x67 with the new total; it has no lower bound and no other store. | High / Medium | ● active (branch candidate) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
 | R2-ENGINE-1747 | ROM2 action 12 builds item I into U's bag; 13 takes I out of U's bag and destroys it (take quantity Medium); 38 does that for every unit of one Session list; each sends bag message 0x76, which stores no unit or bag field in its own body. | High / Medium | ● active (branch candidate) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
-| R2-ENGINE-1748 | ROM2 action 20 drops U's bag as a sack at U's cell (Medium) and gives U an empty bag; action 28 moves U's bag into V's; when V's count is 1024 or more (Medium, unread helper) U's items stay in its unowned old bag. | High / Medium | ● active (branch candidate) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
+| R2-ENGINE-1748 | ROM2 action 20 drops U's bag as a sack at U's cell (Medium) and gives U an empty bag; action 28 moves U's bag into V's; when V's count is 1024 or more (Medium, unread helper) U's items stay in its unowned old bag. | High / Medium | ● active (amended, branch candidate) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
 | R2-ENGINE-1749 | ROM2 action 29 sets remaining time +0x50 = p3 on the area effects of spell p2 at cell (p0, p1); action 30 sets duration +0x42 = p1 on U's effects of spell p0; action 34 stores U health, defence or absorption. | Medium | ● active (branch candidate, amended) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
 
 ### R2-ENGINE-1740
@@ -40131,6 +40463,8 @@ Action 19 calls it with U and P; action 22 with each member of G and P (R2-ENGIN
 **Confidence.** High for the bodies of the merge, the take and the bag constructor in both images and for `L2.01810` in EN. Medium for the sack drop in EN (R2-ENGINE-940 reads RU) and for the count helper `L2.08465` (unread).
 
 **Unknown.** The EN sack drop body and the count helper. The run that settles the visible part: in the original, play map 103 until the trigger holding node 33 (action 20, unit 131) fires and check for a sack holding the unit's items at its cell.
+
+**Amended.** R2-ENGINE-2344: the count getter returns list dword +0xc (RU L2.01747, read); that it counts entries rests on the unread writers (Medium); the wrapper and merge are equal in RU and EN.
 
 **Evidence.** [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) `evidence/native/pass1/listings/en-bag-merge-L2.01786.txt`, `ru-bag-merge-L2.01743.txt`, `en-bag-ctor-L2.01737.txt`, `ru-bag-ctor-L2.01738.txt`, `evidence/native/pass2/listings/en-sack-drop-L2.01810.txt`, `en-bag-take-L2.01646.txt`, `ru-bag-take-L2.01651.txt`.
 
@@ -40888,7 +41222,7 @@ of `L2.00342`. R2-ENGINE-506: its Human thresholds do not reach a Human built by
 |---|---|---|---|---|
 | R2-ENGINE-1801 | ROM2 EN and RU unit list: the two routines the row loop calls on map +0x3a4 have 7 direct call sites per root, all in the row loop, the teardown and the actor builder, and no stored dword; no such route reads row +0x0c or +0x1c. | High / Medium | ✔ promoted (branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
 | R2-ENGINE-1802 | ROM2 type-4 pass (EN L2.00189, RU masked-equal): every arm reads x, y, kind, owner and id; in this pass the Shop, Inn and Pointer arms do not read word +6 (file 0x0c); the Building arm only tests it for zero and copies the zero to +0x42. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
-| R2-ENGINE-1803 | ROM2 sack word: type-8 arm appends it to list +0x28; stage C (EN only if Session +0x74 is 0, RU always; R2-ENGINE-1328) gives a unit-owned sack's item to owner virtual +0x44 when the word is nonzero, else to the owner's bag. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
+| R2-ENGINE-1803 | ROM2 sack word: type-8 arm appends it to list +0x28; stage C (EN only if Session +0x74 is 0, RU always; R2-ENGINE-1328) gives a unit-owned sack's item to owner virtual +0x44 when the word is nonzero, else to the owner's bag. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
 | R2-ENGINE-1804 | ROM2 route search (RU L2.05174, EN masked-equal): flag 1 floods over plane +0x10000, flag 0 over +0x20000; a neighbour whose plane byte AND the unit mask is nonzero is skipped; kind 1 adds the terrain byte to the step cost. | High / Medium | ✔ promoted (branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
 | R2-ENGINE-1805 | ROM2 passability, size-1 flag-1 route test: plane +0x10000 value 1 closes kind 1, 5 kinds 1 and 2, the ring's 0x1f all three; terrain byte 255 only raises kind 1's cost in the workers read; no worker or helper read takes the type-2 byte. | Medium | ✔ promoted (branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
 
@@ -41016,6 +41350,8 @@ R2-ASSET-254: its clause that no reader of the item word is identified is replac
 of the word is narrowed to the effect in play.
 
 **Evidence.** [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) question 3.
+
+**Amended.** R2-ENGINE-2338: its Medium for `L2.08358`: the EN insert-at body is read and equals RU.
 
 ### R2-ENGINE-1804
 
@@ -41540,6 +41876,8 @@ nonzero +0xbc, and +0xb4 and +0xc0 are reset per member on a successful placemen
 **Evidence.** [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md) question 2.
 
 **Amended.** R2-ENGINE-1867 reads the EN direct restore and its base assignment. Its excerpts show the position copy and HP/mana stores on that branch. Retained current HP is Medium. The other virtual restore and the final cell in play remain open.
+
+**Amended.** R2-ENGINE-2345: `L2.00319` is read (find, then append at the tail), and `L2.05677` is the second registration site of a unit in the unit list.
 
 ### R2-ENGINE-1819
 
@@ -43720,7 +44058,7 @@ Uses R2-ENGINE-1787, R2-ENGINE-1440, R2-ENGINE-1136, R2-ENGINE-2025.
 | R2-ENGINE-1864 | EN hero death counts the death and calls the character writer before setting HP to -50. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2211](../experiments/EXP-2211-rom2-mp-death-respawn/) |
 | R2-ENGINE-1865 | EN request 0x4b arms return at HP <= -40. The tick consumes it before placement. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2211](../experiments/EXP-2211-rom2-mp-death-respawn/) |
 | R2-ENGINE-1866 | EN reuse of a fallen hero scales five XP values by 9/10, then refills HP and mana. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2211](../experiments/EXP-2211-rom2-mp-death-respawn/) |
-| R2-ENGINE-1867 | One EN Outpost restore copies template position and current and maximum HP and mana. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2211](../experiments/EXP-2211-rom2-mp-death-respawn/) |
+| R2-ENGINE-1867 | One EN Outpost restore copies template position and current and maximum HP and mana. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2211](../experiments/EXP-2211-rom2-mp-death-respawn/) |
 | R2-ENGINE-1868 | EN in-process and RU dedicated death pass the owner's hero to the writer before HP is set to -50. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2211](../experiments/EXP-2211-rom2-mp-death-respawn/) |
 | R2-ENGINE-1876 | RU size-1 route search relaxes cost per neighbour (orthogonal +t or 2, diagonal +t+t/2 or 3) and tests the goal once per A-and-B half-pass pair; other arms unread. | High / Medium / Unknown | ● active (amended) | [EXP-2212](../experiments/EXP-2212-rom2-ai-seven/) |
 | R2-ENGINE-1877 | RU group acquisition scans the enemy list in list order and keeps a candidate only on a strictly lower score; the first of equal scores stays. | High / Medium / Unknown | ● active (amended) | [EXP-2212](../experiments/EXP-2212-rom2-ai-seven/) |
@@ -43783,6 +44121,8 @@ The direct restore loops over slot indices 0..12, clears occupied destination sl
 **Confidence.** High for the copy instructions, source coordinates and branch structure in EN. Medium for the member retaining template current HP after the restore. The middle and tail of L2.05385 and subsequent Outpost calls are outside the committed excerpts. The template cell as the zero-radius search origin is also Medium, given successful allocation and intervening calls. Construction from a template slot does not by itself establish equal item durability (L2.08833 unread).
 
 **Unknown.** Which restore runs for each monster class, final cell, template health at runtime, clock time and behaviour after a failed placement. On CROSS2 lure a group off its start cells, leave one member alive, then kill the last. Record initial, death and return cells, HP and elapsed time at two RepopDelay settings. Repeat on RU with a group using nonzero placement radius.
+
+**Amended.** R2-ENGINE-2340: `L2.08833` is read; which of the copied bytes is the durability stays unread.
 
 **Amends.** R2-ENGINE-1818. On the EN direct path the excerpts show the position copy and the assignments of template current and maximum HP and mana. Retention of template current HP after the restore is Medium.
 

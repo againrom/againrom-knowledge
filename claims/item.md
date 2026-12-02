@@ -4938,6 +4938,63 @@ while the hero walks, and record movement, message line and sound. For the
 regrouping, click `pickup` on an empty cell while the hero walks and while it
 fights, and record whether the activity continues.
 
+## Pack drag and map stock by unit id (EXP-0667)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-269 | A pack-to-pack move (command 0x22, codes 2 and 2) takes the item at the source index, then inserts it at the destination index counted in the list after the removal; between them items shift by one toward the gap, and a merge comes first. | High / Medium | ● active (amended) | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
+| ITEM-270 | The map stock routine keys its actor table by `actor+0x08` and stores each registry actor over the earlier one, so a repeated scenario id selects the last actor in the registry's head-to-tail order; the earlier ones get no goods from it. | High / Medium | ● active | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
+| ITEM-271 | The client sends as destination index the place the item takes in its own pack list, from which the held item is already removed: the cell under the pointer plus the scroll base, or the end of the list past the last item. | High / Medium | ● active | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
+
+### ITEM-269
+
+Listings EXP-0667 `evidence/p1/listings/arm-L04618-multi.txt` (256 instructions, ends before the arm's last) and `evidence/p4/listings/arm-L18857-multi.txt`.
+
+- Source 2: `L18858` compares the source byte `cmd+0x0c` with 2 and `jne` skips the arm; the arm calls `R0095(index = signed word cmd+0x0e, quantity = byte cmd+0x12)` on `[actor+0x7c]` (`L07775`). A zero result ends the command (`L18859`, `jne L18860`).
+- Destination 2: `L18861` compares `cmd+0x0d` with 2; the arm calls `R0930(index = signed word cmd+0x10, item)` on the same container (`L08235`), then `R0451` and the mask `0xa08000`.
+- So the removal precedes the insertion, and the destination index counts the list without the moved item. With the whole item moved from position `i` to index `j` of that list (`ITEM-248`): for `j > i` the items `i+1..j` move one place toward the head; for `j < i` the items `j..i-1` move one place toward the tail; `j` at or past the count puts the item last; all other items keep their place. A move to the same index leaves the order.
+- A merge comes first: an equal stackable element takes the count and the moved item vanishes from its own place (`ITEM-248`), whatever the index.
+- When the count exceeds the requested quantity, `R0095` splits a part off and the rest stays at its place (`ITEM-WHOLE-128`).
+
+**Confidence.** High for the order and the operands of the two calls. Medium for the item order seen after a mouse drag: the client code that fills `cmd+0x10` from the cell under the cursor (`L00211`, `L17205`) is read in `ITEM-271` (mission grid; the shop grid's hit test stays unread), where the index counts the list without the held item.
+
+**Amends.** None.
+
+**Amended.** `ITEM-271` reads the client's index: it counts the list without the held item, so no correction is applied for a move toward the tail.
+
+**Unknown.** Settle with the original: with five different items, drag the first onto the third cell, then the fifth onto the first cell; record the five items after each drop.
+
+### ITEM-270
+
+Listings EXP-0610 `evidence/probe-en/listings/alm-item-builder.txt` (`L02213..L16930`), EXP-0644 `evidence/listings/n1-windows.txt` (`R0968`) and EXP-0667 `evidence/p1/listings/w-R1335-none.txt` (the iterator start `R0028`).
+
+- The loop starts at `R0028`, whose call `L08089` gives the first node and `R1334` the element, and steps by `R0029`. For each actor it calls `R0968(&actor->+0x08)` and stores the actor at the returned address (`L02214`).
+- `R0968` returns the same value slot for a key that is already present (`L18862`, `jne L18863`, `L18864`); the new store overwrites the pointer. The later actor wins.
+- Every type-8 record whose owner dword `+0x3c` is nonzero looks its owner up once (`L04681`) and stocks that one actor (`ITEM-OWNED-028`). No second match is tried and the earlier actors are not visited.
+- `UNIT-BIND-131` states the same duplicate rule (the later actor wins) for the script binder's map, through the same helper `R0968`. The registry walk is head to tail and its insert appends at the tail (`MOVE-TICK-013`, High), so the last of the two placed units inserted into the registry receives the goods of both.
+
+**Confidence.** High for the overwrite and the single lookup. Medium for "last placed": the key compare `L17587` and the order of the two insertions at load are taken from published claims, and no shipped map with a repeated id was searched.
+
+**Amends.** None. `ITEM-OWNED-028` states the table; this card adds the result for a repeated key.
+
+**Unknown.** Settle with the original: load a map with two units of one unit id and one owned type-8 record for it; kill both and compare the sacks.
+
+### ITEM-271
+
+Listings EXP-0573 `evidence/listing-R1271-base-take-pick-drop.txt` (`R1271`, `R1264`, `R0242`), EXP-0667 `evidence/p9/listings/w-L18865.txt`, `w-R1783.txt`, `w-L18866.txt`, `evidence/p10/listings/w-L18867.txt`; slots of the pack grid vtable `L06494` from EXP-0533 `evidence/initial/pack-vtable.tsv`.
+
+- Pick `R1264` stores the picked element's index at `session+0x3d0` and takes the element through `vt+0x84` = `R1271`. When the count left is not greater than 0 the take removes the element from the client's list (`L18868..L18869`); otherwise it lowers the count and the element stays. It looks the element up by identity, or by equal word `+6`, equal dword `+0x18` and bit 0x20 of byte `+8` clear on both, first match.
+- Hit test `vt+0x88` = `L18867`: with `m` = ((dword `[L00618]` - 240) mod 80) / 2, index = (x - m - 32) / 80 truncated, plus the scroll base `[this+0x90]`. An index not less than the list's count gives -1. Left of the first cell it gives the base; right of the last visible cell, the last index of the page when that is below the count, else the cell formula. With a negative second argument, left of the first cell and right of the last give -1.
+- Button up `L18866` passes that index to `vt+0xa4` = `R0242` when something is held (`campaign+0x3cc` nonzero). The drop calls `vt+0x78` = `L18865`, which sets dword `+0x18` of the element to 2 and calls `R1783(element, index)`. Its result is the destination index of command 0x22 (`L18870..L00211`).
+- `R1783` walks the list from index 0. An equal element (the same three tests) takes the count, the held element is deleted and the result is that element's index. Else, for `0 <= index < count`, the element is inserted before the one at `index` and the result is `index`. Else, when the last element's word `+6` is 0xffff, it is inserted before that last element and the result is the new count - 2. Else it is appended and the result is the new count - 1.
+- With the server's order (`ITEM-269`), an item dropped on a cell holds that cell's index afterwards: of A B C D E, A dropped on the third cell gives B C A D E, E dropped on the first gives E A B C D, and a drop past the last item puts it last.
+
+**Confidence.** High for the five bodies read whole and the operands. Medium for the order after a drag in play: the client list is taken to equal the server's order before the pick, and the redraw after the server's mask is not read. Medium for the shop's pack grid, whose `vt+0x78` `L18871` reaches the same insert but whose hit test `L18872` calls a slot that is not read.
+
+**Amends.** `ITEM-269` (the client's index).
+
+**Unknown.** Settle with the original: the drags of `ITEM-269`, in the mission and in the shop.
+
 ## An empty item in an item-cast order, charges-only potions and mana potions
 
 Evidence is a static read of the EN `rom.exe` (SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`; the RU image was not read in this experiment): the windows of `experiments/EXP-0665-rom1-spell-items/evidence/p1/` and `evidence/p3/`, and committed listings of earlier experiments. No original run was made.

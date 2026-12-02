@@ -365,3 +365,13 @@ Item use reads no charge count. A potion Effect with flags 0 becomes singleuse (
 Such an Effect starts without a record, so a repeat does not renew it. Its stat delta adds again: attribute words cap at 100, and modifier bytes add unless the singleuse flag is set. No maximum is taken and the Effect is never linked, so no timer ends it; whether recompute (slot +0x58, unread) drops the added value is Medium, and no installed row reaches the case. The same-ID renewal applies only to Effects that pass the entry test (R2-ENGINE-2261, amending R2-ENGINE-1164).
 
 Potion Medium Mana holds mana=+30 and Potion Big Mana holds mana=+100; Potion Big Healing holds health=+100. A living fighter with a mana maximum gains up to the potion's amount, capped at the maximum. Neither item use nor the mana arm tests the caster's class; the Human slot +0x40 gate of R2-ENGINE-1831 tests the mage bit only for Armor, Shield and Weapon items, and that a potion passes it is Medium (R2-ENGINE-2262, amending R2-ENGINE-1695).
+
+## Goods, inns and transfers
+
+A map scroll's price is MagicItems column 0 of its row: the base item price slot reads the effect list only for type 5 (a book, Spells parameter 21 of the first effect, 0 with no effect). A type-9 element's spell power does not enter. High for the slot in EN and RU, Medium for every scroll in play (R2-ENGINE-2335, amending R2-ENGINE-267 and R2-ENGINE-941).
+
+An enchanted weapon, from a map or a shop, costs its base product plus each castSpell (0x29) effect's own price, plus one surcharge on the sum S of the other effects' sizes; then a signed compare holds the total at 19999999. The spell price takes the type-9 power without the shop's level bound (R2-ENGINE-265); the word is 16 bits, signed. A tag-1 effect returns its own dword at once, with no cap. High for the slot, Medium for prices in play (R2-ENGINE-2336, amending R2-ENGINE-267).
+
+Enchanted armour, of a town or of a map, is priced by one slot. The first tag-1 effect in list order ends the walk and its dword is the price, uncapped. A negative S adds the negative surcharge trunc((1.5^(S/70) + 1) x S x 50), and no lower-bound compare stands in the slot. High for the walk and the signed arithmetic, Medium for exact prices (R2-ENGINE-2337, amending R2-ENGINE-267 and R2-ENGINE-1824).
+
+Script action 28 moves every item of U's pack to V's when V's pack holds fewer than 1024 entries; the count is tested once. At 1024 or more V's pack is unchanged, U gets a new empty pack, and U's items stay in an old pack that no field read holds (lost in play: Medium). High for the bodies (R2-ENGINE-2344, amending R2-ENGINE-1748 and R2-ENGINE-1828).

@@ -39,6 +39,8 @@ at the start (Medium: no original run compared); otherwise the first ones
 append until the count passes the index. No capacity refusal was found on the
 insertion path (Medium: the load-dependent routine `R0451` and the callers'
 prologues were not read); the sack is destroyed.
+A pack-to-pack move by command `0x22` uses the same insert after removing the item (`ITEM-269`,
+the client's index in `ITEM-271`).
 — ITEM-246, ITEM-248, ITEM-249, MENU-108
 
 ## Item Effect list

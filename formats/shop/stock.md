@@ -366,7 +366,7 @@ constant base first and the computed exponent second. After every append the sto
 debits MagCap by `N` (`SHOP-102`, `SHOP-EFFPRICE-066`, `SHOP-EFFCAP-069`). The former nonlinear
 formulas in `SHOP-EFFPRICE-066` are partially retracted; aggregation, retained-cast additivity,
 upper clamp and subsequent budget reads stand. The separate cast addition is the Weapon's; Armor and
-Shield test no kind and add a castSpell Effect's power to `N` (`SHOP-158`).
+Shield test no kind and add a castSpell Effect's power to `N` (`SHOP-158`). A map item's kind-1 Effect adds 0 points and its price takes the same bodies, with no lower clamp read in the armour, shield and weapon bodies (Medium for the shown price; no shipped map was checked for such an Effect) (`SHOP-163`).
 
 For a text-authored cast, the suffix's leading plus/digit run supplies a
 decimal i32 that narrows to the power word, then pricing sign-extends it.

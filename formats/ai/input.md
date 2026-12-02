@@ -12,6 +12,12 @@ latency, interruption and first dispatch after LOAD remain Unknown.
 UNIT-STRUCTUSE-090 and UNIT-STRUCTUSE-091 describe the reached switch and
 fountain effects. They resolve nearby objects again; retained order identity
 alone does not establish which object receives the effect in ambiguous layouts.
+In the use arm `L00196` the path for kinds 43..45 and 49..51 holds no store, message call, purse, item or
+experience call of its own (High; AI-485 reads the same path for kinds 39 and 40); the lookup helpers' effects,
+a nearby second receiver and mission scripts are not excluded (Medium) (TAVERN-047).
+Of 35 kind comparisons none has an immediate of 43..45 or 49..51; 14 compare word +0x0e with 0x21, 0x3f or 0x40,
+a band that contains both kind sets, and whether the object tested there can be a Building was not read (Medium)
+(TAVERN-049). No purse call or Tavern-class object found belongs to such an inn (TAVERN-046, TAVERN-048, Medium).
 A fountain's charge is spent before any test of the receiver (ITEM-257).
 A potion drunk from the pack is deleted at health above 0 (ITEM-260, ITEM-261); a charges-only effect it carries is applied once and not stored (ITEM-260, MAGIC-502; Medium that a Potion Effect of that mode reaches that branch, and for the mana arm, with no mage test in the arm summary of ITEM-261).
 

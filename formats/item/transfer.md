@@ -7,6 +7,10 @@
 One command, five fields (`R0238`, partially retracted `SHOP-TRAY-025`): `cmd+0x0c` source code,
 `cmd+0x0e` source index, `cmd+0x0d` destination code, `cmd+0x10` destination position,
 `cmd+0x12` quantity. The command layout stands; the universal take/split clause is withdrawn.
+A pack-to-pack move removes the item first and inserts it at the destination index of the shortened
+list, so the items between shift by one; a merge comes first (`ITEM-269`).
+The client's destination index counts its list without the held item, so a dropped item takes the index of the cell
+under the pointer, or the end past the last item (`ITEM-271`, Medium for the order seen in play).
 
 | Code | Source | Destination |
 |------|--------|-------------|

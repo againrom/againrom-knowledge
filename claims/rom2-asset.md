@@ -1882,7 +1882,7 @@ naming of each parameter follows R2-ENGINE-319.
 | R2-ASSET-129 | The ROM2 ALM loader reads types 10, 11 and 12 by their type-0 counts in signed loops and never by payload size: a count of 0 or below reads nothing; a count that disagrees with the size misframes later records (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-2068](../experiments/EXP-2068-rom2-map-records/) |
 | R2-ASSET-130 | The 13 EN and 37 RU ROM2 root .alm maps are version 1600 with every counted payload exact; all hold type-10 and 11b entries, type-0 dword 0x84 is 4..16, and each EN file equals its RU namesake byte for byte. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2068](../experiments/EXP-2068-rom2-map-records/) |
 | R2-ASSET-131 | A ROM2 ALM 11b entry is a shop stock record: for category i (0..3) mask 0x04+4i, minimum price 0x14+4i, maximum price 0x24+4i, draws 0x34+4i, quantity bound 0x44+4i; the Shop holds it in the Scenario.dll record layout. | High | ✔ promoted (branch candidate) | [EXP-2068](../experiments/EXP-2068-rom2-map-records/) |
-| R2-ASSET-132 | In the ROM2 root .alm maps type-6 0x10 uses bits 1, 2, 4 and 8 and 0x0a takes 0..7; 11a flag 1 occurs although the type-4 pass stores nothing from it; the 11a word is 3661..3680 whenever flag 2 is set. | High | ✔ promoted (branch candidate) | [EXP-2068](../experiments/EXP-2068-rom2-map-records/) |
+| R2-ASSET-132 | In the ROM2 root .alm maps type-6 0x10 uses bits 1, 2, 4 and 8 and 0x0a takes 0..7; 11a flag 1 occurs although the type-4 pass stores nothing from it; the 11a word is 3661..3680 whenever flag 2 is set. | High | ✔ promoted (amended, branch candidate) | [EXP-2068](../experiments/EXP-2068-rom2-map-records/) |
 
 ### R2-ASSET-129
 
@@ -2062,6 +2062,8 @@ from Git blobs. These are installed values, not format limits.
 passes the word to an offer constructor): searched the 11a words of the 13
 EN and 37 RU root maps and the generator's pass of the word to block 10;
 reading the block-10 constructor `L2.02738` settles it.
+
+**Amended.** R2-ENGINE-2341: the 11a word is read as the item word of the delivery offer (Medium: the ID reading, and the receiver of the entry method, R2-ENGINE-536); taking the offer builds an item of kind 0xe with that word through `L2.05637` (High, RU).
 
 **Evidence.** [EXP-2068](../experiments/EXP-2068-rom2-map-records/)
 

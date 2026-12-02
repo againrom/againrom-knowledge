@@ -94,7 +94,8 @@ Each term is truncated before signed32 accumulation; a zero total selects
 the MagicItems parameter-0 fallback. The named complete value body has no
 power clamp or upper-price cap. Invalid ids, exceptional logarithm inputs,
 integer overflow and exact native floating boundaries remain Unknown.
-The generated-stock price override is separate. — ITEM-191
+The generated-stock price override is separate. — ITEM-191. A map scroll takes the power word of its
+type-9 record; its price has no cap in the general-item body (overflow and p <= -30 Unknown, `SHOP-163`).
 
 EN and RU mission81 place one matching Protection from Fire Scroll in loot
 record 11 element 1: code 0x0e10, row 16, owner 0, cell (8,8), link 35,

@@ -2368,7 +2368,7 @@ interpretation.
 |---|---|---|---|---|
 | SAV-CITYMOVE-512 | Carried-to-table transfer in opcode `0x22` has a container-update path distinct from actor derive. | High / Medium / Unknown | ✔ promoted | [EXP-0282](../experiments/EXP-0282-city-sale-producers/) |
 | SAV-CITYSALE-513 | Sale refreshes the actor's load, but full Human derive runs only when the stored-load quotient changes. | High / Unknown | ✔ promoted | [EXP-0282](../experiments/EXP-0282-city-sale-producers/) |
-| SAV-CITYRETURN-514 | Individual return and bulk cancellation do not share one actor-refresh sequence; only individual return calls the load helper. | High / Medium | ✔ promoted | [EXP-0282](../experiments/EXP-0282-city-sale-producers/) |
+| SAV-CITYRETURN-514 | Individual return and bulk cancellation do not share one actor-refresh sequence; only individual return calls the load helper. | High / Medium | ✔ promoted (amended) | [EXP-0282](../experiments/EXP-0282-city-sale-producers/) |
 | SAV-CITYDERIVE-515 | A reached sale derive can rewrite current and derived Human fields without rebuilding the retained modifier block; a successful school purchase always reaches it. | High / Unknown | ✔ promoted | [EXP-0282](../experiments/EXP-0282-city-sale-producers/) |
 | SAV-CITYSTORE-516 | Selected Human SAVE fields are read from current memory, but SAVE is not globally mutation-free. | High / Medium / Unknown | ✔ promoted | [EXP-0282](../experiments/EXP-0282-city-sale-producers/) |
 
@@ -2441,6 +2441,8 @@ intervening callback effects.
 **Confidence.** High for the distinct direct call sequences and receiver
 provenance. Medium for retained actor state across notifications and instance
 destruction, whose full alias effects are not closed.
+
+**Amended.** `SHOP-161` adds that the sale body leaves an owned tray element of price 0 in the tray list, so the clear returns it with `R0929` (Medium for the screen).
 
 ### SAV-CITYDERIVE-515
 

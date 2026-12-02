@@ -10,6 +10,21 @@ is retracted: being named in a roster does not display a locked type.
 — MERC-TYPE-001, MERC-SHELF-002,
 MERC-HIRE-003, MERC-PRICE-004, MERC-LEVEL-005, MERC-DEATH-006
 
+No delivery quest, gold reward or skill-training reward of a map inn was found in the direct-call and
+word searches; the result is Medium (`TAVERN-046`).
+
+In the use arm `L00196` the path for kinds 43..45 and 49..51 holds no store, message call, purse, item or
+experience call of its own (High; `AI-485` reads the same path for kinds 39 and 40); the lookup helpers' effects,
+a nearby second receiver and mission scripts are not excluded (Medium). The kinds are not usable, so the order
+builder's one direct caller, on the `town` cursor path, issues no use order for them; computed references to the
+builder and the other branches of a click on a building were not read (`TAVERN-047`).
+No map building was found to be an object of the Tavern class: the exact address of the class's static object
+occurs only in its init, its exit and session arms 0x37 and 0x38, which test no participants dword; a reference to a
+field inside the object was not searched (`TAVERN-048`, Medium for the absence).
+Of 35 kind comparisons none has an immediate of 43..45 or 49..51; 14 compare word `+0x0e` with 0x21, 0x3f or
+0x40, a band that contains both kind sets, and whether the object tested there can be a Building was not read
+(Medium). No purse call or traced purse write belongs to a map's inn (`TAVERN-049`, Medium).
+
 The multiplayer tavern path and the mode selecting the flat price 450 remain
 Unknown. Room drawing is specified by [TOWN](../town/format.md).
 

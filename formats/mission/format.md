@@ -238,8 +238,9 @@ the actor graph as the first of four `Player` dwords. A mission transition must 
 the participant's purse even when it rebuilds or re-homes the hero (`PARTY-MONEY-016`).
 
 `scenario.reg`'s per-mission `Payment` is passed on the completion path, not at mission entry
-(`MISSION-MONEY-022`). The last callee on that path remains unread, so the specification does not
-yet state its sign or recipient as a High-confidence purse operation. Both roots carry 24 mission
+(`MISSION-MONEY-022`). The callee sends session command 0x3e, whose arm adds the value unnegated to the
+Player's purse and refuses it when `server+0x0c` is nonzero, that is when the map declares more than one
+participant (High for the arm; Medium for the transport and for the producer census, `MISSION-103`). Both roots carry 24 mission
 sections and nine non-zero values, totalling 1,289,700.
 
 ## Added companion at mission 30

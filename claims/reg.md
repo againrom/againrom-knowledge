@@ -1463,7 +1463,7 @@ build `CUnit`. The `CAirUnit` arm also requires the creation mask to lack the he
 | REG-SCN-064 | `InnMission`, `ShopMission` and `TCMission` are the offer lists of the tavern, shop and school, each with exactly one reader, and `InnNPC[i]` pairs with `InnMission[i]`. | High / Medium / Unknown | ● active (amended, partially retracted) | [EXP-0060](../experiments/EXP-0060-town-screen/), [EXP-0394](../experiments/EXP-0394-inn-selection-loop/EXP-0394.md) |
 | REG-SCN-065 | Sub-missions are appended at each main-mission load and dropped after one further load or on completion; an entry is offered, not only listed, once its `+0x18` latch is set. | High | ● active | [EXP-0060](../experiments/EXP-0060-town-screen/) |
 | REG-GMAP-066 | `Scenario\GlobalMap.reg` is keyed `[MissionObjects] Mission<n>`, read as a 0-based object index; the city is `MapObject1` (index 0), which no mission occupies. | High / Medium | ● active (amended, partially retracted) | [EXP-0060](../experiments/EXP-0060-town-screen/) |
-| REG-SCN-067 | `MercenaryCount`, `Mercenaries` and `EnableMercenary` share one 1..15 mercenary-type space, and `[Mission<n>] Payment` is the mission's cash reward. | High / Medium | ● active | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
+| REG-SCN-067 | `MercenaryCount`, `Mercenaries` and `EnableMercenary` share one 1..15 mercenary-type space, and `[Mission<n>] Payment` is the mission's cash reward. | High / Medium | ● active (amended) | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
 
 ### REG-SCN-062
 
@@ -1738,6 +1738,8 @@ agree slot for slot with a different registry's presence set. Medium for
 `Payment` as the reward: the getter, the picker and the call site are named
 instructions, but `R1298` was read only as far as its call; nothing was
 checked about sign or currency.
+
+**Amended.** `MISSION-103` reads `R1298` and session arm 0x3e: the value is added unnegated to `Player+0x38`. The sign and recipient clause is read (High for the arm); the transport stays Medium.
 
 ## `structures.reg`, picture fields and `projectiles.reg`
 

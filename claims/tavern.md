@@ -25,7 +25,7 @@ The terms follow the engine's own indexing.
 | MERC-HIRE-003 | A hire is one flag per type, and it takes the whole squad of that type, not one man. | High | ● active | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
 | MERC-PRICE-004 | `cost(type, mission) = (PriceA + n · PriceB) × unitPrice(mission)`, and `PriceA`/`PriceB` are the `npc.reg` fields whose use `SHOP-NPC-012` left Unknown. | High / Medium | ● active | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
 | MERC-LEVEL-005 | A mercenary's level is a step function of the mission number alone, and it selects a different `Data.bin` template rather than scaling one. | High | ● active | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
-| MERC-CMD-007 | The tavern is a simulation class the image names, `Tavern`, driven by command `0x37` (rebuild the roster) and command `0x38` (spawn and pay for the hire). | High / Unknown | ● active | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
+| MERC-CMD-007 | The tavern is a simulation class the image names, `Tavern`, driven by command `0x37` (rebuild the roster) and command `0x38` (spawn and pay for the hire). | High / Unknown | ● active (amended) | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
 
 ### MERC-TYPE-001
 
@@ -222,6 +222,8 @@ predicted it before the file was opened.
 **Confidence.** High. Both senders' opcode stores and payload writes, and both
 dispatcher arms, are read at instruction level, and the payload layouts match
 field for field between sender and handler. Unknown for a map-placed `Tavern`.
+
+**Amended.** `TAVERN-048` narrows the Unknown about a map-placed `Tavern` to the exact-base scan of the static and the callers it names (Medium); it is not closed.
 
 **Unknown.** Whether a map-placed `Tavern` is reachable in play. Only the static
 instance was followed, and no analogue of `SHOP-ENTRY-016`'s `server+0x14c` test
@@ -1045,3 +1047,84 @@ The scenario/main archives differ by full SHA256. The authored 22-pair table is 
 **Confidence.** High for equality of these exact inputs and ranges, from full digests and regenerated output comparisons. One equal program is one witness. This grade does not establish any behavior left open by another claim.
 
 **Unknown.** Equal native pixels, localized text/voice and actual sound delivery. Evidence: the three code input/range manifests, data-inputs.tsv and dialogue-inventory.tsv.
+
+## Map inn quests and rewards (EXP-0667)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TAVERN-046 | No body that offers a delivery quest, a gold reward or a skill-training reward at a map inn is found: 14 rel32 calls of the purse routine, one of the school step and the words quest, reward and deliver in `rom.exe` were searched. | Medium / Unknown | ● active (amended) | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
+| TAVERN-047 | In use arm `L00196` an inn (43..45) or school (49..51) Building meets no branch: its path has no store, message, purse, item or experience call (High); helper effects, a second receiver, scripts stay open (Medium). | High / Medium | ● active | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
+| TAVERN-048 | No map building is a Tavern object: the two direct callers of its constructor are the static `L08104` and the class creator; the exact address of the static occurs only in its init, its exit and session arms 0x37 and 0x38. | High / Medium | ● active | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
+| TAVERN-049 | No purse call or traced `+0x38` write is traced to a map inn; of 35 kind compares none has 43..45 or 49..51, and 14 compare word `+0x0e` with 0x21, 0x3f or 0x40, a band holding both sets (unread). | Medium / Unknown | ● active | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
+
+### TAVERN-046
+
+Evidence EXP-0667 `evidence/p2/callsto.tsv`, `evidence/p3-en/`, `evidence/p3-ru/`.
+
+- Strings. Runs of 4 or more printable characters, 8-bit and 16-bit, holding `quest`, `reward` or `deliver` (excluding `request` and `question`) in the executables and libraries of each root: one hit per root, the item name `Quest Documents` in `rom.exe`. The map editor is outside the search. Resource archives are not searched.
+- Purse routine `R0449`: 14 direct calls in a linear sweep of `.text`: `L04967`, `L04968`, `L04971`, `L04969`, `L04976`, `L04966`, `L04970`, `L04980`, `L04973`, `L04977`, `L04978`, `L04979`, `L04974` and the uncalled copy `L04975`. The roles of the flag-0 calls are in `ITEM-PURSECALLER-216`; none is a map inn's reward. `L04967`, `L04968`, `L04969`, `L04970` and `L04980` pass another flag and are not read here.
+- School step `R0838`: one direct call, `L18910`, in the school train arm (`ITEM-PURSECALLER-216`).
+- The same population answers the gold step and the training reward: no increment, payment step, experience amount or spread rule of such a reward was found, because no such body was found.
+
+**Confidence.** Medium: a word search misses a name in a resource or a run-time string, a direct-call census misses indirect calls, direct stores of `Player+0x38` were not censused, and five purse calls are unread. Unknown whether the multiplayer building of the tavern class holds such a routine.
+
+**Amends.** None.
+
+**Amended.** `TAVERN-047` reads the building-entry path for the inn kinds, `TAVERN-048` the Tavern class and `TAVERN-049` the five purse calls, the writes at `+0x38`, the kind comparisons and the resource words. The clauses "not read here" and "not censused" and the Unknown about the tavern class are narrowed there at the grades they state, with the unread populations named there (10 + 39 writes at `+0x38`, 121 immediates, 14 band compares, the maps' own texts); the negative stands at Medium.
+
+**Unknown.** Settle with the original: in a hosted session on a map with two inns, enter one, press each button, return after carrying an item to the other, and record the messages, the purse and the skill values.
+
+### TAVERN-047
+
+Listings of the arm: EXP-0163 `evidence/listing-actor-tick.txt` (`L00196..L02936`), EXP-0455 `evidence/disasm-use-arm-L00009.txt`, both read by `UNIT-STRUCTUSE-137`. Kind names are `structures.reg` rows (EXP-0037 `evidence/reg-structures-rows.csv`): 43, 44, 45 `Inn 1..3`, 49, 50, 51 `Training School 1..3`.
+
+- A type-4 record of kind 0x22 or 0x23 builds a Shop, every other kind a Building (`ALM-CLS-037`, `ALM-127`). The setup copies kind byte `+0x40` to word `+0x0e` (`UNIT-154`).
+- Order 0x24 reaches the arm as `AI-STRUCTUSE-306` states.
+- The arm looks up a Building near the actor (`L12566`, `L18911`). A zero result jumps to `L12565` (`L18912`).
+- `R0214` tests the Shop class record (`L18913`); zero for a Building, `je L18914`.
+- Word `+0x0e` is compared with 0x42 (`L18915`, `jne L12564`), with 0x1c (`L18916`, `je L18917`) and with 0x1d (`L18918`, `jne L12565`). For 43..45 and 49..51 the path is `L12564`, `L18919`, `L12565`.
+- At `L12565` `L12567` looks up again from `actor+0x10`; zero ends the arm (`L18920`, `L18921`). Byte `+0x40` is compared with 0x0f (`L18922`, `jne L18923`) and 0x10 (`L18924`, `jne L02936`); `L02936` is the arm's exit.
+- On this path the calls are `L12566`, `R0214` and `L12567`. In the use arm `L00196` the path for kinds 43..45 and 49..51 holds no store, message call (`L03039`, `L12802`, `R0562`), purse, item or experience call of its own (High; `AI-485` reads the same path for kinds 39 and 40, `AI-484` the 0x42 branch of the arm); the lookup helpers' effects, a nearby second receiver and mission scripts are not excluded (Medium). The path holds no test of the participants dword `server+0x0c`.
+- The second lookup is made from a position, so it can return another Building (a well of kind 15 or 16) that stands within the helper's distance of 2 (`UNIT-STRUCTUSE-090`); the well branch then runs.
+- The client's use order starts from a class whose `Usable` field is nonzero (`UNIT-STRUCTHIT-138`). Kinds 43..45 and 49..51 are not in the usable set of either root (`UNIT-153`). The order builder `R2084` has one rel32 caller, `L12804` (`evidence/p9/callers.tsv`, kind `call` only), the `town`-cursor arm of the click dispatcher, so a click on an inn building produces no use order on that cursor path. No dword, jump or vtable reference to `R2084` was searched, and the other branches a click on a building reaches were not read.
+- Inn buildings do stand on installed maps (`evidence/p7-en/maps.tsv`, `evidence/p8-ru/maps.tsv`): 34 records of kinds 43..45 on 13 EN maps, eight of which state 8, 12 or 16 participants, and 15 records on 9 RU maps.
+
+**Confidence.** High for the arm's instructions on the stated kinds and for the one direct `call` caller. Medium for "in play nothing happens at an inn": the lookup helpers' effects, a nearby second receiver, mission scripts, another client message and a computed or tail-call reference to the builder are not excluded, and the lookup helpers' callees are read at the cited claims' grades (`AI-485`, `AI-STRUCTUSE-306`).
+
+**Amends.** `UNIT-STRUCTHIT-138` (the direct callers of `R2084`; a computed or tail-call reference was not searched). Corroborates `AI-485`, which reads the same arm for kinds 39 and 40 and leaves the same effects Unknown.
+
+**Unknown.** Settle with the original: EN `rom.exe`, hosted session on `Cross.ALM`, walk the hero to an inn building, click it, and compare the cursor, the messages, the purse, the pack and the skill values before and after.
+
+### TAVERN-048
+
+Evidence EXP-0667 `evidence/p5/callers.tsv`, `dwordrefs.tsv`, `tables.tsv`, `listings/w-L18925-multi.txt`; EXP-0246 and EXP-0248 (constructor and creator listings).
+
+- The class record `L18926` (`SHOP-CLS-001`) occurs as a dword at three places, all in the class's own stubs: `L18925` (GetRuntimeClass), `L18927` and `L18928`. The identity test of the use arm is on the Shop record, not on it.
+- The constructor `L18929` has two rel32 callers: `L18930`, for the static object `L08104`, and `L18931` in the creator `L18932`. The creator's address occurs once as a dword, in the class record at `L18933`, and has no rel32 caller. The vtable `L10143` occurs in the constructor (`L18934`) and the destructor (`L18935`).
+- The exact address of the static occurs at `L18936` (construction), `L18937` (destruction) and in the session arms 0x37 (`L18938`) and 0x38 (`L18939`) (`evidence/p5/dwordrefs.tsv`, four hits). A reference to a field inside the object (`L08104 + k`, such as the `+0x9c` purse word) is a different dword and was not searched.
+- Slots 0 to 15 of the vtable equal Building's except slots 0, 1 and 2 (class, destructor, serialize). Slot 5, the tick, is Building's `R0538`; the census holds no other compare of word `+0x0e` or byte `+0x40` within six instructions of its load in `R0538` than kinds 15 and 16 (`evidence/p6/kinds.tsv`, `L18940`, `L18941`); the body was not read whole. Where the table ends is not established.
+- The arms resolve the Player by the command's key and call `R1555` and `R1142` (EXP-0249 `evidence/route-listings.txt`, `L08101..L08146`). Neither arm tests the participants word `server+0x0c`.
+- The client's producer of 0x37, `R0645`, is called by the tavern open `R1318` (function index `calls.tsv`), which runs for message `0x42b` only while `campaign+0x3dc` is 0 (`TOWN-475`); a map session has 1 there (`SESS-SCREEN-003`).
+
+**Confidence.** High for the dword references, the direct callers and the arms' lack of a participants test. Medium for "no map building is a Tavern": the creator can run from an archive that names the class, and a computed address or a field reference is not seen by an exact-dword scan; the constructor has only `rel32` caller rows (`callers.tsv`, kind `call`). Medium for the client side, which rests on `TOWN-475`'s census and carries the caveats of `SAV-1138` (register-sourced stores of 0x37 and 0x38, 21 unread pushes, the callers of the inn view slot `+0x84`).
+
+**Amends.** `TAVERN-046` (the tavern class). `MERC-CMD-007`: the Unknown about a map-placed Tavern is narrowed to the exact-base scan and the callers named here.
+
+**Unknown.** Whether any client path in a hosted session sends 0x37 or 0x38. Settle with the original: record the session commands while a hosted session is played on a map with an inn.
+
+### TAVERN-049
+
+Evidence EXP-0667 `evidence/p2/callsto.tsv`, `evidence/p6/`, `evidence/p7-en/`, `evidence/p8-ru/`; EXP-0408 `evidence/r-gold.txt`, EXP-0249 `evidence/route-listings.txt`, EXP-0528 `evidence/w09-human-teardown.txt`.
+
+- The five purse calls `TAVERN-046` left unread. `L04967` (join) and `L04968` (mission entry) pass amount 0 and flag 1. `L04969` is session arm 0x3e (`MISSION-103`). `L04970` is in `L08088`, slot `+0x48` of Humanoid and Human: `server+0x0c` equal to 0 skips it (`L18942`), a nonzero result of the argument's slot `+0x30` skips it (`L18943`), a nonzero result of `R1561` on the object itself skips it (`L18944`); otherwise the Player at its `+0x14` gets the dword at `+0x1c` of the argument, flag 1 (`SAV-959`). `L04980` is in the wrapper `R1029`, which has no caller (`ITEM-PURSECALLER-216`).
+- Kind comparisons: 35 compares, subtractions, additions or tests of an immediate with a value loaded at most six instructions before from word `+0x0e` or byte `+0x40` of an object, or with that memory itself (`evidence/p6/kinds.tsv`, 554,587 decoded instructions of `.text`). Of the 35 kind comparisons none has an immediate of 43..45 or 49..51; 14 compare word `+0x0e` with 0x21, 0x3f or 0x40 (`L07389`, `L07390`, `L03733`, `L18945`, `L04120`, `L18946`, `L18947`, `L03735`, `L18948`, `L18949`, `L18950`, `L18951`, `L18952`, `L18953`), a band that contains both kind sets, and whether the object tested there can be a Building was not read (Medium). Older claims place these sites in the party end cull (`PARTY-ENDCULL-026`), the fame and kill sends (`FAME-026`, `HERO-KILL-027`) and the band gate `L12435`. Byte `+0x40` is compared at `L18922`, `L18924`, `L18940` and `L18941` only, with 15 and 16.
+- 121 compares, subtractions and additions anywhere in `.text` hold an immediate of 43..45 or 49..51 (`evidence/p6/inn.tsv`); 38 lie in `L17286..L03695`. None of the 121 sites is in `kinds.tsv`. What each compares was not read.
+- Writes of 32 bits at `[base+0x38]` in `L17286..L03695`: 45 (`evidence/p6/stores38.tsv`); 39 more lie outside and were not read. Player writes: the constructor `L07367`, the start grant `L07369`, the purse routine `L07371`, the gold drop `L18954`, the shop's `L18955` and `L18956`, the character import `L07310` (`evidence/p9/listings/w-L03852-multi.txt`, with `+0x48` and `+0x54`), the load `L08305`. 26 rows load the base from `+0x158` of an object; `L00178` writes into an element of a collection at `+0xc2b0`; the other 10 were not read.
+- Skills: the school step keeps its one caller, and the award sink is a virtual (`HERO-SKILLUP-073`) that no call of the inn path names (`TAVERN-047`).
+- Resource words (`quest`, `reward`, `deliver`; Russian stems of reward, task, delivery, errand, quest in cp1251 and cp866) in the text, registry and configuration nodes of every archive in the roots and in loose `.txt` and `.ini` files: 17 rows EN, 21 RU (`words.tsv`). The node paths of the rows name campaign inn, shop, school, briefing, battle and document texts and the mission tips, and item names. No node path names a map's inn. The 7 EN `dialogs.txt` and 12 RU `pattern.txt` hits were not recorded; their meaning is Unknown. Maps' own texts were not scanned.
+
+**Confidence.** Medium: the 14 band compares above, the 121 immediates, 10 + 39 writes at `+0x38`, the maps' own texts and the five purse calls read only in the cited cards are not excluded; a kind read further than six instructions from its compare, a table indexed by the kind, a write of the purse outside the zone or by a block copy, and a Player reached through an unread store are not excluded. High for each purse call's branches.
+
+**Amends.** `TAVERN-046` (unread calls, uncensused writes, resources).
+
+**Unknown.** Questions of a delivery quest, a gold offer and a training reward at a map's inn have no body in this population. The run that would overturn the negative is `TAVERN-047`'s.

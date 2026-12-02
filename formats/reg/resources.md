@@ -73,7 +73,9 @@ below define only their own keys.
   Payment 700..700000; these are data values, not limits. NPC references name
   npc.reg sections. MercenaryCount is a 15-element pool indexed by mercenary
   type, 1..15, which is also the `[npc<t>]` section number; it is neither per
-  mission nor a roster length (`REG-SCN-067`). TotalMissions has no named
+  mission nor a roster length (`REG-SCN-067`). Payment is added to the
+  Player's purse at the mission's end when `server+0x0c` is 0, that is when the map does not declare more
+  than one participant (Medium; `MISSION-103`). TotalMissions has no named
   literal consumer.
 
   The reached shop and training show tails consume the head mission word only

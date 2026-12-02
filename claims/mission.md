@@ -987,7 +987,7 @@ on this code read is not independent corroboration.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MISSION-DOC-021 | A document's value is formatted straight into a resource path, and the document collection is campaign state that a save carries. | High / Medium | ● active | [EXP-0151](../experiments/EXP-0151-mission-documents/) |
-| MISSION-MONEY-022 | A per-mission `Payment` is a completion grant, not an entry grant. | High / Medium | ✔ promoted | [EXP-0152](../experiments/EXP-0152-money-cycle/) |
+| MISSION-MONEY-022 | A per-mission `Payment` is a completion grant, not an entry grant. | High / Medium | ✔ promoted (amended) | [EXP-0152](../experiments/EXP-0152-money-cycle/) |
 | MISSION-DOC-023 | Mission 10's three text-document entries exist before hero creation and before the first playable tick. | High | ✔ promoted | [EXP-0154](../experiments/EXP-0154-campaign-start/) |
 
 ### MISSION-DOC-021
@@ -1045,6 +1045,8 @@ count=5 with (1,0).
 Medium for interpreting the value as a purse credit: `R1298` was not read
 through, so the evidence identifies timing and source but does not independently
 prove sign, recipient or that the callee reaches `Player+0x38`.
+
+**Amended.** `MISSION-103` reads `R1298` and the session arm it feeds: the value reaches `Player+0x38` unnegated. The sign and recipient clause is read (High for the arm); the transport stays Medium.
 
 ### MISSION-DOC-023
 
@@ -2061,3 +2063,23 @@ the end, settles it.
 
 **Amends.** `MISSION-DEFEAT-045` reads the reporter's gates; this card adds the export call
 between the latch-2 arm and the counter arms.
+
+## The payment of a finished mission as a session command (EXP-0667)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-103 | `R1298` sends session command 0x3e with its argument at `+0x0a`; the arm adds it unscaled to the named Player's purse, and refuses it when `server+0x0c` is nonzero (the map declares more than one participant). | High / Medium | ● active | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
+
+### MISSION-103
+
+Listings EXP-0667 `evidence/p9/listings/w-R1298.txt`, `evidence/p6/op3e.tsv`, `evidence/p9/callers.tsv`; EXP-0249 `evidence/route-listings.txt` (`L08146..L18873`).
+
+- `R1298` fills the shared packet `L02444`: byte `+9` = 0x3e, word `+5` = word `+4` of the client's Player, word `+7` = 0, dword `+0x0a` = the argument. It submits it through `R0217` on `L00625`.
+- Its one rel32 caller is `L07509`, the mission-end arm that passes the finished mission's `Payment` (`MISSION-MONEY-022`, `REG-SCN-067`). `R1298` is the one immediate store of 0x3e at `+9` in `.text` (`evidence/p6/op3e.tsv`); three `push 0x3e` sites (`L18874`, `L18875`, `L18876`) and register-sourced stores of the byte into the shared packet were not read (Medium).
+- The arm `L08146` compares dword `server+0x0c` with 0 (`L18877`); it applies only when `server+0x0c` is 0, the map header not declaring more than one participant (`SESS-DEFEAT-064`, `ALM-MODE-070`, `L02087`); not equal leaves the arm (`je L18878`, else `jmp L08617`). It resolves the Player through `R0079`; zero leaves the arm (`L18879`).
+- It pushes 1 and dword `cmd+0x0a` and calls the purse routine `R0449` (`L18880..L04969`): the amount is added as it stands, with flag 1. The client arm of the purse message prints its gold line for flag 0 only (`ITEM-PURSECALLER-216` section).
+- So the gold of a mission taken at the campaign's inn is one registry value paid in one step when the mission ends; no increment is computed on this path.
+
+**Confidence.** High for the builder, the arm and the one immediate store. Medium for the producer census (the `push 0x3e` sites and register-sourced stores) and for the whole chain as seen in play: the transport between `R0217` and the arm is at its claims' grades.
+
+**Amends.** `MISSION-MONEY-022`, `REG-SCN-067` (both left `R1298` unread): narrows the sign and recipient clause, which is read for the arm (High); the transport stays Medium.

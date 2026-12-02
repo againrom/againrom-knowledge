@@ -483,6 +483,8 @@ first-frame publication and native runtime behavior remain Unknown.
 
 **Confidence.** High for the click chain at the cited addresses. Medium that the order's target is always the hover id: the other callers of `R2084` were not searched. Unknown for whether any of the seven classes has a non-zero table word (`MENU-072`); the RU `structures.reg` rows were not compared, so RU coverage is the image hash only.
 
+**Amended.** `TAVERN-047` finds one rel32 caller of `R2084`, `L12804`, over a sweep of `.text`; the clause "the other callers were not searched" closes for direct calls; a computed or tail-call reference was not searched.
+
 **Unknown.** The table word and so the pool, for the seven classes.
 
 ## Unit creation and the hero flag
