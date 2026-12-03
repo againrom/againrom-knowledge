@@ -6174,7 +6174,7 @@ arm (`L2.08737`) is unread. Unknown what the server does when a map's time ends.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-502 | A ROM2 save writes an Outpost through Building Serialize: Outpost Serialize (RU L2.08608, EN L2.08605) calls Building Serialize and nothing else; whether Building Serialize or Outpost slot 1 writes any Outpost field is unread (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md) |
+| R2-SESSION-502 | RU/EN Outpost calls Building Serialize. RU direct fields are identified. Slot 1 remains open. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md) |
 | R2-SESSION-503 | A ROM2 load builds an Outpost through its class record (new 0xcc, default constructor, init): empty lists, group number 0, reload 120, no +0xb4 store (Medium); it re-creates no member; regrouping after a load is Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md) |
 
 ### R2-SESSION-502
@@ -6197,6 +6197,8 @@ for stores at +0x6c..+0xc8 and the Outpost slot 1 body.
 
 **Evidence.** [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md) question 4;
 `evidence/generated/gen1/listings/en-outpost-slot2-L2.08605.txt`, `evidence/generated/gen1/scans/en-vtable-L2.05003.txt`.
+
+**Amended.** The RU Building body directly transfers the fields listed in R2-ENGINE-2372. Outpost slot 1 and indirect persistence remain open.
 
 ### R2-SESSION-503
 

@@ -421,3 +421,5 @@ selected EN/RU startup failures and release. Complete lifetime and audible
 output remain open. Name resolution has a disk fallback after archive
 miss in the read EN path; normalized archive-key equality is not the
 whole contract. — R2-ENGINE-866, R2-ENGINE-870
+
+In both main.res files, zero-based text/main.txt rows 288 and 289 contain %s. Row 290 contains %d, %02d, %s in order. The three quest section keys and five reward section keys are present at the listed rows. The committed measurements leave the argument meanings, recovery advice and on-screen use unconfirmed. %02d specifies a minimum width of two. R2-ASSET-215 records the reward headers and R2-ENGINE-344 the earlier dialogue-builder references (R2-ENGINE-2370).

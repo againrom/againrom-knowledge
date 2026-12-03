@@ -189,6 +189,145 @@ The footprint reference (`+0x2c`, `+0x30` for kind 3) is stored on the next cell
 
 **Evidence.** EXP-2203 `evidence/nav/nav1/listings/ru-wait-L2.08467.txt`, `ru-celltest-L2.03520.txt`, `evidence/nav/nav2/listings/en-wait-L2.08468.txt`; EXP-2085 `evidence/derived/code/ru-terrain-lin-L2.06912.txt`, `en-terrain-lin-L2.03582.txt`; EXP-2235 `evidence/derived/tables/pairs.tsv`. Older claims: R2-ENGINE-1762, R2-ENGINE-1761, R2-ENGINE-1213, R2-ENGINE-1214, R2-ENGINE-809, R2-ENGINE-1530, R2-ENGINE-1535, R2-ENGINE-2003, R2-ENGINE-1188, R2-ENGINE-793.
 
+## Map inn deliveries and rewards
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2365 | RU kind 5 calls extract once per bag-ID hit. Event 7 uses the last matching player's ID even when extraction returns zero. | High / Medium / Unknown | ● active | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
+| R2-ENGINE-2366 | RU selects entries by +8, all for zero on this receiver. It calls by key, clears +0x28 and deletes non-null entries. | High / Medium / Unknown | ● active | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
+| R2-ENGINE-2367 | RU event 6 compares unsigned T to wrapped K for matching unit and inn, skipping states 1 and 2. Equality queues failure. | High / Medium / Unknown | ● active | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
+| R2-ENGINE-2368 | RU escort tests the named unit's position. A conditional kill tail queues event 4 with its key and can fail the escort. | High / Medium / Unknown | ● active | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
+| R2-ENGINE-2369 | RU checks the visitor ID. Below u32(getter − 1), a selected ordinary item goes to the requesting unit's pack. | High / Medium / Unknown | ● active | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
+| R2-ENGINE-2370 | Both roots have %s at rows 288/289 and %d, %02d, %s at 290, plus three quest and five reward keys. Screen use is Unknown. | High / Unknown | ● active | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
+| R2-ENGINE-2371 | Last 11a rows retain 27 configured map/ID pairs on 9 EN maps and 48 on 16 RU maps. Campaign maps have no 11a. | High / Medium / Unknown | ● active | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
+| R2-ENGINE-2372 | Five RU +8 slots point to an empty method. Block-9 assignment is Medium. Building calls its base and embedded transfer. | High / Medium / Unknown | ● active | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
+
+### R2-ENGINE-2365
+
+The map build passes 4 to the registered inn object's +0x3c. Its step at L2.11175 walks its +8 map and calls each entry's slot +0x2c. The kind-5 table returns 7. Switch case 7 calls inn slot +0x1c, RU L2.11176. R2-ENGINE-1981 and R2-ENGINE-1016 place the registered-inn step before queue consumption on the session's low-four-bits-equal-12 path. How every entry reaches the inn's +8 map is Unknown.
+
+The read at L2.11176 calls the quest's slot +0x30 (entry +0x14), ORs the high byte with 0x0e and takes the low word as a bag lookup ID. In list order it tests player +0x2c == 0 (cmp/jne), hero +0x38 != 0 (cmp/je), then the low byte of Chebyshev distance between the hero and the registered inn position <= signed +0x3c (cmp/jg at L2.11177/L2.11178). The RU distance is the maximum of the two absolute packed-coordinate differences, from the EXP-2217 distance body and the EXP-2185 absolute-value body. R2-ENGINE-503, R2-ENGINE-1969 and R2-ENGINE-1993 distinguish the measured operands from their interpretation. R2-ENGINE-1493 identifies the absolute-value callee. See EXP-2217 evidence/native/pass7/listings/ru-dist-L2.01522.txt and EXP-2185 evidence/navigation/nav1/n1-abs-L2.01523.txt. Bag +0x7c lookup L2.01742 must return nonzero (test/je at L2.11179/L2.11180). For each listed player passing the flag, hero, distance and bag-ID tests, the RU check calls extract once. It deletes a non-null result and records the last player whose lookup succeeded, including on a null extraction. One-unit stack splitting is verified for Weapon. The call to L2.00494 precedes the conditional deleting slot +4 with argument 1. The notification call L2.00060 (masks 0x202000 and 0xffb) and sign-extended player-ID store follow either result. R2-ENGINE-1699 and R2-ENGINE-402 establish unlinking at quantity <= 1 and the Weapon split. Other stack classes remain Medium. The loop continues after a match. If it found any, it queues (7, unmodified entry +0x14, inn ID shifted left 16 OR last sign-extended player ID).
+
+RU L2.11181 first compares the event's second argument to entry +0x14, its packed low word to owner +8, and its arithmetic high half to destination +0x18 (three cmp/jne pairs). On equality with state != 1 it queues (1, quest ID, 0). The alternative rechecks the item, requires a different owner (cmp/je), equal destination and state != 2, then queues (2, quest ID, 0). For event 14, equal item and state zero return the quest ID. For event 1 or 2 the shared L2.11100 requires equal quest ID and state zero (cmp/jne then test/je). Slot +0x1c writes state 1 on 0, slot +0x18 writes 2 unless already 2. The base handler ORs 0x20 or 0x40 respectively into the per-player value. The queue is drained at L2.11182 by dispatching the three event fields via helper slot +0x14. R2-ENGINE-2341 documents the initial pack insertion and the state-1 reward predicate.
+
+**Prior grades.** High / Medium for R2-ENGINE-503, R2-ENGINE-1969, R2-ENGINE-1993, R2-ENGINE-1699. High / Medium / Unknown for R2-ENGINE-1493, R2-ENGINE-402.
+
+**Confidence.** High for these RU comparisons, queue arguments, state stores and call order. Medium for the full play sequence: registration of a taken entry in each target list, non-Weapon stack clone semantics and client notification consumption are not established here. The extraction call precedes validation of quest owner and destination. The scans cover relative calls and unconditional jumps, and absolute references in PE sections. They do not enumerate all virtual or computed callers or bulk writers. EN and the dedicated server were not read for this route.
+
+**Unknown.** Exact visible text, every caller and additional completion routes. Take one delivery, approach the target with one carrier and then with two players carrying the same ID. Compare bags, quest owner/state, notification and reward before and after the periodic check.
+
+**Amends.** R2-ENGINE-2341 left the RU item delivery transition and the getter at L2.11101 open. The getter returns state +0x10.
+
+**Evidence.** EXP-2237 evidence/native/01 through 10, especially 02/code-L2.11181.txt, 05/code-L2.11182.txt, 07/code-L2.11176.txt, 09/code-L2.11175.txt and 10/switch-L2.11183.txt. EXP-2236 evidence/native/q6-pass1/listings/ru-offer-ctors-L2.02783.txt, q6-pass2/listings/ru-reg-ctor-L2.11184.txt and q6-pass3/listings/ru-offer-pred-L2.11100.txt. EXP-2135 out/stage01/listings/ru-map-build.txt. EXP-2218 evidence/native/pass1/listings/ru-step12-L2.06032.txt.
+
+### R2-ENGINE-2366
+
+RU L2.02653 compares entry +8 to its argument (cmp/je), then the argument to zero (cmp/jne). Every match reaches L2.11185 followed by slot +4 with 1 on a non-null entry. The callee ORs 1 into the player's value, calls L2.11186 on receiver +4 with the entry ID, clears entry +0x28 and, for nonzero destination +0x18 found in helper +0x3c, calls L2.11186 on the inn's +8 map with the same ID. It takes no pack argument. L2.11187 separately walks the helper entries, calls deleting slots, then L2.02541 walks registered inns. Map build also calls L2.02541 (R2-ENGINE-512). R2-ENGINE-521 identified the offer-list cleanup caller of L2.02653. RU selects entries whose +8 matches the argument, or all entries in this receiver for zero. It calls L2.11186 with the entry key, clears entry +0x28 and calls the deleting slot on a non-null entry. Removal from the keyed maps is Medium. The per-player offer list is the receiver in EXP-2065 ru-inn-slot5.txt. Direct sites L2.11188 and L2.11189 use the global quest helper. The nine direct-call candidates do not enumerate computed callers. R2-ENGINE-2365 gives the kind-5 wrong-player failure path.
+
+In request 0xaaaaaaaa the RU handler dispatches 17 with the requesting unit's owner and this inn, then dispatches 2 with the returned key. Event 17 tests player, giving inn and state zero. The RU special request can fail an active entry for this player and giving inn. Its initiating player action was not established in this RU read.
+
+**Prior grades.** High / Unknown for R2-ENGINE-521. High / Medium / Unknown for R2-ENGINE-2341.
+
+**Confidence.** High for the RU comparison order, calls and cleared pointer. Medium for removal by key because L2.11186 was not opened. The cleanup bodies and kind-5 predicate show no deadline comparison or direct instruction removing pack contents. Neither statement excludes other callers, virtual destructors, or other binaries.
+
+**Unknown.** No causal chain from destruction of the giving inn, target inn, item or hero, from a clock advance, or from mission end to these calls was established. Repeat an accepted delivery from the same save with one change at a time and compare the active entry, bag and reward before and after the next periodic check and mission transition.
+
+**Amends.** Amends R2-ENGINE-521 for the RU L2.02653 body.
+
+**Evidence.** EXP-2237 evidence/native/04/code-L2.02366.txt and EXP-2236 evidence/native/q6-pass3/listings/ru-offer-pred-L2.11100.txt. EXP-2237 evidence/native/11/code-L2.02653.txt, code-L2.11185.txt, code-L2.02541.txt and code-L2.11187.txt; 01/refs-L2.11185.txt and 04/receiver-L2.02774.txt.
+
+### R2-ENGINE-2367
+
+The block-9 offer in R2-ENGINE-2341 stores the hero identifier at +0x14, target inn at +0x18 and duration at +0x1c. RU request arm L2.11123 calls L2.11124 at L2.11190. This body's only store takes GetTickCount into dword +0x20. R2-ENGINE-2170 and R2-ENGINE-2171 identify the clock import. EXP-2237 measures the quest start store and threshold using the previously identified clock. There is no pack insertion in this arm or callee. Slot +0x28 at L2.11125 returns 6; +0x2c also returns 6; +0x30 returns entry +0x14. The table at L2.11191 returns kind 6. Its assignment by the block-9 constructor is Medium on the published windows. The reference at L2.11192 is an address operand or data. The EXP-2236 constructor window ends at L2.11193. The kind-6 role as a message from one inn to another is Medium pending the visible text.
+
+Periodic switch 6 calls slot +0x18 (R2-ENGINE-2365, plans 08–10). At L2.11194 the entry's cached unit +0x2c is reused; when zero the low 16 bits of slot +0x30 are looked up via L2.06756. This call uses the low 16 bits when the cached pointer is zero. Other calls to the same lookup do not identify this receiver. R2-ENGINE-1198, R2-ENGINE-2310, R2-ENGINE-2313 and R2-ENGINE-2314 describe other L2.06756 call contexts. A failed lookup exits (cmp/jne then jmp). The RU distance is the maximum of the two absolute packed-coordinate differences, from the EXP-2217 distance body and the EXP-2185 absolute-value body. R2-ENGINE-503, R2-ENGINE-1969 and R2-ENGINE-1993 distinguish the measured operands from their interpretation. R2-ENGINE-1493 identifies the absolute-value callee. See EXP-2217 evidence/native/pass7/listings/ru-dist-L2.01522.txt and EXP-2185 evidence/navigation/nav1/n1-abs-L2.01523.txt. With a unit, the low byte of Chebyshev cell distance to the registered inn must be <= signed radius +0x3c (cmp/jg). Map construction sets 4. The kind-4-only helper call is skipped. It queues (6, full slot +0x30, inn ID shifted left 16).
+
+The event-6 arm at L2.11195 tests full unit key against +0x14, arithmetic high half against +0x18 (cmp/jne twice), and both state predicates for 1 and 2 (test/jne twice). Let T = GetTickCount(), S = dword +0x20 and D = dword +0x1c. In RU, event 6 with matching unit and destination skips states 1 and 2. Compare the current unsigned clock T to K = u32(S + (u32(D × 1000) >> 4)). T < K queues 1. T >= K queues 2. Applying the result requires state zero. Acceptance sets S, and event 16 with this quest ID sets S again. The unsigned cmp/jae is at L2.11196/L2.11197. For S = 4294967280 and D = 16, K = 984. T = S already takes failure.
+
+**Prior grades.** High / Medium for R2-ENGINE-503, R2-ENGINE-1969, R2-ENGINE-1993, R2-ENGINE-2314, R2-ENGINE-2170, R2-ENGINE-2171. High / Medium / Unknown for R2-ENGINE-1493, R2-ENGINE-1198, R2-ENGINE-2310, R2-ENGINE-2313.
+
+**Confidence.** High for the RU kind-6 getters, start store, imported clock, operands and comparisons. Medium for message delivery as shown to the player, and for end-to-end operation through the cached unit lookup. The comparison is reached on an arrival event. The read does not identify a general expiry sweep.
+
+**Unknown.** Automatic failure away from the destination, other clock resets, text and EN/server parity. Take the quest, wait outside the radius beyond its deadline and check its state before approaching; repeat with an early arrival.
+
+**Amends.** R2-ENGINE-2341 left the kind getter and taken callee unread.
+
+**Evidence.** EXP-2237 evidence/native/12/code-L2.11124.txt, code-L2.11125.txt, code-L2.11198.txt, code-L2.11199.txt, code-L2.11195.txt, refs-L2.11124.txt and slots-L2.11191.txt; 13/code-L2.11194.txt and import-L2.02355.txt; 08–10 inn dispatch. EXP-2236 evidence/native/q6-pass2/listings/ru-request-tail-L2.11200.txt and q6-pass1/listings/ru-offer-ctors-L2.02783.txt. EXP-2068 out/listings/ru-offer-b.txt and EXP-2237 evidence/native/12/refs-L2.11191.txt.
+
+### R2-ENGINE-2368
+
+The RU kind-4 constructor installs table L2.11201. Its slots +0x28, +0x2c and +0x30 give kind 4, test 6 and the unit key +0x14 (EXP-2236 constructor listing). R2-ENGINE-537 describes the offer's candidate; R2-ENGINE-2341 describes removal if the unit lookup fails on acceptance. Failure to resolve the cached unit during L2.11194 instead returns from that check. The shared distance and low-word lookup in R2-ENGINE-2367 use the escorted unit's position. The RU distance is the maximum of the two absolute packed-coordinate differences, from the EXP-2217 distance body and the EXP-2185 absolute-value body. R2-ENGINE-503, R2-ENGINE-1969 and R2-ENGINE-1993 distinguish the measured operands from their interpretation. R2-ENGINE-1493 identifies the absolute-value callee. See EXP-2217 evidence/native/pass7/listings/ru-dist-L2.01522.txt and EXP-2185 evidence/navigation/nav1/n1-abs-L2.01523.txt. This call uses the low 16 bits when the cached pointer is zero. Other calls to the same lookup do not identify this receiver. R2-ENGINE-1198, R2-ENGINE-2310, R2-ENGINE-2313 and R2-ENGINE-2314 describe other L2.06756 call contexts. At the inclusive radius the procedure sets the arrival flag *before* testing kind 4 and doing the position lookup L2.11202. If this returns nonzero, L2.11203 writes the returned object's +0x14 into the escorted unit's +0x14. Even when the lookup returns zero (cmp/je), the arrival flag still emits event 6.
+
+At L2.11204, case 6 compares the full key with entry +0x14 and the arithmetic high half of the packed argument with +0x18 (cmp/jne twice). With state != 1 (test/jne), it queues event 1. Case 4 requires equal unit key (cmp/jne) and state != 2 (test/jne) to queue event 2; no destination comparison occurs in that arm. The shared handler requires state zero before applying either result. Case 12 just returns the quest ID for an equal unit key. In the state-0x10 branch, L2.11205..L2.11206 pushes victim dword +4 and literal 4. The examined RU kill path, on reaching this tail with a non-null victim and victim +0x148 zero, queues event 4 with the victim's key. On an active escort with the same full key this can queue failure without a destination test. Coverage of other death paths is Unknown. R2-ENGINE-1158, R2-ENGINE-1696, R2-ENGINE-1981, R2-ENGINE-2258 and R2-ENGINE-772 cover the older kill and scheduler context.
+
+**Prior grades.** High / Medium for R2-ENGINE-503, R2-ENGINE-1969, R2-ENGINE-1993, R2-ENGINE-2314, R2-ENGINE-1124, R2-ENGINE-772. High / Medium / Unknown for R2-ENGINE-1493, R2-ENGINE-1198, R2-ENGINE-2310, R2-ENGINE-2313.
+
+**Confidence.** High for the RU key, position, radius and state comparisons. Medium for the in-play escort and ownership effect. The position lookup calls unread helpers. Attribution of every unit death to event 4, effects on the giving inn, EN/server behaviour and visible messages are Unknown.
+
+**Unknown.** Leave the hero behind and bring only the named escort to the target, first five and then four cells away; compare quest state. Repeat with a different unit, and kill the named escort before arrival.
+
+**Amends.** R2-ENGINE-1124 left the RU call at L2.06291 unread. Its context is the escort owner-change routine.
+
+**Evidence.** EXP-2103 out/code/listings/ru-kill.txt at L2.11205..L2.11206 and EXP-2237 evidence/native/15/code-L2.11207.txt. EXP-2237 evidence/native/13/code-L2.11194.txt, 14/slots-L2.11201.txt, 14/code-L2.11202.txt, 14/code-L2.11203.txt and 15/code-L2.11204.txt, code-L2.11207.txt. EXP-2236 evidence/native/q6-pass1/listings/ru-offer-ctors-L2.02783.txt.
+
+### R2-ENGINE-2369
+
+RU uses the first entry matching player, giving inn and state 1. A zero reward value, including no matching entry, proceeds only for owner byte +0xa78 > 0x32. Selection requires a visitor-ID hit. It looks up the requesting unit's owner and uses that unit's pack. For an extracted ordinary item, unsigned index < u32(getter − 1) calls pack insert. Calling this boundary the last list position is Medium. The first match exits at L2.11208. The cmp/jne at L2.11209/L2.11210 selects the owner-byte gate for zero. R2-ENGINE-536 describes the per-player lists and grades the generator receiver Medium. R2-ENGINE-2342 establishes the clamp and suppression of duplicate reward lists. R2-ENGINE-943 describes two generator setups using the clamped reward. R2-ENGINE-2343 gives training. In the RU selection head, L2.02366 looks up the requesting unit's low ID in inn +0xa4; test/jne followed by the exit jump rejects a missing unit. An index below 0x100 (unsigned cmp/jae) looks up inn +0x88 by the sign-extended ID of this unit's owner and extracts the chosen element by index. The visitor lookup pointer is discarded after the nonzero test. The checked prefix has no comparison between this unit and the offer's hero. R2-ENGINE-1921 covers the call at L2.08970. R2-ENGINE-402, R2-ENGINE-1699 and R2-ENGINE-2338 cover the pack operations. EN gold, training and the masked dispatch prefix are older findings. R2-ENGINE-1912, R2-ENGINE-489, R2-ENGINE-491 and R2-ENGINE-521 cover the entry and existing selection arms.
+
+For 0xfffd the builder branches past the entry if L2.04394 returns nonzero (test/jne) or L2.11211 returns zero (cmp/je). The latter takes the signed quotient of the local amount by 16, truncated toward zero. It stores the low word of field 0x1d OR (field 0x1e shifted left eight) at +0x42. Selecting it passes the low then high byte as the first and second arguments of L2.11212, allocates a 0x208 object and attempts placement using the visitor position and 5. A null constructed unit or a zero placement result bypasses insertion. The lookup at L2.11213 has no null test of its own. Placement success reaches L2.04402 at L2.06837, copies the visitor's owner field and reaches registration. R2-ENGINE-1207 and R2-ENGINE-788 cover the insertion or registration sequence. The 256-instruction window ends before the request returns. The table helpers and the possible unit kinds were not decoded.
+
+For other class words outside 0xfffd..0xffff, cmp/sbb/inc at L2.11214 sets the flag for unsigned index >= the return of L2.01746 minus 1. Below that limit the item gets dword +8 = 1 and goes through L2.01313 on U+0x7c. At or above the unsigned bound, the branch calls item slot +0x38 and conditionally +0x3c, then reaches notification. R2-ENGINE-402 and R2-ENGINE-2344 cover the +0xc getter and the limits of interpreting it as a count. The visible effect at or beyond this bound is Unknown. R2-ENGINE-2342 gives the subsequent cleanup of the list and finished quest.
+
+**Prior grades.** High / Medium for R2-ENGINE-1921, R2-ENGINE-1699, R2-ENGINE-2338, R2-ENGINE-2344, R2-ENGINE-1124, R2-ENGINE-1207, R2-ENGINE-788. High / Medium / Unknown for R2-ENGINE-402, R2-ENGINE-536.
+
+**Confidence.** High for the RU branch operands, ordered checks and selection arguments. Medium for the full selection path, spawned unit and list-count interpretation. Other generic item slots, the qualified caller, and the complete distribution of generated rewards remain unread.
+
+**Unknown.** With a finished entry, visit with a second unit of the same player and then a different player. Compare each displayed choice, placed unit, pack and remaining quest after selection, including the last ordinary item.
+
+**Amends.** R2-ENGINE-2342 left the other reward entries unread. The clamp and payment apply if construction proceeds. A first matching entry with zero reward reaches the same owner-byte gate as no entry. R2-ENGINE-1124 left the RU call at L2.06295 unread. Its context is the reward request routine.
+
+**Evidence.** EXP-2237 evidence/native/04/code-L2.02366.txt and 16/code-L2.11215.txt, code-L2.11152.txt. EXP-2131 evidence/derived/code/p7-ru-gencaller-L2.00058.txt at L2.11216..L2.11217.
+
+### R2-ENGINE-2370
+
+In both main.res files, zero-based text/main.txt rows 288 and 289 contain %s. Row 290 contains %d, %02d, %s in order. The three quest section keys and five reward section keys are present at the listed rows. The committed measurements leave the argument meanings, recovery advice and on-screen use unconfirmed. %02d specifies a minimum width of two. In text/quest.txt the three section headers for quests 4, 5 and 6 occur at rows 22, 28 and 36 in both roots. The five reward keys and row pairs EN/RU are treasureitem 80/81, treasuremoney 83/84, treasurexp 86/88, treasureenchant 89/92 and treasureally 92/95. R2-ASSET-215 (High) records the reward headers. R2-ENGINE-344 (Medium) and EXP-2041 record dialogue-builder references. The new bilingual measurements supply row indices and printf signatures. The earlier keys and dialogue references do not establish substitution meanings.
+
+Each client contains the lowercase ASCII format key quest%d and the five lowercase reward keys. Searching PE sections for the NUL-terminated suffix and for the absolute address produced a .text operand candidate for each key in each client. The scan does not decode the instruction at the candidate, enumerate computed references or establish which screen made the request. Only section identifiers and conversion signatures are published from these selected rows. No display prose was identified in the range.
+
+**Confidence.** High for the counted resource row positions, typed conversions and case-sensitive search hits. Unknown for offer versus taken screens, final success/failure notice, reward selection formatting and the actual argument producers.
+
+**Unknown.** In each localization on the same inn map, compare the offer, accepted list, arrival notice and reward help for all three kinds. Record region, timer and chosen reward and match all substitutions to the indexed rows.
+
+**Evidence.** EXP-2237 evidence/native/17/archives.tsv and 18/template-keys.tsv, en-key-references.txt and ru-key-references.txt.
+
+### R2-ENGINE-2371
+
+maps.py joined every map measured in the installed corpus of R2-ASSET-132 and R2-ASSET-361 to its measured 11a entries. It verified each map's entry count, including zero, and sorted by entry index. R2-ENGINE-512 establishes the last matching entry, d00 = placed ID, d04 = mask, d08 = source of the low word when mask & 2. 376 entries on 12 of 13 EN root maps and 477 on 29 of 37 RU root maps. The 46 campaign maps per root contain zero. Grouping by map and ID before the final field test gives 50 EN and 132 RU distinct pairs, of which 27 on 9 EN maps and 48 on 16 RU maps retain the word. The full map, mask and word counts are published alongside the totals. A pair counts one ID within one map regardless of the number of placements sharing it.
+
+EXP-2237 counts final configured map/ID pairs in the installed-map tables. The block 6, 9 and 10 tests and per-player list structure are earlier results (R2-ENGINE-536, R2-ENGINE-537 and R2-ENGINE-2341). +8 low word is passed by block 10 when retained and nonzero. Its item-ID interpretation and the identification of the generator receiver as the placed inn are Medium (R2-ENGINE-2341 and 536). Kind 5 block 10 checks the other-inn helper then this nonzero word. The inspected kind-6 block 9 and kind-4 block 6 call the other-inn helper; kind 6 also looks up the chosen building, and kind 4 needs a candidate (R2-ENGINE-2341 and R2-ENGINE-537). The escort candidate uses the actor flag sourced from type-6 bit 4, not a counted 11a word. The census does not equate 11a ID count with the entire registry of placed inns. Its map counts cannot establish how often kinds 4 or 6 are offered.
+
+**Prior grades.** High / Unknown for R2-ENGINE-512. High / Medium / Unknown for R2-ENGINE-536, R2-ENGINE-2341. High / Medium for R2-ENGINE-537.
+
+**Confidence.** High for the stored population totals and last-ID computation. Medium for player-visible offer eligibility given the extra entry, candidate, draw and registration gates. Runtime offer counts Unknown.
+
+**Unknown.** In each root load CROSS2.ALM and compare visits to named inns against the last matching row, with the same hero, a valid escort then no candidate, and another inn then none. Record the generated list at each visit.
+
+**Evidence.** EXP-2237 evidence/native/map-census/maps.tsv, totals.tsv, words.tsv and flags.tsv, with maps.py. EXP-2068 out/maps/counts.tsv, t11a-entries.tsv and out/listings/ru-offer-a.txt, ru-offer-b.txt.
+
+### R2-ENGINE-2372
+
+The five RU +8 slots point to L2.00543 (High). EXP-2025 measured zero local archive operations in that body (R2-ENGINE-200). R2-SESSION-330 identifies a call to it. Building Serialize calls the base and the embedded +0x4a transfer. The latter requests 0x16 bytes (R2-SESSION-325). The slot value at L2.11191 is High. Its assignment by block 9 remains Medium. Which inn quests and lists survive a separate session save/load is Unknown. These tables are L2.11218, L2.11201, L2.11219, L2.11191 and L2.11220. R2-ENGINE-200 grades its whole programme Medium. R2-SESSION-330 left the callee unread. R2-ENGINE-1398, R2-SESSION-314 and R2-SESSION-410 cover the base archive calls. The 0xec map inn table L2.02544 installed by the constructor in R2-ENGINE-512 uses Building Serialize at L2.02582. R2-ENGINE-517 and R2-SESSION-502 identify this same Building method from other subclasses. Its RU body through return first calls L2.01164, calls L2.04277 on the embedded object at +0x4a with the archive argument, then tests archive mode (test/je at L2.11221/L2.11222). Both scalar paths address +0x40, +0x42, +0x44, +0x46, +0x48, +0x60, +0x61, +0x64 and +0x68. LOAD also reconstructs +0x3c. The direct transfers visible in this method do not select the per-player offer or reward maps at +0x6c or +0x88. R2-ENGINE-618 describes the separate EN Building arguments.
+
+**Prior grades.** Medium for R2-ENGINE-200, R2-SESSION-410. High / Medium / Unknown for R2-SESSION-330. High / Medium for R2-SESSION-325, R2-ENGINE-1398, R2-SESSION-314, R2-SESSION-502.
+
+**Confidence.** High for the RU slot resolutions, empty base method identity and direct Building field arguments. Medium for the bound on what the inn archive path preserves: the parent L2.01164, raw transfer helper and independent session serializers were not exhaustively followed here. The selected prior Building partitions in R2-ENGINE-603 are not an inn quest save witness.
+
+**Unknown.** Which active entries, offers, finished entries and unclaimed rewards survive SAVE/LOAD, including message start time. In a mode supporting a saved session, capture matched saves before acceptance, while active, and after completion before claiming. Quit, reload each, compare both inns, bag, clock and availability of payment.
+
+**Amends.** R2-SESSION-502 left the direct accesses of RU Building Serialize open. Outpost slot 1 and indirect persistence remain open.
+
+**Evidence.** EXP-2237 evidence/native/19/slots-*.txt and code-L2.02582.txt. Class identification from EXP-2236 evidence/native/q6-pass2/listings/ru-reg-ctor-L2.11184.txt and q6-pass3/listings/ru-offer-pred-L2.11100.txt.
+
 ## ROM2 goods, inns and transfers (EXP-2236)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -199,8 +338,8 @@ The footprint reference (`+0x2c`, `+0x30` for kind 3) is stored on the next cell
 | R2-ENGINE-2338 | ROM2 pack move s to d: the entry is unlinked, then inserted before entry d of the shortened list (d < 0: first; d >= count: last), ending at d, those between shift one; a stack part merges into the first equal stackable entry. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
 | R2-ENGINE-2339 | ROM2 sale: a pending item with price 0 (dword +0x1c) is skipped: no credit, no unlink, owner kept; undo, or the EN leave message (undo, then leave), puts it in the pack; leave by shop tick or transition without undo: Unknown. | High / Medium / Unknown | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
 | R2-ENGINE-2340 | EN shop cancel: an item taken from a shelf by a base-item or armour clone keeps tag byte +0x4d = shelf 1..4; undo places a tagged item by tag - 1 before any type rule (High, EN); other clones, RU shop, restored stock unread (Medium). | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
-| R2-ENGINE-2341 | ROM2 map Inn: past the entry exits of R2-ENGINE-536, block 10 offers an item delivery (word as item: Medium) if the helper holds over one Inn and word +0xd4 is nonzero; no owner, distance or item test read there; completion Unknown. | High / Medium / Unknown | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
-| R2-ENGINE-2342 | ROM2 Inn gold reward: R = the finished quest's reward dword, held to 250..16383000; the offer word is trunc(R / 250) and choosing it pays word x 250 gold at once, so gold is paid in steps of 250. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
+| R2-ENGINE-2341 | RU periodic item and timed-arrival handlers are identified. Other paths, play and EN/server parity remain open. | High / Medium / Unknown | ● active (amended) | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
+| R2-ENGINE-2342 | When reward construction proceeds, gold pays 250 × trunc(clamped reward / 250). Zero first reaches the owner-byte gate. | High / Medium | ● active (amended) | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
 | R2-ENGINE-2343 | ROM2 Inn skill training: A = 250 x trunc(R / 250); skills 1..5 in order, main skill and skill 5 add A/5 to a carry, others set carry/8 + A/40; a skill takes the carry up to T(100), the excess passes on; level rises only without excess. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
 | R2-ENGINE-2344 | ROM2 action 28 with recipient V at 1024 or more pack entries: V's pack is unchanged, U gets a new empty pack, and U's items stay in an old pack that no field read holds; below 1024 every item moves, past 1024 too. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
 | R2-ENGINE-2345 | ROM2 map stock with a unit owner: a later unit of one identity in the list replaces the earlier (High); EN builder registers type-6 rows in index order, so goods go to the highest index placed (High, EN); RU order, file order Medium. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
@@ -385,6 +524,10 @@ In block 10 `L2.11115`..`L2.11112` no building lookup is made, and no item test:
 
 **Evidence.** `experiments/EXP-2236-rom2-goods-inns/evidence/native/q6-pass1/listings/*.txt`, `scans/*.txt`; `native/q6-pass2/listings/*.txt`, `scans/*.txt`; `native/q6-pass3/listings/*.txt`, `scans/ru-q6-arms.txt`; `derived/tables/q6-inn-ru-en.tsv`; `older-claims.tsv`; `experiments/EXP-2068-rom2-map-records/out/listings/{ru,en}-offer-b.txt`; `experiments/EXP-2135-rom2-start-facing/out/stage01/listings/ru-map-build.txt`; `experiments/EXP-2077-rom2-signpost/evidence/measured/listings/ru-building-by-id.txt`. Other claims on these bodies: R2-ENGINE-412, R2-ENGINE-489, R2-ENGINE-490, R2-ENGINE-491, R2-ENGINE-521, R2-ENGINE-1590, R2-ENGINE-1670, R2-ENGINE-1746, R2-ENGINE-537, R2-ENGINE-607, R2-ENGINE-1198, R2-ENGINE-1912, R2-ENGINE-2214.
 
+**Amended.** R2-ENGINE-2365 identifies a periodic RU kind-5 completion and failure route. The getter at L2.11101 returns the state dword +0x10.
+
+**Amended.** R2-ENGINE-2367 resolves the RU kind getter, taken arm and timed arrival. The table at L2.11191 returns kind 6. Its assignment by the block-9 constructor is Medium on the published windows. RU periodic item and timed-arrival handlers are identified (R2-ENGINE-2365, 2367). Other completion paths, observed play and matching EN/server transitions remain Unknown.
+
 ### R2-ENGINE-2342
 
 **The value.** The builder RU `L2.00058` (EN `L2.05646`) takes R from dword `+0x24` (`L2.11126`) of the first helper entry with this player, this Inn and state 1. Without one it leaves, unless owner byte `+0xa78` is above 0x32 (`L2.11127`). Then it holds R: above 0xf9fc18 to 0xf9fc18 (`cmp` / `jle L2.11128`), below 0xfa to 0xfa (`cmp` / `jge L2.11129`; `L2.11130`..`L2.11131`, EN `L2.11132`..`L2.11133`). It leaves when the Inn already holds a reward list for the player (`L2.11134` on Inn `+0x88`).
@@ -410,6 +553,8 @@ So a delivery reward H `+0x130` / 100 (R2-ENGINE-2341) is cut to a multiple of 2
 **Amends.** R2-ENGINE-536: the unread reward builder `L2.00058`. R2-ENGINE-1912: the EN arms 0xffff and 0xfffe. R2-ENGINE-943: its Unknown on what `L2.00058` is: the reward list builder; the clamp 250..16383000 is the one read there, and the item entries it describes are the other entries of the list, not read here.
 
 **Evidence.** `experiments/EXP-2236-rom2-goods-inns/evidence/native/q6-pass1/listings/*.txt`, `scans/*.txt`; `native/q6-pass2/listings/*.txt`, `scans/*.txt`; `native/q6-pass3/listings/*.txt`, `scans/ru-q6-arms.txt`; `derived/tables/q6-inn-ru-en.tsv`; `older-claims.tsv`; `experiments/EXP-2131-rom2-death-items/evidence/derived/code/p7-ru-gencaller-L2.00058.txt`; `experiments/EXP-2061-rom2-hero-growth/out/listings/{ru,en}-item-use.txt`. Other claims on these bodies: R2-ENGINE-412, R2-ENGINE-489, R2-ENGINE-491, R2-ENGINE-521, R2-ENGINE-943, R2-ENGINE-1590, R2-ENGINE-1746.
+
+**Amended.** R2-ENGINE-2369 identifies the RU class-0xfffd and ordinary-item selection paths. The clamp and payment apply if construction proceeds. A first matching entry with zero reward reaches the same owner-byte gate as no entry.
 
 ### R2-ENGINE-2343
 
@@ -16437,6 +16582,8 @@ generator of R2-ASSET-123 over them would settle which kinds they build.
 
 **Amended.** R2-ENGINE-1817 reads the caller of slot 5: the Buildings method calls it on every listed object once per container pass (RU; EN Medium); the container pass runs once per 16 session ticks in RU (Medium).
 
+**Amended.** R2-ENGINE-2366 reads selection by entry +8 on the offer-list receiver, the removal call and the deleting slot.
+
 ## Hire entry, mission and mission end
 
 | ID | Public functional claim | Confidence | Status | Evidence |
@@ -30921,7 +31068,7 @@ questions 2 and 3; `evidence/run-2-player.tsv`, `evidence/run-3-player.tsv`,
 | R2-ENGINE-1121 | ROM2 selector stops order 3 through L2.01576 when target +0x54 is 0x10; order 1 stops on +0x90 arrival. | High / Medium | ● active (amended) | [EXP-2153](../experiments/EXP-2153-rom2-order-machine-5/) |
 | R2-ENGINE-1122 | RU byte +0x4c bit 8: one or-8 and three and-0xf7 sites among byte stores with a nearby bit operation; wide stores unclassified; meaning open. | Medium | ● active (amended) | [EXP-2153](../experiments/EXP-2153-rom2-order-machine-5/) |
 | R2-ENGINE-1123 | RU script cases store into a result array; a script action switch calls eleven Group methods; no +0xbbec operand read. | High / Medium | ● active (amended) | [EXP-2153](../experiments/EXP-2153-rom2-order-machine-5/) |
-| R2-ENGINE-1124 | RU L2.06060 has three E8 sites (input, a Group method, the script action switch); L2.01724 has no reference in six forms. | High / Medium | ● active | [EXP-2153](../experiments/EXP-2153-rom2-order-machine-5/) |
+| R2-ENGINE-1124 | RU L2.06060 has three E8 sites (input, a Group method, the script action switch); L2.01724 has no reference in six forms. | High / Medium | ● active (amended) | [EXP-2153](../experiments/EXP-2153-rom2-order-machine-5/) |
 | R2-ENGINE-1125 | RU slot +0x34 blow subtracts a helper result from target word +0x42; approach wrapper sets step and state 1. | High / Medium | ● active | [EXP-2153](../experiments/EXP-2153-rom2-order-machine-5/) |
 | R2-ENGINE-1126 | ROM2 AI constructor L2.06231 writes the 16 scorer preference bytes as constants 2,1,2,4,4,2,1,0,2,1,4,0,2,1,2,4. | High / Medium | ● active | [EXP-2153](../experiments/EXP-2153-rom2-order-machine-5/) |
 | R2-ENGINE-1127 | ROM2 helpers L2.02430 and L2.02408 only turn and set state; read part of L2.01527 prepares casts or clears +8. | High / Medium | ● active (amended) | [EXP-2153](../experiments/EXP-2153-rom2-order-machine-5/) |
@@ -31386,6 +31533,8 @@ Population: RU allods2.exe; six forms: E8 rel32, E9 rel32, 0F 8x rel32, EB rel8 
 **Amends.** R2-ENGINE-1017 and R2-ENGINE-1041: the L2.01724 negative now also covers Jcc rel32 and rel8 forms; R2-ENGINE-1040's other callers of L2.06060 are these sites.
 
 **Evidence.** EXP-2153 generated/scan/ru-refs-pass1.tsv, ru-refs-pass3.tsv, win/ru-caller-L2.06069.lst, ru-caller-L2.03492.lst, ru-caller-L2.06070.lst.
+
+**Amended.** R2-ENGINE-2368 identifies the RU call at L2.06291 in the escort owner-change routine. R2-ENGINE-2369 identifies L2.06295 in the reward request routine. The other six call contexts retain their earlier scope.
 
 ### R2-ENGINE-1125
 

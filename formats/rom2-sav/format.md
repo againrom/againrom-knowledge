@@ -191,8 +191,7 @@ makes each Building object from the file is unread. In the bodies read
 object on a key hit. — R2-ENGINE-1221
 
 An Outpost, the type-10 group object, is a Building in the Buildings list. Its Serialize calls Building Serialize and
-nothing else in both roots; whether Building Serialize or Outpost slot 1 writes any Outpost field (member list,
-template list, group number, reload, countdown) is unread (Medium). — R2-SESSION-502
+nothing else in both roots (R2-SESSION-502). The RU Building body directly transfers the fields listed in R2-ENGINE-2372. Outpost slot 1 and indirect persistence remain open.
 
 A load builds an Outpost through its class record ("Outpost", size 0xcc, schema 1, base Building): the default
 constructor and init leave empty member and template lists, group number 0, reload 120 without S, and no countdown
@@ -2196,4 +2195,6 @@ An Inn's skill training spreads A = 250 x trunc(R / 250) over skills 1 to 5 in o
 
 Script action 28 moves every item of U's pack to V's when V's pack holds fewer than 1024 entries; the count is tested once. At 1024 or more V's pack is unchanged, U gets a new empty pack, and U's items stay in an old pack that no field read holds (lost in play: Medium). High for the bodies (R2-ENGINE-2344, amending R2-ENGINE-1748 and R2-ENGINE-1828).
 
-The reward list builder `L2.00058` is read for its clamp 250..16383000, its gold entry and its skill entry; the item entries of its list stay unread (R2-ENGINE-2342, amending R2-ENGINE-943).
+The reward list builder `L2.00058` is read for its clamp 250..16383000, its gold entry and its skill entry; the RU ordinary-item and class-0xfffd selection arms are now identified by R2-ENGINE-2369 (R2-ENGINE-2342, amending R2-ENGINE-943).
+
+The five RU +8 slots point to L2.00543 (High). The earlier archive read measured zero local archive operations in that body (R2-ENGINE-200). R2-SESSION-330 identifies a call to it. Building Serialize calls the base and the embedded +0x4a transfer. The latter requests 0x16 bytes (R2-SESSION-325). The slot value at L2.11191 is High. Its assignment by block 9 remains Medium. Which inn quests and lists survive a separate session save/load is Unknown. Building's direct fields exclude the offer and reward lists at +0x6c and +0x88 (R2-ENGINE-2372, R2-SESSION-502).
