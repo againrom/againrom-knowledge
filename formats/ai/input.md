@@ -18,6 +18,8 @@ a nearby second receiver and mission scripts are not excluded (Medium) (TAVERN-0
 Of 35 kind comparisons none has an immediate of 43..45 or 49..51; 14 compare word +0x0e with 0x21, 0x3f or 0x40,
 a band that contains both kind sets, and whether the object tested there can be a Building was not read (Medium)
 (TAVERN-049). No purse call or Tavern-class object found belongs to such an inn (TAVERN-046, TAVERN-048, Medium).
+The static Tavern's `+0x9c` purse word is read and written by commands `0x37` and `0x38`
+over the zones searched; a map-placed Tavern as their receiver stays Unknown (SAV-1411, TAVERN-048).
 A fountain's charge is spent before any test of the receiver (ITEM-257).
 A potion drunk from the pack is deleted at health above 0 (ITEM-260, ITEM-261); a charges-only effect it carries is applied once and not stored (ITEM-260, MAGIC-502; Medium that a Potion Effect of that mode reaches that branch, and for the mana arm, with no mage test in the arm summary of ITEM-261).
 
@@ -330,3 +332,5 @@ An attack's blow lands at impact when reach >= d for the two current fine points
 A refused reacquisition of an AI-owned unit leaves the target pointer and runs an idle turn (AI-864) whose turn routine stores no order, route or position field in the window read (AI-884; Medium for the call as a whole, AI-395).
 
 Heal decision claims for this machine: AI-962, AI-963, AI-964, AI-965, AI-966, AI-967, AI-968, AI-969; the routes they extend were first listed in AI-788. The table is on [behavior.md](behavior.md).
+
+Manual Retreat after a LOAD: the group gate and member loop of the policy pass carry no actor test (`AI-1046`); on the counter route `R0147`, the only in-play caller found (`AI-639`), the first policy after LOAD runs at the first slot with pre-increment counter 6 modulo 16, and the thread loop `R0075` has no modulo and is not excluded (`AI-1048`, `AI-904`); in the zone `L02478..L00612` three value-1 stores set `mover+0x98` and no found call site lies in the progress 1 or 2 arms (`AI-1049`; `MAGIC-ACTGATE-079` states the same three setters image-wide, Medium); the tail state under Retreat after LOAD (`AI-1050`).

@@ -279,3 +279,7 @@ Withdrawal and retreat reads: the callee `R1362` (body unread) has no direct cal
 The mage support arm reaches its Heal targets only past a mana-above-10 test (AI-963); the participant arm only past the floor-word test (AI-964); the defender's heal targets the protected unit past the cost test (AI-965). Which arm a unit takes and the routines that hold a Heal cast without a live route are AI-962 and AI-966; the route list is AI-788. A book with no Heal ends the first two arms and leaves the defender's heal reading a null record when the protected unit is damaged (AI-969).
 
 Heal decision claims for this machine: AI-962, AI-963, AI-964, AI-965, AI-966, AI-967, AI-968, AI-969; the routes they extend were first listed in AI-788. The table is on [behavior.md](behavior.md).
+
+Manual Retreat after a LOAD: `+0xb388` is 0 after the new-session constructor (`AI-1047`); the tail state under Retreat after LOAD (`AI-1050`).
+
+Manual Retreat after a LOAD: the policy pass carries no actor test (`AI-1046`); on the counter route the first policy is at pre-increment counter 6 modulo 16 and the thread loop is not excluded (`AI-1048`).

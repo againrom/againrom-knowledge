@@ -1255,3 +1255,7 @@ The EN insert-at body `L2.08358` is read and equals RU (R2-ENGINE-2338, amending
 | +8 (low word) | +8 low word is passed by block 10 when retained and nonzero. Its item-ID interpretation and the identification of the generator receiver as the placed inn are Medium (R2-ENGINE-2341 and R2-ENGINE-536). | R2-ENGINE-2371 |
 
 Type-11a population: 376 entries on 12 of 13 EN root maps and 477 on 29 of 37 RU root maps. The 46 campaign maps per root contain zero. Before grouping, 223 EN and 250 RU entries have flag 2 and a nonzero low word. Using the last row for each map/ID leaves 27 configured pairs on 9 EN root maps and 48 on 16 RU root maps. Offer frequency is Unknown (R2-ENGINE-2371).
+
+## Save and restore of mission fields
+
+RU archive load of [Session+0x7c]+0x10 clears the list, reads a count and appends at the tail each object read with class record L2.11225; that record has no data reference, so no other class names it as base (R2-ENGINE-2394, amends R2-ENGINE-1011; High / Medium / Unknown). Unknown: the map-stage append in play, a list pointer held in a local, and the count and objects of the list after an original load.

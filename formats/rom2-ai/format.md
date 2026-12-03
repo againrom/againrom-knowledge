@@ -734,3 +734,30 @@ RU requires a visitor-ID hit, then uses the requesting unit's owner and pack. An
 The last type-11a row per map/ID leaves 27 configured pairs on 9 EN root maps and 48 on 16 RU root maps (R2-ENGINE-2371).
 
 Five RU archive slots resolve to the empty base method. Assignment of one table by block 9 is Medium. Building directly transfers scalar fields and the embedded block. Quest persistence is Unknown (R2-ENGINE-2372, R2-SESSION-502).
+
+RU order setters on a recruit: the hire creator gives the unit order 0xc and byte +0x20 = 3 of the record at its new Group +0x3c (R2-ENGINE-2436, Medium). RU new Unit fields: R2-ENGINE-2435; RU template own name: R2-ENGINE-2438.
+ R2-ENGINE-2437 gives the Item and Effect constructor fields: the Item constructor stores no byte +0x47, the Effect constructor stores dword +0x44 = 0, which spans its +0x47.
+
+The 13 call forms of slot +0x9c per root are in R2-ENGINE-2439 (Medium).
+
+Automatic-casting byte, EN: the three direct send sites are listed in R2-SESSION-596; no direct site lies in the three town routines R2-SESSION-600 names (EN, Medium); the town value is Unknown. EN Player +0x10 and +0x14: 0, 0 from the constructor; the join `L2.00197` stores the message dwords +0xa and +0xe (R2-SESSION-599, Medium).
+
+## Save and restore of mission fields
+
+EN command post-load L2.03452 tests seven pointers; on a lookup miss the branch keeps the saved dword, so this routine leaves a saved target with no registry entry as a stale value, neither nulled nor replaced (R2-ENGINE-2392, amends R2-ENGINE-937; High / Medium / Unknown). Unknown: which death or removal step clears command +0xc before a save can run.
+
+RU Group constructor passes the record to helper L2.00342 with 0 and 0x50 (helper unread; a fill by argument convention, Medium), then stores +8, +9, +0x20 = 0 and +0x45 = 1; EN recount R2.0097 (+0xbbe8 = 0) clears and may set +0x45 (R2-ENGINE-2393, amends R2-ENGINE-1040; High / Medium / Unknown). Unknown: the body of helper L2.00342, the member fields after the mission-10 map build and the values at the earliest reachable save.
+
+Outpost slot 1 makes two direct calls in EN and RU, a destructor shape, and no direct archive call; the RU map Inn's slot +8 is Building Serialize itself, so neither class transfers own fields through these slots (R2-SESSION-563, amends R2-SESSION-502; High / Medium / Unknown). Unknown: which accepted quests survive a cold load.
+
+EN LOAD calls L2.08622 (one call to unread L2.11226; R2-SESSION-503 calls it the clear), then reads objects with Building record L2.02573 and appends them; maker L2.05099 has no direct extent init call; saved extent not recomputed here (R2-ENGINE-2395, amends R2-ENGINE-1221; High / Medium / Unknown). Unknown: the body of L2.11226, whether an original save with a differing extent exists, and the extent and blocking after an original load.
+
+RU Pointer +0x6c: both constructors store -1 (L2.11227, L2.11228), the type-4 builder stores a count of list entries with +0x40 below 0x10002 (L2.11229), and the archive reads the dword on LOAD (R2-ENGINE-2396; High / Medium / Unknown). Unknown: the action and +0x6c of a type-4 pointer before and after an original cold load, the unidentified sweep rows and the call sites of L2.11286.
+
+EN terrain entry map: an absent key is linked at its bucket's head, a present key keeps its place, removal unlinks one node; an archive load inserts in file order, so absent keys of one bucket come out reversed on resave (R2-ENGINE-2391; High / Medium). Unknown: the key order inside each bucket of an original resave after a load; the lookup L2.08498 and the keys present before the archive read were not read.
+
+ROM2 Session +0xa728..+0xa8b7, +0xa48 and +0xa49: the EN sweep's byte operands are zero stores and the archive transfer; the 400-byte block's three sites (RU too) are init and the archive (R2-SESSION-560; High / Medium / Unknown). Unknown: the meaning of the fields and the base objects of the dword rows.
+
+Each pass of EN turn routine L2.00503 adds 1 to register 999 through the script tick and 1 to Session +0xa4c, with no test around either add (the tests are +0xbbe8 for the terrain recount and the group loop's end) (R2-SESSION-561; High / Medium). Unknown: whether a call form outside E8, E9 and the address as a dword reaches the second adder or divisor.
+
+EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block (R2-SESSION-562; High / Medium / Unknown). Unknown: whether the client sends the preference message between LOAD and the first command.

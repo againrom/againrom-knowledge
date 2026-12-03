@@ -215,3 +215,7 @@ Plane bit 5 of a cell is set by the cell-record recompute, which the occupy call
 `R0113` reads no policy field in its body (AI-963); the policy fields were not searched for the other Heal bodies. The participant arm compares mana with the floor word (AI-964; its targets are in AI-789); the lookup sites of the Heal record and the routines without a live route are AI-962 and AI-966.
 
 Heal decision claims for this machine: AI-962, AI-963, AI-964, AI-965, AI-966, AI-967, AI-968, AI-969; the routes they extend were first listed in AI-788. The table is on [behavior.md](behavior.md).
+
+Manual Retreat after a LOAD: the tail state under Retreat after LOAD (`AI-1050`).
+
+Manual Retreat after a LOAD: the policy pass carries no actor test (`AI-1046`); on the counter route the first policy is at pre-increment counter 6 modulo 16 and the thread loop is not excluded (`AI-1048`).

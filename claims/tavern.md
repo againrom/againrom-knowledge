@@ -1054,7 +1054,7 @@ The scenario/main archives differ by full SHA256. The authored 22-pair table is 
 |---|---|---|---|---|
 | TAVERN-046 | No body that offers a delivery quest, a gold reward or a skill-training reward at a map inn is found: 14 rel32 calls of the purse routine, one of the school step and the words quest, reward and deliver in `rom.exe` were searched. | Medium / Unknown | ● active (amended) | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
 | TAVERN-047 | In use arm `L00196` an inn (43..45) or school (49..51) Building meets no branch: its path has no store, message, purse, item or experience call (High); helper effects, a second receiver, scripts stay open (Medium). | High / Medium | ● active | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
-| TAVERN-048 | No map building is a Tavern object: the two direct callers of its constructor are the static `L08104` and the class creator; the exact address of the static occurs only in its init, its exit and session arms 0x37 and 0x38. | High / Medium | ● active | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
+| TAVERN-048 | No map building is a Tavern object: the two direct callers of its constructor are the static `L08104` and the class creator; the exact address of the static occurs only in its init, its exit and session arms 0x37 and 0x38. | High / Medium | ● active (amended) | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
 | TAVERN-049 | No purse call or traced `+0x38` write is traced to a map inn; of 35 kind compares none has 43..45 or 49..51, and 14 compare word `+0x0e` with 0x21, 0x3f or 0x40, a band holding both sets (unread). | Medium / Unknown | ● active | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
 
 ### TAVERN-046
@@ -1111,6 +1111,8 @@ Evidence EXP-0667 `evidence/p5/callers.tsv`, `dwordrefs.tsv`, `tables.tsv`, `lis
 **Amends.** `TAVERN-046` (the tavern class). `MERC-CMD-007`: the Unknown about a map-placed Tavern is narrowed to the exact-base scan and the callers named here.
 
 **Unknown.** Whether any client path in a hosted session sends 0x37 or 0x38. Settle with the original: record the session commands while a hosted session is played on a map with an inn.
+
+**Amended.** `SAV-1411` searches the field reference `+0x9c` over `L17261..L18997` and `L16571..L18998` only; the scan of other zones is not done.
 
 ### TAVERN-049
 

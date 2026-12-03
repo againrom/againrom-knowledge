@@ -2198,3 +2198,55 @@ Script action 28 moves every item of U's pack to V's when V's pack holds fewer t
 The reward list builder `L2.00058` is read for its clamp 250..16383000, its gold entry and its skill entry; the RU ordinary-item and class-0xfffd selection arms are now identified by R2-ENGINE-2369 (R2-ENGINE-2342, amending R2-ENGINE-943).
 
 The five RU +8 slots point to L2.00543 (High). The earlier archive read measured zero local archive operations in that body (R2-ENGINE-200). R2-SESSION-330 identifies a call to it. Building Serialize calls the base and the embedded +0x4a transfer. The latter requests 0x16 bytes (R2-SESSION-325). The slot value at L2.11191 is High. Its assignment by block 9 remains Medium. Which inn quests and lists survive a separate session save/load is Unknown. Building's direct fields exclude the offer and reward lists at +0x6c and +0x88 (R2-ENGINE-2372, R2-SESSION-502).
+
+## Save and restore of mission fields
+
+ROM2 Session +0xa728..+0xa8b7, +0xa48 and +0xa49: the EN sweep's byte operands are zero stores and the archive transfer; the 400-byte block's three sites (RU too) are init and the archive (R2-SESSION-560, amends R2-ENGINE-760; High / Medium / Unknown). Unknown: the meaning of the fields and the base objects of the dword rows.
+
+Each pass of EN turn routine L2.00503 adds 1 to register 999 through the script tick and 1 to Session +0xa4c, with no test around either add (the tests are +0xbbe8 for the terrain recount and the group loop's end) (R2-SESSION-561, amends R2-ENGINE-760; High / Medium). Unknown: whether a call form outside E8, E9 and the address as a dword reaches the second adder or divisor.
+
+EN L2.11223..L2.11224: no byte access with displacement 3 (base not ebp or esp); word operands at 2 listed, dword operands at 0 or 1 not swept; among swept forms entry +0x03 moves only by the 60-byte copy and raw archive bytes (Medium) (R2-ENGINE-2390, amends R2-SESSION-311; High / Medium). Unknown: a dword access at displacement 0 or 1 of an entry, an entry pointer held outside the range, and the body of the 60-byte copy.
+
+EN terrain entry map: an absent key is linked at its bucket's head, a present key keeps its place, removal unlinks one node; an archive load inserts in file order, so absent keys of one bucket come out reversed on resave (R2-ENGINE-2391, amends R2-SESSION-310, R2-ENGINE-759; High / Medium). Unknown: the key order inside each bucket of an original resave after a load; the lookup L2.08498 and the keys present before the archive read were not read.
+
+EN command post-load L2.03452 tests seven pointers; on a lookup miss the branch keeps the saved dword, so this routine leaves a saved target with no registry entry as a stale value, neither nulled nor replaced (R2-ENGINE-2392, amends R2-ENGINE-937; High / Medium / Unknown). Unknown: which death or removal step clears command +0xc before a save can run.
+
+RU Group constructor passes the record to helper L2.00342 with 0 and 0x50 (helper unread; a fill by argument convention, Medium), then stores +8, +9, +0x20 = 0 and +0x45 = 1; EN recount R2.0097 (+0xbbe8 = 0) clears and may set +0x45 (R2-ENGINE-2393; High / Medium / Unknown). Unknown: the body of helper L2.00342, the member fields after the mission-10 map build and the values at the earliest reachable save.
+
+EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block (R2-SESSION-562, amends R2-SESSION-152; High / Medium / Unknown). Unknown: whether the client sends the preference message between LOAD and the first command.
+
+RU archive load of [Session+0x7c]+0x10 clears the list, reads a count and appends at the tail each object read with class record L2.11225; that record has no data reference, so no other class names it as base (R2-ENGINE-2394, amends R2-ENGINE-1011; High / Medium / Unknown). Unknown: the map-stage append in play, a list pointer held in a local, and the count and objects of the list after an original load.
+
+Outpost slot 1 makes two direct calls in EN and RU, a destructor shape, and no direct archive call; the RU map Inn's slot +8 is Building Serialize itself, so neither class transfers own fields through these slots (R2-SESSION-563, amends R2-SESSION-502; High / Medium / Unknown). Unknown: which accepted quests survive a cold load.
+
+EN LOAD calls L2.08622 (one call to unread L2.11226; R2-SESSION-503 calls it the clear), then reads objects with Building record L2.02573 and appends them; maker L2.05099 has no direct extent init call; saved extent not recomputed here (R2-ENGINE-2395, amends R2-ENGINE-1221; High / Medium / Unknown). Unknown: the body of L2.11226, whether an original save with a differing extent exists, and the extent and blocking after an original load.
+
+RU Pointer +0x6c: both constructors store -1 (L2.11227, L2.11228), the type-4 builder stores a count of list entries with +0x40 below 0x10002 (L2.11229), and the archive reads the dword on LOAD (R2-ENGINE-2396; High / Medium / Unknown). Unknown: the action and +0x6c of a type-4 pointer before and after an original cold load, the unidentified sweep rows and the call sites of L2.11286.
+
+## Town save: catalogue rebuild, selection keys and signature check
+
+`ScenarioLoad` rebuilds the available-place list from the saved ids (R2-SESSION-033, High): an id with no catalogue
+entry adds nothing (R2-SESSION-575; EN helpers read, RU helper bodies unread). The saved current index then walks that
+list with no range or null test (R2-SESSION-034, High). An index equal to the rebuilt length reads address 8 and an
+index above it reads address 0 (R2-SESSION-576; EN helpers read, RU helper bodies unread). The EN writer and reader of
+the selection use the directory `Objects` with the keys `Selection` and `Group%d` (R2-SESSION-285 for the writer keys,
+High; R2-SESSION-577, EN): the writer skips an empty group. In the EN REG load the compare of the first dword with
+0x31415926 raises on a mismatch (R2-SESSION-578); the RU mismatch arm calls an unread routine and the catching frame is
+not read in either. Questions 1, 2, 4 to 9, 11 and 14 of the town-save survey stay Unknown.
+
+## Town save: start bytes, place rectangle and send sites
+
+| Subject | Result | Claim |
+|---|---|---|
+| RU new Unit base fields, Position, movement block, +0x6c | base +4, +0x14, +0x18, +0x1c are 0; Position is built from (0, a global); no read constructor stores +0x6c, so its first value is Unknown (Medium) | R2-ENGINE-2435 |
+| RU recruit command bytes | order 0xc, command word +0 from the Position, command +0x50, +8 and +0x38 = 0, group record byte +0x20 = 3 (Medium) | R2-ENGINE-2436 |
+| RU Item and Effect constructors | the Item constructor stores no byte +0x47; the Effect constructor stores dword +0x44 = 0, which spans its +0x47; the seven call sites of the key allocator lie outside these constructors (Medium) | R2-ENGINE-2437 |
+| RU own name of a recruit | template load replaces +0x80 only for a template name starting with "Hero" (Medium); what the RU mask 0xffb carries for a recruit is Unknown, as is the first update after a cold LOAD | R2-ENGINE-2438 |
+| Call forms of vtable slot +0x9c (any class) | 13 per root, none in L2.11305..L2.11306; whether the unit method `L2.04419` / `L2.02331` is called is Unknown | R2-ENGINE-2439 |
+| Place rectangle | `SetRect` on record +8 with left, top, left + argument 5, top + argument 6; the 52 constant tuples of R2-ENGINE-418 pass 0, 0 there (Medium) | R2-SESSION-595 |
+| Automatic-casting byte | three direct send sites per root; the last writer per route is Unknown | R2-SESSION-596 |
+
+The events of Hall rows, of client cells and of the two dwords at Player +0x10, and the effect of additional named
+leaves, stay Unknown. A reader that meets a stored +0x6c or Item +0x47 has no read constructor value to compare with.
+
+Town save, second reading (EN): of the two Hall row adders only L2.11410 has a reference, one call at application start with id 1; other appends are unsearched (R2-SESSION-597, EN, Medium; totals R2-ENGINE-772); a client cell holds a spell panel slot or an object's word +6, byte +0xa and bytes (R2-SESSION-598, R2-ENGINE-768); EN Player +0x10 and +0x14: 0, 0 from the constructor; the join `L2.00197` stores the message dwords +0xa and +0xe (R2-SESSION-599); the three direct send sites of the preference byte +0x20 are listed in R2-SESSION-596; no direct site lies in the three town routines R2-SESSION-600 names (EN, Medium; R2-SESSION-153, R2-SESSION-163). All Medium.

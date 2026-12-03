@@ -1,5 +1,11 @@
 # Overturn history
 
+## EXP-0668: the Tavern purse word is a struct field
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `SAV-648` (the "global, not a struct member" clause and the row's "plain global int" only; the three literal touch points stand) | Verbatim: "It is a global, not a struct member." | High | [EXP-0668](../experiments/EXP-0668-rom1-save-structures/), SAV-1411 | `[L07886]` is the `+0x9c` field of the static Tavern object at `L08104`; command `0x38` writes it through a register-indirect pointer that the literal-address scan could not see. | **REFUTED** — partially retracted |
+
 ## EXP-0649: element resistance table arms and the elemental admission
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |

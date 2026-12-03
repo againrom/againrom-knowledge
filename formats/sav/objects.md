@@ -68,8 +68,29 @@ the instant whose index `+0x8c` holds when that is not negative. The
 constructor stores -1; `R0431`, a builder that runs only in nonzero mode, is
 the only code found that stores a new link there, and the serializer restores a
 saved one. In mode zero the link comes only from a SAV that holds an Outpost
-record, and no corpus SAV holds one (`MISSION-099`, `SAV-1374`). The call rate,
-and so the period in seconds, is Unknown. — SAV-1388
+record, and no corpus SAV holds one (`MISSION-099`, `SAV-1374`). The period in
+seconds is not read here. — SAV-1388
+
+While `[server+0x2c]` is nonzero, the tick stepper runs the list walker after
+the actor list once per 16 sub-ticks, at old sub-tick phase 12; the walker calls
+slot `+0x14` of each element. That the walked list holds the Outposts is Medium;
+that no Outpost is on the second list walked at the same phase is Medium. The
+receivers of the other 173 slot `+0x14` call sites were not read. — SAV-1409
+
+The countdown routine holds while the group record for the Outpost has
+members, falls by one per run otherwise (list identity Medium), builds at an old
+value of 0 or less and reloads from `+0x84`: with a reload of 120 the period is
+121 runs. The serializer restores `+0x84`, `+0x88`, `+0x80` and `+0x8c` raw for
+an Outpost record in the stream; world LOAD also builds the map's Outposts
+through the binder (`SAV-1373`), and no corpus SAV holds an Outpost record
+(`SAV-1374`), so no restored `+0x88` was observed. Whether the group record
+survives a LOAD is Unknown. — SAV-1410
+
+After a LOAD a Building's width, height, blocking mask and attach mask are its
+own saved `+0x60`, `+0x61`, `+0x64` and `+0x68`; the definition setup that
+reads the authored row and the placement loader are not run on the routes read,
+and the world LOAD reads the `.alm` map. The blocking of a cell right after LOAD
+comes from the saved cell planes and records, not read here. — TERR-299
 
 `SpellEffect`'s own row, and the three rows built on it, list every field
 that class family's own `Serialize` touches beyond `Token`'s own head. The

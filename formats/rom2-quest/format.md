@@ -295,3 +295,25 @@ In both main.res files, zero-based text/main.txt rows 288 and 289 contain %s. Ro
 Type-11a population: 376 entries on 12 of 13 EN root maps and 477 on 29 of 37 RU root maps. The 46 campaign maps per root contain zero. Before grouping, 223 EN and 250 RU entries have flag 2 and a nonzero low word. Using the last row for each map/ID leaves 27 configured pairs on 9 EN root maps and 48 on 16 RU root maps. Offer frequency is Unknown (R2-ENGINE-2371).
 
 The five RU +8 slots point to L2.00543 (High). The earlier archive read measured zero local archive operations in that body (R2-ENGINE-200). R2-SESSION-330 identifies a call to it. Building Serialize calls the base and the embedded +0x4a transfer. The latter requests 0x16 bytes (R2-SESSION-325). The slot value at L2.11191 is High. Its assignment by block 9 remains Medium. Which inn quests and lists survive a separate session save/load is Unknown. Building's direct fields exclude the offer and reward lists at +0x6c and +0x88 (R2-ENGINE-2372, R2-SESSION-502).
+
+RU recruit at creation: base fields, orders and own name are in R2-ENGINE-2435, R2-ENGINE-2436 and R2-ENGINE-2438; the key allocator sites in R2-ENGINE-2437 (Medium).
+
+The 13 call forms of slot +0x9c per root are in R2-ENGINE-2439 (Medium).
+
+Automatic-casting byte, EN: the three direct send sites are listed in R2-SESSION-596; no direct site lies in the three town routines R2-SESSION-600 names (EN, Medium); the town value is Unknown. EN Player +0x10 and +0x14: 0, 0 from the constructor; the join `L2.00197` stores the message dwords +0xa and +0xe (R2-SESSION-599, Medium).
+
+## Save and restore of mission fields
+
+Outpost slot 1 makes two direct calls in EN and RU, a destructor shape, and no direct archive call; the RU map Inn's slot +8 is Building Serialize itself, so neither class transfers own fields through these slots (R2-SESSION-563, amends R2-SESSION-502; High / Medium / Unknown). Unknown: which accepted quests survive a cold load.
+
+EN terrain entry map: an absent key is linked at its bucket's head, a present key keeps its place, removal unlinks one node; an archive load inserts in file order, so absent keys of one bucket come out reversed on resave (R2-ENGINE-2391; High / Medium). Unknown: the key order inside each bucket of an original resave after a load; the lookup L2.08498 and the keys present before the archive read were not read.
+
+RU Pointer +0x6c: both constructors store -1 (L2.11227, L2.11228), the type-4 builder stores a count of list entries with +0x40 below 0x10002 (L2.11229), and the archive reads the dword on LOAD (R2-ENGINE-2396; High / Medium / Unknown). Unknown: the action and +0x6c of a type-4 pointer before and after an original cold load, the unidentified sweep rows and the call sites of L2.11286.
+
+Each pass of EN turn routine L2.00503 adds 1 to register 999 through the script tick and 1 to Session +0xa4c, with no test around either add (the tests are +0xbbe8 for the terrain recount and the group loop's end) (R2-SESSION-561; High / Medium). Unknown: whether a call form outside E8, E9 and the address as a dword reaches the second adder or divisor.
+
+EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block (R2-SESSION-562; High / Medium / Unknown). Unknown: whether the client sends the preference message between LOAD and the first command.
+
+RU Group constructor passes the record to helper L2.00342 with 0 and 0x50 (helper unread; a fill by argument convention, Medium), then stores +8, +9, +0x20 = 0 and +0x45 = 1; EN recount R2.0097 (+0xbbe8 = 0) clears and may set +0x45 (R2-ENGINE-2393; High / Medium / Unknown). Unknown: the body of helper L2.00342, the member fields after the mission-10 map build and the values at the earliest reachable save.
+
+ROM2 Session +0xa728..+0xa8b7, +0xa48 and +0xa49: the EN sweep's byte operands are zero stores and the archive transfer; the 400-byte block's three sites (RU too) are init and the archive (R2-SESSION-560; High / Medium / Unknown). Unknown: the meaning of the fields and the base objects of the dword rows.

@@ -8305,7 +8305,7 @@ session registers and `Token+0x18`/`+0x1c` established.
 |---|---|---|---|---|
 | SAV-646 | `world+0x118` is a heap-allocated, exclusively owned 400-byte raw block with its own construction, use and teardown: not an embedded array, not shared, and not the session object. | High / Medium | ✔ promoted | [EXP-0312](../experiments/EXP-0312-tail-and-registers/) |
 | SAV-647 | Two of the 400-byte block's 100 dwords are debug-trace verbosity toggles: `+0x0` gates turn tracing and `+0x4` gates script tracing. | High | ✔ promoted (amended, partially retracted) | [EXP-0312](../experiments/EXP-0312-tail-and-registers/) |
-| SAV-648 | `[L07886]` is a plain global int with exactly three whole-image touch points: a zero-initializer, a save-arm write after the `0xbadface1` marker, and a marker-gated load-arm read. | High | ✔ promoted | [EXP-0312](../experiments/EXP-0312-tail-and-registers/) |
+| SAV-648 | `[L07886]` has exactly three whole-image literal touch points ("a plain global int" is retracted, `SAV-1411`): a zero-initializer, a save-arm write after the `0xbadface1` marker, and a marker-gated load-arm read. | High | ✔ promoted (amended, partially retracted) | [EXP-0312](../experiments/EXP-0312-tail-and-registers/) |
 | SAV-649 | Over the 45 parsed of the corpus's 46 distinct save streams, the 400-byte tail is zero in every save, but the stored `[L07886]` is non-zero in one, refuting always-zero and monotonic-counter readings. | Medium | ✔ promoted | [EXP-0312](../experiments/EXP-0312-tail-and-registers/) |
 | SAV-650 | Session register slot 93 (`session+0xbea8`) has three literal-displacement write sites, and slots 90, 91 and 92 are the only other slots of the 100 written by literal displacement (`SAV-658`). | High / Medium / Unknown | ✔ promoted | [EXP-0312](../experiments/EXP-0312-tail-and-registers/) |
 | SAV-651 | The check and pattern evaluators also write and read the 100-slot array at any slot, indexed by mission-authored data, unlike slot 93's fixed, script-independent write. | Medium | ✔ promoted (partially retracted) | [EXP-0312](../experiments/EXP-0312-tail-and-registers/) |
@@ -8410,6 +8410,8 @@ stand.
 scan for the literal dword, not a sample. A write reached only through
 register-indirect addressing, never resolving to a literal `L07886` operand,
 would not be found by this instrument; none is asserted.
+
+**Amended.** `SAV-1411` shows that the clause "It is a global, not a struct member" and the row's "plain global int" are wrong: `[L07886]` is the `+0x9c` field of the static Tavern at `L08104`, and command `0x38` writes it through a register-indirect pointer, the case this card's instrument could not see. The three literal touch points of the instrument stand. The clause is partially retracted ([`retracted.md`](retracted.md)).
 
 ### SAV-649
 
@@ -18423,7 +18425,7 @@ was not read.
 | SAV-1385 | `Building::Serialize` `R1585` moves its 22 raw bytes from the embedded record at `+0x4a..+0x5f`, not `+0x52`; the block ends before `+0x60`, and both arms then move `+40,+42,+44,+46,+48,+60,+61,+64,+68` in that order. | High | ● active | [EXP-0633](../experiments/EXP-0633-sav-load-reads/) |
 | SAV-1386 | No Building-family store to `+0x4a..+0x5f` was found after the constructor; raw positions 14, 15 and 18..21 are nonzero in 902 of 2,437 records, all in 24 files not recorded as original-written; 889 records of 40 recorded ones are zero. | High / Medium | ● active | [EXP-0633](../experiments/EXP-0633-sav-load-reads/) |
 | SAV-1387 | `L17260` in `L09224` reads a list element's vtable before deleting it; a Load click with a live session reaches it through the teardown calls read, before the file is read; other deletions in play were not excluded. | High / Medium / Unknown | ● active | [EXP-0633](../experiments/EXP-0633-sav-load-reads/) |
-| SAV-1388 | Outpost `+0x88` counts down to its next build of the `+0x6c` actors, reloads from `+0x84`, then runs instant `+0x8c` if not negative; `R0431` is the only new-link store found, and the serializer restores a saved link. | High / Unknown | ● active | [EXP-0633](../experiments/EXP-0633-sav-load-reads/) |
+| SAV-1388 | Outpost `+0x88` counts down to its next build of the `+0x6c` actors, reloads from `+0x84`, then runs instant `+0x8c` if not negative; `R0431` is the only new-link store found, and the serializer restores a saved link. | High / Unknown | ● active (amended) | [EXP-0633](../experiments/EXP-0633-sav-load-reads/) |
 
 ### SAV-1385
 
@@ -18559,6 +18561,8 @@ a Building and so for the period in seconds.
 builds an Outpost, recording the sub-tick number at each `R0432` call, settles it. No
 corpus SAV holds an Outpost record (`SAV-1374`), so no saved `+0x84`, `+0x88` or `+0x8c` was
 observed.
+
+**Amended.** `SAV-1409` gives the caller of `L12568` (the stepper's walker, once per 16 sub-ticks at old phase 12 while `[server+0x2c]` is nonzero) and `SAV-1410` the group-record gate on the countdown, so the Unknown about the call rate is narrowed to the list identity (Medium); the period in seconds is not read here (`SESS-TICK-004`, `MOVE-CLOCK-032` carry the full-tick clock). The stores and calls above stand.
 
 ## Town STORE fields: Item Token `+08`, object references, head map name, kept Position
 
@@ -18788,6 +18792,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs; EN an
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SAV-1406 | In the read bodies LOAD restores a mid-step mover as saved: its 180 bytes and 12 Position bytes are read raw, the post-load hooks rewrite only mover `+0x7c` and Position `+0x08`, and the walk continues the step through `R0039`. | High / Medium | ✔ promoted (branch candidate) | [EXP-0646](../experiments/EXP-0646-rom1-flee-step/) |
+| SAV-1421 | Confirms `SAV-ACTORBIND-544`: Human LOAD stores `+0x3c` after the Unit tail clears it (type byte `+0xc` if word `+0xe` < 0x21, else 5, via `R0496`); new here: the executor gate `AI-455` reads it. | High / Medium | ● active | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
 
 ### SAV-1406
 
@@ -18802,3 +18807,70 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs; EN an
 **Unknown.** Save a unit between cells, LOAD, and record Position, `+0xac` and `+0xaa` on the following calls; the record would show whether the step resumes on its next call.
 
 **Amends.** `SAV-TURNLOAD-822` (High / Unknown): the load arm's slot `+0x30` call resolves to constant returns (agreeing with `SAV-1137`, High / Medium) and writes no mover byte; its Unknown first post-LOAD driver stands.
+
+### SAV-1421
+
+Window listing `experiments/EXP-0669-rom1-retreat-load/evidence/p1/listings/p-L08212.txt`. Root: EN `rom.exe`, SHA-256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` (`experiments/EXP-0669-rom1-retreat-load/evidence/images.tsv`); the RU `ROM.EXE` is the same image, so EN/RU agreement is not a second witness.
+
+`L18953` compares the word `+0xe` with 0x21 and `jge L07760` selects: below, the argument is the byte `+0xc` (`L18972`); otherwise it is 5 (`L07760`). Both call `R0496` with `ecx` = `L02111` and store the result at actor `+0x3c` (`L18973`, `L18974`). The Unit load tail cleared the field for a Human (`SAV-1406`), so a Human's `+0x3c` after LOAD is the table result, and the executor runs for it when that is nonzero (`AI-455`).
+
+**Extends.** `SAV-ACTORBIND-544` (same stores, read earlier), `SAV-1406`, `SAV-CITYSTORE-516` (load-only repair), `SAV-HUMLOAD-445`.
+
+**Confidence.** High for the comparison, the two arguments and the two stores (a second read of `SAV-ACTORBIND-544`). `R0496` is read there; the row content at `L02111` is not. Medium for the LOAD scope (`SAV-CITYSTORE-516`): the branch that limits the body to LOAD is taken from that card. The listing of `R0954` (Humanoid) holds no store at `+0x3c`.
+
+**Unknown.** A log of `+0x3c` after LOAD for one Human and one Humanoid class.
+
+## Outpost tick schedule, countdown and the Tavern purse word
+
+Evidence is a static read of the EN `rom.exe` with a capstone and pefile probe; no process was run and the RU file was not read here. Addresses are image addresses.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1409 | While `[server+0x2c]` is nonzero the tick stepper runs walker `L18971` once per 16 sub-ticks at old phase 12 (`SESS-TICK-004`); it calls each element's slot `+0x14`, `L12568` for an Outpost; list identity is Medium. | High / Medium | ● active | [EXP-0668](../experiments/EXP-0668-rom1-save-structures/) |
+| SAV-1410 | Outpost `+0x88` falls 1 per run of `L12568` unless its group record (key `+0x80`) has members; at 0 or less it builds and reloads `+0x84`; the serializer restores four dwords raw; no corpus SAV has an Outpost record (`SAV-1374`). | High / Medium / Unknown | ● active | [EXP-0668](../experiments/EXP-0668-rom1-save-structures/) |
+| SAV-1411 | Static Tavern `L08104` owns `[L07886]` as its `+0x9c`; commands `0x37` and `0x38` read and write it; their arms and bodies test no participant, owning-building or service field; none of the in-zone `+0x9c` sites is in `R0538`. | High / Medium | ● active | [EXP-0668](../experiments/EXP-0668-rom1-save-structures/) |
+
+### SAV-1409
+
+- `L12568` has no rel32 caller and one dword reference in the EN image, the Outpost vtable slot `+0x14` at `L18975` (`evidence/g1a/callers.tsv`, `dwordrefs.tsv`). `R0432` has one rel32 caller, `L18976` inside `L12568`. `R0262` has callers `L06060`, `L06061` (inside `R0432`) and `L01870`.
+- The tick stepper `R0147` tests the old sub-tick counter modulo 16. At 12 it calls `R0860` on `[L00240]`, then `L18977` with `this = [server+0x14]` at `L18978` (`evidence/n6`). `L18977` calls `L18971` on `[this]` and `R0948` on `[this+8]` (`evidence/n4`, `n5`). `L18971` walks a list iterator and calls slot `+0x14` of each element at `L18979` (`evidence/n2`). `L18980`, in a second routine, holds the same `R0860`, `L18977` pair before a loop of 16 calls to `R0193` (`evidence/n6`).
+- The Outpost constructor `L14269` is called at `L14467`; the routine then calls `R1337` at `L17017` on `[[X+0x24]]` with the new object. `R1337` calls `L18981`, which forwards to `L18982`, a tail append of a node holding the object (`evidence/n8`, `n9`, `n11`). `R1337` has three further callers, `L14620`, `L17016` and `L17018`. `L18971` and `R1337` are adjacent routines that take their list holder in `ecx`.
+- The stepper returns at `L02033` when `[server+0x2c] == 0` (`SESS-086`, `SAV-FIRSTTICK-348`, `SESS-TICK-004`); a full tick is 16 sub-ticks by `SESS-TICK-004` (`SESS-TICK-006`, `MOVE-CLOCK-032`).
+- `R0860` over `[L00240]` is a second walker that calls slot `+0x14` at phase 12 (`SESS-TICK-006`, `HERO-DECAY-069`). That an Outpost is on no list it walks is `MOVE-TICK-014` (Medium), which found no Building insert into that list; the routines that call `R0411` are not Building constructors.
+- `evidence/g1a/callvt.tsv` holds 174 slot `+0x14` call sites; the N2 windows read the call at `L18979`, not the receiver, of the other 173. `R1337` gives `+0x04` to its argument (`SAV-1368`, `SAV-1373`); `L14620` is the type-4 Shop or Building arm (`ALM-STRUCTREAD-228`).
+
+**Confidence.** High for the call chain from `R0147` to slot `+0x14`, the phase test, the append body and the census. Medium that the list `L18971` walks holds the Outposts: the holder `[[X+0x24]]` at the constructor sites and `[server+0x14]`'s first field were not shown to be one object. Medium for the `L18980` routine, whose owner entry is not read.
+
+**Unknown.** In the original, a breakpoint on `L12568` that records the sub-tick counter at each hit settles the list identity and the cadence. The receivers of the other 173 slot `+0x14` call sites were not read.
+
+**Amends.** `SAV-1388`: the call rate of slot `+0x14` on an Outpost is stated here in 16-sub-tick units; seconds per full tick are not read here. `MOVE-TICK-014`: `SAV-1409` reads a second list, walked at the same sub-tick phase, that `R1337` appends to at the Outpost construction sites; whether it is the list `L18971` walks is Medium. The list gives the open Building container a Medium candidate.
+
+### SAV-1410
+
+- `L12568` calls the Building body `R0538`, then scans the group record in the list at `[[this+0x14]+0x24]` whose `+0x1c` equals `this+0x80`. That `+0x14` is the owning Player is read for actors (`AI-GROUP-009`, `AI-449`), not for the Outpost; stores to `+0x14` after construction are visible (`L18983`, `L18984`, `L18985`), none shown to store the Player. The binder overwrites `+0x80` with the check's `+0x58`, the map's group id (`SAV-1373`). With no record it builds a `0x48`-byte object with `R0149`, stores `this+0x80` at its `+0x1c` and appends it (`R0198`). With a record, `R0197(record)` is tested; a positive result returns before `+0x88` changes. `R0197` forwards to `R1369`, which returns `[record+0x0c]`, the element count of the collection base (`SAV-1337`).
+- Otherwise `+0x88` is decremented; a positive old value returns; an old value of 0 or less calls `R0432(record)` and stores `+0x84` into `+0x88`. `R0432` builds the `+0x6c` entries' actors and runs `R0262(+0x8c)` when `+0x8c` is not negative (`SAV-1388`).
+- `L08390` calls Building's Serialize `R1585`, then transfers `+0x84`, `+0x88`, `+0x80`, `+0x8c` as raw dwords, then dispatches slot 2 of the object at `+0x6c`. The load arm writes the fields in place (`R0686`; `SAV-CLASSSER-176`).
+- The serializer restores `+0x84`, `+0x88`, `+0x80` and `+0x8c` raw for an Outpost record in the stream. World LOAD also builds the map's Outposts through the binder `R0067`, which overwrites `+0x80` and stores `+0x84` (`SAV-1373`; `evidence/n11/listings/w-L18986-multi.txt`); no corpus SAV holds an Outpost record (`SAV-1374`), so no restored `+0x88` was observed (`MISSION-099`).
+- After a LOAD, `R0099` runs one stepper call (`SESS-086`). A restored `+0x88` first changes at the next phase-12 sub-tick, and only when the group record has no members.
+
+**Confidence.** High for the order of the reads, tests and stores in `L12568` and the serializer. Medium that `R1369` is a member count (the field is read, the collection class is taken from `SAV-1337`). Unknown whether a LOAD restores a group record with `+0x1c` equal to the saved `+0x80`; the binder rebuilds the map's Outposts first.
+
+**Unknown.** Save an Outpost mid-countdown with and without live spawned members, LOAD, and record `+0x88` at each full tick.
+
+**Amends.** `SAV-1388`: the countdown is gated by the group record. The period is 121 full ticks (reload value plus one) when an entry set `+0x84` to 120 and the group record has no members: the routine tests the old value and stores old-1, so R runs return after a reload and the build is on run R+1 (list identity Medium, `SAV-1409`).
+
+### SAV-1411
+
+- `L08104 + 0x9c = L07886`. The static object's constructor `L18929` is called at `L18930` from the routine `L18987`, which also registers the destructor `L18988` (`evidence/n2`); the constructor stores zero at `+0x9c` (`L18989`).
+- Command `0x37`: the session arm resolves a Player from the command key in the player list `[L00380]` through `L00171`; with a zero result it leaves. It then calls `R1555` on `L08104`. That body first credits `[+0x9c]` to the Player (`R0449`, `L18990`), removes the party members whose `+0x14c` is nonzero, and stores zero at `+0x9c` (`L18991`).
+- Command `0x38`: the same Player test; the arm builds a list from the command payload and calls `R1142` on `L08104`. That body stores zero at `+0x9c` (`L18992`), adds the price of each hired entry to it (`L18993`, `L18994`) and debits the Player by `-[+0x9c]` (`L18995`).
+- The two arms and the two bodies read test no participant, owning-building or town-service field; the Player lookup that leaves on zero is the only test (`SAV-918`; `TAVERN-048` for the participants word). The evidence is the arm windows `L08101..L08146` and the two bodies, not the dispatcher above the switch; the per-entry branches in `R1142` (`005057xx`..`005058xx`) are not classified here. The vtable slot `+0x14` of a Tavern is `R0538`, the Building body; none of the eight in-zone `0x9c` sites lies in it. A Tavern `Serialize` (`L08391`) reads `+0x9c` at `L18996`.
+- Other `+0x9c` sites: the world SAVE arm reads the global at `L08499`, the LOAD arm writes it at `L08501` and `L08503` in `R0131` stores zero (`SAV-648`, `SAV-TRAIL-026`). A `0x9c` loaded through another register-indirect site outside the zone is not excluded.
+- 291 instructions with displacement `0x9c` outside `L17261..L18997` and `L16571..L18998` were not read (`evidence/g1a/dispany.tsv`, last row).
+- The hire body `R1142` creates the party Units of `SAV-1135`; the refund body `R1555` removes the actors `SAV-1136` names. `MERC-CMD-007` names the commands; `SAV-649` holds the one corpus save with a nonzero stored word.
+
+**Confidence.** High for the instructions and the address arithmetic. Medium that `L18987` runs once at image start, before any LOAD: its caller is not read.
+
+**Unknown.** Whether a mission-placed Tavern building (creator `L18932`, no rel32 caller) is ever the receiver of command `0x37` or `0x38`; the arms address `L08104` only.
+
+**Amends.** `SAV-648`: the global is the static Tavern's `+0x9c`, and command `0x38` writes it through a register-indirect pointer the literal-address scan could not see; the clause "a global, not a struct member" is retracted there. `TAVERN-048`: the unsearched field reference `+0x9c` is searched here over `L17261..L18997` and `L16571..L18998` only. `MERC-CMD-007`: the Unknown about a map-placed Tavern is unchanged.

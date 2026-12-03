@@ -30,6 +30,103 @@ now direct: the complete caller is the id-14 Prismatic Spray selector, which fli
 building secondaries. Its secondaries pass the builder's directional first-member diplomacy test;
 the primary does not.
 
+## First-game manual Retreat after a cold LOAD (EXP-0669)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1046 | After LOAD a Retreat unit's first policy call needs `+0xb388` or its Group's AI `+0x45` nonzero and group order 0; no actor `+0x3c`, `+0x4c` or progress test is on the read path. | High / Medium | ● active | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
+| AI-1047 | On the LOAD arm's new-session path `+0xb388` ends 0: base constructor `R0124` stores 0 there; the arm skips the build unless `[L00004]` is 0. | High / Medium | ● active | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
+| AI-1048 | On the counter route `R0147`, the only in-play caller found (`AI-639`), the first policy after LOAD is the AI slot at pre-increment counter 6 mod 16; the thread loop `R0075` has no modulo (`AI-904`) and is not excluded. | Medium | ● active | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
+| AI-1049 | In zone `L02478..L00612` three value-1 stores set `mover+0x98`, as `MAGIC-ACTGATE-079` states image-wide (Medium); no found call site lies in the progress 1 or 2 arms, so the tail sees the entry value. | High / Medium | ● active | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
+| AI-1050 | Among callers found by rel32 and jump sweep, under Retreat the tail's failure reaches a restored strike or cast only with a nonzero saved `mover+0x98`; else it follows a refused pending route in an entered-zero pass. | Medium / Unknown | ● active | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
+
+### AI-1046
+
+Window listings `experiments/EXP-0669-rom1-retreat-load/evidence/p1/listings/` `p-R0076.txt` (256 instructions), `p-R0023.txt` (181), `p-R0008.txt` (256, ends at `L18957`). Root: EN `rom.exe`, SHA-256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` (`experiments/EXP-0669-rom1-retreat-load/evidence/images.tsv`); the RU `ROM.EXE` is the same image, so EN/RU agreement is not a second witness.
+
+- Driver. Per group it loads `[esi+0xb388]` (`L00658`), `test eax, eax` and `jne L18958`; otherwise it loads `[[edi+0x3c]+0x45]` (`L00283`) and `test al, al`, `je L18959` skips the group. `L18958` pushes the group and `L00282` calls `R0023`.
+- Dispatcher. A zero count at `[group+0xc]` (`L18960`, `jne L18961` not taken) stores 0xff at AI `+0x20`. The order byte `+0x20` is zero-extended (`L08179`); `cmp ecx, 0x11` then `jg`, `je`, and `cmp ecx, 5`, `ja` leave; otherwise it jumps through `[ecx*4+L00303]`, the six-entry table read in `AI-908`, which maps order 0 to `L00304` and 0xff to `R0022`; `SAV-GRPDISPATCH-568` reads `R0023..L08178` whole (count before AI `+0x20`, ff only at `L00300`). It loops the group's member list in list order and calls `R0008` per member at `L00284`. `test eax, eax` at `L18962` reads the owner's `+0x28` and no conditional jump follows it. The loop reads no `+0x3c`, `+0x4c`, `+0x54`, `+0x58` or order field of the member.
+- Policy head. `L01149` compares `actor+0x50` with 3 (`jne`), `L14850` with 8 (`je`), `L18963` with 0x11 (`jne`), `L14852` with 1 (`jne`); state 0x16 takes none of these bodies. `L00319` compares it with 0x1a (`ja`) and `L00320` jumps through `[eax*4+L00322]`. The entry of 0x16 is `L01795`, which calls `R0100` at `L00207` (`AI-364`, `AI-RETREAT-273`).
+- The LOAD restores the command word `actor+0x50` and the Group AI block raw (`SAV-1262`, `SAV-GRPAI-563`), so order 0 and state 0x16 are the saved ones. `SAV-1171` reads no store at `+0x50` by the post-load rebind.
+
+**Extends.** `AI-364`, `AI-654`, `AI-RETREAT-273`, `AI-385`, `AI-469`, `SAV-GRPAI-563`, `SAV-1171`, `AI-908`, `SAV-GRPDISPATCH-568`, `AI-904` (the driver gate `L00658`..`L00282`), `AI-TICK-008` (the same five rel32 sites of `R0008`). The necessity of group order 0 for the per-actor policy is the half `AI-908` carries.
+
+**Confidence.** High for the comparisons and jumps the three listings show. Medium for "no actor gate": the arm `L01795` and `R0100` rest on the older cards, and the caller set rests on `AI-780` (sweep `R0148` unreachable, wrappers without a found caller); the rel32 census `experiments/EXP-0669-rom1-retreat-load/evidence/p2/callers.tsv` lists five sites of `R0008` (`L14643`, `L14644`, `L14645`, `L14646`, `L00284`) and two of `R0023` (`L00282`, `L18964`).
+
+**Unknown.** Which Group bytes one native save of a Retreat unit holds: save one, read Group AI `+0x20` and `+0x45`, LOAD in a fresh process and log the first entry of `R0008` with its actor.
+
+### AI-1047
+
+Window listings `experiments/EXP-0669-rom1-retreat-load/evidence/p1/listings/p-R0124.txt`, `p-L18965.txt`, `p-L18966.txt`, `p-L16382.txt`, `p-L18967.txt`. Root: EN `rom.exe`, SHA-256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` (`experiments/EXP-0669-rom1-retreat-load/evidence/images.tsv`); the RU `ROM.EXE` is the same image, so EN/RU agreement is not a second witness.
+
+- `L16384` stores `eax` at `[esi+0xb388]`. `L00779` is `xor eax, eax`; the span `L00779..L16384` has no call and no other write of `eax`, so the stored value is 0. The derived constructor stores 0 again (`AI-654`). The base constructor `R0124` is called from the session constructor `R0077` at `L00979` (`AI-RANGE-102`, `AI-CANDCOUNT-105`).
+- LOAD arm. `L08640` compares `[L00004]` with 0 and `jne L08642` skips the allocation, `R0077` (`L08510`), the store `L12540` and the session Serialize `R0270` (`L07069`).
+- The LOAD arm's branch on `[L00004]` null (`L08640`, `L08641`) and the build `R0077` at `L08510` (`L08345` pushes 0xc320), `L07069` are read earlier in `SAV-711`, `SAV-1106` and `SAV-LOAD-057`; `SAV-1106` defines a fresh process as `[L00004]` null.
+- The zero stores of `[L00004]` (`AI-871`): `L07318`, in the window of a routine that then zeroes `[L00240]` and `[L00380]` (that routine is `R0967`, four absolute zeroings `L07318`, `L00244`, `L07319`, `L07320`, `PARTY-SESSION-008`, whose constructor caller chain is the allocator `R1304` at `L07324`/`L07325`); `L16383` and `L18252`, each after a call of `L18968` with 1 pushed (body unread).
+
+**Extends.** `SAV-711`, `SAV-1106`, `SAV-LOAD-057`, `AI-RANGE-102`, `AI-CANDCOUNT-105`, `PARTY-SESSION-008`, `AI-871`.
+
+**Amends.** `AI-654`: its Unknown on the writer `L16384` is answered (0). `AI-654`'s headline and other clauses stand.
+
+**Confidence.** High for the register trace, the comparison and the jump. Medium that a cold LOAD takes the build: the enclosing routine of `L07318` is `R0967` (`PARTY-SESSION-008`); the enclosing routines of `L16383` and `L18252` and every caller of the three are not read, so "the process held no session" rests on `AI-871`'s store census and not on a trace; a LOAD that finds a live session skips `R0077` and keeps its `+0xb388`, which `AI-378`'s console toggle can leave nonzero.
+
+**Unknown.** A run logging `[L00004]` at `L08640` for a LOAD in a fresh process and for a LOAD over a running mission (the same Unknown as `SAV-1106`).
+
+### AI-1048
+
+Composed from published bodies, no new window except `AI-1046`. Root: EN `rom.exe`, SHA-256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` (`experiments/EXP-0669-rom1-retreat-load/evidence/images.tsv`); the RU `ROM.EXE` is the same image, so EN/RU agreement is not a second witness.
+
+- On the counter route `R0147`, the only in-play caller found (`AI-639`), the AI slot runs when the counter `& 0xf` equals 6 and before `R0193`, which increments it and walks the actor ticks (`AI-364`, `AI-385`, `SAV-FIRSTTICK-348`). With restored counter n, the first slot is on the k-th wrapper call after LOAD, k = (6 - n) mod 16 counted from 0. The k calls before it run each on-map actor's tick. For k = 0 the first policy precedes every executor pass.
+- The same call rebuilds the activity bytes before the group gate (`AI-654`). The reset and the count apply to actors whose `Player+0x28` is nonzero (`AI-ACTIVITY-324`), so a group of a human owner keeps the restored byte. The constructor value is 1 (`AI-449`); two saved Player-1 Groups hold 0 (`SAV-1219`). With 0 the group is skipped on every slot, and the executor parks `actor+0x54` = 0x1a at progress 0 (`AI-350`).
+- Between LOAD and the first policy the executor acts on the restored order: progress 1 to 4 run their arms (`AI-RETREAT-272`); progress 0 with `ord+8` = 1 saved from an earlier policy pass walks to the saved `ord+0xa` without a new policy; `ord+8` = 0 (the setter's value, `AI-RETREAT-271`) runs no row (`AI-350`).
+- The AI pass has a second caller, the thread loop `R0075` at `L00163`, which has no modulo and runs the pass once before each block of 16 ticks (`AI-904`, `AI-TICK-008`); its launcher has no found reference (`AI-385`) and `AI-639` finds only the counter route in play. On the thread route the first pass precedes the first executor pass whatever n is; that route is not excluded (Medium).
+- Actor `+0x3c` gates the executor call at `L01796` (`AI-455`): the Human LOAD stores it (`SAV-1421`); other readers of `+0x3c` are not censused. `+0x4c` bit 8 decides on-map list membership, hence the actor tick (`AI-653`). The group walk tests no `+0x3c` and no `+0x4c` (`AI-1046`).
+
+**Extends.** `AI-364`, `AI-385`, `AI-ACTIVITY-324`, `AI-654`, `AI-455`, `AI-653`, `SAV-FIRSTTICK-348`, `SAV-1219`, `AI-449`, `AI-RETREAT-271`, `AI-RETREAT-272`, `AI-904`, `AI-TICK-008`, `AI-639`.
+
+**Confidence.** Medium: the counter restore at LOAD (`SESS-085`, `SAV-1311`), the `server+0x2c` return and the pre-entry call are not read here, no native tick was logged, and the thread loop `R0075` is another unresolved caller (`AI-385`).
+
+**Unknown.** Load in a fresh process a save of a Retreat unit and log the counter, executor entries and `R0100` entries for 17 sub-ticks; compare the first `R0100` entry with k.
+
+### AI-1049
+
+Census `experiments/EXP-0669-rom1-retreat-load/evidence/p2/dispstores.tsv` (displacement 0x98, code `L02478..L00612`, 8 hits printed) and `p2/callers.tsv` (rel32 calls and jumps, linear sweep of 554587 decoded instructions). Root: EN `rom.exe`, SHA-256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` (`experiments/EXP-0669-rom1-retreat-load/evidence/images.tsv`); the RU `ROM.EXE` is the same image, so EN/RU agreement is not a second witness.
+
+- In the zone `L02478..L00612` three stores of value 1 target `mover+0x98` (`L01720`, `L00161`, `L00162`) and one stores the tail's clear (`L05750`, `mov dword ptr [eax+0x98], ebx`); `MAGIC-ACTGATE-079` states the same three setters over the whole image (`EnumRefs disp:98`, 215 hits; Medium for completeness). The other four hits in the zone are `L04043` (word store 0x64, in the actor constructor range, `UNIT-CTOR-004`), `L15016` (indexed byte store, `AI-545`) and, above `L06931`, `L18969` (`mov dword ptr [esp+0x98], esi`) and `L18970` (`mov byte ptr [esp+0x98], 2`), both stack-frame stores (`esp` base, inferred, not read further). 64 hits outside the zone are not classified (`# outside_zone 98 64`).
+- Calls: `R0178` from `L01932`, `L06117`, `L14756`, `L14757`, `L14758`; `R0043` from `L06939`, `L06113`, `L14182`, `L14183`; `R0055` from `L01717`, `L01901`. The census names no site in the progress 1 and 2 arms (`L00092..L02015`), which call nothing (`AI-RETREAT-272`, `AI-350`). `R0042` is called from `L06107` and `L00106`, `R0087` from `L06112`; the state functions `L13263`, `L14680`, `L14681`, `L14742`, `L14682` have no rel32 site (agrees with `AI-516`).
+- Each pass ends at the tail, which clears the flag after a nonzero test (`AI-510`). A flag set in a pass is cleared in it, so the flag is zero between passes unless a setter ran outside a pass, or the saved mover byte held nonzero.
+- The mover block is restored raw (`SAV-1406`), so `mover+0x98` after LOAD is the saved dword. When SAVE runs relative to an executor pass is not read here; a nonzero saved `mover+0x98` needs a setter outside the executor, a SAVE inside a pass, or a file written by something else (Unknown).
+
+**Extends.** `AI-510` and `AI-928` (progress 2 already read there) to progress 1; `AI-850` (the same caller census, Medium), `AI-541`, `AI-532`, `AI-533`, `AI-562`, `MAGIC-ACTGATE-079`, `AI-365`, `AI-516`, `AI-RETREAT-272`, `SAV-1406`.
+
+**Confidence.** High only for the listed stores and call sites. Medium for the headline and for completeness of the setters: computed calls, indirect tables, block copies over the mover and stores through other displacements are outside the population; `MAGIC-ACTGATE-079` states three setters at its own grade.
+
+**Unknown.** A log of `mover+0x98` at the entry of every executor pass during one restored strike and one restored cast under Retreat would settle whether a nonzero entry occurs natively.
+
+### AI-1050
+
+Composed from `AI-1049`, `AI-365`, `AI-364`, `AI-649`, `AI-798` and `SAV-1262`; no new window.
+
+| Event at LOAD | Target | Phase | Order at the tail and after |
+|---|---|---|---|
+| `mover+0x98` nonzero in the save, progress 1 or 2 in that pass | restored `+0x5c` (mapped, 0 on a miss) | restored `+0x58`, not stored by the tail | progress 1: action 3; progress 2: action 0xd or 0xe from `ord+0x5c`; `ord+8` = 0, then `R0004` |
+| the same, with `ord+0x15` after increment above 2 and `+0x136` nonzero | as above | as above | progress and action cleared first, then the tail as above |
+| refused route with progress 0 at entry: pending 1 (flee walk), or a pending pursuit or approach row that calls `R0042`, `R0043` or `R0087` after the policy took its acquisition branch (`AI-RETREAT-273`) | restored or earlier `+0x5c`, kept | `+0x58` as the action body left it; not a test | `ord+8` = 0, then `R0004` |
+| flag zero in a progress 1 to 4 pass | no tail action | | next order is the pending kind |
+
+- `R0004` with a pick stores `ord+0xc` and `ord+8` = 6; in position it runs `R0005`: progress 1, `ord+0x15` 0, action 3, `+0x5c` = the pick, `+0x58` unchanged (`AI-365`). In a progress 2 pass this ends the cast progress, and the action becomes 3. Without a pick it stores `ord+8` = 0xb or 0 (`AI-649`).
+- A flee pass that the next policy writes while progress stays nonzero leaves `ord+8` = 1; a tail with a pick overwrites it with 6 until the next policy pass.
+- Restored `+0x54`, `+0x58`, `+0x6c`, `+0x136`, `ord+9` and `ord+0x15` are raw, `+0x5c` is mapped to the new actor or 0 (`SAV-1262`).
+- No read event between passes sets the flag; progress 3 and 4 passes do not (`AI-510`).
+
+**Extends.** `AI-365`, `AI-364`, `AI-649`, `AI-798` (the third row restates its refused flee walk), `AI-510`, `AI-928` (the first row restates its progress 2 reading with `AI-365`), `SAV-1262`.
+
+**Root.** EN `rom.exe`, SHA-256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`; the RU `ROM.EXE` is the same image, so EN/RU agreement is not a second witness.
+
+**Confidence.** Medium. The statements hold among the callers found by rel32 and jump sweep; computed calls and the 64 unclassified stores outside the zone are not excluded (`AI-1049`). The `+0x58` entry "unchanged" for `R0004` is read for the in-position branch only (`AI-365`); the branch that turns through `R0250` is not stated for `+0x58`. Composed across cards, no native pass was observed, and the executor body past the progress arms is taken from `AI-350` and `AI-364`. Unknown whether the first row occurs natively.
+
+**Unknown.** Load a save of a Retreat unit mid-strike (progress 1) and one mid-cast (progress 2), in `rom.exe` with a trace at `L00010`; record `mover+0x98`, `+0x54`, `+0x58`, `+0x5c`, `+0x136`, `ord+8`, `ord+9` and `ord+0x15` per pass until the first `R0100` entry.
+
 ## First-game group commands: held member, vanished target, missing first member (EXP-0666)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -8504,7 +8601,7 @@ the callees of `R0265` and of `R0870`, and for the Human and
 | AI-651 | Of the 39 order-block stores to `ord+0x0a`, none is in acquisition, engage, reacquisition, strike install or the struck hook; setters, group arms, state arms and withdrawal write the walk destination. | High / Medium | ● active | [EXP-0590](../experiments/EXP-0590-pursuit-remainders/) |
 | AI-652 | The 14 immediate stores of 1 to `ord+0x50` are at arrival, stand-downs, pickup end and cast end; 112 register stores are Medium; `grpAI+0x44` has three stores; SAVE and LOAD copy order, group and mover raw. | High / Medium | ● active (amended) | [EXP-0590](../experiments/EXP-0590-pursuit-remainders/) |
 | AI-653 | The activity rebuild walks the global on-map list `[L00240]`; the LOAD arm builds the world on that list and adds every restored actor whose `+0x4c` bit 8 is clear. | High / Medium | ● active | [EXP-0590](../experiments/EXP-0590-pursuit-remainders/) |
-| AI-654 | Before its group gate the AI slot runs the activity rebuild when `+0xb388` is 0, then the trigger passes; the session Serialize does not carry `+0xb388`, and the constructor leaves it 0. | High / Medium | ● active | [EXP-0590](../experiments/EXP-0590-pursuit-remainders/) |
+| AI-654 | Before its group gate the AI slot runs the activity rebuild when `+0xb388` is 0, then the trigger passes; the session Serialize does not carry `+0xb388`, and the constructor leaves it 0. | High / Medium | ● active (amended) | [EXP-0590](../experiments/EXP-0590-pursuit-remainders/) |
 
 ### AI-648
 
@@ -8764,6 +8861,8 @@ before the gate.
 **Unknown.** The other writer `L16384` (in `R0124`) stores a register
 whose value was not traced; the console toggle `L02007` (`AI-378`) is the
 only nonzero writer besides the dead store.
+
+**Amended.** By `AI-1047`: the register stored at `L16384` is 0.
 
 ## Refused Move member across passes
 

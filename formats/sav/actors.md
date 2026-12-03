@@ -630,3 +630,5 @@ The read +20 list archive transfers every element without a spell-kind filter.
 For the 113 observed mode-1 attachments, the listed isolated countdown invocation
 does not reach expiry. This local result is Medium; all intervening LOAD hooks,
 actual tick count and next action remain Unknown. — SAV-1396
+
+A Human's `+0x3c` after LOAD is stored by the Human LOAD body after the Unit tail clears it (`SAV-ACTORBIND-544`, read earlier; `SAV-1421` confirms it and adds the executor gate, High / Medium).

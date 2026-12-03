@@ -69,3 +69,7 @@ Withdrawal and retreat reads: the callee `R1362` that follows the slot store in 
 ## Heal decision paths and mana tests
 
 An AI-run unit's Heal decision has no single mana test: the mage support arm tests mana above the constant 10 (AI-963), the participant arm tests mana above the floor word (AI-964), and the defender's heal tests the record cost against mana (AI-965). The paths, their routines and their no-Heal behaviour are tabulated on [behavior.md](behavior.md); the spell-record lookup census is AI-962, the shared cast admission AI-967, the floor word AI-968 and the Heal arms with no mana compare AI-966, AI-969.
+
+## Manual Retreat after a LOAD
+
+The group gate and member loop of the policy pass carry no actor test (AI-1046). On the counter route, the only in-play caller of the AI pass found, the first policy after LOAD is at pre-increment counter 6 modulo 16; the thread loop has no modulo and is not excluded (AI-1048, Medium). In the zone `L02478..L00612` three value-1 stores set `mover+0x98` and no found call site lies in the progress 1 or 2 arms (AI-1049). The tail state under Retreat after LOAD is in AI-1050 (Medium / Unknown).

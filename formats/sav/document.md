@@ -178,10 +178,11 @@ storage or padding. Both archive directions transfer all `0x190` bytes.
 
 Only the first two dwords have identified consumers. The remaining fields'
 meanings and pointer/alias/computed access remain Unknown. The separate global `[L07886]`
-has initialization and archive read/write sites but no established nonzero
-ordinary producer.
+has initialization and archive read/write sites; it is the `+0x9c` purse word of
+the static Tavern object, which the Tavern refund and hire commands read and
+write, and the hire command writes the sum of the hired entries' prices there.
 — SAV-646, SAV-647 (its zero-direct-caller clause is partially retracted; the
-toggle sites stand), SAV-648, SAV-649, SAV-790, SAV-791
+toggle sites stand), SAV-648, SAV-649, SAV-790, SAV-791, SAV-1411
 
 Command 46 parameter 80 reaches the toggle helper only after Player resolution,
 `byte[cmd+4]==0`, nonzero `[L00004]` and unsigned `Player+68 > 50`.

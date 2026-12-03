@@ -160,6 +160,11 @@ Effect bit `actor+0x144 & 0x100000` installs progress `4` only from progress zer
 trigger passes, before that group gate. The LOAD arm builds the world on the same list, adds every restored
 actor whose `+0x4c` bit 8 is clear, and builds a session whose constructor leaves `+0xb388` at 0; the session
 Serialize does not carry the word (`AI-653`, `AI-654`; Medium that every LOAD builds a new session).
+The constructors store 0 in `+0xb388`; the LOAD arm skips the build when `[L00004]` is nonzero (`AI-1047`, High / Medium).
+
+After a LOAD of a unit under explicit Retreat, on the counter route `R0147` (the only in-play caller of the AI pass found, `AI-639`) the AI slot of the first sub-tick whose pre-increment counter is 6 modulo 16 makes the first policy call, after 0 to 15 executor passes; the thread loop `R0075` has no modulo (`AI-904`) and is not excluded. The group needs `+0xb388` or its saved AI `+0x45` nonzero and group order 0 (`AI-1046`, `AI-1048`; Medium). Human actors get `+0x3c` back on LOAD (`SAV-1421`).
+
+Among the callers found by rel32 and jump sweep, a progress 1 or 2 pass reaches the failure tail with the entry value of `mover+0x98`, and the saved dword is restored raw (computed calls are not excluded); the field values at the tail are listed in `AI-1050` (Medium / Unknown) and the setter census in `AI-1049`.
 
 | entered `ord+0x09` | operation | exit |
 |---:|---|---|

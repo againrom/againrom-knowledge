@@ -80,7 +80,7 @@ Level 2 ledger. Index: [registry.md](registry.md) · spec: [`formats/terrain/for
 | TERR-STRUCT-069 | The cell record: the plane byte is a cache, the record is the storage. | High / Unknown | ● active | [EXP-0070](../experiments/EXP-0070-structure-passability/) |
 | TERR-STRUCT-070 | A structure's footprint is a rectangle plus TWO 32-bit masks, and it is not the mover's `n×n`. | High / Medium | ● active (amended, partially retracted) | [EXP-0070](../experiments/EXP-0070-structure-passability/), **[EXP-0081](../experiments/EXP-0081-bridge-crossing/)** |
 | TERR-STRUCT-071 | Something SUBTRACTS from the block plane: a footprint cell whose `Passability` bit is clear has bits 0 and 2 erased on both planes — this is how a bridge crosses water. | High | ● active (amended) | [EXP-0070](../experiments/EXP-0070-structure-passability/) |
-| TERR-STRUCT-072 | When it happens, and that it is undone. | High / Medium | ● active | [EXP-0070](../experiments/EXP-0070-structure-passability/) |
+| TERR-STRUCT-072 | When it happens, and that it is undone. | High / Medium | ● active (amended) | [EXP-0070](../experiments/EXP-0070-structure-passability/) |
 | TERR-PASS-073 | The two block planes' complete writer list, the instrument, and where the bit semantics stop. | High / Unknown | ● active (amended, partially retracted) | [EXP-0070](../experiments/EXP-0070-structure-passability/), [EXP-0174](../experiments/EXP-0174-area-movement/) |
 | TERR-STRUCT-074 | A bridge deck is free to a ground mover, and the crossing is load-bearing — the model's own prediction, measured. | High / Medium | ● active (amended) | [EXP-0081](../experiments/EXP-0081-bridge-crossing/), **[EXP-0085](../experiments/EXP-0085-tile-gate-and-polarity/)** |
 | TERR-STRUCT-075 | `obj+0x10` is a POINTER to a 12-byte position object — not two coordinate bytes — and with it the footprint anchor is read from the image instead of fitted to the corpus. | High | ● active (superseded) | [EXP-0081](../experiments/EXP-0081-bridge-crossing/) |
@@ -874,6 +874,8 @@ The affected former wording below is partially retracted. See the
 **Original status.** ● active
 
 **Evidence.** [EXP-0070](../experiments/EXP-0070-structure-passability/)
+
+**Amended.** `TERR-299` narrows the constructor attach to constructors that carry a class name: the CreateObject constructor `R1834` passes the literal at `L10490` (`"null"`, read by this card), a table miss: `R0693` logs and returns before `L10609`; the Outpost base constructor `L14461` passes the literal at `L18999`, whose content was not read. On the LOAD routes read the footprint is the saved `+0x60`, `+0x61`, `+0x64`, `+0x68`.
 
 ### TERR-PASS-073
 
@@ -4287,3 +4289,27 @@ Population: the `rom.exe` `.text` linear sweep (Capstone skip-data) for immediat
 **Confidence.** High for the buffer, the index and the arithmetic consequence. The 52x14 size and the `buffer+8` pixel base rest on `MISSION-083` and EXP-0536, not on a listing of this experiment (the builder's lookup width and height come from virtual calls and its pixel base is a stack local). Medium for the editor's buffer layout, which was not read (its constructor for the lookup image is unread).
 
 **Unknown.** The colour shown for a read past the buffer. A run of a map with group 13 frame 0, capturing the minimap, settles it.
+
+## Building footprint after LOAD
+
+Evidence is a static read of the EN `rom.exe` with a capstone and pefile probe; no process was run and the RU file was not read here. Addresses are image addresses.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TERR-299 | After LOAD a Building's width, height, blocking mask and attach mask are its saved `+0x60`, `+0x61`, `+0x64`, `+0x68`; setup `R0486` and placement loader `R0128` are not run on the routes read; the `.alm` map is read (`SAV-1337`). | High / Medium | ● active | [EXP-0668](../experiments/EXP-0668-rom1-save-structures/) |
+
+### TERR-299
+
+- Building `Serialize` `R1585` calls Token's `L19000`, moves the 22-byte raw block at `+0x4a`, then on the store arm reads, and on the load arm writes in place, `+0x40`, `+0x42`, `+0x44`, `+0x46`, `+0x48`, `+0x60`, `+0x61`, `+0x64` and `+0x68`. The load arm then sets `+0x3c` from the Buildings definition table `L02102` by the restored `+0x40`, or zero when the class is zero (`evidence/g1b/listings/w-R1585.txt`; `SAV-1385`).
+- The CreateObject constructor `R1834` calls `R0693` with the literal at `L10490`, the four-character `"null"` read by `TERR-STRUCT-072` (`L19001`..`L14460`). That name passes the length test (`cmp eax,2` / `jge` at `L19002`), misses the Buildings table and takes the logging arm (`L19003..L19004`), so `R0693` returns before `L10609`. `R0693` resets `+0x40` and `+0x3c`; a name that hits the table calls `R0486` (`L10485`). The Outpost base constructor `L14461` pushes the literal at `L18999` (`L19005`), whose content was not read. `R0486` is the only routine read that copies the definition row into `+0x60`, `+0x61`, `+0x64`, `+0x68` and attaches the footprint through `R0488` (`dispstores.tsv` of `g1b` holds no other row); its two call sites are `L02200` in `R0485` and `L10485` (`evidence/g1b`; `TERR-240`, `TERR-STRUCT-068`, `TERR-STRUCT-070`).
+- The placement loader `R0128` (the only caller of the type-4 walker) has one rel32 caller, `L07873` inside the session start `R0512`, on the arm taken when `[server+0x154] == 0`. With a nonzero value `R0512` calls `R1305` for the save name and jumps past `L07873`. `R0099` calls `R0512` only when its first argument is zero, and stores zero in `[server+0x154]` just before (`evidence/n14`, `n15`; `SAV-1201` for the LOAD flag). The world LOAD arm of `R0414` does read the `.alm` map by `R0478` at `L02287` and runs the binder `R0067` at `L01841` (`SAV-1337`).
+- The cell recompute `R0453` takes the Building from the cell payload `+0x0c` and tests the bit `(row - anchor row) * [obj+0x60] + column - anchor column` of `[obj+0x64]`, so the blocking of a cell is derived from the object's own fields and its Position (`evidence/g1b/listings/w-R0453.txt`). The payload pointer is restored from a saved key (`SAV-CELLLOAD-110`).
+- The destructor `R1833` calls the detach `R1358` with the object, so a detach reads the same saved fields.
+
+**Confidence.** High for the serializer transfers, the constructor skip, the single caller of the map loader and the branch in `R0512` within the decoded window. Medium for the whole route: the owner of the `R0512` call at `L09338` has no rel32 caller or dword reference to its probable entry and was not traced, and jumps into the `L19006` stretch from beyond the window cap were not searched. The blocking of a cell right after LOAD comes from the saved cell planes and records (`TERR-STRUCT-072`, `SAV-CELLLOAD-110`), not read here; the recompute `R0453` runs only on a later attach or detach (`TERR-STRUCT-076`, `UNIT-STRUCTDETACH-074`).
+
+**Unknown.** Save a Building whose saved extent differs from the authored map, LOAD, and compare the blocked cells with the saved `+0x64` mask. The content of the literal at `L18999` that `L14461` passes was not read, and `R0693` was not traced for it.
+
+**Amends.** `TERR-STRUCT-072`: the attach in a constructor never runs on the LOAD constructor path; the LOAD footprint is the saved record.
+
+Cited without amendment: `TERR-240` (four map-load routes can attach a Building; this card reads the Serialize arm and the `R1834` constructor only), `SAV-1370` (the Building destructor `R1833` releases `+0x04`).

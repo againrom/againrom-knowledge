@@ -567,3 +567,5 @@ The EN image has 18 call sites of the spell-record lookup; no dword names it. Th
 | Segment with no caller | `L14677` | none found | record cost at most mana (AI-966, Medium) | no null test (AI-969, Medium) |
 
 The floor word `actor+0xa0` is the side's percentage `Player+0x58` of maximum mana, set by the derive; the constructor default is 95 (AI-968, SAV-666; Medium) and saved human protagonist Players hold 0 or 50 (SAV-666). No roster record field was found reaching it and the floor word is not a map or group record field (AI-968; Medium, the population searched is named there). A computer-owned unit without actor mask 4 reaches neither group-arm decider (AI-962, Medium).
+
+Manual Retreat after a LOAD: the group gate and member loop of the policy pass carry no actor test (`AI-1046`); `+0xb388` is 0 after the new-session constructor (`AI-1047`); on the counter route `R0147`, the only in-play caller found (`AI-639`), the first policy after LOAD runs at the first slot with pre-increment counter 6 modulo 16, and the thread loop `R0075` has no modulo and is not excluded (`AI-1048`, `AI-904`); the tail state under Retreat after LOAD (`AI-1050`).

@@ -446,3 +446,17 @@ RU requires a visitor-ID hit, then uses the requesting unit's owner and pack. An
 The last type-11a row per map/ID leaves 27 configured pairs on 9 EN root maps and 48 on 16 RU root maps (R2-ENGINE-2371).
 
 Five RU archive slots resolve to the empty base method. Assignment of one table by block 9 is Medium. Building directly transfers scalar fields and the embedded block. Quest persistence is Unknown (R2-ENGINE-2372, R2-SESSION-502).
+
+RU Item and Effect constructors: the base and own fields they store, the Item constructor storing no byte +0x47 and the Effect constructor storing dword +0x44 = 0 (which spans its +0x47), are in R2-ENGINE-2437 (Medium). RU new Unit fields: R2-ENGINE-2435; recruit orders: R2-ENGINE-2436; own name: R2-ENGINE-2438.
+
+The 13 call forms of slot +0x9c per root are in R2-ENGINE-2439 (Medium).
+
+Automatic-casting byte, EN: the three direct send sites are listed in R2-SESSION-596; no direct site lies in the three town routines R2-SESSION-600 names (EN, Medium); the town value is Unknown. EN Player +0x10 and +0x14: 0, 0 from the constructor; the join `L2.00197` stores the message dwords +0xa and +0xe (R2-SESSION-599, Medium).
+
+## Save and restore of mission fields
+
+Outpost slot 1 makes two direct calls in EN and RU, a destructor shape, and no direct archive call; the RU map Inn's slot +8 is Building Serialize itself, so neither class transfers own fields through these slots (R2-SESSION-563, amends R2-SESSION-502; High / Medium / Unknown). Unknown: which accepted quests survive a cold load.
+
+RU Pointer +0x6c: both constructors store -1 (L2.11227, L2.11228), the type-4 builder stores a count of list entries with +0x40 below 0x10002 (L2.11229), and the archive reads the dword on LOAD (R2-ENGINE-2396; High / Medium / Unknown). Unknown: the action and +0x6c of a type-4 pointer before and after an original cold load, the unidentified sweep rows and the call sites of L2.11286.
+
+EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block (R2-SESSION-562; High / Medium / Unknown). Unknown: whether the client sends the preference message between LOAD and the first command.
