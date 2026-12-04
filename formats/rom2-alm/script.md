@@ -721,7 +721,11 @@ L2.00513 when the diagnostic object is set; its meaning is Unknown. The out-of-r
 is the same arm: the dispatch compares the number minus 1 with 0x26 as unsigned and jumps there
 when above, so the dispatch sends operation 0 and every operation above 39 to it when such an operation reaches it
 (R2-ENGINE-2090 in EN, R2-ENGINE-2091 in RU); whether the compiler (R2-ENGINE-1316) admits such a number and the server
-partner are unread. Bodies of the numbers that occur in no installed map are read in
+partner are unread. The check dispatch compares the number minus 1 with 0x1a unsigned and jumps to the
+common epilogue above, so check 0 and every check above 27 run no body (R2-ENGINE-2503). An operation
+that takes a group number resolves it through the owner list in order and keeps the last group with that
+number, so with two owners sharing a number the later-registered owner's group acts; action 31 instead
+writes every Outpost of the number (R2-ENGINE-2502, Medium). Bodies of the numbers that occur in no installed map are read in
 both roots except action 37, equal after masking; delegated helper effects stay Medium, and
 the x/y reads of checks 2, 3, 22 and 27 are Medium.
 Pointer names U/V/P/G are as in R2-ENGINE-1313. — R2-ENGINE-1450
