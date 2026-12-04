@@ -698,6 +698,7 @@ buffer transfer rules. Field meanings and complete live-state coverage remain
 Unknown. — R2-SESSION-031, R2-SESSION-032, R2-SESSION-033, R2-SESSION-034,
 R2-SESSION-035, R2-SESSION-036, R2-SESSION-037. The two final u32 of the pair
 record are the Hall +4 and Hall +8 fields the Hall of Fame score reads. — R2-SESSION-384
+By direct E8 or E9 references and dwords in the EN and RU `allods2.exe` images, no routine adds a second document row after the startup row (1, 1); a save written with a second row would carry both rows (R2-SESSION-666, R2-ENGINE-2618, R2-ENGINE-2619; Medium). The callers of the array growth and insert methods are not scanned and could add default rows (R2-SESSION-663). `a2server.exe` holds an adder-shaped window whose roles are inferred by order and whose callers are not scanned (R2-ENGINE-2620).
 
 After the label ROM2 writes the [`&YA1` store](../rom2-reg/format.md) with the
 ROM1 root names (`Character`, `GameOptions`, `SpellBook`, `Objects`,
@@ -2217,6 +2218,8 @@ RU Group constructor passes the record to helper L2.00342 with 0 and 0x50 (helpe
 EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block (R2-SESSION-562, amends R2-SESSION-152; High / Medium / Unknown). Unknown: whether the client sends the preference message between LOAD and the first command.
 
 RU archive load of [Session+0x7c]+0x10 clears the list, reads a count and appends at the tail each object read with class record L2.11225; that record has no data reference, so no other class names it as base (R2-ENGINE-2394, amends R2-ENGINE-1011; High / Medium / Unknown). Unknown: the map-stage append in play, a list pointer held in a local, and the count and objects of the list after an original load.
+
+EN LOAD empties the caster list, creates each element through the class record `L2.12040`; the routine at record +0xc, when nonzero, runs before the serializer reads +0x3c, the block and the owner key (value unread; that it is the caster constructor is an inference; R2-ENGINE-2616; High / Medium). No call that builds an effect object is found in the caster create path read or in the caster constructor read in R2-ENGINE-1006; the record's factory is not read (R2-SESSION-665). Effects loaded by the default constructors take their constants for the fields no serializer reads: +0x3c and +0x44 are 0 for AreaEffect; DirectDamage +0x44 is 0 and its Effect bytes +0x3c, +0x3d are 0 (Medium; R2-ENGINE-2617, amending R2-ENGINE-1398). The next session tick that passes the turn test starts one cast per caster with a pick survivor from the saved Q +0x14, +0x3c and block bytes, the session table `[Session+0xf8]` (fill unread) and the pick (R2-ENGINE-2615, R2-SESSION-665, R2-ENGINE-2506, R2-ENGINE-1008; Medium).
 
 Outpost slot 1 makes two direct calls in EN and RU, a destructor shape, and no direct archive call; the RU map Inn's slot +8 is Building Serialize itself, so neither class transfers own fields through these slots (R2-SESSION-563, amends R2-SESSION-502; High / Medium / Unknown). Unknown: which accepted quests survive a cold load.
 

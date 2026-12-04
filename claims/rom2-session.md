@@ -7235,3 +7235,45 @@ So after a load through the paths read, the draw sequence depends on the time of
 **Builds on.** R2-ENGINE-296, R2-ENGINE-411, R2-ENGINE-613, R2-ENGINE-790, R2-ENGINE-960, R2-ENGINE-2564, R2-ENGINE-2568, R2-SESSION-283, R2-SESSION-284, R2-SESSION-329.
 
 **Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 7; passes 16 to 20.
+## ROM2 mission save with casters and the Hall document rows (EXP-2247)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-665 | ROM2 EN mission-save LOAD restores casters without starting casts; the next tick that passes the turn test starts one cast per caster with a pick survivor, from saved Q +0x14, +0x3c, block bytes, `[Session+0xf8]`, the pick. | Medium | ● active | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
+| R2-SESSION-666 | ROM2 by direct E8 or E9 references and dwords in the EN and RU `allods2.exe` images, no routine adds a second Hall document row after (1, 1); a save with one carries both. Array growth and `a2server.exe` callers unscanned. | Medium | ● active | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
+
+### R2-SESSION-665
+
+Composition of R2-ENGINE-2615, R2-ENGINE-2616, R2-ENGINE-2617, R2-ENGINE-2564, R2-ENGINE-2565, R2-ENGINE-1561 and R2-ENGINE-1740. EN addresses; the RU consumer is the twin of R2-ENGINE-1007.
+
+- Load. The reader empties the caster list `[Session+0x7c]+0x10` (R2-ENGINE-2616), reads a count and creates each caster through the class record `L2.12040`: the routine at record +0xc, when nonzero, runs first (value unread; that it is the caster constructor is an inference), then the serializer reads the radius byte +0x3c, the 6-byte block (spell, power, x, y and two further bytes) and the owner key +0x14 (R2-ENGINE-659, R2-ENGINE-1006, R2-ENGINE-2394). No direct call from the load route reaches the caster stage (R2-ENGINE-2564).
+- Effects. No call that builds an effect object is found in the caster create path read (`L2.11951`, `L2.03455`, `L2.12042`) or in the caster constructor read in R2-ENGINE-1006; the record's factory is not read. The default constructors that run for saved effect records store constants and register nothing within the windows read (R2-ENGINE-2617).
+- Start. The only direct caller of the consumer is the turn routine (R2-ENGINE-2615). The tick test is `(Session+4) & 15 == 6` (R2-ENGINE-1562), so a cast starts on the first such tick after the load. The consumer reads the saved Q +0x14, +0x3c and block bytes, the session table `[Session+0xf8]` (fill unread) and the pick (`L2.05969`, R2-ENGINE-2506; `L2.05952`, R2-ENGINE-1008), and compares no timer or count in its own window (R2-ENGINE-2615); "one cast per caster per turn" is no stronger than R2-ENGINE-1562 (RU) and the EN twin by mask; each pick survivor gets one cast Unit built by `L2.03574` or `L2.03575` into `L2.07199` (R2-ENGINE-1561, R2-ENGINE-1740). The Unit is the spell effect's source: the spell effect objects are made when that Unit's cast applies, not by a constructor at load.
+- Not restored. The cast Unit of a cast in flight is not part of the caster list; whether a save holds it is not read here.
+
+**Confidence.** Medium. The consumer, the create path and the constructors are read (High for bodies); the order of the chain rests on the committed tick and turn listings and on the unread tick-to-load relation (whether the load restores the clock `Session +4`), and on the inference that the record's factory is the caster constructor.
+
+**Unknown.** Whether the clock `Session +4` is restored, so the first start tick is not known; whether the first turn call after LOAD is reached (R2-ENGINE-936); the table `[Session+0xf8]` build; a cast in flight at save time. Run: EN original, map `72.alm` with one building caster, save after the first cast, load, count the casts per 16-tick turn from the load.
+
+**Builds on.** R2-ENGINE-659, R2-ENGINE-760, R2-ENGINE-761, R2-ENGINE-778, R2-ENGINE-936, R2-ENGINE-1006, R2-ENGINE-1007, R2-ENGINE-1008, R2-ENGINE-1493, R2-ENGINE-1561, R2-ENGINE-1562, R2-ENGINE-1740, R2-ENGINE-2394, R2-ENGINE-2506, R2-ENGINE-2564, R2-ENGINE-2565, R2-ENGINE-2615, R2-ENGINE-2616, R2-ENGINE-2617, R2-SESSION-265, R2-SESSION-561.
+
+**Evidence.** [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) question 1; passes 1 to 6 and 11.
+
+### R2-SESSION-666
+
+Composition of R2-ENGINE-2567, R2-ENGINE-2618, R2-ENGINE-2619, R2-ENGINE-2620, R2-SESSION-384, R2-SESSION-597 and R2-SESSION-663.
+
+- Adders. The adders that add a document row are EN `L2.11410` (id, 1) and `L2.11411` (id, 0) and the RU adder `L2.12045` (R2-ENGINE-2567, R2-ENGINE-2618); `L2.12047` is the shifted twin of EN `L2.11411` by address, body unread. `L2.11410` and `L2.12045` have one direct caller each, in the application initializer, which adds the startup row (1, 1); the picture adders have none (R2-ENGINE-2567, R2-ENGINE-2618). `a2server.exe` has an adder of the RU shape; its callers are not scanned (R2-ENGINE-2620).
+- Other writers. The row constructor and the setter have callers in the two adders and the resize; the writer and the reader call the count, index and pair helpers; the row index and count routines are called only from the Hall class and the view code, and the two view row methods store at most +0x38 and call neither a row setter nor the append directly (R2-ENGINE-2619). The array archive has no direct caller and two dword references to the array vtable base; a virtual call is not excluded. The reader sets rows from the file's pairs (R2-SESSION-663), so a second row could come only from a saved file with count above 1; the nine EN saves read hold count 1 (R2-SESSION-663).
+- Script actions. The action arms of `allods2.exe` are excluded only as far as the direct-reference census of the adders goes (no direct call from an action arm). The action description text was read on the install; it is not committed evidence and carries no grade. `Scenario.dll` holds three string matches and 18 export names, none a document name (bodies unread; `string-census.tsv`; exports in the committed EXP-2245 evidence).
+- New entry and save. An added row holds (id, flag): flag 1 for the text adder and 0 for the picture adder, over the constructor defaults of R2-SESSION-597. The writer writes the count and every row's (id, flag), then Hall +4 and +8 (R2-SESSION-384), so a save after a second row carries both.
+
+**Confidence.** Medium: the adders and writers are read; the negative covers direct E8 or E9 references and dwords in the EN and RU `allods2.exe` images, not computed calls, the array archive's virtual dispatch, `a2server.exe`, or the callers of the array growth and insert methods that contain the call sites of the range constructor `L2.11967`; R2-SESSION-663 says the reader grows the array through the size setter, which constructs default rows (-1, 1), so those callers could add default rows.
+
+**Unknown.** Which campaign step, if any, adds a second document, and whether the original ever writes a count above 1; the callers of the array growth and insert methods are not scanned and could add default rows.
+
+**Amends.** None. R2-ENGINE-2567 and R2-SESSION-663 keep their Unknowns; this card narrows "no other add route is found" and "the array archive's caller unread" only for direct references in the EN and RU `allods2.exe` images. Run: EN original, take a campaign step that grants a document, save, and read the pair count of the tail.
+
+**Builds on.** R2-ENGINE-2567, R2-ENGINE-2618, R2-ENGINE-2619, R2-ENGINE-2620, R2-SESSION-384, R2-SESSION-597, R2-SESSION-663.
+
+**Evidence.** [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) question 2; passes 6 to 12.

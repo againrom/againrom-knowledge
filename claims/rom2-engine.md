@@ -37252,7 +37252,7 @@ excluded.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-1398 | ROM2 effect base LOAD reads +4, +8, +0xc, +0xe, +0x18 (then zeroed), +0x1c and two keys; EN DirectDamage adds the Effect fields and 0x18 raw bytes at +0x48; no read stores +0x3c or +0x44; what the effect +0x14 key names is Unknown. | High / Medium | ● active (branch candidate) | [EXP-2180](../experiments/EXP-2180-rom2-sav-load-runtime/EXP-2180.md) |
+| R2-ENGINE-1398 | ROM2 effect base LOAD reads +4, +8, +0xc, +0xe, +0x18 (then zeroed), +0x1c and two keys; EN DirectDamage adds the Effect fields and 0x18 raw bytes at +0x48; no read stores +0x3c or +0x44; what the effect +0x14 key names is Unknown. | High / Medium | ● active (amended, branch candidate) | [EXP-2180](../experiments/EXP-2180-rom2-sav-load-runtime/EXP-2180.md) |
 | R2-ENGINE-1399 | A loaded ROM2 point or area effect reaches its target's apply path with no stored caster link: LOAD stores neither +0x3c nor +0x44 (Medium; constructors unread); the HP amount without a caster is Unknown. | Medium / Unknown | ● active (branch candidate) | [EXP-2180](../experiments/EXP-2180-rom2-sav-load-runtime/EXP-2180.md) |
 | R2-ENGINE-1400 | A loaded ROM2 timed AreaEffect resumes from its stored +0x50: it pulses when +0x50 mod 16 is 0, over radius +0x4d, and ends at +0x50 <= 0; +0x4c 0 takes the start arm first. | High / Medium | ● active (branch candidate) | [EXP-2180](../experiments/EXP-2180-rom2-sav-load-runtime/EXP-2180.md) |
 | R2-ENGINE-1401 | ROM2 Unit LOAD reads the caster's substate +0x58, count byte +0x6c and bytes +0x134..+0x136, so a caster saved in wind-up or recovery resumes its own count (that the count runs to its end is Medium); no effect object holds it. | High / Medium | ● active (branch candidate) | [EXP-2180](../experiments/EXP-2180-rom2-sav-load-runtime/EXP-2180.md) |
@@ -37297,6 +37297,8 @@ at L2.07736). Read both.
 
 **Amends.** R2-ENGINE-659's base field list: the base also transfers +4, +8,
 +0xc, +0xe, +0x18 (zeroed on load) and +0x1c.
+
+**Amended.** R2-ENGINE-2617 reads the EN default constructors: AreaEffect +0x3c and +0x44 (the base `L2.12038`) and DirectDamage +0x44 (Medium) are 0, so the Unknown on those constructor values is answered for them; the PointEffect and SpellTransport defaults stay Unknown.
 
 ### R2-ENGINE-1399
 
@@ -38568,6 +38570,8 @@ call is not excluded; EN not scanned), and for the clock conversion.
 **Evidence.** [EXP-2190](../experiments/EXP-2190-rom2-building-casters/RESULTS.md) question 1.
 
 **Amended.** R2-ENGINE-1740 settles that the built unit has no mage bit and casts at most once (Medium); the Unknown on its repeat cast narrows to the readers of the list container+0x2c.
+
+**Amended.** R2-ENGINE-2615 reads the EN consumer `L2.05968` and its call census: one direct call site, `L2.12039`; the caller-completeness Unknown narrows to computed calls.
 
 ### R2-ENGINE-1563
 
@@ -45727,7 +45731,7 @@ Every cell the position checks name is a scalar of the check node (an authored c
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-2564 | ROM2 EN LOAD reads the list `[Session+0x7c]+0x10` (the caster list of R2-ENGINE-1011, Medium) with `L2.06950`; no direct call from the load route reaches the map build `L2.00186` or the caster stage `L2.02687`. | High / Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+| R2-ENGINE-2564 | ROM2 EN LOAD reads the list `[Session+0x7c]+0x10` (the caster list of R2-ENGINE-1011, Medium) with `L2.06950`; no direct call from the load route reaches the map build `L2.00186` or the caster stage `L2.02687`. | High / Medium | ● active (amended) | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
 | R2-ENGINE-2565 | ROM2 list append has three direct callers: `L2.11939`, `L2.11940` and unread `L2.11941`; with these callers a saved empty list gives an empty list after LOAD (the third site and the compiler `L2.00201` are Unknown). | Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
 
 ### R2-ENGINE-2564
@@ -45751,6 +45755,8 @@ So the list after LOAD is what the file holds, read after the terrain is built, 
 **Builds on.** R2-ENGINE-152, R2-ENGINE-411, R2-ENGINE-509, R2-ENGINE-613, R2-ENGINE-1006, R2-ENGINE-1011, R2-ENGINE-1220, R2-ENGINE-1683, R2-ENGINE-1816, R2-ENGINE-2394, R2-ENGINE-2395, R2-SESSION-018.
 
 **Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 4; passes 4 to 10.
+
+**Amended.** R2-ENGINE-2616 reads the EN bodies this claim names unread: `L2.11951` pushes record `L2.12040` and has one caller `L2.12041`; `L2.11950` clears the list and zeroes its fields before any element is read.
 
 ### R2-ENGINE-2565
 
@@ -45847,3 +45853,129 @@ Population. The generator searched is the CRT state dword `[getptd()+0x14]` of `
 **Builds on.** R2-ENGINE-296, R2-ENGINE-334, R2-ENGINE-391, R2-ENGINE-790, R2-ENGINE-959, R2-ENGINE-960, R2-ENGINE-962, R2-SESSION-329.
 
 **Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 7; passes 16 to 20.
+
+## ROM2 caster start after LOAD, load-time effect constructors and Hall document rows in three images (EXP-2247)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2615 | ROM2 EN caster consumer `L2.05968` reads Q +0x14, +0x3c, +0x40 and block bytes 0 to 3, writes nothing to Q or the block and compares no timer or count in its window; one direct E8 or E9 site `L2.12039`, no dword reference. | High / Medium | ● active | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
+| R2-ENGINE-2616 | ROM2 EN LOAD creates each caster with `L2.11951` and `L2.03455`; `L2.12042` calls the routine at record +0xc when nonzero (value unread; caster constructor `L2.05956` is an inference); `L2.11950` empties the list. | High / Medium | ● active | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
+| R2-ENGINE-2617 | ROM2 EN AreaEffect factory `L2.04735` calls `L2.12043`, which through base `L2.12038` sets dword +0x3c = 0, +0x48 = 0; DirectDamage `L2.12044` (factory unread) sets +0x44 = 0 and via `L2.03782` bytes +0x3c, +0x3d = 0. | High / Medium | ● active | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
+| R2-ENGINE-2618 | ROM2 RU `allods2.exe` Hall document adder `L2.12045` has one caller, `L2.12046`; `L2.12047`, the shifted twin of EN `L2.11411` by address (body unread), has none; the row constructor and setter have callers in the two adders and the resize. | High / Medium | ● active | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
+| R2-ENGINE-2619 | ROM2 EN and RU Hall row count and row index routines have 7 and 14 direct callers, in the Hall class and view code; the two view row methods write at most +0x38 and call no row setter or append directly; the archive has no direct caller. | High / Medium | ● active | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
+| R2-ENGINE-2620 | ROM2 RU `a2server.exe` holds the Hall document strings and an adder-shaped window from `L2.12048` (entry `L2.12049` inferred) whose nine call targets follow the RU adder's order (roles inferred by order); callers are not scanned. | Medium | ● active | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
+
+### R2-ENGINE-2615
+
+EN `allods2.exe`, `evidence/native/01-en`; tables `evidence/derived/windows.tsv`, `consumer-calls.tsv`, `consumer-object-accesses.tsv`, `consumer-compares.tsv`, `reference-hits.tsv`.
+
+- Window. `L2.05968..L2.12050` is 139 instructions (`windows.tsv`). It walks the list `[[L2.00805]+0x7c]+0x10` with the iterator calls `L2.12051` (set up), `L2.12052` (first) and `L2.12053` (next).
+- Reads. Of the list element Q it reads +0x40 (the block pointer), +0x14 (owner) and +0x3c (radius byte); of the block it reads bytes 0, 1, 2 and 3. There are 30 reads and no write to Q or the block (`consumer-object-accesses.tsv`). Block byte 0 indexes the session table `[L2.00805]+0xf8+4*S`.
+- Branches. The four compares or tests of the window are the list end, the byte at table entry +0xa (it selects the flag, 1 or 0, passed to the pick `L2.05969`), the pick result and the result of `L2.03576` (`consumer-compares.tsv`). No timer, cooldown, cost or counter is compared in the window.
+- Starts. A pick survivor with `L2.03576` nonzero calls the cast entry `L2.03574` (block bytes 2 and 3 as x and y, survivor, byte 0, byte 1); a zero result calls `L2.03575` with the survivor's two position getters `L2.00488` and `L2.00489` (`consumer-calls.tsv`).
+- Callers. The scan population is one direct E8 or E9 rel32 site, `L2.12039`, and no dword reference in any section of the EN image (`reference-hits.tsv`); computed calls are not covered. `L2.03574` has call sites `L2.08439`, `L2.08438` and `L2.08441`; `L2.03575` has `L2.08440`, `L2.08436`, `L2.08437` and `L2.08442`. The committed listings of the session tick `L2.03120` (the test `(Session+4) & 15 == 6` before the call of `L2.00503`) and of the turn routine `L2.00503` place `L2.12039` after the loop exit `L2.12054` (read by address; not re-read in full).
+
+**Confidence.** High for the window and the call-site census of the EN image (direct rel32 and dword references). Medium for the tick-to-consumer chain, which rests on the two committed listings, and for the negative: the window writes nothing to Q or the block and compares no timer or count in its own window; the pick, `L2.03576` and the cast bodies are read for RU in R2-ENGINE-1561, R2-ENGINE-1562 and R2-ENGINE-1740, not for EN here.
+
+**Unknown.** The bodies behind the other call sites of the cast entries (`L2.08439`, `L2.08440`, `L2.08436`, `L2.08437`, `L2.08438`); computed calls to the consumer; how the table `[Session+0xf8]` is filled. Run: EN original, a map with one building caster (`72.alm`, R2-ENGINE-1561), count the casts per 16-tick turn.
+
+**Amends.** R2-ENGINE-1562: its Unknown on other callers of the consumer is narrowed for EN (one direct call site; the RU scan is unchanged).
+
+**Builds on.** R2-ENGINE-760, R2-ENGINE-761, R2-ENGINE-778, R2-ENGINE-936, R2-ENGINE-1006, R2-ENGINE-1007, R2-ENGINE-1008, R2-ENGINE-1009, R2-ENGINE-1011, R2-ENGINE-1493, R2-ENGINE-1560, R2-ENGINE-1561, R2-ENGINE-1562, R2-ENGINE-1740, R2-SESSION-265, R2-SESSION-561.
+
+**Evidence.** [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) question 1; passes 1 and 2.
+
+### R2-ENGINE-2616
+
+EN `allods2.exe`, `evidence/native/01-en`, `02-en`, `03-en`; tables `windows.tsv`, `window-calls-and-stores.tsv`, `reference-hits.tsv`.
+
+- Create. `L2.11951` (10 instructions) pushes the class record `L2.12040`, calls `L2.03455` and stores the result through its second argument. It has one direct caller, `L2.12041`; the record has three dword references, `L2.12055`, `L2.12056` and `L2.12057`.
+- Class record to object. `L2.03455` (71 instructions) calls the tag reader `L2.12058`, the index check `L2.12059`, the class check `L2.04027`, then `L2.12042` (`L2.12060`; the EN `L2.03455` is read here, its RU twin in R2-ENGINE-2394), then `L2.12061`, `L2.12062` and `L2.12063` (the RU twin enters the object in the index map there, R2-ENGINE-830) and finally `call [eax+8]` (`L2.12064`), the serializer slot. `L2.12042` (24 instructions) calls the dword at record +0xc with no pushed argument when it is nonzero and returns the object. So the routine at record +0xc, when nonzero, runs before any field of the file is read; its value is unread, and that it is the caster constructor `L2.05956` (read in R2-ENGINE-1006 and R2-ENGINE-1669) is an inference.
+- Constructor. The caster constructor `L2.05956` has two direct callers, `L2.12065` (the create routine) and `L2.12066` (the map stage); that the record's +0xc names the create routine is an inference, not read. The block constructor `L2.08497` (8 instructions) stores nothing and returns its argument.
+- Clear. `L2.11949` (9 instructions) only calls `L2.11950`. `L2.11950` (35 instructions) walks the nodes from +4 calling `L2.12067(node+8, 1)`, stores 0 at +0xc, +0x10, +8 and +4, calls `L2.07786` on +0x14 and stores 0 there. `L2.11950` has the callers `L2.12068`, `L2.12069` and `L2.12070`.
+
+**Confidence.** High for the bodies and the census of direct references. Medium for the factory identity (inference above) and that `L2.11949` is the clear arm of the caster list reader: R2-ENGINE-2564 reads `L2.11949` as the read arm of `L2.06950`, and the EN caller of `L2.11949` was not scanned here.
+
+**Unknown.** The value of the record's +0xc; the bytes of the block that the serializer does not read (the allocator `L2.03261` is unread); the callee `L2.12067`. Run: EN original, load a mission save with a building caster, and watch the allocation of the caster object and its block.
+
+**Amends.** R2-ENGINE-2564: the EN bodies it named unread, `L2.11951` and `L2.11950`, are read.
+
+**Builds on.** R2-ENGINE-207, R2-ENGINE-830, R2-ENGINE-1006, R2-ENGINE-1669, R2-ENGINE-2394, R2-ENGINE-2395, R2-ENGINE-2564.
+
+**Evidence.** [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) question 1; passes 1 to 3.
+
+### R2-ENGINE-2617
+
+EN `allods2.exe`, `evidence/native/03-en`, `04-en`, `05-en`, `06-en`, `11-en`; tables `windows.tsv`, `window-calls-and-stores.tsv`.
+
+- Factory. The AreaEffect factory `L2.04735` (30 instructions) allocates with `L2.04063` and calls the default constructor `L2.12043` (`L2.12071`).
+- Defaults. `L2.12043` (18 instructions) calls `L2.12038`, stores vtable `L2.01712`, dword +0x48 = 0, dword +8 = 0 and byte +0x4c = 0. `L2.12038` (26 instructions) calls `L2.05786`, stores vtable `L2.02693`, word +0xe = 0, dword +0x3c = 0, bytes +0x40 = 0 and +0x41 = 1, words +0x42, +0x44 and +0x46 = 0. The DirectDamage default constructor starts at `L2.12044` (the window at `L2.12072` begins two bytes early; it does not use the base `L2.12038`, and the DirectDamage factory, record `L2.12073` field +0xc, is unread with no caller census of `L2.12044`): it calls the parent `L2.03782`, the sub-object constructor `L2.12074` at +0x48, stores vtable `L2.07729` and dword +0x44 = 0. The parent `L2.03782` (24 instructions) stores vtable `L2.04136`, +0xe = 0, bytes +0x3c and +0x3d = 0, dword +0x40 = 0, word +0xc = 0 and dword +0x44 = 0.
+- Apply-time constructors. `L2.01694`, `L2.03781`, `L2.03788`, `L2.12075` and `L2.07737` take arguments or copy a source; `L2.01694` and `L2.03788` call the argument base `L2.12076` (the same stores as `L2.12038` for +0x3c and +0x41), `L2.03781` stores its two arguments at +0x4c and +0x48. The only factory read, `L2.04735`, calls the default constructor `L2.12043`; `L2.12042` passes the routine at record +0xc no argument. The factories `L2.03781` and `L2.03788` named unread in R2-ENGINE-753 and R2-ENGINE-1575 stay unread. The functions `L2.12077`, `L2.12078` and `L2.12079` are create-by-record wrappers (record `L2.12080`, `L2.12081`, `L2.12073`), not constructors.
+- Registration. Within these windows no constructor calls a list append or a map insert; the callees `L2.12074` and `L2.12082` are unread; `L2.05786`, `L2.03609` and `L2.06440` are read in R2-ENGINE-962, R2-ENGINE-674, R2-ENGINE-677 and R2-ENGINE-1164 and are not re-read here.
+
+So after the serializer a loaded AreaEffect holds the saved fields over constructor constants: SpellEffect +0x3c (the caster link) and +0x44 are 0. A DirectDamage built by the default constructor `L2.12044` has +0x44 = 0 and Effect bytes +0x3c, +0x3d = 0 (Medium: its factory is unread), unless a later write stores them.
+
+**Confidence.** High for the AreaEffect bodies read (factory `L2.04735` to `L2.12038`). Medium for the DirectDamage part (factory and callers of `L2.12044` unread), for the absence of registration (callees `L2.12074`, `L2.12082` unread) and for the apply-time reading of the argument constructors (shape only; their callers are not scanned here).
+
+**Unknown.** The default constructors of PointEffect (vtable `L2.04105`, store near `L2.12083`) and SpellTransport (`L2.04106`, near `L2.12084`); the callees `L2.12074` and `L2.12082`; the DirectDamage factory (record `L2.12073`, field +0xc) and a caller scan of `L2.12044`. Run: EN original, load a mission save holding a transport effect, and read the effect's +0x3c and +0x44 before its first tick.
+
+**Amends.** R2-ENGINE-1398: its Unknown on the constructor values of DirectDamage +0x44 and SpellEffect +0x3c is answered for AreaEffect (+0x3c and +0x44 are 0 through the base `L2.12038`; High) and for DirectDamage +0x44 (0; Medium); PointEffect and SpellTransport stay Unknown. This card amends no other card: the factories `L2.03781` and `L2.03788` named unread in R2-ENGINE-753, R2-ENGINE-792 and R2-ENGINE-1575 stay unread and those Unknowns stay.
+
+**Builds on.** R2-ENGINE-659, R2-ENGINE-674, R2-ENGINE-677, R2-ENGINE-753, R2-ENGINE-792, R2-ENGINE-962, R2-ENGINE-1164, R2-ENGINE-1398, R2-ENGINE-1399, R2-ENGINE-1575.
+
+**Evidence.** [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) question 1; passes 3 to 6 and 11.
+
+### R2-ENGINE-2618
+
+RU `allods2.exe`, `evidence/native/07-ru`; tables `windows.tsv`, `window-calls-and-stores.tsv`, `reference-hits.tsv`, `caller-bands.tsv`.
+
+- Adder. `L2.12045` (63 instructions, argument id) loops over the Hall rows (count `L2.12085`, index `L2.12086`, two row getters `L2.12087` and `L2.12088`) and returns 0 when a row has the same first field and a nonzero second getter; otherwise it builds a row with `L2.12089`, sets it with `L2.12090(id, 1)` (`push 1` at `L2.12091`), appends it with `L2.12092`, destroys the temporary with `L2.12093` and returns 1.
+- Callers. `L2.12045` has one direct caller, `L2.12046`, inside the initializer `R2.0009` (committed listing, read by address). `L2.12047` has no direct or dword reference; it is the shifted twin of EN `L2.11411` by address (same shift 0x7780), body unread.
+- Row routines. The row constructor `L2.12089` has callers `L2.12094`, `L2.12095` and `L2.12096`; the setter `L2.12090` has `L2.12097` and `L2.12098` (`reference-hits.tsv`). The first two lie in the two adders; `L2.12096` lies in the range constructor of the resize (EN `L2.11967`).
+- Strings. The same Hall strings as EN are present (`string-census.tsv`: the two document formats, the Documents caption, `famehall.dat` twice).
+
+**Confidence.** High for the adder body and for the census of direct E8 or E9 references and dwords in the RU `allods2.exe` image. Medium for completeness: computed calls are not covered, and the callers of the array growth and insert methods that contain the call sites of the range constructor `L2.11967` are not scanned; R2-SESSION-663 says the reader grows the array through the size setter, which constructs default rows (-1, 1), so those callers could add default rows.
+
+**Unknown.** A computed or virtual route to `L2.12045`; the body of `L2.12047`; the callers of the array growth and insert methods.
+
+**Amends.** None. R2-ENGINE-2567 and R2-SESSION-663 keep their Unknowns; this card narrows "no other add route is found" only for direct references in the EN and RU `allods2.exe` images.
+
+**Builds on.** R2-ENGINE-2567, R2-SESSION-035, R2-SESSION-384, R2-SESSION-597, R2-SESSION-663.
+
+**Evidence.** [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) question 2; passes 6 and 7.
+
+### R2-ENGINE-2619
+
+EN and RU `allods2.exe`, `evidence/native/06-en`, `07-ru`, `08-en`, `09-en`, `09-ru`, `10-en`; tables `caller-bands.tsv`, `reference-counts.tsv`, `reference-hits.tsv`, `displacement-scans.tsv`.
+
+- Count and index. EN `L2.12099` has 7 direct callers (bands `L2.12100..L2.12101` 5, `L2.12102..L2.12103` 2) and EN `L2.12104` has 14 (`L2.12105..L2.06115` 6, `L2.12106..L2.12107` 8). RU `L2.12085` has 7 (5 and 2) and RU `L2.12086` has 14 (6 and 8) in the same pattern (`caller-bands.tsv`). The first band of each is the Hall class (adders, writer, reader) and the second the view code. The writer and reader call the count, index and pair helpers. `L2.12104` is 11 instructions and calls `L2.00385`; `L2.12099` is 9 instructions.
+- EN row routines. `L2.11421` has callers `L2.12108`, `L2.12109` and `L2.12110`; `L2.11422` has `L2.12111` and `L2.12112`; `L2.11967` has `L2.12113`, `L2.12114` and `L2.12115`; `L2.00385` has `L2.12116`; the pair helpers `L2.06116` and `L2.06117` have one caller each (`L2.12117`, `L2.12118`); the Hall constructor `L2.06085` has `L2.12119`. The writer `L2.00382` has one caller, `L2.04490`; the reader `L2.00383` has `L2.04493` and `L2.04494`.
+- View. `L2.12120` has 23 instructions and `L2.12121` has 40; each has one caller (`L2.12122` and `L2.12123`). The first lowers the scroll field +0x38 of its object by 21 with a floor at 0 and writes nothing else; the second writes nothing to its object and makes four calls, none to a row routine; neither calls a row setter or the append directly.
+- Archive. The array vtable base `L2.12124` has two dword references, `L2.12125` and `L2.12126`; the table slot `L2.11965` and the display caller `L2.11959` have none. So the array archive `L2.11415` has no direct caller and two dword references to the array vtable base; a virtual call is not excluded.
+- Displacement. Direct `[reg+0x5bc]` (12 hits) and `[reg+0x5c4]` (3 hits) lie in `L2.12127..L2.12128`, another class (`displacement-scans.tsv`); none lies in the Hall class or view bands.
+
+**Confidence.** High for the census of direct rel32 and dword references in the two `allods2.exe` images and for the windows read. Medium that no row is added: virtual calls of the archive slot, computed calls and the object copies are not covered, and the callers of the array growth and insert methods that contain the call sites of `L2.11967` (`L2.12113`, `L2.12114`, `L2.12115`) are not scanned; R2-SESSION-663 says the reader grows the array through the size setter, which constructs default rows (-1, 1), so those callers could add default rows.
+
+**Unknown.** The call sites that dispatch slot +8 of the array vtable; a bulk copy of rows; the callers of the array growth and insert methods. Run: EN original, take a campaign step that grants a document, save and read the pair count of the tail.
+
+**Amends.** None. R2-ENGINE-2567 and R2-SESSION-663 keep their Unknowns ("the array archive's caller unread" is narrowed only for direct references in the EN and RU `allods2.exe` images).
+
+**Builds on.** R2-ENGINE-2567, R2-SESSION-035, R2-SESSION-384, R2-SESSION-597, R2-SESSION-663.
+
+**Evidence.** [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) question 2; passes 6 and 8 to 10.
+
+### R2-ENGINE-2620
+
+RU `a2server.exe`, `evidence/native/10-ru-srv`, `11-ru-srv`, `12-ru-srv`; tables `adder-pair.tsv`, `string-census.tsv`, `reference-hits.tsv`.
+
+- Strings. `a2server.exe` holds the two document formats (`L2.10084`, `L2.12129`), the Documents caption (`L2.12130`) and `famehall.dat` twice (`L2.12131`, `L2.12132`). The display strings are referenced at `L2.12133` and `L2.12134`, `famehall.dat` at `L2.12135` and `L2.12136`, Documents at `L2.12137`.
+- Adder-shaped window. The window from `L2.12048` begins at the second instruction of what is probably a function entered at `L2.12049` (inferred: the listing starts with `mov ebp, esp`). Its nine call targets follow the order of the RU `allods2.exe` adder `L2.12045`; the roles are inferred by order: count `L2.12138`, index `L2.12139`, getter `L2.12140`, index, getter `L2.12141`, row constructor `L2.12142`, setter `L2.12143` with `push 1`, append `L2.12144`, destroy `L2.12145` (`adder-pair.tsv`, `window-calls-and-stores.tsv`).
+- Callers. The reference scans of `L2.12048`, `L2.12146`, `L2.12147` and `L2.12148` return no hit, but those addresses are not entries (the entry is `L2.12049`, the row constructor `L2.12142`, the setter `L2.12143`), so no caller census of this image exists.
+
+**Confidence.** Medium: the adder shape is read, the census of its callers and of the row routines is not.
+
+**Unknown.** The callers of `L2.12049`, `L2.12142` and `L2.12143`. Run: a scan of those three entries in RU `a2server.exe`.
+
+**Builds on.** R2-ENGINE-2567, R2-ENGINE-2618, R2-SESSION-597.
+
+**Evidence.** [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) question 2; passes 10 to 12.
