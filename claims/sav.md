@@ -19042,3 +19042,59 @@ Listings EXP-0672 `evidence/n3/listings/w-L19116.txt` (rand), `evidence/n2/listi
 **Unknown.** Settle with the original: load one save twice and compare the first shop generation and the first draws; a restored state would repeat them.
 
 **Amends.** None. **Extends.** `SESS-083`, `SESS-082`, `AI-RAND-058`, `MAGIC-279`, `TOWN-505`, `SESS-090`, `SHOP-RNG-008`, `SHOP-EFFSEED-072`.
+
+## EXP-0673 claims
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1457 | The phase-12 walker `L18977` calls slot `+0x14` of each structure element, then `R0948`; the Building and Shop bodies read create no spell effect; the Outpost body reaches the instant dispatcher `R0262` (cast outcome Unknown). | High / Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
+| SAV-1458 | The VirtualCaster has two constructor callers and two vtable stores; no routine read ticks it or calls a slot; the accessor sites in `L02158..L19165` are unread, so no read routine starts a cast from it. | Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
+| SAV-1459 | The archive creators of a load end at the base constructor `L08020` and call none of the cast-time constructors `R1046`, `R0652`, `R0633`; each has one rel32 caller, inside `R0003`. | High / Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
+
+### SAV-1457
+
+Listings `evidence/p3/listings/w-L18977.txt`, `w-L18971.txt`, `w-R0948.txt`, `w-R0538.txt`, `w-R1724.txt`; tables `evidence/p2/tables.tsv`, `evidence/p3/tables.tsv`.
+
+- Walker (`rom.exe`, EN; the RU `ROM.EXE` is the same image). `L18977` (13 instructions) runs `L18971` on `[this]` then `R0948` on `[this+8]` (`L19166`, `L19167`). `L18971` iterates the container and calls `[vtable+0x14]` on each element (`L18979`); `R0948` calls `R0811` on the object at `L00522` for each element of its list and then tests a counter against a limit (`L19168..L19169`). Neither routine creates an effect by a direct call.
+- Building slot `+0x14`. `R0538` acts when the tick counter `[[L00285]]` is a multiple of 60, byte `+0x40` is 15 or 16, and word `+0x42` is nonnegative and below word `+0x44`: it adds 1 to `+0x42` and calls `R0562(this, 0, 0)` on `L00522`. `R1724` calls `R1725` on `[this+0x6c]`. The two bodies read call `R0562` (a client notification, `UNIT-STRUCTUSE-090`) and `R1725` (the shop restock timer, `SHOP-LIFE-014`); neither callee is read by this card for an effect creation.
+- Outpost slot `+0x14`. `L12568` (Outpost, `L17267`) was read by `SAV-1388`, `SAV-1410` and `SAV-1427`: it calls `R0538`, then at the end of its countdown `R0432`, which builds actors and calls the instant dispatcher `R0262` (`MISSION-099`); `R0262` calls the temporary-caster wrappers of `R0914` (`MAGIC-235`). Whether an Outpost's instant starts such a cast is Unknown.
+- Link to usable state. Classes 15 and 16 have maximum 3 (`UNIT-155`), so `R0538` is read as the usable-use counter recovery of those classes (Medium).
+
+**Extends.** `SAV-1427`, `SAV-1429`, `SAV-1409`, `SAV-1410`, `SAV-1388`, `MISSION-099`, `MAGIC-235`, `UNIT-STRUCTZERO-080`, `UNIT-STRUCTUSE-090`, `SHOP-LIFE-014`: those cards read the walker's two calls, the Outpost body and the same `R0538` body (24 cases, `UNIT-STRUCTZERO-080`); this card reads the `R1724` body, the walker callees' bodies and the composition.
+
+**Confidence.** High for the five bodies read whole. Medium for the Building and Shop bodies creating no spell effect (their callees are not read by this card). The Outpost route to `R0262` is read by older cards; whether the linked instant is a cast instant is Unknown (`MISSION-099` gives the link only in nonzero mode or from a saved `+0x8c`).
+
+**Unknown.** Settle with the original: load a mission save with a class 15 Building at one use short of its maximum and record the word after 60 ticks.
+
+### SAV-1458
+
+Census `evidence/p1/callers.tsv`, `evidence/p1/dwordrefs.tsv`, `evidence/p4/callers.tsv`, `evidence/p6/callers.tsv`; listings `evidence/p4/listings/w-L19170.txt`.
+
+- Constructor (`rom.exe`, EN; the RU `ROM.EXE` is the same image). `L02077` has two rel32 callers: `L19171` (the type-9 builder, `ALM-T9BIND-334`) and `L19172` (the creator `L19173`, allocating 0x44 bytes, stored as the runtime-class creator field at `L19174`).
+- Vtable. `L09291` is stored at `L19175` (the constructor) and `L19176`; no other dword reference.
+- Consumers. `L12558` has one rel32 caller, `L12557`; `L12560` has two, `L19177` and `L19178`. The call `L19177` is inside the Building damage resolver `R0653`, with the position-key calls `L19179`, `L19180`, `L19181` at `L19182`, `L19183`, `L19184`.
+- Accessors. The list accessors `L17585..L15904` have 34 rel32 call sites (`evidence/p5/callers.tsv`): the type-9 builder region `L19185..L19186` and sites in `L02158`, `L02159`, `L19187`, `L19188`, `L19189`, `L19190`, `L19191`, `L19192`, `L19165`, which are in routines not read. Whether those accessors serve the VirtualCaster list or another instantiation is not shown.
+- Reading. The two slot bodies at `+0x14` and `+0x18` are empty (`UNIT-T9LIFE-111`); the caster is not saved (`SAV-1439`). No routine read ticks the caster, calls a slot of it or starts a cast from the caster list.
+- Outposts and instants. The Outpost body `L12568` reaches the instant dispatcher `R0262` (`SAV-1388`, `SAV-1410`, `MISSION-099`), which builds temporary casters through `R0914` (`MAGIC-235`); that route does not use the VirtualCaster and is Unknown as to a cast (`SAV-1457`).
+
+**Extends.** `UNIT-T9CTOR-110`, `UNIT-T9LIFE-111`, `ALM-T9TAG-312`, `SAV-1439`, `SAV-1388`, `SAV-1410`, `MISSION-099`, `MAGIC-235`.
+
+**Confidence.** Medium. The accessors `L17585..L15904` have 34 rel32 call sites (`evidence/p5/callers.tsv`); the sites in `L02158..L19165` are in routines not read, so a consumer of the caster list there is not excluded. The census is of rel32 calls and dword constants; a call through a register-held pointer or a computed address is outside it, as is whether `R0461` runs when a mission save is loaded (its callers were not censused). The population of the headline is the routines read.
+
+**Unknown.** Settle with the original: load a mission save with a type-9 structure caster and record whether the caster object exists after the load and whether any spell effect appears near that Building.
+
+### SAV-1459
+
+Census `evidence/p1/callers.tsv`; listings `evidence/p1/listings/w-R1049.txt`, `evidence/p4/listings/w-L12559-multi.txt`; older reads `SAV-1055`, `SAV-1056`, `SAV-1068`, `SAV-1069`.
+
+- Callers (`rom.exe`, EN; the RU `ROM.EXE` is the same image). `R1046` (PointEffect), `R0652` and `R0633` each have one rel32 caller: `L05875`, `L03047` and `L03052`, the suffixes of `R0003` (`MAGIC-450`), and no dword reference. `R0003` has three rel32 callers (`MAGIC-516`) and is reached from the actor tick by the release call `L00007` and the strike `L03045`, so a saved actor whose state holds a pending cast can run it after a load.
+- Base. `R1049` builds the class `L02981` and has 18 rel32 callers: 3 at `L19193..L19194`, 9 at `L19195..L19196` and 6 at `L19197..L19198`; those outside were not read.
+- Load. A load builds effects through the archive creators that end at `L08020` (`SAV-1055`); that constructor does not start a cast and the saved effects carry their own fields. A nonempty effect container after a load gets its slot `+0x24` call (`SAV-1439`).
+
+**Extends.** `SAV-1055`, `SAV-1439`, `MAGIC-450`.
+
+**Confidence.** The archive creators of a load end at the base constructor `L08020` and call none of the three cast-time constructors; each of the three has one rel32 caller, inside `R0003`, so an effect they build after a load comes from a cast that runs `R0003`. High for the three cast-time callers; Medium for the 18-caller reading of `R1049` (the other callers were not read) and for the register-call blind spot.
+
+**Unknown.** Settle with the original: load a mission save with a cast in flight, then a save with Buildings that carry spells, and count the effect objects after the first tick.
+
+**Amends.** None. **Extends.** `SAV-1439`.

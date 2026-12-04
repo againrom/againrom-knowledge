@@ -111,4 +111,4 @@ Each of the five `R0020` calls in the six cast-chain windows centres on the acto
 
 ## Kill credit byte
 
-The PointEffect tail writes the victim's kill-credit byte from `[[PointEffect+0x48]+0xc]`, which holds the killing spell's id for a payload `R0003` built; a kill credited after the tail pays that spell's own Sphere, not the Fire slot the resolver store gives (MAGIC-517, MAGIC-473, Medium).
+The PointEffect tail writes the victim's kill-credit byte from `[[PointEffect+0x48]+0xc]`, which holds the killing spell's id for a payload `R0003` built; a kill credited after the tail pays that spell's own Sphere, not the Fire slot the resolver store gives (MAGIC-517, MAGIC-473, Medium). Whether the tail runs for a Building target, whose byte `+0x40` and word `+0x42` are a selector and a hit-point word, is unread (MAGIC-531).

@@ -19,7 +19,7 @@ Of 35 kind comparisons none has an immediate of 43..45 or 49..51; 14 compare wor
 a band that contains both kind sets, and whether the object tested there can be a Building was not read (Medium)
 (TAVERN-049). No purse call or Tavern-class object found belongs to such an inn (TAVERN-046, TAVERN-048, Medium).
 The static Tavern's `+0x9c` purse word is read and written by commands `0x37` and `0x38`
-over the zones searched; a map-placed Tavern as their receiver stays Unknown (SAV-1411, TAVERN-048).
+over the zones searched; a map-placed Tavern as their receiver stays Unknown (SAV-1411, TAVERN-048). The Tavern vtable holds the Building slot targets (MAGIC-528), and the Shop and Building slot `+0x14` bodies read create no spell effect (SAV-1457). A weapon spell at a Building reaches the Building rule for ids 1 and 13 (MAGIC-531), and no routine read ticks the type-9 structure caster (SAV-1458).
 No inn action is read to send the shop command `0x3f`, to open the shop or to raise the restock request; the senders
 of the caller at `L19123` of the shop open wrapper are unsearched (SHOP-173, TAVERN-047).
 A fountain's charge is spent before any test of the receiver (ITEM-257).

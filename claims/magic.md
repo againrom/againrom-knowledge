@@ -4272,6 +4272,75 @@ The install at L16096 reads [ord+0x30]+0xc before its store; the other five copy
 
 **Unknown.** The 67 unread hits; whether an executor pass replaces the action word of the R0914 caster. No read census of +0x64 was run (no sweep of loads from +0x64), so a reader beyond the tick's two sites is not excluded. No store census of +0x136 was run.
 
+
+## EXP-0673 claims
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-528 | The four Building constructors `R1834`, `L14461`, `L14463` and `R0485` install vtable `R0492`; it and `L17267`, `L10143`, `R0491` hold the same slot `+0x2c` and `+0x34` targets. | High / Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
+| MAGIC-529 | Prismatic Spray (id 14) at a Building reaches the selector, which loads `[primary+0x158]` as a pointer and stores through it; the Building allocation at `L19151` is 0x6c bytes, so that word lies past the object. | Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
+| MAGIC-530 | The Stone Curse (id 20) child is a 0x48-byte object of class `L02981`; its slot `+0x3c` (`R0612`) writes `+0x150` and `+0x144` of its argument, past a 0x6c-byte Building; delivery to a Building is Unknown. | Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
+| MAGIC-531 | Fire Arrow and Lightning reach the Building rule through the PointEffect, which changes the state words only when its result is positive; ids 14 and 20 take the arms of `MAGIC-529` and `MAGIC-530`. | Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
+
+### MAGIC-528
+
+Listings `evidence/p1/listings/w-R1834.txt`, `w-L14461.txt`, `w-L14463.txt`, `w-R0485.txt`; tables `evidence/p2/tables.tsv` (72 slots from `R0492`), `evidence/p3/tables.tsv`; dword census `evidence/p3/dwordrefs.tsv`.
+
+- Constructors. Each of the four stores `R0492` into the object (`L19152`, `L06019`, `L19153`, `L19154`), whole windows of 35, 37, 28 and 39 instructions. `R0485` is the constructor the allocation at `L19151` (0x6c bytes) calls. Image: `rom.exe`, EN; the RU `ROM.EXE` is the same image.
+- Tables. In the table from `R0492`, slots `+0x2c` and `+0x34` of `R0492`, `L17267`, `L10143` and `R0491` are `L04905` and `L19155`. Slot `+0x14` is `R0538` for `R0492` and `L10143`, `L12568` for `L17267` and `R1724` for `R0491`.
+- Dword census. `R0492` is stored at five sites (the four constructors and `L19156`); `L17267` at three, `L10143` at two, `R0491` at four, `L08393` and `L19157` at two each.
+
+**Extends.** `UNIT-STRUCTREACH-063` (the bodies of the `+0x2c` and `+0x34` targets, read for `R0492` only; for the other three vtables the card shows equal slot targets), `SAV-1388`, `TAVERN-048`, `UNIT-STRUCTZERO-080`, `TERR-240`, `SAV-1385`, `ALM-CLS-037`: those cards name the Outpost (`L17267`), Tavern (`L10143`) and Shop (`R0491`) classes and the constructors `R0485` and `L14461`; this card adds the slot table comparison.
+
+**Amends.** `MAGIC-516`: its sentence that the target classes passing the PointEffect tick's `vt+0x2c` and `vt+0x34` tests are unread now has an answer for the four vtables above.
+
+**Confidence.** High for the constructor stores and the table values. The bodies of `L04905` and `L19155` are in no window of this experiment; false at `+0x2c` and true at `+0x34` is `UNIT-STRUCTREACH-063`'s read for `R0492`, and for the other three vtables the card shows equality of the slot targets only. Medium that every Building object carries one of the four vtables: the constructors of `L08393` and `L19157` and the allocations of the other callers were not read.
+
+**Unknown.** Settle with the original: place one Building of each shipped class and read the vtable dword at its object start.
+
+### MAGIC-529
+
+Listings `evidence/p4/listings/w-L02105-multi.txt` (allocation `push 0x6c` at `L19158..L19151`, constructor call `L02201`); older reads `MAGIC-474`, `AI-SPRAY-266`, `MAGIC-CAST-003`, `MAGIC-SPRAY-135`, `MAGIC-241`, `AI-DIPLO-084` (the selector listing committed in EXP-0243, `L06153..L00881`).
+
+- Path. The conversion at tick phase 0 and 5 names no target class (`MAGIC-516`). The wrapper `R0002` returns without a cast for id 14, and the admission `R0268` applies id 14 through `R0269` and the ranked selector `R0109`, which reads `[primary+0x158]` first (`MAGIC-474`).
+- Size. The type-4 walker allocates 0x6c bytes for the object it constructs with `R0485` (`L02201`) and 0x74 bytes for the arm that calls `R0490` (`ALM-CLS-037`). `L02105` is the start of the window, not a read entry: the listing begins mid-routine. A word at `+0x158` lies past both.
+- Effect. The selector loads `[primary+0x158]` as a pointer and stores 1 at its `+0x54`, the caster's cell at `+0x58` and 0 at `+0x5a` (`L06153..L00881`, `AI-DIPLO-084`), with no class test of the primary first (`MAGIC-241`, `MAGIC-SPRAY-135`). The value of that word past a Building is Unknown, so the target of the three stores is Unknown.
+
+**Extends.** `MAGIC-SPRAY-135`, `MAGIC-241`, `AI-DIPLO-084`, `MAGIC-235`: those cards read the selector's order of reads and stores and the null-owner fault of a temporary caster; this card adds the Building allocation size.
+
+**Confidence.** Medium. The two allocation sizes are read; the other callers of the four constructors (`L19159`, `L19160`, `L19161`, `L19162`, `L14466`, `L19163`) allocate in code that was not read.
+
+**Unknown.** Settle with the original: order a mage whose weapon is a Prismatic Spray carrier to attack a Building and record the Building's state words and the mage's mana before and after.
+
+### MAGIC-530
+
+Listings `evidence/p4/listings/w-R1047.txt`, `evidence/p5/listings/w-R0612.txt`, `evidence/p1/listings/w-R1049.txt`; table `evidence/p4/tables.tsv`.
+
+- Child. The id 20 arm of `R0003` allocates 0x48 bytes (`L05759`) and builds the child through `R1047`; that constructor stores the vtable `L02981` (`L19164`).
+- Slot. Slot `+0x3c` of `L02981` is `R0612`. It takes the target pointer, stores `+0x150` = 0 (`L17545`) and sets or clears the bit `1 << byte(effect+0xc)` of `+0x144` (`L05675`, `L05769`), then notifies. `MAGIC-ATTACH-016` and `MAGIC-442` read this attach for an actor (`actor+0x144`, `actor+0x150`); the argument is named "actor" there.
+- Size. A Building from the allocation at `L19151` is 0x6c bytes (`MAGIC-529`), so both offsets lie past it.
+
+**Extends.** `MAGIC-ACTKEY-080`, `MAGIC-323`, `MAGIC-ATTACH-016`, `MAGIC-AREAAPPLY-038`, `MAGIC-442`: those cards read the arm `L05759..L05760` whole, the attach `R0612` and the base Effect slot `+0x3c` of `L02981`; this card adds the Building allocation size.
+
+**Confidence.** Medium. The arm builds the child before any test of the target; the test at `L14925` guards only the later resist scaling and the call through `[this+0x64]` (`MAGIC-323`). Whether the child is delivered to a Building depends on the wrapper that carries it (the PointEffect tick of `MAGIC-483` calls the child's slot `+0x3c` for a `vt+0x2c` false, `vt+0x34` true target), which is not read for id 20.
+
+**Unknown.** Settle with the original: cast Stone Curse by weapon at a Building and record the process for a fault or a changed neighbouring object.
+
+### MAGIC-531
+
+Composition of `MAGIC-516`, `MAGIC-528`, `MAGIC-529`, `MAGIC-530`, `MAGIC-483`, `UNIT-STRUCTDAMAGE-064`, `UNIT-STRUCTDELIVERY-065`, `UNIT-STRUCTORDER-062`.
+
+- Order. The order reaches the Building as in `UNIT-STRUCTORDER-062`; the mage stops at its weapon reach (`MAGIC-409`); no mana is charged (`MAGIC-CAST-003`).
+- Ids. Fire Arrow (id 1, 22 of the 46 Human staff-template cells of the EN table) and Lightning (id 13, 14 cells) reach the PointEffect, whose tick sends a `vt+0x2c` false, `vt+0x34` true target to the child's slot `+0x3c` with no owner test (`MAGIC-483`); a Building is that target (`MAGIC-528`). The Building rule is `max(B+R(S)-5,0)` with zero for maximum 0 (`UNIT-STRUCTDAMAGE-064`). Prismatic Spray (id 14, 8 cells) and Stone Curse (id 20, 2 cells) take the arms of `MAGIC-529` and `MAGIC-530`.
+- Hit points. The Building rule changes the state words only when `B+R(S)-5` is positive and the maximum is nonzero (`UNIT-STRUCTDAMAGE-064`, `MAGIC-516`); the damage pair of ids 1 and 13 is not evaluated here. The PointEffect tail's stores at victim `+0x40` and `+0x48` (`MAGIC-517`, `MAGIC-ATTRGATE-118`) overlap a Building's selector byte and hit-point word (`R0538`, `UNIT-STRUCTZERO-080`), and whether the tail runs for a `vt+0x34` target is unread.
+- Population. Among the arms of `R0003` for ids 1, 13, 14 and 20, no other route is read.
+
+**Confidence.** Medium: the chain is composed of High / Medium parts and the two unread branches above.
+
+**Unknown.** Settle with the original: one attack with each of the four weapons on one Building, reading the state words after each.
+
+**Amends.** None. **Extends.** `MAGIC-516`, `MAGIC-517`, `MAGIC-ATTRGATE-118`, `MAGIC-SPRAY-135`, `MAGIC-241`, `AI-DIPLO-084`, `MAGIC-323`, `UNIT-STRUCTZERO-080`.
+
 ## Weapon attack with a null Spell
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -5603,7 +5672,7 @@ So the modifier byte of a charges-only stat Effect grows with each cast and is n
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-516 | A mage with a castSpell weapon attacking a Building converts action 3 to a cast with no mana charged; `R0002` calls `R0003` except for id 14; a direct-damage payload reaching a Building takes the Building rule. | Medium | ● active | [EXP-0671](../experiments/EXP-0671-rom1-battle-xp/) |
+| MAGIC-516 | A mage with a castSpell weapon attacking a Building converts action 3 to a cast with no mana charged; `R0002` calls `R0003` except for id 14; a direct-damage payload reaching a Building takes the Building rule. | Medium | ● active (amended) | [EXP-0671](../experiments/EXP-0671-rom1-battle-xp/), **[EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/)** |
 | MAGIC-517 | The PointEffect tail copies `[[PointEffect+0x48]+0xc]` to victim `+0x48`; the payload `R0003` builds holds the Spell's id at `+0xc`, so a kill credited after the tail pays the killing spell's own Sphere (Medium). | Medium | ● active | [EXP-0671](../experiments/EXP-0671-rom1-battle-xp/) |
 
 ### MAGIC-516
@@ -5621,6 +5690,8 @@ The wrapper `R0002` (23 instructions, whole, `evidence/p1/windows.tsv`) takes th
 **Confidence.** High for the wrapper body and the two direct rel32 call sites (whole window, rel32 census; a register-held call is outside the census, `MAGIC-450`). Medium for the composed chain: no cell of the chain was read for a Building target end to end, the weapon's Spell id for shipped mage weapons is not read here, and a non-damage Spell has other effects.
 
 **Unknown.** Which target classes return true from `vt+0x2c` and `vt+0x34` (`MAGIC-483`), and whether a Building does; whether the arms of the single-target ids read the target class. Settle with the original: a mage with a Staff strikes a Building; record the building health word and the mage's mana word `+0x9a` before and after one cast.
+
+**Amended.** `MAGIC-528` reads the `vt+0x2c` and `vt+0x34` targets of the four Building vtables, and `MAGIC-531` composes the four shipped weapon spell ids against a Building; the targets of `+0x2c` and `+0x34` are equal to the targets `UNIT-STRUCTREACH-063` reads as false and true for `R0492` (Medium).
 
 ### MAGIC-517
 

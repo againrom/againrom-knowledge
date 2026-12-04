@@ -79,7 +79,16 @@ stores into `server+0x68` that were not excluded (Medium); that no Outpost is on
 the second list walked at the same phase is Medium. The receivers of the other
 173 slot `+0x14` call sites were not read, and the routine `L19015`, which also
 calls the same pair and loops the per-sub-tick pass, is not read as to whether
-it runs. — SAV-1409, SAV-1427, SAV-1429
+it runs. The slot `+0x14` bodies of the Building and Shop classes read
+(`R0538`, `R1724`) create no spell effect (SAV-1457); the Outpost body
+reaches the instant dispatcher `R0262`, which calls temporary-caster wrappers
+(SAV-1388, MAGIC-235), and whether it starts a spell effect is Unknown. The
+archive creators of a load call none of the three cast-time effect constructors;
+each has one caller, inside the cast routine, so an effect they build after a
+load comes from a cast (High / Medium). No routine read ticks the type-9
+structure caster or starts a cast from it; the list accessor sites in
+`L02158..L19165` are unread (Medium; register-held calls are outside the
+census). — SAV-1409, SAV-1427, SAV-1429, SAV-1457, SAV-1458, SAV-1459
 
 The countdown routine holds while the group record for the Outpost has
 members, falls by one per run otherwise (list identity Medium), builds at an old

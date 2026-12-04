@@ -208,6 +208,7 @@ sub-ticks, after the actors' pass and before that call's per-sub-tick pass; its
 compares are 32-bit and the member count and old `+0x88` are tested signed.
 The scope is the stepper `R0147`; a second routine `L19015` that calls
 the same pair and loops the per-sub-tick pass is not read as to whether it runs.
+The slot `+0x14` bodies of the Building and Shop classes read create no spell effect (SAV-1457); the Outpost body reaches the instant dispatcher `R0262`, which calls temporary-caster wrappers (SAV-1388, MAGIC-235), and whether it starts a spell effect is Unknown. The Building, Outpost, Tavern and Shop vtables hold the same `+0x2c` and `+0x34` targets (MAGIC-528), and a Prismatic Spray selector word at `+0x158` lies past a Building from the allocation at `L19151` (MAGIC-529); so do the Stone Curse child's stores at `+0x144` and `+0x150` (MAGIC-530), and ids 1 and 13 reach the Building rule (MAGIC-531). The type-9 structure caster is ticked by no routine read, and the list accessor sites in `L02158..L19165` are unread (SAV-1458).
 — SAV-1410, AI-449, SAV-1427, SAV-1409
 
 On LOAD the Building container is loaded before the check binder runs; a saved

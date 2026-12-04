@@ -28,6 +28,9 @@ bounded by `UNIT-STRUCTSTOP-066`. The builder's collection pointer has not been
 proven identical to that global instance in the selected chain. First list
 consumer, actual unlink, native callback/removal order and complete save/load
 lifetime remain Unknown. A class serializer's presence is not a SAV parent.
+The caster's constructor has two rel32 callers and its vtable two stores; no
+routine read ticks it, calls a slot of it or starts a cast from it, and the
+accessor sites in `L02158..L19165` are unread (Medium; SAV-1458).
 
 [Reference](format.md)
 
