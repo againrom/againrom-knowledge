@@ -4516,6 +4516,8 @@ EN document site `L2.00243`, not read for this call.
 
 **Amended.** R2-ENGINE-2394: RU archive load of [Session+0x7c]+0x10 clears the list, reads a count and appends at the tail each object read with class record L2.11225; that record has no data reference, so no other class names it as base.
 
+**Amended.** R2-ENGINE-2564: the EN document sites of the caster list are `L2.11937` and `L2.11938`, and no direct call from the load route reaches the caster stage.
+
 **Evidence.** [EXP-2144](../experiments/EXP-2144-rom2-structure-casters/RESULTS.md)
 
 ### R2-ENGINE-1016
@@ -25001,6 +25003,8 @@ seed is the only one: srand's callers were not scanned.
 
 **Amended.** R2-ENGINE-1261 corrects step 4: the weapon term has no base 12 (0 without a weapon or when slot +0x30 returns 0, clamp 0..12 otherwise), and the Complication byte is added on a book cast.
 
+**Amended.** R2-ENGINE-2568 reads the EN block getter `L2.05750` and the accessors of the state dword at block +0x14 (srand and the core), which answers the Unknown "the state body is unread" for EN `allods2.exe`.
+
 **Format surface.** `formats/rom2-sav/format.md`, First Group member.
 
 **Evidence.** [EXP-2107](../experiments/EXP-2107-rom2-summon-place/RESULTS.md), question 4.
@@ -37863,6 +37867,8 @@ are High, in rows 3 and 27 Medium; row 22's cell lookup L2.07790 stays Medium.
 bound test sends operation 0 and every operation above 39 to the same arm as action 37's cell (EN L2.00511,
 RU L2.00510), the Bad instant arm of R2-ENGINE-058.
 
+**Amended.** R2-ENGINE-2562 reads EN `L2.03287`, `L2.00491` and `L2.07790` from this card's list of unread helpers (and `L2.07386` from the list of R2-ENGINE-1315); they leave the lists (EN only).
+
 ### R2-ENGINE-1451
 
 Script tick EN L2.03284 (RU L2.03648, EN = RU masked equal in R2-ENGINE-761): add 1 to DWORD+0xd720 (register 999); call
@@ -45527,3 +45533,218 @@ EN and RU `allods2.exe` listings `experiments/EXP-2244-rom2-battle-xp/evidence/n
 **Builds on.** R2-ASSET-383, R2-ENGINE-1472, R2-ENGINE-1665, R2-ENGINE-1804, R2-ENGINE-2172.
 
 **Evidence.** [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) question 7; pass 1.
+## ROM2 inn visit and shop shelves (EXP-2245)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2560 | ROM2 has no sleep or rest action in the code read: no English sleep, rest or night word in the printable ASCII strings of the five images, three buttons on the EN generic inn page (R2-ENGINE-496), ScenarioLeaveInn a no-op. | High / Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+| R2-ENGINE-2561 | In a ROM2 campaign (server +0x74 zero, Medium) the stock is redrawn only when a fill runs; buying and selling change single shelves, a fill with a deal open changes nothing, and no inn routine read calls the fill. | Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+
+### R2-ENGINE-2560
+
+Population. EN and RU `allods2.exe` and `Scenario.dll`, and RU `a2server.exe` (RU only). The string census prints every printable ASCII run of four or more characters in every PE section that matches `sleep|slumber|overnight|restock|rest|night` as a whole word for `rest` (pass 1, `evidence/native/01-*/grepstr.tsv`, `evidence/derived/q1-string-census.tsv`). Each image holds five hits per `allods2.exe` and `a2server.exe` and one per `Scenario.dll`: the import name `Sleep`, a 43-character network retry message of the DirectPlay layer (twice), the word "knight" and one 68-character line of song text; none names an inn action. The patterns are English; the RU `allods2.exe` and `a2server.exe` were searched with the English pattern only, so a Cyrillic word or a UTF-16 string is not excluded. The two `Scenario.dll` export tables each hold 18 exports, equal in ordinal, address and name (`evidence/derived/q1-scenario-exports.tsv`): `ScenarioEnterInn`, `ScenarioLeaveInn`, `ScenarioEnterShop`, `ScenarioLeaveShop`, `ScenarioTalkTo` and thirteen others; none is named for a rest or a day; `ScenarioGetShopAssortment` (ordinal 15) is the shop record getter (R2-ENGINE-263).
+
+`ScenarioLeaveInn` (`D2.00320`) decodes to `push ebp`, `mov ebp, esp`, `pop ebp`, `ret` in both roots (pass 3, `evidence/native/03-*-scn/code-D2.00320.txt`; `q1-leaveinn-window.tsv` holds the equality): it writes nothing. `ScenarioEnterShop` and `ScenarioLeaveShop` clear `eax` and return (R2-ENGINE-369). The EN generic inn page's pointer routine and its button release run Fire or Hire on button 0, About or Talk on button 1 and the exit receiver on button 2 (R2-ENGINE-496, High / Medium for the two-caller census; EN bodies, and the RU root has the caller census only).
+
+**Confidence.** High for the three stub bodies and the string census over printable ASCII in the five images. Medium for the absence of a sleep action in general: the text archives (`main.res`, `world.res`, the town text) were not scanned for a rest word, so a menu entry reached only through a text key is not excluded; the inn page buttons are R2-ENGINE-496 at its grade; a hotkey path of the inn page was not read.
+
+**Unknown.** A rest word in the resource text, a Cyrillic or UTF-16 string in the RU images, and any hotkey of the inn page. A scan of the text archives of both roots for the words `sleep`, `rest`, `night` and `day` would close the first; a run of the original that opens the inn, presses every key and compares the shop afterwards would settle both.
+
+**Builds on.** R2-ENGINE-496, R2-ENGINE-246, R2-ENGINE-369, R2-ENGINE-421.
+
+**Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 1; passes 1 and 3.
+
+### R2-ENGINE-2561
+
+The shelves are redrawn by the fill (EN `L2.00803`, RU `L2.01640`), which empties all four categories and draws them again from the record of the current location (R2-ENGINE-471, High / Medium for the three fill callers per root). The fill callers are the owner refill (message 0x3f), the shop entry when category 0 is empty and the pending refill. The refill message is sent by the travel-end arm 0x468 on a non-mission arrival and by the load entry in a town (R2-ENGINE-470). In a campaign every town reaches one static shop owner and an earlier visit's stock does not come back (R2-ENGINE-472). The pending refill is raised by a tick every 180 ticks only while server +0x74 is nonzero, which is the multiplayer value (R2-ENGINE-471, R2-ENGINE-334).
+
+An inn visit sends none of these in the bodies read. No inn routine read is among the direct callers of the fill, the refill builder or the pending refill (R2-ENGINE-470, R2-ENGINE-471); the bodies of Hire, Fire, TALK and the exit receiver, and the callers of the shop entry `L2.00823`, are unread. The Inn entry method adds the unit to the visitor list and calls `L2.04906` only when server +0x74 is nonzero, and the Shop entry method calls `L2.00823` (R2-ENGINE-1912, R2-ENGINE-374); the Inn exit and Escape post is R2-ENGINE-250. The one inn effect on the shelves is a record write: TalkTo kind 0, NPC 0x2a3, topic 0x4e ORs class 4 into town 3's category-3 mask and is offered by EnterInn at location 3 when the stage is above 60 and bank 770 is 1 (R2-ENGINE-331); that write reaches the shelves only at the next fill while town 3 is current (R2-ENGINE-473). What the new stock holds is decided by the record (R2-ENGINE-263, R2-ENGINE-330: masks, price bounds, draws and quantity bounds per category), the admitted candidates and the CRT random stream (R2-ENGINE-265, R2-ENGINE-790).
+
+Between fills the shelves still change. A buy moves items to the hero and a sale inserts the item into a category list; a refill replaces the lists only while no deal is open, and the fill returns unchanged while the open-deal count is above 0 (R2-ENGINE-266, R2-ENGINE-471). An item sold to the shop stays through entries and leaves until the next fill (R2-ENGINE-474).
+
+**Confidence.** Medium: the statement composes R2-ENGINE-470 and R2-ENGINE-471 (direct-call census of the senders and the fill callers; a call through a register or table is not seen), the campaign value of +0x74 (Medium, R2-ENGINE-334) and R2-ENGINE-2560's absence of an inn action. No new window was read for this claim.
+
+**Unknown.** Other writers of shop +8 (R2-ENGINE-471); the RU sell insert. Run: EN original, new campaign, enter the shop and note the shelves, enter the inn, hire, talk and leave, re-enter the shop, and compare the shelves; then travel and return and compare again.
+
+**Builds on.** R2-ENGINE-250, R2-ENGINE-263, R2-ENGINE-265, R2-ENGINE-266, R2-ENGINE-330, R2-ENGINE-331, R2-ENGINE-334, R2-ENGINE-374, R2-ENGINE-470, R2-ENGINE-471, R2-ENGINE-472, R2-ENGINE-473, R2-ENGINE-474, R2-ENGINE-790, R2-ENGINE-1912, R2-ENGINE-2560.
+
+**Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 1.
+
+## ROM2 script position checks (EXP-2245)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2562 | ROM2 EN position-check helpers: L2.03287 returns the larger of two byte differences (abs by unread L2.04968, Medium), L2.00491 tests both fraction bytes for 0x80, L2.07386 and L2.07790 look up cell (y<<8)+x after a plane-one bit 0x20 test. | High / Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+| R2-ENGINE-2563 | None of the 27 script check bodies read in `allods2.exe` (EN and RU) tests that a unit has left a recorded cell; position tests compare the unit's cell with node scalars; the `a2server.exe` checks and six helpers are unread. | Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+
+### R2-ENGINE-2562
+
+EN `allods2.exe`, pass 2 (`evidence/native/02-en/code-L2.03287.txt`, `code-L2.07386.txt`, `code-L2.07790.txt`, `code-L2.00491.txt`). RU twins were not read.
+
+- `L2.03287(a, b, c, d)` (stack words at +8, +0xc, +0x10, +0x14; callee-cleaned `ret 0x10`): forms `(a & 0xff) - (c & 0xff)` and `(b & 0xff) - (d & 0xff)`, passes each to `L2.04968`, keeps the low byte of each result and returns the larger by `cmp` and `jle` on the two zero-extended bytes. With `L2.04968` the absolute value, as R2-ENGINE-1183 names it by use, this is the Chebyshev distance of two cells given as byte pairs (R2-ENGINE-2194 and R2-ENGINE-2175 call it that by use). The body reads no object field.
+- `L2.00491()`: returns 1 when bytes +4 and +5 of its `this` are both 0x80 (`cmp ecx, 0x80`, `jne`; `cmp eax, 0x80`, `jne`), else 0 (R2-ENGINE-055 names the `this` as the unit's position object). The body was read before in EN: this reading agrees with R2-ENGINE-1778 (bytes +4 and +5 of the position object both 0x80) and R2-ENGINE-2191; R2-ENGINE-1213 (the drivers test it) and R2-ENGINE-1700 use it.
+- `L2.07386(x, y)`: forms `((y & 0xff) << 8) + (x & 0xff)`, pushes it and calls `L2.06548` on its `this`; `L2.06548` is read in a committed listing of EXP-2243: it returns 0 unless plane-one byte bit 0x20 of the key is set, else looks the key up in the table at map +0x54084 (R2-ENGINE-2508).
+- `L2.07790(key16)`: tests byte `[this + key + 0x10000]` against 0x20 (`and eax, 0x20`, `jne`), then calls `L2.03578` on `this + 0x54084` with the key and the output slot at `this + 0x5402c` and returns the output's +4 (the layer pointer array) or 0.
+
+**Confidence.** High for the four EN bodies. Medium for the absolute value in `L2.03287` (`L2.04968` unread) and for the meaning of the `this` objects (names from R2-ENGINE-055 and R2-ENGINE-2508).
+
+**Unknown.** RU bodies; `L2.04968`; `L2.03578`.
+
+**Amends.** R2-ENGINE-1450: the helpers `L2.03287`, `L2.00491` and `L2.07790` of its list of unread helpers are read in EN (`L2.00491` agrees with R2-ENGINE-1778); `L2.07386` is on the list of R2-ENGINE-1315, not of R2-ENGINE-1450, and is read in EN here. They leave those lists (EN only).
+
+**Builds on.** R2-ENGINE-055, R2-ENGINE-628, R2-ENGINE-1183, R2-ENGINE-1213, R2-ENGINE-1315, R2-ENGINE-1450, R2-ENGINE-1685, R2-ENGINE-1700, R2-ENGINE-1730, R2-ENGINE-1778, R2-ENGINE-1896, R2-ENGINE-2175, R2-ENGINE-2191, R2-ENGINE-2194, R2-ENGINE-2508.
+
+**Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 2; pass 2.
+
+### R2-ENGINE-2563
+
+Population. The 27 check bodies of EN and RU `allods2.exe` that the dispatch has cells for (R2-ENGINE-2503; the 19 occurring bodies of R2-ENGINE-1315 and the eight others of R2-ENGINE-1450), as committed listings of EXP-2174 and EXP-2183. `evidence/derived/q2-check-bodies.tsv` lists for each root and check the start, the instruction count, the direct call targets and the displacements of memory operands on a non-stack base; its generator is `evidence/derive_q2.py` (called from `regen.sh` through `derive.sh`).
+
+What the bodies compare, from R2-ENGINE-1315, R2-ENGINE-1450, R2-ENGINE-1730 and R2-ENGINE-2562:
+
+| Check | Written value |
+|---:|---|
+| 2 | 1 when the unit's cell lies in the rectangle p0..p2, p1..p3 (inclusive), else 0 |
+| 3 | 1 when the Chebyshev distance of the unit's cell and (p0, p1) is at most p2, else 0 |
+| 7 | that distance (low byte) of the unit's cell and (p0, p1) |
+| 6 | 255 when either unit is dead, else the distance between two units |
+| 15 | the smallest distance of a player's collection to (p0, p1), default 255 |
+| 16 | the distance of the unit to (p0, p1) when it holds the item, else 255 |
+| 27 | 1 when the unit's cell is (p1, p2) and both fraction bytes are 0x80 |
+| 14, 22, 25 | terrain cell records: a Boolean of the cell lookup or its layer pointer |
+| 9 | the dword at +8 of the object the unit's command points to, when the command byte +8 is 5, else 0 |
+
+Every cell the position checks name is a scalar of the check node (an authored constant) or a unit position. The field displacement column shows no body reading a unit or command field that R2-ENGINE-2190 (remembered cell +0x58) or R2-ENGINE-557 (command destination +0xb0) name: check 9 reads command +8 and +0xc through `[unit+0x1c4]`, check 5 and 18 the state +0x54, check 4 +0x94, check 26 +0x144, checks 12, 16 and 17 the item holder +0x6c and +0x7c. So none of the 27 `allods2.exe` check bodies read (EN and RU) has a value that means "the unit left its recorded cell", and none writes 0 and 1 for such a test. The unit position getters `L2.00488` and `L2.00489` (RU `L2.00486`, `L2.00487`), which give "the unit's cell" to these checks, are read as the x and y byte getters of the object at unit +0x10 by R2-ENGINE-1730 and censused by R2-ENGINE-1897 (R2-ENGINE-055 uses them for check 27); R2-ENGINE-1450 lists them unread (Medium). A script can compare the value check 7 writes with a register through a word-65538 check (R2-ASSET-375), which expresses "farther than n from the cell (p0, p1)" with a constant cell; whether a register can be loaded with a unit's own cell by an action was not read.
+
+**Confidence.** Medium. High for what each body in the listings compares; Medium for the negative: the population is the 27 check bodies of `allods2.exe`; the helpers `L2.04968`, `L2.03578`, `L2.03593`, `L2.00475`, `L2.08331` and the RU helper bodies are unread, and the server's script checks (`a2server.exe`) are unread (R2-ENGINE-2134).
+
+**Unknown.** The server-side checks; the bodies of `L2.04968`, `L2.03578`, `L2.03593`, `L2.00475`, `L2.08331`; the unit position getters `L2.00488` and `L2.00489` beyond R2-ENGINE-1730 and R2-ENGINE-1897; the actions that write registers 70..83. Run: EN original, a copy of a campaign map with one check 7 on a unit against its start cell and a trigger on the register above 0; move the unit one cell and compare the trigger.
+
+**Builds on.** R2-ENGINE-055, R2-ENGINE-557, R2-ENGINE-1315, R2-ENGINE-1450, R2-ENGINE-1730, R2-ENGINE-1897, R2-ENGINE-2134, R2-ENGINE-2190, R2-ENGINE-2503, R2-ENGINE-2562, R2-ASSET-375.
+
+**Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 2; `evidence/derived/q2-check-bodies.tsv`.
+
+## ROM2 mission-save load and the caster list (EXP-2245)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2564 | ROM2 EN LOAD reads the list `[Session+0x7c]+0x10` (the caster list of R2-ENGINE-1011, Medium) with `L2.06950`; no direct call from the load route reaches the map build `L2.00186` or the caster stage `L2.02687`. | High / Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+| R2-ENGINE-2565 | ROM2 list append has three direct callers: `L2.11939`, `L2.11940` and unread `L2.11941`; with these callers a saved empty list gives an empty list after LOAD (the third site and the compiler `L2.00201` are Unknown). | Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+
+### R2-ENGINE-2564
+
+EN `allods2.exe` (`evidence/native/04-en`, `06-en`, `08-en`, `09-en`, `10-en`); RU `allods2.exe` (`04-ru`, `06-ru`, `07-ru`).
+
+- The map caller `L2.00222` calls the map build `L2.00186` at `L2.04715`, the only direct call site of `L2.00186` (`refs-L2.00186.txt`); RU `L2.00113` has the single site `L2.04714` (`refs-L2.00113.txt`). R2-ENGINE-152 gives the split: Session+0x1ac zero selects the map build, nonzero the load route `L2.00289` (RU `R2.0121`). The menu LOAD entry calls `L2.00289` itself and the mission entry with argument 1 skips the map caller (R2-ENGINE-411, R2-ENGINE-613); the exclusion of the map build from the load route rests on those reads and on the load route's own call list below, since `L2.00222`, the only direct caller of `L2.00186`, has no caller census in this experiment.
+- The load route (158 instructions, `04-en/code-L2.00289.txt`) calls the document routine `L2.00243` at `L2.05129` and no routine named `L2.00186` or `L2.00222`. RU `R2.0121` calls `R2.0120` at `L2.11942` (`04-ru/code-R2.0121.txt`). The direct callers of the document routine are two sites per root (EN `L2.11943`, `L2.05129`; RU `L2.11944`, `L2.11942`).
+- The caster stage EN `L2.02687` has one direct call site, `L2.11945`; RU `L2.00117` has one, `L2.11946`. Both lie between the map build start and the type-10 pass `L2.07400` (EN) or in the RU map build, so they belong to the map build (Medium: the extents are not read; the text of R2-ENGINE-1683 gives the type-9 stage `L2.02687..L2.08171` and the compile function range `L2.00201..L2.08170` as overlapping, which does not change the single direct call site found for `L2.02687`).
+- The document routine's store branch (EN `L2.11937`) and load branch (EN `L2.11938`) pass `[Session+0x7c]+0x10` in ecx to `L2.06950` (`08-en/code-L2.11947.txt`, `09-en/code-L2.06948.txt`); RU passes the same address to `R2.0173` at `L2.11948` and `L2.05980` (`07-ru`). `L2.06950` tests the direction with `L2.01537`; the write arm writes a count (`L2.03226`) and each element; the read arm calls `L2.11949` (which only calls `L2.11950`, unread), reads a count with `L2.03229`, and for each index zeroes a slot, calls `L2.11951(archive, &slot)` and appends the slot with `L2.11952` (a tail append: new node, old tail linked, list +8 set; `10-en/code-L2.11952.txt`).
+- In the load branch the list read follows the registry call `L2.06949` on `[Session+0x7c]+8` and the terrain and session objects, and precedes the compiler `L2.00201` (`L2.05365`).
+
+So the list after LOAD is what the file holds, read after the terrain is built, in the direct calls read. No direct call from the load route, the document routine or its load branch reaches the stage or the map build. R2-SESSION-018 gives the map object that LOAD constructs from the scenario name.
+
+**Confidence.** High for the call sites and the direct-call censuses named. Medium for the caster identity of the EN list (the EN element class is not read, `L2.11951` is unread; the identity comes from R2-ENGINE-1011, which identifies the class in RU through R2-ENGINE-2394), for the stage being inside the map build, for `L2.11949` clearing the list (its callee `L2.11950` is unread), for indirect calls (not covered by the scans) and for what `L2.11951` returns (RU `R2.0173` builds the object through a class record, R2-ENGINE-2394; the EN read is a slot read with the callee unread).
+
+**Unknown.** Bodies of `L2.11950` and `L2.11951`; the extents of the map build.
+
+**Amends.** R2-ENGINE-1011: the EN document site of the caster list is read (`L2.11937`, `L2.11938`), and the Unknown whether LOAD runs the caster stage is answered for direct calls: the load route has none. Its wording "the map build that LOAD runs" names the map object (`L2.02484`), not `L2.00186`.
+
+**Builds on.** R2-ENGINE-152, R2-ENGINE-411, R2-ENGINE-509, R2-ENGINE-613, R2-ENGINE-1006, R2-ENGINE-1011, R2-ENGINE-1220, R2-ENGINE-1683, R2-ENGINE-1816, R2-ENGINE-2394, R2-ENGINE-2395, R2-SESSION-018.
+
+**Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 4; passes 4 to 10.
+
+### R2-ENGINE-2565
+
+EN `allods2.exe`, `10-en/refs-L2.11952.txt`; RU `10-ru/refs-L2.05958.txt`.
+
+Direct call sites of the EN list append `L2.11952`: `L2.11939` (the read arm of `L2.06950`), `L2.11941` and `L2.11940`. RU `L2.05958` has `L2.11953` (the read arm of `R2.0173`), `L2.11954` and `L2.11955`. The stage starts at `L2.02687` (RU `L2.00117`) and `L2.11940` (RU `L2.11955`) lies after it, so the stage appends in both roots (Medium: the stage extent is not read; R2-ENGINE-1006 reads the append in RU, through `L2.02631` and `L2.05958` to `[stage object+0x24]+0x10`, and that this is `[Session+0x7c]+0x10` is Medium there). `L2.11941` and RU `L2.11954` lie in a neighbouring routine whose owner was not read; whether it appends to the same list object is Unknown.
+
+With R2-ENGINE-2564 and the direct callers named, a save whose list is empty gives, after LOAD, an empty list: no direct call runs the stage, and the file read appends nothing. Buildings loaded through the Buildings reader keep their own state; no direct path read gives them a caster object. R2-SESSION-235 counts zero casters in five walked saves, so the empty list is the normal saved case there. What a standing building loses is the caster's cast (the cast entry named in the format page), not its standing state (Medium; the caster's cast loop is not read here).
+
+**Confidence.** Medium. The direct call census is bounded by call rel32 scans of the text section; indirect calls, the third site and the stage extent are open.
+
+**Unknown.** Whether the third append site feeds the same list; whether another path re-creates casters after LOAD (for example in the compiler `L2.00201`). Run: EN original, load a save written with a type-9 building and the list count zero, then watch whether the building casts.
+
+**Builds on.** R2-ENGINE-1006, R2-ENGINE-1011, R2-ENGINE-2564, R2-SESSION-235.
+
+**Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 4; `evidence/native/10-en`, `10-ru`.
+
+## ROM2 shortcut cell setters (EXP-2245)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2566 | ROM2 EN shortcut setters `L2.04360` and `L2.04361` never clear a cell's length or buffer, and the word +0 clear of `L2.08769` keeps them: a cell can be saved with kind 0 or 1 and a nonzero payload. | High / Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+
+### R2-ENGINE-2566
+
+EN `allods2.exe`, `evidence/native/12-en/code-L2.04360.txt`, `code-L2.04361.txt`, `code-L2.00387.txt`, `code-L2.04365.txt`; callers in the committed EXP-2240 listings `07-en/code-L2.04364.txt` and `code-L2.08769.txt`.
+
+- `L2.04360(s)` stores word +0 = 1 and word +2 = s. It writes nothing at +4 or +8.
+- `L2.04361(descriptor)` stores word +0 = 2, word +2 = descriptor word +6 and dword +4 = descriptor byte +0xa. When that count is nonzero it calls the allocator `L2.11956` with the count, stores the result at +8 without freeing the old +8, and copies the count bytes from descriptor pointer +0xc by `L2.04443`. When the count is zero it leaves +8 as it was.
+- `L2.04365` stores +4 = 0, word +2 = 0, word +0 = 0 and +8 = 0 and frees nothing.
+- The two arms of the hotkey routine `L2.04364` call `L2.04360` on the cell (`L2.04367`, `L2.04368`: the only two direct call sites, `12-en/refs-L2.04360.txt`) after no clear of that cell; each then loops over the other eight cells, tests `L2.04362` (kind 1 and the same slot) and calls `L2.04365` on a match (`L2.11957`, `L2.11958`). The 0x417 arm of `L2.08769` calls `L2.04361` on the cell and clears only word +0 of each other cell that `L2.11439` matches (R2-SESSION-598).
+- The writer `L2.00387` writes word +0, word +2, dword +4 and, when +4 is nonzero, +4 bytes from pointer +8 (`call [edx+0x40]` of the archive), with no test of the kind.
+
+So a cell that held a kind-2 item with a payload and is then assigned a book slot keeps its length and payload; a cell cleared by the word +0 clear keeps its word +2, length and payload. SAVE writes them. The reader does not discard them, and the readers of kind 1 (`L2.04362`) test only the kind and word +2.
+
+**Confidence.** High for the five bodies in the EN listings and the callers read. Medium that no other path clears a cell before the call: the census of `L2.04360` and `L2.04361` is the direct call census (`L2.04361` has one caller, `L2.04363`), and the arms before the cited ranges of `L2.04364` were not re-read for other stores to +4 or +8.
+
+**Unknown.** Whether a save written by the original ever holds such a cell. Run: EN original, assign an item to a key and a spell to the same key, save, and read the nine final cells of the file for a kind-1 or kind-0 record with a nonzero length.
+
+**Amends.** R2-SESSION-598: the clear of the other cells in the kind-2 arm resets word +0 only, so a cleared cell keeps its length and payload.
+
+**Builds on.** R2-ENGINE-768, R2-SESSION-036, R2-SESSION-515, R2-SESSION-598.
+
+**Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 5; pass 12.
+
+## ROM2 Hall document rows (EXP-2245)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2567 | ROM2 EN Hall rows are document rows: id +0 names `main\text\Docs\%d.txt` (+4 nonzero) or `graphics\interface\Docs\%d.bmp` (+4 zero); by direct references a row is added only by the startup adder, the file reader or construction in a resize. | High / Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+
+### R2-ENGINE-2567
+
+EN `allods2.exe`, `evidence/native/13-en`, `14-en`, `15-en`; reference to the committed EXP-2239 listing `02-en/code-L2.00383.txt` and EXP-2240 `08-en/code-L2.11431.txt`.
+
+- Display. The row display `L2.11431` (one direct caller, `L2.11959`, `15-en/refs-L2.11431.txt`) pushes `L2.10082` before a format call when row +4 is nonzero and `L2.11433` when it is zero (`L2.11960`, `L2.11961`). The strings are `main\text\Docs\%d.txt` and `graphics\interface\Docs\%d.bmp` (`15-en/strings.tsv`). So row +0 is a document number, shown as a text file when +4 is nonzero and as a picture when +4 is zero. The adder `L2.11410(id)` stores (id, 1) and `L2.11411(id)` stores (id, 0) (R2-SESSION-597).
+- Row adds. `L2.11413` (append) has two direct callers, `L2.11962` in `L2.11410` and `L2.11963` in `L2.11411`; `L2.11414` has one, `L2.11964` inside `L2.11413` (`13-en/refs-L2.11413.txt`, `refs-L2.11414.txt`). `L2.11410` has one caller, `L2.11412` in the application initializer; `L2.11411` has none and no data reference (`refs-L2.11410.txt`, `refs-L2.11411.txt`). The array archive `L2.11415` has one data reference, `.rdata` `L2.11965` (a table slot; `refs-L2.11415.txt`). The reader `L2.00383` sets the array size to the file's count with `L2.11427(count, -1)` and reads +0 and +4 of each row through `L2.06117` (committed listing), then Hall +4 and +8.
+- Size setter. `L2.11427` with 0 frees the rows (`L2.11966` on the rows); when the array is null it allocates; a size above the current size and within capacity constructs the rows between (`L2.11967`, 0x3c bytes each). The other branches (a smaller size, an equal size, a size above capacity) are unread: the committed listing `14-en/code-L2.11427.txt` holds 80 instructions and ends at `L2.11968`.
+- Clears. `L2.04497` stores Hall +4 = 0 and +8 = 0 and touches no row (`13-en/code-L2.04497.txt`). The row clear `L2.11429` has one direct caller, `L2.11430`, the tail of the Hall destructor (no direct caller of `L2.11430`). `L2.06111(v)` stores v at Hall +0 and `L2.06112` returns it (`14-en/code-L2.06111.txt`, `code-L2.06112.txt`); Hall +0 is not in the pair tail (R2-SESSION-384). The New Game arm `L2.01098` calls `L2.04497` (`L2.06106`) and `L2.06111(1)` (`L2.11969`) on the Hall and no row routine (`13-en/code-L2.01098.txt`).
+
+**Confidence.** High for the bodies and call sites read in EN. Medium for the meaning of the id (the strings name the files; the producers of ids are not read) and for the completeness of the row-add census: it covers direct E8/E9 sites and dword references only, the array archive's caller and the callees of the New Game arm other than `L2.04497` and `L2.06111` (among them `R2.0056`, `L2.08651`, `L2.07250`, `L2.01100`, `L2.00266`, `L2.01369`, `L2.01084` and the mission entry) are unread, and RU is not read. The size setter's shrink, equal-size and above-capacity branches are unread, so the replacement of the rows by a load rests on the overwrite of +0 and +4 and the count (Medium).
+
+**Unknown.** The caller of the array archive `L2.11415`; what writes a second document; the files behind the ids. Run: EN original, take a campaign step that grants a document, save, and read the pair count of the tail.
+
+**Amends.** R2-SESSION-597: the appends `L2.11413` and `L2.11414`, left uncensused for callers, are censused (no other add route by direct reference).
+
+**Builds on.** R2-ENGINE-775, R2-ENGINE-1064, R2-ENGINE-1067, R2-SESSION-035, R2-SESSION-384, R2-SESSION-597.
+
+**Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 6; passes 13 to 15.
+
+## ROM2 random state and its seeding (EXP-2245)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2568 | ROM2 seeds the CRT state `[getptd()+0x14]` from `timeGetTime` in the server constructor (EN `L2.11970`) and the map-load method (EN `L2.04713`); near a `getptd` call only srand and the core touch +0x14 (RU equal). | High / Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+
+### R2-ENGINE-2568
+
+EN `allods2.exe` `evidence/native/16-en`, `17-en`, `19-en`, `20-en`; RU `16-ru`, `19-ru`, `20-ru`.
+
+- State. The CRT block getter EN `L2.05750` (RU `L2.02317`) takes the thread slot `[L2.11971]` through an import call, and when the slot is empty allocates 0x74 bytes and stores the block (`16-en/code-L2.05750.txt`; the block is per thread). The state is the dword at block +0x14. EN srand `L2.04661` stores its argument there; the core `L2.00729` reads it, sets s = 214013 s + 2531011 and returns `(s >> 16) & 0x7fff` (R2-ENGINE-391, R2-ENGINE-959; `16-en/code-L2.04661.txt`, `code-L2.00729.txt`).
+- Accessors. An `aftercall` scan of every direct call of `L2.05750` (27 sites) for a displacement 0x14 within 8 instructions finds the srand store, the core read and write, and one compare with 0x19930520 (an exception signature, `L2.11972`); RU `L2.02317` (27 sites) finds the same three kinds (`16-en/aftercall-L2.05750-14.txt`, `16-ru/aftercall-L2.02317-14.txt`).
+- Seeding. The seed routine EN `L2.04659` (RU `L2.04658`) calls `timeGetTime` (import slot `L2.02270`) and srand (`16-en/code-L2.04659.txt`). Its direct callers are EN `L2.11970` and `L2.04713`, RU `L2.08829` and `L2.04712` (`refs-L2.04659.txt`, `refs-L2.04658.txt`). `L2.11970` lies in the server constructor `L2.01359..L2.11973` (133 instructions; RU `L2.01360..L2.11974`, 133, `20-en/code-L2.01359.txt`, `20-ru/code-L2.01360.txt`), whose one direct caller is the server creator `L2.01003` (`L2.11975`; RU `L2.11976`; `19-en/refs-L2.01359.txt`, `19-ru/refs-L2.01360.txt`). The creator then stores the global `[L2.00805]` and calls init `L2.00221` (`19-en/code-L2.01003.txt`). `L2.04713` lies in the map-load method `L2.00222`, before its Session +0x1ac test (R2-SESSION-329; committed EXP-2052 listing).
+- Other srand sites. EN `L2.04661` has three direct callers: `L2.11977` (a client routine, with `timeGetTime` pushed at `L2.11978`, `17-en/code-L2.11979.txt`), `L2.11980` (the seed routine) and `L2.11981` (unread); RU `L2.04660` has `L2.11982`, `L2.11983` and `L2.11984`.
+
+**Confidence.** High for the call sites and bodies named in both roots. Medium for completeness: the `aftercall` window is 8 instructions after a `getptd` call, so an access through a saved block pointer is not covered; `L2.11981` and the RU twin `L2.11984` are unread; indirect calls are not covered.
+
+Population. The generator searched is the CRT state dword `[getptd()+0x14]` of `allods2.exe`; `Scenario.dll` and `a2server.exe` were not searched for a second generator.
+
+**Unknown.** The caller context of `L2.11981` (RU `L2.11984`); the initial value of the block's +0x14 (set by `L2.11985`, unread).
+
+**Amends.** R2-ENGINE-790: its Unknown "the state body is unread" is answered for EN: the block getter `L2.05750` is read and the state is the dword at block +0x14. R2-ENGINE-960 reads the same seed site `L2.04713`.
+
+**Builds on.** R2-ENGINE-296, R2-ENGINE-334, R2-ENGINE-391, R2-ENGINE-790, R2-ENGINE-959, R2-ENGINE-960, R2-ENGINE-962, R2-SESSION-329.
+
+**Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 7; passes 16 to 20.

@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5853. Observation: 143. Static analysis: 4954. Mixed: 756.
+Claims labelled: 5867. Observation: 143. Static analysis: 4968. Mixed: 756.
 
 ## Ledger ai
 
@@ -3881,6 +3881,15 @@ Claims labelled: 5853. Observation: 143. Static analysis: 4954. Mixed: 756.
 | R2-ENGINE-2534 | static analysis | ● active |
 | R2-ENGINE-2535 | static analysis | ● active |
 | R2-ENGINE-2536 | static analysis | ● active |
+| R2-ENGINE-2560 | static analysis | ● active |
+| R2-ENGINE-2561 | static analysis | ● active |
+| R2-ENGINE-2562 | static analysis | ● active |
+| R2-ENGINE-2563 | static analysis | ● active |
+| R2-ENGINE-2564 | static analysis | ● active |
+| R2-ENGINE-2565 | static analysis | ● active |
+| R2-ENGINE-2566 | static analysis | ● active |
+| R2-ENGINE-2567 | static analysis | ● active |
+| R2-ENGINE-2568 | static analysis | ● active |
 
 ## Ledger rom2-session
 
@@ -4110,6 +4119,11 @@ Claims labelled: 5853. Observation: 143. Static analysis: 4954. Mixed: 756.
 | R2-SESSION-599 | static analysis | ● active (branch candidate) |
 | R2-SESSION-600 | static analysis | ● active (branch candidate) |
 | R2-SESSION-635 | static analysis | ● active |
+| R2-SESSION-660 | static analysis | ● active |
+| R2-SESSION-661 | static analysis | ● active |
+| R2-SESSION-662 | static analysis | ● active |
+| R2-SESSION-663 | static analysis | ● active |
+| R2-SESSION-664 | static analysis | ● active |
 
 ## Ledger sav
 

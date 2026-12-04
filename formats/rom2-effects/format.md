@@ -393,6 +393,8 @@ Unit record bits at map load (R2-ENGINE-2282): the EN and RU actor builders and 
 
 New units at map load (R2-ENGINE-2283): the EN actor builder makes no test of a type-6 record's id against other map records; it skips a unit for a missing owner, the Session +0x174 / owner +0x2c gate, a built word +0x0e of 0, a failed placement or a null list entry at L2.10847 (not classified), and the builder returns at once when [L2.01839] is 0 (R2-ENGINE-1325).
 
+EN `L2.03287`, `L2.00491`, `L2.07386` and `L2.07790`, the helpers of the position checks, are read in R2-ENGINE-2562 (High / Medium). None of the 27 script check bodies read in `allods2.exe` (EN and RU) tests that a unit has left a recorded cell (R2-ENGINE-2563, Medium, extending R2-ENGINE-1450). Cross-reference, not a statement about this page's subject: the second-game inn and shop shelves (R2-ENGINE-2560, R2-ENGINE-2561).
+
 Accepted operation IDs (R2-ENGINE-2284): the dispatch takes check IDs 1..27 and action IDs 1..39, each with its own case. Beyond the occurring IDs, the bodies of checks 2, 3, 11, 12, 13, 20, 22, 27 and actions 1, 7, 9, 11, 14, 15, 26, 27, 31 are read (R2-ENGINE-1450); no claim reads action 37's body (Unknown).
 
 Check 1 and building word +0x42 (R2-ENGINE-2285): check 1 returns its group's count, which holds living and unconscious members (EN High, RU Medium; R2-ENGINE-1696). Building word +0x42 has several readers and writers that no claim ties to one kind: kinds 15 and 16 count potion charges, kinds 76 and 77 toggle it, a damage not below it removes the building's casters, check 20 counts it above 0, and action 26 stores a u16 there for the object at IR+0x70 (R2-ENGINE-1450; whether that object is a Building is not stated); it is 0 after load when type-4 word 0x0c is 0.
