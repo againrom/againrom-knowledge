@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5867. Observation: 143. Static analysis: 4968. Mixed: 756.
+Claims labelled: 5871. Observation: 143. Static analysis: 4971. Mixed: 757.
 
 ## Ledger ai
 
@@ -3469,7 +3469,7 @@ Claims labelled: 5867. Observation: 143. Static analysis: 4968. Mixed: 756.
 | R2-ENGINE-1149 | static analysis | ● active |
 | R2-ENGINE-1150 | static analysis | ● active |
 | R2-ENGINE-1151 | static analysis | ● active |
-| R2-ENGINE-1152 | static analysis | ● active |
+| R2-ENGINE-1152 | static analysis | ● active (amended) |
 | R2-ENGINE-1172 | static analysis | ● active |
 | R2-ENGINE-1173 | static analysis | ● active |
 | R2-ENGINE-1174 | static analysis | ● active |
@@ -3619,7 +3619,7 @@ Claims labelled: 5867. Observation: 143. Static analysis: 4968. Mixed: 756.
 | R2-ENGINE-1441 | static analysis | ● active |
 | R2-ENGINE-1442 | static analysis | ● active |
 | R2-ENGINE-1418 | static analysis | ● active (amended) |
-| R2-ENGINE-1419 | static analysis | ● active |
+| R2-ENGINE-1419 | static analysis | ● active (amended) |
 | R2-ENGINE-1420 | static analysis | ● active |
 | R2-ENGINE-1421 | static analysis | ● active (amended) |
 | R2-ENGINE-1422 | static analysis | ● active |
@@ -3874,13 +3874,17 @@ Claims labelled: 5867. Observation: 143. Static analysis: 4968. Mixed: 756.
 | R2-ENGINE-2507 | static analysis | ✔ promoted (branch candidate) |
 | R2-ENGINE-2508 | static analysis | ✔ promoted (branch candidate) |
 | R2-ENGINE-2509 | static analysis | ✔ promoted (branch candidate) |
-| R2-ENGINE-2530 | static analysis | ● active |
-| R2-ENGINE-2531 | static analysis | ● active |
-| R2-ENGINE-2532 | static analysis | ● active |
+| R2-ENGINE-2530 | static analysis | ● active (amended) |
+| R2-ENGINE-2531 | static analysis | ● active (amended) |
+| R2-ENGINE-2532 | static analysis | ● active (amended) |
 | R2-ENGINE-2533 | static analysis | ● active |
 | R2-ENGINE-2534 | static analysis | ● active |
 | R2-ENGINE-2535 | static analysis | ● active |
-| R2-ENGINE-2536 | static analysis | ● active |
+| R2-ENGINE-2536 | static analysis | ● active (amended) |
+| R2-ENGINE-2590 | static analysis | ● active |
+| R2-ENGINE-2591 | static analysis | ● active |
+| R2-ENGINE-2592 | static analysis | ● active |
+| R2-ENGINE-2593 | mixed | ● active |
 | R2-ENGINE-2560 | static analysis | ● active |
 | R2-ENGINE-2561 | static analysis | ● active |
 | R2-ENGINE-2562 | static analysis | ● active |

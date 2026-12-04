@@ -17801,6 +17801,8 @@ In the RU image the selector L2.01725 is called once per unit by L2.01726 or L2.
 
 **Evidence.** [EXP-2070](../experiments/EXP-2070-rom2-order-cells/RESULTS.md)
 
+**Amended.** R2-ENGINE-2590: the Unknown on the selector's cadence is narrowed to the group pass (once per 16 counts of session +4) for members of programme-0 groups (Medium); the loop L2.01724 has no reference in RU or in a2server.exe and stays unexplained.
+
 ### R2-ENGINE-559
 
 The ROM2 EN executor, its 255-cell byte table, six-entry jump table and 15-entry prepared jump table equal the RU ones after masking or a constant shift; the +0xb0 and +9 store shapes agree.
@@ -31308,7 +31310,7 @@ questions 2 and 3; `evidence/run-2-player.tsv`, `evidence/run-3-player.tsv`,
 | R2-ENGINE-1149 | ROM2 blow draws in order: Bless and Curse U[0,100], spread U[0,S], roll U[0,200], second pair, magic part; the first three precede the roll and are made on a miss. | High / Medium | ● active | [EXP-2155](../experiments/EXP-2155-rom2-hit-roll/) |
 | R2-ENGINE-1150 | Over the 32768 generator outputs, a ROM2 blow's physical part hits for the fraction of outputs x with r > d - A at d - A of -100..88, 1793/32768 for 89 and above, and always below -100. | High / Medium | ● active | [EXP-2155](../experiments/EXP-2155-rom2-hit-roll/) |
 | R2-ENGINE-1151 | ROM2 blow resolver has no branch reference and three +0x54 table cells per root; two of 42 +0x54 call sites (unit strike, damage apply) subtract its result; no caller passes a roll. | High / Medium | ● active | [EXP-2155](../experiments/EXP-2155-rom2-hit-roll/) |
-| R2-ENGINE-1152 | ROM2 blow operands: bytes +0xe/+0xf (x15 for bit 7 when virtual +0x30 returns 0), +0x11/+0x12, +0x13/+0x14 with kind +0x15; a spread of 0 makes no draw. | High / Medium | ● active | [EXP-2155](../experiments/EXP-2155-rom2-hit-roll/) |
+| R2-ENGINE-1152 | ROM2 blow operands: bytes +0xe/+0xf (x15 for bit 7 when virtual +0x30 returns 0), +0x11/+0x12, +0x13/+0x14 with kind +0x15; a spread of 0 makes no draw. | High / Medium | ● active (amended) | [EXP-2155](../experiments/EXP-2155-rom2-hit-roll/) |
 
 ### R2-ENGINE-1156
 
@@ -32040,6 +32042,8 @@ Each part except the first pair under Bless or Curse is base + U[0,spread]; a sp
 **Amends.** R2-ENGINE-478 step 1: a third table, L2.06391 (EN L2.06392), also holds the resolver at +0x54 and L2.02319 at +0x30, so it skips the conversion.
 
 **Evidence.** EXP-2155 generated/win/*resolver-p*.lst, *vt30-unit.lst, *vt30-human.lst, *ftol.lst, generated/tables/*kind-switch.tsv, *vt-*.tsv.
+
+**Amended.** R2-ENGINE-2592: the default arm of the kind switch (string and callees L2.04516, L2.05835) is read in RU; it adds a positive magic value uncut; L2.05835 calls the diagnostic routine L2.11999 only when application field +0x63c is 3, and what that routine does is not interpreted.
 
 
 ## Repeated-victim storage and lifecycle
@@ -37051,7 +37055,7 @@ for `L2.02117`; each pair is masked-equal (`generated/derived/compare.tsv`).
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-1418 | ROM2 flee and back-off cast Teleport at scanRange +1 (back-off: -1) from the hostiles' mean point when it is booked and paid; otherwise the unit walks 3 cells. The spell routines' Invisibility and walk-to-cell arms are unreachable (Medium). | High / Medium | ● active (amended) | [EXP-2181](../experiments/EXP-2181-rom2-heal-withdraw/) |
-| R2-ENGINE-1419 | ROM2 break-off runs once per Group pass per member from the post-step; flee also runs from selector cell 0x16 (cadence Unknown); no flight state is kept in the bodies read; each decision is re-made. | High / Medium / Unknown | ● active | [EXP-2181](../experiments/EXP-2181-rom2-heal-withdraw/) |
+| R2-ENGINE-1419 | ROM2 break-off runs once per Group pass per member from the post-step; flee also runs from selector cell 0x16 (cadence Unknown); no flight state is kept in the bodies read; each decision is re-made. | High / Medium / Unknown | ● active (amended) | [EXP-2181](../experiments/EXP-2181-rom2-heal-withdraw/) |
 | R2-ENGINE-1420 | ROM2 Group programmes 1, 2, 3, 5, 18 and 0xff reach a computer mage's heal routine when it lacks a target (programmes 1 and 2 at their post with `L2.00490` nonzero; programme 18 the same with two further gates); programme 19 always. | High / Medium / Unknown | ● active | [EXP-2181](../experiments/EXP-2181-rom2-heal-withdraw/) |
 | R2-ENGINE-1421 | ROM2 L2.02445 sets +0x40 = HPmax x {0, 2v, 3v}[class] / 100 (v 0, 10 or 30) for owner +0x2c zero units or a passed owner. | High / Medium / Unknown | ● active (amended) | [EXP-2181](../experiments/EXP-2181-rom2-heal-withdraw/) |
 | R2-ENGINE-1422 | No ROM2 heal, support, flee, back-off, post-step or Group arm body read here reads the difficulty word [session]+0xd8; the population is bounded below. | Medium | ● active | [EXP-2181](../experiments/EXP-2181-rom2-heal-withdraw/) |
@@ -37148,6 +37152,8 @@ handler and the cell cast were not read. Unknown how far the walk gets before th
 Group pass (counter `+4` mod 16 = 6) settles it.
 
 **Evidence.** EXP-2181 `RESULTS.md` question 5.
+
+**Amended.** R2-ENGINE-2590: the Unknown on the selector's cadence is narrowed to the group pass (once per 16 counts of session +4) for members of programme-0 groups (Medium); the loop L2.01724 has no reference in RU or in a2server.exe and stays unexplained.
 
 ### R2-ENGINE-1420
 
@@ -45401,13 +45407,17 @@ The arm takes the one sack its lookup returns, whole. If the map holds one sack 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-2530 | ROM2 RU order 0x16 (input 0x14, the flee order; name Retreat not read): a walk with no route takes the tail's re-pick arm, not order 0xc; 0x16 stays; the flee is re-decided at the selector's next run (cadence Unknown). | Medium | ● active | [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) |
-| R2-ENGINE-2531 | ROM2 RU weapon-Spell mage: the state 0xd arm casts at the stored target with no mana and no target class or state test between entry and the call (cast and apply tests of R2-ENGINE-1548 not cleared); building damage Unknown. | High / Medium / Unknown | ● active | [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) |
-| R2-ENGINE-2532 | ROM2 EN Units reader L2.02669: attack kind 4 or above stores no attack byte and no flag; no direct write to +0xbb in EN (Medium); none of the 180 Units rows (R2-ASSET-343) has a kind above 3. | High / Medium | ● active | [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) |
+| R2-ENGINE-2530 | ROM2 RU order 0x16 (input 0x14, the flee order; name Retreat not read): a walk with no route takes the tail's re-pick arm, not order 0xc; 0x16 stays; the flee is re-decided at the selector's next run (cadence Unknown). | Medium | ● active (amended) | [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) |
+| R2-ENGINE-2531 | ROM2 RU weapon-Spell mage: the state 0xd arm casts at the stored target with no mana and no target class or state test between entry and the call (cast and apply tests of R2-ENGINE-1548 not cleared); building damage Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) |
+| R2-ENGINE-2532 | ROM2 EN Units reader L2.02669: attack kind 4 or above stores no attack byte and no flag; no direct write to +0xbb in EN (Medium); none of the 180 Units rows (R2-ASSET-343) has a kind above 3. | High / Medium | ● active (amended) | [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) |
 | R2-ENGINE-2533 | ROM2 RU (EN Medium) a mage's direct-damage kill records the damage kind (Sphere 1..5) as the spell id; the award reads Spells table row = kind (table identity Medium): kinds 1..4 credit school slot 1, kind 5 slot 2. | High / Medium | ● active | [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) |
 | R2-ENGINE-2534 | ROM2 RU area spells through the damage object carry the Sphere as the object's byte +0x5d into the resolver, then the kill rule of R2-ENGINE-2533; a health effect tick writes no kind and pays spell id 6. | Medium | ● active | [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) |
 | R2-ENGINE-2535 | ROM2 RU hero: the experience term of HP and MP reads the stored total +0x130, not the skill values; L2.01285 and the loader loop sum school experiences 1..5 (+0x240..+0x250), other writers add; load Unknown. | High / Medium / Unknown | ● active | [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) |
-| R2-ENGINE-2536 | ROM2 EN and RU allods2.exe terrain step cost: ten map.reg getter reads, code defaults 8,8,9,14,6,12,11,16,8,6; world.res entry 8,8,8,14,6,12,8,16,8,6; no map field carries a cost in the readers found (Medium). | High / Medium | ● active | [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) |
+| R2-ENGINE-2536 | ROM2 EN and RU allods2.exe terrain step cost: ten map.reg getter reads, code defaults 8,8,9,14,6,12,11,16,8,6; world.res entry 8,8,8,14,6,12,8,16,8,6; no map field carries a cost in the readers found (Medium). | High / Medium | ● active (amended) | [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) |
+| R2-ENGINE-2590 | ROM2 RU and a2server.exe: selector L2.01725 has two direct callers, wrappers called by programme-0 route L2.02463 (once per member per group pass, +4 low four bits = 6) and loop L2.01724 (no direct reference found); no per-unit timer read. | High / Medium / Unknown | ● active | [EXP-2246](../experiments/EXP-2246-rom2-open-unknowns/EXP-2246.md) question 1 |
+| R2-ENGINE-2591 | ROM2 RU weapon-Spell mage on a Building: the apply skips the target bit-8 test (High); a damaging Spell then takes max(B+U[0,S]-5, 0) from +0x42, no resistance (Medium, composition); order admission Unknown. | High / Medium / Unknown | ● active | [EXP-2246](../experiments/EXP-2246-rom2-open-unknowns/EXP-2246.md) question 2 |
+| R2-ENGINE-2592 | ROM2 RU creature row with attackKind 4 or above: no blow byte is stored, the blow block is zero from its constructor, so the blow is 0 with no school (Medium); the magic-kind default arm adds the value uncut after a diagnostic. | High / Medium | ● active | [EXP-2246](../experiments/EXP-2246-rom2-open-unknowns/EXP-2246.md) question 3 |
+| R2-ENGINE-2593 | ROM2 terrain step cost in a mission: the byte table +0x54147..0x54150 from ten map.reg reads, file 8,8,8,14,6,12,8,16,8,6 or code default 8,8,9,14,6,12,11,16,8,6; map.reg is in three top-level .res archives, equal. | High / Medium | ● active | [EXP-2246](../experiments/EXP-2246-rom2-open-unknowns/EXP-2246.md) question 4 |
 
 ### R2-ENGINE-2530
 
@@ -45430,6 +45440,8 @@ RU `allods2.exe`. No new window; the claim composes committed listings and older
 
 **Evidence.** [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) question 1; `older-claims.tsv`.
 
+**Amended.** R2-ENGINE-2590: the Unknown on the selector's cadence is narrowed to the group pass (once per 16 counts of session +4) for members of programme-0 groups (Medium); the loop L2.01724 has no reference in RU or in a2server.exe and stays unexplained.
+
 ### R2-ENGINE-2531
 
 RU `allods2.exe` listings `experiments/EXP-2244-rom2-battle-xp/evidence/native/02-ru/code-L2.11899.txt` (actor-step state 0xd arm, lines 35 to 100) and `code-L2.00035.txt`.
@@ -45448,6 +45460,8 @@ RU `allods2.exe` listings `experiments/EXP-2244-rom2-battle-xp/evidence/native/0
 
 **Evidence.** [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) question 2; pass 2.
 
+**Amended.** R2-ENGINE-2591: the apply head's test of target +0x4c bit 8 runs only for a target whose slot +0x2c is nonzero (a Building skips it), and the building damage of a damaging weapon Spell is read as max(B + U[0,S] - 5, 0) from word +0x42 through the damage object's structure arm (Medium); order admission for a Building stays Unknown.
+
 ### R2-ENGINE-2532
 
 EN `allods2.exe` listings `experiments/EXP-2244-rom2-battle-xp/evidence/native/01-en/code-L2.02669.txt`, `code-L2.04401.txt`; scans `02-en/disp-b4.txt`, `disp-bb.txt`; table `evidence/derived/derived.tsv`. The window of L2.02669 ends at its 256-instruction limit (`L2.11904`) before the routine returns; the list of attack-byte stores is the window's.
@@ -45465,6 +45479,8 @@ EN `allods2.exe` listings `experiments/EXP-2244-rom2-battle-xp/evidence/native/0
 **Builds on.** R2-ENGINE-483, R2-ENGINE-777, R2-ENGINE-1148, R2-ENGINE-1152, R2-ENGINE-2281, R2-ASSET-343.
 
 **Evidence.** [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) question 3; passes 1 and 2.
+
+**Amended.** R2-ENGINE-2592: the blow block is zero at construction in RU (L2.01297, L2.04511), so a kind 4 or above row yields a blow of 0.
 
 ### R2-ENGINE-2533
 
@@ -45533,6 +45549,89 @@ EN and RU `allods2.exe` listings `experiments/EXP-2244-rom2-battle-xp/evidence/n
 **Builds on.** R2-ASSET-383, R2-ENGINE-1472, R2-ENGINE-1665, R2-ENGINE-1804, R2-ENGINE-2172.
 
 **Evidence.** [EXP-2244](../experiments/EXP-2244-rom2-battle-xp/EXP-2244.md) question 7; pass 1.
+
+**Amended.** R2-ENGINE-2593: map.reg is censused over the top-level .res archives of both roots (three equal entries; no loose-file listing committed); the table of item 2 is the only source found.
+
+### R2-ENGINE-2590
+
+RU `allods2.exe` (older claims) and RU `a2server.exe` (new windows and scans). Listings and tables: `experiments/EXP-2246-rom2-open-unknowns/evidence/native/01-ru-server/twin-*.txt`, `02-ru-server/refs-*.txt`, `04-ru-server/code-L2.12000.txt`; `evidence/derived/derived.tsv`.
+
+1. Callers. The selector L2.01725 has two direct callers, the wrappers L2.01726 and L2.02938 (R2-ENGINE-558, R2-ENGINE-2193). The wrapper L2.01726 is called from loop L2.01724 (call L2.02941) and from the programme-0 route L2.02463 (call L2.02942) (R2-ENGINE-558, R2-ENGINE-882, R2-ENGINE-1041). Dispatch L2.02456 calls the programme-0 route for each member of a group whose programme byte is 0 (R2-ENGINE-507, R2-ENGINE-882); the other programmes read call the planners directly (R2-ENGINE-882).
+2. Server image. Each of seven RU routines (loop, both wrappers, selector, flee body, programme-0 route, group pass) has exactly one match in `a2server.exe` by its first 20 to 40 masked instructions (masked: hexadecimal literals of 0x10000 or more replaced; table `derived.tsv`, twin section), every match at the RU address plus 0x31e90. The reference scan (raw E8 and E9 rel32 in executable sections and four-byte occurrences in every section; conditional jumps not covered) gives: loop 0 rows; wrapper L2.12001 2 rows (L2.12002 and L2.12003); wrapper L2.12004 1 row; selector L2.12005 2 rows; flee body L2.12006 2 rows (L2.12007 in the selector, L2.12008 in the member routine); programme-0 route 1 row; group pass 1 row (L2.12009). Each server call site equals the RU site plus 0x31e90 (L2.02941, L2.02942, L2.02943, L2.02939, L2.02940, L2.07716, L2.07715). So the server has the same call sites as RU for the forms scanned, and no direct reference to its loop in those forms. The twin comparison covers the masked prefix, not the whole body.
+3. Gate. The server tick (window L2.12000, 200 instructions from the window start, ends before its return, so the list is the window's) reads the low four bits of `[object+4]` (`and eax, 0xf`, L2.12010), compares them with 6 (`cmp eax, 6` at L2.12011, `jne L2.12012` at L2.12013) and calls the group pass at L2.12009; a second compare with 0xa (L2.12014) guards other calls (RU compares 12). RU: R2-ENGINE-778, R2-ENGINE-1016 and R2-ENGINE-1981 read the same gate with 6, the increment of +4 by L2.04406 once per tick call and the actor step on every tick through L2.08447 (R2-ENGINE-1982, R2-ENGINE-2193). The group tick runs a group's route only when session +0xbbe8 is nonzero or the programme record byte +0x45 is nonzero (R2-ENGINE-507).
+4. Cadence for one unit. A member of an active programme-0 group reaches the selector once per group pass, that is once per 16 counts of session +4, after the group's script tick. The actor step runs on every count. The loop L2.01724, which would run the selector for every unit of the list at machine +0xa50 and add 2 to +0xa4c (R2-ENGINE-1988), has no direct reference found in RU (two scans, R2-ENGINE-1017, R2-ENGINE-1988; six forms including conditional jumps, R2-ENGINE-1124) or in the server (E8 and E9 rel32 and four-byte occurrences only; this claim), and the EN twin had 0 entries in one counted launch (R2-ENGINE-1072); its caller is not found, and nothing read shows that it runs.
+5. The interval. The interval is the immediate 6 against the low four bits of the session counter, with the immediate 0xf; no per-unit timer, cooldown or "next think" field is read in the selector, the wrappers, the programme-0 route or the group dispatch (R2-ENGINE-882, R2-ENGINE-558, this claim's window). Stores to session +4 other than the increment L2.04406 were not censused; so what resets the counter (a load, a mission start) is Unknown.
+6. Flee. The flee body L2.02449 is reached from the selector's cell for order 0x16 (R2-ENGINE-555, R2-ENGINE-1419) and from the member routine's post-step at L2.07715 once per group pass per member, after the flee test (R2-ENGINE-1419). A member of a group whose programme is not 0 never reaches the selector's cell by a read route (programme 3 does not call the wrapper, R2-ENGINE-1991); its break-off comes through the post-step.
+7. A flee with no route, between two runs. As R2-ENGINE-2530: an empty route sets +0x98, the executor tail clears it, stores prepared +8 = 0 and calls the re-pick, order 0x16 is not rewritten, and no flight state exists. Between two group passes (16 counts) the unit therefore stands with the order 0x16, or takes the re-pick's target in range (activity 6) or looks around (computer owner) or takes activity 0 (player owner), as R2-ENGINE-504 and R2-ENGINE-2530 read; the flee is decided again at the next pass (post-step) or the next selector run.
+
+**Amends.** R2-ENGINE-2530, R2-ENGINE-1419 and R2-ENGINE-558: their Unknown on the selector's cadence is narrowed to the group pass of items 3 and 4 for members of programme-0 groups (Medium); what reaches the loop L2.01724 stays Unknown.
+
+**Confidence.** High for the server twin counts, the reference counts and the tick window instructions, and for the direct references of the named population. Medium that the selector has no other caller and that the loop has no other reference: register and computed calls and jump tables are outside every scan (R2-ENGINE-1124, R2-ENGINE-1017; R2-ENGINE-1940 grades the tick the same way). Medium for the composition: the cadence rests on R2-ENGINE-507 and R2-ENGINE-882 for the routes read, on a census of direct call forms and four-byte occurrences (a computed or register call is outside it), and on masked-prefix identity of the server routines. Unknown for the caller of the loop L2.01724, for stores of session +4 other than the increment and for the time one count takes (R2-ENGINE-778, Medium).
+
+**Unknown.** Whether the loop L2.01724 ever runs, and what resets session +4. Run: RU original, mission with a programme-0 group, breakpoint counters on L2.01724, L2.01726 and L2.02942 logged against session +4 over 64 counts, and a write watch on session +4. A second run: a unit given order 0x16 in a closed pocket with a hostile in range; log order and activity at each count for 32 counts.
+
+**Builds on.** R2-ENGINE-504, R2-ENGINE-507, R2-ENGINE-555, R2-ENGINE-558, R2-ENGINE-778, R2-ENGINE-882, R2-ENGINE-1016, R2-ENGINE-1017, R2-ENGINE-1041, R2-ENGINE-1072, R2-ENGINE-1124, R2-ENGINE-1419, R2-ENGINE-1940, R2-ENGINE-1981, R2-ENGINE-1982, R2-ENGINE-1988, R2-ENGINE-1991, R2-ENGINE-2193, R2-ENGINE-2530.
+
+**Evidence.** [EXP-2246](../experiments/EXP-2246-rom2-open-unknowns/EXP-2246.md) question 1; passes 1, 2 and 4.
+
+### R2-ENGINE-2591
+
+RU `allods2.exe`. Windows of this experiment: `experiments/EXP-2246-rom2-open-unknowns/evidence/native/05-ru/code-L2.02550.txt` (Building constructor), `code-L2.02844.txt` (the Group method for explicit attack choice). Older listing lines read again, no new window: `experiments/EXP-2216-rom2-targeting/evidence/native/pass2/listings/ru-target-apply-L2.00034.txt` (L2.12015 to L2.12016). The question is the route of an attack order on a Building by a unit with the mage bit and a weapon Spell.
+
+1. Order admission. The Group method RU L2.02844 (explicit attack choice, called from the script action switch; R2-ENGINE-1113, R2-ENGINE-1123, which also read its order-3 setter and L2.02636 branch on the scorer's 0xffffff) takes each unit of the group and its second argument (the target operand; its source and the script route are not read here), scores them with L2.00057 and calls the order-3 setter L2.02812 with unit and that operand when the score is not 0xffffff, else L2.02636 (`cmp eax, 0xffffff`, `je L2.12017` at L2.12018 and L2.12019). The scorer returns 0xffffff for preference byte 0 of the candidate's virtual kind (R2-ENGINE-1495); the preference table contents and the virtual kind of a Building are unread, so whether a Building target is admitted is Unknown; whether a player click reaches this method is not read. The AI route L2.02424 scores the enemy list at session +0xa68 with the same body (R2-ENGINE-1497); whether that list holds a Building is unread.
+2. Planner and approach. The planner L2.01530 sends a target whose byte +0x4c has bit 8 to the idle planner and stores no order (R2-ENGINE-1120); a mage with a weapon Spell otherwise stores prepared 5 and approaches to the edge distance of its range (R2-ENGINE-1144, R2-ENGINE-1139). The Building constructor RU L2.02550 (this window) calls a base constructor L2.11702 and L2.01300 on this +0x4a, stores the vtable L2.02576, byte +0x40, dword +0x3c = 0 and word +0xe = 0, then calls L2.00131; it writes no operand at +0x4c, so bit 8 of a Building's +0x4c is Unknown: the base constructor L2.11702 is read in `07-ru/code-L2.11702.txt` and stores nothing at +0x4c, but its callees L2.04513, L2.11716 and L2.08443, the sub-object constructor L2.01306 (called from L2.01300 on this +0x4a, a span that includes +0x4c) and the allocation are unread. In range the unit enters state 3, the actor arm stores the Spell, the weapon and state 0xd, and calls the cast routine with the stored target and no class or state test (R2-ENGINE-2531).
+3. The apply. The point apply L2.00034 (this = the Spell, caster at +8, target at +0xc): for a caster with +0x68 nonzero (a weapon) the power P is the word +0x42 of the weapon's effect object returned by L2.00051, clamped to 0..255 (`cmp [caster+0x68], 0` at L2.12020, `movsx eax, word [edx+0x42]` at L2.12021, clamps at L2.00049..L2.00050), and L2.00045 fills the Spell's base B (+0xe) and spread S (+0xf) from it (R2-ENGINE-393, R2-ENGINE-020). The target's slot +0x2c is called at L2.12022; a zero result jumps to L2.03862 (`test eax, eax`, `je L2.03862` at L2.12023) and skips the test of target byte +0x4c bit 8 (L2.06244..R2.0133). A Building has slot +0x2c false (R2-ENGINE-1531), so for a Building the apply continues to L2.03862 whatever its bit 8. At L2.03862 the apply builds the 0x60-byte damage object (L2.02071) when B + S is above 0 and the Spell id byte is neither 0x18 nor 0x1a (`jle L2.03861` at L2.03863, `cmp ecx, 0x18` at L2.09198, `cmp eax, 0x1a` at L2.09199); otherwise it builds none (R2-ENGINE-452).
+4. Delivery and hit points. A single-target Spell wraps the damage object in the single-target object L2.02072 or the projectile L2.02075 (R2-ENGINE-452). The step RU L2.08110 calls the payload slot +0x3c for a target whose slot +0x2c is false and slot +0x34 true (Building, Pointer), without the owner test that applies to units (R2-ENGINE-1550, R2-ENGINE-2233). The damage object L2.01702 takes the structure arm for such a target and calls L2.01703, which returns max(B + U[0,S] - 5, 0) when the target's signed word +0x44 is nonzero and S is above 0, and 0 when S is 0; the object subtracts the result from word +0x42 and clamps at 0 (R2-ENGINE-393, R2-ENGINE-1531, R2-ENGINE-1563). That result carries no resistance and no hit roll, and the Sphere or damage kind does not enter it. A result not below +0x42 removes the Building's casters (R2-ENGINE-1563).
+5. Spells without damage. A Spell with B + S = 0 (or id 0x18 or 0x1a) builds no damage object; Stone Curse and other effect arms attach an effect to a Building as to a unit, and the attach writes at offsets past the Building's 0x6c-byte allocation (R2-ENGINE-1550).
+
+**Amends.** R2-ENGINE-2531: its note that the apply head tests target +0x4c bit 8 is narrowed to targets whose slot +0x2c is nonzero; a Building skips the test (High, listing lines named above). R2-ENGINE-2531's Unknown on building damage is answered for the damage-object route of item 4 (Medium).
+
+**Confidence.** High for the apply instructions named, for the skip of the target bit-8 test for a Building, and for the Building constructor's stores. Medium for the damage formula and the absence of resistance (items 3 and 4), as a composition: the single-target and projectile delivery and the structure arm are read in separate claims (R2-ENGINE-452, R2-ENGINE-1531, R2-ENGINE-393; the first and last are RU only) and the Spell's B and S for each row come from the cached fill, not re-read here. Unknown for item 1 (preference table, virtual kind of a Building) and for bit 8 of a Building's +0x4c (item 2), so whether a player or the AI can give this order to a Building at all is Unknown; item 4 holds for a Building that is the stored target.
+
+**Unknown.** Whether the order is admitted and whether the planner accepts the Building. Run: RU original, a player mage with a staff whose Spell is a damage Spell (a weapon with an enchantment Spell, for example the damage rows of R2-ENGINE-452) ordered to attack a tower from the click; record the scorer return at L2.12018, the planner branch at the bit-8 test, mana (none), the tower's word +0x42 before and after, and the number of blows to the tower's death against B + U[0,S] - 5.
+
+**Builds on.** R2-ENGINE-020, R2-ENGINE-393, R2-ENGINE-452, R2-ENGINE-1113, R2-ENGINE-1120, R2-ENGINE-1123, R2-ENGINE-1139, R2-ENGINE-1144, R2-ENGINE-1495, R2-ENGINE-1497, R2-ENGINE-1531, R2-ENGINE-1550, R2-ENGINE-1563, R2-ENGINE-2233, R2-ENGINE-2531.
+
+**Evidence.** [EXP-2246](../experiments/EXP-2246-rom2-open-unknowns/EXP-2246.md) question 2; pass 5.
+
+### R2-ENGINE-2592
+
+RU `allods2.exe`; the EN stat reader is R2-ENGINE-2532. Windows of this experiment under `experiments/EXP-2246-rom2-open-unknowns/evidence/native/`: `06-ru/code-L2.06379.txt` (resolver magic part and kind dispatch), `06-ru/code-L2.01273.txt` (Unit constructor), `07-ru/strings.tsv`, `07-ru/code-L2.11999.txt`, `07-ru/code-L2.06328.txt`, `05-ru/code-L2.04516.txt`, `05-ru/code-L2.05835.txt`, `08-ru/code-L2.01297.txt`, `09-ru/code-L2.04511.txt` (blow block constructors).
+
+1. Reader. The Units row reader stores no attack byte and no flag for attackKind 4 or above (R2-ENGINE-483 for RU, High; R2-ENGINE-2532 for EN): min, max and kind are read and dropped. The blow block lies in the unit at +0xa6 (the unit constructor calls L2.01297 on this + 0xa6 at L2.12024..L2.12025, and R2-ENGINE-483 maps unit +0xb4, +0xb5, +0xb7 to +0xbb to block +0xe, +0xf, +0x11 to +0x15).
+2. Zero start. L2.01297 calls L2.04511, which stores 0 into six words from block +2, word +0 and bytes +0xe, +0xf, +0x10, +0x11, +0x12, +0x13, +0x14, +0x15. The defaults routine stores none of +0xb4 to +0xbb (R2-ENGINE-2532 for EN). So after construction every blow part and the magic kind byte are 0; a kind 4 or above row leaves them 0 unless another writer stores them (no direct writer of +0xbb was found in EN, R2-ENGINE-2532; the 50 rows of +0xb4 are unclassified).
+3. The blow. With first pair 0, second pair 0 and magic part 0, the resolver sums to 0 and returns 0 (R2-ENGINE-1148, R2-ENGINE-1152): the blow carries no damage kind or school and no resistance of +0xc4..+0xcc is read for it. The row's min and max never reach a blow.
+4. The default arm. The magic part reads block byte +0x15 (`mov al, [edx+0x15]` at L2.12026), subtracts 1, and `cmp [ebp-0x44], 4` / `ja L2.12027` (L2.12028, L2.12029) sends 0 (as 0xffffffff) and 6 or above to the default arm; 1 to 5 reach the five resistance arms through the table at L2.01701 (`jmp [edx*4 + L2.01701]` at L2.12030). The default arm pushes the string at L2.12031 (25 characters, an unknown-damage-type diagnostic string; its text is not copied here, see `07-ru/strings.tsv`), builds a string object with L2.04516, calls L2.05835 and continues at L2.12032, where a positive magic value `[ebp-0x1c]` is added to the running total `[ebp-0x28]` (`add ecx, [ebp-0x1c]` at L2.12033, store at L2.12034): no cut of any resistance. L2.05835 destroys the string when application field +0x63c is not 3, and calls L2.11999 when it equals 3 (`cmp dword [eax+0x63c], 3` at L2.12035; L2.11999 tests the same field at L2.12036; the window of L2.11999 ends inside the routine and its body is not interpreted; R2-ENGINE-1129 reads +0x63c = 3 and = 2 in L2.01223). In the other mode the default arm returns to L2.12037 and then to L2.12032 with the string destroyed. What L2.11999 does in mode 3 (message, abort or return) is Unknown.
+5. Which rows. The default arm is reached by a blow whose kind byte is 0 or 6 or above and whose magic part is read first (the part at [ebp-0x1c] is added only when positive, so a zero part adds nothing). A creature row of kind 4 or above stores no magic part and no kind byte (item 1), so its blow is item 3. What would store a kind byte of 0 with a positive part, or 6 or above, is not read.
+
+**Amends.** R2-ENGINE-1152: the Unknown default arm L2.04516 and L2.05835 is read in RU (items 4 and 5; the window of L2.04516 is committed, not interpreted). R2-ENGINE-2532 item 4: the blow bytes are zero at construction (item 2), not "unread".
+
+**Confidence.** High for items 1, 2 and 4 in RU (listing lines named). Medium for items 3 and 5: they depend on the absence of other writers of +0xb4 to +0xbb (census partial in EN, none in RU), on the identity of L2.04516 as a string constructor and of L2.11999 as diagnostic output (bodies not interpreted), and on RU only; the EN resolver's default arm is unread (R2-ENGINE-1152 reads its switch cells at L2.06400).
+
+**Unknown.** The EN constructor and default arm, other writers of the blow block, the body of L2.11999 in mode 3, and the meaning of application field +0x63c (R2-ENGINE-1129 reads it elsewhere). Run: EN original, a Units row copy with attackKind 4, min 10, max 20, placed and made to strike a unit with known health; compare the health loss with kind 3 and with -1 (expected 0 against the nonzero loss).
+
+**Builds on.** R2-ASSET-343, R2-ENGINE-483, R2-ENGINE-777, R2-ENGINE-1129, R2-ENGINE-1148, R2-ENGINE-1149, R2-ENGINE-1152, R2-ENGINE-2532.
+
+**Evidence.** [EXP-2246](../experiments/EXP-2246-rom2-open-unknowns/EXP-2246.md) question 3; passes 5 to 9.
+
+### R2-ENGINE-2593
+
+EN and RU `allods2.exe`, RU `a2server.exe` for the archive census only. Census table `experiments/EXP-2246-rom2-open-unknowns/evidence/derived/archives-mapreg.tsv` (generator `resfind.py`, line in `evidence/regen.sh`; 3 member rows over 2 roots and every `.res` archive of each).
+
+1. Source candidates. Every `.res` archive of `rom2-en` and `rom2-ru` was walked with the `&YA1` grammar. The member `data/map.reg` exists in `world.res` of EN and of RU and in `world_srv.res` of RU: three rows, 1020 bytes each, one SHA-256 in all three (`c58d03d757a4b9fb8cba3c2f87a1dad68177c0be3d3ade156b39ae217f0d261b`). Population: the `.res` archives at the top level of `rom2-en` and `rom2-ru` (`resfind.py` does not recurse); no other archive of either root holds a member of that name, and `patch.res` holds one member, `patch.txt`. No loose-file listing is committed (one unrecorded listing of both roots found no file of that name); so loose files and subdirectories are outside the census, and the claim is that no archive among those searched holds a different value.
+2. Reader and selector. The terrain constructor asks ten values `Terrain/Cost*` through the getter with code defaults and stores them as bytes `+0x54147..+0x54150` in the order Land, Grass, Flowers, Sand, Cracked, Stones, Savanna, Mountain, Water, Road (R2-ENGINE-1472); the tile classifier indexes the table by the terrain class of the cell and blends two classes by weight (R2-ENGINE-1665); the route search adds the resulting byte (R2-ENGINE-1804).
+3. Cost per type. With the file record found: Land 8, Grass 8, Flowers 8, Sand 14, Cracked 6, Stones 12, Savanna 8, Mountain 16, Water 8, Road 6 (R2-ASSET-383, equal to the member of item 1). Without it, the code defaults: 8, 8, 9, 14, 6, 12, 11, 16, 8, 6. Eight types are the same either way; Flowers and Savanna differ.
+4. Which applies. The path `World\Data\map.reg` is the only name asked (R2-ENGINE-1472) and the only archive entry of that name is the one of item 1, so if the opener's lookup reaches the entry (R2-ENGINE-2536 item 3: the opener looks the normalized path up in a table object), the file values apply and no archive order matters, because all three entries are equal. Whether a 16-character key such as `DynamicRefreshRate` matches its 15-character stored form is not read; that does not touch the cost keys, whose names are 8 to 12 characters (`CostFlowers`, `CostSavanna`).
+
+**Amends.** R2-ENGINE-2536 item 4 and its Unknown: the archive population is censused (item 1); the mount order of R2-ENGINE-921 (precedence Unknown) does not matter for this entry among those archives, because the three entries are equal; R2-ENGINE-870 (archive first, disk after a miss) leaves a loose disk file outside this census.
+
+**Confidence.** High for the census and the two value sets. Medium that the file values (Flowers 8, Savanna 8) are the ones in use: the table object's lookup and the file load are not interpreted. a2server's own terrain constructor is not read, so the mission server's table is Unknown; its archive `world_srv.res` holds the same entry.
+
+**Unknown.** Whether the mission uses 8 or 9 for Flowers and 8 or 11 for Savanna. Run: RU original, a mission with a long Flowers strip and a long Savanna strip; time a single unit across each at the same speed and compare with the 8 per step of Land.
+
+**Builds on.** R2-ASSET-383, R2-ENGINE-870, R2-ENGINE-921, R2-ENGINE-1472, R2-ENGINE-1665, R2-ENGINE-1804, R2-ENGINE-2536.
+
+**Evidence.** [EXP-2246](../experiments/EXP-2246-rom2-open-unknowns/EXP-2246.md) question 4; census table above.
 ## ROM2 inn visit and shop shelves (EXP-2245)
 
 | ID | Claim | Confidence | Status | Evidence |
