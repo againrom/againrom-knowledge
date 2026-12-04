@@ -203,7 +203,29 @@ An Outpost's countdown is gated by the Group record in its owner list whose key
 equals the Outpost's `+0x80`; that the Outpost's `+0x14` is the owning Player is
 read for actors, not for the Outpost, and whether a LOAD restores that Group is
 Unknown. AI-449's map-admission clause is superseded; this paragraph uses none of it.
-— SAV-1410, AI-449
+In one stepper call the Outpost's slot `+0x14` runs at old phase 12 of the 16
+sub-ticks, after the actors' pass and before that call's per-sub-tick pass; its
+compares are 32-bit and the member count and old `+0x88` are tested signed.
+The scope is the stepper `R0147`; a second routine `L19015` that calls
+the same pair and loops the per-sub-tick pass is not read as to whether it runs.
+— SAV-1410, AI-449, SAV-1427, SAV-1409
+
+On LOAD the Building container is loaded before the check binder runs; a saved
+Outpost record, if the stream holds one, is restored raw first; the binder
+appends one new Outpost per opcode-0x10003 node and its own instructions read
+no element of the container, so the two would coexist; callees of the arm are
+unread. That a LOAD route also runs the session start `R0512` is not read
+for routes other than the Load click. The
+binder's Outpost has `+0x88` of `0x78` when the node's group has members and an
+unwritten value otherwise. The container is the list the phase-12 walker
+visits, up to later stores into `server+0x68` that were not excluded.
+— SAV-1428, SAV-1410, SAV-1429, SAV-1430
+
+Eleven stores write an Outpost's `+0x80`, `+0x84`, `+0x88` and `+0x8c`: the
+constructor helper, the entry setter, the countdown, the multiplayer builder and
+the check binder. Four further stores in the zones belong to other routines by the nearest call
+target. No path from an attack, a capture, an owner change or a script instant
+to them was read; the stores outside four zones are not classified (Medium). — SAV-1431
 
 Spell-choice and cast-entry reads: AI-922, AI-923, AI-924, AI-925, AI-926, AI-927.
 

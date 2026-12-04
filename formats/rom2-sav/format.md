@@ -1091,7 +1091,7 @@ is live with class 0x21..0x3f. A victim of class 0x21..0x3f adds 1 to the
 killer's owner `+0xa4c`; any other adds 1 to `+0xa48`; after either, the
 `+0x44` byte of the victim's identity gains 1. A unit method (vtable
 `L2.04420`, slot `+0x9c`; no direct call in EN `.text`, and 11 of 13
-`call [reg + 0x9c]` sites unread) also adds 1 to `+0xa48`. The unit death adds
+`call [reg + 0x9c]` sites unread; in RU the same method is slot +0x64 of table `L2.02314`, R2-ENGINE-2461) also adds 1 to `+0xa48`. The unit death adds
 1 to `+0xa54` when the dying unit is the owner's hero. A character-file load
 copies 0xa00 bytes to `+0x44` and sets `+0xa48`; LOAD restores both; the
 constructor stores 0. — R2-ENGINE-772
@@ -2223,6 +2223,18 @@ EN LOAD calls L2.08622 (one call to unread L2.11226; R2-SESSION-503 calls it the
 
 RU Pointer +0x6c: both constructors store -1 (L2.11227, L2.11228), the type-4 builder stores a count of list entries with +0x40 below 0x10002 (L2.11229), and the archive reads the dword on LOAD (R2-ENGINE-2396; High / Medium / Unknown). Unknown: the action and +0x6c of a type-4 pointer before and after an original cold load, the unidentified sweep rows and the call sites of L2.11286.
 
+RU Shop (class record L2.02584, size 0xc4): the type-4 pass builds it with L2.02545 (stores +0xc0 = 0x989680 and the helper at +0x6c, nothing in +0x70..+0xbf), the class creator L2.11456 runs the default constructor L2.11457 (also +0x70 = 0xf4240, +0x74 = 0x989680, +0x78 = +0x7c = 1, +0x80 = 0x2fffffff), and Serialize writes the Building words and +0xc0 only (R2-ENGINE-2455; High / Medium / Unknown; the map constructor's stores are R2-ENGINE-2110's reading, the Serialize list is that of the window read, and the Outpost class and the EN Serialize were not read). Unknown: the effect of the three `L2.04512` calls, and the content of +0x70..+0xbf of a map-built Shop with no matching 11b entry.
+
+Shop +0xc0: among the rows of the displacement scan classified in RU and EN, the writers are the three constructors and the setter RU L2.11458 / EN L2.11459, which has no rel32 call or data dword reference; 32 further dword store rows per root are unclassified by object. In RU a LOAD fills +0xc0 without the setter, so the helper's +0x90, set from +0xc0 at construction, keeps 0x989680; the EN Serialize was not read (R2-ENGINE-2456; High / Medium / Unknown).
+
+RU generated hero, Item +0x47 and unit allocation: the hero producer tail sets the Position bytes (8, 12 with 0x80 in +4 and +5) only when the world global is nonzero and stores no command byte or +0x6c within the window `L2.11314..L2.11460`; the object allocator chain `L2.03294` to `L2.11506` shows no fill on the two paths read; Item +0x47 has one scan row and no byte store, a LOAD arm fills it last through the archive byte reader, and 183 dword +0x44 rows are not classified by object (R2-ENGINE-2457, R2-ENGINE-2458; Medium / Unknown). The hired members and the equip route are Unknown.
+
+RU Player preference object (Player +0x34 points to a separately allocated 0x24-byte object): the constructor fills it with 0 and sets +8 = +9 = 0, +0x1f = 2, +0x20 = 0xff; the byte stores found by the pair scan are the type 0x46 selector arms (L2.06073, L2.11461, L2.11462, L2.11463), and the archive writes it; L2.05243 is a Group record routine, not a preference writer; no return-to-town writer was read (R2-ENGINE-2459; Medium / Unknown). The unit-state builder sends the unit +0x80 name when it is nonempty and mask bit 31 is set; the first update after a cold LOAD is not located (R2-ENGINE-2460; Medium / Unknown).
+
+RU REG store: 32-byte records with a 15-character name and flags at +0xc; the saver sorts the children of each flagged container by name and sets flag 0x10, the loader reads the records without checking order or counts, and lookup is a 15-character scan in file order, case-insensitive while the global `[L2.11455]+8` is zero (the other arm is unread), unless flag 0x10 holds, and then a sorted search with a byte-wise compare (R2-ENGINE-2462; Medium / Unknown).
+
+RU kill-count method `L2.02331` is slot +0x64 of the creature table `L2.02314` (the same dword that R2-ENGINE-772 and R2-ENGINE-2439 count as +0x9c); its slots +0x68 and +0x6c are empty bodies, and of 48 RU `call [reg + 0x64]` and `call [reg + 0x68]` sites 8 were read and none reaches it; 40 are unclassified (R2-ENGINE-2461; Medium / Unknown).
+
 ## Town save: catalogue rebuild, selection keys and signature check
 
 `ScenarioLoad` rebuilds the available-place list from the saved ids (R2-SESSION-033, High): an id with no catalogue
@@ -2240,9 +2252,9 @@ not read in either. Questions 1, 2, 4 to 9, 11 and 14 of the town-save survey st
 |---|---|---|
 | RU new Unit base fields, Position, movement block, +0x6c | base +4, +0x14, +0x18, +0x1c are 0; Position is built from (0, a global); no read constructor stores +0x6c, so its first value is Unknown (Medium) | R2-ENGINE-2435 |
 | RU recruit command bytes | order 0xc, command word +0 from the Position, command +0x50, +8 and +0x38 = 0, group record byte +0x20 = 3 (Medium) | R2-ENGINE-2436 |
-| RU Item and Effect constructors | the Item constructor stores no byte +0x47; the Effect constructor stores dword +0x44 = 0, which spans its +0x47; the seven call sites of the key allocator lie outside these constructors (Medium) | R2-ENGINE-2437 |
-| RU own name of a recruit | template load replaces +0x80 only for a template name starting with "Hero" (Medium); what the RU mask 0xffb carries for a recruit is Unknown, as is the first update after a cold LOAD | R2-ENGINE-2438 |
-| Call forms of vtable slot +0x9c (any class) | 13 per root, none in L2.11305..L2.11306; whether the unit method `L2.04419` / `L2.02331` is called is Unknown | R2-ENGINE-2439 |
+| RU Item and Effect constructors | the Item constructor stores no byte +0x47; the Effect constructor stores dword +0x44 = 0, which spans its +0x47; the seven call sites of the key allocator lie outside these constructors (Medium); the 183 dword +0x44 scan rows are not classified by object and the Item load arm that fills +0x47 by address is located | R2-ENGINE-2437, R2-ENGINE-2458 |
+| RU own name of a recruit | template load replaces +0x80 only for a template name starting with "Hero" (Medium); the hire creator's send passes mask -1, so bit 31 is set and the name is sent when +0x80 is nonempty; the first update after a cold LOAD is Unknown | R2-ENGINE-2438, R2-ENGINE-2460 |
+| Call forms of vtable slot +0x9c (any class) | 13 per root, none in L2.11305..L2.11306; whether the unit method `L2.04419` / `L2.02331` is called is Unknown; in RU `L2.02331` is slot +0x64 of table `L2.02314`, and none of the sites read reaches it | R2-ENGINE-2439, R2-ENGINE-2461 |
 | Place rectangle | `SetRect` on record +8 with left, top, left + argument 5, top + argument 6; the 52 constant tuples of R2-ENGINE-418 pass 0, 0 there (Medium) | R2-SESSION-595 |
 | Automatic-casting byte | three direct send sites per root; the last writer per route is Unknown | R2-SESSION-596 |
 

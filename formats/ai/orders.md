@@ -416,7 +416,7 @@ every other order that has a "walk there, then do a thing" shape.
   writes action 0 and pending 0, so the completion pass finds no row. By direct calls the command drain reaches
   `R0062`, `R0066`, `R0067` and `R0065` (through `R0131`; its callers `R0132` and `R1290` are not reached); of 33 direct call sites of six
   setter-class routines and four callers of setters 25 are reached from the drain, 2 from the AI pass only, 3 from the actor slot only and 3 from
-  no root, the last two relative to the one actor-slot entry `R0037` (`AI-371`, `AI-889`, Medium).
+  no root, the last two relative to the one actor-slot entry `R0037` (`AI-371`, `AI-889`, Medium). Of those, `R0067` writes an Outpost's `+0x84` and `+0x80` (`SAV-1431`).
 - The order word `ord+0x50` is read only by the group order 4 arm in the `+0x158` census. If reached, a
   completed pickup leaves 1, which sends that arm to the state 0xc acquire routine instead of a walk
   (`AI-372`).

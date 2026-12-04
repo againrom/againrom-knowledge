@@ -400,3 +400,5 @@ Potion Medium Mana holds mana=+30 and Potion Big Mana holds mana=+100; Potion Bi
 ## Save and restore of mission fields
 
 EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block (R2-SESSION-562, amends R2-SESSION-152; High / Medium / Unknown). Unknown: whether the client sends the preference message between LOAD and the first command.
+
+The RU Player +0x34 is a pointer to a separate 0x24-byte object; its byte stores found by the pair scan are L2.06073, L2.11461, L2.11462 and L2.11463 besides the archive, and no return-to-town writer is read (R2-ENGINE-2459, amends R2-SESSION-152; Medium / Unknown).

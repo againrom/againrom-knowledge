@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5805. Observation: 143. Static analysis: 4907. Mixed: 755.
+Claims labelled: 5818. Observation: 143. Static analysis: 4920. Mixed: 755.
 
 ## Ledger ai
 
@@ -3841,11 +3841,19 @@ Claims labelled: 5805. Observation: 143. Static analysis: 4907. Mixed: 755.
 | R2-ENGINE-1878 | static analysis | ● active |
 | R2-ENGINE-1879 | static analysis | ● active |
 | R2-ENGINE-1880 | static analysis | ● active (amended) |
+| R2-ENGINE-2455 | static analysis | ● active (amended) |
+| R2-ENGINE-2456 | static analysis | ● active |
+| R2-ENGINE-2457 | static analysis | ● active |
+| R2-ENGINE-2458 | static analysis | ● active |
+| R2-ENGINE-2459 | static analysis | ● active |
+| R2-ENGINE-2460 | static analysis | ● active |
+| R2-ENGINE-2461 | static analysis | ● active |
+| R2-ENGINE-2462 | static analysis | ● active |
 | R2-ENGINE-2435 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-2436 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-2437 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-2438 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-2439 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-2437 | static analysis | ● active (amended, branch candidate) |
+| R2-ENGINE-2438 | static analysis | ● active (amended, branch candidate) |
+| R2-ENGINE-2439 | static analysis | ● active (amended, branch candidate) |
 
 ## Ledger rom2-session
 
@@ -3871,7 +3879,7 @@ Claims labelled: 5805. Observation: 143. Static analysis: 4907. Mixed: 755.
 | R2-SESSION-018 | static analysis | ✔ promoted |
 | R2-SESSION-019 | static analysis | ✔ promoted (amended) |
 | R2-SESSION-020 | static analysis | ✔ promoted (amended, branch candidate) |
-| R2-SESSION-021 | static analysis | ✔ promoted |
+| R2-SESSION-021 | static analysis | ✔ promoted (amended) |
 | R2-SESSION-022 | static analysis | ✔ promoted (amended, branch candidate) |
 | R2-SESSION-023 | static analysis | ● active (partially retracted) |
 | R2-SESSION-031 | static analysis | ● active (branch candidate) |
@@ -4669,7 +4677,7 @@ Claims labelled: 5805. Observation: 143. Static analysis: 4907. Mixed: 755.
 | SAV-1370 | static analysis | ✔ promoted |
 | SAV-1371 | static analysis | ✔ promoted |
 | SAV-1372 | mixed | ✔ promoted |
-| SAV-1373 | static analysis | ✔ promoted |
+| SAV-1373 | static analysis | ✔ promoted (amended) |
 | SAV-1374 | mixed | ✔ promoted |
 | SAV-1376 | static analysis | ✔ promoted |
 | SAV-1377 | mixed | ✔ promoted |
@@ -4691,8 +4699,13 @@ Claims labelled: 5805. Observation: 143. Static analysis: 4907. Mixed: 755.
 | SAV-1398 | static analysis | ✔ promoted (branch candidate) |
 | SAV-1406 | static analysis | ✔ promoted (branch candidate) |
 | SAV-1421 | static analysis | ● active |
-| SAV-1409 | static analysis | ● active |
-| SAV-1410 | static analysis | ● active |
+| SAV-1427 | static analysis | ● active (amended) |
+| SAV-1428 | static analysis | ● active (amended) |
+| SAV-1429 | static analysis | ● active |
+| SAV-1430 | static analysis | ● active |
+| SAV-1431 | static analysis | ● active |
+| SAV-1409 | static analysis | ● active (amended) |
+| SAV-1410 | static analysis | ● active (amended) |
 | SAV-1411 | static analysis | ● active |
 
 ## Ledger session

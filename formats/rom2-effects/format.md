@@ -460,3 +460,9 @@ Outpost slot 1 makes two direct calls in EN and RU, a destructor shape, and no d
 RU Pointer +0x6c: both constructors store -1 (L2.11227, L2.11228), the type-4 builder stores a count of list entries with +0x40 below 0x10002 (L2.11229), and the archive reads the dword on LOAD (R2-ENGINE-2396; High / Medium / Unknown). Unknown: the action and +0x6c of a type-4 pointer before and after an original cold load, the unidentified sweep rows and the call sites of L2.11286.
 
 EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block (R2-SESSION-562; High / Medium / Unknown). Unknown: whether the client sends the preference message between LOAD and the first command.
+
+RU Shop class words (class creator, two constructors, Serialize, the +0xc0 setter and its absent references): R2-ENGINE-2455 and R2-ENGINE-2456, read at High / Medium / Unknown; they bear on this page only through the Shop and Building classes it names.
+
+RU second-game save reads of the hero producer, Item +0x47, preference block, unit-state name, kill-count slot and REG leaves: R2-ENGINE-2457, R2-ENGINE-2458, R2-ENGINE-2459, R2-ENGINE-2460, R2-ENGINE-2461 and R2-ENGINE-2462, read at Medium / Unknown; they bear on this page only through the Unit, Item, Player and creature classes it names.
+
+The RU kill route R2-ENGINE-1158 is one of 48 RU `call [reg + 0x64]` and `call [reg + 0x68]` sites; the 5 sites at +0x5c4 or +0x370 receivers are read as interface calls, not Unit methods, and 40 sites stay unclassified (R2-ENGINE-2461; Medium / Unknown).

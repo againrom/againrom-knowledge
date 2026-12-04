@@ -1259,3 +1259,5 @@ Type-11a population: 376 entries on 12 of 13 EN root maps and 477 on 29 of 37 RU
 ## Save and restore of mission fields
 
 RU archive load of [Session+0x7c]+0x10 clears the list, reads a count and appends at the tail each object read with class record L2.11225; that record has no data reference, so no other class names it as base (R2-ENGINE-2394, amends R2-ENGINE-1011; High / Medium / Unknown). Unknown: the map-stage append in play, a list pointer held in a local, and the count and objects of the list after an original load.
+
+The RU `call [reg + 0x64]` and `call [reg + 0x68]` sites near the kill route R2-ENGINE-1158 number 27 and 21; 8 lie in the unit range and 5 sites at +0x5c4 or +0x370 receivers are read as interface calls, not Unit methods (R2-ENGINE-2461, amends R2-ENGINE-1158; Medium / Unknown).

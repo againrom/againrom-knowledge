@@ -317,3 +317,9 @@ EN Player preference mask [+0x34]+0x20: one store through that load in the sweep
 RU Group constructor passes the record to helper L2.00342 with 0 and 0x50 (helper unread; a fill by argument convention, Medium), then stores +8, +9, +0x20 = 0 and +0x45 = 1; EN recount R2.0097 (+0xbbe8 = 0) clears and may set +0x45 (R2-ENGINE-2393; High / Medium / Unknown). Unknown: the body of helper L2.00342, the member fields after the mission-10 map build and the values at the earliest reachable save.
 
 ROM2 Session +0xa728..+0xa8b7, +0xa48 and +0xa49: the EN sweep's byte operands are zero stores and the archive transfer; the 400-byte block's three sites (RU too) are init and the archive (R2-SESSION-560; High / Medium / Unknown). Unknown: the meaning of the fields and the base objects of the dword rows.
+
+RU Shop class words (class creator, two constructors, Serialize, the +0xc0 setter and its absent references): R2-ENGINE-2455 and R2-ENGINE-2456, read at High / Medium / Unknown; they bear on this page only through the Shop and Building classes it names.
+
+RU second-game save reads of the hero producer, Item +0x47, preference block, unit-state name, kill-count slot and REG leaves: R2-ENGINE-2457, R2-ENGINE-2458, R2-ENGINE-2459, R2-ENGINE-2460, R2-ENGINE-2461 and R2-ENGINE-2462, read at Medium / Unknown; they bear on this page only through the Unit, Item, Player and creature classes it names.
+
+The RU kill route R2-ENGINE-1158 is one of 48 RU `call [reg + 0x64]` and `call [reg + 0x68]` sites; the 5 sites at +0x5c4 or +0x370 receivers are read as interface calls, not Unit methods, and 40 sites stay unclassified (R2-ENGINE-2461; Medium / Unknown).

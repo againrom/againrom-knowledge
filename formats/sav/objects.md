@@ -73,9 +73,13 @@ seconds is not read here. — SAV-1388
 
 While `[server+0x2c]` is nonzero, the tick stepper runs the list walker after
 the actor list once per 16 sub-ticks, at old sub-tick phase 12; the walker calls
-slot `+0x14` of each element. That the walked list holds the Outposts is Medium;
-that no Outpost is on the second list walked at the same phase is Medium. The
-receivers of the other 173 slot `+0x14` call sites were not read. — SAV-1409
+slot `+0x14` of each element. The walked list is the container that the
+Outpost builders, the check binder and the `.ini` reader append to, up to later
+stores into `server+0x68` that were not excluded (Medium); that no Outpost is on
+the second list walked at the same phase is Medium. The receivers of the other
+173 slot `+0x14` call sites were not read, and the routine `L19015`, which also
+calls the same pair and loops the per-sub-tick pass, is not read as to whether
+it runs. — SAV-1409, SAV-1427, SAV-1429
 
 The countdown routine holds while the group record for the Outpost has
 members, falls by one per run otherwise (list identity Medium), builds at an old
@@ -85,6 +89,22 @@ an Outpost record in the stream; world LOAD also builds the map's Outposts
 through the binder (`SAV-1373`), and no corpus SAV holds an Outpost record
 (`SAV-1374`), so no restored `+0x88` was observed. Whether the group record
 survives a LOAD is Unknown. — SAV-1410
+
+On LOAD the check binder appends one new Outpost per opcode-`0x10003` node after
+the Building container was restored, and does not read the container. Its
+`+0x84` is the node's `+0x54`; its `+0x88` is `0x78` when the node's group has
+members and is written by no store read otherwise. A saved Outpost of the same
+node would therefore coexist with the new one, if a save holds a binder-built
+Outpost; callees of the arm are unread. That a LOAD route also runs the session
+start `R0512` is not read for routes other than the Load click. The next
+phase-12 run decrements a restored `+0x88` unless the group record has members;
+whether a record survives is Unknown. — SAV-1430, SAV-1428
+
+Eleven stores write an Outpost's `+0x80`, `+0x84`, `+0x88` and `+0x8c`: the
+constructor helper, the entry setter, the countdown, the multiplayer builder and
+the binder. No path from an attack, a capture, an owner change or a script instant to
+them was read; four further in-zone stores belong to other routines by the nearest
+call target; the stores outside four zones are not classified (Medium). — SAV-1431
 
 After a LOAD a Building's width, height, blocking mask and attach mask are its
 own saved `+0x60`, `+0x61`, `+0x64` and `+0x68`; the definition setup that

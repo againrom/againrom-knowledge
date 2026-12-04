@@ -805,3 +805,9 @@ ROM2 Session +0xa728..+0xa8b7, +0xa48 and +0xa49: the EN sweep's byte operands a
 Each pass of EN turn routine L2.00503 adds 1 to register 999 through the script tick and 1 to Session +0xa4c, with no test around either add (the tests are +0xbbe8 for the terrain recount and the group loop's end) (R2-SESSION-561; High / Medium). Unknown: whether a call form outside E8, E9 and the address as a dword reaches the second adder or divisor.
 
 EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block (R2-SESSION-562; High / Medium / Unknown). Unknown: whether the client sends the preference message between LOAD and the first command.
+
+RU Shop class words (class creator, two constructors, Serialize, the +0xc0 setter and its absent references): R2-ENGINE-2455 and R2-ENGINE-2456, read at High / Medium / Unknown; they bear on this page only through the Shop and Building classes it names.
+
+RU second-game save reads of the hero producer, Item +0x47, preference block, unit-state name, kill-count slot and REG leaves: R2-ENGINE-2457, R2-ENGINE-2458, R2-ENGINE-2459, R2-ENGINE-2460, R2-ENGINE-2461 and R2-ENGINE-2462, read at Medium / Unknown; they bear on this page only through the Unit, Item, Player and creature classes it names.
+
+The RU kill route R2-ENGINE-1158 is one of 48 RU `call [reg + 0x64]` and `call [reg + 0x68]` sites; the 5 sites at +0x5c4 or +0x370 receivers are read as interface calls, not Unit methods, and 40 sites stay unclassified (R2-ENGINE-2461; Medium / Unknown).

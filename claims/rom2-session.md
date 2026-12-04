@@ -265,7 +265,7 @@ The shared ALM record-header primitive is a three-way byte-identical match acros
 | R2-SESSION-018 | The ROM2 document serializer reproduces the ROM1 head, Player-list position, world-present byte, world-half order and 400-byte trailer; ROM2 adds one object list after the last world list. | High / Medium | ✔ promoted | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
 | R2-SESSION-019 | ROM2 session raw data is 10,374 bytes against ROM1's 4,374, and ROM2 terrain is a sparse key list over cell indices 0x807 up to 0xedee (exclusive) plus a sub-object, not the ROM1 cell table. | High / Medium | ✔ promoted (amended) | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
 | R2-SESSION-020 | The ROM2 Player body keeps ROM1's 51-byte scalar prefix widths and adds a 2,560-byte raw block, a 36-byte raw suffix and no Diary; Player grows 112 to 2,688 runtime bytes. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
-| R2-SESSION-021 | After the label ROM2 keeps the ROM1 `&YA1` store and its key names, then writes a count-prefixed pair list, the `scenario.dll` `ScenarioSave` record and nine length-prefixed blocks in place of ROM1's campaign record. | High / Unknown | ✔ promoted | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
+| R2-SESSION-021 | After the label ROM2 keeps the ROM1 `&YA1` store and its key names, then writes a count-prefixed pair list, the `scenario.dll` `ScenarioSave` record and nine length-prefixed blocks in place of ROM1's campaign record. | High / Unknown | ✔ promoted (amended) | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
 | R2-SESSION-022 | A ROM2 `.a2c` character file is a `0x04507989` magic plus six 16-byte-headed sections, scrambled with a per-section 15-bit key and a doubling checksum; both lawful files decode to end of file. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
 
 ### R2-SESSION-017
@@ -320,6 +320,8 @@ holds the client copy of Player +0x44 (Medium for the object identity). [EXP-217
 `ScenarioSave` (`scenario.dll` RVA 0x3585) writes: raw 4,096 bytes from the DLL data at VA `D2.00003`; a 4-by-4 grid of 20-byte cells (320 bytes); a `u32` count from a list; for each list node a `u32`, a `u32` and 16 raw bytes; and a `u32` index of the node equal to a DLL global (zero when none). `ScenarioLoad` (ordinal 13) is the mirror. ROM1's campaign record (`formats/sav/campaign.md`) has a different counted grammar; no ROM1 campaign routine was compared byte for byte here.
 
 **Confidence.** High for the order and widths of the store, the pair list, the nine blocks and the `ScenarioSave` record (decompiled and disassembled bodies); Unknown for every field meaning in them. The claim that the nine blocks replace ROM1's campaign record is Medium-grade inference from position.
+
+**Amended.** R2-ENGINE-2462: in RU the serializer `R2.0177` first calls `L2.11561`, which sorts the children of each parent it reaches by name (library sort `L2.03940`, comparator `L2.07161`) and sets flag 0x10; so the `&YA1` store written after the label holds those children in name order. RU, Medium.
 
 **Unknown.** What the pair list, the nine blocks and the 4,096-byte DLL block hold; which `Prj`, `Group` and `Fog` shapes ROM2 uses beyond the key names; whether the key set is equal to ROM1's (names were read, values were not).
 
@@ -1733,6 +1735,8 @@ ordinary LOAD/creation chain with distinct saved and application bytes, or
 use an owner SAV/cold-LOAD witness with different settings.
 
 **Amended.** R2-SESSION-562: EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block.
+
+**Amended.** R2-ENGINE-2459: Player +0x34 holds a pointer to a separate 0x24-byte object; the constructor `L2.01591` fills it with 0 through `L2.00342` and stores +8 = +9 = 0, +0x1f = 2, +0x20 = 0xff. The pair scan in RU finds the byte stores `L2.06073`, `L2.11461`, `L2.11462` and `L2.11463` besides the archive; no return-to-town writer is read. RU, Medium.
 
 ### R2-SESSION-153
 

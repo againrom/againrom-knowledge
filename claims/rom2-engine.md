@@ -24368,6 +24368,8 @@ settle it.
 
 **Amended.** R2-ENGINE-2439: the dword scan of `L2.04419` finds one dword, its vtable slot; the 13 rows are listed.
 
+**Amended.** R2-ENGINE-2461: in RU the method `L2.02331` is slot +0x64 of the table `L2.02314` (the same dword is +0x9c from `L2.05955`; EN `L2.11353` is +0x64 of the twin table `L2.04102`, R2-ENGINE-777, arithmetic only). The slot name +0x9c above is one reading of the same dword; none of the 13 +0x9c sites is shown to call it, and the receivers stay unread. Medium.
+
 **Amended.** R2-SESSION-517: the file dwords stored at `L2.04249..L2.04250` are E +0, +0xc, +4, +8 (High for the
 stores, Unknown for what they hold).
 
@@ -31434,6 +31436,8 @@ were not read).
 
 **Amended.** R2-ENGINE-1826 reads the resolver as a writer of +0x48 (RU): a mage's hit stores the damage kind, the Sphere value 1..5, which slot +0x68 then reads as a spell id; a spell kill credits skill 1 for Spheres 1 to 4 and skill 2 for Sphere 5.
 
+**Amended.** R2-ENGINE-2461: of the RU `call [reg + 0x64]` (27) and `call [reg + 0x68]` (21) sites, 8 lie in L2.11305..L2.11306 and 40 outside; five sites at +0x5c4 or +0x370 receivers are read as interface calls, not Unit methods (Medium), and the 40 outside stay unclassified. The +0x68 creature slot of table `L2.02314` is an empty body.
+
 **Evidence.** EXP-2156 `evidence/generated/scan/ru-slotcalls-award-slots.tsv`, `en-slotcalls-award-slots.tsv`,
 `win/ru-pred-L2.02362.lst`; EXP-2103 `out/code/listings/ru-kill.txt`; EXP-2060 `out/listings/ru-creature-award.txt`.
 
@@ -34054,6 +34058,8 @@ and R2-ENGINE-788's Unknown on configuration source/value, narrowed only.
 
 **Amended.** R2-ENGINE-2174 reads the remaining setter calls of both roots: EN Guard A `L2.07171` and `L2.07172` and
 Guard B `L2.07156` and `L2.07157` push 0; RU `L2.07170` and EN `L2.07173` push record byte +0xc.
+
+**Amended.** R2-ENGINE-2462: the RU REG leaf lookup `L2.04672` and its comparators are read: an unflagged parent is scanned in file order with a 15-character compare (case-folded while `[L2.11455]+8` = 0), a parent with flag 0x10 is searched by `L2.07162` with the byte-wise comparator `L2.07161`; the saver sorts children and sets the flag. RU, Medium.
 
 ## Guard distance bounds under the read setup
 
@@ -44588,15 +44594,295 @@ EN `allods2.exe` no `cmp` names 0xa5 (26 sites per root name it); compares throu
 (two are listed there).
 
 **Evidence.** [RU admission and flee spell](../experiments/EXP-2212-rom2-ai-seven/evidence/ru-w03-cost-orth-defend-filter-flee.txt), [callers](../experiments/EXP-2212-rom2-ai-seven/evidence/ru-w05-callto.txt).
+## ROM2 second-game save: structure classes (EXP-2241)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2455 | RU Shop: the type-4 pass builds it with L2.02545 (stores per R2-ENGINE-2110); the class creator L2.11456 runs L2.11457, which also sets +0x70..+0x80; Serialize writes +0xc0 as its only own word. | High / Medium / Unknown | ● active (amended) | [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) |
+| R2-ENGINE-2456 | RU and EN Shop +0xc0: three constructors store 0x989680; the one setter (RU L2.11458, EN L2.11459) has no rel32 call or data dword reference; the RU Serialize LOAD bypasses it (EN by analogy). | High / Medium / Unknown | ● active | [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) |
+| R2-ENGINE-2457 | RU hero producer tail L2.11314..L2.11460 sets Position (8, 12) only with a nonzero world global and stores no command byte or +0x6c; two allocator paths show no fill; +0x6c has nine mov byte rows in two Unit methods. | Medium / Unknown | ● active | [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) |
+| R2-ENGINE-2458 | RU Item +0x47: one scan row, no byte store; the LOAD arm of L2.01177 fills it last by address through reader L2.07192; the constructor stores none; buy stores owner +0x14 and +0x4c; 183 dword +0x44 rows are unclassified. | Medium / Unknown | ● active | [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) |
+| R2-ENGINE-2459 | RU Player +0x34 points to a separate 0x24-byte preference object: L2.01591 fills it with 0, sets +8, +9 = 0, +0x1f = 2, +0x20 = 0xff; byte stores L2.06073, L2.11461, L2.11462, L2.11463 and the archive follow; no return-to-town writer read. | Medium / Unknown | ● active | [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) |
+| R2-ENGINE-2460 | RU unit-state builder L2.00060 sends the name from unit +0x80 when it is nonempty and mask bit 31 is set; hero producer and hire creator pass mask -1; the first update after a cold LOAD is not located. | Medium / Unknown | ● active | [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) |
+| R2-ENGINE-2461 | RU kill-count method L2.02331 is slot +0x64 of table L2.02314 (R2-ENGINE-772, 2439 count it as +0x9c); slots +0x68, +0x6c are empty; 8 of 48 +0x64/+0x68 call sites read, none reaches it; 40 unclassified. | Medium / Unknown | ● active | [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) |
+| R2-ENGINE-2462 | RU REG store: 32-byte records, 15-character name; lookup compares 15 characters without case while [L2.11455]+8 = 0, in file order unless parent flag 0x10 holds, else a byte-wise sorted search; the saver sorts children, sets 0x10. | Medium / Unknown | ● active | [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) |
+
+### R2-ENGINE-2455
+
+RU `allods2.exe`. Shop class record `L2.02584` holds the size 0xc4, schema 1, the creator `L2.11456` (dword 3 of the pass 4 dword rows; the rows are not committed, `derived/fields-row-classes.tsv` counts them and `plans/04-ru.json` regenerates them) and the
+Building record `L2.02572` as base. The creator allocates 0xc4 (`push 0xc4`, `call L2.03294`, `L2.11464`..`L2.11465`) and calls `L2.11457`
+(`L2.11466`). The creator has one reference, the record's dword at `L2.11467` (`refs-L2.11456.txt`), so no other call form reaches it in the
+sweep. `L2.11457` has two call sites, `L2.11466` and `L2.11468` (`refs-L2.11457.txt`); the second routine is unread (its window decoded
+misaligned).
+
+Words beyond the Building's, by constructor. The map constructor column is R2-ENGINE-2110's reading of `L2.02545` (RU and EN, to `ret 8`);
+this experiment decoded no window of `L2.02545`, and its `L2.09751` store appears here only as a row of the +0xc0 scan.
+
+| Word | Map constructor `L2.02545` (R2-ENGINE-2110, not re-read) | Default constructor `L2.11457` |
+|---|---|---|
+| +0xc0 | 0x989680 (`L2.09751`) | 0x989680 (`L2.11469`) |
+| +0x6c | the 0x98 helper built by `L2.02547`, or 0 (`L2.09752`) | the same helper, or 0 (`L2.11295`) |
+| +0x70 | no store | 0xf4240 (`L2.11296`) |
+| +0x74 | no store | 0x989680 (`L2.11470`) |
+| +0x78, +0x7c | no store | 1, 1 (`L2.11471`, `L2.11472`) |
+| +0x80 | no store (the type-4 pass fills it, R2-ENGINE-512) | 0x2fffffff (`L2.11473`) |
+
+After `L2.11473` the default constructor calls `L2.04512` three times (`L2.11474`, `L2.11475`, `L2.11476`) and returns at `L2.11477`; that
+helper is unread, so the remaining words it sets are Unknown. A third constructor at `L2.11478` stores +0xc0 = 0x989680 (`L2.11479`) and a
+helper at +0x6c (`L2.11298`); no direct or data reference to it was found in the sweep.
+
+The type-4 pass fills +0x70..+0xbf only when the 11b entry matches: `cmp edx, [ecx+0x10]` at `L2.11480` and `jne L2.11481` skip the slot copy,
+and the loop test `cmp [ebp-0x2c], 4` with `jge L2.11481` at `L2.11482`..`L2.11483` ends it (`code-L2.09179.txt`). A map-built Shop with no matching
+entry therefore keeps whatever the allocation holds in +0x70..+0xbf, since its constructor stores none; whether `L2.03294` clears the block is
+unread, so that value is Unknown. A default-built Shop holds the stores of the table above.
+
+Serialize (slot 2, `L2.02551`): the Building Serialize `L2.02582`, then `R2.0017` on the archive; nonzero sends dword +0xc0 through
+`L2.00354` (`L2.11484`), zero passes the address of +0xc0 to `L2.02583` (`L2.11485`). The window shows no other Shop word. So +0xc0 is the only
+own word the file carries among the instructions of that window; +0x6c, +0x70..+0xbf and the helper are not in it (the two archive helpers and the
+Building Serialize's own virtual calls are unread). The Outpost class has no type-4 arm in R2-ENGINE-512 and its Serialize calls the Building Serialize only (R2-SESSION-502,
+R2-SESSION-563); this experiment read no Outpost body.
+
+**Confidence.** High for the stores, addresses and branch shapes listed, read in RU. Medium that a LOAD builds the Shop through this creator:
+the archive reader `L2.03455` and the class-record consumer are unread; the claim rests on the creator being the record's only reference.
+Unknown for the `L2.04512` effect, the `L2.11468` caller, the third constructor's use and the allocation's content. EN was not read for
+the default constructor or the creator. The creator and class record words rest on dword rows that are not committed in the tip (reproducible
+only by regenerating pass 4).
+
+**Unknown.** Run: RU `allods2.exe`, a town or map with a Shop, save, cold load, compare the Shop stock and price-limit fields before and after.
+
+**Amended.** R2-ENGINE-2457: the allocation question left open here (whether `L2.03294` clears the block) is read for two paths with no fill
+found; the value of +0x70..+0xbf of a map-built Shop with no matching entry stays Medium / Unknown.
+
+**Amends.** None; R2-ENGINE-2110 states the map constructor's stores and R2-ENGINE-512 the pass's. New here: the default constructor, the
+creator and the Serialize and LOAD consequence. Uses R2-ENGINE-512, R2-ENGINE-517, R2-ENGINE-521, R2-ENGINE-539, R2-ENGINE-1383,
+R2-ENGINE-2009, R2-ENGINE-2110, R2-ENGINE-2396, R2-SESSION-502, R2-SESSION-503, R2-SESSION-563.
+
+**Evidence.** [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) question 1;
+`experiments/EXP-2241-rom2-save-rest/evidence/native/01`, `04`, `05` and `02` (`code-L2.02551.txt`).
+
+### R2-ENGINE-2456
+
+RU `allods2.exe` and EN `allods2.exe`. A displacement scan for 0xc0 in executable sections lists, in the Shop range, in RU the stores
+`L2.11469`, `L2.11479`, `L2.09751` (constructors, value 0x989680), `L2.11486` (`mov [eax+0xc0], ecx`) and the reads `L2.11484` (Serialize)
+and `L2.11487`; EN lists the same shape at `L2.11488`, `L2.11489`, `L2.09754`, `L2.11490`, `L2.11491`, `L2.11492`
+(`01/01-ru/disp-c0.txt`, `01/01-en/disp-c0.txt`; the scan sees displacement forms with a base register and not `rep movs`). The store
+at `L2.11486` is in `L2.11458`, which stores its argument at +0xc0 and, when +0x6c is nonzero, calls `L2.02804` on the helper with the
+argument (`cmp [edx+0x6c], 0` `je L2.11493`; `code-L2.11458.txt`). EN `L2.11459` has the same stores and compare (`03/03-en/code-L2.11459.txt`).
+Neither `L2.11458` nor EN `L2.11459` has a rel32 call or a data dword referring to it (`refs-L2.11458.txt`, `refs-L2.11459.txt`, empty).
+
+RU `L2.02803` returns +0xc0 (read to `ret`, `code-L2.02803.txt`; EN `L2.11494` holds the read at `L2.11492`, body not decoded), and has one call, `L2.11495` in `L2.02801` (EN `L2.11496`),
+which stores the Shop at helper +0x94 and passes the result to `L2.02804`; `L2.02804` stores its argument at +0x90 (`L2.11497`). So a
+map-built or default-built Shop's helper +0x90 is the Shop's +0xc0 at helper construction, 0x989680. A LOAD that fills +0xc0 through
+Serialize does not run the setter, so the helper's +0x90 keeps the construction value. That is read in RU (R2-ENGINE-2455's Serialize window);
+the EN Serialize was not read, so the EN LOAD bypass is by analogy (Medium).
+
+The scan lists 36 dword store rows per root (`derived/scan-row-classes.tsv`). Four per root are the three constructors and the setter named above;
+the other 32 are dword +0xc0 stores through registers that this experiment did not classify by object, so among the rows classified here nothing else writes
+Shop +0xc0, and the other 32 rows are Unknown. In the forms searched (rel32 calls, data dwords), nothing calls the setter. The L2.02545 body has no window
+in this experiment (R2-ENGINE-2110 read it). R2-ENGINE-1383 names the tick that
+raises shop+8 every 180 ticks while Session+0x74 is nonzero; +0xc0 is not that word.
+
+**Confidence.** High for the listed stores, reads and the empty reference scans. Medium that nothing else changes the word (32 unclassified dword store rows per root; EN Serialize unread): a register or
+computed call, a jump into the setter and a block copy are not in the population, and the 11b stock layout (R2-ASSET-131) sets what the
+0x70.. slots mean, not +0xc0. Unknown what helper +0x90 gates, since the helper methods that read it were not searched.
+
+**Unknown.** Reads of helper +0x90: a displacement scan for 0x90 classified by receiver. Run: RU `allods2.exe`, buy from a Shop until
+its limit would bind, save, load, buy again and compare the limit.
+
+**Amends.** None. Uses R2-ENGINE-539, R2-ENGINE-1383, R2-ENGINE-2110, R2-ENGINE-2455.
+
+**Evidence.** [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) question 1;
+`experiments/EXP-2241-rom2-save-rest/evidence/native/01`, `02`, `03`, `04`.
+
+### R2-ENGINE-2457
+
+RU `allods2.exe`, linear decode and windows of `experiments/EXP-2241-rom2-save-rest/evidence/native/06`..`10`.
+
+1. Producer tail `L2.11314..L2.11460` (window `06-ru/code-L2.11314.txt`): the new unit's Position object is set only when the global `[L2.02538]`
+   is nonzero (`L2.11498`): `L2.02599` is called with this = the pointer at unit +0x10 and arguments 8, 12 and the global (`L2.11499`..`L2.11500`).
+   `L2.02599` stores byte +0 = x, byte +1 = y, word +2 = (y << 8) + x, bytes +4 and +5 = 0x80 (`L2.11501`..`L2.11502`, `07-ru/code-L2.02599.txt`); its third
+   argument is read at `L2.11503` and the rest of the routine is unread. The same Position setter is read in R2-ENGINE-789, R2-ENGINE-960 and R2-ENGINE-1698;
+   this item adds the producer's call site and the zero-global arm. With the global zero no Position store is in the tail window.
+2. The same tail stores the unit at `[arg +0x38]`, word +0x14c = 0x15 when the dword at `[ebp - 0x78] + 0x74` is zero (`L2.11504`..`L2.00167`), word +0x1a4
+   from `[arg + 0x30]`, and sends `L2.00060` with mask -1 (R2-ENGINE-2460). The window `L2.11314..L2.11460` has no store of a command word, a command byte or +0x6c; the code before `L2.11314` is R2-ENGINE-2435's. A recruit
+   differs: the hire creator `L2.00177` stores the recruit order, command word and the record bytes before its send (R2-ENGINE-2436).
+3. +0x6c: the displacement scan `06-ru/disp-6c.txt` holds 154 rows (`derived/scan-row-counts.tsv`): 117 `mov`, 35 `call`, 1 `add` and 1 `and` (`derived/scan-row-classes.tsv`); by width 143 dword, 1 word and 10 byte rows. Nine rows are
+   `mov byte` stores, one in `L2.00106` (the copy method) and eight in `L2.00028` (the tick, slot +0x18 of the tables `L2.02314`, `L2.06391`, `L2.00218`)
+   (`derived/ru-6c-byte-stores.tsv`, `derived/ru-6c-byte-store-counts.tsv`). The tenth byte-wide row, `L2.11505`, is an `add byte` row from a decode that starts inside another
+   instruction (junk decode) and is not a store of the Unit. So the nine are the byte stores among rows classified here; the dword rows and the 35 calls are not classified. R2-ENGINE-1943, R2-ENGINE-1982 and R2-ENGINE-2213 read these as the death counter,
+   set from virtual +0x74 minus 1 at the first fall and decremented later; the byte is saved by the Unit serializer (R2-ENGINE-209). No store in the
+   producer tail names +0x6c; the Unit constructors read in R2-ENGINE-2435 (item 4 there) store no +0x6c, and the constructors not read there stay unread. So whether a generated
+   hero holds allocator content in +0x6c until a later store is Unknown, not shown.
+4. Allocation: `L2.03294` calls `L2.03271`, `L2.11309`, `L2.11310` and `L2.11506` (`08-ru`, `09-ru`, `06-ru/code-L2.11310.txt`). `L2.11506` rounds the size to 16 and
+   calls the small-block routine `L2.11507` for sizes up to the global `[L2.11508]`, else `L2.11509` calls KERNEL32 `HeapAlloc` with flags 0 (slot
+   `L2.11510`, `10-ru/importnames.tsv`). Neither read path shows a fill in the instructions read (no claim that the block is not zeroed); `L2.11507` was read for 80 instructions with no fill and its
+   lower-level path `L2.11511` is unread.
+5. Hired members: the session loop `L2.01833` calls `L2.08958`, which reaches the own-cell clearer `L2.08957` (`09-ru/code-L2.01833.txt`, R2-ENGINE-1921). That this loop
+   is the town arrival path and that it places a hero or recruit is inference (Medium); no entry order was read. The hired-member +0x6c and command bytes stay Unknown.
+
+**Confidence.** Medium: linear decode and windows of one root. High for the `L2.02599` stores and the `L2.11314` tail. Unknown for the Position bytes
+of a hero built with a zero world global, for +0x6c and the command bytes before the first tick, and for the small-block path.
+
+**Unknown.** Run: RU `allods2.exe`, new game to the first town, watch Unit +0x10..+0x1b, +0x6c and the command bytes of the hero and a hired member
+from creation to the first save.
+
+**Amends.** R2-ENGINE-2455: the allocation question it leaves open ("whether L2.03294 clears the block") is read for two paths with no fill found; the content
+of +0x70..+0xbf of a map-built Shop with no matching 11b entry stays Unknown (Medium that it is allocator content). R2-ENGINE-2435: its item 4 is cited, not changed.
+Uses R2-ENGINE-789, R2-ENGINE-960, R2-ENGINE-1698, R2-ENGINE-2435, R2-ENGINE-2436, R2-ENGINE-1921, R2-ENGINE-1943, R2-ENGINE-1982, R2-ENGINE-2213, R2-ENGINE-209.
+
+**Evidence.** [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) question 2;
+`experiments/EXP-2241-rom2-save-rest/evidence/native/06`..`10` and `evidence/derived/`.
+
+### R2-ENGINE-2458
+
+RU `allods2.exe`, `experiments/EXP-2241-rom2-save-rest/evidence/native/11`, `12`.
+
+1. Item class record `L2.01163` holds size 0x58 and creator `L2.01173`; Effect record `L2.01165` holds size 0x48 and creator `L2.01758`
+   (pass 11 dword rows, not committed in the tip; `derived/fields-row-classes.tsv` counts them, `plans/11-ru.json` regenerates them). Both creators allocate with `L2.03294` and call their constructor (`L2.01750`, `L2.00089`; `11-ru/code-L2.01173.txt`, `code-L2.01758.txt`).
+2. The Item serializer `L2.01177` reads +0x44, +0x45, +0x46, +0x47 and words +0x48, +0x4a for the save arm (`L2.11512`..`L2.11513`). The load arm
+   passes the addresses of +0x45, +0x46 (`L2.07192`), +0x48, +0x4a (`L2.11514`) and last +0x47 (`L2.11515`, `L2.07192`) to the archive readers
+   (`11-ru/code-L2.01177.txt`). A load therefore writes +0x47 through a reader that takes an address; no store instruction names +0x47.
+3. Displacement scans, writes only (`derived/scan-row-counts.tsv`): +0x47 one row, `L2.11329` (an `add` with an `esi` base in the code-region range,
+   not checked against Item); +0x44 205 rows, of them 183 dword rows (98 `mov`, 83 `call`, 2 `and`), 5 word rows and 17 byte rows (`derived/scan-row-classes.tsv`, instrument `derive.sh`); +0x45 17; +0x46 19.
+   The 183 dword rows are not classified by object and the Item copy constructors were not searched, so a dword store spanning +0x44..+0x47 on an Item is not excluded; the Effect
+   constructor has one (R2-ENGINE-2437). Among the rows classified here no store reaches Item +0x47; that is not a claim about the 183.
+4. The Item constructor stores no +0x47 (R2-ENGINE-2437), and the two allocation paths read in R2-ENGINE-2457 show no fill, so an Item built by a factory outside LOAD
+   may keep allocator content in +0x47 (Medium). R2-ENGINE-404 reads the purchase at `L2.01764`: it moves the shop's own Item object into the hero bag and stores owner +0x14 and
+   +0x4c = 0; no window of the buy routine is in this experiment, so no other store in it is excluded here. The key allocator `L2.01287` has seven direct callers, none in an Item or Effect
+   constructor (R2-ENGINE-2437). Equip was not read.
+5. Runtime keys: base +4. Key registration `L2.00337`/`L2.00338` (R2-ENGINE-168) is a 35-byte buffer routine whose end is `L2.00338`; whether `L2.00338` is a
+   separate entry was not decided (`13-ru/code-L2.00337.txt`, `code-L2.00338.txt`). No Item or Effect key is assigned on purchase in the routines read.
+
+**Confidence.** Medium: scans are of one root's linear decode (blind spots: loaded-register stores through a copied pointer, bulk copies, address-passing
+calls). Unknown for equip, for the dword rows at +0x44, and for the key of a purchased or equipped Item.
+
+**Unknown.** Run: RU, buy and equip an Item, save, compare the Item record's +0x47 and key before and after; cold load and compare again.
+
+**Amends.** Narrows R2-ENGINE-2437 item 6 (the +0x47 row count and the wider +0x44..+0x46 stores, now counted and still unclassified) and locates the load arm that fills +0x47. Uses
+R2-ENGINE-210, R2-ENGINE-403, R2-ENGINE-404, R2-ENGINE-168, R2-ENGINE-2437.
+
+**Evidence.** [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) question 3;
+`experiments/EXP-2241-rom2-save-rest/evidence/native/11`, `12`, `13` and `evidence/derived/scan-row-counts.tsv`.
+
+### R2-ENGINE-2459
+
+RU `allods2.exe`, `experiments/EXP-2241-rom2-save-rest/evidence/native/13`, `14`, `15`.
+
+1. Player +0x34 holds a pointer to a separately allocated 0x24-byte object (R2-SESSION-152: the Player constructor stores the preference constructor's result at +0x34), not an inline field. The preference constructor `L2.01591` calls the fill helper `L2.00342` with value 0 and length 0x24, then
+   stores bytes +8 = 0, +9 = 0, +0x1f = 2 and +0x20 = 0xff (`13-ru/code-L2.01591.txt`). `L2.00342` is a byte and dword fill of its second argument
+   (`14-ru/code-L2.00342.txt`). The constructor has one direct call, `L2.01592`, inside the Player constructor region that starts at `R2.0080`.
+2. The serializer `R2.0175` (one direct call, `L2.11516`) transfers the 0x24 bytes (R2-SESSION-152); on a LOAD it is the writer of all 36 bytes.
+3. Pair scan of a load of displacement 0x34 followed within six instructions by a store at displacement 0..0x23 (`13-ru/pairs-34-0-23.txt`, 11 rows; each row is load address, store address): four
+   are byte stores of the preference object, by store address: `L2.06073` (selector 3 arm: +0x20; the load is `L2.11517`), `L2.11461` (setter `L2.07862`: +0x1f), `L2.11462` and `L2.11463` (the toggle `L2.11518`:
+   +0x1f = 1 or 0). The other seven are dword stores to buffers of other classes (`14-ru`, `L2.11519`, `L2.11520`, `L2.11521`, `L2.11522`, `L2.11523`, `L2.11524`
+   and `L2.11525`), not the Player block.
+4. `L2.07862` (13 instructions) has two direct calls, `L2.11526` (the selector 2 arm of the type 0x46 message) and `L2.11527` (unread); `L2.11518` and `L2.11528` have
+   no direct call (`15-ru/refs-*.txt`, one sweep of rel32 calls; indirect forms not covered). `L2.05243` is a Group record routine (it stores 0xff at +0x20 of the records of a Group list, `14-ru/code-L2.05243.txt`; R2-ENGINE-1040, R2-ENGINE-881,
+   R2-ENGINE-1894); it is not a preference writer and is not counted among them. The +0x20 selector arm is the sub-id arm read in R2-ENGINE-1499.
+5. For a new game the constructor runs first; the order of the later writers (selectors, archive) is not read. For the return to town no writer was identified in
+   the pair scan or the windows read; no window shows whether the object is rebuilt or kept, so that case is Unknown.
+
+**Confidence.** Medium: one root, one displacement pair scan (blind spots: pointer copied to another register, more than six instructions between load and
+store, stores through memory), and no run. Unknown for the return-to-town route and the caller `L2.11527`.
+
+**Unknown.** Run: RU, start a new game and save at the first town, return to the town from a mission and save again, compare Player +0x34 .. +0x57.
+
+**Amends.** R2-SESSION-152: the constructor's stores are listed from the window and the writers found by the pair scan are named. Uses R2-SESSION-152, R2-SESSION-164, R2-ENGINE-136, R2-ENGINE-881,
+R2-ENGINE-1040, R2-ENGINE-1499, R2-ENGINE-1894, R2-SESSION-562.
+
+**Evidence.** [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) question 4;
+`experiments/EXP-2241-rom2-save-rest/evidence/native/13`, `14`, `15`.
+
+### R2-ENGINE-2460
+
+RU `allods2.exe`, `experiments/EXP-2241-rom2-save-rest/evidence/native/16` (EN scans `16-en`).
+
+1. The RU unit-state sender is `L2.00060(unit, record, mask, 0xffb, ...)` (argument order from the pushes at `L2.11529`..`L2.11530`). That `L2.05434` lies inside `L2.00060` rests on
+   the nearest preceding frame prologue found by a byte search (`15-ru/frames.tsv`: `L2.05434` and `L2.05433` both give `L2.00060`) and on the EN sender named in R2-ENGINE-910
+   (not re-read); the window itself starts at `L2.05434`, so a prologue between the two is not excluded. At `L2.05434` it tests mask bit 31; if set it calls `L2.03298` on the string object at unit
+   +0x80, and when that is nonzero copies the name to message offset +0x18 + [msg +0xa] with length from `L2.11531` bounded by 0x18, advances +0xa by 0x18, and sets bit 31 in
+   message dword +0x14 (`L2.11532`..`L2.11533`, `16-ru/code-L2.05434.txt`). Otherwise it clears bit 31 of the mask (`L2.11534`..`L2.11535`). No client field is read in this window.
+2. The census of direct calls (`16-ru/callpushes-L2.00060.txt`, 66 rows): masks with bit 31 are -1 (hero producer `L2.11536`, hire creator `L2.11537`, and others),
+   `0xa31fffff`, `0xa35fffff` and `0x800000fb`; masks without it are 0x4001, 1, 2, 0x10, 0x100000, 0x400000, 0x282000, 0x2400000, L2.11538 and 0x202000. Some calls pass a register.
+3. The name value is the unit +0x80: Unit init copies the string at `L2.11304` there and the template load assigns it by the rule of R2-ENGINE-2438 item 2 (the string at `L2.11304` and the
+   row names were not read).
+
+**Confidence.** Medium for the builder window and the mask census. Unknown for which update is sent first after a cold town LOAD with companions, whether +0x80 of a loaded
+companion is nonempty (the Unit serializer's field list was not re-read for +0x80), and the client arm that consumes the name.
+
+**Unknown.** Run: RU, load a town save with both companions and log the first unit-state messages and the name fields before any action.
+
+**Amends.** R2-ENGINE-2438 item 3: the hire creator's send passes mask -1 (`L2.11537`; `0xffb` is argument 4), so bit 31 is set and the name is sent when +0x80 is nonempty; the
+statement that bit 31 is clear is withdrawn. R2-ENGINE-2436 already reads mask -1 for the hire creator's send. Uses R2-ENGINE-2436, R2-ENGINE-910, R2-ENGINE-908.
+
+**Evidence.** [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) question 5;
+`experiments/EXP-2241-rom2-save-rest/evidence/native/16`.
+
+### R2-ENGINE-2461
+
+RU `allods2.exe`, `experiments/EXP-2241-rom2-save-rest/evidence/native/17`..`20`.
+
+1. Class tables (pass 17 and 19 dword rows, not committed in the tip; `derived/fields-row-classes.tsv` counts them, `plans/17-ru.json` and `19-ru.json` regenerate them): `L2.02314` holds `L2.00028` at slot 6, `L2.02331` at dword 25 (+0x64), `L2.11539` at 26 (+0x68), `L2.11540` at 27 (+0x6c) and `L2.08162` at 28 (+0x70);
+   `L2.06391` and `L2.00218` hold `L2.00055`, `L2.02328`, `L2.02327` at 25, 26, 27. So `L2.02331` is slot +0x64 of `L2.02314` (the same dword is +0x9c from `L2.05955`, a base 14 dwords earlier). R2-ENGINE-772 and R2-ENGINE-2439 call it slot +0x9c of the EN table
+   `L2.04420` (its one dword reference, `L2.11353`); the same EN dword is +0x64 of the twin table `L2.04102` that R2-ENGINE-777 names (arithmetic only, `L2.11353` - `L2.04102` = 0x64; no EN window was read). Whether any of the 13 `+0x9c` call sites has a receiver whose table holds this method at +0x9c is not
+   read (receivers unread), so the 13 sites are not shown to be callers of it, and not shown to be other. The loaded-call scan of +0x9c (`16-ru/loadcall-9c.txt`, `16-en/loadcall-9c.txt`) has one row per root: RU `L2.11541` to `L2.11542`, EN `L2.11543` to `L2.11544`; neither was read. No loaded-call scan exists for +0x64 or +0x68.
+2. `L2.02331(X, victim, skill)` (`19-ru/code-L2.02331.txt`, returns 0xc): adds X to +0x130; when argument 2 is nonnull and `L2.02362(argument 2)` is nonzero it adds 1 to owner (+0x14) +0xa48.
+   `L2.11539` (returns 8) and `L2.11540` (returns 0xc) hold no instruction beyond the frame (`19-ru/code-L2.11539.txt`, `code-L2.11540.txt`); `L2.08162` was not read.
+3. Census of RU `call [reg + 0x64]` (27 sites) and `call [reg + 0x68]` (21 sites) (`17-ru/callctx-64.txt`, `callctx-68.txt`; `derived/ru-slot-call-sites.tsv`): 8 lie in L2.11305..L2.11306, 40 outside
+   (`derived/ru-slot-call-site-counts.tsv`). Read: `L2.06438`, `L2.11545`, `L2.10775` lie in the Human routines `L2.02328` and `L2.02327`; they call +0x64 on `this` (`L2.06438` with X from the victim's +0x1c
+   times a constant, the victim and the skill, `20-ru/code-L2.11546.txt`; the other two push a `L2.01309` result the same way), so for a Human table the target is `L2.00055`; `L2.06432` is the kill route (R2-ENGINE-1158). `L2.06433`, `L2.06424`, `L2.06425`, `L2.06426`
+   and `L2.11547` call a slot of the object at +0x5c4 or +0x370 of their frame object, push that object as an argument and compare results with constants of the form 0x8877xxxx; at `L2.11547` a 0x6c descriptor is pushed:
+   the reading is that they are interface calls, not Unit methods (Medium: the windows start at a frame prologue found by byte search and decode partly misaligned; `18-ru/code-L2.11548.txt`, `code-L2.11549.txt`, `code-L2.11550.txt`; the +0x5c4 writers are zeroing stores at `L2.11551`, `L2.11552`, `L2.11553` and two pointer stores at `L2.11554`, `L2.11555`, `18-ru/disp-5c4.txt`).
+4. No classified site reaches `L2.02331` with a creature receiver: the kill route gates the killer class to 0x21..0x3f (R2-ENGINE-1158) and the creature +0x68 and +0x6c are empty. The 40 sites outside the unit range
+   (including `L2.11556` and `L2.11557`, a forwarding wrapper with slots +0x60, +0x64, +0x68) are not classified, so the route to the creature method is Unknown.
+   The victim-classification argument is the victim pointer passed as argument 2 by the Human award call (`L2.11558` pushes the skill, `L2.11559` the victim, `L2.11560` X); the kill route supplies the victim from its own argument (R2-ENGINE-1158).
+
+**Confidence.** Medium for slot identity and the eight in-range sites; Unknown for the 40 others and for any computed or table form (linear decode, displacement form only; the +0x9c loaded-call scan has the two rows named in item 1, unread, and none exists for +0x64 or +0x68). The EN extension is arithmetic from R2-ENGINE-777 and R2-ENGINE-2439, with no EN read. The interface-call classification is Medium.
+
+**Unknown.** Run: RU, a creature of the player's side kills a monster; break on `L2.02331` and record the caller and argument 2, and owner +0xa48 before and after.
+
+**Amends.** R2-ENGINE-772 and R2-ENGINE-2439: the slot of `L2.02331` is +0x64 of `L2.02314` in RU (their +0x9c is the same dword counted from another base); their 13 sites are not shown to reach it. R2-ENGINE-1158: its unit-range sites at +0x5c4 are read as interface calls (Medium).
+Uses R2-ENGINE-480, R2-ENGINE-777, R2-ENGINE-1982, R2-ENGINE-1158, R2-ENGINE-2394, R2-ENGINE-2258.
+
+**Evidence.** [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) question 6;
+`experiments/EXP-2241-rom2-save-rest/evidence/native/16`..`20` and `evidence/derived/ru-slot-call-site-counts.tsv`.
+
+### R2-ENGINE-2462
+
+RU `allods2.exe`, `experiments/EXP-2241-rom2-save-rest/evidence/native/19`, `20`; the store loader `L2.07158` and serializer `R2.0177` are also in EXP-2239.
+
+1. Layout. The store object holds the magic dword 0x31415926 at +0, header dwords +4, +8, +0xc, +0x20, +0x30, a record array at +0x28 of 32-byte records (capacity +0x24, count +0x20) and a name pool at +0x34 (capacity +0x38, length +0x3c)
+   (`R2.0176` constructor, `R2.0177` serializer). A record holds flags at +0xc and a 16-byte name at +0x10; a parent record holds the first child index at +4 and the child count at +8.
+2. Name set `L2.07159`: copies up to 15 characters to +0x10, stores a zero after the copied characters (at index min(length + 1, 15)), sets flag 0x10000000 in +0xc when the name is longer than 15, and leaves every later name byte
+   unchanged (`19-ru/code-L2.07159.txt`). Whether the bytes after the zero are allocator content is Medium: R2-ENGINE-2457 found no fill on two allocation paths and did not read the small-block path. The serializer writes count x 32 bytes, so whatever those bytes hold is written as it is.
+3. Lookup `L2.04672(parent, name)`: null parent returns 0. When parent flag 0x10 is set and its count is nonzero it builds a temporary name record with `L2.07159` and calls the binary search `L2.07162` over the children with
+   comparator `L2.07161`, which compares the names at +0x10 with `L2.02085` (a byte-wise compare that stops at a zero; only its first 17 instructions were read, so strcmp is Medium) and returns its result. Otherwise it scans the children from the first in
+   order and calls `L2.07160(name, record name, 15)`, which compares at most 15 characters, folds `A`..`Z` to lowercase when the global at `L2.11455` +8 is zero (the other branch is unread) and stops at a zero in either string; the first child that matches is returned
+   (`19-ru/code-L2.04672.txt`, `code-L2.07160.txt`, `code-L2.07161.txt`, `code-L2.07162.txt`, `20-ru/code-L2.02085.txt`).
+4. Consequences by case, for the arm with `[L2.11455]+8` = 0 (the other arm is unread). Order: unflagged parents return the first of equal or 15-character-equal names, so entry order decides duplicates and prefix collisions; flagged parents need ascending name order or the search can miss. Length: a name over 15 characters is
+   stored cut and matches by its first 15 characters on the unflagged path; a stored 16-byte name without a zero makes the byte-wise compare continue into the next record. Padding: bytes after the zero are never compared; they are carried through load and save unchanged.
+5. Saver and loader. The serializer `R2.0177` first calls `L2.11561` on the store: for each child with (flags & 0x40000001) == 1 it recurses, then sorts that parent's children with the library sort `L2.03940`, size 0x20, comparator `L2.07161`, and sets flag 0x10 on the parent
+   (`20-ru/code-L2.11562.txt`); so every saved parent that the walk reaches holds its children in name order. The loader `L2.07158` checks the magic (R2-SESSION-578), reads the six header dwords, count x 32 record bytes, the pool length and the pool; no check of the counts, indexes, flags
+   or order is in the 110 and 73 rows of the two windows read (`derived/window-counts.tsv`; they overlap at `L2.11563`..`L2.11564`) (`19-ru/code-L2.07158.txt`, `20-ru/code-L2.11563.txt`). An added leaf is kept with its flags; a resave sorts it into place.
+
+**Confidence.** Medium: a static read of one root's REG routines; the leaf-add routines (`R2.0178`, `R2.0179`, `R2.0180`, `R2.0181`) and the sort's compare result sign were not read; the town reader `L2.02974` was not re-read in RU. The byte-wise compare `L2.02085` is Medium (first 17 instructions read). The case-insensitive claim holds only while `[L2.11455]+8` = 0; the other arm is unread. Unknown for a mismatched count and for the 16-byte name without a zero.
+
+**Unknown.** Run: EN or RU, load a copy of a town save whose REG leaves are reordered, whose last name has nonzero padding and which has one added leaf; save again and compare the leaf list.
+
+**Amends.** R2-ENGINE-1252: the comparators and sorted search it leaves unread are read; R2-SESSION-021: the serializer's first act is the sort. Uses R2-SESSION-578, R2-SESSION-577, R2-ENGINE-480, R2-ENGINE-788.
+
+**Evidence.** [EXP-2241](../experiments/EXP-2241-rom2-save-rest/EXP-2241.md) question 7;
+`experiments/EXP-2241-rom2-save-rest/evidence/native/19`, `20`.
+
 ## ROM2 town save: start bytes of party and item records (EXP-2240)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-2435 | RU new Unit: base constructor stores 0 at +4, +0x14, +0x18, +0x1c and builds Position from (0, [L2.02538]); movement block is zeroed with five set bytes; no read constructor stores Unit +0x6c; mana +0x9a = word +0x9c. | Medium | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 1 |
 | R2-ENGINE-2436 | RU hire creator L2.00177 gives a recruit order 0xc, command word +0 from its Position, command +0x50, +8 and +0x38 = 0 and byte +0x20 = 3 of the record at its new Group +0x3c before the send L2.00060. | Medium | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 1 |
-| R2-ENGINE-2437 | RU Item constructor L2.01750 stores no byte +0x47; Effect constructor L2.00089 stores dword +0x44 = 0, which spans its +0x47; both call the base constructor and neither calls the key allocator L2.01287 (7 call sites). | Medium | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 2 |
-| R2-ENGINE-2438 | RU Unit init calls the copy routine L2.00348 on +0x80 with the string at L2.11304; template load replaces it only when the template name starts with "Hero"; the hire creator window has no +0x80 operand, mask 0xffb without bit 31. | Medium | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 8 |
-| R2-ENGINE-2439 | EN and RU `allods2.exe` each hold 13 `call [reg + 0x9c]` forms in a linear decode, none in L2.11305..L2.11306; EN L2.04419 and RU L2.02331 have one .rdata dword and no rel32 reference. | Medium | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 7 |
+| R2-ENGINE-2437 | RU Item constructor L2.01750 stores no byte +0x47; Effect constructor L2.00089 stores dword +0x44 = 0, which spans its +0x47; both call the base constructor and neither calls the key allocator L2.01287 (7 call sites). | Medium | ● active (amended, branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 2 |
+| R2-ENGINE-2438 | RU Unit init calls the copy routine L2.00348 on +0x80 with the string at L2.11304; template load replaces it only when the template name starts with "Hero"; the hire creator window has no +0x80 operand, mask 0xffb without bit 31. | Medium | ● active (amended, branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 8 |
+| R2-ENGINE-2439 | EN and RU `allods2.exe` each hold 13 `call [reg + 0x9c]` forms in a linear decode, none in L2.11305..L2.11306; EN L2.04419 and RU L2.02331 have one .rdata dword and no rel32 reference. | Medium | ● active (amended, branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 7 |
 
 ### R2-ENGINE-2435
 
@@ -44700,6 +44986,8 @@ save, load and save again; compare its base 12 bytes, +4, +0x18, +0x1c and +0x47
 **Builds on.** R2-ENGINE-024, R2-ENGINE-319, R2-ENGINE-403, R2-ENGINE-414, R2-ENGINE-782, R2-ENGINE-783, R2-ENGINE-788,
 R2-ENGINE-794, R2-ENGINE-941, R2-ENGINE-953, R2-ENGINE-1169, R2-ENGINE-1205, R2-ENGINE-1795, R2-SESSION-321, R2-SESSION-273, R2-SESSION-314, R2-ENGINE-695 (not re-read). Full cards read: those the experiment page lists; for the others the sentences that name the address.
 
+**Amended.** R2-ENGINE-2458: item 6 is narrowed. The +0x47 row is one of 205 +0x44, 17 +0x45, 19 +0x46 and 1 +0x47 scan rows; of the 205, 183 are dword rows (98 `mov`, 83 `call`, 2 `and`) not classified by object, and the Item copy constructors were not searched. The Item load arm that fills +0x47 by address is located. Item 5's key allocator census stands.
+
 **Evidence.** [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 2.
 
 ### R2-ENGINE-2438
@@ -44732,6 +45020,8 @@ Run: RU, load a town save with both companions and read server +0x80 and client 
 R2-ENGINE-908, R2-ENGINE-910, R2-ENGINE-960, R2-ENGINE-962, R2-ENGINE-1208, R2-ENGINE-1795, R2-ENGINE-2258,
 R2-ENGINE-2281, R2-ENGINE-462, R2-ENGINE-1828, R2-ENGINE-2112, R2-ENGINE-1064 (not re-read). Full cards read: those the experiment page lists; for the others the sentences that name the address.
 
+**Amended.** R2-ENGINE-2460: item 3 and the headline are corrected. The hire creator's send at `L2.11537` passes mask -1 (the 0xffb is argument 4), so bit 31 is set and the name is sent when unit +0x80 is nonempty; the reading "mask 0xffb without bit 31" is withdrawn. Item 4's Unknown narrows to the first update after a cold LOAD and the client arm.
+
 **Evidence.** [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 8.
 
 ### R2-ENGINE-2439
@@ -44755,5 +45045,7 @@ addresses of its 13 rows are listed. The 13-row count is that claim's. Its navig
 hero, a recruit and a summoned creature; record the caller and argument 2.
 
 **Builds on.** R2-ENGINE-480, R2-ENGINE-535, R2-ENGINE-762, R2-ENGINE-772, R2-ENGINE-1158. Full cards read: those the experiment page lists; for the others the sentences that name the address.
+
+**Amended.** R2-ENGINE-2461: in RU the dword of `L2.02331` is slot +0x64 of the table `L2.02314`, not a +0x9c slot of a class table read; the 13 sites are not shown to reach it and their receivers stay unread. Medium.
 
 **Evidence.** [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 7.

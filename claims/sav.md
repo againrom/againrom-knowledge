@@ -18061,7 +18061,7 @@ reference removed separates it from the other resets.
 | SAV-1370 | A Building or Sack id is released when its object is destroyed and an actor id at corpse decay stage 5 or at party removal; Item, Effect and Outpost `+0x80` bits are never released. The lowest clear bit is given next. | High / Medium | ✔ promoted | [EXP-0624](../experiments/EXP-0624-runtime-ids/) |
 | SAV-1371 | World LOAD clears the bitmap to bit 0, then every Token-derived record marks its non-zero saved `+0x04` in archive order, Items and Effects included; each Sack's `CreateObject` first takes the lowest clear bit. | High / Medium | ✔ promoted | [EXP-0624](../experiments/EXP-0624-runtime-ids/) |
 | SAV-1372 | After LOAD the bitmap holds bit 0, the saved owner ids, every non-zero Item/Effect `+0x04` and each Sack constructor's bit; on 27 of the 32 files labelled original the replay leaves bits no owner carries. | High / Medium | ✔ promoted | [EXP-0624](../experiments/EXP-0624-runtime-ids/) |
-| SAV-1373 | The binder `R0067`, which world LOAD runs after the map, builds one Outpost per opcode-0x10003 check, taking a never-released bit into `+0x80` and an id into `+0x04`; no corpus file holds an Outpost record. | High / Medium | ✔ promoted | [EXP-0624](../experiments/EXP-0624-runtime-ids/) |
+| SAV-1373 | The binder `R0067`, which world LOAD runs after the map, builds one Outpost per opcode-0x10003 check, taking a never-released bit into `+0x80` and an id into `+0x04`; no corpus file holds an Outpost record. | High / Medium | ✔ promoted (amended) | [EXP-0624](../experiments/EXP-0624-runtime-ids/) |
 | SAV-1374 | In 116 distinct SAVs no id is carried by two actor, Building or Sack records; Items and Effects carry values outside that set; in one file labelled original low ids sit on Sacks, consistent with reuse of freed ids. | High | ✔ promoted | [EXP-0624](../experiments/EXP-0624-runtime-ids/) |
 
 ### SAV-1368
@@ -18249,6 +18249,8 @@ traced to a serializer.
 
 **Unknown.** Which shipped maps carry an opcode-0x10003 check; a census of the maps' check
 opcodes settles how many bits each LOAD takes before the first spawn.
+
+**Amended.** By `SAV-1430`: the binder's `+0x88` store path (`L17038`, `L17269`) and the append target are read; by `SAV-1429`: the list `R1337` appends to is the Building container (`R1590` serializes it, `SAV-1428`).
 
 ### SAV-1374
 
@@ -18820,14 +18822,112 @@ Window listing `experiments/EXP-0669-rom1-retreat-load/evidence/p1/listings/p-L0
 
 **Unknown.** A log of `+0x3c` after LOAD for one Human and one Humanoid class.
 
+## Outpost update order and the LOAD order of the Building container
+
+Evidence is a static read of the EN `rom.exe` with a capstone and pefile probe over committed listings; no process was run and the RU file was not read here. Addresses are image addresses.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1427 | In one `R0147` call, an Outpost's slot `+0x14` runs in the phase-12 step after the actors' slot `+0x14` pass and before that call's `R0193`; its compares are 32-bit: member count and old `+0x88` signed, key and phase tests equality. | High / Medium | ● active (amended) | [EXP-0670](../experiments/EXP-0670-rom1-outpost-tick/) |
+| SAV-1428 | LOAD loads the container `[[server+0x14]]` with `R1590` before the binder `R0067` runs at `L01841`; a saved Outpost would be restored first (Medium: unread callees, SAV-1337); no `+0x88` store is in the binder windows read. | High / Medium / Unknown | ● active (amended) | [EXP-0670](../experiments/EXP-0670-rom1-outpost-tick/) |
+
+### SAV-1427
+
+- `R0147` (listing `evidence/n6/listings/w-R0147.txt` of the earlier experiment, one contiguous routine) returns at `L02033` when `[this+0x2c] == 0` (`cmp`, `jne`, then `jmp L19007`). It reads the sub-tick counter `[this+4]` as a sign-restored value masked with `0xf` and compares it for equality (no signedness): `cmp eax, 6` / `jne` at `L00848` gates `R0076`; `cmp eax, 0xc` / `jne` at `L04422` gates the phase-12 group; `cmp eax, 0xf` / `jne` at `L19008` gates `R1576` and the full-tick increment. A negative counter gives a masked value at or below zero and matches none of the three.
+- Order inside the phase-12 group: `R0860` on `[L00240]` (`L04423`; its slot `+0x14` pass over actors is `SESS-TICK-006`), then `L18977` with `this = [server+0x14]` (`L18978`), which calls `L18971` on `[this]` and then `R0948` on `[this+8]` (`L18977` listing, `evidence/n4`), then `R1132` on `[L00380]` and `L19009` on `L00522`.
+- Then, every call, `R0193` (`L01863`). Per `SESS-TICK-006` it increments the sub-tick counter, drains the command queue, calls `R0426(server+0x14)` and runs slot `+0x18` over `[L00240]`. `R0426` (`evidence/n3/listings/w-R0426.txt` of the earlier experiment) walks the list at `[this+0x2c]` calling slot `+0x18`, then calls `R0641` on `[this+4]`; its own body calls no slot `+0x14` of a Building (`R0641` on `[this+4]` and the slot `+0x18` bodies are unread).
+- Because the three phase tests read `[this+4]` before `R0193` increments it and the full-tick test at `L19008` reads it after, phase 12 runs on the old counter and the full-tick increment (`L04049`) on the new one (`SESS-TICK-004`).
+- `L12568` compares in 32 bits (`evidence/n12/listings/w-L12568.txt` of the earlier experiment): the group key `cmp edx, [ecx+0x80]` / `jne` at `L19010`; the member count `test eax, eax` / `jle` at `L19011` (positive returns, signed); the old `+0x88` copied to a register at `L05120`, decremented in memory at `L19012`, then `test ecx, ecx` / `jle` at `L19013` (a positive old value returns; zero or negative builds, then stores `+0x84` into `+0x88` at `L19014`).
+
+**Confidence.** High for the order of calls in `R0147`, the phase compares and the `L12568` compares: each is one instruction pair in a committed listing. Medium that the list `L18971` walks holds the Outposts (`SAV-1409`; the builders append through `R1337` to `[[X+0x24]]`, and no store giving `X+0x24` was found in `evidence/n2` and `evidence/n3`). Actors' slot `+0x14` pass and `R0193` contents are cited from `SESS-TICK-006`, not re-read.
+
+**Unknown.** Whether the routine `L19015` (one `R0860`, `L18977` pair before a loop of `R0193` calls, `SAV-1409`) runs in play; the receivers of the other 173 slot `+0x14` call sites; the bodies `R0641` and `R0948`. Whether `[X+0x24]` is `[server+0x14]`: a breakpoint on `L12568` that records the counter at each hit settles it. Seconds per full tick are not read here (`SESS-TICK-004`).
+
+**Amends.** None. **Extends.** `SAV-1409`: the order `R0860`, `L18977` at `L04423`..`L18978` is read there; this card adds the position of `R0193` and the compares. The scope is the stepper `R0147`; the second routine `L19015` is unread as to whether it runs.
+
+**Amended.** By `SAV-1429`: the Medium on the list `L18971` walks and the Unknown on `[X+0x24]` are answered there (High for the assignment chain, Medium for later stores).
+
+### SAV-1428
+
+- The LOAD arm of the document routine (`R0414..L08876`, listing `experiments/EXP-0531-corpse-decay-save/evidence/document.txt`) tests `[[server+0x14]] == 0` (`L19016`), builds an object of `0x1c` bytes with the constructor `L14425` (`L16648`) and stores it into `[server+0x14]+0` (`L19017`). It then calls `R1590` on that container with the archive (`L16649`), builds and loads `[server+0x14]+4` with `R1122` (`L05935`), and calls the binder `R0067` with `this = server+0x44` and the map at `L01841`, then stores 1 to `[server+0x2c]` (`L19018`).
+- `L14425` has two rel32 callers, `L19019` (session start) and `L16648`; both results are stored into `[[server+0x14]]` (`evidence/n2/callers.tsv`, `L19020`). `L14425` calls the list base `L19021` (`evidence/n3/listings/w-L14425.txt`); `R1590` forwards to `R1591` on `this` (`w-R1590.txt`). The STORE arm calls `R1590` on the same container at `L19022`.
+- The binder builds an Outpost per opcode-0x10003 check (`SAV-1373`). Its stores to the new object in the windows read (`L18986..L19023` and the stretches before it) are `+0x84` (`L17026`) and `+0x80` (`L17027`); no store with displacement `0x88` is in them, and the constructor windows `L14269` and `R1336` store `+0x80` and `+0x8c` only. `+0x88` is set by `L17269` (`SAV-1388`), whose caller chain from the binder's `L17038` loops was not read.
+- `Outpost::Serialize` restores `+0x84`, `+0x88`, `+0x80`, `+0x8c` raw (`SAV-1410`); `SAV-PRODGEN-206` gives the container's generic store. No corpus save holds an Outpost record (`SAV-1374`).
+- Result for the first tick after LOAD, stated for what the code shows: a saved Outpost record, if the stream held one, would have its four dwords restored before the binder runs, and the next phase-12 run would decrement the restored `+0x88` unless the group record of that key has members (`SAV-1410`); whether a record survives the binder's `R1582` call is Unknown (`SAV-1387` names `R1582` a remove-and-delete). Whether the stream holds a binder-built Outpost, and so whether the binder's builds duplicate it or replace it, is not shown.
+
+**Confidence.** High for the LOAD arm's order of calls (one contiguous listing; a second read of `SAV-1337`) and the two constructor callers. Medium that no unread callee between `L08155` and `L01841` reorders or replaces the lists (`SAV-1337`). Medium that `[[X+0x24]]` at the builders is this container. Unknown whether any save contains an Outpost record, whether the binder duplicates a restored one, and the binder-built `+0x88`.
+
+**Unknown.** Save a map with an opcode-0x10003 check mid-countdown in the original, LOAD it, and compare the number of Outposts and each `+0x88` at the next two phase-12 runs (breakpoint on `L12568` recording `this`, `+0x80`, `+0x88`), against an identical run without the save.
+
+**Extends.** `SAV-1337`, `SAV-1371`, `SAV-DOC-053`: the call order `L16648`, `L16649`, `L01841` is read there; this card adds that `L14425` and `R1590` forward to the list base and the serializer on the same container and that the STORE arm calls `R1590` on it at `L19022`. **Amends.** None.
+
+**Amended.** By `SAV-1430`: the binder-built `+0x88` (`0x78` when the group has members, otherwise Unknown) and the binder's own Outpost are read there (whether a restored one exists beside it is conditional on a save made after a build); by `SAV-1429`: `[[X+0x24]]` at the builders is this container.
+
+## Outpost container link, LOAD binder builds and the writers of the Outpost fields
+
+Evidence is a static read of the EN `rom.exe` with a capstone and pefile probe over committed listings and census tables; no process was run and the RU file was not read here. Addresses are image addresses. `X` is `server+0x44`, the receiver the map loader and the binder get from their callers.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1429 | `R0967` stores `[server+0x14]` (`L05906`) into `[server+0x68]`, which is `X+0x24`; the multiplayer builder, the binder and the `.ini` reader append to the container that `L18977` walks. | High / Medium | ● active | [EXP-0670](../experiments/EXP-0670-rom1-outpost-tick/) |
+| SAV-1430 | The LOAD binder `R0067` appends one new Outpost per opcode-0x10003 node to the loaded container (its own instructions read no element); its `+0x88` is `0x78` when the node's group has members and is written by no store read otherwise. | High / Medium / Unknown | ● active | [EXP-0670](../experiments/EXP-0670-rom1-outpost-tick/) |
+| SAV-1431 | In four zones eleven stores write an Outpost's `+0x80`, `+0x84`, `+0x88`, `+0x8c`, in the constructor helper, setter, countdown, multiplayer builder and binder; 632 outside unclassified; no attack, capture, owner or script path was read. | High / Medium | ● active | [EXP-0670](../experiments/EXP-0670-rom1-outpost-tick/) |
+
+### SAV-1429
+
+- World constructor `R0967` (listing `experiments/EXP-0550-order-machine-callees/evidence/listings/h15-R0967.txt`): `mov [eax+0x14], L05906` at `L05907`; `add ecx, 0x44` and `call L19024` at `L19025..L18966`; then `mov eax, [edx+0x14]` at `L19026` and `mov [ecx+0x68], eax` at `L19027`. `L05906` is the static four-field object whose `+0` is the container that `R1590` serializes (`SAV-657` names the field Building from an inherited label, Medium; `SAV-DOC-053` gives the serializer call on `[[this+0x14]]`); the image holds three dword references to it, `L19028`, `L19029`, `L19030` (`evidence/n8/dwordrefs.tsv`). `X+0x24` is `server+0x68`.
+- Receiver chain of the multiplayer builder: `L07820` adds `0x44` to the server pointer and `L07873` calls the map loader `R0128` (`experiments/EXP-0668-rom1-save-structures/evidence/n14/listings/w-R0512.txt`); the loader keeps its receiver in `[ebp-0x84]` (`L19031`, `evidence/n2/listings/w-R0128.txt`) and passes it to `R1603` at `L19032..L17598` and to the binder at `L19033..L00959` (`evidence/n9/listings/w-L19034-multi.txt`); `R1603` passes its receiver to `R0431` (`L19035..L19036`, `evidence/n1/listings/w-R1603-multi.txt`), which keeps it in `[ebp-0x54]` (`L19037`) and appends at `L19038..L17017` through `[[X+0x24]]` (`experiments/EXP-0668-rom1-save-structures/evidence/n8/listings/w-L19039-multi.txt`). Each of `R0128`, `R1603`, `R0431` has one rel32 caller and no dword reference (`evidence/n8`).
+- Binder: the document LOAD arm adds `0x44` at `L19040` and calls `R0067` (`L01841`); the binder stores its receiver in `[ebp-0x2b0]` (`L19041`, `evidence/n10/listings/w-R0067-multi.txt`) and appends at `L19042..L17016` through `[[X+0x24]]`.
+- `.ini` reader `R0474` (called once, at `L19043`): `mov edx, [L00285]`, `mov eax, [edx+0x14]`, `mov ecx, [eax]`, `call R1337` at `L19044..L17018` (`evidence/n7/listings/w-R0474.txt`). It appends to `[[server+0x14]]` directly.
+- Walker: `L18977` runs `L18971` on `[[server+0x14]]` at the phase-12 call (`SAV-1409`, `SAV-1427`). The container pointer `[[server+0x14]]+0` is stored at session start (`L19020`) and in the LOAD arm (`L19017`; `SAV-1428`).
+- The census of stores with displacement `0x68` over `.text` lists 175 sites (`evidence/n4/dispstores.tsv`); `L19027` is the one in the world constructor (`evidence/n5/entries.tsv` puts it `0xc3` bytes after the nearest call target `R0967`). The other 174 sites were not classified by base register. The three image references to `L05906` are the constructor call, the destructor registration and the store at `L05907`, so no other instruction stores that constant.
+
+**Confidence.** High for the constructor stores, the three append sites and the receiver chains of the multiplayer builder, the `.ini` reader and the binder's caller (Medium that `[ebp-0x2b0]` is stored only at `L19041`; the binder body outside the two windows is unread): each is an instruction in a committed listing. Medium that no later store changes `[server+0x68]` or `[server+0x14]`: the other 174 sites with displacement `0x68` are unclassified, and the instrument has no register identity or block-copy view.
+
+**Unknown.** None beyond the Medium above. A breakpoint on `L12568` that records `this` and the container pointer of `L18971` settles it in the original.
+
+**Amends.** `SAV-1074` and `SAV-1070`: the constructor alias is read there with arbitrary later aliases not excluded; this card reads the append sites and the walker receiver against it and keeps that Medium. `SAV-1409` and `SAV-1410`: the list identity they leave Medium is read here, up to the unclassified stores named above. `SAV-1427`: its Medium and its Unknown on `[X+0x24]` are answered here.
+
+### SAV-1430
+
+- `R0067` runs at `L01841`, after `R1590` loaded the container at `L16649` (`SAV-1428`). The arm for opcode `0x10003` (`SAV-1373`) copies node `+0x48..+0x58` into stack slots (`L17034..L19045`), allocates `0xac` bytes (`L19046..L19047`, `R1147`) and runs `L14269` (`L14439`; listing `experiments/EXP-0624-runtime-ids/evidence/listings.txt`). It then walks the Players at `[L00380]` for the group record whose `+0x1c` equals node `+0x58` (`L19048..L19049`). If none is found it jumps to `L19050` and skips the member loops (`L19051`).
+- With a record, each member copies its `+0x14` into the Outpost's `+0x14` (`L19052..L18985`), is sorted by the virtual call at `[vt+0x30]` into one of two lists (`L19053..L19054`), and a second pass over the members calls `R1133` on `[L00240]+4`, `R0865` (the plane removal of `TERR-228`) and `R1388` (`L19055..L19056`); the record goes to `R1582` on `[player+0x24]` (`L16013`; a list remove-and-delete in `SAV-1387`, callers untraced, body unread). The two lists are then walked at `L17039` and `L17040`, and each element goes to `L17038` (`L19057`, `L19058`; `evidence/n6/callers.tsv`). `L17038` forwards its four arguments to `L17269` (`L19059`) after a call to `L19060` on `+0x6c` (`L19061`; `evidence/n7/listings/w-L17038.txt`); `L17269`'s stores are `0x78` into `+0x88` (`L05119`) and `+0x84` (`L19062`; `SAV-1388`; listing `experiments/EXP-0633-sav-load-reads/evidence/out/listings/functions.txt`).
+- After the loops the arm stores node `+0x54` into `+0x84` (`L17026`) and node `+0x58` into `+0x80` (`L17027`), then appends through `[[X+0x24]]` (`L17016`; `SAV-1429`). Nothing between `L19046` and `L17016` reads the container's elements, so a saved Outpost, if the container restored one, stays and the arm adds its own; the callees of the arm (`R1582`, `R1133`, `R0865`, `R1388`, the virtual call at `[vt+0x30]`, `L19060`) are unread.
+- The constructor chain stores `+0x80`, `+0x8c` and `+0x68` (`R1336`, `SAV-1388`) and the sub-object at `+0x6c` up to `+0x7c` (`L08392`, `evidence/n7/listings/w-L08392.txt`); `L14461` stores no `+0x80..+0x8c` in its own window (`w-L14461.txt`; its callee `R1009` is read in `SAV-1068` (Token path, `+0x04`/`+0x18`/`+0x1c`); `R0977` and `R0693` were not read). The allocator chain `R1147 -> R0747 -> R0722` carries no clearing (`evidence/n7/listings/w-R1147.txt`, `w-R0747.txt`, `w-R0722.txt`; the later links `R0748`, `R1567` are `SAV-1242`'s, which also leaves the small-block helper unfollowed; `SAV-HUMALLOC-504` reads the chain through `R1567` to the `HeapAlloc` call for a `0x1e8` request, and the `0xac` request's small-block path is unfollowed).
+- Result: a binder-built Outpost's `+0x88` is `0x78` and its `+0x84` the node's `+0x54` when the node's group has at least one member; with no member no store read writes `+0x88`, and its value is that of the new allocation, which is Unknown. Whether the countdown of such an Outpost holds or runs at the next phase-12 run depends on the group record `L12568` finds under key `+0x80` and on its member count (`SAV-1410`, `L19011`); the binder removed the members from the world and handed the record to `R1582`, whose body is not read, so that outcome is Unknown.
+- The other builders reach LOAD only if `R0512` runs: `R0128` (`L07873`) and `R0474` (`L19043`) are called only from `R0512`, whose two callers are `L06688` and `L09338` (`evidence/n4/callers.tsv`); both call sites lie in `R0512`, outside the LOAD arm `R0414..L08876`. `SAV-1392` and `SAV-1381` read the Load-click route as `R1284` with argument 1, which skips `R0512`; other LOAD routes (the in-session path of `SAV-1106`) are not read, and the complete LOAD path stays the open item of `SAV-652`.
+- `Outpost` is type-compatible with the Building list reader (`SAV-LOADRESAVE-208`) and every non-load constructor pair reaches the list's generic store (`SAV-PRODGEN-206`), so a save made after a binder build would hold that Outpost, and if a save holds a binder-built Outpost, its LOAD would restore it and the binder would build another for the same node (the arm's own instructions read no element; its callees are unread). No save was read for this, and no map with such a node is known: `TERR-228` finds none in 28 maps per root and `SAV-1074` none in a 38-map census (Medium) and no corpus SAV holds an Outpost record (`SAV-1373`).
+
+**Confidence.** High for the arm's own instructions, the append through `[[X+0x24]]` with `X` from `[ebp-0x2b0]`, the absence of a container read in the arm's own instructions, and `0x78` through `L17038` and `L17269`: one contiguous listing plus the windows named. Medium that nothing else stores `[ebp-0x2b0]` (the binder body outside the two windows is unread) and that no callee of the arm reads or changes the container. Medium that the constructor chain stores nothing else into `+0x88` (callees of `L14461` unread). Unknown the value of `+0x88` for a node whose group has no member, the group record after `R1582`, and whether a LOAD also runs `R0512`.
+
+**Unknown.** In the original, load a save made with an Outpost built from an opcode-0x10003 node, with and without members in the group: break on `L12568`, record `this`, `+0x80`, `+0x84`, `+0x88` at the first two phase-12 runs, and count the Outposts in the container before and after the LOAD.
+
+**Amends.** `SAV-1428`: its Unknown on the binder-built `+0x88` and on duplication is answered above for the binder arm. `SAV-1373`: its Medium that Outposts are never saved, because the list was not traced to a serializer, is narrowed by `SAV-1429` and `SAV-PRODGEN-206`.
+
+### SAV-1431
+
+- Population: the linear sweep of `.text` (554,587 decoded instructions, `evidence/n6`) for stores with displacements `0x80`, `0x84`, `0x88`, `0x8c`, printed in full in `L17261..L18997`, `L19063..L19064`, `L19065..L19066` and `L08614..L06646` (15 sites, `evidence/n6/dispstores.tsv`) and counted elsewhere (157, 157, 164 and 154 sites, not classified).
+- Outpost stores (11): `L19067` (`+0x80`, a register) , `L05118` (`+0x88` from the `+0x84` loaded at `L19068`) and `L17259` (`+0x8c`, the link of `MISSION-099`) in `R0431`; `L17026` (`+0x84`) and `L17027` (`+0x80`) in the binder; `L16115` (`+0x80`, the id from `R0936` masked to 16 bits) and `L17258` (`+0x8c`, -1) in `R1336`; `L05119` (`+0x88`, `0x78`) and `L19062` (`+0x84`, `0x78`) in `L17269`; `L19012` (`+0x88`, the decrement) and `L19014` (`+0x88` from `+0x84`) in `L12568` (`SAV-1410`). The `.ini` reader stores none of the four directly; it reaches `L17269` through `L17038` at `L19069` and `L19070`.
+- The builder `R0431` loads `+0x84` at `L19068` and copies it into `+0x88` at `L05118`; no store of `+0x84` precedes it in the builder zone census or the constructor chain read, and `L17038` at `L19071` then stores `0x78` into both when its entry list is not empty.
+- Callers of the writers (`evidence/n6/callers.tsv`, `evidence/n8/dwordrefs.tsv`): `L17038` has five rel32 callers (`L19071`, `L19057`, `L19058`, `L19069`, `L19070`); `L17269` one (`L19059`); `R1336` two (`L19072`, `L19073`); `L14269` three (`L14467`, `L14439`, `L14468`); no routine among them has a dword reference. The Outpost vtable and class descriptor are referenced only at `L19074`, `L19075`, `L19076`, `L19077`, `L19078`, `L19079`.
+- The serializer `L08390` (slot 2 of the vtable, `evidence/n6/tables.tsv`) writes the four fields raw on LOAD (`SAV-1410`).
+- Other in-zone stores: `L12690` and `L12692` lie in the routine after `R0151`, the `.alm` placement spawner (`UNIT-GATE-013`); `L19080` and `L19081` lie after `R0952`, the item container serializer (`ITEM-SAVE-014`). Each routine start is the nearest rel32 call target below the site (`evidence/n7/entries.tsv`), a candidate and not a read body.
+- Events: no path from an attack, a capture, an owner change or a script instant to the 11 stores was read; the writers' rel32 callers are tabled, and `AI-889` shows the command drain reaching `R0512`, `R0128` and `R0067` (Medium). Four further in-zone stores are assigned to other routines by the nearest call target. The instant link `+0x8c` has the one writer `L17259` (`MISSION-099`). The owner `+0x14` is stored after construction at `L18983`, `L18985` and `L18984`, not in the four fields.
+
+**Confidence.** High for the 11 stores and their routines (each is a line of the committed census and a listing). Medium that nothing else writes the four fields: the 632 outside-zone sites are unclassified, the instrument has no base-register identity, no `ADD`-built address and no block-copy view, and the two classifications above are by nearest call target.
+
+**Unknown.** In the original, damage an Outpost, change its owner and fire a script that touches it, with a write breakpoint on its `+0x80..+0x8f`: any hit outside the 11 sites settles the blind spot.
+
+**Amends.** None. It adds the census to `SAV-1388` and `SAV-1410` without narrowing them.
+
 ## Outpost tick schedule, countdown and the Tavern purse word
 
 Evidence is a static read of the EN `rom.exe` with a capstone and pefile probe; no process was run and the RU file was not read here. Addresses are image addresses.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-1409 | While `[server+0x2c]` is nonzero the tick stepper runs walker `L18971` once per 16 sub-ticks at old phase 12 (`SESS-TICK-004`); it calls each element's slot `+0x14`, `L12568` for an Outpost; list identity is Medium. | High / Medium | ● active | [EXP-0668](../experiments/EXP-0668-rom1-save-structures/) |
-| SAV-1410 | Outpost `+0x88` falls 1 per run of `L12568` unless its group record (key `+0x80`) has members; at 0 or less it builds and reloads `+0x84`; the serializer restores four dwords raw; no corpus SAV has an Outpost record (`SAV-1374`). | High / Medium / Unknown | ● active | [EXP-0668](../experiments/EXP-0668-rom1-save-structures/) |
+| SAV-1409 | While `[server+0x2c]` is nonzero the tick stepper runs walker `L18971` once per 16 sub-ticks at old phase 12 (`SESS-TICK-004`); it calls each element's slot `+0x14`, `L12568` for an Outpost; list identity is Medium. | High / Medium | ● active (amended) | [EXP-0668](../experiments/EXP-0668-rom1-save-structures/) |
+| SAV-1410 | Outpost `+0x88` falls 1 per run of `L12568` unless its group record (key `+0x80`) has members; at 0 or less it builds and reloads `+0x84`; the serializer restores four dwords raw; no corpus SAV has an Outpost record (`SAV-1374`). | High / Medium / Unknown | ● active (amended) | [EXP-0668](../experiments/EXP-0668-rom1-save-structures/) |
 | SAV-1411 | Static Tavern `L08104` owns `[L07886]` as its `+0x9c`; commands `0x37` and `0x38` read and write it; their arms and bodies test no participant, owning-building or service field; none of the in-zone `+0x9c` sites is in `R0538`. | High / Medium | ● active | [EXP-0668](../experiments/EXP-0668-rom1-save-structures/) |
 
 ### SAV-1409
@@ -18845,6 +18945,8 @@ Evidence is a static read of the EN `rom.exe` with a capstone and pefile probe; 
 
 **Amends.** `SAV-1388`: the call rate of slot `+0x14` on an Outpost is stated here in 16-sub-tick units; seconds per full tick are not read here. `MOVE-TICK-014`: `SAV-1409` reads a second list, walked at the same sub-tick phase, that `R1337` appends to at the Outpost construction sites; whether it is the list `L18971` walks is Medium. The list gives the open Building container a Medium candidate.
 
+**Amended.** By `SAV-1429`: the list `L18971` walks is read as the container `[[server+0x14]]` that the builders, the binder and the `.ini` reader append to (High for the assignment chain `L05907..L19027`, Medium for later stores into `server+0x68`); the Medium of this card narrows accordingly. The receivers of the other 173 slot `+0x14` call sites stay unread.
+
 ### SAV-1410
 
 - `L12568` calls the Building body `R0538`, then scans the group record in the list at `[[this+0x14]+0x24]` whose `+0x1c` equals `this+0x80`. That `+0x14` is the owning Player is read for actors (`AI-GROUP-009`, `AI-449`), not for the Outpost; stores to `+0x14` after construction are visible (`L18983`, `L18984`, `L18985`), none shown to store the Player. The binder overwrites `+0x80` with the check's `+0x58`, the map's group id (`SAV-1373`). With no record it builds a `0x48`-byte object with `R0149`, stores `this+0x80` at its `+0x1c` and appends it (`R0198`). With a record, `R0197(record)` is tested; a positive result returns before `+0x88` changes. `R0197` forwards to `R1369`, which returns `[record+0x0c]`, the element count of the collection base (`SAV-1337`).
@@ -18858,6 +18960,8 @@ Evidence is a static read of the EN `rom.exe` with a capstone and pefile probe; 
 **Unknown.** Save an Outpost mid-countdown with and without live spawned members, LOAD, and record `+0x88` at each full tick.
 
 **Amends.** `SAV-1388`: the countdown is gated by the group record. The period is 121 full ticks (reload value plus one) when an entry set `+0x84` to 120 and the group record has no members: the routine tests the old value and stores old-1, so R runs return after a reload and the build is on run R+1 (list identity Medium, `SAV-1409`).
+
+**Amended.** By `SAV-1429`: the list identity is read there (Medium only for later stores into `server+0x68`); by `SAV-1430`: the binder's Outposts get `+0x84` from the node and `+0x88` of `0x78` when the group has members; if a save holds a binder-built Outpost (no corpus save does, no shipped map with such a node is known), a LOAD restores it and the binder builds another for the same node; by `SAV-1431`: the 11 stores of the four fields are tabled.
 
 ### SAV-1411
 
