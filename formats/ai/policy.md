@@ -219,3 +219,9 @@ Heal decision claims for this machine: AI-962, AI-963, AI-964, AI-965, AI-966, A
 Manual Retreat after a LOAD: the tail state under Retreat after LOAD (`AI-1050`).
 
 Manual Retreat after a LOAD: the policy pass carries no actor test (`AI-1046`); on the counter route the first policy is at pre-increment counter 6 modulo 16 and the thread loop is not excluded (`AI-1048`).
+
+## Retreat with no route
+
+Under explicit Retreat a refused flee walk keeps state `0x16` and falls back to the strike-or-turn routine `R0004` (AI-1076, Medium).
+
+A mage's weapon cast at a Building takes no mana and is applied through `R0003` except for spell id 14 (MAGIC-516, Medium). A point-spell kill credited after the PointEffect tail pays the killing spell's own Sphere (MAGIC-517, Medium).

@@ -775,3 +775,9 @@ power range the word can wrap; that case is Unknown. — MAGIC-446, TERR-FOG-081
 A body's attachments tick before the health branch, so poison keeps lowering a fallen unit's health; health at or below -10 sets the terminal action only once the death countdown has ended (High for the branches; per-call counts Medium). — MAGIC-464
 
 A hero mage's book Heal at a hostile unit has paid its mana at admission and, under the prelude's gate, trains the school before the per-id dispatch; the Heal arm's diplomacy test then skips the heal (Medium: polarity from the diplomacy filter, admission target tests unread). A zero amount still calls the healing helper. — MAGIC-465
+
+## Weapon spell on a Building and the kill byte
+
+A mage with a castSpell weapon that attacks a Building converts action 3 to a cast with no mana charged. The wrapper `R0002` returns without a cast for spell id 14, which the admission `R0268` applies over the collector list (what that list holds for a Building target is unread), and otherwise calls `R0003(attacker, victim, 0, 0)`. A direct-damage payload that reaches a Building takes the Building rule of `R0653`. Which target classes pass the PointEffect tick's `vt+0x2c` and `vt+0x34` tests, and whether a Building does, is unread (MAGIC-516, Medium).
+
+The PointEffect tail copies `[[PointEffect+0x48]+0xc]` into the victim's `+0x48`, the byte the kill award reads as a Spells row id. The payload `R0003` builds holds the Spell's id at `+0xc`, so a kill credited after the tail pays the killing spell's own Sphere. A kill whose last write is the resolver store (kinds 1..5 pay the Fire slot, MAGIC-473) is replaced by the tail write when it runs (MAGIC-517, Medium).

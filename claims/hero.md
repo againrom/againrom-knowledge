@@ -1819,6 +1819,25 @@ So a human gaining skill experience keeps its `+0x1c`; a kill reads the value of
 
 **Unknown.** Settle with the original: a hero of known valuation gains skill experience, then another hero kills it; compare the killer's gain with half the valuation before and after the gain. Statically: windows of the 7 unread slot `0x54` callers and of the 18 unread functions with `+0x1c` stores.
 
+## Experience total and maxima
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-230 | Both maximum-health and maximum-mana formulas of the human derive `R0280` read the saved total `actor+0x130`, never the six slot dwords or skill levels; a load restores the total as its own field; the maintained total sums all six slots. | High / Medium | ● active | [EXP-0671](../experiments/EXP-0671-rom1-battle-xp/) |
+
+### HERO-230
+
+Composed from published bodies; no new window.
+
+- Read. `R0280` reads `actor+0x130` in the health term `log(XP/5000 + 1)` (`HERO-HP-005`) and in the mana term `log1.1(XP/5000 + 1)` (`HERO-MP-006`, `HERO-GENERAL-091`). In the formula bodies of that routine it reads no per-slot dword and no skill level for either term. The non-hero `vt+0x50` `R0836` is outside this claim.
+- Saved total. `Unit::Serialize` stores and restores `+0x130` as its own dword; the six slot dwords at `Humanoid+0x1cc+4i` are separate fields, and the load does not derive the total from them (`SAV-HEROXP-063`, 306 of 306 saved records agree with their sum).
+- Slots in the sum. The maintained total equals the sum of all six slot counters, slot 0 (General) included; it equals the sum of the level prices only at creation (`HERO-XP-077`, `HERO-GENERAL-091`). The victim valuation sums slots 1..5 only (`HERO-GENERAL-091`).
+- So a hand-edited or otherwise differing total changes the maxima by its own value, not by the slot sum.
+
+**Confidence.** High for both formulas (`HERO-HP-005`, `HERO-MP-006`, `HERO-GENERAL-091`), the load fields (`SAV-HEROXP-063`) and the six-slot sum (`HERO-XP-077`). Medium that no routine other than the four writers of `HERO-XP-077` and the loader changes `+0x130` between a load and a derive: no run with a differing total exists.
+
+**Unknown.** The saved population has no total that differs from its slot sum. Settle with the original: load a save whose total field was raised by a known amount (a copy, not an owner save) and read the hero's maximum health and mana; compare with the formula for the total and for the slot sum.
+
 ## The relation an experience award reads
 
 | ID | Claim | Confidence | Status | Evidence |

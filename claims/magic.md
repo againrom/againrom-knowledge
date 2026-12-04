@@ -5309,7 +5309,7 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-473 | Spell damage stores its caster at victim `+0x40` and, for a mage caster, the damage kind (Sphere 1..5) at `+0x48`, via a slot the melee blow also calls; the kill award reads that byte as a Spells id, so kinds 1..5 pay the Fire slot. | High / Medium | ● active | [EXP-0651](../experiments/EXP-0651-rom1-fidelity-batch4/) |
+| MAGIC-473 | Spell damage stores its caster at victim `+0x40` and, for a mage caster, the damage kind (Sphere 1..5) at `+0x48`, via a slot the melee blow also calls; the kill award reads that byte as a Spells id, so kinds 1..5 pay the Fire slot. | High / Medium | ● active (amended) | [EXP-0651](../experiments/EXP-0651-rom1-fidelity-batch4/) |
 
 ### MAGIC-473
 
@@ -5326,6 +5326,8 @@ Listings `evidence/nav/p1/q3-resolver-stores-L16253.txt`, `q3-owner-test-R0416.t
 **Amends.** `HERO-KILL-027`, `HERO-SKILLGATE-074`: on the kill feed the slot is the Sphere of the Spells row whose id equals the damage kind, not the killing spell's own Sphere.
 
 **Unknown.** Settle with the original: a hero mage with known Fire and Air experience kills a unit with an Air damage spell; record both schools' experience before the cast and after the kill. For the melee case, the same mage kills a unit with a weapon blow; record the same two schools before and after.
+
+**Amended.** By `MAGIC-517`: the sentence "kinds 1..5 pay the Fire slot" holds for a kill whose last write to `victim+0x48` is the resolver store `L19082`; the PointEffect tail store `L19083` or the AreaEffect tail store `L05470` replaces it with the spell id when it runs (Medium).
 
 ## Callers of the ranked secondary-target selector
 
@@ -5596,6 +5598,43 @@ So the modifier byte of a charges-only stat Effect grows with each cast and is n
 **Confidence.** High for the attachment branch and the add arithmetic: the branch is read whole in the committed listing. Medium that a cast stat spell reaches `R0612` through its Effect's `vt+0x3c`: the per-target route from the cast to the attachment is not read in this experiment. Medium for the cap and wrap at kinds other than 2..5. Medium that the live stat after repeated casts equals a sum: the recompute bounds it, and the writers of the modifier byte other than this arm are not read.
 
 **Unknown.** Settle with the original: cast a charges-only stat spell three times on one target; record the stat and its modifier byte after each cast and after 2000 ticks. Statically: the per-target route from the cast to `R0612`.
+
+## Weapon spells on buildings and kill credit
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-516 | A mage with a castSpell weapon attacking a Building converts action 3 to a cast with no mana charged; `R0002` calls `R0003` except for id 14; a direct-damage payload reaching a Building takes the Building rule. | Medium | ● active | [EXP-0671](../experiments/EXP-0671-rom1-battle-xp/) |
+| MAGIC-517 | The PointEffect tail copies `[[PointEffect+0x48]+0xc]` to victim `+0x48`; the payload `R0003` builds holds the Spell's id at `+0xc`, so a kill credited after the tail pays the killing spell's own Sphere (Medium). | Medium | ● active | [EXP-0671](../experiments/EXP-0671-rom1-battle-xp/) |
+
+### MAGIC-516
+
+The wrapper `R0002` (23 instructions, whole, `evidence/p1/windows.tsv`) takes the Spell as its receiver (`ecx`) and reads its id byte `+8`; the load of `receiver+4` at `L16088` is stored to a local and not used. It compares the id byte with 0xe (`L06167`, `je` at `L17699` over the call) and otherwise pushes 0, 0, the victim and the attacker and calls `R0003` (`L03044`). The rel32 census of `evidence/p2/callers.tsv` finds two direct rel32 call sites of `R0002`, `L00007` (the action 0xd release) and `L03045` (the fighter strike), and three of `R0003`: `L00008`, `L03043` and `L03044`. Id 14 is applied from the admission `R0268` through `L03027` and `R0269` over the collector list, not from the wrapper (`MAGIC-450`, `MAGIC-403`, `MAGIC-475`); what that list holds for a Building target is unread.
+
+- Conversion. The four-part test at tick phase 0 and phase 5 reads action, weapon, the weapon's Spell and the mage bit; it names no target class (`MAGIC-AUTOCAST-020`, `MAGIC-378`, `MAGIC-409`). An attack order whose target is a Building keeps the Building pointer and copies it to `actor+0x5c` on entering action 3 (`UNIT-STRUCTORDER-062`, Medium for end-to-end admission).
+- Mana. The admission `R0268` skips the cost when `actor+0x68` is nonzero, so a weapon cast spends none (`MAGIC-CAST-003`).
+- Damage. A direct-damage payload reaching a Building calls `R0653`: with a positive spread `S` and a nonzero building `+44` it returns `B + R(S) - 5`, floored at zero, and reads no kind or resistance (`MAGIC-301`, `UNIT-STRUCTDAMAGE-064`).
+- The window of `R0003` (`evidence/p1/listings/w-R0003.txt`, 256 instructions, capped) reaches the build of the 0x60-byte payload at `L19084..L19085` for a Spell whose damage pair sums above 0 (`L05186`) and whose id is not 6 or 0xb (`L05083`, `L05084`), the five-way setter switch at `L19086` and the jump to `L14298` at `L14299`; it ends at the cap in the next arm (`L19087`). Its only test of the target is the compare with zero at `L06172` and the `vt+0x1c` size call at `L06145` (`MAGIC-449`); no class test appears in it.
+- Older reads. A non-null target of a Distribution 1 spell reaches the PointEffect constructor `R1046` from the suffix `L14298` with no class test in the target operand census of `R0003` (24 operands: 7 in the prelude, 15 in arms, 2 in the suffix; `MAGIC-450`). The PointEffect tick has a Building-capable arm: for a target whose `vt+0x2c` is false and `vt+0x34` true it calls the child's `vt+0x3c` at `L05868` with no owner test (`MAGIC-483`, `MAGIC-404`), and the child's slot is `R0564`, which reaches `R0653` and clamps and notifies only for positive damage (`UNIT-STRUCTDELIVERY-065`). The payload holds the Spell's id at `+0xc` and the caster at `+0x44` (`MAGIC-DMG-005`, `MAGIC-300`).
+
+**Extends.** `MAGIC-450`, `MAGIC-483`, `MAGIC-403`: those cards read the three callers, the target operand census of `R0003` and the PointEffect tick arm for a `vt+0x34` target; this card adds the wrapper window, the two direct call sites by census, and the weapon-cast conversion for a Building target.
+
+**Confidence.** High for the wrapper body and the two direct rel32 call sites (whole window, rel32 census; a register-held call is outside the census, `MAGIC-450`). Medium for the composed chain: no cell of the chain was read for a Building target end to end, the weapon's Spell id for shipped mage weapons is not read here, and a non-damage Spell has other effects.
+
+**Unknown.** Which target classes return true from `vt+0x2c` and `vt+0x34` (`MAGIC-483`), and whether a Building does; whether the arms of the single-target ids read the target class. Settle with the original: a mage with a Staff strikes a Building; record the building health word and the mage's mana word `+0x9a` before and after one cast.
+
+### MAGIC-517
+
+The PointEffect tail at `L19088..L19083` stores the recorded caster at victim `+0x40` and a byte read from `[[effect+0x48]+0xc]` at victim `+0x48` (listing of the older read, cited by `MAGIC-ATTRGATE-118`). `PointEffect+0x48` is its inner Effect (`MAGIC-213`). The store census of `evidence/p2/dispstores.tsv` (zone `L05293..L06644`, 9 stores of displacement 0x48) and `evidence/p4/dispstores.tsv` (zone `L06644..L17261`, 9 stores) lists a register-valued byte store at `L19083` and one at `L05470` (the AreaEffect tail, `MAGIC-ATTRGATE-118`); the resolver kind store of `MAGIC-473` is `L19082`. Outside both zones the census counts 143 further hits (161 in the section, 18 inside the two zones), not classified.
+
+- The byte. The payload `R0003` builds holds the Spell's id at `+0xc` and the caster at `+0x44` (`MAGIC-DMG-005`; the committed window of `MAGIC-516` shows the stores `L19089..L19090` and `L19085`). `MAGIC-483` calls that object the PointEffect's DirectDamage child; the tick reads `[[this+0x48]+0x44]` for the caster and copies `[[this+0x48]+0xc]` to `victim+0x48` (`MAGIC-217`, `MAGIC-483`). The AreaEffect tail's `L05470` copies `unit+0x48 = inner+0x0c`, read as the inner Token id (`MAGIC-445`, `MAGIC-AREASOURCE-161`, `MAGIC-LIGHTDARK-044`). `MAGIC-ATTRGATE-118` names the write "actual-id" and states that the overwrite is normally reached for shipped direct-damage PointEffects.
+- Reach. The PointEffect tail is entered only for a recorded caster and `PointEffect+0x41 != 0` (`MAGIC-ATTRGATE-118`), after the credit block of `MAGIC-483`. Whether a Building victim has `vt+0x2c` true, and so whether it gets a tail write, is unread (`MAGIC-516`).
+- Kill. The kill award reads the victim byte as a Spells row id and pays that row's Sphere (`MAGIC-473`). A kill whose last write to `victim+0x48` is the resolver store `L19082` pays Sphere 1 for kinds 1..5; a kill credited after the tail store `L19083` or `L05470` pays the Sphere of the Spells row whose id the effect holds, the killing spell's own row.
+
+**Amends.** `MAGIC-473`: its sentence "kinds 1..5 pay the Fire slot" holds for a kill whose last write to `victim+0x48` is the resolver store `L19082`; the tail store `L19083` or `L05470` replaces it with the spell id when it runs.
+
+**Confidence.** High for the census rows and the tail's copy from the earlier listing. Medium for the byte being the spell id: it composes High and High / Medium reads (`MAGIC-DMG-005`, `MAGIC-483`, `MAGIC-ATTRGATE-118`, `MAGIC-445`); the object stored at `PointEffect+0x48` is identified by `MAGIC-483` and `MAGIC-TARGETID-182` and not by a listing of the PointEffect constructor `R1046` path.
+
+**Unknown.** Settle with the original: a mage with known Fire and Water experience kills a unit with a Water point spell; record both schools' experience before and after the kill.
 
 ## Staged stage timing, poison on a body and Heal at a hostile unit
 

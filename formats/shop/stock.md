@@ -193,6 +193,15 @@ Reached from `Shop::Open` (`R1708`), `Shop::Generate` (`R1710`) and
 `R1709` — three callers, 0 in orphan code (`SHOP-GEN-005` (partially retracted), `SHOP-LIFE-013`,
 `SHOP-LIFE-014`).
 
+Opening the shop calls the generator only when the first shelf is empty
+(`R1708` tests the size of the array of the first shelf, `this+0xc`) and
+nobody is inside. A direct-call and code-pointer census over the decoded image
+finds no other route to the generator than the three sites above. No Sleep
+action was found in the tavern handlers read, and the use arm of a map inn
+Building has no branch that reaches a store or message; no inn action is read
+to reach the generator, and the senders of the caller at `L19123` are
+unsearched. — SHOP-173, TAVERN-LINES-022, TAVERN-047, TAVERN-049
+
 ### Persistence
 
 **Nothing of the stock is saved.** `Shop::Serialize` (`R1726`, MFC vtable slot `+0x08`,

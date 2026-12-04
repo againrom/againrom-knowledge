@@ -138,3 +138,7 @@ speed spans 4..32 (mode16); these are data-derived values within the clamp.
 
 [Cell records and Building attachment](cells.md) specify the runtime payload,
 registration, recompute, masks, detach and saved state.
+
+## Cost of each terrain type at mission start
+
+The world constructor reads ten `Cost` keys of `map.reg` over program defaults; the installed values are Land 8, Grass 8, Flowers 8, Sand 14, Cracked 6, Stones 12, Savanna 8, Mountain 16, Water 8 and Road 6. No censused map changes a cost: the reg object the key reads query is not read, so a per-mission override is excluded only for the five censused maps. A water cell does not consume the Water cost (TERR-310).

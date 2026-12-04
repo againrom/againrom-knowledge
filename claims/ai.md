@@ -11432,6 +11432,28 @@ Units with a book and no Heal at id 6: not enumerated. The twelve slot classes h
 
 **Unknown.** As `AI-965`: an escort group of a slot-class creature protecting a damaged unit, one pass, recording whether the process faults and what `ord+8` holds.
 
+## Retreat with no route
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1076 | Under explicit Retreat a refused flee walk keeps state 0x16 and strikes or turns toward a hostile in reach (`R0004`); with none, pending 0xb (AI owner) or 0 (human); a group pass rewrites the flee move only with a positive-health entry. | Medium | ● active | [EXP-0671](../experiments/EXP-0671-rom1-battle-xp/) |
+
+### AI-1076
+
+Composed from published bodies; no new window.
+
+- Install. `R0103` writes `actor+0x50 = 0x16` and group order 0 (`AI-RETREAT-271`). A patrol (state 0xa) or escort (states 8 and 0x11, `AI-FOLLOWSET-116`) command state is overwritten by that one store; state 0x17 (`L18326`, `AI-912`) is overwritten the same way. The cards name no store to the patrol waypoint list `grpAI+0x4c` or to the escort fields `ord+0x10` and `ord+0x70` in the install or the reset (`AI-RETREAT-271`, `AI-PATROL-013`, `AI-FOLLOWSET-116`); whether another routine clears them is not read.
+- Refused walk. The state 0x16 arm writes pending kind 1 through `R0100` (`AI-RETREAT-273`). When the route search returns no route, `mover+0x98` is set and the executor tail stores `ord+8 = 0` and calls `R0004` for every state other than 1, 0xa and 0x17 (`AI-649`, `AI-798`). State 0x16 is none of those and is not changed by the tail.
+- Target. `R0004` picks from the on-map list; with a hostile inside `actor+0x12c` it stores `ord+0xc`, pending kind 6 and either installs the strike `R0005` (gate `R0041` passes, `AI-865`) or turns through `R0250`. Without a pick it stores `ord+8` = 0xb for an AI owner's unit and `ord+8` = 0 for a human owner's unit (`AI-659`, `AI-649`); a human participant's refused member also runs the walker tail's withdrawal after the arm on the same pass (`AI-661`).
+- Later ticks. Each Retreat group pass with a positive-health entry in the occupancy square writes the flee move again (`AI-RETREAT-273`); whether each such walk is refused again depends on `mover+0x90`, `mover+0x76` and `mover+9` (`AI-658`, `AI-659`), which this card does not read for state 0x16. The re-issue follows the AI slot cadence, once per 16 ticks (`AI-660`, `AI-385`; Medium). A pending move waits behind progress 1 while a strike runs (`AI-798`).
+- A mage-flag unit takes the cast conversion of `MAGIC-379` instead of the strike (`AI-929`).
+
+**Confidence.** Medium: composed from `AI-RETREAT-271`, `AI-RETREAT-273`, `AI-649`, `AI-798`, `AI-865`, `AI-929`, `AI-659`, `AI-661`, `AI-658`, `AI-660` and `AI-FOLLOWSET-116` (High / Medium at best). The pick rule of `R0004` beyond reach, the refusal state (`mover+0x90`, `mover+0x76`, `mover+9`) of a state 0x16 walker, and every patrol and escort store outside the install are not read.
+
+**Extends.** `AI-798`: that card reads the refused flee walk and the strike install; this card adds the no-pick pending kind by owner kind (`AI-659`), the human participant's withdrawal pass (`AI-661`) and the re-issue condition (`AI-RETREAT-273`).
+
+**Unknown.** Settle with the original (EN `rom.exe`, a mission with one melee unit, one hostile at weapon reach and every flee cell blocked): give Retreat and record `actor+0x50`, `ord+8`, `ord+9` and `actor+0x54` after each of three ticks; repeat for a unit that had a patrol order and one that had an escort order, and compare the patrol list and escort fields before and after.
+
 ## Spell choice: area registration, the Heal list caster and the class slot
 
 | ID | Claim | Confidence | Status | Evidence |

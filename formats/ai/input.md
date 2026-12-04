@@ -20,6 +20,8 @@ a band that contains both kind sets, and whether the object tested there can be 
 (TAVERN-049). No purse call or Tavern-class object found belongs to such an inn (TAVERN-046, TAVERN-048, Medium).
 The static Tavern's `+0x9c` purse word is read and written by commands `0x37` and `0x38`
 over the zones searched; a map-placed Tavern as their receiver stays Unknown (SAV-1411, TAVERN-048).
+No inn action is read to send the shop command `0x3f`, to open the shop or to raise the restock request; the senders
+of the caller at `L19123` of the shop open wrapper are unsearched (SHOP-173, TAVERN-047).
 A fountain's charge is spent before any test of the receiver (ITEM-257).
 A potion drunk from the pack is deleted at health above 0 (ITEM-260, ITEM-261); a charges-only effect it carries is applied once and not stored (ITEM-260, MAGIC-502; Medium that a Potion Effect of that mode reaches that branch, and for the mana arm, with no mage test in the arm summary of ITEM-261).
 
@@ -279,6 +281,10 @@ The original save programme writes the four indices in F5–F8 order to
 saves/restores `SpellBook/Pressed`. The reached slots are persistent save
 state. Native save/reload behavior with populated slots remains Unknown. — AI-QUICKSAVE-281
 
+The writer stores the four controller dwords `+64..+70` as they stand. It
+writes no record that binds an item to a key, and no group of nine shortcut
+records. — SAV-1437, SAV-1438
+
 ### Book identity and selection predicates
 
 For valid book cell `i=0..23`, current spell and quick bindings hold `i`.
@@ -334,3 +340,7 @@ A refused reacquisition of an AI-owned unit leaves the target pointer and runs a
 Heal decision claims for this machine: AI-962, AI-963, AI-964, AI-965, AI-966, AI-967, AI-968, AI-969; the routes they extend were first listed in AI-788. The table is on [behavior.md](behavior.md).
 
 Manual Retreat after a LOAD: the group gate and member loop of the policy pass carry no actor test (`AI-1046`); on the counter route `R0147`, the only in-play caller found (`AI-639`), the first policy after LOAD runs at the first slot with pre-increment counter 6 modulo 16, and the thread loop `R0075` has no modulo and is not excluded (`AI-1048`, `AI-904`); in the zone `L02478..L00612` three value-1 stores set `mover+0x98` and no found call site lies in the progress 1 or 2 arms (`AI-1049`; `MAGIC-ACTGATE-079` states the same three setters image-wide, Medium); the tail state under Retreat after LOAD (`AI-1050`).
+
+## Retreat with no route
+
+Under explicit Retreat a refused flee walk keeps state `0x16` and falls back to the strike-or-turn routine `R0004` (AI-1076, Medium).

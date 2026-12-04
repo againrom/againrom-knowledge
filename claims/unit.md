@@ -854,6 +854,35 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) and o
 
 **Unknown.** Which of the eight `R0501` sites and the four `R0901` sites carry a Dragon class name, whether any instruction stores a class name at `L06853` (a static scan of stores to that address, or of each site's pushed argument, would also settle the routes), and whether shipped placements override a Dragon's Mind or skill words. Settle with the original: place a Dragon by map, by script and by LOAD of a save holding one; record `actor+0x140`'s spell ids, skill words `+0xaa..+0xb2` and each spell's power after creation.
 
+## Attack kind above 3
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-176 | The Units streamer `R0180` stores a damage pair only for attack kind 3 and below; above 3 it stores no pair and no auto-hit bit, leaving the constructor default; no parameterised Units row of the shipped `Data.bin` has such a kind. | High / Medium | ● active | [EXP-0671](../experiments/EXP-0671-rom1-battle-xp/) |
+
+### UNIT-176
+
+The streamer reads three values in order into `ebp-0x10`, `ebp-4` and `ebp-0x14` through `R0872` (`L19138`, `L19139`, `L19140`) with `ebp-0x14` preset to 0 at `L04076`; the second becomes `max - min` (`L19141`). Window `evidence/p1/listings/w-R0180.txt`, 219 instructions, ends at the range limit `L19142` inside the routine, not at a return (`evidence/p1/windows.tsv`, `ranges1.tsv`); the later slots and the return are read in `UNIT-STREAM-001`. The shipped `-1` reaches arm 0 by the helper's skip and the preset 0 at `L04076`, not by the signed `jg` (`HERO-DMG2-029`, `UNIT-STREAM-001`); only a stored value of 0 or below takes `jg`.
+
+| kind `ebp-0x14` | comparison and jump | stores |
+|---|---|---|
+| 0 or below | `cmp 0` then `jg` at `L19143` | `+0xb4` = min, `+0xb5` = max - min |
+| 1 | `cmp 1`, `jne` at `L19144` | `+0xb7` = min, `+0xb8` = max - min |
+| 2 | `cmp 2`, `jne` at `L19145` | `+0xb9` = -min, `+0xba` = -(max - min) |
+| 3 | `cmp 3`, `jne` at `L19146` | `actor+0x4c` bit 0x10, `+0xb4`, `+0xb5` |
+| 4 and above | `jg` at `L19143` taken, then `jne` at `L19144`, `L19145` and `L19146` taken | none in the window; control reaches `L19147` |
+
+- The constructor body at `R0876` stores 1 at `+0xb4` (`L19148`) and writes `+0xb5` from the value read back (`L19149..L19150`; window `evidence/p3/listings/w-R0876.txt`, which ends at its range limit, not at a return). `HERO-FOLD-035` names it as the constructor default writer.
+- The tail `L19147` copies the combat blocks at `+0xa6` and `+0xbe` and does not read the kind again.
+- So a creature row with kind 4 or above fights with the ordinary physical pair (`+0xb4`, `+0xb5` = 1, 1 if nothing else writes them), reduced by absorption and, through the attacker's `actor+0xb6` (the live attack kind, not folded; 0 unless a melee weapon sets it), the word `+0xce`, which no Units column fills (`HERO-DAMAGE-022`, `HERO-FOLD-035`, `UNIT-STREAM-001`).
+- Shipped population: the 56 parameterised Units rows of 118 stored rows carry kind -1 on 48 and 3 on eight, 1 and 2 on none, identical in EN and RU (`EXP-0072` `unit-census.txt`; `HERO-DMG2-029`).
+
+**Extends.** `HERO-DMG2-029`, `UNIT-STREAM-001`, `MAGIC-453`: those cards read the arms for kinds 0..3 and the preset; this card reads the fall-through for 4 and above.
+
+**Confidence.** High for the compare chain and the stores of the streamer window `R0180..L19142`. That no later store reaches `+0xb4`/`+0xb5` rests on `HERO-FOLD-035` (the byte-wide writers of those fields are `R0280`, `R0180`, `R0876`) and `UNIT-STREAM-001` (whole routine; slots 34..37 land at `[+0x158]+0x40/+0x44/+0x71` and `+0x1c`). Medium for the blow: the order of constructor and streamer, other writers of `+0xb4`/`+0xb5` through a rebased pointer (`HERO-FOLD-035`) and the resolver's use of `actor+0xb6` are taken from older claims.
+
+**Unknown.** No unit with such a kind exists in the installs; settle with the original only by authoring one (outside this population).
+
 ## Cell trap caster lifetime
 
 Evidence is a static read of `rom.exe` (one image on both lawful installs; EN and RU byte-equal); no process was run. `EXP-0639` was allocated `UNIT-169`..`UNIT-175` and spent `UNIT-169`; `UNIT-170`..`UNIT-175` are unused.

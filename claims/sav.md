@@ -18978,3 +18978,67 @@ Evidence is a static read of the EN `rom.exe` with a capstone and pefile probe; 
 **Unknown.** Whether a mission-placed Tavern building (creator `L18932`, no rel32 caller) is ever the receiver of command `0x37` or `0x38`; the arms address `L08104` only.
 
 **Amends.** `SAV-648`: the global is the static Tavern's `+0x9c`, and command `0x38` writes it through a register-indirect pointer the literal-address scan could not see; the clause "a global, not a struct member" is retracted there. `TAVERN-048`: the unsearched field reference `+0x9c` is searched here over `L17261..L18997` and `L16571..L18998` only. `MERC-CMD-007`: the Unknown about a map-placed Tavern is unchanged.
+## EXP-0672 claims
+
+| SAV-1437 | The save arm of `R0084` has 36 setter call sites in a fixed order, 20 of them run only with the InBattle bit set; Shortcuts is four controller dwords `+0x64..+0x70`; Objects/Group0..9 are written only when nonempty. | High / Medium | ● active | [EXP-0672](../experiments/EXP-0672-rom1-town-save/) |
+| SAV-1438 | The save writer emits no nine-record shortcut group and no item binding in the application store; its up to nine roots hold the four Shortcuts dwords and the ten Group lists as the only key binds. | High / Medium | ● active | [EXP-0672](../experiments/EXP-0672-rom1-town-save/) |
+| SAV-1439 | LOAD reads a count then loops to insert each Building and SpellEffect; a zero count builds nothing; the post-load walk calls an element slot only for a nonzero iterator result; the caster is not saved. | High / Medium | ● active | [EXP-0672](../experiments/EXP-0672-rom1-town-save/) |
+| SAV-1440 | The generator state is the thread-block dword `+0x14`; `R0228` has 27 rel32 callers, all in `L19091..L19092`; the application store has no seed key; LOAD reaches a clock `srand` by `SESS-083`, not re-read here. | High / Medium | ● active | [EXP-0672](../experiments/EXP-0672-rom1-town-save/) |
+
+### SAV-1437
+
+Listings EXP-0672 `evidence/n1/listings/w-R0084-0.txt`, `w-R0084-1.txt`, `w-R0084-2.txt`, `w-R0084-3.txt`; key names `evidence/n2/cstr.tsv`; derived table `evidence/state-keys.tsv` (generator `keys.py`, stage `keys` of `regen.sh`).
+
+- The save arm of `R0084` (from `L08121` to the `ret` at `L19093`) holds 36 call sites of a typed setter (`L07603`, `R1451`, `L07605` or `L07606`); 16 of them are unconditional, and the other 20 (`Projectiles/FreeIndex` to `Fog/Data`) run only when the low bit of `CurrentState/InBattle` is nonzero (`TEST ebx,ebx; JE L16178` at `L13430`, `SAV-1301`; a second `test ebx,ebx; je L16178` stands at `L08365`). Two more gates are in the listing: the `Prj%d` loop is skipped when `[[edi+0xd0]+0x9e0]` is zero (`L19094..L19095`), and the object walk that fills the Selection and Group arrays is skipped when `[[edi+0xd0]+0x9c4]` is zero (`L19096..L19097`). `evidence/state-keys.tsv` lists each site with its root and key in write order. Roots in order: `CurrentState/InBattle`, `Character/Name`, `GameOptions/{Wimpy, ShowHP, FlyingHP, Formation, Speed, ShowTimeFlow}`, `View/{X, Y}`, `SpellBook/{IsOpen, Pressed, Shortcuts}`, `Objects/Selection`, `Objects/Group%d`, `Inventory/IsOpen`, `Projectiles/FreeIndex`, sixteen `Prj%d` scalars (`x, y, z, picture, dir, phase, lastaction, action, actiondir, actiontarget, actionx, actiony, actionz, actionphase, actionsegments, actionspell`), `Projectiles/IDs`, `Fog/FirstState`, `Fog/Data`.
+- Shortcuts. `L19098` sets `esi = 0x64`; the loop `L19099..L19100` loads the dword at controller offset `esi` (`mov eax, dword ptr [esi+edx]`, `edx = [edi+0xec]`), appends it through `L05595`, adds 4 and repeats while `esi < 0x74`: four dwords, offsets `+0x64`, `+0x68`, `+0x6c`, `+0x70`. The array is stored by `L07606` as `SpellBook/Shortcuts` (`L19101`). The dwords are stored as they are; no instruction between `L19098` and `L19101` reads an item, an inventory or a name.
+- Groups. After `Objects/Selection` (`L16813`), the loop `L19102..L19103` runs `esi` from 0 to 9 over ten arrays at stride `0x14` from `esp+0x1a4`, and writes `Objects/Group<esi>` (format call `R1196`, setter `L07605` at `L19104`) only when that array's dword `+8` is nonzero (`mov eax, [ebp+8]`, `test`, `je L19105`). The arrays are filled in the walk `L19106..L19107` over the collection at `[edi+0xd0]+0x9b8`: for each node's object (`[node+0xc]`) whose dword `+0x7c` is nonzero the word `[node+8]` is appended to the selection array (`L19108`); when its dword `+0x80` is not negative the same word is appended to the array `[+0x80]*0x14` bytes into the ten (`L19109`).
+
+**Confidence.** High for the call sites, the order and the operands. The setter bodies were not read here, so the wire kind of each setter rests on `AI-QUICKSAVE-281` and `SAV-915`; the meaning of object `+0x7c` and `+0x80` rests on `SAV-1360` and is Medium. The code tests the group index only for `< 0`; an index above 9 is not excluded (Unknown).
+
+**Unknown.** What the controller dwords hold for a bound spell beyond `AI-QUICKSAVE-281`; the load side was read only by `SAV-916`. Settle with the original: bind F5 to F8 and a group hotkey, save, load and compare the controller.
+
+**Amends.** None. **Extends.** `SAV-915`, `AI-QUICKSAVE-281`, `SAV-1360`, `SAV-1301`, `SAV-1307`.
+
+### SAV-1438
+
+Listings EXP-0672 as `SAV-1437`; `evidence/state-keys.tsv`.
+
+- Negative. In the save arm of `R0084` read in EN `rom.exe` (all three windows `w-R0084-0` to `-2`, from the entry to the `ret` at `L19093`), no group of nine shortcut records is written. The store has up to nine roots (`CurrentState`, `Character`, `GameOptions`, `View`, `SpellBook`, `Objects`, `Inventory`, `Projectiles`, `Fog`; `Projectiles` and `Fog` only when the InBattle bit is set, `SAV-1301`; `SAV-EMB-004` names the same nine), and the only entries that bind a key are the four `SpellBook/Shortcuts` dwords and the ten `Objects/Group<n>` lists of `SAV-1437`.
+- No record binds an item. `Inventory` holds one entry, `IsOpen` (`L19110`). No entry is read as an item binding; `Objects/Selection` and `Objects/Group<n>` hold ids of view-map objects (`SAV-1360`), whose class is not read here, so an item identity inside them is Unknown.
+- The campaign record that follows the store has twelve groups after its base record (`SAV-CAMPPROG-071`); none of them is a shortcut list.
+
+**Confidence.** High that `R0084` writes no nine-record shortcut group and no item binding into the store. Medium that the save holds none anywhere: the actor and Building bodies and the 400-byte trailer block (`SAV-790`) were not read for a binding, and the premise of nine records is the owner's, not a found structure.
+
+**Unknown.** Whether an actor's own record keeps a bound item. Whether an object listed in `Objects/Selection` or `Objects/Group<n>` can be an item (the class of the view-map objects is not read, `SAV-1360`). Settle with the original: bind an item to a quick slot, save, and compare the actor's record in the file.
+
+**Amends.** None. **Extends.** `SAV-915`, `SAV-916`, `SAV-1301`, `SAV-1307`.
+
+### SAV-1439
+
+Listings EXP-0672 `evidence/n2/listings/w-R0414-1.txt` (the Building and SpellEffect list calls at `L16649` and `L05935`), `evidence/n3/listings/w-R1109.txt`, `w-R1122.txt`, `w-R1126.txt`, `evidence/n6/listings/w-R1591.txt`.
+
+- LOAD arms. The scenario deserialiser `R0414` calls `R1590` on `[W]` at `L16649` and then `R1122` on `[W+4]` at `L05935`, with `W = [server+0x14]`, constructing the two containers first when they are null (`L19016`, `L19111`). `R1590` is the Building list and `R1122` the SpellEffect list (the identities the EXP-0670 claims give them, not re-derived here). `R1122` calls `R1109` on `this+4`; `R1109` tests the direction with `R1123`, and on LOAD calls `L05924`, reads a count with `R0686` and loops `index < count` (`cmp eax, [ebp-0x10]`, `jge L05922`), each time reading an element with `R1124` and inserting it with `R0647`. The Building container's serializer `R1591` has the same shape (`L19112`, count, `L19113`, `L18982`).
+- Empty list. A count of zero leaves the loop at its first test: no element is read, built or inserted, in either container. The post-load pass `R1126` walks the SpellEffect container through `R2320`, `R0648` and `R0649` and calls virtual slot `+0x24` only when `R0648` returns nonzero (`L19114..L19115`); what `R0648` returns for an empty container is not read (Medium; `MAGIC-187` reads the iterator core `R0650` only for a non-null head).
+- The caster of a SpellEffect is not in the file (`SAV-1011`) and a Building's body carries no list of effects or casters (`SAV-1385`). An empty SpellEffect list therefore leaves each standing Building with its saved body fields and no effect object created by the load; the `SAV-1011` factory that picks the SpellEffect constructor on LOAD is not identified, and nothing in these bodies rebuilds an effect from a Building.
+
+**Confidence.** High for the loop of `R1109` at count zero. Medium for the post-load walk at an empty container: `R1126` calls only on a nonzero return of `R0648`, and the null return of the iterator core (`R0650`, `MAGIC-187`) is read there only for a non-null head. Medium for the empty-list outcome overall: the container reset (`L05924` into `L05925`, `L19112`) was not read, and a Building's tick, which may create new effects after the load, was not read. The premise "building caster list" matches no field of the Building body in `SAV-1385`; this claim reads it as the SpellEffect list whose casters are Buildings.
+
+**Unknown.** Whether a standing Building creates effects after LOAD. The LOAD factory that picks the SpellEffect constructor (`SAV-1011`). The iterator result at an empty container. Settle with the original: load a save whose SpellEffect list is empty beside a Building that casts, and compare its effects after several ticks with the same save before the list was emptied.
+
+**Amends.** None. **Extends.** `SAV-1011`, `SAV-1385`, `MAGIC-202`, `MAGIC-187`, `SAV-1337`, `SAV-DOC-053`.
+
+### SAV-1440
+
+Listings EXP-0672 `evidence/n3/listings/w-L19116.txt` (rand), `evidence/n2/listings/w-R0291.txt` (srand), `evidence/n1/listings/w-R0576.txt`, `evidence/n2/listings/w-R0414-1.txt`; callers `evidence/n3/callers.tsv`, `evidence/n2/callers.tsv`; `evidence/state-keys.tsv`.
+
+- State. `R0179` (`rand`) calls `R0228`, loads the dword `+0x14` of the returned block, advances it (`ecx*214013 + 0x269ec3` by the shifts and adds `L00668..L00669`, `lea ... + 0x269ec3`), stores it back (`L01983`) and returns `(seed >> 16) & 0x7fff`. `R0291` (`srand`) stores its argument at `+0x14` of the same block (`L19117`).
+- Census. The rel32 callers of `R0228` are 27 sites, all between `L19091` and `L19092` (`evidence/n3/callers.tsv`). The label "CRT" for that range is the library boundary `L13600` of `SESS-090`, not a read of those routines. The rel32 callers of `R0291` are three: `L12227` (the argument is the return of the indirect call `call dword ptr [L00849]` at `L19118`; `SESS-083` names the import `timeGetTime`), `L12228` and `L00376`. No dword in the image refers to `R0291`.
+- LOAD. `L08510` calls `R0077` in the LOAD arm of `R0414` (`w-R0414-1.txt`); the call chain to `L00376` and its `time(0)` operand are read by `SESS-083` and `MAGIC-279`, not here.
+- Store. Of the 36 setter call sites in the save arm of `R0084` (`evidence/state-keys.tsv`), none writes a seed.
+- Reading. Code outside the range `L19091..L19092` holds no direct call of `R0228`, so a serializer outside it can reach the generator state by a direct call only through `rand` (15 bits per draw) or `srand` (write); no save writer found reads the state itself. The `L12227` argument is a clock call (read here); `MAGIC-279` reads the operands of the three `srand` sites (`timeGetTime` at `L12227` and `L12228`, `time(0)` at `L00376`).
+
+**Confidence.** High for the generator body, the rel32 census of the thread-block getter and the absence of a seed key in the application store. The operands of the three `srand` sites are read by `MAGIC-279` (High); the LOAD route to `L00376` rests on `SESS-083`. Medium that no save field holds the state anywhere: the world half and the 400-byte trailer block (`SAV-790`) were not scanned for a `rand` call, a call through a register or a direct read of the thread slot `L13437` (`MAGIC-279`) made without `R0228`; none of these is searched. Medium that LOAD reseeds on every route.
+
+**Unknown.** Settle with the original: load one save twice and compare the first shop generation and the first draws; a restored state would repeat them.
+
+**Amends.** None. **Extends.** `SESS-083`, `SESS-082`, `AI-RAND-058`, `MAGIC-279`, `TOWN-505`, `SESS-090`, `SHOP-RNG-008`, `SHOP-EFFSEED-072`.

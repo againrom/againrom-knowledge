@@ -374,6 +374,8 @@ not read for a nested hook call). The spell routes do so only conditionally: spe
 the point route needs the effect's `+0x41` non-zero. The attacker record is read for kill credit;
 no AI reader was found. — AI-706
 
+A point-spell kill credited after the PointEffect tail pays the killing spell's own Sphere (MAGIC-517, Medium).
+
 The Drain Life arm itself has no health store, hook call, diplomacy flip or attacker store on the
 paths that leave when the target's slot `+0x2c` returns zero or the rolled amount is 0 or less
 (High for the arm's instructions). The meaning of that slot, its body, the amount callees and the
@@ -569,3 +571,7 @@ The EN image has 18 call sites of the spell-record lookup; no dword names it. Th
 The floor word `actor+0xa0` is the side's percentage `Player+0x58` of maximum mana, set by the derive; the constructor default is 95 (AI-968, SAV-666; Medium) and saved human protagonist Players hold 0 or 50 (SAV-666). No roster record field was found reaching it and the floor word is not a map or group record field (AI-968; Medium, the population searched is named there). A computer-owned unit without actor mask 4 reaches neither group-arm decider (AI-962, Medium).
 
 Manual Retreat after a LOAD: the group gate and member loop of the policy pass carry no actor test (`AI-1046`); `+0xb388` is 0 after the new-session constructor (`AI-1047`); on the counter route `R0147`, the only in-play caller found (`AI-639`), the first policy after LOAD runs at the first slot with pre-increment counter 6 modulo 16, and the thread loop `R0075` has no modulo and is not excluded (`AI-1048`, `AI-904`); the tail state under Retreat after LOAD (`AI-1050`).
+
+## Retreat with no route
+
+Under explicit Retreat a refused flee walk keeps state `0x16` and falls back to the strike-or-turn routine `R0004` (AI-1076, Medium).

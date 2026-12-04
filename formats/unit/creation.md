@@ -277,3 +277,7 @@ table `L12450` is not decoded as semantic table values. Resolver miss,
 publication predicate and transfer/removal instructions remain High.
 Full scheduling, indirect registration, null-owner spell outcomes and
 persistence remain Unknown (`AI-477`).
+
+## Attack kind above 3
+
+The Units streamer stores a damage pair for attack kinds 3 and below only: kind 0 or below to `+0xb4`/`+0xb5`, kind 1 to `+0xb7`/`+0xb8`, kind 2 negated to `+0xb9`/`+0xba`, kind 3 to `+0xb4`/`+0xb5` with `actor+0x4c` bit `0x10`. A kind above 3 stores nothing in the streamer window `R0180..L19142` and the constructor default stands; no parameterised Units row of the shipped `Data.bin` has one (UNIT-176).

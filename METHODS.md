@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5835. Observation: 143. Static analysis: 4936. Mixed: 756.
+Claims labelled: 5846. Observation: 143. Static analysis: 4947. Mixed: 756.
 
 ## Ledger ai
 
@@ -598,6 +598,7 @@ Claims labelled: 5835. Observation: 143. Static analysis: 4936. Mixed: 756.
 | AI-967 | static analysis | ● active |
 | AI-968 | static analysis | ● active |
 | AI-969 | static analysis | ● active |
+| AI-1076 | static analysis | ● active |
 | AI-942 | static analysis | ● active (amended) |
 | AI-943 | static analysis | ● active |
 | AI-944 | static analysis | ● active |
@@ -1247,6 +1248,7 @@ Claims labelled: 5835. Observation: 143. Static analysis: 4936. Mixed: 756.
 | HERO-207 | static analysis | ● active |
 | HERO-209 | static analysis | ● active |
 | HERO-216 | static analysis | ● active |
+| HERO-230 | static analysis | ● active |
 | HERO-XPCELL-202 | static analysis | ● active (branch candidate) |
 | HERO-XPKILL-203 | static analysis | ● active (branch candidate) |
 | HERO-XPMAP-204 | mixed | ● active (branch candidate) |
@@ -1679,7 +1681,7 @@ Claims labelled: 5835. Observation: 143. Static analysis: 4936. Mixed: 756.
 | MAGIC-444 | static analysis | ✔ promoted (branch candidate) |
 | MAGIC-445 | static analysis | ✔ promoted (branch candidate) |
 | MAGIC-446 | static analysis | ✔ promoted (branch candidate) |
-| MAGIC-473 | static analysis | ● active |
+| MAGIC-473 | static analysis | ● active (amended) |
 | MAGIC-474 | static analysis | ● active |
 | MAGIC-475 | static analysis | ● active |
 | MAGIC-476 | static analysis | ● active (amended) |
@@ -1695,6 +1697,8 @@ Claims labelled: 5835. Observation: 143. Static analysis: 4936. Mixed: 756.
 | MAGIC-490 | static analysis | ● active |
 | MAGIC-501 | static analysis | ● active |
 | MAGIC-502 | static analysis | ● active |
+| MAGIC-516 | static analysis | ● active |
+| MAGIC-517 | static analysis | ● active |
 | MAGIC-463 | static analysis | ● active (amended) |
 | MAGIC-464 | static analysis | ● active |
 | MAGIC-465 | static analysis | ● active |
@@ -4724,6 +4728,10 @@ Claims labelled: 5835. Observation: 143. Static analysis: 4936. Mixed: 756.
 | SAV-1409 | static analysis | ● active (amended) |
 | SAV-1410 | static analysis | ● active (amended) |
 | SAV-1411 | static analysis | ● active |
+| SAV-1437 | static analysis | ● active |
+| SAV-1438 | static analysis | ● active |
+| SAV-1439 | static analysis | ● active |
+| SAV-1440 | static analysis | ● active |
 
 ## Ledger session
 
@@ -4920,6 +4928,7 @@ Claims labelled: 5835. Observation: 143. Static analysis: 4936. Mixed: 756.
 | SHOP-162 | static analysis | ● active (amended) |
 | SHOP-163 | static analysis | ● active |
 | SHOP-164 | static analysis | ● active |
+| SHOP-173 | static analysis | ● active |
 
 ## Ledger spr16a
 
@@ -5289,6 +5298,7 @@ Claims labelled: 5835. Observation: 143. Static analysis: 4936. Mixed: 756.
 | TERR-TILE-294 | static analysis | ✔ promoted (branch candidate) |
 | TERR-TILE-295 | static analysis | ✔ promoted (branch candidate) |
 | TERR-TILE-296 | static analysis | ✔ promoted (branch candidate) |
+| TERR-310 | static analysis | ● active |
 | TERR-299 | static analysis | ● active |
 
 ## Ledger text
@@ -5920,6 +5930,7 @@ Claims labelled: 5835. Observation: 143. Static analysis: 4936. Mixed: 756.
 | UNIT-156 | static analysis | ✔ promoted |
 | UNIT-167 | static analysis | ✔ promoted (branch candidate) |
 | UNIT-168 | static analysis | ✔ promoted (branch candidate) |
+| UNIT-176 | static analysis | ● active |
 | UNIT-169 | static analysis | ✔ promoted (branch candidate) |
 
 ## Ledger video

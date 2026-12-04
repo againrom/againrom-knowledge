@@ -4290,6 +4290,25 @@ Population: the `rom.exe` `.text` linear sweep (Capstone skip-data) for immediat
 
 **Unknown.** The colour shown for a read past the buffer. A run of a map with group 13 frame 0, capturing the minimap, settles it.
 
+## Terrain costs at mission start
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TERR-310 | The world constructor reads ten `Cost` keys of `map.reg` over program defaults; installed values in class order Land..Road are 8, 8, 8, 14, 6, 12, 8, 16, 8, 6; no map among the five censused in saved files changes a cost. | High / Medium | ● active | [EXP-0671](../experiments/EXP-0671-rom1-battle-xp/) |
+
+### TERR-310
+
+Composed from published bodies; no new window.
+
+- Source. `R0116` writes the program defaults Land 8, Grass 8, Flowers 9, Sand 14, Cracked 6, Stones 12, Savanna 11, Mountain 16, Water 8, Road 6 and reads each `Cost*` key of section `Terrain` over them (`TERR-238`).
+- Values. Both installed `map.reg` files give 8, 8, 8, 14, 6, 12, 8, 16, 8, 6 in that order; 376 saved baselines confirm the installed values are used (`TERR-238`, `TERR-230`).
+- Use. The classifier blends two class costs in five levels and a water cell keeps the entry literal 8, so `CostWater` is never consumed on a water cell (`TERR-PASS-050`). The cost plane enters path steps for movers whose `vt+0x20` returns 1 and every move duration (`TERR-COST-052`).
+- The constructor window names no per-map source for the ten keys.
+
+**Confidence.** High for the constructor's key reads and the installed values (instruction reads and a census in the cited claims). Medium that no other routine rewrites a cost key for a particular mission: the readers of the ten stored words were enumerated by displacement only (`TERR-238`). Medium that no map changes a cost: the keys are read through the `.reg` getter `R0452(section, key, default)` (`RES-CODE-020`, `MOVE-PARAM-006`), the reg object it queries is not read, so a per-mission override of these ten keys is excluded only for the five censused maps (`TERR-230`: 376 of 376 discriminating baselines equal the installed values).
+
+**Unknown.** Settle with the original: start two missions from the EN install and compare the cost plane bytes of one terrain class in each.
+
 ## Building footprint after LOAD
 
 Evidence is a static read of the EN `rom.exe` with a capstone and pefile probe; no process was run and the RU file was not read here. Addresses are image addresses.

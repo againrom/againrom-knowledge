@@ -180,3 +180,7 @@ transition, including the exact CRT result after either qword-range crossing, re
 **Store both fields.** Experience is not a display of the skill vector and the skill vector is not a
 display of the experience: after any raise `xp[slot]` lies in `(S(n-1), S(n)]` for level `n`, and
 only the loss ever brings them back into agreement.
+
+## Which experience value the maxima read
+
+The maximum-health and maximum-mana formulas of the human derive read the saved total `actor+0x130`. The load restores it as its own field, apart from the six slot dwords, and the maintained total counts all six slots (HERO-230). A point-spell kill credited after the effect tail writes pays the Sphere of the killing spell's own row, since the tail copies the spell id; a kill whose last write is the resolver store pays the Fire slot for kinds 1..5 (MAGIC-517, MAGIC-473, Medium).

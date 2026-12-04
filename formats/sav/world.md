@@ -32,6 +32,15 @@ tear down. Which list held the faulting element is Unknown. — SAV-1387
 10. Rebind object keys in every cell record.
 11. Run session, then SpellEffect post-load hooks.
 
+The Building and SpellEffect lists each load a count and then read and insert
+that many elements; a count of zero builds nothing. The SpellEffect post-load
+walk calls an element's slot `+0x24` only for a nonzero iterator result; the
+result for an empty list is not read (Medium). The caster of a SpellEffect is
+not saved. A standing Building keeps its saved body fields and has no effect
+object created by the load; the factory that picks the SpellEffect constructor
+on LOAD is not identified. Whether a standing Building creates effects after
+the load is Unknown. — SAV-1439, SAV-1011
+
 Saved cell rows overlay ALM-created rows before Sacks load. Cell identity
 repair waits until Sacks and triggers exist. Actor/Building/SpellEffect keys
 are already bound before terrain construction. — SAV-CELLLOAD-108,

@@ -108,3 +108,7 @@ records in total and its other scalar, `[Tasker] IntelligentCons` = 15, has no l
 the image — nothing reads it.
 
 Each of the five `R0020` calls in the six cast-chain windows centres on the actor's own cell (AI-862, Medium).
+
+## Kill credit byte
+
+The PointEffect tail writes the victim's kill-credit byte from `[[PointEffect+0x48]+0xc]`, which holds the killing spell's id for a payload `R0003` built; a kill credited after the tail pays that spell's own Sphere, not the Fire slot the resolver store gives (MAGIC-517, MAGIC-473, Medium).

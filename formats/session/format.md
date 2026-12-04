@@ -300,6 +300,15 @@ reseeds from `timeGetTime`, then the AI manager constructor reseeds from
 the same `time(0)` reseed. Computed calls between the listed calls are not
 excluded, so the exact seed-1 count is Medium. — SESS-083
 
+The generator state is the dword `+0x14` of the thread block returned by
+`R0228`. `rand` (`R0179`) and `srand` (`R0291`) read and write it. No
+code outside the C runtime calls the block getter `R0228` by a direct call
+(27 callers, all in `L19091..L19092`); a call through a register and a
+direct read of the thread slot are not searched. The save writer's 36 setter
+call sites include no seed key. A save therefore stores no seed
+in the application store; whether any other part of the save holds one is
+Medium. — SAV-1440, SAV-1437
+
 | Form | Contract |
 |---|---|
 | range wrapper `R0861(n)` | n = 0: 0, no draw; otherwise one draw, 32-bit `rand()*(n+1)` divided by 32768 toward zero; exact for 0 ≤ n ≤ 65537, above that the product can wrap |

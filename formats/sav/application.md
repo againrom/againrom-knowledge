@@ -81,6 +81,20 @@ The shortcut wire meanings are established. Original reload of populated
 bindings and later malformed-index behavior remain Unknown; restore has no
 local per-index check. — AI-QUICKSAVE-281, SAV-916
 
+The save arm of the writer has 36 setter call sites in a fixed order:
+`CurrentState/InBattle`, `Character/Name`, six `GameOptions` entries, `View/X`
+and `View/Y`, the three `SpellBook` entries, `Objects/Selection`,
+`Objects/Group<n>`, `Inventory/IsOpen`, `Projectiles/FreeIndex`, sixteen
+`Prj<id>` scalars, `Projectiles/IDs`, `Fog/FirstState` and `Fog/Data`. The
+last 20 sites (`Projectiles/FreeIndex` to `Fog/Data`) run only when the low bit
+of `CurrentState/InBattle` is nonzero, so the roots `Projectiles` and `Fog`
+exist only then (SAV-1301).
+`SpellBook/Shortcuts` is the four controller dwords `+64..+70`; each
+`Objects/Group<n>` (n = 0 to 9) is written only when its list is nonempty.
+The writer emits no group of nine shortcut records and no record that binds an
+item; whether an object listed in `Objects/Selection` or `Objects/Group<n>`
+can be an item is Unknown. — SAV-1437, SAV-1438, SAV-1301
+
 ## Fog
 
 | Key | Type | Meaning |
