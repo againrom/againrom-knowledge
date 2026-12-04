@@ -323,6 +323,8 @@ holds the client copy of Player +0x44 (Medium for the object identity). [EXP-217
 
 **Amended.** R2-ENGINE-2462: in RU the serializer `R2.0177` first calls `L2.11561`, which sorts the children of each parent it reaches by name (library sort `L2.03940`, comparator `L2.07161`) and sets flag 0x10; so the `&YA1` store written after the label holds those children in name order. RU, Medium.
 
+**Amended.** R2-ENGINE-2480: the walk sorts the root and the first+count chain only, so "each parent it reaches" holds in that sense.
+
 **Unknown.** What the pair list, the nine blocks and the 4,096-byte DLL block hold; which `Prj`, `Group` and `Fog` shapes ROM2 uses beyond the key names; whether the key set is equal to ROM1's (names were read, values were not).
 
 ### R2-SESSION-022
@@ -7089,3 +7091,25 @@ the byte were not searched; the receive arm's subtype test is not read. A town a
 R2-SESSION-153, R2-SESSION-163, R2-SESSION-164, R2-SESSION-486, R2-SESSION-596.
 
 **Evidence.** [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 3.
+## ROM2 second-game save: Outpost Serialize and LOAD words (EXP-2242)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-635 | RU and EN Outpost SAV and LOAD transfer the Building words only (base, embedded 0x16 bytes at +0x4a, +0x40..+0x68 words); no word at +0x6c..+0xc8 is transferred; the LOAD route builds through the class record. | High / Medium | ● active | [EXP-2242](../experiments/EXP-2242-rom2-store-outpost/EXP-2242.md) |
+
+### R2-SESSION-635
+
+RU and EN `allods2.exe`; row `building serialize L2.02582/L2.01659` (127 rows each, equal after masking) in `experiments/EXP-2242-rom2-store-outpost/evidence/derived/ru-en-pairs.tsv`; `evidence/native/08`, `09`.
+
+1. Both roots. Outpost Serialize (vtable slot 2) calls Building Serialize only (R2-SESSION-502). Building Serialize (RU `L2.02582`, EN `L2.01659`) calls the base Serialize (RU `L2.01164`, EN `L2.03196`), then the embedded transfer (RU `L2.04277`) on +0x4a for 0x16 bytes, then transfers the byte +0x40, the words +0x42, +0x44 and +0x46, the byte +0x48, the bytes +0x60 and +0x61 and the dwords +0x64 and +0x68.
+2. LOAD direction. After the reads the routine sets +0x3c = 0 when +0x40 is 0 and otherwise calls `L2.11735`. The base load arm reads +4, +8, +0xc (word), +0xe (word), +0x18 (word, then zeroed), +0x1c, the saved self address and the saved owner at +0x14, and a 12-byte sub-object at +0x10 (R2-ENGINE-1398, R2-SESSION-314, R2-SESSION-325).
+3. Not transferred. No store, read or transfer of +0x6c..+0xc8 (the lists +0x6c and +0x8c, +0xac, +0xb0, +0xb4, +0xb8, +0xbc, +0xc0, +0xc4, +0xc8) appears in Building Serialize or in the Outpost slot 2. The LOAD route builds the object through the class record (R2-SESSION-503), so those words hold the constructor, init and pass values of R2-ENGINE-2484 (item 5 there: +0xb0 and +0xb4 depend on a matching type-10 entry; +0xbc is RU only) until the tick or a load-side hook sets them.
+4. Population. The base Serialize body and the embedded transfer were taken from R2-ENGINE-1398 and R2-SESSION-325 and the committed listings, not re-read in full. Slot 1 is read in R2-SESSION-563 (no archive call) and slot 5 in R2-ENGINE-510 (it writes +0xc0 and +0xb4 only); slot 14 is unread.
+
+**Confidence.** High for the Building Serialize words in both roots (equal after masking). Medium for the whole-object statement: the base arm is taken from older claims and slot 14 is unread.
+
+**Unknown.** Whether slot 14 restores +0xac, +0xb0 or +0xb4. Run: RU original, save and load a mission with an Outpost, read the 0xcc object after the load.
+
+**Builds on.** R2-ENGINE-510, R2-ENGINE-618, R2-ENGINE-1221, R2-ENGINE-1222, R2-ENGINE-1398, R2-ENGINE-1817, R2-ENGINE-1818, R2-ENGINE-2372, R2-ENGINE-2484, R2-ASSET-120, R2-ENGINE-1670, R2-SESSION-314, R2-SESSION-325, R2-SESSION-502, R2-SESSION-503, R2-SESSION-563.
+
+**Evidence.** [EXP-2242](../experiments/EXP-2242-rom2-store-outpost/EXP-2242.md) question 3; `evidence/native/08`, `09`; the Building Serialize listings are the committed EXP-2237 `native/19/code-L2.02582.txt` and EXP-2078 `evidence/derived/code/en-building-serialize-L2.01659.txt`.

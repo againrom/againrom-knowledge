@@ -791,6 +791,8 @@ RU Group constructor passes the record to helper L2.00342 with 0 and 0x50 (helpe
 
 ROM2 Session +0xa728..+0xa8b7, +0xa48 and +0xa49: the EN sweep's byte operands are zero stores and the archive transfer; the 400-byte block's three sites (RU too) are init and the archive (R2-SESSION-560; High / Medium / Unknown). Unknown: the meaning of the fields and the base objects of the dword rows.
 
+RU and EN second-game save reads of the named store, the Outpost and the Shop, bearing on this page only through the store, Shop and Building classes it names: R2-ENGINE-2480, R2-ENGINE-2481, R2-ENGINE-2482, R2-ENGINE-2483, R2-ENGINE-2484, R2-ENGINE-2485 and R2-SESSION-635, read at High / Medium / Unknown. R2-ENGINE-2485 amends R2-ENGINE-2455 and R2-ENGINE-2456, and R2-ENGINE-2480 and R2-ENGINE-2483 amend R2-ENGINE-2462.
+
 RU Shop class words (class creator, two constructors, Serialize, the +0xc0 setter and its absent references): R2-ENGINE-2455 and R2-ENGINE-2456, read at High / Medium / Unknown; they bear on this page only through the Shop and Building classes it names.
 
 RU second-game save reads of the hero producer, Item +0x47, preference block, unit-state name, kill-count slot and REG leaves: R2-ENGINE-2457, R2-ENGINE-2458, R2-ENGINE-2459, R2-ENGINE-2460, R2-ENGINE-2461 and R2-ENGINE-2462, read at Medium / Unknown; they bear on this page only through the Unit, Item, Player and creature classes it names.

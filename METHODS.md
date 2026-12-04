@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5818. Observation: 143. Static analysis: 4920. Mixed: 755.
+Claims labelled: 5825. Observation: 143. Static analysis: 4927. Mixed: 755.
 
 ## Ledger ai
 
@@ -3842,18 +3842,24 @@ Claims labelled: 5818. Observation: 143. Static analysis: 4920. Mixed: 755.
 | R2-ENGINE-1879 | static analysis | ● active |
 | R2-ENGINE-1880 | static analysis | ● active (amended) |
 | R2-ENGINE-2455 | static analysis | ● active (amended) |
-| R2-ENGINE-2456 | static analysis | ● active |
+| R2-ENGINE-2456 | static analysis | ● active (amended) |
 | R2-ENGINE-2457 | static analysis | ● active |
 | R2-ENGINE-2458 | static analysis | ● active |
 | R2-ENGINE-2459 | static analysis | ● active |
 | R2-ENGINE-2460 | static analysis | ● active |
 | R2-ENGINE-2461 | static analysis | ● active |
-| R2-ENGINE-2462 | static analysis | ● active |
+| R2-ENGINE-2462 | static analysis | ● active (amended) |
 | R2-ENGINE-2435 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-2436 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-2437 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-2438 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-2439 | static analysis | ● active (amended, branch candidate) |
+| R2-ENGINE-2480 | static analysis | ● active |
+| R2-ENGINE-2481 | static analysis | ● active |
+| R2-ENGINE-2482 | static analysis | ● active |
+| R2-ENGINE-2483 | static analysis | ● active |
+| R2-ENGINE-2484 | static analysis | ● active |
+| R2-ENGINE-2485 | static analysis | ● active |
 
 ## Ledger rom2-session
 
@@ -4082,6 +4088,7 @@ Claims labelled: 5818. Observation: 143. Static analysis: 4920. Mixed: 755.
 | R2-SESSION-598 | static analysis | ● active (branch candidate) |
 | R2-SESSION-599 | static analysis | ● active (branch candidate) |
 | R2-SESSION-600 | static analysis | ● active (branch candidate) |
+| R2-SESSION-635 | static analysis | ● active |
 
 ## Ledger sav
 

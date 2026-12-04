@@ -806,6 +806,8 @@ Each pass of EN turn routine L2.00503 adds 1 to register 999 through the script 
 
 EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block (R2-SESSION-562; High / Medium / Unknown). Unknown: whether the client sends the preference message between LOAD and the first command.
 
+RU and EN second-game save reads of the named store, the Outpost and the Shop, bearing on this page only through the store, Shop and Building classes it names: R2-ENGINE-2480, R2-ENGINE-2481, R2-ENGINE-2482, R2-ENGINE-2483, R2-ENGINE-2484, R2-ENGINE-2485 and R2-SESSION-635, read at High / Medium / Unknown. R2-ENGINE-2485 amends R2-ENGINE-2455 and R2-ENGINE-2456, and R2-ENGINE-2480 and R2-ENGINE-2483 amend R2-ENGINE-2462.
+
 RU Shop class words (class creator, two constructors, Serialize, the +0xc0 setter and its absent references): R2-ENGINE-2455 and R2-ENGINE-2456, read at High / Medium / Unknown; they bear on this page only through the Shop and Building classes it names.
 
 RU second-game save reads of the hero producer, Item +0x47, preference block, unit-state name, kill-count slot and REG leaves: R2-ENGINE-2457, R2-ENGINE-2458, R2-ENGINE-2459, R2-ENGINE-2460, R2-ENGINE-2461 and R2-ENGINE-2462, read at Medium / Unknown; they bear on this page only through the Unit, Item, Player and creature classes it names.
