@@ -2,12 +2,12 @@
 
 ## Snapshot
 
-Snapshot k559, exported from the private research repository at commit
-`2958bdeead85c12e7fc0e01250da5a18fb226fed`.
+Snapshot k560, exported from the private research repository at commit
+`b534509ded57e127411b0f748d1583561c2683f3`.
 
 | Field | Count |
 |---|---:|
-| Claim ids | 5895 |
+| Claim ids | 5905 |
 | Retracted ids | 602 |
 | Format pages | 139 |
 

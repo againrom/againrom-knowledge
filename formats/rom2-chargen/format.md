@@ -34,6 +34,12 @@ Cancel posts 0x421 or closes the program, by whether an application string is em
 this route offers the campaign's choices: no mode test on it was read. — R2-ENGINE-1840,
 R2-ENGINE-1844
 
+Creation sets list object +0x30 (application +0x480) to 1. The Detail Accept ORs 4 into it and,
+when the mode is not 2, writes the new character's first file from the pre-create texts and code,
+the chosen statistics and skill, and the preview unit's statistics, skill experience and 12 worn
+items; its section A +0x2f is 5. The pre-create and detail stores read carry no mode test.
+— R2-SESSION-670
+
 Cross-reference (R2-ENGINE-2157): a mission started from one map constructs owners with `+0x38` cleared when Session `+0x74` is nonzero (set by mode below 2 or by map dword 0x84 above 1; Medium, R2-ENGINE-108, R2-ENGINE-334); the join refuses a character outside the bound read from map dword 0x88 (Medium for that identity, R2-ENGINE-1842); party placement draws from a drop list at Session `+0xc0` whose writer is not found; a Player without a hero joins with no party; a campaign mission is marked and targeted only for records on the `scenario.dll` available list (R2-ENGINE-430) and entered through the 0x468 case (R2-ENGINE-523), and IsMissionAvailable has no client caller (Medium, R2-ENGINE-421), so no further availability test is shown.
 
 ## Pre-create screen

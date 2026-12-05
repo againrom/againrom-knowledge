@@ -6365,9 +6365,9 @@ wait more than e1 + 1 container passes, and compare with the same run without th
 |---|---|---|---|---|
 | R2-SESSION-512 | ROM2 EN `.a2c` reader L2.08376 fills seven out-parameters (A, E, B, D, F, C, C length) with static section buffers in any tag order; bad magic, tag or checksum returns 0; a missing section stays null; no read result or length is checked. | High | ✔ promoted (branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
 | R2-SESSION-513 | ROM2 EN `.a2c` writer L2.07265 pre-reads an existing file, replaces each section its caller passes, needs an A, writes A, B, C, D, E, F skipping null ones, with random 15-bit keys and E pad bytes. | High / Medium | ✔ promoted (branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
-| R2-SESSION-514 | ROM2 EN `.a2c` A after the name: +0x2c bits 6-7 pick the Start unit row (client, template; server Medium), +0x2d unit byte +0x4b, +0x2e +0x23c; +0x2f, +0x30 client fields only; +0x31..+0x33 Unknown; +8 list key. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
+| R2-SESSION-514 | ROM2 EN `.a2c` A after the name: +0x2c bits 6-7 pick the Start unit row (client, template; server Medium), +0x2d unit byte +0x4b, +0x2e +0x23c; +0x2f, +0x30 client fields only; +0x31..+0x33 Unknown; +8 list key. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
 | R2-SESSION-515 | ROM2 EN `.a2c` C is nine entries (u16 kind, u16 value, u32 n, n bytes) written from and read into list object +0x8c, R2-ENGINE-768's hotkey entries (Medium); the server ignores C; both files hold 9 entries with n 0. | High / Medium | ✔ promoted (branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
-| R2-SESSION-516 | ROM2 EN `.a2c` D is 12 worn-item records (unit +0x74, +0x78, slots 3..12) that both loaders pass to unit slot +0x44; F is the bag list +0x7c, loaded by the server only; a record is u16 item word, u8 flags, count or effects. | High / Medium | ✔ promoted (branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
+| R2-SESSION-516 | ROM2 EN `.a2c` D is 12 worn-item records (unit +0x74, +0x78, slots 3..12) that both loaders pass to unit slot +0x44; F is the bag list +0x7c, loaded by the server only; a record is u16 item word, u8 flags, count or effects. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
 | R2-SESSION-517 | ROM2 EN `.a2c` E: +0..+0xc Player +0xa48, +0xa4c, +0xa58, +0xa54; +0x10 Player +0x3c; +0x14..+0x17 unit words +0x84..+0x8a (writer less bonus bytes); +0x18 spell mask; +0x1c unit +0x1c4 byte; +0x20..+0x30 skill experience; writer = inverse. | High / Medium | ✔ promoted (branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
 
 ### R2-SESSION-512
@@ -6469,6 +6469,10 @@ four strings; its switch mapping was not read. The server loader body loads the 
 **Amends.** R2-SESSION-022: the A bytes at 0x2c and 0x2f are no longer Unknown as stores. R2-ENGINE-1841: the A
 offsets of the server writer's fields.
 
+**Amended.** R2-SESSION-670: a new multiplayer character's A+0x2f is 5 (creation stores `this+0x30` = 1, the Detail
+Accept arm ORs 4). R2-ENGINE-2630: after a client load the join submit reads `this+0x30` bit 0 and sends packet 0x48
+(statistics) when it is set, else uploads the file; the server loader's row mapping is read and equals the client's.
+
 **Evidence.** [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) question 2;
 `evidence/generated/scans/en-switch-loader-L2.08800.txt`, `en-switch-template-L2.08802.txt`;
 `evidence/nav/nav1/scans/en-cstr-L2.08804.txt`, `en-cstr-L2.08805.txt`, `en-cstr-L2.08806.txt`, `en-cstr-L2.08807.txt`;
@@ -6528,6 +6532,11 @@ and `L2.01055` are unread, and the bag name of list +0x7c is R2-ENGINE-1841's.
 
 **Amends.** R2-SESSION-022: D and F are identified and the record framing is read. R2-ENGINE-1841: the first buffer is
 D and the second F.
+
+**Amended.** R2-SESSION-671: the serializer writes the count form (0x80 plus a count below 0x40, else a u16 count) for
+an item with no effects, of type 3 or 4, or of quantity 0, and the 0x20 form for any other item, with no quantity; it
+writes no unit for an effect of tag 1, sets flags bit 0x40 and clears item +8 when item +8 is nonzero; the server writer
+writes no +0x4d byte.
 
 **Evidence.** [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) question 4;
 `evidence/nav/nav1/listings/en-item-read-L2.07628.txt`, `en-item-write-L2.04797.txt`;
@@ -7277,3 +7286,194 @@ Composition of R2-ENGINE-2567, R2-ENGINE-2618, R2-ENGINE-2619, R2-ENGINE-2620, R
 **Builds on.** R2-ENGINE-2567, R2-ENGINE-2618, R2-ENGINE-2619, R2-ENGINE-2620, R2-SESSION-384, R2-SESSION-597, R2-SESSION-663.
 
 **Evidence.** [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) question 2; passes 6 to 12.
+## ROM2 multiplayer character file, join and items (EXP-2248)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-670 | ROM2 EN multiplayer New Character: full write `L2.07266` on Accept; A+0x2f = 5, E+0x10 = 1000, D the preview hero's 12 worn items. | High / Medium | ● active | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
+| R2-SESSION-671 | ROM2 EN server `.a2c` item: flags 0x80 + count or u16 count unless it has effects, else 0x20 + n, price, units; empty slot 3 bytes. | High / Medium | ● active | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
+| R2-SESSION-672 | ROM2 EN New Character D: copy `R2.0075` writes 12 worn records of the preview hero to `L2.08462`, which the full write passes. | High / Medium | ● active | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
+
+### R2-SESSION-670
+
+EN `allods2.exe`. Committed listings of earlier experiments: creation `en-create-L2.07250.txt` (EXP-2209); template
+`en-template-L2.04094.txt` and `en-template-b-L2.08758.txt`, full write `en-full-write-L2.07266.txt`, D writer
+`en-writer-d-L2.08799.txt`, serializer `en-item-write-L2.04797.txt` (EXP-2210); app command `en-app-command-L2.00787.txt`,
+attribute change `en-client-attribute-change-L2.01128.txt`, hero build `en-client-hero-build-L2.12248.txt` (EXP-2035);
+copy `en-copy-R2.0075.txt` (EXP-2094); client loader `en-charfile-client.txt` (EXP-2052). This experiment:
+`evidence/native/01-en` (C entry serializer `L2.08808`, arm 0x457), `02-en`.
+
+Route. `this` is the list object app +0x450; the client object is the one at client +0x3f6c.
+
+1. Creation `L2.07250`(0, 0, 0) on the list's last entry (R2-ENGINE-1840): `this+0x64` = app +0x3d8, the id pair to
+   `this+8`, `this+0x30` = 1 (`L2.12249`), client copy +0x3f70 zeroed; creation stores +0x114 = 1 and +0x118 = 1 in
+   `this` (the list object, the bounds L and U of R2-ENGINE-2633 for a new character, Medium that it is the join's app
+   +0x450 object) (`L2.12250`, `L2.12251`, through `[ebp-0x2c]`, the `ecx` saved at `L2.12252`), `this+0x5c` = 0, then
+   the template `L2.04094`.
+2. Pre-create OK (app command arm from `L2.12253`): text 1 to `this+0x10`; a `:` in text 2 stores the number after it
+   at `this+0x88` when it is 1..16, else 0, and cuts text 2 there; a non-empty text 2 is appended to the name after
+   the string `L2.12254`, a bar character (pass 3); `this+0x34` = code << 6 (0x40 mage, 0x80 female, R2-ENGINE-283); client object +0xec and
+   +0xf8 = text 1 and text 2; `L2.12248` zeroes `this+0x4c` and `this+0x5c` and runs the template.
+3. Detail statistic and skill changes: `L2.01128`(four values, skill) stores `this+0x4c..+0x58`; a nonzero skill goes
+   to `this+0x5c` and sets client object +0x1b8 bit 8; then the template.
+4. Template: the Start unit row by `this+0x34 & 0xc0` (R2-SESSION-514); `this+0x4c..+0x58` to unit +0x84..+0x8a when
+   `this+0x4c` is nonzero; `this+0x5c` = unit +0x23c when it is 0; `L2.01135`(`this+0x5c`, 20); copy `R2.0075` into
+   the client object; client object +0x180..+0x183 from +0x144, +0x147, +0x145, +0x146; `this+0x60` = client object
+   +0x28.
+5. Copy `R2.0075`, in the branch taken when unit virtual +0x30 returns nonzero: client object +0x16c..+0x17c = unit
+   +0x240..+0x250; words +0xd, +0xf and +0x11 of the buffer `L2.08462` = 0; then `L2.04797`(buffer, 0) for unit +0x74,
+   unit +0x78 and slots +0x208+4i for i = 3..12, with a base-constructed local item (`L2.01752`) for a null slot. Each
+   record goes to buffer +0x13 plus word +0x11, and word +0x11 grows by the record's length.
+6. Detail Accept (app command): `this+0x30` |= 4 (`L2.12255`); when app +0x5d8 is not 2 the full write
+   `L2.07266`(`this`) runs (`L2.08757`), then 0x489 is posted when app +0x3dc is nonzero, else 0x451. When app +0x5d8
+   is 2, `L2.00168` runs instead and no file is written.
+
+The new file (sections and framing: R2-SESSION-022, R2-ENGINE-1853):
+
+| Field | Value |
+|---|---|
+| A +0 | the creation id pair (`this+8`) |
+| A +8 | app +0x3d8 (`this+0x64`) |
+| A +0xc | text 1, or text 1, a bar character and text 2 before its `:` (`this+0x10`) |
+| A +0x2c | 0, 0x40, 0x80 or 0xc0 (`this+0x34`) |
+| A +0x2d | client object +0x28 (`this+0x60`) |
+| A +0x2e | the chosen skill, else the Start unit's +0x23c (`this+0x5c`) |
+| A +0x2f | 5 (`this+0x30`) |
+| A +0x30 | N of a `:N` suffix when 1..16, else 0 (`this+0x88`) |
+| E +0..+0xc | 0 |
+| E +0x10 | 1000 |
+| E +0x14..+0x17 | the preview unit's four statistics after the template (client object +0x180..+0x183) |
+| E +0x18 | client object +0x1c |
+| E +0x1c | client object byte +0x118 (Unknown: no store of it is read; creation's +0x118 store is in `this`) |
+| E +0x20..+0x30 | the preview unit's +0x240..+0x250 (client object +0x16c..+0x17c) |
+| B | client copy +0x3f70, zeroed by creation |
+| D | `L2.08462` from +0xa, length word +0x11 plus 9 (`L2.12256..L2.12257`): three header bytes the copy does not write, words +0xd = 0 and +0xf = 0, word +0x11 = the records' length, then the preview unit's 12 worn-item records |
+| C | nine entries from `this+0x8c` through `L2.08808`: u16 kind, u16 value, u32 n, n bytes (the routine returns n + 8) |
+| F | none |
+
+C. Creation, pre-create and template store nothing at `this+0x8c`. The client loader `L2.01814` loads a file's C
+entries there (`L2.12258..L2.12259` through `L2.08809`, `this` from `L2.12260`), so a new file carries the entries of
+the last character file loaded on the list, or the list object's initial entries.
+
+**Confidence.** High for every store in the route and the table (EN bodies read). Medium: the copy's branch on unit
+virtual +0x30 (the virtual body for a Start unit is unread; the skill-experience sources of E sit in the same branch);
+no other writer of `L2.08462` is shown to run between the last template call and Accept (the other writers are server
+message builders and a type dispatcher, pass 2); the C entries. Unknown: the values of client object +0x1c, +0x28
+and +0x118 (the creation, template and copy bodies read store none of them; the full write reads E+0x1c from client
+object +0x118 at `L2.12261`). EN only.
+
+**Unknown.** Client object +0x1c, +0x28 and +0x118 for a new character; the C entries of a new file; RU. Run: EN original,
+multiplayer list, create a female mage with one skill, changed statistics and the name suffix `:3`, Accept, then
+decode the new `.a2c` and compare A+0x2c..+0x30, E, D and C with the previously selected file.
+
+**Amends.** R2-ENGINE-1853: the multiplayer route to the full write is read (High) and D is no longer Unknown.
+R2-SESSION-514: A+0x2f of a new character is 5. R2-ENGINE-1840: a new character's first file comes from the full
+write on the Detail Accept.
+
+**Builds on.** R2-ENGINE-283, R2-ENGINE-287, R2-ENGINE-403, R2-ENGINE-1840, R2-ENGINE-1852, R2-ENGINE-1853,
+R2-SESSION-022, R2-SESSION-416, R2-SESSION-514, R2-SESSION-515, R2-SESSION-516, R2-SESSION-517.
+
+**Evidence.** [EXP-2248](../experiments/EXP-2248-rom2-mp-character/EXP-2248.md) question 1; passes 1 to 3.
+
+### R2-SESSION-671
+
+EN `allods2.exe`. Committed listings of earlier experiments: server writer `en-chr-writer-L2.08323.txt` and
+`en-chr-writer-tail-L2.08682.txt` (EXP-2209); serializer `en-item-write-L2.04797.txt` and the installed-file table
+`en-a2c.tsv` (EXP-2210). This experiment: `evidence/native/02-en` (serializer tail `L2.12262`, `L2.04819`, `L2.08812`),
+`10-en` (`L2.04820`, `L2.06937`, the server dispatch tables), `15-en` (the rest of `L2.06937`).
+
+Sections. The server writer `L2.08323` writes D from unit +0x74, +0x78 and slots +0x208+4i for i = 3..12, in that
+order, with a base-constructed item (`L2.01752`: word 0, quantity 1) for each null, and F from every item of the bag
+list +0x7c with a count word. Each of the seven serializer calls passes 0 as the second argument, so no record carries
+the +0x4d byte.
+
+Record per item, serializer `L2.04797`:
+
+| Item | Flags | After the flags | Bytes |
+|---|---|---|---|
+| empty slot (word 0) | 0x81 | nothing | 3 |
+| no effects (effect list +0x20 count +0xc is 0), or type +0x44 is 3 or 4, or quantity +0x42 is 0; quantity below 0x40 | 0x80 \| quantity | nothing | 3 |
+| the same, quantity 0x40 or more | 0 | u16 quantity | 5 |
+| any other item (with effects) | 0x20 \| n | u32 item +0x1c (price, R2-ENGINE-403), then n units | 7 + 2n |
+
+- The item word is item +0x40 (`L2.08812`).
+- Units: each effect of the list except tag 1 gives its tag byte +0x3c and value byte +0x40. Tag 0x29 adds the unit
+  0x32 and byte +0x42 and sets flags bit 0x10; tags 0x2c..0x30 add the tag byte again and byte +0x41. n counts units
+  and is stored as `(flags & 0xf0) | n`, so more than 15 units would alter the high bits.
+- The effect form stores no quantity; the reader gives such an item quantity 1 (R2-SESSION-516), so a stack of an item
+  with effects and of a type other than 3 or 4 loads as one.
+- When item +8 is nonzero the serializer sets flags bit 0x40 and stores 0 in item +8.
+
+Both installed files agree with the empty-slot row: a D of 12 empty records is 45 bytes (9 + 12 * 3).
+
+Leave. `L2.06937` walks every player (`L2.12263`, `L2.12264`). It lowers +0xa68 when positive. A player whose +0xa50
+is above 0 and below Session dword +0 is removed (passes 10 and 15): when its byte +0x41 is nonzero, Session +0x74 is
+nonzero and the hero +0x38 is nonnull it calls the writer (`L2.08678`) with no 15000 ms test, then removes each unit of
+the player's list from the map and the registry `L2.00325` (HP word +0x94 = -600, +0x13c = 5); for a non-empty name at
++0xa70 it formats a path from `L2.08667` and that name and passes it to `L2.12265`; it then calls `L2.01047`(0x97,
+player word +4, 0, 0) on `L2.00994`, logs a line with the name +0x18 and takes the player off the list (`L2.12266`).
+The Church stores Session dword +0 in +0xa50 (R2-ENGINE-2632). That this removal is how a hero leaves a map, and that
++0xa50 is a deadline against a clock at Session +0, are inferred (caller and Session +0 unread). The other writer call sites
+lie in the item-move arm (type 0x22, `L2.08670`) and in the arm of type 0x23 (`L2.08671`) by the order of the dispatch
+targets, and in the arms 0x48, 0x33 and 0x34, death, the experience award and item use (R2-ENGINE-1841, R2-ENGINE-1911,
+R2-ENGINE-2170).
+
+**Confidence.** High for the record forms and the second argument (bodies read). Medium that `L2.06937` serves a
+hero leaving and for the arm of `L2.08671` (layout). No write to disk by the server writer has been observed
+(R2-ENGINE-1868). EN only.
+
+**Unknown.** The file as written in play. Run: EN server with its own character files (Session +0x74 nonzero), join
+with a hero wearing two items and carrying a stack of potions and an item with effects, leave, and decode the file.
+
+**Amends.** R2-SESSION-516 (the flag form each item takes; tag 1 is not written; item +8 is cleared; no +0x4d byte in
+the server file). R2-ENGINE-1841 (the call site `L2.08678` is in the player removal `L2.06937` and is not time-gated;
+`L2.08670` and `L2.08671` lie in the arms of types 0x22 and 0x23).
+
+**Builds on.** R2-ENGINE-403, R2-ENGINE-800, R2-ENGINE-1215, R2-ENGINE-1911, R2-ENGINE-2170.
+
+**Evidence.** [EXP-2248](../experiments/EXP-2248-rom2-mp-character/EXP-2248.md) question 3; passes 2, 10 and 15.
+
+### R2-SESSION-672
+
+EN `allods2.exe`. Committed listings of earlier experiments: full write `en-full-write-L2.07266.txt`, template
+`en-template-L2.04094.txt` and `en-template-b-L2.08758.txt` (EXP-2210); copy `en-copy-R2.0075.txt` (EXP-2094). This
+experiment: `evidence/native/01-en` (references of `L2.08462`), `02-en` (every instruction with the immediate
+`L2.08462`, nine sites), `11-en` (`L2.12267`), `12-en` (`L2.12268`).
+
+Source. The full write `L2.07266` reads app +0x5d8 (it returns when the value is 2) and app +0xd0, the client: B is
+client +0x3f70 and the client object is `L2.04502`(client). For D it reads no application field: it pushes the address
+`L2.08462` (`L2.12269`). The template takes the client object the same way (`L2.12270`, app +0xd0) and calls the copy
+`R2.0075`(unit) on it (`L2.03388`), where the unit is the preview hero `L2.00214`(Start row name, 1, 0).
+
+Bytes of D, from buffer +0xa (the D writer copies word +0x11 plus 9 bytes):
+
+| Buffer offset | Section offset | Value | Set by |
+|---|---|---|---|
+| +0xa..+0xc | 0..2 | not written by the copy or by the constructors `L2.12268` (+4..+9) and `L2.12267` (+9 = 0x76, words +0xd, +0xf, +0x11 = 0) that the static initializer `L2.12271` runs on the buffer; a 0x76 bag message built earlier in the process leaves word +0xa = a unit's word +4 and, in two builders, byte +0xc = 1 or 2 | the image's initial value or the last 0x76 build |
+| +0xd, +0xf | 3..6 | 0 | the copy |
+| +0x11 | 7..8 | the records' length | the copy, growing with each record |
+| +0x13.. | 9.. | 12 records: unit +0x74, +0x78, slots +0x208+4i for i = 3..12 | the copy through `L2.04797`(buffer, 0), in the branch where unit virtual +0x30 returns nonzero |
+
+Record values follow R2-SESSION-671: an empty slot is word 0, flags 0x81; an item with no effects is its word and 0x81;
+an item with effects takes the 0x20 form. The preview hero's items are those the Humans template load `R2.0088` equips
+from the row (Medium: R2-ENGINE-2281): for the fighter rows Iron Long Sword, Iron Plate Cuirass, Iron Plate Boots, Iron
+Plate Bracers, Iron Scale Gauntlets and Hard Leather Mail; for the mage rows Wood Staff with castSpell Fire_Arrow:1,
+Uncommon Robe and Uncommon Cloak (R2-ASSET-076; Medium: R2-ENGINE-2281). Which slot each item takes, and whether an item that finds its slot
+taken is written, are not read: D holds worn slots only and the new file has no F.
+
+The other code with the immediate `L2.08462` is four 0x76 bag-message builders, the static initializer and
+destructor, and the dispatcher `L2.12272` (pass 2); none is shown to run between the template and the Accept.
+
+**Confidence.** High for the source of D, the header words and the record order (bodies read). Medium for the three
+header bytes (the image's initial value at `L2.08462` is not read) and for the copy's branch on unit virtual +0x30.
+Unknown: the slot of each row item, hence which of the 12 records hold an item.
+
+**Unknown.** The D records of a new file. Run: EN original, multiplayer list, create one fighter and one mage, Accept,
+and decode D of each new `.a2c`.
+
+**Amends.** R2-ENGINE-1853 (D's source is read: the static buffer, filled by the template's copy, with no application
+field).
+
+**Builds on.** R2-ENGINE-1747, R2-ENGINE-2281 (Medium), R2-ASSET-076, R2-SESSION-516, R2-SESSION-670, R2-SESSION-671.
+
+**Evidence.** [EXP-2248](../experiments/EXP-2248-rom2-mp-character/EXP-2248.md) question 4; passes 1, 2, 11 and 12.

@@ -605,7 +605,7 @@ states what the action does in the game; a row that rests on an unread helper ca
 | 29 | 4 | Sets remaining time p3 on the area effects of spell p2 at cell (p0, p1) (Medium) | R2-ENGINE-1749 |
 | 24 | 3 | Casts spell low8(p2) once from cell (p0, p1) at unit U with power word p3, no default; the caster is then deleted (Medium) | R2-ENGINE-1740, R2-ENGINE-1742 |
 | 30 | 3 | Sets duration p1 on U's effects of spell p0 (Medium) | R2-ENGINE-1749 |
-| 17 | 2 | Puts U back on the map at the cell its stored position gives (Medium, unread getters), else within 3 cells (Medium, unread free-cell test); re-adds it to the registry and clears bit 0x08 | R2-ENGINE-1744 |
+| 17 | 2 | Puts U back on the map at the cell its stored position gives (position bytes 0 and 1), tested twice, else within 3 cells: six random cells, then the 3 x 3 square x outer (Medium, unread free-cell test); re-adds it to the registry and clears bit 0x08 | R2-ENGINE-1744, R2-ENGINE-2636 |
 | 18 | 2 | Takes U off the map (Medium) and puts V within 3 cells of U's cell (Medium, unread free-cell test) | R2-ENGINE-1744 |
 | 34 | 1 | Stores p1 as U's health, defence or absorption for p0 6, 15 or 16 (Medium; the hit resolver reads defence and absorption as signed words, R2-ENGINE-2212) | R2-ENGINE-1749, R2-ENGINE-2212 |
 

@@ -2,8 +2,8 @@
 
 # ROM2 character file (`.a2c`)
 
-Every statement about a loader, writer or field below is read in EN `allods2.exe`; RU `allods2.exe`
-and `a2server.exe` were not read.
+Every statement about a loader, writer or field below is read in EN `allods2.exe` unless it names RU; the RU loaders
+are compared in the Loaders section.
 
 A ROM2 character is a standalone file named `<decimal id0><decimal id1>.a2c`.
 It is a magic dword and six sections, each with a 16-byte header, a per-section
@@ -75,17 +75,18 @@ R2-SESSION-513
 | 0 | 8 | identity pair `id0`, `id1`; the file name | R2-SESSION-022 |
 | 8 | 4 | list key: the client list keeps a file whose value matches the application's; creation stores the application value; the server writer stores 0 | R2-ENGINE-1840, R2-SESSION-514 |
 | 0x0c | 32 | name, NUL-terminated; the client splits it at a bar character into two strings | R2-SESSION-514 |
-| 0x2c | 1 | flag; bits 6 and 7 pick the unit row `Start_MF` (0), `Start_MM` (0x40), `Start_FF` (0x80), `Start_FM` (0xc0) in the client loader and the creation template; the server loader's mapping was not read (Medium) | R2-SESSION-514 |
+| 0x2c | 1 | flag; bits 6 and 7 pick the unit row `Start_MF` (0), `Start_MM` (0x40), `Start_FF` (0x80), `Start_FM` (0xc0) in the client loader, the creation template and the server loader | R2-SESSION-514, R2-ENGINE-2630 |
 | 0x2d | 1 | unit byte +0x4b | R2-SESSION-514 |
 | 0x2e | 1 | unit byte +0x23c | R2-SESSION-514 |
-| 0x2f | 1 | client field; the server writer stores 4; the Esc write clears bit 0 | R2-SESSION-514 |
+| 0x2f | 1 | client field; a new character's first file holds 5 (creation stores 1, the Detail Accept ORs 4); the server writer stores 4; the Esc write clears bit 0 | R2-SESSION-514, R2-SESSION-670 |
 | 0x30 | 1 | client field; the rename stores N of a `:N` name suffix (1..16, else 0); the server writer stores owner byte +0xa44 | R2-SESSION-514 |
 | 0x31..0x33 | 3 | not read by the client or server loader bodies read; Unknown | R2-SESSION-514 |
 
 Cross-reference (R2-ENGINE-2157): a mission started from one map constructs owners with `+0x38` cleared when Session `+0x74` is nonzero (set by mode below 2 or by map dword 0x84 above 1; Medium, R2-ENGINE-108, R2-ENGINE-334); the join refuses a character outside the bound read from map dword 0x88 (Medium for that identity, R2-ENGINE-1842); party placement draws from a drop list at Session `+0xc0` whose writer is not found; a Player without a hero joins with no party; a campaign mission is marked and targeted only for records on the `scenario.dll` available list (R2-ENGINE-430) and entered through the 0x468 case (R2-ENGINE-523), and IsMissionAvailable has no client caller (Medium, R2-ENGINE-421), so no further availability test is shown.
 
-The server loader reads only +0x2c, +0x2d and +0x2e of A (Medium). The uses of
-+0x2f and +0x30 after a client load are Unknown. — R2-SESSION-514
+The server loader reads only +0x2c, +0x2d and +0x2e of A (Medium). After a client load
+the join submit reads +0x2f bit 0: set sends the statistics packet 0x48, clear uploads the file. The use of +0x30 after
+a client load is Unknown. — R2-SESSION-514, R2-ENGINE-2630
 
 ## Section B
 
@@ -115,6 +116,21 @@ D holds 12 records (unit +0x74, +0x78 and slots 3..12 on the server writer), eac
 passed to unit slot +0x44 by both loaders; that they are the worn items, and that
 F is the bag, is Medium. Only the server loader reads F. Both measured files hold 12 D records and no F
 record. — R2-SESSION-516
+
+Which form the EN serializer writes for each item:
+
+| Item | Flags | After the flags | Bytes |
+|---|---|---|---|
+| empty slot (word 0, quantity 1) | 0x81 | nothing | 3 |
+| no effects, or type 3 or 4, or quantity 0; quantity below 0x40 | 0x80 \| quantity | nothing | 3 |
+| the same, quantity 0x40 or more | 0 | u16 quantity | 5 |
+| any other item | 0x20 \| n | u32 price (item +0x1c), n units | 7 + 2n |
+
+An effect of tag 1 gives no unit; tag 0x29 adds the unit 0x32 and the effect's byte +0x42 and sets flags bit 0x10;
+tags 0x2c..0x30 add the tag again and byte +0x41. The 0x20 form stores no quantity, so a stack of such an item loads as
+one. A nonzero item +8 sets flags bit 0x40, and the serializer then clears item +8. The server writer writes no
++0x4d byte. A player removal that writes the hero with no time test is inferred to be the leave (Medium); no write to
+disk by the server writer has been observed. — R2-SESSION-671
 
 ## Section E
 
@@ -156,6 +172,26 @@ read of the static buffer `L2.08755` by other code was not searched; that no
 other path fills client +0x3f70 from a file is Medium (census of displacement
 and immediate forms). The 0xba and 0xb3 receipts change the copy. — R2-ENGINE-1852, R2-SESSION-416, R2-ENGINE-1271
 
+A missing A, E or D makes the EN server loader return 0 and the join is refused. The loader sets no bound on the
+statistics, skills or money; it drops the Start unit's items, fills a slot for each D record with a nonzero word, puts
+F into the bag and sets health and mana to their maxima. When the server keeps its own files (Session +0x1a8 = 0,
++0x74 nonzero) it reads `chr\<player name>\<id0><id1>.a2c`, or `<id0><id1>.a2c` for an empty name, and ignores the
+upload. — R2-ENGINE-2630
+
+The RU `allods2.exe` loader `L2.01819` matches the EN loader in all 712 instructions after masking hexadecimal values
+of five or more digits. RU `a2server.exe`: 645 of the 712 EN instructions equal; the RU window has 755. It names the
+hero from A+0xc, and its one direct caller loads the server's own file; no upload path to it is found by direct
+references (Medium). — R2-ENGINE-2631
+
+The EN client loader also sets the character's map-level bounds from E. It derives the five skills from the skill
+experience at E +32 to +48 and takes the largest, m. The lower bound L is 1 for m up to 50, 2 up to 75, 3 up to 95,
+else 4; the upper bound U is 1 for m up to 25, 2 up to 50, 3 below 90, else 4. The client's join request carries L
+and U in bytes 2 and 3 of its packed dword. The EN join refuses with code 0xe ("too strong") when +0x1cc (Medium: map
+dword 0x88) is below L and with 0xf ("too weak") when it is above U, after the Player loop left `[ebp-0x14]` at 0 and
+when +0x1cc is not -1. Medium that the request reads the bounds of the loaded file: the two objects are matched by
+their fields, not by a read store; New Character creation stores L = U = 1 in the list object. — R2-ENGINE-2633,
+R2-ENGINE-1842, R2-SESSION-670
+
 ## Client writes
 
 Each write passes only the sections below; an existing file keeps the others.
@@ -165,7 +201,7 @@ step reaches them, and the reading of the arguments of `L2.08764` and
 
 | Event | Sections passed | Claim |
 |---|---|---|
-| result of the app +0x36c screen other than 0x446 (Accept 0x445 by R2-ENGINE-283 on the New Game route; the multiplayer route to this screen is Medium, R2-ENGINE-1840), mode not 2 | A, B, C, D, E | R2-ENGINE-1854 |
+| result of the app +0x36c screen other than 0x446 (Accept 0x445 by R2-ENGINE-283 on the New Game route; on the multiplayer route the Detail Accept, R2-SESSION-670), mode not 2 | A, B, C, D, E | R2-ENGINE-1854, R2-SESSION-670 |
 | rename | A | R2-ENGINE-1854 |
 | key 0x1b of `L2.06472` when app +0x404 is 1 and the mode is not 2 | A, E | R2-ENGINE-1854 |
 | hotkey assignment | C | R2-ENGINE-1854 |
@@ -175,9 +211,47 @@ step reaches them, and the reading of the arguments of `L2.08764` and
 Neither the creation routine nor its template contains a call of the writer or
 of any routine that calls it; their callees were not followed, so that creation
 writes no file is Medium. A new character's first file is the Detail-screen
-write, holding A, B, C, D and E and no F (Medium). The
-D bytes it carries come from a shared static buffer and are Unknown.
-— R2-ENGINE-1853
+write, holding A, B, C, D and E and no F. — R2-ENGINE-1853
+
+## New multiplayer character
+
+The EN Detail Accept ORs 4 into list object +0x30 and, when the mode is not 2,
+runs the full write. The new file holds (Medium where marked):
+
+| Field | Value |
+|---|---|
+| A +0 | the creation identity pair |
+| A +8 | the application list key |
+| A +0xc | text 1 of the pre-create screen, or text 1, a separator string (unread, Medium) and text 2 before its `:` |
+| A +0x2c | the pre-create code shifted left by 6: 0, 0x40, 0x80 or 0xc0 |
+| A +0x2d | client object +0x28 (Unknown (no store read)) |
+| A +0x2e | the chosen skill, else the Start unit's +0x23c |
+| A +0x2f | 5 |
+| A +0x30 | N of a `:N` suffix of text 2 when 1..16, else 0 |
+| E +0..+0xc | 0 |
+| E +0x10 | 1000 |
+| E +0x14..+0x17 | the preview unit's four statistics after the template |
+| E +0x18 | client object +0x1c (Unknown (no store read)) |
+| E +0x1c | Unknown |
+| E +0x20..+0x30 | the preview unit's skill experience +0x240..+0x250 |
+| B | the client copy +0x3f70, which creation zeroes |
+| D | from the static buffer: three header bytes the template's copy does not write, two zero words, the records' length, then the preview unit's 12 worn records (unit +0x74, +0x78, slots 3..12) |
+| C | the nine entries the list object holds: the last loaded file's, or its initial entries (Medium) |
+| F | none |
+
+The preview unit is the creation template's Start unit after the chosen
+statistics and the chosen skill at 20. That no other writer of the static
+buffer runs between the template and Accept is Medium. — R2-SESSION-670
+
+The full write reads no application field for D: it passes the address of the static buffer, which the template's
+copy fills (in the branch where unit virtual +0x30 returns nonzero, Medium). The buffer's constructors write offsets
++4..+9 and the three words, not the three header bytes at buffer +0xa..+0xc; a 0x76 bag message built earlier in the
+process leaves a unit word at +0xa and 1 or 2 at +0xc there. Each record follows the serializer forms of the Sections D
+and F table. The preview hero wears what the Humans template load equips (Medium: R2-ENGINE-2281) from its Start
+row: Iron Long Sword, Iron Plate Cuirass, Iron Plate Boots, Iron Plate Bracers, Iron Scale Gauntlets and Hard Leather
+Mail for a fighter; Wood Staff with castSpell Fire_Arrow:1, Uncommon Robe and Uncommon Cloak for a mage (Medium:
+R2-ENGINE-2281). The slot of each item, and so which of
+the 12 records hold one, is Unknown. — R2-SESSION-672
 
 A `BlCh` (`0x68436c42`) first dword marks a different variant whose flags at
 offset 0x4c drive a cleanup scan; its writer was not found. — R2-SESSION-022
@@ -190,6 +264,12 @@ application value (+0x3d8, source Unknown; an A +8 of 0x529c0291 or 0xbaadf00d i
 by +0x3d8). It orders the kept files by file time and appends one text entry; OK on that entry
 runs the creation routine, which creates a new character in memory and writes no file (callees unread, Medium).
 Medium that the entry means "new character". — R2-ENGINE-1840, R2-ENGINE-1853
+
+The kept files are listed newest first by the last-write time of the find record (Medium for the field's identity);
+a file with a time equal to a kept one goes after it. The appended last row is `main.txt` line 120, `New Character`
+in EN (Medium that the text table entry is that line). RU: line 120 of the RU `main.txt` is `Новый персонаж`; that the
+RU list appends entry 0x78 is unread (Medium). In application mode 2 the list
+holds that row alone. — R2-ENGINE-2634, R2-ENGINE-1840
 
 The EN in-process server character writer requires Session +0x1a8 zero and +0x74 nonzero; the map build
 stores `0x84 > 1` there, the server init stores `mode < 2`, other writers are unclassified, and

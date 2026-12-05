@@ -693,8 +693,14 @@ reader exists in EN). The Shop constructor bodies store nothing in +0x70..+0xbf;
 with no matching entry holds there is Unknown. — R2-ENGINE-2110
 
 With Session+0x74 nonzero (Medium that this is multiplayer), the EN Inn and Shop entries call L2.04906
-(takes the hero off the map, Medium: the bodies of L2.03601 and L2.00312 were not read); the Shop leave
-method and the Inn method L2.01850 call L2.01848, which tries the hero's own cell at radius 0 and then 3.
+(takes the hero off the map, Medium: L2.03601 calls L2.03569 and L2.06913, whose bodies are not read); the Shop
+leave method and the Inn method L2.01850 call L2.01848, which tries the hero's own cell at radius 0 and then 3.
+Radius 0 tests that cell twice; radius 3 tests six random cells, y and x each drawn over -1..+2 of it, then the nine
+cells x-1..x+1 (outer) by y-1..y+1 (inner). The hero stands on the first cell that passes; a candidate whose y is
+below 12 (clamped y in the random tries, unclamped y in the scan) is skipped and cannot pass (R2-ENGINE-2094), and
+when none passes the hero is not re-added to the registry. The second call takes the position the first left (the
+clamped own cell). That the cell is the one the
+hero entered from is Medium (R2-ENGINE-2636, amending R2-ENGINE-1912 and R2-ENGINE-1744).
 Request 0x3a carries the Inn choice in dword +0xe: 0xaaaaaaaa leaves, and a value below 0x100 indexes the
 player's list in Inn +0x88 (the XP and gold effect is by the RU item routine, Medium for the EN arms, which are
 not read); which value takes an offer and the kind of offer are Unknown. The Shop buy and sell arms call the
@@ -744,7 +750,12 @@ R2-ENGINE-520, R2-ENGINE-1695 (amended), R2-ENGINE-1831
 
 Kind 0x42 (Multiplayer Church, a name in the Buildings table) has its own branch after the Pointer test: when getter L2.08896 on
 L2.08702 returns 4, it calls L2.08897 with the owner id, then L2.08898 and L2.08899, and stores Session
-dword +0 in owner +0xa50; what these calls do is Unknown. In the EN client the Shop and Inn messages 0x83
+dword +0 in owner +0xa50. The value 4 is the transport kind the protocol choice stores at +0x4e0; the
+first call finds the owner's connection entry, and the other two call routines whose bodies are unread (their effect
+on the connection is Medium); +0xa50 is the mark the player walk
+compares with Session dword +0 before it writes the hero's file and removes the player (that the mark leads to that
+removal is Medium). No health, mana or money store is in these bodies; with another transport kind the branch does
+nothing. — R2-ENGINE-2632. In the EN client the Shop and Inn messages 0x83
 and 0x84 reach selectors L2.00602 and L2.00425 through application messages 0x42a and 0x42b (High for
 the tables and arms; the shop and inn identity of the selectors is Medium and the page a multiplayer game
 shows is Unknown). The loose root maps place 172 building kinds: 29 have an EN state-15 arm and 143 have
@@ -1140,6 +1151,15 @@ the 64-byte field (map+0xd8 in the loader) is above 1; what the receiving window
 shows is Unknown (Medium that these are the displayed name and description). The
 client map loader reads both fields into locals that no instruction of its windows
 up to `L2.09857` names again (Medium for the tail). — R2-ENGINE-2143
+
+The list reads `*.alm` in the folder current at program start and needs the header
+string `M7R` with a count of at least 2. A host whose `maps` section names no map
+(and no `-map"` argument) gets the map view that starts this list (the section-name
+test `L2.08598` and the file the parser reads are Medium and Unknown in
+R2-ENGINE-1819). The view's OK and enable tests compare only L <= v + 1 <= U, v from
+the last character of the item text (R2-ENGINE-2633); what the predicate `L2.12217`
+(field-6 number not 16) gates is Unknown. Medium that the view's items are built from
+the posted entries and that the digit is dword 0x88. — R2-ENGINE-2635, R2-ENGINE-2143
 
 Complete ROM2 field meanings, arbitrary malformed-map acceptance, a ROM1
 hard player-count rejection above its installed maximum of nine, and the
