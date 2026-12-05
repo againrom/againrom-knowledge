@@ -32,7 +32,7 @@ area is `R0824`'s `+0.5` before its truncate.
 | HERO-MP-006 | Mana maximum, the same three steps on a different stat and the opposite class multiplier. | High | ● active | [EXP-0063](../experiments/EXP-0063-hero-stats/) |
 | HERO-SIGHT-007 | Sight and carry capacity. | High / Unknown | ● active (amended, superseded, contested) | [EXP-0063](../experiments/EXP-0063-hero-stats/) |
 | HERO-SPEED-008 | Speed, and the overload penalty that is the only place load touches anything. | High / Unknown | ● active | [EXP-0063](../experiments/EXP-0063-hero-stats/) |
-| HERO-SKILL-009 | Six skill slots, not five and not ten — one shared set of five that the class renames, plus a `General` slot the sheet does not show. | High | ● active | [EXP-0063](../experiments/EXP-0063-hero-stats/) |
+| HERO-SKILL-009 | Six skill slots, not five and not ten — one shared set of five that the class renames, plus a `General` slot the sheet does not show. | High | ● active (amended) | [EXP-0063](../experiments/EXP-0063-hero-stats/) |
 | HERO-XP-010 | RETRACTED twice over by EXP-0135. | High | ✖ retracted | [EXP-0063](../experiments/EXP-0063-hero-stats/), [EXP-0069](../experiments/EXP-0069-combat-loop/), **[EXP-0135](../experiments/EXP-0135-skill-raise/)** |
 | HERO-COMBAT-011 | Attack, damage and defence — and two of the three are barely derived at all. | High | ● active (partially retracted) | [EXP-0063](../experiments/EXP-0063-hero-stats/) |
 | HERO-RESIST-012 | The five elemental resistances share one source, and it is Spirit halved. | High | ● active | [EXP-0063](../experiments/EXP-0063-hero-stats/) |
@@ -77,7 +77,7 @@ area is `R0824`'s `+0.5` before its truncate.
 | HERO-APPEAR-051 | All twelve visible-equipment slots are read — by a routine `callto:` cannot see — and each occupied one contributes a per-item sheet under one of four figure directories. | High | ● active | [EXP-0115](../experiments/EXP-0115-held-item/) |
 | HERO-APPEAR-052 | The ordered list slot 0 indexes is a shipped text file — `main\text\heropicture.txt`, 25 lines — and it is why one arm of the name chain is unreachable. | High / Unknown | ● active (amended) | [EXP-0115](../experiments/EXP-0115-held-item/) |
 | HERO-APPEAR-053 | Nothing is composited over the world sprite: a held weapon is visible because the whole body sheet changes. | High / Medium | ● active | [EXP-0115](../experiments/EXP-0115-held-item/) |
-| HERO-APPEAR-054 | The client's slot array is twelve wide, its entries are `0x24`-byte objects, and nothing outside the two message arms edits it. | High / Medium | ● active | [EXP-0115](../experiments/EXP-0115-held-item/) |
+| HERO-APPEAR-054 | The client's slot array is twelve wide, its entries are `0x24`-byte objects, and nothing outside the two message arms edits it. | High / Medium | ● active (amended) | [EXP-0115](../experiments/EXP-0115-held-item/) |
 | HERO-APPEAR-055 | Slot 0's presence and the sex bit together select one of eight 48-byte blocks. | High / Unknown | ● active | [EXP-0115](../experiments/EXP-0115-held-item/) |
 | HERO-APPEAR-056 | `spritesb.256` is drawn in the world, by the frame selector, at the same frame index as `sprites.256`. | High | ● active (partially retracted) | [EXP-0115](../experiments/EXP-0115-held-item/) |
 | HERO-FIGURE-057 | The figure compositor renders the character TWICE, and the second rendering is not a picture. | High | ● active | [EXP-0119](../experiments/EXP-0119-figure-compositor/) |
@@ -199,6 +199,9 @@ area is `R0824`'s `+0.5` before its truncate.
 *(amended by EXP-0065: the mage half of the five shared slots now has a consumer — `MAGIC-POWER-004` reads `skill[Sphere]` off this array, so the dual naming is not decorative.)* **Six skill slots, not five and not ten — one shared set of five that the class renames, plus a `General` slot the sheet does not show.** Storage is `actor+0xa8 + 2i` for `i = 0..5`, ending at `+0xb3`; `+0xb4` is written as the damage byte by the same routine, so **ten slots would not fit**. `Data.bin`'s own column titles for the six are `Skill.General`, `Skill.Blade (Fire)`, `Skill.Axe (Water)`, `Skill.Bludgen (Air)`, `Skill.Pike (Earth)`, `Skill.Shooting (Astral)` (`EXP-0049/evidence/databin-schema.csv`, group `F humans`, indices 11..16) — **the game's own text gives each of the five its warrior label and its mage label in one string**, and the chargen screen loads `chrgen\fighter\{sword,axe,Mace,Pike,Bow}` or `chrgen\mag\{fire,water,air,earth,astral}` for the same five positions off the one class bit (`R0133`, arm selected by `param_2 = record+0x18c & 2`). Slots 1..5 are restored from a base copy at `+0x116 + 2i`, have a bonus `+0xe8 + 2i` added, and are clamped to `[0,100]` **twice** (`L03933`, `L03934`); **slot 0 is in neither loop** but is in the experience sum. Character generation sets exactly one slot: `R0837` zeroes 1..5 (`L03935`) then writes one (`L03936`), with the value **20** when `[L03937] == 2` and **10** otherwise (`L03938`/`L03939`; the same pair at `L03940`/`L03941`), and a value above 10 also runs the starting-equipment arm (`L03942`). *Origin note:* the owner's «5 навыков воина, 5 навыков мага» and their hedged «возможно это всегда просто 5 полей» both aimed this reading; the record decides it, and the second is the one the record agrees with
 
 **Confidence.** High (the slot count is bounded by the next field's writer, the loop bounds are the `CMP` operands, and the dual naming is the shipped file's own column titles)
+
+**Amended.** `HERO-244`: at `L03940`/`L03941` the server builder pushes 20 only when
+`[L03937] == 2` and `server+0x0c == 0` (`L03887..L19199`); otherwise 10.
 
 ### HERO-XP-010
 
@@ -505,6 +508,11 @@ area is `R0824`'s `+0.5` before its truncate.
 **The client's slot array is twelve wide, its entries are `0x24`-byte objects, and nothing outside the two message arms edits it.** The constructor `R0593` clears twelve dwords at `drawable+0x15c` (the count 0xc at `L03455`, then a repeated dword store starting at `drawable+0x15c`) and nulls `+0x194`/`+0x198`; the destructor `R0893` releases twelve through `vt+0x04` (the count 0xc at `L04316`); both stamp the same vptr `L02468`, which fixes the owning class. The entry's constructor is `R0894`, sixteen instructions: vptr `L04317`, `+0x4` from its argument, `+0x10 = 1`, `+0x1c = +0x20 = -1`, the rest zero; `+0x6` is the appearance `u16`, `+0xc` a heap blob of `+0xa` bytes. Sweeping all twelve displacements and keeping the hits whose owner lies in the class's own method extent `L04318..L04319`, plus `R0509`: the **writers** are the four message stores (`L04320`, `L04321`, `L04322`, `L04323`) and the constructor and destructor; the **readers** are `R0551` (slots 0, 1, 7), `R0745` (all twelve, indexed), `R0577` and `R0877` (slot 0 only), and `R0595`'s copy path. There is no client-local edit: an equipment change reaches the drawable only by a re-send
 
 **Confidence.** High for the array width, the entry layout and the classified hit list (each is a named instruction and the extent is fixed by the vptr the constructor and destructor both store) / **Medium** for "nothing outside the two arms edits it": a displacement sweep cannot see a wholesale `REP MOVSD` of the containing object, and the twelve raw counts (86/77/74/70/47/48/36/33/45/39/45/90 hits) are shared with unrelated object families and with stack frames, so only the extent-filtered sub-list was read
+
+**Amended.** `ITEM-281`: the network character file reader `R0592` also edits the array. It
+deletes each slot object, reads the twelve dwords into `drawable+0x15c` (`L19200..L19201`)
+and replaces each nonzero one with an object from the second constructor `R1026` and the
+entry reader `L19202` (`L19203..L19204`).
 
 ### HERO-APPEAR-055
 
@@ -1129,9 +1137,17 @@ allocation section in `claims/registry.md` is authoritative.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| HERO-213 | Outside phase 2, `R2314` writes the network character file (name format `L17914`): tag `AlCh`, name, flags, the four creation stats; with flag bit 0 clear also 16 Player-scalar bytes, slots and the archive. | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
+| HERO-213 | Outside phase 2, `R2314` writes the network character file (name format `L17914`): tag `AlCh`, name, flags, the four creation stats; with flag bit 0 clear also 16 Player-scalar bytes, slots and the archive. | High / Medium | ● active (branch candidate, amended) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 | HERO-214 | Connected, with `L17915` accepting, the client rewrites its file from a character packet (match Medium); `L12802` exports from six direct sites: join, reporter, teardown, actor tick, disconnect, `R2129`. | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 | HERO-215 | When a Player's primary hero is torn down, `R0208` adds 1 to `player+0x54`, calls `R0059` (unread), in network mode exports the character, and then sets health -50. | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
+| HERO-240 | New Character (last row of the multiplayer character page, close code `0x445`) calls `R1553(0, 0, 0)`: flags 1, class bits from `-female`/`-mage`, name from `-name` or `Unnamed`, stats 25, skill index 1. | High / Medium | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
+| HERO-241 | A new network character is the 140-byte short form with flags 5: name at `+0xc`, class/sex bits at `+0x50`, Body, Reaction, Mind, Spirit at `+0x54..+0x60`, skill index `+0x64`, face `+0x68`; no read field holds a weapon. | High / Medium / Unknown | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
+| HERO-242 | Main frame `+0x3b8`, copied into file `+0x6c` and matched by the character list, has three `.text` stores: zero-register stores in the constructor and `R1664`, and client message 14's dword `+0xa`. | High / Medium | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
+| HERO-243 | On join `R0821` sends `0x48` when flags bit 0 is set or the phase `+0x6bc` is 2; otherwise `0xbe` with the stored payload when its count `+0x118` is nonzero, and no character message when the count is 0. | High | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
+| HERO-244 | A short form joins via `0x48` and `R0823`: class bits and face pick the template, stats stay unless over budget (then 25), the skill index gets 10 and its weapon on a hosted map (Medium); name via `Player+0x18`; no field sets money. | High / Medium | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
+| HERO-245 | Empty short-form fields: a stat of 0 stays 0 (`T(0) = 0`), skill index 0 trains General and gives a fighter no weapon (Medium), a class/face byte of 0 gives the suffix `.f5`; a skill index above 5 is stored outside the six slots. | High / Medium / Unknown | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
+| HERO-246 | A long form joins through `0xbe` and `R1378`: the archive gives the hero, 16 payload bytes give `Player+0x38` (money), `+0x48`, `+0x4c`, `+0x54`; a zero import result refuses or builds stats 25, skill index 1, class/face byte 1. | High / Medium | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
+| HERO-247 | Long form: money (`Player+0x38`) and three Player scalars at file `+0x8c`, repeated at the payload start; worn-item entries after twelve slot dwords at `+0x140`; no named field holds experience or carried items (Medium). | High / Medium / Unknown | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
 
 ### HERO-213
 
@@ -1187,6 +1203,12 @@ file (index 0) kept outside the repository and a field read of it, settles both.
 server's per-profile two-number file; the client's network character file is a second form
 with its own header and blocks around the archive.
 
+**Amended.** `HERO-240` names the flag setter: the draft `R1553` stores flags 1, so a new
+character's file ends after row 8. `HERO-241` gives the short form's fields: the 28 bytes from
+`+0x90` also hold the skill index, the face and the value of main frame `+0x3b8`. `HERO-247`
+gives the file offsets of rows 9 to 14: money and the three Player scalars at `+0x8c`, repeated
+at the payload start. `ITEM-281` gives row 13's records: item entries of 5 + L bytes.
+
 ### HERO-214
 
 - Client: in `R0509` (`L17925..L02957`) the character packet (`+0xa` count, data at
@@ -1240,6 +1262,314 @@ the teardown leads to was not read.
 **Unknown.** None beyond `HERO-214`'s run.
 
 **Amends.** None.
+
+### HERO-240
+
+- The character page's close routine `L19205` (`evidence/n6/listings/w-L19205.txt`; reached
+  through the `.rdata` slot `L19206`, `evidence/n6/dwordrefs.tsv`) compares the selected row
+  `[[this+0x7c]+0xd0]` with the row count of the character object minus 1 (`L19207`, `jne`
+  at `L19208`) and the close code with `0x445` (`L19209`, `jne` at `L19210`). When both
+  are equal it calls `R1553(0, 0, 0)` on the character object (`L19211`). The arm `0x425`
+  makes the same call (`L11305`, `TEXT-073`).
+- `R1553` (`evidence/n2/listings/w-R0592-1.txt`, `w-R0592-2.txt`, read to its `ret 0xc` at
+  `L19212`), with `this` = main frame `+0x420`:
+  - copies main frame `+0x3b8` into `+0xa8` before any test (`L19213`, `L19214`; `HERO-242`);
+  - with a null name argument (`test` at `L19215`, `je` at `L19216`) stores 0 into `+0x74`
+    (`L19217`), ORs `0x80` when the command line holds `-female` (`L19218`..`L19219`) and
+    `0x40` when it holds `-mage` (`L19220`..`L19221`); the name `+0x10` is the text after
+    `-name`, at most 31 bytes, cut at the first space (`L19222`..`L11310`), else `Unnamed`
+    (`L11295`, `L11313`..`L11314`); strings in `evidence/n3/cstr.tsv`;
+  - stores into `+0x8` the 8-byte result of the import called through `L18230`, or, when it
+    returns 0, the dword returned by the import called through `L00849` (`L19223`..`L19224`);
+  - appends the name to the list at `+0xcc` and the file index returned by `L19225` to the
+    list at `+0xe4`, stores 1 into the flags word `+0x70` (`L19226`) and the last row into the
+    selection `+0x10c` (`L19227`);
+  - builds a preview drawable when view `+0x3f54` is 0, then calls `R0832(25, 25, 25, 25, 1)`
+    (`L19228`..`L19229`): the four stats 25 and skill index 1 (`HERO-BUY-003`).
+- With flags bit 2 clear, the page close reaches the pre-create opener `R0909` (`TEXT-073`).
+
+**Confidence.** High for the two tests of `L19205`, the call and every store listed: each is
+an instruction of the windows named. Medium that the last row is the row labelled New
+Character: the label comes from `MENU-168`'s route capture, not from the code. Medium for the
+two imports (their names were not read) and for `L19225` (not read).
+
+**Amends.** `HERO-213`'s Unknown "the bit's setter was not read": `R1553` stores the whole
+flags word as 1.
+
+**Amends.** `SAV-1332`: `R1553` is read to its return (`L19212`); the other two routines
+named there stay unread.
+
+### HERO-241
+
+- Path from the draft (`HERO-240`) to the file, each step read:
+  - pre-create Forward (arm of `R0709`, `L19230`..`L19231`, EXP-0652 committed listing
+    `listings/functions.txt`) copies the typed name with an unbounded string copy into main
+    frame `+0x430` = object `+0x10`, stores `T[pre+0x1cc] << 6` as a whole dword into `+0x494` =
+    object `+0x74` (`L09357`..`L09358`; `T` = {0, 2, 3, 1}, `SESS-HERO-013`), then calls
+    `R0591`;
+  - `R0591` reloads Body `+0x90`, Reaction `+0x94`, Mind `+0x98`, Spirit `+0x9c` (default 25),
+    Skill `+0xa0` (default 1) and Face `+0xa4` (default 1) from the `npc.reg` section chosen by
+    `+0x74 & 0xc0` (`HERO-STAT-001`; EXP-0549 committed listing `m27-fn-L04539.txt`);
+  - the detailed page writes stats and skill through `R0832` (`HERO-BUY-003`,
+    `HERO-CHARGEN-082`);
+  - Play ORs 4 into main frame `+0x490` = flags (`L19232`, `L19233`) and, outside phase 2,
+    calls `R2314(0)` (`L19234`; `MENU-169`).
+- With a null argument `R2314` leaves flags bit 0 as the draft set it, writes rows 1 to 8 of
+  `HERO-213` and stops at `L17921`/`L19235`. The file is the short form, 140 bytes:
+
+  | file offset | bytes | source | value for a new character |
+  |---|---|---|---|
+  | `+0x00` | 4 | tag | `AlCh` |
+  | `+0x04` | 8 | `+0x8` | the draft's import value |
+  | `+0x0c` | 32 | `+0x10` | the name, NUL-terminated |
+  | `+0x2c` | 32 | `+0x30` | no store found on this path; value Unknown |
+  | `+0x4c` | 4 | `+0x70` | flags 5 (bit 0 draft, bit 2 Play) |
+  | `+0x50` | 4 | `+0x74` | 0 male fighter, `0x80` female fighter, `0xc0` female mage, `0x40` male mage |
+  | `+0x54` | 16 | `+0x90..+0x9c` | Body, Reaction, Mind, Spirit (dwords) |
+  | `+0x64` | 4 | `+0xa0` | skill index |
+  | `+0x68` | 4 | `+0xa4` | face |
+  | `+0x6c` | 4 | `+0xa8` | main frame `+0x3b8` (`HERO-242`) |
+  | `+0x70` | 28 | `+0xac` | no store found on this path; value Unknown |
+
+- The draft path stores nothing into the object bytes that the writer puts at file
+  `+0x2c..+0x4b` and `+0x70..+0x8b` (no store found in the two zones searched); the file holds
+  32 and 28 bytes there, values Unknown.
+- No read field holds a weapon; the `0x48` message and the hero build take none (`HERO-244`):
+  the hero build derives the weapon from the skill index and the class bits (`HERO-START-039`,
+  `HERO-192`).
+- Stores at `+0x70` and `+0x490` (`evidence/n1/dispstores.tsv`, zones `L09260-L01460` and
+  `L19236-L19237`): the census lists 23 stores at `+0x70` in the two zones (and 153 outside
+  them) and one at `+0x490`. Three are on the character object by their listing: the draft's
+  `L19226`, the packet arm's clear `L19238` and the Play arm's `L19233`. The other 20 were
+  not attributed to an object; Medium that none is on it. No store at `+0xa8`/`+0x4c8` other than
+  the draft's, and none at `+0x30`/`+0x450` or `+0xac`/`+0x4cc` on the character object, was
+  found in those zones (`evidence/n3/dispstores.tsv`).
+
+**Confidence.** High for the order of the path, the file offsets and the values written by
+the routines read. Medium that nothing between the draft and Play changes flags bit 0: the
+census prints only two zones, 20 of its 23 `+0x70` stores there were not attributed to an
+object, and block copies and stores through other displacements are outside it; the reader
+`R0592` replaces the flags only when a stored row is selected. Unknown for the values of the
+two spans with no store found.
+
+**Unknown.** The bytes at `+0x2c` and `+0x70` of a new file. A run of the EN original that
+creates one network character and keeps a copy of `game0000.chr` outside the repository,
+compared field by field with this table, settles them and the import value at `+0x04`.
+
+**Amends.** `HERO-213`: the file holds the four stats and also the skill index, the face and
+`+0xa8`; for a new character it ends after row 8.
+
+### HERO-242
+
+- `.text` displacement census of stores at `+0x3b8` (`evidence/n6/dispstores.tsv`, zone the
+  whole code range): three. The main frame constructor tail `R0341` stores `edi`
+  (`L19239`), the register it stores into a run of fields set to zero
+  (`evidence/n5/listings/w-R0341.txt`). The routine `R1664`, the arm of message `0x441`
+  (`L19240`, EXP-0652 `listings/jt.tsv`), stores `ebp` (`L19241`), then repeats a message
+  pump and the client dispatcher `R0509` until `+0x3b8` is nonzero (`L19242`, `je` at
+  `L19243`) or 15000 ms pass (`L19244`, `ja` at `L19245`), and posts `0x426`.
+- The client dispatcher stores the dword at message `+0xa` into `[ebp-0x10]+0x3b8` (`L19246`,
+  `evidence/n7/listings/w-R0509-0.txt`) in the arm the switch on message byte `+9` minus 3
+  gives selector 11, so message byte 14 (`evidence/n8/switch-rows.tsv`).
+- The draft copies this value into file `+0x6c` (`HERO-240`), and the character list keeps only
+  files whose `+0x6c` equals it (`MENU-168`).
+
+**Confidence.** High for the three stores and the store at `L19246`. Medium that the
+constructor's and `R1664`'s values are 0: the registers were not traced to their loads.
+Medium that `[ebp-0x10]` is the main frame: its load is outside the window. The meaning of
+message 14 and who sends it are not read.
+
+**Builds on.** `MENU-147` reads `R1664` as the transport acquisition with the 15000 bound and
+the `0x426` post; this card adds its `+0x3b8` store (`L19241`); the Unknown of `SESS-101`
+about the wait switch stays.
+
+**Unknown.** The value a server sends in message 14. A run of the EN original that opens the
+multiplayer page with and without a connection and keeps both new `game*.chr` files settles
+the value at `+0x6c` in each case.
+
+### HERO-243
+
+- Inputs: the committed listing of `R0821` (EXP-0652 `listings/ranges.txt`; list of sources in
+  `evidence/q2/sources.tsv`).
+- `R0821` tests flags bit 0 (`test` of `[esi+0x70]` at `L19247`, `jnz` at `L19248`) and
+  compares the phase `+0x6bc` of the frame object with 2 (`L19249`, `jz` at `L19250`). Either
+  jump goes to `R0822` (`L03845`), the `0x48` builder (`SESS-HERO-014`).
+- With bit 0 clear outside phase 2 it loads the count `+0x118` of the array at `+0x110`
+  (`L08711`) and tests it (`L07302`, `jz` at `L19251`). A nonzero count sends `0xbe` through
+  `R1377(+0x110)` (`L07301`); a zero count jumps to `L19252`, past both sends, so no
+  character message is sent.
+- A selected stored row is read into the character object by `R0592`, flags included
+  (`HERO-241`; the reader passes `+0x70` and 4 to the read call at `L19253`..`L19254`,
+  `evidence/n2/listings/w-R0592-0.txt`). A short form has
+  flags 5 and takes `0x48` (through `HERO-241`, Medium). A long form has bit 0 clear
+  (`HERO-213`) and takes `0xbe` or nothing.
+
+**Confidence.** High: one routine read whole, each branch an instruction.
+
+**Amends.** `PARTY-CARRY-005`: the `0x48` send is chosen by flags bit 0 or phase 2, not by an
+absent payload; with bit 0 clear outside phase 2 and no payload nothing is sent.
+
+**Amends.** `MENU-170`: its arm `0x457` text sends the stored character through `R1377` when
+flags bit 0 is clear and else through `R0822`; `R0821` sends `0x48` also in phase 2 and
+sends no character message when bit 0 is clear and the count `+0x118` is 0.
+
+### HERO-244
+
+- Inputs: committed listings of `R0823` (EXP-0549 `m47-fn-R0823.txt`); sources in
+  `evidence/q2/sources.tsv`.
+- Message `0x48` carries file `+0x54`, `+0x58`, `+0x5c`, `+0x60` (Body, Reaction, Mind, Spirit),
+  `+0x64` (skill index) as five bytes and one byte of file `+0x68` (face) OR file `+0x50`
+  (class/sex bits): `R0822` copies them from main frame `+0x4b0..+0x4c4` and `+0x494`
+  (`SESS-HERO-014`), where the reader puts the file's fields (`HERO-241`). File `+0x04`, `+0x2c`,
+  `+0x4c`, `+0x6c` and `+0x70` are not in the message.
+- `R0823`, with `Player+0x34` zero, picks one of four templates by class bits 6 and 7 and a
+  face suffix by the low six bits (`SESS-HERO-014`), then equips the template (`HERO-192`).
+- Stats: it stores the four bytes at hero `+0x84`, `+0x86`, `+0x88`, `+0x8a` (`L13983..L19255`)
+  unless `140 - ΣT(stat)` is negative (`cmp` at `L03885`, `jl` at `L19256`), which stores 25
+  in all four (`L03886..L09377`; `HERO-BUDGET-004`).
+- Skill and experience: it calls `R0837(skill index, value)`. The value is 20 only when
+  `[L03937] == 2` (`cmp` at `L03887`, `jne` at `L19257`) and `server+0x0c == 0` (`cmp` at
+  `L19258`, `jne` at `L19199`), pushed at `L03940`; otherwise 10 (`L03941`).
+  `R0837` zeroes slots 1 to 5, stores the value in the indexed slot (`HERO-SKILL-009`) and
+  calls `R0899` (`L19259`), which sets each skill's experience to `S(level)` and the total
+  to their sum (`HERO-XP-077`): `S(10) = 1593` for the chosen skill. Slot 0 keeps the template's
+  level unless the index is 0.
+- Items: `R0837` replaces the template weapon with the literal of the slot (`HERO-START-039`,
+  `HERO-192`); `server+0x138` adds `PlasmaSword` (`HERO-192`); the `Quest Documents` producer
+  `R0993` builds its item only when `server+0x0c == 0` (`PARTY-037`).
+- Name: file `+0x0c` reaches main frame `+0x430`, the join packet `+0x16` and `Player+0x18`
+  (`HERO-CHARGEN-085`); `R0823` copies `Player+0x18` into hero `+0x80` (`L04511..L04512`).
+- Money: no field of the file or of `0x48` sets it. The join's participant factory `R0913`
+  stores 100 into `Player+0x38` when it is 0 (`PARTY-MONEY-024`).
+- Scope: a `Player` whose `+0x34` is nonzero takes the existing-primary arm (`HERO-DEFEAT-136`)
+  and is not built from the file's fields; this card states the build for `+0x34` zero.
+
+**Confidence.** High for the fields carried and the stores of `R0823`. Medium that a
+multiplayer hero gets value 10, no `Quest Documents` and money 100: the first two rest on the
+reading of `server+0x0c` nonzero as a multiplayer map (Medium in the AI and menu cards), and the
+purse value on `PARTY-MONEY-024`, whose join was observed in a campaign, not on a hosted map.
+
+**Unknown.** A native witness. A run of the EN original that hosts a map with the server-save
+switch, joins with a stored short form of known stats and skill index, leaves, and decodes the
+server's character file (stats, skill slots, worn weapon, the 16 Player bytes) settles the
+value, the money and the items.
+
+**Amends.** `HERO-SKILL-009`: the server pair `L03940`/`L03941` pushes 20 only when
+`server+0x0c == 0` as well as `[L03937] == 2`.
+
+### HERO-245
+
+- Inputs: the listings of `R0823` and `R0837` (EXP-0519 `bodies.txt`) and the `T(n)`
+  annotation of EXP-0063 (`evidence/q2/sources.tsv`).
+- Stat 0: `T(n) = trunc(0.349 × 1.15^(n-1) + 0.5)` gives `T(0) = 0`, so four stats of 0 pass the
+  budget and the hero keeps 0; `R0823` tests no lower bound (`HERO-BUDGET-004`).
+- Skill index 0: `R0837` stores the value in slot 0, `General` (`L03936`; `HERO-SKILL-009`).
+  On the value-10 arm (`cmp` with 10 at `L03942`, `jle` at `L19260`), when `R0442`
+  returns 0 (`test` at `L19261`, `je` at `L19262`), the slot minus 1 is compared with 4
+  (`L19263`, unsigned `ja` at `L19264`); slot 0 and slots above 5 jump to `L19265`, which
+  passes 0 to actor `vt+0x3c` (`L19266`). When `R0442` returns nonzero the staff arm runs for
+  any slot.
+- Skill index above 5: the store `+0xa8 + 2 × index` has no bound (`L19267..L03936`;
+  `SAV-899`); index 6 writes `+0xb4`, past the six slots. The creation page supplies only 1 to 5
+  (`SAV-934`); a stored file can hold any value.
+- A class/face byte of 0 (the packed byte of message `0x48`) gives `.f5` (`SESS-HERO-014`): the
+  file's face dword reaches the message as one byte.
+- Name: an empty file `+0x0c` gives an empty `Player+0x18`, which `R0823` copies.
+
+**Confidence.** High for the stores and branches named. Medium that `R0442` tests the mage
+class (its body was not read; the staff literals sit on its nonzero arm) and that the fighter is
+left with no weapon: the template weapon is removed first (`HERO-192`), and what actor
+`vt+0x3c` does with 0 was not read. The unarmed fighter is read on the value-10 arm only; the
+value-20 arm from `L19268` was not read.
+
+**Unknown.** Whether the join accepts an empty name, and the effect of a skill index above 5. A
+run of the EN original that hosts a map and joins with stored files edited to skill index 0, 6
+and an empty name, with a save or server file of each hero, settles them.
+
+### HERO-246
+
+- Inputs: committed listings of the server arm (EXP-0249 `route-listings.txt`,
+  `L19269..L17244`); sources in `evidence/q2/sources.tsv`.
+- Client: a long form with a nonzero payload count sends `0xbe` (`HERO-243`); `R1377` puts the
+  payload at packet `+0x0e` and its word count at `+0x0a` (`PARTY-CARRY-005`).
+- Server: when its own character file for the participant opens, it reads that file into the
+  same packet field and imports it instead (`SESS-102`). The importer `R1378` reads one archive
+  graph with one root actor and assigns the payload's first 16 bytes to `Player+0x38` (money),
+  `+0x48`, `+0x4c`, `+0x54` (`PARTY-CARRY-005`). The archived Human gives class, sex, stats,
+  skills and items; the importer then names it from `Player+0x18`, fills its pools and clears
+  its map state (`PARTY-LOSS-006`). A nonzero result is stored at `Player+0x34` (`L17244`).
+- A zero result (`cmp` at `L19270`, `jnz` at `L17227` for nonzero) with `server+0x150 == 0`
+  (`cmp` at `L19271`, `jnz` at `L19272`) and `server+0x0c` nonzero (`cmp` at `L19273`,
+  `jz` at `L19274`) logs a refusal and builds no hero (`SESS-102`). Otherwise it calls `R0823(player, 25, 25, 25, 25, 1, 1)` (`L19275..L03851`):
+  stats 25, skill index 1 and class/face byte 1 (no mage bit, no female bit, face 1).
+- Money: the stored dword replaces the join's value, so a stored 0 gives 0.
+
+**Confidence.** High for the client choice, the importer's stores and the fallback arguments,
+each an instruction. Medium for "replaces the join's value": it assumes the join's factory runs
+before the `0xbe` arm, which the client order (`HERO-CHARGEN-085`) supports but no server listing
+of both was read. The meanings of `+0x48`, `+0x4c`, `+0x54` are not read (`HERO-215` adds 1 to
+`+0x54` when the primary hero is torn down).
+
+**Unknown.** A native witness of the refusal and the fallback. A run of the EN original that
+hosts a map without the server-save switch and joins with a long form whose archive is cut
+short settles which branch a corrupt file takes.
+
+**Amends.** `SESS-102`: the fallback call passes skill index 1 and class/face byte 1 besides the
+four values 25.
+
+### HERO-247
+
+- Inputs: the committed listing of `R2314` (EXP-0652 `listings/functions.txt`), the reader
+  windows `evidence/n2/listings/w-R0592-0.txt` and `w-R0592-1.txt`, and `evidence/n9`.
+- Called with a payload array (data `+4`, count `+8`) that is not null (`cmp` at `L19276`, `jz`
+  at `L19277`) and not empty (`cmp` at `L19278`, then `cmp` at `L19279`, `jnz` at
+  `L19280`), the writer copies it into the array at `+0x110` (`L19281`), clears flags bit 0 (`L17924..L19238`) and copies the
+  payload's first four dwords into `+0x78`, `+0x7c`, `+0x80`, `+0x84` (`L19282..L19283`).
+  Without one it stores 100, 0, 0, 0 there (`L19284..L19283`).
+- File offsets of the rows written when bit 0 is clear (`L19285..L19286`), after the 140
+  bytes of the short form:
+
+  | file | bytes | source |
+  |---|---|---|
+  | `+0x8c` | 4 | `+0x78`: money, `Player+0x38` (`PARTY-CARRY-005` order) |
+  | `+0x90`, `+0x94`, `+0x98` | 4 each | `+0x7c`, `+0x80`, `+0x84`: `Player+0x48`, `+0x4c`, `+0x54` |
+  | `+0x9c` | 4 | `+0x88` (unread) |
+  | `+0xa0` | 4 | `+0x8c`: four low bytes of `[frame+0xec]+0x64..+0x70` (`L19287..L19288`) |
+  | `+0xa4` | 28 | `+0x90..+0xab`: the creation fields of file `+0x54..+0x6f` again (`HERO-241`) |
+  | `+0xc0` | 4 | `+0xac` |
+  | `+0xc4` | 88 | drawable `[[frame+0xd0]+0x3f54]` `+0xfc` (16), `+0x138` (32), `+0xe4` (16), `+0xf0` (16), `+0x20` (4), `+0x24` (4) |
+  | `+0x11c` | 32 | `+0xac..+0xcb` |
+  | `+0x13c` | 4 | `+0x8c` |
+  | `+0x140` | 48 | the twelve slot dwords of drawable `+0x15c`, written raw (`L19289..L19290`) |
+  | `+0x170` | 5 + L per entry | one item entry per nonzero slot dword (`ITEM-281`) |
+  | next | 4 | payload count `+0x118`, in words |
+  | next | 2 × count | payload `+0x114`: 16 Player bytes, then the compressed archive (`PARTY-CARRY-005`) |
+
+- The reader `R0592` reads the twelve dwords (`L19291..L19201`) and, for each nonzero
+  one (`cmp` at `L19203`, `je` at `L19292` for zero), builds a new slot object and reads an
+  entry (`L19293..L19204`), so a stored dword only marks a slot as occupied.
+- Gold is the dword at `+0x8c` and the payload's first dword. Experience is the archived Human's
+  total `+0x130` and per-skill dwords `+0x1cc + 4i`, with levels at `+0xa8` (`SAV-HEROXP-063`,
+  `SAV-HEROSKILL-064`). Items are the archived Human's inventory `+0x7c`, worn references and
+  Spellbook (`SAV-CARRY-050`); the entries at `+0x170` copy only the worn items shown on the
+  figure (`HERO-APPEAR-047`, `ITEM-281`).
+- No named field of the file holds experience or the carried items, which are in the
+  compressed archive (Medium); the unread spans of this table (`+0x9c`, `+0xa0`, `+0xc0`,
+  `+0xc4..+0x11b`, `+0x11c..+0x13b`, `+0x13c`) are not excluded as holders.
+
+**Confidence.** High for the sequence of pushed sizes and addresses; Medium that `R2316` and
+the file slots `+0x40`, `+0x3c` write and read the pushed number of bytes: the callees are unread
+and are taken from their argument shape, as in `HERO-213`. The offsets follow from the pushed
+sizes of one routine read whole. Medium for gold at both places: it rests on the copy order and
+on `PARTY-CARRY-005`'s 16-byte block. Medium for experience and items inside the archive: the
+archive is one `WriteObject` of the hero (`PARTY-CARRY-005`), and no stored file was decoded.
+
+**Unknown.** The meanings of `+0x88`, the drawable blocks and the span `+0xac..+0xcb`. A run of
+the EN original that hosts a map, joins, gains gold and experience, leaves, and keeps the long
+`game*.chr` outside the repository settles them: compare `+0x8c` with the gold shown, and the
+decompressed archive's experience with the character page.
+
+**Amends.** `HERO-213`: file offsets of rows 9 to 14; the 16 Player bytes are stored twice.
 
 ## Route observation: hero creation
 

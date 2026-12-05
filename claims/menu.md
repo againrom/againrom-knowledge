@@ -2445,7 +2445,7 @@ debugger may change the exit path.
 |---|---|---|---|---|
 | MENU-168 | Main-menu buttons 1..8 post `0x425`, `0x426`, `0x43b`, `0x428`, `0x418`, `0x422`, `0x429`, `0x10`, each only when its `+0xe4` bit is clear; `0x426` sets phase 0 and shows page `+0x35c` (Medium: the character page). | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 | MENU-169 | Outside phase 2, Play on the detailed creation page calls the character-file writer `R2314` and posts `0x451`; `0x45c` routes by kind to `0x454`, `0x455` or `0x452`; what posts `0x45c` after Ok is Medium. | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
-| MENU-170 | Rows for `frame+0x338` accept results `0x44d`, `0x44e`, `0x44f`; `L06382` creates buttons `0x44f` and `0x44e` (link from dialog `L17936` to `L06382` unread, Medium; `L17937` also pushes `0x44f`). | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
+| MENU-170 | Rows for `frame+0x338` accept results `0x44d`, `0x44e`, `0x44f`; `L06382` creates buttons `0x44f` and `0x44e` (link from dialog `L17936` to `L06382` unread, Medium; `L17937` also pushes `0x44f`). | High / Medium | ● active (branch candidate, amended) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 | MENU-171 | Cancel in Select Connection returns to the character page outside phase 3 and to the main menu in phase 3; Cancel in the map dialog posts `0x45c`; the character page's Cancel posts `0x421` or closes. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 | MENU-172 | Server (`0x422`) sets phase 3 and posts `0x451`; in phase 3 `0x452` calls `R1666` without page `0x452`, and `0x457` skips the character send `R0821`. | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 
@@ -2563,6 +2563,10 @@ that each switch address holds the switch named (texts read in an uncommitted pa
 
 **Amends.** `SESS-PHASE-002` names the phase-1 and phase-3 starts; this card adds the controls
 that reach them and the phase-0 start `R1323`.
+
+**Amended.** `HERO-243`: its arm `0x457` text sends the stored character through `R1377`
+when flags bit 0 is clear and else through `R0822`; `R0821` sends `0x48` also in phase 2
+and sends no character message when bit 0 is clear and the count `+0x118` is 0.
 
 ### MENU-171
 

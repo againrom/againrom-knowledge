@@ -268,14 +268,27 @@ read outside the committed evidence and are Medium (SESS-100, SESS-101, SESS-102
 - Join file (SESS-102): a per-name server character file (`L17994`) guarded by a lock file
   in the same directory (`L17995`), or a bare two-number file (`L17996`). With
   `server+0x150 == 0` in network mode a failed import refuses the character; otherwise the
-  join logs an invalid character and calls the accepter with four values 25. A later
+  join logs an invalid character and calls the accepter with four values 25, skill index 1
+  and class/face byte 1 (HERO-246). A later
   `R1132` passes the lock-file path to an unread call taken as its delete; its caller was
   not searched, so when the lock file goes is Unknown.
 - Client file (HERO-213, HERO-214): the network character file (name format `L17914`) in the
-  current directory, written at creation. The client rewrites it when it is connected and
+  current directory, written at creation. A new character's file is the 140-byte short form
+  with flags 5 (HERO-240, HERO-241); its field `+0x6c` holds main frame `+0x3b8`, which the
+  dispatcher stores from client message 14's dword `+0xa`, and the character list shows only
+  files whose `+0x6c` equals it (HERO-242, Medium: the value a server sends and the main-frame
+  identity of the target are unread).
+  The client rewrites it when it is connected and
   `L17915` accepts a character packet; the match of the server's packet to that handler is
   Medium. The server exports from six direct call sites; register-indirect calls were not
   searched.
+- Join with a stored client file: flags bit 0 set (the short form) or phase 2 sends `0x48`;
+  bit 0 clear sends `0xbe` with the stored payload when its count is nonzero and nothing when
+  it is 0 (HERO-243). For a participant with no primary hero, `0x48` builds a new hero from
+  the class bits, face, four stats, skill index and, through the participant, the name; no
+  field sets money (HERO-244). Empty and out-of-range fields follow HERO-245. `0xbe` imports
+  the archived hero and the four Player scalars, money first (Medium for the join's value being
+  replaced; HERO-246).
 
 ## Random stream
 

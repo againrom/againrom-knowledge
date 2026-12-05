@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5886. Observation: 143. Static analysis: 4986. Mixed: 757.
+Claims labelled: 5895. Observation: 143. Static analysis: 4995. Mixed: 757.
 
 ## Ledger ai
 
@@ -1119,7 +1119,7 @@ Claims labelled: 5886. Observation: 143. Static analysis: 4986. Mixed: 757.
 | HERO-MP-006 | static analysis | ● active |
 | HERO-SIGHT-007 | static analysis | ● active (amended, superseded, contested) |
 | HERO-SPEED-008 | static analysis | ● active |
-| HERO-SKILL-009 | static analysis | ● active |
+| HERO-SKILL-009 | static analysis | ● active (amended) |
 | HERO-XP-010 | static analysis | ✖ retracted |
 | HERO-COMBAT-011 | static analysis | ● active (partially retracted) |
 | HERO-RESIST-012 | static analysis | ● active |
@@ -1164,7 +1164,7 @@ Claims labelled: 5886. Observation: 143. Static analysis: 4986. Mixed: 757.
 | HERO-APPEAR-051 | static analysis | ● active |
 | HERO-APPEAR-052 | static analysis | ● active (amended) |
 | HERO-APPEAR-053 | static analysis | ● active |
-| HERO-APPEAR-054 | static analysis | ● active |
+| HERO-APPEAR-054 | static analysis | ● active (amended) |
 | HERO-APPEAR-055 | static analysis | ● active |
 | HERO-APPEAR-056 | static analysis | ● active (partially retracted) |
 | HERO-FIGURE-057 | static analysis | ● active |
@@ -1227,9 +1227,17 @@ Claims labelled: 5886. Observation: 143. Static analysis: 4986. Mixed: 757.
 | HERO-170 | static analysis | ● active (branch candidate) |
 | HERO-171 | static analysis | ● active (branch candidate) |
 | HERO-172 | static analysis | ✔ promoted (branch candidate) |
-| HERO-213 | static analysis | ● active (branch candidate) |
+| HERO-213 | static analysis | ● active (branch candidate, amended) |
 | HERO-214 | static analysis | ● active (branch candidate) |
 | HERO-215 | static analysis | ● active (branch candidate) |
+| HERO-240 | static analysis | ● active |
+| HERO-241 | static analysis | ● active |
+| HERO-242 | static analysis | ● active |
+| HERO-243 | static analysis | ● active |
+| HERO-244 | static analysis | ● active |
+| HERO-245 | static analysis | ● active |
+| HERO-246 | static analysis | ● active |
+| HERO-247 | static analysis | ● active |
 | HERO-ROUTE-181 | observation | ● active |
 | HERO-ROUTE-182 | observation | ● active |
 | HERO-187 | static analysis | ✔ promoted (branch candidate) |
@@ -1414,6 +1422,7 @@ Claims labelled: 5886. Observation: 143. Static analysis: 4986. Mixed: 757.
 | ITEM-269 | static analysis | ● active (amended) |
 | ITEM-270 | static analysis | ● active |
 | ITEM-271 | static analysis | ● active |
+| ITEM-281 | static analysis | ● active |
 | ITEM-259 | static analysis | ● active |
 | ITEM-260 | static analysis | ● active |
 | ITEM-261 | static analysis | ● active |
@@ -1832,7 +1841,7 @@ Claims labelled: 5886. Observation: 143. Static analysis: 4986. Mixed: 757.
 | MENU-ROUTE-166 | observation | ● active |
 | MENU-168 | static analysis | ● active (branch candidate) |
 | MENU-169 | static analysis | ● active (branch candidate) |
-| MENU-170 | static analysis | ● active (branch candidate) |
+| MENU-170 | static analysis | ● active (branch candidate, amended) |
 | MENU-171 | static analysis | ● active (branch candidate) |
 | MENU-172 | static analysis | ● active (branch candidate) |
 
@@ -4704,7 +4713,7 @@ Claims labelled: 5886. Observation: 143. Static analysis: 4986. Mixed: 757.
 | SAV-1329 | static analysis | ✔ promoted |
 | SAV-1330 | static analysis | ✔ promoted |
 | SAV-1331 | static analysis | ✔ promoted |
-| SAV-1332 | static analysis | ✔ promoted |
+| SAV-1332 | static analysis | ✔ promoted (amended) |
 | SAV-1333 | static analysis | ✔ promoted |
 | SAV-1334 | static analysis | ✔ promoted |
 | SAV-1335 | static analysis | ✔ promoted |
@@ -4836,7 +4845,7 @@ Claims labelled: 5886. Observation: 143. Static analysis: 4986. Mixed: 757.
 | SESS-091 | static analysis | ✔ promoted |
 | SESS-100 | static analysis | ● active (branch candidate) |
 | SESS-101 | static analysis | ● active (branch candidate) |
-| SESS-102 | static analysis | ● active (branch candidate) |
+| SESS-102 | static analysis | ● active (branch candidate, amended) |
 
 ## Ledger shop
 

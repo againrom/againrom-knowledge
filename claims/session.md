@@ -911,7 +911,7 @@ windows).
 |---|---|---|---|---|
 | SESS-100 | The map dialog lists map files of one directory (unread `L17991`), skips subdirectories and hides type-0 `+0x70 < 2`; 10 EN and 5 of 6 RU root maps pass if the root is the directory (Medium). | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 | SESS-101 | Switch strings at `L17968`, `L17948`..`L17949`, `L17975`, `L17977`, `L17963` preset the start; those at `L17992` or `L17993` store 0 into `server+0x150` (Medium: texts uncommitted). | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
-| SESS-102 | The join builds a per-name server character file and lock file (`L17994`, `L17995`) or a bare file (`L17996`); a lock file that opens skips the read; a read file is imported, then the lock file is created. | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
+| SESS-102 | The join builds a per-name server character file and lock file (`L17994`, `L17995`) or a bare file (`L17996`); a lock file that opens skips the read; a read file is imported, then the lock file is created. | High / Medium | ● active (branch candidate, amended) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 
 ### SESS-100
 
@@ -1022,3 +1022,6 @@ listing of the `chr` directory after each step, settles both.
 
 **Amends.** `PARTY-CARRY-005` names the per-profile two-number server file as the exporter's
 file; this card adds the join's read of the same name and the lock file.
+
+**Amended.** `HERO-246` reads the fallback call's last two arguments: skill index 1 and
+class/face byte 1 (`L19275..L03851`).

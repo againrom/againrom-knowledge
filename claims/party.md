@@ -201,8 +201,10 @@ kill list as the failed-test arm at `L07298`.
   to `<u><u>.chr` when it is not.
 - The client re-sends them: `R1377` builds a `0xbe` packet in the same
   static buffer out of `campaign+0x114` / `campaign+0x118` (`R0821` at
-  `L07301`, guarded by `[ESI+0x118] != 0` at `L07302`). When the blob is
-  absent it sends the chargen message `0x48` instead (`R0822`).
+  `L07301`, guarded by `[ESI+0x118] != 0` at `L07302`). It sends the
+  chargen message `0x48` (`R0822`) instead when flags bit 0 is set or
+  the phase is 2; with neither and no blob it sends no character message
+  (`HERO-243`).
 - The client's packet carries the stored bytes at `pkt+0x0e` (`L07303`) and
   their word count at `dword+0x0a` (`L07304`), but its header differs from
   the exporter's: it stamps its own slot at `word+0x05` (`L07305`,
@@ -225,6 +227,11 @@ The former wording called it "the identical `0xbe` packet". EXP-0077's listing
 of `R1377` puts the slot at `word+0x05` and zero at `word+0x07`, where
 the exporter puts the slot at `word+0x07` (`L07312`). The 16 + N payload
 bytes are unchanged.
+
+**Amended.** The `0x48` condition is narrowed ([`retracted.md`](retracted.md)).
+The former wording sent `0x48` "when the blob is absent". `HERO-243` reads
+`R0821`: flags bit 0 or phase 2 selects `0x48` before the blob is tested,
+and with neither and a zero count no character message is sent.
 
 ### PARTY-LOSS-006
 

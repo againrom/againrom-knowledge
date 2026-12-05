@@ -4995,6 +4995,66 @@ Listings EXP-0573 `evidence/listing-R1271-base-take-pick-drop.txt` (`R1271`, `R1
 
 **Unknown.** Settle with the original: the drags of `ITEM-269`, in the mission and in the shop.
 
+## Item entry of the long network character file
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-281 | A long network character file's item entry is the compact item record without the count: picture word, flags, attribute count, length L, L bytes of attributes (tag 1 with a dword, other tags a byte); the count reads back as 1. | High / Medium | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
+
+### ITEM-281
+
+- Inputs: `evidence/n9/listings/w-L17917.txt`, `w-L19202.txt`, `w-R1026.txt`,
+  `evidence/n9/callers.tsv`; the reader windows `evidence/n2/listings/w-R0592-0.txt` and
+  `w-R0592-1.txt`.
+- The writer `L17917` (one direct caller, `L19294` in the file writer `R2314`) writes 5
+  bytes from slot `+0x6` through file `vt+0x40` (`L19295..L19296`), then slot byte `+0xa`
+  bytes from the pointer at slot `+0xc` (`L19297..L19298`).
+- The reader `L19202` (one direct caller, `L19299` in `R0592`) frees the old block when
+  byte `+0xa` is nonzero (`test` at `L19300`, `je` at `L19301`), reads 5 bytes into slot `+0x6` through `vt+0x3c`, allocates byte `+0xa`
+  bytes, stores the pointer at `+0xc` and reads them (`L19302..L19303`).
+- The file reader builds each slot by `new(0x24)` and `R1026` (`L19293..L19304`), which
+  stores the slot vptr `L04317` (`HERO-APPEAR-054`), `+0x10 = 1`, `+0x1c = +0x20 = -1` and zeros
+  (`R1026..L19305`). Slot `+0x10`, the stack count, is not in the entry, so it reads back
+  as 1.
+- Entry fields, by the slot mapping of the `0x76` arm (`HERO-APPEAR-048`):
+
+  | entry | slot | compact record | meaning |
+  |---|---|---|---|
+  | `+0` | `+0x6` | `+0` | picture word, `item+0x40` (`HERO-APPEAR-049` fields) |
+  | `+2` | `+0x8` | `+4` | flags: `0x80` `item+0x14` nonzero, `0x40` pickup pending (`SAV-1114`), `0x20` effects shown (`ITEM-STARFLAG-096`), `0x10` a kind-41 effect (`ITEM-152`) |
+  | `+3` | `+0x9` | `+5` | attribute count (`ITEM-PRICETAG-144`) |
+  | `+4` | `+0xa` | `+6` | stream length L in bytes |
+  | `+5` | `+0xc` block | `+7` | L bytes of the element's attribute stream: a tag byte and a dword for tag 1 (price, `ITEM-PRICETAG-144`), a tag byte and a byte for the Armor, Shield, Weapon, marker and Effect attributes (`ITEM-152`, `ITEM-155`) |
+
+- An entry follows each nonzero dword of the twelve slot dwords (`HERO-247`); slot k is
+  equipment slot k + 1: `actor+0x74`, `actor+0x78`, then `actor+0x198 + 4 × slot` for slots 3
+  to 12 (`HERO-APPEAR-047`).
+
+**Confidence.** High for the sequence of pushed sizes and addresses, the reader matching the
+writer and the count reset, as instruction reads of the two bodies and the constructor; Medium
+that the file slots `+0x40`, `+0x3c` (and `R2316` for the rest of the file) write and read
+the pushed number of bytes: the callees are unread and are taken from their argument shape, as in `HERO-213`. Callers: one
+direct rel32 call site each in a linear decode of the EN image (554 587 instructions,
+`evidence/n9/callers.tsv`); references through a stored address and register-indirect calls were
+not searched, so another caller is not excluded (Medium). Medium for the meanings: they follow
+the `0x76` arm's copy into the slot; a slot filled by the bare-word `0x9c` message was not
+traced, and its bytes `+0x8..+0xc` may stay as constructed. Medium for the price wording of the
+stream.
+
+**Builds on.** `ITEM-PRICETAG-144` reads the element's stream as a tag byte, then a dword for tag
+1 and one byte for any other tag, counted by the byte at `+0x09`; `ITEM-152` and `ITEM-155` name
+the other attributes.
+
+**Unknown.** A native witness. A run of the EN original that hosts a map, joins, wears a weapon,
+a shield and one armour piece, leaves, and keeps the long `game*.chr` outside the repository
+settles the entries against this table. Whether a worn item's stream carries tag 1: the writer of
+a worn-slot record `R0883` was not read for it here.
+
+**Amends.** `HERO-213`: row 13's records are these entries. `HERO-APPEAR-054`: besides the two
+message arms, the file reader `R0592` replaces the twelve slots (`L19200..L19204`), and
+`R1026` is the second of the two element constructors `ITEM-PRICETAG-144` names; it is
+called from 10 direct sites (`evidence/n9/callers.tsv`), the file reader `L19304` being one.
+
 ## An empty item in an item-cast order, charges-only potions and mana potions
 
 Evidence is a static read of the EN `rom.exe` (SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`; the RU image was not read in this experiment): the windows of `experiments/EXP-0665-rom1-spell-items/evidence/p1/` and `evidence/p3/`, and committed listings of earlier experiments. No original run was made.

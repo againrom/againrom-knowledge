@@ -106,7 +106,7 @@ texts are Medium (MENU-169, MENU-170, MENU-172).
 | connection kind | `0x45c` | kind 0 → `0x454` (serial port and baud page), 1 → `0x455`, other → `0x452` |
 | start page | `0x452` | dialog `L17936`; its rows accept `0x44d`, `0x44e` (phase 1 start `R1667`) and `0x44f` (phase 0 start `R1323`); `L06382` creates buttons `0x44f` and `0x44e` (link Medium) |
 | map choice | `0x459` | map dialog (SESS-100), skipped by the map switch (`L17968`) |
-| map entry | `0x457` | send the stored character (not in phase 3), then `R0099`; failure → `0x45c` |
+| map entry | `0x457` | send the stored character (not in phase 3): `0x48` for flags bit 0 or phase 2, else `0xbe` when the payload count is nonzero, else none (HERO-243, MENU-170); then `R0099`; failure → `0x45c` |
 | Server | `0x422` | phase 3, then `0x451`; in phase 3 `0x452` starts `R1666` directly |
 
 Back and Cancel (MENU-171): the character page's Cancel posts `0x421`, or `WM_CLOSE` when

@@ -17227,7 +17227,7 @@ measured one.
 | SAV-1329 | At mission end `R1411` calls `R0755(+0x110)` for every `+0x110` other than -1, ignores its result and returns 1; the caller then travels to a mission map object and skips completion and the city. | High / Medium | ✔ promoted | [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
 | SAV-1330 | `R1297` has one direct caller, `R0755`'s higher-request arm; no other `+0x110`/`+0x11c` store in cluster `L16600..L07482` or the windows read (21 hits outside unclassified); the saved `+0x110` decides after LOAD. Medium. | High / Medium | ✔ promoted | [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
 | SAV-1331 | SAVE writes `+0x120` = 1 when the world-map position equals MapPoint 0, else 0; LOAD puts any nonzero value at MapPoint 0, where world-map entry runs the latched-mission arm. 76 documents agree (36 attested: 7 town, 29 mission). | High | ✔ promoted | [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
-| SAV-1332 | A new campaign leaves selected mission 10, AutoGetMission 20, LastMission 0, time 0, the counter as received in mission 10, no marker, no hire flag, on mission 10's map object; none of 76 documents is a town save before main 30 (Medium). | High / Medium | ✔ promoted | [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
+| SAV-1332 | A new campaign leaves selected mission 10, AutoGetMission 20, LastMission 0, time 0, the counter as received in mission 10, no marker, no hire flag, on mission 10's map object; none of 76 documents is a town save before main 30 (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
 | SAV-1333 | Markers keep append order: `R1325` adds a mission once at the end, SAVE and LOAD go by index, hover takes the first match; 7 of 76 documents hold markers, all ascending and all unattested (class D). | High / Medium | ✔ promoted | [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
 | SAV-1334 | No tail scalar is a mercenary flag: `+0x128` is a counter (0..759 in 76 documents); the per-type hire flags at `+0x88` are set by hire and cleared by dismiss, reset and mission end, and 17 documents hold one set. | High / Medium | ✔ promoted | [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
 | SAV-1335 | Prediction: 16 unattested documents (12 main-30 with `+0x110` 0, 4 main-130/150 with `+0x110` and LastMission 0) pass through raw, so by SAV-1329 their next mission end would skip the city. | High / Medium | ✔ promoted | [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
@@ -17386,6 +17386,9 @@ read.
 **Unknown.** What the original does with a town document at main mission 10:
 no original document exists; the reader would place it by `+0x120` and the
 fork would use the saved `+0x110`.
+
+**Amended.** `HERO-240`: `R1553` is read to its return (`L19212`); the
+other two routines named there stay unread.
 
 ### SAV-1333
 

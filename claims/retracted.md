@@ -1,5 +1,11 @@
 # Overturn history
 
+## EXP-0674: the client's choice of character message
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `PARTY-CARRY-005` (the `0x48` condition only; the single root, the 16-byte block, the codec call-site counts, the `.chr` paths, the client header and the server arm stand) | Verbatim: "When the blob is absent it sends the chargen message `0x48` instead (`R0822`)." | High | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/), HERO-243 | `R0821` sends `0x48` when flags bit 0 is set (`L19247`) or the phase `+0x6bc` is 2 (`L19249`), before it tests the blob; with neither, a zero count `+0x118` jumps past both sends (`L19251`), so no character message is sent. | **NARROWED** |
+
 ## EXP-0668: the Tavern purse word is a struct field
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |

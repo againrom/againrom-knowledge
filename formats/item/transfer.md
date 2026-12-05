@@ -101,6 +101,10 @@ of that graph and is not reachable from one, so nothing of it crosses but `MERC-
 fifteen pool integers — and if it dies first its gear is destroyed by the `"NPC"` test above.
 A consumer must implement two persistences for one party.
 
+A client re-sends the blob only when its stored flags bit 0 is clear outside phase 2 and the
+blob is not empty; with bit 0 set or in phase 2 it sends message `0x48`, and otherwise no
+character message (`PARTY-CARRY-005`, amended).
+
 ## Document access item
 
 `MagicItems[28]` is internal row `Quest Documents`, packed code `0x0e1c`. The display name is
