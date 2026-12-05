@@ -4150,6 +4150,8 @@ the RU `a2server.exe` init takes the same bytes (R2-ENGINE-2136). The footprint 
 init for RU, and no registration of RU `allods2.exe` is read, so the Medium footprint assumption stays for it.
 R2-ENGINE-2138 reads the client drawing object that keeps e0 and e1.
 
+**Amended.** R2-ENGINE-2658: the assumed footprint is the game's rectangle: e0 cells along +x by e1 cells along +y from the anchor cell (x >> 8, y >> 8), read in EN and, by routine equality, in RU allods2.exe; only kind 0x21 elements reach a reader with nonzero extents (Medium for the RU type-4 pass arguments).
+
 ### R2-ASSET-263
 
 `ROM2 Map Editor.exe` (EN), `L2.07421`, one window of 256 instructions ending at `L2.07451` inside the function

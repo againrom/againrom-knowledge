@@ -2598,6 +2598,8 @@ grade. The other unattributed hits stay unattributed.
 
 **Evidence.** [EXP-2067](../experiments/EXP-2067-rom2-hire-placement/)
 
+**Amended.** R2-ENGINE-2651: on a start through EN `L2.12276` server init's store precedes the map build's, so at a campaign start +0x74 is 0 exactly when the map's dword 0x84 is 1 or less. Stores through other bases stay unattributed.
+
 ### R2-SESSION-199
 
 A dword pass over each `Scenario.dll` `.text` for the bank addresses of
@@ -5145,7 +5147,7 @@ settles it.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-329 | Through the ROM2 Session global the chain scan finds one +0x74 store per root (the map build's, map +0xd8 above 1) and 58 RU and 57 EN reads; server init also stores this+0x74 = (mode below 2) into the object it makes that global. | Medium | ✔ promoted (branch candidate) | [EXP-2107](../experiments/EXP-2107-rom2-summon-place/RESULTS.md) |
+| R2-SESSION-329 | Through the ROM2 Session global the chain scan finds one +0x74 store per root (the map build's, map +0xd8 above 1) and 58 RU and 57 EN reads; server init also stores this+0x74 = (mode below 2) into the object it makes that global. | Medium | ✔ promoted (amended, branch candidate) | [EXP-2107](../experiments/EXP-2107-rom2-summon-place/RESULTS.md) |
 
 ### R2-SESSION-329
 
@@ -5181,6 +5183,8 @@ hosts a multiplayer map and casts Summon at a map edge with y below 12 settles t
 **Format surface.** `formats/rom2-sav/format.md`, First Group member.
 
 **Evidence.** [EXP-2107](../experiments/EXP-2107-rom2-summon-place/RESULTS.md), question 3.
+
+**Amended.** R2-ENGINE-2651: the global has three stores per root (creator, a store of 0, init); the creator calls init after its store, and on a start through EN `L2.12276` the map build runs later, so the campaign value of +0x74 is the map build's (map dword 0x84 above 1). Medium for a start through `L2.00285`.
 
 ## Stone Curse in a mission save
 

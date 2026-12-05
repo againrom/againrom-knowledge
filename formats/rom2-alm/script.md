@@ -10,8 +10,11 @@ separate ID namespaces. — R2-ENGINE-041
 ## Compilation and state owners
 
 Action word 65538 appends low8(parameter 0) | low8(parameter 1)<<8 to a compiler
-u16 collection and creates no executable action. Its downstream consumer is
-Unknown. Check word 65538 initializes a local check-result register with
+u16 collection and creates no executable action. The compiler object is Session
++0x98, so the collection is the Session +0xc0 drop list that party placement
+draws from: each action 65538 is one drop place, x = low8(parameter 0) and y =
+low8(parameter 1) (High on the victory path, Medium for other writers;
+R2-ENGINE-2650). Check word 65538 initializes a local check-result register with
 parameter 0 and creates no executable check. Mission10's action pair is 11/41;
 its special checks initialize 0/4/1/2/3/1229. These full words must not be
 reduced to ordinary opcode 2. — R2-ENGINE-042 (amended), R2-ENGINE-043 (amended)
@@ -720,8 +723,9 @@ RU L2.00510) leads to a message-formatting arm that calls L2.04048 (EN) and post
 L2.00513 when the diagnostic object is set; its meaning is Unknown. The out-of-range default
 is the same arm: the dispatch compares the number minus 1 with 0x26 as unsigned and jumps there
 when above, so the dispatch sends operation 0 and every operation above 39 to it when such an operation reaches it
-(R2-ENGINE-2090 in EN, R2-ENGINE-2091 in RU); whether the compiler (R2-ENGINE-1316) admits such a number and the server
-partner are unread. The check dispatch compares the number minus 1 with 0x1a unsigned and jumps to the
+(R2-ENGINE-2090 in EN, R2-ENGINE-2091 in RU). The action compiler admits such a number: it keeps every
+operation below 0x10002 unchanged in the node's compiled slot when the node's references resolve, and drops every
+operation above 0x10002 with no slot (R2-ENGINE-2657, EN and RU); the server partner is unread. The check dispatch compares the number minus 1 with 0x1a unsigned and jumps to the
 common epilogue above, so check 0 and every check above 27 run no body (R2-ENGINE-2503). An operation
 that takes a group number resolves it through the owner list in order and keeps the last group with that
 number, so with two owners sharing a number the later-registered owner's group acts; action 31 instead
@@ -733,10 +737,10 @@ Pointer names U/V/P/G are as in R2-ENGINE-1313. — R2-ENGINE-1450
 | Action | Body | Check | Body |
 |---:|---|---:|---|
 | 1 | Session+0xc710 and register 902 each add 1 | 2 | R=1 when U's low8 x is in p0..p2 and y in p1..p3 |
-| 7 | helper L2.07788 on P with low8 p0 | 3 | R=1 when terrain metric (U, p0, p1) is at most p2 |
+| 7 | helper L2.07788 stores low8 p0 at [P+0x34]+0x1f, a byte of the Player preference object (R2-ENGINE-2657) | 3 | R=1 when terrain metric (U, p0, p1) is at most p2 |
 | 9 | returns at once | 11, 13 | return at once, no result |
 | 11 | removes item from U+0x7c (unlinks qty <= 1; splits qty > 1 through slot +0x40, read for Weapon, other item classes Medium), subtracts weight, notifies U, inserts/merges into V+0x7c, notifies V (R2-ENGINE-1699) | 12 | R=1 when the item is in U's collection |
-| 14, 15 | same call: global L2.00994 with U and 0xffb | 20 | count of P's Buildings in [[[L2.00805]+0x7c]] with i16+0x42 above 0; does not count units (R2-ENGINE-1696) |
+| 14, 15 | same call: L2.02683 on global L2.00994 with U, U's owner and 0xffb sends U's owner message 0x76, list 1: an item record for each worn slot of the mask (slots 1, 2, 4..12); no store to U or the recipient in the bodies read (Medium for the callees `L2.04797`, `L2.01752`, `L2.12280`, `L2.00871`; R2-ENGINE-2657) | 20 | count of P's Buildings in [[[L2.00805]+0x7c]] with i16+0x42 above 0; does not count units (R2-ENGINE-1696) |
 | 26 | word +0x42 of the IR+0x70 object = low16 p0 | 22 | R=1 when terrain cell (p0, p1) exists; helper called on it |
 | 27 | cell move EN L2.03593 / RU L2.00093 on U to (p0, p1) (cell test L2.03600, then detach, position store, placement, command reset and broadcast calls; helper bodies unread), then Guard setter EN L2.00441 / RU L2.02815 when owner+0x2c != 0, whether or not the move was accepted (R2-ENGINE-1700) | 27 | R=1 when low8 x = p1, y = p2 and helper true |
 | 31 | filters Buildings by vtable +0x38 (RU: 0 for Pointer, Shop, Inn and, by R2-ENGINE-517, Building, 1 for Outpost; EN: 0 for Building and Pointer, 1 for Outpost, R2-ENGINE-1820), writes p1 into +0xb4, the remaining respawn countdown read by Outpost::slot5, of every Outpost whose group number equals p0, for every owner and with no loop exit (the filter passes only the Outpost in the classes with a record; EN Shop and Inn slot 14 unread, Medium; R2-ENGINE-1701); p1 counts container passes without S and the check fires on the (p1 + 1)-th pass (Medium, R2-ENGINE-1821) | | |
@@ -745,7 +749,7 @@ Pointer names U/V/P/G are as in R2-ENGINE-1313. — R2-ENGINE-1450
 
 Cross-reference (R2-ENGINE-2156): in the second game, the loader's type-4 branches (EN, RU) send the Shop, Inn and Pointer kinds to their own object types and every other kind to the plain Building path, and kind 0x21 reads the size extension; the EN client map build gives kinds 0x21 and 0x25 nine-piece objects and every other kind a static object, and the EN state-15 arms branch on 29 placed kinds (Medium that no other kind reader exists).
 
-Rows for the other numbers are in the tables above. — R2-ENGINE-1450 (amended), R2-ENGINE-1696, R2-ENGINE-1699, R2-ENGINE-1700, R2-ENGINE-1701 (amended), R2-ENGINE-1820, R2-ENGINE-1821
+Rows for the other numbers are in the tables above. — R2-ENGINE-1450 (amended), R2-ENGINE-1696, R2-ENGINE-1699, R2-ENGINE-1700, R2-ENGINE-1701 (amended), R2-ENGINE-1820, R2-ENGINE-1821, R2-ENGINE-2657
 
 One script tick adds 1 to register 999, runs the check loop, runs the trigger runner and
 empties the Session+0xbbec list, and the turn routine runs the tick before the loop over the
