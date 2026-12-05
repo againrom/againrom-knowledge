@@ -126,6 +126,12 @@ the target id up in the actor list and the structure list. Found in neither, it 
 order arm: no setter runs, the members keep their own state and order block, and a scroll named by
 the command stays in the pack. — AI-1018
 
+For the attack order the new group holds exactly the resolved selected actors: each
+is moved out of its old Group by the member remove and add routines (`R0152`,
+`R1140`). The attack routine stores command state 3 and the victim in `ord+0x0c`
+for each member it does not turn on a self-target or guard refusal, and the order 0
+arm runs the engage routine on that victim. — AI-1111
+
 ### Explicit Retreat execution
 
 Ordinary-command Group construction has a narrower cleanup rule than a full sweep:
@@ -285,6 +291,11 @@ The writer stores the four controller dwords `+64..+70` as they stand. It
 writes no record that binds an item to a key, and no group of nine shortcut
 records. — SAV-1437, SAV-1438
 
+The town save's state store takes the Name, the six GameOptions, View X/Y and
+both IsOpen leaves from current fields and two 0-or-1 child tests; none is an
+immediate: each is read from a live field or a predicate at SAVE (the fields may have been set
+from the loaded file earlier, `AI-720`). — SAV-1470
+
 ### Book identity and selection predicates
 
 For valid book cell `i=0..23`, current spell and quick bindings hold `i`.
@@ -346,3 +357,5 @@ Manual Retreat after a LOAD: the group gate and member loop of the policy pass c
 Under explicit Retreat a refused flee walk keeps state `0x16` and falls back to the strike-or-turn routine `R0004` (AI-1076, Medium).
 
 The group pass runs once per 16 counter values against one executor pass per actor tick (AI-1092, Medium), before `R0193` walks the actor slots in that tick (AI-1094, Medium).
+
+Below the Wimpy bound with a living hostile, a Move or attack member gets `ord+8` = 1 and a flee cell and keeps `actor+0x50` 1 or 3; a member refused on a group tick runs no row for the next 15 ticks (Medium; composed from `AI-660`, and `AI-683` observed the executor passes of a counter value before the dispatcher) (AI-1112). The first AI call that reads the action word of a victim killed at health -10 or less is an attacker's `R0008` at the next AI slot, 1 to 16 counter values after the teardown tick, on the counter route `R0147` (Medium; the thread loop `R0075` is not excluded, `AI-1048`, and the counter increment position is unobserved, `AI-683`); the victim itself is detached from its Group at the reap and is not a member the routine walks (AI-1114). Under the Stand Ground command (group order 3) a human participant's member with no group-assigned target runs only the heal branch `R0015` (AI-1113).

@@ -95,6 +95,27 @@ The writer emits no group of nine shortcut records and no record that binds an
 item; whether an object listed in `Objects/Selection` or `Objects/Group<n>`
 can be an item is Unknown. — SAV-1437, SAV-1438, SAV-1301
 
+The other leaves of the save arm take current values at SAVE; none is an
+immediate: each is read from a live field or a predicate at SAVE (the fields
+may have been set from the loaded file earlier, AI-720). The writer runs only when campaign
+`+6bc` is 2. `view` is the object at campaign `+d0` (the map view in a map
+session; which object it is in a town save was not read).
+
+| Key | Source |
+|---|---|
+| `Character/Name` | Campaign `+430` name string |
+| `GameOptions/Wimpy` | `view+a9c` |
+| `GameOptions/ShowHP` | `view+aa0` |
+| `GameOptions/FlyingHP` | `view+aa4` |
+| `GameOptions/Formation` | `view+a98` |
+| `GameOptions/Speed` | Campaign `+3f4`, speed index 0..8 |
+| `GameOptions/ShowTimeFlow` | Global dword `L06260` |
+| `View/X`, `View/Y` | `view+5c`, `view+60`, the view's origin column and row |
+| `SpellBook/IsOpen` | 1 when the view (or `session+f0` when `session+3dc & 2`) has child 3, else 0 |
+| `Inventory/IsOpen` | 1 when the view has child 2, else 0 |
+
+That children 2 and 3 are the pack and book panels is Medium. — SAV-1470
+
 ## Fog
 
 | Key | Type | Meaning |

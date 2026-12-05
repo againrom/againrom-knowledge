@@ -203,6 +203,13 @@ callbacks stays Medium; full carry/start and exceptional effects stay Unknown.
 AI-449's map-admission clause is superseded; its constructor facts stand.
 — AI-449, AI-479, AI-628, AI-629
 
+An attack order deletes at most the first zero-count Group of the Player's list,
+allocates one fresh order-0 Group and moves each resolved selected actor out of
+its old Group into it. A living member
+leaves that Group only by a later add, join, stock rebuild, discard, conversion or
+the delete of every Group, whose Group destructor deletes the members still in it.
+— AI-1111
+
 An Outpost's countdown is gated by the Group record in its owner list whose key
 equals the Outpost's `+0x80`; that the Outpost's `+0x14` is the owning Player is
 read for actors, not for the Outpost, and whether a LOAD restores that Group is
@@ -250,3 +257,12 @@ tick it precedes `R0193`, whose actor slots run the executor and then the cast a
 then phase 7, with completion 0, and the release ignores the application's return (`MAGIC-540`); an admission
 refused for mana leaves phase 0 and retries until `ord+0x15` exceeds 2 with completion 1, which is set to 1 at the end of recovery and by the cancel routine `R1380` (`MAGIC-541`, Medium). A creature's draw during its own cast
 writes only order-record fields, which the executor reads after recovery (`AI-1093`).
+
+A victim killed at health -10 or less keeps owner `+0x14` through the teardown, the reap and the dead list, and the
+first AI call that reads its action word is an attacker's `R0008` at the next AI slot, 1 to 16 counter values
+after the teardown tick, on the counter route `R0147` (Medium; the thread loop `R0075` is not excluded,
+`AI-1048`, and the counter increment position is unobserved, `AI-683`); the victim itself is detached from its Group
+at the reap and is not a member the routine walks. The participant drop routine `R1132` instead stores owner 0 and health -50 and no action 0x10 (`AI-1114`). A claim
+release zeroes the route tail `mover+0x76`, so the member cycles until `mover+9` forces a new static search
+(`AI-1112`). The heal branch of a human participant's member with no group target under orders 3 and 5 stores pending
+8 with the target in `ord+0x28` and the spell in `ord+0x30` (`AI-1113`).

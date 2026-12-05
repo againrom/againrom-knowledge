@@ -58,6 +58,16 @@ per-actor state** and leaving the group at 0, which is the only value under whic
 behaviours and guard and aggressive are group behaviours — the difference is one byte written at the
 end of the order routine.
 
+The attack order's group holds exactly the selected actors that resolve, in command order. Each is
+moved out of its previous Group; the empty Groups left behind stay on the player's list until a
+later zero-count deletion. Arm 3 runs the engage routine on the queued victim. For a human
+participant's member it acquires instead for a mage with reach below 2, casts through a kept slot,
+or queues pending 5 on the victim; it tests neither the victim's health nor its list. A living
+member stays in the Group until one of these: a later add, the join, the inn stock rebuild, the
+mission-end discard, the group-conversion script, or `R2284`. `R2284` deletes every Group of
+a list without a count test, and the Group destructor deletes the members still in it. The reap
+and every count-tested Group deletion leave a living member in place. — AI-1111
+
 **Nine of the fourteen live arms have the dispatcher as their only caller in the image** —
 `0x14`, `0x19`, `0x1a`, `0x1b`, `0x1d`, `0x1e`, `0x1f`, `0x21`, `0x24` — while the map's script
 reaches `R0108`, `R0157` and `R0125` directly and **never enters the
@@ -84,7 +94,9 @@ opcode's ceiling `0x26` is a compiled constant. Both `actor+0x50` and `actor+0x5
 each, in the scalar run of `Unit::Serialize` (`SAV-UNITPROG-156`), so a new state value in either
 needs no new wire field and is written into every save. `ord+0x08` and `ord+0x09` are serialized
 too, inside a raw `0x94`-byte block, so a new field before them breaks every save the original
-wrote while a new *value* in them does not.
+wrote while a new *value* in them does not. A character carrying nothing is saved with container
+presence 1 and count 0, and LOAD restores into the existing container (`SAV-1472`). LOAD rebuilds
+hired mercenaries like any actor, in file group order with their saved ids and word `+0x0e` (`SAV-1474`).
 
 ## Formation
 
@@ -516,6 +528,23 @@ it has no direct sweep of other actors' order targets. Acquisition can select
 a corpse alternative. Full notification and pointer lifetime remain Unknown.
 — AI-470
 
+A victim at or below -10 health keeps its owner `+0x14` through the teardown, the reap and the dead
+list; no death routine holds an immediate-zero store to it. No attacker's AI call reads the victim
+between the teardown and the reap of the same pass. The first AI call that reads the dead victim's
+action word is an attacker's `R0008` (state 3, `[ord+0x0c + 0x54]`), at the next AI slot, 1 to 16
+counter values after the teardown tick, on the counter route `R0147` (Medium; the thread loop
+`R0075` is not excluded, and the counter increment position is unobserved). The victim itself is
+detached from its Group at the reap and is not a member the routine walks. Besides action 0x10, a
+victim is removed by:
+- the participant drop `R1132`, which takes each actor of a Player with `+0x50` above 0, byte
+  `+0x3d` nonzero and `+0x50` below `[L00285]` off the plane (which Players that is was not read)
+  and the actor list, zeroes its owner and sets health -50, without action 0x10;
+- replacement of `ord+0x0c` by an acquisition, an engage or a new attack;
+- reach and facing refusals;
+- the unit resets;
+- object deletion through `R1388` or a deleted Group, which leaves attackers a raw pointer.
+— AI-1114
+
 A selected new attack changes Orders victim while retaining current target,
 phase and countdown in its direct stores. Expiry uses current actor `+5c`.
 Executor acquisition can relatch that pointer without clearing phase/countdown;
@@ -685,10 +714,23 @@ again and, from the second refusal, the tail's reacquisition installs a strike w
 (`AI-659`, `AI-524`, `AI-541`). There is no group-pass attack-move. Being struck changes no step of this for a
 human participant's member; the withdrawal tail after the arm replaces the walk with a flee walk (`AI-661`).
 Swarm and Roam with an empty candidate set reach this through the order 4 arm, which ignores its cell
-argument; Guard and script Swarm re-issue without a latch, Guard reaching `R0004` on its first refusal (`AI-662`). Orders 1 and 3 engage a scored victim
+argument; Guard and script Swarm re-issue without a latch, Guard reaching `R0004` on its first refusal (`AI-662`).
+A latched member meets a hostile in reach only at a group pass: the acquisition stores `ord+8` = 6 and
+the victim, and row 6 then sets action 3 (strike) or 1 (turn). A cycling member meets it on its next
+refusal through `R0004` in the same pass. For a found route the walk keeps the requested target in
+`mover+0x74` and the route's tail cell in `mover+0x76`; the stepper's claim `mover+0x80` holds the
+next cell. A claim release on a centred refused member zeroes `mover+0x76`, so path (b) fails and
+the member cycles until `mover+9` forces a new static search. A refusal on a group tick waits 15 ticks
+at state 0xc with `ord+8` = 0. Below the Wimpy bound the walker tail stores `ord+8` = 1 and a flee
+cell without changing `actor+0x50`, which stays 3 under an attack order and 1 under a Move (`AI-1112`,
+Medium across passes). Orders 1 and 3 engage a scored victim
 with pending 5; order 1 walks a member away from its post home, order 3 stores no
 walk (`AI-520`). Order 5 runs the order 3 split when the candidate build found
-something and the order 4 arm when it found nothing (`AI-520`, `AI-519`). Order 0
+something and the order 4 arm when it found nothing (`AI-520`, `AI-519`). Under orders 3 and 5 a
+human participant's member with no group-assigned target gets only the heal branch `R0015`: pending 0
+without a book, mana above its floor, Heal or a damaged ally, else pending 8 on itself or on the first
+damaged ally in the spell's range, with the cost tested at the cast admission. Order 3 runs that split
+whatever the candidate count; order 5 becomes the Move arm when the candidate count is 0 (the count includes corpses) (`AI-1113`). Order 0
 maps the command states to engage, acquire, re-issue and cast arms, and a
 victim at action 0x10 stands a state 3 member down to state 0xc and acquisition
 in the same call (`AI-521`). The executor tail body `R0016` names no group order operand (High for that body; its
@@ -745,7 +787,8 @@ Medium). The withdrawal tests run for every member of every group order byte
 (`AI-548`); their thresholds start from the authored `Withdraw` and `Wimpy` values (`AI-WITHDRAW-027`) and the Wimpy
 command sets the sending Player's actors' `Withdraw` to 0, 10 or 30 % of `healthMax` and `Wimpy` to 0
 (`AI-CLASS-030`, `AI-720`); no other writer was found in functions holding an order-record operand
-(`AI-721`, Medium). The earlier unplaced call sites
+(`AI-721`, Medium). The town save writes the option leaves, `Wimpy` among them, from the current
+fields, none an immediate: each is read from a live field or a predicate at SAVE (the fields may have been set from the loaded file earlier, `AI-720`; `SAV-1470`). The earlier unplaced call sites
 are placed (`AI-549`).
 The refused-route and hit responses per command state are summarised in `AI-550`.
 

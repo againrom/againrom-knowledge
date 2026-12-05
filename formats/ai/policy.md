@@ -119,7 +119,8 @@ Squirrel 0/5, Dragon 0/63, Catapult, Ballista and the `Human` row −1/−1, and
 Troll, Ghost, Foot_Animated, Turtle and Daemon 0/0 (`AI-721`). In the preserved owner saves every
 Humans actor holds 0/0 (`AI-721`). The Wimpy command, sent by key, options and mission start from option
 `GameOptions\Wimpy` (default 0), sets for the sending Player's actors only `Withdraw` to 0, 10 or
-30 % of `healthMax` and `Wimpy` to 0 (`AI-720`).
+30 % of `healthMax` and `Wimpy` to 0 (`AI-720`). The town save writes the option leaves, `Wimpy` among
+them, from the current fields, none an immediate: each is read from a live field or a predicate at SAVE (the fields may have been set from the loaded file earlier, `AI-720`; `SAV-1470`).
 
 For a multi-cell actor the square is centred on its Position cell, the top-left cell of its n×n
 footprint, so it reaches R cells past the footprint's left and top edges and R−(n−1) past its
@@ -227,3 +228,5 @@ Under explicit Retreat a refused flee walk keeps state `0x16` and falls back to 
 A mage's weapon cast at a Building takes no mana and is applied through `R0003` except for spell id 14 (MAGIC-516, Medium). Ids 1 and 13 reach the Building rule (MAGIC-528, MAGIC-531); ids 14 and 20 load or write past a Building from the allocation at `L19151` (0x6c bytes) (MAGIC-529, MAGIC-530, Medium). The load's archive creators call no cast-time effect constructor; each has one caller, inside `R0003` (SAV-1459). A point-spell kill credited after the PointEffect tail pays the killing spell's own Sphere (MAGIC-517, Medium).
 
 The policy pass runs once per 16 counter values against one executor pass per actor tick (AI-1092, Medium). In one tick it precedes `R0193`, whose actor slots run the executor and then the cast arm, and a hand-back from `R0393` to `R0009` ends with kind 5 (AI-1094, Medium).
+
+Below the Wimpy bound with a living hostile, the group walker tail gives a member `ord+8` = 1 and a flee cell at distance 3 and leaves `actor+0x50` 3 (attack) or 1 (Move) unchanged (AI-1112). A member refused on a group tick runs no row for the next 15 ticks (Medium; composed from `AI-660`, and `AI-683` observed the executor passes of a counter value before the dispatcher). Under orders 3 and 5 a human participant's member with no group-assigned target runs only the heal branch, which tests mana against zero and against the floor word and compares no spell cost; the cast admission tests the cost (AI-1113). The first AI call that reads the action word of a victim killed at health -10 or less is an attacker's `R0008` at the next policy pass, 1 to 16 counter values after the teardown tick, on the counter route `R0147` (Medium; the thread loop `R0075` is not excluded, `AI-1048`, and the counter increment position is unobserved, `AI-683`); the victim itself is detached from its Group at the reap and is not a member the routine walks (AI-1114).

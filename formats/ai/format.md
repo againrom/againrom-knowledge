@@ -33,6 +33,14 @@ refusal for a short-reach spellcaster of a human participant is a tail call of t
 acquire routine, not a no-op.
 — AI-TICK-008, AI-GUARD-007, AI-ORDER-031, AI-886
 
+An attack order moves exactly the resolved selected actors into one fresh order-0
+Group, and its order 0 arm runs the engage routine on the ordered victim (AI-1111).
+A member refused a route strikes a hostile in reach only after a group-pass pick
+when latched, or on its next refusal when cycling (AI-1112). Under orders 3 and 5
+a human participant's member with no group-assigned target gets only the heal
+branch (AI-1113). A victim killed at health -10 or less keeps its owner, and the
+first AI call that reads its action word is an attacker's `R0008` at the next AI slot, on the counter route `R0147` (Medium; the thread loop `R0075` is not excluded, `AI-1048`, and the counter increment position is unobserved, `AI-683`); the victim itself is detached from its Group at the reap and is not a member the routine walks (AI-1114).
+
 ## Reference map
 
 | Reference | Contents |

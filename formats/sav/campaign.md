@@ -189,6 +189,21 @@ index; the world-map hover takes the first match. 7 of 76
 documents hold markers, each list ascending; all 7 are unattested, so the
 census claims no original behaviour. — SAV-1333
 
+A runtime marker entry is 0x14 bytes. The appender fills a new one as follows;
+the wire takes `+0`, the string and `+0c`, `+10`, not `+8`.
+
+| Entry field | New-entry value |
+|---|---|
+| `+0` (wire `value`) | The mission number |
+| `+4` (wire string) | `main\graphics\Global.Map\` + `Picture` + `.256` |
+| `+8` | Pointer to a new 0x24-byte picture object built from `+4` (not saved) |
+| `+0c` (first trailing u32) | 0 |
+| `+10` (second trailing u32) | 0 |
+
+The `MapObject<n>` key `PictureOffset` is read into a local array and dropped,
+so it does not reach the entry. That `+8` is the loaded picture is Medium.
+— SAV-1473
+
 ## Progress and collections
 
 | Event | Located campaign effect |
@@ -245,6 +260,22 @@ Human shape can come from hiring, authored map placement or scripted transfer.
 Creation-order IDs are session-local rather than a provenance tag.
 — SAV-617, SAV-622, SAV-629
 
+A hire builds each Human with constructor mode 0, so its type word `+0x0e`
+is its Humans row's `typeID`; Catapult and Ballista are Units rows 26 and 27
+and carry 26 and 27. The word depends on the tavern type, not the level:
+
+| Tavern type | 1 | 2 | 3–5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `+0x0e` | 26 | 27 | 24 | 14 | 15 | 21 | 19 | 3 (EN), 4 (RU) | 7 | 9 | 5 | 10 | 12 |
+
+An ordinary placement of a Humans row also carries the row's `typeID`. Five
+unnamed rows with `typeID` -1 carry 0. Eight rows carry 3 in EN and 4 in RU:
+the four `NPC10` rows and the four `F_Kadagan` rows. LOAD rebuilds a hire like
+any actor. Players, their groups and each group's members are restored in file
+order, members by append. The archive constructs the object, then the Token
+head restores the saved key, runtime id `+0x04`, row byte `+0x0c` and word
+`+0x0e`. Nothing reruns the constructor's type setup. — SAV-1474
+
 The working pool at `+60` is the tavern's own headcount storage, and both
 tavern readers — the shelf filter and the inn's count/price preview — read the
 same element of it. The preview also reads the pristine array at `+74` into a
@@ -272,6 +303,14 @@ Across 119 admitted saves over the four ROM1 roots and the preserved owner
 saves, the serialized element count is 15 without exception, and the two arrays
 are equal in every file but one. Corpus agreement of that kind does not exclude
 a producer the corpus never exercises. — SAV-1086
+
+The permanent unlocks at `+b0/+b4` grow only at mission completion. The
+completed record's slot 0 walks its `EnableMercenary` from index 0 upward and
+passes each type to the appender, which writes it as a new last element with
+no duplicate test; the record's own collection is then set to size 0. A town
+save written before the mission holds the old list; one written on the return
+holds the old list followed by the record's types in their stored order. That
+no campaign reset intervenes on the town-return path is Medium. — SAV-1471
 
 ## Tavern eligibility and selection
 

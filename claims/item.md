@@ -5055,6 +5055,26 @@ message arms, the file reader `R0592` replaces the twelve slots (`L19200..L19204
 `R1026` is the second of the two element constructors `ITEM-PRICETAG-144` names; it is
 called from 10 direct sites (`evidence/n9/callers.tsv`), the file reader `L19304` being one.
 
+## Item count in a city save (EXP-0676)
+
+Composed from published claims; no window of this experiment is read for it. Evidence: the cards cited.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-286 | The SAV Item arm R0949 writes the live u16 count item+0x42 with no clamp; merge R0930 sums counts and a split leaves both parts' counts, so any stack above 1 is saved as that count. | High / Medium | ● active | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/) |
+
+### ITEM-286
+
+- Field. The count is `item+0x42` (u16, constructor value 1: `ITEM-STACK-003`, `ITEM-MAGROW-177`). The Item serializer `R0949` writes the Token head, the Effect list, then `u16 +0x40`, `u16 +0x42`, `u8 +0x44`, `u8 +0x45`, `u8 +0x46`, `u16 +0x48`, `u16 +0x4a`, `u8 +0x47` (`ITEM-SAVE-014`, High). The count is the second u16 of the tail; `+0x40` is a different word (`ITEM-193`). A town SAVE transfers the container tails in their stored order (`SAV-CITYSTORE-516`); `ITEM-SAVE-014` names no test or clamp of `+0x42` before the store.
+- Values above 1. The container merge `R0930` writes destination count = old destination count + incoming count at `L04882` and deletes the incoming Item (`ITEM-MERGE-129`). Taking `qty` from a stack of `n > qty` leaves `n - qty` in the source and sets the detached Item's count to `qty` (`L04600..L04601`, `ITEM-STACK-003`); `n <= qty` moves the whole Item (`ITEM-WHOLE-128`). A merge needs both Items stackable (`vt+0x50`: `item+0x44 == 3` or an empty Effect list) and equal codes (`ITEM-STACK-003`). A merge leaves a count of at least 2; writers of `item+0x42` other than merge and split (use, consumption) were not searched.
+- Town reach. The shop and inventory move is command `0x22` with a quantity (`SHOP-TRAY-025`); a bought stack enters the pack through the same insert that merges into the first equal stackable stack (`ITEM-248`, `ITEM-249`).
+
+**Confidence.** High for the stored field and its source: the serializer order and the merge and split arithmetic are High in the cited claims. Medium that a town save in play holds a count above 1: the composition runs through the shop move, the insert and the merge, each read separately, and no original save with a stack was compared here.
+
+**Unknown.** The behaviour for a count that wraps past 65535 (the merge's store width is not stated by `ITEM-MERGE-129`). Settle with the original: buy three Potions of one kind in a town shop, save in the town and read the Item tail's second u16 (expected 3).
+
+**Amends.** None. **Extends.** `ITEM-SAVE-014`, `ITEM-STACK-003`, `ITEM-MERGE-129`, `ITEM-WHOLE-128`, `ITEM-MAGROW-177`, `ITEM-193`, `SHOP-TRAY-025`, `ITEM-248`, `ITEM-249`, `SAV-CITYSTORE-516`.
+
 ## An empty item in an item-cast order, charges-only potions and mana potions
 
 Evidence is a static read of the EN `rom.exe` (SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`; the RU image was not read in this experiment): the windows of `experiments/EXP-0665-rom1-spell-items/evidence/p1/` and `evidence/p3/`, and committed listings of earlier experiments. No original run was made.

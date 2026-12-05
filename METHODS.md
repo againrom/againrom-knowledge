@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5915. Observation: 143. Static analysis: 5015. Mixed: 757.
+Claims labelled: 5925. Observation: 143. Static analysis: 5025. Mixed: 757.
 
 ## Ledger ai
 
@@ -616,6 +616,10 @@ Claims labelled: 5915. Observation: 143. Static analysis: 5015. Mixed: 757.
 | AI-927 | static analysis | ● active |
 | AI-928 | static analysis | ● active |
 | AI-929 | static analysis | ● active |
+| AI-1111 | static analysis | ● active |
+| AI-1112 | static analysis | ● active |
+| AI-1113 | static analysis | ● active |
+| AI-1114 | static analysis | ● active |
 | AI-1091 | static analysis | ● active |
 | AI-1092 | static analysis | ● active |
 | AI-1093 | static analysis | ● active |
@@ -1427,6 +1431,7 @@ Claims labelled: 5915. Observation: 143. Static analysis: 5015. Mixed: 757.
 | ITEM-270 | static analysis | ● active |
 | ITEM-271 | static analysis | ● active |
 | ITEM-281 | static analysis | ● active |
+| ITEM-286 | static analysis | ● active |
 | ITEM-259 | static analysis | ● active |
 | ITEM-260 | static analysis | ● active |
 | ITEM-261 | static analysis | ● active |
@@ -4798,6 +4803,11 @@ Claims labelled: 5915. Observation: 143. Static analysis: 5015. Mixed: 757.
 | SAV-1439 | static analysis | ● active |
 | SAV-1440 | static analysis | ● active |
 | SAV-1465 | static analysis | ● active |
+| SAV-1470 | static analysis | ● active |
+| SAV-1471 | static analysis | ● active |
+| SAV-1472 | static analysis | ● active |
+| SAV-1473 | static analysis | ● active |
+| SAV-1474 | static analysis | ● active |
 | SAV-1457 | static analysis | ● active |
 | SAV-1458 | static analysis | ● active |
 | SAV-1459 | static analysis | ● active |
@@ -5569,7 +5579,7 @@ Claims labelled: 5915. Observation: 143. Static analysis: 5015. Mixed: 757.
 | TOWN-039 | static analysis | ● active |
 | TOWN-040 | static analysis | ● active (amended, partially retracted, superseded) |
 | TOWN-041 | static analysis | ● active |
-| TOWN-042 | static analysis | ● active |
+| TOWN-042 | static analysis | ● active (amended) |
 | TOWN-043 | static analysis | ● active (amended, partially retracted, superseded) |
 | TOWN-044 | static analysis | ● active |
 | TOWN-045 | static analysis | ● active (amended) |

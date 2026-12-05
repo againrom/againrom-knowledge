@@ -61,6 +61,14 @@ flag stores no container identity: a preconstructed container receives its
 count, references, insertion index and load. — SAV-UNITPROG-156,
 SAV-CITYSTORE-516, SAV-DEADLOAD-130
 
+The store arm writes presence 1 whenever `+7c` is non-null, and the
+constructor always creates that container, so an actor carrying nothing is
+written as presence 1, count 0 and the two tail dwords. Presence 0 is written
+only for a null `+7c` (no such route is known; Medium). On LOAD presence 0
+leaves the constructor's empty container (index 10000, load 0) and presence 1
+with count 0 leaves an empty container with the file's tails; nothing records
+which case was read. — SAV-1472
+
 Humanoid appends raw XP24 at `+1cc`, twelve equipment `objref`s at
 `+198+4*i` for `i=1..12`, then a Diary `objref` at `+1e4`. Human inherits
 that whole programme and adds no bytes in its own store arm. Inventory,

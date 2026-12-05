@@ -43,6 +43,15 @@ A pack-to-pack move by command `0x22` uses the same insert after removing the it
 the client's index in `ITEM-271`).
 — ITEM-246, ITEM-248, ITEM-249, MENU-108
 
+## Item count
+
+The Item tail's second u16 is the stack count `item+0x42` (constructor
+value 1), written as it is at SAVE. A merge stores the sum of both counts and
+a split leaves `n - qty` and `qty`. That a town save holds a count above 1 for
+a merged stack is Medium; no original save with a stack was compared, and
+writers of the count other than merge and split were not searched.
+— ITEM-286
+
 ## Item Effect list
 
 Item's `+20` list is typed as Effect and admits Effect_DirectDamage by

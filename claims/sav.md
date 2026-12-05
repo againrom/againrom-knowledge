@@ -19067,6 +19067,103 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 
 **Amends.** `AI-413`: its Unknown on a save load writing `+0x7c` is answered for `+0x7c` (High / Medium). **Extends.** `AI-413` (its Unknown on a save load writing `+0x8a` or `+0x7c`).
 
+## EXP-0676 claims
+
+Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` on both roots) in committed listings of earlier experiments and in the windows of `experiments/EXP-0676-rom1-city-save-orders/evidence/`.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1470 | The SAV writer R0084 stores Name, six GameOptions, View X/Y, both IsOpen; none is an immediate; each is read from a live field or a predicate at SAVE (the fields may have been set from the loaded file earlier, AI-720). | High / Medium | ● active | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/) |
+| SAV-1471 | Mission completion drains the record's EnableMercenary in index order through R1797, which writes each at the tail with no duplicate test; a town save after the return holds the old list plus those types. | High / Medium | ● active | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/) |
+| SAV-1472 | A character whose container is empty is saved with container presence 1 and count 0 (the constructor container); LOAD restores into the existing container and keeps no trace of presence 0 against an empty one. | High / Medium | ● active | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/) |
+| SAV-1473 | A new marker entry holds the mission, the path [L19403]+Picture+.256, a new picture object at +8 and zeros at +0xc and +0x10; the authored PictureOffset is read into a local and dropped. | High / Medium | ● active | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/) |
+| SAV-1474 | A hire builds a mode-0 Human, or a Unit, whose +0x0e is its row type, fixed by tavern type (RU differs for type 10 only); LOAD rebuilds hires in file group order with saved ids and word. | High / Medium | ● active | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/) |
+
+### SAV-1470
+
+Listings EXP-0672 `evidence/n1/listings/w-R0084-0.txt` (sites `L19404..L19405`) and `w-R0084-1.txt` (`L19406..L19110`); EXP-0676 `evidence/n1/listings/w-R0380.txt`, `w-R0317.txt`. Key names and site order from `SAV-1437` (EXP-0672 `evidence/state-keys.tsv`).
+
+- Gate. The writer runs its body only when campaign `+0x6bc` equals 2 (`cmp dword ptr [edi + 0x6bc], 2` with `jne L19407` at `L16219..L19408`); `edi` is the campaign object throughout.
+- `Character/Name` (`L19409`, string setter `R1451`): the pushed value is `lea edx, [edi + 0x430]`, the campaign name field (`main+0x430` of `TEXT-073`).
+- `GameOptions/Wimpy` (`L19410`), `ShowHP` (`L19411`), `FlyingHP` (`L19412`), `Formation` (`L19413`): the dwords at `+0xa9c`, `+0xaa0`, `+0xaa4` and `+0xa98` of the object at campaign `+0xd0`. These are the fields the Ctrl+W, H, L and F arms of `MENU-057` change (`+0xa9c` and `+0xa98` modulo 3, `+0xaa0` and `+0xaa4` 0 or 1) and that mission start fills from `GameOptions\Wimpy` (`AI-720`).
+- `GameOptions/Speed` (`L19414`): campaign `+0x3f4`, the speed index the setter `R0559` clamps to 0..8 (`MENU-058`, `MENU-148`).
+- `GameOptions/ShowTimeFlow` (`L19415`): the dword `[L06260]` (`TERR-LIGHT-108`).
+- `View/X` (`L19416`) and `View/Y` (`L06695`): the dwords `+0x5c` and `+0x60` of the object at campaign `+0xd0`, the column and row the hover test adds to the view-relative cell (`AI-CURSOR-231`).
+- `SpellBook/IsOpen` (`L19405`): the return of `R0317` called with `ecx = [edi + 0xd0]` and no stack argument. The body calls `R0375(3)` on `[session + 0xf0]` when `session + 0x3dc & 2` is nonzero (`and edx, 2` / `je L19417` at `L19418..L19419`), else on the view, and turns the result into 0 or 1 (`neg`, `sbb`, `neg` at `L19420..L19421` and `L19422..L19423`). This agrees with `TOWN-354`'s reading.
+- `Inventory/IsOpen` (`L19110`): the return of `R0380` called with `ecx = [edi + 0xd0]` and no stack argument: `R0375(2)` on the view, turned into 0 or 1 (`L19424..L19425`).
+- Source class. Every one of these eleven values is loaded from a live field or computed by a call at the moment of SAVE; no leaf among them is an immediate, and the writer builds a fresh registry without the loaded one (`SAV-915`). `CurrentState/InBattle` (`SAV-1301`), `SpellBook/Pressed` and `Shortcuts` (`AI-QUICKSAVE-281`, `SAV-1437`) and the object lists (`SAV-1360`) are read by those claims; `Pressed` is the controller index of `AI-SPELLIDENT-286`.
+
+**Confidence.** High for each leaf's operand and the two predicate bodies, read to their returns. Medium for the meanings: that child 2 and child 3 of the view are the pack and book panels rests on the toggles of `AI-CURSOR-234`, and the accessor `R0375` was not read here; that the object at campaign `+0xd0` is the map view rests on `MENU-057` and `MENU-058`, read in a map session, and which object `+0xd0` holds in a town save was not read.
+
+**Unknown.** What the view fields hold when the save is written in a town (the last mission's view or a fresh one). Settle with the original: in a mission set Ctrl+W, Ctrl+F, Ctrl+H, Ctrl+L to non-default states and scroll the map, finish the mission, save in the town, and compare the eleven leaves of the file with those states.
+
+**Amends.** None. **Extends.** `SAV-1437`, `SAV-915`, `SAV-1301`, `AI-QUICKSAVE-281`, `AI-SPELLIDENT-286`, `AI-CURSOR-234`, `TOWN-354`, `MENU-057`, `MENU-058`, `MENU-148`, `AI-720`, `TERR-LIGHT-108`, `TEXT-073`, `AI-CURSOR-231`, `MISSION-VIEW-020`, `SESS-VIEW-029`.
+
+### SAV-1471
+
+Listings EXP-0641 `evidence/presence-en-main-unlock.txt` (`R1798..L19426`) and `evidence/presence-en-side-unlock.txt` (`R1799..L19427`); EXP-0232 `evidence/static-paths.txt` (`R1797..L19428`); EXP-0676 `evidence/n2/listings/w-R2081.txt` and `evidence/n2/callers.tsv`.
+
+- Event. The append runs at mission completion: the chooser `R1669` has one rel32 caller, `L10124`, in the mission-end arm of `R0701` (`evidence/n2/callers.tsv`, as `MERC-SHELF-002` counted), before the town-return completion (`TAVERN-UNLOCK-043`). It calls vtable slot 0 of the completed record: `R1798` for the main record, `R1799` for a side record.
+- Drain. Both slot bodies set `edi = 0`, skip when the count `[esi + 0x38]` is not above 0 (`test eax, eax` / `jle`), and loop: load the u16 at `[esi + 0x34] + edi*2`, push it, call `R1797`, reload the count, `inc edi`, repeat while `edi < count` (`cmp edi, eax` / `jl`). So the values go in ascending index order, index 0 first. The main body passes its own record as `ecx` (`L19429`); the side body passes `[esi + 0x44]`, its main record (`L19430`). After the loop both call `R1622(0, -1)` on `record + 0x30` (`L19431`, `L19432`), the `SetSize` that frees the buffer at size 0 (`MERC-POOL-012`).
+- Append. `R1797` reads the size `[ecx + 0xb4]` and calls `R2081(size, value)` on the array at `+0xac` (`L19433..L19434`). `R2081` compares the index with the size (`cmp esi, dword ptr [edi + 8]` / `jl L19435`); at an index not below the size it calls `R1622(index + 1, -1)`, then stores the word at `m_pData + 2*index` (`L19436`). With index equal to the size this writes one new last element. No instruction of `R1797` or `R2081` compares the value with an existing element: a type already in the list is appended again.
+- Callers. `R1797` has two rel32 call sites, `L19437` and `L19438` (`evidence/n2/callers.tsv`); `MERC-SHELF-002` (High) finds no other filler of the `+0xac` list.
+- City saves. The campaign record carries the list as row 5 after the main base record: count `+0xb4`, then that many u16 from `+0xb0` (`SAV-CAMPPROG-071`). The drain runs in the mission, so a town save written before the mission holds `n` types and a town save written on the return holds `n + k`: the first `n` unchanged and the record's `k` `EnableMercenary` values after them in their stored order. At the drain the record's own `EnableMercenary` collection (base-record row 3, count `+0x38`) goes to 0; a completed side record is then removed (`TAVERN-UNLOCK-043`).
+
+**Confidence.** High for the event, the drain order, the append at the tail and the absence of a duplicate test: every step is an instruction read to its return, and the rel32 caller sets reproduce `MERC-SHELF-002`'s counts. Medium for the composed save contents: the town-return path after `L10124` was not read for a campaign reset, and whether the next main record refills its own `EnableMercenary` before the town save depends on the mission loader `R1297`, not read here.
+
+**Unknown.** Settle with the original: save in the town before side mission 41, complete it, save in the town on return, and compare campaign row 5 (expected one more u16, type 10, at the tail).
+
+**Amends.** None. **Extends.** `SAV-CAMPAIGN-083`, `MERC-SHELF-002`, `TAVERN-UNLOCK-043`, `MERC-POOL-012`, `SAV-CAMPPROG-071`.
+
+### SAV-1472
+
+Listing EXP-0245 `evidence/unit-listings.txt` (store arm `L19439..L19440`, load arm `L19441..L17061`); no window of this experiment.
+
+- Store. `Unit::Serialize` (`R0210`) compares the container pointer with zero (`cmp dword ptr [ecx + 0x7c], 0` at `L17058`, `jz L19442` at `L19443`). A nonzero pointer writes the byte 1 (`push 1`, `L08298` at `L19444`), then the container through `R0952` (`L19445`): count, Item references, insertion index `+0x1c`, running load `+0x20` (`ITEM-SAVE-014`, `SAV-670`). A null pointer writes the byte 0 (`L19442..L19440`) and nothing else.
+- A character carrying nothing. The actor constructor creates a 0x24-byte container at `actor+0x7c` (`SAV-DEADLOAD-130`), with insertion index 10000 and load 0 (`SAV-670`). An actor carrying nothing therefore still has a non-null `+0x7c` and is written as presence 1, count 0 and the two tail dwords; `SAV-DEADLOAD-130` measures the same shape, `(10000, 0)`, in 101 dead bodies.
+- Load. The arm reads the byte (`R1581` at `L19446`), masks it to the low byte and tests it (`and edx, 0xff`, `test edx, edx`, `jz L19447` at `L19448..L19449`). A nonzero byte restores into the existing object at `[actor + 0x7c]` (`L19450..L17061`) with no null test and no allocation; a zero byte skips it. The load builds the actor through its constructor first (`SAV-DEADLOAD-130`), so both cases end with a container object at `+0x7c`.
+- Empty declared container against no container. Presence 0 leaves the constructor's empty container (count 0, index 10000, load 0). Presence 1 with count 0 leaves an empty container whose index and load come from the file. The reader keeps no record of which case it read: the only difference after LOAD is the two tail dwords, and they are equal when the file holds `(10000, 0)`.
+
+**Confidence.** High for both arms' comparisons and branches and for the constructor container. Medium that the writer never emits presence 0: it does so only for a null `+0x7c` at SAVE, and no census of null stores to `actor+0x7c` was run (the displacement is common to many classes).
+
+**Unknown.** Whether any route leaves `actor+0x7c` null before a SAVE. Settle with the original: save in a town with a hero whose pack is empty and read the Unit record's presence byte and container tail (expected 1, count 0, then the index and load).
+
+**Amends.** None. **Extends.** `SAV-UNITPROG-156`, `SAV-DEADLOAD-130`, `ITEM-SAVE-014`, `SAV-670`, `SAV-CITYSTORE-516`.
+
+### SAV-1473
+
+Listings EXP-0549 `evidence/listings/m33-fn-R1325.txt` (the appender, whole body to `ret 4` at `L19451`); EXP-0676 `evidence/n3/listings/w-R1953.txt`, `w-L19452.txt`, `w-L19453.txt`, `w-R1951.txt`, `w-R2051.txt` (the last ends at `L19454`, before the routine's grow-past-capacity arm at `L19455`); strings `evidence/n3/cstr.tsv`. Stack offsets below are frame offsets with no pending push; the local entry `E` is frame `+0x20..+0x33`.
+
+- Template. After the dedup loop and the `Picture` test (`SAV-1333`, `TOWN-041`), the appender builds `E` on the stack: `E+4` is a CString constructed at `L19456` and set to `NOTHING` (string `L19457`, `L19458`); `E+8 = 0` (`L19459`); `E+0 = -1` (`L19460`), then `E+0 = esi`, the mission argument (`L19461`); `E+4` is reassigned (`R0906` at `L19462`) to `[L19403] + Picture + ".256"` (two `R1776` concatenations at `L19463` and `L19464`; `.256` is `L19465`; the full path `main\graphics\Global.Map\<Picture>.256` is `TOWN-041`'s reading); `E+0xc = 0` and `E+0x10 = 0` (`xor ecx, ecx` and `xor eax, eax`, stores at `L19466` and `L19467`).
+- `PictureOffset`. At `L19468` the appender reads the word array under key `PictureOffset` (`L11579`) of section `MapObject<k+1>` (`L19469`) into a local array at frame `+0x34` (constructed at `L19470`). The only later use of that array is its destructor `L10166` at `L19471`; neither `R1953` nor the copy reads past `E+0x10`. The authored offset therefore does not reach the entry.
+- Picture. `R1953(E)` calls the destructor `L19452` (which deletes a nonzero `+8` through `vt+4` and stores `+8 = 0`), allocates 0x24 bytes (`R0747`), constructs the object with `R0753(E+4)`, stores the pointer at `E+8` (`L19472`) and calls `R0919(1, 1, 0)` on it. A failed allocation stores 0.
+- Append. `R2051(size + 1, -1)` grows the array at campaign `+0x158` (`L12294`); in the window's arms each new element is zero-filled and passed to `L19473`. `L19453(&E)` on the new last element `data + 0x14*size` then copies `+4` by CString assignment and `+8`, `+0xc`, `+0x10` and `+0` as dwords (`L19474..L19475`). The appender then stores `E+8 = 0` (`L19476`) so that `E`'s destructor (`L19477`) does not delete the picture the new entry now owns.
+- New entry. `+0` = the mission number; `+4` = the path string; `+8` = the new picture object; `+0xc` = 0; `+0x10` = 0.
+- Wire. The entry writer `R1951` writes `+0` (u32), the string length plus 1 (`[str - 8]`, `inc ecx` at `L19478`), that many string bytes, then `+0xc` and `+0x10` (u32 each); it writes nothing from `+8`. So the `17 + strlen` bytes of `SAV-CAMPMARK-073` are mission, length, path and two zero dwords for an entry the appender built.
+
+**Confidence.** High for every store into `E`, the copy, the writer's field order and the unused `PictureOffset` array: each is an instruction read to the routine's return, except `R2051`, whose window ends before its reallocation arm (the copy overwrites all five dwords of the element either way). Medium for the meaning of `+8`: `R0753` and `R0919` were not read, so that they load the `.256` picture rests on `TOWN-123`'s rehydration path. Whether any routine later writes `+0xc` or `+0x10` was not searched.
+
+**Unknown.** A writer of `+0xc` or `+0x10` after the append. Settle with the original: open the world map so that one marker is added, save, and read the marker's two trailing dwords (expected 0 and 0).
+
+**Amends.** `TOWN-042`: its Unknown on what `PictureOffset` does is answered (read into a local array and dropped at `L19471`; High / Medium), and its "code path it feeds" reaches no entry field. **Extends.** `TOWN-042`, `SAV-1333`, `SAV-CAMPMARK-073`, `TAVERN-024`, `TOWN-041`, `TOWN-123`, `TOWN-MARKER-508`, `MISSION-MAP-073`.
+
+### SAV-1474
+
+Derived tables EXP-0676 `evidence/d6/hire-typeword.tsv` (54 hire names) and `evidence/d6/humans-row-typeword.tsv` (215 Humans rows), generator `typeword.awk` in `regen.sh` stage `d6`. Its inputs are committed tables only: EXP-0062 `databin-names.csv` (type, level, name), EXP-0135 `starting-skills-en.csv` and `-ru.csv` (Humans index and name per root), EXP-0431 `humans-rows-en.txt` and `-ru.txt` (Humans slot 16 per root), EXP-0491 `units-rows-en.tsv` and `-ru.tsv` (Units name and slot 29 per root). Spawn listing EXP-0281 `evidence/instructions.tsv` (`R1142`).
+
+- Construction. `R1142` takes the type index from the loop counter. Indices 0 and 1 build `Unit(0x198)` with the name taken from the table at `L10119` and call `R0501(name)` (`L14328..L09219`). Higher indices format `NPC%02d_%d` with index + 1 and the mission level, allocate 0x1e8 bytes and push 0, 0 and the name before `call R0497` (`L19479..L03123`). The Human constructor mode is therefore 0, and the nonzero-mode store of `gender + 0x21` or `+ 0x23` into `+0x0e` does not run (`DAT-HUMANS-008`, `ANIM-106`). The Human leaves its row's slot 16 in `+0x0e`. The Unit leaves its row's slot 29 (`AI-WITHDRAW-027`). A -1 cell leaves the constructor's 0.
+- Hire words. Every one of the 54 names matches exactly one row on each root. The word depends on the type, not on the level: types 1 and 2 (Catapult, Units row 26; Ballista, row 27) give 26 and 27; types 3, 4 and 5 give 24; 6 gives 14; 7 gives 15; 8 gives 21; 9 gives 19; 10 gives 3 in EN and 4 in RU; 11 gives 7; 12 gives 9; 13 gives 5; 14 gives 10; 15 gives 12. Levels 1 to 4 of one type are rows 13 apart (`NPC03_1` row 47 to `NPC15_4` row 98). 50 of the 54 lines are equal across roots. The 4 lines that differ are `NPC10_1..4`.
+- Placement words. For an ordinary placement (Human constructor mode 0, `ANIM-116`, `ALM-FLAGPATH-109`), `+0x0e` is the row's slot 16. In 207 of the 215 rows the name and word are equal across roots. Rows 2, 6, 16, 22 and 25 have no name and slot -1, so they leave 0. Eight rows hold 3 in EN and 4 in RU: 54, 67, 80, 93 (`NPC10_1..4`) and 159, 162, 165, 168 (`F_Kadagan1..4`). An npc placement carrying `Hero` passes a nonzero mode and takes the gender path instead (`PARTY-M20-031`, `ANIM-107`). The per-row words are the `word_en` and `word_ru` columns of the table.
+- Saved order. The spawn appends one fresh Group per nonzero type to `Player+0x24` and appends that type's actors to it in i = 1..n order (`PARTY-040`). The runtime id `+0x04` is the lowest free bit at insert (`MOVE-ID-016`). The witness hire has 3 Humans with runIDs 17 to 19 in a new Group (`SAV-617`).
+- Load order. Document Players are loaded in file order. Within a Player, `R1340` builds a fresh 0x48-byte Group per saved group, in file order. `R1143` reads each member reference and appends it with `R0152`, head to tail (`SAV-GRPLOAD-560`, `SAV-GRPORD-058`). The archive constructs the tagged object first. For a Human the creator calls `R0656("Man_Unarmed", 0, 0)`. The Token head then restores the saved key, the runtime id `+0x04`, the row byte `+0x0c` and the u16 `+0x0e` (`SAV-TOKEN-034`, `SAV-HEROID-065`). The id is re-marked in the bitmap (`SAV-ID-015`). The definition is then bound from `+0x0c` and `+0x0e` without rerunning the name, table or mode setup (`SAV-ACTORCTOR-546`, `SAV-ACTORBIND-544`). A loaded hire therefore keeps its saved identifiers and saved word, and is placed by the file's group and member order. No hire-specific arm is involved.
+- Witness. The EN saves hold word 3 for row 54 (`NPC10_1`, 3 actors of one hire, `SAV-617`) and 10 for row 58 (`NPC14_1`), which is a map-authored or transferred placement (`ANIM-106`, `SAV-629`) and a witness for the placement word only (`SAV-622`, `SAV-629`, `ANIM-106`: 68 of 68 records of rows 50, 54, 58, 200 and 201). This matches the EN column.
+
+**Confidence.** High for the words in both tables. They are a join of published row tables, with one match per name on each root. High for the mode-0 Human call, which is a committed listing. High for the load order and the restored fields, which are published complete bodies. Medium for the saved word of a hire equalling its constructor word, for two reasons. First, the rule that no routine rewrites `+0x0e` during play rests on `ANIM-106`'s linear sweep, which classified the actor-family hits but not every one of the 629 `+0x20` hits. Second, the saved witnesses are EN only, and cover one hired type (10, level 1, EN) only.
+
+**Unknown.** A RU save of a type-10 hire, and any saved hire of types 1 to 9, 11 to 13 or 15. Settle it with the original: in the RU install, hire `NPC10_1` in the inn before a mission numbered 10 to 50, save in the town, and read the actor's `+0x0e` (expected 4; expected 3 in EN). Repeat for one type-3 hire (expected 24) and one Catapult (expected 26).
+
+**Amends.** None. **Extends.** `PARTY-040`, `SAV-617`, `SAV-622`, `SAV-GRPLOAD-560`, `SAV-ACTORCTOR-546`, `DAT-HUMANS-008`, `ANIM-106`, `MERC-LEVEL-005`.
+
 ## EXP-0673 claims
 
 | ID | Claim | Confidence | Status | Evidence |
