@@ -313,6 +313,11 @@ come from the document. In the read bodies the post-load hooks rewrite only move
 arm's slot `+30` call returns a constant and writes no mover byte. The walk continues the step on
 its next walk call, if one is made (Medium). — SAV-1406
 
+The pursuit fields mover `+7c`, `+8a`, `+8c`, `+78`, `+09`, `+74` and `+76` lie inside the 0xb4 mover bytes the
+writer stores and the reader restores raw. On LOAD, with actor byte `+13c` zero, `L08765` replaces a nonzero `+7c`
+with its identity-map lookup only when the lookup succeeds; a failed lookup, a zero `+7c` or a nonzero `+13c` leaves
+the saved value (Medium for the archive calls). — SAV-1465
+
 Because the mover is transferred raw, a document with rotation speed `+a` = 0
 terminates the original with an integer divide by zero at `L09136` on the
 first turn of an ordinary move. Original Humans carry 15..22 and Units 8..22.

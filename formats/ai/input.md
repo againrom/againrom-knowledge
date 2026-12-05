@@ -344,3 +344,5 @@ Manual Retreat after a LOAD: the group gate and member loop of the policy pass c
 ## Retreat with no route
 
 Under explicit Retreat a refused flee walk keeps state `0x16` and falls back to the strike-or-turn routine `R0004` (AI-1076, Medium).
+
+The group pass runs once per 16 counter values against one executor pass per actor tick (AI-1092, Medium), before `R0193` walks the actor slots in that tick (AI-1094, Medium).

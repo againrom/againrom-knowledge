@@ -703,7 +703,23 @@ stores pending 0 and neither strikes nor turns. The six bodies read (`R0016`, `R
 unread callees) (`AI-542`). The word is raised at three sites (`AI-543`); the other 83 census rows that write at
 `+0x98` store into no mover found (`AI-545`, Medium); the path
 search leaves its list empty at the exits `AI-544` lists. A Move stores `ord+0x50` = 0
-for every member (`AI-519`).
+for every member (`AI-519`). A kind-8 cast approaches through `R0042` and `R0043` toward `ord+0x28`, which
+stores `mover+0x7c`; a kind-9 cast approaches through `R0087` and `R0178` toward the cell `ord+0x3c`, whose
+bodies store no `mover+0x7c`; both pass the reach byte `ord+0x14` (`MAGIC-538`). The pursuit fields `mover+0x7c`,
+`+0x8a`, `+0x8c`, `+0x78`, `+0x09`, `+0x74` and `+0x76` are saved and restored raw with the mover; LOAD replaces a
+nonzero `mover+0x7c` only on an identity-map hit and otherwise keeps the saved value (`SAV-1465`). After a row 5
+refusal an off-centre actor steps at progress 3; the next refused progress-0 pass calls `R0043` with the same victim,
+which skips the victim-change block when `mover+0x7c` already holds it (`AI-1091`). The group pass runs once per 16
+counter values against one executor pass per actor tick, and after an arrival the executor tail route runs before the
+state 2 group arm unless the next tick is a group tick (`AI-1092`, Medium). A cast between admission and release
+lives in actor `+0x54`, `+0x58`, `+0x5c` or `+0x60`/`+0x61`, `+0x64`, `+0x68`, `+0x6c` and `+0x136`; a draw during
+the creature's own cast writes only order-record fields, which the executor reads after recovery (`AI-1093`). After
+`R0393` hands back to `R0009` the outer selector writes kind 5 and an inner pick's fields survive; in one tick
+the group pass runs before `R0193`, whose actor slots run the executor and then the cast arm (`AI-1094`, Medium).
+A spell-weapon release ignores the application's return and enters recovery on every path (`MAGIC-540`); a kind-8
+cast at a dead or removed target proceeds and a mana refusal retries until `ord+0x15` exceeds 2 with completion 1
+(`MAGIC-541`, Medium). The pursuit's picker B reads a moving victim's live centre with single-precision slope and
+chopping conversions (`MOVE-230`).
 
 A strike starts at progress 0 behind a gate that needs the facing byte equal to
 the direction to the target and the edge distance within reach; the action body
@@ -794,7 +810,7 @@ Spell-choice reads: the area-object registration only appends a node, so no stag
 
 Spell-choice and cast-entry reads: AI-922, AI-923, AI-924, AI-925, AI-926, AI-927.
 
-Withdrawal and retreat reads: the callee `R1362` that follows the slot store in each occupy arm (body unread) has four direct call sites, all in the occupy (AI-942, Medium; a computed call is not excluded); within the routines read (AI-947, AI-950, Medium) 38 decoded routines that load the scratch record store neither occupant slot through the scratch base and their capped tails store nothing there (AI-947, AI-949), and the release `R0057` clears slot `+4` or `+8` with no identity compare (AI-950, High / Medium); the direct callees of the retreat tail and its nine immediate-26 sites load no spell id in their own bodies (AI-948, Medium); the closure below the callees and the ordinary cast pick stay as AI-816 states, and the direct callee `R0009` calls the cast table; a corpse that is not torn down and is alone in the retreat square gives a zero positive-HP count, and whether this occurs in play is Unknown (AI-945, Medium), and the list count byte does not wrap for a radius byte of 7 or less (AI-946).
+Withdrawal and retreat reads: the callee `R1362` that follows the slot store in each occupy arm (body unread) has four direct call sites, all in the occupy (AI-942, Medium; a computed call is not excluded); within the routines read (AI-947, AI-950, Medium) 38 decoded routines that load the scratch record store neither occupant slot through the scratch base and their capped tails store nothing there (AI-947, AI-949), and the release `R0057` clears slot `+4` or `+8` with no identity compare (AI-950, High / Medium); the direct callees of the retreat tail and its nine immediate-26 sites load no spell id in their own bodies (AI-948, Medium); the closure below the callees and the ordinary cast pick stay as AI-816 states, and the direct callee `R0009` calls the cast table; four of the callees, `L08089`, `R0027`, `R0028` and `R0029`, are read as the corpse-list iterator of the Control Spirit arm (MAGIC-539); a corpse that is not torn down and is alone in the retreat square gives a zero positive-HP count, and whether this occurs in play is Unknown (AI-945, Medium), and the list count byte does not wrap for a radius byte of 7 or less (AI-946).
 
 ## Heal cast entries and their mana gates (first game)
 

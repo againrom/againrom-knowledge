@@ -296,6 +296,11 @@ completion latch, so it writes no failed-cast recovery. If a prior completion le
 the retained order attempts admission for three actor ticks, skips one while progress consumes the
 stale latch, then repeats. With a zero latch, refusal continues to be attempted every actor tick.
 
+A failed kind-8 gate calls the actor approach `R0042(actor, ord+0x28)`, which calls `R0043` with the reach
+byte `ord+0x14`; a failed kind-9 gate calls the point approach `R0087(actor, ord+0x3c, ord+0x14)`, which stores
+`mover+0x6c` = 1, stores `mover+9` = 0xff when `mover+0x74` differs from the cell, and calls `R0178`. Only the
+actor path's bodies store `mover+0x7c` (Medium for the callees) (`MAGIC-538`).
+
 ## AI cast selection
 
 **A creature can reach a cast through two of at least four independent mechanisms, not only the
@@ -540,6 +545,21 @@ class/ownership. The three ordinary actor classes return 1 from virtual
 +0x2c without reading HP. Null target with unit distribution reports and
 exits. Removed-target lifetime and callbacks remain Unknown. Literal
 predicates are High; composed target-loss outcomes are Medium. — MAGIC-404
+
+A spell-weapon release at the blow countdown's zero tests only the worn
+weapon and the caster, ignores the application's return and stores phase 7
+on every path; phases 5 and 7 hold the executor's progress until recovery
+stores phase 0 and completion 1. A killed, removed or distant target is
+passed to the release as it is (composed, Medium). — MAGIC-540
+
+A kind-8 cast at a dead or off-map target proceeds and a distant one is
+approached; a vetoed Teleport landing leaves the caster in place while the
+0x20 update is still sent; an admission refused for mana retries until
+`ord+0x15` exceeds 2 with completion 1 (the retained-order cadence of
+`MAGIC-CADENCE-127`; a manual order is dropped at that exit, `MAGIC-340`), which is set to 1 at the end of recovery
+(`L08584`, `L04544`) and by the cancel routine `R1380` (`L16092`, `L16093`; amending MAGIC-340). Whether
+the target object is freed while the caster holds its pointer after a kill or removal is not read; a repeat at a torn-down
+target is Unknown. Composed, Medium. — MAGIC-541
 
 The application's Position for a target is a copy of the Position record that the pointer at `target+0x10` designates. When the target's body size n
 (the low byte of `vt+0x1c`) is 2 or more, each axis word becomes cell*256 + fine + (n-1)*128 - 1 modulo

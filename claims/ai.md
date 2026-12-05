@@ -279,7 +279,7 @@ Slot read `evidence/code-en/slots.tsv` (own read of the three actor tables). Der
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | AI-982 | Arm `L00005`: phase 0 loads count C and, on the blow branch, exits; phase 5 decrements and tests zero in one call; C of 1-255 reaches the zero test C updates later, where the blow call follows on the paths listed, 0 wraps to 256. | High / Medium | ● active | [EXP-0662](../experiments/EXP-0662-rom1-machine-open/) |
-| AI-983 | Standing scan `R0022` of an AI unit: candidates on its own sight cells plus the remembered cell `ord+0x58` for 21 stamps, hostile only, lowest score kept within `actor+0x12c`; the cell never widens that cap. | High / Medium | ● active | [EXP-0662](../experiments/EXP-0662-rom1-machine-open/) |
+| AI-983 | Standing scan `R0022` of an AI unit: candidates on its own sight cells plus the remembered cell `ord+0x58` for 21 stamps, hostile only, lowest score kept within `actor+0x12c`; the cell never widens that cap. | High / Medium | ● active (amended) | [EXP-0662](../experiments/EXP-0662-rom1-machine-open/) |
 | AI-984 | Hook `R0226` stores its first actor's cell into the second's `ord+0x58` with count 0; a caster that the Darkness tail reaches as its own unit overwrites its remembered cell with its own, which adds no candidate. | High / Medium | ● active | [EXP-0662](../experiments/EXP-0662-rom1-machine-open/) |
 
 ### AI-982
@@ -314,6 +314,8 @@ So for an AI-owned standing unit the remembered cell adds that one cell to its o
 **Amends.** `AI-828`: its unread callees have older bodies (`R0145` `TERR-FOG-088`, `R0135` and `R0134` `AI-SIGHT-006`, `R0032` `AI-CANDLIST-106`, `R0028` `AI-948`, `R1334` `SAV-GRPMUTATE-569`); its sentence that the restriction to a unit alone in its group comes from `R0028` is narrowed: that call follows the filter and its loop's own instructions show no restriction (`L08089` and `R1133` unread).
 
 **Confidence.** High for the stamp's branches, stores and count (committed listing, read here) and for the bodies the cited High claims read. Medium for the paths: `AI-GUARD-012` is High / Medium / Unknown, and `AI-948` is Medium. Medium for the `0xff` path: whether `R0070` yields a member for a group whose count is zero is not read here. Medium that a stamp is one scan pass: the count rises once per stamp of either consumer (`AI-703`). The card is High / Medium. The effect on a running game is derived, not observed.
+
+**Amended.** `MAGIC-539`: `L08089`, `R0027`, `R0028` and `R0029` are read (`w-L08089`, `w-518150`, `w-518160`, `w-R0029`).
 
 **Unknown.** Settle with the original: `rom.exe` EN, one AI unit standing alone on its post, struck by a hostile from outside its sight; at every pass for 21 passes record `ord+0x58`, `ord+0x5a`, `ord+8` and the distance to the attacker, once with the attacker on the struck cell beyond `actor+0x12c`, once within it, once after it moves off.
 
@@ -4724,6 +4726,8 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) and C
 
 **Unknown.** Whether a save load or a script writes `mover+0x8a` or `mover+0x7c`. Other constructors of a mover than the call at `L13291` were not enumerated.
 
+**Amended.** `SAV-1465`: the Unknown on a save load writing `+0x7c` is answered for `+0x7c` (High / Medium).
+
 **Amended.** The constructor enumeration is narrowed by `MOVE-119`: the image holds four direct calls of `R0206` (`L00964`, `L14119`, `L14120`, `L13291`) and no stored address of it, from a capstone operand sweep of `.text` plus a raw dword scan of every section. Medium over the unreached bytes; the base objects of the 11 other `+0x8a` word stores are still unresolved.
 
 ### AI-414
@@ -8294,7 +8298,7 @@ client) each window mode is. A read of the writers of window `+0x6bc`,
 | AI-642 | In the AI call that stands state 3 down for a victim at action 0x10, `ord+0x0c` changes only when `R0022` finds a candidate; that call runs the acquisition, and a dying victim is re-engaged. | High / Medium | ● active | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
 | AI-643 | The join `R0064` detaches the actor, sets its owner to the new Player, puts it alone in a new Group, applies Stand Ground and clears two bits of `actor+0x18`; it stores no progress, phase or victim. | High / Medium | ● active | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
 | AI-644 | The script action `R0262` is the only caller of the join that `EnumRefs callto:` finds (direct calls, `.rdata` pointers), for one actor or a list; 14 other member-insert sites in 10 routines call the member insert without it. | High / Medium | ● active | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
-| AI-645 | No routine before the action 2 arm tests the sack; with the sack gone and no candidate in reach the pickup ends as one with a sack, without the transfer, at command state 0xc, and the next AI call runs acquisition. | High / Medium | ● active | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
+| AI-645 | No routine before the action 2 arm tests the sack; with the sack gone and no candidate in reach the pickup ends as one with a sack, without the transfer, at command state 0xc, and the next AI call runs acquisition. | High / Medium | ● active (amended) | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
 | AI-646 | On a melee strike the victim's virtual `+0x4c` is `R0265` and the attacker's `+0x64` is a no-op for a unit and the experience routine for the other two classes; the facing result of the five virtual calls is Medium. | High / Medium | ● active | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
 
 ### AI-640
@@ -8549,6 +8553,8 @@ cadence, whose order against the executor pass is unread.
 
 **Unknown.** Which of the two arrival routes runs first in play, and the
 AI call cadence against the executor pass.
+
+**Amended.** `AI-1092`: the Unknown on which arrival route runs first is answered by composition at Medium.
 
 ### AI-646
 
@@ -11464,7 +11470,7 @@ Composed from published bodies; no new window.
 | AI-945 | A hostile at or below zero health that is not torn down stays in its cell record, so the flee helper's zero positive-HP branch to ordinary acquisition is reachable by a corpse alone; native occurrence is Unknown. | Medium | ● active | [EXP-0660](../experiments/EXP-0660-rom1-retreat/) |
 | AI-946 | The retreat list holds one entry per cell of the square, at most 225 for radius 7, so the divisor byte of the flee average equals the list count while the radius byte is at most 7. | Medium | ● active | [EXP-0660](../experiments/EXP-0660-rom1-retreat/) |
 | AI-947 | In 38 windows of the routines that load the cell-record scratch, no store through the scratch base reaches payload slot +4 or +8; of 55 stores at +4/+8 in the census, the 13 `[ebp]` ones belong to another object. | Medium | ● active (amended) | [EXP-0660](../experiments/EXP-0660-rom1-retreat/) |
-| AI-948 | The 15 direct callees `AI-816` left undecoded and its 9 immediate-26 sites are read: no body loads a spell id; `R0009` calls the cast table `R0209` and `R0393` (`AI-886`, `AI-337`), arms of the ordinary pick (`AI-816`). | Medium | ● active | [EXP-0660](../experiments/EXP-0660-rom1-retreat/) |
+| AI-948 | The 15 direct callees `AI-816` left undecoded and its 9 immediate-26 sites are read: no body loads a spell id; `R0009` calls the cast table `R0209` and `R0393` (`AI-886`, `AI-337`), arms of the ordinary pick (`AI-816`). | Medium | ● active (amended) | [EXP-0660](../experiments/EXP-0660-rom1-retreat/) |
 | AI-949 | The sight search `R0142` is decoded to its return, and the stub windows `L18420..L18421` hold no store (two calls in them are unread); its five scratch-record sites each add `0x5402c` and jump to `L08162`, a lone return. | High / Medium | ● active | [EXP-0660](../experiments/EXP-0660-rom1-retreat/) |
 | AI-950 | The release `R0057` clears slot +4 (domains 1, 2) or +8 (domain 3) after a nonzero test only, the second slot writer with the occupy (`MOVE-088`, `TERR-CELLREC-146`, `SAV-CELLLEAVE-584` read it); no window of the 38 covers it. | High / Medium | ● active | [EXP-0660](../experiments/EXP-0660-rom1-retreat/) |
 | AI-922 | The area-object registration (`R0647` and callees) only appends a node; the area pass `R0426` calls `vt+0x18` on each entry of the list it walks, so no stage runs at registration if that is the registration list (Medium). | High / Medium | ● active | [EXP-0659](../experiments/EXP-0659-rom1-spells/) |
@@ -11591,6 +11597,8 @@ Listings `evidence/p11/listings` (13 windows of the callees and site holders), r
 **Confidence.** High for each cited instruction (one image). Medium for the roles read from a compare or an argument (letter test, character compare, member offset) and for the completeness of the negative: it covers the tail, its direct callees and the nine sites, not the closure.
 
 **Unknown.** The bodies named above as unread. Settle with the original: the run named in `AI-816`.
+
+**Amended.** `MAGIC-539`: `L08089`, `R0027`, `R0028` and `R0029` are read (`w-L08089`, `w-518150`, `w-518160`, `w-R0029`).
 
 ### AI-949
 
@@ -11720,3 +11728,74 @@ Composed from published bodies; no new window.
 **Confidence.** Medium: composed from four claims at High / Medium; the group-pass cadence (`AI-660`) and the countdown lengths are not read, and a mage-flag unit takes the cast conversion of `MAGIC-379` instead of the strike.
 
 **Unknown.** Settle with the original: as `AI-798`, once with the unit under an attack order and once under a Move order, recording `actor+0x50` and `ord+8` after each tick.
+## EXP-0675 claims
+
+Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` on both roots) in committed listings of earlier experiments and in the windows of `experiments/EXP-0675-rom1-magic-revisits/evidence/`. No original run was made.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1091 | After a row 5 refusal an off-centre actor steps at progress 3; the next refused progress-0 pass calls R0043 with the same victim, which skips the victim-change block when mover+0x7c holds it. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+| AI-1092 | The group pass runs once per 16 counter values on R0147 against one executor pass per actor tick; after arrival the executor tail route runs first unless the next tick is a group tick. | Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+| AI-1093 | A cast in flight lives in actor +0x54, +0x58, +0x5c or +0x60/+0x61, +0x64, +0x68, +0x6c and +0x136; a draw during the creature's own cast writes only order fields, read after recovery. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+| AI-1094 | After R0393 hands back to R0009 the outer selector writes kind 5 and inner picks survive; in one tick the group pass runs before R0193, whose actor slots run the executor then the cast arm. | Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+
+### AI-1091
+
+Committed listings: `EXP-0385` `order-machine-R0016-body.txt` (row 5) and `EXP-0386` `pursue-oop-R0042-body.txt`, `pursue-walk-R0043-body.txt`. No window of this experiment.
+
+- Refusal pass. Row 5 calls `R0041(actor, ord+0x0c, actor+0x12c)` at `L00743`; `test eax, eax` with `je L19306` at `L00582` takes the refusal. It re-reads `ord+0x0c` (`L00105`) and calls `R0042(actor, target)` (`L00106`), which passes the stop byte `ord+0x14` to `R0043` (`L00579`, `L06113`). After it `R0040` tests the actor's centre; `test eax, eax` with `jne L06119` skips the stores at a centre; off centre, progress `ord+9` = 3 (`L00107`) and `ord+0x15` = 0 (`L16196`) are stored (`MOVE-073`, `AI-885`, `AI-417`); `actor+0x54` = 1 is stored on both paths (`L06119`).
+- Passes between. With progress 3 the executor runs the step slot, which calls `R0039` each actor tick until the actor stands at a cell centre (`AI-350`); row 5 and `R0043` are not reached on those passes.
+- Next refused progress-0 pass (`ord+8` still 5). Row 5 re-reads `ord+0x0c` (`L00102`) and repeats the position test, so the same victim pointer reaches `R0043` as its second argument (`edi`, `L19307`). In `R0043`:
+  - centre guard: `cmp byte [pos+4], 0x80` / `jne L06961` and `cmp byte [pos+5], 0x80` / `je L00580` (`L01890`..`L06960`); off centre it calls `R0039` and returns;
+  - stop guard: `cmp al, byte [esp+0x24]` / `ja L06116` (`L00580`, `L00583`), an unsigned byte compare of the edge distance from `R0036` with the stop byte; at or below it turns (`R0051`, `R0056`) and returns with no store to the mover;
+  - past the stop guard `mover+0x78` is incremented (`L18282`..`L13303`);
+  - victim test: `cmp dword [mover+0x7c], edi` / `je L19308` (`L13286`, `L19309`); an equal pointer skips the victim-change block (`L01892`..`L19310`), so `mover+9`, `mover+0x8a`, the static list, `mover+0x76` and `mover+0x8c` keep their values;
+  - re-search test: `edx` = `actor+0x168` times 0x55555556, high dword plus its sign bit plus 1, that is N/3 truncated toward zero plus 1 (`L19311`..`L19312`); `cmp eax, edx` / `jle L19313` with `eax` = byte `mover+9` (`L19314`..`L19315`): at or below, no search and the route-end test at `L06963` follows; above, `cmp edx, eax` / `jg L19316` with the word `mover+0x8a` against `ctx+0x585c8` (`L13289`..`L01896`) chooses the full search, else the one-node rebuild (`AI-415`).
+- So the pass after a refusal at the same victim is a pursuit pass of an unchanged victim when the refusal pass reached `L01899` and stored the victim there (`AI-414`, `AI-415`). When the refusal pass returned at the centre or stop guard, `mover+0x7c` holds whatever an earlier pass left, and a different value takes the victim-change block and the full search (`AI-414`).
+
+**Confidence.** High for the instructions, compares and jumps cited from the three committed listings. Medium for the composed sequence across passes: no native pass was traced, a group pass between the two passes can rewrite `ord+8` and `ord+0x0c` (`AI-649`), and the callees `R0041`, `R0036`, `R0051`, `R0056` and `R0039` are cited at the grades of `AI-350` and `AI-PURSUE-040`.
+
+**Unknown.** Settle with the original: order an attack on a victim out of reach; per sub-tick record `ord+8`, `ord+9`, `ord+0x0c`, mover `+0x7c`, `+0x78`, `+0x09`, `+0x8a` and `actor+0x168` from the first refusal to the strike.
+
+**Amends.** None. **Extends.** `AI-350` (row 5 refusal branch), `AI-413`, `AI-414`, `AI-415` (their branches stated for the pass after a refusal), `MOVE-073`, `AI-885`, `AI-417`.
+
+### AI-1092
+
+Composed from published claims; no window of this experiment.
+
+- Cadence. The executor `R0016` runs once per actor tick from the slot `R0037` (`L00086`), unless `R0416` returns nonzero (`AI-371`). On the counter route `R0147` the AI slot, which holds the group pass, runs when the pre-increment counter `& 0xf` equals 6 and before `R0193` walks the actor ticks (`AI-371`, `AI-1048`), so one group pass per 16 counter values. One run of the original saw the group dispatcher only at sub-ticks congruent to 6 modulo 16 (`AI-683`). The thread loop `R0075` runs the pass once per block of 16 ticks and is not excluded (`AI-1048`).
+- The two arrival routes of `AI-645`. Route a is the group-pass arm of command state 2 `L14699`, which stores pending 7 when `ord+0x0a` equals the own cell (`AI-645`, `AI-502`); it runs only on a group tick. Route b is executor row 1 at progress 0 with the goal reached: `R0178` sets `mover+0x98` = 1 on its zero-count tail (`MOVE-082`) and the executor tail `L00010` stores `ord+8` = 0 and calls `R0004` for `actor+0x50` other than 1, 0xa and 0x17 (`AI-649`, `AI-350`); it runs on the first progress-0 executor pass after the arrival. The AI slot precedes the executor passes of its tick (`AI-371`), so route a runs first only when the tick after the arrival is a group tick, one counter phase of 16 on the counter route; otherwise route b runs first.
+
+**Confidence.** Medium: composed from `AI-1048` (Medium), `AI-683` (one run) and `MOVE-082` (Unknown for native continuation). The stepper's call of the stand `R0044` at `L00117` follows `R0048` returning nonzero (`L18309`..`L19317`, committed listing `EXP-0311` `raw-listings.txt`); when that branch is taken at an arrival this experiment did not read, and it would store `ord+8` = 0 before either route. `AI-683` observed the executor passes of a counter value before the dispatcher of that value in one run and did not observe the counter increment; this card orders by the wrapper call (`AI-371`), and which of the 16 phases follows an arrival is Unknown.
+
+**Unknown.** Settle with the original: a sack pickup on the counter route; log the counter and each entry of `L14699`, `L00010` and `R0044` from the arrival step to the next order change, over 16 starting counter phases.
+
+**Amends.** `AI-645`: its Unknown on which arrival route runs first is answered by composition at Medium. **Extends.** `AI-645`, `AI-371`, `AI-1048`, `AI-683`, `AI-649`, `MOVE-082`, `AI-502`.
+
+### AI-1093
+
+Committed listing `EXP-0595` `generated/run1/actor-tick.txt`, the lines `MAGIC-540` cites. No window of this experiment.
+
+- Fields that hold a cast from admission to the release, in the tick `R0037` that player and creature casts share (`AI-678`): action `actor+0x54` (0xd at a unit, 0xe at a cell), phase `actor+0x58` = 5, countdown byte `actor+0x6c` loaded from `actor+0x134`, completion byte `actor+0x136` = 0 (`L14660`..`L04380`), the Spell `actor+0x64`, the target `actor+0x5c` (0xd, `L19318`) or the cell bytes `actor+0x60`/`+0x61` (0xe, `L19319`, `L19320`), and the item `actor+0x68`. The release reads only these actor fields and no order-record field (`L13151`..`L00008`; `AI-354`).
+- After the release: phase 7 (`L05340`); `actor+0x68` and `actor+0x64` are cleared only when `actor+0x68` is nonzero (`cmp [actor+0x68], 0` / `je L19321` at `L16089`, `L19322`), so a creature's book cast with no item keeps its Spell pointer in `actor+0x64` through recovery (`MAGIC-405`). Recovery ends with phase 0 and completion 1 (`L08584`, `L04544`). The flight of the delivered object after `R0003` holds no actor field this card read; its delivery mode is `MAGIC-404`'s parameter 5.
+- The creature's draw during its own cast. The engage selector `R0009` reads no cast-state field of its own actor (`AI-376`), and in 25 bodies no operand at `+0x9`, `+0x15`, `+0x54`, `+0x58`, `+0x6c` or `+0x136` tests the member's own state (`AI-764`); a draw writes order-record fields only (`AI-762`, `AI-376`). The executor holds progress 2 until `ord+0x15` > 2 and completion 1 (`AI-666`, `MAGIC-540`), so a kind drawn during the cast is read at the first progress-0 executor pass after recovery (`AI-762` for the strike, the same slot). The draw therefore changes the order record during the cast and writes no actor field in the selector read; the group-pass bodies of `AI-764` store the member's action word `actor+0x54` at `L01985`, `L01986`, `L00321` and `L01987`, and the executor restores `actor+0x54` from progress before the actor dispatch (`AI-350`); whether a group pass inside the span does so is Unknown; the executor tail on `mover+0x98` is the exception `AI-354` names.
+
+**Confidence.** High for the tick fields and branches cited. Medium for the draw composition, which writes no actor field in the selector read while the group-pass bodies of `AI-764` store `actor+0x54` (`L01985`, `L01986`, `L00321`, `L01987`) and the executor restores it from progress (`AI-350`); whether a group pass inside the span does so is Unknown: it rests on `AI-376`, `AI-762` and `AI-764` (callee gates below depth 1 not covered) and on whether a group pass reaches the selector during a cast, which no run observed.
+
+**Unknown.** Settle with the original: a computer-owned Dragon casting at a unit; per actor tick from the cast install to recovery end record `actor+0x54`, `+0x58`, `+0x5c`, `+0x64`, `+0x6c`, `+0x136`, `ord+0x08`, `ord+0x09`, `ord+0x30`, and whether a group pass inside that span writes `ord+0x08`.
+
+**Amends.** None. **Extends.** `AI-376`, `AI-377`, `AI-762`, `AI-764` (their strike reading carried to a cast through the shared tick and slot), `MAGIC-240`, `AI-354`, `AI-678`.
+
+### AI-1094
+
+Composed from published claims; no window of this experiment.
+
+- The hand-back. `R0393` is called only from the engage selector `R0009` at `L05133` (`MAGIC-AI-012`). With Mind word `actor+0x88` above 0x3b and `rand() * 100 / 0x8000` below 0x1e it calls `R0009(actor, target)` and returns 0 (`L01768`..`L05143`, `AI-554`). That inner selector call runs the whole selector again, including its own call of `R0393` for a mask-4 actor with `Player+0x28` nonzero (`MAGIC-430`), so each level that reaches `R0393` re-enters with probability 9831/32768 (the draw `rand() * 100 / 0x8000` below 30, 9831 of the 32768 values; the divisor `0x8000` is `MAGIC-430`'s reading from `AI-RAND-058`, Medium) and the nesting ends at the first level that does not draw below 30. After the return of 0 the outer selector writes kind 5 with `ord+0x14` = reach; `ord+0x28`, `ord+0x30` and `ord+0x60` written by an inner pick survive under kind 5 (`MAGIC-430`). Without the hand-back the routine stores `ord+0x60` = 1 and `R0018` writes kind 8 at the victim with `ord+0x14` = Spell `+9` (`AI-554`, `MAGIC-430`).
+- Order in one session tick on the counter route `R0147`: the AI slot (`R0076`, `L00279`), which holds the group pass and the selector, only when the pre-increment counter `& 0xf` equals 6; then `R0193` (`L01863`) increments the counter, drains the command queue, calls `R0426` and `R0427`, which calls each actor's slot `R0037` through vtable `+0x18` (`AI-371`, `AI-1048`). In the slot the executor `R0016` runs first (`L00086`); its row 8 installs progress 2 and action 0xd at progress 0 when the target is in position (`AI-350`); the slot then dispatches on `actor+0x54` (`L00538`, `AI-371`), so admission `R0268` and phase 5 follow in the same slot invocation, and the release `R0003` falls on the tick whose countdown reaches zero (`MAGIC-540`).
+- So a kind 8 written by `R0018` is first executed in the same tick as the group pass that wrote it, after that pass; with `ord+0x60` = 1 the install arms keep the order armed (`MAGIC-240`) and a kind-8 repeat recasts at progress 0 without a new draw (`MAGIC-428`) until another writer replaces the order (`AI-376`).
+
+**Confidence.** Medium: composed from `AI-554`, `MAGIC-430`, `MAGIC-AI-012`, `MAGIC-428`, `MAGIC-240` (High / Medium each), `AI-371` (High for the slot and executor order) and `AI-1048` (Medium for the cadence); the thread loop `R0075` is a second caller of the AI pass not excluded, and no native tick was logged.
+
+**Unknown.** Settle with the original: a mission with a computer-owned Dragon in combat; in one session tick log the entries of `R0076`, `R0009` (with nesting depth), `R0393`, `R0193`, `R0016`, `R0268` and `R0003` in order, with the counter value.
+
+**Amends.** None. **Extends.** `AI-554`, `MAGIC-430` (the nesting of the re-entry), `MAGIC-428`, `MAGIC-AI-012`, `AI-371`, `AI-1048`.

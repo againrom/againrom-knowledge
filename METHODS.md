@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5905. Observation: 143. Static analysis: 5005. Mixed: 757.
+Claims labelled: 5915. Observation: 143. Static analysis: 5015. Mixed: 757.
 
 ## Ledger ai
 
@@ -28,7 +28,7 @@ Claims labelled: 5905. Observation: 143. Static analysis: 5005. Mixed: 757.
 | AI-1000 | static analysis | ● active |
 | AI-1001 | static analysis | ● active |
 | AI-982 | static analysis | ● active |
-| AI-983 | static analysis | ● active |
+| AI-983 | static analysis | ● active (amended) |
 | AI-984 | static analysis | ● active |
 | AI-882 | static analysis | ● active (amended) |
 | AI-883 | static analysis | ● active (amended) |
@@ -483,7 +483,7 @@ Claims labelled: 5905. Observation: 143. Static analysis: 5005. Mixed: 757.
 | AI-642 | static analysis | ● active |
 | AI-643 | static analysis | ● active |
 | AI-644 | static analysis | ● active |
-| AI-645 | static analysis | ● active |
+| AI-645 | static analysis | ● active (amended) |
 | AI-646 | static analysis | ● active |
 | AI-648 | static analysis | ● active |
 | AI-649 | static analysis | ● active (superseded) |
@@ -605,7 +605,7 @@ Claims labelled: 5905. Observation: 143. Static analysis: 5005. Mixed: 757.
 | AI-945 | static analysis | ● active |
 | AI-946 | static analysis | ● active |
 | AI-947 | static analysis | ● active (amended) |
-| AI-948 | static analysis | ● active |
+| AI-948 | static analysis | ● active (amended) |
 | AI-949 | static analysis | ● active |
 | AI-950 | static analysis | ● active |
 | AI-922 | static analysis | ● active |
@@ -616,6 +616,10 @@ Claims labelled: 5905. Observation: 143. Static analysis: 5005. Mixed: 757.
 | AI-927 | static analysis | ● active |
 | AI-928 | static analysis | ● active |
 | AI-929 | static analysis | ● active |
+| AI-1091 | static analysis | ● active |
+| AI-1092 | static analysis | ● active |
+| AI-1093 | static analysis | ● active |
+| AI-1094 | static analysis | ● active |
 
 ## Ledger alm
 
@@ -1576,7 +1580,7 @@ Claims labelled: 5905. Observation: 143. Static analysis: 5005. Mixed: 757.
 | MAGIC-243 | static analysis | ● active |
 | MAGIC-249 | static analysis | ● active |
 | MAGIC-250 | static analysis | ● active |
-| MAGIC-251 | static analysis | ● active |
+| MAGIC-251 | static analysis | ● active (amended) |
 | MAGIC-252 | static analysis | ● active |
 | MAGIC-253 | static analysis | ✔ promoted |
 | MAGIC-261 | static analysis | ● active |
@@ -1712,6 +1716,10 @@ Claims labelled: 5905. Observation: 143. Static analysis: 5005. Mixed: 757.
 | MAGIC-502 | static analysis | ● active |
 | MAGIC-516 | static analysis | ● active (amended) |
 | MAGIC-517 | static analysis | ● active |
+| MAGIC-538 | static analysis | ● active |
+| MAGIC-539 | static analysis | ● active |
+| MAGIC-540 | static analysis | ● active |
+| MAGIC-541 | static analysis | ● active |
 | MAGIC-463 | static analysis | ● active (amended) |
 | MAGIC-464 | static analysis | ● active |
 | MAGIC-465 | static analysis | ● active |
@@ -1995,7 +2003,7 @@ Claims labelled: 5905. Observation: 143. Static analysis: 5005. Mixed: 757.
 | MOVE-095 | static analysis | ● active |
 | MOVE-096 | static analysis | ● active |
 | MOVE-097 | static analysis | ● active |
-| MOVE-098 | static analysis | ● active |
+| MOVE-098 | static analysis | ● active (amended) |
 | MOVE-099 | static analysis | ● active |
 | MOVE-100 | static analysis | ● active |
 | MOVE-105 | static analysis | ✔ promoted |
@@ -2050,6 +2058,7 @@ Claims labelled: 5905. Observation: 143. Static analysis: 5005. Mixed: 757.
 | MOVE-199 | static analysis | ✔ promoted (branch candidate) |
 | MOVE-200 | static analysis | ✔ promoted (branch candidate) |
 | MOVE-201 | static analysis | ✔ promoted (branch candidate) |
+| MOVE-230 | static analysis | ● active |
 
 ## Ledger pal
 
@@ -4788,6 +4797,7 @@ Claims labelled: 5905. Observation: 143. Static analysis: 5005. Mixed: 757.
 | SAV-1438 | static analysis | ● active |
 | SAV-1439 | static analysis | ● active |
 | SAV-1440 | static analysis | ● active |
+| SAV-1465 | static analysis | ● active |
 | SAV-1457 | static analysis | ● active |
 | SAV-1458 | static analysis | ● active |
 | SAV-1459 | static analysis | ● active |

@@ -1288,7 +1288,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) and C
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MOVE-097 | `R0436` returns the bearing of the mover's fine centre from the target's as a 16-way code, 0 just east of north, clockwise, with sector edges at the axes, the diagonals and the 2:1 slopes. | High | ● active | [EXP-0494](../experiments/EXP-0494-pursuit-search-cadence/EXP-0494.md) |
-| MOVE-098 | Picker B enters each ring on the edge facing the mover's bearing quadrant where the centre-to-centre line meets that edge's row or column; for a mover footprint of 2 to 4 near NNE or WSW the entry falls outside the ring. | High / Medium | ● active | [EXP-0494](../experiments/EXP-0494-pursuit-search-cadence/EXP-0494.md) |
+| MOVE-098 | Picker B enters each ring on the edge facing the mover's bearing quadrant where the centre-to-centre line meets that edge's row or column; for a mover footprint of 2 to 4 near NNE or WSW the entry falls outside the ring. | High / Medium | ● active (amended) | [EXP-0494](../experiments/EXP-0494-pursuit-search-cadence/EXP-0494.md) |
 | MOVE-099 | Picker B keeps the first strictly lowest label over its executed probes, walker 1 before walker 2 per step; the first ring iteration whose probes find a label ends the scan. An off-ring entry can skip ring cells and return an outer cell. | High | ● active | [EXP-0494](../experiments/EXP-0494-pursuit-search-cadence/EXP-0494.md) |
 | MOVE-100 | In the dynamic search a non-seed cell whose occupancy bits meet the mover mask is not labelled by relaxation, so picker B skips it; the start cell keeps its seed label 0 and can be picked. Own bits are cleared for the wave, then reset. | High / Medium | ● active | [EXP-0494](../experiments/EXP-0494-pursuit-search-cadence/EXP-0494.md) |
 
@@ -1310,6 +1310,8 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) and C
 **Confidence.** High for the edge selection, the entry rule at 0x27f and 0x37f and the off-ring cases, all from emulation of the bytes. Medium for the entry in play: the FPU precision the original runs at was not observed, and at 24-bit precision boundary cases move.
 
 **Unknown.** The FPU control word in a running session. Which units have a footprint of 2 or more and pursue.
+
+**Amended.** `MOVE-230`: the Unknown on the control word is bounded by the image census; the word stays Unknown.
 
 ### MOVE-099
 
@@ -2506,3 +2508,26 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs; EN an
 **Unknown.** Save a withdrawing unit between cells, record Position and the picked cell over the following calls, LOAD the save, record the same, and compare.
 
 **Amends.** `MOVE-174` (High / Medium): its raw-Position read holds for a read after LOAD, on the restored bytes plus the walk calls since; which tick that read falls on is Unknown. Its facts stand.
+## EXP-0675 claims
+
+Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` on both roots) in committed listings of earlier experiments and in the windows of `experiments/EXP-0675-rom1-magic-revisits/evidence/`. No original run was made.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-230 | Picker B reads a moving victim's live fine centre (cell and sub-cell bytes plus (n-1)*128); the slope is spilled to single precision and both truncations chop; the image requests 53-bit and 64-bit precision. | High / Medium / Unknown | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+
+### MOVE-230
+
+Committed listing `EXP-0494` `disasm-pickerB-R0435.txt` (`R0435`..`L19356`). No window of this experiment.
+
+- Operands. Picker B takes the mover as its first argument (`edi`, loaded at `L19357`) and the target as its second (`esi`, `L19358`). It reads the target's cell bytes `+0` and `+1` of the Position record `+0x10` and the footprint through vtable `+0x1c` for the ring box (`L19359`..`L06820`), then both actors' centres through `R0862` (x) and `R0863` (y) (`L19360`..`L19361`). Those return `P + (n-1) << 7` in 16 bits, P being `(cell << 8)` plus the sub-cell byte `+4` or `+5` (`MOVE-087`). A victim between cells has sub-cell bytes other than 0x80 after its step adds (`MOVE-087`), so the read is its live fine position and not its cell centre.
+- Arithmetic, in listing order. `dx` = target x centre minus mover x centre and `dy` likewise (`L19362`, `L19363`), each masked to 16 bits before the subtraction, so exact integers; each goes `FILD` then `FSTP dword` (`L19364`/`L19365`, `L19366`/`L19367`), exact in single precision for these magnitudes. The edge code from `R0436` selects one of four arms through the table at `L06827` (`L19368`..`L19369`). In the arm at `L19370` the divisor is tested by `FCOM dword [L06829]`, `FNSTSW ax`, `test ah, 0x40` / `je L19371` and adjusted by `FSUB dword [L06831]` when equal (the two constants are cited from `MOVE-098`'s replacement of a zero by 1, not read here). The quotient (`FDIV`) is stored as a single at `[esp+0x20]` (`L19372`, `L19373`), so the slope is rounded to a 24-bit significand at that store under the rounding field in effect. The intercept is `FILD` centre times the single slope, reverse-subtracted from the other centre stored as a single (`L19374`..`L19375`, `L19376`..`L19377`), and converted by `R0279` (`L19378`). Each ring entry is `FILD` of an integer, times the single slope, `FIADD` of the intercept, then `R0279` (`L19379`..`L19380`). These register results carry the precision field of the control word in effect.
+- Truncation. `R0279` saves the control word, ORs the rounding field to 0b11 (toward zero), converts and reloads the saved word (`FAME-027`), so both conversions chop whatever the inherited rounding field is.
+- Control word. No game-code instruction below `R0544` writes the x87 control word; the persistent setter reached from the startup initializer `L03697` requests precision 53-bit under mask 0x30000 and leaves rounding inherited, and three runtime entries reload the constant 0x27f (`FAME-027`). The listing of `R0435..R0392` holds no control-word load, store, environment or initialise instruction (a count of 0 over the file), and its callees `R0862`, `R0863` and `R0436` lie below `R0544`, inside `FAME-027`'s census; `R0279` restores the word it saved. So the image requests precision 53-bit (persistent setter `L03714`, mask 0x30000; three runtime entries reload 0x27f) and, at four of the 20 call sites of the merge helper `L03753`, 64-bit precision (0x133f; the other 16 push a saved word, `FAME-027`); the native word stays Unknown. The inherited rounding field is as the setter leaves it; 0x27f is the 53-bit value with nearest rounding. `MOVE-098`'s emulation gives the same first probe cell at 0x27f and 0x37f and 7 of 20000 random runs one cell away at 0x07f.
+- The edge gap `R0036` and the bearing `R0436` read the same centres in integer arithmetic only (`MOVE-087`, `MOVE-097`); `R0043` reads the victim's packed cell word `+2` for its route bookkeeping (`L19381`).
+
+**Confidence.** High for the operands, the order of operations, the single-precision spills and the chopping conversions, all cited listing lines. Medium that the image requests precision 53-bit (persistent setter `L03714`, mask 0x30000; three runtime entries reload 0x27f) and, at four of the 20 call sites of the merge helper `L03753`, 64-bit precision (0x133f; the other 16 push a saved word, `FAME-027`); the native word stays Unknown. It rests on `FAME-027`'s census of the image, while code of the loader and the 14 imported DLLs runs outside it. Unknown for the native word and for the rounding field at the slope's single-precision store.
+
+**Unknown.** Settle with the original: in a running session break at `R0435` during a pursuit of a moving victim and record the x87 control word, both actors' Position bytes and footprint, the single at `[esp+0x20]` and the intercept returned at `L19378`.
+
+**Amends.** `MOVE-098`: its Unknown on the control word is bounded by the image census; the word stays Unknown. **Extends.** `MOVE-098`, `MOVE-087`, `MOVE-097`, `FAME-027`, `AI-373`.

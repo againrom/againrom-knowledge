@@ -2023,7 +2023,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs, sha25
 |---|---|---|---|---|
 | MAGIC-249 | The Control Spirit arm builds the new actor from the first Units row named `Ghost`; the corpse supplies seven listed stores and the row the rest; EN and RU rows are identical. | High / Medium | ● active | [EXP-0464](../experiments/EXP-0464-control-spirit/EXP-0464.md) |
 | MAGIC-250 | The mission difficulty is not applied to the raised actor by the arm or by the constructor chain; only the corpse's copied to-hit and defence words can carry it. | Medium | ● active | [EXP-0464](../experiments/EXP-0464-control-spirit/EXP-0464.md) |
-| MAGIC-251 | The item entry reaches the Control Spirit arm for id 25; the arm consumes the corpse before placement, finds it by cell, never reads or writes the target object and leaves the corpse on the dead list. | High / Medium | ● active | [EXP-0464](../experiments/EXP-0464-control-spirit/EXP-0464.md) |
+| MAGIC-251 | The item entry reaches the Control Spirit arm for id 25; the arm consumes the corpse before placement, finds it by cell, never reads or writes the target object and leaves the corpse on the dead list. | High / Medium | ● active (amended) | [EXP-0464](../experiments/EXP-0464-control-spirit/EXP-0464.md) |
 | MAGIC-252 | No authored Data.bin weapon or item, no executable shop weapon-spell table entry and no raw-scanned file carries spell id 25 on EN or RU; a shop-generated Scroll or Book can. | Medium | ● active | [EXP-0464](../experiments/EXP-0464-control-spirit/EXP-0464.md) |
 
 ### MAGIC-249
@@ -2061,6 +2061,8 @@ The arm does not unlink the corpse: none of the direct-call closures of the arm'
 **Unknown.** Whether a script reads the dead list. Whether placement at radius zero fails in ordinary play (the blocking planes were not enumerated).
 
 **Evidence.** [EXP-0464](../experiments/EXP-0464-control-spirit/EXP-0464.md), `evidence/anchors.tsv`, `evidence/closures.txt`
+
+**Amended.** `MAGIC-539`: its Unknown on placement at radius zero is narrowed at Medium.
 
 ### MAGIC-252
 
@@ -4025,6 +4027,8 @@ retry and confidence clauses stand.
 
 **Amended.** `AI-968`: the meaning of `actor+0xa0` is the side-percentage floor of `HERO-MP-006` and `UNIT-DERIVE-003`, which narrows the Unknown on `+0xa0`; the meaning of `+0x9c` is maximum mana (`HERO-MP-006`). `AI-963`, `AI-964`, `AI-965` and `AI-966` restate the selector compares at `L15294`, `L00056`, `L01141` and `L15293` with widths and signedness and add the second compare `L17528` of `R0394`.
 
+**Amended.** `MAGIC-541`: the completion byte `actor+0x136` is set to 1 at the end of recovery (`L08584`, `L04544`, as `AI-890` reads), which the clause "set at phase 7" abbreviates; the cancel routine also stores 1; the retry clause otherwise stands.
+
 ### MAGIC-341
 
 Population: the windows of `MAGIC-340` plus the progress map (`L00090`, 255 bytes), the progress switch (`L00091`, 6 dwords), the kind switch (`L00099`, 15 dwords) and the group-pass table (`L00322`, 27 dwords).
@@ -5706,6 +5710,87 @@ The PointEffect tail at `L19088..L19083` stores the recorded caster at victim `+
 **Confidence.** High for the census rows and the tail's copy from the earlier listing. Medium for the byte being the spell id: it composes High and High / Medium reads (`MAGIC-DMG-005`, `MAGIC-483`, `MAGIC-ATTRGATE-118`, `MAGIC-445`); the object stored at `PointEffect+0x48` is identified by `MAGIC-483` and `MAGIC-TARGETID-182` and not by a listing of the PointEffect constructor `R1046` path.
 
 **Unknown.** Settle with the original: a mage with known Fire and Water experience kills a unit with a Water point spell; record both schools' experience before and after the kill.
+
+## Cast approach, spell-weapon release and the dead list
+
+Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` on both roots) in committed listings of earlier experiments and in the windows of `experiments/EXP-0675-rom1-magic-revisits/evidence/`. No original run was made.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-538 | A kind-8 cast approaches through R0042 and R0043 toward target ord+0x28, a kind-9 cast through R0087 and R0178 toward cell ord+0x3c, both with reach ord+0x14; only the actor path's four bodies store mover+0x7c. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+| MAGIC-539 | Control Spirit walks its corpse list from [list+4] along next links, taking the first stage-2 actor whose Position word +2 equals the target cell's; no match returns with no store; radius 0 fails on a blocked or held cell. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+| MAGIC-540 | A spell-weapon release tests the weapon and caster only; its return is ignored and every path enters recovery; phase 5 and 7 hold progress until recovery ends; a dead, removed or distant target is passed as is. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+| MAGIC-541 | A kind-8 cast at a dead or off-map target proceeds, a distant one is approached; a blocked Teleport cell leaves the caster in place; a mana refusal retries until ord+0x15 > 2 with completion 1. | Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+
+### MAGIC-538
+
+The executor `R0016` (committed listing `EXP-0385` `order-machine-R0016-body.txt`) passes the aim as follows.
+
+- Kind 8: `L00108` loads `ord+0x28`; `cmp esi, ecx` at `L06104` with `je L06105` sends a self target to the install. Otherwise the gate `R0041(actor, ord+0x28, ord+0x14)` runs at `L00742`; on a zero result (`test eax, eax`, `jne L06105` not taken) `L19323` reloads `ord+0x28` and `L06107` calls `R0042(actor, ord+0x28)`.
+- Kind 9: `L05042` loads the reach byte `ord+0x14` and `L19324` the cell word `ord+0x3c` for the gate `R0086(actor, cell, reach)` at `L06108`; on zero (`je L19325`) `L19326`/`L19327` reload the same two fields, `L19328` jumps to `L14189`, and `L06112` calls `R0087(actor, ord+0x3c, ord+0x14)`. `L04577` then stores `actor+0x54 = 1`.
+
+`R0042` (whole body to `ret 8` at `L19329`, `EXP-0386` `pursue-oop-R0042-body.txt`) loads the reach byte from `ord+0x14` at `L00579` and calls `R0043(actor, target, reach)` at `L06113`. `R0087` (`EXP-0498` `disasm-walk-face-helpers-R0087.txt`, `R0087..L15098`) stores `mover+0x6c = 1` at `L19330`, compares `mover+0x74` with the cell at `L19331` (`je L19332`) and on a difference stores `mover+9 = 0xff` at `L05754`, then calls `R0178(actor, cell, reach)` at `L06117`. Here mover is `[actor+0x154]` and the order record `[actor+0x158]`.
+
+Stores of the four bodies (`evidence/q1/stores.tsv`, generated by `stores.awk` with the last load of each base register):
+
+| body | mover `[actor+0x154]` stores | other stores |
+|---|---|---|
+| `R0042` | none | `ord+9 = 3`, `ord+0x15` (al) off centre; `actor+0x54 = 1` |
+| `R0087` | `+0x6c = 1`; `+9 = 0xff` when `+0x74` differs from the cell | `ord+9 = 3`, `ord+0x15` (al) off centre; `actor+0x54 = 1` |
+| `R0178` (to `ret 0xc` at `L19333`) | `+0x78` (`L02022`, `L19334` = 0), `+0x90` (`L06947`, `L00457` = 1), `+0x74` word (`L06998`), `+0x76` word (`L06957`, `L01721`), `+0x98 = 1` (`L01720`), `+9` (`L14688` = 0, `L02021`) | actor dwords `+0x17c..+0x18c` (`L19335..L19336`); `ord+8` = 0xa or 0 (`L13340`, `L13496`) |
+| `R0043` (to `ret 0xc` at `L19337`) | `+0x78` (`L13303`, `L01906`), `+9` (`L01892` = 0xff, `L01900`, `L02020`, `L01919`), `+0x8a` word (`L13285` = 0xff, `L13287`), `+0x76` (`L16420`, `L16421`, `L13297`), `+0x8c` (`L01893`, `L19338`, `L13299`), `+0x74` word (`L13298`), `+0x98 = 1` (`L00161`), `+0x7c` (`L01899`, `L18283`), `+0x94` and `+0x96` words (`L01905`, `L19339`), `+8` word (`L08471`) | actor dwords `+0x160..+0x170` and `+0x17c..+0x18c`; list nodes through `actor+0x15c` (`L19340..L19341`) |
+
+The point path stores no `mover+0x7c`; the actor path stores no `mover+0x6c` in these bodies. The meaning of the stored values is the older claims': `mover+0x7c` is the target pointer (`MAGIC-239`, `AI-413`), `+0x8a` the route count (`AI-413`), `+0x78` and `+9` the refresh counters (`AI-417`), `+0x90` the walk flag (`MOVE-182`, `MOVE-183`), `+0x98` the route-failure flag (`AI-543`).
+
+**Confidence.** High for the operands each arm passes and for each listed store with its base: whole committed bodies, base registers taken from the last load in the same listing. Medium for "only the actor path's four bodies store `mover+0x7c`" as a statement about the approach as a whole: stores in the callees (`R0053`, `R0055`, `R0039`, `R0040`, `R0056`) are outside the four bodies, and which branch runs on a given pass is not traced.
+
+**Unknown.** The values of the register-sourced stores beyond the older claims' readings. Settle with the original: order a book cast at a distant cell and one at a distant creature, and record `mover+0x6c`, `+0x74`, `+0x7c`, `+9` and `+0x90` on the first approach sub-tick.
+
+### MAGIC-539
+
+The Control Spirit arm `L05128` (window `w-L05128-multi`, `evidence/n1/`) searches as follows.
+
+- List. `L19342..L07736`: with `[[L00285]+0x14]+0xc` nonzero the list passed is that value + 4, else 0. `R0028` (`w-518160`, `evidence/n2/`) stores the list, takes `[list+4]` through `L08089` (`w-L08089`) as the cursor, and on a nonzero cursor calls `R1334`, which advances the cursor to the node's next link before returning the node's element (`SAV-GRPMUTATE-569`). `R0029` (`w-R0029`) repeats `R1334` while the cursor is nonzero and returns 0 at the end. The walk starts at the node `[list+4]` (the head word of the list layout `ITEM-CONT-004` describes) and follows the next links. With the container word zero, `L08089` loads from address 4; whether that word is ever zero during a cast was not read.
+- Test. Per element (`L19343..L19344`): `cmp edx, 2` on stage byte `+0x13c` with `jne L19345`; then `R1146` (`w-544680`) compares word `+2` of the target cell key with word `+2` of the element's Position `[elem+0x10]` (`cmp ax, word ptr [edx+2]`, `sete cl`); a zero result (`je L19345`) continues. The first element passing both tests is kept (`L19346`) and the walk stops (`jmp L19347`). Health is not tested.
+- No corpse. `cmp dword ptr [ebp-0x68], 0` at `L19347` with `jne L19348`; a zero result reaches `jmp L05879` at `L19349`. `L05879` (`w-L05879`) restores the exception frame and returns `ret 0x10`. Between the loop and the exit the arm stores nothing but frame locals. The mana paid at admission is not refunded there (`MAGIC-406`).
+- Radius zero. Placement `R1145(x, y, 0)` makes one exact-cell test with `R1287` against the block byte and occupancy (`TRIG-MAPORD-110`, `TERR-228`, `MOVE-120`). A stage-2 corpse has released its cells (`HERO-DEATH-026`), so a living actor on the corpse's cell, or a block bit the new actor's mask shares, fails the placement, which deletes the new actor with the corpse already consumed (`MAGIC-251`).
+
+**Confidence.** High for the walk starting at `[list+4]` and following `R1334`'s link, the two tests, the first-match stop and the no-corpse exit: whole bodies of the iterator, the compare and the exit, and the arm window. Medium for the radius-zero blockers, which compose `TRIG-MAPORD-110`, `TERR-228` and `MOVE-120` (High / Medium each) without a re-read of `R1287`, for `+4` being the head word, and for the list identity as the dead list, which is `MAGIC-251`'s.
+
+**Unknown.** Whether the container word is ever zero during a cast. Settle with the original: cast Control Spirit from a scroll at a cell holding two stage-2 corpses whose Position words match, and at a cell where a living unit stands on a corpse; record which corpse becomes stage 5 and whether the Ghost appears.
+
+**Amends.** `AI-948` and `AI-983`: `L08089`, `R0027`, `R0028` and `R0029` are read (`w-L08089`, `w-518150`, `w-518160`, `w-R0029`); `MAGIC-251`: its Unknown on placement at radius zero is narrowed at Medium. **Extends.** `MAGIC-251`.
+
+### MAGIC-540
+
+Committed listing `EXP-0595` `generated/run1/actor-tick.txt` (`L19350`..`L04544`). No window of this experiment.
+
+- Spell-weapon release. At a blow countdown reaching zero (`L13484`..`L05338`: `sub` 1 from byte `actor+0x6c`, `movsx`, `test` / `jne L05339`), action 3 (`cmp [actor+0x54], 3` / `jne L05242`) tests three things only: a worn weapon `actor+0x74` nonzero (`L18547`, `je L05241`), `R0408(weapon)` nonzero (`L18548`, `je L05241`) and `R0442(actor)` nonzero (`L18549`, `je L05241`). All three take the conversion: `actor+0x64` = weapon `+0x80`, `actor+0x68` set and action 0xd (`L19351`..`L15270`). Any failure is the melee call `R0001(actor, actor+0x5c)` (`L00006`). Action 0xd then calls `R0002(Spell, actor, actor+0x5c)` (`L14302`..`L00007`) and action 0xe `R0003` with the cell bytes `+0x60`/`+0x61` (`L19352`..`L00008`). None of these instructions reads the target's health, owner, map bit or distance.
+- The application's result is not tested. Both calls continue at `L06168`, which tests only `actor+0x68` for the item cleanup, and every path reaches `mov [actor+0x58], 7` at `L05340`. A refused application (a null target for unit distribution, a Heal target at or below -10, `MAGIC-404`) therefore enters recovery exactly as a delivered one.
+- Busy and recovery. Admission `R0268` returning 0 jumps to `L14659` with no phase store (`L19353`..`L04576`); a nonzero return stores `actor+0x136` = 0, phase 5 and the countdown from `actor+0x134` (`L14660`..`L04379`; the second install at `L14666`..`L04380` adds a frame term). Recovery decrements `actor+0x6c` (`L04543`..`L04384`); `test` / `jne L14659` (`L19354`, `L19355`) waits until zero, then stores phase 0 (`L08584`) and `actor+0x136` = 1 (`L04544`). The executor's progress 1 and 2 slot clears progress only when `ord+0x15` > 2 and `actor+0x136` is nonzero (`AI-350`, `AI-666`), so phase 5 and phase 7 both hold progress and keep the executor from loading a new pending order (`AI-356`); an admission refusal leaves `actor+0x136` as it was and the progress exit follows the counter (`MAGIC-340`'s retry).
+- Target states, composed. Killed: no read route clears the caster's `actor+0x5c` when the victim dies (`AI-636`) and a dead actor keeps its owner (`AI-640`), so the release passes the corpse to `R0002`; the per-spell predicates then decide (`MAGIC-404`: unit virtual `+0x2c` returns 1 without testing health). Removed from the map: departure `R0121` unlinks the actor and sets off-map bit 8 without a reference sweep (`MOVE-136`, `AI-666`), so the pointer stays in `actor+0x5c`. Out of reach: no distance test lies between the approach stop and the release (`MAGIC-410`), and `R0003` uses the target's current Position (`MAGIC-404`), so the effect is placed at the target wherever it stands.
+- The two callees left unread elsewhere: `R0930` lies under the loaded-cast helper `R0014` (`R0929(actor+0x7c, item)`, `MAGIC-405`), the container insertion of `ITEM-CONT-004` and `ITEM-WHOLE-128`, so a cut scroll cast puts the item back into the caster's container; `R1133` is named unread by `MAGIC-404`; this card did not read it, no call of it lies in the arm window of `MAGIC-539`, and `MAGIC-251` finds no call of it in the arm's callee closures. `R0930` is read as an `AddTail` of the item by `ITEM-CONT-004`; that it lies under `R0014` is `MAGIC-405`'s reading (Medium).
+
+**Confidence.** High for the tick instructions, compares and jumps cited. Medium for the target-state outcomes: they compose `AI-636`, `AI-640`, `MOVE-136` and `MAGIC-404` (High / Medium each), the per-spell application bodies are not all read, and whether a removed actor's object is freed while a caster still holds it was not read.
+
+**Unknown.** Settle with the original: a hero with a spell weapon attacks a monster; during the wind-up (a) another unit kills the target, (b) a script removes it, (c) it walks out of reach; record `actor+0x54`, `+0x58`, `+0x5c`, `+0x6c`, `+0x136`, `ord+0x08`, `ord+0x09` and the target's health and map bit at the release tick and the next three ticks.
+
+**Amends.** None. **Extends.** `MAGIC-403` (the release's ignored return), `MAGIC-404` and `MAGIC-405` (their unread callees), `AI-666`, `AI-667`, `AI-678`, `MAGIC-406`, `MAGIC-407`, `MAGIC-409`, `MAGIC-410`.
+
+### MAGIC-541
+
+Composed from published claims and the tick lines `MAGIC-540` cites; no window of this experiment.
+
+- Executor. Row 8 (kind 8) tests position against `ord+0x28` at distance `ord+0x14`, casts when in position and otherwise approaches through `R0042` (`AI-350`, `MAGIC-538`); a kind-8 repeat calls the range gate at progress 0 and no HP or sight test gates it (`MAGIC-428`). A dead target is therefore cast at like a living one; an out-of-range target is approached, the order staying (`MAGIC-340`); a target removed from the map keeps its pointer in the order and actor fields, since departure sweeps no references (`MOVE-136`). The admission callees test no range or sight (`MAGIC-348`, Medium).
+- Application. The release ignores the application's return and every path enters recovery (`MAGIC-540`); per-spell predicates decide delivery: Heal skips a target at or below -10 health, the unit virtual `+0x2c` returns 1 without testing health, a null target with unit distribution reports and exits (`MAGIC-404`). Mana was paid at admission and no release path refunds it (`MAGIC-406`).
+- Blocked landing cell. The Teleport arm of `R0003` calls `R1055` at `L16009` and ignores its result; `R1055` returns before any Position store when the destination footprint test in plane `+0x20000` or `R0048` with flag 1 vetoes, so the caster stays where it stood, and the arm still requests the 0x20 update `R0059(actor, 0, 0x20)` (`MAGIC-TELEPORT-356`). The cell chosen at the menu: no occupancy test was found in the read hover gate (a fog aggregate, `TERR-CLICK-262`), the click body (`MENU-CAST-153`) or the coordinate builder (`MAGIC-TELEPORT-365`).
+- End of the mana retry. Admission `R0268` refusing jumps to `L14659` with no phase store (`L19353`..`L04576`), so phase stays 0 and the cast arm re-runs admission on every actor tick while action 0xd or 0xe stays. The executor's progress 2 slot counts `ord+0x15` and clears progress when `ord+0x15` > 2 and `actor+0x136` is nonzero (`AI-350`, `MAGIC-340`). The byte is 0 from an admitted pass (`L14660`) and is set to 1 at the end of recovery (`L08584`, `L04544`; read earlier in `AI-354`, `AI-890`, `MAGIC-311`) and by the cancel routine `R1380` (`L16092`, `L16093`, `MAGIC-378`, `AI-503`). So after a completed earlier cast the retry ends on the third executor pass and a manual order is not kept (`MAGIC-340`); with `ord+0x60` nonzero a creature's order stays armed and is installed again (`MAGIC-240`).
+
+**Confidence.** Medium: composed from `MAGIC-340`, `MAGIC-428`, `MAGIC-404`, `MAGIC-406`, `MAGIC-TELEPORT-356` (High / Medium each), `MOVE-136` and the tick lines of `MAGIC-540` (High). The per-spell application bodies are not all read, and no native pass was observed. Whether the target object is freed while the caster holds its pointer after a kill or removal is not read (`MAGIC-428`, `MAGIC-540`); a repeat at a torn-down target is Unknown.
+
+**Unknown.** Whether the target object is freed while the caster holds its pointer after a kill or removal is not read (`MAGIC-428`, `MAGIC-540`); a repeat at a torn-down target is Unknown. Settle with the original: book casts at (a) a unit that dies during the wind-up, (b) a Teleport cell a unit then occupies, (c) with mana one below the cost; record `ord+0x08`, `ord+0x09`, `ord+0x15`, `actor+0x54`, `+0x58`, `+0x136`, Position and mana per tick until the order changes.
+
+**Amends.** `MAGIC-340`: the completion byte `actor+0x136` is set to 1 at the end of recovery (`L08584`, `L04544`, as `AI-890` reads), which the clause "set at phase 7" abbreviates; the cancel routine also stores 1; the retry clause otherwise stands. **Extends.** `AI-527`, `AI-617`, `MAGIC-348`, `MAGIC-428`, `MAGIC-TELEPORT-356`, `MAGIC-TELEPORT-365`, `MENU-CAST-153`, `TERR-CLICK-262`.
 
 ## Staged stage timing, poison on a body and Heal at a hostile unit
 

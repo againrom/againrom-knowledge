@@ -59,6 +59,10 @@ actor or final node ends that stage; a new successor can extend it. The tail
 starts again at the current head. Actual callback mutations and deallocation
 safety remain Unknown. — SAV-GRPMUTATE-569
 
+The same iterator (`R0028`, `R0029` over `R1334`) serves the Control Spirit corpse search, which walks from
+the node at list `+4` and stops at the first stage-2 actor whose Position word `+2` equals the target cell's. —
+MAGIC-539
+
 The AI-owned path is not the actor's active patrol ring. The path-copy setter
 walks AI+4c head-to-tail but prepends every point into actor order+90. Source
 A,B,C becomes own,C,B,A; current order+02 is C, chosen before prepending own.
@@ -239,3 +243,10 @@ The Heal cast entries reached from the command states are censused by their look
 Heal decision claims for this machine: AI-962, AI-963, AI-964, AI-965, AI-966, AI-967, AI-968, AI-969; the routes they extend were first listed in AI-788. The table is on [behavior.md](behavior.md).
 
 Manual Retreat after a LOAD: the group gate and member loop of the policy pass carry no actor test (`AI-1046`); `+0xb388` is 0 after the new-session constructor (`AI-1047`); on the counter route `R0147`, the only in-play caller found (`AI-639`), the first policy after LOAD runs at the first slot with pre-increment counter 6 modulo 16, and the thread loop `R0075` has no modulo and is not excluded (`AI-1048`, `AI-904`); the slot order stands and the `L16384` store is 0 (`AI-654`).
+
+The group pass runs once per 16 counter values against one executor pass per actor tick (`AI-1092`, Medium). In one
+tick it precedes `R0193`, whose actor slots run the executor and then the cast arm; after `R0393` hands back to
+`R0009` the outer selector writes kind 5 (`AI-1094`, Medium). From admission to recovery end a cast holds phase 5,
+then phase 7, with completion 0, and the release ignores the application's return (`MAGIC-540`); an admission
+refused for mana leaves phase 0 and retries until `ord+0x15` exceeds 2 with completion 1, which is set to 1 at the end of recovery and by the cancel routine `R1380` (`MAGIC-541`, Medium). A creature's draw during its own cast
+writes only order-record fields, which the executor reads after recovery (`AI-1093`).

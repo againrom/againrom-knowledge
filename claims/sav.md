@@ -19046,6 +19046,27 @@ Listings EXP-0672 `evidence/n3/listings/w-L19116.txt` (rand), `evidence/n2/listi
 
 **Amends.** None. **Extends.** `SESS-083`, `SESS-082`, `AI-RAND-058`, `MAGIC-279`, `TOWN-505`, `SESS-090`, `SHOP-RNG-008`, `SHOP-EFFSEED-072`.
 
+## EXP-0675 claims
+
+Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` on both roots) in committed listings of earlier experiments and in the windows of `experiments/EXP-0675-rom1-magic-revisits/evidence/`. No original run was made.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1465 | The pursuit fields mover +0x7c, +0x8a, +0x8c, +0x78, +0x09, +0x74, +0x76 are in the 0xb4 mover bytes saved and restored raw; LOAD maps a nonzero +0x7c only on a lookup hit, else keeps the saved value. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+
+### SAV-1465
+
+- Every pursuit field the older claims name is a mover offset below 0xb4: the target pointer `+0x7c` and route count `+0x8a` (`AI-413`), `+0x8c` and the destination words `+0x74`/`+0x76` (`MAGIC-538`), the counters `+0x78` and `+0x09` (`AI-417`). The mover serializer `R1348` moves 0xb4 bytes through the archive in both directions and writes no field itself (`SAV-1406`). The writer stores and the reader restores all seven.
+- The post-load repair `L08765` (committed listing `EXP-0646` `w07-repair-L08765.txt`, whole body to `ret` at `L19382`): `L19383` loads `+0x7c`; `test eax, eax` with `je L19384` skips a zero value; otherwise it calls `R1488(+0x7c, &out)` on `[L00285]+0x88` at `L19385`; `test eax, eax` with `je L19384` skips the store on a false result; only a true result stores `out` at `+0x7c` (`L19386`). `R1488` returns false without writing its output (`SAV-HUMRESUME-460`).
+- The Unit post-load slot `R1482` calls `L08765` only when actor byte `+0x13c` is 0 (`L16390`, `SAV-1406`).
+- So after LOAD mover `+0x7c` holds the mapped object for a key the identity map holds, and the saved value unchanged for zero, for a key the map lacks, and for an actor whose `+0x13c` is nonzero.
+
+**Confidence.** High for the `L08765` instructions and branches. Medium for "saved and restored raw": the archive read and write `R0272`/`R0271` are taken by call shape (`SAV-1406`), and no census of other writers of the seven fields between LOAD and the first pursuit pass was made.
+
+**Unknown.** Actor `+0x7c` itself (as distinct from mover `+0x7c`) was not read here. Whether a saved pursuit key ever misses the map in play. Settle with the original: save while a unit pursues a living enemy, LOAD, and record mover `+0x7c`, `+0x8a`, `+0x78` and `+0x09` before the first pursuit pass against the enemy's object address.
+
+**Amends.** `AI-413`: its Unknown on a save load writing `+0x7c` is answered for `+0x7c` (High / Medium). **Extends.** `AI-413` (its Unknown on a save load writing `+0x8a` or `+0x7c`).
+
 ## EXP-0673 claims
 
 | ID | Claim | Confidence | Status | Evidence |
