@@ -2508,6 +2508,91 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs; EN an
 **Unknown.** Save a withdrawing unit between cells, record Position and the picked cell over the following calls, LOAD the save, record the same, and compare.
 
 **Amends.** `MOVE-174` (High / Medium): its raw-Position read holds for a read after LOAD, on the restored bytes plus the walk calls since; which tick that read falls on is Unknown. Its facts stand.
+## Mover bytes outside the pursuit and step fields (EXP-0678)
+
+Windows of EXP-0678 pass `n2` (EN `rom.exe`) and the typed census `n1` (`evidence/n1/census.tsv`,
+`census-counts.tsv`: one linear `.text` sweep of 554,587 instructions; a base is mover-typed when its register was last
+loaded from `[X+0x154]`, or is ECX at the entry of a routine whose rel32 callers load ECX so, or a copy of either).
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-240 | R0050 stores mover +0x72 from R1345 and +0x82..+0x85 from four Position getters; R0057 stores +0x86..+0x89 from Position bytes +0, +1, +4, +5; the n1 census holds no typed load of +0x82..+0x89. | High / Medium | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
+| MOVE-241 | R0054 stores mover +0x06 from the word at [actor+0x17c]+8, +0x70 from Position +2 and +0x9c = 0; R0043 stores +0x94 from a local cell word and +0x96 from Position +2 before it increments +0x09. | High | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
+| MOVE-242 | Code at L19530..L19531 (census: same stores at L19532, L19533, L19534, not windowed) keeps a 16-entry mover table: count +0x0b, kind +0x0c+k, words +0x2c+2k, +0x4c+2k, a byte +0x1c+k from [esp+0x38]; entry unknown. | High / Unknown | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
+| MOVE-243 | The n1 census finds no operand on a mover-typed base starting at or covering mover bytes +0x03, +0x0c..+0x2b, +0x2e..+0x4b, +0x4e..+0x6b, +0x79..+0x7b, +0x8e, +0x8f, +0x9e, +0x9f, +0xa5, +0xb2, +0xb3. | Medium | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
+
+### MOVE-240
+
+Listings `w13-R0050.txt`, `w14-R0057.txt`.
+
+- `R0050` (actor in its argument): `+0x72` := the word `R1345` returns (`L07161`); `+0x82` := `R0299` result,
+  `+0x83` := `R0300` result, `+0x84` := `R0165` result, `+0x85` := `R0166` result, each called on the Position
+  `[actor+0x10]` (`L02490..L09282`); then it compares mover `+0x80` with `R0019`'s cell word.
+- `R0057`: `+0x86..+0x89` := Position bytes `+0`, `+1`, `+4`, `+5` (`L07123..L07124`), then returns 1.
+- Census: mover `+0x82..+0x89` have one store each and no load; `+0x72` has 2 loads (`R0469`) and 5 stores.
+
+**Confidence.** High for the stores. Medium for the reader negative: the four getters were not read, and a reader
+through an untyped base, a pointer or a block copy (the SAVE transfer is one) is outside the census.
+
+**Unknown.** Readers of `+0x82..+0x89`; the bodies of `R1345`, `R0299`, `R0300`, `R0165`, `R0166`.
+
+**Amends.** None. **Extends.** `AI-528`, `MOVE-093`.
+
+### MOVE-241
+
+Listings `w15-R0054.txt`, `w16-R0043.txt`.
+
+- `R0054`: `+0x06` := word `[[actor+0x17c]+8]` (`L14205..L00957`), `+0x70` := word Position `+2`
+  (`L19535..L18317`), `+0x9c` := 0 (`L15020`), then compares `+0x80` with `+0x06` (`L18834`).
+- `R0043`, after `R0055` (`L01901`): `+0x94` := the word at `[esp+0x10]` (`L01905`), `+0x96` := word Position
+  `+2` (`L19339`), then loads `+0x09` and increments it (`L19536`, `L19537`).
+
+**Confidence.** High for the stores cited. The `+0x06` and `+0x70` stores and the `+0x80` compare restate
+`MOVE-219`; this pass adds `+0x9c` := 0 (`L15020`) and the `R0043` stores of `+0x94` and `+0x96`.
+
+**Unknown.** Readers of `+0x94`/`+0x96` (the census holds none on a typed base); the meaning of the local word stored
+at `+0x94`.
+
+**Amends.** None. **Extends.** `MOVE-219`, `AI-885`, `AI-416`, `AI-417`, `SAV-1406`.
+
+### MOVE-242
+
+Listing `w23-L19530-multi.txt`; the routine at the nearest rel32 call target below, `L19538`, returns at
+`L19539` (`w22-L19538.txt`), so the code belongs to a routine entered otherwise.
+
+- `L19540`: byte `[mover + k + 0xc]` := 2, `L19541`: word `[mover + 2k + 0x2c]` := `bx`, then word
+  `[mover + 2k + 0x4c]`; before them `cmp byte ptr [esp+0x10], 0x10` with `jae L19542` (`L19543..L19544`) bounds
+  k; `bx`/`cx` are advanced by two quotients per entry (`L19545`, `L19546`). A byte `+0x1c+k` is stored from the
+  argument at `[esp+0x38]` (`L19547`, `L19548`). `+0x0b` is stored at `L19530`, loaded, incremented and stored
+  at `L19549..L19550`, and incremented by `inc byte ptr [esi+0xb]` at `L19531`.
+- The committed listing `w23` starts at `L19530`; the census lists the same stores at `L19532` (`+0x0b`),
+  `L19533` and `L19534` (word stores), not windowed.
+- No ROM1 claim names an address in `L19551..L19552`.
+
+**Confidence.** High for the stores and the bound. Unknown for the routine's entry, callers and the table's readers.
+
+**Unknown.** Entry and callers; readers of `+0x0b..+0x6b`.
+
+**Amends.** None. **Extends.** `SAV-TURNLOAD-822` (bytes of its raw block).
+
+### MOVE-243
+
+- Population: census `n1`, mover-typed operands at displacements `0..0xb3` (723 operands; `census-counts.tsv`). An
+  offset counts as covered when an operand starts there or a wider operand starting up to three bytes below reaches it.
+- Uncovered: `+0x03`, `+0x0c..+0x2b`, `+0x2e..+0x4b`, `+0x4e..+0x6b`, `+0x79..+0x7b`, `+0x8e`, `+0x8f`, `+0x9e`,
+  `+0x9f`, `+0xa5`, `+0xb2`, `+0xb3`.
+- The census lists the word stores of `MOVE-242` with their index register and counts each at its base displacement
+  (`+0x2c`, `+0x4c`); its byte stores use a base that is not mover-typed. The uncovered ranges `+0x0c..+0x2b`,
+  `+0x2e..+0x4b`, `+0x4e..+0x6b` are therefore the table of `MOVE-242`, written in play.
+
+**Confidence.** Medium: a negative of one typed sweep. An operand with an index register covers only its base
+displacement and width. It misses untyped bases, mover methods called with another ECX form, computed offsets and
+block copies.
+
+**Unknown.** Whether `+0x03`, `+0x79..+0x7b`, `+0x8e`, `+0x8f`, `+0x9e`, `+0x9f`, `+0xa5`, `+0xb2`, `+0xb3` are padding.
+
+**Amends.** None. **Extends.** `SAV-TURNLOAD-822`.
+
 ## EXP-0675 claims
 
 Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` on both roots) in committed listings of earlier experiments and in the windows of `experiments/EXP-0675-rom1-magic-revisits/evidence/`. No original run was made.

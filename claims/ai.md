@@ -11829,6 +11829,60 @@ Pass N5: listing EXP-0676 `evidence/n5/listings/w-R1132.txt` (`R1132..L19399`, 8
 
 **Amends.** None. **Extends.** `AI-371`, `AI-636`, `AI-640`, `AI-641`, `AI-642`, `AI-470`, `AI-477`, `MAGIC-219`, `SESS-102`.
 
+## Order bytes outside the keys and the named fields (EXP-0678)
+
+Windows of EXP-0678 pass `n2` (EN `rom.exe`) and the typed census `n1` (`evidence/n1/census.tsv`; a base is
+order-typed when its register was last loaded from `[X+0x158]`, is ECX at the entry of a routine whose rel32 callers
+load ECX so, or a copy of either).
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1146 | Arms of group pass R0008 read ord+0x10 at member state 8 or 0x11 and stands the member down when that actor's +0x54 is 0x10; it passes ord+0x10 to R0139, and on one path rewrites ord+0x68 unchanged with ord+8 = 0xf. | High / Medium | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
+| AI-1147 | The n1 census finds no operand on an order-typed base starting at or covering order bytes +0x16, +0x17, +0x1c..+0x1f, +0x2c..+0x2f, +0x34..+0x37, +0x3e, +0x3f, +0x48..+0x4b, +0x4d..+0x4f, +0x5b, +0x64..+0x67, +0x6c..+0x6f, +0x72..+0x77. | Medium | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
+
+### AI-1146
+
+Listings `w18-R0008-multi.txt`, `w17-L01070-multi.txt`.
+
+- `L01922..L19518`: actor `+0x50` compared with 8 (`je L19519`) and 0x11 (`jne L14852`). At `L19520` it loads
+  `ord+0x10`; `cmp dword ptr [eax+0x54], 0x10` with `jne L14852` (`L01984..L19521`); equal: three member resets
+  through `R0007` with `ord+0x50` := 0 between them.
+- `L01070` loads `ord+0x10` and calls `R0139(actor, ord+0x10)` (`L19522..L01071`).
+- `L19523..L19524`: loads `ord+0x68`, stores `ord+8` := 0xf, stores the loaded word back at `ord+0x68`.
+- Census: `ord+0x10` stores at `L01117`, `L19525` (`R0308`), `L00651` (`R0190`), `L01120` (`R0176`) and
+  the stage-zero repair `L19526`; `ord+0x68` stores at `L19527` (`R0009`), `L19528` (`R0085`), `L19529`.
+
+**Confidence.** High for the loads, compares and calls cited. The state 8 and `0x11` test of `[ord+0x10]+0x54`
+restates `AI-636`; this pass adds the `L01070` call argument and the `L19523` rewrite. `L01070` is the first
+instruction of its window, so that `ecx` is the order record there rests on the census typing, not on the listing; the
+sites `L01070` and `L19523` are arms of `R0008`'s state table (`AI-521`), not read from the entry. Medium for
+the roles: the setter bodies storing `ord+0x10` and `ord+0x68` were not read in this pass, and `R0139` is read by
+`AI-911`.
+
+**Unknown.** What each setter stores into `ord+0x10` and `ord+0x68`.
+
+**Amends.** None. **Extends.** `AI-636`, `AI-1114`, `AI-911`, `AI-372`, `SAV-1262` (two of its key slots).
+
+### AI-1147
+
+- Population: census `n1`, order-typed operands at displacements `0..0x93` (856 operands; `census-counts.tsv`). An
+  offset counts as covered when an operand starts there or a wider operand starting up to three bytes below reaches it.
+- Uncovered: `+0x16`, `+0x17`, `+0x1c..+0x1f`, `+0x2c..+0x2f`, `+0x34..+0x37`, `+0x3e`, `+0x3f`, `+0x48..+0x4b`,
+  `+0x4d..+0x4f`, `+0x5b`, `+0x64..+0x67`, `+0x6c..+0x6f`, `+0x72..+0x77`; also `+0x7c..+0x83` and `+0x88..+0x8f`,
+  which `AI-341` shows are read through a computed offset, so the census is blind there.
+
+- The census lists the word stores of `MOVE-242` with their index register and counts each at its base displacement
+  (`+0x2c`, `+0x4c`); its byte stores use a base that is not mover-typed. The same blind spot applies to the order
+  ranges above.
+
+**Confidence.** Medium: a negative of one typed sweep. An operand with an index register covers only its base
+displacement and width. It misses untyped bases, computed offsets (the spellbook slots show the blind spot) and block
+copies (the SAVE transfer `SAV-1066`).
+
+**Unknown.** Whether the uncovered bytes are padding or are reached through computed offsets.
+
+**Amends.** None. **Extends.** `SAV-1066`, `SAV-1220`, `AI-341`.
+
 ## EXP-0675 claims
 
 Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` on both roots) in committed listings of earlier experiments and in the windows of `experiments/EXP-0675-rom1-magic-revisits/evidence/`. No original run was made.

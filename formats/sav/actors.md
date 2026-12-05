@@ -343,6 +343,20 @@ carried party, the join walk's constructor-state Mover with the derived rate in
 `+0x0a`. Both route lists are empty except on one carried hero, whose lists lie
 42..50 cells from its cell. — SAV-1213, SAV-1214
 
+Play writers of action references and raw mover and order bytes, as read (code reads of the cited claims, none observed in a save; an absence is bounded by the claim's own population); LOAD keeps each raw except where
+the Dead actors section names a map repair:
+
+| Field | Play writers read | Play readers read | Claim |
+|---|---|---|---|
+| Unit `+44` | scroll setter moves it into order `+30` and stores 0; cull and a Spellbook-deleting routine store 0; other writers exist (a saved book cast holds a nonzero value) | the setter | SAV-1545 |
+| Unit `+60`, `+61` | kind-9 install copies order `+3c`/`+3d`; caster wrapper from its arguments | phase-0 admission, release | SAV-1546 |
+| Mover `+72`, `+82..+89` | step-entry and claim routines copy Position cell and sub-cell bytes | `+72` read; `+82..+89` none in the census | MOVE-240 |
+| Mover `+06`, `+70`, `+9c`, `+94`, `+96` | stepper: next cell, own cell, 0; near search: goal and own cell | not established for `+94`/`+96` | MOVE-241 |
+| Mover `+0b..+6b` | a 16-entry table: count, kind bytes, two word arrays, and a byte `+0x1c+k` from the argument at `[esp+0x38]` | not established | MOVE-242 |
+| Mover `+03`, `+79..+7b`, `+8e`, `+8f`, `+9e`, `+9f`, `+a5`, `+b2`, `+b3` | none in the census | none in the census | MOVE-243 |
+| Order `+10`, `+68` | setters (unread) | group pass: dead test and follow call; `+68` copied with kind 0xf | AI-1146 |
+| Order `+16`, `+17`, `+1c..+1f`, `+2c..+2f`, `+34..+37`, `+3e`, `+3f`, `+48..+4b`, `+4d..+4f`, `+5b`, `+64..+67`, `+6c..+6f`, `+72..+77` | none in the census | none in the census | AI-1147 |
+
 ### Start state a written mission document needs
 
 Hero control on the first LOAD depends on the document, not on the process

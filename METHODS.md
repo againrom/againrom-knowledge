@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5943. Observation: 143. Static analysis: 5043. Mixed: 757.
+Claims labelled: 5951. Observation: 143. Static analysis: 5049. Mixed: 759.
 
 ## Ledger ai
 
@@ -620,6 +620,8 @@ Claims labelled: 5943. Observation: 143. Static analysis: 5043. Mixed: 757.
 | AI-1112 | static analysis | ● active |
 | AI-1113 | static analysis | ● active |
 | AI-1114 | static analysis | ● active |
+| AI-1146 | static analysis | ✔ promoted |
+| AI-1147 | mixed | ✔ promoted |
 | AI-1091 | static analysis | ● active |
 | AI-1092 | static analysis | ● active |
 | AI-1093 | static analysis | ● active |
@@ -2063,6 +2065,10 @@ Claims labelled: 5943. Observation: 143. Static analysis: 5043. Mixed: 757.
 | MOVE-199 | static analysis | ✔ promoted (branch candidate) |
 | MOVE-200 | static analysis | ✔ promoted (branch candidate) |
 | MOVE-201 | static analysis | ✔ promoted (branch candidate) |
+| MOVE-240 | static analysis | ✔ promoted |
+| MOVE-241 | static analysis | ✔ promoted |
+| MOVE-242 | static analysis | ✔ promoted |
+| MOVE-243 | mixed | ✔ promoted |
 | MOVE-230 | static analysis | ● active |
 
 ## Ledger pal
@@ -4826,6 +4832,8 @@ Claims labelled: 5943. Observation: 143. Static analysis: 5043. Mixed: 757.
 | SAV-1457 | static analysis | ● active |
 | SAV-1458 | static analysis | ● active |
 | SAV-1459 | static analysis | ● active |
+| SAV-1545 | static analysis | ✔ promoted |
+| SAV-1546 | static analysis | ✔ promoted |
 | SAV-1485 | static analysis | ● active |
 | SAV-1486 | static analysis | ● active |
 | SAV-1487 | static analysis | ● active |

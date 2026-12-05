@@ -19219,6 +19219,70 @@ Census `evidence/p1/callers.tsv`; listings `evidence/p1/listings/w-R1049.txt`, `
 **Unknown.** Settle with the original: load a mission save with a cast in flight, then a save with Buildings that carry spells, and count the effect objects after the first tick.
 
 **Amends.** None. **Extends.** `SAV-1439`.
+## Cast references +0x44, +0x60 and +0x61 in play (EXP-0678)
+
+Windows of EXP-0678 pass `n2` (EN `rom.exe`, probe copy of EXP-0677; listings `evidence/n2/listings/`). EN and RU are
+one image; no RU read is counted as a second witness. Census `evidence/n1/census.tsv` is the finding aid.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1545 | In the windows read, scroll setter R0011 moves each member's parked Spell actor+0x44 into ord+0x30 and stores +0x44 = 0; the mission-end cull stores +0x5c, +0x64, +0x44 and +0x68 = 0 after the cast cancel. | High / Medium | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
+| SAV-1546 | Kind-9 install R0013 copies ord+0x3c/+0x3d into actor +0x60/+0x61 beside action 0xe and +0x64 = ord+0x30; caster wrapper R1138 stores them from its arguments; phase 0 passes them to admission R0268. | High | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
+
+### SAV-1545
+
+Listings `w01-R0011.txt`, `w02-R1136.txt`, `w06-R0826.txt`, `w03-R0014.txt`, `w04-R0208.txt`, `w05-R0427.txt`.
+
+- `R0011` walks the list in its first argument (`ebx` = 0 from `L13501`). Per member it loads `+0x44`
+  (`L15291`); `cmp edi, ebx` with `je L19553` at `L19554..L19555` selects the arm. Nonzero: the member reset
+  (mover `+1` := `+0`, claim release `R0045` when mover `+0x80` is nonzero, `R0040` returns nonzero and the cell differs, `ord+0x14` := `+0x12c`,
+  `ord+0x60`, mover `+0x7c`, `+0x54`, `ord+0x50` := 0), `+0x50` := 0xd (`L13497`), `ord+0x28` := the second argument
+  (`L19556`), `ord+0x30` := the Spell (`L19557`), `ord+0x14` := Spell byte `+9` (`L05037`), `ord+8` := 0, then
+  `jmp L19558`. Zero: two calls of `R0007`, `+0x50` := 0xc, `ord[0]` := the cell word, `ord+8` := 0. Both arms reach
+  `L19559`, a store of 0 to `+0x44`.
+- Cull `R0826`: `L08259` stores `+0x13c` := 0, `L14705` calls the cancel `R1380` on the same object, then
+  `+0x5c`, `+0x64`, `+0x44`, `+0x68` := 0 (`L16209..L19560`).
+- `R1136` stores `+0x74` := 0 and `+0x44` := 0 (`L19561`, `L19562`) before it deletes the Spellbook `+0x140`.
+- Three census hits are not actor `+0x44`: `L19563` reads byte `+0x44` of the item `[actor+0x68]`, `L04627` is a call
+  through vtable slot `0x44`, `L19564` stores into an object returned by `L08206`; `L19565` likewise follows a
+  `+0x42` word store into a returned object.
+
+**Confidence.** High for the instructions and branches cited. The setter's `+0x44` move into `ord+0x30` and its clear
+to 0 restate `AI-487`, `AI-527` and `MAGIC-TELEPORT-365`; this pass adds the instruction-level branch and the cull and
+`R1136` stores. Medium for the play-writer set: the census types an actor base only by the cohort idiom, and the
+`+0x44` stores in `R0012`, `R0108`, `R0157`, `R0164`, `R0187`, `R1138` and the constructors were not
+read. `MAGIC-421` names a book-cast store `actor+0x44 = Book.Get(id)` at `L16967..L16968`; its instructions were
+not read in this pass, so that this store is the writer of the nonzero `+0x44` in `SAV-1263` is Unknown.
+
+**Unknown.** That the book-cast store `MAGIC-421` names at `L16967..L16968` is the writer of `SAV-1263`'s nonzero
+`+0x44`, its instructions not having been read in this pass; a reader of `+0x44` other than the setter (no load census
+of the actor base beyond the cohort idiom).
+
+**Amends.** None. **Extends.** `AI-356`, `AI-357`, `AI-487`, `AI-527`, `AI-617` (the setter its arm calls clears the
+parked Spell), `MAGIC-TELEPORT-365`, `MAGIC-421`, `MAGIC-340`, `SAV-1262`, `SAV-1353`, `MAGIC-378`.
+
+### SAV-1546
+
+Listings `w07-R0013.txt`, `w09-R1138.txt`, `w10-L00538-multi.txt`.
+
+- `R0013`: `ord+0x15` := 0 (`L16194`), `+0x54` := 0xe (`L15269`), `+0x60` := byte `ord+0x3c` (`L19566`,
+  `L19567`), `+0x61` := byte `ord+0x3d` (`L19568`, `L19569`), `+0x64` := `ord+0x30` (`L15276`), `ord+0x5c` := 0
+  (`L00037`), then `cmp dword ptr [ord+0x60], ebx` with `jne L06128` (`L06127..L19570`).
+- `R1138` calls `R0914`, then stores `+0x54` := 0xe, `+0x60` := its third byte argument, `+0x61` := its fourth
+  (`L06037..L06642`).
+- Tick phase 0 for the cell action pushes `+0x61`, `+0x60`, 0 and the actor and calls `R0268` with `this` = `+0x64`
+  (`L19571..L01995`). The release reads them at `L19319`, `L19320` (`AI-1093`).
+
+**Confidence.** High for the stores, the reads and the call cited. The stores of `+0x54`, `+0x60`, `+0x61`, `+0x64`
+and `ord+0x5c` restate `MAGIC-240`, `AI-477`, `AI-618` and `MAGIC-235`; this pass adds the source bytes `ord+0x3c` and
+`ord+0x3d` and the phase-0 argument order.
+
+**Unknown.** Other writers of `+0x60`/`+0x61`: the census lists further actor-looking byte stores at those
+displacements (for example in `R0042`, `R0486`, `R0856`) that were not classified.
+
+**Amends.** None. **Extends.** `MAGIC-240`, `AI-477`, `AI-618`, `MAGIC-235`, `MAGIC-377` (its kind-9 install),
+`AI-1093`, `SAV-1262`, `MAGIC-378`.
+
 ## EXP-0677 claims
 
 Evidence is a static read of the EN `rom.exe` (input hash in `evidence/n1/input.json`) in two committed windows of
