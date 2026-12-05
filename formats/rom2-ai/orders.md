@@ -143,7 +143,8 @@ cast at a unit compares the same distance with spell +9, except for a self
 target; the packed-cell metric's scan hits lie after the support entry
 (R2-ENGINE-1143, Medium). A staff's item kind is 1 in EN (R2-ENGINE-1141). The weapon constructor
 L2.05910 is called by the record loader L2.07611 and four other routines
-(R2-ENGINE-1367, Medium). No installed data.bin item row and no itemname.pkt
+(R2-ENGINE-1367, Medium). Its weapon setup L2.03904 stores type 2 and the ID with
+kind 1 (R2-ENGINE-2670). Bag message 0x76 with list id 2 (byte +0xc = 2, ORed with 0x80 for a part of the bag) carries a unit's bag from head to tail over a first and an end index; seven of the eight calls of its sender are in the script actions, and the bag message of actions 12, 13 and 38 is this list (R2-ENGINE-1747 amended). The client rebuilds the unit's list +0xd0 in that order and appends one gold entry last when unit +0x1b8 bit 0x20 is set; the shop's hero strip shows +0xd0 (R2-ENGINE-2671, High for the sender and Medium for the walk order, the client arm and the gold entry; which caller sends during a shop visit is Unknown). In EN the strip paints the gold entry as a back from a name ending backinv.bmp with a .16a picture from a name ending money\money.16a over it, and an item cell on that back or on backinvg.bmp by an item and unit flag test (R2-ENGINE-2673, Medium for the names and the flag test). In EN the modal push L2.03080, which sets application flag +0x404 bit 8 for any box but [app+0x3c8], has 27 rel32 call sites by byte scan and none in the shop code, and no shop child holds the money-cell setter L2.07528 (R2-ENGINE-2675). No installed data.bin item row and no itemname.pkt
 record has 12 as Slot or kind except the boots (Medium that either is the
 engine's item type; the object +0x44 type of a built item is read only through
 R2-ENGINE-711 and R2-ENGINE-265); a Staff is kind 1, attackType 3, physical 0 to 0 (R2-ASSET-297,

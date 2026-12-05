@@ -3655,7 +3655,7 @@ Through either slot the potion is applied and destroyed and nothing enters the b
 | R2-ENGINE-1510 | ROM2 EN and RU: in the census of 21 references to map +0x3a4 per root, the actor builder and the mission-load loop read the row slots, neither row +0x0c nor +0x1c; other routes are unread. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md) |
 | R2-ENGINE-1511 | ROM2 actor builder stores row words +0x20, +0x22 into actor words +0x94, +0x96 in both arms after the Units arm's scaling by object +0xd8 (difficulty, Medium); only the Humans arm resets an equal pair to -1. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md) |
 | R2-ENGINE-1512 | ROM2 definition-id lookups compare the full dword id with Units parameter 0x37 or Humans 0x18, from count - 1 to 1, skipping a row whose row-test result is zero (read as no parameter array, Medium); helpers read in EN and RU. | High / Medium | ✔ promoted (branch candidate) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md) |
-| R2-ENGINE-1513 | ROM2 sack item builder: A = 1 builds a weapon (0x88 bytes), A = 2 a shield, A = 3..13 an armour, A = 0xe a magic item by the low id byte (table names by use, Medium); A = 0 and 0xf build nothing; EN read, RU by shape. | High / Medium | ✔ promoted (branch candidate) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md) |
+| R2-ENGINE-1513 | ROM2 sack item builder: A = 1 builds a weapon (0x88 bytes), A = 2 a shield, A = 3..13 an armour, A = 0xe a magic item by the low id byte (table names by use, Medium); A = 0 and 0xf build nothing; EN read, RU by shape. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md) |
 | R2-ENGINE-1514 | ROM2 collection getters: count is collection +8; row = [this+4] plus 0x30 x index (Units, Humans), 0x40 x index (item tables) or 0x44 x index (magic items), with no bound test; EN read, RU by shape. | High / Medium | ✔ promoted (branch candidate) | [EXP-2186](../experiments/EXP-2186-rom2-map-records/RESULTS.md) |
 
 ### R2-ENGINE-1510
@@ -3790,6 +3790,8 @@ RU: constructor addresses read with the EN shape, masked equality not computed.
 sack with one item id per table in `allods2.exe` and compare the item panel with the Data.bin row.
 
 **Amends.** R2-ENGINE-1327: its clause "builder arms other than A = 1, 2 unread" is replaced by this table.
+
+**Amended.** R2-ENGINE-2670: the magic setup gives type 3, 5, 4 or 4 by the first of the name prefixes Potion, Book, Scroll, SuperScroll and keeps 0 when none matches; the find is R2-ENGINE-462's first-occurrence rule.
 
 ### R2-ENGINE-1514
 
@@ -8392,6 +8394,12 @@ Selected evidence: [builder](../experiments/EXP-2030-rom2-first-town/evidence/me
 **Unknown.** The selected constructors, panels and traversal do not close the town-1 stock source or every item-panel virtual edge. Follow them on a known readonly initial campaign state, or obtain original observation. Complete item sprite/name/price drawing requires those receivers; no catalog-wide absence or stock identity is claimed.
 
 **Amended.** R2-ENGINE-263 through R2-ENGINE-267 answer the town-1 stock, price and item-text Unknowns; R2-ENGINE-268 and R2-ENGINE-269 answer the keeper episode state; R2-ENGINE-270 decodes the ShopFrame pixels. R2-ENGINE-1353 names the "shop inventory" child (ID 0x3eb, constructor `L2.00763`) as the deal table whose list an item drop fills; the name above did not say that it holds the dropped items and not the stock. R2-ENGINE-1385 compares the RU generic shop builder `L2.07629` with `L2.00762`: equal after masking hexadecimal numbers of five or more digits, so the five child rectangles hold in RU.
+
+**Amended.** R2-ENGINE-2672: in EN the button text is placed from the hit rectangles themselves. Each label and its value line are anchored at the horizontal centre of hit rectangle i, a quarter and three quarters down its height; the sentence "Hit, art and text rectangles differ" holds for the back picture only (+0x74, drawn over the rectangle at button object +8); the pressed picture is drawn over the hit rectangle itself and the paint slot reads no separate text rectangle.
+
+**Amended.** R2-ENGINE-2674: in EN, the generic shop's shelf loader `L2.00770` formats the directory as 4 - category and the file as 1..11, so
+category 0 loads `shopanim/04`, 1 `03`, 2 `02` and 3 `01`; it reads no episode field, and it sets the category's
+frame index +0x244 + 4 x category to 0.
 
 ### R2-ENGINE-250
 
@@ -22398,7 +22406,7 @@ Unknown. The render `L2.03537`, view routine, message dispatch and the sender
 | R2-ENGINE-711 | A ROM2 enchanted shop category gives an item 1..3 effects by data.bin group B weights for its part and column-15 bit; armour and shields get no castSpell; a flag-0 weapon gets one castspell; stocked MagicItems all carry an effect. | High / Medium | ✔ promoted (branch candidate) | [EXP-2091](../experiments/EXP-2091-rom2-shop/) |
 | R2-ENGINE-712 | A ROM2 shop hover shows Money for a money cell, else the item description: the name, a scroll's or book's spell joined to it, then # lines per attribute tag from stats.txt, spell.txt and main.txt; it has no price line. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2091](../experiments/EXP-2091-rom2-shop/) |
 | R2-ENGINE-713 | A ROM2 shop cell draws its price in font2, comma-grouped, its text box ending 6 px left of the plate's right edge, on plate costs<d> for a d-digit P, or costm<d> showing (P+1)/2 when item +0x18 is 2; 8 digits keep plate 7; P < 1 Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2091](../experiments/EXP-2091-rom2-shop/) |
-| R2-ENGINE-714 | A ROM2 shop cell draws an opaque 80x80 back, the .16a item picture (pixel-skip runs transparent), an overlay for item flag 0x20, the quantity, then the price plate keyed on 16-bit pixel 0 and the price. | High / Medium | ✔ promoted (branch candidate) | [EXP-2091](../experiments/EXP-2091-rom2-shop/) |
+| R2-ENGINE-714 | A ROM2 shop cell draws an opaque 80x80 back, the .16a item picture (pixel-skip runs transparent), an overlay for item flag 0x20, the quantity, then the price plate keyed on 16-bit pixel 0 and the price. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2091](../experiments/EXP-2091-rom2-shop/) |
 | R2-ENGINE-715 | 48 of 54 ROM2 EN/RU shop listing pairs have equal instructions under an operand mask; 6 differ only in item offsets 4 larger in RU, allocation 0x54/0x58 or an annotation; 7 tables are equal or shifted. | High | ✔ promoted (branch candidate) | [EXP-2091](../experiments/EXP-2091-rom2-shop/) |
 
 ### R2-ENGINE-709
@@ -22675,6 +22683,12 @@ roots. Medium for `[L2.03933]`, `[L2.03934]`, overlay `L2.03936` and
 `L2.03935`, whose bodies were not read.
 
 **Evidence.** [EXP-2091](../experiments/EXP-2091-rom2-shop/RESULTS.md), question 6.
+
+**Amended.** R2-ENGINE-2673 reads the EN bodies left Medium here: `[L2.03933]` is a back built from a name ending
+`backinv.bmp` and `[L2.03934]` a `.16a` picture built from a name ending `money\money.16a`, both by the global
+picture run at `L2.12405..L2.12406`; `L2.03935` returns 1 when item byte +8 has bit 2 and unit +0x1b8 lacks bit 2,
+or item byte +8 has bit 4 and unit +0x1b8 has bit 2, else 0; `L2.03922` returns 1 when the item is not money and
+its dword +0x10 is 0.
 
 ### R2-ENGINE-715
 
@@ -31953,6 +31967,8 @@ EN L2.05906 (51, whole) splits an item ID into kind (ID >> 8) & 0xf, (ID >> 5) &
 
 **Evidence.** EXP-2154 generated/win/en-item-factory.lst, en-item-kind-dispatch.lst, en-item-lookup.lst.
 
+**Amended.** R2-ENGINE-2670: the weapon setup `L2.03904` writes the ID with kind 1, so an item built through it, a staff included, carries kind 1 (callers `L2.05910` and the unread `L2.05390`).
+
 ### R2-ENGINE-1142
 
 In the read bodies command byte +0x78 is read by range L2.01728; L2.01527 reads it (R2-ENGINE-350). Input L2.02844 and L2.04344, scorer L2.00057, setters L2.02812 and L2.02813, reset L2.01585, planner L2.01530, selector L2.01725 (200), activity 5, admission, approach, strike start, order-0xd planner L2.01524 and prepared-8 handler L2.01552 neither read nor write it, in both roots. The approach's +0x78 is movement block [unit+0x1c0]+0x78. The unread callees L2.01584, L2.02636, L2.01576 and L2.01527 past L2.06314 may write it. Who writes +0x78, and whether an attack order meets a nonzero value in play, is Unknown; no statement here says when the selected-spell exception of L2.01728 applies.
@@ -36138,9 +36154,9 @@ of 257 columns.
 |---|---|---|---|---|
 | R2-ENGINE-1352 | ROM2 shop tip #tips4 shows once per entry: the first message 0x402 that finds flag +0x404 bit 8 clear, popup +0x88 set, deal-table list nonempty and latch +0x8c zero shows it; EN and RU bodies are equal under the mask. | High / Medium | ✔ promoted (branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
 | R2-ENGINE-1353 | The ROM2 deal-table list gains items through table slot 78, reached from the drop slot a4 (EN L2.04832) by L2.01897, and through slot 7c, whose caller is unidentified; the take, buy and sell effects on it are Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
-| R2-ENGINE-1354 | ROM2 app flag +0x404 (RU +0x41c) bit 8 is set at four EN sites found by a census of `or` after a load (completeness Medium); while set, the shop skips the tip; its meaning is Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
+| R2-ENGINE-1354 | ROM2 app flag +0x404 (RU +0x41c) bit 8 is set at four EN sites found by a census of `or` after a load (completeness Medium); while set, the shop skips the tip; its meaning is Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
 | R2-ENGINE-1355 | In the bodies read (L2.00965, L2.07476, L2.01897, slot a4), open shelf, put on table and leave do not store latch +0x8c or flag bit 8; the callees were not read (Medium); take, buy and sell on the list are Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
-| R2-ENGINE-1356 | ROM2 shop page loader EN L2.00771 stores myitem.256, shopitem.256, backinvg, backinvb and backinvs; cell painter L2.00845 draws backinvg or backinvs, a global L2.03933 picture in one arm, and never reads backinvb. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
+| R2-ENGINE-1356 | ROM2 shop page loader EN L2.00771 stores myitem.256, shopitem.256, backinvg, backinvb and backinvs; cell painter L2.00845 draws backinvg or backinvs, a global L2.03933 picture in one arm, and never reads backinvb. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
 | R2-ENGINE-1357 | ROM2 gate advance EN L2.00600 (RU L2.00601) requests Kdoor1.wav when the sampled selector is 8 and latch +0x1a4 is 0, and Kdoor2.wav when it is not 8 and the latch is set; each key has one reference per root. | High / Medium | ✔ promoted (branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
 | R2-ENGINE-1358 | ROM2 inn builder L2.00761 sizes each picture container to its names-list count and the wrap helper L2.00685 cycles over count-1 entries; EN generic-inn painter L2.00746 draws candle, cauldron, then advances, drink, breath. | High / Medium | ✔ promoted (branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
 | R2-ENGINE-1359 | ROM2 hero panel field +0x70 is set to 1 by the constructor, a second class routine and the painter, and toggled by message 0x412; no other store of 0 is in the class code; EN and RU read equal. | High / Medium | ✔ promoted (branch candidate) | [EXP-2177](../experiments/EXP-2177-rom2-town-shop-inn/) |
@@ -36282,6 +36298,12 @@ values. The meaning of the bit is Unknown beyond the shop tip.
 An original run of EN `allods2.exe` that opens the amount dialog in a shop,
 then moves an item onto the table, shows whether the tip is held back.
 
+**Amended.** R2-ENGINE-2675 narrows which setter can run on the shop page in EN: `L2.07528` is referenced only by
+one `.rdata` dword (`L2.12407`, inside no shop child's vtable), so no shop child reaches it through its own vtable or a direct call (Medium for calls computed at run time and for the
+end of vtable `L2.12408`); `L2.01100` has three rel32 call sites by byte scan, none in the shop code; `L2.03080` (the
+modal push, which sets bit 8 for any box but [app+0x3c8]) has 27 rel32 call sites by byte scan, none in the shop
+code; in the 0x2000 bytes before `L2.07529` there are no bytes `55 8b ec`; its routine is not defined.
+
 ### R2-ENGINE-1355
 
 Per shop action, the effect on the tip's three inputs (popup +0x88, table
@@ -36361,6 +36383,12 @@ this card adds the stores, the release routine and the painter's choice.
 and what L2.03933 holds. An original run in the Kaarg shop comparing a hero
 cell, a shelf cell and a table cell with equal items against the three back
 sheets settles it.
+
+**Amended.** R2-ENGINE-2673 answers what L2.03933 holds in EN (a back from a name ending `backinv.bmp`, built at
+`L2.12409..L2.12410`) and which hero cell takes each branch: a hero entry (grid kind 2) takes `[L2.03933]` when
+`L2.03935` returns 1, else `backinvg`; the money entry takes `[L2.03933]` and the `money\money.16a` picture; an
+empty hero cell is not painted by the cell loop of `L2.00845` and shows the strip back `[L2.12411]` (a name ending `InvFrame.bmp`)
+that `L2.07551` draws first.
 
 ### R2-ENGINE-1357
 
@@ -36546,7 +36574,7 @@ Buy, category press, item drop) with the sound heard at each step settles it.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-1366 | EN L2.05911 / RU L2.02311 compute six stored weapon values from one row and two factor rows; L2.00844 / L2.07612 set dword +0x1c from a factor product and the list at +0x20, clamped to 0x1312cff. | High / Unknown | ● active (amended) | [EXP-2178](../experiments/EXP-2178-rom2-sav-load/RESULTS.md) |
-| R2-ENGINE-1367 | In EN, L2.05911 has one direct caller, L2.03904, called by constructor L2.05910 and L2.05390; the loader L2.07611 and four routines call L2.05910, so a loaded weapon uses the constructor a new one uses. L2.05390 unread. | Medium / Unknown | ● active | [EXP-2178](../experiments/EXP-2178-rom2-sav-load/RESULTS.md) |
+| R2-ENGINE-1367 | In EN, L2.05911 has one direct caller, L2.03904, called by constructor L2.05910 and L2.05390; the loader L2.07611 and four routines call L2.05910, so a loaded weapon uses the constructor a new one uses. L2.05390 unread. | Medium / Unknown | ● active (amended) | [EXP-2178](../experiments/EXP-2178-rom2-sav-load/RESULTS.md) |
 
 ### R2-ENGINE-1366
 
@@ -36630,13 +36658,15 @@ above with a file saved before equipping.
 
 **Amends.** R2-ENGINE-1141: adds the callers of L2.05910 and the loader L2.07611.
 
+**Amended.** R2-ENGINE-2670 reads the shield setup `L2.03903` (type 1, ID kind 2) from a committed listing.
+
 ## ROM2 RU shop bodies, hero pack strip, RU rooms and druid square sounds
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-1382 | The ROM2 RU client shop re-sort is the EN one: list install, comparator, sort, price, kind, group, qsort, short sort and swap equal EN after masking hexadecimal numbers of five or more digits; R2-ENGINE-798 and 799 hold in RU. | High / Medium | ✔ promoted (branch candidate) | [EXP-2179](../experiments/EXP-2179-rom2-town-loot/) |
 | R2-ENGINE-1383 | ROM2 RU shop entry, leave, tick and pending refill equal EN after masking hexadecimal numbers of five or more digits and the RU fill has the same three callers, so the fill events of R2-ENGINE-471 and 474 hold in RU. | High / Medium | ✔ promoted (branch candidate) | [EXP-2179](../experiments/EXP-2179-rom2-town-loot/) |
-| R2-ENGINE-1384 | The ROM2 shop hero strip receives its list unsorted: in the shop page handler, message 0x413 wparam 2 copies the list into hero grid page+0x6c in list order via slot 0xb0, no sort is called; the sender is Unknown (High in EN, Medium in RU). | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2179](../experiments/EXP-2179-rom2-town-loot/) |
+| R2-ENGINE-1384 | The ROM2 shop hero strip receives its list unsorted: in the shop page handler, message 0x413 wparam 2 copies the list into hero grid page+0x6c in list order via slot 0xb0, no sort is called; the sender is Unknown (High in EN, Medium in RU). | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2179](../experiments/EXP-2179-rom2-town-loot/) |
 | R2-ENGINE-1385 | ROM2 RU inn pages 1 to 3 with their side and center children, the generic shop page and the druid square painter, hover, enter and click equal EN after masking hexadecimal numbers of five or more digits, so RU builds the EN rectangles. | High / Medium | ✔ promoted (branch candidate) | [EXP-2179](../experiments/EXP-2179-rom2-town-loot/) |
 | R2-ENGINE-1386 | The ROM2 RU inn Talk release skips the hire-entry path when the selection index +0xb8 is negative; EN L2.00743 has no such test and passes the index to the hire-list lookup. | High / Medium | ✔ promoted (branch candidate) | [EXP-2179](../experiments/EXP-2179-rom2-town-loot/) |
 | R2-ENGINE-1387 | The ROM2 druid square keeps its 21 sounds at +0x20c+4i in loader order; its scheduler requests Dbird, Dtree, Dwolf1, Dbug, Dlizard and Ddruid keys by fixed draws and clocks, in EN and RU. | High / Medium | ✔ promoted (branch candidate) | [EXP-2179](../experiments/EXP-2179-rom2-town-loot/) |
@@ -36776,6 +36806,12 @@ unsorted.
 town-1 shop, take three different items in the order X, Y, Z plus two equal
 potions, open the shop and compare the strip cells with the taking order;
 repeat after a LOAD and in RU.
+
+**Amended.** R2-ENGINE-2671: the sender of list 2 is `L2.00497` (bag message 0x76 id 2, the bag head to tail).
+The client's id-2 arm posts 0x413 with lparam 0, which takes the page handler's refresh arm `L2.12412`; the hero grid
+shows unit `+0xd0` (slot `0x90` at shop entry), which that arm rebuilds in message order with a gold entry last. The
+slot `0xb0` copy above runs only for a nonzero lparam, which none of the three push-0x413 sites in the packet arms
+passes with wparam 2.
 
 ### R2-ENGINE-1385
 
@@ -40767,7 +40803,7 @@ Script action 31 (EN `L2.08361`, RU `L2.08362`; `EXP-2183` `{en,ru}-action-31.tx
 | R2-ENGINE-1744 | ROM2 actions 17 and 33 put U back at the cell [U+0x10] gives via getters L2.00488, L2.00489 (unread, Medium) or within 3 (L2.01848); action 18 puts V within 3 of U's cell (L2.07384); success re-adds the registry entry. | High / Medium | ● active (amended, branch candidate) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
 | R2-ENGINE-1745 | ROM2 actions 19 and 22 (EN L2.07385) give U to player P: leave old group and owner list, +0x14 = P, join P+0x24 and a new group in P+0x28, clear the +0x30 bits of both players in +0x18, message, +0x204 = 1. | High / Medium | ● active (branch candidate) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
 | R2-ENGINE-1746 | ROM2 action 23 adds p0 to player P's +0x3c (named gold, R2-ENGINE-299 Medium; EN L2.01052, RU L2.02367) and sends message 0x67 with the new total; it has no lower bound and no other store. | High / Medium | ● active (branch candidate) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
-| R2-ENGINE-1747 | ROM2 action 12 builds item I into U's bag; 13 takes I out of U's bag and destroys it (take quantity Medium); 38 does that for every unit of one Session list; each sends bag message 0x76, which stores no unit or bag field in its own body. | High / Medium | ● active (branch candidate) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
+| R2-ENGINE-1747 | ROM2 action 12 builds item I into U's bag; 13 takes I out of U's bag and destroys it (take quantity Medium); 38 does that for every unit of one Session list; each sends bag message 0x76, which stores no unit or bag field in its own body. | High / Medium | ● active (amended, branch candidate) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
 | R2-ENGINE-1748 | ROM2 action 20 drops U's bag as a sack at U's cell (Medium) and gives U an empty bag; action 28 moves U's bag into V's; when V's count is 1024 or more (Medium, unread helper) U's items stay in its unowned old bag. | High / Medium | ● active (amended, branch candidate) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
 | R2-ENGINE-1749 | ROM2 action 29 sets remaining time +0x50 = p3 on the area effects of spell p2 at cell (p0, p1); action 30 sets duration +0x42 = p1 on U's effects of spell p0; action 34 stores U health, defence or absorption. | Medium | ● active (branch candidate, amended) | [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) |
 
@@ -40897,6 +40933,8 @@ Action 19 calls it with U and P; action 22 with each member of G and P (R2-ENGIN
 **Unknown.** Which units the action 38 list holds. The run that settles it: in the original, play map 102 until the trigger holding node 24 (action 38, item 60) fires while units of two players and a sack hold item 60, then check every inventory.
 
 **Evidence.** [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) `evidence/native/pass1/listings/en-notify-L2.00497.txt`, `ru-notify-L2.00496.txt`, `evidence/native/pass2/listings/ru-item-factory-L2.08461.txt`; committed `en-actions-c.txt` (EXP-2174).
+
+**Amended.** R2-ENGINE-2671: the bag message is list id 2 (byte `+0xc` = 2, ORed with 0x80 for a part of the bag) over a first and an end index; the client rebuilds the unit's list `+0xd0` from it.
 
 ### R2-ENGINE-1748
 
@@ -46682,3 +46720,388 @@ So the size of a structure with a nonzero extent is a by b cells from its record
 **Builds on.** R2-ENGINE-055, R2-ENGINE-1212, R2-ENGINE-1288, R2-ENGINE-1289, R2-ENGINE-1510, R2-ENGINE-1802, R2-ENGINE-2136, R2-ENGINE-2137, R2-ENGINE-2138, R2-ENGINE-2655, R2-ENGINE-2656, R2-ASSET-262.
 
 **Evidence.** [EXP-2249](../experiments/EXP-2249-rom2-map-records/EXP-2249.md) question 9; passes 17 to 19.
+## ROM2 shop page: item identity, pack strip, buttons, cell art, category highlight and tip (EXP-2250)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2670 | ROM2 item ID = material<<12, kind<<8, class<<5, row ORed by one helper: weapon kind 1 type 2; shield kind 2 type 1; MagicItems class and material 0, kind 0xe (L2.05636), type 3, 5, 4, 4 for names starting Potion, Book, Scroll, SuperScroll. | High / Medium | ● active | [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) |
+| R2-ENGINE-2671 | ROM2 list 2 is bag message 0x76 id 2 from EN L2.00497: U's bag head to tail; the client id-2 arm rebuilds unit +0xd0 in that order and appends one gold entry (word +6 = 0xffff) last; the strip shows +0xd0. | High / Medium | ● active | [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) |
+| R2-ENGINE-2672 | ROM2 EN shop buttons draw label i and a %d value line at the centre x of hit rectangle i, a quarter and three quarters down it; when +0xf8 = +0xfc = i, button i redraws one pixel lower; values page +0x150..+0x15c. | High / Medium | ● active | [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) |
+| R2-ENGINE-2673 | ROM2 EN hero strip: back InvFrame.bmp under all cells, empty cells unpainted by the cell loop of L2.00845; item cell backinv.bmp when L2.03935 is 1, else backinvg; money cell backinv.bmp plus money\money.16a. | High / Medium | ● active | [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) |
+| R2-ENGINE-2674 | ROM2 EN generic shop (center 1) category c shows shopanim/0(4-c) frames 1..9 then 4..9 in a loop, one step per 100 ms update; leaving it shows frame 10 until the next update, then the layer is freed. | High / Medium | ● active | [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) |
+| R2-ENGINE-2675 | ROM2 EN bit-8 setters and the shop: no shop child holds L2.07528; L2.01100 and the modal push L2.03080 have no direct caller in the shop code; L2.07529 is unplaced. | High / Medium / Unknown | ● active | [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) |
+
+### R2-ENGINE-2670
+
+EN and RU `allods2.exe`. Committed listings of earlier experiments, read whole: EXP-2091
+`evidence/derived/code/en-id-L2.04810.txt`, `ru-id-L2.12413.txt`, `en-wpset-L2.03904.txt`, `ru-wpset-L2.12414.txt`,
+`en-shset-L2.03903.txt`, `ru-shset-L2.12415.txt`, `en-mgset-L2.03905.txt`, `ru-mgset-L2.03944.txt`; EXP-2186
+`evidence/derived/listings/en-item-magic-ctor.txt`, `ru-item-magic-ctor.txt`; EXP-2058 `out/code/listings/en-find.txt`.
+This experiment decodes no window for it.
+
+The helper. EN `L2.04810` (RU `L2.12413`) returns (a3 & 0xff) << 12 | (a1 & 0xff) << 8 | (a2 & 0xff) << 5 | (a4 & 0xff)
+for its four stack arguments a1..a4 (`shl eax,0xc`, `shl ecx,8`, `shl edx,5`, three `or`; `ret 0x10`). Each setup
+pushes item `+0xc` (row), `+0x46` (material), `+0x45` (class) and then a kind, so a1 is the kind, a2 the class, a3 the
+material and a4 the row, and stores the low word of the result at `+0x40`.
+
+| Item | Setup EN (RU) | Type `+0x44` | Kind pushed | ID |
+|---|---|---|---|---|
+| weapon | `L2.03904` (`L2.12414`) | 2 (`L2.12416`; RU `L2.12417`) | `push 1` (`L2.12418`; RU `L2.12419`) | material<<12, 0x100, class<<5, row |
+| shield | `L2.03903` (`L2.12415`) | 1 (`L2.12420`; RU `L2.12421`) | `push 2` (`L2.12422`; RU `L2.12423`) | material<<12, 0x200, class<<5, row |
+| MagicItems row | `L2.03905` (`L2.03944`) | by name, below | the setup's byte argument: 0xe from `L2.05636`, the caller's argument from `L2.05638` | 0x0e00, row |
+
+- Weapon. The setup reaches the type and ID stores only when `+0x46` is at most 15 (`cmp eax,0xf` / `jg L2.12424` at
+  `L2.12425`, `L2.12426`) and `+0xc` is below the count of table `L2.00807` (`cmp esi,eax` / `jl L2.12427` at
+  `L2.12428`, `L2.12429`); otherwise it builds an error text and jumps to `L2.12430`,
+  past both stores.
+- Shield. No test precedes the stores.
+- MagicItems. A row at or above the count of table `L2.01753` (`cmp esi,eax` / `jl L2.12431` at `L2.12432`,
+  `L2.12433`, not taken) logs an error text and jumps to `L2.12434`, past the type and the ID. Both
+  constructors store `+0x44`, `+0x45` and `+0x46` = 0. EN `L2.05638` (RU `L2.05637`) stores the low byte of its second
+  argument at `+0xc` and passes the low byte of its first argument to the setup; the factory passes 14 (R2-ENGINE-1141,
+  R2-ENGINE-1513). EN `L2.05636` (RU `L2.05635`) takes the row from a name search (`L2.04056`, unread here) and pushes
+  0xe (EN `L2.12435`, RU `L2.12436`). An item built by `L2.05636`, or by `L2.05638` called with 14 (the item factory and the RU delivery path; its other
+  callers are not censused), has the ID 0x0e00 | row with class and
+  material 0; a row of 32 or more sets bits 5 to 7, the low-byte rule of R2-ASSET-420.
+
+Type of a MagicItems row. The setup calls Find (EN `L2.00997`, RU `L2.01289`) on the row's name (row member `+4`) with
+`Potion`, `Book`, `Scroll` and `SuperScroll` in this order. After each call `test eax,eax` / `jne` goes to the next
+test, the last one to the ID call (EN `L2.12437`, `L2.12438`, `L2.12439`, `L2.12440`); a result of 0 stores 3, 5, 4 and 4 respectively and jumps
+to the ID call at `L2.12441`. Find returns -1 when its core returns null and otherwise the hit's offset from the start
+of the name (`or eax,0xffffffff` / `sub eax,dword ptr [esi]`, EN `L2.12442`, `L2.12443`); the core returns the first
+occurrence (R2-ENGINE-462). A result of 0 is a name that begins with the word. A name that begins with none of the
+four keeps type 0 from the constructor. A book is a MagicItems row whose name begins with `Book`: type 5, and kind 0xe on the paths above.
+
+**Confidence.** High for the helper, the pushes, the stores and the branches named, in both roots, from the bodies in
+the committed listings, and for the prefix reading, which rests on R2-ENGINE-462 (High) for the first-occurrence rule.
+Medium for which shipped rows begin with each word (the MagicItems names are not read here) and for the row the name
+constructor finds (`L2.04056` unread).
+
+**Amends.** R2-ENGINE-1141: the writer of a weapon's stored ID, a staff's included, is the weapon setup `L2.03904`
+with kind 1; this lifts its Medium on the staff's ID encoding for items built through `L2.03904`, whose callers are
+`L2.05910` and `L2.05390` (R2-ENGINE-1367; `L2.05390` unread); other writers of `+0x40` are not censused.
+R2-ENGINE-1513: the magic setup's type is 3, 5, 4 or 4 by the first of four name prefixes, and 0 when none matches;
+the find's body is R2-ENGINE-462's. R2-ENGINE-1367: the shield setup `L2.03903` it lists as unread is read here.
+
+**Builds on.** R2-ENGINE-798 (the ID form and the kinds, EN), R2-ENGINE-709 (the type writers), R2-ENGINE-327,
+R2-ENGINE-999, R2-ENGINE-906, R2-ENGINE-1514, R2-ENGINE-711, R2-ENGINE-715, R2-ENGINE-2335, R2-ENGINE-941,
+R2-ENGINE-942, R2-ENGINE-1695, R2-ENGINE-1831, R2-ENGINE-2341, R2-ASSET-132, R2-SESSION-516, R2-ENGINE-343,
+R2-ENGINE-742, R2-ENGINE-295, R2-ENGINE-434, R2-ENGINE-680, R2-ENGINE-818, R2-ENGINE-943, R2-ENGINE-1819,
+R2-ENGINE-1828, R2-ENGINE-319, R2-ENGINE-535, R2-ENGINE-1169, R2-ENGINE-2438, R2-ASSET-420. Full cards read: those
+`older-claims.tsv` names for this question at the sentences that name the routines; none contradicts this card.
+
+**Evidence.** [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) question 1; `older-claims.tsv`.
+
+### R2-ENGINE-2671
+
+EN and RU `allods2.exe`, passes 2 to 14 of EXP-2250 (`evidence/native/`, plans in `plans/`), EN equal to RU where
+`evidence/derived/compare.tsv` says so, and committed listings of EXP-2031 (`evidence/measured/rooms/`
+`en-shop-page-1-slot-48-L2.01218.txt`, `en-shop-page-1-slot-80-L2.00767.txt`, `en-shop-inventory-base-slot-90-L2.01224.txt`,
+`en-shop-inventory-base-slot-b0-L2.07651.txt`) and EXP-2109 (`evidence/listings/en-lin-L2.12444.txt`,
+`en-sync-L2.08783.txt`, `en-paint-L2.00845.txt`). Addresses are EN, RU in parentheses.
+
+The sender. `L2.00497` (`L2.00496`; 105 instructions each, equal after masking, `listing-counts.tsv`, `compare.tsv`
+row q2-sender) takes unit U, a recipient, a first index F and an end index T. It returns when U's class word
+(`L2.05803`) is outside 0x21..0x3f. When F + T is 0 it sets F = 0 and T = the count of U's bag `+0x7c` (`L2.08465`).
+It fills message buffer `L2.08462`: byte `+9` = 0x76, word `+0xd` = T − F, word `+0xf` = F, word `+0x11` = 0, byte
+`+0xc` = 2 (`L2.12445`), ORed with 0x80 when F is above 0 (`ja L2.12446` at `L2.12447`) or T differs from the count
+(`je L2.12448` at `L2.12449`); word `+0xa` = U's word `+4`; word `+7` = the recipient's word `+4`, or that of U's
+owner `+0x14` when the recipient is 0. It walks the bag from the list's `+4` (`L2.12450`) along each node's `+0` link,
+taking node `+8` (`L2.12451`, through `L2.07670` and `L2.07671`), counts from 0, serializes each entry whose index lies
+in F..T−1 with `L2.04797(message, 0)` and sends the message (`L2.00871`). The bag is R2-ENGINE-402's list: a new entry
+is appended and an equal stackable ID merges into the earlier entry, so the message lists the bag in that order. The
+sender writes no gold entry.
+
+Callers. A call and dword scan finds eight direct calls per root and no dword reference (`refs-L2.00497.txt`,
+`refs-L2.00496.txt`, `callpushes-*.txt`). Seven, EN `L2.08507` to `L2.12452`, pass F = T = 0, the whole bag; they lie
+in the script actions that R2-ENGINE-1747, R2-ENGINE-1699 and R2-ENGINE-056 read (actions 11, 12, 13, 38). One,
+`L2.12453`, is in the unit-state sender `L2.01056`, which passes its fifth and sixth arguments under mask bit 0x200000
+when the actor's owner is the recipient (R2-ENGINE-527); its callers' pushes are in `callpushes-L2.01056.txt`.
+
+Builders of 0x76. An immediate 0x76 census (`immctx-76.txt`, both roots) finds five stores of 0x76 into a message
+byte `+9`: `L2.12454` (byte `+0xc` = 1; it lists U's `+0x74`, `+0x78` and `+0x208 + 4i` for i 3..12 by mask bits),
+`L2.12455` (this sender), `L2.12456` (builder `L2.07669`, byte `+0xc` from its argument; callers push 4 and 9,
+R2-ENGINE-1384), `L2.12457` (builder `L2.04796`, ids 5..8) and `L2.12458` (a constructor storing vtable `L2.12459`;
+not read further). RU has the five at the same offsets (`L2.12460`, `L2.12461`, `L2.12462`, `L2.12463`, `L2.12464`).
+
+The client. The packet arms switch at `L2.12465` on (byte `+0xc` & 0x7f) − 1 through table `L2.12466`
+(`abs-*.txt`, `jumptable-L2.12467.txt`): id 1 to `L2.12468`, id 2 to `L2.12469`, id 3 to the exit `L2.04799`, ids
+4..8 to `L2.12470` (the arm of R2-ENGINE-1384 that posts its decoded list at `L2.07662`), id 9 to `L2.12471`. The id-2
+arm finds the unit (`L2.02998` on client `+0x9d0`) and works on the unit's list `+0xd0`, an array (data `+4`, size `+8`):
+
+1. Byte `+0xc` with 0x80: n = the list size, less 1 when unit `+0x1b8` has bit 0x20. F at or above n logs and exits;
+   F + count above n cuts the count to n − F. Entries F..F+count−1 are destroyed and removed (`L2.11059`), and with
+   bit 0x20 the last entry too (`L2.12472` = size − 1).
+2. Byte `+0xc` without 0x80: the list is cleared (`L2.12473`).
+3. For i from 0 to count − 1 it reads an item from the message (`L2.03700`), stores 2 in item `+0x18` and inserts it
+   at index F + i (`L2.07505(F + i, item, 1)`) when `L2.04800` accepts it; a rejected item is logged.
+4. With unit `+0x1b8` bit 0x20 (`L2.12474`) it builds one more entry (`L2.12475`): word `+6` = 0xffff, dword `+0x10`
+   = dword `+0x10` of the client player `+0x9cc`, bytes `+8` and `+9` = 0, `+0x18` = 2, and appends it
+   (`L2.07506`: store at index size) after every bag entry.
+5. With application `+0x404` (RU `+0x41c`) bit 2 it posts 0x413 to window 0x3e8 with wparam 2 and lparam 0
+   (`L2.07660`); otherwise, when client `+0x140` is 1 and client `+0x138` is the unit, it calls slot `+0x94` of
+   application `+0xe8` with the unit.
+
+`L2.03921` returns 1 when word `+6` is 0xffff: the money test of the hover, the picture loader, the painter and the
+base insert (R2-ENGINE-712, R2-ENGINE-2062, R2-ENGINE-2338). A census of immediate 0xffff stores to a word `+6` or
+`+0x40` finds two per root (`immctx-ffff.txt`): this gold entry and the Inn reward's gold item (R2-ENGINE-2342).
+
+The strip. Page handler `L2.01218` takes 0x413 with lparam 0 at `L2.12412`: it refreshes grids `+0x6c`, `+0x68` and
+`+0x70` (`L2.07476`) and sets page flags; only a nonzero lparam reaches the wparam table `L2.07650` and slot `0xb0`.
+Shop entry `L2.00767` gives the hero grid `+0x6c` slot `0x90` the list at `+0xd0` of the page list entry chosen by
+word `+0x130` (`L2.12476` to `L2.12477`), and slot `0x90` (`L2.01224`) stores it in `+0x84`. The strip therefore shows
+the unit's `+0xd0` list: the bag in message order, then the gold entry, whose amount the painter refreshes from the
+player (`L2.12478` to `L2.12479`). With an empty bag gold takes cell 0; after one bought shield the shield takes cell 0
+and gold cell 1, as R2-SESSION-206 shows.
+
+RU. The id-2 arm windows at EN + 0x5a8 (`L2.12480`, `L2.12481`) and the gold window (`L2.12482`) match EN in 160 of
+256, 164 of 256 and 41 of 63 instructions after masking numbers of five or more hex digits; the other rows differ in
+frame slot offsets `[ebp − n]` and once in application `+0x404` against `+0x41c` (`diff-q2-*.tsv`).
+
+**Confidence.** High for the sender, its header, range, partial flag and the eight callers in both roots. Medium: the
+bag walk order (`L2.12450`, `L2.12451`), the EN client switch, the id-2 arm as listed, the gold entry and its append,
+and the strip's list wiring in EN; the RU switch
+was not found (RU arm read at its EN offset, equal in shape); that no other code reorders `+0xd0` while the shop is
+open (other writers of `+0xd0` not censused); the meaning of unit `+0x1b8` bit 0x20, the condition of the gold entry;
+that only `L2.00497` writes id 2 (`L2.12458` and register-built headers not read); helpers `L2.08465`, `L2.04797`,
+`L2.12483` (behind the append) unread; EN `L2.12484` to `L2.12485` (the pickup message inside the loop) not read; `L2.07505` (insert), `L2.01221` (size) and
+`L2.12486` (the call behind the list clear `L2.12473`) are unread, and 'clear', 'insert at F + i' and 'size' name the
+call arguments. Windows of passes 6 to 20 were read after the preregistered window ceiling; the statements named above
+are Medium.
+
+**Amends.** R2-ENGINE-1384: its Unknown sender of list 2 is `L2.00497`; the client posts list 2 with lparam 0, so the
+page refreshes the hero grid over unit `+0xd0` instead of copying a list through slot `0xb0`. Of the three push-0x413
+sites in the packet arms, `L2.07660` (id 2) and `L2.07661` (id 1 arm) pass lparam 0 and `L2.07662` (ids 4..8) passes a
+list; the wrappers `L2.07663` and `L2.07664` and their callers stay unread. R2-ENGINE-1747: its bag message is list id
+2 with a range and flag 0x80.
+
+**Unknown.** Which caller sends list 2 during a shop visit. Run: EN `allods2.exe`, town-1 shop, buy two different
+items and then two equal potions, and compare the strip order with the purchase order, then repeat after a LOAD and
+in RU.
+
+**Builds on.** R2-ENGINE-402, R2-ENGINE-1384, R2-ENGINE-1747, R2-ENGINE-1699, R2-ENGINE-056, R2-ENGINE-527,
+R2-ENGINE-1314, R2-ENGINE-1450, R2-ENGINE-712, R2-ENGINE-2338, R2-ENGINE-2062, R2-ENGINE-1354, R2-ENGINE-536,
+R2-ENGINE-2342, R2-ENGINE-965, R2-ENGINE-308, R2-ENGINE-1352, R2-ENGINE-1353, R2-ENGINE-798, R2-SESSION-206. Full
+cards read: those `older-claims.tsv` names for this question.
+
+**Evidence.** [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) question 2; `older-claims.tsv`.
+
+### R2-ENGINE-2672
+
+EN `allods2.exe`: committed listings of EXP-2030 (`evidence/measured/rooms/shop-buttons-ctor-L2.00766.txt`,
+`shop-buttons-slot2c-L2.12487.txt`, `shop-button-paint-case0-L2.12488.txt` to `shop-button-paint-case3-L2.12489.txt`)
+and pass 15 of EXP-2250 (`evidence/native/15-q3-en-text/`: the window of `L2.05469` and the strings at
+`L2.12490..L2.12491`).
+
+**Rectangles.** The constructor `L2.00766` fills two arrays of four rectangles through `L2.01497`: +0x78 + 0x10i holds
+the hit corners of R2-ENGINE-249 (Undo (494,15,614,67), Buy (483,67,623,113), Sell (483,114,623,160), Exit
+(494,160,614,212)); +0xb8 + 0x10i holds (515,15,590,35), (494,35,635,67), (494,160,614,192) and (515,192,590,212).
+The paint slot `L2.12487` reads only the +0x78 array; no read of +0xb8 is in it.
+
+**Paint order.** Slot `L2.12487` leaves when page +0x148 is 0 (`cmp [ecx+0x148], 0` at `L2.12492`, `jne` to the
+paint) or when any of the five pictures +0x64..+0x74 is 0 (`cmp`, `je`). It takes P = the first two dwords
+`L2.01491` returns for page +8 (R2-ENGINE-354 reads P the same way) and draws picture +0x74 at P plus the corner of
+the rectangle at button object +8, at that rectangle's width and height (`L2.03072`, `L2.03073`, as R2-ENGINE-608
+reads them). Then, for i = 0 to 3 in that order, it draws text key 72, 70, 71 or 73 (Undo, Buy, Sell, Exit) and then
+the dword page +0x150, +0x154, +0x158 or +0x15c through the format `%d` and `L2.03929` (comma every three digits,
+R2-ENGINE-713). Each draw is vtable +0x14 of [`L2.01985`] with x, y, the string buffer (`L2.05469` returns the
+string's first dword; it takes no argument), 0xa and a font from `L2.02292`: [`L2.12493`] when +0xfc = i
+(`cmp [eax+0xfc], i` and `jne`), else [`L2.12494`].
+
+**Coordinates.** For hit rectangle i = (l, t, r, b), W = r - l, H = b - t, with truncating division:
+
+| i | Text key | Label x, y | Value x, y |
+|---|---|---|---|
+| 0 | 72 Undo | P + (l + W/2, t + H/4 + 6) = P + (554, 34) | P + (554, t + 3H/4 - 2) = P + (554, 52) |
+| 1 | 70 Buy | P + (553, 67 + 11 + 6) = P + (553, 84) | P + (553, 67 + 34 - 2) = P + (553, 99) |
+| 2 | 71 Sell | P + (553, 114 + 11 + 8) = P + (553, 133) | P + (553, 114 + 34) = P + (553, 148) |
+| 3 | 73 Exit | P + (554, 160 + 13 + 6) = P + (554, 179) | P + (554, 160 + 39 - 2) = P + (554, 197) |
+
+**Pressed redraw.** After the four buttons, the slot leaves when +0xfc < 0 (`jl` at `L2.12495`), when +0xf8 < 0
+(`jl` at `L2.12496`) or when +0xf8 differs from +0xfc (`cmp ecx, [eax+0xfc]` at `L2.12497`, `jne`). Otherwise, with
+i = +0xfc, it draws picture +0x64 + 4i at P + (l, t) at size W x H of hit rectangle i, and the jump table at
+`L2.12498` (`cmp [ebp-0x34], 3`, `ja`) runs case i (`L2.12488`, `L2.12499`, `L2.12500`, `L2.12489`), which redraws
+the same label and value with font [`L2.12493`] at the same x and y + 1: 35, 85, 134, 180 for the label and 53, 100,
+149, 198 for the value.
+
+**Not read.** The body of vtable +0x14 of [`L2.01985`], so the use of flags 0xa is not read here; R2-ENGINE-1653
+reads flags 2 of the same object's draw as centring, from which the x above is the centre of the text (Medium). The
+label of button 3 is copied through `L2.06442` and `L2.11934` (unread) where the others use `L2.00346`. The meaning
+of +0xf8 and +0xfc (which is the pressed and which the hovered index) and of the four page values is not read here.
+
+**Confidence.** High in EN for the rectangles, the anchors, the offsets, the fonts by +0xfc, the value fields and the
+formats, read from the bodies. Medium for centring (draw routine unread). RU is not read for this claim.
+
+**Amends.** R2-ENGINE-249 ("Hit, art and text rectangles differ"): the text has no rectangle of its own; it is placed
+from the hit rectangles.
+
+**Builds on.** R2-ENGINE-249, R2-ENGINE-354, R2-ENGINE-608, R2-ENGINE-713, R2-ENGINE-1653, R2-ASSET-180,
+R2-ENGINE-577, R2-ENGINE-605, R2-ENGINE-703, R2-ENGINE-850, R2-ENGINE-913, R2-SESSION-185. R2-ENGINE-913 names the
+body of `L2.05469` unread; it is read here (pass 15): a getter of the first dword.
+
+**Evidence.** [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) question 3; `older-claims.tsv`.
+
+### R2-ENGINE-2673
+
+EN `allods2.exe`: committed listings of EXP-2030 (`evidence/measured/rooms/shop-hero-slot2c-L2.07551.txt`) and
+EXP-2109 (`evidence/listings/en-paint-L2.00845.txt`), and passes 16 to 18 of EXP-2250 (`evidence/native/16-q4-en-cells/`,
+`17-q4-en-globals/`, `18-q4-en-names/`).
+
+**Strip back.** The hero grid paint slot `L2.07551` leaves when page +0x148 is 0 (`cmp [ecx+0x148], 0` at
+`L2.12501`, `jne`), then draws `[L2.12411]` through vtable +0x38 at P plus the corner of the grid rectangle at +8, at
+that rectangle's width and height, and only then calls the cell painter `L2.00845`, then the scroll arrows.
+
+**Empty cells.** `L2.00845` loops over i < +0x88 x +0x8c (`cmp [ebp-0x20], ecx` at `L2.12502`, `jge` to the end).
+When i is not below min(list count, +0x88 x +0x8c) (`cmp ecx, [ebp-0x24]` at `L2.12503`, `jge`) or the slot dword at
++0x70 index i is 0 (`cmp [eax], 0` at `L2.12504`, `je`), it jumps to `L2.12505`, the loop step, and draws nothing in
+that cell; the strip back shows there. The routines called before the loop (`L2.12506` at `L2.12507`) and after it
+(`L2.12508` at `L2.12509`) are unread; whether they draw into empty cells is Unknown.
+
+**Filled cells.** For entry e = list +0x84 at index +0x90 scroll + i, in order of test (each arm draws at (x, y+1)):
+money (`L2.03921(e)`, `test`, `je` at `L2.12510`): `[L2.03933]` then `[L2.03934]`, no item picture; `L2.03922(e)`
+is 1 (`je` at `L2.12511`): page +0xc8 (`backinvg`), no item picture; e +0x18 in 5..8 (`cmp [eax+0x18], 5`, `jl`;
+`cmp [ecx+0x18], 8`, `jg`): page +0xd0 (`backinvs`) when page +0x150 is not below `L2.00846(e)` and flag F is
+nonzero, else page +0xc8; any other e +0x18: `[L2.03933]` when F is nonzero (`cmp [ebp-0x40], 0`, `je` at
+`L2.12512`), else page +0xc8. The last two arms then draw the item picture (R2-ENGINE-714 step 2). F =
+`L2.03935(e)` with ecx = the dword at the address `L2.03994` returns for page +0x108 and word page +0x130.
+
+**Bodies read.** `L2.03922` (pass 16, to its `ret`): 1 when `L2.03921` is 0 and dword e +0x10 is 0, else 0.
+`L2.03935` (pass 16, to its `ret 4`): 1 when e byte +8 has bit 2 and unit +0x1b8 lacks bit 2 (`and`, `je`/`jne`),
+or e byte +8 has bit 4 and unit +0x1b8 has bit 2; else 0. The global picture run `L2.12405..L2.12406` (pass 17)
+builds each global with `new` and a constructor: `[L2.12411]` back class `L2.00573` from the string at `L2.12513`,
+`[L2.03933]` back class `L2.00573` from `L2.12514`, `[L2.03934]` `.16a` class `L2.00639` from `L2.12515` (classes as
+R2-ENGINE-714 names them). Pass 18 reads those strings as 31, 30 and 34 characters long, ending (from character 19)
+`InvFrame.bmp`, `backinv.bmp` and `money\money.16a`.
+
+**Hero strip.** List 2 entries carry grid kind 2 (R2-ENGINE-1384) and the money entry is appended with +0x18 = 2
+(R2-ENGINE-2671), so a hero cell takes the money arm or the last arm: an item cell is `backinv.bmp` with F = 1 and
+`backinvg.bmp` (R2-ENGINE-1356) with F = 0; the money cell is `backinv.bmp` with `money\money.16a` over it; an entry
+whose +0x10 is 0 is `backinvg.bmp` without a picture. That F = 0 marks an item the hero cannot use is an inference
+from the bit test, not read (Medium).
+
+**Not read.** The first 19 characters of each name (the directory); the global run's caller; RU.
+
+**Confidence.** High in EN for the paint order and the arms. Medium for the three name tails, the global classes and
+the bodies of `L2.03935` and `L2.03922`, for the meaning of F and of e +0x10, and for the directory of the three
+names. Windows of passes 6 to 20 were read after the preregistered window ceiling; the statements named above are
+Medium. RU not read.
+
+**Amends.** R2-ENGINE-714 (`[L2.03933]`, `[L2.03934]`, `L2.03935` Medium) and R2-ENGINE-1356 (Unknown: what
+L2.03933 holds, which cell takes each branch).
+
+**Unknown run.** EN `allods2.exe`, town-1 shop: show a mage hero's strip with a sword and a staff, then a warrior's,
+and compare each cell back with `backinv.bmp` and `backinvg.bmp`; the cell that changes is the F = 0 case.
+
+**Builds on.** R2-ENGINE-714, R2-ENGINE-1356, R2-ENGINE-1384, R2-ENGINE-2671, R2-ASSET-270, R2-SESSION-206,
+R2-ENGINE-712, R2-ENGINE-713, R2-ENGINE-2062.
+
+**Evidence.** [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) question 4; `older-claims.tsv`.
+
+### R2-ENGINE-2674
+
+EN `allods2.exe`: committed listings of EXP-2030 (`evidence/measured/rooms/shop-child-slot8c-L2.00770.txt`,
+`shop-child-slot2c-L2.00769.txt`, `shop-child-slot54-L2.04811.txt`, `shop-child-slota0-L2.12516.txt`) and EXP-2031
+(`evidence/measured/rooms/en-shop-center-1-slot-a4-L2.04812.txt`), and pass 19 of EXP-2250
+(`evidence/native/19-q5-en-frames/`: the frame step `L2.12517` and the window from `L2.00850` to the `ret` of
+slot a4).
+
+**Loader.** Slot 8c (`L2.00770`, argument c) first calls slot 90 with c, then for j = 0 to 10 (`cmp [ebp-0x44], 0xb`,
+`jge`) formats the shopanim directory and file from two decimal numbers, 4 - c and j + 1, builds a back (`L2.00573`) from it
+and stores it at +0x130 + 0x2c c + 4 j; then it sets dword +0x244 + 4 c to 0. That dword is the frame index of
+category c (below: f_c). Category 0 takes directory 04, 1 takes 03, 2 takes 02, 3 takes 01, each files 1 to 11.
+
+**Choice.** The click slot 54 (`L2.04811`) tests the four category rectangles at +0x60 + 16 c and calls slot a4
+(`L2.04812`) with c. Slot a4 returns 0 when page word +0x132 already equals c (`cmp edx, eax` at `L2.12518`, `jne`).
+When the old word o is not 0x64 (`cmp ecx, 0x64` at `L2.12519`, `je`), it sets f_o = 9; when o is 0x64, it zeroes
++0x240 and +0x244..+0x250 and calls slot a0, which calls slot 90 for c = 0..3 and slots 94, 98 and 9c. Both arms
+then set bit c in +0x240, call slot 8c with c, set f_c = 0 and page +0x132 = c, zero the dword at the shelf's +0x90
+and return 1.
+
+**Step.** The painter `L2.00769`, when page +0x148 is nonzero and at least 100 ms passed since its last update
+(`cmp eax, 0x64` at `L2.12520`, `jb` past the update; R2-ENGINE-268), calls `L2.12517` with c for each c whose bit
+is set in +0x240 and whose frame +0x130 + 0x2c c + 4 f_c is nonzero. `L2.12517` adds 1 to f_c; when f_c is then 9
+(`cmp [eax+edx*4+0x244], 9`, `jne`) it sets f_c = 3; else when f_c is 10 (`cmp ..., 0xa`, `jne`) it clears bit c in
++0x240 and calls slot 90 with c.
+
+**Draw.** After the update, for c = 0 to 3 with bit c set and frame f_c nonzero, the painter draws frame f_c at P plus
+the dwords +0xa0 + 16 c and +0xa4 + 16 c (the layer origins R2-ENGINE-249 gives as (353,108), (197,108), (313,20)
+and (201,20)).
+
+**Frames.** A newly chosen category shows file f_c + 1: 1 at the choice, then one file per update, 2 to 9, then
+4 to 9 again for as long as it stays chosen. The category left by a choice shows file 10 (f = 9) until the next
+update, which sets f = 10, clears its bit and frees its frames. No arm draws file 11 (f = 10): the only f = 10 is
+the step that clears the bit before the draw. The first choice after the page entry (word 0x64, R2-ENGINE-269)
+shows no closing frame.
+
+**Not read.** Slot 90 (taken as freeing category c's frames from slot a0's use, Medium). Writers of f_c outside
+slots 8c, a4 and the step: no executable-wide census (Medium for "no file 11"). RU is read only through the derived
+comparison named in EXP-2250 question 5.
+
+**Confidence.** High in EN for the loader formula, the choice arms and the draw condition, which stand on committed
+listings. Medium for the step rule and the frame sequence (the step `L2.12517`: the loop 8 to 3, 9 to off, and file
+10), for the absence of other f_c writers and for slot 90's effect. Windows of passes 6 to 20 were read after the
+preregistered window ceiling; the statements named above are Medium. Read for the center-1 art child (constructor
+`L2.00617`). The Kaarg slot a4 `L2.00955` and the druid slot a4 `L2.07609` are other bodies (R2-ENGINE-1361) and are
+not read for the frame index; their frame behaviour is Unknown.
+
+**RU.** `evidence/derived/compare.tsv` of EXP-2250 compares the committed EXP-2031 EN and RU listings: slot 8c
+(EN `L2.00770`, RU `L2.12521`), slot a4 (EN `L2.04812`, RU `L2.07643`) and the painter (EN `L2.00769`, RU
+`L2.00849`) are equal after masking hexadecimal numbers of five or more digits (pairs q5-loader, q5-choice,
+q5-paint). The RU frame step is not read, so the RU frame sequence is Medium.
+
+**Amends.** R2-ENGINE-249 ("formats ... from category/episode fields"): the loader uses 4 - category and the frame
+number; the frame index lives at +0x244 + 4 x category.
+
+**Builds on.** R2-ENGINE-249, R2-ENGINE-268, R2-ENGINE-269, R2-ENGINE-1361, R2-ASSET-060, R2-ENGINE-798,
+R2-ENGINE-1382 (it already reads RU `L2.07643` and `L2.07642` equal to EN).
+
+**Evidence.** [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) question 5; `older-claims.tsv`.
+
+### R2-ENGINE-2675
+
+EN `allods2.exe`, pass 20 of EXP-2250 (`evidence/native/20-q6-en-setters/`: reference scans of `L2.03080`,
+`L2.01100` and `L2.07528`, and the prologue search before `L2.07529`), and the vtable stores in committed EXP-2031
+constructor listings (`evidence/measured/rooms/en-shop-*-constructor-*.txt`, `en-inventory-base-constructor-L2.12522.txt`).
+The reference scan finds rel32 call and jmp sites and absolute dwords in every section; it does not find calls
+through a register or a vtable slot computed at run time.
+
+**L2.07528** (sets bit 8 for a money cell with money above 0, R2-ENGINE-1354). Its only reference is the `.rdata`
+dword at `L2.12407`; no rel32 site calls or jumps to it. The inventory base constructor `L2.12522` stores vtable
+`L2.12408`, so the dword is slot 0x10c of that vtable if the vtable reaches it (Medium: its end is not read). The 13
+shop child and page constructors store vtables `L2.12523` to `L2.12524` (hero strip `L2.05139`, deal table
+`L2.04837`, shop inventory base `L2.12523`); none of them holds the dword. No shop child therefore reaches
+`L2.07528` through its own vtable or a direct call.
+
+**L2.01100** (the New Game pre-create view, R2-ENGINE-283, R2-ENGINE-2567). Three rel32 call sites by byte scan: `L2.12525`,
+`L2.01372`, `L2.01373`. None lies in `L2.07554..L2.12526`, where the shop constructors and slots lie.
+
+**L2.03080** (the modal push: bit 0x8000 for the box [app+0x3c8], else bit 8, R2-ENGINE-609). 27 rel32 call sites by byte scan, from
+`L2.12527` to `L2.12528` (all but two in `L2.12529..L2.12530`); none in `L2.07554..L2.12526` or in the inventory base.
+The shop code therefore pushes no modal box through it. A caller in the application handlers (for example the pause
+box of R2-ENGINE-1181) may still run while the shop page is shown; their conditions on the shop are not read here.
+
+**L2.07529.** No bytes `55 8b ec` lie in the 0x2000 bytes before it; its routine is not defined, so its callers are
+not placed. It lies
+0x9f bytes before the modal-push call at `L2.12531`; that both are in one routine is not read.
+
+**Second tip.** The list the tip counts is the deal table's own list (R2-ENGINE-1352, R2-ENGINE-1353); no read here
+changes which actions fill it.
+
+**Confidence.** High for the reference lists and the vtable stores read. Medium that no shop child runs `L2.07528`
+by a computed call, and for the vtable boundary. Unknown whether an application-level modal box (bit 8) or the
+routine at `L2.07529` runs during an ordinary shop visit.
+
+**Amends.** R2-ENGINE-1354 (Unknown: which setter runs while the shop is open), narrowed as above.
+
+**Unknown.** The dialogue opening of R2-ENGINE-865 (EN `R2.0038` through `L2.03080`) is a second application-level
+route through `L2.03080` that may run during a shop visit; it is not read for the shop.
+
+**Unknown run.** EN `allods2.exe`, town-1 shop with tips on: put an item on the deal table with no dialog open and
+record whether `#tips4` appears; then open the pause box first and repeat; the difference shows whether the modal
+push holds the tip back.
+
+**Builds on.** R2-ENGINE-283, R2-ENGINE-308, R2-ENGINE-609, R2-ENGINE-1181, R2-ENGINE-1352, R2-ENGINE-1353,
+R2-ENGINE-1354, R2-ENGINE-2567, R2-ENGINE-335, R2-ENGINE-865, R2-ENGINE-1302, R2-ENGINE-1840,
+R2-ENGINE-1845.
+
+**Evidence.** [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) question 6; `older-claims.tsv`.

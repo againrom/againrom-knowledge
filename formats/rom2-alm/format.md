@@ -85,7 +85,8 @@ at their own grades and listed in the action table of [script.md](script.md);
 the shipped action 21 and 24 nodes and their triggers are tabulated there too.
 — R2-ENGINE-1740, R2-ENGINE-1741, R2-ENGINE-1742, R2-ENGINE-1743,
 R2-ENGINE-1744, R2-ENGINE-1745, R2-ENGINE-1746, R2-ENGINE-1747,
-R2-ENGINE-1748, R2-ENGINE-1749, R2-ASSET-379
+R2-ENGINE-1748, R2-ENGINE-1749, R2-ASSET-379; the bag message of actions 12,
+13 and 38 is list id 2 of message 0x76 (R2-ENGINE-1747 amended, R2-ENGINE-2671)
 
 The packed full-word action's downstream consumer remains Unknown.
 No stored parameter among all 142 maps is 8000..9999, although the action

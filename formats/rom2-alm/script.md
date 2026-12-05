@@ -593,14 +593,14 @@ states what the action does in the game; a row that rests on an unread helper ca
 
 | Action | Nodes | Effect | Claim |
 |---:|---:|---|---|
-| 13 | 21 | Takes item I out of U's bag and destroys it (take quantity Medium); sends the bag message 0x76, which stores nothing in its own body | R2-ENGINE-1747 |
+| 13 | 21 | Takes item I out of U's bag and destroys it (take quantity Medium); sends the bag message 0x76 (list id 2), which stores nothing in its own body | R2-ENGINE-1747 (amended), R2-ENGINE-2671 |
 | 16 | 20 | Takes U off the map (Medium, unread `L2.03601`) and out of the unit registry and sets +0x4c bit 0x08; does nothing when the bit is set | R2-ENGINE-1743 |
 | 28 | 18 | Moves every item of U's bag into V's bag and gives U an empty bag; when V's count is 1024 or more (Medium, unread count helper), U's items stay in its old bag, which nothing owns (Medium) | R2-ENGINE-1748 |
 | 32 | 13 | Action 16 on each member of G (Medium as action 16) | R2-ENGINE-1743 |
 | 19 | 10 | Gives U to player P: new owner, owner list, a new group of its own, cleared +0x18 bits, +0x204 = 1 | R2-ENGINE-1745 |
 | 23 | 10 | Adds p0 to player P's +0x3c (named gold, Medium), without a bound, and sends message 0x67 | R2-ENGINE-1746 |
 | 33 | 9 | Action 17 on each member of G (Medium as action 17) | R2-ENGINE-1744 |
-| 12 | 8 | Builds item I and puts it into U's bag; sends the bag message | R2-ENGINE-1747 |
+| 12 | 8 | Builds item I and puts it into U's bag; sends the bag message, list id 2 of message 0x76 (U's bag head to tail; the client rebuilds unit +0xd0 and appends a gold entry last, Medium) | R2-ENGINE-1747 (amended), R2-ENGINE-2671 |
 | 20 | 7 | Drops U's bag as a sack at U's cell with gold 0 (Medium, EN sack drop unread) and gives U an empty bag | R2-ENGINE-1748 |
 | 38 | 7 | Action 13 for every unit of one Session list (that it is every unit is Medium) | R2-ENGINE-1747 |
 | 21 | 5 | Casts spell low8(p4) once from cell (p0, p1) at cell (p2, p3) with power word p5, 99 when p5 = 0; the caster is then deleted (Medium) | R2-ENGINE-1740, R2-ENGINE-1741 |

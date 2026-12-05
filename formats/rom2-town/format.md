@@ -568,9 +568,27 @@ Inn animation archive keys use `interface/inn/candle/t0000.bmp`..`t0009.bmp`, `c
 
 The shop builds inventory (0,303,480,390), hero inventory (0,390,480,480), item information (0,0,164,303), main art (164,0,480,303) and buttons (464,0,640,238). Its selected painter draws ShopFrame at (164,0), ShopMain at (169,8), enabled category layers 0..3 at (353,108), (197,108), (313,20), (201,20) and the keeper at (277,112), then shared children. Support art includes myitem/shopitem, cost and inventory-background families. State-supplied items populate the panels (`R2-ENGINE-249`, amended, High / Medium); the stock, price text and keeper episodes follow below. The RU shop builder equals EN after masking hexadecimal numbers of five or more digits, so these rectangles hold in RU (`R2-ENGINE-1385`, High).
 
+In the EN generic shop (center 1), category c (0 to 3) loads `interface/shopanim/0(4-c)/1..11.bmp`, so category 0 uses directory 04 and category 3
+directory 01; its frame index is center +0x244 + 4c and bit c of +0x240 enables its layer. Choosing a category shows
+file 1, then one file per 100 ms paint update, 2 to 9, then 4 to 9 in a loop while it stays chosen. The category it
+replaces shows file 10 until the next update, which clears its bit and frees its frames; file 11 is loaded but no
+read arm draws it. The first choice after entry shows no closing frame (`R2-ENGINE-2674`: High for the loader formula, the choice arms
+and the draw condition; Medium for the step rule, the frame sequence and other frame writers; `R2-ENGINE-249`
+amended). The Kaarg and druid art children are other bodies, not read for the frame index; their frame behaviour is
+Unknown.
+
 Selected shop archive keys are `graphics.res:interface/ShopFrame.256`, `interface/shopanim/ShopMain.bmp` and `interface/shopanim/01..04/1..11.bmp`; keeper pictures use `movies.res:shopanim/{Pose2-3,Yes,No}/`. Support keys are `interface/{myitem,shopitem}.256`, `costs1..7.bmp`, `costm1..7.bmp` and `backinv{g,b,s}.bmp`. Buttons append the per-town prefix and ShopButton1..4.bmp under interface/. The generic empty prefix remains a Medium inference; Kaarg supplies its own prefix (`R2-ENGINE-249`).
 
-Shop hit rectangles are Undo (494,15,614,67), Buy (483,67,623,113), Sell (483,114,623,160) and Exit (494,160,614,212). These are finite local targets, with distinct hit/art/text rectangles. They do not establish all transaction side effects (`R2-ENGINE-249`, High).
+Shop hit rectangles are Undo (494,15,614,67), Buy (483,67,623,113), Sell (483,114,623,160) and Exit (494,160,614,212). These are finite local targets. They do not establish all transaction side effects (`R2-ENGINE-249`, High, amended).
+
+The button text has no rectangle of its own. With P the page origin and hit rectangle i = (l, t, r, b), each paint draws
+label i (text key 72 Undo, 70 Buy, 71 Sell, 73 Exit) at x = l + (r - l)/2 and y = t + (b - t)/4 + 6 (Sell + 8), and the
+page dword +0x150, +0x154, +0x158 or +0x15c as `%d` with commas at the same x and y = t + 3(b - t)/4 - 2 (Sell + 0):
+labels at P + (554,34), (553,84), (553,133), (554,179) and values at P + (554,52), (553,99), (553,148), (554,197).
+Button i uses font [`L2.12493`] when button field +0xfc = i, else [`L2.12494`]. When +0xf8 = +0xfc = i, the paint
+draws pressed picture i over hit rectangle i and redraws its label and value one pixel lower. The x is the text centre
+if flags 0xa centre the text as flags 2 do in `R2-ENGINE-1653` (Medium); the rest is High in EN, RU not read
+(`R2-ENGINE-2672`).
 
 Entering the shop or inn sends square leave-and-remove request 0x445. It invokes leave +0x84, clears the active word, removes the optional child and releases square art and containers. Message 0x44c removes the square from the application stack. The square is not retained there while the room is open. Inn and shop Exit/Escape also remove their room through 0x445/0x44c. A separate conditional 0x42e post calls the town dispatcher and enters the square again: shop Exit/Escape require application+0x404=2, and inn Exit/Escape require +0x404=4 (`R2-ENGINE-250`, partially retracted, High for selected EN instructions).
 
@@ -767,11 +785,16 @@ entries and copies the new ones in list order, and cell i shows entry i plus
 the scroll (`R2-ENGINE-1384`, High in EN, Medium in RU). Wparam 4 calls the
 same slot on the deal table (page +0x70, grid kind 4, so no kind stamp) and
 then `L2.00847`. The wparam is the packet's
-list byte; no direct call of the two known list senders sends list 2, so the
-sender and its order are Unknown. If the server sends the hero bag in its
-list order, the strip shows items in the order taken, with an equal
-stackable item merged into the earlier cell (`R2-ENGINE-1384`, Medium /
-Unknown; `R2-ENGINE-402`).
+list byte (`R2-ENGINE-1384`, amended). List 2 is bag message 0x76 with list
+id 2, built by EN `L2.00497` (RU `L2.00496`) from the unit's bag walked head
+to tail. The client's id-2 arm rebuilds the unit's list +0xd0 in message
+order and, when unit +0x1b8 bit 0x20 is set, appends one gold entry last
+(word +6 = 0xffff, value the player's money); it then posts 0x413 with
+wparam 2, and the hero strip shows +0xd0. So the strip shows the bag in its
+list order with the gold pile after the last item (`R2-ENGINE-2671`, High for the sender; Medium for the walk
+order, the EN client arm, the gold entry and the RU client arm; `R2-ENGINE-402`). Seven of the sender's
+eight calls are in the script actions and one in the unit-state sender;
+which call sends list 2 during a shop visit is Unknown.
 
 An enchanted category gives each pick one to three effects drawn by the
 data.bin group B weights of its part and column-15 bit. A second pick is
@@ -821,12 +844,28 @@ duration for a target that takes the draw, before Earth resistance, in units
 of 16 timer counts, and the RU timer decrements once per actor step
 (`R2-ENGINE-1000`, Medium); seconds per step are Unknown.
 
-The shop loader stores `myitem.256`, `shopitem.256`, the cost sheets, `backinvg.bmp`, `backinvb.bmp` and `backinvs.bmp` in the page. The hero, shelf and table cells share one painter, which uses `backinvg` or `backinvs` as the back (for an item of page 5..8 under a flag test, `backinvs`), a picture at a global in one more arm, and never reads `backinvb` (`R2-ENGINE-1356`, `R2-ASSET-270`; High in EN, Medium in RU; which cell state takes which back is Unknown, so the observed colours of `R2-ENGINE-576` are not explained by this choice alone).
+The shop loader stores `myitem.256`, `shopitem.256`, the cost sheets, `backinvg.bmp`, `backinvb.bmp` and `backinvs.bmp` in the page. The hero, shelf and table cells share one painter, which uses `backinvg` or `backinvs` as the back (for an item of page 5..8 under a flag test, `backinvs`), a picture at a global in one more arm, and never reads `backinvb` (`R2-ENGINE-1356` amended, `R2-ASSET-270`; High in EN, Medium in RU).
+
+The hero strip in EN (`R2-ENGINE-2673`, High for the paint order and the arms; Medium for the name tails, the global classes and the flag body):
+
+| Cell | Back | Picture |
+|---|---|---|
+| Under all cells | `[L2.12411]`, a name ending `InvFrame.bmp`, drawn over the whole strip before the cells | - |
+| Empty (past the list or slot 0) | not painted by the cell loop of `L2.00845`: the strip back shows; whether the routines called before and after the loop draw into it is Unknown | - |
+| Money entry | `[L2.03933]`, a name ending `backinv.bmp` | `[L2.03934]`, a `.16a` name ending `money\money.16a` |
+| Item, flag of `L2.03935` = 1 | `[L2.03933]` (`backinv.bmp`) | the item picture |
+| Item, flag = 0 | page +0xc8, `backinvg.bmp` | the item picture |
+| Entry with dword +0x10 = 0, not money | page +0xc8, `backinvg.bmp` | none |
+
+The flag is 1 when item byte +8 has bit 2 and unit +0x1b8 lacks bit 2, or the item has bit 4 and the unit has
+bit 2. That flag 0 marks an item the hero cannot use, and the directory of the three names, are Medium; RU is not
+read. A shelf item (+0x18 5..8) takes `backinvs.bmp` when page +0x150 is not below its price helper's value and the
+flag is 1, else `backinvg.bmp`. Which of these files shows the observed colours of `R2-ENGINE-576` is not read.
 
 A cell draws, in order, an opaque 80x80 back, the `.16a` item picture with
 its skipped pixels transparent, an overlay for item flag 0x20, the
 quantity, the price plate keyed on 16-bit pixel 0, and the price
-(`R2-ENGINE-714`, High / Medium). The plate is `costs<d>` for a d-digit
+(`R2-ENGINE-714`, High / Medium, amended: the money back and its overlay are read in `R2-ENGINE-2673`). The plate is `costs<d>` for a d-digit
 price, or `costm<d>` for an item whose +0x18 is 2, which shows half the
 price rounded up; 8 digits keep plate 7. The price is font2 text with a
 comma every three digits, right-aligned, its text box (advance plus 2 pixels of spacing per character)
@@ -1155,7 +1194,7 @@ ROM2 ships twelve tips as sections `#tips1`..`#tips12` of `main.res` `text/town.
 
 Sources: `R2-ENGINE-308` (High; Medium that 0x402 reaches the shop as a room-stack child), `R2-ENGINE-309` (High), `R2-ENGINE-312` (High for the rectangles; Medium for page positions). The gate shows no tip.
 
-The list `#tips4` counts is the deal table's own list (no read code rebinds it; the callers of slot 0x90 were not censused; Medium), empty at each entry and filled by dropping an item on the table; opening a shelf rebinds the shelf header's list in the bodies read. While application flag +0x404 bit 8 is set the shop runs neither the tip nor its child callbacks. The tip body and the latch writers read the same in EN and RU (`R2-ENGINE-1352`, High; Medium for the delivery chain). The table gains items through its drop slot (`R2-ENGINE-1353`, High; the effect of take, buy and sell on the list is Unknown). The census finds four setters and four whole-word zero stores (`R2-ENGINE-1354`; completeness Medium; meaning Unknown). In the bodies read (`L2.00965`, `L2.07476` itself, `L2.01897`, slot a4 and the shelf-header slot a4 rows read), open shelf, put on table and leave do not store the latch or the bit; the callees listed in the card were not read (`R2-ENGINE-1355`, Medium).
+The list `#tips4` counts is the deal table's own list (no read code rebinds it; the callers of slot 0x90 were not censused; Medium), empty at each entry and filled by dropping an item on the table; opening a shelf rebinds the shelf header's list in the bodies read. While application flag +0x404 bit 8 is set the shop runs neither the tip nor its child callbacks. The tip body and the latch writers read the same in EN and RU (`R2-ENGINE-1352`, High; Medium for the delivery chain). The table gains items through its drop slot (`R2-ENGINE-1353`, High; the effect of take, buy and sell on the list is Unknown). The census finds four setters and four whole-word zero stores (`R2-ENGINE-1354`, amended; completeness Medium; meaning Unknown). In EN no shop child's vtable or direct call reaches the money-cell setter `L2.07528`; the pre-create view `L2.01100` and the modal push `L2.03080` have no direct caller in the shop code, though an application-level modal box may still set the bit while the shop is shown; the routine of the fourth site `L2.07529` is not placed (`R2-ENGINE-2675`, High for the references, Unknown for a live shop visit). In the bodies read (`L2.00965`, `L2.07476` itself, `L2.01897`, slot a4 and the shelf-header slot a4 rows read), open shelf, put on table and leave do not store the latch or the bit; the callees listed in the card were not read (`R2-ENGINE-1355`, Medium).
 
 ### Tip latches and persistence
 
