@@ -296,6 +296,12 @@ both IsOpen leaves from current fields and two 0-or-1 child tests; none is an
 immediate: each is read from a live field or a predicate at SAVE (the fields may have been set
 from the loaded file earlier, `AI-720`). — SAV-1470
 
+Both LOAD consumers store those GameOptions, View and `SpellBook/Pressed`
+leaves back into the fields the writer reads; the town consumer discards
+`SpellBook/IsOpen`, and the mission consumer reconciles both panels and stores
+the group number of `Objects/Group0..9` at object `+80`. — SAV-1485,
+SAV-1486, SAV-1487
+
 ### Book identity and selection predicates
 
 For valid book cell `i=0..23`, current spell and quick bindings hold `i`.

@@ -788,7 +788,9 @@ Medium). The withdrawal tests run for every member of every group order byte
 command sets the sending Player's actors' `Withdraw` to 0, 10 or 30 % of `healthMax` and `Wimpy` to 0
 (`AI-CLASS-030`, `AI-720`); no other writer was found in functions holding an order-record operand
 (`AI-721`, Medium). The town save writes the option leaves, `Wimpy` among them, from the current
-fields, none an immediate: each is read from a live field or a predicate at SAVE (the fields may have been set from the loaded file earlier, `AI-720`; `SAV-1470`). The earlier unplaced call sites
+fields, none an immediate: each is read from a live field or a predicate at SAVE (the fields may have been set from the loaded file earlier, `AI-720`; `SAV-1470`). Both LOAD consumers store the
+option leaves back into the same fields, and the mission consumer reconciles the panel leaves
+(`SAV-1485`, `SAV-1486`). The earlier unplaced call sites
 are placed (`AI-549`).
 The refused-route and hit responses per command state are summarised in `AI-550`.
 

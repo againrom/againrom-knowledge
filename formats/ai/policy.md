@@ -121,6 +121,8 @@ Humans actor holds 0/0 (`AI-721`). The Wimpy command, sent by key, options and m
 `GameOptions\Wimpy` (default 0), sets for the sending Player's actors only `Withdraw` to 0, 10 or
 30 % of `healthMax` and `Wimpy` to 0 (`AI-720`). The town save writes the option leaves, `Wimpy` among
 them, from the current fields, none an immediate: each is read from a live field or a predicate at SAVE (the fields may have been set from the loaded file earlier, `AI-720`; `SAV-1470`).
+Both LOAD consumers store `Wimpy` and the other option leaves back into the same fields; the
+mission consumer reconciles the panel leaves (`SAV-1485`, `SAV-1486`).
 
 For a multi-cell actor the square is centred on its Position cell, the top-left cell of its n×n
 footprint, so it reaches R cells past the footprint's left and top edges and R−(n−1) past its

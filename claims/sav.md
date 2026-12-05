@@ -19219,3 +19219,101 @@ Census `evidence/p1/callers.tsv`; listings `evidence/p1/listings/w-R1049.txt`, `
 **Unknown.** Settle with the original: load a mission save with a cast in flight, then a save with Buildings that carry spells, and count the effect objects after the first tick.
 
 **Amends.** None. **Extends.** `SAV-1439`.
+## EXP-0677 claims
+
+Evidence is a static read of the EN `rom.exe` (input hash in `evidence/n1/input.json`) in two committed windows of
+EXP-0677: `w-477650-a-multi` (town consumer from its entry, capped at 256 instructions, ends `L19480` before the
+routine returns) and `w-L08119-multi` (mission consumer from `L08119`, the address `SAV-914` names, 236
+instructions to `L19481`). EN and RU are one image; no RU read is counted as a second witness.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1485 | Both YA1 consumers store the getter result of GameOptions Wimpy/ShowHP/FlyingHP/Formation, Speed, ShowTimeFlow, View and SpellBook/Pressed into the field SAVE reads; the town one also reads Name into +0x430. | High / Medium | ● active | [EXP-0677](../experiments/EXP-0677-rom1-sav-field-map/) |
+| SAV-1486 | The town consumer reads SpellBook/IsOpen and discards it; the mission consumer tests SpellBook/IsOpen and Inventory/IsOpen against the panel predicates and calls a separate routine for each mismatch. | High / Medium | ● active | [EXP-0677](../experiments/EXP-0677-rom1-sav-field-map/) |
+| SAV-1487 | The mission consumer reads Objects/Group0..9 as u16 id arrays and stores n into +0x80 of each object it finds in the view hash at +0x9b8; an id not found is skipped. | High / Medium | ● active | [EXP-0677](../experiments/EXP-0677-rom1-sav-field-map/) |
+
+### SAV-1485
+
+Listings `evidence/n1/listings/w-R0098-a-multi.txt` (town, `edi` = campaign object) and `w-L08119-multi.txt`
+(mission, `ebx` = campaign object). Each key is read by `call R0452` with the section and key pushed last and a
+third push taken from the destination field; the next store writes `eax` back.
+
+- Character/Name (town): `R1396` is called at `L19482` with pushes `0x20`, `edi+0x430`, the literal
+  `No name`, `Name`, `Character`; then `L19483` stores byte 0 at `edi+0x44f`, the 32nd byte of that field.
+- Wimpy, ShowHP, FlyingHP, Formation: stores to `[edi+0xd0]+0xa9c`, `+0xaa0`, `+0xaa4`, `+0xa98` at `L16847`,
+  `L19484`, `L19485`, `L19486` (town) and `L19487`, `L19488`, `L19489`, `L19490` (mission).
+- Speed: `L19491` (town) and `L19492` (mission) store `eax` straight into campaign `+0x3f4`; no call
+  intervenes between the getter return and the store, so the `0..8` clamp of setter `R0559` (`SAV-1470`,
+  `MENU-148`) is not applied on these two stores. The getter result is stored straight into campaign `+3f4` at
+  `L19491` and `L19492` with no clamp at the store. Whether a later call of the setter `R0559` re-applies the
+  `0..8` clamp to the loaded value is unread (the town window ends at `L19480`, the mission window at `L19481`).
+- ShowTimeFlow: `L10646` and `L10648` store into `[L06260]`.
+- View: section `View` with key literals `L19493` then `L19494`; stores to `[campaign+0xd0]+0x5c` at
+  `L09519` / `L09518` and `+0x60` at `L06693` / `L06691`.
+- SpellBook/Pressed: stores to `[campaign+0xec]+0x60` at `L19495` (town) and `L19496` (mission).
+- Each stored field is the field the writer `R0084` reads for the same key (`SAV-1470`, `AI-QUICKSAVE-281`),
+  so these keys round-trip to the same field on both routes.
+
+**Confidence.** High for the pushes, calls and stores listed. High for `R0452` (`REG-101`): a missing integer
+key returns the third argument, which these routines take from the destination field, so the field keeps its value;
+a key of kind 0, 4 or 6 reaches the exception-throw boundary. The miss path of the string getter `R1396`
+(Character/Name) is unread (`REG-108` reads its conversion arms only). The two View key literals are one-character
+strings the listing does not annotate; `L19493` is `X` and `L19494` is `Y` (committed in EXP-0672
+`evidence/n2/cstr.tsv`). The mission statements are for the window `L08119..L19481`; the branch at
+`L16816..L13473` that `SAV-1360` names, and the call with flag 0, were not read, so whether every store listed
+runs on both calls is Unknown.
+
+**Unknown.** Character/Name on the mission route lies before `L08119` and was not read here (`SAV-914` says both
+bodies read Character). The view object's later use of the restored `+0x5c/+0x60`. The call of `R0559` after the
+windows, its argument and effect on a loaded Speed above 8.
+
+**Amends.** None. **Extends.** `SAV-914`, `SAV-1470`, `AI-720`, `MISSION-VIEW-020`, `TERR-LIGHT-108`, `SAV-916`,
+`REG-101`, `REG-108`, `MENU-148`, `SAV-1360`.
+
+### SAV-1486
+
+Same listings.
+
+- Town: `L19497` pushes `ebp` as the default, then `IsOpen`, `SpellBook`; after `call R0452` at `L19498`
+  the next instruction loads `edx` from `[edi+0xec]` and `L19499` overwrites `eax`, so the result is not stored.
+  `CurrentState/InBattle` is likewise read at `L19500` with default 1 and `eax` is overwritten at `L19501`.
+  The town window holds no `Inventory` key push; it ends at `L19480` before the routine returns, and `SAV-914`
+  (complete body) names Inventory only for the long body.
+- Mission, SpellBook/IsOpen: default 0; `test eax, eax` with `je L19502` at `L19503`. Nonzero: `call R0317`,
+  `jne L19504` when it returns nonzero, else `call R0383` at `L01648`. Zero: `call R0317`, `je L19504`
+  when it returns zero, else `call R0335` at `L01649`.
+- Mission, Inventory/IsOpen: default 0; `je L19505` at `L19506`. Nonzero: `call R0380`, `jne L13431`,
+  else `call R0382` at `L19507`. Zero: `call R0380`, `je L13431`, else `call R0381` at `L19508`.
+- `R0317` and `R0380` are the predicates the writer stores for SpellBook/IsOpen and Inventory/IsOpen
+  (`SAV-1470`).
+
+**Confidence.** High for the branches and calls. A nonzero saved IsOpen with the predicate false calls the add
+routine (`R0383` for SpellBook, `R0382` for Inventory); a zero saved IsOpen with the predicate true calls the
+remove routine (`R0335`, `R0381`) (`AI-CURSOR-234`, High). That children 2 and 3 are the pack and book panels
+stays Medium (`SAV-1470`). The town negative for Inventory rests on the window plus `SAV-914`. The mission
+statements are for the window `L08119..L19481`; the branch at `L16816..L13473` that `SAV-1360` names, and
+the call with flag 0, were not read, so whether every store listed runs on both calls is Unknown.
+
+**Unknown.** Whether the town route restores the panels elsewhere (the town window ends at `L19480`).
+
+**Amends.** None. **Extends.** `SAV-914`, `SAV-1470`, `SAV-1300`, `AI-CURSOR-234`, `SAV-1360`.
+
+### SAV-1487
+
+Listing `w-L08119-multi.txt`, lines from `L19509` to `L19510`.
+
+- `ebp` runs from 0 (`L19509`) while `cmp ebp, 0xa` with `jl L19511` at `L19512..L19510`; each pass formats
+  `Group%d` through `R1196` and reads `Objects` into an array through `R1430` at `L09129`.
+- For each element (`mov si, word ptr [edx + edi*2]` at `L19513`) it takes the hash at `[ebx+0xd0]+0x9b8`,
+  divides the id shifted right by 4 by `[hash+8]`, walks the bucket chain comparing `word ptr [node+8]` with the
+  id, and on a hit stores `ebp` into `[[node+0xc]+0x80]` at `L19514`. A miss (`je L19515` at `L19516`) skips.
+
+**Confidence.** High for the loop, lookup and store. Medium for the element width at the source: the array type
+filled by `R1430` was not read; the loop reads 16-bit elements. The mission statements are for the window
+`L08119..L19481`; the branch at `L16816..L13473` that `SAV-1360` names, and the call with flag 0, were not
+read, so whether every store listed runs on both calls is Unknown.
+
+**Unknown.** The meaning of object `+0x80` beyond holding the group number; the town route's Group handling at
+`L19517` lies in the town window but was not tabulated here.
+
+**Amends.** None. **Extends.** `SAV-914`, `SAV-1437`, `SAV-1360`, `SAV-1438`.

@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5940. Observation: 143. Static analysis: 5040. Mixed: 757.
+Claims labelled: 5943. Observation: 143. Static analysis: 5043. Mixed: 757.
 
 ## Ledger ai
 
@@ -4826,6 +4826,9 @@ Claims labelled: 5940. Observation: 143. Static analysis: 5040. Mixed: 757.
 | SAV-1457 | static analysis | ● active |
 | SAV-1458 | static analysis | ● active |
 | SAV-1459 | static analysis | ● active |
+| SAV-1485 | static analysis | ● active |
+| SAV-1486 | static analysis | ● active |
+| SAV-1487 | static analysis | ● active |
 
 ## Ledger session
 

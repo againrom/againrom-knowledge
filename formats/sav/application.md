@@ -116,6 +116,42 @@ session; which object it is in a town save was not read).
 
 That children 2 and 3 are the pack and book panels is Medium. — SAV-1470
 
+## LOAD destinations of the scalar keys
+
+The scalar option, View and Pressed keys are read with the destination field's
+current value as the third argument and the result is stored back. The panel
+keys take a constant default (0, or the zero register on the town route), Name
+takes the literal `No name`, and InBattle takes 1. The table names the store; T
+is the town consumer, M the mission consumer's region `L08119..L19481`, read
+for the flag-1 call. The branch at `L16816..L13473` that `SAV-1360` names and
+the call with flag 0 were not read, so whether every M store runs on both calls
+is Unknown.
+
+| Key | LOAD store | Routes (M: flag-1 call) |
+|---|---|---|
+| `Character/Name` | Campaign `+430`, limit 32 bytes, byte `+44f` then set to 0 | T (M not read) |
+| `GameOptions/Wimpy`, `ShowHP`, `FlyingHP`, `Formation` | `view+a9c`, `+aa0`, `+aa4`, `+a98` | T, M |
+| `GameOptions/Speed` | Campaign `+3f4`, no clamp at the store | T, M |
+| `GameOptions/ShowTimeFlow` | Global dword `L06260` | T, M |
+| `View/X`, `View/Y` | `view+5c`, `view+60` | T, M |
+| `SpellBook/Pressed` | Controller `+60` | T, M |
+| `SpellBook/IsOpen` | T: read and discarded. M: compared with the writer's predicate; a mismatch calls the add or the remove routine | T, M |
+| `Inventory/IsOpen` | M only, same compare-and-call shape | M |
+| `Objects/Group0..9` | M: group number n stored at `+80` of each listed object found in the view hash; a missing id is skipped | M |
+
+These keys round-trip to the field the writer reads. The getter result for
+Speed is stored straight into campaign `+3f4` at `L19491` and `L19492` with
+no clamp at the store. Whether a later call of the setter `R0559` re-applies
+the `0..8` clamp to the loaded value is unread (the town window ends at
+`L19480`, the mission window at `L19481`). A missing integer key returns the
+destination field's value, so the field keeps it, and a key of kind 0, 4 or 6
+reaches the exception-throw boundary (`REG-101`); the miss path of the string
+getter for Name is unread. A nonzero saved SpellBook/IsOpen with the predicate
+false calls the add routine, a zero one with the predicate true calls the
+remove routine, and the same holds for Inventory/IsOpen (`AI-CURSOR-234`; its
+sound-identity clause is retracted, the toggle mechanics stand).
+— SAV-1485, SAV-1486, SAV-1487
+
 ## Fog
 
 | Key | Type | Meaning |
