@@ -289,3 +289,5 @@ read). — R2-ENGINE-1519
 A held Poison Cloud (20) or Curse (64) mark starts at 65535 and falls by one per call of the unit consumer (a unit update with
 byte +0x184 below 5), so it lives 65535 such calls unless a 0x89 removes it; a held Drain (60) mark starts at 32 (Medium: no 0x88
 is expected for it). The update period is Unknown. — R2-ENGINE-1520
+
+Client unit byte +0x8c = 6 (the pose that selects the `mage_st` staff sprite) has its only immediate byte stores of 6 at EN `L2.12870` and `L2.12871` (two register byte stores are unread), in the message arm for unit byte +0x184 = 1; the message type and the unit classes are Unknown. — R2-ENGINE-2833

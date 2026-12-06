@@ -2339,7 +2339,7 @@ the RU comparator and the driver `L2.00860`.
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-187 | A ROM2 load through the load entry does not keep the shop stock: in a town it sends refill 0x3f and redraws all four categories; in a mission the next town arrival draws. Serializer L2.01660 is unclosed. | High / Medium | ● active | [EXP-2059](../experiments/EXP-2059-rom2-shop-stock/) |
+| R2-SESSION-187 | A ROM2 load through the load entry does not keep the shop stock: in a town it sends refill 0x3f and redraws all four categories; in a mission the next town arrival draws. Serializer L2.01660 is unclosed. | High / Medium | ● active (amended) | [EXP-2059](../experiments/EXP-2059-rom2-shop-stock/) |
 | R2-SESSION-188 | ROM2 New Game sends no shop refill; the static shop lives for the whole process, so the first town-1 entry draws only when category 0 is empty; whether a stock from an earlier game in the same process is emptied first is Unknown. | Medium / Unknown | ● active | [EXP-2059](../experiments/EXP-2059-rom2-shop-stock/) |
 
 ### R2-SESSION-187
@@ -2382,12 +2382,14 @@ from the saved one: the draws are random, and equality would need the same
 a save walks; reading the save walk, or an owner SAVE, cold LOAD and stock
 comparison in a town, would settle it. The fill does not depend on it.
 The callers and delivered SAVE graph of the alternate serializer
-`L2.01660`, and shop vtable slots 7 and 8, are unread. The callers of the
+`L2.01660` (EN slot 2 of the Pointer table `L2.02578`, R2-ENGINE-2757), and shop vtable slots 7 and 8, are unread. The callers of the
 session load `L2.00289` were not scanned; a call-target scan of each `.text`
 would settle whether a load route bypasses the load entry and so sends no
 0x3f (R2-ENGINE-411 bounds LOAD callers to the bodies read).
 The fill skips while the in-process shop still counts an open deal
 (shop+4 > 0); whether a load can start while a deal is open was not read.
+
+**Amended.** R2-ENGINE-2757: the alternate serializer `L2.01660` is the EN Pointer class Serialize (slot 2 of `L2.02578`), not a Shop serializer.
 
 **Evidence.** [EXP-2059](../experiments/EXP-2059-rom2-shop-stock/)
 
@@ -6127,7 +6129,7 @@ No save was newly opened. R2-SESSION-306's already-published rom2-gog-original-2
 |---|---|---|---|---|
 | R2-SESSION-416 | ROM2 `.a2c` section B is the client copy of the 2,560-byte kill-grade block at client +0x3f70: EN L2.07233 rewrites only B after each 0xb3 or 0xba receipt unless app +0x5d8 is 2; character creation zeroes it. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2170](../experiments/EXP-2170-rom2-creature-card/RESULTS.md) |
 | R2-SESSION-417 | Across ROM2 SAVE and LOAD the kill grades travel only as the SAV Player body's raw 2,560 bytes of +0x44, restored raw; no found SAV transfer touches the client copy +0x3f70 that the card reads. | Medium | ✔ promoted (amended, branch candidate) | [EXP-2170](../experiments/EXP-2170-rom2-creature-card/RESULTS.md) |
-| R2-SESSION-486 | EN ROM2 mission start R2.0026 with application mode not 3 sends client message 0x04 (sender L2.03115); its server arm calls join L2.02723, which sends the Player's 0xba when it has a hero; whether SAV LOAD runs R2.0026 is not read. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2200](../experiments/EXP-2200-rom2-creature-card/RESULTS.md) |
+| R2-SESSION-486 | EN ROM2 mission start R2.0026 with application mode not 3 sends client message 0x04 (sender L2.03115); its server arm calls join L2.02723, which sends the Player's 0xba when it has a hero; whether SAV LOAD runs R2.0026 is not read. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2200](../experiments/EXP-2200-rom2-creature-card/RESULTS.md) |
 
 ### R2-SESSION-416
 
@@ -6225,6 +6227,8 @@ creatures of one kind, SAVE, quit the program, start it again, LOAD that save an
 creature of that kind; Health and Mana on the card mean a 0xba followed LOAD.
 
 **Amends.** R2-SESSION-417: its Unknown is narrowed to the LOAD path's tie to the mission start.
+
+**Amended.** R2-ENGINE-2838 re-reads the sender, its one call site, the arm and the join call in EN and adds the order of the creator call before mission entry on the departure path; the argument at the four call sites and the sender population stand as read here.
 
 **Evidence.** [EXP-2200](../experiments/EXP-2200-rom2-creature-card/RESULTS.md), question 3.
 ## ROM2 server configuration: shipped `srv.cfg`, `[Maps]` times, GameSpeed, RepopDelay (EXP-2209)
@@ -6913,7 +6917,7 @@ whose available list holds a kind 2 id and compare the saved ids.
 | R2-SESSION-597 | ROM2 EN Hall rows: of adders L2.11410 (id, 1) and L2.11411 (id, 0) only L2.11410 is called, once at L2.11412 with id 1; appends L2.11413 and L2.11414 not censused for callers; array archive L2.11415 refills the rows. | Medium | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 4 |
 | R2-SESSION-598 | ROM2 EN client cells: kind 1 holds a spell panel slot; kind 2 holds word +6, byte +0xa and bytes at pointer +0xc of an object from the list at panel +0x84, stored by L2.08769 (class and panel unread); a LOAD or section C refills them. | Medium | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 5 |
 | R2-SESSION-599 | ROM2 EN Player +0x10 and +0x14 are 0 from the constructor; join L2.00197 stores its first two arguments there, message dwords +0xa and +0xe at the one call L2.04452. | Medium | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 6 |
-| R2-SESSION-600 | ROM2 EN automatic-casting byte +0x20: R2.0026 with +0x5d8 not 3 sends type 0x04, then [L2.01503]; no direct site in town routines L2.02974, L2.00860, L2.00266; their callees, new game, return to town unread, so town value Unknown. | Medium | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 3 |
+| R2-SESSION-600 | ROM2 EN automatic-casting byte +0x20: R2.0026 with +0x5d8 not 3 sends type 0x04, then [L2.01503]; no direct site in town routines L2.02974, L2.00860, L2.00266; their callees, new game, return to town unread, so town value Unknown. | Medium | ● active (amended, branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 3 |
 
 ### R2-SESSION-595
 
@@ -7107,6 +7111,8 @@ the byte were not searched; the receive arm's subtype test is not read. A town a
 **Builds on.** R2-ENGINE-361, R2-ENGINE-601, R2-ENGINE-613, R2-ENGINE-1403, R2-ENGINE-1894, R2-ENGINE-2027, R2-SESSION-150, R2-SESSION-152,
 R2-SESSION-153, R2-SESSION-163, R2-SESSION-164, R2-SESSION-486, R2-SESSION-596.
 
+**Amended.** R2-ENGINE-2838 re-reads the sender, its one call site, the arm and the join call in EN and adds the order of the creator call before mission entry on the departure path; the argument at the four call sites and the sender population stand as read in R2-SESSION-486.
+
 **Evidence.** [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 3.
 ## ROM2 second-game save: Outpost Serialize and LOAD words (EXP-2242)
 
@@ -7229,7 +7235,7 @@ Composition of R2-ENGINE-2567, R2-SESSION-035, R2-SESSION-384, R2-SESSION-597 an
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-664 | A ROM2 EN mission save holds no random state: no document field or tail record is read from the CRT state, LOAD reseeds it from `timeGetTime` at server creation, and no restore of the draw sequence is found in the paths read. | Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+| R2-SESSION-664 | A ROM2 EN mission save holds no random state: no document field or tail record is read from the CRT state, LOAD reseeds it from `timeGetTime` at server creation, and no restore of the draw sequence is found in the paths read. | Medium | ● active (amended) | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
 
 ### R2-SESSION-664
 
@@ -7246,6 +7252,8 @@ So after a load through the paths read, the draw sequence depends on the time of
 **Unknown.** The sources of the eleven head dwords and whether any is a draw. Run: EN original, save once, load the same file twice and issue the same first order, comparing an effect that draws a random number (a Summon cast, R2-ENGINE-790) in both loads.
 
 **Builds on.** R2-ENGINE-296, R2-ENGINE-411, R2-ENGINE-613, R2-ENGINE-790, R2-ENGINE-960, R2-ENGINE-2564, R2-ENGINE-2568, R2-SESSION-283, R2-SESSION-284, R2-SESSION-329.
+
+**Amended.** R2-ENGINE-2830 reads the srand caller EN `L2.11981` (RU `L2.11984`): a this-call routine whose srand argument is the return value of a helper `L2.12872(0)` (RU `L2.12886`), which R2-ENGINE-1246 reads as `time(0)`; the callers of the routine are not scanned.
 
 **Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 7; passes 16 to 20.
 ## ROM2 mission save with casters and the Hall document rows (EXP-2247)
