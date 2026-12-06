@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6084. Observation: 143. Static analysis: 5182. Mixed: 759.
+Claims labelled: 6097. Observation: 143. Static analysis: 5195. Mixed: 759.
 
 ## Ledger ai
 
@@ -2578,7 +2578,7 @@ Claims labelled: 6084. Observation: 143. Static analysis: 5182. Mixed: 759.
 | R2-ENGINE-2214 | static analysis | ● active |
 | R2-ENGINE-2190 | static analysis | ● active |
 | R2-ENGINE-2191 | static analysis | ● active |
-| R2-ENGINE-2192 | static analysis | ● active |
+| R2-ENGINE-2192 | static analysis | ● active (amended) |
 | R2-ENGINE-2193 | static analysis | ● active |
 | R2-ENGINE-2194 | static analysis | ● active |
 | R2-ENGINE-1920 | static analysis | ● active (amended, branch candidate) |
@@ -3511,7 +3511,7 @@ Claims labelled: 6084. Observation: 143. Static analysis: 5182. Mixed: 759.
 | R2-ENGINE-1159 | static analysis | ● active |
 | R2-ENGINE-1104 | static analysis | ● active |
 | R2-ENGINE-1105 | static analysis | ● active |
-| R2-ENGINE-1106 | static analysis | ● active |
+| R2-ENGINE-1106 | static analysis | ● active (amended) |
 | R2-ENGINE-1107 | static analysis | ● active |
 | R2-ENGINE-1108 | static analysis | ● active (amended) |
 | R2-ENGINE-1109 | static analysis | ● active |
@@ -4059,6 +4059,19 @@ Claims labelled: 6084. Observation: 143. Static analysis: 5182. Mixed: 759.
 | R2-ENGINE-2837 | static analysis | ● active |
 | R2-ENGINE-2838 | static analysis | ● active |
 | R2-ENGINE-2839 | static analysis | ● active |
+| R2-ENGINE-2870 | static analysis | ● active |
+| R2-ENGINE-2871 | static analysis | ● active |
+| R2-ENGINE-2872 | static analysis | ● active |
+| R2-ENGINE-2873 | static analysis | ● active |
+| R2-ENGINE-2874 | static analysis | ● active |
+| R2-ENGINE-2875 | static analysis | ● active |
+| R2-ENGINE-2876 | static analysis | ● active |
+| R2-ENGINE-2877 | static analysis | ● active |
+| R2-ENGINE-2878 | static analysis | ● active |
+| R2-ENGINE-2879 | static analysis | ● active |
+| R2-ENGINE-2880 | static analysis | ● active |
+| R2-ENGINE-2881 | static analysis | ● active |
+| R2-ENGINE-2882 | static analysis | ● active |
 
 ## Ledger rom2-session
 
