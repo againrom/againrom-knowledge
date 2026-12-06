@@ -267,7 +267,9 @@ release zeroes the route tail `mover+0x76`, so the member cycles until `mover+9`
 (`AI-1112`). The heal branch of a human participant's member with no group target under orders 3 and 5 stores pending
 8 with the target in `ord+0x28` and the spell in `ord+0x30` (`AI-1113`).
 
-The scroll setter `R0011` moves each member's parked Spell `actor+0x44` into `ord+0x30` and stores `+0x44` = 0 (SAV-1545). The kind-9 install copies `ord+0x3c`/`ord+0x3d` into `actor+0x60`/`+0x61`, which phase 0 passes to the admission (SAV-1546). The group pass reads `ord+0x10` at member states 8 and 0x11 and stands the member down when that actor's action word is 0x10 (AI-1146).
+The scroll setter `R0011` moves each member's parked Spell `actor+0x44` into `ord+0x30` and stores `+0x44` = 0 (SAV-1545). The kind-9 install copies `ord+0x3c`/`ord+0x3d` into `actor+0x60`/`+0x61`, which phase 0 passes to the admission (SAV-1546). The group pass reads `ord+0x10` at member states 8 and 0x11 and stands the member down when that actor's action word is 0x10 (AI-1146). The attack arm stores a member that the scorer `R0225` passes as state 3, or 0xc for the target or a zero matrix byte (AI-1161; Medium that no operand depends on the book). The nine callees that AI-862 lists as unread take no spell cell (AI-1162, Medium). The kept list of `R0393`, when empty, falls to the id-28 lookup (MAGIC-568). `mover+0x6c` has five stores of 1 and no reader found (Medium) (MOVE-250).
+
+A Control Spirit raise from a corpse whose health maximum is 0 or 1 leaves the Ghost at health 0, with no test in the instructions read up to the jump to `L05879` (the arm's tail is unread, Medium; MAGIC-570). A weapon-borne area release is centred on a copy of the victim's Position record and faces from the caster's cell toward it; the wrapper's point bytes 0 and 0 reach only a null victim (MAGIC-571).
 
 ## Load, list order and launcher facts
 

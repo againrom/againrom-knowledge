@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6001. Observation: 143. Static analysis: 5099. Mixed: 759.
+Claims labelled: 6013. Observation: 143. Static analysis: 5111. Mixed: 759.
 
 ## Ledger ai
 
@@ -626,6 +626,9 @@ Claims labelled: 6001. Observation: 143. Static analysis: 5099. Mixed: 759.
 | AI-1092 | static analysis | ● active |
 | AI-1093 | static analysis | ● active |
 | AI-1094 | static analysis | ● active |
+| AI-1161 | static analysis | ● active |
+| AI-1162 | static analysis | ● active |
+| AI-1163 | static analysis | ● active |
 | AI-1176 | static analysis | ● active |
 | AI-1177 | static analysis | ● active |
 | AI-1178 | static analysis | ● active |
@@ -1718,7 +1721,7 @@ Claims labelled: 6001. Observation: 143. Static analysis: 5099. Mixed: 759.
 | MAGIC-474 | static analysis | ● active |
 | MAGIC-475 | static analysis | ● active |
 | MAGIC-476 | static analysis | ● active (amended) |
-| MAGIC-481 | static analysis | ● active |
+| MAGIC-481 | static analysis | ● active (amended) |
 | MAGIC-482 | static analysis | ● active |
 | MAGIC-483 | static analysis | ● active |
 | MAGIC-484 | static analysis | ● active |
@@ -1739,6 +1742,13 @@ Claims labelled: 6001. Observation: 143. Static analysis: 5099. Mixed: 759.
 | MAGIC-463 | static analysis | ● active (amended) |
 | MAGIC-464 | static analysis | ● active |
 | MAGIC-465 | static analysis | ● active |
+| MAGIC-568 | static analysis | ● active |
+| MAGIC-569 | static analysis | ● active |
+| MAGIC-570 | static analysis | ● active |
+| MAGIC-571 | static analysis | ● active |
+| MAGIC-572 | static analysis | ● active |
+| MAGIC-573 | static analysis | ● active |
+| MAGIC-574 | static analysis | ● active |
 
 ## Ledger menu
 
@@ -2086,6 +2096,7 @@ Claims labelled: 6001. Observation: 143. Static analysis: 5099. Mixed: 759.
 | MOVE-242 | static analysis | ✔ promoted |
 | MOVE-243 | mixed | ✔ promoted |
 | MOVE-230 | static analysis | ● active |
+| MOVE-250 | static analysis | ● active |
 
 ## Ledger pal
 
@@ -6085,6 +6096,7 @@ Claims labelled: 6001. Observation: 143. Static analysis: 5099. Mixed: 759.
 | UNIT-168 | static analysis | ✔ promoted (branch candidate) |
 | UNIT-176 | static analysis | ● active |
 | UNIT-169 | static analysis | ✔ promoted (branch candidate) |
+| UNIT-191 | static analysis | ● active |
 | UNIT-196 | static analysis | ● active |
 | UNIT-197 | static analysis | ● active |
 

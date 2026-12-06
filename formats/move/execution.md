@@ -327,6 +327,10 @@ uncentred step before a new transit start resets the count; other order consumer
 A byte-scan census of the displacement finds no writer in an order or stop routine; its
 completeness is Medium. — MOVE-199
 
+`mover+0x6c` has five dword stores of 1 (the executor move arm, the kind-9 wrapper and three copies in the code after
+`R0042`), the constructor and the 180-byte serializer as bulk writers, and no reader in a linear census of the code
+section (Medium for the absence). — MOVE-250
+
 A diagonal step adds `trunc(0.707 v)` to each axis, truncated toward zero, for
 `ceil(256 / trunc(0.707 v))` calls; a straight one adds `v` for `ceil(256 / v)`. At v = 16 that
 is 24 calls of 11 against 16 calls of 16. In the diagonal octants both cell bytes change on the

@@ -244,6 +244,8 @@ Spellbook index zero is omitted in both directions. Each slot has its own
 reference operation; new Spell objects and aliases follow the intended graph.
 — SAV-DIARY-042, SAV-SPELL-044, SAV-SPELLBK-041, SAV-CONTSER-188
 
+A loaded Spell keeps the saved word at `+0x0c`, the mana cost the cast charges, with no refresh found (Medium: the book walk that rewrites `+09` after LOAD is not shown to leave `+0x0c` alone); a fresh Spell takes the table's column 1 low word. — MAGIC-574
+
 A Spell's stored `+09` range byte is restored by LOAD. In the EN LOADs
 measured (a hero with a Spell book, the `0x46` subtype-3 sender path), the
 book refresh at the first sub-tick rewrote it, so the stale byte did not reach

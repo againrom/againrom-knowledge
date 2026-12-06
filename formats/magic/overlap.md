@@ -67,7 +67,9 @@ continues its own counter after the area layer disappears
 
 A Fire Ball blast runs the conflict rule on its cells only when its inner DirectDamage has spread
 above 0; with spread 0 the Poison layer stays. Shipped Fire Ball has spread 6..26 at book power, so
-a book Fire Ball removes Poison, then Freezing, on each blast cell (`MAGIC-490`).
+a book Fire Ball removes Poison, then Freezing, on each blast cell (`MAGIC-490`). The same flag gates
+the call that ORs bit `0x10` into the two cell planes on every cell of the blast square, so a
+blast of spread 0 writes no such bit through either caller (`MAGIC-573`, `TERR-PASS-148`).
 
 Light laid on a cell holding Darkness, or Darkness on Light, removes both layers from that cell;
 with no opposite layer present nothing is removed, and no other layer is touched (`MAGIC-488`).

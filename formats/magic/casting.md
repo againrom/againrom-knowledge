@@ -19,6 +19,8 @@ a monster's live resistance does not change under a protection spell (Medium). �
 The x87 precision at the fill is not established; if it is PC53, 10 of the 909 book damage cells
 differ from exact arithmetic (Medium for the precision). — MAGIC-481
 
+The image requests 53-bit precision at startup (the dispatcher `R0803` calls `L03697`, whose chain loads the merged word at `L20151`). Read: the setter, three reloads of 0x27F, the merge helper, the chop pair and the `fninit` entry; four of the 20 merge-helper sites hold 64-bit with a restore site; 2 `fldenv`, 2 `frstor`, most other `fldcw` and 16 merge-helper sites are unread, so 53-bit at the fill is not established against the loader, a library or an unrestored exit (Medium). — MAGIC-572
+
 Runtime `Data.bin` column *i* is title *i+1* throughout.
 
 ## Spell definitions
@@ -300,6 +302,15 @@ A failed kind-8 gate calls the actor approach `R0042(actor, ord+0x28)`, which ca
 byte `ord+0x14`; a failed kind-9 gate calls the point approach `R0087(actor, ord+0x3c, ord+0x14)`, which stores
 `mover+0x6c` = 1, stores `mover+9` = 0xff when `mover+0x74` differs from the cell, and calls `R0178`. Only the
 actor path's bodies store `mover+0x7c` (Medium for the callees) (`MAGIC-538`).
+
+On the first distant approach pass a kind-8 order holds `ord+8` = 8, `ord+0x28` = the target and `ord+0x14` = `Spell+9`, and a
+kind-9 order holds `ord+8` = 9, `ord+0x3c` = the cell and `ord+0x14` = `Spell+9`; the mover words each path stores, by
+empty or found route, are in `MAGIC-569`. The five callees of the approach are read, and a refused route ends a cast state in
+`ord+8` = 0 and the order replacement `R0004` (`AI-1163`). Five dword stores of 1 write `mover+0x6c`; no reader found (Medium)
+(`MOVE-250`). The attack arm guards each member with the scorer `R0225`, which reads no book or weapon-spell operand
+(`AI-1161`; Medium that no operand depends on the book). In the Mind-gated walk of `R0393`, an empty kept list falls to the id-28 lookup: a book that holds id 28
+casts it, any other returns 0 (`MAGIC-568`). None of the nine callees of the computer cast chain that `AI-862` lists as
+unread counts units on a cell (`AI-1162`, Medium).
 
 ## AI cast selection
 

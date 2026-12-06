@@ -28,6 +28,8 @@ derive routine. Later combat and Building operations use their own class
 gates, while presentation consumes separate drawable state.
 — UNIT-STREAM-001, UNIT-EQUIP-005, UNIT-SPELL-007
 
+A `-1` cell skips its slot's store and the stream still advances; slots 0..37 are streamed, the builder reads slots 37 and 48..53 beyond them, and a unit built from the `Ghost` row therefore gets no item array and no spell and leaves every offset no slot writes to the constructor and to the builder tail (`R0840`, virtual slot `+0x54`, `R0471`, `R0181`), which are unread (Medium). — UNIT-191
+
 ## Reference map
 
 | Reference | Contents |

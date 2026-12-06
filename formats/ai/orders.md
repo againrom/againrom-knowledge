@@ -68,6 +68,17 @@ mission-end discard, the group-conversion script, or `R2284`. `R2284` deletes ev
 a list without a count test, and the Group destructor deletes the members still in it. The reap
 and every count-tested Group deletion leave a living member in place. — AI-1111
 
+The attack arm `R0006` guards each member with the scorer `R0225` (`cmp eax, 0xffffff` at `L02052`); the scorer
+reads positions, reach bytes, domains, word `+0x88`, flag `+0x144` and one matrix byte, and no book or weapon spell, so a
+member is stored as state 3, or as state 0xc when it is the target or the matrix byte is 0, whatever its book
+(High for the 116 instructions; Medium that no operand depends on the book). — AI-1161
+
+The cast approach callees `R0053`, `R0055`, `R0039`, `R0040` and `R0056` are read; from a cell centre a
+distant pass reaches the search and, on a found route, the planner, and a refused route ends a cast state in `ord+8` = 0 and
+`R0004`. — AI-1163 The first-pass order and mover values are in `MAGIC-569`; the nine callees of the computer cast chain
+that `AI-862` lists as unread count no units on a cell (Medium). — AI-1162 An empty kept list in `R0393` falls to the
+id-28 lookup. — MAGIC-568 `mover+0x6c` has five dword stores of 1 and no reader found (Medium). — MOVE-250
+
 **Nine of the fourteen live arms have the dispatcher as their only caller in the image** —
 `0x14`, `0x19`, `0x1a`, `0x1b`, `0x1d`, `0x1e`, `0x1f`, `0x21`, `0x24` — while the map's script
 reaches `R0108`, `R0157` and `R0125` directly and **never enters the
@@ -872,6 +883,8 @@ A mage's weapon cast ordered at a Building spends no mana and is applied through
 The scroll setter `R0011` moves each member's parked Spell `actor+0x44` into `ord+0x30` and stores `+0x44` = 0 (SAV-1545). The kind-9 install copies `ord+0x3c`/`ord+0x3d` into `actor+0x60`/`+0x61`, which phase 0 passes to the admission (SAV-1546). The group pass reads `ord+0x10` at member states 8 and 0x11, stands the member down when that actor's action word is 0x10 and passes it to `R0139`; on one path it rewrites `ord+0x68` with `ord+8` = 0xf (AI-1146). The routines `R0054` and `R0043` write mover `+0x06`, `+0x70`, `+0x9c`, `+0x94` and `+0x96`, and the step-entry and claim routines copy Position bytes into mover `+0x72` and `+0x82..+0x89` (MOVE-240, MOVE-241).
 
 A saved route list is consumed by the step routines of the dynamic list: the first node is popped only when the unit stands on its cell centre, and no distance test exists in those four routines (SAV-1577; Medium: the search driver and the route as a whole were not read for a far first cell).
+
+A Control Spirit raise from a corpse whose health maximum is 0 or 1 leaves the Ghost at health 0, with no test in the instructions read up to the jump to `L05879` (the arm's tail is unread, Medium; MAGIC-570). A weapon-borne area release is centred on a copy of the victim's Position record and faces from the caster's cell toward it; the wrapper's point bytes 0 and 0 reach only a null victim (MAGIC-571). The image requests 53-bit x87 precision at startup; the setter, three reloads of 0x27F, the merge helper, the chop pair and the `fninit` entry are read; four of the 20 merge-helper sites hold 64-bit with a restore site; 2 `fldenv`, 2 `frstor`, most other `fldcw` and 16 merge-helper sites are unread (Medium; MAGIC-572).
 
 ## Load, list order and launcher facts
 

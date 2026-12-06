@@ -11956,6 +11956,91 @@ Composed from published claims; no window of this experiment.
 **Unknown.** Settle with the original: a mission with a computer-owned Dragon in combat; in one session tick log the entries of `R0076`, `R0009` (with nesting depth), `R0393`, `R0193`, `R0016`, `R0268` and `R0003` in order, with the counter value.
 
 **Amends.** None. **Extends.** `AI-554`, `MAGIC-430` (the nesting of the re-entry), `MAGIC-428`, `MAGIC-AI-012`, `AI-371`, `AI-1048`.
+## EXP-0680 Q1 claims
+
+Evidence is a static read of the EN `rom.exe` (the RU image has the same SHA-256, `evidence/images.tsv`) in the windows of EXP-0680 pass N1 (`evidence/n1/listings/`), with published bodies cited at their grades.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1161 | The attack arm R0006 guards each member with R0225 (cmp 0xffffff at L02052, je L02053); the scorer reads no book or weapon-spell operand, so a healer gets state 3 unless it is the target or the matrix vetoes (0xc). | High / Medium | ● active | [EXP-0680](../experiments/EXP-0680-rom1-ai-magic-reads/) |
+
+### AI-1161
+
+Listings `evidence/n1/listings/w-R0006.txt` (`R0006..L20000`, 150 instructions, to `ret 8` at `L20001`) and `w-R0225.txt` (`R0225..L20002`, 116 instructions, to `ret 8` at `L20003` and `L20004`). Older reads: `AI-CMD-054`, `AI-1018`, `AI-1111` (the arm), `AI-560` (the scorer whole), `AI-PREF-070` (the matrix rows), `AI-391`, `AI-FLIER-073`.
+
+- Group order. Before the member loop the arm stores byte `[group AI +0x20]` = 0 (`L00646`, the AI block is read from `[group+0x3c]` at `L20005`), so the members are walked under group order 0. The loop reads the member list through `[group+0xc]` and `[group+4]` (`L20006..L20007`, `L20008..L20009`).
+- The guard. For each member the arm pushes the target (`L20010`) then the member (`L20011`) and calls the scorer (`L02054`). `cmp eax, 0xffffff` at `L02052`, `je L12479` at `L02053`.
+- Scorer operands. The member is the first stack argument (`L20012` loads it into `ebp`), the target the second (`L20013`, `edi`). It reads both positions through `R0019` (`L20014`, `L20015`), the edge distance `R0167` (`L20016`), the target's virtual `+0x20` (`L00814`), byte `+0x12c` of the target (`L20017`) and of the member (`L02068`), the matrix byte at `ebx+0xb94` (`L00784` for member reach above 1, `L02049` otherwise, with the member's virtual `+0x20` at `L00815`), the heading `R0051` against the first byte of `[member+0x154]` through `R0115` (`L14176..L20018`), the member's virtual `+0x1c` and word `+0x88` (`L00818..L20019`, `L00819..L20020`) and the target's flag `+0x144` bit `0x100000` (`L00788`). No operand is `actor+0x140` (the book), an order slot `+0x78..+0x83` or a weapon spell. The only route from the book or the weapon to the scorer is the reach byte `+0x12c`, which the constructor and the weapon equip set (`MAGIC-409`, `HERO-REACH-025`), not the book.
+- Veto. The matrix byte 0 is the only source of `0xffffff` (`L02050` `sub eax, 0`, `L02051` `je L00781`, `L20021` `mov eax, 0xffffff`). With member reach above 1 the byte is `M[0][target domain]` (`L00784`), row `2 1 2 4` with no zero (`AI-PREF-070`). With member reach 1 it is `M[member domain][target domain]`, which holds a zero for a domain-1 or domain-2 member against a domain-3 target (`AI-FLIER-073`).
+- Branch and states. Not vetoed and member not the target (`cmp esi, ebp` at `L18763`, `jne L20022` at `L18764`): the arm calls `R0007` (`L20022`), stores `ord+0x50` = 0 (`L20023`), `actor+0x50` = 3 (`L00014`), `ord+0x0c` = target (`L00015`), `ord+0x14` = `actor+0x12c` (`L20024`) and `ord+8` = 0 (`L00016`). Member equal to the target: `R0007` twice, `ord+0x50` = 0 and a jump to `L20025`, which stores `ord+0x50` = 0, `actor+0x50` = 0xc (`L00647`), `ord+0` = the word `R0019` returns for the member's position (`L20026..L20027`) and `ord+8` = 0 (`L00648`). Vetoed (`je` taken): the arm runs `R0007`, `ord+0x50` = 0, copies mover byte 0 to byte 1 when they differ (`L20028..L20029`), may call `R0045` when the mover word `+0x80` is set and differs from the member's cell (`L20030..L20031`), stores `ord+0x14` = `actor+0x12c`, `ord+0x60` = 0, `mover+0x7c` = 0 and `actor+0x54` = 0 (`L20032..L20033`) and falls into the same state-0xc stores.
+- Healer. A member whose book holds no damaging spell and a restorative spell, with no weapon spell, differs from any other member of the same reach, domain and position in none of these operands. Its state after the arm is 3 (target another unit, no veto) or 0xc (target itself, or veto). The later behaviour of state 3 is `AI-1111`'s arm 3 and the engage routine, read in `MAGIC-568`.
+
+**Confidence.** High for the instructions, operands, compares and jumps cited (whole windows). Medium that no operand depends on the book: the virtual slots `+0x1c` and `+0x20` of the member and target classes were not read in this experiment (read by `AI-557` and `MOVE-DOM-024`), and the reach byte is a constructor and equip product (`MAGIC-409`) whose later writers are not enumerated here. The callees `R0051`, `R0115` and `R0019` of the scorer are unread in this experiment, so the Medium also covers any dependence of their results on the book.
+
+**Unknown.** The reach byte and domain of a particular healer. Settle with the original: order a hero with a Staff and one with no weapon to attack a flier and a ground unit, record `actor+0x50`, `ord+0x0c` and `ord+0x14` after the order tick.
+
+**Amends.** None. **Extends.** `AI-CMD-054` (its Medium on what the scorer computes: the operand list above), `AI-1018`, `AI-1111`, `AI-560`, `AI-PREF-070`, `AI-FLIER-073`.
+
+## EXP-0680 Q2 claims
+
+Evidence is a static read of the EN `rom.exe` (the RU image has the same SHA-256, `evidence/images.tsv`) in the windows of EXP-0680 passes N1, N2 and N4, with published bodies cited at their grades.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1162 | None of AI-862's nine unread callees takes a spell cell or counts units on a cell; all nine are read; R0134 and the tail of R0394 are not read here (read by AI-786, AI-983, AI-LOS-090); the chain stays Medium. | High / Medium | ● active | [EXP-0680](../experiments/EXP-0680-rom1-ai-magic-reads/) |
+
+### AI-1162
+
+Listings `evidence/n1/listings/w-R0144.txt`, `w-R0299.txt`, `w-R0300.txt`, `w-R0167.txt`, `w-R0027.txt`, `w-R0028.txt`, `w-R0029.txt`, `w-R0394.txt`, `w-R0022.txt`; `evidence/n2/listings/w-518160b.txt`, `w-5181d0b.txt`, `w-R0114.txt`, `w-R2213.txt`; `evidence/n4/listings/w-518160c.txt`, `w-L08089.txt`, `w-R1334.txt`, `w-R0251.txt`, `w-R0145.txt`, `w-R0135.txt`; call tables `evidence/n1/calls.tsv`, `evidence/n2/calls.tsv`, `evidence/n4/calls.tsv`. Starting claim: `AI-862`; related reads `AI-391`, `AI-560`, `AI-784`, `AI-788`, `AI-340`, `AI-786` (reads `R0394` whole, High / Medium), `AI-785`, `AI-962`, `AI-966`, `AI-983`, `AI-LOS-090` (read `R0134` as the sight march, High / Medium), `AI-828`, `AI-SIGHT-006`.
+
+Per callee (instruction counts from `windows.tsv` of each pass):
+
+| callee | instructions | what the body does | cells or units counted |
+|---|---|---|---|
+| `R0144` | 50, to `ret 8` at `L20034` | calls the actor's virtual `+0x1c` for a footprint size (`L20035`), walks size by size cells from a cell word and tests each cell's byte in the plane at `this+0x20000` against the mover byte `+5` (`L20036`, `test byte [ebp+esi+0x20000], cl`); returns 0 on the first hit, else 1 | no count; a blocking test |
+| `R0299`, `R0300` | 2 each | return the byte at `[ecx]` and `[ecx+1]` | none |
+| `R0167` | 26, to `ret 8` | `max(|dx|, |dy|)` over the low byte and the second byte of each of its two argument words (absolute differences by `cdq`, `xor`, `sub`, then `cmp cl, al` / `jbe` at `L20037`, `L20038`) | none |
+| `R0027` | 8 | returns `this` | none |
+| `R0028` | 19 over `w-518160b` and `w-518160c` (`L20039..L20040`, `ret 4`) | stores its argument at `this+0`, calls `L08089` and stores the result at `this+4`; `L08089` (9 instructions) returns `[this+4]` | none |
+| `R0029` | 18, to `ret` at `L20041` | when `[this+4]` is nonzero calls `R1334(this+4)` and returns its result, else 0; `R1334` (16 instructions, `ret 4`) advances the cursor stored at its argument to the next node (`L20042..L20043`) and returns word `+8` of the node it left (`L20044`) | none |
+| `R0394` | 206, to its range end `L20045` | the defensive spell chooser: the damaged-self branch (`L17518..L17519`), an ally drawn by `rand * [list+0x10] / [this]` from the list passed as the second argument (`L20046..L20047`), same-owner test (`L20048..L17523`), the book walk with the `+0x0a` nonzero test (`L20049`) and the pick (`L17533`); it ends in calls of `R0018` (`L17519`, `L17525`, `L17534`) | the list length `[list+0x10]` is a count of members of a list built by the caller; no cell |
+| `R0022` | 215, to `ret 4` at `L20050` | standing acquisition: calls `R0114(victim)`, walks the candidate list at `[manager+0xba4]` with count `[manager+0xbb4]` (`L20051..L20052`), takes the distance `R0036(actor, candidate)` (`L00224`), orders state 6 or 0xb, calls `R0113` or `R0015` (`L01753`, `L00077`) | distances from the actor to a candidate; no spell cell |
+
+- The helper chain. `R0114` (202 instructions, to `ret 4` at `L20053`) is the first callee of `R0022` and not one of the nine. It calls `R0145`, `R0019`, `R0135`, `R1355`, `R0032`, `R0021`, `R0251`, `R0028`, `R1334`, `R1133` and `R0032` again (`evidence/n2/calls.tsv`). `R0145` clears `0x4000` dwords at `this+0x2a008` (`L20054..L00917`, `rep stosd`). `R0135` forwards its two arguments to `R0134` (`L20055`), which was not read. `R0251` (35 instructions) empties a list through `R2249` and `R1355`.
+- Spell cell. No call in any of these bodies is passed a spell cell or a spell area: the six windows of `AI-862` pass the actor's own cell block and a radius byte (`AI-862`), and the nine callees take an actor, a victim, a list or a position word.
+- Hence no instruction of the nine callees counts units on spell cells before a target cell is chosen. The population is the nine windows above and the helpers named; the callee `R0134`, the bodies of `R1133`, `R0021` and `R1355` as called from `R0114`, and the tail of `R0394` past `L20045` are outside it.
+
+**Confidence.** High for the instructions of the windows read. Medium for the chain: `R0134` and the tail of `R0394` are not read in this experiment (`AI-786` reads `R0394` whole, `AI-983` and `AI-LOS-090` read `R0134` as the sight march, each High / Medium), `R0028` and `R0029` end in helpers read here only to their returns, and a count could sit behind a virtual call (`R0022` has two, `L01747` and `L01748`, read by `AI-391` as the flier cost). The static read does not settle the alternative of a count the run would show.
+
+**Unknown.** Settle with the original: `rom.exe` EN, a computer mage with Fire Ball against one enemy and against a group with an own unit beside the victim; compare the cast target cell (`ord+0x3c` or the spell's landing) in both.
+
+**Amends.** None. **Extends.** `AI-862` (its nine unread callees are read), `AI-391`, `AI-560`, `AI-784`, `AI-788`, `AI-340`, `AI-786`, `AI-785`, `AI-962`, `AI-966`, `AI-983`, `AI-828`, `AI-LOS-090`, `AI-SIGHT-006`.
+
+## EXP-0680 Q3 claims
+
+Evidence is a static read of the EN `rom.exe` (the RU image has the same SHA-256, `evidence/images.tsv`) in the windows of EXP-0680 passes N5 and N6 (`evidence/n5`, `evidence/n6`), with published bodies cited at their grades.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1163 | The five callees of the cast approach are read in windows; a distant pass from a cell centre reaches R0053 and, on a found route, R0055, not R0039 or R0056; a refused route ends a cast state in ord+8 = 0 and R0004. | High / Medium | ● active | [EXP-0680](../experiments/EXP-0680-rom1-ai-magic-reads/) |
+
+### AI-1163
+
+Listings `evidence/n5/listings/w-R0053-0.txt` to `w-R0053-4.txt` (chained windows over `R0053..L20056`, 256, 256, 256, 256 and 170 instructions; the routine is 4564 bytes by the registry entry, a finding aid only), `w-R0055.txt` (131 instructions to `ret 8` at `L20057`), `w-R0039.txt` (187 instructions to `ret 4`), `w-R0040.txt` (10 instructions), `w-R0056.txt` (84 instructions to `ret 8`), `w-R0043.txt`, `w-R0178.txt` with `evidence/n6/listings/w-548f70b.txt`, `evidence/n6/listings/w-L14991.txt` (`L14991..L14753`, 100 instructions to `ret 4` at `L14754`); for the epilogue lines `L00010..L00112` of the refused-route paragraph, `evidence/n5/listings/w-L20058-0.txt` and `w-L20058-1.txt`. Calls: `evidence/n5/calls.tsv`, `evidence/n6/calls.tsv`. Older reads: `MAGIC-538`, `AI-1091`, `AI-509`, `AI-511`, `AI-350`, `AI-414`, `AI-415`, `MOVE-199`, `AI-543`, `AI-885`, `MOVE-182`, `MOVE-241`, `AI-1049`, `MOVE-SEARCH-001`, `MOVE-TURN-044`, `MOVE-STEP-040`.
+
+- `R0040` (the actor's position block in `ecx`): returns 1 when bytes `+4` and `+5` are both `0x80` (`L20059..L20060`), else 0. `R0042` and `R0087` call it after the walk (`L06966`, `L20061`) and store progress 3 and `ord+0x15` = 0 only on a zero result (`test eax, eax` / `jne` at `L20062`, `L20063`; `L20064`, `L20065`); at a centre they skip the store and store `actor+0x54` = 1 on both paths (`L06119`, `L06120`).
+- `R0039` (step): called by the walks only when the position bytes are not both `0x80` (`L01890..L06114`, `L06897..L02035`). From a centre the first pass does not enter it. Its stores (`w-R0039.txt`) are position-related words `+0x72`, `+0xa6`, `+0xa8`, `+0xaa`, `+0xac`, `+0x80`, `+0x76` (`L14902`) and byte `[x]` (`L20066`), and the clears of the actor dwords `+0x17c..+0x18c` (`L14996..L00157`); it calls `R0047`, `R0048`, `R0049`, `R0050`, `R0044` and `R0059` (unread).
+- `R0056` (turn): called in `R0043` only inside the stop guard at or below the reach (`L00754`, after the guard `ja L06116` falls through at `L00583`) and in `R0178` at `L01933` (reach test) and `L01934`; neither runs on a distant first pass of kind 8. Its stores are record bytes `+0x9d`, `+0xa4`, `+0xa0` and the first pair byte (`L18277..L01980`); it calls `R0249` (`L06893`).
+- `R0053` (search): called by `R0043` at `L01894` for the full branch (the one-node rebuild `R0052` otherwise) and by `R0178` at `L06802`; `R0055` also calls it (`L01908`). The seventh stack argument selects the list clear: nonzero clears the actor's node list `+0x160..+0x170` (`L20067..L01947`), and `R0043` passes the target pointer (`L20068`, `L20069`) where `R0178` passes 0 (`L20070`). Equal start and goal cells jump to `L01951` (`L20071..L01950`). The routine decodes 1194 instructions in five windows. Its direct stores matching the displacement set of the walk (`+0x6c`, `+0x74`, `+0x76`, `+0x78`, `+0x7c`, `+0x8a`, `+0x8c`, `+0x90`, `+0x98`, `+9`) are the five node-list stores at `L01946..L01947` and none to the mover (`evidence/n5/listings`, filter on the displacement set).
+- `R0055(actor, flag)` (route planning, 131 instructions): called at `L01901` (`R0043`, when the actor's dynamic list `+0x184` is empty or `mover+0x78` exceeds `ctx+0x585c0` and mover bytes 0 and 1 are equal, `L20072..L01904`) and at `L01717` (`R0178`, after the dynamic-list block when its flag byte is 0, `L16408`); it calls `R0053` (`L01908`), stores `mover+0x98` = 1 (`L00162`), and rebuilds or releases the node list (`L20073..L01911`). Both calls follow a search that returned a route (R1 of `MAGIC-569`); the constructor stores one draw to mover bytes 0 and 1 (`MOVE-119`), so the equality holds until a turn changes byte 0.
+- Refused route. The epilogue `L00010` loads the mover and tests `mover+0x98` (`cmp [eax+0x98], ebx` / `je L00614`, `L14272`, `L00613`); nonzero stores 0 there (`L05750`) and branches on `actor+0x50`: state 1 runs `R0007` three times, stores `ord+0x50` = 0, `actor+0x50` = 0xc, `ord+0` = the position word and `ord+8` = 0 (`L20074..L00112`); state 0xa stores `ord+4` = 1 and `ord+8` = 0 and reselects the cell (`L20075..L20076`); state 0x17 stores `ord+9` = 0xff (`L20077`); every other state, including 3, 8 and the cast states, stores `ord+8` = 0 and calls `R0004(actor)` (`L00114`, `L00011`). The parent state after a failed approach search for a cast is therefore unchanged in `actor+0x50`, with the pending kind cleared and the order replaced by `R0004` (`AI-511`, not re-read here).
+
+**Confidence.** High for the listed instructions, compares and call sites. Medium for which branch a pass takes: the `ctx+0x585bc`, `+0x585c0`, `+0x585c4` and `+0x585c8` words (`AI-1091`) and the node counts are not observed, and the bodies under `R0048`, `R0049`, `R0050`, `R0047`, `R0249`, `R0044`, `R0059` and `R0004` were not read here.
+
+**Unknown.** Settle with the original: as `MAGIC-538`, recording per sub-tick the mover words `+0x6c`, `+0x74`, `+0x7c`, `+0x98`, `+9`, `+0x90` and `actor+0x50` after a refused route.
+
+**Amends.** None. **Extends.** `MAGIC-538` (its five unread callees), `AI-1091`, `AI-509`, `AI-511`, `AI-350`, `AI-543`, `AI-885`, `MOVE-182`, `MOVE-241`, `AI-1049`, `MOVE-SEARCH-001`, `MOVE-TURN-044`, `MOVE-STEP-040`.
+
 ## World list membership on load and on drop
 
 | ID | Claim | Confidence | Status | Evidence |

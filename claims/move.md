@@ -2617,3 +2617,37 @@ Committed listing `EXP-0494` `disasm-pickerB-R0435.txt` (`R0435`..`L19356`). No 
 **Unknown.** Settle with the original: in a running session break at `R0435` during a pursuit of a moving victim and record the x87 control word, both actors' Position bytes and footprint, the single at `[esp+0x20]` and the intercept returned at `L19378`.
 
 **Amends.** `MOVE-098`: its Unknown on the control word is bounded by the image census; the word stays Unknown. **Extends.** `MOVE-098`, `MOVE-087`, `MOVE-097`, `FAME-027`, `AI-373`.
+## EXP-0680 Q3 claims
+
+Evidence is a static read of the EN `rom.exe` (the RU image has the same SHA-256, `evidence/images.tsv`) in the census and windows of EXP-0680 passes N6, N7, N8 and N9 (`evidence/n6` to `evidence/n9`), with published bodies cited at their grades.
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-250 | mover+0x6c has five dword stores of 1, bulk writers (constructor, 0xb4-byte serializer) and no class-A reader in a census of 554587 decoded instructions; 318 of the 351 class-B loads lie outside the two classified ranges. | High / Medium | ● active | [EXP-0680](../experiments/EXP-0680-rom1-ai-magic-reads/) |
+
+### MOVE-250
+
+Instrument: `probe.py --movertrack`, a linear decode of the code section (`.text` `L08454`, size `0x195720`; 554587 decoded instructions on both N6 and N9, the count `AI-1111` reports for the same section), every memory operand with a base register and displacement `0x6c`, classed A when its base register was last written by a load of a `[x+0x154]` operand in the same linear run (the actor-to-mover load) and B otherwise (`evidence/n6/movertrack.tsv`: 5 rows of class A, 510 of class B). The overlapping starts `0x69`, `0x6a`, `0x6b`, `0x6d`, `0x6e`, `0x6f` were swept separately (`evidence/n9/movertrack.tsv`, 13 rows, all class B). Windows `evidence/n7/listings/w-L07145.txt`, `evidence/n8/listings/w-L13263-0.txt`, `w-L13263-1.txt`, `w-R0154.txt`, `evidence/n5/listings/w-R0087.txt`; the entry table `evidence/n7/entries.tsv`.
+
+- Writers, class A (dword stores, width 4, value 1):
+
+| site | instruction | value source | routine (nearest rel32 call target below) |
+|---|---|---|---|
+| `L20248` | `mov dword ptr [ecx + 0x6c], ebx` | `ebx` = 1 (`L20249`) | executor row 1, inside `R0016` (`R0016`) |
+| `L19330` | `mov dword ptr [eax + 0x6c], 1` | immediate | `R0087` |
+| `L20250` | `mov dword ptr [ecx + 0x6c], 1` | immediate | code after `R0042` (`R0042`, 0x152 below) |
+| `L20251` | `mov dword ptr [edx + 0x6c], ebx` | `ebx` = 1 (`L20252`) | the same code (`R0042`, 0x484 below) |
+| `L20253` | `mov dword ptr [ecx + 0x6c], ebx` | `ebx` = 1 (`L20254`) | the same code (`R0042`, 0x671 below) |
+
+  The last three each load the mover from `[esi+0x154]` (`L20255`, `L14790`, `L20256`), compare `mover+0x74` with the cell word, store `mover+9` = 0xff on a difference (`L14685`, `L14686`, `L14687`) and call `R0178(actor, cell, reach)` (`L14756`, `L14757`, `L14758`). They have the shape of executor row 1's move arm (`L20248`) and of the kind-9 wrapper (`L19330`); they lie in code at `L14788`, `L14790` and `L14792` whose entry is not a rel32 call target. Their routine entry and callers are not read.
+- Class B in the AI zone. The class-B dword store at `L14831` (`mov dword ptr [eax + 0x6c], 1`) has `eax` = the order block: the instruction before it compares `[eax+0x50]` (`L00455`) and the arm reloads `[esi+0x158]` (`L16315`), so it is `ord+0x6c`, not a mover field (`w-R0154.txt`, group order 4 move arm, `AI-MOVE-023`). The other class-B dword rows in `L15031..L13260` are stack locals (`[esp+0x6c]` at `L20257`, `L20258`, `L20259`, `L20260`, `L20261`, `L20262`, `L20263`, `L20264`, `L20265`, `L06837`), a vtable call (`L20266`) and loads and stores through `eax` in `L20267..L20268`. Byte-width class-B rows at `L12853..L18322` are read as the actor countdown `actor+0x6c` (`MAGIC-540`); the dword rows at `L20269..L20270` lie near the Shop constructor `R0490` (`UNIT-154`) and were not read. None of these was identified as a mover access; the 0055b rows were not read.
+- Bulk writers. The mover constructor `R0206` zeroes `0x2d` dwords (`MOVE-199`), which includes `+0x6c`, and the serializer `R1348` transfers `0xb4` bytes in both directions through the archive (`SAV-1406`, `SAV-TURNLOAD-822`); neither encodes the displacement. The post-load repair `L08765` rewrites only `+0x7c` (`SAV-1406`).
+- Class-B load count. `evidence/n6/class-b-loads.tsv` (generator `regen.sh`, stage `derived3`, from `evidence/n6/movertrack.tsv`): 351 class-B loads, 33 inside `L15031..L15278` or `L12853..L20270` and 318 outside. The 318 were not classified.
+- Readers. No class-A row is a load, and the class-B rows listed above hold no mover load by the base checked. The neighbouring starts `0x69`, `0x6a`, `0x6b`, `0x6d`, `0x6e`, `0x6f` give 13 class-B rows (items, a building, a CRT string form and stack locals) and no class-A row. By this instrument no class-A reader of `mover+0x6c` was found (Medium: the 318 class-B loads outside the classified ranges were not classified).
+- Width. All five writers store a dword; no byte or word store overlaps `+0x6c..+0x6f` in the census.
+
+**Confidence.** High for the five stores (instruction text, listed windows), the width and the absence of class-A loads in the 554587 instructions decoded. Medium for the absence of any reader: a mover method that receives the mover as `ecx` and reads `[ecx+0x6c]` is class B and could sit among the 510 class-B rows, of which only those in `L15031..L13260` and `L12853..L20270` were classified; `rep movs` copies of the mover, register-form displacement arithmetic and indirect calls are outside the instrument.
+
+**Unknown.** Settle with the original: break on writes to `[mover+0x6c]` while a unit moves and casts; or save a moving unit and compare the saved block's dword at `+0x6c` with the value in the same unit after LOAD.
+
+**Amends.** None. **Extends.** `MAGIC-538` (the stores of the four bodies; this adds the three stores of the code after `R0042` and the census), `AI-509`, `AI-776`, `MOVE-199`, `SAV-1406`.
