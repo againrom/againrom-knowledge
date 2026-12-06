@@ -47058,6 +47058,17 @@ R2-ENGINE-2178 is not re-read here.
 | R2-ENGINE-2673 | ROM2 EN hero strip: back InvFrame.bmp under all cells, empty cells unpainted by the cell loop of L2.00845; item cell backinv.bmp when L2.03935 is 1, else backinvg; money cell backinv.bmp plus money\money.16a. | High / Medium | ● active | [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) |
 | R2-ENGINE-2674 | ROM2 EN generic shop (center 1) category c shows shopanim/0(4-c) frames 1..9 then 4..9 in a loop, one step per 100 ms update; leaving it shows frame 10 until the next update, then the layer is freed. | High / Medium | ● active | [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) |
 | R2-ENGINE-2675 | ROM2 EN bit-8 setters and the shop: no shop child holds L2.07528; L2.01100 and the modal push L2.03080 have no direct caller in the shop code; L2.07529 is unplaced. | High / Medium / Unknown | ● active | [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) |
+| R2-ENGINE-2710 | ROM2 EN L2.12655 (registry label "DirectPlay message handler"; no read instruction names DirectPlay; ret 0xc) calls imported Sleep once, Sleep(10) at L2.12656, in a retry loop on the result 0x8877010e of a slot call. | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
+| R2-ENGINE-2711 | ROM2 EN L2.12657 (text edit keydown): admission by slot 0x20 with 4 and 1 and a parent, timeGetTime to +0x78, six key arms, the Backspace arm's own instructions store nothing at +0x68/+0x6c (callees unread), parent message 0x46e. | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
+| R2-ENGINE-2712 | ROM2 EN L2.12658 builds eight menu rows through L2.12659 with the messages 0x41a, 0x418 or 0x43c, 0x41b, 0x422, 0x420, 0x41c, 0x446; the rows with control ids 2 and 7 are exclusive on mode +0x5d8 == 2. | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
+| R2-ENGINE-2713 | ROM2 EN L2.12660 appends five child objects in the order edit-sized, two 0x78 objects with texts 0x2e and 0x2f, two 0x6c objects with texts 0x30 and 0x31; ids 0x989685, 0x989681, 0x989682, 0x989683, 0x989684. | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
+| R2-ENGINE-2714 | ROM2 EN L2.12661 builds two buttons 0x445 and 0x446, a list with text 0x38 and one more control; a box value starts at 1; either of two command-line switches stores 0 at [L2.00805]+0x1a8, and the value is 0 only when that field is nonzero. | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
+| R2-ENGINE-2715 | ROM2 EN resize bodies L2.12662 (0xb8 records), L2.12663, L2.12664 (dwords): growth step count/8 clamped 4..0x400, capacity the larger of count and capacity+step; the dword pair is equal after masking, L2.12662 differs. | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
+| R2-ENGINE-2716 | ROM2 EN L2.12665: disconnect and curse arms; curse stores 0 at +0x130 and 10, 10, 10, 1 at +0x84, +0x88, +0x86, +0x8a, then calls vt+0x58 (High for the stores, Medium for which text selects each arm: L2.00997, L2.12666 unread). | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
+| R2-ENGINE-2717 | ROM2 EN L2.12667 scans a collection downwards, returns 0x0f without a match; L2.12668 cuts text at the first 0x7b and next 0x7d or the end into head and tail (Medium for the cut positions: L2.12669, L2.12670, L2.12671 unread). | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
+| R2-ENGINE-2718 | ROM2 EN L2.12672 (buffer receive) appends its buffer to the list at this+0x264 through L2.12673 between EnterCriticalSection and LeaveCriticalSection of this+0x280 and returns 1. | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
+| R2-ENGINE-2719 | ROM2 EN armor equip L2.12674 and shield equip L2.12675: error strings "Illegal armor" and "Invalid shield", slots actor+0x208+4*n and actor+0x78, block added to actor+0xfe and +0xbe, word item+0x4a added to +0x8e. | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
+| R2-ENGINE-2720 | ROM2 EN L2.12676 (row list constructor) stride is the result of font slot 0x24 plus 4 (Medium that the slot returns the font height), rows = rectangle height / stride, bottom = top + rows*stride + 2, font to +0x78. | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
 
 ### R2-ENGINE-2670
 
@@ -47433,3 +47444,508 @@ R2-ENGINE-1354, R2-ENGINE-2567, R2-ENGINE-335, R2-ENGINE-865, R2-ENGINE-1302, R2
 R2-ENGINE-1845.
 
 **Evidence.** [EXP-2250](../experiments/EXP-2250-rom2-shop/EXP-2250.md) question 6; `older-claims.tsv`.
+### R2-ENGINE-2710
+
+EN `allods2.exe`, function `L2.12655`, decoded whole (460 instructions from entry to `ret 0xc` at `L2.12677`); the claim rests on the
+instructions `L2.12678` to `L2.12679` and `L2.12679` to `L2.12680`, and on a text search of the whole listing for the slot
+(`evidence/native/01-en-first/code-L2.12655.txt` and the continuation `evidence/native/02-en-cont/code-L2.12681.txt`,
+which repeats the last instruction of the first window). The call slots are named from the import table
+(`evidence/native/02-en-cont/importnames.tsv`).
+
+**Sleep.** The body holds one call through an import slot named Sleep: `call dword ptr [L2.12682]` at `L2.12656` with
+`push 0xa` at `L2.12683`, so the argument is 10 (KERNEL32.dll Sleep by the import table). It sits in a loop that starts
+at `L2.12679`: the body pushes six arguments, calls through `[ecx + 0x68]` of the object at `this + 0x5b4`
+(`L2.12684`), compares the result with `0x8877010e` (`cmp eax, 0x8877010e` at `L2.12685`) and, on equality (the `jne`
+to `L2.12686` is not taken), pushes the string at `L2.12687` for the logger call `L2.12688`, sleeps and jumps back to
+`L2.12679`. No other call through `L2.12682` lies in the 460 instructions (text search of `01-en-first/code-L2.12655.txt` and `02-en-cont/code-L2.12681.txt`: one `L2.12682` operand).
+
+**Frame.** The function takes three stack arguments (`ret 0xc` at `L2.12677`) and stores `this` from ECX at `L2.12678`; the first argument is tested against zero at
+`L2.12689` and a zero jumps to `L2.12690`, whose code this claim does not describe.
+
+**Compared.** The first-game cards listed for `L2.12655` in `selection.tsv`. One states that the imported Sleep has call
+sites in four owners including the paired first-game function: same, this function calls the import Sleep (once here).
+The other two do not name the paired first-game function; no fact to compare. The first-game count of five call sites in
+the whole image has no counterpart here: the call sites of Sleep in the second-game image were not counted (not shown).
+
+**Confidence.** **High** for the Sleep call, its argument and the retry loop, as read from the named instructions. **Medium**
+that the logger string at `L2.12687` is a log message: only the call `L2.12688` and the push are read; the callee is
+unread. The RU twin `L2.12691` differs from this body in the masked comparison (`evidence/derived/enru-masked.tsv`, first
+difference at instruction 38); the claim is for EN. The mask replaces every hexadecimal value of `0x400000` or more with ADDR, so branch targets, string and global addresses and large immediates are not compared; equality is a statement about instruction text, not about RU behavior.
+
+**Unknown.** Which other functions of the EN image call Sleep, and what the value `0x8877010e` stands for; a census of
+the call sites through `L2.12682` (rel32 calls cannot reach an import slot, so a scan for the slot dword and for
+`ff 15` forms would settle the count).
+
+**Evidence.** [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) function 1; `older-claims.tsv`; `older-claims-census.tsv` (no ROM2 ledger line names `L2.12655`, its RU twin `L2.12691`, or the callee `L2.12688`).
+
+### R2-ENGINE-2711
+
+EN `allods2.exe`, function `L2.12657`, 410 instructions from entry to `ret 4` at `L2.12692`
+(`evidence/native/01-en-first/code-L2.12657.txt`, continuation `evidence/native/02-en-cont/code-L2.12693.txt`, dispatch
+table `evidence/native/03-en-helpers/jumptable-L2.12694.txt`). The window also ran on into table bytes after the `ret`;
+those rows are not counted.
+
+**Admission.** `push 4` then `call [edx + 0x20]` on this (`L2.12695`..`L2.12696`); a zero result returns 0 (`L2.12697`).
+Then `cmp [this + 0x30], 0` with `je` to a return of 0 (`L2.12698`, `L2.12699`); then `push 1` and the same slot call, a
+zero result returns 0 (`L2.12700`). The body does not read what the slot call tests; it passes 4 and 1.
+
+**Time.** `call [L2.02270]` (WINMM `timeGetTime`, import names in `evidence/native/02-en-cont/importnames.tsv`) is stored
+at `this + 0x78` (`L2.12701`), after admission and before the dispatch.
+
+**Dispatch.** The key code (first stack argument) minus 8 is compared with 0x26 (`L2.12702`, `ja` to `L2.12703`) and
+indexes a byte table and a dword table (`L2.12704`, `L2.12705`). The derived mapping of key code to arm is: 8 to
+`L2.12706`, 0x23 to `L2.12707`, 0x24 to `L2.12708`, 0x25 to `L2.12709`, 0x27 to `L2.12710`, 0x2e to `L2.12711`; every
+other code from 8 to 0x2e goes to `L2.12703`.
+
+**Arms.** `L2.12709` (code 0x25): with a nonzero caret `+0x70`, decrements it; a global word at `L2.01653` nonzero sends it
+through the endpoint arms that change `+0x68` and `+0x6c`; zero stores `+0x6c := +0x68` (`L2.12712`..`L2.12713`); then
+`call L2.12714`, `call [vt + 0x34]` and the result 1 (`L2.12715`). `L2.12710` (code 0x27) is the mirror: it compares the
+caret with the text length (`call L2.05360` on `this + 0x5c`) and increments. `L2.12708` (code 0x24) with a nonzero caret
+sets the caret to 0; `L2.12707` (code 0x23) with caret below the length sets it to the length. `L2.12706` (code 8) with a
+zero caret jumps to `L2.12716`; otherwise it decrements `+0x70` (`L2.12717`), builds the new text through
+`L2.12718(len - caret - 1)`, `L2.12670`, `L2.12719` and assigns it with `L2.11934` to `this + 0x5c`, calls `L2.12714` and
+`[vt + 0x34]`, and sets the result 1 (`L2.12720`). No instruction of `L2.12706`..`L2.12716` stores at `+0x68` or `+0x6c`
+(text search of the committed windows): the arm's own instructions store nothing there; the callees `L2.12714` and
+`[vt + 0x34]` are unread. `L2.12711` (code 0x2e): when `+0x6c - +0x68 > 0` it calls `L2.12721` and jumps to
+`L2.12722`; otherwise, with the caret below the length, it builds the text the same way with count `len - caret - 1`.
+The Backspace arm does not call `L2.12721`.
+
+**Tail.** At `L2.12703` every arm pushes 0, `[this + 4]` and `0x46e` and calls `[vt + 0x48]` of the object at
+`this + 0x30` (the parent test above); the return value is the local set to 0 at `L2.12723` and to 1 by the arms.
+`ret 4`.
+
+**Compared.** The first-game cards listed for `L2.12724` in `selection.tsv`. Admission needs focus flag 4, a parent and
+flag 1: same shape (4 and 1 passed to slot 0x20, parent at `+0x30`); what the slot tests is not shown. `timeGetTime`
+stored at `+0x78`: same; the first-game flag `+0x74` store: not shown. Key table binds Left, Right, Home, End, Backspace, Delete: same six keys (codes 0x25,
+0x27, 0x24, 0x23, 8, 0x2e). Backspace with a positive caret decrements it and rebuilds the text as the left part plus the
+right part of length `len - caret - 1`: same count; which helper is Left and which Right is not shown (helpers unread).
+The Backspace arm's own instructions store nothing at `+0x68/+0x6c`: same for the arm's own instructions (the callees
+`L2.12714` and `[vt + 0x34]` are unread). Backspace does not call the selection deletion of the Delete arm: same.
+Movement arms copy selection start `+0x68` to end `+0x6c` without the shift latch: same for the arms read. Parent
+message `0x46d` with the edit id and 0: differs, the constant is `0x46e` here, with `[this + 4]` and 0 as the other
+arguments. Caret zero at Backspace returns 0 and leaves the text: same (the arm skips to `L2.12716`, the result stays 0).
+One further card listed there states no fact about the paired function that this read could compare.
+
+**Older second-game claims.** R2-ENGINE-717 reads `L2.01653` as a modifier word that must be 0 for the selection call
+(EN), and R2-ENGINE-768 tests `L2.01653` and `L2.01559` before it sends message 0x417 for the keys 0x73..0x7b; both
+read the word at its use in other routines, not in this body. They narrow nothing here.
+
+**Confidence.** **High** for the listing facts above. **Medium** that `L2.01653` is the shift state (R2-ENGINE-717 calls
+it a modifier at another use; this body only tests it) and that `L2.12714` and `[vt + 0x34]` redraw: both
+bodies are unread. RU twin `L2.12725` is equal to this body after masking
+(`evidence/derived/enru-masked.tsv`, 410 and 410 instructions, byte-identical in the reproduction run
+`evidence/reproduction.tsv`); the masking does not compare table contents. The mask replaces every hexadecimal value of
+`0x400000` or more with ADDR, so branch targets, string and global addresses and large immediates are not compared;
+equality is a statement about instruction text, not about RU behavior. The claim is for EN.
+
+**Unknown.** The slot 0x20 body; the helpers `L2.12718`, `L2.12670`, `L2.12719`, `L2.11934`; whether the message 0x46e
+reaches a handler that treats it like the first game's 0x46d.
+
+**Evidence.** [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) function 2; `older-claims.tsv`.
+
+### R2-ENGINE-2712
+
+EN `allods2.exe`, function `L2.12658`, 330 instructions from entry to `ret 0x20` at `L2.12726`
+(`evidence/native/01-en-first/code-L2.12658.txt`, continuation `evidence/native/02-en-cont/code-L2.12727.txt`).
+
+**Construction.** The eight stack arguments go to the base constructor `L2.07328` (`L2.12728`..`L2.12729`); the vtable
+`L2.12730` is stored at this; `call L2.05132` and `[eax + 0x5d8]` give a mode kept at `[ebp - 0x10]`. Each row is an
+object of 0x78 bytes (`push 0x78`, `call L2.04063`) built by `call L2.12659` with the pushes, last to first: control
+id, a text from `call L2.01929` on the table object `L2.04002` (index below), the font `[L2.07345]`, 0, a message, an
+accelerator value and a pointer in `L2.12731..L2.12732`. Each is then passed with `0x1e` to `call L2.07332` on this.
+
+**Rows**, in the order of the code:
+
+| control id | text index | message | accelerator | pointer | disabled through `[vt + 0x1c]` with 1 and 0 when |
+|---|---|---|---|---|---|
+| 1 | 0x22 | 0x41a | 0x53 | L2.12731 | mode is 1 or 0 (`L2.12733`..`L2.12734`) |
+| 2 | 0x23 | 0x418 | 0x4c | L2.12735 | mode is 2 and `call L2.02009` returns 0 (`L2.12736`..`L2.12737`) |
+| 7 | 0x4c | 0x43c | 0x44 | L2.12738 | never |
+| 3 | 0x24 | 0x41b | 0x4f | L2.12739 | never |
+| 4 | 0x25 | 0x422 | 0x4e | L2.12740 | the low word of `call L2.12741` on `[L2.05132()+0xc8]` is 5 (`L2.12742`) |
+| 5 | 0x26 | 0x420 | 0x4d | L2.12743 | mode is not 2 (`L2.12727`, `L2.12744`) |
+| 6 | 0x27 | 0x41c | 0x45 | L2.12745 | never |
+| 8 | 0x28 | 0x446 | 0x52 | L2.12732 | never |
+
+The row with id 2 is built only when the mode is 2 (`cmp [ebp - 0x10], 2`, `jne L2.12746` at `L2.12747`); otherwise the row with id 7 is
+built; both write the same local and one call to `L2.07332` follows (`L2.12748`..`L2.12749`). There are eight
+construction sites; rows 2 and 7 are alternatives, so seven rows are constructed and stacked in a run.
+
+**Compared.** The first-game cards listed for `L2.12750` in `selection.tsv`. Eight construction sites, seven rows in a
+run, with an exclusive pair: same. Row argument shape (id, text, font, 0, message, accelerator, colour pointer) and
+the stacking call with `0x1e`: same. Messages `0x41a`, `0x418` or `0x43c`, `0x41b`, `0x422`, `0x420`, `0x41c`, `0x446`:
+same values in the same order. Text indices `0x22 0x23 0x4c 0x24 0x25 0x26 0x27 0x28`: same. Control ids 1 to 6 and 8, with 7 for
+the second member of the pair: same. Disable rules: the first-game rules (mode at 0 or 1, a save check returning 0, a word equal to 5, mode not 2) have the
+same shape (mode word at `+0x5d8` here against the first game's `campaign+0x6bc`). The first-game labels (Save, Load,
+Sound, Quest Objectives) are not shown here; the texts behind indices `0x22..0x28`, `0x4c` are unread. That `L2.02009`
+is a file search is not shown.
+
+**Older second-game claims.** R2-ENGINE-605 states application `+0x5d8` = 2 outside campaign mode in EN; R2-ENGINE-2633
+takes the application from `L2.05132` and tests its `+0x5d8`; R2-ENGINE-858 leaves that getter unread. This body reads
+`[eax + 0x5d8]` of the `L2.05132` result, the same field of the same getter. R2-ENGINE-1300 names `L2.07328` as the base
+constructor of a popup; this body calls it with its own eight stack arguments, and the two argument lists are not
+compared. None of these narrows a statement here.
+
+**Confidence.** **High** for the table above (named instructions). **Medium** that the mode at `+0x5d8` is the first
+game's campaign phase (R2-ENGINE-605 reads the value 2 as outside campaign mode in EN), that `L2.02009` tests for a save
+file and that the slot 0x1c disables a row: those bodies are unread. The RU twin `L2.12751` is not equal to this body
+after masking (330 against 331 instructions, first difference at instruction 8); the claim is for EN. The mask replaces
+every hexadecimal value of `0x400000` or more with ADDR, so branch targets, string and global addresses and large
+immediates are not compared; equality is a statement about instruction text, not about RU behavior.
+
+**Unknown.** The texts behind `L2.04002` indices, the bodies of `L2.12659`, `L2.07332` and `L2.02009`.
+
+**Evidence.** [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) function 3; `older-claims.tsv`.
+
+### R2-ENGINE-2713
+
+EN `allods2.exe`, function `L2.12660`, 191 instructions from entry to `ret` at `L2.12752`
+(`evidence/native/01-en-first/code-L2.12660.txt`).
+
+**Appends.** The function allocates and builds five objects and calls `L2.00797` on this ([ebp - 0x38]) once for each,
+the new object pushed: (1) 0x7c bytes through `L2.02043`, id `0x989685` (`L2.12753`..`L2.12754`); (2) 0x78 bytes through
+`L2.00901`, id `0x989681`, text index `0x2e` of `L2.04002` (`L2.12755`..`L2.12756`); (3) 0x78 bytes through `L2.00901`,
+id `0x989682`, text index `0x2f` (`L2.12756`..`L2.12757`); (4) 0x6c bytes through `L2.07330`, id `0x989683`, text index
+`0x30`; (5) 0x6c bytes through `L2.07330`, id `0x989684`, text index `0x31` (`L2.12758`..`L2.12759`). Objects 2 and 3
+also read a second text from the same table object: index 0 for object 2 (`push 0` at `L2.12760`, call `L2.01929` at
+`L2.12761`) and index 1 for object 3 (`push 1` at `L2.12762`, call at `L2.12763`). Objects 2 and 3 take
+positions from `L2.03073` results (which return `[this + 0xc] - [this + 4]`, `evidence/native/03-en-helpers/code-L2.03073.txt`)
+and the constants `0x8a` and `0xe4`, `0x44` and `0x9e`.
+
+**Compared.** The first-game cards listed for `L2.12764` in `selection.tsv`. The first-game builder appends exactly an
+edit, an action button, a cancel button and two labels in that order: the same count and the order of object sizes (one
+of 0x7c, two of 0x78, two of 0x6c); that `L2.02043` builds an edit, `L2.00901` a button and `L2.07330` a label is not
+shown (the constructors are unread). The edit constructor sets flags 1 and 2: not shown. The first-game row lists dialog
+lines 46 and 47; here the two 0x78 objects read table indices `0x2e` and `0x2f` and a second text at index 0 and index 1
+respectively, and the two 0x6c objects read `0x30` and `0x31`: six reads, four distinct first indices, not two. That index
+`0x2e` is line 46 of the first game's file (index base, same table) is not shown.
+
+**Confidence.** **High** for the appends, ids, sizes, constructors and indices. **Medium** for the object kinds (names
+come from the constructor sizes and ids only). RU twin `L2.12765` is not equal after masking (first difference at
+instruction 10); the claim is for EN. The mask replaces every hexadecimal value of `0x400000` or more with ADDR, so
+branch targets, string and global addresses and large immediates are not compared; equality is a statement about
+instruction text, not about RU behavior.
+
+**Unknown.** Where `L2.00797` stores the object (the registry's `this + 0x1c` is not read here); the constructors
+`L2.02043`, `L2.00901`, `L2.07330`; the dialog text file lines behind indices 0x2e..0x31.
+
+**Evidence.** [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) function 6; `older-claims.tsv`.
+
+### R2-ENGINE-2714
+
+EN `allods2.exe`, function `L2.12661`, 191 instructions from entry to `ret` at `L2.12766`
+(`evidence/native/01-en-first/code-L2.12661.txt`; strings `evidence/native/03-en-helpers/strings.tsv`; references
+`evidence/native/03-en-helpers/refs-L2.12661.txt`).
+
+**Controls.** Four objects are built and appended through `L2.00797`: a button through `L2.00901` with id `0x445` and text
+index `0xe` of table `L2.04002` (`L2.12767`..`L2.12768`); a button through `L2.00901` with id `0x446` and text index
+`0x2a`; an object of 0x8c bytes through `L2.00902` with id `0x65`, which then receives the text index `0x38` of the table
+object at `L2.00859` through `L2.12769` (`L2.12770`..`L2.12771`); and an object of 0x7c bytes through `L2.02043` with id
+`0x68`.
+
+**Box value.** `[ebp - 0x10]` is set to 1 (`L2.12772`). Two strings are tested against what is read as the program's command line
+object (Medium: `L2.08037` and `L2.01080` are unread): `L2.12773` and `L2.12774` (the text of these is `-saveonserver`
+and `-internetserver`). Each is passed to `L2.08037`, the
+string at `[eax + 0x70]` of its result and the string go to `L2.01080` and a nonzero result jumps to `L2.12775`
+(`jne` at `L2.12776`, `je` at `L2.12777` for the second), which stores 0 at `[L2.00805] + 0x1a8`. Then `cmp [[L2.00805] +
+0x1a8], 0` with `je` over the store of 0 into `[ebp - 0x10]` (`L2.12778`..`L2.12779`): the value becomes 0 only when
+that field is nonzero. The address of the value goes to `[vt + 0x44]` of the `L2.00902` object.
+
+**Reference.** The only references to `L2.12661` in the scan of every section are one `.rdata` dword at `L2.12780`; no
+rel32 call or jump reaches it.
+
+**Compared.** The first-game cards listed for `L2.12781` in `selection.tsv`. Ok button `0x445` with text `0xe`, Cancel button `0x446`
+with text `0x2a`, a box with text `0x38` of a second table and one more control: same ids and indices. The box starts at
+1: same. The two switches store 0 into a global's field and a nonzero field makes the box start at 0: same shape; the field
+is `+0x1a8` of the object at `[L2.00805]` here against `+0x150` of `[L2.12782]`. The switch texts were uncommitted in the
+first game; here `L2.12773` and `L2.12774` read `-saveonserver` and `-internetserver`. The page is reached only as a vtable
+slot: the only reference here is one `.rdata` data dword (the vtable start is unread, so that it is a vtable slot is not
+shown). R2-ENGINE-1841 and R2-ENGINE-1911 read `[L2.00805]` as the Session object and its `+0x1a8` as a zero test of the character
+writer `L2.08323`; this body stores 0 into the same field from two command-line tests. Whether that field is the first
+game's `+0x150` of `[L2.12782]` is not shown.
+
+**Confidence.** **High** for the constants and stores. **Medium** that `L2.01080` returns nonzero when the second
+string occurs in the first (its first return, a zero, was read at `L2.12783`; the match return lies beyond the window),
+and that the two strings are tested against the program's command line object (`L2.08037` and `L2.01080` unread).
+R2-ENGINE-1841 and R2-ENGINE-1911 read `[L2.00805]` as the Session object and its `+0x1a8` as a zero test of the character writer
+`L2.08323`; this body stores 0 into the same field from two command-line tests. R2-ENGINE-1511 reads the identity of the
+`L2.00805` object with the Session as not re-read; nothing here re-reads it.
+
+**Unknown.** The caption of the box and when the page appears; the constructor store of `+0x1a8`; the bodies of
+`L2.08037` and `L2.01080`.
+
+**Evidence.** [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) function 7; `older-claims.tsv`.
+
+### R2-ENGINE-2715
+
+EN `allods2.exe`, functions `L2.12662` (183 instructions to `ret 8` at `L2.12784`), `L2.12663` (180, `ret 8` at
+`L2.12785`) and `L2.12664` (180, `ret 8` at `L2.12786`); helper windows in `evidence/native/03-en-helpers/`. The EN pair
+comparison is `evidence/derived/en-pairs-masked.tsv`: `L2.12663` and `L2.12664` are equal after masking over 180
+instructions; `L2.12662` differs from `L2.12664` at instruction 40 (the element size) and at 108 of 180 index positions
+without alignment (`differing_positions`; the element size, the shrink arm and the order of its stores). The three bodies
+share the growth arithmetic and the allocate, move, build-tail, free sequence read below, not one instruction sequence.
+RU twins `L2.12787`, `L2.01171` and `L2.12788` are equal to their EN bodies after masking
+(`evidence/derived/enru-masked.tsv`, byte-identical in the reproduction run `evidence/reproduction.tsv`). The mask
+replaces every hexadecimal value of `0x400000` or more with ADDR, so branch targets, string and global addresses and
+large immediates are not compared; equality is a statement about instruction text, not about RU behavior. The claim is
+for EN. R2-ENGINE-209 names RU `L2.01171` as the resize call of its unit serializer step 13 (n > 0); this claim reads
+the EN bodies only and narrows nothing in R2-ENGINE-209.
+
+**Shape of `L2.12662`** (elements of 0xb8 bytes; `this + 4` data, `+8` count, `+0xc` capacity, `+0x10` growth step).
+A second argument other than -1 is stored at `+0x10` (`L2.12789`..`L2.12790`). First argument 0: when the data pointer
+is nonzero it calls `L2.12791` on data and count and `L2.07040` on the data, then zeroes `+4`, `+0xc`, `+8`. Data
+pointer zero: size `arg1 * 0xb8` by a 32-bit `imul` (`L2.12792`), `call L2.03261`, `call L2.12793(data, arg1)`, then
+`+0xc` and `+8` get `arg1`. Argument not above the capacity (`jg` at `L2.12794`): the count moves to `arg1` and `L2.12793`
+runs on the new tail or `L2.12791` on the dropped tail. Otherwise the step is `+0x10`; when it is 0 the step is the
+count divided by 8 (`cdq`, `and edx, 7`, `add`, `sar 3`), at least 4 and at most 0x400 (`L2.12795`..`L2.12796`); the new
+capacity is `arg1` when `arg1 >= capacity + step` (`jge` at `L2.12797`) and otherwise `capacity + step`; the block of
+`capacity * 0xb8` bytes is allocated, `count * 0xb8` bytes are moved by `call L2.04443(new, old, bytes)`, `L2.12793` runs on
+the new tail, the old block is freed with `L2.07040`, and `+4`, `+8`, `+0xc` are stored.
+
+**`L2.12663` and `L2.12664`** are the same code after masking, with element size 4 (`shl edx, 2` at `L2.12798`;
+addressing `[base + index*4]`). The tail builders `L2.12799` and `L2.12800` make one three-argument call `L2.00341(ptr, 0, n * 4)` and then
+a loop of `n` calls to `L2.06010(4, ptr)`; the 0xb8 builder `L2.12793` has the same shape with 0xb8
+(`evidence/native/03-en-helpers/code-L2.12799.txt`, `code-L2.12800.txt`, `code-L2.12793.txt`). `L2.04443` compares the
+source and destination (`cmp edi, esi`; `cmp edi, eax`) and has a forward `rep movsd` path and a separate path
+at `L2.12801`, which is an overlap-safe copy shape.
+
+**Compared.** The first-game cards listed in `selection.tsv` for `L2.12802`, `L2.12803` and `L2.12804`. For `L2.12802`:
+the body requests `count * 184` modulo 2^32 on its null-buffer and nonzero-count arm: same (`imul` by 0xb8 on the arm
+where `+4` is zero); its growth step of 4 to 1024 is not a maximum on the requested count: same (the new capacity is
+`arg1` when `arg1` is larger). One card says the loader sizes a trigger array through it with 0xb8 bytes per record: the
+element size is the same, the caller is not read. For `L2.12803` (`SetSize(n, -1)`; the fresh-array arm allocates and then
+calls a routine whose first act is a three-argument call with the buffer, 0 and `n * 4`): same shape here (`L2.12805`,
+then `L2.12799`, whose first call is `L2.00341(ptr, 0, n * 4)`). Two cards leave the grow routine `L2.12804` unread and ask
+whether it copies a record: `L2.12664` moves the existing block as `count * 4` bytes through `L2.04443` and dereferences
+no element in its own body; the builder `L2.12800` is read as described above and `L2.12806` is unread. Two further cards describe callers, not bodies; no fact to compare.
+
+**Confidence.** **High** for the arithmetic and branches named. **Medium** that `L2.00341` is a fill and `L2.04443` a
+move (bodies partly read) and that `L2.03261` and `L2.07040` allocate and free.
+
+**Unknown.** The element destructor `L2.12791` and `L2.12806`; the callers of the three bodies.
+
+**Evidence.** [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) functions 9 to 11; `older-claims.tsv`.
+
+### R2-ENGINE-2716
+
+EN `allods2.exe`, function `L2.12665`, 140 instructions from entry to `ret` at `L2.12807`
+(`evidence/native/01-en-first/code-L2.12665.txt`; strings `evidence/native/03-en-helpers/strings.tsv`).
+
+**Body.** The first argument is copied (`L2.06442`) and passed to `L2.12666` (a conversion in place, unread), then searched
+with `L2.00997` for `disconnect` (`L2.12808`); a zero index (`test eax, eax`, `jne L2.12809`) takes the arm: the helper `L2.00998`
+is called on the text with 11 (`push 0xb`) and its result goes to `L2.08596`, a 16-bit key is looked up in the list object `L2.00994` through
+`L2.08897` and in the object `[L2.00292]` through `L2.08394`, and when both are found `L2.08898` runs on the first. Otherwise
+the text is searched for `curse` (`L2.12810`); a zero index takes the second arm: the key after 6 characters goes to
+`L2.08596`, the element is looked up through `L2.08394` and, when it and its `+0x38` object are nonzero: `+0x130` of that
+object gets 0 (`L2.12811`), the words `+0x84`, `+0x88` and `+0x86` get 0xa and the word `+0x8a` gets 1
+(`L2.12812`..`L2.12813`); then `call [vt + 0x58]` of the object, a call of `L2.01056` on `L2.00994` with `0xffb` among its
+arguments and `L2.12814`. No instruction of the body compares a character with `#`.
+
+**Compared.** The first-game cards listed for `L2.12815` in `selection.tsv`. First-game: the function takes the typed
+text after the caller lowercases it and strips a leading `#`. Here a call to `L2.12666` (unread) precedes the search;
+whether it lowercases is not shown; the `#` is not shown. First-game: it sets the hero's four stats to 10, 10, 10, 1 and
+clears `+0x130` before the call. Here: same values and the same `+0x130`, and the call is `[vt + 0x58]` of the same
+object, not a direct call; whether `[vt + 0x58]` is the first game's export routine is not shown. The `disconnect` arm has
+no first-game counterpart in these cards. The other cards listed state no fact about the paired function.
+
+**Older second-game claims.** R2-ENGINE-2632 reads `L2.08897` on the connection layer `L2.00994` and then `L2.08898` in
+the Church path, and R2-ENGINE-1913 calls the same two helpers there; this body calls them on the same list object
+`L2.00994` in its `disconnect` arm. Their bodies are unread here and the two older claims are not narrowed.
+
+**Confidence.** **High** for the stores and keywords. **Medium** for the arm choice: `L2.00997` is read as a find that
+returns an index (the branch is on 0), its body is unread. RU twin `L2.12816` is equal after masking over 140
+instructions (`evidence/derived/enru-masked.tsv`, byte-identical in the reproduction run `evidence/reproduction.tsv`).
+The mask replaces every hexadecimal value of `0x400000` or more with ADDR, so branch targets, string and global
+addresses and large immediates are not compared; equality is a statement about instruction text, not about RU behavior.
+The claim is for EN.
+
+**Unknown.** The meaning of the words `+0x84`..`+0x8a` in this program; the bodies of `L2.01056`, `L2.12814` and `[vt + 0x58]`.
+
+**Evidence.** [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) function 14; `older-claims.tsv`; `older-claims-census.tsv` (the older claims R2-ENGINE-1913 and R2-ENGINE-2632 call the helpers `L2.08897` and `L2.08898`; the census lists further claims for the globals `L2.00994` and `L2.00292` and the helpers `L2.00997`, `L2.06442` and `L2.01056`, which this claim does not cite and does not depend on).
+
+### R2-ENGINE-2717
+
+EN `allods2.exe`, functions `L2.12667` (98 instructions to `ret 8` at `L2.12817`) and `L2.12668` (85 instructions to
+`ret 0xc` at `L2.12818`) (`evidence/native/01-en-first/code-L2.12667.txt`, `code-L2.12668.txt`; strings
+`evidence/native/03-en-helpers/strings.tsv`). RU twins `L2.11319` and `L2.12819` are equal after masking
+(`evidence/derived/enru-masked.tsv`, byte-identical in the reproduction run `evidence/reproduction.tsv`). The mask
+replaces every hexadecimal value of `0x400000` or more with ADDR, so branch targets, string and global addresses and
+large immediates are not compared; equality is a statement about instruction text, not about RU behavior. The claim is
+for EN.
+
+**`L2.12667`.** `this` is a collection: `call L2.12820` minus 1 starts an index at `L2.12821`; the loop counts down
+(`sub eax, 1`, `jl` to the exit at `L2.12822`). Each record is fetched by `call L2.12823`; its string at `record + 4`
+(`L2.05469`) is searched in the first argument by `call L2.00997`; a result of -1 continues (`L2.12824`). On a match
+with a nonzero second argument the output string is rebuilt from two helper results and a concatenation (`L2.00998`,
+`L2.12670`, `L2.12719`) and assigned with `L2.11934`; the function returns the index in `al`. The match position is
+not tested for 0. When the loop ends the first argument is assigned to the second (`L2.12825`..`L2.12826`) and the
+function returns `0x0f` (`mov al, 0xf` at `L2.12827`).
+
+**`L2.12668`.** Arguments: a result string (hidden first, `[ebp + 8]`), the input (`[ebp + 0xc]`) and a head string
+(`[ebp + 0x10]`). `L2.12669` searches the input for `0x7b`; -1 assigns the input to the head, assigns the string at
+`L2.12828` (empty by `strings.tsv`) to the result and returns it. Otherwise the head gets the part of the input before
+the position through `L2.12670` and `L2.11934`, and `L2.12671` runs on the head. The input is then searched for `0x7d`;
+-1 takes the string length (`L2.05360`) as the end. The result is built from the input with arguments `position + 1`
+and the end, through `L2.12670` and `L2.00998`. The input is not read beyond the end index afterwards.
+
+**Compared.** The first-game cards listed in `selection.tsv` for `L2.12829` and `L2.12830`. First-game `L2.12829`
+strips a Materials word into `+0x46`: here the body returns an index and rewrites the text; the store into an item and
+the word `Materials` are not shown (the collection is `this`, the callers are unread). It scans downwards from the last
+row: same. It ends with a return of `0x0f` when no word matches: same. The 16-row size of the table is not shown (the
+count comes from `L2.12820` at run time). First-game `L2.12830` takes the right-trimmed text before the first `{` as the
+head: here the head is the text before `0x7b`; the trim is `L2.12671` on the head (unread), so the trim is not shown. It
+takes the bytes after it through the first `}`: here the end is the position of `0x7d`, and the string end when no close
+exists: the missing-close arm is the same. Text after the first close is ignored: not shown (the tail of the input is not
+read after the end index in this body, the callers are unread). Whether the `}` itself is in the result depends on the
+count argument of `L2.12670` and is not shown.
+
+**Older second-game claims.** R2-ENGINE-2437 lists RU `L2.11319` (the twin of `L2.12667`) among three unread callees of
+the RU weapon constructor `L2.11317` that supply `+0x45`, `+0x46` and word `+0xc`; this body is read in EN, writes no
+item field in its own instructions and leaves the constructor's use of it unread. R2-ENGINE-742 reads `L2.00997` as a
+find wrapper (`Find(_Hero) > 0`) and R2-ENGINE-1819 lists its body as unread, as here. None narrows a statement here.
+
+**Confidence.** **High** for the control flow named. **Medium** for the shapes of the cut text: the string helpers
+`L2.00998`, `L2.12670`, `L2.00997`, `L2.12671` and `L2.12669` are unread (their roles are inferred from the call
+shapes).
+
+**Unknown.** Whether `L2.12667`'s callers write an item byte; the string helper bodies; the 4 callers of each function.
+
+**Evidence.** [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) functions 20 and 23; `older-claims.tsv`.
+
+### R2-ENGINE-2718
+
+EN `allods2.exe`, function `L2.12672`, 96 instructions from entry to `ret 4` at `L2.12831`
+(`evidence/native/01-en-first/code-L2.12672.txt`; the list helper `evidence/native/03-en-helpers/code-L2.12673.txt`;
+import names `evidence/native/02-en-cont/importnames.tsv`).
+
+**Body.** `call [L2.12832]` (EnterCriticalSection) on `this + 0x280` (`L2.12833`..`L2.12834`). The argument object gives a header
+pointer through `L2.12835`; a nonzero header byte at `+4` takes a decode arm: a buffer is taken from the manager at
+`[this]` through `L2.12836`, `L2.12837` decodes into it with the byte and the word at `header + 5`, a result above 0x8e
+(`cmp [ebp - 8], 0x8e`, `jle` at `L2.12838`) logs a string, releases both buffers through `L2.12839`, leaves the section
+and returns 0; otherwise the new buffer takes the old header byte `+7` and replaces the argument. Then `call L2.12673` on
+`this + 0x264` with the buffer (`L2.12840`..`L2.12841`), `call [L2.12842]` (LeaveCriticalSection) on `this + 0x280` and the
+result 1. `L2.12673` allocates a node through `L2.12843`, stores the argument at `node + 8`, links it after the current
+tail (`this + 8` of the list) or into the head (`this + 4`) and makes it the tail; it returns the node. RU twin `R2.0141` is the routine R2-SESSION-004 identifies as the receive entry
+(queue state at `+0x268`); here the list object is at `this+0x264` and its head field `this+4` is at `this+0x268`. This
+resolves the `+0x264`/`+0x268` offset only for EN `L2.12672`; the EN twin of the enqueue read in R2-SESSION-004 was not
+read.
+
+**Amends.** R2-SESSION-004 (its unreconciled `+0x264`/`+0x268` discrepancy for the receive queue), narrowed for EN
+`L2.12672` as above. R2-SESSION-003 (the header fields and the 142-byte cap) and R2-SESSION-530 (the receive dispatch
+after the queue) are not narrowed: the decode arm here tests the header byte at `+4` and compares the decoded size with
+`0x8e`, which fits the codec-selector branch of R2-SESSION-004 but is not compared with their bodies.
+
+**Compared.** The first-game cards listed for `L2.12844` in `selection.tsv`. First-game: it appends the packet to the endpoint's receive list under a critical
+section before returning: same shape (append through a list helper between enter and leave). The list is at `+0x1014` in
+the first game and `+0x264` here: differs. The endpoint's local flag `+0x104c` and the peer lookup: not shown. The decode
+arm and the 0x8e limit have no first-game counterpart in the card. Two further cards listed there state no fact about
+the paired function.
+
+**Confidence.** **High** for the enter, append and leave sequence and the list offset. **Medium** that `L2.12673` is an
+append at the tail (read to its first return; node allocation `L2.12843` unread).
+
+**Unknown.** The callers' use of the return value; the decode helper `L2.12837`.
+
+**Evidence.** [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) function 21; `older-claims.tsv`.
+
+### R2-ENGINE-2719
+
+EN `allods2.exe`, functions `L2.12674` (84 instructions to `ret 4` at `L2.12845`) and `L2.12675` (90 instructions to `ret 4`
+at `L2.12846`), helpers `L2.10659` and `L2.01766` (`evidence/native/03-en-helpers/code-L2.10659.txt`,
+`code-L2.01766.txt`), strings `evidence/native/03-en-helpers/strings.tsv`. Both are called by no function through rel32
+according to the registry; this claim reads no caller. The RU twins `L2.01315` and `L2.12847` are not equal to the EN bodies
+after masking (first differences at instructions 7 and 62); the claim is for EN.
+
+**`L2.12674` (armor).** A byte at `this + 0x54` zero (`L2.12848`..`L2.12849`) pushes the string at `L2.12850`, `Illegal armor`,
+into `L2.01042` and returns this. Then `[actor vt + 0x30]` with the actor as `[ebp + 8]`: a zero result returns this
+without equipping. The old element `actor + 0x208 + 4 * slot` (slot `= this + 0x54`) is read; when nonzero it is saved and its
+`[vt + 0x3c]` is called with the actor (`L2.12851`). The armor is stored there (`L2.12852`). The six words and six bytes
+of the block at `this + 0x56` are added into the actor at `+0xfe` and again at `+0xbe` by `L2.10659`, which adds six words at
+`+4..+0xe` and six bytes at `+0x10..+0x15` of the argument into this. `L2.01766(actor, word this + 0x4a)` adds the word into
+the actor's `+0x8e`, copies it to `+0x90`, adjusts `+0x90` from the object at `+0x7c` and calls `[vt + 0x58]` when the quotient `+0x90 / +0x92` changes. The actor's
+`+0x150` gets `0xc000` ORed in and `L2.05655` runs. The old element is returned.
+
+**`L2.12675` (shield).** A word at `this + 0xc` zero pushes the string at `L2.12853`, `Invalid shield`, into `L2.01042` and
+returns this. The old element at `actor + 0x78` is saved and its `[vt + 0x3c]` called. The weapon at `actor + 0x74`, when
+nonzero, has the value of column `0xe` looked up (`L2.02667` on its definition `+0x3c`, `+8`); a value of 2 calls
+`[actor vt + 0x48]` with the weapon and `L2.01055` on `actor + 0x7c` with the result. Then `actor + 0x78` gets the shield, the
+block at `this + 0x54` is added at `+0xfe` and `+0xbe`, and `L2.01766(actor, word this + 0x4a)`, `L2.05655` and the `+0x150`
+OR follow. The old shield is returned.
+
+**Compared.** The first-game cards listed in `selection.tsv` for `L2.12854` and `L2.12855`. Armor evicts and stores at an indexed slot of the actor through the old item's `vt + 0x3c`: same shape; the
+base is `actor + 0x208` here against `actor + 0x198` in the first game (differs). The slot byte is at `item + 0x54` here
+against `item + 0x50`; the error string `Illegal armor`, printed when that byte is zero: same. The block added into both
+`actor + 0xfe` and `actor + 0xbe`: same actor offsets, block at `item + 0x56` against `item + 0x52`. Shield: error string
+`Invalid shield` (same), single slot `actor + 0x78` (same), a two-handed test through column `0xe` equal to 2 that drops the
+weapon at `actor + 0x74` (same offsets and column), block at `shield + 0x54` against `shield + 0x50`. First-game: each equip adds
+the worn item's word `+0x4a` into the actor's `+0x8e`, which starts at 0: same offsets for the equip side, through
+`L2.01766`; the remove side is not read. First-game: the six protection bytes at `actor + 0x10e..0x113` receive zero from
+shipped armor and shield: the six bytes of the block land at `actor + 0x10e..0x113` (`0xfe + 0x10` to `0xfe + 0x15`) and
+at `actor + 0xce..0xd3`, so the first-game offsets are reproduced; the block's byte values are not read. In the ROM2
+body the acceptance test `[actor vt + 0x30]`, the `+0x150` OR, the call of `L2.05655` and the return value have no
+counterpart in the cards.
+
+**Older second-game claims.** R2-ENGINE-405 reads worn items at weapon `+0x74`, second hand `+0x78` and armour slots
+`+0x208+4i`, and the RU armor equip `L2.01315` with a slot byte at `+0x58`, the block `+0x5a` added into `+0xfe` and
+`+0xbe`, the weight word `+0x4a` and the `+0x150` OR of `0xc000`; R2-ENGINE-322 reads the same RU armor equip. The EN
+bodies here have the same actor offsets, with the slot byte at `item + 0x54` and the block at `item + 0x56`; the RU twin
+is not equal to the EN body after masking, and nothing here narrows R2-ENGINE-405 or 322. R2-ENGINE-2234 reads EN
+`L2.10659`..`L2.10660` (55 instructions, equal after masking to RU `L2.01316`..`L2.10657`), the block add that the armor
+body calls here. R2-ENGINE-1170 reads EN `L2.05655`..`L2.06446` as the item child start routine that iterates item20 and
+calls child slots `0x40` and `0x44` directly (the start and end slots, not the unit attach slot `0x3c`); this body calls
+`L2.05655` after the `+0x150` OR. R2-ENGINE-1512 reads the parameter getter `L2.02667` (to `L2.04051`) as returning
+`[this + 4] + 4 * i`, and R2-ENGINE-940 reads `L2.02667` as the Units parameter reader whose row array holds the element
+n; the shield body here calls `L2.02667` on the weapon's definition with column `0xe`, which is that getter's use (Medium: the call's arguments are read here, the getter bodies only by the older claims).
+R2-ENGINE-858 reads `L2.01042` as passing its text to `L2.05131` only when application `+0x5d8` equals 3 and otherwise
+freeing it.
+
+**Amends.** R2-ENGINE-858 (its `L2.01042` condition), applied to the two strings pushed here: the string reaches an error
+report only under that condition.
+
+**Confidence.** **High** for the offsets, strings and calls named. **Medium** that the string pushed at `L2.12850` and
+`L2.12853` reaches an error report: by R2-ENGINE-858 `L2.01042` passes its text on only when application `+0x5d8` equals
+3 (`L2.05131` is unread there as well). The equality of `0xfe + 0x10` with `0x10e` is arithmetic on the block layout
+`L2.10659` shows. The mask replaces every hexadecimal value of `0x400000` or more with ADDR, so branch targets, string and
+global addresses and large immediates are not compared; equality is a statement about instruction text, not about RU
+behavior; the RU twins here are not equal, and the claim is for EN.
+
+**Unknown.** The callers; the remove routines; the bodies of `[actor vt + 0x30]` and `L2.01055`; what the child slots
+`0x40` and `0x44` of R2-ENGINE-1170 do for these two items.
+
+**Evidence.** [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) functions 22 and 25; `older-claims.tsv`.
+
+### R2-ENGINE-2720
+
+EN `allods2.exe`, function `L2.12676`, 84 instructions to `ret 0x28` at `L2.12856`
+(`evidence/native/01-en-first/code-L2.12676.txt`; helpers `evidence/native/03-en-helpers/code-L2.03073.txt` and
+`code-L2.12857.txt`). RU twin `L2.12858` is equal after masking (`evidence/derived/enru-masked.tsv`, byte-identical in
+the reproduction run `evidence/reproduction.tsv`). The mask replaces every hexadecimal value of `0x400000` or more with
+ADDR, so branch targets, string and global addresses and large immediates are not compared; equality is a statement
+about instruction text, not about RU behavior. The claim is for EN.
+
+**Body.** Ten stack arguments; six of them (`[ebp + 8]`..`[ebp + 0x18]` and `[ebp + 0x2c]`) go to the base constructor
+`L2.00635`; `L2.05017` runs on `this + 0x64`; the vtable `L2.12859` is stored at this (`L2.12860`). The font argument
+(`[ebp + 0x1c]`) goes to `L2.12857`, which calls `[font + 4]`'s `[vt + 0x24]` with 0; the result is stored at
+`this + 0x5c` and the result plus 4 at `this + 0x60`. `this + 0x18` gets bit 2 set; `+0x88` gets -1 and `+0x84` 0; the font is stored
+at `+0x78`; `[ebp + 0x20]`, `[ebp + 0x24]` and `[ebp + 0x28]` go to `+0x7c`, `+0x80` and `+0x90`. `L2.03073` on `this + 8`
+returns `[this + 0x14] - [this + 0xc]`, which `idiv` divides by `[this + 0x60]` into `+0x8c` (`L2.12861`..`L2.12862`);
+`[this + 0xc] + [this + 0x8c] * [this + 0x60] + 2` is stored at `+0x14` (`L2.12863`..`L2.12864`).
+
+**Older second-game claims.** R2-ENGINE-608 reads `L2.00635` as the rectangle constructor that stores the id at `+4` and
+passes four values to `L2.00636`, and reads `L2.03073` on `+8` as the rectangle height `+0x14 - +0xc`; R2-ENGINE-2672
+reads `L2.03073` the same way. This body calls `L2.00635` with six of its arguments and `L2.03073` on `this + 8`, and the
+subtraction here is `[this + 0x14] - [this + 0xc]`; nothing narrows either claim.
+
+**Compared.** The first-game cards listed in `selection.tsv` for `L2.12865`. First-game: the base
+constructor recomputes the height from the font as `n = floor(136 / (h + 4))` rows of `h + 4`, plus 2: same formula shape
+(rows = height divided by font height plus 4, signed `idiv`; bottom = top + rows * stride + 2); the numerator is the
+rectangle's current height here, not a literal 136; whether it is 136 for the callers is not shown. It stores the font
+in `+0x78`: same. It installs a list table: here a vtable `L2.12859`, the first game's `L2.12866` is a different address
+(no equality claimed). Two further cards listed there name callers (`L2.12867` builds it with id 3), no fact on the body.
+
+**Confidence.** **High** for the stores and arithmetic. **Medium** that `[font + 4]`'s slot 0x24 returns the font height
+(`L2.12857` is read, the slot body is not).
+
+**Unknown.** The callers' rectangles; the body of slot 0x24.
+
+**Evidence.** [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) function 24; `older-claims.tsv`.
