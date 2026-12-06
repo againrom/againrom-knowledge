@@ -903,3 +903,39 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs; EN an
 **Confidence.** High for the builder, constructor and initialiser stores and the sub-tick call order. Medium that the caster is on no other tick list (transitive callees of the constructor were not read) and that HP is still 30 at its first tick (the class-name string and the callees of `R0184` were not read).
 
 **Unknown.** An original run that dumps the receiver list and the caster's `+0x94`, `+0x58` and `+0x6c` per sub-tick after a trap admission would settle both.
+
+## Creature defence bytes at construction
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-196 | Defence byte +0xce of a Units creature is zeroed by the constructor and not streamed; the one later store found by the displacement census is the fold add of +0x10e; L17042, R0657, R0210 and equip are not excluded. | Medium | ● active | [EXP-0682](../experiments/EXP-0682-rom1-combat-magic/) |
+| UNIT-197 | The six protection bytes +0x10e..+0x113 are the last six bytes of the modifier block (+0xfe, 0x16 bytes): zeroed by R0844; the only direct store to +0x10e is R1562 (100), called from three routines (R0823, R0065, R0430). | Medium | ● active | [EXP-0682](../experiments/EXP-0682-rom1-combat-magic/) |
+
+### UNIT-196
+
+- Older claims used: `UNIT-STREAM-001` (slot map), `UNIT-CTOR-004` (constructor order, fold at the end of creation), `UNIT-DIFF-002`, `HERO-DAMAGE-022` (the strike reduction reads `target[0xce + A+0x10]`), `HERO-MODDK-161`, `HERO-DKIDX-162`, `ITEM-ARMFOLD-033`, `ITEM-EFFARM-146`, `HERO-FOLD-033`, `HERO-MOD-016`, `MAGIC-484`, `SAV-1380`, `SAV-1386`. The new reads are the stores to +0xce.
+- Amends. None. It restates for `+0xce` the block routines of `MAGIC-484` and `HERO-FOLD-033` and narrows nothing in them.
+- Constructor `R0501` calls `R0977` on actor+0xbe (`L19986`, `L12595`). Its inner routine `R0839` pushes 0x16, 0 and the block pointer and calls `L02418` (`L19987`..`L19988`). The block +0xbe..+0xd3 holds the damage-kind bytes at +0xce..+0xd3 (block bytes 0x10..0x15, `R0845` loop two). `R0977` has 22 direct callers, five of them the constructors `R0901`, `R0501`, `L06022`, `L06020`, `L06021`.
+- Streamer `R0180`: the loop for slots 24 to 28 starts at i = 1 (`L19989` stores 1) and ends after i = 5 (`L19990` CMP 5, `L19991` JG); its destination is actor + i + 0xce (`L19992`), so +0xcf..+0xd3 are written and +0xce is not.
+- Fold `R0840`, called once from `R0184` (`L04002`) and once from `R0280`: it passes modifier block + 0x2a to `R0875`, which calls `R0845`; that adds six bytes at source +0x10..+0x15 onto the destination block. For +0xce the source byte is the modifier byte at +0x10e (see `UNIT-197`).
+- Disp census over the image (`disp:ce`, five hits): `L19993`, `R0734`, `R0332` (LEA, owner structs not identified here), `R0180` (the loop above) and `R0265` (the read in the strike reduction). No other displacement store to +0xce. The class virtual +0x50 of vtable L00001 is `R0836`; its window (`R0836`..`L12584`) writes only +0xa0, so it does not rewrite +0xce for this class.
+- Later stores. The one later store found by the displacement census is the end-of-creation fold add of `+0x10e`. `L17042` copies an object block into `+0xbe` through `L17264` and has no direct caller (`SAV-1380`); `MAGIC-484` names `R0657`, `R0210` and the equip routines as writers of the `+0xbe` block. None of these is excluded here.
+- Value at the first tick: 0 plus the modifier byte +0x10e added by the fold. Item attachments of `R0184` run before the fold; equipment routines `R0848` and `R0849` add into the block at +0xfe (`ADD ECX,0xfe` at `L19994` and `L19995`, each followed by a `R0845` call). Shipped Armor and Shield blocks add zero to these bytes (`ITEM-ARMFOLD-033`), no effect arm stores into them (`ITEM-EFFARM-146`) and weapon equip stores none (`HERO-MODDK-161`); the attach slot `+0x3c` of a Units creature, a block loaded from a save and the callees of `vt+0x50` are unread.
+
+**Confidence.** Medium. The clear, the streamer loop bounds, the fold and the census are read in listings. Not read: `L02418` (taken as a clear from its argument shape: pointer, 0, 0x16), the bodies of the item routines and the attach slot, the allocation of the actor, and callers of the five constructors other than `R0501`.
+
+**Unknown.** An original run that reads actor+0xce of a creature with no listed items, then of one with a listed weapon, after creation would settle the item contribution.
+
+### UNIT-197
+
+- Older claims used: `HERO-MODDK-161`, `HERO-DKIDX-162`, `ITEM-ARMFOLD-033`, `ITEM-EFFARM-146`, `HERO-FOLD-033`, `HERO-MOD-016`, `MAGIC-484`, `UNIT-196`. Restates for `+0x10e..+0x113` the sweep of `HERO-MODDK-161` (Medium); adds the constructor clear, the block layout and the displacement census of this experiment.
+- Amends. None.
+- The block at +0xfe is 0x16 bytes (two words, six words at +0x102..+0x10c, six bytes at +0x10e..+0x113), because the modifier block at +0xd4 is 0x40 bytes and `R0844` builds a six-word block at +0xe6 (`L19996`) and a 0x16 block at +0xfe (`L19997`..`L19998`), then clears 0x40 bytes from its base (`L03992`..`L19999`). The constructors call `R0844` on actor+0xd4 (`L03994`..`L12596` for `R0501`); five callers in all.
+- `R1562` (`setSixWordsToHundred` in the registry) stores 0x64 to words at +0x102 + 2i (`L16297`) and bytes at +0x10e + i (`L09270`) for i = 0..5, then calls virtual +0x50 (`L08131`). Its four call sites are `L09275` (in `R0823`), `L09276` (in `R0065`), `L09271` and `L09272` (both in `R0430`): three routines, four call sites. `HERO-MODDK-161` names them as the chargen and fresh-hero routine, the `.ini` Humans arm and the `+god` order arm. The join `R0064` is not a caller. None is in `R0184`, `R0180` or `R0149`.
+- `R0149` has 13 direct callers and no store to these bytes in its body (decoded in full, R0149..R2061).
+- Disp census: 0x10e has one hit (`L09270`); 0x10f has one hit in `R1747` (LEA, another structure); 0x111..0x113 have none; 0x110 has 50 hits in 36 owners, of which the only one between L17286 and L07160 is a stack read at `L00892`. The census lists dword stores at `+0x110` in routines below `L17286` (for example `L16611`, `L16615`, `L16616`); their owners were not read and are classed by address only. `HERO-MODDK-161` records the same population (44 dword stores at `+0x10c` or `+0x110` in 32 functions, none storing an actor vtable). Displacement `0xfe` word accesses occur in `R2159`, `R0843`, `R0850`, `R0853` (copies, not read here).
+- Values: 0 after construction; 100 after one of the three routines runs on the actor. Shipped Armor and Shield blocks add zero to these bytes (`ITEM-ARMFOLD-033`), no effect arm stores into them (`ITEM-EFFARM-146`) and weapon equip stores none (`HERO-MODDK-161`); the attach slot `+0x3c` of a Units creature, a block loaded from a save and the callees of `vt+0x50` are unread.
+
+**Confidence.** Medium. The census is by displacement and by `ADD reg,0xfe`; a store through a pointer that does not encode these offsets (a block copy from another record) is not excluded, and the item routines were enumerated, not read.
+
+**Unknown.** The same original run as `UNIT-196`, reading actor+0x10e..+0x113.

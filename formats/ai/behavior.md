@@ -583,3 +583,19 @@ The group pass runs once per 16 counter values against one executor pass per act
 An attack order's Group is a fresh order-0 Group of exactly the resolved selected actors; its order 0 arm calls the engage routine `R0009` on the ordered victim, which tests neither the victim's health nor its list membership (AI-1111). Under orders 3 and 5 the participant row of the Heal table is the only branch for a human participant's member with no group-assigned target; order 5 takes the Move arm when its candidate count is 0 (the count includes corpses), order 3 never (AI-1113). Between a victim's teardown at health -10 or less and its reap no attacker's AI call reads it; the first AI call that reads the dead victim's action word is an attacker's `R0008` at the next AI slot, 1 to 16 counter values later, on the counter route `R0147` (Medium; the thread loop `R0075` is not excluded, `AI-1048`, and the counter increment position is unobserved, `AI-683`); the victim itself is detached from its Group at the reap and is not a member the routine walks (AI-1114).
 
 The group pass reads `ord+0x10` at member states 8 and 0x11, stands the member down when that actor's action word is 0x10 and passes it to `R0139`; on one path it rewrites `ord+0x68` with `ord+8` = 0xf (AI-1146). A typed census finds no operand at order bytes `+0x16`, `+0x17`, `+0x1c..+0x1f`, `+0x2c..+0x2f`, `+0x34..+0x37`, `+0x3e`, `+0x3f`, `+0x48..+0x4b`, `+0x4d..+0x4f`, `+0x5b`, `+0x64..+0x67`, `+0x6c..+0x6f` and `+0x72..+0x77` (AI-1147, Medium). The scroll setter `R0011` moves each member's parked Spell `actor+0x44` into `ord+0x30` and stores `+0x44` = 0 (SAV-1545). The kind-9 install copies `ord+0x3c`/`ord+0x3d` into `actor+0x60`/`+0x61`, which phase 0 passes to the admission (SAV-1546). The routines `R0054` and `R0043` write mover `+0x06`, `+0x70`, `+0x9c`, `+0x94` and `+0x96` (MOVE-241).
+
+## World list membership at load and at drop
+
+The second writer of the session override at `+0xb388` stores 0 with no jump between its zeroing and the store in the window `L19919..L19920`; the entry of `R0124` is unread. The two LOAD windows `L19925..L19926` and `L19927..L19928` contain no call of `R0033` or `R0826`; the callees of those windows are unread. The participant drop calls the remover `R1133` on the world list for each unit; the bodies `R0068` and `R0413` are unread. The removal of dead actors is unread (`AI-1176`, Medium).
+
+## Retreat check group list
+
+The list the retreat filter walks for an invisible candidate is the member list of the decider's Group as placed by `R0152`, a tail append; a lone member is tested against itself, and a zero group word is dereferenced without a test (`AI-1177`, Medium; member list as placed by `R0152`).
+
+## List add order
+
+Group members join the tail of their Group list through the calls of `R0152`; a new Group is added to its Player's group list at eleven sites through a node add that matches the tail add (shape match, Medium). The census also lists `L19984` (in `R1341`) and `L19985` as callers of `R0412`, and `SAV-GRPORD-058` reads the `R1341` load arm appending in file order; the order through `R0062` at `L16260` is unread. The Player list add method is unread (`AI-1178`, Medium).
+
+## Server thread launcher
+
+The launcher of the server thread has no call, branch, immediate or `.rdata` dword reference; 854 register calls and 4 register jumps are unresolved, so computed entry is not excluded (`AI-1179`, Medium).

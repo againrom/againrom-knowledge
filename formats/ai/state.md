@@ -268,3 +268,7 @@ release zeroes the route tail `mover+0x76`, so the member cycles until `mover+9`
 8 with the target in `ord+0x28` and the spell in `ord+0x30` (`AI-1113`).
 
 The scroll setter `R0011` moves each member's parked Spell `actor+0x44` into `ord+0x30` and stores `+0x44` = 0 (SAV-1545). The kind-9 install copies `ord+0x3c`/`ord+0x3d` into `actor+0x60`/`+0x61`, which phase 0 passes to the admission (SAV-1546). The group pass reads `ord+0x10` at member states 8 and 0x11 and stands the member down when that actor's action word is 0x10 (AI-1146).
+
+## Load, list order and launcher facts
+
+The session override at `+0xb388` is zeroed with no jump between its zeroing and the store in the window `L19919..L19920`; the entry of `R0124` is unread. The two LOAD windows `L19925..L19926` and `L19927..L19928` contain no call of `R0033` or `R0826`; the callees of those windows are unread (`AI-1176`, Medium). The retreat filter walks the member list of the decider's Group as placed by `R0152` (`AI-1177`, Medium). Group members join the tail of their Group list through the calls of `R0152`; a new Group is added to its Player's group list at eleven sites through a node add that matches the tail add (shape match, `AI-1178`, Medium). The launcher of the server thread has no call, branch, immediate or `.rdata` dword reference; 854 register calls and 4 register jumps are unresolved (`AI-1179`, Medium).

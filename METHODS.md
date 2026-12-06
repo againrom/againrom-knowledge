@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5995. Observation: 143. Static analysis: 5093. Mixed: 759.
+Claims labelled: 6001. Observation: 143. Static analysis: 5099. Mixed: 759.
 
 ## Ledger ai
 
@@ -77,7 +77,7 @@ Claims labelled: 5995. Observation: 143. Static analysis: 5093. Mixed: 759.
 | AI-812 | static analysis | ● active (amended) |
 | AI-813 | static analysis | ● active |
 | AI-814 | static analysis | ● active |
-| AI-815 | static analysis | ● active |
+| AI-815 | static analysis | ● active (amended) |
 | AI-816 | static analysis | ● active (amended) |
 | AI-354 | static analysis | ● active (amended) |
 | AI-355 | static analysis | ● active |
@@ -626,6 +626,10 @@ Claims labelled: 5995. Observation: 143. Static analysis: 5093. Mixed: 759.
 | AI-1092 | static analysis | ● active |
 | AI-1093 | static analysis | ● active |
 | AI-1094 | static analysis | ● active |
+| AI-1176 | static analysis | ● active |
+| AI-1177 | static analysis | ● active |
+| AI-1178 | static analysis | ● active |
+| AI-1179 | static analysis | ● active |
 
 ## Ledger alm
 
@@ -6081,6 +6085,8 @@ Claims labelled: 5995. Observation: 143. Static analysis: 5093. Mixed: 759.
 | UNIT-168 | static analysis | ✔ promoted (branch candidate) |
 | UNIT-176 | static analysis | ● active |
 | UNIT-169 | static analysis | ✔ promoted (branch candidate) |
+| UNIT-196 | static analysis | ● active |
+| UNIT-197 | static analysis | ● active |
 
 ## Ledger video
 

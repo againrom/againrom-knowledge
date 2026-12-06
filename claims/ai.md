@@ -1069,7 +1069,7 @@ Apart from the unclassified hits, no walker was found that compares its position
 | AI-812 | Defender cover drops fliers when the protected unit's reach is below 2, then engages the nearest flier if any remain, else the nearest unit; none of the four bodies read tests health or state (the occupant source and `R0009` are unread). | High / Medium | ● active (amended) | [EXP-0653](../experiments/EXP-0653-rom1-ai-seven/) |
 | AI-813 | `R0036` returns, per axis, the sub-cell centre gap minus both half footprints floored at 0, takes the larger axis, shifts right 8 and adds 1; wide or mid-step units are measured edge to edge. | High / Medium | ● active | [EXP-0653](../experiments/EXP-0653-rom1-ai-seven/) |
 | AI-814 | Group target ties: each scorer compares signed costs with strict less-than over members, then candidates head to tail; the first of equal costs is kept, and both scorers share that code. | High / Medium | ● active | [EXP-0653](../experiments/EXP-0653-rom1-ai-seven/) |
-| AI-815 | The retreat check hands the wounded unit to `R0021`; an invisible enemy stays a candidate when any groupmate's See-invisible byte is at least the `R0036` distance to it. | High / Medium | ● active | [EXP-0653](../experiments/EXP-0653-rom1-ai-seven/) |
+| AI-815 | The retreat check hands the wounded unit to `R0021`; an invisible enemy stays a candidate when any groupmate's See-invisible byte is at least the `R0036` distance to it. | High / Medium | ● active (amended) | [EXP-0653](../experiments/EXP-0653-rom1-ai-seven/) |
 | AI-816 | No withdrawal-specific Teleport branch was found in the decoded retreat tail and caster routines; the tail writes move kind 1 to a flee cell or reacquires, and the immediate spell ids loaded are 6 and 1. | Medium / Unknown | ● active (amended) | [EXP-0653](../experiments/EXP-0653-rom1-ai-seven/) |
 
 ### AI-810
@@ -1166,6 +1166,8 @@ Listings `filter.txt` (`R0021`), `tail-hp.txt`, `tail-radius2.txt`, `dispatcher-
 **Confidence.** High for the loop and compares. Medium for the names: that `+0x144` bit `0x8000` is invisibility and that `decider+0x70` is the group member list rest on `AI-694`, `AI-718` and `AI-GROUPSEE-068`.
 
 **Amends.** None. It reads instruction by instruction what `AI-718` states at Medium for `R0021`.
+
+**Amended.** By `AI-1177`: the Unknown on whether the decider is in its own `+0x70` list is answered for the nodes `R0152` places (at its return an actor is a node of the list in its `+0x70`); other writers of `+0x70` and removals that leave it set are unread.
 
 **Unknown.** Settle with the original: `rom.exe` EN, a computer unit of a ranged class below its Withdraw threshold with an invisible hero at 3 cells (Invisibility cast) and a groupmate with a See-invisible byte of at least 3 standing 2 cells from the hero; record whether the unit withdraws.
 
@@ -11954,3 +11956,78 @@ Composed from published claims; no window of this experiment.
 **Unknown.** Settle with the original: a mission with a computer-owned Dragon in combat; in one session tick log the entries of `R0076`, `R0009` (with nesting depth), `R0393`, `R0193`, `R0016`, `R0268` and `R0003` in order, with the counter value.
 
 **Amends.** None. **Extends.** `AI-554`, `MAGIC-430` (the nesting of the re-entry), `MAGIC-428`, `MAGIC-AI-012`, `AI-371`, `AI-1048`.
+## World list membership on load and on drop
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1176 | The second writer of `+0xb388` (`L16384`, in `R0124`) stores 0 with no jump between its zeroing and the store in its window; the two LOAD windows have no call of R0033 or R0826; the participant drop calls the remover R1133. | Medium | ● active | [EXP-0682](../experiments/EXP-0682-rom1-combat-magic/) |
+
+### AI-1176
+
+- Older claims used: `AI-1047` (the zero store at `L16384`, `xor eax,eax` at `L00779`), `AI-1046`, `AI-653` (classification of the 40 references to [L00240]), `AI-1114` (the drop), `MOVE-113`, `PARTY-ENDCULL-026`, `SAV-LOADREG-878`, `MOVE-TICK-013`. `MOVE-113` reads `L07384` as the campaign mission-end arm and `R0826` as emptying the world list (High); `L19917` and `L19918` are unread.
+- **Amends.** None. It names two LOAD windows and does not narrow the `AI-653` Unknown on whether a LOAD empties the list before re-adding.
+- C2(c). Window `L19919`..`L19920` of the admitted-instrument listing shows no conditional or unconditional jump instruction between the zeroing `L00779` and the store `L16384` (the window holds two calls to `R0120` and no `J` mnemonic). The register is zeroed with no jump between its zeroing and the store in the window `L19919..L19920`; the entry of `R0124` is unread, so entry-side branches are not excluded. The value is 0 (`AI-1047`).
+- C2(a). The list-clear helper is `R0033`: it calls `R0251` on the list at +4 and returns (`L19921`). Callers of `R0033`: `L13878` (in `R0826`, preceded by the load of [L00240] at `L13877`), `L19922`, `L19923`, `L19924`, `L17867`. Callers of `R0826`: `L07384` and `L19917` (both in `R0701`) and `L19918` (in `R1283`); `MOVE-113` reads `L07384` as the campaign mission-end arm (High); `L19917` and `L19918` are unread. The LOAD arm windows `L19925`..`L19926` and `L19927`..`L19928` call neither `R0826` nor `R0033`: the loop `L16376`..`L16377` calls the add `R0032` (`L12539`, which forwards to `R0292` on list +4) and `L13889` passes the list to the world constructor `R0118`. So membership at the start of the loop is whatever an earlier routine left; the body of `R0251` and the callers of `R0826` are unread.
+- C2(b), removal side only. `R1133` (find through `R0068`, then remove through `R0413`) has 13 direct callers (`L07375`, `L19929`, `L19930`, `L12780`, `L19931`, `L19932`, `L19933`, `L01926`, `L19934`, `L00233`, `L19935`, `L18391`, `L00374`). In the drop `R1132`, the loop at `L19936`..`L19937` loads [L00240] (`L13888`), calls `R1133` (`L19932`) and steps to the next entry (`R0029`), so the participant drop calls the remover `R1133` on the world list for each unit; the bodies `R0068` and `R0413` are unread. The wrapper `R0121` (callers `L19938`, `L19939`, `L19940`, `L19941`) and `R0067` (`L13887`, `L19930`) also remove. Which of these runs for an actor whose action word is 0x10 or whose health is -10 or below was not traced; that part of the question stays Unknown.
+
+**Confidence.** Medium. The window listings show the cited instructions. Not read: `R0251`, `R0068`, `R0413`, the callers of `R0826`, the entry of `R0124`, and every caller of the removal sites.
+
+**Unknown.** (a) A run that loads a save over a running mission and counts the list at `L16376`; (b) a run that kills a unit and logs the list membership at the teardown and at the next AI slot.
+
+## Retreat check group list
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1177 | The list walked at `L18052` is the decider's Group member list (`[decider+0x70]`), as `R0152` places members by tail append; a lone member is tested against itself; a zero `+0x70` is dereferenced untested. | Medium | ● active | [EXP-0682](../experiments/EXP-0682-rom1-combat-magic/) |
+
+### AI-1177
+
+- Older claims used: `AI-815` (loop, compare, the Unknown on the decider being in its own list), `AI-718`, `AI-GROUPSEE-068`, `AI-1111`, `AI-GROUP-009`, the cards that name `R0152` and `R1140`.
+- **Amends.** `AI-815` (its Unknown on whether the decider is in its own `+0x70` list is answered for the nodes `R0152` places; the Amended line is on `AI-815`).
+- Walk. `L18052` loads EAX = `[ECX+0x70]` (ECX is the decider), `L19942` loads EDI = `[EAX+4]` (the list head), `L19943` tests it (`JZ L19944` sets the member to 0), a node's data is `[node+8]` and its next link `[node]` (`L19945`..`L19946`). A zero member jumps to `L16735` with EBX = the candidate (`L19947`, `JZ L19948`..), i.e. the candidate stays marked for removal. For each member `R0036(candidate, member)` is compared with the byte `[[member+0x158]+0x71]` (`L18141`..`L00083`); `JA L19949` skips the clear, otherwise EBX is zeroed (`L19950`). The loop continues through every node (`L19951` `JNZ L19952`), so one member in range keeps the candidate.
+- Builder. `R0152(this = Group, arg = actor)`: when `[actor+0x70]` is nonzero it calls the remover `R1140` on the old group (`L08348`, `L18739`, `L08349`); it then calls `R0292` on the Group object itself (`L06064`; the same method the world wrapper `R0032` reaches with `+4` added, `L01012`), stores `actor+0x70 = this` (`L06065`) and `Group+0x44 = [actor+0x14]` (`L06066`). `R1140` calls `R1133` (find and remove, `AI-1176`) and stores `actor+0x70 = 0` (`L19953`).
+- (a) At the return of `R0152` an actor is a node of the list in its `+0x70`, because the append precedes the store in the same routine. `AI-1111` reads the four callers of the remover `R1140`; the 13 callers of `R1133` (`c2-census.txt`) other than `R1140` were not read for a removal that leaves `+0x70` set. Other stores to `+0x70` (the saved-state rebind, `L06040`) were not read, so an actor whose `+0x70` came from another writer is not shown to be a node.
+- (b) A Group holding only the decider has one node, the decider: the test is `R0036(candidate, decider)` against the decider's own `+0x71` byte.
+- (c) No test of `[decider+0x70]` precedes the load at `L19942`; with `+0x70` zero the read is at address 4. The list walked for a decider whose `+0x70` is a Group is that Group's list; a decider that is not a node but holds that Group pointer walks the same list. The callers' deciders other than the retreat predicates (`R0105`, `R0106`) were not read.
+
+**Confidence.** Medium. The walk and the builder are listing reads (windows `R0021`..`L19954` and `R0152`..`L19955`). Not read: `R0292` (taken as the tail append from `AI-653` and the older cards), `R1133` beyond its two callees, the other `+0x70` writers, and 13 of the 15 callers of `R0021`.
+
+**Unknown.** An original run that holds a Group with one invisible-seeing member and logs the candidate list before and after `R0021`.
+
+## List add order of players, groups and members
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1178 | Members join the tail of their Group list through the 15 `R0152` sites; Groups join their Player `+0x24` list at eleven sites through a node add matching the tail add (shape match); the Player list add is not located. | Medium | ● active | [EXP-0682](../experiments/EXP-0682-rom1-combat-magic/) |
+
+### AI-1178
+
+- Older claims used: `AI-653` and the card at the `R0032` line (AddTail by name), `AI-1177` (the member list of a Group is filled by `R0152`), `SAV-GRPLIST-807` (not about order), `PARTY-WRITE-011`, `SAV-GRPORD-058`, `MOVE-TICK-013`, `AI-362`, `SAV-1252`, `PARTY-ORIGIN-010`, `PARTY-SESSION-008`.
+- **Amends.** None. Restates the call counts of `PARTY-WRITE-011` (15 calls of `R0152`, 13 of `R0198`, 4 of `R0292`) and adds the body of `R0412`.
+- Member lists. `R0152` calls `R0292` on the Group (`L06064`), which forwards to `R0412` (`L19956`). `R0412` builds a node with `[this+8]` as the previous link (`L19957`..`L19958`), stores the data at node `+8` (`L19959`), links the old tail's next field `[[this+8]]` to it (`L19960`) or, with an empty list, stores it as head `[this+4]` (`L19961`), then stores it as tail `[this+8]` (`L19962`). A new entry is therefore the tail. The 15 direct callers of `R0152`: `L07381`, `L13995`, `L07349`, `L10369`, `L18751`, `L18752`, `L07347`, `L14324`, `L10367`, `L10368`, `L16260`, `L16261`, `L16262`, `L07345`, `L08194`; `R0292` has four callers in all (`L06032` is the trap caster's receiver list, not a Group).
+- Group lists. Each of the 13 callers of `R0149` is followed within 0x80 bytes by a call of `R0198` in twelve windows; eleven of them (`L19963`, `L19964`, `L19965`, `L19966`, `L19967`, `L19968`, `L19969`, `L19970`, `L19971`, `L19972`, `L19973`) load `[player+0x24]` into ECX immediately before the call; at `L08192` ECX comes from `[EBP-0x34]` and the window shows no `+0x24` load; `R0196` (`L14242`) has no add in its window. `R0198` calls `R0419`, whose first fourteen instructions match `R0412` (previous link `[this+8]`, data at node `+8`, test of `[this+8]`); its window ends at `L19974`, so the tail-versus-head result for Group lists is the shape match, not a read to the return. `R0198` has 13 direct callers (`L07380`, `L19975`, `L19976`, `L14235`, `L00533`, `L19977`, `L14323`, `L00295`, `L19978`, `L19979`, `L19980`, `L07342`, `L08192`).
+- Player list. The global [L00380] has one store of a pointer (`L19981`, after `L19982` at `L19983`) and one store of 0 (`L07319`); 93 other references are reads (census `c4-census-player-list.txt`). Which read site adds a Player was not read; the add method is therefore Unknown.
+- Other callers of `R0412`. The census lists `L19984` (in `R1341`) and `L19985` as callers of `R0412` besides the sites above. `SAV-GRPORD-058` (High) reads the `R1341` load arm appending in file order. The order through `R0062` at `L16260` is unread.
+- Order after a save is loaded. The member loader `R0062` adds each member through `R0152` at `L16260`. The order of the saved records and the other load paths were not read here; `SAV-GRPORD-058` reads the `R1341` load arm and the order through `R0062` is unread.
+
+**Confidence.** Medium. `R0412` is read whole; `R0419` only to its first test; the player list and the load order are not read.
+
+**Unknown.** The add method of the Player list (windows after the reads in `R0414`); the loader loop order of `R0062` against the saved record order. An original run that logs the member order of one Group before saving and after loading would settle the second.
+
+## Server thread launcher reachability
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1179 | The launcher `R0456` has no reference by call, branch, immediate or `.rdata` dword (`L06490..L06491`); 854 register calls and 4 register jumps are counted, not resolved; computed entry and per-mode results stay Unknown. | Medium | ● active | [EXP-0682](../experiments/EXP-0682-rom1-combat-magic/) |
+
+### AI-1179
+
+- Older claims used: `AI-702`, `AI-904` (no rel32 site targets `R0456`; `R0261` is a six-instruction thunk to `R0075`), `AI-639`, `AI-385`, `SESS-082`, `MOVE-113`. Restates `AI-702` (High / Medium: whole-file raw scan, no rel32, no 4-byte occurrence, no push or mov immediate) and `AI-385`; adds the register-transfer counts (854 calls in 286 owners, 4 jumps), which are counts only. Run with `EnumRefs` on the repaired project of the RU image.
+- **Amends.** None.
+- Census (listing `c5-census.txt`): references to `R0456` by reference manager, by call or branch, with the `.rdata` dwords (`L06490..L06491`), and by immediate: 0 hits each. References to `R0261`: 1 by reference manager and 1 by immediate (the thread-procedure operand inside the launcher, `AI-904`), 0 by call or dword.
+- Computed transfers, counted only: instructions of the form call register 854 (286 owners, 7 in undisassembled or function-less code) and jump register 4 (4 owners). The targets of these sites were not resolved; the forms call or jump through a memory operand (`CALL dword ptr [..]`, jump tables) were not enumerated in this pass.
+- Session modes (single player, campaign, network host, network client): no mode was traced; the static read does not show an entry to `R0456` in any of them, and does not exclude one through the unresolved register transfers.
+
+**Confidence.** Medium for the zero reference counts (instruments: reference manager, call/branch and dword scan, immediate scan; blind spot: an address built by arithmetic or loaded from a computed table). Unknown for computed entry.
+
+**Unknown.** A breakpoint run of the original on `R0456` through one mission load and one 16-tick block, in each session mode, logging a hit or none.

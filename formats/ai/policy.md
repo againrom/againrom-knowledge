@@ -236,3 +236,9 @@ Below the Wimpy bound with a living hostile, the group walker tail gives a membe
 The group pass reads `ord+0x10` at member states 8 and 0x11, stands the member down when that actor's action word is 0x10 and passes it to `R0139`; on one path it rewrites `ord+0x68` with `ord+8` = 0xf (AI-1146). The scroll setter `R0011` moves each member's parked Spell `actor+0x44` into `ord+0x30` and stores `+0x44` = 0 (SAV-1545). The kind-9 install copies `ord+0x3c`/`ord+0x3d` into `actor+0x60`/`+0x61`, which phase 0 passes to the admission (SAV-1546).
 
 The route step `R1543` (no direct caller found) turns toward the cell of the node at `list+4` of the unit's dynamic route list, which MOVE-156 calls the tail at `+0x17c`, by the signs of the cell-centre difference and moves along the straight line; none of `R1543`, `R1356`, `R1542` and `R2323` tests a distance, and other routines of the route machinery do (SAV-1577, MOVE-208). What the whole route does from a first cell far from the unit is not settled (SAV-1577).
+
+## Load, list order and launcher facts
+
+The session override at `+0xb388` is zeroed with no jump between its zeroing and the store in the window `L19919..L19920`; the entry of `R0124` is unread. The two LOAD windows `L19925..L19926` and `L19927..L19928` contain no call of `R0033` or `R0826`; the callees of those windows are unread (`AI-1176`, Medium). The retreat filter walks the member list of the decider's Group as placed by `R0152` (`AI-1177`, Medium). The launcher of the server thread has no call, branch, immediate or `.rdata` dword reference; 854 register calls and 4 register jumps are unresolved (`AI-1179`, Medium).
+
+Group members join the tail of their Group list through the calls of `R0152`; a new Group is added to its Player's group list at eleven sites through a node add that matches the tail add (shape match, `AI-1178`, Medium).
