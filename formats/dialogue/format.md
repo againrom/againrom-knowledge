@@ -670,3 +670,9 @@ default/continuation rule. An absent resource is a separate Unknown: the payload
 loader does not test the open result before requesting length, and the remaining
 lookup/read/exception chain is not closed. Equal EN/RU code does not prove the
 missing-resource presentation or native voice result. — TAVERN-BIO-042
+
+The documents panel draws its wrapped lines through the sibling of the dialogue
+line routine with font 4: first-line indent 14 px instead of 10, one font draw
+per word of a justified line and one per other line, with no shadow pass (Medium:
+the draw slot +0x14 body and L19654's arithmetic were not read separately).
+— TEXT-139, DLG-LINE-038

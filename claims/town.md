@@ -3672,3 +3672,21 @@ R1414's side-completion branch destroys and shifts out one child, decrements the
 **Confidence.** Medium for the composed expiry/presence result. Registry helpers, destructor L17496, list helpers and outside aliases are not closed. No global deletion-call census or runtime observation was made.
 
 **Unknown.** Removing a current record while holding the chapter's inn arrays unchanged; complete town LOAD continuation. Evidence: presence mission-loader, completion and registration listings, plus closure loader-boundary.
+
+## Tavern left panel destinations
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-583 | R0892 blits LeftStats.bmp at (0,0) and LeftPicture.bmp 238 px below at 640x480 (Medium by origin); no third blit in the first 87 instructions; the further pictures of TAVERN-TALKSTATS-017 and TOWN-282 have Unknown destinations. | High / Medium / Unknown | ● active | [EXP-0679](../experiments/EXP-0679-rom1-client-ui/) |
+
+### TOWN-583
+
+- `R0892` (window `R0892`-`L19667`, 87 instructions, the routine's remainder not read): `L19668` calls `R1224` with `ECX = this`, an output pair on the stack and a pointer to `this+0x8`; `L19669` locks the surface (`R0346`); `L19670` calls vtable `+0x18` of the object at `this+0x78` with `(x, y, 0, 0, 0)` where `(x, y)` is the output pair; `L19671` calls vtable `+0x18` of the object at `this+0x7c` with `(x, y + 0xee, 0, 0, 0)`. `TOWN-009` gives `+0x78` as `LeftStats.bmp` and `+0x7c` as `LeftPicture.bmp`, both under `graphics/Interface/Inn/`.
+- `R1224` (23 instructions, read whole) calls `R1212` once per coordinate. `R1212` (first 23 instructions) copies the second pair into the first and, when the parent pointer at `this+0x30` is nonzero, calls `R1213` with that parent's `+0x8` and `+0xc`; `R1213` and the loop tail were not read. The result is the object's own position plus its ancestors' origins (`TOWN-333` names it the ancestor accumulator). The left panel's own rectangle is `(0,0)-(160,480)` and the origin addend is zero at 640x480 (`TOWN-064`, `TOWN-222`). So the two blits land at `(0,0)` and `(0,238)`.
+- After the two blits the routine tests the pointer argument at `L19672`-`L17094` (`+0x18c` bit `0x40`) and calls the shared card `R0877` with a rectangle built from `ESI = 0xc` and `EDI = 0xac` (172) offset by the output pair (`L19673`-`L10185`): the shared character/unit panel call that `TAVERN-TALKSTATS-017` and `UNIT-PICT-036` read; `R0877` was not read in this experiment, and `TOWN-282` reads the keyed blit at the routine's end. No other vtable `+0x18` blit lies in the 87 instructions read; the rest of `R0892` and its siblings were not read.
+
+**Confidence.** High for the two blit calls and their argument order. Medium for the origin: `R1212`'s loop tail and `R1213` are unread, and the zero origin rests on `TOWN-222`. Unknown for any further blit. The routine draws further pictures whose destinations are Unknown; the two blits are at 640x480 (Medium by origin).
+
+**Unknown.** Whether any blit of this routine or its siblings lies at x 160 to 176, and the archive entry of the pictures `TAVERN-TALKSTATS-017` reads. A run of the original at the tavern with a capture of the left 176 columns, compared with the two files, settles a third bitmap.
+
+**Amends.** None. It resolves the destination of the two unconditional blits that `TOWN-282` and `TAVERN-TALKSTATS-017` leave open (`TOWN-282`: "did not resolve to a pixel destination").

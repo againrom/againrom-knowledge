@@ -724,3 +724,7 @@ The read side-completion route applies its unlock while retaining the current
 main chapter. The next tavern activation can expose a type already named there,
 with positive pool. Native journey and alternate routing remain open.
 — TAVERN-UNLOCK-043
+
+The tavern left panel blits its stats bitmap at the panel origin and its picture
+bitmap 238 px below it at 640x480 (Medium by origin); the routine draws further
+pictures whose destinations are Unknown. — TOWN-583

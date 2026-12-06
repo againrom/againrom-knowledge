@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5959. Observation: 143. Static analysis: 5057. Mixed: 759.
+Claims labelled: 5967. Observation: 143. Static analysis: 5065. Mixed: 759.
 
 ## Ledger ai
 
@@ -1746,7 +1746,7 @@ Claims labelled: 5959. Observation: 143. Static analysis: 5057. Mixed: 759.
 | MENU-GEOM-006 | mixed | ✔ promoted |
 | MENU-STATE-007 | static analysis | ● active |
 | MENU-STRTAB-008 | static analysis | ● active |
-| MENU-DOC-009 | static analysis | ● active |
+| MENU-DOC-009 | static analysis | ● active (amended) |
 | MENU-ESC-010 | static analysis | ✔ promoted (partially retracted) |
 | MENU-ITEM-011 | static analysis | ✔ promoted |
 | MENU-ITEM-012 | static analysis | ✔ promoted |
@@ -1859,6 +1859,11 @@ Claims labelled: 5959. Observation: 143. Static analysis: 5057. Mixed: 759.
 | MENU-170 | static analysis | ● active (branch candidate, amended) |
 | MENU-171 | static analysis | ● active (branch candidate) |
 | MENU-172 | static analysis | ● active (branch candidate) |
+| MENU-176 | static analysis | ● active |
+| MENU-177 | static analysis | ● active |
+| MENU-178 | static analysis | ● active |
+| MENU-179 | static analysis | ● active |
+| MENU-180 | static analysis | ● active |
 
 ## Ledger mission
 
@@ -5533,6 +5538,8 @@ Claims labelled: 5959. Observation: 143. Static analysis: 5057. Mixed: 759.
 | TEXT-135 | static analysis | ✔ promoted |
 | TEXT-136 | static analysis | ✔ promoted |
 | TEXT-137 | static analysis | ✔ promoted (branch candidate) |
+| TEXT-139 | static analysis | ● active |
+| TEXT-140 | static analysis | ● active |
 
 ## Ledger town
 
@@ -5845,6 +5852,7 @@ Claims labelled: 5959. Observation: 143. Static analysis: 5057. Mixed: 759.
 | TOWN-564 | static analysis | ● active (branch candidate) |
 | TOWN-565 | static analysis | ● active (branch candidate) |
 | TOWN-569 | static analysis | ● active |
+| TOWN-583 | static analysis | ● active |
 
 ## Ledger trigger
 

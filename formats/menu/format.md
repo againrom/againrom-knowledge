@@ -531,3 +531,28 @@ capability 0x400 is set. A following click dispatches by its current cursor,
 so the move arm calls the move builder; a silent refusal is not established.
 Modifiers, panel/held-item overrides, cursor pixels, message/sound and delivery
 remain bounded by unread helpers and runtime. — MENU-CAST-153
+
+The cursor manager's use-count routine R0323 has 12 direct call sites: the
+cursor setter, the poll, and routines whose callers were read only in part (Medium).
+The poll steps the frame index and draws it, so, where the poll runs with the use
+count at 1, a cursor registered with more than one frame is drawn at index 1 and
+above (Medium for the mission map; Unknown for town). — MENU-176
+
+While an Esc panel is shown, the panel render calls the cursor forwarder with the
+default cursor after its first present, and the map hover routine R0219
+returns before any cursor call because the session word is not 1; other writers
+were not excluded. — MENU-177, AI-CURSOR-193
+
+Whether the pointer position changes the cursor while the panel is shown is
+Unknown: only the map hover routine was read as gated off by the session word.
+— MENU-177
+
+The documents panel selects bitmap elements 1 on hover and 2 on press for the
+two arrows, and 2 and 3 for OK; OK element 1 (Ok_on) is selected by no arm of the
+routine R1160 that stores the arrow and OK states; other writers of the OK
+state and the paint reads were not read. — MENU-178
+
+An armed Cast posts 0x408 to three receivers that each store one field, passes
+registry slot 7 to the sound routine, and its close routine stores no spell word
+in its own body; the third field is read by the minimap paint gate R0310, and
+any other reader was not searched (Unknown). — MENU-180

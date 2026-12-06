@@ -2712,3 +2712,36 @@ was found; absence of every indirect or bitmap-rendered copy remains Unknown.
 **Confidence.** High for the literals, the integer conversion and the pushed
 arguments. Medium that the three calls are MFC string concatenations: they
 are identified by their argument shape, not read.
+
+## Documents panel text and typed-character byte
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-139 | The documents panel draws wrapped lines through R1159 with font4, not R0764: width 456, first-line indent 14 px; same justification and no shadow pass (Medium); one font draw per word of a justified line. | High / Medium | ● active | [EXP-0679](../experiments/EXP-0679-rom1-client-ui/) |
+| TEXT-140 | In the read route the byte is the WM_CHAR wParam; the import directory has no ToAscii, MapVirtualKey, VkKeyScan or layout entry (CharUpperA, OemToCharA, CharToOemA are imported); thunk callers not enumerated; layout dependence Medium. | High / Medium | ● active | [EXP-0679](../experiments/EXP-0679-rom1-client-ui/) |
+
+### TEXT-139
+
+- Wrap: `R1292` (window `R1161`-`L19641`, the first 256 of the 295 instructions printed; the rest is not cited) sets the document rectangle at `element+0x24` to `(0x5c, 0x48, 0x224, 0x1a0)` = `(92,72)-(548,416)`, 456 wide (`L19642`-`L19643`), reads the text with `R1293` and calls `R0726` at `L19644` with `ECX = [L06186]` (font4, `TEXT-API-007`) and the rectangle pointer; the result is stored in the array at `element+0x10` (`L19645`). The wrapper's own rule is `DLG-WRAP-009`.
+- Paint: `R1158` (88 instructions to its `RET`) calls `R2322` at `L19646` with the element `[this+0x68]+0x148 + [this+0xb8]*60` and the panel origin. `R2322` copies the rectangle (`CopyRect`, `OffsetRect` by the origin, imports `L01508` and `L09783`) and calls `R1159` at `L19647` with `ECX = [L06186]`, first line `element+0x38`, last line `first + 0x15` (21 lines), the array at `element+0x10`, ink `[[L11367]+8]` and pitch 0.
+- `R1159` (190 instructions, read to its `RET 0x18`): with pitch 0 the pitch is the result of slot `+0x24` of the object at `font+0x4`, the glyph sprite (`TEXT-API-007`) (`L19648`-`L19649`); `y = rect.top + pitch*(i - first)`. A line gets bit 2 (justified) when it is not the last array line and does not end in `0x0d` (`L19650`-`L19651`), bit 1 (paragraph first) when `i = 0` or the previous line ends in `0x0d` (`L19652`-`L19653`). A justified paragraph-first line is drawn by `L19654` at `x = rect.left + indent` with width `rect.width - indent` (`L19655`-`L19656`); a justified other line at `rect.left` through `L19654` (`L19657`-`L19658`); an unjustified paragraph-first line at `rect.left + indent` and others at `rect.left`, through the font's vtable `+0x14` (`L19659`). `indent` is the dword at `[[font+8]+0x80]` (`L19655`, `L19660`).
+- The indent value: `font4.dat` dword 32 is 14; `font1.dat` dword 32 is 10, equal to `DLG-LINE-038`'s indent; fonts 2, 3, 5 give 6, 0, 16 (`evidence/pass7-fontdat.txt`, both roots equal). So the documents panel indents a paragraph's first line 14 px, with the justify width reduced by 14.
+- Not the dialogue routine: the dialogue lines are drawn by `R0764` through `R0765` and `R0571` (`DLG-LINE-038`). `L19654` (148 instructions) and `R0765` (147) were compared line by line (`evidence/derived/justify-diff.txt`): they differ in the draw call (the font's vtable `+0x14` directly, against `R0571`, which `DLG-LINE-038` reads as shadow then ink), its argument set-up and relocated branch targets. Justification arithmetic was read in `R0765` by `DLG-LINE-038`; for `L19654` it is the equal instruction stream, not a separate arithmetic read.
+
+**Confidence.** High for the call chain, the rectangle, the per-line flags, the indent source and the value 14 (instructions plus a data read of both roots). Medium for "same justify rule" and "no shadow": they rest on the instruction comparison, not on a separate trace of `L19654`'s floating-point path; the draw slot `+0x14` body was not read. The draw count is one font draw per word of a justified line and one per other line, with no shadow pass (Medium: the draw slot `+0x14` body and `L19654`'s arithmetic were not read separately).
+
+**Amends.** None. It adds the first-line indent and the routine identity to `MENU-DOC-009`, which states font 4 and the pitch from the glyph sprite.
+
+### TEXT-140
+
+- Byte path: the frame message map entry for `0x102` is `R0774` (`TOWN-487`), which forwards `0x102` and the character to the root object (window `R0774`); `R0390` routes it (`MENU-179`); the menu button's slot `R1852` converts the byte with `R1517` then `R1173`; the generic button slot `R0780` converts with `R1517` (`MENU-116`, registry).
+- `R1517` returns a byte below `0x80` unchanged, then reads `[L06203]`, decrements it and returns unchanged unless it was 1; with 1 it adds `0xc0` to `0xc0`-`0xef` and `0xf0` to `0xf0`-`0xff`. `R1173` branches on the same word: not 1 goes to the CRT `tolower` (`R1174`); 1 adds `0x20` to `0x80`-`0x8f`, `0x50` to `0x90`-`0x9f`, else the CRT (`evidence/pass6.txt`, `TEXT-IN-005`, `TEXT-LOWER-006`). The brief's `[L06203]` was taken to be this word; the listing label was not resolved.
+- The word has 4 dword references in the image: loads in `R0793`, `R1517`, `R1173` and one store at `L11052` in `R0616`, which stores `(last character of a string) - 0x30` after a string copy and a `REPNE SCASB` length (`evidence/pass8.txt`, `evidence/pass9.txt`). The string comes from `R0721`/`R0533`, not read. The selector is data-driven, not read from the keyboard.
+- Import directory (471 entries, read from the import descriptors): no `ToAscii`, `ToUnicode`, `MapVirtualKey*`, `VkKeyScan*`, `GetKeyboardLayout*`, `GetKeyboardState`, `GetKeyNameText` or `LoadKeyboardLayout`. `TranslateMessage` has 11 slot references: 9 in 8 game-range routines (`R0644`, `L06382` holds two, `R0099`, `R1664`, `R2036`, `R0719`, `R0821`, `R0736`) and 2 in the MFC range (`L19661`, `L19662`); `GetKeyState` has 7, all in `L19663`-`L19664`; `GetAsyncKeyState` has 2 references: the call at `L19665` and a thunk jump at `L19666`, whose callers were not enumerated (`evidence/pass6.txt`). The image does import and call `CharUpperA`, `OemToCharA` and `CharToOemA`; thunk callers and dynamically resolved entries were not enumerated.
+- In the read route the byte is the `wParam` that `TranslateMessage` posts as `WM_CHAR`. No table read in that route maps a scancode or virtual key to it. The selector `R1517`/`R1173` converts bytes of `0x80` and above and folds every byte to lower case before the accelerator compare (`TEXT-IN-005`, `TEXT-LOWER-006`).
+
+**Confidence.** High for the import absence set and the selector code. Medium that the byte depends on the active layout: that follows from `TranslateMessage` and the window's ANSI class, which are the operating system's behaviour and were not read from the program; `GetProcAddress`-resolved calls were not enumerated. Unknown for the string behind the selector.
+
+**Unknown.** Which string sets the selector and whether the EN install gives 1. A run of the original with a Russian and a US layout, typing one Cyrillic letter in a text field, settles the layout dependence.
+
+**Amends.** None. It extends `TEXT-IN-005` and `TEXT-LOWER-006`, which left the callers' use open; both are cited in the body.

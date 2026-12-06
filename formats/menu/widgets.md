@@ -298,3 +298,18 @@ Literal localized building.txt labels for classes 15, 16, 28 and 29 remain
 Unknown in this measurement. Their definition names do not supply those UI
 strings. Reading rows 14, 15, 27 and 28 through the text resolver on both
 roots would settle the labels. — UNIT-155
+
+A typed character reaches the menu rows through the frame's character route and a
+child walk that stops at the first row answering; two rows with the same
+accelerator resolve to the earlier row in append order (Medium: L19634 unread),
+unless the focus child answers first (Medium: the writer of +0x38 was not traced);
+Enter matches any row. — MENU-179, MENU-116, MENU-KEY-013
+
+In the read route (the frame's character entry, the container walk, the menu button
+slot) the character is the code the operating system posts for a character
+message; the image's import directory has no layout, scancode or virtual-key
+translation entry (ToAscii, MapVirtualKey, VkKeyScan and the others TEXT-140
+lists), and thunk callers and dynamically resolved entries were not enumerated.
+The program's selector converts bytes of 0x80 and above through a string-set
+word and folds every byte to lower case before the accelerator compare. Medium
+that the byte depends on the layout. — TEXT-140, TEXT-LOWER-006
