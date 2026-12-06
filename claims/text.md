@@ -1870,7 +1870,7 @@ Unknown.
 |---|---|---|---|---|
 | TEXT-SAVELABEL-054 | The two-level direct-caller search for the converter and its wrapper finds none of the nine named SAVE/LOAD dialog functions; the later virtual list-row path reaches the converter. | Medium | ● active (amended) | [EXP-0372](../experiments/EXP-0372-save-label-encoding/EXP-0372.md) |
 | TEXT-SAVELABEL-055 | Withdrawn: the capped name class was said to be constructed nowhere by a literal vtable store; its vtable is `L07729`, three instructions store it, and `TEXT-075` finds its one construction at `L07730`. | — | ✖ retracted | [EXP-0372](../experiments/EXP-0372-save-label-encoding/EXP-0372.md), retracted by [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
-| TEXT-SAVELABEL-057 | The SAVE label's copy primitive `R1604`/`R1893` (`SAV-LABELTAIL-236`'s NUL-bounded copy into application storage) filters no byte value other than `0x00` within the disassembled range read. | High | ● active | [EXP-0372](../experiments/EXP-0372-save-label-encoding/EXP-0372.md) |
+| TEXT-SAVELABEL-057 | The SAVE label's copy primitive `R1604`/`R1893` (`SAV-LABELTAIL-236`'s NUL-bounded copy into application storage) filters no byte value other than `0x00` within the disassembled range read. | High | ● active (amended) | [EXP-0372](../experiments/EXP-0372-save-label-encoding/EXP-0372.md) |
 | TEXT-SAVELABEL-058 | The nine SAVE/LOAD bodies contain no direct call to the catalogued draw entries; the list painter reaches the font renderer and one font1 load is the list's font argument, retracting the reachability and all-fixed-caption clauses. | High | ● active (partially retracted) | [EXP-0376](../experiments/EXP-0376-save-label-draw/EXP-0376.md) |
 | TEXT-SAVELABEL-059 | The four MFC `CDC` GDI-wrapper stubs sit at matching offsets in the `CDC`, `CClientDC`, `CWindowDC` and `CPaintDC` tables; `imm:`/`disp:`/`refto:` find no reference to `L11383`/`L11384`/`L11385`/`L11386`, slot 11 of each. | High / Unknown | ● active (partially retracted) | [EXP-0376](../experiments/EXP-0376-save-label-draw/EXP-0376.md), partially retracted by [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
 | TEXT-SAVELABEL-060 | `R0375`, the child-vector-by-id accessor `TOWN-354` reads, sits immediately before the copy `SAV-SAVELABEL-1017` traced into `dialog+0x68`, and it is a system-wide utility, not SAVE/LOAD-specific. | High / Medium | ● active | [EXP-0376](../experiments/EXP-0376-save-label-draw/EXP-0376.md) |
@@ -1944,6 +1944,8 @@ corpus witness is `SAV-SAVELABEL-1018`
 terminator/zero-byte-position test, none a value filter, and the byte-wise loop's single
 zero test of the loaded byte is the only comparison gating what gets stored. The primitive's own tail beyond
 `L11392` was not read
+
+**Amended.** `SAV-1576` (`EXP-0681`) narrows the sentence "the SAVE label path has neither rule": the key route `L19793` drops codes below `0x20` before the character reaches the label text; the copy primitive of this card does not.
 
 ### TEXT-SAVELABEL-058
 

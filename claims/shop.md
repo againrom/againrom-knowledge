@@ -2009,6 +2009,73 @@ the potion shelf.
 
 **Unknown.** The stack value the uninitialised slot holds, and so the order it gives.
 
+## Shop entry gate, shop-by-id and the held-item flag (EXP-0681)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-178 | One entry `R1315` serves both gates of message `0x42a`; the nine callers of `R1707` get Shop `L09667` when `server+0x14c` is set (which are shop commands: not read; `SHOP-173` reads `L09667` without the resolver). | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| SHOP-179 | The shop view's `+0x144` is 1 from construction and stored 0 only by `L19829` and `R1700`; no later store sets it nonzero (Medium: the receivers of eight other `+0x144` stores were not traced). | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+
+### SHOP-178
+
+Listings `evidence/listings/pass02/functions.txt` (`R1315`, `R1707`), `ranges.txt` (`L19830..L19831`), `evidence/listings/pass03/ranges.txt` (`R0701..L19832`, `R0826..L19833`), `evidence/listings/pass01/refs.txt`, `evidence/listings/tables/q2-R0701-msg.tsv`.
+
+- `R1315` (80 instructions) names no stock object. It adds the object `[this+0xf0]` to the list of `[this+0xcc]` (`L19834`..`L19835`), sets bit 2 of `this+0x3dc` (`L11942`), calls the view's vtable slot `+0x80` (`L19836`) and, when the music global `L12817` is set, starts `music\shop.wav` (`L19837`..`L19838`). It has one direct caller, `L19839` in the message routine `R0701`.
+- The arm of message `0x42a` (decoded table: selector 0x14 to `L12117`) enters when `this+0x3dc` equals `EDI` (`L19840`, `L19841`), or, failing that, when `this+0x6bc` is not above `EBX` (`L19842`, `L19843`) and `this+0x3dc` equals `EBX` (`L19844`, `L19845`). The routine's prologue sets `EDI` to 0 (`L11306`) and `EBX` to 1 (`L06229`); both are used as constants by the neighbouring arms (`L19846`, `L19847` push `EDI`).
+- The shop view is one object: `R0315` calls the constructor `L13603` (`L09807`) and stores the result at `this+0xf0` (`L19848`), with 1 construction call site in the image (`callto:L13603`, pass 04).
+- The nine direct callers of `R1707` get the static Shop from it (which of them are shop commands was not read; `SHOP-173` reads `L09667` reached without the resolver). Its first test compares `server+0x14c` with 0 (`L09680`) and returns the constant `L09667` when it is nonzero (`L09681`), for every id; the routine has 9 direct call sites (`L17320` in `R0826`, eight in `R0061`, pass 01 census). `SHOP-ENTRY-016` identifies `server+0x14c` as the single-player flag.
+
+- Older claims cited: `TOWN-140`, `TOWN-352`, `TOWN-372`, `TOWN-373`, `TOWN-475`, `MISSION-066`, `SESS-STATE-023`, `SHOP-ENTRY-003`, `SHOP-ENTRY-016`, `MENU-168`, `SESS-084`, `SESS-088`, `MISSION-STOP-016`, `PARTY-042`, `TOWN-096`, `SESS-VIEW-028`, `SHOP-173`, `SAV-1393`.
+
+**Confidence.** High for the entry, the gate and the resolver instructions. Medium for the registers `EBX` and `EDI` holding 1 and 0 at the arm (set in the prologue, not traced along every path to `L12117`) and for which object a page shows: the draw and the binding of the page's stock to the template or to a customer instance (`SHOP-OBJ-002`) were not read here.
+
+**Unknown.** Whether a sale in a page entered with `+0x3dc` = 1 is visible in the town page at the next arrival. The run that settles it: in a non-campaign session whose phase is 1, enter the shop from the map, sell an item, leave, then open the town shop and compare the shelves.
+
+**Extends.** `SHOP-ENTRY-003`, `SHOP-ENTRY-016`, `TOWN-140`, `TOWN-352`, `TOWN-372`, `TOWN-373`, `TOWN-475`, `MISSION-066`, `SESS-STATE-023`, `SESS-PHASE-002`.
+
+### SHOP-179
+
+Listings `evidence/listings/pass02/functions.txt` (`L13603`, `L19829`, `R1700`), `evidence/listings/pass03/refs.txt` (`disp:144`, whole image), `evidence/listings/pass03/functions.txt` (`R0705`), `evidence/listings/tables/q4-vt L03649.tsv`.
+
+- The object at `[campaign+0xf0]` has the vtable `L03649` (constructor `L13603` stores it at `L19849`, pass 04 `refto:L03649`); its slot `+0x80` is `R0705`, the target of the call at `L19836`; its slot `+0x4c` is `L19829` and slot `+0x84` is `R1700`.
+- The constructor stores 1 at `L19850`; the siblings `L19851` and `L19852` of the same class store 1 at `L19853` and `L19854` and have no direct caller.
+- `L19829` stores 0 at `L19855` and then sets the cursor object `L01372`; the store sits behind the test of `[campaign+0x3cc]` at `L19856`, whose zero case jumps past it to `L19857` (`L19858`); the branch tree between tests the pointer against the regions `+0x6c`, `+0x68`, `+0x70` and `+0x7c` and the held kind `[+0x18]`. `R1700` stores 0 at `L19859` only on the path where `[campaign+0x3cc]` is nonzero (`L19860`).
+- `EnumRefs disp:144` over the whole image lists 125 hits in 63 owners, 2 in orphan code (both stack-relative, `L19861` and `L19862`). The shop view's own accesses are the three constructors, `L19829`, `R1700` and the read in `R0338` (`L19863`). `R0705` and `R1315` contain no `+0x144` access. Eight further routines store the displacement (`R0342`, `R0344`, `L09946`, `L19864`, `L13925`, `L19865`, `L19866`, `L12161`); none is a slot of the decoded `L03649` table and none stores that vtable (only `L19851`, `L13603`, `L19852` and `L19867` do, pass 04), so they are taken to act on other classes; their receivers were not traced.
+- Hence while the page is shown the value read by `R0338` is 1 until a held-item hover or drop stores 0; it stays 0 until the object is rebuilt, and the object is built once.
+
+- Older claims cited: `SHOP-SCREEN-030`, `SHOP-TRAY-024`, `TOWN-014`, `TOWN-095`, `SHOP-FIGURE-041`, `SHOP-ANIMATION-084`, `SHOP-ANIMATION-082`, `SHOP-BUY-009`, `SHOP-SCREEN-038`, `SHOP-PICKER-043`, `SHOP-129`, `TOWN-479`, `TEXT-106`, `TOWN-224`, `TOWN-232`.
+
+**Confidence.** High for the store set in the shop view class (whole-image displacement census, every hit read as an instruction) and for the values. Medium for the other classes' stores not touching this object and for "stays 0": a store through a block copy or an address built by arithmetic would not show in a displacement census.
+
+**Unknown.** The user-visible effect of a stale 0 on the next visit. The run that settles it: carry an item over a region that cannot take it in the shop page, drop it, leave, re-enter and move a held item over the map, noting the cursor.
+
+**Extends.** `AI-CURSOR-205`, `AI-CURSOR-190`, `AI-CURSOR-192`, `AI-CURSOR-193`, `SHOP-SCREEN-030`, `SHOP-FIGURE-041`, `TOWN-014`, `TOWN-095`, `TOWN-140`.
+
+## Stamps of the elements a LOAD builds (EXP-0681)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-180 | A SAV load builds no element itself; the pump `R0509` does: stamp 1 on equipment, 2 on two arms whose containers were not read (`L19868`, `L19869`), 0 on a third; no uncovered stamp-store hit lies in it. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+
+### SHOP-180
+
+Listings `evidence/listings/pass08` to `pass11` (refs, ranges), `pass09/spans.tsv`; tables `derived/q5-element-callers.tsv`, `derived/q5-stamp-stores-R0509.tsv`, `derived/q5-uncovered-148.tsv`, `derived/range-instruction-counts.tsv`.
+
+- The element class has vtable `L04317`, stored by four routines only (census `refto:L04317`: `L19870`, `L19871`, `L19872`, `L19873`). Direct callers: the code constructor `R0894` has 5 call sites, all in `R0509` (`L19874`, `L19868`, `L19869`, `L19875`, `L19876`); the default constructor `R1026` has 10 sites in 6 routines (character screen `R0592` and `R0808`, the grid routines `L19877`, `R1271`, the shelf take `R1742`, the tray routine `L16053`); the copy constructor wrapper `R2033` has 4 sites in 4 routines (`R2159`, `R0595`, `R0240`, `L01290`). The 28 serialisable classes of `SAV-CLASS-033` include no element class, and shop stock is not written to a save (`SHOP-SAVE-015`), so no archive read builds one.
+- The LOAD route `R0099` calls the client dispatcher `R0509` at `L03785` (window `L19733..L19734`, pass 10; `SAV-1118`). The dispatcher creates drawables from creation packets (`FAME-028`, `HERO-APPEAR-040`, `ANIM-106`) and holds six stores to `+0x18` in the earlier mapped-store census of `SHOP-097` and `SHOP-114` (`stamp-store-census.tsv`, displacement-0x18 `mov` forms); this experiment read the windows around them, not the 7325 instructions of `R0509`:
+  - `L09888` stores 1 on an element built by `R0894` (`L19874`) and `L04320` stores it into slot `[unit+0x15c+4i]`; `L09889` stores 1 on the element of `L19875`, stored into the same array at `L04322`.
+  - `L19878` stores 2 on the element of `L19868`; `L19879` stores 2 on the element of `L19869`, which `L19753` appends to a growable array and `L19754` follows with `R0082` (and message `0x413` to the shop view when `campaign+0x3dc & 2` is nonzero, `L19880..L19881`).
+  - The element of `L19876` has no `+0x18` store in the dispatcher, so it keeps the 0 the code constructor stores (`SHOP-097`); a later insert slot may set it (not read).
+  - `L19882` (value 0) and `L19883` (an OR of `[L19884+4i]`) write the packet's own state object, which no `R0894` call builds in that window.
+- Of the 148 uncovered raw hits of `SHOP-114` (`EXP-0424`), 81 lie outside every function of the project and 67 inside 39 functions (`derived/q5-uncovered-148.tsv`); none lies inside `R0509` (`R0509..L19885`) or the four element routines. They are not classified by object.
+- Older claims cited: `SHOP-096`, `SHOP-ENTRY-003`, `SESS-LOAD-009`, `SAV-WHEADLOAD-521`, `SAV-POSTLOAD-220` (the LOAD route's start and header reads; nothing here changes them), `SHOP-097`, `SHOP-114`.
+
+**Confidence.** High for the callers, the six stores and their values (instruction level). Medium for the whole answer: the container that receives the stamp-2 elements of `L19868` is outside the windows, the callee `R0987` and later inserts were not read, and the 148 hits are counted, not read.
+
+**Unknown.** The stamp of an element a later insert re-stamps after the LOAD, and the object class of each uncovered hit. The run that settles it: load a save with a carried hero and read the equipment, backpack and shop-tray stamps of the first town visit.
+
+**Extends.** `SHOP-114` (its Unknown on SAV-restored objects), `SHOP-097`.
+
 ## Sale, clear and map item prices (EXP-0667)
 
 | ID | Claim | Confidence | Status | Evidence |

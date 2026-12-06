@@ -2441,6 +2441,43 @@ debugger may change the exit path.
 
 **Unknown.** The exit code without a debugger; whether a confirmation was drawn before the fault.
 
+## Selection summary bits and the tail of the rectangle notify (EXP-0681)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-191 | In `R0082`, `view+0x144` bit `0x1` is set by an accepted object named `CUnit`, bit `0x4` by a primary object of another owner whatever its class; a `CStructure` sets `0x20`, not `0x1`; no item class name is tested. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| MENU-192 | `R0212` reaches its tail (the call of `R0082` at `L12882`) for every input except a drag box in the normal mode that covers no unit of the local participant that is not a structure; a click and every drag in the other mode reach it. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+
+### MENU-191
+
+Listing `evidence/listings/pass14/functions.txt` (`R0082`, 885 instructions), `pass14/strings.txt`.
+
+- Class test. For each accepted object the loop calls the object's virtual slot 0 (`CALL [EDX]`, `L19746`), pushes `"CUnit"` (`L19747`, `L19748`) and calls the string compare `R2080` (`L19749`); equal (`TEST EAX,EAX`, `JNZ L19750` at `L19751`) falls into the block that sets `0x1` (`L00692`) and the capability test; any other name jumps to `L19750`. There `"CAirUnit"` (`L00699`) sets `0x2` (`L00698`) and `"CStructure"` (`L00701`) sets `0x20` (`L00700`). The tests are on the class name string, so a derived class with another name matches none of them.
+- Owner bit. After the loop `L00703` compares `view+0x140` (the accepted count) with 0 (`JLE L01341`), loads the primary object `view+0x138`, its owner `[+0x14]` and compares it with `[view+0x9b4]` (`L00706`); unequal (`JZ L01341` not taken) sets `0x4` (`L00707`). It tests no class.
+- For the three cases: a structure selected alone has the name `CStructure`: `0x20`, plus `0x4` when it belongs to another owner, and `0x1` only if its name were `CUnit`, which it is not; a unit named `CUnit` of another owner: `0x1` and `0x4`; an item: no item class name appears among the three literals, so an item object would set neither `0x1`, `0x2` nor `0x20`, and `0x4` when it is the primary object with a different `+0x14`. Whether an item object can be an accepted object is not read.
+- Then `0x24` blanks the command panel with message `0x40a` (`L01344..L19752`, `AI-CURSOR-203`). Older claims cited: `AI-PANEL-061`, `AI-SPELLPOP-287`, `AI-SPELLCAP-288`, `UNIT-VPLAYER-022`, `AI-CURSOR-202`, `AI-CURSOR-203`, `AI-RETREAT-270`. The set sites of `0x1`, `0x2`, `0x20` and `0x4` are re-read here, not new.
+
+**Confidence.** High for the comparisons and jumps named. Medium for the three object kinds: the classes of the objects that reach the loop (selection list at `view+0x110`) were not enumerated.
+
+**Unknown.** Whether an item can be a selection node. `SHOP-180` shows an element appended to a growable array followed by `R0082` (`L19753`, `L19754`); whether that array is the selection list is not read. The run that settles it: click an item, a structure and a foreign unit and read the panel state.
+
+**Extends.** `AI-PANEL-061`, `AI-CURSOR-202`, `AI-CURSOR-203`, `AI-RETREAT-270`.
+
+### MENU-192
+
+Listing `pass14/functions.txt` (`R0212`, 465 instructions); callers by census `callto:R0212` (3 sites, all in `R0211`).
+
+- `[ebp-0x14]` is the click flag: it is 1 when the box is narrower and lower than `[L00618]*10/0x280` (`L19755..L19756`), else 0 (`L19757`). `[ebp-0x10]` starts as `1` when `[L00670]` is zero (`SETZ`, `L00681..L19758`).
+- A drag in the normal mode (`[ebp-0x14]==0` and `[L00670]==0`, `L19759`, `L19760`) clears `[ebp-0x10]` and scans the unit rectangles; it sets it to 1 for each covered unit whose owner `[+0x14]` equals `view+0x9b4` (`L01780`) and whose class test `R0214` against `L06401` (the structure class) is zero (`L19761..L06728`). If it stayed 0 the routine jumps to `L19762` (`L19763..L19764`) and returns without the tail.
+- Every other branch continues: a click (`JNZ L19765` at `L19766`) and a drag in the other mode (`JNZ L19765` at `L19767`) go to the second scan, and a normal drag with a flagged unit passes `L19768`. The second scan leaves through `JL L19769` at `L19770` when the index is exhausted, or through `JNZ`/`JMP L19769` at `L19771..L19772` after the first hit of a click. `L19769` loads the view and `L12882` calls `R0082`; the optional steps after it test `[L00632]` and `view+0x140` (`L19773..L12846`).
+- Older claims cited: `AI-SELECT-065`, `AI-CLICK-050`, `AI-KEYMOD-059`, `VIDEO-069`, `UNIT-VPLAYER-021`.
+
+**Confidence.** High for the flags and jumps named; Medium that no earlier return exists before `L19774`: the listing shows none, the first 20 instructions are the thread-object lookup.
+
+**Unknown.** The meaning of `[L00670]` in play. The run that settles it: drag a box with and without the mode and compare the panel.
+
+**Extends.** `AI-SELECT-065`.
+
 ## Multiplayer route
 
 | ID | Claim | Confidence | Status | Evidence |

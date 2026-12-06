@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 5978. Observation: 143. Static analysis: 5076. Mixed: 759.
+Claims labelled: 5995. Observation: 143. Static analysis: 5093. Mixed: 759.
 
 ## Ledger ai
 
@@ -1215,7 +1215,7 @@ Claims labelled: 5978. Observation: 143. Static analysis: 5076. Mixed: 759.
 | HERO-GENERAL-092 | static analysis | ● active (amended) |
 | HERO-GENERAL-093 | static analysis | ● active (amended) |
 | HERO-ITEMSKILL-096 | static analysis | ● active |
-| HERO-104 | static analysis | ● active |
+| HERO-104 | static analysis | ● active (amended) |
 | HERO-CADENCE-112 | static analysis | ● active |
 | HERO-CADENCE-113 | static analysis | ● active |
 | HERO-CADENCE-114 | static analysis | ● active |
@@ -1267,6 +1267,11 @@ Claims labelled: 5978. Observation: 143. Static analysis: 5076. Mixed: 759.
 | HERO-209 | static analysis | ● active |
 | HERO-216 | static analysis | ● active |
 | HERO-230 | static analysis | ● active |
+| HERO-250 | static analysis | ● active |
+| HERO-251 | static analysis | ● active |
+| HERO-252 | static analysis | ● active |
+| HERO-253 | static analysis | ● active |
+| HERO-254 | static analysis | ● active |
 | HERO-XPCELL-202 | static analysis | ● active (branch candidate) |
 | HERO-XPKILL-203 | static analysis | ● active (branch candidate) |
 | HERO-XPMAP-204 | mixed | ● active (branch candidate) |
@@ -1854,6 +1859,8 @@ Claims labelled: 5978. Observation: 143. Static analysis: 5076. Mixed: 759.
 | MENU-ROUTE-164 | observation | ● active |
 | MENU-ROUTE-165 | observation | ● active |
 | MENU-ROUTE-166 | observation | ● active |
+| MENU-191 | static analysis | ● active |
+| MENU-192 | static analysis | ● active |
 | MENU-168 | static analysis | ● active (branch candidate) |
 | MENU-169 | static analysis | ● active (branch candidate) |
 | MENU-170 | static analysis | ● active (branch candidate, amended) |
@@ -4858,6 +4865,9 @@ Claims labelled: 5978. Observation: 143. Static analysis: 5076. Mixed: 759.
 | SAV-1459 | static analysis | ● active |
 | SAV-1545 | static analysis | ✔ promoted |
 | SAV-1546 | static analysis | ✔ promoted |
+| SAV-1575 | static analysis | ● active |
+| SAV-1576 | static analysis | ● active |
+| SAV-1577 | static analysis | ● active |
 | SAV-1485 | static analysis | ● active |
 | SAV-1486 | static analysis | ● active |
 | SAV-1487 | static analysis | ● active |
@@ -5053,6 +5063,9 @@ Claims labelled: 5978. Observation: 143. Static analysis: 5076. Mixed: 759.
 | SHOP-158 | static analysis | ● active |
 | SHOP-154 | static analysis | ● active (branch candidate) |
 | SHOP-155 | static analysis | ● active (branch candidate) |
+| SHOP-178 | static analysis | ● active |
+| SHOP-179 | static analysis | ● active |
+| SHOP-180 | static analysis | ● active |
 | SHOP-161 | static analysis | ● active |
 | SHOP-162 | static analysis | ● active (amended) |
 | SHOP-163 | static analysis | ● active |
@@ -5189,6 +5202,7 @@ Claims labelled: 5978. Observation: 143. Static analysis: 5076. Mixed: 759.
 | TAVERN-UNLOCK-043 | static analysis | ● active |
 | TAVERN-PEOPLE-044 | mixed | ● active |
 | TAVERN-ROOTS-045 | mixed | ● active |
+| TAVERN-060 | static analysis | ● active |
 | TAVERN-046 | static analysis | ● active (amended) |
 | TAVERN-047 | static analysis | ● active |
 | TAVERN-048 | static analysis | ● active (amended) |
@@ -5513,7 +5527,7 @@ Claims labelled: 5978. Observation: 143. Static analysis: 5076. Mixed: 759.
 | TEXT-077 | static analysis | ● active |
 | TEXT-SAVELABEL-054 | static analysis | ● active (amended) |
 | TEXT-SAVELABEL-055 | static analysis | ✖ retracted |
-| TEXT-SAVELABEL-057 | static analysis | ● active |
+| TEXT-SAVELABEL-057 | static analysis | ● active (amended) |
 | TEXT-SAVELABEL-058 | static analysis | ● active (partially retracted) |
 | TEXT-SAVELABEL-059 | static analysis | ● active (partially retracted) |
 | TEXT-SAVELABEL-060 | static analysis | ● active |
@@ -5862,6 +5876,9 @@ Claims labelled: 5978. Observation: 143. Static analysis: 5076. Mixed: 759.
 | TOWN-563 | static analysis | ● active (branch candidate) |
 | TOWN-564 | static analysis | ● active (branch candidate) |
 | TOWN-565 | static analysis | ● active (branch candidate) |
+| TOWN-593 | static analysis | ● active |
+| TOWN-594 | static analysis | ● active |
+| TOWN-595 | static analysis | ● active |
 | TOWN-569 | static analysis | ● active |
 | TOWN-583 | static analysis | ● active |
 
@@ -6044,7 +6061,7 @@ Claims labelled: 5978. Observation: 143. Static analysis: 5076. Mixed: 759.
 | UNIT-BIND-131 | static analysis | ● active |
 | UNIT-STRUCTUSE-137 | static analysis | ● active (amended) |
 | UNIT-STRUCTHIT-138 | static analysis | ● active (amended) |
-| UNIT-140 | static analysis | ● active |
+| UNIT-140 | static analysis | ● active (amended) |
 | UNIT-141 | static analysis | ● active |
 | UNIT-142 | mixed | ● active |
 | UNIT-143 | mixed | ● active |

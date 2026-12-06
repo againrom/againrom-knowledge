@@ -1048,6 +1048,28 @@ The scenario/main archives differ by full SHA256. The authored 22-pair table is 
 
 **Unknown.** Equal native pixels, localized text/voice and actual sound delivery. Evidence: the three code input/range manifests, data-inputs.tsv and dialogue-inventory.tsv.
 
+## Message line and the town panels (EXP-0681)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TAVERN-060 | The shop, tavern, school and dialogue panels' routines contain no direct call of the two message-line posts: the 45 direct calls lie in map-session, key and chat routines, and the read refusal arms request sounds. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+
+### TAVERN-060
+
+Listings `evidence/listings/pass04/refs.txt` (`callto:R0588`, `callto:R1193`) and `spans.tsv`.
+
+- `EnumRefs callto:R0588` finds 44 direct calls in 3 owners: `R0819` (7), `R0509` (36) and `R0701` (1, at `L06584`); `callto:R1193` finds 1, in `R0231` (`L06271`). 0 hits in orphan code. `MISSION-MSGPOST-058` found the same 44 and 1 calls and no jump by a rel32 scan of every executable byte; `TAVERN-LINES-022` gives the same counts and states they are not a proof that no computed code pointer posts elsewhere. 36 of the sites lie in `R0509`, which also sends message `0x413` to the shop view (`SHOP-180`), and one in `R0701`, the routine that also holds the dialogue entry (`DLG-WIN-001`) and the shop gate; the dialogue panel's own routines were not read. The earlier censuses also name each site's message: key toggles, speed, pickups, gold, chat, player and diplomacy notices, the save notice, and in phase 3 the `0x471` chat line.
+- None of the four owners is a routine of the shop view class (`L03649`; `SHOP-124` finds no call of either post in `L09774..L14000`), the tavern or school rooms (`TAVERN-LINES-022`), or the dialogue panel class of `DLG-WIN-001`.
+- What leave, close and a refused accept write: the hire and training refusal arms request a sound and post no line (`TAVERN-LINES-022`, read in its listings); the shop refusal and close paths were not found to call either post (`SHOP-124`'s scan of the shop range). So no direct call of a message-line post is found in the panels' routines, and whether a later write replaces or keeps an earlier panel line is not reached by this read. The one line the image has is the map view's list, where a post appends at the bottom and drops the oldest past its capacity (`MISSION-MSGLINE-057`).
+
+- Older claims cited: `MISSION-MSGPOST-058`, `TAVERN-LINES-022`, `SHOP-124`, `MISSION-MSGLINE-056`, `MISSION-MSGLINE-057`, `MENU-061`.
+
+**Confidence.** High within the direct-call census (44 and 1 calls, 0 orphan; listings committed). Medium for the whole screens: a call through a code pointer, a computed address or a routine reached by a jump instead of a call is outside the census, the dialogue panel's own routines were not read in this experiment, and whether a map line stays visible while a panel is open is not read.
+
+**Unknown.** Any message line the original shows inside these panels by another mechanism. The run that settles it: in the original, open each panel, trigger leave, close and a refused purchase, a refused hire, a refused training and a dialogue close, and look for any text line outside the panel's own captions.
+
+**Extends.** `TAVERN-LINES-022`, `SHOP-124`, `MISSION-MSGPOST-058`, `MISSION-MSGLINE-057`, `DLG-WIN-001`.
+
 ## Map inn quests and rewards (EXP-0667)
 
 | ID | Claim | Confidence | Status | Evidence |

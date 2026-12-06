@@ -491,7 +491,7 @@ first-frame publication and native runtime behavior remain Unknown.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-140 | Drawable `+0x18c` bit 0 is set on a unit only by the hero arm of `R0590` for ids in `[0x20,0x40)`, reached through a nonzero Humans constructor mode; no table row reaches the arm. | High / Medium / Unknown | ● active | [EXP-0458](../experiments/EXP-0458-shadow-writers/) |
+| UNIT-140 | Drawable `+0x18c` bit 0 is set on a unit only by the hero arm of `R0590` for ids in `[0x20,0x40)`, reached through a nonzero Humans constructor mode; no table row reaches the arm. | High / Medium / Unknown | ● active (amended) | [EXP-0458](../experiments/EXP-0458-shadow-writers/) |
 | UNIT-141 | `CAirUnit` has one constructor site, guarded by the hero-id range and `Z`; the five `0x1b0` allocation sites build `CUnit` otherwise, and no other path fixes the shadow arm. | High / Medium | ● active | [EXP-0458](../experiments/EXP-0458-shadow-writers/) |
 
 ### UNIT-140
@@ -502,6 +502,8 @@ first-frame publication and native runtime behavior remain Unknown.
 - Loaded units. 93 of 161 saved Humans records hold a type word in `0x21..0x24` (`ANIM-106`); a load that rebuilds the unit through the creation path would reach the arm for those. Not observed.
 
 **Confidence.** High that the arm sets bit 0 only for an id in `[0x20,0x40)` and that no table row holds such an id. Medium for the modes read above. Unknown for the primary-hero and `AddHero` modes (not traced), for a summoned unit (no creation path was identified) and for a loaded unit (inferred from the saved type words). Inference, Medium: the speaker synthesizer's Hero store (`L11018`) and the character-screen stores build dialogue-speaker and preview drawables, which this experiment did not show are drawn by `R0553` or placed on the map, so they are not counted as units in play.
+
+**Amended.** `HERO-252` (`EXP-0681`) reads the primary-hero modes (`R0823`, mode 1) and the `AddHero` caller modes (`L12810`, `L12811`) and the sites `L12808`, `L12809` and `L12812` that this card lists as not traced. `HERO-253` (Medium) reads the call chain for a loaded unit that this card left inferred.
 
 ### UNIT-141
 

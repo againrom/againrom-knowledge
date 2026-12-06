@@ -365,3 +365,11 @@ Under explicit Retreat a refused flee walk keeps state `0x16` and falls back to 
 The group pass runs once per 16 counter values against one executor pass per actor tick (AI-1092, Medium), before `R0193` walks the actor slots in that tick (AI-1094, Medium).
 
 Below the Wimpy bound with a living hostile, a Move or attack member gets `ord+8` = 1 and a flee cell and keeps `actor+0x50` 1 or 3; a member refused on a group tick runs no row for the next 15 ticks (Medium; composed from `AI-660`, and `AI-683` observed the executor passes of a counter value before the dispatcher) (AI-1112). The first AI call that reads the action word of a victim killed at health -10 or less is an attacker's `R0008` at the next AI slot, 1 to 16 counter values after the teardown tick, on the counter route `R0147` (Medium; the thread loop `R0075` is not excluded, `AI-1048`, and the counter increment position is unobserved, `AI-683`); the victim itself is detached from its Group at the reap and is not a member the routine walks (AI-1114). Under the Stand Ground command (group order 3) a human participant's member with no group-assigned target runs only the heal branch `R0015` (AI-1113). The group pass reads `ord+0x10` at member states 8 and 0x11 and stands the member down when that actor's action word is 0x10 (AI-1146).
+
+## Selection summary bits and the typed-character route
+
+The selection summary `view+0x144` takes bit `0x1` from an accepted object named `CUnit`, bit `0x4` from a primary object of another owner, and `0x20` from a `CStructure` (MENU-191). The rectangle notify reaches the summary recompute for every input except a normal-mode drag that covers no unit of the local participant that is not a structure (MENU-192). Medium: the classes of the objects that reach the selection loop were not enumerated. A character typed into the generic edit box is dropped below `0x20`, otherwise stored as typed in the EN root and converted by `R1517` in the RU root (the root's `main\id` flag is 1), and bounded by the box width (SAV-1576, MENU-091; Medium for the composition).
+
+## Shop entry gate
+
+One shop entry `R1315` serves both gates of message `0x42a`; the nine callers of the shop-by-id resolver `R1707` get the static shop when the single-player flag is set, and which of them are shop commands is not read (SHOP-178, SHOP-173).

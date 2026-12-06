@@ -3657,6 +3657,68 @@ on the entry path. The path from the Load dialog to `0x42e` is not traced.
 **Unknown.** The static LOAD path to message `0x42e`; whether the first frame's dervish is at
 frame 0 or 1 (`TOWN-505`).
 
+## Map-view cursor hit rectangle in the shop mode (EXP-0681)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-593 | In its shop mode (`campaign+0x3dc` bit 2) `R0338` chooses the cantput cursor only when the pointer lies inside the map view's own rectangle `this+0x8`, converted to absolute coordinates by `R1224`. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+
+### TOWN-593
+
+Listings `evidence/listings/pass02/functions.txt` (`R0338`), `evidence/listings/pass04/functions.txt` (`R1212`, `R1866`, `R1867`), `evidence/listings/pass03/functions.txt` (`R1224`).
+
+- `R0338` calls `R1224` with the rectangle at `this+0x8` and a local rectangle (`L19886`..`L19887`), loads the pointer coordinates from `L01257` and `L01258` (`L19888`, `L19889`) and calls `PtInRect` through the import slot `L01178` (`L19890`, `L19891`). A zero answer jumps to the exit (`L19892`) with no cursor chosen.
+- Inside, with bit 2 of `+0x3dc` set (`L19893`, `L19894`) and `[campaign+0x3cc]` nonzero (`L01368`, `L01374`), the pick is `[campaign+0x3d8]` when `[[campaign+0xf0]+0x144]` is nonzero (`L19863`..`L19895`) or `[[campaign+0x3cc]+0x18]` equals 1 (`L01371`, `L19896`), else the object at `L01372` (`L01373`); `AI-CURSOR-205` reads the same branches and names slot 23, `cantput`, for that address.
+- `R1224` (23 instructions) calls `R1212` for each of the two corner points. `R1212` copies the input point to the output and then walks the chain through `+0x30`, calling `R1213` with each link's `+0x8` and `+0xc` (`L19897`, `L19898`..`L19899`); `R1866` returns its `this` and `R1867` returns `this+8` (the second point). `R1213` was not read.
+- The mission-mode rectangles at `L00618` and `L01259` belong to the other mode (bit 2 clear) and are not used in the shop mode.
+
+- Older claims cited: `AI-CURSOR-190`, `AI-CURSOR-192`, `AI-CURSOR-193`, `AI-CURSOR-205`, `AI-CURSOR-206`, `AI-CURSOR-207`, `TOWN-351`.
+
+**Confidence.** High for the call structure and the `PtInRect` test. Medium for the conversion adding each ancestor's origin: `R1213` was not read, and the owner of the `+0x30` chain is the view tree of `TEXT-106`.
+
+**Unknown.** What `this` is at the single call site (`L01363` in `R1205`) beyond the map view named by `AI-CURSOR-190`.
+
+**Extends.** `AI-CURSOR-205`, `AI-CURSOR-190`, `TEXT-106`, `SHOP-179`.
+
+## Mission-object lookup default and the backpack draw body (EXP-0681)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-594 | `R1324` returns the `MissionObjects` value minus 1 with default 1, so a mission with no entry gives 0, the first 8-byte record at `campaign+0xc4`, which the campaign message arm at `L19900` writes to `+0x100` and `+0x104`. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| TOWN-595 | `R1795` (57 instructions) contains no x87 instruction and no float-to-integer call: it has no log10 and converts nothing; the frame argument at both draws is `[this+0x20]` (`CBackPack+0x20`, `SPR256-077`). | High / Medium / Unknown | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+
+### TOWN-594
+
+Listings `evidence/listings/pass07/functions.txt` (`R1324`, 42 instructions), `ranges.txt` (`L19901..L19902`), `strings.txt`.
+
+- `R1324` loads `Scenario\GlobalMap.reg` (`L19903`, `R1452`), formats `Mission%d` from its argument (`L19904`, `R0567`), and calls `R0452` with the section `MissionObjects` (`L07498`), that key and the default 1 (`L07499`); the result moves to `ESI` and is decremented (`L07500`) and returned in `EAX` (`L19905`). With an absent key the call gives its default argument, so the result is 0; that the key reader returns the default argument for an absent key is read from its registry entry and from `REG-GMAP-066`'s use, and `R0452` itself was not read.
+- The arm at `L19906`..`L19907` of `R0701` calls the routine with a mission number from a virtual call (`L19908`, slot `+0xc`), uses the result as an index into the array at `[this+0xc4]` with an 8-byte stride (`L19909`, `L19910`, `L19911`), copies the two dwords of that record to `this+0x100` and `this+0x104` (`L13717`, `L19912`) and calls `R1947` with them and `this+0xf8`, `this+0xfc` (`L19913`). The mission-number source and the message that selects the arm were not read; that this arm is the arrival handler of the chain `TOWN-121` is Medium.
+- A stored value of 0 gives index -1 and a read before the array; no clamp is on the path (`L19909`..`L19911`).
+
+- Older claims cited: `MISSION-MAP-073`, `TOWN-041`, `REG-GMAP-066`, `SAV-1329`, `SAV-1331`, `SAV-1332`, `TOWN-121`.
+
+**Confidence.** High for the return arithmetic and the arm's use of the result. Medium for "an absent entry gives the default" (key reader unread) and for the arm being the arrival handler.
+
+**Unknown.** The record at index 0 is the city's map object (`REG-GMAP-066`); that the position written to `+0x100` is where the player's marker appears was not read. The run that settles it: delete the `MissionObjects` line of one mission in a copy of the registry, arrive at that mission, and note the marker position.
+
+**Extends.** `MISSION-MAP-073`, `TOWN-041`, `REG-GMAP-066`, `TOWN-121`.
+
+### TOWN-595
+
+Listing `evidence/listings/pass07/functions.txt` (`R1795`, 57 instructions; `derived/function-instruction-counts.tsv`).
+
+- The body has 4 calls, all virtual: slots `+0x20` and `+0x24` of the display object (`L19914`, `L19915`), the draw `+0x18` (`L08046`) and a second draw `+0x34` (`L08047`). It holds no instruction beginning with `F` (no x87 operation) and no call to the float-to-integer routine `R0279`; the frame argument pushed at both draws is `[this+0x20]` (`L19916` loads it into `EDX`, `L10105` and `L10112` push it), `CBackPack+0x20` of `SPR256-077`; the routine's own stack argument is pushed as the next argument (`L10104`, `L10111`).
+- The log10 and float-to-integer conversion for 0 and negative values therefore does not occur in this routine. `ITEM-136` reads a writer of `CBackPack+0x20` (the client opcode-`0x7a` case, clamped to 5; not shown to be the only writer) and `ITEM-137` its producer (`_ftol(log10(Sack+0x1c))`); this experiment read neither. `ITEM-138` reads the frame index as ascending in that producer's value.
+- Not read here: the value `_ftol` returns for the zero and negative `log10` branches and the order of the frames of `backpack/sprites.256` by drawn size.
+
+- Older claims cited: `SPR256-077`, `ITEM-136`, `ITEM-137`, `ITEM-138`.
+
+**Confidence.** High for the routine's contents (whole body, all instructions listed). High / Medium for the older reads cited, at the grades those claims give. Unknown only for the value `_ftol` returns for the zero and negative `log10` branches and for the order of the frames by drawn size.
+
+**Unknown.** The `_ftol` result for `log10` of 0 and of a negative value, and the frame sizes. The run that settles it: read the producer `R0562` and the sprite archive frame table with the committed `spr256` tools.
+
+**Extends.** `SPR256-077`, `ITEM-136`, `ITEM-137`, `ITEM-138`.
+
 ## Tavern campaign transitions
 
 | ID | Claim | Confidence | Status | Evidence |

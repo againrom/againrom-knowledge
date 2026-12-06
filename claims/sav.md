@@ -8127,6 +8127,11 @@ displacements in the module outside `Unit::Serialize` (`R0210`): `R0053`,
 headline counts, not a seventh. The Confidence paragraph also said every owning
 function the sweep returned was read; `R0053` was read only at
 `L08041`. The six-function headline and the grades are unchanged.
+`SAV-1577` (`EXP-0681`) narrows the bullet on `R1543`: the node it
+pops is the node at `list+4` (`+0x17c`); `MOVE-156` calls `+0x17c` the tail and
+`+0x180` the head, `MOVE-205` calls `+4` the head, and this card calls the
+node it pops the tail. The handoff `R1610` pops the node at `list+4` of the
+static list the same way (`R1610` is read in `SAV-1577`).
 
 ### SAV-632
 
@@ -19282,6 +19287,69 @@ displacements (for example in `R0042`, `R0486`, `R0856`) that were not classifie
 
 **Amends.** None. **Extends.** `MAGIC-240`, `AI-477`, `AI-618`, `MAGIC-235`, `MAGIC-377` (its kind-9 install),
 `AI-1093`, `SAV-1262`, `MAGIC-378`.
+
+## The LOAD arm of the session start (EXP-0681)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1575 | In the LOAD arm (`this+0x154` nonzero) `R0512` passes `game0000.sav` to the save loader `R1305` and calls no map open; the mission number text built from `this+0x80` goes only to the description reader `R0966`. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+
+### SAV-1575
+
+Listings `evidence/listings/pass07/functions.txt` (`R0512`, 317 instructions, read as two windows), `strings.txt`.
+
+- With `this+0x80` zero (`L19775`, `L19776`) the routine finds `.alm` in the name text (`L09339`, `R0996`), parses the number and stores it at `+0x80` when positive (`L19777`, `L19778`, `L19779`). With `this+0x80` nonzero it jumps to `L19780`, which turns that number back into text (`L19781`..`L19782`, `R2208`) and appends `.ini` and `World\Mission\` (`L19783`, `L19784`); `R0966` is called at `L07872` (its argument was not traced).
+- After the three sub-objects (`L19785`..`L19786`) the branch on `this+0x154` (`L14099`, `L19787`) sends a nonzero value through `game0000.sav` (`L19788`) to `R1305` (`L14101`); a zero value reaches the map open `R0128` (`L07873`). The LOAD arm contains no call of `R0128`.
+- So neither the file map name nor the regenerated name is passed to a map open by this routine on the LOAD arm; whether `R1305` opens a map and which name it uses is not read. When the number text and a stored name differ, this routine compares nothing: no comparison of the two texts is on the path.
+
+- Older claims cited: `SESS-LOAD-009`, `SESS-START-036`, `SESS-MAP-010`, `SAV-WHEADMAP-522`, `SAV-WHEADLOAD-521`, `SAV-POSTLOAD-220`, `SAV-1270`, `MISSION-LOAD-061` (`R1284` also calls `R1305`), and the statement of `SESS-LOAD-009` that `R0512` is the only caller of both map-side loaders.
+
+**Confidence.** High for the arm structure and the absence of a map-open call in it. Medium for the claim that nothing else opens the map: the body of `R1305` and its callees were not read.
+
+**Unknown.** The map name `R1305` uses. The run that settles it: save in a mission whose map file name differs from the mission number's regenerated name, load, and compare the map opened.
+
+**Extends.** `SESS-LOAD-009`, `SESS-START-036`, `TOWN-121`.
+
+## SAVE label input path and the saved route driver (EXP-0681)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1576 | A typed SAVE-label character goes through edit box `L06349`: codes below `0x20` are dropped, `R1517` converts, width bounds the text; the save copy stops at a terminator; converters act only when the root's `main\id` flag is 1. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| SAV-1577 | The routine at `R1543` (no direct caller found) steers to the cell of the node at `list+4` by coordinate signs and a straight step; none of `R1543`, `R1356`, `R1542`, `R2323` tests a distance. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+
+### SAV-1576
+
+Listings `evidence/listings/pass09` (`R1221`, `R0738`, `R0616`), `pass12` (`R1267`, vtable `L06349`), `pass13` (`R1266`, `R1268`, `R1604`), `pass14` (copy tail `R1893..L19789`).
+
+- Key to control. The SAVE dialog class has vtable `L06376` (`SAV-SAVELABEL-1016`); its builder `R1221` is the slot `+0x78` entry (census `callto:R1221`: one data hit at `L19790`). The third control it builds is constructed by `L06347` (`L13388`; pushes `1`, `0x28`, `0x44`, the text and font), whose vtable is `L06349` (`MENU-068`: a text edit box). The save command `R0738` (command `0x444`) fetches the object registered under key 1 through `R0375` (`L11414`) and reads its text through slot `+0x3c`. That the key-1 object is this edit box rests on the constructor's first argument being the key, a registry reading; Medium.
+- Character route. Slot `+0x74` of `L06349` is `R1266` (census `callto:R1266`: data hits `L19791` among three). It returns 0 unless the object's slot `+0x20` queries allow input (`L19792`); for the character it compares with `0x20` (`L19793`, `JC L19794`) and calls `R1267` only when the code is `0x20` or above (`L19795`, the only caller of `R1267`). Codes below `0x20` are therefore not appended.
+- Append. `R1267` removes a pending selection (`L19796`), converts the byte through `R1517` (`L19797`), builds the text from the part before the cursor `[+0x70]`, the character and the rest (`R1777`, `R1257`, `R1776`), measures it through `R0766` with the font at `+0x60` (`L19798`) and assigns it to `+0x5c` and advances `+0x70` only when `measured + 8 < width of the box rectangle` (`L19799 CMP ESI,EAX`, `L19800 JGE`). There is no character-count cap in this routine, unlike the name field of `TEXT-NAMEIN-024` (cap 10 before conversion).
+- Converter. `R1517` (read in `TEXT-IN-005`; body not decoded here) returns the byte unchanged unless `[L06203]` is 1, then reduces `0xc0..0xef` by `0x40` and `0xf0..0xff` by `0x10`. The flag has one writer, `L11052` in `R0616`, which stores the last digit of the resource `main\id` minus `0x30` (`L11050..L11052`); `TEXT-LANG-002` measured `"english 0"` in the EN root and `"russian 1"` in the RU root with a byte-identical `rom.exe`. So the EN root stores the typed byte as it is and the RU root stores the reduced byte.
+- Save. The command copies the key-1 text into a local buffer (`R1268` calls `R1604` on the string at `+0x5c`) and then into `[dialog+0x68]` with the same primitive (`L08783`). `R1604` jumps to `R1893`, read to its `RET`s (`L19801`, `L19802`, `L19803`, `L19789`): a byte or dword loop that stops at the first `0x00` and filters nothing else (completes `TEXT-SAVELABEL-057`, whose range stopped at `L11392`). The label stored is the converted byte string up to the first terminator, written as the `0x100`-byte header region (`SAV-SAVELABEL-1017`, `SAV-LABELTAIL-236`).
+- LOAD list row. The builder reads the 256-byte header title (`L13384`) and appends it to the list (`L13385`, `MENU-122`); the row painter `R2147` calls `R0571` with font1, whose slot `+0x14` is `R0767`, which calls the draw converter `R0793` at `L07922` and `L10051` (`MENU-122`, cited, not re-read). `R0793` adds `0x30` to `0x80..0xaf` and `0x10` to `0xe0..0xef` only when `[L06203]` is 1 (read in `TEXT-CONV-001`; body not decoded here). In the EN root both converters are the identity.
+- Older claims cited: `MENU-080`, `DLG-MODAL-017`, `MENU-116`, `TEXT-075`, `MENU-091`, `MENU-092`, `TEXT-SAVELABEL-054`, `TEXT-SAVELABEL-058`, `SESS-COMPOSE-059`, `TEXT-IN-005`, `TEXT-CONV-001`, `TEXT-LANG-002`, `TEXT-NAMEIN-024`. `TEXT-SAVELABEL-057` carries an Amended line for its sentence that the SAVE label path has neither rule.
+
+**Confidence.** High for each instruction named. Medium for the composition: the key-1 identification, the `R1517` and `R0793` bodies (read in `TEXT-IN-005` and `TEXT-CONV-001`, not decoded here) and the pass-through of the stored bytes from a `.sav` the original did not write are not shown.
+
+**Unknown.** Glyph pixels and the code page the font atlas uses. The run that settles it: type `Ж` and `Q` into the SAVE label in each root, save, and compare the list row and the header bytes.
+
+### SAV-1577
+
+Listings `evidence/listings/pass10/forced.txt` (`R1543..R1356`, 195 instructions), `pass11/forced.txt` (`R1356..L19804`), `pass13/forced.txt` (`R1542..R1543`, 169 instructions; `R2323..L19805`, 155 instructions), `pass09/ranges.txt` (`R1610`, 39 instructions). Ghidra has no function at `R1543`, `R1542`, `R1356` or `R2323`, so the whole-image census of `SAV-631` could not name them; the windows decode them in a read-only copy.
+
+- Entry. `R1543(unit)` tests the dynamic list count at `unit+0x184` (`L19806`). With an empty list and the unit on a cell centre (`[unit+0x10]` bytes `+4` and `+5` both `0x80`, `L19807..L19808`) it turns toward the facing byte at `[unit+0x154]+1` through `R2323`; with an empty list off centre it seeds one node holding the cell word `[+0x154]+6` (`L19809..L19810`, call `R0052`).
+- Non-empty list. It calls `R1356(unit, cell of the node at list+4)` with `[node+8]` (`L19811..L14218`). `R1356` forms `dx = cell.x*256 - (pos.x*256 + sub.x) + 0x80` and `dy` likewise (`L19812..L14210`) and returns a direction code times 32 from the signs of `dx` and `dy` only (`L19813..L19804`): `dx>0` gives 3, 2 or 1 for `dy` positive, zero or negative; `dx<0` gives 5, 6 or 7 likewise; `dx=0` gives 4 for `dy>0`, 0 for `dy<0` and the current facing byte when both are zero. No magnitude is compared. `R2323` rotates the facing byte by at most `[facing+0xa]` towards that value and returns 1 when it arrives.
+- Step. `R1542` (a separate function ending at `L19814`) takes the cell of the node at `list+4` (`[unit+0x17c]+8`), computes the squared distance to the cell centre, takes `FSQRT` (`L19815`) and compares it with the step `table[...]*[unit+0x8c]>>3` (`L19816..L19817`). When the step is not smaller than the distance it returns the centre of that cell (`L19818..L19819`); otherwise it moves the unit by that step along the line (`L19820..L19821`), correcting one cell if it lands on a cell edge (`L19822..L19823`). `L07101` then moves the unit (`SAV-1357`-family mover, registry reading).
+- Pop. After the move `R1543` compares the new cell with the cell of the node at `list+4` and both sub-positions with `0x80` (`L19824..L19825`); only when all agree it removes that node (`L08464..L08465`, the next node read through its first word and stored at `list+4`; the count at `+0xc` decrements; at zero the full teardown `R0439`) and then walks the static list at `unit+0x160` for the cell `[+0x10]+2` and pops static nodes through `R1610` until that key is reached (`L19826..L19827`; `R1610(this=unit+0x15c)` pops the node at `this+4` and returns its 16-bit key). The call at `L19828` lies in code the function table lacks, which is why the census `callto:R1610` (pass 01) finds none.
+- `EnumRefs callto:R1543` finds 0 hits and 0 in orphan code (`pass08/refs.txt`); a data reference to `R1543` was not searched, so a path that reaches this routine in play is not shown.
+- Answer for a saved list whose first element is more than 2 cells away. None of the four routines has a 2-cell or any other distance test. Other routines of the route machinery do: `R0055` compares the Chebyshev distance of the static list's head with the parameter `DynamicByStaticLookup` (3) and unlinks the head within it (`MOVE-208`), `R0053` clears the static list (`MOVE-081`) and a landing on the first cell frees the near list (`MOVE-205`). What a saved list does from a first cell more than 2 cells away is not settled here.
+- Older claims cited: `SAV-632`, `SAV-634`, `SAV-GRPLIST-807`, `SAV-1357`, `MOVE-115`, `MOVE-176` (`R1356`, read whole, High), `MOVE-090`, `MOVE-084`, `MOVE-081`, `MOVE-205`, `MOVE-208`, `MOVE-REFRESH-012`, `MOVE-156`.
+
+**Amends.** `SAV-631`: its bullet on `R1543` ("pops the dynamic list's tail node", handoff "not read") is narrowed: the node popped is the one stored at `list+4` (`L08464..L08465`), the same node `R1610` pops from the static list, and `R1610` is now read. This card says "the node at `list+4`" and does not call it head or tail: `MOVE-156` calls `+0x17c` the tail and `+0x180` the head, and `MOVE-205` calls `+4` the head. `MOVE-156` carries an Amended line for this.
+
+**Confidence.** High for the instructions named and the absence of a distance test in the four routines. Medium for the claim as a whole: `R1543` has no direct caller found, and the behaviour of the whole route for a far first cell is not settled; a bound in `R0053`, which `SAV-631` names as the search driver, is not excluded.
+
+**Unknown.** Whether the search driver `R0053` drops or rebuilds a saved list whose first cell is far. The run that settles it: write a save whose route list starts 5 cells from the unit, load it and follow the unit's cell per tick.
 
 ## EXP-0677 claims
 

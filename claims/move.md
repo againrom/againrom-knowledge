@@ -1991,6 +1991,7 @@ Bodies read whole (EN, windows `q-<entry>`; the RU image is the same file). `mov
 **Unknown.** The bodies named; the gap-range sites of `R0058`, `R0057`, `R0050` are read by `MOVE-093` only as a step body.
 
 **Amended.** By `AI-943`: `R0453`, unread here, is read whole; it sets plane bit 5 of a cell whose record is found (confirmed; `TERR-PASS-073` and `TERR-STRUCT-071` read the same routine).
+**Amended.** `SAV-1577` (`EXP-0681`) calls the node at `list+4` (`+0x17c`) the head, where this card calls `+0x17c` the tail and `+0x180` the head; `SAV-1577` and its Amended line on `SAV-631` keep the phrase "the node at `list+4`" and do not use "head" for it.
 ### MOVE-157
 
 `R0392` and `R0435` are read whole in `MOVE-ALT-019` (High: rings, strict minimum, the `0xffff` sentinel, return 0) and `MOVE-ALT-020` (High / Medium, narrowed by `MOVE-098`: box, 8 rings, two walkers, the 12-entry byte table at `world+0x54186`, the four jump tables read out of the image); `MOVE-097` reads `R0436` (High) and `MOVE-098` the entry arithmetic with `R0279` as truncation. This card re-reads both bodies for stores and adds one fact: neither stores outside its stack frame.

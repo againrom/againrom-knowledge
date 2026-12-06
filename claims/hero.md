@@ -118,7 +118,7 @@ area is `R0824`'s `+0.5` before its truncate.
 | HERO-GENERAL-092 | The two General bonus effect kinds are inert on a recomputing human, and there is no alternate live-General arm. | High | ● active (amended) | [EXP-0187](../experiments/EXP-0187-general-skill/) |
 | HERO-GENERAL-093 | G2 has eight fixed-stage numeric boundaries, plus a dynamic aggregate boundary, fixed six-slot storage, a decoupled slot-0 price word, and data-indexed Sphere 0. | High / Unknown | ● active (amended) | [EXP-0187](../experiments/EXP-0187-general-skill/) |
 | HERO-ITEMSKILL-096 | Item-spell experience belongs to the actor class arm, not to an item proficiency: plain Units receive none, and only player-character-band Humanoids can receive it. | High | ● active | [EXP-0191](../experiments/EXP-0191-itemcast-training/) |
-| HERO-104 | The sheet's row formatter, its two fractional conventions, and what each reads. | High / Medium / Unknown | ● active | [EXP-0209](../experiments/EXP-0209-carried-weight/) |
+| HERO-104 | The sheet's row formatter, its two fractional conventions, and what each reads. | High / Medium / Unknown | ● active (amended) | [EXP-0209](../experiments/EXP-0209-carried-weight/) |
 | HERO-CADENCE-112 | A retained physical order applies again after `charge + rangedExtra + relax + U[0,3] + humanoidPenalty + 2` actor ticks; the final two ticks are scheduler boundary, not a stored cooldown. | High | ● active | [EXP-0234](../experiments/EXP-0234-action-cadence/) |
 | HERO-CADENCE-113 | An equipped Humanoid adds a clamped weapon-weight/Reaction penalty to every attack or cast recovery. | High / Medium | ● active | [EXP-0234](../experiments/EXP-0234-action-cadence/) |
 | HERO-CADENCE-114 | Player and AI ownership does not select a second attack/cast executor after an order is armed, and the two weapon-spell routes keep different cadence identities. | High / Medium | ● active | [EXP-0234](../experiments/EXP-0234-action-cadence/) |
@@ -787,6 +787,8 @@ entry reader `L19202` (`L19203..L19204`).
 **The sheet's row formatter, its two fractional conventions, and what each reads.** `R0877` (`R0877`..`R0916`, one `ret` at `L04524`, confirmed both by its own SEH prologue and by the next function's SEH prologue starting exactly at `R0916`) is the character sheet's row-by-row string builder. Five `sprintf`-style literals are referenced from inside this function, at 18 push sites total, each confirmed by a whole-image reference count and an in-function range count (`evidence/refs-range-format-literals-in-R0877.txt`): `%d` (`L02664`, 37 whole-image refs, 11 inside this function, not traced to source fields), `%d.%d` (`L04525`, 2 whole-image, 2 inside), `%d-%d` (`L04201`, 2 whole-image, 2 inside, `HERO-SHEET-038`'s damage line), `%d/%d` (`L04526`, 5 whole-image, 2 inside), and `#%s: %d-%d` (`L04527`, 6 whole-image, 1 inside at `L04528`, pushing the field at `+0x1d8` off a global pointer loaded from `L04369` — not traced to an actor field). Both `%d/%d` sites push the drawable's health/healthMax (`[frame+0xfc]`/`[frame+0x100]`) and mana/manaMax (`[frame+0x13c]`/`[frame+0x13e]`) pairs — `panel-fields.csv`'s own offsets — printing current before max, plain integers. The first `%d.%d` site (`L04529`) reads `[frame+0x102]`, the drawable's **whole** sight u16 copied verbatim from `actor+0xa4` (not the high byte alone), and prints `whole = raw >> 8` then `frac = ((raw & 0xff) × 10) >> 8` — one decimal digit, truncated toward zero. This closes `HERO-SIGHT-007`'s divisor Unknown for sight: the sub-cell scale it already names (`× 256`) is exactly this display's divisor. The second `%d.%d` site (`L04530`) reads `[frame+0x106]` and prints `raw / 10` then `raw % 10` — decimal tenths, a different convention from the first, so the sheet does not format every fractional row through one rule. `[frame+0x106]` is not a field `panel-fields.csv` names. The character-screen fill `R0808` writes it to a literal 0 (`L04531`, word) immediately after filling sight and speed, together with the following dword `+0x108` (`L04532`), rather than sourcing either from an actor field on the pass this round read. Besides that zero-fill, one other writer of `drawable+0x106` is confirmed: a propagating copier at `L04533`/`L04534` reads `+0x106` off one object and stores it into `+0x106` of another, and a third writer sits at `L04535` (a 16-bit store to `+0x106`, a non-zero source) inside the network-record filler `R0509`, the third cache-filling routine `UNIT-PANEL-011` already names — not traced further this round. That site's true source field remains unidentified. Weight is drawn by neither identified fractional site. `R0808` (`R0808`..its one `ret` at `L04536`) was read whole: no instruction *directly* resolves `actor+0x8e`, `actor+0x90` or `actor+0x92` (`ITEM-LOAD-005`'s own weight, load and capacity fields) off a base register holding the actor `this`. A raw byte-pattern search for the disp32 encoding of each of the three offsets, range-filtered to the function's real span (`evidence/refs-range-0x8e-0x90-0x92-in-R0808.txt`), finds zero occurrences of `0x8e` or `0x92` and exactly one of `0x90` (`L04537`, resolving to the displacement `+0x90` off the frame base, an unrelated local written into `actor+0x84`). This is one occurrence, not two: an earlier, unbounded sweep's second `0x90` hit (the displacement `+0x90` off a base pointer, a caption-pointer array element, disp32 at `L04538`) sits past this function's own `ret`, inside the *next* function's body — that function's SEH prologue begins at `R0591`, after `R0808`'s own jump table (`L04539`..`L04540`, five case targets) and 193-byte index table (`L04540`..`L04541`). Because `0x8e`, `0x90` and `0x92` all exceed 127, no `mod=01` (disp8) encoding can carry them as a displacement; every base-plus-displacement form that can (`mod=10` disp32, or the SIB-less absolute `mod=00,rm=101` case) writes the four displacement bytes literally into the instruction stream regardless of which base register is used, so the range-bounded scan is exhaustive over every possible base register for these three offsets, not only the register used here. The function does make one indirect call reaching those fields transitively: `L03922`, the virtual call through slot offset 0x50 on the actor's own vtable (the vtable pointer is loaded at `L04542`, and the actor `this` is the receiver set immediately before the call). `UNIT-DERIVE-003` gives the human vtable's `+0x50` slot as `R0280`, and `HERO-SIGHT-007` already cites that same routine for both sight (`actor+0xa4`, `L03910`..`L00919`) and carried load (`actor+0x8e`/`0x90`, `L03920`..`L03921`) — so this call reaches all three excluded fields one level down, even though `R0808`'s own body never touches them directly; what the recompute does with them, and whether either fractional site's value passes through it, was not traced this round. The tag-list appender (`R0917`, `ITEM-PANEL-022`) is called from this function with tags including `0x0d`/`0x0e` (the weapon's own damage pair, matching `ITEM-PANEL-022`) and `0x26`/`0x29`/`0x32` (a weapon-range byte and a two-byte property pair read from an object a call on the equipped weapon returns, not the actor); none of the tags this pass located reads a load- or capacity-shaped field. `UNIT-DERIVE-003`'s "load/encumbrance routine" independently confirmed at instruction level, not carried forward from either prior transcription: `R0451` is `actor+0x8e += param` (a signed word), `actor+0x90 = actor+0x8e`, then, if `actor+0x7c` is non-null, `actor+0x90 += (actor+0x7c)+0x20 / 2` under the identical `0xfa00`/`0x7d00` guard `ITEM-LOAD-005` gives for the full derive, followed by a load/capacity bucket-change test that conditionally calls `this->vt+0x50()` — the same formula as `R0280`'s, reproduced by a second routine rather than assumed from its callers
 
 **Confidence.** High for the row table, the sight divisor, the corrected addresses and the five-literal/18-site count (every cited site is a named literal with its whole-image and in-function reference counts given, both fractional sources are read at instruction level, and every address in this row was independently re-derived from a raw byte-pattern search against the shipped executable, not carried from a single hand transcription) / High for the `R0808` direct-access absence: the function's real span was read, the range-bounded scan is exhaustive for these three displacements under any base register, and the one raw `0x90` hit inside the true function bounds was individually resolved by base register / Medium that the field is unreachable at all: the `vt+0x50` call demonstrates one indirect path from `R0808` into `R0280`, a routine independently cited as writing exactly these fields, so carried load, sight and capacity are all reachable from this function through that one call — whether either fractional site's printed value passes through that call's result was not traced / **Unknown**: where, or whether, Weight is drawn as its own row on the sheet, and the true source of the second `%d.%d` site's field. Plain `%d`-only format sites (11 inside this function, none paired with a divisor) were not traced to their source fields and could carry Weight as an unadorned integer — not searched
+
+**Amended.** `HERO-254` (`EXP-0681`): the Unknown on the source of the second `%d.%d` site is now the signed word at drawable `+0x106`, printed as quotient and remainder of a division by 10 at detail level 7 for a drawable whose `+0x18c` bit 0 is set (`L19674..L19675`).
 
 ### HERO-CADENCE-112
 
@@ -2167,6 +2169,102 @@ Composed from published bodies; no new window.
 **Confidence.** High for both formulas (`HERO-HP-005`, `HERO-MP-006`, `HERO-GENERAL-091`), the load fields (`SAV-HEROXP-063`) and the six-slot sum (`HERO-XP-077`). Medium that no routine other than the four writers of `HERO-XP-077` and the loader changes `+0x130` between a load and a derive: no run with a differing total exists.
 
 **Unknown.** The saved population has no total that differs from its slot sum. Settle with the original: load a save whose total field was raised by a known amount (a copy, not an owner save) and read the hero's maximum health and mana; compare with the formula for the total and for the slot sum.
+
+## Character setup section and equip-helper derive calls (EXP-0681)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-250 | `R0591` passes `MaleFighter` for `this+0x74 & 0xc0` = 0, `MaleMage` for 0x40, `FemaleFighter` for 0x80 and `FemaleMage` for 0xc0 as the `scenario\npc.reg` section; 0x40 selects mage names and 0x80 female. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| HERO-251 | `R0280` has no direct call (vtable slot `+0x50`). Armor and Shield equip and removal reach it through `R0451` (when the quotient of `+0x90` by `+0x92` changes) and the walkers `R0855`, `R0854`. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+
+### HERO-250
+
+Listing `evidence/listings/pass02/functions.txt` (the whole body, 151 instructions) and `evidence/listings/tables/q1-R0591.tsv`.
+
+- `L19676` loads `this+0x74`, `L19677` masks it with `0xc0`, `L19678` compares it with `0xc0` and `L19679` jumps above to `L19680`; the masked value cannot exceed `0xc0`, so that jump is not taken. `L19681` reads a byte index at `L19682 + value` and `L19683` jumps through the dword table at `L19684`.
+- The decoded table sends value 0 to `L19685`, 0x40 to `L19686`, 0x80 to `L19687` and 0xc0 to `L19688`. Each arm loads one string address into `EDI`: `L19689` `L19690` for `MaleFighter`, `L19691` `L19692` for `MaleMage`, `L19693` `L19694` for `FemaleFighter`, `L19695` `L19696` for `FemaleMage` (`evidence/listings/pass02/strings.txt`).
+- All four arms join at `L19697`..`L19698`, a string-length scan and a copy of `EDI` into the stack buffer at `ESP+0x10`. Each of the six key reads (`L19699`, `L19700`, `L19701`, `L19702`, `L19703`, `L19704`) pushes that buffer as its first argument, then the key string and the default, and calls `R0452` on the table loaded from `scenario\npc.reg` (`L19705`, `R1452`).
+- The two bits therefore mean: bit 0x40 mage, bit 0x80 female. The writers of the bits are `R1382` (command-line `-mage` and `-female`) and the pre-create Play arm (button slot to bits through a four-entry table, shifted left by 6), both read in `SESS-HERO-013`; this experiment did not re-read them.
+
+- Older claims cited: `HERO-STAT-001`, `HERO-241`, `SESS-HERO-013`, `PARTY-FLAG-003`, `TERR-194`, `MENU-169`.
+
+**Confidence.** High for the value-to-section map and for the copy-to-lookup path: every step is a named instruction and the jump table is decoded rather than inferred from the string order. Medium that `R0591` is the only reader of the bits with this meaning and for the writer set: the writers are cited from `SESS-HERO-013` and `HERO-241`, not censused here.
+
+**Unknown.** The bit values written by a network-created or loaded character; `HERO-241` gives the file value for a new character only.
+
+**Extends.** `HERO-STAT-001` (names the four sections, not the value map), `SESS-HERO-013`, `HERO-241`, `PARTY-FLAG-003`, `TERR-194`, `MENU-169`.
+
+### HERO-251
+
+Listings `evidence/listings/pass05/refs.txt`, `evidence/listings/pass06/functions.txt` and `refs.txt`, `evidence/listings/tables/q6-vt-50.tsv`, `evidence/derived/q6-call-sites-disp50.tsv`.
+
+- `EnumRefs callto:R0280` finds 0 direct calls and 2 dword references, `L03967` and `L03968`: the vtable slot `+0x50` of the tables at `L00002` and `L00003` (`q6-vt-50.tsv`; the table at `L00001` holds `R0836` in that slot, the non-hero derive of `UNIT-DERIVE-003`).
+- The census `EnumRefs disp:50` over the whole image has 50 `CALL [reg+0x50]` sites in 41 owners (`q6-call-sites-disp50.tsv`). Three are attributed by their listing: `L08234` in `R0451`, and `L04009` in the Weapon equip routine `R0850` and `L04200` in the Weapon removal routine `R0853`. The other 47 sites are not attributed to a receiver class.
+- `R0451` (56 instructions) divides `+0x90` by `+0x92` (`L19706`), adds its argument to `+0x8e`, stores `+0x90 = +0x8e`, then, when `[+0x7c]` is nonzero, adds half of `[[+0x7c]+0x20]` to `+0x90` or stores `0x7d00` when that value is `0xfa00` or more (`L19707..L19708`), divides again (`L19709`) and calls `[vtable+0x50]` at `L08234` only when the two quotients differ (`L19710` compare, `L19711` jump on equal).
+- Armor equip `R0848` (call at `L17276`), Shield equip `R0849` (`L17277`), Armor removal `R0851` (`L17279`) and Shield removal `R0852` (`L17280`) each read whole (84, 90, 48 and 36 instructions): none holds a `CALL [reg+0x50]` or a call to `R0280`; each calls `R0451`. The Weapon routines contain the direct `vt+0x50` calls above and also call `R0451` (`L17278`, `L17281`).
+
+- The effect walkers `R0855` (equip) and `R0854` (removal) are callees of the four routines that this experiment did not read; older claims read them: their effect arms end at the `vt+0x50` recompute (`ITEM-EFFDISP-075`, `ITEM-EFFARM-146`, `ITEM-255`). Armor and Shield equip and removal therefore reach the slot through `R0451` and through these walkers.
+- Older claims cited: `HERO-194`, `HERO-EQUIP-017`, `SAV-792`, `SAV-EQUIPCALL-554`, `HERO-DERIVE-034`, `UNIT-DERIVE-003`, `ITEM-ARMFOLD-033`, `ITEM-EFFDISP-075`, `ITEM-EFFARM-146`, `ITEM-253`, `ITEM-255`.
+
+**Confidence.** High for the absence of direct calls, the slot identity and the helper's conditional call. High / Medium for the walker paths as the older claims grade them. Medium for the callees `R0476`, `R0845`, `R0847`, `R0929` and the `vt+0x30`, `vt+0x3c` and `vt+0x40` calls: they were not read here, and a call through a pointer loaded from the slot and called by register is outside the `CALL [reg+0x50]` census.
+
+**Unknown.** The receiver class of 47 of the 50 `vt+0x50` sites. The run that settles it: in the original, equip and remove an Armor and a Shield on a hero with a carried load that does and does not change the integer load ratio, and compare the derived values (hit and damage words) after each.
+
+**Extends.** `HERO-194` (call arguments of `R0451`), `HERO-EQUIP-017`, `SAV-792`, `ITEM-EFFDISP-075`, `ITEM-EFFARM-146`, `ITEM-253`, `ITEM-255`.
+
+## Humans constructor mode, the hero arm and the sheet row of slot 35 (EXP-0681)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-252 | The Humans constructor `R0497` takes its mode as the second stack argument: the four `R0823` sites pass 1, `L12808` the number after `#`, `L12810` its caller's argument, `L12809`, `L12811` and `L12812` pass 0. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| HERO-253 | The hero arm of `R0590` is taken for class ids in `[0x20,0x40)`; a LOAD reaches it for a loaded Human whose saved class word lies there; no summon creation path was found to reach it. | Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| HERO-254 | The sheet row of slot 35 (`[L04369]+0x8c`) in `R0877` prints the signed word at drawable `+0x106` as `quotient.remainder` of a division by 10, only at detail level 7 for a drawable whose `+0x18c` bit 0 is set. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+
+### HERO-252
+
+Listings `evidence/listings/pass14/functions.txt` (`R0823`, `R0065`, `R0066`, `R0062`), `pass15/functions.txt` (`R0497`), `pass15/refs.txt`, `pass16/ranges.txt`; table `derived/q11-constructor-sites.tsv` (19 sites).
+
+- `R0497` ends `RET 0xc` (`L19712`), so it takes three arguments: the name `[ebp+8]`, the mode `[ebp+0xc]`, `[ebp+0x10]`; it pushes the last two with the name into `R0656` (`L13958..L04704`), where a nonzero mode enters the overwrite of `ANIM-106` and `PARTY-M20-031`.
+- The census `callto:R0497` has 19 hits in 9 routines (`derived/q11-constructor-sites.tsv`).
+- `R0823`: four sites `L13960`, `L19713`, `L19714`, `L19715`, each preceded by `PUSH 0`, `PUSH 1` (`L13959/94`, `L19716/49`, `L19717/aff`, `L19718/b5`) and the name pushed last; the five pushes before the concatenation call `L09565` (three arguments, registry reading) leave `0` and `1` for the constructor, so mode 1 (third argument 0). Each site sets one bit of a local mask (`OR 1`, `2`, `4`, `8` at `L19719`, `L19720`, `L19721`, `L19722`), the four primary heroes.
+- `R0065`: `L12809` pushes `0`, `0` (`L19723`, `L19724`); `L12808` pushes `0`, `[ebp-0x58]`, the name, where `[ebp-0x58]` is `-1` (`L19725`) replaced by the result of `L19726` (conversion routine, body not read) on the text after `#` (`0x23` search at `L19727`); the `#` branch runs only when the search finds one (`L19728..L19729`), otherwise the `0, 0` site runs.
+- `R0066`: `L12810` pushes `0`, `[ebp+0x10]`, `[ebp+8]` under a guard that `[ebp+0x10]` is nonzero (`L19730`); `L12811` pushes `0`, `0` for the zero case. Its two callers push the third argument as `1` (`L14434`, in `R0061`, pushed at `L19731`) and `[ebp-0x40]` of `R0430` (`L19732`, not traced).
+- `R0062`: `L12812` pushes `0`, `0`.
+- Sites outside the read set keep `UNIT-140`'s statement: character-screen previews push 1 (`R0808`), tavern hires push 0, the map spawner `R0151` passes 0 or the `Hero` flag (`PARTY-M20-031`). Older claims cited: `DAT-HUMANS-008`, `HERO-BUDGET-004`, `HERO-DEFEAT-136`, `ITEM-197`, `ITEM-244`, `ITEM-DOC-069`, `MOVE-141`, `PARTY-ADDHERO-017`, `SAV-1339`, `SESS-091`, `HERO-163`, `HERO-192`, `SESS-HERO-014`, `HERO-194`, `ANIM-106`. `HERO-163` and `HERO-192` read the `R0823` pushes; this card re-reads them.
+
+**Confidence.** High for the pushes and the argument count. Medium for the composed mode of `L12808` (the parsed value needs the unread `L19726`), of `L12810` (one caller untraced) and for the sites cited from `UNIT-140`.
+
+**Unknown.** The mode of the `R0430` caller and the value `L19726` returns. The run that settles it: start a mission with a hero name carrying `#2` and read the created unit's class id.
+
+**Extends.** `UNIT-140` (its Not traced list), `HERO-163`, `HERO-192`, `SESS-HERO-014`, `HERO-194`, `ANIM-106`.
+
+### HERO-253
+
+Listing `pass14/functions.txt` (`R0590`, 150 instructions), `pass10/ranges.txt` (`L19733..L19734`), `pass01/refs.txt` (`callto:R0590`).
+
+- Arm test. `R0590` loads the drawable class `[this+0x20]` (`L16880`), leaves to `L03170` for `>= 0x40` (`CMP EDX,0x40`, `JGE`, `L03166`) and for `< 0x20` (`CMP EDX,0x20`, `JL`, `L03484`); the arm between stores `class - 0x21` to `+0x20` (`L03168`), ORs `0x9` into `+0x18c` (`L03173`, setting bit 0), adds `0x4` and `0x2` by the low bits of the result (`L04255..L19735`) and stores class 1 (`L03169`).
+- Reach. The only direct caller is `L03117` in `R0509` (census, 1 hit); the LOAD route `R0099` pumps `R0509` (`L03785`; `SAV-1118`). The creation packet carries the actor's class word (`HERO-APPEAR-040`), and 93 of 161 saved player Humans carry a word in `0x21..0x24` (`ANIM-106`). A LOAD therefore reaches the arm for such a hero; the join from the saved word to the packet is the cited claims', not decoded here.
+- Summon. None of the 19 callers of the Humans constructor is a spell routine (owners in `derived/q11-constructor-sites.tsv`); no summon creation path was read, so no statement is made for the Units constructor path.
+
+**Confidence.** High for the arm test. Medium for the LOAD reach (composed of one read link and two cited High / Medium claims). Unknown for a summon.
+
+**Unknown.** A summoned unit's creation path. The run that settles it: cast a summon in a mission and read the new unit's class id and `+0x18c` bit 0.
+
+**Extends.** `UNIT-140`, `TERR-194`.
+
+### HERO-254
+
+Listing `pass14/functions.txt` (`R0877`, 950 instructions), `pass14/strings.txt`, `pass15/ranges.txt` (`L19736..L19737`).
+
+- The row at `L17092..L19738`: after the test of `[ebp+0x18c]` bit 0 (`L17079`) and the level `EDI == 7` (`L19739`), it loads `MOVSX ECX, word [ebp+0x106]` (`L19674`), computes the signed quotient and remainder by 10 (`IDIV` by `0xa` at `L19740`, quotient `IMUL 0x66666667`, `SAR 2`, sign fix at `L19741..L19742`), pushes the remainder, then the quotient, then the literal `L04525 = "%d.%d"` (`L19675`) and formats through `R1196`. The row's position word is `[L04369]+0x8c`, slot 35 of the table (`L19743`).
+- A negative word prints a negative remainder (the remainder of `IDIV` keeps the dividend's sign).
+- The store of `+0x106` in the client pump is at `L04535`, a word read from the packet stream when the creation mask bit `0x8000` is set (`L19744..L19745`). The character screen writes it as 0 (`HERO-104`). `HERO-104` states Weight is drawn by neither fractional site and that the second site reads `+0x106`; `TEXT-UI-035` (High) reads slot 35 of the caption table as Weight from this routine; this card does not re-read the table, and shows the row's slot index `0x8c / 4 = 35`. That the packet word is `actor+0x90` is not shown. The level compared at `L19739` is the register `EDI`, whose stores were not read here (`UNIT-145`: the level is an unclamped nibble); the listing shows a stack slot `[ESP+0x14]` stored at `L17088` (0), `L17089` (7), `L17090` (a register) and `L17091` (7), and this card does not show that `EDI` is loaded from it.
+
+**Confidence.** High for the arithmetic and the format. High / Medium that the row is the Weight row: the slot index is read here and the caption comes from `TEXT-UI-035` (High), not re-read; the source of the level variable and the sender's field were not read.
+
+**Unknown.** The source of the level variable and the server field the `0x8000` word carries. The run that settles it: open a hero sheet at level 7 with a known carried weight and read the row.
+
+**Extends.** `HERO-104`, `HERO-SHEET-038`, `TEXT-UI-034`, `TEXT-UI-035`, `UNIT-145`.
 
 ## The relation an experience award reads
 
