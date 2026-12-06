@@ -4332,3 +4332,24 @@ Evidence is a static read of the EN `rom.exe` with a capstone and pefile probe; 
 **Amends.** `TERR-STRUCT-072`: the attach in a constructor never runs on the LOAD constructor path; the LOAD footprint is the saved record.
 
 Cited without amendment: `TERR-240` (four map-load routes can attach a Building; this card reads the Serialize arm and the `R1834` constructor only), `SAV-1370` (the Building destructor `R1833` releases `+0x04`).
+
+## Cell-record slots +0x04 and +0x08 and a refused 2 by 2 placement (EXP-0683)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TERRAIN-315 | `R1362` stores the whole 13-dword record into a hash node and tests no slot; slots `+0x04`/`+0x08` are set by `R0458` and cleared by `R0057`. A refused 2 by 2 placement leaves the cells before the taken one filled. | Medium | ● active | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+
+### TERRAIN-315
+
+Listings `w02-R1362.txt` and `w03-R0938.txt` of `experiments/EXP-0683-rom1-sav-sim/evidence/n22/`, `callers.tsv` there. Instrument: capstone linear decode of the EN `rom.exe` (554,587 instructions in `.text` for the sweep, as `AI-942`); no Ghidra project.
+
+- Body of `R1362` (`w02`, 103 instructions to `ret 8` at `L20413`): bucket `((key & 0xffff) >> 4) mod [this+8]` (`L20414`..`L20415`), chain walk comparing the word at node `+0x8` with the key (`L20416`); on a hit it jumps to the copy (`L20417`); on a miss it creates the bucket array on first use, takes a node from the free list `this+0x10` (refilled in 0x40-byte nodes through `R0540`), counts at `this+0xc` (`L20418`), clears the word at node `+0x8`/zeroes the record (`R1611`, `R2250`), stores the key and bucket and links the node. The last instruction group is `mov ecx, 0xd` / `rep movsd` from the second argument to node `+0xc` (`L20419`..`L20420`). It tests no slot and does not read the record it overwrites.
+- Callers of `R1362` in `.text` (rel32 sweep): four, `L18422`, `L18423`, `L18424`, `L18425`, all in `R0458` (`callers.tsv`), as `AI-942` counts.
+- Census of stores that change slot `+0x04` or `+0x08` of a stored record, from the published reads: `R0458` sets slot `+4` (domains 1 and 2, `L07121`, `L14144`) or `+8` (domain 3, `L07122`, `L14145`) in the scratch record and `R1362` writes the record back; the release `R0057` clears the slot through the scratch copy (`L07112`, `L07113`; `MOVE-088`, `TERR-CELLREC-146`); the 38 windows of `AI-947` and the two capped windows of `AI-949`, `AI-950` hold no other slot store. `R0938` (`w03`) copies a stored record to the scratch (`rep movsd`, `L20421`), leaves slots `+4` and `+8` unchanged: the existing-record arm changes payload `+0x10` (`L20422`..`L07984`) and the creation arm zeroes the record, captures Cost and Static into `+0x00`/`+0x01` and ORs Static `0x20` (`L18465`; `SAV-SACKENTRY-590`); it writes the 52 bytes back through `L14473` (`L18433`..`L20423`, `L18434`..`L20424`), so slots `+4` and `+8` pass through unchanged.
+- A 2 by 2 unit at `R0050`: the occupy calls `R0458` for the four offsets in the order `MOVE-087` and `MOVE-088` state (row-major), continuing only on a return of 1 and ending at the first return of 0. A taken slot (`L02040` for slot `+4`, `L02041` for slot `+8`) calls `R0459` and returns 0 with no slot store and no recompute (`MOVE-088`). After a refusal at cell k of the order, cells 0..k-1 hold the unit (slot `+4` for domain 1 or 2, slot `+8` for domain 3, written back by `R1362`) and cell k and the later cells keep their former slots; a refused cell k holds an existing record with the slot taken, and a missing record is created and filled and is never refused (`SAV-CELLENTRY-582`). This refusal behaviour restates `SAV-CELLFAIL-583` (prefix kept, High / Unknown) for the footprint order of `MOVE-087` and `MOVE-088`. With the first cell taken no cell holds the unit. The step does not test the occupy's return (`MOVE-088`), so a unit crossing into such a footprint keeps the mover fields written by `R0050` (`MOVE-121`).
+
+**Confidence.** Medium: `R1362` and `R0938` are read whole here; the refusal behaviour is composed from `MOVE-087`, `MOVE-088` and `MOVE-121` (High / Medium), and `SAV-CELLFAIL-583`, whose nesting of the two loop counters and the miss path were not re-read in this experiment. The census is the published population (38 + 3 windows) and the rel32 sweep; a computed call, a block copy of a node and the 55-store census limits of `AI-947` stand.
+
+**Unknown.** Settle with the original: place a 2 by 2 unit beside a held cell and read the four cell records.
+
+**Amends.** `AI-942` (its unread body of `R1362`). **Extends.** `AI-947`, `AI-697`, `MOVE-088`, `TERR-CELLREC-146`, `SAV-CELLFAIL-583`, `SAV-CELLENTRY-582`, `SAV-SACKENTRY-590`.

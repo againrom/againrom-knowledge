@@ -114,6 +114,9 @@ through a unit; it writes no other AI field and no order field. — AI-452
 After the carried members, the join walk places the entries of key `Humans`
 into the head Group and gives that Group the Stand Ground setter. — AI-453
 
+The join walk places the hero of the joining Player through `R1145`, first at radius 0 and then at
+`max(5, trunc(sqrt(N) + 4))` with `N` read as the member count of the Player's list. — PARTY-056 (High / Medium)
+
 The first sub-tick runs no Group dispatch and no activity rebuild; the
 executor stores no order byte for an idle member while Mover `+0x98` is 0.
 — AI-454
@@ -270,6 +273,16 @@ release zeroes the route tail `mover+0x76`, so the member cycles until `mover+9`
 The scroll setter `R0011` moves each member's parked Spell `actor+0x44` into `ord+0x30` and stores `+0x44` = 0 (SAV-1545). The kind-9 install copies `ord+0x3c`/`ord+0x3d` into `actor+0x60`/`+0x61`, which phase 0 passes to the admission (SAV-1546). The group pass reads `ord+0x10` at member states 8 and 0x11 and stands the member down when that actor's action word is 0x10 (AI-1146). The attack arm stores a member that the scorer `R0225` passes as state 3, or 0xc for the target or a zero matrix byte (AI-1161; Medium that no operand depends on the book). The nine callees that AI-862 lists as unread take no spell cell (AI-1162, Medium). The kept list of `R0393`, when empty, falls to the id-28 lookup (MAGIC-568). `mover+0x6c` has five stores of 1 and no reader found (Medium) (MOVE-250).
 
 A Control Spirit raise from a corpse whose health maximum is 0 or 1 leaves the Ghost at health 0, with no test in the instructions read up to the jump to `L05879` (the arm's tail is unread, Medium; MAGIC-570). A weapon-borne area release is centred on a copy of the victim's Position record and faces from the caster's cell toward it; the wrapper's point bytes 0 and 0 reach only a null victim (MAGIC-571).
+
+The structure walker's call `R1337` stores `obj+4` and no `obj+8` in its own instructions; the callee `L18981` forwards to the tail append `L18982` (ALM-345, SAV-1409).
+
+## Occupy, claim and sack notes (first game)
+
+A size-2 unit's placement tests its whole footprint in two planes and is refused only by a taken cell-record slot, which leaves the cells before the taken one filled (`MISSION-109`, `TERRAIN-315`, `SAV-CELLFAIL-583`, Medium for the composed case).
+
+A Sack is registered on its cell by a pointer at cell-record payload `+0x10`, not through the unit slots (`ITEM-295`, High / Medium).
+
+The claim of the next cell is written in the first call that meets it, before the heading comparison (`MISSION-110`, High / Medium).
 
 ## Load, list order and launcher facts
 

@@ -1366,3 +1366,52 @@ Overlap is decided per site before the request:
 **Confidence.** High for the binder and the constructor.
 
 **Unknown.** Where the file is opened and buffers are created, and what a request does for a name with no file in the archive.
+
+## Client structure arm and projector call forms
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| VIDEO-103 | The client arm of tag 0x82 (entry L04899) stores the drawable's fields and makes no direct or vt+0x68 call, so it does not call the hurt hook in its own body; the bodies of its nine direct callees are unread. EN image. | High / Medium | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+| VIDEO-104 | The projector R0059 has 51 call and no jmp rel32 sites in the code section, and its entry occurs as no immediate operand in the code and no dword in the image; computed callers by address arithmetic are not excluded. EN image. | High / Medium | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+
+### VIDEO-103
+
+The client dispatcher `R0509` biases the message tag by 3 and indexes a 188-entry byte table at `L02523` and a 46-entry dword table at `L02524` (`ANIM-MSG-005`). Decoded by pass N1, selector `0x7f` (tag `0x82`) maps to arm index 17, entry `L04899`, and no other selector maps to arm 17. Tag `0x73` maps to arm index 13, entry `L02661`.
+
+The arm 17 windows (`L04899` through the tail `jmp L02770` at `L04900`, inside two decoded windows of 256 and 142 instructions) call these targets: `R1196`, `R0588`, `R0747`, `R1842`, `L03225`, `L05558`, `L20540`, `L16891`, `R0614`, and twice `[edx+0x48]` with push `0x408` on the receivers `[[ebp-0x10]+0xe0]` and `[[ebp-0x10]+0xe4]` (`L20541`, `L20542`, run only when the new drawable equals `[[ebp-0xf84]+0x138]`). It stores `+0xfc` from message word `+0x12` (`L06408`) and `+0x100` (`L06409`, 1000 when zero), as `MENU-072` records. Arm 13 (tag `0x73`) makes its calls through `[edx+0x68]` at `L02698`, `L02760` and `L02761`, the first after `cmp` of `+0xfc` with message word `+0xc` and `jne L20543`. The hurt hook `R0575` has no call or jmp rel32 site anywhere in the code section (pass N3), so it is reached through a vtable slot, and ANIM-126 names slot `+0x68` as the call of the stage switch. Counts: `evidence/derived/b1-counts.tsv`.
+
+The arm body contains no hurt-hook call.
+
+**Confidence.** High for the arm body read in two windows: no direct call to `R0575` and no call through slot `+0x68`. Medium for the whole path: the nine direct callees and the two `+0x48` receivers' handlers of message `0x408` were not read, so a hook call inside them is not excluded. The EN image only; the RU image is not read here.
+
+**Unknown.** Whether a callee of the arm reaches the hook; the identity of slot `+0x48` receivers' bodies.
+
+### VIDEO-104
+
+A linear scan of the code section (`L08454..L17271` zone, pass N1) lists 51 `call rel32` sites to `R0059` and 0 `jmp rel32` sites; the sites are the 51 of `ANIM-129`. The same pass finds 0 instructions with the entry as an immediate operand in the zone and 0 dword occurrences of the entry in the whole image, so no table, push or register-immediate form of the entry exists. The per-site masks, recipients, local gates and classification (Retain, Conditional, Away, New, Separate, Fanout) are those of `ANIM-129` to `ANIM-133`; this experiment did not re-read them, and their per-site client stage at the call stays as those claims grade it.
+
+**Confidence.** High for the 51 call sites and the zero jmp, immediate and dword forms (instrument: Capstone linear decode, blind to calls built by address arithmetic such as base plus offset, and to block copies). Medium that no computed caller exists.
+
+**Unknown.** A caller that forms the entry by arithmetic; the per-site client stage (0 or 1) at the call for the Conditional sites. The run that settles the second: the EN original with a dead unit on screen, then each path (a Heal, a token effect, a save load) in turn, comparing the client stage byte before and after each state sync.
+
+## Mission ambient bird draws
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| VIDEO-105 | The ambient owner R0484 has two rel32 callers (L20544, L20545); when birds or crows are counted it draws rand()/(0x7fff/n), then rand()/0x3fff+0x3c only when that is below the bird count, then rand()/2 for the delay. EN image. | High / Medium | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+
+### VIDEO-105
+
+Instrument: Capstone linear decode of `R0484..L20546` (four windows, passes N12 and N13) and of the caller `R0379` (pass N17). `R0179` is the CRT `rand` entry of the `MAGIC-279` census (its `srand` is `R0291`); the owner has 3 `call R0179` sites (`evidence/derived/b3-counts.tsv`).
+
+- Counts. The scan counts a bird (class record word `+0x40` of at least 0, `L20547`) in `[ebp-0x6c]`, a crow (word `+0x40` equal to -2, `L07439`) in `[ebp-0x68]` and both in the total `[ebp-0x2c]`. A zero total skips to the return (`L20548`, `je L20549`), so no draw is made and the deadline is unchanged (`VIDEO-SFX-091`).
+- Draw 1 (`L20550`): `rand() / (0x7fff / total)`, two signed integer divisions (`L20551..L20552`). The result is compared with the bird count; `jge L20553` (result at least the bird count) selects the crow slot `0x46`.
+- Draw 2 (`L20554`), only when draw 1 is below the bird count: `rand() / 0x3fff + 0x3c`, so the bird slot is `0x3c`, `0x3d` or `0x3e` of the table at `L01636`. It is a division, not a remainder.
+- Request (`L13041`): `R0386` with sample slot, volume `term + [L02733]`, pan, repeat 0, priority `0xdc`, frequency 0.
+- Draw 3 (`L20555`): `rand() / 2` (signed halving: `cdq`, `sub eax,edx`, `sar eax,1`) added to the clock call `[L00849]` and `0x2710`, stored at view `+0x3f74` (`L20556`). This is the delay of `VIDEO-SFX-091`.
+- Order inside the owner: draw 1, draw 2 (conditional), request, draw 3. The owner contains no other `rand` call (3 sites).
+- Caller. `R0484` has two rel32 callers, `L20544` and `L20545`. `L20544` is in the routine at `R0379`, which tests `[holder+0x3dc] == 1` (`L16516`), increments view `+0xa78`, calls `R1224` and then the owner. `R0379` has callers `L20557` and `L20558`; the routine around `L20545` (candidate entry `R0374`) has the caller `L01627`. That the owner runs per paint of the view and not per simulation tick is not established: the callers' own callers were not read.
+
+**Confidence.** High for the three draw forms, their conditions and their order inside the owner. Medium for the identification of the draws as bird, crow and delay (the counts' meaning rests on the class record word `+0x40` read through `VIDEO-SFX-090`). Unknown for the order against draws elsewhere in the same tick or paint.
+
+**Unknown.** The order of these draws against draws made by other routines in the same tick or paint, which needs the callers of `R0379` and `R0374` and their callees read for `rand` sites. The run that settles it: the EN original with a seeded `rand` stream and a log of `rand` calls over one paint.

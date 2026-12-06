@@ -1283,3 +1283,49 @@ binding is PARTY-GROUP-009's Medium.
 **Unknown.** A save holding an actor that a script moved to an AI Player and
 back (PARTY-039), loaded in the original with the party roster watched, would
 settle the cross-Player case.
+
+## Bytes of a new network character file with no store
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| PARTY-055 | No store of the object bytes at file `+0x2c` and `+0x70` of a new network character in constructor `L20297` or in the `0x450`/`0x4cc` store census of `L08454..L13260`; `HeapAlloc` flags 0 request no zeroing, contents Unknown. | Medium | ✔ promoted | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+
+### PARTY-055
+
+Listings in `experiments/EXP-0683-rom1-sav-sim/evidence/` (`n12`, `n13`, `n14`, `n15`, `n16`, `n17`); EN `rom.exe`, linear decode. The object is the character object at main frame `+0x420` (`HERO-213`, `HERO-240`); file `+0x2c` is object `+0x30` (32 bytes) and file `+0x70` is object `+0xac` (28 bytes) (`HERO-241`).
+
+- Writer, by `HERO-241` and `HERO-213` (not re-read): `R2314` writes the file rows from `this+0x8`, `+0x10`, `+0x30`, `+0x70`, `+0x74`, `+0x90..+0xa8` and `+0xac`; the flags dword at file `+0x4c` is stored as 1 by `R1553` (`L19226`) and has bit 2 ORed in by the Play arm (`L19233`), giving 5; the spans of the short form (140 bytes) are the ones `HERO-241` tabulates.
+- Constructor of the object, `L20297` (window `n13`, read to its `ret` at `L20378`): it installs vtable words, builds the members at `+0xcc`, `+0xe4`, `+0xf8` and `+0x110`, stores `-1` at `+0x10c`, zero at `+0x78`, `+0x7c`, `+0x80`, `+0x84`, and copies the 5-byte string `Self` to `+0x10` (`L20379`..`L20380`). It has no store at `+0x30` or `+0xac`, no `rep stos` and no call that takes the object's address as a block to clear.
+- The frame constructor `R0341` calls it at `L20381` with `ecx = esi + 0x420` (`L20382`); the listing of `R0341` (`EXP-0674` window `w-471790`) holds no `rep stos`. `InitInstance` allocates `0x6d0` bytes through `R0747` (`L09307`..`L09308`) and passes the result to `R0341` (`L20383`..`L09309`).
+- Allocation: `R0747` calls `R0722` (`AI-573`), which calls `R0748` with the heap word `[L20384]`; that calls `R1567` (`L20385`). `R1567` rounds the size up to a multiple of 16, uses the small-block path through `R1568` (`L20386`) only when the rounded size is at most the dword at `L08240` (initial value `0x1e0`, `n17`), and otherwise calls `HeapAlloc` through the import slot `L08174` with the flags `0` (`L20387`..`L08241`). `0x6d0` rounds to `0x6e0`, above the initial limit. No `HEAP_ZERO_MEMORY` flag is passed, so zeroing is not requested and the contents are Unknown. `SAV-HUMALLOC-504` reads the same route at size `0x1e8` (threshold `L08240` image value `0x1e0`, `HeapAlloc` flags 0 at `L08241`, contents Unknown) and `SAV-GRPALLOC-577` the small-block path, which clears no payload.
+- Census (`n12`): over `.text` the stores at displacement `0x450` (object `+0x30` in frame terms) number 0 and the stores at `0x4cc` number 1, `L20388`, through `eax` in a routine not attributed to this object; no store at those displacements exists for the frame.
+
+**Confidence.** Medium: the negative is bounded to the constructor body and to the displacement census (stores at `0x450` and `0x4cc` in `L08454..L13260`); object-relative stores (`+0x30`, `+0xac` through `this`) outside the constructor and block copies were not searched. The instruction facts are read (constructor, allocator path, flags argument); `SAV-HUMALLOC-504` narrows the `L08240` question (image value `0x1e0` read; a writer of the dword at run time is not excluded), a stored character row copied into the object (`R0592`) can overwrite the spans in a later path (not the new-character path), and the value of fresh `HeapAlloc` memory is the system heap's, not this program's.
+
+**Unknown.** The two spans' values in a file written by a new character: the allocation requests no zeroing and the contents are Unknown. A run of the EN original that creates one network character and keeps a copy of `game0000.chr` outside the repository, compared with `HERO-241`'s table, settles both spans.
+
+**Amends.** `HERO-241` (its Unknown on the two spans: this claim names the allocation as their source, with no stored value). **Extends.** `HERO-240`, `HERO-213`, `AI-573`, `SAV-HUMALLOC-504`, `SAV-GRPALLOC-577`.
+
+## Placement of a joining character
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| PARTY-056 | `R0065` places a joiner's hero through `R1145`: drop point Player `+0x60` when `server+0xc` is nonzero, else a random `.alm` entry, else a random cell; radius 0, then `max(5, trunc(sqrt(N)+4))`, N read as a count. | High / Medium | ✔ promoted | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+
+### PARTY-056
+
+Listings: `experiments/EXP-0683-rom1-sav-sim/evidence/n18` (`w01`, `w02`), `n19` (`w01`, `callers.tsv`, `tables.tsv`), `n21` (`w01`); EN `rom.exe`, linear decode; the walk was interpreted to `L20389` only (the window cap); `n19/w01` decodes `L20389..L20390` (it holds the constructor call `R0206` at `L14119`) and that part was decoded and not interpreted; the placement `R1145` to its `ret 0xc` at `L16005`.
+
+- Caller: mission entry `R0131` (parameters: Player at `[ebp+8]`, flag at `[ebp+0xc]`) calls `R0065` at `L06675` when the flag is nonzero and the Player's byte `+0x3d` is 0 (`L16793`..`L06675`), then sets `+0x3d` and `+0x3f` to 1 (`L20391`, `L20392`). The Player's `+0x34` hero is tested at `L07353` (`jne L20393`); a Player without a hero takes the arm that does not reach the call. `R0065` has three call sites: `L06675`, `L06590` and `L13863` (`n19/callers.tsv`); the last two were not read.
+- The hero comes from `R0823` (`HERO-244`), called at `L03847`, `L03851` (both inside `R0061`) and `L03850` (`n19/callers.tsv`).
+- Drop point of the walk (`L14162`..`L06585`): with `server+0xc` nonzero (`L06606`) and the word at `Player+0x60` nonzero (`L06636`..`L06607`), the point is `x` = low byte and `y` = high byte of that word (`L20394`, `L20395`). Otherwise, when the list at `server+0x6c` has a positive count (`L20396`, `L20397`), the entry index is `L06612` with argument `count - 1` and the entry's word gives `x` and `y` the same way (`L20398`..`L20399`); the random routine `R0861(n)` is `(rand()*(n+1))/32768`, inclusive of `n` (`MISSION-DROP-002`; not re-derived here). When `x * y` is 0 (`L20400`), each coordinate becomes the result of `R0861(0x46)` plus `0x1e` (`L14435`..`L12332`), with the warning `no drop location in .alm - random used` (`L12331`..`L14163`).
+- Drop-point sources, answered by older claims and not re-derived here: `Player+0x60` is stored by session opcode `0x32` (`MISSION-DROP-011`), the list at `server+0x6c` is filled by the authored action `0x10002` (`TRIG-DROP-013`), and `server+0xc` is `arg0 < 2` of the server constructor, the campaign start passing 2 (`MISSION-DROP-002`).
+- Radius: `N` is the result of `R0197` on `[Player+0x20] + 4` (`L20401`), read as a count (Medium). `L20402` is called on N as a square root by the argument and result shape (body not read; no older claim reads it). The value `sqrt(N) + 4.0` is compared with `5.0` (the doubles at `L03914` and `L03956`, `n19/tables.tsv`: high dwords `0x40100000` and `0x40140000`, low dwords 0); below `5.0` it becomes `5.0` (`L20403`..`L20404`), else it stays; `R0279` truncates it toward zero (`L20405`; `FAME-027`) and the low byte is kept at `[ebp-0x44]`. The radius is therefore `max(5, trunc(sqrt(N) + 4))`.
+- Placement: for the member at `Player+0x34` the walk calls `R1145` with radius 0 first (`L20406`..`L06656`); on a zero result it calls it again with the radius above (`L06587`..`L06655`); on a second zero it posts `Error - can't place hero from previous mission on map` (`L20407`..`L14154`). Other members call `R1145` once with that radius.
+- `R1145(actor, x, y, radius)` (`n18/w02`): it first tries `radius*radius/2 + 2` random cells (loop counter 0 to `radius*radius/2 + 1`, the compare at `L06650` is `jle`), each `x - radius/2 + draw(radius)` and `y - radius/2 + draw(radius)` through `R0290` and the test `R1287`; if none is free and the radius is positive it scans the square `radius/2` around the point, `x` outer and `y` inner, and stops at the first cell the test accepts (`L20408`..`L14142`); on success it calls the occupy `R0050` (`L20409`), else it returns 0. Radius 0 makes two attempts, both at the point itself (`MOVE-120`).
+
+**Confidence.** High for the drop-point order, the fallback, the compare, clamp and truncation structure of the radius, and the two-step placement, read as instructions. Medium for the radius value: N is read as a count (`R0197`, body read as a count only) and `L20402` is unread (a square root by argument and result shape). Medium that these paths are the ones a joiner on a hosted multiplayer map takes: the unread callers `L06590` and `L13863` and the tail of the walk after `L20389` are open.
+
+**Unknown.** The two unread callers `L06590` and `L13863` and the body of `L20402`. Join a hosted two-player map in the original and record the joiner's start cell against the `.alm` drop list.
+
+**Extends.** `HERO-244`, `MOVE-120`, `AI-453`, `MISSION-START-001`, `FAME-027`, `MISSION-DROP-002`, `MISSION-DROP-011`, `TRIG-DROP-013` (the walk's Unknowns on `Player+0x60`, `server+0x6c`, `server+0xc` and the range of `R0861` are answered by those claims; not re-derived here).

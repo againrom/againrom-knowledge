@@ -19057,7 +19057,7 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-1465 | The pursuit fields mover +0x7c, +0x8a, +0x8c, +0x78, +0x09, +0x74, +0x76 are in the 0xb4 mover bytes saved and restored raw; LOAD maps a nonzero +0x7c only on a lookup hit, else keeps the saved value. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+| SAV-1465 | The pursuit fields mover +0x7c, +0x8a, +0x8c, +0x78, +0x09, +0x74, +0x76 are in the 0xb4 mover bytes saved and restored raw; LOAD maps a nonzero +0x7c only on a lookup hit, else keeps the saved value. | High / Medium | ● active (amended) | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
 
 ### SAV-1465
 
@@ -19071,6 +19071,8 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 **Unknown.** Actor `+0x7c` itself (as distinct from mover `+0x7c`) was not read here. Whether a saved pursuit key ever misses the map in play. Settle with the original: save while a unit pursues a living enemy, LOAD, and record mover `+0x7c`, `+0x8a`, `+0x78` and `+0x09` before the first pursuit pass against the enemy's object address.
 
 **Amends.** `AI-413`: its Unknown on a save load writing `+0x7c` is answered for `+0x7c` (High / Medium). **Extends.** `AI-413` (its Unknown on a save load writing `+0x8a` or `+0x7c`).
+
+**Amended.** By `SAV-1590`: the first pursuit pass after LOAD counts the static route list `actor+0x15c`, whose count `actor+0x168` the load appends raise once per element (`SAV-632`); the other pass fields hold their saved bytes (Medium).
 
 ## EXP-0676 claims
 
@@ -19287,6 +19289,27 @@ displacements (for example in `R0042`, `R0486`, `R0856`) that were not classifie
 
 **Amends.** None. **Extends.** `MAGIC-240`, `AI-477`, `AI-618`, `MAGIC-235`, `MAGIC-377` (its kind-9 install),
 `AI-1093`, `SAV-1262`, `MAGIC-378`.
+
+## Pursuit fields after a LOAD (EXP-0683)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1590 | After LOAD the first pursuit pass `R0043` counts the static route list (`actor+0x15c`, count `actor+0x168`), not the dynamic one; mover `+0x8a`, `+0x78`, `+0x09` hold their saved bytes and `+0x7c` its mapped or saved value. | Medium | ● active | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+
+### SAV-1590
+
+Listing `w01-R1587.txt` of `experiments/EXP-0683-rom1-sav-sim/evidence/n22/`; older claims named in `older-claims.tsv` rows `L08765`, `R0043` and `R1587`. Instrument: capstone linear decode of the EN `rom.exe`; no Ghidra project.
+
+- Composition, each link at its published grade. The mover's 0xb4 bytes are archived raw (`SAV-1406`, `SAV-1465`); the post-load repair `L08765` rewrites only a nonzero `+0x7c` on a lookup hit (`SAV-1465`, High for the instructions) and the Unit post-load slot runs it only when actor byte `+0x13c` is 0 (`SAV-1406`). `+0x8a` (route count of the last full search or single-node rebuild), `+0x78` and `+0x09` are therefore the saved bytes after LOAD (`AI-413`, `AI-417`, `SAV-1465`).
+- The pass `R0043` tests `mover+9` against N/3 + 1 with N the static count `actor+0x168` (`AI-413`, `L02027`..`L01895`); the static list is the route the search builds first and the dynamic list is the one the stepper consumes (`AI-416`, `MOVE-PLANE-005`). Both lists are archived element by element (`SAV-630`).
+- The load arm's append wrapper `R1587` (`w01`) allocates a node through `R0052` (`L20410`), stores the 16-bit element at node `+0x8` (`L08453`), stores the tail at list `+0x8` always (`L20411`) and the head at `+0x4` when the list was empty (`L20412`), with no store at list `+0xc` in its own body. `R0052` increments the count at `+0xc` (= actor `+0x168`) by one unconditionally (`L06994`/`L06995`) and the load wrapper calls it (`SAV-632`, High; `SAV-630`, `SAV-634`).
+- At the first pass: with `+0x7c` equal to the victim (a mapped hit or a retained key) the victim-change block is skipped and the pass searches again only when `mover+9 > N/3 + 1`, a full search when `+0x8a > 5`, else a single-node rebuild (`AI-413`); with `+0x7c` different from the victim (including a key the identity map missed, or 0) the pass sets `+9 = 0xff`, `+0x8a = 0x00ff`, empties the static list and takes the full search (`AI-413`). A mover off its cell centre runs no search on that call (`AI-413`).
+
+**Confidence.** Medium: a composition of `SAV-1406`, `SAV-1465`, `AI-413` and `AI-417` (High / Medium each) with one new read (`AI-1091`, `AI-414`, `AI-415` state the pass behaviour for `+0x7c`, `+0x8a`, the static count and `mover+9`). The count N after LOAD is the element count of the static list: the load arm appends through `R1587` and `R0052` raises the count at list `+0xc` once per append (`SAV-632`, High). No native pass of the first call after a LOAD was made, the 11 other word stores at `+0x8a` of `AI-413` (bases unresolved) were not excluded, and the callers of the second loader were not read (`SAV-634`).
+
+**Unknown.** Settle with the original: save while a unit pursues a living enemy, LOAD, and record mover `+0x7c`, `+0x8a`, `+0x78`, `+0x09` and `actor+0x168` before and after the first pursuit pass.
+
+**Amends.** `SAV-1465` (its Unknown on the first pass). **Extends.** `AI-413`, `AI-1091`, `AI-414`, `AI-415`, `SAV-630`, `SAV-632`, `SAV-634`.
 
 ## The LOAD arm of the session start (EXP-0681)
 

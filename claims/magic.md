@@ -2776,7 +2776,7 @@ and native buffer identity are outside these controls.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-283 | Of the MAGIC-279 census, 87 `rand` sites, 44 range-wrapper calls, the float-wrapper call and 3 `srand` sites run on the main thread; orphan `L13438` is not placed. | High / Medium | ✔ promoted | [EXP-0507](../experiments/EXP-0507-random-stream/) |
+| MAGIC-283 | Of the MAGIC-279 census, 87 `rand` sites, 44 range-wrapper calls, the float-wrapper call and 3 `srand` sites run on the main thread; orphan `L13438` is not placed. | High / Medium | ✔ promoted (amended) | [EXP-0507](../experiments/EXP-0507-random-stream/) |
 | MAGIC-284 | `R0861(n)` returns 0 without drawing when n is 0 and otherwise draws once for `rand()*(n+1)` shifted right 15; `R1715(n)` is `1+R0861(n-1)`; `L13564` is `rand()/32767.0`; dice `L13565` has no caller. | High | ✔ promoted | [EXP-0507](../experiments/EXP-0507-random-stream/) |
 | MAGIC-285 | Every consumer family named for the shared stream draws through raw `rand()` with an inline scale, the range wrapper or the float wrapper; existing claims give each family's arithmetic, and the random item kind and school timers are added. | High / Medium | ✔ promoted | [EXP-0507](../experiments/EXP-0507-random-stream/) |
 | MAGIC-286 | A music list replace draws its start track as `rand()%n` after the stop and before the order build; an order build draws 2n times only in Random Order mode. | High / Medium | ✔ promoted | [EXP-0507](../experiments/EXP-0507-random-stream/) |
@@ -2809,6 +2809,8 @@ exclusion placements, which inherit SESS-082's bound on library and
 unresolved computed calls.
 
 **Unknown.** The owner and reachability of `L13438`.
+
+**Amended.** EXP-0684 (`SESSION-123`): the owner of `L13438` is the routine `L20458..L20459`, which itself has no rel32, dword or immediate reference in the image; its reachability stays Medium.
 
 ### MAGIC-284
 

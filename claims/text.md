@@ -1580,9 +1580,9 @@ loops and files; no save or command format implication was examined
 | TEXT-NAMEIN-024 | The typed-name field is a text-entry class with a hard ten-character cap applied *before* conversion — and `TEXT-IN-005`'s six owners are now all read. | High / Medium | ● active (partially retracted) | [EXP-0143](../experiments/EXP-0143-actor-names/), amended [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
 | TEXT-COLL-025 | A typed name *can* reach a colliding byte at runtime: of 192 reachable glyph records, 48 collide, and 16 of those three ways. | High / Unknown | ● active | [EXP-0143](../experiments/EXP-0143-actor-names/) |
 | TEXT-073 | Both traced openings of the pre-create screen load the name field from `main+0x430` after replacing `Unnamed` or `npcnames.txt` entries 20..23 with entry 20, so a new campaign without `-name` opens at EN `Danath`, RU `Данас`. | High / Unknown | ● active | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
-| TEXT-074 | A left-button press on hero slot 0, 1, 2 or 3 writes `npcnames.txt` entry 20, 21, 23 or 22 into the name field only when the slot differs from the last pressed one and the text is `Unnamed` or one of entries 20..23. | High / Medium / Unknown | ● active | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
+| TEXT-074 | A left-button press on hero slot 0, 1, 2 or 3 writes `npcnames.txt` entry 20, 21, 23 or 22 into the name field only when the slot differs from the last pressed one and the text is `Unnamed` or one of entries 20..23. | High / Medium / Unknown | ● active (amended) | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
 | TEXT-075 | The name field only appends: a converted byte at or above `0x20` goes to the end while the text is under 10 bytes, key 8 removes the last byte, and nothing selects or replaces, so the first accepted keystroke extends the seeded name. | High / Unknown | ● active | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
-| TEXT-076 | The caret is `\|` (`0x7c`) appended to the drawn copy of the name, in the name's font and colour; it flips at the first paint more than 500 ms after the last flip, character message under the cap or construction, with no focus test. | High / Unknown | ● active | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
+| TEXT-076 | The caret is `\|` (`0x7c`) appended to the drawn copy of the name, in the name's font and colour; it flips at the first paint more than 500 ms after the last flip, character message under the cap or construction, with no focus test. | High / Unknown | ● active (amended) | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
 | TEXT-077 | The prompt `main.txt[125]` and the name are left-aligned font4 draws at origin + (224,305) and + (224,321); full-level inks are RGB(65,47,20) and RGB(101,39,61) on the normal ramp, (57,41,17) and (89,34,54) on the low-memory `/18` ramp. | High / Unknown | ● active | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
 
 ### TEXT-NAMEIN-024
@@ -1746,6 +1746,8 @@ the move's flags as the Win32 left-button bit, and no drag was observed.
 **Unknown.** Whether any of the 18 `disp:1d8` owners outside the pre-create routines writes
 `pre+0x1d8` through a pre-create pointer.
 
+**Amended.** EXP-0684 (`TEXT-152`): stores of `pre+0x1d8` in the code zone are 16: 6 in the pre-create enter and arms, 10 in routines of unidentified class (8 through the routine's own `this`, 2 unresolved); the Unknown on a store through a pre-create pointer stands for all ten.
+
 ### TEXT-075
 
 The name field is the class whose 30-slot vtable is `L07729` (`EnumRefs vt:L07729:30`: no slot
@@ -1818,6 +1820,8 @@ is complete.
 
 **Unknown.** How often the pre-create repaints. The flip happens only inside a paint, so each
 visible phase lasts 500 ms plus the wait for the next paint.
+
+**Amended.** EXP-0684 (`TEXT-151`): the image imports none of `SetTimer`, `KillTimer`, `timeSetEvent`, `timeKillEvent` (`SESS-TIMER-022`); no idle arm read calls the page; a `CreateThread` thread and `WM_TIMER` handling were not read; the rate stays Unknown.
 
 ### TEXT-077
 
@@ -2714,6 +2718,43 @@ was found; absence of every indirect or bitmap-rendered copy remains Unknown.
 **Confidence.** High for the literals, the integer conversion and the pushed
 arguments. Medium that the three calls are MFC string concatenations: they
 are identified by their argument shape, not read.
+
+## Pre-create repaint source and the command-line hero name
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-151 | The image imports no `SetTimer`, `KillTimer`, `timeSetEvent`, `timeKillEvent` (`SESS-TIMER-022`); the idle selector `R0560` reaches a pacer arm, `L09412` or no arm, and none read calls the pre-create paint: repaint source Unknown. | Medium / Unknown | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+| TEXT-152 | `pre+0x1d8` is the last pressed slot, not the name; with no page open the campaign start `R1382` copies the text after `-name` (up to 0x1f bytes, cut at the first space) or `Unnamed` into `main+0x430`. | High / Medium | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+
+### TEXT-151
+
+Instrument: Capstone linear decode of the EN image, passes N21, N23, N24, N25 and N27; counts in `evidence/derived/b5-b14-counts.tsv`.
+
+- Statement. The image imports none of `SetTimer`, `KillTimer`, `timeSetEvent`, `timeKillEvent` (`SESS-TIMER-022`); the idle selector `R0560` reaches a pacer arm, the repaint-only path `L09412`, or no arm (mode 2 with bit `0x4008`).
+- No timer import. `SESS-TIMER-022` records no `SetTimer`, `KillTimer`, `timeSetEvent` or `timeKillEvent` in the import table. The message pump sites of the image are `GetMessageA` (IAT `L03393`) at 3 call sites (`L20509`, `L20510`, `L20511`) and `PeekMessageA` (`L09434`) at 14 (`evidence/n23/dwordrefs.tsv`).
+- The idle selector. `R0560` (window `w R0560`) loads the frame's `+0x6bc` and tests `3` with `[L00285] != 0` (`L09410`, `L20512`, `L20513`) and sends that case to `R0455`. Otherwise it tests bit 0 of `+0x3dc` (`L03387`); when clear it runs the repaint-only path at `L09412`: `R0192` when `+0x6b8` and the singleton are nonzero, `R0509(0)`, and a virtual call `[obj+0x48](0x402,0,0)` on `[frame+0xbc]`'s object (`L02963..L02964`). When bit 0 is set and `+0x6b8` is zero it calls `R0640` (`L20514`); when `+0x6b8` is nonzero and the mode is 2 with a bit of `0x4008` it runs no arm (`L03332`, `L03333`, `L03334`); otherwise `R0260` or `R0454`.
+- The pre-create mode. `R1382` stores 2 in `+0x6bc` at `L09316`. The arms read (`R0260`, `R0454`, `R0455`, `R0640`) and the repaint-only path call no routine of the pre-create page: their calls are `R0147`, `R0509`, virtual `+0x48` and `+0x34` calls, `R0640`'s `0x446` send, `0x45c` post (`PostMessageA`, `L20515`) and `L06753`, `R0611`. The pre-create paint at `L13559` (`TOWN-523`) was not traced to a caller.
+- What follows. The caret's phase length (`TEXT-076`) cannot be given in milliseconds. The alternatives named by those four imports are excluded; a thread started through `CreateThread` (`SESS-TIMER-022`, Medium; `SESS-DEFEAT-065`) and `WM_TIMER` handling were not read for pre-create repaints. Idle-driven, message-driven and input-only repaint stay open.
+
+**Confidence.** High for the absence of a timer import (`SESS-TIMER-022`) and for the selector's branches (the routine whole). Medium for "no arm read repaints the page": four arms and one path read whole, but the virtual calls `[obj+0x48]` and `[ecx+0x34]` were not followed into their targets.
+
+**Unknown.** How often the pre-create repaints. The run that settles it: the EN original on the pre-create page with no input, a breakpoint or counter on the page's paint routine (`L13559` lies in it), the count over 10 seconds, then the same with the pointer moving.
+
+**Amends.** `TEXT-076` (its Unknown on the repaint rate is narrowed: no timer, and no idle arm read calls the page).
+
+### TEXT-152
+
+Instrument: Capstone linear decode of the EN image, passes N21, N23 and N24; strings by `--cstr`.
+
+- What `pre+0x1d8` holds. `TEXT-074` found the field is the last pressed slot (0..3). Its stores in the code zone are 16 (`evidence/n21/dispstores.tsv`): six lie in the pre-create enter and the four arms (`L11301`, `L11326`, `L11339`, `L11330`, `L11331`, `L11335`) and store a slot; ten lie elsewhere. In those ten the base register is the routine's own `this` copy (`mov esi,ecx` at entry; `L20516`, `L20517`, `L20518`, `L20519`, `L20520`, `L20521`, `L20522`) or `ecx` itself at entry (`L20523`); `L20524` stores through `edx` loaded from `[esi+0x70]` and `L20525` through `eax` loaded from `[esp+0x14]`, unresolved (`evidence/n23/regdefs.tsv`). No store found goes through a pre-create pointer.
+- The name with no page. `R1382` (windows `w R1382` and `w L20526`, `R1382..L20527` whole) stores 2 in `+0x6bc` (`L09316`) and tests the command-line text (`[[R1877()+4]+0x70]`) with `R1282` for the three literals `-female` (`L09360`, sets bit `0x80` of `+0x494`), `-mage` (`L09363`, bit `0x40`) and `-name` (`L20528`). When `-name` is found it passes the address of the match plus 5, the buffer `this+0x430` and the count `0x1f` to `L20529` (`L11307..L20530`; `TEXT-073` reads the copy as at most 31 bytes, cut at the first space, and records a second writer of `main+0x430`, `R1553` at `L11304..L11305`), then calls `R1282` for the string at `L20531` (one space) in the buffer and, when found, stores a byte 0 there (`L11308`). When it is not found it copies the string at `L11295`, `Unnamed`, into `this+0x430` (`L11311..L11312`). The routine that writes the name is `R1382`; the buffer is `main+0x430`, where `TEXT-073` and `TEXT-074` place the pre-create's name text.
+- The posting arm. After `R1382` the arm at `L20532` tests `[ebp+0x6bc] == 3` (`L11319`) and posts `0x42f` with `PostMessageA` to the window in `[ebp+0x1c]` (`L20533`). `R1382` stored 2 there at `L09568`'s call, and the three calls between (`R0757`, `R1659`, `R0755`) were not read; stores of 3 to `+0x6bc` exist at `L09314`, `L09319` and `L09320`. Whether the posting arm is reached from that arm stays Unknown.
+
+**Confidence.** High for the three literals, the call-site operands of the copy and its cut at the first space as `TEXT-073` grades them, and `pre+0x1d8` being a slot (`TEXT-074`) (each from the listing). Medium that `L20529` copies at most 0x1f bytes and `R1282` finds a substring (named by their argument shape; bodies not read) and that no `disp:1d8` store goes through a pre-create pointer (two stores unresolved; loads were not part of the census).
+
+**Unknown.** Whether `L11319` is reached with 3. The run that settles it: the EN original started from the command line with `-name`, a breakpoint at `L11319`, reading `[ebp+0x6bc]`.
+
+**Amends.** `TEXT-074` (its Unknown on the 18 `disp:1d8` owners: the 10 stores outside the pre-create arms are censused here; the other owners are loads, not read). The slot meaning is `TEXT-074`'s and the `-name` copy is `TEXT-073`'s.
 
 ## Documents panel text and typed-character byte
 

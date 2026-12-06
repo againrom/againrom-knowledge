@@ -1389,7 +1389,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) and C
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MOVE-113 | The mission-end server cull empties the actor registry unconditionally and the stepper does not run before the next binder, so that binder sees the new map's type-6 placements and no previous-map actor, bar out-of-tick inserts. | High / Medium | ● active | [EXP-0515](../experiments/EXP-0515-map-load-registry/) |
-| MOVE-114 | On the new-mission path the members the join walk places enter the registry after the map's type-6 records; a companion an AddHero command inserted between missions would precede them, which stays open. | High / Medium | ● active | [EXP-0515](../experiments/EXP-0515-map-load-registry/) |
+| MOVE-114 | On the new-mission path the members the join walk places enter the registry after the map's type-6 records; a companion an AddHero command inserted between missions would precede them, which stays open. | High / Medium | ● active (amended) | [EXP-0515](../experiments/EXP-0515-map-load-registry/) |
 
 ### MOVE-113
 
@@ -1413,6 +1413,8 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) and C
 **Confidence.** **High** that the members the join walk places enter after the type-6 records on the new-mission path: the session start, the sender's position and the walk's callers are read at instruction level, the raw scans exclude table dispatch, and the order does not depend on whether `R0545` queues the command or runs it. **Medium** for the whole party's order, open to the AddHero alternative above. **Medium** for the insert site and the grid-held skip of the walk: `w08` lies past the fourteenth range of the preregistered window budget.
 
 **Unknown.** The callers of `R0192`, and so whether a companion hired in town enters the registry before the next map's type-6 records; enumerating them, or a save written in town after a hire, settles it. The order on the SAV restore path, which inserts through `L12539` (`MOVE-TICK-017`).
+
+**Amended.** EXP-0684 (`HERO-255`): `L13863` is a retry of the placement walk inside the watchdog `R1290`, called when `R0070` returns no record for the node, once per three firings that reach the branch after the countdown has reloaded to 2.
 
 ## Step heading and turn sources
 

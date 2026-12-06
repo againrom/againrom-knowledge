@@ -283,6 +283,8 @@ handler's four arms let the two diverge.
 
 **Amended.** The existing row records ● active (amended).
 
+**Amended.** EXP-0684 (`SESSION-125`): the three `0x401` sends (`L09415`, `L02627`, `L09416`) are direct virtual calls `[obj+0x48]`, not posts.
+
 **Evidence.** [EXP-0093](../experiments/EXP-0093-move-rate/), **[EXP-0094](../experiments/EXP-0094-group-rate/)**
 
 ### SESS-IDLE-019
@@ -1025,3 +1027,104 @@ file; this card adds the join's read of the same name and the lock file.
 
 **Amended.** `HERO-246` reads the fallback call's last two arguments: skill index 1 and
 class/face byte 1 (`L19275..L03851`).
+
+## Mission-start wait loop inputs
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-121 | `frame+0x3b4` has no direct store in the code zone: it is initialised in the frame constructor; one routine found passes the field's address to a line-read helper: `R0816`, called from arm `0x421` when `frame+0x3dc` is 0 (`MENU-171`). | High / Medium | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+| SESSION-122 | A tag-0x0b message ends the wait loop with zero (error word `\|0x1000` in `L06740`) when `frame+0x3dc` bit 0 is clear; a missing map file leaves `[world holder+0x80]` zero, so the tag-0x06 arm returns zero with `0x1004`. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+
+### SESSION-121
+
+Instrument: Capstone linear decode of the EN `.text` (`L08454..L17271` zone), passes N5 to N11. Counts are in `evidence/derived/b2-counts.tsv`.
+
+- Stores with displacement `0x3b4`: 0. Memory operands with that displacement: 9 (`L20460` and `L20461` are `lea`; `L20462`, `L20463`, `L17952`, `L17973`, `L20464`, `L20465`, `L20466` are loads). Immediate `0x3b4`: 0.
+- `L20460` lies in the routine at `R0341`, which also zeroes other frame fields up to `L03407`; the callee at `L20467` takes the field address in `ecx` and is not read. The mission claims name the field a CString (`MISSION-069`); the callee is taken as its empty construction (Medium).
+- `L20461` is in the menu owner `R0816` (identified as the main-menu routine by its `music\menu.wav` push in `MENU-CURSOR-046`). Three consecutive calls of `L20468` on one stack object take `edi`, `frame+0x3b0` and `frame+0x3b4` as the argument. `L20468` calls a stream-read primitive `L20469` with buffer length `0x81`, tests the last byte against `0x0a` and appends when it is not (`L20470`): a line-reading helper that stores into its argument. The routine pushes the strings `-aslfile` (`L20471`) and `default.srv` (`L20472`).
+- `R0816` has one rel32 caller, `L10169`, in the arm that compares `[frame+0x3dc]` with 0 at `L08085` and takes `jne L06230` otherwise.
+- The `0x45c` arm tests `frame+0x3b4` at `L17952` (`MISSION-069`); a start that neither reads the file nor changes the field keeps the constructed value.
+
+**Confidence.** High for the census (stores, `lea` forms, the one caller). Medium that the callee at `L20467` constructs an empty string and that `L20468` stores a line into the field in the path that reaches `L20473`: the callee at `L20467` and the guard branches between `L20474` and `L20475` were not read to a conclusion. Medium for completeness: field access through a pointer to a neighbouring field plus a displacement is not covered.
+
+**Unknown.** Which start (command-line file, `default.srv`, a server start) makes the field non-empty in a shipped play, and whether a shipped campaign start ever does. The run that settles it: the EN original started from the install with and without `default.srv`, then a mission end in phase 2, observing whether the window closes.
+
+**Amends.** `MISSION-069` (its Unknown on the writers of `frame+0x3b4`: no direct store, one filler found). The `0x45c` arm's test of the field is `MISSION-069`'s and the arm `0x421` call is `MENU-171`'s.
+
+### SESSION-122
+
+- Dispatch. Tag `0x0b` is selector 8 and maps to arm index 2, entry `L20476`; tag `0x06` is selector 3 and maps to arm index 1, entry `L02442` (pass N1 `evidence/n1/switches.tsv`).
+- Tag `0x0b` arm (`L20476..L02957`, 33 instructions). It ORs `0x1000` into the dword at `msg+0xa` (`or dh, 0x10` at `L20477`) and stores it at `L06740`. It tests bit 0 of `[frame+0x3dc]` (`and ecx,1`, `je L02955` at `L02954`). Bit set: calls slot `+0x48` of `[frame+0xcc]` with `0x446`, calls `R1990` with `0x45c`, then `jmp L02770` (the dispatcher continues). Bit clear: calls `R0513` on `L00625` while it returns non-zero (`L20478..L20479`), then `xor eax,eax` and returns through `L20480`.
+- Tag `0x06` arm (`L02442`). It calls `R0514(msg+0xf)` when `[holder+0x80]` is 0 (`L20481..L14403`). When the field is still 0 afterwards it stores `0x1004` at `L06740` and returns 0 (`L20482..L20483`).
+- `R0514` takes the name; when `[frame+0x6bc]` is 2 it prefixes the string at `L20484`; it opens through `R0535` with two zero arguments (`L20485..L16281`). A zero result branches (`je L20486`) to a send of `0x446` to slot `+0x48` of `[frame+0xcc]` and returns without storing `+0x80`. A non-zero result builds a `0x30`-byte object with `R0480` and stores it at `+0x80` (`L10922`).
+- Senders of tag `0x0b`: of the 13 call sites of the layout routine `R0562`, none pushes `0x0b` among the eight preceding instructions. Of 194 instructions with immediate `0x0b`, none is a byte store at displacement 9; nine are byte stores at displacement 8 in `L14777..L20487`, not read.
+- Together: a map file that cannot be opened ends the loop at the dispatcher's zero exit with error word `0x1004`, not at the 60,000 ms timeout (`MISSION-069`); the player was stopped before the loop (`VIDEO-079`) and no music call is made on that exit.
+
+**Confidence.** High for the branches, stores and tests as listed. `DLG-ABSENT-003` reads `R0535` returning 0 unless `R0536` resolves (High); that `R0536` fails for an absent map file is Medium (loose-file arm). Medium for the stream state after the zero exit (`VIDEO-079`, Medium). Unknown for the sender of tag `0x0b`: the census covers rel32 calls to one layout routine and immediate stores only. The loop's exits and the `0x0b` arm's mask branch are `MISSION-069`'s and `MISSION-068`'s.
+
+**Unknown.** The sender of tag `0x0b`; whether any shipped mission's map file is absent on an install. The run that settles the first: the EN original with a mission map renamed away in a scratch copy of the install, observing the error panel and the music state.
+
+## Routine L20458
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-123 | The `rand` block at `L13438` (MAGIC-283) belongs to the routine `L20458..L20459` that updates session `+0xb38c..+0xb3b4`; the image holds no rel32, dword or immediate reference to its entry. EN image. | High / Medium | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+
+### SESSION-123
+
+Instrument: Capstone linear decode, passes N14 to N16. Counts are in `evidence/derived/b3-counts.tsv`.
+
+- Owner. The block is not in the candidate `R0250`, which ends at `L20488`. The routine begins at `L20458` (`push ecx` after the `ret 4` at `L20489`) and ends at `L20459` (`ret`). It increments the byte at session `+0xb38c`; when that exceeds `0x1e` it clears it and, when `+0xb38d` is non-zero, clears `+0xb38d`; when that is zero and `+0xb39c` is zero it draws once, `rand()*3 / [session] + 1`, and stores the byte at `+0xb38d` (`L13438..L20490`). It then walks the player list at `[[session+0xa50]+0xa4554]`, sets `+0xb3a8`, increments `+0xb3ac` and `+0xb3b4` and sets `+0xb3b0` under tests read in `L20491..L20492`.
+- Reachability. `L20458` has 0 rel32 call or jmp sites, 0 dword occurrences in the image and 0 instructions with the entry as an immediate in `L08454..L17271`. No caller in the linear decode is therefore known, and the routine has no pointer-table slot.
+- The block at `L13438` is the routine's only `rand` call in the decoded `L20458..L20459`.
+
+**Confidence.** High for the routine's bounds, its single draw form and the zero-reference census. Medium that it is not run: a call formed by address arithmetic, or reached through a table of relative offsets, is outside the instrument. The meaning of the `+0xb3a8..+0xb3b4` stores is read only as far as the tests and stores listed; older trigger claims already write `+0xb3ac` and `+0xb3b4` from instants and check 18.
+
+**Unknown.** Whether the routine is reached at run time. The run that settles it: the EN original with a breakpoint on `L20458` through a mission start and end.
+
+**Amends.** `MAGIC-283` (its `L13438` orphan: owner `L20458`, itself without a reference).
+
+## Mission-start scatter
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-124 | Scatter draws follow srand(time(0)) at L00376; a cell is refused on a bit shared with the mover byte in two planes; coordinates clamp to 8..size-9; a refused seat reaches `L06599` and `R1347` (`MISSION-SEAT-012`: the log). | High / Medium | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+
+### SESSION-124
+
+Instrument: Capstone linear decode, passes N18 to N20; counts in `evidence/derived/b4-counts.tsv` and `evidence/derived/b4-clamp-call-next.tsv`.
+
+- Seeding. `srand` (`R0291`) has 3 call sites: `L12227`, `L12228`, `L00376`. `R1716` calls the clock call `[L00849]` and `srand` with the result (`L20493..L12228`). `R0124` calls `L00980(0)` and passes the result to `srand` (`L20494..L00376`), then stores `0x8000` at `[this]`. `R0077` calls `R0124` at `L00979`; the routine around `L00977` calls `R0077` at `L00977`. `MISSION-SCATTER-053` and `SESS-090`/`SESS-091` give the order against the join walk's draws (the reseed precedes the first stepper call that runs the walk); the clock call is named `timeGetTime` there and the `L00980(0)` call `time(0)`, which this experiment did not read through their bodies.
+- Draw and radius. As `MISSION-SCATTER-053`. `R1145` calls `R0290` at `L20495` and at `L20496`; the instruction after each does not test `eax` (derived table), so its flag result is not used.
+- Clamp. `R0290(record, x, y)`: when `x < 8` (unsigned byte compare, `cmp dl,8; jae`) it stores 8; when `x` exceeds `[grid+0x50000] - 9` it stores that value minus 9 as a byte; the same for `y` against `[grid+0x50004]`. It writes `x` and `y` to record bytes `+0`, `+1`, the word `y*256+x` at `+2`, and `0x80` at `+4` and `+5` (`R0290..L20497`). `R0289` writes the same fields without a clamp. A candidate outside the margin is therefore moved to the nearest allowed cell, not skipped.
+- Cell test. `R1287(grid, unit)` reads the footprint side `n = (vt+0x1c of the unit) & 0xff` and the record's x and y; for each of the n by n cells it tests the byte at `grid + (((y+dy) & 0xff) + 0x200) * 0x100 + ((x+dx) & 0xff)` and then, in a second pass, the same with `+0x100`, against the byte at `[[unit+0x154]+5]`; any common bit returns 0 (`L20368`, `L20370`, `jne L20375`); otherwise it returns 1.
+- Statement. A refused seat reaches the string at `L06599` and `R1347` (`MISSION-SEAT-012` reads it as the log), after the cell test below.
+- Refusal. A zero return from the hero's radius-0 call or from the computed-radius call reaches `L20407` (`cmp [ebp-0x50],0; jne L20498` is not taken), which builds the string at `L06599` and calls `R1347` (`MISSION-SEAT-012` reads the string as the log message and the zero return as the refusal). Both outcomes then run the same tail from `L20498`: the actor is passed to `R0032` on `[L00240]`, a new object from `R0206` replaces `[actor+0x154]`, a new object from `R0286` replaces `[actor+0x158]`, and `R0063` is called on `[L00004]`; nothing re-tests the placement result. The failed seat made no occupancy commit (`R0050` is called only on success, `L20499..L06653`); the record still holds the last cell tried.
+
+**Confidence.** High for the cell test, the clamp, the unused flag and the tail, each from complete windows (`R1287` whole, `R0290` whole, `R1145` whole). Medium for the order against the walk (composed from `SESS-090` and `SESS-091`) and for what `R0032`, `R0206`, `R0286` and `R0063` do with the unplaced actor; those bodies were not read.
+
+**Unknown.** The meaning of the two grid planes' bits and the mover byte at `+5` (older movement claims read them); the lifetime of an unplaced actor. The run that settles the second: the EN original with a party larger than the free box around the drop cell, then one mission tick, comparing the actor's position record and list membership.
+
+**Amends.** `MISSION-SCATTER-053` (its Unknown on native seeding and footprint rules).
+
+## The client tick message 0x401
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-125 | Message `0x401` goes to the map view by a virtual call `[obj+0x48]` at three sites (`SESS-PACE-018`): per sub-tick in `R0454` (62 ms at index 4), per idle callback in `R0260`, per drain pass in `R0640` (Medium); no timer import. | High / Medium | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+
+### SESSION-125
+
+Instrument: Capstone linear decode of the EN image, passes N24, N25 and N27; counts in `evidence/derived/b5-b14-counts.tsv`.
+
+- Statement. Message `0x401` is sent to the map view by a direct virtual call `[obj+0x48]` at three sites (`L09415`, `L02627`, `L09416`, `SESS-PACE-018`): after each sub-tick in `R0454` (period `1000 / R` ms, 62 ms at default index 4, `SESS-CLOCK-005`), once per idle callback after one sub-tick in `R0260` (no deadline test), and per drain pass in `R0640`, which runs no sub-tick (Medium); no timer API is imported (`SESS-TIMER-022`).
+- Census. The immediate `0x401` occurs at 11 sites in the code zone by Capstone linear decode (`evidence/n24/imm.tsv`); `SESS-PACE-018` counted 14 hits in 12 owners with `EnumRefs imm:401`. The two counts differ by three hits that were not traced to instructions; the three pacer sites are in both, and the difference is left Unknown here. The 11 sites are the view dispatcher's `sub edx,0x401` (`L20500`, `AI-CURSOR-177`), three `push 0x401` in the pacer arms (`L09415`, `L02627`, `L09416`), a `cmp edi,0x401` at `L20501` and six sites in `L20502..L20503`, library code not read.
+- The sends. In `R0260` (once per idle callback, no deadline test) the sequence is `R0147` on the singleton, `R0509(0x64)`, then `[obj+0x48](0x401,0,0)` with `obj = [frame+0xcc]` (`L20504..L03064`). In `R0454` the same sequence sits in the deadline loop (`L20505..L02628`). In `R0640` it sits in the loop at `L20506..L20507`, entered when `L06753` on `L00625` returns nonzero. In `R0455` (phase 3 with the singleton) no `0x401` is sent: its body calls `R0147` and a virtual `+0x34` on `[frame+0x39c]` (`L20508`).
+- The period. `R0454` runs one sub-tick while `(phase+1) * [frame+0x3f0] + [frame+0x3ec] <= timeGetTime()` (`L09329..L02625`, `L09414`) and sends one `0x401` per sub-tick, so the message period is the sub-tick period `[frame+0x3f0]`: `1000 / R` ms with `R` from the nine-entry ladder (`SESS-CLOCK-005`; 62 ms at the default index 4). The call that "sets its timer" does not exist: the image imports none of `SetTimer`, `KillTimer`, `timeSetEvent`, `timeKillEvent` (`SESS-TIMER-022`).
+- Settings keys in a phase-3 or networked session. Not read.
+
+**Confidence.** High for the sends in `R0260` and `R0454` and the deadline expression (windows whole). Medium for `R0640` (window `w R0640` whole, but the condition that enters the loop is a call result not traced) and for the period figure, which composes `SESS-CLOCK-005`'s ladder.
+
+**Unknown.** The handler of the settings keys in phase 3 or a networked session. The run that settles it: the EN original in a phase-3 session, pressing a settings key with a breakpoint on the frame's key routine.
+
+**Amends.** `SESS-PACE-018`: the `0x401` sends are direct virtual calls, not posts.

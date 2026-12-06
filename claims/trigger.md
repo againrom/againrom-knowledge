@@ -580,6 +580,8 @@ A scan that finds the actor under one condition and not another, such as a prima
 
 **Amended.** EXP-0515 closes the three Unknowns at these grades. Party order: the members the join walk places (the primary and carried members) enter the registry after the binder, reading (a), High through the stepper (`MOVE-114`); `L13863` is the watchdog arm behind `server+0x148`. The whole party's order stays **Medium**: the command drain `R0191` has a second caller, `R0192`, whose callers are not enumerated, and an AddHero command executed through it between missions, or through the thread loop, would insert a companion before the type-6 records. Gate word: two writers, the constructor's 0 and the restore, High; 0 in every campaign session is **Medium** on 71 of 71 saves (`TRIG-DROPGATE-109`). Registry leftovers: the mission-end cull empties the registry, High; no previous-map actor at the binder is **Medium**, open to an out-of-tick insert (`MOVE-113`). The **Medium** of the **Confidence.** paragraph stands for the whole party's order.
 
+**Amended.** EXP-0684 (`HERO-255`) adds the exact guards of the third walk caller `L13863` in the watchdog `R1290` and counts 16 stores with displacement `0x11c`, one of them the singleton constructor's 0 (Medium); the Unknowns on `L13863` and on the writers by displacement are narrowed there.
+
 ### TRIG-MAPNAME-106
 
 - The spawner writes `actor+0x80` at one site, `L04513`, on the npc arm (`rec+0x48 & 1` in the Humans band). The value is `R0918`'s output: the text `main\text\npcnames.txt` (`L13867`) with leading lines removed, cut at the next CR. For a fixed `DataBinID` it is line n of npc section n (`L13868`..`L13869`); for `DataBinID` 26 it is line `selector + 21` (`L13870`..`L13871`).

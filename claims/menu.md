@@ -2649,6 +2649,24 @@ switch named (texts read in an uncommitted pass).
 
 **Amends.** None.
 
+## Double-click slot of push buttons and school cells
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-195 | In the vtables of the push button, the school cell and a second button class, slot `+0x5c` (message `0x203`) is `L12103`, which returns 0 and does nothing; the press slot `+0x54` is the class's own press routine. | High / Unknown | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+
+### MENU-195
+
+Instrument: dword table dumps of three vtables (pass N25) and the stub body (pass N26); counts in `evidence/derived/b5-b14-counts.tsv`.
+
+- Slots. `TOWN-211` maps the mouse messages `0x201..0x206` to the final slots `+0x54`, `+0x58`, `+0x5c`, `+0x60`, `+0x64`, `+0x68`. The tables at `L16067`, `R2020` and `L03644` (44 slots each, `evidence/n25/tables.tsv`) hold at `+0x54` the routine `R0778` (first and third tables) or `L12172` (school cell), at `+0x58` `R0779` or `R1548`, and at `+0x5c` the same routine `L12103` in all three; `+0x60` and `+0x64` hold `L12104` and `R1889`. `TOWN-473` records the same shared stubs (`R1812`, `L12103`, `L12104`, `R1889`) in the town view's vtable at `+0x58..+0x64`.
+- The stub. `L12103` is two instructions: `xor eax,eax` and `ret 0xc` (window `w L12103`). A double-click message that reaches this slot of these classes does nothing and returns 0. The slots `+0x60` and `+0x64` stubs were not read.
+- Not read. Whether the frame delivers a second press as `0x201` or as `0x203`; the main and game menus' classes; the source-4 and other-source arms of the base press; the first-press body `R0778` was not re-read (older claims name it).
+
+**Confidence.** High for the table contents and the stub body. Unknown for the second press as the player sees it, and for the menus.
+
+**Unknown.** What the second press does. The run that settles it: the EN original, two fast presses on a push button and on a school cell, logging the messages that reach the control (`0x201` against `0x203`) and the press routine's calls.
+
 ## First-game cursor manager, panel input and documents panel
 
 | ID | Claim | Confidence | Status | Evidence |

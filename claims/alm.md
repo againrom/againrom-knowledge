@@ -2336,7 +2336,7 @@ Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a
 |---|---|---|---|---|
 | ALM-MAPLIFE-226 | Three callers of loader R0478 create the map object; each passes it to a fixed set of readers and destroys it, and only R0277 stores its pointer, at world+0x540d0. EN and RU rom.exe are identical. | High / Unknown | ✔ promoted | [EXP-0542](../experiments/EXP-0542-map-field-readers/) |
 | ALM-UNITREAD-227 | No holder of a type-6 runtime record reads unit file +0x1c, +0x22, +0x26, +0x28, +0x2a, +0x30, +0x33, +0x34 or +0x35, and the stream read slot keeps no record pointer. | High / Medium | ✔ promoted (amended) | [EXP-0542](../experiments/EXP-0542-map-field-readers/) |
-| ALM-STRUCTREAD-228 | Type-4 file +0x12 is sign-extended into record+0x10 and stored at the Shop or Building object's +0x08 (L14613), not +0x10; +0x0c and +0x0e reach the shop cap, obj+0x42 and the owner at obj+0x14. | High / Medium | ✔ promoted | [EXP-0542](../experiments/EXP-0542-map-field-readers/) |
+| ALM-STRUCTREAD-228 | Type-4 file +0x12 is sign-extended into record+0x10 and stored at the Shop or Building object's +0x08 (L14613), not +0x10; +0x0c and +0x0e reach the shop cap, obj+0x42 and the owner at obj+0x14. | High / Medium | ✔ promoted (amended) | [EXP-0542](../experiments/EXP-0542-map-field-readers/) |
 | ALM-HDRTEXT-229 | Only the loader touches M+0xdc in the holder set; browser text ends at NUL below +0x40 on 72 maps. | High / Medium | ✔ promoted (amended) | [EXP-0542](../experiments/EXP-0542-map-field-readers/) |
 | ALM-HDRSLOT-230 | Header text slot 4 equals a trigger name on the same 13 scenario maps in EN and RU; no instruction found reads a slot, so no runtime reference from a script record to a slot exists in the holder set. | High / Medium | ✔ promoted (amended) | [EXP-0542](../experiments/EXP-0542-map-field-readers/) |
 | ALM-ROSTERREAD-231 | The loaded map's holders read roster CPlayer +0x04, +0x08, +0x10, +0x30 and +0x34 only; the type-5 +0x08 scalar at CPlayer+0x0c is read only by the copy constructor that R0504 calls. | High / Unknown | ✔ promoted | [EXP-0542](../experiments/EXP-0542-map-field-readers/) |
@@ -2469,6 +2469,8 @@ address, rest on routines not read.
 
 **Unknown.** Whether `R1337` changes `obj+0x08`; the bodies of `R1337`, `L14625`,
 `L14621` and `L14622`; any reader of `obj+0x08` outside the binder.
+
+**Amended.** EXP-0684 (`ALM-345`): in `rom.exe` the routine at `R1337`, by its own instructions, stores `obj+4` only; the callees stay unread.
 
 ### ALM-HDRTEXT-229
 
@@ -3460,3 +3462,23 @@ Population: every root `.alm` and every `scenario.res` member that starts `M7R\0
 - At load the unit receives the two items (`ITEM-OWNED-028`) and not the gold (`ALM-OWNGOLD-339`); the player does not receive the 10000 at load, death or pick-up (High, `ALM-OWNGOLD-339`, `-341`, `ITEM-PICK-009`); that it never does is Medium (`ALM-OWNGOLD-342`); unit 91's own death gold is its template draw (`MISSION-DROP-074`).
 
 **Confidence.** High for the census of the population walked; other archives and maps in saves were not read. The consequences carry the grades of the claims they cite.
+
+## The address R1337 in the editor and in the game image
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ALM-345 | `R1337` is not code in `Map Editor.exe` (it lies in `.data`); in `rom.exe` it is a 15-instruction routine that stores a masked counter result in `obj+4` and never stores `obj+8` itself. | High / Medium | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+
+### ALM-345
+
+Instrument: section table and one window of the editor image (pass N29); one window and the rel32 caller scan of `rom.exe` (pass N30).
+
+- The editor. The EN `Map Editor.exe` has `.text` at `L08454` size `0xcc58f` (to `L14586`), `.rdata` at `L15625`, `.data` at `L20426` size `0x36b28` and `.idata` at `L20427` (`evidence/n29/sections.tsv`). `R1337` lies in `.data`; a decode from it gives no routine (`w R1337`, 5 instructions of data). The routine the question names is therefore not at that address in the editor image. Section flags were not recorded. No search for the editor's structure placement was made in this experiment; pass N29 read the section table and one 5-instruction window.
+- The game image. In `rom.exe` `R1337` is a routine with one argument and `this` (window `w R1337`, 15 instructions): it calls `L18981(this, obj)` (`L20428`), then `R0936` (`L20429`) and stores `eax & 0xffff` at `obj+4` (`L20430..L20431`), returning with `ret 4`. It has four rel32 callers: `L17017`, `L14620`, `L17016`, `L17018` (`evidence/n30/callers.tsv`). Its own instructions do not store `obj+8`; `SAV-1409` reads `L18981` forwarding to the tail append `L18982`; whether that append changes `obj+8` is not stated there. Older claims on the same routine: `SAV-1409` (walker and Outpost caller), `SAV-1368` (the allocator `R0936` and the 10 sites that store its low 16 bits), `SAV-1373` (`L17016` gives `+0x04`), `SAV-1429` (the container the walker reads), `MOVE-TICK-014` (the creators' insert order) and `ALM-STRUCTREAD-228` (the walker's `R1337` call and the `obj+0x08` store).
+- The remaining editor questions that name only a label or a placement routine, and the identity, owner and constructor values of the editor's structure placement, were not located by an address in this experiment.
+
+**Confidence.** High for the section table and the rom.exe routine (read whole). Section flags were not recorded. Medium for the reading that the question's address names the game image: no editor routine was identified by another route.
+
+**Unknown.** The editor's counterpart of the routine. The read that settles it: the editor routine that builds a structure object (class record `L14482`, made by `L02332`, `ALM-SAVE-260`), found from the callers of that class's constructor and read whole.
+
+**Amends.** `ALM-STRUCTREAD-228` (its Unknown on `R1337` and `obj+0x08`: the routine's own instructions store `obj+4` only).

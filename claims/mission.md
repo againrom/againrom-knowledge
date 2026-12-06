@@ -173,7 +173,7 @@ producers send message `0x92` subtypes 3..7, message `0xbe` and frame message
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-SCATTER-053 | Mission entry seats each unit around the drop cell at radius trunc(max(5, sqrt(n)+4)) of the flat unit count, passed as its low byte; the hero first tries radius 0. | High / Unknown | ✔ promoted | [EXP-0365](../experiments/EXP-0365-start-scatter/) |
+| MISSION-SCATTER-053 | Mission entry seats each unit around the drop cell at radius trunc(max(5, sqrt(n)+4)) of the flat unit count, passed as its low byte; the hero first tries radius 0. | High / Unknown | ✔ promoted (amended) | [EXP-0365](../experiments/EXP-0365-start-scatter/) |
 
 ### MISSION-SCATTER-053
 
@@ -201,6 +201,8 @@ controlled service inputs.
 **Unknown.** Native RNG seeding, the full collision/footprint rules, the native
 scheduler and the subsequent off-map actor lifetime. Native reachability of the
 n=63504 count.
+
+**Amended.** EXP-0684 (`SESSION-124`): the native seeding is `srand` at `L00376` through `R0124`, and the cell test and clamp are read (`R1287`, `R0290`); the off-map actor lifetime stays Unknown.
 
 ## Defeat branches and the failure panel
 
@@ -1519,7 +1521,7 @@ original shows an error before the menu.
 |---|---|---|---|---|
 | MISSION-067 | The save-selection dialog returns `0x446` for Cancel, Escape and Load with no selection, and `0x445` only for Load with a selection; Delete and list selection leave it open; a window close is not a dialog result. | High / Medium / Unknown | ● active | [EXP-0459](../experiments/EXP-0459-start-exits/) |
 | MISSION-068 | A zero return of `R0099` is dropped by the `0x42f`, `0x467` and LOAD callers; only the `0x457` arm shows an error panel and posts `0x45c`; none of the three clears mask 1 itself, `0x45c` does in phases 0 and 1. | High / Medium | ● active | [EXP-0459](../experiments/EXP-0459-start-exits/) |
-| MISSION-069 | On a single-player start the wait loop's three zero exits need a quit message, 60,000 ms of silence or a failed map open; a type-`0x0b` error posts `0x45c`, which ends the loop through `WM_CLOSE` or leaves it to the timeout. | High / Medium / Unknown | ● active | [EXP-0459](../experiments/EXP-0459-start-exits/) |
+| MISSION-069 | On a single-player start the wait loop's three zero exits need a quit message, 60,000 ms of silence or a failed map open; a type-`0x0b` error posts `0x45c`, which ends the loop through `WM_CLOSE` or leaves it to the timeout. | High / Medium / Unknown | ● active (amended) | [EXP-0459](../experiments/EXP-0459-start-exits/) |
 
 ### MISSION-067
 
@@ -1556,6 +1558,8 @@ original shows an error before the menu.
 **Confidence.** High for the conditions each exit tests and for the `0x0b` arm's mask branch. Medium that no shipped-data condition was found feeding them: the search covered the loop's own reads and the type-`0x06` path; the dispatcher's closure has 574 functions, 162 of them with computed calls that were not read. Unknown at runtime, since no run was made.
 
 **Unknown.** The writers of `frame+0x3b4`, which decide the `0x45c` branch, and the container's handling of `0x446` at `frame+0xcc`. The sender of a type-`0x0b` message (no immediate store of `0x0b` at `msg+9` was found), the arms of `R0509` other than types `0x06`, `0x0b`, `0x64`, `0xb4`, `0xb5` and `0xb6`, and whether a shipped mission's map file is absent on any install.
+
+**Amended.** EXP-0684 (`SESSION-121`): `frame+0x3b4` has no direct store in the code zone; one routine passes the field's address to a line-read helper (`R0816`); the Unknown on its writers narrows there (Medium).
 
 ## Mission 70 opening report
 
@@ -2083,3 +2087,89 @@ Listings EXP-0667 `evidence/p9/listings/w-R1298.txt`, `evidence/p6/op3e.tsv`, `e
 **Confidence.** High for the builder, the arm and the one immediate store. Medium for the producer census (the `push 0x3e` sites and register-sourced stores) and for the whole chain as seen in play: the transport between `R0217` and the arm is at its claims' grades.
 
 **Amends.** `MISSION-MONEY-022`, `REG-SCN-067` (both left `R1298` unread): narrows the sign and recipient clause, which is read for the arm (High); the transport stays Medium.
+
+## The x87 control word from process start to the pursuit pass
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-107 | The entry point runs hook `L03697` before the call at `L20329` (`L20330`, not read); it requests 53-bit precision; later runtime requests (`FAME-027`) were not read. The word at `R0435`'s slope store stays Unknown. | Medium / Unknown | ✔ promoted | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+
+### MISSION-107
+
+Listings in `experiments/EXP-0683-rom1-sav-sim/evidence/` (`n1`, `n2`, `n3`, `n6`, `n7`, `n8`, `n9`; census `fpcensus.tsv`; header `pe-info.tsv`). Instrument: capstone linear decode of the EN `rom.exe` (SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`); no Ghidra project, so call-site sets are rel32 and dword-reference sweeps.
+
+- Order from the entry point `L03695`: the calls at `L20331`, `L20332`, `L20333`, `L20334`, `L20335`, `L20336`, `L20337` and `L20164` (`R0803`) precede the command-line scan and the call at `L20329` (`L20330`, not read). Bodies of `R0803` and the other callees except the two named below were not read as FPU routines; the census below bounds them.
+- `R0803` loads the dword `[L03696]`, tests it and calls it (`R0803`..`L20165`). The `.data` dword at `L03696` holds `L03697` in the image (sweep for the value `L03697` finds that one site, none in `.text`). Then two calls of `R2324` over `L20338..L20339` and `L14049..L20340` (not read).
+- `L03697` calls `L20167` (six pointer stores at `L20341..L20342`), `L20168` (an `IsProcessorFeaturePresent(0)` probe through `kernel32`, tail `jmp L20343`, not read), stores `[L20169]`, calls `L03714` and executes `fnclex` (`L20344`).
+- `L03714` pushes `0x30000` then `0x10000` and calls `L03715` (`L03760`..`L20170`), whose only call is `L03716` (`L20345`). `L03716` reads the hardware word with `fnstcw` (`L20171`), converts it with `L20172`, forms `(value & mask) | (old & ~mask)` (`L20173`..`L03759`), converts back with `L20174` and loads it with `fldcw` (`L20151`). In `L20174` the precision field `0x30000` maps value `0x10000` to bit 9 (`or ah, 2`, `L20346`) and value 0 to bits 8 and 9 (`or ah, 3`, `L20347`); the rounding field is outside the mask, so the setter leaves it as inherited.
+- Census (`fpcensus.tsv`): 71 control or environment instructions in `.text` (36 `fldcw`, 23 `fnstcw`, 3 `fnclex`, 2 each `fldenv`, `fnsave`, `fnstenv`, `frstor`, 1 `fninit`), the same count as `FAME-027`. One `fldcw` below `R0544` is the jump-table word at `L03741`. The import table lists no `_controlfp` or `_fpreset` name (`pe-info.tsv`); the `fninit` at `L03717` sits in entry `L03762`, which `FAME-027` reports without a direct call or dword reference (not re-derived here).
+- `FAME-027` lists four requests of `0x133f` (64-bit) at `L03754`, `L03755`, `L03756` and `L03757` and 16 saved-word callers of `L03753`; none was read here.
+- The census is a count of control instructions, not a classification of what each does; the claim that no instruction outside the hook's chain changes the word in force at `R0435` is not made.
+- The runtime entries `R0812` (tangent), `L03746` (base-10 logarithm, `fyl2x`) and `L03748` load `0x027f` from `L03744` only when the word read by `fnstcw` differs (`L03745`, `L03751`, `L03752`) and leave through `L18474`, which compares the saved word at `[ebp+8]` with `0x27f` and reloads it with `fldcw` when different (`L20348`..`L20349`). Their net effect on the persistent word is none.
+- DirectDraw: `L20350` calls the thunk `L20351` (`jmp [L20352]`, the `DirectDrawCreate` import slot) at `L20353`, then calls slot `+0x50` of the object at `[L20354]` with the pushes `8`, `ecx`, `eax` (`L20355`..`L20356`); `L20357` calls the same slot after `push 0x11`. Neither flag value has bit `0x1000`. That slot is the cooperative-level call by the interface layout, which is outside knowledge and not read from the program.
+
+**Confidence.** Medium for the hook, its call order and the requested precision, read as instructions in the EN image only (no RU window) and from a linear decode. Unknown for the precision and rounding field in force at `R0435`'s slope store: the hardware word at process start, the loaded libraries (`ddraw.dll`, `dsound.dll`, `smackw32.dll`, and the install's own `ddraw.dll`) and the DirectDraw cooperative-level call can change it after the hook, and none of that code was read. The 16 saved-word callers of `L03753` (`FAME-027`) and the sites at `L20358`, `L20359` were not read.
+
+**Unknown.** In a running mission break at `R0435` and record the x87 control word (compare 0x027f against 0x007f), then repeat after a windowed and a full-screen start.
+
+**Extends.** `MOVE-230`, `FAME-027`, `FAME-025`, `MAGIC-481`: orders the setter against the entry point and reads the two `+0x50` call sites; their Unknown on the native word stays.
+
+## The equipment message against the server tick
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-108 | In one sub-tick `R0193` the item-move command runs in the drain before the actor walk and the flush; on the local path the client dispatcher dequeues its equipment message after the flush in the same timer step (0 ticks). | High / Medium | ● active | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+
+### MISSION-108
+
+Listings: `experiments/EXP-0683-rom1-sav-sim/evidence/n10` (`w01`..`w06`, `callers.tsv`) and `evidence/n11` (EN `rom.exe`, linear decode). The three productions of the question, `R0059`, `R0208` and `R0003`, were not re-read; their placement comes from the sub-tick body and the older claims named.
+
+- The order of the actor walk and the flush inside the sub-tick is `SESS-TICK-006`'s; this card re-reads it and adds the drain loop and the client side. Order of the sub-tick `R0193`, by the calls in its body: `server+0x04` is incremented (`L05394`); the drain `R0191` (`L09146`); the list pass `R0426` on `server+0x14` (`L01866`); the actor walk `R0427` on the owner at `[L00240]` (`L01867`), which calls each actor's slot `+0x18` (`SESS-TICK-006`); the flush `R0611` on `L00522` with the counter as argument (`L09336`).
+- The drain `R0191` loops `R0513` on `L00522` and passes each record to the command dispatcher `R0061` until `R0513` returns 0 (`L09378`..`L09379`). The item-move arm of `R0061` therefore runs, with its serializer call at `L03270` (`HERO-189`), before `R0426`, before the actor walk and before the flush. A server production inside the actor walk of the same sub-tick runs after the command and before the flush, hence before any client can dequeue the message. Whether `R0059` (called from `R0208` and `R0003` per the registry and `HERO-215`) reads the equipment fields the command wrote was not read here.
+- Sub-tick calls: `R0193` has two call sites, `L01864` and `L01863` (`callers.tsv`); `R0147` has one call of `R0193`, at `L01863`; the four calls at `L04423`, `L18978`, `L06009` and `L14432` precede it only when the compare at `L04422` against `0xc` holds, because the `jne` at `L14105` lands on `L20360`, the instruction before `L01863`, so the sub-tick runs on every pass through that point of the routine (the branches before `L04422`, including the `jmp` at `L02034`, were not followed). The routine of `L01864` was not read.
+- `R0147` has four callers: `L03062`, `L02626`, `L03779`, `L03780`. The client dispatcher `R0509` has 15 call sites (`callers.tsv`), among them `L03063` and `L02960`, which follow `L03062` and `L02626` in `R0260` and `R0454` (`ANIM-113`). The handler of `L03779` (window `R0455`..`R0640`) contains no call of `R0509` and no virtual call at `+0x48`; the message flushed in that step stays queued until a later step runs the dispatcher. The routine of `L03780` and its dispatcher site `L03785` were not read as a pair.
+- Delivery on the local path: the flush appends the packets to the client endpoint's receive list in the same call (`ANIM-121`, High / Medium), so the client dequeue of the same timer step handles them: 0 ticks. Latency on the socket path of the same code is Unknown (`ANIM-121`).
+- The client producers that read the new class (`R0603`, `R0620`; `HERO-187`) run in the `0x401` pass after the dispatcher in `R0260` and `R0454` (`ANIM-113`). On those two timer paths no client producer runs between the command and the client's handling of its message; the server productions in the actor walk can.
+
+**Confidence.** High for the sub-tick order and the drain loop, read as instructions. Medium for the delivery latency (`ANIM-121` read the append and the dequeue; the socket path and the unread timer handlers are open) and for the claim that no client producer intervenes on paths other than `R0260` and `R0454`.
+
+**Unknown.** Whether a `0x401` pass without a preceding dispatcher exists on a path the saved play uses (the `R0455` and `L03780` paths); the latency on the socket path; whether `R0059` reads the fields the command wrote. Settle with the original: in a session with a second network player, put a sword on a bow-armed hero during the wind-up and log, per timer step, the dequeue of the equipment message and the first `0x401` pass.
+
+**Amends.** `HERO-189` (its Unknown on the interval: this claim places the command, the actor walk, the flush and the dequeue in order for the local path). **Extends.** `ANIM-113`, `ANIM-121`, `SESS-TICK-006`.
+
+## The footprint test of the occupy and the claim routines' call sites (EXP-0683)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-109 | `R1287` tests the whole footprint in the dynamic and static planes against `mover+5`; in `R0050` a 0 only calls two no-op stubs, so a size-2 unit is refused by a taken cell-record slot, never by a claim bit. | High / Medium | ● active | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+| MISSION-110 | The next cell's claim is written in the first `R0054` call that meets it, before the heading comparison; cleared at the seven direct `R0046` sites `AI-888` reads (indirect calls outside the sweep); `R1287` reads the bits. | High / Medium | ● active | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+
+### MISSION-109
+
+Listing `w01-R1287.txt` of `experiments/EXP-0683-rom1-sav-sim/evidence/n24/`. Instrument: capstone linear decode of the EN `rom.exe`; no Ghidra project.
+
+- `R1287(this = world, unit)` reads the side n through vtable `+0x1c` (`L20361`) and the packed cell word at position `+2` (`L20362`). Two passes of the same loop run over the n by n square, x outer and y inner (`L20363`..`L20364`, `L20365`..`L20366`): the first reads the byte at `world + 0x20000 + cell` (`add ebx, 0x200`, `shl ebx, 8`, `L20367`..`L20368`), the second at `world + 0x10000 + cell` (`add ebx, 0x100`, `L20369`..`L20370`), each `test` against byte `mover+5` (`[unit+0x154]+5`, `L20371`, `L20372`). A nonzero result jumps to the return of 0 (`L20373`, `L20374`, `L20375`..`L20376`); a clear square returns 1 (`L20377`).
+- In `R0050` a 0 from `R1287` with mover `+0x80` different from the packed cell calls the stubs `R1361`, `R0459` and continues to the per-cell `R0458` loop (`MOVE-121`, `MOVE-088`). The occupy returns 0 only on a taken cell-record slot (`TERRAIN-315`).
+- A size-2 unit routed beside a held cell that blocks only the far corner of its first step, composed: the relaxers test the plane byte of one neighbour cell per step (`AI-882`, one cell, not the square) and label it when that byte is clear; the footprint tests are `R1055`, `R0048` and the occupy (`AI-887`), so the label search does not exclude the step. The step `R0047` (when the cell changes) releases the old footprint, claims the old cell and calls the occupy, whose return it does not test (`MOVE-088`). The occupy fills the cells before the taken one and stops (`TERRAIN-315`, restating `SAV-CELLFAIL-583`), and the unit continues the transit; the next release loop at a cell whose slot is empty ends there (`MOVE-088`, `MOVE-095`). The fields written on the call are `mover+0x72`, `+0x82`..`+0x85` (`MOVE-121`).
+
+**Confidence.** High for the `R1287` body (whole, 97 instructions). The statements that `R0050` refuses only on an occupied slot and that its 0 path calls only two empty stubs are not read in this experiment (no window of `R0050` or of the stubs): they are `MOVE-121`'s (whole read of `R0050`) and `MOVE-088`'s (the stubs are one return each). Medium for the composed sequence: it takes the far corner as a slot already taken by another unit, which the question leaves open (a claim bit alone is not a refusal here), and relies on `AI-882`, `AI-887`, `MOVE-088`, `MOVE-095`, `MOVE-121` at their grades. The 68 direct callers of `R0045` (`evidence/n24/callers.tsv`) were counted, not read, and none was assigned to this case.
+
+**Unknown.** Settle with the original: a size-2 unit routed beside a held cell, recording the four cell-record slots and the plane bytes on each tick.
+
+**Amends.** None. **Extends.** `AI-882`, `AI-887` (their Unknown on the native run), `MOVE-121`, `MOVE-088`, `SAV-CELLFAIL-583`, `SAV-CELLENTRY-582`.
+
+### MISSION-110
+
+Listings `w01-R1287.txt` and `callers.tsv` of `evidence/n24/`; older claims `MOVE-219`, `AI-888`, `MOVE-CLAIM-007`, `AI-882`, `AI-887` (rows `R0054`, `R0257`, `R0046` of `older-claims.tsv`). Instrument: capstone rel32 sweep of `.text` (554,587 decoded instructions); no Ghidra project.
+
+- Census, direct `call rel32` sites: `R0257` one (`L07007`); `R0046` seven (`L01756`, `L07136`, `L07167`, `L07168`, `L07005`, `L14774`, `L18318`); `R0058` three (`L01945`, `L07126`, `L02037`); `R0048` three (`L18308`, `L18309`, `L18300`); `R1055` three (`L16009`, `L17475`, `L17476`); `R0050` six (`L06653`, `L17469`, `L07127`, `L02042`, `L07169`, `L17470`); `R0045` 68. `AI-883` named eight sites in its Unknown; `AI-888` reads seven and closes it. This rel32 sweep finds the same seven; an indirect call is outside the sweep. The claim does not assert seven as the whole population.
+- This card restates the census of `AI-888` and the order of `MOVE-219` (High / Medium, read from listings not re-read here); the sweep reproduces `AI-888`'s seven sites and its 68 callers of `R0045`.
+- Timing: the claim of the next cell is made by `R0257` at `L07007` in the first `R0054` call whose head cell differs from `mover+0x80`, before the facing comparison at `L07009` and the turn call (`MOVE-219`); the turn calls that follow find `+0x80` equal and write nothing. It is cleared at the seven sites above, among them `L07005` (when the head cell changes) and the release `R0045` (`MOVE-219`, `AI-888`).
+- Size and class: the OR covers the n by n block at the claimed cell with bit `0x40` for class 1 or 2 and `0x80` for class 3, except cells inside the unit's current footprint (`AI-888`); both unit sizes and the flyer follow the same order, since no class test precedes the claim in `R0054` (`MOVE-219`).
+- A second unit asking for the same square during the turn: `R1287` (`MISSION-109`), `R0048` and `R1055` test the plane byte against its own `mover+5`, and the dynamic relaxers skip a neighbour whose byte meets their mask (`AI-882`, `AI-887`). Whether a ground unit's `mover+5` includes bit `0x80` or a flyer's includes `0x40` was not read, so which class sees which claim is Unknown.
+
+**Confidence.** High for the census and for the order in `R0054` (`MOVE-219`). Medium for the effect on the second unit: the mask byte `mover+5` and the plane content are `MOVE-PLANE-005`'s and were not re-read.
+
+**Unknown.** The mask byte per class. Settle with the original: order a large ground unit and a flyer to step beside a second unit's route, record plane bytes on each tick during the turn.
+
+**Amends.** None (`AI-888` already narrows `AI-883` to seven sites; this census agrees). **Extends.** `MOVE-219`, `AI-888`, `MOVE-CLAIM-007`.

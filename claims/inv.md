@@ -50,3 +50,25 @@ itself Medium on 4 samples of one map.
 
 **Confidence.** High. Each file is identified by its own self-describing
 signature. Nothing is claimed about their contents.
+
+## The shop pack grid's drag release (EXP-0683)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| INV-016 | The shop grids' hit test `R1734` walks the rects at `this+0x20c4` and returns scroll base plus the rect number for the first rect over an item, else -1; the mission strip formula `L18867` is not used. | High / Medium | ● active | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+
+### INV-016
+
+Listings `w01-R1734.txt` (`evidence/n28/`), `w01-L18872.txt` and `w02-L18871.txt` (`evidence/n27/`) under `experiments/EXP-0683-rom1-sav-sim/`. Older claims: `ITEM-271`, `ITEM-269`, `SHOP-SCREEN-031`, `SHOP-099`, `SHOP-TRAY-024`. Instrument: capstone linear decode of the EN `rom.exe`; no Ghidra project.
+
+- `L18872` (the shop grid's `ITEM-271` hit test, `ret 8`) copies its two integer arguments to a stack pair and calls slot `+0x8c` of the object with its address (`L20298`..`L20299`). Slot `+0x8c` is `R1734` (`SHOP-SCREEN-031`, not overridden by the three grids).
+- `R1734` subtracts the rect pointed at by `this+0x20ac` (its `+8` and `+0xc` words) from the point (`L20300`, `L20301`), then for i from 0 to `[this+0x88] * [this+0x8c] - 1` (columns times rows, `L20302`) calls the import slot `[L01178]` with the rect at `this+0x20c4 + 0x10*i` and the two coordinates (`L20303`..`L20304`; by the argument shape a point-in-rect call, the import name was not read). On a hit it forms the index `scroll base [[this+0x90]] + i` and accepts it only when it does not exceed the list's last index (`[[this+0x84]+8] - 1`) and the element's word `+6` is not `0xffff` (`L20305`..`L20306`); otherwise it goes on to the next rect. It returns the index (`L20307`..`L20308`) or -1 (`L20309`).
+- A release point is therefore tested rect by rect, not by the mission formula `m = ((dword [L00618] - 240) mod 80) / 2` with division by 80 (`ITEM-271`, `L18867`); the mission strip index does not apply to the shop grid. A release over an empty cell or past the last item returns -1 and the drop passes it to the insert.
+- The drop slot `+0x78` of the shop grid is `L18871`: it stores 2 at element `+0x18` and calls `R1783(element, index)` (`L09884`, `L20310`), the same insert as the mission grid (`ITEM-271`), whose result for an index in range is that index and for -1 appends or inserts before a last element with word `+6` of `0xffff`.
+- Five items A B C D E, the held item already removed from the list by the pick as in the mission grid (`ITEM-271`): A dropped on cell 3 gives B C A D E; E dropped on cell 1 then gives E B C A D.
+
+**Confidence.** High for the three bodies (whole). Medium for the order of five: it assumes that the shop pack grid's pick removes the held element before the hit test, as `ITEM-271` reads for the mission grid; the shop pick, the rect values at `this+0x20c4` (`SHOP-SCREEN-031`) and the scroll base were not re-read, and the item order after the server's reply (`ITEM-269`) is composed.
+
+**Unknown.** Settle with the original: drag item 1 onto cell 3 and then item 5 onto cell 1 in the shop pack and record the order.
+
+**Amends.** `ITEM-271` (its Medium for the shop's pack grid). **Extends.** `ITEM-269`, `SHOP-TRAY-024` (the strip of five places both sides share); `SHOP-SCREEN-031` already says the hit test walks the array.

@@ -3017,7 +3017,7 @@ branches (read in full, see `ITEM-137`) produce as a stored byte when
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | ITEM-PRICETAG-144 | Across every reader found, no item-information text composes a price and only the shop grids draw an item's own price, as a bare grouped number with no label, the same on both roots. | High / Medium | ● active | [EXP-0408](../experiments/EXP-0408-price-message-line/) |
-| ITEM-PICKTEXT-145 | A pickup posts string 85, a space and the bare item name, plus ` (86 N 87)` when the stack holds more than one, white for 3 s and wrapped at the line's width; a map-session purse gain with message flag 0 posts `88 N 89` the same way. | High / Medium | ● active | [EXP-0408](../experiments/EXP-0408-price-message-line/) |
+| ITEM-PICKTEXT-145 | A pickup posts string 85, a space and the bare item name, plus ` (86 N 87)` when the stack holds more than one, white for 3 s and wrapped at the line's width; a map-session purse gain with message flag 0 posts `88 N 89` the same way. | High / Medium | ● active (amended) | [EXP-0408](../experiments/EXP-0408-price-message-line/) |
 
 ### ITEM-PRICETAG-144
 
@@ -3155,6 +3155,8 @@ stack's quantity.
 pickup. The text when an item code is missing from the name map, since the
 lookup result is not tested. Whether a message `0x67` for another player
 reaches this arm, which reads no player id.
+
+**Amended.** By `ITEM-296` and `ITEM-297`: the name slot is read as `%s` without a test and its value after a miss is Unknown (the lookup body is unread); in one sack pickup the gold message `0x67` is sent before the item flags and the pack record (Medium for the client order).
 
 ## Item attribute stream writer
 
@@ -4944,7 +4946,7 @@ fights, and record whether the activity continues.
 |---|---|---|---|---|
 | ITEM-269 | A pack-to-pack move (command 0x22, codes 2 and 2) takes the item at the source index, then inserts it at the destination index counted in the list after the removal; between them items shift by one toward the gap, and a merge comes first. | High / Medium | ● active (amended) | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
 | ITEM-270 | The map stock routine keys its actor table by `actor+0x08` and stores each registry actor over the earlier one, so a repeated scenario id selects the last actor in the registry's head-to-tail order; the earlier ones get no goods from it. | High / Medium | ● active | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
-| ITEM-271 | The client sends as destination index the place the item takes in its own pack list, from which the held item is already removed: the cell under the pointer plus the scroll base, or the end of the list past the last item. | High / Medium | ● active | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
+| ITEM-271 | The client sends as destination index the place the item takes in its own pack list, from which the held item is already removed: the cell under the pointer plus the scroll base, or the end of the list past the last item. | High / Medium | ● active (amended) | [EXP-0667](../experiments/EXP-0667-rom1-goods-inns/) |
 
 ### ITEM-269
 
@@ -4994,6 +4996,8 @@ Listings EXP-0573 `evidence/listing-R1271-base-take-pick-drop.txt` (`R1271`, `R1
 **Amends.** `ITEM-269` (the client's index).
 
 **Unknown.** Settle with the original: the drags of `ITEM-269`, in the mission and in the shop.
+
+**Amended.** By `INV-016`: the shop pack grid's hit test `R1734` walks the rects at `this+0x20c4` and does not use the mission strip formula (read whole); the order after two drags in the shop stays Medium.
 
 ## Item entry of the long network character file
 
@@ -5074,6 +5078,80 @@ Composed from published claims; no window of this experiment is read for it. Evi
 **Unknown.** The behaviour for a count that wraps past 65535 (the merge's store width is not stated by `ITEM-MERGE-129`). Settle with the original: buy three Potions of one kind in a town shop, save in the town and read the Item tail's second u16 (expected 3).
 
 **Amends.** None. **Extends.** `ITEM-SAVE-014`, `ITEM-STACK-003`, `ITEM-MERGE-129`, `ITEM-WHOLE-128`, `ITEM-MAGROW-177`, `ITEM-193`, `SHOP-TRAY-025`, `ITEM-248`, `ITEM-249`, `SAV-CITYSTORE-516`.
+
+## Sack registration on a cell (EXP-0683)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-295 | A Sack is registered on its cell by `R0938`, which stores the Sack pointer at cell-record payload `+0x10`, not by `R0458`. A new Sack takes its runtime id from the bitmap; mission-start and play Sacks share one path. | High / Medium | ● active | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+
+### ITEM-295
+
+Listings `w03-R0938.txt`, `w04-R0472.txt`, `w05-R1008.txt` of `evidence/n22/` and `w01-R0942.txt`, `w02-L20311.txt`, `w03-R0941.txt` of `evidence/n23/` under `experiments/EXP-0683-rom1-sav-sim/`. Instrument: capstone linear decode of the EN `rom.exe`; no Ghidra project.
+
+- The only caller of `R0938` in a rel32 sweep of `.text` is `R0942` (`L20312`, `callers.tsv`; an indirect call is outside the sweep), the sack manager's insert (`SAV-SACKCALLER-593` reads the callers `R0942` and `R0472`), called by `R0472` at `L20313` after the sack is built. `R0472` looks the cell up first (`R0446`, `L12419`): an existing Sack takes the incoming container and gold (`L04885`, `ITEM-GROUNDMOVE-130`); otherwise it builds `R2063` (no container) or `R1008` (container supplied, `L04607` stores it at `+0x40`).
+- The complete local branches of `R0938` (Dynamic bit 0 refusal, existing record, missing record, refetch-failure edge, no direct write of Position) are read by `SAV-SACKENTRY-590` (High / Unknown); the listing here agrees. `R0938` takes the Sack as its stack argument. When the cell's plane byte (`+0x20000`) has bit 0 set it returns 0 (`L20314`, `L20315`). With an existing record it copies the record to the scratch and, only if payload `+0x10` is 0, stores the Sack pointer there (`L07983`..`L07984`); with a new record it creates the node and stores the pointer at `+0x10` (`L18465`), then runs the recompute `R0453` and returns 1 (`L07174`, `L20316`). A nonzero `+0x10` returns 0, and `R0942` then deletes the Sack through its virtual destructor (`L20317`).
+- The slot value is therefore a pointer to the Sack object. Slots `+4` and `+8` are the unit slots (`TERRAIN-315`) and `R0458` is not on this path.
+- The Sack constructor tail `R0941` zeroes gold at `+0x3c`, stores the id returned by `R0936` at `+0x04` (`L04623`..`L20318`) and calls `R0290` with the results of the Position getters `R0299` and `R0300` when `R0040` is zero (body not read; the registration in `R0938` does not write Position, `SAV-SACKENTRY-590`).
+- Identity in a SAVE: the Token head's `+0x0c` word is the actor's runtime id (`SAV-ID-015`, High / Medium; the lowest-free-bit bitmap is `MOVE-ID-016`, High, shared by non-ticking placeables as well), so a play-time Sack carries the lowest free bit of the bitmap at its creation. A Sack built at mission start from the `.alm` (`R0461`, call `L02084`, `ITEM-SPAWN-026`) reaches the same `R0472`, so the same constructor and allocation run; only the value differs, by the order in which the bits were taken. The corpus saves of `SAV-ID-015` hold ground Sacks at ids 55..58 after units 20..54.
+- After LOAD the record's Sack pointers are repaired by the all-cell pass (`SAV-CELLLOAD-112`).
+
+**Confidence.** High for the stores and branches listed. Medium for the serialized identity: `SAV-ID-015` was not re-read at the Sack Serialize body here, and the caller of `R0472` at `L02084` was read only through `ITEM-SPAWN-026`.
+
+**Unknown.** Settle with the original: drop a Sack in play, save, and compare the head id word with a mission-start Sack's.
+
+**Amends.** None. **Extends.** `ITEM-SACK-010`, `ITEM-SACK-011`, `ITEM-GROUNDMOVE-130`, `TERR-CELLREC-146`, `SAV-ID-015`, `SAV-SACKENTRY-590`, `SAV-SACKCALLER-593`, `MOVE-ID-016`.
+
+## The pickup line and the weapon caption rows (EXP-0683)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-296 | The pickup line's name slot `[ebp-0x4b8]` goes to lookup `L04792` and is read as `%s`; no other instruction with that displacement lies in `R0509..L20319`. The slot's value after a miss is Unknown (body unread). | Medium / Unknown | ● active | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+| ITEM-297 | In one sack pickup `R0448` sends the gold message `0x67` before it flags the items and sends the pack record; the gold line therefore precedes the item lines in queue order (Medium). | Medium | ● active | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+| ITEM-298 | For a weapon with effect kind 41, spell id 11: rows 118 and 124 print only for a nonzero damage byte and duration word, row 123 from the range byte; no rows 182..187 caption (inferred from the accessor id sets). | Medium | ● active | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+
+### ITEM-296
+
+Listings `w01-L04823.txt` of `experiments/EXP-0683-rom1-sav-sim/evidence/n25/`; sweep `dispany.tsv` of `evidence/n26b/`. Instrument: capstone linear decode of the EN `rom.exe`; no Ghidra project.
+
+- The lookup `L04952` is `call L04792` with `ecx = L04790`, arguments the item code word `+6` and the address `[ebp-0x4b8]` (`L20320`..`L04952`). Its result is not tested: the next instruction loads the quantity (`L04953`). What `L04792` writes through its output pointer on a miss is Unknown: its body (`L20321`) was not read here and no older claim reads it; a registry entry is a finding aid, not evidence.
+- The pushes at `L20322` (count form) and `L04959` (single form) read `[ebp-0x4b8]` as the `%s` argument of the name. A displacement sweep for `-0x4b8` over `R0509..L20319` finds exactly three instructions touching it, `L20320`, `L20322`, `L04959`. No store to the slot exists in the zone before the lookup. The sweep is for the exact displacement `-0x4b8`; a partial write at a neighbouring displacement or a block store is not covered. The zone is not the routine: `R0509` is 7,327 instructions and reaches past `L20319` (`ITEM-NAMEMISS-039`).
+- If the lookup leaves the slot unwritten on a miss, a code absent from the name map prints the slot's stale stack value in the line `"%s %s"` or `"%s %s (%s %d %s)"` with string 85. Whether the lookup leaves it unwritten is Unknown, and with it what the slot holds (a name pushed by an earlier pickup, a text pointer or garbage).
+- `ITEM-NAMEMISS-039` (Medium) reads the lookup sites differently: an element whose code is absent from the map is dropped from the inventory, not shown under a fallback name; whether an item code reaches this pickup line with a missing name is not decided here.
+
+**Confidence.** Medium for the first sentence of the row (the three sites and the absent store inside the zone). Unknown for the miss behaviour until `L20321` and `L04792` are read. Whether any shipped item code is missing from the map was not measured.
+
+**Unknown.** Settle with the original: pick up an item whose code is absent from `L04790` and read the posted line.
+
+**Amends.** `ITEM-PICKTEXT-145` (its Unknown on the missing code is narrowed: the slot is read without a test and the miss value is Unknown). **Extends.** `ITEM-NAMEMISS-039`.
+
+### ITEM-297
+
+Listings `w02-R0448.txt` and `w03-R0449.txt` of `evidence/n25/`. Older claims: `ITEM-PICKTEXT-145`, `ITEM-GROUNDMOVE-130`, `ANIM-113`.
+
+- `R0448` (the sack pickup, `ret 4`): when sack gold `[sack+0x3c]` is positive it calls `R0449(gold, 0)` (`L20323`..`L04966`). `R0449` adds the amount to `Player+0x38` and calls `R0623` with code `0x67`, the total and the flag (`L20324`..`L20325`); `R0623` stores the request at `L02444` and runs the driver pass `R0217` (registry entry).
+- Then, only after that call, it walks the Sack's items and stores `1` at each item's `+0x8` (`L04886`), drains the Sack's container into the pack through `R0450` (`L20326`..`L20327`), calls `R0451`, and calls `R0059(…, 0xa08000)` for the actor (`L20328`..`L12990`), the serializer that sends the pack record.
+- The pickup line is posted from the display record's bit `0x40` (`ITEM-PICKTEXT-145`), the gold line from the arm of `0x67`. The two flag-0 gold callers of `R0449` named by `ITEM-PICKTEXT-145` for this case are `L04966` (this routine) and `L04971` (after the `"Gold"` compare); the other three unnegated flag-0 sites (`L04973`, `L04974`, `L04975`) were not read.
+
+**Confidence.** High for the order of the sends in `R0448`. Medium for the client order: that the driver delivers records to the client queue in send order, and that the display pass posts lines in record order, are taken from `ANIM-113` and `ITEM-PICKTEXT-145`; `R0217` and `R0059` were not read here.
+
+**Unknown.** Settle with the original: pick up a sack with gold and two items and read the message line's order.
+
+**Amends.** `ITEM-PICKTEXT-145` (its Unknown on the order of the gold and item lines). **Extends.** `ITEM-GROUNDMOVE-130`, `ANIM-113`.
+
+### ITEM-298
+
+Older claims `ITEM-211`, `ITEM-152`, `TEXT-081`, `TEXT-129`, `TEXT-130`, `TEXT-131`; no new window.
+
+- The Weapon's description stream carries `(41, spell id)` followed by `(50, power)` (`ITEM-152`, `ITEM-211`); the formatter `R0964` builds a local Spell from the tag-41 byte, fills it at the tag-50 byte and appends damage `main[118]`, range `main[123]`, duration `main[124]` and one caption (`ITEM-211`, `TEXT-129`). Damage is gated by spell byte `+0xf`, the range is the Weapon's byte `+0x50` printed without a zero test, duration by a nonzero word (`TEXT-129`, `TEXT-131`).
+- The captions `main[182..187]` come from six accessors keyed by spell id: 24, 7, 28 for 182; 5, 16, 10, 22 for 183; 12, 17 for 184; 23 for 185; 14 for 186; 27 for 187 (`TEXT-081`, the item formatter calls six of the seven at `L11160`..`L11161`). Id 11 is in none.
+- The text of the rows (RU): `main[118]`, `main[123]`, `main[124]` and the Spells row 11 values were not read in this experiment; `TEXT-130` gives a positive damage base for id 11, and the duration word's state is Unknown.
+
+**Confidence.** Medium: composed from `ITEM-211` and `TEXT-129`; `TEXT-081` leaves unread what the item formatter shows for spell ids outside the book, so the absence of a caption for id 11 is an inference from the accessors' id sets, not a read of `L11160..L11161`. `TEXT-130` reports a positive damage base for id 11 in the selected Spells populations, so the damage line for id 11 depends on the filled byte `+0xf`; the duration word and the RU strings stay Unknown (`TEXT-HOVERTEXT-052`). The assumption that kind 41's operand is the spell id (`ITEM-211`) is theirs.
+
+**Unknown.** Settle with a read of Spells row 11 and the RU `main` rows 118, 123, 124, or the original's hover over a weapon with the effect.
+
+**Amends.** None. **Extends.** `ITEM-211`, `TEXT-081` (its Unknown on spell ids outside the book stays: inferred here, not read), `TEXT-129`, `TEXT-130`.
 
 ## An empty item in an item-cast order, charges-only potions and mana potions
 

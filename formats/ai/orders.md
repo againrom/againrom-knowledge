@@ -772,7 +772,8 @@ the group pass runs before `R0193`, whose actor slots run the executor and then 
 A spell-weapon release ignores the application's return and enters recovery on every path (`MAGIC-540`); a kind-8
 cast at a dead or removed target proceeds and a mana refusal retries until `ord+0x15` exceeds 2 with completion 1
 (`MAGIC-541`, Medium). The pursuit's picker B reads a moving victim's live centre with single-precision slope and
-chopping conversions (`MOVE-230`).
+chopping conversions (`MOVE-230`). The startup hook `L03697` requests 53-bit precision; later runtime requests
+(`FAME-027`) were not read, and the word in force at the slope store stays Unknown (`MISSION-107`, Medium / Unknown).
 
 A strike starts at progress 0 behind a gate that needs the facing byte equal to
 the direction to the target and the edge distance within reach; the action body
@@ -805,7 +806,7 @@ option leaves back into the same fields, and the mission consumer reconciles the
 are placed (`AI-549`).
 The refused-route and hit responses per command state are summarised in `AI-550`.
 
-The function inventory's call closure from the order machine's roots is a lower bound: it holds 179 functions to depth 3 and 264 to depth 6, and at depth 30 553 functions with 223 not cited and 9 doc-only; it omits code in the gaps between inventory functions (`AI-567`, Medium; `AI-568` is partially retracted, its reach inference narrowed by `AI-586`). Of the 54 not-cited and doc-only members to depth 6, read whole, none has an operand at ten actor displacements; stores through argument pointers, block copies and 16 unread callees are outside that search, and no order-record field was searched (`AI-569`). The group-pass candidate-list builder's own instructions store nothing at an actor, mover or order-record displacement (`AI-571`, as `AI-336`). `R0181` writes nothing on any construction path (`AI-CLASS-029`); `R0186` and `R0187` overwrite `ord+0x40` and `+0x44` in play (`AI-CLASS-030`, `AI-572`). `L14677` stores progress 2 on a cast path and has no reaching site in the scans (`AI-570`, Medium); the CRT utilities store no order word (`AI-573`). In the order-by-state table the step-callee, shared-mover-word, candidate-list and threshold-writer cells widen from U to R; no answer is reversed (`AI-574`, Medium).
+The function inventory's call closure from the order machine's roots is a lower bound: it holds 179 functions to depth 3 and 264 to depth 6, and at depth 30 553 functions with 223 not cited and 9 doc-only; it omits code in the gaps between inventory functions (`AI-567`, Medium; `AI-568` is partially retracted, its reach inference narrowed by `AI-586`). Of the 54 not-cited and doc-only members to depth 6, read whole, none has an operand at ten actor displacements; stores through argument pointers, block copies and 16 unread callees are outside that search, and no order-record field was searched (`AI-569`). The group-pass candidate-list builder's own instructions store nothing at an actor, mover or order-record displacement (`AI-571`, as `AI-336`). `R0181` writes nothing on any construction path (`AI-CLASS-029`); `R0186` and `R0187` overwrite `ord+0x40` and `+0x44` in play (`AI-CLASS-030`, `AI-572`). `L14677` stores progress 2 on a cast path and has no reaching site in the scans (`AI-570`, Medium); the CRT utilities store no order word (`AI-573`); the allocator behind them passes flags 0 to `HeapAlloc` and requests no zeroing; the contents are Unknown (`PARTY-055`, Medium). In the order-by-state table the step-callee, shared-mover-word, candidate-list and threshold-writer cells widen from U to R; no answer is reversed (`AI-574`, Medium).
 
 The 162 inventory gaps of `L15031..L14887` decode to 483 sweep segments (`AI-585`, High for that census), which a positional grouping (Medium) attaches to 182 entries, 160 of them tail-attributed to the preceding inventory function by the preregistration. 159 of the 182 have no incoming rel32 edge (fall-through and rel8 jumps from the preceding function not examined), none is reached from the 17 roots by direct edges, and 11 VA dwords that equal a segment start are unclassified (`AI-586`, Medium). The 51 with an operand at the ten actor displacements hold no store-form operand there in an operand search over linear-sweep listings with the base register untyped; 48 of the 51 are not read whole (`AI-587`, Medium). `R1352` and `L13333` are read whole (`AI-588`). The order-by-state table keeps its answers; the gap code's reach, move-setter, group-pass and shared-mover cells stay U (`AI-589`, `AI-574`, Medium).
 
@@ -885,6 +886,20 @@ The scroll setter `R0011` moves each member's parked Spell `actor+0x44` into `or
 A saved route list is consumed by the step routines of the dynamic list: the first node is popped only when the unit stands on its cell centre, and no distance test exists in those four routines (SAV-1577; Medium: the search driver and the route as a whole were not read for a far first cell).
 
 A Control Spirit raise from a corpse whose health maximum is 0 or 1 leaves the Ghost at health 0, with no test in the instructions read up to the jump to `L05879` (the arm's tail is unread, Medium; MAGIC-570). A weapon-borne area release is centred on a copy of the victim's Position record and faces from the caster's cell toward it; the wrapper's point bytes 0 and 0 reach only a null victim (MAGIC-571). The image requests 53-bit x87 precision at startup; the setter, three reloads of 0x27F, the merge helper, the chop pair and the `fninit` entry are read; four of the 20 merge-helper sites hold 64-bit with a restore site; 2 `fldenv`, 2 `frstor`, most other `fldcw` and 16 merge-helper sites are unread (Medium; MAGIC-572).
+
+The watchdog `R1290` calls the join walk `R0065` at `L13863` when `R0070` returns no record for the node, once per three firings that reach the branch after the countdown has reloaded (HERO-255). In the apply routine `R0003` the caster's `vt+0x68` call at `L02776` precedes the arm dispatch, so a refused Heal still reaches it when `[ebp-0x10]` and caster `+0x68` are both zero; the Heal arm calls no award (HERO-256, MAGIC-465).
+
+## Occupy, claim and sack notes (first game)
+
+A size-2 unit's placement tests its whole footprint in two planes and is refused only by a taken cell-record slot, which leaves the cells before the taken one filled (`MISSION-109`, `TERRAIN-315`, `SAV-CELLFAIL-583`, Medium for the composed case).
+
+The claim of the next cell is written in the first call that meets it, before the heading comparison (`MISSION-110`, High / Medium).
+
+A Sack is registered on its cell by a pointer at cell-record payload `+0x10`, not through the unit slots (`ITEM-295`, High / Medium).
+
+After a LOAD the first pursuit pass counts the static route list (`SAV-1590`, Medium).
+
+A joining Player's hero is placed through `R1145` at radius 0 and then at `max(5, trunc(sqrt(N) + 4))`, `N` read as the member count (`PARTY-056`, High / Medium).
 
 ## Load, list order and launcher facts
 

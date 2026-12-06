@@ -586,6 +586,16 @@ The group pass reads `ord+0x10` at member states 8 and 0x11, stands the member d
 
 A Control Spirit raise from a corpse whose health maximum is 0 or 1 leaves the Ghost at health 0, with no test in the instructions read up to the jump to `L05879` (the arm's tail is unread, Medium; MAGIC-570). A weapon-borne area release is centred on a copy of the victim's Position record and faces from the caster's cell toward it; the wrapper's point bytes 0 and 0 reach only a null victim (MAGIC-571).
 
+## Occupy, claim and sack notes (first game)
+
+A size-2 unit's placement tests its whole footprint in two planes and is refused only by a taken cell-record slot, which leaves the cells before the taken one filled (`MISSION-109`, `TERRAIN-315`, `SAV-CELLFAIL-583`, Medium for the composed case).
+
+The claim of the next cell is written in the first call that meets it, before the heading comparison (`MISSION-110`, High / Medium).
+
+A Sack is registered on its cell by a pointer at cell-record payload `+0x10`, not through the unit slots (`ITEM-295`, High / Medium).
+
+After a LOAD the first pursuit pass counts the static route list (`SAV-1590`, Medium).
+
 ## World list membership at load and at drop
 
 The second writer of the session override at `+0xb388` stores 0 with no jump between its zeroing and the store in the window `L19919..L19920`; the entry of `R0124` is unread. The two LOAD windows `L19925..L19926` and `L19927..L19928` contain no call of `R0033` or `R0826`; the callees of those windows are unread. The participant drop calls the remover `R1133` on the world list for each unit; the bodies `R0068` and `R0413` are unread. The removal of dead actors is unread (`AI-1176`, Medium).

@@ -3041,6 +3041,8 @@ The pre-create enter calls `R0320` with `[L06217]` at `L13558`. That is cursor s
 
 **Unknown.** Which routine sets `dice` on the detailed page. Searched: the committed detailed-page listings, where the `dice` slot `[L06731]` is read only by the paint compare at `L06734`; no image-wide census of `L06731` was run. Settled by that census.
 
+**Amended.** EXP-0684 (`TOWN-598`): an image-wide dword scan for `L06731` finds 3 references (creation, the paint compare, teardown) and none that applies the dice slot; the Unknown on the routine that sets `dice` is Medium negative there, as `MISSION-066` found for direct loads.
+
 ## World-map task flag and destination cross
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3734,6 +3736,28 @@ R1414's side-completion branch destroys and shifts out one child, decrements the
 **Confidence.** Medium for the composed expiry/presence result. Registry helpers, destructor L17496, list helpers and outside aliases are not closed. No global deletion-call census or runtime observation was made.
 
 **Unknown.** Removing a current record while holding the chapter's inn arrays unchanged; complete town LOAD continuation. Evidence: presence mission-loader, completion and registration listings, plus closure loader-boundary.
+
+## The dice cursor slot on the detailed page
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-598 | No instruction found applies cursor slot 25 (`dice`, `[L06731]`): the image has 3 absolute references to it (creation, the paint compare, the teardown) and the call at `L01217` applies slot 0 (`default`). | Medium | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+
+### TOWN-598
+
+Instrument: Capstone linear decode of the EN image and a dword scan of the image for the value `L06731` (pass N21); counts in `evidence/derived/b5-b14-counts.tsv`.
+
+- The paint. `R1310` (window `w R1310`, whole, 14 instructions) loads the current cursor `[L00619]`, loads `ecx = [L01211]` (slot 0, `default`) at `L20425`, compares `eax` with `[ecx+4]` (`L20534`, `je L20535`), loads `edx = [L06731]` at `L06734`, compares with `[edx+4]` (`L20536`, `je L20535`) and otherwise calls `R0320` at `L01217`. `ecx` is not written between `L20425` and the call, so the adapter, which takes its cursor object in `ecx` (`AI-CURSOR-172`), applies slot 0 (Medium: the register contract is not re-read here and `edx` holds the dice object at the call).
+- The references. A dword scan of the image for `L06731` finds 3 hits, all in `.text` (`evidence/n21/dwordrefs.tsv`): the load of the paint compare (dword at `L20537`), a store of a newly built object in the slot-creation routine (`mov [L06731], eax` at `L06732`, window `w L20538`) and the teardown that releases slots (`L06733`, `mov ecx,[L06731]`, window `w L20539`). The immediate-operand scan for `L06731` finds no hit.
+- Consequence. The one site `AI-CURSOR-175` classified as `dice` (`L01217`) is the call that applies `default`, paired with the nearest slot load before it (`L06734`, the compare). No instruction found loads the dice object to apply it.
+- Older claims. This census restates `MISSION-066` (EXP-0455: three references to `L06731`, the compare at `L06734`, the call with the default slot; the five set sites of `AI-CURSOR-175` with no static slot load are not excluded there either) and adds the dword scan and the listing of the two other references. The five set sites of `AI-CURSOR-175` are not covered here.
+- Not covered. Indirect forms: the slot table base `L01211` has 55 dword references (`evidence/n23/dwordrefs.tsv`) that were not classified, so a read of slot 25 as base plus 100 or through an index register is not excluded here; `AI-CURSOR-189` reports a byte scan of all sections with no scaled-index or data-pointer form for the slots it names, which was not re-read for slot 25.
+
+**Confidence.** High for the paint routine and the three absolute references. Medium for "no instruction applies slot 25": the indirect forms through the table base are not classified.
+
+**Unknown.** Whether any path makes the dice cursor current. The run that settles it: the EN original on the detailed generator page, a data breakpoint write on `[L00619]` while the pointer crosses every control, comparing the written object with `[L06731]`.
+
+**Amends.** `TOWN-523` (its Unknown on the routine that sets `dice`: none found) and `AI-CURSOR-175` (the `dice` count of 1 at `L01217`: that call applies `default`). `MISSION-066` and `AI-CURSOR-172` are cited, not amended.
 
 ## Tavern left panel destinations
 

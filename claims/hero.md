@@ -1143,7 +1143,7 @@ allocation section in `claims/registry.md` is authoritative.
 | HERO-214 | Connected, with `L17915` accepting, the client rewrites its file from a character packet (match Medium); `L12802` exports from six direct sites: join, reporter, teardown, actor tick, disconnect, `R2129`. | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 | HERO-215 | When a Player's primary hero is torn down, `R0208` adds 1 to `player+0x54`, calls `R0059` (unread), in network mode exports the character, and then sets health -50. | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 | HERO-240 | New Character (last row of the multiplayer character page, close code `0x445`) calls `R1553(0, 0, 0)`: flags 1, class bits from `-female`/`-mage`, name from `-name` or `Unnamed`, stats 25, skill index 1. | High / Medium | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
-| HERO-241 | A new network character is the 140-byte short form with flags 5: name at `+0xc`, class/sex bits at `+0x50`, Body, Reaction, Mind, Spirit at `+0x54..+0x60`, skill index `+0x64`, face `+0x68`; no read field holds a weapon. | High / Medium / Unknown | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
+| HERO-241 | A new network character is the 140-byte short form with flags 5: name at `+0xc`, class/sex bits at `+0x50`, Body, Reaction, Mind, Spirit at `+0x54..+0x60`, skill index `+0x64`, face `+0x68`; no read field holds a weapon. | High / Medium / Unknown | ● active (amended) | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
 | HERO-242 | Main frame `+0x3b8`, copied into file `+0x6c` and matched by the character list, has three `.text` stores: zero-register stores in the constructor and `R1664`, and client message 14's dword `+0xa`. | High / Medium | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
 | HERO-243 | On join `R0821` sends `0x48` when flags bit 0 is set or the phase `+0x6bc` is 2; otherwise `0xbe` with the stored payload when its count `+0x118` is nonzero, and no character message when the count is 0. | High | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
 | HERO-244 | A short form joins via `0x48` and `R0823`: class bits and face pick the template, stats stay unless over budget (then 25), the skill index gets 10 and its weapon on a hosted map (Medium); name via `Player+0x18`; no field sets money. | High / Medium | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
@@ -1360,6 +1360,8 @@ compared field by field with this table, settles them and the import value at `+
 
 **Amends.** `HERO-213`: the file holds the four stats and also the skill index, the face and
 `+0xa8`; for a new character it ends after row 8.
+
+**Amended.** By `PARTY-055`: the constructor `L20297` and the displacement census store nothing into the two spans, and the allocation requests no zeroing, so their values stay Unknown.
 
 ### HERO-242
 
@@ -1633,7 +1635,7 @@ changed nothing.
 |---|---|---|---|---|
 | HERO-187 | The unit shot R0603 and the cast producer R0620 take a hero's class only from the client drawable's 32-bit +0x20; the server keeps its own typeID at actor+0xe, which neither origin window reads. | High | ✔ promoted (branch candidate) | [EXP-0630](../experiments/EXP-0630-hero-class-read/) |
 | HERO-188 | On a CUnit drawable +0x20 is written at creation (L02143), by the hero-range force (L03169), by the 17 arms of R0551, by the virtual init L17134 and by the base copy L17135; the image-wide store census is unreduced. | High / Medium | ✔ promoted (branch candidate) | [EXP-0630](../experiments/EXP-0630-hero-class-read/) |
-| HERO-189 | A weapon put on, taken off or dropped by the item-move command sends an equipment message in that command; the class first changes when the client handles it, and a later producer reads it; whether one runs before that handling is Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0630](../experiments/EXP-0630-hero-class-read/) |
+| HERO-189 | A weapon put on, taken off or dropped by the item-move command sends an equipment message in that command; the class first changes when the client handles it, and a later producer reads it; whether one runs before that handling is Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate, amended) | [EXP-0630](../experiments/EXP-0630-hero-class-read/) |
 | HERO-190 | Outside action 6, an empty weapon slot derives `unarmed`: class 1, 2 with a shield, 23 for a mage without a shield; R0551 skips every store when the body name is unchanged, and a name no arm matches keeps the class held before. | High | ✔ promoted (branch candidate) | [EXP-0630](../experiments/EXP-0630-hero-class-read/) |
 | HERO-191 | A hero's drawable taking the stage 0→1 or 1→1 arm holds 1 or 24 (mage) while its action stays 6, whatever its items; after LOAD a hero dead at stage 1 does too, one at stage 2 to 4 gets no action 6 and derives from its body's slots. | High / Medium | ✔ promoted (branch candidate) | [EXP-0630](../experiments/EXP-0630-hero-class-read/) |
 
@@ -1729,6 +1731,8 @@ outside the 51 direct serializer call sites (`0x80` alone at `L03277`, `-1`, and
 register masks at `L03270`, `L03249` and the four in `R0674`). Settle the interval with
 the original: a bow-armed hero (archer class 14) ordered to shoot, a sword put on during the
 wind-up, recording the saved `Prj` start point against MAGIC-263's archer and sword deltas.
+
+**Amended.** By `MISSION-108`: on the local path the command, the actor walk, the flush and the client dequeue run in that order within one timer step (0 ticks); the socket path and whether a production reads the written fields stay Unknown.
 
 ### HERO-190
 
@@ -2150,6 +2154,46 @@ So a human gaining skill experience keeps its `+0x1c`; a kill reads the value of
 **Confidence.** Medium. The reader, `R0978`, the sink and the derive are read whole. Not read: the base object of the other 34 stores (a register-base `+0x1c` operand does not name its struct; 18 further functions hold them), the kind 1 arm of `R0843` beyond the table of `ITEM-EFFARM-146`, the bodies of the 7 other functions that call slot `0x54` (`R0932`, `R0184`, `R0656`, `R0883`, `R1038`, `R1035`, `R1627`; `R0931` and `R0976` are read in EXP-0651 listings and only call it after an item use or give), the sink's callees (`R1561`, `R1343`, `R0903`, `R0059`), the derive's callees (`R0874`, `R2109`, `R0840`, `R0839`, `R0903`), the construction and load paths that first set `+0x1c`, and any caller outside the zone (the sweep lists 3467 further hits for the same patterns, not classified here).
 
 **Unknown.** Settle with the original: a hero of known valuation gains skill experience, then another hero kills it; compare the killer's gain with half the valuation before and after the gain. Statically: windows of the 7 unread slot `0x54` callers and of the 18 unread functions with `+0x1c` stores.
+
+## Join walk retry and the singleton word +0x11c
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-255 | The join walk `R0065` is also called at `L13863` in the watchdog `R1290`, once per three firings; of 16 `0x11c` stores one is the singleton constructor's 0, the rest unclassified, and the SAV restore writes it by reference (Medium). | High / Medium / Unknown | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+
+### HERO-255
+
+Instrument: Capstone linear decode of the EN image, passes N21, N23 and N26; counts in `evidence/derived/b5-b14-counts.tsv`.
+
+- The routine. `R1290` was decoded whole (window `w R1290`, 138 instructions). It divides `[this]` by 5 (`idiv` at `L20432`) and returns unless the remainder is 0 (`test edx,edx; je` at `L20433`, `L20434`). It takes the first node of the list at `[L00380]` whose `+0x28` is 0 (`L20435`, `L20436`), calls `R0070` on `[node+0x20]+4` (`L20437`), and when that returns a record builds a new record tagged `0xab` at `+9` (`L06686`) and returns.
+- The call at `L13863`. When the lookup returns 0 (`L20438`, `je L20439`), `this+0x13c` is nonzero (`L20440`) and the node is non-null (`L20441`), the routine reads `[L08257]`, stores it minus 1 (`L20442..L20443`) and tests the value it read (`L20444`). Only when that value was 0 does it store 2 in `[L08257]` (`L20445`) and call `R0065(this, node)` at `L13863`, then `L03114` at `L03116`; otherwise `L20446` jumps to `L17987`, which calls `R0443`. Read values run 2, 1, 0 after the store, so the walk is called once per three firings that reach this branch after the countdown has reloaded to 2; the initial value of `[L08257]` and its other writers were not read. The routine is the watchdog: its callers and the surrounding session clock are in `SESS-LOSE-012`, `SESS-DEFEAT-065`, `MISSION-100`, `SAV-WHEADWATCH-524` and `AI-889`. The walk's three direct callers (`MOVE-114`: `L06675`, `L06590`, `L13863`) are therefore all classified: `L13863` is a retry of the placement when `R0070` returns no record for the node (`SESS-LOSE-012`: empty selected-character result).
+- Order against the binder. `MOVE-114` places the join command's send at `L03843`, after the session start `R0512` ran the spawner and the binder. The order against the binder is `MOVE-114`'s (High through the stepper, caller `R1576`).
+- The word `+0x11c` of the singleton `[L00285]`. The code zone holds 16 stores with displacement `0x11c` (`evidence/n21/dispstores.tsv`). One, `mov dword ptr [ecx+0x11c], 0` at `L08242`, lies in `R0967`, the singleton's constructor (`UNIT-GATE-012`); `ecx` is reloaded from a local at `L20447`, which was not traced. Eleven others are stores through a copy of `ecx` (the `this` of the call) made at entry, in routines of unidentified class (`evidence/n23/regdefs.tsv`: `L16617`, `L16618`, `L16619`, `L13722`, `L13721`, `L16623`, `L20448`, `L07486`, `L16624`, `L16625`, `L16626`); three (`L16620`, `L16621`, `L16622`) are in `R0893`, where `ebp` is written 110 times and was not resolved; one is a byte store to a stack slot (`L16627`). Four `lea` forms take its address (`evidence/n26/dispany.tsv`: `L20449`, `L20450`, `L20451`, `L20452`). The readers that bear on the spawner are `cmp dword ptr [edx+0x11c], 0` at `L08256` and the spawner gate at `L08254`. No instruction found stores a nonzero value into the singleton. `TRIG-DROPGATE-109` classes the 15 non-server stores from six-instruction windows and adds the SAV restore (`L13895`) as a second writer by reference to the constant `0x11c`, which a displacement search cannot see (Medium); that restore is not in this census.
+- The actors' words `+0x4b`, `+0x4c`, `+0x0e` after the binder. Not read in this experiment for a hired unit, an unnamed member or a join followed by LOAD. Published: the family constructor `R0185` sets `+0x0e = 0`, `+0x4b = 1`, `+0x4c = 0` (`UNIT-CTOR-004`), `Unit::Serialize` writes and reads the three (`TRIG-HEROBIND-077`).
+
+**Confidence.** High that `L13863` lies in `R1290` under the guards listed (the routine whole, each branch cited). The order against the binder is `MOVE-114`'s. Medium for the value 0 of `[[L00285]+0x11c]` in a campaign session: of 16 stores with displacement `0x11c` in the code zone one is the singleton constructor's 0 (`L08242`); eleven are stores through a copy of `ecx` in routines of unidentified class, three are in `R0893` with `ebp` unresolved and one is a stack byte; the SAV restore of `TRIG-DROPGATE-109` is a second writer by reference to the constant and is not in this census; the four `lea` targets and any block copy into the singleton were not followed, and the constructor's `ecx` is not traced.
+
+**Unknown.** The three words of a built actor for a hired unit, an unnamed member and a join followed by LOAD. The run that settles them: the EN original in a campaign mission with a hired unit and an unnamed member, reading `+0x4b`, `+0x4c` and `+0x0e` of each actor after the session start, then a join, SAVE and LOAD, and the same read.
+
+**Amends.** `MOVE-114` and `TRIG-MAPORD-105`: adds the exact guards of `L13863` in the watchdog `R1290`: lookup result 0 at `L20453`, `this+0x13c` nonzero, node non-null, then the countdown `[L08257]`.
+
+## Experience award before the Heal refusal
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-256 | In `R0003` the caster's `vt+0x68` call (`L02776`) precedes the arm dispatch, so a refused Heal still reaches it when `[ebp-0x10]` and caster `+0x68` are both zero (`MAGIC-465`; `[ebp-0x10]` not read); the Heal arm calls no award. | High / Medium | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+
+### HERO-256
+
+Instrument: Capstone linear decode of the EN image, passes N26, N27 and N28.
+
+- The prelude call. In window `w R0003` (`R0003..L20454`, 206 instructions from the entry) the sequence `L05223 cmp [ebp-0x10],0` / `jne L20455`, `L05224 cmp [eax+0x68],0` / `jne L20455` (`eax = [ebp+8]`, the caster) guards a call through the caster's vtable slot `+0x68`: it pushes `byte [spell+8]` (`L20456`, `spell = [ebp-0x158]`) and the target `[ebp+0xc]` (`L17704`) and calls `[edx+0x68]` at `L02776`. This precedes the indirect jump through `L05081` at `L19086` that selects the per-spell arm, so every spell reaching the prelude passes it before any arm's tests. `MAGIC-ITEMTRAIN-116` names this call the half-mana award and says an item context (`actor+0x68 != 0`) skips it; the guard at `L05224` is that test. `MAGIC-465` reads the same prelude call and guards (the book-cast training call, `MAGIC-TRAIN-018`).
+- The Heal arm. Window `w L20457` (`L20457..L17370`) is the Heal arm from `L20457`; its entry `L17705` and the jump table `L05081` are not in a window, so the link from the prelude to the arm is `MAGIC-450` and `MAGIC-465`'s (Medium). The arm tests the diplomacy byte (`L17883 je L17370`, low bit 1 of the diplomacy byte, `MAGIC-465`), health at or below -10 (`L17369..L18641`, `movsx` word `+0x94`, `cmp -0xa`, `jle L17884`) and a zero word `+0x98` (`L05221..L03246`), and a refused target jumps to `L05879`; an accepted one computes the amount (`R1715`), stores it through `R0671`, sends the projection `R0059` (`L03249`) and also jumps to `L05879`. No call through `vt+0x64` or `vt+0x68` and no award routine lies between `L20457` and `L17370`. `L05879` is the routine's epilogue (`ret 0x10`, window `w L05879`).
+- Answer. Experience is awarded, when the guard at `L05223`/`L05224` passes, before the Heal arm's refusal test and independently of it; it is not awarded by the arm after the refusal. The body of `vt+0x68` is `MAGIC-TRAIN-018`'s: `R1053` on the hero vtables, a stub on the plain actor vtable. The local `[ebp-0x10]` tested at `L05223` was not traced.
+
+**Confidence.** High for the order of the prelude call and the dispatch jump in one window and for the arm's body from `L20457` to its exit. Medium for the link from the prelude to the arm (`MAGIC-450`, `MAGIC-465`) and for the local `[ebp-0x10]`: the call is reached when `[ebp-0x10]` and caster `+0x68` are both zero.
+
+**Unknown.** The value of `[ebp-0x10]` on a Heal cast. The run that settles it: the EN original, Heal cast on a target at -10 or below, comparing the caster's school experience before and after.
 
 ## Experience total and maxima
 
