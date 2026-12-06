@@ -306,3 +306,7 @@ R2-ENGINE-1271
 When a client uploads a character file (message 0xbe) for a Player without a hero, the EN server
 copies the file's section B into Player +0x44 and sends 0xba, which rewrites the client copy.
 — R2-ENGINE-1711, R2-SESSION-512
+
+## Placement defence and absorption (additions)
+
+A placed creature's defence `+0xbe` and absorption `+0xc0` at placement come from its Units row; the EN builder reads no map record word for either field (the record replaces only the health pair `0x24`/`0x26`, R2-ENGINE-2153; words `0x0a` and `0x20` have no reader found, R2-ENGINE-2501, R2-ENGINE-1801; Medium). The EN stat reader stores each through the word cursor reader, which skips the store only when the row dword is -1 and otherwise keeps its low word, so a row value of 0 is stored. The Units-arm difficulty branch (Session `+0xd8` not 1 or 2, Session `+0x74` 0) then adds 50 to the defence word in 16 bits with no clamp and writes no absorption. High for the EN listings, Medium for later writers before play (later writers of `+0xbe` and `+0xc0` are the protection fold, R2-ENGINE-2234, equip, R2-ENGINE-2719 and R2-ENGINE-405, the Human recompute, R2-ENGINE-321, and action 34, R2-ENGINE-1450 and R2-ENGINE-2212); the value that stands when the row holds -1 is Unknown (R2-ENGINE-2917).
