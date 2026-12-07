@@ -96,6 +96,8 @@ can each reach `vt+0x64`. On the fighter route those spell-side events run befor
 test. That later test rereads post-spell health and refuses at `-10` or below, so the physical blow
 does not necessarily add its own award. Their cadence follows affected targets and ticks.
 
+A repeated kill pays what the first paid until the cap binds: the four bodies read (award, two sinks, cap) read no kill list, and earlier kills act through the level the cap reads (Medium: `XPvalue` and Mind were not shown constant, `HERO-209`, `HERO-216`). The per-type tally that does exist, the Player Diary at `Player+0x40`, is written after the award, saved with the Player, kept across single-player mission entry and read by the tally notice, the join send and `#modify +knowledge` in the claims cited (`SAV-845`, `UNIT-148`, `MENU-114`); no census of readers of `Player+0x40` was made (Medium). The actor Diary at `actor+0x1e4` (`SAV-982`, `SAV-983`) is another object and is not covered (`HERO-265`, High / Medium).
+
 The damage feed first requires a victim owner with `+0x28 != 0`; kill has no `+0x28` test. Both
 require a victim owner and refuse when owner `+0x5c` and multiplayer are both nonzero. Poison ticks
 reject only a zero signed amount and retain a recorded caster at health zero, clearing it only below

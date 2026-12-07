@@ -6062,6 +6062,101 @@ experience after one book cast against half the table `Mana Cost`) still observe
 **Amends.** None. **Extends.** `MAGIC-574` (second read of both getter bodies), `MAGIC-501` (its Medium on the unread
 body of `R0476`).
 
+## Cell capacity and the occupants an area effect reaches (EXP-0686)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-616 | A cell holds one ground actor (slot `+4`), one flier (`+8`), one structure (`+0xc`) and one sack; a cloud reaches slot `+4` only, while the staged and blast area loops pass slots `+4`, `+8` and `+0xc` of each cell in that order. | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+
+### MAGIC-616
+
+Composed from published bodies and the committed EXP-0656 listings `evidence/nav3/listings/h-R0629.txt`,
+`h-R0639.txt` and `h-R0630.txt`; no new window.
+
+- Capacity. The cell record has one slot per occupant kind: `+4` an actor of movement domain 1 or 2, `+8` an actor of
+  domain 3, `+0xc` a structure, `+0x10` a sack, and six area-layer slots `+0x14..+0x28`, one per spell layer. Each
+  actor slot holds at most one actor: the occupy routine returns without a store when the slot is taken
+  (`TERR-CELLREC-146`). So two ground actors never share a cell record; a ground actor and a flier can. An actor whose
+  footprint covers n×n cells is entered in every covered cell (`AI-697`).
+- The cloud loop. The per-tick entry `R0629` runs the cloud body itself: for each covered cell with a nonzero
+  spell-layer query it reads slot `+4` through `R0035` and calls the tail `R0267` (`L05435`, `L05403`);
+  no other slot is read (`MAGIC-CLOUDVISIT-156`, `MAGIC-442`). A flier or structure in a cloud cell is not reached.
+- The staged and blast loops. The same entry calls `R0639` and `R0630` (`L05351`, `L03079`). In each, per
+  covered cell, three calls follow with no branch between them: `R1071` (slot `+4`) then the tail
+  (`L05436`, `L05404`; `L05439`, `L05407`), `R1072` (slot `+8`) then the tail (`L05437`, `L05405`;
+  `L05440`, `L05408`), `R1073` (slot `+0xc`) then the tail (`L05438`, `L05406`; `L05441`, `L05409`)
+  (`AI-867` for the slot each accessor returns). The tail exits for a null occupant (`MAGIC-442`). In the staged loop
+  the three calls sit behind one cell test (`L20751`, `je L20752` at `L20753`); in the blast loop behind the
+  bound compare (`jg L20754` at `L20206`).
+- Which spells. Fire Ball is a blast over `-size..+size`, 3×3 at its size 1 (`MAGIC-246`); the staged arm serves
+  spells 4, 9 and 21 (`ANIM-148`); Fire Wall and Poison Cloud pulse as clouds (`MAGIC-CLOUDVISIT-156`).
+- No tick routine reads the diplomacy table, so every occupant reached is applied to, the caster's side included
+  (`MAGIC-AREATARGET-043`).
+
+**Confidence.** High for the slot rule, the three calls per cell and their order, and the cloud's single slot
+(instructions in the committed listings and the cited claims). Medium for the slot meanings named by kind
+(`TERR-CELLREC-146` is Medium on the sack name) and for what the tail does to a structure, which this claim does not
+read.
+
+**Unknown.** The run that settles the flier case: in the original, a Fire Ball (blast) and a Poison Cloud (cloud) on a
+cell where a ground unit stands under a Bat_Sonic; compare the health of both after one blast and after one pulse.
+
+## A spell weapon ordered against a Building (EXP-0686)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-617 | A mage with a weapon Spell is not refused an attack on a Building; the strike is a weapon cast; Fire Arrow or Lightning takes max(B+r-5, 0) hit points; 11 of the 22 Humans-table Fire Arrow cells can deal 0 (Generator: 4 more, 2 with 0). | Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+
+### MAGIC-617
+
+Composed from published bodies and the committed EXP-0664 listings `q3-pointeffect-tick.txt` and
+`q3-directdamage.txt`; no new window. Per-cell figures in `evidence/derived/d11-building-damage.tsv`, generated from
+the committed EXP-0597 tables `en/spell-weapon-cells.tsv`, `ru/spell-weapon-cells.tsv` and the EXP-0535 table
+`en-spells.tsv`.
+
+- Accepted. A received attack order resolves a Building id through the structure list and the attack setter
+  `R0006` stores state 3 with the Building as target (`UNIT-STRUCTORDER-062`). Its guard refuses a member only when
+  the scorer returns `0xffffff`, which only matrix byte 0 yields; for a member whose reach is above 1 the byte is row 0,
+  which has no zero (`AI-1161`, `AI-COST-071`). Shipped mage staffs give reach 5 or 4 (`MAGIC-411`), and the Building
+  vtable's `vt+0x20` returns 0, so the scorer reads no field past the Building (`UNIT-STRUCTREACH-063`).
+- Reach and start. The mage stops at its weapon reach by the edge distance, with the Building measured as a one-cell
+  token at its position record (`MAGIC-409`, `UNIT-STRUCTREACH-063`, `AI-445`). Tick phase 0 turns action 3 into the
+  cast for a worn weapon with a Spell and the mage bit and tests no target class; the admission charges no mana for a
+  weapon cast (`MAGIC-516`).
+- Release. The wrapper `R0002` calls `R0003` for every id but 14 (`MAGIC-516`). Fire Arrow (id 1) and Lightning
+  (id 13) reach the PointEffect (`MAGIC-531`). Its tick calls the target's `vt+0x34` when `vt+0x2c` is false
+  (`L18632`) and, when that is true, the DirectDamage child's `vt+0x3c` with the target (`L05868`), then stores 1
+  into the effect's own byte `+0x40` (`L16491`) and returns; that arm stores nothing into the target (EXP-0664
+  listing). For the Building vtable `vt+0x2c` is false and `vt+0x34` true (`UNIT-STRUCTREACH-063`, `MAGIC-528`).
+- Damage. The child `R0564` takes the same `vt+0x34` arm (`L20755`) and calls `R0653(Building, child+0x48,
+  caster)` (`L20756..L08898`), then subtracts the result from the Building word `+0x42` (`L20757..L20758`). The
+  child block's bytes `+0x13` and `+0x14` (`child+0x5b`, `child+0x5c`) are the base B and spread S that the damage
+  setters store (`MAGIC-301`). The Building rule returns `max(B + r - 5, 0)` with r drawn from 0..S, and 0 for S = 0 or
+  a zero maximum (`UNIT-STRUCTDAMAGE-064`). B and S are the Spells pair scaled by `f = power/30 + 1` and truncated
+  (`MAGIC-481`); the weapon Spell's power is its `castSpell` Effect value (`MAGIC-486`).
+- Shipped cells, EN = RU (d11, the 46 Humans cells with the mage bit). Fire Arrow: 22 cells of the Humans table with
+  the mage bit (the Generator table holds 4 more Fire Arrow cells, 2 of them with minimum 0; 13 of 26 over both
+  tables). Of the 22 Humans cells, the 11 with power at most
+  10 have B at most 5, so a cast can take 0 (at power 1, B 4 and S 4, 2 of the 5 draws give 0); the others always
+  take at least 1. Lightning 14 cells: 1 (power 5) can take 0. Prismatic Spray (8 cells) skips `R0003` and takes the
+  arm of `MAGIC-529`, which stores through `[primary+0x158]` past the 0x6c-byte Building; Stone Curse (2 cells) takes
+  the arm of `MAGIC-530`, which also writes past it. Their effect on the Building is not read.
+
+**Extends.** `MAGIC-516`, `MAGIC-531` (the shipped damage per cell), `UNIT-STRUCTORDER-062` (the guard cannot refuse a
+reach-above-1 member).
+
+**Amends.** `MAGIC-531`: its unread clause on the PointEffect tail for a `vt+0x34` target (read: the arm stores only
+the effect's own byte `+0x40`).
+
+**Confidence.** Medium. Each link is a High or High / Medium read, but the chain is composed: the client's hover and
+cursor for an attack on a Building are not read, the payload build of `R0003` is read to its cap (`MAGIC-516`),
+the R draw is `MAGIC-301`'s, and the weapon power as the Effect value is
+`MAGIC-486`'s reading.
+
+**Unknown.** The run that settles it: in the original, a hero with a Wood Staff (Fire Arrow, power 5) attacks a
+Building; record whether the client offers the attack cursor on it, the Building's hit-point word before and after
+ten casts, and the hero's mana word.
+
 ## EXP-0680 Q8 claims
 
 Evidence is a static read of the EN `rom.exe` (the RU image has the same SHA-256, `evidence/images.tsv`) in the windows of EXP-0680 passes N11 and N20 (`evidence/n11`, `evidence/n20`), with published bodies cited at their grades.

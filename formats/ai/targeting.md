@@ -140,7 +140,9 @@ partially retracted, the four Light and Darkness apply and remove stores (`MAGIC
 `L17538` in `R0840` (`HERO-MOD-016`) and `L17539` in `R0843`. A
 `disp:a5` sweep sees two of the six; the seven `+0xa5` byte reads it lists include the stamp
 seed (`MAGIC-444`). A Humanoid derive keeps Darkness's reduction through `+0xe4`
-(`MAGIC-445`). The Darkness tail that stores the caster has no comparison of caster and unit (`AI-829`). The three area loops pass their own area object, which carries the caster in `+0x3c` when the caster's own `+0x3c` is nonzero at the cast (`AI-867`; Medium for later stages). When the tail reaches the caster as a unit (Medium), the struck hook then replaces the caster's remembered cell with its own cell and count 0, which adds no candidate (`AI-984`). The standing scan's remembered cell adds one cell for 21 stamps and never widens `actor+0x12c` (`AI-983`).
+(`MAGIC-445`). The same fold adds modifier `+0xe0` to maximum mana in that derive (`HERO-264`). The Darkness tail that stores the caster has no comparison of caster and unit (`AI-829`). The three area loops pass their own area object, which carries the caster in `+0x3c` when the caster's own `+0x3c` is nonzero at the cast (`AI-867`; Medium for later stages). When the tail reaches the caster as a unit (Medium), the struck hook then replaces the caster's remembered cell with its own cell and count 0, which adds no candidate (`AI-984`). The standing scan's remembered cell adds one cell for 21 stamps and never widens `actor+0x12c` (`AI-983`).
+
+A cell holds one ground actor, one flier, one structure and one sack; a cloud reaches only the ground actor, while the staged and blast area loops pass the ground actor, the flier and the structure of each covered cell (MAGIC-616).
 
 **Light and Darkness shrink the stamp.** Light lowers a reached plain Unit's sight, and Darkness a
 reached Humanoid's or Human's, by p/30 + 1 whole cells, so the stamp's seed and the candidate set
@@ -246,6 +248,8 @@ to see whether a route to its chosen candidate exists or whether that candidate'
 by another mover; that information exists in the per-actor layer's `mover+0x98` flag above, which
 the group arms never consult.
 
+In the routines `R0110`, `R0177`, `R0225`, `R0252` and the order-5 count readers (as read in `AI-GROUPSEE-068`, `AI-SCORE-069`, `AI-COST-071`, `AI-REACH-072`; their callees are named in those cards and not read here), the group target choice reads no spell range and no mana: the candidate list is the sight list of the whole group (the members' sight and, for a non-human member with a remembered attacker, that cell), and each member's cost compares the cell distance with its weapon reach byte, a caster's staff reach included; a book spell's distance enters only at the member's engage (AI-1220).
+
 ## Heal-list membership and a missed blow
 
 The block builder the computer's Heal routine uses appends occupants centre cell first with no identity test (High), so its candidate list can hold the caster (Medium); at full health the caster is never the pick. — AI-800
@@ -292,7 +296,11 @@ Under explicit Retreat a refused flee walk keeps state `0x16` and falls back to 
 
 A mage's weapon cast at a Building takes no mana and is applied through `R0003` except for spell id 14 (MAGIC-516, Medium). Ids 1 and 13 reach the Building rule (MAGIC-528, MAGIC-531); ids 14 and 20 load or write past a Building from the allocation at `L19151` (0x6c bytes) (MAGIC-529, MAGIC-530, Medium). The load's archive creators call no cast-time effect constructor; each has one caller, inside `R0003` (SAV-1459). A point-spell kill credited after the PointEffect tail pays the killing spell's own Sphere (MAGIC-517, Medium).
 
+An attack order on a Building by a mage whose weapon carries a Spell is not refused by the guard: reach above 1 reads matrix row 0, which has no zero, and the Building's `vt+0x20` is 0. Fire Arrow and Lightning then take max(B+r-5, 0) hit points with r drawn from 0..S; 11 of the 22 Fire Arrow cells of the Humans table with the mage bit can take 0 (the Generator table holds 4 more, 2 with minimum 0) (Medium, `MAGIC-617`).
+
 The group pass runs once per 16 counter values against one executor pass per actor tick (AI-1092, Medium); the executor tail also re-acquires a target (AI-645; AI-649 is superseded and read here only for the tail route; a group pass between two refused row 5 passes can rewrite the order the next pass reads, AI-1091, Medium); a computer caster's selector re-entered through `R0393` leaves kind 5 with an inner pick's target and Spell fields kept (AI-1094, Medium).
+
+A pickup order selects no target by distance: the sack is looked up at the clicked cell, and the one hero the arm sets walks there from wherever it stands (AI-1223).
 
 An attack order's victim is engaged by `R0009` from the order 0 arm. For a human participant's member, a mage with reach below 2 goes to the acquisition `R0022`, which may replace the victim; a member with a kept cast slot goes to `R0209`; any other member stores pending 5 with the victim (AI-1111). A member refused a route with a hostile in reach strikes after a group-pass pick when latched, or on its next refusal through `R0004` when cycling (AI-1112). Under orders 3 and 5 a human participant's member with no group-assigned target heals itself or the first damaged ally in list order (AI-1113). A victim killed at health -10 or less keeps owner `+0x14` until the reap, so the strike's owner tests still pass on it, and its attackers' executor passes keep acting on it until the next AI slot (AI-1114).
 

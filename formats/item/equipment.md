@@ -362,3 +362,5 @@ body ends by clearing `+74` as a dword. Command22 supplies the current slot
 pointer, so an empty ordinary weapon source passes null. Ordinary reach of
 a nonnull mismatched-slot argument remains Unknown. The opposite-hand
 guards belong to attach/eviction methods. — ITEM-162, SAV-EQUIPORDER-552
+
+Weapons column `2 handed` (definition parameter 14) equal to 2 makes the shield and the weapon exclusive: equipping either moves the other to the pack, and neither is refused (Medium: the doll's tests and a full pack are not excluded; `ITEM-248`, `ITEM-CONT-004`). Two Handed Sword, War Hammer, Staff, Shaman Staff, Two Handed Axe, Short Bow, Long Bow and Crossbow carry it; Sonic Beam, Flame Thrower and Boulder Thrower do not. — ITEM-309

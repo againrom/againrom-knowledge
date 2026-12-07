@@ -36,6 +36,8 @@ are withdrawn; its top-level order stands. — SAV-FRAME-021, SAV-CODEC-022,
 SAV-DOC-053, SAV-FULLREAD-252, SAV-ARCHREL-253, SAV-PTRMAP-035,
 SAV-HUMRESUME-460
 
+A frontend SAVE (mode 2) onto an existing name writes the file in place: the document writer opens it with create, write and exclusive flags, which empty it (MFC's documented behaviour, Medium: the library bodies were not read), writes the 16-byte header and the block, patches offset 4 and closes; the frontend driver then reopens the same name read-write without create, seeks to the end, appends the 0x100-byte label, the state store and the campaign record, and closes. No temporary name, copy, delete, rename or flush appears in the windows read and the census of rel32 calls to seven library routines (the span `L20789..L20790` of the driver is unread, no census of indirect calls through import slots was made, and the caller `L08402` of the document writer is not read), so a stop after the first open leaves an empty or partial file. — SAV-1628
+
 ## Required relations
 
 Preserve actor Diary arrays independently and retain the intended archive

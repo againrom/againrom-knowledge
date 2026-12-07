@@ -2346,6 +2346,112 @@ compare the row with the saved `+0x90` divided by 10.
 
 **Extends.** `HERO-254` (answers its Unknown on the sender's field), `HERO-104`, `ANIM-129`.
 
+## Maximum mana and the events that recompute it (EXP-0686)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-264 | A Human's maximum mana `+0x9c` is computed by the derive `R0280`: Spirit×2, plus log1.1(XP total/5000+1)×1 or ×2 by class bit, times (1.1^Spirit/100+1), each step truncated, plus modifier `+0xe0`. | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+
+### HERO-264
+
+Composed from published bodies; no new window.
+
+- Routine. `R0280` is slot `+0x50` of the two Human vtables and has no direct call (`HERO-ORDER-014`, `HERO-251`,
+  `HERO-HP-072`). A plain Unit's slot `+0x50` is `R0836`, which derives nothing (`UNIT-DERIVE-003`).
+- Inputs, in the order the routine uses them:
+  1. Spirit, capped first at `min(Spirit, 50 + (int8) modifier byte)` (`HERO-CAP-015`, `HERO-ORDER-014`).
+  2. The gate. The stored word `+0x9c` is tested before the arm overwrites it; when it is 0 the arm is skipped and
+     current mana `+0x9a` is set to 0 (`L03904`) (`HERO-MP-006`, `HERO-HP-071`). On a fresh actor that word is the
+     streamed `Data.bin` `ManaMax` column (`HERO-HP-071`); on a later derive it is the maximum the previous derive
+     left (inference: the same field is loaded before it is stored).
+  3. `m = (word)(Spirit × 2)`, the same for both classes (`HERO-MP-006`).
+  4. `m = (word)ftol(m + log1.1(XP/5000 + 1) × k)`. `XP` is the dword total `actor+0x130`, the sum of all six slot
+     experiences with General included; no skill level and no single slot enters (`HERO-230`, `HERO-GENERAL-091`,
+     `HERO-XP-077`). `k` is 1 when class bit `actor+0x4c & 4` is clear and 2 when it is set (`HERO-MP-006`); on the
+     Humans constructor path the bit is set exactly when the `ManaMax` column is positive (`HERO-HP-072`).
+  5. `m = (word)ftol(m × (1.1^Spirit / 100 + 1))`, stored at `+0x9c` (`HERO-MP-006`).
+  6. Later in the same routine the fold `R0840` (called at `L03969`) adds modifier word `+0xe0` to `+0x9c`
+     (`HERO-MOD-016`, `HERO-ORDER-014`); effect key 10 (manaMax) writes `+0xe0`, for a mage only (`ITEM-EFFKEY-147`).
+  7. Then current mana `+0x9a` is clamped to the maximum (`L03970`, `HERO-ORDER-014`) and the AI reserve `+0xa0` is
+     `maximum × Player+0x58 / 100` (`L03906..L03907`, `HERO-MP-006`).
+- Rounding. Each step goes through the float-to-integer call and a 16-bit store, so the truncations compound
+  (`HERO-HP-005` for the shared idiom, `HERO-MP-006`).
+- Events that run the derive, as the cited claims read them:
+  - creation: `R0656` at `L04444`, and the map spawner again at `L04446` after its stat overrides
+    (`HERO-HP-072`); the `#modify` setter `R1562` at `L08131` (`HERO-MODDK-161`, `ITEM-EFFKEY-147`);
+  - mission start and LOAD resume: command `0x46` subtype 3 calls slot `+0x50` of every actor in the player's list at
+    `L08636` (`MOVE-142`, `MAGIC-420`);
+  - a skill level rise: `R0810` (slot `+0x5c`) calls the derive at `L04468` only when a level rises; an award that
+    raises no level does not derive (`HERO-SKILLUP-073`). The total `+0x130` grows with every award
+    (`HERO-XP-077`), so maximum mana follows the total only at the next derive;
+  - a bought level (command `0x3d`): `R0838` derives at its end (`HERO-SKILLBUY-076`);
+  - Weapon equip and removal call slot `+0x50` directly; Armor and Shield equip and removal, and a load change, reach
+    it through `R0451` when the load quotient changes, and through the effect walkers (`HERO-251`, `MOVE-142`);
+  - an effect arm's tail in `R0843` (`ITEM-EFFARM-146`);
+  - a revive: `R0672`, reached when health crosses back above 0, calls slot `+0x50` at `L14422`
+    (`HERO-REVIVE-068`, `MOVE-142`).
+- Completeness. The `CALL [reg+0x50]` census of `HERO-251` has 50 sites in 41 owners. The sites above are the ones the
+  cited claims attribute to a Human receiver. The sites in owners `R2129..L03852` and in the item-list routines
+  `R1743..L20714` are not attributed here. `MOVE-142` counts `L14423` and `L14424` in `R0930` among the
+  derive calls on the death arm; their receiver is not read in this experiment.
+- Other writers of `+0x9c` (`SAV-1380`): the init `R0160`, `L17042` (caller unidentified), the fold `R0840`
+  through its second caller `R0184`, and the LOAD copy; no other writer is excluded (Medium).
+
+**Extends.** `SAV-1380` (the writers of `+0x9c`; this card gives the derive's formula and events).
+
+**Confidence.** High for the routine, the inputs, their order and the rounding, at the grades of the cited claims
+(`HERO-230` is Medium on writers of `+0x130` between a LOAD and a derive). Medium for the event list as a complete
+list: 47 of the 50 census sites were not attributed to a receiver class by a listing.
+
+**Unknown.** The run that settles the lag and the event list: in the original, a mage hero kills enough to gain
+experience without a level rise; read maximum mana before and after (expected unchanged); then equip and remove a
+Weapon and read it again (expected the formula on the new total `+0x130`).
+
+## Repeated kills and the experience award (EXP-0686)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-265 | A kill's experience reads no list of earlier kills in the four bodies read; they act through the killer's level in the cap (Medium). The Player Diary tally is written after the award and saved; its readers are the cited claims (Medium). | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+
+### HERO-265
+
+Composed from published bodies; no new window.
+
+- The award. The kill award `R1054` pays `ftol(XPvalue × 0.5)` from the victim's `+0x1c`; the sink `R0810`
+  scales it by `Mind/30.0 + 0.25` and truncates; the cap `R2313` bounds it by `S(L+1) - S(L)` for the killer's
+  current level L, divided by 5 when `[L00285]+0xc` is nonzero (`HERO-209`). None of the four bodies (award, two
+  sinks, cap) reads the Player kill counters `+0x48`, `+0x4c` or the Diary (`HERO-209`).
+- The rule. The same victim pays the same amount the first and the hundredth time, until the cap binds; earlier kills
+  change the result only by having raised the killer's experience and so its level L (`HERO-209`). A victim's
+  `XPvalue` comes from its own row and, for a hero, from its experience slots 1..5 (`HERO-GENERAL-091`), not from the
+  killer's history.
+- The list that exists. After the award the death processor `R0427` adds 1 to the killer Player's `+0x4c` (victim
+  type 0x21..0x3f) or `+0x48` (other types) and calls the Diary tally `R1484` (`HERO-209`). The tally raises the
+  victim row's dword to at most 17 and lowers its word toward zero (`SAV-842`); on a change of the count's half it
+  sends opcode 186, whose words set the client's per-type knowledge level for the unit panel (`SAV-845`, `SAV-996`).
+  The Diary is read by the tally notice, the join send and `#modify +knowledge` in the claims cited (`SAV-845`,
+  `UNIT-148`, `MENU-114`); no census of readers of `Player+0x40` was made (Medium). The nibble `min(kills>>1, 7)` for
+  hero-typed kills is the older read of the same consumer (`UNIT-147`).
+- Another object. The actor Diary at `actor+0x1e4` (`SAV-982`, `SAV-983`) is a different Diary; it is not covered by
+  this card.
+- SAV record and field. The Diary is `Player+0x40`, written by the third tail call of `Player::Serialize`
+  (`SAV-PLDIARY-054`): a dword array of kill counts per Units and Humans row (119 entries, capped at 17), a word array
+  of remainders and a trailing reference that LOAD remaps (`SAV-1172`, `SAV-847`, `SAV-DIARY-042`). So it is kept
+  across SAVE and LOAD.
+- Mission change. Single-player mission entry reuses the campaign participant Player and the cull keeps it and its
+  Diary; a new campaign builds a fresh Player with a zero Diary (`UNIT-148`).
+
+**Extends.** `HERO-209` (the Diary's persistence and its readers are added), `UNIT-148`, `UNIT-147`.
+
+**Confidence.** High for the award, sink and cap bodies and for the Diary's place in `Player::Serialize`. Medium that
+no other routine adjusts the paid amount by kill history: the population is the four bodies of `HERO-209`, not a
+census of experience writers. Medium that the paid amount depends on earlier kills only through the level: `XPvalue`
+(`+0x1c`, no census of writes; `HERO-216`) and Mind were not shown constant (`HERO-209`). Medium for the carry across mission entry (`UNIT-148`: not every entry path traced) and
+for the save of `+0x48` and `+0x4c`, which is not read here.
+
+**Unknown.** The run that settles it: in the original, a hero with fixed Mind kills ten units of one type in a row;
+record the experience after each kill; save, load and kill one more; then enter the next mission and kill one more.
+
 ## The relation an experience award reads
 
 | ID | Claim | Confidence | Status | Evidence |

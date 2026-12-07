@@ -61,6 +61,8 @@ pending order) instead of the other-member branch, so that member acquires in pl
 engages the named unit. Every shipped `Victim` reference is a Humans unit in movement domain 1,
 so no shipped node reaches it.
 
+In the routines `R0110`, `R0177`, `R0225`, `R0252` and the order-5 count readers (as read in `AI-GROUPSEE-068`, `AI-SCORE-069`, `AI-COST-071`, `AI-REACH-072`; their callees are named in those cards and not read here), the group target choice reads no spell range and no mana: the candidate list is the sight list of the whole group (the members' sight and, for a non-human member with a remembered attacker, that cell), and each member's cost compares the cell distance with its weapon reach byte, a caster's staff reach included; a book spell's distance enters only at the member's engage (AI-1220).
+
 Subcommand 11 is the defend form already specified by `AI-DEFEND-111` and
 `AI-FOLLOWSET-116`: the named member acquires, every other member stores it at `ord+0x10` and
 defends it at the authored range. Subcommand 15 is the related follow form, which keeps the range but omits defending on the
@@ -110,7 +112,8 @@ hostile, and require the set to be non-empty. The radius is a ring count: the sq
 The filter keeps a candidate whose relation byte from the actor's owner slot to its owner slot has
 bit 0 set, so the actor's own entry is kept only if its self byte has bit 0 set. An invisible candidate is
 kept only when some member of the actor's group list sees it within that member's `ord+0x71`
-range; health is not filtered here (`AI-694`). Both thresholds compare against **current** health as
+range; health is not filtered here (`AI-694`). A blow sets that bit in each direction whose low two bits were clear
+(`AI-1218`). Both thresholds compare against **current** health as
 a signed word, so a value of 0 means *never* and a value equal to `healthMax` means *always*.
 
 The thresholds are health points. The Units streamer passes the `Data.bin` values unconverted
@@ -135,7 +138,8 @@ is not entered at the slot the collector reads: for a Dragon or Bat_Sonic create
 (`movementType` 3, `TERR-MOVE-055`, and `TERR-MOVE-057`, whose domain gloss was superseded and whose streamed cells stand) it is not listed (`AI-697`, Medium: stores to
 that slot outside the add routine and loaded actors were not searched). Repeats change neither test's outcome nor the
 filter's verdict; the averaging helper weighs a multi-cell hostile once per listed cell and uses
-each entry's anchor point (`AI-698`). Strike reach 1 holds for resting actors exactly when the two
+each entry's anchor point (`AI-698`). No step of either test reads a flier class, so a lone domain-3 hostile starts
+no withdrawal (`AI-1219`). The same cell has one slot per layer, and an area effect visits the ground, flier and structure slots by its route (`MAGIC-616`). Strike reach 1 holds for resting actors exactly when the two
 footprints touch, edge or corner (`AI-700`); at impact the strike lands for any sub-cell position when
 `E` is at most 256r+191 sub-cell steps for reach r (`E`: the larger axis difference of the centres minus `(sA + sT) * 128 - 256`; the centre gap for two actors of side 1) (`AI-997`). Every such striking position of a ground attacker has
 a cell inside the radius-5 square; at radius 2 a side-3 target leaves the cells along its +x and +y
@@ -228,6 +232,8 @@ Manual Retreat after a LOAD: the policy pass carries no actor test (`AI-1046`); 
 Under explicit Retreat a refused flee walk keeps state `0x16` and falls back to the strike-or-turn routine `R0004` (AI-1076, Medium).
 
 A mage's weapon cast at a Building takes no mana and is applied through `R0003` except for spell id 14 (MAGIC-516, Medium). Ids 1 and 13 reach the Building rule (MAGIC-528, MAGIC-531); ids 14 and 20 load or write past a Building from the allocation at `L19151` (0x6c bytes) (MAGIC-529, MAGIC-530, Medium). The load's archive creators call no cast-time effect constructor; each has one caller, inside `R0003` (SAV-1459). A point-spell kill credited after the PointEffect tail pays the killing spell's own Sphere (MAGIC-517, Medium).
+
+An attack order on a Building by a mage whose weapon carries a Spell is not refused by the guard: reach above 1 reads matrix row 0, which has no zero, and the Building's `vt+0x20` is 0. Fire Arrow and Lightning then take max(B+r-5, 0) hit points with r drawn from 0..S; 11 of the 22 Fire Arrow cells of the Humans table with the mage bit can take 0 (the Generator table holds 4 more, 2 with minimum 0) (Medium, `MAGIC-617`).
 
 The policy pass runs once per 16 counter values against one executor pass per actor tick (AI-1092, Medium). In one tick it precedes `R0193`, whose actor slots run the executor and then the cast arm, and a hand-back from `R0393` to `R0009` ends with kind 5 (AI-1094, Medium).
 

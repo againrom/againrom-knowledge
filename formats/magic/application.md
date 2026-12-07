@@ -737,6 +737,8 @@ Each cloud pulse lands the Effect on every actor in the ground occupant slot
 and structures are not visited. The only unit test before the sight store is
 the humanoid predicate `vt+0x30` in the apply. — MAGIC-442
 
+A cell holds one ground actor, one flier, one structure and one sack; a cloud reaches only the ground actor, while the staged and blast area loops pass the ground actor, the flier and the structure of each covered cell (MAGIC-616).
+
 The apply lowers sight in whole cells, on disjoint classes. Light writes only
 an actor whose `vt+0x30` returns 0, the plain Unit: `actor+0xa4` falls by
 (p/30 + 1) * 256. Darkness writes only an actor whose `vt+0x30` returns 1,
@@ -781,5 +783,7 @@ A hero mage's book Heal at a hostile unit has paid its mana at admission and, un
 ## Weapon spell on a Building and the kill byte
 
 A mage with a castSpell weapon that attacks a Building converts action 3 to a cast with no mana charged. The wrapper `R0002` returns without a cast for spell id 14, which the admission `R0268` applies over the collector list (what that list holds for a Building target is unread), and otherwise calls `R0003(attacker, victim, 0, 0)`. A direct-damage payload that reaches a Building takes the Building rule of `R0653`. The four Building constructors install vtable `R0492`; slots `+0x2c` and `+0x34` of it are read as false and true (UNIT-STRUCTREACH-063), and three further Building-lineage vtables hold the same slot targets (MAGIC-528, High / Medium). Fire Arrow (id 1) and Lightning (id 13) reach the Building rule through the PointEffect, and the rule changes the state words when its result is positive (MAGIC-531, Medium); whether the PointEffect tail stores at the Building's `+0x40` and `+0x48` is unread (MAGIC-517). Prismatic Spray (id 14) loads a pointer at `[primary+0x158]` and stores through it (MAGIC-529, Medium), and the Stone Curse (id 20) child builds before any target test and its slot `+0x3c` writes at `+0x144` and `+0x150` of its argument (MAGIC-530, Medium); a Building from the allocation at `L19151` is 0x6c bytes, so those offsets lie past it, and the target of the stores and whether a Building is delivered the child are Unknown (MAGIC-516, Medium).
+
+At a Building the PointEffect tick's `vt+0x34` arm calls the DirectDamage child and then stores only the effect's own byte `+0x40`; the child applies the Building rule max(B+r-5, 0) with the payload's B and S. Over the cells of the Humans table with the mage bit (EN = RU) 11 of the 22 Fire Arrow cells and 1 of 14 Lightning cells can take 0 (the Generator table holds 4 more Fire Arrow cells, 2 with minimum 0) (Medium, `MAGIC-617`).
 
 The PointEffect tail copies `[[PointEffect+0x48]+0xc]` into the victim's `+0x48`, the byte the kill award reads as a Spells row id. The payload `R0003` builds holds the Spell's id at `+0xc`, so a kill credited after the tail pays the killing spell's own Sphere. A kill whose last write is the resolver store (kinds 1..5 pay the Fire slot, MAGIC-473) is replaced by the tail write when it runs (MAGIC-517, Medium).

@@ -12101,6 +12101,272 @@ Listings `evidence/n5/listings/w-R0053-0.txt` to `w-R0053-4.txt` (chained window
 
 **Unknown.** The add method of the Player list (windows after the reads in `R0414`); the loader loop order of `R0062` against the saved record order. An original run that logs the member order of one Group before saving and after loading would settle the second.
 
+## The diplomacy flip, cell by cell (EXP-0686)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1218 | The flip `R0126` tests [attacker][victim] and then [victim][attacker] on their own: a cell whose low two bits are clear gets bit 0; a cell holding bit 0 or bit 1 is left, and the other cell is still tested and set. | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+
+### AI-1218
+
+Listing `evidence/n1/listings/flip.txt` (`R0126..L20680`, the whole routine to `ret 8`).
+
+- Indexes. The first stack argument (`edx`) and the second (`ebp`) are the two actors; `esi` is the byte at
+  `[first+0x14]+4` (`L06072`) and `edi` the byte at `[second+0x14]+4` (`L20681`), each masked to 8 bits. With
+  `this` in `ebx`, the first cell is `ebx + 50·esi + edi + 8` (`L06073..L20682`) and the second
+  `ebx + 50·edi + esi + 8` (`L20683..L18098`). The hook passes the matrix base `ai+0xa9bc` as `this`, the attacker
+  first and the victim second (`HERO-AGGRO-028`, `AI-523`), so the cells are `matrix[attacker][victim]` and
+  `matrix[victim][attacker]` of the 50×50 matrix at `+0xa9c4` (`AI-DIPLO-004`).
+- First cell. `test al, 3` at `L00251`, `jne L20683` at `L20684`: when bit 0 or bit 1 is set the routine jumps
+  to the second cell. Otherwise `or al, 1` and the byte store at `L00883`/`L18097`; then, when the dword at
+  `[attacker's Player]+0x28` is zero (`test`, `jne L20683` at `L20685`), the call `R0127` with that Player at
+  `L20686`.
+- Second cell. Reached on every path (`L20683` is the jump target of both exits of the first block). `test al, 3` at
+  `L00252`, `jne L04128` at `L20687`; otherwise `or al, 1` and the store at `L00884`/`L18099`; the call
+  `R0127` with the victim's Player at `L20688` when its `+0x28` is zero (`jne L04128` at `L20689`). Then the
+  return.
+- No other store. Besides the two matrix byte stores the routine writes only its own stack (two argument-slot byte
+  stores at `L20690` and `L20691`, and the pushes).
+- Outcomes for a direct blow from side A on side B (the hook's callers and its owner test are `AI-DIPLO-084`):
+  - neutral both ways (both cells `& 3` = 0): both cells get bit 0, A toward B and B toward A;
+  - war one way (one cell has bit 0): that cell is left and the other cell gets bit 0 when its low two bits are clear;
+  - alliance one way (one cell has bit 1): that cell keeps its value, so the allied direction stays allied without
+    bit 0, and the other cell gets bit 0 when its low two bits are clear;
+  - bit 1 or bit 0 in both cells: nothing changes.
+- What bit 0 does. Acquisition and the withdrawal filter keep a candidate whose cell from the actor's owner to the
+  candidate's owner has bit 0 set (`AI-694`). What `R0127` sends is `SESS-DIPLO-025`'s message `0xb9`.
+
+**Confidence.** High for the two tests, their jumps and the stores (one listing, the whole routine). Medium for the
+caller side at the grades of `AI-523` and `AI-DIPLO-084` (the argument order attacker, victim and the owner test), and
+for what an allied cell without bit 0 means in play: the readers of bit 1 were not read here.
+
+**Unknown.** The run that settles the one-way alliance case: in the original, a map whose type-5 diplomacy gives A
+bit 1 toward B and B neutral toward A; a unit of A strikes a unit of B; then check whether B's units attack A's and
+whether A's units attack B's.
+
+**Extends.** `AI-765`; the body was read earlier in `AI-DIPLO-004` and `HERO-AGGRO-028`. Also `AI-DIPLO-084`.
+
+**Amends.** `AI-DIPLO-004` (its "tests the low two bits and only then sets bit 0 on both" reads as one guard: each cell
+is tested on its own) and `HERO-AGGRO-028`'s amendment ("on those one blow turns nobody hostile": a cell that holds
+bit 1 or bit 0 is left, the other cell is still set).
+
+## A lone flier and automatic withdrawal (EXP-0686)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1219 | A lone hostile Dragon or Bat_Sonic (domain 3, cell slot `+8`) never starts the automatic withdrawal of a unit: both tests list only slot `+4` and test no flier class; they need low health and a visible hostile ground actor near. | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+
+### AI-1219
+
+Composed from published bodies; no new window.
+
+- The two automatic tests are the group tail's `R0105` (Wimpy) and `R0106` (Withdraw), run for every member of
+  every group once per full tick (`AI-WITHDRAW-026`). Each first compares the signed current health with its threshold
+  (`ord+0x44`, `ord+0x40`), then gathers with `R0020` (radius mover byte `+8`, 5 at construction, or the literal 2),
+  filters with `R0021`, and returns 1 when the filtered count is nonzero (`AI-RETREAT-274`, `AI-698`, `AI-690`).
+- The census. `R0020` reads only the cell record's slot `+4`; the occupy routine puts a domain-1 or domain-2 actor
+  there and a domain-3 actor in slot `+8`; Dragon and Bat_Sonic carry `movementType` 3, so created from `Data.bin` they
+  are never listed (`AI-697`). The filter keeps a candidate whose owner relation has bit 0 and drops an invisible one
+  no group member sees (`AI-694`). No instruction of the tests, the census or the filter reads a flier class or flag
+  (the bodies are read whole in those claims).
+- So a ground unit withdraws only when its health is at or below its threshold and a hostile, visible domain-1 or
+  domain-2 actor stands in the square of side `2R+1`. A flier at any distance adds nothing to the count; a flier
+  together with such a ground hostile changes nothing either, the ground hostile alone decides.
+- Which units can withdraw at all: only `Data.bin` Units rows with a nonzero `Withdraw` or `Wimpy`; Humans carry
+  neither column, so heroes withdraw only after the Wimpy command writes the thresholds (`AI-WITHDRAW-027`).
+
+**Confidence.** High for the tests, the census slot and the absence of a flier test (bodies read whole in the cited
+claims). Medium that every Dragon and Bat_Sonic is domain 3 at the time of the test: a loaded actor takes its domain
+byte from the stream (`AI-697`).
+
+**Unknown.** The run that settles it: in the original, a Goblin_Sling with health at or below its `Withdraw` value,
+first with only a hostile Bat_Sonic adjacent (expected: no withdrawal), then with a hostile ground unit within two
+cells (expected: withdrawal).
+
+## The range a group's target choice reads for a caster (EXP-0686)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1220 | Group target choice reads no spell range or mana: the candidates are the group's sight list, and each member's cost compares cell distance with its weapon reach byte `+0x12c`, a caster included; a book spell's range enters only at engage. | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+
+### AI-1220
+
+Composed from published bodies; no new window.
+
+- The candidates and their count. `R0110` stamps every member's sight into one map, appends every actor of the
+  world list whose cell is marked, filters with the first member's diplomacy row and parks the dead (`AI-GROUPSEE-068`).
+  The count at manager `+0xbb4` is that list's element count (`AI-CANDCOUNT-105`); the order-5 gate tests it as a dword
+  and the scorer its low byte (`AI-CANDBYTE-110`). No member's reach or spell is read in building or counting it: the
+  distance in the list is the members' sight and, for a non-human member with a remembered attacker, that cell
+  (`AI-GROUPSEE-068`).
+- Population. "Reads no spell range or mana" holds for the routines `R0110`, `R0177`, `R0225`, `R0252` and
+  the order-5 count readers, as read whole in `AI-GROUPSEE-068`, `AI-SCORE-069`, `AI-COST-071`, `AI-REACH-072`; their
+  callees (`R0167`, `R0115`, `R0051`) are named in those cards and not read here.
+- The choice. `R0177` gives each member the candidate of lowest cost and stores 0 when none is below `0xffffff`
+  (`AI-SCORE-069`). The cost `R0225` takes the Chebyshev cell distance `d`; when the member's byte `+0x12c` is
+  above 1 it sets `d = 1` for `d <= reach` and `d = d + 1 - reach` otherwise, and a member of reach 1 keeps `d`
+  (`AI-COST-071`). Group order 3 uses `R0252`, which returns `0xffffff` for a distance term above 1, so it assigns
+  nothing past reach (`AI-REACH-072`).
+- What `+0x12c` is. The reach byte is the worn weapon's `@.range` (1 for melee or none), set by Weapon equip and
+  removal (`AI-714`). For a mage it is the staff's reach (Staff 5, Shaman Staff 4), whatever its book and mana.
+- Where a spell range enters. After the group assigns the target, the member's engage `R0009` may divert to a
+  creature-slot cast or, under a nonzero Player `+0x28`, to `R0393`, which walks book ids 1..28 for the first
+  non-Defensive Spell whose cost is at most the current mana and approaches to that Spell's `+9` (`AI-678`). That
+  distance does not feed back into the group's choice.
+
+**Confidence.** High for the list, the cost arithmetic and the reach field (routines read whole in the cited claims).
+Medium for the count's gate width (`AI-CANDBYTE-110` is Medium) and for the engage-time spell stop under computer
+control (`AI-678`).
+
+**Unknown.** The run that settles the caster case: in the original, a computer group with a mage holding a Staff
+(reach 5) and a book spell of `Spell+9` above 5, and one target 7 cells away; record the target the group assigns
+(`ord+0x20`) and the mage's first stop distance.
+
+## A Move order onto an adjacent hostile's cell (EXP-0686)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1221 | A Move onto an adjacent hostile's cell stays a Move; the walk is refused, the unit stands down, the Move is re-issued, and from the second refusal `R0004` picks a hostile in reach and strikes (not a mage-mask hero of reach below 2). | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+
+### AI-1221
+
+Composed from published bodies; no new window.
+
+- Intake. Move mode sends opcode `0x16` with the clicked cell (`AI-PANEL-123`). The dispatcher `R0061` puts the
+  members in a new group, and the setter `R0108` with `R0301` stores command state 1, pending kind 1, the cell
+  in `ord+0x0a` (clamped to the world bounds) and `mover+0x90 = 0`, group order 4 (`AI-487`). No setter instruction
+  tests what stands on the cell; no attack order is made from it.
+- First executor steps. The static search does not refuse an open cell that a unit holds; near the route's end the
+  near search ends on picker A's first labelled ring around it, so a unit already adjacent to the held cell gets
+  `mover+0x98 = 1` on its first centred walk pass with an empty dynamic list (`MOVE-181`).
+- Then, per `AI-659`: the first refusal leaves `ord+8 = 0` and command state 0xc; the next group pass re-issues
+  `ord+8 = 1`; the second and each later refusal runs `R0004`, which keeps actors within the unit's reach, filters
+  by diplomacy, prefers living candidates and takes the least turn cost, a later candidate replacing an equal one; it
+  stores the target in `ord+0x0c` and `ord+8 = 6`, and installs the strike at once when the gate is open, else turns
+  first. A mage-mask unit of reach below 2 with a human owner gets `ord+8 = 0` instead, and no pick also gives 0.
+- So the unit ends up executing the strike row (pending 6) at the hostile `R0004` picks, which is the occupant
+  when it is the least-turn-cost hostile in reach; the Move stays the group order and is re-issued each group pass,
+  so the cycle of refused walk and strike repeats until the occupant leaves, the walk gives up or the order changes
+  (`AI-659`, `MOVE-181`).
+
+**Confidence.** High for the setter's stores, the refusal branch and the reacquisition's stores (bodies read whole in
+the cited claims). Medium for the sequence across passes, which no native trace has shown (`AI-659`), and for which
+hostile is picked when several stand in reach.
+
+**Unknown.** The run that settles it: in the original, select one melee hero next to a standing hostile unit, give a
+Move to that unit's cell in Move mode, and record `ord+8`, `ord+0x0c` and the first strike over two group passes.
+
+## A second scroll used during a running scroll cast (EXP-0686)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1222 | A second scroll in a scroll cast is taken and queued. Guarded state (action 0xd/0xe, completion 0): first cast completes, second pays mana. In the gap and at the exit tick a matching scroll cancels the first, returning it (`AI-490`). | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+
+### AI-1222
+
+Composed from published bodies and the committed EXP-0545 listing `evidence/listings/b17-scroll-arm.txt`, with one new
+window (`evidence/n2/listings/take.txt`, the pack take `R0095` whole).
+
+- Running cast. While the action word is 0xd or 0xe and completion `actor+0x136` is 0, the pre-arm helper `R0014`
+  returns before touching the cast or the scroll (`AI-490`). No player setter cuts a running cast (`AI-491`).
+- The second scroll is consumed at use. The scroll arm `L00038` calls the pack take `R0095` on the pack
+  `actor+0x7c` with the order's index word `+0x10` and count 1 (`L20692..L18704`). The take (N2) returns 0 when the
+  index exceeds the list count (`L20693`, `L20694`). For an entry holding more units than asked it lowers the count
+  word `+0x42` by asked minus 1 (`L20695`), calls the entry's `vt+0x40` (`L07777`) and sets the returned object's
+  count to the asked number (`L04601`); otherwise it unlinks the entry through `R2068` (`L20696`) and returns it.
+  On both paths it subtracts weight word `+0x4a` times the returned count from the pack total `+0x20`
+  (`L04598..L07890`). The arm then tests effect kind 0x29 and stores `actor+0x68` = the taken unit (`L00039`)
+  with no test of the old `+0x68` in the listing (`AI-357`, `MAGIC-317`).
+- The first scroll. The first use took its unit out of the pack the same way. The store at `L00039` overwrites the
+  only pointer to it that the arm, the helper and the tail hold; no path read returns it to the pack.
+- The second cast is queued. The arm creates the second Spell from the item definition, parks it in `actor+0x44`
+  (`L00040`) and hands it to the actor setter `R0011` or, after cell validation `L13144`, the cell setter
+  `R0012` (`AI-357`). The setters leave progress, phase, completion and the active Spell to the executor (`AI-491`);
+  a failed cell validation returns the second unit through `R0930` and clears `+0x68` (`L20697`, `L20698`).
+- The first cast completes with its own Spell `actor+0x64`. Its application reads `+0x64` and then the current `+0x68`
+  (`AI-357`); the tail releases the item at `+0x68`, now the second scroll, through its `vt+4` when the item kind from
+  `R1056` is 0xe, releases the active Spell and stores `+0x68` = 0 and `+0x64` = 0 (`L06168..L00044`,
+  `MAGIC-317`).
+- The second cast. When the executor next enters at progress 0 it installs the pending cast with `+0x68` already 0, so
+  admission `R0268` subtracts mana when the mage predicate `R0442` holds (`MAGIC-317`); a player cast refused
+  for mana stays at progress 2 with pending 0 (`MAGIC-312`). A caster for whom the predicate fails pays nothing.
+- Outside the guarded state. In the install-to-admission gap and at the exit tick the helper is not held off
+  (`AI-490`). There, when the active Spell's id equals the effect word `+0x40` of the scroll at `+0x68`, it deletes the
+  active Spell, stores `+0x64` = 0, returns that scroll to the pack through `R0929` and stores `+0x68` = 0: the
+  first cast is cancelled and the first scroll returned. On a mismatch it logs and changes nothing.
+
+- The take was read whole before this experiment (`ITEM-WHOLE-128`, `ITEM-249`, `ITEM-269`, `ITEM-248`); the N2
+  window is a second read of the same body, not a first.
+
+**Extends.** `MAGIC-317` (its Unknown, what a new order does to a scroll cast, is answered here for a second scroll),
+`AI-490` (the helper's exception outside the guarded state).
+
+**Confidence.** High for each step in the guarded state: the take (N2, whole), the arm (committed listing), the helper and the tail (bodies
+read whole in the cited claims). Medium for the sequence across ticks: the pending kind of the second order is written
+by the group pass (`AI-491`, Medium), the item's `vt+0x40` split is not read (so the stack count arithmetic beyond the
+store at `L20695` is Medium), and no census covers other holders of the first scroll's pointer.
+
+**Unknown.** The run that settles it: in the original, a hero with two scrolls of a long-cast spell reads the first;
+during the cast it reads the second. Record the pack's scroll count after each use, whether both spells take effect,
+and the hero's mana before and after the second cast.
+
+## A pickup order given to several heroes (EXP-0686)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1223 | A pickup order for several heroes sets one: all join one new group of order 0; the `0x21` arm calls the pickup setter once, for the dispatcher's member variable after the last id (0 if unresolved). No distance test; the others get no order. | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+
+### AI-1223
+
+Composed from published bodies and the committed EXP-0544 listing `evidence/listings/w01-dispatcher.txt`, with one new
+window (`evidence/n3/listings/pickset.txt`, the setter `R0010` whole).
+
+- The record. The client's pickup builder appends the id of every selected object whose `+0x7c` is nonzero and
+  overwrites `cmd+0x0e` with each one's pack scroll base, so the last object of its walk supplies both the last id and
+  the index word (`ITEM-246`).
+- The prologue. The dispatcher resolves the first id through `R0195` (`L18767`) and leaves at once when that
+  returns 0 (`L18769`, `L16214`). It builds a new group (`L18750`), adds the member (`L18751`) and calls
+  `R0014` on it (`L14655`). For ids 1 to count minus 1 (count byte `cmd+0x12`, `L20699..L18771`) it stores
+  each result in the same member variable `[ebp-0x18]` (`L20700`) and adds and checks it only when nonzero
+  (`L18773..L14656`). It then appends the group to the player (`L00533`). The group's order byte is the
+  constructor's 0 (`AI-CMD-033`). Opcode `0x21` skips the per-member Spell loop of `0x1e` and `0x1f`
+  (`L20701..L20702`), which is the only later writer of `[ebp-0x18]` in the listing.
+- The arm `L04633`. It looks a sack up at the clicked cell `cmd+0x0a`, `cmd+0x0c` (`L20703`). None: the refusal
+  text and the exit (`ITEM-250`); the listed units have still joined the new group. Found (`jne L20704` at
+  `L20705`): it stores `cmd+0x0e` into `[member+0x7c]+0x1c` (`L20706..L17212`) and calls `R0010(member, col,
+  row)` once (`L20707..L00020`), then exits (`L17216`). The member is `[ebp-0x18]`, the last listed id's
+  resolution. When that id does not resolve (`R0195` returns 0, for instance for action word 0x10, `AI-1017`), the
+  variable is 0 and `L20708` reads `[0+0x7c]`; no test of the variable lies between `L20700` and that read.
+- The setter (N3). Its one actor argument is `esi` (`L20709`). It copies mover byte `+0` to `+1` (`L20710`); when
+  the mover word `+0x80` is nonzero, the centre test `R0040` passes and the own cell differs from that word, it
+  calls the claim release `R0045` (`L20711`). It then stores `ord+0x14` = actor byte `+0x12c`, `ord+0x60` = 0,
+  `mover+0x7c` = 0, `actor+0x54` = 0, `ord+0x50` = 0, `actor+0x50` = 2, `ord+0x0a` = row times 256 plus column,
+  `mover+0x90` = 0 and `ord+0x08` = 0 (`L20712..L00024`) and returns (`L20713`). It reads no group and no other
+  actor.
+- The sent hero. Command state 2 gives pending 1 and a walk while the own cell differs from `ord+0x0a`, pending 7 when
+  it is equal; executor row 7 stores action 2 and the action 2 arm takes the sack at the own cell
+  (`ITEM-PICK-016`, `AI-645`). No routine on that path compares a distance; the walk starts from wherever the hero
+  stands. A sack gone at arrival ends the order without a transfer at command state 0xc (`AI-645`).
+- The other heroes. They are in the new group of order 0 and keep their own `actor+0x50`, order block and mover; the
+  next group pass treats each by its own state, and a group order they had before no longer applies (`AI-1018`).
+
+**Extends.** `AI-487` (the `0x21` row's "last resolved member": the variable keeps a failed last resolution as 0),
+`ITEM-246` (the hero sent is the one whose pack scroll base the record carries), `AI-1018` (the same prologue for a
+non-target order).
+
+**Amends.** `ITEM-PICK-016`: its "whole body is seven stores" omits the byte copy `+0` to `+1`, the conditional claim
+release `R0045` and two of the nine stores.
+
+**Confidence.** High for the prologue, the arm and the setter (listed instructions; EN and RU are one image). Medium
+for the other heroes' later behaviour, composed from `AI-1018`, and for which selected hero is last: the client's walk
+order of the selection is Unknown (`ITEM-246`). The outcome of the read at `L20708` with a zero member (a fault or a
+handler) is not read.
+
+**Unknown.** The run that settles it: in the original, select three heroes at different distances from a sack, one of
+them standing still, one walking under a Move order; click the sack with the pickup cursor, save at once and every
+second. Record which hero walks to the sack, the command state and group of each, and whether the walking hero keeps
+walking.
+
 ## Server thread launcher reachability
 
 | ID | Claim | Confidence | Status | Evidence |

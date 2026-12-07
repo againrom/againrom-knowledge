@@ -405,6 +405,8 @@ ring, its own cell, which leaves the dynamic route empty and sets `+98 = 1`.
 One linear `.text` pass finds nine mover-based writes of `+90`, value 1 only in the walk, and nine of `+76`; 225 rows stay unresolved, so completeness is Medium.
 — MOVE-181, MOVE-182, MOVE-183
 
+A Move onto an adjacent cell that a hostile holds stays a Move: the walk is refused beside the cell, the unit stands down and the Move is re-issued, and from the second refusal the reacquisition strikes a hostile in reach, normally the occupant (AI-1221).
+
 
 ## Restored actor registration and the reached turn
 

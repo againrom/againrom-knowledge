@@ -37,6 +37,11 @@ have separate callers; native ordering is not inferred from this list.
 | 6 | session command **0x45** | `R0061` | assigns the whole row `matrix[setter][*]` from a `u16` array in the command body, each element `& 7` | **one way** | **no** |
 | 7 | a blow landing, or a spell cast | `R0126` | sets bit 0 in both directions, each direction **separately** gated on `(cell & 3) == 0` | both | **yes** |
 
+Writer 7 tests `matrix[attacker][victim]` first and `matrix[victim][attacker]` second, each on its own: a cell that
+already holds bit 0 (war) or bit 1 (alliance) is left, and the other cell still gets bit 0 when its low two bits are
+clear. A one-way alliance therefore stays allied in its own direction (Medium: the readers of bit 1 were not read) while the struck direction turns hostile.
+— AI-1218
+
 The template of writer2 is four bytes at `session+0xa9bc`, initialized to
 `{1,1,0,0}`. With that template, relations between different zero/nonzero
 classes are hostile both ways; two unequal nonzero bytes select the same
@@ -114,5 +119,7 @@ Each of the five `R0020` calls in the six cast-chain windows centres on the acto
 ## Kill credit byte
 
 The PointEffect tail writes the victim's kill-credit byte from `[[PointEffect+0x48]+0xc]`, which holds the killing spell's id for a payload `R0003` built; a kill credited after the tail pays that spell's own Sphere, not the Fire slot the resolver store gives (MAGIC-517, MAGIC-473, Medium). Whether the tail runs for a Building target, whose byte `+0x40` and word `+0x42` are a selector and a hit-point word, is unread (MAGIC-531). The attack arm scorer reads no spell (AI-1161; Medium that no operand depends on the book). The nine callees that AI-862 lists as unread take no spell cell and count no units on one (AI-1162, Medium); the empty kept list takes the id-28 lookup (MAGIC-568).
+
+An attack order on a Building by a mage whose weapon carries a Spell is not refused by the guard: reach above 1 reads matrix row 0, which has no zero, and the Building's `vt+0x20` is 0. Fire Arrow and Lightning then take max(B+r-5, 0) hit points with r drawn from 0..S; 11 of the 22 Fire Arrow cells of the Humans table with the mage bit can take 0 (the Generator table holds 4 more, 2 with minimum 0) (Medium, `MAGIC-617`).
 
 A weapon-borne area release is centred on a copy of the victim's Position record and faces from the caster's cell toward it; the wrapper's point bytes 0 and 0 reach only a null victim (MAGIC-571). A loaded Spell keeps its saved cost word at +0x0c with no refresh found (Medium: the book walk that rewrites `+09` after LOAD is not shown to leave `+0x0c` alone) (MAGIC-574).

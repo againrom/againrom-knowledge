@@ -23,6 +23,8 @@ is written without plane recomputation; creation instead zeroes 52 bytes,
 captures current Cost/Static, sets the record-present flag, stores the Sack
 and recomputes. — SAV-SACKENTRY-590
 
+Loot has one cell. Death and the script drop-all use the dropper's own cell; an item or gold drop uses the clicked cell when both axis differences are at most 2, else the dropper's cell. A sack there absorbs the loot. Otherwise a new Sack is registered there, and a cell whose dynamic plane has bit 0 (blocking terrain, the border, a building or object cell) refuses it (Medium: the meaning of dynamic bit 0 and the Sack deletion through `vt+4`): the Sack is deleted with its container, the gold is not stored, and no other cell is searched in the routes read (death `R0871`, item drop, gold drop, script drop-all) and in `R0472`, `R0944`, `R0938`; the callers `L20715`, `L02084`, `L20716`, `L20717` are counted, not read. The drop command itself is not refused. — ITEM-311, ITEM-DROP-008
+
 Local removal refuses only a missing record before its write path. It clears
 payload+10 without an occupied-slot or pointer-equality test, recomputes, and
 tests the four occupant slots, layer count+02 and operation+2c for deletion.
@@ -50,6 +52,8 @@ A pick-up takes **everything**: the gold is credited to the looter's `Player`, t
 container is poured into `actor+0x7c` one unit at a time, the sack is unregistered and deleted.
 There is no per-item take from a sack in the protocol, and no capacity, distance or ownership
 test at execution.
+
+A pickup order given to several selected heroes sends one: the dispatcher's member variable after the last id (the last id's resolution; 0 when it does not resolve) walks to the sack (which selected hero is last: Medium, the client walk order is Unknown, `ITEM-246`); the others receive no order, and no distance is tested (`AI-1223`).
 
 The measured gold command `0x23` requires a resolved Player, its first actor
 and positive amount not above that Player's purse. It debits Player `+38`

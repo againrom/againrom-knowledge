@@ -66,6 +66,8 @@ the read route. The scorer, caster alternatives and normal approach predicates s
 apply. Successful eligibility of every structure class is not established
 (`UNIT-STRUCTORDER-062`).
 
+An attack order on a Building by a mage whose weapon carries a Spell is not refused by the guard: reach above 1 reads matrix row 0, which has no zero, and the Building's `vt+0x20` is 0. Fire Arrow and Lightning then take max(B+r-5, 0) hit points with r drawn from 0..S; 11 of the 22 Fire Arrow cells of the Humans table with the mage bit can take 0 (the Generator table holds 4 more, 2 with minimum 0) (Medium, `MAGIC-617`).
+
 The base Building vtable returns token size 1, independently of its registered rectangle.
 Approach checks facing and edge distance, while application uses the separately rounded
 strike distance. Start computes range-dependent delay without rejecting range; application

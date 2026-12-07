@@ -112,6 +112,16 @@ reaches **20.2x** the column on one row. The `-1` defaults for such an actor are
 constructor's: `R0876` runs after it and raises Mind and Spirit to 30, healthMax and health
 to 50, and speed to 16.
 
+### Maximum mana: inputs and the events that recompute it (`HERO-264`)
+
+Maximum mana `+0x9c` is computed by this derive; `SAV-1380` lists the other writers (Medium that none else exists). The inputs are capped Spirit, the stored `+0x9c` as the gate (the
+streamed `ManaMax` column on a fresh actor, the previous maximum afterwards), the experience total `+0x130` with the
+class bit choosing the factor 1 or 2, and the modifier word `+0xe0` added by the fold. The derive runs at creation, at
+command `0x46` subtype 3 (mission start and LOAD resume), on a skill level rise or a bought level, on equipment and load
+changes, at an effect arm's tail and on a revive. An experience award that raises no level does not run it, so the
+maximum follows the total only at the next run. The list is complete only for the call sites the published claims
+attribute (`HERO-264`).
+
 ## Modifier fold `R0840(actor+0xd4, actor)`
 
 The actor carries **three parallel copies of one layout**, built together by every constructor:

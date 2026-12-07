@@ -517,6 +517,8 @@ search stays Unknown.
 An attack or unit-target scroll order whose target is in no list at dispatch regroups its members
 under group order 0 and stores no unit order. — AI-1018
 
+A pickup order for several heroes sets command state 2 on one of them, the dispatcher's member variable after the last id (the last id's resolution; 0 when it does not resolve; which selected hero is last: Medium, the client walk order is Unknown, `ITEM-246`); the setter `R0010` writes only its actor argument and tests no distance, and the other listed heroes keep their own states in the new group of order 0 (High / Medium). — AI-1223
+
 A Move whose goal cell is unlabelled is not refused. The static search sends the route notice when the
 substitute is more than 1 whole cell (2 on a structure's cell) from the goal, and on an answer of 0
 (which the caller treats as no substitute); the order stays. — MOVE-218
@@ -674,6 +676,8 @@ can leave other kinds, including 5 to 9 (Medium, `AI-514`, `AI-515`; these amend
 writes pending 1 or 7 for command state 2 and 0xf for state 0xf (`AI-502`). A scroll cast pays no mana
 (`MAGIC-317`).
 
+A second scroll used while a scroll cast runs (action word 0xd or 0xe, completion 0) is taken from the pack at use, one unit, and its store at `actor+0x68` replaces the first scroll's pointer; the first scroll is not returned. Its Spell goes to the setters as the next order, the running cast completes with its own Spell, and the cast tail releases the second scroll. The second cast then installs with `+0x68` zero and pays mana like a book cast for a caster the mage predicate accepts. In the unguarded gap and exit tick a matching scroll instead cancels the active cast and returns the first scroll (High / Medium, `AI-1222`).
+
 A creature's draw during its own strike writes only order-record fields in the bodies listed.
 The strike at progress 1 or 2 runs to the end of its recovery; on the next tick the executor
 clears progress, and on the tick after that it can enter at progress 0 and read the drawn kind,
@@ -775,6 +779,8 @@ cast at a dead or removed target proceeds and a mana refusal retries until `ord+
 chopping conversions (`MOVE-230`). The startup hook `L03697` requests 53-bit precision; later runtime requests
 (`FAME-027`) were not read, and the word in force at the slope store stays Unknown (`MISSION-107`, Medium / Unknown).
 
+A Move onto an adjacent cell that a hostile holds stays a Move: the walk is refused beside the cell, the unit stands down and the Move is re-issued, and from the second refusal the reacquisition strikes a hostile in reach, normally the occupant (AI-1221).
+
 A strike starts at progress 0 behind a gate that needs the facing byte equal to
 the direction to the target and the edge distance within reach; the action body
 then winds up, releases on a reach test with no facing or mover access, and
@@ -785,7 +791,7 @@ impact reach check (`AI-998`, which amends `AI-522`'s reading of that loop). The
 damage computation called by the strike executor and the effect applier; it stores
 the attacker pointer and calls the hook, which sets the turn flag, the attacker's
 cell and the diplomacy flip and stores no pending kind or target (`AI-523`,
-`AI-546`). The hook's three direct callers pass the striker or the effect's source or caster, and no `.rdata` or `.data`
+`AI-546`). The flip tests and sets each of the two matrix cells on its own (`AI-1218`). The hook's three direct callers pass the striker or the effect's source or caster, and no `.rdata` or `.data`
 dword equals its address (Medium for the whole image: `.text` tables and `push` or `mov` immediates are not scanned); in
 the bodies read a poison tick and Drain Life lower health without it (Medium: their callees are unread and other
 damage-over-time routes are not enumerated) (`AI-650`). The Drain Life arm's own instructions have no
@@ -859,11 +865,15 @@ Cover and the invisibility test measure distance edge to edge in sub-cell steps.
 
 Each of the five `R0020` calls in the six cast-chain windows gathers occupants around the actor's own cell (AI-862; AI-796, Medium). A Heal list holds a slot `+4` caster (movement domain 1 or 2) only when registered in its cell record (AI-866; AI-800, Medium). The reacquisition's in-position gate tests facing against direction and distance against reach (AI-865; AI-798), and its AI-owned no-winner exit stores `ord+8` = 0xb and runs the idle turn `R0205` (AI-864). The executor body holds two timer-import calls and two table jumps, and the admission body one size-getter call; the executor's direct callees are unread (AI-868, Medium). The Darkness area loops pass the area object that carries the caster, for the first stage and for later stages while the caster's `+0x14` is nonzero (AI-867, Medium for later stages). The candidate list of cover and engage is built by bodies that load none of the six health and state offsets searched (AI-872; AI-812, Medium).
 
+A cell holds one ground actor, one flier, one structure and one sack; a cloud reaches only the ground actor, while the staged and blast area loops pass the ground actor, the flier and the structure of each covered cell (MAGIC-616).
+
 The cell-record recompute `R0453` sets bit 5 of the plane byte of a cell whose record exists (`AI-943`), and the occupy `R0458` calls it after each slot write-back, so a completed ground placement leaves the bit set (`AI-944`, Medium); eight displacement stores of the plane byte in unread routines remain open (`AI-943`, where setters written through a register are not in the census).
 
 In `R0184` the only store with displacement `0x3c` from its entry to `L18401` is the matched-name type-record store (AI-924, Medium).
 
 Spell-choice reads: the area-object registration only appends a node, so no stage runs at registration if the registration list is the list the area pass walks (AI-922, Medium for that identity); a placed ground caster sits in slot `+4` of its base cell and is in the Heal list when the plane byte of its cell has bit 5 set (the record-exists bit, confirmed for the recompute by AI-943) and the occupy did not stop at a taken cell (AI-923, AI-866, AI-697); `R0184` holds one `0x3c` store (AI-924); each is Medium for completeness.
+
+A lone hostile flier of domain 3 (Dragon, Bat_Sonic created from `Data.bin`) never starts an automatic withdrawal: the Wimpy and Withdraw tests count only the ground slot of each cell and test no flier class (AI-1219).
 
 Spell-choice and cast-entry reads: AI-922, AI-923, AI-924, AI-925, AI-926, AI-927.
 
@@ -880,6 +890,8 @@ Heal decision claims for this machine: AI-962, AI-963, AI-964, AI-965, AI-966, A
 A unit under explicit Retreat (state `0x16`) whose flee walk is refused keeps state `0x16`. The executor tail stores pending kind 0 and calls `R0004`, which strikes or turns toward a hostile inside reach. Without a pick it stores pending kind `0xb` for an AI owner's unit and 0 for a human owner's unit; a human participant's refused member also runs the walker tail's withdrawal after the arm on the same pass. Each Retreat group pass with a positive-health entry in the occupancy square writes the flee move again; whether each such walk is refused again depends on `mover+0x90`, `mover+0x76` and `mover+9`, which are not read for state `0x16`. The install overwrites a patrol or escort command state; the patrol list and the escort fields are not among the stores the install is read to make (AI-1076, AI-659, AI-661, Medium).
 
 A mage's weapon cast ordered at a Building spends no mana and is applied through `R0003`, except for spell id 14, which the admission `R0268` applies over the collector list; what that list holds for a Building target is unread (MAGIC-516, Medium). The four Building constructors install one vtable whose slot targets `+0x2c` and `+0x34` are read as false and true (MAGIC-528), so ids 1 and 13 reach the Building rule, which changes the state words when its result is positive (MAGIC-531); the selector of id 14 loads a pointer at `+0x158` and stores through it, and the id 20 child writes at `+0x144` and `+0x150`, past a Building from the allocation at `L19151` (0x6c bytes) (MAGIC-529, MAGIC-530, Medium). The load's archive creators call no cast-time effect constructor; each has one caller, inside `R0003` (SAV-1459). A point-spell kill credited after the PointEffect tail pays the killing spell's own Sphere (MAGIC-517, Medium).
+
+An attack order on a Building by a mage whose weapon carries a Spell is not refused by the guard: reach above 1 reads matrix row 0, which has no zero, and the Building's `vt+0x20` is 0. Fire Arrow and Lightning then take max(B+r-5, 0) hit points with r drawn from 0..S; 11 of the 22 Fire Arrow cells of the Humans table with the mage bit can take 0 (the Generator table holds 4 more, 2 with minimum 0) (Medium, `MAGIC-617`).
 
 The scroll setter `R0011` moves each member's parked Spell `actor+0x44` into `ord+0x30` and stores `+0x44` = 0 (SAV-1545). The kind-9 install copies `ord+0x3c`/`ord+0x3d` into `actor+0x60`/`+0x61`, which phase 0 passes to the admission (SAV-1546). The group pass reads `ord+0x10` at member states 8 and 0x11, stands the member down when that actor's action word is 0x10 and passes it to `R0139`; on one path it rewrites `ord+0x68` with `ord+8` = 0xf (AI-1146). The routines `R0054` and `R0043` write mover `+0x06`, `+0x70`, `+0x9c`, `+0x94` and `+0x96`, and the step-entry and claim routines copy Position bytes into mover `+0x72` and `+0x82..+0x89` (MOVE-240, MOVE-241).
 

@@ -32,6 +32,8 @@ defines what each arm does.
 | 0x11 (`Roam`) | keep a Group-AI cell in `grpAI+0x0a`; re-roll when the farthest member's distance is **< 10** or the byte counter`+0x15` is **> 50**, by stepping **20 cells** in one of eight random compass directions and rejecting anything outside the playable rectangle; reset the counter on acceptance, call arm 5 evaluation and increment the counter after normal return |
 | 0xff | forced when the group is empty: run the standing acquisition for each member |
 
+In the routines `R0110`, `R0177`, `R0225`, `R0252` and the order-5 count readers (as read in `AI-GROUPSEE-068`, `AI-SCORE-069`, `AI-COST-071`, `AI-REACH-072`; their callees are named in those cards and not read here), the group target choice reads no spell range and no mana: the candidate list is the sight list of the whole group (the members' sight and, for a non-human member with a remembered attacker, that cell), and each member's cost compares the cell distance with its weapon reach byte, a caster's staff reach included; a book spell's distance enters only at the member's engage (AI-1220).
+
 Values 6..0x10 and 0x12..0xfe do nothing. **After every arm the withdraw tail runs**, below.
 
 **The cast and heal arms of a member with no group-assigned target.** The order 1, 2 and 5 arms and
@@ -97,6 +99,8 @@ The arms a consumer needs:
 | 0xd, 0xe, 0xf, 0x17 | further order forms; `0x17` also overwrites both of the actor's radii with 5 |
 | 0x16 | **explicit Retreat** — installed by the player command through a register-form store; repeatedly calls the first automatic-withdrawal helper, without that tail's HP-threshold admission (`AI-RETREAT-271`, `AI-RETREAT-274`) |
 | anything else | clear the sub-tick gate and acquire |
+
+A lone hostile flier of domain 3 (Dragon, Bat_Sonic created from `Data.bin`) never starts an automatic withdrawal: the Wimpy and Withdraw tests count only the ground slot of each cell and test no flier class (AI-1219).
 
 The group arms are separate routines: order 0 runs `R0008` per member, order 1 is `R0024`, order 2 `R0025`, order 3 an inline block with `R0153`, order 4 `R0154`, order 5 `R0026`, order 0x11 `R0155` (which ends in the order 5 routine) and order 0xff runs the standing acquisition `R0022` per member. Orders 2 and 5 send a member that holds an assigned target to the engagement setter and give the others the walk or the cast split; order 4 never reads the assigned target. The routine that holds the call site `L01991` has the call shape of order 3 and is undecoded. — AI-908, AI-910, AI-907
 
@@ -414,6 +418,8 @@ as the remembered cell and the stamp count 0; the diplomacy flip then finds the 
 writes nothing. That the area still holds the caster in later stages and the diagonal byte are
 Medium. — AI-829
 
+A cell holds one ground actor, one flier, one structure and one sack; a cloud reaches only the ground actor, while the staged and blast area loops pass the ground actor, the flier and the structure of each covered cell (MAGIC-616).
+
 The hook stores its first actor's cell into the second actor's remembered cell with count 0 and no
 compare, so a caster that the Darkness tail reaches as a unit (Medium) loses any earlier attacker's cell and keeps its own
 cell, which its own sight already marks and the filter drops. The map loader forces the diagonal
@@ -550,6 +556,8 @@ No withdrawal-specific automatic Teleport branch was found in the decoded retrea
 
 Each of the five `R0020` calls in the six chain windows centres on the actor's own cell (AI-862; the chain's count negative is AI-796, Medium). The block's cell lookup returns slot `+4`, the ground-actor slot of the cell record, so a domain-3 actor is not in the Heal list (AI-866; whether domain 3 is the flier class is Medium, MOVE-DOM-024; the caster is listed when registered, Medium, AI-800). The in-position gate passes when the actor faces the target's direction and the edge distance is within reach (AI-865; AI-798). A refused reacquisition of an AI-owned unit sets `ord+8` to 0xb and runs an idle turn, leaving the target pointer (AI-864). The executor body holds two timer-import calls and two table jumps, and the admission body and three direct callees of the admission hold one size-getter call; the executor's direct callees are not read for indirect calls (AI-868, Medium; AI-718). A Prismatic Spray list-B entry is not selected while list A is non-empty (AI-863, Medium: the footprint getter is unread). The Spray scratch lives in an object of 0xc320 bytes, so its capacity is at most 11627 dwords (AI-871, capacity Unknown; AI-SPRAY-266). For a Building target the selector loads a pointer at `+0x158` and stores through it, past a Building from the allocation at `L19151` (0x6c bytes) (MAGIC-529, Medium); the Stone Curse child writes past it as well (MAGIC-530), and ids 1 and 13 reach the Building rule (MAGIC-531, Medium).
 A refused reacquisition of an AI-owned unit runs an idle turn whose turn routine stores facing, a turn counter, a turning flag and +0x9d (meaning unread), and in the window read no order, route or position field (AI-864, AI-884; Medium for the call as a whole, AI-395).
+
+An attack order on a Building by a mage whose weapon carries a Spell is not refused by the guard: reach above 1 reads matrix row 0, which has no zero, and the Building's `vt+0x20` is 0. Fire Arrow and Lightning then take max(B+r-5, 0) hit points with r drawn from 0..S; 11 of the 22 Fire Arrow cells of the Humans table with the mage bit can take 0 (the Generator table holds 4 more, 2 with minimum 0) (Medium, `MAGIC-617`).
 
 Of the routines that load the scratch record, 38 were decoded and none stores an occupant slot through the scratch base (AI-947, Medium); the two capped windows hold no store at `+4` or `+8` through the scratch base (AI-949), and the release `R0057`, outside those 38 and read by older claims, clears slot `+4` or `+8` with no identity compare (AI-950, High / Medium). The 15 direct callees that the Teleport negative left undecoded and its nine immediate-26 sites are read: they load no spell id in their own bodies (AI-948, Medium); the closure below the callees and the ordinary cast pick stay as AI-816 states, and the direct callee `R0009` calls the cast table; four of the callees, `L08089`, `R0027`, `R0028` and `R0029`, are read as the corpse-list iterator of the Control Spirit arm (MAGIC-539); a spell-weapon release does not test the application's result and every path enters recovery (MAGIC-540, High / Medium); a kind-8 cast at a dead or off-map target proceeds and a mana refusal retries (MAGIC-541, Medium); a draw during the creature's own cast writes only order fields, read after recovery (AI-1093, High / Medium). The callee `R1362` that follows the slot store in each occupy arm (body unread) has four direct call sites, all in the occupy (AI-942, Medium; a computed call is not excluded); a corpse that is not torn down and is alone in the retreat square gives a zero positive-HP count in the flee helper, and whether this occurs in play is Unknown (AI-945, Medium), and its list count byte does not wrap for a radius byte of 7 or less (AI-946).
 

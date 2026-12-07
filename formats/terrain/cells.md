@@ -26,6 +26,8 @@ attaches **in its own constructor**, after the ingest, to a per-cell record:
   - So a Wall of Earth is the only area effect that writes passability, and it does so through this arm rather than through anything in the area module. The registration is `R1075`, which then calls the recompute at `L05479` or `L05480`; the removal is `R1078`, whose slot clear is at `L05489` and recompute at `L05490` (`MAGIC-WALLBLOCK-045`, `MAGIC-AREACOST-046`, `MOVE-085`).
 - `+0x2c`, u8.
 
+A cell holds one ground actor, one flier, one structure and one sack; a cloud reaches only the ground actor, while the staged and blast area loops pass the ground actor, the flier and the structure of each covered cell (MAGIC-616).
+
 **Mission start** (`TERR-228`, `TERR-229`, `TERR-230`, `TERR-238`, `TERR-239`, `TERR-240`). The
 world constructor `R0116` fills four 64 KiB planes, cost with 1 and static, dynamic and height
 with 0, empties the 100-bucket record map and reads the ten `map.reg` `Cost` keys into
@@ -103,6 +105,8 @@ Sack+10, refuses Dynamic bit 0, and rejects every nonzero existing+10 slot.
 Writing an empty existing+10 returns without recompute. Missing-record creation
 zeroes 52 bytes, captures current Cost/Static before setting Static bit 5, stores
 the Sack, then recomputes. — SAV-SACKENTRY-590
+
+A refused registration is final for loot: the new Sack is deleted with its container and gold, and no neighbouring cell is tried in the routes read (Medium, `ITEM-311`). — ITEM-311
 
 Sack removal clears a present record's+10 without testing zero or identity,
 then recomputes. Missing records return 0. Its deletion predicate tests the four

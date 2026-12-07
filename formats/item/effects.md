@@ -96,6 +96,8 @@ the shield, then armor cells 2..9, so the last writer is an armor when one carri
 recompute zeroes the live elemental bytes and refolds the modifier block without re-walking the worn
 items, and a load restores the saved block (`ITEM-255`).
 
+Taking off an armour or shield with keys 44..48 leaves its element in the modifier triple, and a weapon of class below 10 taken up replaces the triple with its own bytes; the derive folds the current triple and re-walks no item (Medium, `ITEM-310`).
+
 No instruction in an arm body stores into or points at the modifier damage-kind bytes
 `+0x10e..+0x113`; each arm tail calls `vt+0x50`, which recomputes the live bytes `+0xce..+0xd3`
 from the modifier. That no effect apply or remove changes the modifier bytes, callees included,

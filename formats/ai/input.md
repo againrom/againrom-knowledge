@@ -25,6 +25,8 @@ of the caller at `L19123` of the shop open wrapper are unsearched (SHOP-173, TAV
 A fountain's charge is spent before any test of the receiver (ITEM-257).
 A potion drunk from the pack is deleted at health above 0 (ITEM-260, ITEM-261); a charges-only effect it carries is applied once and not stored (ITEM-260, MAGIC-502; Medium that a Potion Effect of that mode reaches that branch, and for the mana arm, with no mage test in the arm summary of ITEM-261).
 
+An attack order on a Building by a mage whose weapon carries a Spell is not refused by the guard: reach above 1 reads matrix row 0, which has no zero, and the Building's `vt+0x20` is 0. Fire Arrow and Lightning then take max(B+r-5, 0) hit points with r drawn from 0..S; 11 of the 22 Fire Arrow cells of the Humans table with the mage bit can take 0 (the Generator table holds 4 more, 2 with minimum 0) (Medium, `MAGIC-617`).
+
 ## Player input contract (`AI-INPUT-121`, `AI-SELECT-122`, `AI-PANEL-123`, `AI-MINIMAP-124`, `AI-KEY-125`, `AI-CURSOR-126`, `AI-INPUT-127`)
 
 Input is edge-driven. The base dispatcher maps physical Windows messages to each surface's
@@ -105,6 +107,8 @@ patrol cursor and opcode `0x1d` exist, no shipped panel or key route leaves Patr
 immediate Retreat command. Exposing Patrol is an authored extension (AI-PANEL-123,
 AI-CURSOR-126).
 
+A Move onto an adjacent cell that a hostile holds stays a Move: the walk is refused beside the cell, the unit stands down and the Move is re-issued, and from the second refusal the reacquisition strikes a hostile in reach, normally the occupant (AI-1221).
+
 ### Member resolution of a group command
 
 The first listed id decides the whole command: when it does not resolve, the dispatcher exits before
@@ -125,6 +129,8 @@ into it, calls the parked-scroll helper `R0014` on each and appends the group; o
 the target id up in the actor list and the structure list. Found in neither, it leaves before the
 order arm: no setter runs, the members keep their own state and order block, and a scroll named by
 the command stays in the pack. — AI-1018
+
+A pickup order (`0x21`) for several selected heroes runs the same prologue: every listed hero joins the new group of order byte 0. The arm then looks the sack up at the clicked cell and, when found, calls the pickup setter once, for the member variable the resolve loop left, the last listed id's resolution; a failed last resolution leaves it 0 and the arm reads through it untested. The other heroes receive no order. — AI-1223
 
 For the attack order the new group holds exactly the resolved selected actors: each
 is moved out of its old Group by the member remove and add routines (`R0152`,

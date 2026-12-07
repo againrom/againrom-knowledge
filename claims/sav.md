@@ -19374,6 +19374,69 @@ Listings `evidence/listings/pass10/forced.txt` (`R1543..R1356`, 195 instructions
 
 **Unknown.** Whether the search driver `R0053` drops or rebuilds a saved list whose first cell is far. The run that settles it: write a save whose route list starts 5 cells from the unit, load it and follow the unit's cell per tick.
 
+## A SAVE written over an existing file (EXP-0686)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1628 | A frontend SAVE onto an existing name opens it with flags that, by MFC's documented behaviour (Medium), empty it; the writer then writes header and blob, patches offset 4, closes; the driver reopens it and appends label, store, record. | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+
+### SAV-1628
+
+Windows of passes N5, N6 and N7: `evidence/n5/listings/docwriter.txt` (`R0804` whole),
+`evidence/n6/listings/drvhead.txt`, `evidence/n7/listings/drvmid.txt` and `evidence/n6/listings/drvtail.txt` (the
+frontend SAVE `R0084` at its file calls), and the call census `evidence/n6/callers.tsv`. Library routines are named
+by their MFC roles from the registry entries `L02301`, `L18022`, `R2316`, `R1454`, `L20759`, `L18024`
+and `L20760`; the reading of the open flags is MFC's.
+
+- Order of file operations, mode 2 frontend SAVE (`R0084` passes the save name to `R0804` at `L08401`):
+  1. Open for writing. The document writer constructs a file object (`L20761`) and opens the name with flags
+     `0x1011` (`L20762`, `L20763`): create, write, exclusive. Create without no-truncate empties an existing file
+     at this call (MFC behaviour, Medium). On failure it destroys the object and returns 1 (`L20764..L20765`).
+  2. Serialize the document into a memory file and compress it (`L20766..L20767`); no file call.
+  3. Five writes (`L20768`, `L20769`, `L20770`, `L20771`, `L07875`): the magic, a zero dword, the version
+     `0x0BAD0002`, the compressed length and the compressed block (`SAV-FRAME-021`).
+  4. Take the position (`L20772`); when the document's `+0xc` is set, write a 0x100-byte region (`L20773`,
+     `L20774`).
+  5. Seek to offset 4 from the start (`L20775`) and write the position there (`L20776`).
+  6. Close (`L20777`) and return 0.
+  7. The driver ignores that return (`L20778` onward). It constructs a second file object (`L20779`), opens the
+     same name with flags 2 (`L20780..L20781`), read-write with neither create nor truncate, and does not test
+     the result; it seeks to the end (`L20782..L20783`) and writes 0x100 bytes from `frame+0x134`, the label
+     region (`L08786..L08787`).
+  8. After building the application store it writes the store through `R1390` (`L08122`) and the campaign record
+     through `R1294` (`L06699`) to the same object (`SAV-CAMPTAIL-070`), closes it (`L20784`) and destroys it
+     (`L20785`).
+- No other name. The windows hold no second file name, no delete, no rename and no flush; in the call census the only
+  open sites inside the driver are `L20781`, and inside the document writer `L20763`; none lies in `R1390..R1450` or `R1294..R0434`. The DeleteFileA routine
+  `L20786` is called only from a shutdown routine (`L20787`), not from the save path.
+- Population of the negative. No copy, rename, delete or flush appears in the three windows (`R0084..L20783`,
+  `L20788..L20789`, `L20790..L20791`) and the census of rel32 calls to the seven library routines; the span
+  `L20789..L20790` is unread, no census of indirect calls through import slots (DeleteFileA, MoveFileA, CopyFileA,
+  FlushFileBuffers) was made, and the caller `L08402` of `R0804` is not read. The claim covers the frontend mode 2
+  SAVE.
+- What is on disk when the write stops after each step (the old content is gone from step 1):
+  1 and 2: an empty file. 3: a prefix of the 16-byte header and the block; the dword at offset 4 is 0. 4: the same
+  plus, for a server document, the 0x100 region. 5 and 6: the header with offset 4 patched and the block, with no
+  tail. 7: the same plus the 0x100 label. 8: the same plus the store, then plus the campaign record; after the close
+  the file is complete.
+- Loading such a file. The reader tests the magic ("Invalid save file.") and the version ("Outdated save file."),
+  ignores the dword at offset 4 and reads the length at offset 0xc and that many bytes from 0x10 (`SAV-FRAME-021`); the
+  load paths then read the store and the campaign record from the following bytes (`SAV-CAMPTAIL-070`). So a file
+  cut after step 3 passes the header tests; what the loaders do with a missing tail is not read.
+
+**Extends.** `SAV-FRAME-021` (the open mode and the order of the writes), `SAV-CAMPTAIL-070` (the reopen, the seek to
+the end and the label write before the store), `SAV-TAILEXT-062` (the label region is written by the driver).
+
+**Confidence.** High for the order of calls and their arguments (whole windows; EN and RU are one image). Medium for
+the effects of the library calls: the flag meanings and the truncation at open are MFC's documented behaviour, not
+read from the library bodies here. The second open is untested, so a failure there (for example after a failed first
+open) leads into the seek of an unopened object, whose outcome is Unknown. The server caller `L08402` of the document
+writer is counted, not read.
+
+**Unknown.** The run that settles it: in the original, overwrite an existing save while a file monitor records the
+calls (create with truncation, writes, seek, close, second open, writes, close); then end the process after the first
+close and load that file.
+
 ## EXP-0677 claims
 
 Evidence is a static read of the EN `rom.exe` (input hash in `evidence/n1/input.json`) in two committed windows of

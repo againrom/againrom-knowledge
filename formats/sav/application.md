@@ -18,6 +18,8 @@ encoding apply directly; state entries have no CArchive tags. — SAV-EXT-009,
 SAV-EMB-004 (its run-to-EOF extent clause is partially retracted by
 SAV-TAILEXT-062), SAV-TAILEXT-062, SAV-CAMPTAIL-070, REG-FMT-017, REG-099
 
+The label region, the state store and the campaign record are appended by the frontend driver through a second open of the save name after the document writer has closed it (`SAV-1628`).
+
 Both located save dialogs read the label's fixed buffer, but the
 selection-to-writer path passes only the NUL-terminated string. Bytes after
 the first NUL can be stale destination-buffer residue on fresh SAVE; they

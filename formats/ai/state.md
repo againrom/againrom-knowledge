@@ -102,6 +102,8 @@ A player order with a target that is gone at dispatch still leaves a new Group o
 the listed members. — AI-1018 The centre of a player's formation order uses the same centroid routine
 as the guard setter: the unsigned mean of fine positions, of which the order takes the high byte. — MOVE-217 The destination each formation member gets is the 8-bit sum of the command cell and its offset per axis, clamped per axis to the playable rectangle. — MOVE-216
 
+A pickup order leaves the same new Group of order byte 0; only the dispatcher's member variable after the last id (the last id's resolution; 0 when it does not resolve) gets command state 2 (which selected hero is last: Medium, the client walk order is Unknown, `ITEM-246`). — AI-1223
+
 The script Guard command calls the same setter with the low byte of its node's Par1. A
 nonzero argument replaces MinimalGuardRange as the floor, so that radius is
 max(`+0x2c`, Par1) with no minimum of 8; the other five direct callers pass 0. The one
@@ -224,6 +226,8 @@ The scope is the stepper `R0147`; a second routine `L19015` that calls
 the same pair and loops the per-sub-tick pass is not read as to whether it runs.
 The slot `+0x14` bodies of the Building and Shop classes read create no spell effect (SAV-1457); the Outpost body reaches the instant dispatcher `R0262`, which calls temporary-caster wrappers (SAV-1388, MAGIC-235), and whether it starts a spell effect is Unknown. The Building, Outpost, Tavern and Shop vtables hold the same `+0x2c` and `+0x34` targets (MAGIC-528), and a Prismatic Spray selector word at `+0x158` lies past a Building from the allocation at `L19151` (MAGIC-529); so do the Stone Curse child's stores at `+0x144` and `+0x150` (MAGIC-530), and ids 1 and 13 reach the Building rule (MAGIC-531). The type-9 structure caster is ticked by no routine read, and the list accessor sites in `L02158..L19165` are unread (SAV-1458).
 — SAV-1410, AI-449, SAV-1427, SAV-1409
+
+An attack order on a Building by a mage whose weapon carries a Spell is not refused by the guard: reach above 1 reads matrix row 0, which has no zero, and the Building's `vt+0x20` is 0. Fire Arrow and Lightning then take max(B+r-5, 0) hit points with r drawn from 0..S; 11 of the 22 Fire Arrow cells of the Humans table with the mage bit can take 0 (the Generator table holds 4 more, 2 with minimum 0) (Medium, `MAGIC-617`).
 
 On LOAD the Building container is loaded before the check binder runs; a saved
 Outpost record, if the stream holds one, is restored raw first; the binder

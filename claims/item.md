@@ -338,7 +338,7 @@ three per-class `Equip` bodies the Medium clause left unread, and
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | ITEM-CMD-007 | Moving an item is one command, `0x22`, with a source code and a destination code, and the ground is one of them. | High / Unknown | ● active (amended, partially retracted) | [EXP-0079](../experiments/EXP-0079-items-and-sacks/), [EXP-0275](../experiments/EXP-0275-consumable-use/) |
-| ITEM-DROP-008 | A drop lands where asked only within a Chebyshev distance of 2, otherwise at the dropper's own feet, and is never refused. | High | ● active | [EXP-0079](../experiments/EXP-0079-items-and-sacks/) |
+| ITEM-DROP-008 | A drop lands where asked only within a Chebyshev distance of 2, otherwise at the dropper's own feet, and is never refused. | High | ● active (amended) | [EXP-0079](../experiments/EXP-0079-items-and-sacks/) |
 | ITEM-PICK-009 | A pick-up is all-or-nothing: the whole sack, every item and all the gold, in one act, and nothing refuses it. | High / Unknown | ● active (amended, superseded) | [EXP-0079](../experiments/EXP-0079-items-and-sacks/) |
 | ITEM-SACK-010 | A sack is a `Token`, not an actor, an item or a building, and there is one per cell. | High | ● active (amended) | [EXP-0079](../experiments/EXP-0079-items-and-sacks/) |
 | ITEM-SACK-011 | A sack does not tick and does not expire; the engine has no such mechanism. | High / Medium | ● active (amended) | [EXP-0079](../experiments/EXP-0079-items-and-sacks/) |
@@ -417,6 +417,8 @@ and walks to it.
 
 **Confidence.** High: both windows are four named instructions in two arms of
 one routine, and the money arm's three refusals and the single debit are named.
+
+**Amended.** `ITEM-311` (EXP-0686, Medium: the Sack deletion through `vt+4` and the meaning of dynamic bit 0 are Medium): the command is not refused, but when the drop cell has no sack and its dynamic plane has bit 0 set, the new Sack is not registered and is deleted with the dropped container, so the item, or the gold of a `0x23` drop, is destroyed. No other cell is searched in the routes read (death `R0871`, item drop, gold drop, script drop-all) and in `R0472`, `R0944`, `R0938`; the callers `L20715`, `L02084`, `L20716`, `L20717` are counted, not read.
 
 ### ITEM-PICK-009
 
@@ -5152,6 +5154,145 @@ Older claims `ITEM-211`, `ITEM-152`, `TEXT-081`, `TEXT-129`, `TEXT-130`, `TEXT-1
 **Unknown.** Settle with a read of Spells row 11 and the RU `main` rows 118, 123, 124, or the original's hover over a weapon with the effect.
 
 **Amends.** None. **Extends.** `ITEM-211`, `TEXT-081` (its Unknown on spell ids outside the book stays: inferred here, not read), `TEXT-129`, `TEXT-130`.
+
+## Shield and a two-handed weapon (EXP-0686)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-309 | Weapons column `2 handed` (definition parameter 14) = 2 decides: equipping such a weapon moves a worn shield to the pack, and equipping a shield moves such a weapon there; neither is refused (Medium). Bows and Crossbow are two-handed. | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+
+### ITEM-309
+
+Composed from published bodies, the committed EXP-0288 table `evidence/instructions.tsv` (bodies `shield-equip` and
+`weapon-equip`) and the committed EXP-0106 table `evidence/weapon-columns.txt`; no new window. Census in
+`evidence/derived/d7-twohanded.tsv`.
+
+- Shield attach `R0849`. When the shield's byte `+0xc` is 0 it shows `"Invalid shield"` and returns
+  (`L04709..L20718`). Otherwise it evicts an old shield through that item's `vt+0x3c` (`L20719..L17285`).
+  Then, when the weapon slot `actor+0x74` is nonnull (`cmp`, `je L20720` at `L20721`/`L20722`), it reads
+  parameter `0xe` of that weapon's definition through `R0476` (`L04712..L20723`) and, when it equals 2
+  (`cmp dword ptr [eax], 2`, `jne L20720` at `L20724`/`L20725`), calls the actor's `vt+0x40` with the weapon
+  (`L20726`) and passes the returned item to `R0929` on the pack `actor+0x7c` (`L20727`, `L04713`). It then
+  stores the shield at `actor+0x78` (`L04708`).
+- Weapon attach `R0850`. It reads parameter `0xe` of the new weapon (`L20728..L20729`); when it equals 2
+  (`jne L20730` at `L20731`) and the shield slot `actor+0x78` is nonnull (`je L20730` at `L20732`), it calls
+  `vt+0x40` with the shield (`L20733`) and passes the return to `R0929` on `actor+0x7c` (`L20734`), then stores
+  the weapon at `actor+0x74` (`L04707`). The same pair of arms is `SAV-EQUIPORDER-552`'s opposite-hand eviction and
+  `HERO-EQUIP-017`'s two-handed test.
+- The column. Parameter `0xe` is the Weapons title `2 handed` (slot i = title i+1, `ITEM-WEAPCOL-021`). The simulation's
+  equip path reads parameters 5, 0xc, 0xd and 0xe only and applies no class rule (`ITEM-WEAR-057`); no other
+  shield-weapon test is in the two bodies.
+- The census, EN = RU: `2 handed` is 2 on 8 of the 27 Weapons rows (Two Handed Sword, War Hammer, Staff, Shaman Staff,
+  Two Handed Axe, Short Bow, Long Bow, Crossbow) and -1 on the others. Of the ranged rows (attackType 5 or 11), Short
+  Bow, Long Bow and Crossbow are two-handed; Sonic Beam, Flame Thrower and Boulder Thrower are not.
+- So a shield is never worn with a bow or a crossbow: the later of the two equips moves the other to the pack. A
+  shield can be worn with Sonic Beam, Flame Thrower or Boulder Thrower, and with every one-handed melee row.
+- The client. The doll's drop handler refuses a drop into slot 0 or 1 when `member+0x74` is 3, 7 or 8
+  (`ITEM-WEAR-057`) and has a two-handed displacement arm between `member+0x15c` and `member+0x160` (`TOWN-350`); what
+  `member+0x74` holds and the arm's test are not read here.
+
+**Extends.** `ITEM-248` and `ITEM-CONT-004` (the pack insert `R0929` and `R0930`).
+
+**Confidence.** High for both eviction arms, the parameter and the census (committed instructions and table). Medium
+for the pack insert: `R0929` and `R0930` are read whole in `ITEM-248` and `ITEM-CONT-004` (not in this
+experiment); no capacity refusal was found (Medium). Medium for the doll: its refusal and displacement tests are not
+identified, so whether the doll refuses rather than displaces in some case stays open, and a full pack is not
+excluded.
+
+**Unknown.** The run that settles the doll: in the original, a hero wearing a shield drags a Long Bow onto the weapon
+slot of the equipment doll; record whether the drop is refused, or the shield goes to the pack.
+
+## Worn elemental damage on removal and on a plain weapon (EXP-0686)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-310 | Worn elemental damage is one modifier triple `+0xf9..+0xfb` that the last writing equip sets whole; no routine re-walks worn items. Taking armour off leaves its element; taking up a class-below-10 weapon replaces it. | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+
+### ITEM-310
+
+Composed from published bodies; no new window.
+
+- One triple. Effect keys 44..48 and the weapon element write the same three modifier bytes: base `+0xf9`, spread
+  `+0xfa`, kind `+0xfb`. Each key arm assigns all three, reading no old byte (`ITEM-253`). `Weapon::Equip` `R0850`
+  assigns them from the weapon's `+0x65..+0x67` for classes below 10, adds base and spread and sets kind 1 or 2 for
+  classes 11 and 12, and stores nothing for class 10 or above 12 (`ITEM-254`). Inside `Weapon::Equip` the effect
+  walker `R0855` is the last call, after those stores (`ITEM-254`), so the weapon's own key-44..48 Effect, if any,
+  overrides its column element.
+- Removal. The remove arms of keys 44..48 ignore the multiplier and write the same bytes again, so taking off an armour
+  or shield with such a key restores nothing: its element stays (`ITEM-EFFSYM-148`). Weapon removal assigns 0 to all
+  three for classes below 10 and subtracts for 11 and 12 (`ITEM-161`), so it also erases an element an armour wrote.
+- Recompute. Every effect arm ends in the derive `vt+0x50` (`ITEM-EFFSYM-148`). The derive zeroes the live block and
+  folds the modifier bytes: live `+0xb9` and `+0xba` receive them added and live `+0xbb` the kind (`L03969`,
+  `R0846`); it calls no equip method and no walker, and the walkers' only rel32 callers are the six equip and remove
+  methods (`ITEM-255`). So the live element is always the current modifier triple, and the triple is whatever the last
+  writer left.
+- Order of combination. There is no sum over items: the triple is assigned, not accumulated, except the class 11 and 12
+  weapon arms, which add base and spread to the current pair. At mission entry and tavern hire a matched `Humans` row
+  equips the weapon, then the shield, then armour cells 2..9, so an armour key overrides the weapon's element
+  (`ITEM-255`). In play the order is the order of the equip and remove events.
+- Consequences. Armour off: element unchanged until another writer. A plain weapon of class below 10 taken up: the
+  triple becomes that weapon's `+0x65..+0x67`; for a weapon without an element those are taken to be 0, which erases an
+  armour's element (the bytes of each shipped weapon are not counted here).
+
+**Confidence.** High for the arms, the removal behaviour and the fold (bodies read whole in the cited claims). Medium
+that no other routine re-walks worn items (`ITEM-255`: rel32 and aligned-dword caller census) and for the zero bytes
+of a plain weapon.
+
+**Unknown.** The run that settles it: in the original, a hero wears an armour with a key from 44..48 and a plain sword;
+read `+0xf9..+0xfb` and the blow's elemental kind after taking the armour off, then after taking a plain dagger up.
+
+## Loot on a cell that refuses a sack (EXP-0686)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-311 | Loot goes only to its one drop cell: a sack there absorbs it, else a new Sack is registered. A cell with dynamic bit 0 refuses it; the Sack is deleted with container and gold (Medium). No other cell is searched in the routes read. | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+
+### ITEM-311
+
+Composed from published bodies and the committed EXP-0651 listings `q7-sack-place-R0944.txt` and
+`q7-sack-merge-R0472.txt`, with one new window and one census (`evidence/n4/listings/sackdtor.txt`, the Sack
+destructor `L17000` whole; `evidence/n4/callers.tsv`).
+
+- The drop cell. Death gives the sack routine the corpse's own position `actor+0x10` (`ITEM-DEATH-012`, `ITEM-256`);
+  the script drop-all does the same through `R0871` (`TRIG-DROPALL-024`). An item drop (`0x22` destination 3) and a
+  gold drop (`0x23`) use the clicked cell when both axis differences from the dropper are at most 2, else the
+  dropper's own position (`ITEM-DROP-008`). No route computes another cell.
+- Merge or create. `R0472` looks the cell up (`L12419`). With a sack there it drains the incoming container into
+  it (`R0450` at `L04885`) and adds the gold (`L20735..L02221`). Without one it builds a 0x44-byte Sack at
+  that position, adopting the container (`L20736`) or empty (`L20737`), and registers it through `R0942`
+  (`L20313`).
+- Refusal. The registration `R0938` returns 0 when the cell's dynamic plane has bit 0 set, before any lookup
+  (`SAV-SACKENTRY-590`). Dynamic bit 0 blocks ground: the dynamic plane starts as a copy of the static plane (blocking
+  terrain and the border) and the recompute adds it with bit 2 for a building or object cell (`TERR-PASS-073`). On 0,
+  `R0942` calls the new Sack's `vt+4` with 1 (`L20738..L20317`) and returns 0 (`L20739`); `R0472`
+  returns 0 at once (`L20740`), so the gold is not added; `R0944` sends no sack notice (`L20741`).
+- What is lost. The Sack destructor (N4) releases the id (`L17021`) and, when `+0x40` holds a container, calls
+  `R0943` on it with 1 (`L20742`), the container's deleting call that `ITEM-DEATH-012` names for the NPC case, and
+  stores 0 there (`L20743`). So the items of the dropped container are deleted with the Sack, and the gold is never
+  stored anywhere. Death then gives the corpse a fresh empty container (`ITEM-DEATH-012`); the gold arm has already
+  debited the player (`MENU-094`).
+- Routes (census N4, rel32 calls over `.text`): `R0944` is called at `L20744` and `L20745` (the item drop) and
+  `L20746` (inside `R0871`); `R0871` at `L04754` (death), `L20747` (script drop-all) and `L20715`; and
+  `R0472` at `L20748`, `L20749` (the gold drop), `L02084`, `L20716`, `L20717` and `L20750`. None of
+  the routes read tests the return value or retries another cell.
+- Population of the negative. No other cell is searched in the routes read (death `R0871`, item drop, gold drop,
+  script drop-all) and in `R0472`, `R0944`, `R0938`; the callers `L20715`, `L02084`, `L20716`,
+  `L20717` are counted, not read.
+- Answer. Search order, radius and tie rule: none in those routes; the only cell is the drop cell. No-place outcome: the items and the
+  gold are destroyed, with no message. A refusing cell is one ground cannot enter: a flier dying over blocking terrain
+  or a building cell, or a drop clicked onto such a cell within 2.
+
+**Amends.** `ITEM-DROP-008`: its "never refused" holds for the command; on a refusing cell the drop is destroyed.
+
+**Confidence.** High for the cell choice, the merge, the refusal branch, the deletion and the ignored returns
+(listed instructions; EN and RU are one image). Medium that `vt+4` of the Sack vtable runs `L17000` (the slot entry
+is not read here; `ITEM-SACK-010` names an overridden destructor), and that dynamic bit 0 is set exactly on blocking
+terrain, the border and building or object cells (`TERR-PASS-073` names both writer lists incomplete). The routes
+through `L20715`, `L02084`, `L20716` and `L20717` are counted, not read.
+
+**Unknown.** The run that settles it: in the original, a Dragon whose kill rolls gold dies over water; record
+whether a sack appears on that cell or on any neighbour. Then a hero drops an item onto a water cell within 2 cells
+and the pack and the map are read.
 
 ## An empty item in an item-cast order, charges-only potions and mana potions
 

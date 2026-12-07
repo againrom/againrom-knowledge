@@ -227,6 +227,8 @@ admitted attack into cast state `0x0d` with the weapon's Spell, and the
 admission and release test no distance. The Spell's Max Range (`Spell+9`) is
 not an operand of the stop or the gate on this path (`MAGIC-409`, `MAGIC-410`).
 
+Against a Building the same stop applies, with the Building measured as a one-cell token; the guard of the attack setter cannot refuse a member whose reach is above 1 (Medium, `MAGIC-617`).
+
 ```
 reach    = 1 + (weapon @.range - 1)      @.range -1 counts as 1
 stop     = first cell centre with edgeDistance(caster, target) <= reach
@@ -529,6 +531,8 @@ reception remain unread. — MAGIC-TELEPORT-365, AI-617
 An item-cast order takes one unit from the pack before the item's record is tested; a null record
 from the getter `R2173` (a list whose dword `+0xc` is zero) ends the order without starting a cast
 (High) and without returning the unit (Medium: the exit is read through ITEM-250 and ITEM-WHOLE-128). — ITEM-259, AI-617
+
+A second scroll used during a running scroll cast is taken from the pack and overwrites the scroll pointer; in the guarded state (action word 0xd or 0xe, completion 0) the first cast completes, the first scroll is not returned, and the second cast, queued as the next order, finds the pointer cleared by the first cast's tail and pays mana at admission as a book cast (Medium across ticks). In the install-to-admission gap and at the exit tick a matching scroll cancels the first cast and returns the first scroll (`AI-490`). — AI-1222
 
 Pending kind 9 at progress zero tests the returned heading and maximum
 unsigned-byte coordinate difference against reach. Failure calls approach;

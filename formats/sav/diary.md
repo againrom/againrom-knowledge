@@ -43,6 +43,8 @@ The kill tally is written after the experience award, and no award body reads it
 amount before the cap is the same for the first and the hundredth kill; the cap reads the current
 level. — HERO-209
 
+The experience award does not read the Diary; the Diary is the per-type kill list the claims read, it is saved in the Player record tail and a single-player mission entry keeps it. — HERO-265
+
 ## Mutation and notification
 
 The located mutation first decrements a nonzero word, then increments the
