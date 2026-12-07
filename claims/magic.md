@@ -6157,6 +6157,57 @@ the R draw is `MAGIC-301`'s, and the weapon power as the Effect value is
 Building; record whether the client offers the attack cursor on it, the Building's hit-point word before and after
 ten casts, and the hero's mana word.
 
+**Amended.** `MAGIC-622` (EXP-0687, Medium): in runs of the EN original, at one Tower with one hero, the client
+offered the attack cursor on the Tower, a main-view click under it built the move order (`AI-1232`) and two minimap
+clicks built no order (`AI-1233`), so no attack order on a Building was received in those runs; the Tower's `+0x42`
+stayed 30000. Group and script orders and other Buildings were not tried.
+
+## A mage's attack on a Building in the original (EXP-0687)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-622 | In the EN original, at one Tower with one hero, a main-view attack click built a move and two minimap clicks built no order; no attack order on a Building was received and the weapon Spell did not strike it (group, script orders untried). | Medium | ● active (branch candidate) | [EXP-0687](../experiments/EXP-0687-rom1-runs/) |
+
+### MAGIC-622
+
+Composed from `AI-1232` and `AI-1233` and the L1 counts of `evidence/derived/counts.tsv`, `fields.tsv` and
+`buildings.tsv`. Setup: the owner save `game0021.sav` (means 1); the hero holds a Weapon whose Spell has id 1 (Fire
+Arrow) and whose castSpell Effect value word is 10.
+
+- The order. At one Tower with one hero, two main-view clicks under the attack cursor (one after A, one with Ctrl)
+  built the move order (`AI-1232`), and two minimap clicks built no order (`AI-1233`). No input of these runs
+  produced the attack order on a Building that `MAGIC-617`'s chain starts from. `AI-SURFACE-063` bounds the player
+  surfaces to the map click, the command panel and the small-cursor surface; the panel's attack button was read as a
+  cursor only, and no Tower click followed it. Untried: other Building kinds, other heroes, a group or marquee
+  selection, a script order, and a click after the panel's attack button.
+- The Building. The Tower's `+0x42` stayed 30000 to the end of L1; the Building rule `R0653` counted 0 from
+  `counts1-00` to `counts-final`, with no positive control.
+- The weapon Spell elsewhere. In L1, between dumps `counts1-05` and `counts2-01`, the weapon wrapper `R0002`
+  counted 3, all from the release site `L20802`; the admission `R0268` counted 4 in all (3 from `L16083`, 1 from
+  `L19353` after the walk, not identified; the fourth appears between `counts2-04` and `counts2-05`) and the child
+  apply `R0564` 3 (three keys, return `L18628`). The mana word `+0x9a` read 145 at 20:17:11Z, 20:17:33Z and
+  20:22:26Z and was not read between; a later cast (the Fire Wall from the scroll) lies between the last two reads.
+  No input of the run ordered an attack in that span; the source of the three releases and their target were not
+  identified. `MAGIC-516` already reads that a weapon cast spends no mana, and `MAGIC-CAST-003` that the admission
+  skips the cost when `actor+0x68` is nonzero, so this run neither adds to nor contradicts that read. The side panel
+  showed the Fire skill at 0 before and 1 after (capture, not committed).
+- Answer. In these runs an attack on a Building was not turned into the weapon's spell, because no attack order on a
+  Building was received: a main-view click under the attack cursor built a move, and two minimap clicks built no
+  order (the minimap's cause is unread, `AI-1233`). What a received attack order on a Building does (`MAGIC-617`) was
+  not reachable from these clicks.
+
+**Confidence.** Medium: composed from one hero, one Tower and one save; the minimap's reading is Medium and its cause
+is unread (`AI-1233`); the source of the three releases was not identified. The zero counts had no positive control;
+`counts.tsv` names the dump of each row and has no time column.
+
+**Amends.** `MAGIC-617`: its unread client step is read in a run, at one Tower with one hero. The cursor offered on a
+Tower is the attack cursor, a main-view click under it builds a move, and two minimap clicks built no order, so the
+order its chain starts from was not produced by these clicks.
+
+**Unknown.** Whether another surface (a group order, a script order) builds `0x19` on a Building, and whether other
+Buildings, heroes or a click after the panel's attack button do. Ten casts at a Building were not made. The mana word
+between the reads and the source of the three releases were not read.
+
 ## EXP-0680 Q8 claims
 
 Evidence is a static read of the EN `rom.exe` (the RU image has the same SHA-256, `evidence/images.tsv`) in the windows of EXP-0680 passes N11 and N20 (`evidence/n11`, `evidence/n20`), with published bodies cited at their grades.

@@ -420,6 +420,12 @@ one routine, and the money arm's three refusals and the single debit are named.
 
 **Amended.** `ITEM-311` (EXP-0686, Medium: the Sack deletion through `vt+4` and the meaning of dynamic bit 0 are Medium): the command is not refused, but when the drop cell has no sack and its dynamic plane has bit 0 set, the new Sack is not registered and is deleted with the dropped container, so the item, or the gold of a `0x23` drop, is destroyed. No other cell is searched in the routes read (death `R0871`, item drop, gold drop, script drop-all) and in `R0472`, `R0944`, `R0938`; the callers `L20715`, `L02084`, `L20716`, `L20717` are counted, not read.
 
+**Amended.** `ITEM-315` (EXP-0687, High / Medium): the High reading that a drop lands where asked within 2 did not
+hold for the two gold drags made in the EN original, toward a Water cell at distance 2 (L1) and 1 (L2); both Sacks
+stood on the dropper's own cell. Either the client sent the dropper's own cell, or the cell it sent lay outside the 5x5
+window or differs from the cell the capture shows and the own-cell fallback above applied; the command's cell bytes
+were not read.
+
 ### ITEM-PICK-009
 
 - `R0448(sack)` credits `sack+0x3c` to the owner's `Player` money
@@ -5293,6 +5299,89 @@ through `L20715`, `L02084`, `L20716` and `L20717` are counted, not read.
 **Unknown.** The run that settles it: in the original, a Dragon whose kill rolls gold dies over water; record
 whether a sack appears on that cell or on any neighbour. Then a hero drops an item onto a water cell within 2 cells
 and the pack and the map are read.
+
+**Amended.** `ITEM-315` (EXP-0687, High / Medium): in two gold drags toward Water in the EN original (distance 2 and
+1) the purse went into a Sack on the dropper's own cell and the refusal route was not reached. `ITEM-316` (EXP-0687,
+High / Medium): four Water cells read dynamic bit 0 set; no item drop was produced by the gestures tried, so the
+refusal on Water stays unobserved.
+
+## A gold drop toward Water and the dynamic byte of Water cells in the original (EXP-0687)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-315 | In the EN original two gold drags from the pack toward a Water cell (distance 2 and 1) put the whole purse into a Sack on the dropper's own cell; the registration succeeded and no refusal ran. | High / Medium | ● active (branch candidate) | [EXP-0687](../experiments/EXP-0687-rom1-runs/) |
+| ITEM-316 | Four Water cells of map 10 read dynamic bit 0 set and three land cells read 0; the gestures tried (a staff drag from the portrait, drags of the pack's first cell) emitted no item drop, so an item's refusal on Water was not observed. | High / Medium | ● active (branch candidate) | [EXP-0687](../experiments/EXP-0687-rom1-runs/) |
+
+### ITEM-315
+
+Launches L1 and L2. Setups: the owner save `game0021.sav` (L1; the hero then walked to the shore, means 3) and the
+save `game0022.sav` that the original wrote in L1 (L2), each loaded through Load Game (means 1); no poke, no table
+change. Derived tables: `evidence/derived/counts.tsv`, `sacks.tsv`.
+
+- The drags. A left-button drag started on the first cell of the pack strip and ended with the pointer on a Water
+  cell: two cells east of the hero in L1, the cell `(34,64)` one cell from the hero at `(33,65)` in L2 (read from
+  captures, not committed; the cell the client sent was not read). Both times the purse fell from 100 to 0 (captures,
+  not committed). `ITEM-DROP-008` (High) sends the drop to the dropper's own cell when either axis difference exceeds
+  2, and `AI-PANEL-123` names the inventory-grid transfer and Drop Gold arms; the two were not separated here.
+- Counts per drag, as differences of consecutive dumps (`counts.tsv`). `R0472` once from `L20795`, the gold
+  drop's call (`ITEM-311`); the registration `R0938` once from `L20796` with a new Sack; the success insert
+  `L08163` once from `L20797`. The refusal arm `L20798`, the Sack destructor `L17000`, the container's
+  deleting call `R0943` and `R0944` counted 0 during the drags. In all, L1 `counts-final` has `R0938` 2 (keys
+  `k1` and `k2`) and `R0944` 1 (from `L20799`, before the first drag; `game0022.sav` holds a Sack at `(31,65)`
+  besides the one at `(33,65)`, and a death or script drop as its source is an inference). The zeros run from the
+  counter's installation (`counts2-00` in L1, `counts3-00` in L2) to `counts-final` and `counts3-final`; `counts.tsv`
+  names the dump of each row and has no time column. They had no positive control other than the positive counts of
+  the same routines in the drag.
+- The cell. `savfull -chase` of the saves written after each drag (`game0022.sav` in L1, `game0023.sav` in L2) puts a
+  Sack on `(33,65)`, the cell the hero stands on, and none on a Water cell.
+- Between the drags of L2 the hero left the cell and came back. The Sack destructor counted once from `L20800` and
+  `R0943` once from `L20801`, and the purse returned to 100.
+- The first stack argument of `R0472` was a stack address, so the cell the client sent was not read.
+
+**Confidence.** High for the outcome of the two drags (purse, counts, saved Sack cells). Medium for the cause: either
+the client sent the dropper's own cell (`AI-PANEL-123` reads "current cell" for the Drop Gold modal), or the cell it
+sent lay outside the 5x5 window or differs from the cell the capture shows and `ITEM-DROP-008`'s own-cell fallback
+applied; the command's cell bytes were not read. The gold landed on the dropper's own cell in both drags; two drags
+from one hero position do not show that it always does.
+
+**Amends.** `ITEM-311`: in two gold drags toward Water (distance 2 and 1) the refusal route was not reached.
+`ITEM-DROP-008`: its High "a drop lands where asked within 2" did not hold for the two gold drags made (distance 2
+and 1); `AI-PANEL-123` names the grid transfer and Drop Gold arms that were not separated.
+
+**Unknown.** The cell bytes of the `0x23` command a gold drag sends. The Drop Gold modal was not used.
+
+### ITEM-316
+
+Launch L2. Setup: the save `game0022.sav` that the original wrote in L1, loaded through Load Game (means 1).
+Derived tables: `evidence/derived/cells.tsv`, `counts.tsv`.
+
+- Dynamic plane. After the load, `deref 1 L04624 <0x20000 + (Y<<8|X)>` (the plane and key of
+  `SAV-SACKENTRY-590`) read `(34,63)` 1, `(34,64)` 1, `(35,64)` 0x31 and `(35,65)` 0x31, Water by the `10.alm` class
+  grid (navigation) and on the capture; `(34,65)`, `(32,65)` and `(32,64)` 0, land; and `(33,65)` 0x60, the hero's
+  cell. Bit 0 is set on all four Water cells and clear on the three land cells.
+- Gestures. In L2, between `counts3-00` and `counts3-final`: a drag of the first pack cell with an empty purse (the
+  gold cell, not an item) onto Water `(34,64)`; one click on the pack's scroll; one drag onto land `(32,64)` (the
+  card's first reading is the first pack cell with an empty purse; the run record, not committed, reads "drag it"
+  after the scroll click, so the dragged object is the scroll or the empty cell, not settled from a committed
+  record); one drag of the worn
+  staff from the side panel's portrait onto `(34,64)`. They counted `R0944`, `R0472` and `R0938` 0 times, and
+  the pack strip kept its one item (captures, not committed).
+- So the item drop the question names was not produced by these gestures, and the refusal of `R0938` on a Water
+  cell was not observed. The population is one worn-staff drag, one scroll click and the drags above; it does not show
+  that no gesture drops an item.
+- Water identity of the four cells is by the `10.alm` class grid (`tools/terrpass`, navigation) and a capture; the
+  class is not in a committed table.
+- Older reads of the same cells: the dynamic plane and its bit 0 (`TERR-PASS-051`, `TERR-PASS-053`,
+  `TERR-STRUCT-078`, `TERR-PASS-073`); `ITEM-311` names the refusal.
+
+**Confidence.** High for the eight bytes read (one map, one run). Other maps were not read; `TERR-PASS-051` and
+`TERR-PASS-073` give the static reading (Medium). The gesture that drops a pack item on the map was not found; why
+the scroll did not move was not read.
+
+**Amends.** `ITEM-311`: its Medium on the meaning of dynamic bit 0 now has four Water cells read with the bit set.
+
+**Unknown.** The run `ITEM-311` names: an item dropped onto Water within 2, and a Dragon whose kill rolls gold dying
+over water.
 
 ## An empty item in an item-cast order, charges-only potions and mana potions
 

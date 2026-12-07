@@ -2239,7 +2239,7 @@ Fourteen instructions, read whole: `R0228()` returns a block whose `+0x14` holds
 | AI-KEYMOD-059 | The three globals that gate the cursors are modifier-key latches: `[L00627]` vkey `0x11`, `[L00670]` vkey `0x10`, `[L00632]` vkey `0x12` — the last of them the system key, established from inside the image. | High | ● active | [EXP-0110](../experiments/EXP-0110-order-gates/) |
 | AI-PANEL-060 | The routine `AI-PANEL-053` calls the selection capability mask never looks at the selection: it is twenty instructions over one view-side flags word, and the only mode any selection can be refused is CAST. | High | ● active | [EXP-0110](../experiments/EXP-0110-order-gates/) |
 | AI-PANEL-061 | `view+0x144` is a selection-derived flags word rebuilt on every selection change, and only two of its six bits reach the panel — one of them ownership. | High / Medium | ● active (partially retracted) | [EXP-0110](../experiments/EXP-0110-order-gates/) |
-| AI-MINIMAP-062 | There is a second click surface, it is the SMALL-cursor one, and its gates are not the map click's. | High | ● active | [EXP-0110](../experiments/EXP-0110-order-gates/) |
+| AI-MINIMAP-062 | There is a second click surface, it is the SMALL-cursor one, and its gates are not the map click's. | High | ● active (amended) | [EXP-0110](../experiments/EXP-0110-order-gates/) |
 | AI-SURFACE-063 | The complete producer census: exactly three input surfaces reach the order-builder family, plus one producer with no cursor arm at all. | High / Medium | ● active (partially retracted, superseded) | [EXP-0110](../experiments/EXP-0110-order-gates/) |
 | AI-FANOUT-064 | One order carries at most 253 unit ids and the 254th is dropped in silence. | High | ● active | [EXP-0110](../experiments/EXP-0110-order-gates/) |
 | AI-SELECT-065 | `view+0x9b8` is a `CMapWordToPtr` from unit id to object, not an array, and the order carries every entry the per-object flag `+0x7c` marks. | High / Medium | ● active | [EXP-0110](../experiments/EXP-0110-order-gates/) |
@@ -2279,6 +2279,11 @@ It ends by clearing `view+0x99c` and notifying `0x40b` (`L00716`…`L00717`), th
 **Confidence.** High for the arm map and the five differences (the cursor-to-builder pairing and each builder's opcode byte are read out of the PE through its own section table on both roots with identical bodies; the handler is read end to end; the `s`/non-`s` partition is a property of the shipped art paths `AI-CLICK-050` already publishes). **The window's identity is inferred from those art names, not established** — what the image fixes is a second window whose click dispatches the small cursor set, and `s` for the scaled overview is the shipped naming, not a reading
 The EN and RU `rom.exe` are one image (SHA-256 `942e9b72…`), so their agreement
 on this code read is not independent corroboration.
+
+**Amended.** `AI-1233` (EXP-0687, Medium): in a run of the EN original the minimap showed cursor slot 17 (`sdefault`)
+in L2 before and after the attack cursor was armed over the main view, and two attack-armed clicks entered `R0233`
+without reaching `R0234` or any order builder, at the pointer positions read (not recorded in a committed table);
+the cause was not read.
 
 ### AI-SURFACE-063
 
@@ -12366,6 +12371,98 @@ handler) is not read.
 them standing still, one walking under a Move order; click the sack with the pickup cursor, save at once and every
 second. Record which hero walks to the sack, the command state and group of each, and whether the walking hero keeps
 walking.
+
+## The attack cursor on a Building in the original (EXP-0687)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1232 | In the EN original, at one Tower with one hero, two main-view clicks under the attack cursor (after A, with Ctrl) built the move order `0x16`, not `0x19`; the hero stood beside the Tower. With no key the cursor on it was select. | High / Medium | ● active (branch candidate) | [EXP-0687](../experiments/EXP-0687-rom1-runs/) |
+| AI-1233 | In the EN original two attack-armed minimap clicks entered the minimap handler and built no order; the cursor over the minimap read slot 17 (`sdefault`) in L2 (attack armed over the main view, not read on the minimap). | Medium | ● active (branch candidate) | [EXP-0687](../experiments/EXP-0687-rom1-runs/) |
+
+### AI-1232
+
+Launch L1 of the EN `rom.exe` under `tools/origrun` (`plans/R1.md` with amendment 1). Setup: the owner save
+`game0021.sav` loaded through Load Game (means 1); no poke, no table change. Derived tables:
+`evidence/derived/cursor.tsv`, `counts.tsv`, `fields.tsv`, `buildings.tsv`.
+
+- Cursor. The cursor global `[L00619]` was read against the handle at `+4` of each registered cursor object
+  (`L01211` default, `L01555` move, `L00629` swarm, `L00628` attack, `L06217` select). The
+  pointer rested on a Tower: a record of the Building vtable `R0492` with `+0x42` and `+0x44` both 30000, which
+  the side panel showed as a Tower at 30000 of 30000 (the Tower is identified by that panel capture, not committed;
+  8 of the 18 records read 30000 and 30000). With the hero selected the cursor over the Tower was select with no key
+  (20:16:37Z), attack with Ctrl held (20:16:38Z) and attack after A (20:16:48Z); a further attack read at 20:18:28Z
+  belongs to the Ctrl step. One attack read at 20:17:56Z belongs to the step "panel attack button then overview"; the
+  pointer position of that read is not in `cursor.tsv`, and no click on the Tower followed the panel's attack button.
+- Orders. The counting breakpoints were installed after the load. Each zero below runs from the counter's
+  installation (dump `counts1-00` for the R1 addresses, `counts2-00` for the R2 addresses) to `counts-final`;
+  `counts.tsv` names the dump of each row and has no time column. Each of the two clicks on the Tower under the attack
+  cursor (one after A, one with Ctrl held) counted the move builder `R0215` once, from return `L20792`
+  (`counts1-01` 1, `counts1-05` 2). The move builder counted 6 in L1 in all: 2 from `L20792` (the two Tower clicks)
+  and 4 from `L20793` (ground clicks). The attack builder `R0213`, the swarm builder `R0235` and the attack
+  setter `R0006` counted 0 from `counts1-00` to `counts-final`. These zero counts had no positive control in the
+  run (P1 shows only that the addresses are instruction starts), so the negative rests on the move builder's positive
+  count per click. After the first click the hero stood beside the Tower (capture, not committed), and the hero's
+  `+0x5c` read 0 at 20:17:11Z and at 20:18:31Z; the hero's position was not read.
+- The Building. Each of the 18 Building records kept its `+0x42` and `+0x44` from the survey to the end of the launch
+  (8 at 30000 and 30000, the Tower being one of the eight by capture); the Building rule `R0653` and the physical
+  strike on a Building `R0563` counted 0 from `counts1-00` to `counts-final`, also with no positive control.
+- `AI-CLICK-050` predicts this from its class test: the Tower does not pass it, so the attack-cursor click falls
+  back to the move order. The class tested is `L00620` (`AI-CLICK-050`), which `AI-MINIMAP-062` reads as the unit
+  class; no run read the test's result. Older reads of the same objects: the Building vtable `R0492`
+  (`AI-445`, `MAGIC-528`, `UNIT-STRUCTZERO-080`), the cursor registry `L01211` (`AI-CURSOR-188`), and the command
+  panel's attack button and the arms of `R0097` (`AI-PANEL-053`, `AI-PANEL-123`, `AI-SURFACE-063`).
+
+**Confidence.** High for the cursor roles on the Tower and the counts (one hero, one Tower, two clicks). Medium that
+the hero walked to the Tower: one capture (not committed) and a `+0x5c` of 0, with the hero's position unread. Medium
+that every Building gives the move order: one Tower was clicked, and the class test that excludes it is
+`AI-CLICK-050`'s reading.
+
+**Amends.** None.
+
+**Unknown.** Other Building kinds, other heroes, a group or marquee selection, a script order and a click after the
+panel's attack button were not tried. The result of the class test was not read.
+
+### AI-1233
+
+Launches L1 and L2. L2's setup is the save `game0022.sav` that the original wrote in L1 (means 1). Derived tables:
+`evidence/derived/cursor.tsv`, `cursor-roles.tsv`, `counts.tsv`.
+
+- Slots (L2). L2 read the handles of the cursor slots 0..22 at `L01211 + 4k`. Over the minimap the cursor was
+  slot 17's handle with nothing armed (20:49:57.789Z), and again at 20:49:59.382Z after A had armed the attack cursor
+  over the main view; the armed state itself was read over the main view (attack, 20:49:58.618Z) before the pointer
+  moved to the minimap, and was not read on the minimap. No minimap click was made in L2 (`smallclick` 0 in every L2
+  dump). `AI-CURSOR-191` numbers slot 17 `sdefault`. The pointer positions of these reads are not in a committed
+  table.
+- Clicks (L1). In L1 the cursor handle over the minimap is none of the five registered handles read; it lies at the
+  same offset from L1's default handle as slot 17's handle from L2's (identity by a matching offset, Medium). Two
+  attack-armed left clicks on the minimap counted the minimap handler `R0233` once each (return `L20794`;
+  `counts1-02` 1, `counts1-03` 2); the minimap hit test `R0234`, the attack builder `R0213`, the swarm builder
+  `R0235` and the attack setter `R0006` counted 0 from `counts1-00` to `counts-final`, and the move builder
+  `R0215` added nothing at the two clicks (its counts are in `AI-1232`). The pointer positions of the clicks are
+  not recorded in a committed table, and the hero did not move (captures, not committed). A third `R0233` count
+  came later, from the camera click after the walk (`counts2-01`). The zero counts had no positive control in L1.
+- `AI-CURSOR-191` reads `R0233` as a dispatch on the current cursor in which `sdefault` issues no order; the counts
+  match that arm.
+- Older reads of the cursor selection `R0319`, which sets the minimap cursor: `AI-CURSOR-202` (`+0x140` is the
+  selection count, High) and `AI-CURSOR-203` (the `0x24` mask of `+0x144`) give the meaning of the two view fields
+  `AI-CURSOR-191` names; `AI-CURSOR-208` and `AI-CURSOR-232` (four branches force `sdefault` when the pointer lies
+  outside a map-sized rectangle at origin `0x48,0x52` scaled; Medium on what the rectangle measures);
+  `AI-CURSOR-193` (an exit of `R0319` that sets no cursor leaves the displayed one unchanged);
+  `AI-CURSOR-178` (the `view+0x99c` armed field) and `AI-PANEL-053` (the armed modes). `AI-CURSOR-189` reads that
+  `R0319`'s one adapter call follows a load of slot 17, and `AI-CURSOR-190` and `AI-CURSOR-192` read its
+  edge-arrow and held-item tests (`AI-CURSOR-177` and `AI-CURSOR-230` bear on the main view's dispatcher and
+  `R0219`, not on this routine). Each of `AI-CURSOR-202`, `-203`, `-208`, `-232` and `-193` is a live
+  alternative for "slot 17 with attack armed" that is not a property of the attack arm.
+
+**Confidence.** Medium for the observation, bounded to the two L1 clicks and the L2 reads at the pointer positions
+read. The cause is unread: why `sdefault` was shown with attack armed was not read at a click.
+
+**Amends.** `AI-MINIMAP-062`: its attack arm (the hit test, then `0x19` on any id) was not reached by two
+attack-armed clicks in this run; the minimap stayed on its default arm at the pointer positions read.
+
+**Unknown.** Why `sdefault` was shown: the selection count and the `+0x144` mask (`AI-CURSOR-202`, `-203`, High),
+the pointer outside the rectangle of `AI-CURSOR-208` and `-232` (Medium), or an exit that sets no cursor
+(`AI-CURSOR-193`); the values at the click were not read. The armed state on the minimap was not read.
 
 ## Server thread launcher reachability
 

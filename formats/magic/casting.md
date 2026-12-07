@@ -227,7 +227,7 @@ admitted attack into cast state `0x0d` with the weapon's Spell, and the
 admission and release test no distance. The Spell's Max Range (`Spell+9`) is
 not an operand of the stop or the gate on this path (`MAGIC-409`, `MAGIC-410`).
 
-Against a Building the same stop applies, with the Building measured as a one-cell token; the guard of the attack setter cannot refuse a member whose reach is above 1 (Medium, `MAGIC-617`).
+Against a Building the same stop applies, with the Building measured as a one-cell token; the guard of the attack setter cannot refuse a member whose reach is above 1 (Medium, `MAGIC-617`). In runs of the EN original, at one Tower with one hero, a main-view click built a move and two minimap clicks built no order, so no attack order on a Building was received and the weapon Spell did not strike the Tower; group and script orders and other Buildings were not tried. The weapon wrapper counted 3 releases elsewhere, and the mana word read 145 before and after (Medium, `MAGIC-622`).
 
 ```
 reach    = 1 + (weapon @.range - 1)      @.range -1 counts as 1

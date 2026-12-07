@@ -68,6 +68,13 @@ apply. Successful eligibility of every structure class is not established
 
 An attack order on a Building by a mage whose weapon carries a Spell is not refused by the guard: reach above 1 reads matrix row 0, which has no zero, and the Building's `vt+0x20` is 0. Fire Arrow and Lightning then take max(B+r-5, 0) hit points with r drawn from 0..S; 11 of the 22 Fire Arrow cells of the Humans table with the mage bit can take 0 (the Generator table holds 4 more, 2 with minimum 0) (Medium, `MAGIC-617`).
 
+In a run of the EN original, at one Tower with one hero, with attack armed the cursor on the Tower was the attack
+cursor, a main-view click built the move order and the hero stood beside the Tower (High / Medium, `AI-1232`), and two
+minimap clicks built no order (Medium, `AI-1233`). No attack order on a Building was received and the weapon Spell did
+not strike the Tower, whose `+0x42` stayed 30000; group and script orders and other Buildings were not tried (Medium,
+`MAGIC-622`). The weapon wrapper counted 3 releases elsewhere, and the mana word read 145 before and after
+(`MAGIC-622`).
+
 The base Building vtable returns token size 1, independently of its registered rectangle.
 Approach checks facing and edge distance, while application uses the separately rounded
 strike distance. Start computes range-dependent delay without rejecting range; application

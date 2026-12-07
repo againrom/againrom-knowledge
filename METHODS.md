@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6233. Observation: 143. Static analysis: 5331. Mixed: 759.
+Claims labelled: 6238. Observation: 143. Static analysis: 5336. Mixed: 759.
 
 ## Ledger ai
 
@@ -179,7 +179,7 @@ Claims labelled: 6233. Observation: 143. Static analysis: 5331. Mixed: 759.
 | AI-KEYMOD-059 | static analysis | ● active |
 | AI-PANEL-060 | static analysis | ● active |
 | AI-PANEL-061 | static analysis | ● active (partially retracted) |
-| AI-MINIMAP-062 | static analysis | ● active |
+| AI-MINIMAP-062 | static analysis | ● active (amended) |
 | AI-SURFACE-063 | static analysis | ● active (partially retracted, superseded) |
 | AI-FANOUT-064 | static analysis | ● active |
 | AI-SELECT-065 | static analysis | ● active |
@@ -638,6 +638,8 @@ Claims labelled: 6233. Observation: 143. Static analysis: 5331. Mixed: 759.
 | AI-1221 | static analysis | ● active (branch candidate) |
 | AI-1222 | static analysis | ● active (branch candidate) |
 | AI-1223 | static analysis | ● active (branch candidate) |
+| AI-1232 | static analysis | ● active (branch candidate) |
+| AI-1233 | static analysis | ● active (branch candidate) |
 | AI-1179 | static analysis | ● active |
 
 ## Ledger alm
@@ -1467,6 +1469,8 @@ Claims labelled: 6233. Observation: 143. Static analysis: 5331. Mixed: 759.
 | ITEM-309 | static analysis | ● active (branch candidate) |
 | ITEM-310 | static analysis | ● active (branch candidate) |
 | ITEM-311 | static analysis | ● active (branch candidate) |
+| ITEM-315 | static analysis | ● active (branch candidate) |
+| ITEM-316 | static analysis | ● active (branch candidate) |
 | ITEM-259 | static analysis | ● active |
 | ITEM-260 | static analysis | ● active |
 | ITEM-261 | static analysis | ● active |
@@ -1772,6 +1776,7 @@ Claims labelled: 6233. Observation: 143. Static analysis: 5331. Mixed: 759.
 | MAGIC-608 | static analysis | ● active (branch candidate) |
 | MAGIC-616 | static analysis | ● active (branch candidate) |
 | MAGIC-617 | static analysis | ● active (branch candidate) |
+| MAGIC-622 | static analysis | ● active (branch candidate) |
 | MAGIC-574 | static analysis | ● active |
 
 ## Ledger menu

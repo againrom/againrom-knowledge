@@ -108,6 +108,10 @@ the Sack, then recomputes. — SAV-SACKENTRY-590
 
 A refused registration is final for loot: the new Sack is deleted with its container and gold, and no neighbouring cell is tried in the routes read (Medium, `ITEM-311`). — ITEM-311
 
+In a run of the EN original four Water cells of map 10 read dynamic bit 0 set (bytes 1, 1, 0x31, 0x31) and three land
+cells read 0 (High / Medium, `ITEM-316`); Water is identified by the `10.alm` class grid and a capture, and other maps
+were not read. — ITEM-316
+
 Sack removal clears a present record's+10 without testing zero or identity,
 then recomputes. Missing records return 0. Its deletion predicate tests the four
 occupant slots, byte+02 plus byte+2c, not the six layer pointers or other residue.
