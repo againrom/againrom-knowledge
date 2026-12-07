@@ -1346,3 +1346,9 @@ In EN a Human placed from a map is built by a constructor chain whose base runs 
 In EN plane two, which the pick-up ring test reads, bit 0x40 marks a cell whose entry `+0x2c` holds an occupant of a kind other than 3 and bit 0x80 one whose `+0x30` holds a kind-3 occupant: the footprint pass's set and clear store the unit there and refresh the plane; the object class at the pass's 14 call sites (units of kind 1 or 2 where read) and the four setters with no direct reference (`L2.06931`, `L2.06933`, `L2.06932`, `L2.06934`) are Medium (R2-ENGINE-3105; narrows R2-ENGINE-3011 and R2-ENGINE-1214).
 
 In EN a Units row of attack kind 1 or 2 draws its spread with U[0, spread] and adds it to the base; for kind 2 with magic kind 0 the default arm's string and text-line callees return no value the arm reads, so the part is added after them; the text line acts only when application `+0x5d8` is 3 (library callees Medium) (R2-ENGINE-3107; narrows R2-ENGINE-3037 and R2-ENGINE-858).
+
+## Plane copy and the Multiplayer Church callees (additions)
+
+The map build calls a forward memmove of 0x10000 bytes from plane one to plane two, so the cell-event refusal bit 0 starts equal in both planes at the call; the code after the call in the build and the jump-table tails of the copy routine are unread (Medium) (R2-ENGINE-3243, R2-ENGINE-1340).
+
+Of the routines a Multiplayer Church use calls under transport kind 4, the send `L2.12186` returns at once, `L2.12184` moves queued joins in and `L2.12185` hands each queued value found in the list `+0x18b8` to the connection layer's slot `+4` (target unread) and then calls `L2.15196`(1) on it (role by the argument, Medium; a delete is likely); the client's view is not observed (R2-ENGINE-3242, R2-ENGINE-2632).

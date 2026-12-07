@@ -3371,6 +3371,8 @@ entry; `L2.08898` and `L2.08899` call routines whose bodies are unread, so their
 owner +0xa50 is the mark the player walk `L2.06937` compares with Session dword +0 before it writes the hero and
 removes the player (Medium). No health, mana or money store is in these bodies.
 
+**Amended.** R2-ENGINE-3242: its Unknown "what the three calls do" narrows to the read bodies of `L2.12184`, `L2.12185` and `L2.12186`: the join queue goes to the layer's slot 0, each queued value found in the list `+0x18b8` goes to slot `+4` (target unread) and `L2.15196`(1) is called on it (Medium), and `L2.12186` sends nothing under kind 4.
+
 ## ROM2 order machine: Drain Life without health and the area-defence setters (EXP-2213)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -20794,7 +20796,7 @@ for gate 4's meaning (R2-ENGINE-653) and for which spells pay mana
 | R2-ENGINE-661 | The saved EN ROM2 Prj16 has zero segments; its read update removes that entry state. | Medium | ✔ promoted (amended, branch candidate) | [EXP-2083](../experiments/EXP-2083-rom2-flight-restore/) |
 | R2-ENGINE-662 | EN ROM2 restores a raw Unit command block and remaps seven keys only on lookup hits. | Medium | ✔ promoted (amended, branch candidate) | [EXP-2083](../experiments/EXP-2083-rom2-flight-restore/) |
 | R2-ENGINE-663 | EN ROM2 command ticks use two selectors; an empty selector block alone does not prove idle. | Medium | ✔ promoted (branch candidate) | [EXP-2083](../experiments/EXP-2083-rom2-flight-restore/) |
-| R2-ENGINE-664 | The read EN ROM2 LOAD and tick paths have conditional reset, expiry and refusal gates. | Medium | ✔ promoted (branch candidate) | [EXP-2083](../experiments/EXP-2083-rom2-flight-restore/) |
+| R2-ENGINE-664 | The read EN ROM2 LOAD and tick paths have conditional reset, expiry and refusal gates. | Medium | ✔ promoted (amended, branch candidate) | [EXP-2083](../experiments/EXP-2083-rom2-flight-restore/) |
 | R2-ENGINE-665 | Fifteen read ROM2 EN/RU programme pairs match after masking operands >=0x400000. | Medium | ✔ promoted (branch candidate) | [EXP-2083](../experiments/EXP-2083-rom2-flight-restore/) |
 
 ### R2-ENGINE-659
@@ -20979,6 +20981,8 @@ and trace LOAD through the named gate to success, reset, rejection or fault;
 keep owner originals unchanged. No such original run occurred here.
 
 **Evidence.** [EXP-2083](../experiments/EXP-2083-rom2-flight-restore/RESULTS.md), questions 1 through 6 and their named committed listings.
+
+**Amended.** R2-ENGINE-3240 reads the EN reader `L2.03455`: the index test bounds a reference by the load table's count, and the class test is `L2.04027` on the stored object; a new object is made by `L2.12042` and serialized at once.
 
 ### R2-ENGINE-665
 
@@ -23982,6 +23986,8 @@ would show which routines run and how often. Load game0010 with read watches on 
 **Amended.** R2-SESSION-560: ROM2 Session +0xa728..+0xa8b7, +0xa48 and +0xa49: the EN sweep's byte operands are zero stores and the archive transfer; the 400-byte block's three sites (RU too) are init and the archive.
 
 **Amended.** R2-SESSION-561: Each pass of EN turn routine L2.00503 adds 1 to register 999 through the script tick and 1 to Session +0xa4c, with no test around either add (the tests are +0xbbe8 for the terrain recount and the group loop's end).
+
+**Amended.** R2-ENGINE-3246: the Session initialiser `L2.03643`, run by each of the three routines the registry names Session constructors, stores 0 at `+0xa4c` (`L2.15197`) as it does at `+0xa48` and `+0xa49`, and clears the registers, so a new Session's counter starts at 0; `L2.14403` and `L2.14404` also store 0 there.
 
 **Evidence.** [EXP-2099](../experiments/EXP-2099-rom2-mission-terrain-session/RESULTS.md), question 3.
 
@@ -33374,6 +33380,8 @@ No body read writes an entry field a second time from a loaded unit or building,
 
 **Amended.** R2-ENGINE-1776 reads two of its 23 outside sites (`L2.06973`, `L2.06981`) as the callers of the event writer.
 
+**Amended.** R2-ENGINE-3240 reads the object maker `L2.03455` for the unit path (a new object through `L2.12042`, Serialize at once); the Unit and Human constructors it runs, behind the routine at the class record `+0xc`, stay unread.
+
 **Evidence.** EXP-2163 `evidence/generated/scan/en-refs-cell-writers.tsv`; EXP-2067 `evidence/navigation/nav1/scans/en-callto-positioning.tsv`, `ru-callto-positioning.tsv`; EXP-2085 `evidence/derived/code/en-compiler-L2.00201.txt`; EXP-2078 `evidence/derived/code/en-document.txt`.
 
 ### R2-ENGINE-1164
@@ -36271,6 +36279,8 @@ sent across it; a map with the type-2 byte of one cell changed, compared by the 
 **Amended.** R2-ENGINE-1804 reads the route-search readers of +0x10000 and +0x20000, and R2-ENGINE-1805 composes
 which unit kinds the values 1, 5 and 0x1f close (Medium); the Unknown that +0x10000 blocks movement is answered for
 the route search. No route-search worker or helper read takes +0x944f4 (the unread ones are named in R2-ENGINE-1804); its readers stay Unknown.
+
+**Amended.** R2-ENGINE-3243 reads the EN copy: `L2.03175` calls memmove `L2.04443` at `L2.15198` with destination +0x20000, source +0x10000 and 0x10000 bytes (the twin of the RU call `L2.04512` named above), a forward copy of 0x10000 bytes by the routine's standard role (its jump-table tails are unread).
 
 ### R2-ENGINE-1341
 
@@ -46495,6 +46505,8 @@ Medium).
 
 **Amended.** R2-ENGINE-3083 reads the caller of `L2.06937` (one rel32 site, `L2.14518`, in the session tick's phase-12 block) and the one store to Session dword +0 found (the tick adds 1 to it once per 16 ticks): the inference "Session dword +0 as a clock and the caller of `L2.06937` are unread" is narrowed to a removal 14 to 29 session ticks after the mark.
 
+**Amended.** R2-ENGINE-3242 reads the callees of `L2.08899`: `L2.12185` hands each queued value found in the list `+0x18b8` to the layer's virtual slot `+4` (target unread) and calls `L2.15196`(1) on it (role by the argument, Medium; a delete is likely), `L2.12184` moves queued joins in through slot 0, and `L2.12186` sends nothing under transport kind 4.
+
 ### R2-ENGINE-2633
 
 EN `allods2.exe`. This experiment: `evidence/native/16-en` (the contexts of `L2.08018`, one of them the request
@@ -49759,20 +49771,20 @@ So a unit ordered to attack itself is stopped: order 0xc at its own cell, prepar
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-3080 | ROM2 EN unit LOAD takes the 180-byte movement block raw and appends each saved route-list word at the tail in file order; serializer and post-load reset no walk counter, so refresh timing runs on from the saved values. | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
-| R2-ENGINE-3081 | ROM2 EN SAV LOAD restores the hero's experience total +0x130 and the six skill-experience dwords +0x23c..+0x250 raw, with no sum in the serializers; HP and mana terms then read the saved total. | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
+| R2-ENGINE-3080 | ROM2 EN unit LOAD takes the 180-byte movement block raw and appends each saved route-list word at the tail in file order; serializer and post-load reset no walk counter, so refresh timing runs on from the saved values. | High / Medium | ● active (amended) | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
+| R2-ENGINE-3081 | ROM2 EN SAV LOAD restores the hero's experience total +0x130 and the six skill-experience dwords +0x23c..+0x250 raw, with no sum in the serializers; HP and mana terms then read the saved total. | High / Medium | ● active (amended) | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 | R2-ENGINE-3082 | ROM2 EN distance helpers L2.03524 (cell words) and L2.03287 (four values) keep the low byte of each coordinate, subtract, pass it to unread L2.04968 (absolute value, Medium) and return the larger byte: byte coordinates 0..255. | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
-| R2-ENGINE-3083 | ROM2 EN Multiplayer Church (kind 0x42) under transport kind 4: one use hands the owner's connection entry to L2.08898 and marks the owner; the phase-12 disconnect pass removes the player 14 to 29 session ticks later. | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
-| R2-ENGINE-3084 | ROM2 EN: a scripted cell event is refused on plane-two bit 0, set by the map build for plane values 1, 5, 0x1f (plane copy routine unread), by refresh for blocking building cells and entry +0x20; bit 0x10 is not tested. | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
-| R2-ENGINE-3085 | ROM2 EN script tracing is the Alt+T flag +4 of [[L2.00805]+0x170], not -trace; when on, a firing one-shot trigger posts a chat line with its index and two counts before its actions, then one line per action. | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
-| R2-ENGINE-3086 | ROM2 EN LOAD puts saved book element n into slot n with no ID test; the element's own ID byte picks its spell row (table base + 0x20 x ID, no bound test); the EN refill takes that row, the cast by RU read only (Medium). | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
+| R2-ENGINE-3083 | ROM2 EN Multiplayer Church (kind 0x42) under transport kind 4: one use hands the owner's connection entry to L2.08898 and marks the owner; the phase-12 disconnect pass removes the player 14 to 29 session ticks later. | High / Medium | ● active (amended) | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
+| R2-ENGINE-3084 | ROM2 EN: a scripted cell event is refused on plane-two bit 0, set by the map build for plane values 1, 5, 0x1f (plane copy routine unread), by refresh for blocking building cells and entry +0x20; bit 0x10 is not tested. | High / Medium | ● active (amended) | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
+| R2-ENGINE-3085 | ROM2 EN script tracing is the Alt+T flag +4 of [[L2.00805]+0x170], not -trace; when on, a firing one-shot trigger posts a chat line with its index and two counts before its actions, then one line per action. | High / Medium | ● active (amended) | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
+| R2-ENGINE-3086 | ROM2 EN LOAD puts saved book element n into slot n with no ID test; the element's own ID byte picks its spell row (table base + 0x20 x ID, no bound test); the EN refill takes that row, the cast by RU read only (Medium). | High / Medium | ● active (amended) | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 | R2-ENGINE-3087 | ROM2 EN REG restore: a saved Selection or Group ID that the client object table does not hold is skipped; nothing keeps it, the read lists are destroyed at the return, and the load goes on. | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 | R2-ENGINE-3088 | ROM2 EN hotkey cells after LOAD: kind 1 holds a book slot, kind 2 a value copy of an entry of the app +0xe8 panel list; LOAD checks neither; a press recalls kind 2 by value match; with no match the arm calls nothing before L2.14520. | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 | R2-ENGINE-3089 | ROM2 EN Player kill totals: +0xa48 saved as a u32 XORed with 0x5c073f4d, +0xa4c as a u16 capped at 0x7fff; LOAD restores both (+0xa4c sign-extended); the census finds no store that rebuilds them. | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 | R2-ENGINE-3090 | ROM2 EN SAV LOAD stores the header difficulty into server +0xd8 only when it is 1 to 3 (signed); a 0, negative or larger value is skipped, so the server keeps its constructor value 2 (the unscaled case) when LOAD built a new server. | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 | R2-ENGINE-3091 | ROM2 EN SAVE writes the unit's 0xb8-byte command block as held, untested; the order writers read never leave order 3 on the unit itself (stand-down to 0xc), on an id no lookup finds (record dropped) or on a null target (fault first). | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 | R2-ENGINE-3092 | ROM2 EN Player preference block: +0x1f is the formation mode (option 0, 1, 2 stored as 0, 2, 1), +0x20 the automatic-casting mask, both resent at mission entry; the other 34 bytes have no writer but constructor and archive in the scans. | High / Medium / Unknown | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
-| R2-ENGINE-3093 | ROM2 EN SAV keeps unit name +0x80 and identity +0x14c; Player LOAD re-lists grouped actors in Player +0x24, so a companion held in a Player group is found by identity 22 or 23 (Medium) and not built twice; no writer found names a companion. | High / Medium / Unknown | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
+| R2-ENGINE-3093 | ROM2 EN SAV keeps unit name +0x80 and identity +0x14c; Player LOAD re-lists grouped actors, so a grouped companion is found by identity 22 or 23 (Medium; one save holds 23, R2-ENGINE-3247), not built twice; no writer found names one. | High / Medium / Unknown | ● active (amended) | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 
 ### R2-ENGINE-3080
 
@@ -49794,6 +49806,8 @@ So a unit loaded from a save holds its movement block exactly as saved, and its 
 
 **Evidence.** [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) question Q51; `older-claims.tsv`.
 
+**Amended.** R2-ENGINE-3240: the `+0x1e4` list is built by `L2.14538` at the same five constructor sites, so it has the `+0x1c8` list's class; the object maker `L2.03455` is read (new object through `L2.12042`, Serialize at once; R2-ENGINE-2616 read it for casters), leaving the routine at the unit class records' `+0xc` unread. In one run (one LOAD of one hero, one route), a hero loaded from a save made mid-route made no route request at `L2.15199` before it stopped and ended in the same record values after the same 5 walk calls as the 5 calls after the save point of the walk that was not loaded; another route-request site, route or save is not excluded (Medium); the block at the first walk calls is not read.
+
 ### R2-ENGINE-3081
 
 EN `allods2.exe`; listings `experiments/EXP-2262-rom2-sav-scripts/evidence/native/01-q51-serializer-en/code-L2.14521.txt`, `02-q51-wordlist-en/code-L2.14523.txt`, `04-q59-hero-load-en/` (window `L2.03715`, reference scans of `L2.14541` and `L2.01818`).
@@ -49813,6 +49827,8 @@ So after a SAV LOAD a hero whose saved total differs from the sum of its school 
 **Builds on.** R2-ENGINE-320, R2-ENGINE-490, R2-ENGINE-682, R2-ENGINE-739, R2-ENGINE-905, R2-ENGINE-1711, R2-ENGINE-2535, R2-SESSION-660.
 
 **Evidence.** [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) question Q59; `older-claims.tsv`.
+
+**Amended.** R2-ENGINE-3241: LOAD reads the five words `+0x94`, `+0x96`, `+0x98`, `+0x9a`, `+0x9c` (`+0x94` current HP, `+0x9a` and `+0x9c` mana by the older claims; `+0x96` maximum HP by the registry, Medium; `+0x98` unread) and the body of the post-load slot `L2.03450` calls no recompute (its callees are unread), so the saved words stand until the first recompute event (Medium for the census).
 
 ### R2-ENGINE-3082
 
@@ -49852,6 +49868,8 @@ So with t the tick of the arrival step (phase p = t mod 16) the mark is the cloc
 
 **Evidence.** [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) question Q77; `older-claims.tsv`.
 
+**Amended.** R2-ENGINE-3242: its Medium on the effects of the callees of `L2.08899` narrows to the read bodies of `L2.12184`, `L2.12185` and `L2.12186`: the queued values found in the list `+0x18b8` go to the layer's slot `+4` (target unread), joins go to slot 0, and nothing is sent under kind 4.
+
 ### R2-ENGINE-3084
 
 EN `allods2.exe`. Committed listing of an earlier experiment: EXP-2085 `evidence/derived/code/en-terrain-lin-L2.03582.txt` (bodies `L2.06927`, `L2.03288`); this experiment: `evidence/native/07-q80-planebit-en/` (reference scans of `L2.06927`, `L2.03288`, `L2.06924`, `L2.03589`).
@@ -49880,6 +49898,8 @@ So a scripted event write (action 25) or a map event (type-9 stage) aimed at a c
 
 **Evidence.** [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) question Q80; `older-claims.tsv`.
 
+**Amended.** R2-ENGINE-3243: the copy routine is read in EN, memmove `L2.04443` called at `L2.15198`; `L2.04512` above is its RU twin. At the call bit 0 starts equal in both planes; code after the call in the build is unread.
+
 ### R2-ENGINE-3085
 
 EN `allods2.exe`. This experiment: `evidence/native/08-q82-trace-en/` (every immediate and absolute operand `L2.01083`), `evidence/native/09-q82-runner-en/` (the trigger runner `L2.00517` to its `ret` at `L2.14574`, the `-trace` arm, every operand of displacement 0x170), `evidence/native/10-q82-instant-en/` (the action entry's trace branch, a text search, the call sites of `L2.01077`).
@@ -49903,6 +49923,8 @@ So with script tracing on, a one-shot trigger announces itself by one chat line 
 
 **Evidence.** [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) question Q82; `older-claims.tsv`.
 
+**Amended.** R2-ENGINE-3244: LOAD reads the 400-byte trailer, the tracing dword `+4` included, into the block through `L2.03892`, so, if `[ebp-0x90]` at `L2.15200` is the server whose block Alt+T toggles (Medium), a load restores the saved flag; the action line's text carries the instant index and its type number.
+
 ### R2-ENGINE-3086
 
 EN `allods2.exe`. This experiment: `evidence/native/11-q103-book-en/` (book serializer `L2.02977`, spell serializer `L2.02975`, row getter `L2.12573`, reference reader `L2.05317`, each to its return), `evidence/native/12-q103-table-en/` (refill `L2.14509`, record address `L2.14602`, level fill `L2.14510`, each to its return; every instruction naming `L2.05912`).
@@ -49921,6 +49943,8 @@ So the position in the saved record decides the slot (the panel bit and the row 
 **Unknown.** What a cast of an element whose ID is 0, an empty entry or past the count does; whether `L2.03455` refuses an object of another class. Run: EN original, a copy of an owner save whose hero's book index 2 holds an element with ID 3 and index 4 an element with ID 40; LOAD, cast from the slots of rows 2 and 4 and record the spell cast or the failure.
 
 **Amends.** R2-ENGINE-602: its Unknown "later refill/derive precedence and malformed counts" narrows: LOAD accepts any element ID at any position, and the refill and the cast take the element's own row. R2-ENGINE-017: its addresses are RU; the EN twins of its book helpers are SetAt `L2.01060`, GetAt `L2.04332`, refill `L2.14509`, level fill `L2.14510`, constructor `L2.07100` and cast `L2.03854` (registry RU/EN map, exact-unique pairs; the refill and the fill read here in EN).
+
+**Amended.** R2-ENGINE-3245 adds, to the reads of R2-ENGINE-2807 and R2-ENGINE-2914 of the EN cast `L2.03854`, the element fields and the predicate `L2.15201`: the cast takes the element's cost `+0xc`, ID byte `+8` and row `+4` with no ID compare in the bodies read, so 3086's Medium on the cast's use of them is read; the result of a cast past the table stays Unknown.
 
 **Builds on.** R2-ENGINE-017, R2-ENGINE-020, R2-ENGINE-602, R2-ENGINE-766, R2-ENGINE-767, R2-ENGINE-2693, R2-SESSION-318, R2-ASSET-178.
 
@@ -50175,6 +50199,8 @@ EN `allods2.exe`. This experiment, under `evidence/native/`:
 - R2-ENGINE-910: the EN writers of server unit `+0x80` are the ten assignment sites above. The census finds none on the companion producer's path but the Humans load's "Hero" block, which the companion rows skip. The Human constructor's own initial value is not read; R2-SESSION-352 finds empty names in the saves.
 
 **Builds on.** R2-ENGINE-323, R2-ENGINE-635, R2-ENGINE-745, R2-ENGINE-823, R2-ENGINE-830, R2-ENGINE-908, R2-ENGINE-910, R2-ENGINE-2460, R2-ENGINE-2500, R2-SESSION-296, R2-SESSION-302, R2-SESSION-352, R2-ASSET-218.
+
+**Amended.** R2-ENGINE-3247 runs the EN original on an original-written Kaarg save holding identity 23: LOAD gives one unit of word 23 with an empty name, the inn entry runs the producer's found arm and not its build, and SAVE after the visit holds the same three units. It also reads the arm holding `L2.14732`: it is opcode 0x49 of `L2.00171`; it runs only with server dword `+0x74` zero, takes a Player word, a row index and the name bytes from the message, and makes one unit; the immediate scan of EN `allods2.exe` shows no instruction that builds the message (the calls of its five `push 0x49` rows are unread), so its sender stays Unknown. One run: which word the producer searched is not read.
 
 **Evidence.** [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) question Q121; passes 21 to 24; `older-claims.tsv`.
 
@@ -51803,6 +51829,194 @@ So when action 34 (`p0` 6) writes health h (R2-ENGINE-2916): with h at or below 
 **Amended.** R2-ENGINE-3108 reads the EN refill: a negative health loses 1 every fourth world pass, so by composition (Medium: seven `+0x94` stores unclassified) -9..-1 reaches -10 and dies after the countdown; "with h in -9..0 it stays fallen" holds only for kind 0 or 1 at exactly 0.
 
 **Evidence.** [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) question Q-seat-1; `older-claims.tsv`.
+## ROM2 runs of the original on the save file (EXP-2266)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-3240 | ROM2 EN: both route lists are built by L2.14538 at five unit constructor sites; LOAD runs Serialize at once. One run, one hero loaded mid-route: no route request after LOAD, same record after the same 5 walk calls. | High / Medium / Unknown | ● active | [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) |
+| R2-ENGINE-3241 | ROM2 EN: LOAD reads the hero's words +0x94..+0x9c from the file; the post-load slot body calls no recompute L2.00318 (two vtable references, no direct call, Medium); a raised saved +0x130 shows at the first recompute (Medium). | High / Medium / Unknown | ● active | [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) |
+| R2-ENGINE-3242 | ROM2 EN Church under transport kind 4: L2.12186 sends nothing under kind 4; L2.12185 hands each queued value found in list +0x18b8 to the layer's virtual slot +4 (target unread); the client's view is not observed. | High / Medium / Unknown | ● active | [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) |
+| R2-ENGINE-3243 | ROM2 EN map build calls memmove L2.04443 (0x10000 bytes, forward) from plane one to plane two; bit 0 starts equal in both planes at the call; code after the call, the event and the save in play are unread. | High / Medium / Unknown | ● active | [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) |
+| R2-ENGINE-3244 | ROM2 EN LOAD reads the 400-byte trailer into [server+0x170] through L2.03892 (the server by operand position, Medium), so the Alt+T tracing dword +4 comes back as saved; chat lines in play not observed. | High / Medium / Unknown | ● active | [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) |
+| R2-ENGINE-3245 | ROM2 EN book cast L2.03854 and L2.15201: no ID compare in their bodies; a slot holding ID 3 casts spell 3 (Medium); an ID of 35 or more is past the data.bin count 35, memory table size Medium; cast in play not observed. | High / Medium / Unknown | ● active | [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) |
+| R2-ENGINE-3246 | ROM2 EN: the three routines the registry names Session constructors run L2.03643, which stores 0 in turn counter +0xa4c; the L2.03177 chain stores 0 there first (R2-ENGINE-3007); a new mission Session starts it at 0 (Medium). | High / Medium | ● active | [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) |
+| R2-ENGINE-3247 | ROM2 EN run, one Kaarg save, one inn visit: producer once, found arm once, build path 0; same three units before and after, one of word 23, name empty. Arm L2.15202 of message 0x49 read; no sender in the immediate scan. | High / Medium / Unknown | ● active | [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) |
+
+### R2-ENGINE-3240
+
+EN `allods2.exe`; listings `experiments/EXP-2266-rom2-runs-save/evidence/native/01-q39-q40-en/` (`code-L2.03455.txt`, `ctx-1e4.txt`).
+
+1. **The local path list has the route list's class.** The context scan of displacement 0x1e4 finds, at each of the five unit constructor sites that build the `+0x1c8` list (R2-ENGINE-3080), the same sequence for `+0x1e4`: `push 0xa`, `ecx` = unit + 0x1e4, `call L2.14538` (`L2.15203`, `L2.15204`, `L2.15205`, `L2.05726`, `L2.15206`). So both lists carry vtable `L2.14539`, whose slot `+8` is the list stream method `L2.14519` that appends each saved word at the tail (R2-ENGINE-3080).
+2. **The object reader** (read in EN by R2-ENGINE-2616 for casters; re-read here for the unit path). `L2.03455`(requested class) calls `L2.12058`. A nonzero result is a class record for a new object: `L2.12042` makes the object (a null result goes to `L2.12061`), `L2.12063` stores it in the archive's load table at the next index (`+0x30` + 1), and the reader calls the object's virtual slot `+8` with the archive (`L2.12064`) before it returns the object. A zero result is a reference: an index above the table count minus 1 goes to `L2.12059`(5) (`L2.03456`); a stored object for which `L2.04027`(requested class) returns 0 goes to `L2.12059`(6) (`L2.03457`); otherwise the stored object is returned without a second Serialize.
+
+So a unit read from a save is made by `L2.12042`, which calls the routine at class record `+0xc` with no argument (R2-ENGINE-2616), and is serialized at once: its movement block comes raw from the file and both lists receive the saved words in file order after whatever that routine's constructor left in them (R2-ENGINE-3080). By the registry, the site `L2.15203` lies in the Unit constructor that takes no argument (`L2.03160`); if the class record's routine reaches it, the lists start empty.
+
+**Run (launch 2 of EXP-2266, plan A').** EN original in window mode; input the owner's original-written mission 10 save of hero Gildarius. Counting breakpoints: the walk `L2.05544` keyed on its unit argument `[esp+4]`, and `L2.15199`, the instruction after the walk's route request `L2.05183` (`L2.15207`), where ecx holds the unit (listing EXP-2122 `en-move-walk.txt`). Receipt: `evidence/derived/runs-a.tsv`.
+
+3. **Before SAVE.** The hero took two orders before the SAVE (`L2.15208` twice, `L2.15199` twice); the saved goal `+0x74` = 10504 is the second order's (the first read 8975). With the game menu open the hero's record `[unit + 0x1c0]` read `+9` = 2, `+0x74` = `+0x76` = 10504, `+0x78` = 1, `+0x90` = 0 in three reads 13 seconds apart; the program's SAVE was made from that menu (save 3). The counts 17 to 22 are the hero's cumulative `L2.15209` counts, including 6 calls of the first order; after the menu closed it made 5 more calls and stopped; its record then read `+9` = 6, `+0x74` = 10504, `+0x78` = 0. The loaded hero's 5 calls are compared with these 5 calls after the save point.
+4. **After LOAD of save 3.** The hero is a new unit (name read from `+0x80`). It made 5 walk calls, all from `L2.15209`, none from `L2.15208`, and no route-request hit, and stopped; its record then read `+9` = 6, `+0x74` = `+0x76` = 10504, `+0x78` = 0, `+0x90` = 0, equal to the record at the end of the 5 calls after the save point of the walk that was not loaded. Population and window: one LOAD of one hero (Gildarius, a mission-10 save the original wrote), one route, one count breakpoint at `L2.15199` (the instruction after the route-request call at `L2.15207`); the zero count runs from the LOAD's return (20:52:55Z) to the read at 20:53:11Z, after the hero stopped. A route request through another site, another route or another save is not excluded; "a loaded hero continues" is Medium and not a rule.
+
+So, in this run, LOAD of a save made in the middle of a route gave a hero whose walk went on with no route request at `L2.15199` (its saved `+0x74` equal to the walk's goal and `+9` under the limit, R2-ENGINE-1761) and ended after the same number of walk calls, in the same record values, as the 5 calls after the save point of the walk that was not loaded. The block's values at the first walk calls after LOAD are not read (the harness has no capture at a hit); that SAVE wrote the record as read with the menu open is inferred from the paused reads (Medium).
+
+**Confidence.** High for the reader body and the scan rows (EN) and for the counts and reads of this run. Medium: the routine at the unit class records' `+0xc` and the constructor it runs (unread; the containing routines of the five sites are the registry's); `L2.12058` (unread); the roles of `L2.12059` (error codes 5 and 6 are its arguments, its body is unread) and of `L2.04027` (a class test by its use); the record at the moment of SAVE; one run on one route stands for others; the list contents are not read.
+
+**Unknown.** The block and both lists at the first two walk calls after LOAD: a counting breakpoint with a memory capture at the hit (not in the harness) on `L2.05544`, compared with the unit record in the file.
+
+**Amends.** R2-ENGINE-3080: its Medium "that the list at `+0x1e4` has the same class" is read (the same five constructor sites); its Medium "the object maker `L2.03455` ... unread" narrows to the routine at the unit class records' `+0xc` (with R2-ENGINE-2616's reading of `L2.12042`). R2-ENGINE-664: the two tests of `L2.03455` are an index bound against the load table and `L2.04027` on a stored object. R2-ENGINE-1222: its Unknown on the object maker behind `L2.04956` narrows as in item 2: `L2.03455` is read, and the Unit and Human constructors it runs are the routine at the class record `+0xc`, unread.
+
+**Builds on.** R2-ENGINE-664, R2-ENGINE-830, R2-ENGINE-1222, R2-ENGINE-1761, R2-ENGINE-2395, R2-ENGINE-2616, R2-ENGINE-3080.
+
+**Evidence.** [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) question Q39; pass 1; launch 2 (`evidence/derived/runs-a.tsv`); `older-claims.tsv`.
+
+### R2-ENGINE-3241
+
+EN `allods2.exe`. This experiment: `evidence/native/01-q39-q40-en/refs-L2.00318.txt`, `evidence/native/02-q40-q41-en/refs-L2.03450.txt` and `refs-L2.03449.txt`. Committed listings of earlier experiments: the Unit serializer load arm `experiments/EXP-2262-rom2-sav-scripts/evidence/native/02-q51-wordlist-en/code-L2.14523.txt` and the post-load bodies in `experiments/EXP-2112-rom2-load-crash/out/code/en-unit-serializer.txt`.
+
+1. **LOAD reads the words.** The Unit serializer's load arm passes the five words unit + 0x94, + 0x96, + 0x98, + 0x9a and + 0x9c, among the words `+0x8a..+0xa4`, each to the u16 reader `R2.0012` (`L2.15210`, `L2.15211`, `L2.15212`, `L2.15213`, `L2.15214`; reader role R2-ENGINE-739, R2-ENGINE-682). `+0x94` is current HP (the actor step's health test, R2-ENGINE-3014), `+0x9a` current and `+0x9c` maximum mana (R2-ENGINE-2965); `+0x96` is the maximum HP word by the recompute's use of the same log1.1 and pow1.1 helpers (registry entry of `L2.00318`, finding aid; Medium); `+0x98` has no role read here.
+2. **The post-load slot calls no recompute.** Slot `+0x24` of the three unit vtables is `L2.03450` (dword at `L2.15215`) or `L2.03449` (dwords at `L2.15216`, `L2.15217`), and `L2.03449` only calls `L2.03450` (its one rel32 site `L2.15218`); these are the Unit and Human post-load slots of R2-ENGINE-1222. `L2.03450` calls `L2.03185`, the key remaps `L2.03458`, `L2.15219` (twice), `L2.15220`, `L2.03458`, then `L2.03451` on `+0x1c0` and `L2.03452` on `+0x1c4`, and returns; it has no call through `+0x58`.
+3. **Recompute is reached only through its slot.** The reference scan of `L2.00318` finds two dword references, `L2.15221` and `L2.00316` (slot `+0x58` of the vtables at `L2.06392` and `L2.00217`), and no E8/E9 rel32 call. The indirect calls through `+0x58` are those of R2-ENGINE-2966; by its routine attribution (the registry's routine of each site) none lies in the document reader, the serializers or the post-load slots; routines called from them are not covered (Medium).
+
+So after LOAD a hero holds the HP and mana words of the file, whatever its saved `+0x130` and its skills, until the first recompute. That recompute reads `+0x130` in the HP and mana terms log1.1(`+0x130` / 5000 + 1) (R2-ENGINE-290, R2-ENGINE-2965). An experience award adds to `+0x130` and runs recompute only when it raises a skill level (R2-ENGINE-486); an award that raises no level leaves the maxima as loaded. A total raised above the sum of the school experiences therefore shows first (Medium: composition of R2-ENGINE-290, 2965 and 486, no run) at the next recompute event of R2-ENGINE-2966 (skill raise, equip, effect, weight change, cheat command, reset), as a larger maximum than the sum would give.
+
+**Confidence.** High for the load-arm calls, the post-load body and the reference scans (EN). Medium: the meaning of `+0x96` (registry); the callee set of the post-load slot (`L2.03185`, `L2.03458`, `L2.15219`, `L2.15220`, `L2.03451`, `L2.03452`) and of the serializers is unread; that no recompute runs between LOAD and the first such event (the `+0x58` census is a linear decode with routine attribution by the registry; a call through a register loaded from a vtable, the first tick and client code are outside it); the roles of `R2.0012` and `L2.03185`. RU is not read. Unknown: the run (no launch was possible, EXP-2266).
+
+**Unknown.** Run: EN original, a mission save the original wrote; read the hero's `+0x94`, `+0x96`, `+0x9a`, `+0x9c` and `+0x130`; poke `+0x130` above the sum of `+0x240..+0x250` while the process is held, SAVE, LOAD; read the words again before any event, then after an award that raises a skill level and after one that does not.
+
+**Amends.** R2-ENGINE-3081: its Medium "whether the maximum HP and mana words in the save are used before the first recompute" is narrowed: LOAD reads them and the body of the post-load slot `L2.03450` calls no recompute (its callees are unread), so they stand until the first recompute event (Medium for the census).
+
+**Builds on.** R2-ENGINE-290, R2-ENGINE-486, R2-ENGINE-682, R2-ENGINE-739, R2-ENGINE-1222, R2-ENGINE-2965, R2-ENGINE-2966, R2-ENGINE-3014, R2-ENGINE-3081.
+
+**Evidence.** [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) question Q40; passes 1 and 2; `older-claims.tsv`.
+
+### R2-ENGINE-3242
+
+EN `allods2.exe`. This experiment: `evidence/native/02-q40-q41-en/` (`code-L2.12182.txt`, `code-L2.12183.txt`, `code-L2.12186.txt`, `code-L2.12184.txt`, `code-L2.12185.txt`). The arm and the first-level callees are R2-ENGINE-1913, R2-ENGINE-2632 and R2-ENGINE-3083.
+
+At a use of the Multiplayer Church with transport kind 4 the arm calls, on the layer `L2.00994`, `L2.08897`(owner word `+4`), `L2.08898` with a found entry, and `L2.08899` (R2-ENGINE-2632). The bodies under them:
+
+1. **The transport record.** For an entry other than the layer's slot `+0x18b4`, `L2.08898` calls `L2.12166` on the transport `+4`, which looks the record up by `L2.12182` and tests it by `L2.12183` (R2-ENGINE-2632). `L2.12182`(id): with `+0x4dc` zero it returns transport + 4; otherwise record (id & 0xffff) of the 0x26c-byte array at `+0x56c`, and when that record's dword `+4` differs from the id it logs a text (not reproduced) through `L2.12688` and returns 0. `L2.12183`(record) returns 1 only when `L2.15222` on the transport is nonzero and the record's first dword is 1.
+2. **The removal queue.** For the slot `+0x18b4` entry, `L2.08898` puts it on the list `+0xc` (R2-ENGINE-2632). `L2.08899` then runs `L2.12184` and `L2.12185`. `L2.12185`, under the lock at `+0x60`, takes each value of list `+0xc`, finds it in the list `+0x18b8` (`L2.15223`), and when found calls the layer's virtual slot `+4` with it and removes it from `+0x18b8` (`L2.15224`); it then calls `L2.15196`(1) on the value and finally clears list `+0xc`. `L2.12184`, under the same lock, moves each value of list `+0x28` into `+0x18b8`, sets its byte through `L2.15225` (`+0x18a8` when `+0x18ac` is nonzero, else 0) and calls virtual slot 0 with it.
+3. **No send under kind 4.** `L2.12186`, the third call of `L2.08899`, returns at once when `L2.15222` is zero or the transport kind `+0x4e0` is 4 (`L2.15226`, `jne`/`jmp L2.15227`); with another kind it sends each active record through `L2.13446` under the lock at `+0x7dc`.
+
+So a use under kind 4 acts on the connection layer at once: for a client entry `L2.12166` finds its transport record by id, and an active one has its first dword cleared and the count `+0x598` lowered (R2-ENGINE-2632's reading), a queued value found in the list `+0x18b8` is handed to virtual slot `+4` (target unread) and `L2.15196`(1) is then called on it (role by the argument, Medium; a delete is likely), and nothing is sent in that call. The player itself leaves 14 to 29 session ticks later in the disconnect pass, which writes the hero's file when flagged and sends the leave records (R2-ENGINE-3083). No health, mana or money store lies in the bodies read.
+
+**Confidence.** High for the five bodies (EN). Medium: what `L2.12166` does to the record (its body is R2-ENGINE-2632's reading), the targets of virtual slots 0 and `+4` of the layer (unread), `L2.15222`, `L2.15223`, `L2.15224`, `L2.15196` (unread; roles from their use, `L2.15196`(1) as a delete by its argument), which entries `L2.08897` returns for a client hero, and which protocol is kind 4. Unknown: the use ticks and the disconnect as the client sees them; no original hosted a game (brief rule).
+
+**Unknown.** Run: EN host under transport kind 4 on a map with a Multiplayer Church and one client; the client hero enters; record the session tick at the use and at the leave line, the client's connection state between them, and the server's character file.
+
+**Amends.** R2-ENGINE-2632: its Medium "their effect on the connection" narrows: `L2.08899`'s callees are read (the queued values found in `+0x18b8` to virtual slot `+4`, join queue to slot 0, no send under kind 4). R2-ENGINE-1913: its Unknown "what the three calls do" narrows to the read bodies of `L2.12184`, `L2.12185` and `L2.12186`. R2-ENGINE-3083: its Medium on the callees' effects narrows likewise.
+
+**Builds on.** R2-ENGINE-519, R2-ENGINE-1913, R2-ENGINE-2632, R2-ENGINE-3083.
+
+**Evidence.** [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) question Q41; pass 2; `older-claims.tsv`.
+
+### R2-ENGINE-3243
+
+EN `allods2.exe`; listings `experiments/EXP-2266-rom2-runs-save/evidence/native/03-q42-q43-en/` (`code-L2.03175.txt`, `code-L2.04443.txt`, `refs-L2.04443.txt`).
+
+1. **The call.** After the cell loop and the ring routine (`L2.06926` at `L2.15228`), the map build `L2.03175` pushes 0x10000, this + 0x10000 and this + 0x20000 and calls `L2.04443` at `L2.15198` (`add esp, 0xc` after it).
+2. **The callee.** `L2.04443` takes the destination `[ebp+8]`, the source `[ebp+0xc]` and the count `[ebp+0x10]`; it copies backwards only when the destination lies above the source and below source + count (`cmp edi, esi`, `jbe`; `cmp edi, eax`, `jb L2.12801`); otherwise, with an aligned destination and at least 8 dwords, it copies count / 4 dwords by `rep movsd` and the rest through a jump table. Here the destination equals source + count, so the forward test passes and the copy runs forward over 0x10000 bytes by the routine's standard role; the tails after `L2.15229` (jump-table data decoded as instructions in the listing) are unread. The reference scan finds 266 rows for `L2.04443` (call sites and dwords; not classified here).
+
+So at the call `L2.15198` the copy runs forward over 0x10000 bytes (the listing ends at `L2.15230`; code after the call in `L2.03175` and the jump-table tails of `L2.04443` are unread), so bit 0 starts equal in both planes after the call; plane one is `this + 0x10000` by R2-ENGINE-1340's RU argument-order reading. The values 1, 5 and 0x1f that the build and the ring routine store in plane one (R2-ENGINE-1340, R2-ENGINE-1341) then carry bit 0 in plane two too (Medium), and the cell-event writer refuses those cells (R2-ENGINE-3084). Later changes come from refresh, the two fixed writers and LOAD (R2-ENGINE-3084).
+
+**Confidence.** High for the call, its arguments and the forward-copy test (EN). Medium: that the copy completes over all 0x10000 bytes (the tails of `L2.04443` are unread), that no store to either plane follows the call in `L2.03175`, and that plane one is `this + 0x10000` (R2-ENGINE-1340's RU argument-order reading). Medium as in R2-ENGINE-3084 for whether bit 0 is "closed ground" for movement and for the census of later writers. RU is not read here (the RU call is `L2.04512` in R2-ENGINE-1340's listing). Unknown: the event and the save in play; no launch was possible (EXP-2266).
+
+**Unknown.** Run: EN original, a table change of one shipped map in the run root whose script runs action 25 on one cell the build closes (type-3 byte nonzero) and one open cell; walk a unit next to each, SAVE, and read the cell records `+0x34..+0x39` of both cells in the file.
+
+**Amends.** R2-ENGINE-3084: its Medium "copy routine `L2.04512` unread" is read in EN (`L2.04443`, a forward copy of the plane). R2-ENGINE-1340: the EN twin of its copy callee is read.
+
+**Builds on.** R2-ENGINE-1340, R2-ENGINE-1341, R2-ENGINE-1776, R2-ENGINE-3084.
+
+**Evidence.** [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) question Q42; pass 3; `older-claims.tsv`.
+
+### R2-ENGINE-3244
+
+EN `allods2.exe`. This experiment: `evidence/native/03-q42-q43-en/` (`code-L2.03892.txt`, `code-L2.07145.txt`, `refs-L2.03892.txt`, `strings.tsv`) and a notes-only read of the two texts (pass 4; no text enters the repository). Committed listing of an earlier experiment: the document routine `experiments/EXP-2078-rom2-mission-load/evidence/derived/code/en-document.txt` (`L2.04282..L2.06943`).
+
+1. **The transfer.** `L2.03892`(stream), with `this` the block: `L2.01537`(stream) nonzero passes the block and 0x190 to `L2.01538`, zero passes them to `L2.01539` (the store and load arms of R2-ENGINE-3080's convention), then `ret 4`. So one call moves all 400 bytes, dword `+4` included.
+2. **The LOAD call.** The reference scan finds one rel32 call of `L2.03892`, at `L2.06953`. There, after two u32 reads (`L2.03229` at `L2.15231`, `L2.15232`), the routine loads `[ebp-0x90]`, takes its `+0x170` and calls `L2.03892` with the stream, then returns (`ret 4` at `L2.06943`).
+3. **The block before it.** `L2.07145` fills 0x190 bytes of `this` with 0 through `L2.00341` and returns `this`; it is the block's constructor in the server constructor (R2-ENGINE-3085).
+4. **The two texts.** The trigger line's format (`L2.14594`; `strings.tsv` holds 44 characters, R2-ENGINE-3085 says 43 for the same address, and the difference is not reconciled here) names the trigger by index and gives two counts labelled as conditions and instants; the action line's format (`L2.14600`, 33 characters) names the instant by index and gives its type number. The action entry passes its argument `[ebp+8]` and the local `[ebp-0xe0]` to it (R2-ENGINE-3085), so the line shows the instant index and the instant code. Both texts are read in a notes-only pass; the committed `strings.tsv` holds only the character counts (Medium).
+
+So a LOAD overwrites the zeroed block with the 400 saved bytes, and, if `[ebp-0x90]` at `L2.15200` is the server whose block Alt+T toggles (Medium), the tracing dword takes its saved value: a save written with tracing on loads with tracing on, one written with it off loads off. Since the only stores to the dword found are the Alt+T arms (R2-ENGINE-3085), it then stays until the next Alt+T. With tracing on, a one-shot trigger posts one line with its index, condition count and instant count, then each instant posts one line with its index and type number; a trigger whose skip flag is zero posts no trigger line, only the instant lines (R2-ENGINE-3085).
+
+**Confidence.** High for the transfer, the one call site and the constructor (EN). Medium for the text fields: read in a notes-only pass; the committed `strings.tsv` holds only the character counts. Medium: that `[ebp-0x90]` at `L2.15200` is the server whose block Alt+T toggles (`[L2.00805]`, R2-ENGINE-3085; a LOAD that builds a new server first is R2-ENGINE-3090's Medium); the stream helpers' roles; that the format's labels match the values passed (`L2.14595`, `L2.14596` unread). RU is not read. Unknown: the chat lines in play and `-trace` alone; no launch was possible (EXP-2266).
+
+**Unknown.** Run: EN original, a table change of one shipped map in the run root with one trigger whose latch-skip flag is set and one whose flag is clear; type the unlock line, press Alt+T, let both fire and record the chat lines; SAVE, LOAD and read `[[L2.00805]+0x170]+4`; then a start with only `-trace`.
+
+**Amends.** R2-ENGINE-3085: its Unknown "whether LOAD restores the tracing dword from the saved trailer" is answered for EN (restored as saved, if `[ebp-0x90]` is the server whose block Alt+T toggles; Medium), and "the text at `L2.14600`" is read (instant index and type).
+
+**Builds on.** R2-ENGINE-1220, R2-ENGINE-3080, R2-ENGINE-3085, R2-ENGINE-3090, R2-SESSION-284.
+
+**Evidence.** [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) question Q43; passes 3 and 4; `older-claims.tsv`.
+
+### R2-ENGINE-3245
+
+EN `allods2.exe`. Committed listing of an earlier experiment: the cast `experiments/EXP-2126-rom2-necro-load/out/code-en/listings/en-L2.03854-cast.txt` (`L2.03854..L2.10778`). This experiment: `evidence/native/05-q44-q46-q47-en/code-L2.15201.txt`.
+
+1. **Mana.** With `L2.01136`(caster) nonzero and caster `+0x68` zero, the cast compares the element's word `+0xc` with the caster's mana `+0x9a`: a cost above mana, by a signed word compare (R2-ENGINE-2914), returns 0 (`L2.15233`), else the cost is subtracted (`L2.10752`).
+2. **The element's ID.** The cast reads the element's ID byte `+8` three times: IDs 0xa and 0xb set a local to 5 (`L2.15234`, `L2.15235`); ID 0xb then calls the level fill `L2.14510` and `L2.08483` and returns 1 (`L2.15236`..`L2.10701`). It reads the row `+4` through `L2.02667` (`L2.15237`, `L2.15238`). No instruction in the bodies of `L2.03854` (to `L2.10778`) and `L2.15201` compares the ID with a bound; `L2.02667`, `L2.14510`, `L2.08483`, `L2.02153` and `L2.02154` are unread here.
+3. **The sender.** `L2.15201`(element) loads the row `[element+4]`, takes slot 4 of the object at row + 8 (`L2.02667`) and returns whether it is 1. When it holds, the cast passes the caster, the element, its target argument and the local to `L2.02153` (`L2.15239`), else the caster, the element, the address of a point local and the local to `L2.02154` (`L2.15240`), both on `L2.00994`. These senders write 2 × (element byte `+8`) + 8 into the cast message (R2-ENGINE-445).
+
+So the cast takes everything from the element in the slot: its cost word, its ID byte and its row; the slot position only picks the element (R2-ENGINE-3086). A slot holding an element with ID 3 pays that element's cost, tests ID 3's row and, past gate 1 of R2-ENGINE-2807 (caster `+0x3c` nonzero), sends identifier 14, the identifier of spell 3 (Medium: the apply beyond the senders is older claims' reading, R2-ENGINE-445). Spell LOAD sets the row `+4` from the saved ID byte, `[table + 4] + ID × 0x20` (R2-ENGINE-3086), so after a LOAD an element with ID 40 has row `[table + 4] + 0x500`. An ID of 35 or more lies past the stored count 35 of `data/data.bin` (R2-ASSET-178); that the in-memory table keeps that count is Medium (R2-ENGINE-3086: the loader is unread). If it does, `L2.15201` reads the object at row + 8 from memory after the table, so the sender choice and the apply use whatever lies there, and the message carries identifier 88. Whether that faults, casts or does nothing is not read.
+
+**Confidence.** High for the cast body (committed listing) and `L2.15201` (EN). Medium: the senders' identifier formula (R2-ENGINE-445), the slot getter `L2.02667` and the callees `L2.14510`, `L2.08483` and `L2.02153` (unread here; `L2.02154` is read in R2-ENGINE-2807), and that ID 3 then acts as spell 3 (the apply and the client handler are older claims' reading). Unknown: the result for ID 40, and the run (no launch was possible, EXP-2266).
+
+**Unknown.** Run: EN original, a mission save of a mage hero the original wrote; poke the ID byte `+8` of the book elements of two slots to 3 and 40 while held, SAVE, LOAD, cast from those slots; record the spell shown, the mana paid and any fault.
+
+**Amends.** R2-ENGINE-3086: R2-ENGINE-2807 and R2-ENGINE-2914 read the EN cast; this card adds the reading of the element fields `+0xc`, `+8`, `+4` and of `L2.15201`, so 3086's Medium on the cast's use of them is read. R2-ENGINE-2807 and R2-ENGINE-2914 are not amended: their reads (the gates; the signed cost compare) stand.
+
+**Builds on.** R2-ASSET-178, R2-ENGINE-017, R2-ENGINE-445, R2-ENGINE-766, R2-ENGINE-767, R2-ENGINE-2255, R2-ENGINE-2807, R2-ENGINE-2914, R2-ENGINE-3086.
+
+**Evidence.** [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) question Q44; pass 5; `older-claims.tsv`.
+
+### R2-ENGINE-3246
+
+EN `allods2.exe`; listings `experiments/EXP-2266-rom2-runs-save/evidence/native/05-q44-q46-q47-en/` (`code-L2.14403.txt`, `code-L2.03643.txt`, `refs-*.txt`, `disp-a4c.txt`). The counter is Session dword `+0xa4c`, which the turn routine `L2.00503` adds 1 to per call and which equals register 999 in nine saves (R2-ENGINE-760, R2-SESSION-312).
+
+1. **The initialiser.** `L2.03643` stores 0 at `+0x8b0`, `+0x8b4`, bytes `+0xa48`, `+0xa49` and dword `+0xa4c` (`L2.15197`), then the constant bytes and dwords of its registry entry, and clears with `L2.00341`(p, 0, n) the 0xfa0 bytes at `+0xc784` (the 1,000 registers, register n at `+0xc784 + 4n`, R2-SESSION-265), and the blocks at `+0xc52c` (0x28), `+0xd724` (0xfa0), `+0xe6c4` (0x3e8), `+0xa728` (0x190) and `+0xbc08` (0x190) (`L2.15241`..`L2.15242`).
+2. **Its callers.** The reference scan of `L2.03643` finds three rel32 calls, `L2.15243`, `L2.15244` and `L2.15245`, one in each of the three Session constructors of the registry (`L2.15246`, `L2.03177`, `L2.15247`).
+3. **The earlier zeroes.** `L2.14403` calls `L2.14404` (one call, `L2.14417`), whose store `L2.15248` writes 0 at `+0xa4c`, and then stores 0 at `+0xa4c` itself (`L2.15249`); `L2.14403` is called once, from `L2.14402` (`L2.14416`), and `L2.14402` once (`L2.14415`). The chain `L2.03177` -> `L2.14286` -> `L2.14402` -> `L2.14403` -> `L2.14404` is R2-ENGINE-3007's read: it orders these stores before `L2.03643` for the constructor `L2.03177` only (`L2.14414` before `L2.15244`); the callers of `L2.14286` in the other two constructors are not read.
+4. **Every instruction with displacement 0xa4c.** The scan lists 10 stores and 6 `div` reads. Session stores: the three zeroes above, the turn routine's add (`L2.04212`) and the two adds of `L2.04213` (`L2.15250`, `L2.14651`). The other four (`L2.14650`, `L2.14649`, `L2.04431`, `L2.04269`) are Player `+0xa4c`, the kill count of R2-ENGINE-3089.
+
+So a Session that a constructor makes holds turn counter 0 and register 999 = 0 when the constructor returns; the first turn makes the counter 1. A LOAD then overwrites the counter with the saved dword (R2-ENGINE-760).
+
+**Confidence.** High for the stores, the three call sites and the scan rows (EN). Medium: that the three routines holding the call sites are the Session constructors (registry), that a mission start constructs a new Session rather than reusing one (the mission load path is not read here), and stores through a computed pointer or a block copy (outside the displacement scan). RU is not read.
+
+**Amends.** R2-ENGINE-760: its zero stores for `+0xa48` and `+0xa49` extend to `+0xa4c` (`L2.15249`, `L2.15248`, `L2.15197`), so the counter starts at 0 in a new Session.
+
+**Builds on.** R2-ENGINE-760, R2-ENGINE-3007, R2-ENGINE-3089, R2-SESSION-265, R2-SESSION-312, R2-SESSION-561.
+
+**Evidence.** [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) question Q47; pass 5; `older-claims.tsv`.
+
+### R2-ENGINE-3247
+
+EN `allods2.exe`; listings `experiments/EXP-2266-rom2-runs-save/evidence/native/06-q46-arm-en/code-L2.15202.txt` (the arm, `L2.15202..L2.15251`) and `05-q44-q46-q47-en/immctx-49.txt` (every instruction of the EN image with immediate 0x49, with two lines of context). Committed listing of an earlier experiment: the producer `experiments/EXP-2262-rom2-sav-scripts/evidence/native/21-q121-names-en/code-L2.00174.txt`, the source of the roles of its found arm `L2.15252` and build path `L2.15253` (R2-ENGINE-3093). Opcode 0x49 of the server dispatcher `L2.00171` enters at `L2.15202` and opcode 0x4a at `L2.15251` (EXP-2214 opcode table, R2-ENGINE-3093).
+
+1. **Gates.** The arm ends at once when dword `+0x74` of the server object is nonzero (`L2.15254`). It passes the message's word `+5` to `L2.08394` on `[L2.00292]` (the owner lookup by a message word in R2-ENGINE-2838 and 2716; not read here) and ends when the result is null or its `+0x38` is zero (`L2.15255`..`L2.15256`). It ends unless the message's dword `+0xa` is above 0 and below the count `L2.04076` returns for the table object `L2.00148` (`L2.15257`..`L2.15258`).
+2. **The unit.** It passes record `L2.03310(+0xa, [result + 0x38], 1)` + 4 of `L2.00148` to the unit maker `L2.01062` on the server (`L2.14714`, `L2.15259`). On a nonnull unit it builds a string from the message bytes at `+0xf` (`L2.06442`) and assigns it to unit `+0x80` (`L2.14732`, `L2.15260`), then sends the unit's state through `L2.01056(unit, [unit + 0x14], -1, 0xffb, 0, 0)` on `L2.00994` (`L2.15261`).
+3. **The sender.** The scan finds 21 instructions with immediate 0x49. Two store it at `[ebp - 4]`, the exception-state byte (`L2.15262`, `L2.15263`); five push it as an argument (`L2.15264`, `L2.15265`, `L2.15266`, `L2.12489`, `L2.15267`); two store it in stack locals before a call in routines at `L2.15268` and `L2.15269`, beside the run-time library routines; the other twelve compare, multiply, add, rotate or subtract with borrow. None of the 21 rows is shown to build a message kind; the five `push 0x49` rows (`L2.15264`, `L2.15265`, `L2.15266`, `L2.12489`, `L2.15267`) pass it to calls that are unread.
+
+So the 0x49 message carries a Player word, a row index and a name, and the arm makes and names one unit for it when server `+0x74` is zero. The immediate scan shows no instruction that builds it; a kind taken from a register or a table, `Scenario.dll`, `engine32.dll` and the dedicated server are outside the scan, so who sends it is Unknown.
+
+**Run (launch 1 of EXP-2266, plan D').** EN original in window mode, run root of EXP-2149; input the owner's original-written Kaarg town save after mission 40 (label `dinakaarg`). Counting breakpoints from before the LOAD: the unit serializer `L2.01090` (key ecx), the producer `L2.00174`, its found arm `L2.15252` and its build path `L2.15253`. Actions through the program's own menus: LOAD; SAVE (save 1); enter the inn and leave it; SAVE (save 2). Receipt: `evidence/derived/runs-d.tsv`.
+
+4. **LOAD and save 1.** The serializer ran for three units at the LOAD and for the same three at save 1, each call returning to `L2.15270`. Their words `+0x14c` read 22, 23 and 21; the units of words 22 and 23 have `+0x80` pointing at an empty string, the unit of word 21 has the hero's name. All three have the same `+0x14`.
+5. **The inn.** Entering the inn ran the producer once (return address `L2.15271`), its found arm once and its build path no time; no other hit followed up to save 2.
+6. **Save 2.** The serializer ran for the same three units and no other; their words and names read as before.
+
+So, in this run, the inn visit left one unit of identity 23, with name word 23 and an empty `+0x80`, and built none: the producer's found arm ran once; which word it searched is not read (the counter keeps no argument), so the hit may be for word 21, 22 or 23; no build hit and the same three units before and after exclude a second unit of word 23 in this run. Population: one save (label `dinakaarg`), one LOAD, one inn entry, counters armed before the LOAD and read to save 2.
+
+**Confidence.** High for the arm's gates, calls and stores (EN) and for the counts and reads of this run. Medium: the roles of `L2.04076` and `L2.03310` (unread); `L2.08394` on `[L2.00292]` is the owner lookup by a message word at the same call pattern in R2-ENGINE-2838 and 2716 (read there, not here); the roles of `L2.15252` as the found arm and `L2.15253` as the build path (R2-ENGINE-3093's reading of `code-L2.00174.txt`); the meaning of server `+0x74` (Medium in R2-ENGINE-2561: zero in a campaign; not read here); that `L2.00148` is the Humans table (R2-ENGINE-3093), the classes of the scan rows by context, which word the one producer call searched, and that one run on one save stands for other saves and later inn visits. The client's name word `+0x1dc` is not read in the run. Unknown: the sender of message 0x49 and the meaning of server `+0x74`.
+
+**Unknown.** The searched word: a counting breakpoint keyed on the producer's list word (an argument capture the harness lacks) or a run on a save holding only one companion.
+
+**Amends.** R2-SESSION-302: one owner-written Kaarg save holds a unit of identity 23 (one run); its population of 22 files stays true. R2-ENGINE-3093: its Medium "no saved file holds identity 23" is answered by a run: an original-written Kaarg save loads a unit of word 23 (that a Player group holds it is R2-ENGINE-3093's Medium, supported by the found arm), and an inn visit builds no second one (one run); the case of the `L2.14732` arm is opcode 0x49, its gates and the message fields are read, and its sender stays unread, bounded by the immediate scan.
+
+**Builds on.** R2-ENGINE-470, R2-ENGINE-635, R2-ENGINE-745, R2-ENGINE-910, R2-ENGINE-1229, R2-ENGINE-1383, R2-ENGINE-2561, R2-ENGINE-2716, R2-ENGINE-2838, R2-ENGINE-3093, R2-SESSION-302.
+
+**Evidence.** [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) question Q46; passes 5 and 6; launch 1 (`evidence/derived/runs-d.tsv`); `older-claims.tsv`.
+
 ## ROM2 reads left open by EXP-2260 and EXP-2261 (EXP-2263)
 
 | ID | Claim | Confidence | Status | Evidence |

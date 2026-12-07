@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6245. Observation: 143. Static analysis: 5343. Mixed: 759.
+Claims labelled: 6253. Observation: 143. Static analysis: 5351. Mixed: 759.
 
 ## Ledger ai
 
@@ -3246,7 +3246,7 @@ Claims labelled: 6245. Observation: 143. Static analysis: 5343. Mixed: 759.
 | R2-ENGINE-661 | static analysis | ✔ promoted (amended, branch candidate) |
 | R2-ENGINE-662 | static analysis | ✔ promoted (amended, branch candidate) |
 | R2-ENGINE-663 | static analysis | ✔ promoted (branch candidate) |
-| R2-ENGINE-664 | static analysis | ✔ promoted (branch candidate) |
+| R2-ENGINE-664 | static analysis | ✔ promoted (amended, branch candidate) |
 | R2-ENGINE-665 | mixed | ✔ promoted (branch candidate) |
 | R2-ENGINE-667 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-668 | static analysis | ● active (branch candidate) |
@@ -4110,20 +4110,20 @@ Claims labelled: 6245. Observation: 143. Static analysis: 5343. Mixed: 759.
 | R2-ENGINE-2880 | static analysis | ● active (amended) |
 | R2-ENGINE-2881 | static analysis | ● active |
 | R2-ENGINE-2882 | static analysis | ● active (amended) |
-| R2-ENGINE-3080 | static analysis | ● active |
-| R2-ENGINE-3081 | static analysis | ● active |
+| R2-ENGINE-3080 | static analysis | ● active (amended) |
+| R2-ENGINE-3081 | static analysis | ● active (amended) |
 | R2-ENGINE-3082 | static analysis | ● active |
-| R2-ENGINE-3083 | static analysis | ● active |
-| R2-ENGINE-3084 | static analysis | ● active |
-| R2-ENGINE-3085 | static analysis | ● active |
-| R2-ENGINE-3086 | static analysis | ● active |
+| R2-ENGINE-3083 | static analysis | ● active (amended) |
+| R2-ENGINE-3084 | static analysis | ● active (amended) |
+| R2-ENGINE-3085 | static analysis | ● active (amended) |
+| R2-ENGINE-3086 | static analysis | ● active (amended) |
 | R2-ENGINE-3087 | static analysis | ● active |
 | R2-ENGINE-3088 | static analysis | ● active |
 | R2-ENGINE-3089 | static analysis | ● active |
 | R2-ENGINE-3090 | static analysis | ● active |
 | R2-ENGINE-3091 | static analysis | ● active |
 | R2-ENGINE-3092 | static analysis | ● active |
-| R2-ENGINE-3093 | static analysis | ● active |
+| R2-ENGINE-3093 | static analysis | ● active (amended) |
 | R2-ENGINE-2950 | static analysis | ● active |
 | R2-ENGINE-2951 | mixed | ● active |
 | R2-ENGINE-2952 | static analysis | ● active |
@@ -4196,6 +4196,14 @@ Claims labelled: 6245. Observation: 143. Static analysis: 5343. Mixed: 759.
 | R2-ENGINE-3012 | static analysis | ● active |
 | R2-ENGINE-3013 | static analysis | ● active |
 | R2-ENGINE-3014 | static analysis | ● active (amended) |
+| R2-ENGINE-3240 | static analysis | ● active |
+| R2-ENGINE-3241 | static analysis | ● active |
+| R2-ENGINE-3242 | static analysis | ● active |
+| R2-ENGINE-3243 | static analysis | ● active |
+| R2-ENGINE-3244 | static analysis | ● active |
+| R2-ENGINE-3245 | static analysis | ● active |
+| R2-ENGINE-3246 | static analysis | ● active |
+| R2-ENGINE-3247 | static analysis | ● active |
 | R2-ENGINE-3100 | static analysis | ● active |
 | R2-ENGINE-3101 | static analysis | ● active |
 | R2-ENGINE-3102 | static analysis | ● active |

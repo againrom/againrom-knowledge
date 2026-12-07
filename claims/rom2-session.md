@@ -4353,6 +4353,8 @@ and count actors with +0x14c 23.
 
 **Amended.** R2-ENGINE-3093 reads the EN Player LOAD tail: every actor of the Player's groups is appended to the list at Player +0x24 again (`L2.00252`) and gets +0x14 = the Player. The unit LOAD restores word +0x14c, and the producer's test for IDs 0x15..0x1e walks that list. So a stored identity 23 in a Player group is found at the next inn entry and no second one is built (by the code read; the run above still checks it).
 
+**Amended.** R2-ENGINE-3247: one owner-written Kaarg save (label `dinakaarg`) holds a unit of identity 23 (one run of the original); the population of 22 files of this card stays true.
+
 ## Mission terrain entries and session parts in files
 
 | ID | Claim | Confidence | Status | Evidence |
