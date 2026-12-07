@@ -1762,7 +1762,7 @@ to `q1-pass4`; `evidence/derived/tables/q1-fldcw-census.tsv` and `q1-chop.tsv`.
 | R2-ENGINE-2256 | The ROM2 cast award takes the cost from the spell-table row of the spell ID (L2.08633 row +8, dword 1); in RU the slot body reads no book word +0xc. | High / Medium | ● active | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
 | R2-ENGINE-2257 | In RU ROM2 the bodies read of a Stone Curse cast from a staff call no award slot: the award call needs caster +0x68 = 0; callees unread, path Medium. | High / Medium | ● active | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
 | R2-ENGINE-2258 | A RU ROM2 kill pays trunc(0.5 x victim +0x1c), stored by Human slot +0x5c from the experience sum; in the bodies read, awards and recompute leave it (Medium). | High / Medium | ● active | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
-| R2-ENGINE-2259 | RU ROM2 item cast takes one bag item by index; only a tag-41 first effect casts; an empty effect list exits with no code putting the item back (Medium). | High / Medium | ● active | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
+| R2-ENGINE-2259 | RU ROM2 item cast takes one bag item by index; only a tag-41 first effect casts; an empty effect list exits with no code putting the item back (Medium). | High / Medium | ● active (amended) | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
 | R2-ENGINE-2260 | ROM2 item use reads no charge count and starts each child Effect once; charges-only is a composition (no installed row); item destroyed is Medium. | High / Medium | ● active | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
 | R2-ENGINE-2261 | A ROM2 charges-only Effect (flags & 3 = 0) starts unrecorded at attach: a repeat adds its stat delta again (cap 100), never maximized; recompute unread (Medium). | High / Medium | ● active | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
 | R2-ENGINE-2262 | A ROM2 mana potion on a living fighter sets mana to min(mana + 30 or 100, max +0x9c); no caster-class test in item use or the mana arm; item not returned. | High / Medium | ● active | [EXP-2233](../experiments/EXP-2233-rom2-spell-items/) |
@@ -1873,6 +1873,8 @@ The common end `L2.06754` restores the exception frame and returns (`ret 4`).
 **Amends.** R2-ENGINE-405 "The bag source arm also handles a tag-41 first effect ... if it cannot start, the item returns to the bag at its index and +0x68 = 0" is narrowed. The tag-41 test is the separate arm `L2.10807`. The item returns only on the cell path when `L2.10819` gives 0. The target path (M byte +9 = 0x25) has no return, and an empty list or another first tag ends with the item out of the bag.
 
 **Evidence.** `experiments/EXP-2233-rom2-spell-items/evidence/native/q5-pass1/listings/ru-list-L2.10809.txt`, `ru-spell-L2.10819.txt`, `ru-end-L2.06754.txt`; `derived/tables/q5-arm-ru-en.tsv`; `older-claims.tsv`. Listings: `experiments/EXP-2051-rom2-inventory/out/code/listings/ru-item-move-arms.txt`, `en-item-move-arms.txt`; `experiments/EXP-2208-rom2-fidelity-batch4/evidence/generated/gen1/listings/ru-bag-take-L2.01651.txt`.
+
+**Amended.** R2-ENGINE-2952 reads the EN arm `L2.10808` itself (150-instruction window): the same order, tests and stores as RU; the cell-form call is EN `L2.04337`, read there as the install of the parked spell through the order 0xe setter. The Medium for EN is replaced for the arm.
 
 ### R2-ENGINE-2260
 
@@ -2792,7 +2794,7 @@ RU `L2.03520(a, b)` returns the AND of the low bytes of its two arguments (`ret 
 |---|---|---|---|---|
 | R2-ENGINE-1940 | The session tick has four direct call sites per root, each loading its this from the tick global; no absolute reference to the tick, computed-address calls not excluded. High RU for the sites, Medium for no other caller and for EN. | High / Medium | ● active | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
 | R2-ENGINE-1941 | RU point apply L2.00034 (1,280 instructions read): for a target whose virtual +0x1c result 1 or less the cell object copies the target's position, for a larger result it is rebuilt (targets unread); three read tests compare cell words. | Medium | ● active (amended) | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
-| R2-ENGINE-1942 | Session list +0xbbec is touched at 9 sites per root (constructor, 4 appends, clear, 3 destructor); the record destructor is empty in RU; no site reads a record field. No reader found; Medium. | Medium | ● active | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
+| R2-ENGINE-1942 | Session list +0xbbec is touched at 9 sites per root (constructor, 4 appends, clear, 3 destructor); the record destructor is empty in RU; no site reads a record field. No reader found; Medium. | Medium | ● active (amended) | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
 | R2-ENGINE-1943 | Unit state +0x54 = 0x10: the only immediate stores in the decoded code are two per root, in the per-tick step and in death finish (two callers). 29 RU register stores and the copy method L2.00106 are unread; entry to 0x10 is Medium. | High / Medium | ● active (amended) | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
 | R2-ENGINE-1944 | Nine of ten RU/EN function pairs: the first 60-512 instructions are equal after normalisation; no window reaches a function end, callees and tables are normalised away; the cast router L2.01527 differs in EN. Admission: 20 sites per root. | High / Medium | ● active | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
 | R2-ENGINE-2000 | RU book getter L2.00040 returns the stored dword for an id below the count (signed compare, no lower bound), else 0; GetAt of the book array (R2-ENGINE-017); helpers L2.02978, L2.03514 read whole. EN unread. | High / Unknown | ● active | [EXP-2219](../experiments/EXP-2219-rom2-spells/RESULTS.md) |
@@ -2863,6 +2865,8 @@ So in a decode of both code sections the area blow's posted records (R2-ENGINE-9
 **Unknown.** Whether another consumer exists: a run of the original with a watch on the list head after a strike would show a read; static settle by reading the 20 case routines and `L2.02490`, `L2.06283` callers of R2-ENGINE-1123 for a stored list pointer.
 
 **Evidence.** `experiments/EXP-2216-rom2-targeting/evidence/native/pass6/census.tsv` (rows `anyimm-bbec`), `native/pass5/census.tsv` (no memory operand), `native/pass7/listings/*list-*`, `native/pass8/listings/*dtor*`, `native/pass9/listings/ru-record-dtor-L2.07817.txt`, `en-elem-dtor-L2.07818.txt`.
+
+**Amended.** R2-ENGINE-2950 reads the EN record destructor `L2.07827` (empty, 7 instructions) and the list's slot +8 `L2.13848`, which passes each node's record to `L2.13849`; the dword `0xbbec` occurs in EN only at the nine sites. "No reader found" narrows to that slot (Medium: the virtual call that reaches it is not found).
 
 ### R2-ENGINE-1943
 
@@ -22371,6 +22375,8 @@ them in the script handler range after prologues whose bodies are unread; the st
 
 **Evidence.** [EXP-2090](../experiments/EXP-2090-rom2-teleport/RESULTS.md), questions 2 and 4.
 
+**Amended.** R2-ENGINE-2953 reads the EN relocation `L2.03593` and Teleport arm `L2.03866` with their callee addresses: after a passed cell test the relocation calls the stand-down `L2.03312` after the placement and before the state sender; a refused cell returns 1 with no other call.
+
 ### R2-ENGINE-706
 
 Composed from R2-ENGINE-705, R2-ENGINE-703, R2-ENGINE-704 and
@@ -30304,7 +30310,7 @@ Unknown on the order a creature holds.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-946 | The read ROM2 EN/RU Effect tag-49 arm adds its scaled operand to Human +0xf4 modulo 256, then calls slot +0x58; the arm, shared with tags 13 and 43, stores to neither +0xe6 nor +0xf5. | High | ✔ promoted (branch candidate) | [EXP-2132](../experiments/EXP-2132-rom2-weapon-effect-base/RESULTS.md) |
-| R2-ENGINE-947 | In the read ROM2 equip/remove bodies, Weapon fields add to or subtract from Human +0xe6/+0xf4/+0xf5 for parameter 5 below 10; child start runs after equip's recompute, child end before removal's subtraction. | High / Medium | ✔ promoted (branch candidate) | [EXP-2132](../experiments/EXP-2132-rom2-weapon-effect-base/RESULTS.md) |
+| R2-ENGINE-947 | In the read ROM2 equip/remove bodies, Weapon fields add to or subtract from Human +0xe6/+0xf4/+0xf5 for parameter 5 below 10; child start runs after equip's recompute, child end before removal's subtraction. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2132](../experiments/EXP-2132-rom2-weapon-effect-base/RESULTS.md) |
 | R2-ENGINE-948 | ROM2 Human recompute builds live attack +0xa6/+0xb4/+0xb5, then folds modifier +0xe6/+0xf4/+0xf5 into it by word/byte addition; the listed fold and recompute bodies agree after masking in EN and RU. | High / Medium | ✔ promoted (branch candidate) | [EXP-2132](../experiments/EXP-2132-rom2-weapon-effect-base/RESULTS.md) |
 | R2-ENGINE-949 | The read ROM2 EN Effect apply has six extra prologue instructions: clear signed Human word +0xd8 if above 24; its other 870 instructions match RU after address masking, including tag 49's base addition. | High / Medium | ✔ promoted (branch candidate) | [EXP-2132](../experiments/EXP-2132-rom2-weapon-effect-base/RESULTS.md) |
 
@@ -30331,6 +30337,8 @@ Remove RU L2.05656 / EN L2.05322 calls child end RU L2.05657 / EN L2.05658 first
 **Unknown.** Full map construction, initial modifier values, equipment constructors and all caller events. The read Human template load calls equipment constructors and slot +0x44, but its binding and parameter helper remain unread.
 
 **Evidence.** EXP-2132 stage01 weapon listings, stage02 item-child listings and RU vtables, stage03 Effect wrappers, stage05 EN vtable; stage04 template listings provide the bounded construction result.
+
+**Amended.** R2-ENGINE-2955 reads the EN Weapon vtable `L2.04817` (constructor `L2.05390`), whose slot `+0x38` is the equip `L2.05653`, and the EN template item arm: weapon, shield and armour are built by slot index from the row and each is passed to Human slot `+0x44`; the equip `L2.05653` calls `L2.01766` with the item word `+0x4a`.
 
 ### R2-ENGINE-948
 
@@ -34661,6 +34669,8 @@ of +0xbbec, narrowed: L2.05851 and L2.00516 do not address it.
 
 **Evidence.** [EXP-2169](../experiments/EXP-2169-rom2-cast-recovery/RESULTS.md), question 3.
 
+**Amended.** R2-ENGINE-2950 reads the EN body at the same vtable slot (+8), `L2.13848`: it is referenced only by its vtable and passes each node's record to `L2.13849`; the RU body `L2.07190` stays unread and no RU/EN equality is claimed; the "no reader" Medium narrows to that slot.
+
 ### R2-ENGINE-1263
 
 In the actor step's cast arms (R2-ENGINE-1262) the wind-up count c is byte
@@ -38276,6 +38286,8 @@ vtable routes are not excluded. Medium for the 21 passes in EN, from R2-ENGINE-9
 
 **Unknown.** Whether any code reads a posted record before the script tick drains it. A run of the original under a
 read watch on the nodes of the list at session `+0xbbec`, after an area blow on a unit, would show a reader or none.
+
+**Amended.** R2-ENGINE-2950 reads EN `L2.07827` (empty, 7 instructions) and the EN body at the same vtable slot (+8) as the unread `L2.07190`, `L2.13848`, which passes each node's record to `L2.13849`; the RU body `L2.07190` stays unread and no RU/EN equality is claimed; the "no reader" clause narrows to that slot.
 
 ### R2-ENGINE-1493
 
@@ -48143,7 +48155,7 @@ So a cell record holds at most one ground unit (+4), one movement type 3 unit (+
 | R2-ENGINE-2716 | ROM2 EN L2.12665: disconnect and curse arms; curse stores 0 at +0x130 and 10, 10, 10, 1 at +0x84, +0x88, +0x86, +0x8a, then calls vt+0x58 (High for the stores, Medium for which text selects each arm: L2.00997, L2.12666 unread). | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
 | R2-ENGINE-2717 | ROM2 EN L2.12667 scans a collection downwards, returns 0x0f without a match; L2.12668 cuts text at the first 0x7b and next 0x7d or the end into head and tail (Medium for the cut positions: L2.12669, L2.12670, L2.12671 unread). | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
 | R2-ENGINE-2718 | ROM2 EN L2.12672 (buffer receive) appends its buffer to the list at this+0x264 through L2.12673 between EnterCriticalSection and LeaveCriticalSection of this+0x280 and returns 1. | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
-| R2-ENGINE-2719 | ROM2 EN armor equip L2.12674 and shield equip L2.12675: error strings "Illegal armor" and "Invalid shield", slots actor+0x208+4*n and actor+0x78, block added to actor+0xfe and +0xbe, word item+0x4a added to +0x8e. | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
+| R2-ENGINE-2719 | ROM2 EN armor equip L2.12674 and shield equip L2.12675: error strings "Illegal armor" and "Invalid shield", slots actor+0x208+4*n and actor+0x78, block added to actor+0xfe and +0xbe, word item+0x4a added to +0x8e. | High / Medium | ● active (amended) | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
 | R2-ENGINE-2720 | ROM2 EN L2.12676 (row list constructor) stride is the result of font slot 0x24 plus 4 (Medium that the slot returns the font height), rows = rectangle height / stride, bottom = top + rows*stride + 2, font to +0x78. | High / Medium | ● active | [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) |
 | R2-ENGINE-2830 | ROM2 CRT thread-block initializer (EN L2.11985, RU L2.12873) stores 1 at +0x14; L2.11981 is srand inside L2.07134. | High / Medium / Unknown | ● active | [EXP-2255](../experiments/EXP-2255-rom2-world/EXP-2255.md) |
 | R2-ENGINE-2831 | ROM2 EN byte +0x13c: 12 byte stores, values 0 to 5 (fall and corpse stage); client +0x80 owns the reveal-grid words. | High / Medium / Unknown | ● active | [EXP-2255](../experiments/EXP-2255-rom2-world/EXP-2255.md) |
@@ -49013,6 +49025,8 @@ behavior; the RU twins here are not equal, and the claim is for EN.
 
 **Evidence.** [EXP-2252](../experiments/EXP-2252-rom2-hypotheses/EXP-2252.md) functions 22 and 25; `older-claims.tsv`.
 
+**Amended.** R2-ENGINE-2955 finds the callers through the vtables: the armour equip `L2.12674` is slot `+0x38` of vtable `L2.04815` (constructor `L2.13850`) and the shield equip `L2.12675` slot `+0x38` of `L2.04816` (constructor `L2.13653`), each the only dword reference; the template item arm reaches them through Human slot `+0x44`.
+
 ### R2-ENGINE-2720
 
 EN `allods2.exe`, function `L2.12676`, 84 instructions to `ret 0x28` at `L2.12856`
@@ -49643,3 +49657,175 @@ So a unit ordered to attack itself is stopped: order 0xc at its own cell, prepar
 **Builds on.** R2-ENGINE-541, R2-ENGINE-880, R2-ENGINE-937, R2-ENGINE-2191, R2-ENGINE-2837, R2-ENGINE-2881.
 
 **Evidence.** [EXP-2256](../experiments/EXP-2256-rom2-retreat-orders/EXP-2256.md) question 15; `older-claims.tsv`.
+## ROM2 Darkness on the caster's own side, Teleport scroll in melee and a placed Human's own weight (EXP-2258)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-2950 | ROM2 EN list +0xbbec: the record destructor L2.07827 is empty; slot +8 L2.13848, referenced only by vtable L2.13851, passes each node's record to L2.13849; the dword 0xbbec occurs only at the nine known sites. | High / Medium | ● active | [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) Q-ROM2-darkness; pass 1 |
+| R2-ENGINE-2951 | ROM2: a Darkness pulse on a unit of the caster's owner attaches the Effect and writes hit memory, no order or target; it sets bit 0 of the owner's own relation cell only when its low two bits are 0 (Medium; scorer open). | Medium | ● active | [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) Q-ROM2-darkness |
+| R2-ENGINE-2952 | ROM2 EN scroll cast: arm L2.10808 parks the spell at unit +0x44 and the scroll at +0x68; on the cell form L2.04337 gives each listed unit holding a parked spell the order 0xe setter, every other unit L2.03312. | High / Medium | ● active | [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) Q-ROM2-teleport; pass 2 |
+| R2-ENGINE-2953 | ROM2 EN relocation L2.03593 (Teleport arm L2.03866): after a passed cell test it moves the unit and always calls the stand-down L2.03312 (order 0xc at the new cell, pending kind 0); a refused cell returns 1 untouched. | High / Medium | ● active | [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) Q-ROM2-teleport; pass 2 |
+| R2-ENGINE-2954 | ROM2 EN mage in melee using a Teleport scroll at a cell: order 3 becomes 0xe, then 0xc, pending kind 0, command +0xc keeps the hostile; no body read re-arms the attack order; striking again is Unknown (Medium). | Medium | ● active | [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) Q-ROM2-teleport |
+| R2-ENGINE-2955 | ROM2 EN placed Human, name other than `Hero` (the template name test; a `_Hero` row still runs the item arm): defaults L2.04401 set +0x8e = 0 in the base chain; the item arm passes each row item to slot +0x44; item slot +0x38 is the equip. | High / Medium | ● active | [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) Q-ROM2-ownweight; passes 3 to 5 |
+| R2-ENGINE-2956 | ROM2 EN stores at +0x8b..+0x8f: 16 word stores at +0x8e, in unit code only L2.13852, the defaults L2.13853 and the helper L2.13854; 69 dword stores at +0x8c not tied to an object; none at +0x8b or +0x8f. | High / Medium | ● active | [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) Q-ROM2-ownweight; pass 3 |
+| R2-ENGINE-2957 | ROM2 EN placed Human, name other than `Hero` (a `_Hero` row still runs the item arm): defaults set +0x8e = 0, the template adds each row item's word via L2.01766 once per equip that does not return early; no worn-sum store found (Medium). | Medium | ● active | [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) Q-ROM2-ownweight |
+
+### R2-ENGINE-2950
+
+EN `allods2.exe`. Listings: `experiments/EXP-2258-rom2-div-ready/evidence/native/01-darkness-list-en/code-L2.07827.txt`, `code-L2.09035.txt`, `code-L2.09044.txt`, `code-L2.13848.txt` (each to its return) and the reference scans `refs-0000bbec.txt`, `refs-L2.13851.txt`, `refs-L2.13848.txt`, `refs-L2.07827.txt`, `refs-L2.05848.txt` (every dword occurrence of the value in every section, and every `E8`/`E9` rel32 candidate to it).
+
+1. **Record destructor.** `L2.07827` (7 instructions) stores its `this` in a local and returns; it reads no field.
+2. **Constructor.** `L2.09035` calls `L2.03612` on `this`, stores the vtable `L2.13851` at `+0`, zeroes `+0xc`, `+0x10`, `+8`, `+4`, `+0x14` and stores its argument at `+0x18` (`ret 4`).
+3. **Destructor.** `L2.09044` stores the vtable `L2.13851` at `+0`, calls the drain `L2.03651` (R2-ENGINE-1451) and then `L2.13855`; it reads no field itself.
+4. **Slot +8.** `L2.13848` calls `L2.02232(stream)`, then tests `L2.01537` on the stream (`test eax, eax` / `je L2.13856` at `L2.13857`..`L2.13858`). On nonzero it passes the count `[this+0xc]` to `L2.04220`, walks the nodes from `[this+4]` through their first dword and calls `L2.13849(stream, node+8, 1)` for each (`L2.13859`..`L2.13860`). On zero it takes a count from `L2.04177` and, per count, builds a local record (`L2.13861`), calls `L2.13849(stream, local, 1)`, copies 0x15 dwords to the stack, appends them with `L2.05848` and destroys the local with `L2.07827` (`L2.13856`..`L2.13862`).
+5. **References.** The dword `0xbbec` occurs in the image only at `L2.13863`, `L2.13864`, `L2.13865`, `L2.13866`, `L2.13867`, `L2.13868`, `L2.13869`, `L2.13870` and `L2.13871`, each the operand of one of the nine sites of R2-ENGINE-1942 (address + 2); no data section holds it. The vtable `L2.13851` occurs only as the stores at `L2.13872` and `L2.13873` (constructor and destructor); `L2.13848` occurs only as the dword at `L2.13874` (slot +8 of that vtable) and has no rel32 caller. The append `L2.05848` has five rel32 candidates: the four appends of R2-ENGINE-1942 and `L2.13875` in slot +8. The record destructor has seven: `L2.13876`, `L2.13877` (in the append), `L2.13878` (in slot +8), `L2.13879` (in the element destroyer `L2.07818`), `L2.13880`, `L2.13881` and `L2.13882`.
+
+In EN no body read reads a field of a posted record except slot +8 `L2.13848` of the list's vtable `L2.13851`, which passes each record to `L2.13849` (not read); the dword `0xbbec` occurs only at the nine known sites; a reader that forms the list pointer from another constant or from a pointer kept by `L2.03612`, the other slots of the vtable and the callees of slot +8 are not read. `L2.13849` is not the `L2.07785` of R2-ENGINE-1451 and R2-ENGINE-1492.
+
+**Confidence.** High for the four bodies and the reference scans. Medium for what slot +8 does with a record: `L2.13849`, `L2.04220`, `L2.04177`, `L2.02232` and `L2.01537` are not read here, so that the nonzero branch writes the records to a save stream and the zero branch loads them is an inference from the call shape (count out and node walk against count in and append). Medium that slot +8 is called at all: the virtual call that reaches it was not found; a call through a pointer to the list that `L2.03612` might keep is not excluded (`L2.03612` unread). The bound on "the only reader" is the same: the bodies read are the four above and slot +8 of vtable `L2.13851`; a reader that forms the list pointer from another constant or from a pointer kept by `L2.03612`, the other slots of the vtable (`L2.13849`, `L2.02232`, `L2.01537`, `L2.04220` and `L2.04177` among the callees) are not read.
+
+**Unknown.** The caller of slot +8 and whether a save holds posted records. Run: EN original, an area blow on a unit, save before the next script tick, and look in the save for the 0x54-byte record.
+
+**Amends.** R2-ENGINE-1942: the EN record destructor `L2.07827` is read and empty; its "no reader found" narrows to slot +8, which passes records to `L2.13849`. R2-ENGINE-1492: its statement that EN `L2.07827` equals the RU destructor is read here in EN (empty); its unread `L2.07190`: the EN body at the same vtable slot (+8) is read (`L2.13848`); the RU body `L2.07190` stays unread and no RU/EN equality is claimed. R2-ENGINE-1262: its unread `L2.07190` likewise. R2-ENGINE-987: no clause narrowed; the list it posts to has the slot read here.
+
+**Builds on.** R2-ENGINE-987, R2-ENGINE-1262, R2-ENGINE-1451, R2-ENGINE-1492, R2-ENGINE-1942, R2-ENGINE-1990.
+
+**Evidence.** [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) question Q-ROM2-darkness; pass 1; `older-claims.tsv`.
+
+### R2-ENGINE-2951
+
+**Composition.** No body is read for this card beyond R2-ENGINE-2950; it joins the claims named, each at its own grade, for a unit T whose owner is the caster C's owner, standing on a cell of C's Darkness area (row 14) at a pulse.
+
+1. **Reach.** The occupant routine attaches the area's Effect to T and calls the hit hook (C, T, 1); it reads no owner index or relation cell, and its RU-only step 7 compares two owners' `+0x2c` and cannot be met for one owner object (R2-ENGINE-985; T = C, R2-ENGINE-1898). The pulse reaches entry `+4` of each cell (R2-ENGINE-1535).
+2. **Effect.** The Darkness Effect lowers a Human or Humanoid occupant's sight byte `+0xa5` and word `+0xe4` by 1 + P/30, renewed each pulse (R2-ENGINE-1238, R2-ENGINE-1242).
+3. **Hook.** T.cmd `+0x54` = 1, `+0x58` = C's cell, `+0x5a` = 0, `+0x94` = C, `+0x98` = session dword `+4`, `+0x9c` = a cell up to 10 away from C; no store to cmd `+8`, `+0xc` or `+0x20` (R2-ENGINE-987, R2-ENGINE-1491). The only reader of the posted record that was read is the list's slot +8 (R2-ENGINE-2950; other readers are not read there), and the script tick drains the list (R2-ENGINE-1451).
+4. **Relation.** With one owner index i both tests of the helper read M[i][i]: when M[i][i] & 3 is nonzero nothing is stored; when it is 0 the forward test ORs 1 into M[i][i] and the reverse test returns (R2-ENGINE-981, R2-ENGINE-988).
+5. **Readers of the hit memory** (displacement census, R2-ENGINE-1491): the look-around turns T at random; for an owner with `+0x2c` nonzero group sight marks C's cell for 21 passes after the last pulse and adds the units on it to the candidate list (R2-ENGINE-988, R2-ENGINE-1492); the filter keeps a candidate only when bit 0 of the relation cell from the querying unit's owner to the candidate's owner is set (R2-ENGINE-502, R2-ENGINE-982); Guard B case 4 walks a member with cmd `+0x20` = 0 whose health differs from its maximum to `+0x9c` while the session dword is within 10 of `+0x98` (R2-ENGINE-844); `+0x94` has no reader found.
+
+So the outcome depends on the owner's own relation cell. Low two bits nonzero (owner 5 of mission 10 stores 0x12, R2-ENGINE-990): no relation change; T keeps its order and target; the filter drops C and every unit of the owner on the marked cell, given the group sight mark (the owner's `+0x2c` nonzero); T turns at random and, as a Guard B member without a target and below its maximum health (case 4), walks up to 10 cells away from C while each pulse renews `+0x98`. This is the third alternative: neither provoked nor left unchanged (R2-ENGINE-989 for a creature with a target). Low two bits 0: the first pulse sets bit 0 of M[i][i], after which the filter admits units of the owner as hostile candidates, so units of the own owner pass the hostility filter as candidates; whether the scorer assigns one is not read (R2-ENGINE-503, not read here).
+
+**Confidence.** Medium, the grade of the weakest links: the census of hit-memory readers is Medium for completeness (R2-ENGINE-1491), the filter's output list is Medium (R2-ENGINE-988), the step-7 reading needs one owner object for one owner index (R2-ENGINE-985), and which owners hold low bits 0 on their own cell is read for one owner only (R2-ENGINE-990). Also open: the caster's `+0x3c` nonzero at the apply (R2-ENGINE-985, Medium); the owner's `+0x2c` nonzero for the group sight mark (R2-ENGINE-989, R2-ENGINE-990: Unknown for owner 5); Guard B cases 1 and 2 also walk a wounded member to `+0x9c` under their own conditions (R2-ENGINE-844, R2-ENGINE-1491); the target scorer is not read.
+
+**Unknown.** The caster's `+0x3c` nonzero at the apply; the owner's `+0x2c` nonzero for the group sight mark (Unknown for owner 5); the Guard B walk under cases 1 and 2; the target scorer. Run: EN original, a copy of mission 10 in which a Bat_Sonic.4 casts Darkness over a damaged Guard B member of owner 5 that has no target, once with M[5][5] = 0x12 and once with M[5][5] = 0; save before and after the first pulse and read M[5][5], the member's cmd `+0x20`, `+8`, `+0x54`, `+0x58`, `+0x94`, `+0x9c` and its cell.
+
+**Builds on.** R2-ENGINE-502, R2-ENGINE-503, R2-ENGINE-844, R2-ENGINE-981, R2-ENGINE-982, R2-ENGINE-985, R2-ENGINE-987, R2-ENGINE-988, R2-ENGINE-989, R2-ENGINE-990, R2-ENGINE-1238, R2-ENGINE-1242, R2-ENGINE-1451, R2-ENGINE-1491, R2-ENGINE-1492, R2-ENGINE-1535, R2-ENGINE-1898, R2-ENGINE-2950.
+
+**Evidence.** [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) question Q-ROM2-darkness; `older-claims.tsv`.
+
+### R2-ENGINE-2952
+
+EN `allods2.exe`. Listings: `experiments/EXP-2258-rom2-div-ready/evidence/native/02-teleport-en/code-L2.10808.txt` (150 instructions from the arm entry inside the message handler `L2.00171`; the arm is `L2.10808`..`L2.13883`) and `code-L2.04337.txt` (whole, to `ret 0x10`). P is the record `[ebp-0x10]`, the unit `[ebp-0x18]`, M the message `[ebp+8]`.
+
+1. **Gate and take.** With `[L2.01066]` = 0 the arm ends (`je L2.13883`). It takes one unit of the item at bag index word P `+0x10` from the bag `[unit+0x7c]` (`L2.01646`(index, 1)); a null result ends the arm (`L2.13884`..`L2.13885`).
+2. **Tag test.** `L2.13886`(item `+0x20`) gives the first effect; a null effect (`je L2.13887`) or a tag byte `+0x3c` other than 0x29 (`cmp ecx, 0x29` / `je L2.13888` at `L2.13889`) ends the arm with the item out of the bag.
+3. **Parked cast.** Unit `+0x68` = the item (`L2.13890`); a 0x14-byte object from `L2.04063` is built by `L2.01059`(effect byte `+0x40`) and stored at unit `+0x44` (`L2.13891`); `L2.03926`(effect byte `+0x42`) runs on it.
+4. **Target form.** M byte `+9` = 0x25 (`cmp ecx, 0x25` / `jne L2.13892` at `L2.13893`): `L2.04334`(`[ebp-0x1c]`, `[ebp-0x28]`, unit `+0x44`) on `[L2.01066]`, then the end.
+5. **Cell form.** Otherwise `L2.04336`(P byte `+0xa`, P byte `+0xc`) on the spell; `test eax, eax` / `jne L2.13894` (`L2.13895`). On 0 the item goes back to the bag at its index (`L2.08358`), unit `+0x68` = 0, the spell's virtual `+4`(1) runs and unit `+0x44` = 0. On nonzero: `L2.04337`(`[ebp-0x1c]`, P byte `+0xa`, P byte `+0xc`, unit `+0x44`) on `[L2.01066]`.
+6. **Install.** `L2.04337`(L, x, y, spell) calls `L2.04086`(L), then walks L with `L2.04088`/`L2.04089`. For each unit U: when U `+0x44` is nonzero (`cmp [ecx+0x44], 0` / `je L2.13896` at `L2.13897`) it calls `L2.04339`(U, x, y, U `+0x44`), else `L2.03312`(U); then it stores U `+0x44` = 0 (`L2.13898`). After the walk it stores byte `[[L+0x3c]+0x20]` = 0.
+
+So a scroll cast at a cell is parked in the caster's unit `+0x44` by the arm and installed by `L2.04337` through the order 0xe setter `L2.04339` for every unit of L that holds a parked spell; every other unit of L gets `L2.03312`. `L2.04339` calls `L2.03061` and stores unit `+0x50` = 0xe, the spell at command `+0x30`, the byte at `+0x14`, `+8` = 0 and the cell word at `+0x3c` (R2-ENGINE-2807); `L2.03312` gives order 0xc at the unit's cell with command `+8` = 0 (R2-ENGINE-2837).
+
+**Confidence.** High for the arm and the method as read. Medium for what L `[ebp-0x1c]` holds (it is set before the arm entry and not read here) and for `L2.04336` (EN twin of RU `L2.10819`, read in RU by R2-ENGINE-2259 as "parameter 4 of the spell's row equals 2"; not read here), so whether a Teleport scroll takes the cell form rests on Teleport's parameter 4.
+
+**Amends.** R2-ENGINE-2259: its Medium for EN (108 of 124 instructions matched after masking) is replaced for the arm by this EN read: the same order, tests and stores; the cell-form call is EN `L2.04337`, whose body is read here. R2-ENGINE-767: the EN bodies of `L2.04337`, `L2.04339` and `L2.03312` that it leaves unread or reads as call lists are read (R2-ENGINE-2807, R2-ENGINE-2837, this card).
+
+**Builds on.** R2-ENGINE-405, R2-ENGINE-541, R2-ENGINE-767, R2-ENGINE-2259, R2-ENGINE-2807, R2-ENGINE-2837.
+
+**Evidence.** [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) question Q-ROM2-teleport; pass 2; `older-claims.tsv`.
+
+### R2-ENGINE-2953
+
+EN `allods2.exe`. Listings: `experiments/EXP-2258-rom2-div-ready/evidence/native/02-teleport-en/code-L2.03593.txt` (whole, to `ret 0xc`) and `code-L2.03866.txt` (60 instructions from the Teleport arm inside the point apply `L2.01692`; the arm is `L2.03866`..`L2.13899`, the rest of the window is the next arm).
+
+1. **Teleport arm.** It pushes the results of `L2.00489` and `L2.00488` on the apply's position `[ebp-0x20]` and the caster `[ebp+8]`, calls `L2.03593` on `[L2.01839]`, ignores its result, calls `L2.01056`(caster, 0, 0x10, 0xffb, 0, 0) on `L2.00994` and jumps to `L2.08847`.
+2. **Relocation.** `L2.03593`(unit, x, y) calls the cell test `L2.03600`(unit, (y & 0xff) << 8 + (x & 0xff)); on 0 (`test eax, eax` / `jne L2.13900` at `L2.13901`) it returns 1 with no other call. Otherwise it calls `L2.03601`(unit), the position store `L2.03602`(x, y) on `[unit+0x10]`, the placement `L2.00314`(unit), then `L2.03312`(unit) on `[this+0x58d80]` with no test of the two results, then `L2.01056`(unit, 0, -1, 0xffb, 0, 0); it returns 1 unless `L2.03601` or `L2.00314` returned 0.
+
+So in EN every relocation that passes the cell test ends with the stand-down `L2.03312` on the moved unit: `L2.03061` (unit `+0x54` = 0, command `+0x60` = 0, command `+0x50` = 0) and `L2.02686` (unit `+0x50` = 12, command word `+0` = the new cell, command `+8` = 0) (R2-ENGINE-2837). A refused cell leaves the unit, its order and its command untouched by this routine.
+
+**Confidence.** High for the two EN bodies as read. The callees' stores are R2-ENGINE-2837's (High). Medium for the position helpers' meanings (`L2.00488`, `L2.00489` as x and y follow from the push order into `L2.03593` and from R2-ENGINE-705's RU reading).
+
+**Amends.** R2-ENGINE-705: its RU order of the relocation is read in EN with the callee addresses: the stand-down call is EN `L2.03312`, made after the placement and before the state sender, and is skipped when the cell test fails.
+
+**Builds on.** R2-ENGINE-557, R2-ENGINE-705, R2-ENGINE-708, R2-ENGINE-1215, R2-ENGINE-1700, R2-ENGINE-1778, R2-ENGINE-2807, R2-ENGINE-2837.
+
+**Evidence.** [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) question Q-ROM2-teleport; pass 2; `older-claims.tsv`.
+
+### R2-ENGINE-2954
+
+**Composition.** No body is read for this card beyond R2-ENGINE-2952 and R2-ENGINE-2953; it joins the claims named, each at its own grade, for an EN mage in melee with one hostile (attack order: unit `+0x50` = 3, command `+8` = 5, command `+0xc` = the hostile, primary `+9` = 1 while a swing runs, R2-ENGINE-1763, R2-ENGINE-2911; the order 3 and prepared 5 of the attack order, R2-ENGINE-937, R2-ENGINE-1121, R2-ENGINE-2193) who uses a Teleport scroll at a cell 3 away, with the cell form taken and the cast admitted.
+
+| Field | At use (after `L2.04337`) | After the relocation (inside the point apply) |
+|---|---|---|
+| Order, unit `+0x50` | 0xe (point cast) | 0xc at the new cell |
+| Pending kind, command `+8` | 0 | 0 |
+| Attack target, command `+0xc` | the hostile (no body on the path stores `+0xc`) | the hostile, unchanged |
+| Cast data | spell at command `+0x30`, cell word at `+0x3c`; unit `+0x44` = 0, scroll at `+0x68` | command `+0x30` and `+0x3c` unchanged; command word `+0` = the new cell |
+| Progress | unit state `+0x54` = 0, command `+0x50` = 0; primary `+9` not written, so a running swing (+9 = 1) goes on to its end (the executor's primary arm sets state 3 each step) | unit state `+0x54` = 0, command `+0x50` = 0; primary `+9` (2, the cast) not written |
+
+After the relocation the point apply returns into the substate-5 arm, which destroys the scroll and the spell object when the item is of kind 0xe and clears `+0x68` and `+0x64`, sets substate 7 and the recovery count (R2-ENGINE-1261, R2-ENGINE-543); the executor, which runs first in each later actor step, keeps primary `+9` = 2 and sets state 14 again, so the recovery counts down, sets `+0x136` = 1, and the executor then ends the cast (R2-ENGINE-543, R2-ENGINE-1763). No body read re-arms the attack order; a unit at order 0xc can still take a hostile through the idle planner (R2-ENGINE-1078, R2-ENGINE-1018, R2-ENGINE-1120), so whether the mage strikes again without a new order is Unknown. The attack order is cleared at the scroll's use (replaced by order 0xe) and the relocation replaces order 0xe by 0xc; the stale hostile pointer stays in command `+0xc`. If the cell test refuses the cell, no stand-down runs and order 0xe stays with pending kind 0 after the cast (what the selector then does with it is not read).
+
+**Confidence.** Medium, the grade of the weakest links: how order 0xe with pending kind 0 becomes the prepared cast (the selector step, R2-ENGINE-543's prepared 9, is not read here); `L2.04336` and Teleport's row parameter 4 (R2-ENGINE-2952); whether the cast range admits 3 cells (the range helper of R2-ENGINE-543 and Teleport's spell range are not read here); how the primary-2 arm chooses state 13 or 14 after the order has become 0xc is not read, which is why the end of the sequence is Medium; whether the mage strikes again without a new order is Unknown (no body read re-arms the attack order; order 0xc can take a hostile through the idle planner, R2-ENGINE-1078, R2-ENGINE-1018, R2-ENGINE-1120); the executor and actor-step order rests on RU bodies and EN masked equality (R2-ENGINE-543, R2-ENGINE-1763); and the attack order before the scroll is the attack state of R2-ENGINE-1763 and R2-ENGINE-2911, not read here for this mage.
+
+**Unknown.** Run: EN original, a mage hero in melee with one hostile uses a Teleport scroll on a free cell 3 away; save at the use and after the arrival and read unit `+0x50`, command `+8`, `+0xc`, `+0x30`, `+0x3c`, primary `+9`, state `+0x54` and `+0x136`; then watch whether the mage attacks the hostile again without a new order. Open as a read: whether the mage strikes again without a new order, through the idle planner that order 0xc reaches (R2-ENGINE-1078, R2-ENGINE-1018, R2-ENGINE-1120).
+
+**Builds on.** R2-ENGINE-541, R2-ENGINE-543, R2-ENGINE-705, R2-ENGINE-937, R2-ENGINE-1018, R2-ENGINE-1078, R2-ENGINE-1120, R2-ENGINE-1121, R2-ENGINE-1261, R2-ENGINE-1763, R2-ENGINE-2193, R2-ENGINE-2259, R2-ENGINE-2807, R2-ENGINE-2837, R2-ENGINE-2911, R2-ENGINE-2952, R2-ENGINE-2953.
+
+**Evidence.** [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) question Q-ROM2-teleport; `older-claims.tsv`.
+
+### R2-ENGINE-2955
+
+EN `allods2.exe`. Listings under `experiments/EXP-2258-rom2-div-ready/evidence/native/`: `05-ctor-en/code-L2.04085.txt` (23 instructions, whole), `05-ctor-en/code-L2.03160.txt` (68, whole), `05-ctor-en/code-L2.07193.txt` (64, whole), `03-ownweight-en/code-L2.04401.txt` (57, whole), `03-ownweight-en/code-L2.04060.txt` (256 from the item arm inside the template `R2.0088`), `05-ctor-en/code-L2.13005.txt` (168, from the arm's exit to `ret 0xc`), `03-ownweight-en/code-L2.05653.txt` (203, whole) and the heads of `04-items-en/code-L2.05390.txt`, `code-L2.13653.txt`, `code-L2.13850.txt` (60 each); scans `05-ctor-en/refs-L2.04401.txt`, `refs-L2.01793.txt`, `refs-L2.04085.txt`, `04-items-en/refs-*.txt`. The Human constructor `L2.00214` is the committed listing `experiments/EXP-2243-rom2-map-words/evidence/native/04-en/code-L2.00214.txt`.
+
+1. **Constructor chain.** `L2.00214` calls `L2.04085` (`L2.13902`), stores vtable `L2.00217` (`L2.13903`) and calls the template `R2.0088` (`L2.05369`). `L2.04085` calls `L2.03160` (`L2.13904`), stores vtable `L2.06392` and calls `L2.07193` (`L2.13905`). `L2.03160` calls init `L2.01793` (`L2.13906`); init calls the defaults `L2.04401` (`L2.13907`, the only rel32 candidate to it in the scan; the call inside `L2.01793` is read in the listing `code-L2.01793.txt` of EXP-2254, cited by R2-ENGINE-2807, and no listing of this experiment holds it).
+2. **Defaults.** `L2.04401` stores word `+0x8e` = 0 (`L2.13853`) and `+0x90` = 0 (`L2.13908`). `L2.07193` stores word `+0x8c` = 0x10 (`L2.13909`) and no store at `+0x8e`.
+3. **Item arm.** In `R2.0088`, when `[ebp-0x1c]` is nonzero (`cmp` at `L2.12995`; the template's name test, zero only for the name `Hero`, R2-ENGINE-2500; a row named with `_Hero` passes hero flag 1 and still runs the item arm) a loop runs i = 0..9 (`cmp [ebp-0x24], 0xa` / `jge L2.13005`). Slot text i of the row comes from `L2.03310`; a length of 0 or less skips the slot (`jle L2.13910`). i = 0 builds a weapon with `L2.05390`, i = 1 a shield with `L2.13653`, i of 2 or more an armour with `L2.13850`; each built item is passed to `call [vtable+0x44]` of the template's object `[ebp-0x78]` (`L2.13911`, `L2.13912`, `L2.13913`). The arm and the tail to `ret 0xc` call neither `L2.04401`, `L2.01793` nor `L2.01766` and store nothing at `+0x8c`..`+0x8f`.
+4. **Item classes.** `L2.05390` stores vtable `L2.04817` (`L2.13914`), `L2.13653` stores `L2.04816` (`L2.13915`), `L2.13850` stores `L2.04815` (`L2.13916`). The only dword reference to the weapon equip `L2.05653` is slot `+0x38` of `L2.04817`; to the armour equip `L2.12674`, slot `+0x38` of `L2.04815`; to the shield equip `L2.12675`, slot `+0x38` of `L2.04816`. `L2.08557` is slot `+0x44` of `L2.00217` and of `L2.06392`.
+5. **Weapon equip.** `L2.05653` calls `L2.01766` with the sign-extended item word `+0x4a` (`L2.13917`..`L2.13918`) on every path to its one `ret 4`.
+
+So the defaults set the word to 0 inside the base constructor, before the vtable `L2.00217` store and the template call; the item arm then hands each named row item to Human slot `+0x44`, which is `L2.08557`.
+
+**Confidence.** High for the bodies and scans as read. Medium for `[ebp-0x78]` as the constructed Human (it is the object every row parameter is stored on in the template, R2-ENGINE-2500) and for the slot text helper `L2.03310` (not read).
+
+**Amends.** R2-ENGINE-947: its EN Medium for the unread Human and Weapon vtables and its Unknown on the template's equipment binding are narrowed: the Weapon vtable is `L2.04817` with the equip at slot `+0x38`, and the template builds weapon, shield and armour by slot index and passes each to Human slot `+0x44`. R2-ENGINE-2719: its Unknown on the callers is narrowed: the armour and shield equips are reached through slot `+0x38` of the vtables `L2.04815` and `L2.04816`. R2-ENGINE-742: the Unit constructor `L2.04085` it names unread is read. R2-ENGINE-1367: `L2.05390` stores vtable `L2.04817`.
+
+**Builds on.** R2-ENGINE-319, R2-ENGINE-742, R2-ENGINE-777, R2-ENGINE-947, R2-ENGINE-962, R2-ENGINE-1260, R2-ENGINE-1367, R2-ENGINE-1740, R2-ENGINE-1803, R2-ENGINE-2155, R2-ENGINE-2500, R2-ENGINE-2532, R2-ENGINE-2719, R2-ENGINE-2807.
+
+**Evidence.** [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) question Q-ROM2-ownweight; passes 3, 4 and 5; `older-claims.tsv`; `evidence/derived/windows.tsv`, `scans.tsv`.
+
+### R2-ENGINE-2956
+
+EN `allods2.exe`, both code sections. Scans `experiments/EXP-2258-rom2-div-ready/evidence/native/03-ownweight-en/disp-8b.txt` .. `disp-8f.txt` (every decoded instruction that writes a memory operand with displacement 0x8b..0x8f); counts from `evidence/derived/scans.tsv` and `disp.tsv`.
+
+1. **+0x8e.** 16 rows, all word stores with a register base other than `esp` or `ebp`. In the unit code: `L2.13852` (stores a register value), `L2.13853` (the defaults, 0) and `L2.13854` (the weight helper `L2.01766`). The other rows lie in `L2.13919`..`L2.13920`.
+2. **+0x8c.** 134 rows: 69 dword stores, 14 word stores, 19 byte stores, 31 `call [reg+0x8c]` and 1 `fld` with a stack base. The dword stores cover `+0x8e`; their objects are not classified here (in `L2.11305`..`L2.13921` they sit at `L2.13922`, `L2.05515`, `L2.13923`, `L2.13924` and from `L2.13925` on).
+3. **+0x8b, +0x8d, +0x8f.** 0 rows at `+0x8b` and `+0x8f`; 12 byte stores at `+0x8d`.
+
+So the only word stores of `+0x8e` in unit code are the defaults, the weight helper and `L2.13852`.
+
+**Confidence.** High for the rows as decoded. Medium for completeness as writers of a unit's word: the dword stores at `+0x8c` are not tied to an object, `L2.13852`'s routine is not read, and a write through another base and displacement (a block copy, a store at `+0x88` of 8 bytes) is outside this census. The scan matches an exact displacement with a base register; a store through a base-less or computed address is outside it.
+
+**Unknown.** Whether any dword store at `+0x8c` hits a unit. A static read of each routine holding one settles it; no run of the original is needed.
+
+**Amends.** R2-ENGINE-321: its Unknown on the writers of `+0x8e` is narrowed for EN to the census above (the writers named in item 1).
+
+**Builds on.** R2-ENGINE-319, R2-ENGINE-321, R2-ENGINE-1830, R2-ENGINE-2719.
+
+**Evidence.** [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) question Q-ROM2-ownweight; pass 3; `evidence/derived/scans.tsv`, `disp.tsv`.
+
+### R2-ENGINE-2957
+
+**Composition.** No body is read for this card beyond R2-ENGINE-2955 and R2-ENGINE-2956; it joins the claims named, each at its own grade, for a Human placed from a map in EN with the third template argument 0 and a name other than "Hero" (`[ebp-0x1c]` nonzero, the template's name test, R2-ENGINE-2500); a row named with `_Hero` passes hero flag 1 and still runs the item arm.
+
+1. Construction writes the own-weight word `+0x8e` first in the defaults `L2.04401`: 0, inside the base constructor chain `L2.04085` → `L2.03160` → `L2.01793`.
+2. The template's item arm then builds each row item that has text and passes it to Human slot `+0x44` `L2.08557`, which calls slot `+0x40` `L2.08558` and puts the item in the bag on a nonzero result (R2-ENGINE-1803); `L2.08558` tests the row's parameter 15 and calls the item's slot `+0x38` (R2-ENGINE-2155).
+3. An equip body that does not return early calls the weight helper `L2.01766` once with the item's word (weapon: word `+0x4a`, R2-ENGINE-2955; armour and shield, R2-ENGINE-2719), which adds it to `+0x8e`; the armour equip returns before it when its slot byte is 0 or the actor test `[vt + 0x30]` gives 0, and the shield equip when its word `+0xc` is 0 (R2-ENGINE-2719); the Human equip test returns an item unused to the bag on parameter 15 (R2-ENGINE-2155); an equip that displaces an item first runs the old item's slot `+0x3c`, which subtracts its word (R2-ENGINE-1260 for the weapon).
+
+So the answer is "once per equip body that does not return early": no store of the worn sum was found in the census of R2-ENGINE-2956; 69 dword stores at `+0x8c` and the routine at `L2.13852` are not classified; the word holds 0 from the defaults and grows by one helper call per admitted equipped item during the template load. A Human named `Hero` (`[ebp-0x1c]` = 0) skips this arm.
+
+**Confidence.** Medium, the grade of the weakest links: the census of R2-ENGINE-2956 leaves dword stores at `+0x8c` and `L2.13852` unclassified; the equip test's admission per row item and the slot text helper are not read here; the hero path and the Units-loader path `R2.0086` (R2-ENGINE-2810) are outside this answer.
+
+**Unknown.** Run: EN original, place a Human whose name is not `Hero` and whose Humans row names a weapon, a shield and an armour; save after the load and read word `+0x8e` against the sum of the three items' weight words (it reads lower when an equip returns early or when two armours share a slot byte, because the displaced item subtracts through slot `+0x3c`).
+
+**Builds on.** R2-ENGINE-1260, R2-ENGINE-1803, R2-ENGINE-2155, R2-ENGINE-2500, R2-ENGINE-2719, R2-ENGINE-2810, R2-ENGINE-2955, R2-ENGINE-2956.
+
+**Evidence.** [EXP-2258](../experiments/EXP-2258-rom2-div-ready/EXP-2258.md) question Q-ROM2-ownweight; `older-claims.tsv`.
