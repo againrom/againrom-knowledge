@@ -838,3 +838,41 @@ In EN a Human placed from a map is built by a constructor chain whose base runs 
 
 - Attack click on an object of class CStructure: the attack cursor sends the attack type 0x19 only for a hovered object of class CUnit or a class derived from it; CStructure is not one (its chain is CStructure, CGameObject, CObject), so the click sends the move type 0x16 and no attack order, whatever the selected unit's weapon; other structure kinds, script and computer routes are not read (R2-ENGINE-2980).
 - Hand drop of an item or gold: one cell, the named cell when it lies within 2 cells of the unit on each axis, else the unit's cell; no search; on a cell that refuses a new sack the item is destroyed with its bag and the gold, already taken, is not added (R2-ENGINE-2981).
+
+## Award quotient, attack kinds, summon deaths, recovery wrap, full sacks and the Mind scale (additions)
+
+The weapon-hit award divides V x 0.5 x D by the victim's signed maximum-health word `+0x96` on the x87 stack with no test. A maximum of 0 gives X = 0 when the x87 zero-divide and invalid exceptions are masked; a negative maximum gives X of 1 or less, and a negative X lowers the skill's experience, or, for a victim kind already in the attacker's list, turns into a large positive value in the kind cut, which is an unsigned division in RU (EN is Medium), so the cap pays the whole level step (R2-ENGINE-3035, amending R2-ENGINE-480 and R2-ENGINE-2913). In EN the initializer `L2.14118` sets x87 precision control to 53 bits and keeps the exception masks; that it runs at start-up and that no library loader changes it later are Medium (R2-ENGINE-3036, amending R2-ENGINE-2238). The Mind scale is chop(X x ((Mind / 30.0) + 0.25)), divide, add and multiply on the x87 stack, each rounded to nearest at that precision (R2-ENGINE-3042).
+
+A creature row of attack kind 2 gets a magic part of base 256 - min and spread 256 - spread, of kind byte 0 unless another writer sets it, which the resolver adds uncut after a debug-line call that returns; kind 1 gets the second pair, cut by the water protection word `+0xc6`; neither writes a school byte (R2-ENGINE-3037, amending R2-ENGINE-2920).
+
+A keyed summon that a blow takes to -10 or below gets, when its fall countdown ends, the same death stores as in the population cap pass: health -10000, key `+0x148` = 0, and kind 5 with health -10001 in the same death call; one left at -9..0 stays fallen with its key (R2-ENGINE-3038). The cap pass kills, per caster and pass, the first keyed unit of its global list walk; the list's insertion order and the look of kind 5 are not read (R2-ENGINE-3039). Kind 5 reaching removal from play and the first unit of the walk are Medium (R2-ENGINE-776: callees of the death body, `L2.00060` and the iterators are unread); a blow reaches the death only through the actor step and the cap pass (R2-ENGINE-940).
+
+The recovery countdown decrements byte `+0x6c` before testing it for exactly 0, so a recovery byte of 0 lasts 256 actor steps and a held attack with it strikes every c + 258 steps (R2-ENGINE-3040, amending R2-ENGINE-1763).
+
+In EN a bag added to a ground sack whose list reports 1024 or more is refused whole (the count helper is unread): no item moves, the bag is not freed in the bodies read, and the gold is still added; below 1024 the whole bag moves with no bound (R2-ENGINE-3041, amending R2-ENGINE-402 and R2-ENGINE-2508).
+
+## Refused sacks, attack-order stand-down, sight byte, potions, item cast, summon rows, drop anchor, books, reload scale, exploration bit, skill words and the spell table (additions)
+
+When the cell refuses the new sack of a death drop, the gold argument is stored nowhere in RU as in EN: the add returns 0 before the gold add, the wrapper returns and the death ignores the result (R2-ENGINE-3043, amending R2-ENGINE-2910 and R2-ENGINE-940). Of the three direct calls of the wrapper `L2.08463`, only the death passes gold; the hand-drop gold arm calls `L2.09685` with the amount and loses it on a refused sack (R2-ENGINE-2981).
+
+The RU death drop is anchored at the dying unit's own position `[unit + 0x10]`; the owner Player's `+0x38` enters only the flag, 1 when it is nonzero and equals the dying unit; the EN forwarder passes the same `[unit + 0x10]` (R2-ENGINE-2910); in EN the add sets sack `+0x44` to 1 for a nonzero flag (R2-ENGINE-2508 item 5) and what that means is unread (R2-ENGINE-3049).
+
+In EN a member of an attack order that is itself the victim, or whose score is 0xffffff, is stopped by the stand-down: command `+0x50` = 0, order 0xc at its own cell, prepared byte 0 (R2-ENGINE-3044, amending R2-ENGINE-2882). A victim missing from both lookups ends the record first.
+
+The RU readers of the sight byte `+0xa5` load it as an unsigned byte and clamp nothing; the ring walk runs rings 1 to S with a byte counter, so S = 255 has no exit on the count (a call with argument 1 ends at the first accepted cell, R2-ENGINE-1183). Two Light clouds of different power leave one Effect at the larger magnitude (Medium: both clouds carry Effect ID 15 and flags & 3 nonzero, R2-ENGINE-1164, 2261) (R2-ENGINE-3045).
+
+The RU stat potion arms add the delta (the modifier byte unless flags & 8) and cut only above 100, and the health arm stores min(health + d, maximum); neither arm has a floor (the value after the recompute is Medium, R2-ENGINE-2261), and the item is used up whatever the sign when the holder's health is above 0; a holder at 0 or below gets the item back (R2-ENGINE-2260); the deletion is Medium (R2-ENGINE-3046).
+
+The EN item-cast order (the server arm; whether the client offers the control for a weapon is Medium) takes any bag item whose first effect has tag 0x29, an enchanted weapon included; the first-effect getter returns 0 for an empty list (R2-ENGINE-3047, amending R2-ENGINE-2259).
+
+With Session `+0x74` set, Summon takes no cell of rows 8 to 11, so a caster on row 8 places nothing: the mana is paid and no creature stands on the grid (R2-ENGINE-3048, Medium for the composition); the record writer returns 0 for a creature of layer kind 0 (R2-ENGINE-2836 reads the same jump).
+
+A book's teach effect (tag 42) adds the spell only when the reader's spellbook slot for it is empty; a known spell is not taught again; the book is used up through item use when the reader's health is above 0 (R2-ENGINE-2260; the deletion through slot `+4` and the book class's slot `+0x38` are Medium) (R2-ENGINE-3050).
+
+The reload scale S is the `repopdelay` key (Medium), clamped to 20..500 in the parser that holds `L2.08595`; a `[Maps]` value v is stored as v x 60.0 and compared as v x 60 x 60000 with a server counter, and no read ties it to S (R2-ENGINE-3052).
+
+The per-owner exploration bit is bit 0x8 of the viewer Player's relation word for the owner, The server forms the word: bit 0x8 is set when the owner's relation toward the viewer has the vision bit 0x10, or when the viewer's own stored word has 0x08 (R2-ENGINE-826); the client copies it from message 0xb9 (R2-ENGINE-3051).
+
+In the RU Inn arm the skill word is min(base, 100) plus the signed modifier word, with no floor; other paths to the skill word and every user of a negative word are not read (R2-ENGINE-3053).
+
+The 17 EN code references to the spell table `L2.05912` are followed by calls of two routines read as getters in RU only; the routine that fills it is not found by the scans, so the handling of a Mana Cost of -1 at load is Unknown (R2-ENGINE-3054).

@@ -6240,7 +6240,7 @@ creature of that kind; Health and Mana on the card mean a 0xba followed LOAD.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-506 | ROM2 EN and RU ship one `srv.cfg` (626 bytes, same SHA256): RepopDelay 100, GameSpeed 4, MaxPlayers 16, GameType COOPERATIVE, Save server, and `[Maps]` with one entry `monsters.alm=10`. | High | ✔ promoted (branch candidate) | [EXP-2209](../experiments/EXP-2209-rom2-mp-solo/RESULTS.md) |
-| R2-SESSION-507 | ROM2 RU a2server stores a `[Maps]` entry's value times 60.0 (0x7fffffff without `=`) and keeps GameSpeed 0..8, else 4; an EN config parser clamps a `repopdelay` key to 20..500 (Medium that the file is `srv.cfg`). | High / Medium | ✔ promoted (branch candidate) | [EXP-2209](../experiments/EXP-2209-rom2-mp-solo/RESULTS.md) |
+| R2-SESSION-507 | ROM2 RU a2server stores a `[Maps]` entry's value times 60.0 (0x7fffffff without `=`) and keeps GameSpeed 0..8, else 4; an EN config parser clamps a `repopdelay` key to 20..500 (Medium that the file is `srv.cfg`). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2209](../experiments/EXP-2209-rom2-mp-solo/RESULTS.md) |
 
 ### R2-SESSION-506
 
@@ -6300,6 +6300,8 @@ arm (`L2.08737`) is unread. Unknown what the server does when a map's time ends.
 
 **Unknown.** The map-time consumer. A run settles it: set `monsters.alm=0.05` in a copy of
 `srv.cfg`, start the server and note what happens after three minutes.
+
+**Amended.** R2-ENGINE-3052 reads the consumer `L2.08733`: the current `[Maps]` entry (list `L2.08729`, index `[L2.14257]`) is skipped when it is 0x7fffffff; otherwise it is multiplied by 0xea60 (60000), the dword `[[L2.09593] + 0x250]` is subtracted, and a remainder below 0xa1220 and above 0x3e8 is divided by 60000.
 
 **Evidence.** [EXP-2209](../experiments/EXP-2209-rom2-mp-solo/RESULTS.md) question 2:
 `evidence/generated/listings/ru-srv-cfg-maps-L2.08738.txt`, `ru-srv-cfg-gamespeed-L2.08739.txt`,
