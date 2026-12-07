@@ -1982,7 +1982,7 @@ settle eligibility and player-visible locale behavior.
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-163 | Town and postmission preference preservation remain Unknown over the acquired EN/RU executable windows; complete transition and writer chains were not joined. | Unknown | ✔ promoted (branch candidate) | [EXP-2050](../experiments/EXP-2050-rom2-autocast-cadence/) |
+| R2-SESSION-163 | Town and postmission preference preservation remain Unknown over the acquired EN/RU executable windows; complete transition and writer chains were not joined. | Unknown | ✔ promoted (amended, branch candidate) | [EXP-2050](../experiments/EXP-2050-rom2-autocast-cadence/) |
 | R2-SESSION-164 | Paired EN/RU serializers request a 36-byte preference block in both archive directions; complete successful LOAD restores its saved byte+0x20, but the final cold-LOAD value remains Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2050](../experiments/EXP-2050-rom2-autocast-cadence/) |
 
 ### R2-SESSION-163
@@ -2001,6 +2001,8 @@ owner run record Player preferences+0x20 on town return and after mission 10
 with saved 0x09 and application 0x39, then reverse the two values.
 
 **Amended.** R2-SESSION-600: no direct automatic-casting send site lies in the three EN town routines it names (EN, direct sites only).
+
+**Amended.** R2-ENGINE-3092: EN mission entry `R2.0026` sends the formation option (sub-id 2) and the automatic-casting value (sub-id 3) from client state each time it runs that block, so the server's `+0x1f` and `+0x20` take the client values once the receive arms run; the EN map builder keeps the first Player without touching `+0x34`; the other 34 bytes have no writer but the constructor and the archive. The return to town stays Unknown.
 
 **Evidence.** [EXP-2050](../experiments/EXP-2050-rom2-autocast-cadence/)
 
@@ -3876,7 +3878,7 @@ classified.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-283 | A ROM2 SAVE with application mode word 2 runs driver L2.00860: server save L2.00861 writes and closes header, encoded document and blobEnd; the driver reopens it and appends label, REG, pairs, Scenario and nine cells. | High / Medium | ● active (amended, branch candidate) | [EXP-2093](../experiments/EXP-2093-rom2-town-save-writer/) |
-| R2-SESSION-284 | The ROM2 document writer takes its head from server +4, +0, +0x90, eleven u32 at +0x174..+0x1a0, +0xd4 and +0xd8; worldPresent and both 0xBADFACE1 are literals; the trailer is 400 bytes of [server+0x170]. | High / Medium | ● active (branch candidate) | [EXP-2093](../experiments/EXP-2093-rom2-town-save-writer/) |
+| R2-SESSION-284 | The ROM2 document writer takes its head from server +4, +0, +0x90, eleven u32 at +0x174..+0x1a0, +0xd4 and +0xd8; worldPresent and both 0xBADFACE1 are literals; the trailer is 400 bytes of [server+0x170]. | High / Medium | ● active (amended, branch candidate) | [EXP-2093](../experiments/EXP-2093-rom2-town-save-writer/) |
 | R2-SESSION-285 | A ROM2 town SAVE's REG keys come from app, client and global fields the driver names; InBattle is app +0x404 bit 0, Projectiles and Fog are written only when it is set, Shortcuts is always empty. | High / Medium | ● active (branch candidate) | [EXP-2093](../experiments/EXP-2093-rom2-town-save-writer/) |
 | R2-SESSION-286 | Every byte of the four EN ROM2 town files, as decoded document and as whole physical file, falls in one of 28 writer-source groups; none is unattributed; all four store CurrentState/InBattle 0. | High / Medium | ● active (branch candidate) | [EXP-2093](../experiments/EXP-2093-rom2-town-save-writer/) |
 | R2-SESSION-287 | EN ROM2 game0003 and game9998 hold equal documents and equal REG values; their REG record names differ after the NUL in 21 of 22 records, so those bytes are not stable between two saves. | High / Medium | ● active (branch candidate) | [EXP-2093](../experiments/EXP-2093-rom2-town-save-writer/) |
@@ -3957,6 +3959,8 @@ decoded heads and the 400 trailer bytes compared field by field, would show
 which members follow that input.
 
 **Evidence.** [EXP-2093](../experiments/EXP-2093-rom2-town-save-writer/RESULTS.md), question 2.
+
+**Amended.** R2-ENGINE-3090 reads the EN LOAD arm of the head: `+0xd4` is read back raw, `+0xd8` only when it is 1 to 3; otherwise the server keeps its constructor value 2 (when LOAD built a new server; Medium).
 
 ### R2-SESSION-285
 
@@ -4282,7 +4286,7 @@ loaded map recorded settles it.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-301 | On the ROM2 route the first join read for identity 23 is at the exit from mission 40 (stage 40 to 50); an inn entry at stage 50 re-adds her when absent; no producer read re-adds her after stage 50 (Medium). | Medium | ✔ promoted (branch candidate) | [EXP-2096](../experiments/EXP-2096-rom2-member-23/) |
-| R2-SESSION-302 | None of the 22 files of three copied ROM2 save directories (768 = 10, 20, 30) holds 773 nonzero or a Player 0 Human with identity 23; by the code read a stage-50 file is expected to keep her as a companion and 773 = 23 at 0xC14 (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-2096](../experiments/EXP-2096-rom2-member-23/) |
+| R2-SESSION-302 | None of the 22 files of three copied ROM2 save directories (768 = 10, 20, 30) holds 773 nonzero or a Player 0 Human with identity 23; by the code read a stage-50 file is expected to keep her as a companion and 773 = 23 at 0xC14 (Medium). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2096](../experiments/EXP-2096-rom2-member-23/) |
 
 ### R2-SESSION-301
 
@@ -4346,6 +4350,8 @@ and count actors with +0x14c 23.
 
 **Evidence.** [EXP-2096](../experiments/EXP-2096-rom2-member-23/RESULTS.md), question 4.
 **Format surface.** Bank slot 773 and the companion Group; `formats/rom2-sav/campaign.md`.
+
+**Amended.** R2-ENGINE-3093 reads the EN Player LOAD tail: every actor of the Player's groups is appended to the list at Player +0x24 again (`L2.00252`) and gets +0x14 = the Player. The unit LOAD restores word +0x14c, and the producer's test for IDs 0x15..0x1e walks that list. So a stored identity 23 in a Player group is found at the next inn entry and no second one is built (by the code read; the run above still checks it).
 
 ## Mission terrain entries and session parts in files
 
@@ -6821,7 +6827,7 @@ at connect, the first message after accept, which arm answers type 4) and for ea
 |---|---|---|---|---|
 | R2-SESSION-575 | ROM2 `ScenarioLoad` (EN and RU `Scenario.dll` D2.00103) rebuilds the available list D2.00105 from saved ids: kind 1 through D2.00014, any other kind through D2.00031 (kind 2 entries); an id with no catalogue match adds nothing. | Medium | ● active (branch candidate) | [EXP-2239](../experiments/EXP-2239-rom2-save-town/EXP-2239.md) questions 12 and 13 |
 | R2-SESSION-576 | ROM2 `ScenarioLoad` (EN helpers read, RU body equal) then walks the new list by a saved current index and stores the node at D2.00007; an index equal to the length reads address 8, above it address 0 (EN); no null test. | Medium | ● active (branch candidate) | [EXP-2239](../experiments/EXP-2239-rom2-save-town/EXP-2239.md) question 12 |
-| R2-SESSION-577 | ROM2 EN town save writer L2.00860 and reader L2.02974 use directory Objects, keys Selection and Group%d (d 0..9): the writer stores lists via L2.11384, Group%d only if non-empty; the reader loads via L2.03129, slot +0x14(1) per hit (EN). | Medium | ● active (branch candidate) | [EXP-2239](../experiments/EXP-2239-rom2-save-town/EXP-2239.md) question 3 |
+| R2-SESSION-577 | ROM2 EN town save writer L2.00860 and reader L2.02974 use directory Objects, keys Selection and Group%d (d 0..9): the writer stores lists via L2.11384, Group%d only if non-empty; the reader loads via L2.03129, slot +0x14(1) per hit (EN). | Medium | ● active (amended, branch candidate) | [EXP-2239](../experiments/EXP-2239-rom2-save-town/EXP-2239.md) question 3 |
 | R2-SESSION-578 | ROM2 REG load EN L2.06955 compares the first dword with 0x31415926 (L2.11385); a mismatch calls L2.05734, which calls KERNEL32 RaiseException; RU L2.07158 compares the same and calls unread L2.11386; catching frame not read. | Medium | ● active (branch candidate) | [EXP-2239](../experiments/EXP-2239-rom2-save-town/EXP-2239.md) question 10 |
 
 ### R2-SESSION-575
@@ -6893,6 +6899,8 @@ whose available list holds a kind 2 id and compare the saved ids.
 **Amends.** Narrows R2-SESSION-285 (writer keys, High) with the list store `L2.11384`, the skip of empty groups and the ten-group count; restates R2-ENGINE-614 and R2-ENGINE-1402 (reader arms) at Medium. Uses R2-ENGINE-670.
 
 **Evidence.** [EXP-2239](../experiments/EXP-2239-rom2-save-town/EXP-2239.md) question 3 (`native/02-en/code-L2.00860.txt`, `code-L2.02974.txt`).
+
+**Amended.** R2-ENGINE-3087 reads the EN reader from `L2.11392` to its return: an ID the lookup does not find is skipped in both loops, a found group member gets `L2.03137(d)` with no null test, and both ID lists are destroyed before the return. The Unknown on the group restore beyond `L2.03137` narrows to the body of `L2.03137`, which is unread.
 
 ### R2-SESSION-578
 
@@ -7190,7 +7198,7 @@ The precedence between a file section and a second source, over the objects the 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-662 | The nine final ROM2 EN records are hotkey entries for F4..F12: kind 0 empty, kind 1 a spell-book slot index, kind 2 a copy of a +0x84 list object's word +6, count and payload (item identity Medium); LOAD refills them unchecked. | High / Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+| R2-SESSION-662 | The nine final ROM2 EN records are hotkey entries for F4..F12: kind 0 empty, kind 1 a spell-book slot index, kind 2 a copy of a +0x84 list object's word +6, count and payload (item identity Medium); LOAD refills them unchecked. | High / Medium | ● active (amended) | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
 
 ### R2-SESSION-662
 
@@ -7212,6 +7220,8 @@ Composition of R2-ENGINE-768, R2-SESSION-036, R2-SESSION-515, R2-SESSION-598 and
 **Builds on.** R2-ENGINE-766, R2-ENGINE-768, R2-ENGINE-1353, R2-ENGINE-2061, R2-ENGINE-2566, R2-SESSION-036, R2-SESSION-283, R2-SESSION-515, R2-SESSION-598, R2-SESSION-660.
 
 **Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 5; `evidence/native/11-en`, `12-en`.
+
+**Amended.** R2-ENGINE-3088: the panel of `L2.08769` is the object at app `+0xe8` (vtable `L2.14512`, built at `L2.14631`, stored at `L2.14513`), the receiver of the key's kind-2 message; its recall arm is read. The class name, the item identity and the target of slot `+0x7c` stay Medium or Unknown as above.
 
 ## ROM2 Hall pair rows in a save (EXP-2245)
 

@@ -2313,3 +2313,43 @@ In EN a Human placed from a map is built by a constructor chain whose base runs 
 - Group target range of a caster: the selected spell's range while the caster can pay for it, else the weapon reach, when a group member holds a nonzero command byte `+0x78` (a computer-side writer of that byte is Unknown, and without one every group member uses its weapon reach); within range the distance counts as 1 (R2-ENGINE-2971).
 - Cell occupants: one walking unit at entry `+4`, one flyer at `+8`, one building at `+0xc`; an instant area hits all three, a lasting area only entry `+4` (R2-ENGINE-2972).
 - Shield and two-handed weapons: equipping either moves the other to the bag when the weapon's parameter 14 ("2 handed") is 2; neither equip refuses because of the opposite slot (a shield with word `+0xc` = 0 and the parameter 15 test still refuse); parameter 14 as the 2 handed column is Medium, so bows and the crossbow are never worn with a shield (R2-ENGINE-2973).
+
+## Unit LOAD: movement block and route lists (additions)
+
+In EN the unit serializer passes the 180-byte movement block to one raw transfer and each route list to its stream slot, and holds no other operand at the block or the lists up to its return (R2-ENGINE-2880, R2-ENGINE-3080). The `+0x1c8` list writes its count and each word from the head; LOAD appends each read word at the tail, so the saved order is kept (R2-ENGINE-3080). A loaded unit therefore carries the saved repath byte `+9`, goal `+0x74`, `+0x76`, walk-call count `+0x78`, `+0x90` and `+0x98`, and its next walk call refreshes routes by the counter rules of R2-ENGINE-1761 from those values; no body read forces a refresh at LOAD. The helper roles, the `+0x1e4` list's class, the empty lists before the read and the first tick after LOAD are Medium (R2-ENGINE-3080).
+
+## Hero experience total across LOAD (additions)
+
+In EN a SAV LOAD restores the hero's experience total `+0x130` as a raw dword and the main-skill and five school-experience dwords `+0x23c..+0x250` as one raw 24-byte run; the serializers call no sum (R2-ENGINE-3081). A total that differs from the sum of the school experiences therefore survives LOAD, and the HP and mana term of the next recompute reads it (R2-ENGINE-2535, R2-ENGINE-3081). The sum of school experiences 1..5 replaces the total in the callers of the sum routine found in the EN census (the map record constructor, the Human template load, `L2.01135` and the character-file builder); inline sums are outside it (Medium); that none of them runs between LOAD and the first recompute is Medium (R2-ENGINE-3081, R2-ENGINE-1711, R2-ENGINE-905).
+
+## Spellbook elements after LOAD (additions)
+
+In EN the book LOAD stores the element read at position i in slot i and compares nothing with i; the Spell LOAD takes the element's row from its own ID byte, as the table address base + 0x20 x ID with no bound test (R2-ENGINE-602, R2-ENGINE-3086). The EN refill takes that row; the cast takes it in the RU read of R2-ENGINE-017 (the EN cast is unread, Medium), so a slot whose element carries another ID refills as that spell and by the RU read casts as it; IDs 1 to 29 name the 29 Spells records if the in-memory table keeps record order (Medium; the loader is unread), and the LOAD bodies refuse no larger ID (R2-ENGINE-3086). The book helpers' addresses in R2-ENGINE-017 are RU; their EN twins are listed in its amendment (R2-ENGINE-017).
+
+## Saved selection with no live object (additions)
+
+In EN the REG restore looks each saved `Objects/Selection` ID up in the client object table and selects only the objects it finds; an ID that matches no live object is skipped, is not kept, and LOAD goes on; `Group%d` IDs are handled the same way, and both read lists are freed at the end of the restore (R2-SESSION-577, R2-ENGINE-3087). The selection call and the order of the restore after the map build are those of R2-ENGINE-614 and R2-ENGINE-613.
+
+## Hotkey cells after LOAD (additions)
+
+In EN the nine hotkey cells of the save hold a book slot (kind 1) or a value copy of a list entry (kind 2), and LOAD restores them with no check (R2-SESSION-662). The kind-2 key message goes to the panel at app `+0xe8`, whose 0x417 routine recalls the first list entry equal to the cell in word, count and payload; when no entry is equal the recall arm does nothing; `L2.14520` is unread (R2-ENGINE-768, R2-ENGINE-3088).
+
+## Player kill totals (additions)
+
+In EN the Player record keeps two kill totals: `+0xa48`, the kills of victims outside class 0x21..0x3f, written as a u32 XORed with 0x5c073f4d, and `+0xa4c`, the kills of class 0x21..0x3f victims, written as a u16 saturated at 0x7fff (R2-ENGINE-772, R2-ENGINE-3089). LOAD restores `+0xa48` exactly and `+0xa4c` sign-extended from its u16; the store census finds no store between LOAD and play that rebuilds or zeroes them (computed pointers and block copies are outside it, Medium) (R2-ENGINE-3089).
+
+## Header difficulty outside 1 to 3 (additions)
+
+In EN the SAV document head carries the difficulty from server `+0xd8` (R2-SESSION-284). LOAD stores it back only when it is 1 to 3; a 0, a negative value or a value above 3 is skipped, so a server built for the LOAD keeps its constructor value 2 (Medium that every LOAD builds one), the case the map arm leaves unscaled (R2-ENGINE-1002, R2-ENGINE-3090).
+
+## Attack order targets in SAVE (additions)
+
+In EN SAVE writes the unit's 0xb8-byte command block as it is in memory, with no test, and LOAD reads it back over the block (R2-ENGINE-662, R2-ENGINE-3091). The order writers read never leave order 3 aimed at the unit itself (it stands down to order 0xc at its own cell), at a target id that no lookup finds (the order record is dropped) or at a null target (the group path faults before the setter); a target removed after the order stays in the block as a stale number if nothing clears `+0xc` (no clear is cited; the removal paths are unread, Medium), and LOAD keeps it when no saved object matches it (R2-ENGINE-3091, R2-ENGINE-3044).
+
+## Player preference block between town and mission (additions)
+
+In EN the Player's 36-byte preference block has two live bytes: `+0x1f` is the formation mode, which the group move builders read (client option 0, 1, 2 arrives as 0, 2, 1; constructor value 2 by the RU reading (R2-ENGINE-2459; EN `L2.04510` unread, Medium)), and `+0x20` is the automatic-casting mask (R2-ENGINE-3092, R2-ENGINE-2459). Each mission entry that sends type 0x04 (application mode not 3, R2-SESSION-486, R2-SESSION-600) sends both from the client's option values, so they take those values once the server runs the receive arms; the map builder keeps the first Player for entry 1 with Session `+0x74` = 0 and does not touch the block; other entries construct a fresh block (R2-ENGINE-3092, R2-ENGINE-613). The other 34 bytes have no writer but the constructor (zero) and the SAV archive and no reader in the scans, so they carry zeros or the saved bytes; the return to town is Unknown (R2-ENGINE-3092, R2-SESSION-163).
+
+## Companion names and identities 22 and 23 after LOAD (additions)
+
+In EN SAV every unit keeps its name string and its identity word: SAVE writes the name length-prefixed and the identity word packed in one dword, and LOAD reads both back (R2-ENGINE-3093). The Player's LOAD appends every actor of its groups to its unit list again, so a companion held in a Player group is listed again by the code read, the producer's test finds it at the next inn entry and builds no second one (Medium; no saved file holds identity 23) (R2-ENGINE-3093, R2-SESSION-302, R2-SESSION-296). The identity is the client's name word; with an empty name the client shows lines 21 and 22 of the NPC name text, and a non-empty name is sent instead (R2-ENGINE-3093, R2-ENGINE-910). No writer found gives an existing companion a custom name: names come from the character record, the player character, "Hero" template keys, one unit-creating message, copy and LOAD (R2-ENGINE-3093, R2-ENGINE-910).
