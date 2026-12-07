@@ -3875,7 +3875,7 @@ classified.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-283 | A ROM2 SAVE with application mode word 2 runs driver L2.00860: server save L2.00861 writes and closes header, encoded document and blobEnd; the driver reopens it and appends label, REG, pairs, Scenario and nine cells. | High / Medium | ● active (branch candidate) | [EXP-2093](../experiments/EXP-2093-rom2-town-save-writer/) |
+| R2-SESSION-283 | A ROM2 SAVE with application mode word 2 runs driver L2.00860: server save L2.00861 writes and closes header, encoded document and blobEnd; the driver reopens it and appends label, REG, pairs, Scenario and nine cells. | High / Medium | ● active (amended, branch candidate) | [EXP-2093](../experiments/EXP-2093-rom2-town-save-writer/) |
 | R2-SESSION-284 | The ROM2 document writer takes its head from server +4, +0, +0x90, eleven u32 at +0x174..+0x1a0, +0xd4 and +0xd8; worldPresent and both 0xBADFACE1 are literals; the trailer is 400 bytes of [server+0x170]. | High / Medium | ● active (branch candidate) | [EXP-2093](../experiments/EXP-2093-rom2-town-save-writer/) |
 | R2-SESSION-285 | A ROM2 town SAVE's REG keys come from app, client and global fields the driver names; InBattle is app +0x404 bit 0, Projectiles and Fog are written only when it is set, Shortcuts is always empty. | High / Medium | ● active (branch candidate) | [EXP-2093](../experiments/EXP-2093-rom2-town-save-writer/) |
 | R2-SESSION-286 | Every byte of the four EN ROM2 town files, as decoded document and as whole physical file, falls in one of 28 writer-source groups; none is unattributed; all four store CurrentState/InBattle 0. | High / Medium | ● active (branch candidate) | [EXP-2093](../experiments/EXP-2093-rom2-town-save-writer/) |
@@ -3921,6 +3921,10 @@ wordBlob length in all four files (`physical-summary.tsv` of EXP-2076,
 
 **Unknown.** What `L2.03880` does to the map lists. A SAVE with a trace of
 `L2.03880` calls, taken in a town with a nonempty list, would settle it.
+
+**Amended.** R2-SESSION-690 reads the file-class bodies this card names by call shape (open `L2.03883`, write
+`L2.03885`, seek `L2.03884`, position `L2.03886`, close `L2.13386`): flags 0x1011 open with CREATE_ALWAYS and flags 2
+with OPEN_EXISTING; none of those routines has a caller in the driver or the server save listings; the other callees of the two routes are unread.
 
 **Evidence.** [EXP-2093](../experiments/EXP-2093-rom2-town-save-writer/RESULTS.md), question 1.
 
@@ -7298,6 +7302,81 @@ Composition of R2-ENGINE-2567, R2-ENGINE-2618, R2-ENGINE-2619, R2-ENGINE-2620, R
 **Builds on.** R2-ENGINE-2567, R2-ENGINE-2618, R2-ENGINE-2619, R2-ENGINE-2620, R2-SESSION-384, R2-SESSION-597, R2-SESSION-663.
 
 **Evidence.** [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) question 2; passes 6 to 12.
+## ROM2 save over an existing file (EXP-2259)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-690 | ROM2 EN SAVE over an existing game*.sav truncates it in place: CREATE_ALWAYS, write, close, reopen OPEN_EXISTING, append, close; no temporary name, rename, delete or flush in the listings read of the route (Medium: other callees unread). | High / Medium / Unknown | ● active | [EXP-2259](../experiments/EXP-2259-rom2-owner14/EXP-2259.md) Q-ROM2-saveoverwrite |
+
+### R2-SESSION-690
+
+EN `allods2.exe`. Windows of EXP-2259 passes 13 and 14 (`evidence/native/13-saveoverwrite-en/code-L2.13382.txt`,
+`code-L2.03886.txt`; `14-saveoverwrite-en/code-L2.03885.txt`), the import-site census of pass 12
+(`12-saveoverwrite-en/iatrefs-KERNEL32.dll.tsv`) and the reference scan of pass 14 (`refs-*.txt`). Older listings
+read again, no new window: EXP-2148 `evidence/generated/win/en-f-L2.03883.lst` (the open, whole), EXP-2093
+`generated/listings/en-driver-L2.00860.txt` and `en-save-L2.00861.txt` (every call instruction), EXP-2055
+`out/code/listings/en-savepage-cmd.txt` (the Ok and Delete arms).
+
+1. Route and order (R2-SESSION-283, R2-ENGINE-271, R2-ENGINE-440). The save page's Ok posts 0x445 (`push 0x445`
+   at `L2.13560`) with no confirmation (R2-ENGINE-440); the driver `L2.00860` with app `+0x5d8` equal to 2
+   calls the server save `L2.00861`, which opens the named file with flags 0x1011, writes the `Bsg&` header with a
+   zero dword at offset 4, the encoded document and, with server `+0x74` set, a label, then seeks to offset 4, writes
+   the end position there and closes. The driver then reopens the file with flags 2, seeks to its end and writes the
+   256-byte label, the REG store, the pairs, ScenarioSave and the nine cells, and closes.
+2. Open `L2.03883` (EXP-2148 listing). Access from flags & 3: 0 read (0x80000000), 1 write (0x40000000), 2 read and
+   write (0xc0000000). Share from flags & 0x70: 0 or 0x10 give 0, 0x20 gives 1, 0x30 gives 2, 0x40 gives 3. Disposition:
+   with 0x1000 set, `and edi, 0x2000`, `neg`, `sbb`, `and edi, 2`, two `inc` give 2 (CREATE_ALWAYS) when 0x2000 is
+   clear and 4 (OPEN_ALWAYS) when it is set; with 0x1000 clear it is 3 (OPEN_EXISTING) (`test edi, 0x1000` and
+   `je L2.14076` at `L2.14077`/`L2.14078`). The call at `L2.05171` goes through slot `L2.14079`, CreateFileA
+   (pass 12). So flags 0x1011 open for writing, unshared, with CREATE_ALWAYS, and flags 2 open for reading and
+   writing, unshared, with OPEN_EXISTING.
+3. Write `L2.03885` calls the import at slot `L2.14080` once and, on failure or a short count, the error raisers
+   `L2.14081` or `L2.14082`; seek `L2.03884` calls slot `L2.14083` once (pass 14). Neither calls a flush. Close
+   `L2.13386` calls CloseHandle (slot `L2.14084`) when the handle is not -1; the destructor `L2.14085` calls the close
+   when the handle is valid and `+8` is nonzero (pass 13).
+4. What the routes do not call. The FlushFileBuffers site `L2.14086` lies in `L2.14087`, the SetEndOfFile site
+   `L2.14088` in `L2.14089`, the MoveFileA site `L2.14090` in `L2.14091` and the DeleteFileA site `L2.14092` in
+   `L2.12265` (pass 13). `L2.14087` and `L2.14089` have no direct caller, only `.rdata` table entries; `L2.14091` is
+   called at `L2.14093` and `L2.14094`, `L2.12265` at `L2.14095`, `L2.14096`, `L2.14097`, `L2.14098` and `L2.14099`
+   (pass 14). The direct import sites of DeleteFileA and MoveFileA outside these wrappers (pass 12, which prints the
+   operand address, two bytes after the call instruction) are at
+   `L2.14100`, `L2.14101` (the save page's Delete arm, after reply 0x447), `L2.14102`, `L2.14103`, `L2.14104`,
+   `L2.14105`, `L2.14106`, `L2.14107`, `L2.14108` and `L2.14109`. MoveFileExA, CopyFileA and GetTempFileNameA:
+   the first two are not imported; GetTempFileNameA sites are `L2.14110` and `L2.14111`. None of these sites or
+   callers lies in the driver (`L2.00860`..`L2.14112`) or the server save (`L2.00861`..`L2.14113`), whose listings
+   hold no register-indirect call. The 0x445 arm lies in a routine the registry spans as `L2.00787`..`L2.14114`
+   (span not read); no site or caller above lies there either.
+5. What a stop leaves. The old content is cut to zero length when the first open returns, before any write. A stop
+   during the first writes leaves a file that begins with the written part of the header (offset 4 still 0) and a
+   partial document; after the first close, header and document with the end position and no 256-byte label; after
+   the reopen and before the last close, the label and part of the appended records. No copy of the old save is made
+   anywhere on the route.
+
+**Amends.** R2-SESSION-283: the file-class calls it names by call shape are read (items 2 and 3).
+
+**Confidence.** High for the open's flag arithmetic, the import slots, the write, seek and close bodies, the
+wrapper boundaries and the reference scans (EN, read). High for the order of the route (R2-SESSION-283). Medium for
+"nothing else on the route deletes, renames or flushes": the callees of the two routes other than the file class
+(the archive and memory-file routines `L2.14115`..`L2.03887`, the encoder `L2.03881`, the serializer `L2.00243`, the
+REG writer `L2.03882`, ScenarioSave through `[L2.00392]`, `L2.03812`..`L2.08225` and the others in the listings) are
+not read, and the 0x445 routine's span is the registry's. Medium for item 5: it follows from the order and the
+Windows meaning of CREATE_ALWAYS and OPEN_EXISTING; no stopped save was observed, and buffering in the system file
+cache is not considered. Medium that mode word 2 is the single-player save (R2-ENGINE-271). Unknown for the other
+mode values (the type-7 record route), for RU, and for what the Load page lists for a cut file. The server save
+`L2.00861` has two direct callers, `L2.14116` in the driver and `L2.14117` in the dispatcher `L2.00171` (pass 15,
+`15-lootplace-en/refs-L2.00861.txt`); the dispatcher arm is not read, so what that route writes after the server
+save is not shown.
+
+**Unknown.** Run: EN original, save over an existing `game0001.sav` under a file-activity monitor; compare the open
+disposition (overwrite), the absence of rename and delete operations and the operation order with items 1 to 4; stop
+the process after the first write, after the first close and after the reopen, and compare the file size, the first
+four bytes, the offset-4 dword against zero, the presence of the label, and the Load page's row.
+
+**Builds on.** R2-ENGINE-271, R2-ENGINE-438, R2-ENGINE-440, R2-ENGINE-870, R2-SESSION-017, R2-SESSION-283.
+
+**Evidence.** [EXP-2259](../experiments/EXP-2259-rom2-owner14/EXP-2259.md) Q-ROM2-saveoverwrite; passes 12, 13 and 14;
+`older-claims.tsv`.
+
 ## ROM2 multiplayer character file, join and items (EXP-2248)
 
 | ID | Claim | Confidence | Status | Evidence |
