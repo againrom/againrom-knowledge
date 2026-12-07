@@ -3759,6 +3759,155 @@ Instrument: Capstone linear decode of the EN image and a dword scan of the image
 
 **Amends.** `TOWN-523` (its Unknown on the routine that sets `dice`: none found) and `AI-CURSOR-175` (the `dice` count of 1 at `L01217`: that call applies `default`). `MISSION-066` and `AI-CURSOR-172` are cited, not amended.
 
+## Tavern seam strips at x 160 and 464 (EXP-0685)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-605 | The tavern centre paint `R1902` ends with keyed 16-column blits of `LUOver.bmp` (16x238) and `LDOver.bmp` (16x242) at parent x + 160, rows 0 and 238; `CenterArea.bmp` and the candle also start at x 160. | High / Medium | ● active (branch candidate) | [EXP-0685](../experiments/EXP-0685-rom1-div-ready/) |
+
+### TOWN-605
+
+Windows `evidence/n8/listings/ctr-0.txt`..`ctr-2.txt` (`R1902..L20644`, the whole centre paint to its `RET`),
+`tavrest-0.txt` (`L10185..L20645`, the left panel paint from its card call to both returns), `ld R2326.txt` (the
+centre loader, whole); strings `evidence/n10/cstr.tsv`, `strlen.tsv`; picture sizes `evidence/b1/inn-dims.txt`; counts
+`evidence/derived/d6-counts.tsv`.
+
+- Origin. The centre paint loads `X = [[this+0x5c]+8]` and `Y = [[this+0x5c]+0xc]` (`L20646`..`L20647`), the
+  parent's origin (`TOWN-407` states its coordinates relative to the parent origin); every draw below adds the child's
+  own `+8`/`+0xc` (left 160, top 0, `TOWN-064`) or a constant to them.
+- Pictures. The loader `R2326` stores six pictures loaded through `R1176`: `+0x1d0` `manback.bmp`, `+0x1d4`
+  `ManBackTalk.bmp`, `+0x1d8` `CenterArea.bmp`, `+0x29c` `LUOver.bmp`, `+0x2a0` `LDOver.bmp`, `+0x2a4` `RUOver.bmp`, each
+  under the 0x17-byte prefix `graphics\interface\inn\` (each tail plus 0x17 equals the string length, 6 of 6). Sizes,
+  equal in both roots: `CenterArea.bmp` 320x480, the three overlays 16x238, 16x242 and 16x238, `manback.bmp` and
+  `ManBackTalk.bmp` 48x64, all 24 bpp.
+- Blits with destination x in `[160,176)` relative to the parent origin, in paint order:
+  1. `CenterArea.bmp` through slot `+0x18` (opaque, `TOWN-150`) at `(X+160, Y+0)` (`L20648`..`L20649`), covering
+     x 160..480.
+  2. The candle sequence through `L11523` at `(X+160, Y+0x30)` (`L20650`; `TOWN-407`).
+  3. After the cell loops (cells start at x 176, `TOWN-467`), slot `+0x38` of `LUOver.bmp` at `(X+0xa0, Y)` with source
+     `(0,0)-(0x10,0xee)` (`L20651`..`L20652`) and of `LDOver.bmp` at `(X+0xa0, Y+0xee)` with source
+     `(0,0)-(0x10,0xf2)` (`L20653`..`L20654`). Slot `+0x38` is the primitive that skips source value 0 and takes
+     `destX, destY, srcLeft, srcTop, srcRight, srcBottom` (`TOWN-150`). These two are a keyed strip 16 columns wide
+     over x 160..176, rows 0..238 and 238..480.
+- The right seam. The same tail draws `RUOver.bmp` at `(X+0x1d0, Y)` (x 464) with source `(0,0)-(0x10,0xee)`
+  (`L20655`), then at `(X+0x1d0, Y+0xee)` with source `(0,0)-(0x10,0xf2)` the picture in `[L11832]` when `L20656`
+  on `[[this+0x5c]+0x6c]` returns nonzero (`L20657`), else the one in `[L11982]` (`L20658`); `TOWN-356` names
+  those globals' files. The centre paint has 5 slot `+0x38` calls, all in this tail.
+- The left panel. Every path from the card call `L10185` reaches `L20659` (the 18 jumps of the window either stay
+  local or target `L10188`, `L12269`, `L20660` or `L20659`), which draws the
+  object at `this+0x70` through slot `+0x38` with `([esp+0x10]+0xb, [esp+0x14]+0xf0, 0, 0, 0xa0, 0xf0)`
+  (`L20659`..`L20661`): with `TOWN-583`'s output pair `(x, y)` in those two words, a keyed 160x240 picture at
+  `(x+11, y+240)`, which reaches x 170. The arm with no object draws two text lines at `(x+0x58, y+0x36)` and
+  `(x+0x58, y+0x42)` through `R0571` (`L20662`..`L20663`) and no picture. The button panel draws only at x 480
+  and above (`TOWN-214`).
+
+**Confidence.** High for the calls, their arguments, the six names, the sizes and the paint order inside the centre
+paint (whole routine decoded). Medium for the absolute x 160 at 640x480: the parent origin is zero there by `TOWN-222`.
+Medium for the key: the six objects are loaded by `R1176` like the pictures whose vtable `TOWN-150` reads, but their
+vtable was not read here. Medium for the left panel's `(x+11, y+240)`: the window starts after the pair is stored, so
+the two stack words are taken as `TOWN-583`'s `(x, y)` by their use (the picture ends at y 480). The order between
+the left panel and the centre paint is not established (`TOWN-282`), so whether the left picture's columns 160..170
+lie over or under `LDOver.bmp` is Unknown; `L20656` was not read.
+
+**Unknown.** The paint order of the two siblings. The run that settles it: the EN original at the tavern with a talk
+cell selected whose figure reaches its right edge, capturing columns 150..180 of rows 240..480.
+
+**Extends.** `TOWN-583` (its Unknown on further blits and on x 160..176), `TOWN-407` (the destination of
+`CenterArea.bmp`), `TOWN-282`.
+
+## Coordinate space of the 18 silent town rectangles (EXP-0685)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-606 | Of `TOWN-333`'s 18 silent rows, 13 are parent-, widget- or page-relative (equal to the screen only at 640x480 or after a named offset), 3 are absolute, 1 (`TOWN-233`) is split and 1 (`TOWN-185`) stays Unknown. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0685](../experiments/EXP-0685-rom1-div-ready/) |
+
+### TOWN-606
+
+New read: the tavern centre paint (`evidence/n8/listings/ctr-*.txt`, `TOWN-605`) adds `[[this+0x5c]+8]` and
+`[[this+0x5c]+0xc]`, the one-hop parent addend of `TOWN-332`, to its own `+8`/`+0xc`.
+
+Re-reads. The construction at `L07694` is `TEXT-073` and `TOWN-236`; the origin globals are `TOWN-222`'s and
+`TEXT-077`'s. New here: the argument list `R1473(0x466, [L09808], [L09809], [L09810], [L09811])`
+(`evidence/n13/listings/lay R0315-1.txt`, `L11370`..`L07694`) and the one-site census (`evidence/n12/pushes.tsv`;
+precreate vtable `L07691` stored at `L20664`, `L07692`, `L20665`, `evidence/n11/imm.tsv`). The page rectangle's
+left and top are `(screenW − 640)/2` and `(screenH − 480)/2` (`TOWN-222`, `VIDEO-072`). Counts:
+`evidence/derived/d7-counts.tsv`.
+
+| # | Row | Space of the published rectangle | Basis | Grade |
+|---|---|---|---|---|
+| 1 | `TOWN-015` | parent-relative: the tavern popup lands at `(160,0)-(472,200)` | `TOWN-329` | High / Medium |
+| 2 | `TOWN-021` | parent-relative through the chain; equals the screen at 640x480 | `TOWN-328` | High / Medium |
+| 3 | `TOWN-025` | per view as `TOWN-015`, `TOWN-021`, `TOWN-165` (by analogy to the rows named; no read) | `TOWN-328`, `TOWN-329` | High / Medium |
+| 4 | `TOWN-064` | parent-relative: centre and button panels by the one-hop addend, the left panel by the chain; parent origin (0,0) at 640x480 | N8, `TOWN-222`, `TOWN-583` | High / Medium |
+| 5 | `TOWN-068` | absolute: the icon blits pass the rectangle's own top-left with no addend | `TOWN-150` | Medium |
+| 6 | `TOWN-086` | absolute: built from `screenW`/`screenH` beside the map view | `TOWN-086` | High |
+| 7 | `TOWN-094` | parent-relative by the one-hop addend; equals the screen at 640x480 | `TOWN-222`, `TOWN-214` | High / Medium |
+| 8 | `TOWN-165` | parent-relative through the chain; equals the screen at 640x480 | `TOWN-328` | High / Medium |
+| 9 | `TOWN-185` | Unknown: whether the popup's three controls are drawn through the chain was not read | — | Unknown |
+| 10 | `TOWN-187` | parent-relative to the `+0x7c` child: lands at `(160,280)-(472,480)` | `TOWN-314` | High / Medium |
+| 11 | `TOWN-223` (amended, partially retracted) | page-relative: the paint adds `this+8`/`this+0xc`, and the stage is built at the page rectangle | N13, `TOWN-223` | High / Medium |
+| 12 | `TOWN-233` | split: the `+0x74` child absolute through an empty chain at construction (`TOWN-232`, Medium, a later write to `this+0x30` is not excluded); the `+0x78` child adds its parent's origin in one hop, (0,0) at 640x480 (`TOWN-233`, `TOWN-242`) | `TOWN-232`, `TOWN-233`, `TOWN-242` | Medium |
+| 13 | `TOWN-236` (partially retracted) | page-relative as `TOWN-223` | N13, `TOWN-223` | Medium |
+| 14 | `TOWN-246` | as `TOWN-165` (by analogy to the row named; no read) | `TOWN-328` | High / Medium |
+| 15 | `TOWN-258` | widget-relative; the widget origin is (0,0) at 640x480 | `TOWN-280` | Medium |
+| 16 | `TOWN-282` | as `TOWN-064` and `TOWN-094` (by analogy to the rows named; no read) | N8, `TOWN-222` | High / Medium |
+| 17 | `TOWN-283` | precreate page-relative (N13); final stage absolute (`TOWN-232`) | N13, `TOWN-232` | Medium |
+| 18 | `TOWN-314` | absolute: the row itself computes `(160,280)-(472,480)` through the chain | `TOWN-314` | High / Medium |
+
+The count of 13 relative rows is `TOWN-015`, `021`, `025`, `064`, `094`, `165`, `187`, `223`, `236`, `246`, `258`,
+`282`, `283`; the 3 absolute rows are `TOWN-068`, `086`, `314`; `TOWN-233` is split (row 12) and `TOWN-185` stays
+Unknown. `TOWN-068` (row 5) rests on `TOWN-150`'s blit rule for a partially retracted row.
+
+**Confidence.** High for the new read (the one-hop addend in `R1902`) and for the argument list and one-site census
+of the precreate stage construction. Each row's grade is no higher than its basis. Medium for `TOWN-068` (the
+constructor's writes of `+0x1c0`..`+0x20c` were not read), `TOWN-236` (which of its loops add the origin is
+`TOWN-223`'s item list, not re-read), `TOWN-258` (the hit test's own addend was not read) and `TOWN-283` (composed).
+Every "equals the screen at 640x480" rests on the page globals being 0 there (`VIDEO-072`).
+
+**Unknown.** `TOWN-185`: the read that settles it is `R1974` with the constructors of controls `0xd`, `0xe`, `0xf`
+and their paint slots, for whether each is attached by `R0385` and drawn through `R1224`.
+
+**Extends.** `TOWN-333` (its 18 silent rows), `TOWN-332` (the one-hop addend also in `R1902`), `TOWN-223` (its open
+construction rectangle), `TEXT-073`, `TEXT-077`, `TOWN-222`, `TOWN-236`.
+
+## Mission scroll card text origins (EXP-0685)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-607 | `R1950` draws the scroll title at the middle of the first middle piece, 2 px low, and the rows only with more than one middle piece, centred in the second RECT; a trailing CR is cut from rows only (all Medium). | High / Medium / Unknown | ● active (branch candidate) | [EXP-0685](../experiments/EXP-0685-rom1-div-ready/) |
+
+### TOWN-607
+
+Window `evidence/n17/listings/sc R1950-0.txt` (`R1950..L20666`, 230 instructions, the whole routine to its
+`RET 0xc`). Arguments: x offset, y offset, record (`0x4c` bytes).
+
+- Record `+0x28` is the mission number of the 0x4c-byte entry (`TOWN-118`); the routine tests it for zero to choose
+  between two art sets, and `TOWN-122` calls the choice the entry state. What zero and nonzero mean is not read here.
+- Art. Record `+0x28` zero selects the art objects `this+0x8c`, `+0x90`, `+0x94`, otherwise `+0x80`, `+0x84`, `+0x88`
+  (`L20667` `test`, `L20668` `jne`). Each is drawn through slot `+0x38` at x = record left + x offset: the top
+  piece at y = y offset + record top, then record `+0x20` middle pieces, then the bottom piece, each below the
+  previous by its height (`L20669`, `L20670`, `L20671`).
+- Title. Record `+0x30` goes to `[L06186]` slot `+0x14` with flag `0xa` and font `[L11367]+8` at x = record left +
+  x offset + middle width / 2 and y = (y offset + top height) + record top + middle height / 2 + 2 (`L20672`..
+  `L20673`); each halving is `cdq; sub eax, edx; sar eax, 1` (toward zero). No test of the title's last byte.
+- Rows. Only when record `+0x20` > 1 (`L20674` `cmp`, `L20675` `jle` to the exit) does the routine draw the
+  `+0x3c` strings of the array `+0x38`. The first row's y is y offset + (RECT2 bottom − rows × font height − RECT2
+  top) / 2 − 1 + RECT2 top, with RECT2 at record `+0x10`..`+0x1c` and font height from `[[L02677]+4]` slot `+0x24`;
+  x is x offset + RECT2 left + (RECT2 right − RECT2 left) / 2; each next row is one font height lower. Each row whose
+  last byte is `0xd` (`L20676` `cmp`, `L20677` `jne`) is passed to `L20678` with length − 1 before the draw
+  through `[L02677]` slot `+0x14`, flag 2, font `L20679`.
+
+**Confidence.** High for the origins, the comparisons and the order (whole routine decoded). Medium for "centred": the
+flags `0xa` and 2 are passed to text primitives whose bodies were not read here, and the origins are the middle of the
+piece and of RECT2. Medium for "cut": `L20678` is called with the shortened length (body not read). The payment line
+is not distinguished in this routine: every row is one element of the same array, so which row is the payment line is
+Unknown here; `TOWN-122`'s read of the builder (`R1409`) formats the optional payment line when nonzero.
+
+**Unknown.** The payment line's identity in the row array, what the two values of `+0x28` stand for and whether a
+third art choice exists. The read that settles it: the record builder `R1409` (row order and `+0x28` values).
+
+**Extends.** `TOWN-122`, `TOWN-118`.
+
 ## Tavern left panel destinations
 
 | ID | Claim | Confidence | Status | Evidence |

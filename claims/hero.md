@@ -2310,6 +2310,42 @@ Listing `pass14/functions.txt` (`R0877`, 950 instructions), `pass14/strings.txt`
 
 **Extends.** `HERO-104`, `HERO-SHEET-038`, `TEXT-UI-034`, `TEXT-UI-035`, `UNIT-145`.
 
+## The sheet weight word on the wire (EXP-0685)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-260 | State-packet bit `0x8000` carries the actor's load word `+0x90` into drawable `+0x106`; a recipient that is not the owner loses the bit unless the actor's slot `+0x30` is nonzero and its class word `+0xe` lies in `0x21..0x3f`. | High / Medium | ● active (branch candidate) | [EXP-0685](../experiments/EXP-0685-rom1-div-ready/) |
+
+### HERO-260
+
+Listings `evidence/n3/listings/ser-0.txt`, `ser-1.txt`, `ser-2.txt` (`R0059..L20573`, 256, 256 and 193
+instructions; counts in `evidence/derived/d3-counts.tsv`).
+
+- The push. `L20574` tests mode bit `0x8000` (`AND EDX,0x8000`, `JE L20575` at `L20576`); taken, `L17054`
+  loads the word `[actor+0x90]` and `L20577` appends it through the word writer `R2231` with tag `0x8000`. No other
+  instruction in the three windows pushes tag `0x8000`. The client stores that packet word at drawable `+0x106`
+  (`L04535`, `HERO-254`), the word the sheet prints as `quotient.remainder` of a division by 10 (`HERO-254`).
+- The reductions. After slot `+0x30` (`CALL [EAX+0x30]`, `L20578`): zero, and the owner `[actor+0x14]` differs from
+  the recipient (`CMP`, `JE L20579` at `L20580`), gives `mode &= 0x507b` (`L03731`), which clears `0x8000`;
+  nonzero, and the owner differs (`JE L03235` at `L20581`), keeps the mode when the class word `[actor+0xe]` lies in
+  `0x21..0x3f` (`JL L20582` at `L20583`, `JLE L03235` at `L03734`) and otherwise gives `mode &= 0x50fb`
+  (`L03732`), which also clears `0x8000`. A recipient equal to the owner keeps the mode in both branches.
+- The field. `+0x90` is the load word `R0451` sets to the own weight `+0x8e` plus half the container's load
+  (`HERO-104`), not the own-weight word `+0x8e`.
+- Character screen. The character-screen fill writes `+0x106` as 0 (`HERO-104`), so a sheet drawn there shows `0.0`.
+- After LOAD. Session entry sends every tick-list actor with a full mask (`SAV-1118`) and LOAD keeps `+0x8e` and
+  `+0x90` as stored (`HERO-170`), so the owner's Human drawable gets the saved load word.
+
+**Confidence.** High for the push, the field and the two reductions (instructions in the committed windows). Medium for
+a nonowner Human: what slot `+0x30` returns for a Human was not read. Medium for the after-LOAD value, composed with
+`SAV-1118` and `HERO-170` at their grades (`HERO-170` is Medium).
+
+**Unknown.** The run that settles the nonowner case and the after-LOAD display: the EN original, load a SAV with a
+hero carrying a known load, open the sheet at detail level 7 for the own hero and for another player's hero, and
+compare the row with the saved `+0x90` divided by 10.
+
+**Extends.** `HERO-254` (answers its Unknown on the sender's field), `HERO-104`, `ANIM-129`.
+
 ## The relation an experience award reads
 
 | ID | Claim | Confidence | Status | Evidence |

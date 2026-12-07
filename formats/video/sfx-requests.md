@@ -335,6 +335,11 @@ item speech request only when the sample is not playing. click00 and ibook test
 nothing, so a repeat takes another buffer of the same sample. Only InShop
 repeats. — VIDEO-SFX-099
 
+The mission's Cast popup requests the `ibook` sample at priority `0xdc` when it
+opens (MENU-209) and, by SHOP-SOUND-134, when it closes (Medium: MENU-180
+records only that the close plays a sound); a request is dropped only when
+every channel holds priority `0xdc` or above. — MENU-209
+
 Binding a sample by name stops and destroys the previous sample and stores
 only the name in the new object; where the file is opened is Unknown.
 — VIDEO-SFX-100

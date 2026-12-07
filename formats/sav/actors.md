@@ -456,6 +456,9 @@ state arm creates a drawable for an unknown runtime id whose message passes
 the owner, class and `0x4001` tests. The drawable's position is the one the
 message names. — SAV-1118
 
+That full mask includes bit `0x8000`, so the owner's Human drawable receives
+the saved load word `+0x90` for the sheet's weight row (Medium). — HERO-260
+
 A dead party hero's drawable created by that send takes its class from the
 stage the message carries; the SAV holds no drawn class. At stage 1 the
 stage arm sets action 6 and the class is 1 for a fighter or 24 for a mage,

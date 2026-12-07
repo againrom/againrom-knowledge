@@ -23,6 +23,11 @@ stage bit `0x8`. The ordinary message send requires
 sends. Thus mask 0 and mask `0x80` alone do not reach the client stage
 switch. A dynamic dirty mask must first be resolved and filtered. — ANIM-129
 
+Bit `0x8000` carries the actor's load word `+0x90`, which the client keeps
+at drawable `+0x106` for the sheet's weight row. Both nonowner reductions
+clear it, except for an actor whose slot `+0x30` is nonzero and whose class
+word lies in `0x21..0x3f`. — HERO-260
+
 The repeated-stage consequence requires an ordinary state sync actually
 received for the existing drawable, old stage 1, and current stage still 1.
 Without bit `0x8` the message leaves that stage intact. With bit `0x8` the

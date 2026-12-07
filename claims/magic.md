@@ -5637,7 +5637,7 @@ Evidence is the committed listing `experiments/EXP-0647-rom1-xp-relation/evidenc
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-501 | The hero book-cast award `R1053` reads its amount from the Spells collection `L05046` (column 1, `Mana Cost`) at its spell-id argument and reads no field of the book's Spell object, so the cached `Spell+0x0c` does not enter it. | High / Medium | ● active | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
+| MAGIC-501 | The hero book-cast award `R1053` reads its amount from the Spells collection `L05046` (column 1, `Mana Cost`) at its spell-id argument and reads no field of the book's Spell object, so the cached `Spell+0x0c` does not enter it. | High / Medium | ● active (amended) | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
 
 ### MAGIC-501
 
@@ -5653,6 +5653,8 @@ Helpers. `L16239` calls `L16441`, which returns collection `+4` + 32 × index (`
 **Confidence.** High that the body reads the collection `L05046` at the id argument and no field of a Spell object: the two loads and their `ecx` operand are the listed instructions. Medium that the value is the row's `Mana Cost` column: it rests on the column index 1 matching `MAGIC-SPELL-001` and `MAGIC-TRAIN-018`, and the body of `R0476` is not read here. Medium for a loaded book whose `Spell+0x0c` differs from the table: what the nine-byte saved Spell record holds (`SAV-SPELL-044`) is not read here, so whether a save can carry a cost at all is not established.
 
 **Unknown.** Settle with the original: in a save whose hero mage knows a spell, record the school experience before and after one book cast of that spell; compare the gain with half the `Mana Cost` column of the spell in `Data.bin`.
+
+**Amended.** The unread body of `R0476`: read first by `MAGIC-574` and again by `MAGIC-608` (element `index` of the row's parameter array).
 
 ## A charges-only stat effect repeated on one target
 
@@ -6027,6 +6029,38 @@ Listings `evidence/n18/listings/w-R0630-0.txt` (`R0630..L20185`, 231 instruction
 **Unknown.** Whether the bit draws a mark on the receiving side. Settle with the original: cast a Fire Ball of spread above 0 and one of spread 0 (an item with a low power) at a clear cell and inspect the tile planes or save the map and compare the encoded plane.
 
 **Amends.** None. **Extends.** `MAGIC-490` (the call site and the arguments are read as one listing), `TERR-PASS-148` (it reads both call sites, `L05458` in `R1079` under the same predicate computed at `L10910..L10911`, and `L05459` here; this card reads the arm whole), `MAGIC-AREACELL-039`, `MAGIC-AREATICK-036`.
+
+## Book-cast award column getter (EXP-0685)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-608 | Re-reads the getter bodies `MAGIC-574` reads: `R0476` forwards to `L09150`, which returns `[this+4] + 4 * index`; the award's index 1 selects the row's column 1 (`Mana Cost`), the column cached into `Spell+0x0c`. | High / Medium | ● active (branch candidate) | [EXP-0685](../experiments/EXP-0685-rom1-div-ready/) |
+
+### MAGIC-608
+
+Windows `evidence/n16/listings/fwd R0476.txt` (11 instructions, to `RET 4`) and `body L09150.txt` (11 instructions, to
+`RET 4`); counts `evidence/derived/d9-counts.tsv`.
+
+- `R0476` stores `ECX`, pushes its one stack argument and calls `L09150` with the same `ECX` (`L20584`..
+  `L20228`); nothing else.
+- `L09150` loads `[this+4]` (`L20585`) and returns `EAX = [this+4] + 4 * index` (`L20229`): the address of dword
+  element `index` of the array whose base is at `this+4`. No bound test.
+- The award `R1053` calls it with `this` = the Spells row of the spell id plus 8 and index 1 for the amount, index 2
+  for the skill slot (`MAGIC-501`), so the amount is element 1 of that row's parameter array, the column the Spell
+  resolve caches with `getParam(row, 1)` at `L05047` into `Spell+0x0c` (`MAGIC-SPELL-001`); the call `push 1` at
+  `L05047..L20233` is read by `MAGIC-574`.
+- The award reads no field of a Spell object (`MAGIC-501`, High); the two bodies here read only `this+4` and the
+  argument. So `Spell+0x0c` is not read on the award path.
+
+**Confidence.** High for both bodies (decoded to their returns) and for the element arithmetic. Medium for the name
+`Mana Cost`: it rests on column index 1 as `MAGIC-SPELL-001` and `MAGIC-TRAIN-018` name it. A loaded book whose saved
+`Spell+0x0c` differs from the table still gets the table value (composition, Medium as `MAGIC-501`).
+
+**Unknown.** None for the getter; the cost source after LOAD is `MAGIC-574`'s. The run `MAGIC-501` names (school
+experience after one book cast against half the table `Mana Cost`) still observes the runtime value.
+
+**Amends.** None. **Extends.** `MAGIC-574` (second read of both getter bodies), `MAGIC-501` (its Medium on the unread
+body of `R0476`).
 
 ## EXP-0680 Q8 claims
 

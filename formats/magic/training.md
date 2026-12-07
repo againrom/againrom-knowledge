@@ -10,6 +10,8 @@ the monster vtable and `R1053` on both hero ones. It awards `round(manaCost / 2)
 spell's `Sphere`. An item cast keeps `actor+0x68` non-null and gets **none** of that immediate award.
 The amount is the `Mana Cost` column of the Spells collection row of the spell id; the award reads no
 field of the book's Spell object, so its cached cost word `Spell+0x0c` does not enter it. — MAGIC-501
+The column getter returns element `index` of the row's parameter array (`[this+4] + 4 * index`), and the
+award passes index 1, the column `Spell+0x0c` caches. — MAGIC-608
 
 Later `vt+0x64` calls are independent: positive direct damage supplies the resolved amount; Drain
 Life supplies the positive capped transfer; Slow id 28, Stone Curse and Curse id 27 each supply

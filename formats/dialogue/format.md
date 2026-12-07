@@ -263,6 +263,12 @@ does not blend. These marker/zero/clip controls do not establish upstream
 canvas contents or final native orientation and exposed rows.
 — DIALOGUE-064, DLG-PORTRAIT-036 (amended)
 
+The speaker panel build draws the global backdrop picture `[L07539]` (file
+Unknown here; DLG-PORTRAIT-036) opaque, then the speaker picture keyed, both at `(8,7)` with one
+source rectangle; a speaker with no unit gets an empty 88x108 surface and no draw. A
+24-bit picture is packed to 16 bits by truncating each channel with a right
+shift. — DIALOGUE-101
+
 A synthesised speaker's twelve visible-equipment slots are zero, so its figure is the face sheet
 alone. A live speaker's figure carries whatever it is wearing at that moment.
 

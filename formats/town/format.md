@@ -728,3 +728,26 @@ with positive pool. Native journey and alternate routing remain open.
 The tavern left panel blits its stats bitmap at the panel origin and its picture
 bitmap 238 px below it at 640x480 (Medium by origin); the routine draws further
 pictures whose destinations are Unknown. — TOWN-583
+
+The centre paint ends with keyed 16-column strips: `LUOver.bmp` (16x238) and
+`LDOver.bmp` (16x242) at x 160, rows 0 and 238 from the parent origin, and
+`RUOver.bmp` plus one of two shared pictures at x 464. `CenterArea.bmp` (320x480)
+and the candle are drawn earlier at x 160. The left panel's figure picture is a
+keyed 160x240 blit at `(x+11, y+240)`, reaching x 170; the order of the two
+sibling paints is Unknown. — TOWN-605
+
+Of the 18 published rectangles silent on their coordinate space, 13 are parent-,
+widget- or page-relative and equal the screen only at 640x480 or after a named
+offset (the tavern tip popup lands at `(160,0)-(472,200)`, the character
+generator's at `(160,280)-(472,480)`), 3 are absolute screen, 1 (TOWN-233, amended and partially retracted) is
+split between an absolute and a parent-relative child, and the tip
+popup's three controls stay Unknown. The tavern centre and button panels add
+their parent's origin in one hop; the precreate stage is built at the page
+rectangle `((screenW − 640)/2, (screenH − 480)/2)`. — TOWN-606
+
+A mission scroll card stacks a top piece, record `+0x20` middle pieces and a
+bottom piece. The title is drawn at the middle of the first middle piece, 2 px
+low (Medium: text primitives unread), with no trailing-byte test; the text rows
+are drawn only when there is more than one middle piece, centred (Medium) in the
+record's second rectangle one font height apart, each row losing a trailing CR
+(Medium). — TOWN-607

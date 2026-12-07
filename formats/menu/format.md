@@ -547,6 +547,14 @@ Whether the pointer position changes the cursor while the panel is shown is
 Unknown: only the map hover routine was read as gated off by the session word.
 — MENU-177
 
+The first frame with the mission Esc panel carries the cursor of the last
+setter call before Esc; later frames carry slot 0 unless a setter call runs
+(Medium). The cursor setter has no stored-pointer caller; three pointer
+selectors need the session word equal to 1; the fourth runs on message `0x402`;
+the idle branch and the pacer routines do not post it while the panel is up,
+and four other `push 0x402` routines were not read. Medium that nothing else
+sets the cursor while the panel is up. — MENU-208
+
 The documents panel selects bitmap elements 1 on hover and 2 on press for the
 two arrows, and 2 and 3 for OK; OK element 1 (Ok_on) is selected by no arm of the
 routine R1160 that stores the arrow and OK states; other writers of the OK
@@ -556,3 +564,9 @@ An armed Cast posts 0x408 to three receivers that each store one field, passes
 registry slot 7 to the sound routine, and its close routine stores no spell word
 in its own body; the third field is read by the minimap paint gate R0310, and
 any other reader was not searched (Unknown). — MENU-180
+
+The slot-7 request is `ibook` at priority `0xdc` and sounds whenever a channel
+is free or holds a lower priority. The popup close posts `0x408` again, so the
+three fields get the same values as at the show, and it leaves the popup's
+current spell slot; the popup's right-button slots set that slot to -1 (Medium: the message of the
+two slots comes from TOWN-211, partially retracted, through MENU-195). — MENU-209

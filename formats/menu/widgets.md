@@ -294,6 +294,10 @@ maximum readout substitute 1000 when the simulation maximum is zero.
 That displayed value is not a simulation pool. Native first-frame visibility
 and first publication after LOAD remain Unknown. — MENU-072, UNIT-155
 
+Widget 8 skips the hover lookup while session `+0x3cc` is nonzero and then reads the primary selected object only
+when exactly one object is selected; with no object it draws only its backgrounds. A non-structure object is passed
+to the unit card routine, which draws the unit card text. — MENU-207
+
 Literal localized building.txt labels for classes 15, 16, 28 and 29 remain
 Unknown in this measurement. Their definition names do not supply those UI
 strings. Reading rows 14, 15, 27 and 28 through the text resolver on both

@@ -2649,6 +2649,203 @@ switch named (texts read in an uncommitted pass).
 
 **Amends.** None.
 
+## Selection summary reset and the hit-rectangle append (EXP-0685)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-205 | `R0082` zeroes `view+0x144` at `L00691` on every call, so no bit survives from the last selection; per accepted object it ORs `0x1` only for the name `CUnit` when session `+0x3dc` is 1 or has mask 2; otherwise the word is 8 or `0xc`. | High | ● active (branch candidate) | [EXP-0685](../experiments/EXP-0685-rom1-div-ready/) |
+| MENU-206 | The hit-rectangle append `R1821` has 4 rel32 call sites and no dword reference, all four in the painter AI-768 reads. Whether a ground sack's draw path reaches one of them is not read, so whether a click can accept a sack is Unknown. | High / Unknown | ● active (branch candidate) | [EXP-0685](../experiments/EXP-0685-rom1-div-ready/) |
+
+### MENU-205
+
+Listings `evidence/n1/listings/selhead-0.txt` (`R0082..L20586`, 226 instructions) and `seltail-0.txt`
+(`L19750..L20587`, 73 instructions); counts in `evidence/derived/d1-counts.tsv`.
+
+- Reset. The one branch before the reset (`JE L20588` at `L20589`, on the thread lookup) rejoins at `L20590`;
+  `L01331` stores 0 at `view+0x140` and `L00691` stores 0 at `view+0x144`. No exit lies between the entry and that
+  store, so every call starts the word from 0.
+- Acceptance. The walk loads the node object `[node+0xc]` (`L20591`) and its word `+0x7c` (`L11192`); zero
+  (`CMP ..., 0`, `JE L01338` at `L11194`) skips the object. An accepted object increments `+0x140`; the first one
+  becomes the primary `+0x138` (`L20592..L07750`, guarded by `CMP [ebp-0x20], 0`, `JNE L20593`).
+- Mode gate, per accepted object. `L11196` compares the session word `+0x3dc` with 1 (`JE L20594`); otherwise
+  `L20595` tests bit 2 (`JE L11198`). On that jump `L00702` stores 8 into the whole word and the loop continues
+  (`JMP L20596` at `L01338`), so in other modes each accepted object rewrites the word to 8.
+- Class name, per accepted object. `"CUnit"` equal (`TEST EAX,EAX`, `JNE L19750` at `L20597` not taken) ORs `0x1`
+  (`L00692`); `"CAirUnit"` ORs `0x2` (`L00698`); `"CStructure"` ORs `0x20` (`L00700`). No other store of the
+  word lies in the two windows.
+- Owner bit, once after the loop. `L00703` compares `+0x140` with 0 (`JLE L01341`), then `L00706` compares the
+  primary's `[+0x14]` with `[view+0x9b4]` (`JE L01341`); unequal ORs `0x4` (`L00707`).
+- The three cases, from the branches above, hold when session `+0x3dc` equals 1 or has mask 2 (`L20598`,
+  `L20599..L11197`); otherwise each accepted object rewrites the word to 8 at `L00702` and the owner test after the
+  loop (`L00703..L00707`) can still add `0x4`, so the word is 8 or `0xc`. While the Esc panel is up (mask 8 added,
+  `MENU-208`) the cases do not apply. A selection whose accepted objects are one structure named `CStructure`: `0x1`
+  clear, `0x20` set, `0x4` set exactly when the structure's `+0x14` differs from `view+0x9b4`. A selection of a unit
+  named `CUnit` of another player: `0x1` set and `0x4` set when that unit is the primary (the first accepted object of
+  the table walk). An item: see `MENU-206`.
+
+**Confidence.** High: each store and its guarding compare and jump are in the committed windows, and the reset has no
+bypass. The windows end at `L20586` and `L20587`; the capability block `L20586..L19750` between them is
+`MENU-191`'s and `AI-SPELLCAP-288`'s read (the `0x200` set site); this experiment did not decode it.
+
+**Extends.** `MENU-191`, `AI-PANEL-061` (the force-8 arm is a per-object store inside the loop), `AI-CURSOR-202`.
+
+### MENU-206
+
+Census of pass N1 (`evidence/n1/callers.tsv`, `dwordrefs.tsv`; counts in `evidence/derived/d1-counts.tsv`).
+
+- The append `R1821` writes the hit-rectangle list `view+0x110` and the id array `view+0x124` (`AI-768`). Its rel32
+  call sites over the decoded `.text` are 4: `L17453`, `L17454`, `L17455`, `L17456`, the four registration
+  sites `AI-768` reads in the painter `R0379..L01621` (two structure, one ordinary unit, one air unit). No dword
+  in the image equals the entry.
+- An object is accepted by `R0082` only when its `+0x7c` is nonzero (`MENU-205`), which the notify slot `R1306`
+  stores (`MISSION-065` names CBackPack among the classes whose select slot is `R1306`).
+- `ANIM-CATEGORY-084` and `TERR-SPR-137` place CBackPack in painter phase 3 with the selector 4 units. The census does
+  not show that a sack's draw path misses the four sites.
+
+**Confidence.** High for the census of rel32 calls and dword references (a rel32 jump to the entry and a call through a
+register are not censused). Unknown for the sack: `AI-768` lists the sack's registered rectangle as Unknown;
+`ANIM-CATEGORY-084` and `TERR-SPR-137` place CBackPack in painter phase 3 with the selector 4 units; `MISSION-065`
+names CBackPack among the classes whose select slot `R1306` stores `+0x7c`.
+
+**Unknown.** Whether a ground sack's draw path reaches one of the four sites, whether another registration site exists,
+and whether a click or box selection accepts a sack. The run that settles it: the EN original, a mission with a ground
+sack beside an own unit; click the sack, then box-select across it, and record whether the command panel and selection
+voice react.
+
+**Extends.** `AI-768` (the call-site and dword census), `MISSION-065`, `ANIM-CATEGORY-084`, `TERR-SPR-137`,
+`AI-SELECT-122`.
+
+## Widget 8 object choice and the unit card call (EXP-0685)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-207 | Widget 8 (`R0349`) skips the hover lookup when session `+0x3cc` is nonzero and then reads the primary selected object only when exactly one is selected; a non-structure object goes to the unit card `R0877`, which draws text. | High | ● active (branch candidate) | [EXP-0685](../experiments/EXP-0685-rom1-div-ready/) |
+
+### MENU-207
+
+Listings `evidence/n2/listings/w8-0.txt` (`R0349..L01382`, 225 instructions, to its `RET` at `L01381` and the
+found-value block after it) and `cardhead.txt` (`R0877`, 256 instructions, capped).
+
+- Hover. `L06395` loads the hover id word `view+0x990`; zero (`TEST CX,CX`, `JE L20600` at `L20601`) skips the
+  lookup; `L06396` loads session `+0x3cc` and nonzero (`JNE L20600` at `L20602`) also skips it with `EAX` = 0
+  (cleared at `L20603`). A found node sends control to `L06399`, which loads the node value `[node+0xc]` into `EBX`,
+  sets `EAX` = 1 and jumps to `L20604`.
+- Choice. At `L20604` a nonzero id with a found value (`JE L06400` at `L20605` and `L20606` not taken) takes the
+  hovered object; otherwise `L06400` compares `view+0x140` with 1 (`JNE L20607`) and only then takes
+  `view+0x138`. With session `+0x3cc` nonzero the hovered object is therefore never read, whatever the id.
+- Class. Each path tests the object with `R0214` against the record `L06401` (`CStructure`, `MENU-070`); a match
+  goes to `ESI` (the three lines of `MENU-071`, the first indexed by `[ESI+0x20] - 1`), a miss to `EBP`.
+  `L20608` tests `EBP` (`JE L20609`) and calls `R0877` at `L06402` with the object and the widget's screen
+  rectangle. With neither register set (no resolved hover and a selection count other than 1) no readout and no card
+  is drawn; the two background blits through `[L11976]` (`L20610`) and `[L11600]` or `[L11598]` by screen
+  width (`L20611`) run in every case that passes the `+0x3dc == 1` gate (`JNE L01385` at `L20612`).
+- Card. `R0877` computes the detail level in `[ESP+0x14]` (`L17088..L17091`) and draws its first text through
+  `R0571` at `L20613`; its first 256 instructions hold no `RET`. So a non-structure object gets the unit card
+  text, not nothing and not the three structure lines; its rows are `UNIT-145`, `SAV-1126`, `HERO-254` and `TEXT-135`.
+- `+0x100`. The ratio's second word is the Buildings table word chosen by the message's class byte (`MENU-072`):
+  parameter 3 of the structure class, 3 for classes 15/16, 1 for 28/29 and 0 (shown as 1000) for 34/35/39/40/66
+  (`UNIT-155`). The runtime class (`CStructure`, `CBridge` or a wooden bridge) does not select the word.
+
+**Confidence.** High for the branches, the two object sources and the call, all in the committed windows. The card
+window is capped at 256 instructions; the statement is only that it draws before any return in that window.
+
+**Unknown.** Parameter 3 of the structure classes that are not usable (including the bridge classes) was not read from
+the installed `structures.reg`; the read that settles it is the Buildings rows of both roots.
+
+**Extends.** `MENU-070` (the `+0x3cc` and count branches), `MENU-071`, `MENU-072`.
+
+## Cursor under the mission Esc panel (EXP-0685)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-208 | Under the Esc panel the first present shows the last setter call's cursor; later ones show slot 0 unless a setter call runs (Medium). No stored-pointer caller. Three selectors need the word 1; the fourth (`R1205`) runs on `0x402`. | High / Medium | ● active (branch candidate) | [EXP-0685](../experiments/EXP-0685-rom1-div-ready/) |
+
+### MENU-208
+
+Census of passes N4 and N5 (`evidence/n4/callers.tsv`, `dwordrefs.tsv`, `imm.tsv`; `evidence/n5/entries.tsv`) and the
+four handler windows of pass N6 (`evidence/n6/listings/h R1204.txt`, `h R1206.txt`, `h R1205.txt`, `h R0350.txt`);
+counts in `evidence/derived/d4-counts.tsv`.
+
+- Setter population. The cursor setter `R0320` has 69 rel32 call sites (51 distinct entry candidates); no dword in
+  the image and no immediate operand in the code equals `R0320` or the manager initialiser `R0321`, so neither is
+  called through a stored pointer that holds its address. `R0321` has 2 rel32 sites: `L19573` (the setter) and
+  `L19572`, whose routine was not decoded here (`MENU-177` places it in `R2032`).
+- Order at the panel. `R0361` presents at `L01482` before the panel's own draw and only then calls the setter with
+  `[L01211]`, slot 0 `default`, at `L19601` (`MENU-177`, `AI-CURSOR-221`). The first frame with the panel therefore
+  carries the cursor set by the last setter call before the Esc key; every later present carries slot 0 unless another
+  setter call runs.
+- The four pointer selectors. `R1204` calls `R0319` at `L20614` only after `CMP [session+0x3dc],1` and
+  `JNE L20615` (`L20616`); `R1206` calls `R0336` at `L01346` after `CMP [EDX+0x3dc],1`, `JNE L06302`
+  (`L20617`); `R0350` calls `R0337` at `L01380` after `CMP [EDI+0x3dc],EBX` with `EBX` = 1 (`L20618`,
+  `L20619`, `JNE L20620`). `R1205` calls `R0338` at `L01363` after `TEST byte [EBP+0x3dc],3`,
+  `JE L11924` (`L20621`), which a mission word with bit 3 added still passes; that call is in the `0x402` arm
+  (`MENU-180`). The panel adds bit 3 (`R0361`), so the first three selectors never run while it is up; the fourth
+  runs on message `0x402`, and the idle branch and the pacer routines do not post it while the panel is up (four other
+  `push 0x402` routines were not read).
+- Message `0x402`. The code holds 8 `push 0x402` sites: the idle handler `L02963`, which the bit-3 branch skips
+  (`DLG-STOP-012`), three in the pacer routines `R0454` and `R0640` (`L13537`, `L20622`, `L20623`), which
+  that branch also does not run (`DLG-STOP-012`), and four at `L20624`, `L20625`, `L20626`, `L20627`, whose
+  routines were not read (the N6 windows from the nearest call targets ended at a return before them).
+- The map hover selector `R0219` leaves before any setter call unless the word is 1 (`MENU-177`). The panel receives
+  every mouse message as the root's capture object (`MENU-INPUT-016`); its button bodies hold no setter call
+  (`MENU-177`).
+
+**Confidence.** High for the census counts, the four gates and their jumps, and the order at the panel. Medium that
+the cursor stays at slot 0 under any pointer movement: 45 of the 51 entry candidates (all but the four selectors,
+`R0219` and `R0361`) were not read for reachability while the panel is up (one, `R0701` at `L20628`, is the main window procedure, arm unread), the four `push 0x402`
+sites near `L20624` are unclassified, and stores to the manager's `+0x4` through a register base other than in
+`R0321` were not searched.
+
+**Unknown.** The run that settles it: the EN original, hover a hostile unit (attack cursor), press Esc, record the
+cursor sprite on the first frames and while moving the pointer over the panel's buttons and off the panel.
+
+**Unread selectors.** Three selectors `MENU-177` names (`R0343`, `L01289`, `L01290`) were not read in any
+window here.
+
+**Amends.** `MENU-177` (its Unknown on stored-pointer callers and on four of its seven named selectors).
+**Extends.** `AI-CURSOR-221`.
+
+## Armed Cast sound and the spellbook close (EXP-0685)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-209 | The Cast popup's slot-7 request is `ibook` at priority `0xdc`; the close re-posts `0x408` (`+0x6c`, `+0x60`, `+0x5c` get -100, 1, 1) and leaves the current slot; right-button slots set it to -1 (Medium: `TOWN-211` via `MENU-195`). | High / Medium | ● active (branch candidate) | [EXP-0685](../experiments/EXP-0685-rom1-div-ready/) |
+
+### MENU-209
+
+Window `evidence/n7/listings/rm R0384.txt` (`R0384..L20629`, 55 instructions, to its `RET 4`); census
+`evidence/n7/callers.tsv`, `dwordrefs.tsv`; counts in `evidence/derived/d5-counts.tsv`.
+
+- The request. `R0383` passes registry slot 7 (`[[L01636] + 7*4]`), the effects volume `[L02733]` and `0xdc`
+  to `R0386` (`MENU-180`); slot 7 is `ibook` and `0xdc` is its priority, with pan 0, frequency 0 and no test of a
+  playing copy (`VIDEO-SFX-099`, `SHOP-SOUND-134`). The request takes the sample's first duplicate without the playing
+  bit, then the first empty or nonplaying global channel, else the first channel at the lowest priority strictly below
+  `0xdc`; with none it ends silently (`VIDEO-SFX-086`). So it sounds whenever a sound device exists and fewer than all
+  channels hold priority `0xdc` or above.
+- The close `R0335` stores only stack locals (`MENU-180`). Its removal call `R0384` walks the owner's list at
+  `+0x1c` and, on the matching entry, removes it (`L20630`), stores 0 at the removed object's `+0x30` (`L20631`)
+  and changes only the owner's `+0x34` and `+0x38` (`L20632`, `L20633`, `L20634`). No store reaches the popup's
+  current slot `+0x60`, which therefore keeps its value (`MENU-065`: written by the constructors, the `0x411` and
+  `0x417` arms, the click routine and two `-1` stores).
+- The three fields. The close posts `0x408` to `campaign+0xd4` like the show, so the three receivers store `-100` at
+  `+0x6c`, 1 at `+0x60` and 1 at `+0x5c` again (`MENU-180`); the close sets them, it does not clear them.
+- The `-1` stores. `R1194` sits at `L20635` and `R1195` at `L20636` (`.rdata`), slots `+0x60` and
+  `+0x64` of the spellbook popup's vtable `L16050` (`SHOP-SOUND-134` names that vtable). By the slot order of
+  `TOWN-211` as `MENU-195` states it, these are messages `0x204` and `0x205`, the right button.
+- Callers. The close has 8 rel32 sites (`L01634`, `L20637`, `L20638`, `L20639`, `L20640`, `L20641`,
+  `L01649`, `L09755`) and no dword reference; the show has 3 (`L01635`, `L20642`, `L01648`).
+
+**Confidence.** High for the window, the census and the slot positions. Medium for "it sounds": it composes
+`VIDEO-SFX-086` and `VIDEO-SFX-099` (High) with runtime channel occupancy, and the three callees of `R0384`
+(`R1868`, `R1869`, `L20643`) were not read. Medium for the right-button identity of the two slots, taken from
+`TOWN-211` (partially retracted) through `MENU-195`.
+
+**Unknown.** The run that settles the sound: the EN original, select a mage, press C with no other sound playing and
+again during combat noise, and record the audio channel.
+
+**Amends.** `MENU-064` (its Unknown on whether `R0386` plays).
+**Extends.** `MENU-180` (its Unknown on the buffer choice), `MENU-065` (its Unknown on the close).
+
 ## Double-click slot of push buttons and school cells
 
 | ID | Public functional claim | Confidence | Status | Evidence |

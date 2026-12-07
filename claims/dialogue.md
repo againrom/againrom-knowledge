@@ -2664,6 +2664,44 @@ readings and on the body table, whose test is a name or a colon opening the firs
 caption; the paint and text-set path of the text control (`R0699`), which could add a
 prefix; the button's hint and any hover text. A name drawn by one of these is not excluded.
 
+## Speaker panel backdrop draws and the 24-bit pack (EXP-0685)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DIALOGUE-101 | `R0740` draws the global `[L07539]` then the speaker picture on every path that finds a unit and neither on the no-unit path; the loader packs 24-bit pixels by truncating each channel. | High / Unknown | ● active (branch candidate) | [EXP-0685](../experiments/EXP-0685-rom1-div-ready/) |
+
+### DIALOGUE-101
+
+Windows `evidence/n14/listings/bd421b46-0.txt`, `bd421b46-1.txt` (`R0740..R0743`, 267 instructions, to its
+`RET 4`) and `pk R2325.txt` (`R2325..L20559`, 49 instructions, whole); counts `evidence/derived/d8-counts.tsv`.
+
+- The first draw. Both arms call slot `+0x34` of the object in the global `[L07539]` (`L20560`, `L20561`), then
+  slot `+0x38` of the loaded speaker picture `[ebp-0x34]` with the same six arguments (`L20562`, `L20563`): with
+  `npc.reg` record `+0x24 == -1` (`L03605` `cmp`, `L20564` `jne`) the arguments are `(8, 7, 0x24, 0x8c, 0x6c,
+  0xe8)`, else `(8, 7, X, 0x90 − Y, X + 0x48, 0xf0 − Y)` with `(X, Y)` the record's `+0x20`/`+0x24` (`REG-NPC-089`
+  reads the same pair). The arms join at `L20565`, which calls slot `+0x2c` of `[L07539]` and slot `+0x18` of
+  `[L20566]` with five zeros.
+- Paths. When `R0741` finds no unit (`L20567` `jne` not taken) the routine constructs an empty 88x108 surface
+  (`R0744` with 0x58 and 0x6c) and returns it, jumping to the exit `L20568` (`L20569`): no draw. When a unit is found, both picture arms join at `L03666`: the
+  `graphics\infowindow\%s%d` load through `L20570` and the flat picture through the unit's slot `+0x80` (flags
+  `0x11` of `+0x18c`); the path then reaches both draws.
+- The pack. `R2325` reads three bytes per pixel in file order (b0, b1, b2) and writes one 16-bit word:
+  `(b0 >> (8 − [L06282])) << [L06471] | (b2 >> (8 − [L06281])) << [L10234] | (b1 >> (8 − [L10235])) <<
+  [L10236]` (`L20571`..`L20572`). Each channel is truncated by a right shift; no rounding term and no table is
+  read. The bit counts and shifts are the globals `TERR-LIGHT-019` reads (derived from the surface masks by
+  `R1242`); `MENU-085` reads surface-derived channel shifts in another routine.
+
+**Confidence.** High for the draws, their arguments, the path structure and the pack (whole routines decoded). The
+file loaded into `[L07539]` is Unknown: the displacement census of pass N15 does not see an absolute operand with no
+base register (0 hits, an instrument blind spot), and the registry has no entry for the global.
+
+**Unknown.** The file at `[L07539]`. `DLG-PORTRAIT-036` names `interface/t_back.bmp`, copied opaque to (8,7) through
+the same source window, in the same position of the build order; this card does not read the store of the global, so
+the identity is that card's and stays Unknown here. The read that settles it: a dword scan for `L07539` in the code section,
+classifying each site, and the store's loader string. No run is needed.
+
+**Extends.** `REG-NPC-089` (the same draw pair; adds the paths and the no-unit exit), `DIALOGUE-054`, `DIALOGUE-064`, `DLG-PORTRAIT-036`, `UNIT-PICT-036`, `TERR-LIGHT-019`.
+
 ## Page numbers: gaps, repeats and order
 
 | ID | Claim | Confidence | Status | Evidence |

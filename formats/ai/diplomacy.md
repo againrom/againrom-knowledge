@@ -98,6 +98,8 @@ HERO-XPKILL-203 High / Medium; not observed in the original). — HERO-XPCELL-20
 The book-cast school award `R1053` reads the Spells collection row `L05046` of the spell id
 (`L16239`); its own body reads no matrix cell, and the sink it calls through `vt+0x5c` is the
 reader described above (MAGIC-501, High / Medium). — MAGIC-501
+The column getter body returns element 1 of the row's parameter array for the award (MAGIC-608,
+High / Medium). — MAGIC-608
 
 A spell kill is credited to the caster recorded at victim `+0x40`; a mage's kill pays the Fire
 slot for damage kinds 1..5 (High as code; Medium for the school paid in play). — MAGIC-473
