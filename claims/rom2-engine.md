@@ -33513,7 +33513,7 @@ NPC or hire ID bits 0..15; R2-ENGINE-748); the low word is bits 0..15; the clien
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-1228 | ROM2 inn words are EnterInn's packed options (46 scenario.dll constants and up to 20 hire words); in campaign mode the inn selector lists them in order and the producer walks the list once by low word, before the pump. | High / Medium | ● active | [EXP-2165](../experiments/EXP-2165-rom2-inn-options/) |
-| R2-ENGINE-1229 | For an inn word with low word outside 21..30 the ROM2 producer builds a Unit or Human with WORD +0x14c = low word, owner +0x14 and a new key +4, sends it with mask -1, then releases the key and deletes it before returning. | High / Medium | ● active | [EXP-2165](../experiments/EXP-2165-rom2-inn-options/) |
+| R2-ENGINE-1229 | For an inn word with low word outside 21..30 the ROM2 producer builds a Unit or Human with WORD +0x14c = low word, owner +0x14 and a new key +4, sends it with mask -1, then releases the key and deletes it before returning. | High / Medium | ● active (amended) | [EXP-2165](../experiments/EXP-2165-rom2-inn-options/) |
 | R2-ENGINE-1230 | A ROM2 producer actor outside 21..30 is sent with field 0x80, so the client builds a CUnit with +0x1dc = low word before the selector's pump returns (Medium); no read body sends its delete; its removal is Unknown. | High / Medium / Unknown | ● active | [EXP-2165](../experiments/EXP-2165-rom2-inn-options/) |
 | R2-ENGINE-1231 | Every speaker of the ROM2 inn talks is the talk's own NPC (46 EN, 45 RU rows), another NPC offered at that stage and town (2 EN, 3 RU) or identity 21, 22 or 23 (60 EN, 58 RU); only 21..23 need the party (Medium; object lifetime Unknown). | High / Medium | ● active | [EXP-2165](../experiments/EXP-2165-rom2-inn-options/) |
 | R2-ENGINE-1232 | ROM2 party members meet the talk lookup by the same field: the client stores the sent WORD +0x14c as +0x1dc; hero 21, identities 22/23 and hires 1..20 carry theirs in +0x14c; their send in a town is not read (Medium). | Medium | ● active | [EXP-2165](../experiments/EXP-2165-rom2-inn-options/) |
@@ -33593,6 +33593,8 @@ and `L2.07029` do; the destructor bodies are read in EN only.
 **Amends.** R2-ENGINE-635: its non-controlled branch "keeps the actor in a local list" and passes
 each key to `L2.03314`; the actor is also sent to the owner's player and is deleted before the
 producer returns.
+
+**Amended.** R2-ENGINE-3370 runs its arm for six record words in the second visit of the EN original (Human constructor six times; none of the six serialized); the first visit's builds were not counted.
 
 **Evidence.** EXP-2165 `RESULTS.md` question 2; `generated/listings/en-listclear-L2.01866.txt`,
 `en-listhead-L2.07013.txt`, `en-noderemove-L2.07014.txt`, `en-unitvt-L2.04102.txt`, `en-humanvt-L2.00217.txt`,
@@ -47902,7 +47904,7 @@ EN `allods2.exe`. Listing `experiments/EXP-2254-rom2-menu-magic/evidence/native/
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-2807 | ROM2 EN Teleport cast gates: L2.03854 stops without a packet when caster dword +0x3c is 0, L2.02154 writes 0x86 when caster word +0xe is nonzero (0x8b else), L2.01692 takes its switch when spell bytes +0xe plus +0xf are at most 0. | High / Medium / Unknown | ● active | [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) question ROM2-A22; passes 23, 25, 26 |
+| R2-ENGINE-2807 | ROM2 EN Teleport cast gates: L2.03854 stops without a packet when caster dword +0x3c is 0, L2.02154 writes 0x86 when caster word +0xe is nonzero (0x8b else), L2.01692 takes its switch when spell bytes +0xe plus +0xf are at most 0. | High / Medium / Unknown | ● active (amended) | [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) question ROM2-A22; passes 23, 25, 26 |
 | R2-ENGINE-2808 | ROM2 EN 0x86 caster arm stores +0xa8, +0x8c, +0x9c, +0x90, +0x94, +0x8e, +0xac, never +0x98; no person routine read stores it, the constructor chain stores 0 (R2-ENGINE-1519); 73 of 79 sweep rows unread; Teleport images raise 0 (Medium). | High / Medium | ● active | [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) question ROM2-A22; passes 23, 24, 27, 28 |
 | R2-ENGINE-2809 | ROM2 EN client point cast sender L2.03979 passes view +0x9ac and +0x9b0 (Medium: the clicked point, R2-ENGINE-1190) into the 0x1f packet with no call that takes it; a blocked cell is not refused there (Medium). | High / Medium | ● active | [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) question ROM2-A22; passes 23, 24, 29 |
 
@@ -47925,6 +47927,8 @@ Values for a hero's cast. Gate 2: the person word `+0xe` is the typeID word of t
 **Amends.** R2-ENGINE-705 reading of the caster store: its "sets caster +0x138 = tick + 4" (RU text) is, in the EN listing, the load of a dword at offset 4 of the object `[L2.00805]` with no added constant; both readings are stated and the RU text is not re-read. R2-ENGINE-705's "helper EN equivalent not read" is read: EN `L2.03453` (gate 1). R2-ENGINE-1067 names the object at `[L2.00805]` Session and does not show `+4` to be a tick count; the RU reading "tick + 4" and the EN dword at offset 4 without a constant are the same field only if that dword is the tick; both are stated.
 
 **Builds on.** R2-ENGINE-705, R2-ENGINE-706, R2-ENGINE-1067, R2-ENGINE-985, R2-ENGINE-2500, R2-ENGINE-022, R2-ENGINE-663, R2-ENGINE-767, R2-ENGINE-2255.
+
+**Amended.** R2-ENGINE-3379 runs the read of `L2.13578` as gate 1's column-5 read on ordinary casts (EN original): 10 of 10 logged casts reach it 2 to 3 ms after the branch (`edx` 5, `eax` = `ecx` + 0x14).
 
 **Evidence.** [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) question ROM2-A22; passes 23, 24, 25, 26.
 
@@ -49791,7 +49795,7 @@ So a unit ordered to attack itself is stopped: order 0xc at its own cell, prepar
 | R2-ENGINE-3089 | ROM2 EN Player kill totals: +0xa48 saved as a u32 XORed with 0x5c073f4d, +0xa4c as a u16 capped at 0x7fff; LOAD restores both (+0xa4c sign-extended); the census finds no store that rebuilds them. | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 | R2-ENGINE-3090 | ROM2 EN SAV LOAD stores the header difficulty into server +0xd8 only when it is 1 to 3 (signed); a 0, negative or larger value is skipped, so the server keeps its constructor value 2 (the unscaled case) when LOAD built a new server. | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 | R2-ENGINE-3091 | ROM2 EN SAVE writes the unit's 0xb8-byte command block as held, untested; the order writers read never leave order 3 on the unit itself (stand-down to 0xc), on an id no lookup finds (record dropped) or on a null target (fault first). | High / Medium | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
-| R2-ENGINE-3092 | ROM2 EN Player preference block: +0x1f is the formation mode (option 0, 1, 2 stored as 0, 2, 1), +0x20 the automatic-casting mask, both resent at mission entry; the other 34 bytes have no writer but constructor and archive in the scans. | High / Medium / Unknown | ● active | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
+| R2-ENGINE-3092 | ROM2 EN Player preference block: +0x1f is the formation mode (option 0, 1, 2 stored as 0, 2, 1), +0x20 the automatic-casting mask, both resent at mission entry; the other 34 bytes have no writer but constructor and archive in the scans. | High / Medium / Unknown | ● active (amended) | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 | R2-ENGINE-3093 | ROM2 EN SAV keeps unit name +0x80 and identity +0x14c; Player LOAD re-lists grouped actors, so a grouped companion is found by identity 22 or 23 (Medium; one save holds 23, R2-ENGINE-3247), not built twice; no writer found names one. | High / Medium / Unknown | ● active (amended) | [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) |
 
 ### R2-ENGINE-3080
@@ -49955,6 +49959,8 @@ So the position in the saved record decides the slot (the panel bit and the row 
 **Amended.** R2-ENGINE-3245 adds, to the reads of R2-ENGINE-2807 and R2-ENGINE-2914 of the EN cast `L2.03854`, the element fields and the predicate `L2.15201`: the cast takes the element's cost `+0xc`, ID byte `+8` and row `+4` with no ID compare in the bodies read, so 3086's Medium on the cast's use of them is read; the result of a cast past the table stays Unknown.
 
 **Builds on.** R2-ENGINE-017, R2-ENGINE-020, R2-ENGINE-602, R2-ENGINE-766, R2-ENGINE-767, R2-ENGINE-2693, R2-SESSION-318, R2-ASSET-178.
+
+**Amended.** R2-ENGINE-3374 runs its Unknown in part on the EN original: elements with written IDs 3 and 40, SAVE, LOAD, cast; a changed saved file is not run.
 
 **Evidence.** [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) question Q103; `older-claims.tsv`.
 
@@ -50134,6 +50140,10 @@ Direct calls (`refs-*.txt`):
 - R2-ENGINE-613: its unread sub-id 2 send at `L2.14511` passes client `+0xab0`, the formation option.
 
 **Builds on.** R2-ENGINE-108, R2-ENGINE-613, R2-ENGINE-1499, R2-ENGINE-2020, R2-ENGINE-2027, R2-ENGINE-2310, R2-ENGINE-2459, R2-ENGINE-2657, R2-SESSION-150, R2-SESSION-152, R2-SESSION-164, R2-SESSION-562, R2-SESSION-600.
+
+**Amended.** R2-ENGINE-3371 makes the run in part (EN original, one save): the other 34 bytes read 0 in town and in the
+mission, `+0x20` read 25, and `+0x1f` read 2, 2, 1, 2 (the lane's reading of the Game Options dialog names the bytes Auto 2, On 1; notes only,
+Medium) and was not carried back by the abort load.
 
 **Evidence.** [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) question Q120; passes 19 and 20; `older-claims.tsv`.
 
@@ -50595,6 +50605,8 @@ Column. The Weapons titles are Item, Shape, Material, Price, weight, Slot, attac
 
 **Amended.** R2-ENGINE-3200 reads the EN row fill: the name, then a count and that many dwords in stream order, so parameter 14 is the 15th stored value, title 15 "2 handed"; `L2.04051` is read in R2-ENGINE-742 and R2-ENGINE-1512. The descriptor's row class stays Medium.
 
+**Amended.** R2-ENGINE-3375 runs its Unknown (shield, Long Bow, shield again; the hands after each) on the EN original for the first two equips, with parameter 14 = 2 read at all three; the hands after the third equip are Medium (notes only).
+
 **Evidence.** [EXP-2259](../experiments/EXP-2259-rom2-owner14/EXP-2259.md) Q-ROM2-shield; listings `evidence/native/06-shield-en/`; `older-claims.tsv`.
 
 ## ROM2 move order onto a hostile's cell (EXP-2259)
@@ -50822,7 +50834,7 @@ So the search order, radius and tie rule asked for do not exist on the hand-drop
 | R2-ENGINE-3043 | ROM2 RU and EN: the gold of a death drop whose new sack the cell refuses is added nowhere (RU Medium, masked equal). Of the three callers of the wrapper L2.08463 only the death passes gold; the gold-drop arm calls L2.09685 (R2-ENGINE-2981). | High / Medium / Unknown | ● active | [EXP-2261](../experiments/EXP-2261-rom2-combat-items/EXP-2261.md) |
 | R2-ENGINE-3044 | ROM2 EN attack order: a missing victim ends the record before any reset (2881); a member that is the victim, or whose score is 0xffffff, gets the read stand-down: command +0x50 = 0, order 0xc at its own cell, +8 = 0. | High / Medium / Unknown | ● active (amended) | [EXP-2261](../experiments/EXP-2261-rom2-combat-items/EXP-2261.md) |
 | R2-ENGINE-3045 | ROM2 RU sight byte +0xa5: ray budget and ring walk read it unsigned, no clamp; the walk runs rings 1..S on a byte counter, so S = 255 has no exit on the count (a call with argument 1 ends at the first accepted cell, R2-ENGINE-1183). | High / Medium / Unknown | ● active | [EXP-2261](../experiments/EXP-2261-rom2-combat-items/EXP-2261.md) |
-| R2-ENGINE-3046 | ROM2 RU potion arms: a stat delta is added to the word (modifier byte unless flags & 8) and the top is cut at 100; a negative delta has no floor; health is min(h + d, max). | High / Medium / Unknown | ● active | [EXP-2261](../experiments/EXP-2261-rom2-combat-items/EXP-2261.md) |
+| R2-ENGINE-3046 | ROM2 RU potion arms: a stat delta is added to the word (modifier byte unless flags & 8) and the top is cut at 100; a negative delta has no floor; health is min(h + d, max). | High / Medium / Unknown | ● active (amended) | [EXP-2261](../experiments/EXP-2261-rom2-combat-items/EXP-2261.md) |
 | R2-ENGINE-3047 | ROM2 EN item cast: the first effect is the head of item +0x20 (0 for an empty list); the arm tests only that tag is 0x29, so a bag item of any kind with castSpell first, an enchanted weapon included, is taken; a worn item is not reached. | High / Medium / Unknown | ● active (amended) | [EXP-2261](../experiments/EXP-2261-rom2-combat-items/EXP-2261.md) |
 | R2-ENGINE-3048 | ROM2 RU Summon with Session +0x74 set takes no cell of rows 8..11: a caster on row 8 places nothing, the mana is paid and no creature stands on the grid; a layer-kind-0 record write returns 0 (R2-ENGINE-2836 reads the same jump). | High / Medium / Unknown | ● active | [EXP-2261](../experiments/EXP-2261-rom2-combat-items/EXP-2261.md) |
 | R2-ENGINE-3049 | ROM2 RU death drop: the sack sits at the dying unit's own position [unit+0x10] (EN forwarder passes the same, R2-ENGINE-2910); the owner Player's +0x38 enters only the flag (1 when nonzero and equal to the unit); no Player list is walked. | High / Medium / Unknown | ● active | [EXP-2261](../experiments/EXP-2261-rom2-combat-items/EXP-2261.md) |
@@ -51085,6 +51097,10 @@ So a stat potion whose delta d is negative lowers the attribute word by |d| with
 
 **Builds on.** R2-ENGINE-1169, R2-ENGINE-2260, R2-ENGINE-2261, R2-ENGINE-2262.
 
+**Amended.** R2-ENGINE-3376 runs its Unknown on the EN original with a poked Effect (tag 2, value -5) instead of a
+table copy: Body 19 to 14 and the modifier byte 0 to -5, Body 19 again 33 to 82 s later; a potion with its list count
+poked to 0 changed nothing (the mechanism through the Body arm is Medium: this card reads the RU arm). The floor case (Body 3) and the RU original are not run.
+
 **Evidence.** [EXP-2261](../experiments/EXP-2261-rom2-combat-items/EXP-2261.md) question Q65; `older-claims.tsv`.
 
 ### R2-ENGINE-3047
@@ -51257,7 +51273,7 @@ So no code read or scanned here writes the spell table: the row array `[L2.05912
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-3200 | ROM2 EN data row read: the name, then a count and that many dwords in stream order into the parameter array, so parameter i is the (i+1)-th stored value; parameter 14 of a Weapons row is title 15, "2 handed". | High / Medium / Unknown | ● active | [EXP-2265](../experiments/EXP-2265-rom2-runs-combat/EXP-2265.md) |
+| R2-ENGINE-3200 | ROM2 EN data row read: the name, then a count and that many dwords in stream order into the parameter array, so parameter i is the (i+1)-th stored value; parameter 14 of a Weapons row is title 15, "2 handed". | High / Medium / Unknown | ● active (amended) | [EXP-2265](../experiments/EXP-2265-rom2-runs-combat/EXP-2265.md) |
 | R2-ENGINE-3201 | ROM2 EN draw L2.00939: 0 for 0, else (r x (s + 1)) >> 15; byte stores at +0xb9/+0xba/+0xbb census (displacement search only); recompute L2.00318 zeroes +0xb9/+0xba (R2-ENGINE-2975). | High / Medium / Unknown | ● active | [EXP-2265](../experiments/EXP-2265-rom2-runs-combat/EXP-2265.md) |
 | R2-ENGINE-3202 | ROM2 EN run: a blow lands on a body at -10 or below (High, 6 of 17 deaths; already counting down: Medium); in one group kill the stand-down L2.03312 ran for every member 0.47 s after the death call (kill probably the trigger, Medium). | High / Medium / Unknown | ● active (amended) | [EXP-2265](../experiments/EXP-2265-rom2-runs-combat/EXP-2265.md) |
 | R2-ENGINE-3203 | ROM2 EN run: the x87 control word at the award's fdivp L2.14169 was 0x027f in 39 of 39 hits; X = chop(V x 0.5 x D / H + 1) in all 38 hits with H nonzero; one hit on a body with +0x96 poked to 0 pushed X = 0, experience words unread. | High / Medium / Unknown | ● active (amended) | [EXP-2265](../experiments/EXP-2265-rom2-runs-combat/EXP-2265.md) |
@@ -51283,6 +51299,10 @@ So the parameter accessor `L2.02667` -> `L2.04051` ([this + 4] + 4i, R2-ENGINE-7
 **Amends.** R2-ENGINE-2973: its Medium "parameter 14 is the 2 handed column" narrows: `L2.04051` is read (R2-ENGINE-742, R2-ENGINE-1512) and the row fill is read here; the remaining links are the descriptor's row class and the column mapping.
 
 **Builds on.** R2-ASSET-107, R2-ASSET-111, R2-ENGINE-742, R2-ENGINE-1013, R2-ENGINE-1512, R2-ENGINE-2973.
+
+**Amended.** R2-ENGINE-3375 runs its Unknown on the EN original: the Long Bow's descriptor array held parameter 14 = 2
+in play; the first two equips (a shield, the bow) each read it and displaced the other item; the hands after the third
+equip are Medium (notes only), and the run is part of R2-ENGINE-2973's Unknown run.
 
 **Evidence.** [EXP-2265](../experiments/EXP-2265-rom2-runs-combat/EXP-2265.md) question Q38, passes 01, 03, 04, 05.
 
@@ -52297,7 +52317,7 @@ So for a kind-0 target (kind 0 is the value of Token, Building, Pointer and Effe
 | R2-ENGINE-3242 | ROM2 EN Church under transport kind 4: L2.12186 sends nothing under kind 4; L2.12185 hands each queued value found in list +0x18b8 to the layer's virtual slot +4 (target unread); the client's view is not observed. | High / Medium / Unknown | ● active | [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) |
 | R2-ENGINE-3243 | ROM2 EN map build calls memmove L2.04443 (0x10000 bytes, forward) from plane one to plane two; bit 0 starts equal in both planes at the call; code after the call, the event and the save in play are unread. | High / Medium / Unknown | ● active | [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) |
 | R2-ENGINE-3244 | ROM2 EN LOAD reads the 400-byte trailer into [server+0x170] through L2.03892 (the server by operand position, Medium), so the Alt+T tracing dword +4 comes back as saved; chat lines in play not observed. | High / Medium / Unknown | ● active | [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) |
-| R2-ENGINE-3245 | ROM2 EN book cast L2.03854 and L2.15201: no ID compare in their bodies; a slot holding ID 3 casts spell 3 (Medium); an ID of 35 or more is past the data.bin count 35, memory table size Medium; cast in play not observed. | High / Medium / Unknown | ● active | [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) |
+| R2-ENGINE-3245 | ROM2 EN book cast L2.03854 and L2.15201: no ID compare in their bodies; a slot holding ID 3 casts spell 3 (Medium); an ID of 35 or more is past the data.bin count 35, memory table size Medium; cast in play not observed. | High / Medium / Unknown | ● active (amended) | [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) |
 | R2-ENGINE-3246 | ROM2 EN: the three routines the registry names Session constructors run L2.03643, which stores 0 in turn counter +0xa4c; the L2.03177 chain stores 0 there first (R2-ENGINE-3007); a new mission Session starts it at 0 (Medium). | High / Medium | ● active | [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) |
 | R2-ENGINE-3247 | ROM2 EN run, one Kaarg save, one inn visit: producer once, found arm once, build path 0; same three units before and after, one of word 23, name empty. Arm L2.15202 of message 0x49 read; no sender in the immediate scan. | High / Medium / Unknown | ● active (amended) | [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) |
 
@@ -52431,6 +52451,8 @@ So the cast takes everything from the element in the slot: its cost word, its ID
 
 **Builds on.** R2-ASSET-178, R2-ENGINE-017, R2-ENGINE-445, R2-ENGINE-766, R2-ENGINE-767, R2-ENGINE-2255, R2-ENGINE-2807, R2-ENGINE-2914, R2-ENGINE-3086.
 
+**Amended.** R2-ENGINE-3374 runs its Unknown in part (EN original): an element whose ID byte was written to 40 was cast and faulted at `L2.15402`; the saved file written after the write, loaded, gave an element with ID 40 that was cast and faulted at `L2.13578` (the ID survives; the faults, their addresses and the process end are read from launch logs not committed, Medium); an element whose ID byte was written to 3 was cast and charged the element's cost word; the spell it shows is not identified. These are the program's responses to written ID bytes; no run reaches an element of ID 40 or 3 by play. The casts and charges are in `runs-l3-probes.tsv` and `runs-l4-probes.tsv`.
+
 **Evidence.** [EXP-2266](../experiments/EXP-2266-rom2-runs-save/EXP-2266.md) question Q44; pass 5; `older-claims.tsv`.
 
 ### R2-ENGINE-3246
@@ -52491,13 +52513,13 @@ So, in this run, the inn visit left one unit of identity 23, with name word 23 a
 | R2-ENGINE-3272 | ROM2 EN: return L2.15194 follows the call of the stand-down L2.03312 at L2.15293 inside the refresh hook L2.06233 (entry to ret 4 read), so the stand-downs logged with that return ran through the hook. | High | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
 | R2-ENGINE-3273 | ROM2 EN run, a hostile with recovery byte +0x135 poked to 253: stored recovery fd..00 (draw 0..3, byte wrap); a stored 0 lasted 256 steps, strike to strike 268 steps, against 265..267 for fd..ff. | High / Medium | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
 | R2-ENGINE-3274 | ROM2 EN run, hostiles' attack bytes poked (spread 0), the hero's water word poked 0/12/19/50: kind 1 cut to round-half-up(b(100-w)/100) in 11 of 11 cells; kind 2 base 4 gave 4 at every water value. | High / Medium | ● active (amended) | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
-| R2-ENGINE-3275 | ROM2 EN run, hero Agility poked to 1 (record speed 1), one cell diagonal: vector (0,0), the cell unchanged over 1388 logged steps (to the log ceiling) while +0x78 wrapped every 33 calls and +9 rose 2 to 17. | High / Medium | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
+| R2-ENGINE-3275 | ROM2 EN run, hero Agility poked to 1 (record speed 1), one cell diagonal: vector (0,0), the cell unchanged over 1388 logged steps (to the log ceiling) while +0x78 wrapped every 33 calls and +9 rose 2 to 17. | High / Medium | ● active (amended) | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
 | R2-ENGINE-3276 | ROM2 EN run and read, victim +0x96 poked to -5: X = -18..-37 pushed, Mind-scaled negative; the unsigned divide at L2.15294 makes it huge, the cap returns the level step; slot counter +673, +740, +814, level 20 to 23. | High / Medium | ● active (amended) | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
 | R2-ENGINE-3277 | ROM2 EN run, hero Mind poked to 10, control word 0x027f: three kill awards X = 12 gave X' = 6 at L2.15296 (53-bit result; extended precision would give 7). | High | ● active (amended) | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
-| R2-ENGINE-3278 | ROM2 EN run: the start-up route probe read 0 once (binary route, text parser skipped); a cost word poked to -1 on two charged spells put mana one over the maximum in 75 casts; each next cast read the maximum. | High / Medium | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
-| R2-ENGINE-3279 | ROM2 EN run, a hero saved mid-step and loaded: the record at the first step after LOAD equals the values read at the save (not committed), both lists non-empty; the first walk call came at the step's end and requested a route. | High / Medium | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
-| R2-ENGINE-3280 | ROM2 EN run, hero +0x130 poked to 60000 with the menu open, saved and loaded: the first step showed the saved maxima 41/99; the first change seen, 0.53 s later (rows every 24th step), 47/114, the values the same total gave in play. | High / Medium | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
-| R2-ENGINE-3281 | ROM2 EN run, Kaarg save with Dina, one inn visit: the producer's record word read 23 and its found arm took the unit whose +0x14c is 23; no build; the save after held three units, words 21, 22, 23. | High / Medium | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
+| R2-ENGINE-3278 | ROM2 EN run: the start-up route probe read 0 once (binary route, text parser skipped); a cost word poked to -1 on two charged spells put mana one over the maximum in 75 casts; each next cast read the maximum. | High / Medium | ● active (amended) | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
+| R2-ENGINE-3279 | ROM2 EN run, a hero saved mid-step and loaded: the record at the first step after LOAD equals the values read at the save (not committed), both lists non-empty; the first walk call came at the step's end and requested a route. | High / Medium | ● active (amended) | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
+| R2-ENGINE-3280 | ROM2 EN run, hero +0x130 poked to 60000 with the menu open, saved and loaded: the first step showed the saved maxima 41/99; the first change seen, 0.53 s later (rows every 24th step), 47/114, the values the same total gave in play. | High / Medium | ● active (amended) | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
+| R2-ENGINE-3281 | ROM2 EN run, Kaarg save with Dina, one inn visit: the producer's record word read 23 and its found arm took the unit whose +0x14c is 23; no build; the save after held three units, words 21, 22, 23. | High / Medium | ● active (amended) | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
 
 ### R2-ENGINE-3270
 
@@ -52685,6 +52707,8 @@ play; kind 2 adds no water cut.
 
 **Builds on.** R2-ENGINE-3107, R2-ENGINE-3204.
 
+**Amended.** R2-ENGINE-3373 runs its Unknowns (EN original, water 12 and 90): kind 1 with spread 6 is cut after the draw; kind 0 is not cut; kind 2 is cut when its element byte `+0xbb` is 2 (base 10) and not when it is 0 (base 5), so the uncut kind 2 of base 4 is consistent with the no-element case (`+0xbb` was not read in that run; Medium).
+
 **Amended.** R2-ENGINE-3474 calls the EN resolver over 5184 kind-1 cells in an oracle: the cut is max(0, chop(x(100 -
 w)/100 + 0.75)); round-half-up fails in the 1089 cells with a nonnegative product whose fraction lies in [0.25, 0.5), which none of the
 11 run cells has. R2-ENGINE-3475: in the oracle kind byte 0 adds the kind-2 part uncut and kind bytes 1..5 cut it by
@@ -52725,6 +52749,10 @@ Medium that nothing later than the 1388 logged steps ends the stall (the log end
 over 1388 logged steps; a creature with speed word 0 read record speed 1).
 
 **Builds on.** R2-ENGINE-1073, R2-ENGINE-3003, R2-ENGINE-3106.
+
+**Amended.** R2-ENGINE-3377 runs its Unknown at speed 1: a step with vector (-1, 0) ran `+0xac` 1 to 255 and cleared;
+a walk record read at a zero-vector step lasted until the next order replaced it (32 s). A step at speed 0 is not run.
+This card's "cell unchanged" rests on `+0x10`; R2-ENGINE-3377 does not show `+0x10` or `+0xc` to be the position.
 
 **Evidence.** [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) question A9, launch L2.
 
@@ -52855,6 +52883,8 @@ skip is not that branch (Medium).
 
 **Builds on.** R2-ENGINE-2255, R2-ENGINE-2914, R2-ENGINE-3054, R2-ENGINE-3111.
 
+**Amended.** R2-ENGINE-3372 runs two Unknowns (EN original, one save): the store that lowers mana above the maximum is the recompute's `L2.10754` at its next run (4 of 4 casts); the cost-3 casts had the caster's `+0x68` nonzero and paid nothing (17 casts in L3; L5 holds 189 and L6 58 more).
+
 **Evidence.** [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) question A3, launches L2 and L3;
 pass 2.
 
@@ -52899,6 +52929,9 @@ through `L2.15295` (Medium for the lists' contents).
 
 **Builds on.** R2-ENGINE-871, R2-ENGINE-2172, R2-ENGINE-3002, R2-ENGINE-3240.
 
+**Amended.** R2-ENGINE-3378 runs its Unknown "node words" in memory: four `+0x1c8` entries equal across SAVE and LOAD;
+the `+0x1e4` list is rebuilt at each re-plan; the file is not compared.
+
 **Evidence.** [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) question A20, launch L3.
 
 ### R2-ENGINE-3280
@@ -52931,6 +52964,8 @@ the recompute `L2.00318` (not probed) and for the time of the change (sampled ev
 the first change seen (Medium that it is the recompute).
 
 **Builds on.** R2-ENGINE-2965, R2-ENGINE-3241, R2-ENGINE-3245.
+
+**Amended.** R2-ENGINE-3374 runs its Unknown in part: the casts from elements whose ID bytes were written to 3 and 40, across SAVE and LOAD (not from book slots; the faults are read from uncommitted launch logs, Medium).
 
 **Evidence.** [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) question A21, launch L3.
 
@@ -52969,7 +53004,473 @@ record at `L2.07010` are record words (only the first is matched by the found ar
 
 **Builds on.** R2-ENGINE-1228, R2-ENGINE-1229, R2-ENGINE-3093, R2-ENGINE-3247.
 
+**Amended.** R2-ENGINE-3370 runs both Unknowns on the Kaarg save before Dina (EN original, two visits): the list held
+no word 23 and the found arm took word 22; the six words outside 21..30 each took the arm at `L2.15403` in both visits,
+and in the second visit the Human constructor ran six times (the first visit's builds were not counted).
+
 **Evidence.** [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) question A24, launch L4.
+
+## ROM2 runs on the questions still open, items 2 (EXP-2269)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-3370 | ROM2 EN run, Kaarg save before Dina, two inn visits: records 22, 2108, 2015, 2111, 2004, 1, 2; 22 took the found arm, the six others arm L2.15403, six Humans built in the second visit (first visit not counted); no word 23, no build path. | High / Medium | ● active | [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) |
+| R2-ENGINE-3371 | ROM2 EN run: Player block +0x1f read 2 in town and after mission entry, 1 after the lane set Formation Mode On, 2 after the abort load (bytes 2, 2, 1, 2; option names from the lane's reading, notes only); +0x20 read 25, the other bytes 0. | High / Medium | ● active | [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) |
+| R2-ENGINE-3372 | ROM2 EN run, a cost word poked to -1: mana 77 over the maximum 76 after each of 4 casts; the next +0x9a store, 0.27 s later, was L2.10754 writing 76; 17 cost-3 casts with caster +0x68 nonzero paid nothing. | High / Medium | ● active | [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) |
+| R2-ENGINE-3373 | ROM2 EN run, hostile attack bytes poked, hero water 12 or 90: kind 1 (base 10, spread 6; draw distribution Unknown) gave 1 or 2 at water 90 in 127; kind 2 element 2 cut (1 at 90, 9 at 12), element 0 base 5 not (5 in 232); kind 0 not cut. | High / Medium | ● active | [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) |
+| R2-ENGINE-3374 | ROM2 EN run, element IDs poked: 27 to 40 was cast, a fault at L2.15402 followed; after SAVE and LOAD ID 40 was cast, a fault at L2.13578 followed (launch logs, Medium); 21 poked to 3 was cast 5 times, 4 charged 10. | High / Medium | ● active (amended) | [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) |
+| R2-ENGINE-3375 | ROM2 EN run, a hired knight: shield over a sword, then a Long Bow, then the shield: equips 1 and 2 each read parameter 14 = 2 and the other item left the hands; the hands after equip 3 are in the lane's notes only (Medium). | High / Medium | ● active | [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) |
+| R2-ENGINE-3376 | ROM2 EN run, a potion Effect poked to tag 2 value -5 (and, for one potion, the list count poked to 0): Body 19 to 14 and modifier byte 0 to -5, Body 19 again 33 to 82 s later; the potion with list count 0 was used, Body unchanged. | High / Medium | ● active | [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) |
+| R2-ENGINE-3377 | ROM2 EN run, Agility poked to 1 (speed 1): a west step got vector (-1,0) and +0xac 1..255, then the order ended; a north step kept vector (0,0) 32 s to the next order; +0x10, +0xc unchanged. | High / Medium | ● active | [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) |
+| R2-ENGINE-3378 | ROM2 EN run, a hero saved with a walk record read at a zero-vector step at speed 1, and loaded: 9 record fields after LOAD equal the at-save read; the +0x1c8 list's 4 entries equal; the +0x1e4 list is rebuilt every 33 steps. | High / Medium | ● active | [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) |
+| R2-ENGINE-3379 | ROM2 EN run: L2.13578 ran 2 to 3 ms after each of 10 logged casts (9 before any poke) and L2.15402 0.25 s after each of 6 cost-10 casts: both ID-40 fault addresses (from uncommitted launch logs) lie on the normal cast path. | High / Medium | ● active | [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) |
+
+### R2-ENGINE-3370
+
+EN original, launch L1 of EXP-2269 (window mode, run root of EXP-2149). Input: the owner's original-written
+`game0024.sav` (Kaarg after Layrisha's mission, party Gildarius and companion 22; load-list title afterlayrisha),
+byte-equal to its manifest entry, copied into the run root as `game9024.sav`; no pokes. Reads: logging breakpoints at
+the inn producer's entry `L2.00174`, at `L2.07010` (record word `[ebp-0x44]`), at `L2.15404` (the word, the companion
+flag `[ebp-0x48]` set for a word in 21..30, the lookup result `[ebp-0x4c]`, the table flag `[ebp-0x40]`), at the found
+arm `L2.15252`, at the build path `L2.15253` and at `L2.15403`, the target of the `je` at `L2.15405` (EXP-2262's
+listing `code-L2.00174.txt`); counting breakpoints at the Human constructor `L2.00214` and the Unit constructor
+`L2.01063` from the second visit on; the serializer `L2.01090`. Derived tables:
+`experiments/EXP-2269-rom2-runs-items-2/evidence/derived/runs-l1-probes.tsv`, `runs-l1-counts.tsv`.
+
+1. **Records.** Each visit ran the producer once (first argument 40, return `L2.15271`) over seven records with low
+   words 22, 2108, 2015, 2111, 2004, 1 and 2, in that order, the same in both visits. The companion flag was 1 for 22
+   only; the lookup result read 30, 217, 193, 220, 182, 265 and 275.
+2. **Arms.** Word 22 took the found arm (unit `0x03cf7c10`, `+0x14c` 22). The build path `L2.15253` ran no time. Each
+   of the six other words reached `L2.15403`, once per visit.
+3. **Builds.** In the second visit the Human constructor `L2.00214` ran six times, each return `L2.15406`, on six
+   distinct objects; the Unit constructor `L2.01063` ran no time. The weapon equip `L2.05653` ran five times per visit
+   with return `L2.15407`.
+4. **Save.** Save Game after the visits ran the serializer for two Human units (vtable `L2.00217`), words 22 and 21.
+
+So in this save the inn list held one companion word, 22, and no word 23; the found arm took the existing unit of word
+22. The six words outside 21..30 each went to the arm at `L2.15403` in both visits; in the second visit the Human
+constructor ran six times (counted from the second visit; the first visit's builds were not counted), and none of the six
+was serialized. R2-ENGINE-1229 reads the same arm: the build, the send and the deletion before the producer returns (EN,
+Medium for the release routine `L2.07016`). The inn screen showed six portraits in its lower row (a capture in the notes, not
+committed): that the six built Humans are the six mercenaries shown is a count match (Medium).
+
+**Confidence.** High for the record words, the arm taken per word, the constructor counts and return addresses and the
+serialized units (one save, two visits). Medium for: the six built Humans as the mercenaries the screen shows; the
+lookup result as a row index of the tables `L2.02663` and `L2.02665` search (bodies unread here); what `L2.15403`
+does after the build (not probed past the constructor; R2-ENGINE-1229 reads the send and the deletion, Medium for the
+release routine `L2.07016`).
+
+**Unknown.** The row each lookup result names; the first visit's Human builds (not counted).
+
+**Amends.** R2-ENGINE-3281: its Unknown "what the other four record words select" is narrowed for this save: words
+outside 21..30 take the arm at `L2.15403`, which built six Humans in the second visit (the first visit's builds not
+counted); its "save holding no unit of word 23" is run: the list held no word 23 and the found arm took word 22.
+R2-ENGINE-1229: its arm is run for six words in the second visit; none of the six was serialized.
+
+**Builds on.** R2-ENGINE-1229, R2-ENGINE-3093, R2-ENGINE-3247, R2-ENGINE-3281.
+
+**Evidence.** [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) question C18, launch L1.
+
+### R2-ENGINE-3371
+
+EN original, launch L2 of EXP-2269 (window mode, run root of EXP-2149). Input: `game0000.sav`, the town save the
+original wrote in launch L1 after loading the owner's `game0024.sav` (Kaarg); no pokes. Reads: `deref` of the Player
+block, 36 bytes at `[Player+0x34]` (R2-ENGINE-3092), with the Player taken from a unit's `+0x14`: the companion found
+at the inn in town, the hero (`+0x14c` 21) in the mission. Derived tables:
+`experiments/EXP-2269-rom2-runs-items-2/evidence/derived/runs-l2-derefs.tsv`, `runs-l2-reads.tsv`.
+
+1. **Town.** Player `0x03fb2af0`, block `0x02c2b520`: `+0x1f` = 2, `+0x20` = 25, the other 34 bytes 0.
+2. **Mission entry** (Adamantium Mines from the Kaarg gate and the world map). The hero's and the companion's `+0x14`
+   held the same Player; the block at the same address read the same 36 bytes. The lane read the Game Options dialog
+   as showing Formation Mode Auto selected (notes only, no committed table).
+3. **Option set.** After the lane chose Formation Mode On and Ok in the mission's Game Options (notes only): `+0x1f` = 1,
+   the rest unchanged.
+4. **Return.** End Quest, Exit to Main Menu, then Load of "Abort mission and return to town" (`game9998.sav`, which the
+   original wrote at the mission entry): a new Player `0x057562a0` and block `0x02c6b790` with `+0x1f` = 2, `+0x20` =
+   25, the other bytes 0.
+
+So the block kept its town value through mission entry, followed the lane's option change (read as On stored 1, Auto
+stored 2, as R2-ENGINE-1499 maps option 2 to 1 and option 1 to 2) and came back as saved at entry when the abort save
+was loaded.
+
+**Confidence.** High for the bytes read at the four points (2, 2, 1, 2; one save, one mission). Medium for the mapping
+of the bytes to the option names (the names are the lane's reading of the dialog, notes only). Medium that the abort load stands
+for every return to town (a won mission's return and a next mission entry were not run) and for option Off (not set).
+
+**Unknown.** The block after a won mission's return; whether the next mission entry sends the client option over the
+town block.
+
+**Amends.** R2-ENGINE-3092: its run is made in part: the 34 other bytes read 0 in town and mission, `+0x20` read 25 in
+this save, and `+0x1f` changed 2 to 1 after the lane set Formation Mode On (option names from the lane's reading of the
+dialog, Medium) and was not carried back by the abort load.
+
+**Builds on.** R2-ENGINE-1499, R2-ENGINE-3092.
+
+**Evidence.** [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) question C17, launch L2.
+
+### R2-ENGINE-3372
+
+EN original, launches L3 and L5 of EXP-2269 (window mode, run root of EXP-2149). Input: the owner's original-written
+`game0006.sav` (the G-particle mission, a mage hero), byte-equal to its manifest entry, copied into the run root as
+`game9006.sav`. Setup (L3): the cost word `+0xc` of the hero's element of ID 21 poked from 10 to -1, later back to 10.
+Reads: logging breakpoints at the cast gate `L2.10740` (the predicate in eax; the unit `[ebp+8]` with its `+0x9a`,
+`+0x9c` and `+0x68`; the element `[ebp-0x2c]` with its `+8` and `+0xc`), at `L2.10738` after the charge, at the
+recompute's store `L2.10754` (ecx = the unit, edx = the value stored) and at its zero store `L2.13934`. Derived tables:
+`experiments/EXP-2269-rom2-runs-items-2/evidence/derived/runs-l3-probes.tsv`, `runs-l3-pokes.tsv`, `runs-l5-probes.tsv`.
+
+1. **Over the maximum.** In 4 of 4 casts of the poked element at mana 76, the maximum, `L2.10738` read mana 77. The
+   next hit on a probed `+0x9a` store, 0.27 to 0.28 s later each time, was `L2.10754` with mana 77 before the store and
+   76 stored (the `new` column of the `rc9a` rows in `runs-l3-probes.tsv` prints the value byte-reversed: `0x4c000000`
+   is 76, `0x4d000000` is 77; the high word is register residue; the `unit` column was rewritten by generation run 3 and
+   `new` was not); `L2.13934` had no hit after the load. The next cast read 76.
+2. **Uncharged casts.** 17 casts in L3 of the element of ID 16 (cost word 3) reached `L2.10738` with mana unchanged at
+   76 (L3 and L5 together hold 17 + 189 such casts; L6 holds 58 more, the same ID 16 and `+0x68` nonzero, all
+   uncharged); at each the unit's `+0x68` held a nonzero pointer and the predicate read 4. Casts of IDs 21 and 27 (cost
+   10) and 24 (cost 5) with `+0x68` = 0 were charged in L3 (for example 76 to 66). In L5 the ID-16 casts came in series
+   while skeletons fought the hero with its autocast off.
+
+So mana above the maximum is lowered by the recompute's store `L2.10754` at its next run after the cast (the bound of
+R2-ENGINE-2965); the value read just before that store, still 77, excludes a lowering store in between. A cast while
+the unit's `+0x68` is nonzero is not charged, the condition R2-ENGINE-3245 reads before the charge.
+
+**Confidence.** High for the store, its order and values (4 casts, one save) and for the uncharged casts with `+0x68`
+nonzero (17 casts). Medium: that `+0x68` holds the hero's staff and the ID-16 casts are its attacks (inference from
+the series during the fights; the pointer's object is not read).
+
+**Unknown.** A spell table on disk with cost -1: the spell records are the `data/data.bin` node of `world.res`
+(R2-ASSET-178); the rules refuse writing an install archive; no search for another copy was made; the disk copy is
+Unknown; not run.
+
+**Amends.** R2-ENGINE-3278: its Unknown "the step that clamps mana above the maximum" is run: the recompute's store
+`L2.10754` (4 of 4); its "branch taken by the cost-3 spell" is run in part: those casts had the unit's `+0x68` nonzero
+and paid nothing, the skip R2-ENGINE-3245 reads (the branch instruction itself is not probed).
+
+**Builds on.** R2-ENGINE-2255, R2-ENGINE-2914, R2-ENGINE-2965, R2-ENGINE-3245, R2-ENGINE-3278.
+
+**Evidence.** [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) question C1, launches L3 and L5.
+
+### R2-ENGINE-3373
+
+EN original, launches L5 and L6 of EXP-2269 (input as R2-ENGINE-3372). Setup: after each load, every live hostile unit
+of the vtable `L2.04102` owned by the first skeletons' owner (listed by a scan for that vtable) got one setting of its
+bytes `+0xb4..+0xbb`, the others 0: E1 `+0xb7` 10, `+0xb8` 6 (kind 1, base 10, spread 6); E2 `+0xb9` 10, `+0xbb` 2
+(kind 2, base 10, element 2); E3 `+0xb9` 5, `+0xbb` 0 (kind 2, base 5, no element); E4 `+0xb4` 10 (kind 0); and
+`+0x94`/`+0x96` = 1000. The hero's water word `+0xc6` was poked to 90 and its health `+0x94` to 30000 about every 150
+ms (L5) or 600 ms (L6); a recompute sets the water word back to 12, so each strike counts at the water its strike line
+read. Reads: logging breakpoints at the unit strike `L2.05142` (the attacker, its bytes `+0xb4..+0xbb`, the target's
+`+0xc6`) and after the damage call `L2.15193` (eax = the amount, the target's health before). Derived tables:
+`runs-l5-strikes.tsv`, `runs-l5-amounts.tsv`, `runs-l6-strikes.tsv`, `runs-l6-amounts.tsv`, `runs-l5-pokes.tsv`,
+`runs-l6-pokes.tsv` in the same directory.
+
+1. **Kind 1, spread 6.** E1 at water 90: 1 in 51 strikes, 2 in 76, none above 2; at water 12: 13 and 11.
+2. **Kind 2, element 2.** E2 at water 90: 1 in 130 strikes; at water 12: 9 in 3.
+3. **Kind 2, no element.** E3 at water 90: 5 in 232 of 232 strikes.
+4. **Kind 0.** E4 at water 90: 10 in 59 strikes, 0 in 71; at water 12: 10 in 2, 0 in 2. An attacker left unpoked
+   (`+0xb4..+0xb6` = 4, 12, 5) struck at water 90 for 4 to 16 (68 strikes).
+
+So the water word cuts kind 1 after the spread is drawn (a cut of the base alone, 1 + U[0, 6], would exceed 2 in most
+strikes; none of 127 did), cuts kind 2 when its element byte names water (2), and leaves kind 2 with no element (0)
+and kind 0 uncut. For kind 2 above base 4: base 10 with element 2 is cut, base 5 with element 0 is not. These are the
+arms of the static read of `L2.04116`: element 1..5 selects the target's resistance word, an element outside 1..5 takes
+no cut. The run changes base and element together (E2: base 10, byte 2; E3: base 5, byte 0); that the element byte, not
+the base, decides is the static read of `L2.04116`, not this run. The attack bytes and the water word were poked; the
+amounts are the cut of poked values, not of installed rows.
+
+**Confidence.** High for the amounts per setting and water (129, 133, 232 and 134 strikes; one save). Medium: the
+share of 2s under E1 (76 of 127) is not the 2 in 7 that a uniform draw over 10..16 and R2-ENGINE-3274's round-half-up
+give, so the draw's distribution or the cut's constants (doubles at `L2.13945`, `L2.15392`, unread) are not settled;
+the 0 amounts of E4 are taken as misses (the hit roll is not probed).
+
+**Unknown.** The distribution of the draw `L2.00939`; the two constants; kind 0 against the target's `+0xc0` and
+`+0xce` words.
+
+**Amends.** R2-ENGINE-3274: its Unknowns are run: spread above 0 (cut after the draw; its formula Medium), kind 0 with
+water (not cut), kind 2 above base 4 (cut when the element byte is 2, not when it is 0); its "kind 2 of base 4 is not
+cut" is the no-element case, not a property of kind 2.
+
+**Builds on.** R2-ENGINE-3107, R2-ENGINE-3204, R2-ENGINE-3274.
+
+**Evidence.** [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) question C6, launches L5 and L6.
+
+### R2-ENGINE-3374
+
+EN original, launches L3, L4 and L6 of EXP-2269 (input as R2-ENGINE-3372). Setup: L3: the hero's element of ID 27 had
+its ID byte `+8` poked to 40 and the element of ID 21 to 3 (cost words left at 10), with autocast on (preference block
+`+0x20` = 25); Save Game then wrote the run root's `game0001.sav`, 0.4 s before the fault below. L4: that save loaded
+from the main menu, no pokes. L6: a fresh load of `game9006.sav`, the element of ID 21 poked to 3. Reads: `L2.10740`
+and `L2.10738` as R2-ENGINE-3372; the harness's exception lines. Derived tables: `runs-l3-probes.tsv`,
+`runs-l4-probes.tsv`, `runs-l6-probes.tsv`, `runs-l3-pokes.tsv`, `runs-l6-pokes.tsv`.
+
+1. **ID 40, written by poke.** L3: the hero cast the ID-40 element once (cost 10 charged, 77 to 67; the cast and the
+   charge are in `runs-l3-probes.tsv`); 0.25 s later an access violation at `L2.15402` (first and second chance) ended
+   the process (read from the launch log, not committed). The ID-3 element was not cast before it.
+2. **ID 40 after SAVE and LOAD.** L4: 0.24 s after the load's first recompute the reloaded hero cast an element with
+   ID 40 and cost word 10 (charged 77 to 67; `runs-l4-probes.tsv`); 2 ms later an access violation at `L2.13578` ended
+   the process (launch log, not committed).
+3. **ID 3.** L6: the element poked from 21 to 3 was cast 5 times (ID 3, cost word 10); 4 casts reached `L2.10738`
+   charged 10, one (at mana 41) did not; no fault in the 2 min 50 s that followed.
+
+So an element whose ID byte was written to 40 (27 to 40 by a memory write) was cast and faulted at `L2.15402`; the saved
+file written after the write, loaded, gave an element with ID 40 that was cast and faulted at `L2.13578`; an element
+whose ID byte was written to 3 (21 to 3) was cast and charged its cost word; the spell it shows is not identified. The
+ID byte and cost word survive SAVE and LOAD (ID 40 was cast again with cost 10 after the load). The fault at `L2.13578`
+lies in the cast `L2.03854`, where R2-ENGINE-2807 reads the column-5 compare of gate 1 at `L2.13578`..`L2.13579`, after
+the row reads R2-ENGINE-3245 places at `L2.15237`; `L2.15402`, which the function registry places in `L2.05329`, is not
+read here. These are the program's responses to written ID bytes; no run reaches an element of ID 40 or 3 by play.
+
+**Confidence.** High for the casts and charges (`runs-l3-probes.tsv`, `runs-l4-probes.tsv`, `runs-l6-probes.tsv`: two
+launches, one save) and for the ID byte surviving the save as the cast row read it. Medium: the access violations at
+`L2.15402` (L3) and `L2.13578` (L4), their addresses and the process end are read from the launch logs, which are not
+committed; the spell ID 3 produced (a capture shows a coloured effect at the hero; not identified), why one ID-3 cast
+stopped before the charge (not probed), and the function holding `L2.15402` (a registry entry).
+
+**Unknown.** The spell an element of ID 3 shows; why the fault address differs between L3 and L4.
+
+**Amends.** R2-ENGINE-3245: its Unknown run is made in part: a written ID of 40 faults in the cast path and after SAVE
+and LOAD; a written ID of 3 is cast and charged the element's cost word; the spell it shows is not identified.
+R2-ENGINE-3280: its Unknown "the casts from book slots holding IDs 3 and 40" is run with written element IDs, not book
+slots. R2-ENGINE-3086: its Unknown run is made in part on the EN original: elements with written IDs 3 and 40, SAVE,
+LOAD, cast; a changed saved file is not run.
+
+**Builds on.** R2-ENGINE-2807, R2-ENGINE-3086, R2-ENGINE-3245, R2-ENGINE-3280, R2-ENGINE-3372.
+
+**Amended.** R2-ENGINE-3379 narrows its Unknown (EN original): both fault addresses lie on the path of ordinary
+cost-10 casts, `L2.13578` 2 to 3 ms after the branch and `L2.15402` about 0.25 s later; the faulting operand is not read.
+
+**Evidence.** [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) question C15, launches L3, L4 and L6.
+
+### R2-ENGINE-3375
+
+EN original, launch L8 of EXP-2269. Setup: the run root's `game9000.sav` = X2269A, the town save the original wrote
+in L1 (input as R2-ENGINE-3371); in the Kaarg inn a knight was hired, and a Wood Long Bow and a round shield were bought
+for him in the shop (play; no poke, no table change); mission entry; three paced drags onto the knight's portrait.
+Reads: entry probes at `L2.12675` (shield equip: the item, the actor, its hands `+0x74` and `+0x78`, and parameter 14
+of the descriptor of the item in `+0x74`, `[[[actor+0x74]+0x3c]+0xc]+0x38`) and `L2.05653` (weapon equip: the same
+hands and the item's parameter array `[[item+0x3c]+0xc]`, 16 dwords), and branch probes at `L2.15408` and `L2.15409`
+(the value read, the weapon, the shield). Derived table: `runs-l8-probes.tsv`.
+
+1. **Shield over a sword.** `L2.12675` with the knight `0x04487c10`: `+0x74` held the sword `0x02dbc100`, `+0x78` 0,
+   parameter 14 of the sword 2; `L2.15408` read 2 with weapon `0x02dbc100` and shield `0x02dc1710`.
+2. **Long Bow.** `L2.05653` with the same knight: `+0x74` 0, `+0x78` the shield `0x02dc1710` (the first equip had
+   put the shield in and the sword out); the bow's parameter array read 0, 0, 4200, 10, 1, 5, 31, 61, 5, 0, 0, 5,
+   20, 5, 2, 1 (parameter 14 = 2); `L2.15409` read 2 with weapon `0x02dc09a0`.
+3. **Shield again.** `L2.12675`: `+0x74` the bow `0x02dc09a0`, `+0x78` 0 (the bow's equip had put the shield out);
+   parameter 14 of the bow 2; `L2.15408` read 2 with weapon `0x02dc09a0` and shield `0x02dc1710`.
+
+So the first and second equips each read parameter 14 = 2 of the weapon in hand and the other item left the hands (the
+next entry's `+0x74` and `+0x78` show it); after the third equip the hands and the bag are in the lane's notes only
+(Medium). The third equip read parameter 14 = 2 as well. A shield and a weapon whose parameter 14 is 2 displace each
+other in the first two equips, as R2-ENGINE-2973 reads statically. The Long Bow's parameter 14 is 2 in memory, as
+R2-ENGINE-3200 reads from the row. The item names (sword, Wood Long Bow, round shield, knight) are from the lane's
+notes; the rows give pointers and a 16-dword array.
+
+**Confidence.** High for the three calls, the values read and the hands at each call's entry (one knight, one run).
+Medium: the hands after the third equip (`+0x74` 0, `+0x78` the shield) and the displaced items in the bag rest on a
+read and captures in the lane's notes, not on a committed table (the reducer writes no 8-byte read); that parameter 14
+is the "2 handed" column rests on R2-ENGINE-3200's column mapping (Medium there). The `item` column of these rows is a
+bare register the reducer prints byte-reversed (`0x1017dc02` is the shield `0x02dc1710`, `0xa009dc02` the bow); the
+items are named here by the branch probes' memory fields. L7: a mage hero did not take the shield; no equip probe hit
+(Medium: a negative over one drag).
+
+**Unknown.** A ranged weapon whose parameter 14 is not 2 with a shield; the Long Bow's other parameters against the
+row values of R2-ASSET-111.
+
+**Amends.** R2-ENGINE-3200: its Unknown run is made on the EN original: the Long Bow's descriptor array holds
+parameter 14 = 2 in play, and the first two equips (a shield, the bow) each read it and displaced the other item.
+R2-ENGINE-2973: its Unknown run (shield, Long Bow, shield again; the hands after each) is made on the EN original for
+the first two equips, with parameter 14 = 2 read at all three; the hands after the third equip are Medium.
+
+**Builds on.** R2-ENGINE-2973, R2-ENGINE-3200, R2-ENGINE-3371.
+
+**Evidence.** [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) question C13, launches L7 and L8.
+
+### R2-ENGINE-3376
+
+EN original, launch L7 of EXP-2269. Setup: the run root's `game9000.sav` = X2269A (input as R2-ENGINE-3375); a red
+potion bought in the Kaarg shop; mission entry; the hero `0x03c2cfe0`'s potion stack dragged onto the portrait three
+times (play). Before the second drink, pokes on the stack item `0x02e3ce20`'s first Effect `0x02e3cf10`: tag `+0x3c`
+8 to 2, value `+0x40` 100 to -5; before the third, the item's list count `+0x2c` 1 to 0. Reads: an entry probe at
+the item use `L2.06444` (the item, the holder, the list count `+0x2c`, the first Effect's words at `+0x3c`, and the
+holder's Body `+0x84`, modifier byte `+0xd4` and health `+0x94`); reads of the hero's `+0x84`, `+0xd4` and `+0x94`
+between the drinks. Derived tables: `runs-l7-probes.tsv`, `runs-l7-pokes.tsv`, `runs-l7-reads.tsv`.
+
+1. **Unchanged potion.** The first use (09:54:30.444, holder the hero) read tag 8, value 100 and list count 1.
+2. **Body -5.** The second use (09:55:12.166) read tag 2 (low byte of the first `e3c` word) and value -5 (low half
+   of the second) with list count 1. The `iuse` rows 1 and 2 print item `0x02e7bc50` (the `item` column
+   byte-reversed) and Effect `0x02e7bcc0`, not the poked item `0x02e3ce20` and Effect `0x02e3cf10`; row 3 matches the
+   poked ones; why the second use read tag 2 and value -5 from the first pair is not explained (Medium). The hero's Body
+   read 19 and the modifier 0 at 09:55:10.658; Body 14 and the modifier -5 at 09:55:13.657, 09:55:16.714, 09:55:40.891
+   and 09:55:45.083; health 23 at 09:55:45.092. The probe's own Body, modifier and health read 19, 0, 29 at all three
+   uses, so "29 at the use's entry" and "Body 19 at entry" are Medium. Body read 19 again at 09:56:34.239.
+3. **Empty list.** The third use (09:55:42.597) read list count 0. Body 14 and the modifier -5 before it (09:55:40.891,
+   09:55:41.001) and after it (09:55:45.083, 09:55:45.087).
+
+So a poked Effect of tag 2 with value -5 lowers Body by 5 and the modifier byte by 5 (the word and byte adds of
+R2-ENGINE-3046's Body arm; R2-ENGINE-3046 reads the RU arm, the EN arm is not read; Medium), and the change ended 33 to
+82 s after the drink (between the reads at 09:55:45 and 09:56:34). A potion whose list count was poked to 0 (1 to 0 at
+09:55:40.270) runs the item use and changes neither Body nor the modifier.
+
+**Confidence.** High for the direct reads and the probe values (one hero, one run). Medium: the probe's Body, modifier
+and health at the three uses (19, 0, 29 at all three; they do not discriminate, see item 2); that the stack and the empty
+potion left the bag rests on captures in the lane's notes; what ends the Body change (a timed effect or a recompute) is
+not probed; at the third use's entry the probe read Body 19, modifier 0 and health 29 for the same holder, which
+disagrees with the reads 1.6 s before and 2.5 s after (not explained). The `item` column of the `L2.06444` rows is a
+bare register the reducer prints byte-reversed. Tag 2 is the Body arm by this run's effect, not by a read of the arm
+selector.
+
+**Unknown.** Body 3 with the -5 potion (whether Body goes below 0); the potion from a changed item table rather than a
+poke.
+
+**Amends.** R2-ENGINE-3046: its Unknown run is made on the EN original with a poked Effect instead of a table copy:
+Body and the modifier byte both fell by 5 and Body came back within 82 s; a potion with an empty list changed nothing;
+the floor case (Body 3) is not run. The RU arms are not run.
+
+**Builds on.** R2-ENGINE-1169 (parsed timed item Effects carry a duration and merge by ID, Medium: the read that a timed
+Effect could end the Body change; this run did not probe it), R2-ENGINE-2260, R2-ENGINE-3046, R2-ENGINE-3112 (item use
+`L2.06444` ends with slot `+4`, a teardown and a free, the free routine Medium, read for books: the "left the bag" claim
+here rests on the lane's notes), R2-ENGINE-3371.
+
+**Evidence.** [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) question C11, launch L7.
+
+### R2-ENGINE-3377
+
+EN original, launch L9 of EXP-2269. Setup: the run root's `game9006.sav` = owner `game0006` (input as R2-ENGINE-3372),
+loaded from the main menu; pokes: the hero `0x04497c10`'s Agility `+0x86` 15 to 1 at 10:13:11.631 (as R2-ENGINE-3275),
+back to 15 at 10:15:26.147, 1 at 10:15:52.788, 15 at 10:16:25.675; clicks one cell west (10:13:14.663), one cell north
+(10:14:09.707) and one cell north-west (10:14:47.769, 10:15:54.289, 10:16:19.484), then a long walk (10:16:43.513).
+Reads: a logging breakpoint at the actor step `L2.00263` filtered to the hero (`hstep`, hit indices 1 to 3000; `hstep2`, indices to 3306
+from 10:15:54; the committed table `runs-l9-steps.tsv` holds 1001 `hstep` rows, hit indices 1 to 3000 with gaps, and
+1789 `hstep2` rows; the other hit indices are in the notes): the unit's `+0x10`, `+0x8c`, `+0x50` (and `+0xc` in `hstep2`) and the record `[unit+0x1c0]`
+bytes `+4`, `+5`, `+9`, `+0x78`, `+0xb0`, `+0xb1` and words `+0xa8`, `+0xaa`, `+0xac`; an entry probe at
+`L2.03312`. Derived tables: `runs-l9-steps.tsv` (runs of identical rows), `runs-l9-probes.tsv`, `runs-l9-pokes.tsv`.
+
+1. **Speed word.** `+0x8c` read 1 in each of the 2790 committed rows (1001 `hstep`, 1789 `hstep2`), also after both
+   restores of Agility.
+2. **West.** `+0x50` 12 to 1 at hit 54 (10:13:14.942); re-plans (`+9` 1 to 4, `+0x78` 0 to 32 each) with record speed
+   0 until hit 311 (10:13:23.057); then speed 1, `+0xaa` 256, `+0xac` 1 and vector (-1, 0); `+0xac` rose 1 to 255 over
+   hits 311 to 565 (10:13:31.045); at hit 566 speed, `+0xaa` and `+0xac` read 0; at hit 569 (10:13:31.202) `+0x50` 12.
+   `L2.03312` ran at 10:13:31.200 with the hero as argument.
+3. **North.** `+0x50` 1 at 10:14:09.977; from 10:14:16.072 to 10:14:48.168 (32.1 s) speed 1, `+0xaa` 256, `+0xac` 1
+   and vector (0, 0) while `+9` rose 3 to 17 and wrapped to 1 (one re-plan in 33 rows); the north-west click ended it:
+   vector (0, -1) at 10:14:48.200, `+0xac` 1 to 17 before the log's ceiling (10:14:48.708).
+4. **North-west again.** The orders of 10:15:54 and 10:16:19 ended at once: `+0x50` 1 for three hit indices, then 12,
+   with `L2.03312` at 10:15:54.643 and 10:16:19.837.
+5. **Long walk.** Three segments of vector (-1, 0) with `+0xac` 1 to 255 (the second from 10:17:29.555 to
+   10:17:38.330, 8.8 s), each followed by a cleared record, then vector (0, 0) from 10:17:46.894.
+6. **Position words.** `+0x10` read one value in each of the 2790 committed rows; `+0xc` read the words 28 and 35 in
+   all `hstep2` rows. The other hit indices are in the notes.
+
+So at speed 1 a step with a nonzero vector runs `+0xac` from 1 to 255 in 255 actor steps (about 8 s) and the record
+then clears; the step of item 2 then ended the order. A step whose vector is (0, 0) keeps `+0xac` at 1 and re-plans
+every 33 steps until a new order replaces it. Before the first re-plan with record speed 1 (hit 311), the vector (14,
+-14) with speed 0 held for hits 1 to 310, the state after the Agility write. The Agility restores did not change the
+speed word, so they did not test whether a faster speed ends the zero-vector step.
+R2-ENGINE-3106 reads that only a diagonal step at speed 1 has the vector (0, 0); the step the lane aimed north got
+(0, 0) and the one aimed north-west got (0, -1); the target cells are not read, so the run neither confirms nor refutes
+R2-ENGINE-3106.
+
+**Confidence.** High for the logged values, the hit indices and the times (one hero, one run). Medium: whether the
+hero's cell changed is not shown (neither `+0x10` nor `+0xc` changed in any committed row, after LOAD `+0x10` read
+another value, so neither is shown to be the position); no committed row shows the hero's cell or position, and whether
+the hero moved is not stated by any claim; the click directions are the lane's aim, the target cells are not read; why
+the north step got the zero vector and the north-west one (0, -1) is not read.
+
+**Unknown.** A step at speed 0; the hero's position over a 255-step segment; whether a higher speed word ends a
+zero-vector step.
+
+**Amends.** R2-ENGINE-3275: its Unknown is run at speed 1: a step with vector (-1, 0) completed its 255 counts and
+cleared; a walk record read at a zero-vector step lasted until the next order replaced it (32 s). A step at speed 0 is
+not run. R2-ENGINE-3106: its Unknown run is made at speed 1 for one west step and one step aimed north; the cell is
+not read.
+
+**Builds on.** R2-ENGINE-3106, R2-ENGINE-3275, R2-ENGINE-3372.
+
+**Evidence.** [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) question C5, launch L9.
+
+### R2-ENGINE-3378
+
+EN original, launch L9 of EXP-2269 (setup as R2-ENGINE-3377, Agility 1, speed word 1). After the long walk order the
+Esc menu was opened (10:16:46) and Save Game wrote X2269C; the menu was opened again (10:17:49.314), the record and
+both lists were read (10:17:50.2) and Save Game wrote X2269D (the run root's `game0001.sav`), which was then loaded.
+Reads: `deref` of the record `[unit+0x1c0]` (0xb4 bytes, decoded to named fields) and of 48 bytes at the heads
+`[unit+0x1cc]` and `[unit+0x1e8]` (as 12-byte entries: the first word null or set, bytes 8 and 9, the signed word
+10); after the LOAD a logging breakpoint at `L2.00263` filtered to the Human vtable `L2.00217` (400 rows: the unit,
+`+0x10`, `+0x8c`, the record's `+0`, `+9`, `+0x74`, `+0x78`, `+0xa8`, `+0xaa`, `+0xac`, `+0xb0`, `+0xb1` and the list
+heads) and the same derefs on the reloaded hero `0x044967d8`. Derived tables: `runs-l9-records.tsv`,
+`runs-l9-nodes.tsv`, `runs-l9-steps.tsv`.
+
+1. **At save D.** Record `+0` 0xe0, `+9` 7, `+0x74` 0x220a220a, `+0x78` 12, `+0xa8` 1, `+0xaa` 256, `+0xac` 1,
+   vector (0, 0). At save C the record held `+0` 0xc0, `+9` 2, `+0x78` 31, `+0xac` 14 and vector (-1, 0) (the walk
+   went on after it; X2269C was not loaded).
+2. **First step after LOAD.** The hero's first `lstep` row (10:18:46.511) held the same nine values; the speed word 1;
+   both list heads non-null. Over its 200 rows the record kept vector (0, 0) and `+0xac` 1; the `+0x1c8` head held one
+   value, and the `+0x1e4` head took a new value every 33 rows, with each re-plan (7 values: the first for 21 rows).
+3. **List `+0x1c8`.** The four entries at the head read (13, 36, 0), (14, 37, -1), (15, 38, -1), (16, 39, -1) (bytes 8,
+   9, word 10) at the save and the same four after the LOAD (10:19:10), the first word set in each.
+4. **List `+0x1e4`.** The head entry read (16, 39, 574) at the save and (16, 39, -26) at 10:19:10, after six re-plans
+   had replaced the head; the bytes past the head entry are not shown to belong to the list.
+5. **At rest.** The one other unit of the vtable stepped after the LOAD (`0x04612550`, speed word 25) read `+9` 0xff,
+   `+0x74` 0, the record's speed, counters and vector 0 and both list heads null in all its 200 rows.
+
+So after LOAD the record read at a zero-vector step equals the at-save read in the nine fields read, and the first four
+entries of the `+0x1c8` list equal the at-save words (the memory equality is what the tables show; the file is not
+compared). The `+0x1e4` list is rebuilt at each re-plan of the zero-vector step, so the post-LOAD read is of a rebuilt
+list, not of the loaded one.
+
+**Confidence.** High for the values read and their equality (one hero, one save, the game paused by the menu at the
+read). Medium: the 12-byte entry layout is the lane's reading of the block, not of the list code; whether the files hold
+these words is not compared (the file search needs a generation run past this experiment's ceiling); the unit at rest
+was not read at the save, so "saved at rest" for it is inferred from its post-LOAD record.
+
+**Unknown.** The node words against the saved file; the `+0x1e4` entries as loaded (before the first re-plan); a hero
+saved at rest and read at the save.
+
+**Amends.** R2-ENGINE-3279: its Unknown "node words" is run in memory: four `+0x1c8` entries equal across SAVE and
+LOAD; the `+0x1e4` list is rebuilt at each re-plan, so it was not compared as loaded; the file is not compared.
+
+**Builds on.** R2-ENGINE-3279, R2-ENGINE-3377.
+
+**Evidence.** [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) question C14, launch L9.
+
+### R2-ENGINE-3379
+
+EN original, launch L9 of EXP-2269 (input as R2-ENGINE-3377); nine of the ten casts before the first poke (preference
+`+0x20` 25 to 0 at 10:13:11.629, Agility 1 at 10:13:11.631); the tenth (ID 27, unit `0x03ef89c0`, 10:14:41.455) after
+both pokes. Reads: the branch probe `L2.10740` of R2-ENGINE-3372 (caster, element, cost word, ID) and
+register probes at the two addresses where an ID-40 cast faulted in R2-ENGINE-3374, `L2.13578` and `L2.15402`
+(eax, ecx, edx, esi, edi, ebx). Derived table: `runs-l9-probes.tsv`.
+
+1. **`L2.13578`.** Ran 10 times; nine casts precede the pokes, one follows. Each ran 2 to 3 ms after one of the 10
+   logged `L2.10740` hits: IDs 16 (cost 3, four
+   casts), 27 and 21 (cost 10, three each); nine by the hero, one (ID 27) by the unit `0x03ef89c0`. ecx read one value
+   per ID (ID 16 `0x02b3d960`, ID 27 `0x02b3e100` for both casters, ID 21 `0x02b3dc90`), eax ecx + 0x14, edx 5.
+2. **`L2.15402`.** Ran 6 times, each 0.245 to 0.25 s after one of the 6 cost-10 casts and after none of the 4 ID-16
+   casts (5 before the pokes, 1 after); ecx the same per-ID value as at `L2.13578`, eax ecx + 8, edx 2.
+
+R2-ENGINE-2807 reads `L2.13578`, `L2.13579` as the compare after the read of column 5 of the row object through
+`L2.02667`; the rows (`edx` 5, `eax` = `ecx` + 0x14) are that read for every ordinary cast. With ID 40 the row address
+is `[table + 4] + 0x500`, past the stored count 35 (R2-ENGINE-3086, 3245; Medium).
+
+So both addresses where an ID-40 cast faulted (read from launch logs, not committed; R2-ENGINE-3374, Medium) lie on the
+path of ordinary casts: `L2.13578` 2 to 3 ms after the branch and `L2.15402` about 0.25 s later for the cost-10
+spells. The L4 cast (R2-ENGINE-3374) faulted at the first point; the L3 cast passed it and faulted at the second. Both
+read through ecx, one value per spell ID.
+
+**Confidence.** High for the hits, the times and the register values (one run, 10 casts, 9 before the pokes). Medium:
+that ecx is a per-ID record (same value for one ID across two casters and two elements; the object is not read); that
+the instruction at `L2.15402` reads through it (the instruction at `L2.13578` is read in R2-ENGINE-2807; the
+instruction at `L2.15402` is not read); the fault addresses for ID 40, which stand in uncommitted launch logs.
+
+**Unknown.** Which operand faults at `L2.15402`; whether the operand at `L2.13578` is the column-5 read for ID 40; why
+the L3 and L4 casts reached different points; the spell an element of ID 3 shows.
+
+**Amends.** R2-ENGINE-3374: its Unknown "why the fault address differs" narrows: both addresses are on every
+cost-10 cast's path, 0.25 s apart, and the L4 fault came at the earlier one. R2-ENGINE-2807: the read of `L2.13578` as
+gate 1's column-5 read is run on ordinary casts (10 of 10 reach it 2 to 3 ms after the branch).
+
+**Builds on.** R2-ENGINE-2807, R2-ENGINE-3086, R2-ENGINE-3245, R2-ENGINE-3372, R2-ENGINE-3374.
+
+**Evidence.** [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) question C15, launch L9.
 
 ## ROM2 oracle calls of single routines (EXP-2271)
 
@@ -53524,6 +54025,8 @@ So, composed with the step start, advance, arrival and walk driver of R2-ENGINE-
 **Builds on.** R2-ENGINE-1213, R2-ENGINE-1470, R2-ENGINE-1471, R2-ENGINE-1761, R2-ENGINE-1762, R2-ENGINE-1778, R2-ENGINE-1827, R2-ENGINE-1966, R2-ENGINE-1967, R2-ENGINE-2317, R2-ENGINE-3002, R2-ENGINE-3003.
 
 **Amended.** R2-ENGINE-3275 runs it on the EN original with the hero's Agility poked to 1: speed 1 diagonal kept the vector (0, 0) and the cell for the 1388 logged steps (to the probe's row ceiling) with a re-plan every 33 calls; a creature with speed word 0 read record speed 1.
+
+**Amended.** R2-ENGINE-3377 runs its Unknown at speed 1 for one west step and one step aimed north; the cell is not read, so the run neither confirms nor refutes the single zero vector of a diagonal step at speed 1 (the step aimed north got (0, 0), the one aimed north-west (0, -1)).
 
 **Evidence.** [EXP-2263](../experiments/EXP-2263-rom2-open-reads/EXP-2263.md) question Q93b, pass 09; `older-claims.tsv`.
 

@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6306. Observation: 143. Static analysis: 5401. Mixed: 762.
+Claims labelled: 6316. Observation: 143. Static analysis: 5410. Mixed: 763.
 
 ## Ledger ai
 
@@ -3622,7 +3622,7 @@ Claims labelled: 6306. Observation: 143. Static analysis: 5401. Mixed: 762.
 | R2-ENGINE-1170 | static analysis | ✔ promoted |
 | R2-ENGINE-1171 | mixed | ✔ promoted |
 | R2-ENGINE-1228 | static analysis | ● active |
-| R2-ENGINE-1229 | static analysis | ● active |
+| R2-ENGINE-1229 | static analysis | ● active (amended) |
 | R2-ENGINE-1230 | static analysis | ● active |
 | R2-ENGINE-1231 | mixed | ● active |
 | R2-ENGINE-1232 | mixed | ● active |
@@ -4054,7 +4054,7 @@ Claims labelled: 6306. Observation: 143. Static analysis: 5401. Mixed: 762.
 | R2-ENGINE-2804 | static analysis | ● active |
 | R2-ENGINE-2805 | static analysis | ● active |
 | R2-ENGINE-2806 | static analysis | ● active |
-| R2-ENGINE-2807 | static analysis | ● active |
+| R2-ENGINE-2807 | static analysis | ● active (amended) |
 | R2-ENGINE-2808 | static analysis | ● active |
 | R2-ENGINE-2809 | static analysis | ● active |
 | R2-ENGINE-2810 | static analysis | ● active |
@@ -4122,7 +4122,7 @@ Claims labelled: 6306. Observation: 143. Static analysis: 5401. Mixed: 762.
 | R2-ENGINE-3089 | static analysis | ● active |
 | R2-ENGINE-3090 | static analysis | ● active |
 | R2-ENGINE-3091 | static analysis | ● active |
-| R2-ENGINE-3092 | static analysis | ● active |
+| R2-ENGINE-3092 | static analysis | ● active (amended) |
 | R2-ENGINE-3093 | static analysis | ● active (amended) |
 | R2-ENGINE-2950 | static analysis | ● active |
 | R2-ENGINE-2951 | mixed | ● active |
@@ -4160,7 +4160,7 @@ Claims labelled: 6306. Observation: 143. Static analysis: 5401. Mixed: 762.
 | R2-ENGINE-3043 | static analysis | ● active |
 | R2-ENGINE-3044 | static analysis | ● active (amended) |
 | R2-ENGINE-3045 | static analysis | ● active |
-| R2-ENGINE-3046 | static analysis | ● active |
+| R2-ENGINE-3046 | static analysis | ● active (amended) |
 | R2-ENGINE-3047 | static analysis | ● active (amended) |
 | R2-ENGINE-3048 | static analysis | ● active |
 | R2-ENGINE-3049 | static analysis | ● active |
@@ -4169,7 +4169,7 @@ Claims labelled: 6306. Observation: 143. Static analysis: 5401. Mixed: 762.
 | R2-ENGINE-3051 | static analysis | ● active (amended) |
 | R2-ENGINE-3053 | static analysis | ● active (amended) |
 | R2-ENGINE-3054 | static analysis | ● active (amended) |
-| R2-ENGINE-3200 | static analysis | ● active |
+| R2-ENGINE-3200 | static analysis | ● active (amended) |
 | R2-ENGINE-3201 | static analysis | ● active |
 | R2-ENGINE-3202 | static analysis | ● active (amended) |
 | R2-ENGINE-3203 | static analysis | ● active (amended) |
@@ -4218,7 +4218,7 @@ Claims labelled: 6306. Observation: 143. Static analysis: 5401. Mixed: 762.
 | R2-ENGINE-3242 | static analysis | ● active |
 | R2-ENGINE-3243 | static analysis | ● active |
 | R2-ENGINE-3244 | static analysis | ● active |
-| R2-ENGINE-3245 | static analysis | ● active |
+| R2-ENGINE-3245 | static analysis | ● active (amended) |
 | R2-ENGINE-3246 | static analysis | ● active |
 | R2-ENGINE-3247 | static analysis | ● active (amended) |
 | R2-ENGINE-3270 | static analysis | ● active |
@@ -4226,13 +4226,23 @@ Claims labelled: 6306. Observation: 143. Static analysis: 5401. Mixed: 762.
 | R2-ENGINE-3272 | static analysis | ● active |
 | R2-ENGINE-3273 | static analysis | ● active |
 | R2-ENGINE-3274 | static analysis | ● active (amended) |
-| R2-ENGINE-3275 | static analysis | ● active |
+| R2-ENGINE-3275 | static analysis | ● active (amended) |
 | R2-ENGINE-3276 | static analysis | ● active (amended) |
 | R2-ENGINE-3277 | static analysis | ● active (amended) |
-| R2-ENGINE-3278 | static analysis | ● active |
-| R2-ENGINE-3279 | static analysis | ● active |
-| R2-ENGINE-3280 | static analysis | ● active |
-| R2-ENGINE-3281 | static analysis | ● active |
+| R2-ENGINE-3278 | static analysis | ● active (amended) |
+| R2-ENGINE-3279 | static analysis | ● active (amended) |
+| R2-ENGINE-3280 | static analysis | ● active (amended) |
+| R2-ENGINE-3281 | static analysis | ● active (amended) |
+| R2-ENGINE-3370 | static analysis | ● active |
+| R2-ENGINE-3371 | mixed | ● active |
+| R2-ENGINE-3372 | static analysis | ● active |
+| R2-ENGINE-3373 | static analysis | ● active |
+| R2-ENGINE-3374 | static analysis | ● active (amended) |
+| R2-ENGINE-3375 | static analysis | ● active |
+| R2-ENGINE-3376 | static analysis | ● active |
+| R2-ENGINE-3377 | static analysis | ● active |
+| R2-ENGINE-3378 | static analysis | ● active |
+| R2-ENGINE-3379 | static analysis | ● active |
 | R2-ENGINE-3470 | static analysis | ● active |
 | R2-ENGINE-3471 | static analysis | ● active |
 | R2-ENGINE-3472 | static analysis | ● active |
