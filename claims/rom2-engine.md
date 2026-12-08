@@ -53472,6 +53472,225 @@ gate 1's column-5 read is run on ordinary casts (10 of 10 reach it 2 to 3 ms aft
 
 **Evidence.** [EXP-2269](../experiments/EXP-2269-rom2-runs-items-2/EXP-2269.md) question C15, launch L9.
 
+## ROM2 runs on the questions still open, items 3 (EXP-2272)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-3490 | ROM2 EN run: an element's ID byte poked 21 to 3 was cast 25 times at the caster, as ID 21 was, and attached an Effect object whose word +0xc is 3; poked 16 to 21 it was cast at hostiles; no strike row followed the ID-3 poke. | High / Medium | ● active | [EXP-2272](../experiments/EXP-2272-rom2-runs-items-3/EXP-2272.md) |
+| R2-ENGINE-3491 | ROM2 EN: L2.15402 reads a dword through the record L2.05912 gives for the cast's ID, L2.13578 a dword of the element's row; the probe logged the dword at ecx (3, 10); the process ended at L2.15410 on the first cast after an ID poke to 40. | High / Medium | ● active | [EXP-2272](../experiments/EXP-2272-rom2-runs-items-3/EXP-2272.md) |
+| R2-ENGINE-3492 | ROM2 EN run: at speed word 15 a one-cell west step changed the hero's cell byte between step counter 9 and 10 of 19; with the Agility poked to 1, a click left +0xaa 256 and +0xac 1 for 56 s in all 58 logged rows, cell unchanged. | High / Medium | ● active | [EXP-2272](../experiments/EXP-2272-rom2-runs-items-3/EXP-2272.md) |
+| R2-ENGINE-3493 | ROM2 EN run: a skeleton's health poked to 0 ran no death in the 10.0 s before a cast reached it; it died at -20 0.93 s after; no `gatk` or `set3` row was logged after attack clicks (notes only). | High / Medium / Unknown | ● active | [EXP-2272](../experiments/EXP-2272-rom2-runs-items-3/EXP-2272.md) |
+| R2-ENGINE-3494 | ROM2 EN run: a bag scroll poked to a teach first Effect (tag 42), dropped on the mage's portrait, ran no iuse or tear row (notes: probe install); no book seen on the Druid shop's shelf (notes); 13 teach-tag objects unexplained. | High / Medium / Unknown | ● active | [EXP-2272](../experiments/EXP-2272-rom2-runs-items-3/EXP-2272.md) |
+
+### R2-ENGINE-3490
+
+EN original, launches L1 and L3 of EXP-2272 (window mode through the cnc-ddraw wrapper, run root of EXP-2149). Input:
+the owner's original-written `game0006.sav` (G-particle), byte-equal to its manifest entry, copied into the run root as
+`game9006.sav`. Setup by pokes (old and new values in `runs-l1-pokes.tsv`, `runs-l3-pokes.tsv`): L1, the hero's
+element 0x02f6c980 ID byte `+8` 21 to 3 at 11:22:29.403; L3, the element 0x02cbc380 ID byte 16 to 21 at 11:53:11.970
+(its cost word `+0xc` was poked 3 to 1000 before). L1 also held the autocast preference poke (`+0x20` 25 to 0 at
+11:23:36.044, after the last ID-3 cast) and the hero's Agility pokes (`runs-l1-pokes.tsv`). Reads: logging probes at the cast branch `L2.10740` (`br1`), the
+target sender `L2.02153` (`snd1`), the point sender `L2.02154` (`snd2`), `L2.05329` (`s1`), `L2.15402` (`f1`), the
+attach `L2.00481` (`att`) and the strike `L2.05142` (`strike`). Derived tables: `runs-l1-probes.tsv`,
+`runs-l3-probes.tsv`.
+
+1. **ID 3 (L1).** From 11:22:34.246 to 11:23:34.070 `br1` logged 25 casts of the element with ID 3 and cost 10. Each
+   went to `snd1` with the caster 0x04497c10 as first and third argument, none to `snd2`; the 8 casts of ID 21 before
+   the poke went to `snd1` with the same two arguments. After the poke `s1` logged 25 hits with second argument 3 and
+   `f1` 25 hits with ecx 0x02f3d180 (ID 27's casts: 0x02f3e100), and `att` 25 hits with first argument the hero and
+   an object whose word `+0xc` is 3 (ID 27's: 27; ID 21's 8 casts before the poke: 21). No `strike` row after the poke.
+2. **ID 21 from an ID-16 element (L3).** After the poke `br1` logged 8 casts with ID 21; the `snd1` rows between
+   11:53:52 and 11:54:04 have third argument the skeletons 0x03f42558 (2), 0x03f42780 (3) and 0x03f5e3a8 (3).
+
+So an element holding ID 3 is cast on the target its own row picks and attaches an Effect object whose ID word is 3;
+an element of ID 16 holding ID 21 is cast at hostiles, as ID 16 is (both after an ID byte poke). The ID byte reaches
+`L2.05329` and the Effect, and the target form follows the element's row, not the ID byte.
+
+**Confidence.** High for the rows, counts and values (two launches, 25 and 8 casts). Medium for: what an Effect with
+ID word 3 does to its holder (its fields and the holder's fields are not read; no `strike` row followed the ID-3 poke).
+The target form follows the element's row, as R2-ENGINE-3245 item 3 reads for `L2.15201` (slot 4 of the object at row
++ 8); the two runs agree with that read.
+
+**Unknown.** The effect of Effect 3 on the holder.
+
+**Amends.** R2-ENGINE-3374: its Medium "what ID 3 shows" narrows to an Effect object of ID word 3 attached to the
+target the element's row picks. R2-ENGINE-3245: its item 3 (the target form by the row) is agreed by two runs with a
+poked ID byte; no sentence of it is narrowed.
+
+**Builds on.** R2-ENGINE-986, R2-ENGINE-1164, R2-ENGINE-2807, R2-ENGINE-3245, R2-ENGINE-3372, R2-ENGINE-3374,
+R2-ENGINE-3379.
+
+**Evidence.** [EXP-2272](../experiments/EXP-2272-rom2-runs-items-3/EXP-2272.md) question E1, launches L1 and L3.
+
+### R2-ENGINE-3491
+
+EN `allods2.exe`. Listings: `experiments/EXP-2272-rom2-runs-items-3/evidence/native/01-e1-en/code-L2.05329.txt`
+(`L2.05329` to its return) and `code-L2.02667.txt`; `experiments/EXP-2126-rom2-necro-load/out/code-en/listings/en-L2.03854-cast.txt`
+(the cast body around `L2.13578`). Run: launch L3 of EXP-2272 (input as R2-ENGINE-3490), probe `L2.15402` (`f1b`: eax,
+ecx, edx and the dword at ecx) and the element 0x02cbc380 ID byte poked 21 to 40 at 11:54:26.538. Derived table:
+`runs-l3-probes.tsv`; launch receipt `evidence/launches.tsv`.
+
+1. **`L2.15402`.** The sequence is `push 2`, `push [ebp + 0xc]`, `mov ecx, L2.05912`, `call L2.12573`, `mov ecx, eax`,
+   `add ecx, 8`, `call L2.02667`, then `mov ecx, dword ptr [eax]` at `L2.15402` (`L2.15411`..`L2.15402`). The dword
+   read is the one `L2.02667` returns the address of, in the object `L2.12573` returns for the table at L2.05912 and the
+   routine's second stack argument. The read at `L2.15402` follows `call L2.01136` returning nonzero
+   (`L2.15412`..`L2.15413`; `L2.01136` is read in R2-ENGINE-900).
+2. **`L2.13578`.** The sequence is `push 5`, `mov ecx, [ebp - 0x2c]`, `mov ecx, [ecx + 4]`, `add ecx, 8`,
+   `call L2.02667`, then `cmp dword ptr [eax], 2` at `L2.13578` (`L2.15414`..`L2.13578`): a dword reached through the
+   cast element's `+4` object. R2-ENGINE-2807 reads `L2.13578` as the column-5 compare of gate 1 and R2-ENGINE-3245
+   places the row read at `L2.15237`; this card adds the logged values (`v` = 2 for ID 16 in L1) and no new instruction
+   read (R2-ENGINE-2807 is not narrowed).
+3. **Values in play (L3).** `f1b` logged 4 rows before the ID-40 poke: ecx 0x02c8e100 with the dword at ecx 3 (2 rows)
+   and ecx 0x02c8dc90 with 10 (2 rows); eax was ecx + 8 and edx 2 in each. Both ecx values lie 0x2b0000 below the
+   values L1 logged for IDs 27 (0x02f3e100) and 21 (0x02f3dc90). `f1b` logs the dword at ecx; the instruction at
+   `L2.15402` reads `[eax]` with eax = ecx + 8; the dword it reads was not logged.
+4. **ID 40 (L3).** After the ID byte was poked 21 to 40, `br1` logged the cast with ID 40 at 11:55:07.967 and `snd1`
+   sent it at the skeleton 0x03f44160; 0.47 s later the process took an access violation at `L2.15410` (first and
+   second chance; `live3.log`, not committed; Medium) and ended with exit code 0xc0000005 (`launches.tsv`). No `f1b`
+   row came after the poke.
+
+So `L2.15402` reads a dword through a record that the table at L2.05912 gives for the routine's second argument, which
+the casts carry as their ID (L1: `s1` second argument = ID); `L2.13578` compares a dword reached from the element's
+`+4` object with 2. After the ID byte was poked to 40 the process ended at `L2.15410`, a third address, before
+`L2.15402`.
+
+**Confidence.** High for the listed instructions, the logged rows and the end address in `launches.tsv`. The operand
+read at `L2.15402` stands in no row (`f1b` logged the dword at ecx). Medium for: what `L2.12573` and
+`L2.02667` return (`L2.02667` was read in pass 1, `L2.12573` was not); that the record is the cast ID's (from `s1`'s
+second argument equal to the ID in L1); the L3 values 3 and 10 as those of IDs 27 and 21 (linked by the matching
+offset 0x2b0000 from L1's per-ID ecx values); the routine around `L2.15410` (registry entry `L2.05328`, offset `+0x53`; not
+read in this experiment) and its operand.
+
+**Unknown.** The operand that faults at `L2.15410` and why three ID-40 casts faulted at three addresses (`L2.13578`,
+`L2.15402`, `L2.15410`).
+
+**Amends.** R2-ENGINE-3379: its Unknown "which operand faults" narrows: `L2.15402` dereferences the slot address the
+record of the cast ID gives, `L2.13578` a dword through the element's `+4`; a cast after an ID byte poke to 40 can also
+end at `L2.15410`.
+
+**Builds on.** R2-ENGINE-900, R2-ENGINE-2807, R2-ENGINE-3054, R2-ENGINE-3245, R2-ENGINE-3374, R2-ENGINE-3379,
+R2-ENGINE-3490.
+
+**Evidence.** [EXP-2272](../experiments/EXP-2272-rom2-runs-items-3/EXP-2272.md) question E1, pass 1, launch L3.
+
+### R2-ENGINE-3492
+
+EN original, launch L1 of EXP-2272 (input as R2-ENGINE-3490). Setup by pokes (`runs-l1-pokes.tsv`): the hero
+0x04497c10's Agility `+0x86` 15 to 1 at 11:23:36 and back to 15 at 11:24:04, again 1 at 11:24:13 and 15 at 11:24:46.
+Read: a probe at the actor step `L2.00263` for the hero only (`hstep`): the position object's bytes `[+0x10] + 0` and
+`+ 1`, the speed word `+0x8c`, the walk record `[+0x1c0]` byte `+9` and words `+0xaa`, `+0xac`. Derived table:
+`runs-l1-steps.tsv` (runs of identical consecutive rows).
+
+1. **Speed word 15.** One cell west from (36,28): `+0xaa` 19, `+0xac` 1 to 18 on 18 consecutive steps about 31 ms apart
+   (11:23:38.081 to .616); the x byte read 36 up to `+0xac` 9 and 35 from `+0xac` 10; then `+0xaa` and `+0xac` 0.
+2. **Speed word 1.** The speed word read 1 from 11:23:46 (it stayed 1 after Agility 15 was restored). One cell west
+   from (35,28): from 11:24:13.366 to the last row at 11:25:09.342 (hits 1184 to 2968) `+0xaa` read 256 and `+0xac` 1
+   in all 58 logged rows (about one per 33 hits), byte `+9` counted 1 to 17 in steps of about 33 actor steps and
+   restarted, and the cell bytes stayed (35,28).
+
+So at speed word 15 the hero's cell byte changes once, in the middle of the 19-step segment; the change at counter 10
+of 19 is where the advance of R2-ENGINE-1213 and R2-ENGINE-1760 puts the crossing. With the Agility poked to 1
+(speed word 1), a west click left `+0xaa` 256 and `+0xac` 1 for 56 s in all 58 logged rows and the cell unchanged.
+These rows have the zero-vector signature that R2-ENGINE-3106 reads and R2-ENGINE-3275 and R2-ENGINE-3377 item 3
+observed; the heading of the click and the vector are not logged. R2-ENGINE-3377 item 2 got a west step at speed 1 with
+vector (-1, 0) that ran to 255; the two runs disagree unless the heading here was diagonal.
+
+**Confidence.** High for the rows (one hero, one launch). Medium for: that the cell changes at the segment's middle for
+other speeds and directions (one west step read); the field names (`+0xaa` total, `+0xac` counter) from the reads, not
+from the code; that `[+0x10]` + 0 and + 1 are the cell (registry entries `L2.00488` and `L2.00489`; the one change 36
+to 35 supports it; R2-ENGINE-3377 found `+0x10` itself unchanged); that the click was a west click.
+
+**Unknown.** The cell over a full 255-step segment at speed 1 (the segment did not advance); the route-list nodes of a
+saved file against memory; a hero with Body 3 and a Body -5 potion.
+
+**Amends.** R2-ENGINE-3377: its open cell is read for speed word 15 (the change at the segment's middle); the stalled
+rows after the Agility poke to 1 are a zero-vector record, not a rule of speed word 1.
+
+**Builds on.** R2-ENGINE-1213, R2-ENGINE-1760, R2-ENGINE-3106, R2-ENGINE-3275, R2-ENGINE-3377.
+
+**Evidence.** [EXP-2272](../experiments/EXP-2272-rom2-runs-items-3/EXP-2272.md) question E9, launch L1.
+
+### R2-ENGINE-3493
+
+EN original, launches L1 and L3 of EXP-2272 (input as R2-ENGINE-3490). Setup by pokes (`runs-l1-pokes.tsv`,
+`runs-l3-pokes.tsv`): L1, two skeletons' health `+0x94` -45 and -33 to 0 (both dead since 11:21:40); L3, the hero's
+mana `+0x9a` 76 to 0 at 11:52:07.653, the autocast preference `+0x20` 25 to 0, the hero's ID-16 element cost word 3 to 1000 and ID byte 16 to 21, the skeleton 0x03f42558
+health 20 to 0 at 11:53:52.854 in the command batch after a left click at its sprite (11:53:52.842). Reads: probes at
+the death routine `L2.01806` (`death`), the group attack `L2.05607` (`gatk`), the order-3 setter `L2.05582` (`set3`),
+the stand-down `L2.03312` (`stand`), the cast branch `L2.10740`. Derived tables: `runs-l1-probes.tsv`,
+`runs-l3-probes.tsv`.
+
+1. **Health 0.** The skeleton 0x03f42558 was first cast at 11:54:02.849, 10.0 s after its health was poked to 0
+   (11:53:52.854); no `death` row for it came in those 10.0 s; `death` ran at 11:54:03.778 with health -20 (return
+   L2.15289), 0.93 s after the first cast at it. All 11 `death` rows of L3 read a health of -10 or below; they repeat
+   R2-ENGINE-3202 and are not a new threshold (R2-ENGINE-3202 is not narrowed).
+2. **Clicks.** L3 logged no `gatk` and no `set3` row from the probes' installation at 11:49:15 to the end at 11:55:08
+   (5 `stand` rows, each with the hero as argument). L1's two clicks on corpses each gave one `stand` row and no `gatk`
+   or `set3` row. The install time, the click times and the clicks stand in `live1.log`, `live3.log` and captures (notes
+   only; no committed `gatk` or `set3` count or probe row).
+3. **Cost 1000.** The hero's 17 casts of this element at cost 3 (rows 1 to 5 and 9 to 20) read mana 76 at the branch
+   each, before the cost poke; the 18 casts at cost 1000 (9 with ID 16, 8 with ID 21, 1 with ID 40) read 76 or 77.
+   R2-ENGINE-3372 reads casts of a caster with `+0x68` nonzero that paid nothing. The cost word of this element did not
+   reach a charge in this run, so the run does not test a cost above the mana.
+
+So a health word poked to 0 ran no death in the 10.0 s before a cast reached it, and the first death came at a negative
+health; a left click at a skeleton's sprite with the hero selected logged no attack order through the two routines
+probed (notes only).
+
+**Confidence.** High for the `stand` rows and the absence of `death` rows; Medium for the absence of `gatk` and `set3`
+rows (the install of those probes, the click times and the clicks stand in `live1.log`, `live3.log` and captures, not in
+a table). Medium for: that 0 never runs death (one unit, 10.0 s before a cast reached it); that the click reached the
+skeleton (the sprite position was read from a capture; no order routine logged it).
+
+**Unknown.** The question's case: an attack order whose target dies in the same world pass before the order arrives
+(no order to a live target was logged in either launch).
+
+**Amends.** R2-ENGINE-3206: the killed-before case stays Unknown; a health word poked to 0 ran no death before a cast reached the unit.
+
+**Builds on.** R2-ENGINE-776, R2-ENGINE-3038, R2-ENGINE-3108, R2-ENGINE-3202, R2-ENGINE-3205, R2-ENGINE-3206,
+R2-ENGINE-3372.
+
+**Evidence.** [EXP-2272](../experiments/EXP-2272-rom2-runs-items-3/EXP-2272.md) question E3, launches L1 and L3.
+
+### R2-ENGINE-3494
+
+EN original, launches L2 and L4 of EXP-2272. L2 input: the owner's original-written `game0030.sav` (Druids' town),
+byte-equal to its manifest entry, as `game9030.sav`. L4 input: the original's own `game9999.sav` written at L2's
+mission entry (The Hermit), kept in the notes and copied as `game9031.sav`. Setup by pokes (`runs-l4-pokes.tsv`): the
+bag scroll 0x02e1d430's first Effect tag `+0x3c` 41 to 42 and value `+0x40` 26 to 1 at 11:58:02.918. Reads: probes at
+item use `L2.06444` (`iuse`) and slot `+4` `L2.15077` (`tear`); scans of the usable-item vtable L2.04818 and the
+element vtable L2.05357. Derived tables: `runs-l2-probes.tsv`, `runs-l4-probes.tsv`, `runs-l4-pokes.tsv`.
+
+1. **Shop (L2).** The Druid shop's magic shelf, scrolled through, showed potions and scrolls (notes: `live2.log`,
+   captures; no committed row); the one rod-shaped item bought was a scroll with first Effect tag 41 (notes: `live2.log`;
+   no committed row). The scan of L2.04818 found 13 objects with first Effect tag 42 and holder word 0 (notes:
+   `live2.log`, watch file; no committed row).
+2. **Drop (L4).** Three paced drags of the poked scroll toward the red mage's portrait (notes: `live4.log`, captures; no
+   committed row): the third lifted it and released it over the portrait (notes: no committed row); the scroll went back
+   to the bag (notes: no committed row). `runs-l4-probes.tsv` holds no `iuse` and no `tear` row (the install of `iuse`
+   and `tear` is in notes: `live4.log`; no committed row); the scans after the drops (in the launch's watch file, not
+   committed) read the scroll with tag 42 value 1 and the element census unchanged, 77 objects, 2 of ID 1 (notes: no
+   committed row).
+
+So the original ran no item use for a scroll object whose first Effect was poked to tag 42 when it was dropped on the
+mage's portrait; no book was seen on the shelf read.
+
+**Confidence.** High for the poke rows. Medium for everything else in items 1 and 2, which stand in notes only. Medium
+also for: that the client refuses the drop by the item's kind (the client test is not read; one item, one portrait
+region, the face); the shelf read (one shop, one visit).
+
+**Unknown.** The question: what a mage who knows a spell and a fighter get from reading its book (no book reached
+item use in this experiment). What the 13 teach-tag objects are, and whether the shop's stock holds a book.
+
+**Amends.** R2-ENGINE-3112: its run stays open; a scroll object whose first Effect was poked to tag 42 was not used by
+one portrait drop; the item stayed a scroll object. R2-ENGINE-3376 records a potion stack dragged onto a portrait that
+reached item use in play at the same address; here the poked scroll did not, with the item class and the Effect changed
+together.
+
+**Builds on.** R2-ENGINE-2260, R2-ENGINE-3050, R2-ENGINE-3112, R2-ENGINE-3376.
+
+**Evidence.** [EXP-2272](../experiments/EXP-2272-rom2-runs-items-3/EXP-2272.md) question E6, launches L2 and L4.
+
 ## ROM2 oracle calls of single routines (EXP-2271)
 
 | ID | Claim | Confidence | Status | Evidence |
