@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6295. Observation: 143. Static analysis: 5390. Mixed: 762.
+Claims labelled: 6306. Observation: 143. Static analysis: 5401. Mixed: 762.
 
 ## Ledger ai
 
@@ -4225,14 +4225,25 @@ Claims labelled: 6295. Observation: 143. Static analysis: 5390. Mixed: 762.
 | R2-ENGINE-3271 | static analysis | ● active |
 | R2-ENGINE-3272 | static analysis | ● active |
 | R2-ENGINE-3273 | static analysis | ● active |
-| R2-ENGINE-3274 | static analysis | ● active |
+| R2-ENGINE-3274 | static analysis | ● active (amended) |
 | R2-ENGINE-3275 | static analysis | ● active |
-| R2-ENGINE-3276 | static analysis | ● active |
-| R2-ENGINE-3277 | static analysis | ● active |
+| R2-ENGINE-3276 | static analysis | ● active (amended) |
+| R2-ENGINE-3277 | static analysis | ● active (amended) |
 | R2-ENGINE-3278 | static analysis | ● active |
 | R2-ENGINE-3279 | static analysis | ● active |
 | R2-ENGINE-3280 | static analysis | ● active |
 | R2-ENGINE-3281 | static analysis | ● active |
+| R2-ENGINE-3470 | static analysis | ● active |
+| R2-ENGINE-3471 | static analysis | ● active |
+| R2-ENGINE-3472 | static analysis | ● active |
+| R2-ENGINE-3473 | static analysis | ● active |
+| R2-ENGINE-3474 | static analysis | ● active |
+| R2-ENGINE-3475 | static analysis | ● active |
+| R2-ENGINE-3476 | static analysis | ● active |
+| R2-ENGINE-3477 | static analysis | ● active |
+| R2-ENGINE-3478 | static analysis | ● active |
+| R2-ENGINE-3479 | static analysis | ● active |
+| R2-ENGINE-3480 | static analysis | ● active |
 | R2-ENGINE-3100 | static analysis | ● active |
 | R2-ENGINE-3101 | static analysis | ● active |
 | R2-ENGINE-3102 | static analysis | ● active (amended) |

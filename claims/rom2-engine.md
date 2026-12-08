@@ -48226,6 +48226,8 @@ So a creature row of kind 2 with min m and max M (0 < m, M - m < 256), with magi
 
 **Amended.** R2-ENGINE-3037 narrows the Unknown on `L2.01042`: its EN body sends its string as a text line only when a state word is 3, releases it and returns, so the default arm adds the part uncut (its callees Medium). R2-ENGINE-3201 reads the draw `L2.00939` ((r x (s + 1)) >> 15, 0 for s = 0) and the text call `L2.06442` (builds a string, returns); no EN byte store at +0xbb is found. R2-ENGINE-3204 and R2-ENGINE-3201 narrow its Unknown on the health loss and on its unread callees: a run with poked attack bytes gives blows inside 246..492 for kind 2 (a water cut not excluded), and the draw `L2.00939` and `L2.06442` are read.
 
+**Amended.** R2-ENGINE-3475 calls the EN resolver in an oracle: kind bytes 1..5 cut the magic part by target words `+0xc4`, `+0xc6`, `+0xc8`, `+0xca`, `+0xcc`; kind byte 0 adds it uncut (callees substituted). R2-ENGINE-3474 gives the kind-1 cut's rounding: chop after adding 0.75.
+
 **Evidence.** [EXP-2257](../experiments/EXP-2257-rom2-combat-spells/EXP-2257.md) question Q9; the committed listings named above; `older-claims.tsv` rows L2.11905 and L2.13817.
 
 ### R2-ENGINE-2921
@@ -50853,6 +50855,8 @@ RU and EN `allods2.exe`. Committed listings read again: EXP-2060 `out/listings/r
 
 **Amended.** R2-ENGINE-3276 runs its **Unknown.** with the victim's `+0x96` poked to -5 on a living unit: a victim kind already in the attacker's list gave one level per hit on EN (six hits, two launches); whether an installed unit reaches the award with H at or below 0 stays open (item 6).
 
+**Amended.** R2-ENGINE-3477 calls the EN award over 3224 oracle cells at control word 0x027f: items 2 and 3 hold (H = 0 gives 0 in 124; H < 0 gives X <= 1 in 1240); reach stays open.
+
 **Evidence.** [EXP-2261](../experiments/EXP-2261-rom2-combat-items/EXP-2261.md) question Q25; `older-claims.tsv`.
 
 ### R2-ENGINE-3036
@@ -52486,10 +52490,10 @@ So, in this run, the inn visit left one unit of identity 23, with name word 23 a
 | R2-ENGINE-3271 | ROM2 EN run, two summons killed by the cap pass: health 20 and key 1 at entry; after the death stores -10000, key 0, state 0x10; at the next ageing entry health -10001, kind byte +0x13c 5. | High / Medium | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
 | R2-ENGINE-3272 | ROM2 EN: return L2.15194 follows the call of the stand-down L2.03312 at L2.15293 inside the refresh hook L2.06233 (entry to ret 4 read), so the stand-downs logged with that return ran through the hook. | High | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
 | R2-ENGINE-3273 | ROM2 EN run, a hostile with recovery byte +0x135 poked to 253: stored recovery fd..00 (draw 0..3, byte wrap); a stored 0 lasted 256 steps, strike to strike 268 steps, against 265..267 for fd..ff. | High / Medium | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
-| R2-ENGINE-3274 | ROM2 EN run, hostiles' attack bytes poked (spread 0), the hero's water word poked 0/12/19/50: kind 1 cut to round-half-up(b(100-w)/100) in 11 of 11 cells; kind 2 base 4 gave 4 at every water value. | High / Medium | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
+| R2-ENGINE-3274 | ROM2 EN run, hostiles' attack bytes poked (spread 0), the hero's water word poked 0/12/19/50: kind 1 cut to round-half-up(b(100-w)/100) in 11 of 11 cells; kind 2 base 4 gave 4 at every water value. | High / Medium | ● active (amended) | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
 | R2-ENGINE-3275 | ROM2 EN run, hero Agility poked to 1 (record speed 1), one cell diagonal: vector (0,0), the cell unchanged over 1388 logged steps (to the log ceiling) while +0x78 wrapped every 33 calls and +9 rose 2 to 17. | High / Medium | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
-| R2-ENGINE-3276 | ROM2 EN run and read, victim +0x96 poked to -5: X = -18..-37 pushed, Mind-scaled negative; the unsigned divide at L2.15294 makes it huge, the cap returns the level step; slot counter +673, +740, +814, level 20 to 23. | High / Medium | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
-| R2-ENGINE-3277 | ROM2 EN run, hero Mind poked to 10, control word 0x027f: three kill awards X = 12 gave X' = 6 at L2.15296 (53-bit result; extended precision would give 7). | High | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
+| R2-ENGINE-3276 | ROM2 EN run and read, victim +0x96 poked to -5: X = -18..-37 pushed, Mind-scaled negative; the unsigned divide at L2.15294 makes it huge, the cap returns the level step; slot counter +673, +740, +814, level 20 to 23. | High / Medium | ● active (amended) | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
+| R2-ENGINE-3277 | ROM2 EN run, hero Mind poked to 10, control word 0x027f: three kill awards X = 12 gave X' = 6 at L2.15296 (53-bit result; extended precision would give 7). | High | ● active (amended) | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
 | R2-ENGINE-3278 | ROM2 EN run: the start-up route probe read 0 once (binary route, text parser skipped); a cost word poked to -1 on two charged spells put mana one over the maximum in 75 casts; each next cast read the maximum. | High / Medium | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
 | R2-ENGINE-3279 | ROM2 EN run, a hero saved mid-step and loaded: the record at the first step after LOAD equals the values read at the save (not committed), both lists non-empty; the first walk call came at the step's end and requested a route. | High / Medium | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
 | R2-ENGINE-3280 | ROM2 EN run, hero +0x130 poked to 60000 with the menu open, saved and loaded: the first step showed the saved maxima 41/99; the first change seen, 0.53 s later (rows every 24th step), 47/114, the values the same total gave in play. | High / Medium | ● active | [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) |
@@ -52681,6 +52685,13 @@ play; kind 2 adds no water cut.
 
 **Builds on.** R2-ENGINE-3107, R2-ENGINE-3204.
 
+**Amended.** R2-ENGINE-3474 calls the EN resolver over 5184 kind-1 cells in an oracle: the cut is max(0, chop(x(100 -
+w)/100 + 0.75)); round-half-up fails in the 1089 cells with a nonnegative product whose fraction lies in [0.25, 0.5), which none of the
+11 run cells has. R2-ENGINE-3475: in the oracle kind byte 0 adds the kind-2 part uncut and kind bytes 1..5 cut it by
+five target words; this run did not record the kind byte, so only kind byte 2 is excluded for its uncut blows.
+R2-ENGINE-3476: kind 0 is cut by the target byte [`+0xce` + block byte `+0x10`] (R2-ENGINE-478; `+0x10` = 0 in the
+grid), not by the water word (oracle state).
+
 **Evidence.** [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) question A10, launch L2.
 
 ### R2-ENGINE-3275
@@ -52763,6 +52774,9 @@ victim; reach not censused). R2-ENGINE-2913 is cited: its Unknown for a negative
 
 **Builds on.** R2-ENGINE-2913, R2-ENGINE-3035, R2-ENGINE-3114, R2-ENGINE-3203.
 
+**Amended.** R2-ENGINE-3472 gives item 3's quotients in an oracle call of `L2.08676` (high word 1 inferred);
+R2-ENGINE-3479 runs the unsigned divide over 904 oracle cells (X' -40..100, high word 0..5, 100, 65535), 904 of 904.
+
 **Evidence.** [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) question A11, launches L2 and L3;
 passes 3 and 4.
 
@@ -52792,6 +52806,9 @@ force, 53-bit, is read in play: control word 0x027f in three of three hits (the 
 instrument prints it, 0x027f).
 
 **Builds on.** R2-ENGINE-3036, R2-ENGINE-3042, R2-ENGINE-3114, R2-ENGINE-3203.
+
+**Amended.** R2-ENGINE-3478 runs its Unknown in an oracle: at control word 0x027f the scale equals the 53-bit model in
+25064 of 25064 cells (Mind -10..1000, X -40..200), 113 of which differ from extended precision.
 
 **Evidence.** [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) question A6, launches L2 and L3.
 
@@ -52953,6 +52970,382 @@ record at `L2.07010` are record words (only the first is matched by the found ar
 **Builds on.** R2-ENGINE-1228, R2-ENGINE-1229, R2-ENGINE-3093, R2-ENGINE-3247.
 
 **Evidence.** [EXP-2267](../experiments/EXP-2267-rom2-runs-items-save/EXP-2267.md) question A24, launch L4.
+
+## ROM2 oracle calls of single routines (EXP-2271)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-3470 | ROM2 EN oracle: allods2.exe created suspended under the debug API and held at the 32-bit loader breakpoint; routines run on a redirected, single-stepped thread; the tool writes no image byte; 6 starts, 55,475 calls, no window. | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
+| R2-ENGINE-3471 | ROM2 EN award L2.05328 called in the oracle on the (V, D, H) of 174 recorded hits (41 inputs, EXP-2265 and EXP-2267 runs): the pushed X equals the recorded X in 174 of 174, H = 0 and H = -5 included. | High | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
+| R2-ENGINE-3472 | ROM2 EN accrual L2.08676 in the oracle on recorded inputs: the Mind scale equals the recorded X' in 235 of 235 hits (16 inputs); the unsigned divide gives the 6 recorded quotients with entry high words 1..3 inferred. | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
+| R2-ENGINE-3473 | ROM2 EN resolver L2.04116 in the oracle on recorded attack bytes and water: kind 1 equals the run in 147 of 147 blows (11 cells), kind-2 base 4 in 146 of 146 (text callees substituted); six spread-10 blows lie in 9..18. | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
+| R2-ENGINE-3474 | ROM2 EN kind-1 cut in the oracle (L2.04116, 5184 cells, base 0..255, water -50..200): max(0, chop(x(100 - w)/100 + 0.75)), R2-ENGINE-478's RU form; round-half-up differs in 1089 cells (product >= 0, fraction in [0.25, 0.5)). | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
+| R2-ENGINE-3475 | ROM2 EN resolver magic part in the oracle: block kind byte 1..5 cuts it by target word +0xc4, +0xc6, +0xc8, +0xca, +0xcc with the kind-1 formula (315 of 315); kind byte 0 adds it uncut (75 of 75, callees substituted). | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
+| R2-ENGINE-3476 | ROM2 EN resolver first pair in the oracle (72 cells; attack value, defence, block byte +0x10 zero): roll -100 or 0 gives 0; roll 100 gives e cut by target byte +0xce t as chop(e(100 - t)/100 + 0.75) (R2-ENGINE-478); water changes nothing. | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
+| R2-ENGINE-3477 | ROM2 EN award L2.05328 in the oracle, 3224 cells (V 1..2010, D 0..30, H -10..1000), control word 0x027f: X = chop(V x 0.5 x D / H + 1) at 53 bits in all; H = 0 gives 0; H < 0 gives X <= 1 (min -30149). | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
+| R2-ENGINE-3478 | ROM2 EN Mind scale L2.08676 in the oracle: at control word 0x027f 25064 of 25064 cells (Mind -10..1000, X -40..200) equal the 53-bit model, 113 of them unlike extended; at 0x037f 20301 of 20301 equal extended. | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
+| R2-ENGINE-3479 | ROM2 EN accrual divide in the oracle, 904 cells (X -32..80 at Mind 30, entry high word h 0..5, 100, 65535): quotient = ((10 X') mod 2^32) div (h + 10), unsigned, in 904 of 904. | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
+| R2-ENGINE-3480 | ROM2 EN oracle population, 34 routines in zero state: 22 return, 4 leave the image at a KERNEL32 call, 8 fault; with zeroed objects 2 more return and 3 fault on the null global L2.00805 (cap L2.12321 among them). | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
+
+### R2-ENGINE-3470
+
+EN `allods2.exe` from the run root of the brief (file digest in `evidence/native/01-calls-en/input.tsv`); instrument
+`tools/origcall` (method and limits in its README). Six process starts; receipts reduced by `evidence/oracle.py` to
+`evidence/derived/receipts.tsv`, `ends.tsv` and `smoke.tsv`.
+
+1. **Method.** The process is created with `DEBUG_ONLY_THIS_PROCESS | CREATE_SUSPENDED`, its thread resumed once, and
+   debug events are handled until the 32-bit loader breakpoint (exception `0x4000001f`) on the main thread. That thread
+   is never continued toward the entry point `L2.06025`. Per call the tool writes fake objects and arguments into one
+   allocated read-write region and restores the TEB's exception-list word, sets EIP, ESP, ECX and the x87 control word through the WOW64 context, puts the return
+   address and every fake vtable slot into a no-access trap page, and single-steps every instruction with the trap
+   flag. A call ends at the trap page (return or slot), at a planned stop address, at the first instruction outside the
+   image (the import named from the call site), at a fault (address and access recorded) or at a step limit. The
+   tool writes no breakpoint instruction and no other byte into any image section. Stores of the called routines into
+   `.data` or other writable image memory are not prevented or recorded; every section equals the file at the stop,
+   and only the code section is compared after the last call.
+2. **Ends.** 6 starts, 55,475 calls, 3,418,969 instructions stepped, 186.7 s from the loader stop to the end in total.
+   Every start ended with the image's code section equal to the file after the last call (6 of 6), no top-level
+   window of the child at any check, and the child's end confirmed; the preserved installs check was unchanged after
+   each start (receipt in the notes, not committed).
+3. **State at the stop.** The same 43 module names in all six starts: the image, ntdll (two entries, 64-bit and
+   32-bit), five WOW64 modules and 36 DLLs, among them ddraw, dsound, winmm, wsock32, ws2_32, wininet, smackw32 and
+   user32. The module records number 44 to 47 because combase, cfgmgr32, user32, comctl32 or rpcrt4 have two entries
+   in some starts (cause not recorded). 4 threads. The 32-bit TEB holds an exception list and a 12,288-byte stack
+   span (receipt in the notes, not committed). 490 of 490 import slots resolved. `.text`, `.rdata`, `.data` and `.rsrc` equal the file (1,873,168,
+   139,456, 91,136 and 11,088 bytes); `.idata` differs in 1954 bytes, all inside the import address table. The
+   600 bytes at `L2.15391`, past the file's data, are 0, and the pointers `L2.00805` and `L2.01066` are 0 (start 1; the other starts did not name them). x87
+   control word 0x027f, status word 0, MXCSR 0x1f80; each call sets the control word its plan names (0x027f unless a
+   claim says otherwise).
+4. **Doubles at the stop (start 1).** `L2.01125` 0.5, `L2.08473` 1.0, `L2.15105` 30.0, `L2.15107` 0.25, `L2.13945` 100.0,
+   `L2.15392` 0.75.
+5. **Smoke calls.** The Mind scale at Mind 10, X = 12 gave 6 at control word 0x027f and 7 at 0x037f; the award with
+   H = 0 gave X = 0 with status word 0x0005 (invalid and zero-divide flags; receipt in the notes, not committed); the draw `L2.00939` with the generator
+   `L2.00729` substituted by 16383 and spread 10 returned 5; with the generator not substituted the call left the image
+   at `GetLastError` (the C library's per-thread data).
+
+So the oracle runs the bodies of EN routines on chosen inputs in a process whose entry point never ran: `.data` holds
+its file values at the stop, and a call also sees any store of an earlier call in the same process; all 91,136 raw
+bytes of `.data` equal the file in 6 of 6 starts, and the two pointers and the 600 bytes read past the raw data are 0.
+A value it gives is the routine's value on that input in
+that state; it equals play only for a routine whose recorded hits agree (R2-ENGINE-3471, R2-ENGINE-3472,
+R2-ENGINE-3473).
+
+**Confidence.** High for the method's checks as recorded per start (code digest, windows, ends) and for the state
+values listed. Medium for what the DLLs hold at the stop: whether their initialisers had run is not recorded, and
+the doubled module records are not explained.
+
+**Unknown.** Calling a routine that needs the C library's per-thread data, the heap or a global set by start-up code
+(R2-ENGINE-3480): it needs a substitution or a written global, which this method does not use.
+
+**Builds on.** R2-ENGINE-2913, R2-ENGINE-2965, R2-ENGINE-3036, R2-ENGINE-3114, R2-ENGINE-3203.
+
+**Evidence.** [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) question O1; `evidence/calls/01-smoke.json`.
+
+### R2-ENGINE-3471
+
+EN `allods2.exe`, oracle of R2-ENGINE-3470, plan `evidence/calls/02-validate.json`. Routine: the award `L2.05328`
+with ECX a hero object whose vtable slot `+0x64` lies in the trap page and arguments (victim, D, 0); the victim object
+holds V at `+0x1c`, H at word `+0x96` and at `+0x14` a pointer to an object with dword `+0x2c` = 1. The call ends
+when the routine calls slot `+0x64`; X is the argument it pushed. Inputs: every award hit with V, D, H and X in the
+committed derived tables of EXP-2265 (`l1-combat.tsv`, `l2-combat.tsv`: 39 hits) and EXP-2267 (`runs-l2-probes.tsv`,
+`runs-l3-probes.tsv`: 135 hits). Table `evidence/derived/o2-award.tsv`.
+
+1. **Agreement.** 174 of 174 hits; 41 distinct (V, D, H) were called.
+2. **Edge rows.** The EXP-2265 hit with H = 0 (V 2010, D 13): recorded 0, oracle 0. The six EXP-2267 hits with H = -5:
+   recorded and oracle -18, -23, -27, -30, -30, -37.
+
+So on these inputs the award's body in the oracle state gives the X play pushed; the oracle values of this routine off
+the run points (R2-ENGINE-3477) rest on this agreement.
+
+**Confidence.** High: one routine, 174 recorded hits, no row differs.
+
+**Unknown.** The award's steps after the slot call are not run here.
+
+**Builds on.** R2-ENGINE-2913, R2-ENGINE-3035, R2-ENGINE-3203, R2-ENGINE-3276, R2-ENGINE-3470.
+
+**Evidence.** [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) question O2.
+
+### R2-ENGINE-3472
+
+EN `allods2.exe`, oracle of R2-ENGINE-3470, plan `evidence/calls/02-validate.json`. Routine: the accrual `L2.08676`
+with ECX a hero object (word `+0xe` = 0x21, the value that passes the routine's first test in the pass-01 listing; Mind
+word `+0x88` = M) and arguments (X, 0, 0), stopped at `L2.15296`; X' is read at `[ebp+8]`. For the divide, arguments
+(X, source, 0) with the source's word `+0x14c` = 7 and the hero's array (`+0x1ac` pointer, `+0x1b0` count 1) holding one
+entry of low word 7 and high word h, stopped at `L2.15320`; the quotient is EAX. Control word 0x027f. Tables
+`evidence/derived/o2-mind.tsv`, `o2-divide.tsv`.
+
+1. **Mind scale.** Every Mind-scale hit of EXP-2267 `runs-l2-probes.tsv` and `runs-l3-probes.tsv` (Mind 43 and 10,
+   control word 0x027f in each): 235 of 235 agree, 16 distinct (X, Mind).
+2. **Divide.** The quotients of R2-ENGINE-3276 item 3 (390451556, 390451556, 390451553) and R2-ENGINE-3277 item 3
+   (5, 5, 4): 6 of 6 agree with h 1, 1, 1, 1, 2, 3. The runs did not record h; these values were chosen as ones for
+   which the recorded quotient follows, so this agreement is a consistency check.
+
+**Confidence.** High for the Mind scale (235 hits). Medium for the divide: the entry's high word in play is inferred.
+
+**Unknown.** The array entry's high word in play (what it counts, R2-ENGINE-3276).
+
+**Builds on.** R2-ENGINE-3114, R2-ENGINE-3276, R2-ENGINE-3277, R2-ENGINE-3470.
+
+**Evidence.** [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) question O2.
+
+### R2-ENGINE-3473
+
+EN `allods2.exe`, oracle of R2-ENGINE-3470, plan `evidence/calls/02-validate.json`. Routine: the hit resolver
+`L2.04116` with ECX a target object (water word `+0xc6` = w) and arguments (block, 0); block bytes `+0x11`/`+0x12`
+kind-1 base and spread, `+0x13`/`+0x14`/`+0x15` magic base, spread and kind byte. The generator `L2.00729` is
+substituted (EAX set, return taken) with the value that makes the draw `L2.00939` return d; for kind 2 the text
+callees `L2.06442` (EAX 0, argument popped) and `L2.01042` (EAX 0) are substituted too. The amount is EAX at the
+return. Tables `evidence/derived/o2-cut.tsv`, `o2-cut-spread.tsv`.
+
+1. **Kind 1.** R2-ENGINE-3274's 147 kind-1 blows (spread 0; bases 10, 5, 3, 1; water 0, 12, 19, 50; 11 cells):
+   147 of 147 agree.
+2. **Kind 2.** Its 146 blows of base 4 (water 0, 12, 19, 50; called with magic kind byte 0, the byte in play not recorded): 146 of 146 give 4.
+3. **Spread.** R2-ENGINE-3204's six kind-1 blows with base 10, spread 10 at water 12: the oracle gives 9..18 over
+   draws 0..10 and each recorded amount is one of them (6 of 6); the draw in play was not recorded.
+4. **Excluded.** Three blows from attackers whose bytes were not poked (recorded 0).
+
+So the resolver's kind-1 cut in the oracle state gives the amounts play gave.
+
+**Confidence.** High for kind 1 at spread 0 (147 blows, 11 cells). Medium for kind 2: the two text callees did not
+run (substituted by the read of R2-ENGINE-3107 and R2-ENGINE-3037 that the arm uses no value they return). Medium for
+the spread rows: membership only.
+
+**Unknown.** A recorded blow with spread above 0 and a known draw.
+
+**Builds on.** R2-ENGINE-478, R2-ENGINE-1149, R2-ENGINE-1152, R2-ENGINE-2212, R2-ENGINE-2920, R2-ENGINE-3037,
+R2-ENGINE-3107, R2-ENGINE-3204, R2-ENGINE-3274, R2-ENGINE-3470.
+
+**Evidence.** [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) question O2.
+
+### R2-ENGINE-3474
+
+EN `allods2.exe`, oracle of R2-ENGINE-3470, plan `evidence/calls/03-sweep-a.json`. Routine: the resolver `L2.04116`
+called as in R2-ENGINE-3473 with kind-1 bytes only. Grid G1: base b 0..40, 50, 64, 100, 127, 128, 200, 255 x water w
+-50, -10, -1, 0..100, 101, 120, 150, 200, spread 0, draw 0 (5184 calls, all returned). Grid G1s: spread s 1, 3, 10,
+255 at b 1, 5, 10 and w 0, 12, 19, 50 with the draw forced to 0, 1, s/2 and s (156 calls). Tables
+`evidence/derived/o3-cut-k1-grid.tsv`, `o3-cut-k1-spread.tsv`.
+
+1. **Formula.** With x = b + d, every amount equals x at w = 0, else max(0, chop(x(100 - w)/100 + c)), c the double
+   = 0.75 (the double `L2.15392` holds 0.75 at the stop, R2-ENGINE-3470; which constant the EN resolver loads is not
+   read in this experiment), each step rounded to 53 bits: 5184 of 5184 and 156 of 156. This is the form R2-ENGINE-478
+   reads in RU for the kind-1 pair (step 4) and R2-ENGINE-028 for the magic part; the oracle confirms it in EN.
+2. **Against round-half-up.** Max(0, round-half-up(x(100 - w)/100)) agrees in 4095 of 5184 and 143 of 156; without
+   the floor at 0, which R2-ENGINE-3274's formula does not have, round-half-up differs in 1233 G1 cells. The 1089
+   differing G1 cells are exactly those with x(100 - w) >= 0 whose fraction lies in [0.25, 0.5); 11 cells with that
+   fraction and a negative product (water 101 or 120) read 0 under both. Examples:
+   b 10, w 17 gives 9 (round-half-up 8); b 1 gives 1 at w 51..75; b 10 at w -50 gives 15; w above 100 gives 0 at
+   every base.
+3. **Run cells.** None of R2-ENGINE-3274's 11 cells has a fraction in [0.25, 0.5), so those cells do not separate the
+   two formulas.
+
+So in the oracle state the kind-1 cut adds 0.75 and chops, floored at 0; a negative water word raises the amount. Play
+agrees with this routine on the 147 recorded blows (R2-ENGINE-3473).
+
+**Confidence.** High for the oracle values over both grids. Medium for play off the recorded cells: the routine's
+values are run in the oracle state at control word 0x027f, the word read in play (R2-ENGINE-3203).
+
+**Unknown.** A run blow in a cell with fraction in [0.25, 0.5) (for example base 10, water 17: 9 against 8).
+
+**Amends.** R2-ENGINE-3274: its formula (Medium) round-half-up(b(100 - w)/100) is replaced; it fits the 11 run cells
+and fails in 1089 of 5184 oracle cells.
+
+**Amends.** R2-ENGINE-478: its Medium in EN for the constant values: the EN kind-1 and first-pair cuts in the oracle
+equal trunc(v(100 - a)/100 + 0.75) in every cell (R2-ENGINE-3474, R2-ENGINE-3476).
+
+**Builds on.** R2-ENGINE-028, R2-ENGINE-478, R2-ENGINE-2920, R2-ENGINE-3107, R2-ENGINE-3203, R2-ENGINE-3204,
+R2-ENGINE-3274, R2-ENGINE-3470, R2-ENGINE-3473.
+
+**Evidence.** [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) question O3, grids G1 and G1s.
+
+### R2-ENGINE-3475
+
+EN `allods2.exe`, oracle of R2-ENGINE-3470, plan `evidence/calls/03-sweep-a.json`. Routine: the resolver `L2.04116` as
+in R2-ENGINE-3473 with block magic base `+0x13` = b, spread `+0x14` = 0, kind byte `+0x15` = k and draw 0. Grid G2:
+k 1..5 x b 1, 4, 10, 50, 100, 246, 255 x w -10, 0, 12, 19, 25, 50, 75, 100, 150 with the five target words `+0xc4`,
+`+0xc6`, `+0xc8`, `+0xca`, `+0xcc` all set to w (315 calls). Grid G2w: one word at a time set to 50, b 100, k 1..5
+(25 calls). Grid G2b: k 0, b 1..20, 50, 100, 200, 246, 255 x w 0, 12, 50 on `+0xc6`, the two text callees
+substituted as in R2-ENGINE-3473 (75 calls). The kind byte's jump table at `L2.06400` was read in pass 01
+(`evidence/native/01-calls-en/`). Tables `evidence/derived/o3-magic-arms.tsv`, `o3-magic-words.tsv`,
+`o3-magic-k0-subst-grid.tsv`.
+
+1. **Word per kind byte.** k 1, 2, 3, 4, 5 are cut by `+0xc4`, `+0xc6`, `+0xc8`, `+0xca`, `+0xcc` respectively and
+   by no other word: 25 of 25 (50 with its own word at 50, 100 with any other word at 50).
+2. **Cut.** The kind-1 formula of R2-ENGINE-3474 in 315 of 315; round-half-up in 285.
+3. **Kind byte 0.** The part is added uncut at every water value (75 of 75); without the substitutions the call
+   leaves the image at `lstrlenA` (R2-ENGINE-3480).
+
+So the magic kind byte selects one of five target words; byte 2 selects the water word `+0xc6` that also cuts kind 1.
+The map of kind bytes 1..5 to `+0xc4..+0xcc` and the 0.75 form are R2-ENGINE-028's RU read; the oracle confirms them in
+EN. A Units row of attack kind 2 is read to leave the kind byte 0 (R2-ENGINE-2920, Medium: the zero block is read in RU
+only); the recompute `L2.00318` copies the elemental slot into unit `+0xb9..+0xbb` for the classes that use it
+(R2-ENGINE-2975, R2-ENGINE-3201). R2-ENGINE-3274's run did not record the kind byte: its uncut base-4 blows at water
+12, 19 and 50 exclude kind byte 2 only; kind bytes 0, 1, 3, 4 or 5 with a zero target word are not separated. Which callers fill the block with a nonzero kind byte is not read here.
+
+**Confidence.** High for the oracle values. Medium for play: recorded blows exist for kind byte 0 only, with the
+callees substituted (R2-ENGINE-3473).
+
+**Unknown.** A blow in play with kind byte 1..5; the writers of block byte `+0x15` beyond those read (R2-ENGINE-028:
+the spell apply routine writes the kind from the Sphere column into the damage block, RU; R2-ENGINE-2975 and
+R2-ENGINE-3201: the recompute copies the elemental slot into unit `+0xb9..+0xbb`).
+
+**Amends.** R2-ENGINE-2920: "kind 2 carries no school" holds for kind byte 0; kind bytes 1..5 cut the part by five
+target words. R2-ENGINE-3274: in the oracle a kind byte 0 leaves kind 2 uncut; the kind byte of its blows was not
+recorded.
+
+**Builds on.** R2-ENGINE-028, R2-ENGINE-2592, R2-ENGINE-2920, R2-ENGINE-2975, R2-ENGINE-3037, R2-ENGINE-3107,
+R2-ENGINE-3201, R2-ENGINE-3274, R2-ENGINE-3470, R2-ENGINE-3473, R2-ENGINE-3474.
+
+**Evidence.** [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) question O3, grids G2, G2w and G2b.
+
+### R2-ENGINE-3476
+
+EN `allods2.exe`, oracle of R2-ENGINE-3470, plan `evidence/calls/03-sweep-a.json`. Routine: the resolver `L2.04116`
+with block first pair `+0xe` = e, `+0xf` = 0, the target's water word `+0xc6` = w and byte `+0xce` = t, attacker
+argument 0, and the generator substituted by r 0, 16384, 32767, which gives the roll ((r x 201) >> 15) - 100 = -100, 0,
+100. Grid G3: e 1, 5, 10, 50 x r x t 0, 12, 50 x w 0, 50 (72 calls, all returned). Table
+`evidence/derived/o3-cut-k0-grid.tsv`.
+
+1. **Roll.** Roll -100 and 0: amount 0 in 48 of 48. Roll 100: the part in 24 of 24.
+2. **Cut.** At roll 100 the amount is e at t 0, else chop(e(100 - t)/100 + 0.75): (e, t) (5, 50) 3, (10, 12) 9,
+   (10, 50) 5, (50, 12) 44, (50, 50) 25; (1, 12) and (1, 50) 1, (5, 12) 5.
+3. **Water.** w 0 and 50 give the same amount in every cell (36 of 36 pairs).
+
+So in the oracle state the first pair is admitted on a high roll and cut by the target byte [`+0xce` + block byte
+`+0x10`] of R2-ENGINE-478 and R2-ENGINE-2753, here `+0xce` because the block's `+0x10` is 0, not by the water word.
+Roll 0 misses and roll 100 hits as R2-ENGINE-1148 reads (r >= 90, or A + r > d; here A = d = 0).
+
+**Confidence.** High for the 72 oracle values. Medium for the reading: what `+0xce` holds in play is not read; no
+recorded kind-0 blow was compared (equality to play untested).
+
+**Unknown.** Which bytes fill the target's `+0xce..+0xd3` array and the block's attack type `+0x10` in play
+(R2-ENGINE-478's Unknown; R2-ENGINE-2234 reads one Human writer); a run blow of kind 0 against a nonzero byte.
+
+**Amends.** R2-ENGINE-3274: its Unknown "kind 0 with water": in the oracle the water word does not change kind 0,
+which is cut by the byte of R2-ENGINE-478.
+
+**Builds on.** R2-ENGINE-478, R2-ENGINE-1148, R2-ENGINE-2212, R2-ENGINE-2234, R2-ENGINE-2753, R2-ENGINE-2920,
+R2-ENGINE-3274, R2-ENGINE-3470, R2-ENGINE-3474.
+
+**Evidence.** [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) question O3, grid G3.
+
+### R2-ENGINE-3477
+
+EN `allods2.exe`, oracle of R2-ENGINE-3470, plan `evidence/calls/03-sweep-b.json`. Routine: the award `L2.05328` as
+in R2-ENGINE-3471, control word 0x027f. Grid G4: V 1, 24, 100, 2010 x D 0..30 x H -10..-1, 0, 1..10, 30, 80, 100,
+128, 1000 (3224 calls, each ended at slot `+0x64`). Table `evidence/derived/o3-award-grid.tsv`.
+
+1. **Formula.** X = chop(V x 0.5 x D / H + 1), each step rounded to 53 bits and the chop keeping the low dword of the
+   64-bit result: 3224 of 3224.
+2. **H = 0.** X = 0 in 124 of 124 (the integer indefinite's low dword).
+3. **H < 0.** X <= 1 in 1240 of 1240; the minimum is -30149 (V 2010, D 30, H -1). D = 0 gives X = 1 for every H
+   other than 0.
+
+So R2-ENGINE-3035's quotient, its H = 0 case under masked exceptions and its H < 0 bound hold over this grid in the
+oracle state; play agrees with this routine on 174 recorded hits (R2-ENGINE-3471).
+
+**Confidence.** High for the oracle values. Medium for play off the recorded hits (same routine, control word of
+play, R2-ENGINE-3203).
+
+**Unknown.** Whether an installed unit reaches the award with H at or below 0 (R2-ENGINE-3035 item 6).
+
+**Amends.** R2-ENGINE-3035: items 2 and 3 hold over 3224 EN oracle cells at control word 0x027f; reach stays open.
+
+**Builds on.** R2-ENGINE-2913, R2-ENGINE-3035, R2-ENGINE-3203, R2-ENGINE-3470, R2-ENGINE-3471.
+
+**Evidence.** [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) question O3, grid G4.
+
+### R2-ENGINE-3478
+
+EN `allods2.exe`, oracle of R2-ENGINE-3470, plan `evidence/calls/03-sweep-b.json`. Routine: the accrual `L2.08676` as in
+R2-ENGINE-3472, stopped at `L2.15296`. Grid G5: Mind M -10, 0..100, 200, 1000 x X -40..200 at control word 0x027f
+(25064 calls); M 0..100 x X 0..200 at 0x037f (20301 calls). Tables `evidence/derived/o3-mind-grid.tsv`,
+`o3-mind-grid-ext.tsv`.
+
+1. **0x027f.** X' = chop(X x r(r(M/30) + 0.25)) with r and the product rounded to 53 bits in 25064 of 25064. The same
+   model at 64 bits differs in 113 cells, at M -10, 3, 5, 8, 10, 12, 24, 25, 27, 54, 55, 63, 69, 71, 73 and 1000.
+2. **0x037f.** The 64-bit model in 20301 of 20301; the 53-bit model differs in 81 cells.
+
+So in the oracle the control word alone decides the cells where the two precisions part; play runs at 0x027f
+(R2-ENGINE-3203, R2-ENGINE-3277) and agrees with this routine on 235 recorded hits (R2-ENGINE-3472).
+
+**Confidence.** High for the oracle values. Medium for play off the recorded hits.
+
+**Unknown.** A run hit in one of the 113 cells other than Mind 10, X = 12.
+
+**Amends.** R2-ENGINE-3277: its Unknown "the scale at other Mind values and other X" is run in the oracle.
+R2-ENGINE-3114: its Medium for c1 = 30.0 and c2 = 0.25 in EN: the doubles at `L2.15105` and `L2.15107` are 30.0 and
+0.25 in the EN process (R2-ENGINE-3470).
+
+**Builds on.** R2-ENGINE-3036, R2-ENGINE-3114, R2-ENGINE-3203, R2-ENGINE-3277, R2-ENGINE-3470, R2-ENGINE-3472.
+
+**Evidence.** [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) question O3, grid G5.
+
+### R2-ENGINE-3479
+
+EN `allods2.exe`, oracle of R2-ENGINE-3470, plan `evidence/calls/03-sweep-a.json`. Routine: the accrual `L2.08676` as in
+R2-ENGINE-3472 with a matching array entry, stopped at `L2.15320`; Mind 30, so X' = chop(1.25 X). Grid G6: X -32..80
+x entry high word h 0..5, 100, 65535 (904 calls). Table `evidence/derived/o3-divide-grid.tsv`.
+
+1. **Quotient.** EAX at the stop equals ((10 X') mod 2^32) div (h + 10), unsigned, in 904 of 904, X' read at
+   `[ebp+8]`.
+2. **Negative X'.** The quotient is near 2^32 / (h + 10): X' = -40 gives 429496689 at h 0 and 390451536 at h 1.
+
+So the unsigned divide R2-ENGINE-3276 read and ran at three hits holds over this grid in the oracle state.
+
+**Confidence.** High for the oracle values. Medium for play: the six recorded quotients agree only with inferred h
+(R2-ENGINE-3472).
+
+**Unknown.** The meaning of h (R2-ENGINE-3276).
+
+**Amends.** R2-ENGINE-3276: item 3's divide holds over 904 EN oracle cells (X' -40..100, h 0..5, 100, 65535).
+
+**Builds on.** R2-ENGINE-3035, R2-ENGINE-3276, R2-ENGINE-3470, R2-ENGINE-3472.
+
+**Evidence.** [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) question O3, grid G6.
+
+### R2-ENGINE-3480
+
+EN `allods2.exe`, oracle of R2-ENGINE-3470. Plan `evidence/calls/05-population.json`: 34 routines (the award,
+accrual, cap, resolver and unit strike, and the direct callees met in their reads), each called once with ECX a zeroed
+4 KB object, four zero stack arguments and a 32 KB stack, plus five set-ups. Plan `06-population-objects.json`: the
+eight that faulted, with three zeroed 4 KB objects as arguments and a 512 KB stack. Fault sites read in pass 02
+(`evidence/native/02-faults-en/`). Table `evidence/derived/o4.tsv`.
+
+1. **Return (22).** `L2.08676`, `L2.04116`, `L2.05142`, `L2.02667`, `L2.01136`, `L2.12573`, `L2.02708`, `L2.03752`,
+   `L2.03751`, `L2.04430`, `L2.10317`, `L2.14509`, `L2.04640`, `L2.04641`, `L2.00939`, `L2.03453`, `L2.06442`,
+   `L2.05311`, `L2.05310`, `L2.04051`, `L2.15393`, `L2.14602`.
+2. **Leave the image (4).** `L2.01046` at `GetTickCount`; `L2.01042` at `TlsAlloc`; the generator `L2.00729` and
+   `L2.05750` at `GetLastError`, the C library's per-thread data that start-up code would set.
+3. **Fault (8).** `L2.05328` reading its first argument's `+0x14`; `L2.12321` at `L2.15394` reading `+0x74` of the
+   global pointer `L2.00805` (0); `L2.01056` and `L2.05141` in `L2.02681` reading `+0xc` of a null pointer;
+   `L2.08323` in the stack probe `L2.15395` (a 0x11604-byte frame below the 32 KB stack); `L2.04120` reading
+   `+0x1c4` of a null argument; `L2.06211` in `L2.04912` reading `+0x10`; `L2.05342` in `L2.15396` reading `+0x4c`.
+4. **Zeroed objects.** `L2.05328` and `L2.05342` return. `L2.12321` (`L2.15394`), `L2.01056` (`L2.04726`) and
+   `L2.08323` (`L2.15397`, past the probe) fault reading `+0x74`, `+0x74` and `+0x1a8` of the null global
+   `L2.00805` (`L2.08323` faults reading `+0x1a8` of the null Session global, the gate R2-ENGINE-1841 reads). `L2.04120` faults writing `+0x54` of the null pointer at its argument's `+0x1c4`. `L2.06211` (at
+   `L2.15398`, address 0) and `L2.05141` (`L2.15399`, `+0xc`) fault on a null pointer inside a zeroed object.
+5. **Set-ups.** The full accrual (Mind 10, X 12, byte `+0xb6` 4) and the cap with arguments (100, 20) fault at
+   `L2.15394` (the global `L2.00805`); the resolver's kind-2 default arm without substitutions leaves at `lstrlenA`;
+   kind 1 with spread 10 without substitution leaves at `GetLastError`; kind 1 with an attacker object whose vtable
+   lies in the trap page returns after 210 steps.
+
+So a routine that reads only its arguments, its objects and constants is callable; the cap `L2.12321`, the accrual past
+the divide, and the three routines of this population that dereference the global `L2.00805` (`L2.12321`, `L2.01056`,
+`L2.08323`) fault in this state, and the four that reach the C library's per-thread data or a KERNEL32 call leave the
+image; a routine that reads the global and tests it is not excluded.
+
+**Confidence.** High for the end states (one call each, in the population named). Medium for the fault reasons outside
+a committed window: `L2.01056` and `L2.05141` at `L2.15399` (routine start not read), `L2.06211` at `L2.15400` and
+`L2.15398`, `L2.05342` at `L2.15401`.
+
+**Unknown.** Calls with a written Session global (`[L2.00805]`, the Session of R2-ENGINE-1841; its
+`+0x74` is 0 in a campaign, Medium, R2-SESSION-198); calls of these routines with a substituted reader, which this
+method excludes.
+
+**Builds on.** R2-ENGINE-1841, R2-ENGINE-2170, R2-ENGINE-2920, R2-ENGINE-3035, R2-ENGINE-3276,
+R2-ENGINE-3470, R2-SESSION-198.
+
+**Evidence.** [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) question O4; pass 02.
 
 ## ROM2 reads left open by EXP-2260 and EXP-2261 (EXP-2263)
 
@@ -53312,6 +53705,8 @@ So the EN award scales X as RU does (R2-ENGINE-3042): X' = chop(X x (Mind / c1 +
 **Builds on.** R2-ENGINE-480, R2-ENGINE-2238, R2-ENGINE-3036, R2-ENGINE-3042.
 
 **Amended.** R2-ENGINE-3277 runs its Unknown: at Mind 10 and control word 0x027f, X = 12 gave X' = 6 in three of three kills.
+
+**Amended.** R2-ENGINE-3470 reads c1 = 30.0 at `L2.15105` and c2 = 0.25 at `L2.15107` in the EN process; R2-ENGINE-3478 runs the scale over 25064 oracle cells at 0x027f, equal to the 53-bit model in all.
 
 **Evidence.** [EXP-2263](../experiments/EXP-2263-rom2-open-reads/EXP-2263.md) question Q71b, pass 25; `older-claims.tsv`.
 
