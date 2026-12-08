@@ -50770,6 +50770,8 @@ EN `allods2.exe`, pass 11 of EXP-2259 (`evidence/native/11-weaponspellbuilding-e
 
 **Evidence.** [EXP-2259](../experiments/EXP-2259-rom2-owner14/EXP-2259.md) Q-ROM2-weaponspellbuilding; `evidence/native/11-weaponspellbuilding-en/`; `older-claims.tsv`.
 
+**Amended.** R2-ENGINE-3326 reads in a run the Building kind slot and the table bytes for kind 0: nonzero for every member kind; whether a script or computer route passes a Building to the score is Unknown.
+
 **Amended.** R2-ENGINE-3150 reads the EN script attack method `L2.05607` and its score `L2.04954` whole: neither tests the class of the script unit; group sight's candidate list (world `+0xa456c`) is not read, so both routes to a Building stay open.
 
 ## ROM2 hand drop on a cell that refuses a sack (EXP-2259)
@@ -51446,6 +51448,8 @@ So no body read here tests the CUnit class of the object. Whether a Building pas
 
 **Amended.** R2-ENGINE-3159: world `+0xa456c` holds the global actor collection (R2-ENGINE-2176); in one EN run span group sight appended only units.
 
+**Amended.** R2-ENGINE-3326 reads in a run the table bytes for kind 0 (nonzero for every member kind, equal to R2-ENGINE-503's table): the Unknown on whether the table byte of a Building's kind refuses it is answered for kind 0; admission of a Building to the score stays Unknown.
+
 ### R2-ENGINE-3151
 
 EN `allods2.exe`, pass 1 of EXP-2264 (`evidence/native/pass-01-q17-q24-q25-en/code-L2.06936.txt`, `code-L2.06464.txt`), each to its `ret`.
@@ -51686,6 +51690,8 @@ EN `allods2.exe`. Listings and scans under `experiments/EXP-2260-rom2-ai-orders/
 
 **Evidence.** [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) question Q2; `older-claims.tsv`.
 
+**Amended.** R2-ENGINE-3325: in one more EN run span the producer, called four times from the cast preparer `L2.06363` for one computer caster, returned `+0x12c`, and the four `+0x78` stores had 0 hits; whether the unit fought is not recorded.
+
 **Amended.** R2-ENGINE-3153 observes, in one EN run of a mission-50 save, every computer-owned caster with command `+0x78` = 0 after LOAD and about 4.5 minutes later, with no hit on the four `+0x78` writers; no caster fought in that span.
 
 ### R2-ENGINE-2997
@@ -51745,6 +51751,8 @@ So the walk, the approach and the cast planners read no `+0x45` in this census f
 **Amended.** R2-ENGINE-3101 reads the EN constructor (`+0x45` = 1 after a zero fill), the group tick entry `L2.00505` and the second counter's holder `L2.14770`, which has no direct or stored reference; a displacement census of `+0x45` with any base adds only the constructor's store to the group rows.
 
 **Evidence.** [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) question Q12; `older-claims.tsv`.
+
+**Amended.** R2-ENGINE-3320 runs two LOADs: the first recount after the Ok click (return L2.15285, caller unread) runs before the two probed readers `L2.14289` and `L2.14290` read `+0x45`; the player's group is not separated and the third read `L2.14341` was not probed.
 
 **Amended.** R2-ENGINE-3156 observes in one EN run that after LOAD a group's `+0x45` equals the first recount's result (awake with a wounded member; asleep at full health though the byte was 1 at the save); the saved byte itself is not observed.
 
@@ -51809,6 +51817,8 @@ So the step taken calls the local-path clear at its arrival (RU twin: the whole 
 
 **Evidence.** [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) question Q52; `older-claims.tsv`.
 
+**Amended.** R2-ENGINE-3322 runs one hero over one diagonal cell: `L2.14313` cleared the age once at the re-plan after the order; `L2.14312` raised it by 1 per actor step; the arrival left it.
+
 **Amended.** R2-ENGINE-3157 observes in one EN run the arrival clear (local list emptied, `+0xaa` and `+0xac` 0) and `+0x76` kept; between the two cells of a two-cell move `+0x78` restarts at 0 with a new one-node local list.
 
 ### R2-ENGINE-3003
@@ -51854,6 +51864,8 @@ So at RotationSpeed 0 a turn of more than 32 facing units raises an integer divi
 **Builds on.** R2-ENGINE-319, R2-ENGINE-927.
 
 **Evidence.** [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) question Q95; `older-claims.tsv`.
+
+**Amended.** R2-ENGINE-3324 logs the faulting call: the hero poked to RotationSpeed 0 faulted on its own first turn of 128 facing units at `L2.14292` and the process ended; one hero, one turn.
 
 **Amended.** R2-ENGINE-3155 runs it on EN: with RotationSpeed 0 a move order raised the integer divide fault at `L2.14292` and the process ended with that code.
 
@@ -52085,6 +52097,159 @@ So when action 34 (`p0` 6) writes health h (R2-ENGINE-2916): with h at or below 
 **Amended.** R2-ENGINE-3108 reads the EN refill: a negative health loses 1 every fourth world pass, so by composition (Medium: seven `+0x94` stores unclassified) -9..-1 reaches -10 and dies after the countdown; "with h in -9..0 it stays fallen" holds only for kind 0 or 1 at exactly 0.
 
 **Evidence.** [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) question Q-seat-1; `older-claims.tsv`.
+
+**Amended.** R2-ENGINE-3323 runs it with a memory write of -20 on a sleeping member: the fall at the next actor step and death after the countdown; the group stayed asleep at two reads within 3 s, a later wake not excluded.
+
+## ROM2 runs of the original on groups, orders and saves (EXP-2268)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-3320 | ROM2 EN run: after a menu LOAD and an in-game LOAD the first recount after the Ok click (return L2.15285, caller unread) ran before any logged hit of readers L2.14289 and L2.14290; its reset met 1s in 5 of 19 groups (Medium) | High / Medium | ● active | [EXP-2268](../experiments/EXP-2268-rom2-runs-groups/EXP-2268.md) |
+| R2-ENGINE-3321 | ROM2 EN run: Retreat (key R) set order 0x16 on three heroes; after SAVE and LOAD the flee body L2.07155 ran for all three with order 0x16 until the launch ended; a near hostile not verified | High / Medium | ● active | [EXP-2268](../experiments/EXP-2268-rom2-runs-groups/EXP-2268.md) |
+| R2-ENGINE-3322 | ROM2 EN run, one hero, one diagonal cell: route age +0x78 cleared once by L2.14313 right after the order; L2.14312 added 1 per actor step; arrival left it; L2.14314, L2.14315 0 hits | High / Medium | ● active | [EXP-2268](../experiments/EXP-2268-rom2-runs-groups/EXP-2268.md) |
+| R2-ENGINE-3323 | ROM2 EN run: a sleeping group member's health written to -20 (poke) fell at its next actor step, counted +0x6c 11 to 0 and died 0.37 s later; the group stayed asleep at the two reads logged (0.37 s and about 3 s), a later wake not excluded | High / Medium | ● active | [EXP-2268](../experiments/EXP-2268-rom2-runs-groups/EXP-2268.md) |
+| R2-ENGINE-3324 | ROM2 EN run: hero id 1, RotationSpeed poked to 0, entered the turn with heading 0x60 against facing 0xe0 (128 units) and the divide at L2.14292 ended the process | High | ● active | [EXP-2268](../experiments/EXP-2268-rom2-runs-groups/EXP-2268.md) |
+| R2-ENGINE-3325 | ROM2 EN run, mission 50: for computer caster 24608 the range producer L2.05343, called four times from the cast preparer L2.06363 (return L2.15286), returned +0x12c (5) with +0x78 = 0; the four +0x78 stores had 0 hits over three LOADs | Medium | ● active | [EXP-2268](../experiments/EXP-2268-rom2-runs-groups/EXP-2268.md) |
+| R2-ENGINE-3326 | ROM2 EN run: Building vtable slot +0x20 held L2.07942 (kind 0) and the score table at +0xa54 of the object at [L2.01066] gave kind 0 a nonzero byte for every member kind (launch log); Building admission to the score Unknown | Medium / Unknown | ● active | [EXP-2268](../experiments/EXP-2268-rom2-runs-groups/EXP-2268.md) |
+
+### R2-ENGINE-3320
+
+Run of the EN original (launch L1 of EXP-2268, `evidence/runs/l1-b3.tsv`, `l1-steps.tsv`). Setup: owner save `game0028.sav` (mission 50, written by the EN original) loaded by the Load Game menu; then a poke of one group's byte `+0x45` from 0 to 1 while the game menu was open (setup means 4), an in-game Save Game written by the original and its Load Game. Read: logging breakpoints (`probe`) at the recount entry `R2.0097`, at the executor gate read `L2.14289` and at the group tick read `L2.14290` (both `mov dl, byte ptr [ecx + 0x45]`, pass 1 listings `code-L2.00507.txt`, `code-L2.00505.txt`), installed before each LOAD's Ok click (the install time is read in the launch log, not committed), and for the second LOAD at the reset store `L2.11255` with `[eax+0x45]` and `[ecx+0x45]` logged. The menu LOAD has no reset probe.
+
+1. **Menu LOAD.** The first probe line after the Ok click is recount hit 1 with return address `L2.15285`; the next 80 lines are executor gate hits (the probe's limit), then recount hit 2 (return `L2.15287`, the return of every later recount) and then the first group tick hit.
+2. **In-game LOAD.** Again recount hit 1 has return `L2.15285` and precedes every gate and group tick line. Inside it the reset store ran for 19 groups; for 5 of them the byte at `[eax+0x45]` read 1 before the store. The first gate line comes after the 19 reset lines.
+
+So in both LOADs the first recount after the Ok click (return `L2.15285`, caller unread) runs before the executor gate and the group tick read `+0x45`, and its reset (R2-ENGINE-2393: computer owners only) stores 0 before the producer may set 1 again. In the in-game LOAD the reset store ran on 19 groups, 5 of which read 1 before it; four of those five read 1 again at the gate after the recount, so the producer set them again (the reset-then-recompute rule of R2-ENGINE-2393 and R2-ENGINE-2997). The groups the reset did not visit, among them the heroes' group (first gate rows `g45` = 1 in both LOADs), are not separated: whether a loaded 1 reaches a reader in a group the reset does not visit is not excluded. The menu LOAD has no reset probe.
+
+**Confidence.** High for the order of the logged hits in the two LOADs. Medium for: the base of the reset store (`eax` taken from the logged pair, the `ea` values equal the group records at the later gate rows; `L2.11255` not read here), the meaning of a loaded 1 for the five groups (the poked group is not identified among them), player-owned groups (not reset by R2-ENGINE-2393's reading; not separated here), and LOADs of other saves.
+
+**Unknown.** The caller at `L2.15285` is not read; RU is not run; the third `+0x45` read `L2.14341` of R2-ENGINE-2999 (second counter `L2.14291`, holder with no reference) was not probed; whether a loaded 1 of the heroes' group reaches a reader.
+
+**Amends.** R2-ENGINE-2999: its Medium "saves keep `+0x45`" has no effect at the two probed readers `L2.14289` and `L2.14290` for the groups the reset visited: the first recount after the Ok click (return `L2.15285`, caller unread) runs before them. The third read `L2.14341` of R2-ENGINE-2999 was not probed. R2-ENGINE-3156 (first recount after LOAD; a loaded 1 reaching a reader unobserved): this card names the reader order for the first gate and tick hits.
+
+**Builds on.** R2-ENGINE-057, R2-ENGINE-087, R2-ENGINE-823, R2-SESSION-343, R2-ENGINE-2393, R2-ENGINE-2997, R2-ENGINE-2998, R2-ENGINE-2999, R2-ENGINE-3101, R2-ENGINE-3154, R2-ENGINE-3156.
+
+**Evidence.** [EXP-2268](../experiments/EXP-2268-rom2-runs-groups/EXP-2268.md) B3; launch L1.
+
+### R2-ENGINE-3321
+
+Run of the EN original (launch L1 of EXP-2268, `evidence/runs/l1-b10.tsv`, `l1-steps.tsv`). Setup: a save the original wrote in the launch (mission 50, three heroes selected), the Retreat key R (the command panel's tooltip names it), then Save Game and Load Game through the original's menus. Read: a logging breakpoint at the flee body `L2.07155` (unit at `[esp+4]`, its order `+0x50`), installed before the key and again before the LOAD's Ok click.
+
+1. **Before SAVE.** After the key the flee body ran 123 times for the three heroes, each with order 22 (0x16), from return address `L2.15288` (the selector's cell 0x16 arm, R2-ENGINE-3104); a read of `+0x50` with the menu open gave 0x16 for all three (read in the launch log, not committed; Medium).
+2. **After LOAD.** From 0.8 s after the Ok click to the end of the launch (42.7 s) the flee body ran 249 times, 83 for each of the three loaded heroes, every time with order 0x16.
+
+So a Retreat saved by the original comes back from its LOAD as order 0x16 and the flee body runs again at once, as R2-ENGINE-3010 and R2-ENGINE-3104 compose. Whether a hostile stood near is not read: the relation of the units around the heroes (druids of a computer owner) is not read and no hostile was identified.
+
+**Confidence.** High for the logged order values and the calls before and after the LOAD. Medium for the "hostile near" condition of the question (not verified) and for other saves.
+
+**Unknown.** The flee body's choice (walk or idle) with an identified hostile: it is the hostile lookup of R2-ENGINE-2691, not read in this run; the 249 hits end with the process fault of the B17 poke, not a chosen stop; RU is not run.
+
+**Amends.** R2-ENGINE-3104: its Medium LOAD side is observed in EN: the order word comes back as 0x16 and the flee body runs after LOAD.
+
+**Builds on.** R2-ENGINE-2530, R2-ENGINE-2691, R2-ENGINE-2871, R2-ENGINE-2872, R2-ENGINE-3010, R2-ENGINE-3104.
+
+**Evidence.** [EXP-2268](../experiments/EXP-2268-rom2-runs-groups/EXP-2268.md) B10; launch L1.
+
+### R2-ENGINE-3322
+
+Run of the EN original (launch L1 of EXP-2268, `evidence/runs/l1-b11.tsv`). Setup: owner save `game0028.sav` by the menu; the three heroes walked by map clicks; no poke on them. The click meant two cells east of hero 0x03eed258 (id 1) at (19, 73) gave goal (20, 72), one diagonal cell. Read: logging breakpoints with the test `[ebp+8]` = that hero at the four byte stores of `+0x78` (pass 1 listings `code-L2.05544.txt`, `code-L2.05532.txt`; R2-ENGINE-3002's census), logging the byte before the store, and at the actor step `L2.00263` with `ecx` = the hero.
+
+1. **Order.** The order went from 12 to 1. `L2.14312` stored 0 + 1, then `L2.14313` stored 0 over the 1 (2 ms later), and the local list `+0x1e4` count became 1 with goal `+0x76` (20, 72).
+2. **Before the step.** `L2.14312` added 1 per actor step, 0 to 6, while offset bytes stayed 0x80 (before the first offset move; the cause, a turn, was not probed).
+3. **Step.** `+0x78` held 6; `+0xaa` 16; offset bytes moved by 16 per actor step on both axes; the cell changed at `+0xac` 9; at the end `+0xaa`, `+0xac` were 0, the list count 0, offsets 0x80.
+4. **After arrival.** `L2.14312` added 1 per actor step from 6 to 14 (8 calls), then the order became 12 with `+0x78` 14 left.
+5. `L2.14314` and `L2.14315` (the object-walk driver `L2.05532`) had 0 hits for the hero over the span (from their installation to the end of the launch).
+
+So in this move the age was cleared once, by `L2.14313` in the cell-walk driver `L2.05544` at the re-plan right after the order, and raised by `L2.14312` by 1 per actor step (counted from the interleaved `hstep` rows; the probe site is the store), while the offset bytes stayed 0x80 and before the first offset move (the cause, a turn, was not probed), held during the step, and on after arrival until the order ended; the arrival did not clear it. The step has a nonzero vector (16 per actor step on both axes), so R2-ENGINE-3003 and R2-ENGINE-3106 (zero-vector step) are not met. R2-ENGINE-3157 and R2-ENGINE-3158 record the same pattern (age 0 to 5 before the first step, the age held in the step, 16 per step offsets) for a two-cell move and a one-cell diagonal.
+
+**Confidence.** High for the logged stores and values of this hero and move. Medium for a rule: one hero, one diagonal one-cell move; the question's two-cell straight move was not obtained.
+
+**Unknown.** A two-cell straight move; RU is not run.
+
+**Amends.** R2-ENGINE-3002: its open writer that resets the age is named for one move: `L2.14313`, at the re-plan after the order; the arrival leaves the age.
+
+**Builds on.** R2-ENGINE-1108, R2-ENGINE-1761, R2-ENGINE-2995, R2-ENGINE-3002, R2-ENGINE-3003, R2-ENGINE-3106, R2-ENGINE-3157, R2-ENGINE-3158, R2-ENGINE-3240.
+
+**Evidence.** [EXP-2268](../experiments/EXP-2268-rom2-runs-groups/EXP-2268.md) B11; launch L1.
+
+### R2-ENGINE-3323
+
+Run of the EN original (launch L1 of EXP-2268, `evidence/runs/l1-b13.tsv`, `l1-steps.tsv`). Setup: owner save `game0028.sav` by the menu; one process-memory write (setup means 4) standing in for the script's health write (action 34): unit 24641 (0x03ed9980; its owner, group state and distance, "computer owner, group asleep, members' `+0x54` 0x1b, group `+0x45` 0, about 70 cells from the heroes", were read in the launch log, not committed; Medium) health `+0x94` from 160 to -20. Read: the actor step `L2.00263` with `ecx` = that unit (health, byte `+0x13c`, byte `+0x6c`, `+0x54`, order byte `+0x50`), the death routine `L2.01806`, the group byte through a member's record, the members' `+0x54`.
+
+1. The first actor step after the write (24 ms) still read state 0x1b, order 11 and `+0x13c` 0; the next (27 ms later) read `+0x13c` 1, `+0x6c` 11, state 0, order 0: the fall.
+2. `+0x6c` fell by 1 per actor step, 11 to 0; 368 ms after the write the death routine ran for the unit (return `L2.15289`, health -20, key 0).
+3. Group `+0x45` was 0 before the write and 0 after the death (read through member 24609); the other five members read 0x1b 3 s after the write. These reads are in the launch log, not committed (`derive-runs.py` decodes probe, exception, `cmd step` and `poke` lines only); Medium.
+
+So a member whose health is written to -20 by a memory write standing in for the script action falls at its next actor step and dies after the `+0x6c` countdown. The group stayed asleep at the two reads logged (0.37 s and about 3 s after the write); a wake like the one R2-ENGINE-3154 saw at the +5.1 s scan for a wounded living member (health 48 of 96, no scan between 0 and 5.1 s) is not excluded beyond 3 s. The poked member died, and the wake test of R2-ENGINE-2997 (signed `+0x94` < `+0x96` for a nonzero owner) is not read for a dead member. The fall and death match R2-ENGINE-3014's reading for health at or below -10.
+
+**Confidence.** High for the logged fall and death values of this unit. Medium: the group state reads (launch log, not committed), the write is a poke, not action 34 (which may notify more, R2-ENGINE-2916); one unit; health -9..-1 not run.
+
+**Unknown.** The script action itself; the last living member case; a wake later than 3 s; the wake test for a dead member; RU is not run.
+
+**Amends.** R2-ENGINE-3014: its fall and death arms with no group test are seen in a run on a sleeping group.
+
+**Builds on.** R2-ENGINE-2997, R2-ENGINE-2998, R2-ENGINE-3014, R2-ENGINE-3038, R2-ENGINE-3108, R2-ENGINE-3154, R2-ENGINE-3202, R2-ENGINE-3205.
+
+**Evidence.** [EXP-2268](../experiments/EXP-2268-rom2-runs-groups/EXP-2268.md) B13; launch L1.
+
+### R2-ENGINE-3324
+
+Run of the EN original (launch L1 of EXP-2268, `evidence/runs/l1-b17.tsv`, `l1-steps.tsv`). Setup: a save the original wrote in the launch (mission 50) loaded by its menu; one poke (setup means 4): RotationSpeed byte `+0xa` of the movement block of hero id 1 (unit 0x03f20148) from 0x12 to 0; the other two heroes kept theirs. Read: a logging breakpoint at the turn entry `L2.05526` (pass 1 listing `code-L2.05526.txt`: unit at `[esp+4]`, heading byte at `[esp+8]`) whose test logs only units with RotationSpeed 0; the harness's exception lines.
+
+1. 0.32 s after a move click with the three heroes selected, the turn was entered for unit 0x03f20148 with heading 0x60, facing `[+0x1c0]+0` 0xe0 and turning flag `+0xa0` 0, from return address `L2.15290`: a difference of 0x80 facing units.
+2. 2 ms later the first-chance divide fault at `L2.14292`, a C++ throw, the second-chance fault at `L2.14292`; the process ended with code 0xC0000094 0.14 s later.
+
+So the hero poked to RotationSpeed 0 crashed the game on its first turn of more than 32 facing units (here 128, a half turn), at the divide of R2-ENGINE-3004; the hero was chosen by the poke. RotationSpeed 0 is a memory write, not a shipped value (R2-ENGINE-3155 records the same fault with three poked heroes).
+
+**Confidence.** High for this hero, this turn and the fault; one hero, one turn of 128 units.
+
+**Unknown.** RU is not run.
+
+**Amends.** R2-ENGINE-3004: the faulting call is logged: the poked unit's own first turn above 32 units.
+
+**Builds on.** R2-ENGINE-927, R2-ENGINE-3004, R2-ENGINE-3155.
+
+**Evidence.** [EXP-2268](../experiments/EXP-2268-rom2-runs-groups/EXP-2268.md) B17; launch L1.
+
+### R2-ENGINE-3325
+
+Run of the EN original (launch L1 of EXP-2268, `evidence/runs/l1-b2.tsv`). Setup: owner save `game0028.sav` by the menu; no poke on the unit. Read: a logging breakpoint at the range producer's return `L2.15291` (pass 1 listing `code-L2.05343.txt`, `ret 4`, result in `al`) with the test `[esp+4]` = unit 24608 (its identity and fields, "computer owner, byte `+0x4c` 6, mana 250, `+0x12c` 5, 4 cells from the heroes at the first scan", were read in the launch log, not committed; Medium); counting breakpoints at the four `+0x78` stores of R2-ENGINE-2995 from the launch's start.
+
+1. From its installation to the in-game LOAD (4.6 minutes; the unit is a new object after LOAD) the producer ran 4 times for 24608, each from return `L2.15286`, each returning 5 with command `+0x78` 0.
+2. The four stores had 0 hits from the start through a menu LOAD and two in-game LOADs to the counts dump at 23:14:10.
+
+So at these four calls the producer gave the weapon reach. The calls come from the cast preparer (R2-ENGINE-1143), not from the group scorer (R2-ENGINE-2692, R2-ENGINE-2971), whose call of the producer was not logged. Whether the unit fought is not recorded in a committed table; the question's situation (a hostile between weapon reach and spell range) was not set up.
+
+**Confidence.** Medium: one caster, four calls from the cast preparer.
+
+**Unknown.** The group scorer's call of the producer for a computer caster; a computer caster with a hostile between weapon reach and spell range; RU is not run.
+
+**Amends.** R2-ENGINE-2996: one more run span with no `+0x78` writer hit and the producer returning `+0x12c` at four calls of the cast preparer. R2-ENGINE-3153 observes the same state for every computer-owned caster after LOAD; this card adds the producer's return at four calls.
+
+**Builds on.** R2-ENGINE-902, R2-ENGINE-1142, R2-ENGINE-1143, R2-ENGINE-2692, R2-ENGINE-2693, R2-ENGINE-2971, R2-ENGINE-2995, R2-ENGINE-2996, R2-ENGINE-3153.
+
+**Evidence.** [EXP-2268](../experiments/EXP-2268-rom2-runs-groups/EXP-2268.md) B2; launch L1.
+
+### R2-ENGINE-3326
+
+Run of the EN original (launch L1 of EXP-2268, the values below were read in the launch log, not committed; Medium). Reads of process memory: `read L2.15292 4` (slot `+0x20` of the EN Building vtable `L2.02577`, the slot `L2.03577` calls, pass 1 listing `code-L2.03577.txt`) and `deref 32 L2.01066 0xa54` (the table at `+0xa54` of the object at the global `[L2.01066]`; R2-ENGINE-503 calls it session `+0xa54`; that this object is the `this` of `L2.04954` is not read).
+
+1. The slot held `L2.07942`, the routine R2-ENGINE-1530 reads as returning 0 for Building, Token, Pointer and Effect.
+2. The table bytes at `+0xa54`, indices 0 to 15: 2, 1, 2, 4, 4, 2, 1, 0, 2, 1, 4, 0, 2, 1, 2, 4. The 16 bytes equal R2-ENGINE-503's table.
+3. The score `L2.04954` takes byte `[kind(U)]` when the member's range is above 1 and byte `[kind(U) + 4 x kind(member)]` otherwise, and a zero byte refuses the target (R2-ENGINE-503, R2-ENGINE-1495, R2-ENGINE-3150).
+
+So for a kind-0 target (kind 0 is the value of Token, Building, Pointer and Effect, R2-ENGINE-1530) the table gives 2 for a ranged member and 4, 2, 2 for member kinds 1, 2, 3: not zero, so the score does not refuse kind 0 by its table byte in this run's table. The zero bytes are kind 3 targets for member kinds 1 and 2. Whether a Building reaches the score is Unknown; kind 0 is shared with Token, Pointer and Effect.
+
+**Confidence.** Medium for the two memory values (read in the launch log, not committed); they equal R2-ENGINE-503's table (High there), so the run adds the live value, not a new fact. Medium for the composition with the score body (R2-ENGINE-3150, its other terms not composed here) and for the table's constancy (one run). Unknown whether the script operand or group sight ever passes a Building to the score.
+
+**Unknown.** Run: a computer group with a hostile tower in sight, or a script naming a tower; RU is not run.
+
+**Amends.** R2-ENGINE-3150: its Unknown on whether the table byte of a Building's kind refuses it is answered for kind 0 (this run's table, equal to R2-ENGINE-503's); admission of a Building to the score stays Unknown. R2-ENGINE-3159 (group sight appended units only in one run span) leaves the computer route open.
+
+**Builds on.** R2-ENGINE-503, R2-ENGINE-1495, R2-ENGINE-1530, R2-ENGINE-2591, R2-ENGINE-2980, R2-ENGINE-3150, R2-ENGINE-3159.
+
+**Evidence.** [EXP-2268](../experiments/EXP-2268-rom2-runs-groups/EXP-2268.md) B16; launch L1.
+
 ## ROM2 runs of the original on the save file (EXP-2266)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -52281,7 +52446,7 @@ So, in this run, the inn visit left one unit of identity 23, with name word 23 a
 | R2-ENGINE-3101 | ROM2 EN group byte +0x45: 40 displacement rows, 10 on the group record; the constructor stores 1; the group tick skips a group's handler on 0 unless +0xbbe8; the second counter's holder has no reference. | High / Medium | ● active | [EXP-2263](../experiments/EXP-2263-rom2-open-reads/EXP-2263.md) |
 | R2-ENGINE-3102 | ROM2 EN Guard A: a member fights the target the assignment gives it (assignment unread; filter, leash +0x2d and range Medium); at its post with none it runs idle support (flag 1), not the idle planner; away, it walks back. | High / Medium | ● active | [EXP-2263](../experiments/EXP-2263-rom2-open-reads/EXP-2263.md) |
 | R2-ENGINE-3103 | ROM2 RU L2.01523 is the absolute value; the Guard B walk-back after a failed pursuit lasts while two 16-bit words differ by less than 10 (30 hurt), no modular step, so the counter's wrap ends it early. | High / Medium | ● active | [EXP-2263](../experiments/EXP-2263-rom2-open-reads/EXP-2263.md) |
-| R2-ENGINE-3104 | ROM2 EN order selector: unit +0x50 at most 0x1b jumps through table L2.05586; cell 0x16 calls the flee body L2.07155, so a Retreat restored from a mission save is dispatched with no other test. | High / Medium | ● active | [EXP-2263](../experiments/EXP-2263-rom2-open-reads/EXP-2263.md) |
+| R2-ENGINE-3104 | ROM2 EN order selector: unit +0x50 at most 0x1b jumps through table L2.05586; cell 0x16 calls the flee body L2.07155, so a Retreat restored from a mission save is dispatched with no other test. | High / Medium | ● active (amended) | [EXP-2263](../experiments/EXP-2263-rom2-open-reads/EXP-2263.md) |
 | R2-ENGINE-3105 | ROM2 EN plane-two bit 0x40 marks entry +0x2c, 0x80 entry +0x30: the footprint pass's set stores the unit there by kind (3: +0x30), its clear empties it, each then refreshes; the other setters have no direct reference (Medium). | High / Medium | ● active | [EXP-2263](../experiments/EXP-2263-rom2-open-reads/EXP-2263.md) |
 | R2-ENGINE-3106 | ROM2 EN zero step vector: speed is clamped to 1..63 before the vector, so only a diagonal step at speed 1 has (0, 0); its offsets stay 0x80 and the walk driver read does not call the arrival; what ends the repeated step start is unread. | High / Medium | ● active | [EXP-2263](../experiments/EXP-2263-rom2-open-reads/EXP-2263.md) |
 | R2-ENGINE-3107 | ROM2 EN attack kinds 1 and 2: the draw returns U[0, spread], added to the base; the kind-0 magic arm's string and text-line callees return no value the arm reads, so it adds the part; the getter result is not null-tested. | High / Medium | ● active | [EXP-2263](../experiments/EXP-2263-rom2-open-reads/EXP-2263.md) |
@@ -52401,6 +52566,8 @@ So in EN, as in RU (R2-ENGINE-3010), a unit whose order word `+0x50` comes back 
 **Builds on.** R2-ENGINE-823, R2-ENGINE-1923, R2-ENGINE-1925, R2-ENGINE-2530, R2-ENGINE-2880, R2-ENGINE-3010.
 
 **Evidence.** [EXP-2263](../experiments/EXP-2263-rom2-open-reads/EXP-2263.md) question Q47b, pass 05; `older-claims.tsv`.
+
+**Amended.** R2-ENGINE-3321 runs it in EN: a Retreat comes back from SAVE and LOAD as order 0x16 and the flee body runs again (a near hostile not verified; the flee body's choice not read).
 
 ### R2-ENGINE-3105
 
