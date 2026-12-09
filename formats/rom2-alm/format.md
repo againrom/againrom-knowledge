@@ -928,9 +928,29 @@ in the version field. The census tests the file header, the record order and
 the header lengths, not any payload, and sees only the loose `.alm` files of
 the two root folders and the `scenario.res` members. Every installed map
 carries one scalar and one tag on all its records, and the tile and count
-fingerprints of the save. What a newly created map holds before any placement
-remains Unknown.
+fingerprints of the save. What `L2.15439`, `L2.15440` and the dialog run
+`L2.15431` write after the fill, and whether the saved planes equal the fill, is
+Unknown.
 — R2-ASSET-231, R2-ASSET-232, R2-ASSET-233, R2-ASSET-234
+
+**New map.** The EN and RU editors build a new map from dialog template 0x82
+(`Create NEW Map`, the same in both) and fill every cell in one loop:
+
+| Map field | Source in the dialog | Values | Default |
+|---|---|---|---|
+| W at +0, H at +4 | track bar 0x521 `Map Size`, position 1..5 | 16 + 32, 64, 128, 192 or 240 (any other position 64) | 80 × 80 |
+| type-1 tile, word plane +0xc | combo box 0x3fe `Default Land`, item data of the selection | Land 0x14, Grass 0x11, Sand 0x91, Savanna 0xd1, Cracks 0x51, Flowers 0x191, Rocky 0x111, High Rocks 0x1d1, Water 0x211 | index 2 of a sorted list: Grass, 0x11 (Medium) |
+| type-2 byte, plane +0x14 | track bar 0x3f8 `Default altitude`, position | 0..126 | 64 |
+| type-3 byte, plane +0x10 | none | 0 | 0 |
+
+Check box 0x430 `Randomize &alts` adds -6..+6 (a 15-bit random number divided
+by 2730, minus 6) to every type-2 byte in 7..120. Check box 0x431
+`Randomize &tiles` replaces every tile by a random word of the row that holds
+it in the editor's table of seven-word rows (130 rows; contents not read),
+keeping bit 0x2000. Both boxes are clear by default; the altitude pass runs
+first. The shading block and its copy are computed after these passes. At
+save the transforms above leave a uniform tile of 0x11 unchanged.
+— R2-ASSET-469, R2-ASSET-470
 
 **Placed elements.** The editor keeps structures, units and ground sacks in one id map. A new element takes the
 lowest free id from 1, map `+0x8c` becomes id + 1 and the position is cell × 256 + 0x80
@@ -1198,6 +1218,26 @@ u16+0x32 through +0x30 from a runtime owner key, and archive loading copies
 loaded +0x30 to +0x32. Actor DWORD+0x14 supplies the owner receiver.
 — R2-ENGINE-071, R2-ENGINE-072
 
+The Player builder takes the type-5 records in file order. Record 1 reuses the
+only owner when Session +0x74 is 0 and the owner count is 1; every other record
+builds a Player, copies the name (record +0x14, file +0x0c) to Player +0x18
+with no conversion, stores the 1-based ordinal at +8 and registers it at the
+tail of the owner list. Every record then stores file +0x00 + 1 at Player
++0xa44 and file +4 bit 2 at +0xa60. A LOAD restores the saved list order. The
+compile keeps the last group stored for a number while it walks owners in list
+order, so a group number used by two type-5 records acts on the later
+record's group. — R2-ENGINE-3534, R2-ENGINE-3535
+
+Player words in the map: the type-4 owner word (file +0x0e) and the unit owner
+word (file 0x18) hold a type-5 ordinal, the only two words passed to the owner
+lookup by key from its two direct callers; the lookup by name is called with
+`Self` or run-time strings of unread origin; type-5 +0x00 is the player number; the 16 relation words of the k-th
+type-5 record fill the matrix row of the Player with registration word k,
+column c + 1 for word c; script parameters of player type name players too.
+No other record word reaches an owner lookup in the code read (Medium; type-10
+stage, compile and indirect calls unread).
+— R2-ENGINE-3530
+
 The existing player-record grammar supplies no proved authored owner-type
 or activity-mask default. Native table-to-Data.bin identity, NPC registry
 joins, human/AI classification and complete control-record mappings remain
@@ -1252,7 +1292,7 @@ Drop places and the map mode word (R2-ENGINE-2286): party placement reads Sessio
 
 Map checks (R2-ENGINE-2287, EN): in the EN bodies read, none of seven editor conditions refuses the load (Medium; kind 0x21 only for the building overlap; the drop place is a script action 65538, R2-ENGINE-2650, and the compile appends it with no test of its cell). For a kind-0x21 building over a held cell the setter returns 0 at the first held cell, the init does not test the result and the building is kept with the cells registered before it (High); for other kinds the path through the init is Unknown. No read body refuses the map for a repeated sack item (Medium), a missing script object (Medium) or a missing dialogue key; no message record type exists (Medium). The EN map-name copy to Session +0x1c8 takes its length from lstrlenA over the source, so it does not stop at the 64-byte field end; the destination routine L2.06092 is unread (Medium).
 
-Text fields (R2-ENGINE-2288): the player name is 32 bytes, a node name and each of ten node texts 64 bytes, a trigger prefix 128 bytes, the map name 64 and the description 512; the 48-byte unit record has no text field. The loader reads them raw at their widths and converts no code page; in EN the map name is copied as a zero-terminated string (Medium), so 63 bytes and a zero fit. The code page is Unknown.
+Text fields (R2-ENGINE-2288): the player name is 32 bytes, a node name and each of ten node texts 64 bytes, a trigger prefix 128 bytes, the map name 64 and the description 512; the 48-byte unit record has no text field. The loader reads them raw at their widths and converts no code page; in EN the map name is copied as a zero-terminated string (Medium), so 63 bytes and a zero fit. The code page is Unknown (Medium for the 866 reading of R2-ENGINE-3535). The Player builder copies the player name to Player +0x18 with no conversion; RU maps a byte above 0x7f onto the glyph range of a code page 866 letter, EN onto glyph b - 0x20 (the 866 reading is Medium; glyph shapes Unknown); neither editor imports `CharToOemA`, `OemToCharA` or their buffer forms from USER32 (a scan of ten named imports in USER32 and KERNEL32; 24 conversion references, `GetOEMCP` and the wide-character calls, unread) (R2-ENGINE-3535). No such field of the installed maps holds a byte above 0x7f (R2-ASSET-471).
 
 Party at a one-map start (R2-ENGINE-2289): in EN the party is the joining hero's and is placed from the Session +0xc0 drop list (filled from script actions 65538, R2-ENGINE-2650) or the random fallback; a Player with no hero gets none. No map field declares a party; the map's units stay their owner's actors (Medium).
 

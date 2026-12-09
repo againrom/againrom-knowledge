@@ -87,11 +87,27 @@ R2-ENGINE-631.
 At UI message `0x433`, ordinary IDs format `event%d` and construct a dialogue
 when UI bit eight is clear; otherwise the ID enters a deferred collection.
 IDs 250, 253, 254 and 255 use separate branches; 255 forwards a failure reason.
-Packet reachability and deferred replay are outside this bounded UI contract.
+Packet reachability is outside this bounded UI contract; the replay is below.
 The dialogue loader lowercases its formatted `#<key>` search key, takes its
 first substring match plus key length plus two, and cuts at next `#`. An
 absent section creates an empty body. The copied body retains loaded bytes;
 the `npc` control test uses a temporary lowercase copy. — R2-ENGINE-050
+
+The deferred collection is a queue. An ID that arrives with bit eight set goes
+to its end. The finished-child close arm clears bit eight; when the UI word is
+then exactly 1 and the queue is not empty, it reposts element 0 as `0x433` and
+removes it. One close reposts one ID, the oldest; with another UI bit set the
+ID waits for a later close. Bit eight is set by the modal push that ends the
+builder, so a second event ID that arrives before the first dialogue closes is
+queued and reposted at that close (EN and RU; the arrival in one tick, bit 8
+set by the builder and the array helpers Medium; the screen Unknown).
+— R2-ENGINE-3531
+
+With an absent section the dialogue holds one text row and one button. The
+row is 0x98 bytes, id 0xa in EN (0xb in RU), at x 0x30, y 0x24, width 0x1ac,
+height 0xac, with the literal `Nothing to say` in font1. Its constructor stores the string at +0x94 and splits it into
+lines with font1; its paint draws the lines through font1's draw slot +0x14
+(Medium for the paint as the row's slot; the screen is Unknown). — R2-ENGINE-3532
 
 The search runs on one shared text buffer that holds `town.txt`,
 `globalmap.txt`, `quest.txt` or a mission file, whichever loader ran last;
@@ -182,6 +198,44 @@ The dialogue selects font1 with spacing two and the resource base
 The two installed font1 nodes match across locales and the advance node has
 224 entries. Pixel identity, Unicode glyph labels, the source encoding and
 runtime Windows conversion remain Unknown. — R2-ENGINE-052
+
+Glyph index of a byte above 0x7f (EN and RU read; glyph shapes Unknown):
+
+| Byte | EN (selector 0) | RU (selector 1) |
+|---|---|---|
+| 0x80..0xaf | glyph 0x60..0x8f | glyph 0x90..0xbf |
+| 0xb0..0xdf | glyph 0x90..0xbf | glyph 0x90..0xbf |
+| 0xe0..0xef | glyph 0xc0..0xcf | glyph 0xd0..0xdf |
+| 0xf0..0xff | glyph 0xd0..0xdf | glyph 0xd0..0xdf |
+
+The draw advances x by the glyph's advance plus the font's spacing. A `~`
+followed by another byte draws a line and no glyph; `~~` draws one `~`; a space
+adds half of slot +0x24 before its advance. The RU input ranges 0x80..0xaf and
+0xe0..0xef are the 64 Cyrillic letters of code page 866, so RU maps a byte
+above 0x7f onto the glyph range of a code page 866 letter, EN onto glyph
+b - 0x20 (the 866 reading is Medium, an inference from the ranges; glyph shapes
+Unknown). — R2-ENGINE-3533
+
+| font1 advances (`graphics.res` `font1/font1.dat`) | EN zero / nonzero | RU zero / nonzero |
+|---|---|---|
+| glyphs 0x00..0x5f | 1 / 95 | 1 / 95 |
+| glyphs 0x60..0x8f | 15 / 33 | 15 / 33 |
+| glyphs 0x90..0xbf | 0 / 48 | 0 / 48 |
+| glyphs 0xc0..0xcf | 15 / 1 | 15 / 1 |
+| glyphs 0xd0..0xdf | 0 / 16 | 0 / 16 |
+
+The 64 glyphs that RU letters reach all have a nonzero advance. — R2-ASSET-472
+
+Map text reaches the clients as raw bytes: the Player builder copies the
+type-5 name to Player +0x18 with no conversion, and the type-7 arms read node
+names and texts raw. EN maps a byte above 0x7f onto glyph b - 0x20, RU onto the
+glyph range of the code page 866 letter of the table above (the 866 reading is
+Medium). Neither map editor imports `CharToOemA`, `OemToCharA` or their buffer
+forms from USER32 (a scan of ten named imports in USER32 and KERNEL32; 24
+conversion references, `GetOEMCP` and the wide-character calls, unread); what
+the editor stores is Medium (the system's ANSI code page). — R2-ENGINE-3535
+No type-5 player name, node name, node text or trigger prefix of the 59 EN and
+83 RU installed maps holds a byte above 0x7f. — R2-ASSET-471
 
 ## Controlled NPC keys and membership
 

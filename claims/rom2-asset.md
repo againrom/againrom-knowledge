@@ -5103,6 +5103,90 @@ Compared files: `world.res` (`data/itemname.bin`, `data/itemname.pkt`, `data/dat
 
 **Evidence.** [EXP-2223](../experiments/EXP-2223-rom2-item-groups/) `evidence/derived/census/en-ru.tsv`, `summary.tsv`, `evidence/derived/nav1/scans/en-strings-item.txt`, `evidence/derived/nav2/scans/en-strings-pat.txt`.
 
+## ROM2 new maps of the map editor, map text bytes and font1 advances (EXP-2273)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ASSET-469 | ROM2 Map Editor EN/RU new map: side 16 + size choice (32..240), every type-1 tile the land's item data, every type-2 byte the altitude (0..126), type 3 zero; defaults 64 and 64 and Grass 0x11 are Medium (sort order, track bar messages). | High / Medium | ● active | [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) |
+| R2-ASSET-470 | ROM2 Map Editor EN/RU new map options, both off by default: Randomize alts adds rand / 2730 - 6 (-6..6) to each type-2 byte in 7..120; Randomize tiles replaces each tile by a random word of its row of the table at L2.15415. | High / Medium | ● active | [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) |
+| R2-ASSET-471 | ROM2 installed maps, EN 59 and RU 83: no type-5 player name, type-7 node name, node text or trigger prefix holds a byte above 0x7f before its first zero byte; every field is nonempty. | High | ● active | [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) |
+| R2-ASSET-472 | ROM2 EN and RU graphics.res font1/font1.dat hold 224 advances, equal by range: glyphs 0x90..0xbf and 0xd0..0xdf all nonzero, 0x60..0x8f 15 zero of 48, 0xc0..0xcf 15 zero of 16, 0x00..0x5f 1 zero. | High | ● active | [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) |
+
+### R2-ASSET-469
+
+EN and RU `ROM2 Map Editor.exe`. Listings under `experiments/EXP-2273-rom2-editor-rest/evidence/native/`: the new-map command in `07-en-editor/code-L2.15416.txt` (to its early return), `08-en-editor/code-L2.15417.txt` and `10-en-editor/code-L2.15418.txt` (to its return at `L2.15419`); the dialog `07-en-editor/code-L2.15420.txt`, `code-L2.15421.txt`, `code-L2.15422.txt`, `code-L2.15423.txt`, `08-en-editor/jumparm-L2.15424.txt`, `12-en-editor/dialog-82.txt`, `07-en-editor/strings.tsv`; the map `07-en-editor/code-L2.15425.txt`, `code-L2.15426.txt` (both whole). RU: `13-ru-editor/`, `14-ru-editor/`, `09-ru-editor/grepstr.tsv`. After masking, every RU listing equals its EN twin (`evidence/derived/pairs.tsv`; the command's 256 RU lines all match, the dialog template rows 20 of 20).
+
+1. **Command** EN `L2.15416` (RU `L2.15427`). It returns 0 when `L2.15428` (unread) returns 0. It builds the dialog (`L2.15420`: template 0x82, +0x118 = +0x11c = 0), stores 0x10 at dialog +0x120 and +0x124 (`L2.15429`, `L2.15430`) and runs it (`L2.15431`, unread). A result other than 1 (`cmp eax, 1`, `je L2.15418` at `L2.15432`) frees the dialog and returns 0.
+2. **Dialog** (template 0x82, `Create NEW Map`, the same in both editors). Track bar 0x521 `Map Size` with labels 32, 64, 128, 192, 240; track bar 0x3f8 `Default altitude` (Low, High); combo box 0x3fe `Default Land` with style 0x50210103 (drop-down list, sort bit 0x100 set); check boxes 0x430 `Randomize &alts` and 0x431 `Randomize &tiles`. The data exchange `L2.15421` binds the three controls to +0x64, +0xa0, +0xdc and the check boxes to +0x118, +0x11c. The initialisation `L2.15422` calls `L2.15433`(1, 5, 1) on the size bar (unread; a range by the registry) and sends it 0x414 with 1 and 0x405 with (1, 2); it calls `L2.15433`(0, 0x7e, 1) on the altitude bar and sends 0x414 with 6 and 0x405 with (1, 0x40). It adds nine strings to the combo box (message 0x143) and stores at each returned index the item data (message 0x151): `Land` 0x14, `Grass` 0x11, `Sand` 0x91, `Savanna` 0xd1, `Cracks` 0x51, `Flowers` 0x191, `Rocky` 0x111, `High Rocks` 0x1d1, `Water` 0x211. It then selects index 2 (message 0x14e).
+3. **OK** `L2.15423`. +0x5c = the altitude bar's reply to message 0x400. The size bar's reply minus 1 (`dec eax`, `cmp eax, 4`, `ja L2.15434`) indexes the table at `L2.15424`: 0 stores 0x20, 1 stores 0x40, 2 stores 0x80, 3 stores 0xc0, 4 stores 0xf0, any other value 0x40, at +0x124; +0x120 = +0x124. +0x60 = the item data (message 0x150) of the selection (message 0x147).
+4. **Map.** The accepted arm allocates 0x3b8 bytes and calls `L2.15425`(dialog +0x120 + 0x10, dialog +0x124 + 0x10, dialog +0x60, dialog +0x5c) (`L2.15435`..`L2.15436`); `L2.15425` passes the four arguments to the map constructor `L2.15426`, allocates two blocks of W × H bytes at +0x3ac and +0x3b0 and stores +0x3b4 = 1. `L2.15426` stores W at +0 and H at +4, allocates W × H bytes at +0x14, 2 × W × H at +0xc and W × H at +0x10, and in one loop over the W × H cells (`L2.15437`..`L2.15438`) stores the low byte of argument 4 at +0x14, the low word of argument 3 at +0xc and 0 at +0x10. The planes +0xc, +0x14 and +0x10 are the type-1, type-2 and type-3 records the writers save (R2-ASSET-232).
+
+So a new map is square, side 16 plus the size choice: 48, 80, 144, 208 or 256, 80 by default. Every type-1 tile holds the chosen land's item data, every type-2 byte the altitude bar position (0..126, 64 by default), every type-3 byte 0. The combo box sorts its strings, so index 2 is `Grass` (0x11) rather than `Sand`, by the sort bit and the Windows sort order (Medium). The options of R2-ASSET-470 run next; then `L2.15439`(0, 0, 0, 0) and `L2.15440` (unread; a shading block at +0x3ac and its copy, by the registry) and a copy of the map (`L2.15441`) at document +0x54. At save the writers set the first 8 × W tiles to the last tile and mask every tile with 0x23ff (R2-ASSET-233), which leaves a uniform tile of 0x11 unchanged.
+
+**Confidence.** High for the dialog code, the template, the map constructor and the fill, EN and RU. Medium for the default land: the combo box's sort order is Windows behaviour, not read. Medium for the track-bar ranges set through `L2.15433`. Medium for the defaults 64 and 64: the position messages 0x405 and 0x414 are read as the track bar's from their numbers, and `L2.15433` is unread.
+
+**Unknown.** Run: EN original editor, File New with the defaults, save, and compare the type-1, type-2 and type-3 records of the file with 0x11, 64 and 0 over 80 × 80 cells.
+
+**Builds on.** R2-ASSET-231, R2-ASSET-232, R2-ASSET-233.
+
+**Evidence.** [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) question Q5; passes 07 to 14.
+
+### R2-ASSET-470
+
+EN and RU `ROM2 Map Editor.exe`. Listings: `10-en-editor/code-L2.15418.txt`, `07-en-editor/code-L2.05741.txt`, `07-en-editor/code-L2.15442.txt`, `12-en-editor/code-L2.15443.txt` (all whole) under `experiments/EXP-2273-rom2-editor-rest/evidence/native/`; RU `14-ru-editor/code-L2.15427.txt` calls the twins `L2.15444` and `L2.15445`.
+
+1. **Randomize alts** (check box 0x430, dialog +0x118, tested at `L2.15446`). For every cell whose type-2 byte b has 7 <= b < 0x79 (`cmp byte ptr [edx + ebp], 0x79`, `jge`; `cmp ..., 6`, `jle`), it adds q - 6, where q = r / 2730 by the multiply with 0xc00c00c1 and shift 11 (`L2.15447`..`L2.15448`), r from `L2.15443`. `L2.15443` steps a per-thread seed by seed × 0x343fd + 0x269ec3 and returns bits 16..30 (0..32767), so q is 0..12 and the step is -6..+6.
+2. **Randomize tiles** (check box 0x431, dialog +0x11c, tested at `L2.15449`). With the global `[L2.15450]` set to 1 for the pass and restored after it, it calls `L2.05741` for every cell. `L2.05741` keeps bit 0x2000 and the low 12 bits of the tile, finds the first row of seven words of the table at `L2.15415` (130 rows) that holds the tile, and with the global 1 stores `L2.15442`(word 0 of that row). `L2.15442` counts the row's words up to the first 0xffff (7 counts as 6), takes index r × n / 32767 by the multiply with 0x80010003 and shift 14, retries while the word there is 0xffff, and returns it. A tile in no row keeps its masked value. Bit 0x2000 is ORed back.
+
+The altitude pass runs before the tile pass; both run before the shading call of R2-ASSET-469. Both check boxes are 0 from the dialog constructor.
+
+**Confidence.** High for the two passes as read, EN; RU by the calls of the masked-equal command. Medium for the table's contents and the values reached: the table at `L2.15415` was not read.
+
+**Builds on.** R2-ASSET-469.
+
+**Evidence.** [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) question Q5; passes 07, 10, 12, 14.
+
+### R2-ASSET-471
+
+Population: every `.alm` file of the root folder (EN 13, RU 37) and every `.alm` member of `scenario.res` (46 per root). Instrument: `experiments/EXP-2273-rom2-editor-rest/evidence/census.py`, tables `evidence/derived/map-text-bytes.tsv` and `map-text-population.tsv`. Each map is walked record by record (headers of 20 bytes, type 0 of 660 bytes, type 5 a multiple of 76, type 7 as three counted arrays of 796, 796 and 184 bytes, R2-ENGINE-041) and must end at the file's end; all 142 maps do. Each field is read up to its first zero byte.
+
+| Field (offset in its element) | EN fields | RU fields | Bytes above 0x7f |
+|---|---|---|---|
+| type-5 player name (+0x0c, 32 bytes) | 360 | 548 | 0 |
+| type-7 node name (+0x00, 64 bytes) | 2341 | 2400 | 0 |
+| type-7 node text (+0x9c + 64 k, ten of 64 bytes) | 23410 | 24000 | 0 |
+| type-7 trigger prefix (+0x00, 128 bytes) | 719 | 728 | 0 |
+
+The `scenario.res` maps give equal rows in EN and RU except one trigger prefix fewer in RU (715 and 714, as R2-ASSET-248). The player-name counts equal the type-5 record census of R2-ASSET-238. Every field holds at least one byte before its zero.
+
+So the installed maps fix no code page for these fields: their bytes are all below 0x80.
+
+**Confidence.** High for the counts over this population. Bytes after a field's first zero byte were not counted.
+
+**Builds on.** R2-ASSET-238, R2-ASSET-248, R2-ENGINE-041, R2-ENGINE-2288.
+
+**Evidence.** [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) question Q6; generation run 2.
+
+### R2-ASSET-472
+
+Input: the member `font1/font1.dat` of `graphics.res` in each root, the only member of the root archives whose key ends in `font1.dat`, read as little-endian four-byte signed advances (R2-ENGINE-052). Instrument: `experiments/EXP-2273-rom2-editor-rest/evidence/census.py`; table `evidence/derived/font1-advances.tsv`.
+
+| Glyph range | EN zero / nonzero | RU zero / nonzero |
+|---|---|---|
+| 0x00..0x5f | 1 / 95 | 1 / 95 |
+| 0x60..0x8f | 15 / 33 | 15 / 33 |
+| 0x90..0xbf | 0 / 48 | 0 / 48 |
+| 0xc0..0xcf | 15 / 1 | 15 / 1 |
+| 0xd0..0xdf | 0 / 16 | 0 / 16 |
+
+The file holds 224 advances in each root, glyphs 0x00..0xdf; no glyph index above 0xdf has an advance. R2-ENGINE-052 reads that both font1 nodes hash equal across the roots; the equality of the advance members was not compared here.
+
+**Confidence.** High for the counts. The glyph shapes of `font1.16` were not read.
+
+**Builds on.** R2-ENGINE-052.
+
+**Evidence.** [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) question Q3; generation run 2.
+
 ## ROM2 loose root maps: building kinds by state-15 arm (EXP-2214)
 
 | ID | Claim | Confidence | Status | Evidence |
