@@ -19333,6 +19333,27 @@ Listings `evidence/listings/pass07/functions.txt` (`R0512`, 317 instructions, re
 
 **Extends.** `SESS-LOAD-009`, `SESS-START-036`, `TOWN-121`.
 
+## EXP-0689 claims
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1638 | The owner save runforyourlife holds the hero's order `ord+8` 1, `+9` 3, `+0xa` (84,97) and, mid-step, sub-cell 0x8e,0x72; after the EN original's LOAD the live record held the same values. | High | ● active (branch candidate) | [EXP-0689](../experiments/EXP-0689-rom1-pike-chase/) |
+
+### SAV-1638
+
+- SAV side (`tools/savfull -fields`, `-chase` on the owner save; values in `evidence/sav-side.tsv`): the hero is record 37
+  (Human, cell (54,114), sub-cell 0x8e,0x72), `ord+8` 1, `ord+9` 3, `ord+0xa` (84,97), `ord+0x14` 1, `actor+0x50` 1,
+  `actor+0x54` 1.
+- Live side (`AI-1252`): the harness held at the first `R0193` entry; the hero's record held the same `ord+8`, `ord+9`,
+  `ord+0xa`, `ord+0x14`, `actor+0x50`, `actor+0x54`, cell and sub-cell bytes.
+
+**Confidence.** High for the decoded values and the live values.
+
+**Extends.** `SAV-1066` (the order bytes are copied raw), `SAV-1465`.
+
+**Unknown.** `ord+0xc`: `SAV-1066` copies the order bytes raw, and no committed table holds the saved `ord+0xc` or the live
+one; whether the saved word is a key that the LOAD maps to a live object, and which routine does it, stays Unknown.
+
 ## SAVE label input path and the saved route driver (EXP-0681)
 
 | ID | Claim | Confidence | Status | Evidence |

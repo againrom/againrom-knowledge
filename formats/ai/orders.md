@@ -500,6 +500,12 @@ every other order that has a "walk there, then do a thing" shape.
 - The pursuit's near search is counted per centred call: `mover+0x78` (a byte) rises on every centred call past the stop test, an
   endpoint-match return included; the one clear in the windows read is the near search (stores to `+0x78` elsewhere are not censused). The near search runs when the dynamic list is empty or
   the counter exceeds `ctx+0x585c0` (shipped 32), and `mover+0` equals `mover+1`. On calls with unchanged target identity and no endpoint match it runs on the 33rd centred call after the last one and the stepper alone runs in between; a call after an endpoint match takes the new-target path (`AI-743`). High for the branches, Medium for the cadence (`AI-885`).
+- Every re-search tail of the pursuit, the one-node rebuild included, stores `mover+0x8c` from the victim's cell read at
+  the start of that call (`L13299`); the executor tail clears `mover+0x98` and, for command state 11, stores `ord+8`
+  = 0 and calls `R0004` (`AI-1251`, High). At a held route end a Goblin_Pike member stood until its next full search,
+  2 to 31 sub-ticks after entering the cell, by one of three paths: an endpoint match, a rebuild then a match, or a
+  near-search pass whose tail cleared `mover+0x98`, after which `ord+8` read 11 until the line before the next pass and 5 after (`AI-1250`, 22 episodes of one save, a member standing on a cell it had reached, Medium for scope).
+  Each step of those chasers and the hero took exactly `mover+0xaa` sub-ticks in 262 of 262 steps of one save (`MOVE-278`); after a LOAD the hero carried on with the saved move order, which kept `ord+0xc` as the hold record had it (`AI-1252`; whether the LOAD maps that word is Unknown, `SAV-1638`).
 - A guard member's chase is judged on that pass: it ends at the first pass without a winner,
   and the member walks back to its post (`AI-794`, Medium). The break distance field `actor+0xa5` is stored 5 once, in the
   constructor; the one other direct store is `L00261`, which also stores 5 (`AI-891`, `AI-903`; wider stores and block copies are not searched). A guard pursuit threshold in cells stays Unknown.

@@ -231,7 +231,7 @@ candidate-found branch, and the no-candidate exit never touches it (`AI-328`). T
 the found path when the engagement-suppression clause above fires: the target is written, then the
 order kind is put back to `0` (`AI-GUARD-007`). The engage routine's refusal for that clause is a tail call of the acquire routine `R0022`, which acquires; it is not a no-op (`AI-GUARD-007`, `AI-886`). Inside the scan itself, the order kind and the flag
 that triggered the re-scan are the only fields reset; the AI-owner exit then calls `R0205`, an idle turn that stores `actor+0x54`, `ord+0x54` and
-the second facing byte and calls the turn routine `R0056` (`AI-864`). `R0056` and its one callee store the wanted facing, a turn counter, a turning flag, the current facing and `+0x9d` (meaning unread), and in the window `R0056..L18254` no order, route or position field (`AI-884`, High for the window, Medium for the call; `AI-395` records two stores past it); the divisor `[this]` of the idle turn's random step stays Medium.
+the second facing byte and calls the turn routine `R0056` (`AI-864`). `R0056` and its one callee store the wanted facing, a turn counter, a turning flag, the current facing and `+0x9d` (meaning unread), and in the window `R0056..L18254` no order, route or position field (`AI-884`, High for the window, Medium for the call; `AI-395` records two stores past it); the divisor `[this]` of the idle turn's random step stays Medium. In one trace of a chasing Goblin_Pike group `ord+8` read 11 after near-search passes; the store was not observed live (`AI-1250`, Medium).
 
 ## What the group-level scorers call
 

@@ -2322,6 +2322,46 @@ were not read. Whether another append to `[L00240]` reaches a Sack: the 40
 instructions that name `L00240`, `SAV-LOADREG-878`'s append helper, untraced wrappers and other tick
 containers (`MOVE-TICK-014`) are not traced.
 
+## EXP-0689 claims
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-278 | In one EN owner save each of 262 completed steps of the hero and five Goblin_Pike took exactly Mover `+0xaa` sub-ticks (both ends counted); `+0xa8`, `+0xaa` recompute from the logged speed, multiplier, heights and costs in 262 of 262. | High / Medium | ● active (branch candidate) | [EXP-0689](../experiments/EXP-0689-rom1-pike-chase/) |
+
+### MOVE-278
+
+The one EN launch of EXP-0689 (owner save `runforyourlife`, menu LOAD, no input after it). Table `evidence/steptime.tsv`;
+listing `evidence/p1-windows-listing.txt` (`R1088`, `R0047`, `R0054`).
+
+- Read: `R0054` calls `R1088` (`L06858`) only when the facing equals the wanted facing, stores `+0xac` = 0
+  and calls the stepper `R0047`, which increments `+0xac` (`L17633`) and centres the sub-cell bytes when `+0xac`
+  is not below `+0xaa` (`L06900..L07100`). `R1088` computes, in the arm taken when `[actor+vt+0x20]` returns 1 (`L06862..L20813`; the other arm reads the speed
+  alone), in all 262 steps, the value it stores in `+0xa8` from the speed
+  (group AI byte `+0x44` when nonzero, else `actor+0x8c`, `L06933..L06865`), the multiplier `world+0x58db4`
+  (`L06868`), the height bytes of the two cells at `world+0x9451c` (`L06866..L10363`, clamped to 32), the two cost
+  bytes `R1087` returns (`L05500`, `L05501`; their byte sum halved, 0 read as 8) and the clamp 1..63; the
+  strides `+0xb0`, `+0xb1` from the direction tables (`world+0x58eb0`, `+0x58eb8`), times the double at `L06908`
+  when both are nonzero; `+0xaa` = 256 divided by the first nonzero stride, rounded up (`L06880..L06881`).
+- Run: a transit start is a `R1088` hit; the inputs were logged at `L20814`, `L06868` (with `world+0x58db4`),
+  `L20815`, `L06872`, `L20816`. 263 transit starts of the six units, 262 completed (one open at the trace's end);
+  transit sub-ticks (arrival line minus start line, plus one: the start line is the first stepper call) equal `+0xaa` in 262
+  of 262. With the double taken as 0.707 (`MOVE-200`) and truncation, the recomputed value and duration equal the logged ones in 262 of 262.
+- Speed used (`L06868`): 24 for each Goblin_Pike (group byte `+0x44` 0, so `actor+0x8c`); 15 for the hero in all 30 steps
+  with the group byte 15 (the group term of `MOVE-GROUP-030`); `actor+0x8c` is 15 too, so the run does not separate the two
+  sources for him; multiplier 8.
+- Per unit and cost bytes 8/8 (the common case), transit sub-ticks min / median / max: goblins straight 8..10 /
+  11 to 13 / 13..18, diagonal 11 / 16 / 26..29; hero straight 16 / 20 / 20 (9 steps), diagonal 20 / 26 / 43 (13 steps).
+  Cost 6/6: goblins straight 8, diagonal 12 or 13; hero straight 13 (6 steps). The spread inside one cost class is the height
+  term. Counts per row are in the table.
+
+**Confidence.** High for the equality with `+0xaa` and the recomputation over the 262 steps, which confirm the read
+instructions. Medium for the per-class figures as a description of other maps or units: one save, one chase.
+
+**Extends.** `MOVE-RATE-029`, `MOVE-199`, `MOVE-200` (live check: the Goblin_Pike row of `MOVE-200`, straight 11 and diagonal 16
+on flat cost-8 ground, is the median here), `MOVE-GROUP-030`.
+
+**Unknown.** Other saves, maps and groups; which of the group byte and `actor+0x8c` gives the hero's speed.
+
 ## Loaded occupancy in two foreign-written saves
 
 | ID | Claim | Confidence | Status | Evidence |

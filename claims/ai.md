@@ -4721,7 +4721,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) and C
 |---|---|---|---|---|
 | AI-413 | In the pursuit pass `mover+0x8a` is a word holding the static route count after the last full search or single-node rebuild, set to 0x00ff when the victim differs from `mover+0x7c`; the mover constructor zeroes it. | High / Medium | ● active (amended) | [EXP-0494](../experiments/EXP-0494-pursuit-search-cadence/EXP-0494.md) |
 | AI-414 | On a pass by a centred mover whose victim differs from `mover+0x7c` and whose edge distance exceeds the stop distance, the full static search runs (threshold 5); an off-centre mover finishes its step and a mover within stop turns. | High | ● active | [EXP-0494](../experiments/EXP-0494-pursuit-search-cadence/EXP-0494.md) |
-| AI-415 | For an unchanged victim a re-search is a full search only while the last count exceeds 5; at 5 or less it rebuilds the old route end as one node, count 1, until a route-end match clears `mover+0x7c` and forces a full search. | High / Medium | ● active | [EXP-0494](../experiments/EXP-0494-pursuit-search-cadence/EXP-0494.md) |
+| AI-415 | For an unchanged victim a re-search is a full search only while the last count exceeds 5; at 5 or less it rebuilds the old route end as one node, count 1, until a route-end match clears `mover+0x7c` and forces a full search. | High / Medium | ● active (amended) | [EXP-0494](../experiments/EXP-0494-pursuit-search-cadence/EXP-0494.md) |
 | AI-416 | With an empty dynamic list the stepper takes no step and only turns `mover+0` toward `mover+1`; position, claim and `mover+0x90` stay, and unless the near search set `mover+0x98` (`AI-373`) the next sub-tick passes again. | High | ● active | [EXP-0494](../experiments/EXP-0494-pursuit-search-cadence/EXP-0494.md) |
 | AI-417 | At most one pass per sub-tick, none in transit or on arrival. Byte `mover+0x78` counts centred out-of-stop passes since the last near search; byte `mover+0x09` near searches and route-end matches since the last full search or rebuild. | High / Medium | ● active | [EXP-0494](../experiments/EXP-0494-pursuit-search-cadence/EXP-0494.md) |
 | AI-418 | Modelled band case (rings 1..4 impassable): from Chebyshev 7 a pursuer with reach below 7 raises `mover+0x98` on its first pass; from 12 it walks to ring 5 and raises it there when reach is below 5, else stands in reach. | Medium | ● active | [EXP-0494](../experiments/EXP-0494-pursuit-search-cadence/EXP-0494.md) |
@@ -4763,6 +4763,8 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) and C
 **Confidence.** High for the branch structure, read whole. Medium for the emulated sequence, which depends on the harness's step model.
 
 **Unknown.** How often play reaches the rebuild with a moved victim; the near search then aims at the old route end while picker B uses the victim's current position (`AI-373`).
+
+**Amended.** `AI-1251` reads the tail every re-search shares: the one-node rebuild also stores `mover+0x8c` from the victim's cell read at the start of that call (`L13299`), so after a rebuild the route-end match needs only the cell test until the victim moves. It supersedes the sentence "The rebuild does not read the victim's current cell" in the second bullet. `AI-1250` counts, for one save, 6 of 22 held ends passed by a rebuild with the victim off the cached cell; how often play reaches it, and what the near search aims at, stay Unknown.
 
 ### AI-416
 
@@ -10231,7 +10233,7 @@ Mover byte `+0x08` is 5 on all 1 134 (`AI-692`); its writers are `AI-691` and `A
 | AI-740 | Guard assigns from shared sight, hostility/invisibility filtering, a Chebyshev clip about the live centroid and per-member scoring; a targetless member walks to its post or idles there; no pursuit-time or post-distance gate read. | High / Medium | ✔ promoted (branch candidate) | [EXP-0615](../experiments/EXP-0615-group-giveup/) |
 | AI-741 | Guard clips with its stored radius before testing its membership latch; a populated latch-zero pass rolls base+4+jitter for later passes, and the counter is incremented without a pursuit-time threshold. | High / Medium | ✔ promoted (branch candidate) | [EXP-0615](../experiments/EXP-0615-group-giveup/) |
 | AI-742 | Guard give-up retains the execution target and attacker-cell memory, but the bodies read do not read it for the next group assignment; the remembered cell can admit a candidate through the ordinary gates; no cooldown in the bodies read. | High / Medium | ✔ promoted (branch candidate) | [EXP-0615](../experiments/EXP-0615-group-giveup/) |
-| AI-743 | After crossing arrival the next actor call can resume pending pursuit; an endpoint/cache match clears target identity and returns without a step, so next-step delay depends on route refresh, facing and failure rather than one fixed wait. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0615](../experiments/EXP-0615-group-giveup/) |
+| AI-743 | After crossing arrival the next actor call can resume pending pursuit; an endpoint/cache match clears target identity and returns without a step, so next-step delay depends on route refresh, facing and failure rather than one fixed wait. | High / Medium / Unknown | ✔ promoted (branch candidate, amended) | [EXP-0615](../experiments/EXP-0615-group-giveup/) |
 | AI-744 | Both shipped mission-20 maps place ten A_Brigand1 and one F_BrigandLeader1 in owner-3 group 5; their initial definitions give Short Bow reach 4 and Two Handed Axe reach 1, with no mana, known spells or weapon castSpell property. | High / Medium | ✔ promoted (branch candidate) | [EXP-0615](../experiments/EXP-0615-group-giveup/) |
 | AI-745 | Group engagement can use weapon reach, a weapon spell or a class spell; point/area payloads and attached poison can damage after source separation, but the read paths do not establish a complete nonadjacent-damage inventory. | High / Medium | ✔ promoted (branch candidate) | [EXP-0615](../experiments/EXP-0615-group-giveup/) |
 
@@ -10365,6 +10367,8 @@ next cell of an actual stale-route end; no original program ran.
 including target cell, order progress, route counts, caches and facing.
 
 **Amended.** By `AI-885`: the endpoint-match return leaves the counter `mover+0x78` uncleared; the next call takes the new-target path and not the stepper-only path.
+
+**Amended.** `AI-1250` records the consecutive calls at 22 identified stale ends in one owner save (EN original): the member stood on the end until the next full search, 2 to 31 sub-ticks later, by an endpoint match, a rebuild then a match, or a near-search pass whose tail cleared `mover+0x98`, after which `ord+8` read 11 until the line before the next pass and 5 after (Medium for scope). The card's "no original program ran" and its Unknown (record consecutive invocations) are met for those 22 ends of one save; other saves stay open.
 
 ### AI-744
 
@@ -10779,6 +10783,92 @@ In the complete listed R0218 body the object rectangle walk and paired hit store
 **Confidence.** Medium for the bounded ordering/no-local-clear observation, with no complete caller/visibility census. Unknown which unit, structure, sack or corpse remains nameable after sight loss. A matching field offset or an explored-cell screenshot from another game is not evidence.
 
 **Unknown.** Read the visibility-state writers and every population's preparation route. A future mission run must move own sight away from an explored enemy unit, structure, sack and corpse, keep the pointer over each old rectangle and compare hover, panel and draw state.
+
+## EXP-0689 claims
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1250 | In one owner save (EN original) a Goblin_Pike at its held route end stood until its next full search, 2 to 31 sub-ticks later, in 22 of 22 episodes: 6 endpoint matches, 6 rebuild then match, 10 near-search passes with `+0x98` cleared. | High / Medium | ● active (branch candidate) | [EXP-0689](../experiments/EXP-0689-rom1-pike-chase/) |
+| AI-1251 | In `R0043` each re-search tail, the one-node rebuild included, stores `mover+0x8c` from the victim's cell read at call start (`L13299`); the executor tail clears `+0x98` and for `actor+0x50` 11 stores `ord+8` 0 and calls `R0004`. | High | ● active (branch candidate) | [EXP-0689](../experiments/EXP-0689-rom1-pike-chase/) |
+| AI-1252 | After a menu LOAD of the owner save (EN original) the hero carried on with the saved move order: `ord+8`, `+0xa`, `+0xc` kept, the saved step went on from 4617, and `ord+8` first read 6 at 5286, 12 sub-ticks after he reached the order cell. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0689](../experiments/EXP-0689-rom1-pike-chase/) |
+
+### AI-1250
+
+One launch of the EN `rom.exe` under `tools/origrun`, a main-menu LOAD of the owner save `runforyourlife` (setup: the
+original's own save only; no poke, no table change, no game input after the LOAD), sub-ticks 4616 to 5733 (the trace's last table row; episodes entered between 4670 and 5447); the
+hero walked its saved move order and five Goblin_Pike of the Guard group chased it. Tables `evidence/routeend.tsv`
+(summary) and `evidence/routeend-detail.tsv` (per sub-tick), breakpoints of `AI-1251`'s sites logged per member.
+
+- An episode starts on the first sub-tick line on which the member is centred on its Mover `+0x76` while `ord+8` is 5
+  or 6, `ord+0xc` is the hero and the hero stands on another cell; it ends at the member's next full-search branch
+  (`L19316`). A re-entry before that end belongs to the same episode.
+- 22 episodes (members m1 to m5). In 22 the member left no cell between the entry and the full search (the tables count cell changes).
+- 6 episodes: `mover+0x8c` equalled the hero's cell at the entry; the next pass returned at the endpoint match
+  (`L13300`) and the pass after it ran the target-change block and the full search: 2 sub-ticks.
+- 6 episodes: `mover+0x09` was 2 at the entry; the pass took the re-search, rebuilt the one-node route, stored `+0x8c`
+  (`L13299`) and matched in the same call; the full search followed on the next pass: 2 sub-ticks in 5, 29 in one
+  (m5 at 5037, whose first `R0043` hit came 28 sub-ticks after the entry).
+- In 9 of the 22 episodes the member made no pass of `R0043` for 10 or more sub-ticks (largest 28, m5 at 5037, and 16 in
+  five episodes); what spaces the passes was not read.
+- 10 episodes: the pass ran the near search (`L01901`), the tail cleared `+0x98` (`L05750`) and stored `ord+8` 0 with a
+  call of `R0004` (`L00011`, read; the table holds no line with `ord+8` 0); `ord+8` read 11 from the next line until the
+  line before the next pass (up to 15 lines) and 5 after; one or two such passes, then a rebuild with a match, then the
+  full search: 5, 6, 12, 16, 19, 22, 26, 30, 30 and 31 sub-ticks.
+- `actor+0x50` is 11 in the save for the five members (`evidence/sav-side.tsv`); every near-search pass above reached
+  `L00011`, the arm that `actor+0x50` 1, 0xa or 0x17 does not reach. Mover `+0x98` read 0 on every sub-tick line (the tail
+  clears it in the pass that raised it).
+
+**Confidence.** High for the hit sequences and counts in this trace. Medium for the scope: one save, one group, one
+launch, open ground. That the near search raised `+0x98` rests on the tail's clear hit in the same pass (the setter
+site of that pass was not traced; the static read of the setters is `AI-373` and `AI-543`).
+
+**Unknown.** Which store inside `R0004` left `ord+8` 11 in the trace (`AI-524` reads 0xb for an AI owner without a pick,
+`L00810..L00125`, and `AI-864` the store at `L00124`; not observed live), which pass stored 5 again (5 on the line
+before the next pass coincides with the `R0009` hits naming the hero every 16 sub-ticks), and what spaces the passes; a
+live census over other saves.
+
+### AI-1251
+
+Pass P1 listing `evidence/p1-windows-listing.txt` (EN `rom.exe`, windows `R0043..R0039`, 247 instructions, and
+`L00010..L09085`, 93 instructions).
+
+- `L19381..L20808` store the victim's Position word (`[victim+0x10]+2`) in a local at the start of the call.
+- The full search (`L01894`) and the one-node rebuild (`L13288..L01898`, jump to `L20809`) share the tail: `+0x8a`
+  := the static count (`L13287`), `+0x74` := the local (`L13298`); with a count of 0, `+0x76` := the unit's own cell,
+  `+0x8c` := the local, `+0x98` := 1 (`L16421`..`L00161`); otherwise `+0x76` := the cell of the node at
+  `actor+0x164` and `+0x8c` := the local (`L13297`, `L13299`); then `+0x7c` := the victim, `+0x09` := 0.
+- After the tail the same call reaches the endpoint test (`L06963`, `L06964`): the unit's cell against `+0x76` and
+  `+0x8c` against the local. After a rebuild `+0x76` is unchanged and `+0x8c` is the victim's present cell, so a unit
+  standing on its route end matches in that call.
+- Executor tail: `L14272` tests `+0x98`; nonzero is cleared (`L05750`); `actor+0x50` 1, 0xa and 0x17 have their arms
+  (`L20810`, `L14991`, `L20811`); any other value, 11 included, stores `ord+8` = 0 (`L00114`) and calls
+  `R0004` (`L00011`).
+
+**Confidence.** High: the instructions are read whole in two windows of one image.
+
+**Extends.** `AI-524`, `AI-541`; the tail is theirs, the new reading is the `+0x8c` store of the shared tail.
+
+### AI-1252
+
+The one EN launch of EXP-0689. The harness held at the first `R0193` entry (command `stopat 4616`) and recorded the hero there; trace lines follow on every sub-tick. Tables `evidence/heroload.tsv`
+and `evidence/heroorders.tsv`.
+
+- At the hold: `ord+8` 1, `ord+9` 3, `ord+0xa` (84,97), `ord+0x14` 1, `ord+0x20` 0, `actor+0x50` 1, `actor+0x54` 1,
+  cell (54,114), sub-cell bytes 142,114 (the values `SAV-1638` decodes from the save).
+- From sub-tick line 4617 the sub-cell bytes changed by +14 and -14 per sub-tick; the cell became (55,113) on line 4625.
+  On the way `ord+8`, `ord+0xa`, `ord+0xc` (same as the hold record), `ord+0x14`, `ord+0x20` and `actor+0x50` kept their hold values; `ord+9`
+  was 0 and `actor+0x54` 0 or 1 on the centred lines, and 3 and 1 in transit. The saved step went on from 4617; the first
+  centred line is 4634. The hero arrived on (84,97) at 5274 (`ord+8` 1, `actor+0x54` 0). On line 5286 he stood there with
+  `ord+8` 6, `ord+0xc` changed, `actor+0x50` 12; `actor+0x54` 1 on 5287 and 3 with `ord+9` 1 from 5296 (the strike cycle
+  of `AI-524`), repeating at 5316, 5339, 5362, 5382.
+- The entry `R0007` (the member reset of `AI-527`) was hit at 5286 with the hero as actor (return `L20812`); the entries
+  `R0004`, `L00121`, `R0401`, `R0013` did not name the hero; the `R0009` hits that named the hero carried it
+  as the second stack argument (the members' Guard engage).
+
+**Confidence.** High for the field values per sub-tick. Medium for scope (one save, one launch).
+
+**Unknown.** The routine that stores the hero's `ord+8` 6 (first read on line 5286): an entry hit (`R0007`) without a
+store trace; a breakpoint census of the order-record stores during that sub-tick would settle it.
 
 ## Guard machine per pass, walk home and a blow on the way
 

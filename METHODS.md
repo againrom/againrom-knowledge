@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6334. Observation: 143. Static analysis: 5426. Mixed: 765.
+Claims labelled: 6339. Observation: 143. Static analysis: 5431. Mixed: 765.
 
 ## Ledger ai
 
@@ -337,7 +337,7 @@ Claims labelled: 6334. Observation: 143. Static analysis: 5426. Mixed: 765.
 | AI-412 | static analysis | ● active (partially retracted) |
 | AI-413 | static analysis | ● active (amended) |
 | AI-414 | static analysis | ● active |
-| AI-415 | static analysis | ● active |
+| AI-415 | static analysis | ● active (amended) |
 | AI-416 | static analysis | ● active |
 | AI-417 | static analysis | ● active |
 | AI-418 | static analysis | ● active |
@@ -546,7 +546,7 @@ Claims labelled: 6334. Observation: 143. Static analysis: 5426. Mixed: 765.
 | AI-740 | static analysis | ✔ promoted (branch candidate) |
 | AI-741 | static analysis | ✔ promoted (branch candidate) |
 | AI-742 | static analysis | ✔ promoted (branch candidate) |
-| AI-743 | static analysis | ✔ promoted (branch candidate) |
+| AI-743 | static analysis | ✔ promoted (branch candidate, amended) |
 | AI-744 | mixed | ✔ promoted (branch candidate) |
 | AI-745 | static analysis | ✔ promoted (branch candidate) |
 | AI-750 | mixed | ✔ promoted (branch candidate) |
@@ -568,6 +568,9 @@ Claims labelled: 6334. Observation: 143. Static analysis: 5426. Mixed: 765.
 | AI-771 | static analysis | ● active (branch candidate) |
 | AI-772 | static analysis | ● active (branch candidate) |
 | AI-773 | static analysis | ● active (branch candidate) |
+| AI-1250 | static analysis | ● active (branch candidate) |
+| AI-1251 | static analysis | ● active (branch candidate) |
+| AI-1252 | static analysis | ● active (branch candidate) |
 | AI-776 | static analysis | ● active (branch candidate, amended) |
 | AI-777 | static analysis | ● active (branch candidate) |
 | AI-778 | static analysis | ● active (branch candidate) |
@@ -2123,6 +2126,7 @@ Claims labelled: 6334. Observation: 143. Static analysis: 5426. Mixed: 765.
 | MOVE-183 | static analysis | ● active |
 | MOVE-184 | static analysis | ● active |
 | MOVE-187 | static analysis | ● active |
+| MOVE-278 | static analysis | ● active (branch candidate) |
 | MOVE-191 | mixed | ● active (branch candidate) |
 | MOVE-192 | static analysis | ✔ promoted (branch candidate) |
 | MOVE-194 | static analysis | ✔ promoted (branch candidate) |
@@ -5186,6 +5190,7 @@ Claims labelled: 6334. Observation: 143. Static analysis: 5426. Mixed: 765.
 | SAV-1546 | static analysis | ✔ promoted |
 | SAV-1590 | static analysis | ● active |
 | SAV-1575 | static analysis | ● active |
+| SAV-1638 | static analysis | ● active (branch candidate) |
 | SAV-1576 | static analysis | ● active |
 | SAV-1577 | static analysis | ● active |
 | SAV-1628 | static analysis | ● active (branch candidate) |
