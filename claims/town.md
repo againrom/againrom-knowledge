@@ -3690,7 +3690,7 @@ character panel at `campaign+0xe0` (vtable `L00722`), so `this+0x8` is that pane
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | TOWN-594 | `R1324` returns the `MissionObjects` value minus 1 with default 1, so a mission with no entry gives 0, the first 8-byte record at `campaign+0xc4`, which the campaign message arm at `L19900` writes to `+0x100` and `+0x104`. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
-| TOWN-595 | `R1795` (57 instructions) contains no x87 instruction and no float-to-integer call: it has no log10 and converts nothing; the frame argument at both draws is `[this+0x20]` (`CBackPack+0x20`, `SPR256-077`). | High / Medium / Unknown | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| TOWN-595 | `R1795` (57 instructions) contains no x87 instruction and no float-to-integer call: it has no log10 and converts nothing; the frame argument at both draws is `[this+0x20]` (`CBackPack+0x20`, `SPR256-077`). | High / Medium / Unknown | ● active (amended) | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
 
 ### TOWN-594
 
@@ -3723,6 +3723,8 @@ Listing `evidence/listings/pass07/functions.txt` (`R1795`, 57 instructions; `der
 **Unknown.** The `_ftol` result for `log10` of 0 and of a negative value, and the frame sizes. The run that settles it: read the producer `R0562` and the sprite archive frame table with the committed `spr256` tools.
 
 **Extends.** `SPR256-077`, `ITEM-136`, `ITEM-137`, `ITEM-138`.
+
+**Amended.** Its Unknowns are answered: `_ftol` gives 0 for both `log10` error values under a control word with the invalid mask set (`ITEM-320`), and the six frames of `backpack/sprites.256` are all 32 x 32 with literal pixels rising with the index (`ITEM-321`; Medium for the drawn size).
 
 ## Tavern campaign transitions
 

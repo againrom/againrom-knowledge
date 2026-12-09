@@ -336,6 +336,11 @@ A diagonal step adds `trunc(0.707 v)` to each axis, truncated toward zero, for
 is 24 calls of 11 against 16 calls of 16. In the diagonal octants both cell bytes change on the
 same call for v 2..63; at v = 1 the diagonal stride is 0. — MOVE-200
 
+A zero-stride diagonal transit leaves the cell and sub bytes unchanged, so the next walk call finds the unit centred,
+adds 1 to `+0x78` and restarts the transit (`+0xac` 0, then 1); the unit does not leave its cell in the walk arm's own instructions (Medium in play, `MOVE-282`) and
+the 256-call duration is not reached in them. The walk's `+0x78` rises only on centred calls. — MOVE-282, MOVE-200,
+MOVE-REFRESH-012
+
 ## Blocked routes and retries
 
 An off-centre ordinary walk or pursuit continues `R0039` and returns

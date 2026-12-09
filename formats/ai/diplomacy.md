@@ -76,6 +76,10 @@ one action never updates the reverse relation. — AI-DIPLO-005
 
 For a player loaded from the map, a caster that hooks itself in its own Darkness meets the forced diagonal, so the flip writes nothing (other writers during play are not counted). — AI-984
 
+The cast arm `R0003` is reached by three rel32 calls; two of them pass the actor whose `+0x64` object it runs on and the
+third passes its caller's argument (Medium). In the swept `.text` no decoded instruction with a base register addresses
+`+0xbbe9..+0xbbed`; the hook's callee `R0126` was not read. — AI-1264
+
 ### Persistence and the wire
 
 The matrix is serialised **verbatim** as part of the 2508-byte (`8 + 2500`) sub-object at

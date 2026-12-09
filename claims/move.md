@@ -292,6 +292,8 @@ Committed listings `EXP-0549` `e03-fn-R0402.txt` (`R0402`, whole), `EXP-0386` `c
 
 **Amended.** Clause (d) names the static list's "tail waypoint". `MOVE-208` reads `R0055` again: the far branch takes the node at the list pointer `+0x160` (the head), and the near branch takes the node at index `DynamicByStaticLookup` counted from that head (head identity Medium, `MOVE-208`). The other clauses stand.
 
+**Amended.** Clause (b) and the Confidence sentence "it increments on every tick of an unfinished move order, stepping or not" are narrowed by `MOVE-282`: `R0178` increments `mover+0x78` only on a centred call whose gap exceeds the allowance (`L19392`); an off-centre call returns through `R0039` without touching it, so the count rises on every tick only while the unit is centred (waiting, turning or restarting a transit), not while it steps.
+
 ### MOVE-TICK-013
 
 **The tick loop's container is a pooled doubly-linked list embedded in a 0x20-byte manager at `[L00240]`, its walk is head→tail, and its order is pure insertion history — the only insert operation that exists for it is AddTail.** Layout (ctors `R0120` → `R1333`): vptr `L06791` @+0, then an MFC-shaped CObList @+4 — head @+8, tail @+0xc, count @+0x10, node free-list @+0x14, CPlex block chain @+0x18, blockSize 10 @+0x1c. Nodes are 12 bytes (`next`@+0, `prev`@+4, `element`@+8), pooled in CPlex blocks of 10 (`R0302` → `R0540(…,10,0xc)`), freed nodes pushed LIFO on the free list. The iterator (`R0028`/`R1334`) advances **before** the element is processed, which is what makes the teardown's self-removal safe. The same class serves three more populations: the **dead list** at `*(world+0xc)`, a **per-player list** at `*(player+0x20)`, and the 0x48-byte **group** objects on `player+0x24`. Mutation surface, complete: insert = `R0412` (AddTail; NewNode has exactly two callers, the other an inlined tail-append on a caller-local list in `R0109`); remove = unlink (`R0413`/`R1335`) via the by-value wrappers; RemoveAll; the serialize pair. **No AddHead, no InsertBefore/After, no sort and no compare-driven reorder exists in the family**
@@ -2498,7 +2500,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs; EN an
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MOVE-199 | In the walk's step, mover word `+0xac` is set to 0 at a transit start once facing is reached (`L17632`), +1 per step call (`L17633`) and 0 when the step ends centred (`L17634`); the census found no order or stop writer (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0646](../experiments/EXP-0646-rom1-flee-step/) |
-| MOVE-200 | A diagonal step adds `trunc(0.707 v)` per axis (double `L06908`, truncating `R0279`) for `ceil(256 / trunc(0.707 v))` calls, a straight one `v` for `ceil(256 / v)`: at v = 16, 24 calls against 16. | High / Medium | ✔ promoted (branch candidate) | [EXP-0646](../experiments/EXP-0646-rom1-flee-step/) |
+| MOVE-200 | A diagonal step adds `trunc(0.707 v)` per axis (double `L06908`, truncating `R0279`) for `ceil(256 / trunc(0.707 v))` calls, a straight one `v` for `ceil(256 / v)`: at v = 16, 24 calls against 16. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0646](../experiments/EXP-0646-rom1-flee-step/) |
 | MOVE-201 | After LOAD the flee picker reads Position as restored, the saved `cell * 256 + sub` plus the steps walked since; when both runs run the same ticks first, it reads what the unsaved run reads. The tick count after LOAD is Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0646](../experiments/EXP-0646-rom1-flee-step/) |
 
 ### MOVE-199
@@ -2535,6 +2537,8 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs; EN an
 **Confidence.** High for the constant, the rounding mode, the stride and duration terms and the table as their arithmetic. Medium for the in-play values of a named row off flat cost-8 ground or with a group speed term, where v follows `MOVE-RATE-029`'s terrain and slope terms, and for what follows a zero-stride diagonal call, whose next walk call was not traced.
 
 **Unknown.** A run of the original with a Speed-16 unit moving one diagonal cell on flat ground, Position recorded per call, would show 24 calls of stride 11.
+
+**Amended.** By `MOVE-282`: after a zero-stride diagonal call the walk `R0178` finds the unit centred, adds 1 to `+0x78` and restarts the transit (`+0xac` 0, then 1) with position and sub bytes unchanged; the 256-call duration is not reached through the walk arm's own instructions (Medium in play).
 
 **Amends.** `MOVE-RATE-029`, `MOVE-DIR-034`, `MOVE-126`, `MOVE-174` (their laws stand; the card adds the rounding-mode read, the per-v call counts and the all-v same-call result).
 
@@ -2659,6 +2663,129 @@ Committed listing `EXP-0494` `disasm-pickerB-R0435.txt` (`R0435`..`L19356`). No 
 **Unknown.** Settle with the original: in a running session break at `R0435` during a pursuit of a moving victim and record the x87 control word, both actors' Position bytes and footprint, the single at `[esp+0x20]` and the intercept returned at `L19378`.
 
 **Amends.** `MOVE-098`: its Unknown on the control word is bounded by the image census; the word stays Unknown. **Extends.** `MOVE-098`, `MOVE-087`, `MOVE-097`, `FAME-027`, `AI-373`.
+## Zero-stride diagonal transit under the walk arm (EXP-0691)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-282 | In the walk `R0178`'s own instructions a zero-stride diagonal transit never runs 256 calls: the step leaves cell and sub bytes unchanged, each later call is centred, adds 1 to `+0x78` and restarts the transit (Medium in play). | High / Medium | ● active | [EXP-0691](../experiments/EXP-0691-rom1-magic-move-save/) |
+
+### MOVE-282
+
+No window of this experiment: the bodies are read in committed listings (`older-claims.tsv`): `EXP-0386`
+`walk-arm-R0178-body.txt` (`R0178..L19333`, whole), `EXP-0494` `disasm-poswrite-R0047.txt` (`R0047..L14745`,
+whole) and `disasm-step-R0039-R0054.txt` (`R0054..L21049`, whole; `R0039..L21050`), `EXP-0586`
+`listings/q8.txt` (`R1088`). Mover fields are at `[unit+0x154]`; the position record is at `[unit+0x10]`.
+
+- Transit start `R0054`. With a nonempty near list (`[unit+0x184]`, `test eax, eax` / `jne L14205`, `L18833`,
+  `L16398`) it stores mover `+6` (the next cell), `+0x70` (the current cell word) and `+0x9c` 0, computes the wanted
+  facing into `+1` (`R1356`, `L07008`), and when facing `+0` equals it (`cmp cl, al` / `jne L16395`, `L07009`,
+  `L18836`) calls the set-up `R1088` (`L06858`), stores word `+0xac` = 0 (`L17632`) and calls the step
+  `R0047` (`L06896`).
+- Set-up `R1088` stores on the mover only `+0xa8`, `+0xae`, `+0xb0`, `+0xb1` and `+0xaa` (`L06878..L21051`); it
+  writes no position or sub byte. For a diagonal at v = 1 the strides are 0 and the duration 256 (`MOVE-200`).
+- Step `R0047`. It forms `cell * 256 + sub` per axis (`L21052..L21053`), increments word `+0xac` (`L17633`)
+  and adds the signed stride bytes `+0xb0` and `+0xb1` (`L06786..L07096`). The octant 1/5 correction needs both new
+  low bytes 0 (`test al, al` / `jne`, `L21054`, `L21055`; `test bl, bl` / `jne`, `L21056`, `L21057`); with
+  stride 0 they stay `0x80`, so it does not fire. Both cell bytes equal the old ones (`cmp dl, cl` / `jne L21058`,
+  `L07018`, `L21059`, `L17466`, `L21060`, not taken), so the same-cell branch stores sub x `+4` (`L07097`),
+  cell y `+1` (`L21061`), cell x `+0` (`L21062`), sub y `+5` (`L14803`) and the word `+2` (`L07098`) with their
+  old values, and the cell-change branch (`L21058..L02042`) is skipped. Then `cmp cx, word ptr [eax+0xaa]` /
+  `jb L21063` (`L14747`, `L06901`): a count below the duration skips the centring stores.
+- Next walk call. Both sub bytes are `0x80` (`cmp byte ptr [edx+4], cl` / `jne L21064`, `L06897`, `L21065`;
+  `cmp byte ptr [edx+5], cl` / `je L14193`, `L21066`, `L07002`), so `R0039` is not called. With the
+  Chebyshev gap above the allowance (`cmp al, cl` / `ja L19392`, `L18837`, `L18838`) the byte `+0x78` is
+  incremented (`L21067..L02022`); the static search `R0053` runs when the target differs from `+0x74` or byte
+  `+9` exceeds `[world+0x585bc]` (16, `MOVE-PARAM-006`) (`L02023..L06802`); when the cell word equals `+0x76` the
+  walk stores `+0x90` = 1 and returns (`L21068..L06956`). Otherwise, with the near list nonempty and `+0x78` not
+  above `[world+0x585c0]` (32) (`cmp edx, eax` / `jle L21069`, `L21070`, `L02026`), it calls the transit start
+  again (`L06899`); else it calls the route step `R0055` (`L01717`), adds 1 to `+9`, stores `+0x78` = 0 and then
+  calls the transit start.
+- So each later call stores cell bytes `+0`, `+1`, word `+2` and sub bytes `+4`, `+5` with unchanged values, sets
+  `+0xac` to 0 and then 1, and adds 1 to `+0x78` (or zeroes it at a dynamic re-search). In these instructions the unit
+  stays in its cell while the stride is 0; that it does so in play is Medium (rate recomputed at each restart, the
+  route step `R0055` and search `R0053` between restarts, other order consumers; not read). The 256 calls of
+  `MOVE-200`'s duration are not reached in the walk arm's own instructions. The arrival block of
+  `R0039` (`L14744..L00157`: `+0xaa`, `+0xac`, `+0xa8`, `+0x80`, `+0xa6` zeroed, `R0046`, the near list
+  freed) is reached only through `R0039`, which the walk calls only off centre.
+- With the gap within the allowance the walk turns through `R0089` and `R0056` (`L21071..L16417`) and starts
+  no transit.
+
+**Confidence.** High for the instructions and branches (whole bodies in committed listings). Medium that the rate
+stays at 1 on every call (the set-up recomputes the strides from the rate, `MOVE-RATE-029`), that no other routine
+(an order consumer, the pursue walk `R0043`, the other step `L07128`) drives the unit between walk calls, and
+for what the route step `R0055` and the search `R0053` change between restarts (not read here).
+
+**Unknown.** Settle with the original: a unit whose computed rate is 1 ordered one diagonal cell on flat ground;
+record the Position record and mover `+0xac` and `+0x78` on each walk call.
+
+**Amends.** `MOVE-200`: its Medium for what follows a zero-stride diagonal call is narrowed: the walk's next call is
+centred and restarts the transit in the instructions read; the in-play result stays Medium. `MOVE-REFRESH-012`: clause
+(b) is narrowed: `+0x78` is incremented only on a centred walk call whose gap exceeds the allowance (`L19392`,
+reached by `ja` at `L18838` after the centred `je` at `L07002`); an off-centre call returns through `R0039` at
+`L06898` without touching it, so the count rises on every tick only while the unit is centred. Its Confidence
+sentence "it increments on every tick of an unfinished move order, stepping or not" is replaced for `R0178`: the
+count rises only on centred calls whose gap exceeds the allowance.
+
+## A saved route whose first cell is far (EXP-0691)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-283 | Walk R0178, with the search R0053 (list fields touched only by its static clears; no distance test in its span): a far static head is the near goal above 5 nodes; a far near node gets one step, then its list is freed. | High / Medium | ● active | [EXP-0691](../experiments/EXP-0691-rom1-magic-move-save/) |
+
+### MOVE-283
+
+Pass `evidence/n6` (census of list-field operands in `R0053..R0437`, callers), `evidence/n7` (window
+`w L21072-multi`). Committed listings read: `EXP-0386`
+`walk-arm-R0178-body.txt` (`R0178`, whole), `EXP-0494` `disasm-step-R0039-R0054.txt` (`R0054`, whole;
+`R0039..L21050`). The static list object is at `unit+0x15c` (count `+0x168`), the near list object at
+`unit+0x178` (count `+0x184`).
+
+- Driver. Inside `R0053..R0437` the only operands at `+0x15c..+0x170` or `+0x178..+0x18c` are the static clears
+  `L06996..L01947` and `lea ecx, [eax+0x15c]` at `L08041` before the picker-miss clear, both read by `MOVE-081`,
+  and four `lea [edi+0x180]` (`L21073`, `L21074`, `L21075`, `L21076`). The window shows each of these four
+  shifted left by 8, added to `ebp` and used as a word index from `esi` (`L21077..L21078`,
+  `L21079..L21080`, `L21081..L21082`, `L21083..L21084`): a cost-table row, not a list field. The same census
+  shows reads of `+0x160` at `L06996` and `+0x170` at `L21085` (the static clear that frees the nodes). So in its
+  own span the driver's list-field operands are the static clears (which read `+0x160` and `+0x170` to free the nodes)
+  and four cost-table indexes, and no distance is compared with a list node; its callees and the extractors `R0437`,
+  `R0438` were not read (no call list of the span was produced). Its rel32 callers are `L18829`, `L06802` (the
+  walk's static search), `L01894` (the pursue walk) and `L01908` (the near search, flag 0, `MOVE-208`).
+- Walk. On a centred call with the gap above the allowance the static search runs only when the target differs from
+  `+0x74` or `+9` exceeds `[world+0x585bc]` (16) (`cmp word ptr [eax+0x74], di` / `jne L21086`, `L02023`,
+  `L15400`; `cmp ecx, eax` / `jle L19396`, `L18828`, `L02024`), and that arm clears the static list at entry
+  (`MOVE-081`). Then a nonempty near list with `+0x78` not above 32 goes to the transit start; otherwise the near search
+  `R0055` runs, `+9` rises by 1 and `+0x78` becomes 0 before the transit start (`MOVE-282`).
+- Far static head. With more than `StaticIsntNeeded` (5) static nodes, `R0055` takes the head's cell as the near
+  goal when its Chebyshev distance exceeds `DynamicByStaticLookup` (3), and unlinks the head only within 3 cells
+  (`MOVE-208`). With 5 or fewer nodes the goal is `+0x76` and the far head is neither the goal nor unlinked. The static
+  list is replaced under the walk only by the static search above: on a new target, or when `+9` exceeds 16 (17 near
+  searches since the last static search).
+- Far near node. The transit start takes the cell of the node at `[unit+0x17c]` (`L14205..L00957`) as mover `+6`,
+  reserves it when `+0x80` differs (`L07007`), faces it by the signs of the centre differences (`R1356`,
+  `SAV-1577`) and steps. When a step leaves both sub bytes `0x80` (`L21087..L21088`), `R0039` stores 0 at
+  `+0x184`, `+0x188`, `+0x180`, `+0x17c`, passes the old `+0x18c` to `R1355` and stores 0 there
+  (`L21089..L00157`): the near list ends with every cell step. The next centred walk call finds it empty and runs
+  the near search.
+- Answer to the alternatives, walk arm `R0178` only: a far static head is followed through near searches only with
+  more than 5 static nodes; with 5 or fewer it is bypassed and not removed; a far near node gets one cell step, after
+  which the near list is freed and the near search builds a new one. In its own span the driver has no distance test
+  (callees unread). The pursuit walk `R0043` is not covered (`SAV-1590`, `AI-885`).
+
+**Confidence.** High for the census rows in the span, the window and the branches cited from whole committed
+listings. Medium for the absence of any other list read in the driver: the census is a linear decode that can
+misdecode data, the span's end at `R0437` is the static extractor's entry, and the extractors `R0437` and
+`R0438`, which append to a list (`MOVE-081`), were not read here. Medium for the route after a load: it assumes the
+mover block restores `+0x74`, `+9` and `+0x78` with the saved values (`SAV-1406`) and that the walk arm is the order
+consumer; the pursue walk `R0043` has its own branches (`AI-885`).
+
+**Unknown.** Settle with the original: write a save whose route list starts 5 cells from the unit (once with 6 or
+more static nodes, once with 5 or fewer), load it and record the unit's cell and the list counts `+0x168`, `+0x184`
+per tick.
+
+**Amends.** `SAV-1577`: its Unknown on the driver is narrowed: in its own span `R0053` holds no read of a route-list
+node and no distance test (callees unread); the walk arm's result is as above. **Extends.** `MOVE-081`, `MOVE-208`,
+`MOVE-282`, `MOVE-REFRESH-012`. Read but not extended: `SAV-1590` (pursuit pass, Medium), `AI-885`.
+
 ## EXP-0680 Q3 claims
 
 Evidence is a static read of the EN `rom.exe` (the RU image has the same SHA-256, `evidence/images.tsv`) in the census and windows of EXP-0680 passes N6, N7, N8 and N9 (`evidence/n6` to `evidence/n9`), with published bodies cited at their grades.

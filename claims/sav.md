@@ -19315,7 +19315,7 @@ Listing `w01-R1587.txt` of `experiments/EXP-0683-rom1-sav-sim/evidence/n22/`; ol
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-1575 | In the LOAD arm (`this+0x154` nonzero) `R0512` passes `game0000.sav` to the save loader `R1305` and calls no map open; the mission number text built from `this+0x80` goes only to the description reader `R0966`. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| SAV-1575 | In the LOAD arm (`this+0x154` nonzero) `R0512` passes `game0000.sav` to the save loader `R1305` and calls no map open; the mission number text built from `this+0x80` goes only to the description reader `R0966`. | High / Medium | ● active (amended) | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
 
 ### SAV-1575
 
@@ -19332,6 +19332,8 @@ Listings `evidence/listings/pass07/functions.txt` (`R0512`, 317 instructions, re
 **Unknown.** The map name `R1305` uses. The run that settles it: save in a mission whose map file name differs from the mission number's regenerated name, load, and compare the map opened.
 
 **Extends.** `SESS-LOAD-009`, `SESS-START-036`, `TOWN-121`.
+
+**Amended.** By `SAV-1642` and `SAV-1643`: in its own instructions `R1305` opens only the save file, and its call of `R0414` builds the map object from the `+0x28` text restored from the save, with `Scenario\` prefixed when the restored `+0x80` is nonzero; no comparison with the number is made in the ranges read (Medium for the roles of the callees, `SAV-1642`).
 
 ## EXP-0689 claims
 
@@ -19359,7 +19361,7 @@ one; whether the saved word is a key that the LOAD maps to a live object, and wh
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SAV-1576 | A typed SAVE-label character goes through edit box `L06349`: codes below `0x20` are dropped, `R1517` converts, width bounds the text; the save copy stops at a terminator; converters act only when the root's `main\id` flag is 1. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
-| SAV-1577 | The routine at `R1543` (no direct caller found) steers to the cell of the node at `list+4` by coordinate signs and a straight step; none of `R1543`, `R1356`, `R1542`, `R2323` tests a distance. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| SAV-1577 | The routine at `R1543` (no direct caller found) steers to the cell of the node at `list+4` by coordinate signs and a straight step; none of `R1543`, `R1356`, `R1542`, `R2323` tests a distance. | High / Medium | ● active (amended) | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
 
 ### SAV-1576
 
@@ -19394,6 +19396,8 @@ Listings `evidence/listings/pass10/forced.txt` (`R1543..R1356`, 195 instructions
 **Confidence.** High for the instructions named and the absence of a distance test in the four routines. Medium for the claim as a whole: `R1543` has no direct caller found, and the behaviour of the whole route for a far first cell is not settled; a bound in `R0053`, which `SAV-631` names as the search driver, is not excluded.
 
 **Unknown.** Whether the search driver `R0053` drops or rebuilds a saved list whose first cell is far. The run that settles it: write a save whose route list starts 5 cells from the unit, load it and follow the unit's cell per tick.
+
+**Amended.** By `MOVE-283`: in its own span `R0053` holds no read of a route-list node and no distance test (callees unread); its static arm clears the static list on every static search. Under the walk arm `R0178` a far static head is the near-search goal when the static list holds more than 5 nodes, and a far first node of the near list gets one cell step before landing frees that list (Medium for the route after a load).
 
 ## A SAVE written over an existing file (EXP-0686)
 
@@ -19457,6 +19461,114 @@ writer is counted, not read.
 **Unknown.** The run that settles it: in the original, overwrite an existing save while a file monitor records the
 calls (create with truncation, writes, seek, close, second open, writes, close); then end the process after the first
 close and load that file.
+
+## The map a mid-mission reopen opens (EXP-0691)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1642 | Loading game0000.sav, R0414 restores +0x28 and +0x80, then builds the map object with R0478 from that +0x28 text, prefixed Scenario\ when +0x80 is nonzero; no instruction read builds a name from the number or compares the two. | High / Medium | ● active | [EXP-0691](../experiments/EXP-0691-rom1-magic-move-save/) |
+| SAV-1643 | In its own instructions R1305 opens only the file it is given (game0000.sav on the LOAD arm), checks magic and version, decodes the block and calls R0414 in load mode; it returns 0 on success, 1 on a failure the paths read reach. | High | ● active | [EXP-0691](../experiments/EXP-0691-rom1-magic-move-save/) |
+| SAV-1644 | When R0131 runs (SAV-948), it sends tag 6 with the server text +0x28 at +0xf and +0x80 at +0xa; the client arm loads that text only when its map holder +0x80 is 0 and reads no number. | High / Medium | ● active | [EXP-0691](../experiments/EXP-0691-rom1-magic-move-save/) |
+
+### SAV-1642
+
+Windows `evidence/n14` (`w L15628-multi`), `evidence/n15` (`w L21090-multi`, `w L21091-multi`), `evidence/n16`
+(`w L21092-multi`), `evidence/n17` (`w L21093-multi`, `w L21094-multi`, text `L08283`); censuses `evidence/n12`
+(`dispany.tsv`) and `evidence/n13` (`imm.tsv`).
+
+- The serializer `R0414` reaches the name text only through `add reg, 0x28` at three sites (`imm.tsv`; no
+  displacement-0x28 operand in its span, `dispany.tsv`): the store arm writes it with `L16690` (`L21090..L17312`),
+  the load arm reads it from the archive with `L16691` (`L21095..L17311`), and the map build copies it
+  (`L21091..L16652`).
+- Load arm order, one decode from `L21093` to `L21096`: the head words through `R0686`, `+0x80` among them
+  (`L21097..L21098`); the difficulty kept when 1..3 (`L08284..L08429`); the player list; a flag byte read at
+  `L16643`, whose zero value jumps past the world (`L08272`, to `L08273`); the list rebuilds (`L14425`,
+  `R1590`, `L05938`, `R1122`). No instruction in that range writes `+0x28` or `+0x80`.
+- Map build: the text `+0x28` is copied (`L16652`); when `+0x80` is nonzero (`cmp dword ptr [edx + 0x80], 0` /
+  `je`, `L08281`, `L21099`) the copy becomes the text at `L08283`, `Scenario\`, followed by it (`L21100..L08282`).
+  A 0x32c-byte object is built by `R0478` from that text (`L21101..L02287`), a 0xa4558-byte world by
+  `R0118` from it (`L08342..L07067`), stored at `[L04624]` (`L08343`); the save's terrain section is then
+  read over it by `R1360` (`L07068`, `TERR-PASS-053`).
+- So the map object is built from the save's own text at `+0x28`, written by the session that saved (`SESS-LOAD-009`: `R0512`
+  stores the name there). The name `R0512` regenerates from the number before the LOAD arm goes only to the
+  description reader (`SAV-1575`), and the load arm replaces `+0x28` before the map build. The number `+0x80` only
+  selects the `Scenario\` prefix. No instruction read compares the text with the number.
+- No test of the map object's status (`R0478` stores it at `+0x8c`, registry) lies between its construction and
+  the world constructor (`L21102..L07067`), only the allocation tests.
+
+**Confidence.** High for the instruction path, the prefix and the absence of a comparison in the ranges read. Medium
+that no callee between `L21095` and `L21091` (`R0686`, `R1372`, the vtable call at `L16661`, `R1581`,
+`L14425`, `R1590`, `L05938`, `R1122`) writes `+0x28` or `+0x80` through another pointer; they were not read.
+What `R0118` builds from a map object whose file failed to open is not read. Medium for the roles of `L16690`,
+`L16691`, `L16651`, `L09565`, `R0906` and `L09060` (named by call shape; `SAV-1337` lists three as unread),
+for what `R0478` and `R0118` do with the text and the file (`ALM-LOAD-320`, `SESS-MAP-010`, `TERR-299` are the
+older reads) and for a comparison of the map's own header with `+0x80` inside them. "No name is built from the number
+and nothing compares the two" holds in the ranges read. That a disagreement of text and number opens the text's map in
+play is Medium.
+
+**Unknown.** Settle with the original: in a scratch copy of the install, save mid-mission in a campaign mission, then
+load it once unchanged and once with the map file of that name removed from the scratch copy; record the file the
+process opens (a file monitor) and the outcome.
+
+**Amends.** `SAV-1575`: its Medium and Unknown are narrowed: the map object is built inside `R1305`'s call of
+`R0414`, from the saved `+0x28` text (Medium for the roles above). **Extends.** `SESS-LOAD-009`,
+`SAV-WHEADLOAD-521`, `SAV-1270`, `TERR-PASS-053`, `SAV-1337`, `ALM-LOAD-320`, `SESS-MAP-010`.
+
+### SAV-1643
+
+Windows `evidence/n12` (`w R1305-a`, `w R1305-b-multi`, `w L14099-multi`) and `evidence/n13` (`w L16154-multi`,
+`w L14103-multi`); text `L21103` (`evidence/n16/cstr.tsv`).
+
+- The LOAD arm (`[this+0x154]` nonzero, `L14099`, `L19787`) builds a string from `L21103`, `game0000.sav`, and
+  passes it to `R1305` (`L19788..L14101`).
+- `R1305` opens the file its argument names with mode 0x20 (`L21104..L21105`); an open failure returns 1
+  (`L21106..L21107`). It reads the magic and returns 1 unless it is 0x26677341 (`L21108`, `L21109`), skips a
+  dword, reads the version and returns 1 when it is below 0xbad0002 (`L07884`, `L21110`), reads the size and the
+  block, decodes it with `R1515` (`L21111`), wraps it in a memory file (`L21112`) and a loading archive
+  (`L21113`, flag 1) and calls `R0414` (`L08404`). The exception arm returns 1 (`L21114`); success returns
+  0 (`L16154`, `L21115`). The routine ends at `ret 4` (`L21116`). Its own instructions open no other file and call no map open; the map
+  object is built in its callee `R0414` (`SAV-1642`). One call instruction near `L21117`, inside the unread
+  `L21118..L21119`, has no listed target.
+- Back in `R0512`: a nonzero result returns 4 (`L21120..L21121`); zero jumps to the common tail at `L14103`,
+  which calls `L09057`, stores `+0x2c` = 1, sends request 0xb7 through `L03039` (`L21122..L21123`), clears
+  `+0x15c..+0x16c`, calls `L09058` and returns 0 (`L14103..L21124`).
+- The map open `R0128` has one caller, `L07873`, on the other arm (`evidence/n12/callers.tsv`).
+
+**Confidence.** High: `R1305` read in three windows except `L21118..L21119`, where one call instruction has no
+listed target (the second window starts inside an instruction and misdecodes `L21125..L21126`, resynchronising at
+`L21127`); the arm and the tail read whole. The return statements hold for the paths read.
+
+**Unknown.** None for the routine. The map it causes to be opened is `SAV-1642`.
+
+**Amends.** None. **Extends.** `SAV-1575`, `SAV-1270`.
+
+### SAV-1644
+
+Committed listing `EXP-0283` of `R0131` (`R0131..L21128`, through `REPO`/`L283` in `regen.sh`); windows
+`evidence/n15` (`w L21129`), `evidence/n16` (`w L21130-multi`); census `evidence/n14/dispstores.tsv`; callers
+`evidence/n15/callers.tsv`.
+
+- Of the 174 stores at displacement 9 in `.text`, one stores the immediate 6: `L21131` in `R0131`.
+- `R0131` (called only at `L06672` in the server request dispatcher `R0061`) allocates 0x40f bytes and builds
+  the record with `L21129` from a copy of the server's `+0x28` text (`L21132..L21133`); `L21129` copies the text
+  to `+0xf` and its length to `+0xe` (`L21134..L21135`). Then the tag 6 (`L21131`), `+0xa` = server `+0x80`
+  (`L21136`, `L21137`), `+7` = the requester's word, and the send through `R0217` (`L21138`).
+- Client tag `0x06` arm (`SESSION-122`): `R0514(msg+0xf)` when the holder's `+0x80` is 0 (`L20481..L14403`);
+  after it, a still-zero holder gives error word 0x1004 and return 0, else `[L21139]` = 0 and the dispatcher
+  continues (`L21130..L21140`). No instruction of the arm reads `msg+0xa`.
+- So after a reopen the client is sent the saved `+0x28` text, and a client that still holds a map keeps it.
+
+**Confidence.** High for the record built, the census and the client arm read. Medium that the stores at displacement
+9 are every tag-6 sender (a register-held tag or a store through another displacement is not covered), and for
+whether the client's holder `+0x80` is cleared before a reopen (not read). Medium that a holder `+0x80` of 0 means the
+client holds no map, and that the object of `R0131`'s `+0x28` is the object `R0414` restores (same offsets, not
+shown by one pointer). Whether and when `R0131` runs is `SAV-948`'s conditional (delivery Unknown); the label
+"server request dispatcher" for `R0061` is a registry role, the call at `L06672` is the instruction read.
+
+**Unknown.** Settle with the original: load a save of another mission while a mission is open and observe which map the
+client shows.
+
+**Amends.** None. **Extends.** `SESSION-122`, `MAGIC-629`, `SAV-1150`.
 
 ## EXP-0677 claims
 

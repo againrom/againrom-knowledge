@@ -140,7 +140,7 @@ partially retracted, the four Light and Darkness apply and remove stores (`MAGIC
 `L17538` in `R0840` (`HERO-MOD-016`) and `L17539` in `R0843`. A
 `disp:a5` sweep sees two of the six; the seven `+0xa5` byte reads it lists include the stamp
 seed (`MAGIC-444`). A Humanoid derive keeps Darkness's reduction through `+0xe4`
-(`MAGIC-445`). The same fold adds modifier `+0xe0` to maximum mana in that derive (`HERO-264`). The Darkness tail that stores the caster has no comparison of caster and unit (`AI-829`). The three area loops pass their own area object, which carries the caster in `+0x3c` when the caster's own `+0x3c` is nonzero at the cast (`AI-867`; Medium for later stages). When the tail reaches the caster as a unit (Medium), the struck hook then replaces the caster's remembered cell with its own cell and count 0, which adds no candidate (`AI-984`). The standing scan's remembered cell adds one cell for 21 stamps and never widens `actor+0x12c` (`AI-983`).
+(`MAGIC-445`). The same fold adds modifier `+0xe0` to maximum mana in that derive (`HERO-264`). The Darkness tail that stores the caster has no comparison of caster and unit (`AI-829`). The three area loops pass their own area object, which carries the caster in `+0x3c` when the caster's own `+0x3c` is nonzero at the cast (`AI-867`; Medium for later stages); two of the three rel32 calls of the cast arm pass the actor that holds the spell object, the third its caller's argument (`AI-1264`, Medium). When the tail reaches the caster as a unit (Medium), the struck hook then replaces the caster's remembered cell with its own cell and count 0, which adds no candidate (`AI-984`). The standing scan's remembered cell adds one cell for 21 stamps and never widens `actor+0x12c` (`AI-983`).
 
 A cell holds one ground actor, one flier, one structure and one sack; a cloud reaches only the ground actor, while the staged and blast area loops pass the ground actor, the flier and the structure of each covered cell (MAGIC-616).
 
@@ -316,7 +316,7 @@ A size-2 unit's placement tests its whole footprint in two planes and is refused
 
 A Sack is registered on its cell by a pointer at cell-record payload `+0x10`, not through the unit slots (`ITEM-295`, High / Medium).
 
-After a LOAD the first pursuit pass counts the static route list (`SAV-1590`, Medium).
+After a LOAD the first pursuit pass counts the static route list (`SAV-1590`, Medium). The far-route read of `MOVE-283` covers the walk arm `R0178` only, not this pursuit pass.
 
 The claim of the next cell is written in the first call that meets it, before the heading comparison (`MISSION-110`, High / Medium).
 

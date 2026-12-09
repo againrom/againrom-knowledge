@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6346. Observation: 143. Static analysis: 5438. Mixed: 765.
+Claims labelled: 6355. Observation: 143. Static analysis: 5447. Mixed: 765.
 
 ## Ledger ai
 
@@ -57,7 +57,7 @@ Claims labelled: 6346. Observation: 143. Static analysis: 5438. Mixed: 765.
 | AI-864 | static analysis | ● active (amended) |
 | AI-865 | static analysis | ● active |
 | AI-866 | static analysis | ● active (amended) |
-| AI-867 | static analysis | ● active |
+| AI-867 | static analysis | ● active (amended) |
 | AI-868 | static analysis | ● active |
 | AI-869 | static analysis | ● active |
 | AI-870 | static analysis | ● active (amended) |
@@ -650,6 +650,7 @@ Claims labelled: 6346. Observation: 143. Static analysis: 5438. Mixed: 765.
 | AI-1259 | static analysis | ● active (branch candidate) |
 | AI-1260 | static analysis | ● active (branch candidate) |
 | AI-1261 | static analysis | ● active (branch candidate) |
+| AI-1264 | static analysis | ● active |
 | AI-1179 | static analysis | ● active |
 
 ## Ledger alm
@@ -1414,7 +1415,7 @@ Claims labelled: 6346. Observation: 143. Static analysis: 5438. Mixed: 765.
 | ITEM-SPELLMOVE-132 | static analysis | ● active |
 | ITEM-136 | static analysis | ● active |
 | ITEM-137 | static analysis | ● active |
-| ITEM-138 | static analysis | ● active |
+| ITEM-138 | static analysis | ● active (amended) |
 | ITEM-PRICETAG-144 | static analysis | ● active |
 | ITEM-PICKTEXT-145 | static analysis | ● active (amended) |
 | ITEM-152 | static analysis | ● active |
@@ -1481,6 +1482,8 @@ Claims labelled: 6346. Observation: 143. Static analysis: 5438. Mixed: 765.
 | ITEM-311 | static analysis | ● active (branch candidate) |
 | ITEM-315 | static analysis | ● active (branch candidate) |
 | ITEM-316 | static analysis | ● active (branch candidate) |
+| ITEM-320 | static analysis | ● active |
+| ITEM-321 | static analysis | ● active |
 | ITEM-259 | static analysis | ● active |
 | ITEM-260 | static analysis | ● active |
 | ITEM-261 | static analysis | ● active |
@@ -1782,11 +1785,12 @@ Claims labelled: 6346. Observation: 143. Static analysis: 5438. Mixed: 765.
 | MAGIC-570 | static analysis | ● active |
 | MAGIC-571 | static analysis | ● active |
 | MAGIC-572 | static analysis | ● active |
-| MAGIC-573 | static analysis | ● active |
+| MAGIC-573 | static analysis | ● active (amended) |
 | MAGIC-608 | static analysis | ● active (branch candidate) |
 | MAGIC-616 | static analysis | ● active (branch candidate) |
 | MAGIC-617 | static analysis | ● active (branch candidate) |
 | MAGIC-622 | static analysis | ● active (branch candidate) |
+| MAGIC-629 | static analysis | ● active |
 | MAGIC-574 | static analysis | ● active |
 
 ## Ledger menu
@@ -2139,13 +2143,15 @@ Claims labelled: 6346. Observation: 143. Static analysis: 5438. Mixed: 765.
 | MOVE-197 | static analysis | ✔ promoted (branch candidate) |
 | MOVE-205 | static analysis | ● active |
 | MOVE-199 | static analysis | ✔ promoted (branch candidate) |
-| MOVE-200 | static analysis | ✔ promoted (branch candidate) |
+| MOVE-200 | static analysis | ✔ promoted (branch candidate, amended) |
 | MOVE-201 | static analysis | ✔ promoted (branch candidate) |
 | MOVE-240 | static analysis | ✔ promoted |
 | MOVE-241 | static analysis | ✔ promoted |
 | MOVE-242 | static analysis | ✔ promoted |
 | MOVE-243 | mixed | ✔ promoted |
 | MOVE-230 | static analysis | ● active |
+| MOVE-282 | static analysis | ● active |
+| MOVE-283 | static analysis | ● active |
 | MOVE-250 | static analysis | ● active |
 
 ## Ledger pal
@@ -5193,11 +5199,14 @@ Claims labelled: 6346. Observation: 143. Static analysis: 5438. Mixed: 765.
 | SAV-1545 | static analysis | ✔ promoted |
 | SAV-1546 | static analysis | ✔ promoted |
 | SAV-1590 | static analysis | ● active |
-| SAV-1575 | static analysis | ● active |
+| SAV-1575 | static analysis | ● active (amended) |
 | SAV-1638 | static analysis | ● active (branch candidate) |
 | SAV-1576 | static analysis | ● active |
-| SAV-1577 | static analysis | ● active |
+| SAV-1577 | static analysis | ● active (amended) |
 | SAV-1628 | static analysis | ● active (branch candidate) |
+| SAV-1642 | static analysis | ● active |
+| SAV-1643 | static analysis | ● active |
+| SAV-1644 | static analysis | ● active |
 | SAV-1485 | static analysis | ● active |
 | SAV-1486 | static analysis | ● active |
 | SAV-1487 | static analysis | ● active |
@@ -5685,7 +5694,7 @@ Claims labelled: 6346. Observation: 143. Static analysis: 5438. Mixed: 765.
 | TERR-FOG-145 | static analysis | ● active |
 | TERR-CELLREC-146 | static analysis | ● active |
 | TERR-FOOTPRINT-147 | static analysis | ● active (amended, partially retracted) |
-| TERR-PASS-148 | static analysis | ● active |
+| TERR-PASS-148 | static analysis | ● active (amended) |
 | TERR-LIGHT-149 | static analysis | ● active |
 | TERR-LIGHT-150 | static analysis | ● active |
 | TERR-LIGHT-151 | static analysis | ● active |
@@ -6218,7 +6227,7 @@ Claims labelled: 6346. Observation: 143. Static analysis: 5438. Mixed: 765.
 | TOWN-565 | static analysis | ● active (branch candidate) |
 | TOWN-593 | static analysis | ● active (amended) |
 | TOWN-594 | static analysis | ● active |
-| TOWN-595 | static analysis | ● active |
+| TOWN-595 | static analysis | ● active (amended) |
 | TOWN-569 | static analysis | ● active |
 | TOWN-598 | static analysis | ● active (branch candidate) |
 | TOWN-605 | static analysis | ● active (branch candidate) |

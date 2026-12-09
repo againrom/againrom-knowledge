@@ -1135,7 +1135,7 @@ The affected former wording below is partially retracted. See the
 | TERR-FOG-145 | Tile bit 15 survives a save and a load, and its second writer is the save-load path. | High / Medium | ● active | [EXP-0150](../experiments/EXP-0150-save-fog-record/) |
 | TERR-CELLREC-146 | What keys the cell record's four occupant slots, and what each of the six area-layer slots holds. | High / Medium | ● active | [EXP-0174](../experiments/EXP-0174-area-movement/) |
 | TERR-FOOTPRINT-147 | Successful entry stores an actor's pointer in every cell record of its `n × n` footprint; refusal stops iteration without local rollback. | High | ● active (amended, partially retracted) | [EXP-0174](../experiments/EXP-0174-area-movement/) |
-| TERR-PASS-148 | Bit 4's origin, located: the area module writes it, one serializer reads it, and no mover mask contains it. | High / Medium | ● active | [EXP-0174](../experiments/EXP-0174-area-movement/) |
+| TERR-PASS-148 | Bit 4's origin, located: the area module writes it, one serializer reads it, and no mover mask contains it. | High / Medium | ● active (amended) | [EXP-0174](../experiments/EXP-0174-area-movement/) |
 | TERR-LIGHT-149 | The `TERR-LIGHT-015`/`TERR-LIGHT-023` Unknown, answered field by field: over the searched population no reachable read observes the stored value of any of the four light-side scalars — payload `+0x08`, `+0x0c`, `+0x10`, `+0x14` — while ... | Medium | ● active | [EXP-0298](../experiments/EXP-0298-map-scalar-consumers/) |
 | TERR-LIGHT-150 | `P+0x2c`, the landscape slot payload `+0x0c` is read into, has no access of any kind in the searched population: the builder's own store is the only site that names it. | Medium | ● active | [EXP-0298](../experiments/EXP-0298-map-scalar-consumers/) |
 | TERR-LIGHT-151 | Why "overwritten before read" is the map-load answer and not just one routine's internal order: the load path drives the relight past every branch but one, and the values it copies in cannot come from a file. | High / Medium | ● active | [EXP-0298](../experiments/EXP-0298-map-scalar-consumers/) |
@@ -1647,6 +1647,8 @@ The affected former wording below is partially retracted. See the
 **Original status.** ● active
 
 **Evidence.** [EXP-0174](../experiments/EXP-0174-area-movement/)
+
+**Amended.** By `MAGIC-629`: the reader list is narrowed. The save serializer `R1360` also stores and restores bit 4 (it reads the planes through `+0x20807` and `-0x10000`, outside the exact-displacement census), and `R0131` sends the encoder's array as the `0x9b` message when it runs (`SAV-948`, delivery Unknown); the client rewrites tile bit `0x2000` from it (Medium for the drawn mark).
 
 ### TERR-LIGHT-149
 

@@ -2861,7 +2861,7 @@ occurrence and transitive callback effects.
 |---|---|---|---|---|
 | ITEM-136 | The client message dispatcher's opcode-`0x7a` case writes `CBackPack+0x20`, the ground-sack painter's frame field; that case is not shown to be the field's only writer. | High / Medium | ● active | [EXP-0379](../experiments/EXP-0379-sack-frame-ladder/) |
 | ITEM-137 | The sole opcode-`0x7a` producer found in `.text` is `R0562`'s Sack branch, which writes the frame field from `Sack+0x1c` through `log10`, not from weight or item count. | High / Medium | ● active | [EXP-0379](../experiments/EXP-0379-sack-frame-ladder/) |
-| ITEM-138 | For the producer `ITEM-137` found, the frame index ascends: `log10` is monotonic increasing over `Sack+0x1c`'s positive domain, so a larger recomputed value never yields a lower frame index. | High / Medium / Unknown | ● active | [EXP-0379](../experiments/EXP-0379-sack-frame-ladder/) |
+| ITEM-138 | For the producer `ITEM-137` found, the frame index ascends: `log10` is monotonic increasing over `Sack+0x1c`'s positive domain, so a larger recomputed value never yields a lower frame index. | High / Medium / Unknown | ● active (amended) | [EXP-0379](../experiments/EXP-0379-sack-frame-ladder/) |
 
 ### ITEM-136
 
@@ -3019,6 +3019,8 @@ index, which EXP-0379 did not measure.
 value-change path or a different one, and what `log10`'s error-handler
 branches (read in full, see `ITEM-137`) produce as a stored byte when
 `Sack+0x1c` is non-positive.
+
+**Amended.** By `ITEM-320`: for `Sack+0x1c` of 0 or below the stored byte is 0 (frame 0) under a control word with the invalid mask set; `ITEM-321` reads the sheet: by literal-pixel count the sack grows with the index (Medium for the drawn size).
 
 ## Price display and pickup notices
 
@@ -5382,6 +5384,100 @@ the scroll did not move was not read.
 
 **Unknown.** The run `ITEM-311` names: an item dropped onto Water within 2, and a Dragon whose kill rolls gold dying
 over water.
+
+## The ground sack's frame for a non-positive value and the backpack sheet's frames (EXP-0691)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-320 | A Sack with `+0x1c` of 0 or below sends frame byte 0 if the x87 control word has the invalid mask set (not observed): log10 leaves infinity or NaN in st0, _ftol stores the integer indefinite (low byte 0), the client keeps 0. | High / Medium | ● active | [EXP-0691](../experiments/EXP-0691-rom1-magic-move-save/) |
+| ITEM-321 | `backpack/sprites.256` holds six frames, all 32 x 32, whose literal pixels rise with the index (70, 89, 115, 155, 216, 317); frame 5, the clamp maximum, is the largest by that count (Medium that literal pixels are what is drawn). | High / Medium | ● active | [EXP-0691](../experiments/EXP-0691-rom1-magic-move-save/) |
+
+### ITEM-320
+
+Windows of passes `evidence/n8` (`w L20969-multi`, `w L03746-multi`, `w L18474`, `w L20970`, `w L18473-multi`,
+`w R0279`, `w L20971-multi`, `w L20972-multi`), `evidence/n9` (`w L20973-multi`, `w L20974-a`, `w L20975-multi`),
+`evidence/n10` (`w L20976-multi`) and `evidence/n11` (`w L20977-multi`).
+
+- Producer, Sack arm of `R0562`: `fild dword ptr [edx + 0x1c]` (`L04908`, a signed 32-bit load), the double is
+  passed to `L03746` (`L03747`), then `R0279` (`L04909`) and `mov byte ptr [ecx + 0xd], al` (`L04910`).
+- `log10` `L03746`. `L20977` returns the exponent field in `eax` with ZF clear for a finite argument and loads it
+  (`L20978..L20979`). The caller's control word is saved (`L20980`) and `[L03744]` is loaded when it differs
+  from `0x27f` (`L20981..L03751`). With `eax` reloaded from the high dword (`L20982`):
+  - zero: exponent field 0 (`L20983`, `L20984`) and both mantissa parts 0 (`L20985..L20986`) reach
+    `fstp st(0)`, `fld xword ptr [L20987]`, `mov eax, 2` (`L20988..L20989`);
+  - negative: exponent field nonzero and the sign bit set (`L20990`, `L20991`) reach `fstp st(0)`,
+    `fld xword ptr [L20992]`, `mov eax, 1` (`L20993..L20994`);
+  - both continue at `L20995`: with `[L20996]` nonzero to `L20975`, which only restores the saved word
+    (`L20975..L20997`); otherwise `call L18474` (`L20998`) with `edx` 0x1b and the name in `ecx`.
+- `L18474` stores `st0` as a double into the descriptor (`fstp qword ptr [ebp - 8]`, `L20999`), calls `L20973`
+  with 0x1b, the descriptor and the saved word's address (`L21000..L21001`), loads the double back
+  (`L21002`) and reloads the saved word when it is not 0x27f (`L20348..L20349`).
+- `L20973` dispatches on the kind through a jump table at `L21003` (`L21004`; the table is not decoded here)
+  to arms that pass the pending mask 8, 0x11, 0x12, 4 or 0x10 with the result's address `desc + 0x18` and the saved
+  word to `L20974` (`L21005..L21006`). A nonzero return skips the raise `L21007` (`L21008`, `L21009`);
+  then `L03753` is called with the saved word under mask 0xffff (`L21010..L21011`), the stub `L21012` and the
+  errno setter `L21013` (`L21014`, `L21015`). No instruction of `L20973` stores to `desc + 0x18`. The cells of
+  the jump table at `L21003` are not decoded, so which mask kinds 1 (domain) and 2 (singularity) pass is not read;
+  `L20974`'s handling of the masks `0x11`, `0x12` and `0x10` is not stated here. The word bits needed are bit 0 for
+  mask 8 and bit 2 for mask 4.
+- `L20974`: pending bit 8 with bit 0 of the word set calls `L21016(1)` and clears the bit (`L21017..L21018`);
+  bit 4 with bit 2 set calls `L21016(4)` and clears it (`L21019..L21020`); neither arm stores through the result
+  pointer. The common tail returns 1 when no pending bit is left (`L21021..L21022`). So for a kind whose arm passes
+  mask 8 or mask 4, a word with that mask's bit set (bit 0 or bit 2) returns the loaded constant unchanged; that kinds
+  1 and 2 map to 8 and 4 is not read.
+- `_ftol` `R0279`: saves the word, sets the rounding field to chop (`or ah, 0xc`), `fistp qword ptr [ebp - 0xc]`
+  (`L21023`), restores the word and returns the low dword in `eax` (`L21024`) and the high dword in `edx`.
+- Client, both arms of case `0x7a` (`L04892..L04893`, `L04894..L04895`): the byte `+0xd` is zero-extended
+  (`xor` then `mov al`/`mov dl`), stored as a dword at `CBackPack+0x20`, compared as a signed dword with 5 (`jle`),
+  and replaced by 5 when greater. The stored value is 0..5; 0 stays 0; no lower bound is applied.
+- Values: per the x87 architecture (outside knowledge, not read from the program), `fistp` of an infinity or NaN is an
+  invalid operation; with the invalid mask bit (bit 0) set it stores the integer indefinite, for a qword only bit 63
+  set, so `eax` and `al` are 0. A value of 1..9 gives a logarithm in [0, 1) and also 0. So 0, every negative value and
+  1..9 all draw frame 0.
+
+**Confidence.** High for each instruction and branch cited. Medium for the constants: that `[L20987]` is negative
+infinity and `[L20992]` a quiet NaN comes from `ITEM-137`'s read, not this experiment; any infinity, NaN or finite
+value outside the 64-bit range gives the same stored byte. Medium that bit 0 of the word in force at `L04909` is
+set: no game-code instruction writes the word; the startup setter merges only the precision field and leaves the other
+bits as inherited (`MAGIC-572`, `MISSION-107`); the `0x27f` reloads inside `log10` are restored before `_ftol`; the
+inherited word is Unknown, and 2 `fldenv`, 2 `frstor`, most other `fldcw` and 16 of the 20 merge-helper sites are
+unread (`MAGIC-572`; `FAME-027`, `MOVE-230`). Medium that the word has the bit the kind's mask needs (below). With bit 0
+clear, `L20974`
+would leave the bit pending and `L20973` would raise through `L21007` instead. The writers of `[L20996]` were not
+decoded; both of its branches leave the constant in `st0`.
+
+**Unknown.** Settle with the original: drop a Sack whose recomputed value is 0 (and, if one can be made, negative),
+break at `L04910` and record `eax` and the x87 control word, then the client's `CBackPack+0x20`. Whether a value of
+exactly 10, 100, 1000, 10000 or 100000 truncates to its power or one below depends on the `fyl2x` result's last bit
+and is not settled here.
+
+**Amends.** `ITEM-138`: its Unknown on the stored byte for a non-positive `Sack+0x1c` is answered (0). `TOWN-595`:
+its Unknown on the `_ftol` result is answered here and on the frame sizes by `ITEM-321`. **Extends.** `ITEM-136`,
+`ITEM-137`, `MOVE-230`, `FAME-027`, `MISSION-107`, `MAGIC-572`.
+
+### ITEM-321
+
+Stage `evidence/b1` (`sackframes` over the EN root; `frames-en.tsv`). Instrument: the container walk and RLE grammar
+that `tools/spr256rle` states, re-implemented to print sizes and counts only (the table holds sizes, counts and a
+payload hash, no pixel or byte).
+
+- The EN root holds one member `backpack/sprites.256` (`graphics.res`). From offset 1024 the walk finds six frames and a
+  4-byte trailer; every frame is 32 x 32 and decodes under the grammar to exactly 32 rows.
+- Literal pixels per frame index 0..5: 70, 89, 115, 155, 216, 317. Their bounding boxes: 9 x 12, 10 x 14,
+  12 x 17, 14 x 19, 16 x 22, 20 x 27. Both rise strictly with the index.
+- So the six frame indices the client stores (0..5, `ITEM-320`, `ITEM-136`) address the six populated frames, and
+  by literal-pixel count the sack grows with the index: frame 0 is the smallest and frame 5, the clamp maximum, the
+  largest.
+
+**Confidence.** High for the counts (whole payload decoded in both roots). Medium that the literal pixels are what the
+painter draws: the painter `R1795` passes the frame index to the sheet's draw slot (`SPR256-077`, `TOWN-595`), and
+that slot's decoder is not read here; that the literal-run code draws and the skip codes do not is the grammar
+`tools/spr256rle` states.
+
+**Unknown.** Settle with the original: drop sacks of values 5, 50, 500, 5000, 50000 and 500000 and compare the drawn
+sizes on screen with frames 0..5.
+
+**Amends.** `TOWN-595` (the frame sizes). **Extends.** `SPR256-077`, `ITEM-136`, `ITEM-138`.
 
 ## An empty item in an item-cast order, charges-only potions and mana potions
 

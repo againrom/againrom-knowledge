@@ -441,6 +441,14 @@ as the remembered cell and the stamp count 0; the diplomacy flip then finds the 
 writes nothing. That the area still holds the caster in later stages and the diagonal byte are
 Medium. — AI-829
 
+Two of the three rel32 calls of the cast arm (`L00008`, `L03044`) pass as their first argument the actor that holds
+the spell object; the third (`L03043`) passes its caller's argument (Medium). So the area carries that actor only when
+the actor's own `+0x3c` is nonzero (AI-867); for the rider path the meaning of the actor is the rider's. In the swept
+`.text` no decoded instruction with a base register has a displacement at `+0xbbec` or an overlapping start, and none
+has such an immediate; operands without a base register are not searched and the hook's callee `R0126` was not read.
+The struck hook's displacements are `+0x10`, `+0x158`, `+0x54`, `+0x58`, `+0x5a` and the receiver `+0xa9bc`; the
+absence of a reader through a computed pointer is Medium. — AI-1264, AI-867
+
 A cell holds one ground actor, one flier, one structure and one sack; a cloud reaches only the ground actor, while the staged and blast area loops pass the ground actor, the flier and the structure of each covered cell (MAGIC-616).
 
 The hook stores its first actor's cell into the second actor's remembered cell with count 0 and no
@@ -625,7 +633,7 @@ The claim of the next cell is written in the first call that meets it, before th
 
 A Sack is registered on its cell by a pointer at cell-record payload `+0x10`, not through the unit slots (`ITEM-295`, High / Medium).
 
-After a LOAD the first pursuit pass counts the static route list (`SAV-1590`, Medium).
+After a LOAD the first pursuit pass counts the static route list (`SAV-1590`, Medium). The far-route read of `MOVE-283` covers the walk arm `R0178` only, not this pursuit pass.
 
 ## World list membership at load and at drop
 

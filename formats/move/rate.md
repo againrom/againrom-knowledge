@@ -40,7 +40,8 @@ are 0 the divisor is 1. A diagonal step lasts longer than a straight one at the 
 it adds 11 per axis for 24 calls against 16 for 16 calls; at v = 1 its stride is 0 on both axes.
 Where the diagonal stride divides 128, the octant 1/5 x-1 correction keeps both cell bytes
 changing on the same call (`MOVE-200`). The count is set to 0 at a transit start once facing is
-reached and again when the step ends centred (`MOVE-199`).
+reached and again when the step ends centred (`MOVE-199`). At v = 1 a diagonal step changes no byte, so
+the walk's own instructions restart the transit on each call and the count goes 0, then 1, every call (`MOVE-282`, Medium in play).
 
 ### When the group term is set, and when it is not (`MOVE-GATE-035`…`037`)
 

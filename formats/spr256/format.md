@@ -243,8 +243,7 @@ a C++ subclass with a 9- and a 14-frame nine-patch selector (`TERR-STRUCT-105`).
 ## Backpack sheet frame selection (`SPR256-077`)
 
 As with every `.256` sheet (see above), frame meanings come from the consuming registry and
-drawable, not the file; no claim in this repository reads `backpack/sprites.256`'s own bytes,
-so its frame count and any addressing scheme inside the file are unestablished here. The
+drawable, not the file. `ITEM-321` walks `backpack/sprites.256`: six frames, each 32 x 32. The
 recovered painter (`TOWN-SMOOTH-460`, `R1795`, CBackPack's own vtable `+0x28` slot)
 reads the frame index from `CBackPack+0x20` at both its draw calls — the base draw and the
 Smoothing-gated boundary/overlay draw — pushed in the same argument position, third of five
@@ -254,9 +253,9 @@ identity (`SPR256-077`). The sibling `+0x2c` slot is a separate shadow draw and 
 to read this field.
 
 What writes `CBackPack+0x20`, and from what [Sack field](../item/sacks.md#ground-sack-drawn-frame),
-is item-domain and is not repeated here. Because the sheet's own frame count is unestablished,
-whether the frame-index clamp at 5 (`ITEM-136`) saturates at the sheet's last frame or
-addresses past populated frames is not resolved by any claim here.
+is item-domain and is not repeated here. The sheet holds six frames, all 32 x 32, so the
+frame-index clamp at 5 (`ITEM-136`) saturates at the sheet's last frame; their literal pixels rise
+with the index (70 at frame 0 to 317 at frame 5; `ITEM-321`; Medium for the drawn size).
 
 ## Known variants / exceptions
 

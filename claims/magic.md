@@ -6012,7 +6012,7 @@ Evidence is a static read of the EN `rom.exe` (the RU image has the same SHA-256
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-573 | The blast arm `R0630` calls `R1080` (bit `0x10` in two cell planes) on every cell only when its flag is nonzero, which needs spread byte `+0x5c` above 0; a spread-0 blast never reaches it. | High / Medium | ● active | [EXP-0680](../experiments/EXP-0680-rom1-ai-magic-reads/) |
+| MAGIC-573 | The blast arm `R0630` calls `R1080` (bit `0x10` in two cell planes) on every cell only when its flag is nonzero, which needs spread byte `+0x5c` above 0; a spread-0 blast never reaches it. | High / Medium | ● active (amended) | [EXP-0680](../experiments/EXP-0680-rom1-ai-magic-reads/) |
 
 ### MAGIC-573
 
@@ -6029,6 +6029,8 @@ Listings `evidence/n18/listings/w-R0630-0.txt` (`R0630..L20185`, 231 instruction
 **Unknown.** Whether the bit draws a mark on the receiving side. Settle with the original: cast a Fire Ball of spread above 0 and one of spread 0 (an item with a low power) at a clear cell and inspect the tile planes or save the map and compare the encoded plane.
 
 **Amends.** None. **Extends.** `MAGIC-490` (the call site and the arguments are read as one listing), `TERR-PASS-148` (it reads both call sites, `L05458` in `R1079` under the same predicate computed at `L10910..L10911`, and `L05459` here; this card reads the arm whole), `MAGIC-AREACELL-039`, `MAGIC-AREATICK-036`.
+
+**Amended.** By `MAGIC-629`: the Unknown on a drawn mark is answered (Medium). No draw routine reading the bit was found in the searched operand census; it is saved by `R1360` and sent as the `0x9b` message when `R0131` runs (`SAV-948`, delivery Unknown), and the client draws its copy in tile bit `0x2000`.
 
 ## Book-cast award column getter (EXP-0685)
 
@@ -6207,6 +6209,73 @@ order its chain starts from was not produced by these clicks.
 **Unknown.** Whether another surface (a group order, a script order) builds `0x19` on a Building, and whether other
 Buildings, heroes or a click after the panel's attack button do. Ten casts at a Building were not made. The mana word
 between the reads and the source of the three releases were not read.
+
+## Scorch bit `0x10`: readers and the drawn mark (EXP-0691)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-629 | Cell-plane bit 0x10 is read by the encoder R1655 (message 0x9b, client tile bit 0x2000), the save serializer R1360 and three recompute preservers; no other reader appears in the searched operand census (Medium for every reader). | High / Medium | ● active | [EXP-0691](../experiments/EXP-0691-rom1-magic-move-save/) |
+
+### MAGIC-629
+
+Passes `evidence/n2`, `n3` (census), `n4`, `n5` (7 windows); counts in `evidence/derived/d2-counts.tsv`. The
+`R0131` instructions are read in the committed `EXP-0283` listing `evidence/functions.txt` (`older-claims.tsv`).
+
+- Population. Every decoded instruction with a base-register memory operand whose displacement lies in
+  `0x10000..0x2ffff` (232 rows: 98 at `0x10000`, 71 at `0x20000`) or in `-0x30000..-0x10000` (2 rows), and every
+  immediate `0x10000` or `0x20000` (47 rows). No row of the 232 carries an immediate `0x10` in the same instruction.
+- Owners outside `0054xxxx` (19 rows): `L21025`, `L21026` and `L21027` return a sum of size getters plus a
+  constant (`w L21028`, `w L21029`, `w L21030`); `L21031` is the address helper `R1349`, whose one rel32 caller
+  `L18672` tests value 4 (`MAGIC-489`); the `+0x2a008` rows in `0052d..00536` are a byte grid of another object.
+  `L21032` was not read.
+- Non-exact displacements in `0054xxxx`: `+0x10808` is the encoder `R1655`; `+0x20807` and `-0x10000`
+  (`L21033`) are the save serializer `R1360` (`TERR-PASS-053`); `+0x1ff00` is the edge fill `R0470`, a writer;
+  `+0x2183e` with `-0x10000` is `L21034`, which adds 5 to one byte and ORs 5 into another over a fixed 4 by 3 block
+  (`L21035`, `L21036`; one rel32 caller `L21037`, no dword reference; its base is not identified), a writer;
+  `+0x20a28`, `+0x22xxx`, `+0x24000`, `+0x25450` and `+0x2a00x` (`R1847..L21038`) are word distance tables,
+  dword buffers and byte counters (`w L21039`, `w L21040`, `w L21041-multi`): no `0x10` test.
+- Exact displacements `0x10000` and `0x20000`: the classification of `TERR-PASS-148` (preservers `R0453`,
+  `R0057`, `R1358`; encoder `R1655`; no mover mask holds bit 4) is taken at its grade. The 169 rows (98 + 71)
+  are not re-read and not matched to `TERR-PASS-148`'s owner set (its instrument counted 78 and 60 hits in 33 and 19
+  owners).
+- Encoder path. `R1655` has one rel32 caller, `L09244` in `R0131`. There the routine stores byte `0x9b` at
+  message `L07299+9` (`L21042`), the player's word `+4` at `+7`, copies twice the element count of bytes of the
+  encoded array to `+0xe` (`R0544`, `L21043`), stores the count at `+0xa` and sends the message through
+  `R0217` (`L21044`). The block is entered when `cmp dword ptr [ebp-0x1c], 0` / `jz L21045` (`L21046`,
+  `L21047`) ends the effect walk; the only branch from below `L21045` to above it is `L16792 jmp L21048`, after
+  the no-hero rejection call `R0443`, and the routine has one `ret` (`d2-counts.tsv`). `R0131` is reached through
+  opcode 4 (`SAV-948`, `PARTY-GATE-013`; delivery Unknown).
+- Save path. `R1360` (rel32 callers `L08310`, `L07068`) stores, for each cell of `[0x807, 0x807+0xe5e7)` whose
+  dynamic byte is above `0x0f`, both plane bytes, and the load writes both back (`TERR-PASS-053`, `SAV-BLOCK-011`).
+  The writer `R1080` sets `0x10` in both planes (`MAGIC-573`), so a scorched cell's dynamic byte is above `0x0f` and
+  its bit `0x10` is saved and restored.
+- Client. The `0x9b` arm `R1656` rewrites tile-word bit `0x2000` over the interior from (8, 8) as
+  `(w & 0xdfff) | flag` in alternating runs (`TERR-RLEBIT-168`, `SAV-1150`). The terrain pass draws bit `0x2000` as
+  the dirt composite and the object pass swaps in the dead object (`TERR-TILE-044`). The burst driver arm ORs `0x2000`
+  over its 3 by 3 block at phase 8 with no server bit read (`ANIM-103`).
+- Answer to the alternatives: other. No instruction of the searched operand population (base-register operands at
+  displacements `0x10000..0x2ffff` and `-0x30000..-0x10000`, immediates `0x10000`, `0x20000`) outside the readers
+  listed tests the bit; draw routines were not enumerated and the exact-displacement rows are classified by
+  `TERR-PASS-148`, not re-read. The bit is saved, and when `R0131` runs (`SAV-948`: opcode 4, delivery Unknown) sent
+  as `0x9b`; the client draws its copy in tile bit `0x2000`.
+
+**Confidence.** High for the census counts, the seven windows and the `0x9b` message build and its branches
+(committed listings). High at `TERR-PASS-053`'s grade for the save serializer's selection and stores. Medium for
+"every reader": the exact-displacement rows are classified by `TERR-PASS-148`, a byte loaded into a register and
+tested later is not traced by this census, a plane pointer built by other arithmetic or a block copy is not seen, and
+`L21032` and the base of `L21034` are not read. Medium for the drawn mark: it composes `SAV-1150`'s statement of
+the `0x9b` arm, `TERR-TILE-044` and the delivery of opcode 4 on resume, which `SAV-948` leaves Unknown; that the
+`0x9b` rewrite clears a spread-0 blast's 3 by 3 marks (no server bit, `MAGIC-573`) is Medium on the same links.
+
+**Unknown.** Settle with the original: `rom.exe` EN, cast a Fire Ball of spread above 0 and one of spread 0 (an item
+of low power) on clear ground, save, reload, and compare the ground drawn at both blast cells with the save's block
+array records for those cells.
+
+**Amends.** `TERR-PASS-148`: its reader list ("one serializer reads it") is narrowed: the save serializer `R1360`
+also stores and restores the bit, read through `+0x20807` and `-0x10000`, which its exact-displacement census could not
+see, and the encoder's output is the `0x9b` message of `R0131`. `MAGIC-573`: its Unknown on a drawn mark is
+answered as above (Medium). **Extends.** `TERR-PASS-053`, `SAV-BLOCK-011`, `SAV-1150`, `TERR-RLEBIT-168`,
+`TERR-TILE-044`, `ANIM-103`, `SAV-948`, `PARTY-GATE-013`, `MAGIC-489`.
 
 ## EXP-0680 Q8 claims
 

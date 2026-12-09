@@ -49,6 +49,9 @@ rate clamp is the movement bound (readers not censused). — MAGIC-476
 A diagonal step lasts `ceil(256 / trunc(0.707 v))` calls and a straight one
 `ceil(256 / v)`: at v = 16, 24 against 16. — MOVE-200
 
+At a zero diagonal stride (v = 1) the walk restarts the transit on every centred call and the unit stays in its
+cell in the walk arm's own instructions (Medium in play); the re-search counter `+0x78` rises only on centred calls. — MOVE-282, MOVE-REFRESH-012
+
 ## Reference map
 
 | Reference | Contents |

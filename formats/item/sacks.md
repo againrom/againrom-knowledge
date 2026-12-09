@@ -102,8 +102,10 @@ internal error code 2; a negative-input branch returns a quiet-NaN pattern with 
 That branch is reachable at the instruction level rather than excluded by type: the load is
 a signed 32-bit integer read, so a negative operand is representable. Whether the
 recomputed field can ever hold one is bounded by `ITEM-SACK-010`'s own recompute and was not
-verified here. What `_ftol` produces from
-either error value, and hence what frame a zero-value Sack draws, was not traced.
+verified here. The error path leaves either value in place, and `_ftol`'s 64-bit integer store of an infinity or
+NaN under a control word with the invalid mask set gives the integer indefinite, whose low byte is 0: a Sack of
+value 0 or below sends frame byte 0, the same frame as values 1..9 (High for the instructions; Medium for the mask
+bit of the word in force, which every request read keeps; `MAGIC-572` leaves part of the requests unread). — `ITEM-320`
 
 The mapping ascends in six bands at the powers of ten — `Sack+0x1c` in `[1, 10)` gives index
 0, `[10, 100)` gives 1, `[100, 1000)` gives 2, `[1000, 10000)` gives 3, `[10000, 100000)`
@@ -112,10 +114,9 @@ smooth curve, and the same `fldlg2`/`fxch`/`fyl2x`/`_ftol` idiom the shop screen
 plaque selector uses for its own digit-count index (`SHOP-SCREEN-037`). No sign flip, table
 reversal or subtraction from a fixed frame count sits anywhere between the `fyl2x` result and
 the clamped store, so within this ladder a larger recomputed value never yields a lower frame
-index. Whether a higher index also draws a visibly *bigger* sack sprite is a separate,
-unmeasured question: it depends on the backpack sheet's own frame ordering, which no claim in
-this repository establishes, so the index direction is decoded fact while the visual-size
-direction remains an owner report this experiment did not verify against the sheet. This
+index. The backpack sheet holds six frames, all 32 x 32, whose literal pixels rise with the index
+(70, 89, 115, 155, 216, 317), so by literal-pixel count a higher index is a bigger sack and frame 5, the clamp
+maximum, is the largest (`ITEM-321`; Medium that literal pixels are what is drawn). This
 mapping's reach is also bounded by `ITEM-137`'s own scope: it describes the producer that scan
 found, not every path that could write the opcode. One concrete trigger path from a value
 change to this notifier call is read end to end: the death/drop wrapper `R0944`

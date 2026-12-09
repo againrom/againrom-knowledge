@@ -732,7 +732,7 @@ Window `s-R0110` (`evidence/s2/p4/listings/`, ends at its range end) and `k-L183
 | AI-864 | A refused reacquisition of an AI-owned unit stores `ord+8` = 0xb and calls `R0205`, an idle turn that stores `actor+0x54`, `ord+0x54` and facing byte `+1` and calls `R0056` (read by `AI-884`); `ord+0xc` is untouched. | High / Medium | ● active (amended) | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
 | AI-865 | The in-position gate `R0041` passes when the direction helper `R0051` equals the actor's facing byte and the edge distance `R0036` is at most the reach byte; `R0247` stores nothing outside its frame in its own instructions. | High / Medium | ● active | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
 | AI-866 | `R0035` returns slot `+4` of the cell record, which `TERR-CELLREC-146` names the domain 1 or 2 actor; a domain-3 actor (slot `+8`) is not returned, so the Heal list holds the caster only if it sits in slot `+4` (Medium). | High / Medium | ● active (amended) | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
-| AI-867 | All seven calls of the Darkness tail `R0267` in the three area loops pass the loop's own area object; `area+0x3c` is the cast's caster, stored at `L08776` only when the caster's `+0x3c` is nonzero. | High / Medium | ● active | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
+| AI-867 | All seven calls of the Darkness tail `R0267` in the three area loops pass the loop's own area object; `area+0x3c` is the cast's caster, stored at `L08776` only when the caster's `+0x3c` is nonzero. | High / Medium | ● active (amended) | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
 | AI-868 | The executor `R0016` holds two timer-import calls and two table jumps (targets unread); the admission `R0268` holds one `vt+0x1c` call, its callees `R0269`, `R0904`, `R0621` none; executor callees unread. | High / Medium | ● active | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
 | AI-869 | A census of the 246 direct `disp:0x40` stores in `.text`: the 121 functions of the direct-edge closure of `calls.tsv` from the resolver `R0265` (depth 8) and the blow path above it hold only the resolver's two (Medium). | High / Medium | ● active | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
 | AI-870 | The cast arm registers its area object through `R1113` and `R0647`, a list append with no virtual call in the code read; the DirectDamage slot `R0564` (identity from `UNIT-AREADIRECT-072`) subtracts `+0x94` in the stage call. | High / Medium | ● active (amended) | [EXP-0656](../experiments/EXP-0656-rom1-targeting/) |
@@ -834,6 +834,8 @@ Listings `evidence/nav3/listings/h-R0629.txt`, `h-R0639.txt`, `h-R0630.txt`, `h-
 **Confidence.** High for the loop call sites, the tail's source of the caster and the `L17544..L08776` store. Medium that `area+0x3c` still equals the caster when a later stage runs: the known clear of the area's `+0x3c` is the driver's (`L05391`, when the caster's `+0x14` is zero), the other `disp:0x3c` writers are not classified by class, and a clear of the caster's `+0x3c` between stages would route the tail to its clear branch. Medium for the first argument being the caster in every caller of `R0003`: only the caller `L03043` is read.
 
 **Unknown.** Settle with the original: an AI-owned caster of Darkness beside its own unit; record the unit's `+0x40` after the first stage.
+
+**Amended.** By `AI-1264`: the Medium for the first argument is lifted to High for the rel32 callers `L00008` and `L03044` of `R0003` (each passes the actor whose `+0x64` object is the call's `ecx`); it stays Medium for `L03043`. The Medium for later stages stands.
 
 ### AI-868
 
@@ -12995,6 +12997,70 @@ setters' pending 0).
 away; record `actor+0x50`, `actor+0x54`, `actor+0x5c`, `ord+0x08`, `ord+0x09`, the group order byte, `mover+0x7c` and
 the hostile's health at use, at relocation and every 8 sub-ticks for 80 sub-ticks. The caller `L15281` of the setter
 is not read.
+
+## Darkness provoke: cast-arm callers and the `+0xbbec` census (EXP-0691)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1264 | Two rel32 calls of the cast arm R0003 (L00008, L03044) pass the actor whose +0x64 object is in ecx; L03043 passes its caller's argument (Medium). A linear .text sweep finds no base-register operand or immediate +0xbbe9..+0xbbed. | High / Medium | ● active | [EXP-0691](../experiments/EXP-0691-rom1-magic-move-save/) |
+
+### AI-1264
+
+Pass `evidence/n1` (`callers.tsv`, `dispany.tsv`, `imm.tsv`, `dwordrefs.tsv`; counts in `evidence/derived/d1-counts.tsv`).
+No window of this experiment: the call sites are read in committed listings (`older-claims.tsv`).
+
+- Census. A linear decode of `.text` (554587 instructions) finds three rel32 call sites of `R0003` (`L00008`,
+  `L03043`, `L03044`), one of `R0269` (`L03027`), three of the hook `R0226` (`L00875`, `L00876`,
+  `L00877`, as `AI-DIPLO-084`) and seven of the tail `R0267` (as `AI-867`); no dword in the image equals any of the
+  four entries.
+- `L00008` (committed `EXP-0385` listing `dying-tick-R0037-body.txt`, `R0037..L02937`). The actor tick stores
+  its entry `ecx` at `[ebp-0x74]` (`L20961`), the only store to that slot in the listing. When `cmp dword ptr
+  [eax+0x54], 0xd` / `jne L19352` (`L20962`, `L20963`) jumps, it pushes byte `+0x61`, byte `+0x60`, 0 and then
+  `[ebp-0x74]`, loads `ecx` from `[actor+0x64]` and calls `R0003` (`L19352..L00008`). The first stack argument is
+  the ticking actor.
+- `L03044` (committed `EXP-0432` listing `disasm-effect-create-R0002.txt`). The wrapper `R0002` keeps its entry
+  `ecx` at `[ebp-8]` (`L20964`) and, when the byte at `[ecx+8]` is not `0xe` (`cmp eax, 0xe` / `je L20965`,
+  `L06167`, `L17699`), pushes 0, 0, its second and its first argument and calls `R0003` with that `ecx`. Its
+  caller `L00007` in the actor tick pushes the actor's `+0x5c` and the actor and passes `ecx = [actor+0x64]`
+  (`L14302..L00007`, `EXP-0385` listing); its caller `L03045` in the rider `R0246` pushes its own second and
+  first argument and passes `ecx = [first+0x64]` (`L20966..L03045`, committed `EXP-0234` listing `listings.txt`).
+- `L03043`: `R0269` pushes its own first argument (`AI-867`) and calls with its own entry `ecx`
+  (`L20967..L03043`); both come from its one rel32 caller `L03027` in the admission `R0268`, which the actor tick
+  calls at `L01994` and `L01995` with `ecx` = `actor+0x64` and the actor first (`MAGIC-376`, `AI-610`); `R0268`'s
+  own pushes at `L16971..L03027` were not read here (Medium).
+- So on the rel32 paths `L00008` and `L03044` the first stack argument of `R0003`, which the cast arm tests with
+  `R0416` and stores into area `+0x3c` (`AI-867`), is the actor whose `+0x64` object is the `ecx` of the call; on
+  `L03043` it is the argument of `R0268` (Medium). For the rider caller `L03045` the meaning of that actor is
+  the rider's (`ANIM-111`), not read here.
+- `+0xbbec`. No decoded instruction in the swept `.text` carries a memory operand with a base register and displacement
+  `0xbbe9`, `0xbbea`, `0xbbeb`, `0xbbec` or `0xbbed` (every start of a dword, word or byte access that overlaps a word at
+  `+0xbbec`; operands with an index and no base register are not searched; the sweep decoded 554587 instructions and the
+  bytes covered are not tabulated against the section size), and none carries one of those values as an immediate
+  (`call`, `jmp` and `j*` excluded; `d1-counts.tsv`, 0 and 0). The hook's callee `R0126` receives `edi + 0xa9bc`; a
+  field at `receiver + 0x1230` would alias `edi + 0xbbec` and carries no such operand; the callee was not read, so a
+  field at `receiver + 0x1230` is not excluded. The provoke hook `R0226` (committed
+  `EXP-0654` listing `hook.txt`, 22 instructions) touches `+0x158`, `+0x54`, `+0x10`, the word `+0x58`, the byte `+0x5a`
+  and takes `lea ecx, [edi+0xa9bc]` (`L20968`) as the receiver of `R0126`; its word store `ord+0x58` is read by the
+  standing scan (`AI-983`).
+- The RU and EN `rom.exe` are one file (`d1-counts.tsv`, `rom_exe_ru_equals_en` 1); the EN file is the decode input.
+
+**Confidence.** High for the call-site census, the pushes and the `ecx` source at `L00008` and `L03044` (committed
+listings, each instruction cited), and for the absence of base-register operands with the five displacements and of the
+immediates in the decoded population. Medium for the first argument at `L03043`. Medium for "no reader of a word at
+`+0xbbec`": the instrument is a linear Capstone sweep that resynchronises by one
+byte, skips operands without a base register, and does not see a field reached through a pointer built by arithmetic
+(for example `+0xbb00` then `+0xec`) or through a block copy; the meaning of the actor at the rider path's first
+argument is the rider's (`ANIM-111`), not read here.
+
+**Unknown.** The runs of `AI-867` and `AI-984` stay open: `rom.exe` EN, an AI-owned caster of Darkness beside its own
+unit, recording the unit's `+0x40` after the first and a later stage; and an AI-owned caster struck by a hostile that
+then casts Darkness centred on itself, with saves before the cast, at the cast and one pass later, comparing its
+`ord+0x54`, `ord+0x58`, `ord+0x5a` and the diplomacy cell of its owner against itself.
+
+**Amends.** `AI-867`: its Medium "only the caller `L03043` is read" is lifted for the first argument at `L00008`
+and at `L03044` (through the two callers `L00007` and `L03045` of `R0002`; the rider's meaning of that actor is
+`ANIM-111`'s, not read); it stays Medium for `L03043`. Calls through a register or a computed table are not
+enumerated (no dword in the image equals an entry). Its Medium for later stages stands.
 
 ## Server thread launcher reachability
 

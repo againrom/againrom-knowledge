@@ -208,6 +208,23 @@ finish mission            command 0x41d -> R0701 case 0x41d, arm by phase
                             tear down, cutscene, then command 0x3f (shop cap) on the way to town
 ```
 
+### Restoring game0000.sav
+
+The LOAD arm passes `game0000.sav` to `R1305`, which in its own instructions opens only that file, checks the magic
+and version, decodes the block and runs the session serializer in load mode; a failure on the paths read returns 1,
+which the arm turns into result 4 (one call near `L21117` has no listed target). — SAV-1643
+
+The serializer restores the name text `server+0x28` and the mission number `server+0x80` from the
+save, then builds the map object from that text, with `Scenario\` prefixed when the number is nonzero (Medium for the
+roles of the string and map callees).
+In the instructions read no name is built from the number on this path and the text and number are not compared; the
+save's terrain section is read over the map's world afterwards. — SAV-1642, SAV-1575
+
+When `R0131` runs (SAV-948) the server sends tag 6 carrying `server+0x28` at `+0xf` and `server+0x80` at
+`+0xa`. The client loads that text only when its map holder `+0x80` is 0 (Medium that 0 means no map; Medium that the
+server object is the one the serializer restores) and does not read the
+number. — SAV-1644
+
 ### New-campaign start state
 
 The new-campaign arm constructs the session, resets the campaign record, and loads mission 10 in

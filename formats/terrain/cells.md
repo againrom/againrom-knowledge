@@ -152,8 +152,13 @@ to+86/+87/+88/+89, reloading actor+10 for each byte.
 **Bit 4** (`TERR-PASS-148`). Written by `R1080`, four instructions that OR `0x10`
 into both planes for one cell, called from the area module's per-cell add and blast on a fourth
 argument meaning *the inner effect does damage*. `wall_of_earth` never reaches it. No mover mask
-contains bit 4, and its one consuming reader is `R1655`, which run-length encodes it over the
+contains bit 4, and its consuming reader found by the exact-displacement census is `R1655`, which run-length encodes it over the
 map interior into a `CArchive`. It is transmitted state, not passability.
+Two readers lie outside that exact-displacement census (`MAGIC-629`): the save serializer `R1360` stores and
+restores both plane bytes of every cell whose dynamic byte is above `0x0f`, so bit 4 is saved; and the encoder's array
+leaves `R0131` as message `0x9b` when it runs (`SAV-948`), from which the client rewrites tile bit `0x2000`,
+the bit the terrain pass draws as dirt. No draw routine reading bit 4 itself was found in the searched operand census
+(Medium for every reader and for the drawn mark). — MAGIC-629, TERR-PASS-148
 
 The recompute reads the record through a **52-byte snapshot**: `L10526` calls the map lookup and
 `L10527 REP MOVSD` copies 13 dwords from `record+0x0c` into the scratch at `world+0x5402c`, and

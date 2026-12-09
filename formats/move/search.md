@@ -229,6 +229,13 @@ dynamic count. Private topology replay uses declared actor/heap/ownership
 services; native caller list invariants and picker B remain Unknown.
 — MOVE-081
 
+In its own span the driver's list-field operands are the static clears (which read `+0x160` and `+0x170` to free the
+nodes) and four cost-table indexes, and no distance is compared with a list node; its callees and the extractors were
+not read. Walk arm `R0178` only; the pursuit walk `R0043` is not covered (`SAV-1590`, `AI-885`). With a far
+static head, the near search aims at it only with more than 5 static nodes; with 5 or fewer it aims at the final cell
+and the head is bypassed. A far near node gets one step, then the near list is freed (Medium for the route after a
+load). — MOVE-283
+
 
 ## Parameters — `data/map.reg` `[Path Finding]`
 
