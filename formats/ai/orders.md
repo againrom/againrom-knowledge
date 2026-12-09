@@ -22,6 +22,11 @@ different events. No fixed runtime delay or next cell has been measured.
 The counter `mover+0x78` also rises on the endpoint-match return and is not cleared there (`AI-885`).
 — AI-743
 
+In runs the pursuit call came from the order tick `R0016` (return `L20803`) into `R0042`, which calls
+`R0043` (the caller of `R0043` was not observed; Medium); a resolved endpoint `mover+0x76` kept by the one-node rebuild can lie on a cell the target has left,
+and the member walks there first, away from the target. In one save 10 of 11 such step-away episodes kept the
+pursuit order unchanged (Medium for scope). — AI-1240, AI-1241, AI-1242
+
 ## Player orders
 
 Nineteen opcodes, `0x14..0x26`, dispatched by `R0061`'s order space (19 direct dwords at
@@ -238,7 +243,8 @@ routes per spell row are `AI-788`. No body of the cast chain counts units on a s
 way ends at the next cell centre (`AI-352`). Its unconditional strike consequence is
 partially retracted: a counted strike or cast finishes its progress first only when
 the common tail and other writers retain its active fields (`AI-354`).
-Row `5` re-reads `ord+0x0c` on every pass (`AI-350`). Read from the code and not
+Row `5` re-reads `ord+0x0c` on every pass (`AI-350`); its step goes toward Mover `+0x76`, which in runs of one
+Guard group can hold a cell the target has left (`AI-350` as narrowed by `AI-1240`, Medium). Read from the code and not
 observed at run time, a pursuit stored at one group evaluation therefore keeps stepping toward its
 victim until the next evaluation reissues or replaces it, or until a stand or a refused route ends
 it (`AI-353`).

@@ -110,6 +110,12 @@ max(`+0x2c`, Par1) with no minimum of 8; the other five direct callers pass 0. T
 shipped Guard node has Par1 13 in both installs (`AI-902`).
 — AI-792, AI-793, AI-902
 
+In runs the Guard pass `R0024`, entered from the group walker (return `L20807`; the call instruction in
+`R0023` was not decoded; Medium), called the engagement setter
+`R0009` at `L00336` for each member with its `ord+0x20` (return `L20804`); the group walker itself was
+entered from the world tick `R0076` (return `L18959`); those runs are the step-away episodes of one Guard
+group in one save (Medium for scope). — AI-1240, AI-1241
+
 The trigger binder writes AI `+0x48` = 1 for a Group it resolves directly or
 through a unit; it writes no other AI field and no order field. — AI-452
 

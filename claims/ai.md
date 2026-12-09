@@ -1294,6 +1294,9 @@ it names (High); its Unknown leaves `R0057`, `R0058` and the callees of `R0050`
 unread, as `AI-509` does. `AI-509` cites this card for those routines at this card's grade and
 states "the step bodies read hold no order-record operand" (High) only for `R0039` and
 `R0047`, which it read. Grades are unchanged.
+`AI-1240` (`EXP-0688`) narrows the row 5 sentence: the step toward the current position of `ord+0x0c` holds only
+when Mover `+0x76` equals that position; in the runs of `AI-1241` the step went to a held `+0x76` on a cell the
+target had left.
 
 ### AI-351
 
@@ -12463,6 +12466,134 @@ attack-armed clicks in this run; the minimap stayed on its default arm at the po
 **Unknown.** Why `sdefault` was shown: the selection count and the `+0x144` mask (`AI-CURSOR-202`, `-203`, High),
 the pointer outside the rectangle of `AI-CURSOR-208` and `-232` (Medium), or an exit that sets no cursor
 (`AI-CURSOR-193`); the values at the click were not read. The armed state on the minimap was not read.
+
+## Goblin_Pike chasers stepping away from a fleeing hero (EXP-0688)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1240 | In the owner save a Goblin_Pike pursuit step-away follows Mover `+0x76`, written by `R0043`; `R0042` was entered from `R0016` (return `L20803`); the Guard pass calls `R0009` (return `L20804`). | High / Medium | ✔ promoted (branch candidate) | [EXP-0688](../experiments/EXP-0688-rom1-goblin-stepback/) |
+| AI-1241 | In two EN launches on one owner save, 10 of 11 Goblin_Pike pursuit step-away episodes of 2 to 5 steps walked to a Mover `+0x76` that was not the hero's cell; the one-node rebuild (`AI-415`) was observed in 2, in launch 2. | High / Medium | ✔ promoted (branch candidate) | [EXP-0688](../experiments/EXP-0688-rom1-goblin-stepback/) |
+| AI-1242 | On those step-away lines the pursuit order was unchanged (`ord+8` 5 or 6, `ord+0xc` = `ord+0x20` = hero, `ord+0xa` the post, `actor+0x50` 11, health 40, group order 1, radius 20); the last group pass was a Guard engage. | High / Medium | ✔ promoted (branch candidate) | [EXP-0688](../experiments/EXP-0688-rom1-goblin-stepback/) |
+
+### AI-1240
+
+Sources: the trace breakpoints of two launches of the EN `rom.exe` under `tools/origrun` on the owner save
+runforyourlife (`AI-1241`), their return addresses (`evidence/callers.tsv`; `args[0]` of an entry breakpoint), the
+goal-site hits (`goalwrites-L2t01.tsv`, `goalcensus-L2t01.tsv`), the counts of `breakdown.tsv` and the listings
+`evidence/p1-windows-listing.txt` and `evidence/p4-callers-listing.txt`.
+
+The destination. The cell a stepping-away member walks to is Mover `+0x76`.
+
+1. `R0037` calls `R0016` at `L00086` with the actor at `[EBP-0x74]` and the world object `[L00004]`, when `R0416`
+   returns 0 (P4 listing). The registry lists a second caller, `L00087`; `R0016`'s entry was not traced, so
+   the live caller is not measured.
+2. `R0016` calls `R0041` with `ord+0xc` at `L00743`; when it returns 0, `L00106` calls `R0042` with
+   the unit and `ord+0xc`. Return `L20803`: 2,539 tracked-member hits in the five traces, 44 on sub-ticks of the
+   11 pursuit episodes of 2 or more increasing steps (tracked-member hits only); no other return address was seen
+   for `R0042`.
+3. `R0042` calls `R0043` at `L06113` with the unit, the target and the byte `ord+0x14`, then stores
+   `actor+0x54` = 1 (the whole routine, 21 instructions). The caller of `R0043` at the `+0x76` hits was not
+   observed. `AI-1049` lists four call sites (`L06939`, `L06113`, `L14182`, `L14183`). That the step-away
+   writes come through `R0042` rests on the static edge and the 44 `R0042` hits on step-away sub-ticks of the
+   11 episodes (Medium).
+4. `R0043` writes `+0x76`: the target's cell on a target change (`L16420`), the route end (`L13297`), the
+   unit's own cell after an empty route (`L16421`). With an unchanged target and `+0x8a` at most `ctx+0x585c8`
+   (5 live), the re-search rebuilds the static route as one node holding `+0x76` (`L13288..L01898`); the store
+   at `L13297` then writes that node's cell, which is `+0x76`, so the value is unchanged (60 rebuilds, each with a
+   `g76end` hit of the same sub-tick and `+0x76` unchanged). A full search (52) writes `L13297` with the route end
+   (23 changed `+0x76`). The target's cell is stored at `L16420` on a target change, before the search. This
+   repeats until a re-search finds the unit on `+0x76` (`AI-415`); in launch 2 that exit came 6 and 21 sub-ticks
+   after the member first stood on the cell.
+5. `R0043` calls `R0055` (return `L20805`: 1,056 tracked-member hits, 20 on sub-ticks of the 11 pursuit
+   episodes of 2 or more increasing steps, tracked-member hits only), which aims the local search at `+0x76` while
+   the static count is at most `ctx+0x585c8` (`L16396..L16397`, `MOVE-208`). None of the 22 `L20806` hits fell
+   on those sub-ticks (18 of the 22 are in `t03`).
+
+The order. The pursuit order (`ord+8` 5, `ord+0xc` the hero) is the Guard pass's.
+
+1. `R0076` calls `R0023` at `L00282` with the group (return `L18959`, every `R0023` hit).
+2. `R0023` calls `R0024`; every `R0024` hit returned to `L20807`. P4 did not decode that call
+   instruction (the window decoded up to the jump at `L18357`).
+3. `R0024` calls `R0009` at `L00336` with the member and its `ord+0x20` when `ord+0x20` is nonzero (return
+   `L20804`). In the five traces every Guard pass that named a tracked member had one `R0009` hit for it from
+   `L20804` (1,460 of 1,460 member passes).
+
+**Confidence.** High for the call instructions in the listings, the return addresses and the hit counts. Medium
+for the live caller of `R0016` (one of two static callers, not traced), for the live path from `R0042` to
+`R0043` (item 3) and for the `R0023` call site (return address only). That the engage path of `R0009`
+stores `ord+8` 5, `ord+0xc` and `ord+0x14` is the reading of `AI-886` and `AI-907`; no order write was observed
+here, and `R0009` has other paths.
+
+Older readings of the same instructions: `AI-415` (the rebuild), `AI-743` (`R0042` calls `R0043` with
+`ord+0xc`) and `MOVE-208` (`R0055`); this card adds the live return addresses.
+
+**Amends.** `AI-350`: its sentence that row 5 steps toward the current position of `ord+0x0c` holds only when `+0x76` equals that position; in the runs here the step goes to the held `+0x76`.
+
+### AI-1241
+
+Two launches, each from a menu LOAD of the owner save; no poke, no table change. Five sub-tick traces of the hero
+and the five Goblin_Pike members of the pursuing Guard group: launch 1 `t01` (the save's own hero move order),
+`t02` (two move clicks to the east-south-east), `t03` (one move click, then the hero stood), `t04` (the save's own
+order, then a move click); launch 2 `t01` (the save's own order) with breakpoints on seven instructions of
+`R0043`. Derived tables: `evidence/episodes.tsv`, `stepcounts.tsv`, `stepcounts-sum.tsv`, `breakdown.tsv`,
+`goalwrites-L2t01.tsv`, `goalcensus-L2t01.tsv`.
+
+- A step is a change of a living member's cell between consecutive sub-tick lines. It increases when the Chebyshev
+  distance to the hero's cell on the new line grows. An episode is a run of increasing steps, with equal steps
+  inside, ended by a decreasing step. A pursuit episode has `ord+8` 5 or 6 and `ord+0xc` = `ord+0x20` = the hero on
+  every step line.
+- Population: 957 member steps in the five traces (of them 748 with the hero holding a move order, 47 increasing,
+  and 209 with it standing, 33 increasing; `L1t03`, the Q4 trace, holds 78 steps and 25 increases, 20 of them at
+  health 10 or less). 40 pursuit episodes at health 40: 11 of 2 to 5 increasing steps and 29 of one step, 58
+  increasing steps in all. Four `t03` episodes of 4 to 7 steps at health 3 to 12 are not pursuit episodes (`ord+8`
+  not 5 or 6 on every line; flee hits) and are not counted in the 40.
+- In 10 of the 11 longer episodes Mover `+0x76` held one cell on every step line, that cell was not the hero's cell
+  on the first step line, and the member then stood on it (`reach_goal`); `+0x76` then took a new cell
+  (`next_goal`). Example, launch 1 `t01` member m5: `+0x76` held (75,100) while the hero went on to (84,97); the
+  member walked from (80,98) to (75,100) over sub-ticks 5331..5388, Chebyshev 4 to 9, and `+0x76` became (84,97) on
+  that arrival. The eleventh (launch 1 `t04` m5) changed `+0x76` inside the episode; the tables hold no obstacle,
+  route or occupancy for it, so the cause is not read.
+- In launch 1 (eight of the ten) the goal-site writers were not traced; the rebuild was observed for the two launch
+  2 episodes (m4 5335..5365, m5 5158..5183). That `+0x76` was a cell the hero had left is shown for m4 (hero at
+  (75,100) at 5141); for the others the tables show a `+0x76` other than the hero's cell, and the earlier hero cell
+  is the reading of `L16420`.
+- Of the 29 one-step episodes, 26 had a `+0x76` other than the hero's cell (25 reached it) and 3 had the hero's cell.
+- Launch 2 (`goalcensus-L2t01.tsv`, hits whose ESI is a tracked member): the full search `L01894` 52 hits, each
+  with `+0x8a` above 5, 23 changing `+0x76`; the route-end store `L13297` (`g76end`) 112 hits, 60 + 52, one per
+  rebuild and one per full search; the arrival exit `L13300` 21 hits, each followed by the target-change block
+  (`L01892`, 21) and the store of the target's cell at `L16420` (21). The memory window `ctx+0x585c0` on
+  `R0055` read 32, 3, 5 on all 359 hits (`MOVE-PARAM-006`).
+- Launch 2 member m4 (`goalwrites-L2t01.tsv`): `+0x76` (75,100) with `+0x8a` 5 at the first rebuild, then
+  rebuilt as one node at 5170, 5216, 5246, 5280, 5320 and 5360 while the hero went to (84,97); the member walked back
+  to (75,100) over 5335..5365 (Chebyshev 6 to 9), and at 5371..5372 the arrival exit and a full search set `+0x76`
+  to (84,97). Member m5: `+0x76` (71,105), rebuilt from 5093 to 5239, arrival at 5239, new `+0x76` (81,97) at 5240.
+
+**Confidence.** High for the counts and field values in the five traces and for the breakpoint census of launch 2.
+Medium for the scope: one save, one map, one group, two launches, open ground.
+
+**Unknown.** A live census of `+0x76` writers on the step-away population: only seven sites of `R0043` were traced. A static census exists (`MOVE-183`: nine sites; the claim release writes it, `AI-658`, `AI-1112`).
+
+**Amends.** None. It gives live runs for the branch `AI-415` read; `AI-751` reports the same walk onto a route end left after a teleport.
+
+### AI-1242
+
+- Fields on every step line of the 11 longer pursuit episodes (`episodes.tsv`, columns `s50`..`other_hits`):
+  `actor+0x50` 11; `ord+8` 5 or 6 on every step line (the table holds the test, not the value); `ord+0xc` and
+  `ord+0x20` the hero; `ord+0xa` equal to `ord+0x00`, the member's post ((65,101), (65,113), (73,109) or (55,109));
+  health 40; group order byte 1; group radius `g_2d` 20; hero 4 to 7 cells from the group centre `g_28` on the
+  first step line.
+- The last Guard pass (`R0024`) of the member's group at or before each first step hit the member only at the
+  `R0009` return `L20804`. No flee, withdraw, post-walk, idle or state-arm breakpoint hit named the member from
+  64 sub-ticks before the first step to the last step (launch 1 and launch 2 sets; hits on the tracked member only).
+- The hero's `ord+8` on the step lines was 1 (move order) in 9 episodes and 6 (target pick, after the hero stopped)
+  in 2 (launch 1 `t01` m5, launch 2 `t01` m4).
+- Mover `+0x7c` held the hero and `+0x8a` was 1 on the first step line of both launch 2 episodes.
+- For 10 of the 11 the only field of those read that differs is Mover `+0x76`, which holds a cell other than the
+  hero's; in the eleventh `+0x76` changed inside the episode.
+
+**Confidence.** High for the values in the traces. Medium for the scope (one group of one save).
+
+**Amends.** None. Consistent with `AI-777`; `AI-886`/`AI-907` give the engage stores.
 
 ## Server thread launcher reachability
 

@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6331. Observation: 143. Static analysis: 5423. Mixed: 765.
+Claims labelled: 6334. Observation: 143. Static analysis: 5426. Mixed: 765.
 
 ## Ledger ai
 
@@ -640,6 +640,9 @@ Claims labelled: 6331. Observation: 143. Static analysis: 5423. Mixed: 765.
 | AI-1223 | static analysis | ● active (branch candidate) |
 | AI-1232 | static analysis | ● active (branch candidate) |
 | AI-1233 | static analysis | ● active (branch candidate) |
+| AI-1240 | static analysis | ✔ promoted (branch candidate) |
+| AI-1241 | static analysis | ✔ promoted (branch candidate) |
+| AI-1242 | static analysis | ✔ promoted (branch candidate) |
 | AI-1179 | static analysis | ● active |
 
 ## Ledger alm

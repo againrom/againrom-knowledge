@@ -241,6 +241,11 @@ Below the Wimpy bound with a living hostile, the group walker tail gives a membe
 
 The group pass reads `ord+0x10` at member states 8 and 0x11, stands the member down when that actor's action word is 0x10 and passes it to `R0139`; on one path it rewrites `ord+0x68` with `ord+8` = 0xf (AI-1146). The scroll setter `R0011` moves each member's parked Spell `actor+0x44` into `ord+0x30` and stores `+0x44` = 0 (SAV-1545). The kind-9 install copies `ord+0x3c`/`ord+0x3d` into `actor+0x60`/`+0x61`, which phase 0 passes to the admission (SAV-1546). Policy facts of the cast chain: the scorer `R0225` reads no book or weapon spell (AI-1161; Medium that no operand depends on the book), the nine callees that AI-862 lists as unread take no spell cell (AI-1162, Medium), an empty kept list takes the id-28 lookup (MAGIC-568) and `mover+0x6c` has no reader found (Medium) (MOVE-250).
 
+In a pursuit `R0055` was entered from `R0043` (return `L20805`); the code aims its search at
+`mover+0x76` while the static count is 5 or less (`MOVE-208`, read from the listing, not observed), which would draw
+the member toward a held `+0x76` (Medium) (AI-1240); in one save 10 of 11 step-away episodes walked to such a
+`+0x76` with the order unchanged (AI-1241, AI-1242, Medium for scope).
+
 The route step `R1543` (no direct caller found) turns toward the cell of the node at `list+4` of the unit's dynamic route list, which MOVE-156 calls the tail at `+0x17c`, by the signs of the cell-centre difference and moves along the straight line; none of `R1543`, `R1356`, `R1542` and `R2323` tests a distance, and other routines of the route machinery do (SAV-1577, MOVE-208). What the whole route does from a first cell far from the unit is not settled (SAV-1577).
 
 A Control Spirit raise from a corpse whose health maximum is 0 or 1 leaves the Ghost at health 0, with no test in the instructions read up to the jump to `L05879` (the arm's tail is unread, Medium; MAGIC-570). A weapon-borne area release is centred on a copy of the victim's Position record and faces from the caster's cell toward it; the wrapper's point bytes 0 and 0 reach only a null victim (MAGIC-571).

@@ -41,6 +41,10 @@ a human participant's member with no group-assigned target gets only the heal
 branch (AI-1113). A victim killed at health -10 or less keeps its owner, and the
 first AI call that reads its action word is an attacker's `R0008` at the next AI slot, on the counter route `R0147` (Medium; the thread loop `R0075` is not excluded, `AI-1048`, and the counter increment position is unobserved, `AI-683`); the victim itself is detached from its Group at the reap and is not a member the routine walks (AI-1114).
 
+In runs of one Guard group in one save (Medium), a pursuing Goblin_Pike walks to the Mover `+0x76` that
+`R0043` holds, which can lie on a cell the hero has left; on those steps the order record and the Guard pass's
+engagement stay unchanged (AI-1240, AI-1241, AI-1242).
+
 ## Reference map
 
 | Reference | Contents |

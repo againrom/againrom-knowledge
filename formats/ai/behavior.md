@@ -277,6 +277,22 @@ group pass, 6 sub-ticks later (one observation). — AI-754
 
 The follow helpers `R0138` and `R0139` read the target's cell through `R0300` and `R0299` on every call and store the target in `ord+0x18` only while it is beyond the stop byte `ord+0x70`; the pursuit state 5 that `R0009` stores is run by `R0008`, whose arm is not read here, so what that state does when the target's cell changes is Unknown. The setter `R0009` runs again for every member that holds an assigned target in each pass of orders 2, 3 and 5. — AI-911, AI-910
 
+### A pursuer stepping away from a fleeing target (first game)
+
+In runs of one Guard group in one save (Medium), a pursuing member walks to Mover `+0x76`, not to the target's
+live cell. The order tick `R0016` calls `R0042`, which calls `R0043` (the caller of `R0043` was not
+observed; Medium); that routine stores the target's cell in `+0x76` when the target changes and, while the last
+route count is 5 or less, rebuilds the route as that one cell at each re-search until a re-search finds the member
+on it (in the runs 6 and 21 sub-ticks after the member first stood on the cell). A target that moved on leaves
+`+0x76` behind it, and the member can walk several cells away from the target to reach it; after that exit `+0x76`
+takes the target's current cell. The pursuit order itself comes from the Guard pass, which calls the engagement
+setter `R0009` for each member. — AI-1240, AI-1241
+
+Observed with Goblin_Pike chasers of one Guard group in one owner save: 10 of 11 step-away episodes of 2 or more
+steps walked to a `+0x76` that was not the hero's cell. On those steps the order record, the actor state, health,
+group order and radius were unchanged and the last group pass was an engagement; for 10 of the 11 only `+0x76`
+differed (Medium for scope). — AI-1241, AI-1242
+
 ### Centre, reservation and flyer wait of an ordered walk (first game)
 
 The centroid the guard setter stores comes from the routine a formation Move uses; the Move keeps its
