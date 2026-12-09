@@ -2014,7 +2014,7 @@ the potion shelf.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SHOP-178 | One entry `R1315` serves both gates of message `0x42a`; the nine callers of `R1707` get Shop `L09667` when `server+0x14c` is set (which are shop commands: not read; `SHOP-173` reads `L09667` without the resolver). | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
-| SHOP-179 | The shop view's `+0x144` is 1 from construction and stored 0 only by `L19829` and `R1700`; no later store sets it nonzero (Medium: the receivers of eight other `+0x144` stores were not traced). | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| SHOP-179 | The shop view's `+0x144` is 1 from construction and stored 0 only by `L19829` and `R1700`; no later store sets it nonzero (Medium: the receivers of eight other `+0x144` stores were not traced). | High / Medium | ● active (amended) | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
 
 ### SHOP-178
 
@@ -2050,6 +2050,8 @@ Listings `evidence/listings/pass02/functions.txt` (`L13603`, `L19829`, `R1700`),
 **Unknown.** The user-visible effect of a stale 0 on the next visit. The run that settles it: carry an item over a region that cannot take it in the shop page, drop it, leave, re-enter and move a held item over the map, noting the cursor.
 
 **Extends.** `AI-CURSOR-205`, `AI-CURSOR-190`, `AI-CURSOR-192`, `AI-CURSOR-193`, `SHOP-SCREEN-030`, `SHOP-FIGURE-041`, `TOWN-014`, `TOWN-095`, `TOWN-140`.
+
+**Amended.** By `SHOP-194`: the second store of 0 is the leave (messages `0x445` and `0x446`), not a drop.
 
 ## Stamps of the elements a LOAD builds (EXP-0681)
 
@@ -2163,3 +2165,127 @@ Listings EXP-0672 `evidence/n5/listings/w-R2071.txt`, `evidence/n1/listings/w-R1
 **Unknown.** The bodies of `R1498`, `L17288`, `L19129`, `L18888` and what raises dword `+8` of the restock object beyond `SHOP-LIFE-014`. Settle with the original: in a town with shelves loaded, enter the inn and leave, enter the shop, and compare the shelves.
 
 **Amends.** `SHOP-LIFE-013`: the generator's own gate is the customer count; the open path adds a test of the first shelf's size in the caller (`L19136..L19137`), which is not the retracted reading of the `+0x04` gate in `SHOP-GEN-005`. **Extends.** `SHOP-OBJ-002`, `SHOP-GEN-005`, `SHOP-LIFE-013`, `SHOP-LIFE-014`, `SHOP-TOWN-022`, `TAVERN-047`, `TAVERN-049`.
+## Shop view word +0x144 events
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-194 | The shop view's `+0x144` is stored 0 by a pointer move with an item held where it cannot go and by messages `0x445` and `0x446` to slot `+0x84` with an item held; no store of 1 is known (SHOP-179, Medium). | High / Medium | ● active (branch candidate) | [EXP-0690](../experiments/EXP-0690-rom1-shop-ai/) |
+
+### SHOP-194
+
+Windows `evidence/n1/listings/w L19829.txt` (the point handler, 203 instructions, to its `RET 0xc`), `w R1700.txt`,
+`w R0390.txt`, `w R1758.txt`, `w R0716.txt`; `evidence/n2/listings/w R1764-0.txt`, `w R1764-1.txt`, `w L20874.txt`,
+`w R1023.txt`, `w L09894.txt`; `evidence/n3/listings/w L20875.txt`, `w L09754-multi.txt`; censuses `evidence/n1/tables.tsv`,
+`callers.tsv`, `dwordrefs.tsv`, `imm.tsv`, `evidence/n3/dwordrefs.tsv`; counts `evidence/derived/d1-counts.tsv`.
+
+- Slots. The shop view's vtable `L03649` holds `R1764` at `+0x48`, `L19829` at `+0x4c` and `R1700` at `+0x84`
+  (`tables.tsv`); each of the three addresses is one image dword, the vtable cell (`dwordrefs.tsv`).
+- Pointer move. The control router `R0390` sends `0x200`..`0x206` and `0x400` to the capture object `[this+0x34]`
+  when it is set (`L07746`, `L20876`), else to the children through `R0642` (`L07722`, not read); on a zero
+  result it builds the point from the low and high halves of the third argument (`L11633`..`L20877`) and for `0x200`
+  calls slot `+0x4c` with the second argument and the point (`L11551`, `L20878`, `L11552`). The shop view's own
+  handler `R1764` subtracts `0x402` and takes its default for any result above `0x6b` unsigned (`L20879`,
+  `L20880`, `ja L20881`), so `0x200` goes straight to `R0716` at `L20882`; every arm of the handler ends at
+  `L20881` (8 jumps there, others through `L20883`, which runs into it; 1 return, at `L20884`). `R0716` passes any message outside `0x445`..`0x446` to
+  `R0390` (`L20885`..`L20886`, `L11631`).
+- The point handler `L19829` subtracts the view's `+0x8` and `+0xc` from the point (`L20874`: `x -= arg1`,
+  `y -= arg2`). With `[campaign+0x3cc]` zero it jumps past the store (`L19856`, `je L19857`). With an item held,
+  let K be `[[campaign+0x3cc]+0x18]`, the held item's stamp. It stores 0 at `L19855` and passes `L01372` to
+  `L09894`, which calls the cursor setter `R0320` when the current cursor differs (`L20887`..`L01225`), in
+  exactly these cases, tested in this order with signed compares:
+  1. the point is in the party backpack `+0x6c` or in the borrowed character panel `+0x7c` and 5 <= K <= 8
+     (`L20888`, `L20889`; `cmp 5` `jl` at `L20890`, `cmp 8` `jle L20891` at `L20892`);
+  2. else the point is in the shelf grid `+0x68` and K is 2 or K <= 1 (`L20893`; `je` at `L20894`, `jle` at
+     `L20895`);
+  3. else the point is in none of `+0x6c`, `+0x70`, `+0x68`, `+0x7c` (`L20896`, `L20897`, `L20898`, `L20899`;
+     the held-item test `jne L20891` at `L20900`);
+  4. else the point is not in `+0x6c` (`jne L19857` at `L20901`) and `R1023` returns 0 (`jne L19857` at
+     `L20902`). `R1023` returns `R0997(1)` (`L20903`..`L20904`), the tag-1 price word of the item element
+     (`ITEM-PRICETAG-144`).
+  The region names are `SHOP-SCREEN-030`'s for `+0x68`, `+0x6c`, `+0x70` and `SHOP-FIGURE-041`'s for `+0x7c`. Over the
+  backpack the word is kept unless K is 5 to 8. Each region test is `R1761` then `L03643`, a `PtInRect` call
+  (`TEXT-106`).
+- Leave. `R1758` pushes `0x445` (`L09757`) and calls its own slot `+0x48` (`L20905`). For the shop view that is
+  `R1764`, whose arms all reach `R0716`; there `0x445` and `0x446` (`cmp 0x445` / `jb` at `L20885`, `cmp 0x446` /
+  `jbe` at `L20906`) with `this+0x5c` nonzero (`L12145`) call slot `+0x84` (`L20907`) and post `0x44c`
+  (`L20908`..`L12146`); `R1700` reads no message id, so both store 0 with an item held. `R1700` jumps past the store when `[campaign+0x3cc]` is
+  zero (`L19860`, `je L20909`); with an item held it calls `R1781` (not read), passes `L01211` to `L09894`,
+  calls `R0340` and stores 0 at `L19859`.
+- Leave callers. `R1758` has 3 rel32 sites: `L20910` in the key handler `R1732` (slot `+0x6c`, reached by the
+  router for `0x100` at `L20911`); `L20912` in arm 3 of the button panel dispatch, with `this` = `[panel+0x5c]`
+  (`L20913`); `L20914` in the message pump `R0509`, with `this` = `[campaign+0xf0]` when `[campaign+0x6bc]` is
+  zero and `[campaign+0x3dc]` has bit `0x2` (`L20915`..`L20916`). That arm starts at `L20917`, the target held in
+  the pump's arm table cell `L20918`; the opcode selecting it was not read.
+
+**Confidence.** High for the slot cells, the branch tree of `L19829`, the two store gates and the leave path, all
+read from instructions. Medium that every pointer move over the page reaches slot `+0x4c`: the children are offered
+`0x200` first through `R0642`, which was not read, and a nonzero answer skips the slot. Medium that the three
+callers of `R1758` are all leave events: the code holds 45 `push 0x445` sites, of which only `L09757` was
+classified. The register holding `this` at `L20912` is `[panel+0x5c]`; that it is the shop view rests on
+`SHOP-SCREEN-035` and `SHOP-SOUND-139`. Medium that `this+0x5c` of the shop view is nonzero at the leave (its writer
+was not read). Medium that no other store sets `+0x144` (`SHOP-179`'s census; no census was repeated here).
+
+**Unknown.** The record opcode of the pump arm `L20917`, the sender of `0x446`, and whether `R0642` lets a child
+consume a pointer move over its own region. The read that settles them: the pump's dispatch, for the record opcodes
+whose arm-table cell is `L20918`, the senders of `0x446`, and `R0642`.
+
+**Amends.** `SHOP-179`: the second store is the leave, not a drop.
+
+**Extends.** `TOWN-139` (it already names `0x445` and `0x446` at `R0716`), `SHOP-FIGURE-041`, `SHOP-SCREEN-030`, `SHOP-SCREEN-035`, `SHOP-SOUND-139`, `ITEM-PRICETAG-144`,
+`TEXT-106`, `TOWN-477`.
+
+## Mission shop page stock
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-195 | In single player the mission shop page is read as a per-visit copy of the one template the town page copies (Medium: page binding unread); a sale goes into that template and stays until a generator run, as the homecoming `0x3f` does. | High / Medium | ● active (branch candidate) | [EXP-0690](../experiments/EXP-0690-rom1-shop-ai/) |
+
+### SHOP-195
+
+Windows `evidence/n4/listings/w R1498.txt` (the instance creation, 130 instructions, to its return), `w R1717.txt`,
+`w R1719.txt`, `w R1499.txt`, `w R1722.txt`; census `evidence/n4/callers.tsv`; counts `evidence/derived/d2-counts.tsv`.
+
+- One object. Both gates of message `0x42a` enter through `R1315`, and with the single-player flag `server+0x14c`
+  set the shop resolver `R1707` returns the static Shop `L09667` for every id (`SHOP-178`, `SHOP-ENTRY-016`). The
+  Shop owns one `CMultiShopTemplate` with four shelves at `+0xc` (`SHOP-OBJ-002`). The page entered with
+  `campaign+0x3dc` = 1 and the town page therefore reach the same template.
+- Per-visit copy. The open `R1708` calls `R1498` at `L20919`, its only rel32 site. `R1498` allocates the
+  `0xa0` instance (`L20920`, constructor `L20921`), stores the customer at `+0x74` (`L20922`) and the template
+  at `+0x9c` (`L20923`), and for shelves 0 to 3 (`cmp 4`, `jge` at `L20924`, `L20925`) copies each element
+  pointer of template shelf k (`template+0xc+k*0x1c`) for which `L20926` returns 0 into instance shelf k
+  (`instance+4+k*0x1c`; `L20927`..`L20928`), adds 1 to the element's byte `+0x4c` (`L20929`..`L20930`) and
+  finally sizes the instance list to the copied count (`L20931`). The elements are shared; the lists are copies.
+- Trade. The move `R1719` takes from the instance's shelf `this+4+(code-5)*0x1c` (`L20932`..`L20933`,
+  `R1718`).
+- Sale. The sell commit returns each sold element through `R1717` (rel32 site `L20934`). `R1717` picks the shelf
+  from the item's byte `+0x44` (`L20935`..`L20936`) and calls the merging insert `R1743` first on the template's
+  shelf, `[instance+0x9c]+0xc+s*0x1c` (`L20937`..`L20938`); a nonzero result stores 0 at the element's `+0x4c` and
+  returns (`L20939`..`L20940`); a zero result calls `R1743` on the instance's own shelf (`L20941`..`L20942`).
+  `R1743` merges into an equal entry or appends at the list's end (`SHOP-164`, `SHOP-DUP-028`), so a sold element
+  is in the template's shelf after the sale, merged or appended, and an appended one is in the instance's list as well.
+- Close. The instance destructor `R1499` (1 rel32 site, `L20943`) runs `R1722` on each instance shelf
+  (`L20944`), which subtracts 1 from each element's `+0x4c` (`L20945`..`L20946`) and empties the instance's
+  list (`L20947`); it lowers the template's customer count through `+0x9c` (`L20948`..`L20949`). No element
+  moves between the lists on close.
+- Next arrival. The homecoming command `0x3f` (`SHOP-TOWN-022`: the home arm of the mission end and the non-battle
+  load; other routes into the town are unread) runs `Shop::Generate` on `L09667`; with no customer inside the generator tears the shelves down and rebuilds
+  them from nothing (`SHOP-LIFE-013`), so the sold item is not on the town page after a homecoming. Without a generator
+  run in between, the next visit's copy includes it.
+
+**Confidence.** High for the object structure, the copy, the sale's first insert into the template and the close, read
+from instructions. Medium for the next town-page arrival: it rests on `SHOP-TOWN-022` and `SHOP-LIFE-013` for the
+generator run on the homecoming `0x3f`, and on the instance of the mission page being destroyed before it (the leave of
+`SHOP-194` and the destructor's caller `L20943` were not joined here). Medium for which elements a visit copies:
+`L20926` was not read. Medium that the page entered with `campaign+0x3dc` = 1 opens through `R1708` and sells
+through `L20934`: the route from `R1315` and the view's slot `+0x80` to `R2071` (one caller `L19123`, whose
+sender `SHOP-173` left unsearched) and the page's stock binding (`SHOP-178`) were not read, and the resolver's nine
+callers are not tied to the page.
+
+**Unknown.** Whether the page entered with `campaign+0x3dc` = 1 opens through `R1708` and sells through
+`L20934` (the route above and the stock binding). Whether any route from the mission page to the town page skips
+command `0x3f`. The run that settles it: in a single-player mission with a shop building, sell an item there, finish or
+leave the mission, open the town shop and compare the shelves.
+
+**Answers.** The Unknown of `SHOP-178`, for the copy's link to the template. **Extends.** `SHOP-162` (its Medium for the
+identity of the two lists is answered: `instance+0x9c` is the template), `SHOP-178`, `SHOP-OBJ-002`, `SHOP-173`,
+`SHOP-164`, `SHOP-DUP-028`, `SHOP-LIFE-013`, `SHOP-TOWN-022`, `SHOP-ENTRY-016`.

@@ -3663,7 +3663,7 @@ frame 0 or 1 (`TOWN-505`).
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TOWN-593 | In its shop mode (`campaign+0x3dc` bit 2) `R0338` chooses the cantput cursor only when the pointer lies inside the map view's own rectangle `this+0x8`, converted to absolute coordinates by `R1224`. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| TOWN-593 | In its shop mode (`campaign+0x3dc` bit 2) `R0338` chooses the cantput cursor only when the pointer lies inside the map view's own rectangle `this+0x8`, converted to absolute coordinates by `R1224`. | High / Medium | ● active (amended) | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
 
 ### TOWN-593
 
@@ -3681,6 +3681,9 @@ Listings `evidence/listings/pass02/functions.txt` (`R0338`), `evidence/listings/
 **Unknown.** What `this` is at the single call site (`L01363` in `R1205`) beyond the map view named by `AI-CURSOR-190`.
 
 **Extends.** `AI-CURSOR-205`, `AI-CURSOR-190`, `TEXT-106`, `SHOP-179`.
+
+**Amended.** `TOWN-613` ([EXP-0690](../experiments/EXP-0690-rom1-shop-ai/)): `this` at `L01363` is widget 7, the
+character panel at `campaign+0xe0` (vtable `L00722`), so `this+0x8` is that panel's rectangle, not the map view's.
 
 ## Mission-object lookup default and the backpack draw body (EXP-0681)
 
@@ -3925,3 +3928,54 @@ third art choice exists. The read that settles it: the record builder `R1409` (r
 **Unknown.** Whether any blit of this routine or its siblings lies at x 160 to 176, and the archive entry of the pictures `TAVERN-TALKSTATS-017` reads. A run of the original at the tavern with a capture of the left 176 columns, compared with the two files, settles a third bitmap.
 
 **Amends.** None. It resolves the destination of the two unconditional blits that `TOWN-282` and `TAVERN-TALKSTATS-017` leave open (`TOWN-282`: "did not resolve to a pixel destination").
+
+## Shop-mode pointer selector receiver
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-613 | `R0338` is called at `L01363` on widget 7, the character panel (`campaign+0xe0`), by the dword and constructor censuses (Medium: TOWN-351 receiver unreconciled); stamp 5 to 8 gets the item cursor with word 1, cantput with 0. | Medium | ● active (branch candidate) | [EXP-0690](../experiments/EXP-0690-rom1-shop-ai/) |
+
+### TOWN-613
+
+Censuses `evidence/n1/dwordrefs.tsv`, `evidence/n1/imm.tsv`, `evidence/n1/callers.tsv`, `evidence/n2/callers.tsv`,
+`evidence/n2/dwordrefs.tsv`, `evidence/n1/tables.tsv`; windows `evidence/n2/listings/w R1224.txt`, `w R1212.txt`,
+`w R1213.txt`; counts `evidence/derived/d1-counts.tsv`.
+
+- Receiver. `R1205`, the routine holding the call `L01363` (`TOWN-351`), is one image dword, at
+  `L20950`, slot `+0x48` of the vtable `L00722` (`tables.tsv` names the same cell). The code stores `L00722` in
+  4 instructions (`L20951`, `L20952`, `L20953`, `L20954`). `L20952` lies in `R1763`, which has 1 rel32 site,
+  `L09790`, the construction of widget 7 at `campaign+0xe0` with the rectangle `(0,238,160,480)`
+  (`SHOP-FIGURE-041`). `L20954` lies in `R2327`, called once, from `L20955` in the destructor. The routines
+  starting at `L11962` and `L11963`, which the function registry gives as the holders of `L20951` and
+  `L20953`, have no rel32 site and no image dword. So the one object of this class is widget 7, and `this` at
+  `L01363` is widget 7, not the map view (Medium: see Confidence). `SHOP-SOUND-139` calls `R1205` the party
+  panel's message handler, which agrees with widget 7.
+- Rectangle. `R0338` passes `this+0x8` to `R1224` (`TOWN-593`). `R1224` calls `R1212` once per corner
+  (`L20956`, `L20957`). `R1212` copies the corner and then, for each link of the chain that starts at `this+0x30`
+  (`L19897`, `L20958`..`L19899`), calls `R1213` with the link's `+0x8` and `+0xc`; `R1213` adds its first
+  argument to x and its second to y (`L20959`..`L20960`). The tested rectangle is widget 7's own rectangle plus the
+  left and top of every ancestor. During a shop visit widget 7 is a child of the shop view at `(480,238,640,480)`
+  (`SHOP-FIGURE-041`), so the test covers that rectangle moved by the shop view's origin and its ancestors' origins,
+  which are not read here.
+- Cursor. In the shop-mode branch (`campaign+0x3dc` bit `0x2`, an item held) the pick is `[campaign+0x3d8]`, the held
+  item's cursor (`AI-CURSOR-192`), when `[[campaign+0xf0]+0x144]` is nonzero or the stamp `[[campaign+0x3cc]+0x18]`
+  equals 1, else `cantput` `L01372` (`AI-CURSOR-205`, `TOWN-593`). `[campaign+0xf0]` is the shop view (`SHOP-179`).
+  For a stamp 5 to 8 the item cursor is chosen with the word 1 and `cantput` with the word 0; outside the rectangle the
+  routine chooses no cursor (`TOWN-593`). `SHOP-194` lists the events that set the word to 0.
+
+**Confidence.** High for the dword and immediate censuses, the single constructor site, the rectangle arithmetic and
+the cursor choice. Medium that `this` is widget 7: `TOWN-351` (High) names `[campaign+0xd4]` as the receiver of
+`0x403`, whose `R1205` arm stores `this+0x5c`, and `SHOP-FIGURE-041` makes `campaign+0xd4` the parent widget 7 is
+removed from; the two statements are not reconciled here. Either another object of the class exists (built by
+`L11962` or `L11963`, reached through a register) or the receiver in `TOWN-351` is another class.
+Medium that no second object uses the vtable: the holders of `L20951` and `L20953` are taken from the function
+registry, not read here, and a call through a register would not show in the rel32 census. Medium for the screen
+position: the shop view's origin and its parent's were not read; at an origin of `(0,0)` the rectangle is the screen
+area `(480,238)-(640,480)`.
+
+**Unknown.** The shop view's origin at resolutions other than 640x480. The read that settles it: the shop view's
+construction rectangle at `L09807` and the layout routine that moves it.
+
+**Amends.** `TOWN-593`: the rectangle `this+0x8` is widget 7's, not the map view's. `AI-CURSOR-190`, `AI-CURSOR-206`:
+the routine `R0338` is called on the character panel, not the map view (Medium). **Extends.** `SHOP-SOUND-139`,
+`SHOP-179`, `SHOP-194`, `SHOP-FIGURE-041`, `AI-CURSOR-205`, `AI-CURSOR-192`, `TOWN-351`, `TOWN-344`.

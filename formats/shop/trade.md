@@ -319,6 +319,18 @@ activation the shop takes it from `campaign+0xd4`, offsets its rect by the liter
 re-sets it and adopts it; on deactivation it offsets back and hands it over. One object, two parents
 (`SHOP-FIGURE-041`).
 
+The shop view's word `+0x144` starts at 1 and, in the stores found by `SHOP-179`'s census (Medium), only falls to 0. A pointer move with an item held stores 0
+and asks for `cantput` when the item cannot go where the pointer is: over the backpack or this panel with
+stamp 5 to 8, over the shelf grid with stamp 1 or 2 (or below), outside the four regions, or elsewhere
+when the item's price word is 0. Leave messages `0x445` and `0x446` with an item held also store 0 (`SHOP-194`). The
+selector `R0338`, called on the character panel (Medium), shows `cantput` for a held stamp 5 to 8 while the word
+is 0 and the pointer is inside the panel's rectangle; the order of the selector against the store of 0 within one
+pointer move is unread (`TOWN-613`).
+
+A sold element goes back through the merging insert into the template's shelf first and, when it
+was appended there, into the visit's own copy too; the shelf a move takes from is the visit's copy
+(`SHOP-195`; Medium: the page's binding to the copy is unread).
+
 It draws the shown character **composed in that character's own equipment**: virtual slot `+0x80` of
 the member's drawable — the world figure compositor, which has no layer selector, so the head is
 included — into a 160x240 canvas blitted whole at `(panel.left, panel.top + 2)`. The composition is

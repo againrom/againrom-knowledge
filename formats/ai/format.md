@@ -38,7 +38,15 @@ Group, and its order 0 arm runs the engage routine on the ordered victim (AI-111
 A member refused a route strikes a hostile in reach only after a group-pass pick
 when latched, or on its next refusal when cycling (AI-1112). Under orders 3 and 5
 a human participant's member with no group-assigned target gets only the heal
-branch (AI-1113). A victim killed at health -10 or less keeps its owner, and the
+branch (AI-1113). Which members carry a group-assigned target is the scorers':
+under order 5 every member while a candidate exists, except a member of reach at
+most 1 whose domain row vetoes every candidate; under order 3 only a member with a
+candidate within its reach; neither scorer loads an owner field (AI-1258; Medium
+for the composed outcome). The heal
+branch stores `ord+0x60` = 1, so its install skips the reset: after a refused
+admission pending 8 stays and, while `actor+0x136` is set, the install repeats,
+and a walking member installs at its next cell centre (AI-1259; Medium). A victim
+killed at health -10 or less keeps its owner, and the
 first AI call that reads its action word is an attacker's `R0008` at the next AI slot, on the counter route `R0147` (Medium; the thread loop `R0075` is not excluded, `AI-1048`, and the counter increment position is unobserved, `AI-683`); the victim itself is detached from its Group at the reap and is not a member the routine walks (AI-1114).
 
 In runs of one Guard group in one save (Medium), a pursuing Goblin_Pike walks to the Mover `+0x76` that
@@ -66,7 +74,7 @@ The Heal candidate list can hold the caster (Medium), which is never the pick at
 
 A hero mage's book Heal at a hostile unit has paid mana and, under the prelude's gate, trains the school; the Heal arm then skips the heal (Medium: diplomacy polarity and admission target tests unread). — MAGIC-465
 
-Each of the five `R0020` calls in the six cast-chain windows centres on the actor's own cell (AI-862; AI-796, Medium); the Heal list's cell lookup returns slot `+4`, the actor of movement domain 1 or 2 (AI-866; AI-800, Medium); that list is built by bodies that load none of the six health and state offsets searched (AI-872, Medium).
+Each of the five `R0020` calls in the six cast-chain windows centres on the actor's own cell (AI-862; AI-796, Medium); the Heal list's cell lookup returns slot `+4`, the actor of movement domain 1 or 2 (AI-866; AI-800, Medium); that list is built by bodies that load none of the six health and state offsets searched (AI-872, Medium). A unit at health 0 or below keeps its slot until the teardown clears it at health -10 or below; a body at -1 to -9 decays to -10 (HERO-DECAY-069), one at exactly 0 stays (HERO-ZERO-070); cover's flier test sees slot `+4` entries only (AI-1260, amending AI-866).
 
 ## Group order arms
 

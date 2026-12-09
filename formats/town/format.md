@@ -175,6 +175,10 @@ visit at rest. Leaving the view frees the sheet and sounds and writes none of
 those fields. The town routines hold no timer, loop or return trigger for the
 guards. (`TOWN-476`, `TOWN-477`)
 
+The shop page leaves the same way: messages `0x445` and `0x446` through the base handler
+calls the shop view's slot `+0x84`, which with an item held clears the shop
+view's word `+0x144` (`SHOP-194`).
+
 All sound requests above are conditional calls to `R0386`, not guarantees
 of audible output. Null pointers, status lookup, audio availability and indirect
 buffer operations can prevent playback. Latch behavior is separate from the

@@ -221,6 +221,8 @@ empty, and pairs each setting with a write of flag 4 on that child. Five uses re
 The hit test tries the last stored child first, recurses, and falls back to the control's own rectangle.
 It and its callees read no flag word, so only the chosen control's getter can answer empty. — TEXT-106
 
+The same point test `L03643` decides the shop view's held-item regions on a pointer move that reaches the shop view's slot `+0x4c` (Medium: the children are offered `0x200` first). — SHOP-194
+
 ## Presentation
 
 The string's `#` bytes are line separators. The normal layout measures each

@@ -82,7 +82,8 @@ Three independent gates, in this order:
 
 1. `[Mission<n>] Mercenaries` — the mission's shelf, a list of type ids. Reloaded whenever the
    main mission record loads, so the town shows the *upcoming* mission's shelf (the record has
-   already advanced when the party comes home — `SHOP-TOWN-022`).
+   already advanced when the party comes home — `SHOP-TOWN-022`). The shop's shelves are
+   rebuilt on the same homecoming, which, read from the code, drops an item sold on a mission's shop page (`SHOP-195`, Medium).
 2. the **enabled** set — a permanent accumulation of every `EnableMercenary` element of every
    mission the player has *completed*. Never cleared short of a new campaign.
 3. `pool[t] > 0`.

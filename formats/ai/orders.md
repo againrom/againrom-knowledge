@@ -757,7 +757,13 @@ something and the order 4 arm when it found nothing (`AI-520`, `AI-519`). Under 
 human participant's member with no group-assigned target gets only the heal branch `R0015`: pending 0
 without a book, mana above its floor, Heal or a damaged ally, else pending 8 on itself or on the first
 damaged ally in the spell's range, with the cost tested at the cast admission. Order 3 runs that split
-whatever the candidate count; order 5 becomes the Move arm when the candidate count is 0 (the count includes corpses) (`AI-1113`). Order 0
+whatever the candidate count; order 5 becomes the Move arm when the candidate count is 0 (the count includes corpses) (`AI-1113`).
+The group target goes under order 5 to every member while a candidate exists, except a member of reach at most 1
+whose domain row vetoes every candidate, and under order 3 only to a member with a candidate within its reach; the
+neither scorer loads an owner field (`AI-1258`; Medium for the composed outcome). Both heal paths store `ord+0x60` = 1, so the kind 8 install skips the
+reset `R0401`: pending 8 and the command state stay, a refused admission repeats the install every four executor
+passes while `actor+0x136` is set, until the mana reaches the cost (Medium: the step, the tail and the action body are
+unread), and a heal stored mid-step is installed after the step reaches a cell centre (`AI-1259`; Medium). Order 0
 maps the command states to engage, acquire, re-issue and cast arms, and a
 victim at action 0x10 stands a state 3 member down to state 0xc and acquisition
 in the same call (`AI-521`). The executor tail body `R0016` names no group order operand (High for that body; its
@@ -861,6 +867,8 @@ The strike's reach test at impact reads the target's current cell and sub-cell b
 
 A Teleport scroll used in melee installs only after the strike leaves progress 1. The relocation stands the unit down and keeps its target pointer (Medium); values per sub-tick are Unknown. — AI-799
 
+The scroll's cell setter stores command state 0xe and pending 0, not kind 9; the group-pass arm for state 0xe stores kind 9 at the next group pass; the kind 9 install resets to state 0xc and pending 0 and keeps `actor+0x5c` (High for the stores, Medium for the sequence; values per sub-tick are Unknown). — AI-1261, amending AI-799
+
 The computer mage's Heal list is built centre cell first with no identity test (High); whether it holds the caster is Medium. — AI-800
 
 A staged area spell cast by an order lands its first stage one world step after the applying step (Medium: the registration is a list append with no drive call, AI-870; the area pass list rests on MAGIC-463). — MAGIC-463
@@ -875,7 +883,7 @@ The defender arm hands the protected unit to cover when `actor+0x140` is zero; w
 
 Cover and the invisibility test measure distance edge to edge in sub-cell steps. — AI-813
 
-Each of the five `R0020` calls in the six cast-chain windows gathers occupants around the actor's own cell (AI-862; AI-796, Medium). A Heal list holds a slot `+4` caster (movement domain 1 or 2) only when registered in its cell record (AI-866; AI-800, Medium). The reacquisition's in-position gate tests facing against direction and distance against reach (AI-865; AI-798), and its AI-owned no-winner exit stores `ord+8` = 0xb and runs the idle turn `R0205` (AI-864). The executor body holds two timer-import calls and two table jumps, and the admission body one size-getter call; the executor's direct callees are unread (AI-868, Medium). The Darkness area loops pass the area object that carries the caster, for the first stage and for later stages while the caster's `+0x14` is nonzero (AI-867, Medium for later stages). The candidate list of cover and engage is built by bodies that load none of the six health and state offsets searched (AI-872; AI-812, Medium).
+Each of the five `R0020` calls in the six cast-chain windows gathers occupants around the actor's own cell (AI-862; AI-796, Medium). A Heal list holds a slot `+4` caster (movement domain 1 or 2) only when registered in its cell record (AI-866; AI-800, Medium). The reacquisition's in-position gate tests facing against direction and distance against reach (AI-865; AI-798), and its AI-owned no-winner exit stores `ord+8` = 0xb and runs the idle turn `R0205` (AI-864). The executor body holds two timer-import calls and two table jumps, and the admission body one size-getter call; the executor's direct callees are unread (AI-868, Medium). The Darkness area loops pass the area object that carries the caster, for the first stage and for later stages while the caster's `+0x14` is nonzero (AI-867, Medium for later stages). The candidate list of cover and engage is built by bodies that load none of the six health and state offsets searched (AI-872; AI-812, Medium). A unit at health 0 or below stays listed until the teardown clears its slot at health -10 or below; a body at -1 to -9 decays to -10 (HERO-DECAY-069), one at exactly 0 stays (HERO-ZERO-070); Medium for the callers of `R0865` not read. Cover's flier test sees slot `+4` entries only (AI-1260, amending AI-866).
 
 A cell holds one ground actor, one flier, one structure and one sack; a cloud reaches only the ground actor, while the staged and blast area loops pass the ground actor, the flier and the structure of each covered cell (MAGIC-616).
 

@@ -278,7 +278,15 @@ after the teardown tick, on the counter route `R0147` (Medium; the thread loop `
 at the reap and is not a member the routine walks. The participant drop routine `R1132` instead stores owner 0 and health -50 and no action 0x10 (`AI-1114`). A claim
 release zeroes the route tail `mover+0x76`, so the member cycles until `mover+9` forces a new static search
 (`AI-1112`). The heal branch of a human participant's member with no group target under orders 3 and 5 stores pending
-8 with the target in `ord+0x28` and the spell in `ord+0x30` (`AI-1113`).
+8 with the target in `ord+0x28` and the spell in `ord+0x30` (`AI-1113`). Such a member has no group target under
+order 5 only while no candidate exists or its domain row vetoes every one, and under order 3 while none lies within
+its reach (`AI-1258`; Medium for the composed outcome; neither scorer loads an owner field). That heal stores
+`ord+0x60` = 1, so the install keeps pending 8 and the command state;
+after a refused admission the member holds progress 2, action 0xd and phase 0 until `ord+0x15` exceeds 2 with
+completion `actor+0x136` set, then reinstalls (`AI-1259`; Medium). The death arm stores command state 0 and action 0 on
+each tick at health 0 or below and keeps the unit in its cell record until the teardown, which stores both as 0x10
+and clears the slot at health -10 or below; a body at -1 to -9 decays to -10 (`HERO-DECAY-069`), one at exactly 0
+stays (`HERO-ZERO-070`); Medium for the callers of `R0865` not read (`AI-1260`, amending `AI-866`).
 
 The scroll setter `R0011` moves each member's parked Spell `actor+0x44` into `ord+0x30` and stores `+0x44` = 0 (SAV-1545). The kind-9 install copies `ord+0x3c`/`ord+0x3d` into `actor+0x60`/`+0x61`, which phase 0 passes to the admission (SAV-1546). The group pass reads `ord+0x10` at member states 8 and 0x11 and stands the member down when that actor's action word is 0x10 (AI-1146). The attack arm stores a member that the scorer `R0225` passes as state 3, or 0xc for the target or a zero matrix byte (AI-1161; Medium that no operand depends on the book). The nine callees that AI-862 lists as unread take no spell cell (AI-1162, Medium). The kept list of `R0393`, when empty, falls to the id-28 lookup (MAGIC-568). `mover+0x6c` has five stores of 1 and no reader found (Medium) (MOVE-250).
 

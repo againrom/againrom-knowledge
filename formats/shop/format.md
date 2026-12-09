@@ -10,6 +10,10 @@ Template+0x04 in SHOP-OBJ-002 is retracted: it counts open customers.
 — SHOP-CLS-001, SHOP-OBJ-002,
 SHOP-LIFE-013, SHOP-ROUND-017
 
+Each visit is read as trading on its own copy of the four shelf lists (Medium: the page's binding
+to the copy is unread); the elements are shared with the template, and a sold element is inserted
+into the template first. — SHOP-195
+
 Partial-stack selection and the exact clock/draw position at the first shelf
 after mission or save load remain Unknown. The stock clock uses the session
 tick counter described in [SESSION](../session/format.md).

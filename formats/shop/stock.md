@@ -115,6 +115,10 @@ items, all `-1`.
 Command `0x3f` is sent from **exactly two** places, and neither is a mission's start
 (`SHOP-TOWN-022`).
 
+A sale on a mission's shop page puts the item into the same template the town page copies, so it
+is on the shelves until the next generator run; the homecoming command `0x3f` is one (Medium for other routes
+into the town) (`SHOP-195`).
+
 ```
 (a) end of a mission -- R0701, message 0x41d, campaignScreen+0x6bc == 2
       R1317                 switch to the global-map view

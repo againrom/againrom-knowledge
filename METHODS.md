@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6339. Observation: 143. Static analysis: 5431. Mixed: 765.
+Claims labelled: 6346. Observation: 143. Static analysis: 5438. Mixed: 765.
 
 ## Ledger ai
 
@@ -188,7 +188,7 @@ Claims labelled: 6339. Observation: 143. Static analysis: 5431. Mixed: 765.
 | AI-GROUPSEE-068 | static analysis | ● active |
 | AI-SCORE-069 | static analysis | ● active |
 | AI-PREF-070 | static analysis | ● active |
-| AI-COST-071 | static analysis | ● active |
+| AI-COST-071 | static analysis | ● active (amended) |
 | AI-REACH-072 | static analysis | ● active (amended) |
 | AI-327 | static analysis | ● active |
 | AI-328 | static analysis | ● active |
@@ -253,7 +253,7 @@ Claims labelled: 6339. Observation: 143. Static analysis: 5431. Mixed: 765.
 | AI-CURSOR-178 | static analysis | ● active |
 | AI-CURSOR-188 | static analysis | ● active |
 | AI-CURSOR-189 | static analysis | ● active |
-| AI-CURSOR-190 | static analysis | ● active |
+| AI-CURSOR-190 | static analysis | ● active (amended) |
 | AI-CURSOR-191 | static analysis | ● active |
 | AI-CURSOR-192 | static analysis | ● active |
 | AI-CURSOR-193 | static analysis | ● active |
@@ -264,7 +264,7 @@ Claims labelled: 6339. Observation: 143. Static analysis: 5431. Mixed: 765.
 | AI-CURSOR-203 | static analysis | ● active |
 | AI-CURSOR-204 | static analysis | ● active |
 | AI-CURSOR-205 | static analysis | ● active |
-| AI-CURSOR-206 | static analysis | ● active |
+| AI-CURSOR-206 | static analysis | ● active (amended) |
 | AI-CURSOR-207 | static analysis | ● active |
 | AI-CURSOR-208 | static analysis | ● active |
 | AI-CURSOR-209 | static analysis | ● active (amended) |
@@ -590,7 +590,7 @@ Claims labelled: 6339. Observation: 143. Static analysis: 5431. Mixed: 765.
 | AI-793 | static analysis | ● active (branch candidate, amended) |
 | AI-794 | mixed | ● active (branch candidate) |
 | AI-798 | static analysis | ● active (amended) |
-| AI-799 | static analysis | ● active |
+| AI-799 | static analysis | ● active (amended) |
 | AI-800 | static analysis | ● active (amended) |
 | AI-801 | static analysis | ● active (amended) |
 | AI-962 | static analysis | ● active |
@@ -621,7 +621,7 @@ Claims labelled: 6339. Observation: 143. Static analysis: 5431. Mixed: 765.
 | AI-929 | static analysis | ● active |
 | AI-1111 | static analysis | ● active |
 | AI-1112 | static analysis | ● active |
-| AI-1113 | static analysis | ● active |
+| AI-1113 | static analysis | ● active (amended) |
 | AI-1114 | static analysis | ● active |
 | AI-1146 | static analysis | ✔ promoted |
 | AI-1147 | mixed | ✔ promoted |
@@ -646,6 +646,10 @@ Claims labelled: 6339. Observation: 143. Static analysis: 5431. Mixed: 765.
 | AI-1240 | static analysis | ✔ promoted (branch candidate) |
 | AI-1241 | static analysis | ✔ promoted (branch candidate) |
 | AI-1242 | static analysis | ✔ promoted (branch candidate) |
+| AI-1258 | static analysis | ● active (branch candidate) |
+| AI-1259 | static analysis | ● active (branch candidate) |
+| AI-1260 | static analysis | ● active (branch candidate) |
+| AI-1261 | static analysis | ● active (branch candidate) |
 | AI-1179 | static analysis | ● active |
 
 ## Ledger alm
@@ -5395,13 +5399,15 @@ Claims labelled: 6339. Observation: 143. Static analysis: 5431. Mixed: 765.
 | SHOP-154 | static analysis | ● active (branch candidate) |
 | SHOP-155 | static analysis | ● active (branch candidate) |
 | SHOP-178 | static analysis | ● active |
-| SHOP-179 | static analysis | ● active |
+| SHOP-179 | static analysis | ● active (amended) |
 | SHOP-180 | static analysis | ● active |
 | SHOP-161 | static analysis | ● active |
 | SHOP-162 | static analysis | ● active (amended) |
 | SHOP-163 | static analysis | ● active |
 | SHOP-164 | static analysis | ● active |
 | SHOP-173 | static analysis | ● active |
+| SHOP-194 | static analysis | ● active (branch candidate) |
+| SHOP-195 | static analysis | ● active (branch candidate) |
 
 ## Ledger spr16a
 
@@ -6210,7 +6216,7 @@ Claims labelled: 6339. Observation: 143. Static analysis: 5431. Mixed: 765.
 | TOWN-563 | static analysis | ● active (branch candidate) |
 | TOWN-564 | static analysis | ● active (branch candidate) |
 | TOWN-565 | static analysis | ● active (branch candidate) |
-| TOWN-593 | static analysis | ● active |
+| TOWN-593 | static analysis | ● active (amended) |
 | TOWN-594 | static analysis | ● active |
 | TOWN-595 | static analysis | ● active |
 | TOWN-569 | static analysis | ● active |
@@ -6219,6 +6225,7 @@ Claims labelled: 6339. Observation: 143. Static analysis: 5431. Mixed: 765.
 | TOWN-606 | static analysis | ● active (branch candidate) |
 | TOWN-607 | static analysis | ● active (branch candidate) |
 | TOWN-583 | static analysis | ● active |
+| TOWN-613 | static analysis | ● active (branch candidate) |
 
 ## Ledger trigger
 
