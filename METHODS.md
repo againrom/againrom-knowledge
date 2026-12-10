@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6374. Observation: 143. Static analysis: 5466. Mixed: 765.
+Claims labelled: 6384. Observation: 143. Static analysis: 5476. Mixed: 765.
 
 ## Ledger ai
 
@@ -2721,7 +2721,7 @@ Claims labelled: 6374. Observation: 143. Static analysis: 5466. Mixed: 765.
 | R2-ENGINE-1898 | static analysis | ● active |
 | R2-ENGINE-1824 | static analysis | ● active (amended) |
 | R2-ENGINE-1825 | static analysis | ● active (amended) |
-| R2-ENGINE-1826 | static analysis | ● active |
+| R2-ENGINE-1826 | static analysis | ● active (amended) |
 | R2-ENGINE-1827 | static analysis | ● active (amended) |
 | R2-ENGINE-1828 | static analysis | ● active (amended) |
 | R2-ENGINE-1829 | static analysis | ● active |
@@ -4011,8 +4011,8 @@ Claims labelled: 6374. Observation: 143. Static analysis: 5466. Mixed: 765.
 | R2-ENGINE-2530 | static analysis | ● active (amended) |
 | R2-ENGINE-2531 | static analysis | ● active (amended) |
 | R2-ENGINE-2532 | static analysis | ● active (amended) |
-| R2-ENGINE-2533 | static analysis | ● active |
-| R2-ENGINE-2534 | static analysis | ● active |
+| R2-ENGINE-2533 | static analysis | ● active (amended) |
+| R2-ENGINE-2534 | static analysis | ● active (amended) |
 | R2-ENGINE-2535 | static analysis | ● active (amended) |
 | R2-ENGINE-2536 | static analysis | ● active (amended) |
 | R2-ENGINE-2590 | static analysis | ● active |
@@ -4176,7 +4176,7 @@ Claims labelled: 6374. Observation: 143. Static analysis: 5466. Mixed: 765.
 | R2-ENGINE-2973 | static analysis | ● active (amended) |
 | R2-ENGINE-2974 | static analysis | ● active (amended) |
 | R2-ENGINE-2975 | static analysis | ● active |
-| R2-ENGINE-2976 | static analysis | ● active |
+| R2-ENGINE-2976 | static analysis | ● active (amended) |
 | R2-ENGINE-2977 | static analysis | ● active |
 | R2-ENGINE-2978 | static analysis | ● active |
 | R2-ENGINE-2979 | static analysis | ● active (amended) |
@@ -4333,6 +4333,16 @@ Claims labelled: 6374. Observation: 143. Static analysis: 5466. Mixed: 765.
 | R2-ENGINE-3550 | static analysis | ● active |
 | R2-ENGINE-3551 | static analysis | ● active |
 | R2-ENGINE-3552 | static analysis | ● active |
+| R2-ENGINE-3565 | static analysis | ● active |
+| R2-ENGINE-3566 | static analysis | ● active |
+| R2-ENGINE-3567 | static analysis | ● active |
+| R2-ENGINE-3568 | static analysis | ● active |
+| R2-ENGINE-3569 | static analysis | ● active |
+| R2-ENGINE-3570 | static analysis | ● active |
+| R2-ENGINE-3571 | static analysis | ● active |
+| R2-ENGINE-3572 | static analysis | ● active |
+| R2-ENGINE-3573 | static analysis | ● active |
+| R2-ENGINE-3574 | static analysis | ● active |
 
 ## Ledger rom2-session
 

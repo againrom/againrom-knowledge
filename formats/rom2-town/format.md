@@ -1421,3 +1421,42 @@ step changed the cell byte between counter 9 and 10 of 19 (R2-ENGINE-3492, amend
 poked to 0 ran no death in the 10 s before a cast reached it (R2-ENGINE-3493, amending R2-ENGINE-3206). A bag scroll
 poked to a teach first Effect ran no item use when dropped on the mage's portrait (R2-ENGINE-3494, amending
 R2-ENGINE-3112).
+
+## Kill school, second scroll, cell hits, worn element, neutral area damage and a negative purse (additions)
+
+Kill school (R2-ENGINE-3565, R2-ENGINE-3566, R2-ENGINE-3567, R2-ENGINE-3568): after the hit, the single-target carrier
+(an owned caster, `L2.03453`(caster) zero, object byte +0x41 nonzero) and the area occupant (row not 14, the tests of
+R2-ENGINE-985 steps 4 to 6 passed) store victim byte +0x48 = the spell id, overwriting the kind the resolver wrote
+(amending R2-ENGINE-2533, R2-ENGINE-2534, R2-ENGINE-1826 and R2-ENGINE-1158); on the other branches the kind stays. A
+mage's Lightning kill credits Sphere 3 (row 10) and a Blizzard kill Sphere 2 (row 7) (Medium in play); each hit's
+payment is the damage object's call of slot +0x6c with the spell id, not the +0x48 store. A mage's blow pays skill 0,
+which the award refuses; its kill reads Spells row k for the live element kind k, so kind 0 pays nothing, kinds 1 to 4
+Sphere 1 and kind 5 Sphere 2. No instruction in the item code (L2.15650..L2.15651) and no base constructor stores
+weapon bytes +0x69..+0x6b by displacement; eight other rows are unclassified, so a plain weapon's kind is what its
+allocation leaves (Medium). RU L2.08633 and EN L2.05912 are each the immediate of 17 `mov ecx` instructions (14 before
+the row getter); EN L2.08633 is not referenced. That it is the Spells table is Medium.
+
+Second scroll (R2-ENGINE-3569, amending R2-ENGINE-2976): EN, the target form installs the order 0xd setter as the cell
+form installs 0xe. EN, each scroll read takes one scroll out and none returns (with no earlier spell at +0x64). EN, a
+second read while walking to an out-of-reach target replaces the first cast and loses the first scroll; mana is
+unchanged. EN, a second read during the wind-up waits; a third read before the first release makes the third spell
+follow the first with mana charged, after the release with no mana; the second spell does not take effect when a third
+read replaces its order before it starts (Medium).
+
+Cell hits (R2-ENGINE-3570): the three EN cell getters return record entries +4 (kinds 1 and 2), +8 (kind 3, the
+flier) and +0xc (the building). RU, Fire Ball damages the walker and the flier of one cell (Medium; the Fire Ball stage
+is RU); a unit two cells wide is in entry +4 of each covered cell and is hit once per covered cell inside the square, at
+damage divided by the size byte squared, / 4 for width 2 (Medium; the Fire Ball stage is RU).
+
+Worn element (R2-ENGINE-3571): EN, an armour's fire element survives the armour's removal (Medium); changing the sword
+stores 0 in the element slot for a weapon of parameter 5 below 10 and the dagger's equip copies its own bytes. EN, Unit
+SAVE and LOAD move the 64-byte block +0xd4 raw. No read routine re-applies the worn items after LOAD (Unknown).
+
+Neutral area damage (R2-ENGINE-3572, reading the copy of R2-ENGINE-1399): EN, Fire Ball's local copy carries the caster
+and the block to the resolver; its F = 0 hook sets bit 0 of both relation bytes, and the occupant's later F = 1 hook
+changes neither byte and does not increment victim command +0xac (Medium).
+
+Negative purse (R2-ENGINE-3573, R2-ENGINE-3574): EN, the purse adder has no bound. EN, the shop buy (`cmp`, `jge`), the
+hand gold drop (`jle`, `jle`) and the client buy response (`test`, `jge`) compare signed; at a purse of -100 a buy
+priced 10 is refused by the client and would be refused by the server, and the hand drop is refused. EN, the Undo plaque
+(page +0x150, Medium that it holds the purse) is drawn through `%d`.
