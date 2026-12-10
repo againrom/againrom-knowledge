@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6355. Observation: 143. Static analysis: 5447. Mixed: 765.
+Claims labelled: 6358. Observation: 143. Static analysis: 5450. Mixed: 765.
 
 ## Ledger ai
 
@@ -2671,7 +2671,7 @@ Claims labelled: 6355. Observation: 143. Static analysis: 5447. Mixed: 765.
 | R2-ENGINE-1941 | static analysis | ● active (amended) |
 | R2-ENGINE-1942 | static analysis | ● active (amended) |
 | R2-ENGINE-1943 | static analysis | ● active (amended) |
-| R2-ENGINE-1944 | static analysis | ● active |
+| R2-ENGINE-1944 | static analysis | ● active (amended) |
 | R2-ENGINE-2000 | static analysis | ● active |
 | R2-ENGINE-2001 | static analysis | ● active |
 | R2-ENGINE-2002 | static analysis | ● active |
@@ -2693,7 +2693,7 @@ Claims labelled: 6355. Observation: 143. Static analysis: 5447. Mixed: 765.
 | R2-ENGINE-2026 | static analysis | ● active |
 | R2-ENGINE-2027 | static analysis | ● active |
 | R2-ENGINE-2028 | static analysis | ● active (amended) |
-| R2-ENGINE-2029 | static analysis | ● active |
+| R2-ENGINE-2029 | static analysis | ● active (amended) |
 | R2-ENGINE-1908 | static analysis | ✔ promoted (branch candidate) |
 | R2-ENGINE-1909 | static analysis | ✔ promoted (branch candidate) |
 | R2-ENGINE-1910 | static analysis | ✔ promoted (branch candidate) |
@@ -3021,7 +3021,7 @@ Claims labelled: 6355. Observation: 143. Static analysis: 5447. Mixed: 765.
 | R2-ENGINE-346 | static analysis | ✔ promoted (branch candidate) |
 | R2-ENGINE-347 | static analysis | ✔ promoted (branch candidate) |
 | R2-ENGINE-348 | static analysis | ✔ promoted (branch candidate) |
-| R2-ENGINE-349 | static analysis | ✔ promoted (branch candidate) |
+| R2-ENGINE-349 | static analysis | ✔ promoted (amended, branch candidate) |
 | R2-ENGINE-350 | static analysis | ✔ promoted (branch candidate) |
 | R2-ENGINE-351 | static analysis | ✔ promoted (amended, branch candidate) |
 | R2-ENGINE-359 | static analysis | ✔ promoted (branch candidate, partially retracted) |
@@ -4318,6 +4318,9 @@ Claims labelled: 6355. Observation: 143. Static analysis: 5447. Mixed: 765.
 | R2-ENGINE-3430 | static analysis | ● active |
 | R2-ENGINE-3431 | static analysis | ● active |
 | R2-ENGINE-3432 | mixed | ● active |
+| R2-ENGINE-3550 | static analysis | ● active |
+| R2-ENGINE-3551 | static analysis | ● active |
+| R2-ENGINE-3552 | static analysis | ● active |
 
 ## Ledger rom2-session
 

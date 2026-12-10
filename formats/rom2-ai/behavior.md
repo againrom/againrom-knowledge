@@ -578,6 +578,13 @@ Medium (R2-ENGINE-1244, R2-ENGINE-1247; per-spell census R2-ENGINE-1248). The EN
 after masking (R2-ENGINE-1249). How often these routines run per simulation
 tick outside the Group pass is Unknown.
 
+Every direct path into the offensive choice, the heal routine and the support
+choice passes the mage-bit test (byte +0x4c bit 4) in the attack planner or
+the idle wrapper; on those routes mana is compared only inside the three routines. In RU a creature
+with slot spells and no knownSpells mask lacks the bit (Medium: other writers of the byte are not censused), so the direct paths read do not reach
+them; the path read that prepares a spell for it is the planner's slot draw, whose spell
+comes from the slot id the template loader stored (R2-ENGINE-3551).
+
 Heal decision paths of the RU image, with the mana comparison each carries
 (RU read; EN at the grades of R2-ENGINE-1200 and R2-ENGINE-1249). The cast
 preparer has 35 direct calls in 11 owners (nearest-prologue heuristic) in
@@ -1298,3 +1305,16 @@ step changed the cell byte between counter 9 and 10 of 19 (R2-ENGINE-3492, amend
 poked to 0 ran no death in the 10 s before a cast reached it (R2-ENGINE-3493, amending R2-ENGINE-3206). A bag scroll
 poked to a teach first Effect ran no item use when dropped on the mage's portrait (R2-ENGINE-3494, amending
 R2-ENGINE-3112).
+
+## Support buff checks, books without the mage bit, wiped-group return
+
+The player support planner, read whole in both roots and equal after masking (R2-ENGINE-3550; R2-ENGINE-1200,
+R2-ENGINE-1944 and R2-ENGINE-2029 read its first 256, 512 and RU instructions), tests an ally's pending spell ID against 20
+(Bless) and its clock gap against 20 only after the admission, range and effect tests, at every ally buff attempt
+including the Maximum ones; the test stands after the same attempt's admission call (R2-ENGINE-3550). In RU every
+direct path read into the computer offensive choice, heal routine and support choice passes the mage-bit test; a creature
+with slot spells and no knownSpells mask prepares spells, on the paths read, only through the attack planner's slot draw
+(Medium for the slot creature, R2-ENGINE-3551). In RU a wiped type-10 group returns, by composition (Medium), on the
+(e1 x S / 100 + 1)-th container pass after every corpse reaches stage 3 (the 121st for e1 = 120 and S = 100), all members
+in one call, each placed by the positioning routine or left unplaced when it returns 0; the EN return tick is Unknown
+(R2-ENGINE-3552).

@@ -599,6 +599,11 @@ is every EN member (where the member then stands is Unknown); a successful place
 no field read here bounds the cycles. — R2-ENGINE-510, R2-ENGINE-537, R2-ENGINE-538, R2-ENGINE-1670, R2-ENGINE-1817,
 R2-ENGINE-1818
 
+For a group whose members die at one tick, composed (Medium): each corpse is stage 2, 3 or 4 below -10, -20 or -40
+health and loses 1 health per two world passes; the countdown starts on the first container pass at which every
+member is stage 3 or more, and the (e1 x S / 100 + 1)-th pass from it (the 121st for e1 = 120 and S = 100) re-creates all members in one call, each body then usually at
+stage 4; the EN return tick is Unknown because the EN container-pass cadence is unread. — R2-ENGINE-3552
+
 On the EN direct Outpost restore path, L2.08831..L2.08832 copies template current and maximum HP and mana. Retention of template current HP after the rest of the base assignment and subsequent Outpost calls is Medium. For each slot 0..12 the direct restore clears any occupied destination slot. It constructs an item from a non-null template slot if allocation succeeds, and stores null for a null template slot. Item durability is Unknown. It also copies six dwords at +0x23c..+0x250. This path requires a nonzero template virtual +0x30 result. The other branch calls the member's virtual +0x3c. Which branch runs for each monster remains Unknown. — R2-ENGINE-1867
 
 Script action 31 filters the Buildings collection by vtable slot +0x38 (RU: returns 0 for Pointer, Shop, Inn and, by

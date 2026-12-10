@@ -189,6 +189,12 @@ Successful preparation is not an applied effect. Buff attempts suppress
 literal pending ID 20 within absolute tick difference 20; this is not a
 universal per-spell cooldown. — R2-ENGINE-349, R2-ENGINE-363
 
+At every ally buff attempt, the Maximum ones (Protection from Air, Earth, Fire
+and Water, Invisibility) included, the pending-ID test follows the admission,
+range and effect-bit tests and compares the ally's pending ID with 20 (Bless),
+not with the attempt's own ID; by the code read, a pending Bless prepared 20 or fewer clock units ago skips the attempt (Medium: other writers of the pending ID and the time the effect bit appears are not read). The self Invisibility attempt has no pending-ID test.
+EN and RU bodies are equal after masking. — R2-ENGINE-3550
+
 The dispatcher handles a nonzero primary byte+9 before a prepared byte+8.
 Prepared byte 8 indexes slot 7 and reaches RU L2.01552. The local self/pass
 branch initializes primary cast byte 2, phase 0, actor state 13, target and

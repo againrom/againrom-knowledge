@@ -2808,7 +2808,7 @@ RU `L2.03520(a, b)` returns the AND of the low bytes of its two arguments (`ret 
 | R2-ENGINE-1941 | RU point apply L2.00034 (1,280 instructions read): for a target whose virtual +0x1c result 1 or less the cell object copies the target's position, for a larger result it is rebuilt (targets unread); three read tests compare cell words. | Medium | ● active (amended) | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
 | R2-ENGINE-1942 | Session list +0xbbec is touched at 9 sites per root (constructor, 4 appends, clear, 3 destructor); the record destructor is empty in RU; no site reads a record field. No reader found; Medium. | Medium | ● active (amended) | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
 | R2-ENGINE-1943 | Unit state +0x54 = 0x10: the only immediate stores in the decoded code are two per root, in the per-tick step and in death finish (two callers). 29 RU register stores and the copy method L2.00106 are unread; entry to 0x10 is Medium. | High / Medium | ● active (amended) | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
-| R2-ENGINE-1944 | Nine of ten RU/EN function pairs: the first 60-512 instructions are equal after normalisation; no window reaches a function end, callees and tables are normalised away; the cast router L2.01527 differs in EN. Admission: 20 sites per root. | High / Medium | ● active | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
+| R2-ENGINE-1944 | Nine of ten RU/EN function pairs: the first 60-512 instructions are equal after normalisation; no window reaches a function end, callees and tables are normalised away; the cast router L2.01527 differs in EN. Admission: 20 sites per root. | High / Medium | ● active (amended) | [EXP-2216](../experiments/EXP-2216-rom2-targeting/) |
 | R2-ENGINE-2000 | RU book getter L2.00040 returns the stored dword for an id below the count (signed compare, no lower bound), else 0; GetAt of the book array (R2-ENGINE-017); helpers L2.02978, L2.03514 read whole. EN unread. | High / Unknown | ● active | [EXP-2219](../experiments/EXP-2219-rom2-spells/RESULTS.md) |
 | R2-ENGINE-2001 | RU point apply L2.00034, 2,024 decoded instructions to its ret 0x10 at L2.07191 (not L2.09174..L2.09175): no operand names +0x134, +0x135 or +0x136, so no arm stores the wind-up, recovery or completion byte directly. | Medium | ● active | [EXP-2219](../experiments/EXP-2219-rom2-spells/RESULTS.md) |
 | R2-ENGINE-2002 | In the RU point apply a unit target takes the rebuilt cell object when its size byte +0x49 is above 1: all three unit class tables hold the size getter L2.04691 at +0x1c; Units rows with tokenSize 2 or 3 are 25 of 180. | High / Medium | ● active | [EXP-2219](../experiments/EXP-2219-rom2-spells/RESULTS.md) |
@@ -2830,7 +2830,7 @@ RU `L2.03520(a, b)` returns the AND of the low bytes of its two arguments (`ret 
 | R2-ENGINE-2026 | Both roots: message type 0x46 (byte +9 minus 2 = index 0x44, bound 0xbf, byte +4 below 1) maps to cell 20 (RU) and 21 (EN) of the second dispatcher table, the cell of arm RU L2.09272 and EN L2.09273; no other index in one run. | High / Medium | ● active | [EXP-2220](../experiments/EXP-2220-rom2-retreat/EXP-2220.md) |
 | R2-ENGINE-2027 | RU Game Options handler L2.09274: on 0x445 control 7 feeds sender L2.09275 (sub-id 2) and control 9 feeds L2.09265 (sub-id 1), each value mod 3, and [L2.01504] feeds L2.01562 (sub-id 3). Captions unread. | High / Medium | ● active | [EXP-2220](../experiments/EXP-2220-rom2-retreat/EXP-2220.md) |
 | R2-ENGINE-2028 | RU router L2.01527: spell id 0x17 (Teleport) maps by byte cell 15 to L2.08144, which returns 0; no cast, no store. 12 of 28 ids reach it; the map agrees with R2-ENGINE-1629. | High / Medium | ● active (amended) | [EXP-2220](../experiments/EXP-2220-rom2-retreat/EXP-2220.md) |
-| R2-ENGINE-2029 | RU planner L2.01512 read whole (ret 4 at L2.06769): 11 admission calls, ids 0x18 x2, 0x1b, 0x14, 0x15, 0xd, 0x13, 4, 8, 0xc x2, none 0x17; 11 casts; no store to unit +0x50 or +0x54. | High / Medium | ● active | [EXP-2220](../experiments/EXP-2220-rom2-retreat/EXP-2220.md) |
+| R2-ENGINE-2029 | RU planner L2.01512 read whole (ret 4 at L2.06769): 11 admission calls, ids 0x18 x2, 0x1b, 0x14, 0x15, 0xd, 0x13, 4, 8, 0xc x2, none 0x17; 11 casts; no store to unit +0x50 or +0x54. | High / Medium | ● active (amended) | [EXP-2220](../experiments/EXP-2220-rom2-retreat/EXP-2220.md) |
 
 ### R2-ENGINE-1940
 
@@ -2907,6 +2907,9 @@ Both roots. For each RU routine of R2-ENGINE-1877 to 1880 the EN entry was found
 **Unknown.** The EN router's extra block and the callers `L2.01512` / `L2.05315` arms: read the two chained windows listed in `evidence/derived/q6-ru-en-compare.tsv`.
 
 **Evidence.** `experiments/EXP-2216-rom2-targeting/evidence/derived/q6-ru-en-compare.tsv`, `native/pass10/listings/*`, `native/pass12/listings/*`, `native/pass11/entries.tsv`, `native/pass13/refs.tsv`.
+
+**Amended.** R2-ENGINE-3550 compares the caller pair `L2.01512` / `L2.05315` over the whole body: 692 instructions per
+root to the `ret 4`, equal at every position after masking.
 
 ### R2-ENGINE-2000
 
@@ -3252,6 +3255,9 @@ So the planner names nine distinct ids in its admission calls and none is Telepo
 **Unknown.** The EN planner beyond 512 instructions. The body of `L2.01524` and what it does with the admission result.
 
 **Evidence.** `experiments/EXP-2220-rom2-retreat/evidence/native/pass6/listings/ru-owner-L2.01512.txt`, `pass7/listings/ru-owner-tail-L2.08130.txt`, `pass8/listings/ru-owner-tail-L2.09355.txt`, `evidence/derived/owner-admissions.tsv`.
+
+**Amended.** R2-ENGINE-3550 reads the EN planner `L2.05315` whole (692 instructions, equal to RU after masking), which
+this claim leaves Unknown beyond 512 instructions.
 
 ## ROM2 multiplayer return request, return penalty and building visits (EXP-2214)
 
@@ -11354,7 +11360,7 @@ exhausted; no further native read belongs to this candidate.
 | R2-ENGINE-346 | RU minimum support first tries self Heal, self Shield, then a listed Heal target; it requires mana at least 5 and spell affordability, and compares integer HP/max against 1. | Medium | ✔ promoted (branch candidate) | [EXP-2042](../experiments/EXP-2042-rom2-autocast/) |
 | R2-ENGINE-347 | RU average support adds Bless then Haste with mana at least 10; maximum adds Air, Earth, Fire and Water protection then Invisibility with mana at least 40, in target-major order. | Medium | ✔ promoted (branch candidate) | [EXP-2042](../experiments/EXP-2042-rom2-autocast/) |
 | R2-ENGINE-348 | RU admission requires a book spell and enough mana; affinity uses preference bits 1/2/4 and accepts self; range compares a packed-byte Chebyshev metric with spell +9. Getter meanings remain Unknown. | High / Medium | ✔ promoted (branch candidate) | [EXP-2042](../experiments/EXP-2042-rom2-autocast/) |
-| R2-ENGINE-349 | RU support prepares command 8 with a target and spell pointer; candidate buff checks suppress recent pending spell ID 20, not a proved cooldown for every spell. Movement and interruption remain Unknown. | Medium | ✔ promoted (branch candidate) | [EXP-2042](../experiments/EXP-2042-rom2-autocast/) |
+| R2-ENGINE-349 | RU support prepares command 8 with a target and spell pointer; candidate buff checks suppress recent pending spell ID 20, not a proved cooldown for every spell. Movement and interruption remain Unknown. | Medium | ✔ promoted (amended, branch candidate) | [EXP-2042](../experiments/EXP-2042-rom2-autocast/) |
 | R2-ENGINE-350 | RU selected-spell policy reads command byte +0x78, admits one affordable spell and dispatches IDs 1..28; it does not choose another spell from the book in that body. | Medium | ✔ promoted (branch candidate) | [EXP-2042](../experiments/EXP-2042-rom2-autocast/) |
 | R2-ENGINE-351 | RU nonzero-Player-kind branches use a distinct offensive book-choice routine and separate support routines; equality with the player three-level policy is not established. | Medium | ✔ promoted (amended, branch candidate) | [EXP-2042](../experiments/EXP-2042-rom2-autocast/) |
 
@@ -11539,6 +11545,11 @@ were not read. A sampled command table and `L2.01526` do not close that gap.
 policy, update cadence and any additional cooldown. Read command 8's full
 dispatch/executor and order setters; an owner run can settle visible movement
 and interruption without treating a prepared order as an applied spell.
+
+**Amended.** R2-ENGINE-3550 tabulates the literal check at every ally buff attempt of `L2.01512` in RU and EN: the
+command `+0xa4` compare with 0x14 and the clock-gap compare with 0x14 stand after the admission, range and effect tests
+at all seven ally attempts (0x14, 0x15, 0xd, 0x13, 4, 8, 0xc), none before an admission call, and not at the self
+Invisibility attempt.
 
 ### R2-ENGINE-350
 
@@ -32949,6 +32960,10 @@ Under this route a player member with `L2.00044` zero reads as standing: no prep
 
 **Amended.** R2-ENGINE-1793: step 4's Heal walk over `+0xaa8` also requires `L2.01519` and `L2.01520` (calls at
 `L2.08512`, `L2.06342`).
+
+**Amended.** R2-ENGINE-3550: step 6's test of the ally's command `+0xa4` against 0x14 and of its `+0xa8` clock gap
+against 0x14 also stands at each Maximum ally attempt (0xd, 0x13, 4, 8, 0xc), after the admission, range and effect
+tests; the rest of EN `L2.05315` is read and equal to RU after masking.
 
 **Evidence.** EXP-2161 `evidence/generated/win/*-support.lst`, `*-player-mage.lst`, `*-computer-mage.lst`, `*-prepared-dispatch.lst`, `navigation/nav2/win/ru-player-mage-2.lst`, `ru-player-mage-3.lst`, `generated/scan/*-refs-order-17.tsv`, `generated/mask/*.tsv`.
 
@@ -54938,3 +54953,192 @@ So at the onset (the third LOAD, health written) both members of a two-member gu
 **Builds on.** R2-ENGINE-3000, R2-ENGINE-3102.
 
 **Evidence.** [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) D4; launch L6.
+## ROM2 support buff checks, books without the mage bit, wiped-group return (EXP-2274)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-3550 | ROM2 RU/EN support L2.01512: each ally buff (Maximum too) runs admission, range, effect bit, then +0xa4 cmp 0x14 / jne cast, else clock gap cmp 0x14 / jle skip; no +0xa4/+0xa8 operand stands before an attempt's own admission call. | High / Medium | ● active | [EXP-2274](../experiments/EXP-2274-rom2-mage-outpost/EXP-2274.md) |
+| R2-ENGINE-3551 | ROM2 RU: each direct reference to L2.00056, L2.01513, L2.01533 lies behind a L2.00044 (+0x4c bit 4) test/je; on these routes mana is compared only inside them. A slot-only unit prepares by slot draw L2.02111 on the paths read (Medium). | High / Medium | ● active | [EXP-2274](../experiments/EXP-2274-rom2-mage-outpost/EXP-2274.md) |
+| R2-ENGINE-3552 | ROM2 RU wiped type-10 group: corpses age +0x13c 2/3/4 below -10/-20/-40; the (e1 x S / 100 + 1)-th container pass after all reach 3 (121 for e1 120, S 100) re-creates every member; RU radius +0xbc, EN 0; EN tick, S in RU Medium/Unknown. | Medium | ● active | [EXP-2274](../experiments/EXP-2274-rom2-mage-outpost/EXP-2274.md) |
+
+### R2-ENGINE-3550
+
+RU `allods2.exe` `L2.01512` (L2.01512) and EN `L2.05315`, each decoded as three chained windows to the body's `ret 4`
+(RU `L2.06769`, R2-ENGINE-2029): `experiments/EXP-2274-rom2-mage-outpost/evidence/native/pass1/listings/ru-planner-L2.01512*.txt`,
+`en-planner-L2.05315*.txt`. Derived tables (generator `evidence/derive.py`, run by `regen.sh`): `evidence/derived/q1-attempts.tsv`,
+one row per call of the admission routine, and `evidence/derived/q1-mask.tsv`.
+
+**Order at each Maximum attempt on a listed ally** (RU addresses; the EN addresses are in the table):
+
+1. Admission `L2.01518(unit, id, 0)` with the id pushed as an immediate: 0xd at `L2.15560`, 0x13 at `L2.15561`, 4 at
+   `L2.15562`, 8 at `L2.15563`, 0xc at `L2.15564`. A null result jumps to the next attempt (`je`).
+2. Range wrapper `L2.01520(unit, ally, spell)` (R2-ENGINE-348); a zero result jumps to the next attempt (`je`).
+3. The ally's effect mask `+0x144` AND 0x2000, 0x80000, 0x10, 0x100 or 0x1000 (in that id order); nonzero jumps to the
+   next attempt (`jne`).
+4. For 0xc only: the ally must not be the caster (`cmp` / `je` at `L2.15565` / `L2.15566`) and its relation byte & 3
+   must be nonzero (`je` at `L2.15567`).
+5. `cmp dword ptr [cmd + 0xa4], 0x14` on the ally's command `[ally+0x1c4]` (`L2.15568`, `L2.15569`, `L2.15570`,
+   `L2.15571`, `L2.15572`), then `jne` to the cast (`L2.15573 jne L2.15574`, `L2.15575 jne L2.15576`,
+   `L2.15577 jne L2.15578`, `L2.15579 jne L2.15580`, `L2.15581 jne L2.15582`).
+6. Only when `+0xa4` equals 0x14: the ally command's `+0xa8` minus `[[L2.01317]+4]`, `call L2.01523` (absolute value,
+   R2-ENGINE-348), `cmp eax, 0x14`, then `jle` to the next attempt (`L2.15583 jle L2.15584`, `L2.15585 jle L2.15586`,
+   `L2.15587 jle L2.15588`, `L2.15589 jle L2.15590`) or, for the `0xc` attempt, to the ally advance (`L2.15591 jle L2.15592`).
+7. Caster command `+0x60` = 1, `call L2.01524(unit, ally, spell)`, `jmp L2.09357`.
+
+No instruction with operand `+0xa4]` or `+0xa8]` stands in address order between the previous attempt's cast call (or the body entry) and any of the 11 admission calls, in either root (column `pending_operands_before_admission` is 0 in all 22 rows). That is a static window: when an attempt is skipped its jump lands on the next attempt's admission call, so the skipped attempt's `+0xa4` compare and clock test run before that admission call; the jump of the last ally attempt (`L2.15591`) goes to the ally advance `L2.00213` and back to `L2.15593`. At the five Maximum ally
+attempts the immediate compared with `+0xa4` is 0x14, the Bless id, not the attempt's own id, and the clock-gap bound
+is 0x14 (20) with `jle`: the attempt is skipped when the gap is 20 or less. The Bless (0x14, admission `L2.09321`) and
+Haste (0x15, `L2.15594`) attempts carry the same two compares with the same immediates. The final self Invisibility
+attempt (0xc, admission `L2.15595`) has no `+0xa4` or `+0xa8` compare: admission, the caster's own `+0x144` & 0x1000,
+cast. The three Heal and Shield attempts (0x18, 0x1b, 0x18) have none either.
+
+**Composed.** `L2.01524` writes the target's command `+0xa4` = the cast spell's id byte and `+0xa8` = the clock
+(R2-ENGINE-1143). A Maximum buff prepared on an ally therefore leaves `+0xa4` at its own id (0xd, 0x13, 4, 8 or 0xc),
+never 0x14, so the next attempt of that buff on that ally passes step 5 by `jne` and is held back only by the effect
+test of step 3. A Maximum attempt is skipped by the clock test only when the ally's last spell prepared through
+`L2.01524` was Bless and was prepared 20 or fewer clock units ago.
+
+**EN.** The two bodies have 692 instructions each from the entry to the `ret 4` and are equal at every position after
+masking (`q1-mask.tsv`: targets inside the body become offsets from the entry, other numbers of six or more hex digits
+become symbols by first occurrence). The EN rows of `q1-attempts.tsv` show the same ids, immediates, jumps and order.
+
+**Confidence.** High for the compares, immediates, jumps and their order in both roots: whole bodies and two derived
+tables. Medium for the composed paragraph: other writers of command `+0xa4` and `+0xa8` were not censused, and when the
+ally's effect bit is set after a prepared cast (the cast's wind-up and apply) was not read here; the clock is the
+session tick of R2-ENGINE-349 (Medium there).
+
+**Unknown.** Whether a Maximum buff is prepared again on the same ally before its effect bit appears. Run: RU original,
+a player mage with AutoCasting at Maximum, mana 40 or more, Protection from Air in the book, one allied unit in range;
+break at RU `L2.15596` (the cast call of id 0xd) and log the ally's `+0x144`, its command `+0xa4` and `+0xa8` and the
+clock at each hit.
+
+**Amends.** R2-ENGINE-349: its "same literal check for other buffs" holds at all seven ally buff attempts (0x14, 0x15,
+0xd, 0x13, 4, 8, 0xc), after the admission, range and effect tests, and not at the self Invisibility attempt.
+R2-ENGINE-1200: step 6's 0x14 test also applies at the Maximum ally attempts. R2-ENGINE-1944 and R2-ENGINE-2029: EN
+`L2.05315` is read whole and equal to RU after masking. R2-ENGINE-347: its order of admission, range wrapper and effect bit (Medium) is read per attempt for the five Maximum ally attempts in both roots (High).
+
+**Builds on.** R2-ENGINE-347, R2-ENGINE-348, R2-ENGINE-900, R2-ENGINE-902, R2-ENGINE-1143, R2-ENGINE-1793.
+
+**Evidence.** [EXP-2274](../experiments/EXP-2274-rom2-mage-outpost/EXP-2274.md) question 1; `older-claims.tsv`;
+`evidence/derived/q1-attempts.tsv`, `q1-mask.tsv`.
+
+### R2-ENGINE-3551
+
+Composition, no new window. RU `allods2.exe` lines read here from committed listings:
+`experiments/EXP-2153-rom2-order-machine-5/evidence/generated/win/ru-attack-planner.lst` (planner `L2.01530`, whole),
+`ru-attack-L2.00056.lst`; `experiments/EXP-2161-rom2-order-l/evidence/generated/win/ru-support.lst` (idle wrapper
+`L2.01531`, whole to `ret 4` at `L2.15597`), `ru-computer-mage.lst` (`L2.01513`);
+`experiments/EXP-2042-rom2-autocast/evidence/measured/listings/ru-computer-support.txt` (`L2.01533`).
+
+**Engage route** (the attack planner, reached from the order-3 arm and the other ten direct sites of R2-ENGINE-651):
+
+1. Target byte `+0x4c` & 8 (`L2.03462`..`L2.03652`), a test of the target, not of the unit; set, the planner hands
+   the unit to the idle planner (R2-ENGINE-1120).
+2. Slot draws: for each nonzero command dword `+0x7c+4i` a draw below signed `+0x88+4i` keeps the id; a pick goes to
+   the special cast `L2.02111(unit, target, pick)` (R2-ENGINE-651). No unit `+0x4c` or `+0x9a` operand stands there.
+3. Owner `[unit+0x14]+0x2c`: `cmp d[edx+0x2c],0` / `je L2.15598` (`L2.06076`, `L2.15599`); nonzero continues.
+4. Mage bit: `call L2.00044` / `test eax,eax` / `je L2.15600` (`L2.15601`..`L2.15602`); `L2.00044` returns byte
+   `+0x4c` & 4 (R2-ENGINE-900). Only past this test comes the one direct call of the offensive choice `L2.00056`
+   (`L2.07101`, R2-ENGINE-1244).
+5. In `L2.00056`, per book spell: `movsx ecx,w[eax+0x9a]` / `cmp edx,ecx` / `jg L2.01719` (`L2.15603`..`L2.15604`),
+   the cost against the mana word (R2-ENGINE-1246).
+
+For owner `+0x2c` zero the planner tests the same bit before the router and before the support planner
+(`L2.15605` / `je L2.15606`, `L2.15607` / `je L2.15608`).
+
+**Group route.** The Group programmes hand a member with a target (`[cmd+0x20]` nonzero) to the planner above and a
+member without one to the idle wrapper, directly or through `L2.01733(m, 1)` (R2-ENGINE-1420, R2-ENGINE-1991). The idle
+wrapper `L2.01531`: `cmp d[ecx+0x2c],0` / `je L2.15609` (`L2.15610`, `L2.15611`); for a nonzero owner it stores
+command `+8` = 0xb (`L2.15612`), then `call L2.00044` / `test eax,eax` / `je L2.15613` (`L2.15614`..`L2.15615`); only
+past that test comes the one direct call of the heal routine `L2.01513` (`L2.07104`). `L2.01513` tests the book
+pointer, then `movsx edx,w[ecx+0x9a]` / `cmp edx,0xa` / `jle L2.09377` (`L2.15616`..`L2.09362`, mana 11 or more), then
+Heal in the book (R2-ENGINE-2041), before its one direct call of the support choice `L2.01533` (`L2.07106`). In
+`L2.01533` the Defensive-spell branch compares mana with its maximum, `movsx ecx, word ptr [eax + 0x9a]` /
+`movsx eax, word ptr [edx + 0x9c]` / `cmp ecx, eax` / `je L2.15617` (`L2.15618`..`L2.15619`), and the cost with mana, `cmp edx,ecx` / `jg L2.15620`
+(`L2.15621`..`L2.09365`).
+
+So every direct reference (R2-ENGINE-1244's census: rel32 calls and jumps, branches, absolute dwords) to `L2.00056`, `L2.01513` and `L2.01533` lies behind a `L2.00044` test of byte `+0x4c` bit 4 with `test eax,eax` / `je` past the call, and in the attack-planner window (188 instructions) and the idle wrapper (46 instructions) no `+0x9a` operand stands before the bit test; other routines of the family compare mana (R2-ENGINE-2041), and the Group programme bodies and computed calls are unread.
+
+**A unit with mana, slot spells and no knownSpells mask.** The template loader sets byte `+0x4c` |= 2 and a book with
+the slot spells, and sets bit 4 only from knownSpells (R2-ENGINE-652); the unit lacks the bit (Medium, R2-ENGINE-652). With bit 4 clear, the `je` at `L2.15602` and at
+`L2.15615` skips the three routines: in the Group pass a computer member without a target gets command `+8` = 0xb and
+nothing is prepared; a member with a target, or a unit on the engage route, runs the slot draws of step 2. The slot draw
+is the only path read here that prepares a spell for it; the cast preparer has 35 direct calls in 11 owners (R2-ENGINE-2040), among them the order selector, the router and the flee and back-off casts (R2-ENGINE-1418), whose bit-4 tests are not read here: `L2.02111` takes the spell from the book getter for the
+picked id and passes it to `L2.01524` (unit or caster target) or `L2.01732` (cell target), which store command `+0x30`
+= that spell (R2-ENGINE-653, R2-ENGINE-1143). The id it names is the slot dword at command `+0x7c+4i`, which the
+template loader `R2.0087` writes from the Units row's Spell i (store at `L2.03499`) after building that spell with
+`L2.03498(id)` and booking it (R2-ENGINE-652). No mana compare stands on this path (R2-ENGINE-2041), and the cast
+routine neither compares nor charges mana for a caster without bit 4 (R2-ENGINE-2255).
+
+**Confidence.** High for the gate instructions quoted and for one direct caller of each of the three routines
+(R2-ENGINE-1244's census of direct forms). Medium for the composed answer: the Group programme bodies were not
+re-read here for `+0x4c` or `+0x9a` operands (their claims name none), computed calls are outside the census, and that
+no other writer sets bit 4 on such a unit is Medium (R2-ENGINE-652; R2-ENGINE-2835 reads the EN Human template and leaves `L2.01818`, the unit LOAD helper and the copy unread for a book). RU lines only; this claim is not made for EN.
+
+**Unknown.** Whether a slot-only creature with mana ever reaches the three routines in play. Run: RU original, a map
+with a computer group holding a creature whose Units row has Spell 1 above 0 and knownSpells 0 or -1 and mana above
+10; break at RU `L2.00056`, `L2.01513`, `L2.02111` and `L2.01524` during a fight and between fights, and log byte
+`+0x4c` and command `+0x30` at each hit.
+
+**Builds on.** R2-ENGINE-018, R2-ENGINE-351, R2-ENGINE-457, R2-ENGINE-651, R2-ENGINE-652, R2-ENGINE-653, R2-ENGINE-900,
+R2-ENGINE-362, R2-ENGINE-1120, R2-ENGINE-1143, R2-ENGINE-1200, R2-ENGINE-1244, R2-ENGINE-1246, R2-ENGINE-1418,
+R2-ENGINE-1420, R2-ENGINE-1991, R2-ENGINE-2040, R2-ENGINE-2041, R2-ENGINE-2043, R2-ENGINE-2255.
+
+**Evidence.** [EXP-2274](../experiments/EXP-2274-rom2-mage-outpost/EXP-2274.md) question 2; `older-claims.tsv`.
+
+### R2-ENGINE-3552
+
+Composition, no new window. Subject: a type-10 group (Outpost object; the pass builds one only for an owner whose
+`+0x2c` is nonzero, R2-ENGINE-510) whose members all reach the death routine at session tick t0. CROSS2 holds 238
+type-10 entries per root (R2-ASSET-397); the root maps open the type-10 gate (R2-ASSET-130, R2-ENGINE-509).
+
+**Stages of byte `+0x13c`** (R2-ENGINE-1765, R2-ENGINE-1825, R2-ENGINE-2213, R2-ENGINE-2831): 0 standing; 1 at the first
+actor step with health at or below 0 (the fall, countdown `+0x6c`); in the death call at t0 the ageing body stores 2, 3
+or 4 when health is below -10, -20 or -40 (strict tests, the last true one wins), and below -600 kind 5 and health -10001,
+then the unit's `+4` is released (whether `+4` is the map entry is Unknown, R2-ENGINE-1825). After t0 the world pass
+(RU: session counter `+4` mod 16 = 12, R2-ENGINE-778) ages each corpse and takes 1 health when Session `+0` is even: 1
+health per 2 world passes, 32 session ticks. From a death at -10: kind 2 at world pass 0 or 1, 3 at 20 or 21, 4 at 60 or
+61, 5 at 1180 or 1181 (R2-ENGINE-1765); a deeper death health starts later in that schedule.
+
+**Return** (RU; R2-ENGINE-1817, R2-ENGINE-1818): Outpost slot 5 runs once per container pass, in the same mod-16
+branch. It sets `+0xc0` = 1 on the first pass at which no member has `+0x13c` below 3, then counts `+0xb4` down from
+e1 x S / 100 (R2-ASSET-120; e1 = 120 for a group with no entry and in 1,009 of 1,696 RU entries, R2-ASSET-397; S = 100 is the EN constructor value, R2-ENGINE-1819, and Medium in RU, R2-ENGINE-510; action 31 can replace the value, R2-ENGINE-1821) and fires on the (e1 x S / 100 + 1)-th pass, the 121st for e1 = 120 and S = 100, counted from the `+0xc0` pass. At the firing pass it ages each member with `+0x13c` below 5 once more, looks up the
+owner's group with the Outpost's number and returns while that group's dword `+0xc` is above 0 (R2-ENGINE-538), so the
+check repeats each pass; otherwise one call re-creates every member in list order: removed from the corpse list (EN; RU by masked equality, Medium; R2-ENGINE-830, R2-ENGINE-1670),
+restored from its template, placed. The one call re-creates every member at the same container pass; a member whose placement returns 0 is not placed. That pass is about
+16 x (P3 + e1 x S / 100 + 1) session ticks after t0 (P3 + 121 for e1 = 120 and S = 100), where P3 is the world pass at which the last member reaches kind 3 (20 or 21
+for a death at -10). With e1 = 120 and S = 100 each body is kind 4 at that pass unless its death health was below about -540 (61 or 62 more health lost), and the restore
+replaces it: the corpse leaves the corpse list at the return, not by kind 5.
+
+**Placement** (R2-ENGINE-531, R2-ENGINE-511, R2-ENGINE-538, R2-ENGINE-1818, R2-ENGINE-2834, R2-ENGINE-2094, R2-ENGINE-2095):
+
+- Radius and origin. RU: radius = Outpost `+0xbc`, the larger of the members' x and y extents at build when type-10 flag
+  2 is set, around the Outpost position `[+0x10]` (the members' centroid at build). Radius 0 (EN always; RU flag 2
+  clear or a zero spread): the member's own `[+0x10]`, which the EN restore sets to the template's position when template virtual `+0x30` returns nonzero
+  (R2-ENGINE-2834; the other restore route and the RU restore are not read for it).
+- Order. With half = trunc(r / 2): the position is set to (x, y); then trunc(r x r / 2) + 2 draws, each y' = y - half
+  + rand then x' = x - half + rand (RU range 0..r, R2-ENGINE-531's amendment), clamped to x in [8, W-9] and y in
+  [8, H-9]; the cell test is skipped when the clamped y is below 12 and Session `+0x74` is nonzero; the first passing
+  cell is placed through the ground grid. With no pass and r above 0: x from x - half to x + half (outer), y from
+  y - half to y + half (inner), the same clamp and skip. With r = 0: (x, y) twice, no scan.
+- None free: the routine returns 0 and leaves the unit at the last candidate, not on the grid; the respawn then skips
+  that member's resets of `+0xc0` and `+0xb4` (R2-ENGINE-1818 step 4). What becomes of it afterwards is Unknown.
+
+**Confidence.** Medium: a composition no stronger than its weakest links. The per-entry e1 and the RU default of S are Medium (R2-ASSET-397, R2-ENGINE-510). RU cadence of the world and container passes
+is Medium (one RU call site of four, scheduler unread, R2-ENGINE-1817); the order of the world pass and the container
+pass inside the mod-16 branch, the slot-5 first callee (EN `L2.08581`), the RU restore and what the group's `+0xc`
+counts are unread or Medium. EN: the stage values and tests and the placement are as above (both roots read in the
+cited claims), but the EN session tick that runs the container pass is unread, so the EN return tick is Unknown.
+
+**Unknown.** The ticks in play and the cell of an unplaced member. Run: EN and RU original on a copy of CROSS2.ALM;
+draw one type-10 group away from its start cells and kill all members in one blow (or a script write of health -20 to
+each); log per world pass each member's `+0x94` and `+0x13c`, per container pass the Outpost's `+0xc0` and `+0xb4`,
+then the return tick and each member's cell against its start and death cells; repeat in RU on a group with nonzero
+`+0xbc`, and once with every cell around the origin occupied.
+
+**Builds on.** R2-ENGINE-509, R2-ENGINE-510, R2-ENGINE-511, R2-ENGINE-531, R2-ENGINE-538, R2-ENGINE-778, R2-ENGINE-830,
+R2-ENGINE-1670, R2-ENGINE-1765, R2-ENGINE-1817, R2-ENGINE-1818, R2-ENGINE-1819, R2-ENGINE-1821, R2-ENGINE-1825,
+R2-ENGINE-1867, R2-ENGINE-2094, R2-ENGINE-2095, R2-ENGINE-2213, R2-ENGINE-2214, R2-ENGINE-2831, R2-ENGINE-2834,
+R2-ASSET-120, R2-ASSET-130, R2-ASSET-397, R2-SESSION-502, R2-SESSION-503.
+
+**Evidence.** [EXP-2274](../experiments/EXP-2274-rom2-mage-outpost/EXP-2274.md) question 3; `older-claims.tsv`.
