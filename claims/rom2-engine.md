@@ -20650,6 +20650,8 @@ original case separates the alternatives.
 
 **Evidence.** [EXP-2082](../experiments/EXP-2082-rom2-creature-aim/RESULTS.md)
 
+**Amended.** R2-ENGINE-3585 observes the last-pick rule in EN in 256 planner levels of one druid whose Mind, two slots with thresholds and relations were set by memory writes; the top-level calls of the planner from the site `L2.15708` (placed in `L2.04960`, the Group mode-18 arm of R2-ENGINE-828, by a registry entry, not read here) came every 16 ticks for that druid; the group programme of the druid was not probed; the other ten callers were not observed.
+
 ### R2-ENGINE-652
 
 The template loader `R2.0087(name)` looks the name up in the row array at
@@ -31499,7 +31501,7 @@ questions 2 and 3; `evidence/run-2-player.tsv`, `evidence/run-3-player.tsv`,
 | R2-ENGINE-1113 | Read ROM2 Group setters write programme constants; programme and member order stay distinct. | High / Medium | ● active | [EXP-2152](../experiments/EXP-2152-rom2-order-machine-4/) |
 | R2-ENGINE-1114 | EN ROM2 speed setup writes a selectable period; read RU schedulers use different app offsets. | High / Medium | ● active | [EXP-2152](../experiments/EXP-2152-rom2-order-machine-4/) |
 | R2-ENGINE-1115 | ROM2 body comparisons close the 20 setter twins, while mismatches and ambiguous twins remain. | High / Medium | ● active | [EXP-2152](../experiments/EXP-2152-rom2-order-machine-4/) |
-| R2-ENGINE-1120 | ROM2 attack planner L2.01530 stores no order; target +0x4c bit 8 set runs the idle planner, a null or self target only if no first unit is found. | High / Medium | ● active | [EXP-2153](../experiments/EXP-2153-rom2-order-machine-5/) |
+| R2-ENGINE-1120 | ROM2 attack planner L2.01530 stores no order; target +0x4c bit 8 set runs the idle planner, a null or self target only if no first unit is found. | High / Medium | ● active (amended) | [EXP-2153](../experiments/EXP-2153-rom2-order-machine-5/) |
 | R2-ENGINE-1121 | ROM2 selector stops order 3 through L2.01576 when target +0x54 is 0x10; order 1 stops on +0x90 arrival. | High / Medium | ● active (amended) | [EXP-2153](../experiments/EXP-2153-rom2-order-machine-5/) |
 | R2-ENGINE-1122 | RU byte +0x4c bit 8: one or-8 and three and-0xf7 sites among byte stores with a nearby bit operation; wide stores unclassified; meaning open. | Medium | ● active (amended) | [EXP-2153](../experiments/EXP-2153-rom2-order-machine-5/) |
 | R2-ENGINE-1123 | RU script cases store into a result array; a script action switch calls eleven Group methods; no +0xbbec operand read. | High / Medium | ● active (amended) | [EXP-2153](../experiments/EXP-2153-rom2-order-machine-5/) |
@@ -31914,6 +31916,8 @@ L2.02111/L2.03459 (183, equal): spell lookup L2.00040 null returns; otherwise a 
 **Amends.** R2-ENGINE-1044's Unknown endings: with target +0x4c bit 8 set, L2.01530 runs the idle planner; with a null or self target it first takes the first unit of L2.02117 and runs the idle planner only when none is found; no branch of this body stores an order; the order ending is in the selector (R2-ENGINE-1121). R2-ENGINE-651 and R2-ENGINE-505: the body of L2.01733 is now read.
 
 **Evidence.** EXP-2153 generated/win/{ru,en}-attack-planner.lst, *attack-retarget.lst, *attack-574971.lst, *attack-L2.00056.lst, *first-unit.lst and mask files of the same labels.
+
+**Amended.** R2-ENGINE-3585 observes the nested call and the return of 0 in EN: 28 of 95 draws below 30, outer store `+8` = 5 (Mind set to 100 by a memory write).
 
 ### R2-ENGINE-1121
 
@@ -33983,7 +33987,7 @@ defensive byte.
 |---|---|---|---|---|
 | R2-ENGINE-1244 | A ROM2 computer mage chooses book spells in offensive choice L2.00056 (attack planner) and heal routine L2.01513 with support choice L2.01533 (idle wrapper); each has one direct caller per root; cadence is Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-2167](../experiments/EXP-2167-rom2-mage-support/) |
 | R2-ENGINE-1245 | ROM2 computer support candidates are the units of the Heal-radius area list around the caster, kept on relation bit 2, caster first (Medium); other support goes to one drawn same-owner unit. | High / Medium | ● active (amended) | [EXP-2167](../experiments/EXP-2167-rom2-mage-support/) |
-| R2-ENGINE-1246 | ROM2 computer casters pick spells and support targets by draws uniform if the divisor stays at the constructor's 0x8000 (Medium); Heal needs mana above 10, other support full mana; offense yields at Mind above 59 in 30 of 100. | High / Medium | ● active | [EXP-2167](../experiments/EXP-2167-rom2-mage-support/) |
+| R2-ENGINE-1246 | ROM2 computer casters pick spells and support targets by draws uniform if the divisor stays at the constructor's 0x8000 (Medium); Heal needs mana above 10, other support full mana; offense yields at Mind above 59 in 30 of 100. | High / Medium | ● active (amended) | [EXP-2167](../experiments/EXP-2167-rom2-mage-support/) |
 | R2-ENGINE-1247 | ROM2 computer book choices read ids 1..28 of book +0x140: offense takes spells whose Defensive value is not 1, support Heal, Shield and the other Defensive spells; the three never choose Slow (29); no other chooser is Medium. | High / Medium | ● active | [EXP-2167](../experiments/EXP-2167-rom2-mage-support/) |
 | R2-ENGINE-1248 | Census of the ROM2 computer book choices over the 29 spells: 17 can go at the victim, Heal and Shield have own arms, 9 Defensive spells go at a drawn same-owner unit at full mana, Slow is chosen by none of the three routines. | High / Medium | ● active | [EXP-2167](../experiments/EXP-2167-rom2-mage-support/) |
 | R2-ENGINE-1249 | EN ROM2 support choice L2.04142 equals RU L2.01533 after masking over its whole body, as do EN area query L2.06596, filter L2.07099, offensive choice L2.04141, spell fill L2.07100 and five helpers. | High | ● active | [EXP-2167](../experiments/EXP-2167-rom2-mage-support/) |
@@ -34051,6 +34055,8 @@ routine for a member with no target in programmes 1 and 2 (a member at its post,
 
 **Evidence.** EXP-2167 `RESULTS.md` question 1; `navigation/listings/ru-refs-decision.txt`,
 `en-refs-decision.txt`, `ru-idlearm-L2.07122.txt`, `en-idlearm-L2.07123.txt`.
+
+**Amended.** R2-ENGINE-3585 observes in EN that the top-level calls of the planner from the site `L2.15708` (placed in `L2.04960`, the Group mode-18 arm of R2-ENGINE-828, by a registry entry, not read here) came every 16 ticks for one druid (Mind and slots set by writes); the group programme of the druid was not probed; the other ten callers were not observed.
 
 ### R2-ENGINE-1245
 
@@ -34136,6 +34142,8 @@ the index distribution: uniform if the divisor stays 0x8000 (Medium).
 
 **Evidence.** EXP-2167 `RESULTS.md` question 3; `navigation/listings/ru-randctor-L2.07133.txt`,
 `en-randctor-L2.07134.txt`, `ru-sessctor-L2.07136.txt`, `ru-vector-L2.07124.txt`, `ru-listnode-L2.07130.txt`.
+
+**Amended.** R2-ENGINE-3585 observes in EN, with Mind set to 100 by a memory write, the yield above 59 (28 of 95 draws below 30 nested a planner call) and the outer level's store `+8` = 5: the pick of a level went to the special cast and the preparer; byte `+8` was 8 before the outer store in 24 of 28 outer levels and 5 in 4; no cast routine probe ran; what the druid did after `+8` = 5 is Unknown.
 
 ### R2-ENGINE-1247
 
@@ -34564,7 +34572,7 @@ absence/census clause, narrowed only. R2-SESSION-326's post-LOAD Unknown stands.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-1260 | ROM2 stores +0x134/+0x135 in defaults 8/4, weapon equip (12/13), unequip 8/4, a copy, a 1/1 builder and three bodies that pass the two addresses to a callee (two to the byte reader L2.01279, one to the unread L2.07192); direct operands. | High / Medium | ● active (branch candidate) | [EXP-2169](../experiments/EXP-2169-rom2-cast-recovery/RESULTS.md) |
-| R2-ENGINE-1261 | ROM2 recovery = low byte(+0x135 + t + R2.0021(3) + spell Complication on a book cast); t = 0 unless a weapon and slot +0x30, else clamp((weapon word +0x4a + (30 - Reaction)*5)/12, 0, 12). | High / Medium | ● active (branch candidate) | [EXP-2169](../experiments/EXP-2169-rom2-cast-recovery/RESULTS.md) |
+| R2-ENGINE-1261 | ROM2 recovery = low byte(+0x135 + t + R2.0021(3) + spell Complication on a book cast); t = 0 unless a weapon and slot +0x30, else clamp((weapon word +0x4a + (30 - Reaction)*5)/12, 0, 12). | High / Medium | ● active (amended, branch candidate) | [EXP-2169](../experiments/EXP-2169-rom2-cast-recovery/RESULTS.md) |
 | R2-ENGINE-1262 | A ROM2 cast tried successfully at actor step s applies at s + c (c = byte +0x134) and ends substate 7 at s + c + r; the apply suffix builds and lists the effect object; its effect step is Unknown. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-2169](../experiments/EXP-2169-rom2-cast-recovery/RESULTS.md) |
 | R2-ENGINE-1263 | ROM2 cast wind-up reads only caster byte +0x134; recovery reads +0x135, a Human's weapon word and Reaction, a 0..3 draw and a book cast's Complication; in the arms and suffix read, neither count reads the target. | High / Medium | ● active (branch candidate) | [EXP-2169](../experiments/EXP-2169-rom2-cast-recovery/RESULTS.md) |
 
@@ -34674,6 +34682,8 @@ reads byte +0x135, the weapon word and Reaction, the draw and the Complication
 byte, with no speed term.
 
 **Evidence.** [EXP-2169](../experiments/EXP-2169-rom2-cast-recovery/RESULTS.md), question 2.
+
+**Amended.** R2-ENGINE-3587 observes in EN the substate-5 arm `L2.13731` clear `+0x64` and `+0x68` for a scroll-fed cast and keep `+0x64` for a book cast (L6, one sequence each).
 
 ### R2-ENGINE-1262
 
@@ -37236,6 +37246,8 @@ unread.
 **Amended.** R2-ENGINE-1880 reads the admission body L2.01518 in a committed RU window: book lookup, then word +0x9a not below the record's word +0xc.
 
 **Amended.** R2-ENGINE-2690 reads what the area list holds: units found at cell record +4 (kinds 1 and 2); a kind-3 unit stored at record +8 is not in it.
+
+**Amended.** R2-ENGINE-3586 runs the EN flee test with health 10 at or below `+0x44` 50 (both written) and only dead hostile units within the list radius (10 cells if the byte is 5, Medium; scan rows not committed): it returned 0 in two calls.
 
 ### R2-ENGINE-1441
 
@@ -47224,12 +47236,12 @@ EN `allods2.exe`: `evidence/native/25-a68-a74-a80-en/refs-L2.03657.txt` and `abs
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-2690 | ROM2 EN flee test lists units its lookup returns from record +4 within radius byte +8 plus 5 (10 with constructor 5, Medium); a movement-type-3 unit sits at +8, so alone it is not listed (Medium: no census of other +4 writers). | High / Medium | ✔ promoted (branch candidate) | [EXP-2251](../experiments/EXP-2251-rom2-retreat-aggro/EXP-2251.md) |
-| R2-ENGINE-2691 | ROM2 EN flight also needs health <= command +0x44, a nonempty list after the relation filter; the walk arm needs one listed unit with health above 0; order 0x16 skips the test, not the lookup. | High / Medium | ✔ promoted (branch candidate) | [EXP-2251](../experiments/EXP-2251-rom2-retreat-aggro/EXP-2251.md) |
+| R2-ENGINE-2690 | ROM2 EN flee test lists units its lookup returns from record +4 within radius byte +8 plus 5 (10 with constructor 5, Medium); a movement-type-3 unit sits at +8, so alone it is not listed (Medium: no census of other +4 writers). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2251](../experiments/EXP-2251-rom2-retreat-aggro/EXP-2251.md) |
+| R2-ENGINE-2691 | ROM2 EN flight also needs health <= command +0x44, a nonempty list after the relation filter; the walk arm needs one listed unit with health above 0; order 0x16 skips the test, not the lookup. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2251](../experiments/EXP-2251-rom2-retreat-aggro/EXP-2251.md) |
 | R2-ENGINE-2692 | ROM2 range producer EN L2.05343 / RU L2.01728 returns spell byte +9 when +0x78 is set, the book has it and word +0x9a >= word +0xc; else byte +0x12c. The group scorer reads it (R2-ENGINE-1111, High / Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-2251](../experiments/EXP-2251-rom2-retreat-aggro/EXP-2251.md) |
 | R2-ENGINE-2693 | Sources of the range producer: RU message arm L2.07853 (EN twin unread) toggles +0x78; spell +9 comes from table column 6 at EN L2.12532 and from the fill L2.00045 (RU read); +0x12c by unit setters. Computer-member +0x78: Unknown. | Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2251](../experiments/EXP-2251-rom2-retreat-aggro/EXP-2251.md) |
 | R2-ENGINE-2694 | ROM2 area list L2.06596 (EN, RU masked-equal): the centre cell, then for k = 1..r and j = -k..k the cells (+k,+j), (-k,+j), and when j is not k or -k also (+j,+k), (+j,-k), each appended at the list tail. | High / Medium | ✔ promoted (branch candidate) | [EXP-2251](../experiments/EXP-2251-rom2-retreat-aggro/EXP-2251.md) |
-| R2-ENGINE-2695 | ROM2 EN guard L2.08868 (unit-level order 0xb; a player's guard: Medium) engages the head of the filtered list: no distance or tie test; ring k, then j, then the order of 2694; a wide unit is listed per cell (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-2251](../experiments/EXP-2251-rom2-retreat-aggro/EXP-2251.md) |
+| R2-ENGINE-2695 | ROM2 EN guard L2.08868 (unit-level order 0xb; a player's guard: Medium) engages the head of the filtered list: no distance or tie test; ring k, then j, then the order of 2694; a wide unit is listed per cell (Medium). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2251](../experiments/EXP-2251-rom2-retreat-aggro/EXP-2251.md) |
 | R2-ENGINE-2696 | ROM2 EN flee reads fine coordinates (256 x cell byte + fraction byte of the +0x10 record) of the unit and each listed hostile; no size term in the position arithmetic (anchor meaning: Medium, R2-ENGINE-1139); one mean node per cell found. | High / Medium | ✔ promoted (branch candidate) | [EXP-2251](../experiments/EXP-2251-rom2-retreat-aggro/EXP-2251.md) |
 | R2-ENGINE-2697 | ROM2 EN away cell L2.06552: d = own - mean per axis (0 becomes 1); on the axis of larger absolute d (tie: y) it steps r x 256 along sign d, the other axis by the line, truncated, then >> 8 and clamped 8 .. extent - 9. | High / Medium | ✔ promoted (branch candidate) | [EXP-2251](../experiments/EXP-2251-rom2-retreat-aggro/EXP-2251.md) |
 
@@ -47285,6 +47297,8 @@ R2-ASSET-327.
 
 **Evidence.** [EXP-2251](../experiments/EXP-2251-rom2-retreat-aggro/EXP-2251.md) question 1; `older-claims.tsv`.
 
+**Amended.** R2-ENGINE-3586 observes in EN, with eight corpses within 10 cells (Medium; scan rows not committed) and health 10 at or below `+0x44` 50 (both written), that the flee test returned 0 in two calls, so the corpses were not in the list the test counts.
+
 ### R2-ENGINE-2691
 
 EN `allods2.exe`, EXP-2251 `01-en/code-L2.07746.txt`, `code-L2.05839.txt`, `code-L2.04203.txt`, `code-L2.12552.txt`, `code-L2.12553.txt`,
@@ -47322,6 +47336,8 @@ post-step callers and composition), R2-ENGINE-1112, R2-ENGINE-1418, R2-ENGINE-14
 R2-ENGINE-1944, R2-ENGINE-2530.
 
 **Evidence.** [EXP-2251](../experiments/EXP-2251-rom2-retreat-aggro/EXP-2251.md) question 1; `older-claims.tsv`.
+
+**Amended.** R2-ENGINE-3586 observes in EN, with eight corpses within 10 cells (Medium; scan rows not committed) and health 10 at or below `+0x44` 50 (both written), that the flee test returned 0 in two calls, so the corpses were not in the list the test counts; the count-of-living branches of 2691 item 4 and 3424 item 2 were not reached.
 
 ### R2-ENGINE-2692
 
@@ -47462,6 +47478,8 @@ R2-ENGINE-2175, R2-ENGINE-2690, R2-ENGINE-2691, R2-ENGINE-2694.
 **Evidence.** [EXP-2251](../experiments/EXP-2251-rom2-retreat-aggro/EXP-2251.md) question 3; `older-claims.tsv`.
 
 **Amended.** R2-ENGINE-2871: a wide unit of kind 1 or 2 (stored at record `+4` of every cell of its square) is one node per footprint cell found in the square; a kind 3 unit stands at `+8` and is not listed (R2-ENGINE-2690, R2-ENGINE-1530); the listing rests on placement over the size square (R2-ENGINE-1213, R2-ENGINE-2836); the filter clause stays Medium.
+
+**Amended.** R2-ENGINE-3585 observes the store `L2.12607` in EN after a nested call, with `+8` 8 before it in 24 of 28 levels; no cast routine probe ran.
 
 ### R2-ENGINE-2696
 
@@ -50673,7 +50691,7 @@ So a plain click on an adjacent hostile gives order 3 with the hostile as target
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-2975 | ROM2 EN: elemental damage is one slot (+0xf9..+0xfb); Effect keys 44..48 and weapon equip of parameter 5 below 10 overwrite it, 11 or 12 adds, removal clears or subtracts; recompute adds it, so armour removal keeps it. | High / Medium | ● active | [EXP-2259](../experiments/EXP-2259-rom2-owner14/EXP-2259.md) Q-ROM2-elemental |
+| R2-ENGINE-2975 | ROM2 EN: elemental damage is one slot (+0xf9..+0xfb); Effect keys 44..48 and weapon equip of parameter 5 below 10 overwrite it, 11 or 12 adds, removal clears or subtracts; recompute adds it, so armour removal keeps it. | High / Medium | ● active (amended) | [EXP-2259](../experiments/EXP-2259-rom2-owner14/EXP-2259.md) Q-ROM2-elemental |
 
 ### R2-ENGINE-2975
 
@@ -50694,6 +50712,8 @@ So the live elemental damage is rebuilt at every recompute, but from one modifie
 **Builds on.** R2-ENGINE-414, R2-ENGINE-479, R2-ENGINE-947, R2-ENGINE-948, R2-ENGINE-1166.
 
 **Evidence.** [EXP-2259](../experiments/EXP-2259-rom2-owner14/EXP-2259.md) Q-ROM2-elemental; listings `evidence/native/06-shield-en/code-L2.05653.txt`, `07-elemental-en/`, `08-elemental-en/`, `01-mana-en/code-L2.01058.txt`; `older-claims.tsv`.
+
+**Amended.** R2-ENGINE-3588 observes in EN, for the three heroes in five LOADs and for key 44 set by writes, no re-application; the key-44 arm ran at a helm's equip and at its removal and wrote the same values; the Unknown stays for other Effect keys, shield and second hand, and for the items equipped at LOAD on other units (R2-ENGINE-2957, 1803).
 
 ## ROM2 second scroll during a scroll cast (EXP-2259)
 
@@ -50721,6 +50741,8 @@ So the second scroll is consumed and its cast is queued as the unit's order, not
 **Builds on.** R2-ENGINE-541, R2-ENGINE-545, R2-ENGINE-1261, R2-ENGINE-2313, R2-ENGINE-2314, R2-ENGINE-2952, R2-ENGINE-2954, R2-ENGINE-2973, R2-ENGINE-2977.
 
 **Evidence.** [EXP-2259](../experiments/EXP-2259-rom2-owner14/EXP-2259.md) Q-ROM2-secondscroll; listing `evidence/native/10-sackpickup-en/code-L2.01842.txt`; R2-ENGINE-2313 reads the same release (Medium for the return to the container); `older-claims.tsv`.
+
+**Amended.** R2-ENGINE-3587 observes in EN that the client sends a scroll read during a running cast (substates 5 and 7 of state 0xd) and that the read is parked and its order installed; a second read before the first cast starts leaves one cast, with the second spell.
 
 ## ROM2 pickup order for a selection (EXP-2259)
 
@@ -51875,6 +51897,8 @@ So in both cases the unit neither flees nor teleports: it attacks a hostile alre
 **Amended.** R2-ENGINE-3424 reads the EN flee spell arm `L2.07705`: idle exactly when no unit of its list has health above 0; the list radius rests on `L2.05944`, not read. R2-ENGINE-3429 runs clause 3 in EN with a poked slot: a computer druid whose entry 0x17 was set by a memory write to its Heal object (cost 5), so no Teleport was booked, with health 10 below `+0x44` 50 by writes and one hostile hero 6 cells away, took the spell arm's idle exit, with 0 hits at the Teleport, self-cast, walk and cell-cast sites; a booked Teleport is not observed.
 
 **Evidence.** [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) question Q14; `older-claims.tsv`.
+
+**Amended.** R2-ENGINE-3586 observes in EN, with eight corpses within 10 cells (Medium; scan rows not committed) and health 10 at or below `+0x44` 50 (both written), that the flee test returned 0 in two calls, so the corpses were not in the list the test counts; the flee arm was not reached.
 
 ### R2-ENGINE-3002
 
@@ -54706,7 +54730,7 @@ So both clients take the three fields as raw single bytes; EN shows a byte above
 | R2-ENGINE-3426 | ROM2 EN run: one left click by one selected hero on the cell of a druid made hostile by a memory write (copied by LOAD) called the order-3 setter L2.05582 once with (hero, druid); +0x50 = 3; cursor state not read | High / Medium | ● active | [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) |
 | R2-ENGINE-3427 | ROM2 EN runs, mission 50: range producer gave +0x12c at all 300 first logged calls (12 units, 1.9 s); a poked caster (health 10, +0x44 50, slot 0x17) prepared spell 5 on a hero 6 cells off 18 times in 8.4 s; no +0x78 store in six launches | High / Medium | ● active | [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) |
 | R2-ENGINE-3428 | ROM2 EN runs: the first flee call after LOAD of a Retreat (0x16) took the walk arm L2.15328 for the hero with a poked hostile 6 cells off and the idle arm L2.12566 for heroes 11 and 12 cells off | High / Medium | ● active | [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) |
-| R2-ENGINE-3429 | ROM2 EN run: a druid with entry 0x17 set by a memory write to its Heal object (no Teleport booked), health 10 below +0x44 50 and a hostile hero 6 cells off ran the spell arm L2.07705 and its idle exit L2.15329; 0 hits at the cast sites | High / Medium | ● active | [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) |
+| R2-ENGINE-3429 | ROM2 EN run: a druid with entry 0x17 set by a memory write to its Heal object (no Teleport booked), health 10 below +0x44 50 and a hostile hero 6 cells off ran the spell arm L2.07705 and its idle exit L2.15329; 0 hits at the cast sites | High / Medium | ● active (amended) | [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) |
 | R2-ENGINE-3430 | ROM2 EN run: a druid made Heal-only by a book write, programme byte written 2 then 19, health written 80 to 50, no target read, prepared Heal (0x18) on itself under both; none at full health | High / Medium | ● active | [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) |
 | R2-ENGINE-3431 | ROM2 EN run: key G on one hero called Guard A L2.04664 (new group, radius 0); with +0xa8b8 300 the record's +0x38 read 44 (log only, Medium), with 10 it read 10; +0x2d read 49 and 14 | High / Medium | ● active | [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) |
 | R2-ENGINE-3432 | ROM2 EN run: both members of a programme-18 pair took the same hero as +0x20 in one 0.56 s sample (health written 32 to 1000); a member 19 cells from the post with one dead; group cells (log only, Medium) | High / Medium | ● active | [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) |
@@ -54812,6 +54836,8 @@ So in EN a booked and paid Teleport is cast toward the away cell only when the a
 
 **Evidence.** [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) D5; pass 1.
 
+**Amended.** R2-ENGINE-3586 observes the Teleport exit `L2.15373` with units made hostile by a write (M[4][4]; the planner's target was the druid itself in 45 of 47 calls) and a Teleport object made by writes in slot 0x17 (cost 60), then the cell cast at an away cell and the cast of id 0x17; with only dead hostiles the flee test returned 0 in two calls and the arm was not reached.
+
 ### R2-ENGINE-3425
 
 Run of the EN original (launch L2 of EXP-2270; `evidence/runs/l2-probes.tsv` labels `a78incB`, `a78zeroB`, `hstepB` for the straight move and `a78inc`, `a78zero`, `hstep` for the first move; `l2-steps.tsv`). Setup: the save the original wrote in L1 (mission 50) by the menu LOAD; no poke on the hero. Hero 2 (`0x04497c10`) alone selected by a drag box. Read: logging breakpoints with the test `[ebp+8]` = the hero at the four byte stores of `+0x78` (R2-ENGINE-3002's census), logging the byte before the store, and at the actor step `L2.00263` with `ecx` = the hero (goal `+0x76`, offsets `+0xaa`, `+0xac`, cell, order).
@@ -54907,6 +54933,8 @@ So in this run a computer druid whose slot 0x17 held a poked Heal object of cost
 **Builds on.** R2-ENGINE-1440, R2-ENGINE-2691, R2-ENGINE-3001, R2-ENGINE-3424.
 
 **Evidence.** [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) D5; launch L5.
+
+**Amended.** R2-ENGINE-3586 runs slot 0x17 holding a Teleport object made by writes (id 0x17, cost 60): with units made hostile by a write the Teleport exit follows a passing flee test; with only dead hostiles the flee test returned 0 in two calls.
 
 ### R2-ENGINE-3430
 
@@ -55164,9 +55192,9 @@ R2-ASSET-120, R2-ASSET-130, R2-ASSET-397, R2-SESSION-502, R2-SESSION-503.
 | R2-ENGINE-3566 | ROM2 EN/RU: an area occupant hit (row not 14) leaves victim +0x48 = byte +0xc of the area's damage object, the low byte of its spell id, so a mage's Blizzard kill credits Sphere 2 (row 7), not by the kind rule (Medium in play). | High / Medium | ● active | [EXP-2275](../experiments/EXP-2275-rom2-combat-remainder/EXP-2275.md) |
 | R2-ENGINE-3567 | ROM2 EN: a mage's blow pays skill 0, refused by the award; its kill reads Spells row k for the live element kind k (0 none, 1..4 Sphere 1, 5 Sphere 2); no item-code instruction stores weapon bytes +0x69..+0x6b by displacement. | High / Medium | ● active | [EXP-2275](../experiments/EXP-2275-rom2-combat-remainder/EXP-2275.md) |
 | R2-ENGINE-3568 | ROM2 RU L2.08633 and EN L2.05912 are each the immediate of 17 `mov ecx` instructions, 14 before the row getter and 3 before a second callee; EN L2.08633 is no immediate or absolute operand in the EN decode. | High | ● active | [EXP-2275](../experiments/EXP-2275-rom2-combat-remainder/EXP-2275.md) |
-| R2-ENGINE-3569 | ROM2 EN, three scrolls, none held at +0x64: each read takes one scroll out and none returns; a second read while walking replaces the first cast; a third read before cast 2 starts replaces cast 2 (Medium). | Medium | ● active | [EXP-2275](../experiments/EXP-2275-rom2-combat-remainder/EXP-2275.md) |
+| R2-ENGINE-3569 | ROM2 EN, three scrolls, none held at +0x64: each read takes one scroll out and none returns; a second read while walking replaces the first cast; a third read before cast 2 starts replaces cast 2 (Medium). | Medium | ● active (amended) | [EXP-2275](../experiments/EXP-2275-rom2-combat-remainder/EXP-2275.md) |
 | R2-ENGINE-3570 | ROM2 EN cell getters return record entries +4, +8 and +0xc; RU Fire Ball applies all three entries of each cell and a wide unit listed at +4 in each covered cell is hit once per covered cell (Medium; EN stage unread). | High / Medium | ● active | [EXP-2275](../experiments/EXP-2275-rom2-combat-remainder/EXP-2275.md) |
-| R2-ENGINE-3571 | ROM2 EN: an armour's fire element survives the armour's removal; a sword swap clears it and the dagger copies its own bytes; Unit SAVE/LOAD moves the 64-byte block +0xd4 raw; no read routine re-walks worn items after LOAD. | High / Medium / Unknown | ● active | [EXP-2275](../experiments/EXP-2275-rom2-combat-remainder/EXP-2275.md) |
+| R2-ENGINE-3571 | ROM2 EN: an armour's fire element survives the armour's removal; a sword swap clears it and the dagger copies its own bytes; Unit SAVE/LOAD moves the 64-byte block +0xd4 raw; no read routine re-walks worn items after LOAD. | High / Medium / Unknown | ● active (amended) | [EXP-2275](../experiments/EXP-2275-rom2-combat-remainder/EXP-2275.md) |
 | R2-ENGINE-3572 | ROM2 EN Fire Ball between owners neutral both ways: the local copy carries caster +0x44 and the block to the resolver, whose F = 0 hook sets bit 0 of both relation bytes; the later F = 1 hook leaves both and victim +0xac. | High / Medium | ● active | [EXP-2275](../experiments/EXP-2275-rom2-combat-remainder/EXP-2275.md) |
 | R2-ENGINE-3573 | ROM2 EN purse Player +0x3c (name Medium): the adder has no bound; the shop buy (cmp, jge) and the hand gold drop (jle, jle) compare it signed, so at -100 a buy priced 10 and every hand drop are refused; adds take no compare. | High / Medium | ● active | [EXP-2275](../experiments/EXP-2275-rom2-combat-remainder/EXP-2275.md) |
 | R2-ENGINE-3574 | ROM2 EN shop client: the buy response tests page +0x150 + (-pending cost) with test/jge and refuses a negative sum without sending; +0x150 holds the purse (Medium); the plaque draws it by %d, the sign of -100 unread (Medium). | High / Medium | ● active | [EXP-2275](../experiments/EXP-2275-rom2-combat-remainder/EXP-2275.md) |
@@ -55273,6 +55301,8 @@ Spell 2 never takes effect in cases 2a and 2b, where a third read replaces its o
 
 **Evidence.** [EXP-2275](../experiments/EXP-2275-rom2-combat-remainder/EXP-2275.md) Q2; pass 03; `older-claims.tsv`.
 
+**Amended.** R2-ENGINE-3587 observes row 1 in EN (one cast, with spell 2; the stack down by 2; mana unchanged; count set to 3 by a write) and the mechanism of row 2a for a read at the last tick of substate 5 of a scroll-fed cast: the running cast completed, its release removed the scroll that read parked, and that read's spell then started with `+0x68` = 0 and was charged its cost (one event). The sequence of row 2a (read 2 in the wind-up of cast 1, read 3 before release 1) was not run; L6 C was a read after release 1 and a read in cast 2's wind-up.
+
 ### R2-ENGINE-3570
 
 EN `allods2.exe`. Listings `evidence/native/01-en/code-L2.07790.txt`, `code-L2.15666.txt`, `code-L2.15667.txt`, `code-L2.15668.txt` (each whole).
@@ -55309,6 +55339,8 @@ EN `allods2.exe`. Listings `evidence/native/03-en/code-L2.01094.txt` (whole), `0
 **Builds on.** R2-ENGINE-947, R2-ENGINE-1166, R2-ENGINE-2880, R2-ENGINE-2955, R2-ENGINE-2975, R2-ENGINE-3567, R2-SESSION-136, R2-SESSION-358.
 
 **Evidence.** [EXP-2275](../experiments/EXP-2275-rom2-combat-remainder/EXP-2275.md) Q4; passes 03, 04; `older-claims.tsv`.
+
+**Amended.** R2-ENGINE-3588 observes in EN, for the three heroes in five LOADs and for key 44 set by writes, no re-application; the Unknown stays for other Effect keys, shield and second hand, and for the items equipped at LOAD on other units (R2-ENGINE-2957, 1803).
 
 ### R2-ENGINE-3572
 
@@ -55368,3 +55400,105 @@ With hero gold -100 on the client and one item priced 10 on the table, the sum i
 **Builds on.** R2-ENGINE-267, R2-ENGINE-269, R2-ENGINE-568, R2-ENGINE-713, R2-ENGINE-2672, R2-ENGINE-3573.
 
 **Evidence.** [EXP-2275](../experiments/EXP-2275-rom2-combat-remainder/EXP-2275.md) Q6; pass 04; `older-claims.tsv`.
+## ROM2 planner slots in combat and a low-health Teleport caster beside dead hostiles (EXP-2276)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-3585 | ROM2 EN, 228 planner calls of a druid (Mind, slots, relations set by writes) 4 or 5 cells from its target: last slot drawn below its threshold goes to the special cast; else d100 below 30 nests a call, the outer level stores +8 = 5. | High / Medium | ● active | [EXP-2276](../experiments/EXP-2276-rom2-open-four/EXP-2276.md) |
+| R2-ENGINE-3586 | ROM2 EN: a druid (Teleport object, health 10 and +0x44 50 set by writes) with only dead hostiles near: two flee-test calls returned 0, no Teleport; a control of own units made hostile by a write returned 1 and cast Teleport away. | High / Medium | ● active | [EXP-2276](../experiments/EXP-2276-rom2-open-four/EXP-2276.md) |
+
+### R2-ENGINE-3585
+
+EN `allods2.exe`, runs of the original (launches L1 and L3; `evidence/derived/f3-calls.tsv`, `runs-l1-*.tsv`, `runs-l3-*.tsv`, `runs-roles.tsv`); listings `experiments/EXP-2251-rom2-retreat-aggro/evidence/native/03-en/code-L2.03461.txt` (planner) and `experiments/EXP-2185-rom2-ai-gaps/generated/listings/en-offchoice-L2.04141.txt` (offensive choice).
+
+1. **Setup.** Mission 50 loaded from an original save, five times (L1 once, L3 four times). E is the computer druid of Player 4 at cell 18,67 (book 5, 0x18, 0x1b, 0x1c; Mind 45). Memory writes after each load: Mind `+0x88` 45 to 100; command slots `+0x7c` = 5 and `+0x80` = 0x1b with thresholds `+0x88` = 0x4000 and `+0x8c` = 0x2000; relation bytes M[4][1] and M[1][4] 2 to 1. In L3 also E's health 100 to 2000 and, after loads 2 to 4, the heroes' health to 2000. So Mind 100, slots 5 and 0x1b with thresholds 0x4000 and 0x2000, both relation bytes and in L3 the health 2000 are memory writes; E held no command slot. Probes on E: planner entry `L2.03461`, slot draw result `L2.15709`, pick `L2.15710`, Mind draw result `L2.15711`, nested return `L2.15712`, book draw `L2.15713`, choice return `L2.15714`, the store `L2.12607` (byte `+8` before it), special cast `L2.03459`, preparer `L2.06363`.
+2. **Calls.** 228 top-level calls, all from the site `L2.15708` (placed in `L2.04960`, the Group mode-18 arm of R2-ENGINE-828, by a registry entry, not read here), each 16 ticks after the previous one of its load (223 of 223 gaps). The group programme of the druid was not probed; the planner's other ten callers were not observed. Target: the mage hero whose death fails the mission, 4 cells off (227), or the warrior, 5 cells off (1). No call had its target in melee reach. The calls hold 256 planner levels (depth 1: 204 calls, 2: 21, 3: 2, 4: 1).
+3. **Slots.** In each of the 256 levels both slots were drawn and the pick was the id of the last slot whose draw was below its threshold, or 0. Picks: 5 in 96 levels, 0x1b in 65, none in 95. Each pick went to the special cast `L2.03459` and the planner returned with no Mind draw.
+4. **No pick.** Each of the 95 levels drew once at `L2.15711`. 67 draws of 30 or more reached the book draw and the choice returned 1. 28 draws below 30 called the planner again on the same unit and target in the same tick; when it returned, the choice returned 0 and the level stored `+8` = 5 at `L2.12607`. The byte was 8 before the store in 24 levels, where the level below had prepared a cast, and 5 in 4, where the level below had itself stored 5.
+5. **Path.** From entry to the choice call `L2.07102` the planner reads target `+0x4c` & 8, the three slots with their draws and thresholds, a distance test only for pick 0x17 (`L2.03524` above 2), the target's identity, owner `+0x2c` and the mage test `L2.01136`. The choice reads the signed Mind word `+0x88` (`cmp 0x3b`, `jle`) and d = `L2.15715`(100) (`cmp 0x1e`, `jge`) before the nested call `L2.15716`, and returns 0 after it whatever it did. The store writes `+8` = 5, `+0xc` = target and `+0x14` = `L2.05343`(unit). No distance to the target is read on this path.
+
+So in these levels the pick went to the special cast and the preparer; byte `+8` was 8 before the outer store in 24 of 28 outer levels and 5 in 4; no cast routine probe ran; what E did after `+8` = 5 is Unknown.
+
+**Confidence.** High for the rule per level, the nested call, the store and the 16-tick spacing in these 228 calls. Medium that the same holds with the target in melee reach: the path reads no distance, but no call ran with an adjacent target. Medium that a creature whose Mind and slots come from the game's data does the same; the 16-tick step is that of the call site `L2.15708` only.
+
+**Unknown.** A call with the target adjacent (the warrior stopped 5 cells off in each load); what E did after `+8` = 5 (not probed); the caller `L2.04960`'s conditions in melee reach; RU.
+
+**Amends.** R2-ENGINE-651: the last-pick rule is observed in EN in 256 levels with two slots set by writes; the top-level calls of the planner from the site `L2.15708` (placed in `L2.04960`, the Group mode-18 arm of R2-ENGINE-828, by a registry entry, not read here) came every 16 ticks for one druid; the group programme of the druid was not probed; the other ten callers were not observed. R2-ENGINE-1244: the same 16-tick step, of that call site only. R2-ENGINE-1246: with Mind set to 100 by a write, 28 of 95 draws below 30 nested a call and the outer level stored `+8` = 5; byte `+8` was 8 before the store in 24 of 28 outer levels and 5 in 4; no cast routine probe ran. R2-ENGINE-1120: the nested call and the return of 0 are observed in EN: 28 of 95 draws below 30, outer store `+8` = 5. R2-ENGINE-2695: the store `L2.12607` is observed in EN after a nested call, with `+8` 8 before it in 24 of 28 levels.
+
+**Builds on.** R2-ENGINE-651, R2-ENGINE-653, R2-ENGINE-655, R2-ENGINE-824, R2-ENGINE-828, R2-ENGINE-1120, R2-ENGINE-1244, R2-ENGINE-1246, R2-ENGINE-2695.
+
+**Evidence.** [EXP-2276](../experiments/EXP-2276-rom2-open-four/EXP-2276.md) F3; launches L1, L3.
+
+### R2-ENGINE-3586
+
+EN `allods2.exe`, run of the original (launch L2; `evidence/derived/runs-l2-*.tsv`, `f4-counts.tsv`, `runs-roles.tsv`); listing `experiments/EXP-2251-rom2-retreat-aggro/evidence/native/01-en/code-L2.07746.txt` (flee test, whole).
+
+1. **Setup.** Mission 50 from a save the original wrote after Player 5's zombies and Player 4's druids fought. D is a computer druid of Player 4 at cell 41,94 (book 0x10, 0x18, 0x1b; mana 300; health 80). Memory writes, restored 2 minutes later: M[4][1] and M[1][4] 1 to 2 (the heroes not hostile); D's book object of id 0x1b made a Teleport object: row pointer `+4` to the Spells row of id 0x17 (address from the 0x20 spacing of the rows of ids 0x10 and 0x1b), id `+8` 0x1b to 0x17, byte `+9` 0 to 8 (it read 24 at the restore; what changed it is not read), cost `+0xc` 10 to 60, booked at slot 0x17 and removed from slot 0x1b; command slot `+0x7c` 0 to 0x17 with threshold `+0x88` 0x7fff; `+0x44` 0 to 50; health 80 to 10.
+2. **Hostiles.** M[4][5] read 1 (not written). By the lane's reading of two scans whose unit rows are not committed (ticks 10295, before item 3, and 15409, during item 4), every unit of Player 5 near 41,94 had health below 0 and order 16: 1 at 1 cell, 1 at 8, 6 at 9, 2 at 12, 2 at 14, 1 at 15. The radius that counts is the list radius, 10 cells if the byte is 5 (Medium, R2-ENGINE-1440, 2690, 1439). In the same scans the only other living unit not of Player 4 (12 cells) has an owner whose relation byte from Player 4 is 0.
+3. **Heal booked (25 s).** Tick 12758: the dispatch `L2.04965` with flag 1, Heal (0x18) prepared on D, the flee test `L2.07746` (health 10, `+0x44` 50) returned 0; tick 12759: the cast routine `L2.03854` with id 0x18 and cost 5 on D. This was the one call of the flee test in this phase.
+4. **Heal removed (68 s; book slot 0x18 set to 0, health 10 again).** Tick 13574: the dispatch with flag 1 and the flee test returning 0, the one call of the flee test in this phase; nothing else. D's health was 80 again at tick 15409, inside this phase; what restored it is not read.
+5. **Absent.** In both phases the flee body `L2.07155`, the spell arm `L2.07705` and its exits `L2.15329`, `L2.15373`, `L2.15375`, `L2.15376`, the walk arm's idle `L2.12566`, the planner `L2.03461`, the idle planner `L2.05941` and the cell cast `L2.07820` had 0 hits.
+6. **Control (25 s).** M[4][4] 0x12 to 0x13 (Player 4 hostile to itself) and health 10: the flee test returned 1 in 47 of 47 calls and the flee body ran each time; the arm ran 10 times, each through the Teleport exit `L2.15373` and the cell cast `L2.07820` at a cell away from D (33,92 to 61,135); the cast routine took id 0x17 with cost 60 seven times. D stood at 53,125 in the next scan. The planner's target was D itself in 45 of 47 calls and the druid at 46,99 in 2; M[4][4] was written to make Player 4 hostile to itself; no living enemy of another owner was in range.
+7. **Test.** The flee test returns 1 only when the health word `+0x94` is at most `+0x44` and the list from `L2.06596`, of radius byte `[+0x1c0]+8` plus 5 around D's cell, is not empty after `L2.05839`(D, list, 0).
+
+So with only dead hostiles near, the flee test was called once in each dead-hostile phase (25 s and 68 s) and returned 0; 47 calls in the control; the cause of the few calls is not read. The flee body and its Teleport exit were not reached and no Teleport target was chosen. The Heal branch was observed once (Heal prepared on D at tick 12758 and the cast routine at 12759); "else stands" is read from 0 hits at every probe, not observed. With units made hostile by a write, the flee test returned 1 and the Teleport exit cast Teleport at an away cell.
+
+**Confidence.** High for the call sequence and counts in the three phases (two flee-test calls in the dead-hostile phases). Medium for: the setup writes (health 10, `+0x44` 50, the command slot with threshold 0x7fff, M[4][1], M[1][4] and M[4][4]); that the same holds for a druid brought to low health by the game's own `+0x44` (the value of `+0x44` in play is the Unknown of R2-ENGINE-2691); the object's byte `+9`, written 8 and read 24 at the restore; the radius 10 (R2-ENGINE-1440, 2690, 1439); the dead units, whose scan rows are not committed; the Teleport object made by memory writes (row address derived from row spacing, not read as a row; the control shows the cast routine took it as id 0x17 cost 60 and D moved 31 cells); one druid; that the dead units are absent from the filtered list (inferred from the test result with 8 dead hostile units within 10 cells; the filter and list builder are not read here); the control's hostiles were Player 4's own units.
+
+**Unknown.** A Teleport booked by the original (not by memory writes); a living hostile of another owner in range; why the flee test was called once in each dead-hostile phase; who restored D's health in phase b; whether the dead units are missing from the cell records or removed by the filter; RU.
+
+**Amends.** R2-ENGINE-1440: in EN, with health 10 at or below `+0x44` 50 (both written) and only dead hostile units within the list radius (10 cells if the byte is 5, Medium; scan rows not committed), the flee test returned 0 in two calls. R2-ENGINE-3424: the Teleport exit `L2.15373` is observed in EN after a passing flee test with units made hostile by a write (the planner's target was D itself in 45 of 47 calls) and a Teleport object made by writes in slot 0x17 (cost 60), followed by the cell cast at an away cell and the cast of id 0x17. R2-ENGINE-3429: the slot 0x17 of the control holds a Teleport object made by writes (id 0x17, cost 60), and the Teleport exit, not the idle exit, follows a passing flee test. R2-ENGINE-2691, R2-ENGINE-2690 and R2-ENGINE-3001: in EN, with eight corpses within 10 cells (Medium) and health 10 at or below `+0x44` 50, the flee test returned 0 in two calls, so the corpses were not in the list the test counts; the count-of-living branches of 2691 item 4 and 3424 item 2 were not reached.
+
+**Builds on.** R2-ENGINE-1440, R2-ENGINE-2690, R2-ENGINE-2691, R2-ENGINE-3001, R2-ENGINE-3009, R2-ENGINE-3424, R2-ENGINE-3429, R2-ENGINE-3430.
+
+**Evidence.** [EXP-2276](../experiments/EXP-2276-rom2-open-four/EXP-2276.md) F4; launch L2.
+## ROM2 scroll reads during a cast and a worn fire Effect across SAVE and LOAD (EXP-2276)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-3587 | ROM2 EN, Stone Missile scrolls (count set to 3 by a write) at a party member: a read before the first cast starts replaces it (first scroll left the bag); a read in a scroll cast's last wind-up tick is cast charged after release. | High / Medium | ● active | [EXP-2276](../experiments/EXP-2276-rom2-open-four/EXP-2276.md) |
+| R2-ENGINE-3588 | ROM2 EN: a helm whose Effect was set by writes to key 44 (5, 10) gives a warrior's blows kind 1 worn and after removal; sword to axe gives kind 0; SAVE and LOAD keep it; in five LOADs no worn item of the three heroes was re-applied. | High / Medium | ● active | [EXP-2276](../experiments/EXP-2276-rom2-open-four/EXP-2276.md) |
+
+### R2-ENGINE-3587
+
+EN `allods2.exe`, runs of the original (launches L5 and L6; `evidence/derived/f1-events.tsv`, `runs-l5-*.tsv`, `runs-l6-*.tsv`, `derefs.tsv`, `runs-roles.tsv`); listing `experiments/EXP-2254-rom2-menu-magic/evidence/native/pass26/26-unit-tick-en/code-L2.00263.txt` (unit tick, `L2.15717` to `L2.13573`).
+
+1. **Setup.** Mission "The Hermit" from a save the original wrote in this experiment (launch L4), loaded twice in L5 and once in L6. G is the mage hero Gildarius (mana 121) with a stack of Scrolls of Stone Missile (spell 0x10, cost 3) bought in the Druids' town; its count word `+0x42` was set to 3 by a memory write before each case (2 to 3 or 1 to 3; two scrolls were bought). The target was a party member, the warrior, 5 to 9 cells off (in L5's first load a peasant, whose attack failed the mission); both scrolls of one spell, one target. Probes: the scroll arm `L2.10808`, the take-out result `L2.15718`, the parked store `L2.13890`, the order setters `L2.04338` and `L2.04339` and the cast routine `L2.03854` (both on G); in L6 also the state-0xd case `L2.06346` (each tick of G in state 0xd or 0xe) and the substate-5 arm `L2.13731`.
+2. **Cast phases.** In state 0xd with substate `+0x58` = 0 the unit tick calls the cast routine `L2.03854` with spell `+0x64` (`L2.13574`; listing). In the five Stone Missile casts logged every tick (L6 attempts A, B and C) substate 5 followed for 8 ticks; on the next tick substate 7 followed (the release), then state 0 after 12 to 14 ticks. After the release `+0x64` and `+0x68` were 0 for the casts fed by a parked scroll; the book cast started at 11876 kept `+0x64` in substate 7 (tick 11885). Example: cast start 11832, substate 5 from 11833 to 11840, release at 11841.
+3. **A second read before the first cast starts.** L5, second load: read 1 at tick 7735 took one scroll, parked it at `+0x68` and set order 0xd at the warrior 9 cells off; G walked (order 13, state 1); read 2 at 7769 took a second scroll, parked it over the first and set the order again with its own spell; one cast started, at 7788, with read 2's spell. The stack's count read 1 afterwards (3 before); read 2's park overwrote read 1's pointer at `+0x68`. Mana 121 in every scan. L6 attempt A: reads 1 and 2 landed in one tick (9307); one cast, with read 2's spell, at 9320; the count read 1 at the next memory write.
+4. **A read in a running cast's substate 5.** L6 attempt C: read 1 at 11816, cast 1 start 11832, release 11841. Read 2 at 11843 (substate 7 of cast 1) parked scroll 2; cast 2 started at 11853 with `+0x68` = scroll 2 and mana stayed 121. Read 3 at 11861, at the last tick of substate 5 of cast 2 (substate 5 from 11854 to 11861), a cast fed by a parked scroll, took the stack item itself (count 1), parked it over scroll 2 and set the order with spell 3. At 11862 substate 7 followed with `+0x64` and `+0x68` both 0. Cast 3 started at 11876 with `+0x68` = 0, and mana fell from 121 to 118 at 11877 (cost 3), the only mana change of the three casts. This charge is one event; reads at earlier ticks of substate 5 and during a book cast were not run.
+5. **A read after a release.** L5, second load, case 2: reads at ticks 8632, 8664 and 8699, cast starts at 8648, 8680 and 8712 (16, 16 and 13 ticks after each read); release 1 before read 2 (tick 8664) is inferred from the L6 length of 9 ticks; release 2 before read 3 is shown by the scan at tick 8688 (state 13, `+0x64` and `+0x68` 0). Mana 121 at the scans 8688 and 8722 and in the L6 tick rows 11843 to 11854; scans 20 s apart cannot show a charge of 3. The stack fell from 3 to 0.
+
+So each read took one scroll out of the bag and none returned to the stack. A second read before the first cast starts replaced the waiting order: one cast, with the second spell; the first scroll left the bag and its pointer was overwritten; what became of the item is Medium. A read at the last tick of substate 5 of a cast fed by a parked scroll did not stop that cast; its release cleared `+0x68` and `+0x64`, and the read's spell then started with `+0x68` = 0 and was charged (one sequence). A read after a release started its own cast after the recovery, uncharged (in L5 case 2 the first release is inferred from the L6 length).
+
+**Confidence.** High for the tick sequences, takes, parks, cast starts, mana values and stack counts in these runs. Medium for: the effect on the target (a party member whose health stayed 191 of 191; that the cast routine dispatches the effects is the registry's reading of `L2.03854`, not observed here); one spell (Stone Missile, 8 ticks of substate 5); what became of the first scroll item (not traced; no bag walk committed); the count set to 3 by a memory write before each case (two scrolls were bought); the target a party member; both scrolls of one spell, one target; the charge after a read in substate 5 (one event).
+
+**Unknown.** Two reads inside one wind-up (read 2 in cast 1's substate 5 and read 3 before release 1, row 2a of R2-ENGINE-3569 as composed): a read through the interface took at least 0.55 s and substate 5 lasted 8 ticks, about 0.35 s. A read at an earlier tick of substate 5; a read during a book cast; a long-cast spell; a hostile target; RU.
+
+**Amends.** R2-ENGINE-3569: row 1 is observed in EN (one cast, with spell 2; the stack down by 2; mana unchanged; count set by a write); the mechanism of row 2a is observed for a read at the last tick of substate 5 of a scroll-fed cast: the running cast completed, its release removed the scroll that read parked, and that read's spell then started with `+0x68` = 0 and was charged its cost (one event); the sequence of row 2a (read 2 in the wind-up of cast 1, read 3 before release 1) was not run; L6 C was a read after release 1 and a read in cast 2's wind-up. R2-ENGINE-1261: the substate-5 arm `L2.13731` is observed in EN to clear `+0x64` and `+0x68` for a scroll-fed cast and to keep `+0x64` for a book cast. R2-ENGINE-2976: the client sends a scroll read during a running cast (substates 5 and 7 of state 0xd), and the read is parked and its order installed.
+
+**Builds on.** R2-ENGINE-903, R2-ENGINE-1261, R2-ENGINE-2255, R2-ENGINE-2313, R2-ENGINE-2976, R2-ENGINE-3569.
+
+**Evidence.** [EXP-2276](../experiments/EXP-2276-rom2-open-four/EXP-2276.md) F1; launches L4 (save), L5, L6.
+
+### R2-ENGINE-3588
+
+EN `allods2.exe`, runs of the original (launches L6 and L7; `evidence/derived/f2-states.tsv`, `f2-events.tsv`, `derefs.tsv`, `runs-l6-*.tsv`, `runs-l7-*.tsv`, `runs-roles.tsv`); listing `experiments/EXP-2193-rom2-combat-stats/evidence/generated/listings/en-unit-strike.txt` (blow `L2.05142`, amount at `L2.15193`).
+
+1. **Setup.** Mission "The Hermit" from the L4 save. In L7 the warrior (health 191) holds a sword at `+0x74` (no Effect; bytes `+0x69` to `+0x6b` 0) and wears a helm in slot 6 with one Effect (tag 15, bytes 1 and 0); worn items sit at unit `+0x208` + 4 times the slot (registry entry of `L2.14031`, observed). Memory writes: the helm Effect's tag 15 to 44 and its bytes `+0x40` 1 to 5 and `+0x41` 0 to 10. Probes: the blow `L2.05142` on the warrior (live `+0xb9` to `+0xbb`, slot `+0xf9` to `+0xfb`, held weapon, target), the amount at `L2.15193` (returned by the target's slot `+0x54`, before the subtraction), weapon equip `L2.05653`, weapon removal `L2.05322`, armour equip `L2.12674`, armour removal `L2.14031`, child start `L2.05655`, child end `L2.05658`, the Effect arm site of key 44 `L2.14003`. In L6, G's worn robe (slot 7) had one Effect (tag 10, bytes 3 and 0), set by memory writes to tag 44, bytes 5 and 10.
+2. **Applying.** Helm off: armour removal, child end, the Effect arm of key 44; slot and live 5, 10, 1. Helm on: armour equip, child start, the Effect arm of key 44; 5, 10, 1.
+3. **Blows.** S1, the sword, then the helm with its fire Effect: 11 blows on Player 6 units, live and slot kind 1 with 5 and 10, amounts 24 to 40. S2, the helm off: 6 blows, kind 1 with 5 and 10, amounts 0 to 50. S3, the sword replaced by an axe from the warrior's bag (it held no dagger): weapon removal of the sword with its child end, weapon equip of the axe with its child start; after the sword was taken off and the axe put on the slot read 0, 0, 0 (the removal and the equip are not separated); 46 blows of kind 0 with 0 and 0, amounts 0 to 16.
+4. **SAVE and LOAD.** After a SAVE and a LOAD of each state the warrior's slot and live bytes equalled those before (5, 10, 1; 5, 10, 1; 0, 0, 0), and the blows carried the same kind: S1 4 blows of kind 1 (amounts 33 to 42), S2 6 of kind 1 (27 to 45), S3 28 of kind 0 (0 to 19).
+5. **Re-application.** At each of 5 LOADs (L6 two, L7 three) the three heroes had no key-44 Effect arm, no equip and no child start; the armour equip was probed in L7 only. Each LOAD also ran a child start on one other unit (the armour equip too in L7) and four weapon equips through `L2.08558` on a second other unit, neither a hero, read by R2-ENGINE-2957 and 1803 as the template item arm or the sack stage C (Medium). L6: G's robe got tag 44 while worn (slot 0, 0, 0); after a SAVE and a LOAD the robe was worn with tag 44 and bytes 5 and 10, the slot stayed 0, 0, 0 and no Effect arm ran; taking the robe off then wrote 5, 10, 1, which a second SAVE and LOAD kept.
+
+So the blow's element was the modifier slot as last written. A helm Effect set by writes to key 44 wrote it at the helm's equip and again at its removal; after the sword was taken off and the axe put on the slot read 0, 0, 0 (the removal and the equip are not separated); SAVE and LOAD carried the slot as it was. In five LOADs (L6 two, L7 three) no key-44 Effect arm, equip or child start ran on the three heroes; the armour equip was probed in L7 only; each LOAD equipped items on two other units. The robe of item 5, carrying key 44 while worn, stayed unapplied through a SAVE and a LOAD.
+
+**Confidence.** High for the byte values, the call sequences and the LOAD observations in these runs. Medium for: the fire Effects were made by memory writes on items that had an Effect (helm, robe); an axe stands for the plain dagger (both have bytes `+0x69` to `+0x6b` 0; the dagger is G's Silver Dagger, read in the same launch); the amount includes the physical part; the two units equipped at each LOAD are not identified; the equips at each LOAD on two other units are read by R2-ENGINE-2957, 2955, 2155 and 1803 as the template item arm or the sack stage C (Medium).
+
+**Unknown.** An item whose fire Effect comes from the original's data; other Effect keys, shield and second hand at LOAD; a weapon with nonzero bytes `+0x69` to `+0x6b`; parameter 5 of the weapons; RU.
+
+**Amends.** R2-ENGINE-3571 and R2-ENGINE-2975: in EN, for the three heroes in five LOADs and for key 44 set by writes, no re-application; blows carried kind 1 with the Effect's bytes with the helm on and after its removal, and kind 0 after sword to axe; the key-44 arm ran at the helm's equip and at its removal and wrote the same values. The Unknown stays for other Effect keys, shield and second hand, and for the items equipped at LOAD on other units (R2-ENGINE-2957, 1803).
+
+**Builds on.** R2-ENGINE-1803, R2-ENGINE-2155, R2-ENGINE-2955, R2-ENGINE-2957, R2-ENGINE-2975, R2-ENGINE-3571.
+
+**Evidence.** [EXP-2276](../experiments/EXP-2276-rom2-open-four/EXP-2276.md) F2; launches L6, L7.

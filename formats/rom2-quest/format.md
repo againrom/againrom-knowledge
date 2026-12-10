@@ -665,3 +665,50 @@ Negative purse (R2-ENGINE-3573, R2-ENGINE-3574): EN, the purse adder has no boun
 hand gold drop (`jle`, `jle`) and the client buy response (`test`, `jge`) compare signed; at a purse of -100 a buy
 priced 10 is refused by the client and would be refused by the server, and the hand drop is refused. EN, the Undo plaque
 (page +0x150, Medium that it holds the purse) is drawn through `%d`.
+
+## Planner slots in combat and a low-health Teleport caster beside dead hostiles (additions)
+
+Planner slots in combat (R2-ENGINE-3585, amending R2-ENGINE-651, R2-ENGINE-1244, R2-ENGINE-1246, R2-ENGINE-1120 and
+R2-ENGINE-2695): EN, one computer druid whose Mind (100), slots 5 and 0x1b with thresholds 0x4000 and 0x2000 and
+relation bytes were set by memory writes, 4 or 5 cells from its target. Its top-level planner calls, all from the call
+site `L2.15708` (placed in the Group mode-18 arm by a registry entry, not read), came every 16 ticks; the druid's group
+programme and the planner's other callers were not observed. In each planner level both slots were drawn and the last
+slot drawn below its threshold went to the special cast and the preparer; no cast routine probe ran. With no pick, a
+Mind draw below 30 called the planner again on the same target and the outer level stored `+8` = 5 (byte `+8` was 8
+before the store in 24 of 28 outer levels, 5 in 4); what the druid did after `+8` = 5 is Unknown. A draw of 30 or more
+reached the book draw. The path to the store reads no distance to the target, so the same holds in melee reach (Medium;
+not run). Medium that a creature whose Mind and slots come from the game's data does the same.
+
+Teleport beside dead hostiles (R2-ENGINE-3586, amending R2-ENGINE-1440, R2-ENGINE-3424, R2-ENGINE-3429, R2-ENGINE-2690,
+R2-ENGINE-2691 and R2-ENGINE-3001): EN, a computer druid with a Teleport object made by writes in slot 0x17, health 10
+and `+0x44` 50 written, and, by a reading of two scans whose unit rows are not committed, only dead hostile units within
+the list radius (10 cells if the byte is 5, Medium). The flee test was called once in each dead-hostile phase and
+returned 0; the cause of the few calls is not read. The flee body and its Teleport exit were not reached. The druid
+cast Heal on itself once when Heal was booked; "otherwise stood" is read from 0 hits at every probe, not observed. So
+the corpses were not in the list the flee test counts. In a control with units made hostile by a write (the planner's
+target was the druid itself in 45 of 47 calls; no living enemy of another owner in range) the flee test returned 1 and
+the Teleport exit cast Teleport at a cell away from the druid. Medium for a druid at low health by the game's own
+`+0x44`.
+
+## Scroll reads during a cast and a worn fire Effect across SAVE and LOAD (additions)
+
+Scroll reads during a cast (R2-ENGINE-3587, amending R2-ENGINE-3569, R2-ENGINE-2976 and R2-ENGINE-1261): EN, a mage
+hero reading Scrolls of Stone Missile (a short cast) at a party member; the stack's count was set to 3 by a memory
+write before each case; one spell and one target. Each read took one scroll out of the bag; none returned to the
+stack. A cast starts in substate 0 of state 0xd, holds substate 5 for 8 ticks and is released on the next tick
+(substate 7); the release cleared `+0x64` and `+0x68` for a cast fed by a parked scroll and kept `+0x64` for a book
+cast. A second read before the first cast starts left one cast, with the second spell; the first scroll left the bag and
+its pointer was overwritten; what became of the item is Medium. A read at the last tick of substate 5 of a scroll-fed
+cast did not stop that cast; its release removed the scroll the read parked, and the read's spell then started with
+`+0x68` = 0 and was charged (one event). A read after a release started its own cast after the recovery, uncharged.
+Reads at earlier ticks of substate 5, during a book cast, two reads inside one wind-up, a long-cast spell and a hostile
+target were not run (Unknown).
+
+Worn fire Effect across SAVE and LOAD (R2-ENGINE-3588, amending R2-ENGINE-3571 and R2-ENGINE-2975): EN, a warrior with
+a plain sword and a helm whose Effect was set by writes to key 44 (bytes 5 and 10). The helm's equip and its removal
+each ran the key-44 arm and wrote the modifier slot 5, 10, 1; blows then carried kind 1 with 5 and 10, with the helm on
+and after it came off. After sword to axe (bytes 0) the slot read 0, 0, 0 and blows carried kind 0; the removal and the
+equip are not separated. After a SAVE and a LOAD of each state the slot and the blows were unchanged. In five LOADs no
+key-44 Effect arm, equip or child start ran on the three heroes (the armour equip was probed at three of them only);
+each LOAD equipped items on two other units. A worn robe whose Effect had been set to key 44 while worn stayed
+unapplied through a SAVE and a LOAD. Other Effect keys, shield and second hand stay Unknown.
