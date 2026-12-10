@@ -6277,6 +6277,62 @@ see, and the encoder's output is the `0x9b` message of `R0131`. `MAGIC-573`: its
 answered as above (Medium). **Extends.** `TERR-PASS-053`, `SAV-BLOCK-011`, `SAV-1150`, `TERR-RLEBIT-168`,
 `TERR-TILE-044`, `ANIM-103`, `SAV-948`, `PARTY-GATE-013`, `MAGIC-489`.
 
+## Order-block spell slots: writer census (EXP-0692)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-633 | Of 870 non-esp .text stores at displacement 0x75..0x8f only R0184's two chase to an actor+0x158 base; R0286 builds the block zeroed at 4 sites (construction, carry import, join walk, repair) and LOAD copies it (Medium: other writers). | High / Medium | ● active | [EXP-0692](../experiments/EXP-0692-rom1-mage-outpost/) |
+
+### MAGIC-633
+
+Passes `evidence/n3` (`dispstores.tsv`), `n4` (`regdefs.tsv`), `n5` (`chase.tsv`), `n6`, `n7` (window
+`w L21158-multi`, `chase.tsv`); inputs `evidence/derived/d1-regdefs-input.tsv`, `d3-chase-input.tsv`; counts in
+`d2-counts.tsv` and `d4-counts.tsv`. The chase (`probe.py --chase`) follows the base register backward in address
+order from the store to the nearest call target, through register copies and `ebp`-negative locals, and does not
+follow branches.
+
+- Store census. `.text` holds 1058 stores (the 28 mnemonics of `probe.py` `STORE_MN`) with a base register and a
+  displacement in `0x75..0x8f`; 188 use `esp` and were not chased. Of the other 870 the chase ends at a load from `+0x158` for 2, from `+0x154` for 100 and from another displacement
+  for 66; at the routine entry for 443 (in 159 routines, none in `L15031..L09292`); at an argument for 24, an
+  `esp` slot for 51, a global for 10, a local stored from a non-register for 44, an unwritten local for 37, a `pop`
+  for 36, another form for 54; 3 are not decodable.
+- The two `+0x158` rows are the class setup `R0184`: `L12607` stores the spell id at `[base+4i+0x78]` with the
+  base loaded at `L21159`, and `L12609` the threshold at `[base+4i+0x84]` with the base loaded at `L21160`
+  (`UNIT-SPELL-007`).
+- In `L15031..L09292` five rows end elsewhere than `+0x154`: `L01770`, `L01771` (an `esp` slot, in
+  `R0262`), `L21161`, `L12430` (a load from `+0x30`) and `L01769` (`TRIG-ACTIONWRITE-135`'s payload store,
+  whose payload is called through its own virtual slot `+0x38`; the order block's `+0x00` is zeroed by `R0286`).
+- Block re-creation (the same four sites as `AI-449`). `R0286` has 4 rel32 sites and no dword: `L14228` (the carry importer,
+  `PARTY-LOSS-006`), `L14159` (the join walk, `MOVE-122`), `L14229` (the actor constructor `R0185`) and
+  `L14230` (in `R0825`, the repair of `HERO-DEFEAT-136`). `.text` holds 29 stores at displacement `0x158`, 5 on
+  `esp`; of the 24 others, `L21162`, `L14160`, `L16780` and `L14131` store the new block after those calls,
+  and `L14309` in the teardown `R1136` stores 0. The other 19 lie in 15 further routines whose bases chase to
+  their entry, a local, a global or an `esp` slot; they are not read here.
+- Order at construction. In window `w L21158-multi` (aligned from `L21163`; the bytes before decode misaligned)
+  `L16780` stores the new block into `this+0x158`; the branches up to `L00493` go forward only (`L21164`,
+  `L21165`, `L17388`), and `L00493` calls `R0184` when `L04697` of the class name is positive.
+- Events. The class setup runs at each actor construction through `R0185` with a non-empty class name
+  (`UNIT-168`, `AI-844`): the `.alm` spawner, the Outpost build's `R0501` site `L09223` and the other spawners
+  `UNIT-168` lists. LOAD copies the `0x94`-byte block raw (`SAV-1066`). The carry importer, the join walk and the
+  repair replace the block with a zeroed one.
+
+**Confidence.** High for the census counts, the two `+0x158` rows, the four `R0286` sites and the window. Medium
+for "no other writer": a store through an index register with no displacement, a block copy other than `SAV-1066`'s, a
+store by a mnemonic outside the list (x87 stores, `rcl`, `rcr`, `bts`, `btr`, `btc`, `shld`, `shrd`, other `setcc`), a
+base passed in from a caller (443 entry rows outside the AI module), the 325 chased rows that end without a base
+identity, the 19 stores at displacement `0x158` in 15 routines not read here, and a path the linear chase does not
+follow are not excluded.
+
+**Unknown.** Run that settles the writer set: `rom.exe` EN, write watchpoints on the six dwords
+`[actor+0x158]+0x78..+0x8c` of an actor of a class with `Spell 1 > 0` from its spawn through an engagement to its
+victim's death, then through a SAV STORE and LOAD, recording each writing instruction.
+
+**Amends.** `AI-341`: its store census over the AI module is extended to all of `.text` with a base chase; two rows,
+both in `R0184`, chase to an `actor+0x158` base. Its sentence "No writer other than `R0184`'s spawn setup and
+`Order::Serialize`'s raw LOAD copy was found" is incomplete: the carry importer, the join walk and the repair each
+replace the block with a zeroed one through `R0286` (the four sites are also read in `AI-449`). "No other writer"
+stays Medium for the forms above.
+
 ## EXP-0680 Q8 claims
 
 Evidence is a static read of the EN `rom.exe` (the RU image has the same SHA-256, `evidence/images.tsv`) in the windows of EXP-0680 passes N11 and N20 (`evidence/n11`, `evidence/n20`), with published bodies cited at their grades.

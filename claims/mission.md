@@ -2137,6 +2137,107 @@ Listings: `experiments/EXP-0683-rom1-sav-sim/evidence/n10` (`w01`..`w06`, `calle
 
 **Amends.** `HERO-189` (its Unknown on the interval: this claim places the command, the actor walk, the flush and the dequeue in order for the local path). **Extends.** `ANIM-113`, `ANIM-121`, `SESS-TICK-006`.
 
+## A computer group's Outpost: build at map load and the members' return (EXP-0692)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-112 | With [L00285]+0x0c nonzero, map load gives each nonempty group of each Player with +0x28 nonzero one Outpost at the truncated mean member cell: one entry per member (class byte, kind, 1, larger extent), countdown 120. | High / Medium | ● active | [EXP-0692](../experiments/EXP-0692-rom1-mage-outpost/) |
+| MISSION-113 | A computer group's Outpost rebuilds it at the 121st phase-12 step after its last member's teardown: one new actor per entry, seated by R1145 around the Outpost cell at radius = the entry's low byte; a failed seat drops it. | High / Medium | ● active | [EXP-0692](../experiments/EXP-0692-rom1-mage-outpost/) |
+
+### MISSION-112
+
+Committed listings: `EXP-0670` `n1/listings/w-R1603-multi.txt`, `w-R0431-multi.txt`, `n7/listings/w-L17038.txt`;
+`EXP-0668` `n7/listings/w-L21166-multi.txt`, `n8/listings/w-L19039-multi.txt`; `EXP-0633` `out/listings/functions.txt` (`L17269`).
+No window of this experiment.
+
+- Gate and moment. The map loader `R0128` calls `R1603` at `L19032..L17598`, after the `.alm` spawner call
+  `L00958`, only when `[L00285]+0x0c` is nonzero (`MISSION-099`, `SAV-1429`, `AI-LOAD-099`).
+- Players. `R1603` walks the Players at `L00380` and, for each Player whose `+0x28` is nonzero, calls `R0431`
+  for every group of its `+0x24` list. `+0x28` nonzero is read as computer control, Medium (`AI-633`, `AI-678`; the `.alm` type-5
+  `+0x04` word, `ALM-PLAYER-069`); the builder tests no other Player field.
+- Geometry. `R0431` skips a group whose member count (`R0197`, `L21167`) is 0. Over the members it sums, and
+  takes the least and greatest of, the cell x (`R0299`) and y (`R0300`) of `member+0x10`; it divides each sum by
+  the member count with `idiv` (`L21168`, `L21169`; truncation toward zero). The spread is the x extent when it is
+  greater than the y extent, else the y extent (`L21170..L21171`). It sets a Position from the low bytes of the two
+  means (`R0289`, `L18406`) and clamps it (`R0290`, `L21172`; 8..size-9, `SESSION-124`).
+- Outpost. It builds a `0xac` Outpost through `L14269` (`L14467`), stores `+0x14` = the group's `+0x44` (its Player,
+  `AI-449`) and `+0x80` = the group's key `+0x1c` (`L18983`, `L19067`) and copies `+0x84` into `+0x88`
+  (`L05118`).
+- Entries. For each member it calls `L17038` with the member's class byte `+0xc`, the member's virtual `+0x30` result
+  (no argument pushed), 1 and the spread (`L21173..L19071`). `L17038` passes the count of the `+0x6c` array as
+  the index to `L17269`, so every member appends its own entry; `L17269` stores the words `+0` class, `+2` kind,
+  `+4` count, `+6` radius and sets `+0x84` and `+0x88` to `0x78` (120).
+- A second route builds Outposts for opcode-`0x10003` nodes in the LOAD binder (`SAV-1373`, `SAV-1430`); it is not
+  part of this claim.
+
+**Confidence.** High for every step above: each is an instruction in a committed listing. Medium for the gate's game
+meaning: `[L00285]+0x0c` nonzero is the hosted-session condition the join walk also tests (`PARTY-056`); no other
+reader of it was classified here. Medium that `+0x28` nonzero means computer control (`AI-377`, `AI-678`, `MAGIC-430`;
+`UNIT-OWNER-009` is partly retracted) and that `R0197` returns a member count (`SAV-1410`, `SAV-1337`).
+
+**Extends.** `SAV-1388`, `MISSION-099`, `SAV-1429`: the build's geometry and entries.
+
+**Unknown.** Run that settles the gate's meaning: `rom.exe` EN, one multiplayer map hosted and one campaign map loaded,
+breakpoint on `R1603`, recording whether it runs and `[L00285]+0x0c` at that moment.
+
+### MISSION-113
+
+Committed listings: `EXP-0668` `n12/listings/w-L12568.txt`, `n12/listings/w-R0432.txt`; `EXP-0684`
+`n18/listings/w R1145.txt`; `EXP-0490` `bodies/player-remove-unit-R2059.txt`. No window of this experiment.
+
+- Emptying. The teardown takes the actor out of its group in the sub-tick it fires (`TRIG-REAP-017`). The detach
+  `R2059` removes an empty group from `Player+0x24` only when the owner's `+0x28` is 0 (`PARTY-042`), so a computer
+  group stays, with its key `+0x1c`.
+- Counting routine. In each `R0147` call whose old sub-tick counter `& 0xf` is 12, `R0860` runs, then `L18977`
+  walks the Outposts and calls slot `+0x14`, `L12568`, before `R0193` runs the actors' sub-tick slot `+0x18`, where
+  a teardown happens (`SAV-1409`, `SAV-1427`). `L12568` finds the group record whose key equals `+0x80`; a positive
+  member count returns with `+0x88` untouched; with count 0 it decrements `+0x88` and returns when the old value was
+  positive; otherwise it calls `R0432` and stores `+0x84` into `+0x88` (`SAV-1410`, `SAV-1427`).
+- Delay. `+0x88` is 120 while the group has members (`MISSION-112`; a build reloads it from `+0x84`, 120). The first
+  phase-12 step after the last teardown is the first empty step; steps 1..120 count 120 down to 1 and step 121 (old
+  value 0) builds. Phase 12 comes once per full tick, so the members return 120 full ticks after the first empty step.
+- Build `R0432`. For each entry, kind 0 builds a `0x198` Unit through `R0501` from the name of class record
+  `+0` of table `L02114` (`L21174..L09223`); a nonzero kind builds a `0x1e8` actor through `R0497` from table
+  `L02111`. An actor whose `+0xe` is 0 is deleted (`L21175..L21176`). It is seated by `R1145` with the Outpost
+  Position's x and y and the low byte of the entry's radius (`L21177..L21178`); a failed seat deletes it and goes to
+  the next entry (`L21179`, `L21180`). A seated actor is registered (`R0411`), gets `+0x14` = the Outpost's
+  Player, joins the Player's flat list (`R0032`) and the group record (`R0152`), then `R0811` runs. After the
+  entries `R0125` runs and the instant `+0x8c` when not negative (`MISSION-099`).
+- Who returns. Every entry, so every member present at map load, comes back at the same step as a new actor of its
+  class (its slots are written at construction, `MAGIC-633`); a member that joined later has no entry.
+- Cell rule `R1145`. With `r` the radius low byte: `T = r*r/2 + 1` (`L21181..L21182`), `h = r/2`
+  (`L21183`). It first sets the actor's Position to the Outpost cell (`L14136`). Random phase, `T + 1` tries
+  (`jle` at `L06650`): `y' = y - h + R0861(r)`, then `x' = x - h + R0861(r)` (`R0861(n)` gives 0..n and
+  draws nothing for 0, `MAGIC-284`), clamped by `R0290` and tested by `R1287` (the whole footprint in the dynamic
+  and static planes, `MISSION-109`). Raster phase only when `r > 0` (`L14139`): x from `x - h` to `x + h` outer,
+  y from `y - h` to `y + h` inner, each clamped and tested. The first free cell is occupied (`R0050`, `L06653`);
+  otherwise it returns 0.
+- Taken cell. With `r = 0` (a one-member group, or a spread whose low byte is 0) the Outpost cell is tested twice and a
+  taken cell drops the member, as does a zero return of the occupy. With `r > 0` the search ends without a cell when
+  the `T + 1` random cells and every raster cell are refused; `R1145` also returns the occupy `R0050`'s result
+  (`L06653`), which `MISSION-109` and `MOVE-121` read as 0 on a taken cell-record slot, and a zero return drops the
+  member the same way (the build deletes the actor on a zero return, `L21179`). A dropped member is retried only at the next build: when no member was seated the
+  group stays empty and the next build is the 121st step after; when some were seated, after the group empties again.
+- A ground body left at health exactly 0 is never torn down (`HERO-ZERO-070`; a flier, `movementType` above 1, is set
+  to -1000 at its countdown's end and is torn down; the card is bounded by block copies and continuous health
+  effects), so a group whose members include one never empties and nothing returns.
+
+**Confidence.** High for `L12568`, `R0432`, `R1145` and the step order: each is an instruction in a committed
+listing or a cited High claim. Medium for the composition: that the walked container holds the Outposts is Medium in
+`SAV-1427`, and stores to `+0x88` outside the read zones are unclassified (`SAV-1431`); `TRIG-ACTIONWRITE-135`'s action
+31 stores `+0x88` of a payload whose `+0x80` matches a parameter, a shape that fits an Outpost, with its payload class
+Unknown. Medium that `+0x28` nonzero means computer control (`AI-377`, `AI-678`, `MAGIC-430`; `UNIT-OWNER-009` is
+partly retracted) and that `R0197` returns a member count (`SAV-1410`, `SAV-1337`), which the "computer group" of the
+headline rests on.
+
+**Unknown.** Whether script action 31 resets an Outpost's countdown. Run that settles the timing: `rom.exe` EN, a hosted
+multiplayer map with a computer Player's monster group, all members killed at one tick; record the sub-tick counter at
+the last teardown and at the members' reappearance and compare with 121 phase-12 steps; repeat with a unit standing on
+the Outpost cell of a one-member group and confirm the member stays away.
+
+**Extends.** `SAV-1388`, `SAV-1410`, `MISSION-SEAT-012` (the seat rule), `MOVE-121` (the occupy result): the delay in phase-12 steps from the last teardown, who returns, and the seat rule
+and its failure.
+
 ## The footprint test of the occupy and the claim routines' call sites (EXP-0683)
 
 | ID | Claim | Confidence | Status | Evidence |

@@ -3488,7 +3488,7 @@ UNIT-SPELL-007 identifies the same writer, offsets and `x 0x147` scale for class
 
 The loop's own instructions are not among the 203. Disambiguating the 203 by base-register provenance (full-body reads in `evidence/functions.txt` plus a targeted `EnumRefs re:` context sweep) classifies the hits by structure; the two R0169 classifications are partially retracted below. 64 are ESP-relative stack slots in functions unconnected to `ord`/`actor`/`mover` (`R0076` 2, `R0396` 6, `R0397` 20, `R0398` 7, `R0399` 21, `R0400` 8). 109 load their base from the actor's mover pointer across 28 functions (the four read whole above plus the 24 listed below): 108 of those hits carry a direct `[actor+0x154]` load, and one, inside `R0022`, reaches the same pointer through a register copy (`actor+0x154`, `UNIT-CTOR-004`).
 
-The mover's `mover+0x7c`/`mover+0x80` fields share the order block's numeric offsets. Full-body reads of `R0309`, `R0301` and `R0154`, plus `AI-340`'s/`AI-332`'s complete read of `R0022`, each show `[actor+0x154]` loaded or copied into a register shortly before the `+0x7c`/`+0x80` access, an idiom repeated across 24 further order-dispatch siblings (`R0085`, `R0088`, `R0308`, `R0172`, `R0173`, `R0007`, `R0010`, `R0044`, `R0401`, `R0013`, `R0402`, `R0011`, `R0012`, `R0158`, `R0006`, `R0125`, `R0060`, `R0103`, `R0190`, `R0176`, `R0200`, `R0171`, `R0063`, `R0207`, the family `TRIG-GRPARM-047` names through its `R0309`/`R0007` reads, which do not mention `ord+0x7c`/`+0x80` because both offsets belong to the mover there, not the order block); `actor+0x88` (Mind, word, excluded by `MAGIC-MIND-010`'s dword-only filter, identical instructions at `L01766`/`L01767`/`L01768`; the former inclusion of `L01769` here is retracted by `TRIG-ACTIONWRITE-135`); `actor+0x8c` (Speed, byte, `UNIT-COMBAT-006`, `R0108`/`R0157`); a `0x24`-byte container `UNIT-CTOR-004` allocates at `actor+0x7c` (`R0262`, 7 hits, whose two stores at `L01770`/`L01771` install a fresh object of that type built by `R0403`, or null; plus `R0404`, `R0405` and `R0406`, 1 hit each); two R0169 accesses through global `[L00285]`, formerly classified as the UNIT-PANEL-010 pre-create control and actor Mind; both typed classifications are partially retracted (TRIG-ACTIONWRITE-135); the order block itself, reached through that same global rather than directly through `actor` (`R0170`, 7 hits, `SAV-ACTORINPUT-547`'s post-read key repair, each hit forming `base+0x88` from the global at `L00285`, an `ord+0x88` access cached behind a global pointer, not a UI subsystem); a `+0x7c` field on an unrelated class's `this+0x30`/`this+0x3c` sub-objects (`R0407`, a destructor-shaped routine with no `actor`, `mover` or `ord` pointer in its body, 3 hits); and one generic boolean accessor with no order-block reference (`R0408`, 1 hit).
+The mover's `mover+0x7c`/`mover+0x80` fields share the order block's numeric offsets. Full-body reads of `R0309`, `R0301` and `R0154`, plus `AI-340`'s/`AI-332`'s complete read of `R0022`, each show `[actor+0x154]` loaded or copied into a register shortly before the `+0x7c`/`+0x80` access, an idiom repeated across 24 further order-dispatch siblings (`R0085`, `R0088`, `R0308`, `R0172`, `R0173`, `R0007`, `R0010`, `R0044`, `R0401`, `R0013`, `R0402`, `R0011`, `R0012`, `R0158`, `R0006`, `R0125`, `R0060`, `R0103`, `R0190`, `R0176`, `R0200`, `R0171`, `R0063`, `R0207`, the family `TRIG-GRPARM-047` names through its `R0309`/`R0007` reads, which do not mention `ord+0x7c`/`+0x80` because both offsets belong to the mover there, not the order block); `actor+0x88` (Mind, word, excluded by `MAGIC-MIND-010`'s dword-only filter, identical instructions at `L01766`/`L01767`/`L01768`; `L01769` is retracted here, `TRIG-ACTIONWRITE-135`); `actor+0x8c` (Speed, byte, `UNIT-COMBAT-006`, `R0108`/`R0157`); a `0x24`-byte container `UNIT-CTOR-004` allocates at `actor+0x7c` (`R0262`, 7 hits, whose two stores at `L01770`/`L01771` install a fresh object of that type built by `R0403`, or null; plus `R0404`, `R0405` and `R0406`, 1 hit each); two R0169 accesses through global `[L00285]`, formerly classified as the UNIT-PANEL-010 pre-create control and actor Mind; both typed classifications are partially retracted (TRIG-ACTIONWRITE-135); the order block itself, reached through that same global rather than directly through `actor` (`R0170`, 7 hits, `SAV-ACTORINPUT-547`'s post-read key repair, each hit forming `base+0x88` from the global at `L00285`, an `ord+0x88` access cached behind a global pointer, not a UI subsystem); a `+0x7c` field on an unrelated class's `this+0x30`/`this+0x3c` sub-objects (`R0407`, a destructor-shaped routine with no `actor`, `mover` or `ord` pointer in its body, 3 hits); and one generic boolean accessor with no order-block reference (`R0408`, 1 hit).
 
 The writer `R0184` is partly visible to the same sweep, 1 hit each at `disp:78`/`disp:84` (base plus `4 x index` plus `0x78` or `0x84`, a literal-base-plus-index loop), so the field is census-visible on the write side and census-invisible on the read side. Class reachability: `R0184`'s `actor+0x4c` bit-setting instructions are an OR with `0x2` (`L01772`, all 12 spellbook classes, `Spell 1 > 0`) and, later in the same function, exactly one further OR with `0x6` (`L01773`, gated on `actor+0x0e ∈ {0x47,0x48}`, Dragon and Daemon only), which confirms `UNIT-SPELL-007`'s citation at the instruction level. For an actor without the mage bit, this loop is unconditional inside `R0009`; a mage-bit actor with reach `< 2` and owner `+0x28 == 0` skips it instead, and owner `+0x28 == 0` by itself blocks only `R0393` (`L01774`).
 
@@ -3496,9 +3496,9 @@ Only Dragon and Daemon carry the mage bit that can reach `MAGIC-AI-012`'s Mind-g
 
 This narrows `AI-THREAT-044`'s open item 17 ("what fills the threat cache") to a bounded negative: within this census, nothing *refills* a slot after `R0184`'s spawn-time write other than a SAV load rewriting the whole block; a level change or script reaching a slot through a pointer indirection or another register-computed access is not excluded, only unseen by every literal-displacement instruction this instrument reads
 
-**Confidence.** High for the whole-body loop, independent per-slot draw (S2), spell-id use by R0209, and computed-offset blind spot. High for the census counts. The original disambiguation grade is narrowed: the two R0169 field identities are Unknown. Other classifications retain their prior grade and method: four of the 28 mover-family functions were read whole; the rest matched the two-instruction idiom. Medium for no writer beyond spawn setup and Order::Serialize LOAD, bounded to the literal/narrow-displacement sweep and its base-register classification; the two now-untyped accesses cannot support that negative.
+**Confidence.** High for the whole-body loop, independent per-slot draw (S2), spell-id use by R0209, and computed-offset blind spot. High for the census counts. The two R0169 field identities are Unknown. Other classifications retain their prior grade and method: four of the 28 mover-family functions were read whole; the rest matched the two-instruction idiom. Medium for no writer beyond spawn setup and Order::Serialize LOAD, bounded to the literal/narrow-displacement sweep and its base-register classification; the two now-untyped accesses cannot support that negative.
 
-**Amended.** `AI-844`: `R0184`, named here as the writer of the class spellbook slots, also stores `actor+0x3c` from a type-table lookup (Medium). The R0169 pre-create-control and actor-Mind classifications are partially retracted. TRIG-ACTIONWRITE-135's whole-body read shows a dword store at L01769, payload +0x88, gated by virtual +0x38 and dword +0x80. The payload class and both field identities remain Unknown. The other sites and spellbook reader retain their prior evidence; these two accesses no longer support the typed no-writer inference.
+**Amended.** `AI-844`: `R0184`, named here as the writer of the class spellbook slots, also stores `actor+0x3c` from a type-table lookup (Medium). The R0169 pre-create-control and actor-Mind classifications are partially retracted. TRIG-ACTIONWRITE-135's whole-body read shows a dword store at L01769, payload +0x88, gated by virtual +0x38 and dword +0x80. The payload class and both field identities remain Unknown. The other sites and spellbook reader retain their prior evidence; these two accesses no longer support the typed no-writer inference. `MAGIC-633` adds three block re-creations; "No writer other than ..." is incomplete.
 
 
 ## Open, written out
@@ -13061,6 +13061,107 @@ then casts Darkness centred on itself, with saves before the cast, at the cast a
 and at `L03044` (through the two callers `L00007` and `L03045` of `R0002`; the rider's meaning of that actor is
 `ANIM-111`'s, not read); it stays Medium for `L03043`. Calls through a register or a computed table are not
 enumerated (no dword in the image equals an entry). Its Medium for later stages stands.
+
+## Slot draw and `R0393` reach for a mage-bit melee actor (EXP-0692)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1267 | Over rel32 sites and image dwords, every path to the slot draw R0009 and to R0393 rises to the AI pass R0076 or stops at an owner with no site or dword, so both run only on AI-pass ticks (Medium: indirect calls). | High / Medium | ● active | [EXP-0692](../experiments/EXP-0692-rom1-mage-outpost/) |
+| AI-1268 | A computer actor with the mage bit, reach below 2 and filled slots (no known build makes one) draws its slots at each R0009 call of an AI pass; under order 0 it stops at the pass that reads the victim dead; a miss runs R0393. | Medium | ● active | [EXP-0692](../experiments/EXP-0692-rom1-mage-outpost/) |
+
+### AI-1267
+
+**Extends.** `AI-764`, `AI-907`, `AI-886`, `AI-517`, `AI-376`: the same 14 rel32 sites of `R0009`, now closed upward to `R0076`. **Amends.** `AI-764`: it places `L06090` and `L06089` in `R0441` and `L01991` in `R2211`; here the first two lie in `R0008` or `R0441` (start not shown) and the third in `R0155` or at `R2211`. `AI-610`: its Unknown "the sources of the `R0441` and `R0023` gap callers" is narrowed: no rel32 site and no image dword equals `R0441`, and the second call of `R0023` (`L18964`) lies in the uncalled `L01798`. `AI-683` records the dispatcher at sub-ticks congruent to 6 modulo 16 in one run of the original; this card is a census, not a run. Older cards `AI-904` and `AI-683` are read for the AI pass gate and that run.
+
+Passes `evidence/n1`, `n2`, `n3` (window `w L21141-multi`), `n4`, `n8` and `n9`; counts in
+`evidence/derived/d2-counts.tsv` and `d4-counts.tsv`. Decode input: the EN `rom.exe`, the same file as the RU one
+(`d2-counts.tsv`, `rom_exe_ru_equals_en` 1).
+
+- Sites. A linear decode of `.text` (554587 instructions) finds 14 rel32 call sites of `R0009` and one of
+  `R0393`, `L05133` inside `R0009`. The site `L01992` of `R0009` lies inside `R0393` (the nested
+  re-entry of `AI-1094`).
+- Upward closure. Every other site lies in a link of the chain or in a routine with no rel32 site and no image dword
+  equal to its entry:
+  - `L01988` and `L01989` lie in `R0008`, with the calls of `R0137` (`L14869`), `R0138` (`L01052`),
+    `R0139` (`L01071`), `R0159` (`L21142`) and `R0146` (`L14684`). `L06090` and `L06089` lie in
+    `R0008` or in `R0441`; the last return before `R0441` is at `L21143`, so that boundary is not shown.
+  - `R0137` (sites `L00333`, `L00586`) is called at 7 sites: `L14869`; `L00345`, `L14870` (`R0159`);
+    `L21144`, `L21145`, `L21146` (`R0146`); `L21147` (`R0175`).
+  - `R0306` (sites `L02072`, `L02073`) is called at 3 sites: `L01062` (`R0138`), `L01145` (`R0305`,
+    called at `L01146` in `R0138`) and `L14903` (`L14677`).
+  - The group walker `R0023` holds `L00842`, the call of `R0008` (`L00284`) and the arm calls `L16849`
+    (`R0024`), `L18360` (`R0025`), `L01709` (`R0026`) and `L18361` (`R0155`). `L00336`, `L01990`
+    and `L01708` lie in `R0024`, `R0025` and `R0026`; `R0026` is also called at `L00481` in
+    `R0155`; `L01991` lies in `R0155` or in a routine at `R2211`.
+  - `R0008` is also called at `L14643` (`R0148`), `L14644` (`L14669`), `L14645` (`L14670`) and
+    `L14646` (`L14671`).
+  - `R0023` is called at `L00282` in `R0076` and at `L18964` in `L01798`. In window `w L21141-multi`
+    `R0076` returns with `ret 4` at `L21148`; `L01798` walks the list at `[arg+0x24]+4` and, when `this+0xb388`
+    is nonzero or byte `+0x45` of the element's `+0x3c` object is set, calls `R0023` with the element.
+  - The starts `R0148`, `L14677`, `R0175`, `R2211`, `L14669`, `L14670`, `L14671` and `L01798` are
+    inferred, not read: each follows a return within 16 bytes (`n9/rets.tsv`) and is the lowest address the
+    nearest-call-target census does not place in a called routine; no prologue or padding was read. No rel32 site and
+    no image dword equal any of them or `R0441` (`d2-counts.tsv`, `d4-counts.tsv`). The returns found before the
+    starts, all except `R0441`: `L21149`, `L18402`, `L21150`, `L21151`, `L21152`, `L21153`, `L21154`,
+    `L21148` (`n9/rets.tsv`). The nearer call targets that pass N2 names below some sites are separate reached
+    routines: `L21155` (called at `L21156`), `R0250` (`L13335`, `L14174`), `R0402` (`L18840`).
+  - `R0076` is called at `L00163` in the thread loop `R0075` and at `L00279` in `R0147`.
+- So every rel32 path to `R0009` or `R0393` passes through `R0076`. With `AI-385` (once per 16 ticks on each
+  route: `R0147` when the pre-increment counter `& 0xf` equals 6, `R0075` once before each block of 16 ticks) and
+  `AI-639` (every found in-play caller is the counter route), the slot draw and `R0393` run only on AI-pass ticks.
+
+**Confidence.** High for the rel32 and dword census over the decoded population and for the window. Medium for "only
+on AI-pass ticks": calls through a register or a table built at run time are not enumerated, the sweep resynchronises
+by one byte, and the start of `R0441` is not shown (its two sites lie in `R0008` or in an unreached routine
+either way); the nine owner starts are inferred from returns and call targets.
+
+**Unknown.** The indirect-call residue. Run that settles it: `rom.exe` EN, execution breakpoints on `R0009` and
+`R0393` over a mission with a computer group in combat for at least 64 ticks, logging the sub-tick counter and the
+return chain at each hit; every hit should descend from `R0023` on a tick whose pre-increment counter `& 0xf` is 6.
+
+### AI-1268
+
+**Extends.** `AI-1094`, `AI-341`, `AI-377`, `MAGIC-430`, `MAGIC-568`.
+
+Composition of `AI-1267`, `MAGIC-633` and older claims; the selector lines are re-read in the committed `EXP-0680`
+listing `w-R0009.txt` (`L21157..L05133`).
+
+- Gate. `R0009` diverts to `R0022` only when the mage bit (`actor+0x4c & 4`), reach below 2 (`actor+0x12c`) and
+  `[actor+0x14]+0x28 == 0` hold (`L01996..L01737`, `AI-377`). For a computer owner (`+0x28` nonzero) the gate falls
+  through.
+- Draw. For `i = 0..2` the loop reads `[actor+0x158]+0x78+4i`; for a nonzero id it calls `rand()` (`R0179`) and keeps
+  the id when the draw is below `[actor+0x158]+0x84+4i`; a later hit replaces an earlier one (`L01761..L00611`,
+  `AI-341`). A kept id calls `R0209` with the actor, the target and the id at `L01739` and returns. With no hit
+  the selector goes on to `R0393` at `L05133` for a mage-bit actor whose owner `+0x28` is nonzero (`AI-341`,
+  `MAGIC-568`, `MAGIC-430`); the re-entry is nested (`AI-1094`).
+- Ticks. The draw runs at each call of `R0009`, and those calls come only from AI passes (`AI-1267`): once per 16
+  ticks per route (`AI-385`). On a pass, `R0076` calls `R0023` for a group when `this+0xb388` is nonzero or its
+  AI byte `+0x45` is set (`AI-904`); group arms 1, 2, 3 and 5 call `R0009` for a member with an `ord+0x20` target (`AI-908`,
+  `AI-910`), order 0 reaches it from `R0008` at `L01988`; the arm re-issues the engagement every AI pass
+  (`AI-REISSUE-077`).
+- Slots. The writers found are the class setup at construction, a LOAD and three block re-creations (`MAGIC-633`,
+  Medium). When the three re-creations run, and on which actors, is not read here: `MOVE-122` places the join walk at
+  the mission-start join command, `R0065` has two further callers that `PARTY-056` leaves unread, and the carry
+  importer and the repair are cited for their stores only.
+- End. Under group order 0 the victim's death is first read at the next AI slot by the attacker's `R0008`
+  (`AI-1114`, Medium). Under group orders 1, 2, 3 and 5 the arm re-issues the engage at whatever the scorer returns,
+  including a corpse when no living hostile is in sight, so the draw continues after the death (`AI-REISSUE-077`).
+  Whether the selector is reached while a member is in a strike is Unknown (`AI-764`); `AI-376` is Medium for "a
+  pending cast does not stop a draw".
+- Population. No construction route read gives an actor both the mage bit and filled slots: Dragon and Daemon get the
+  bit with empty slots, the twelve Units classes with `Spell 1 > 0` get bit `0x2` only (`MAGIC-430`, `UNIT-167`), and
+  the Humans route sets the bit from mana (`HERO-CLASS-013`). No actor built by a route read has both the mage bit
+  and filled slots. A LOAD restores a saved block (`SAV-1066`) and makes no such actor unless a save already holds
+  one. Routes not read: the book allocator `R0842`, which sets the mage bit with a book and nonzero mana and has no
+  enumerated route (`MAGIC-BOOK-002`, `AI-969`); the Humans class rows' slot columns; the twelve slot classes have
+  manaMax 0 (`AI-788`).
+
+**Confidence.** Medium: a composition of a High census, a Medium "only", the Medium death boundary of `AI-1114`, `AI-764`'s
+Unknown, `AI-376`'s Medium, `AI-REISSUE-077`'s Medium for "no other mechanism ends a group pursuit" and a
+Medium population bound; each draw's outcome depends on `rand()` state, not tabulated here.
+
+**Unknown.** Whether a shipped actor with both the mage bit and filled slots exists. Run that settles it: `rom.exe` EN,
+every campaign map loaded once, listing each actor with `actor+0x4c & 4` and a nonzero `[actor+0x158]+0x78..+0x80`.
 
 ## Server thread launcher reachability
 

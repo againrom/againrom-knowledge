@@ -928,6 +928,56 @@ Listings `evidence/n10/listings/w-R0180-0.txt` (`R0180..L20271`, 251 instruction
 
 **Amends.** None. **Extends.** `UNIT-STREAM-001` (status contested; re-read whole with its four helpers and the getter, same map), `MAGIC-249` (its Medium on "every other stat comes from the row" is checked slot by slot), `UNIT-CTOR-004`, `UNIT-168`, `UNIT-PROTO-008`.
 
+## A felled body from death to stage 5 (EXP-0692)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-214 | A felled ground body is torn down dyingTime sub-ticks after death if health is at or below -10, else when the 1-per-4-full-tick decay reaches -10; then it loses 1 per even full tick: stages 2..5 at -11, -21, -41, -601. | High / Medium | ● active | [EXP-0692](../experiments/EXP-0692-rom1-mage-outpost/) |
+
+### UNIT-214
+
+Committed listing `EXP-0385` `evidence/dying-tick-R0037-body.txt` (`R0864..L04387`), read here; the rest cites
+older claims. No window of this experiment.
+
+- Death sub-tick `s0`. The actor's sub-tick slot `+0x18` (`HERO-DYETICK-067`) enters the death arm when the signed
+  health `+0x94` is at or below 0 (`R0864..L04385`) and stores `+0x50` = 0 and `+0x54` = 0. On the first such
+  sub-tick (`+0x13c` = 0) it stores `+0x13c` = 1 and the byte `+0x6c` = the class's `dyingTime` minus 1
+  (`L04478`, `L12853..L04377`; 8 for a Human whose column is -1, `HERO-DEATH-026`).
+- Countdown. On each later sub-tick a positive `+0x6c` is decremented and the arm ends (`L04375..L04561`). The first
+  sub-tick that finds it at or below 0 is `s0 + dyingTime` (`s0 + 1` when `dyingTime` is at most 1). There a
+  `movementType` above 1 sets health -1000 (`L04425..L04398`), and health at or below -10 starts the teardown
+  (`HERO-DEATH-026`).
+- Health above -10. Each later sub-tick repeats the test. The regeneration slot removes 1 point at the phase-12 step of
+  each full tick whose counter `& 3` is 0 while health is negative (`HERO-DECAY-069`), so a body at `-h` (1..9) is torn
+  down at the later of `s0 + dyingTime` and the actor pass of the `R0147` call whose phase-12 step brings it to -10
+  (at most `(10 - h) * 4` full ticks after death). Health exactly 0 is never torn down (`HERO-ZERO-070`).
+- Teardown sub-tick. The cells are released (`HERO-DEATH-026`), the actor leaves its group (`TRIG-REAP-017`) and the
+  live list in that pass (`AI-719`), and the decay machine runs once: -1 when the full-tick counter is even, then the
+  stage from health (`HERO-207`).
+- Dead list. At each phase-12 step `R0860` runs the machine `R0867` again: -1 when the full-tick counter is even,
+  one point per two full ticks. Stage 2 starts below -10, 3 below -20, 4 below -40 and 5 below -600; stage 5 stores
+  health -10001, releases the runtime id and zeroes `+0x4` (`HERO-207`). The client deletes the drawable at stage 5
+  (`ANIM-163`).
+- Ticks. From a teardown at -10, stage 2 comes with the 1st decrement, 3 with the 11th, 4 with the 31st and 5 with the
+  591st; each decrement waits for an even full tick (the teardown's call and the same full tick's phase-12 call can both
+  decrement). A body torn down at `-H` below -10 needs `H - 10` fewer. A flier (`movementType` above 1) is torn down at
+  -1000 at `s0 + dyingTime` and enters stage 5 there. A Player's primary hero is set to -50 at teardown and enters at
+  stage 4 (`HERO-207`); the counts above are for other bodies.
+- So a body leaves its cells at its teardown and the screen at stage 5; members of one group felled at one sub-tick
+  part when their `dyingTime` or health differ.
+
+**Confidence.** High for the death arm (committed listing) and for the cited machine, decay and teardown claims. Medium
+for the screen removal (`ANIM-163`'s client arm) and for the full-tick parity at a given teardown, which depends on the
+counter's value, not read here. Medium for one point per two full ticks (`HERO-207`: the counter's identity is
+`HERO-DECAY-069`'s, nothing run). The clause "if health is at or below -10" rests on `HERO-ZERO-070` and the retraction
+entry of `HERO-DEATH-026` (the countdown is a floor of the dwell).
+
+**Unknown.** Run that settles the per-body ticks: `rom.exe` EN, several units of different `dyingTime` and one flier
+killed at one tick, recording per sub-tick each actor's `+0x13c`, `+0x94`, `+0x6c`, its cells and its drawable until
+stage 5.
+
+**Extends.** `HERO-DEATH-026` (and its retraction entry), `HERO-207`, `HERO-ZERO-070`: the teardown sub-tick as `s0 + dyingTime` and the decrement counts per stage.
+
 ## Creature defence bytes at construction
 
 | ID | Claim | Confidence | Status | Evidence |

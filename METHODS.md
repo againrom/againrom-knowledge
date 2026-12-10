@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6358. Observation: 143. Static analysis: 5450. Mixed: 765.
+Claims labelled: 6364. Observation: 143. Static analysis: 5456. Mixed: 765.
 
 ## Ledger ai
 
@@ -651,6 +651,8 @@ Claims labelled: 6358. Observation: 143. Static analysis: 5450. Mixed: 765.
 | AI-1260 | static analysis | ● active (branch candidate) |
 | AI-1261 | static analysis | ● active (branch candidate) |
 | AI-1264 | static analysis | ● active |
+| AI-1267 | static analysis | ● active |
+| AI-1268 | static analysis | ● active |
 | AI-1179 | static analysis | ● active |
 
 ## Ledger alm
@@ -1791,6 +1793,7 @@ Claims labelled: 6358. Observation: 143. Static analysis: 5450. Mixed: 765.
 | MAGIC-617 | static analysis | ● active (branch candidate) |
 | MAGIC-622 | static analysis | ● active (branch candidate) |
 | MAGIC-629 | static analysis | ● active |
+| MAGIC-633 | static analysis | ● active |
 | MAGIC-574 | static analysis | ● active |
 
 ## Ledger menu
@@ -2010,6 +2013,8 @@ Claims labelled: 6358. Observation: 143. Static analysis: 5450. Mixed: 765.
 | MISSION-103 | static analysis | ● active |
 | MISSION-107 | static analysis | ✔ promoted |
 | MISSION-108 | static analysis | ● active |
+| MISSION-112 | static analysis | ● active |
+| MISSION-113 | static analysis | ● active |
 | MISSION-109 | static analysis | ● active |
 | MISSION-110 | static analysis | ● active |
 
@@ -6439,6 +6444,7 @@ Claims labelled: 6358. Observation: 143. Static analysis: 5450. Mixed: 765.
 | UNIT-176 | static analysis | ● active |
 | UNIT-169 | static analysis | ✔ promoted (branch candidate) |
 | UNIT-191 | static analysis | ● active |
+| UNIT-214 | static analysis | ● active |
 | UNIT-196 | static analysis | ● active |
 | UNIT-197 | static analysis | ● active |
 
