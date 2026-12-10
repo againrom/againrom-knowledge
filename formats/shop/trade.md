@@ -394,6 +394,10 @@ shipped UI. (2) The screen halves **per unit** and the shop pays **per stack**, 
 the displayed sell total exceeds the coins received by `⌊qty/2⌋` (`SHOP-TRAY-027`) — the same delta
 as splitting the stack. A consumer that makes them agree has removed a visible engine behaviour.
 
+A negative purse is signed on both sides: with the purse -100 a buy of one item priced 10 gives
+`purse + buyTotal` = -110, so the client sets the refusal bit, requests nofit and sends no `0x33`;
+the server's signed test would refuse it as well (`TOWN-616`; High as instructions, Medium for the purse mirror at `view+0x150`).
+
 ### A held item released over the character panel
 
 The held object `session+0x3cc` carries two separate tags. Its origin code `session+0x3d4` and index

@@ -360,3 +360,5 @@ parsing nor a stored counter establishes an equipped timer. Across the
 tail and none has a numerical mode outside kind 41's power suffix.
 This bounded absence excludes no map/shop/Potion input outside those cells.
 EN/RU selected strings and executable identity match. — MAGIC-309
+
+With a fire-key armour worn after a plain sword a blow carries kind 1 (Fire) with the armour's base and spread; taking the armour off keeps them, a plain dagger taken up sets kind 0 and no elemental part, a save and load keep the state, and no routine re-walks the worn items (ITEM-323, High as code; Medium composed).

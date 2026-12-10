@@ -64,7 +64,7 @@ current account.
 | MAGIC-EFFECT-015 | What an arm builds: the `Effects` column supplies the kind, the arm supplies the number, and only the first record of the column is ever parsed. | High / Medium | ● active (amended) | [EXP-0067](../experiments/EXP-0067-spell-catalogue/) · [EXP-0332](../experiments/EXP-0332-area-damage-overlap/) |
 | MAGIC-ATTACH-016 | `actor+0x144` is a bitmask of timed-effect ids (including non-spell Potion id 0), same-id timed effects do not stack, and Bless and Curse annihilate each other. | High | ● active (amended, partially retracted, superseded) | [EXP-0067](../experiments/EXP-0067-spell-catalogue/), [EXP-0179](../experiments/EXP-0179-effect-action/)  · [EXP-0275](../experiments/EXP-0275-consumable-use/) · [EXP-0332](../experiments/EXP-0332-area-damage-overlap/) |
 | MAGIC-TARGET-017 | Two different columns decide what a spell is aimed at, they disagree on one shipped row, and Prismatic Spray has a separate selector. | High | ● active (partially retracted) | [EXP-0067](../experiments/EXP-0067-spell-catalogue/) |
-| MAGIC-TRAIN-018 | Casting trains the spell's own school by half its mana cost, and only for a hero. | High | ● active (partially retracted) | **[EXP-0067](../experiments/EXP-0067-spell-catalogue/)**, **[EXP-0135](../experiments/EXP-0135-skill-raise/)**, **[EXP-0191](../experiments/EXP-0191-itemcast-training/)** |
+| MAGIC-TRAIN-018 | Casting trains the spell's own school by half its mana cost, and only for a hero. | High | ● active (amended, partially retracted) | **[EXP-0067](../experiments/EXP-0067-spell-catalogue/)**, **[EXP-0135](../experiments/EXP-0135-skill-raise/)**, **[EXP-0191](../experiments/EXP-0191-itemcast-training/)** |
 | MAGIC-SING-019 | Eight spells do something no other spell does, and each is a named instruction rather than a shape. | High / Medium | ● active (amended, partially retracted) | [EXP-0067](../experiments/EXP-0067-spell-catalogue/), [EXP-0191](../experiments/EXP-0191-itemcast-training/) |
 | MAGIC-AUTOCAST-020 | A weapon-borne spell has two triggers, not one, and they are exact complements — the caster's attack is *replaced* by the cast while the fighter's carries it as a rider. | High | ● active | [EXP-0137](../experiments/EXP-0137-staff-autocast/) |
 | MAGIC-AUTOCAST-021 | A caster attacking with a spell-carrying weapon cannot miss and cannot be absorbed, and the reason is structural: the routine that rolls is never entered. | High | ● active (amended) | [EXP-0137](../experiments/EXP-0137-staff-autocast/) |
@@ -401,7 +401,7 @@ current account.
 
 **Evidence.** **[EXP-0067](../experiments/EXP-0067-spell-catalogue/)**, **[EXP-0135](../experiments/EXP-0135-skill-raise/)**, **[EXP-0191](../experiments/EXP-0191-itemcast-training/)**
 
-**Amended.** The table ledger carried the status "● active (partially retracted)". `retracted.md` records a correction against this claim.
+**Amended.** The table ledger carried the status "● active (partially retracted)". `retracted.md` records a correction against this claim. By `MAGIC-639`: "a book carrier's melee kill arrives with spell id 0" holds when the attacker's live kind `+0xbb` is 0; with a worn element kind 1..5 the kill pays Fire.
 
 ### MAGIC-SING-019
 
@@ -5402,7 +5402,9 @@ Listings `evidence/nav/p1/q3-resolver-stores-L16253.txt`, `q3-owner-test-R0416.t
 
 **Unknown.** Settle with the original: a hero mage with known Fire and Air experience kills a unit with an Air damage spell; record both schools' experience before the cast and after the kill. For the melee case, the same mage kills a unit with a weapon blow; record the same two schools before and after.
 
-**Amended.** By `MAGIC-517`: the sentence "kinds 1..5 pay the Fire slot" holds for a kill whose last write to `victim+0x48` is the resolver store `L19082`; the PointEffect tail store `L19083` or the AreaEffect tail store `L05470` replaces it with the spell id when it runs (Medium).
+**Amended.** By `MAGIC-517`: the sentence "kinds 1..5 pay the Fire slot" holds for a kill whose last write to `victim+0x48` is the resolver store `L19082`; the PointEffect tail store `L19083` or the AreaEffect tail store `L05470` replaces it with the spell id when it runs (Medium). By `MAGIC-639`: on a weapon blow the stored byte is the
+attacker's live kind `+0xbb` (block `+0xa6` plus `0x15`); 0 with no worn element, which the mage arm of the sink
+refuses.
 
 ## Callers of the ranked secondary-target selector
 
@@ -6276,6 +6278,195 @@ also stores and restores the bit, read through `+0x20807` and `-0x10000`, which 
 see, and the encoder's output is the `0x9b` message of `R0131`. `MAGIC-573`: its Unknown on a drawn mark is
 answered as above (Medium). **Extends.** `TERR-PASS-053`, `SAV-BLOCK-011`, `SAV-1150`, `TERR-RLEBIT-168`,
 `TERR-TILE-044`, `ANIM-103`, `SAV-948`, `PARTY-GATE-013`, `MAGIC-489`.
+
+## The school a hero mage's kill trains, per killing path (EXP-0693)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-637 | A hero mage's Lightning kill trains Air (Sphere 3) alone when the award is paid (victim owner, live-source and recipient gates, HERO-XPKILL-203): the PointEffect tick stores id 13 in victim +0x48 after the damage (Medium in play). | High / Medium | ● active | [EXP-0693](../experiments/EXP-0693-rom1-combat-remainder/) |
+| MAGIC-638 | The 28 Spells rows of the EN and RU tables name no Blizzard, nor do the raw bytes of 139 EN and 42 RU installed files (ASCII and four cp1251 words; compressed members unseen); an area kill pays the Sphere of the id at inner +0xc. | High / Medium | ● active | [EXP-0693](../experiments/EXP-0693-rom1-combat-remainder/) |
+| MAGIC-639 | A hero mage's strike kill (R0246; a mage whose weapon has a castSpell casts instead, MAGIC-AUTOCAST-020) pays the attacker's live kind +0xbb as a Spells id: 0 trains nothing, a worn kind 1..5 trains Fire (Medium in play). | High / Medium | ● active | [EXP-0693](../experiments/EXP-0693-rom1-combat-remainder/) |
+
+### MAGIC-637
+
+Composed from committed listings; no new window. Listings: EXP-0664 `evidence/code-en/listings/q3-pointeffect-tick.txt`
+(PointEffect tick `R0266`), EXP-0535 `evidence/direct-damage.txt` (DirectDamage `R0564`), EXP-0651
+`evidence/nav/p1/q3-resolver-stores-L16253.txt`, `q3-kill-award-R1054.txt`, `q6-sink-a-R0810.txt`, EXP-0647
+`evidence/listings.txt` L4 (`R0870`); Spells rows EXP-0535 `evidence/en-spells.tsv`, `ru-spells.tsv`.
+
+- The byte. Lightning is Spells row 13, Sphere 3, delivery 2, distribution 1, damage 5..15 (EN and RU rows equal). In
+  one call of the PointEffect tick the child's `vt+0x3c` runs first (`L05993`); for a DirectDamage child that is
+  `R0564` (`MAGIC-483`), which calls the victim's `vt+0x4c` (`L05510`), where the resolver stores victim `+0x48` =
+  block `+0x15`, the damage kind, for a caster with `R0442` true (`L19082`, `MAGIC-473`). Then the tail runs: when
+  `PointEffect+0x3c` (caster) is nonzero (`L05994`), `+0x41` is nonzero (`L16825..L21194`), `R0416(caster)`
+  returns 0 (`L05997..L21195`) and caster `+0x14` is nonzero (`L06000`), it stores victim `+0x40` = caster
+  (`L19088`) and victim `+0x48` = child `+0xc` (`L21196..L19083`). The child `+0xc` is the byte `R0564` also
+  passes as the spell id to the caster's `vt+0x64` (`L21197..L21198`); `MAGIC-517` reads it as the Spell's id.
+  When `R0416` returns nonzero the tail stores victim `+0x40` = 0 (`L21199`) and leaves `+0x48`.
+- The award. The death processor passes `(i8)victim+0x48` to the killer's `vt+0x60` (`HERO-XPKILL-203`), the kill
+  award `R1054`: for a nonzero byte and `R0442` true it takes parameter 2 (Sphere) of Spells row byte
+  (`L21200..L21201`), else slot 0; it pushes `ftol(victim+0x1c * 0.5)` (`L18678..L21202`), the victim and the
+  slot to `vt+0x5c` (`L21203..L21204`).
+- The sink `R0810` (hero `vt+0x5c`, `AI-646`): it returns for a recipient word `+0xe` outside `0x21..0x3f`
+  (`L03735..L21205`), scales the amount to `ftol(amount * (Mind/30.0 + 0.25))` (`L21206..L21207`, `HERO-209`),
+  and for `R0442` true (`L04498`) refuses a slot at most 0 (`L21208..L21209`, `jle`) and a slot level of 100 or
+  more (`L04464`, `jge`); else it caps the amount with `R2313(amount, level)` and adds it to `+0x1cc + 4*slot`
+  (`L08071..L08072`) and to `+0x130` (`L03943..L03945`). No other slot is written on this arm.
+- So a Lightning kill credited after the tail pays Sphere 3: `xp[3]` and `+0x130` each rise by
+  `min(ftol(ftol(XPvalue*0.5) * (Mind/30.0 + 0.25)), S(L+1) - S(L))` (divided by 5 in the multi-participant mode),
+  with `L` the current Air level. A kill credited by the resolver store alone (tail not reached) pays the Sphere of row
+  `kind`: rows 1..5 are all Sphere 1, so Fire.
+- Other awards of the same kill, through the same sink and slot rule: each damaging application calls `vt+0x64`
+  with id 13 (`L21197..L21198`, when damage is above 0 and the caster pointer is set), which pays Air
+  `ftol(XPvalue*0.5*damage/healthMax + 1)` before scaling (`HERO-209`, listing L4); the book cast pays Air at
+  application (`MAGIC-TRAIN-018`).
+
+**Confidence.** High for each listed instruction and the order child call, then tail store, inside one tick call.
+Medium in play: the tail's admission depends on `+0x41` (`MAGIC-ATTRGATE-118`: non-Defensive direct-damage spells,
+High / Medium) and on the caster surviving with an owner; Lightning reaching a PointEffect is `MAGIC-293` and
+`MAGIC-483`'s reading of distribution 1; the death processor runs on a later tick (`HERO-XPKILL-203`), and a writer of
+`+0x48` between the tail and the award (another hit) replaces the byte. The award is paid only when the child call
+passes the target gate (target nonnull, owner `+0x14` nonzero, `L05863..L18631`, `MAGIC-483`), the victim has a
+Player (`L17686`), the multiplayer refusal on owner `+0x5c` does not hold (`L17687..L17688`) and a live
+same-owner or treaty-protected victim is not the source (`L17654..L17667`; a dead victim bypasses it); these are
+`HERO-XPKILL-203`'s reads (High / Medium), not re-read here. The N1 store census of `evidence/n1` lists 32
+byte stores of displacement `0x48` (`evidence/derived/d1-counts.tsv`); besides the three resolver and tail stores the
+other non-frame ones lie in routines the registry names actor constructors, area-object and structure-definition
+routines (`evidence/n2/entries.tsv`), not read here.
+
+**Unknown.** Settle with the original: a hero mage with known Fire and Air experience kills a unit with one Lightning
+whose damage alone kills it; save before the cast and after the death, and compare `+0x1cc..+0x1e0` and `+0x130`.
+
+**Extends.** `MAGIC-517` (the tail order inside the tick), `MAGIC-473`, `HERO-SKILLGATE-074`, `HERO-209`, `MAGIC-483`,
+`MAGIC-ATTRGATE-118`, `HERO-XPKILL-203`.
+
+### MAGIC-638
+
+Passes S1 (`evidence/s1/names.tsv`); listing EXP-0549 `evidence/listings/c05-fn-R0267.txt` (`R0267`); Spells rows
+EXP-0535 `evidence/en-spells.tsv`, `ru-spells.tsv`.
+
+- No Blizzard. The 28 Spells rows (EN and RU equal) name no Blizzard. `namescan.py` over every file of both roots (139
+  EN files, 42 RU files) finds 0 occurrences of ASCII `blizzard` (case-insensitive) and 0 of the cp1251 words буран,
+  вьюга, метель, пурга; `freezing cloud` occurs 7 times in EN files and once in RU `WORLD.RES`. Text inside compressed
+  archive members is not seen. The search matched ASCII `blizzard` in any case and the cp1251 words буран, вьюга,
+  метель, пурга in lower, capitalised and upper case; it did not match other spellings, other encodings (UTF-16) or the
+  contents of compressed or encoded archive members. The list of the 181 files searched is not committed;
+  `names.tsv` holds the totals and the hit rows.
+- The Water-sphere area rows (distribution 3) are Freezing Cloud (id 7: damage columns -1, effect `speed=-3`, duration
+  20) and Poison Cloud (id 8: effect `health=-2`, continuous 8); Acid Stream (id 9, Water) is distribution 5, damage
+  10..14. Freezing Cloud's row carries no damage, so its own application is not a killing blow on this reading.
+- The area path. Per occupant, `R0267` first applies: for area id 2 (Fire Ball) it copies the inner DirectDamage
+  (`R1068`), divides base `+0x5b` and spread `+0x5c` by the square of the target's `vt+0x1c` byte and calls
+  `R0564` on the copy (`L05419..L16318`); for other ids it calls the inner's `vt+0x3c` (`L05412..L05413`).
+  Then, unless the id is `0xc` (`L05421`), when the target's `vt+0x20` byte is nonzero (`L21210..L05461`, `and
+  0xff`, `jle`), `area+0x3c` is nonzero, `R0416(caster)` returns 0 and caster `+0x14` is nonzero, it stores
+  `+0x40` = caster (`L05469`) and `+0x48` = `[area+0x44]+0xc` (`L21211..L05470`). Id `0x13` returns at entry
+  (`L05411`).
+- So an area kill credited after this store pays the Sphere of the Spells row whose id the inner effect holds at
+  `+0xc` (the spell id, `MAGIC-517`, Medium): Fire Ball (2) pays Fire, Acid Stream (9) and Poison Cloud (8) pay Water,
+  Meteor Storm (21) pays Earth, by the sink rule of `MAGIC-637`. A unit standing in a Freezing Cloud receives
+  `+0x48` = the inner's `+0xc` on each pulse that reaches it.
+
+**Confidence.** High for the absence over the stated population (the Spells rows and the uncompressed bytes of the 181
+files) and for the tail's order and gates. Medium for the inner `+0xc` being the spell id for each area spell, and for
+a kill being credited by this store: a later write (Poison ticks do not refresh it, `MAGIC-ITEMKILL-117`) or another
+damage source replaces it.
+
+**Unknown.** Which ROM1 spell the owner's "Blizzard" names; settle with the owner's naming. Settle the area kill with
+the original: a hero mage with known Fire and Water experience kills a unit with one Acid Stream; save before and
+after, compare `+0x1cc..+0x1e0`.
+
+**Extends.** `MAGIC-445`, `MAGIC-517`, `MAGIC-616`, `MAGIC-ITEMKILL-117`.
+
+### MAGIC-639
+
+Composed from committed listings and pass N1 (`evidence/n1/dispstores.tsv`, `evidence/derived/d1-counts.tsv`).
+Listings: EXP-0651 `q8-strike-R0246.txt`, `q3-resolver-stores-L16253.txt`, `q3-kill-award-R1054.txt`,
+`q6-sink-a-R0810.txt`; EXP-0649 `evidence/nav/p1/fold.txt`; EXP-0277 `evidence/instructions.tsv` (`R0265`).
+
+- The byte. The strike `R0246` pushes the attacker and the attacker's `+0xa6` block (`L21212..L21213`) to the
+  victim's `vt+0x4c`, `R0265` for all three actor vtables (`AI-646`). In the resolver tail the block argument is
+  `[ebp+8]` and the stored byte is block `+0x15` (`L21214..L19082`), so victim `+0x48` = attacker `+0xbb` for an
+  attacker with `R0442` true, else 0 (`L04125`). In the 424 rows of `R0265` in the EXP-0277 table, `[ebp+8]`
+  appears 18 times, none as a store destination, and no store has displacement `0x15` (`d1-counts.tsv`).
+- What `+0xbb` holds. The fold `R0846` assigns live `+0x15` = modifier `+0x15` (`L21215..L21216`), which on the
+  Human blocks is `+0xbb` = `+0xfb` (`ITEM-255`); `+0xfb` is the worn-element kind the equip arms assign (`ITEM-253`,
+  `ITEM-254`, `ITEM-310`). The N1 census of the swept `.text` finds no store with displacement `0xbb`, two at `0xb9`
+  and two at `0xba` (`L12649`, `L12650`, `L17774`, `L21217`) and 61 at `0xb8`, of which the game-object region
+  holds two byte stores (`L04137`, `L21218`) and four dword stores in connection-object routines
+  (`evidence/n2/entries.tsv`; registry names, not read).
+- The award. With no worn element `+0xbb` is 0, the kill award passes slot 0 (`L21219`, `je`), and the mage arm of
+  the sink refuses it (`L21209`, `jle`): no skill and not `+0x130` changes. With a worn kind k in 1..5, the award
+  pays parameter 2 of Spells row k, Sphere 1 for every k, so Fire experience rises as in `MAGIC-637`.
+- The blow awards. The strike calls `vt+0x64` with id 0 (`L21220`), so each blow's award for a mage also reaches the
+  sink with slot 0 and is refused.
+
+**Confidence.** High for the strike, the resolver copy, the absent stores in `R0265`, the award and the sink arm.
+Medium for what `+0xbb` holds at the blow: the fold is the one writer read; the census does not see block-relative
+stores at `+0x15` or block copies, and the four connection-object dword stores at `+0xb8` are classified by registry
+name only. Medium for the kind bytes of the weapon an actor holds: `ITEM-310` does not count the shipped weapons' bytes.
+
+- Scope. A mage whose weapon has a castSpell (every shipped mage Staff and Shaman Staff, `MAGIC-411`,
+  `MAGIC-STAFF-022`) starts a cast and never calls the strike (`MAGIC-AUTOCAST-020`, `MAGIC-AUTOCAST-021`); its kill is
+  paid by the tail store of `MAGIC-517` (Medium). This claim covers a mage whose weapon has no castSpell (unarmed, or a
+  weapon with none). No weapon row was read here.
+
+**Unknown.** Settle with the original: a hero mage with known Fire experience and no castSpell weapon, no worn element,
+kills a unit with a blow; then the same with an armour of keys 44..48 worn last; save before and after each kill and
+compare `+0x1cc..+0x1e0` and `+0x130`.
+
+**Amends.** `MAGIC-473`: the byte a mage's blow stores is the attacker's live kind `+0xbb`, read here. `MAGIC-TRAIN-018`:
+"a book carrier's melee kill arrives with spell id 0" holds only when `+0xbb` is 0; with a worn element the kill pays
+Fire. `HERO-SKILLGATE-074`: its sentence "otherwise the active weapon skill must be positive" does not apply to a mage
+whose slot is 0: the mage arm of the sink refuses it (`L21208..L21209`).
+
+## One Fire Ball blast on a cell with a ground unit, a flier and a wide neighbour (EXP-0693)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-640 | One Fire Ball blast applies to the ground unit and the flier of the target cell, each once at full divided-by-1 magnitude, and to a two-cell-wide unit once per covered cell inside the 3x3 square, each time at a quarter of base and spread. | High / Medium | ● active | [EXP-0693](../experiments/EXP-0693-rom1-combat-remainder/) |
+
+### MAGIC-640
+
+Composed from committed listings; no new window. Listings: EXP-0656 `evidence/nav3/listings/h-R0630.txt` (blast
+`R0630`), EXP-0549 `evidence/listings/c05-fn-R0267.txt` (tail `R0267`), EXP-0535 `evidence/direct-damage.txt`
+(`R0564`).
+
+- The walk. X runs from `cx - r` to `cx + r` (`L21221..L20204`, signed `jg L21222`) and, inside it, Y from
+  `cy - r` to `cy + r` (`L21223..L20206`, `jg L20754`), with `cx`, `cy` the low bytes of the area position
+  (`R0299`, `R0300`) and `r` the byte `area+0x49`, 1 for Fire Ball (`MAGIC-293`). Per cell, with key `y<<8 + x`,
+  three calls follow in this order: slot `+4` (`R1071`) then `R0267` (`L05439`, `L05407`), slot `+8`
+  (`R1072`) then `R0267` (`L05440`, `L05408`), the structure (`R1073`) then `R0267` (`L05441`,
+  `L05409`); when the inner effect is a DirectDamage with spread above 0 two more calls follow on every cell,
+  `R0636` and `R1080` (`L20208..L05459`), a layer conflict rule and a tile-plane bit that apply no damage
+  (`MAGIC-490`, `MAGIC-573`). No visited pointer is recorded (`UNIT-AREAVISIT-071`).
+- The tail. A null occupant returns at once (`L05410..L21224`). For area id 2 it copies the inner DirectDamage
+  (`R1068`), reads the target's `vt+0x1c` byte twice, multiplies them and divides base `+0x5b` and spread `+0x5c` of
+  the copy by the product with `idiv` on the zero-extended bytes (`L21225..L21226`), then calls `R0564` on the
+  copy (`L16318`). No movement-domain or class test precedes this application; the domain test `vt+0x20`
+  (`L21210`) gates only the credit stores (`MAGIC-638`). `R0564` tests the target's `vt+0x2c` (`L05509`), which
+  returns 1 for the Unit and Human classes (`AI-646`), computes the damage through the target's `vt+0x4c`
+  (`L05510`) and subtracts it from `+0x94` (`L18246..L05511`) on every call.
+- The cell. Slot `+4` holds one actor of movement domain 1 or 2 and slot `+8` one of domain 3, so a ground unit and a
+  flier share one cell record (`TERR-CELLREC-146`, `MAGIC-616`). Both are applied to: the ground unit first, then the
+  flier, each with divisor 1 for a side-1 unit.
+- The wide unit. A unit of side n is entered in each of the n x n cell records of its footprint (`R0050`,
+  `TERR-FOOTPRINT-147`, `AI-697`), so a side-2 ground unit whose footprint touches the target cell is found once in each of its cells
+  that lies in the 3x3 square: 2 for a neighbour along an edge, 1 for a diagonal neighbour (its footprint cannot hold
+  the target cell, whose ground slot is taken), each time with base and spread divided by 4 (rounded down) and its own
+  damage roll in `vt+0x4c`
+  (`MAGIC-294`, `MAGIC-FIREDIV-047`). A footprint cell whose slot was taken when the unit entered does not list it
+  (`TERR-FOOTPRINT-147`).
+
+**Confidence.** High for the walk, the order, the division and the absence of a domain test before the application,
+each an instruction of the committed listings. Medium for which actors a shipped flier and a shipped wide unit are
+(vtable class, domain 3, side 2) and for the damage roll per call, read in the cited claims, not here.
+
+**Unknown.** Settle with the original: a Fire Ball cast on a cell where a ground unit stands under a flier, with a
+side-2 unit in the adjacent cells; save before and after the blast and compare the health words `+0x94` of the three.
+
+**Extends.** `MAGIC-616` (its flier case, statically), `MAGIC-293`, `MAGIC-FIREDIV-047`, `MAGIC-AREACELL-039`,
+`TERR-CELLREC-146`, `MAGIC-490`, `MAGIC-573`, `MAGIC-AREAAPPLY-038`, `UNIT-AREAHP-073`, `UNIT-AREAVISIT-071`.
 
 ## Order-block spell slots: writer census (EXP-0692)
 

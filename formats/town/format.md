@@ -705,6 +705,14 @@ or more, and Train sends the `0x3d` training request, the `teach.wav`
 request, and the trainer speech request while its latch (`TOWN-544`) is set.
 (`TOWN-563`)
 
+With the purse -100 the Exit string is `-100` with no selection and purse
+minus price with one, grouped with the sign kept (`-670` for price 570,
+`-1,100` for 1000). It draws in font 4, whose record 13, the byte `-`, is a
+nonblank glyph of advance 4 in both roots; the mission pack readout draws
+`-100` in font 2, whose record 13 is nonblank as well. A shop buy of an item
+priced 10 does not complete: the client refuses it with nofit and sends no
+`0x33` (`TOWN-615`, High as code; Medium for the drawn picture and the client mirror, `TOWN-616`).
+
 Each skill row has a state: none, selected, hover, or selected and hover,
 drawn as no picture, `on`, `shine` and `shine_on`. A pointer message inside
 the view, while the timed block word is 0, clears every hover bit, then

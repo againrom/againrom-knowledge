@@ -58,6 +58,10 @@ check   15   slot = min over every unit the Target_Player owns of
 Check 15 returns 0xff when no qualifying actor exists. Comparing that result
 with `<=constant` differs from treating an empty result as zero.
 
+Instant 23 with `p0 = -(purse + 100)` leaves the purse at -100 on the server
+and in the client mirror, posts no gold line, and a save writes -100 through
+the XOR key (u32 2750988497), which a load gives back (`TRIG-170`; High as instructions, Medium for the composed state).
+
 ### The three item arms
 
 The image-wide caller clauses of `TRIG-TAKEITEM-038` and `TRIG-XFERITEM-039` are partially

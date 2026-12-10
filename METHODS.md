@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6364. Observation: 143. Static analysis: 5456. Mixed: 765.
+Claims labelled: 6374. Observation: 143. Static analysis: 5466. Mixed: 765.
 
 ## Ledger ai
 
@@ -387,7 +387,7 @@ Claims labelled: 6364. Observation: 143. Static analysis: 5456. Mixed: 765.
 | AI-487 | static analysis | ✔ promoted (branch candidate, amended) |
 | AI-488 | static analysis | ✔ promoted (branch candidate) |
 | AI-489 | static analysis | ✔ promoted (branch candidate) |
-| AI-490 | static analysis | ✔ promoted (branch candidate) |
+| AI-490 | static analysis | ✔ promoted (branch candidate, amended) |
 | AI-491 | static analysis | ✔ promoted (branch candidate, amended) |
 | AI-499 | static analysis | ✔ promoted (branch candidate, amended, partially retracted) |
 | AI-500 | static analysis | ✔ promoted (branch candidate) |
@@ -639,7 +639,7 @@ Claims labelled: 6364. Observation: 143. Static analysis: 5456. Mixed: 765.
 | AI-1219 | static analysis | ● active (branch candidate) |
 | AI-1220 | static analysis | ● active (branch candidate) |
 | AI-1221 | static analysis | ● active (branch candidate) |
-| AI-1222 | static analysis | ● active (branch candidate) |
+| AI-1222 | static analysis | ● active (branch candidate, amended) |
 | AI-1223 | static analysis | ● active (branch candidate) |
 | AI-1232 | static analysis | ● active (branch candidate) |
 | AI-1233 | static analysis | ● active (branch candidate) |
@@ -651,6 +651,8 @@ Claims labelled: 6364. Observation: 143. Static analysis: 5456. Mixed: 765.
 | AI-1260 | static analysis | ● active (branch candidate) |
 | AI-1261 | static analysis | ● active (branch candidate) |
 | AI-1264 | static analysis | ● active |
+| AI-1273 | static analysis | ● active |
+| AI-1274 | static analysis | ● active |
 | AI-1267 | static analysis | ● active |
 | AI-1268 | static analysis | ● active |
 | AI-1179 | static analysis | ● active |
@@ -1486,6 +1488,7 @@ Claims labelled: 6364. Observation: 143. Static analysis: 5456. Mixed: 765.
 | ITEM-316 | static analysis | ● active (branch candidate) |
 | ITEM-320 | static analysis | ● active |
 | ITEM-321 | static analysis | ● active |
+| ITEM-323 | static analysis | ● active |
 | ITEM-259 | static analysis | ● active |
 | ITEM-260 | static analysis | ● active |
 | ITEM-261 | static analysis | ● active |
@@ -1523,7 +1526,7 @@ Claims labelled: 6364. Observation: 143. Static analysis: 5456. Mixed: 765.
 | MAGIC-EFFECT-015 | static analysis | ● active (amended) |
 | MAGIC-ATTACH-016 | static analysis | ● active (amended, partially retracted, superseded) |
 | MAGIC-TARGET-017 | static analysis | ● active (partially retracted) |
-| MAGIC-TRAIN-018 | static analysis | ● active (partially retracted) |
+| MAGIC-TRAIN-018 | static analysis | ● active (amended, partially retracted) |
 | MAGIC-SING-019 | static analysis | ● active (amended, partially retracted) |
 | MAGIC-AUTOCAST-020 | static analysis | ● active |
 | MAGIC-AUTOCAST-021 | static analysis | ● active (amended) |
@@ -1793,6 +1796,10 @@ Claims labelled: 6364. Observation: 143. Static analysis: 5456. Mixed: 765.
 | MAGIC-617 | static analysis | ● active (branch candidate) |
 | MAGIC-622 | static analysis | ● active (branch candidate) |
 | MAGIC-629 | static analysis | ● active |
+| MAGIC-637 | static analysis | ● active |
+| MAGIC-638 | static analysis | ● active |
+| MAGIC-639 | static analysis | ● active |
+| MAGIC-640 | static analysis | ● active |
 | MAGIC-633 | static analysis | ● active |
 | MAGIC-574 | static analysis | ● active |
 
@@ -6242,6 +6249,8 @@ Claims labelled: 6364. Observation: 143. Static analysis: 5456. Mixed: 765.
 | TOWN-606 | static analysis | ● active (branch candidate) |
 | TOWN-607 | static analysis | ● active (branch candidate) |
 | TOWN-583 | static analysis | ● active |
+| TOWN-615 | static analysis | ● active |
+| TOWN-616 | static analysis | ● active |
 | TOWN-613 | static analysis | ● active (branch candidate) |
 
 ## Ledger trigger
@@ -6347,6 +6356,7 @@ Claims labelled: 6364. Observation: 143. Static analysis: 5456. Mixed: 765.
 | TRIG-ACTIONWRITE-135 | static analysis | ● active |
 | TRIG-GROUPBOUNDS-136 | static analysis | ● active |
 | TRIG-ITEMGRANT-147 | static analysis | ● active (branch candidate) |
+| TRIG-170 | static analysis | ● active |
 | TRIG-151 | mixed | ● active |
 
 ## Ledger unit

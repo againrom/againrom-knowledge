@@ -5479,6 +5479,53 @@ sizes on screen with frames 0..5.
 
 **Amends.** `TOWN-595` (the frame sizes). **Extends.** `SPR256-077`, `ITEM-136`, `ITEM-138`.
 
+## A blow's element across armour off, a dagger taken up and a save and load (EXP-0693)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-323 | With a fire-key armour worn after a plain sword, a blow carries kind 1 (Fire) and the armour's base and spread; armour off keeps them; a plain dagger sets kind 0 and no elemental part; a save and load keep that state; nothing re-walks. | High / Medium | ● active | [EXP-0693](../experiments/EXP-0693-rom1-combat-remainder/) |
+
+### ITEM-323
+
+Composed from published bodies; no new window.
+
+- The blow's terms. The strike passes the live block `actor+0xa6` (`MAGIC-639`). `R0265` builds the elemental value
+  from block `+0x13` and `+0x14` (live `+0xb9`, `+0xba`), base plus a draw over the spread (`MAGIC-453`, `MAGIC-301`),
+  dispatches on block `+0x15` (live `+0xbb`): kind 1 reduces it by the target's word `+0xc4` (`prot Fire`) as
+  `ftol(v*(100-p)/100 + 0.75)`, negative to 0 (`MAGIC-453`); it is skipped when base plus spread is not above 0, and
+  entered only when to-hit plus roll exceeds the target's defence or the physical pair is zero (`MAGIC-455`). The
+  physical pair and the second component are separate terms (`MAGIC-455`, `MAGIC-453`).
+- The live bytes. The derive zeroes live `+0xb9`, `+0xba` and folds the modifier block: live `+0xb9`, `+0xba` = 0 +
+  modifier `+0xf9`, `+0xfa`, live `+0xbb` = modifier `+0xfb` (`ITEM-255`, `SAV-HUMFOLD-446`). Every effect arm and
+  `Weapon::Equip` end in that derive (`ITEM-EFFSYM-148`, `ITEM-254`).
+- Before any change. A fire-damage armour carries key 44, whose arm assigns kind 1, base = effect `+0x40` and spread =
+  effect `+0x41` (`ITEM-253`). Worn after the sword (as mission entry and tavern hire order them, weapon first,
+  `ITEM-255`), its triple stands: the blow's elemental part is Fire with the armour's base and spread. Worn before the
+  sword in play, the sword's equip (class below 10) assigns the sword's own `+0x65..+0x67` over it (`ITEM-254`), three
+  zero bytes for a plain weapon (`ITEM-157`), and the blow has no elemental part.
+- Armour off. The remove arm of keys 44..48 writes the same three bytes again (`ITEM-EFFSYM-148`), so the triple and
+  the blow's Fire part are unchanged.
+- A plain dagger taken up. Removing the sword assigns 0 to the three bytes (class below 10, `ITEM-161`), and the
+  dagger's equip assigns its own zero bytes (`ITEM-254`, `ITEM-157`): kind 0, base 0, spread 0, so the elemental part is
+  skipped.
+- A save and a load. The load restores the modifier object from the file and calls no equip, remove or derive in the
+  bodies read (`HERO-170`); the first later derive folds the stored triple (`HERO-171`). The state after the dagger
+  (no element) is the state after the load.
+- No re-walk. The effect walkers `R0855` and `R0854` have no rel32 or aligned-dword caller but the six equip and
+  remove methods, and no loop over the worn slots calls them (`ITEM-255`); none of the four events re-walks the worn
+  items.
+
+**Confidence.** The armour-off and plain-dagger statements repeat `ITEM-310` (High / Medium); this card adds the save
+and load event and the blow's terms. High for each arm, store and branch in the cited bodies. Medium for the composed
+sequence: the no-re-walk clause rests on a rel32 and aligned-dword census (`ITEM-255`), the load clause on `HERO-170` (Medium), and
+the fire key of the shipped armour (key 44 with nonzero operand bytes) is not counted here.
+
+**Unknown.** Settle with the original: a hero wearing a key-44 armour put on after a plain sword strikes a target with
+known `+0xc4`; save after each of: no change, armour off, plain dagger taken up; load the last save; compare
+`+0xf9..+0xfb` and `+0xb9..+0xbb` in each save and the target's health after one blow.
+
+**Extends.** `ITEM-310`, `ITEM-253`, `ITEM-254`, `ITEM-255`, `ITEM-EFFSYM-148`.
+
 ## An empty item in an item-cast order, charges-only potions and mana potions
 
 Evidence is a static read of the EN `rom.exe` (SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`; the RU image was not read in this experiment): the windows of `experiments/EXP-0665-rom1-spell-items/evidence/p1/` and `evidence/p3/`, and committed listings of earlier experiments. No original run was made.

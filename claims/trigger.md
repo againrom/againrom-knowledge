@@ -1263,6 +1263,34 @@ for grants of other classes, which no shipped node authors, as in `ITEM-GRANTLIN
 **Unknown.** No original run has shown the absence of a line. An owner run of the shipped node
 labelled "Give bracer" or any other shipped instant-12 node, watching the message line, would settle it.
 
+## Instant 23 with a parameter below minus the purse (EXP-0693)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-170 | Instant 23 with p0 = -(purse + 100) leaves the purse -100: server and client mirror hold -100, no gold line posts, and a save writes -100 through the XOR key (u32 2750988497); a load gives -100 back. | High / Medium | ● active | [EXP-0693](../experiments/EXP-0693-rom1-combat-remainder/) |
+
+### TRIG-170
+
+Composed from published bodies; no window. Derived table `evidence/derived/d2-purse.tsv` (regen stage `d2`).
+
+- The server. The arm calls `R0449(Player, p0, 0)`, a bare 32-bit add at `+0x38` with no clamp (`TRIG-MONEY-028`).
+  For any purse P from 0 to 2147483547, P + (-(P + 100)) is -100 with no wrap; the table lists P = 0, 600 and 4981601.
+- The client. `R0449` sends message `0x67` with the new total -100 to that player alone (`TRIG-MONEY-028`). The client
+  arm `L04962..L04963` compares the stored purse `[[view+0x9b4]+0xc]` with the new total, signed, and posts the gold
+  line only when the stored purse is less; it stores the new total in every case (`ITEM-PICKTEXT-145`). A stored purse
+  of 0 or more is not less than -100, so no line posts and the mirror holds -100.
+- The save. `Player::Serialize` writes the dword `+0x38` XOR `0x5c073f4d` as one u32 in both save shapes
+  (`PARTY-MONEY-016`): -100 is u32 4294967196 and the written word is u32 2750988497. The key is an involution
+  (`SAV-OBF-029`), so the load gives -100. The mission carry copies the same dword (`PARTY-MONEY-016`).
+
+**Confidence.** High for each instruction cited. Medium for the composed state: the client arm reads no player id
+(`ITEM-PICKTEXT-145` Unknown) and the save path is cited, not re-read.
+
+**Unknown.** Settle with the original: a map whose script fires instant 23 with p0 = -(purse + 100) for the human
+player; save after it, compare the purse word against the key, and read the purse after a load.
+
+**Extends.** `TRIG-MONEY-028`, `PARTY-MONEY-016`, `SAV-OBF-029`.
+
 ## Scripted Group ids in shipped maps
 
 | ID | Claim | Confidence | Status | Evidence |

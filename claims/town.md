@@ -3931,6 +3931,62 @@ third art choice exists. The read that settles it: the record builder `R1409` (r
 
 **Amends.** None. It resolves the destination of the two unconditional blits that `TOWN-282` and `TAVERN-TALKSTATS-017` leave open (`TOWN-282`: "did not resolve to a pixel destination").
 
+## A purse of -100 in the readouts, the school and the shop (EXP-0693)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-615 | With the purse -100 the mission pack readout draws "-100" in font 2 and the school Exit string is "-100" without a selection or purse minus price with one, grouped with the sign kept; the minus is a nonblank glyph in fonts 2 and 4. | High / Medium | ● active | [EXP-0693](../experiments/EXP-0693-rom1-combat-remainder/) |
+| TOWN-616 | With the purse -100 a shop buy of one item priced 10 does not complete: the client Buy sees purse plus cost -110 below 0, sets the refusal bit, requests nofit and sends no 0x33; the server's signed test would refuse it as well. | High / Medium | ● active | [EXP-0693](../experiments/EXP-0693-rom1-combat-remainder/) |
+
+### TOWN-615
+
+Composed from published bodies; no window. Derived table `evidence/derived/d2-font-minus.tsv` (regen stage `d2`).
+
+- The value. The purse after instant 23 is -100 on the server and in the client mirror `[[view+0x9b4]+0xc]`
+  (`TRIG-170`). Both readouts read that mirror (`SHOP-108`, `TOWN-563`).
+- The mission pack readout. `R1772` formats the mirror with `"%d"` and the grouping routine and draws it with font 2
+  in the gold ramp (`SHOP-108`). `"%d"` gives `-100`. The grouping loop runs only while the text is longer than 3 and is
+  not 4 characters with a leading sign (`TEXT-098`), so `-100` is unchanged.
+- The school Exit string. `R1957` stores purse minus price at `+0x358`, signed, no clamp, and formats it with
+  `"%d"`; the button paint groups it (`TOWN-563`). With no selection the Exit string shows the purse, as the capture of
+  `TOWN-563` shows: `-100`. With a selected row of price X it is -100 - X, grouped with the sign kept (`TEXT-098`):
+  `-670` for the captured price 570, `-1,100` for a price 1000. Train then refuses with no request (`TOWN-563`). The
+  caption draws through `[L06186]+0x14` (`L07786`, `L07787`, `TOWN-183`); both texts go through `[L06186]`
+  `vt+0x14` with flag `0xa` (`TOWN-501`), the font 4 object (`TEXT-API-007`).
+- The glyph. The byte `-` reaches record 13 (record = byte − 0x20, `TEXT-110`). In both roots record 13 has advance 4
+  and a glyph hash unlike the blank record 0 in font 2 and font 4, while font 3's record 13 is blank (d2 table). Font
+  2 has 30 EN and 65 RU records with the blank hash (`SPR16A-FONT-020`).
+
+**Confidence.** High for the format, the grouping exit test and the font objects, each read as instructions in the cited
+claims. Medium for the drawn picture: the shape of record 13 is known only as a nonblank hash, the grouping helpers'
+identities are Medium (`TEXT-098`), the display conversion of the byte `-` is taken as the identity for bytes below
+0x80, and which player screen shows the pack readout is Unknown (`SHOP-108`).
+
+**Unknown.** Settle with the original: after the instant 23 run of `TRIG-170`, open the pack readout and the school with
+and without a selected row, and capture both captions.
+
+**Amends.** `TOWN-563`: its Unknown for the drawn minus is narrowed to Medium: record 13 of font 4 and font 2 has
+advance 4 and a hash unlike the blank record 0. **Extends.** `TOWN-501`, `SHOP-108`, `TEXT-098`.
+
+### TOWN-616
+
+Composed from published bodies; no window.
+
+- The client. The Buy handler `R1736` recomputes the totals (`R1028`): purse `view+0x150`, cost `view+0x154`
+  stored negative. With cost -10 and purse -100 the sum -110 is below 0, so it sets figure bit `0x40`, requests the
+  nofit sound and sends no trade command `0x33` (`SHOP-TRAY-026`, `SHOP-SOUND-136`). The purse is unchanged.
+- The server. Were a `0x33` to arrive, `R1628` compares the purse with `quantity × unitPrice` by a signed
+  greater-or-equal (`SHOP-BUY-009`, `PARTY-MONEY-016`): -100 is below 10, so the loop exits and nothing is bought.
+
+**Confidence.** High for both gates as instructions. Medium for `view+0x150` holding the mirror -100: the accessor
+`R0997` behind it is unread (`SHOP-TRAY-026` Unknown).
+
+**Unknown.** Settle with the original: with the purse -100 from the instant 23 run, put an item priced 10 on the shop
+tray, press Buy, then save and compare the purse word and the pack.
+
+**Extends.** `SHOP-TRAY-026`, `SHOP-SOUND-136`, `SHOP-BUY-009`: the same two gates with a negative purse; the Unknown
+of `SHOP-TRAY-026` (accessor `R0997`) stands.
+
 ## Shop-mode pointer selector receiver
 
 | ID | Claim | Confidence | Status | Evidence |

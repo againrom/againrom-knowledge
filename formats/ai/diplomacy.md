@@ -112,6 +112,11 @@ High / Medium). — MAGIC-608
 
 A spell kill is credited to the caster recorded at victim `+0x40`; a mage's kill pays the Fire
 slot for damage kinds 1..5 (High as code; Medium for the school paid in play). — MAGIC-473
+A hero mage's Lightning kill credited after the PointEffect tail pays Air alone (High as code; Medium
+in play). — MAGIC-637
+An area kill pays the Sphere of the row whose id the area's inner effect holds at `+0xc`; the 28 Spells rows of the EN and RU tables name no Blizzard, and the raw bytes of 139 EN and 42 RU installed files hold no ASCII `blizzard` and no cp1251 буран, вьюга, метель or пурга (High / Medium). — MAGIC-638
+A mage's strike kill (a mage whose weapon has no castSpell; a castSpell weapon casts instead) pays the attacker's live kind `+0xbb`: 0 with no worn element, refused by
+the sink; a worn kind 1..5 pays Fire (High as code; Medium in play). — MAGIC-639
 
 `World\Data\ai.reg` contributes one value on this path: `[Scanning] MinimalGuardRange`, the floor
 of the argument-0 callers on a group's notice radius. The code default is 10; **the shipped file sets 8**. The file has four
@@ -127,6 +132,10 @@ The PointEffect tail writes the victim's kill-credit byte from `[[PointEffect+0x
 An attack order on a Building by a mage whose weapon carries a Spell is not refused by the guard: reach above 1 reads matrix row 0, which has no zero, and the Building's `vt+0x20` is 0. Fire Arrow and Lightning then take max(B+r-5, 0) hit points with r drawn from 0..S; 11 of the 22 Fire Arrow cells of the Humans table with the mage bit can take 0 (the Generator table holds 4 more, 2 with minimum 0) (Medium, `MAGIC-617`). In a run of the EN original, at one Tower with one hero, a main-view click under the attack cursor built the move order `0x16` (High / Medium, `AI-1232`) and two minimap clicks built no order (Medium, `AI-1233`), so no attack order on a Building was received and the weapon Spell did not strike the Tower (Medium, `MAGIC-622`); group and script orders and other Buildings were not tried.
 
 A weapon-borne area release is centred on a copy of the victim's Position record and faces from the caster's cell toward it; the wrapper's point bytes 0 and 0 reach only a null victim (MAGIC-571). A loaded Spell keeps its saved cost word at +0x0c with no refresh found (Medium: the book walk that rewrites `+09` after LOAD is not shown to leave `+0x0c` alone) (MAGIC-574).
+
+One Fire Ball blast applies to the ground unit and the flier of the target cell (slots `+4` then `+8`, no domain test before the damage), and to a two-cell-wide unit once per footprint cell inside the 3x3 square, each time with base and spread divided by 4 (MAGIC-640, High as code; Medium for shipped classes).
+
+With a fire-key armour worn after a plain sword a blow carries kind 1 (Fire) with the armour's base and spread; taking the armour off keeps them, a plain dagger taken up sets kind 0 and no elemental part, a save and load keep the state, and no routine re-walks the worn items (ITEM-323, High as code; Medium composed).
 
 ## Mage slot draw and a computer group's return (first game)
 

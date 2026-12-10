@@ -5768,7 +5768,7 @@ rather than for an unread find/unlink. The High / Medium index grade stands.
 | AI-487 | Of the 15 live player order opcodes (14 distinct arm targets), only the move setter (0x16, 0x1a, 0x1c) stores pending kind 1 at once; the others store a command state with pending 0; no setter read stores progress or phase. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0544](../experiments/EXP-0544-order-machine/), [EXP-0545](../experiments/EXP-0545-order-machine-cells/) |
 | AI-488 | The executor reads the pending kind only at progress 0; progress 1, 2, 3, 4 and 0xff run their own arms, 5..0xfe clear progress, and the action word is rebuilt from progress before the action body runs. | High | ✔ promoted (branch candidate) | [EXP-0544](../experiments/EXP-0544-order-machine/) |
 | AI-489 | A cast order whose ord+0x60 is 0, as both manual cast setters leave it, is installed once: the install pass sets progress 2, then resets command state to 0xc and pending to 0, and the action body idles on that tick. | High / Medium | ✔ promoted (branch candidate) | [EXP-0544](../experiments/EXP-0544-order-machine/) |
-| AI-490 | The dispatcher calls R0014 on every commanded member before the opcode arm; it acts only on a scroll pointer of effect kind 0x29, not while the action word is 0xd or 0xe with completion 0, and stores no progress, phase or action. | High | ✔ promoted (branch candidate) | [EXP-0544](../experiments/EXP-0544-order-machine/) |
+| AI-490 | The dispatcher calls R0014 on every commanded member before the opcode arm; it acts only on a scroll pointer of effect kind 0x29, not while the action word is 0xd or 0xe with completion 0, and stores no progress, phase or action. | High | ✔ promoted (branch candidate, amended) | [EXP-0544](../experiments/EXP-0544-order-machine/) |
 | AI-491 | No player order read cuts or restarts a running strike or cast; a move acts at the first progress-0 executor pass, and the other orders after a group pass writes their pending kind (Medium). | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0544](../experiments/EXP-0544-order-machine/), [EXP-0545](../experiments/EXP-0545-order-machine-cells/) |
 | AI-499 | Progress 3 and 4 have arm exits (mover test `R0040` nonzero; bit 0x100000 clear) and the 0xff arm keeps progress (High); the tail's `mover+0x98` branch and the writers of the bit are read in `AI-510` to `AI-512`. | High / Medium | ✔ promoted (branch candidate, amended, partially retracted) | [EXP-0545](../experiments/EXP-0545-order-machine-cells/), [EXP-0546](../experiments/EXP-0546-order-machine-step/) |
 | AI-500 | Order-record stores of progress `ord+0x09` outside the executor lie in 12 segments (values 0 to 3); the clears of 0xff read are in `R0146`; mover-record stores are separate; displacement census. | Medium | ✔ promoted (branch candidate) | [EXP-0545](../experiments/EXP-0545-order-machine-cells/) |
@@ -5958,6 +5958,9 @@ deletes the active Spell. The install-to-admission gap and the exit tick are not
 **Confidence.** High: the whole body is read, from one image read through both roots (not a
 second witness); the call census is a rel32 scan
 whose hits all fall on call instructions of windows read, except `L14657` and `L13775`.
+
+**Amended.** By `AI-1273`: the compare loads `actor+0x64` and reads its byte `+8` with no test of the pointer
+(`L21184..L21185`); with `+0x64` zero the read is at address 8. Grades are unchanged.
 
 ### AI-491
 
@@ -12379,7 +12382,7 @@ Move to that unit's cell in Move mode, and record `ord+8`, `ord+0x0c` and the fi
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1222 | A second scroll in a scroll cast is taken and queued. Guarded state (action 0xd/0xe, completion 0): first cast completes, second pays mana. In the gap and at the exit tick a matching scroll cancels the first, returning it (`AI-490`). | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+| AI-1222 | A second scroll in a scroll cast is taken and queued. Guarded state (action 0xd/0xe, completion 0): first cast completes, second pays mana. In the gap and at the exit tick a matching scroll cancels the first, returning it (`AI-490`). | High / Medium | ● active (branch candidate, amended) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
 
 ### AI-1222
 
@@ -12428,6 +12431,10 @@ store at `L20695` is Medium), and no census covers other holders of the first sc
 **Unknown.** The run that settles it: in the original, a hero with two scrolls of a long-cast spell reads the first;
 during the cast it reads the second. Record the pack's scroll count after each use, whether both spells take effect,
 and the hero's mana before and after the second cast.
+
+**Amended.** By `AI-1273` and `AI-1274`: a second scroll read while the hero walks to the first target meets the
+helper's compare, which reads the active Spell `+0x64` with no null test; a third scroll read after the first cast's
+tail replaces the pending second Spell or, after its install, adds a third cast. Grades are unchanged.
 
 ## A pickup order given to several heroes (EXP-0686)
 
@@ -13061,6 +13068,96 @@ then casts Darkness centred on itself, with saves before the cast, at the cast a
 and at `L03044` (through the two callers `L00007` and `L03045` of `R0002`; the rider's meaning of that actor is
 `ANIM-111`'s, not read); it stays Medium for `L03043`. Calls through a register or a computed table are not
 enumerated (no dword in the image equals an entry). Its Medium for later stages stands.
+
+## A second and third scroll of one spell: walking and wind-up cases (EXP-0693)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1273 | A second scroll read while walking to a first scroll's target meets the helper's unguarded `+0x64` compare: 0 reads address 8; another spell id leaves the first scroll lost and its pending Spell replaced; the same id returns it. | High / Medium | ● active | [EXP-0693](../experiments/EXP-0693-rom1-combat-remainder/) |
+| AI-1274 | With three scrolls, a second read during the first cast's wind-up and a third before the second installs give two casts and no mana; a third read after that install and before its admission gives three casts and mana once. | High / Medium | ● active | [EXP-0693](../experiments/EXP-0693-rom1-combat-remainder/) |
+
+### AI-1273
+
+Composed from committed listings; no new window. Listings: EXP-0414 `evidence/functions-main.txt` (bodies of the
+helper `R0014`, the actor setter `R0011` and the action body `R0037`), EXP-0545
+`evidence/listings/b17-scroll-arm.txt` (scroll arm `L00038`).
+
+- The arm. For order 0x25 the arm takes one unit from the pack (`R0095`, `L20692..L18704`), tests effect kind
+  0x29, stores `actor+0x68` = the taken unit with no test of the old value (`L00039`), builds a Spell from effect
+  byte `+0x40` (`R0463`) into `actor+0x44` (`L00040`) and calls the setter `R0011` (`L15280`).
+- The setter. For each member with a parked Spell it stores, in the order block `[actor+0x158]`, `+0x28` = target
+  (`L19556`), `+0x30` = the parked Spell (`L19557`) and pending byte `+8` = 0 (`L00031`); action `actor+0x54` = 0
+  (`L00030`), command state 0xd (`L13497`) and `actor+0x44` = 0 (`L19559`). It stores neither `+0x64` nor
+  `+0x68`. A second setter call therefore overwrites the order's Spell pointer, the only holder of the first parked
+  Spell in these bodies.
+- The active Spell. The install of a target cast stores `actor+0x64` from order `+0x30` only when the reach gate
+  passes; otherwise the approach runs and `+0x64` is untouched (`AI-489`, `AI-1261`, `AI-1163`). The action body's
+  tail clears `+0x68` and `+0x64` only when `+0x68` is nonzero (`L06168..L19322`, `je L19321`; stores
+  `L00043`, `L00044`; `AI-1093`), so after a book cast `+0x64` keeps that cast's Spell and after a scroll cast it
+  is 0; the cut routine `R1380` also clears it (`MAGIC-405`).
+- The helper on the second read. The dispatcher runs `R0014` before the arm (`AI-490`). With `+0x68` = the first
+  scroll, its byte `+0x44` not 2 (the class-14 initializer assigns 0, 3, 4 or 5, `ITEM-MAGROW-177`), effect kind 0x29
+  and an action other than 0xd or 0xe (the setter stored 0; the walk stores 1, `AI-1163`), it loads `+0x64` and reads
+  its byte `+8` (`L21184..L21185`) with no test of the pointer, then compares it with the effect's word `+0x40`
+  (`L21186..L21187`, `jne L21188`).
+- Outcomes by `+0x64` at that read:
+  - 0 (the last cast was a scroll cast, `L00043..L00044`; a hero that has not cast since construction or load holds
+    0 only if its construction or load leaves `+0x64` zero, which no cited claim reads): the read is at address 8. What
+    follows is not in the listings read.
+  - A Spell of another id (a book cast left it): the helper posts an error message through `R1347`
+    (`L21188..L21189`; the receiving handler is Unknown, `ITEM-MAGROW-177`) and changes no actor field; the arm
+    takes the second scroll (pack 3 -> 1 over the two reads) and overwrites `+0x68`, so the first scroll is held by no
+    pointer these bodies keep; the setter replaces the first pending Spell by the second. One cast takes effect when
+    the reach gate passes, with `+0x68` nonzero at admission, so no mana is paid (`MAGIC-317`).
+  - A Spell whose id equals the scroll's effect word: the helper calls that Spell's `vt+4` with 1 (`L21190..L21191`),
+    stores `+0x64` = 0 (`L16094`), returns the first scroll to the pack through `R0929` (`L13778`) and stores
+    `+0x68` = 0 (`L21192`); the arm then takes the second scroll (pack 3 -> 2 -> 3 -> 2). One cast, no mana.
+
+**Confidence.** High for every listed store, test and branch. Medium for the composed sequence: which `+0x64` value
+the hero carries depends on its history (other writers of `+0x64`: `AI-609`, Medium), the pending kind is rewritten by
+the group pass (`AI-491`), and the pack arithmetic of the take and the return is `AI-1222`'s Medium.
+
+**Unknown.** The outcome of the read at address 8 (no exception handler was read). Settle with the original: a hero
+mage that has not cast since the mission start reads a scroll of a long-cast spell at a unit beyond its reach, then
+reads a second scroll of the same spell while walking; record whether the program faults, then the pack's scroll
+count, the casts that land and the mana, per tick. Repeat after a book cast of another spell and after a book cast of
+the same spell. A move order given during the walk reaches the same read.
+
+The helper runs before the opcode arm for every order (`AI-490`), so these outcomes follow any order given while
+`+0x68` holds a scroll and the action word is not `0xd` or `0xe`; the second scroll is the case read here.
+
+**Amends.** `AI-490`: the compare dereferences `+0x64` unconditionally. `AI-1222`: its case set is extended to the
+walking case. **Extends.** `AI-357`, `MAGIC-317`, `AI-489`, `AI-1261`, `AI-1163`, `AI-609`.
+
+### AI-1274
+
+Composed from the bodies of `AI-1273` and the published sequence of `AI-1222`; no new window.
+
+- Read 1 (in reach): pack 3 -> 2, `+0x68` = scroll 1, pending Spell 1. Install: `+0x64` = Spell 1, action 0xd
+  (`AI-489`); admission with `+0x68` nonzero subtracts no mana (`MAGIC-317`).
+- Read 2 during the wind-up (action 0xd, completion `+0x136` 0): the helper returns at `L00042` (`AI-490`); the arm
+  takes scroll 2 (pack 1), stores `+0x68` = scroll 2 (scroll 1 held by no kept pointer) and the setter makes Spell 2
+  pending.
+- First application: Spell 1 applies (`L00008`); the tail finds `+0x68` = scroll 2, releases it through `vt+4` when
+  its kind is 0xe (`L05240..L13251`), releases Spell 1 (`L13252`) and stores `+0x68` = 0 and `+0x64` = 0.
+- Read 3 before the second install: the helper returns at `L21193` (`+0x68` is 0); the arm takes scroll 3 (pack 0)
+  and the setter replaces pending Spell 2 by Spell 3 (`L19557`). Spell 3 installs and is admitted with `+0x68` =
+  scroll 3: no mana. Casts taking effect: Spell 1 and Spell 3; mana unchanged throughout; pack 0.
+- Read 3 after the second install and before its admission: the helper returns at `L21193`; the arm stores `+0x68` =
+  scroll 3 and Spell 3 becomes pending. Spell 2 is admitted with `+0x68` nonzero (no mana) and applies; its tail
+  releases scroll 3 and Spell 2 and clears both pointers. Spell 3 then installs with `+0x68` = 0, and its admission
+  subtracts the mana cost when the mage predicate holds (`L01998..L14736`, `MAGIC-317`). Casts: three; mana paid
+  once, at the third admission, for a caster for whom the mage predicate holds (`L01998..L14736`); pack 0.
+
+**Confidence.** High for each step's instructions. Mana paid once holds for a caster for whom the mage predicate holds
+(`L01998..L14736`). Medium for the sequence across ticks: the group-pass cadence
+(`AI-491`), the admission tick against the read tick, and the pack arithmetic (`AI-1222`).
+
+**Unknown.** Settle with the original: a hero mage with three scrolls of one long-cast spell reads the first at a unit
+in reach, the second during the wind-up and the third once before and once after the second cast's start; record per
+tick the pack count, `actor+0x64`, `+0x68`, the casts that land and the mana.
+
+**Extends.** `AI-1222`, `AI-490`, `MAGIC-317`.
 
 ## Slot draw and `R0393` reach for a mage-bit melee actor (EXP-0692)
 
