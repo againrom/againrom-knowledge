@@ -306,3 +306,5 @@ Ranged is the same machine: the only melee/ranged test in the simulation is
 `attacker+0x12c > 1`, and it picks between two **network opcodes** (0x71 melee, 0x72 shot). No
 projectile actor carries the damage — the shot resolves through the same `R0265` after the
 distance-proportional `extra` ticks.
+
+With a Building victim the swing start runs as for a unit: an invisible attacker's id-15 counter is set to 1 at `L14864` when the Building has an owner, and left when its owner word is 0 (AI-1278, Medium).

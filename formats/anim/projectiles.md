@@ -571,3 +571,7 @@ partially retracted; the remaining driver clauses stand. — ANIM-TELEPORT-168
 In one owner series both picture-60 records keep their stored points across the
 caster's relocation, and actionphase plus remaining equals 21 in every stored
 record. — SAV-1255, ANIM-TELEPORT-172
+
+At a cast release the stored target `actor+0x5c` is passed as is; the prelude of the apply tests the target only against null (MAGIC-644; arms of ids 20, 6, 11 read it further, MAGIC-482); what a deleted target does is Unknown.
+
+Of the shipped weapon spells, Fire Arrow, Lightning and Stone Curse read the target's virtual predicates `vt+0x2c` and `vt+0x34`, its owner and, for Stone Curse, the word `+0xca` at application, and, in the bodies read, no distance or sight; Prismatic Spray's selector ranks by distance and gates by visibility; the transport flight of Fire Arrow and Lightning is unread (MAGIC-645, Medium).

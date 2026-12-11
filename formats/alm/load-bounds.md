@@ -112,3 +112,5 @@ types4/5/6/8/9. Zero outside-rectangle/roster counters describe this population
 only. The corpus output label type9_target_word measures raw u32 at +0x0e,
 combining two wire words; it does not establish a semantic target range.
 — ALM-CORP-326
+
+With a Building victim the swing start runs as for a unit: an invisible attacker's id-15 counter is set to 1 at `L14864` when the Building has an owner, and left when its owner word is 0 (AI-1278, Medium).

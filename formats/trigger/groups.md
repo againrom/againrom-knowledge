@@ -233,3 +233,5 @@ last member and reads 0 — which is what makes a `== 0` comparison reachable at
 has **no null path**: it dereferences its group unconditionally. What keeps that safe is the
 binder, which never builds a check whose `Target_Group` failed to resolve; the trigger that names
 the unbuilt check then resolves to **slot 0**, which is the hazard that replaces it.
+
+The join walk `R0065`, read whole, stores nothing at Player `+0x5e..+0x61` in its own body, so the join keeps the recorded drop word; its own calls of the range wrapper are the random `.alm` entry and the two coordinates of the drop block; the placements it calls draw further (SESSION-126, SESS-091; High / Medium).

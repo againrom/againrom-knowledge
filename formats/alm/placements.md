@@ -605,3 +605,5 @@ the 2^32-1 execution-limit clauses of ALM-LIM-067 are partially retracted.
 The selected corpus reaches seven elements per loot record. Arbitrary
 numeric text/script reference bounds remain Unknown at the unread binder.
 — ALM-LOAD-320, ALM-CORP-326, ALM-SCRIPT-327
+
+With a Building victim the swing start runs as for a unit: an invisible attacker's id-15 counter is set to 1 at `L14864` when the Building has an owner, and left when its owner word is 0 (AI-1278, Medium).

@@ -1199,3 +1199,56 @@ equip are not separated. After a SAVE and a LOAD of each state the slot and the 
 key-44 Effect arm, equip or child start ran on the three heroes (the armour equip was probed at three of them only);
 each LOAD equipped items on two other units. A worn robe whose Effect had been set to key 44 while worn stayed
 unapplied through a SAVE and a LOAD. Other Effect keys, shield and second hand stay Unknown.
+
+## Key senders, posted list, LOAD join, compile slots, class thresholds and the Group record (additions)
+
+Key P (R2-ENGINE-3605, amending R2-ENGINE-1179): EN, the P sender puts at most one unit id in its 0x13 message, the
+first member of the view's list whose dword +0x80 is nonzero and whose +0x1b8 has bit 0 set; the picked speaker's slot
++0x84 then passes its voice field to the sound routine at most once per 3000 ms; its own body names no text routine
+(callees unread).
+
+Key L (R2-ENGINE-3606, amending R2-ENGINE-1198 and R2-ENGINE-2026): EN, no direct store to message byte +4 appears in
+the 15 client senders or the first 120 instructions of the transport (callees and the L sender body unread, Medium); the
+command decoder stores +4 = 1 for types 0x12 and 0x13 after the handler read, so the Group build applies to a message
+that passes it; a type 0x12 message reaching the dispatcher with +4 below 1 ends at the common end with no action.
+
+Posted list (R2-ENGINE-3607, amending R2-ENGINE-2950): EN, the list's base constructor keeps no pointer to it and no
+caller of its slot +8 is found, so by the forms searched a SAVE taken before the next script tick writes no posted
+record (Medium).
+
+LOAD join (R2-ENGINE-3608, amending R2-SESSION-486): EN, by a static read (Medium: the mission-save test
+`L2.01830` is read as a branch only) a mission save's LOAD calls mission entry with argument 1, which sends 0x04 with
++0xa = 1; the join then skips the party placement and, for a Player with a hero, sends 0xba with all 2,560 bytes of
+Player +0x44, a send the join's flag does not test; that the bytes are the loaded ones is Medium (R2-SESSION-486).
+
+Compile slots (R2-ENGINE-3609, amending R2-ENGINE-520): EN, the action compile loop raises its slot counter only after
+a successful compile; a failed node is logged and keeps the counter, so the next compiled node takes its slot. When no earlier node failed, a
+Pointer whose own node failed therefore holds the next compiled node's slot, or a slot no node filled (Medium:
+R2-ENGINE-520 and R2-ENGINE-512 at their grades).
+
+Class thresholds (R2-ENGINE-3610, amending R2-ENGINE-1606 and R2-ENGINE-1795): EN, the setter has one direct call, in
+the template loader's tail, and no stored reference; the loader has one direct caller, unit initialisation, which has
+nine direct call sites (the five before it and the four at L2.15773..L2.15774 are unread). That a Human hired or created after the mission has
+started reaches the setter only while it is constructed is read in RU only (R2-ENGINE-1795, Medium).
+
+Group record (R2-ENGINE-3611, amending R2-ENGINE-2393): EN, the record constructor fills its 0x50 bytes with 0, word
++0x0a included, then stores +8, +9, +0x20 = 0, +0x45 = 1 and +0x4c.
+
+## Session counters, waypoint stage, map-build gate, counter +0xc710, withdraw message byte and Units word +0xe
+
+- The EN server constructor stores Session `+0` = `+4` = 0; LOAD reads both from the save (a new server is Medium,
+  R2-ENGINE-3090), so the world-pass and health phases continue from the saved values on that route (R2-ENGINE-3645;
+  amends R2-ENGINE-1205 and R2-ENGINE-1209).
+- EN displacement scan of `+0xbdea`..`+0xbdfd` (the census of R2-ENGINE-2194): session init and the unreferenced
+  `L2.03210` have displacement stores of the stage byte `+0xbded` (a block copy and a pointer store without that
+  displacement are not excluded); init and the order-0x18 planner store `+0xbdfc`. The setters of orders 0x18 and 0x19
+  have no direct or dword reference in EN (Medium); whether a scene, a map record or a save gives a unit order 0x18 or
+  0x19 is not read (Unknown) (R2-ENGINE-3646; amends R2-ENGINE-1896).
+- Server `+0x174` is the constructor's 0 at a creator-built start, so the map-build gate skips no row there (Medium);
+  LOAD restores the saved value (R2-ENGINE-3648; amends R2-ENGINE-2283 and R2-SESSION-068).
+- Session `+0xc710`: base-register operands occur in three instructions per image, its only reader is its own increment;
+  absolute, index and block-copy forms are not covered (Medium) (R2-ENGINE-3647).
+- Byte `+4` of the type 0x46 withdraw message has no writer in the sender or the EN transport body; its value at receipt
+  stays Unknown (R2-ENGINE-3649; amends R2-ENGINE-2026).
+- The EN Units template loader clears word `+0xe` and fills the unit from the first matching row through the stat reader
+  `L2.02669` (R2-ENGINE-777; R2-ENGINE-3650).

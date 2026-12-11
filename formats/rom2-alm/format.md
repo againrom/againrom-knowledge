@@ -1418,3 +1418,22 @@ step changed the cell byte between counter 9 and 10 of 19 (R2-ENGINE-3492, amend
 poked to 0 ran no death in the 10 s before a cast reached it (R2-ENGINE-3493, amending R2-ENGINE-3206). A bag scroll
 poked to a teach first Effect ran no item use when dropped on the mage's portrait (R2-ENGINE-3494, amending
 R2-ENGINE-3112).
+
+## Session counters, waypoint stage, map-build gate, counter +0xc710, withdraw message byte and Units word +0xe
+
+- The EN server constructor stores Session `+0` = `+4` = 0; LOAD reads both from the save (a new server is Medium,
+  R2-ENGINE-3090), so the world-pass and health phases continue from the saved values on that route (R2-ENGINE-3645;
+  amends R2-ENGINE-1205 and R2-ENGINE-1209).
+- EN displacement scan of `+0xbdea`..`+0xbdfd` (the census of R2-ENGINE-2194): session init and the unreferenced
+  `L2.03210` have displacement stores of the stage byte `+0xbded` (a block copy and a pointer store without that
+  displacement are not excluded); init and the order-0x18 planner store `+0xbdfc`. The setters of orders 0x18 and 0x19
+  have no direct or dword reference in EN (Medium); whether a scene, a map record or a save gives a unit order 0x18 or
+  0x19 is not read (Unknown) (R2-ENGINE-3646; amends R2-ENGINE-1896).
+- Server `+0x174` is the constructor's 0 at a creator-built start, so the map-build gate skips no row there (Medium);
+  LOAD restores the saved value (R2-ENGINE-3648; amends R2-ENGINE-2283 and R2-SESSION-068).
+- Session `+0xc710`: base-register operands occur in three instructions per image, its only reader is its own increment;
+  absolute, index and block-copy forms are not covered (Medium) (R2-ENGINE-3647).
+- Byte `+4` of the type 0x46 withdraw message has no writer in the sender or the EN transport body; its value at receipt
+  stays Unknown (R2-ENGINE-3649; amends R2-ENGINE-2026).
+- The EN Units template loader clears word `+0xe` and fills the unit from the first matching row through the stat reader
+  `L2.02669` (R2-ENGINE-777; R2-ENGINE-3650).

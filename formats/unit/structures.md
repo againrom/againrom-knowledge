@@ -208,3 +208,5 @@ scripts, other receivers and visible native behavior remain Unknown.
 In the use arm the path for inn kinds 43..45 and school kinds 49..51 holds no store, message, purse, item or
 experience call of its own (High); the lookup helpers' effects, a nearby second receiver and mission scripts are
 not excluded (Medium). — TAVERN-047, AI-485
+
+With a Building victim the swing start runs as for a unit: an invisible attacker's id-15 counter is set to 1 at `L14864` when the Building has an owner, and left when its owner word is 0 (AI-1278, Medium).

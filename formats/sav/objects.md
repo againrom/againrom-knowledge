@@ -441,3 +441,7 @@ Unknown; source +0x44 is omitted and the containing list supplies the target
 association. The read Unit post-load body does not touch Unit+0x20; the
 Effect post-load hook calls the unread R1595. A missing display mark does
 not prove object removal. — SAV-1396
+
+Of the three dword stores of 2 at `[reg+8]` outside the order code, one is an AreaEffect field (Distribution 5) and two write records of `L21227` and of the third argument of `R0535` (callers unread); no read routine stores pending order 2 for a Prismatic Spray, whose caster holds its own Group or, built by `R0914`, none (AI-1277, High / Medium).
+
+PointEffect byte `+0x41` is 1 from both SpellEffect base constructors and `(Spell+0x0a == 0)` from the one builder store `L06026`, is saved and loaded with the effect, and when 0 skips the tick's credit stores and struck-hook call, so the tick's credit stores and hook call are skipped for a Defensive point spell; the child's resolver path is separate (AI-650, MAGIC-637; MAGIC-643, High / Medium).

@@ -6549,3 +6549,113 @@ Listings `evidence/n11/listings/w-R0476.txt` (`R0476..L20220`, to `ret 4`), `w-L
 **Unknown.** Whether a real save carries a differing word. Settle with the original: load a save whose hero knows a spell, cast it and compare the mana taken with the table column; a save edited in the four bytes of one record would separate the two sources.
 
 **Amends.** None. **Extends.** `MAGIC-SPELL-001`, `SAV-SPELL-044`, `MAGIC-420`, `MAGIC-501` (its Medium on a loaded `Spell+0x0c` that differs from the table: the load arm keeps the saved word), `MAGIC-CAST-003`, `UNIT-154`, `TEXT-096`.
+## PointEffect +0x41, a removed target at release, weapon-spell target reads (EXP-0694)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-643 | PointEffect +0x41: 1 from the base constructors, (Spell+0x0a == 0) from builder L06026, saved by R1600; 0 skips the tick's credit stores and hook call (the child's resolver path is separate). | High / Medium | ● active | [EXP-0694](../experiments/EXP-0694-rom1-div-fresh/) |
+| MAGIC-644 | A release passes actor+0x5c as is; the prelude of R0003 tests it only against null (L06172), no lookup by id; the id-20 and other arms read it further (MAGIC-450, MAGIC-482); a deleted target's outcome is Unknown. | High / Medium | ● active | [EXP-0694](../experiments/EXP-0694-rom1-div-fresh/) |
+| MAGIC-645 | Weapon spells 1, 13, 20 read the target's vt+0x2c, vt+0x34, owner and (20) Earth word +0xca, no distance or sight in the bodies read; the transport flight and vt bodies are unread; Prismatic Spray's selector reads both. | Medium | ● active | [EXP-0694](../experiments/EXP-0694-rom1-div-fresh/) |
+
+### MAGIC-643
+
+Listings: committed EXP-0664 `evidence/code-en/listings/q3-pointeffect-tick.txt` (`R0266`, whole), EXP-0595
+`run1/release-application.txt` (`R0002..R0674`), this experiment's `evidence/n2/listings/w-R1600.txt` (36
+instructions, whole) and the N1 store census `evidence/n1/dispstores.tsv`; counts in `evidence/derived/d1-counts.tsv`.
+
+- Writers. The SpellEffect base constructors store byte `+0x41` = 1 (`L09053` in `L08020`, `L09055` in
+  `L05979`). The apply suffix builds the one PointEffect (`R1046` called at `L05875` for Distribution 1 and a
+  non-null target) and stores `+0x41` from the Spell's byte `+0x0a`: `mov al, [edx+0xa]`, `neg`, `sbb`, `inc`
+  (`L21234..L21235`), so 1 when that byte is 0 and 0 otherwise, at `L06026`. The same block stores the caster at
+  `+0x3c` only when `R0416(caster)` returns 0 (`L21236..L08775`) and the Spell id at `+0xc` (`L06025`).
+- Save. `SpellEffect::Serialize` `R1600` writes bytes `+0x40` and `+0x41` through `L08298` when `R1123` is
+  nonzero (`L21237..L21238`) and otherwise reads both through `R1581` into `this+0x40` and `this+0x41`, whose
+  addresses it forms with `add` (`L21239..L21240`), so a loaded PointEffect keeps the saved byte.
+- Census. In `L05293..L21241` the byte stores at displacement `0x41` are exactly these three (`L09053`,
+  `L09055`, `L06026`); no store at `0x3e` or `0x3f`; 21 word or dword stores at `0x40` overlap the byte by width.
+  Two of them, `L21199` and `L19088`, store through the PointEffect's target (`[ebp-4]`), not the effect; the other
+  19 are not classified by base here. Outside the zone the sweep counts 6 stores at `0x41`, 5 at `0x3e`, 7 at `0x3f` and
+  218 at `0x40`, not classified.
+- Reader. The tick `R0266` reads it once at `L16825`; this is the only read of a PointEffect's byte read here: no census of
+  loads ran, and the slot `+0x48` listing holds five loads at displacement `0x41` of another object (`L17756`,
+  `L21242`, `L21243`, `L21244`, `L21245`). The read is `mov al, [edx+0x41]` at `L16825`, `test`, `je L21246` at
+  `L21194` (`MAGIC-637`).
+  With 0 the tick skips the credit stores `victim+0x40` (`L21199`, `L19088`) and `victim+0x48` (`L19083`) and the
+  struck-hook call `L00876`; the child's `vt+0x3c` damage at `L05993` comes before the test and runs either way.
+- Meaning. `MAGIC-ATTRGATE-118` reads the Spell's cached byte `+0x0a` as 1 exactly for the Spells column Defensive = 1.
+  So `+0x41` = 1 marks a non-Defensive point spell: its damage is credited to the caster and the victim's struck hook
+  runs; a Defensive point spell applies its child and skips those two credit stores and the hook call; the child's
+  DirectDamage reaches the resolver, which records the attacker itself (`AI-650`, `MAGIC-637`).
+
+**Confidence.** High for the instructions, the `0x41` byte-store census in the zone (linear Capstone sweep of `.text`,
+554587 instructions) and the Serialize body. Medium that no other routine writes a PointEffect's `+0x41`: the 19
+unclassified zone stores at `0x40`, the 6 stores at `0x41`, 5 at `0x3e`, 7 at `0x3f` and 218 at `0x40` outside the zone (236), block copies and stores through computed addresses (as in
+the Serialize LOAD arm) are not excluded. The column identity is `MAGIC-ATTRGATE-118`'s (High / Medium).
+
+**Unknown.** None for the static read. A save edited to flip `+0x41` of a live PointEffect, loaded in the original, would
+show whether any other writer resets it.
+
+**Amends.** None. **Extends.** `MAGIC-ATTRGATE-118` (the constructors' 1 and the load path), `AI-650` (its point-spell row:
+`+0x41` is the Defensive test), `SAV-CLASSSER-172` (the fields of slot-2 target `R1600`). **Builds on.** `MAGIC-225`,
+`MAGIC-637`, `AI-706`, `SAV-CLASSSER-173`, `SAV-CLASSSER-174`, `SAV-1011`; the save of both bytes by `R1600` restates
+`SAV-CLASSSER-173` and `-174`.
+
+### MAGIC-644
+
+Composed from committed listings; no new window. Listings: EXP-0595 `run1/actor-tick.txt` (`L19350..L04544`) and
+`run1/release-application.txt` (`R0002..R0674`), EXP-0664 `q3-pointeffect-tick.txt`.
+
+- The pointer. Action `0xd` pushes `actor+0x5c` and calls `R0002` (`L14302..L00007`, `MAGIC-540`), which calls
+  `R0003(spell, caster, target, 0, 0)` at `L03044` except for id 14 (`MAGIC-516`). No read route clears
+  `actor+0x5c` when its target dies or leaves (`AI-636`, `AI-1114`); the executor tail can replace the active fields
+  (`AI-354`), which installs another target, not a re-resolved one.
+- The deciding instruction. In `R0003` the target argument `[ebp+0xc]` appears 7 times in the prelude (`MAGIC-450`'s count; listed here: `L21247` (wrapper), `L17704` (the argument of the caster's `vt+0x68`, called only when `[ebp-0x10]` is 0
+  and `caster+0x68` is 0: `cmp` at `L05223` and `L05224`, `jne L20455` at `L21248` and `L17880`), the test
+  `cmp [ebp+0xc], 0` at `L06172` with `jne L16485` at `L06147`, the Position copy from `target+0x10` (`L16485`)
+  and the size `vt+0x1c` (`L21249..L21250`), which are the seven sites read here, before the point record is complete. The suffix tests it against 0 again (`L05217`) and passes it to the
+  PointEffect constructor (`L17709`). In the prelude no operand reads an id of the target and no call looks it up; the arms read it further (id 20: `vt+0x2c`
+  at `L21251..L21252`, `je L21253`, `MAGIC-482`; ids 6, 11, 23, 24, 27, 28: `MAGIC-450`).
+- Release. A non-null pointer releases (`MAGIC-540`): the application runs, its result is ignored and the tick stores
+  phase 7. A target removed from the map but still an object keeps its owner by the read bodies (Medium); the pointer of
+  a deleted object is not read. For the PointEffect ids the first liveness-like test is the tick's: target `vt+0x2c`
+  (`L21254`), then owner `+0x14` (`L05864`, `je L18628` at `L18631`) before the child's damage.
+- Removed targets. The departure `R0121` unlinks the actor and sets the off-map bit (`MOVE-136`, `MAGIC-540`); no read
+  claim names a store of `+0x14` in it (`AI-1114` leaves 76 hits of its `mov [reg+0x14], 0` scan unclassified), so a
+  removed actor is expected to keep its owner, pass and be damaged (Medium). The participant drop `R1132` stores `+0x14` = 0 (`AI-1114`), so the release still happens but the
+  PointEffect skips the child's damage and retires (`L16491`).
+
+**Confidence.** High for the instructions and the operand list of the prelude. Medium for the outcomes, which compose
+`MAGIC-540`, `AI-1114`, `MOVE-136` and `MAGIC-404`; the caster `vt+0x68` callee is unread (it is skipped for a weapon or
+item cast, `caster+0x68` set).
+
+**Unknown.** The result for a deleted target. Settle with the original: a hero with Fire Arrow on its weapon attacks a
+monster that a script removes during the wind-up; record the caster's `+0x54`, `+0x58`, `+0x5c` and the target's
+`+0x14`, `+0x94` at the release tick and the next three ticks.
+
+**Amends.** None. **Extends.** `MAGIC-540` (the instruction that decides it), `MAGIC-404`, `MAGIC-450`. **Builds on.**
+`MAGIC-450`, `MAGIC-482`, `MAGIC-571` (which already reads the `L06172` compare).
+
+### MAGIC-645
+
+Composed from committed listings and tables; no new window. EXP-0595 `run1/release-application.txt`, EXP-0648
+`evidence/generated/databin-spells-en.tsv` (Spells parameters 5 and 8), EXP-0664 `q3-pointeffect-tick.txt`.
+
+| id | route at release | target reads | delivery (parameter 5) |
+|---|---|---|---|
+| 1 Fire Arrow, 13 Lightning | `R0003` prelude, damage half, suffix PointEffect (Distribution 1) | null test, Position copy and size (the point is not read, `MAGIC-450`); tick: `vt+0x2c`, owner `+0x14`, `vt+0x34` | 2: SpellTransport `R0633` built from the caster's `+0x10` and parameter 7 (`L05109..L03052`) |
+| 20 Stone Curse | prelude, arm `L17707`, suffix PointEffect | as above, plus `vt+0x2c` (`L14925`, `je L21253`) and the word `+0xca` scaling the counter `+0x42` by (100 - it)/100 (`L05230..L14921`) | 1: queued at once (`L05877..L05395`) |
+| 14 Prismatic Spray | not from the release (`R0002` skips it); admission `R0268`, selector `R0109`, then `R0003` per entry | the selector's distance ranking and the secondaries' visibility gate (`AI-863`, `AI-SPRAY-267`) | 2 |
+
+- In the bodies read, no arm of ids 1, 13 and 20 reads the target's position for its own effect, a distance or a sight word; the
+  prelude's Position record is consumed only by the area ids, Teleport and Control Spirit (`MAGIC-450`).
+- Whether the SpellTransport of ids 1 and 13 reads the target's position or distance during its flight is not read.
+
+**Confidence.** Medium: High for each cited instruction and table value; the transport body, the target `vt+0x2c` and
+`vt+0x34` bodies of every class and the selector's callees are not read here.
+
+**Unknown.** Settle with the original: a mage with a Lightning staff attacks a monster that walks away during the
+flight; record whether the damage lands and the transport's position each tick.
+
+**Amends.** None. **Extends.** `MAGIC-450`, `MAGIC-531` (the target reads of the four shipped weapon ids), `MAGIC-516`.
+**Builds on.** `MAGIC-482` (the Stone Curse and Drain Life arms read `vt+0x2c`), `MAGIC-453` (the kind-4 resistance word),
+`MAGIC-483`. `vt+0x2c` and `vt+0x34` are virtual predicates whose bodies are not read; "class" is a reading.

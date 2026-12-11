@@ -4631,7 +4631,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs, sha25
 | AI-408 | No `mover` access in the state-3 body, swing start and strike ranges or their 16 direct callees (five virtual calls unread); the countdown continues, the strike tests reach only, and 0x72 carries `(facing + 8) >> 4` at load. | High / Medium | ● active | [EXP-0493](../experiments/EXP-0493-ranged-release-facing/EXP-0493.md) |
 | AI-409 | The shot builder reads the 0x72 direction; while the `+0x86` victim lookup succeeds the projectile driver re-reads the victim's point every tick, so projectile direction is not the stored direction. ShootDelay is `units.reg` data. | Medium | ● active | [EXP-0493](../experiments/EXP-0493-ranged-release-facing/EXP-0493.md) |
 | AI-410 | A shot can leave over one heading from the drawn facing if the victim's bearing changes by more than one heading between load and shot (not computed); on identical delta vectors 8-way and 16-way indices differ by at most half a heading. | Medium | ● active | [EXP-0493](../experiments/EXP-0493-ranged-release-facing/EXP-0493.md) |
-| AI-411 | Pending order 2 loads a cycle with no facing or distance test, but its only immediate setter `L13240` has no reference in the scanned population (`E8`/`E9`, dword pointers, `[reg+8]`, `[reg+9]` stores), so no read route reaches it. | Medium | ● active | [EXP-0493](../experiments/EXP-0493-ranged-release-facing/EXP-0493.md) |
+| AI-411 | Pending order 2 loads a cycle with no facing or distance test, but its only immediate setter `L13240` has no reference in the scanned population (`E8`/`E9`, dword pointers, `[reg+8]`, `[reg+9]` stores), so no read route reaches it. | Medium | ● active (amended) | [EXP-0493](../experiments/EXP-0493-ranged-release-facing/EXP-0493.md) |
 | AI-412 | The client drops a 0x72 message while the drawable run counter `+0xa0` is nonzero, as for 0x6b and 0x6d; for arcs of 0x21 or more the 0x6d count equals the sim step count; for the one-heading snap the sequence is Unknown. | Medium / Unknown | ● active (partially retracted) | [EXP-0493](../experiments/EXP-0493-ranged-release-facing/EXP-0493.md) |
 
 ### AI-405
@@ -4713,6 +4713,8 @@ The false gate clause is recorded in [`retracted.md`](retracted.md).
 **Unknown.** Indirect callers, register-form stores and orders loaded from saves or scripts.
 
 `AI-FACE-066` and `AI-FACE-067` are narrowed in `claims/retracted.md` for these facts.
+
+**Amended.** By `AI-1277`: the three dword stores of 2 at `[reg+8]` write an AreaEffect (`L05400`), a record of `L21227` (`L13270`) and a record of `R0535`'s third argument (`L13271`, callers unread); that none is an order record is Medium.
 
 ### AI-412
 
@@ -8767,6 +8769,8 @@ write census that lie outside the simulation range or whose bodies were not
 read are also unread.
 
 **Amended.** `AI-826` reads the Drain Life arm whole and states its skip path; `AI-827` reads slot `+0x64` for the three classes that hold the hit routine; the caster's class is not matched to them. The Drain Life row's "none in the body read" now holds for the arm and that slot (High for the instructions, Medium for the callees `R1715`, `R0059` and the slot `+0x5c` callee of `R0870`). The poison row is unchanged.
+
+**Amended.** By `AI-1276`: the default token's slot `+0x48` (`R0843`) read whole calls directly neither the hook, the resolver, DirectDamage nor any `+0x4c` slot, and its callees are partly unread; by `MAGIC-643`: the builder stores the point row's `+0x41` as 0 exactly when the Spell's byte `+0x0a` is nonzero (Defensive, `MAGIC-ATTRGATE-118`); no other writer was excluded.
 
 ### AI-651
 
@@ -13277,3 +13281,100 @@ every campaign map loaded once, listing each actor with `actor+0x4c & 4` and a n
 **Confidence.** Medium for the zero reference counts (instruments: reference manager, call/branch and dword scan, immediate scan; blind spot: an address built by arithmetic or loaded from a computed table). Unknown for computed entry.
 
 **Unknown.** A breakpoint run of the original on `R0456` through one mission load and one 16-tick block, in each session mode, logging a hit or none.
+## Struck hook against effect ticks, stores of 2 at +8, Building swing start (EXP-0694)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1276 | No Effect token body read (8, 0xc, 0x11, slot +0x48) calls the struck hook, resolver or DirectDamage directly; callees partly unread; the PointEffect tick and AreaEffect tail call the hook. | High / Medium | ● active | [EXP-0694](../experiments/EXP-0694-rom1-div-fresh/) |
+| AI-1277 | AI-411's open dword stores of 2 at [reg+8]: L05400 is an AreaEffect field; L13270 and L13271 write records of L21227 and of R0535's third argument (callers unread); no read routine issues pending 2. | High / Medium | ● active | [EXP-0694](../experiments/EXP-0694-rom1-div-fresh/) |
+| AI-1278 | For a Building victim swing start R0245 runs as for a unit: an attacker with bit 15 of +0x144 set gets the id-15 counter set to 1 at L14864 if the Building has an owner; ownerless leaves it. | Medium | ● active | [EXP-0694](../experiments/EXP-0694-rom1-div-fresh/) |
+
+### AI-1276
+
+Pass N1: chain windows `evidence/n1/listings/w-R0843-0.txt`..`-3.txt` (`R0843..L04018`, 881 instructions, up to the
+jump table at `L04018`), census `evidence/n1/callers.tsv`, `callvt.tsv`, `dwordrefs.tsv`; counts in
+`evidence/derived/d1-counts.tsv`. Older bodies: `R0673` (`AI-512`), `R0565` (`AI-650`, committed EXP-0332
+`evidence/effect-hp.txt`).
+
+- The Effect class. The entries sit as dwords at `L14915`, `L21228`, `L04015` and `L14916`, `L21229`,
+  `L04016`: slots `+0x38` (tick `R0673`), `+0x40` (token body `R0565`) and `+0x48` (key slot `R0843`) of the
+  two vtables `L02981` and `L02980`. The tick calls slot `+0x40` on its period (`AI-512`, `AI-650`); the token body
+  handles tokens 8 (health), `0xc` and `0x11` (sight) and sends every other token to slot `+0x48` (`AI-650`).
+- Slot `+0x48` (`ITEM-EFFARM-146` read every arm of it). Its 27 calls are `R0442`, `R0859`, the target's `vt+0x30` (4) and `vt+0x50` (1), `R0017`,
+  `R1147`, `R0463`, `R0464`, `R0473` and `R1347`. None is the hook `R0226`, the resolver `R0265`,
+  DirectDamage `R0564` or a call through `+0x4c`. The direct callees `R0442`, `R0859`, `R0017`, `R1147`,
+  `R0463`, `R0464`, `R0473`, `R1347` and the targets of `vt+0x30` and `vt+0x50` are unread here.
+- Image census. The hook has 3 rel32 call sites (`L00875` in the resolver, `L00876` in the PointEffect tick,
+  `L00877` in the AreaEffect tail); the resolver has none here; its route is through the victim's `vt+0x4c` (`AI-650`, `AI-546`); DirectDamage
+  has one (`L16318`). Of the 34 calls through `+0x4c` none lies in `R0673..L04018`.
+- So no damage-over-time token body read of the Effect class calls the hook directly, and none calls the resolver
+  directly; the poison and key-path health changes (`R0565`, `L16320`, `L16321`) record no attacker. The ticks that
+  call the hook are the PointEffect tick (once, `MAGIC-643` gate) and the AreaEffect occupant tail, which pulsing area
+  spells run on each landing (`AI-650`).
+
+**Confidence.** High for the 27 calls of the slot, its branch targets, the 3 rel32 callers of the hook and the 34 `+0x4c`
+calls (linear Capstone sweep of `.text`, 554587 instructions); the dwords of `R0843`, `R0565` and `R0673` were
+searched in every section; a dword or `.text` table reference to the hook, the resolver or DirectDamage was searched only
+in `.rdata` and `.data` by `AI-650`. Medium for routes through the unread callees `R0442`, `R0859`, `R0017`,
+`R1147`, `R0463`, `R0464`, `R0473`, `R1347`, the targets of `vt+0x30` and `vt+0x50`, and the callees
+`AI-650` lists for the token body.
+
+**Unknown.** Settle with the original: a poisoned monster at 1 health dies to the poison tick; record its `+0x40` and
+whether its group turns on the poisoner.
+
+**Amends.** `AI-650`: its Unknown "the default token goes to the unread slot `+0x48`" is closed for that slot's own
+body. **Extends.** `AI-512`, `ITEM-EFFKEY-147`. **Builds on.** `ITEM-EFFARM-146` (read every arm of `R0843` and its calls),
+`MOVE-EVENT-061`, `MAGIC-443`.
+
+### AI-1277
+
+Pass N1 `evidence/n1/entries.tsv`; pass N2 windows `evidence/n2/listings/w-L21227.txt` (183 instructions) and
+`w-R0535.txt` (100); EXP-0595 `run1/release-application.txt`.
+
+- `L05400` lies in `R0003`: `mov dword ptr [edx+8], 2` through `[ebp-0x90]`, the AreaEffect the suffix builds, when
+  Spells parameter 8 is 5 (`L05106..L21230`, `cmp [eax], 5`, `jne L17703`).
+- `L13270` lies in `L21227`: `mov ecx, [ebp-0x48]`, `mov edx, [ecx+0x68]`, `mov dword ptr [edx+8], 2` after a string
+  compare `R2080` returns 0 (`L21231..L21232`): the record at `[this+0x68]` of `L21227`, whose type is not shown.
+- `L13271` lies in `R0535`: `mov eax, [ebp+0x10]`, `test`, `je L21233`, `mov dword ptr [eax+8], 2`: the record is the
+  third stack argument of `R0535` (`ret 0xc`); its callers are not read.
+- None of the three is shown to be an order record (`[actor+0x158]`). The one immediate byte writer of `ord+0x08` = 2 stays
+  `L13240`, with no reference (`AI-411`). A Prismatic Spray reaches its selector through the cast kinds 8 and 9 and
+  progress 2 (`AI-570`, `MAGIC-SPRAY-135`); in the read population no routine stores pending 2 for it. The selector
+  passes the caster's `+0x70` to `R0110`; an actor placed by the read walks holds the Group stored there by
+  `R0152`, a temporary caster of `R0914` holds 0 (`MAGIC-235`).
+
+**Confidence.** High for the three bases. Medium that none of the three is an order record: the type of `[this+0x68]` of
+`L21227` and of the third argument of `R0535` is not shown. Medium for "no routine issues pending 2": `AI-411`'s population (immediate
+byte stores, `[reg+8]` and `[reg+9]` displacements, rel32 and dword references) leaves register-value stores and loads
+from a save open.
+
+**Unknown.** Settle with the original: a save holding a member with `ord+0x08` = 2, loaded and run until its executor
+takes the order; record `ord+0x08`, `ord+0x09` and `actor+0x54`.
+
+**Amends.** `AI-411`: its three unresolved dword stores of 2 are classified as above. **Extends.** `MAGIC-235`. **Builds on.**
+`MAGIC-422`, `ANIM-148`, `MAGIC-AREATICK-036` (older reads of `L05400`).
+
+### AI-1278
+
+Composed; no new window. Listings: committed EXP-0663 `evidence/code-en/listings/swing-start.txt` (`R0245..L14862`,
+whole).
+
+- Entry. An attack order on a Building keeps the Building pointer and copies it to `actor+0x5c` on entering action 3
+  (`UNIT-STRUCTORDER-062`); phase 0 calls `R0245(attacker, actor+0x5c, delay)` for a non-mage (`AI-998`).
+- Guards. The swing start returns with only the delay zeroed when the target, the target's `+0x14`, the attacker or the
+  attacker's `+0x14` is zero or the attacker's health is not above 0 (`L16240..L18577`, `AI-998`). It tests no
+  class and no reach (`UNIT-STRUCTREACH-063`).
+- A Building's `+0x14` is the owner `R0425` returns for its file word, stored at `L02119` (`ALM-STRUCTREAD-228`);
+  a word that names no Player leaves 0 and the walker goes on (`ALM-STRUCT-324`).
+- So with an owned Building the attacker's bit 15 test (`L17743`) and the loop run as for a unit victim and store 1
+  into the counter `+0x42` of each id-15 Effect at `L14864`; with an ownerless Building the swing start leaves at the
+  target-owner guard and the counter is left. A mage with a castSpell weapon takes the cast admission instead, whose
+  loop (`L05059`) is skipped only when the target is the caster (`AI-998`).
+
+**Confidence.** Medium: High for the instructions cited by `AI-998` and `ALM-STRUCTREAD-228`; the route of an attack
+order to a Building in play is Medium (`UNIT-STRUCTORDER-062`), and `MAGIC-617` saw a click on a Tower build a move.
+
+**Unknown.** Settle with the original: an invisible hero ordered by a group or script order to attack an owned Tower;
+record the counter `+0x42` of its id-15 Effect and `+0x144` on the update of phase 0.
+
+**Amends.** None. **Extends.** `AI-998`, `UNIT-STRUCTORDER-062`.

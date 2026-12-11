@@ -2289,3 +2289,32 @@ leave the mission, open the town shop and compare the shelves.
 **Answers.** The Unknown of `SHOP-178`, for the copy's link to the template. **Extends.** `SHOP-162` (its Medium for the
 identity of the two lists is answered: `instance+0x9c` is the template), `SHOP-178`, `SHOP-OBJ-002`, `SHOP-173`,
 `SHOP-164`, `SHOP-DUP-028`, `SHOP-LIFE-013`, `SHOP-TOWN-022`, `SHOP-ENTRY-016`.
+## The shop pack grid's hit test call (EXP-0694)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-198 | Shop grid hit test R1734 calls import slot L01178, USER32 PtInRect, per cell rect; first hit gives scroll base plus rect number (INV-016 left the name unread; MENU-178 and TOWN-182 name the slot). | High / Medium | ● active | [EXP-0694](../experiments/EXP-0694-rom1-div-fresh/) |
+
+### SHOP-198
+
+Pass N1 `evidence/n1/iat.tsv` (PE import directory of the EN `rom.exe`); body read by `INV-016` (committed EXP-0683
+`evidence/n28/listings/w01-R1734.txt`).
+
+- The slot `[L01178]` that `R1734` calls for each rect at `this+0x20c4 + 0x10*i` (`L20303..L20304`, `INV-016`)
+  is the import `USER32.dll` `PtInRect`.
+- The point passed is the release point minus the rect at `this+0x20ac` (its `+8` and `+0xc` words), and i runs from 0
+  to columns times rows minus 1; the first rect that holds the point and an element in range (index not above the last,
+  word `+6` not `0xffff`) gives the index scroll base plus i, else -1 (`INV-016`).
+- By the documented contract of `PtInRect` a point on the left or top edge of a rect is inside and a point on the right
+  or bottom edge is outside; that rule is the library's, not read in the program.
+
+**Confidence.** High for the import name and the walk. That `R1734` is the hit test of the pack grid is `INV-016`'s
+composition (Medium). Medium for the edge rule (documented library behaviour) and for
+the rect values at `this+0x20c4`, which are `SHOP-SCREEN-031`'s and not re-read.
+
+**Unknown.** Settle with the original: release a dragged item on the shared edge of two pack cells and record the index
+the client sends in command `0x22`.
+
+**Amends.** None. **Extends.** `INV-016` (the import it left unnamed), `SHOP-SCREEN-031`. **Builds on.** `MENU-178`,
+`TOWN-182`, `TOWN-346`, `TOWN-593`, `AI-PANEL-158` (whose "global function pointer at `L01178`" the IAT row identifies as
+an import).

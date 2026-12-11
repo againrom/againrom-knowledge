@@ -137,3 +137,5 @@ result. It is a sectioned text overlay whose sections the engine looks for by na
 `Humans.Hero` (`Name`, `Bag.`, `Armor`, `Weapon`, `Shield`, `Item`), `Outposts`, `Patrol`,
 `StandGround`, `Items`, `Players`, `Mission`, `Monsters`. **Nothing in the trigger machinery reads
 it**; its consumers are hero import, patrol paths, outposts and item setup.
+
+The join walk `R0065`, read whole, stores nothing at Player `+0x5e..+0x61` in its own body, so the join keeps the recorded drop word; its own calls of the range wrapper are the random `.alm` entry and the two coordinates of the drop block; the placements it calls draw further (SESSION-126, SESS-091; High / Medium).

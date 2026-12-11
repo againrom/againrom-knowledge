@@ -545,3 +545,5 @@ and reconciles wanted facing. Local reset stores do not establish complete
 transit, route or target cleanup through the unread call closure.
 — MOVE-087 (its located-writer Unknown is narrowed), MAGIC-TELEPORT-356,
 MAGIC-TELEPORT-357
+
+At a cast release the stored target `actor+0x5c` is passed as is; the prelude of the apply tests the target only against null (MAGIC-644; arms of ids 20, 6, 11 read it further, MAGIC-482); what a deleted target does is Unknown.

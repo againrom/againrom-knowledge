@@ -385,3 +385,5 @@ The server's discarded-actor path reaches Player removal. It requests deletion
 of a newly empty Group when the Player reached through Group+44 has +28 zero.
 This local predicate does not establish every town-return callback or a complete
 Group reorder/rebuild rule. Those wider boundaries remain Unknown. — PARTY-042
+
+The join walk `R0065`, read whole, stores nothing at Player `+0x5e..+0x61` in its own body, so the join keeps the recorded drop word; its own calls of the range wrapper are the random `.alm` entry and the two coordinates of the drop block; the placements it calls draw further (SESSION-126, SESS-091; High / Medium).

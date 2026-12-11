@@ -477,3 +477,5 @@ Local signed counts, allocation arithmetic, link predicates and player-outcome
 boundaries are stated in [Mission-load bounds](load-bounds.md). Missing-check
 claims there are Medium over the selected whole bodies, with zero section scans.
 — ALM-LOAD-320, ALM-OUTCOME-323
+
+With a Building victim the swing start runs as for a unit: an invisible attacker's id-15 counter is set to 1 at `L14864` when the Building has an owner, and left when its owner word is 0 (AI-1278, Medium).

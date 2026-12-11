@@ -99,3 +99,5 @@ the intended positive-power sample. Native RNG totals, arbitrary geometry,
 source destruction, terminal transitions and other scheduling populations
 remain Unknown. No native gameplay acceptance follows from these conditional
 instruction traces.
+
+PointEffect byte `+0x41` is 1 from both SpellEffect base constructors and `(Spell+0x0a == 0)` from the one builder store `L06026`, is saved and loaded with the effect, and when 0 skips the tick's credit stores and struck-hook call, so the tick's credit stores and hook call are skipped for a Defensive point spell; the child's resolver path is separate (AI-650, MAGIC-637; MAGIC-643, High / Medium).

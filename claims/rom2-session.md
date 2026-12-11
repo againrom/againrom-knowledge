@@ -657,7 +657,7 @@ R2-ENGINE-215 measures all four EN/RU local gates and the two-pointer ABI. Compl
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-067 | Selected initialization stores, through its symbolic saved entry receiver, +0x74 from signed argument<2, +0x70 from argument>0 and +0x1a8 from the fresh +0x74; tested value 2 gives local values 0, 1 and 0. | High | ● active | [EXP-2021](../experiments/EXP-2021-rom2-startup-gate/) |
-| R2-SESSION-068 | Session DWORD+0x174 before selected map-actor insertion remains Unknown: local initialization stores, loaded-pointer aliases and opaque/indirect boundaries prove no composed numeric value. | Unknown | ● active | [EXP-2021](../experiments/EXP-2021-rom2-startup-gate/) |
+| R2-SESSION-068 | Session DWORD+0x174 before selected map-actor insertion remains Unknown: local initialization stores, loaded-pointer aliases and opaque/indirect boundaries prove no composed numeric value. | Unknown | ● active (amended) | [EXP-2021](../experiments/EXP-2021-rom2-startup-gate/) |
 
 ### R2-SESSION-067
 
@@ -676,6 +676,8 @@ R2-ENGINE-153's wrapper calls the map caller only on initialization return zero.
 **Confidence.** Unknown for the numeric field before insertion and positive ordinary-start reachability. Eight distinct native input keys and one new paired body do not exclude the live external, indirect or alias alternatives. The bounded local observations do not establish a global writer census.
 
 **Unknown.** Incoming +0x174, actual stack/field values, runtime receiver/global/pointee aliases, external and indirect mutations, callback effects, ordinary player-start identity and accepted actors.
+
+**Amended.** R2-ENGINE-3648: the EN server constructor stores `+0x174` = 0 and LOAD reads the saved dword; no other store to the server field was found among displacement and add-immediate forms (Medium).
 
 ## Selected first EnterInn caller
 
@@ -6243,6 +6245,9 @@ creature of that kind; Health and Mana on the card mean a 0xba followed LOAD.
 **Amended.** R2-ENGINE-2838 re-reads the sender, its one call site, the arm and the join call in EN and adds the order of the creator call before mission entry on the departure path; the argument at the four call sites and the sender population stand as read here.
 
 **Evidence.** [EXP-2200](../experiments/EXP-2200-rom2-creature-card/RESULTS.md), question 3.
+
+**Amended.** R2-ENGINE-3608 narrows the Unknown whether SAV LOAD reaches `R2.0026`: the LOAD entry of R2-ENGINE-1644 calls it with argument 1 when `L2.01830` returns nonzero (unread, Medium for a mission save); the join (flag 0) sends 0xba for a Player with a hero, untested by the flag; the Unknown on a 0xba after LOAD stands.
+
 ## ROM2 server configuration: shipped `srv.cfg`, `[Maps]` times, GameSpeed, RepopDelay (EXP-2209)
 
 | ID | Claim | Confidence | Status | Evidence |

@@ -1128,3 +1128,37 @@ Instrument: Capstone linear decode of the EN image, passes N24, N25 and N27; cou
 **Unknown.** The handler of the settings keys in phase 3 or a networked session. The run that settles it: the EN original in a phase-3 session, pressing a settings key with a breakpoint on the frame's key routine.
 
 **Amends.** `SESS-PACE-018`: the `0x401` sends are direct virtual calls, not posts.
+## The join walk's drop point (EXP-0694)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-126 | The join walk R0065 stores nothing at Player +0x5e..+0x61 in its own body; its 3 direct calls of R0861 lie in the drop block; the placements it calls (R1145) draw (SESS-091). | High / Medium | ● active | [EXP-0694](../experiments/EXP-0694-rom1-div-fresh/) |
+
+### SESSION-126
+
+Listings: committed EXP-0683 `evidence/n18/listings/w01-R0065.txt` (`R0065..L20389`) and
+`evidence/n19/listings/w01-L20389.txt` (`L20389..L21255`), and this experiment's `evidence/n1/listings/w-L20390.txt`
+(`L20390..L08258`, 208 instructions, ending at `ret 4` at `L21256`); counts in `evidence/derived/d1-counts.tsv`.
+
+- Whole body. The three windows hold 653 listing lines (`L20389` in two of them), from the entry to the return.
+- No clear. Among them no store through a non-frame base has displacement `0x5e`, `0x5f`, `0x60` or `0x61`; the
+  Player word `+0x60` is only read (`L06636`, `L06637`, `L06638`). The walk's own body does not clear the recorded drop word.
+- Draws. `R0861` is called 3 times in the walk's own body, all in the drop block `L14162..L06585` (`PARTY-056`;
+  up to three executed): once for a random `.alm` entry (`L06612`) when `server+0xc` is 0 or the word at `+0x60` is 0,
+  and twice, one per coordinate (`L14435`, `L14436`), when the chosen point has x*y equal to 0. The tail calls
+  `R1145` (`L20406`, `L06587`, `L21257`, `L21258`), which draws (`PARTY-056`, `SESS-091`), and assigns the Group
+  (`R0152` at `L10369`). The stores of the callees (`R1145`, `R0152`, `R1687`, `R0907`, `R1562`,
+  `R0476`, `R0411`, `R0032`, `R0044`, `R0308`) were not read for a store at Player `+0x5e..+0x61`.
+- Placement. The hero goes to the drop point at radius 0, then at `max(5, trunc(sqrt(N)+4))` (`PARTY-056`). The word
+  `+0x60` is stored by session opcode `0x32` (`MISSION-DROP-011`) and is used only when `server+0xc` is nonzero, the
+  server constructor's `arg0 < 2` (`MISSION-DROP-002`). The three callers of the walk are classified (`HERO-255`).
+
+**Confidence.** High for the body read whole and the store and call counts. Medium for which branch a multiplayer
+joiner takes: the server constructor argument of a hosted multiplayer session is `MISSION-DROP-002`'s reading, and a
+store to `+0x60` through a computed address or by another routine is outside this read.
+
+**Unknown.** Settle with the original: host a two-player map, join, and record the joiner's start cell against the
+`.alm` drop list and the drop word `+0x60` of its Player before and after the join.
+
+**Amends.** None. **Extends.** `PARTY-056` (the tail after `L20389`), `HERO-255`. **Builds on.** `SESS-091`,
+`MISSION-DROP-011`, `MISSION-DROP-002`.
