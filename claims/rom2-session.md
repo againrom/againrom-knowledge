@@ -7400,9 +7400,9 @@ four bytes, the offset-4 dword against zero, the presence of the label, and the 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-670 | ROM2 EN multiplayer New Character: full write `L2.07266` on Accept; A+0x2f = 5, E+0x10 = 1000, D the preview hero's 12 worn items. | High / Medium | ● active | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
-| R2-SESSION-671 | ROM2 EN server `.a2c` item: flags 0x80 + count or u16 count unless it has effects, else 0x20 + n, price, units; empty slot 3 bytes. | High / Medium | ● active | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
-| R2-SESSION-672 | ROM2 EN New Character D: copy `R2.0075` writes 12 worn records of the preview hero to `L2.08462`, which the full write passes. | High / Medium | ● active | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
+| R2-SESSION-670 | ROM2 EN multiplayer New Character: full write `L2.07266` on Accept; A+0x2f = 5, E+0x10 = 1000, D the preview hero's 12 worn items. | High / Medium | ● active (amended) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
+| R2-SESSION-671 | ROM2 EN server `.a2c` item: flags 0x80 + count or u16 count unless it has effects, else 0x20 + n, price, units; empty slot 3 bytes. | High / Medium | ● active (amended) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
+| R2-SESSION-672 | ROM2 EN New Character D: copy `R2.0075` writes 12 worn records of the preview hero to `L2.08462`, which the full write passes. | High / Medium | ● active (amended) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
 
 ### R2-SESSION-670
 
@@ -7485,6 +7485,8 @@ R2-SESSION-022, R2-SESSION-416, R2-SESSION-514, R2-SESSION-515, R2-SESSION-516, 
 
 **Evidence.** [EXP-2248](../experiments/EXP-2248-rom2-mp-character/EXP-2248.md) question 1; passes 1 to 3.
 
+**Amended.** R2-ENGINE-3730 reads the three client-object fields of a fresh process (+0x1c = 0, +0x28 = 1, byte +0x118 = 0; Medium: stores during a joined game not searched) and E's skill experience (T(20) at the chosen skill, T(10) at skill 5; Medium).
+
 ### R2-SESSION-671
 
 EN `allods2.exe`. Committed listings of earlier experiments: server writer `en-chr-writer-L2.08323.txt` and
@@ -7543,6 +7545,8 @@ the server file). R2-ENGINE-1841 (the call site `L2.08678` is in the player remo
 
 **Evidence.** [EXP-2248](../experiments/EXP-2248-rom2-mp-character/EXP-2248.md) question 3; passes 2, 10 and 15.
 
+**Amended.** R2-ENGINE-3729 reads the arms of `L2.08670` (item move, 0x22; the event name is Medium) and `L2.08671` (hand gold drop, 0x23) and their 15000 ms gates (High).
+
 ### R2-SESSION-672
 
 EN `allods2.exe`. Committed listings of earlier experiments: full write `en-full-write-L2.07266.txt`, template
@@ -7587,3 +7591,5 @@ field).
 **Builds on.** R2-ENGINE-1747, R2-ENGINE-2281 (Medium), R2-ASSET-076, R2-SESSION-516, R2-SESSION-670, R2-SESSION-671.
 
 **Evidence.** [EXP-2248](../experiments/EXP-2248-rom2-mp-character/EXP-2248.md) question 4; passes 1, 2, 11 and 12.
+
+**Amended.** R2-ENGINE-3730: the header bytes at `L2.16121..L2.16135` lie in the zero-fill part of `.data`, so they are 0 until a 0x76 bag message is built.

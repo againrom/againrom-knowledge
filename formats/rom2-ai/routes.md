@@ -1235,3 +1235,137 @@ Group record (R2-ENGINE-3611, amending R2-ENGINE-2393): EN, the record construct
   stays Unknown (R2-ENGINE-3649; amends R2-ENGINE-2026).
 - The EN Units template loader clears word `+0xe` and fills the unit from the first matching row through the stat reader
   `L2.02669` (R2-ENGINE-777; R2-ENGINE-3650).
+
+## Grid hit test, range call for 0, script player key, book getter and swing start on a Building (additions)
+
+- The EN grid hit test (slot `+0x8c` of six grid tables; the RU body is equal) returns, for the first cell i in row-major
+  order whose rectangle holds the point less the view origin (`PtInRect`), i plus the scroll base, when that sum is not
+  above list size - 1 and the entry's word `+6` is not 0xffff; otherwise -1. The 80 by 80 size is read in two EN
+  builders; which table is the shop page's pack grid is Medium (R2-ENGINE-3765; amends R2-ENGINE-2338).
+- The EN range helper returns 0 for an argument of 0 without calling the generator, as R2-ENGINE-959 states, and the RU
+  helper is equal; a death pick over one entry then draws nothing (Medium, composed); the sort keys and the stack test stay
+  as read before (R2-ENGINE-3766; confirms R2-ENGINE-959; the formula of R2-ENGINE-1150 holds unchanged).
+- The EN script compile resolves a type-3 value v to the Player whose `+8` equals v, for the first owner element read;
+  none of its four direct EN calls is a type 9..12 arm; the RU calls and indirect calls are unread (Medium)
+  (R2-ENGINE-3767; amends R2-ENGINE-1680 and R2-ENGINE-3530).
+- The book getter indexes the book by spell id; order 8 (Defend) asks it for id 0x18 and casts when the cost is at most
+  the defender's mana; a following or escorting unit is Unknown (R2-ENGINE-3768).
+- The EN actor-step arm calls the strike check for a state-3 target with no class test in the arm: the attacker's
+  Invisibility counter is set only when the target `+0x14` is nonzero and the attacker passes its tests and the id-12 mask,
+  and an ownerless Building exits first; whether an attack order on a Building reaches state 3 is Medium
+  (R2-ENGINE-3769; amends R2-ENGINE-2919).
+
+## Collect re-search, action 6 reach, HP application arms, invisible filter list, unit list, +0x204, cell event 0x17 bytes and the mana bit
+
+- After a take under order 0x1a the prepared-0xc handler stores state 0 and prepared 0 one call after state 2 (RU read,
+  EN masked-equal); the EN executor path with prepared 0 and block `+0x98` = 0 starts no search, and the next search is
+  the selector's order-0x1a planner at its next run (group pass; the EN gate is not read; Medium) (R2-ENGINE-3745;
+  amends R2-ENGINE-1931).
+- Script action 6 calls group methods for p0 1, 2, 3, 4, 5, 10, 11, 14, 15, 17 and 18; the 46 campaign maps per root
+  use 1, 3, 4, 5, 10, 11, 14 and 15, loose maps add 2 and 17, none uses 18; action 27 occurs in no campaign script
+  (loose maps not counted) and has no switch (R2-ENGINE-3746).
+- The EN HP application selects the unit strike by target virtual `+0x2c`, else the structure strike `L2.13737` by
+  virtual `+0x34`, else a log; both call `L2.06211` (the unit strike's use is R2-ENGINE-2210's); the RU refusal's
+  attacker test is `+0x4c` value 4 (R2-ENGINE-3747, R2-ENGINE-900; amends R2-ENGINE-1125).
+- Unit `+0x70` is the list of the last owner attach (a Group for a group join), 0 after a release; the EN invisible
+  filter passes it unchecked to the head read, which reads address 4 for 0 (a handler above is not excluded; Medium)
+  (R2-ENGINE-3748; amends R2-ENGINE-1879).
+- The world pass's slot-5 restoration walks the list at `this+4`, not `[L2.05006]`, the cap pass's list; the kill walker
+  removes a unit at state 0x10 from the registry; the identity of `this+4` is Medium (R2-ENGINE-3749, R2-ENGINE-772,
+  R2-ENGINE-830; amends R2-ENGINE-3109).
+- Unit `+0x204` stores: 15 dword stores in the displacement scan, 4 the Unit's (constructor 0, transfer of actions 19
+  and 22 1, LOAD, copy), 11 in routines not read as the Unit's; no store starts at `+0x201..+0x203` (R2-ENGINE-3750;
+  amends R2-ENGINE-2755).
+- For a cell event 0x17 no read in the 40 after-call windows or the terrain listing takes `+0x35` or `+0x36..+0x37`;
+  the writer's direct callers are `L2.06973` and `L2.06981` (R2-ENGINE-3751; amends R2-ENGINE-1777).
+- Value 4 of unit `+0x4c` is stored at `L2.05363` for a unit whose `+0x140` is 0 and whose mana word `+0x9c` is nonzero
+  (stage `L2.02687`, extents Medium); LOAD restores the saved byte (R2-ENGINE-3752; amends R2-ENGINE-905).
+
+## Trap cell of map 53 and other divergence answers (additions)
+
+- The one action-25 node of `53.alm` (144 x 144, one file in both roots) writes its event on cell (15, 121). That cell is outside the 8-cell ring, its type-1 bit 0x2000 and 0x200 tests are clear, its type-3 byte is 0 and its tile class is 5, and no type-4 element lies within 8 cells, so the build's stores skip it and plane-two bit 0 is clear after the build (Medium: R2-ENGINE-3243 leaves the code after the copy unread and R2-ENGINE-1214 leaves 4 terrain routines unread); that it is still clear when the trigger fires is also Medium (R2-ENGINE-3705).
+
+- A hire that joins the owner list is placed by party placement when the join flag is set (Medium for a campaign hire; the flag in a campaign is unread); Fire is from older claims (R2-ENGINE-3706).
+
+- Command words +0x40 and +0x44 are written through +0x1c4 in 19 EN stores: the class table at template load, the two withdraw-message setters (v = 0, 10 or 30) and the map arm that halves +0x44; the stat reader fills both through a cursor call; no order setter is among them (EN setters unread; Medium) (R2-ENGINE-3707).
+
+- Session +0x74: the creator is called with 2 at both campaign starts, 0 at host start and restart, and app +0x5d8 at one more site; init's store +0x74 = (mode < 2) and the map build's (type-0 dword 0x84 > 1) are older claims' (Medium); the callers of L2.00283 are unread (R2-ENGINE-3708).
+
+- A unit raised by Animate Dead: the arm tail stores no timer, caster field or summon key (the calls are unread); the Unit class award slots +0x68 and +0x6c return at once, so a creature's kill of it pays no experience (Medium); of 27 calls through [reg+0x64], 3 are classified; the victory transition detaches it by class (older claims) (R2-ENGINE-3709).
+
+- After Animate Dead places its unit the EN arm sets +0x1a0 = 1, then calls L2.04536 (id), sets the owner, lists, Group, recount and a send call L2.01056 with mask 0xa31fffff (bodies unread); the corpse's health -10001 and mask-1 send are older claims' (RU), not read in EN (R2-ENGINE-3710).
+
+- A building caster leaves the caster list (Session +0x7c, +0x10) by the structure resolver (a blow or Blizzard on its building) or, among the direct calls found, when the whole list is drained: the victory world clear, and L2.15974 (whose callers are shutdown and the container destructor by registry name); its built Unit casts at most once, with mana 0 and no cooldown (R2-ENGINE-1561, 1740, 1562; Medium) (R2-ENGINE-3711).
+
+- The two type-54 effects of a Teleport release take keys k and k + 1 of client +0xa24 in the 17-bucket effect map; the render draws all effects in bucket order, each chain newest first, after the grid +0x8c units, so, for a person of vtable L2.03340 in state below 2, they are drawn over it (Medium: slot +0x38 call unread, hero's vtable unread) (R2-ENGINE-3712).
+
+- The executor step arm sets +9 = 0 and state 0 only when L2.00491 reports the position idle; the common tail returns at once unless the empty-route flag +0x98 is set, then acts on the order in +0x50; a new order is stored by its setter (Medium), and the step arm runs on until the advance routines store 0x80 in the offset bytes (R2-ENGINE-3713).
+
+- The cast message 0x86 carries the caster id (type 0x8b with its cell in place of the id when the caster has class word 0), the spell ID 2n+8, the target id and the delay, and no power; a computer mage draws among the book slots 1..28 that its mana pays, with flag +0xa clear (uniform at divisor 0x8000, Medium) (R2-ENGINE-3714).
+
+## Stone Curse on structures, empty book choice, strike term, Darkness on the client, character writer sites, New Character values, Shop and Inn records, failed Shop leave and the HP -50 return (additions)
+
+- EN point apply of Stone Curse on a Building or a Pointer: the `+0x34` arm calls attach `L2.00481`; the bit-8 test is
+  skipped because `+0x2c` is 0, and the recompute through vtable `+0x58` returns at once (R2-ENGINE-3725).
+- EN offensive book choice `L2.04141` returns 0 when no non-defensive book spell of ids 1..28 is affordable, and the
+  planner then stores prepared order 5 toward the target (R2-ENGINE-3726, restating R2-ENGINE-1490; the order's execution is not read, Medium; amends R2-ENGINE-902).
+- EN wind-up: the strike term is 0 at distance d <= 1, else (d*256+128)/200, added to byte `+0x134` only outside
+  states 13 and 14; a mage in state 3 with a weapon Spell turns to state 13 at substate 0 and casts it through `L2.05342` when the
+  count ends (R2-ENGINE-3727; amends R2-ENGINE-1763).
+- EN hosted game, Darkness: the expiry in the actor step of update t+15 resends sight word `+0xa4`; the pump of the same
+  scheduler step stores it at client object `+0x10a` (Medium), the client holds the base value for one update in 16
+  (inference: one client tick per update); the fog refresh re-stamps from it only on a 32nd client tick or after a cell change (R2-ENGINE-3728; amends
+  R2-ENGINE-1534).
+- EN character writer `L2.08323`: item move, hand gold drop, Shop buy, Shop sell, join and the use of an item whose name
+  holds one of four short substrings write when GetTickCount minus owner `+0xa74` exceeds 15000, as does the
+  experience award with a nonzero amount; the owner hero's death and the phase-12 disconnect pass write with no time
+  test (R2-ENGINE-3729, High for the guards, Medium for the event names of arms 0x22 and 0x48, the award and +0xa50; amends R2-SESSION-671).
+- EN New Character Accept in a fresh process: E `+0x18` = 0, E `+0x1c` = 0, A `+0x2d` = 1, skill experience T(20) =
+  5727 at the chosen skill and T(10) = 1593 at skill 5 (Medium), D bytes 0..2 = 0 by zero fill (R2-ENGINE-3730; amends
+  R2-SESSION-670 and R2-SESSION-672).
+- RU dedicated server: a Shop entry builds four 0x76 shelf records; an Inn entry builds a 0x76 record with argument 9 (the
+  reward list) or a 0xbc offer record (the posting is not read); the client sends one 0x3a request when the Inn page closes, with dword `+0xe`
+  the chosen entry, -1 or `0xaaaaaaaa` (R2-ENGINE-3731; amends R2-ENGINE-536 and R2-ENGINE-1912).
+- EN Shop buy and sell: the writer runs after the deal (Medium that the deal precedes the write) when the 15000 ms gap on owner `+0xa74` has passed; it stores the
+  whole hero and stamps `+0xa74`, one timer for all nine writer sites (R2-ENGINE-3732).
+- EN Shop leave, hosted map: when the placement fails at radius 0 and 3, `L2.01848` returns 0 after a log line sent only in app
+  mode 3; the leave ignores it (Medium: the hero then stays off the map); the shop selector (Medium that `L2.00602` is it) only sets bit 1 of app `+0x404`, so the
+  session tick runs on while the page is open (R2-ENGINE-3733; amends R2-ENGINE-2636).
+- EN owner hero at HP -50: no raise is read on the paths named (Medium: writers of `+0x94` acting at health 0 or below are not excluded); the request arm, the Space arm and the result tick accept HP <= -40;
+  a phase-15 pass sets owner `+0x40` = 2 and a later phase-15 pass with the request stored returns the hero, 16 or more
+  session ticks on (R2-ENGINE-3734; amends R2-ENGINE-1908).
+
+## Defend step-away, Teleport stand-down, cast without a route, Heal slots, facing stores, generator, difficulty builders and hire placement (additions)
+
+- Defend step-away: the clamped cell goes to the EN walk start `L2.05544`; for a unit centred in its cell, a cell at
+  distance class 0 returns with no search or store, so a defender on the clamp line stays by the code read (Medium;
+  no run of the original made); the executor runs from the actor step each count, the planner when the selector runs,
+  for a member of an active programme-0 group (R2-ENGINE-2590, Medium; membership of a player-owned unit is not read)
+  (R2-ENGINE-3685; amends R2-ENGINE-1929 and R2-ENGINE-1931).
+- After a Teleport stand-down (order 0xc, prepared `+8` = 0, command `+0x50` = 0, `+0xc` still the old hostile), of the
+  routes read the idle planner of selector cell 0xc gives the mage a hostile again; the selector is reached through
+  the wrapper, which runs 1 to 16 counts later for a member of an active programme-0 group (Medium); for a player-owned
+  mage no read route to the selector is shown, and two EN runs with a player hero show the idle planner entered
+  without the wrapper (R2-ENGINE-3686; amends R2-ENGINE-2954).
+- A prepared cast of byte 8 or 9 with no route: in the 256 instructions of the approach read, an empty route list
+  stores `+0x98` = 1; the tail keeps order 0xd or 0xe, stores `+8` = 0 and re-picks; no cast initialiser is called in
+  the window read; the cast is prepared again at a selector run for a member of an active programme-0 group (Medium)
+  (R2-ENGINE-3687; amends R2-ENGINE-1962).
+- The computer Heal candidates come from the area list, which reads cell record slot `+4` only (R2-ENGINE-2690); the EN
+  filter `L2.07099` has no kind test and only removes, so a movement-type-3 unit (slot `+8`) is not listed unless held
+  at `+4` (Medium) (R2-ENGINE-3688; amends R2-ENGINE-1245).
+- The direct callers of the EN Unit constructor `L2.03160` (8) and the Human constructors `L2.00214` (22) and
+  `L2.00233` (3) reach unit initialisation; the other constructors and the stores of the vtables are not censused; the
+  apply routine calls it at four sites, after two default constructions in the same routine (the object at each site
+  is not read); the 16 movement-block `+0`/`+1` stores lie in 11 routines, 9 outside initialisation and the step, and
+  which runs before a unit's first step is Medium (R2-ENGINE-3689; amends R2-ENGINE-3610).
+- Difficulty scaling truncates through `__ftol` in the map actor builder, the client map build and an arm of the
+  client dispatcher; of 4 readers found by one scan form only the map actor builder tests Session `+0x74`; the
+  stores to `+0x74` read are the server constructor, init and the map build, with no store census (R2-ENGINE-3690;
+  amends R2-ENGINE-1002 and R2-ENGINE-2651).
+- The generator's per-thread state starts at 1 (Medium); the three direct srand callers read in EN `allods2.exe` take
+  a clock value (indirect calls, `a2server.exe` and `Scenario.dll` not searched); the EN draw forms are 0..n, 1..n and
+  the `[this]`-divisor forms, and 39 direct core calls apply their own forms (R2-ENGINE-3691; amends R2-ENGINE-1989 and
+  R2-ENGINE-2830).
+- A campaign hire is created without a cell; the join's party placement at the party radius after the hero is the
+  route read, and other placers are not excluded; the Fire bodies read delete no actor (Medium) (R2-ENGINE-3692).

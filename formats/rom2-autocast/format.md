@@ -464,3 +464,34 @@ step changed the cell byte between counter 9 and 10 of 19 (R2-ENGINE-3492, amend
 poked to 0 ran no death in the 10 s before a cast reached it (R2-ENGINE-3493, amending R2-ENGINE-3206). A bag scroll
 poked to a teach first Effect ran no item use when dropped on the mage's portrait (R2-ENGINE-3494, amending
 R2-ENGINE-3112).
+
+## Grid hit test, range call for 0, script player key, book getter and swing start on a Building (additions)
+
+- The EN grid hit test (slot `+0x8c` of six grid tables; the RU body is equal) returns, for the first cell i in row-major
+  order whose rectangle holds the point less the view origin (`PtInRect`), i plus the scroll base, when that sum is not
+  above list size - 1 and the entry's word `+6` is not 0xffff; otherwise -1. The 80 by 80 size is read in two EN
+  builders; which table is the shop page's pack grid is Medium (R2-ENGINE-3765; amends R2-ENGINE-2338).
+- The EN range helper returns 0 for an argument of 0 without calling the generator, as R2-ENGINE-959 states, and the RU
+  helper is equal; a death pick over one entry then draws nothing (Medium, composed); the sort keys and the stack test stay
+  as read before (R2-ENGINE-3766; confirms R2-ENGINE-959; the formula of R2-ENGINE-1150 holds unchanged).
+- The EN script compile resolves a type-3 value v to the Player whose `+8` equals v, for the first owner element read;
+  none of its four direct EN calls is a type 9..12 arm; the RU calls and indirect calls are unread (Medium)
+  (R2-ENGINE-3767; amends R2-ENGINE-1680 and R2-ENGINE-3530).
+- The book getter indexes the book by spell id; order 8 (Defend) asks it for id 0x18 and casts when the cost is at most
+  the defender's mana; a following or escorting unit is Unknown (R2-ENGINE-3768).
+- The EN actor-step arm calls the strike check for a state-3 target with no class test in the arm: the attacker's
+  Invisibility counter is set only when the target `+0x14` is nonzero and the attacker passes its tests and the id-12 mask,
+  and an ownerless Building exits first; whether an attack order on a Building reaches state 3 is Medium
+  (R2-ENGINE-3769; amends R2-ENGINE-2919).
+
+## Divergence answers: hire placement, thresholds, raised unit (additions)
+
+- A hire that joins the owner list is placed by party placement when the join flag is set (Medium for a campaign hire; the flag in a campaign is unread); Fire is from older claims (R2-ENGINE-3706).
+
+- Command words +0x40 and +0x44 are written through +0x1c4 in 19 EN stores: the class table at template load, the two withdraw-message setters (v = 0, 10 or 30) and the map arm that halves +0x44; the stat reader fills both through a cursor call; no order setter is among them (EN setters unread; Medium) (R2-ENGINE-3707).
+
+- A unit raised by Animate Dead: the arm tail stores no timer, caster field or summon key (the calls are unread); the Unit class award slots +0x68 and +0x6c return at once, so a creature's kill of it pays no experience (Medium); of 27 calls through [reg+0x64], 3 are classified; the victory transition detaches it by class (older claims) (R2-ENGINE-3709).
+
+- The executor step arm sets +9 = 0 and state 0 only when L2.00491 reports the position idle; the common tail returns at once unless the empty-route flag +0x98 is set, then acts on the order in +0x50; a new order is stored by its setter (Medium), and the step arm runs on until the advance routines store 0x80 in the offset bytes (R2-ENGINE-3713).
+
+- The cast message 0x86 carries the caster id (type 0x8b with its cell in place of the id when the caster has class word 0), the spell ID 2n+8, the target id and the delay, and no power; a computer mage draws among the book slots 1..28 that its mana pays, with flag +0xa clear (uniform at divisor 0x8000, Medium) (R2-ENGINE-3714).

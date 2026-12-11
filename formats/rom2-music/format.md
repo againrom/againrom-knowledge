@@ -492,3 +492,9 @@ Both client byte scans find six/eight/ten rel32 set-list/start/stop
 candidates. This is a byte census with Medium completeness; computed
 pointers and other jump routes were not closed.
 — R2-ENGINE-338, R2-ENGINE-340, R2-ENGINE-836, R2-ENGINE-838
+
+## Divergence answers: hire placement, thresholds, raised unit (additions)
+
+- Session +0x74: the creator is called with 2 at both campaign starts, 0 at host start and restart, and app +0x5d8 at one more site; init's store +0x74 = (mode < 2) and the map build's (type-0 dword 0x84 > 1) are older claims' (Medium); the callers of L2.00283 are unread (R2-ENGINE-3708).
+
+- After Animate Dead places its unit the EN arm sets +0x1a0 = 1, then calls L2.04536 (id), sets the owner, lists, Group, recount and a send call L2.01056 with mask 0xa31fffff (bodies unread); the corpse's health -10001 and mask-1 send are older claims' (RU), not read in EN (R2-ENGINE-3710).
