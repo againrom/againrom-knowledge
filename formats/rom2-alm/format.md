@@ -1478,3 +1478,28 @@ R2-ENGINE-3112).
 - The executor step arm sets +9 = 0 and state 0 only when L2.00491 reports the position idle; the common tail returns at once unless the empty-route flag +0x98 is set, then acts on the order in +0x50; a new order is stored by its setter (Medium), and the step arm runs on until the advance routines store 0x80 in the offset bytes (R2-ENGINE-3713).
 
 - The cast message 0x86 carries the caster id (type 0x8b with its cell in place of the id when the caster has class word 0), the spell ID 2n+8, the target id and the delay, and no power; a computer mage draws among the book slots 1..28 that its mana pays, with flag +0xa clear (uniform at divisor 0x8000, Medium) (R2-ENGINE-3714).
+
+## Session tick phases, Guard B arm in EN, walk driver, resolver presence test and RU chat names (additions)
+
+- The EN session tick runs the turn routine, and so the script tick, when its counter is 6 mod 16 at entry, and the
+  result chain for each Player after storing a counter of 15 mod 16: the two are not in one call of this tick, the
+  result tick eight ticks after the script tick; that no other caller runs them is Medium (R2-ENGINE-3832; amends
+  R2-ENGINE-624 and R2-ENGINE-627). On map 10, after unit 32 reaches state 0x10, the next script tick adds 1 and the
+  result tick eight ticks later sends reason 1, a cycle later reason 2; a death after a cycle's script tick adds one
+  cycle with no send (Medium, composed; R2-ENGINE-3833; amends R2-ENGINE-627 and R2-ENGINE-631).
+- The EN Guard B arm walks a stamped member to word `+0x9c` while the stamp distance is below 0x1e (hurt) or 0xa, before
+  the attack case; its calls are 16 ticks apart for one member (R2-ENGINE-3831; amends R2-ENGINE-3585 and
+  R2-ENGINE-828). The EN grid accessor paired with RU `L2.05180` and the range byte store nothing into the command
+  (R2-ENGINE-3830).
+- The EN walk driver's own instructions read no occupant kind before it calls the step (its callees unread); a flier
+  walked by this driver reaches the event-23 centre branch (Medium); only kinds 1 and 2 store command `+0xb0` at entry
+  (R2-ENGINE-3834; amends R2-ENGINE-1778).
+- In the EN resolver a zero sum of block bytes `+0x13` and `+0x14` skips the magic part; entry also needs the roll or
+  the physical flag; kind bytes 0 and 6..255 take the default arm (R2-ENGINE-3835; amends R2-ENGINE-3475 and
+  R2-ENGINE-2920). 99 EN writes can overlap unit byte `+0x4c` (33 indirect calls at 0x4c are not writes); beyond the
+  four bit-0x08 stores of R2-ENGINE-1920 they are not classified (Medium; R2-ENGINE-3836; amends R2-ENGINE-1122).
+- RU `L2.16442`, through the registry pair with the EN `#create` resolver, matches an item name in three tables, then
+  the item entry table, from the last entry down to index 1 (R2-ENGINE-3837; amends R2-ENGINE-781); the RU name compare
+  is R2-ENGINE-781's byte compare (Medium). RU `L2.05721`, the pair of the EN `#summon` builder, keeps a Unit by name
+  when its word `+0xe` is nonzero, else a Human; RU byte `+0x13c` has the EN value set 0 to 5; 30 E8 rel32 byte matches
+  reach the RU fog word-buffer accessor (R2-ENGINE-3838).

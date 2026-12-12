@@ -2276,6 +2276,8 @@ Unit method RU L2.04905 (EN L2.04906) tests byte +0x4c against 8 and leaves at o
 **Amended.** R2-ENGINE-2636: the third argument EN `L2.01848` passes to the positioning `L2.00312` is the radius of
 R2-ENGINE-531; mode 0 and 3 are radius 0 and 3.
 
+**Amended.** R2-ENGINE-3836 lists 99 EN writes that can overlap byte `+0x4c`; the four stores here are register byte stores among them, and the others are not classified, so the writer set is Medium as a complete set.
+
 ### R2-ENGINE-1921
 
 Direct calls (Capstone linear sweep of the code sections, both programmes; absolute 4-byte occurrences of the targets in every section: none): the setter RU L2.04905 is called from L2.08963, L2.08964, L2.08965, L2.08966 and L2.08967; the placement clearer L2.08956 only from L2.08968; the own-cell clearer L2.08957 from L2.08958, L2.08969, L2.08970, L2.08971 and L2.08972; the builder L2.01819 from L2.06895, L2.06896 and L2.06897. EN has the same counts (5, 1, 5 and 3). In the bodies read, L2.01638 (setter at its end, L2.08973 pairs the clearer) and the list method at L2.02763 call the setter after a list removal and the clearer after a list insertion, each only when word +0x74 of the object at L2.01317 is nonzero (R2-ENGINE-1912 reads that word as multiplayer, Medium). The routines L2.08974, L2.08975 (setter on the unit at event +0x5c, then placement of the unit at event +0x68 at the first unit's cell with mode 3), L2.08976 and L2.07412 (setter or clearer on every unit of the list at event +0x60) are script action cases. L2.01833 calls the clearer on the unit [+0x38] of an entry after a list insertion, under the same word.
@@ -19827,14 +19829,14 @@ or more digits is masked.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-623 | ROM2 Session +0xbe14 has 11 raw-DWORD users per root: init stores 0, instant 5 stores scalar 0, check 18 and a detector with no EN reference (R2-ENGINE-628) add 1, a serializer passes it on, the result tick reads it. | High / Medium | ✔ promoted (branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
-| R2-ENGINE-624 | ROM2 result tick: owner +0x38 null or its actor's byte +0x13c set sends reason 2; else Session +0xbe14 > 0 is sent while owner +0x40 < 2; else +0xbe0c sends B5; owner byte +0x42 adds a reason-0 send. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
+| R2-ENGINE-624 | ROM2 result tick: owner +0x38 null or its actor's byte +0x13c set sends reason 2; else Session +0xbe14 > 0 is sent while owner +0x40 < 2; else +0xbe0c sends B5; owner byte +0x42 adds a reason-0 send. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
 | R2-ENGINE-625 | ROM2 unit death of a class 0x21..0x3f actor with [L2.00805] +0x74 and owner +0x2c zero stores owner +0x40 = identity +0x14c - 19 and sends it as the reason: identity 21 gives 2, 22..30 give 3..11. | High / Medium | ✔ promoted (branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
 | R2-ENGINE-626 | Raw push 0xb4 (68 b4 00 00 00) has 13 EN and 15 RU sites; the packet sender follows only the three result-tick sites and the death routine's site; the rest call other routines. | High / Medium | ● active (branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
-| R2-ENGINE-627 | ROM2 check 18 adds 1 to Session +0xbe14 on each pass while its unit's +0x54 is 0x10 and writes no result; both 46-map corpora hold one check 18: map 10 ID 1 on unit 32, named by no trigger. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
+| R2-ENGINE-627 | ROM2 check 18 adds 1 to Session +0xbe14 on each pass while its unit's +0x54 is 0x10 and writes no result; both 46-map corpora hold one check 18: map 10 ID 1 on unit 32, named by no trigger. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
 | R2-ENGINE-628 | EN ROM2 L2.03210, which adds 1 to Session +0xbe14 when no unit of an owner with +0x2c zero remains and +0xbe10 is set, has no call, branch or raw DWORD reference in the EN image. | High / Medium | ● active (amended, branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
 | R2-ENGINE-629 | ROM2 UI 0x431 takes failure cache entry reason - 2 through an accessor with no bound; entries run 2..1+E with slots 0x118+n for empty 2..4; what a reason outside them shows is Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
 | R2-ENGINE-630 | In both ROM2 46-map corpora the 81 instant-5 nodes store 0 or 5..9; only map 96's triggered 5 and map 40's untriggered 7 lie outside their mission's failure cache; mission 10 stores 0 and 5. | High / Medium | ✔ promoted (branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
-| R2-ENGINE-631 | In ROM2 play a mission fails when the hero is absent or flagged (2), a class 0x21..0x3f actor dies (identity - 19), instant 5 stores a reason or check 18 sees state 0x10; the screen takes cache entry reason - 2, Unknown outside it. | Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
+| R2-ENGINE-631 | In ROM2 play a mission fails when the hero is absent or flagged (2), a class 0x21..0x3f actor dies (identity - 19), instant 5 stores a reason or check 18 sees state 0x10; the screen takes cache entry reason - 2, Unknown outside it. | Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2079](../experiments/EXP-2079-rom2-loss-reasons/) |
 
 ### R2-ENGINE-623
 
@@ -19903,6 +19905,8 @@ object's +0x74, and for how often the tick runs relative to the script tick.
 **Unknown.** In the original, a mission in which the hero dies, with the
 screen recorded, shows which text reason 2 brings; a memory read of hero
 +0x13c across a death and a victory would name the byte.
+
+**Amended.** R2-ENGINE-3832 reads the EN session tick: the result tick runs once per 16 session ticks, eight ticks after the script tick, not in the same call of that tick (Medium that no other caller runs either).
 
 ### R2-ENGINE-625
 
@@ -19980,6 +19984,10 @@ sends: the order of the script tick and the result tick is unread.
 
 **Unknown.** In the original, mission 10 with unit 32 killed, recording
 whether a failure screen appears and its text.
+
+**Amended.** R2-ENGINE-3833 reads the order of R2-ENGINE-627's Unknown: script tick, then the result tick eight
+session ticks later, once per 16 (R2-ENGINE-3832, Medium for other callers); the first result tick after the next
+script tick that sees state 0x10 sends reason 1, a cycle later reason 2 (Medium).
 
 ### R2-ENGINE-628
 
@@ -20097,6 +20105,10 @@ Unknown and for the meaning of +0x13c and +0x42.
 
 **Unknown.** The original runs named in R2-ENGINE-624, R2-ENGINE-625,
 R2-ENGINE-627 and R2-ENGINE-629.
+
+**Amended.** R2-ENGINE-3833 reads the order of R2-ENGINE-627's Unknown: script tick, then the result tick eight
+session ticks later, once per 16; on map 10 the first 0xb4 to reach the 0x431 arm carries reason 1 (Medium); the text
+shown stays Unknown.
 
 ## Identity 22 at the stage-30 inn
 
@@ -24923,7 +24935,7 @@ scheduler (reading the function that holds `L2.04409` settles it).
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-780 | ROM2 spell row 22 (RU L2.00079, EN L2.04528) takes the first unit of the corpse ageing list on the target cell with kind 2, else 3, else 4, and word +0xe outside 82..98, and sets its health -10001 and kind 5. | High / Medium | ● active (branch candidate) | [EXP-2105](../experiments/EXP-2105-rom2-spell22-raise/RESULTS.md) |
-| R2-ENGINE-781 | The ROM2 spell 22 arm builds F_Zombie.1, F_Skeleton.1 or Ghost for a kind 2, 3 or 4 corpse through init L2.01794, copies or halves seven statistics (six for the Ghost), sets health to healthMax, and reads no caster field but owner +0x14. | High / Medium | ● active (branch candidate) | [EXP-2105](../experiments/EXP-2105-rom2-spell22-raise/RESULTS.md) |
+| R2-ENGINE-781 | The ROM2 spell 22 arm builds F_Zombie.1, F_Skeleton.1 or Ghost for a kind 2, 3 or 4 corpse through init L2.01794, copies or halves seven statistics (six for the Ghost), sets health to healthMax, and reads no caster field but owner +0x14. | High / Medium | ● active (amended, branch candidate) | [EXP-2105](../experiments/EXP-2105-rom2-spell22-raise/RESULTS.md) |
 | R2-ENGINE-782 | The ROM2 spell 22 arm tries the raised unit on the corpse's cell as clamped, with no search around it (L2.00313, radius 0); placed, it gets +0x1a0 = 1, +0x148 = 0, a new id, the caster's owner and a new Group in that owner's list. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-2105](../experiments/EXP-2105-rom2-spell22-raise/RESULTS.md) |
 | R2-ENGINE-783 | A placed ROM2 spell 22 unit is outside the summon cap; its death rolls no gold, item or bag (High) and skips a human attacker's experience (Medium); no timer in the bodies read; EN equals RU in shape except the RU-only +0x30 test. | High / Medium / Unknown | ● active (branch candidate) | [EXP-2105](../experiments/EXP-2105-rom2-spell22-raise/RESULTS.md) |
 
@@ -25025,6 +25037,9 @@ in which case the copies read init's values; the list helpers `L2.00322`, `L2.04
 whether a unit of kind 5 or more is usually present; a run of the original that raises one fresh
 corpse and compares the creature's statistics with the corpse's settles it. What the loader stores
 past `L2.04527` is settled by reading it to its return.
+
+**Amended.** R2-ENGINE-3837 reads the RU caller `L2.11320` of `L2.04123`: it walks a table from count - 1 down to
+index 1, so index 0 is never compared.
 
 **Evidence.** [EXP-2105](../experiments/EXP-2105-rom2-spell22-raise/RESULTS.md), question 3.
 
@@ -26862,7 +26877,7 @@ on successive ticks would distinguish zero-goal movement from target pursuit.
 |---|---|---|---|---|
 | R2-ENGINE-826 | Listed EN server L2.01852 sets relation word bit 8 from M[Q][P] bit 0x10 and copies any bit 8 in M[P][Q]; the client 0xb9 arm replaces the local array; diagonal 2 gives own word 0x22, no bit 8. | High / Medium | ● active (amended, branch candidate) | [EXP-2115](../experiments/EXP-2115-rom2-sight-control/RESULTS.md) |
 | R2-ENGINE-827 | Listed EN client message 0xaa value 1 sets [L2.00989] and ORs 0xc000 into every fog cell; the senders found are chat commands #show map, #hide map and #victory behind cheat byte +0xa78 > 50. | High / Medium | ● active (branch candidate) | [EXP-2115](../experiments/EXP-2115-rom2-sight-control/RESULTS.md) |
-| R2-ENGINE-828 | Listed EN Group mode-18 arm (L2.04968 unread) moves a member to command word +0x9c while command word +0x16 is within 10 of server word +0 (30 when HP differs from max); otherwise it holds or returns to the command post. | High / Medium | ● active (branch candidate) | [EXP-2115](../experiments/EXP-2115-rom2-sight-control/RESULTS.md) |
+| R2-ENGINE-828 | Listed EN Group mode-18 arm (L2.04968 unread) moves a member to command word +0x9c while command word +0x16 is within 10 of server word +0 (30 when HP differs from max); otherwise it holds or returns to the command post. | High / Medium | ● active (amended, branch candidate) | [EXP-2115](../experiments/EXP-2115-rom2-sight-control/RESULTS.md) |
 | R2-ENGINE-829 | Listed EN L2.03404 draws an object only when its 2x2 fog cells OR to 0xc000 and, for list tag 0x20, owner relation bit 8; detail arms L2.04969/L2.04970 need bit 8, owner 0 or reveal. | High / Medium | ● active (branch candidate) | [EXP-2115](../experiments/EXP-2115-rom2-sight-control/RESULTS.md) |
 
 ### R2-ENGINE-826
@@ -26949,6 +26964,9 @@ nine increments, and the observed walks are 1 to 4 cells.
 
 **Unknown.** The writer of command +0x16 and of server word +0. Read the
 command constructor and the server clock, or record both after LOAD.
+
+**Amended.** R2-ENGINE-3831 reads the EN arm `L2.04960` in the same order: the site `L2.15708` is the return address
+of the call `L2.03461` at `L2.03646`, and R2-ENGINE-3585 observes the calls of that site 16 ticks apart in EN.
 
 **Evidence.** [EXP-2115](../experiments/EXP-2115-rom2-sight-control/RESULTS.md).
 
@@ -32039,6 +32057,8 @@ Population: RU allods2.exe .text, Capstone linear sweep. scan/ru-bitctx-unit-4c-
 **Amends.** R2-ENGINE-651's open event meaning: the byte-store sweep finds one or-8 site and three and-0xf7 sites, not an event name.
 
 **Amended.** R2-ENGINE-1920 reads the four byte stores as bodies in EN and RU (the objects are the unit; one setter, three clearers) and R2-ENGINE-1922 reproduces the RU write count and adds EN.
+
+**Amended.** R2-ENGINE-3836 scans EN displacements 0x49..0x4c: 99 writes can overlap byte `+0x4c`, 60 of them wider than a byte; their bases are untraced, so the wide stores stay unclassified in EN as here in RU.
 
 **Evidence.** EXP-2153 generated/scan/ru-bitctx-unit-4c-bit8.tsv and scan/ru-census-pass1.tsv.
 
@@ -41560,7 +41580,7 @@ script or executor routine EN + 0xa039. "Masked-equal" means equal line by line 
 | R2-ENGINE-1775 | ROM2 action 25 (EN, RU) passes the event (low8 p0, low8 p1, source, target) for cell (low8 p2, low8 p3) to writer L2.03589; source and target are (p2, p3) twice when p4 = 0, else (p4, p5) and (p6, p7). | High | ● active (branch candidate) | [EXP-2204](../experiments/EXP-2204-rom2-cell-portal/RESULTS.md) |
 | R2-ENGINE-1776 | ROM2 event writer L2.03589 (EN, RU) puts six bytes at +0x34..+0x39 of the cell's record, creating it when absent and overwriting an earlier event; it refuses when map byte +0x20000+key has bit 0. | High / Medium | ● active (amended, branch candidate) | [EXP-2204](../experiments/EXP-2204-rom2-cell-portal/RESULTS.md) |
 | R2-ENGINE-1777 | A ROM2 cell record whose event byte +0x34 is nonzero passes none of the six delete sites read and the EN range L2.03582..L2.08493 has no store to +0x34..+0x39 through a base register, so a written event stays for the map's run (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2204](../experiments/EXP-2204-rom2-cell-portal/RESULTS.md) |
-| R2-ENGINE-1778 | ROM2 cell event 23 (EN, RU): a unit whose step ends at the centre of the cell is passed to the cell move L2.03593 with cell (+0x38, +0x39); entering the cell, kinds 1 and 2 also store that cell in command word +0xb0. | High / Medium | ● active (branch candidate) | [EXP-2204](../experiments/EXP-2204-rom2-cell-portal/RESULTS.md) |
+| R2-ENGINE-1778 | ROM2 cell event 23 (EN, RU): a unit whose step ends at the centre of the cell is passed to the cell move L2.03593 with cell (+0x38, +0x39); entering the cell, kinds 1 and 2 also store that cell in command word +0xb0. | High / Medium | ● active (amended, branch candidate) | [EXP-2204](../experiments/EXP-2204-rom2-cell-portal/RESULTS.md) |
 | R2-ENGINE-1779 | For ROM2 cell event 23 the power byte +0x35 and source bytes +0x36, +0x37 are stored but read by none of the bodies that act on the event; only +0x34, +0x38 and +0x39 decide the move (Medium). | Medium | ● active (branch candidate) | [EXP-2204](../experiments/EXP-2204-rom2-cell-portal/RESULTS.md) |
 
 ### R2-ENGINE-1775
@@ -41705,6 +41725,10 @@ was observed in the original.
 **Unknown.** What the player sees and hears when a unit moves. A run of the original settles it: load a copy of
 mission 53, let unit 89 come within 4 of cell (15, 121), walk a player unit onto (15, 121) and record the screen and
 sound, and whether the unit appears at (13, 22); a second run with (13, 22) occupied shows the refusal.
+
+**Amended.** R2-ENGINE-3834 reads the EN walk driver `L2.05544`: its own instructions before the step call at
+`L2.03591` read no occupant kind; its callees `L2.03062`, `L2.03524`, `L2.00491` and its callers are unread, so the
+Medium on the units that reach the step stands.
 
 **Evidence.** [EXP-2204](../experiments/EXP-2204-rom2-cell-portal/RESULTS.md) `evidence/native/pass1/scans/{en,ru}-refs.tsv`, `evidence/native/pass1/listings/{en,ru}-q3-{kind,centred}.txt`, `evidence/native/pass2/tables/*-vtable.tsv`, `evidence/native/pass3/listings/{en,ru}-q3-slot8.txt`; EXP-2085 `en-terrain-lin-L2.03582.txt` (`L2.03570`, `L2.06919`, `L2.00314`, `L2.03571`) and `en-ru.tsv`; EXP-2070 `evidence/measured/listings/{en,ru}-executor.txt`.
 
@@ -48435,6 +48459,8 @@ So a creature row of kind 2 with min m and max M (0 < m, M - m < 256), with magi
 
 **Amended.** R2-ENGINE-3475 calls the EN resolver in an oracle: kind bytes 1..5 cut the magic part by target words `+0xc4`, `+0xc6`, `+0xc8`, `+0xca`, `+0xcc`; kind byte 0 adds it uncut (callees substituted). R2-ENGINE-3474 gives the kind-1 cut's rounding: chop after adding 0.75.
 
+**Amended.** R2-ENGINE-3835: kind bytes 6..255 take the default arm `L2.13719` as kind byte 0 does (the kind byte minus 1 compared unsigned with 4); a zero sum of block bytes `+0x13` and `+0x14` skips the magic part before the kind byte is read.
+
 **Evidence.** [EXP-2257](../experiments/EXP-2257-rom2-combat-spells/EXP-2257.md) question Q9; the committed listings named above; `older-claims.tsv` rows L2.11905 and L2.13817.
 
 ### R2-ENGINE-2921
@@ -53920,7 +53946,7 @@ together.
 | R2-ENGINE-3472 | ROM2 EN accrual L2.08676 in the oracle on recorded inputs: the Mind scale equals the recorded X' in 235 of 235 hits (16 inputs); the unsigned divide gives the 6 recorded quotients with entry high words 1..3 inferred. | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
 | R2-ENGINE-3473 | ROM2 EN resolver L2.04116 in the oracle on recorded attack bytes and water: kind 1 equals the run in 147 of 147 blows (11 cells), kind-2 base 4 in 146 of 146 (text callees substituted); six spread-10 blows lie in 9..18. | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
 | R2-ENGINE-3474 | ROM2 EN kind-1 cut in the oracle (L2.04116, 5184 cells, base 0..255, water -50..200): max(0, chop(x(100 - w)/100 + 0.75)), R2-ENGINE-478's RU form; round-half-up differs in 1089 cells (product >= 0, fraction in [0.25, 0.5)). | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
-| R2-ENGINE-3475 | ROM2 EN resolver magic part in the oracle: block kind byte 1..5 cuts it by target word +0xc4, +0xc6, +0xc8, +0xca, +0xcc with the kind-1 formula (315 of 315); kind byte 0 adds it uncut (75 of 75, callees substituted). | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
+| R2-ENGINE-3475 | ROM2 EN resolver magic part in the oracle: block kind byte 1..5 cuts it by target word +0xc4, +0xc6, +0xc8, +0xca, +0xcc with the kind-1 formula (315 of 315); kind byte 0 adds it uncut (75 of 75, callees substituted). | High / Medium | ● active (amended) | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
 | R2-ENGINE-3476 | ROM2 EN resolver first pair in the oracle (72 cells; attack value, defence, block byte +0x10 zero): roll -100 or 0 gives 0; roll 100 gives e cut by target byte +0xce t as chop(e(100 - t)/100 + 0.75) (R2-ENGINE-478); water changes nothing. | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
 | R2-ENGINE-3477 | ROM2 EN award L2.05328 in the oracle, 3224 cells (V 1..2010, D 0..30, H -10..1000), control word 0x027f: X = chop(V x 0.5 x D / H + 1) at 53 bits in all; H = 0 gives 0; H < 0 gives X <= 1 (min -30149). | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
 | R2-ENGINE-3478 | ROM2 EN Mind scale L2.08676 in the oracle: at control word 0x027f 25064 of 25064 cells (Mind -10..1000, X -40..200) equal the 53-bit model, 113 of them unlike extended; at 0x037f 20301 of 20301 equal extended. | High / Medium | ● active | [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) |
@@ -54136,6 +54162,8 @@ recorded.
 R2-ENGINE-3201, R2-ENGINE-3274, R2-ENGINE-3470, R2-ENGINE-3473, R2-ENGINE-3474.
 
 **Evidence.** [EXP-2271](../experiments/EXP-2271-rom2-oracle-pilot/EXP-2271.md) question O3, grids G2, G2w and G2b.
+
+**Amended.** R2-ENGINE-3835: kind bytes 6..255 take the same default arm as kind byte 0 (unsigned compare of the kind byte minus 1 with 4).
 
 ### R2-ENGINE-3476
 
@@ -56276,7 +56304,7 @@ R2-SESSION-661.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-3585 | ROM2 EN, 228 planner calls of a druid (Mind, slots, relations set by writes) 4 or 5 cells from its target: last slot drawn below its threshold goes to the special cast; else d100 below 30 nests a call, the outer level stores +8 = 5. | High / Medium | ● active | [EXP-2276](../experiments/EXP-2276-rom2-open-four/EXP-2276.md) |
+| R2-ENGINE-3585 | ROM2 EN, 228 planner calls of a druid (Mind, slots, relations set by writes) 4 or 5 cells from its target: last slot drawn below its threshold goes to the special cast; else d100 below 30 nests a call, the outer level stores +8 = 5. | High / Medium | ● active (amended) | [EXP-2276](../experiments/EXP-2276-rom2-open-four/EXP-2276.md) |
 | R2-ENGINE-3586 | ROM2 EN: a druid (Teleport object, health 10 and +0x44 50 set by writes) with only dead hostiles near: two flee-test calls returned 0, no Teleport; a control of own units made hostile by a write returned 1 and cast Teleport away. | High / Medium | ● active | [EXP-2276](../experiments/EXP-2276-rom2-open-four/EXP-2276.md) |
 
 ### R2-ENGINE-3585
@@ -56298,6 +56326,9 @@ So in these levels the pick went to the special cast and the preparer; byte `+8`
 **Amends.** R2-ENGINE-651: the last-pick rule is observed in EN in 256 levels with two slots set by writes; the top-level calls of the planner from the site `L2.15708` (placed in `L2.04960`, the Group mode-18 arm of R2-ENGINE-828, by a registry entry, not read here) came every 16 ticks for one druid; the group programme of the druid was not probed; the other ten callers were not observed. R2-ENGINE-1244: the same 16-tick step, of that call site only. R2-ENGINE-1246: with Mind set to 100 by a write, 28 of 95 draws below 30 nested a call and the outer level stored `+8` = 5; byte `+8` was 8 before the store in 24 of 28 outer levels and 5 in 4; no cast routine probe ran. R2-ENGINE-1120: the nested call and the return of 0 are observed in EN: 28 of 95 draws below 30, outer store `+8` = 5. R2-ENGINE-2695: the store `L2.12607` is observed in EN after a nested call, with `+8` 8 before it in 24 of 28 levels.
 
 **Builds on.** R2-ENGINE-651, R2-ENGINE-653, R2-ENGINE-655, R2-ENGINE-824, R2-ENGINE-828, R2-ENGINE-1120, R2-ENGINE-1244, R2-ENGINE-1246, R2-ENGINE-2695.
+
+**Amended.** R2-ENGINE-3831 reads the routine that holds the site: `L2.15708` is the return address of the call
+`L2.03461` at `L2.03646` in `L2.04960` (EN listing), no longer placed only by a registry entry.
 
 **Evidence.** [EXP-2276](../experiments/EXP-2276-rom2-open-four/EXP-2276.md) F3; launches L1, L3.
 
@@ -58283,3 +58314,308 @@ with one client on a root map whose Shop 11b maximum price is low; compare shelf
 **Builds on.** R2-ENGINE-265, R2-ENGINE-471, R2-ENGINE-539, R2-ENGINE-1912, R2-ENGINE-3731, R2-ASSET-131.
 
 **Evidence.** [EXP-2284](../experiments/EXP-2284-rom2-inn-quests/) passes 03, 06 and 08.
+## ROM2 session tick phases, Guard B arm in EN, walk driver, resolver presence test, +0x4c write census and RU chat name builders (EXP-2286)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-3830 | ROM2 EN L2.16440 (pair of RU L2.05180) returns this + 0x30000 + 2 * (arg and 0xffff) and stores nothing; with the range byte L2.05343 / RU L2.01728 neither stores into a Guard B command. | High / Medium | ● active | [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) |
+| R2-ENGINE-3831 | ROM2 EN Guard B arm L2.04960: hurt and stamp distance < 0x1e, or distance < 0xa, calls walk L2.04961(member, +0x9c); else +0x20 nonzero goes to L2.03461; calls are 16 ticks apart in R2-ENGINE-3585. | High / Medium | ● active | [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) |
+| R2-ENGINE-3832 | ROM2 EN session tick L2.03120 calls the turn routine L2.00503 when +4 mod 16 is 6 at entry, and the result chain L2.06789 after +4 becomes 15 mod 16; the two are not in one call of this tick. | High / Medium | ● active | [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) |
+| R2-ENGINE-3833 | ROM2 map 10 check 18 (composed): after unit 32 reaches state 0x10 the next script tick adds 1 and the result tick eight ticks later sends reason 1, a cycle later reason 2, then owner +0x40 = 2 stops the sends. | Medium | ● active | [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) |
+| R2-ENGINE-3834 | ROM2 EN walk driver L2.05544 calls the step L2.03571 when the centred test L2.00491 returns 0; its own instructions read no occupant kind (callees unread); whether a flier is walked by it is Medium. | High / Medium | ● active | [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) |
+| R2-ENGINE-3835 | ROM2 EN resolver magic part: skipped when block bytes +0x13 + +0x14 are both 0 (jle at L2.16441); then entered when roll > threshold or the physical flag is set; kind byte minus 1 above 4 unsigned (0, 6..255) takes the default arm L2.13719. | High / Medium | ● active | [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) |
+| R2-ENGINE-3836 | ROM2 EN write census at 0x49..0x4c: 99 writes can overlap byte +0x4c (39 byte, 6 word, 53 dword at 0x4c, 1 dword at 0x4b); 33 indirect calls at 0x4c are not writes; 19 byte stores are immediates. | High / Medium | ● active | [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) |
+| R2-ENGINE-3837 | ROM2 RU item resolver L2.16442 (EN pair L2.01053 of #create, R2-ENGINE-299): tables L2.01188, L2.01187, L2.16443 via L2.11320, then L2.01184 from last entry to index 1, by L2.04123 on record +4; else L2.05835 on L2.16444, return 0. | High / Medium | ● active | [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) |
+| R2-ENGINE-3838 | ROM2 RU L2.05721 (EN pair L2.01062 of #summon) keeps a Unit by name when its word +0xe is nonzero, else a Human; RU +0x13c has 12 byte stores, values 0 to 5 as in EN; 30 E8 rel32 byte matches reach RU L2.16445. | High / Medium | ● active | [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) |
+
+### R2-ENGINE-3830
+
+EN `allods2.exe`. Listing `experiments/EXP-2286-rom2-div-fresh2-b/evidence/native/01-en/code-L2.16440.txt` (whole body,
+11 instructions, to `ret 4`).
+
+1. **Grid accessor.** EN `L2.16440` (the registry's pair of RU `L2.05180`) loads its stack argument, masks it with
+   `and eax, 0xffff`, and returns `lea eax, [ecx + eax*2 + 0x30000]`: the address of a 16-bit word in the table at this
+   + 0x30000. It has no store. R2-ENGINE-1960 reads the RU body to the same expression.
+2. **Range byte.** RU `L2.01728` (read to `ret 4` at `L2.10436`, R2-ENGINE-2190 item 3) and EN `L2.05343`
+   (R2-ENGINE-2692) return a byte from the unit and the spell table; neither body stores into the unit's command.
+3. **Stores on a failed pursuit come from the callers.** The command stores of a Guard B member whose search finds no
+   route are the route search's stamp of `+0x16` with cmd `+8` = 5 (R2-ENGINE-873), the cleared route and movement
+   `+0x98` (R2-ENGINE-872), the walk to `+0x9c` with cmd `+8` = 1 and `+0xa` = goal inside the stamp window
+   (R2-ENGINE-844, R2-ENGINE-3006, R2-ENGINE-3831) and the approach's retry byte `+9` (R2-ENGINE-874); the two
+   located routines are value producers used by the search (the grid word) and by the stamp comparison (the range).
+
+**Confidence.** High for the EN accessor body. Medium for item 3, a composition whose weakest links are R2-ENGINE-874
+and R2-ENGINE-3006 (Medium).
+
+**Unknown.** The per-pass values. Run: EN original, mission 10 with the hero on a cell no route reaches in sight of a
+mode-18 group; record per group pass cmd `+8`, `+0xc`, `+0x16`, `+0x20`, `+9` and movement `+0x98`.
+
+**Builds on.** R2-ENGINE-844, R2-ENGINE-872, R2-ENGINE-873, R2-ENGINE-874, R2-ENGINE-1960, R2-ENGINE-2190,
+R2-ENGINE-2692, R2-ENGINE-3006.
+
+**Evidence.** [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) question Q1, pass 01-en.
+
+### R2-ENGINE-3831
+
+EN `allods2.exe`. Listing `experiments/EXP-2286-rom2-div-fresh2-b/evidence/native/01-en/code-L2.04960.txt` (first 256
+instructions of `L2.04960`; the window ends before the routine returns, so the stores below are the window's).
+
+1. **Case 1.** With the member's words `+0x94` and `+0x96` unequal (`cmp ecx, eax`, `je L2.16446` at `L2.16447`), the
+   zero-extended word `[member+0x1c4]+0x16` minus the zero-extended word at `[L2.00805]` goes to `L2.04968`; a result
+   below 0x1e (`cmp eax, 0x1e` at `L2.04983`, `jge L2.16446`) pushes word `[member+0x1c4]+0x9c` and the member and
+   calls `L2.04961` (`L2.16448`), then jumps to `L2.16449`.
+2. **Case 2.** The same difference below 0xa (`cmp eax, 0xa` at `L2.16450`, `jge L2.16451`) makes the same call at
+   `L2.16452`.
+3. **Case 3.** Otherwise a nonzero dword `[member+0x1c4]+0x20` (`cmp` at `L2.16453`, `je L2.16454`) is pushed with the
+   member to `L2.03461` (`L2.03646`).
+4. **Cadence.** The arm is a Group programme handler; its calls are 16 ticks apart for one member in R2-ENGINE-3585
+   (223 of 223 gaps); the EN call chain from `L2.00503` is not read here. The site `L2.15708` that R2-ENGINE-3585
+   observes is the return address of the call `L2.03461` at `L2.03646`.
+5. **Preconditions.** The calls and the `je L2.16455` at `L2.16456..L2.16457` that precede the cases are not described
+   here.
+
+So in EN as in RU (R2-ENGINE-3006), a Guard B member with a stamp inside its window and no target hit walks toward word
+`+0x9c` on each group pass. No instruction of `L2.16458..L2.15708` stores into the command; the window ends before the
+routine returns and the helpers `L2.04962`, `L2.04963`, `L2.04964`, `L2.04980`, `L2.04088` and the walk `L2.04961` are
+unread.
+
+**Confidence.** High for the compares, jumps and calls. Medium for the walk's stores: EN `L2.04961` was not read; the RU
+walk stores cmd `+8` = 1 and `+0xa` = goal (R2-ENGINE-844). Medium that `L2.04968` is the absolute value (the RU
+`L2.01523` is, R2-ENGINE-3103; the EN body is unread). The cell per tick depends on the executor's steps between passes.
+
+**Unknown.** Run: EN original, a Guard B member stamped before any hit; record cmd `+8`, `+0xa` and the cell per session
+tick for 30 ticks and mark the group passes.
+
+**Amends.** R2-ENGINE-3585 and R2-ENGINE-828: the site `L2.15708` is the return address of the call `L2.03461` at
+`L2.03646` in `L2.04960`; 3585 observes the 16-tick spacing of its calls in EN.
+
+**Builds on.** R2-ENGINE-828, R2-ENGINE-844, R2-ENGINE-1244, R2-ENGINE-1493, R2-ENGINE-3006, R2-ENGINE-3103,
+R2-ENGINE-3585, R2-ENGINE-3832.
+
+**Evidence.** [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) question Q3, pass 01-en.
+
+### R2-ENGINE-3832
+
+EN `allods2.exe`. Listings `experiments/EXP-2286-rom2-div-fresh2-b/evidence/native/01-en/code-L2.03120.txt` (whole,
+196 instructions), `code-L2.06789.txt` (whole) and `code-L2.16182.txt` (whole).
+
+1. **Phase.** The session tick `L2.03120` returns at once when `+0x94` is 0. It reads `+4` and takes the signed remainder
+   modulo 16 (`cdq`, `xor`, `sub`, `and eax, 0xf`, `xor`, `sub`; `L2.16459`..`L2.16460`).
+2. **Phase 6.** `cmp eax, 6` / `jne L2.16209` (`L2.16210`): when equal it calls the turn routine `L2.00503` (`L2.04196`),
+   whose first pass runs the script tick `L2.03284` (check loop, then trigger runner, R2-ENGINE-1451).
+3. **Phase 12.** `cmp eax, 0xc` / `jne L2.14567` (`L2.14568`): the world pass `L2.04379` and the other phase-12 calls.
+4. **Every call.** `L2.04407` at `L2.05997` (stores `+4` = t + 1, R2-ENGINE-1204); then `+4` is read again with the same
+   remainder and `cmp eax, 0xf` / `jne L2.14569` (`L2.14570`): when equal it calls `L2.06789` (`L2.16461`) and adds 1 to
+   `+0` (`L2.16462`..`L2.14572`).
+5. **Result chain.** `L2.06789` counts the entries whose byte `+0x42` is nonzero (the count is not used) and then calls
+   `L2.16182` (`L2.16186`) unconditionally; `L2.16182` walks the list `[L2.00292]` and calls the result tick `L2.00524`
+   for each element (`L2.04463`).
+
+So within one call of the session tick `L2.03120` the script tick and the result tick do not both run: per 16 calls
+the script tick runs in the call whose counter is 6 mod 16 at entry, and the result tick in the call whose counter is
+14 mod 16 at entry, eight calls later.
+
+**Confidence.** High for the three bodies and for the order inside one call of the session tick. Medium that no other
+caller runs the turn routine `L2.00503`, the script tick, `L2.06789`, `L2.16182` or `L2.00524` (R2-ENGINE-1451 reads
+one caller of the script tick at Medium; no call-site census of the result chain is read here); the `+4` step of 1 per
+call is R2-ENGINE-1204's. The RU session tick equals EN after masking (R2-ENGINE-1204).
+
+**Amends.** R2-ENGINE-624's Unknown "how often the tick runs relative to the script tick": once per 16 session ticks,
+eight ticks after the script tick. R2-ENGINE-627: its Unknown on the value the result tick sends narrows to the order
+in R2-ENGINE-3833.
+
+**Builds on.** R2-ENGINE-624, R2-ENGINE-627, R2-ENGINE-1204, R2-ENGINE-1451, R2-ENGINE-1016.
+
+**Evidence.** [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) question Q6, pass 01-en.
+
+### R2-ENGINE-3833
+
+Composition from R2-ENGINE-3832, R2-ENGINE-627, R2-ENGINE-624 and R2-ENGINE-631; no new listing.
+
+1. Check 18 (map 10, unit reference 32) adds 1 to Session `+0xbe14` on each script tick while the unit read through
+   its compiled reference `+0x5c` has `+0x54` = 0x10, the death routine's store (R2-ENGINE-627, R2-ENGINE-625).
+2. The script tick runs once per 16 session ticks, and the result tick eight ticks later (R2-ENGINE-3832; Medium that
+   no other caller runs either).
+3. With the hero present and unflagged, the result tick sends 0xb4 with `+0xbe14` when it is above 0 and owner `+0x40`
+   is below 2, then stores the low byte into `+0x40` (R2-ENGINE-624 step 3).
+
+So if nothing else adds to `+0xbe14`, the first result tick after the next script tick that sees state 0x10 sends
+reason 1 (owner `+0x40` = 1); a death after that cycle's script tick adds one more cycle with no send. The next cycle
+sends 2 (owner `+0x40` = 2), and step 1 of the result tick then skips the sends. The report shown is the first 0xb4 to
+reach the 0x431 arm (R2-ENGINE-631): reason 1.
+
+**Confidence.** Medium: whether the untriggered check is compiled into the check list and whether reference 32
+resolves are R2-ENGINE-627's Medium; whether the dead unit object stays readable at `+0x54` after its removal is not
+read; other `+0xbe14` writers (R2-ENGINE-623) are assumed silent on map 10.
+
+**Unknown.** Run: EN original, mission 10, kill unit 32 and record `+0xbe14`, owner `+0x40` and the sends per session
+tick for 40 ticks, and the screen shown.
+
+**Amends.** R2-ENGINE-627: its Unknown on the value sent; the first send after unit 32 reaches state 0x10 is reason 1,
+at the result tick eight session ticks after the next script tick, then reason 2 (Medium). R2-ENGINE-631: the first
+0xb4 to reach the 0x431 arm on map 10 carries reason 1 (Medium); the text shown stays Unknown.
+
+**Builds on.** R2-ENGINE-623, R2-ENGINE-624, R2-ENGINE-625, R2-ENGINE-627, R2-ENGINE-631, R2-ENGINE-3832.
+
+**Evidence.** [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) question Q6.
+
+### R2-ENGINE-3834
+
+EN `allods2.exe`. Listing `experiments/EXP-2286-rom2-div-fresh2-b/evidence/native/01-en/code-L2.05544.txt` (whole, 236
+instructions, to `ret 0xc`).
+
+1. **Driver head.** `L2.05544` calls `L2.03062` and `L2.03524`, then the centred test `L2.00491` (R2-ENGINE-1778) on
+   `[unit+0x10]`; a zero return (`test eax, eax`, `jne L2.14358` at `L2.14360`) calls the step `L2.03571(unit)` at
+   `L2.03591` and leaves. No instruction of the driver between the entry and `L2.03591` reads the occupant kind (the
+   kind getter `L2.03577` is not called in the head); what the three callees read is not read here.
+2. **Composition.** The step's centre branch passes any unit on an event-23 cell centre to the cell move
+   (R2-ENGINE-1778 item 2); placement stores command word `+0xb0` at entry only for kinds 1 and 2 (R2-ENGINE-1778 item
+   1). A flier (kind 3, R2-ENGINE-1530 at Medium) walked by this driver therefore stores no `+0xb0` on entry and is
+   passed to the cell move at the centre, which moves it when the footprint test of R2-ENGINE-705 passes. For a kind 1
+   unit between entry and centre the word holds the destination until the executor branch (byte `+9` = 0 and a
+   centred position) clears it (R2-ENGINE-557, R2-ENGINE-1778 item 3); the unit serializer moves the command block raw
+   (R2-ENGINE-2880), so a save taken then holds it (Medium).
+
+**Confidence.** High for the head; Medium for fliers: the callees `L2.03062`, `L2.03524` and `L2.00491` are not read
+here and the driver's callers are not followed (R2-ENGINE-1778's Medium on the units that reach the step stands); the
+kind name and the footprint test are older Medium reads. Medium for the save content (no original save read).
+
+**Amends.** R2-ENGINE-1778: the walk driver's head tests no occupant kind (its callees unread).
+
+**Unknown.** Run: EN original, a copy of a map with an event-23 cell; SAVE while a ground unit stands between the cell
+entry and its centre and read command `+0xb0`; walk a flier onto the cell and record whether it is moved.
+
+**Builds on.** R2-ENGINE-557, R2-ENGINE-705, R2-ENGINE-1530, R2-ENGINE-1778, R2-ENGINE-2880.
+
+**Evidence.** [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) question Q5, pass 01-en.
+
+### R2-ENGINE-3835
+
+EN `allods2.exe`. Committed listing `experiments/EXP-2060-rom2-physical-combat/out/listings/en-strike-and-resolver.txt`
+(lines `L2.16463`..`L2.10640`); the default-arm string from pass 01-en (`strings.tsv`: 25 characters at `L2.13720`).
+
+1. **Physical flag.** Block bytes `+0xe` and `+0xf` are zero-extended and added; `neg`, `sbb`, `inc` store 1 in
+   `[ebp-0xc]` when the sum is 0, else 0 (`L2.16463`..`L2.16464`).
+2. **Presence test.** Block bytes `+0x14` and `+0x13` are zero-extended and added; `test edx, edx` / `jle L2.10640`
+   (`L2.16465`, `L2.16441`) skips the magic part when both are 0. Then `[ebp-0x18]` above `[ebp-0x10]` (`jg L2.13817`
+   at `L2.16466`) enters the part; otherwise `[ebp-0xc]` = 0 (`je L2.10640` at `L2.16467`) skips it. The kind byte `+0x15`
+   is not read before the part is entered.
+3. **Kind switch.** The kind byte is zero-extended, decremented and compared with 4 (`cmp` at `L2.13829`, `ja L2.13719`
+   at `L2.13830`); index 0..4 jumps through `L2.06400`. Kind byte 0 and 6..255 give an index above 4 unsigned and take the
+   default arm `L2.13719`: a string built from `L2.13720` (`L2.06442`), the call `L2.01042`, then a positive part is
+   added uncut (`L2.13831`..`L2.13833`).
+
+**Confidence.** High for the instructions. Medium for the meaning of `[ebp-0x18]` and `[ebp-0x10]` (the roll and its
+threshold, R2-ENGINE-1149) and for `L2.01042` returning (R2-ENGINE-3037).
+
+**Amends.** R2-ENGINE-3475: kind bytes 6..255 take the same default arm as kind byte 0. R2-ENGINE-2920 item 3: kind
+bytes 6..255 take the default arm as kind byte 0 does.
+
+**Builds on.** R2-ENGINE-1149, R2-ENGINE-2920, R2-ENGINE-3037, R2-ENGINE-3475.
+
+**Evidence.** [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) question Q10.
+
+### R2-ENGINE-3836
+
+EN `allods2.exe`. Scan `experiments/EXP-2286-rom2-div-fresh2-b/evidence/native/01-en/drange-49-4c.txt` (every decoded
+instruction of the executable sections with a base register, displacement 0x49..0x4c and a destination operand);
+tables `evidence/derived/q10-4c-widths.tsv`, `q10-4c-bytes.tsv` (generator `evidence/census.py`).
+
+1. **Population.** 166 rows; 34 do not overlap; 33 are `call dword ptr [reg + 0x4c]` (indirect calls, the class
+   `indirect-call` of `q10-4c-widths.tsv`, subtracted from its dword rows); 99 writes can overlap: 39 byte (38 `mov`,
+   one `add` that may be data decoded as code), 6 word, 53 dword at 0x4c (50 `mov`, 3 `and`) and one `sbb` dword at
+   0x4b. R2-ENGINE-1922 counts the same EN totals (99 stores, 39 byte-wide).
+2. **Byte stores.** Of the 39, 19 store an immediate (15 store 0, three store 1, one stores 2) and 20 a register; the
+   setter and the three clearers of bit 0x08 (R2-ENGINE-1920: `L2.05379`, `L2.05380`, `L2.05381`, `L2.05382`) are four
+   of the register stores.
+3. **Not classified.** The bases of the other 35 byte stores and 60 wider stores were not traced; the command
+   constructor's `+0x4c` = 0 (`L2.16468`, R2-ENGINE-3006) is one of the immediate stores and acts on the command block.
+   Copies without a displacement operand (`rep movs`, LOAD's raw block moves) are outside the scan.
+
+So the setter `L2.04906` (when the bit is clear) and the clearers `L2.07384`, `L2.01848` and `L2.01818`, under the
+conditions R2-ENGINE-1920 reads, remain the read bit-0x08 writers; whether an immediate or register store on another
+unit path also clears the bit is open.
+
+**Confidence.** High for the row counts after the recount. Medium for the writer set (completeness of the bit-0x08
+writers).
+
+**Amends.** R2-ENGINE-1122: its wide stores unclassified in the RU census; the EN scan lists 99 overlapping writes, 60
+of them wider than a byte, bases untraced. R2-ENGINE-1920's four stores are four of the 20 register byte rows.
+
+**Unknown.** The base of each of the 95 other overlapping writes; a run of the original with a write watch on one
+unit's `+0x4c` through a hide, a show, a SAVE and a LOAD settles which ones fire.
+
+**Builds on.** R2-ENGINE-1122, R2-ENGINE-1743, R2-ENGINE-1920, R2-ENGINE-1922, R2-ENGINE-3006.
+
+**Evidence.** [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) question Q10, pass 01-en.
+
+### R2-ENGINE-3837
+
+RU `allods2.exe`. Listings `experiments/EXP-2286-rom2-div-fresh2-b/evidence/native/02-ru/code-L2.16442.txt` (first 256
+instructions), `03-ru/code-L2.16469.txt` (from `L2.16469` to `ret 4` at `L2.16470`) and `03-ru/code-L2.11320.txt`
+(whole).
+
+1. **Lookup.** `L2.11320(table, name)` starts at the table's count minus 1 (`L2.16471`) and walks down while the index is
+   above 0 (`cmp`, `jle L2.16472` at `L2.16473`); for each index it calls `L2.04123(name, record + 4)` (record from
+   `L2.01186`) and returns the first index whose low result byte is nonzero; none gives 0. Index 0 is never tested.
+2. **Order.** The resolver `L2.16442` calls the lookup with the tables at `L2.01188` (built through `L2.07934`),
+   `L2.01187` (`L2.07932`) and `L2.16443` (`L2.07933`); `L2.16474` runs before the first and the third lookup. Then it
+   walks the table at `L2.01184` from its count minus 1 down to index 1 (`L2.16475`..`L2.16476`), comparing through
+   `L2.04123` with entry `+4`; a match builds a 0x58-byte item through `L2.05637` with kind 0xe and the index as a byte
+   (`L2.16477`..`L2.16478`). No match pushes the string at `L2.16444` (`L2.16479`), calls `L2.05835` and returns 0.
+
+So the resolver accepts a name that `L2.04123` matches to an entry name of one of the four tables, the first three in
+that order, index 0 of each excluded. `L2.04123` is 1 exactly when the byte compare `L2.02085` of its arguments returns
+0 (R2-ENGINE-781, by layout, Medium); the EN twin is an exact, case-sensitive compare (R2-ENGINE-2790, High); the RU
+body is unread.
+
+**Confidence.** High for the lookups and their order (RU bodies). Medium that `L2.16442` is the `#create` resolver in RU
+(the registry pair of EN `L2.01053`, R2-ENGINE-299). Medium for the classes of the three tables (the registry's names).
+Medium for the RU name rule (R2-ENGINE-781). The prefix rewrite `L2.16474` and the failure call `L2.05835` are unread;
+the resolver window between the third lookup and `L2.16469` is read only at its calls.
+
+**Amends.** R2-ENGINE-781: the RU caller `L2.11320` of `L2.04123` walks from count - 1 to index 1.
+
+**Builds on.** R2-ENGINE-299, R2-ENGINE-403, R2-ENGINE-781, R2-ENGINE-1367, R2-ENGINE-1712, R2-ENGINE-2437,
+R2-ENGINE-2790.
+
+**Evidence.** [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) question Q9, passes 02-ru and 03-ru.
+
+### R2-ENGINE-3838
+
+RU `allods2.exe`. Listings `experiments/EXP-2286-rom2-div-fresh2-b/evidence/native/02-ru/code-L2.05721.txt` (first 120
+instructions), `02-ru/disp-13c.txt`, `02-ru/code-L2.03418.txt` (whole), `03-ru/refs-L2.16445.txt`; table
+`evidence/derived/q9-ru-13c-bytes.tsv`.
+
+1. **Units first.** `L2.05721` allocates 0x208 bytes and calls `L2.00129` with the name; when the built object's word
+   `+0xe` is 0 (`test ecx, ecx`, `jne L2.16480` at `L2.16481`) it calls the object's virtual slot `+4` with 1, then
+   allocates 0x254 bytes and calls the Human constructor `L2.00130(name, arg3, 0)` when `arg3` is nonzero (`je L2.16482`
+   at `L2.16483`); the other branch makes a second `L2.00130` call at `L2.16484` (its arguments not read here). The
+   Human's word `+0xe` is tested the same way at `L2.16485`.
+2. **Byte +0x13c.** The RU write scan at displacement 0x13c finds 12 byte stores: 0 four times, 1, 2, 3, 4 once each, 5
+   three times and one register copy, the value set of EN (R2-ENGINE-2831): the fall and corpse stage (R2-ENGINE-2213);
+   `#create` refuses when it is nonzero (R2-ENGINE-299, an EN read).
+3. **Fog grid.** The RU refresh `L2.03418` takes `[client+0x80]`, calls `L2.16445` for the word buffer and clears bit
+   0x4000 of `[client+0x84] * [client+0x88]` words (`and word ptr [esi], 0xbfff` at `L2.16486`). The scan found 30 E8
+   rel32 byte matches in the code sections (not decoded) and no absolute dword occurrence of `L2.16445`.
+
+So the RU builder accepts a name for which the Units init or the Humans load leaves word `+0xe` nonzero, Units first.
+That `L2.05721` is the RU `#summon` builder is R2-ENGINE-953 (the RU creator equal to the EN one after masking) plus
+R2-ENGINE-301, an EN read. `L2.04123` is 1 exactly when the byte compare `L2.02085` of its arguments returns 0
+(R2-ENGINE-781, by layout, Medium); the EN twin is an exact, case-sensitive compare (R2-ENGINE-2790, High); the RU body
+is unread.
+
+**Confidence.** High for the bodies and the counts. Medium for the name rule (the matching inside `L2.00129` and
+`L2.00130` is R2-ENGINE-2500's and R2-ENGINE-2955's read), for the 30 byte matches as the reveal-grid readers (the
+matches are not decoded, not attributed to routines and reads are not separated from writes; computed calls are outside
+the scan), for the `#summon` and `#create` links carried to RU through a pair, and for the registry pair of `L2.16445`
+(EN `L2.16487`, while the EN refresh calls `L2.03143`, R2-ENGINE-2831).
+
+**Unknown.** A run with names in another case and with an index-0 name settles the RU case rule and the index-0 reply:
+RU original in campaign mode with the cheat unlock, `#create` and `#summon` with such names; compare the replies and the
+built object.
+
+**Builds on.** R2-ENGINE-299, R2-ENGINE-301, R2-ENGINE-781, R2-ENGINE-827, R2-ENGINE-953, R2-ENGINE-1712,
+R2-ENGINE-2213, R2-ENGINE-2500, R2-ENGINE-2790, R2-ENGINE-2831, R2-ENGINE-2955.
+
+**Evidence.** [EXP-2286](../experiments/EXP-2286-rom2-div-fresh2-b/EXP-2286.md) question Q9, passes 02-ru and 03-ru.

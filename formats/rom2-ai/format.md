@@ -1366,3 +1366,28 @@ Group record (R2-ENGINE-3611, amending R2-ENGINE-2393): EN, the record construct
 ## Map inn quest kinds and the server shop fill (additions)
 
 This page cites R2-ENGINE-536, R2-ENGINE-2365 and R2-ENGINE-2368, which R2-ENGINE-3785 and R2-ENGINE-3786 narrow; no read in this experiment ties this machine to map inn offers. The twelve RU offer classes of the ten generator blocks return kinds 2, 1, 3, 11, 12, 4, 8/9/10, 13, 6 and 5; none of the twelve returns kind 7 (Medium as an absence in the program; no census of other classes; R2-ENGINE-3785). Their event slots queue finish on event 4 (kinds 1, 2, 11), event 5 (kinds 3, 12), events 8 to 10 or event 15 as tests on the arguments (High); the meanings kill, group's destruction and owner's last member lost are Medium; kind 11 queues failure under event 6 and kind 12 under event 11, whose meaning is unread (R2-ENGINE-3786). The RU dedicated server fills a Shop from [helper +0x94] +0x70 when Session +0x74 is set (the client's Shop 11b record, Medium for the server; R2-ENGINE-3788); the arguments of the fill body name no hero, player or level, and its callees `L2.16331`, `L2.16332`, `L2.16329` and the rest of `L2.16330` past 256 instructions are unread (Medium).
+
+## Session tick phases, Guard B arm in EN, walk driver, resolver presence test and RU chat names (additions)
+
+- The EN session tick runs the turn routine, and so the script tick, when its counter is 6 mod 16 at entry, and the
+  result chain for each Player after storing a counter of 15 mod 16: the two are not in one call of this tick, the
+  result tick eight ticks after the script tick; that no other caller runs them is Medium (R2-ENGINE-3832; amends
+  R2-ENGINE-624 and R2-ENGINE-627). On map 10, after unit 32 reaches state 0x10, the next script tick adds 1 and the
+  result tick eight ticks later sends reason 1, a cycle later reason 2; a death after a cycle's script tick adds one
+  cycle with no send (Medium, composed; R2-ENGINE-3833; amends R2-ENGINE-627 and R2-ENGINE-631).
+- The EN Guard B arm walks a stamped member to word `+0x9c` while the stamp distance is below 0x1e (hurt) or 0xa, before
+  the attack case; its calls are 16 ticks apart for one member (R2-ENGINE-3831; amends R2-ENGINE-3585 and
+  R2-ENGINE-828). The EN grid accessor paired with RU `L2.05180` and the range byte store nothing into the command
+  (R2-ENGINE-3830).
+- The EN walk driver's own instructions read no occupant kind before it calls the step (its callees unread); a flier
+  walked by this driver reaches the event-23 centre branch (Medium); only kinds 1 and 2 store command `+0xb0` at entry
+  (R2-ENGINE-3834; amends R2-ENGINE-1778).
+- In the EN resolver a zero sum of block bytes `+0x13` and `+0x14` skips the magic part; entry also needs the roll or
+  the physical flag; kind bytes 0 and 6..255 take the default arm (R2-ENGINE-3835; amends R2-ENGINE-3475 and
+  R2-ENGINE-2920). 99 EN writes can overlap unit byte `+0x4c` (33 indirect calls at 0x4c are not writes); beyond the
+  four bit-0x08 stores of R2-ENGINE-1920 they are not classified (Medium; R2-ENGINE-3836; amends R2-ENGINE-1122).
+- RU `L2.16442`, through the registry pair with the EN `#create` resolver, matches an item name in three tables, then
+  the item entry table, from the last entry down to index 1 (R2-ENGINE-3837; amends R2-ENGINE-781); the RU name compare
+  is R2-ENGINE-781's byte compare (Medium). RU `L2.05721`, the pair of the EN `#summon` builder, keeps a Unit by name
+  when its word `+0xe` is nonzero, else a Human; RU byte `+0x13c` has the EN value set 0 to 5; 30 E8 rel32 byte matches
+  reach the RU fog word-buffer accessor (R2-ENGINE-3838).
