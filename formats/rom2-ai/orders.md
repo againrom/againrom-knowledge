@@ -1207,6 +1207,28 @@ first member of the view's list whose dword +0x80 is nonzero and whose +0x1b8 ha
 +0x84 then passes its voice field to the sound routine at most once per 3000 ms; its own body names no text routine
 (callees unread).
 
+Second fresh pass (EN unless named). The attack order (type 0x19, byte +4 = 3 per R2-ENGINE-3606; kind cell 7 of
+L2.01872 is L2.13714, settling R2-ENGINE-2881's cell) moves the ordered units into a new Group from L2.06760, which
+settles R2-ENGINE-1198's EN Medium for that routine; L2.04086, reached from L2.05607 per R2-ENGINE-2881, leaves the
+programme byte [Group+0x3c]+0x20 at 0 (R2-ENGINE-3810). The Group allocator L2.04046 has 15 direct call sites in 13
+routines by registry boundaries (14 if L2.16337 lies outside L2.00160; dword references not scanned); the group tick's
+programme cells are 0..5, 17, 18 and 19, with 6..16 on the no-route cell (R2-ENGINE-3811). The dispatcher's one direct
+caller takes its record from the receive loop and the decoder, so an L message that reaches the receive loop holds byte
++4 = 1 (R2-ENGINE-3812, narrowing R2-ENGINE-3606 and R2-ENGINE-1198; Medium: transport unread). Displacement 0x54 has
+119 stores, widening R2-ENGINE-1943's 114 mov stores; the copy-assign L2.05385 is among the unit writers, and most rows
+are not attributed to a routine or class (R2-ENGINE-3813). The P sender, EN and RU, puts at most one id, the first
+accepted member with +0x1b8 bit 0 in bucket order (R2-ENGINE-3815, settling R2-ENGINE-3605's RU Unknown). The only
+immediate mov of 3 to displacement 0x50 is the order-3 setter's (narrowing R2-ENGINE-937); the first 256 instructions of
+the copy-assign copy +0x50, +0x54 and +0x58, and its whole body replaces +0x1c0 and +0x1c4 (R2-ENGINE-1174), so the
+routine that left a saved order 3 with target 0 is Unknown (R2-ENGINE-3816). The x component of the away cell is
+clamped to 8; for equal fraction bytes of the two units and a y step r (unread) below the remaining fraction, the cell is
+the defender's own (R2-ENGINE-3817, Medium). The computer heal routine L2.05314 has no counter test and takes the first
+listed wounded unit, as R2-ENGINE-3118 reads; it is called from programme arms at the Group pass cadence (R2-ENGINE-3818,
+Medium: arms read in RU, EN by mask). Before its spell switch the apply L2.01692 reads no target life, owner or distance
+operand in its first 256 instructions and the first 30 of each of five arms (callees unread, Medium); its only exit is
+the slot +0x2c / +0x4c bit 8 test, and it allocates a 0x60-byte object at L2.16433 (R2-ENGINE-3819). Unit SAVE and LOAD
+carry the own-weight word +0x8e; the item reference reader L2.14530 calls no equip routine (R2-ENGINE-3820).
+
 Key L (R2-ENGINE-3606, amending R2-ENGINE-1198 and R2-ENGINE-2026): EN, no direct store to message byte +4 appears in
 the 15 client senders or the first 120 instructions of the transport (callees and the L sender body unread, Medium); the
 command decoder stores +4 = 1 for types 0x12 and 0x13 after the handler read, so the Group build applies to a message
