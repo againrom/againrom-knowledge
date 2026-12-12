@@ -398,10 +398,10 @@ The footprint reference (`+0x2c`, `+0x30` for kind 3) is stored on the next cell
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-2365 | RU kind 5 calls extract once per bag-ID hit. Event 7 uses the last matching player's ID even when extraction returns zero. | High / Medium / Unknown | ● active | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
+| R2-ENGINE-2365 | RU kind 5 calls extract once per bag-ID hit. Event 7 uses the last matching player's ID even when extraction returns zero. | High / Medium / Unknown | ● active (amended) | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
 | R2-ENGINE-2366 | RU selects entries by +8, all for zero on this receiver. It calls by key, clears +0x28 and deletes non-null entries. | High / Medium / Unknown | ● active | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
 | R2-ENGINE-2367 | RU event 6 compares unsigned T to wrapped K for matching unit and inn, skipping states 1 and 2. Equality queues failure. | High / Medium / Unknown | ● active | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
-| R2-ENGINE-2368 | RU escort tests the named unit's position. A conditional kill tail queues event 4 with its key and can fail the escort. | High / Medium / Unknown | ● active | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
+| R2-ENGINE-2368 | RU escort tests the named unit's position. A conditional kill tail queues event 4 with its key and can fail the escort. | High / Medium / Unknown | ● active (amended) | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
 | R2-ENGINE-2369 | RU checks the visitor ID. Below u32(getter − 1), a selected ordinary item goes to the requesting unit's pack. | High / Medium / Unknown | ● active | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
 | R2-ENGINE-2370 | Both roots have %s at rows 288/289 and %d, %02d, %s at 290, plus three quest and five reward keys. Screen use is Unknown. | High / Unknown | ● active | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
 | R2-ENGINE-2371 | Last 11a rows retain 27 configured map/ID pairs on 9 EN maps and 48 on 16 RU maps. Campaign maps have no 11a. | High / Medium / Unknown | ● active | [EXP-2237](../experiments/EXP-2237-rom2-inn-delivery/) |
@@ -424,6 +424,8 @@ RU L2.11181 first compares the event's second argument to entry +0x14, its packe
 **Amends.** R2-ENGINE-2341 left the RU item delivery transition and the getter at L2.11101 open. The getter returns state +0x10.
 
 **Evidence.** EXP-2237 evidence/native/01 through 10, especially 02/code-L2.11181.txt, 05/code-L2.11182.txt, 07/code-L2.11176.txt, 09/code-L2.11175.txt and 10/switch-L2.11183.txt. EXP-2236 evidence/native/q6-pass1/listings/ru-offer-ctors-L2.02783.txt, q6-pass2/listings/ru-reg-ctor-L2.11184.txt and q6-pass3/listings/ru-offer-pred-L2.11100.txt. EXP-2135 out/stage01/listings/ru-map-build.txt. EXP-2218 evidence/native/pass1/listings/ru-step12-L2.06032.txt.
+
+**Amended.** R2-ENGINE-3786 reads slot +0x14 of the other nine offer classes (kinds 1, 2, 3, 8 to 13), the event slot this claim leaves for the other classes.
 
 ### R2-ENGINE-2366
 
@@ -474,6 +476,8 @@ At L2.11204, case 6 compares the full key with entry +0x14 and the arithmetic hi
 **Amends.** R2-ENGINE-1124 left the RU call at L2.06291 unread. Its context is the escort owner-change routine.
 
 **Evidence.** EXP-2103 out/code/listings/ru-kill.txt at L2.11205..L2.11206 and EXP-2237 evidence/native/15/code-L2.11207.txt. EXP-2237 evidence/native/13/code-L2.11194.txt, 14/slots-L2.11201.txt, 14/code-L2.11202.txt, 14/code-L2.11203.txt and 15/code-L2.11204.txt, code-L2.11207.txt. EXP-2236 evidence/native/q6-pass1/listings/ru-offer-ctors-L2.02783.txt.
+
+**Amended.** R2-ENGINE-3786 reads slot +0x14 of the other nine offer classes (kinds 1, 2, 3, 8 to 13), the event slot this claim leaves for the other classes.
 
 ### R2-ENGINE-2369
 
@@ -3287,7 +3291,7 @@ this claim leaves Unknown beyond 512 instructions.
 |---|---|---|---|---|
 | R2-ENGINE-1908 | EN allods2.exe: builder L2.06508 is the one found sender of request 0x4b; its one direct caller is the Space arm (+0x404 = 1, +0xc0 = 0, view word +0x104 at most -40); Medium that these hold in multiplayer; no timer on that branch. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
 | R2-ENGINE-1909 | RU a2server.exe hero reuse: XP helper L2.08895 by mode dword L2.01089: 3 keeps XP; 1, 2 store skill 70; 0 and others scale XP 9/10. Mode names and the return caller are Medium; runs only for actor byte +0x13c above 0. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
-| R2-ENGINE-1910 | EN client: server messages 0x83 and 0x84 become application messages 0x42a and 0x42b, whose arms call selectors L2.00602 and L2.00425, each one found direct call site. Which page a multiplayer game opens is Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
+| R2-ENGINE-1910 | EN client: server messages 0x83 and 0x84 become application messages 0x42a and 0x42b, whose arms call selectors L2.00602 and L2.00425, each one found direct call site. Which page a multiplayer game opens is Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
 | R2-ENGINE-1911 | EN server: the Shop buy (0x33) and sell (0x34) arms call the character writer L2.08323 after the deal only when timeGetTime minus owner +0xa74, the writer's last-write time, is above 15000 ms. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
 | R2-ENGINE-1912 | EN Inn and Shop: with Session +0x74 nonzero (Medium: multiplayer), entry calls L2.04906 (off the map, Medium); request 0x3a gives dword +0xe to L2.01850: 0xaaaaaaaa leaves, below 0x100 indexes a list; 0x100 up unread. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
 | R2-ENGINE-1913 | EN actor step state 15, building kind 0x42 (Multiplayer Church, a table name): when getter L2.08896 on L2.08702 returns 4, it calls L2.08897 with the owner id, then L2.08898 and L2.08899, and stores Session dword +0 in owner +0xa50. | High / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
@@ -3347,6 +3351,8 @@ In L2.00262 a switch takes the message number minus 0x416 (0..0x73) through byte
 **Amends.** R2-ENGINE-518: its Unknown on what the receivers of 0x83 and 0x84 open; in the EN client they reach the shop and inn selectors.
 
 **Evidence.** [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/RESULTS.md) question 4: `evidence/generated-2/listings/en-q4-net-handler-L2.00466.txt`, `en-q4-net-cases-L2.08922.txt`, `evidence/generated-2/data/en-q4-net-optable-L2.03247.tsv`, `evidence/generated/data/en-q4-client-optable-L2.08926.tsv`, `evidence/generated/listings/en-q4-client-cases-L2.08924.txt`, `evidence/generated/scans/en-q4-calls-L2.00602.txt`, `en-q4-calls-L2.00425.txt`, `evidence/nav/listings/en-client-switch2-L2.08927.txt`.
+
+**Amended.** R2-ENGINE-3787 reads the EN selector `L2.00425` when app +0x5d8 is not 2: first argument 0x43..0x45, 0x63..0x65, 0x6f..0x71 opens app +0x104, +0x10c, +0x108; the Unknown on which page a multiplayer game opens is settled for the EN selector (labels Medium).
 
 ### R2-ENGINE-1911
 
@@ -17628,6 +17634,8 @@ offsets in both roots, classified against the Inn class, settles it.
 
 **Amended.** R2-ENGINE-3731: RU `a2server.exe` builds the offer list as a 0xbc record by `L2.15843` on Inn +0xe0, and the reward list as a 0x76 record with argument 9 (the posting is not read).
 
+**Amended.** R2-ENGINE-3785 reads the vtable and kind of each offer class: slot +0x28 returns kinds 2, 1, 3, 11, 12, 4, 8/9/10, 13, 6, 5 for blocks 1 to 10 (rows read at `L2.02779` and `L2.02778` are blocks 2 and 1).
+
 ### R2-ENGINE-537
 
 The actor builder stores type-6 0x10 bits 1, 2 and 4 in actor +0x194,
@@ -20099,7 +20107,7 @@ means equal once every hex number of five or more digits is masked.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-633 | The ROM2 inn selector (EN L2.00425, RU L2.00427), when app +0x5d8 (RU +0x63c) is 2, passes every EnterInn option word with stage GetVar(0x300) to the addition producer before the inn page is shown (Medium; narrowed by the review). | High / Medium | ✔ promoted (branch candidate) | [EXP-2080](../experiments/EXP-2080-rom2-iglez-join/) |
+| R2-ENGINE-633 | The ROM2 inn selector (EN L2.00425, RU L2.00427), when app +0x5d8 (RU +0x63c) is 2, passes every EnterInn option word with stage GetVar(0x300) to the addition producer before the inn page is shown (Medium; narrowed by the review). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2080](../experiments/EXP-2080-rom2-iglez-join/) |
 | R2-ENGINE-634 | Branch-target and raw DWORD scans of each ROM2 client find two callers of the addition producer, the inn selector and the 0x41d leave arm (EN L2.03302, L2.03303; RU L2.03304, L2.03305), and no pointer to it. | High / Medium | ● active (branch candidate) | [EXP-2080](../experiments/EXP-2080-rom2-iglez-join/) |
 | R2-ENGINE-635 | For an incoming low word 22 the ROM2 addition producer builds a Human with the hero flag from key 10220 (Fighter_Hero and the hero class Medium), stores WORD +0x14c = 22, appends it to owner +0x24 unless held; town registration Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2080](../experiments/EXP-2080-rom2-iglez-join/), [EXP-2094](../experiments/EXP-2094-rom2-druids-state/), [EXP-2096](../experiments/EXP-2096-rom2-member-23/) |
 | R2-ENGINE-636 | The EN ROM2 raw DWORD scan of displacements 0x149..0x14d finds 59 store candidates over +0x14c; of its 15 word moves the producer, the Humans load and literals 21 and 0 are read; 53 sites carry values that are not shown. | High / Medium / Unknown | ● active (branch candidate) | [EXP-2080](../experiments/EXP-2080-rom2-iglez-join/) |
@@ -20135,6 +20143,8 @@ is not read here.
 
 **Narrowed by the review.** The headline said "before any inn action"; it now
 says "before the inn page is shown (Medium)".
+
+**Amended.** R2-ENGINE-3787 reads the selector path when app +0x5d8 is not 2: `L2.16282` on app +0xd0 instead of the EnterInn segment; the gate of this claim is narrowed to the mode 2 path.
 
 ### R2-ENGINE-634
 
@@ -27128,7 +27138,7 @@ and game0001 in the original, bring the hero next to cells (45..48,
 | R2-ENGINE-835 | EN town music selects b14/b16/b15 only for IDs 1/2/3; other IDs append no key. Its same-key test compares bytes with case; continuing the square's track inside the inn or shop remains Medium. | High / Medium | ✔ promoted (branch candidate) | [EXP-2117](../experiments/EXP-2117-rom2-music/) |
 | R2-ENGINE-836 | The EN .text decoded-operand sweep finds seven push 0x451 sites; the 0x451 arm conditionally stops music; 0x41d/0x45c/0x45d reach mission end under different mode and app+0x404 bit-0 tests. | High / Medium | ✔ promoted (branch candidate) | [EXP-2117](../experiments/EXP-2117-rom2-music/) |
 | R2-ENGINE-837 | EN LOAD writes application mode 2 and enters a mission or town; mode 3 bypasses the mission music request and has connection-entry writers. Normal area or town selection after LOAD is Medium. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2117](../experiments/EXP-2117-rom2-music/) |
-| R2-ENGINE-838 | EN shop and inn close branches rebuild mission music outside mode 2; byte scans of both clients yield six list-set, eight start and ten stop rel32 call candidates per client. | High / Medium | ✔ promoted (branch candidate) | [EXP-2117](../experiments/EXP-2117-rom2-music/) |
+| R2-ENGINE-838 | EN shop and inn close branches rebuild mission music outside mode 2; byte scans of both clients yield six list-set, eight start and ten stop rel32 call candidates per client. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2117](../experiments/EXP-2117-rom2-music/) |
 | R2-ENGINE-839 | ROM2 fade(2000,8000) caps effective time and sets a negative volume threshold; listed EN/RU step arithmetic depends on volume; a step on every due callback is Medium. | High / Medium | ✔ promoted (branch candidate) | [EXP-2117](../experiments/EXP-2117-rom2-music/) |
 | R2-ENGINE-840 | ROM2 player states 1 and 2 mean unpaused open music with fade clear or set; held stop clears fade and reselects the held entry, while list set retains hold and ultimately selects a new-list random entry. | High / Medium | ✔ promoted (branch candidate) | [EXP-2117](../experiments/EXP-2117-rom2-music/) |
 
@@ -27298,6 +27308,8 @@ and eligible DLLs. Evidence: EXP-2117 `evidence/measured/refs.tsv`,
 `en-town-inn-entry.tsv`, `en-close-shops.tsv`, `en-close-inns.tsv`.
 
 **Amended.** R2-ENGINE-917 adds jcc, short-branch and E9 forms to both client scans: 32 player-method hits per client, all E8; completeness stays Medium. R2-ENGINE-918 maps the dispatcher arms.
+
+**Amended.** R2-ENGINE-3787 reads the open in the EN inn selector when app +0x5d8 is not 2: the page opens through `L2.00797` on app +0xcc and `L2.16282` on app +0xd0; the open branch for modes other than 2 is read.
 
 ### R2-ENGINE-839
 
@@ -57661,3 +57673,163 @@ not read. R2-ENGINE-681: its tail reading (`+0x70` = 0 calls `L2.01119`; without
 R2-ENGINE-911, R2-ENGINE-1356, R2-ENGINE-1359, R2-ENGINE-1360.
 
 **Evidence.** [EXP-2279](../experiments/EXP-2279-rom2-div-left-a/EXP-2279.md) Q1; passes 03 to 05; `older-claims.tsv`.
+
+## ROM2 map inn quest kinds, event tests, inn page choice and the server shop fill (EXP-2284)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-3785 | The twelve RU ROM2 offer classes of the ten generator blocks return kinds 2, 1, 3, 11, 12, 4, 8/9/10, 13, 6, 5 for blocks 1 to 10; none of the twelve returns 7 (other classes not censused). | High / Medium | ✔ promoted | [EXP-2284](../experiments/EXP-2284-rom2-inn-quests/) |
+| R2-ENGINE-3786 | RU ROM2 quest event slots: kinds 1, 2, 11 queue finish on event 4, kinds 3, 12 on event 5, kinds 8/9/10 on events 8/9/10, kind 13 on event 15; kinds 1, 11 also test event 12, kind 11 event 6, kind 12 events 11 and 13, kind 3 event 13. | High / Medium / Unknown | ✔ promoted | [EXP-2284](../experiments/EXP-2284-rom2-inn-quests/) |
+| R2-ENGINE-3787 | EN ROM2 inn selector when app +0x5d8 is not 2: first argument 0x43..0x45, 0x63..0x65, 0x6f..0x71 opens app +0x104, +0x10c, +0x108; 38 other values store no page number. | High / Medium | ✔ promoted | [EXP-2284](../experiments/EXP-2284-rom2-inn-quests/) |
+| R2-ENGINE-3788 | RU a2server shop fill: Session +0x74 set takes record [helper +0x94] +0x70 (the client's Shop 11b record, Medium for the server); per shelf it passes E+8, E+0xc, E+0, E+4 to the draw. | High / Medium | ✔ promoted | [EXP-2284](../experiments/EXP-2284-rom2-inn-quests/) |
+
+### R2-ENGINE-3785
+
+RU `allods2.exe`. Each generator block of R2-ENGINE-536 builds one offer class. The constructor stores the class's
+vtable after the base constructor; virtual slot +0x28 returns the kind, slot +0x2c a second number.
+
+| Block | Constructor | Vtable | Slot +0x28 (kind) | Slot +0x2c |
+|---:|---|---|---:|---|
+| 1 | `L2.02778` | `L2.16283` | 2 (`L2.16284`) | shared `L2.16285` (unread) |
+| 2 | `L2.02779` | `L2.16286` | 1 (`L2.16287`) | shared `L2.16285` |
+| 3 | `L2.02780` | `L2.16288` | 3 (`L2.16289`) | shared `L2.16285` |
+| 4 | `L2.02781` | `L2.16290` | 11 (`L2.16291`) | 6 (`L2.16292`) |
+| 5 | `L2.02782` | `L2.16293` | 12 (`L2.16294`) | 11 (`L2.16295`) |
+| 6 | `L2.02783` | `L2.11201` | 4 (`L2.16296`) | 6 (`L2.16297`) |
+| 7 | `L2.02787`, `L2.02786`, `L2.02785` | `L2.16298`, `L2.16299`, `L2.16300` | 8, 9, 10 | 8, 9, 10 |
+| 8 | `L2.02789` | `L2.16301` | 13 (`L2.16302`) | shared `L2.16285` |
+| 9 | `L2.02791` | `L2.11191` | 6 (`L2.11125`, R2-ENGINE-2367) | `L2.11198` |
+| 10 | `L2.02738` | `L2.11219` | 5 (`L2.16303`) | 7 (`L2.16304`) |
+
+Every class shares base slots +0x18 (`L2.16305`), +0x1c (`L2.16306`) and +0x24 (`L2.16307`); slot +0x14, the event
+test, is per class (R2-ENGINE-3786). Kinds 1 to 6 and 8 to 13 occur; none of the twelve classes of the ten generator blocks returns 7. That absence is High
+for those twelve constructors and Medium as an absence in the program: no census of other classes that use base slots
+`L2.16305`, `L2.16306` and `L2.16307`, or of other vtable stores into entry +0, was run.
+The request tail's kind table covers kinds 4, 5 and 6 only (R2-ENGINE-2341: jump on kind - 4, three table words), so
+the classes of blocks 1, 2, 3, 4, 5, 7 and 8 have no taken arm in that table.
+
+**Confidence.** High for the vtable stores, the slot resolution and the returned constants: the nine constructor
+windows and twelve vtables were read in RU (`evidence/native/01`, `04`); blocks 6 and 10 repeat EXP-2236 and EXP-2237
+listings. Medium for the meaning of slot +0x2c (no caller read) and for the request tail's default path for the other
+kinds (the default target was not read here). EN constructors are paired by the registry map only.
+
+**Unknown.** What slot +0x2c selects (text, picture or reward). Read the callers of slot +0x2c in the Inn page or
+quest text builder.
+
+**Amends.** R2-ENGINE-536 (its Unknown on the offer constructors, vtables and kinds); R2-ENGINE-2365 and R2-ENGINE-2368
+(the event slots, in R2-ENGINE-3786).
+
+**Builds on.** R2-ENGINE-536, R2-ENGINE-2341, R2-ENGINE-2367.
+
+**Evidence.** [EXP-2284](../experiments/EXP-2284-rom2-inn-quests/) passes 01 and 04.
+
+### R2-ENGINE-3786
+
+RU `allods2.exe`, slot +0x14 of each class (pass 07). Arguments: event e, a, b. Entry fields: +4 quest ID, +8 player,
++0x10 state (`L2.16308` tests state 1, `L2.16309` state 2), +0x14 target, +0x18 second target, +0x1c count or
+threshold, +0x20 counter, +0x24 reward. "Queue r" is the call `L2.16310`(r, quest ID, 0) on entry +0x28; r 1 finishes
+and r 2 fails (R2-ENGINE-2365). Other events go to the base `L2.11100`.
+
+| Kind | Handler | Event: test and result |
+|---:|---|---|
+| 1 | `L2.16311` | 4: a = +0x14, b low word = +8, state not 1: queue 1. 12: a = +0x14, state 0: return the quest ID |
+| 2 | `L2.16312` | 4: b high half (signed) = +0x14, b low word = +8, state not 1: +0x20 += 1 while below +0x1c; at +0x20 >= +0x1c queue 1 |
+| 3 | `L2.16313` | as kind 1 with events 5 and 13 |
+| 11 | `L2.16314` | 4: a = +0x14, state neither 1 nor 2; b low word = +8 queues 1; another player calls `L2.11185`(entry) and `L2.16315` on `L2.16316`(+8, 0x80), returning 0. 6: a = +0x14, b high half = +0x18, state not 2: queue 2. 12: a = +0x14: return the quest ID |
+| 12 | `L2.16317` | as kind 11 with events 5, 11 and 13 |
+| 8, 9, 10 | `L2.16318`, `L2.16319`, `L2.16320` | event equal to the kind: a low word >= +0x1c (unsigned), b low word = +8, b high half = +0x18, state not 2: +0x24 = h x h / 5 (kinds 8, 9) or h x h >> 3 (kind 10), h = a >> 16; queue 1 |
+| 13 | `L2.16321` | 15: a = +0x14, b low word = +8, state not 2: queue 1 |
+
+Senders read in the RU unit-death routine (EXP-2237 listing `L2.11207`): event 5 with a local pair when the first is
+nonzero; event 15 with the dead unit's owner word +4 when owner +0xa60 is set and `L2.02502` on owner +0x24 +4
+returns 0 (R2-ENGINE-538: a zero count).
+
+**Confidence.** High for each test, branch and store in the nine handlers (RU bodies read), including the tests on b low
+word = +8 and on the state. Medium for the meanings: event 4 is the kill event of R2-ENGINE-2368, so kinds 1, 2 and 11
+finish on a kill of their target by the quest's player (b low word as the killer's player is Medium: the kill tail's
+third argument is not traced); event 15 as the loss of an owner's last member and kind 13 as "defeat that player"
+(Medium); event 5 as a group's destruction (Medium: the local is not traced); kind 11 fails when the target reaches
++0x18 under event 6 (Medium: event 6 is the arrival event of R2-ENGINE-2367 and R2-ENGINE-2368). Kind 12 queues failure
+under event 11 (constant 0xb); what event 11 is is not read, and events 5 and 13 in the arms of kinds 3 and 12 are
+shown by constants only (Unknown beyond the constants). That another player's event removes the entry of kinds 11 and
+12 rests on the calls of `L2.11185` and `L2.16315`, both unread; the removal is Medium. Unknown: the senders of events
+8, 9 and 10, so what kinds 8 to 10 measure.
+
+**Unknown.** Run of the original: RU `allods2.exe` hosting a root map with a flag-4 inn, take a block-7 offer, raise
+the hero's skills and gain levels, and watch which action finishes it. Static read: a census of `L2.16310` call sites
+pushing 8, 9 or 10. Static read for events 11 and 13: a census of senders of those events, and the bodies of `L2.11185`
+and `L2.16315`.
+
+**Amends.** R2-ENGINE-2365 and R2-ENGINE-2368 (the event slot of the other offer classes).
+
+**Builds on.** R2-ENGINE-536, R2-ENGINE-538, R2-ENGINE-2365, R2-ENGINE-2367, R2-ENGINE-2368.
+
+**Evidence.** [EXP-2284](../experiments/EXP-2284-rom2-inn-quests/) pass 07; EXP-2237 `evidence/native/15/code-L2.11207.txt`, `03/code-L2.16308.txt`, `03/code-L2.16309.txt`.
+
+### R2-ENGINE-3787
+
+EN `allods2.exe`, inn selector `L2.00425` (pass 02, 161 instructions to `ret 8`; switch resolved in pass 05). With
+app +0x5d8 equal to 2 the page number comes from `L2.00271` (R2-ENGINE-237). Otherwise the first argument minus 0x43
+indexes byte table `L2.16322` and arm table `L2.00426` for 0..0x2e (`cmp`/`ja L2.16323`): 0x43..0x45 give 1,
+0x63..0x65 give 2, 0x6f..0x71 give 3, the 38 other values reach `L2.16323` with no store to the page number. Page 1
+passes app +0x104, page 2 +0x10c, page 3 +0x108 to `L2.00797` on app +0xcc. When app +0x5d8 is not 2 the selector then calls
+`L2.16282` on app +0xd0 instead of the EnterInn segment of R2-ENGINE-633. In both modes it stores the second argument
+at +0x138 of the child found by `L2.03680(0x44c)`, calls that child's slot +0x80, ORs 4 into app +0x404 and calls
+owner slot +0x34.
+
+The first argument is dword +0xa of server message 0x84 and the second dword +0xe (R2-ENGINE-1910); the server arm of
+state 15 builds the 0x84 message from building byte +0x40 and dword +4 (R2-ENGINE-518, read in the server), and that
+dword +0xa is the building byte is Medium (R2-ENGINE-1910). Page 1, 2 and 3 open app +0x104, +0x10c and +0x108. The
+labels generic, Kaarg and druid follow the Data.bin building names Multiplayer Inn 1..3, Multiplayer Kaarg Inn 1..3
+and Multiplayer Druid Inn 1..3 (R2-ASSET-124, Medium that a type-4 kind indexes Buildings) and the town IDs 1, 2, 3
+of those members (R2-ENGINE-257, R2-ENGINE-838); R2-ENGINE-237 names ID 2 Kaarg, and no cited claim names ID 3 druid
+or ID 1 generic. The labels are Medium.
+
+**Confidence.** High for the branch, the table resolution and the stores in EN. Medium that dword +0xa is the
+building's kind (R2-ENGINE-1910; the builder of 0x84 is read in R2-ENGINE-518), that app +0x5d8 equal to 2 is
+campaign mode (R2-ENGINE-237; R2-ENGINE-633 says its meaning is not read), for the labels, and for the case of the 38 other values:
+the page number is then an uninitialised local, so the page call depends on stack contents. RU selector `L2.00427`
+is not read here.
+
+**Unknown.** Run: EN `allods2.exe` hosting CROSS2 with one inn of each kind range; record the page opened at each.
+Static read: the town ID each page member stores, against the building name.
+
+**Amends.** R2-ENGINE-1910 (its Unknown on which page a multiplayer game opens, for the EN selector); R2-ENGINE-838
+(its open branch for modes other than 2, no open observed); R2-ENGINE-633 (the selector path outside mode 2:
+`L2.16282` on app +0xd0 instead of the EnterInn segment).
+
+**Builds on.** R2-ENGINE-237, R2-ENGINE-257, R2-ENGINE-518, R2-ENGINE-633, R2-ENGINE-838, R2-ENGINE-1910, R2-ASSET-124.
+
+**Evidence.** [EXP-2284](../experiments/EXP-2284-rom2-inn-quests/) passes 02 and 05.
+
+### R2-ENGINE-3788
+
+RU `a2server.exe` (pass 03, pass 06). The Shop helper entry `L2.16149` returns 0 when helper +0x84 is at least 250
+(`cmp`/`jl`), calls the fill `L2.16324` when helper +0x1c is 0, then `L2.16325`(unit) and `L2.16326`(unit) on its
+result; `L2.16326` only exchanges dword +0x74 with its argument. The fill returns 0 when helper +4 is above 0
+(`cmp`/`jle`). Otherwise its record is [helper +0x94] +0x70 when Session `[L2.09593]` +0x74 is nonzero
+(`cmp`/`je L2.16327`), else the return of `[L2.16328]`. For each of four entries E = record + 0x14 i it calls
+`L2.16329`(E) on a local and the draw `L2.16330`(E +8, E +0xc, E +0, E +4, helper +0x14 + 0x1c i) and then writes
+byte helper +0x10 + 0x1c i to +0x4d of each item of list i.
+
+The record [helper +0x94] +0x70 is the Shop's 11b record by R2-ENGINE-539 and R2-ASSET-131, read in the client; the
+server's Shop constructor and type-4 pass are unread (Medium for the server). The order min, max, draws, bound, mask of
+the 0x14-byte entries is the client layout of R2-ASSET-131; by that layout alone the arguments E+8, E+0xc, E+0, E+4 are
+draws, quantity bound, minimum and maximum price (Medium for the server). That Session +0x74 is the multiplayer flag is
+Medium (R2-ENGINE-539, R2-ENGINE-1912). The arguments of the fill body name no hero, player or level; the callees
+`L2.16331`, `L2.16332`, `L2.16329` and the rest of `L2.16330` past 256 instructions are unread (Medium). The entry
+`L2.16149` calls the fill when helper +0x1c is 0; other triggers are unread.
+
+**Confidence.** High for the server source switch, the arguments and the refill guard (bodies read). Medium for the
+draw: the first 256 instructions of `L2.16330` (pass 08) end before its price test and read the
+global `[L2.01089]` but no hero or player; the EN client draw applies the price window only to a category with mask
+bit 0x20000000 (R2-ENGINE-265, town-1 record). Medium that helper +4 counts open deals and +0x1c is list 0's count
+(R2-ENGINE-471 reads them in the client).
+
+**Unknown.** Whether the rest of the server draw adds a term. Static read: `L2.16330` past `L2.16333`, `L2.16331`,
+`L2.16332` and `L2.16329` in RU `a2server.exe`, and the server Shop constructor and type-4 pass. Run: RU `a2server.exe`
+with one client on a root map whose Shop 11b maximum price is low; compare shelf prices with the 11b fields.
+
+**Builds on.** R2-ENGINE-265, R2-ENGINE-471, R2-ENGINE-539, R2-ENGINE-1912, R2-ENGINE-3731, R2-ASSET-131.
+
+**Evidence.** [EXP-2284](../experiments/EXP-2284-rom2-inn-quests/) passes 03, 06 and 08.

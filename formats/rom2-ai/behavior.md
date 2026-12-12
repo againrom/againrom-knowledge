@@ -1591,3 +1591,7 @@ Group record (R2-ENGINE-3611, amending R2-ENGINE-2393): EN, the record construct
   R2-ENGINE-2830).
 - A campaign hire is created without a cell; the join's party placement at the party radius after the hero is the
   route read, and other placers are not excluded; the Fire bodies read delete no actor (Medium) (R2-ENGINE-3692).
+
+## Map inn quest kinds and the server shop fill (additions)
+
+This page cites R2-ENGINE-536, R2-ENGINE-2365 and R2-ENGINE-2368, which R2-ENGINE-3785 and R2-ENGINE-3786 narrow; no read in this experiment ties this machine to map inn offers. The twelve RU offer classes of the ten generator blocks return kinds 2, 1, 3, 11, 12, 4, 8/9/10, 13, 6 and 5; none of the twelve returns kind 7 (Medium as an absence in the program; no census of other classes; R2-ENGINE-3785). Their event slots queue finish on event 4 (kinds 1, 2, 11), event 5 (kinds 3, 12), events 8 to 10 or event 15 as tests on the arguments (High); the meanings kill, group's destruction and owner's last member lost are Medium; kind 11 queues failure under event 6 and kind 12 under event 11, whose meaning is unread (R2-ENGINE-3786). The RU dedicated server fills a Shop from [helper +0x94] +0x70 when Session +0x74 is set (the client's Shop 11b record, Medium for the server; R2-ENGINE-3788); the arguments of the fill body name no hero, player or level, and its callees `L2.16331`, `L2.16332`, `L2.16329` and the rest of `L2.16330` past 256 instructions are unread (Medium).

@@ -899,3 +899,46 @@ Group record (R2-ENGINE-3611, amending R2-ENGINE-2393): EN, the record construct
   R2-ENGINE-2830).
 - A campaign hire is created without a cell; the join's party placement at the party radius after the hero is the
   route read, and other placers are not excluded; the Fire bodies read delete no actor (Medium) (R2-ENGINE-3692).
+
+## Map inn quest kinds, event tests, inn page and shop source (additions)
+
+Offer kinds by generator block, RU (R2-ENGINE-3785): the twelve classes of the ten generator blocks; no census of
+other classes was run. Kinds 4, 5 and 6 are read in R2-ENGINE-2341, R2-ENGINE-2365, R2-ENGINE-2367 and
+R2-ENGINE-2368. The event tests are read on the arguments (b low word = entry +8, the quest's player); that b low word
+is the killer's player, event 4 a kill, event 5 a group's destruction and event 15 the loss of an owner's last member
+are Medium (R2-ENGINE-3786).
+
+| Block | Kind | Event that finishes | Event that fails | Claim |
+|---:|---:|---|---|---|
+| 1 | 2 | event 4 (kill, Medium) counted: +0x20 reaches +0x1c, target compared with b high half | none in the slot | R2-ENGINE-3785, R2-ENGINE-3786 |
+| 2 | 1 | event 4 (kill, Medium) on target +0x14 with b low word = +8, state not 1; event 12 also tested | none in the slot | R2-ENGINE-3785, R2-ENGINE-3786 |
+| 3 | 3 | event 5 (group's destruction, Medium) on target +0x14 with b low word = +8; event 13 also tested, meaning unread | none in the slot | R2-ENGINE-3785, R2-ENGINE-3786 |
+| 4 | 11 | event 4 (kill, Medium) on target with b low word = +8 | event 6 (arrival, Medium) with the target at +0x18; another player's event 4 calls `L2.11185` and `L2.16315`, whose effect is unread (removal Medium) | R2-ENGINE-3785, R2-ENGINE-3786 |
+| 5 | 12 | event 5 (group's destruction, Medium) on target with b low word = +8 | event 11 with the target at +0x18, meaning of event 11 unread; another player's event 5 calls `L2.11185` and `L2.16315`, effect unread (removal Medium); event 13 also tested, meaning unread | R2-ENGINE-3785, R2-ENGINE-3786 |
+| 6 | 4 | arrival (event 6) at the inn | kill (event 4) of the escorted unit | R2-ENGINE-2368 |
+| 7 | 8, 9, 10 | event 8, 9 or 10 with a low word at least +0x1c, b low word = +8, b high half = +0x18, state not 2; reward +0x24 = h x h / 5 or h x h >> 3 | none in the slot | R2-ENGINE-3785, R2-ENGINE-3786 |
+| 8 | 13 | event 15 (owner's last member lost, Medium) with b low word = +8, state not 2 | none in the slot | R2-ENGINE-3785, R2-ENGINE-3786 |
+| 9 | 6 | arrival before the deadline | arrival at or after the deadline | R2-ENGINE-2367 |
+| 10 | 5 | item delivered by the owner | item delivered by another player | R2-ENGINE-2365 |
+
+None of the twelve classes returns kind 7 (High for those classes, Medium as an absence in the program; R2-ENGINE-3785).
+Senders of events 8, 9 and 10 are Unknown (R2-ENGINE-3786).
+
+Inn page by the first argument of message 0x84, EN, when app +0x5d8 is not 2 (R2-ENGINE-3787). The server builds the
+message from building byte +0x40 and dword +4 (R2-ENGINE-518); that the argument is the building byte is Medium
+(R2-ENGINE-1910).
+
+| First argument | Page | App page member | Label (Medium) |
+|---|---:|---|---|
+| 0x43..0x45 | 1 | +0x104 | generic inn, Multiplayer Inn 1..3 (R2-ASSET-124) |
+| 0x63..0x65 | 2 | +0x10c | Kaarg inn, Multiplayer Kaarg Inn 1..3 (R2-ASSET-124, R2-ENGINE-237 for ID 2) |
+| 0x6f..0x71 | 3 | +0x108 | druid inn, Multiplayer Druid Inn 1..3 (R2-ASSET-124) |
+
+The 38 other values store no page number (R2-ENGINE-3787).
+
+The RU dedicated server, when Session +0x74 is set (the multiplayer flag, Medium; R2-ENGINE-539, R2-ENGINE-1912), fills
+a Shop from [helper +0x94] +0x70 and passes four entries to its draw. That the record is the Shop's 11b record and that
+the arguments are draws, quantity bound, minimum and maximum price is the client layout of R2-ASSET-131 and
+R2-ENGINE-539, read in the client; the server's Shop constructor and type-4 pass are unread (Medium for the server).
+The arguments of the fill body name no hero, player or level; the callees `L2.16331`, `L2.16332`, `L2.16329` and the
+rest of `L2.16330` past 256 instructions are unread (Medium; R2-ENGINE-3788).
