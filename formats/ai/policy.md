@@ -209,6 +209,11 @@ A refused reacquisition of an AI-owned unit runs an idle turn whose turn routine
 An invisible attacker stays invisible until its swing starts; the swing start (on the path where the target test at `+0x74` fails or `R0408` or `R0442` returns zero (otherwise the cast admission, which does the same unless the target is the caster)) ends each of its invisibility effects (effect id 15, read as invisibility, Medium) through the effect counter, and the bit is clear from the next update, before the impact (AI-998).
 
 The group candidate list that every group arm scores is built by `R0110`: it appends session actors on cells stamped by any member and holds back entries with word `+0x94` below 1 unless no other candidate remains (AI-913).
+Re-read: it walks the world actor list head to tail and tests each actor at its own cell; in its body no ring of
+cells is walked (Medium). The scorer keeps the strictly lowest `(d << 8) + turn` and the first of equal costs
+(Medium for the nearer hostile winning) (AI-1287).
+A player's click with a nonempty selection under a cast cursor the hover turned into move issues a move order, not a
+cast (AI-1286).
 
 The group arms assign each member the lowest-scoring candidate by the loop `R0177` and its scorer (AI-909); the Guard arm runs that loop after the list build and clip loop (AI-905). The dispatcher maps each group order to its arm routine (AI-908); the Guard arm reads `actor+0xa5` of every member in its geometry routine (AI-906) and the other store of that field is at `L00261` (AI-903). The arms 2, 4, 5 and 0x11 are read (AI-910); the follow, target-pick and heal helpers store `ord+0x08` = 4, 6, 0xb, 0 or, on the heal path, 8 (AI-911, AI-349); the one immediate store of 0x17 to a displacement-0x50 operand in `L06931..L07036` is in `L18326`, which has no direct caller (AI-912). The engagement setter `R0009` has 14 direct call sites (AI-907). The AI driver has two direct call sites, and the Guard counter `grpAI+0x34` counts Guard-arm passes since the last latch flip, not session ticks (AI-904). The standing scan's remembered cell adds one cell for 21 stamps and never widens `actor+0x12c` (AI-983); the struck hook overwrites it without a compare (AI-984). Two rel32 callers of the cast arm `R0003` pass the actor whose `+0x64` object it runs on, the third its caller's argument (AI-1264, Medium).
 

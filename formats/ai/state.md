@@ -323,4 +323,10 @@ At a cast release the stored target `actor+0x5c` is passed as is; the prelude of
 
 Of the shipped weapon spells, Fire Arrow, Lightning and Stone Curse read the target's virtual predicates `vt+0x2c` and `vt+0x34`, its owner and, for Stone Curse, the word `+0xca` at application, and, in the bodies read, no distance or sight; Prismatic Spray's selector ranks by distance and gates by visibility; the transport flight of Fire Arrow and Lightning is unread (MAGIC-645, Medium).
 
+The view's armed mode `view+0x99c` is cleared by a click's tail after every cursor arm, including the move arm
+reached when the hover replaced the cast cursor; a click with an empty selection keeps it (AI-1286).
+
+The group candidate list `+0xba8` is appended in world actor list order, each actor tested at its own cell in the
+members' sight map; in the body of `R0110` no ring of cells is walked (Medium) (AI-1287).
+
 The join walk `R0065`, read whole, stores nothing at Player `+0x5e..+0x61` in its own body, so the join keeps the recorded drop word; its own calls of the range wrapper are the random `.alm` entry and the two coordinates of the drop block; the placements it calls draw further (SESSION-126, SESS-091; High / Medium).

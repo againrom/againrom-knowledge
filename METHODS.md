@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6458. Observation: 143. Static analysis: 5552. Mixed: 763.
+Claims labelled: 6461. Observation: 143. Static analysis: 5555. Mixed: 763.
 
 ## Ledger ai
 
@@ -51,7 +51,7 @@ Claims labelled: 6458. Observation: 143. Static analysis: 5552. Mixed: 763.
 | AI-910 | static analysis | ● active |
 | AI-911 | static analysis | ● active |
 | AI-912 | static analysis | ● active |
-| AI-913 | static analysis | ● active |
+| AI-913 | static analysis | ● active (amended) |
 | AI-862 | static analysis | ● active |
 | AI-863 | static analysis | ● active (amended) |
 | AI-864 | static analysis | ● active (amended) |
@@ -76,7 +76,7 @@ Claims labelled: 6458. Observation: 143. Static analysis: 5552. Mixed: 763.
 | AI-811 | static analysis | ● active |
 | AI-812 | static analysis | ● active (amended) |
 | AI-813 | static analysis | ● active |
-| AI-814 | static analysis | ● active |
+| AI-814 | static analysis | ● active (amended) |
 | AI-815 | static analysis | ● active (amended) |
 | AI-816 | static analysis | ● active (amended) |
 | AI-354 | static analysis | ● active (amended) |
@@ -105,7 +105,9 @@ Claims labelled: 6458. Observation: 143. Static analysis: 5552. Mixed: 763.
 | AI-QUICKSAVE-281 | static analysis | ● active |
 | AI-1282 | static analysis | ● active (branch candidate) |
 | AI-1283 | static analysis | ● active (branch candidate) |
-| AI-1284 | static analysis | ● active (branch candidate) |
+| AI-1284 | static analysis | ● active (branch candidate, amended) |
+| AI-1286 | static analysis | ● active (branch candidate) |
+| AI-1287 | static analysis | ● active (branch candidate) |
 | AI-RETREAT-270 | static analysis | ● active |
 | AI-RETREAT-271 | static analysis | ● active |
 | AI-RETREAT-272 | static analysis | ● active |
@@ -188,7 +190,7 @@ Claims labelled: 6458. Observation: 143. Static analysis: 5552. Mixed: 763.
 | AI-SELECT-065 | static analysis | ● active |
 | AI-FACE-066 | static analysis | ● active (amended) |
 | AI-FACE-067 | static analysis | ● active (amended) |
-| AI-GROUPSEE-068 | static analysis | ● active |
+| AI-GROUPSEE-068 | static analysis | ● active (amended) |
 | AI-SCORE-069 | static analysis | ● active |
 | AI-PREF-070 | static analysis | ● active |
 | AI-COST-071 | static analysis | ● active (amended) |
@@ -1946,6 +1948,7 @@ Claims labelled: 6458. Observation: 143. Static analysis: 5552. Mixed: 763.
 | MENU-206 | static analysis | ● active (branch candidate) |
 | MENU-207 | static analysis | ● active (branch candidate) |
 | MENU-208 | static analysis | ● active (branch candidate) |
+| MENU-215 | static analysis | ● active (branch candidate) |
 | MENU-209 | static analysis | ● active (branch candidate) |
 | MENU-195 | static analysis | ● active (branch candidate) |
 | MENU-176 | static analysis | ● active |
@@ -6187,7 +6190,7 @@ Claims labelled: 6458. Observation: 143. Static analysis: 5552. Mixed: 763.
 | TOWN-242 | static analysis | ● active |
 | TOWN-243 | static analysis | ● active |
 | TOWN-244 | static analysis | ● active (partially retracted) |
-| TOWN-245 | static analysis | ● active |
+| TOWN-245 | static analysis | ● active (amended) |
 | TOWN-246 | static analysis | ● active |
 | TOWN-252 | static analysis | ● active |
 | TOWN-253 | static analysis | ● active |
@@ -6300,7 +6303,7 @@ Claims labelled: 6458. Observation: 143. Static analysis: 5552. Mixed: 763.
 | TOWN-535 | static analysis | ✔ promoted (branch candidate, amended) |
 | TOWN-536 | static analysis | ✔ promoted (branch candidate) |
 | TOWN-538 | static analysis | ● active |
-| TOWN-539 | static analysis | ● active |
+| TOWN-539 | static analysis | ● active (amended) |
 | TOWN-540 | static analysis | ● active |
 | TOWN-541 | static analysis | ● active (branch candidate) |
 | TOWN-542 | static analysis | ● active (branch candidate) |

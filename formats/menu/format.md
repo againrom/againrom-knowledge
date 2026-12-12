@@ -532,6 +532,13 @@ so the move arm calls the move builder; a silent refusal is not established.
 Modifiers, panel/held-item overrides, cursor pixels, message/sound and delivery
 remain bounded by unread helpers and runtime. — MENU-CAST-153
 
+After such a replacement a click with a nonempty selection issues a move order `0x16` through `R0215` and the
+click's tail clears a nonzero armed mode; the click casts nothing. An empty selection keeps the mode. — AI-1286
+
+The sheet painter class `L14068` is not a child of the final stage; it is a child of a separate page object built
+by the same frame constructor (child `0x462`, (0,0)-(160,480), of a class `L21316` page; "only" is Medium, from a
+census of direct calls). Whether that page is shown with the generator's final page is Unknown. — MENU-215
+
 The cursor manager's use-count routine R0323 has 12 direct call sites: the
 cursor setter, the poll, and routines whose callers were read only in part (Medium).
 The poll steps the frame index and draws it, so, where the poll runs with the use

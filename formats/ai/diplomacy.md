@@ -151,4 +151,7 @@ No Effect-class token body read (poison token 8, sight tokens `0xc` and `0x11`, 
 
 PointEffect byte `+0x41` is 1 from both SpellEffect base constructors and `(Spell+0x0a == 0)` from the one builder store `L06026`, is saved and loaded with the effect, and when 0 skips the tick's credit stores and struck-hook call, for a Defensive point spell; the child's resolver path is separate (AI-650, MAGIC-637; MAGIC-643, High / Medium).
 
+A player's click with a nonempty selection under a cast cursor the hover turned into move issues a move order
+`0x16` and clears a nonzero armed mode; it issues no cast (AI-1286).
+
 At a cast release the stored target `actor+0x5c` is passed as is; the prelude of the apply tests the target only against null (MAGIC-644; arms of ids 20, 6, 11 read it further, MAGIC-482); what a deleted target does is Unknown.

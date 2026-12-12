@@ -311,6 +311,11 @@ for the key names). B, Q, Space and the book button toggle the book through
 that mode's order (Medium). A click under any other cursor clears the mode; the
 book stays open as far as the click's own code shows. — AI-1284
 
+A click with a nonempty selection whose cast cursor the hover replaced by move (capability `0x400` set by the hover)
+calls the move builder `R0215`, which issues a move order `0x16` for the clicked cell carrying the selected entries
+the builder keeps and has no `view+0x99c` operand; the tail then clears a nonzero armed mode. With an empty selection
+the body goes to `R0212` and keeps the mode. — AI-1286
+
 The original save programme writes the four indices in F5–F8 order to
 `SpellBook/Shortcuts` and restores them to the same controller. It separately
 saves/restores `SpellBook/Pressed`. The reached slots are persistent save

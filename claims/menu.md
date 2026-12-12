@@ -2805,6 +2805,60 @@ window here.
 **Amends.** `MENU-177` (its Unknown on stored-pointer callers and on four of its seven named selectors).
 **Extends.** `AI-CURSOR-221`.
 
+## The second sheet painter's owner (EXP-0696)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-215 | In the instructions censused, the sheet painter class `L14068` is constructed only as child `0x462`, (0,0)-(160,480), of a `L21316` page built by the main screen constructor `R0315`; it is not a child of the final stage. | High / Medium | ● active (branch candidate) | [EXP-0696](../experiments/EXP-0696-rom1-div-fresh2-a/) |
+
+### MENU-215
+
+Population: the `.text` immediate census of `L14068` and of `L21316` and their dword forms
+(`evidence/n1/imm.tsv`, `evidence/n1/dwordrefs.tsv`, `evidence/n2/imm.tsv`, `evidence/n2/dwordrefs.tsv`), the rel32
+census of `L21317`, `R1166`, `L21318`, `L21319` (`evidence/n2/callers.tsv`) and windows `w-R1166`
+(`R1166..L21320`, 150 instructions, to its `ret`) and `w-430140` (37 instructions), passes N1 and N2; the rel32
+and dword census of the default constructors `L21321` and `L21319` (`evidence/n3/callers.tsv`,
+`evidence/n3/dwordrefs.tsv`), pass N3.
+
+The sheet painter class `L14068` is constructed, in the instructions censused, only as child `0x462`, rectangle
+(0,0)-(160,480), of a page object of class `L21316`; the argument constructor of that page has one rel32 caller, in
+the main screen constructor `R0315`. Callers of the default constructors `L21321` and the page's `L21319`
+side were not found by the census (Medium); an indirect route is not excluded.
+
+- Vtable stores. `L14068` occurs as an immediate at three sites, `L21322`, `L21323` and `L21324`, each
+  `mov dword ptr [esi], L14068`, and as a dword only inside those three instructions; no data section holds it.
+  The registry places the sites in a default constructor `L21321`, an argument constructor `L21317` and a
+  destructor `L21325` (names only).
+- Default constructors. Pass N3 finds no rel32 call or jump site of `L21321` or of `L21319` and no dword equal to
+  either address in any section.
+- Creation. `L21317` has one rel32 caller, `L21326` in `R1166`. There the pushes are the parent `esi`, `0x1e0`,
+  `0xa0`, `edi`, `edi`, `0x462`, with `edi` zeroed at `L21327`: id `0x462`, rectangle (0,0)-(160,480), stored at
+  `this+0x74` (`L21328`). The same routine builds `0x461` through `L21329` with (480,0)-(640,238) at `+0x78`,
+  `0x463` through `L21330` with (160,0)-(480,480) at `+0x7c`, and `0x464` through `L21331` at `+0x80` from a
+  rectangle derived from the `+0x7c` child's extent; it adds `+0x74`, `+0x78` and `+0x7c` to its list (`L21332`,
+  `L21333`, `L21334`).
+- Owner. `R1166` has two rel32 callers, `L21335` and `L21336`; `L21316` is stored at `L21337`, `L21338`
+  and `L21339` only. The argument constructor `L21318` has one rel32 caller, `L21340`, inside the main screen
+  constructor `R0315`, which also builds the final stage `R1314` at `L06735` (`TOWN-242`).
+
+So `L14068` is not a child of the final stage built by `R1215`; the `L21316` page is a separate child of the
+same frame constructor, and whether that page is shown with the generator's final page is Unknown, so alternative
+(a) of `TOWN-539` stays open for the page the player sees. The final stage's own fourth child stays the `+0x7c` child
+`0x45a`, (160,0)-(480,480) (`TOWN-232`).
+
+**Confidence.** High for the census hits, the push order and the rectangles in the windows. Medium for "only": the
+default constructors `L21321` and `L21319` have no rel32 caller and no dword form in the census, and an indirect
+or computed route to them is not excluded; the identity of the `L21316` page on screen is not read.
+
+**Unknown.** Which screen shows the `L21316` page, and what the final stage shows at x [0,160) and x [480,640)
+below y 238 beyond the `+0x74` child's rows (`TOWN-539`). Run: the EN original, open the character generator's
+final page and a hero detail page; compare the two left columns.
+
+**Amends.** `TOWN-539`: the class is not a child of the final stage; alternative (a) stays open for the page shown.
+`TOWN-245`: its placement of `R2017` as a slot of the `+0x7c` child's vtable at `+0xb4` is contradicted by the
+class `L14068` vtable placement read in `TOWN-539` W12; the sibling page's own `+0x7c` child `0x463` at
+(160,0)-(480,480) shares the final stage's geometry; not resolved here. **Builds on.** `TOWN-232`, `TOWN-242`.
+
 ## Armed Cast sound and the spellbook close (EXP-0685)
 
 | ID | Claim | Confidence | Status | Evidence |

@@ -180,6 +180,14 @@ order. The circle follows the group; its size is whatever it was when guard was 
 
 **The candidate list and the assigned target.** The list builder stamps the sight map, appends every session actor standing on a stamped cell, moves each entry with word `+0x94` below 1 to a second list and refills the candidate list from it only when no other candidate remains. The assignment loop then gives each member the candidate with the lowest score (the first of equal scores) in `ord+0x20`, or 0 when there is none or the list is empty. Orders 1, 2 and 5 score with `R0225`, order 3 with `R0252`, which returns the worst value when the distance, after a shrink by a `+0x12c` byte, still exceeds 1. `R0167` is the edge distance (the larger of the two absolute coordinate differences). The class-0 arm of `R0225` and the relation table are unread (Medium). — AI-913, AI-909
 
+Re-read: the append walks the world actor list head to tail and tests each actor's own cell in the sight map, so two
+actors on one cell keep list order; in the body of `R0110` no ring of cells is walked (callees unread; Medium).
+The scorer keeps the strictly lowest `(d << 8) + turn` and the first of equal costs (Medium for the nearer hostile
+winning). — AI-1287
+
+A player's click with a nonempty selection under a cast cursor the hover turned into move issues a move order
+`0x16`, not a cast, and clears a nonzero armed mode. — AI-1286
+
 ## Guard
 
 ### Group give-up and reacquisition

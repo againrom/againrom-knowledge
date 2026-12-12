@@ -125,6 +125,9 @@ outcome and feedback are Medium. Native delivery, runtime feedback and
 direct simulation-field use remain unsettled.
 — TERR-FOG-086, TERR-CLICK-262, MENU-CAST-153
 
+The click itself reads no tile word: with capability `0x400` set by the hover and a nonempty selection it issues a
+move order `0x16` for the clicked cell and clears a nonzero armed mode (Medium for the effect). — AI-1286
+
 **The AI's vision is a second implementation of this same algorithm, not this one**
 (`TERR-FOG-088`). It lives in an object embedded at `world+0x58ee8` — so `AI-SIGHT-006`'s byte
 map at `+0x2a008` **is** `world+0x82ef0` — with the same recurrence and its own `pred`

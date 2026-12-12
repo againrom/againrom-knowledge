@@ -537,7 +537,7 @@ Listing `evidence/code-en/dispstores.tsv`, from the probe's store sweep with dis
 | AI-910 | Arms 2 and 5 send a member with an `ord+0x20` target to `R0009` (sites `L01990`, `L01708`); arm 4 `R0154` never loads `ord+0x20`; arm 0x11 re-rolls its cell and calls arm 5. `L01991` is unread. | High / Medium | ● active | [EXP-0658](../experiments/EXP-0658-rom1-groups/) |
 | AI-911 | `R0138` and `R0139` store `ord+0x08` = 4 and the target in `ord+0x18` when the target is beyond `ord+0x70`; `R0022` stores `ord+0x08` = 6 and the target in `ord+0x0c`; `R0015` and `R0113` heal or idle. | High / Medium | ● active | [EXP-0658](../experiments/EXP-0658-rom1-groups/) |
 | AI-912 | `L18326` holds the one immediate store of 0x17 to a displacement-0x50 operand in `L06931`..`L07036` (`L18327`), a value `AI-STATE-043` lists as unwritten; no direct call, jump or absolute dword reaches it (Medium: computed targets). | High / Medium | ● active | [EXP-0658](../experiments/EXP-0658-rom1-groups/) |
-| AI-913 | `R0110` stamps every member's sight, appends session actors on stamped cells to the candidate list, moves those with word `+0x94` below 1 to a second list and refills the first from it only when it is empty. | High / Medium | ● active | [EXP-0658](../experiments/EXP-0658-rom1-groups/) |
+| AI-913 | `R0110` stamps every member's sight, appends session actors on stamped cells to the candidate list, moves those with word `+0x94` below 1 to a second list and refills the first from it only when it is empty. | High / Medium | ● active (amended) | [EXP-0658](../experiments/EXP-0658-rom1-groups/) |
 
 ### AI-902
 
@@ -722,6 +722,8 @@ Window `s-R0110` (`evidence/s2/p4/listings/`, ends at its range end) and `k-L183
 **Amends.** `AI-905`: the body of `R0110` is read; the roles of `R0177`, `R0167` (edge distance, the larger of two byte differences) and `R1133` (remove a node) are read as well. `AI-GROUPSEE-068`: confirmed (list A cleared, one sight clear and a stamp per member, the world list walked head to tail, filter `R0021`, downed entries moved to the list at `+0xbc4` and back when the first list is empty); the `+0x2a008` byte increments and the `ord+0x5a` count are also in `AI-703`.
 
 **Unknown.** The `+0x2a008` map semantics beyond the stamp count (`AI-703`).
+
+**Amended.** Re-read by `AI-1287` with no change; added: the occupants of one cell are not enumerated as such.
 
 ## First-game targeting: cast-chain gathers, Spray score, refused reacquisition, in-position gate (EXP-0656)
 
@@ -1074,7 +1076,7 @@ Apart from the unclassified hits, no walker was found that compares its position
 | AI-811 | In a linear sweep of `.text` the only store that targets a mover's `+8` scan byte by identity is the constructor's store of 5; 171 other byte stores keep an unresolved base. | Medium | ● active | [EXP-0653](../experiments/EXP-0653-rom1-ai-seven/) |
 | AI-812 | Defender cover drops fliers when the protected unit's reach is below 2, then engages the nearest flier if any remain, else the nearest unit; none of the four bodies read tests health or state (the occupant source and `R0009` are unread). | High / Medium | ● active (amended) | [EXP-0653](../experiments/EXP-0653-rom1-ai-seven/) |
 | AI-813 | `R0036` returns, per axis, the sub-cell centre gap minus both half footprints floored at 0, takes the larger axis, shifts right 8 and adds 1; wide or mid-step units are measured edge to edge. | High / Medium | ● active | [EXP-0653](../experiments/EXP-0653-rom1-ai-seven/) |
-| AI-814 | Group target ties: each scorer compares signed costs with strict less-than over members, then candidates head to tail; the first of equal costs is kept, and both scorers share that code. | High / Medium | ● active | [EXP-0653](../experiments/EXP-0653-rom1-ai-seven/) |
+| AI-814 | Group target ties: each scorer compares signed costs with strict less-than over members, then candidates head to tail; the first of equal costs is kept, and both scorers share that code. | High / Medium | ● active (amended) | [EXP-0653](../experiments/EXP-0653-rom1-ai-seven/) |
 | AI-815 | The retreat check hands the wounded unit to `R0021`; an invisible enemy stays a candidate when any groupmate's See-invisible byte is at least the `R0036` distance to it. | High / Medium | ● active (amended) | [EXP-0653](../experiments/EXP-0653-rom1-ai-seven/) |
 | AI-816 | No withdrawal-specific Teleport branch was found in the decoded retreat tail and caster routines; the tail writes move kind 1 to a flee cell or reacquires, and the immediate spell ids loaded are 6 and 1. | Medium / Unknown | ● active (amended) | [EXP-0653](../experiments/EXP-0653-rom1-ai-seven/) |
 
@@ -1159,6 +1161,8 @@ Listings `group-scorer.txt` (`R0177`), `group-scorer2.txt` (`R0153`), `cost-scor
 **Amends.** None. `AI-SCORE-069` and `AI-340` state the same tie rule.
 
 **Unknown.** `AI-340`: whether list order tracks creation order.
+
+**Amended.** Re-read by `AI-1287`, as `AI-GROUPSEE-068` had read it: world list at `[[this+0xa50]+0xa4554]`, head to tail, each actor tested at its own cell; no change to this claim.
 
 ### AI-815
 
@@ -1403,7 +1407,7 @@ Existing-Player search `L00181..L00182` compares the incoming CString with Playe
 | AI-QUICKSAVE-281 | Original writer `R0084` emits controller offsets `+0x64..+0x70` in order as `SpellBook/Shortcuts`, kind 6 and 16 payload bytes: F5, F6, F7, F8 signed zero-based spell indices, with `-1` unbound. | High | ● active | [EXP-0273](../experiments/EXP-0273-quick-slots/) |
 | AI-1282 | With the book open, the F5-F8 arm of `R0819` sends `0x417` to the popup and calls nothing else; `R0096` stores the slot's spell at `+0x60`, as book-cell click `R1209` stores its cell; neither body writes `view+0x99c` or `+0x74`. | High / Medium | ● active (branch candidate) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/) |
 | AI-1283 | A map click under the cast cursor builds order `0x1e`/`0x1f` (`0x25`/`0x26` with an item) for `+0x60`; the click's own tail closes the book only when `view+0x99c` is 5. Mode 0: book stays open is Medium. | High / Medium | ● active (branch candidate) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/) |
-| AI-1284 | In the mission view's code, direct-displacement sweep of `.text`, the only nonzero store of `view+0x99c` is `R0097`; the `0x40f` toggle writes no mode. Block copies, computed addresses and the `0049xxxx` object are outside. | High / Medium | ● active (branch candidate) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/) |
+| AI-1284 | In the mission view's code, direct-displacement sweep of `.text`, the only nonzero store of `view+0x99c` is `R0097`; the `0x40f` toggle writes no mode. Block copies, computed addresses and the `0049xxxx` object are outside. | High / Medium | ● active (branch candidate, amended) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/) |
 
 ### AI-STRUCTUSE-306
 
@@ -1524,6 +1528,97 @@ Population: the `.text` census of every instruction with displacement `0x99c` (`
 **Builds on.** `AI-CURSOR-178`, `AI-CURSOR-195`, `AI-CURSOR-234`, `AI-PANEL-053`, `AI-CURSOR-177`, `MENU-055`.
 
 **Amends.** `AI-QUICKINVOKE-279` (which mode an open book holds); `AI-CURSOR-178` (its list of clears omits `L21279` and `L21280`; it is a Medium sweep of the same form family).
+
+**Amended.** By `AI-1286`: the move arm's builder `R0215` is read and has no `view+0x99c` operand; a click with an empty selection jumps past the clear and keeps the mode; the builder's callees stay unread.
+
+## Click after a fogged cast cursor and the Guard candidate order (EXP-0696)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1286 | A click with a nonempty selection under a cast cursor the hover replaced by move calls `R0215` (command `0x16`, no `view+0x99c` operand), then clears a nonzero armed mode; an empty selection goes to `R0212` and keeps it. | High / Medium | ● active (branch candidate) | [EXP-0696](../experiments/EXP-0696-rom1-div-fresh2-a/) |
+| AI-1287 | Re-read: the group candidate builder `R0110` (Guard arm, `AI-905`) walks the world actor list head to tail, appending each actor whose own cell is marked; in its body no ring of cells is walked (Medium). | High / Medium | ● active (branch candidate) | [EXP-0696](../experiments/EXP-0696-rom1-div-fresh2-a/) |
+
+### AI-1286
+
+Population: window `w-L21292-0` (`L21292..R0212`, 250 instructions, to the `ret 4` at `L21273`) and window
+`w-R0215` (`R0215..R0213`, 125 instructions, to its `ret 8`), pass N1 (`evidence/n1/listings/`).
+
+A click with a nonempty selection whose cast cursor the hover replaced by move calls the move builder `R0215`
+(command `0x16`, no `view+0x99c` operand) and then clears a nonzero armed mode; with an empty selection the body goes
+to `R0212` and keeps the mode. The body of the click and of the builder were read before (`AI-CLICK-050`,
+`AI-CLICK-051`, `AI-1017`); the new content is the tail's behaviour after the move arm.
+
+- Sight test. The click body reads no tile word. The four-corner test belongs to the hover hit test `R0218`, which
+  sets capability `0x400` when the OR of the four corner words differs from `0xc000` (`AI-CURSOR-231`,
+  `TERR-CLICK-262`, not re-read); that capability replaces the cast pointer by the move pointer in armed mode 5 and
+  on the selected-cast path (`MENU-CAST-153`, not re-read).
+- Dispatch. The click compares the current cursor `[L00619]` with each slot's handle. The move slot `[L01555]`
+  (slot names: `AI-1232`) matches at `L21293` (`cmp eax, [ebp-0x2c]`, `jne L21294` not taken); the arm pushes
+  `view+0x998` and `view+0x994`, calls `R0215` at `L21295` and jumps to `L21277` at `L20793`. The attack
+  arm `[L00628]` and the six other arms end in `jmp L21277` too (`L20792`, `L21296`, `L21297`, `L21298`,
+  `L21299`, `L21300`, `L21291`).
+- Move builder. `R0215` fills the record at `L00621` with command byte `0x16` at `+9` (`L21301`) and submits it
+  (`R0217` at `L21302`). Its compares are a list walk and a final `cmp [ecx+0x74], 1` (`L12847`); it has no
+  operand with displacement `0x99c` and no tile-plane read.
+- Tail. At `L21277` the click compares `view+0x99c` with 0 (`L00642`, `je L21303`); when nonzero it stores 0
+  (`L00643`), calls `L00204` and posts `0x40b` to `sess+0xdc` (`L21304`). The book close `R0335` sits on the
+  Cast arm's path at `L21278`..`L20638` (`AI-1283`) and is not on the move arm's path.
+- Exception. With `view+0x140` (selected count) zero the body calls `R0212` and jumps to `L21303`
+  (`L21305`..`L13157`), past the clear: armed mode is kept.
+
+So a click with a nonempty selection under a cast cursor turned into move on a fogged cell submits a move command
+`0x16` for the clicked cell carrying the selected entries the builder keeps (`AI-1017`) and leaves armed mode 0; it
+does not cast and does not refuse in the click's own code.
+
+**Confidence.** High for the branches, the builder's command byte and the stores shown in the two windows. Medium for
+the effect on play: the builder's callees (`R0377`, `R0092`, `R0217`, `R2089`, slot `+0x6c`) and
+`L00204` are not read; that the hover put the move pointer in place is `MENU-CAST-153` (High / Medium).
+
+**Unknown.** The server's handling of the move record for a fogged cell. Run: the EN original, a mission with a mage
+selected, C to arm Cast, the pointer over a never-seen cell; record the cursor, then click and record the order the
+unit takes and whether the next hover shows the cast cursor.
+
+**Amends.** `AI-1284`: the body of the move arm's builder `R0215` is read and has no `view+0x99c` operand; its
+callees stay unread, so the Medium on the callees of those arms narrows to the builder's callees. An empty selection
+keeps a nonzero mode. **Builds on.** `AI-1283`, `AI-CURSOR-231`, `TERR-CLICK-262`, `MENU-CAST-153`, `AI-1232`,
+`AI-CLICK-050`, `AI-CLICK-051`, `AI-1017`.
+
+### AI-1287
+
+Population: chain windows `w-R0110-0`..`-2` (`R0110..R0177`, 570 instructions), pass N1. Older reads of the
+same body: `AI-GROUPSEE-068` (the walk), `AI-913` (the parking of entries with `+0x94` below 1 and its refill),
+`AI-LIST-003`.
+
+Re-read: the Guard candidate builder `R0110` walks the world actor list head to tail and appends each actor whose
+own cell byte in the sight map is nonzero; two actors on one cell therefore keep list order before the filter
+`R0021` and the parking of downed entries (`AI-GROUPSEE-068`, `AI-913`). It is the group candidate builder
+`R0110`, called by the Guard arm (`AI-905`).
+
+- Walk. After the member sight stamps, the builder loads the list at `[[this+0xa50]+0xa4554]` (`L21306`, `L21307`),
+  takes the head at `+4` (`L21308`) and advances by the node's first dword (`L21309`, `L21310`); the actor is
+  the node's `+8` (`L21311`, `L21312`). The loop ends when the actor is null (`L21313`, `jne L21314`).
+- Test. For each actor it calls `R0019` on `actor+0x10` (`L21315`), masks the result to 16 bits, reads the sight
+  map byte at that cell (`L00759`, base `+0x2a008` of the map) and, when nonzero (`L20824`, `je L18390`
+  skips), appends the actor through `R0032` to `this+0xba4` (`L00760`).
+- Then the first member of the group list is passed with the list to the filter `R0021` (`L20827`).
+
+So the candidate list is in world-list order, one test per actor at its own cell. In the body of `R0110` no ring
+of cells is walked (callees `R0019`, `R0032`, `R0021`, `R0135` unread; no census of calls to `R0020`),
+and the occupants of one cell are not enumerated as such: each is appended at its own list position. The scorer
+keeps the strictly lowest `(d << 8) + turn` and the first of equal costs (`AI-814`, `AI-COST-071`; Medium for the
+nearer hostile winning, not re-read here).
+
+**Confidence.** High for the walk, the test and the append in the windows. Medium for the "no ring" clause (callees
+unread, no census of calls to `R0020`), for the list's identity as the world actor list (`AI-GROUPSEE-068`,
+`AI-913`) and for the filter `R0021`, not read here.
+
+**Unknown.** Which actor comes first in the world list for two placed hostiles. Run: the EN original, a Guard group and
+two hostiles placed in a known order at equal cost; record `ord+0x20` of each member after one pass.
+
+**Amends.** `AI-GROUPSEE-068`, `AI-913`: the walk, the cell test and the append are re-read in listing `w-R0110-0`
+with no change; added: the occupants of one cell are not enumerated as such. `AI-814`: no change; the list order it
+relies on was already read in `AI-GROUPSEE-068`. **Builds on.** `AI-913`, `AI-GROUPSEE-068`, `AI-LIST-003`,
+`AI-905`, `AI-COST-071`, `AI-336` (the ring order belongs to `R0020`, not to this list).
 
 ## Explicit Retreat
 
@@ -2410,7 +2505,7 @@ Every route into the attack act-state passes through it. An `EnumRefs` pattern s
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-GROUPSEE-068 | A group sees as one animal: the candidate list is built from a sight map every member stamps into, swept over the whole world actor list, filtered by the *first* member's diplomacy row — and the dead are parked rather than dropped. | High / Medium | ● active | [EXP-0112](../experiments/EXP-0112-ai-execution/) |
+| AI-GROUPSEE-068 | A group sees as one animal: the candidate list is built from a sight map every member stamps into, swept over the whole world actor list, filtered by the *first* member's diplomacy row — and the dead are parked rather than dropped. | High / Medium | ● active (amended) | [EXP-0112](../experiments/EXP-0112-ai-execution/) |
 | AI-SCORE-069 | `ord+0x20` is the group-assigned target; it is rewritten for every member on every evaluation and cleared when nothing scores, so nothing at the group layer is sticky. | High / Medium | ● active | [EXP-0112](../experiments/EXP-0112-ai-execution/) |
 | AI-PREF-070 | The group's target choice runs through a 4×4 preference matrix of compile-time constants at `AImanager+0xb94`, and two of its cells are an absolute veto. | High / Medium | ● active | [EXP-0112](../experiments/EXP-0112-ai-execution/) |
 | AI-COST-071 | The cost is `(distance term << 8) + turn cost`, so distance decides and facing breaks the tie — and a ranged candidate is scored as though it could not move. | High / Unknown | ● active (amended) | [EXP-0112](../experiments/EXP-0112-ai-execution/) |
@@ -2435,6 +2530,8 @@ Every route into the attack act-state passes through it. An `EnumRefs` pattern s
 (c) `world+0xa4554`, the whole on-map actor list (`AI-LIST-003`), is walked head to tail and every actor whose own cell byte is non-zero is appended to A (`L00759`…`L00760`) — no neighbourhood, no spatial index. (d) `R0021(AImgr, firstMember, listA, 0)` — `AI-FILTER-001`'s diplomacy predicate with the group's **first member** as the decider, which also fixes whose `me+0x70` the See-invisible exception consults. (e) Every candidate with `word[cand+0x94] < 1` is unlinked into list B at `+0xbc4` (`L00761`…`L00762`); then **if A is empty and B is not, the whole of B is moved back into A** (`L00763`…`L00764`), so a group with only corpses in view still has a candidate list. The routine overwrites its own argument slot at `L00765` with `AImgr+0xba4`, which is why `[ESP+0x24]` names the group before that instruction and the scratch list after it — read the other way it inverts phase (e). Callers: `EnumRefs callto:R0110` = **5 hits / 5 owners / 0 orphan** — group orders 1, 2, 5, the dispatcher's inline order-3 arm, and `R0109` from outside the module
 
 **Confidence.** High (one routine read end to end, every phase a cited instruction; the caller count is a printed enumeration on the repaired table). **Medium** that the caller set is complete — `callto:` sees direct calls and `.rdata` code pointers, and every dispatch table in this area lives in `.text` (`AI-DEAD-036`)
+
+**Amended.** Re-read by `AI-1287` with no change; added: the occupants of one cell are not enumerated as such.
 
 ### AI-SCORE-069
 
