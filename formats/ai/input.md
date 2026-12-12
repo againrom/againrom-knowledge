@@ -291,6 +291,26 @@ spell but requests no new mode. Neither local branch cancels an existing
 mode. An open book skips mode arming. Generic child dispatch and malformed
 saved indices remain outside this bounded result. — AI-QUICKINVOKE-279
 
+With the book open, the key's arm sends `0x417` and calls nothing else. The
+current spell changes as a click on the spell's book cell changes it; neither
+body writes the armed mode `view+0x99c` or the item override (High). Both
+messages also pass the router's children broadcast, which is not read, so the
+equality of the two states is Medium. — AI-1282
+
+The next map click under the cast cursor builds command `0x1e` at a unit or
+`0x1f` at a cell for the current spell (`0x25`/`0x26` while an item override
+is set). In mode 5 the click's own tail then closes the book and clears the
+mode (High). In mode 0 the click's own code leaves the book open and the
+current spell as it is; whether a repeated cast follows is Medium. The cast
+cursor in mode 0 is the hover's (Medium). — AI-1283
+
+In the mission view's code only the command-panel mode setter stores a nonzero
+mode (direct-displacement sweep). C reaches the setter, which stores 5 (Medium
+for the key names). B, Q, Space and the book button toggle the book through
+`0x40f` and keep the mode as it was. With another mode armed, the click emits
+that mode's order (Medium). A click under any other cursor clears the mode; the
+book stays open as far as the click's own code shows. — AI-1284
+
 The original save programme writes the four indices in F5–F8 order to
 `SpellBook/Shortcuts` and restores them to the same controller. It separately
 saves/restores `SpellBook/Pressed`. The reached slots are persistent save

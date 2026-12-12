@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6451. Observation: 143. Static analysis: 5544. Mixed: 764.
+Claims labelled: 6454. Observation: 143. Static analysis: 5547. Mixed: 764.
 
 ## Ledger ai
 
@@ -100,9 +100,12 @@ Claims labelled: 6451. Observation: 143. Static analysis: 5544. Mixed: 764.
 | AI-SPELLGUARD-289 | static analysis | ✔ promoted |
 | AI-SPELLITEM-290 | static analysis | ✔ promoted |
 | AI-QUICKASSIGN-278 | static analysis | ● active |
-| AI-QUICKINVOKE-279 | static analysis | ● active |
+| AI-QUICKINVOKE-279 | static analysis | ● active (amended) |
 | AI-QUICKOWNER-280 | static analysis | ● active |
 | AI-QUICKSAVE-281 | static analysis | ● active |
+| AI-1282 | static analysis | ● active (branch candidate) |
+| AI-1283 | static analysis | ● active (branch candidate) |
+| AI-1284 | static analysis | ● active (branch candidate) |
 | AI-RETREAT-270 | static analysis | ● active |
 | AI-RETREAT-271 | static analysis | ● active |
 | AI-RETREAT-272 | static analysis | ● active |
@@ -250,7 +253,7 @@ Claims labelled: 6451. Observation: 143. Static analysis: 5544. Mixed: 764.
 | AI-CURSOR-175 | static analysis | ● active (amended) |
 | AI-CURSOR-176 | static analysis | ● active (amended) |
 | AI-CURSOR-177 | static analysis | ● active |
-| AI-CURSOR-178 | static analysis | ● active |
+| AI-CURSOR-178 | static analysis | ● active (amended) |
 | AI-CURSOR-188 | static analysis | ● active |
 | AI-CURSOR-189 | static analysis | ● active |
 | AI-CURSOR-190 | static analysis | ● active (amended) |

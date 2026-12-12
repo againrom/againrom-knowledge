@@ -1398,9 +1398,12 @@ Existing-Player search `L00181..L00182` compares the incoming CString with Playe
 | AI-SPELLGUARD-289 | Mouse book selection writes current+60 only after a nonnegative grid hit and its bit in view+148. | High | ✔ promoted | [EXP-0294](../experiments/EXP-0294-quick-spell-identity/) |
 | AI-SPELLITEM-290 | Active controller item+74 switches actor/cell producers to opcodes25h/26h and writes the word at controller+78 into command+10. | High | ✔ promoted | [EXP-0294](../experiments/EXP-0294-quick-spell-identity/) |
 | AI-QUICKASSIGN-278 | F5–F8 reach map branches `L00191/L00192/L00193/L00194`, sending message `0x417`, slots 0–3 and the Ctrl latch to the spellbook controller at `campaign+0xec`. | High | ● active | [EXP-0273](../experiments/EXP-0273-quick-slots/) |
-| AI-QUICKINVOKE-279 | Plain quick-key message `0x417` copies a nonnegative stored index into controller `+0x60`; a negative value leaves it unchanged. | High | ● active | [EXP-0273](../experiments/EXP-0273-quick-slots/) |
+| AI-QUICKINVOKE-279 | Plain quick-key message `0x417` copies a nonnegative stored index into controller `+0x60`; a negative value leaves it unchanged. | High | ● active (amended) | [EXP-0273](../experiments/EXP-0273-quick-slots/) |
 | AI-QUICKOWNER-280 | The reached quick-slot owner is the spellbook controller constructed by `R0083` and retained at `campaign+0xec`, not an actor/group-relative array. | High / Medium | ● active | [EXP-0273](../experiments/EXP-0273-quick-slots/) |
 | AI-QUICKSAVE-281 | Original writer `R0084` emits controller offsets `+0x64..+0x70` in order as `SpellBook/Shortcuts`, kind 6 and 16 payload bytes: F5, F6, F7, F8 signed zero-based spell indices, with `-1` unbound. | High | ● active | [EXP-0273](../experiments/EXP-0273-quick-slots/) |
+| AI-1282 | With the book open, the F5-F8 arm of `R0819` sends `0x417` to the popup and calls nothing else; `R0096` stores the slot's spell at `+0x60`, as book-cell click `R1209` stores its cell; neither body writes `view+0x99c` or `+0x74`. | High / Medium | ● active (branch candidate) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/) |
+| AI-1283 | A map click under the cast cursor builds order `0x1e`/`0x1f` (`0x25`/`0x26` with an item) for `+0x60`; the click's own tail closes the book only when `view+0x99c` is 5. Mode 0: book stays open is Medium. | High / Medium | ● active (branch candidate) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/) |
+| AI-1284 | In the mission view's code, direct-displacement sweep of `.text`, the only nonzero store of `view+0x99c` is `R0097`; the `0x40f` toggle writes no mode. Block copies, computed addresses and the `0049xxxx` object are outside. | High / Medium | ● active (branch candidate) | [EXP-0695](../experiments/EXP-0695-rom1-quickkey-openbook/) |
 
 ### AI-STRUCTUSE-306
 
@@ -1452,6 +1455,8 @@ With the spellbook closed, the map handler tests the slot through `L00203`: exac
 
 **Confidence.** High for the reached local dataflow and guards. Generic child forwarding, selected-item override, malformed indices and actual runtime casting/feedback are not globally closed.
 
+**Amended.** "With the book open it only selects" is accurate for the key's own arm and incomplete for what follows: it does not mean that no order follows. `AI-1282`: the open-book arm sends `0x417` and stores the slot's spell at `+0x60`, as a click on the spell's book cell does (the router's children broadcast is not read). `AI-1283`: a map click under the cast cursor builds the spell order; the click's own tail closes the book only when the mode is 5. `AI-1284`: which mode the open book holds depends on how it was opened (Medium for the key names).
+
 ### AI-QUICKOWNER-280
 
 Construction sets its four dwords `+0x64/+0x68/+0x6c/+0x70` to `-1`, separately from current spell `+0x60` and item override `+0x74`. Message `0x411` and controller right-down/up clear only `+0x60`; `L00204` clears the separate item override. Selected-population recomputation `R0082` rebuilds availability mask `view+0x148` without directly writing bindings; book open/close attaches/detaches the same controller.
@@ -1463,6 +1468,62 @@ Construction sets its four dwords `+0x64/+0x68/+0x6c/+0x70` to `-1`, separately 
 It separately emits current spell `+0x60` as `SpellBook/Pressed` and book visibility as `IsOpen`. Restore paths `R0098` and `R0099` read the array and copy four dwords to the same controller, without per-index validation; `Pressed` is separately restored. This identifies the four meanings left open by `SAV-ORIGFAULT-335`, not full malformed-save compatibility. All 27 preserved-root saves (EN 23, RU 4) have four `-1` slots and `Pressed=-1`; they contain no populated round-trip witness.
 
 **Confidence.** High for the bounded original save/load programme and exact corpus measurements. Populated-slot original reload behaviour and later invalid-value handling are unwitnessed; broader session persistence remains Unknown.
+
+### AI-1282
+
+Population: the decoded `rom.exe` (SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`, `evidence/n1/input.json`), windows `f5arms-multi`, `h R0096` and `c4b0f40` and the dword census of pass N1.
+
+- The four arms (`L00191`, `L00192`, `L00193`, `L00194`) have one shape. Each pushes the Ctrl latch `[L00627]`, its slot (0 to 3) and `0x417` and calls slot `+0x48` of the popup at `campaign+0xec` (`L21266` for F5). It then calls `R0317` on the view (`L21267`). A nonzero result, the popup present, jumps to the common exit `L06248` (`jne` at `L21268`). Only a zero result reaches `L00203(slot)` and, when that is nonzero, `R0097(9)`. On the open-book path the arm stores nothing and calls nothing else.
+- Slot `+0x48` of the popup vtable `L16050` holds `R0096` (dword at `L21269`); slot `+0x54` holds `R1209` (`L21270`). In `evidence/n1/dwordrefs.tsv` these addresses stand in the column named `file_offset`, which holds the virtual address (image base plus section address plus offset, `probe.py` line 400).
+- In `R0096`, `0x417` with the Ctrl latch zero (`je L21271`) loads the slot `[this+0x64+4*slot]`. A negative value goes to the router `R0390` only (`jl` at `L21272`). A nonnegative value is stored at `+0x60` (`L06309`) before the router call. The arm has no availability test and no other store.
+- The book-cell click `R1209` (29 instructions to its `ret 0xc`) takes the hit cell from `L00202`. When the cell is nonnegative and its bit is set in `[sess+0xd0]+0x148`, it stores the cell at `+0x60` (`L06310`). It returns 1. That is its only store.
+- Neither body writes `+0x74` (item override) or `view+0x99c`. For a slot whose spell has its bit in `view+0x148`, F5 with the book open and a click on that spell's cell store the same value at `+0x60` and write nothing else in the two bodies. Both messages also go through the base router `R0390` to the popup's children broadcast (`TOWN-211`); the children's handlers are not read, so the equality of the two states is Medium. The popup paint highlights the cell equal to `+0x60` (`MENU-064`).
+- Differences: F5 sets an unavailable bound spell as current, which the cell click refuses (`AI-SPELLGUARD-289`).
+
+**Confidence.** High for the arms, both bodies and the vtable slots (the vtable `L16050` is `AI-847`'s read, Medium / Unknown). Medium that the two paths leave the same state: the children broadcast of the router is not read. Medium that slot `+0x54` is the left button press (`MENU-195`, `TOWN-211`, `TOWN-406`).
+
+**Unknown.** What the children broadcast `R0642` and each child's handler do with `0x417` and with the left press (`R0390` itself is read, `TOWN-211`).
+
+**Builds on.** `AI-QUICKASSIGN-278`, `MENU-065`, `AI-847`, `TOWN-211`, `TOWN-406`.
+
+**Amends.** `AI-QUICKINVOKE-279` (its open-book sentence).
+
+### AI-1283
+
+Population: windows `click-0` and `click-1` (`R0211` to its `ret 4` at `L21273`) and `b41c2d6`, `b41c0dc` (passes N1 and N2).
+
+- `R0211` compares the current cursor `[L00619]` with each cursor slot's handle. The Cast arm matches the handle of `[L01553]` (`L21274`). It takes `+0x74` of the popup when nonnegative, else `+0x60` (`L21275`..`L21276`). A negative result goes to `L21277` and emits no order.
+- When the hit word `view+0x990` is nonzero, `IsKindOf(view+0x98c, L00620)` holds and `R0094` is nonzero, the arm calls `R0091(hit, spell+1)`. When there is no hit and `R0094` is nonzero, it emits nothing. In every other case it calls `R0090(view+0x994, view+0x998, spell+1)`.
+- `R0091` fills the record at `L00621` with command `0x1e` and the byte `spell+1` at `+0x10`. With `+0x74` nonnegative it uses `0x25` and the popup word `+0x78` instead. `R0090` does the same with `0x1f` or `0x26` and the cell words at `+0xa` and `+0xc`. All 18 stores of the two bodies outside their frames go to that record. Their calls are `R0347`, slot `+0x7c`, `R0092` and `R0217`.
+- Tail: if `view+0x99c` is 5 (`L21278`) and `R0317` finds the popup, the tail calls the close `R0335` (`L20638`). Then, only if `view+0x99c` is nonzero (`L00642`), it stores 0 (`L00643`), calls `L00204` and posts `0x40b` to `sess+0xdc`.
+- So with the book open in mode 5, the click builds one order, and its own tail closes the book and clears the mode. In mode 0 the click's own code neither closes the book nor writes `+0x60`; whether the submit `R0217`, the `0x40b` handler or an indirect call closes it is not read (Medium).
+- The cursor the click meets is the hover's (`AI-CURSOR-226`, `AI-CURSOR-229`, `MENU-CAST-153`, not re-read). Mode 5 gives cast through the armed table. Mode 0 with the popup present, a nonnegative current spell, `view+0x144` bit `0x200` set and `0x4` clear gives cast at `L01556`. In both modes the cursor is replaced by move under that claim's conditions. The cursor the click meets in mode 0 is the hover's (`MENU-CAST-153` High / Medium, `AI-CURSOR-229` High / Medium / Unknown, not re-read): a spell-capable cast in mode 0 is Medium at that link.
+
+**Confidence.** High for the Cast arm, the tail conditions and the builders' stores and opcodes. Medium that in mode 0 the book stays open and a second target click casts the same spell again: the builders' callees (`R0347`, slot `+0x7c`, `R0092`, the submit `R0217`), the `0x40b` handler and indirect calls of the close are not read. The cursor the click meets in mode 0 is the hover's (`MENU-CAST-153` High / Medium, `AI-CURSOR-229` High / Medium / Unknown, not re-read): a spell-capable cast in mode 0 is Medium at that link. Owner runtime observation, graded separately and Medium as a witness: with the book open, F5 highlights the bound spell and the next target click casts it. It does not record how the book was opened or whether it closed.
+
+**Unknown.** Repeated casts while the book stays open. The run that settles it: the EN original, a mission with a mage who knows two spells, one bound to F5. Open the book with B and press F5, then click two targets in turn; record the casts and whether the book stays open. Repeat with C in place of B; mode 5 predicts one cast and the book closing. Static reads that would bound it: the submit `R0217`, the handler of `0x40b` and the indirect call forms of `R0335`.
+
+**Builds on.** `AI-CLICK-050`, `AI-SPELLPOP-287`.
+
+**Amends.** `AI-QUICKINVOKE-279` (what follows the open-book selection).
+
+### AI-1284
+
+Population: the `.text` census of every instruction with displacement `0x99c` (`evidence/n1/dispany.tsv`, 32 hits), the immediate census of `0x40f` (14 pushes) and the rel32 call sites of the show `R0383` and the close `R0335` (`evidence/n1/callers.tsv`).
+
+- 19 hits lie in the mission view's code (`L21279`..`L00716`). Their only store that is not an immediate 0 is `L00641` in `R0097`, a register store; that it writes 5 is `MENU-055` (the setter is not windowed here). The 10 other stores write the immediate 0: `L21279`, `L01245`, `L21280`, `L21281`, `L00643`, `L01241`, `L01242`, `L01243`, `L01244` and `L00716`. The other 13 hits (`L01246`..`L01247`, five register stores among them: `L21282`, `L21283`, `L21284`, `L21285`, `L21286`) are the second population `AI-CURSOR-195` assigns to another object (High / Unknown there: its class is unknown); they are outside this claim's population.
+- The show has 3 call sites: `L01635` (the `0x40f` arm), `L20642` (in `R0097`) and `L01648`. The close has 8. No `0x99c` hit lies in the map dispatcher `R0333`..`L01626`, in `R0383` or `R0335`, or in `0047xxxx`.
+- `0x40f` is pushed at 9 sites in the key handler `R0819` (`L21287`..`L21288`), 3 in `R1205` (the right-column widget's book rect, `TOWN-347`) and at `L21289` and `L21290` (not classified). `AI-KEY-125`'s table binds B or Q to `0x40f` and Space to `0x40e` then `0x40f`.
+- By `AI-KEY-125` and `MENU-055` (not re-read; the opening through `0x408` is Medium there), C reaches `R0097`, which stores 5 (`MENU-055`); B, Q, Space and the book button toggle the book through `0x40f` and write no `view+0x99c` (census). If another mode is armed when the book opens, for example mode 1 after A, the hover gives that mode's cursor and the next click emits that mode's order, not the spell (Medium: the hover is cited, not re-read).
+- The click's Cast tail, the right-button cancel `R0318` (`AI-CURSOR-177`) and `R0097` leaving mode 5 close the book together with mode 5. The `0x40f` close keeps the mode. The eight `jmp` exits of the click's other cursor arms (`L20792`..`L21291`), a failed Cast-cursor compare and a negative spell all jump to `L21277`. A click under any other cursor jumps to `L21277`, which clears a nonzero mode; the click's own code does not call the close, and the callees of those arms are unread (Medium).
+
+**Confidence.** High for the census over its population (the mission view's code; any memory operand with displacement `0x99c` in a linear `.text` sweep) and for the toggle path having no hit. Medium that no other route writes a nonzero mode: a block copy or a computed address does not show in the sweep. Medium for the key names (`AI-KEY-125`, `MENU-055`, `TOWN-347`, not re-read) and for the book staying open after a click under another cursor.
+
+**Unknown.** The two unclassified `0x40f` pushes (`L21289`, `L21290`), the restore at `L01648`, and the close sites `L20640`, `L20641`, `L01649`, `L09755`: whether any closes the book with mode 5 set.
+
+**Builds on.** `AI-CURSOR-178`, `AI-CURSOR-195`, `AI-CURSOR-234`, `AI-PANEL-053`, `AI-CURSOR-177`, `MENU-055`.
+
+**Amends.** `AI-QUICKINVOKE-279` (which mode an open book holds); `AI-CURSOR-178` (its list of clears omits `L21279` and `L21280`; it is a Medium sweep of the same form family).
 
 ## Explicit Retreat
 
@@ -2923,7 +2984,7 @@ on this code read is not independent corroboration.
 | AI-CURSOR-175 | Classifying all 69 callers of the set-cursor adapter by the nearest preceding load of one of the 28 registry slots gives a concrete surface for five of `AI-PANEL-053`/`AI-CURSOR-126`'s unnamed cursors. | Medium | ● active (amended) | [EXP-0213](../experiments/EXP-0213-cursor-lifecycle/) |
 | AI-CURSOR-176 | A 29th cursor is registered at runtime, through the same constructor as the 28 static ones, and its storage field is one of the four the held-item state occupies on the session object. | High | ● active (amended) | [EXP-0213](../experiments/EXP-0213-cursor-lifecycle/) |
 | AI-CURSOR-177 | The map view answers a private dispatcher of 132 message ids, `0x401`-`0x484`, and message `0x405` — already known as the right-up cancel (`MENU-COMBAT-019`) — arms `R0318`, which the corpus had not named. | High / Unknown | ● active | [EXP-0213](../experiments/EXP-0213-cursor-lifecycle/) |
-| AI-CURSOR-178 | Beyond the two sites the corpus already names — `AI-PANEL-053`'s consuming-click clear and `AI-MINIMAP-062`'s minimap clear — `view+0x99c`… | Medium | ● active | [EXP-0213](../experiments/EXP-0213-cursor-lifecycle/) |
+| AI-CURSOR-178 | Beyond the two sites the corpus already names — `AI-PANEL-053`'s consuming-click clear and `AI-MINIMAP-062`'s minimap clear — `view+0x99c`… | Medium | ● active (amended) | [EXP-0213](../experiments/EXP-0213-cursor-lifecycle/) |
 | AI-CURSOR-188 | All 28 cursor registry slots have a consumer reference, and none is reached by either of the two addressing forms a `disp32` sweep cannot see. | High | ● active | [EXP-0214](../experiments/EXP-0214-cursor-surfaces/) |
 | AI-CURSOR-189 | `AI-CURSOR-175`'s 21 unattributed slots are an artefact of a store-to-local idiom, not of an unread code path. | High | ● active | [EXP-0214](../experiments/EXP-0214-cursor-surfaces/) |
 | AI-CURSOR-190 | The eight edge arrows are selected by a screen-position test inside the mission-map hover routine, and the arrow numbering is a clockwise compass starting at north. | High | ● active (amended) | [EXP-0214](../experiments/EXP-0214-cursor-surfaces/) |
@@ -2995,6 +3056,8 @@ Beyond the two sites the corpus already names — `AI-PANEL-053`'s consuming-cli
 `L01245`, inside `R0334` (`AI-CURSOR-177`'s message-`0x401` arm), conditional on a found-flag set by walking three spatial collections at `view+0x9b8`/`view+0x9c4`/`view+0x9d4`/`view+0x9e0` (the latter three offsets not cited elsewhere in this ledger), followed by the same notify-`0x40b` step. A second, address-distinct population of `0x99c` hits exists at `L01246`-`L01247`, inside the town/shop code range this ledger's `AI-MINIMAP-156` and neighbours already work in; this experiment did **not** determine whether that population reads the same `view` object or a different struct that coincidentally shares the offset, and excludes it from the count above
 
 **Confidence.** Medium. The `disp:` sweep is a complete scan of one instruction-form family (`docs/INSTRUMENT.md`'s enumeration checklist), so the mission-view sites listed are a real, reproducible population — but the sweep by construction cannot distinguish two different base objects sharing the same field offset, which is exactly the open question for the second population it also found. Because that question is unresolved, this row does not claim the enumeration is complete over "every clear of the armed mode," only over the mission-view sites this experiment could attribute
+
+**Amended.** `AI-1284` repeats the sweep of the same form family over `.text`: in the mission view's code it finds two further immediate-zero stores, `L21279` and `L21280`, that this list of clears omits (their routines are not read), and one store that is not an immediate 0, `L00641` in `R0097`.
 
 ### AI-CURSOR-188
 
