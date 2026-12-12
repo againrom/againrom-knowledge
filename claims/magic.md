@@ -6659,3 +6659,50 @@ flight; record whether the damage lands and the transport's position each tick.
 **Amends.** None. **Extends.** `MAGIC-450`, `MAGIC-531` (the target reads of the four shipped weapon ids), `MAGIC-516`.
 **Builds on.** `MAGIC-482` (the Stone Curse and Drain Life arms read `vt+0x2c`), `MAGIC-453` (the kind-4 resistance word),
 `MAGIC-483`. `vt+0x2c` and `vt+0x34` are virtual predicates whose bodies are not read; "class" is a reading.
+## Darkness from an AI caster on a unit of its own (EXP-0697)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-653 | Under the tail's tests a Darkness tail reaching a unit of the caster's owner stores `+0x40` = caster, `+0x48` and the hook fields; the flip writes nothing for a map-loaded player; no hostile candidate. Cadence Unknown. | Medium | ● active | [EXP-0697](../experiments/EXP-0697-rom1-div-fresh2-b/) |
+
+### MAGIC-653
+
+Composed from published bodies; no new window. Older claims used: `AI-829`, `AI-984`, `AI-867`, `AI-707`, `AI-983`,
+`MAGIC-441`, `MAGIC-445`, `AI-523`, `AI-641`, `AI-765`, `AI-1218`.
+
+Statement in full: when the Darkness tail reaches a unit of the caster's owner (the caster itself or another unit;
+domain above 0, area id not `0xc`/`0x13`, nonzero `area+0x3c`, both owners nonzero), it stores `unit+0x40` = caster
+(with the caster's `+0x3c` nonzero), `+0x48`, `ord+0x54` = 1, `ord+0x58` = caster's cell, `ord+0x5a` = 0; the flip
+writes nothing for a player loaded from the map; the group gets no hostile candidate. Per-tick cadence Unknown.
+
+- The tail `R0267`, called from the three area loops with the loop's own area object (`AI-867`), for a unit with
+  movement domain above 0, an area id other than 0xc and 0x13 and a nonzero caster `area+0x3c`: when the caster's
+  `+0x3c` is nonzero and its owner `+0x14` is nonzero it stores `unit+0x40` = caster and `unit+0x48` = the inner
+  effect's byte `+0xc`; with both owners nonzero it calls the hook with the caster and the unit; it compares no caster
+  with the unit (`AI-829`). A unit of the caster's own owner standing in the cloud is therefore treated as any unit.
+- The hook `R0226(caster, unit)` stores `ord+0x54` = 1, `ord+0x58` = the caster's cell word and `ord+0x5a` = 0 in
+  the unit's order record, with no compare first, and calls the flip `R0126` (`AI-984`; the hook stores no pending
+  kind or target, `AI-523`, `AI-765`; the resolver reaches it when both owners are set, `AI-641`). For one owner the
+  flip reads the diagonal cell, which has bit 1 set from the map load, and writes nothing (`AI-829`); the flip tests
+  the two cells on their own (`AI-1218`). This holds for a player loaded from the map; a joined player and other
+  writers of the diagonal during play are Medium (`AI-984`).
+- The answer. The remembered cell adds a candidate only through the standing scan, which keeps hostile candidates only
+  (`AI-983`); the caster is of the unit's own owner and the flip left the diagonal unchanged, so the unit's group gets no
+  candidate from it (`AI-984` for the caster itself; the same filter for a second unit of the owner). A Darkness hit
+  writes no pursuit (`AI-707`).
+
+Ticks. The values above hold after the first tail call that reaches the unit and are rewritten by every later one with
+the same caster. On which ticks the area loops call the tail for a unit that stays in the cloud, and which routine
+changes `ord+0x5a` or clears `unit+0x40` between calls, are not read here (the area counter `+0x42` = 16 of
+`MAGIC-441` is the inner effect's, not a tested call cadence).
+
+**Confidence.** Medium: a composition of `AI-829` (Medium), `AI-984` and `AI-983` (High / Medium); the second unit's
+case is extended from the caster's own (`AI-984`), which is Medium for it. The diagonal is High only for a player
+loaded from the map and Medium for a joined player and other writers during play (`AI-984`); `AI-1218` reads the
+flip's two tests. Every store above holds only under the tail's conditions stated in the first bullet.
+
+**Unknown.** Settle with the original: on a map with an AI Daemon or Dragon face beside one unit of its owner, cast
+Darkness centred on the caster; save on ticks 1, 2 and 16 after the cast and compare the unit's `+0x40`, `+0x48`,
+`ord+0x54`, `ord+0x58`, `ord+0x5a`, `ord+0x08` and the group's order byte.
+
+**Amends.** None. **Extends.** `AI-829`, `AI-984`.

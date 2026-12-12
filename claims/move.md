@@ -2820,3 +2820,57 @@ Instrument: `probe.py --movertrack`, a linear decode of the code section (`.text
 **Unknown.** Settle with the original: break on writes to `[mover+0x6c]` while a unit moves and casts; or save a moving unit and compare the saved block's dword at `+0x6c` with the value in the same unit after LOAD.
 
 **Amends.** None. **Extends.** `MAGIC-538` (the stores of the four bodies; this adds the three stores of the code after `R0042` and the census), `AI-509`, `AI-776`, `MOVE-199`, `SAV-1406`.
+## Near search aimed at a zeroed destination (EXP-0697)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-292 | The near search aimed at `mover+0x76` = 0 runs the path search to cell 0, 0; unlabelled there, picker A (bound 8) scans rings 1..7 around it; with no label it returns 0, no route; `mover+0x98` = 1 when `actor+0x184` is 0; `+0x90` unwritten. | High / Medium | ● active | [EXP-0697](../experiments/EXP-0697-rom1-div-fresh2-b/) |
+
+### MOVE-292
+
+Composed from committed listings; no new window. Listings: EXP-0591
+`evidence/generated/run1/stepper-and-near-search.txt` (the near search `R0055` to its `ret 8` at `L21389`) and
+EXP-0680 `evidence/n5/listings/w-R0053-0.txt` to `w-R0053-4.txt` (the path search `R0053..L21390`). Older
+claims used (`older-claims.tsv`): `AI-373`, `AI-394`, `AI-544`, `AI-659`, `AI-1112`, `MOVE-ALT-018`, `MOVE-ALT-019`,
+`MOVE-157`, `MOVE-182`, `MOVE-208` (the aim rule the first bullet re-derives), `AI-384`, `MOVE-171` (the `+0x98`
+setter sites), `AI-1163`, `AI-882` (the relaxers that decide which cells are labelled).
+
+- Aim. With the static count `actor+0x168` at most `ctx+0x585c8` (`cmp eax, ecx` at `L21391`, `jg L18075` at
+  `L18074`) the near search loads the word `mover+0x76` (`L16397`) and kind `bl` = 1 (`L01719`). It calls
+  `R0053(actor, cell x, cell y, goal word, goal high byte, 0, arg2)` (pushes `L21392..L21393`, call
+  `L01908`): the static flag is 0 and the last argument is the near search's second argument, 0 from the walk
+  `R0178` (`MOVE-ALT-018`). A zeroed `mover+0x76` makes the goal x 0 and goal y 0.
+- Path search with goal 0, 0. It packs the goal as `(goal y << 8) + goal x` into `[esp+0x2c]` (`L21394..L21395`,
+  after the fourth push at `L21396`), which is 0 here. Start equal to goal (`cmp dl, al` at `L06997`, `cmp al, cl`
+  at `L21397`, `je L01951` at `L01950`) holds only for a member standing on cell 0, 0, and returns with no
+  route. Otherwise, after the wave, the goal's label word is tested (`cmp word ptr [esi + ecx*2], 0xffff` at
+  `L06796`, index `((0 + 0x180) << 8) + 0`). Labelled: with the static flag 0 (`test eax, eax` at `L21398`, `je
+  L21399`) it extracts a route to cell 0, 0 through `R0438` (`L01942`). Unlabelled (`je L06798` at
+  `L06797`): with no second actor (`L21400`, `je L16409`) it calls picker A `R0392(mover, 0, [esp+0x2c],
+  8)` (`L16409..L01915`), the centre being cell 0; a zero answer (`test ax, ax` at `L21401`, `je L01951`)
+  returns with no route; a nonzero answer extracts a route to it (`L01943`).
+- Picker A with centre 0 and bound 8 scans rings 1 to 7 and returns the least-labelled cell of the first ring holding a
+  label, else 0 (`MOVE-ALT-019`, `MOVE-157`). With no bounds test and the 0xffff mask (`AI-394`), its probes around
+  cell 0 are the in-map cells with x and y in 0..7 and aliased cells: x = 256 - r reads row y + i - 1 (row 255 for
+  y + i = 0), and y - r reads rows 249 to 255.
+- Flags on return. After the call the near search stores `mover+0x98` = 1 when the dynamic count `actor+0x184` is 0
+  and the kind is 1 (`cmp eax, edx` at `L01718`, `jne L18080`; `cmp bl, 1` at `L21402`, `jne L18080`; store at
+  `L00162`). Its body up to `ret 8` has no other store to `mover+0x98` and none to `mover+0x90` or `mover+0x76`, so
+  `mover+0x90` keeps its entry value, 0 on the passes `AI-659` and `AI-1112` describe.
+
+Outcome. For a member whose path-search wave labels no cell within Chebyshev distance 7 of cell 0, 0 (and no aliased
+cell), picker A returns 0 and no route is built; on return `mover+0x98` = 1 when `actor+0x184` is 0 (the dynamic list
+empty on entry is the walk's first entry condition, `AI-373`), and `+0x90` is not written by the near search or the
+path-search listing, so it keeps its entry value 0. When the wave labels cell 0, 0 or a cell of rings 1..7,
+the member gets a route to that cell, near the map corner, and `mover+0x98` stays unwritten by this call.
+
+**Confidence.** High for the instructions, branches and stores cited, read from committed listings. Medium for the
+outcome: which cells near 0, 0 and which aliased cells carry a label in a given map and wave (the plane's state outside
+the map is not read here), and the dynamic list's count on entry when the walk enters through its `mover+0x78` bound.
+
+**Unknown.** Settle with the original: on map 1, refuse a Move for a member centred on a claimed cell as in
+`AI-1112`; after the claim release, log `mover+0x76`, `mover+0x98`, `mover+0x90`, `actor+0x184` and the cell the
+route ends at on the next two near searches.
+
+**Amends.** `AI-1112`: its Unknown "the near search aimed at `mover+0x76` = 0" is answered statically above (an
+Amended line there). **Extends.** `AI-373`, `AI-394`, `MOVE-ALT-018`, `MOVE-208`.
