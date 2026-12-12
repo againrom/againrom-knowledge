@@ -944,7 +944,9 @@ are Medium (R2-ENGINE-3786).
 | 10 | 5 | item delivered by the owner | item delivered by another player | R2-ENGINE-2365 |
 
 None of the twelve classes returns kind 7 (High for those classes, Medium as an absence in the program; R2-ENGINE-3785).
-Senders of events 8, 9 and 10 are Unknown (R2-ENGINE-3786).
+Events 8, 9 and 10 come from the Inn's periodic checks and event 11 from its kind-12 group check (R2-ENGINE-3852);
+event 5 and the credited player of events 4, 5 and 15 are read in R2-ENGINE-3853. The quest blocks, checks, rewards and
+reward box are tabulated under "Inn quest blocks, checks, rewards and the reward box" below.
 
 Inn page by the first argument of message 0x84, EN, when app +0x5d8 is not 2 (R2-ENGINE-3787). The server builds the
 message from building byte +0x40 and dword +4 (R2-ENGINE-518); that the argument is the building byte is Medium
@@ -989,3 +991,49 @@ rest of `L2.16330` past 256 instructions are unread (Medium; R2-ENGINE-3788).
   is R2-ENGINE-781's byte compare (Medium). RU `L2.05721`, the pair of the EN `#summon` builder, keeps a Unit by name
   when its word `+0xe` is nonzero, else a Human; RU byte `+0x13c` has the EN value set 0 to 5; 30 E8 rel32 byte matches
   reach the RU fog word-buffer accessor (R2-ENGINE-3838).
+
+## Inn quest blocks, checks, rewards and the reward box (additions)
+
+Offer fields per generator block, RU (R2-ENGINE-3850, R2-ENGINE-3851, R2-ENGINE-3854; blocks 1, 2, 6, 9, 10 from
+R2-ENGINE-536 and R2-ENGINE-2341). Every offer stores +4 the quest ID (Inn ID << 16, player << 8, kind), +8 the player,
++0xc the Inn and +0x10 state 3. "Largest +0x1c" is over the members of the drawn group or the target player's units.
+
+| Block | Kind | Candidate | +0x14 | +0x18 | +0x1c | +0x24 reward | Claim |
+|---:|---:|---|---|---|---|---|---|
+| 1 | 2 | a class and level of map units | class and level key | 0 | count c | c x unit-table value (field 0x25, Medium) | R2-ENGINE-3854 |
+| 2 | 1 | unit with +0x194 | unit | 0xffff0000 OR nearest marked structure | 0 | 2 x unit +0x1c | R2-ENGINE-3850 |
+| 3 | 3 | group +0x48 of another owner, a member in level window and bound B | group | 0xffff0000 OR structure nearest the members' mean cell | 0 | 5 x largest member +0x1c | R2-ENGINE-3850 |
+| 4 | 11 | unit +0x19c of an owner with the low diplomacy bit toward the player, class gate, within 0x40 | unit | giving Inn | 0 | 3 x unit +0x1c | R2-ENGINE-3850 |
+| 5 | 12 | group +0x4c of an owner with that bit, a member within 0x40 | group | giving Inn | 0 | 6 x largest member +0x1c | R2-ENGINE-3850 |
+| 7 | 8, 9, 10 (draw 2, 1, 0) | Inn flag 4 and the hero gate | 0 | giving Inn | threshold rand(6)+3 | 0; at finish h x h / 5 or h x h >> 3 | R2-ENGINE-3851, R2-ENGINE-3852 |
+| 8 | 13 | player with the low diplomacy bit from the Inn's owner, +0xa60 and a structure | player | 0xffff0000 OR his structure | 0 | 10 x largest +0x1c | R2-ENGINE-3851 |
+| 9 | 6 | a second Inn | hero | target Inn | ftol(distance x 256 x (r + 1.5) / hero word +0x8c) | hero +0x130 / 50 | R2-ENGINE-3851 |
+
+Checks and events per kind, RU (R2-ENGINE-3852, R2-ENGINE-3853). "Credited" is the owner of the dying unit's +0x40
+when that object's class word is 0x21..0x3f (Medium: +0x40 as the killer).
+
+| Kind | Finishes | Fails | Periodic check (slot +0x2c) | Claim |
+|---:|---|---|---|---|
+| 1, 2 | kill of the unit, or the c-th kill of the class and level, credited to the quest's player | none read | none read (0) | R2-ENGINE-3853 |
+| 3 | last member of the group dies, credited to the quest's player | none read | none read (0) | R2-ENGINE-3853 |
+| 11 | kill of the unit credited to the quest's player | the unit within radius 4 of the giving Inn (event 6); a kill credited to another player removes the quest | 6 | R2-ENGINE-3852, R2-ENGINE-3853 |
+| 12 | last member dies, credited to the quest's player | a member within radius 4 of the giving Inn (event 11); another player's credit removes the quest | 11 | R2-ENGINE-3852, R2-ENGINE-3853 |
+| 8, 9, 10 | at least +0x1c of the player's units of class 0x52, 0x59 or 0x45 within radius 4 of the giving Inn; they get word +0x94 = -50 (hit points: Medium) | none read | 8, 9, 10 | R2-ENGINE-3852 |
+| 13 | the target player's last unit dies, credited to the quest's player | none read | none read (0) | R2-ENGINE-3853 |
+
+Medium: kinds 1, 2, 3, 13 have no failure event in the handlers of R2-ENGINE-3786 and no periodic check in slot +0x2c of
+the twelve classes (R2-ENGINE-3785); other slots and other senders of events are not censused, so a target killed with
+another credit leaves the quest open only on the routes read (R2-ENGINE-3852, R2-ENGINE-3853).
+
+Reward box, EN page with the RU applier (R2-ENGINE-3855): with no open quest and no offers the page draws the reward
+list three cells per row; gold and experience cells show the word x 250, an ally cell a text, items their picture;
+About opens `treasuremoney`, `treasurexp`, `treasureally`, and `treasureenchant` for the last item cell, else
+`treasureitem`. Button 0 chooses one cell or clears the choice; the page sends the choice (or -1) on close. A chosen
+element is applied and the rest of the list destroyed with the finished quest; -1 keeps both. Medium: the RU page was
+not read; shown number equals paid number; -1 keeps the list on the take path read.
+
+Offer pictures and texts, EN (R2-ENGINE-3856): kind k draws `graphics\interface\inn\quests\%02d.bmp` number k; About
+sends quest.txt `#quest<k>` to the dialog (Medium: that the buffer holds quest.txt). EN quest.txt has no `#quest8`
+header (RU row 45); on a missing section the loader leaves an empty body (R2-ENGINE-343), and what the dialog then shows
+is Unknown. The completion, failure and reward notices and the quest panel line are not read.
+R2-ENGINE-3838, the ledger card before these claims, is not narrowed by these reads.
