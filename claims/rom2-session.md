@@ -5093,7 +5093,7 @@ above and the two transfer helpers do: reading those bodies settles it.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-326 | The class a ROM2 summoned creature belongs to has the Unit programme in vtable L2.02314 slot +8 (L2.01161): owner +0x14 and +0x1a0 are stored, +0x148 is not; no save was read; +0x148 after LOAD is Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2104](../experiments/EXP-2104-rom2-summon-lifetime/RESULTS.md) |
+| R2-SESSION-326 | The class a ROM2 summoned creature belongs to has the Unit programme in vtable L2.02314 slot +8 (L2.01161): owner +0x14 and +0x1a0 are stored, +0x148 is not; no save was read; +0x148 after LOAD is Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2104](../experiments/EXP-2104-rom2-summon-lifetime/RESULTS.md) |
 
 ### R2-SESSION-326
 
@@ -5126,6 +5126,8 @@ factory path settles the value; a run of the original that saves with two summon
 loads, and waits 10 minutes of game time settles the behaviour.
 
 **Format surface.** `formats/rom2-sav/format.md`, First Group member.
+
+**Amended.** R2-ENGINE-4042 reads the EN factory path (EN twins of `L2.04417`, `L2.01295`, `L2.03294`): init stores +0x148 = 0 for every unit built through the constructor; the +0x148 Unknown after LOAD narrows to whether LOAD builds through it and whether anything stores the key afterwards (both Medium/Unknown).
 
 **Evidence.** [EXP-2104](../experiments/EXP-2104-rom2-summon-lifetime/RESULTS.md), question 4.
 

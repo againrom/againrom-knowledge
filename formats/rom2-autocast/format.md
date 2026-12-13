@@ -520,3 +520,8 @@ R2-ENGINE-3112).
   is R2-ENGINE-781's byte compare (Medium). RU `L2.05721`, the pair of the EN `#summon` builder, keeps a Unit by name
   when its word `+0xe` is nonzero, else a Human; RU byte `+0x13c` has the EN value set 0 to 5; 30 E8 rel32 byte matches
   reach the RU fog word-buffer accessor (R2-ENGINE-3838).
+
+## Order 0x18 planner clears (additions)
+
+The two clears of command +9 from 0xff to 0 in the order 0x18 planner (R2-ENGINE-554) lie on the alert path and on the
+path with no waypoint walk; both end in the call to `L2.08868`, whose eax the planner returns (R2-ENGINE-4061).

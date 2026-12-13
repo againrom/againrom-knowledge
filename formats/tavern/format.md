@@ -295,6 +295,13 @@ is not a direct copy of this dword on the fresh-stock path. The complete lifetim
 intervening updates are Medium, with pointer aliases and bulk copies open.
 — TAVERN-035
 
+The writers found are the same two (`TAVERN-035`); aliases and bulk copies were not excluded, and no census of
+`+0x140` writers for creatures was run. The sender packs the mask only when the actor
+has a book at `+0x140` and the call's mask holds bit `0x400000`; a creature, whose book pointer Unit initialization
+zeroes, gets no packed mask and its drawable keeps the constructor zero. Of the 51 call sites of the sender, 25 push
+an immediate holding that bit among the 8 preceding instructions (not matched to the mask argument), 17 only
+immediates without it and 9 no immediate other than 0 (Medium). — UNIT-231
+
 Among 16 inspected EN card states, the two mercenary mages show SPELLCASTER
 and 14 other cards do not. Template masks predict the two positive cards;
 Reniesta's hero branch predicts no flag even though her mask is unread.

@@ -19668,3 +19668,61 @@ read, so whether every store listed runs on both calls is Unknown.
 `L19517` lies in the town window but was not tabulated here.
 
 **Amends.** None. **Extends.** `SAV-914`, `SAV-1437`, `SAV-1360`, `SAV-1438`.
+## A refused Sack cell: no relocation, and LOAD (EXP-0700)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1663 | Read routes ignore R0472's return (High); no read route relocates (Medium); R0938: 1 caller, no dword; LOAD keeps bit-0 Sack (Medium). | High / Medium | ● active | [EXP-0700](../experiments/EXP-0700-rom1-div-fresh3-c/) |
+
+### SAV-1663
+
+Listings: `evidence/n1/listings/w-R0945.txt` (the random scatter `R0945` to `ret 4` at `L21512`),
+`w-R0946.txt` (the `.ini` Items reader to its return), EXP-0553 `evidence/run1/listings/fL21513.txt` (the routine
+holding `L20715`). Census: `evidence/n1/callers.tsv`, `dwordrefs.tsv`, `entries.tsv`; counts
+`evidence/derived/d1-counts.tsv`. Older claims used (`older-claims.tsv`): `ITEM-311`, `SAV-SACKENTRY-590`,
+`SAV-SACKCALLER-593`, `ITEM-295`, `ITEM-SPAWN-013`, `ITEM-SPAWN-026`, `TRIG-DROPALL-024`, `SAV-CELLLOAD-108`,
+`SAV-CELLLOAD-110`, `SAV-CELLLOAD-112`.
+
+- References. In a rel32 sweep of `.text` (554587 instructions), `R0938` is called once (`L20312`, in
+  `R0942`) and `R0942` once (`L20313`, in `R0472`); `R0472` has 6 sites (`L20748`, `L20749`,
+  `L02084`, `L20716`, `L20717`, `L20750`), `R0944` 3 and `R0871` 3. No dword anywhere in the image
+  equals `R0942`, `R0938`, `R0472` or `R0944` (no table slot).
+- The scatter `R0945`. Each pass draws x and y as `R0861(bound) + 0xa` (`L21514..L21515`,
+  `L21516..L21517`), builds the position (`L21518`) and calls `R0472` at `L20716`; the next instruction is
+  `jmp L21519` (`L21520`), which adds 1 to the counter `[ebp-0x14]` (`L21519..L21521`) before `cmp edx, [ebp+8]`
+  and `jge L21522` (`L21523`, `L21524`). The return is not read: a refused Sack uses up one of the `n` sacks and
+  no other cell is drawn for it.
+- The Items reader `R0946`. The position is built from the entry's parameters 1 and 2 as bytes (`R0476` calls
+  at `L21525` and `L21526`, position `L21527`), `R0472` is called at `L20717`, and the code after it
+  (`L21528..`) frees the entry and jumps to the next one (`jmp L21529` at `L21530`) without reading `eax`.
+- `L20715` lies in a routine whose prologue starts at `L21531` after `nop` padding (EXP-0553 listing; the entries
+  census names `R0156`, 0x623 below, as the nearest rel32 target, which is not its entry). It passes the container
+  `[[esi+0x30]+0x7c]` and gold 0 to `R0871` (`L21532..L20715`), which forwards the actor's own `+0x10`
+  (`ITEM-311`), ignores the return and gives the actor a new 0x24-byte container (`L21533..L21161`).
+- With the death route, the item and gold drops and the script drop-all read by `ITEM-311`, every caller of
+  `R0472` except `L02084` (the `.alm` loot walker, `ITEM-SPAWN-026`, not read here) is read: none moves the drop
+  to another cell; a refused Sack is deleted with its container and gold (`ITEM-311`).
+- LOAD. The only path to the Dynamic bit 0 test is `R0472` -> `R0942` -> `R0938` by rel32 call, and no
+  `R0472` site lies in the save loader. After Sacks deserialize, `R1597`/`R1598` write the cell payload slot
+  `+0x10` from the saved archive key through the identity map (`SAV-CELLLOAD-110`), and the Sack list loader makes no
+  post-load dispatch (`SAV-CELLLOAD-112`). So a saved cell record that carries a Sack key on a cell whose dynamic
+  plane has bit 0 set gets its payload slot `+0x10` restored by `R1597`/`R1598` with no bit test
+  (`SAV-CELLLOAD-110`); whether a save holds such a record, and what the Sack list loader does with the node, is not
+  read (Medium).
+
+**Confidence.** High for the references (rel32 and dword sweeps), the two windows and the committed listing; EN and RU
+are one image (`d1-counts.tsv`). Medium for LOAD acceptance: the Sack deserialize body is not read here, a call
+through a computed address is not excluded by a rel32 and dword sweep, and how a Sack comes to stand on a bit-0 cell
+in a save (the plane changing after registration) is not read. Medium for "no relocation" overall: `L02084` is
+counted, not read.
+
+**Unknown.** Settle with the original: LOAD a copy of a save whose Sack record's position is moved onto a Water cell,
+record whether the Sack is drawn and can be picked up, and read the cell record's `+0x10` slot; for the `.alm` route,
+load a map whose authored loot lies on a blocking cell and look for the sack on that cell and its neighbours.
+
+**Builds on.** `ITEM-SPAWN-027` (the random scatter is multiplayer-only at both call sites), `ITEM-SPAWN-013` (the
+`.ini` Items reader reads a section no shipped file holds), `ITEM-315` and `ITEM-316` (observed gold drop toward Water
+put the purse into a Sack on the dropper's own cell; Water cells read dynamic bit 0).
+
+**Amends.** None. **Extends.** `ITEM-311` (the four counted callers: three read here), `ITEM-295`,
+`SAV-SACKCALLER-593`, `SAV-CELLLOAD-110`.

@@ -470,3 +470,8 @@ In EN plane two, which the pick-up ring test reads, bit 0x40 marks a cell whose 
   is R2-ENGINE-781's byte compare (Medium). RU `L2.05721`, the pair of the EN `#summon` builder, keeps a Unit by name
   when its word `+0xe` is nonzero, else a Human; RU byte `+0x13c` has the EN value set 0 to 5; 30 E8 rel32 byte matches
   reach the RU fog word-buffer accessor (R2-ENGINE-3838).
+
+## Pick-up centre cell in EN (additions)
+
+The EN pick-up ring search tests the centre cell with the record test alone and each ring cell with the footprint test
+of R2-ENGINE-3011 as well (R2-ENGINE-4065).

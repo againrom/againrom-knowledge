@@ -314,6 +314,8 @@ empty or found route, are in `MAGIC-569`. The five callees of the approach are r
 casts it, any other returns 0 (`MAGIC-568`). None of the nine callees of the computer cast chain that `AI-862` lists as
 unread counts units on a cell (`AI-1162`, Medium).
 
+A player's book cast zeroes `mover+0x7c` and stores none of the four words the first approach pass writes (`MAGIC-658`, Medium). A Teleport scroll used in melee stops the strike action at the use and leaves phase 7 after relocation (`MAGIC-659`, Medium).
+
 ## AI cast selection
 
 **A creature can reach a cast through two of at least four independent mechanisms, not only the
@@ -572,9 +574,17 @@ approached; a vetoed Teleport landing leaves the caster in place while the
 0x20 update is still sent; an admission refused for mana retries until
 `ord+0x15` exceeds 2 with completion 1 (the retained-order cadence of
 `MAGIC-CADENCE-127`; a manual order is dropped at that exit, `MAGIC-340`), which is set to 1 at the end of recovery
-(`L08584`, `L04544`) and by the cancel routine `R1380` (`L16092`, `L16093`; amending MAGIC-340). Whether
-the target object is freed while the caster holds its pointer after a kill or removal is not read; a repeat at a torn-down
-target is Unknown. Composed, Medium. — MAGIC-541
+(`L08584`, `L04544`) and by the cancel routine `R1380` (`L16092`, `L16093`; amending MAGIC-340). A
+killed or departed target stays allocated while the caster holds its pointer, in the bodies read (Medium; narrowed by
+MAGIC-660); a repeat at an object deleted through the deleting wrapper is Unknown. Composed, Medium. — MAGIC-541
+
+The deleting wrapper `R1388` deletes an actor through its vtable slot `+4` with flag 1: slot `+4` of each of the
+three vtables `L00001`, `L00003`, `L00002` runs a destructor body and, for bit 0 of its argument, the free, which
+reaches `HeapFree` or an unread branch (`L21484`, `L21486`). Its two rel32 sites are the mission-end discard and the
+group conversion; the Group destructor (AI-1111) and the session teardown (SAV-1387) also delete actors and are not
+censused. In the bodies read, the death and departure routines free nothing, so a kind-8 target that dies or leaves the
+map is still an allocated object when the armed cast proceeds at it (Medium), and a deleted target's pointer stays with
+the caster. High (bodies, import) / Medium (composition). — MAGIC-660
 
 The application's Position for a target is a copy of the Position record that the pointer at `target+0x10` designates. When the target's body size n
 (the low byte of `vt+0x1c`) is 2 or more, each axis word becomes cell*256 + fine + (n-1)*128 - 1 modulo

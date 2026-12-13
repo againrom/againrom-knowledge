@@ -100,6 +100,12 @@ cost/static baselines in+00/+01, then refetch and actor store. The creation path
 does not revisit the existing-record trigger branch. Existing record reuse keeps
 its baseline, tail and residue. — SAV-CELLENTRY-582
 
+A unit's occupy that finds no record for a cell creates it through `R1351`, which copies the plane-0 and
+`+0x10000` plane bytes into the new record and ORs bit 5 (0x20) into the `+0x10000` plane byte, a writer the plane's
+writer list in TERR-PASS-073 (amended, partially retracted) does not name; the unit then takes slot `+4`. A 2 by 2 unit enters its cells row-major up
+to the first cell whose slot `+4` is taken; every entered cell carries the unit, and bit 5 is set by `R1351` for a
+cell without a record (Medium). — AI-1298
+
 Sack registration is a separate programme. It reads Position+02 through
 Sack+10, refuses Dynamic bit 0, and rejects every nonzero existing+10 slot.
 Writing an empty existing+10 returns without recompute. Missing-record creation

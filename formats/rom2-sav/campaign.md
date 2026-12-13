@@ -988,3 +988,23 @@ R2-ENGINE-3112).
 - The executor step arm sets +9 = 0 and state 0 only when L2.00491 reports the position idle; the common tail returns at once unless the empty-route flag +0x98 is set, then acts on the order in +0x50; a new order is stored by its setter (Medium), and the step arm runs on until the advance routines store 0x80 in the offset bytes (R2-ENGINE-3713).
 
 - The cast message 0x86 carries the caster id (type 0x8b with its cell in place of the id when the caster has class word 0), the spell ID 2n+8, the target id and the delay, and no power; a computer mage draws among the book slots 1..28 that its mana pays, with flag +0xa clear (uniform at divisor 0x8000, Medium) (R2-ENGINE-3714).
+
+Guard setters, command +0x16 stores, effect children, order 12, death sack and shop leave (EN). The Guard A and
+Guard B setters call `L2.00441` on each member and store programme 1 or 0x12, the centre and the radius bytes; the
+constructors leave a scriptless map unit at programme 0 and post 0; the first later writer is Unknown, and saved
+mission-10 files hold programme 18 and a nonzero post (R2-ENGINE-4100, Medium). Among the byte and word stores over
+command word +0x16 the constructor's 0xffdc is the one command write read; `L2.17490` stays a candidate because it is
+the same word-register store as the RU stamp and its routine is unread; `L2.17509`, `L2.17510`, `L2.17511` and
+`L2.17512` are stores of an unidentified local object and are not excluded; `L2.17505` and `L2.17507` are
+constructors of other objects; `L2.17513` and `L2.17514` change stack bytes; 605 dword rows at +0x14, 414 of them
+stores, are not classified (R2-ENGINE-4101). When the decremented countdown is 0 or below, a loaded transport with a
+null first child hands its second child to the effect list with no null test, and the point apply calls its payload
+and target with no null test (R2-ENGINE-4102, Medium for play; whether a loaded nested reference can be null is
+Unknown, `L2.03455` unread; amends R2-ENGINE-660). Unit +0x50 = 12 has one immediate store, in `L2.02686`, reached
+from the stand-down, the programme-3 setter and the call site `L2.13067`; which route wrote the 12 of the new game's
+hero in a given save is Unknown; Player +0x10 comes from the join (R2-ENGINE-4103). A dying EN hero's sack takes the
+carried items, +0x78 and +0x74 when present, Human slots 1 to 12 and the rolled item when the roll applies, in that
+order, and a sack of 1024 or more items takes no bag (R2-ENGINE-4104; Medium; the RU order carried to EN by masked
+equality). A won mission's transition runs the shop's deal leave `L2.00830`, which removes the hero's deal from the
+shop's list and calls its virtual +4 with 1, without the undo (Medium); what that call does to items is Unknown
+(R2-ENGINE-4105; amends R2-ENGINE-1590 and R2-ENGINE-2339).

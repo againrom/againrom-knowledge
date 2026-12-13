@@ -2991,3 +2991,43 @@ Instrument: dword table dumps of three vtables (pass N25) and the stub body (pas
 **Unknown.** Whether a sound is heard on C. A run of the original that arms Cast with a caster selected and records the audio settles it.
 
 **Amends.** None. It repeats the receivers and stores of `MENU-064` and answers its Unknown on `+0x6c` with `MISSION-087`'s read; it narrows `MENU-065`'s Unknown on `R0335` (no spell word is stored in its own body).
+## Autoheal key and the heal it governs (EXP-0698)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-221 | Ctrl+U sends `Player+0x58` 100, 50 or 0; no direct call to the heal routines in the key handler or the record's arm; a human's mage heals above that floor: itself, else the first damaged ally of the block list, centre first then rings 1..R. | Medium | ● active | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
+
+### MENU-221
+
+Composed from published bodies and the rel32 census `evidence/n1/callers.tsv` (counts
+`evidence/derived/d1-callers.tsv`). Older claims used: `MENU-057`, `SAV-726`, `AI-968`, `AI-964`, `AI-1259`, `AI-1113`,
+`AI-694`, `MENU-073`.
+
+- The key. With the Ctrl latch set, U (`L06257`) steps `[L06258]` by 1 mod 3 and calls `R1192(state)`, which
+  sends a type `0x46` record, subtype 3, with the state (`MENU-057`). Its arm `L07740` stores `Player+0x58` = (2 -
+  state) x 50: state 0 gives 100, 1 gives 50, 2 gives 0, and then runs each member's derive (`SAV-726`). The derive sets
+  the floor word `actor+0xa0` = maximum mana x `Player+0x58` / 100 (`AI-968`). The options radio for `[L06258]` has
+  three items (`MENU-073`).
+- No direct heal. The 29 rel32 sites of the heal routines lie in `L14884..L17534`: 13 of the pending store
+  `R0018`, 8 of the participant arm `R0015` and 8 of the computer arm `R0113`; there is no direct call to the
+  heal routines in the key handler or the record's arm. The escort heal `R0305` is not covered.
+- The patient. At a group pass a human participant's member (`Player+0x28` = 0) runs `R0015` (`AI-1113`). It
+  stores `ord+8` = 0 without a book, with mana 0, with mana not above the floor (signed 16-bit `cmp`, `jle` at
+  `L00056`) or without Heal (`AI-964`, `AI-1259`). Otherwise it heals itself when its health differs from its maximum
+  (`L00061`); else it takes the first candidate of the block around its cell, radius the spell's byte `+9`, centre
+  first then rings 1..R (`AI-694`), with integer quotient `+0x94 / +0x96` = 0 and `+0x98` nonzero (`AI-1113`).
+- The delivery. `R0018` stores pending 8, the patient at `ord+0x28` and the Spell; executor row 8 installs the cast and
+  the admission pays the cost or refuses (`AI-1259`).
+- Per mode. At 100 the floor equals maximum mana, so `R0015` does not heal while mana is at most its maximum. At 50 it
+  heals when mana exceeds half the maximum (integer division). At 0 it heals with any mana above 0. The patient rule is
+  the same in all three.
+
+**Confidence.** Medium for the composed statement. High for the key arm and the store law only (older claims at High or
+High / Medium); the rel32 census is High for its rows. Medium for the composition: indirect calls are outside the census, the derive
+targets beyond the unit and human families are open (`SAV-726`), mana above its maximum is not excluded, and which radio
+label names each state is not read here.
+
+**Unknown.** Settle with the original: a hero mage with Heal and a damaged ally; press Ctrl+U to each state and record
+`Player+0x58`, the mage's `actor+0xa0`, mana, `ord+8` and `ord+0x28` across two group passes.
+
+**Amends.** None. **Extends.** `MENU-057`, `SAV-726`, `AI-1113`, `AI-789`, `AI-969`.

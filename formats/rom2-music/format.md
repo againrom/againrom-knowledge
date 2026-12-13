@@ -469,6 +469,12 @@ list set divides by the count 0 if the player's +0x9c is set. Both clients take 
 fault is Unknown. The RU same-key compare is byte-exact, like EN.
 — R2-ENGINE-916, R2-ENGINE-835
 
+Both town bodies link a C++ exception frame through fs:[0] in the prologue;
+whether a try range covers the bad-ID read is not read, both images import
+SetUnhandledExceptionFilter, and the handler table and the filter are unread,
+so the outcome stays Unknown. The list set has 6 and the start 8 direct call
+sites per root (byte scan of `E8`/`E9` and dwords). — R2-ENGINE-4047
+
 The 0x451 stop needs the EN readiness helper to see a zero dword 8 bytes
 before the pointer at application+0x3d4. Each client has seven decoded
 `push 0x451` sites and one undecoded hit; the RU helper is unread and the

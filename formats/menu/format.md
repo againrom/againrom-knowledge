@@ -352,6 +352,8 @@ speed keys without Ctrl, in a campaign session on the map screen, step the speed
 one within 0..8 and post slot 108 plus the clamped index through the post that drops a
 duplicate of the newest line; the Ctrl variants post nothing (`MENU-058`).
 
+Autoheal's states 0, 1 and 2 send `Player+0x58` = 100, 50 and 0, the percentage of maximum mana a human participant's mage must exceed before its group-pass heal arm casts Heal. There is no direct call to the heal routines in the key handler or the record's arm; the patient is the mage itself when damaged, else the first damaged ally of the block list, centre first, then rings 1..R. At 100 the arm does not heal while mana is at most its maximum. The escort heal `R0305` is not covered (`MENU-221`, Medium).
+
 All of these lines are grey and live 2000 ms on the message line of `MISSION-MSGLINE-056`:
 each is appended below the existing lines, the oldest is removed past the capacity of that
 list, and the toggle posts never drop a duplicate. A toggle needs the map screen word equal

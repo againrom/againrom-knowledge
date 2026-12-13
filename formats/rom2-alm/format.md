@@ -502,6 +502,12 @@ name holding "NPC" (Medium: the substring helper is unread) also empties
 the bag at death; with +0x1a0 clear such a
 unit still rolls gold and an item. — R2-ENGINE-535, R2-ENGINE-537, R2-ENGINE-943
 
+The EN owner lookup the map build calls with `Self` returns the first owner in
+list order whose name string (+0x18, the type-5 record +0x14) equals the key
+through `L2.04058` (read as an exact strcmp, Medium), else 0. In a host game the map build leaves Session +0x74 at 0 for a
+map dword 0x84 of 1 and at 1 for 2, so only the second runs the Self loop
+(Medium composition). — R2-ENGINE-4044
+
 The repeated-victim array at Unit +0x1a8 has a 20-byte header in RU:
 buffer +4, size +8, capacity +0xc and growth +0x10. Its getter returns
 buffer+4*i. Capacity is dynamic; five entries is the award's policy, not
@@ -1025,6 +1031,11 @@ image the resolver has two direct callers: the blow HP application and Blizzard'
 blow or by Blizzard's object with a value not below its `+0x42` stops its casters; a script kill and the other spells'
 hits are not shown to remove them (other paths not shown). — R2-ENGINE-1010, R2-ENGINE-1563
 
+In EN the resolver `L2.07738` has two direct call sites (`L2.17277`, `L2.17278`; byte scan of `E8`/`E9` and dwords),
+so, as far as the direct-call scan sees, only those routes and the drain `L2.01867` (two sites) stop the casters
+(Medium for "only"); whether a script kill or a Fire Ball stops the casters, and the hits per turn,
+are Unknown. — R2-ENGINE-4043
+
 The objects are in the document's caster list and are saved and loaded with it; LOAD calls the list reader, whose bodies are unread (Medium that it rebuilds the list from the file).
 — R2-ENGINE-1011
 
@@ -1503,3 +1514,11 @@ R2-ENGINE-3112).
   is R2-ENGINE-781's byte compare (Medium). RU `L2.05721`, the pair of the EN `#summon` builder, keeps a Unit by name
   when its word `+0xe` is nonzero, else a Human; RU byte `+0x13c` has the EN value set 0 to 5; 30 E8 rel32 byte matches
   reach the RU fog word-buffer accessor (R2-ENGINE-3838).
+
+Divergence reads, fresh pass 3 (EN unless named). An Outpost respawn runs its +0xb8 action once, after the member
+loop; the executor dispatches the action's operation over 39 cells (R2-ENGINE-4084).
+
+## Pick-up centre cell in EN (additions)
+
+The EN pick-up ring search tests the centre cell with the record test alone and each ring cell with the footprint test
+of R2-ENGINE-3011 as well (R2-ENGINE-4065, amending R2-ENGINE-3011 and R2-ENGINE-2508).

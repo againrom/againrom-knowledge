@@ -25,6 +25,13 @@ and recomputes. — SAV-SACKENTRY-590
 
 Loot has one cell. Death and the script drop-all use the dropper's own cell; an item or gold drop uses the clicked cell when both axis differences are at most 2, else the dropper's cell. A sack there absorbs the loot. Otherwise a new Sack is registered there, and a cell whose dynamic plane has bit 0 (blocking terrain, the border, a building or object cell) refuses it (Medium: the meaning of dynamic bit 0 and the Sack deletion through `vt+4`): the Sack is deleted with its container, the gold is not stored, and no other cell is searched in the routes read (death `R0871`, item drop, gold drop, script drop-all) and in `R0472`, `R0944`, `R0938`; the callers `L20715`, `L02084`, `L20716`, `L20717` are counted, not read. The drop command itself is not refused. — ITEM-311, ITEM-DROP-008
 
+The random treasure scatter, the mission `.ini` Items reader and the script drop-all routine at `L21531` also
+ignore the Sack maker's return (High for the three returns; the scatter runs in multiplayer only), so no read route
+draws another cell for a refused Sack; the `.alm` loot walker is counted, not read (Medium). The registration with its
+Dynamic bit 0 test has one caller chain, none in the save loader; a saved cell record that carries a Sack key on such a
+cell gets its payload slot restored from the saved key with no bit test, and what the Sack list loader does with the
+node is not read (Medium). — SAV-1663
+
 In runs of the EN original two gold drags from the pack, with the pointer placed on a Water cell (two cells away in L1,
 one in L2, read from captures; the cell the client sent was not read), put the whole purse into a Sack on the
 dropper's own cell; the registration succeeded and the refusal arm did not run (High / Medium). They did not hold

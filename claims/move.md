@@ -1544,10 +1544,10 @@ See [EXP-0568](../experiments/EXP-0568-map-load-bounds/).
 | MOVE-126 | The listed crossing routine increments elapsed, adds signed fine-position strides, applies the direction-1/5 tie adjustment and recentres at duration. | High | ✔ promoted | [EXP-0526](../experiments/EXP-0526-motion-executor/) |
 | MOVE-127 | Successful crossing boundaries move actor slots to the new footprint and retain a source-plane reservation until centred cleanup; release and entry failures are partial. | High / Medium | ✔ promoted | [EXP-0526](../experiments/EXP-0526-motion-executor/) |
 | MOVE-128 | A centred crossing arrival clears duration, elapsed, magnitude, source claim and dynamic route while retaining next cell, source cell, direction and strides locally. | High | ✔ promoted | [EXP-0526](../experiments/EXP-0526-motion-executor/) |
-| MOVE-129 | After centred arrival, cell payload kind 0x1a can relocate to its stored destination and reset the order; notification and callback effects remain unresolved. | High / Medium | ✔ promoted | [EXP-0526](../experiments/EXP-0526-motion-executor/) |
+| MOVE-129 | After centred arrival, cell payload kind 0x1a can relocate to its stored destination and reset the order; notification and callback effects remain unresolved. | High / Medium | ✔ promoted (amended) | [EXP-0526](../experiments/EXP-0526-motion-executor/) |
 | MOVE-130 | The ordinary walk continues an off-centre crossing before search and conditionally waits or searches at a blocked next cell using byte refresh counters. | High / Medium | ✔ promoted | [EXP-0526](../experiments/EXP-0526-motion-executor/) |
 | MOVE-131 | The listed pursuit path finishes an off-centre crossing and uses target identity, route count and wrapping refresh counters for centred search admission. | High / Medium | ✔ promoted | [EXP-0526](../experiments/EXP-0526-motion-executor/) |
-| MOVE-132 | The blocked-verdict body distinguishes centred and moving occupants and reads the requesting actor's target/step fields; its fallback lookup is only partly read. | High / Medium | ✔ promoted | [EXP-0526](../experiments/EXP-0526-motion-executor/) |
+| MOVE-132 | The blocked-verdict body distinguishes centred and moving occupants and reads the requesting actor's target/step fields; its fallback lookup is only partly read. | High / Medium | ✔ promoted (amended) | [EXP-0526](../experiments/EXP-0526-motion-executor/) |
 | MOVE-133 | The reached dying branch bypasses the motion executor, preserves its direct motion fields and delays teardown until a later nonpositive-countdown invocation. | High / Medium | ✔ promoted | [EXP-0526](../experiments/EXP-0526-motion-executor/) |
 | MOVE-134 | Death teardown recentres Position on its stored cell; motion removal clears claims only through a successful-release and differing-source-claim guard. | High / Medium / Unknown | ✔ promoted (amended, partially retracted) | [EXP-0526](../experiments/EXP-0526-motion-executor/) |
 
@@ -1666,6 +1666,9 @@ callbacks and `R0059` are untraced. No shipped-map occurrence is asserted.
 
 **Unknown.** Trigger meaning, destination entry failure and notification effects.
 
+**Amended.** `MOVE-304` reads `R0059` on the zero-recipient path of this call: it walks the player list
+(`SAV-1390`) and returns 0; the callees on the recipient path stay unread. Grades are unchanged.
+
 ### MOVE-130
 
 `R0178` finishes an off-centre crossing and returns before route admission.
@@ -1731,6 +1734,9 @@ contract are reused from prior research, not freshly enumerated.
 
 **Unknown.** Every list admitted by the unread fallback tail and runtime retry
 cadence. Reading the rest of `R0020` would settle that static frontier.
+
+**Amended.** `MOVE-305`: `AI-336` and `AI-571` read `R0020` whole; the list admitted for `(world, C, 1)` is the
+bit-5 cells with a record of the 3x3 block at C, centre first. The retry cadence stays Medium there. Grades are unchanged.
 
 ### MOVE-133
 
@@ -2874,3 +2880,92 @@ route ends at on the next two near searches.
 
 **Amends.** `AI-1112`: its Unknown "the near search aimed at `mover+0x76` = 0" is answered statically above (an
 Amended line there). **Extends.** `AI-373`, `AI-394`, `MOVE-ALT-018`, `MOVE-208`.
+## Spell-26 relocation return and the blocked-cell verdict's inputs (EXP-0701)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-304 | `R0059` (R0059) called as (actor, 0, -1) after the kind-0x1a relocation walks the player list, recursing per accepted player, and returns 0; its own stores reach only its frame and the record `L00126`. | High / Medium | ● active | [EXP-0701](../experiments/EXP-0701-rom1-div-fresh3-d/) |
+| MOVE-305 | `R0402` waits only for an A of footprint side 1, Player word `+0x28` 0 and `Mover+0x80` not C, before a B with pending 1 or 4; its fallback list is the 3x3 block's bit-5 cells with a record; a refused walk waits for the Move reissue. | Medium | ● active | [EXP-0701](../experiments/EXP-0701-rom1-div-fresh3-d/) |
+
+### MOVE-304
+
+Listings `experiments/EXP-0701-rom1-div-fresh3-d/evidence/n1/listings/w-R0059-0.txt` to `w-R0059-2.txt` (the chain
+`R0059..L20573`), `evidence/n1/rets.tsv`, `evidence/n3/listings/w-R2131-0.txt`; counts in
+`evidence/derived/d1-counts.tsv`. Root: EN `rom.exe`, SHA-256
+`942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` (`evidence/n1/input.json`); the RU `rom.exe` is
+the same image (`rom_exe_ru_equals_en` 1), so EN/RU agreement is not a second witness. Older claims used
+(`older-claims.tsv`): `MOVE-129`; `SAV-1390` (an older read of the same zero-recipient walk of `[L00380]` and the
+recursion per accepted player, `L17295..L17296`); `VIDEO-104`, `FAME-023` and `HERO-215`, which name the same
+routine in other uses (`VIDEO-104` counts 51 call sites and does not exclude computed callers).
+
+- Argument vector. The arguments (actor, 0, -1) are `MOVE-129`'s read of the caller `R0039`; the caller is not in
+  this experiment's committed listings.
+- Target zero. `cmp dword ptr [ebp + 0xc], 0` at `L21499` and `jne L16252` at `L21500`: with a zero second
+  argument the routine takes the list walk and never reaches the code at `L16252` that stages the record `L00126`.
+- The walk. It loads the list head through `R2075` on `[L00380]` (`L17295..L21501`) and stops when the node
+  word is zero (`cmp dword ptr [ebp - 8], 0` at `L21502`, `je L21503` at `L21504`). A node passes when
+  `L09285(node)` is nonzero (`L03229`, `jne L21505` at `L03230`) or the node equals `[arg1 + 0x14]`
+  (`cmp ecx, dword ptr [eax + 0x14]` at `L03840`, `jne L21506` at `L03232`); a passing node gets the recursive
+  call `R0059(arg1, node, arg3)` at `L03228`. The next node comes from `R2216` (`L21507`, stored at
+  `L21508`).
+- Return. The exit `jmp L21509` at `L21503` reaches `mov esp, ebp`, `pop ebp`, `ret 0xc` (`L21509..L21510`),
+  the only return in `R0059..L20573` (`n1_rets_R0059_L20573` 1). No instruction between the zero test and
+  the return writes eax, so eax holds the zero node word that ended the walk: the call returns 0.
+- Stores. In the three windows every store through a general register goes through `[ebp - 4]`, which holds
+  `L00126` from `L16252`; the target-zero path writes only its frame (`[ebp - 8]`, `[ebp - 0x20]`). The mover
+  pointer is loaded three times, on the target path: at `L21456` it is passed to `R2131`, which reads one byte and
+  returns (`R2131..L21511`); at `L21457` and `L21458` the byte and word at mover `+6` are read.
+- Relocation outcome, composed with `MOVE-129`. The caller `R0039` does not test this return (`MOVE-129`), so the
+  kind-0x1a relocation's result does not depend on it: after a centred arrival on a cell whose payload kind at `+0x2c`
+  is 0x1a, and when both `R0048` checks pass, the unit's Position is the destination cell from bytes `+0x30`/`+0x31`
+  with both fractions 0x80, then `R0050`, the reset `R0044` and this call run (`MOVE-129`).
+
+**Confidence.** High for the target-zero path, the single return and its value 0, and for the stores of the routine's
+own instructions. Medium that the call leaves the actor unchanged: the recursive target-path calls reach callees not
+read here (`R0217`, `R0669`, `R0670`, `R0627`, `R0623`, `R0881`, `R2231`, `L03694`,
+`R0676`, `L08644` and others). Medium for the end cell, at `MOVE-129`'s grade for the player-visible relocation.
+
+**Unknown.** Whether `Cross.ALM` holds a cell of payload kind 0x1a and its destination bytes: no map data is read here.
+Settle with the original: EN `rom.exe`, load `Cross.ALM`, walk a unit onto such a cell and log Position, the cell word
+and `ord+0x08` before and after the centred arrival; or decode the cell payloads of `Cross.ALM` statically.
+
+**Amends.** `MOVE-129`: its untraced `R0059` is read on the zero-recipient path of the call; it walks the player
+list (`SAV-1390`) and returns 0 (an Amended line there). **Extends.** `SAV-1390`.
+
+### MOVE-305
+
+Composed from published bodies; no new window. Older claims used: `MOVE-132` (the verdict body), `AI-336` and
+`AI-571` (`R0020` read whole), `MOVE-130` (the walk's wait branch), `AI-911`, `AI-529` and `AI-645` (the setters of
+pending 1 and 4), `AI-383`, `AI-1113` and `AI-633` (the Player word `+0x28`), `AI-1221`, `AI-1092`, `AI-1114` (the
+reissue and its cadence).
+
+- The participant word. `R0402(A, C)` returns 0 unless A's virtual footprint side is 1, A's Player word `+0x28` is
+  0 and A's `Mover+0x80` differs from C (`MOVE-132`). The word is 0 for a participant made by the factory and for a
+  map-authored Player holding 0 (`AI-633`, Medium per origin); the page reading 'human' rests on `AI-1113` and
+  `AI-633` at Medium. So only a unit whose Player word `+0x28` is 0 (a participant made by the factory or a
+  map-authored 0, `AI-633` Medium) can wait; for a unit of a Player with the word set the verdict is 0 and the walk
+  takes the near search (`MOVE-130`). The meaning is taken from those cards, not re-read.
+- Pending codes. For a centred direct ground occupant B the verdict is 2 only when B's pending order is 1 or 4 and A's queued cell `ord+0x0a` differs from C (`MOVE-132`). Pending 1 is a walk to the cell in `ord+0x0a` (the
+  state 2 arm, `AI-645`; the patrol arm, `AI-530`); pending 4 is the approach to a target beyond `ord+0x70`, stored by
+  `R0138` and `R0139` with the target in `ord+0x18` (`AI-911`, `AI-529`). A centred B about to walk blocks; a
+  centred B with any other pending order does not.
+- The fallback list. With no direct occupant, `R0020(world, C, 1)` clears the list at manager `+0x5400c`, tests the
+  centre C, then the eight cells of ring 1 in the order `(+1,-1)`, `(-1,-1)`, `(+1,0)`, `(-1,0)`, `(0,+1)`, `(0,-1)`,
+  `(+1,+1)`, `(-1,+1)`; a cell enters when `R0034` finds bit 5 (`0x20`) of the static plane byte, through
+  `R0035` and the append `R0032` (`AI-336`, `AI-571`, both read whole), so the list is the bit-5 cells with a
+  record. The verdict is 2 when a listed actor is
+  off centre with source cell Mover `+0x70` equal to C (`MOVE-132`): an actor still leaving C blocks it.
+- Retry. A nonzero verdict takes the wait branch: unequal facing turns and stores pending 0x0a, equal facing stores
+  pending 0 (`MOVE-130`). The read bodies retry nothing themselves; the Move is reissued by the AI call of the
+  command state (`AI-1221`): the group pass runs once per 16 counter values (`AI-1092`); the actor's AI call is at its
+  slot in that pass (`AI-1114`); both Medium. No abandonment count is read (`MOVE-130`).
+
+**Confidence.** Medium: a composition of High / Medium cards. The bit-5 meaning rests on `R0034`, not read whole
+(`AI-336`); the Player word's meaning is taken from other cards; the reissue cadence is `AI-1092`'s Medium.
+
+**Unknown.** The number of reissues before a waiting Move is given up, if any. Settle with the original: EN `rom.exe`,
+map 1, a computer-owned unit and a human-owned unit each ordered onto a cell a centred unit with pending 1 is about to
+leave; log `ord+0x08`, `ord+0x0a`, the facing byte and the cell per tick for 64 ticks.
+
+**Amends.** `MOVE-132`: its Unknown "every list admitted by the unread fallback tail" is answered by `AI-336` and
+`AI-571`, which read `R0020` whole (an Amended line there). **Extends.** `MOVE-130`.

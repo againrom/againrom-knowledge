@@ -1177,3 +1177,106 @@ Wall of Earth sets; direct readers are not in that scan. A Wall of Earth cell re
 tests, and no 0x40 or 0x80 test changes (R2-ENGINE-3994; Medium for the callers' roles and for what they do with a
 refusal). Each of 18 areas stayed registered 5.6 to 5.9 s (R2-ENGINE-3995). These runs amend R2-ENGINE-3954 and
 R2-ENGINE-3955.
+
+Divergence reads, fresh pass 3 (EN unless named). Order 0xb at its post with an empty picker list (5 cells, Medium)
+runs the idle planner, which takes the nearest unit within range from two lists and otherwise calls the idle wrapper:
+a mage with owner +0x2c nonzero prepares Heal (prepared 8, target, spell 0x18) on itself when below full health, else
+the first wounded member of the area list in list order, and a mage with owner +0x2c zero runs the support choice
+(R2-ENGINE-4080). The locators L2.01733 and L2.02842 read as EN addresses are an instruction interior and int3
+padding; the published claims cite them as RU routines (R2-ENGINE-4081, Medium). 21 setters in the 23 windows read
+store unit +0x50 through their argument, with orders 1, 2, 3, 4, 8, 0xa..0xf, 0x11 and 0x16..0x1b, 4 of them on one
+branch; the table matches bases eax..edx only; the stop chain and the reset store command +0x50 (R2-ENGINE-4082). A
+save holding order 0x17 under programme 0x13 resumes that route after LOAD by the bodies read (R2-ENGINE-4083,
+Medium). An Outpost respawn runs its +0xb8 action once, after the member loop; the executor dispatches the action's
+operation over 39 cells (R2-ENGINE-4084). Equip with parameter 5 of 10 or more copies word +0xa8 into +0xe6 and
+clears +0xb6, and 11 and 12 also add to the elemental slot; +0xe6 has four writes, in the Effect apply, the equip and
+the removal (R2-ENGINE-4085). Outpost and Inn slot 2 reaches Building Serialize only: their own words are not written
+by these serializer bodies; the Outpost half repeats R2-SESSION-635 (R2-ENGINE-4086). Base word +0x18 holds player
+bits, tested and set by three base methods and zeroed at LOAD (R2-ENGINE-4087). No access to the relation matrix
+compares with 0x45, 0x46 or 70 within 8 instructions of each site (callers' bounds unread); a row index of 70 reaches
+Session +0xbbe8 (R2-ENGINE-4088). A unit saved in recovery resumes its count after LOAD and ends it at the r-th actor
+step (R2-ENGINE-4089, Medium). A lured group member walks back to the post its last order 0xb setter stored, if no
+other write to command word +0 replaces it (R2-ENGINE-4090, Medium). Human 'Igles' of `game0057.sav` takes Humans
+element 5 for +0x3c after LOAD (R2-ENGINE-4091, Medium).
+
+## EN reads: Summon, placement, the caster key, building casters, the owner named Self, bit 8 and duration words
+
+- The EN Summon arm names its creature `Squirrel`, `Turtle` or `Foot_Animated` by a 1..3 draw and appends `.` and
+  the level digit for levels 2 to 4; init matches the Units row by that name, so the row is chosen by name.
+  — R2-ENGINE-4040, narrowing R2-ENGINE-2790
+- The EN placement search tests each cell for a row of 12 or more while Session +0x74 is set, then for a free
+  footprint on plane flag 0 and then flag 1. — R2-ENGINE-4041
+- Every unit built through the EN constructor `L2.03160` gets caster key +0x148 = 0 from init (High); that a
+  LOAD-rebuilt summon is uncounted holds only if LOAD uses the factory and no later store sets the key (Medium).
+  — R2-ENGINE-4042, narrowing R2-ENGINE-1256
+- The EN resolver that removes a building's casters has two direct callers (byte scan of `E8`/`E9` and dwords), the structure strike and Blizzard's
+  damage object; script kills, Fire Ball and hits per turn stay Unknown. — R2-ENGINE-4043
+- The EN owner lookup returns the first owner whose name string equals the key through `L2.04058` (read as an
+  exact strcmp, Medium), else 0. — R2-ENGINE-4044
+- The setter sets bit 8 on a unit it is called on (five direct call sites); the clearers read are the three
+  re-entry routines; that no other store clears the bit is Medium (R2-ENGINE-3836).
+  — R2-ENGINE-4045
+- The EN fill rules keep the low 16 bits of the 1.025-law duration, so a stored duration above 65535 wraps
+  (Shield from P 216 with R2-ENGINE-032's RU duration value 20; the EN slot value was not read; P 216 is above
+  the P 170 ceiling of the normal domain, R2-ENGINE-020); the consumer, and so a later clamp, stays unread.
+  — R2-ENGINE-4046
+
+## Cast router arms, killer fields, kill-list helpers and the support candidate list (additions)
+
+- The EN and RU cast routers are equal arm by arm in the call/push/compare/add/return skeleton of the windows read; the
+  RU arms of ids 2, 3, 6 and 7 add one call that passes the router's second argument to a list at `+0xa68`, which the EN
+  arm bodies do not make (the EN builder they call clears and tests `+0xa68` itself); the arm of id 0x17 stores nothing
+  in either root (R2-ENGINE-4020). The two largest non-equal blocks of R2-ENGINE-2177 are the bodies of the RU id-2 arm
+  and the EN id-3 arm, and the router difference of R2-ENGINE-1944 is, in the call/push/compare/add/return skeleton,
+  these RU-only calls.
+- EN command `+0xac` has one store through a command-block load, the relation helper's count; unit `+0x54` = 0x10 is
+  stored by the two immediate stores and the unit copy; two increments of an unidentified record and values computed
+  more than 8 instructions before are not excluded (Medium) (R2-ENGINE-4021; amends R2-ENGINE-1943).
+- EN unit `+0x40` and `+0x48` are written by zeroing, copy, LOAD, the resolver, the carrier, the area pass, Drain Life
+  and the kill pass; a Drain Life hit that takes health stores the caster and the spell ID (R2-ENGINE-4022).
+- EN slot `+0x68`: a non-mage killer with a nonzero spell ID leaves before the award and the kill-list update, which
+  narrows R2-ENGINE-1157; no bound test on the row index; the row's content past the table is Unknown (R2-ENGINE-4023).
+- The EN kill-list helpers start the list empty, free it, resize on a store past the count and move the tail on
+  removal; the unit SAV transfer bodies read hold no explicit `+0x1a8` transfer (Medium) (R2-ENGINE-4024; amends
+  R2-ENGINE-1172 and R2-ENGINE-3531).
+- On a missed or absorbed EN unit strike, in the windows read, the resolver still sets the victim's killer field when
+  the attacker has a row and an owner; no victim `+0x44` store in them (callees unread: Medium) (R2-ENGINE-4025).
+- The EN support candidate passes test one cell per unit, its anchor, so a 2x2 unit enters the grid pass once; when
+  `+0xa68` is empty the builder refills `+0xa64` from `+0xa88` with no cell test (R2-ENGINE-4026).
+
+Guard setters, command +0x16 stores, effect children, order 12, death sack and shop leave (EN). The Guard A and
+Guard B setters call `L2.00441` on each member and store programme 1 or 0x12, the centre and the radius bytes; the
+constructors leave a scriptless map unit at programme 0 and post 0; the first later writer is Unknown, and saved
+mission-10 files hold programme 18 and a nonzero post (R2-ENGINE-4100, Medium). Among the byte and word stores over
+command word +0x16 the constructor's 0xffdc is the one command write read; `L2.17490` stays a candidate because it is
+the same word-register store as the RU stamp and its routine is unread; `L2.17509`, `L2.17510`, `L2.17511` and
+`L2.17512` are stores of an unidentified local object and are not excluded; `L2.17505` and `L2.17507` are
+constructors of other objects; `L2.17513` and `L2.17514` change stack bytes; 605 dword rows at +0x14, 414 of them
+stores, are not classified (R2-ENGINE-4101). When the decremented countdown is 0 or below, a loaded transport with a
+null first child hands its second child to the effect list with no null test, and the point apply calls its payload
+and target with no null test (R2-ENGINE-4102, Medium for play; whether a loaded nested reference can be null is
+Unknown, `L2.03455` unread; amends R2-ENGINE-660). Unit +0x50 = 12 has one immediate store, in `L2.02686`, reached
+from the stand-down, the programme-3 setter and the call site `L2.13067`; which route wrote the 12 of the new game's
+hero in a given save is Unknown; Player +0x10 comes from the join (R2-ENGINE-4103). A dying EN hero's sack takes the
+carried items, +0x78 and +0x74 when present, Human slots 1 to 12 and the rolled item when the roll applies, in that
+order, and a sack of 1024 or more items takes no bag (R2-ENGINE-4104; Medium; the RU order carried to EN by masked
+equality). A won mission's transition runs the shop's deal leave `L2.00830`, which removes the hero's deal from the
+shop's list and calls its virtual +4 with 1, without the undo (Medium); what that call does to items is Unknown
+(R2-ENGINE-4105; amends R2-ENGINE-1590 and R2-ENGINE-2339).
+
+## Order 0x18 and 0x19 writers, the evacuation planner's return, selector callers, executor relocation and the pick-up cell (additions)
+
+In EN a write census of displacements 0x4d..0x50 finds two immediate stores of 0x18 or 0x19 at unit +0x50, the
+setters `L2.08871` and `L2.08872`, and neither setter has a rel32 or dword reference in EN or RU; 42 register stores
+are not classified, so that no unit receives these orders in play is Medium (R2-ENGINE-4060, amending R2-ENGINE-1926).
+The order 0x18 planner (EN `L2.08843`, RU `L2.02864`, equal after masking) clears command +9 from 0xff to 0 on the
+alert path and when no waypoint walk is taken; both clears end in the call to `L2.08868`, whose eax the planner
+returns, and the walk path returns 1 without a walk or a clear when +9 is 0xff (R2-ENGINE-4061, amending
+R2-ENGINE-554). The footprint refresh `L2.03569` stores movement word +0x80 by mode (0 the key, 1 the own cell, 2
+zero); the reset reaches it through a wrapper with mode 1, so action 6 selectors 1 and 18 leave each reset member's
++0x80 at its own cell and the routine's own stores include no member byte (callees unread) (R2-ENGINE-4062, amending R2-ENGINE-2191). Selector 1 has three
+direct callers and selector 18 four; only the record dispatch passes a radius from a byte, the message, spell, respawn
+and build callers pass 0 (R2-ENGINE-4063). With +9 = 0 the EN executor moves a centred unit to cell +0xb0, clears
++0xb0, then runs the prepared dispatch (R2-ENGINE-4064). The EN pick-up ring search tests the centre cell with the
+record test alone (map flag 0x20, keyed record dword +0x10 nonzero) and the ring cells with the footprint test too
+(R2-ENGINE-4065, amending R2-ENGINE-3011 and R2-ENGINE-2508).

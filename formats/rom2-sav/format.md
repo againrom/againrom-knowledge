@@ -521,6 +521,18 @@ world pass counts (R2-ENGINE-776, R2-ENGINE-1255; a probabilistic cull, not an
 established admission cap). Which units a mission save writes, and what
 +0x148 holds after LOAD, are Unknown. — R2-SESSION-326
 
+In EN the Summon arm names the creature `Squirrel`, `Turtle` or `Foot_Animated`
+by a 1..3 draw, appends `.` and the level digit for levels 2 to 4 (level =
+caster word +0xb2 / 25 + 1, clamped to 1..4), lets init match that name to a
+Units row, places it within radius 6 and stores key +0x148 = caster dword +4.
+— R2-ENGINE-4040. The EN placement tests each cell for a row of 12 or more
+(only while Session +0x74 is set) and then for a free footprint on both planes.
+— R2-ENGINE-4041. Every unit built through the EN constructor `L2.03160`,
+which the factory `L2.17276` calls, gets +0x148 = 0 from init: the key is 0
+after construction by this factory (High); that a LOAD-rebuilt summon is
+uncounted holds only if LOAD uses it and no later store sets the key (Medium).
+— R2-ENGINE-4042
+
 A unit that spell row 22 builds from a corpse with the constructor has the
 same class and programme. Once the unit is placed, owner +0x14 is the
 caster's, +0x1a0 is 1 and +0x148 is 0. The packed u16 +0x14c holds the
@@ -2615,3 +2627,35 @@ painter compares no row (R2-ENGINE-3932). The EN builders `L2.16933`, `L2.16934`
 with the listed commands; child 0xa of view `L2.08707` is disabled while its +0x68 is 0, and which screens and buttons
 the owner's names denote is Unknown (R2-ENGINE-3934). These claims amend R2-ENGINE-246, R2-ENGINE-1304,
 R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845, R2-ENGINE-1852 and R2-ENGINE-2759.
+
+Divergence reads, fresh pass 3 (EN unless named). A save holding order 0x17 under programme 0x13 resumes that route
+after LOAD by the bodies read (R2-ENGINE-4083, Medium). Outpost and Inn slot 2 reaches Building Serialize only: their
+own words are not written by these serializer bodies; the Outpost half repeats R2-SESSION-635 (R2-ENGINE-4086). Base
+word +0x18 holds player bits, tested and set by three base methods and zeroed at LOAD (R2-ENGINE-4087). A unit saved
+in recovery resumes its count after LOAD and ends it at the r-th actor step (R2-ENGINE-4089, Medium). Human 'Igles' of
+`game0057.sav` takes Humans element 5 for +0x3c after LOAD (R2-ENGINE-4091, Medium).
+
+Guard setters, command +0x16 stores, effect children, order 12, death sack and shop leave (EN). The Guard A and
+Guard B setters call `L2.00441` on each member and store programme 1 or 0x12, the centre and the radius bytes; the
+constructors leave a scriptless map unit at programme 0 and post 0; the first later writer is Unknown, and saved
+mission-10 files hold programme 18 and a nonzero post (R2-ENGINE-4100, Medium). Among the byte and word stores over
+command word +0x16 the constructor's 0xffdc is the one command write read; `L2.17490` stays a candidate because it is
+the same word-register store as the RU stamp and its routine is unread; `L2.17509`, `L2.17510`, `L2.17511` and
+`L2.17512` are stores of an unidentified local object and are not excluded; `L2.17505` and `L2.17507` are
+constructors of other objects; `L2.17513` and `L2.17514` change stack bytes; 605 dword rows at +0x14, 414 of them
+stores, are not classified (R2-ENGINE-4101). When the decremented countdown is 0 or below, a loaded transport with a
+null first child hands its second child to the effect list with no null test, and the point apply calls its payload
+and target with no null test (R2-ENGINE-4102, Medium for play; whether a loaded nested reference can be null is
+Unknown, `L2.03455` unread; amends R2-ENGINE-660). Unit +0x50 = 12 has one immediate store, in `L2.02686`, reached
+from the stand-down, the programme-3 setter and the call site `L2.13067`; which route wrote the 12 of the new game's
+hero in a given save is Unknown; Player +0x10 comes from the join (R2-ENGINE-4103). A dying EN hero's sack takes the
+carried items, +0x78 and +0x74 when present, Human slots 1 to 12 and the rolled item when the roll applies, in that
+order, and a sack of 1024 or more items takes no bag (R2-ENGINE-4104; Medium; the RU order carried to EN by masked
+equality). A won mission's transition runs the shop's deal leave `L2.00830`, which removes the hero's deal from the
+shop's list and calls its virtual +4 with 1, without the undo (Medium); what that call does to items is Unknown
+(R2-ENGINE-4105; amends R2-ENGINE-1590 and R2-ENGINE-2339).
+
+## Pick-up centre cell in EN (additions)
+
+The EN pick-up ring search tests the centre cell with the record test alone and each ring cell with the footprint test
+of R2-ENGINE-3011 as well (R2-ENGINE-4065).

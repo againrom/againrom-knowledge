@@ -98,6 +98,14 @@ items, and a load restores the saved block (`ITEM-255`).
 
 Taking off an armour or shield with keys 44..48 leaves its element in the modifier triple, and a weapon of class below 10 taken up replaces the triple with its own bytes; the derive folds the current triple and re-walks no item (Medium, `ITEM-310`).
 
+Weapon removal subtracts the weapon's to-hit word `+0x52` from `+0xe6` for every class, but equip adds it only for
+classes below 10; classes 10 and up assign `+0xe6` the actor's `+0xa8` word, so after removal `+0xe6` holds that word
+minus `+0x52` and its value before equip is lost. The damage pair `+0xf4`/`+0xf5` is added and subtracted only for
+classes below 10 and returns to its value before equip when the class and the weapon bytes `+0x60`/`+0x61` read the
+same at equip and removal; removal of such a weapon zeroes the element triple. No other direct store was found in the
+instructions read outside the effect arms, which add plus and minus the same amount; 44 dword stores below `L17286`
+are classed by address only (High for the arms, Medium for the writer census, `UNIT-230`).
+
 No instruction in an arm body stores into or points at the modifier damage-kind bytes
 `+0x10e..+0x113`; each arm tail calls `vt+0x50`, which recomputes the live bytes `+0xce..+0xd3`
 from the modifier. That no effect apply or remove changes the modifier bytes, callees included,

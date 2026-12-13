@@ -1013,3 +1013,182 @@ stage 5.
 **Confidence.** Medium. The census is by displacement and by `ADD reg,0xfe`; a store through a pointer that does not encode these offsets (a block copy from another record) is not excluded, and the item routines were enumerated, not read.
 
 **Unknown.** The same original run as `UNIT-196`, reading actor+0x10e..+0x113.
+## A Ghost raised at health 0, and a blow that misses (EXP-0698)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-224 | In `R0037` health 0 takes the wind-down arm: action and state 0; with `+0x13c` = 0 it sets stage 1 and a count; at its end a movement byte above 1 sets health -1000 and, at -10 or below, action 0x10; no executor call lies on that path. | High / Medium | ● active | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
+| UNIT-225 | A unit's blow that misses or deals 0 still stores victim `+0x40` = attacker (attacker `+0x3c` its row, `+0x14` its Player); no store at `+0x44` lies in `L21534..L21535`. | High / Medium | ● active | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
+
+### UNIT-224
+
+Listing `evidence/n3/listings/w-R0037-0.txt` (`R0037..L21536`, 109 instructions). Older claims used:
+`MAGIC-570`, `HERO-ZERO-070`, `MAGIC-TELEPORT-370`, `UNIT-214`, `MAGIC-464`, `AI-801`, `AI-641`, `AI-360`,
+`UNIT-191`.
+
+In `R0037`, health 0 takes the wind-down arm: action and state 0; with `+0x13c` = 0 it sets stage 1 and a count, and
+at the count's end a movement byte above 1 sets health -1000 and, at -10 or below, action 0x10; no executor call lies on
+that path. Whether a raised Ghost starts with `+0x13c` = 0 and on which tick the routine first runs are unread (Medium).
+
+- The raise. A corpse of maximum health 1 gives the Ghost `+0x96` = `+0x94` = 0 (`MAGIC-570`); its Units row gives
+  movement byte `+0x4a` = 2 (`MAGIC-570`, `UNIT-191`).
+- The tick. `L04397` loads the signed word `+0x94`; `test`, `jg L04563` at `L04385` sends health above 0 to the
+  rest of the tick, where the executor is called (`MAGIC-TELEPORT-370`). Health 0 falls through: `+0x50` = 0
+  (`L04557`), action `+0x54` = 0 (`L04558`). With stage byte `+0x13c` = 0 (`jne L16842` at `L04559`) it stores
+  `+0x13c` = 1, calls `R0014`, halves `+0xbe`, loads `+0x6c` with the virtual `+0x6c` result minus 1 and sends
+  `R0059(actor, 0, 0x409)`. Later ticks decrement `+0x6c` while it is above 0 (`jle L04102` at `L04101`).
+- The count's end. With `+0x4a` above 1 (`cmp eax, 1`, `jle L13483` at `L04426..L04427`) it stores health
+  0xfc18 (-1000, `L04398`); health at or below -10 (`cmp eax, -0xa`, `jg L04388`) then stores action 0x10
+  (`L01710`) and calls `R0208`. Health 0 is a fixed point only for movement byte 0 or 1 (`HERO-ZERO-070`).
+- Attack. The strike `R0246` tests the victim pointer, the attacker and reach, not the victim's health, and the
+  resolver runs at any health (`AI-801`, `AI-641`); the reacquisition `R0004` partitions its candidates by signed health
+  (`AI-360`). So until action 0x10 an ordered blow on the Ghost lands if the victim's `vt+0x2c` is nonzero (unread);
+  whether an automatic pick takes it is not read
+  here.
+
+**Confidence.** High for the tick's branches and stores (window read whole to `L21536`). Medium for the first-tick
+statement and the ordered-blow statement. Medium for the Ghost: the
+movement byte 2 and the raise values are older claims' (High / Medium), the raise arm's tail and the stores of
+`R0063` and `R0044` that run before the first tick are not re-read, and the count's length (the virtual `+0x6c`)
+is not read. Medium for attack: the victim's `vt+0x2c` test in `R0001` is not read.
+
+**Unknown.** Settle with the original: raise a Ghost from a corpse of maximum health 1; dump its actor block beside a
+freshly built Ghost and record `+0x94`, `+0x54`, `+0x6c`, `+0x13c` each tick, and order a unit to strike it.
+
+**Amends.** `MAGIC-570`: its zero-case sentence (the dying arm stores nothing) holds for movement byte 0 or 1 only; for
+byte 2 the arm stores health -1000 at the count's end. **Extends.** `MAGIC-570`, `HERO-ZERO-070`, `UNIT-191`,
+`HERO-196`.
+
+### UNIT-225
+
+Store census `evidence/n2/dispstores.tsv` over three zones (counts `evidence/derived/d1-n2-dispstores.tsv`): 2 stores at
+`+0x40`, both in `L21534..L21535`; 2 at `+0x44`, both in the setters `R0011..L21495` (`L19559`, `L20872`),
+none in `L21534..L21535`. Older claims used: `AI-801`, `AI-641`, `MAGIC-473`, `MAGIC-249`, `AI-869`.
+
+- Path. A unit's blow reaches the resolver `R0265` through `R0246` with no roll before it; inside the resolver
+  every branch after the null-block test reaches the tail at `L16253`, the roll changing only the damage terms
+  (`AI-801`). A miss and a blow whose damage resolves to 0 take the same tail; the strike then subtracts the result, 0
+  for such a blow (`AI-641`).
+- Attacker fields. `R0416` returns 0 when the attacker's `+0x3c` is nonzero (`MAGIC-473`); a unit's `+0x3c` holds
+  its Units row, stored by the builder (`MAGIC-249`), and `+0x14` its owning Player.
+- Victim fields. With `R0416` 0 and attacker `+0x14` nonzero, the tail stores victim `+0x40` = attacker (`L04123`),
+  and with attacker `+0x14` 0 it stores 0 (`L15021`); these are the census's two `+0x40` stores in the range. The
+  range holds no store with displacement `+0x44`, so the victim's `+0x44` keeps its value.
+
+**Confidence.** High for the census rows; the resolver's branches are `AI-801`'s read (listings of EXP-0650 and
+EXP-0588), not re-read here. Medium for `+0x44` beyond the
+range: the resolver's callees (`R0254`, `R1050`, `R0861`, `R0279`, `R0126`, `R0226`) lie outside it,
+stores at displacements overlapping `+0x44` were not swept, and a whole-image `+0x40` census is `AI-869`'s, not
+re-run. Scope: the first game's `rom.exe` only.
+
+**Unknown.** Settle with the original: a unit strikes a high-defence victim; on a blow that leaves health unchanged,
+record the attacker's `+0x3c`, `+0x14` and the victim's `+0x40`, `+0x44` before and after.
+
+**Amends.** None. **Extends.** `AI-801`, `MAGIC-473`, `AI-546`, `HERO-205`, `MAGIC-455`, `AI-869`.
+
+## Weapon removal residue in the attack modifier (EXP-0700)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-230 | Removal: +0xe6 -= +0x52 always; class 10+ equip set +0xe6 = +0xa8, +0xa8 - +0x52 stays; +0xf4/+0xf5 restore if class, +0x60/+0x61 match. | High / Medium | ● active | [EXP-0700](../experiments/EXP-0700-rom1-div-fresh3-c/) |
+
+### UNIT-230
+
+Composed from committed listings and two store censuses. Listings: EXP-0495 `evidence/equipment.txt` (`Weapon::Equip`
+`R0850` and the removal `R0853` to `ret 4` at `L21537`, whole), EXP-0375 `evidence/disasm-spellbook.txt` (the
+effect arms of `R0843` holding `L21538`, `L21539`, `L21540`). Censuses: `evidence/n1/dispstores.tsv`,
+`evidence/n2/dispstores.tsv`; counts `evidence/derived/d1-counts.tsv`. Older claims used (`older-claims.tsv`):
+`SAV-HUMEQUIP-447`, `ITEM-254`, `ITEM-WEAPCOL-021`, `SAV-EQUIPORDER-552`, `ITEM-310`, `ITEM-EFFKEY-147`,
+`ITEM-EFFARM-146`, `UNIT-197`, `SAV-HUMFOLD-446`.
+
+- Class read. Equip and removal each read the weapon's class as the dword that `R0476(5)` returns for the object
+  at `weapon+0x3c+8` (equip: compare at `L17762`; removal: call `L21541`, compare at `L21542`).
+- Equip, `+0xe6`. `cmp [ebp-4], 0xa` at `L17762` with `jl L17770` at `L07868`: class below 10 adds the word
+  `weapon+0x52` (`L21543..L21544`). Classes 11 (`jne L17767` at `L17763` not taken, then `jmp L17769` at
+  `L21545`), 12 and every other class from 10 up (`cmp [ebp-4], 0xc` at `L17767`, `jne L17769` at `L21546`)
+  reach `L17769`, which loads the word at actor `+0xa8` (`L04522`, actor = `[ebp+8]`) and stores it into actor
+  `+0xe6` (`L04523`), then `+0xb6` = 0 (`L09280`).
+- Removal, `+0xe6`. Every arm reaches `L21547`: `+0xe6` = `+0xe6` - word `weapon+0x52` (`L21548..L21549`, 16-bit
+  wrap), `+0xb6` = 0 (`L04199`), as `SAV-HUMEQUIP-447` reads.
+- Removal, damage. `cmp [ebp-4], 0xa` at `L21542` with `jl L21550` at `L21551`: class below 10 subtracts byte
+  `weapon+0x60` from `+0xf4` (`L21552..L21553`) and `weapon+0x61` from `+0xf5` (`L21554..L21555`), the word
+  `weapon+0x6a` from `+0xfe` (`L21556..L21557`), and stores 0 into `+0xfb`, `+0xf9`, `+0xfa`
+  (`L21558`, `L21559`, `L21560`). Class 11 (`cmp [ebp-4], 0xb` at `L21561`, `jne L21562` not taken) and class
+  12 (`cmp [ebp-4], 0xc` at `L21562`, `jne L21563` not taken) subtract `weapon+0x60`/`+0x61` from `+0xf9`/`+0xfa`
+  and store `+0xfb` = 0; class 10 and above 12 store no damage byte. Equip adds the same two bytes into `+0xf4`/`+0xf5`
+  only for class below 10 (`ITEM-254`), so the pair returns to its value before equip (8-bit wrap both ways) when the
+  weapon bytes and the class read the same at both times.
+- Residue. For class 10 and up, the value of `+0xe6` before equip is lost at equip, and after removal `+0xe6` holds the
+  actor's `+0xa8` word at equip time minus `weapon+0x52`, plus whatever effect arms added between the two calls. For
+  class below 10 `+0xe6` is restored. The element triple `+0xf9..+0xfb` is zeroed whatever an armour had set (class
+  below 10; `ITEM-310`) or `+0xfb` is zeroed and `+0xf9/+0xfa` are reduced by the weapon bytes (class 11 and 12).
+  `+0xf4`/`+0xf5` restore when the class and weapon bytes `+0x60`/`+0x61` read the same at equip and removal.
+- Other direct writers (census of stores at every start that overlaps the fields: `0xe3..0xe7`, `0xf1..0xf5`).
+  In `L06029..L15031` (N1): `+0xe6` at `L21538`, `L04523`, `L21544`, `L21549`; `+0xf4` at `L21539`,
+  `L21564`, `L21553`; `+0xf5` at `L21540`, `L21565`, `L21555` (4, 3, 3 in `d1-counts.tsv`); no store at
+  `0xe3`, `0xe5`, `0xe7`, `0xf1..0xf3`; the word stores at `0xe4` and `0xf2` there cover `+0xe4..+0xe5` and
+  `+0xf2..+0xf3` only. Outside it (N2): three byte stores of constants at `+0xe5`, `+0xe6`, `+0xe7` in `L21566..`
+  (`L21567`, `L21568`, `L21569`), whose object is then zero-filled with 0x271 dwords from `+0xe8` (`rep stosd`
+  at `L13674`, EXP-0553 `fL21570.txt`), a larger object than an actor block at these offsets, classed by that
+  shape; 24 dword stores at `+0xe4` and 20 at `+0xf4`, all below `L17286` (screen and view code by address), none
+  read; a dword at `+0xe4` covers `+0xe6` and a dword at `+0xf4` covers `+0xf4/+0xf5`, so the exclusion rests on the
+  address only (Medium); and one
+  byte store at `+0xf4` in the allocator `R1568` (`L21571`).
+- The effect arms. `L21538`, `L21539`, `L21540` add the scaled amount `[ebp-0x10]` with a plain `ADD` (word for
+  `+0xe6`, byte for `+0xf4`/`+0xf5`), no clamp (EXP-0375 listing); apply passes multiplier +1 and removal -1
+  (`ITEM-EFFARM-146`), so an effect removed with the amount it was applied with leaves no residue.
+
+**Confidence.** High for the arms, operands and branches cited, read from whole committed bodies, and for the census
+rows (linear decode of `.text`, 554587 instructions; EN and RU are one image, `d1-counts.tsv`). Medium for "no other
+writer": the census sees only encoded displacements; the block builder `R0844` reaches `+0xe6` through a `lea`
+(`UNIT-197`), the serializer and block copies do not encode the offsets, the owners below `L17286` are classed by
+address, and the scaling of the effect amount between apply and removal is not read.
+
+**Unknown.** Settle with the original: equip a class-11 weapon (the `Flame Thrower`, `ITEM-WEAPCOL-021`) on a hero,
+read `+0xa8` and `+0xe6`, remove it and read `+0xe6` again; repeat with a sword and compare `+0xe6`, `+0xf4`, `+0xf5`
+before equip and after removal.
+
+**Amends.** None. **Extends.** `SAV-HUMEQUIP-447` (the residue value and the damage arms of the removal), `ITEM-254`,
+`ITEM-EFFARM-146`.
+
+## The book mask on a creature's and a person's drawable (EXP-0700)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-231 | Drawable +0x1c: book mask only with a book (+0x140), bit 0x400000; creature keeps 0; 25/51 sender sites push the bit among 8 prior instructions. | Medium | ● active | [EXP-0700](../experiments/EXP-0700-rom1-div-fresh3-c/) |
+
+### UNIT-231
+
+Listings: EXP-0402 `evidence/static/d-server.txt` (the sender `R0059`) and `evidence/static/r-client-state.txt`
+(the client receiver in `R0509`). Census: `evidence/n1/pushes.tsv` (push immediates of the 8 instructions before
+each rel32 call of `R0059`); counts `evidence/derived/d1-counts.tsv`. Older claims used (`older-claims.tsv`):
+`TAVERN-035`.
+
+- Sender. `cmp dword ptr [edx + 0x140], 0` at `L21572` with `jz L21573` at `L21574`: an actor whose `+0x140` is
+  0 skips the arm. Otherwise `and eax, 0x400000` on the mask argument `[ebp+0x10]` (`L21575..L21576`) with
+  `jz L21573` at `L21577`; with the bit, `R2254` runs on the book (`L21578..L17072`) and its result is
+  pushed with `0x400000` to `L03694` (`L21579..L17073`). The book-mask routine ORs `1 << id` for occupied slots
+  (`TAVERN-035`).
+- Receiver. `and edx, 0x400000` on the record word `[ecx+0x14]` (`L21580..L21581`) with `jz L21582` at
+  `L21583`; with the bit, the next record dword is stored to drawable `+0x1c` (`L21584..L17074`). The base
+  constructor `L17075` stores 0 (`TAVERN-035`).
+- Creature. Unit initialization stores `actor+0x140` = 0 (`L17057`, `TAVERN-035`), so a creature with no book never
+  takes the arm and its drawable `+0x1c` keeps 0. Person: a person's drawable can follow the book after a teaching or
+  a LOAD in an update that carries the bit (inferred from `TAVERN-035`'s teach arm; not read here).
+- Which calls carry the bit. The 51 rel32 sites of `R0059` split by the immediates pushed among the 8 preceding
+  instructions (not matched to the mask argument): 25 sender call sites push an immediate holding bit `0x400000`
+  (`0xffffffff` or `0xbf7fff7f`), 17 push only immediates without it (`0x1f001304`, `0xa08000`, `0x409`, `0x80`,
+  `0x20`, `9`, `4`, `2`, `1`); the mask may come from a register; and 9 push no immediate other than 0 (`L03270`,
+  `L03228`, `L03249`, `L03261`, `L03262`, `L03263`, `L03264`, `L12994`, `L12995`), their mask coming
+  from a register.
+
+**Confidence.** High for the two arms (branches and stores cited from committed listings). Medium for the writer set
+(`TAVERN-035`: constructor and receiver only, aliases and bulk copies open), for "a creature keeps 0" (no census of
+`+0x140` writers for creatures here, and the record bit set by `L03694` is not read), and for the split of call
+sites: a pushed immediate is taken as the mask argument by its position, which is not checked against each call's
+argument order, and the 9 register masks are not traced.
+
+**Unknown.** Settle with the original: open the inspection card of a creature and of a mage hero after a LOAD and after
+a teaching, and read drawable `+0x1c` of each with a memory read of the client object.
+
+**Amends.** None. **Extends.** `TAVERN-035` (the arm skipped without a book; the call-site split).

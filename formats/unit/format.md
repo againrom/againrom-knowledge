@@ -30,6 +30,8 @@ gates, while presentation consumes separate drawable state.
 
 A `-1` cell skips its slot's store and the stream still advances; slots 0..37 are streamed, the builder reads slots 37 and 48..53 beyond them, and a unit built from the `Ghost` row therefore gets no item array and no spell and leaves every offset no slot writes to the constructor and to the builder tail (`R0840`, virtual slot `+0x54`, `R0471`, `R0181`), which are unread (Medium). — UNIT-191
 
+In `R0037`, health 0 takes the wind-down arm: action and state 0; with `+0x13c` = 0 it sets stage 1 and a count, and at the count's end a movement byte above 1 sets health -1000 and, at -10 or below, action 0x10; no executor call lies on that path. Whether a raised Ghost starts with `+0x13c` = 0 and on which tick the routine first runs are unread (`UNIT-224`, Medium). A unit's blow that misses or deals 0 still records the attacker in the victim's `+0x40` and writes no `+0x44` in the strike and resolver range (`UNIT-225`).
+
 ## Reference map
 
 | Reference | Contents |

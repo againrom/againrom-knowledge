@@ -51,6 +51,9 @@ Player can therefore differ at that local boundary. A later Player key
 registration does not retroactively repair an earlier Group lookup.
 — SAV-GRPLOAD-560, SAV-GRPOWNER-561, SAV-PLAYERIDENT-830
 
+Group LOAD (`L08194`) appends members after restoring the Group's AI block, so a Group saved at order 4 receives members at order 4 (High). Of the other 14 rel32 sites, `L10367`, `L16260` and `R0432`'s caller were read; the join walk `L10369` and the spawner's keyed Group add to an existing Group whose order was not read (Medium that no other site adds to a Group at order 4).
+— AI-1295
+
 ## Construction and selector
 
 The 0x48-byte Group constructor preserves incoming `+1c`, builds the list at

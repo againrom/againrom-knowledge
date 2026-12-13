@@ -5728,7 +5728,7 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 | MAGIC-538 | A kind-8 cast approaches through R0042 and R0043 toward target ord+0x28, a kind-9 cast through R0087 and R0178 toward cell ord+0x3c, both with reach ord+0x14; only the actor path's four bodies store mover+0x7c. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
 | MAGIC-539 | Control Spirit walks its corpse list from [list+4] along next links, taking the first stage-2 actor whose Position word +2 equals the target cell's; no match returns with no store; radius 0 fails on a blocked or held cell. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
 | MAGIC-540 | A spell-weapon release tests the weapon and caster only; its return is ignored and every path enters recovery; phase 5 and 7 hold progress until recovery ends; a dead, removed or distant target is passed as is. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
-| MAGIC-541 | A kind-8 cast at a dead or off-map target proceeds, a distant one is approached; a blocked Teleport cell leaves the caster in place; a mana refusal retries until ord+0x15 > 2 with completion 1. | Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+| MAGIC-541 | A kind-8 cast at a dead or off-map target proceeds, a distant one is approached; a blocked Teleport cell leaves the caster in place; a mana refusal retries until ord+0x15 > 2 with completion 1. | Medium | ● active (amended) | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
 
 ### MAGIC-538
 
@@ -5799,6 +5799,62 @@ Composed from published claims and the tick lines `MAGIC-540` cites; no window o
 **Unknown.** Whether the target object is freed while the caster holds its pointer after a kill or removal is not read (`MAGIC-428`, `MAGIC-540`); a repeat at a torn-down target is Unknown. Settle with the original: book casts at (a) a unit that dies during the wind-up, (b) a Teleport cell a unit then occupies, (c) with mana one below the cost; record `ord+0x08`, `ord+0x09`, `ord+0x15`, `actor+0x54`, `+0x58`, `+0x136`, Position and mana per tick until the order changes.
 
 **Amends.** `MAGIC-340`: the completion byte `actor+0x136` is set to 1 at the end of recovery (`L08584`, `L04544`, as `AI-890` reads), which the clause "set at phase 7" abbreviates; the cancel routine also stores 1; the retry clause otherwise stands. **Extends.** `AI-527`, `AI-617`, `MAGIC-348`, `MAGIC-428`, `MAGIC-TELEPORT-356`, `MAGIC-TELEPORT-365`, `MENU-CAST-153`, `TERR-CLICK-262`.
+
+**Amended.** By `MAGIC-660`: the Unknown on whether the target object is freed while the caster holds its pointer is narrowed: the death and departure routines cited free nothing; the deleting wrapper `R1388` deletes the object through slot `+4` with flag 1 and calls the free, which reaches `HeapFree` or an unread branch.
+
+## A kind-8 cast whose target dies, departs or is deleted (EXP-0699)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-660 | `R1388` deletes an actor through slot `+4` with flag 1, which reaches `HeapFree` or an unread branch; the death and departure bodies read free nothing (Medium: no call census). | High / Medium | ● active | [EXP-0699](../experiments/EXP-0699-rom1-div-fresh3-b/) |
+
+### MAGIC-660
+
+Listings `evidence/n1/listings/w-R1388.txt`, `w-R2195.txt`, `w-R1121.txt`, `evidence/n2/listings/w-R2201.txt`,
+`w-L21459.txt`, `w-L11036.txt`; tables `evidence/n1/tables.tsv` (slots 0 to 2 of the three actor vtables as decoded
+target addresses) and `evidence/n3/iat.tsv`. Older claims used (`older-claims.tsv`): `MAGIC-541`, `MAGIC-569`,
+`MAGIC-540`, `AI-640`, `AI-1291`, `AI-1114`, `AI-1111`, `PARTY-038`, `AI-573`, `SAV-1238`, `PARTY-ENDCULL-026`,
+`PARTY-042`, `SAV-1387`, `HERO-DEATH-026`, `HERO-DECAY-069`.
+
+- Wrapper. `R1388(actor)` calls `R2059` with its argument (`L21460..L19389`). When the argument is not null
+  (`cmp dword ptr [ebp - 4], 0` / `je L21461`, `L21462`, `L21463`) it pushes 1 and calls the object's slot `+4`
+  (`L21464..L21465`); it ends with `ret 4` at `L21466`.
+- Slot `+4`. Index 1 of the three vtables `L00001`, `L00003`, `L00002` is `R2201`, `R2195` and
+  `L21459` (`tables.tsv`); other classes reaching `R1388` are not enumerated. Each calls a destructor body (`R1136` at `L21467`, `R2196` at `L21468`,
+  `R0982` at `L21469`), tests bit 0 of its argument (`and eax, 1` / `test eax, eax` / `je` at `L21470..L21471`,
+  `L21472..L21473`, `L21474..L21475`) and, when it is set, calls `R1121(this)` (`L21476`, `L21477`,
+  `L21478`).
+- Free. `R1121` pushes its argument and calls `R0525` (`L21479`, `L21480`), the one-call wrapper of
+  `L11036` (`AI-573`). `L11036` returns at once for a null block (`test esi, esi` / `je L21481`, `L21482`,
+  `L21483`). Otherwise, after `L11040(9)` (`L11041`), it calls `L21484` (`L21485`): a nonzero result passes
+  the block to `L21486` (`L21487`); zero calls the import slot `[L21488]` with `([L21489], 0, block)`
+  (`L21490..L21491`), which `iat.tsv` names `KERNEL32.dll` `HeapFree`. `L21484`, `L21486`, `L11040` and
+  `L21492` are not read.
+- Composition. The death path stores action 0x10 at the teardown, and the reap appends the actor to the dead list
+  without calling `R1388` (`AI-640`); its stay there until a SAVE is `SAV-1238` (Medium / Unknown). The departure
+  `R0121` unlinks the actor and sets bit 8 of its `+0x4c` (`AI-1291`). `R1388` has two rel32 sites, the
+  mission-end discard and the group conversion (`AI-1114`, `AI-1291`); the Group destructor (`AI-1111`) and the
+  session teardown (`SAV-1387`) also delete actors and are not censused. A kind-8 order keeps `ord+0x28`, the release
+  reads `actor+0x5c` as it stands (`MAGIC-569`, `MAGIC-540`), and no read routine sweeps either (`AI-1291`). In the
+  bodies read, a target that dies or departs is therefore not freed while the caster holds it, and the armed cast
+  proceeds at it as `MAGIC-541` composes (Medium: no call census; the reap's other callees are not followed); a target
+  deleted through `R1388` reaches `HeapFree` or an unread branch (`L21484`, `L21486`) while the caster's pointer
+  stays.
+
+**Confidence.** High (bodies, import) for the instructions of the six bodies, the three slot targets and the import
+name. Medium (composition): the branch through `L21484` and `L21486` is unread; deletions outside `R1388` (the
+Group destructor `R2061`, `AI-1111`; the session teardown, `SAV-1387`) and calls of slot `+4` not through `R1388` are not
+censused; the dead-list stay is `SAV-1238`'s Medium / Unknown.
+
+**Unknown.** What the caster does on a pass after its target's block is freed. Settle with the original: a computer
+mage casting a kind-8 spell at a unit of a group that a script converts (`R0067`), and separately at a unit killed
+during the approach and at one a script takes off the map; log `ord+0x08`, `ord+0x28`, `actor+0x54` and `actor+0x5c`
+per tick from the order to the first pass after the event.
+
+**Amends.** `MAGIC-541` and `AI-1291`: their Unknown on whether the target object is freed while the caster holds its
+pointer is narrowed: the death and departure routines they cite free nothing, and the deleting wrapper frees the
+object through slot `+4` with flag 1. **Extends.** `PARTY-038`, `AI-573`, `AI-1114`, `PARTY-ENDCULL-026`,
+`PARTY-042`, `SAV-1387`, `AI-1111`; the dead-list stay is `SAV-1238` (with `HERO-DEATH-026`, `HERO-DECAY-069`).
 
 ## Staged stage timing, poison on a body and Heal at a hostile unit
 
@@ -5939,7 +5995,7 @@ Evidence is a static read of the EN `rom.exe` (the RU image has the same SHA-256
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-570 | Control Spirit arm: the corpse's health maximum halved toward zero goes to Ghost `+0x96`, `+0x94` with no test or floor in the 209 instructions read, `L05128..L20124` (tail `L05879`, nine callees unread); 0, 1 or -1 gives 0. | High / Medium | ● active | [EXP-0680](../experiments/EXP-0680-rom1-ai-magic-reads/) |
+| MAGIC-570 | Control Spirit arm: the corpse's health maximum halved toward zero goes to Ghost `+0x96`, `+0x94` with no test or floor in the 209 instructions read, `L05128..L20124` (tail `L05879`, nine callees unread); 0, 1 or -1 gives 0. | High / Medium | ● active (amended) | [EXP-0680](../experiments/EXP-0680-rom1-ai-magic-reads/) |
 
 ### MAGIC-570
 
@@ -5955,6 +6011,8 @@ Listing `evidence/n10/listings/w-L05128-0.txt` (`L05128..L20125`, 209 decoded in
 **Unknown.** Whether a Ghost at health 0 is targetable, acts or counts as alive in any caller (the tick, the targeting filters). Settle with the original: raise a ghost from a corpse of maximum health 1 and record its health, its action and whether it can be attacked over several ticks.
 
 **Amends.** None. **Extends.** `MAGIC-249` (the halving is signed and rounds toward zero; its seven stores are re-read), `MAGIC-250`, `MAGIC-251`, `MAGIC-539`, `HERO-ZERO-070`, `MOVE-DOM-028`.
+
+**Amended.** `UNIT-224` ([EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/)): the zero-case sentence (the dying arm stores nothing) holds for movement byte 0 or 1 only; for byte 2 the arm stores health -1000 at the count's end.
 
 ## EXP-0680 Q5 claims
 
@@ -6706,3 +6764,104 @@ Darkness centred on the caster; save on ticks 1, 2 and 16 after the cast and com
 `ord+0x54`, `ord+0x58`, `ord+0x5a`, `ord+0x08` and the group's order byte.
 
 **Amends.** None. **Extends.** `AI-829`, `AI-984`.
+## Victim pointers, a player's first approach pass and a Teleport scroll in melee (EXP-0698)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-657 | The attack and cast paths hold the victim as an object pointer (`ord+0xc`, `ord+0x28`, `actor+0x5c`), not an id or index; no read body re-resolves or clears it; the id-release routine is unread; Control Spirit's container word is Unknown. | Medium / Unknown | ● active | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
+| MAGIC-658 | A player's book cast stores `mover+0x7c` = 0 and mover byte 1 through the reset `R0007`; the setters and state arm hold no store at `+0x6c`, `+0x74`, `+9` or `+0x90`; two further `+0x7c` stores (`L21493`, `L21494`) are unclassified. | Medium | ● active | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
+| MAGIC-659 | A Teleport scroll used in melee stops the strike action at the use (`+0x54` = 0, phase `+0x58` kept); after relocation `R0044` leaves `+0x54` = 0, state 0xc, pending 0, progress 2, and the arm stores `+0x58` = 7. | Medium | ● active | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
+
+### MAGIC-657
+
+Composed from published bodies; no window of this experiment. Older claims used: `MAGIC-539`, `AI-1111`, `AI-511`,
+`AI-328`, `AI-1259`, `MAGIC-541`.
+
+- Form. The attack setter stores the resolved target pointer at `ord+0xc` (`AI-1111`); the reacquisition stores its
+  candidate pointer there (`L00121`, `AI-328`) and the strike install copies it to `actor+0x5c` (`R0005`,
+  `AI-511`); the heal and cast store `R0018` writes the target pointer at `ord+0x28`, which the install copies to
+  `actor+0x5c` (`AI-1259`). The order prologue resolves ids to pointers once (`AI-1111`); none of these routines reads an
+  id or index back.
+- Release. A refused or failed pass changes the pending kind and leaves `ord+0xc` (`AI-328`), and a target removed from
+  the map keeps its pointer in the order and actor fields (`MAGIC-541`). No read body of the attack or cast paths
+  re-resolves or clears the victim pointer; the id-release routine is unread.
+- Container word. Control Spirit passes `[[L00285]+0x14]+0xc` + 4 as its list, or 0 when that word is 0, and the
+  iterator then loads from address 4 (`MAGIC-539`). The writers of that word are not enumerated here.
+
+**Confidence.** Medium for the pointer form and its persistence, a composition of High and High / Medium bodies; the
+id-release routine and any sweep of references at deletion are not read. Unknown for the container word.
+
+**Unknown.** Settle with the original: cast Control Spirit from a scroll at a cell with one stage-2 corpse, and at the
+start of a mission before any death; break on `L19342` and record `[[L00285]+0x14]+0xc`. For the pointer, give an
+attack order at a unit that dies and decays to stage 5, and record the attacker's `ord+0xc` and `actor+0x5c` after the
+release.
+
+**Amends.** None. **Extends.** `MAGIC-539`, `AI-328`, `MAGIC-541`.
+
+### MAGIC-658
+
+Store censuses `evidence/n1/dispstores.tsv` and `evidence/n2/dispstores.tsv` (counts
+`evidence/derived/d1-n1-dispstores.tsv`, `d1-n2-dispstores.tsv`). Older claims used: `MAGIC-569`, `AI-527`,
+`AI-1293`, `MAGIC-253`, `MOVE-250`, `AI-1163`.
+
+A player's book cast stores `mover+0x7c` = 0 and mover byte 1 through the reset `R0007` (`AI-527`);
+`R0011..L21495` and the state arm hold no store at `+0x6c`, `+0x74`, `+9` or `+0x90` (census, Medium); two further
+dword stores at `+0x7c` (`L21493`, `L21494`) are unclassified; the first centred approach pass then stores the
+`MAGIC-569` words. `R0045` clears mover `+0x80`, `+0xa6` and `+0x76` (not re-read here).
+
+- The setters. The book's unit cast `R0011` and cell cast `R0012` call the member reset `R0007`, which stores
+  `mover+0x7c` := 0 and mover byte 1 (`AI-527`); the range `R0011..L21495` holds two further dword stores at
+  displacement 0x7c (`L21493`, `L21494`, unclassified) and none at 0x6c, 0x74, 9 or 0x90. The state arm `R0008..R0138`, which re-issues kind 8 or 9
+  (`MAGIC-253`, `AI-1293`), holds no store at those four displacements.
+- So at the first approach pass `mover+0x6c`, `+0x74`, `+9` and `+0x90` hold what the caster's last walk left (a walk
+  stores `+0x6c` = 1 and only the constructor and serializer write it otherwise, `MOVE-250`), `mover+0x7c` is 0 unless an
+  unclassified setter store wrote it, and mover byte 1 is the reset's.
+- Kind 8 at a distant creature, centred (`MAGIC-569`): `mover+0x7c` (0) differs from the target, so the victim-change
+  block runs: `+9` = 0xff then 0, `+0x74` = the target's cell word, `+0x7c` = the target; on an empty route `+0x7c` is
+  cleared again and `+9` = 1. `+0x6c` and `+0x90` are not stored.
+- Kind 9 at a distant cell, centred: `+0x6c` = 1, `+9` = 0xff when `+0x74` differs from the cell, `+0x90` = 0, `+0x74`
+  = the cell, `+9` = 0 after the static search, `+0x90` = 1 on an empty route; `+0x7c` stays 0.
+- Off centre neither walk stores these words; the step runs and the pass returns (`MAGIC-569`).
+
+**Confidence.** Medium: the stores are older claims' (High / Medium), the censuses cover displacements in three ranges
+only (callees outside them are not swept, and the bases of the two setter stores at 0x7c are not classified), and which
+branch the `ctx+0x585..` compares take is not observed.
+
+**Unknown.** Settle with the original: as `MAGIC-569`, a player's mage that has walked once book-casts at a distant
+creature and at a distant cell; record `mover+0x6c`, `+0x74`, `+0x7c`, `+9`, `+0x90` before the order and on the first
+approach sub-tick.
+
+**Amends.** None. **Extends.** `MAGIC-569`, `AI-527`.
+
+### MAGIC-659
+
+Composed from published bodies and the store census `evidence/n1/dispstores.tsv` (`+0x58` and `+0x54` in
+`L18324..L21496`, `L06931..L18337`, `L21497..L21498`). Older claims used: `AI-799`, `AI-527`, `AI-1261`,
+`MAGIC-TELEPORT-370`, `AI-890`, `AI-535`, `AI-1259`, `MAGIC-541`, `MAGIC-421`.
+
+- Use. Command 0x26 calls the cell setter `R0012`; its member reset stores `actor+0x54` = 0, and the setter stores
+  state 0xe, `ord+0x3c`, `ord+0x30`, `ord+0x14` and pending 0 (`AI-527`, `AI-1261`). The range `R0011..L21495` holds no store at
+  displacement 0x58 (the AI range holds five word stores at 0x58, `L00653` being `ord+0x58`, `AI-641`), so the
+  strike's phase `+0x58` (5 or 7) and progress 1
+  stay.
+- Install. The strike runs out under progress 1; the group-pass arm of state 0xe stores kind 9 and row 9 installs:
+  progress 2, action 0xe, the cell at `+0x60`/`+0x61`, the Spell at `+0x64`, then state 0xc and pending 0 (`AI-799`,
+  `AI-1261`).
+- Release. Phase 0 admits and stores `+0x136` = 0, `+0x58` = 5 and the charge; at phase 5's zero `R0003` runs the
+  Teleport arm, whose `R1055` relocates and calls `R0044` (`MAGIC-TELEPORT-370`, `AI-799`). `R0044` stores
+  `actor+0x54` = 0, `actor+0x50` = 0xc, `ord+8` = 0, `ord+0x60` = 0, `ord+0x50` = 0, `mover+0x7c` = 0, `ord+0x14` and
+  the post, and no progress (`AI-535`). The arm then stores `+0x58` = 7 and a new count (`L05340`, `AI-890`). The
+  relocation range `L21497..L21498` holds no store at displacement 0x54 or 0x58.
+- After arrival. Progress 2 re-stores action 0xd or 0xe each executor pass and counts `ord+0x15` (`AI-1259`), so phase 7
+  counts down and ends with `+0x58` = 0 and `+0x136` = 1 (`AI-890`); the next pass with `ord+0x15` above 2 stores
+  progress 0 and action 0. With pending 0 the unit strikes again only after an acquisition (`AI-799`).
+
+**Confidence.** Medium: every step is an older claim's body or a census row, but the executor's re-store of the action
+word during progress 1 and 2 after a stop, the value of `ord+0x5c` for a scroll cast, and the pass order are not observed.
+Scope: the first game's `rom.exe` only.
+
+**Unknown.** Settle with the original: a mage hero in melee with one hostile uses a Teleport scroll on a free cell 3
+away; save at the use and after arrival and read `+0x50`, `+0x54`, `+0x58`, `+0x6c`, `+0x136`, `ord+8`, `ord+9`,
+`ord+0x15` in both saves.
+
+**Amends.** None. **Extends.** `AI-799`, `AI-890`, `AI-535`, `HERO-196`.

@@ -8091,7 +8091,7 @@ followed by complete caller reads, would settle completeness.
 | AI-632 | At a stop on a loaded strike, `ord+0x15` holds the progress passes since install (byte) and `actor+0x136` holds 0; no read stop routine or external order writer stores either. | High / Medium | ● active | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
 | AI-633 | No instruction stores `Player+0x28` through an actor's owner pointer; the read stores are construction 1, participant factory 0, the authored roster dword and the Player load. | High / Medium / Unknown | ● active (amended) | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
 | AI-634 | Under a running executor the action-2 arm runs once per pickup; the sack lookup returns 0 for a cell without a record or sack, and the arm then does nothing. | High / Medium | ● active | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
-| AI-635 | A window-40 census finds no `ord+0x50` reader beyond `AI-372`'s two; group order 4 is installed only after a per-member reset of the word to 0, so its arm does not read a pickup's 1. | High / Medium | ● active | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
+| AI-635 | A window-40 census finds no `ord+0x50` reader beyond `AI-372`'s two; group order 4 is installed only after a per-member reset of the word to 0, so its arm does not read a pickup's 1. | High / Medium | ● active (amended) | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
 | AI-636 | Until the next AI slot the strike row and reach-gated pursuit rows keep acting on a victim at action 0x10; no read route clears an attacker's `actor+0x5c` or `ord+0x0c` when the victim dies. | High / Medium | ● active (amended) | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
 | AI-637 | No instruction in the read bodies `R0245`, `R0001` and `R0246` writes the facing byte; a cycle ends with its installed facing unless the executor tail's turn or an unread call writes it. | High / Medium | ● active (amended) | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
 | AI-638 | The 34 read external order writers store no progress, counter, phase, completion or countdown; each stores action `actor+0x54` only as 0, directly or through a stop routine, or not at all. | High / Medium | ● active | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
@@ -8282,6 +8282,12 @@ not enumerated, and `AI-ORDER-010`'s writer set is Medium.
 
 **Unknown.** A route that adds a member to a group already at order 4.
 
+**Amended.** `AI-1295` ([EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/)): Group LOAD (`L08194`) appends
+members after restoring the Group's AI block, so a Group saved at order 4 receives members at order 4 (High). Of the
+other 14 rel32 sites, `L10367`, `L16260` and `R0432`'s caller were read; the join walk `L10369` and the
+spawner's keyed Group add to an existing Group whose order was not read (Medium that no other site adds to a Group at
+order 4).
+
 ### AI-636
 
 The progress-1 arm (`L00092`) restores action 3 without testing the
@@ -8394,6 +8400,9 @@ the callees of `R0265` (`R0254`, `R1050`, `R0861`,
 `R0279`, `R0126`) and of `R0870` (`L16239`, `R0476`,
 `R0279`), none read. Grades are unchanged.
 
+**Amended.** `AI-1304` reads `R0810` and those callees: none of these stores through a `0x154` operand; the
+Unknown narrows to the virtual call at `L04468` and the unread callees listed in `AI-1304`. Grades are unchanged.
+
 ### AI-638
 
 The 34 read external writers (the 32 windows of `writers.txt` plus
@@ -8491,11 +8500,11 @@ client) each window mode is. A read of the writers of window `+0x6bc`,
 |---|---|---|---|---|
 | AI-640 | The strike path refuses a victim only for a null pointer, a zero owner `+0x14` or reach; the read teardown, reap and detach keep a dead victim's owner, so a corpse passes every refusal test. | High / Medium | ● active | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
 | AI-641 | A strike on a victim at or below 0 health still runs its damage resolver, which records the attacker in the victim's `+0x40` and, when both owners are set, marks the victim's order record through `R0226`. | High / Medium / Unknown | ● active (amended) | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
-| AI-642 | In the AI call that stands state 3 down for a victim at action 0x10, `ord+0x0c` changes only when `R0022` finds a candidate; that call runs the acquisition, and a dying victim is re-engaged. | High / Medium | ● active | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
+| AI-642 | In the AI call that stands state 3 down for a victim at action 0x10, `ord+0x0c` changes only when `R0022` finds a candidate; that call runs the acquisition, and a dying victim is re-engaged. | High / Medium | ● active (amended) | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
 | AI-643 | The join `R0064` detaches the actor, sets its owner to the new Player, puts it alone in a new Group, applies Stand Ground and clears two bits of `actor+0x18`; it stores no progress, phase or victim. | High / Medium | ● active | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
 | AI-644 | The script action `R0262` is the only caller of the join that `EnumRefs callto:` finds (direct calls, `.rdata` pointers), for one actor or a list; 14 other member-insert sites in 10 routines call the member insert without it. | High / Medium | ● active | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
 | AI-645 | No routine before the action 2 arm tests the sack; with the sack gone and no candidate in reach the pickup ends as one with a sack, without the transfer, at command state 0xc, and the next AI call runs acquisition. | High / Medium | ● active (amended) | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
-| AI-646 | On a melee strike the victim's virtual `+0x4c` is `R0265` and the attacker's `+0x64` is a no-op for a unit and the experience routine for the other two classes; the facing result of the five virtual calls is Medium. | High / Medium | ● active | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
+| AI-646 | On a melee strike the victim's virtual `+0x4c` is `R0265` and the attacker's `+0x64` is a no-op for a unit and the experience routine for the other two classes; the facing result of the five virtual calls is Medium. | High / Medium | ● active (amended) | [EXP-0588](../experiments/EXP-0588-d2-remainders/) |
 
 ### AI-640
 
@@ -8634,6 +8643,9 @@ dying-victim composition, which depends on the AI call cadence
 
 **Unknown.** The group order arms other than 0 for a member in command state
 3; the cadence of the AI call against the teardown tick.
+
+**Amended.** By `AI-1297`: the Unknown on the group order arms other than 0 is narrowed: no literal compare of an
+action word with 0x10 lies in `L00339..L07036` outside `R0008` and three script test routines (Medium).
 
 ### AI-643
 
@@ -8792,6 +8804,10 @@ the callees of `R0265` and of `R0870`, and for the Human and
 **Unknown.** `R0810`; the callees of `R0265` (`R0254`,
 `R1050`, `R0861`, `R0279`, `R0126`) and of `R0870`
 (`L16239`, `R0476`, `R0279`).
+
+**Amended.** `AI-1304` reads `R0810`, these callees and 13 of their callees: none of these stores through a
+`0x154` operand; the Unknown narrows to the virtual call at `L04468` and the unread callees listed in `AI-1304`.
+Grades are unchanged.
 
 ## Route failure, struck hook and the activity list
 
@@ -13616,7 +13632,7 @@ there). `AI-1258`: places `L16823` and `L02055` (an Amended line there). **Exten
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1291 | No read routine rewrites the attackers of a removed or deleted actor; in three code zones no `0x4c` operand tests a victim's bit 8 (off-map) and rows 5, 6 and 8 read none, so the next executor pass acts on the raw pointer. | Medium | ● active | [EXP-0697](../experiments/EXP-0697-rom1-div-fresh2-b/) |
+| AI-1291 | No read routine rewrites the attackers of a removed or deleted actor; in three code zones no `0x4c` operand tests a victim's bit 8 (off-map) and rows 5, 6 and 8 read none, so the next executor pass acts on the raw pointer. | Medium | ● active (amended) | [EXP-0697](../experiments/EXP-0697-rom1-div-fresh2-b/) |
 
 ### AI-1291
 
@@ -13671,6 +13687,116 @@ and action word per tick for 32 ticks; repeat with a scroll cast whose target is
 caster's mana and `actor+0x68`.
 
 **Amends.** None. **Extends.** `AI-470`, `AI-1114`, `AI-636`, `MAGIC-644`, `MOVE-136`, `SAV-1194`.
+
+**Amended.** By `MAGIC-660`: whether the memory of an actor `R1388` deletes is freed is read: slot `+4` with flag 1 calls the free, which reaches `HeapFree` or an unread branch; the death and departure bodies cited free nothing.
+
+## State-3 stand-down on a victim's death, census of action-word tests (EXP-0699)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1297 | Of 7 literal compares of `+0x54` with 0x10 in the AI, actor and step zones only `L01154` stands a state-3 member down on its victim's death; in the instructions read none loads the dead victim's `+0x14`. | Medium | ● active | [EXP-0699](../experiments/EXP-0699-rom1-div-fresh3-b/) |
+
+### AI-1297
+
+Census `evidence/n2/dispany.tsv` (every operand of displacement `0x54` in `L00339..L07036`, `L02478..L13259`
+and `L21364..L21403`: 217 rows, 285 outside the zones counted only; counts in `evidence/derived/d1-counts.tsv`),
+listings `evidence/n4/listings/c-R0433-0.txt`, `c-R1485-0.txt`, `c-R1288-0.txt`, census `evidence/n4/dispany.tsv`
+(displacement `0x94` in `L00339..L18337`: 22 rows). Older claims used (`older-claims.tsv`): `AI-374`, `AI-642`,
+`AI-1146`, `AI-636`, `AI-640`, `MAGIC-464`, `MAGIC-328`.
+
+- Seven rows compare a `+0x54` operand with immediate 0x10 and two store immediate 0x10 (`d1-counts.tsv`). The seven:
+  - `L01154`: the state-3 test of `[ord+0x0c]+0x54` in `R0008`, which stands the member down to command state
+    0xc before dispatch (`AI-374`, `AI-642`).
+  - `L01984`: the same routine's test of `[ord+0x10]+0x54` for member states 8 and 0x11 (`AI-1146`), not state 3.
+  - `L05756`: the actor's own tick skips its body at action 0x10 (`MAGIC-464`). `L12771` lies in the regeneration
+    routine `R0654`, read whole with `ecx` the actor (`MAGIC-328`). Both test the actor's own word.
+  - `L21404`, in the script test-node evaluator entered at `R0433`: loads `[esp+0x44]`, compares its `+0x54` with
+    0x10 (`jne L21405` at `L21406`) and stores `ebx` when equal (`L21407`) or 1 otherwise (`L21408`) into the
+    result slot `[ebp + index*4 + 0xbd34]`, then jumps to `L12305`.
+  - `L21409`, in the routine entered at `L21410`: compares `[arg+0x30]+0x54` with 0x10 (`jne L21411` at
+    `L21412`); equal stores 0 (`L21413`) and otherwise 1 (`L21414`) into `[this + [arg]*4 + 0xbd34]`; `ret 4`.
+  - `L21415`, in the routine entered at `R1288`: when `[arg+0x30]+0x54` equals 0x10 (`jne L21416` at
+    `L21417`) it increments `this+0xb3b4` (`L06661`); `ret 4`.
+- In the instructions read, the three script routines store only into the result table or the counter; the
+  `R0433` window ends at `L21418`, before its jump to `L12305`. None stores a member state, an order
+  byte or `ord+0x0c`, and none loads a `+0x14` operand in the instructions read.
+- Owner field. The state-3 test reads only the victim's `+0x54` (`AI-374`). The acquisition that the same AI call then
+  runs walks the world list and filters candidates by owner through `R0021` (`AI-642`); the reap has already taken
+  the dead actor off that list in the actor walk (`AI-640`). The census holds no other compare of an action word with
+  0x10 in the three zones, so no route read here stands a state-3 member down on its victim's death and then reads the
+  dead victim's `+0x14`.
+- Health. The 22 operands of displacement `0x94` in `L00339..L18337` are listed. Older claims read four of them:
+  `L00232` and `L21419` as candidate side-list filters, `L00804` as the reacquisition's drop of candidates below 1
+  (`AI-636`, `AI-642`), `L00208` as a living count in a retreat helper. The other 18 are not classified here.
+
+**Confidence.** Medium. High for the census rows and for the instructions of the three script windows; the `R0433`
+window is a chain window that ends at `L21418`, before the routine returns, so its stores are the window's. The
+negative covers literal compares of displacement `0x54` with 0x10 in three zones. A test of a value held in a
+register, a health test among the 18 unclassified rows, a call through a table, and code outside the zones are not
+excluded.
+
+**Unknown.** Settle with the original: a group of two melee units ordered at one monster under group orders 0, 1 and
+4; kill the monster at health -10 or less; log each member's `actor+0x50`, `ord+0x08` and `ord+0x0c` per tick from the
+death to the first AI slot after it, and the monster's `+0x14` on the same ticks.
+
+**Amends.** `AI-642`: its Unknown on the group order arms other than 0 for a member in command state 3 is narrowed: no
+literal compare of an action word with 0x10 lies in `L00339..L07036` outside `R0008` and the three script
+routines. **Extends.** `AI-374`, `AI-1146`, `AI-640`.
+
+## A 2 by 2 unit's cells and the Heal block (EXP-0699)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1298 | A 2 by 2 unit's occupy enters its cells row-major up to the first taken slot; a cell without a record gets plane bit 0x20 from `R1351`, so the computer mage's Heal block lists the unit once per entered cell in its square (Medium). | High / Medium | ● active | [EXP-0699](../experiments/EXP-0699-rom1-div-fresh3-b/) |
+
+### AI-1298
+
+Listings `evidence/n5/listings/w-R0458.txt` (the occupy `R0458` to `ret 0xc` at `L21420`, 225 instructions) and
+`evidence/n1/listings/w-R1351.txt` (`R1351` to `ret 4` at `L21421`, 98 instructions). Older claims used
+(`older-claims.tsv`): `TERR-FOOTPRINT-147`, `SAV-CELLFAIL-583`, `AI-697`, `AI-866`, `AI-923`, `AI-336`, `AI-862`,
+`AI-785`, `TERR-PASS-073`, `AI-699`, `SAV-CELLENTRY-582`, `AI-942`, `MOVE-121`, `TERR-CELLREC-146`.
+
+- Occupy. `R0050` calls `R0458` for each cell of the n by n footprint, rows outer and columns inner, and stops at
+  the first refusal with the earlier cells entered (`TERR-FOOTPRINT-147`, `SAV-CELLFAIL-583`). Before the slot test a
+  nonzero operation other than 26 calls `R1137` or `R1138` (`L16442..L06059`); effects not read,
+  `SAV-CELLENTRY-582`. For a domain 1 or 2 unit
+  with a record found by the lookup at `L17468`, a nonzero slot `+4` (`cmp dword ptr [eax + 4], 0` / `je L21422`,
+  `L02040`, `L21423`) calls `R0459` and returns 0 (`L21424`, `L21425`); a zero slot takes the unit
+  (`L07121`), writes the record back (`R1362` at `L18422`), calls `R0453` (`L07022`) and returns 1. With no
+  record it calls `R1351(key)` (`L18430`), looks the key up again (`L18426`; zero returns 0 at `L21426`),
+  stores the unit in slot `+4` (`L14144`), writes back (`L18423`), calls `R0453` (`L07170`) and returns 1.
+- Record creation. `R1351`, finding no entry for the key (`test eax, eax` / `je L21427`, `L21428`, `L21429`),
+  zeroes the 13-dword scratch, copies the plane-0 byte and the `+0x10000` plane byte of the key into scratch bytes 0
+  and 1 (`L07062..L21430`), inserts an entry (`L21431..L21432`), copies the scratch into it and ORs 0x20 into
+  the `+0x10000` plane byte (`L21433..L21434`). With an entry it copies the record into the scratch and returns
+  with no plane store (`L21435..L21436`).
+- A cell without a record therefore gets bit 0x20 in its `+0x10000` plane byte from `R1351`, the bit the block
+  builder tests, and each entered cell gets the unit in slot `+4`, the slot it reads (`AI-697`). For a cell whose record
+  exists `R1351` stores nothing; the bit there comes from the call that created the record and is assumed to survive
+  `R0453`, not read here (Medium). A 2 by 2 unit whose four cells hold no domain 1 or 2 actor in
+  slot `+4` enters all four. When one of its cells already holds such an actor, the cells before that cell in row-major
+  order are entered and the rest are not.
+- Heal block. The computer mage's Heal routine `R0113` calls the block builder `R0020` on its own cell word with
+  the spell's `+9` radius (`AI-862`, `AI-785`). The builder takes the centre cell, then rings 1 to r of the (2r+1)²
+  square (`AI-336`), reads slot `+4` of each cell with bit 0x20 and appends with no duplicate test (`AI-697`). The 2 by
+  2 unit is listed once per entered cell inside the mage's square: four times when its whole footprint lies inside,
+  fewer when the square's edge cuts it.
+
+**Confidence.** High for the instructions of the two bodies. Medium for the composition: the loop order and the kept
+prefix are `SAV-CELLFAIL-583` and `TERR-FOOTPRINT-147`; the ring order, the radius byte and the Heal pick are older
+claims of High / Medium grade; `R1342`, `R1362`, `R0453` and `R0459` are named, not read here; whether a
+unit placed "beside" another shares a cell with it depends on the placing routine's anchor (`MOVE-087`), not read here.
+
+Scope. `allods2.exe` is outside this experiment's input population and not read; the EN and RU `rom.exe` are one
+file (`d1-counts.tsv`).
+
+**Unknown.** Settle with the original: place a 2 by 2 unit (side 2 per `AI-699`, an Ogre or Troll) beside a unit and,
+separately, with one footprint cell on an occupied cell; save and compare slot `+4` and plane bit 0x20 of the four
+cells; then damage the unit beside a computer mage holding Heal and record `ord+0x28` after the mage's pass.
+
+**Amends.** `TERR-PASS-073`: its writer list of the `+0x10000` plane does not name `R1351`, which ORs 0x20 into it
+at `L21434` through a pointer formed by `lea` at `L21437`. **Extends.** `AI-697`, `AI-866`, `AI-923`,
+`SAV-CELLENTRY-582`, `AI-942`, `MOVE-121`, `TERR-CELLREC-146`.
 
 ## Where a domain-3 victim is refused outside the group scorers (EXP-0697)
 
@@ -13772,3 +13898,245 @@ log `actor+0x50`, `ord+0x08`, `ord+0x0c` and `ord+0x09` per tick from the order 
 repeat for a mage with no attack order.
 
 **Amends.** None. **Extends.** `AI-489`, `AI-530`, `AI-1261`, `MAGIC-321`.
+## Group passes, member add and refused cast approach (EXP-0698)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1294 | With no group target a human participant's member has no command-state store from orders 1, 2 or 4 but on order 4's arrival or latch pass; in `L06931..L18337` `mover+0x7c` changes only there, to 0 (Medium for callees outside the arms). | High / Medium | ● active | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
+| AI-1295 | Group LOAD (`L08194`) adds members to a Group whose order it restored, so order 4 is possible there; `R0152` writes `actor+0x70` only; other sites Medium. | High / Medium | ● active | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
+| AI-1296 | A refused kind-8 approach stores `ord+8` = 0 and runs `R0004` with `actor+0x50` unchanged; `ord+0xc` changes only on a pick; the state arm re-stores kind 8 at the next AI-slot pass. | Medium | ● active | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
+
+### AI-1294
+
+Listings `evidence/n1/listings/w-R0154.txt` (146 instructions, `R0154` to `ret 8` at `L16403`, whole) and
+`evidence/n2/listings/w-R0088.txt` (48 instructions, to `ret 4` at `L21438`, whole); store census
+`evidence/n1/dispstores.tsv` with counts in `evidence/derived/d1-n1-dispstores.tsv`. Older claims used
+(`older-claims.tsv`): `AI-520`, `AI-648`, `AI-660`, `AI-658`, `AI-519`, `AI-527`, `AI-1259`, `AI-1113`, `AI-886`.
+
+- Orders 1 and 2 (`AI-520`, `AI-648`, not re-read). With `ord+0x20` = 0, a member at a cell centre on its post (order 1,
+  `ord+0` equal to the cell) or on the order's cell (order 2), with `Player+0x28` = 0, runs `R0015`. Off it, the arm
+  stores `ord+8` = 1 and `ord+0xa` = the post (order 1) or the cell argument (order 2). `R0015` stores `ord+0x60` =
+  1 and, through `R0018`, `ord+8` = 8, `ord+0x28`, `ord+0x30` and `ord+0x14` on a heal, else `ord+8` = 0 (`AI-1259`).
+  Neither arm stores `actor+0x50` or the post `ord+0`.
+- Order 4 (`R0154`). The arm reads no `ord+0x20`. Per member:
+  - Arrival: the cell word equals `ord+0xa` (`cmp` at `L00452`, `jne L06958`), `R0040` reports a centre (`je
+    L06958` at `L21439`) and `ord+0x50` is 0 (`cmp` at `L01876`, `jne L06958` at `L21440`). It stores mover
+    byte 1 from byte 0, `ord+0x14` = reach, `ord+0x60` = 0, `mover+0x7c` = 0 (`L21441`, base `[esi+0x154]` loaded at
+    `L21442`) and `actor+0x54` = 0, calls `R0007`, stores `ord+0x50` = 0, calls `R0088`, stores `ord+0x50` = 1
+    (`L16345`) and `mover+0x90` = 0, then calls `R0022` (`L14830`).
+  - `R0088` stores mover byte 1, `ord+0x14`, `ord+0x60` = 0, `mover+0x7c` = 0 (`L21443`), `actor+0x54` = 0,
+    `ord+0x50` = 0, `actor+0x50` = 0xc (`L01859`), the post `ord+0` = the cell word (`L21444`) and `ord+8` = 0
+    (`L21445`).
+  - Latch, path (b): not arrived, `mover+0x90` nonzero and the cell equal to `mover+0x76` (`L06958..L01714`). Three
+    `R0007` calls, `ord+0x50` = 0, `actor+0x50` = 0xc (`L00454`), post = cell (`L18373`), `ord+8` = 0
+    (`L18374`), `ord+0x50` = 1, `mover+0x90` = 0, then `R0022`.
+  - Otherwise `ord+0x50` nonzero calls `R0022` only (`L00455..L14830`); `ord+0x50` = 0 re-issues the walk:
+    `ord+0x6c` = 1 when `[grp+0x3c]+0x44` is nonzero, `ord+8` = 1 and `ord+0xa` rewritten from itself
+    (`L01716..L14832`), with no command-state, post or mover store.
+  - After the arrival pass `ord+0x50` is 1, so every later pass calls `R0022`: pending 6, `ord+0xc` and `ord+0x14` on
+    a pick; with none, a human participant's member runs `R0015` (`AI-658`, `AI-886`).
+- `+0x7c`. In `L06931..L18337` the census finds 67 stores with displacement 0x7c, none of byte width. None lies in
+  `R0024..R0154` (the arms of orders 1, 2 and 5) or in `R0022..L20107` (acquisition, engage, heal arm and
+  pending store); one each lies in the order 4 arm (`L21441`), `R0088` (`L21443`) and `R0007` (`L21446`,
+  mover `+0x7c` := 0, `AI-527`). In `L06931..L18337` the mover dword `+0x7c` changes only on an order 4 arrival or
+  latch pass, to 0 (Medium for callees outside the arms): no store at displacement 0x7c lies in the arms of orders 1, 2
+  and 5 or in `R0022..L20107`. No byte store at displacement 0x7c lies in the range, so
+  an actor byte `+0x7c` is not written there.
+
+**Confidence.** High for the order 4 arm and `R0088` (whole windows; EN and RU `rom.exe` have one SHA256,
+`evidence/n1/images.tsv`). High / Medium for orders 1 and 2, from `AI-520`'s windows. Medium for `+0x7c` afterwards: the
+census covers displacement 0x7c only (not stores at 0x79..0x7b that overlap it), callees outside the range (`R0045`,
+`R0019`, `R0040`, `R0140`) are not swept, and the base of each dword store outside the read windows is not
+classified.
+
+**Unknown.** Settle with the original: a human party under Guard, under script order 2 and under Move, no hostile in
+sight; log `ord+8`, `ord+0xa`, `ord+0`, `actor+0x50`, `mover+0x7c` and the actor byte `+0x7c` of each member at each
+group pass for four passes after arrival.
+
+**Amends.** None. **Extends.** `AI-520`, `AI-648`, `AI-660`, `AI-658`, `AI-519`, `AI-372`, `AI-908`, `AI-910`, `AI-370`.
+
+### AI-1295
+
+Listings `evidence/n1/listings/w-R0152.txt` (26 instructions, to `ret 4` at `L21447`, whole),
+`w-L21448-multi.txt` (`L21448..L21449`), `w-R0062-0.txt`, `w-R0062-1.txt` (`R0062..L21450`),
+`w-R0432-0.txt`, `w-R0432-1.txt` and `evidence/n2/listings/w-L21451-multi.txt`; rel32 census
+`evidence/n1/callers.tsv` (counts `evidence/derived/d1-callers.tsv`: 15 sites of `R0152`, `L07381..L08194`).
+Older claims used: `AI-635`, `AI-1178`, `AI-1111`, `AI-643`, `AI-644`, `SAV-GRPLOAD-560`, `AI-453`, `PARTY-040`.
+
+- The add `R0152(actor)` on a Group: when `actor+0x70` is nonzero it calls the remove `R1140` on that Group
+  (`L08348..L08349`), appends the actor (`R0292`, `L06064`), stores `actor+0x70` = the Group (`L06065`) and
+  Group `+0x44` = `actor+0x14` (`L06066`). It writes no order, command-state, pending, post or mover field.
+- Group LOAD, `L08194`: the AI block, order byte included, is restored before the members are appended through
+  `R0152` (`SAV-GRPLOAD-560`, High). A Group saved at order 4 therefore receives each member at order 4; the member's
+  order record is its own LOAD's.
+- Map spawner, `L10367` in `R0151`: the loop walks the Groups of `Player+0x24` and adds to the first whose `+0x1c`
+  equals the record's `+0x40` (`cmp` at `L00293`, `jne L21452`); with none it constructs a Group (`L21453`),
+  appends it (`L00295`), adds (`L10368`) and stores the key (`L00296`). Its one rel32 caller is `L00958`.
+- Fresh Groups: `R0062` constructs a Group (`L14244`), appends it (`L19978`) and adds every loaded actor to it
+  (`L16260`). `R0432` adds to its argument (`L16262`); its one caller `L18976` passes `[ebp-0x10]`, the Group
+  whose `+0x1c` it stores and which it appends at `L19980` (construction before the window, `AI-1178`). The join
+  (`L07381`, `AI-643`), the order prologue (`L18751`, `L18752`, `AI-1111`), the raise arm (`L16261`, `AI-644`),
+  the hire loop (`L07345`, `PARTY-040`) and `L13995`, `L07349`, `L07347`, `L14324` (a Group construction and
+  append before the add, `AI-1178`, Medium) add to fresh Groups; the join walk (`L10369`) adds to its head Group
+  (`AI-453`).
+- Group LOAD (`L08194`) appends members after restoring the Group's AI block, so a Group saved at order 4 receives
+  members at order 4 (High). Of the other 14 rel32 sites, `L10367`, `L16260` and `R0432`'s caller were read; the
+  join walk `L10369` and the spawner's keyed Group add to an existing Group whose order was not read (Medium that no
+  other site adds to a Group at order 4). Group order 4 has one writer, the move setter, which resets each member first
+  (`AI-635`).
+
+**Confidence.** High for LOAD and the add body `R0152`, and for the three read sites. Medium for the population: rel32 sites only (indirect
+calls are outside the census), four sites classed by `AI-1178`'s shape match, the map spawner's Group order at map load
+taken from the single-writer claim, and `SAV-GRPLOAD-560`'s order of restore not re-read here.
+
+**Unknown.** Settle with the original: save while a party walks under Move, load, and record the Group order byte and
+each member's `actor+0x70`, `ord+0x50` and `ord+8` before and after the first group pass.
+
+**Amends.** `AI-635`: its Unknown, a route that adds a member to a Group already at order 4, is answered for Group
+LOAD; the other sites are Medium.
+**Extends.** `AI-1178`, `AI-644`, `SAV-GRPLOAD-560`.
+
+### AI-1296
+
+Composed from published bodies; the only new read is the rel32 census `evidence/n1/callers.tsv` (`R0018` site
+`L14884` in the state arm). Older claims used: `AI-1163`, `AI-511`, `AI-328`, `AI-660`, `AI-658`, `AI-385`,
+`MAGIC-253`, `MAGIC-569`, `AI-1293`, `AI-1259`.
+
+- Refusal tick. Row 8 fails the gate and calls `R0042`; an empty route stores `mover+0x98` = 1 (`MAGIC-569`). The
+  epilogue clears it and, for any command state but 1, 0xa and 0x17, stores `ord+8` = 0 (`L00114`) and calls
+  `R0004` (`L00011`) (`AI-1163`, `AI-511`). `actor+0x50` is not stored: 0xd for a player's book cast at a unit.
+- `R0004`. With a candidate it stores `ord+0xc` (`L00121`, its only `ord+0xc` store, `AI-328`) and `ord+8` = 6,
+  then `ord+8` = 0 for a mage of reach below 2 owned by a human participant; in reach it installs a strike (progress 1,
+  action 3), else it turns and stores action 1. With none it stores `ord+8` = 0 (human owner) or 0xb (`AI-511`).
+- Later ticks. `ord+8` = 0 runs no executor row (`AI-660`); `ord+8` = 6 runs row 6. At the next AI-slot pass (once per
+  16 counter values, `AI-385`) the state arm re-issues kind 8 through `R0018` (`L14884`): `ord+8` = 8, `ord+0x28`,
+  `ord+0x30`, `ord+0x14` (`MAGIC-253`, `AI-1259`), and that tick's executor pass approaches again.
+- Over 20 ticks the record therefore reads: `actor+0x50` 0xd throughout; `ord+8` = 8 on each tick that reaches the
+  approach, 0 (or 6, or 0xb) from each refusal to the next AI-slot pass, one or two refusals in the 20 ticks; `ord+0xc`
+  constant except on a refusal with a pick.
+
+**Confidence.** Medium: a composition of `AI-1163`, `AI-511` and `AI-328` (High and High / Medium) with the AI-slot
+period (`AI-385`, Medium for its routes); the empty-route condition, the candidate set and the slot phase are not
+observed.
+
+**Unknown.** Settle with the original: a mage book-casts at a unit behind an impassable line; log `ord+8`, `ord+0xc`,
+`actor+0x50`, `mover+0x98` and the tick counter each tick for 20 ticks.
+
+**Amends.** None. **Extends.** `AI-1163`, `AI-511`, `MAGIC-253`, `AI-1221`, `AI-1251`, `AI-1076`.
+
+## Victim-replacing install, facing through a cycle, acquisition after a pickup (EXP-0701)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1303 | The install `R0005` has one rel32 site, in `R0004`, which has one, the executor tail `L00011`; no image dword names either; a cycle in progress reaches it, on the paths found, only with a nonzero entry `mover+0x98`. | Medium | ● active | [EXP-0701](../experiments/EXP-0701-rom1-div-fresh3-d/) |
+| AI-1304 | `R0810`, the seven callees `AI-646` left unread and 13 of their callees hold no `0x154` operand; the five gated strike installs pass the facing gate, `L06163` (pending 2) does not, so the read gated cycle keeps its install facing. | Medium | ● active | [EXP-0701](../experiments/EXP-0701-rom1-div-fresh3-d/) |
+| AI-1305 | After a pickup ends at state 0xc the actor acquires through `R0022` at the next group pass that reaches the actor, 1 to 16 ticks later (`AI-1092`, `AI-1114`, Medium): hostiles in sight, lowest score within reach. | Medium | ● active | [EXP-0701](../experiments/EXP-0701-rom1-div-fresh3-d/) |
+
+### AI-1303
+
+Census `experiments/EXP-0701-rom1-div-fresh3-d/evidence/n1/callers.tsv` (rel32 calls and jumps, linear sweep),
+`evidence/n2/dwordrefs.tsv` and `evidence/n2/entries.tsv`; listing `evidence/n3/listings/w-R0005-0.txt`; counts in
+`evidence/derived/d1-counts.tsv`. Root: EN `rom.exe`, SHA-256
+`942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`; the RU `rom.exe` is the same image. Older claims
+used (`older-claims.tsv`): `AI-365`, `AI-1050`, `AI-1049`, `AI-510`, `AI-516`, `AI-533`, `AI-645`, `AI-798`, `AI-925`,
+`AI-405`, `SAV-1406`, `AI-619` (rel32 census of `R0005`, the same single caller `L00012`), `AI-511` (the tail
+branch that reaches `R0004`).
+
+- Callers. `R0004` has one rel32 site, the call at `L00011` (`n1_rel32_sites_R0004` 1); `R0005` has one,
+  the call at `L00012` inside `R0004` (`n1_rel32_sites_R0005` 1). No dword of the image equals `R0005`,
+  `R0004`, `L13263`, `L14680`, `L14681`, `L14742` or `L14682` (`n2_dword_hits` 0).
+- The install. `R0005` (read whole, `R0005..L18398`) stores `ord+0x09` = 1 (`L00747`), `ord+0x15` = 0
+  (`L16193`), `actor+0x54` = 3 (`L00739`) and `actor+0x5c` = `ord+0x0c` (`L21454..L04074`), then `ret 4`. It
+  stores neither `actor+0x58` nor anything through `actor+0x154`.
+- State at the entry `L00011`. The executor's common tail at `L00010`, reached by every progress arm
+  (`AI-510`), has consumed and cleared a nonzero `mover+0x98`; the command state is not 1, 0xa or 0x17, and pending 0
+  has been stored (`AI-365`, `AI-645`). Progress is whatever the pass entered with.
+- State at the entry `L00012`. Inside `R0004`, after a pick stored `ord+0x0c` and pending 6, and only when the
+  in-position gate `R0041` passes for the pick at reach (`AI-798`, `AI-1050`, `AI-405`).
+- During a cycle. The progress 1 and 2 arms call nothing (`AI-1049`, `AI-510`), and the three setters of
+  `mover+0x98` = 1 lie in `R0178`, `R0043` and `R0055` (`AI-1049`), whose call sites are executor rows,
+  `R0087`, `R0042` and five sites `L14182`, `L14756`, `L14183`, `L14757`, `L14758`. Each of those
+  five has `R0042` as its nearest rel32 target at or below (`n2/entries.tsv`), so they lie in the state functions
+  that have no rel32 site (`AI-516`) and no `0F 8x` jump or dword site (`AI-533`; this census agrees for the dword
+  form). No found path sets the flag between executor passes,
+  so a pass at progress 1 or 2 reaches `R0004`, on the paths found, only with a flag it entered with: a LOAD of a mover block holding a
+  nonzero `mover+0x98` (`SAV-1406`, `AI-1050`). Then `R0005` replaces `actor+0x5c` and sets progress 1 while the
+  phase `actor+0x58` stays. The same-invocation case of `AI-365` (state 0x16) clears the old progress first.
+
+**Confidence.** Medium. The rel32 and dword censuses see neither computed calls nor table slots formed by base plus
+index, nor short and conditional jumps (`AI-516`); the composed steps carry their cards' grades.
+
+**Unknown.** Whether the five state functions run at all, and a native nonzero entry flag. Settle with the original:
+EN `rom.exe`, map 1, a skirmish with a computer group; log every entry of `L13263`, `L14680`, `L14681`,
+`L14742`, `L14682` and, at `L00010`, `mover+0x98`, `ord+0x09`, `actor+0x54`, `actor+0x58` and `actor+0x5c`
+per pass; then repeat `AI-1050`'s LOAD run.
+
+**Amends.** None. **Extends.** `AI-365`, `AI-1049`, `AI-1050`, `AI-533`, `AI-619`.
+
+### AI-1304
+
+Listings `experiments/EXP-0701-rom1-div-fresh3-d/evidence/n1/listings/` (`w-R0810-0`, `w-R0810-1`, `w-R0254-0`,
+`w-R1050-0`, `w-504003-0`, `w-R0279-0`, `w-R0126-0`, `w-L16239-0`, `w-R0476-0`, `w-R0059-0..2`),
+`evidence/n2/listings/` (13 routines) and `evidence/n3/listings/w-R2131-0.txt`; census `evidence/n2/dispany.tsv`
+(every operand of displacement `0x154` in `L08454..L21379`); tables `evidence/derived/d1-counts.tsv` and
+`d1-unread154.tsv`. Root as `AI-1303`. Older claims used: `AI-646`, `AI-637`, `AI-405`, `AI-522`, `AI-865`,
+`AI-PURSUE-040`, `AI-FACE-066`, `AI-798`, `AI-1303`.
+
+- Bodies read whole. `R0810` (to `ret 0xc` at `L21455`); the callees of `R0265` `R0254`, `R1050`,
+  `R0861`, `R0279`, `R0126` and of `R0870` `L16239`, `R0476`; their callees `R1561`, `R0442`,
+  `R2313`, `R0900`, `R1343`, `R0903`, `L16441`, `L09150`, `R0179`, `R0127`, `R2233`,
+  `L08206`, `L08207`; and `R0059`, which `R0810` calls as (actor, 0, `0x1f001304`) at `L12991` and
+  (actor, 0, 4) at `L12992`.
+- Mover access. Of the `0x154` operands in the census, 3 lie inside the windows read (`n2_disp154_inside_read_windows`),
+  all loads in `R0059` (`L21456`, `L21457`, `L21458`); their uses read the byte or word at mover `+6` or pass
+  the pointer to `R2131`, which reads one byte (MOVE-304). No read body reaches the mover pointer through a
+  `0x154` operand except `R0059`; a mover pointer passed as an argument or reached by another field is not
+  excluded, so no read body is shown to store the facing byte.
+- Unread on this path. The virtual call `[edx + 0x50]` at `L04468`; the 32 unread callees listed in `unread-q4.tsv`
+  (its row `R2131` was read in N3): for each, the first `0x154` operand at or after its entry lies beyond its
+  registry size (`d1-unread154.tsv`; the sizes are finding aids, not read); and `R2075`, `R2216`, `L20529`,
+  `R2251`, unread callees of `R0059` not in that table. Their own callees are not enumerated.
+- The install. The five writers of `ord+9 = 1` that call `R0041` pass the facing gate; `L06163` (pending order
+  2) stores `ord+9 = 1` without it (`AI-405`) and is not read here. The gate passes only when
+  `R0051(actor, target)` equals the facing byte at the moment of the test (`AI-405`, `AI-865`, `AI-PURSUE-040`),
+  and `R0005` stores no facing (`AI-1303`). A turn or step earlier in the same executor pass therefore cannot leave
+  a gated install facing elsewhere than the victim's direction at install; a failed gate takes the turn `R0250`
+  and installs nothing (`AI-798`).
+- The cycle. With `AI-637` (the swing bodies store no facing) and `AI-646` (the five virtual calls), no read instruction
+  on the melee cycle path stores the facing, so a gated cycle ends with the facing it was installed with, for an actor
+  withdrawing during a loaded cycle as for any other, unless the executor tail's turn or an unread routine writes it.
+
+**Confidence.** High for the bodies read, the census and the gate's test. Medium for the headline: the virtual call at
+`L04468`, the unread callees and the executor tail's turn are not excluded.
+
+**Unknown.** The install at `L06163`, the virtual call at `L04468` and 32 unread callees. Settle with the original: EN `rom.exe`, map 1, a hero under Retreat striking an adjacent monster after a
+LOAD mid-strike; log mover `+0`, mover `+1`, `actor+0x54`, `ord+0x09` per tick from the install to the end of the cycle.
+
+**Amends.** `AI-646` and `AI-637`: their Unknown narrows to the virtual call at `L04468` and the unread callees
+named above (an Amended line on each). **Extends.** `AI-FACE-066`.
+
+### AI-1305
+
+Composed from published bodies; no new window. Older claims used: `AI-645`, `AI-642`, `AI-1293`, `AI-530`, `AI-983`,
+`AI-ACQUIRE-002`, `AI-1092`, `AI-1094`, `AI-1114`.
+
+- Completion. Executor row 7 completes the pickup with command state 0xc (`L00027`), the post word, pending 0
+  (`L00028`) and `ord+0x50` = 1 (`L00029`) (`AI-645`).
+- The pass. The executor does not acquire; the actor's next AI call reaches the state 0xc entry `L14697` and calls
+  `R0022` (`AI-645`, `AI-642`, `AI-1293`). The group pass runs once per 16 counter values (`AI-1092`); the actor's
+  AI call is at its slot in that pass (`AI-1114`); both Medium. In a tick that has one, the group pass runs before
+  the executor slots (`AI-1094`), so the acquisition comes at the first group pass of a later tick that reaches the
+  actor, 1 to 16 ticks after the completing executor pass.
+- The ranking. `R0022` takes the candidates on the actor's own sight cells plus the remembered cell `ord+0x58`,
+  hostile only, keeps the lowest score within `actor+0x12c` (`AI-983`), nearest first and cheapest turn on a tie
+  (`AI-ACQUIRE-002`), and stores pending 6, `ord+0x0c` = the candidate and `ord+0x14` = reach, or pending 0xb followed
+  by `R0113` or `R0015` (`AI-530`, `AI-1293`).
+- No candidate. When `R0022` finds no candidate, `ord+0x0c` does not change (`AI-642`).
+
+**Confidence.** Medium: a composition of High / Medium cards; the tick order is `AI-1094`'s Medium and the counter
+cadence `AI-1092`'s Medium.
+
+**Unknown.** Settle with the original: EN `rom.exe`, map 1, a unit picks up a sack with a hostile in sight; log
+`actor+0x50`, `ord+0x08`, `ord+0x0c` and the counter per tick from the completion to the first strike.
+
+**Amends.** None. **Extends.** `AI-645`, `AI-1293`.
