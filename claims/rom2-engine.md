@@ -8416,6 +8416,8 @@ Selected evidence: [builder](../experiments/EXP-2030-rom2-first-town/evidence/me
 
 **Amended.** R2-ENGINE-1385 compares the RU inn builders, side and center constructors and the right and center painters with EN: equal after masking hexadecimal numbers of five or more digits, so these rectangles hold in RU.
 
+**Amended.** R2-ENGINE-3931: outside campaign mode (Medium: app +0x5d8 not 2, R2-ENGINE-3787) the caption refresh sets rows 0x15f and 0x160 (`Get`, `About quest`), 0x164 and 0x165 (`Select`, `About award`), the session-query caption or empty captions; once drawn, the painter decides a plaque's look by press and hover only.
+
 ### R2-ENGINE-247
 
 In EN campaign mode, generic enter `L2.00552`, bound by `L2.00739` slot +0x80, copies DLL `EnterInn` options into page+0xfc in DLL order. Option kinds 1 and 2 resolve into hire vector +0xc0; other kinds resolve into talk vector +0xe8. Actor resolution calls `R2.0071`. The initial selected index is 0 for a nonempty combined roster, otherwise -1. This option-copying body is not attributed to Kaarg; its enter override is R2-ENGINE-245.
@@ -35571,9 +35573,9 @@ editor's player +0x0c is file +8, the field R2-ASSET-238 finds as 5000, is not r
 | R2-ENGINE-1301 | ROM2 EN first-failure report: popup built as (32,100,608,380), 488 wide; text area (40,56,w-40,h-88) before call L2.01495 (unread; body top and title row Unknown); buttons 24 high at x 61..427, rows H-96, H-72. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
 | R2-ENGINE-1302 | ROM2 EN outcome pages remap the screen once through row 3 of table L2.07326 (Medium that this darkens it), then paint the lm.256 frame 0..8 on the page less 8 pixels right and bottom; children after (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
 | R2-ENGINE-1303 | ROM2 EN outcome words use font1 and colour table L2.05264: victory main row 140 anchored at the centre of its top edge; failure title slot 0x8d left-aligned, body cache text wrapped; buttons dialogs rows (rows carry R2-ENGINE-093's Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
-| R2-ENGINE-1304 | ROM2 EN outcome buttons fire on release inside and in their own Enter and ~ letter arms; a key reaching the focused button is Medium. Victory 0x41d, 0x446 via 0x47b; failure 0x445 main menu, 0x446 load page. | High / Medium | ✔ promoted (branch candidate) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
+| R2-ENGINE-1304 | ROM2 EN outcome buttons fire on release inside and in their own Enter and ~ letter arms; a key reaching the focused button is Medium. Victory 0x41d, 0x446 via 0x47b; failure 0x445 main menu, 0x446 load page. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
 | R2-ENGINE-1305 | ROM2 EN outcome page keys: Esc closes with 0x446 (failure: load page), Tab and arrows move focus, victory Up/Down step it; victory focus starts on the first child (a button: Medium), failure on id 4. | High / Medium | ✔ promoted (branch candidate) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
-| R2-ENGINE-1306 | ROM2 EN outcome reports play sound entry 0xe (victory) or 0x10 (failure), read as sfx.reg Sfx14 and Sfx16, right after showing the page; the read button bodies call no sound. | High / Medium | ✔ promoted (branch candidate) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
+| R2-ENGINE-1306 | ROM2 EN outcome reports play sound entry 0xe (victory) or 0x10 (failure), read as sfx.reg Sfx14 and Sfx16, right after showing the page; the read button bodies call no sound. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
 | R2-ENGINE-1307 | ROM2 EN movie player skips its doubling branch for a 640x360 SMK (High); destination (origin x, origin y + 60), (0,60) at 640x480 (High); drawn 1:1 and black fill around it are Medium. | High / Medium | ✔ promoted (branch candidate) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
 | R2-ENGINE-1308 | ROM2 EN/RU movie sound goes through Smacker with DirectSound use 0 and sound on; a key, mouse button, close or quit stops the whole teleport batch; a fill with colour 0 follows (Medium). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
 
@@ -35777,6 +35779,8 @@ Continue after a win.
 
 **Evidence.** [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md), question 3.
 
+**Amended.** R2-ENGINE-3933 reads slot +0x1c (`L2.16931`): with flag 0 it clears bit 1 of +0x18, which the press, release and painter test, so a button given (1, 0) is disabled.
+
 ### R2-ENGINE-1305
 
 Both pages use popup key slot +0x6c: victory EN `L2.07359` sends Up (0x26)
@@ -35827,6 +35831,8 @@ report button with sounds on.
 
 **Evidence.** [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md), question 3;
 the key names are rows of [EXP-2056](../experiments/EXP-2056-rom2-spell-presentation/)'s measured registry table.
+
+**Amended.** R2-ENGINE-3933: the base button press calls `L2.16932`, which requests sound entry 2 through `L2.02166`; the negative here, on the named bodies, stands.
 
 ### R2-ENGINE-1307
 
@@ -42368,8 +42374,8 @@ the route search (it closes every kind).
 | R2-ENGINE-1841 | ROM2 EN server character writer L2.08323 runs only when Session +0x74 is nonzero and +0x1a8 is 0; it writes the hero to `%schr\%s\%u%u.a2c` or `%u%u.a2c` through L2.07265; 9 call sites. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2209](../experiments/EXP-2209-rom2-mp-solo/RESULTS.md) |
 | R2-ENGINE-1842 | ROM2 EN join L2.00197 rejects a character when [ebp-0x10c]+0x1cc (Medium: R2-ENGINE-509's Session, map dword 0x88) is not -1 and lies below byte 2 ("too strong") or above byte 3 ("too weak") of its packed argument. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2209](../experiments/EXP-2209-rom2-mp-solo/RESULTS.md) |
 | R2-ENGINE-1843 | ROM2 EN owner word +0xa6c: 4 word-mov stores found by byte pattern; two server arms store the unit's cell (x low, y high) before passing the unit on; join and constructor store 0; respawn placement starts there (Medium). | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2209](../experiments/EXP-2209-rom2-mp-solo/RESULTS.md) |
-| R2-ENGINE-1844 | ROM2 EN view app +0x370 (ctor L2.08652, vtable L2.08653) holds three panels, ids 0x462, 0x461, 0x463; its close L2.08654 runs creation on OK when the selection is the last entry. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2209](../experiments/EXP-2209-rom2-mp-solo/RESULTS.md) |
-| R2-ENGINE-1845 | ROM2 EN protocol view app +0x350 (ctor L2.08655): OK posts 0x454, 0x455, 0x452 or 0x453 for entry type 0..3, Cancel posts 0x421; arm 0x452 opens popup app +0x34c (join, host, local). | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2209](../experiments/EXP-2209-rom2-mp-solo/RESULTS.md) |
+| R2-ENGINE-1844 | ROM2 EN view app +0x370 (ctor L2.08652, vtable L2.08653) holds three panels, ids 0x462, 0x461, 0x463; its close L2.08654 runs creation on OK when the selection is the last entry. | High / Medium / Unknown | ✔ promoted (branch candidate, amended) | [EXP-2209](../experiments/EXP-2209-rom2-mp-solo/RESULTS.md) |
+| R2-ENGINE-1845 | ROM2 EN protocol view app +0x350 (ctor L2.08655): OK posts 0x454, 0x455, 0x452 or 0x453 for entry type 0..3, Cancel posts 0x421; arm 0x452 opens popup app +0x34c (join, host, local). | High / Medium / Unknown | ✔ promoted (branch candidate, amended) | [EXP-2209](../experiments/EXP-2209-rom2-mp-solo/RESULTS.md) |
 | R2-ENGINE-1846 | ROM2 EN arm 0x459 sets the map name app +0x5d0 from `-map"`, else from server map list L2.08656, else opens map view app +0x378 (ctor L2.08657); the first two post 0x457. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2209](../experiments/EXP-2209-rom2-mp-solo/RESULTS.md) |
 
 ### R2-ENGINE-1840
@@ -42603,6 +42609,8 @@ them: press button 1 (0x426) in the main menu and record the screen.
 `evidence/generated/listings/en-app-init-370.txt`, `en-loader-ctor-L2.08652.txt`,
 `en-loader-fn-L2.08654.txt`; result handler: EXP-2035 `evidence/measured/en-app-command-L2.00787.txt`.
 
+**Amended.** R2-ENGINE-3932 reads panel +0x78 only: four plaques Accept, Delete, Rename and Cancel, their press and release sounds and the last-row tests; panels +0x74 and +0x7c stay Unknown.
+
 ### R2-ENGINE-1845
 
 - Arm 0x451 (`L2.01426`): when `L2.01986`(app +0x3d4) is 0 it calls `L2.08698`. Otherwise, when app
@@ -42644,6 +42652,8 @@ protocol of the list, press OK and record the next screen and its Esc result.
 `en-arm-453.txt`, `en-arm-454.txt`, `en-arm-455.txt`, `en-arm-489.txt`,
 `evidence/generated/scans/en-app34c-stores.txt`; popup results: EXP-2035
 `evidence/measured/en-app-command-L2.00787.txt`.
+
+**Amended.** R2-ENGINE-3934 reads the builders of views `L2.08707` and `L2.08706`: three and four base buttons with the commands it lists; which screens they are stays Unknown.
 
 ### R2-ENGINE-1846
 
@@ -42912,7 +42922,7 @@ of the script tick and the container pass within one session tick is not read, w
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-1852 | ROM2 EN client loader L2.01814 needs A and E, uses D and C, never reads B, F or C's length in its body; server loader L2.01818 needs A, E, D, uses B, F, never reads C; another path filling client +0x3f70 is Medium. | High / Medium | ✔ promoted (branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
+| R2-ENGINE-1852 | ROM2 EN client loader L2.01814 needs A and E, uses D and C, never reads B, F or C's length in its body; server loader L2.01818 needs A, E, D, uses B, F, never reads C; another path filling client +0x3f70 is Medium. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
 | R2-ENGINE-1853 | ROM2 EN creation L2.07250 and template L2.04094 call no writer (callees unread: no file written is Medium); full write L2.07266 on app +0x36c close, not 0x446, mode not 2: A, B, C, D, E (E+0x10 = 1000), no F; first file Medium. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
 | R2-ENGINE-1854 | ROM2 EN client `.a2c` writes, 7 of the writer's 8 E8 sites: all but F, A, A and E, C, B, D alone, F alone; sections High, the events reaching each (Accept, rename, key 0x1b when app +0x404 is 1, hotkey, 0xb3/0xba, pump arms) Medium. | High / Medium | ✔ promoted (branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
 
@@ -42953,6 +42963,8 @@ passed to the reader); other readers of the static buffer are not searched (Medi
 `evidence/nav/nav1/scans/en-calls-L2.01814.txt`; `evidence/nav/nav2/listings/en-loadcall-L2.08751.txt`,
 `en-loadcall-L2.08746.txt`, `en-loadcall-L2.08748.txt`, `en-loadcall-L2.08754.txt`; committed
 `out/code/listings/en-charfile-client.txt`, `en-charfile-server.txt` (EXP-2052).
+
+**Amended.** R2-ENGINE-3932: `L2.08751` is slot +0x58 of panel +0x78, the 0x202 slot (Medium: 0x202 as the left release, R2-ENGINE-1191); the Delete plaque's release runs the dialog, and does nothing on the last row (EN).
 
 ### R2-ENGINE-1853
 
@@ -47413,6 +47425,8 @@ EN and RU `allods2.exe`: `evidence/native/23-a59-a60-a68-a73-en` (`code-R2.0048.
 **Builds on.** R2-ENGINE-051, R2-ENGINE-247, R2-ENGINE-343, R2-ENGINE-344, R2-ENGINE-496, R2-ENGINE-582, R2-ENGINE-583, R2-ENGINE-584, R2-ENGINE-802, R2-ENGINE-807, R2-ENGINE-969, R2-ENGINE-1386, R2-ENGINE-1682.
 
 **Evidence.** [EXP-2253](../experiments/EXP-2253-rom2-town-shop-saves/EXP-2253.md) question A68; `older-claims.tsv`; passes 23 to 25.
+
+**Amended.** R2-ENGINE-3930 reads the event class of `L2.00743`: it is slot +0x58 of the right panel, the 0x202 slot under R2-ENGINE-1191.
 
 ### R2-ENGINE-2760
 
@@ -59780,3 +59794,262 @@ R2-ENGINE-1987, R2-ENGINE-3011, R2-ENGINE-1314, R2-ENGINE-1315, R2-ENGINE-2563.
 
 **Evidence.** [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) Q4; `evidence/native/01`, `02`;
 `evidence/derived/refs.tsv`.
+## ROM2 multiplayer screens: press frames and sounds of their controls (EXP-2290)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-3930 | ROM2 Inn panel, EN: Exit press requests Out.wav; About release (non-campaign) Talk.wav; Get no direct call; RU Medium. | High / Medium | ● active | [EXP-2290](../experiments/EXP-2290-rom2-mp-button-sounds/EXP-2290.md) |
+| R2-ENGINE-3931 | ROM2 Inn panel painter tests only +0x110, hover, press; captions Get/About quest, Select/About award, query or empty. | High / Medium | ● active | [EXP-2290](../experiments/EXP-2290-rom2-mp-button-sounds/EXP-2290.md) |
+| R2-ENGINE-3932 | ROM2 EN char panel +0x78 (MP page Medium): Accept/Delete/Cancel presses request Click_Ok/Delete/Undo; Rename release. | High / Medium | ● active | [EXP-2290](../experiments/EXP-2290-rom2-mp-button-sounds/EXP-2290.md) |
+| R2-ENGINE-3933 | ROM2 base button L2.07351, EN/RU: an enabled mouse press requests sound entry 2; release, Enter, hotkey none. | High / Medium | ● active | [EXP-2290](../experiments/EXP-2290-rom2-mp-button-sounds/EXP-2290.md) |
+| R2-ENGINE-3934 | ROM2 EN builders L2.16933/L2.16934/L2.16935: base buttons; L2.08707 disables id 0xa at +0x68 0; names Unknown. | High / Medium / Unknown | ● active | [EXP-2290](../experiments/EXP-2290-rom2-mp-button-sounds/EXP-2290.md) |
+
+### R2-ENGINE-3930
+
+EN `allods2.exe` read; RU by masked pairs. Right panel vtable `L2.16936` (EN, pass 01 `slots-L2.16936.txt`): slot +0x54
+`L2.03674`, +0x58 `L2.00743`, +0x5c `L2.16937`. The base message routine sends 0x201 to slot +0x54, 0x202 to +0x58 and
+0x203 to +0x5c when it reaches the object's own slot (R2-ENGINE-1191). P is page +0x5c of the panel (R2-ENGINE-3855).
+
+- **Press, slot +0x54** (EXP-2031 `en-inn-right-shared-slot-54-L2.03674.txt`, RU `ru-...-L2.16938.txt`; derived
+  `pairs.tsv` row `inn-right-press`, all rows equal under the mask). It stores the hit index of `L2.16939` at +0xc0;
+  `cmp [ebp-8],2` / `je L2.16940` at `L2.16941`: for index 2 (Exit) it passes page +0xb0 to `L2.00941` (`L2.16942`).
+  Indices 0 and 1 have no call of `L2.00941` at the press. Slot +0x5c calls slot +0x54 (`L2.16943`), so a double click
+  on Exit requests +0xb0 again.
+- **Release, slot +0x58** (EXP-2031 `...-slot-58-L2.00743.txt`, RU `L2.07692`). It acts only when the hit index equals
+  the saved +0xc0 (`cmp eax,[ecx+0xc0]` / `jne L2.16944` at `L2.16945`). With app +0x5d8 not 2 (`cmp [edx+0x5d8],2` /
+  `jne L2.16946` at `L2.16947`) index 0 goes to `L2.16575`, 1 to `L2.16948`, 2 to `L2.16949` (`L2.16950`..`L2.16951`).
+  Arm 0 (Get) stores P +0x13c or P +0x11c (R2-ENGINE-3855). Arm 1 (About quest): when `L2.16554` on the offer table P
+  +0x114 is nonzero (`je L2.16952` at `L2.16953`) it opens `quest%d` when `L2.16954` finds the offer (`je L2.16587` at
+  `L2.16955` skips the dialog, not the sound) and then passes page +0xb4 to `L2.00941` at `L2.16956`; otherwise, when
+  the reward list P +0x124 has entries (`L2.01221`, `je L2.16957` at `L2.16958`), it opens a treasure section and
+  passes +0xb4 at `L2.16959`; with neither it has no call of `L2.00941`. Arm 2 (Exit) calls `L2.00751` (`L2.16960`).
+- **Direct calls only.** Arms 0 and 2 have no direct call of `L2.00941`. Arm 0 holds one indirect call (the session
+  query, slot +0x14 at `L2.16171`) and calls `L2.16554` and `L2.01221`; the release also calls `L2.16961`, and the About
+  arms the dialog builder `R2.0038`. Those bodies are unread, so a sound requested inside them is not excluded.
+- **Derived tables.** `sound-calls.tsv`: the EN release calls the play routine at rows 135 (campaign Talk), 260 and
+  341, RU at rows 139, 264 and 345, each with +0xb4; `pairs-blocks.tsv`: EN rows 164..367 equal RU rows 168..371, which
+  hold both noncampaign calls. RU `L2.16962` is taken as the twin of `L2.00941` by address (no RU body read), so the RU
+  sound statements are Medium. R2-ENGINE-687 lists `Out` at `L2.03674` and three `Talk` arms of `L2.00743` (EN); the
+  arm at row 135 is the campaign arm R2-ENGINE-496 reads, rows 260 and 341 are the two arms read here; R2-ENGINE-463
+  reads the play routine.
+- **Keys.** Page +0xb0 and +0xb4 hold `SFX\Out.wav` and `SFX\Talk.wav` in the three inn page sound loaders: generic EN
+  `L2.00760` / RU `L2.16963` (EXP-2031 listings), Kaarg EN `L2.03672` / RU `L2.03673` (EXP-2031, EXP-2087;
+  R2-ENGINE-687), druid EN `L2.16964` (pass 01; strings at `L2.16965`, `L2.16966` in pass 02 `cstrings.txt`) / RU
+  `L2.16967` (pass 03; it pushes `L2.16968` and `L2.16969`, where pass 03 `locate-*.txt` finds those two strings).
+  Each loader equals its pair under the mask (derived `pairs.tsv`).
+- **Loading at entry.** The generic page entry EN `L2.00552` calls slot +0x88 at `L2.16970` and RU `L2.00553` at
+  `L2.16971`, after the last mode test and with no jump past the call (EXP-2030
+  `inn-page-slot80-L2.00552.txt`; pass 05 `run-L2.00553.txt`; derived: 483 of 489 rows equal, the six others are the
+  mode-field rows). The Kaarg and druid entries were not read here.
+
+`L2.00941` starts the sound only when `L2.00976` finds none of it playing (R2-ENGINE-687).
+
+**Confidence.** High in EN for the slot bodies, the arms, the direct calls and the bound keys. Medium: the RU sound
+statements (play routine twin by address; release by the aligned block); 0x201 and 0x202 as the left press and release
+(R2-ENGINE-1191); app +0x5d8 not 2 as outside campaign mode (R2-ENGINE-3787); that a hosted map opens these pages; that
+the Kaarg and druid entries load their sounds; that no unread callee requests a sound. Unknown: what is heard.
+
+**Unknown.** Mixing and audibility. Run: host a map with an Inn of each kind and press and release Get, About quest
+and Exit with sound on, with and without offers.
+
+**Amends.** R2-ENGINE-2759: its Unknown on the event class of the slot holding `L2.00743` (it is slot +0x58 of the
+right panel, the 0x202 slot under R2-ENGINE-1191).
+
+**Builds on.** R2-ENGINE-687, R2-ENGINE-1191, R2-ENGINE-246, R2-ENGINE-1385, R2-ENGINE-1386, R2-ENGINE-3855,
+R2-ENGINE-3856, R2-ENGINE-3787, R2-ENGINE-496, R2-ENGINE-495, R2-ENGINE-463.
+
+**Evidence.** [EXP-2290](../experiments/EXP-2290-rom2-mp-button-sounds/EXP-2290.md) Q1; `evidence/native/01/`,
+`02/cstrings.txt`, `03/code-L2.16967.txt`, `03/locate-*.txt`, `05/run-L2.00553.txt`; `evidence/derived/pairs.tsv`,
+`pairs-blocks.tsv`, `sound-calls.tsv`; EXP-2030, EXP-2031 and EXP-2087 listings named above.
+
+### R2-ENGINE-3931
+
+EN and RU `allods2.exe`. Painter slot +0x2c `L2.00749` (EXP-2031 `en-inn-right-shared-slot-2c-L2.00749.txt`, RU
+`L2.07688`; derived: all rows equal under the mask). It returns without drawing when page +0x110 is 0 (`cmp` / `jne
+L2.16972` at `L2.16973`). It draws plaque 1 first and then plaques 0 and 2 in a loop (`cmp [ebp-8],3` / `jge L2.16974`
+at `L2.16975`; `cmp [ebp-8],1` at `L2.16976` skips 1). For plaque i the caption style is `[L2.12493]` when the hover
+index +0xc4 equals i and `[L2.12494]` otherwise (`L2.16977`, `L2.16978`). When +0xc4 is i, not negative and equal to
+the press index +0xc0 (`L2.16979`..`L2.16980`, `L2.16981`..`L2.16982`) it draws picture object +0x74 + 4i and the
+caption one pixel lower (`lea [esi+eax+1]` at `L2.16983`, `L2.16984`); for plaque 1 the other arm draws object +0x84.
+No quest, offer or choice field is compared by the painter besides page +0x110 (drawn or not); the caption text comes
+from the refresh. The negative covers painter `L2.00749` (read to its `ret`, EN; equal in RU); no other drawer of these
+plaques was searched (Medium).
+
+Captions come from the refresh `L2.00750` (EXP-2030 `inn-buttons-refresh-L2.00750.txt`; RU `L2.16985`, pass 05
+`run-L2.16985.txt`; derived: 202 of 203 rows equal, the other is the mode-field row). With app +0x5d8 not 2 (`jne
+L2.16986` at `L2.16987`; outside campaign mode, Medium, R2-ENGINE-3787):
+
+| Page state (order of the tests) | Caption 0 | Caption 1 |
+|---|---|---|
+| offer table P +0x114 has entries (`L2.16554`, `je L2.16988` at `L2.16989`) | row 0x15f `Get` / `Взять` | row 0x160 `About quest` / `О задании` |
+| else reward list P +0x124 has entries (`L2.01221`, `je L2.16990` at `L2.16991`) | row 0x164 `Select` / `Выбрать` | row 0x165 `About award` / `О награде` |
+| else the session query slot +0x14 (0x11) is nonzero (`je L2.16992` at `L2.16993`) | entry 0x60 of table `L2.00859` (not read) | string `L2.16994` |
+| else | string `L2.16995` | string `L2.16996` |
+
+Rows are of text pool `L2.02397`, entry n being `main.txt` row n (R2-ENGINE-3904); their texts are pass 04
+`textrows.tsv`. The three EN strings are empty (pass 01 `cstrings.txt`). So, once drawn, Get with offers but no card
+chosen is drawn like a Get with a chosen card; with no offer or reward the plaques carry the caption of table
+`L2.00859` row 0x60 (not read; Medium that this arm is the open-quest case, R2-ENGINE-3855) or empty captions. Exit
+keeps row 0xe8 `Exit` / `Выход` (R2-ENGINE-246, pass 04).
+
+**Confidence.** High for the painter's tests and arms (EN and RU), the refresh arms and rows (EN; RU equal but the
+mode row), the EN strings and the text rows. Medium: app +0x5d8 not 2 is outside campaign mode (R2-ENGINE-3787); no
+other drawer of the plaques (not searched); the RU strings (addresses masked, contents not read); that the refresh
+runs whenever the page state changes (its callers in multiplayer were not censused; the generic entry calls it at
+`L2.16997`); which bitmap each picture object holds (the art loader `L2.16998` loads `button1on`..`button3on` and
+`button1off`..`button3off`, R2-ENGINE-246; their stores to +0x74..+0x88 were not read); the session-query caption.
+Unknown: the colours of the two styles.
+
+**Unknown.** Run: on a hosted map, open an Inn with offers, with a reward list and with neither, and record the
+plaques before and after choosing a card.
+
+**Amends.** R2-ENGINE-246: outside campaign mode (Medium, R2-ENGINE-3787) the refresh sets rows 0x15f and 0x160, 0x164
+and 0x165, the session-query caption or empty captions, instead of the Hire/Fire and Talk keys.
+
+**Builds on.** R2-ENGINE-246, R2-ENGINE-1385, R2-ENGINE-3855, R2-ENGINE-3856, R2-ENGINE-3787, R2-ENGINE-3904.
+
+**Evidence.** [EXP-2290](../experiments/EXP-2290-rom2-mp-button-sounds/EXP-2290.md) Q2; `evidence/native/01/cstrings.txt`,
+`04/textrows.tsv`, `05/run-L2.16985.txt`; `evidence/derived/pairs.tsv`; EXP-2030 and EXP-2031 listings named above.
+
+### R2-ENGINE-3932
+
+EN `allods2.exe` (passes 01, 02); RU for the press, painter and sound loader (pass 03). View app +0x370 (vtable
+`L2.08653`, R2-ENGINE-1844; the multiplayer character page: Medium) has panel +0x78 (constructor `L2.08693`, vtable
+`L2.16999`: slot +0x2c `L2.17000`, +0x54 `L2.17001`, +0x58 `L2.08751`; pass 01 `slots-L2.16999.txt`). Init `L2.17002`
+sets four rectangles and the captions rows 0xee, 0xf0, 0xf1, 0x4e of pool `L2.02397`: `Accept`, `Delete`, `Rename`,
+`Cancel` (`Принять`, `Удалить`, `Переимен.`, `Отменить`; pass 04).
+
+- **Sounds.** Activation `L2.17003` (slot +0x80) calls the list `L2.08651` and then the loader `L2.17004` at `L2.17005`;
+  its one conditional jump (`jle L2.17006` at `L2.17007`) skips only `L2.17008`. The loader binds view +0x88
+  `SFX\Click_Ok.wav`, +0x8c `SFX\Rename.wav`, +0x90 `SFX\Delete.wav`, +0x94 `SFX\Undo.wav` (pass 02 `cstrings.txt`; RU
+  `L2.17009` the same offsets with strings found by pass 03 `locate-*.txt`).
+- **Press, slot +0x54.** It stores the rectangle index of `L2.17010` at +0xd8; `cmp` / `je` at `L2.17011`, `L2.17012`,
+  `L2.17013`: index 0 passes view +0x88 to `L2.00941` (`L2.17014`), 1 passes +0x90 (`L2.17015`), 3 passes +0x94
+  (`L2.17016`), 2 none; index 0 then passes +0x88 again (`cmp [edx+0xd8],0` / `jne L2.17017` at `L2.17018`). It reads
+  no selection.
+- **Release, slot +0x58** (pass 01 `run-L2.08751.txt` to `ret 0xc` at `L2.17019`). With the hit index equal to +0xd8
+  (`L2.17020`) it jumps through table `L2.17021` (pass 02 `slots-L2.17021.txt`): 0 to `L2.17022`, 1 to `L2.17023`, 2 to
+  `L2.17024`, 3 to `L2.17025`. Each arm acts only when list panel +0xd8 is 0. Accept: `L2.17026` sends 0x445 through
+  the view's slot +0x48; Cancel: `L2.17027` sends 0x446. Delete: when the selection +0xd0 equals the count of `L2.08660`
+  on view +0x68 minus 1 (`cmp` / `jne L2.17028` at `L2.17029`) it does nothing; otherwise it asks with rows 0x5e and
+  0x5d of table `L2.04002` and on 0x447 deletes through `L2.08748` (R2-ENGINE-1852). Rename: `L2.17030` returns when the
+  selection equals `L2.17031` (count +8 minus 1) of the list at view +0x68 +0xf8 (`cmp` / `jne L2.17032` at
+  `L2.17033`), else places the edit field and sets list panel +0xd8 to 1 (`L2.17034`); the arm then passes view +0x8c
+  to `L2.00941` (`L2.17035`) in both cases. The release has no other direct sound call (derived `sound-calls.tsv`).
+- **Painter** `L2.17000` (RU `L2.17036`, all rows equal under the mask). It returns when view +0x98 is 0; for plaque i
+  the caption style is `[L2.12493]` when the hover index +0xdc is i, else `[L2.12494]`; when +0xdc is i, not negative
+  and equal to +0xd8 it first draws object +0x74 + 4i. Its comparisons are these and the loop bound 4: no selection or
+  row field decides a plaque's look. The negative covers painter `L2.17000` (read to its `ret`; RU equal under the
+  mask); no other drawer of the plaques was searched.
+
+So on the last row, which R2-ENGINE-1840 reads as the New Character entry, Delete and Rename are drawn as on any row;
+Delete's press requests `SFX\Delete.wav` and its release does nothing; Rename's release starts no edit and requests
+`SFX\Rename.wav`.
+
+**Confidence.** High for the EN bodies and for the RU press, painter and loader (equal under the mask). Medium: that
+view +0x370 is the multiplayer page (R2-ENGINE-1844: main-menu button 1 as Multiplayer is inferred); the RU release and
+rename (not read); that the last row is New Character (R2-ENGINE-1840, R2-ENGINE-2634); that the two counts compared
+are those of the list the panel shows; that the second Click_Ok call plays nothing while the first plays (`L2.00976`,
+R2-ENGINE-687); no other drawer. Unknown: what is heard.
+
+**Unknown.** Run: open the multiplayer character page, select the New Character row and a saved character, and press
+each plaque with sound on.
+
+**Amends.** R2-ENGINE-1844: its Unknown on the controls of panel +0x78 only (Accept, Delete, Rename, Cancel); panels
++0x74 and +0x7c stay Unknown. R2-ENGINE-1852: its Medium on the event of `L2.08751` (it is the panel's 0x202 slot,
+Medium under R2-ENGINE-1191; the Delete plaque's release).
+
+**Builds on.** R2-ENGINE-1840, R2-ENGINE-1844, R2-ENGINE-1852, R2-ENGINE-687, R2-ENGINE-1191.
+
+**Evidence.** [EXP-2290](../experiments/EXP-2290-rom2-mp-button-sounds/EXP-2290.md) Q3; `evidence/native/01/`,
+`02/code-L2.17030.txt`, `02/code-L2.17031.txt`, `02/slots-L2.17021.txt`, `02/cstrings.txt`, `03/`, `04/textrows.tsv`;
+`evidence/derived/pairs.tsv`, `sound-calls.tsv`.
+
+### R2-ENGINE-3933
+
+EN and RU `allods2.exe`. Base button vtable `L2.07351` (pass 01 `slots-L2.07351.txt`): +0x1c `L2.16931`, +0x20
+`L2.17037`, +0x2c `L2.01254`, +0x54 `L2.17038`, +0x58 `L2.00909`. Slot +0x1c ORs its mask into +0x18 when its flag
+argument is nonzero and clears those bits otherwise (`cmp` / `je L2.17039` at `L2.17040`); slot +0x20 returns +0x18
+AND the mask.
+
+- **Press** (EXP-2173 `en-buttoninput-L2.07364.txt`; RU `L2.17041`, pass 03): when owner +0x30 is set, slot +0x20(1) is
+  nonzero and +0x6c is 0 (`cmp` / `jne L2.17042` at `L2.17043`) it calls `L2.16932`(1).
+- **`L2.16932`** (pass 01; RU `R2.0031`, pass 03): with a nonzero argument it compares command +0x70 with 0x445 and
+  0x45a (`L2.17044`, `L2.17045`), but the stores of 4, 1 and 2 at `L2.17046`, `L2.17047`, `L2.17048` follow one another
+  with no jump, so every path leaves 2. It takes entry 2 of table `L2.02160` (`L2.02161`), calls `L2.02166`([L2.02251],
+  0, 0, 0xdc, 0) on it (`L2.17049`), stores +0x6c = 1 and calls slots +0x20(8), +0x24 and +0x34. With 0 it stores +0x6c
+  = 0 and requests no sound.
+- **Release** (EN `L2.00909`, RU `L2.17050` in EXP-2033 `ru-button-release.txt`): when enabled and +0x6c is set it
+  calls `L2.16932`(0), then posts command +0x70 when the point is inside (R2-ENGINE-1304).
+- **Keyboard.** The Enter arm `L2.07352` and the hotkey arm `L2.00910` post the command with no call of `L2.16932`;
+  they request no sound (EXP-2173 `en-buttoninput-L2.07364.txt`; both test slot +0x20).
+- **Painter** `L2.01254` (EXP-2037 EN and RU listings): with slot +0x20(1) zero (`test` / `jne L2.17051` at
+  `L2.17052`) it calls the remap `L2.03082` with 3 over its rectangle (Medium that this darkens it, R2-ENGINE-1302). In
+  the arm where +0x64 is 0 the caption takes `[L2.07348]` only when bit 1 is set (and bit 4, when +0x68 is 0) and
+  `[L2.07346]` otherwise (`L2.17053`..`L2.17054`); R2-ENGINE-313 reads the other arm and the pressed bevel.
+
+All five pairs are equal under the mask (derived `pairs.tsv`). So an enabled base button requests sound entry 2 at the
+mouse press (0x201, R2-ENGINE-1191) and none at the release or on Enter or its hotkey, whatever its command; a button
+with bit 1 clear requests no sound and posts nothing on press, release or the Enter and hotkey arms.
+
+**Confidence.** High for the bodies in EN and RU. Medium: that entry 2 is `sfx.reg` key Sfx2 (R2-ENGINE-1306's
+reading); that `L2.02166` plays (it starts only when `[L2.03675]` is nonzero, R2-ENGINE-687); the look of the remap;
+the caption colour change only in the arm where +0x64 is 0. Unknown: the sound itself.
+
+**Unknown.** Run: press an enabled and a disabled base button with sound on.
+
+**Amends.** R2-ENGINE-1306: its Unknown "a click sound from a shared input path" (the base button press requests entry
+2 through `L2.16932`, outside the bodies its negative covers; that negative stands). R2-ENGINE-1304: its Medium that
+slot +0x1c disables a button (slot +0x1c with flag 0 clears bit 1, which the press, release and painter test).
+
+**Builds on.** R2-ENGINE-1304, R2-ENGINE-1306, R2-ENGINE-313, R2-ENGINE-1302, R2-ENGINE-1191, R2-ENGINE-687.
+
+**Evidence.** [EXP-2290](../experiments/EXP-2290-rom2-mp-button-sounds/EXP-2290.md) Q4; `evidence/native/01/code-L2.16932.txt`,
+`code-L2.16931.txt`, `code-L2.17037.txt`, `slots-L2.07351.txt`; `03/code-R2.0031.txt`, `code-L2.17041.txt`, `code-L2.17055.txt`,
+`code-L2.17056.txt`; `evidence/derived/pairs.tsv`; EXP-2173, EXP-2033, EXP-2037 listings named above.
+
+### R2-ENGINE-3934
+
+EN `allods2.exe` (pass 02; RU for `L2.17057` only, pass 03). Three window builders make base buttons through
+`L2.07349`, the constructor of vtable `L2.07351` (R2-ENGINE-1304):
+
+| Builder | Window | Button ids | Commands |
+|---|---|---|---|
+| `L2.16933` | not tied here | 0x11, 0xf, 0xe, 0x10 | 0x450, 0x44f, 0x44e, 0x446 |
+| `L2.16934` | slot +0x78 of vtable `L2.17058`, view `L2.08707` (app +0x380, R2-ENGINE-1845) | 0xa, 0xb, 0xc | 0x47d, 0x47e, 0x446 |
+| `L2.16935` | slot +0x78 of vtable `L2.17059`, view `L2.08706` (app +0x39c, R2-ENGINE-1845) | 0xa, 0xb, 0xc, 0xd | 0x480, 0x481, 0x483, 0x446 |
+
+Each of these base buttons requests sound entry 2 at its mouse press when enabled (R2-ENGINE-3933). The builders also
+create other children (list and field constructors and further pushes in `run-L2.16934.txt`, `run-L2.16935.txt`) whose
+classes were not read.
+
+- **Join state.** `L2.17057` (RU `L2.17060`, equal under the mask): when its argument is nonzero (`test` / `je L2.17061`
+  at `L2.17062`) and +0x68 is nonzero (`cmp` / `je L2.17061` at `L2.17063`) it calls slot +0x1c(1, 1) of child 0xa;
+  otherwise slot +0x1c(1, 0) and `L2.16932`(0). The builder calls it at `L2.17064` with the first entry string of
+  list +0x6c +8 or the string pointer `L2.17065`, nonzero in both cases, so after the build child 0xa is enabled
+  exactly when +0x68 is nonzero. +0x68 is the second out-argument of `L2.17066`(+0x70, +0x68) on object `L2.08702`
+  (`L2.17067`); that body was not read. The handler `L2.13397` calls `L2.17057` at `L2.17068` and `L2.17069`; their
+  arguments were not read.
+- **Census** (pass 02 `refs-*.txt`, rel32 byte-scan candidates in EN `.text`): no direct call of `L2.00941`,
+  `L2.02166`, `L2.02161` or `L2.00974` lies in `L2.17070`..`L2.17071`; the two calls of `L2.16932` there are at
+  `L2.17072` and `L2.17073`, each after `push 0`. The other children's classes lie outside that range and were not
+  read, so a sound requested by them is not excluded (Medium).
+
+**Confidence.** High for the base button constructions and commands, the join-state branch (EN and RU) and the
+direct-call census of the range. Medium: what +0x68 counts (`L2.17066` unread); sounds from the other children or
+from register calls. Unknown: which window is Select Connection, TCP/IP Settings or Create or Join Game, and which
+button is Games or Join (captions in table `L2.04002` were not read); so how Games and Join look with no listed session
+is Unknown, except that a base button with bit 1 clear is drawn through the disabled arm of R2-ENGINE-3933.
+
+**Unknown.** Static: the rows of table `L2.04002` (rows 0x78, 0x79 and the L2.16933 caption rows) and the body of
+`L2.17066`. Run: in the EN original, open each connection window with no session listed and record which plaques look
+disabled.
+
+**Amends.** R2-ENGINE-1845: its Unknown on what views `L2.08706` and `L2.08707` show (their builders make the base
+buttons listed).
+
+**Builds on.** R2-ENGINE-1304, R2-ENGINE-1845, R2-ENGINE-2796, R2-ENGINE-3933.
+
+**Evidence.** [EXP-2290](../experiments/EXP-2290-rom2-mp-button-sounds/EXP-2290.md) Q4; `evidence/native/01/code-L2.17057.txt`,
+`refs-L2.16932.txt`, `refs-L2.07349.txt`, `slots-L2.17058.txt`, `slots-L2.17059.txt`; `02/run-L2.16934.txt`, `run-L2.16933.txt`,
+`run-L2.16935.txt`, `code-L2.17074.txt`, `refs-*.txt`; `03/code-L2.17060.txt`; `evidence/derived/pairs.tsv`.

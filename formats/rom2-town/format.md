@@ -1565,3 +1565,36 @@ unapplied through a SAVE and a LOAD. Other Effect keys, shield and second hand s
   is R2-ENGINE-781's byte compare (Medium). RU `L2.05721`, the pair of the EN `#summon` builder, keeps a Unit by name
   when its word `+0xe` is nonzero, else a Human; RU byte `+0x13c` has the EN value set 0 to 5; 30 E8 rel32 byte matches
   reach the RU fog word-buffer accessor (R2-ENGINE-3838).
+
+Second-game multiplayer screen controls. An enabled base button requests sound entry 2 at the mouse press and none at
+the release or on Enter or its hotkey; a button with bit 1 clear requests no sound and posts nothing on press, release
+or the Enter and hotkey arms; its painter calls the remap `L2.03082` with 3 over its rectangle (Medium that this darkens
+it), and the caption takes the other colour in the arm where +0x64 is 0 (R2-ENGINE-3933). On the Inn right panel (EN;
+RU Medium), pressing Exit requests `SFX\Out.wav`; outside campaign mode (Medium), releasing About quest requests
+`SFX\Talk.wav` when offers or rewards are listed; Get has no direct call of the play routine (R2-ENGINE-3930). Once
+drawn (page +0x110 nonzero), a plaque's picture and caption style change only with press and hover; the caption text
+depends on the page state (R2-ENGINE-3931). On panel +0x78 of the EN character page (the multiplayer page: Medium),
+the presses of Accept, Delete and Cancel request Click_Ok, Delete and Undo, Rename's release requests Rename, and its
+painter compares no row (R2-ENGINE-3932). The EN builders `L2.16933`, `L2.16934` and `L2.16935` create base buttons
+with the listed commands; child 0xa of view `L2.08707` is disabled while its +0x68 is 0, and which screens and buttons
+the owner's names denote is Unknown (R2-ENGINE-3934). These claims amend R2-ENGINE-246, R2-ENGINE-1304,
+R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845, R2-ENGINE-1852 and R2-ENGINE-2759.
+
+## Multiplayer Inn right panel and character panel controls
+
+Sounds are requests through the play routine (direct calls; what is heard is Unknown). Inn rows: EN read, RU Medium;
+the non-campaign arms are those with app +0x5d8 not 2 (Medium). Character rows: EN panel +0x78 (the multiplayer page:
+Medium).
+
+| Control | Press (0x201) | Release (0x202) | Look | Claim |
+|---|---|---|---|---|
+| Inn Get (plaque 0) | no direct call | stores the choice; no direct call | press and hover only (painter returns when page +0x110 is 0); caption row 0x15f, 0x164, the session-query caption or empty | R2-ENGINE-3930, R2-ENGINE-3931 |
+| Inn About quest (plaque 1) | no direct call | requests `SFX\Talk.wav` (page +0xb4) after the offer or treasure text, when offers or rewards are listed | press and hover only (painter returns when page +0x110 is 0); caption row 0x160, 0x165 or empty | R2-ENGINE-3930, R2-ENGINE-3931 |
+| Inn Exit (plaque 2) | requests `SFX\Out.wav` (page +0xb0); again on a double click | leaves through `L2.00751`; no direct call | press and hover only (painter returns when page +0x110 is 0); caption row 0xe8 | R2-ENGINE-3930, R2-ENGINE-3931 |
+| Character Accept | requests `SFX\Click_Ok.wav` | 0x445 | press and hover only (painter returns when view +0x98 is 0) | R2-ENGINE-3932 |
+| Character Delete | requests `SFX\Delete.wav` | question and delete; nothing on the last row | press and hover only (painter returns when view +0x98 is 0) | R2-ENGINE-3932 |
+| Character Rename | no direct call | edit field (not on the last row), then requests `SFX\Rename.wav` | press and hover only (painter returns when view +0x98 is 0) | R2-ENGINE-3932 |
+| Character Cancel | requests `SFX\Undo.wav` | 0x446 | press and hover only (painter returns when view +0x98 is 0) | R2-ENGINE-3932 |
+| Base button (`L2.07351`) | requests sound entry 2 when enabled | posts its command inside; no sound (Enter and hotkey: no sound) | bit 1 clear: remap `L2.03082` with 3 (Medium that it darkens); other caption colour in the arm +0x64 = 0 | R2-ENGINE-3933 |
+
+R2-ENGINE-3931 amends R2-ENGINE-246's caption keys for multiplayer pages.
