@@ -1037,3 +1037,46 @@ sends quest.txt `#quest<k>` to the dialog (Medium: that the buffer holds quest.t
 header (RU row 45); on a missing section the loader leaves an empty body (R2-ENGINE-343), and what the dialog then shows
 is Unknown. The completion, failure and reward notices and the quest panel line are not read.
 R2-ENGINE-3838, the ledger card before these claims, is not narrowed by these reads.
+
+## Inn enchant reward: the last entry of the reward list (additions)
+
+The entry the Inn page labels `treasureenchant` is a copy of one piece the player's unit `[P +0x38]` wears (weapon
+`+0x74`, second hand `+0x78` or an armour slot), with the value of its first effect raised (R2-ENGINE-3890, RU and EN).
+The builder makes it only when (at least four of the unit's words `+0xa8 + 2i`, i = 1..5, exceed 75 and the reward
+value R is at least 1000000) or owner byte `+0xa78` > 0x32 (the test of R2-ENGINE-2342); then it collects every worn piece with
+effects whose level word `+0x48` covers the tag weight C and whose tag has a nonzero limit L, raises each copy's first
+effect by A = trunc(R x L / 8000000) (at least 1, at most L, at most trunc(`+0x48` / C)), keeps one at random and
+appends it after the gold, training and ally entries. RU first rewrites the worn piece's `+0x48` from two table doubles
+minus the summed effect size, marks the worn piece with dword `+0x54` = 1 and lowers the copy's `+0x48` by A x C; EN
+does none of the three (R2-ENGINE-3890). Medium: that `[P +0x38]` is the player's hero and the words its school
+skills, M, the two RU tables, the random draw, the container's order, the effect copies of `L2.04914` and slot +4 as
+the destructor (R2-ENGINE-3890, R2-ENGINE-3891).
+
+Limit L by the first effect's tag `+0x3c` (value = the field the raise adds to; M = element 2 of the tag's row; every
+row R2-ENGINE-3890):
+
+| Tag | Field raised | RU L | EN L |
+|---|---|---|---|
+| 2..5, 0x10..0x13 | dword `+0x40` | 1 when value < M, else 0 | 1 when value < M, else 0 |
+| 8, 0xb | dword `+0x40` | min(M - value, 20) | 20 when value < M, else 0 |
+| 6, 7, 9, 0xa, 0xc, 0xd, 0xf, 0x2b | dword `+0x40` | min(M - value, 8) | 8 when value < M, else 0 |
+| 0x14..0x25 | dword `+0x40` | min(M - value, 5) | 5 when value < M, else 0 |
+| 0x29 | word `+0x42` | min(100 - value, 8) | 8 when value < 100, else 0 |
+| 0x2c..0x31 | byte `+0x40` (value = byte `+0x40` + byte `+0x41`) | min(M - value, 8) | 8 when value < M, else 0 |
+| 0, 1, 0xe, 0x26..0x28, 0x2a, above 0x31 | none | 0: the piece is skipped | 0: the piece is skipped |
+
+RU tests L only against 0: a value above M gives a negative nonzero L, which passes the test and is not skipped
+(R2-ENGINE-3890).
+
+Taking the entry (R2-ENGINE-3891): slot +0x38 of the copy equips it on the requesting unit, which first removes the
+piece worn in that slot through the piece's slot +0x3c and returns it. EN keeps the copy when a piece was
+displaced and the equip was accepted, and deletes that piece; with an empty slot it removes the copy again; a refused
+equip returns the copy itself, which is deleted, so the unit is as before. RU keeps the copy only when the displaced
+piece carries the `+0x54` mark, which the builder stores on every candidate before the draw and an item-move arm clears
+(R2-ENGINE-407); otherwise it removes and deletes the copy, deletes the displaced piece through slot +4 (destruction
+Medium; the result in play is Unknown) and sends message 0x92 code 5. Both roots then send a unit change record with
+mask L2.11538. Before the choice the EN page shows an element of an item class word as an item cell; that the copy's
+class word, copied from the base item, is such a word is not read (Medium); the RU page is not read; what the client
+draws afterwards is Unknown (R2-ENGINE-3892). The builder reads
+the pieces of `[P +0x38]` and the take path equips the requesting unit; no read body compares the two
+(R2-ENGINE-3891, R2-ENGINE-2369). This narrows R2-ENGINE-2342 and R2-ENGINE-2369.

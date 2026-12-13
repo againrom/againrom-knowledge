@@ -1097,3 +1097,11 @@ This page cites R2-ENGINE-536, R2-ENGINE-2365 and R2-ENGINE-2368, which R2-ENGIN
   reach the RU fog word-buffer accessor (R2-ENGINE-3838).
 
 This page cites R2-ENGINE-536, R2-ENGINE-2341, R2-ENGINE-2342, R2-ENGINE-2368, R2-ENGINE-2369, R2-ENGINE-3731, R2-ENGINE-3785 and R2-ENGINE-3786, which R2-ENGINE-3850 to R2-ENGINE-3856 narrow; no read ties this machine to map inn offers. RU Inn blocks 3, 4, 5, 7, 8 and 9 store their targets, second fields, thresholds and rewards as R2-ENGINE-3850 and R2-ENGINE-3851 state; the Inn's periodic checks send events 8 to 11 (units of classes 0x52, 0x59, 0x45 brought within radius 4 get word +0x94 = -50 (hit points: Medium); a kind-12 group within the radius fails its quest; R2-ENGINE-3852); the kill tail sends event 5 for a group's last member and credits the owner of the dying unit's +0x40 object of class 0x21..0x3f (Medium as the killer; R2-ENGINE-3853). Rewards per block are tabulated in R2-ENGINE-3854; the EN reward box, the one-cell choice and the RU applier in R2-ENGINE-3855; offer pictures and quest.txt sections in R2-ENGINE-3856. R2-ENGINE-3838, the ledger card before these claims, is not narrowed by these reads.
+
+This page cites R2-ENGINE-2342 and R2-ENGINE-2369, which R2-ENGINE-3890 to R2-ENGINE-3892 narrow. The Inn reward
+list's last entry, when the builder makes it, is a copy of a worn weapon, shield or armour piece of unit `[P +0x38]`
+with its first effect value raised (R2-ENGINE-3890). Taking it equips the copy on the requesting unit through item slot
++0x38; EN keeps it when a piece was displaced and the equip was accepted, RU only when the displaced piece carries
+dword `+0x54`; slot +0x3c removes it on an empty slot (EN) or when nothing marked was displaced (RU), and a refused EN
+equip returns the copy, which is deleted, leaving the unit as before (R2-ENGINE-3891). A unit change record with mask L2.11538 follows, and on the RU undo path
+message 0x92 code 5 (R2-ENGINE-3892).

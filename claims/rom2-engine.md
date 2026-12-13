@@ -501,6 +501,8 @@ For other class words outside 0xfffd..0xffff, cmp/sbb/inc at L2.11214 sets the f
 
 **Amended.** R2-ENGINE-3855: the EN page labels the element at or above count - 1 `treasureenchant` (About button), the others `treasureitem`.
 
+**Amended.** R2-ENGINE-3890: that element, when the builder makes it, is a copy of a worn piece of unit [P +0x38] with its first effect raised. R2-ENGINE-3891 answers the Unknown on the effect at or beyond the bound: slot +0x38 equips the copy on the requesting unit; EN keeps it when a piece was displaced and the equip was accepted, RU only when the displaced piece has dword +0x54 set; slot +0x3c removes it on an empty slot in EN and in RU when nothing marked was displaced. A refused EN equip returns the copy itself, which `L2.16600` deletes, leaving the unit as before. That the entry is at index count - 1 or above and reaches this arm keeps this card's Medium.
+
 ### R2-ENGINE-2370
 
 In both main.res files, zero-based text/main.txt rows 288 and 289 contain %s. Row 290 contains %d, %02d, %s in order. The three quest section keys and five reward section keys are present at the listed rows. The committed measurements leave the argument meanings, recovery advice and on-screen use unconfirmed. %02d specifies a minimum width of two. In text/quest.txt the three section headers for quests 4, 5 and 6 occur at rows 22, 28 and 36 in both roots. The five reward keys and row pairs EN/RU are treasureitem 80/81, treasuremoney 83/84, treasurexp 86/88, treasureenchant 89/92 and treasureally 92/95. R2-ASSET-215 (High) records the reward headers. R2-ENGINE-344 (Medium) and EXP-2041 record dialogue-builder references. The new bilingual measurements supply row indices and printf signatures. The earlier keys and dialogue references do not establish substitution meanings.
@@ -776,6 +778,8 @@ So a delivery reward H `+0x130` / 100 (R2-ENGINE-2341) is cut to a multiple of 2
 **Amended.** R2-ENGINE-2369 identifies the RU class-0xfffd and ordinary-item selection paths. The clamp and payment apply if construction proceeds. A first matching entry with zero reward reaches the same owner-byte gate as no entry.
 
 **Amended.** R2-ENGINE-3855: the EN Inn page draws the gold and experience cells with element +0x10 x 0xfa, the shown number (Medium that +0x10 is this word). R2-ENGINE-3854 tabulates the reward value R of each offer block.
+
+**Amended.** R2-ENGINE-3890: besides the generated items of R2-ENGINE-943, the list's last element, when present, is a copy of a worn piece with its first effect raised; whether it is destroyed with the list is not read.
 
 ### R2-ENGINE-2343
 
@@ -59002,3 +59006,176 @@ R2-ENGINE-3852, R2-ENGINE-3853, R2-ENGINE-3855, R2-ENGINE-343, R2-ENGINE-050.
 
 **Evidence.** [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) Q5; `evidence/native/02/code-L2.16588.txt`,
 `code-L2.00949.txt`, `code-L2.00743.txt`; `evidence/native/03/sections.tsv`; `evidence/native/04/cstrings.txt`.
+## ROM2 multiplayer Inn enchant reward (EXP-2288)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-3890 | ROM2 Inn reward list (RU, EN): when four school-skill words exceed 75 and R >= 1000000, or the owner byte allows, the last entry is a copy of one worn weapon, shield or armour piece with effects, its first effect raised by A. | High / Medium | ● active | [EXP-2288](../experiments/EXP-2288-rom2-enchant-reward/EXP-2288.md) |
+| R2-ENGINE-3891 | ROM2 Inn enchant entry taken: slot +0x38 equips the copy on the visitor; EN keeps it when a piece was displaced and the equip was accepted, RU only when that piece has the +0x54 mark; else +0x3c removes it. | High / Medium | ● active | [EXP-2288](../experiments/EXP-2288-rom2-enchant-reward/EXP-2288.md) |
+| R2-ENGINE-3892 | ROM2 Inn enchant entry: the EN cell is the copy as an item; taking it sends unit change mask L2.11538; the RU undo also sends message 0x92 code 5. The client's redraw is unread. | High / Medium / Unknown | ● active | [EXP-2288](../experiments/EXP-2288-rom2-enchant-reward/EXP-2288.md) |
+
+### R2-ENGINE-3890
+
+RU `allods2.exe` and EN `allods2.exe`: the builder tail is read in the committed EXP-2131 listings
+`p7-ru-gencaller-L2.00058.txt` and `p7-en-gencaller-L2.05646.txt` (same image SHA256 as the passes here); the open jump-table
+edge, the copy constructors and `L2.05643` are read in passes 01 to 03. P is the builder's argument, R the clamped
+reward value (R2-ENGINE-2342), H = unit `[P +0x38]`.
+
+- **Gate.** After the ally entry the builder counts the words `+0xa8 + 2i`, i = 1..5, of H that are above 0x4b
+  (`cmp` / `jle` at RU `L2.16601` / `L2.16602`, EN `L2.16603` / `L2.16604`). It goes on when that count is at least 4
+  (`cmp` / `jl` at `L2.16605` / `L2.16606`) and R >= 1000000 (`cmp` / `jge` at `L2.16607` / `L2.16608`); otherwise only
+  when `L2.11127`(P) (EN `L2.01037`) is nonzero (`test` / `je L2.16609` at `L2.16610` / `L2.16611`; EN `L2.16612` to
+  `L2.16613`), the owner-byte test `+0xa78` > 0x32 of R2-ENGINE-2342. So the gate is (count >= 4 and R >= 1000000) or
+  owner byte `+0xa78` > 0x32.
+- **Candidates.** k = 1..12 (`cmp` / `jg L2.16614` at `L2.16615` / `L2.16616`): k = 1 takes H `+0x74`, k = 2 H `+0x78`,
+  k = 3..12 H `+0x208 + 4k` (the worn slots of R2-ENGINE-405). A piece is skipped when null, when its slot +0x50 is
+  nonzero (RU `L2.16617`, EN `L2.16618`; nonzero for type 3 or 4 or an empty effect list, R2-ENGINE-800,
+  R2-ENGINE-402), when its level word `+0x48` is at most 0 (`test` / `jle` at `L2.16619` / `L2.16620`), when the weight
+  C exceeds `+0x48` (`cmp` / `jle L2.16621` at `L2.16622` / `L2.16623`, EN `L2.16624` / `L2.16625`), or when the limit
+  L is 0 (`cmp` / `jne` at `L2.16626` / `L2.16627`, EN `L2.16628` / `L2.16629`). C is element 0 and M element 2 of the
+  row of the first effect's tag `+0x3c` (first element of list `+0x20`) in table RU `L2.16630`, EN `L2.03915`
+  (element 0 is the tag weight of R2-ENGINE-1764; M is named only from this use).
+- **RU level rewrite.** Before those tests, for a piece whose slot +0x50 is 0, RU stores `+0x48` = ftol(double `+0x60` of
+  record byte `+0x45` of `L2.16631` x double `+0x60` of record byte `+0x46` of `L2.02561`) and then subtracts
+  `L2.05643`(piece) (`L2.16632`..`L2.16633`), the sum of the size routine `L2.08478` (R2-ENGINE-1764) over list
+  `+0x20` (pass 01). EN has no such block and reads `+0x48` as stored.
+- **Limit L.** A 48-entry jump table on tag - 2 (RU `L2.16634`, EN `L2.16635`) puts every selector in the same one of
+  seven case groups in both roots (`derived/jumptable-ru-en.tsv`, 48 of 48). RU sets L = min(M - value, cap); EN sets
+  L = cap when value < M (`cmp` / `jge` in each case), else 0. The caps per tag are on the format page. RU tests L only
+  against 0, so a value above M gives a negative L in RU.
+- **Amount.** A = trunc(R x L / 8000000) (`cdq` / `idiv` RU `L2.16636`..`L2.16637`, EN `L2.16638`..`L2.16639`); 0
+  becomes 1 (`cmp` / `jne` at `L2.16640` / `L2.16641`); above L it becomes L (`cmp` / `jle` at `L2.16642` /
+  `L2.16643`); when A x C exceeds `+0x48` (`cmp` / `jle` at `L2.16644` / `L2.16645`, EN `L2.16646` / `L2.16647`) it
+  becomes trunc(`+0x48` / C).
+- **The copy.** RU stores dword `+0x54` = 1 in the worn piece (`L2.16648`); the EN tail has no store to `+0x54`. k = 1
+  allocates 0x8c bytes (EN 0x88) for the weapon copy constructor RU `L2.16649` (EN `L2.05393`), k = 2 0x70 (EN 0x6c)
+  for the shield copy `L2.16650` (EN `L2.16651`), other k 0x70 (EN 0x6c) for the armour copy `L2.16652` (EN
+  `L2.08833`); the RU copies store vtables `L2.01179`, `L2.16653`, `L2.01182`. Each RU copy runs the base copy
+  `L2.16654`, which copies `+0x40`..`+0x4d`, builds a new effect list from per-effect copies (`L2.04914`, unread) and
+  stores `+0x54` = 0 (`L2.16655`).
+- **The raise.** In the copy's first effect, tag 0x29 adds A to word `+0x42`, tags 0x2c..0x31 add A to byte `+0x40`,
+  other tags add A to dword `+0x40` (`cmp` / `je` / `jbe` at RU `L2.16656`..`L2.16657`, EN `L2.16658`..`L2.16659`).
+  RU then lowers the copy's `+0x48` by A x C (`L2.16660`); EN does not.
+- **The pick.** With n copies collected, the index `R2.0021`(n - 1) (EN `L2.00939`) selects one (`cmp` / `jne` at
+  `L2.16661` / `L2.16662`); the others are deleted through slot +4 with 1 (`L2.16663`). The selected copy is appended
+  to the reward list (RU `L2.16664`, EN `L2.16665`) after the gold, training and ally entries; every element then goes
+  in order through `L2.01313` into the 0x24-byte list stored in Inn `+0x88` under the player word (`L2.16666`,
+  `L2.16667`).
+
+So the list holds this entry only when the gate passes and at least one worn piece qualifies, and it is then the last
+element, the one the page labels `treasureenchant` and the request sends to the slot +0x38 arm (R2-ENGINE-3855,
+R2-ENGINE-2369).
+
+**Confidence.** High for the branch operands, stores, allocation sizes and arithmetic in both roots and for the jump
+table's case groups. Medium: that H is the player's hero and the words `+0xa8 + 2i` its school skills
+(R2-ENGINE-320); the meaning of M and of tables `L2.16631` and `L2.02561`; the draw `R2.0021`(n - 1) is
+floor(r x n / 32768) by R2-ENGINE-391; that the container keeps insertion order (`L2.01313` read in R2-ENGINE-2369's
+context, not here); the effect copies of `L2.04914`. `L2.11127` is `L2.01037`'s sibling gate on owner byte `+0xa78` >
+0x32, the cheat flag of R2-ENGINE-297 (R2-ENGINE-827).
+
+**Unknown.** Which worn pieces of real heroes qualify and the values of the table rows. Static read: the data.bin rows
+behind `L2.16630` / `L2.03915`. Run: in a multiplayer Inn, finish a quest with a hero that has four school skills above
+75 and a worn magic weapon, open the reward list and read the last cell's item card.
+
+**Amends.** R2-ENGINE-2342: the other entries of the list are not only the generated items of R2-ENGINE-943; the last
+one, when present, is this copy. R2-ENGINE-2369: the element it sends to slot +0x38 is this copy.
+
+**Builds on.** R2-ENGINE-320, R2-ENGINE-402, R2-ENGINE-405, R2-ENGINE-800, R2-ENGINE-943, R2-ENGINE-1764,
+R2-ENGINE-2342, R2-ENGINE-2369, R2-ENGINE-3855, R2-ENGINE-391, R2-ENGINE-407, R2-ENGINE-827, R2-ENGINE-297.
+
+**Evidence.** [EXP-2288](../experiments/EXP-2288-rom2-enchant-reward/EXP-2288.md) Q1; `evidence/native/01/`
+`code-L2.16668.txt`, `jumptable-L2.16634.txt`, `code-L2.16649.txt`, `code-L2.16650.txt`, `code-L2.16652.txt`, `code-L2.05643.txt`;
+`evidence/native/02/code-L2.16654.txt`, `slots-5db*.txt`; `evidence/native/03/code-L2.16669.txt`, `jumptable-L2.16635.txt`;
+`evidence/derived/jumptable-ru-en.tsv`; EXP-2131 `evidence/derived/code/p7-ru-gencaller-L2.00058.txt`,
+`p7-en-gencaller-L2.05646.txt`.
+
+### R2-ENGINE-3891
+
+RU request arm `L2.16670`..`L2.16671` (EXP-2237 `evidence/native/16/code-L2.11152.txt`), EN `L2.08949`..`L2.16672`
+(EXP-2061 `out/listings/en-item-use.txt`); slot tables and slot bodies in passes 01 to 03. U is the requesting unit
+(`[ebp+8]`, R2-ENGINE-2369), E the list element, here the copy of R2-ENGINE-3890.
+
+- **Which arm.** The element's index at or above the list count - 1 sets the flag of `L2.11214` (R2-ENGINE-2369);
+  the flag reaches this arm (`cmp` / `je L2.16673` at `L2.16670` / `L2.16674`, EN `L2.08949` / `L2.16675`).
+- **Slots.** Weapon, shield and armour tables (RU `L2.01179`, `L2.16653`, `L2.01182`; EN `L2.04817`, `L2.04816`,
+  `L2.04815`): +0x38 RU `L2.01314`, `L2.12847`, `L2.01315` (EN `L2.05653`, `L2.12675`, `L2.12674`), the equip
+  (R2-ENGINE-2955 for EN); +0x3c RU `L2.05656`, `L2.16676`, `L2.01772` (EN `L2.05322`, `L2.16677`, `L2.14031`).
+- **Slot +0x38 (equip).** Each body takes the piece in its slot of U (`+0x74`, `+0x78`, or `+0x208` + 4 x part byte,
+  RU `+0x58`, EN `+0x54`), calls that piece's slot +0x3c with U, stores itself in the slot, adds its fields
+  (R2-ENGINE-322, R2-ENGINE-947, R2-ENGINE-2719) and returns the removed piece, or 0 when the slot was empty (RU
+  `L2.16678`, `L2.16679`, `L2.16680`; EN `L2.16681`, `L2.16682`, `L2.16683`). Shield word `+0xc` = 0 (RU `L2.16684`),
+  armour part byte 0 (`L2.16685`) or U's slot +0x30 returning 0 (`L2.16686`) return the piece itself without a change
+  (EN returns at `L2.16687`, `L2.16688`, `L2.16689`); the weapon equip has no such return.
+- **Slot +0x3c (removal).** Each body subtracts the piece's fields from U and clears its slot: `+0x74` (RU `L2.16690`,
+  EN `L2.16691`), `+0x78` (`L2.16692`, `L2.16693`), the armour slot (`L2.16694`, `L2.16695`).
+- **EN.** r = E slot +0x38(U). r = 0 (`cmp` / `jne L2.16696` at `L2.16697` / `L2.16698`): E slot +0x3c(U)
+  (`L2.16699`) and E is deleted (slot +4 with 1, `L2.16700`), so U is as before. r nonzero: r is deleted (`L2.16600`);
+  the copy stays worn and the piece it replaced is destroyed, whichever piece U wore in that slot. A refused equip
+  returns the copy itself (EN `L2.16687`, `L2.16688`, `L2.16689`); r is then nonzero, `L2.16600` deletes r, and the
+  unit is as before.
+- **RU.** r nonzero and r dword `+0x54` nonzero (`cmp` / `je` at `L2.16701` / `L2.16702`, `cmp` / `jne L2.16703` at
+  `L2.16704` / `L2.16705`): only r is deleted (`L2.16706`); the copy stays worn and the marked original is destroyed.
+  Otherwise E slot +0x3c(U) (`L2.16707`), E deleted (`L2.16708`), r deleted when nonzero (`L2.16709`) and `L2.02354`(5,
+  word `+4` of U's owner, U's owner) (`L2.16710`). So with an empty slot U is as before. The mark is stored on every
+  candidate before the draw (`L2.16648`), and an item-move arm clears it (R2-ENGINE-407); an unmarked piece in the slot
+  is deleted through slot +4, the destructor (Medium), so the slot is left empty by that reading. A refused equip
+  returns E, whose `+0x54` is 0 (`L2.16655`), so the arm calls +0x3c on E and slot +4 on E at `L2.16708` and again at
+  `L2.16709`; what that does is not read.
+
+The builder reads the worn pieces of H (R2-ENGINE-3890) and the take path equips on U; neither read body compares U
+with H (R2-ENGINE-2369 reads no such comparison in the request head).
+
+**Confidence.** High for the slot table entries, the equip returns and slot stores, and the request branches in both
+roots. Medium: the field effects of equip and removal (older claims at their grades); slot +4 as the deleting
+destructor (body unread here); the RU `+0x54` stores read here are `L2.16648` = 1 and `L2.16655` = 0, and
+R2-ENGINE-407 reads an item-move arm that stores `+0x54` = 0, so which pieces carry the mark when the entry is taken is
+not settled; the double call on a refused equip; that the entry is at index count - 1 or above and reaches this arm
+(R2-ENGINE-2369's Medium on list order and count).
+
+**Unknown.** The result in play of the RU unmarked case (its destruction through slot +4 is Medium). Run: in RU multiplayer, with a list holding the enchant entry,
+swap the offered piece for another before taking the entry; compare the hero's worn pieces and bag before and after.
+
+**Amends.** R2-ENGINE-2369: its Unknown on the effect at or beyond the bound: the element is equipped on U, kept or
+undone as above.
+
+**Builds on.** R2-ENGINE-322, R2-ENGINE-405, R2-ENGINE-947, R2-ENGINE-2342, R2-ENGINE-2369, R2-ENGINE-2719,
+R2-ENGINE-2955, R2-ENGINE-3855, R2-ENGINE-3890, R2-ENGINE-407, R2-ENGINE-404.
+
+**Evidence.** [EXP-2288](../experiments/EXP-2288-rom2-enchant-reward/EXP-2288.md) Q2; `evidence/native/01/`
+`code-L2.01314.txt`, `code-L2.05656.txt`, `code-L2.12847.txt`, `code-L2.16676.txt`, `code-L2.01315.txt`, `code-L2.01772.txt`;
+`evidence/native/02/slots-L2.01179.txt`, `slots-L2.16653.txt`, `slots-L2.01182.txt`, `code-L2.16654.txt`;
+`evidence/native/03/slots-L2.04817.txt`, `slots-L2.04816.txt`, `slots-L2.04815.txt`, `code-L2.05653.txt`, `code-L2.05322.txt`,
+`code-L2.12675.txt`, `code-L2.16677.txt`, `code-L2.12674.txt`, `code-L2.14031.txt`; EXP-2237
+`evidence/native/16/code-L2.11152.txt`; EXP-2061 `out/listings/en-item-use.txt`.
+
+### R2-ENGINE-3892
+
+- **Before the choice.** The EN page draws an element whose class word is outside 0xfffd..0xffff as an item cell with
+  its inventory picture and the item card on hover, and About opens `treasureenchant` (R2-ENGINE-3855). The class word
+  `+0x40` of the copy is copied from the base item and not read as outside 0xfffd..0xffff (Medium). The card body and
+  the RU page are not read.
+- **On taking.** Both roots then call the change record sender RU `L2.00060` / EN `L2.01056`(U, 0, L2.11538, 0xffb,
+  0, 0) (RU `L2.16671`, EN `L2.16672`); the ordinary-item arm passes 0x282000 (RU `L2.16711`). Mask L2.11538 is one of
+  the masks of the direct `L2.00060` call census of R2-ENGINE-2460; the RU undo apply of R2-ENGINE-404 and
+  R2-ENGINE-407 sends mask 0x282000. The meaning of the mask bits is not read.
+- **RU undo.** On the RU path that removes the copy, `L2.02354`(5, word `+4` of U's owner, U's owner) is message 0x92
+  with code 5 (R2-ENGINE-298: the client shows a player's name between main.txt lines 221 and 222 for 5 seconds). The
+  recipient set with this third argument is not read. `L2.02354` is paired with `L2.01046` of R2-ENGINE-298 by
+  EXP-2036's level-0 pairing (Medium for the RU identity; the call passes three arguments). EN sends no message on its
+  undo path.
+- **After.** The Inn's list for the player and the finished quest are removed (R2-ENGINE-2342).
+
+**Confidence.** High for the calls and their arguments. Medium for the cell, from the EN page of R2-ENGINE-3855 and the
+element's class word, and that the entry is at index count - 1 or above and reaches this arm (R2-ENGINE-2369's Medium
+on list order and count). Unknown: what the client redraws for mask L2.11538 and what main.txt lines 221 and 222 say.
+
+**Unknown.** Run: in multiplayer, take the enchant entry with the offered piece worn, then once with it swapped (RU);
+note the item card before, the hero's equipment after and any message on screen.
+
+**Amends.** R2-ENGINE-3855: the cell it labels `treasureenchant` is the copy of R2-ENGINE-3890.
+
+**Builds on.** R2-ENGINE-298, R2-ENGINE-2342, R2-ENGINE-3855, R2-ENGINE-3891, R2-ENGINE-2460, R2-ENGINE-404,
+R2-ENGINE-407.
+
+**Evidence.** [EXP-2288](../experiments/EXP-2288-rom2-enchant-reward/EXP-2288.md) Q3; EXP-2237
+`evidence/native/16/code-L2.11152.txt`; EXP-2061 `out/listings/en-item-use.txt`.
