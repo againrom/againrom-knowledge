@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6513. Observation: 143. Static analysis: 5606. Mixed: 764.
+Claims labelled: 6517. Observation: 143. Static analysis: 5610. Mixed: 764.
 
 ## Ledger ai
 
@@ -4470,6 +4470,10 @@ Claims labelled: 6513. Observation: 143. Static analysis: 5606. Mixed: 764.
 | R2-ENGINE-3932 | static analysis | ● active |
 | R2-ENGINE-3933 | static analysis | ● active |
 | R2-ENGINE-3934 | static analysis | ● active |
+| R2-ENGINE-3970 | static analysis | ● active |
+| R2-ENGINE-3971 | static analysis | ● active |
+| R2-ENGINE-3972 | static analysis | ● active |
+| R2-ENGINE-3973 | static analysis | ● active |
 
 ## Ledger rom2-session
 

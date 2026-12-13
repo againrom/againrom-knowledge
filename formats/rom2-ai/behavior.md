@@ -1693,3 +1693,14 @@ the cell to kinds 1 and 2, a later writer of the plane values of R2-ENGINE-1805;
 byte P0 in the route search read, raising kind 1's route cost while the shifted byte stands; readers of the plane bytes
 through the plane getters are not read, and there is no AI-only area test among the direct references of the slot
 readers and the P0 helpers (R2-ENGINE-3955, Medium).
+
+Inn reward list order and the writers of unit byte +0x4b. The builder (RU and EN) appends, in this order, one
+element of each of the two generator bags, a named item, a spell item when the hero passes `L2.00044`, a potion,
+gold, training, the ally when made and the enchant copy when made; the builder body reads no quest kind, so in the traversed listing the kind acts only
+through the reward value (High for the order of the traversed listing, Medium for completeness and for the EN conditions; R2-ENGINE-3970; R2-ENGINE-943 amended: one element of each bag enters the list). By the page test read, entries
+0x161 and 0x162 (`Upgrade`, `magic`) are drawn in an item cell after a 0xfffd..0xffff element, which in the builder's order is the enchant copy only; the cell as shown is not observed
+(R2-ENGINE-3971, Medium: the list reaches the page in this order). Unit byte +0x4b, the byte the hunt key carries,
+is 1 after the RU initializer; when the unit's name is nonempty the Units template loader's reader then stores the row's parameter there (Medium; the no-argument constructor keeps 1); map load gives Humans
+the Humans face with bit 0x80 when row parameter 0x12 is set and clears bits 6..7 of units whose `+0x14c` is 21..23;
+an Outpost respawn copies the template's byte (R2-ENGINE-3973). The store census over both roots is Medium
+(R2-ENGINE-3972); the RU start entry store `L2.17141` is unread, and the EN side is R2-SESSION-514 (section A `+0x2d` to unit byte `+0x4b`, High).
