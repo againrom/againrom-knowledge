@@ -1430,6 +1430,12 @@ the Humans face with bit 0x80 when row parameter 0x12 is set and clears bits 6..
 an Outpost respawn copies the template's byte (R2-ENGINE-3973). The store census over both roots is Medium
 (R2-ENGINE-3972); the RU start entry store `L2.17141` is unread, and the EN side is R2-SESSION-514 (section A `+0x2d` to unit byte `+0x4b`, High).
 
+Inn left panel target picture: for a quest of kind 3 or 12 the Inn left painter draws the picture of the first CUnit
+of client +0x9d0, in walk order, whose +0x1e0 equals quest +0x14 (R2-ENGINE-4120; Medium that these carry the group
+number); kinds 1, 4 and 11 draw the object keyed by +0x14, kind 2 a type picture, the other kinds none in this painter
+(R2-ENGINE-4121). No read ties these pictures to this machine's state. This narrows R2-ENGINE-246's Unknown on the
+left painter's portrait join for the non-campaign branch.
+
 Runs of the EN original settle the walk and route statements for a kind-1 unit. One Poison Cloud or one Darkness
 (cloud-shaped, from a poked element) left the cell terms, the step speed and the advances equal to the same cells'
 plain walk (b 6 to 8); Poison Cloud with Darkness on one cell gave the term 4b (24 at b = 6, one cast); its one step

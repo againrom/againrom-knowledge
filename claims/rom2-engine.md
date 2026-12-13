@@ -8431,6 +8431,8 @@ Selected evidence: [builder](../experiments/EXP-2030-rom2-first-town/evidence/me
 
 **Amended.** R2-ENGINE-3931: outside campaign mode (Medium: app +0x5d8 not 2, R2-ENGINE-3787) the caption refresh sets rows 0x15f and 0x160 (`Get`, `About quest`), 0x164 and 0x165 (`Select`, `About award`), the session-query caption or empty captions; once drawn, the painter decides a plaque's look by press and hover only.
 
+**Amended.** R2-ENGINE-4120, R2-ENGINE-4121: outside campaign mode, with an open quest or an offer shown, the left painter `L2.00745` draws the quest target's picture at panel (0xb, 0xf0) by kind; the Unknown on the live portrait join is narrowed for that branch.
+
 ### R2-ENGINE-247
 
 In EN campaign mode, generic enter `L2.00552`, bound by `L2.00739` slot +0x80, copies DLL `EnterInn` options into page+0xfc in DLL order. Option kinds 1 and 2 resolve into hire vector +0xc0; other kinds resolve into talk vector +0xe8. Actor resolution calls `R2.0071`. The initial selected index is 0 for a nonempty combined roster, otherwise -1. This option-copying body is not attributed to Kaarg; its enter override is R2-ENGINE-245.
@@ -61939,3 +61941,144 @@ category lists, and no bag write is in its body; what the deal's virtual +4 does
 
 **Evidence.** [EXP-2298](../experiments/EXP-2298-rom2-div-fresh3-e/EXP-2298.md) question Q10; `older-claims.tsv`;
 passes 1 and 2.
+## ROM2 Inn left panel: the target picture of the shown quest by kind (EXP-2299)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4120 | ROM2 Inn left panel, kinds 3 and 12 (EN read, RU masked-equal): the first CUnit of the client +0x9d0 walk whose +0x1e0 equals quest +0x14 gives its own picture; none found: no picture in this painter (Medium: member meaning) | High / Medium | ● active | [EXP-2299](../experiments/EXP-2299-rom2-inn-group-oval/EXP-2299.md) |
+| R2-ENGINE-4121 | ROM2 Inn left panel by kind (EN read, RU masked-equal): kinds 1, 4, 11 the object keyed by +0x14 in client +0x9d0; kind 2 the type +0x14 AND 0xff picture; kinds 5 to 10, 13: no picture in this painter; no dispatch case names a structure | High / Medium | ● active | [EXP-2299](../experiments/EXP-2299-rom2-inn-group-oval/EXP-2299.md) |
+
+### R2-ENGINE-4120
+
+EN `allods2.exe`: the left painter `L2.00745` from the EXP-2073 listing `out/listings/en-left-paint.txt`
+(1265 instructions, `L2.00745`..`L2.17555`, `evidence/derived/counts.tsv`), its dispatch table (pass 01
+`bytejump-L2.17556.txt`) and the walk `L2.17557` and getter `L2.17558` (pass 01, to `ret`). RU `allods2.exe`: the painter
+`L2.02951` (EXP-2073 `out-ru/listings/ru-left-paint.txt`) is masked-equal to EN in 1264 of 1265 lines, differing
+only in the application offset +0x5d8 / +0x63c (R2-ENGINE-584); the RU walk `L2.17559` (39 of 39 lines),
+getter `L2.07693`, dispatch `bytejump-L2.17560.txt` and format strings are masked-equal (pass 02,
+`evidence/derived/pairs.tsv`). Panel origin (x0, y0) = `[ebp-0x30]`, `[ebp-0x2c]`.
+
+- **Which quest.** Outside campaign mode (`cmp [ecx+0x5d8],2` / `jne L2.17561` at `L2.17562`) the painter asks the
+  session object for the player's open quest (query 0x11, slot +0x14, `L2.17563`) and, when that finds one, takes it
+  through `L2.16954`; otherwise it takes the offer whose key is P +0x118 from the offer table P +0x114 (`L2.17564`..
+  `L2.17565`, P = panel +0x5c). None found jumps to `L2.17566` (`je` at `L2.17567`), the reward-list arm.
+- **Dispatch.** The quest's slot +0x28 (the kind, R2-ENGINE-3856) minus 1 above 0xb goes to `L2.17568`
+  (`cmp [ebp-0x98c],0xb` at `L2.17569` / `ja L2.17568` at `L2.17570`); otherwise byte table `L2.17571` and dword table `L2.17572`
+  send kinds 1, 3, 4, 11 and 12 to `L2.17573` (pass 01).
+- **Group arm.** At `L2.17573` the kind is compared with 3 (`cmp eax,3` / `je L2.17574` at `L2.17575`) and with 12
+  (`cmp eax,0xc` / `jne L2.17576` at `L2.17577`). For 3 or 12 the painter calls `L2.17557` on the session's client
+  object (`[state+0xd0]`) with quest +0x14 (getter `L2.17558`: `mov eax,[eax+0x14]`) and the address of a local.
+- **The walk** `L2.17557`: begin `L2.03035` on client +0x9d0; while the position is nonzero (`cmp [ebp-8],0` /
+  `je L2.17578` at `L2.17579`) it steps `L2.03036`, takes the node's value, tests it with `L2.04027(L2.04028)`
+  (CUnit, R2-ENGINE-2980; `test` / `je L2.17580` at `L2.17581`), stores a passing value through the second argument and
+  returns 1 when its dword +0x1e0 equals the first argument (`cmp ecx,[ebp+8]` / `jne L2.17580` at `L2.17582`); the end
+  of the walk returns 0. So the chosen unit is the first CUnit in walk order whose +0x1e0 equals quest +0x14. The walk
+  order is ascending bucket, then chain order (R2-ENGINE-3815); the bucket of a key is (key AND 0xffff) >> 4 modulo
+  the bucket count, and an insert links a new node at its bucket's head (R2-ENGINE-3712). Client +0x9d0 is built by
+  `L2.13196(0xa)` at `L2.17583` (EXP-2084 `evidence/en-view-init.txt`), the call R2-ENGINE-3712 reads as storing 17
+  buckets at `L2.16016`.
+- **None found.** A zero return jumps to `L2.17584` (`je` at `L2.17585`) and on to `L2.17568`: no picture is drawn
+  in this painter. Outside campaign mode the painter has three draw calls through slot +0x38 of the picture:
+  `L2.17586` (this arm), `L2.17587` (kind 2, R2-ENGINE-4121) and `L2.17588` (reward list); `L2.17589` is the campaign
+  branch. A zero return reaches none of them. The panel art `LeftPicture.bmp` is drawn at the routine's start
+  (R2-ENGINE-246).
+- **The picture of the found unit u.** When u +0x1b8 AND 0x11 is nonzero (`and eax,0x11` / `je L2.17590` at
+  `L2.17591`), the name is the temporary path plus `allods-2-%d.$$$` of word u +4 (`L2.17592`..`L2.17593`, pass 01
+  strings); when it differs from the cached name at panel +0x60 (`L2.02024`) it is stored, and with u +0x1b8 AND 8 set
+  u's slot +0x88 renders into the pictures +0x160 and +0x164, else `L2.03705` loads the file into +0x160; an unchanged
+  name with bit 8 set renders again (`L2.17594`..`L2.17595`). Otherwise the name is string +0xf8 of entry u +0x24 of
+  table `L2.02969`, with `%d` of u +0x28 appended when u +0x28 is above 1 (`cmp [ecx+0x28],1` / `jle L2.17596` at
+  `L2.17597`); a changed name loads `graphics\infowindow\<name>.bmp` into +0x160 (`L2.17598`..`L2.17599`). Both arms
+  then draw +0x160 through its slot +0x38 with (x0 + 0xb, y0 + 0xf0, 0, 0, 0xa0, 0xf0) (`L2.17600`..`L2.17586`). The
+  caption beside it is row u +0x1dc - 1 of table `L2.05411` for the first arm, and for the second `%s` of table
+  `L2.05451` entry u +0x24 when u +0x24 is 0x52..0x66 (`jl` / `jg L2.17601` at `L2.17602`, `L2.17603`), else
+  `%s[%d]` with u +0x28.
+- **Several classes in the group.** The walk tests the member's class record (`L2.04027(L2.04028)`, true for CUnit or
+  a class reached through its `+0x10` links, R2-ENGINE-2980) and `+0x1e0`; it reads no type `+0x24`, level `+0x28` or
+  flags `+0x1b8` before the match. Among members that pass the class test, a mix of types gives the picture of
+  whichever the walk meets first, drawn from that member's own type entry or flags. Whether every class a group member
+  can have passes the test is not read here (Medium).
+
+**Confidence.** High for the EN branches, the walk's test and return, the dispatch table and the draw call with its
+arguments; RU by masked equality of the painter, the walk, the getter and the table (Medium for RU: masked call targets
+are not compared). Medium: that client unit +0x1e0 holds the number of the unit's group and that client quest +0x14 of
+kinds 3 and 12 holds the same number (the only +0x1e0 writer cited is the RU mission-load copy of R2-ENGINE-961, row
++0x40; the server stores group +0x1c in +0x14, R2-ENGINE-3850; the record transfer to the client is not read); the
+walk order in player terms (which keys the units carry and the order they are inserted into client +0x9d0 are not
+read; the 17-bucket count rests on the same constructor call with the same argument); the bodies of the string
+helpers `L2.02024`, `L2.04049`, `L2.04048`, the loader `L2.03705`, slot +0x38 of the picture and slot +0x88 of the unit
+are not read here, so the file name and the drawn region rest on R2-ENGINE-3693 and R2-ENGINE-681, which read the same
+string and load calls in the panel painter `L2.03701` (High / Medium, Medium), and on R2-ENGINE-821 (160 by 240
+portraits) and R2-ENGINE-582 (slot +0x88 paperdoll). Medium: that every class of a group member passes the class
+test (not read). Medium that no other routine draws panel +0x160 or +0x164 on this page (not searched). Medium:
+that kinds 3 and 12 are the kill-a-group quests (R2-ENGINE-3786 reads events 5, 11 and 13 by constants; R2-ENGINE-3852
+reads the kind 12 failure on a member entering the Inn). Medium: that dword +8 of client +0x9d0 stays 17 after
+construction (R2-ENGINE-3712 lists the same limit for +0x9ec; later stores not searched), and that insertions into
++0x9d0 take the head-link insert of `L2.16007` (read there for +0x9ec). That this panel is the area the owner calls the lower-left
+oval rests on its position (y0 + 0xf0, under `LeftPicture.bmp` at (0, 238), R2-ENGINE-246), not on observation.
+
+**Unknown.** Whether a dead or removed member stays in client +0x9d0 and can be chosen, and which member shows for a
+given map group. Run: EN original, multiplayer Inn with an open kill-a-group quest on a group of two unit types; note the
+left panel picture, kill the member shown, and look again.
+
+**Amends.** R2-ENGINE-246: its Unknown on the left painter's live portrait join is narrowed for the non-campaign
+branch: with an open quest or an offer shown, the target picture is the one named by R2-ENGINE-4120 and
+R2-ENGINE-4121.
+
+**Builds on.** R2-ENGINE-246, R2-ENGINE-577, R2-ENGINE-584, R2-ENGINE-582, R2-ENGINE-821, R2-ENGINE-911, R2-ENGINE-961,
+R2-ENGINE-2980, R2-ENGINE-3087, R2-ENGINE-3712, R2-ENGINE-3815, R2-ENGINE-3850, R2-ENGINE-3855, R2-ENGINE-3856,
+R2-ENGINE-3786, R2-ENGINE-3852, R2-ENGINE-681, R2-ENGINE-3693, R2-ENGINE-908, R2-ENGINE-3930.
+
+**Evidence.** [EXP-2299](../experiments/EXP-2299-rom2-inn-group-oval/EXP-2299.md) questions Q1 and Q2;
+`older-claims.tsv`; `evidence/native/01/code-L2.17557.txt`, `code-L2.17558.txt`, `bytejump-L2.17556.txt`, `cstrings.txt`;
+`evidence/native/02/`; `evidence/derived/counts.tsv`, `pairs.tsv`; EXP-2073 `out/listings/en-left-paint.txt`,
+`out-ru/listings/ru-left-paint.txt`; EXP-2084 `evidence/en-view-init.txt`.
+
+### R2-ENGINE-4121
+
+EN `allods2.exe`: the left painter `L2.00745` (committed EXP-2073 listing `out/listings/en-left-paint.txt`) and its
+picture dispatch (pass 01 `bytejump-L2.17556.txt`: byte table `L2.17571`, dword table `L2.17572`). RU: the painter
+`L2.02951` and the dispatch `bytejump-L2.17560.txt` are masked-equal (pass 02, `evidence/derived/pairs.tsv`, as in
+R2-ENGINE-4120). The quest shown is the one R2-ENGINE-4120 names; kind = slot +0x28 (R2-ENGINE-3856).
+
+| Kind | Case | What the target area shows |
+|---:|---|---|
+| 1, 4, 11 | `L2.17573`, unit arm (`cmp eax,0xc` / `jne L2.17576` at `L2.17577`) | the object `L2.02998` finds under quest +0x14 in client +0x9d0 (a 16-bit key, R2-ENGINE-3087); no class test; its picture as in R2-ENGINE-4120; a miss draws no picture (`je L2.17584` at `L2.17585`) |
+| 3, 12 | `L2.17573`, group arm | R2-ENGINE-4120 |
+| 2 | `L2.17604` | the `graphics\infowindow\` picture named by string +0xf8 of entry (quest +0x14 AND 0xff) of table `L2.02969`, with `%d` of quest +0x14 >> 8 appended when above 1 (`cmp eax,1` / `jbe L2.17605` at `L2.17606`) |
+| 5 to 10, 13, and any kind outside 1..12 | `L2.17568` (index 4; `ja L2.17568` at `L2.17570` on kind - 1 above 0xb) | no picture in this painter over `LeftPicture.bmp` |
+
+- **Kind 2 tail** `L2.17607`: an empty name draws nothing (`movsx`, `test` / `je L2.17568` at `L2.17608`); a name
+  equal to the cached panel +0x60 (`L2.02024`, `je L2.17609` at `L2.17610`) draws the held picture; a new name is
+  stored, formatted with `graphics\infowindow\%s.bmp` (string `L2.17611`) and loaded by `L2.03705` into +0x160. The
+  draw is slot +0x38 of +0x160 with (x0 + 0xb, y0 + 0xf0, 0, 0, 0xa0, 0xf0) (`L2.17609`..`L2.17587`). The caption is
+  `%s` of table `L2.05451` entry (+0x14 AND 0xff) when that type is 0x52..0x66 (`jb L2.17612` at `L2.17613`,
+  `ja L2.17612` at `L2.17614`), else `%s[%d]` with +0x14 >> 8.
+- **Structures.** The dispatch has five case slots, three distinct targets (`L2.17573`, `L2.17604`, `L2.17568`); no
+  dispatch case names a structure (a structure found under the key would be read at unit offsets; not read). The unit
+  arm's lookup takes any object of client +0x9d0 under the key without the CUnit test the group walk makes.
+- **Reward list.** With no open quest and no offer, the arm `L2.17566` draws a picture only when the reward cell
+  P +0x118 holds word +6 = 0xfffd (`cmp` at `L2.17615` / `je L2.17616` at `L2.17617`), named from entry (element +0x10 AND 0xff) of
+  table `L2.02969`; the rest of that arm (`L2.17618`..`L2.17619`) is not read here.
+- **Text.** The caption dispatch `L2.17620` (13 selectors, table `L2.17621`, RU `L2.17622`, resolved in passes 01 and
+  02) follows the picture; its case bodies are not read here.
+
+The target of kind 2 is a unit type with a count (R2-ENGINE-3786, RU), of kind 11 a unit (R2-ENGINE-3850), of kind 1 a
+unit by one sentence of R2-ENGINE-3850 (Medium); the target of kind 4 is not read in any card (Unknown). Kinds 8, 9, 10
+count the player's class 0x52, 0x59, 0x45 units within the Inn radius (R2-ENGINE-3852, RU, Medium for the meaning) and
+kind 13 names a player (R2-ENGINE-3786, Medium).
+
+**Confidence.** High for the EN dispatch, the case targets, the comparisons named and the draw call; RU by masked
+equality (Medium). Medium: the meanings of the kinds (older RU server claims) and that client quest +0x14 carries the
+server's target (the record transfer is not read); the string and load helpers as in R2-ENGINE-4120. Medium that no
+other routine draws panel +0x160 or +0x164 on this page (not searched).
+
+**Unknown.** The picture for a kind-1, 4 or 11 target outside the client's view of the map, and the caption texts.
+Run: EN original, multiplayer Inn, open one quest of each of kinds 1, 2 and 13 and note the left panel.
+
+**Builds on.** R2-ENGINE-246, R2-ENGINE-584, R2-ENGINE-3087, R2-ENGINE-3786, R2-ENGINE-3850, R2-ENGINE-3852,
+R2-ENGINE-3856, R2-ENGINE-4120.
+
+**Evidence.** [EXP-2299](../experiments/EXP-2299-rom2-inn-group-oval/EXP-2299.md) question Q3;
+`evidence/native/01/bytejump-L2.17556.txt`, `jumptable-L2.17620.txt`, `cstrings.txt`; `evidence/native/02/`;
+`evidence/derived/pairs.tsv`; EXP-2073 `out/listings/en-left-paint.txt`, `out-ru/listings/ru-left-paint.txt`.

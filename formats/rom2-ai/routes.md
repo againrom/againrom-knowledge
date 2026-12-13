@@ -1483,6 +1483,12 @@ the Humans face with bit 0x80 when row parameter 0x12 is set and clears bits 6..
 an Outpost respawn copies the template's byte (R2-ENGINE-3973). The store census over both roots is Medium
 (R2-ENGINE-3972); the RU start entry store `L2.17141` is unread, and the EN side is R2-SESSION-514 (section A `+0x2d` to unit byte `+0x4b`, High).
 
+Inn left panel target picture: for a quest of kind 3 or 12 the Inn left painter draws the picture of the first CUnit
+of client +0x9d0, in walk order, whose +0x1e0 equals quest +0x14 (R2-ENGINE-4120; Medium that these carry the group
+number); kinds 1, 4 and 11 draw the object keyed by +0x14, kind 2 a type picture, the other kinds none in this painter
+(R2-ENGINE-4121). No read ties these pictures to this machine's state. This narrows R2-ENGINE-246's Unknown on the
+left painter's portrait join for the non-campaign branch.
+
 Divergence reads, fresh pass 3 (EN unless named). Order 0xb at its post with an empty picker list (5 cells, Medium)
 runs the idle planner, which takes the nearest unit within range from two lists and otherwise calls the idle wrapper:
 a mage with owner +0x2c nonzero prepares Heal (prepared 8, target, spell 0x18) on itself when below full health, else

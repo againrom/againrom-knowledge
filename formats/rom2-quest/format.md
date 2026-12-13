@@ -1038,6 +1038,19 @@ header (RU row 45); on a missing section the loader leaves an empty body (R2-ENG
 is Unknown. The completion, failure and reward notices and the quest panel line are not read.
 R2-ENGINE-3838, the ledger card before these claims, is not narrowed by these reads.
 
+Left panel target picture (EN read, RU masked-equal): outside campaign mode the Inn left painter shows the open quest,
+else the offer keyed P +0x118. For kinds 3 and 12 it draws the picture of the first CUnit in the walk of client +0x9d0
+(ascending bucket, then chain) whose +0x1e0 equals quest +0x14: the `graphics\infowindow\` picture of its type entry
+(level suffix above 1), or its temporary-file or paperdoll picture when flags +0x1b8 AND 0x11 are set, at panel
+(0xb, 0xf0), 0xa0 by 0xf0; the test reads the class record, not the type, so a mixed group shows whichever member
+comes first; no match draws no picture in this painter over `LeftPicture.bmp` (R2-ENGINE-4120; Medium: that kinds 3
+and 12 are the kill-a-group quests, that +0x1e0 and +0x14 carry the group number, the walk order in player terms, and
+that no other routine draws the panel picture on this page). Kinds 1, 4 and 11 draw the object the 16-bit key +0x14
+finds in client +0x9d0 the same way; kind 2 draws the `graphics\infowindow\` picture of type +0x14 AND 0xff (level
+suffix from +0x14 >> 8 above 1); kinds 5 to 10, 13 and kinds outside 1..12 draw no picture in this painter; no
+dispatch case names a structure (a structure found under the key would be read at unit offsets; not read)
+(R2-ENGINE-4121). This narrows R2-ENGINE-246's Unknown on the left painter's portrait join for the non-campaign branch.
+
 ## Inn enchant reward: the last entry of the reward list (additions)
 
 The entry the Inn page labels `treasureenchant` is a copy of one piece the player's unit `[P +0x38]` wears (weapon
