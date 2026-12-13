@@ -3899,7 +3899,7 @@ Terms shared by these cards: the step vector is the block at unit `+0x1c0` (the 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-1470 | ROM2 EN L2.06918 / RU L2.07803 (masked-equal) stores speed +0xa8, heading +0xae, axis bytes +0xb0/+0xb1 (diagonal: 0.707 truncated) and advance count +0xaa into the unit +0x1c0 block; one call found, in R2-ENGINE-1213's step start. | High / Medium | ● active (amended) | [EXP-2184](../experiments/EXP-2184-rom2-unit-step/) |
-| R2-ENGINE-1471 | ROM2 step time in advances: ceil(256 / larger axis byte); speed 1..63 from base speed and, for kind 1 only, a height-difference term and a byte-wrapped mean of two cell terms; no group term in the bodies read. | High / Medium / Unknown | ● active | [EXP-2184](../experiments/EXP-2184-rom2-unit-step/) |
+| R2-ENGINE-1471 | ROM2 step time in advances: ceil(256 / larger axis byte); speed 1..63 from base speed and, for kind 1 only, a height-difference term and a byte-wrapped mean of two cell terms; no group term in the bodies read. | High / Medium / Unknown | ● active (amended) | [EXP-2184](../experiments/EXP-2184-rom2-unit-step/) |
 | R2-ENGINE-1472 | ROM2 terrain constructor reads 18 parameters through a config object named World\Data\map.reg (sections Scanning, Terrain, Path Finding) through EN R2.0113; defaults and destinations are in code; the values in the file are unread. | High / Medium / Unknown | ● active (amended) | [EXP-2184](../experiments/EXP-2184-rom2-unit-step/) |
 
 ### R2-ENGINE-1470
@@ -3933,6 +3933,8 @@ Time, counted in advances (advances per game tick are outside this card): advanc
 **Unknown.** The byte wrap of the cell-term sum and the cells for which `L2.03599` stores `byte >> 2` back into the terrain byte array; the body of `L2.04968`. Settled by reading `L2.03577`, `L2.07814`, `L2.04968` and the unit class tables, and a run of the original that loads one mission, orders a unit across a flat cell and across a slope, and counts advances per step.
 
 **Amends.** none; consistent with R2-ENGINE-1470 and cites R2-ENGINE-1340 (height byte, Medium), R2-ENGINE-828 and R2-ENGINE-654 (the unread helper).
+
+**Amended.** R2-ENGINE-3952 reads the cells for which `L2.03599` stores `byte >> 2` back: every cell with plane-one bit 0x20 and a record whose byte `+2` is nonzero (one shift per call); `+2` is written by the register and unregister of R2-ENGINE-3950 and read as the area slot count (Medium: writers of `+2` other than `L2.03597` and `L2.03598`, and records loaded from a file, are not censused). R2-ENGINE-3954 composes the effect on the speed at Medium, only for a step start that has refreshed both cells and reads each term once; one area then keeps the speed for b below 64.
 
 ### R2-ENGINE-1472
 
@@ -24022,6 +24024,8 @@ game0001.
 
 **Evidence.** [EXP-2099](../experiments/EXP-2099-rom2-mission-terrain-session/RESULTS.md), question 1.
 
+**Amended.** R2-ENGINE-3951 reads `L2.04169` (RU `L2.16814`): it returns 1, so the refresh shifts P0 left by 2 for every nonzero slot `+0x14..+0x28`; R2-ENGINE-3950 reads the area register and unregister that write those slots and refresh the cell.
+
 ### R2-ENGINE-759
 
 EN addresses; RU is EN + 0x9ff0 and equal after masking (R2-ENGINE-761).
@@ -25511,7 +25515,7 @@ actor-step call and the death loop (RU and EN). Medium:
 |---|---|---|---|---|
 | R2-ENGINE-792 | ROM2 builds an AreaEffect at one direct call in the apply tail, for the 8 rows with Distribution not 1: mode 2 for rows 7 and 9 (Distribution 5), mode 1 for rows 3, 6, 14, 15, 17 (AreaDuration > 0), mode 0 for row 2. | High / Medium | ● active (amended, branch candidate) | [EXP-2108](../experiments/EXP-2108-rom2-area-spells/RESULTS.md) |
 | R2-ENGINE-793 | A ROM2 mode-1 area registers a wall (rows 3, 17) or a diamond (rows 6, 14, 15) in per-cell kind slots and, for 16*AreaDuration+16P/10 updates, applies its effect every 16 updates to the first occupant of each cell. | High / Medium | ● active (branch candidate) | [EXP-2108](../experiments/EXP-2108-rom2-area-spells/RESULTS.md) |
-| R2-ENGINE-794 | On a shared cell ROM2 Fire Ball and Wall of Fire unregister Poison Cloud, Poison Cloud leaves a Wall of Fire cell, Light and Darkness unregister each other; Wall of Earth skips cells whose record entry +4 is set and applies nothing. | High / Medium / Unknown | ● active (branch candidate) | [EXP-2108](../experiments/EXP-2108-rom2-area-spells/RESULTS.md) |
+| R2-ENGINE-794 | On a shared cell ROM2 Fire Ball and Wall of Fire unregister Poison Cloud, Poison Cloud leaves a Wall of Fire cell, Light and Darkness unregister each other; Wall of Earth skips cells whose record entry +4 is set and applies nothing. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-2108](../experiments/EXP-2108-rom2-area-spells/RESULTS.md) |
 | R2-ENGINE-795 | ROM2 Fire Ball's area applies each of the 3 occupant entries of each 3 by 3 cell once, damage divided by size squared; Acid Stream's hits a stored cone in 6 pulses 3 updates apart (25 straight or 21 diagonal cells), no draw for cells. | High / Medium / Unknown | ● active (branch candidate, amended) | [EXP-2108](../experiments/EXP-2108-rom2-area-spells/RESULTS.md) |
 | R2-ENGINE-796 | ROM2 area bodies read send 0x87 cell bitmaps at start and end for rows 3, 6, 14, 15, 17, gated by area word +0x42, setting bit row in client map +0xa08; Fire Ball sends 0x86 ID 13 (22) once, Acid Stream ID 27 (18) per cell. | High / Medium / Unknown | ● active (branch candidate) | [EXP-2108](../experiments/EXP-2108-rom2-area-spells/RESULTS.md) |
 | R2-ENGINE-797 | Compared ROM2 EN/RU area bodies (card list) match after masking except: EN's straight Acid Stream cone repeats (-1,2) and omits (-2,2) at pulse 2; RU guards the 0x87 client arm and post-hit occupant step; client counter +0x49b8/+0x4a38. | High / Medium | ● active (branch candidate) | [EXP-2108](../experiments/EXP-2108-rom2-area-spells/RESULTS.md) |
@@ -25657,6 +25661,8 @@ the cell-record slots, or an original run that orders a unit through a Wall of E
 settle it.
 
 **Evidence.** [EXP-2108](../experiments/EXP-2108-rom2-area-spells/RESULTS.md), question 2.
+
+**Amended.** R2-ENGINE-3951 reads `L2.04762` to its return: Wall of Earth's slot `+0x20` makes the refresh OR 5 into both planes, and every registered slot shifts the cell byte P0 left by 2. R2-ENGINE-3955 composes what that does to routes; the route test (R2-ENGINE-3955) and the step speed (R2-ENGINE-3954) through a Darkness cell are composed there at Medium; no run measured them.
 
 ### R2-ENGINE-795
 
@@ -33434,6 +33440,8 @@ Stores through the plane pointer getters `L2.06928` and `L2.04907` inside the te
 **Evidence.** EXP-2163 `evidence/generated/scan/en-wctx-planes.tsv`, `ru-wctx-planes.tsv`, `en-refs-cell-writers.tsv`, `ru-refs-cell-writers.tsv`, `evidence/derived/listing-compare.tsv`; EXP-2085 terrain listings.
 
 **Amended.** R2-ENGINE-3084 reads in EN the two routines left unread and the callers asked for: `L2.06927` ors 5 into both planes over a mask-selected rectangle at an object and has no direct caller; `L2.03288` adds 5 to plane one and ors 5 into plane two at x 0x3e..0x41, y 0x18..0x1a, called once from `L2.03210`; `L2.06924` is called at `L2.14514` (in `L2.04752`) and `L2.14515` (in `L2.04764`).
+
+**Amended.** R2-ENGINE-3951: the six pointers `+0x14..+0x28` are the area slots and `L2.04169` returns 1, so each nonzero slot shifts the terrain byte left by 2. R2-ENGINE-3953 answers "who calls `L2.06925`" for direct forms: no rel32 call and no dword in either root; the bit-0x10 getter `L2.16815` has none either.
 
 ### R2-ENGINE-1215
 
@@ -42129,7 +42137,7 @@ of `L2.00342`. R2-ENGINE-506: its Human thresholds do not reach a Human built by
 | R2-ENGINE-1802 | ROM2 type-4 pass (EN L2.00189, RU masked-equal): every arm reads x, y, kind, owner and id; in this pass the Shop, Inn and Pointer arms do not read word +6 (file 0x0c); the Building arm only tests it for zero and copies the zero to +0x42. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
 | R2-ENGINE-1803 | ROM2 sack word: type-8 arm appends it to list +0x28; stage C (EN only if Session +0x74 is 0, RU always; R2-ENGINE-1328) gives a unit-owned sack's item to owner virtual +0x44 when the word is nonzero, else to the owner's bag. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
 | R2-ENGINE-1804 | ROM2 route search (RU L2.05174, EN masked-equal): flag 1 floods over plane +0x10000, flag 0 over +0x20000; a neighbour whose plane byte AND the unit mask is nonzero is skipped; kind 1 adds the terrain byte to the step cost. | High / Medium | ✔ promoted (branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
-| R2-ENGINE-1805 | ROM2 passability, size-1 flag-1 route test: plane +0x10000 value 1 closes kind 1, 5 kinds 1 and 2, the ring's 0x1f all three; terrain byte 255 only raises kind 1's cost in the workers read; no worker or helper read takes the type-2 byte. | Medium | ✔ promoted (branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
+| R2-ENGINE-1805 | ROM2 passability, size-1 flag-1 route test: plane +0x10000 value 1 closes kind 1, 5 kinds 1 and 2, the ring's 0x1f all three; terrain byte 255 only raises kind 1's cost in the workers read; no worker or helper read takes the type-2 byte. | Medium | ✔ promoted (amended, branch candidate) | [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) |
 
 ### R2-ENGINE-1801
 
@@ -42350,6 +42358,8 @@ the route search (this table); the readers of +0x944f4 stay Unknown. R2-ENGINE-1
 the route search (it closes every kind).
 
 **Evidence.** [EXP-2206](../experiments/EXP-2206-rom2-editor-fields/RESULTS.md) question 5.
+
+**Amended.** R2-ENGINE-3955: the row "a cell none of the three stores touches" has a later writer: a registered Wall of Earth makes the refresh OR 5 into both planes (R2-ENGINE-3951), closing kinds 1 and 2 while it stands; other area slots change only the cell byte P0 in the route search read; readers of the plane bytes through the plane getters are not read.
 ## ROM2 multiplayer client: character list and creation, screens to the map, join level gate, respawn cell, server character writer (EXP-2209)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -59490,3 +59500,283 @@ R2-ASSET-419.
 `code-L2.02400.txt`, `code-L2.02962.txt`, `refs-L2.02962.txt`, `locate-main_txt.txt`; `04/code-L2.16808.txt`,
 `refs-L2.16804.txt`, `cstrings.txt`; `03/refs-L2.01548.txt`, `locate-main_txt.txt`; `05/code-L2.16810.txt`,
 `code-L2.01548.txt`, `cstrings.txt`; `evidence/derived/pairs.tsv`.
+## ROM2 area spell cells, cell byte and route cost (EXP-2291)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-3950 | ROM2 area cell register L2.16816 and unregister L2.00476 (RU; EN masked-equal) store or clear the kind slot, recount the nonzero slots into record byte +2, write the record back and refresh the cell. | High / Medium | ● active | [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) |
+| R2-ENGINE-3951 | ROM2 refresh L2.04762 (RU; EN masked-equal) sets cell byte P0 from record +0 and shifts it left by 2 per nonzero area slot (byte wrap); slot +0x20 (Wall of Earth) ORs 5 into both planes. | High / Medium | ● active | [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) |
+| R2-ENGINE-3952 | ROM2 cell term L2.07813 (RU; EN masked-equal) returns P0 >> 2 and stores it back for a cell with plane-one bit 0x20 and nonzero record byte +2; else P0 unchanged; direct call sites: 2 per root, both in the step speed. | High / Medium | ● active | [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) |
+| R2-ENGINE-3953 | ROM2 plane bit 0x10 of Wall of Fire and Fire Ball cells: setter 2 call sites per root; its clearer and getter have no rel32 or dword reference in either root; no route mask holds the bit, so no route test read reads it. | Medium | ● active | [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) |
+| R2-ENGINE-3954 | No ROM2 area spell attaches a speed Effect; if the step start refreshed both cells and each term is read once, an area cell's kind-1 term is ((b << 2n) & 0xff) >> 2: one area keeps the speed for b < 64, two slow it. | Medium | ● active | [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) |
+| R2-ENGINE-3955 | ROM2 route choice and area cells: Wall of Earth closes kinds 1 and 2 (OR 5); other areas close nothing in the route search but raise kind 1's cell cost to (b << 2n) & 0xff until a cell-term read; no AI-only test in direct refs. | Medium | ● active | [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) |
+
+### R2-ENGINE-3950
+
+RU `allods2.exe`, committed listings EXP-2108 `out/listings/ru-cell-register.txt` and `ru-unmark.txt`; EN equal under
+the address mask (`evidence/derived/pairs.tsv` rows `register`, 142 of 142 lines, and `unregister`, 109 of 109).
+
+- **Register** `L2.04753`(area, x, y) forms the key (y & 0xff) << 8 + (x & 0xff) and calls the core `L2.16816`(area,
+  key). The core looks the key up in the record table `+0x54084` into the scratch record `+0x5402c` (`L2.01707`; `test
+  eax,eax` / `je L2.16817` at `L2.16818`, `L2.05378`). Found: it stores the area at record `+0x14 + 4 * kind`, kind =
+  `L2.00477`(area) & 0xff (`L2.16819`), sets byte `+2` to 0 (`L2.15845`), adds 1 to it for each of the six dwords
+  `+0x14..+0x28` that is nonzero (`cmp dword [ebp-8], 6` / `jge L2.16820` at `L2.16821`; `cmp dword [eax+edx*4+0x14],
+  0` / `je L2.16822` at `L2.16823`), writes the record back (`L2.04524`, `L2.16824`), calls the refresh `L2.04761`(key)
+  (`L2.16825`) and returns 1. Missing: it creates the record (`L2.04694`, `L2.16826`), looks it up again (`je L2.16827`
+  returns 0 at `L2.16828`), then makes the same stores, write-back (`L2.16829`) and refresh (`L2.16830`) and returns 1.
+- **Unregister** `L2.04756`(area, x, y) calls the core `L2.00476`(area, key). A missing record returns 0 (`je L2.16831`
+  at `L2.16832`). The slot of the area's kind is compared with the area (`cmp edx, [ebp+8]` / `je L2.16833` at
+  `L2.16834`, `L2.16835`); another value returns 0 (`L2.16836`). Equal: the slot is set to 0 (`L2.16837`), byte `+2` is
+  recounted as above (`L2.16838`..`L2.16839`), the record is written back (`L2.16840`), the refresh `L2.04761`(key) runs
+  (`L2.16841`), and when the empty test `L2.08501` returns nonzero (`test eax,eax` / `je L2.16842` at `L2.16843`) the
+  delete `L2.16844`(key) runs (`L2.16845`); it returns 1.
+- **Census** (`evidence/derived/refs.tsv`, rel32 call/jmp and dword scans of `allods2.exe`, passes 01 and 02): the
+  register `L2.04753` has 2 call sites per root (RU `L2.16846`, `L2.16847`, inside mark-cell `L2.04751` of
+  R2-ENGINE-793); its sibling `L2.16848` none; the unregister `L2.04756` has 8 per root (RU `L2.16849` and seven in
+  `L2.16850`..`L2.16851`, the area end and the cell function of R2-ENGINE-793 and R2-ENGINE-794); `L2.16852` none; each
+  core is called only by its two wrappers.
+
+So every slot write of an area registration or removal is followed by a refresh of that cell, and byte `+2` holds the
+number of nonzero slots after each write.
+
+**Confidence.** High for both RU bodies and the EN equality. Medium for the census: direct rel32 and dword forms only
+(no computed call or register-held pointer is covered). The helpers `L2.01707`, `L2.04524`, `L2.08501` and `L2.00477`
+are taken at the roles R2-ENGINE-758 and R2-ENGINE-793 give them; `L2.01707` and `L2.04524` are unread here.
+
+**Builds on.** R2-ENGINE-758, R2-ENGINE-761, R2-ENGINE-793, R2-ENGINE-794, R2-ENGINE-673.
+
+**Evidence.** [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) Q2; EXP-2108 `out/listings/ru-cell-register.txt`,
+`ru-unmark.txt`, `en-cell-register.txt`, `en-unmark.txt`; `evidence/native/01`, `02`; `evidence/derived/pairs.tsv`,
+`refs.tsv`.
+
+### R2-ENGINE-3951
+
+RU `allods2.exe`, committed listing EXP-2111 `out/listings/ru-q2-plane2-rebuild.txt` (`L2.04761`..`L2.16853`, the whole
+wrapper and refresh); EN equal under the address mask (`evidence/derived/pairs.tsv` row `refresh`, 240 of 240 lines). The
+layer test and the P0 address helper are read in EXP-2099 `out/code/listings/ru-subobject.txt` (rows `layertest` 8 of
+8, `p0key` 11 of 11).
+
+1. The wrapper `L2.04761`(key) looks the record up (`L2.01707`) and, when found (`jne L2.16854` at `L2.16855`), calls
+   `L2.04762`(scratch record).
+2. `L2.04762` keeps plane-one bit 0x10 of the cell (`and ecx, 0x10` at `L2.16856`, stored at `[ebp-0xc]`), sets plane
+   one to record `+1` (`L2.08565`, `L2.16857`), sets P0 to record `+0` through `L2.16858`(key), which returns this + (key
+   & 0xffff) (`L2.16859`), ORs 0x20 into plane one (`L2.16860`, `L2.16861`) and copies plane one to plane two
+   (`L2.16862`); the footprint and building branches follow (R2-ENGINE-1214).
+3. The slot loop: i from 0 while i < 6 (`cmp dword [ebp-8], 6` / `jge L2.16863` at `L2.16864`, `L2.16865`); a zero dword
+   at record `+0x14 + 4i` is skipped (`je L2.16866` at `L2.16867`); otherwise `L2.16814` is called with that dword as
+   `this` (`L2.16868`) and, when it returns nonzero (`je L2.16866` at `L2.16869`), the P0 byte is shifted left by 2
+   (`shl dl, 2` at `L2.16870`) and stored (`L2.16871`). `L2.16814` is `mov eax, 1` / `ret` (`L2.16872`): it returns 1
+   for every caller. So P0 = (record `+0` << 2n) & 0xff, n the number of nonzero slots.
+4. Slot `+0x20` (kind 3) nonzero (`cmp dword [edx+0x20], 0` / `je L2.16873` at `L2.16874`) ORs 5 into plane one
+   (`L2.16875`) and plane two (`L2.16876`). Then the kept bit 0x10 is ORed back into both planes (`L2.16877`,
+   `L2.16878`).
+
+With R2-ENGINE-3950 and the kinds of R2-ENGINE-793 (kind 0 Wall of Fire, 2 Poison Cloud, 3 Wall of Earth, 4 Light, 5
+Darkness; only rows 3, 6, 14, 15 and 17 register cells; kind 1 has no producer read, R2-ENGINE-794), a registered area
+multiplies the cell byte P0 by 4 modulo 256 for each area slot the cell holds while registered, and Wall of Earth also
+sets bits 1 and 4 in both planes. Removal refreshes again from record `+0`, so P0 returns to the record byte shifted by
+the slots left; the record is deleted when empty (R2-ENGINE-3950), and the delete restores P0 from record `+0`
+(R2-ENGINE-758). `evidence/derived/p0-layers.tsv` gives the byte for every start byte and n = 1, 2, 3. A cell holds at
+most three slots at once from the read arms: Wall of Fire or Poison Cloud (Poison Cloud leaves a Wall of Fire cell and
+Wall of Fire removes a cloud), Light or Darkness (they remove each other), and Wall of Earth (R2-ENGINE-794).
+
+**Confidence.** High for the RU bodies, the layer test's constant return and the EN equality. Medium for "record `+0`
+is the cell's terrain byte": it is the byte the create copies from P0 (R2-ENGINE-758); whether any other writer changes
+record `+0` is not censused. Medium for the at-most-three-slots sentence (R2-ENGINE-794's grades).
+
+**Amends.** R2-ENGINE-758 and R2-ENGINE-1214: "each nonzero effect layer accepted by `L2.04169`" is every nonzero slot,
+since `L2.04169` (RU `L2.16814`) returns 1. R2-ENGINE-794: `L2.04762` is read to its return (it was read only to
+`L2.04763`); Wall of Earth's slot sets bits 1 and 4 of both planes at registration.
+
+**Builds on.** R2-ENGINE-758, R2-ENGINE-761, R2-ENGINE-793, R2-ENGINE-794, R2-ENGINE-1212, R2-ENGINE-1214, R2-ENGINE-3950.
+
+**Evidence.** [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) Q1, Q2; EXP-2111
+`out/listings/ru-q2-plane2-rebuild.txt`, `en-q2-plane2-rebuild.txt`; EXP-2099 `out/code/listings/ru-subobject.txt`,
+`en-subobject.txt`; `evidence/derived/pairs.tsv`, `p0-layers.tsv`.
+
+### R2-ENGINE-3952
+
+RU `allods2.exe`, committed listing EXP-2085 `evidence/derived/code/ru-terrain-lin-L2.05179.txt` (`L2.07813`..`ret 4` at
+`L2.16879`); EN `L2.03599` equal under the address mask (`evidence/derived/pairs.tsv` row `cellterm`, 107 of 107 lines).
+
+`L2.07813`(key), this = the terrain object:
+
+1. Plane-one bit 0x20 clear (`and edx, 0x20` / `test edx, edx` / `jne L2.16880` at `L2.16881`..`L2.16882`): it returns
+   the P0 byte (`L2.16858`, `L2.16883`).
+2. Otherwise it builds a local record (`L2.04521`), looks the key up into it (`L2.01707`); a miss (`je L2.16884` at
+   `L2.16885`) returns P0.
+3. A record whose count byte `+2` is 0 (`[ebp-0x46]` & 0xff; `test eax, eax` / `jne L2.16886` at `L2.16887`,
+   `L2.16888`) returns P0.
+4. Otherwise the loop takes i = 0 (`cmp dword [ebp-0x4c], 6` / `jge L2.16889` at `L2.16890`, `L2.16891`), calls
+   `L2.16814` with the slot dword `[ebp + 4i - 0x34]` (record `+0x14 + 4i`) as `this` without testing it for zero
+   (`L2.16892`, `L2.16893`); on a nonzero return (`je L2.16894` at `L2.16895`) it shifts the P0 byte right by 2 (`shr
+   cl, 2` at `L2.16896`), stores it back into P0 (`L2.16897`) and returns it. Since `L2.16814` returns 1
+   (R2-ENGINE-3951), the first pass always takes this path: one shift per call, whatever the slot count.
+
+The local record is released through `L2.04523` on each path (unread). Census (`evidence/derived/refs.tsv`, rel32 call
+and dword forms only): two direct call sites per root, RU `L2.16898` and `L2.16899` inside the step speed `L2.07803` (R2-ENGINE-1470: EN `L2.16900`,
+`L2.16901` in `L2.06918`), where they are t(cell) and t(next) of R2-ENGINE-1471.
+
+So for a cell whose record byte `+2` is nonzero, each call returns the stored P0 >> 2 and leaves that value in P0; the
+next call without a refresh in between returns it >> 2 again. Byte `+2` is written by the register and unregister of
+R2-ENGINE-3950 as the area slot count (Medium: other writers of `+2` and records loaded from a file are not censused).
+
+**Confidence.** High for the RU body, the EN equality and the shift. Medium for the census (direct rel32 and dword forms),
+for byte `+2` as the area slot count (writers other than `L2.03597` and `L2.03598`, named by R2-ENGINE-673, and records
+loaded from a file are not censused) and for `L2.04521` / `L2.04523` (unread; taken as the local record's constructor and
+destructor).
+
+**Amends.** R2-ENGINE-1471: its Unknown "the cells for which `L2.03599` stores `byte >> 2` back" is read: every cell
+with plane-one bit 0x20 and a record whose byte `+2` is nonzero; `+2` is written by the register and unregister of
+R2-ENGINE-3950 and read as the area slot count (Medium: writers of `+2` other than `L2.03597` and `L2.03598`, and records
+loaded from a file, are not censused).
+
+**Builds on.** R2-ENGINE-1470, R2-ENGINE-1471, R2-ENGINE-673, R2-ENGINE-3950, R2-ENGINE-3951, R2-SESSION-311.
+
+**Evidence.** [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) Q1; EXP-2085
+`evidence/derived/code/ru-terrain-lin-L2.05179.txt`, `en-terrain-lin-L2.03582.txt`; `evidence/native/01`, `02`;
+`evidence/derived/pairs.tsv`, `refs.tsv`.
+
+### R2-ENGINE-3953
+
+RU and EN `allods2.exe`. Bodies in EXP-2085 `ru-terrain-lin-L2.05179.txt` and `en-terrain-lin-L2.03582.txt`
+(`evidence/derived/pairs.tsv` rows `bitset` 37 of 37, `bitget` 17 of 17, `bitclear` 37 of 37); scans of passes 01 to 04.
+
+- **Writers.** The setter RU `L2.04754`(x, y) ORs 0x10 into both planes (EN `L2.06924`, R2-ENGINE-1214). It has 2 call
+  sites per root: RU `L2.16902` in mark-cell (a damage object of positive spread: Wall of Fire, R2-ENGINE-793) and
+  `L2.16903` in the mode-0 stage (Fire Ball with spread byte above 0, R2-ENGINE-2231). The clearer RU `L2.16904` (EN
+  `L2.06925`, ANDs 0xef) has no rel32 call or jump and no dword equal to its address in either root.
+- **Readers.** The getter RU `L2.16905`(x, y) returns plane-one byte AND 0x10 (`and eax, 0x10` at `L2.16906`); it has no
+  rel32 reference and no dword in either root (passes 03, 04). The plane-bit scan (an and/test/or form with immediate
+  0x10 within 12 bytes after a displacement 0x10000 or 0x20000) finds 12 hits per root (`evidence/derived/planebit.tsv`):
+  RU `L2.16907`, `L2.16908`, `L2.16909` in the delete `L2.16844`, `L2.16856`, `L2.16877`, `L2.16878` in the refresh
+  (both keep the bit), `L2.16910`, `L2.16911` in the setter, `L2.16906` in the getter, and `L2.16912` (two hits) and
+  `L2.16913` in routines the registry names for the x87 control word and a file slot (EN `L2.14144`, `L2.16914`; bodies
+  unread).
+- **Route test.** The route search closes a neighbour when its plane byte AND the unit's mask is nonzero, and the masks
+  written are 0x41, 0x44 and 0x82 (R2-ENGINE-1804, R2-ENGINE-809); none has bit 0x10.
+
+So bit 0x10 marks the cells of a Wall of Fire or a Fire Ball with positive spread and stays through refresh and delete;
+its clearer and its getter have no rel32 or dword reference in either root. In the forms scanned, only the routines that
+keep it, the unreferenced getter and two unread library routines test the bit, and the route test does not see it.
+
+**Confidence.** Medium. The reference scans cover rel32 and dword forms only; the plane-bit scan misses a test made
+through the plane pointer getters `L2.08565` / `L2.03519` and any test farther than 12 bytes from the displacement (the
+plane-two readers through `L2.03519` read by R2-ENGINE-654, R2-ENGINE-1625, R2-ENGINE-1987 and R2-ENGINE-3011 AND the
+plane byte with the block byte `+5`; their masks are not read here for bit 0x10);
+the mask census is R2-ENGINE-809's (Medium for live masks). The two library hits are classified by registry name only.
+
+**Unknown.** A read of every caller of the plane getters for a 0x10 test; a run of the original that casts Wall of Fire
+across a corridor and saves after it ends, compares the plane bytes and orders a unit through.
+
+**Builds on.** R2-ENGINE-793, R2-ENGINE-809, R2-ENGINE-1214, R2-ENGINE-1804, R2-ENGINE-2010, R2-ENGINE-2231, R2-ENGINE-3084,
+R2-ENGINE-654, R2-ENGINE-1183, R2-ENGINE-1625, R2-ENGINE-1987, R2-ENGINE-3011.
+
+**Evidence.** [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) Q2, Q4; `evidence/native/01` to `04`;
+`evidence/derived/pairs.tsv`, `refs.tsv`, `planebit.tsv`.
+
+### R2-ENGINE-3954
+
+Composition, RU `allods2.exe` bodies with EN equality where stated. b is the cell's record byte `+0` (its terrain byte,
+R2-ENGINE-3951) and n the number of area slots the cell holds.
+
+1. **Effects.** The Spells records of the area rows carry these Effects strings (R2-ASSET-178): Poison Cloud (6)
+   `health`, Darkness (14) and Light (15) `scanRange`, Fire Ball (2), Wall of Fire (3), Blizzard (7), Acid Stream (9)
+   and Wall of Earth (17) none. The `speed` key is in Haste (21) and Slow (29) only. So no area attaches an Effect that
+   changes speed through the Effects string.
+2. **Cell byte.** A registered area leaves P0 = (b << 2n) & 0xff after each refresh of its cell (R2-ENGINE-3951); each
+   cell-term call returns the stored P0 >> 2 and stores it back (R2-ENGINE-3952).
+3. **Refresh before the term.** At a step start the footprint pass (unit, next cell, 0) runs before the speed routine
+   (R2-ENGINE-1213). Its set `L2.03584` (EN, committed EXP-2085 `en-terrain-lin-L2.03582.txt`; RU masked-equal by
+   R2-ENGINE-1213) stores the unit in entry `+0x2c` when that entry is 0 (`cmp dword [edx+0x2c], 0` / `je L2.16915` at
+   `L2.14843`, `L2.16916`) or already this unit (`cmp ecx, [ebp+8]` / `je L2.16915` at `L2.16917`, `L2.16918`), and both
+   paths reach the refresh `L2.03572` (`L2.14846`); an entry held by another object jumps past it (`jmp L2.14845` at
+   `L2.16919`). Kind 3 uses `+0x30` the same way.
+4. **Speed.** The kind-1 speed divides by a = ((t(cell) + t(next)) & 0xff) >> 1, with a = 0 taken as 8 (R2-ENGINE-1471);
+   other kinds take no cell term. When the step start has just refreshed both cells, each term of an area cell is
+   ((b << 2n) & 0xff) >> 2 (`evidence/derived/p0-layers.tsv`, column `term_read1_*`):
+   - n = 1 (one area): b & 0x3f, the plain term for b below 64; the speed is unchanged.
+   - n = 2 (an area of Wall of Fire or Poison Cloud and one of Light or Darkness on one cell, R2-ENGINE-794): (4b) & 0x3f;
+     for b = 8 the term is 32, so a step between two such cells takes a = 32 and a quarter of the plain speed (a = 20
+     from a plain cell, 0.4 of it).
+   - n = 3 needs Wall of Earth, whose cell is closed to kinds 1 and 2 (R2-ENGINE-3955).
+
+So Poison Cloud, Darkness and the other areas do not slow a unit by an Effect. If the step start has refreshed both
+cells and each cell term is read once, a single area cell keeps the kind-1 speed for cell bytes below 64, and two areas
+overlapping on one cell slow kind-1 units by the cell term (b = 8: a quarter).
+
+**Confidence.** Medium: a composition. High for the bodies of R2-ENGINE-3951, R2-ENGINE-3952 and the footprint set read
+here; Medium for the order and multiplicity at a step start (R2-ENGINE-1213), for which areas can share a cell
+(R2-ENGINE-794) and for the speed formula's unread helper (R2-ENGINE-1471). Unread: the call multiplicity of the speed
+routine (how many times each term is read between two refreshes); the refresh order when another object holds the entry
+(then no refresh runs, the term reads whatever earlier calls left, each lower by >> 2, and a lower term raises the
+speed); a unit standing in a cell where a Wall of Earth is raised later (n = 2 with a Wall of Earth slot is not tabled
+here). Which byte values b the maps hold is not read here; the table covers 0 to 255. The damage blocks of the damage
+areas are not read for a speed change (R2-ENGINE-024 reads none).
+
+**Unknown.** Run of the original: on one map, walk a kind-1 unit across plain ground, across a Poison Cloud alone and
+across a Poison Cloud overlapped by Darkness, counting advances per step (block `+0xaa`) in each. Run of the original
+with two units, one holding the entry of the area cell the other steps into, counting the second unit's advances per
+step.
+
+**Builds on.** R2-ASSET-178, R2-ENGINE-024, R2-ENGINE-794, R2-ENGINE-1213, R2-ENGINE-1470, R2-ENGINE-1471,
+R2-ENGINE-3951, R2-ENGINE-3952, R2-SESSION-311.
+
+**Evidence.** [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) Q3; EXP-2085
+`evidence/derived/code/en-terrain-lin-L2.03582.txt`; `evidence/derived/p0-layers.tsv`.
+
+### R2-ENGINE-3955
+
+Composition over the route test and the area cell values, RU bodies with EN equality where the cited claims state it.
+
+1. **Test.** The route search and builders close a neighbour whose plane byte AND the unit's mask is nonzero (masks
+   0x41, 0x44, 0x82 for kinds 1, 2, 3) and add, for kind 1 only, the cell byte P0 to the step cost (straight) or P0 + P0
+   >> 1 (diagonal); other kinds add 2 or 3 (R2-ENGINE-1804, R2-ENGINE-1805, R2-ENGINE-809, R2-ENGINE-1961).
+2. **Wall of Earth** (slot `+0x20`) ORs 5 into both planes at registration (R2-ENGINE-3951): 0x41 AND 5 = 1 and 0x44 AND
+   5 = 4 close the cell to kinds 1 and 2 in the static (plane one) and local (plane two) searches; 0x82 AND 5 = 0 leaves
+   it open to kind 3. The unregister's refresh rebuilds both planes from record `+1` (R2-ENGINE-3950, R2-ENGINE-3951),
+   so the bits go with the wall.
+3. **Other areas** (Wall of Fire, Poison Cloud, Light, Darkness) set no bit of the masks: their slots change only P0,
+   and the bit 0x10 of Wall of Fire and Fire Ball is outside every mask (R2-ENGINE-3953). For kind 1 the cell costs
+   (b << 2n) & 0xff after each refresh (b = 8, one area: 32 instead of 8) and P0 >> 2 after each cell-term read
+   (R2-ENGINE-3952): the search prices an area cell higher only while the shifted byte stands, and a wrapped byte (b
+   of 64 or more with one area; n = 3) can price it lower. Kinds 2 and 3 pay the same as on plain ground.
+4. **Who chooses.** The walk driver and the route search take the unit as an argument and serve every unit
+   (R2-ENGINE-1761). Census of direct references (`evidence/derived/refs.tsv`, both roots, equal counts): the slot
+   readers RU `L2.00474` (3 sites: the cell function `L2.04759` and two script routines `L2.16920`, `L2.16921`),
+   `L2.16922` (3: two in a routine the registry names a network record builder, EN `L2.04772`, and one in `L2.04755`),
+   `L2.04755` (1: the area step `L2.16923`), `L2.16924` (4, all in the ring walk `L2.16925`, which has no direct
+   reference); the P0 helper `L2.05230` (24: 12 in the four larger search workers `L2.08563`..`L2.16926`, 6 in the
+   builders `L2.05181` and `L2.05190`, and 6 in three routines the registry lists with no caller or as the ground place
+   speed word: EN `L2.10389`, `L2.16927`, `L2.06914`); the P0 helper `L2.16858` (11: create, delete, refresh, the cell
+   term, and three routines the registry names, EN `L2.16928`, `L2.16929`, `L2.16930`). No routine of the computer's
+   behaviour appears among them.
+
+So a unit's path choice avoids a Wall of Earth cell (kinds 1 and 2) by the closing test, and treats a Poison Cloud,
+Darkness, Light or Wall of Fire cell as a costlier cell for kind 1 only, by the cost sum, while the shifted byte stands;
+the computer's units use the same search, and there is no AI-only area test among the direct references of the slot
+readers and the P0 helpers.
+
+**Confidence.** Medium: composition. The masks per kind (R2-ENGINE-809, Medium for live masks), the flag roles
+(R2-ENGINE-871) and the census (direct rel32 and dword forms; the size-1 workers read P0 by displacement, R2-ENGINE-1804,
+and are not in these call lists) bound it. The routines named only by the registry are unread. Not read: the call sites
+of the plane pointer getters `L2.08565` and `L2.03519`; readers of plane two that AND the plane byte with the block byte
+`+5` (R2-ENGINE-1625, R2-ENGINE-1987, R2-ENGINE-3011, R2-ENGINE-654) are not read for the effect of a Wall of Earth OR
+5; the refresh order when another object holds the entry. Whether a detour is taken depends on the map and the grid
+words; no run measured it.
+
+**Unknown.** Run of the original: on an open map, cast Poison Cloud across the straight line between a kind-1 unit and
+its goal and order the walk; compare the route list `+0x1c8` with the same order without the cloud; repeat with Wall of
+Earth for a kind-1, kind-2 and kind-3 unit.
+
+**Amends.** R2-ENGINE-1805: the row "a cell none of the three stores touches: 0 (other writers of +0x10000 not read
+here)" gains the area writer: a Wall of Earth cell holds bits 1 and 4 while registered and closes kinds 1 and 2.
+R2-ENGINE-794: its Unknown on movement through a Wall of Earth or Darkness cell is composed for the route test at Medium;
+no run measured it.
+
+**Builds on.** R2-ENGINE-809, R2-ENGINE-871, R2-ENGINE-1761, R2-ENGINE-1804, R2-ENGINE-1805, R2-ENGINE-1961,
+R2-ENGINE-3950, R2-ENGINE-3951, R2-ENGINE-3952, R2-ENGINE-3953, R2-ENGINE-654, R2-ENGINE-1183, R2-ENGINE-1625,
+R2-ENGINE-1987, R2-ENGINE-3011, R2-ENGINE-1314, R2-ENGINE-1315, R2-ENGINE-2563.
+
+**Evidence.** [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) Q4; `evidence/native/01`, `02`;
+`evidence/derived/refs.tsv`.

@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6502. Observation: 143. Static analysis: 5595. Mixed: 764.
+Claims labelled: 6508. Observation: 143. Static analysis: 5601. Mixed: 764.
 
 ## Ledger ai
 
@@ -2751,7 +2751,7 @@ Claims labelled: 6502. Observation: 143. Static analysis: 5595. Mixed: 764.
 | R2-ENGINE-1513 | static analysis | ✔ promoted (amended, branch candidate) |
 | R2-ENGINE-1514 | static analysis | ✔ promoted (branch candidate) |
 | R2-ENGINE-1470 | static analysis | ● active (amended) |
-| R2-ENGINE-1471 | static analysis | ● active |
+| R2-ENGINE-1471 | static analysis | ● active (amended) |
 | R2-ENGINE-1472 | static analysis | ● active (amended) |
 | R2-ENGINE-1760 | static analysis | ● active (amended) |
 | R2-ENGINE-1761 | static analysis | ● active (amended) |
@@ -3404,7 +3404,7 @@ Claims labelled: 6502. Observation: 143. Static analysis: 5595. Mixed: 764.
 | R2-ENGINE-786 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-792 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-793 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-794 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-794 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-795 | static analysis | ● active (branch candidate, amended) |
 | R2-ENGINE-796 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-797 | static analysis | ● active (branch candidate) |
@@ -3915,7 +3915,7 @@ Claims labelled: 6502. Observation: 143. Static analysis: 5595. Mixed: 764.
 | R2-ENGINE-1802 | static analysis | ✔ promoted (amended, branch candidate) |
 | R2-ENGINE-1803 | static analysis | ✔ promoted (amended, branch candidate) |
 | R2-ENGINE-1804 | static analysis | ✔ promoted (branch candidate) |
-| R2-ENGINE-1805 | static analysis | ✔ promoted (branch candidate) |
+| R2-ENGINE-1805 | static analysis | ✔ promoted (amended, branch candidate) |
 | R2-ENGINE-1840 | static analysis | ✔ promoted (amended, branch candidate) |
 | R2-ENGINE-1841 | static analysis | ✔ promoted (amended, branch candidate) |
 | R2-ENGINE-1842 | static analysis | ✔ promoted (amended, branch candidate) |
@@ -4459,6 +4459,12 @@ Claims labelled: 6502. Observation: 143. Static analysis: 5595. Mixed: 764.
 | R2-ENGINE-3902 | static analysis | ● active |
 | R2-ENGINE-3903 | static analysis | ● active |
 | R2-ENGINE-3904 | static analysis | ● active |
+| R2-ENGINE-3950 | static analysis | ● active |
+| R2-ENGINE-3951 | static analysis | ● active |
+| R2-ENGINE-3952 | static analysis | ● active |
+| R2-ENGINE-3953 | static analysis | ● active |
+| R2-ENGINE-3954 | static analysis | ● active |
+| R2-ENGINE-3955 | static analysis | ● active |
 
 ## Ledger rom2-session
 

@@ -184,6 +184,21 @@ arm of the support choice to the end of the recovery draw, a Shield cast at the 
 RU, and a cast through the single-target object skips the hit hook when that object carries the cast
 (R2-ENGINE-1577, R2-ENGINE-1578, Medium; the EN twins of `L2.00031`, `L2.02072`, `L2.08110` and `L2.02074` are unread).
 
+Area cells and movement. Registering or removing an area slot (Wall of Fire, Poison Cloud, Wall of Earth, Light,
+Darkness) writes the cell record, recounts its slots and refreshes the cell (R2-ENGINE-3950, High / Medium). The refresh
+sets the cell byte P0 to (b << 2n) & 0xff for terrain byte b and n slots, and a Wall of Earth slot ORs 5 into both
+planes (R2-ENGINE-3951, High / Medium; it narrows the refresh of R2-ENGINE-1214). The kind-1 cell term of the step
+speed returns P0 >> 2 and stores it back for a record whose byte +2 is nonzero (R2-ENGINE-3952, High / Medium; the
+cells R2-ENGINE-1471 left open; Medium for +2 as the slot count). Wall of Fire and Fire Ball cells keep plane bit 0x10;
+there is no rel32 or dword reference to its clearer or getter, and no route mask holds it (R2-ENGINE-3953, Medium). No
+area row carries a `speed` Effect; if the step start has refreshed both cells and each term is read once, one area
+leaves the kind-1 speed for b below 64 and two overlapping areas lower it, a quarter at b = 8 (R2-ENGINE-3954, Medium;
+the call multiplicity and the refresh order when another object holds the entry are unread). Wall of Earth closes the
+cell to kinds 1 and 2, a later writer of the plane values of R2-ENGINE-1805; the other areas change only the cell byte P0
+in the route search read, raising kind 1's route cost while the shifted byte stands; readers of the plane bytes through
+the plane getters are not read, and there is no AI-only area test among the direct references of the slot readers and
+the P0 helpers (R2-ENGINE-3955, Medium).
+
 ## Script-set effect times and script casts
 
 Script action 29 sets the remaining time +0x50 of the area effects of spell p2 at cell (p0, p1) to p3, and action 30

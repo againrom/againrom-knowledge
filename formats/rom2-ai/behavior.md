@@ -1663,3 +1663,19 @@ distance and block 8's structure of the candidate player, whose class must deriv
 frame 0 of the gold picture (`money.16a`, Medium) in a gold cell, entry 0x2e in an experience cell and entry 0x163 on the chosen cell
 (R2-ENGINE-3903); text pool entry n is `main.txt` row n (Medium: the pool is empty before the
 start-up load only if nothing earlier fills it) (R2-ENGINE-3904).
+
+## Area spell cells, cell byte and route cost (additions)
+
+An area register or unregister writes the cell record's kind slot, recounts the slots into record byte +2 and refreshes
+the cell (R2-ENGINE-3950). The refresh sets the cell byte P0 to (b << 2n) & 0xff for terrain byte b and n slots, every
+nonzero slot counting (the layer test returns 1), and a Wall of Earth slot ORs 5 into both planes (R2-ENGINE-3951; the
+refresh of R2-ENGINE-1214 so narrowed). The kind-1 cell term of the step speed returns P0 >> 2 and stores it back for a
+record whose byte +2 is nonzero (R2-ENGINE-3952; the cells R2-ENGINE-1471 left open, Medium for +2 as the slot count).
+Plane bit 0x10 of Wall of Fire and Fire Ball cells: no rel32 or dword reference to its clearer or getter, and no route
+mask holds it (R2-ENGINE-3953, Medium). No area row carries a `speed` Effect; if the step start has refreshed both cells
+and each term is read once, one area keeps the kind-1 speed for b below 64 and two overlapping lower it (R2-ENGINE-3954,
+Medium; the call multiplicity and the refresh order when another object holds the entry are unread). Wall of Earth closes
+the cell to kinds 1 and 2, a later writer of the plane values of R2-ENGINE-1805; the other areas change only the cell
+byte P0 in the route search read, raising kind 1's route cost while the shifted byte stands; readers of the plane bytes
+through the plane getters are not read, and there is no AI-only area test among the direct references of the slot
+readers and the P0 helpers (R2-ENGINE-3955, Medium).
