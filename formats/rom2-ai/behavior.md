@@ -1688,10 +1688,9 @@ record whose byte +2 is nonzero (R2-ENGINE-3952; the cells R2-ENGINE-1471 left o
 Plane bit 0x10 of Wall of Fire and Fire Ball cells: no rel32 or dword reference to its clearer or getter, and no route
 mask holds it (R2-ENGINE-3953, Medium). No area row carries a `speed` Effect; if the step start has refreshed both cells
 and each term is read once, one area keeps the kind-1 speed for b below 64 and two overlapping lower it (R2-ENGINE-3954,
-Medium; the call multiplicity and the refresh order when another object holds the entry are unread). Wall of Earth closes
+Medium; the refresh order when another object holds the entry is unread; one unit's order: R2-ENGINE-3991). Wall of Earth closes
 the cell to kinds 1 and 2, a later writer of the plane values of R2-ENGINE-1805; the other areas change only the cell
-byte P0 in the route search read, raising kind 1's route cost while the shifted byte stands; readers of the plane bytes
-through the plane getters are not read, and there is no AI-only area test among the direct references of the slot
+byte P0 in the route search read, raising kind 1's route cost while the shifted byte stands; readers of the plane bytes through the plane getters are read (R2-ENGINE-3994; direct readers are not in that scan), and there is no AI-only area test among the direct references of the slot
 readers and the P0 helpers (R2-ENGINE-3955, Medium).
 
 Inn reward list order and the writers of unit byte +0x4b. The builder (RU and EN) appends, in this order, one
@@ -1704,3 +1703,18 @@ is 1 after the RU initializer; when the unit's name is nonempty the Units templa
 the Humans face with bit 0x80 when row parameter 0x12 is set and clears bits 6..7 of units whose `+0x14c` is 21..23;
 an Outpost respawn copies the template's byte (R2-ENGINE-3973). The store census over both roots is Medium
 (R2-ENGINE-3972); the RU start entry store `L2.17141` is unread, and the EN side is R2-SESSION-514 (section A `+0x2d` to unit byte `+0x4b`, High).
+
+Runs of the EN original settle the walk and route statements for a kind-1 unit. One Poison Cloud or one Darkness
+(cloud-shaped, from a poked element) left the cell terms, the step speed and the advances equal to the same cells'
+plain walk (b 6 to 8); Poison Cloud with Darkness on one cell gave the term 4b (24 at b = 6, one cast); its one step
+between two overlap cells took speed 4 and 128 advances, where plain steps of the run took speed 8 to 23 and 12 to 52
+advances; no control walks those cells, so the speed effect is Medium (R2-ENGINE-3990). The step speed reads each cell
+term once per call, and every read in the runs followed refreshes of its cell (R2-ENGINE-3991; an entry held by
+another unit is not run). A walk ordered across a registered Poison Cloud or Wall of Earth went round its cells
+where the same order without the area went straight (R2-ENGINE-3992, Medium). Wall of Earth registered 5 by 2 cells
+of a 5 by 5 square; cast with the click on a standing hero's cell, its registered rows did not cover the hero's cell,
+and the hero walked away (R2-ENGINE-3993, Medium). Through the plane getters only the two footprint tests read the bits
+Wall of Earth sets; direct readers are not in that scan. A Wall of Earth cell refuses kinds 1 and 2 in the footprint
+tests, and no 0x40 or 0x80 test changes (R2-ENGINE-3994; Medium for the callers' roles and for what they do with a
+refusal). Each of 18 areas stayed registered 5.6 to 5.9 s (R2-ENGINE-3995). These runs amend R2-ENGINE-3954 and
+R2-ENGINE-3955.

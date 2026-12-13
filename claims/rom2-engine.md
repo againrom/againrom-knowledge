@@ -59526,8 +59526,14 @@ R2-ASSET-419.
 | R2-ENGINE-3951 | ROM2 refresh L2.04762 (RU; EN masked-equal) sets cell byte P0 from record +0 and shifts it left by 2 per nonzero area slot (byte wrap); slot +0x20 (Wall of Earth) ORs 5 into both planes. | High / Medium | ● active | [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) |
 | R2-ENGINE-3952 | ROM2 cell term L2.07813 (RU; EN masked-equal) returns P0 >> 2 and stores it back for a cell with plane-one bit 0x20 and nonzero record byte +2; else P0 unchanged; direct call sites: 2 per root, both in the step speed. | High / Medium | ● active | [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) |
 | R2-ENGINE-3953 | ROM2 plane bit 0x10 of Wall of Fire and Fire Ball cells: setter 2 call sites per root; its clearer and getter have no rel32 or dword reference in either root; no route mask holds the bit, so no route test read reads it. | Medium | ● active | [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) |
-| R2-ENGINE-3954 | No ROM2 area spell attaches a speed Effect; if the step start refreshed both cells and each term is read once, an area cell's kind-1 term is ((b << 2n) & 0xff) >> 2: one area keeps the speed for b < 64, two slow it. | Medium | ● active | [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) |
-| R2-ENGINE-3955 | ROM2 route choice and area cells: Wall of Earth closes kinds 1 and 2 (OR 5); other areas close nothing in the route search but raise kind 1's cell cost to (b << 2n) & 0xff until a cell-term read; no AI-only test in direct refs. | Medium | ● active | [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) |
+| R2-ENGINE-3954 | No ROM2 area spell attaches a speed Effect; if the step start refreshed both cells and each term is read once, an area cell's kind-1 term is ((b << 2n) & 0xff) >> 2: one area keeps the speed for b < 64, two slow it. | Medium | ● active (amended) | [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) |
+| R2-ENGINE-3955 | ROM2 route choice and area cells: Wall of Earth closes kinds 1 and 2 (OR 5); other areas close nothing in the route search but raise kind 1's cell cost to (b << 2n) & 0xff until a cell-term read; no AI-only test in direct refs. | Medium | ● active (amended) | [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) |
+| R2-ENGINE-3990 | ROM2 EN runs, kind-1 hero: one Poison Cloud or Darkness left the walk plain; with both on one cell term 4b (24 at b = 6, one cast); its one overlap-to-overlap step took s 4, 128 advances (plain s 8 to 23); no control, so speed Medium. | High / Medium | ● active | [EXP-2293](../experiments/EXP-2293-rom2-area-runs/EXP-2293.md) |
+| R2-ENGINE-3991 | ROM2 step speed EN L2.06918 reads each cell term once per call; in the runs every term read of an area cell came after refreshes of that cell, so it found (b << 2n) & 0xff; two units not run. | High / Medium | ● active | [EXP-2293](../experiments/EXP-2293-rom2-area-runs/EXP-2293.md) |
+| R2-ENGINE-3992 | ROM2 EN runs: a kind-1 hero ordered across a registered Poison Cloud or Wall of Earth walked round its cells; the same order without the area went straight; with the goal inside a cloud it entered. | Medium | ● active | [EXP-2293](../experiments/EXP-2293-rom2-area-runs/EXP-2293.md) |
+| R2-ENGINE-3993 | ROM2 EN runs: Wall of Earth registered 10 cells (5 by 2) of a 5 by 5 square; click on a standing hero's cell: rows 39, 40 of a square centred on row 40 registered, hero's row 41 not, hero walked away; the centre's cause is not separated. | Medium | ● active | [EXP-2293](../experiments/EXP-2293-rom2-area-runs/EXP-2293.md) |
+| R2-ENGINE-3994 | ROM2 plane getters EN L2.04907 (8 call sites), L2.06928 (7): of their callers only the two footprint tests read the bits Wall of Earth's OR 5 sets; direct readers (R2-ENGINE-1804, 3084) are not in the scan; 0x40/0x80 helpers unaffected. | High / Medium | ● active | [EXP-2293](../experiments/EXP-2293-rom2-area-runs/EXP-2293.md) |
+| R2-ENGINE-3995 | ROM2 EN runs: each of 18 areas the hero cast with the Poison Cloud element (Darkness, Wall of Earth by an ID poke) stayed registered 5.6 to 5.9 s; slots 2, 5, 3; the 16 cloud and Darkness casts took 21 cells in 10 and 20 in 6. | High / Medium | ● active | [EXP-2293](../experiments/EXP-2293-rom2-area-runs/EXP-2293.md) |
 
 ### R2-ENGINE-3950
 
@@ -59737,6 +59743,12 @@ across a Poison Cloud overlapped by Darkness, counting advances per step (block 
 with two units, one holding the entry of the area cell the other steps into, counting the second unit's advances per
 step.
 
+**Amended.** R2-ENGINE-3990 makes the one-unit run on EN: one Poison Cloud or one Darkness (cloud-shaped, from a poked
+element) left t, a, s and `+0xaa` equal to the same cells' plain walk (b 6 to 8), and Poison Cloud with Darkness gave
+the term 4b (24 at b = 6, one cast); its one step between two overlap cells took s 4 and 128 advances, where plain steps
+of the run took s 8 to 23 and 12 to 52 advances, with no control on those cells (speed Medium). R2-ENGINE-3991 reads the multiplicity for one unit: one read of each term per step-speed call,
+every read preceded by refreshes of its cell. The two-unit case stays Unknown.
+
 **Builds on.** R2-ASSET-178, R2-ENGINE-024, R2-ENGINE-794, R2-ENGINE-1213, R2-ENGINE-1470, R2-ENGINE-1471,
 R2-ENGINE-3951, R2-ENGINE-3952, R2-SESSION-311.
 
@@ -59787,6 +59799,13 @@ words; no run measured it.
 its goal and order the walk; compare the route list `+0x1c8` with the same order without the cloud; repeat with Wall of
 Earth for a kind-1, kind-2 and kind-3 unit.
 
+**Amended.** R2-ENGINE-3992 runs it for a kind-1 unit on EN: with a Poison Cloud or a Wall of Earth registered across
+the straight line, the walked path went round the area cells, where the same order without the area went straight
+(paths read from the step cells; the route list `+0x1c8` was not read; kinds 2 and 3 not run). R2-ENGINE-3994 reads the
+plane-getter callers: of the callers of these getters only the two footprint tests read the bits Wall of Earth's OR 5
+sets; readers of the plane bytes by displacement are not in that scan (R2-ENGINE-1804 route workers, R2-ENGINE-3084
+event writer on plane-two bit 0).
+
 **Amends.** R2-ENGINE-1805: the row "a cell none of the three stores touches: 0 (other writers of +0x10000 not read
 here)" gains the area writer: a Wall of Earth cell holds bits 1 and 4 while registered and closes kinds 1 and 2.
 R2-ENGINE-794: its Unknown on movement through a Wall of Earth or Darkness cell is composed for the route test at Medium;
@@ -59798,6 +59817,207 @@ R2-ENGINE-1987, R2-ENGINE-3011, R2-ENGINE-1314, R2-ENGINE-1315, R2-ENGINE-2563.
 
 **Evidence.** [EXP-2291](../experiments/EXP-2291-rom2-area-path-cost/EXP-2291.md) Q4; `evidence/native/01`, `02`;
 `evidence/derived/refs.tsv`.
+
+### R2-ENGINE-3990
+
+Runs of EN `allods2.exe` (launches L1 and L2, owner save G-particle loaded from the menu, the player's hero walking on
+foot under walk orders). Setup: the hero's autocast preference poked to 0; Darkness cast by poking the Poison Cloud book
+element's ID byte `+8` from 6 to 14 for one cast and back (the cast-branch probe read id 14; the area took record slot
+5); this Darkness is by an ID poke on the Poison Cloud element and has the cloud's shape. Tables `evidence/derived/l1-steps.tsv` and `l2-steps.tsv`: one row per call of the step speed `L2.06918` for the
+hero, with t(cell) and t(next) (the cell term `L2.03599` results at `L2.16900` and `L2.16901`), a, s, block `+0x1c0`
+`+0xa8` and `+0xaa`, and the cell record's byte b and count byte `+2` from the refreshes before the call.
+
+1. **Plain cells.** t equals b (6, 7 or 8 on every walked cell); no shift row at `L2.17191`.
+2. **One area** (count byte 1). Poison Cloud: L1 rows 42 to 44, L2 rows 2 to 4. Darkness (cloud-shaped, from a poked element): L2 rows 39 to 41. Each read of
+   an area cell found P0 = b << 2 (0x18, 0x1c, 0x20 for b = 6, 7, 8) and returned b. The same cells in the same
+   direction in the same run segment without the area (L1 rows 26 to 28 against 42 to 44; L2 rows 45 to 47 against 39
+   to 41) gave the same t, a, s, `+0xa8` and `+0xaa`.
+3. **Poison Cloud and Darkness (cloud-shaped, from a poked element) on one cell** (count byte 2, L2 rows 7 and 8, b = 6). Each read found P0 = 0x60 and
+   returned 24. The step from a plain cell into the overlap took a = 15, s = 8, `+0xaa` = 52; the step between two
+   overlap cells took a = 24, s = 4, `+0xaa` = 128. Plain steps of the run took s = 8 to 23 and `+0xaa` 12 to 52 (s = 20 or
+   21 on two steps only), so the step into the overlap (s 8, `+0xaa` 52) equals a plain step and only the step between
+   two overlap cells lies above them. The step-speed calls were 0.61 to 0.73 s apart; the call after the first overlap
+   step came 1.65 s later. In L1 one read of an overlap cell (unfiltered) found P0 = 0x80 at b = 8; the reader unit
+   there is not identified.
+
+So one Poison Cloud or one Darkness leaves a kind-1 unit's walk unchanged on these cells, and Poison Cloud with Darkness
+on one cell makes its term four times the plain one and the advance count above every plain step of the run. s also moved with state outside
+the cell term: L2 rows 1 to 4 ran 2 or 3 higher than rows 9 to 12 on the same cells and terms; 8 and 17 s before row 1
+the hero had cast spell id 21 (Haste in R2-ENGINE-3954's list; its target not read). Each comparison above is inside
+one segment, except the Poison Cloud equality in L2 rows 2 to 4: it has no same-segment control and rests on L1 rows 42
+to 44.
+
+**Confidence.** High for the term law ((b << 2n) & 0xff) >> 2 at the observed b and n, which the static bodies state
+(R2-ENGINE-3951, R2-ENGINE-3952) and the runs confirm. Medium for the speed and advance effect (one step between two
+overlap cells, no control walks those cells), for other b values, for a Darkness cast from its own book element (here
+the Poison Cloud element with a poked ID) and for RU.
+
+**Unknown.** Two Poison Clouds on one cell: both attempts registered nothing (no cast-branch row); a cast of two
+clouds at one centre would settle it. A Darkness cast from its own element. Cells with b of 64 or more, on a map that
+has them. Units of kinds 2 and 3. A step into an area cell whose entry another object holds.
+
+**Amends.** R2-ENGINE-3954: its run is made for one kind-1 unit (items 2 and 3).
+
+**Builds on.** R2-ENGINE-1471, R2-ENGINE-3951, R2-ENGINE-3952, R2-ENGINE-3954, R2-ENGINE-3995.
+
+**Evidence.** [EXP-2293](../experiments/EXP-2293-rom2-area-runs/EXP-2293.md) Q1; `evidence/derived/l1-steps.tsv`,
+`l2-steps.tsv`, `l1-areas.tsv`, `l2-areas.tsv`.
+
+### R2-ENGINE-3991
+
+EN `allods2.exe`, pass 01 reference scans (rel32 call and jump forms) and the runs of R2-ENGINE-3990.
+
+1. **Static.** The step speed `L2.06918` has one rel32 call site (`L2.07810`, in the step `L2.06917`); the cell term
+   `L2.03599` has two (`L2.16900`, `L2.16901`), both in `L2.06918` (`evidence/native/01/01/refs-L2.06918.txt`,
+   `refs-L2.03599.txt`). So each step-speed call reads t(cell) once and t(next) once.
+2. **Run counts.** L1: 44 step-speed rows, 44 t(cell), 44 t(next) for the first hero, then 18 and 18 for the second;
+   L2: 51, 51 and 51 over three probe sets. No call read a term twice.
+3. **Order.** `evidence/derived/l1-order.tsv` and `l2-order.tsv` list, per step-speed row, the refreshes `L2.03572`
+   logged since the previous row with their return address: `L2.17192` (footprint clear), `L2.17193` (footprint set),
+   `L2.17194` (a caller at `L2.17195`, routine not read). In every row whose cell or next cell held an area (L1 rows 42
+   to 44; L2 rows 2 to 4, 7 and 8, 39 to 41) the read key was refreshed at least 8 times in that span, and each read
+   found P0 = (b << 2n) & 0xff. A cell read as next and then as cell in the following call showed the same P0 both times
+   (L1 (12,39) 0x20; L2 (17,40) 0x1c; L2 (18,42) 0x60).
+4. **Other readers.** In L2 the 13 shift rows at `L2.17191` (all units) are the hero's 13 reads of area cells.
+
+So for one unit, the refresh runs before every cell-term read and the term is read once per step-speed call: no read in
+the runs saw a byte already shifted by an earlier read.
+
+**Confidence.** High for one unit: the static census and the run order agree. Medium for the census against indirect
+references.
+
+**Unknown.** Two units, one holding the entry of the area cell the other steps into (the set then skips the refresh,
+R2-ENGINE-3954): not run. A mission with two player units, one standing on the area cell the other steps into, with
+probes on `L2.03599` and `L2.03572`, would settle it.
+
+**Amends.** R2-ENGINE-3954: the call multiplicity and the refresh order for one unit are read (item 3 of that card holds
+in the runs).
+
+**Builds on.** R2-ENGINE-1213, R2-ENGINE-1470, R2-ENGINE-3951, R2-ENGINE-3952, R2-ENGINE-3954, R2-ENGINE-3990.
+
+**Evidence.** [EXP-2293](../experiments/EXP-2293-rom2-area-runs/EXP-2293.md) Q2; `evidence/native/01`;
+`evidence/derived/l1-order.tsv`, `l2-order.tsv`.
+
+### R2-ENGINE-3992
+
+Runs of EN `allods2.exe` (setup as R2-ENGINE-3990; Wall of Earth cast by poking the Poison Cloud element's ID byte to 17
+for one cast and back). Paths are the cells of the hero's step-speed rows; the route list `+0x1c8` was not read.
+
+| Order | With the area | Without the area |
+|---|---|---|
+| L1 (18,40) to (10,40), Poison Cloud at x 13..17, y 38..42 | rows 16 to 24: (18,41), (17,42), (16,43), (15,43), (14,43), (13,42), (12,41), (11,40), (10,39); count byte 0 on every cell | rows 33 to 40: (17,40), (16,40), (15,40), (14,39), (13,39), (12,39), (11,39), (10,39) |
+| L2 (17,41) towards (17,35), Poison Cloud at x 15..19, y 36..40 | rows 23 to 30: (16,41), (15,40), (14,39), (13,38), (14,37), (15,36), then (16,36) and (17,36) after the unregister | rows 13 to 17: (17,40), (17,39), (17,38), (16,37), (17,36) |
+| L2 (17,36) to (17,41), Wall of Earth at x 15..19, y 38..39 | rows 31 to 38: (16,37), (15,37), (14,37), (13,38), (14,39), (15,40), (16,41), (17,41) | rows 18 to 22: (16,37), (17,38), (17,39), (17,40), (17,41) |
+
+With the goal inside a cloud the hero entered it (L1 rows 41 to 44; L2 rows 1 to 4); with Poison Cloud and Darkness (cloud-shaped, from
+a poked element) and the goal at the centre, the path reached it through a corner cell outside the area and two area cells instead of three
+(one case, L2 rows 5 to 8; the control is the S1 walk of another cast).
+
+**Confidence.** Medium: one walk per case against its control. The path alone does not separate a raised cost
+(R2-ENGINE-3955) from another rule that avoids areas.
+
+**Unknown.** Units of kinds 2 and 3; the route list itself; a Darkness or Light alone across the line. The same two
+walks with a kind-2 and a kind-3 unit would settle the kinds; a probe on the `+0x1c8` store with route 1 would settle
+the route list.
+
+**Amends.** R2-ENGINE-3955: its run is made for a kind-1 unit.
+
+**Builds on.** R2-ENGINE-1804, R2-ENGINE-3955, R2-ENGINE-3990, R2-ENGINE-3993.
+
+**Evidence.** [EXP-2293](../experiments/EXP-2293-rom2-area-runs/EXP-2293.md) Q3; `evidence/derived/l1-steps.tsv`,
+`l2-steps.tsv`, `l2-areas.tsv`.
+
+### R2-ENGINE-3993
+
+Runs of EN `allods2.exe`, L2 (Wall of Earth by the ID poke of R2-ENGINE-3992). `evidence/derived/l2-areas.tsv` rows B1,
+B3, C5: register rows `L2.17196` and unregister rows `L2.17197`.
+
+1. **Shape.** (R2-ENGINE-1536 reads walls as 10 or 9 cells; the 10 cells agree.) Each cast registered 10 cells, 5 by 2, and about 5.7 s later unregistered all 25 cells of a 5 by 5 square
+   containing them. With the caster south of the target (B3, caster (17,41), square centred (17,37)) the registered rows
+   were 36 and 37; with the caster north (C5, caster (17,36), square centred (17,38)) they were 38 and 39: the centre row
+   and the row beyond it seen from the caster.
+2. **Cast at the hero's cell.** B1: the hero stood at (21,41) and the target click was on its cell. The square was centred
+   on (21,40) and rows 39 and 40 registered; row 41 was in the square and not registered. The hero stayed at (21,41)
+   (unit scan) and then walked west four steps with count byte 0 and plain terms (L2 rows 9 to 12).
+
+In this one cast no registered cell covered the unit; a wall whose registered cells cover a unit is Unknown.
+
+**Confidence.** Medium. Why the square was centred on row 40 is not separated: the click on the hero's cell with a
+centre one row above it, the click resolving to the row above the hero (the same click row centred a cloud on row 41 at
+another column), or the cast running through the Poison Cloud element with the ID poked to 17. The occupant test `L2.02712` was not observed (its probe had reached its row limit).
+
+**Unknown.** A cast whose registered rows cover a standing unit; which test removes the other 15 cells of the square. A
+cast with the click one cell clear of a unit, then on the unit, with the `L2.02712` probe set just before the cast,
+would settle both.
+
+**Amends.** R2-ENGINE-3955: a unit standing where a Wall of Earth is cast is observed once.
+
+**Builds on.** R2-ENGINE-794, R2-ENGINE-1536, R2-ENGINE-3950, R2-ENGINE-3951, R2-ENGINE-3955.
+
+**Evidence.** [EXP-2293](../experiments/EXP-2293-rom2-area-runs/EXP-2293.md) Q4; `evidence/derived/l2-areas.tsv`,
+`l2-steps.tsv`.
+
+### R2-ENGINE-3994
+
+EN `allods2.exe`: pass 01 reference scans (rel32 call and jump forms), pass 03 windows `L2.03523` and `L2.03459`, and the
+committed EXP-2085 linear listing (`L2.17198`..`L2.17199`, `L2.17200`..`L2.17201`, `L2.08533`..`L2.06956`,
+`L2.06477`..`L2.17202`).
+
+1. **Plane-two getter `L2.04907`**, 8 call sites: the refresh (`L2.14896`); four bit writers, OR 0x40 (`L2.17203`), OR
+   0x80 (`L2.17204`) through `L2.04144`, AND NOT 0x40 (`L2.17205`), AND NOT 0x80 (`L2.17206`) through `L2.14830`; two
+   testers returning the byte AND 0x40 (`L2.17207` in `L2.14831`) and AND 0x80 (`L2.17208` in `L2.14832`) through
+   `L2.02720`; and the footprint test `L2.03523` (`L2.14897`).
+2. **Plane-one getter `L2.06928`**, 7 call sites: six in the create, delete and refresh code `L2.17198`..`L2.14903`
+   (masks seen there: 0x10 and 0xffff) and the footprint test `L2.08533` (`L2.14904`).
+3. **Footprint tests.** `L2.03523` (pass 03) and `L2.08533` (listing) take N from the unit's virtual slot `0x1c`, AND each
+   window byte with the unit's block `+0x1c0` byte `+5` (`L2.17209`, `L2.17210`) and return 0 at the first nonzero.
+4. **Callers.** `L2.03523`: `L2.17211` in `L2.06477` (four sites in `L2.06546`: `L2.17212`, `L2.17213`, `L2.17214`, `L2.17215`; `L2.06546` has one rel32
+   caller, `L2.17216`), `L2.17217`,
+   `L2.17218`, `L2.17219` (a 3 by 3 search around a key in `L2.03459`, pass 03) and `L2.02940`. `L2.08533`: `L2.17220`,
+   `L2.17221`, `L2.17222`.
+
+OR 5 sets bits 1 and 4. No tester or writer of item 1 or 2 uses those bits, so among the getter callers only the two footprint tests change: a
+Wall of Earth cell refuses a unit whose block byte `+5` has bit 1 or 4 (0x41, 0x44; not 0x82, R2-ENGINE-3955) in each
+caller of item 4 (the callers' handling of a refusal is not read). No sight routine is among the getter call sites.
+Readers of the plane bytes by displacement are not in this scan: the size-1 route workers (R2-ENGINE-1804) and the
+cell-event writer `L2.03589` (plane-two bit 0, set by the refresh for an entry `+0x20`, R2-ENGINE-3084).
+
+**Confidence.** High for the bodies read; Medium for the call-site counts (byte-scan candidates, no indirect forms),
+for the callers' roles (registry: route relaxers, the order 0x1a planner, the pick-up ring, the 3 by 3 search) and for
+what each caller does with a refusal.
+
+**Amends.** R2-ENGINE-3955: its "readers of the plane bytes through the plane getters are not read" is read for the
+getter callers. R2-ENGINE-3105: its getter call-site scan is repeated here with the same sites.
+
+**Builds on.** R2-ENGINE-654, R2-ENGINE-809, R2-ENGINE-1183, R2-ENGINE-1214, R2-ENGINE-1667, R2-ENGINE-1804,
+R2-ENGINE-3011, R2-ENGINE-3084, R2-ENGINE-3105, R2-ENGINE-3951, R2-ENGINE-3955.
+
+**Evidence.** [EXP-2293](../experiments/EXP-2293-rom2-area-runs/EXP-2293.md) Q5; `evidence/native/01`, `03`.
+
+### R2-ENGINE-3995
+
+Runs of EN `allods2.exe`, L1 and L2 (setup as R2-ENGINE-3990). `evidence/derived/l1-areas.tsv`, `l2-areas.tsv`: per
+area, the first register row, the cells registered by row, the first unregister row and the cells unregistered.
+
+1. **Life.** 19 areas: 13 Poison Cloud, 3 Darkness, 3 Wall of Earth (Darkness and Wall of Earth cast from the Poison
+   Cloud element with a poked ID). The 18 whose unregister was logged stayed
+   registered 5.6 to 5.9 s from the first register row to the first unregister row; the 19th ended with a reload.
+2. **Slots.** The refresh records held Poison Cloud in slot 2 (`+0x1c`), Darkness in slot 5 (`+0x28`) and Wall of Earth
+   in slot 3 (`+0x20`). The L1 area A1 has no slot value.
+3. **Cells.** Poison Cloud and Darkness registered 21 cells, a 5 by 5 square less its corners, in 10 of 16 casts and 20
+   in 6 (all L1); each logged unregister walked all 25 cells of the square.
+   Darkness here has the cloud's shape and life; R2-ENGINE-1536 reads Darkness as 57 cells with AreaDuration 15; the
+   poked cast is not a Darkness cast from its own element (Unknown).
+
+**Confidence.** High for the values of these runs. Medium for casts by other casters, other skill levels and RU.
+
+**Unknown.** Which cell was missing in the 20-cell casts and why; a log of the cast branch with the cell list of the
+20-cell casts would settle it. A Darkness cast from its own element.
+
+**Builds on.** R2-ENGINE-1536, R2-ENGINE-3374, R2-ENGINE-3490, R2-ENGINE-3950, R2-ENGINE-3951.
+
+**Evidence.** [EXP-2293](../experiments/EXP-2293-rom2-area-runs/EXP-2293.md); `evidence/derived/l1-areas.tsv`,
+`l2-areas.tsv`.
 ## ROM2 multiplayer screens: press frames and sounds of their controls (EXP-2290)
 
 | ID | Claim | Confidence | Status | Evidence |
