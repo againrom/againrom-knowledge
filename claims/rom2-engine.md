@@ -15612,7 +15612,7 @@ settle these.
 | R2-ENGINE-494 | ROM2 EnterInn makes 48 option stores: 46 constant words (7 kind 0, 39 kind 3) and two tail words. Of the kind 0 words only NPC 5/topic 79 and NPC 675/topic 78 reach a TalkTo effect arm. | High | ● active | [EXP-2062](../experiments/EXP-2062-rom2-inn-talk/) |
 | R2-ENGINE-495 | ROM2 Hire on a kind 1 entry formats `npc<ID>accept<stage>`, sets bit 31 of the copied word and calls TalkTo; any other kind formats `npc<ID>reject<stage>` only. Fire clears bit 31 and calls TalkTo, with no format. | High / Medium | ● active | [EXP-2062](../experiments/EXP-2062-rom2-inn-talk/) |
 | R2-ENGINE-496 | On the generic inn page `L2.00744`, the center pointer routine `L2.00755` after its hit slot returns nonzero, and button 0 on release, run Fire if the hire's copied word has bit 31, else Hire. Button 1 formats `npc<key>about`. | High / Medium / Unknown | ● active (amended) | [EXP-2062](../experiments/EXP-2062-rom2-inn-talk/) |
-| R2-ENGINE-497 | The generic inn page's center painter `L2.00746` seats hire entries before talk entries and, on a hire seat whose copied word has bit 31, passes key 257's string to `L2.00720`; no hire is seated while the selection is -1. | High / Unknown | ● active | [EXP-2062](../experiments/EXP-2062-rom2-inn-talk/) |
+| R2-ENGINE-497 | The generic inn page's center painter `L2.00746` seats hire entries before talk entries and, on a hire seat whose copied word has bit 31, passes key 257's string to `L2.00720`; no hire is seated while the selection is -1. | High / Unknown | ● active (amended) | [EXP-2062](../experiments/EXP-2062-rom2-inn-talk/) |
 | R2-ENGINE-498 | Every ROM2 inn action takes the first copied option with the seat's low 16 bits, and constants precede hire entries (High). Medium: a speaker speaks its first option, and hire 2 meets topic 51's word at stage 50. | High / Medium | ● active | [EXP-2062](../experiments/EXP-2062-rom2-inn-talk/) |
 | R2-ENGINE-499 | Within one visit of the page, a repeated ROM2 inn TALK with the same hero selects the same alternatives. No inn section header in either root carries `npcalive=`, `npcdead=` or `tips=`; other header tokens were not enumerated. | Medium | ● active | [EXP-2062](../experiments/EXP-2062-rom2-inn-talk/) |
 
@@ -15755,6 +15755,8 @@ and druid painters (`L2.02387`, `L2.02388`) also read bit 31 and push key 257
 and are receipts only; this claim grades nothing on them.
 
 **Evidence.** [EXP-2062](../experiments/EXP-2062-rom2-inn-talk/)
+
+**Amended.** R2-ENGINE-3904 reads `L2.02396`'s callee `L2.02400`: the address of entry n is dword pool +4 plus 4n.
 
 ### R2-ENGINE-498
 
@@ -17659,6 +17661,10 @@ offsets in both roots, classified against the Inn class, settles it.
 
 **Amended.** R2-ENGINE-3785 reads the vtable and kind of each offer class: slot +0x28 returns kinds 2, 1, 3, 11, 12, 4, 8/9/10, 13, 6, 5 for blocks 1 to 10 (rows read at `L2.02779` and `L2.02778` are blocks 2 and 1).
 
+**Amended.** R2-ENGINE-3900 reads block 1 and L (`L2.02776`: word +0xbe, plus 0x19 when byte +0x4a is 3, plus 0x32 when word +0x9c is nonzero): the count has no owner or distance test in `L2.16712..L2.16713`, N is never bounded by the count, and this card's block 1 value "count 1..9" is N 1..10 by the key's count.
+
+**Amended.** R2-ENGINE-3902 lists the conditions of blocks 1 to 10: block 2 makes no +0x148, diplomacy or quest-key test; block 6 makes no class, level or distance test; block 8 needs a structure of the candidate player whose class derives from record `L2.02585` (that record as the Inn class: Medium).
+
 ### R2-ENGINE-537
 
 The actor builder stores type-6 0x10 bits 1, 2 and 4 in actor +0x194,
@@ -17696,6 +17702,8 @@ that inference. Medium that the generator is the only reader: the displacement s
 and group +0x48 and +0x4c were not scanned.
 
 **Evidence.** [EXP-2068](../experiments/EXP-2068-rom2-map-records/)
+
+**Amended.** R2-ENGINE-3902: block 2's population has no quest-key test and no `+0x148` test; block 6 adds no class, level or distance test to the population above.
 
 ### R2-ENGINE-538
 
@@ -28788,7 +28796,7 @@ settles it. Also unread: the cast body `L2.05342` (R2-ENGINE-901) and what a ret
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-908 | EN ROM2 unit messages 0x6c..0x70 store the optional word as +0x1dc (flag 0x80) and a 24-byte name split at byte 0x7c into +0xec/+0xf8 (flag 0x80000000); an empty +0xec then gets npcnames.txt line +0x1dc-1. | High / Medium | ● active (branch candidate) | [EXP-2127](../experiments/EXP-2127-rom2-names-voices/RESULTS.md) |
-| R2-ENGINE-909 | RU ROM2 unit messages run the EN name step at L2.05400..L2.05401: an empty +0xec gets line +0x1dc-1 of pool L2.05402, loaded from npcnames.txt; helper shapes equal EN, the RU pool loader is unread. | High / Medium | ● active (branch candidate) | [EXP-2127](../experiments/EXP-2127-rom2-names-voices/RESULTS.md) |
+| R2-ENGINE-909 | RU ROM2 unit messages run the EN name step at L2.05400..L2.05401: an empty +0xec gets line +0x1dc-1 of pool L2.05402, loaded from npcnames.txt; helper shapes equal EN, the RU pool loader is unread. | High / Medium | ● active (branch candidate, amended) | [EXP-2127](../experiments/EXP-2127-rom2-names-voices/RESULTS.md) |
 | R2-ENGINE-910 | The EN ROM2 server unit-state builder sends name flag 0x80000000 only when server unit string +0x80 is non-empty, copying it into a 24-byte field; else it clears the flag. The RU sender is not located. | High / Unknown | ● active (amended, branch candidate) | [EXP-2127](../experiments/EXP-2127-rom2-names-voices/RESULTS.md) |
 | R2-ENGINE-911 | ROM2 sheet test L2.02949 (RU L2.05308) is strlen; the objective formatter names a unit by npcnames line +0x1dc-1 when +0x1b8 & 0x11, else by type name; no EN hover reader among 161 swept sites (Medium); hover source Unknown. | High / Medium | ● active (branch candidate, amended) | [EXP-2127](../experiments/EXP-2127-rom2-names-voices/RESULTS.md) |
 | R2-ENGINE-912 | Composed: the 34 2U_PeasantLeader placements (EN = RU) show npcnames line 2111, Elder / Староста, not the type label Peasant / Крестьянин (Medium: server name witnessed empty for 3 EN placements, maps 20 and 30; RU sender unlocated). | Medium | ● active (branch candidate) | [EXP-2127](../experiments/EXP-2127-rom2-names-voices/RESULTS.md) |
@@ -28845,6 +28853,8 @@ unit.
 `derived/listings/en-unitmsg-*.txt`, `en-L2.01929.txt`, `en-L2.02396.txt`,
 `en-text-load-npcnames.txt`, `en-hero-default.txt`.
 
+**Amended.** R2-ENGINE-3904 reads the accessor `L2.02400` (dword pool +4 plus 4n) and the start-up order of the line loader: main.txt is the first of the 14 calls of the start-up routine in both roots; the order against the call at EN `L2.16714` and the pool constructor is unread (Medium).
+
 ### R2-ENGINE-909
 
 RU range `L2.05400..L2.05401` holds the EN steps of R2-ENGINE-908 with RU
@@ -28865,6 +28875,8 @@ and rests on R2-SESSION-195.
 **Evidence.** [EXP-2127](../experiments/EXP-2127-rom2-names-voices/RESULTS.md), question 1;
 `derived/listings/ru-unitmsg-name.txt`, `ru-text-load.txt`, `ru-58*.txt`,
 `ru-L2.01551.txt`.
+
+**Amended.** R2-ENGINE-3904 reads the RU pool loader: RU `L2.01548` equals EN `L2.02962` (99 of 99 masked lines) and appends to `L2.03293`.
 
 ### R2-ENGINE-910
 
@@ -46578,7 +46590,7 @@ RU `a2server.exe`, `evidence/native/10-ru-srv`, `11-ru-srv`, `12-ru-srv`; tables
 | R2-ENGINE-2631 | ROM2 RU loader `L2.01819` = EN (712/712 masked); `a2server.exe` `L2.12154` 645/712, hero named from A+0xc; caller loads server file. | High / Medium | ● active | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
 | R2-ENGINE-2632 | ROM2 EN Church, kind 4: calls `L2.08897`, `L2.08898`, `L2.08899`; owner +0xa50 = Session +0; no health, mana or money store read. | High / Medium | ● active (amended) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
 | R2-ENGINE-2633 | ROM2 EN join dword: byte 0 `L2.08018`, byte 1 app +0x4d8, bytes 2, 3 level bounds 1..4 set by loader `L2.01814` from the best skill. | High / Medium | ● active | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
-| R2-ENGINE-2634 | ROM2 EN list `L2.08651`: kept `*.a2c` newest first by last-write time; last row main.txt line 120 `New Character`; mode 2: only it. | High / Medium | ● active | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
+| R2-ENGINE-2634 | ROM2 EN list `L2.08651`: kept `*.a2c` newest first by last-write time; last row main.txt line 120 `New Character`; mode 2: only it. | High / Medium | ● active (amended) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
 | R2-ENGINE-2635 | ROM2 EN map view with no `[Maps]` line: start-folder `*.alm` with `M7R`, count >= 2, dword 0x84 > 1; OK only within level bounds. | High / Medium | ● active | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
 | R2-ENGINE-2636 | ROM2 EN Shop or Inn leave, hosted map: own cell twice, 6 random cells in -1..+2, then 3 x 3 x-major; rows below 12 skipped. | High / Medium | ● active (amended) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
 
@@ -46842,6 +46854,8 @@ insertion order is newest first by last-write time; in mode 2 the routine still 
 **Builds on.** R2-ENGINE-298, R2-ENGINE-1852.
 
 **Evidence.** [EXP-2248](../experiments/EXP-2248-rom2-mp-character/EXP-2248.md) question 7; passes 19 and 21.
+
+**Amended.** R2-ENGINE-3904 reads the getter `L2.02400`, the line loader and the start-up order (main.txt the first of the 14 calls of the start-up routine, both roots; order against EN `L2.16714` unread): entry n is main.txt row n when the pool is empty before that load (Medium).
 
 ### R2-ENGINE-2635
 
@@ -51721,7 +51735,7 @@ So the member that is the victim is stopped by the setter's equal arm (R2-ENGINE
 | R2-ENGINE-3002 | ROM2 EN arrival L2.03571 calls L2.06464 on the local path (RU twin L2.05193 empties the list; EN body unread) and clears +0xaa, +0xac, +0xa8; arrival, step start and advance leave age +0x78 and goal +0x76. | High / Medium | ● active (amended) | [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) |
 | R2-ENGINE-3003 | ROM2 EN: a rate-one diagonal step or any step at speed 0 has vector (0, 0); the offset bytes stay 0x80, so the walk driver sees a standing unit and does not call the arrival; the step start repeats while age +0x78 <= 32. | Medium | ● active (amended) | [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) |
 | R2-ENGINE-3004 | ROM2 EN turn L2.05526: a turn over 32 facing units divides by RotationSpeed (idiv at L2.14292) with no zero guard and no exception frame; at speed 0 it faults on the first call; within 32 it snaps. | High / Unknown | ● active (amended) | [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) |
-| R2-ENGINE-3005 | ROM2 EN re-pick L2.06167: keeps units in attack range not above the running least distance; its own body reads no route and not the old target (callees L2.14293, L2.06957, L2.03522 unread); bodies only when no live hostile remains | High / Medium | ● active | [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) |
+| R2-ENGINE-3005 | ROM2 EN re-pick L2.06167: keeps units in attack range not above the running least distance; its own body reads no route and not the old target (callees L2.14293, L2.06957, L2.03522 unread); bodies only when no live hostile remains | High / Medium | ● active (amended) | [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) |
 | R2-ENGINE-3006 | ROM2 Guard B pursuit failing before a first hit: stamp +0x16 = low word of the 16-tick block counter; for 10 blocks (30 when hurt) the member walks to +0x9c, 0 from the constructor; that search yields a stand-in near cell 0 or no route | Medium | ● active (amended) | [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) |
 | R2-ENGINE-3007 | ROM2 MinimalGuardRange: each controller a map load or LOAD builds (EN L2.03177) reads ai.reg MinimalGuardRange, default 10, into +0xa8b8; its EN displacement census finds only the Guard A and B setters reading it; a2server.exe has it | High / Medium | ● active (amended) | [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) |
 | R2-ENGINE-3008 | ROM2 EN guard floors: with radius 0 Guard A raises +0x2d to the low byte of MinimalGuardRange when below it, Guard B writes 20; a nonzero script radius skips both; no minimum holds in the setters | High / Medium | ● active (amended) | [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) |
@@ -52201,6 +52215,8 @@ So after a failed route the re-pick drops every unit beyond the unit's attack ra
 **Builds on.** R2-ENGINE-504, R2-ENGINE-538, R2-ENGINE-872, R2-ENGINE-1019, R2-ENGINE-1077, R2-ENGINE-1112, R2-ENGINE-1879, R2-ENGINE-2692.
 
 **Evidence.** [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) question Q16; `older-claims.tsv`.
+
+**Amended.** R2-ENGINE-3901 reads its callee `L2.14293` (EN): the larger byte difference of the two cells.
 
 ### R2-ENGINE-3006
 
@@ -58649,12 +58665,12 @@ R2-ENGINE-2213, R2-ENGINE-2500, R2-ENGINE-2790, R2-ENGINE-2831, R2-ENGINE-2955.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-3850 | RU ROM2 Inn blocks 3, 4, 5 store target group +0x1c, unit +4, group +0x1c; second field a place or the Inn; reward 5 x, 3 x, 6 x a +0x1c (largest member for groups); count 0. | High / Medium | ● active | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
-| R2-ENGINE-3851 | RU ROM2 Inn block 7 stores threshold rand(6)+3 and reward 0; block 8 a player, his structure, reward 10 x largest unit +0x1c; block 9 time trunc(dist x 256 x (r + 1.5) / H word +0x8c). | High / Medium | ● active | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
+| R2-ENGINE-3850 | RU ROM2 Inn blocks 3, 4, 5 store target group +0x1c, unit +4, group +0x1c; second field a place or the Inn; reward 5 x, 3 x, 6 x a +0x1c (largest member for groups); count 0. | High / Medium | ● active (amended) | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
+| R2-ENGINE-3851 | RU ROM2 Inn block 7 stores threshold rand(6)+3 and reward 0; block 8 a player, his structure, reward 10 x largest unit +0x1c; block 9 time trunc(dist x 256 x (r + 1.5) / H word +0x8c). | High / Medium | ● active (amended) | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
 | R2-ENGINE-3852 | RU ROM2 Inn checks: kinds 8, 9, 10 count the player's class 0x52, 0x59, 0x45 units within the Inn radius, sets their word +0x94 (hit points, Medium) to -50 and send h = summed +0x96; kind 12 fails when a group member enters it. | High / Medium | ● active | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
 | R2-ENGINE-3853 | RU ROM2 kill tail: event 5 when a group's last member dies (group +0x48 or +0x4c), event 15 when an owner's count is 0 (Medium: member count order); the credited player is the owner of victim +0x40 of class 0x21..0x3f. | High / Medium | ● active | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
-| R2-ENGINE-3854 | RU ROM2 Inn offer reward +0x24 per block 1..10: count x unit-table value, 2, 5, 3, 6 x a unit +0x1c, H +0x130 / 33, 0 then h x h / 5 or / 8, 10 x +0x1c, H +0x130 / 50, / 100; clamped at hand-in. | High / Medium | ● active | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
-| R2-ENGINE-3855 | ROM2 Inn hand-in (EN page, RU applier): rewards in a 3-column grid; one cell or none is chosen; gold and experience show word x 250; a choice destroys the rest, none keeps the list (Medium: EN page paired with RU applier; shown = paid). | High / Medium | ● active | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
+| R2-ENGINE-3854 | RU ROM2 Inn offer reward +0x24 per block 1..10: count x unit-table value, 2, 5, 3, 6 x a unit +0x1c, H +0x130 / 33, 0 then h x h / 5 or / 8, 10 x +0x1c, H +0x130 / 50, / 100; clamped at hand-in. | High / Medium | ● active (amended) | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
+| R2-ENGINE-3855 | ROM2 Inn hand-in (EN page, RU applier): rewards in a 3-column grid; one cell or none is chosen; gold and experience show word x 250; a choice destroys the rest, none keeps the list (Medium: EN page paired with RU applier; shown = paid). | High / Medium | ● active (amended) | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
 | R2-ENGINE-3856 | ROM2 EN Inn page draws offer and open-quest pictures inn\quests\%02d.bmp by kind and sends About to quest.txt #quest<kind> (Medium: buffer); EN quest.txt has no #quest8 (RU has, row 45). | High / Medium | ● active | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
 ### R2-ENGINE-3850
 
@@ -58705,6 +58721,8 @@ R2-ENGINE-2341, R2-ENGINE-2365, R2-ENGINE-2368, R2-ENGINE-3785, R2-ENGINE-3786.
 EXP-2237 `evidence/native/02/code-L2.16307.txt`, `14/code-L2.11202.txt`; EXP-2236 `q6-pass1/listings/ru-offer-set-L2.02793.txt`,
 `q6-pass2/listings/ru-quest-find-L2.02773.txt`.
 
+**Amended.** R2-ENGINE-3901 reads the distance `L2.02426` (the larger byte difference of the two cells), L and the iterators of `L2.02773` (`L2.16509`, `L2.16510`): this card's Medium on the bodies of `L2.02426`, `L2.02776`, `L2.16509`, `L2.16510` is replaced by reads of those bodies; the Medium on `L2.01523` and on the bytes as cell x and y remains. R2-ENGINE-3902 tabulates the conditions of every block.
+
 ### R2-ENGINE-3851
 
 RU `allods2.exe`, generator listing EXP-2068 `out/listings/ru-offer-b.txt` (`L2.16512`..`L2.16513`) and pass 01 of this
@@ -58746,6 +58764,8 @@ R2-ENGINE-3850.
 
 **Evidence.** [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) Q1; EXP-2068
 `out/listings/ru-offer-b.txt`; `evidence/native/01/code-L2.16522.txt`, `code-L2.01309.txt`, `doubles.txt`.
+
+**Amended.** R2-ENGINE-3901 reads `L2.02790`: the first element of the list with byte +0x40 set, +0x14 equal to the player and a class that is or derives from record `L2.02585`, read as the class of the map's Inn buildings (R2-ENGINE-2341; Medium).
 
 ### R2-ENGINE-3852
 
@@ -58891,6 +58911,8 @@ R2-ENGINE-3852, R2-ENGINE-1512, R2-ENGINE-209.
 **Evidence.** [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) Q3; EXP-2068 `out/listings/ru-offer-a.txt`,
 `ru-offer-b.txt`.
 
+**Amended.** R2-ENGINE-3900 reads `L2.16547` and the accessors: V is parameter 0x25 of the record whose parameters 0x1d and 0x1e equal the key's class and level bytes, and a missing record ends block 1 without an offer (registry readings of the accessors: Medium).
+
 ### R2-ENGINE-3855
 
 EN `allods2.exe` for the page (passes 02 and 04), RU `allods2.exe` for the applier (committed listings). Page child
@@ -58952,6 +58974,8 @@ R2-ENGINE-687.
 **Evidence.** [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) Q4; `evidence/native/02/code-L2.00949.txt`,
 `code-L2.05897.txt`, `code-L2.00743.txt`; `evidence/native/04/code-L2.16559.txt`, `code-L2.16587.txt`, `cstrings.txt`;
 EXP-2237 `evidence/native/04/code-L2.02366.txt`; EXP-2236 `q6-pass2/listings/ru-request-tail-L2.11200.txt`.
+
+**Amended.** R2-ENGINE-3903 reads the rest of the reward box: entries 0x2e, 0x4a, 0x158, 0x166 are `XP`, `Money`, `Given`, `Ally` (RU `Опыт`, `Деньги`, `Взято`, `Союзник`); the chosen reward cell shows entry 0x163 (`Selected`, `Выбрано`); the gold cell draws frame 0 of `money.16a`, the experience cell no picture; the RU page is masked-equal to the EN page.
 
 ### R2-ENGINE-3856
 
@@ -59179,3 +59203,290 @@ R2-ENGINE-407.
 
 **Evidence.** [EXP-2288](../experiments/EXP-2288-rom2-enchant-reward/EXP-2288.md) Q3; EXP-2237
 `evidence/native/16/code-L2.11152.txt`; EXP-2061 `out/listings/en-item-use.txt`.
+## ROM2 multiplayer Inn offer gates, hunt count and reward cells (EXP-2289)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-3900 | RU ROM2 Inn block 1 counts units of every player with +0x2c set per class word and level byte (+0x148 = 0, class gate, level window), draws one key, not one unit, then N by that key's count; N is never bounded by the count. | High / Medium | ● active | [EXP-2289](../experiments/EXP-2289-rom2-inn-gates/EXP-2289.md) |
+| R2-ENGINE-3901 | ROM2 Inn offer helpers (RU; EN masked-equal): L is word +0xbe plus 0x19 and 0x32 by two tests; the distance is the larger byte difference of the cells; block 8 needs a player's structure whose class derives from record L2.02585. | High / Medium | ● active | [EXP-2289](../experiments/EXP-2289-rom2-inn-gates/EXP-2289.md) |
+| R2-ENGINE-3902 | ROM2 Inn offer conditions of blocks 1 to 10 (RU; EN generator body equal but block 3's owner test): tests, constants and jumps per block; blocks 1 and 2 make no quest-key test, block 6 no class, level or distance test. | High / Medium | ● active | [EXP-2289](../experiments/EXP-2289-rom2-inn-gates/EXP-2289.md) |
+| R2-ENGINE-3903 | Inn reward cells (EN read, RU masked-equal): gold draws frame 0 of the picture [L2.03934] (money.16a, Medium) at the corner and 250 x a value; experience entry 0x2e (XP) and the number; ally 0x166; a chosen cell adds 0x163 (Selected). | High / Medium | ● active | [EXP-2289](../experiments/EXP-2289-rom2-inn-gates/EXP-2289.md) |
+| R2-ENGINE-3904 | ROM2 text pool L2.02397 (RU L2.03293) holds main\text\main.txt rows from entry 0: start-up loads that file first, the loader appends each CR LF row, the getter returns entry n; an empty pool before it is Medium. | High / Medium | ● active | [EXP-2289](../experiments/EXP-2289-rom2-inn-gates/EXP-2289.md) |
+
+### R2-ENGINE-3900
+
+RU `allods2.exe`. The block is read in the committed generator listing EXP-2068 `out/listings/ru-offer-a.txt`
+(`L2.16712`..`L2.16715`, same image as pass 01 here); the helpers in pass 01. P is the generator's argument, Inn its
+receiver (R2-ENGINE-536), H = `[P +0x38]`, M the largest of 0 and H's signed words `+0xa8 + 2i`, i = 1..5 (`cmp` 6 /
+`jge` at `L2.16716`, `jle` at `L2.16717`).
+
+- **Count table.** Five arrays of 0x100 bytes at `[ebp-0x960]`, `-0x860`, `-0x760`, `-0x660`, `-0x560` are cleared by
+  `L2.00342`(array, 0, 0x100). A unit adds 1 to the dword at row (byte `+0x4b` - 1), column (word `+0xe` - 0x40)
+  (`L2.16718`..`L2.16719`); no bound test on the row is made.
+- **Population.** The players of `[L2.00293]` (iterator `L2.04680` / `L2.04681`) with dword `+0x2c` nonzero (`cmp` /
+  `je L2.16720` at `L2.16721`); for each, the units of list `[player +0x24] +4` (iterator `L2.00209` / `L2.00213`)
+  with dword `+0x148` = 0 (`cmp` / `jne L2.16722` at `L2.04395`); the class gate (`L2.16723`..`L2.16724`): word `+0xe`
+  in 0x40..0x51 or 0x67..0x6a with Inn `+0xc8` nonzero, or 0x52..0x62 with Inn `+0xcc` nonzero; the level window
+  L > 3M - 0x32 (`cmp eax,ecx` / `jle` at `L2.16725`) and L < 3M + 0x4b (`jge` at `L2.16726`). No instruction in
+  `L2.16712`..`L2.16713` compares the player with P or with Inn `+0x14`, reads a diplomacy byte, calls the distance
+  `L2.02426` or calls `L2.02773`: the visitor's own units and the Inn owner's units are counted, at any distance.
+- **L.** `L2.02776` (pass 01, whole): signed word `+0xbe`, plus 0x19 when byte `+0x4a` = 3 (`cmp` / `jne` at
+  `L2.16727`), plus 0x32 when signed word `+0x9c` is nonzero (`test` / `je` at `L2.16728`).
+- **Keys.** For column i = 0..0x3f (`cmp` 0x40 / `jge` at `L2.16729`) and, inside, row j = 0..4 (`cmp` 5 / `jge` at
+  `L2.16730`), a nonzero count appends key (i + 0x40) OR ((j + 1) << 8) (`L2.16731`..`L2.16732`). With no key the
+  block ends (`cmp` / `je L2.16715` at `L2.16733`).
+- **Draw.** After the 0x30 offer is built (`L2.02778`) and stored in Inn `+0xe4`, index `R2.0021`(k - 1) of the k keys
+  picks the key (`L2.16734`): one draw over keys, not over units, so a key held by one unit is as likely as a key held by
+  many. n = the drawn key's count (`L2.16735`..`L2.16736`).
+- **N.** `cmp` n, 2 at `L2.16548`: `jge` to `L2.16549` when n >= 2, else N = `R2.0021`(3) + 1; `cmp` n, 4 at
+  `L2.16549`: `jge` to `L2.16550`, else `R2.0021`(4) + 2; `cmp` n, 8 at `L2.16550`: `jge` to `L2.16737`, else
+  `R2.0021`(5) + 2; `L2.16737`: `R2.0021`(8) + 2. With the inclusive draw (R2-ENGINE-3766) N is 1..4 for n = 1, 2..6
+  for n = 2 or 3, 2..7 for n = 4..7 and 2..10 for n of 8 or more. No instruction from the draw to the slot +0x24 call
+  (`L2.16738`..`L2.16739`) compares N with n or with any count: N can exceed n for n = 1 to 6, 8 and 9; for n = 7 N is
+  at most 7, and for n of 10 or more at most 10.
+- **Record and value.** `L2.16547`(key low byte, key high byte) on `L2.02561` (pass 01, whole) walks the records of the
+  table at `L2.02561 +0x8c` from index count - 1 down to 1 (`cmp` / `jle L2.16740` with 0, so index 0 is never
+  returned) and returns the first index whose record `+8` passes `L2.07929`, whose parameter 0x1d equals the class
+  byte and parameter 0x1e equals the level byte (`cmp` / `jne` twice); else 0. A result of 0 ends the block
+  (`cmp` / `je L2.16715` at `L2.16741`) after the offer object was stored in Inn `+0xe4` and before it is appended.
+  V is parameter 0x25 of that record of the same table `L2.00147`: the 0x25 pushed at `L2.16742` is the argument of
+  `L2.02312` on record `+8`, because `L2.01170` returns with `ret 4` after taking the index (pass 01).
+- **Offer.** +0x14 = the key, +0x1c = N, +0x24 = N x V (`imul` at `L2.16546`), stored by slot +0x24 (R2-ENGINE-3850).
+
+**When N exceeds the count of its key.** n counts the units of the key that passed the level window at generation; the
+generator does nothing when N exceeds it. The kind-2 quest finishes when its counter reaches N on event 4 whose third
+argument's high half equals the key (R2-ENGINE-3786; that half is class word OR level byte << 8, R2-ENGINE-3853); the
+kill tail queues event 4 only for a victim with `+0x148` = 0 (R2-ENGINE-2368). The handler tests that b's low word
+equals the quest's player (the credited player of R2-ENGINE-3853). It does not test the level window or the victim's
+owner, so a credited kill of any unit with the same class word and level byte counts, inside the window or not. An
+offer whose N exceeds the units of its key that ever die with credit to the player stays open (Medium. Searched: the
+nine handlers of R2-ENGINE-3786 and slot +0x2c of the twelve classes of R2-ENGINE-3785, for a failure event and a
+periodic check on kind 2; none found (R2-ENGINE-3852). Not searched: the senders of event 2, the callers of the
+entry-removal routines, removal of the Inn or the player. No census.)
+
+**Confidence.** High for the tests, jumps, the key build, the draw arguments, the absence of a comparison of N with
+n in the window named, L and `L2.16547` (RU bodies read). Medium: the iterators' order (`L2.16743`, `L2.16744`,
+`L2.10692`, `L2.00211` unread), `L2.00342` as a fill, `L2.07929`, `L2.01170`'s callee `L2.03504` and `L2.02312`'s
+callee `L2.02359` (unread: "record" and "parameter" are their registry readings; R2-ENGINE-1512 read `L2.02312` and
+`L2.01170` in RU by shape as the parameter getters of the row collection at `+0x8c`, Medium for RU, which supports the
+readings and leaves them Medium), the evenness of the draw
+(`L2.00729` unread), the meaning of player `+0x2c`, unit `+0x148`, `+0xbe`, `+0x4a`, `+0x9c` and record parameters
+0x1d, 0x1e and 0x25, and "stays open". EN is not claimed here.
+
+**Unknown.** What table `L2.00147` is and what parameter 0x25 holds. Static read: the loader that fills `L2.02561`.
+Run of the original: RU `allods2.exe` hosting a root map whose Inn has 11a flag 0x40, with one living unit of a class
+in 0x52..0x62 in the hero's level window; take the block-1 offer, note N, kill the unit and watch the quest.
+
+**Amends.** R2-ENGINE-3854: V is parameter 0x25 of the record `L2.16547` returns, and a zero return ends block 1.
+R2-ENGINE-536: L is read (word `+0xbe` with the two additions); block 1 counts per key with no owner or distance test
+in `L2.16712..L2.16713`; its block 1 value "count 1..9" is N 1..10 by the key's count.
+
+**Builds on.** R2-ENGINE-536, R2-ENGINE-3850, R2-ENGINE-3854, R2-ENGINE-3766, R2-ENGINE-3786, R2-ENGINE-3852,
+R2-ENGINE-2368, R2-ENGINE-3853, R2-ENGINE-391, R2-ENGINE-1512, R2-ENGINE-3785.
+
+**Evidence.** [EXP-2289](../experiments/EXP-2289-rom2-inn-gates/EXP-2289.md) Q1; `evidence/native/01/code-L2.02776.txt`,
+`code-L2.16547.txt`, `code-L2.01170.txt`, `code-L2.02312.txt`, `code-L2.04680.txt`, `code-L2.04681.txt`, `code-L2.00209.txt`,
+`code-L2.00213.txt`; EXP-2068 `out/listings/ru-offer-a.txt`.
+
+### R2-ENGINE-3901
+
+RU `allods2.exe` (passes 01, 03, 05) and EN `allods2.exe` (passes 02, 04). RU/EN: `evidence/derived/pairs.tsv` (masked
+lines, generation run 1).
+
+- **L** `L2.02776` (EN `L2.16745`, 26 of 26 lines equal): signed word `+0xbe` of the unit, plus 0x19 when byte `+0x4a`
+  is 3, plus 0x32 when signed word `+0x9c` is nonzero (R2-ENGINE-3900).
+- **Distance** `L2.02426` (EN `L2.14293`, 42 of 42): with the receiver a position object and the argument another, it
+  takes the byte at receiver `+0` minus byte `+0` of the argument (`L2.00486`), and byte `+1` minus byte `+1`
+  (`L2.00487`), passes each difference to `L2.01523`, keeps the two results as bytes and returns the larger
+  (`cmp ecx,edx` / `jle L2.16746` at `L2.16747`; on a tie it returns the second, the same value). The generator's call
+  sites AND the result with 0xff and skip the candidate when it is not below the bound (`cmp` / `jge`). With
+  `L2.01523` the absolute value (R2-ENGINE-1493) and bytes `+0`, `+1` the cell x and y (R2-ENGINE-2312) this is the
+  Chebyshev distance in cells.
+- **Structure of a player** `L2.02790` (EN `L2.16528`, 37 of 37): walks the list of its receiver (`L2.02601`,
+  `L2.02602`, `L2.02603`) and returns the first element with byte `+0x40` nonzero (`test` / `je L2.16748` at
+  `L2.16749`), dword `+0x14` equal to the argument (`cmp` / `jne L2.16748` at `L2.10894`) and `L2.02629`(element,
+  `L2.02585`) nonzero (`test` / `je L2.16748` at `L2.16750`); else 0. `L2.02629` (EN `L2.04027`, 6 of 6) calls slot 0 of the
+  element's vtable and passes the result and its argument to `L2.01153`, which returns 0 for a null record, 1 when the
+  record equals the argument, and otherwise repeats with the dword at record `+0x10` (pass 05). The element passes when
+  the record slot 0 returns is `L2.02585` or reaches it through `+0x10` links. `L2.02585` is the class record whose
+  placed buildings the map build registers as Inns (R2-ENGINE-2341).
+- **Quest-key iterators** of `L2.02773`: `L2.16509` returns all ones when dword `+0xc` is nonzero, else 0 (`neg`,
+  `sbb`); `L2.16510` starts, for a cursor of -1, at the first nonzero bucket of the array `+4` of `+8` buckets, follows
+  the node's `+0` link and otherwise the next nonzero bucket, and returns the node's `+8` and `+0xc`. Every entry of the
+  helper map is visited.
+- **List iterators.** `L2.04680`, `L2.00209`, `L2.16511` store their list, take a cursor from `L2.16743`, `L2.10692`,
+  `L2.16751` and return the element `L2.16744`, `L2.00211`, `L2.11494` yields (0 for no cursor); `L2.04681`,
+  `L2.00213`, `L2.16752` return the next element the same way.
+
+**Confidence.** High for the bodies in RU and for the RU/EN equality of the five pairs named (derived table). Medium:
+`L2.01523` as the absolute value and the bytes as x and y (cited), the list walk of `L2.02790` (`L2.02601`, `L2.02602`,
+`L2.02603` unread), slot 0 as the runtime-class getter (R2-ENGINE-2980 reads the EN walker the same way), `L2.02585` as
+the Inn class (R2-ENGINE-2341), the list iterators' order (inner helpers unread). `L2.01153` is read in RU only.
+
+**Unknown.** Which objects carry byte `+0x40` in list `[[L2.01317]+0x7c]`. Static read: the structure constructor.
+
+**Amends.** R2-ENGINE-3850: its Medium on the bodies of `L2.02426`, `L2.02776`, `L2.16509`, `L2.16510` is replaced by
+reads of those bodies; the Medium on `L2.01523` and on the bytes as cell x and y remains. R2-ENGINE-3851: `L2.02790` is
+read (a structure of that player whose class derives from record `L2.02585`; that record as the Inn class is Medium).
+R2-ENGINE-3005: its Unknown on callee `L2.14293` (EN) is read: the larger byte difference of the two cells.
+
+**Builds on.** R2-ENGINE-3850, R2-ENGINE-3851, R2-ENGINE-3900, R2-ENGINE-2341, R2-ENGINE-2312, R2-ENGINE-1493,
+R2-ENGINE-2980, R2-ENGINE-536, R2-ENGINE-504, R2-ENGINE-518, R2-ENGINE-1019 (callers of `L2.02426`), R2-ENGINE-2231,
+R2-ENGINE-2010 (callers of `L2.02629`), R2-ENGINE-207 (`L2.01153`; not narrowed here).
+
+**Evidence.** [EXP-2289](../experiments/EXP-2289-rom2-inn-gates/EXP-2289.md) Q2; `evidence/native/01/code-L2.02776.txt`,
+`code-L2.02426.txt`, `code-L2.02790.txt`, `code-L2.16509.txt`, `code-L2.16510.txt`, `code-L2.04680.txt`, `code-L2.04681.txt`,
+`code-L2.00209.txt`, `code-L2.00213.txt`, `code-L2.16511.txt`, `code-L2.16752.txt`; `03/code-L2.02629.txt`; `05/code-L2.01153.txt`;
+`02/code-L2.16745.txt`, `code-L2.14293.txt`, `code-L2.16528.txt`; `04/code-L2.04027.txt`; `evidence/derived/pairs.tsv`.
+
+### R2-ENGINE-3902
+
+RU `allods2.exe`, generator `L2.02768` in the committed EXP-2068 listings `ru-offer-a.txt` and `ru-offer-b.txt`, with the
+helpers of R2-ENGINE-3901. P is the visiting player, Inn the receiver (R2-ENGINE-536: Medium that it is the Inn), H =
+`[P +0x38]`, M the largest of 0 and H's words `+0xaa`..`+0xb2`, W = `[terrain +0x50000]` (R2-ENGINE-1668), B = 0x40
+when W - 0x10 is below 0x80 (`cmp` / `jge` at `L2.16753`), else W / 2 truncated (`cdq`, `sub`, `sar` at `L2.16754`).
+"Level window": 3M - 0x32 < L < 3M + 0x4b, both strict. "Distance below b": the Chebyshev distance in cells from Inn
+`+0x10` to the unit's `+0x10` is below b. "Free": `L2.02773`(e, key, 0) on `L2.02774` returns 0 (no quest entry answers
+event e for that key; R2-ENGINE-3850). Every block draws one candidate with `R2.0021`(n - 1) and builds one offer.
+
+| Block | Kind | Conditions, in listing order | Read |
+|---|---|---|---|
+| all | - | the generator returns (`jmp L2.11110`) unless `L2.02773`(0x11, P word `+4`, Inn `+4`) is 0 (`test` / `je L2.16755` at `L2.16756`) and `L2.02775`(P) is 0 (`test` / `je L2.16757` at `L2.16758`): no open quest of P at this Inn, no entry in P's list | here; R2-ENGINE-2341, R2-ENGINE-2255, R2-ENGINE-766 (routine bodies not read here) |
+| 1 | 2 | players with `+0x2c`; units with `+0x148` = 0; class gate A; level window; key count above 0; a unit-table record for the key | R2-ENGINE-3900 |
+| 2 | 1 | at most 0x100 (`cmp` / `jae` at `L2.16759`, `L2.16760`); players with `+0x2c`, other than Inn `+0x14` (`cmp ecx,[eax+0x14]` / `je` at `L2.16761`); units with `+0x194` (`je` at `L2.16762`); class gate B (`L2.16763`..`L2.16764`); distance below B (`jge` at `L2.16765`); level window (`jle` at `L2.16766`, `jge` at `L2.16767`). No `+0x148` test, no diplomacy test, no free test | here |
+| 3 | 3 | players with `+0x2c`, RU only: other than Inn `+0x14`; groups with `+0x48`; first member: level window, distance below B, free for event 0xd and the group key | R2-ENGINE-3850 |
+| 4 | 11 | players with `+0x2c` whose diplomacy byte toward P has bit 0; units with `+0x19c`; class gate B; distance below 0x40; level window; free for event 0xc and the unit key | R2-ENGINE-3850, R2-ENGINE-536 |
+| 5 | 12 | as block 4 with groups with `+0x4c`, first member, no class gate, free for event 0xd | R2-ENGINE-3850 |
+| 6 | 4 | at most 0x100 (`jae` at `L2.16768`); units of the list `[Inn +0x14] +0x24` with `+0x198` (`je` at `L2.16769`), byte `+0x13c` = 0 (`jne` at `L2.16770`), free for event 0xc and the unit key (`jne` at `L2.16771`); then a count above 0 (`je` at `L2.16772`) and `L2.02784`(Inn `+4`) nonzero, another Inn on the map as `L2.02784` is read in R2-ENGINE-2341 (Medium on the field meanings) (`je` at `L2.16773`). No class gate, level window or distance | here; R2-ENGINE-2341 |
+| 7 | 8, 9, 10 | `L2.00044`(H) nonzero, byte H `+0x4c` AND 4 (`je` at `L2.16774`); Inn `+0xd0` nonzero (`je` at `L2.16775`); bit 0x400000 of `L2.02788`(H `+0x140`), slot 22 of H's book nonnull (`and`, `je` at `L2.16776`). No candidate list | here; R2-ENGINE-2255, R2-ENGINE-766 (routine bodies not read here) |
+| 8 | 13 | players with `+0x2c`, the diplomacy byte's bit 0 toward the Inn's owner, `+0xa60` set, and a structure of that player whose class derives from `L2.02585` (`L2.02790`). No exclusion of P or the owner | R2-ENGINE-3851, R2-ENGINE-3901 |
+| 9 | 6 | `L2.02784` nonzero and the building of that ID found (`L2.02792`) | R2-ENGINE-2341 |
+| 10 | 5 | `L2.02784` nonzero and Inn word `+0xd4` nonzero | R2-ENGINE-2341 |
+
+Class gate A: word `+0xe` in 0x40..0x51 or 0x67..0x6a with Inn `+0xc8` nonzero, or 0x52..0x62 with Inn `+0xcc`
+nonzero. Class gate B: the same with 0x52..0x63, and below 0x40 with Inn `+0xc4` nonzero (`cmp` 0x40 / `jge`,
+`cmp [eax+0xc4],0` / `je` at `L2.16777`..`L2.16764`). By R2-ENGINE-536 and R2-ENGINE-512, Inn `+0xc4`, `+0xc8`, `+0xcc`,
+`+0xd0` and word `+0xd4` hold the Inn's 11a flags 0x10, 0x20, 0x40, 4 and the word of flag 2.
+
+**EN.** `evidence/derived/generator-blocks.tsv` (generation run 1) aligns the committed RU and EN generator listings:
+every RU line of the entry, blocks 1, 2, 6 and 7 lies in an equal opcode (150, 280, 216, 136, 133 lines); blocks 3 to 5
+have 636 of 647, the 11 others in `L2.16778`..`L2.16779` (block 3's comparison with Inn `+0x14`, R2-ENGINE-537);
+blocks 8 to 10 have 386 of 389, the 3 others after the generator's `ret 4` at `L2.16780`. The conditions above hold for
+EN with block 3's owner test removed.
+
+**Confidence.** High for the tests of blocks 1, 2 and 6 and for the tests of block 7 as read in the generator
+(`L2.00044` nonzero, Inn +0xd0, `L2.02788` AND 0x400000), from the listings. Rows 3, 4, 5, 8, 9, 10 and the first row
+are carried from R2-ENGINE-3850, R2-ENGINE-3851 and R2-ENGINE-2341 at their grade (High / Medium); this experiment did
+not read `L2.00044`, `L2.02788`, `L2.02775`, `L2.02784` or `L2.02792`. Block 7's "byte +0x4c bit 4" and "slot 22" are
+those routines' readings in R2-ENGINE-2255 and R2-ENGINE-766; block 6's "another Inn on the map" is `L2.02784` as read
+in R2-ENGINE-2341 (Medium on the field meanings). Medium: the Inn as receiver (R2-ENGINE-536), the meanings of player `+0x2c` and `+0xa60`, actor `+0x194`, `+0x198`, `+0x19c`, group
+`+0x48`, `+0x4c` (R2-ENGINE-537), unit `+0x148`, byte `+0x13c`, the diplomacy byte as hostility, the spell of book slot
+22, and the helpers named Medium in R2-ENGINE-3901.
+
+**Unknown.** Which spell book slot 22 holds and what kinds 8 to 10 require of the hero beyond it. Static read: the EN
+table `L2.02137` row 22 (R2-ENGINE-766). Run of the original: RU `allods2.exe` hosting a root map whose Inn has 11a
+flags 4 and 0x40, a hero with and without that spell, visiting the Inn; note which offers appear.
+
+**Amends.** R2-ENGINE-536: block 2 makes no `+0x148`, diplomacy or free test; block 6 makes no class, level or distance
+test; block 8 needs a structure of the candidate's whose class derives from `L2.02585`; its block 1 value "count 1..9"
+is N 1..10 by the key's count (R2-ENGINE-3900). R2-ENGINE-537: block 2's
+population has no free test.
+
+**Builds on.** R2-ENGINE-536, R2-ENGINE-537, R2-ENGINE-512, R2-ENGINE-2341, R2-ENGINE-3850, R2-ENGINE-3851,
+R2-ENGINE-3900, R2-ENGINE-3901, R2-ENGINE-1668, R2-ENGINE-2255, R2-ENGINE-766.
+
+**Evidence.** [EXP-2289](../experiments/EXP-2289-rom2-inn-gates/EXP-2289.md) Q2; EXP-2068 `out/listings/ru-offer-a.txt`,
+`ru-offer-b.txt`, `en-offer-a.txt`, `en-offer-b.txt`; `evidence/derived/generator-blocks.tsv`, `pairs-diff.tsv`.
+
+### R2-ENGINE-3903
+
+EN `allods2.exe`: the reward box of the Inn page painter `L2.00949` in the committed EXP-2287 listing
+`04/code-L2.16559.txt` (`L2.16559`..`L2.16781`) and pass 02 `run-L2.16781.txt` (to the routine's `ret` at `L2.16782`); the
+`.16a` draw slot `L2.00641` and the name string at `L2.12515` (pass 02). RU `allods2.exe`: the painter `L2.09579` (pass
+03), 1011 of 1011 masked lines equal to the EN routine, and the hover `L2.16783`, 131 of 131 EN lines equal
+(`evidence/derived/pairs.tsv`). Texts: pass 06 `textrows.tsv`. A cell of index i has corner (x0, y0) = the page origin
+plus the rectangle `L2.01491` returns for page `+0x180` + 0x30 x (i / 3) + 0x10 x (i mod 3); P = page `+0x5c`; text is
+drawn by `L2.00720` on the font `[L2.01249]` with three further arguments (a, s, 1).
+
+- **Every cell** first draws the picture `[L2.03933]` through its slot +0x18 at (x0, y0) with (0, 0, 0), and the frame
+  `L2.16560` from (x0, y0) to (x0 + 0x50, y0 + 0x50) with level 2 when P `+0x118` equals i (`cmp eax,[ebp-0x2c]` /
+  `jne L2.16561` at `L2.16562`).
+- **Gold** (element word `+6` = 0xffff, `je L2.16784` at `L2.16785`): the picture `[L2.03934]` through slot +0x18 with
+  (x0, y0, 0, 0, 0). Slot +0x18 of its class (`L2.00641`) takes the frame from its third argument (`lea eax,[ecx+edx*4]`
+  on picture `+0xc` at `L2.16786`), a zero fourth argument selects the picture's own table (`L2.02292`(0) on `+0x14`),
+  and a zero fifth argument the painter `L2.00642` (`cmp` / `je L2.16787` at `L2.16788`). Frame 0 at the cell corner by
+  the third argument (High); the file name `money.16a` by the construction of the global `[L2.03934]` from `L2.12515`
+  (`graphics\interface\money\money.16a`), carried from R2-ENGINE-2673 (Medium); that the array at +0xc holds frames,
+  that a zero fourth argument selects the picture's own palette (`L2.02292` unread) and that a zero fifth selects
+  `L2.00642` are readings (Medium). Then 0xfa x the element's `+0x10` dword, printed with `%d` (`L2.16566`), at (x0 + 3, y0 + 0x42), a = 0,
+  s = `L2.01250`. No text entry is drawn in the cell.
+- **Experience** (0xfffe, `je L2.16789` at `L2.16790`): no picture. Entry 0x2e at (x0 + 0x28, y0 + 0x23), a = 2, s =
+  `L2.01250`; then element `+0x10` x 0xfa with `%d` (`L2.16568`) at (x0 + 3, y0 + 0x42), a = 0.
+- **Ally** (0xfffd, `je L2.16791` at `L2.16792`): entry 0x166 at (x0 + 0x28, y0 + 0x23), a = 2; no number.
+- **Item cell after a special one.** In the item arm only (jumps at `L2.16793` and `L2.16794`; the three arms above jump
+  to `L2.16795`), when i is above 1 (`cmp [ebp-0x2c],1` / `jle L2.16795` at `L2.16796`) and element i - 1 has word `+6`
+  of 0xfffd or more (`cmp ecx,0xfffd` / `jl L2.16795` at `L2.16797`), entries 0x161 at (x0 + 0x28, y0 + 0x23) and
+  0x162 at (x0 + 0x28, y0 + 0x2d), a = 2.
+- **Chosen cell.** For every cell, when P `+0x11c` equals i (`cmp eax,[ebp-0x2c]` / `jne L2.16798` at `L2.16799`),
+  entry 0x163 at (x0 + 0x28, y0 + 0xf), a = 2, s = `L2.05264` (the other texts use `L2.01250`).
+
+The entries are rows of `text/main.txt` (R2-ENGINE-3904); `textrows.tsv` gives, EN / RU: 0x2e `XP` / `Опыт`, 0x4a
+`Money` / `Деньги`, 0x158 `Given` / `Взято`, 0x161 `Upgrade` / `Улучшить`, 0x162 `magic` / `магию`, 0x163 `Selected` /
+`Выбрано`, 0x166 `Ally` / `Союзник`. With R2-ENGINE-3855: the hover names a gold cell with 0x4a and the offer box marks
+the chosen offer with 0x158; the reward box marks the chosen reward with 0x163.
+
+**Confidence.** High for the arms, the arguments, the offsets, the frame argument and the strings (EN bodies read; RU
+equal under the mask, derived table). Medium: the gold picture's file name, the frame array, palette and painter
+readings (above), what a and s select in `L2.00720` (alignment and colour are not read),
+the painters `L2.00642` and `L2.16560` beyond their arguments, that `[L2.03933]` is `backinv.bmp` (R2-ENGINE-2673), the
+RU picture names (the RU globals `[L2.16800]`, `[L2.16801]` are paired by the mask only; their construction is not read
+in RU), and the cell geometry from `L2.01491` (unread). That the element words carry the server's class word and
+quantity stays Medium (R2-ENGINE-3855).
+
+**Unknown.** The colours behind `L2.01250` and `L2.05264`. Run of the original: RU and EN `allods2.exe` multiplayer,
+finish an Inn quest, open the reward page, choose a cell and record the screen.
+
+**Amends.** R2-ENGINE-3855: its Unknown on the texts of 0x158, 0x2e, 0x4a, 0x166 and on the label of the chosen reward
+cell (entry 0x163); the experience cell draws no picture; the RU page is masked-equal to the EN page.
+
+**Builds on.** R2-ENGINE-3855, R2-ENGINE-3904, R2-ENGINE-2673, R2-ENGINE-465, R2-ENGINE-714, R2-ENGINE-3731,
+R2-ENGINE-2062.
+
+**Evidence.** [EXP-2289](../experiments/EXP-2289-rom2-inn-gates/EXP-2289.md) Q3; `evidence/native/02/run-L2.16781.txt`,
+`code-L2.00641.txt`, `cstrings.txt`, `slots-L2.00640.txt`; `03/run-L2.09579.txt`, `code-L2.16783.txt`; `06/textrows.tsv`;
+`evidence/derived/pairs.tsv`; EXP-2287 `evidence/native/02/code-L2.00949.txt`, `code-L2.05897.txt`, `04/code-L2.16559.txt`.
+
+### R2-ENGINE-3904
+
+EN `allods2.exe` (passes 02, 04) and RU `allods2.exe` (passes 03, 05).
+
+- **Getter.** `L2.02396`(n) on the pool `L2.02397` returns `L2.02400`(n) = dword pool `+4` + 4n (`lea eax,[ecx+edx*4]`
+  at `L2.16802`): the address of entry n; the page dereferences it (`mov eax,[eax]` at `L2.16803`).
+- **Loader** `L2.02962` (RU `L2.01548`, 99 of 99 lines equal): opens the file its argument names, reads it into a buffer
+  of its size + 1, stores in its receiver `+0xc` the pool count (`L2.09511` on `L2.02397`), then per line appends the
+  line's start (`L2.16804` on `L2.02397`, `L2.16805`), scans to the CR (`cmp edx,0xd` / `je` at `L2.09512`), writes a
+  zero there, steps 2 bytes, adds 1 to receiver `+8` and calls `[L2.16806]` on the line. RU appends to `L2.03293`
+  (`L2.16807`).
+- **Order.** The start-up routine calls the loader 14 times in a row (EN `L2.16808`..`L2.16809`, RU `L2.16810`..,
+  43 of 43 lines equal); the first call pushes the string `main\text\main.txt` (EN `L2.16811`, RU `L2.16812`). A rel32
+  scan of `.text` finds 15 calls of the loader per root (these 14 and EN `L2.16714`, RU `L2.16813`) and one call of
+  the append `L2.16804`, inside the loader (EN).
+
+So entry n of the pool is row n of `text/main.txt`, counted from 0 at CR LF, when the pool is empty at that first load.
+
+**Confidence.** High for the getter, the loader, the call order and the strings (bodies read in both roots, RU/EN
+derived table). Medium: that the pool is empty before the start-up sequence and that no other code fills it first (the
+pool constructor, the run order against `L2.16714` and register-indirect calls are not read); the RU append count is
+not scanned.
+
+**Amends.** R2-ENGINE-2634 and R2-ENGINE-908: the table mapping (Medium there) rests on the loader and the getter read
+here. R2-ENGINE-497: its Unknown on `L2.02400` is read. R2-ENGINE-909: its Unknown "the RU pool loader is unread" is
+read: RU `L2.01548` equals EN `L2.02962` (99 of 99) and appends to `L2.03293`.
+
+**Builds on.** R2-ENGINE-2634, R2-ENGINE-908, R2-ENGINE-581, R2-ENGINE-2060, R2-ENGINE-497, R2-ENGINE-298,
+R2-ASSET-419.
+
+**Evidence.** [EXP-2289](../experiments/EXP-2289-rom2-inn-gates/EXP-2289.md) Q3; `evidence/native/02/code-L2.02396.txt`,
+`code-L2.02400.txt`, `code-L2.02962.txt`, `refs-L2.02962.txt`, `locate-main_txt.txt`; `04/code-L2.16808.txt`,
+`refs-L2.16804.txt`, `cstrings.txt`; `03/refs-L2.01548.txt`, `locate-main_txt.txt`; `05/code-L2.16810.txt`,
+`code-L2.01548.txt`, `cstrings.txt`; `evidence/derived/pairs.tsv`.

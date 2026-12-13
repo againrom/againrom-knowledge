@@ -1080,3 +1080,45 @@ class word, copied from the base item, is such a word is not read (Medium); the 
 draws afterwards is Unknown (R2-ENGINE-3892). The builder reads
 the pieces of `[P +0x38]` and the take path equips the requesting unit; no read body compares the two
 (R2-ENGINE-3891, R2-ENGINE-2369). This narrows R2-ENGINE-2342 and R2-ENGINE-2369.
+
+## Multiplayer Inn offer conditions, hunt count and reward cells (additions)
+
+R2-ENGINE-3900 to R2-ENGINE-3904 narrow R2-ENGINE-536, R2-ENGINE-537, R2-ENGINE-2634, R2-ENGINE-3005, R2-ENGINE-3850, R2-ENGINE-3851,
+R2-ENGINE-3854 and R2-ENGINE-3855.
+
+Block 1 (kind 2) counts, per class word and level byte, the units of every player with `+0x2c` set that have `+0x148`
+= 0 and pass the class gate and the level window; the visitor's and the Inn owner's units count, at any distance. It
+draws one key among the keys with a nonzero count, then N: 1..4 for a count of 1, 2..6 for 2 or 3, 2..7 for 4..7,
+2..10 for 8 or more. N is never compared with the count. A key without a unit-table record ends the block. The quest
+counts kills credited to the quest's player of any unit with that class word and level byte and has no failure event in
+the handlers read (Medium) (R2-ENGINE-3900, R2-ENGINE-3786, R2-ENGINE-3852).
+
+L = word `+0xbe`, plus 0x19 when byte `+0x4a` is 3, plus 0x32 when word `+0x9c` is nonzero; the level window is
+3M - 0x32 < L < 3M + 0x4b; the distance is the larger of the two cell byte differences (R2-ENGINE-3901). B is 0x40 when
+the map width minus 0x10 is below 0x80, else half the width (R2-ENGINE-3902).
+
+| Block | Kind | Conditions (RU; EN generator body equal except block 3's owner test) | Claim |
+|---|---|---|---|
+| all | - | no open quest of the visitor at this Inn and no entry in the visitor's offer list | R2-ENGINE-3902 |
+| 1 | 2 | players with `+0x2c`; units `+0x148` = 0; class gate A; level window; a unit-table record for the drawn key | R2-ENGINE-3900 |
+| 2 | 1 | at most 0x100; players with `+0x2c` other than the Inn's owner; units with `+0x194`; class gate B; distance below B; level window; no `+0x148`, diplomacy or quest-key test | R2-ENGINE-3902 |
+| 3 | 3 | players with `+0x2c` (RU: not the Inn's owner); groups with `+0x48`; first member in the level window, below B, no quest of event 0xd on the group | R2-ENGINE-3850 |
+| 4 | 11 | players whose diplomacy byte toward the visitor has bit 0 (hostility: Medium); units with `+0x19c`; class gate B; distance below 0x40; level window; no quest of event 0xc on the unit | R2-ENGINE-3850 |
+| 5 | 12 | as block 4 with groups with `+0x4c`, no class gate, event 0xd | R2-ENGINE-3850 |
+| 6 | 4 | at most 0x100 units of the Inn's owner with `+0x198`, byte `+0x13c` = 0, no quest of event 0xc; another Inn on the map; no class, level or distance test | R2-ENGINE-3902 |
+| 7 | 8, 9, 10 | hero byte `+0x4c` bit 4; Inn flag 4; slot 22 of the hero's book | R2-ENGINE-3902 |
+| 8 | 13 | players whose diplomacy byte toward the Inn's owner has bit 0, with `+0xa60` and a structure whose class derives from the Inn class record | R2-ENGINE-3901 |
+| 9 | 6 | another Inn and its building found | R2-ENGINE-2341 |
+| 10 | 5 | another Inn and Inn word `+0xd4` nonzero | R2-ENGINE-2341 |
+
+Class gate A: class word 0x40..0x51 or 0x67..0x6a with Inn `+0xc8`, or 0x52..0x62 with Inn `+0xcc`. Class gate B: the
+same with 0x52..0x63, and below 0x40 with Inn `+0xc4` (R2-ENGINE-3902).
+
+Reward cells, EN read and RU masked-equal (R2-ENGINE-3903): every cell draws its back and, under the cursor, a frame;
+gold draws frame 0 of the picture `[L2.03934]` (`graphics\interface\money\money.16a`, Medium) at the cell corner and
+250 x the element's +0x10 dword at (+3, +0x42); experience
+draws no picture, entry 0x2e (`XP`) at (+0x28, +0x23) and the number; ally draws entry 0x166 (`Ally`); the chosen cell
+adds entry 0x163 (`Selected`) at (+0x28, +0xf); an item cell right after a special cell adds entries 0x161 and 0x162
+(`Upgrade`, `magic`). The hover of a gold cell is entry 0x4a (`Money`); the offer box label is entry 0x158 (`Given`).
+Entry n of the text pool is `main.txt` row n (Medium: the pool is empty before the start-up load only if nothing
+earlier fills it) (R2-ENGINE-3904).

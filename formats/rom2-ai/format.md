@@ -1401,3 +1401,14 @@ with its first effect value raised (R2-ENGINE-3890). Taking it equips the copy o
 dword `+0x54`; slot +0x3c removes it on an empty slot (EN) or when nothing marked was displaced (RU), and a refused EN
 equip returns the copy, which is deleted, leaving the unit as before (R2-ENGINE-3891). A unit change record with mask L2.11538 follows, and on the RU undo path
 message 0x92 code 5 (R2-ENGINE-3892).
+
+This page cites R2-ENGINE-536, R2-ENGINE-2634, R2-ENGINE-3005, R2-ENGINE-3850, R2-ENGINE-3851, R2-ENGINE-3854 and R2-ENGINE-3855,
+which R2-ENGINE-3900 to R2-ENGINE-3904 narrow. Inn block 1 counts the units of every player with `+0x2c` set per class
+word and level byte, with no owner, hostility or distance test, draws one key and then N by that key's count; N is never
+bounded by the count, so the hunt can ask for more kills than the key's count at generation (R2-ENGINE-3900,
+Medium on what follows). L, the Chebyshev cell
+distance and block 8's structure of the candidate player, whose class must derive from the Inn class record, are read
+(R2-ENGINE-3901); the conditions of blocks 1 to 10 are tabulated on the quest page (R2-ENGINE-3902). The reward box draws
+frame 0 of the gold picture (`money.16a`, Medium) in a gold cell, entry 0x2e in an experience cell and entry 0x163 on the chosen cell
+(R2-ENGINE-3903); text pool entry n is `main.txt` row n (Medium: the pool is empty before the
+start-up load only if nothing earlier fills it) (R2-ENGINE-3904).
