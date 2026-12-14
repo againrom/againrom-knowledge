@@ -774,3 +774,18 @@ low (Medium: text primitives unread), with no trailing-byte test; the text rows
 are drawn only when there is more than one middle piece, centred (Medium) in the
 record's second rectangle one font height apart, each row losing a trailing CR
 (Medium). — TOWN-607
+
+## Paint order against the mission
+
+The EN and RU `rom.exe` images are byte-equal, so the mission listings hold for
+both (High; data files of the RU install were not compared). Town rooms follow
+the same list rule (Medium, composed from older claims; no town room was read
+here): a view's own content, then its children in list order, then a present of
+its rectangle; a shown panel darkens and covers both screens alike. The
+differences, from older claims: no town room was read to use the mission's map
+frame routine and each room has its own painter; the world map repaints on
+`0x402` at most once per 100 ms; the tavern, town and school popups are room
+children rebuilt at every enter, the shop popup is `0x3f3` under the merchant
+panel, the mission tip a map view child; and when bit 1 of the session word is
+set the spellbook hangs under another parent (that this bit is the town was not
+read). Medium: whether a room repaints on each `0x402` was not read. — TOWN-618

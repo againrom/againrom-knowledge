@@ -4041,3 +4041,45 @@ construction rectangle at `L09807` and the layout routine that moves it.
 **Amends.** `TOWN-593`: the rectangle `this+0x8` is widget 7's, not the map view's. `AI-CURSOR-190`, `AI-CURSOR-206`:
 the routine `R0338` is called on the character panel, not the map view (Medium). **Extends.** `SHOP-SOUND-139`,
 `SHOP-179`, `SHOP-194`, `SHOP-FIGURE-041`, `AI-CURSOR-205`, `AI-CURSOR-192`, `TOWN-351`, `TOWN-344`.
+## Paint order: mission against town rooms, EN against RU (EXP-0703)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-618 | EN and RU `rom.exe` are byte-equal, so the mission listings hold for both (High); town rooms follow the same list rule (Medium, from older claims, no town read here); no town room was read to use the map frame routine. | High / Medium | ● active | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/) |
+
+### TOWN-618
+
+Population: `evidence/derived/d1-counts.tsv` (`rom_exe_ru_equals_en` = 1, a byte comparison of the two installs'
+`rom.exe`); the mission route of `MENU-236` to `MENU-243`; the town route as older claims read it: `TOWN-063`,
+`TOWN-208`, `TOWN-497`, `TOWN-061`, `TOWN-489`, `MENU-234`, `MENU-137`, `TOWN-516`, `AI-CURSOR-221`, `AI-CURSOR-234`,
+`TOWN-481`.
+
+- EN against RU: the two `rom.exe` images are equal byte for byte, so every listing of `MENU-236` to `MENU-243` holds
+  for both. This is one image read once, not two witnesses. Data files of the RU install were not compared, so the
+  equality covers the program image only.
+- Shared by both screens: a view's slot `+0x34` paints its own `+0x2c` and presents its rectangle (`TOWN-063`, the
+  four room views; `MENU-237`, the mission classes); a child walk paints the children in list order after the owner's
+  own content (`TOWN-208`, `TOWN-497` for the town's tip popup child; `MENU-238` for the map view); a panel shown by
+  `R0361` darkens and covers both alike (`AI-CURSOR-221`).
+- Differences, each from older claims and not from a read in this experiment:
+  - the mission's map view draws the map, strip, numerals, message lines and F12 box in one frame routine on each
+    0x402 and paints its children inside it (`MENU-238`); no town room was read to use that routine (the census
+    holds two rel32 callers of `R0379`, both in the map view; dword references of it were not searched), and each
+    room has its own painter with its own order (`TOWN-061` school, `TOWN-489` town);
+  - the world map repaints on 0x402 at most once per 100 ms of `timeGetTime` (`MENU-234`); the mission frame has no
+    such limit in the routines read (`MENU-236`, `MENU-237`);
+  - the tavern, town and school popups are child `0x467` of the room view at fixed rectangles, rebuilt at every room
+    enter (`TOWN-516`); the shop popup is `0x3f3` under the merchant panel (`MENU-137`); the mission tip is child
+    `0x10` of the map view (`MENU-240`);
+  - when bit 1 of the session word is set the spellbook is attached under `[campaign+0xf0]` at a fixed rectangle
+    instead of under the map view (`AI-CURSOR-234`); that this bit is the town was not read.
+
+**Confidence.** High for the `rom.exe` identity (a byte comparison of the two installs' images). Medium for the town
+comparison and for the four differences: they compose older claims and no town room was read here; whether a town
+room repaints on each 0x402 was not read (`TOWN-481` reads a synchronous paint at town enter). The mission order
+holds for the RU install only as far as its program image is the same; data files were not compared.
+
+**Unknown.** Settle with the EN original: in the town square and in a mission, break on `R0351` for ten seconds idle
+and compare which rectangles each screen presents and how often.
+
+**Amends.** None. **Extends.** `TOWN-063`, `TOWN-497`.

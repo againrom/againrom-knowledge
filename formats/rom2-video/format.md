@@ -52,9 +52,12 @@ amount is Unknown), then the page paints `interface/lm.256` frames 0..8 on
 its rectangle less 8 pixels at the right and bottom: a level-6 shadow pass
 offset by 8, the four 48x48 corners, the 96x48 top and bottom edges every 96
 pixels, the 48x64 side edges every 64 pixels and the 96x64 fill. The
-children are painted after the frame (Medium: the child-paint route
-`L2.00579` is unread). A text child repaints the frame under its own
-rectangle before its words (High). — R2-ENGINE-1302, R2-ASSET-244
+children are painted after the frame, in ascending list index (High; that
+the index is the append order, that a later append paints on top and that no
+depth field exists are Medium: the list helpers `L2.00797`, `L2.03558` and
+`L2.03557` are unread). A text child repaints the frame
+under its own rectangle before its words (High). — R2-ENGINE-1302,
+R2-ENGINE-4177, R2-ASSET-244
 
 Every word uses font1. The victory words (main row 140) are anchored at the
 centre of their rectangle's top edge (the anchor is High; the centring by

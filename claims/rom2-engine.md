@@ -29296,7 +29296,7 @@ question 6; listings `en-startup-initializer`, `ru-startup-archives`,
 | R2-ENGINE-930 | A ROM2 release of cast IDs other than 54 (EN L2.03725, RU L2.03735) starts the effect at caster +0x5c/+0x60 plus 8 x (ShootOffset pair of the draw direction minus Center) when the type has ShootOffset, else at the Center/Selection anchor. | High / Medium | ✔ promoted (branch candidate) | [EXP-2129](../experiments/EXP-2129-rom2-cast-timing/RESULTS.md) |
 | R2-ENGINE-931 | A ROM2 Fire Arrow (ID 10) of a type 23 or 24 caster appears at state 8 counter 8 (frame 4, Medium through Parent), lives distance/200 updates, homes on its target, shows frames 0,1,1,2,2,3,3,0..; first drawn one step on (Medium). | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2129](../experiments/EXP-2129-rom2-cast-timing/RESULTS.md) |
 | R2-ENGINE-932 | A ROM2 area cell effect (odd ID with a registered type, such as 23) is built by the 0x86 handler at the cell centre, z 0, counter -1, the packet's lifetime, no caster animation; first update shows frame 0, next client tick (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-2129](../experiments/EXP-2129-rom2-cast-timing/RESULTS.md) |
-| R2-ENGINE-933 | ROM2 render EN L2.03537 (RU L2.05524) draws per cell structures, grid +0x8c units; then a vtable +0x2c sweep of grid +0x90 (draw unread); then all effects; then grid +0x90 units: an effect covers every grid +0x8c unit. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2129](../experiments/EXP-2129-rom2-cast-timing/RESULTS.md) |
+| R2-ENGINE-933 | ROM2 render EN L2.03537 (RU L2.05524) draws per cell structures, grid +0x8c units; then a vtable +0x2c sweep of grid +0x90 (draw unread); then all effects; then grid +0x90 units: an effect covers every grid +0x8c unit. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2129](../experiments/EXP-2129-rom2-cast-timing/RESULTS.md) |
 
 ### R2-ENGINE-926
 
@@ -29557,6 +29557,10 @@ candidate writer is vtable +0x44 EN `L2.03354` (`L2.03328`), not read.
 (narrowed to the grid of the caster, for the +0x28 draws).
 
 **Evidence.** [EXP-2129](../experiments/EXP-2129-rom2-cast-timing/RESULTS.md), question 5.
+
+**Amended.** R2-ENGINE-4176: the whole render is listed; after `L2.05577` come the per-cell span clears, the side fills,
+the strip, the timed list, the message log, two toggled boxes, the view's children and the presents. The middle ranges
+are listed, their callee bodies are unread, and that no further pass lies there stays Medium.
 
 ## Null attack target after LOAD
 
@@ -32552,7 +32556,7 @@ R2-ENGINE-526 supplies, at High for the selected owner loop / Medium for party r
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-1178 | ROM2 app key routine EN L2.06472 / RU L2.06473 forwards codes as message 0x100 to app +0xcc; view routine EN L2.04345 / RU L2.04346 has three byte-plus-jump tables for codes 8..0x7b, 0x41..0x54, 0x20..0xc0; the hop between them is Medium. | High / Medium / Unknown | ● active | [EXP-2159](../experiments/EXP-2159-rom2-mission-keys/) |
+| R2-ENGINE-1178 | ROM2 app key routine EN L2.06472 / RU L2.06473 forwards codes as message 0x100 to app +0xcc; view routine EN L2.04345 / RU L2.04346 has three byte-plus-jump tables for codes 8..0x7b, 0x41..0x54, 0x20..0xc0; the hop between them is Medium. | High / Medium / Unknown | ● active (amended) | [EXP-2159](../experiments/EXP-2159-rom2-mission-keys/) |
 | R2-ENGINE-1179 | ROM2 keys A M G D C S T R set view mode 1..8 through L2.04359; G, T and R then send types 0x17, 0x18, 0x14, P and L send 0x13 and 0x12; the RU input chain maps these to orders 0xb, 0xc, 0x16, 0x1a and 0x17. | High / Medium / Unknown | ● active (amended) | [EXP-2159](../experiments/EXP-2159-rom2-mission-keys/) |
 | R2-ENGINE-1180 | ROM2 view table T3 arms: Space, I and 0xc0 post 0x40e/0x40f, B and Q 0x40f, W 0x466, U and E call routines; Ctrl+W F H U L C call routines, Ctrl+N O K T flip globals L2.03133, L2.06474, L2.00892, L2.06475. | High / Medium / Unknown | ● active | [EXP-2159](../experiments/EXP-2159-rom2-mission-keys/) |
 | R2-ENGINE-1181 | ROM2 app key routine EN L2.06472 / RU L2.06473 sets the Ctrl and Shift flags and handles Pause, Esc, F1, F2, F3, Num+ and Num-; keypad digits go on as 0x30..0x39; RU F2 and F3 add network-state conditions. | High / Medium / Unknown | ● active | [EXP-2159](../experiments/EXP-2159-rom2-mission-keys/) |
@@ -32580,6 +32584,9 @@ The RU tables lie 0xe9 higher. Decoded cell by cell, every key of the three tabl
 **Unknown.** Which window message calls the slot of `L2.06491` and whether a separate key-up routine exists. Reading the application window procedure settles it.
 
 **Evidence.** EXP-2159 `evidence/generated/win/{en,ru}-key-{1,2,3}.lst`, `generated/mask/key-routine.tsv`, `generated/tables/*-key-tables-{a,b}.tsv`, `navigation/nav5/scan`.
+
+**Amended.** R2-ENGINE-4178: Enter's callee `L2.00991` appends the input line app +0x138 to the view and repaints app
++0xcc.
 
 ### R2-ENGINE-1179
 
@@ -35606,7 +35613,7 @@ editor's player +0x0c is file +8, the field R2-ASSET-238 finds as 5000, is not r
 |---|---|---|---|---|
 | R2-ENGINE-1300 | ROM2 EN victory report: popup built as (128,200,512,380), snapped to 296x168, placed at ((W-296)>>1, (H-168)>>1) (Medium as drawn); page-relative text (40,32,232,80) and buttons (40,84,248,108), (40,108,248,132). | High / Medium | ✔ promoted (branch candidate) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
 | R2-ENGINE-1301 | ROM2 EN first-failure report: popup built as (32,100,608,380), 488 wide; text area (40,56,w-40,h-88) before call L2.01495 (unread; body top and title row Unknown); buttons 24 high at x 61..427, rows H-96, H-72. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
-| R2-ENGINE-1302 | ROM2 EN outcome pages remap the screen once through row 3 of table L2.07326 (Medium that this darkens it), then paint the lm.256 frame 0..8 on the page less 8 pixels right and bottom; children after (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
+| R2-ENGINE-1302 | ROM2 EN outcome pages remap the screen once through row 3 of table L2.07326 (Medium that this darkens it), then paint the lm.256 frame 0..8 on the page less 8 pixels right and bottom; children after (Medium). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
 | R2-ENGINE-1303 | ROM2 EN outcome words use font1 and colour table L2.05264: victory main row 140 anchored at the centre of its top edge; failure title slot 0x8d left-aligned, body cache text wrapped; buttons dialogs rows (rows carry R2-ENGINE-093's Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
 | R2-ENGINE-1304 | ROM2 EN outcome buttons fire on release inside and in their own Enter and ~ letter arms; a key reaching the focused button is Medium. Victory 0x41d, 0x446 via 0x47b; failure 0x445 main menu, 0x446 load page. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
 | R2-ENGINE-1305 | ROM2 EN outcome page keys: Esc closes with 0x446 (failure: load page), Tab and arrows move focus, victory Up/Down step it; victory focus starts on the first child (a button: Medium), failure on id 4. | High / Medium | ✔ promoted (branch candidate) | [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md) |
@@ -35740,6 +35747,9 @@ pixel before and after the report.
 **Amends.** R2-ENGINE-608's Unknown on the popup frame: the frame `L2.07324`, pieces 0..8 of `lm.256`, is read here.
 
 **Evidence.** [EXP-2173](../experiments/EXP-2173-rom2-outcome-report/RESULTS.md), question 1.
+
+**Amended.** R2-ENGINE-4177: `L2.00579` paints the children by ascending list index after the window's own flag test
+(High); that the index is the append order is Medium.
 
 ### R2-ENGINE-1303
 
@@ -62090,6 +62100,349 @@ R2-ENGINE-3856, R2-ENGINE-4120.
 **Evidence.** [EXP-2299](../experiments/EXP-2299-rom2-inn-group-oval/EXP-2299.md) question Q3;
 `evidence/native/01/bytejump-L2.17556.txt`, `jumptable-L2.17620.txt`, `cstrings.txt`; `evidence/native/02/`;
 `evidence/derived/pairs.tsv`; EXP-2073 `out/listings/en-left-paint.txt`, `out-ru/listings/ru-left-paint.txt`.
+## ROM2 mission frame paint layers (EXP-2302)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4175 | ROM2 EN/RU idle 0x402 goes through app +0xcc in list order: view children, view render L2.03537, then the panels +0xd8, +0xdc, +0xe0, +0xe4, each repainting its own rectangle when its gate holds; each returns the base answer | High / Medium | ● active (branch candidate) | [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) |
+| R2-ENGINE-4176 | ROM2 EN render L2.03537 after the unit passes: per-cell span clears, fills by view children 2 and 3, a 16-pixel strip at the view's right edge, timed list, message log, two toggled boxes, view children, present | High / Medium | ● active (branch candidate) | [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) |
+| R2-ENGINE-4177 | ROM2 EN/RU child paint L2.00579 paints a window's children in ascending list index after its own flag test (High); list helpers L2.00797, L2.03558, L2.03557 unread: append order and no depth field hold for this body only (Medium) | High / Medium | ● active (branch candidate) | [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) |
+| R2-ENGINE-4178 | ROM2 EN/RU message log is the render's text list at view +0xa28, from (8,8) down, drawn before the view children; Enter appends the input line app +0x138 to the view, so it paints after the log | High / Medium | ● active (branch candidate) | [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) |
+| R2-ENGINE-4179 | ROM2 EN tips popup (0x45b) is view child 0x10; objectives window (0x420) a box on app +0xcc; both paint via L2.00578; the render that would repaint the tips panel does not run while the box is open (panel's 0x402 answer unread, Medium) | High / Medium / Unknown | ● active (branch candidate) | [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) |
+| R2-ENGINE-4180 | ROM2 EN menu 0x41f is a box pushed on app +0xcc: the push remaps the screen once; while the UI word is not 1 (bit 8; 0x8000 for box [app+0x3c8]) the render and the four panel 0x402 cases do not repaint; view children's answers unread | High / Medium | ● active (branch candidate) | [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) |
+| R2-ENGINE-4181 | ROM2 EN/RU present L2.17724 (app +0xbc nonzero, [L2.00624] 0) draws pointer object L2.02992 into each rectangle; among windows read only boxes pushed after app +0xd4 paint above the panels; other app +0xcc appenders uncounted (Medium) | High / Medium | ● active (branch candidate) | [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) |
+| R2-ENGINE-4182 | ROM2 frame order, EN against RU: ten pairs equal line by line after address masking except displacements; render equal in call count and kind plus one RU import call; in the arms read modes change log origin and one box, not the order | High / Medium | ● active (branch candidate) | [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) |
+| R2-ENGINE-4183 | ROM2 RU a2server.exe imports DirectDrawCreate and its idle sends 0x402 to app +0xcc when +0x418 bit 0 is clear and app +0xbc nonzero, unless mode 3 with [L2.09593] set calls unread L2.08733; client pairing Medium; mode, painting Unknown | High / Medium / Unknown | ● active (branch candidate) | [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) |
+
+### R2-ENGINE-4175
+
+EN and RU `allods2.exe`. Listings under `experiments/EXP-2302-rom2-paint-layers/evidence/native/`: `01/code-L2.03365.txt`,
+`01/slots-L2.05507.txt`, `slots-L2.03544.txt`, `slots-L2.17725.txt`, `slots-L2.06638.txt`, `slots-L2.00699.txt`,
+`slots-L2.17726.txt`, `slots-L2.00671.txt`; `02/code-L2.00913.txt`, `code-L2.03545.txt`, `code-L2.03546.txt`, `code-L2.03548.txt`,
+`code-L2.03550.txt`, `code-L2.03552.txt`, `code-L2.17727.txt`; `03/jumptable-L2.17728.txt`, `jumptable-L2.17729.txt`,
+`bytejump-L2.17730.txt`, `bytejump-L2.17731.txt`, `code-L2.17732.txt`, `code-L2.17733.txt`; RU `04/`; `evidence/derived/pairs.tsv`,
+`callseq.tsv`.
+
+1. **Root.** The idle sends 0x402 through slot +0x48 of app +0xcc (R2-ENGINE-464). The root's vtable `L2.00671` has slot
+   +0x48 `L2.00913`: 0x402 is none of 0x100..0x102, 0x200..0x206 and 0x400 (`cmp` chain `L2.17734`..`L2.17735`), so it
+   goes to the forwarder `L2.00915` (`L2.17736`); after it the second switch sends 0x402 to `L2.06636`, which returns the
+   forwarder's answer. The forwarder offers the message to each child in list order and stops at the first nonzero
+   answer (R2-ENGINE-275, R2-ENGINE-464). The mission room bind puts app +0xd0 (view) then +0xd4 in app +0xcc, and +0xd8,
+   +0xdc, +0xe0, +0xe4 in +0xd4 (R2-ENGINE-613, R2-ENGINE-668).
+2. **View** (vtable `L2.05507`, slot +0x48 `L2.03365`, R2-ENGINE-1193). It first calls `L2.00913` (`L2.03367`), so the
+   view's own children are offered 0x402 before the render; a nonzero answer skips its switch (`cmp [ebp-4], 0` / `jne
+   L2.17737` at `L2.17738`). The 0x402 arm calls the render `L2.03537` (`L2.05569`, R2-ENGINE-703) and jumps to
+   `L2.17737`, which returns `[ebp-4]`, the base answer: 0 when no view child answered.
+3. **Container** app +0xd4 (vtable `L2.03544`): slot +0x48 `L2.03545` returns the answer of `L2.00913` for every message
+   (for 0x200 it first calls `L2.03088` on `L2.02992` when `L2.03087` is nonzero); slot +0x2c `L2.17733` only calls
+   `L2.00579`.
+4. **Panels.** Each slot +0x48 calls `L2.00913` first and enters its switch on message − 0x402 only when that answer is 0;
+   the 0x402 case (selector 0 of the tables) is:
+
+   | Field | Vtable | Slot +0x48 | 0x402 case | Repaint (slot +0x34) when | Then |
+   |---|---|---|---|---|---|
+   | +0xd8 | `L2.17725` | `L2.03546` | `L2.17739` | app +0x404 = 1 | `L2.17740` |
+   | +0xdc | `L2.06638` | `L2.03548` | `L2.17741` | app +0x404 = 1 and +0x6c ≠ 0 | `L2.17742` when app +0x404 = 1 |
+   | +0xe0 | `L2.00699` | `L2.03550` | `L2.17743` | app +0x404 = 1, 3 or 5 and +0x60 ≠ 0 | `L2.17744` when app +0x404 & 3 ≠ 0 |
+   | +0xe4 | `L2.17726` | `L2.03552` | `L2.17745` | app +0x404 = 1, local `[ebp-0x1c]` ≠ 0 and +0x5c ≠ 0 | `L2.17746` when app +0x404 = 1 |
+
+   Each case ends at the common return of `[ebp-0x14]`, the base answer. Slot +0x34 is `L2.02272` in all four tables (paint
+   slot +0x2c and present slot +0x38 unless flag 0x20 or `[L2.00624]`, R2-ENGINE-464); slot +0x38 `L2.17727` presents
+   the window's screen rectangle through `L2.17724`.
+5. **Minimap pace.** The +0xd8 painter `L2.17732` returns unless +0x5c is nonzero, app +0x404 has bits 2 and 4 clear, and
+   abs(+0x6c − [+0x5c]+0xa88) is at least 11 (`cmp eax, 0xb` / `jge L2.17747` at `L2.17748`, absolute value
+   `L2.04968`); it then stores +0x6c = [+0x5c]+0xa88, the view tick counter (R2-ENGINE-920 names +0xa88).
+
+So one 0x402 paints, in order: whatever the view's children paint on 0x402, the render (which ends by painting the view's
+children, R2-ENGINE-4176), then the minimap, order, hero and info panels, each only when its gate holds and each
+presenting only its own rectangle, then any window appended to app +0xcc after +0xd4.
+
+RU: ten of the eleven pairs of `pairs.tsv` differ only in application and view displacements (UI word +0x404 / +0x41c,
+view +0x49b8 / +0x4a38); the render pair adds one RU import call (R2-ENGINE-4182). `callseq.tsv` gives equal call counts
+and kinds, call targets masked, for the view, container and panel pairs.
+
+**Confidence.** High for the bodies, tables and cases listed, in EN and in RU under the mask. Medium for the composed
+delivery: the forwarder reaches +0xd4 and the panels only while every earlier child answers 0; the 0x402 answers of the
+view's children (the tips panel `L2.00908`, the input line `L2.17749`) and of the panels' buttons were not read, nor
+the collection helpers `L2.03557` and `L2.03558` (R2-ENGINE-668). That the four fields are minimap, order, hero and
+information panels is Medium (names from R2-ENGINE-1191, R2-ENGINE-1359 and the painters' globals; R2-ENGINE-1930
+gives the +0xdc rectangle (0, 0x9e, 0xa0, 0xee)). The +0xdc painter `L2.17750` is listed (`03/code-L2.17750.txt`) but
+its draw calls are not traced here.
+
+**Builds on.** R2-ENGINE-275, R2-ENGINE-428, R2-ENGINE-464, R2-ENGINE-613, R2-ENGINE-643, R2-ENGINE-668, R2-ENGINE-703,
+R2-ENGINE-806, R2-ENGINE-869, R2-ENGINE-920, R2-ENGINE-1191, R2-ENGINE-1193, R2-ENGINE-1359, R2-ENGINE-1930,
+R2-ENGINE-2802.
+
+**Evidence.** [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) Q1, Q2.
+
+### R2-ENGINE-4176
+
+EN `allods2.exe`, `experiments/EXP-2302-rom2-paint-layers/evidence/native/01/run-L2.03537.txt` (16 windows; the routine
+ends at the `ret` at `L2.17751`, 3947 instructions, `evidence/derived/callseq.tsv`; its 338 calls in `calls.tsv`).
+
+The render enters its body only when app +0x404 = 1 (`cmp` / `je L2.17752` at `L2.17753`) and view +0x80 is nonzero
+(`L2.17754`); otherwise it jumps to `L2.17755`. After the structure, unit, effect and fogged-object passes of
+R2-ENGINE-933 (whose last sweep ends at `L2.05577`) and the unlock `L2.02283` at `L2.17756`, it paints, in address order:
+
+1. `L2.17757..L2.17758`: a lock, then a per-cell loop that for cell values 0x10 and 8 calls the span-clear pairs
+   `L2.17759` / `L2.17760` and `L2.17761` / `L2.17762`, and otherwise `L2.17763` / `L2.17764`; unlock at `L2.17765`.
+2. `L2.17766..L2.17767`: fills (`L2.04985`) beside view children 2 and 3 (`L2.03680(2)`, `L2.03680(3)` at `L2.17768`,
+   `L2.17769`), one when the screen width `[L2.00628]` is 800.
+3. `L2.17770..L2.17771`: a strip 16 pixels wide at x = R − 16 of the view's screen rectangle (L, T, R, B from `L2.00905`,
+   R2-ENGINE-1302), drawn by slot +0x38 of picture globals: height 0x9e at T from `[L2.17772]`; height 0x50 at T + 0x9e
+   from `[L2.17773]` or a second global by view +0x140 = 0 or view +0x144 & 0x24; height 0xf2 at T + 0xee from `[L2.00747]`
+   or `[L2.00748]` by +0x70 of app +0xe0 (`L2.01621`); pieces at T + 0x1e0 from `[L2.17774]` when the screen height
+   `[L2.00629]` exceeds 600 and from `[L2.17775]` when it exceeds 480.
+4. `L2.17776`: `L2.17777` on view +0x3f54 (between lock and unlock it walks the entries and calls `L2.17778` on each,
+   removing those for which it returns 0; `L2.17778` is not read).
+5. `L2.17779`: the message log, `L2.17780` on view +0xa28 (R2-ENGINE-4178).
+6. `L2.17781..L2.17782`: timeGetTime and the counters +0xc8, +0xcc (1000 ms); when `[L2.17783]` is nonzero a fill and a
+   formatted text (`L2.04048`, format `L2.17784`, `L2.00720`).
+7. `L2.17785..L2.17786`: when app +0x5d8 = 0 and `[L2.06475]` is nonzero and `L2.08897` gives an object, a fill and text
+   rows 0x4a, 0x3d + 0x4b, 0x3d + 0x4c, 0x3d + 0x4d (`L2.01929`) with numbers.
+8. `L2.17787`: the view's children, `L2.00579` (R2-ENGINE-4177); unlock `L2.17788`; `L2.17789` at `L2.05076`.
+9. Presents (`L2.17724`): the rectangle `[ebp-0x60]` when `[ebp-0x50]` equals view +0x104 and the rectangle is not
+   empty after `L2.17790` with view +0xf4 (`L2.17791`); always view +0xf4 (`L2.17792`); (0x168, 0, 0x1c2, 0x18) when
+   `[L2.17783]` is nonzero (`L2.17793`); (0x12c, 0x1e, 0x1c2, 0x69) when `[L2.06475]` is nonzero and app +0x5d8 = 0
+   (`L2.17794`).
+
+**Confidence.** High for the gate, the call order by address and the conditions quoted. Medium for what the steps show:
+the span-clear bodies, the strip pictures, `L2.17778`, `L2.08897` and the toggles `[L2.17783]`, `[L2.06475]` are not read
+here (that 1 clears map fog, 3 frames the panel column and 6 and 7 are a frame-rate and a network box is inference).
+
+**Amends.** R2-ENGINE-933: its Medium that no further pass lies in the unlisted code `L2.03537..L2.03848`,
+`L2.05578..L2.05579` and after `L2.05577` (the whole routine is now listed; after `L2.05577` come the steps above; the
+ranges are listed and `calls.tsv` shows their calls; callee bodies are unread, so that no further pass lies in the prefix
+and middle ranges stays Medium).
+
+**Builds on.** R2-ENGINE-667, R2-ENGINE-691, R2-ENGINE-703, R2-ENGINE-708, R2-ENGINE-933, R2-ENGINE-1180,
+R2-ENGINE-1195, R2-ENGINE-1302.
+
+**Evidence.** [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) Q1, Q4, Q6.
+
+### R2-ENGINE-4177
+
+EN and RU `allods2.exe`: `experiments/EXP-2302-rom2-paint-layers/evidence/native/01/code-L2.00579.txt`,
+`04/code-L2.17795.txt` (51 instructions each, equal, `evidence/derived/pairs.tsv`); `01/slots-L2.00671.txt`,
+`02/code-L2.01206.txt`, `01/code-L2.00991.txt`.
+
+`L2.00579` calls its own slot +0x20 with 0x20 and returns when the answer is nonzero (`test` / `je L2.17796` at
+`L2.17797`). Otherwise for i = 0 while i < `L2.03557`(this + 0x1c) (`cmp` / `jge L2.17798` at `L2.17799`), i + 1, it
+takes element i (`L2.03558`), calls its slot +0x20 with 0x20 and, when that is 0 (`jne L2.04932` at `L2.17800`), its
+paint slot +0x2c. The window base `L2.00671` has `L2.00579` as slot +0x2c, so the root app +0xcc, the panel container
+and the view's tail (R2-ENGINE-4176 step 8) all paint children this way: index 0 first.
+
+The order of a list is the order of its appends: the room bind appends +0xd0 then +0xd4 (R2-ENGINE-613); the modal push
+appends a box to app +0xcc (R2-ENGINE-609, R2-ENGINE-1302); the 0x45b arm removes view child 0x10 (`L2.00789` at
+`L2.17801`) and appends the new panel at `L2.17802`; `L2.00991` appends the input line (R2-ENGINE-4178). No body read
+here takes a position argument or a depth field. The helpers `L2.00797`, `L2.03558` and `L2.03557` are unread, so that
+a window's place is its append time and that a later append paints over an earlier one where they overlap hold for the
+body of `L2.00579` only (Medium); a depth, a sort or an insert position can sit in an unread helper. R2-ENGINE-2713 lists
+where `L2.00797` stores the object as Unknown; that Unknown is still open.
+
+**Confidence.** High for the loop, the skip test, the ascending list index and the call order of `L2.00579` in both roots.
+Medium that index i is the i-th append, that a later append paints on top and that no depth field exists: the count, element and append helpers `L2.03557`, `L2.03558`, `L2.00797` are not read (R2-ENGINE-668
+leaves the first two open), and what slot +0x20 with 0x20 tests is not read here.
+
+**Amends.** R2-ENGINE-1302: its Medium that the children paint after the frame (`L2.00578` calls slot +0x30 and then
+`L2.00579`, which paints the children in list order).
+
+**Builds on.** R2-ENGINE-232, R2-ENGINE-464, R2-ENGINE-465, R2-ENGINE-609, R2-ENGINE-613, R2-ENGINE-668, R2-ENGINE-1302,
+R2-ENGINE-2713, R2-ENGINE-2797.
+
+**Evidence.** [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) Q2.
+
+### R2-ENGINE-4178
+
+EN and RU `allods2.exe`: `experiments/EXP-2302-rom2-paint-layers/evidence/native/01/code-L2.17780.txt`,
+`01/code-L2.00991.txt`, `01/run-L2.03537.txt`; RU `04/code-L2.17780.txt`, `04/code-L2.17803.txt`;
+`evidence/derived/pairs.tsv`.
+
+1. **Log.** The render calls `L2.17780` with ECX = view +0xa28 at `L2.17779` (`add ecx, 0xa28` at `L2.17804`), after the
+   strip and `L2.17777` and before the toggled boxes and the view children (R2-ENGINE-4176). `L2.17780` starts at x = 8,
+   y = 8 with the font `[L2.07345]`; when app +0x5d8 = 3 it uses x = 0, y = 0xdc and `[L2.01249]` (`cmp` / `jne` at
+   `L2.17805`, `L2.17806`). For i = 0 while i < the count of the list at +4 it splits string i at byte 0x0d, draws each piece
+   with `L2.00720` at (x, y + run) with element i of the list at +0x18 as the fifth argument, and adds the font's
+   `L2.12857` + 2 to run after each piece. No line count or height limit is tested in the body.
+2. **Input line.** `L2.00991` (the Enter arm's callee, R2-ENGINE-1178) stores view +0xe0 = 1, appends app +0x138 to the
+   view (`L2.00797` at `L2.17807`), calls `L2.17808` on it and its slot +0x80, calls slot +0x34 of app +0xcc (a repaint of
+   the whole stack) and stores app +0xc0 = 1.
+
+So the log lines are part of the render below every view child, and the input line, appended after the view's earlier
+children, paints over the log and over an earlier tips panel where they overlap. RU bodies are equal under the mask but
+for the mode field (+0x5d8 / +0x63c).
+
+**Confidence.** High for both bodies and the call position. Medium that the input line paints over the log and an earlier
+tips panel (it rests on the append order, R2-ENGINE-4177), and that the input line's class, rectangle (`L2.17808`) and
+painter are not read, nor the writer of the log list (which end new lines join).
+
+**Amends.** R2-ENGINE-1178: its Medium for what Enter's callee `L2.00991` does (read here).
+
+**Builds on.** R2-ENGINE-295, R2-ENGINE-1178, R2-ENGINE-2713, R2-ENGINE-2797, R2-ENGINE-4176, R2-ENGINE-4177.
+
+**Evidence.** [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) Q4.
+
+### R2-ENGINE-4179
+
+EN `allods2.exe`: `experiments/EXP-2302-rom2-paint-layers/evidence/native/01/bytejump-L2.08926.txt`, `code-L2.17809.txt`,
+`slots-L2.05292.txt`; `02/code-L2.01206.txt`, `refs-420.txt`; `03/slots-L2.17810.txt`.
+
+The app dispatcher maps message 0x45b (selector 0x45) to `L2.01206` and 0x420 (selector 0xa) to `L2.17809`.
+
+| | Tips popup (0x45b) | Objectives window (0x420) |
+|---|---|---|
+| Gate | `[L2.00713]` nonzero (TipsMode, R2-ENGINE-309) | app +0x404 = 1 (`cmp` / `jne L2.17811` at `L2.17812`) |
+| Builder | `L2.00633`(0x10, 10, 20, 370, 188, text) on 0x74 bytes | `R2.0035`(1, 20, 0, 620, 500) on 0x78 bytes |
+| Vtable | `L2.17810` (the town tips panel class, R2-ENGINE-274) | `L2.05292` (R2-ENGINE-892, R2-ENGINE-4138) |
+| Paint slot +0x2c | `L2.00578` | `L2.00578` |
+| Frame slot +0x30 | `L2.00903` | `L2.07324` (lm.256 pieces 0..8, R2-ENGINE-1302) |
+| List | view app +0xd0, ID 0x10: an old 0x10 is removed and deleted, the new one appended (`L2.17802`) | app +0xcc through the modal push `L2.03080` (`L2.17813`) |
+| Place | (10,20)-(370,188) in the view (R2-ENGINE-309, R2-ENGINE-312) | placed by `L2.03070` (centred, R2-ENGINE-4138) |
+
+They share the paint routine `L2.00578` and nothing else read here. Both open: the box lies later in app +0xcc than the
+view, so it paints over the tips panel (Medium: append order); the push remaps the screen once and sets a UI bit
+(R2-ENGINE-4180), so the render's gate fails: the render that would repaint the tips panel does not run while the box is
+open. The panel's own 0x402 answer, offered before the render, is unread (Medium). A 0x45b while the box is open rebuilds
+the view child; the render that would paint it does not run until the box closes.
+
+A scan of EN `.text` for the raw dword 0x420 finds one hit, at `L2.17814`; R2-ENGINE-2712 reads the menu builder `L2.12658`,
+whose row with message 0x420 is disabled when the mode is not 2.
+
+**Confidence.** High for the arms, arguments, slots and the push in EN. Medium for both open: the 0x402 answers of
+boxes and the tips panel's own paint calls are not read. Unknown: what the multiplayer "QUESTS" panel is. No routine
+read here builds a quest list other than the objectives window, and the one 0x420 poster found is disabled outside mode 2
+(the scan misses computed message numbers).
+
+**Unknown.** Run: EN original, a multiplayer session in a mission; open the panel the player calls QUESTS and record
+the window that opens, its rectangle and title, and whether the map keeps moving under it.
+
+**Builds on.** R2-ENGINE-274, R2-ENGINE-307, R2-ENGINE-309, R2-ENGINE-312, R2-ENGINE-381, R2-ENGINE-892,
+R2-ENGINE-1302, R2-ENGINE-1910, R2-ENGINE-232, R2-ENGINE-238, R2-ENGINE-239, R2-ENGINE-250, R2-ENGINE-335,
+R2-ENGINE-686, R2-ENGINE-918, R2-ENGINE-2712, R2-ENGINE-4138.
+
+**Evidence.** [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) Q3.
+
+### R2-ENGINE-4180
+
+EN `allods2.exe`: `experiments/EXP-2302-rom2-paint-layers/evidence/native/01/bytejump-L2.08926.txt`, `run-L2.03537.txt`;
+`02/code-L2.02053.txt`, `code-L2.03546.txt`, `code-L2.03548.txt`, `code-L2.03550.txt`, `code-L2.03552.txt`; `03/` tables.
+
+Message 0x41f (selector 9) reaches `L2.02053`: it builds a 0x7c-byte object with `L2.00592`(1, 100, 100, 440, 340) (the
+in-game menu popup of R2-ENGINE-441) and passes it to the modal push `L2.03080` (`L2.17815`). The push appends the box to
+app +0xcc, sets UI bit 8 (bit 0x8000 when the box is `[app+0x3c8]`, R2-ENGINE-609) and remaps the whole screen once through row 3 of `L2.07326` with `L2.03082`, then presents
+(R2-ENGINE-609, R2-ENGINE-1302; that row 3 darkens is Medium there).
+
+While the UI word is not 1 (bit 8, or bit 0x8000 for the box `[app+0x3c8]`; 9 when it was 1 and bit 8 is set) the render
+returns at its gate (R2-ENGINE-4176), the +0xd8, +0xdc and +0xe4 cases need 1 and the +0xe0 case 1, 3 or 5
+(R2-ENGINE-4175). So on each 0x402 under an open box the render and the four panel 0x402 cases do not repaint; the view
+children are offered 0x402 regardless of the gate and their answers are unread (R2-ENGINE-4175). Among the paths read the
+screen keeps the remapped copy, the box paints over it, and the pointer is still drawn at each present (R2-ENGINE-4181).
+
+**Confidence.** High for the arm and the gates read. Medium that nothing else repaints under the box: callers of slot
++0x34 outside 0x402 and the boxes' own 0x402 answers were not enumerated; the darkening amount is Unknown
+(R2-ENGINE-1302).
+
+**Builds on.** R2-ENGINE-234, R2-ENGINE-441, R2-ENGINE-609, R2-ENGINE-1302, R2-ENGINE-2797, R2-ENGINE-4175,
+R2-ENGINE-4176.
+
+**Evidence.** [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) Q5.
+
+### R2-ENGINE-4181
+
+EN and RU `allods2.exe`: `experiments/EXP-2302-rom2-paint-layers/evidence/native/01/code-L2.17724.txt`,
+`02/code-L2.00715.txt`, `code-L2.17816.txt`; RU `04/code-L2.17817.txt` (equal under the mask, `evidence/derived/pairs.tsv`).
+
+`L2.17724`(R) returns unless app +0xbc is nonzero and `[L2.00624]` is 0; it repeats a restore while slot +0x60 of
+`[L2.17818]` returns 0x887601c2; it calls `L2.00715`(R) on the pointer object `L2.02992` (`L2.17819`); when R has a
+positive width and height it copies R between lock and unlock (`L2.17820`) and then calls `L2.17816`(R) on `L2.02992`
+(`L2.17821`), else only `L2.17816`(R). `L2.00715` acts only when +4 and +0x20 are nonzero and its rectangle meets R: with
++0x60 set it blits (`L2.17822`) and calls the hover-help painter `L2.00719` (R2-ENGINE-385); else, with +0x9c set, it
+draws edge pieces through `L2.17822`. `L2.17816` tests +4, +0x20 and the rectangle again and draws through slots +0x34,
++0x24, +0x20 and `L2.17822`.
+
+So every present, by the view, a panel or a box, draws the pointer object's pieces into its rectangle: the pointer and
+its hover help lie above every surface. In stack order, among the windows read, the only ones above the panel container app +0xd4 are those
+appended to app +0xcc after it, the boxes of the modal push (R2-ENGINE-4177, R2-ENGINE-4180); the tips popup, the log and
+the input line belong to the view. The callers of `L2.00797` on app +0xcc were not counted: one push was found, other
+appenders are not excluded (Medium).
+
+**Confidence.** High for the call order of the present in both roots and its gates (app +0xbc nonzero, `[L2.00624]` 0;
+`L2.00715` acts only when +4 and +0x20 are nonzero and its rectangle meets R). Medium for the set of windows above the
+panels (no census of the appenders to app +0xcc) and for what the pointer calls draw (the
+blit and piece helpers are not read; R2-ENGINE-239 and R2-ENGINE-385 read the receiver and the help painter) and for the
+view's rectangle excluding the panel column (the view is built with (0, 0, width − 160, height), R2-ENGINE-309).
+
+**Builds on.** R2-ENGINE-239, R2-ENGINE-309, R2-ENGINE-385, R2-ENGINE-4177, R2-ENGINE-4180.
+
+**Evidence.** [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) Q6.
+
+### R2-ENGINE-4182
+
+EN and RU `allods2.exe`: `experiments/EXP-2302-rom2-paint-layers/evidence/derived/callseq.tsv`, `pairs.tsv`;
+`evidence/native/04/run-L2.05524.txt`.
+
+1. **EN against RU.** `callseq.tsv` compares the masked call sequences up to the first `ret`: the render 3947 / 3958
+   instructions with 338 / 339 calls, all 338 EN calls in matching runs by count and kind (call targets masked) and one RU call inserted at position 9, an
+   indirect call through an import slot (`L2.17823`, `[L2.02271]`, the RU timeGetTime slot of R2-ENGINE-464); ten pairs
+   (the view handler, child paint, text list, present, input-line append, container and four panels) are equal line by
+   line after address masking except displacements (`pairs.tsv`: +0x404 / +0x41c, +0x5d8 / +0x63c, view +0x49b8 /
+   +0x4a38). `derive.py` masks every hex literal of five or more digits, so a direct call compares as `call ADDR`: the
+   render sequences are equal in call count and kind, not in callee. The render pair is not line-equal (184 of 4096 lines
+   differ after the RU insertion shifts the rest); its order equality rests on the call count and kind plus the three
+   tail calls read by hand.
+   The RU render's gate tests +0x41c (`L2.17824`) and its tail calls `L2.17780`, `L2.17795` and the present `L2.17817` in
+   the EN order.
+2. **Modes.** In the arms read the mode +0x5d8 changes the log origin and font (mode 3, R2-ENGINE-4178) and the box gated
+   by `[L2.06475]` and +0x5d8 = 0, with its present (R2-ENGINE-4176; that card calls it a network box, an inference).
+   The hero panel's repaint is gated by the UI word +0x404 = 1, 3 or 5 (R2-ENGINE-4175): a UI-word test, not a mode test.
+   None of the read bodies tests the mode before an append or in a child loop.
+
+So the read order is the same in EN and RU in the arms read; a mode changes what some layers contain, not their order.
+
+Mode 2 is the campaign (R2-ENGINE-605; LOAD writes 2, R2-ENGINE-837); mode 3 has the connection-entry writers
+(R2-ENGINE-837).
+
+**Confidence.** High for the tables and the mode tests quoted. Medium for multiplayer as a whole: the room binds other
+than `L2.03111` and the stack of a multiplayer session were not read, nor the multiplayer list reader `L2.01208`
+(R2-ENGINE-307, R2-ENGINE-389, R2-ENGINE-3117, R2-ENGINE-3420) and the character panel `L2.17003` (R2-ENGINE-3932).
+That mode 0 is the multiplayer game is inference from the box it gates.
+
+**Unknown.** Run: EN and RU originals, one single-player mission and one multiplayer session; open the tips popup and
+the menu in each and compare the layers.
+
+**Builds on.** R2-ENGINE-307, R2-ENGINE-389, R2-ENGINE-464, R2-ENGINE-605, R2-ENGINE-837, R2-ENGINE-933,
+R2-ENGINE-3117, R2-ENGINE-3420, R2-ENGINE-3932, R2-ENGINE-4175, R2-ENGINE-4176, R2-ENGINE-4178.
+
+**Evidence.** [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) Q7.
+
+### R2-ENGINE-4183
+
+RU `a2server.exe`: `experiments/EXP-2302-rom2-paint-layers/evidence/native/05/dllimports.txt`, `code-L2.17825.txt`;
+`06/code-L2.17826.txt`, `stores-640.txt`; RU `allods2.exe` `04/dllimports.txt`.
+
+1. **Imports.** The server imports 16 DLLs (the first line of `05/dllimports.txt`); the listing details DDRAW.dll with
+   one function, DirectDrawCreate, and GDI32.dll; the RU client imports the same two plus ENGINE32.dll.
+2. **Idle.** The server's idle `L2.17825` takes the application from `L2.17827`; when +0x640 = 3 and `[L2.09593]` is
+   nonzero it calls `L2.08733` (unread) and jumps to the end (`L2.17828`..`L2.17829`); otherwise, with +0x418 bit 0 clear
+   (`L2.17830`), the path from `L2.17826` sends 0x402 through slot +0x48 of app +0xcc when app +0xbc is nonzero
+   (`L2.17831`..`L2.17832`), then 0x462. The pass 05 window stops at an inner `ret` (`L2.17833`); `L2.17826` continues it.
+3. **Mode.** The store sweep finds nine stores to displacement 0x640 in the server: values 0 (`L2.17834`, `L2.17835`,
+   `L2.17836`, `L2.17837`), 2 (`L2.17838`, `L2.17839`), 3 (`L2.17840`, `L2.17841`) and 1 (`L2.17842`).
+
+So the server's idle sends 0x402 through slot +0x48 of app +0xcc when +0x418 bit 0 is clear and app +0xbc is nonzero,
+and it imports a DirectDraw entry; in mode 3 with that global set it skips that delivery and calls `L2.08733`, unread.
+Whether the server paints, and in which mode it runs, are Unknown.
+
+**Confidence.** High for the imports, the idle path and the store list. Medium that the server's stack holds the client's
+view and panels (the registry pairs these server routines with the client's; none of them is read in the server here).
+Unknown which mode the server enters at start and whether +0xbc is ever set in it: the callers of the stores are not read.
+
+**Unknown.** Run: RU `a2server.exe`, start a dedicated session; record whether a window opens and what it shows (map,
+panels, a list of players, nothing).
+
+**Builds on.** R2-ENGINE-464, R2-ENGINE-671, R2-ENGINE-4175.
+
+**Evidence.** [EXP-2302](../experiments/EXP-2302-rom2-paint-layers/EXP-2302.md) Q8.
 ## ROM2 editor questions: map contents and script operations (EXP-2301)
 
 | ID | Claim | Confidence | Status | Evidence |

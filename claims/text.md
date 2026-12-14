@@ -2723,7 +2723,7 @@ are identified by their argument shape, not read.
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TEXT-151 | The image imports no `SetTimer`, `KillTimer`, `timeSetEvent`, `timeKillEvent` (`SESS-TIMER-022`); the idle selector `R0560` reaches a pacer arm, `L09412` or no arm, and none read calls the pre-create paint: repaint source Unknown. | Medium / Unknown | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+| TEXT-151 | The image imports no `SetTimer`, `KillTimer`, `timeSetEvent`, `timeKillEvent` (`SESS-TIMER-022`); the idle selector `R0560` reaches a pacer arm, `L09412` or no arm, and none read calls the pre-create paint: repaint source Unknown. | Medium / Unknown | ● active (branch candidate, amended) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
 | TEXT-152 | `pre+0x1d8` is the last pressed slot, not the name; with no page open the campaign start `R1382` copies the text after `-name` (up to 0x1f bytes, cut at the first space) or `Unnamed` into `main+0x430`. | High / Medium | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
 
 ### TEXT-151
@@ -2741,6 +2741,9 @@ Instrument: Capstone linear decode of the EN image, passes N21, N23, N24, N25 an
 **Unknown.** How often the pre-create repaints. The run that settles it: the EN original on the pre-create page with no input, a breakpoint or counter on the page's paint routine (`L13559` lies in it), the count over 10 seconds, then the same with the pointer moving.
 
 **Amends.** `TEXT-076` (its Unknown on the repaint rate is narrowed: no timer, and no idle arm read calls the page).
+
+**Amended.** `MENU-236` (EXP-0703): the repaint-only path's call with 0x402 at `L02963`..`L02964` goes to the
+object at `campaign+0xcc` (loaded at `L21678`); `campaign+0xbc` is only the gate tested at `L21677`. The rest stands.
 
 ### TEXT-152
 

@@ -181,11 +181,19 @@ R2-ENGINE-932
 The render draws per cell, rows top-down and columns right to left, the
 structure and then the unit of grid +0x8c; then a sweep of grid +0x90 by a
 call whose drawing is Unknown; then every effect in one pass; then the units
-of grid +0x90. The order is High for these listed loops and Medium for the
-absence of another pass in the unlisted render code. An effect covers every
+of grid +0x90. The order is High for these listed loops and Medium for the absence of
+another pass in the middle ranges, whose calls are listed and whose callee
+bodies are unread. An effect covers every
 grid +0x8c unit in the units' +0x28 draws;
 whether a missile covers its caster depends on the caster's grid, which is
 Unknown. The order among effects is Medium. — R2-ENGINE-933, R2-ENGINE-703
+
+The whole EN render is listed. After these passes it clears map spans per
+cell, fills beside two view children, draws a 16-pixel strip at the view's
+right edge, updates a timed list, draws the message log and two toggled boxes,
+paints the view's children and presents (High for the call order; Medium for
+what the span clears, the strip and the boxes show). — R2-ENGINE-4176,
+R2-ENGINE-933
 
 ## Mission View and Selection consumers
 

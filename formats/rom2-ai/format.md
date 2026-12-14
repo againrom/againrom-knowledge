@@ -1622,3 +1622,43 @@ appenders unread (Medium) (R2-ENGINE-4154, which amends R2-ENGINE-1747). Buildin
 Outpost respawn), action 1's counters (no reader found in the forms searched, Medium), action 7's formation mode (EN
 values) and action 31's Outpost countdown are named in R2-ENGINE-4155; the unit record's name, speaker, gold and drop
 fields have no reader found (Medium), map talk by instant 2 and the EN one-map party are composed in R2-ENGINE-4156.
+
+## Mission frame paint layers
+
+One idle message 0x402 paints the mission frame in the stack order of app
++0xcc: the view's own children, the view render, then the minimap, order, hero
+and information panels, each repainting only its own rectangle when the UI word
+allows it; a window appended to the stack later paints over them
+(R2-ENGINE-4175). A window paints its children in ascending list index (High); the
+list helpers `L2.00797`, `L2.03558` and `L2.03557` are unread, so that a later
+append paints on top and that no depth field exists hold for the body of
+`L2.00579` only (Medium; R2-ENGINE-4177). After the
+unit passes the render clears map spans per cell, fills beside two view
+children, draws a 16-pixel strip at the view's right edge, updates a timed
+list, draws the message log and two toggled boxes, paints the view's children
+and presents (R2-ENGINE-4176, which amends R2-ENGINE-933). The message log is a
+text list from (8,8) down, drawn before the view's children; Enter appends the
+input line to the view, so it paints after the log (R2-ENGINE-4178, which
+amends R2-ENGINE-1178). The tips popup is view child 0x10 at (10,20)-(370,188);
+the objectives window is a box pushed on the stack; they share the paint
+routine `L2.00578` and the box paints above. The render that would repaint the
+tips panel does not run while the box is open; the panel's own 0x402 answer is
+unread (Medium). What the multiplayer QUESTS panel is remains Unknown
+(R2-ENGINE-4179). The in-game menu is a box pushed on the stack: the push
+remaps the screen once, and while the UI word is not 1 (bit 8, or bit 0x8000
+for the box [app+0x3c8]) the render and the four panel 0x402 cases do not
+repaint; the view children's 0x402 answers are unread (R2-ENGINE-4180). Each present, when app +0xbc is
+nonzero and `[L2.00624]` is 0, draws the pointer and its hover help into the
+presented rectangle; among the windows read only boxes pushed after the panel
+container paint above the panels, and other appenders to the stack are not
+counted (Medium; R2-ENGINE-4181). Ten pairs
+of EN and RU bodies are equal line by line after address masking except
+displacements; the render is equal in call count and kind (call targets masked)
+plus one RU import call. In the arms read the application mode changes the log
+origin and one box, the hero panel's gate takes UI word 1, 3 or 5, and the
+order does not change (R2-ENGINE-4182). The RU server imports
+DirectDrawCreate; its idle sends 0x402 to the stack when +0x418 bit 0 is clear
+and app +0xbc is nonzero, except in mode 3 with a connection global set, where
+it calls the unread `L2.08733`. That these routines are the client's is Medium
+(registry pairing, none read); its mode and what it paints are Unknown
+(R2-ENGINE-4183).

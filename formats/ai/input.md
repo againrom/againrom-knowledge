@@ -508,3 +508,17 @@ The install `R0005` (progress 1, `ord+0x15` 0, action 3, `actor+0x5c` from `ord+
 `R0810`, the seven callees AI-646 and AI-637 left unread and 13 of their callees hold no `0x154` operand; the five writers of `ord+9 = 1` that call `R0041` pass the facing gate; `L06163` (pending order 2) stores `ord+9 = 1` without it (AI-405, which is partially retracted in its opposite gate clause and corrected by AI-455) and is not read here; so a read gated cycle ends with the facing it was installed with; the install at `L06163`, the virtual call at `L04468` and 32 unread callees stay open (AI-1304, Medium; amends AI-646 and AI-637).
 
 After a pickup completes at command state 0xc, the actor acquires through `R0022` at the next group pass that reaches the actor, 1 to 16 ticks later (AI-1092, AI-1114, Medium): hostile candidates on its sight cells and the remembered cell, lowest score kept within reach, then pending 6 or 0xb; with no candidate `ord+0x0c` does not change (AI-642) (AI-1305, Medium).
+
+## Map view children in the paint order (first game)
+
+The inventory grid, the spellbook, the mission tip popup and the chat entry are children of the map view; each
+idle repaint paints them in list order after the message lines and before the right column, and the inventory
+grid's and spellbook's message slots pass 0x402 to the base router (MENU-237, MENU-240, High / Medium). Command
+notices are message-line rows that every map view child covers (MENU-241, High / Medium). The EN and RU
+`rom.exe` images are byte-equal, so this order holds in both (TOWN-618, High; Medium for the town comparison, which
+composes older claims). When bit 1 of the session word is set the spellbook hangs under another parent; that this bit
+is the town was not read (TOWN-618). The idle handler sends that repaint (MENU-236), the map view's frame routine
+draws the message lines before the children (MENU-238), a later-attached child paints over an earlier one if
+AddChild appends (MENU-239, Medium for the append), a shown menu darkens the screen and stops the idle pacers while
+`0x462` is still sent to the root (MENU-242), and on the route read only a panel, its darkening and the cursor cover
+the right column (MENU-243, Medium).

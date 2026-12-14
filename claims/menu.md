@@ -3100,3 +3100,356 @@ Population: window `evidence/n1/listings/w-R1949-0.txt` (38 instructions, entry 
 original under a message trace: record each 0x402 arrival and each slot `+0x34` call with its `timeGetTime()`.
 
 **Amends.** None. **Extends.** `TOWN-121` (the clock, the restamp point and the compare).
+## The paint order of a mission frame (EXP-0703)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-236 | In a mission each idle pass sends 0x402 once to the root `campaign+0xcc` by a direct slot `+0x48` call when `campaign+0xbc` is nonzero: after the pacer's step loop and edge scroll, or on the paused path (Medium: other senders unread). | High / Medium | ● active | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/) |
+| MENU-237 | 0x402 goes to the root's children in list order: the map view offers it to its own children and runs its frame routine only if they all return 0 (`jne L01232`), then the column passes it to its four children, each under its own gate. | High / Medium | ● active | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/) |
+| MENU-238 | The map view frame routine ends with edge fills, a 16-px strip, damage numerals, message lines, the F12 box, its children in list order (if `vt+0x20(this,0x20)` returns 0), the hover cursor choice, then presents of the dirty rectangle. | High / Medium | ● active | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/) |
+| MENU-239 | The paint and 0x402 walks go from index 0 up and read no position or z field (walks read in older claims); a later-appended sibling paints over an earlier one if AddChild appends (Medium: its array insert was not read). | High / Medium | ● active | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/) |
+| MENU-240 | The mission tip popup is child 0x10 of the map view and paints in the frame's child walk after the message lines; both Esc menus and Drop Gold are root children that share its paint slot (31 dword locations hold it; 27 unclassified). | High / Medium | ● active | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/) |
+| MENU-241 | Message lines are drawn in the map frame routine before its children, so its popups and the chat entry cover them; the chat entry's bottom edge is laid out at the owner's bottom minus the open inventory and spellbook heights (Medium). | High / Medium | ● active | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/) |
+| MENU-242 | Showing an Esc menu or event panel darkens the screen once at level 3, presents it, then paints the panel; bit 3 stops the idle pacers (no 0x402 from them); the Drop Gold opener `R1243` has no remap (Medium: modal paint unread). | High / Medium | ● active | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/) |
+| MENU-243 | On the route read, no further paint call follows the right column's children except a shown panel's darkening, a panel overlapping the column and the cursor; Medium: the population is the route read, not a census. | Medium | ● active | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/) |
+
+### MENU-236
+
+Population: windows `evidence/n4/listings/w-L02630.txt` (`L02630`..`L21665`, 62 instructions, to `ret`),
+`evidence/n3/listings/w-L20622.txt` and `evidence/n3/listings/w-L09412.txt` (`L09412`..`L21666`, to `ret 4`);
+`evidence/n6/listings/w-R0260.txt` and `w-R0640.txt`. Older claims used: `SESS-PACE-018`, `SESS-IDLE-019`,
+`SESS-PAUSE-020`, `DLG-STOP-012`, `MENU-208`, `MISSION-087`, `TEXT-151`.
+
+- Normal arm `R0454`, after the catch-up branch `jbe L03368` (`L02630`): when `[L00210]` is zero and
+  `campaign+0x3dc` is 1 (`L21667`..`L21668`), the pointer cells `[L01257]` and `[L01258]` are compared with 0
+  and with the screen width and height minus 2; each edge hit calls `R1678` or `R1679` on `campaign+0xd0` with
+  -1 or 1, and any hit sends 0x408 to `campaign+0xd8` through slot `+0x48` (`L21669`..`L21670`; `MISSION-087`:
+  0x408 sets the minimap's `+0x6c` to -100).
+- Then `campaign+0xbc` is tested (`L21671`, `je L21672`); when nonzero `ECX` is loaded from `campaign+0xcc`
+  (`L21673`) and 0, 0, 0x402 are pushed before the call through slot `+0x48` (`L21674`..`L21675`). The cursor
+  poll `R0370` on `L01181` follows (`L21676`) and the routine returns.
+- Paused path (bit 0 of `+0x3dc` clear, `SESS-IDLE-019` branch 2): the same test of `campaign+0xbc` (`L21677`),
+  `ECX` from `campaign+0xcc` (`L21678`) and the same call with 0x402 (`L21679`..`L02964`), then `R0370`.
+- Common tail `L03336`, reached by all five idle branches (`DLG-STOP-012`): `R2085` on `L00625` and on
+  `L00522`, `R0370`, then 0, 0, 0x462 to `campaign+0xcc` through slot `+0x48` (`L21680`..`L21681`), and
+  the handler returns 1.
+- The other two pacer arms (`SESS-PACE-018`), read whole in `evidence/n6/listings/w-R0260.txt` (80 instructions)
+  and `w-R0640.txt` (105), end the same way: `campaign+0xbc` tested (`L21682`, `L21683`), `ECX` from
+  `campaign+0xcc`, 0, 0, 0x402 pushed and the call through slot `+0x48` (`L13537`..`L21684`,
+  `L20623`..`L21685`), then `R0370`; `R0260` also calls `R1200` after the send (`L21686`).
+
+**Confidence.** High for every instruction named (five windows to their returns): every pacer arm and the paused
+path send at most one 0x402 to the root per idle callback. Medium for "once per idle pass" in every mission state:
+the writer of `campaign+0xbc` was not read. Medium for these being the only 0x402 senders to the root: `MENU-208`
+lists eight `push 0x402` sites, four of them (`L20624`, `L20625`, `L20626`, `L20627`) in routines not read,
+and other forms of 0x402 (register moves, posts) were not searched.
+
+**Unknown.** Settle with the EN original in a running mission: count 0x402 arrivals at `campaign+0xcc` per second and
+compare with the 0x401 steps, then pause and compare again.
+
+**Amends.** `TEXT-151` (the 0x402 call of the paused path goes to the object at `campaign+0xcc`; `campaign+0xbc` is
+only its gate). **Extends.** `MENU-208`.
+
+### MENU-237
+
+Population: windows `evidence/n1/listings/w-R0333-0.txt` (`R0333`..`L01626`, to `ret 0xc`) and
+`evidence/n2/listings/w-L21687.txt` (whole, 21 instructions); the four column-child slots in the committed EXP-0685
+listings `experiments/EXP-0685-rom1-div-ready/evidence/n6/listings/h R1204.txt`, `h R1206.txt`, `h R1205.txt`,
+`h R0350.txt`; slot and case locations in `evidence/n2/dwordrefs.tsv`, `evidence/n2/switches.tsv` and
+`evidence/n5/dwordrefs.tsv`. Older claims used: `TOWN-139`, `MENU-086`, `MENU-179`, `MENU-COMBAT-017`,
+`AI-CURSOR-177`, `MENU-208`, `MISSION-087`, `TOWN-063`, `AI-CURSOR-219`, `MENU-088`, `AI-1282`, `TOWN-480`, `SESS-COMPOSE-059`; slot
+locations of the map view's children in `evidence/n7/dwordrefs.tsv`.
+
+- Root (class `L03640`): slot `+0x48` is `R0390` (its dword at `L21688`). For a code other than keys and mouse
+  it offers the message to each child's slot `+0x48` in list order until one returns nonzero (`TOWN-139`,
+  `MENU-086`, `MENU-179`). The list at mission entry is map view `+d0`, column `+d4` (`MENU-COMBAT-017`).
+- Map view slot `R0333` (dword at `L01628`, class `L03067` + 0x48): it calls `R0390` first (`L03068`),
+  which offers 0x402 to the map view's own children; a nonzero result jumps to the return (`cmp`, `jne L01232`
+  at `L21689`, `L03078`). On zero the switch takes 0x402 to `L01234` (the jump table of the map view's switch is `AI-CURSOR-177`'s;
+  it is not committed here), which calls
+  `R0379` (`L20558`) and returns the stored base result, 0 (`L01232`).
+- Column slot `L21687` (dword at `L21690`, class `L06482` + 0x48): for 0x200 with `[L00210]` set it calls
+  `R0367` on `L01181`; every code then goes to `R0390` (`L21691`) and its result is returned.
+- Column children in list order `d8`, `dc`, `e0`, `e4` (`MENU-COMBAT-017`). Each slot calls `R0390` first and
+  switches only on a zero result; its 0x402 case is index 0 (dwords `L20616` at `L21692` and `L21693` at
+  `L21694`, the first cell of each jump table; composed switches `ch` and `fl` selector 0 give `L11919` and
+  `L21695`). Each returns the base result.
+  - minimap `R1204` (dword at `L21696`): `+0x3dc` = 1 (`L20616`, `jne`) calls its slot `+0x34`
+    (`L21697`), then `R0319`;
+  - command panel `R1206` (`L21698`): `+0x3dc` = 1 (`L20617`) and `+0x6c` nonzero call `+0x34` (`L21699`),
+    then `R0336`;
+  - character panel `R1205` (`L20950`): `+0x3dc` 1 or 3 (`L11919`..`L21700`) and `+0x60` nonzero call
+    `+0x34` (`L21701`), then `R0338` when `+0x3dc & 3`;
+  - filler `R0350` (`L21702`): `+0x3dc` = 1, its own height at least the character panel's
+    (`L21703`..`L21704`) and `+0x5c` nonzero call `+0x34` (`L21705`), then `R0337` when `+0x3dc` = 1.
+- Slot `+0x34` of all eight mission classes (root, map view, column, its four children, tip popup) is `R0366` and
+  slot `+0x38` is `R0354` (`evidence/n5/dwordrefs.tsv`): the own paint slot `+0x2c`, then a present of the own
+  rectangle (`TOWN-063`). The paint slots are `R0310` (`L21706`), `R0316` (`L21707`), `R0389`
+  (`L12710`) and `R0349` (`L21708`).
+- So one 0x402 paints and presents the map view with its children first, then each column child in the order
+  minimap, command panel, character panel, filler, each only when its gate passes; the cursor is composited at each
+  present (`AI-CURSOR-219`).
+
+- The map view's children: the inventory grid class `L06494` has slot `+0x48` `R1259` (dword at `L21709`;
+  five other tables hold it) and the spellbook class `L16050` has `R0096` (`L21269`). Both were read whole
+  (`evidence/n7/listings/w-R1259.txt`, 17 instructions; `w-R0096.txt`, 102): for 0x402 each calls the base
+  router `R0390` (`L21710`; `L21711` after the switch on 0x411 and 0x417 falls through) and returns its
+  result, so each returns what its own children return.
+
+**Confidence.** High for the slots, cases, gates and returns named. Medium that the map view's children return 0 for
+0x402: the inventory grid and the spellbook return their own children's result (children not read); the tip popup's
+slot `R1478` (dword at `L21712`) forwards 0x402 to `R0716` (`TOWN-480`), whose 0x402 result was not read;
+the chat entry's slot was not read. A nonzero return would skip the map frame and end the root walk.
+
+**Unknown.** Settle with the EN original in a mission: breakpoints on `R0379`, `R0310`, `R0316`,
+`R0389`, `R0349` and `R0351`; record their order within one idle pass with the inventory and a tip open.
+
+**Amends.** None. **Extends.** `MENU-208` (the paint calls of the four 0x402 arms), `MISSION-087` (the minimap's 0x402
+route), `SESS-COMPOSE-059` (the 93 and 96 vtables hold `R0366` and `R0354`).
+
+### MENU-238
+
+Population: windows `evidence/n1/listings/w-L19595-0.txt` (256 instructions, capped) and `w-L19595-1.txt` (to the
+routine's `ret` at `L01621`); `evidence/n2/listings/w-L13751.txt`; imports in `evidence/n2/iat.tsv`. Older claims
+used: `TERR-SPR-137`, `MENU-176`, `ANIM-NUM-020`, `MISSION-MSGLINE-056`, `MENU-060`, `MENU-081`, `SESS-COMPOSE-057`,
+`AI-CURSOR-233`, `TOWN-208`, `TOWN-356`, `TOWN-605`, `MENU-COMBAT-017`.
+
+After the ten map phases (`TERR-SPR-137`) the routine runs, in this order:
+
+1. `R0370` on the cursor manager (`L19595`, `MENU-176`), the back-surface lock `R0346` (`L21713`), and
+   `R0373` with the dirty rectangle `view+0xf4` (`L10863`).
+2. Up to two calls of the fill `R0718` with last pushed argument 0 (`L21714`..`L21715`; the signature of
+   `R0718` was not read), chosen by the locals
+   `[ebp-0x64]`, `[ebp-0x38]` and, in one arm, a screen width of 800 (`cmp [L00618], 0x320`).
+3. A 16-px strip at x = `[ebp-0x40]` - 0x10 (`MENU-081` reads that local as the view width), drawn through slot
+   `+0x38` of sprite objects: `[L21716]`, height 0x9e, at y offset 0; `[L21717]` when `view+0x140` is zero or
+   `view+0x144 & 0x24` is nonzero, else `[L21718]`, height 0x50, at 0x9e; `[L11832]` when `L20656` on
+   `campaign+0xe0` returns nonzero, else `[L11982]`, height 0xf2, at 0xee; at 0x1e0, `[L21719]` and `[L11982]`
+   when the screen height exceeds 600, `[L21720]` when it exceeds 480. The heights 158, 80 and 242 are the
+   minimap, command and character rows of the column (`MENU-COMBAT-017`); `[L11832]` holds
+   `graphics\interface\HumanBackL.bmp` (`TOWN-356`, `TOWN-605`).
+4. `R0373` with the local rectangle at `[ebp-0x48]` (`L21721`); the damage numerals `R0570` on `view+0x3f3c`
+   (`L02674`, `ANIM-NUM-020`); the message lines `R1276` on `view+0xa10` (`L06503`, `MISSION-MSGLINE-056`).
+5. The draw counter and, when `[L06275]` is set, the F12 box and its text (`L06472`..`L21722`, `MENU-060`,
+   `MENU-081`).
+6. `R0373` with `[ebp-0x30]` (`L21723`), then the child paint walk `R1991` on the view (`L21724`): when
+   `vt+0x20(this,0x20)` returns 0 (`TOWN-208`), every child of the map view in list order through its slot `+0x2c`;
+   with a nonzero return the walk paints no child.
+7. The unlock `R0312` (`L21725`) and the hover cursor choice `R0219` (`L01619`, `AI-CURSOR-233`).
+8. When `[ebp-0x50]` equals `view+0x104`: `SubtractRect` takes `[ebp-0x60]` out of `view+0xf4` and, when
+   `IsRectEmpty` is false, `[ebp-0x60]` is presented (`L21726`..`L09621`); `view+0x104` takes `[ebp-0x50]`;
+   `view+0xf4` is presented (`L09622`); with F12 set, (360,0)-(450,24) is presented (`L09623`).
+9. `view+0x74`, `+0x78`, `+0x7c` are cleared, `+0x5c` and `+0x60` are copied to `+0xec` and `+0xf0`, and it returns.
+
+The map view's paint slot `+0x2c` is `L13751` (dword at `L21727`): it sets `view+0x74` to 1 and calls
+`R0379` (whole, 11 instructions), so a subtree paint redraws the whole map and the same tail.
+
+**Confidence.** High for the order and every call site (the tail read to its `ret`). Medium for the art of the strip
+pieces other than `[L11832]`, the fill rectangles, the contents of the three clip rectangles (`R0373` is not
+read) and the meaning of `[ebp-0x50]`.
+
+**Unknown.** Settle with the EN original at 640x480: F12 on, inventory and a tip open; capture one frame and record
+whether the tip and the inventory cover the message lines and which pixels at x 464..479 are filled.
+
+**Amends.** None. **Extends.** `MISSION-MSGLINE-056`, `MENU-060`, `SESS-COMPOSE-057`, `TERR-SPR-137`.
+
+### MENU-239
+
+Population: `evidence/n1/dwordrefs.tsv`, `evidence/n1/callers.tsv`, `evidence/n2/dwordrefs.tsv`,
+`evidence/n5/dwordrefs.tsv`, `evidence/n2/listings/w-R1244.txt`; the RemoveChild listing of `MENU-209`
+(`experiments/EXP-0685-rom1-div-ready/evidence/n7/listings/rm R0384.txt`). Older claims used: `TOWN-208`,
+`MENU-INPUT-016`, `MENU-209`, `MENU-086`, `MENU-179`, `MENU-COMBAT-017`, `AI-CURSOR-234`, `MENU-137`, `MENU-080`,
+`MENU-087`, `TOWN-087`, `TOWN-063`.
+
+- One list per widget at `+0x1c`. AddChild `R0385` appends and stores the owner at the child's `+0x30`
+  (`MENU-INPUT-016`; Medium: `MENU-179` did not read its array insert `L19631` or `L19634`, and this experiment
+  read no listing of `R0385`); RemoveChild `R0384` removes the matching entry and clears its `+0x30`
+  (`MENU-209`, listing read there). Neither takes a position. A sibling reaches the end of the list only by a removal
+  and a new append, the sequence the tavern uses (`TOWN-087`).
+- The paint walk `R1991` calls each child's slot `+0x2c` from index 0 to count - 1 and reads only the count and the
+  elements (`TOWN-208`); it is skipped when `vt+0x20(this,0x20)` is nonzero (`TOWN-208`). The message walk for 0x402
+  goes in the same order (`MENU-086`, `MENU-179`, `MENU-237`). If AddChild appends, a later sibling paints after, and
+  over, an earlier one. The two walks read no position or z field; the listings of `R1991`, `R0642` and
+  `R0390` were read by the older claims, not here (this experiment holds caller and dword censuses only).
+- The base class `L03640`, the root's, has `R1991` itself as slot `+0x2c` (dword at `L21728`): the root draws
+  nothing of its own. The column's slot `+0x2c` `L21729` (dword at `L21730`) is a jump to `R1991` (`L21729`,
+  `evidence/n1/callers.tsv`). Slot `+0x34` of the root is `R0366` (`evidence/n5`), so a root subtree paint runs
+  the map view's `L13751` (the whole map and its children, `MENU-238`), the column's four children, any later root
+  child, then one present of the root rectangle (`TOWN-063`). The chat attach calls it (`L21731`).
+- The mission lists. At entry the root holds map view, column; the column holds minimap, command panel, character
+  panel, filler (`MENU-COMBAT-017`). Later appends: to the map view, the inventory grid `+0xe8` and the spellbook
+  `+0xec` on `0x40e` and `0x40f` (`AI-CURSOR-234`), the tip popup id `0x10` (`MENU-137`) and the chat entry `+0x124`
+  (`L21732`); to the root, every panel `R0361` shows (`MENU-INPUT-016`) and the Drop Gold modal (`MENU-080`).
+
+**Confidence.** High for the walks as `TOWN-208` and `MENU-179` read them, for the removal, the slots by dword
+location and the entry lists. Medium for the append: `L19631` and `L19634` were not read (`MENU-179`). Medium that
+no other routine inserts into a child list at a position: the 235 AddChild sites and the callers of the array add
+`L19631` were not censused.
+
+**Unknown.** Settle with the EN original: open the spellbook, then a tip where they overlap, then close and reopen the
+spellbook; record which of the two covers the other.
+
+**Amends.** None. **Extends.** `TOWN-208`, `MENU-INPUT-016`.
+
+### MENU-240
+
+Population: `evidence/n2/dwordrefs.tsv` (31 dword locations holding `R1311`, count in
+`evidence/derived/d1-counts.tsv`), `evidence/n1/listings/w-L19595-1.txt`, `evidence/n2/listings/w-R0361.txt`.
+Older claims used: `MENU-137`, `TRIG-TIPS-087`, `TRIG-TIPS-088`, `MENU-127`, `TOWN-208`, `TOWN-209`, `DLG-WIN-001`,
+`DLG-PANEL-035`, `DLG-STOP-012`, `MENU-ESC-010`, `MENU-INPUT-016`, `MENU-059`, `MENU-080`, `AI-CURSOR-234`,
+`TOWN-062`, `TOWN-165`.
+
+- Builder: the tip popup class `L06362` is built by `R1261`; the mission site is `L11819`, id `0x10`, parent
+  `[campaign+0xd0]`, the map view, rectangle (10,20)-(370,188) relative to it (`MENU-137`). A new mission tip deletes
+  the older popup first, so at most one is open (`TRIG-TIPS-087`); Close posts `0x45a` and the campaign arm deletes it
+  (`MENU-137`).
+- Paint: its slot `+0x2c` is `R1311` (dword at `L21733`): the own rectangle, the own slot `+0x30` (a tiled frame,
+  `TOWN-209`; lm frames 9..17 without the dialog snap, `MENU-127`), then the child walk over list, Close and check
+  box (`TOWN-208`). As a child of the map view it is painted by the frame routine's walk at `L21724`, after the
+  message lines and the F12 box and before the map view's present (`MENU-238`), in its list position among the
+  inventory grid, the spellbook and the chat entry (`MENU-239`).
+- Shared paint slot, not shared list: `R1311` is held by 31 dword locations in `.rdata`
+  (`evidence/n2/dwordrefs.tsv`); four are identified as slot `+0x2c` of a class: both Esc menu classes `L06202` and
+  `L06201` (dwords at `L21734` and `L21735`), the Drop Gold class `L01485` (`L21736`; `MENU-080` names that
+  class) and the tip popup. The other 27 were not classified, nor was it read whether they are root or map view
+  children; code immediates of the address were not searched. The paint of `R1311` is `TOWN-208`'s read. The three
+  named panels are root children (`MENU-INPUT-016`, `MENU-080`), so they paint after the right column, never between
+  the map view's children (`TOWN-062` and `TOWN-165` read `R1311` as a shared epilogue). Their rectangles differ: the Esc menus (100,60)-(440,400)
+  and (100,100)-(440,340) (`MENU-ESC-010`).
+- The mission event text panel (`MENU-110`) is the dialogue panel of `DLG-WIN-001`, whose caller list holds the
+  mission event text arm of `R0701`; `R0361` shows it: a
+  snapped nine-piece lm frame with an 8 px shadow, 488x232 at (76,124) at 640x480 (`DLG-PANEL-035`). Its class
+  table was not identified here, so whether it also uses `R1311` is not read.
+- Notices are rows of the message line (`MENU-059`), not popups (`MENU-241`).
+- Two at once: two tips cannot coexist. A panel shown over a tip remaps the whole screen, the tip included, presents
+  it and draws the panel (`MENU-242`); with bit 3 set the idle pacers stop (`DLG-STOP-012`), so the idle repaint
+  does not reach the tip while the panel is up (other repaint routes were not read, `MENU-242`). A tip and the inventory, spellbook or chat entry stack in list order.
+
+**Confidence.** High for the parent, the paint slot, the place in the frame and the 31 dword locations. Medium for the
+class of the other 27 locations, whether they are root or map view children, for the
+event-text panel's paint slot and for what is repainted when a panel closes (not read).
+
+**Unknown.** Settle with the EN original in mission 1 at 640x480: trigger a tip, open the inventory and an event text;
+record which pixels of the tip survive under the panel and whether the tip returns intact when the panel closes.
+
+**Amends.** None. **Extends.** `MENU-137`, `TOWN-062`, `TOWN-165`.
+
+### MENU-241
+
+Population: windows `evidence/n1/listings/w-L19595-1.txt`, `evidence/n1/listings/w-R0333-0.txt`,
+`evidence/n2/listings/w-R1244.txt` (whole, 19 instructions) and `evidence/n3/listings/w-L21737.txt` (whole, 64
+instructions). Older claims used: `MISSION-MSGLINE-056`, `MISSION-MSGLINE-057`, `MENU-059`, `MENU-080`, `MENU-087`,
+`AI-CURSOR-234`, `AI-CURSOR-229`, `TOWN-354`, `MENU-238`, `MENU-239`.
+
+- Message lines: the list `view+0xa10` is drawn by `R1276` (`MISSION-MSGLINE-056`) at `L06503`, inside the frame
+  routine, after the map, strip and numerals and before the F12 box and the child walk `L21724` (`MENU-238`). Every
+  child of the map view (tip popup, inventory grid, spellbook, chat entry) is painted after it, over it where they
+  overlap. The `0x401` arm also calls `R1281` on the same list (`L06534`; not read). Notices are rows of this
+  list (`MENU-059`).
+- Chat entry attach `R1244`: stores 1 at `view+0xe0` (`L21738`), appends `campaign+0x124` to the map view
+  (`L21732`), lays it out with `L21737` (`L21739`), calls the entry's slot `+0x80` (`L21740`), calls the
+  root's slot `+0x34` (`L21731`: the whole tree is repainted and presented, `MENU-239`) and stores 1 at
+  `campaign+0xc0` (`L21741`). The entry builds one text child (`MENU-087`).
+- Layout `L21737`: with h the entry's own height and w its width from its own rectangle at `+0x8`, B the sum of
+  the heights of the spellbook (when `R0317` on the owner is nonzero, `L21742`..`L21743`) and of the inventory
+  grid (when `R0380` is nonzero, `L21744`..`L21745`), and P the owner's `+0x14`, it stores left 0, top
+  P - h - B, right w, bottom P - B (`L21746`..`L21747`); with no band open its bottom is P. The owner is the map
+  view (`AddChild` sets `+0x30`). The band heights are read from `[session+0xec]` and `[session+0xe8]`, the session
+  object being the result of `R0347` slot `+0x7c` (`L21748`..`L21749`). `AI-CURSOR-234` names the two tests
+  the inventory and spellbook presence tests. The bands' own rectangles (set by constants off `this+0x10` and
+  `+0x14`, `AI-CURSOR-234`) and the host redirect of the spellbook to `[sess+0xf0]` when `sess+0x3dc & 2`
+  (`AI-CURSOR-229`, `TOWN-354`) were not read, so the entry's position relative to the bands is Medium.
+- Relative to the right column: the map view and its children are painted and presented before the column's
+  children (`MENU-237`); their rectangles were not shown to overlap the column (`MENU-243`).
+
+**Confidence.** High for the order, the attach sequence and the layout arithmetic of `L21737` (whole routines).
+Medium for the screen position in pixels and for "above the bands": the entry's own size, the band heights, the
+bands' rectangles and whether a band is open at a given moment were not read.
+
+**Unknown.** Settle with the EN original at 640x480: open the chat entry with and without the inventory open and
+record its rectangle and whether message lines show through it.
+
+**Amends.** None. **Extends.** `MISSION-MSGLINE-056`, `MENU-087`, `AI-CURSOR-229`, `TOWN-354`.
+
+### MENU-242
+
+Population: windows `evidence/n2/listings/w-R0361.txt` (`R0361`..`L19599`, whole, 49 instructions),
+`evidence/n3/listings/w-L09412.txt`; `evidence/n2/callers.tsv` (19 rel32 sites of `R0361`). Older claims used:
+`DLG-DIM-013`, `DLG-STOP-012`, `SESS-IDLE-019`, `DLG-DRAW-015`, `DLG-MODAL-017`, `AI-CURSOR-221`, `MENU-INPUT-016`,
+`MENU-208`, `MENU-ESC-010`, `DLG-WIN-001`, `MENU-080`, `MENU-126`, `AI-CURSOR-177`, `MENU-STOP-015`. Found by a ledger
+search and not re-read here: `MENU-051`, `MENU-052` (F1 and the session word).
+
+- Order inside `R0361`: compare the panel with `campaign+0x3a8` (`L03405`); OR 0x8000 into `+0x3dc` when equal
+  (`L03406`), else OR 8 (`L03329`); store the word (`L03330`); append the panel to the root (`L07717`); the
+  panel's slots `+0x78` and `+0x80` (`L07718`, `L07719`); lock (`L21750`); remap level 3 over (0,0) to the
+  screen width and height (`L03337`..`L03338`, `DLG-DIM-013`); unlock (`L01481`); present the whole screen
+  (`R0364`, `L01482`; `R0364` as a whole-screen present is `AI-CURSOR-221`'s read); the panel's slot `+0x34`, its own paint and present (`L01483`); clear `campaign+0x41c`;
+  the cursor setter with `[L01211]` (`L19601`, `MENU-208`); with `[L00210]` set, `R0367` and `R0111`; return.
+  The darkening is therefore below the panel and above everything painted before it, the right column included.
+- Both Esc menus (`MENU-ESC-010`, `AI-CURSOR-221`) and the event-text dialogue panel (`DLG-WIN-001`) are shown this way.
+  The panel stored at `campaign+0x3a8` gets bit 15 and runs a nested message loop instead (`DLG-MODAL-017`).
+- Beneath it: with bit 3 set the idle handler runs no pacer arm and sends no 0x402 or 0x401 (`SESS-IDLE-019` branch
+  4, `DLG-STOP-012`), so the map frame routine and the column children are not reached by the idle repaint; the gates
+  they test also need the word 1 (`MENU-237`). `MENU-208` lists four `push 0x402` sites (`L20624`, `L20625`,
+  `L20626`, `L20627`) in routines not read, and other forms of 0x402 (register moves, posts) were not searched.
+  The root's slot `+0x34` subtree paint is a route to a repaint that bit 3 does not halt (the Drop Gold opener uses
+  it). Nothing else draws differently on the route read (`DLG-DRAW-015`). The darkened pixels stay in the back
+  surface until something repaints them.
+- Still running: the idle tail sends 0x462 to the root in every branch (`L21680`..`L21681`, `MENU-236`). The map
+  view's own switch sends 0x462 to its default arm (`AI-CURSOR-177`), and 0x462 lies outside the four column
+  children's switch ranges (0x402 plus at most 0x10, `MENU-237`'s listings). 0x462 is the caret step of the text edit class (`MENU-126`), so an edit inside a
+  panel can repaint on it; the panel classes' own 0x462 handling was not read. Under the `+0x3a8` panel the nested loop
+  bypasses the idle handler, so not even 0x462 is sent.
+
+- The Drop Gold modal is shown another way. Its opener `R1243`, read whole (`evidence/n6/listings/w-R1243.txt`,
+  88 instructions to `ret 0xc`; the whole routine is also `MENU-080`'s read): it runs only when `cmp word [eax+6],
+  0xffff` is equal (`L21751`, `jne L21752`) and the count at `[[edx+0x9b4]+0xc]` is above zero (`L21753`,
+  `jle L21754`); it then ORs 8 into `campaign+0x3dc` (`L21755`, stored at `L06457`), appends
+  `campaign+0x10c` to the root (`L21756`), stores the slot index at the modal's `+0x68`, calls the modal's slot
+  `+0x80` (`L21757`) and then the root's slot `+0x34` (`L21758`): the whole tree, map view, column and the modal
+  last, is painted and presented once (`MENU-239`). There is no lock, no remap and no whole-screen present in the
+  opener; the modal's slot `+0x80` (`L21757`) and its paint slot were not read.
+  Then the cursor setter with `[L01211]` (`L21759`), `R0367` when `[L00210]` is set, and `campaign+0x41c`
+  cleared. Bit 3 halts the pacer as for the other panels.
+
+**Confidence.** High for the order in `R0361` and in `R1243` (whole routines) and for the halt of the idle
+pacer arms (older High claims). Medium that nothing else repaints beneath a panel: four `push 0x402` sites of
+`MENU-208` are in routines not read, the root's slot `+0x34` is not halted, no panel class's 0x462 or pointer
+handling was read, and the Drop Gold modal's own slot `+0x80` and paint slot (not read) may darken the screen.
+
+**Unknown.** Settle with the EN original: record two frames one second apart under the Esc menu and under the Drop
+Gold modal and compare them with each other and with the frame before the panel opened.
+
+**Amends.** `DLG-STOP-012` ("bit 3 for every panel it is handed": the `+0x3a8` panel gets `0x8000`; already stated
+by `MENU-STOP-015` and `DLG-MODAL-017`). **Extends.** `DLG-DIM-013`, `AI-CURSOR-221`, `DLG-DRAW-015`, `MENU-080`,
+`MENU-208`, `MENU-STOP-015`.
+
+### MENU-243
+
+Population: the frame route of `MENU-236`, `MENU-237` and `MENU-238`, the lists of `MENU-239`, the panel show of
+`MENU-242`. Older claims used: `MENU-COMBAT-017`, `TOWN-086`, `MENU-ESC-010`, `DLG-PANEL-035`, `MENU-137`, `MENU-081`,
+`AI-CURSOR-219`, `SESS-COMPOSE-057`, `MENU-208`, `MENU-STOP-015`.
+
+- The interface panels are the right column (`MENU-COMBAT-017`): minimap (W-160,0)-(W,158) on top, then command
+  panel, character panel and filler; on the route read there is no panel bar along the top edge (Medium). On that
+  route the column's children are the last widgets the frame paints (`MENU-237`), and the root and column paint
+  nothing of their own (`MENU-239`).
+- Over the column, in order: a shown panel's whole-screen darkening, then that panel where it overlaps the column,
+  then the cursor (`MENU-242`, `AI-CURSOR-219`). At 640x480 the event-text panel, 488x232 at (76,124)
+  (`DLG-PANEL-035`), reaches x 564 and covers part of the command and character panels; the Esc menus end at x 440
+  (`MENU-ESC-010`, `AI-CURSOR-221`) and do not reach the column at x 480 (at 640x480 only).
+- Along the top edge of the map view, in paint order: message lines from (8,8), the F12 box at (map width - 120, 0)
+  (`MENU-081`), the tip popup at (10,20)-(370,188) (`MENU-137`), then the map view's present, the cursor last.
+- Negative scope: the paint calls on the route read (the frame routine's tail, the column children's 0x402 arms, the
+  panel show) and the entry lists. Not covered: the clip rectangle of the map view's child walk (`[ebp-0x30]`, not
+  read), the rectangles of the inventory grid, spellbook, chat entry and tip popup, the present call sites `L09624`
+  and `L09625` (`SESS-COMPOSE-057`), whose routines were not read, the four `push 0x402` sites of `MENU-208` in
+  routines not read, every other child appended to the root and every other caller of the root's slot `+0x34`.
+
+**Confidence.** Medium. The order on the route read and the column's place in it follow the claims above at their
+weakest link; the negative covers the route read, not a census of paint calls.
+
+**Unknown.** Settle with the EN original at 640x480 and 1024x768: open the inventory, the spellbook and a tip, then an
+event text; record whether any pixel of the column changes other than by the darkening, the panel and the cursor.
+
+**Amends.** None. **Extends.** `AI-CURSOR-220`, `MENU-208`, `MENU-STOP-015`.

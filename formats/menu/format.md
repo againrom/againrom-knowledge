@@ -579,3 +579,76 @@ is free or holds a lower priority. The popup close posts `0x408` again, so the
 three fields get the same values as at the show, and it leaves the popup's
 current spell slot; the popup's right-button slots set that slot to -1 (Medium: the message of the
 two slots comes from TOWN-211, partially retracted, through MENU-195). — MENU-209
+
+## Paint order of a mission frame
+
+A mission frame is one message `0x402` to the root `campaign+0xcc`. Each idle pass sends it once, by a direct
+call of the root's slot `+0x48`, when `campaign+0xbc` is nonzero: the normal pacer after its step loop and edge
+scroll, and the paused path. The idle tail then sends `0x462` to the root in every branch. Medium that these are the
+only senders: four `push 0x402` sites of an older census are in routines not read. — MENU-236
+
+The root offers `0x402` to its children in list order. The map view first offers it to its own children and runs
+its frame routine `R0379` only when they return 0 (`jne L01232`), so the right column receives it next and
+passes it to its four children in list order. The jump table of the map view's switch is an older claim's. Each
+widget paints into the back surface and presents its own rectangle; the cursor is composited at every present.
+— MENU-237
+
+| step | surface | builder | gate in the frame |
+|---|---|---|---|
+| 1 | map: terrain and the ten object phases | `R0379` (MENU-238) | — |
+| 2 | black edge fills | `R0718` from `R0379` (MENU-238) | locals `[ebp-0x64]`, `[ebp-0x38]`, width 800 (meaning not read) |
+| 3 | 16-px strip at the view's right edge (pieces 158, 80, 242 px high) | sprite slot `+0x38` from `R0379` (MENU-238) | always; the piece art depends on view and panel state |
+| 4 | damage numerals | `R0570` (MENU-238) | — |
+| 5 | message lines | `R1276` (MENU-238) | — |
+| 6 | F12 rate box | `R0379` (MENU-238) | `[L06275]` set |
+| 7 | the map view's children, in list order | each child's slot `+0x2c` through `R1991` (MENU-238) | `vt+0x20(this,0x20)` returns 0 |
+| 8 | map view present (dirty rectangle, then the F12 box) | `R0351` (MENU-238) | — |
+| 9 | minimap | `R0310` through slot `+0x34` (MENU-237) | the minimap's gate: `+0x3dc` = 1 (MENU-237) |
+| 10 | command panel | `R0316` through slot `+0x34` (MENU-237) | word 1 and `+0x6c` |
+| 11 | character panel | `R0389` through slot `+0x34` (MENU-237) | word 1 or 3 and `+0x60` |
+| 12 | filler, widget 8 (its hover lines: MENU-071) | `R0349` through slot `+0x34` (MENU-237) | word 1, fit test, `+0x5c` |
+
+Steps 9 to 12 each present their own rectangle. Medium: a map view child that returned nonzero for `0x402` would
+skip steps 1 to 8 and 9 to 12; those child slots were not read. — MENU-237, MENU-238
+
+The order of siblings is the order of their child list. The paint walk and the `0x402` walk go from the first child
+to the last and read no position or z field (High, as older claims read the walks); the paint walk is skipped when
+`vt+0x20(this,0x20)` is nonzero. If AddChild appends, a later-attached sibling paints over an earlier one (Medium:
+the array insert behind AddChild was not read). The root and the column paint nothing of their own. At entry the root
+holds the map view and the column; the map view later receives the inventory grid, the spellbook, the tip popup and
+the chat entry in the order they open, and the root receives every shown panel. A root subtree paint repaints
+everything in that order and presents once. Medium that no other routine inserts at a position. — MENU-239
+
+The mission tip popup is child `0x10` of the map view at (10,20)-(370,188) in the map view's coordinates, and a
+new tip deletes the older one. It is painted in step 7, after the message lines, in its list position among the
+inventory grid, the spellbook and the chat entry. Its paint slot is held by 31 dword locations; four are identified
+as a class slot (both Esc menus, the Drop Gold modal, the tip popup), and those three panels are root children that
+paint after the right column. The other 27 locations were not classified. The mission event text is the dialogue
+panel, shown like the Esc menus; whether its class uses the same paint slot was not read. A panel shown over a tip
+darkens it with the rest of the screen, and the idle repaint does not reach the tip while the panel stops the idle
+pacers. — MENU-240
+
+The message lines are step 5, inside the frame routine, so every child of the map view covers them. The chat entry
+is a child of the map view: opening it appends it, lays it out with its bottom edge at the owner's bottom minus the
+heights of the open inventory and spellbook (at the owner's bottom when neither is open), and repaints the whole tree
+once through the root's slot `+0x34`. Medium for its pixel position and for its place relative to the bands.
+— MENU-241
+
+Showing an Esc menu or the event-text panel ORs 8 into the session word, appends the panel to the root, darkens the
+whole screen once at level 3 (the right column included), presents it, then paints and presents the panel. With
+that bit set the idle handler runs no pacer arm and sends no `0x402` or `0x401`, so the idle repaint does not reach
+the map or the column; the darkened pixels stay. Medium: four `push 0x402` sites of an older census are in routines
+not read, and the root's slot `+0x34` repaint is not halted. The idle tail still sends `0x462` to the root; no panel
+class's handling of it was read. The Drop Gold modal sets the same bit by another route: its opener is appended to
+the root and repaints the whole tree once with the modal last, with no remap in the opener (Medium: the modal's own
+slot `+0x80` and paint slot were not read). The opener runs only when `cmp word [eax+6],0xffff` is equal and a count
+is above zero. — MENU-242
+
+The interface panels are the right column; on the route read there is no panel bar along the top edge, and the
+minimap is the column's top child. On that route the column's children are the last widgets a frame paints. Only a
+shown panel's darkening, the panel itself where it overlaps the column (the event-text panel does at 640x480, the Esc
+menus do not, at 640x480) and the cursor cover the column on the route read. Along the top of the map view the order
+is message lines, F12 box, tip popup, cursor. Medium for the negative: the population is the route read, not a
+census; the clip of the map view's child walk, the rectangles of the inventory, spellbook, chat entry and tip, two
+present sites, four unread `push 0x402` sites, other root children and other callers of the root's slot `+0x34` were
+not read. — MENU-243
