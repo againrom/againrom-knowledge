@@ -1313,3 +1313,21 @@ the English join texts (R2-ENGINE-4134; Medium that the second block serves a ma
 mark 64 through 0x88 when the PointEffect tick reaches it (R2-ENGINE-4135; Medium that slot +0x3c is attach); a plain
 death-item clone keeps its candidate's price (R2-ENGINE-4136); the 1024 pack limit counts list nodes (R2-ENGINE-4137;
 Medium for the EN getter).
+
+## Editor readings of script operations and map contents
+
+Checks 3, 6, 7, 15 and 16 measure the Chebyshev distance max(|dx|, |dy|) of two byte cells in EN and RU (255 for dead:
+state +0x54 = 16); RU checks 6, 7, 15 and 16 rest on masked pairs (Medium). Check 27 needs both fraction bytes at 0x80,
+read as a unit on the centre of the cell, and compares x and y on the low byte (Medium) (R2-ENGINE-4150, which amends
+R2-ENGINE-2562, R2-ENGINE-2175 and R2-ENGINE-2194). When a unit's byte +8 is 5 from the attack planner `L2.03461`
+(called by the order-3 stubs and other callers), its +0xc is the attack target and check 9 returns dword +8 of that
+target, a unit's map id (High in EN, Medium in RU; Medium for other writers of 5) (R2-ENGINE-4151, which amends
+R2-ENGINE-1315 and R2-ENGINE-1923). Check 14 is 1 when a ground sack lies on the cell (Medium) (R2-ENGINE-4152). Order
+0x11 approaches its target above the range byte, steps to the away cell below distance 2 and runs the idle planner
+between; order 0xc runs the idle planner (R2-ENGINE-4153, which amends R2-ENGINE-1923); the RU callees, the second
+argument as U, the idle planner's effect and the programme 4 and 5 effects are Medium. Action 38 walks the global actor
+collection's list: in an EN map load the units of each Player list whose byte +0x4c lacks bit 8; RU load and other
+appenders unread (Medium) (R2-ENGINE-4154, which amends R2-ENGINE-1747). Building word +0x42 (also written by the
+Outpost respawn), action 1's counters (no reader found in the forms searched, Medium), action 7's formation mode (EN
+values) and action 31's Outpost countdown are named in R2-ENGINE-4155; the unit record's name, speaker, gold and drop
+fields have no reader found (Medium), map talk by instant 2 and the EN one-map party are composed in R2-ENGINE-4156.
