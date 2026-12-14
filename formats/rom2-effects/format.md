@@ -1280,3 +1280,31 @@ and build callers pass 0 (R2-ENGINE-4063). With +9 = 0 the EN executor moves a c
 +0xb0, then runs the prepared dispatch (R2-ENGINE-4064). The EN pick-up ring search tests the centre cell with the
 record test alone (map flag 0x20, keyed record dword +0x10 nonzero) and the ring cells with the footprint test too
 (R2-ENGINE-4065, amending R2-ENGINE-3011 and R2-ENGINE-2508).
+
+## Fog gate, unfilled action slots, writer calls, skill lookup, join refusals, Curse attach, clone price and pack count (additions)
+
+Fog stamp: an object stamps on viewer P's client only if P's word for the owner Q has 0x08, which the server sets when
+M[Q][P] has 0x10 or M[P][Q] has 0x08; units also need +0x184 below 3 (R2-ENGINE-648). The walk's centre budget is
+(sx(+0x10a) sar 1) + 64, so a sight byte that wrapped to 0x80..0xfe stamps no centre cell, and 0xff stamps at most the
+centre block on level ground, only when the low byte is at least 130; ring cells of such a walk are positive only where
+the ground falls by at least 193 height units on an axis (byte 0x80..0xfe) or 66 (byte 0xff) (R2-ENGINE-4130; Medium
+that a wrapped byte reaches +0x10a and that +0x3f50 is 7 in play). This settles R2-ENGINE-3051's element indexing.
+
+Compiled action slots: a new record of the action array has operation word 0, so a Pointer whose slot no node filled
+runs the Bad instant arm when the array is fresh (Medium that the array is fresh); a reused array keeps the earlier
+record, and a failed node's parameter writes stay in the first unfilled slot (R2-ENGINE-4131; RU sizer masked-equal,
+RU record clears unread).
+
+Shop deals: the EN buy and sell arms test no result and call the character writer only when more than 15000 ms passed
+since owner +0xa74, which the Player constructor sets to 0 (Medium for the store census) (R2-ENGINE-4132; Medium that
+a writer pass reaches the disk). Skill lookup: if no other store reaches the dword past the table (Medium: no indexed
+store searched), experience at or above T(149) gives the value T(149) (R2-ENGINE-4133). The RU join's refusals 0xe and
+0xf send the English join texts of R2-ENGINE-1842 (37 and 35 characters), and RU repeats the test in a second block
+unless L2.17625 returns 4 (R2-ENGINE-4134; Medium that the second block serves a matched Player).
+
+Curse: the row-28 Effect (mark 64) goes to PointEffect, whose tick calls the payload's +0x3c only under the target
+tests of R2-ENGINE-4102, and that +0x3c is attach is Medium, so a 0x88 carries mark 64 when the tick reaches the
+Effect; the RU helpers behind marks 56, 60 and 64 have the EN shape (Medium: RU `ftol`, call targets and the sine and
+cosine constants unread) (R2-ENGINE-4135). Death items: a plain clone keeps its candidate's price and takes the
+[min, max] test (R2-ENGINE-4136). Pack transfers: the 1024 limit counts list nodes, one per item object (RU read; the EN
+getter is unread, Medium), and the giver's items stay in its old pack, which no field read holds (R2-ENGINE-4137).

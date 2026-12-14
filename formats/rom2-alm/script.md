@@ -1170,3 +1170,10 @@ R2-ENGINE-3112).
   is R2-ENGINE-781's byte compare (Medium). RU `L2.05721`, the pair of the EN `#summon` builder, keeps a Unit by name
   when its word `+0xe` is nonzero, else a Human; RU byte `+0x13c` has the EN value set 0 to 5; 30 E8 rel32 byte matches
   reach the RU fog word-buffer accessor (R2-ENGINE-3838).
+
+## Unfilled action slots (additions)
+
+The compiled action array's new records have operation word 0, so a Pointer whose slot no node filled (earlier nodes
+failed) runs operation 0, which takes the Bad instant arm, when the array is fresh (Medium that the array is fresh); a
+failed node's parameter writes stay in the first unfilled slot; an array reused at a size not below the
+node count keeps the record an earlier compile left (R2-ENGINE-4131; Medium that the array is fresh at mission start).

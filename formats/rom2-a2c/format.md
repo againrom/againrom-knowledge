@@ -374,3 +374,12 @@ painter compares no row (R2-ENGINE-3932). The EN builders `L2.16933`, `L2.16934`
 with the listed commands; child 0xa of view `L2.08707` is disabled while its +0x68 is 0, and which screens and buttons
 the owner's names denote is Unknown (R2-ENGINE-3934). These claims amend R2-ENGINE-246, R2-ENGINE-1304,
 R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845, R2-ENGINE-1852 and R2-ENGINE-2759.
+
+## Shop deal writer calls and the RU strength refusals (additions)
+
+The EN Shop buy and sell arms do not test the deal's result: they call the character writer only when more than
+15000 ms passed since owner +0xa74, refused deals included, and a new Player's +0xa74 is 0 (R2-ENGINE-4132; Medium
+for the store census and that a writer pass reaches the disk). The RU join sends the English join texts of
+R2-ENGINE-1842 for code 0xe (37 characters) and 0xf (35 characters); their log tails and the two RU a2server strings
+(23 and 21 characters) are English too. The RU join repeats the test in a second block unless L2.17625 returns 4
+(R2-ENGINE-4134; Medium that the second block serves a matched Player and for the server's codes).

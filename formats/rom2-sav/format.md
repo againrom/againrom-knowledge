@@ -2659,3 +2659,13 @@ shop's list and calls its virtual +4 with 1, without the undo (Medium); what tha
 
 The EN pick-up ring search tests the centre cell with the record test alone and each ring cell with the footprint test
 of R2-ENGINE-3011 as well (R2-ENGINE-4065).
+
+## Skill lookup past the table, Curse mark 64 and the pack count (additions)
+
+The skill lookup reads T(1..149) and then the dword past the table, which no store in the absolute-reference census
+writes and which lies in zero-filled `.data`: experience at or above T(149) gives the value T(149) (R2-ENGINE-4133;
+Medium: no indexed store searched). A Curse Effect (mark 64, flag 1) reaches attach through PointEffect when the tick
+reaches it, so the 0x88 message carries mark 64; the RU helpers of marks 56, 60 and 64 have the EN shape (R2-ENGINE-4135;
+Medium that slot +0x3c is attach and for the RU figures). The pack's 1024 limit counts list nodes, one per item object
+(RU read, EN getter Medium); at the limit the giver's items stay in its old pack, which no field read holds
+(R2-ENGINE-4137).

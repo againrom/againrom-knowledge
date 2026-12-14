@@ -475,3 +475,8 @@ In EN plane two, which the pick-up ring test reads, bit 0x40 marks a cell whose 
 
 The EN pick-up ring search tests the centre cell with the record test alone and each ring cell with the footprint test
 of R2-ENGINE-3011 as well (R2-ENGINE-4065).
+
+## Price of a plain death-item clone (additions)
+
+With bits 28 and 29 set, a clone that draws no enchantment (rand(100) at most 50) keeps the price +0x1c of its
+candidate, copied by the base copy, and still takes the [min, max] price test (R2-ENGINE-4136).

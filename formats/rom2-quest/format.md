@@ -1293,3 +1293,23 @@ and build callers pass 0 (R2-ENGINE-4063). With +9 = 0 the EN executor moves a c
 +0xb0, then runs the prepared dispatch (R2-ENGINE-4064). The EN pick-up ring search tests the centre cell with the
 record test alone (map flag 0x20, keyed record dword +0x10 nonzero) and the ring cells with the footprint test too
 (R2-ENGINE-4065, amending R2-ENGINE-3011 and R2-ENGINE-2508).
+
+## Objectives window title and row colours; fog gate, action slots, deals, skill lookup, refusals, Curse, clones and packs (additions)
+
+Objectives window: the title is the text at the base of [L2.04002+0xc] plus 0x44 (the base is unread), above the text
+area, which moves down 12; the briefing follows as text child 2, and the first row's y is the briefing's bottom + 16;
+the window is centred on the screen size (R2-ENGINE-4138; Unknown which text row the title is, since the base is set at
+run time). The
+three row styles take 16-entry ramps built at one routine: v&2 grey 17i (white at 15), v&4 red (255i/15, 64i/15,
+64i/15) and v&1 grey 14i (210 at 15) (R2-ENGINE-4139; Medium for the channel order and for the entry a glyph uses).
+
+Fog stamp gate and a wrapped sight byte: an object stamps only if bit 0x8 of the viewer word is set, and a wrapped byte
+0x80..0xfe stamps no centre cell (R2-ENGINE-4130; Medium that +0x3f50 is 7 in play); a Pointer's unfilled slot is a
+record with operation word 0, which takes the Bad instant arm when the array is fresh (R2-ENGINE-4131; Medium that the
+array is fresh); Shop deals call the character writer only past 15000 ms since owner +0xa74, which starts at 0
+(R2-ENGINE-4132; Medium for the store census); if no other store reaches the dword past the table, experience at or
+above T(149) gives the value T(149) (R2-ENGINE-4133; Medium: no indexed store searched); RU refusals 0xe and 0xf send
+the English join texts (R2-ENGINE-4134; Medium that the second block serves a matched Player); a Curse Effect sends
+mark 64 through 0x88 when the PointEffect tick reaches it (R2-ENGINE-4135; Medium that slot +0x3c is attach); a plain
+death-item clone keeps its candidate's price (R2-ENGINE-4136); the 1024 pack limit counts list nodes (R2-ENGINE-4137;
+Medium for the EN getter).
