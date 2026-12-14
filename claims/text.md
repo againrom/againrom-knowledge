@@ -2788,3 +2788,61 @@ Instrument: Capstone linear decode of the EN image, passes N21, N23 and N24; str
 **Unknown.** Which string sets the selector and whether the EN install gives 1. A run of the original with a Russian and a US layout, typing one Cyrillic letter in a text field, settles the layout dependence.
 
 **Amends.** None. It extends `TEXT-IN-005` and `TEXT-LOWER-006`, which left the callers' use open; both are cited in the body.
+## Wrapper width and the string measure (EXP-0702)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-179 | The wrapper `R0727` fits every line, a paragraph's first included, against one width W = rect right minus left and reads no indent; the paint adds the 10 or 14 px indent (`DLG-LINE-038`, `TEXT-139`). | High | ● active | [EXP-0702](../experiments/EXP-0702-rom1-misc-1/) |
+| TEXT-180 | The measure `R0766` sums, per byte, the `.dat` advance plus the font spacing, the last glyph included, and adds half the sprite's slot `+0x24` value per space; digits and commas give the advance sum plus 2 per byte. | High | ● active | [EXP-0702](../experiments/EXP-0702-rom1-misc-1/) |
+
+### TEXT-179
+
+Population: window `evidence/n1/listings/w-R0727-0.txt` (191 instructions, entry to `ret 8` at `L21636`).
+Older claims used: `DIALOGUE-060`, `TEXT-139`, `DLG-LINE-038`, `TEXT-API-007`, `DLG-WRAP-009`. `R0726` and the
+splitter `R0792` were not read in this experiment; the rectangle handed to `R0727` is `DLG-LINE-038`'s read
+(full width) and `DIALOGUE-060`'s controls.
+
+- `L21637`..`L21638`: the rectangle argument in `eax`, `ebp = [eax + 8] - [eax]`. The window writes `ebp` only
+  there (`L21639`, `L21638`) and restores it at `L21640`.
+- Every fitting test compares the measure `R0766`'s result with `ebp`: `L21641` (`jl L21642`), `L21643`
+  (`jl L21644`), `L21645` (`jge L21646`), `L21647` (`jge L21648`), `L21649` (`jle L21650`). The
+  strict-fitting result of these tests is `DIALOGUE-060`'s.
+- No operand of the window has displacement `0x80`, the indent dword's offset in the font's `.dat` table
+  (`TEXT-139`); the font object reaches the window only as the measure's `ecx`.
+- So a paragraph's first line is fitted to the same W as every other line. The paint adds the indent p (10 for
+  font 1, 14 for font 4) to x and justifies over W - p (`DLG-LINE-038`, `TEXT-139`).
+
+**Confidence.** High: the complete body is read; the width register has two writes, both at entry.
+
+**Amends.** None. **Extends.** `DIALOGUE-060`, `TEXT-139`.
+
+### TEXT-180
+
+Population: windows `evidence/n1/listings/w-R0766-0.txt` (72 instructions, entry to `ret 4`) and
+`evidence/n2/listings/w-R0793-0.txt` (16 instructions, whole). Older claims used: `SPR16A-FONT-018`,
+`TEXT-API-007`, `TEXT-TILDE2-017`, `TEXT-079`.
+
+- Length by `repne scasb` (`L21651`..`L21652`); the loop runs byte index 0 to length - 1 (`L21653`..`L21654`,
+  `jl`). The result starts at 0 in `ebp` and is returned in `eax` (`L21655`).
+- A byte other than `~` (`cmp al, 0x7e`, `je` at `L07939`, `L21656`): `g` = converter result minus 0x20 as a
+  byte; the sum gains `[[font+8] + 4*g] + [font+0xc]` (`L21657`..`L21658`). When `g` is 0 (the space, `test al,
+  al`, `jne` at `L21659`, `L21660`) it also gains slot `+0x24`(0) of `[font+4]` shifted right by 1 (`sar`,
+  `L21661`..`L21662`).
+- `~~` adds one `~` glyph the same way and skips both bytes (`L11094`..`L21663`); a lone `~` adds nothing.
+- Converter `R0793`: unless `[L06203]` is 1 the byte is returned unchanged; with 1, only 0x80..0xaf (+0x30)
+  and 0xe0..0xef (+0x10) change (`L11045`..`L21664`, `jb`/`ja` pairs). Bytes 0x2c and 0x30..0x39 are returned
+  unchanged on both selectors.
+- The spacing `+0xc` is 2 for each of the four constructed fonts (`TEXT-API-007`, `SPR16A-FONT-018`). For a string
+  of n digits and commas the measure returns the sum of their `.dat` advances (entries 0x0c and 0x10..0x19) plus 2n.
+- Against a plain per-glyph advance sum it adds the spacing after every glyph, the last included, and per space
+  half of slot `+0x24`, which `SPR16A-FONT-018` reads as the frame height; tildes follow the rule above. These are
+  the draw's pen steps (`SPR16A-FONT-018`, `TEXT-079`). The index `g = 32` (byte `0x40`) is the dword `TEXT-139` reads
+  as the indent, `[[font+8]+0x80]`, so the measure adds that dword for `@`.
+- The advances (`evidence/derived/g1-fontadv.tsv`, both roots' `graphics.res`, EN equal to RU), as comma; digits
+  0..9: font 1: 2; 6 6 7 6 8 6 6 6 6 6. Font 2: 1; 4 2 4 4 4 4 4 4 4 4. Font 3: 0; 3 2 3 3 3 3 3 3 3 3. Font 4: 2;
+  7 5 7 7 7 7 7 7 7 7. So each byte measures its advance plus 2: in font 1 a comma 4, a digit 8 (2 gives 9, 4 gives
+  10), and "1,000" 36.
+
+**Confidence.** High for the sum (complete bodies) and for the advance values (a data read of both roots).
+
+**Amends.** None. **Extends.** `SPR16A-FONT-018` (the measure follows the draw's advance rule).

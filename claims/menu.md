@@ -3031,3 +3031,72 @@ label names each state is not read here.
 `Player+0x58`, the mage's `actor+0xa0`, mana, `ord+8` and `ord+0x28` across two group passes.
 
 **Amends.** None. **Extends.** `MENU-057`, `SAV-726`, `AI-1113`, `AI-789`, `AI-969`.
+## World-map keys and the world-map paint gate (EXP-0702)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-233 | The campaign key-down arm forwards Return, Up and Down to the root alike; at the world map each runs the progress helper: idle changes nothing, a reveal or Cross animation jumps past its end; no wheel route found. | High / Medium | ● active | [EXP-0702](../experiments/EXP-0702-rom1-misc-1/) |
+| MENU-234 | World-map slot `R1949` calls slot `+0x34` (`TOWN-121`: it gates and calls the own paint) on message 0x402 only when unsigned `timeGetTime()` minus a static stamp is at least 100 ms, and restamps after the paint returns. | High | ● active | [EXP-0702](../experiments/EXP-0702-rom1-misc-1/) |
+
+### MENU-233
+
+Population: `rom.exe` (SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`), window
+`evidence/n1/listings/w-R0231-0.txt` and the composed switch `evidence/n2/switches.tsv`; count
+`evidence/derived/d1-counts.tsv`. Older claims used: `TOWN-485`, `TOWN-486`, `TOWN-487`, `TOWN-121`, `MENU-078`.
+
+- Campaign key-down `R0231`: `lea ecx, [eax - 8]`, `cmp ecx, 0xb8`, `ja L06273` (`L21601`..`L21602`), then
+  the selector byte `[ecx + L00671]` and `jmp dword ptr [edx*4 + L00672]` (`L21603`, `L06270`). Selector 5
+  (Return, 0x0d) takes case 1; selectors 0x1e (Up, 0x26) and 0x20 (Down, 0x28) take case 6, as do Left and Right.
+  Both cases target `L03620`, which pushes 0, the key code and `0x100` and calls slot `+0x48` of
+  `[campaign+0xcc]` (`L03620`..`L06274`). 30 of the 185 selectors reach `L03620`: Return, the four arrows and 25
+  other key values (`evidence/n2/switches.tsv`); the arm forwards each of them.
+- Root to world map: `TOWN-487` (High for the dispatch predicates, Medium for the composed route): focus first, then
+  the ordered children, then the own slot; the world-map message slot `R1949` passes key messages through
+  `R0716` to the dispatcher `R0390` (`MENU-234`'s window shows the pass-through for every code).
+- World map: key-down slot `+0x6c` and character slot `+0x74` call `R1948` and return 1 without reading the key
+  (`TOWN-485`). `R1948` stores nothing at progress `+0x120` = 0; otherwise `+0x120` = route count `+0xdc` + 1 and
+  `+0x128` = Cross frame count + 1 (`TOWN-486`). Its rel32 call sites are `L12203`, `L12202` and `L21604`
+  (`evidence/n1/callers.tsv`).
+- Per state, for Return, Up and Down alike: idle (progress 0) changes nothing; during the route reveal and during
+  the Cross animation (progress nonzero) both counters move past their ends, and the next paint completes the travel:
+  destination to current, route cleared, message `0x467` posted (`TOWN-121`). The key value selects nothing on the
+  world map.
+- Wheel: `MENU-078`'s plain four-byte search of the image for `0x20a` finds seven hits, none a game handler (two are
+  library `SendMessageA` pushes at `L00212` and `L00213` whose callers were not traced); no `0x20a` arm in the
+  frame procedure `R0701`; `R0390` routes only `0x100`..`0x102`, `0x200`..`0x206` and `0x400`; no world-map wheel effect
+  was found.
+
+**Confidence.** High for the switch rows, the arm and its forwarded arguments (listing and composed table) and for
+the helper (`TOWN-485`, `TOWN-486`). Medium for the composed route from the root to the world-map slot: native focus
+and the world map's child population are not observed (`TOWN-487`). Medium for the wheel clause (`MENU-078`: two
+library send sites untraced).
+
+**Unknown.** Settle with the original: open the world map; idle, during a route reveal and during the Cross
+animation press Return, then Up, then Down, then turn the wheel; record `+0x120`, `+0x128`, campaign `+0x660` and
+whether the travel completes at the next paint.
+
+**Amends.** None. **Extends.** `TOWN-487` (Up and Down take the Return arm's target), `TOWN-485`.
+
+### MENU-234
+
+Population: window `evidence/n1/listings/w-R1949-0.txt` (38 instructions, entry to `ret 0xc`) and the import name
+`evidence/n1/iat.tsv`. Older claims used: `TOWN-121`, `TOWN-487`.
+
+- First call: with bit 0 of byte `[L21605]` clear (`test al, cl`, `jne L21606` at `L21607`, `L21608`) it
+  sets the bit and stores `timeGetTime() - 0x64` at `[L21609]` (`L21610`..`L21611`), so the first 0x402 passes.
+- Message 0x402 (`cmp ebx, 0x402`, `jne L21612` at `L21613`, `L21614`): `timeGetTime() - [L21609]`,
+  `cmp eax, 0x64`, `jb L21612` (`L21615`..`L21616`). A difference below 100 (unsigned) skips; otherwise it calls
+  slot `+0x34` of the object (`L21617`; `TOWN-121`: it gates and calls the own paint) and then stores a fresh `timeGetTime()` at `[L21609]` (`L21618`,
+  `L21619`).
+- Every message, 0x402 included, then goes to `R0716` with the code and both arguments (`L21612`..`L21620`).
+- The clock is `WINMM.dll` `timeGetTime` (import slot `L00849`): milliseconds of system time, not a game tick.
+  The interval runs from the end of the previous paint call, the unsigned compare passes a wrapped difference, and
+  the stamp is one static shared by every object of this slot.
+
+**Confidence.** High: the whole routine is read and the import is named from the import directory. `TOWN-121`'s
+"more than 99 ms" is the same integer set as "at least 100 ms".
+
+**Unknown.** Who posts 0x402 and how often; the timer resolution of `timeGetTime` on a given system. Settle with the
+original under a message trace: record each 0x402 arrival and each slot `+0x34` call with its `timeGetTime()`.
+
+**Amends.** None. **Extends.** `TOWN-121` (the clock, the restamp point and the compare).

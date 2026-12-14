@@ -3399,7 +3399,7 @@ This experiment reads them the same way and adds the population: `R0346` has 85 
 | AI-CURSOR-226 | `R0219` contains two mask-to-cursor cascades, not one, and an ordinary hover runs the second: over a hostile unit with no modifier key held it selects `attack`. | High | ● active | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
 | AI-CURSOR-227 | Two clauses of `AI-CURSOR-052` are refuted. The hostility bit `0x4` is tested alone at two addresses, and at one of them it selects `attack` with no modifier key held; and the Alt latch does not force `move` "regardless". | High | ● active | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
 | AI-CURSOR-228 | The selection local (frame offset -0x28) of `R0219` has 48 writers, and on entry to the modifier cascade at `L00633` it holds `cast` or `move`, never the zero it was initialised to. | High | ● active | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
-| AI-CURSOR-229 | `R0219`'s first cascade has four gates, a `cast` default and three replacements, two of them driven by three parallel 24-entry boolean tables. Its own default and one of its gates read as a cast-target test, at Medium. | High / Medium / Unknown | ● active | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
+| AI-CURSOR-229 | `R0219`'s first cascade has four gates, a `cast` default and three replacements, two of them driven by three parallel 24-entry boolean tables. Its own default and one of its gates read as a cast-target test, at Medium. | High / Medium / Unknown | ● active (amended) | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
 | AI-CURSOR-230 | Five replacements run after the ordinary cascade of `R0219` in a fixed order and four of the five after the first cascade, and the last two are this routine's own use of the held-item cursor that `AI-CURSOR-192` left unread. | High | ● active | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
 | AI-CURSOR-231 | The hover hit test's capability mask has exactly seven bits. Bit `0x400` is set when the four corners of the hovered cell do not OR to `0xc000` and bit `0x40` when they do and the cell carries a drawable on the `CMapView+0x98` plane.… | High / Medium / Unknown | ● active | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
 | AI-CURSOR-232 | The mission view of the `AI-CURSOR` and `AI-PANEL` rows and the `CMapView` of the `TERR` rows are one object. `AI-CURSOR-208`'s unidentified widget rectangle is read from the map's own grid fields. | High / Medium | ● active | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
@@ -3443,6 +3443,10 @@ Past the four gates of `AI-CURSOR-226`, `L01556` writes `cast` (slot 7, `L01553`
 The three tables are 24 dwords each, adjacent at `L00200`, `L01567` and `L00201`, and all 72 values are 0 or 1 (`evidence/imports-and-tables.txt`). The index recomputation at `L01569`-`L01570` selects between `+0x74` and `+0x60` a second time although `L01571` has already established `+0x74` negative, so the index at `L01568` is always `+0x60`
 
 **Confidence.** High for the gates, the branch structure, `R0094`'s body and the tables' shape and contents: all are instructions in the committed listing or the dword values read out of the image, and the alternative that some gate is off the path is excluded by the extracted predecessor set. **Medium** for reading the branch as a cast-target test. That rests on two facts and not on any decoded target predicate: the branch's own default is the `cast` slot, and one of its gates is `view+0x144 & 0x200`, which `AI-PANEL-061` and `AI-PANEL-053`'s retraction entry name as the bit that enables the cast mode. **Unknown** for what `[sess+0xec]` is and what the three tables hold: `go run ./tools/claim -k` returns no row for `L00200`, `L01567`, `L00201`, `campaign+0xec` or `sess+0xec` (`evidence/corpus-searches.txt`), `R0317` is read by `TOWN-354` at High -- it returns `R0375(sess+0xf0,3) != 0` when `sess+0x3dc & 2` and `R0375(v,3) != 0` otherwise, so gate 1 is the presence of a child with id 3, through the same accessor and the same index `AI-CURSOR-230` finds in the tail. `go run ./tools/claim -k "R0317"` returns seven rows, and this experiment ran that search (`evidence/corpus-searches.txt`) without reading its output
+
+**Amended.** `AI-1306` closes the Unknown "what the three tables hold" for `L00200`: it states each of the 24
+entries per book cell and spell, and what an entry selects for the cursor and the cast order. The tables at
+`L01567` and `L00201` stay as stated here.
 
 ### AI-CURSOR-230
 
@@ -14140,3 +14144,107 @@ cadence `AI-1092`'s Medium.
 `actor+0x50`, `ord+0x08`, `ord+0x0c` and the counter per tick from the completion to the first strike.
 
 **Amends.** None. **Extends.** `AI-645`, `AI-1293`.
+## The 24-entry table at L00200 (EXP-0702)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1306 | Entry i of `L00200` (book cell i, spell `L00199[i]`) is 1 for cells 0, 3-10, 12, 16, 19, 21, 23, else 0; 1 lets the cast cursor become move when the hover is no CUnit or CAirUnit, and makes a cast click an actor order or none. | High / Medium | ● active | [EXP-0702](../experiments/EXP-0702-rom1-misc-1/) |
+
+### AI-1306
+
+Population: the 24 values listed from both roots' `rom.exe` by EXP-0218 (`AI-CURSOR-229`'s
+`evidence/imports-and-tables.txt`); the image-wide census `evidence/n1/callers.tsv` and `evidence/n1/dwordrefs.tsv`
+(counts `evidence/derived/d1-counts.tsv`). Older claims used: `AI-CURSOR-229`, `AI-CURSOR-226`, `AI-1283`,
+`AI-SPELLGUARD-289`, `AI-SPELLIDENT-286`, `AI-1282`, `MAGIC-REACH-181`, `UNIT-HOVER-020`, `AI-CURSOR-231`,
+`MENU-CAST-153`, `MAGIC-TELEPORT-364`, `AI-CURSOR-230`.
+
+- The entries, as cell: spell id and value (spell ids as `AI-SPELLIDENT-286` maps cell i through
+  `L00199[i]`; names in the format page's table): 0: 1 = 1, 1: 2 = 0, 2: 3 = 0, 3: 4 = 1, 4: 5 = 1, 5: 23 = 1,
+  6: 24 = 1, 7: 16 = 1, 8: 15 = 1, 9: 14 = 1, 10: 13 = 1, 11: 12 = 0, 12: 6 = 1, 13: 7 = 0, 14: 8 = 0, 15: 9 = 0,
+  16: 10 = 1, 17: 25 = 0, 18: 26 = 0, 19: 22 = 1, 20: 21 = 0, 21: 20 = 1, 22: 19 = 0, 23: 18 = 1. Fourteen entries
+  are 1 (`AI-SPELLGUARD-289`'s count).
+- The reader. `R0094` returns `[L00201 + 4*[this+0x74]]` when `+0x74` is nonnegative, else
+  `[L00200 + 4*[this+0x60]]` (`AI-CURSOR-229`), `this` being the book controller at `campaign+0xec` and `+0x60`
+  the current cell (`AI-1282`). The value `L00200` occurs once in the image as four bytes, at `L21587` inside
+  that body; `R0094` occurs nowhere as four bytes and has four rel32 call sites: `L21588` and `L21589` in the
+  hover cascade `R0219`, `L21590` and `L21591` in the map click `R0211` (raw scan of every section and
+  linear `.text` sweep, `evidence/n1/`).
+- The cursor (`AI-CURSOR-229`): with no item (`+0x74` negative) an entry of 1 replaces the `cast` cursor with
+  `move` at `L01560` when the hovered object is neither a `CUnit` (bit 0x1) nor a `CAirUnit` (bit 0x2) by exact
+  class name (`UNIT-HOVER-020`), and again at `L01564`..`L01565` when the hovered object is not hostile (bit
+  0x4, `UNIT-HOVER-020`) and the local is still `cast` and `[L01567 + 4*[+0x60]]` is nonzero. An entry of 0
+  leaves `cast` at both sites. Other replacements still apply: `L01561` on `mask & 0x400` and the five of
+  `AI-CURSOR-230` (`MENU-CAST-153`).
+- The cast order (`AI-1283`, `AI-SPELLGUARD-289`): with an entry of 1, a hit object that passes
+  `IsKindOf(view+0x98c, L00620)` with the hit word `view+0x990` nonzero gets the actor builder `R0091(hit,
+  i+1)`; no hit emits no order; any other hit gets the point builder `R0090`. With an entry of 0 every click gets
+  the point builder at `view+0x994`, `view+0x998` (`MAGIC-REACH-181`: Fire Ball, cell 1). These are the click arm's
+  branches for a click under the cast cursor (`AI-1283`); a cursor turned to `move` sends the click to the move arm
+  (`MENU-CAST-153`), and the mode that reaches the cast cursor with an entry of 1 is `AI-1283`'s Medium link.
+
+**Confidence.** High for the values (two-root listing), the reader's body, the census rows and the two branch
+sites (older High reads). Medium for "the only reader of the table": an address built by arithmetic from another
+base would not appear as four bytes, and the census does not cover it. The class-name meaning of mask bits 0x1 and
+0x2 and the hostility meaning of 0x4 are the older reads of `UNIT-HOVER-020` (ledger grade Medium, partially
+retracted) and `AI-CURSOR-231`; this experiment did not re-read them.
+
+**Unknown.** Which class `L00620` names. Settle with the
+original: select each of the 24 book cells, hover a hostile unit, an own unit and bare ground, click each, and
+record the cursor slot and the order opcode sent.
+
+**Amends.** `AI-CURSOR-229`: its Unknown "what the three tables hold" is closed for `L00200`.
+**Builds on.** `UNIT-HOVER-020`, `AI-CURSOR-231`, `MENU-CAST-153`, `MAGIC-TELEPORT-364`, `AI-CURSOR-230`.
+## The view-side player row and its writer (EXP-0702)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1307 | The message-0x96 arm of `R0509` writes `[view+0x9b4]+0x34` per announced player: 1 if bit 24 is set, else 0 (none for the `[view+0x9b4]` record); 0xa at the first record. No other writer found (Medium). | High / Medium | ● active | [EXP-0702](../experiments/EXP-0702-rom1-misc-1/) |
+
+### AI-1307
+
+Population: windows `evidence/n3/listings/w-R0509-0.txt` (the dispatcher's switch) and
+`evidence/n5/listings/w-L07224-0.txt` (145 instructions from the case target to `L00189`); the composed switch
+`evidence/n4/switches.tsv`; rel32 sites of `R2081` `evidence/n3/callers.tsv` and their entry candidates
+`evidence/n4/entries.tsv`. Older claims used: `UNIT-VISBIT-044`, `UNIT-VPLAYER-021`, `SESS-DIPLO-025`,
+`SESS-PLAYER-035`, `PAL-SHADE-013`.
+
+- The switch: `sub ecx, 3`, `cmp 0xbb`, `ja`, byte table `L02523`, `jmp [edx*4 + L02524]` (`L02521`..`L10600`).
+  Selector 147, message `0x96`, targets `L07224`; no case target lies between it and the row writes.
+- The arm reads the message dword `+0xa`: index = low 16 bits (`L07226`). An existing record
+  `[[view+0x9a4] + 4*index]` is reused when index is below `[view+0x9a8]` and the slot is nonzero; else a new
+  `0x48`-byte record is built by `R0510(index, bits 16..23)` (`L21592`..`L21593`).
+- Bit 24 (`and ecx, 0x1000000`, `je` at `L09570`, `L21594`) sets or clears record `+0x30` bit 0
+  (`L09571`, `L09572`).
+- When `[view+0x9a8]` is 1 (`cmp`, `jne L21595` at `L00187`, `L21596`): `view+0x9b4` = the record
+  (`L00188`), then `SetAtGrow(0, 0)` and `SetAtGrow(record+4, 0xa)` on `[view+0x9b4]+0x34` (`L12741`, `L12676`).
+  Otherwise, when record `+0x30` bit 0 is set: one write of 1 at index record `+0x04` (`L21597` `je`,
+  `L12677`). When it is clear and the record is not the record at `[view+0x9b4]` (`cmp` at `L21598`, `je L00189`
+  at `L21599`): one write of 0 (`L12678`). When it is clear and the record is that record: no write. The 1 write
+  has no such guard, so an announcement of that record with bit 24 set writes 1 over the `0xa`.
+- So the row changes only when a 0x96 announcement arrives, and only at the announced player's index; it holds 1
+  for an announcement with bit 24. The arm reads only the message dword `+0xa`; it does not read the session matrix
+  (`SESS-DIPLO-025` carries that row as message `0xb9`); the sender's source of bit 24 is `SESS-PLAYER-035`'s read.
+- Census: `R2081` has 19 rel32 sites; the four above are in this arm, the other 15 have entry candidates
+  `R1821`, `R0645`, `R1653`, `R1529`, `R1947`, `R1493`, `R0084` (3), `R1939`, `R1797`,
+  `L17033`, `R1655` (3); their receivers were not read.
+
+**Confidence.** High for the arm's reads, branches and writes (complete path from the case target). Medium for
+"no other writer": the 15 other `SetAtGrow` sites' receivers, `SetAt`, `operator[]`, a direct store into the
+array's data and a serialized restore are not covered. Medium for what `[view+0x9a8]` equal to 1 selects (the
+record-array count read beside it; the arm's append is past the window). The "no periodic or diplomacy-change
+writer" negative is Medium over the four sites read, the 0x96 builders of `SESS-PLAYER-035` (itself Medium on a
+`disp:9` sweep) and no census of the 15 other receivers; no census of branches into `L21600`..`L00189` other than
+the case target was made.
+
+**Unknown.** Whether another route writes the row: the receivers of the 15 other `SetAtGrow` sites, `SetAt`,
+`operator[]`, a direct store into the array and a serialized restore were not read. `SESS-PLAYER-035` (High /
+Medium) reads bit 24 as the sender's flag `Player+0x28 != 0` and finds two instructions that write message 0x96 (the
+join handler and the catch-up sender); this experiment did not re-read them (`PAL-SHADE-013` carries the sender
+and bit 24 as well). Settle with the original: change a diplomacy relation in a two-player session, trace each
+client message and dump the local `[view+0x9b4]+0x34` row before and after.
+
+**Amends.** `UNIT-VISBIT-044` and `UNIT-VPLAYER-021`: both state that `L12678` writes 0 at any other record's
+index; it writes 0 at every other record's index except the record held at `[view+0x9b4]`. The `callto:R2081` census
+(19 hits, 12 owners, four in `R0509`) is `UNIT-VISBIT-044`'s and is repeated here as rel32 sites
+(`evidence/n3/callers.tsv`). **Extends.** `UNIT-VISBIT-044` (the arm's case and the bit source of value 1),
+`SESS-PLAYER-035`.

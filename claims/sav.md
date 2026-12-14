@@ -19726,3 +19726,38 @@ put the purse into a Sack on the dropper's own cell; Water cells read dynamic bi
 
 **Amends.** None. **Extends.** `ITEM-311` (the four counted callers: three read here), `ITEM-295`,
 `SAV-SACKCALLER-593`, `SAV-CELLLOAD-110`.
+## Stores of displacement 0x118 (EXP-0702)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1669 | A linear `.text` sweep finds 26 store instructions with displacement 0x118: five `esp` locals in `R0262` and 21 field stores; inside `L07481..L21621` only the five mission-record writers `DLG-MISSION-026` lists. | High / Medium | ● active | [EXP-0702](../experiments/EXP-0702-rom1-misc-1/) |
+
+### SAV-1669
+
+Population: `evidence/n1/dispstores.tsv` (capstone linear sweep of `.text`, every store mnemonic of the probe's
+list whose destination displacement is 0x118, zone `L08454..L21379`, no hit outside it) and the entry candidates
+`evidence/n2/entries.tsv` (nearest rel32 call target at or below each site); counts `evidence/derived/d1-counts.tsv`.
+Older claims used: `DLG-MISSION-026`, `SAV-1330`, `TOWN-121`.
+
+- 26 stores. Five are `esp`-based (`L21622`, `L21623`, `L21624`, `L21625`, `L21626`, entry candidate
+  `R0262`): stack locals, not an object field.
+- The 21 others by entry candidate: `R1876` (`L21627`), `R1473` (`L21628`), `R1652` (`L21629`),
+  `L13702` (`L13703`), `R1946` (`L13704`, `L13705`), `R0709` (`L21630`), `R0677` (`L03559`),
+  `R0757` (`L03558`), `R0756` (`L03557`), `R0755` (`L03555`, `L03556`), `R1942` (`L12155`),
+  `R1909` (`L12212`), `R1907` (`L21631`), `R0967` (`L08036`), `R1540` (`L08039`); the four stores
+  `L21632`, `L21633`, `L21634`, `L21635` lie more than 0x3000 bytes past their candidate `R0893` and are
+  left unattributed.
+- In `L07481..L21621` the sweep finds exactly the five stores `DLG-MISSION-026` names as writers of the mission
+  record's `+0x118` (campaign `+0x660`): `L03559`, `L03558`, `L03557`, `L03555`, `L03556`.
+
+**Confidence.** High for the 26 rows (exact displacement match over the decoded sweep). Medium for the owner of each
+row (an entry candidate is not a routine boundary) and for completeness: the base register's object is not resolved,
+a block copy or a computed address carries no displacement, the store list excludes x87 and SSE stores, and an
+undecoded byte run can hide an instruction (`docs/INSTRUMENT.md` rules 4 and 9).
+
+**Unknown.** Which object each of the 16 non-mission field stores writes, and the writers of an entry's `+0x48`:
+the subject "entry" was not identified in this read. A `disp:0x48` census restricted to the entry class's methods
+settles the second.
+
+**Amends.** None. **Extends.** `DLG-MISSION-026` (the sweep adds no sixth displacement-0x118 writer in the mission
+record's cluster).

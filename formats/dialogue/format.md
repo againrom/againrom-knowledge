@@ -682,3 +682,14 @@ line routine with font 4: first-line indent 14 px instead of 10, one font draw
 per word of a justified line and one per other line, with no shadow pass (Medium:
 the draw slot +0x14 body and L19654's arithmetic were not read separately).
 — TEXT-139, DLG-LINE-038
+
+The wrapper fits every line, a paragraph's first included, to the full
+rectangle width; the first-line indent (10 px for font 1, 14 px for font 4) is
+added only when the line is drawn (DLG-LINE-038, TEXT-139), and justification
+then spans the width minus the indent. — TEXT-179
+
+The measure sums, per byte, the font's `.dat` advance plus the spacing 2, the
+last glyph included, and adds half the glyph sprite's height per space; a lone
+`~` adds nothing and `~~` one glyph. Digits and commas therefore measure their
+advance sum plus 2 per byte: in font 1 a comma measures 4 and a digit 8 (the
+digit 2 measures 9 and 4 measures 10), so "1,000" measures 36. — TEXT-180

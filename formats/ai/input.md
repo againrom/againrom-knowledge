@@ -349,6 +349,44 @@ not spell 6. Lookup uses actor+140 and returns the sparse ID-indexed element;
 its pointer is parked at actor+44. Malformed indices and stale actor spell
 pointers remain outside this valid-cell contract. — AI-SPELLIDENT-286
 
+With no item selected, `R0094` reads the target-type table `L00200` by
+the current cell. An entry of 1 turns the `cast` cursor to `move` when the
+hovered object is not a `CUnit` or `CAirUnit`, and makes a click under the cast
+cursor an actor order on a matching unit hit, no order without a hit, and a
+point order on any other hit. An entry of 0 leaves `cast` at those two sites
+(the mask-`0x400` and later replacements still apply) and the click arm builds
+the point order for a nonnegative selection. The census finds
+no other four-byte occurrence of the table address (Medium as "only reader").
+
+| cell | spell id | spell | entry | claim |
+|---|---|---|---|---|
+| 0 | 1 | Fire Arrow | 1 | AI-1306 |
+| 1 | 2 | Fire Ball | 0 | AI-1306 |
+| 2 | 3 | Wall of Fire | 0 | AI-1306 |
+| 3 | 4 | Fire Sacrifice | 1 | AI-1306 |
+| 4 | 5 | Protection from Fire | 1 | AI-1306 |
+| 5 | 23 | Bless | 1 | AI-1306 |
+| 6 | 24 | Haste | 1 | AI-1306 |
+| 7 | 16 | Protection from Air | 1 | AI-1306 |
+| 8 | 15 | Invisibility | 1 | AI-1306 |
+| 9 | 14 | Prismatic Spray | 1 | AI-1306 |
+| 10 | 13 | Lightning | 1 | AI-1306 |
+| 11 | 12 | Light | 0 | AI-1306 |
+| 12 | 6 | Heal | 1 | AI-1306 |
+| 13 | 7 | Freezing Cloud | 0 | AI-1306 |
+| 14 | 8 | Poison Cloud | 0 | AI-1306 |
+| 15 | 9 | Acid Stream | 0 | AI-1306 |
+| 16 | 10 | Protection from Water | 1 | AI-1306 |
+| 17 | 25 | Control Spirit | 0 | AI-1306 |
+| 18 | 26 | Teleport | 0 | AI-1306 |
+| 19 | 22 | Protection from Earth | 1 | AI-1306 |
+| 20 | 21 | Meteor Storm | 0 | AI-1306 |
+| 21 | 20 | Stone Curse | 1 | AI-1306 |
+| 22 | 19 | Wall of Earth | 0 | AI-1306 |
+| 23 | 18 | Shield | 1 | AI-1306 |
+
+Names: `formats/magic/casting.md`.
+
 Selection recomputation ORs object+18 into view+148 for every selected object
 with nonnull+7c, before class/type/session predicates. Count and the primary
 object use this same accepted population. The two book producers independently

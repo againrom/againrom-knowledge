@@ -33,6 +33,17 @@ main/keypad Return translation, system keys and the campaign key-up route
 remain Unknown. The instruction-bound input does not establish native paint
 cadence or a completed transition. (`TOWN-487`)
 
+The campaign key-down switch sends Up and Down to the same forwarding arm as
+Return, so at the world map they run the same helper: idle changes nothing; a
+route reveal or a Cross animation jumps past its end and the next paint
+completes the travel. The route from the root to the world-map slot is Medium,
+and no wheel route was found (Medium). (`MENU-233`)
+
+The world-map message slot paints on message 0x402 only when `timeGetTime()`
+minus a static stamp is at least 100 ms (unsigned compare), and restamps after
+the paint returns; every message then goes on to the control router. The
+cadence of 0x402 itself remains Unknown. (`MENU-234`)
+
 ## World-map task flag and destination cross
 
 `Flag1` is drawn at the MapPoint of the stored scroll object index while that

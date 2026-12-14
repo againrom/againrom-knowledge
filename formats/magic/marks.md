@@ -206,7 +206,10 @@ arm a second time at `L05813` (`MAGIC-STONEDRAW-084`).
 
 `0x26` gates the actor's whole sprite on a per-player bit. That bit is bit 3 of the 32-entry
 `CWordArray` row at `CPlayer+0x34` on the local player, indexed by the drawn unit's owner index, and
-it is set on exactly one entry — the local player's own (`UNIT-VISBIT-044`). The test is therefore
+it is set on exactly one entry — the local player's own (`UNIT-VISBIT-044`). The row is written in
+the client dispatcher's message-0x96 arm, per announced player, with the exception of the record held at
+`[view+0x9b4]` for the value 0, and in no found periodic or diplomacy-change path (`AI-1307`, Medium for that
+completeness). The test is therefore
 an ownership test: an invisible unit is drawn to its owner through a different blit slot and is not
 drawn at all to any other client (`MAGIC-INVISOWN-085`). The map draw applies the same test before
 drawing a unit at all.

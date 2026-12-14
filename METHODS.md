@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6584. Observation: 143. Static analysis: 5676. Mixed: 765.
+Claims labelled: 6591. Observation: 143. Static analysis: 5683. Mixed: 765.
 
 ## Ledger ai
 
@@ -284,7 +284,7 @@ Claims labelled: 6584. Observation: 143. Static analysis: 5676. Mixed: 765.
 | AI-CURSOR-226 | static analysis | ● active |
 | AI-CURSOR-227 | static analysis | ● active |
 | AI-CURSOR-228 | static analysis | ● active |
-| AI-CURSOR-229 | static analysis | ● active |
+| AI-CURSOR-229 | static analysis | ● active (amended) |
 | AI-CURSOR-230 | static analysis | ● active |
 | AI-CURSOR-231 | static analysis | ● active |
 | AI-CURSOR-232 | static analysis | ● active |
@@ -676,6 +676,8 @@ Claims labelled: 6584. Observation: 143. Static analysis: 5676. Mixed: 765.
 | AI-1303 | static analysis | ● active |
 | AI-1304 | static analysis | ● active |
 | AI-1305 | static analysis | ● active |
+| AI-1306 | static analysis | ● active |
+| AI-1307 | static analysis | ● active |
 
 ## Ledger alm
 
@@ -1974,6 +1976,8 @@ Claims labelled: 6584. Observation: 143. Static analysis: 5676. Mixed: 765.
 | MENU-179 | static analysis | ● active |
 | MENU-180 | static analysis | ● active |
 | MENU-221 | static analysis | ● active |
+| MENU-233 | static analysis | ● active |
+| MENU-234 | static analysis | ● active |
 
 ## Ledger mission
 
@@ -5429,6 +5433,7 @@ Claims labelled: 6584. Observation: 143. Static analysis: 5676. Mixed: 765.
 | SAV-1486 | static analysis | ● active |
 | SAV-1487 | static analysis | ● active |
 | SAV-1663 | static analysis | ● active |
+| SAV-1669 | static analysis | ● active |
 
 ## Ledger session
 
@@ -6135,6 +6140,8 @@ Claims labelled: 6584. Observation: 143. Static analysis: 5676. Mixed: 765.
 | TEXT-152 | static analysis | ● active (branch candidate) |
 | TEXT-139 | static analysis | ● active |
 | TEXT-140 | static analysis | ● active |
+| TEXT-179 | static analysis | ● active |
+| TEXT-180 | static analysis | ● active |
 
 ## Ledger town
 
@@ -6612,7 +6619,7 @@ Claims labelled: 6584. Observation: 143. Static analysis: 5676. Mixed: 765.
 | UNIT-M10-018 | mixed | ● active |
 | UNIT-ABSORB-019 | mixed | ● active |
 | UNIT-HOVER-020 | static analysis | ● active (partially retracted) |
-| UNIT-VPLAYER-021 | static analysis | ● active (superseded) |
+| UNIT-VPLAYER-021 | static analysis | ● active (superseded, amended) |
 | UNIT-VPLAYER-022 | static analysis | ● active |
 | UNIT-CLASS-023 | static analysis | ● active |
 | UNIT-RTTI-024 | mixed | ● active |
@@ -6629,7 +6636,7 @@ Claims labelled: 6584. Observation: 143. Static analysis: 5676. Mixed: 765.
 | UNIT-NAMETAB-041 | mixed | ● active |
 | UNIT-INSTNAME-040 | static analysis | ● active |
 | UNIT-SPRITE-042 | static analysis | ● active |
-| UNIT-VISBIT-044 | static analysis | ● active |
+| UNIT-VISBIT-044 | static analysis | ● active (amended) |
 | UNIT-PLACESKILL-086 | static analysis | ● active |
 | UNIT-PLACERESIST-087 | static analysis | ● active |
 | UNIT-PLACEIDLE-088 | static analysis | ● active |
