@@ -552,7 +552,7 @@ The five RU +8 slots point to L2.00543 (High). EXP-2025 measured zero local arch
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-2335 | A ROM2 map scroll's price is MagicItems column 0 of its row: the base item price slot (RU L2.11006, EN L2.11007) reads no effect unless type is 5 (book, Spells parameter 21); the embedded power does not enter (Medium for play). | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
-| R2-ENGINE-2336 | ROM2 map weapon price: base product + each tag-41 effect's own price + one surcharge on S, then min(total, 19999999) by a signed compare (RU L2.11008); a tag-1 effect returns its dword uncapped; recomputed after each attached effect. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
+| R2-ENGINE-2336 | ROM2 map weapon price: base product + each tag-41 effect's own price + one surcharge on S, then min(total, 19999999) by a signed compare (RU L2.11008); a tag-1 effect returns its dword uncapped; recomputed after each attached effect. | High / Medium | ● active (amended) | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
 | R2-ENGINE-2337 | ROM2 armour price slot (RU L2.08475, EN L2.00842; town too): the first tag-1 effect ends the walk, its dword is the price, uncapped; a negative size sum S adds the negative trunc((1.5^(S/70) + 1) x S x 50); no lower-bound compare. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
 | R2-ENGINE-2338 | ROM2 pack move s to d: the entry is unlinked, then inserted before entry d of the shortened list (d < 0: first; d >= count: last), ending at d, those between shift one; a stack part merges into the first equal stackable entry. | High / Medium | ● active (amended) | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
 | R2-ENGINE-2339 | ROM2 sale: a pending item with price 0 (dword +0x1c) is skipped: no credit, no unlink, owner kept; undo, or the EN leave message (undo, then leave), puts it in the pack; leave by shop tick or transition without undo: Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
@@ -608,6 +608,8 @@ After the walk it adds the surcharge of S once and compares `+0x1c` with 0x1312c
 **Amends.** R2-ENGINE-267: "the total caps at 19999999" does not hold for the tag-1 path, which returns before the cap.
 
 **Evidence.** `experiments/EXP-2203-rom2-fidelity-checks/evidence/generated/gen1/listings/ru-weapon-price-L2.07612.txt`, `en-weapon-price-L2.00844.txt`; `experiments/EXP-2052-rom2-inventory-mission/out/code/listings/ru-effect-slot19.txt`; `experiments/EXP-2175-rom2-placement-write/evidence/derived/listings/en-sack-stage-c.txt`; `experiments/EXP-2236-rom2-goods-inns/evidence/native/q1-pass1/scans/{ru,en}-q1-price-vt.txt`, `{ru,en}-q1-price-calls.txt`; `older-claims.tsv`.
+
+**Amended.** R2-ENGINE-4299: the surcharge reaches the total as the low dword of its 64-bit truncation and the add is 32-bit, both before the signed compare, so a total past 2^31 - 1 wraps and a wrapped negative total is not capped.
 
 ### R2-ENGINE-2337
 
@@ -9129,6 +9131,8 @@ helper-derived spell clauses were not executed.
 **Amended.** R2-ENGINE-2335 reads the base item slot in both roots: types other than 5 take the row's parameter 0 and no effect; type 5 takes Spells parameter 21 of the first effect, 0 with no effect.
 
 **Amended.** R2-ENGINE-2336 and R2-ENGINE-2337: the 19999999 cap is skipped when a tag-1 effect returns.
+
+**Amended.** R2-ENGINE-4298: the sale credit is the low dword of the truncation of a 32-bit product q x P x 0.5 + 0.5, not the exact floor; a product past 2^31 - 1 wraps before the conversion.
 
 ### R2-ENGINE-268
 
@@ -28504,7 +28508,7 @@ nonzero IDs; every nonzero ID a trigger names exists in its map's check list.
 
 **Amends.** R2-ENGINE-059: the conjunction covers compiled rows only.
 
-**Amended.** R2-ENGINE-1453 reads the body of `L2.04242` (find or insert, node value Unknown); this card already stated find-or-insert from R2-SESSION-313.
+**Amended.** R2-ENGINE-1453 reads the body of `L2.04242` (find or insert, node value Unknown); this card already stated find-or-insert from R2-SESSION-313. R2-ENGINE-4292: a trigger with a nonzero first left ID and no complete row compiles with an empty condition list and latch-skip flag 0, so it passes on every runner call (once per script tick: Medium, R2-ENGINE-1451).
 
 **Evidence.** [EXP-2125](../experiments/EXP-2125-rom2-quest-machine/RESULTS.md)
 
@@ -37096,6 +37100,8 @@ the routine whose Range store is cited there.
 
 **Amended.** R2-ENGINE-1764 reads `L2.07618` and `L2.07619`: S is the sum of the effect sizes and the surcharge is added once; the other helpers of 1366 stay unread.
 
+**Amended.** R2-ENGINE-4299: the clamp at 0x1312cff is an upper signed clamp after the 32-bit add; a wrapped negative total is not clamped.
+
 ### R2-ENGINE-1367
 
 Listings: `out-nav6/scans/en-calls-weapon-ctors.txt` and `en-dwords-weapon-ctors.txt` (raw E8/E9
@@ -38247,7 +38253,7 @@ performed. The semantic ID-to-result mapping also inherits R2-ENGINE-059.
 **Unknown.** Prefix consumers, invalid/missing ID behavior, a stored flag
 with no admitted condition, arbitrary comparison codes and scheduler timing.
 
-**Amended.** R2-ENGINE-1453 reads the miss path of the id map `L2.04242` (find or insert; the node value stays Unknown); the mapping-failure statement narrows to the compiler's later use of the returned node. R2-ENGINE-1681 reads the trigger prefix: a census of direct accessor calls finds no reader (Medium); the node name has the readers named there.
+**Amended.** R2-ENGINE-1453 reads the miss path of the id map `L2.04242` (find or insert; the node value stays Unknown); the mapping-failure statement narrows to the compiler's later use of the returned node. R2-ENGINE-1681 reads the trigger prefix: a census of direct accessor calls finds no reader (Medium); the node name has the readers named there. R2-ENGINE-4292 reads the zero-row case: the compiler stores the flag only inside a complete row, so a trigger with no complete row carries flag 0 whatever its stored flag.
 
 ### R2-ENGINE-1317
 
@@ -41160,7 +41166,7 @@ R2-ENGINE-504.
 | R2-ENGINE-1697 | ROM2 Session init passes Session+0xd724 to a fill routine with 0 and 0xfa0 (EN L2.00341 memset, RU L2.00342 unread); the check loop skips a check with nonzero copied IR+0x58 (copy unread, Medium); 8 handlers have no IR operand 0x3a..0x58. | High / Medium | ● active (branch candidate) | [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md) |
 | R2-ENGINE-1698 | ROM2 cell-entry consumer passes source bytes (+0x36, +0x37) unchanged to the cast actor, which takes cell (0, 0) when zero; application targets the entering unit or (+0x38, +0x39), and Action 25 (EN) with p4 = 0 writes (p2, p3). | High / Medium | ● active (amended, branch candidate) | [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md) |
 | R2-ENGINE-1699 | ROM2 script action 11 removes the item from U+0x7c via bag extract (unlinks quantity <= 1; splits quantity > 1 via slot +0x40, Weapon read), subtracts weight, notifies U, inserts or merges it into V+0x7c, and notifies V. | High / Medium | ● active (branch candidate) | [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md) |
-| R2-ENGINE-1700 | ROM2 script action 27 calls the cell move (EN L2.03593, RU L2.00093; helper bodies unread), then, when owner+0x2c is nonzero, the Guard setter (order 0xb), whether or not the move was accepted. | High / Medium | ● active (branch candidate) | [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md) |
+| R2-ENGINE-1700 | ROM2 script action 27 calls the cell move (EN L2.03593, RU L2.00093; helper bodies unread), then, when owner+0x2c is nonzero, the Guard setter (order 0xb), whether or not the move was accepted. | High / Medium | ● active (branch candidate, amended) | [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md) |
 | R2-ENGINE-1701 | ROM2 script action 31 filters Buildings by vtable +0x38 (RU: 0 for Pointer, Shop, Inn, Building, 1 for Outpost; EN 1: R2-ENGINE-1820), matches Outpost group +0xac == p0, writes respawn countdown +0xb4 = p1, read in Outpost::slot5. | High / Medium | ● active (amended, branch candidate) | [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md) |
 
 ### R2-ENGINE-1695
@@ -41279,6 +41285,8 @@ Script action 27 (EN `L2.08359`, RU `L2.08360`; `EXP-2183` `{en,ru}-action-27.tx
 **Unknown.** Exact rejection predicates inside `L2.03831` for impassable or occupied cells. Settled in `allods2.exe` by running a map copy with Action 27 targeting an empty cell and an occupied/blocked cell for both a player unit (`owner+0x2c == 0`) and a computer unit (`owner+0x2c != 0`), then comparing position and order `+0x50` in saves.
 
 **Evidence.** [EXP-2199](../experiments/EXP-2199-rom2-remarks-open/RESULTS.md) `evidence/derived/summary.tsv`, `evidence/derived/inputs.tsv`; committed listings `en-action-27.txt`, `ru-action-27.txt`, `en-terrain-lin-L2.03582.txt`, `ru-consumer-L2.00093.txt`, `en-setters-next.lst`, `ru-setters-next.lst`.
+
+**Amended.** R2-ENGINE-4297 reads the bodies of the move path and the stand-down: none tests state `+0x54` or the off-map bit (callees unread: Medium); an accepted move ends in the stand-down, which stores `+0x54` = 0 and order 0xc.
 
 ### R2-ENGINE-1701
 
@@ -41478,7 +41486,7 @@ No new body is read for these actions; the statement composes the wrapper reads 
 
 **Evidence.** [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) `evidence/census/target-nodes.tsv`, `evidence/derived/census-counts.tsv`.
 
-**Amended.** R2-ENGINE-2212 reads how the physical hit resolver uses the words action 34 stores at `+0xbe` and `+0xc0`: both are sign-extended and neither is clamped, so a `p1` of 0x8000 to 0xffff acts as a negative defence or absorption.
+**Amended.** R2-ENGINE-2212 reads how the physical hit resolver uses the words action 34 stores at `+0xbe` and `+0xc0`: both are sign-extended and neither is clamped, so a `p1` of 0x8000 to 0xffff acts as a negative defence or absorption. R2-ENGINE-4296 reads action 29's body: it sets word `+0x50` on every one of the six slots whose word `+0xc` equals `p2`, with no stop after the first (slots as the cell's effect layers: Medium).
 
 ## ROM2 script authoring: type-9 operand, action 6 arms, word 65538, node fields, outcome and areas (EXP-2201)
 
@@ -46398,7 +46406,7 @@ Between fills the shelves still change. A buy moves items to the hero and a sale
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-2562 | ROM2 EN position-check helpers: L2.03287 returns the larger of two byte differences (abs by unread L2.04968, Medium), L2.00491 tests both fraction bytes for 0x80, L2.07386 and L2.07790 look up cell (y<<8)+x after a plane-one bit 0x20 test. | High / Medium | ● active (amended) | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
-| R2-ENGINE-2563 | None of the 27 script check bodies read in `allods2.exe` (EN and RU) tests that a unit has left a recorded cell; position tests compare the unit's cell with node scalars; the `a2server.exe` checks and six helpers are unread. | Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+| R2-ENGINE-2563 | None of the 27 script check bodies read in `allods2.exe` (EN and RU) tests that a unit has left a recorded cell; position tests compare the unit's cell with node scalars; the `a2server.exe` checks and six helpers are unread. | Medium | ● active (amended) | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
 
 ### R2-ENGINE-2562
 
@@ -46448,6 +46456,8 @@ Every cell the position checks name is a scalar of the check node (an authored c
 **Builds on.** R2-ENGINE-055, R2-ENGINE-557, R2-ENGINE-1315, R2-ENGINE-1450, R2-ENGINE-1730, R2-ENGINE-1897, R2-ENGINE-2134, R2-ENGINE-2190, R2-ENGINE-2503, R2-ENGINE-2562, R2-ASSET-375.
 
 **Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 2; `evidence/derived/q2-check-bodies.tsv`.
+
+**Amended.** R2-ENGINE-4291 reads the RU `a2server.exe` check switch: its case table and 27 bodies equal the RU client's under the address mask, so the negative extends to that server at the same grade (Medium).
 
 ## ROM2 mission-save load and the caster list (EXP-2245)
 
@@ -50346,7 +50356,7 @@ So with script tracing on, a one-shot trigger announces itself by one chat line 
 
 **Evidence.** [EXP-2262](../experiments/EXP-2262-rom2-sav-scripts/EXP-2262.md) question Q82; `older-claims.tsv`.
 
-**Amended.** R2-ENGINE-3244: LOAD reads the 400-byte trailer, the tracing dword `+4` included, into the block through `L2.03892`, so, if `[ebp-0x90]` at `L2.15200` is the server whose block Alt+T toggles (Medium), a load restores the saved flag; the action line's text carries the instant index and its type number.
+**Amended.** R2-ENGINE-3244: LOAD reads the 400-byte trailer, the tracing dword `+4` included, into the block through `L2.03892`, so, if `[ebp-0x90]` at `L2.15200` is the server whose block Alt+T toggles (Medium), a load restores the saved flag; the action line's text carries the instant index and its type number. R2-ENGINE-4293: the trigger line's two numbers after the index are the dwords `+0xc` of the condition and action lists (Medium that they are element counts), and a trigger compiled with flag 0 is not announced.
 
 ### R2-ENGINE-3086
 
@@ -51222,7 +51232,7 @@ EN `allods2.exe`, pass 11 of EXP-2259 (`evidence/native/11-weaponspellbuilding-e
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-2981 | ROM2 EN hand drop of an item or gold: one cell, the named cell if within 2 cells of the unit on each axis, else the unit's cell; no search, radius or tie rule; the add's result is ignored. | High / Medium / Unknown | ● active | [EXP-2259](../experiments/EXP-2259-rom2-owner14/EXP-2259.md) Q-ROM2-lootplace |
+| R2-ENGINE-2981 | ROM2 EN hand drop of an item or gold: one cell, the named cell if within 2 cells of the unit on each axis, else the unit's cell; no search, radius or tie rule; the add's result is ignored. | High / Medium / Unknown | ● active (amended) | [EXP-2259](../experiments/EXP-2259-rom2-owner14/EXP-2259.md) Q-ROM2-lootplace |
 
 ### R2-ENGINE-2981
 
@@ -51244,6 +51254,8 @@ So the search order, radius and tie rule asked for do not exist on the hand-drop
 **Builds on.** R2-ENGINE-405, R2-ENGINE-413, R2-ENGINE-1214, R2-ENGINE-2508, R2-ENGINE-2910, R2-ENGINE-2979, R2-SESSION-671.
 
 **Evidence.** [EXP-2259](../experiments/EXP-2259-rom2-owner14/EXP-2259.md) Q-ROM2-lootplace; `evidence/native/15-lootplace-en/`; `older-claims.tsv`.
+
+**Amended.** R2-ENGINE-4290: the unit is the head of the sender Player's list `[+0x24]+4`, with no state or off-map test; an empty list ends the arm before the purse store.
 
 ## ROM2 combat, spells, items, loot and vision: owner questions (EXP-2261)
 
@@ -63943,6 +63955,358 @@ entry a row's glyphs use (the font method `L2.00720` is unread).
 **Builds on.** R2-ENGINE-313, R2-ENGINE-888, R2-ENGINE-1303.
 
 **Evidence.** [EXP-2300](../experiments/EXP-2300-rom2-misc-1/EXP-2300.md) Q11; pass 01; EXP-2037 listing.
+## ROM2 scripts, triggers and purse: open questions (EXP-2306)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4290 | ROM2 EN hand gold drop L2.08937: the anchor is the head of the sender Player's list [+0x24]+4 with no state or off-map test; an empty list: no drop, purse kept. L2.01670 unlinks from that list; when a dead unit reaches it: Medium. | High / Medium | ● active | [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) |
+| R2-ENGINE-4291 | ROM2 RU a2server.exe check switch L2.18296 and its 27 check bodies equal the RU client's under the address mask, so no check in either image tests that a unit left a recorded cell (Medium). | High / Medium | ● active | [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) |
+| R2-ENGINE-4292 | ROM2 trigger compiler stores the latch-skip flag only inside a complete pair; a trigger with a nonzero first left ID and none keeps flag 0, passes with no condition and runs on every runner call (once per script tick: Medium). | High / Medium | ● active | [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) |
+| R2-ENGINE-4293 | ROM2 script trace: only a trigger with a nonzero compiled flag is announced, by one chat line with its index, its condition list +0xc and its action list +0xc (EN = RU); +0xc as the counts is Medium. | High / Medium | ● active | [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) |
+| R2-ENGINE-4294 | ROM2 action 23: Player +0x3c is a dword that the adder changes by a 32-bit add with no compare, so a take beyond the purse leaves it negative and a sum past the signed range wraps (EN = RU). | High | ● active | [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) |
+| R2-ENGINE-4295 | ROM2 action 2 sends record 0xb6 with p0 and key 0; the EN queue L2.00871 applies the record's virtual +8 to every element of its list +0x18b8 (skip by word +0x108 when +0x18b0 is set); that they are the players is Medium. | High / Medium | ● active | [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) |
+| R2-ENGINE-4296 | ROM2 action 29 walks all six slots (layers: Medium) of cell record low16(p0 + 256 x p1) and sets word +0x50 = low16(p3) on every slot whose word +0xc equals p2, with no stop after a match (EN = RU). | High / Medium | ● active | [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) |
+| R2-ENGINE-4297 | ROM2 action 27: the ten bodies read test neither state +0x54 nor off-map bit 8 (callees unread: Medium); a passed cell test moves the unit and the stand-down stores +0x54 = 0, order 0xc; owner +0x2c nonzero then sets Guard 0xb either way. | High / Medium | ● active | [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) |
+| R2-ENGINE-4298 | ROM2 sale credit: q x P by 32-bit imul, x 0.5 + 0.5, the low dword of __ftol's 64-bit truncation, then a 32-bit add to owner +0x3c with no compare; past the signed limit the purse wraps (EN = RU). | High | ● active | [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) |
+| R2-ENGINE-4299 | ROM2 armour and weapon price: the surcharge on the 32-bit sum S of the effect sizes (S as the item's size: Medium) is __ftol's low dword, added to +0x1c in 32 bits, then capped by a signed jge at 19999999: a wrapped total stays negative. | High / Medium | ● active | [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) |
+
+### R2-ENGINE-4290
+
+EN `allods2.exe`. Listings (pass 01) `code-L2.08937.txt` (the arm, 143 instructions to `L2.08671`), `code-L2.07013.txt`,
+`code-L2.18297.txt`, `code-L2.08394.txt`; (pass 02) `code-L2.01670.txt`; committed EXP-2202 `en-bit8-L2.04906.txt`.
+
+1. **Owner.** The arm looks up the sender's Player by record word `+5` (`L2.08394` on `[L2.00292]`, a walk that returns
+   0 when no element's word `+4` matches). Zero: `cmp [ebp-0x8c], 0` / `jne L2.18298` (`L2.18299`, `L2.18300`) falls
+   through to a logged text (`L2.01042`) and `jmp L2.09328` (`L2.18301`).
+2. **Anchor.** `mov ecx, [Player+0x24]`, `add ecx, 4`, `call L2.07013` (`L2.18298`..`L2.18302`). `L2.07013` returns 0
+   when `L2.18297` finds the list's dword `+0xc` equal to 0 (`cmp [eax+0xc], 0` / `sete`), else the element of the head
+   node (`[[this+4]+8]`, `L2.18303`, `L2.12603`). A zero result: `cmp [ebp-0x98], 0` / `jne L2.18304` (`L2.18305`,
+   `L2.18306`) falls to `jmp L2.09328`, before the amount tests and before the purse store at `L2.14075`.
+3. **No unit test.** Between `L2.18298` and the sack adds (`L2.13926`, `L2.13927`) the arm reads the unit only at
+   `+0x10` (its position object: x and y through `L2.00488`, `L2.00489` at `L2.08878`, `L2.08879`, and the object itself
+   at `L2.18307`) and `+0x14` after the drop (`L2.18308`, the writer gate). No state `+0x54`, flag byte `+0x4c` or
+   health is read. The drop lands at the named cell when it lies within 2 of that position on each axis, else at the
+   position (R2-ENGINE-2981).
+4. **List membership.** `L2.01670(unit)` unlinks the unit from `[owner+0x24]+4` through `L2.04533` (`L2.18309`..`L2.18310`),
+   the list the arm reads. The kill walker reaches it for a dead unit with a nonzero owner (R2-ENGINE-831, R2-ENGINE-1696).
+   Taking a unit off the map (`L2.04906`: actions 16 and 32, Shop and Inn entry) sets `+0x4c` bit 8 and, in its own
+   instructions, unlinks it from `[L2.00325]+4` only; its callees `L2.03601` and the sends `L2.05694` are unread, so that
+   the owner's list keeps it is Medium.
+
+So the head unit anchors the drop while it is in the list: off the map, unconscious, or dead before the kill walker
+removes it, at its last position. After the removal the next unit in list order anchors. With an empty list nothing is
+dropped and the purse is not lowered.
+
+**Confidence.** High for the arm, the head getter, the empty test, the Player lookup and `L2.01670` (EN bodies read
+here). Medium for when a dead unit leaves the list (the kill walker is R2-ENGINE-831's and R2-ENGINE-1696's reading, not
+read here) and that no other routine unlinks or reorders the list (no census of `[+0x24]+4` writers); Medium for the
+position an off-map unit keeps (R2-ENGINE-2636: `L2.03601` stores nothing through `+0x10`) and for the owner's list
+after a unit leaves the map (item 4). RU is unread; the RU answer is Unknown.
+
+**Unknown.** Run: EN original, hosted map, a hero and one hired unit; take the hero into a shop (off the map) and drop
+gold from the client, then let the hero die and drop again; compare each sack's cell with the hero's last cell and the
+hired unit's cell.
+
+**Amends.** R2-ENGINE-2981: the unit of item 3 is the head of `[Player+0x24]+4`, with no state or off-map test, and an
+empty list ends the arm before the purse store.
+
+**Builds on.** R2-ENGINE-831, R2-ENGINE-1696, R2-ENGINE-1743, R2-ENGINE-2636, R2-ENGINE-2695, R2-ENGINE-2981, R2-ENGINE-3573.
+
+**Evidence.** [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) Q1; passes 01, 02.
+
+### R2-ENGINE-4291
+
+RU `a2server.exe` and RU `allods2.exe`. The server's "Bad instant" text is referenced once, at `L2.18311` (pass 08),
+`0x31e90` above the client's single reference `L2.18312` (pass 07). The client check switch `L2.03275` plus `0x31e90`
+gives the server switch `L2.18296` (pass 09): `sub edx, 1`, `cmp [ebp-8], 0x1a` / `ja L2.18313`, `jmp [eax*4 + L2.18314]`.
+
+| Compared (`evidence/derived/`) | Result |
+|---|---|
+| `casetable.tsv`: case address per selector, client table `L2.03277`, server table `L2.18314` | 27 rows, each difference `0x31e90` |
+| `pairs.tsv`: switch to the last case | 145 of 145 lines equal under the mask |
+| `pairs.tsv`: last case arm to `ret 4` | 7 of 7 |
+| `pairs.tsv`: the 27 check bodies, client `L2.06081..L2.18315`, server `L2.18316..L2.18317` | 768 of 768 |
+| `pairs.tsv`: tail of the last body to `ret 4` | 8 of 8 |
+
+The mask replaces hexadecimal literals of five or more digits, so call targets and globals are not compared; every
+displacement, immediate below `0x10000`, comparison and branch form is. The 27 server bodies are therefore the client's
+27 bodies, which R2-ENGINE-2563 reads: none compares a unit's cell with a remembered cell, and none writes a 0 or 1 for
+it. No check returns "left its recorded cell"; the closest is check 7, the distance from the unit's cell to the
+authored cell `(p0, p1)` (R2-ENGINE-2563).
+
+**Confidence.** High for the location, the case table and the masked equality. Medium for the negative: the helpers
+the bodies call are not compared or read (R2-ENGINE-2563 names them), the server's switch is reached only through
+this table (its callers are not read), and EN has no server in this population.
+
+**Unknown.** Run: RU `a2server.exe` hosting a copy of a campaign map with one check 7 on a unit against its start cell
+and a trigger on the register above 0; move the unit one cell and compare the trigger with the client-hosted game.
+
+**Amends.** R2-ENGINE-2563: its unread server population is read for RU: the server's 27 check bodies equal the RU
+client's under the mask.
+
+**Builds on.** R2-ENGINE-058, R2-ENGINE-1045, R2-ENGINE-1312, R2-ENGINE-2284, R2-ENGINE-2563.
+
+**Evidence.** [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) Q2; passes 05 to 12, 14, 15.
+
+### R2-ENGINE-4292
+
+EN `allods2.exe` compiler window `L2.07390..L2.07391` (pass 16), RU `L2.07392..L2.07393` (pass 17), 243 of 243 lines
+equal under the mask; runner `L2.00517` (pass 01) and RU `L2.00516` (pass 03), 189 of 189; record routines `L2.18318`
+(pass 04, to its `ret`; RU `L2.18319`, 57 of 57), `L2.07001`, `L2.18320` (pass 02).
+
+1. **Fresh record.** For each trigger the compiler builds a 0x18-byte record at `[ebp-0x1cc]` with `L2.18318`
+   (`L2.18321`), which calls memset `L2.00341(this, 0, 0x18)` (R2-ENGINE-3611) and then stores only the two list
+   pointers `+0` and `+4` (`L2.18322`, `L2.18323`).
+2. **Whole-trigger skip.** `cmp [ecx+0x80], 0` / `jne L2.04240` (`L2.18324`, `L2.18325`): a zero first left ID drops
+   the trigger.
+3. **Flag store.** The row loop (`cmp [ebp-0x9c], 3` / `jge L2.18326`) leaves a row at a zero left ID
+   (`cmp [ecx+eax*4+0x80], 0` / `je L2.05299`, `L2.18327`, `L2.18328`) or a zero right ID (`L2.18329`, `L2.18330`).
+   Only a row that passes both and maps both IDs reaches `mov edx, [ecx+0xb4]` / `mov [ebp-0x1c4], edx` (`L2.18331`,
+   `L2.18332`): the record's `+8`. The window has no other store to `[ebp-0x1c4]`.
+4. **Append.** After the action loop the record gets its index `+0x14` (`L2.18333`) and is copied (`L2.07001`, memmove
+   of 0x18 bytes) into Session `+0xeab4` (`L2.06999`, `L2.18334`); no count of rows is tested.
+5. **Runner.** It copies each record (`L2.18320`, memmove of 0x18 bytes) and reads `+8` as `[ebp-0x1c]`:
+   `cmp [ebp-0x1c], 0` / `je L2.18335` (`L2.14590`, `L2.18336`) skips the latch test, so the latch byte is cleared
+   (`L2.04189`). Pass starts at 1 (`L2.18337`); an empty condition list (`L2.18338` returns `+4`, zero) jumps to
+   `L2.15599` (`L2.18339`, `L2.18340`), where `cmp [ebp-0xa0], 0` / `je L2.18341` does not jump, so the latch is set
+   (`L2.04190`) and every action runs (`L2.02621`).
+
+So a trigger whose first left ID is nonzero and whose three rows each lack an ID is compiled with flag 0 whatever its
+stored flag, passes with no condition, and runs its actions on every runner call. That the runner is called once per
+script tick is R2-ENGINE-1451's reading, whose only-caller finding (`L2.03285`) is Medium. An empty compiled condition
+list passes. A trigger with at least one complete row carries its stored
+flag.
+
+**Confidence.** High: the compiler window `L2.07390..L2.07391` is the trigger loop, not the whole routine; the record is
+built at `L2.18321` and destroyed at `L2.18342` inside it, so no store outside the window reaches it; the constructor,
+copies and runner are read in both roots; memset is R2-ENGINE-3611's reading. Medium: once per script tick. The list
+append `L2.06999` is unread; it receives the copied record unchanged.
+
+**Unknown.** Run: EN original, a map copy with a trigger whose stored flag is 1, first left ID nonzero, all right IDs 0,
+and one action 23 adding 10 gold; count the gold over five turns (10 once or 10 per turn).
+
+**Amends.** R2-ENGINE-1316: the zero-pair case is read: the flag is stored only with a complete row, so such a trigger
+carries 0. R2-ENGINE-893: a trigger with no compiled condition passes on every runner call (once per script tick:
+Medium), since its flag is 0.
+
+**Builds on.** R2-ENGINE-059, R2-ENGINE-893, R2-ENGINE-1316, R2-ENGINE-1451, R2-ENGINE-3611.
+
+**Evidence.** [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) Q3; passes 01 to 05, 16, 17.
+
+### R2-ENGINE-4293
+
+EN runner `L2.00517` (pass 01), RU `L2.00516` (pass 03), 189 of 189 lines equal under the mask; `L2.14595`, `L2.14596`
+(pass 01).
+
+After the latch store (`L2.04190`) the runner tests the record's flag, `cmp [ebp-0x1c], 0` / `je L2.18343`
+(`L2.14592`, `L2.18344`), then the tracing dword, `cmp [edx+4], 0` / `je L2.18343` on `[[L2.00805]+0x170]`
+(`L2.14593`, `L2.18345`). With both nonzero it pushes the result of `L2.14596` on the action list (`[ebp-0x20]`, record
+`+4`), the result of `L2.14595` on the condition list (`[ebp-0x24]`, record `+0`), the trigger index (`[ebp-0x10]`,
+record `+0x14`, the compiler's position of the trigger in the map's list), the format text `L2.14594` and a buffer,
+formats through `L2.04048` (`L2.14597`) and sends the text through `L2.00513(text, 0)` on `L2.00994` (`L2.14598`), the
+chat output (R2-ENGINE-3085). Each of `L2.14595` and `L2.14596` returns the dword `+0xc` of its list.
+
+So a trigger is announced only when its compiled flag is nonzero: a trigger with a complete row and a nonzero stored
+flag. A trigger compiled with flag 0 (R2-ENGINE-4292) is not announced; its actions still post their own lines
+(R2-ENGINE-3085). The line holds three numbers in this order: trigger index, condition list `+0xc`, action list `+0xc`.
+
+**Confidence.** High for the branch, the argument order and the getters in both roots. Medium that `+0xc` is the
+element count: the empty test `L2.18297` of another list class reads its `+0xc` so, but the appends `L2.18346`,
+`L2.18347` store no `+0xc` and their pool getters `L2.18348`, `L2.18349` were read only to 60 instructions (pass 04).
+The format text is install text and is not reproduced (R2-ENGINE-3085 gives its length).
+
+**Unknown.** Run: EN original, a map copy with a one-shot trigger of two condition rows and three actions; unlock chat,
+press Alt+T, let it fire, and read the line.
+
+**Amends.** R2-ENGINE-3085: the two counts are the dwords `+0xc` of the condition and action lists, and only a trigger
+with a nonzero compiled flag is announced.
+
+**Builds on.** R2-ENGINE-304, R2-ENGINE-3085, R2-ENGINE-3244, R2-ENGINE-4292.
+
+**Evidence.** [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) Q4; passes 01, 03, 04.
+
+### R2-ENGINE-4294
+
+EN `L2.01052` (pass 01), RU `L2.02367` (pass 03), 22 of 22 lines equal under the mask.
+
+`mov ecx, [eax+0x3c]`, `add ecx, [ebp+8]`, `mov [edx+0x3c], ecx` (`L2.15675`..`L2.15676`): a 32-bit load, add and
+store, with no compare and no carry or overflow test before the store. Action 23 passes `(p0, 0)`; R2-ENGINE-1746 reads
+its body and finds no other store there (the stores of other script actions are not censused). The EN shop buy and the
+hand gold drop compare the purse signed (R2-ENGINE-3573).
+
+So a script that takes more gold than the player holds (a negative p0) leaves a negative purse; it neither clamps at 0
+nor refuses. A sum below -2^31 or above 2^31 - 1 wraps modulo 2^32. The purse is a 32-bit dword.
+
+**Confidence.** High for the instructions in both roots. "Signed" is the readers' compare form, R2-ENGINE-3573's
+reading.
+
+**Unknown.** Run: EN original, map 10 copy whose action 23 node gives player 1 the amount -(purse + 100); read the purse.
+
+**Builds on.** R2-ENGINE-1746, R2-ENGINE-3573.
+
+**Evidence.** [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) Q5; passes 01, 03.
+
+### R2-ENGINE-4295
+
+EN action 2 `L2.00456` (pass 01), RU `L2.00455` (pass 03), 14 of 14; event producer EN `L2.00458`, RU `L2.00457`, 30 of
+30; queue EN `L2.00871` (pass 01, first 80 instructions read), `L2.12177`, `L2.12176` (pass 13).
+
+1. **Record.** Action 2 pushes 0, its `p0` (`[arg+8]`) and 0 and calls `L2.00458` on `L2.00994`. The producer stores
+   kind `0xb6` at `L2.08388+9` (`L2.18350`); its first argument is 0, so `cmp [ebp+8], 0` / `je L2.18351` stores key
+   word `+7` = 0 (`L2.18351`, `L2.18352`); `+0xa` = p0, `+0xe` = 0; then `L2.00871`.
+2. **Zero key.** `mov cx, [eax+7]`, `test ecx, ecx` / `jne L2.15758` (`L2.15757`..`L2.18353`): a nonzero key goes to the
+   one element `L2.08897` finds. Key 0 walks the list at `+0x18b8` (`L2.12193`, `L2.12194`; back edge `L2.18354`). For
+   each nonzero element, when `L2.12177` (dword `+0x18b0`) is nonzero, an element whose `L2.12176` (word `+0x108`) is 0
+   is skipped (`test ecx, ecx` / `je L2.18354`, `L2.18355`, `L2.18356`); every other element gets the record's virtual
+   `+8` (`L2.18357`).
+
+So action 2 sends one event record, its ID `p0`, to every element of the queue's list (that they are the players:
+Medium). On reception the client hands the
+event ID to UI 433, which shows an ordinary event and branches apart for 250, 253, 254 and 255 (R2-ENGINE-047). Action 2
+starts no objectives query of its own.
+
+The question's "script message instant" is matched to action 2 by its effect: no ROM2 source in this population names
+the actions (Medium).
+
+**Confidence.** High for the action, the producer (both roots) and the zero-key branch (EN). Medium that the list's
+elements are the players' connections and what `+0x18b0` and `+0x108` select (their writers are unread); Medium for the
+name match. The body of the record's virtual slot +8 is unread. The RU queue is unread here.
+
+**Unknown.** Run: EN original, a hosted two-player map copy whose trigger runs action 2 with an ordinary event ID; read
+both clients' screens.
+
+**Builds on.** R2-ENGINE-046, R2-ENGINE-047, R2-ENGINE-303, R2-ENGINE-3649, R2-ENGINE-4156.
+
+**Evidence.** [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) Q6; passes 01, 03, 13.
+
+### R2-ENGINE-4296
+
+EN `L2.18358` (pass 01, 46 instructions to `ret 4`), RU `L2.09011` (pass 05; the RU case `L2.18359` calls it, pass 03),
+46 of 46 equal under the mask; lookup EN `L2.00475` (pass 01).
+
+1. **Cell.** Key `(p1 << 8) + p0` from the full dwords `+0xc` and `+8` (`L2.18360`..`L2.18361`); the lookup keeps its
+   low 16 bits (`and ecx, 0xffff`, `L2.18362`), returns 0 unless the cell's plane-one byte has bit 0x20 and the keyed
+   find `L2.03578` succeeds, else the address `+0x14` of the record it copied to `+0x5402c`.
+2. **Loop.** A zero result ends the action (`cmp [ebp-4], 0` / `jne L2.18363`). Otherwise i runs 0 to 5
+   (`cmp [ebp-8], 6` / `jge L2.18364`, `L2.18365`, `L2.18366`). A null slot is skipped (`cmp [eax+edx*4], 0` /
+   `je L2.18367`). The slot object's word `+0xc`, zero-extended, is compared with the full dword p2 (`cmp ecx,
+   [edx+0x10]` / `jne L2.18367`, `L2.18368`, `L2.18369`); a match stores the word `p3` (`[arg+0x14]`) at `+0x50`
+   (`L2.18370`). The loop continues after a match (`jmp L2.18371`).
+
+So every matching layer object of the cell is retimed, up to six; a p2 above 0xffff matches none; p0 of 256 or more
+moves the key into the next row.
+
+**Confidence.** High for both bodies and the lookup. Medium for the find `L2.03578` (unread) and for the slots as the
+cell's effect layers and `+0x50` as remaining time (R2-ENGINE-053, R2-ENGINE-1400).
+
+**Unknown.** Run: EN original, a map copy with two Wall of Earth casts on one cell (action 21) and one action 29 with p3
+= 1 on that cell and spell; record which walls end at the next effect step.
+
+**Amends.** R2-ENGINE-1749: action 29's body is read: every matching slot of six, no stop after the first.
+
+**Builds on.** R2-ENGINE-053, R2-ENGINE-1400, R2-ENGINE-1749.
+
+**Evidence.** [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) Q7; passes 01, 03, 05.
+
+### R2-ENGINE-4297
+
+EN listings: action 27 `L2.08359`, cell move `L2.03593`, cell test `L2.03600`, window test `L2.02719`, placement
+`L2.00314`, Guard setter `L2.00441` (pass 01); stand-down `L2.03312`, `L2.03061` (pass 02); `L2.02685`, `L2.02686`
+(pass 13). RU twins equal under the mask: action 27 `L2.08360` 29 of 29, cell move `L2.00093` 59 of 59, cell test
+`L2.02921` 28 of 28, Guard setter `L2.02815` 34 of 34 (pass 03).
+
+1. **No unit test.** Action 27 passes U (`[arg+0x5c]`) and the low bytes of p0 and p1 to `L2.03593`, then reads
+   `[[U+0x14]+0x2c]`. None of the ten bodies listed above reads U's state `+0x54`, its flag byte `+0x4c` or its
+   health; the only gate is the cell test (`L2.03600`: two window tests of U's footprint, `test eax, eax` /
+   `jne L2.13900` at `L2.13901`, `L2.18372`).
+2. **Accepted move.** Detach `L2.03601`, position store, placement `L2.00314`, then the stand-down `L2.03312` with no
+   test of the earlier results: `L2.03061` → `L2.02685`, which stores `+0x54` = 0 (`L2.13062`), `[+0x1c4]+0x60` = 0 and
+   `[+0x1c0]+0x7c` = 0, then `[+0x1c4]+0x50` = 0 (`L2.13053`); `L2.02686` stores order `+0x50` = 0xc (`L2.06190`), the
+   new cell as command word `[+0x1c4]+0`, and `[+0x1c4]+8` = 0. Broadcast `L2.01056`.
+3. **Refused move.** The cell move returns 1 and nothing is stored.
+4. **Owner.** `cmp [eax+0x2c], 0` / `je L2.18373` (`L2.18374`, `L2.18375`): a nonzero owner `+0x2c` calls `L2.00441`,
+   moved or not: reset `L2.03061`, order `+0x50` = 0xb, guard cell, `[+0x1c4]+8` = 0 (R2-ENGINE-1700).
+
+So a fallen unit that U still names is moved like a living one when its footprint passes, and the stand-down sets its
+`+0x54` from 0x10 to 0. An off-map unit (`+0x4c` bit 8) is placed into the cells of the target, and no body read here
+clears bit 8 or re-adds it to the unit registry (action 17 does, R2-ENGINE-1744); R2-ENGINE-1920 and R2-ENGINE-4045
+census the bit-8 setters and clearers at their own grades. A unit whose owner `+0x2c` is nonzero
+ends with the Guard order 0xb at its cell; any other moved unit ends with order 0xc.
+
+**Confidence.** High for the bodies read (EN; RU for the four pairs named). Medium: whether U resolves to a fallen or an
+off-map unit (the reference preparation is not read here); the callees `L2.03601`, `L2.03602`, `L2.03577`, `L2.06914`,
+`L2.02718`, `L2.06915`, `L2.06916`, `L2.03570`, `L2.03569`, `L2.02721`, `L2.02720`, `L2.00491`, `L2.13057` and `L2.05343`
+are unread for `+0x54` and `+0x4c`; owner `+0x2c` as the computer-owned mark is R2-ENGINE-1700's reading, not
+read here.
+
+**Unknown.** Run: EN original, map copy with action 27 on a dead unit, on a unit taken off the map by action 16, and on a
+computer unit; save after each and compare position, `+0x54`, `+0x4c` and order `+0x50`.
+
+**Amends.** R2-ENGINE-1700: the bodies read of action 27's path test no state or off-map bit (callees unread: Medium),
+and an accepted move sets `+0x54` = 0 through the stand-down.
+
+**Builds on.** R2-ENGINE-1620, R2-ENGINE-1696, R2-ENGINE-1700, R2-ENGINE-1743, R2-ENGINE-1744, R2-ENGINE-1920,
+R2-ENGINE-2837, R2-ENGINE-2953, R2-ENGINE-4045.
+
+**Evidence.** [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) Q8; passes 01 to 03, 13.
+
+### R2-ENGINE-4298
+
+EN `L2.00832` (pass 01, 101 instructions to `ret`), RU `L2.11063` (pass 03), 101 of 101 equal under the mask; the double
+at EN `L2.01125` is 0.5 (pass 02).
+
+For each credited item: word `+0x42` (q, zero-extended by `xor eax, eax` / `mov ax`) times dword `+0x1c` (P) by `imul eax, [ecx+0x1c]` (`L2.18376`), the
+low 32 bits; `fild dword` (`L2.18377`), `fmul` and `fadd` by the double 0.5 (`L2.18378`, `L2.18379`); `call L2.02708`
+(`L2.18380`), which truncates with `fistp qword` and returns the low dword in eax (R2-ENGINE-2238); `mov edx,
+[esi+0x3c]`, `add edx, eax`, store to the owner's `+0x3c` (`L2.15693`..`L2.15694`). No compare and no overflow test
+lies between the conversion and the store.
+
+So a credit that carries the purse past 2^31 - 1 wraps it to a negative value; nothing saturates, stops or widens the
+purse beyond 32 bits. A product q x P past 2^31 - 1 has already wrapped before the conversion.
+
+**Confidence.** High for the instructions in both roots; the conversion helper is R2-ENGINE-2238's reading (EN equal to
+RU).
+
+**Unknown.** Run: EN original, a save edited to purse 2147483000, sell an item priced 2000; read the purse.
+
+**Amends.** R2-ENGINE-267: the credit is the low dword of the truncation of a 32-bit product q x P x 0.5 + 0.5, not
+the exact floor; a product past 2^31 - 1 wraps before the conversion.
+
+**Builds on.** R2-ENGINE-267, R2-ENGINE-2238, R2-ENGINE-2339, R2-ENGINE-3573.
+
+**Evidence.** [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) Q9; passes 01 to 03.
+
+### R2-ENGINE-4299
+
+EN surcharge `L2.07619`, weapon slot `L2.00844`, armour slot `L2.00842` (pass 01); RU `L2.08477`, `L2.07612`, `L2.08475`
+(pass 03); 16 of 16, 104 of 104, 89 of 89 equal under the mask.
+
+1. **Size sum.** The slot adds each size to S with a 32-bit `add ecx, eax` (`L2.18381`) and passes S as a dword
+   (`L2.18382`).
+2. **Surcharge.** `fild dword [ebp+8]`, divide by 70, the power, add 1, `fimul` by S, multiply by 50 (R2-ENGINE-1824),
+   then `call L2.02708` (`L2.18383`) and `ret` with eax: the low dword of the 64-bit truncation.
+3. **Add, then cap.** `add edx, eax` on `+0x1c` and store (`L2.18384`, `L2.18385`; armour `L2.18386`, `L2.18387`), then
+   `cmp [ecx+0x1c], 0x1312cff` / `jge L2.18388` (`L2.18389`, `L2.18390`; armour `L2.18391`, `L2.18392`): 19999999 is
+   stored only for a signed total at or above it.
+
+So the narrowing to 32 bits comes first, in the conversion and the add, and the cap after. A surcharge of 2^31 or more
+reaches the price as its low 32 bits: in host doubles the expression first reaches 2^31 at S = 1746, and S = 1800 gives
+-1258865487 (`evidence/derived/surcharge.tsv`). A wrapped negative total passes the signed compare and stays negative; a
+total that wraps to a value at or above 19999999 is capped.
+
+**Confidence.** High for the instructions in both roots. Medium for the values: host doubles stand for the x87 result,
+and above 2^63 the conversion's result depends on the invalid-operation mask (not read).
+
+**Unknown.** Run: in a map copy give a sack an armour whose type-9 value pairs sum to a size above 1800; sell it in a
+shop and read the offered price.
+
+**Amends.** R2-ENGINE-2336: a total past the 32-bit range is wrapped before the compare, so it can stay negative.
+R2-ENGINE-1366: the clamp at 0x1312cff is an upper signed clamp after the 32-bit add; a wrapped negative total is not
+clamped.
+
+**Builds on.** R2-ENGINE-1366, R2-ENGINE-1764, R2-ENGINE-1824, R2-ENGINE-2238, R2-ENGINE-2336, R2-ENGINE-2337.
+
+**Evidence.** [EXP-2306](../experiments/EXP-2306-rom2-scripts-i/EXP-2306.md) Q10; passes 01, 03.
 ## ROM2 spell centre, area cell and effect timer group (EXP-2309)
 
 | ID | Claim | Confidence | Status | Evidence |

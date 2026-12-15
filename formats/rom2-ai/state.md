@@ -1640,6 +1640,38 @@ it calls the unread `L2.08733`. That these routines are the client's is Medium
 (registry pairing, none read); its mode and what it paints are Unknown
 (R2-ENGINE-4183).
 
+## Script triggers, trace, purse, actions 2, 27 and 29, and price wrap (additions)
+
+Trigger compile: the latch-skip flag is stored only inside a complete condition row, so a trigger whose first left ID
+is nonzero and which has no complete row compiles with an empty condition list and flag 0; it passes and runs its
+actions on every runner call (once per script tick: Medium) (R2-ENGINE-4292, amending R2-ENGINE-1316 and
+R2-ENGINE-893). The trace line goes out only for a trigger with a nonzero compiled flag and carries the trigger index
+and the dwords +0xc of its condition and action lists (R2-ENGINE-4293, amending R2-ENGINE-3085; Medium that +0xc is
+the count).
+
+Checks: the RU `a2server.exe` check switch and its 27 bodies equal the RU client's under the address mask, so no check
+in either image tests that a unit left a recorded cell (R2-ENGINE-4291, amending R2-ENGINE-2563; Medium for the
+negative).
+
+Purse: Player +0x3c is a dword that the EN shop buy and hand gold drop compare signed. Action 23 adds its amount with a
+32-bit add and no compare, so a take beyond the purse leaves it negative (R2-ENGINE-4294). A sale credit adds the low
+dword of the truncated q x P x 0.5 + 0.5 with no compare, so a purse carried past 2^31 - 1 wraps negative
+(R2-ENGINE-4298, amending R2-ENGINE-267). The EN hand gold drop anchors on the head unit of the sender Player's unit
+list with no state or off-map test; an empty list drops nothing and keeps the purse (R2-ENGINE-4290, amending
+R2-ENGINE-2981; EN only; Medium for when a dead unit leaves the list and for the owner's list after a unit leaves the
+map).
+
+Actions: action 2 sends one event record with key 0, which the EN queue applies to every element of its list (Medium
+that they are the players; RU queue unread) (R2-ENGINE-4295). Action 29 sets the time word of every one of the six
+slots (as effect layers: Medium) whose word +0xc equals p2, with no stop after the first (R2-ENGINE-4296, amending
+R2-ENGINE-1749). Action 27 tests neither state +0x54 nor the off-map bit in the bodies read (callees unread: Medium);
+an accepted move ends in the stand-down, which sets +0x54 to 0 and order 0xc, and a unit whose owner +0x2c is nonzero
+then gets Guard 0xb (R2-ENGINE-4297, amending R2-ENGINE-1700).
+
+Prices: the enchantment surcharge is narrowed to its low 32 bits and added in 32 bits before the signed cap at
+19999999, so a total past 2^31 - 1 wraps and a wrapped negative total stays below the cap (R2-ENGINE-4299, amending
+R2-ENGINE-2336 and R2-ENGINE-1366).
+
 ## Scroll orders, structure use, book use, weapon cast and Heal target (additions)
 
 A scroll order given through the point and target senders to several selected units sends one record per selected
