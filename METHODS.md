@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6682. Observation: 143. Static analysis: 5772. Mixed: 767.
+Claims labelled: 6694. Observation: 143. Static analysis: 5784. Mixed: 767.
 
 ## Ledger ai
 
@@ -2622,7 +2622,7 @@ Claims labelled: 6682. Observation: 143. Static analysis: 5772. Mixed: 767.
 | R2-ENGINE-2313 | static analysis | ● active |
 | R2-ENGINE-2314 | static analysis | ● active |
 | R2-ENGINE-2315 | static analysis | ● active |
-| R2-ENGINE-2316 | static analysis | ● active |
+| R2-ENGINE-2316 | static analysis | ● active (amended) |
 | R2-ENGINE-2317 | static analysis | ● active (amended) |
 | R2-ENGINE-2318 | static analysis | ● active (amended) |
 | R2-ENGINE-2365 | static analysis | ● active (amended) |
@@ -3446,7 +3446,7 @@ Claims labelled: 6682. Observation: 143. Static analysis: 5772. Mixed: 767.
 | R2-ENGINE-806 | static analysis | ✔ promoted (branch candidate, amended) |
 | R2-ENGINE-807 | static analysis | ● active (branch candidate, amended) |
 | R2-ENGINE-808 | static analysis | ● active |
-| R2-ENGINE-809 | static analysis | ● active |
+| R2-ENGINE-809 | static analysis | ● active (amended) |
 | R2-ENGINE-810 | static analysis | ● active (amended) |
 | R2-ENGINE-811 | static analysis | ● active (amended) |
 | R2-ENGINE-812 | static analysis | ● active (amended) |
@@ -3651,7 +3651,7 @@ Claims labelled: 6682. Observation: 143. Static analysis: 5772. Mixed: 767.
 | R2-ENGINE-1152 | static analysis | ● active (amended) |
 | R2-ENGINE-1172 | static analysis | ● active (amended) |
 | R2-ENGINE-1173 | static analysis | ● active |
-| R2-ENGINE-1174 | static analysis | ● active |
+| R2-ENGINE-1174 | static analysis | ● active (amended) |
 | R2-ENGINE-1175 | static analysis | ● active |
 | R2-ENGINE-1176 | static analysis | ● active (amended) |
 | R2-ENGINE-1178 | static analysis | ● active (amended) |
@@ -4592,6 +4592,18 @@ Claims labelled: 6682. Observation: 143. Static analysis: 5772. Mixed: 767.
 | R2-ENGINE-4137 | static analysis | ● active |
 | R2-ENGINE-4138 | static analysis | ● active |
 | R2-ENGINE-4139 | static analysis | ● active |
+| R2-ENGINE-4390 | static analysis | ● active |
+| R2-ENGINE-4391 | static analysis | ● active |
+| R2-ENGINE-4392 | static analysis | ● active (amended) |
+| R2-ENGINE-4393 | static analysis | ● active |
+| R2-ENGINE-4394 | static analysis | ● active |
+| R2-ENGINE-4395 | static analysis | ● active |
+| R2-ENGINE-4396 | static analysis | ● active (amended) |
+| R2-ENGINE-4397 | static analysis | ● active (amended) |
+| R2-ENGINE-4398 | static analysis | ● active |
+| R2-ENGINE-4399 | static analysis | ● active |
+| R2-ENGINE-4400 | static analysis | ● active |
+| R2-ENGINE-4401 | static analysis | ● active |
 | R2-ENGINE-4290 | static analysis | ● active |
 | R2-ENGINE-4291 | static analysis | ● active |
 | R2-ENGINE-4292 | static analysis | ● active |

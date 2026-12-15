@@ -2670,6 +2670,57 @@ Medium that slot +0x3c is attach and for the RU figures). The pack's 1024 limit 
 (RU read, EN getter Medium); at the limit the giver's items stay in its old pack, which no field read holds
 (R2-ENGINE-4137).
 
+## Movement and path additions
+
+Closed cells. For a kind-2 mover (mask 0x44), cells of plane value 5 (type-3 scenery) and building cells whose `+0x64`
+bit is set are closed in both route planes; plane two rests on the copy of R2-ENGINE-3243 (Medium). A LOAD takes
+scenery cells from the scenario map and building cells from the saved bytes; RU `R2.0171` equals EN after masking. A
+standing Wall of Earth ORs 5 into both planes and is saved with them (R2-ENGINE-4390, High / Medium; R2-ENGINE-3955).
+
+Mask setter. The mask byte is set from the unit by the setter EN `L2.04909` / RU `L2.04908`. A byte scan of every
+executable section finds 2 rel32 calls in EN and 3 in RU, no jump and no dword. Only RU calls it in the unit copy
+`L2.00106`. The EN copy replaces the block at `+0x1c0` (R2-ENGINE-1174), whose constructor stores 0x41
+(R2-ENGINE-809), and no setter call follows in the copy. RU `L2.18396` is a byte-scan row with no listing
+(R2-ENGINE-4401, High / Medium / Unknown; it narrows the setter of R2-ENGINE-809 and amends R2-ENGINE-1174).
+
+Local route. When an unobstructed step arrives at the next cell's centre, the whole local list is emptied, so no
+further cell of it is reused. A step that was not taken is reused while route age `+0x78` is at most 32
+(R2-ENGINE-4391, High / Medium; the EN list clear is Medium).
+
+Route notice. A failed full search sends code 1 (message 0x92, to every client) when the stand-in is 2 or more cells
+from a goal cell without a building entry, or 3 or more from one with an entry (R2-ENGINE-4392, High / Medium / Unknown;
+it narrows R2-ENGINE-2316). In both clients text 0x81 is shown only when the flag is nonzero; the flag's one store
+follows the `-trace` substring test, and a store through a computed pointer is not excluded (R2-ENGINE-4399,
+High / Medium). Whether the player sees or hears anything else is Unknown.
+
+Terrain cost. In EN and RU `allods2.exe`, step-cost bytes come from `data/map.reg` through ten getter reads with
+compiled per-key defaults. No map field carries a cost in the readers found (Medium). A missing key gives its default,
+and tile class 0xff gives 255. `a2server.exe` is unread, and tile groups 13..15 are Unknown (R2-ENGINE-4393,
+High / Medium / Unknown).
+
+Waiting. EN wait decision `L2.08468`:
+- An occupant with health 1 or more is tested for the cell centre (`L2.00491`).
+- A centred occupant with command byte 1 or 4 holds the requester, unless the requester's command `+0xa` is that cell.
+- An occupant off the centre holds the requester, unless the requester's block `+6` is that cell.
+
+(R2-ENGINE-4394, High / Medium; it narrows R2-ENGINE-1762.)
+
+Zero cost. Kind 1's step divisor is ((t + t') & 0xff) >> 1. A zero divisor (the byte sum t + t' is 0 or 1; terms 1
+and 1 give divisor 1) is replaced by 8 before the signed division, and the speed is clamped to 1..63, so no zero
+divisor reaches the division. The step takes at least 5 advances (Medium) (R2-ENGINE-4395, High / Medium).
+
+Fog between refreshes. The unit update calls the stamp-if-moved slot `+0x44` on its idle path and at its stepping
+tail. No direct branch leaves the path and no `ret` lies inside; the two switches' targets are not followed one by one
+(Medium). A unit is stamped on a pass where both pixel offsets stand at a cell centre and its cell differs from that of
+its last stamp; whether a walking unit's offsets equal 0x10 on a pass is Unknown (R2-ENGINE-4396,
+High / Medium / Unknown; R2-ENGINE-4398, High / Medium / Unknown; they narrow R2-ENGINE-643).
+
+Pickup. With several party members selected, the EN P arm `L2.14053` and click arm `L2.14050` give the order (0x1a
+from P, order 2 from the click) only to the last listed id's unit. It searches rings around its own cell, and if it
+finds no sack it stands (order 0xc). The other found units join the Group (`L2.04535`, `L2.01842` unread) and get no
+order from these arms; other callers of the setter are not censused (R2-ENGINE-4397, High / Medium / Unknown;
+R2-ENGINE-4400, High / Medium for RU).
+
 ## Save tail, character-file server handling, Hall rows, casters, Selection scalars and hotkey cells (additions)
 
 Document markers: LOAD reads both 0xBADFACE1 dwords into one local and compares neither, then reads the 400-byte
