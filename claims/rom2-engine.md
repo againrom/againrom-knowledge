@@ -2355,6 +2355,9 @@ The arms for 5, 6, 7, 9, 0x10, 0x12 to 0x15 and 0x17 and every order above 0x1b 
 
 **Amended.** R2-ENGINE-4153 reads the order-0x11 arm's branches in EN and RU: an approach above the range byte P+0x70, a walk to the away cell below distance 2, the idle planner between. R2-ENGINE-4151: the stores of 5 at +8 and the target at +0xc lie in the attack planner `L2.03461`, which the order-3 stubs and other callers call.
 
+**Amended.** R2-ENGINE-4343 reads the EN order-4 arm `L2.08863` whole: a nonzero count of the picker list around the
+unit's cell calls the attack planner on the list head, a zero count calls the walk with the pushed command word `+0xa`.
+
 ### R2-ENGINE-1924
 
 The executor's prepared dispatch (RU table L2.01571, EN L2.02887) indexes the 15 cells by prepared byte minus 1. The handler bodies and the cells each stores in its own body (state is unit +0x54; P is unit +0x1c4; handlers have the same cell sets in EN and RU, handler 6 as a 256-instruction prefix):
@@ -3533,6 +3536,10 @@ EN L2.08843 (the planner the unit order selector L2.02477 reaches for order 0x18
 **Evidence.** `experiments/EXP-2213-rom2-machine-five/evidence/native/pass2/listings/en-cmpx-L2.08873.txt`, `en-cmpx-L2.08874.txt`, `en-cmpx-L2.08875.txt`, `evidence/native/pass3/listings/ru-fn-L2.02864.txt`, `ru-fn-L2.02872.txt`, `evidence/derived/parity.tsv`, `evidence/refs/`.
 
 **Amended.** R2-ENGINE-3646 lists the EN writes of `+0xbdea`..`+0xbdfd`: the stage byte `+0xbded` has displacement stores only in session init and in `L2.03210` (a block copy and a pointer store without that displacement are not excluded), and `L2.03210` has no reference (R2-ENGINE-628).
+
+**Amended.** R2-ENGINE-4342 reads EN `L2.08845` whole: after the guard planner it walks between columns, replacing a
+destination west of x 0x55 by x 0x64 once the unit's x is below 0x48 and one east of x 0x55 by x 0x46 once the x is
+above 0x62, y drawn by `L2.07176(0x3c, 0x46)`. R2-ENGINE-4343 reads the order-4 arm the order 0x19 planner hands over to.
 
 ### R2-ENGINE-1897
 
@@ -30523,6 +30530,9 @@ blocks), not a constructor read.
 
 **Amended.** R2-ENGINE-3006 reads the EN command constructor `L2.14285`: it fills the block with 0 and stores no `+0x9c`, so `+0x9c` = 0 before a first hit is a constructor value; the search toward cell 0 is narrowed to the stand-in limit and its 16-bit probes (Medium).
 
+**Amended.** R2-ENGINE-4341 joins this off-map goal read, which is the case of cell 0, to the hit hook's unclamped
+away cell (R2-ENGINE-4340); a goal past the east or south extent or on a borrowed row is not read.
+
 **Evidence.** [EXP-2123](../experiments/EXP-2123-rom2-guard-reads/RESULTS.md)
 
 ### R2-ENGINE-884
@@ -38613,6 +38623,11 @@ dx and dy, which is read from the arithmetic and not from the position helpers' 
 the saved away cell afterwards, would settle it.
 
 **Amended.** R2-ENGINE-1898 reads the dx = dy = 0 away cell from the EN listing at Medium: a divide of 10.0 by a zero magnitude converted through L2.02708 gives 0 (cell 0, 0) under masked FPU exceptions; the control word at run time and L2.04968 are unread, and the run named above still settles it.
+
+**Amended.** R2-ENGINE-4340 reads the EN away cell with the readers `L2.12612`, `L2.12613` whole: dx and dy are fine
+coordinates (B minus A), the base is B's whole cell bytes, each sum is truncated toward zero by `L2.02708` (EN, read in
+R2-ENGINE-2697), and no compare or clamp stands between the sums and the word store; a sum below 0 or above 255 wraps
+in the packed word, and one between the extent and 255 is stored as it is.
 
 ### R2-ENGINE-1492
 
@@ -51022,6 +51037,11 @@ So a plain click on an adjacent hostile gives order 3 with the hostile as target
 
 **Amended.** R2-ENGINE-3426: one click on the cell of a druid made hostile by a memory write called the order-3 setter `L2.05582` once with (hero, druid) in EN; the cursor state at the click was not read.
 
+**Amended.** R2-ENGINE-4344 joins the end of the walk to the order-0xc arm: the idle planner `L2.05941` (R2-ENGINE-4080,
+R2-ENGINE-4153) takes the nearest listed unit within range and passes it to `L2.06075` (R2-ENGINE-1075), so an attack that
+follows would come from that acquisition if the selector runs the arm for the unit; R2-ENGINE-3686 shows no read route
+to the selector for a player-owned unit (Medium).
+
 **Evidence.** [EXP-2259](../experiments/EXP-2259-rom2-owner14/EXP-2259.md) Q-ROM2-occupiedgoal; `older-claims.tsv`.
 
 ## ROM2 elemental damage from worn items (EXP-2259)
@@ -52358,6 +52378,9 @@ So a Guard B member whose pursuit fails before its first recorded hit stops purs
 **Builds on.** R2-SESSION-346, R2-ENGINE-844, R2-ENGINE-846, R2-ENGINE-872, R2-ENGINE-873, R2-ENGINE-874, R2-ENGINE-879, R2-ENGINE-883, R2-ENGINE-996, R2-ENGINE-1491, R2-ENGINE-1493, R2-ENGINE-1963, R2-ENGINE-2315, R2-ENGINE-3005.
 
 **Amended.** R2-ENGINE-3103 reads `L2.01523` (absolute value): the window is the plain distance of two 16-bit words, so a stamp taken just before the counter's low word wraps ends its window at the wrap.
+
+**Amended.** R2-ENGINE-4341 joins item 5's off-map goal read (cell 0) to the hit hook's unclamped away cell
+(R2-ENGINE-4340); a goal past the east or south extent or on a borrowed row is not read.
 
 **Evidence.** [EXP-2260](../experiments/EXP-2260-rom2-ai-orders/EXP-2260.md) question Q17; `older-claims.tsv`.
 
@@ -62144,6 +62167,366 @@ R2-ENGINE-3856, R2-ENGINE-4120.
 **Evidence.** [EXP-2299](../experiments/EXP-2299-rom2-inn-group-oval/EXP-2299.md) question Q3;
 `evidence/native/01/bytejump-L2.17556.txt`, `jumptable-L2.17620.txt`, `cstrings.txt`; `evidence/native/02/`;
 `evidence/derived/pairs.tsv`; EXP-2073 `out/listings/en-left-paint.txt`, `out-ru/listings/ru-left-paint.txt`.
+## ROM2 orders after a hit, evacuation walker, group patrol and neutral hostility (EXP-2308)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4340 | ROM2 EN hit away cell: B minus A in fine coordinates, scaled so the larger axis is 10, added to B's whole cell bytes, truncated toward zero, packed (y << 8) + x with no clamp; a sum below 0 borrows from the y byte, one above 255 carries | High / Medium | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
+| R2-ENGINE-4341 | ROM2 EN Guard escape: the mode-18 arm hands command word +0x9c unchanged to the walk setter, which stores it as the goal; no clamp in the instructions read; the route search is read for a goal at cell 0 only (R2-ENGINE-3006) | Medium | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
+| R2-ENGINE-4342 | ROM2 EN L2.08845 (no call or dword reference in the whole-image scans of R2-ENGINE-2194): guard planner first; with nothing prepared it walks to its destination, replaced by x 100 or x 70 at two column tests | High / Medium | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
+| R2-ENGINE-4343 | ROM2 EN order 0x19 walker heads to (91, 79); past x 88 it takes order 4 to (82, 47), whose arm attacks the head of the picker list around its own cell when the list is not empty and otherwise walks on | High / Medium / Unknown | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
+| R2-ENGINE-4344 | ROM2 mover whose goal cell holds an adjacent hostile: no read path stores order 3 or a target; the walk ends in order 0xc at the cell reached; no read route runs the order-0xc arm (idle planner) for a player-owned unit | Medium / Unknown | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
+| R2-ENGINE-4345 | ROM2 EN Darkness pulse on a neutral: caster's side turns at once; victim's side only on a pulse with victim +0xac above 10, health below trunc(max / 2) or state 0x10; each such F = 1 call adds 1 to +0xac | High / Medium | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
+| R2-ENGINE-4346 | ROM2 attributed Fire Ball on a neutral: both sides turn hostile at the first occupant it is applied to, through the resolver's F = 0 hook, hit or miss, with no area gate (R2-ENGINE-3572's reading); unattributed case open | Medium | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
+| R2-ENGINE-4347 | ROM2 group patrol: the one shared-point body found (programme 17) moves on when all members are within 9 cells or after 50 ticks, by no enemy condition in the bodies read; no Druid-specific body found; Druid patrol Unknown | Medium | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
+
+### R2-ENGINE-4340
+
+EN `allods2.exe`: the hit hook `L2.04120`, committed whole in EXP-2152 `evidence/generated/win/en-hit-hook.lst` (148
+instructions to `ret 0xc` at `L2.18167`); pass 01 `code-L2.12612.txt`, `code-L2.12613.txt` (16 instructions each, to `ret`);
+`L2.02708` and `L2.04968` as read in R2-ENGINE-2697 (EXP-2251 `09-en/`).
+
+The hook (attacker A, victim B) computes the word it stores at B's command `+0x9c` as follows:
+
+1. Readers. `L2.12612` returns (byte `+0` << 8) + byte `+4` of the record at unit `+0x10`, `L2.12613` returns (byte
+   `+1` << 8) + byte `+5` (pass 01). R2-ENGINE-2696 reads these as fine coordinates: cell byte times 256 plus the
+   fraction byte.
+2. Vector. dx = `L2.12612`(B) - `L2.12612`(A) and dy = `L2.12613`(B) - `L2.12613`(A), each operand masked to 16 bits
+   (`and esi, 0xffff`, `and eax, 0xffff`, `sub esi, eax` at `L2.18168` to `L2.18169` and `L2.18170` to `L2.18171`), kept
+   as doubles.
+3. Scale. |dx| and |dy| through `L2.02708` and `L2.04968` (truncation toward zero, absolute value); `cmp esi, eax` at
+   `L2.18172`, `jle L2.18173`: m = |dx| when |dx| > |dy|, else m = |dy|. s = 10.0 (double at `L2.07821`; the value is
+   read in R2-ENGINE-1491) / m (`fdiv` at `L2.18174`); dx' = dx * s, dy' = dy * s. The larger of |dx'| and |dy'| is 10:
+   the projected point lies 10 cells from B along the larger axis, on the line from A through B.
+4. Base and conversion. y = `L2.02708`(byte `+1` of B's record (`L2.00489`, `and eax, 0xff`) + dy') (`L2.18175` to
+   `L2.18176`), shifted left by 8; x = `L2.02708`(byte `+0` (`L2.00488`) + dx') (`L2.18177` to `L2.18178`) (byte `+0` and
+   `+1` of the record, R2-ENGINE-1730, R2-ENGINE-1897); the word stored (`mov w[eax+0x9c], cx` at `L2.18179`) is the
+   low 16 bits of (y << 8) + x. The base is B's whole cell; B's fraction bytes enter only the vector. `L2.02708`
+   truncates toward zero, so -0.9 becomes 0 and -1.2 becomes -1.
+5. No bound. Between the readers and the store the listing has no compare other than `L2.18172`, no read of a map
+   extent and no clamp. A negative x borrows 1 from the y byte of the packed word (x = -8 stores low byte 0xf8 and
+   y - 1); x or y above 255 carries into the next byte or out of the word; a value between the map's extent and 255 is
+   stored as it is. The flee away cell `L2.06552` clamps its result to 8 .. extent - 9 (R2-ENGINE-2697); this one does
+   not.
+
+So a victim struck within 10 cells of an edge on the side away from the attacker records a cell up to 10 cells beyond
+the edge. A sum below 0 borrows from the y byte (a negative y fills the high byte), a sum above 255 carries, and a sum
+between the map's extent and 255 is stored as it is.
+
+**Confidence.** High for the EN arithmetic, branch and store (whole hook listing, whole readers `L2.12612` and
+`L2.12613`, `L2.02708` and `L2.04968` read in EN). The value 10.0 and the getters `L2.00488`, `L2.00489` are not in
+this experiment's windows (R2-ENGINE-1491, R2-ENGINE-1730, R2-ENGINE-1897). Medium that bytes `+0`, `+1` are the cell
+and `+4`, `+5` the fraction (R2-ENGINE-2696, R2-ENGINE-1139). The result for dx = dy = 0 is R2-ENGINE-1898's (Medium).
+RU is not read here.
+
+**Unknown.** Run: EN original, a victim two cells from the west edge struck by a unit due east of it; save; read the
+victim's command `+0x9c` and compare it with low byte 0xf8 and high byte one below the victim's y.
+
+**Amends.** R2-ENGINE-1491: its Medium for the truncation of the conversion and for the sign convention of dx and dy
+is read in EN (truncation toward zero; B minus A in fine coordinates); the absence of a clamp is stated from the
+listing.
+
+**Builds on.** R2-ENGINE-845, R2-ENGINE-987, R2-ENGINE-1109, R2-ENGINE-1139, R2-ENGINE-1491, R2-ENGINE-1730,
+R2-ENGINE-1897, R2-ENGINE-1898, R2-ENGINE-2696, R2-ENGINE-2697.
+
+**Evidence.** [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) Q8; pass 01; `older-claims.tsv`; EXP-2152
+`en-hit-hook.lst`.
+
+### R2-ENGINE-4341
+
+**Composition.** No body is read for this card beyond R2-ENGINE-4340; it joins the claims named, each at its own
+grade.
+
+1. The stored cell. The hit hook stores the away cell at command `+0x9c` without a clamp (R2-ENGINE-4340).
+2. The Guard step. The EN Group mode-18 arm `L2.04960` passes command word `+0x9c` to `L2.04961` when health differs
+   from its maximum and the stamp difference is below 30, or the difference is below 10, or, with command `+0x20` zero,
+   health differs and `|+0x98 - server +4|` is below 10 (R2-ENGINE-828, High for the arm order and operands;
+   R2-ENGINE-3831 reads the arm's first 256 instructions; `L2.04968` is the absolute value, R2-ENGINE-2697). The RU
+   Guard B loop has the same cases (R2-ENGINE-844).
+3. The setter. `L2.04961` stores command byte `+8` = 1 and word `+0xa` = its argument, with no test (R2-ENGINE-2697
+   item 6, R2-ENGINE-1042).
+4. The walk. No read body tests the goal before the route search (R2-ENGINE-883); the walk start passes the goal bytes
+   to the route search (RU `L2.02867` to `L2.05182`, R2-ENGINE-1931; EN twin `L2.05544`, R2-ENGINE-3685). For a goal
+   outside the cells the search reaches, cell 0 is the case read: the full search ends with goal word 0xffff, the
+   stand-in `L2.05179` runs with limit (d >> 2) + 4, and its probes are 16-bit cell indices, so a negative offset wraps
+   to the far row or column (R2-ENGINE-3006 item 5, R2-ENGINE-879, R2-ENGINE-2315; RU stand-in, EN twin Medium). A goal
+   past the east or south extent, or on a borrowed row, is not read.
+
+So the Guard's escape goal is the hook's unclamped cell: an edge victim's goal can lie past the edge or, after a
+borrow, on another row. Fractions are dropped as R2-ENGINE-4340 states (truncation toward zero of cell plus offset).
+
+**Confidence.** Medium: the hook and `L2.04961` are read whole; the arm is read to the 256-instruction window of
+R2-ENGINE-3831 (`L2.16458..L2.15708` has no clamp); the card takes the hook as the writer of `+0x9c` after the
+constructor's 0 (R2-ENGINE-3006) and cites no census of other writers. The trigger cases rest on R2-ENGINE-828 (meaning
+of `+0x16` and `+0x98` Medium).
+
+**Unknown.** Run: EN original, a map with a Group in mode 18 near the east edge; strike a member from the west so its
+away cell lies past the edge; save after a few group passes; read the member's command `+0x9c`, `+8`, `+0xa`, its cell
+and the route list.
+
+**Amends.** R2-ENGINE-883 and R2-ENGINE-3006: their off-map goal read is cell 0; this card joins it to the hook's
+unclamped word.
+
+**Builds on.** R2-ENGINE-828, R2-ENGINE-844, R2-ENGINE-879, R2-ENGINE-883, R2-ENGINE-1042, R2-ENGINE-1931,
+R2-ENGINE-2315, R2-ENGINE-2697, R2-ENGINE-3006, R2-ENGINE-3685, R2-ENGINE-3831, R2-ENGINE-4340.
+
+**Evidence.** [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) Q2; `older-claims.tsv`.
+
+### R2-ENGINE-4342
+
+EN `allods2.exe`, pass 01 `code-L2.08845.txt` (115 instructions to `ret 4` at `L2.18180`). P is the command block
+`[unit + 0x1c4]`; the unit is the first stack argument.
+
+1. `L2.08867` on the list at P `+0xb4` (the registry's IsEmpty; body not read) nonzero (`test eax, eax`, `je L2.18181`
+   at `L2.18182`) calls `L2.17422(unit)` (an order setter by the registry; body not read).
+2. P byte `+8` = 0 (`L2.18183`). P dword `+4` nonzero (`cmp`, `je L2.18184` at `L2.18185`): P word `+0` = the unit's
+   cell (`L2.03062`), P `+4` = 0.
+3. `L2.08868(unit)`, the guard planner (R2-ENGINE-2175). P byte `+8` nonzero afterwards (`test ecx, ecx`, `je
+   L2.18186` at `L2.18187`, else `jmp L2.18188`) returns: the planner prepared something.
+4. Otherwise P `+4` = 1 and w = P word `+2`. Flag A: low byte of w below 0x55 (`cmp ecx, 0x55`, `jge L2.18189` at
+   `L2.18190`) and the unit's x byte (`L2.00488`) below 0x48 (`cmp eax, 0x48`, `jge L2.18189` at `L2.18191`). Flag B:
+   low byte of w above 0x55 (`cmp eax, 0x55`, `jle L2.18192` at `L2.18193`) and x above 0x62 (`cmp eax, 0x62`, `jle
+   L2.18192` at `L2.18194`). Both flags are computed from the same w, and at most one holds.
+5. A: w = (`L2.07176(0x3c, 0x46)` << 8) + 0x64. B: w = (`L2.07176(0x3c, 0x46)` << 8) + 0x46 (`L2.18195` to `L2.18196`).
+6. P word `+2` = w (`L2.18197`) and `L2.04961(unit, w)`: command byte `+8` = 1, word `+0xa` = w (R2-ENGINE-1042).
+
+So, when its guard planner prepares nothing, the routine walks to its destination word and turns at two columns: a
+destination west of x 85 becomes x 100 once the unit is west of x 72, one east of x 85 becomes x 70 once the unit is east
+of x 98; the new y is drawn by `L2.07176` with 60 and 70 (an inclusive range by the registry's reading; body not read).
+A destination with x exactly 85 is never replaced.
+
+**Confidence.** High for the body, its branches and its stores. Medium for the callees `L2.08867`, `L2.17422`,
+`L2.07176` and for the planner's effect (R2-ENGINE-2175). Reach: the E8, E9 and dword scans of EN and RU find no
+reference to `L2.08845` or to the RU twin `L2.08870` (the registry's pair; its body is not compared, R2-ENGINE-1896). A
+computed call, a jump-table entry outside the dword form, an order loaded from a save or map record and `scenario.dll`
+are outside the scans (Medium, R2-ENGINE-2194). Whether any unit runs the routine is Unknown.
+
+**Unknown.** Whether any unit runs this routine. A run settles it: EN original, a breakpoint on `L2.08845` through
+every campaign mission with an evacuation or patrol scene.
+
+**Amends.** R2-ENGINE-1896: its compare-only reading of `L2.08845` ("tests x against 0x48, 0x55, 0x62 and sets a
+destination") is the whole body above; the compared value of 0x55 is the destination's x, not the unit's.
+
+**Builds on.** R2-ENGINE-1042, R2-ENGINE-1896, R2-ENGINE-1897, R2-ENGINE-2175, R2-ENGINE-2194.
+
+**Evidence.** [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) Q3; pass 01; `older-claims.tsv`.
+
+### R2-ENGINE-4343
+
+EN `allods2.exe`, pass 01 `code-L2.08863.txt` (36 instructions to `ret 8` at `L2.18198`); the selector's order-4 case in
+EXP-2215 `evidence/native/pass5/listings/en-sel L2.02477.txt` (`L2.18199` to `L2.18200`); the order 0x19 planner
+`L2.08844` as R2-ENGINE-1896 reads it.
+
+1. Order 0x19. The planner `L2.08844` sets the walk goal x 0x5b, y 0x4f (91, 79) through `L2.04961` on each call and,
+   when the unit's x byte exceeds 0x58 (88), calls `L2.08869(unit, 0x52, 0x2f)`, which gives order 4 with command word
+   `+0xa` = 0x2f52 (x 82, y 47) and command byte `+8` = 0 (R2-ENGINE-1896; setter body: EXP-2297
+   `evidence/native/01-en/code-L2.08869.txt`, R2-ENGINE-4082 for the `+0x50` store).
+2. Order 4 dispatch. The selector's order-4 case pushes command word `+0xa` and the unit and calls `L2.08863`
+   (EXP-2215 listing, `mov dx, word ptr [ecx + 0xa]` at `L2.18201`).
+3. Order 4 arm. `L2.08863` builds a list with `L2.05944(unit, unit's cell from L2.03062)`, the picker that lists
+   hostiles within the radius byte `+8` of the unit's movement block around the cell (R2-ENGINE-2175, R2-ENGINE-2695;
+   Medium); `L2.02798` on list `+4` nonzero (`test eax, eax`, `je L2.18202` at `L2.18203`) calls the attack planner
+   `L2.03461(unit, list head from L2.04088)`; zero calls `L2.04961(unit, goal word)`, a walk to (82, 47).
+   R2-ENGINE-1923 read the arm's own stores (none) and its two callees; this card adds the branch and the arguments.
+
+So the walker of order 0x19 heads for (91, 79) until its x passes 88; from then on its order is 4 toward (82, 47),
+and on each selector run it engages the first listed hostile near its own cell before walking on. The order-0x18
+planner walks to stage waypoints or a drawn cell (R2-ENGINE-1896, R2-ENGINE-4061); its stage byte keeps init's 0 in
+the code read (R2-ENGINE-3646).
+
+**Confidence.** High for the order-4 arm body, its branch and the selector push, and for the planner bodies
+(R2-ENGINE-1896). Medium for the picker's list and radius (R2-ENGINE-2175) and for what the attack planner does with
+the head (R2-ENGINE-4151). Reach: the setters of orders 0x18 and 0x19 (EN `L2.08871`, `L2.08872`) have no E8, E9 or
+dword reference (R2-ENGINE-2194, R2-ENGINE-4060); 42 register stores of the write census are unclassified, and a call
+through a register, an order loaded from a save or map record and `scenario.dll` are outside the scans. Whether any
+unit receives order 0x19 is Unknown. That order 0x19 is the evacuation walk rests on the shape of the planner and no
+selector found (R2-ENGINE-2194, Medium).
+
+**Unknown.** Run: EN original, play the missions with an evacuation scene and save at intervals; a unit with `+0x50`
+= 0x19 walking toward (91, 79) and then `+0x50` = 4 with command `+0xa` = 0x2f52 confirms the route.
+
+**Amends.** R2-ENGINE-1923: its order-4 row (`L2.08863` stores none; calls the attack planner and the walk) gains the
+branch on the list count and the arguments.
+
+**Builds on.** R2-ENGINE-1896, R2-ENGINE-1923, R2-ENGINE-2175, R2-ENGINE-2194, R2-ENGINE-2695, R2-ENGINE-3646,
+R2-ENGINE-4060, R2-ENGINE-4061, R2-ENGINE-4082, R2-ENGINE-4151.
+
+**Evidence.** [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) Q3; pass 01; `older-claims.tsv`; EXP-2215
+`en-sel L2.02477.txt`; EXP-2297 `code-L2.08869.txt`.
+
+### R2-ENGINE-4344
+
+**Composition.** No body is read for this card; it joins the claims named, each at its own grade, for a unit of the
+player one cell from a standing hostile, given order 1 to the hostile's cell (the Move cursor, R2-ENGINE-2974).
+
+1. Order and goal. The click gives order 1 with the hostile's cell as goal and no target; no occupant or relation of
+   that cell is tested on this path (R2-ENGINE-2974, R2-ENGINE-2311).
+2. Walk. The walk start searches a route (the distance class 1 exceeds k = 0; EN, R2-ENGINE-3685); a goal cell marked
+   in the plane the search reads gets no cost (RU only, R2-ENGINE-1970), and the search then takes a stand-in cell from
+   the rings around the goal, the first strictly lowest grid word (RU `L2.05179`, EN twin Medium, R2-ENGINE-1963,
+   R2-ENGINE-1962).
+3. End. An empty route or arrival at the stand-in ends in the stop chain, which stores order 0xc with command word `+0`
+   = the unit's own cell, `+8` = 0 and no target (R2-ENGINE-880, R2-ENGINE-1121; the stop-chain addresses R2-ENGINE-2974
+   names are RU). No path read stores order 3 or a target from the move.
+4. Order 0xc. Its selector arm is the idle planner `L2.05941` (R2-ENGINE-1923, R2-ENGINE-4153). It takes from list
+   `+0xa64`, then `+0xa88`, the nearest unit within the bound r + 1, r from `L2.05343(unit)`, and clears a candidate
+   farther than r (R2-ENGINE-4080). A candidate goes to `L2.06075`; none goes to `L2.04984` (R2-ENGINE-1075,
+   R2-ENGINE-3001).
+5. Reach of the arm. The selector is called only from the wrapper `L2.02403`, which tests owner `+0x2c`; in two EN
+   launches with a player hero the wrapper had 0 hits while the idle planner was entered from `L2.06123` and
+   `L2.06124` (R2-ENGINE-3686, R2-ENGINE-1078); the RU wrappers are called from the programme-0 route `L2.02463` and
+   from the loop `L2.01724`, whose reach is Unknown (R2-ENGINE-2590).
+
+So no read path turns the move into an attack, and the unit stops with order 0xc on the cell it reached, usually its
+own. The selector's order-0xc arm is the idle planner, which would take the nearest listed unit within range and hand
+it to `L2.06075`; but the selector is called only from the wrapper `L2.02403`, and in two EN launches with a player
+hero the wrapper had 0 hits while the idle planner was entered from `L2.06123` and `L2.06124` (R2-ENGINE-3686,
+R2-ENGINE-1078). No read route runs the order-0xc arm for a player-owned unit, so whether the stopped unit attacks the
+adjacent hostile is Unknown. Roots: R2-ENGINE-1970 is read in RU only, R2-ENGINE-1963's EN twin is Medium, the
+stop-chain addresses are RU.
+
+**Confidence.** Medium for "no read path stores order 3 or a target; order 0xc at the cell reached", the grade of the
+weakest links: whether the hostile's cell is marked in the plane the static search reads (R2-ENGINE-1970, RU) and which
+stand-in cell is taken (R2-ENGINE-1963). Unknown whether the stopped player's unit then acquires the adjacent hostile
+(R2-ENGINE-3686, Medium).
+
+**Unknown.** Whether the order-0xc arm runs for a player's hero; the run named settles it. Run: EN original, a hero one
+cell west of a standing hostile; Move-click the hostile's cell; save at once and after two seconds; compare unit
+`+0x50`, command `+8`, `+0xc` and the hero's cell, with a breakpoint on the selector `L2.02477`.
+
+**Amends.** R2-ENGINE-2974: its open clause "an attack that follows would come from the order-0xc planner's own
+acquisition (not read here)" is joined to the idle planner of R2-ENGINE-4080 and R2-ENGINE-4153 and to the reach limit
+of R2-ENGINE-3686.
+
+**Builds on.** R2-ENGINE-880, R2-ENGINE-1075, R2-ENGINE-1078, R2-ENGINE-1121, R2-ENGINE-1923, R2-ENGINE-1962,
+R2-ENGINE-1963, R2-ENGINE-1970, R2-ENGINE-2311, R2-ENGINE-2590, R2-ENGINE-2974, R2-ENGINE-3001, R2-ENGINE-3685,
+R2-ENGINE-3686, R2-ENGINE-4080, R2-ENGINE-4153.
+
+**Evidence.** [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) Q1; `older-claims.tsv`; registry entries
+named in the experiment page.
+
+### R2-ENGINE-4345
+
+EN `allods2.exe`: the relation helper `L2.04202`, committed whole in EXP-2139
+`evidence/generated/listings/en-combat-relation.txt` (to `ret 0xc` at `L2.18204`); the rest is composed from the claims
+named. C is the Darkness caster, V a victim of another owner, M[X][Y] the relation byte of X's owner toward Y's owner,
+"clear" means its low two bits are 0.
+
+1. Reach. The Darkness area (row 14) pulses every 16 updates onto the first occupant of each cell; the occupant
+   routine attaches the Effect and calls the hit hook (C, V, F = 1) at `L2.05845` when its caster C (area `+0x3c`) is
+   nonzero and both owners exist; RU adds a skip for owners with `+0x2c` (R2-ENGINE-985, R2-ENGINE-1898,
+   R2-ENGINE-2967). The Darkness Effect lowers sight and does no damage (R2-ENGINE-1238, R2-ENGINE-1242), so no resolver
+   call with F = 0 follows from the pulse.
+2. Forward. M[C][V] clear gets bit 0 on the first such call (R2-ENGINE-981).
+3. Reverse. With M[V][C] not clear the helper returns (`jne L2.18205` at `L2.18206`) and changes nothing more. With it
+   clear and F nonzero (`cmp [ebp+0x10], 0`, `je L2.18207` at `L2.18208` not taken) bit 0 is set when any of three
+   tests holds, in this order: the victim's command dword `+0xac` above 10 (`cmp dword ptr [edx + 0xac], 0xa`, `jg
+   L2.18207` at `L2.04666`, signed); signed health word `+0x94` below (signed maximum `+0x96` minus its sign) `sar` 1,
+   that is the maximum halved and truncated toward zero (`cdq`, `sub`, `sar eax, 1`, `cmp ecx, eax`, `jl L2.18207` at
+   `L2.18209`); the victim's dword `+0x54` equal to 0x10 (`cmp dword ptr [eax + 0x54], 0x10`, `jne L2.18210` at
+   `L2.18211`).
+4. Counter. At `L2.18210`, F nonzero adds 1 to command `+0xac` (`L2.18212` to `L2.17225`), after the tests and whether
+   or not bit 0 was set. The count is the victim's, shared by all attackers; the helper is its only traced writer
+   (R2-ENGINE-4021, Medium), and LOAD restores it.
+
+So the answer is a combination. A victim already below half health turns hostile to the caster's owner at the first
+pulse that reaches it; one at half health or more turns at the first pulse after its count has passed 10, the twelfth
+counted call if the count starts at 0; state 0x10 (read as the dead or removed state, Medium, R2-ENGINE-1121) also
+admits it. The caster's side turns at the first pulse.
+
+**Confidence.** High for the helper's tests, their order, the increment and the jumps cited (EN listing whole). Medium
+for the reach (the caster's `+0x3c` nonzero at the apply and the occupant picked, R2-ENGINE-985, R2-ENGINE-1898), for
+the count's other writers (R2-ENGINE-4021) and for bit 0 as the hostility bit (R2-ENGINE-364, R2-ENGINE-502). The
+starting value 0 rests on the EN constructor's fill (R2-ENGINE-3006 item 1, Medium) and not on a read of `+0xac`; a
+unit loaded from a save or map record starts with its stored count (R2-ENGINE-4021). RU is not read here.
+
+**Unknown.** Run: EN original, a map with a neutral owner; a caster casts Darkness over a neutral unit at full health;
+save after each pulse and read both relation bytes and the victim's command `+0xac`; repeat with the victim below half
+health.
+
+**Builds on.** R2-ENGINE-364, R2-ENGINE-502, R2-ENGINE-981, R2-ENGINE-985, R2-ENGINE-1121, R2-ENGINE-1238,
+R2-ENGINE-1242, R2-ENGINE-1898, R2-ENGINE-2951, R2-ENGINE-2967, R2-ENGINE-3006, R2-ENGINE-4021.
+
+**Evidence.** [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) Q6; `older-claims.tsv`; EXP-2139
+`en-combat-relation.txt`.
+
+### R2-ENGINE-4346
+
+**Composition.** No body is read for this card; it joins the claims named, each at its own grade, for a Fire Ball
+(spell 2) cast by a unit of owner A on units of owner B, with M[A][B] and M[B][A] both clear. The answer is
+R2-ENGINE-3572's reading; this card adds the Unknown for the unattributed cast and the grade Medium.
+
+1. Attributed copy. For spell 2 the area apply builds a local copy that carries the area's `+0x44` and applies it to
+   the occupant; `+0x44` is the caster when the predicate `L2.03453` on the caster is 0, which an older card reads as
+   the caster's `+0x3c` being nonzero (R2-ENGINE-3572, R2-ENGINE-985).
+2. Resolver. The copy reaches the occupant's blow resolver, which calls the hit hook (caster, victim, F = 0) after the
+   roll, hit or miss, when the attacker exists, its `+0x3c` is nonzero and both owners exist (R2-ENGINE-2967).
+3. Relations. F = 0 sets bit 0 of M[A][B] and then of M[B][A] with no counter, health or state gate (R2-ENGINE-2968,
+   R2-ENGINE-981). The occupant routine's own hook (F = 1) follows and finds both set (R2-ENGINE-985, R2-ENGINE-3572).
+
+So an attributed Fire Ball turns both owners hostile at the first occupant it is applied to, through the resolver's
+F = 0 hook, hit or miss, before any area gate. The gate of R2-ENGINE-981 (count above 10, health below half, state
+0x10) belongs to the F = 1 path and does not decide this case.
+
+Two readings disagree for a caster whose `+0x3c` is 0: R2-ENGINE-3572 states that only the F = 1 hook then runs, with
+the gate; by R2-ENGINE-985 step 4 the occupant routine returns before its hook when the area's caster `+0x3c` is 0, and
+the apply tail stores that field under the same predicate. Whether the copy's `+0x44` and the area's `+0x3c` come from
+the same test in the Fire Ball apply is not read here; this case stays Unknown.
+
+**Confidence.** Medium: the caster's `+0x3c` being nonzero during the cast (R2-ENGINE-985), the resolver as slot `+0x54`
+of each occupant's class (R2-ENGINE-1151) and the composition. A miss still calls the hook (R2-ENGINE-2967).
+
+**Unknown.** Run: EN original, a map with two computer owners neutral both ways; a unit of one casts Fire Ball on a
+unit of the other; save before and after and compare both relation bytes and the victim's command `+0xac`; repeat with
+a cast whose caster `+0x3c` is cleared by a memory write.
+
+**Builds on.** R2-ENGINE-981, R2-ENGINE-985, R2-ENGINE-1151, R2-ENGINE-2967, R2-ENGINE-2968, R2-ENGINE-3572.
+
+**Evidence.** [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) Q7; `older-claims.tsv`.
+
+### R2-ENGINE-4347
+
+**Composition.** No body is read for this card; it joins the claims named, each at its own grade.
+
+1. Population searched by the older reads (R2-ENGINE-1895, R2-ENGINE-1923): the group programme byte stores of both
+   images (immediate, register and byte width), the programme dispatch (routes 0..5, 17, 18, 19, 0xff), the script
+   action 6 selectors, six order handler bodies read in 1895 and the other eight read for their stores in 1923, and the
+   unit position getter callers. Forms not covered: the unread add and LEA rows and wide stores of R2-ENGINE-1894; a
+   copy of a whole group record, a stream load of a group record from a map or a save and a block move; a patrol held
+   as a sequence of existing script actions or as data. In that population no body has a Druid patrol stage, an enemy
+   scan tied to a patrol phase or a regroup of members without waypoints (R2-ENGINE-1895, Medium, a bounded negative;
+   R2-ENGINE-882, R2-ENGINE-1726).
+2. The shared-point body. Programme 17 (`L2.10425`, set by action 6 p0 17) keeps one point and a tick byte for the
+   group: it picks a new point when every member is within 9 cells of the point (largest Chebyshev distance below 10)
+   or when the tick byte is above 50; the new point is 20 cells from the old point in a drawn direction (8 directions
+   only if the draw's divisor is 0x8000, which is unread, R2-ENGINE-2192), redrawn until inside 8 .. W - 9 and
+   8 .. H - 9. No enemy condition advances it in the two bodies read; the callees' stores to the point and the tick byte
+   are not excluded (R2-ENGINE-2192, Medium). RU body read to its return, EN equal after masking (R2-ENGINE-2192).
+3. Sight and fight. Each call runs the programme 5 handler on the point: group sight (the members' sight marks,
+   R2-ENGINE-988, R2-ENGINE-502), then with enemies the assignment and each member's attack planner or idle step, and
+   without enemies programme 4, which walks every member to the point and runs the distance-gated idle planner near it
+   (R2-ENGINE-2192, R2-ENGINE-1986). The vision is the members' sight scan; the attack range is the planner's.
+4. Regroup. The shared point is every member's goal, so members without waypoints of their own walk to it; in those
+   bodies the point moves on only when all are within 9 cells or after 50 ticks. No guard step at the point was found;
+   near it the idle planner runs (R2-ENGINE-1986).
+5. Campaign use. No campaign map of either root has an action 6 node with selector 17 (R2-ENGINE-2192, census of
+   EXP-2201). The two-column walker `L2.08845` (R2-ENGINE-4342) has a patrol shape and no reference in the scans of
+   R2-ENGINE-2194.
+
+So the original's only group-shared patrol body found advances by member distance and ticks, by no enemy condition in
+the bodies read, and has no Druid-specific phase or vision value; whether the Druid mission's special patrol uses it,
+a script sequence of other actions or a body outside the populations searched is Unknown.
+
+**Confidence.** Medium: a negative bounded by the population and forms above, with programme 17's body at High /
+Medium and its callees' stores unread (R2-ENGINE-2192).
+
+**Unknown.** Run: EN original, play the Druid mission in a copy of the install; save every few updates; read the
+patrolling group's record byte `+0x20`, word `+0xa`, byte `+0x15` and each member's `+0x50` and cell.
+
+**Builds on.** R2-ENGINE-502, R2-ENGINE-882, R2-ENGINE-988, R2-ENGINE-1726, R2-ENGINE-1894, R2-ENGINE-1895,
+R2-ENGINE-1923, R2-ENGINE-1986, R2-ENGINE-2192, R2-ENGINE-2194, R2-ENGINE-4342.
+
+**Evidence.** [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) Q4, Q5; `older-claims.tsv`.
 ## ROM2 mission frame paint layers (EXP-2302)
 
 | ID | Claim | Confidence | Status | Evidence |

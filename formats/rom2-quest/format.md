@@ -1372,6 +1372,38 @@ it calls the unread `L2.08733`. That these routines are the client's is Medium
 (registry pairing, none read); its mode and what it paints are Unknown
 (R2-ENGINE-4183).
 
+## Hit away cell, Guard escape goal, column walkers, held goal cell, Darkness and Fire Ball hostility, group patrol (additions)
+
+Hit away cell: the EN hook takes the vector from attacker to victim in fine coordinates, scales it so its larger axis
+is 10, adds it to the victim's whole cell bytes, truncates each sum toward zero and stores (y << 8) + x with no clamp:
+a sum below 0 borrows from the y byte, one above 255 carries, and one between the map's extent and 255 is stored as it
+is (R2-ENGINE-4340, amending R2-ENGINE-1491). The Guard's escape step hands that word unchanged to the walk setter; no
+clamp stands in the instructions read; the route search is read for a goal at cell 0 only, and a goal past the east or
+south extent or on a borrowed row is not read (R2-ENGINE-4341, amending R2-ENGINE-883 and R2-ENGINE-3006).
+
+Column walkers: the EN routine `L2.08845`, which the scans of R2-ENGINE-2194 find no reference to, runs the guard
+planner and, with nothing prepared, walks to its destination word, replaced by x 100 when the destination is west of
+x 85 and the unit west of x 72, by x 70 when the destination is east of x 85 and the unit east of x 98, y drawn from 60
+and 70 (R2-ENGINE-4342, amending R2-ENGINE-1896). The order 0x19 walker heads to (91, 79); past x 88 it takes order 4 to
+(82, 47), whose arm attacks the head of the picker list around its own cell when the list is not empty and otherwise
+walks on (R2-ENGINE-4343, amending R2-ENGINE-1923). High for the bodies; Medium that order 0x19 is the evacuation walk;
+Unknown whether any unit receives it.
+
+Held goal cell: no read path turns a move onto the cell of an adjacent hostile into an attack; the walk ends in order
+0xc at the cell reached (Medium). Whether the stopped player's unit then acquires the adjacent hostile is Unknown: no
+read route runs the order-0xc arm for a player-owned unit (R2-ENGINE-4344, amending R2-ENGINE-2974; R2-ENGINE-3686).
+
+Neutral hostility: a Darkness pulse turns the caster's side at once; the victim's side turns only on a pulse with the
+victim's count `+0xac` above 10, health below the maximum halved and truncated, or state 0x10, and each such pulse adds
+1 to the count (R2-ENGINE-4345). An attributed Fire Ball turns both sides at the first occupant it is applied to,
+through the resolver's F = 0 hook, hit or miss, with no area gate, as R2-ENGINE-3572 reads it; the unattributed case is
+open between two readings (R2-ENGINE-4346).
+
+Group patrol: the only shared-point body found, programme 17, moves its point on when all members are within 9 cells
+or after 50 ticks, by no enemy condition in the bodies read; members without waypoints walk to the shared point; no
+Druid-specific body was found in the population of R2-ENGINE-1895 and the Druid mission's patrol is Unknown
+(R2-ENGINE-4347).
+
 ## Hero maxima, refill divisor, award cap, server gametype, blow terms, skill LOAD, resistance ceiling, hero loss and skill 5
 
 An EN hero's maximum HP takes its experience term from the stored total +0x130,
