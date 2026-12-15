@@ -2193,6 +2193,91 @@ R2-ENGINE-2794; Medium for the value 0).
 - **Shop refresh.** While Session +0x74 is nonzero, at each Session +0 multiple of 180 the shop request count +8 rises.
   The fill runs only when +8 is above 0 and +4 is 0; otherwise the request waits (R2-ENGINE-4238).
 
+## Session diplomacy, default relations, autosave, reseed, multiplayer sacks and update masks
+
+The EN diplomacy page builds one row per non-null client Player in `+0x9b8`
+whose `+0x34` bit 0 is clear; no instruction of the row builder compares the
+slot with the local Player, so the own Player gets a row when it is listed and
+its `+0x34` bit 0 is clear (its own bit 0 is unread; the dialog may drop rows
+later in the unread `L2.18653`). What `+0x34` bit 0 marks is Unknown
+(R2-ENGINE-4440, which amends R2-ENGINE-3117: the skip it calls bit 1 is the
+test `and 1`; the 0x96 join of item 3 is not re-read and its bit number is
+open). The EN in-process server's arm of message type 0x45 stores, for the
+Player P named by message word +5 and each Player Q, word[Q +4] AND 0x17 into
+M[P][Q] and updates the vision words; the arm's window loads neither
+`[L2.00805]` (Session `+0x74`) nor `[L2.01089]`, while the dispatcher before it
+and the page opener `L2.18652` are unread (Medium), and the RU `a2server.exe`
+arm is unread (R2-ENGINE-4441).
+
+Pairs the map roster does not fill start with the join's values from the
+default bytes 1, 1, 0, 0: 1 both ways (bit 0, the hostility bit of R2-ENGINE-302
+and R2-ENGINE-982) when exactly one of M[n][0] and M[i][0] is zero, else 0; no
+decoded base-register store at Session `+0xa8bc`..`+0xa8bf` was found in EN
+`allods2.exe` or RU `a2server.exe` (Medium: a store through the matrix object
+pointer, an absolute store and a string or copy routine are outside the sweep;
+R2-ENGINE-2652 item 4, R2-ENGINE-4441 and script action 10 name later writers;
+R2-ENGINE-4442, which amends R2-ENGINE-2073). In the RU `a2server.exe`
+admission `L2.18637`, when Session `+0x74` and the second argument are nonzero
+and `[L2.01089]` is 0 or 3, the routine copies rows 2..15 and stores 0x12, and
+in mode 0 sets to 0 the pairs with entries whose `+0x2c` is 0; mode 2 (reached
+from both paths) stores 0x12 toward one named entry and 1 toward another; an
+earlier mode 3 test at `L2.18638` is unread, and the window read ends before
+the routine returns (R2-ENGINE-4443, which amends R2-ENGINE-2073).
+
+On the EN client, in unit arm `L2.00138` when app `+0x5d8` is not 2 and unit
+`+0x1b8` has 0x20, a record mask holding any of 0x1f00 (Medium: bits
+0x100..0x1000 read as `+0x240`..`+0x250`) calls the timed check `L2.18636`,
+which compares GetTickCount against `this+0x110` (stored from `timeGetTime`)
+and calls the character writer `L2.06536` only when more than 15,000 ms passed;
+under the same unit-arm conditions a mask with any of 0x22100000 calls
+`L2.06536`, and message 0x67 calls `L2.06536` when `L2.04502` returns nonzero;
+the writer is skipped in mode 2 (R2-ENGINE-1854). R2-ENGINE-2170 reads a second
+timed save in the award tail (X nonzero, Session `+0x74` set, GetTickCount
+above 15,000). Among the E8 rel32 candidates of `L2.06536` (byte scan, not
+decoded; indirect calls not covered) none saves on time alone (Medium;
+R2-ENGINE-4444, which amends R2-ENGINE-1854).
+
+The RU `a2server.exe` routine `L2.18643` (registry pair of the EN map-load
+method) calls `L2.18644` (which calls `srand`) as the first call after
+`L2.18702` before its first compare, narrowing R2-ENGINE-2568; that `L2.18644`
+reads `timeGetTime` and that every map load reaches `L2.18643` (callers unread)
+are Medium (R2-ENGINE-4449, R2-ENGINE-2568).
+
+With Session `+0x74` nonzero (Medium: multiplayer, R2-ENGINE-2286,
+R2-ENGINE-1912), the EN pass `L2.07004` removes each object with `+0x44` = 0,
+in list order, while the list count (`L2.18678`, calling unread `L2.18679`) is
+above trunc(W/2), and after the pass adds one random sack when `L2.00939(0x14)`
+is 0 (one of 21 values) and the count is below trunc(W/2), drawing gold
+rand(0..400) + 100 when `L2.08465` returns 0. The caller `L2.18684` is unread
+(list identity Medium, cadence Unknown), and the E8 rel32 call census (five
+candidates for `L2.09685`, including the gold-drop arm `L2.13926` and
+`L2.13927` of R2-ENGINE-2981; three for `L2.08463`) is a non-decoded byte scan
+(Medium; R2-ENGINE-4446, which amends R2-ENGINE-2508 and R2-ENGINE-1230). In RU
+`a2server.exe` `L2.18685`, with Session `+0x74` nonzero, the cull limit is
+`L2.18641()` (EN pair W/2, body unread) divided by 8 when `[L2.01089]` is
+nonzero; game type 0 (cooperative: Medium, R2-ENGINE-1909) compares the count
+with `L2.18641()` and calls `L2.18642(1)` (bodies unread, Medium); nonzero
+types reach `L2.06985` (SuperScroll sacks) past an unread compare (Medium that
+every other type calls `L2.06985`, Unknown for the unread compare;
+R2-ENGINE-4447).
+
+No hurt-self command is found among the 24 chat texts, the six Alt-key cases
+and the searched case-sensitive ASCII substrings (`'hurt'` in EN `allods2.exe`
+and RU `a2server.exe`, `'Hurt'` in EN `allods2.exe` only, `'uicide'` in EN
+`allods2.exe` and RU `a2server.exe`; UTF-16, resource strings, RU `allods2.exe`
+and commands chosen by number are not searched or censused; Medium;
+R2-ENGINE-4448).
+
+The EN unit update to a recipient that does not own the unit masks a Human
+unit with `0xc0c000fb` (R2-ENGINE-1240 and R2-ENGINE-2652, High, EN and RU),
+which clears among others the bits 0x4 and 0x100..0x1000 (field per bit
+Medium, EN); a hero (type word 0x21..0x3f) is not masked when `[L2.01066]` is
+zero or its owner's relation byte toward the recipient has 0x10, and the sender
+tail past `L2.18635` is Unknown (R2-ENGINE-4445, which amends R2-ENGINE-1240,
+R2-ENGINE-2652 and R2-ENGINE-817; the non-Human arm of R2-ENGINE-817 withholds
+a maximum equal to parameter 4 after scaling except for classes 26 and 27 in
+EN, Medium for the packet transport).
+
 ## Automatic area casts and Prismatic Spray reach (additions)
 
 In both roots a player owner's mage with Fire Ball, Wall of Fire, Poison Cloud or Blizzard selected passes the router's

@@ -207,6 +207,13 @@ step reaches them, and the reading of the arguments of `L2.08764` and
 | hotkey assignment | C | R2-ENGINE-1854 |
 | 0xb3 or 0xba receipt outside mode 2 | B | R2-SESSION-416 |
 | two pump arms of the application object (client by inference, Medium; message types Unknown) | D; F | R2-ENGINE-1854 |
+| unit update arm `L2.00138` (app +0x5d8 not 2, unit +0x1b8 has 0x20, mode not 2) with a record mask holding any of 0x22100000 | A, E | R2-ENGINE-1854, R2-ENGINE-4444 |
+| the same arm (app +0x5d8 not 2, unit +0x1b8 has 0x20, mode not 2) with a mask holding any of 0x1f00 (Medium: fields +0x240..+0x250), only when GetTickCount minus `this+0x110` (stored from `timeGetTime`) exceeds 15,000 ms | A, E | R2-ENGINE-1854, R2-ENGINE-4444 |
+| message 0x67 when `L2.04502` returns nonzero (mode not 2) | A, E | R2-ENGINE-1854, R2-ENGINE-4444 |
+
+Among the E8 rel32 candidates of `L2.06536` (byte scan, not decoded; indirect calls not covered) none saves on time
+alone (Medium; R2-ENGINE-4444); R2-ENGINE-2170 reads a second timed save in the award tail (X nonzero, Session +0x74
+set, GetTickCount above 15,000).
 
 Neither the creation routine nor its template contains a call of the writer or
 of any routine that calls it; their callees were not followed, so that creation

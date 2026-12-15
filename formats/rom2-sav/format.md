@@ -1762,6 +1762,14 @@ The table at L2.00811 being that Data.bin Units array is inherited, not
 read here. The live default-row and packet delivery composition is Medium.
 — R2-ENGINE-815, R2-ENGINE-817
 
+For a Human unit the same sender masks the update to a recipient that does
+not own the unit with `0xc0c000fb` (R2-ENGINE-1240 and R2-ENGINE-2652, High,
+EN and RU), which clears among others the bits 0x4 and 0x100..0x1000 (fields
++0x240..+0x250; field per bit Medium, EN); a hero (type word 0x21..0x3f) is
+not masked when `[L2.01066]` is zero or its owner's relation byte toward the
+recipient has 0x10, and the sender tail past `L2.18635` is Unknown.
+— R2-ENGINE-1240, R2-ENGINE-2652, R2-ENGINE-4445
+
 One supplied mission-10 document has thirty zero packed actor states.
 Five original-made mission-10 documents have 150 actor records, each
 with a nonzero low-word key; every saved HPmax in both populations is

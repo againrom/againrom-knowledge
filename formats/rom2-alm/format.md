@@ -1102,6 +1102,11 @@ session matrix, whose diagonal is forced to 0x12. No comparison of the player co
 the type-5 case, the Player builder or the diplomacy routine as read (the type-0 count reader was not read).
 — R2-ENGINE-1291
 
+A pair of Players whose words the type-5 rows do not fill starts with the value the session join gave it from the
+default bytes 1, 1, 0, 0: 1 both ways when exactly one of the two Players' kind bytes (M[n][0], M[i][0]) is zero, else
+0 (no decoded base-register store at Session +0xa8bc..+0xa8bf found, Medium: other write forms not swept; R2-ENGINE-2652
+item 4 and R2-ENGINE-4441 name later writers). — R2-ENGINE-4442
+
 File +0x08 is 5000 or 0 in every installed record; the editor gives a new player 5000 in a field whose file
 offset was not read. — R2-ASSET-238, R2-ENGINE-1293
 
