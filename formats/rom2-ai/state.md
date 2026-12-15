@@ -1639,3 +1639,33 @@ and app +0xbc is nonzero, except in mode 3 with a connection global set, where
 it calls the unread `L2.08733`. That these routines are the client's is Medium
 (registry pairing, none read); its mode and what it paints are Unknown
 (R2-ENGINE-4183).
+
+## Inn reward, quest and shop gates
+
+- **Ally reward.** In one EN and one RU `allods2.exe` and one RU `a2server.exe` (chooser and gate bodies), the chooser
+  walks the Units rows and skips an empty name, a name containing ".5", typeID outside 0x40..0x62, typeID 0x52 or 0x59,
+  and typeID 0x45 with face 1. There is no other name test in the bodies read; the RU and a2server name helpers are
+  unread (Medium) (R2-ENGINE-4230). The chooser keeps the first row with the highest XPvalue above 1 and at most its
+  argument, which is R / 16 in the EN builder; 70 Units rows can win at some R. The ally entry is built only when the
+  group holds no unsummoned unit above -10 health of a chooser type (R2-ENGINE-4231). Both amend R2-ENGINE-2369.
+- **Quest class gates.** The kind 2 gate accepts typeID 0x52..0x62, the highest undead row type included; the two later
+  gates accept 0x52..0x63, adding the necromancer rows (R2-ENGINE-4232).
+- **Potion and privileged bypass.** The stat potion needs experience sum +0x130 above 18,000,000 and R at least
+  1,000,000, or the owner-flag test (+0xa78 above 0x32). That test also passes the zero-R exit and the enchant gate
+  (count at least 4 and R at least 1,000,000), not the per-candidate tests. Whether a multiplayer session can set the
+  flag is Medium (R2-ENGINE-4233).
+- **Enchant step near the maximum.** The RU cases with caps 0x14, 8, 8, 5 and 8 take L = M - value capped by the cap,
+  negative above M. The RU cap-1 case and every EN case skip a piece at or above M, and an EN step can pass M by up to
+  cap - 1. The effect of a negative step on the piece is Medium (R2-ENGINE-4234, which amends R2-ENGINE-3890).
+- **Item capacity on read.** `allods2.exe` sets +0x50 when the effect sum exceeds 1.5 x capacity, MagicItems kind
+  exempt, and its reader writes no effect value. `a2server.exe` lowers the first effect value while capacity is below
+  0, except for items on which `L2.17845` returns 1; those items take the tag-2 cap of 3 instead. What `L2.17845`
+  selects is Unknown (R2-ENGINE-4235).
+- **Shop selector.** When [this+0x5d8] is not 2, building kinds 0x22..0x23, 0x5d..0x5f and 0x69..0x6b set trade pages
+  1, 2 and 3. For kinds 0x24..0x5c and 0x60..0x68 the routine stores no page, so the page they open is Unknown
+  (R2-ENGINE-4236).
+- **Outpost respawn.** The unit assignment copies +0x194..+0x19c from its source, and the respawn sets group
+  +0x48/+0x4c from the Outpost. The flag fields that the Inn kill and intercept blocks test are kept; the other tests of
+  those blocks are unread for a respawned group (Medium, R2-ENGINE-4237).
+- **Shop refresh.** While Session +0x74 is nonzero, at each Session +0 multiple of 180 the shop request count +8 rises.
+  The fill runs only when +8 is above 0 and +4 is 0; otherwise the request waits (R2-ENGINE-4238).

@@ -503,6 +503,8 @@ For other class words outside 0xfffd..0xffff, cmp/sbb/inc at L2.11214 sets the f
 
 **Amended.** R2-ENGINE-3890: that element, when the builder makes it, is a copy of a worn piece of unit [P +0x38] with its first effect raised. R2-ENGINE-3891 answers the Unknown on the effect at or beyond the bound: slot +0x38 equips the copy on the requesting unit; EN keeps it when a piece was displaced and the equip was accepted, RU only when the displaced piece has dword +0x54 set; slot +0x3c removes it on an empty slot in EN and in RU when nothing marked was displaced. A refused EN equip returns the copy itself, which `L2.16600` deletes, leaving the unit as before. That the entry is at index count - 1 or above and reaches this arm keeps this card's Medium.
 
+**Amended.** R2-ENGINE-4230, R2-ENGINE-4231: the ally entry's chooser (EN `L2.17843`, RU `L2.11211`) skips the Units rows R2-ENGINE-4230 lists and keeps the first row with the highest XPvalue above 1 and at most its argument; the gate (EN `L2.17844`, RU `L2.04394`) builds the entry only when the group holds no unsummoned unit above -10 health of a chooser type.
+
 ### R2-ENGINE-2370
 
 In both main.res files, zero-based text/main.txt rows 288 and 289 contain %s. Row 290 contains %d, %02d, %s in order. The three quest section keys and five reward section keys are present at the listed rows. The committed measurements leave the argument meanings, recovery advice and on-screen use unconfirmed. %02d specifies a minimum width of two. In text/quest.txt the three section headers for quests 4, 5 and 6 occur at rows 22, 28 and 36 in both roots. The five reward keys and row pairs EN/RU are treasureitem 80/81, treasuremoney 83/84, treasurexp 86/88, treasureenchant 89/92 and treasureally 92/95. R2-ASSET-215 (High) records the reward headers. R2-ENGINE-344 (Medium) and EXP-2041 record dialogue-builder references. The new bilingual measurements supply row indices and printf signatures. The earlier keys and dialogue references do not establish substitution meanings.
@@ -59122,7 +59124,7 @@ R2-ENGINE-3852, R2-ENGINE-3853, R2-ENGINE-3855, R2-ENGINE-343, R2-ENGINE-050.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-3890 | ROM2 Inn reward list (RU, EN): when four school-skill words exceed 75 and R >= 1000000, or the owner byte allows, the last entry is a copy of one worn weapon, shield or armour piece with effects, its first effect raised by A. | High / Medium | ● active | [EXP-2288](../experiments/EXP-2288-rom2-enchant-reward/EXP-2288.md) |
+| R2-ENGINE-3890 | ROM2 Inn reward list (RU, EN): when four school-skill words exceed 75 and R >= 1000000, or the owner byte allows, the last entry is a copy of one worn weapon, shield or armour piece with effects, its first effect raised by A. | High / Medium | ● active (amended) | [EXP-2288](../experiments/EXP-2288-rom2-enchant-reward/EXP-2288.md) |
 | R2-ENGINE-3891 | ROM2 Inn enchant entry taken: slot +0x38 equips the copy on the visitor; EN keeps it when a piece was displaced and the equip was accepted, RU only when that piece has the +0x54 mark; else +0x3c removes it. | High / Medium | ● active | [EXP-2288](../experiments/EXP-2288-rom2-enchant-reward/EXP-2288.md) |
 | R2-ENGINE-3892 | ROM2 Inn enchant entry: the EN cell is the copy as an item; taking it sends unit change mask L2.11538; the RU undo also sends message 0x92 code 5. The client's redraw is unread. | High / Medium / Unknown | ● active | [EXP-2288](../experiments/EXP-2288-rom2-enchant-reward/EXP-2288.md) |
 
@@ -59200,6 +59202,10 @@ R2-ENGINE-2342, R2-ENGINE-2369, R2-ENGINE-3855, R2-ENGINE-391, R2-ENGINE-407, R2
 `evidence/native/02/code-L2.16654.txt`, `slots-5db*.txt`; `evidence/native/03/code-L2.16669.txt`, `jumptable-L2.16635.txt`;
 `evidence/derived/jumptable-ru-en.tsv`; EXP-2131 `evidence/derived/code/p7-ru-gencaller-L2.00058.txt`,
 `p7-en-gencaller-L2.05646.txt`.
+
+**Amended.** R2-ENGINE-4234: "RU sets L = min(M - value, cap)" holds in five of six cases (caps 0x14, 8, 8, 5, 8); the
+RU cap-1 case `L2.16668` sets L = 1 only below M and leaves 0 otherwise, so it skips a piece at or above M as every EN
+case does. In the five cases L is negative above M.
 
 ### R2-ENGINE-3891
 
@@ -63031,3 +63037,248 @@ entry a row's glyphs use (the font method `L2.00720` is unread).
 **Builds on.** R2-ENGINE-313, R2-ENGINE-888, R2-ENGINE-1303.
 
 **Evidence.** [EXP-2300](../experiments/EXP-2300-rom2-misc-1/EXP-2300.md) Q11; pass 01; EXP-2037 listing.
+## ROM2 Inn reward, quest and shop gates (EXP-2304)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4230 | ROM2 Inn ally chooser (one EN and one RU allods2.exe, one RU a2server.exe; chooser bodies): skips a Units row with ".5" in its name, an empty name, typeID outside 0x40..0x62, 0x52, 0x59, or 0x45 with face 1; no underscore test | High / Medium | ● active | [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) |
+| R2-ENGINE-4231 | ROM2 Inn ally offer (one EN and one RU allods2.exe, one RU a2server.exe; chooser and gate bodies): only when the group holds no unsummoned unit above -10 health of a chooser type; 70 Units rows can win at some R | High / Medium | ● active | [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) |
+| R2-ENGINE-4232 | ROM2 Inn quest class gates (EN and RU listings, the compares of R2-ENGINE-536 per locale): the kind 2 gate accepts typeID 0x52..0x62, the highest undead row type included; the two later gates accept 0x52..0x63 | High | ● active | [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) |
+| R2-ENGINE-4233 | ROM2 Inn reward builder (EN, RU listings): the stat potion needs sum +0x130 above 18,000,000 and R >= 1,000,000, or the owner-flag test, which also passes the zero-R exit and the enchant gate (count >= 4 and R >= 1,000,000) | High / Medium | ● active | [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) |
+| R2-ENGINE-4234 | ROM2 Inn enchant step (EN, RU listings): RU cases with caps 0x14, 8, 8, 5, 8 take L = M - value capped by the cap, negative above M; the RU cap-1 case and every EN case skip a piece at or above M; EN passes M by up to cap - 1 | High / Medium | ● active | [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) |
+| R2-ENGINE-4235 | ROM2 item read: allods2.exe (EN, RU) flags +0x50 when the effect sum exceeds 1.5 x capacity, MagicItems exempt; a2server lowers the first effect while capacity < 0, except items on which L2.17845 returns 1 (tag-2 cap of 3) | High / Medium / Unknown | ● active | [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) |
+| R2-ENGINE-4236 | ROM2 shop selector (EN L2.00602, RU L2.00603): when [this+0x5d8] is not 2, kinds 0x22..0x23, 0x5d..0x5f, 0x69..0x6b set trade page 1, 2, 3; every other kind stores no page, so the page it opens is Unknown | High / Unknown | ● active | [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) |
+| R2-ENGINE-4237 | ROM2 Outpost respawn (EN, RU listings): the unit assignment copies +0x194..+0x19c from its source and the respawn sets group +0x48/+0x4c from the Outpost; the flag fields the Inn kill and intercept blocks test are kept | Medium | ● active | [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) |
+| R2-ENGINE-4238 | ROM2 shop refresh (EN, RU tick masked-equal; a2server refill equal to EN; a2server tick read): while Session +0x74 is nonzero, each Session +0 multiple of 180 raises +8; the fill runs only when +8 > 0 and +4 = 0 | High / Medium | ● active | [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) |
+
+### R2-ENGINE-4230
+
+Population: one EN and one RU `allods2.exe` and one RU `a2server.exe`, the chooser bodies read to `ret`: EN `L2.17843`
+(pass 01, 148 instructions), RU `L2.11211` (pass 02; masked-equal to EN in 148 of 148 lines, `evidence/derived/pairs.tsv`)
+and a2server `L2.17846` (pass 03, 128 instructions, the same tests on a 0x30-byte record table at +0x90/+0x94; not
+paired). Each walks the Units rows of table object `L2.00811` +0x8c from index 1 to count - 1. A row is skipped when:
+
+- its name length (EN `L2.05360`) is 0;
+- slot 0x1d (parameter 29, typeID) is below 0x40 (`jl`) or above 0x62 (`jg`);
+- slot 0x1d is 0x45 and slot 0x1e (parameter 30, face) is 1;
+- slot 0x1d is 0x52 or 0x59;
+- the name contains the string ".5" (EN find `L2.00997` returns other than -1; the string is at EN `L2.17847`, RU
+  `L2.17848`, a2server `L2.17849`, each read as ".5" in passes 01, 04 and 05).
+
+There is no other name test in the three bodies read to `ret`; no underscore form is tested. The parameter numbers follow
+the Units layout of R2-ASSET-202. `evidence/derived/unit-types.tsv` applies the row test to the 175 Units rows with
+typeID 0x40..0x6a (EN rows equal RU rows): 73 pass it.
+
+**Confidence.** High for the typeID and face tests in all three bodies and for the EN name tests, whose helpers are read
+(R2-ENGINE-3729, R2-ENGINE-2790). Medium for the RU and a2server ".5" search and name length: their helpers (`L2.01289`,
+`R2.0158`, the RU twin of `L2.05360`) are not read here (R2-ENGINE-777).
+
+**Unknown.** The RU and a2server helper bodies.
+
+**Amends.** R2-ENGINE-2369: its ally entry's chooser skips exactly the rows listed here.
+
+**Builds on.** R2-ENGINE-777, R2-ENGINE-2369, R2-ENGINE-2790, R2-ENGINE-3729, R2-ASSET-202.
+
+**Evidence.** [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) questions Q1 and Q2; passes 01 to 05.
+
+### R2-ENGINE-4231
+
+Population: one EN and one RU `allods2.exe` and one RU `a2server.exe`; chooser and gate bodies. The chooser of
+R2-ENGINE-4230 takes an argument V and keeps a row whose slot 0x25 (parameter 37, XPvalue) is at most V (`jg` skip) and
+greater than the best so far (`jle` skip); the best starts at 1. The first row with the highest qualifying XPvalue wins;
+none gives 0. V = signed R / 16 is read at the call in the EN builder only. In `evidence/derived/unit-types.tsv` 70 rows
+pass the row test with XPvalue above 1 and can win at some R (Urd 1, Root 0 and Orc_ShamanLeader 0 cannot win).
+
+The gate EN `L2.17844` (pass 01, 69 instructions), RU `L2.04394` (pass 02, masked-equal to EN in 69 of 69 lines) and
+a2server `L2.17850` (pass 03, the same tests, not paired) counts units in the group list whose summoner key +0x148 is 0
+(R2-ENGINE-776), signed health +0x94 is above -10, typeID +0xe lies in 0x40..0x62, is not 0x52 or 0x59, and is not 0x45
+with byte +0x4b equal to 1. No name test is made. The EN builder skips the ally entry when the count is nonzero
+(`jne L2.17851`) or the chooser returns 0, and stores typeID | face << 8 at entry +0x42. The a2server builder's calls to
+the gate and the chooser are reference-scan candidates only (pass 03), not decoded.
+
+**Confidence.** High for the gate tests and the selection rule in the bodies read. Medium for the argument outside EN
+and for the a2server builder's use of the two routines.
+
+**Unknown.** The RU and a2server argument at the call.
+
+**Amends.** R2-ENGINE-2369: the ally entry is built only when this gate counts no unit and the chooser returns a row.
+
+**Builds on.** R2-ENGINE-776, R2-ENGINE-2369, R2-ENGINE-4230, R2-ASSET-202.
+
+**Evidence.** [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) question Q2; passes 01 to 03;
+`evidence/derived/unit-types.tsv`.
+
+### R2-ENGINE-4232
+
+This card repeats the compares of R2-ENGINE-536 per locale. The offer generator listings EN `L2.02769` (1360
+instructions) and RU `L2.02768` (1364 instructions, `evidence/derived/counts.tsv`) hold three typeID windows with a lower
+bound 0x52 (`jl`) and an upper bound read by `jg` (`evidence/derived/class-gates.tsv`):
+
+| gate | EN upper compare | RU upper compare | accepted typeIDs |
+|---|---|---|---|
+| kind 2 (R2-ENGINE-536) | `L2.17852` `cmp ecx,0x62` / `jg L2.17853` | `L2.17854` / `jg L2.16722` | 0x52..0x62 |
+| second | `L2.17855` `cmp edx,0x63` / `jg L2.17856` | `L2.17857` / `jg L2.17858` | 0x52..0x63 |
+| third | `L2.17859` `cmp ecx,0x63` / `jg L2.17860` | `L2.17861` / `jg L2.17862` | 0x52..0x63 |
+
+The highest typeID of the undead rows, 0x62 (M_Skeleton rows), passes all three; the label "undead" comes from the row
+names of R2-ASSET-202. In the Units census 22 rows have typeID 0x52..0x62 and 23 rows have 0x63 (the Necromancer and
+Necro_ rows), 45 in 0x52..0x63.
+
+**Confidence.** High: the bounds are the listed compares and jumps in both locales.
+
+**Unknown.** None.
+
+**Builds on.** R2-ENGINE-536, R2-ENGINE-3785, R2-ENGINE-3902, R2-ASSET-202.
+
+**Evidence.** [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) question Q3; EXP-2068 listings;
+`evidence/derived/class-gates.tsv`, `unit-types.tsv`.
+
+### R2-ENGINE-4233
+
+In the reward builder EN `L2.05646` (1306 instructions) and RU `L2.00058` (1369 instructions), R = `[ebp-0x18]`, H =
+the requesting unit `[[ebp+8]+0x38]`, and the owner-flag test is EN `L2.01037`, RU `L2.11127`:
+
+- zero-R exit: EN `L2.17863` `cmp R,0` / `jne`; else the test, `jne` continues (RU `L2.11209`).
+- stat potion: EN `L2.17864` `cmp [H+0x130],0x112a880` / `jle L2.17865`; `cmp R,0xf4240` / `jge L2.17866` offers;
+  otherwise the test, `je L2.17867` skips (RU `L2.02374`..`L2.17104`).
+- enchant gate (count at least 4 and R at least 1,000,000): EN `L2.16612` `cmp [ebp-0x10],4` / `jl`; `cmp R,0xf4240` /
+  `jge` continues; otherwise the test, `je L2.17868` skips (RU `L2.16605`..`L2.16611`).
+
+The per-candidate tests that follow (a stat below its threshold, R2-ENGINE-3970; a qualifying worn piece,
+R2-ENGINE-3890) are not bypassed. The flag test returns nonzero when owner byte +0xa78 is above 0x32 (R2-ENGINE-297),
+which only a "##Cowar" chat line sets while +0x74 is clear.
+
+**Confidence.** High for the three gates. Medium that no multiplayer session can set the flag: a composition of
+R2-ENGINE-297 with this read.
+
+**Unknown.** Whether any other writer of +0xa78 exists outside the bodies R2-ENGINE-297 read.
+
+**Builds on.** R2-ENGINE-297, R2-ENGINE-2258, R2-ENGINE-2342, R2-ENGINE-2369, R2-ENGINE-3890, R2-ENGINE-3970.
+
+**Evidence.** [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) questions Q4 and Q7; EXP-2131 listings.
+
+### R2-ENGINE-4234
+
+The limit L is RU `[ebp-0x130]`, EN `[ebp-0x128]`, set to 0 before the case dispatch (RU `L2.16621`, EN `L2.17869`).
+
+- RU (EXP-2288 `code-L2.16668.txt`, 91 instructions): the cases with caps 0x14, 8, 8, 5 and 8 compute M - value with `sub`
+  and keep it when not above the cap (`cmp eax,0x14` / `jle` at `L2.17870`; the others likewise), so L is negative
+  above M. The cap-1 case at `L2.16668` sets L = 1 only when value < M (`jge` skip) and leaves 0 otherwise.
+- EN (EXP-2288 `code-L2.16669.txt`, 42 instructions): each case stores its cap when value < M (`cmp` / `jge` skip at
+  `L2.17871`) and leaves 0 otherwise.
+
+Both then run the same arithmetic (RU `L2.16626`, EN `L2.16628`): L = 0 skips the candidate; A = R × L / 8,000,000
+(`cdq`, signed `idiv`); A = 0 becomes 1; A above L (`jle`, signed) becomes L; A × C above signed word +0x48 becomes
++0x48 / C. A RU piece below M never passes M; for a RU piece above M, A = M - value when R is at most 8,000,000 and a
+smaller A when R is larger. An EN piece below M gets A up to the cap and can pass M by up to cap - 1.
+
+**Confidence.** High for the arithmetic. Medium for the effect of a negative A on the piece, which rests on
+R2-ENGINE-3890 adding A to the value.
+
+**Unknown.** Whether an authored piece above its maximum exists on any map. A run that gives a RU Inn an over-maximum
+worn piece would show the value after the step.
+
+**Amends.** R2-ENGINE-3890: "RU sets L = min(M - value, cap)" holds in five of six cases; the cap-1 case skips a piece at
+or above M.
+
+**Builds on.** R2-ENGINE-3890.
+
+**Evidence.** [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) questions Q5 and Q6; EXP-2288 and
+EXP-2131 listings.
+
+### R2-ENGINE-4235
+
+`allods2.exe` EN `L2.07628` (EXP-2210 listings, to `L2.17872`) and RU `L2.17873` (pass 02, to `L2.17874`) read each
+nonempty item record, call item slot +0x4c (R2-ENGINE-2335) and sum the effects (EN `L2.03900`, RU `L2.05643`) into S.
+They set +0x50 = 1 when S is above 3 × word +0x48 / 2 (`jle` skip) and the kind is not 0xe (MagicItems): EN takes
+(+0x40 >> 8) AND 0xf through `L2.03913`; the RU reader calls `L2.06352` (twin of EN `L2.03913`, read in R2-ENGINE-711)
+and compares the low byte with 0xe. Then they subtract S from word +0x48. The reader bodies write no effect value; the
+callees are older reads. EN and RU are two reads: their tails are not masked-equal (`evidence/derived/pairs.tsv`).
+R2-SESSION-516 shows the hosted loader using +0x50.
+
+`a2server.exe` `L2.17875` (passes 03 and 06) calls slot +0x4c and then `L2.17876` (pass 07, 43 instructions), which,
+when slot +0x50 returns 0, sets word +0x48 to the product of the two table doubles at +0x60 selected by bytes +0x46
+and +0x45, minus `L2.17877(item)`. Then:
+
+- `L2.17845(item)` = 0 (`L2.17878`): while signed word +0x48 < 0 (`jge L2.17879` exits) and the first effect exists
+  with value +0x40 at least 2 (`jge` at `L2.17880`), the value drops by 1 and `L2.17876` runs again.
+- otherwise: byte +0x46 of 4 or 2 changes nothing; else a first effect with tag 2 and value above 3 is set to 3
+  (`L2.17881`..`L2.17882`).
+
+So a2server lowers the first effect value while capacity is below 0, except for items on which `L2.17845` returns 1;
+those items take the tag-2 cap of 3 instead. `L2.17845` (pass 07, 19 instructions) returns 1 when dword +0x2c is nonzero
+and dword +0x1c is 2.
+
+**Confidence.** High for both readers. Medium/Unknown for what `L2.17845`, +0x2c and +0x1c select (whether they mark
+artifacts is not read) and Unknown for the map item template reader.
+
+**Unknown.** The template reader of either program. A save holding an over-capacity item loaded by a2server, then read
+back, would show the lowered first effect.
+
+**Builds on.** R2-ENGINE-711, R2-ENGINE-941, R2-ENGINE-1764, R2-ENGINE-2335, R2-SESSION-516.
+
+**Evidence.** [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) question Q8; passes 02, 03, 06, 07.
+
+### R2-ENGINE-4236
+
+The selector EN `L2.00602` (EXP-2281 listing, 117 instructions) and RU `L2.00603` (pass 02, 117 instructions; not
+masked-equal, addresses differ, so two reads). When [this+0x5d8] is 2 the page comes from `L2.00271`, which is not read.
+Otherwise the selector subtracts 0x22 from the building kind, sends values above 0x49 to the default label (`ja`) and
+indexes a byte table read in passes 01 and 04 (`evidence/derived/selector-cases.tsv`):
+
+| kinds | EN case | page stored |
+|---|---|---|
+| 0x22..0x23 | `L2.17883` | 1 (child +0xf8) |
+| 0x5d..0x5f | `L2.17884` | 2 (child +0x100) |
+| 0x69..0x6b | `L2.17885` | 3 (child +0xfc) |
+| 0x24..0x5c, 0x60..0x68, others | `L2.17886` | none: the page local is not stored on that path |
+
+RU cases are `L2.17887`, `L2.17888`, `L2.17889`, `L2.17890` with the same ranges. The three page ranges are the
+Shop-class kinds of R2-ENGINE-512 and R2-ASSET-124. Every path sets +0x404 |= 2, as R2-ENGINE-3733 reads.
+
+**Confidence.** High for the table and the stores. Unknown for the page opened on the default path: the local is unset
+there and the callers' stack is unread.
+
+**Unknown.** The `L2.00271` branch; the page on the default path. A run that uses a non-Shop building of kind 0x24..0x5c
+would show it.
+
+**Builds on.** R2-ENGINE-512, R2-ENGINE-518, R2-ENGINE-1910, R2-ENGINE-3733, R2-ASSET-124.
+
+**Evidence.** [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) question Q11; passes 01, 02, 04.
+
+### R2-ENGINE-4237
+
+The unit assignment (EN `L2.05385`, RU `L2.00106`, R2-ENGINE-1174; EXP-2158 listings from `L2.17891` / `L2.17892`)
+copies +0x194, +0x198 and +0x19c from its source argument and stores +0x148 from the unit itself (no value flows from the
+source); whether that source is the template stored by `L2.02517` is unread. The respawn (R2-ENGINE-1818) sets group
++0x48 and +0x4c from Outpost +0xc4 and +0xc8, the same type-10 flags that set them at map load (R2-ENGINE-537,
+R2-ENGINE-1670). The flag fields that the kill and intercept blocks test (R2-ENGINE-3902: groups +0x48 and +0x4c, units
++0x19c) are kept; the quest-key, level and distance tests of those blocks are not read for a respawned group.
+
+**Confidence.** Medium.
+
+**Unknown.** The source of the copy and the further tests. A run that kills and respawns an Outpost group, then opens an
+Inn, would show the offers.
+
+**Builds on.** R2-ENGINE-537, R2-ENGINE-1174, R2-ENGINE-1670, R2-ENGINE-1818, R2-ENGINE-3850, R2-ENGINE-3902.
+
+**Evidence.** [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) question Q12; EXP-2158 listings.
+
+### R2-ENGINE-4238
+
+The shop tick EN `L2.00828` and RU `L2.02651` (EXP-2253 listings, masked-equal in 50 of 50 lines) and the a2server tick
+`L2.17893` (pass 03, 62 instructions, read separately, not paired): while the Session +0x74 global is nonzero (`cmp` /
+`jne`), at each Session +0 multiple of 180 (`idiv`, `test edx`) shop +8 rises by 1 and the pending refill runs. The
+refill EN `L2.00829` and a2server `L2.17894` (pass 05, masked-equal in 20 of 20 lines) calls the fill (EN `L2.00803`,
+a2server `L2.16324`) only when +8 > 0 (`jle` skip) and +4 = 0 (`jne` skip), then sets +8 to 0; otherwise +8 is kept.
+R2-ENGINE-471 and R2-ENGINE-2757 read the EN pair and R2-ENGINE-1383 the RU twins; the a2server pair is new here.
+
+**Confidence.** High for the tick and refill. Medium that +4 counts open deals and that Session +0 advances once per
+world pass (R2-ENGINE-471, R2-ENGINE-2757).
+
+**Unknown.** The wall-clock period; a multiplayer run timing two refills would show it.
+
+**Builds on.** R2-ENGINE-471, R2-ENGINE-1383, R2-ENGINE-2339, R2-ENGINE-2757.
+
+**Evidence.** [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) question Q13; passes 03, 05; EXP-2253
+listings.
