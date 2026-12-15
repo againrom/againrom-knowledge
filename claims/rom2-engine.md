@@ -19644,6 +19644,8 @@ cell rest on unread consumers.
 
 **Amended.** R2-ENGINE-667 narrows the View-coordinate meaning through selected bounds and draw consumers. R2-ENGINE-670 reads two unit vtable slots, the selected-field setter and panel controls. Actual client membership, followed unit and first-frame delivery remain Unknown.
 
+**Amended.** R2-ENGINE-4202: the word-array reader `L2.03129` differs from the int-array reader for type 0: it fills nothing and calls the throw `L2.05734`; type 1 gives the zero-extended byte at record +4.
+
 ### R2-ENGINE-615
 
 The pump arm `L2.03124` tests client +0x80. When zero it calls
@@ -42487,6 +42489,8 @@ last-write time, Medium); entry 0x78 is `main.txt` line 120, `New Character` (Me
 `evidence/nav/nav3/scans/en-app3d8-stores.txt`; result handler: EXP-2035
 `evidence/measured/en-app-command-L2.00787.txt`.
 
+**Amended.** R2-SESSION-778: app +0x3d8 is the dword +0xa of server message 0xe, which `L2.17895` fills from the global `L2.17896` (zero-filled, no direct store; value 0 is Medium); the base object is Medium; the stores L2.08664 and L2.08665 write 0.
+
 ### R2-ENGINE-1841
 
 The EN routine `L2.08323`(unit) returns at once unless Session (`[L2.00805]`) +0x1a8 is 0 and
@@ -46411,7 +46415,7 @@ Every cell the position checks name is a scalar of the check node (an authored c
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-2564 | ROM2 EN LOAD reads the list `[Session+0x7c]+0x10` (the caster list of R2-ENGINE-1011, Medium) with `L2.06950`; no direct call from the load route reaches the map build `L2.00186` or the caster stage `L2.02687`. | High / Medium | ● active (amended) | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
-| R2-ENGINE-2565 | ROM2 list append has three direct callers: `L2.11939`, `L2.11940` and unread `L2.11941`; with these callers a saved empty list gives an empty list after LOAD (the third site and the compiler `L2.00201` are Unknown). | Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+| R2-ENGINE-2565 | ROM2 list append has three direct callers: `L2.11939`, `L2.11940` and unread `L2.11941`; with these callers a saved empty list gives an empty list after LOAD (the third site and the compiler `L2.00201` are Unknown). | Medium | ● active (amended) | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
 
 ### R2-ENGINE-2564
 
@@ -46453,6 +46457,8 @@ With R2-ENGINE-2564 and the direct callers named, a save whose list is empty giv
 
 **Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 4; `evidence/native/10-en`, `10-ru`.
 
+**Amended.** R2-ENGINE-4201: the third append site `L2.11941` is the read arm of the dword-list serializer `L2.17897` (vtable `L2.17898` slot +8), which appends file dwords to its own list; the compiler `L2.00201` makes no direct call of the append or the stage.
+
 ## ROM2 shortcut cell setters (EXP-2245)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -46485,7 +46491,7 @@ So a cell that held a kind-2 item with a payload and is then assigned a book slo
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-2567 | ROM2 EN Hall rows are document rows: id +0 names `main\text\Docs\%d.txt` (+4 nonzero) or `graphics\interface\Docs\%d.bmp` (+4 zero); by direct references a row is added only by the startup adder, the file reader or construction in a resize. | High / Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+| R2-ENGINE-2567 | ROM2 EN Hall rows are document rows: id +0 names `main\text\Docs\%d.txt` (+4 nonzero) or `graphics\interface\Docs\%d.bmp` (+4 zero); by direct references a row is added only by the startup adder, the file reader or construction in a resize. | High / Medium | ● active (amended) | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
 
 ### R2-ENGINE-2567
 
@@ -46505,6 +46511,8 @@ EN `allods2.exe`, `evidence/native/13-en`, `14-en`, `15-en`; reference to the co
 **Builds on.** R2-ENGINE-775, R2-ENGINE-1064, R2-ENGINE-1067, R2-SESSION-035, R2-SESSION-384, R2-SESSION-597.
 
 **Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 6; passes 13 to 15.
+
+**Amended.** R2-ENGINE-4200: the size setter's shrink, equal-size and above-capacity branches are read; after any call the array holds exactly the requested count, so a LOAD leaves the file's rows (High for the setter; the reader's call and the overwrite of +0 and +4 are R2-SESSION-663, Medium).
 
 ## ROM2 random state and its seeding (EXP-2245)
 
@@ -46546,7 +46554,7 @@ Population. The generator searched is the CRT state dword `[getptd()+0x14]` of `
 | R2-ENGINE-2617 | ROM2 EN AreaEffect factory `L2.04735` calls `L2.12043`, which through base `L2.12038` sets dword +0x3c = 0, +0x48 = 0; DirectDamage `L2.12044` (factory unread) sets +0x44 = 0 and via `L2.03782` bytes +0x3c, +0x3d = 0. | High / Medium | ● active (amended) | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
 | R2-ENGINE-2618 | ROM2 RU `allods2.exe` Hall document adder `L2.12045` has one caller, `L2.12046`; `L2.12047`, the shifted twin of EN `L2.11411` by address (body unread), has none; the row constructor and setter have callers in the two adders and the resize. | High / Medium | ● active | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
 | R2-ENGINE-2619 | ROM2 EN and RU Hall row count and row index routines have 7 and 14 direct callers, in the Hall class and view code; the two view row methods write at most +0x38 and call no row setter or append directly; the archive has no direct caller. | High / Medium | ● active | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
-| R2-ENGINE-2620 | ROM2 RU `a2server.exe` holds the Hall document strings and an adder-shaped window from `L2.12048` (entry `L2.12049` inferred) whose nine call targets follow the RU adder's order (roles inferred by order); callers are not scanned. | Medium | ● active | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
+| R2-ENGINE-2620 | ROM2 RU `a2server.exe` holds the Hall document strings and an adder-shaped window from `L2.12048` (entry `L2.12049` inferred) whose nine call targets follow the RU adder's order (roles inferred by order); callers are not scanned. | Medium | ● active (amended) | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
 
 ### R2-ENGINE-2615
 
@@ -46664,12 +46672,14 @@ RU `a2server.exe`, `evidence/native/10-ru-srv`, `11-ru-srv`, `12-ru-srv`; tables
 **Builds on.** R2-ENGINE-2567, R2-ENGINE-2618, R2-SESSION-597.
 
 **Evidence.** [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) question 2; passes 10 to 12.
+
+**Amended.** R2-ENGINE-4200: the direct callers of `L2.12049` (one, `L2.17899`), `L2.12142` (three) and `L2.12143` (two) are scanned; the roles stay Medium.
 ## ROM2 multiplayer join: client request, server arms and the character loader (EXP-2248)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-2630 | ROM2 EN join: A+0x2f bit 0 or mode 2 sends 0x48 with the stat bytes; else 0xbe uploads to loader `L2.01818`; null A, E or D refuses. | High / Medium | ● active | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
-| R2-ENGINE-2631 | ROM2 RU loader `L2.01819` = EN (712/712 masked); `a2server.exe` `L2.12154` 645/712, hero named from A+0xc; caller loads server file. | High / Medium | ● active | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
+| R2-ENGINE-2630 | ROM2 EN join: A+0x2f bit 0 or mode 2 sends 0x48 with the stat bytes; else 0xbe uploads to loader `L2.01818`; null A, E or D refuses. | High / Medium | ● active (amended) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
+| R2-ENGINE-2631 | ROM2 RU loader `L2.01819` = EN (712/712 masked); `a2server.exe` `L2.12154` 645/712, hero named from A+0xc; caller loads server file. | High / Medium | ● active (amended) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
 | R2-ENGINE-2632 | ROM2 EN Church, kind 4: calls `L2.08897`, `L2.08898`, `L2.08899`; owner +0xa50 = Session +0; no health, mana or money store read. | High / Medium | ● active (amended) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
 | R2-ENGINE-2633 | ROM2 EN join dword: byte 0 `L2.08018`, byte 1 app +0x4d8, bytes 2, 3 level bounds 1..4 set by loader `L2.01814` from the best skill. | High / Medium | ● active | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
 | R2-ENGINE-2634 | ROM2 EN list `L2.08651`: kept `*.a2c` newest first by last-write time; last row main.txt line 120 `New Character`; mode 2: only it. | High / Medium | ● active (amended) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/) |
@@ -46750,6 +46760,8 @@ R2-ENGINE-1911, R2-ENGINE-2157, R2-SESSION-516, R2-SESSION-670.
 
 **Evidence.** [EXP-2248](../experiments/EXP-2248-rom2-mp-character/EXP-2248.md) question 2; passes 1 and 3.
 
+**Amended.** R2-SESSION-776: the lock file of step 2 is created after the load attempt even when the character file failed to open, and the disconnect pass L2.06937 deletes it for each player it removes; the map-load clear L2.17900 deletes it when its first line equals the string at L2.10121 (content unread); R2-SESSION-775 reads the length handling of both paths.
+
 ### R2-ENGINE-2631
 
 RU `allods2.exe` and `a2server.exe`. `evidence/native/05-ru`, `06-ru`, `07-ru` (loader `L2.01819`), `04-ru-srv` to
@@ -46780,6 +46792,8 @@ join with a stored character and check whether the hero has the file's statistic
 **Builds on.** R2-ENGINE-2630, R2-ENGINE-1852, R2-ENGINE-1208, R2-ENGINE-1921, R2-ENGINE-2213.
 
 **Evidence.** [EXP-2248](../experiments/EXP-2248-rom2-mp-character/EXP-2248.md) question 2; passes 5 to 9.
+
+**Amended.** R2-SESSION-775: its "at most 0xffff bytes" is read as cmp eax, 0xffff / jbe at L2.17901; above it the loader returns 0.
 
 ### R2-ENGINE-2632
 
@@ -47858,7 +47872,7 @@ R2-ENGINE-2178 is not re-read here.
 | R2-ENGINE-2791 | ROM2 EN Load lock L2.02009: FindFirstFileA on the process current directory (GetCurrentDirectoryA at L2.12229 into global L2.12152) plus \game*.sav; L2.01096 adds 0x10 to byte L2.02007 when none is found. | High / Medium | ● active | [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) |
 | R2-ENGINE-2792 | ROM2 EN application mode word +0x5d8 is stored by eight instructions in eight routines: 0 at three (one in the main window procedure), 1 at L2.08716, 2 at L2.01084 and L2.00826, 3 at L2.08725 and L2.08714. | High / Medium | ● active | [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) |
 | R2-ENGINE-2793 | ROM2 EN session close L2.02060 opens famehall.dat with mode argument 0x1001 (not a cut-scene mask flag) and writes the record table of app+0x598 through L2.02062: count, then per record (stride 16 in memory). | Medium | ● active | [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) |
-| R2-ENGINE-2794 | ROM2 EN a store at displacement 0x3d8 in L2.00466 copies the dword at +0xa of a record pointer; the base object is not shown to be the application (R2-ENGINE-1840). List L2.08651 compares a file key with that field. | Medium | ● active | [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) |
+| R2-ENGINE-2794 | ROM2 EN a store at displacement 0x3d8 in L2.00466 copies the dword at +0xa of a record pointer; the base object is not shown to be the application (R2-ENGINE-1840). List L2.08651 compares a file key with that field. | Medium | ● active (amended) | [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) |
 
 ### R2-ENGINE-2790
 
@@ -47968,6 +47982,8 @@ So the value tested by `L2.08651` is not a constant of the image; the first stor
 **Builds on.** R2-ENGINE-775, R2-ENGINE-1840.
 
 **Evidence.** [EXP-2254](../experiments/EXP-2254-rom2-menu-magic/EXP-2254.md) question ROM2-A37; passes 3 to 5.
+
+**Amended.** R2-SESSION-778: the record of the store at `L2.08663` is server message type 0xe (selector 0xb of the handler's byte table); its dword +0xa comes from `L2.17896` in the builder `L2.17895`; the base object is Medium; the stores L2.08664 and L2.08665 write 0.
 
 ## ROM2 EN view tick counter and the 0x451 message sites (EXP-2254)
 
@@ -55043,7 +55059,7 @@ So both clients take the three fields as raw single bytes; EN shows a byte above
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-3420 | ROM2 EN L2.03129 (REG array reader): the third argument at its 10 direct calls is a caller-frame array or a field of [ebp-0x88], none the local Player's relation array (Medium: body unread, a computed call not excluded) | High / Medium | ● active | [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) |
+| R2-ENGINE-3420 | ROM2 EN L2.03129 (REG array reader): the third argument at its 10 direct calls is a caller-frame array or a field of [ebp-0x88], none the local Player's relation array (Medium: body unread, a computed call not excluded) | High / Medium | ● active (amended) | [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) |
 | R2-ENGINE-3421 | ROM2 EN run, mission 50: pokes of M[4][1] (2 to 0x10, 0x10 to 0, then 1 with M[1][4] 1) reached the local word 4 only at the next LOAD (0x22, 0x0a, 0x02, 0x41); L2.01852 and the 0xb9 arm ran once per LOAD | High / Medium | ● active | [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) |
 | R2-ENGINE-3422 | ROM2 EN: the first recount after LOAD (return L2.15285) is called by the join L2.02723; its reset store L2.11255 writes [[G+0x3c]+0x45] = 0 for each group G in list +0x28 of each Player with +0x2c nonzero | High / Medium | ● active | [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) |
 | R2-ENGINE-3423 | ROM2 EN run, mission 50: the human player's hero groups read +0x45 = 1 at inventories after a menu LOAD and three in-game LOADs and at four reads within 10 s of a health write (read 182 again within 5 s); no player group was read asleep | High / Medium | ● active | [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) |
@@ -55076,6 +55092,8 @@ So at each of the 10 direct calls the third argument is an array the caller hold
 **Builds on.** R2-ENGINE-614, R2-ENGINE-3117, R2-SESSION-577.
 
 **Evidence.** [EXP-2270](../experiments/EXP-2270-rom2-runs-groups-2/EXP-2270.md) D1; passes 1 and 2.
+
+**Amended.** R2-ENGINE-4202: the body of `L2.03129` is read (EN; RU `L2.17902` equal after masking).
 
 ### R2-ENGINE-3421
 
@@ -62683,6 +62701,133 @@ R2-ENGINE-2287, R2-ENGINE-2289, R2-ENGINE-2291, R2-ENGINE-2293, R2-ENGINE-2501, 
 R2-ENGINE-3532.
 
 **Evidence.** [EXP-2301](../experiments/EXP-2301-rom2-editor-1/EXP-2301.md) Q1 to Q8.
+
+## ROM2 save and character-file questions: Hall rows, casters, REG word arrays (EXP-2303)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4200 | ROM2 EN Hall row size setter L2.11427 leaves exactly n rows: it builds rows up to n, destroys rows past n, keeps an equal count, and above capacity copies and grows; four direct callers, among them the save reader | High / Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
+| R2-ENGINE-4201 | ROM2 EN third append site L2.11941 is the read arm of the dword-list serializer L2.17897; it appends file dwords to its own list; the compiler L2.00201 makes no direct call of the append; which list the class is stays Medium | High / Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
+| R2-ENGINE-4202 | ROM2 REG word-array reader (EN L2.03129 = RU L2.17902 masked): a type-1 scalar gives one word, the zero-extended byte at record +4; type 3 gives each dword's low word; any other type goes to a throw call | High / Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
+
+### R2-ENGINE-4200
+
+EN `allods2.exe`, `evidence/native/01/code-L2.11427.txt` (220 instructions from `L2.11427`, through its `ret 8` at
+`L2.17903`) and `refs-L2.11427.txt`; RU `a2server.exe`, `evidence/native/04/refs-L2.12049.txt`, `refs-L2.12142.txt`,
+`refs-L2.12143.txt`.
+
+The size setter `L2.11427(n, grow)` of the Hall row array (rows of 0x3c bytes; size at +8, capacity at +0xc, rows at
++4):
+
+1. n = 0 (`cmp [ebp+8], 0` at `L2.17904`, `jne L2.17905`): destroys the rows with `L2.11966` and frees the block when
+   rows exist (R2-ENGINE-2567).
+2. No block (`cmp [ecx+4], 0` at `L2.17906`, `jne L2.17907`): allocates and builds n rows with `L2.11967`
+   (R2-ENGINE-2567).
+3. n at most the capacity (`cmp ecx, [eax+0xc]` at `L2.17908`, `jg L2.17909` past it):
+   - n above the size (`cmp eax, [edx+8]` at `L2.17910`, `jle L2.11968` past it): builds rows size..n-1 with
+     `L2.11967` at `L2.12114`;
+   - size above n (`cmp edx, [ebp+8]` at `L2.17911`, `jle L2.17912` past it): destroys rows n..size-1 with `L2.11966`
+     at `L2.17913`;
+   - n equal to the size: neither call;
+   - then size = n (`L2.17914`).
+4. n above the capacity (`L2.17909`): it takes a grow step, clamped to 4..0x400 on the branch that computes it
+   (`cmp [ebp-8], 4` at `L2.17915`, `cmp [ebp-8], 0x400` at `L2.17916`; the step's source is not stated here); it allocates (`L2.03261`), copies the old rows
+   (`L2.04443`), builds the new rows (`L2.11967` at `L2.12115`), frees the old block (`L2.07040`) and stores the new size.
+
+So after any call the array holds exactly n rows, and the rows below the old size keep their contents. Direct call
+sites of `L2.11427`: `L2.11428` (the save reader `L2.00383`), `L2.17917` (the row clear `L2.11429`), `L2.17918` (the
+array archive `L2.11415`), `L2.17919` (the insert `L2.11414`).
+
+With R2-SESSION-663: the reader sets the size to the file's count and then overwrites +0 and +4 of every row, so after a
+LOAD the rows are the file's rows, whatever count the Hall held before (High for the setter; the reader's call and the
+overwrite of +0 and +4 are R2-SESSION-663, Medium).
+
+RU `a2server.exe`: the adder-shaped entry `L2.12049` has one direct call site, `L2.17899`; `L2.12142` has three
+(`L2.17920`, `L2.17921`, `L2.17922`) and `L2.12143` two (`L2.17923`, `L2.17924`), so the two adder-shaped bodies and one
+routine at `L2.17925` call them. The routine holding `L2.17899` and the second adder-shaped body are not read here.
+
+**Confidence.** High for the branches and call sites read in EN. Medium for the RU `a2server.exe` roles (adder, row
+constructor and row setter by call order, R2-ENGINE-2620) and for the meaning of the routine holding `L2.17899`.
+
+**Unknown.** What writes a second Hall document row in play. Run: EN original, take a campaign step that grants a
+document, save, and read the pair count of the tail.
+
+**Amends.** R2-ENGINE-2567 and R2-SESSION-663: the shrink, equal-size and above-capacity branches are read, so a LOAD
+replaces the rows by the file's rows (High for the setter). R2-ENGINE-2620: the direct callers of the three RU
+`a2server.exe` entries are scanned. R2-SESSION-666: the callers of the setter are the four named; the callers of
+L2.11414 and L2.11413 are R2-ENGINE-2567's.
+
+**Builds on.** R2-ENGINE-2567, R2-ENGINE-2620, R2-SESSION-597, R2-SESSION-663, R2-SESSION-666.
+
+**Evidence.** [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) Q6; passes 01 and 04.
+
+### R2-ENGINE-4201
+
+EN `allods2.exe`, `evidence/native/01/code-L2.17897.txt` (the routine to its `ret 4` at `L2.17926`),
+`code-L2.17927.txt`, `refs-L2.17897.txt`, `refs-L2.17898.txt`, `refs-L2.06950.txt`; committed EXP-2085 listing
+`evidence/derived/code/en-compiler-L2.00201.txt` (entry to `ret 8` at `L2.06994`).
+
+- `L2.11941`, the third direct call of the list append `L2.11952` (R2-ENGINE-2565), lies in `L2.17897`, not in a
+  routine of its own: `L2.17927` is an instruction inside it. `L2.17897` tests the archive direction (`L2.01537`); when
+  storing it writes the count `this+0xc` and each node's dword; when loading it reads a count (`L2.04177`) and, for each,
+  reads 4 bytes (`L2.17928`) and appends that value to `this` (`L2.11941`). It creates no object.
+- Its only reference is the `.rdata` dword `L2.17929`, slot +8 of the table `L2.17898`; no direct call. The table address
+  is stored as an immediate at `L2.17930` and `L2.17931`.
+- The LOAD read of the caster list `[Session+0x7c]+0x10` is the direct call of `L2.06950` (R2-ENGINE-2564); `L2.06950` has
+  two direct call sites, `L2.11937` and `L2.11938`, both in the document serializer `L2.00243`.
+- The compiler `L2.00201` (called on LOAD from `L2.00243`, registry) makes no indirect call, and none of
+  its direct call targets is the append `L2.11952`, the caster stage `L2.02687`, its append site `L2.11940`, the map build `L2.00186`,
+  the list clear `L2.11950` or the caster creators `L2.11951`, `L2.05956`.
+
+With R2-ENGINE-2564 and R2-ENGINE-2565: a mission save whose caster list is empty gives an empty list after LOAD on the
+direct paths read. The third append site fills a list of the `L2.17898` class with file dwords; nothing read ties that
+class to the caster list.
+
+**Confidence.** High for the bodies, references and the compiler's direct call census. Medium for `L2.01537`
+(direction test), `L2.04177` and `L2.17928` (read of 4 bytes), identified by use. Medium that no object of the
+`L2.17898` class is the caster list (its constructors at `L2.17930` and `L2.17931` are not read): which list the class
+is stays Medium. Medium that the compiler's callees reach no append (callees not read).
+
+**Unknown.** Whether a standing building casts after such a LOAD. Run: EN original, load a save written with a type-9
+building and the list count zero, then watch whether the building casts.
+
+**Amends.** R2-ENGINE-2565: the third append site is identified as the dword-list serializer's read arm.
+
+**Builds on.** R2-ENGINE-2564, R2-ENGINE-2565.
+
+**Evidence.** [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) Q3; pass 01; EXP-2085 listing.
+
+### R2-ENGINE-4202
+
+EN `allods2.exe` `evidence/native/01/code-L2.03129.txt`, RU `allods2.exe` `evidence/native/03/code-L2.17902.txt` (85
+instructions each, to `ret 0xc`); `evidence/derived/pairs.tsv` (equal at all 85 positions after masking).
+
+The reader `L2.03129(dir, key, array)` looks the key up twice through `L2.03131` and returns 0 when it is absent
+(`je L2.17932` at `L2.17933`). It takes the type as (record +0xc & 0xe) >> 1:
+
+- type 3 (`cmp [ebp-8], 3` at `L2.17934`, `je L2.17935`): the array size is record +8 / 4, and element i is the low word
+  of the dword at pool + record +4 + 4i (`mov dx, word ptr [edx+ecx*4]` at `L2.17936`);
+- type 1 (`cmp [ebp-8], 1` at `L2.17937`, `jne L2.17938` past it): the array size is 1 and element 0 is
+  `movzx si, byte ptr [edx+4]` (`L2.17939`), the low byte of record +4 zero-extended to 16 bits;
+- any other type (0 included): it pushes `L2.17940`, builds a string and calls `L2.05734` (`L2.17941`), a throw by shape
+  (Medium); it does not fill the array.
+
+With R2-ENGINE-3087 (the Selection loop looks each word up as a 16-bit key of the client object table): a saved
+`Objects/Selection` that is a single scalar v selects the object whose key is v & 0xff; a value above 255 selects a
+different object or none. A scalar is not rejected.
+
+**Confidence.** High for the two bodies. Medium for the throw (the body of `L2.05734` is not read) and for the effect on
+the LOAD route of a throw.
+
+**Unknown.** What LOAD does when a Selection key has type 0 or 2. Run: EN original, load a save whose Selection is a
+scalar 300 and see which unit is selected.
+
+**Amends.** R2-ENGINE-3420: the body of `L2.03129` is read. R2-ENGINE-614: the word-array reader is not the int-array
+reader's shape for type 0: it fills nothing and calls the throw.
+
+**Builds on.** R2-ENGINE-614, R2-ENGINE-3087, R2-ENGINE-3420, R2-SESSION-577.
+
+**Evidence.** [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) Q9; passes 01 and 03.
 
 ## ROM2 open divergence questions of fresh pass 3, group 1 (EXP-2300)
 

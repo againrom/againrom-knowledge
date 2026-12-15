@@ -1914,6 +1914,36 @@ it calls the unread `L2.08733`. That these routines are the client's is Medium
 (registry pairing, none read); its mode and what it paints are Unknown
 (R2-ENGINE-4183).
 
+## Save tail, character-file server handling, Hall rows, casters, Selection scalars and hotkey cells (additions)
+
+Document markers: LOAD reads both 0xBADFACE1 dwords into one local and compares neither, then reads the 400-byte
+trailer, in the load arms of the three routines read (EN and RU `allods2.exe`, RU `a2server.exe`) (R2-SESSION-774,
+amending R2-SESSION-018). Hall rows (EN): the row array's size setter leaves exactly the requested count, keeping the
+rows below the old size, so, with R2-SESSION-663 (Medium), a LOAD leaves the file's rows; by direct references in EN and
+RU `allods2.exe` no second adder caller is found (R2-SESSION-666, Medium); the RU `a2server.exe` adder-shaped entry has
+an unread caller (R2-ENGINE-4200, amending R2-ENGINE-2567, R2-ENGINE-2620, R2-SESSION-663 and R2-SESSION-666). Casters
+(EN): the third append site is the read arm of a dword-list serializer reached only through its table slot, and the
+script compiler makes no direct call of the append, so an empty saved caster list stays empty on the paths read; which
+list the serializer's class is stays Medium (R2-ENGINE-4201, amending R2-ENGINE-2565). Selection: a single REG scalar
+gives one word, the low byte of its value, so a scalar v selects the object keyed v & 0xff; other types reach a throw
+(R2-ENGINE-4202, amending R2-ENGINE-3420 and R2-ENGINE-614). Hotkey cells (EN): built by the list object constructor,
+whose callers are not scanned; in the displacement census no New Game, mission start or town entry routine writes them;
+that a binding persists across missions and towns until a LOAD, a section-C character load or a key assignment is
+Medium (R2-SESSION-779, amending R2-SESSION-598 and R2-SESSION-662).
+
+Server character files: RU `a2server.exe` refuses an own file above 0xffff bytes; the EN in-process server reads the
+whole file into the record with no compare, and its loader copies a dword length (R2-SESSION-775, amending
+R2-ENGINE-2631; Medium for the EN record buffer). EN `allods2.exe` keeps a lock file `chr\<name>\lockflag`; no lock field
+is read in the loaders read. The EN own-file join refuses while the file exists and writes it after the load attempt,
+even when the character file failed to open; the disconnect pass deletes it for each player it removes; the map-load
+clear deletes it when its first line equals a string whose content is unread; the RU `a2server.exe` loader tests none
+(R2-SESSION-776, amending R2-ENGINE-2630 and R2-SESSION-671). A+0x2f bit 0 (EN) has two readers in a bit-0 load census,
+the join submit (set: statistics packet 0x48, which carries no file items; clear: upload) and the Esc write; the EN
+server loader does not read it (R2-SESSION-777, amending R2-SESSION-514; Medium). The character list's owner key app
++0x3d8 (EN) is, by the store in the client handler (Medium), the dword of message 0xe, or 0 by two other stores; the
+message's dword comes from a zero-fill global with no direct store (R2-SESSION-778, amending R2-ENGINE-1840 and
+R2-ENGINE-2794; Medium for the value 0).
+
 ## Inn reward, quest and shop gates
 
 - **Ally reward.** In one EN and one RU `allods2.exe` and one RU `a2server.exe` (chooser and gate bodies), the chooser

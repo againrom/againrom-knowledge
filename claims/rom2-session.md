@@ -262,7 +262,7 @@ The shared ALM record-header primitive is a three-way byte-identical match acros
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-017 | A ROM2 single-player `game*.sav` uses the ROM1 envelope with magic `Bsg&` (0x26677342): same 16-byte header, version 0x0BAD0002, word-codec blob and 256-byte label at the blob end. | High | ✔ promoted | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
-| R2-SESSION-018 | The ROM2 document serializer reproduces the ROM1 head, Player-list position, world-present byte, world-half order and 400-byte trailer; ROM2 adds one object list after the last world list. | High / Medium | ✔ promoted | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
+| R2-SESSION-018 | The ROM2 document serializer reproduces the ROM1 head, Player-list position, world-present byte, world-half order and 400-byte trailer; ROM2 adds one object list after the last world list. | High / Medium | ✔ promoted (amended) | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
 | R2-SESSION-019 | ROM2 session raw data is 10,374 bytes against ROM1's 4,374, and ROM2 terrain is a sparse key list over cell indices 0x807 up to 0xedee (exclusive) plus a sub-object, not the ROM1 cell table. | High / Medium | ✔ promoted (amended) | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
 | R2-SESSION-020 | The ROM2 Player body keeps ROM1's 51-byte scalar prefix widths and adds a 2,560-byte raw block, a 36-byte raw suffix and no Diary; Player grows 112 to 2,688 runtime bytes. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
 | R2-SESSION-021 | After the label ROM2 keeps the ROM1 `&YA1` store and its key names, then writes a count-prefixed pair list, the `scenario.dll` `ScenarioSave` record and nine length-prefixed blocks in place of ROM1's campaign record. | High / Unknown | ✔ promoted (amended) | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
@@ -287,6 +287,8 @@ On load the ROM2 world-half branch constructs the map from the named scenario th
 **Confidence.** High for the head, Player-list, flag, trailer and the position of every world-half call (read from both call sequences and the decompiled bodies); Medium for the identity of the three leading and trailing lists (Buildings, SpellEffects, Sacks by position only; their class programmes were not read).
 
 **Unknown.** Whether the second 0xBADFACE1 written by ROM2 is a constant or a stored global; the element class of `R2.0173`; whether its list is empty in a typical single-player save; the semantics of the eleven head `u32`.
+
+**Amended.** R2-SESSION-774: the marker reads are read by disassembly in EN `allods2.exe` (`L2.00243`), RU `allods2.exe` (`R2.0120`, the image of this card's address) and RU `a2server.exe` (`L2.17942`): both dwords are read, neither is compared.
 
 ### R2-SESSION-019
 
@@ -6510,6 +6512,8 @@ Accept arm ORs 4). R2-ENGINE-2630: after a client load the join submit reads `th
 `en-site-L2.08762.txt`, `en-site-L2.06536.txt`; committed `out/code/listings/en-charfile-client.txt`,
 `en-charfile-server.txt` (EXP-2052) and `evidence/generated/listings/en-chr-writer-L2.08323.txt` (EXP-2209).
 
+**Amended.** R2-SESSION-777: a bit-0 load census of list object +0x30 finds two readers, the join submit and the Esc write.
+
 ### R2-SESSION-515
 
 Entry writer `L2.08808` writes u16 kind, u16 value, u32 n and n bytes; entry reader `L2.08809` reads the same. The
@@ -6938,7 +6942,7 @@ whose available list holds a kind 2 id and compare the saved ids.
 | R2-SESSION-595 | ROM2 `Scenario.dll` place record: D2.00017 stores arguments 1, 2 at +0, +4 and calls USER32 SetRect on +8 with (a3, a4, a3+a5, a4+a6); the found writers of the 16 bytes are this path and archive read D2.00108. | Medium | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 9 |
 | R2-SESSION-596 | ROM2 automatic-casting sender EN L2.03117 / RU L2.01562 has three direct call sites per root; EN receive arm L2.08856 stores the byte at [Player +0x34] +0x20; the last writer on each route stays Unknown. | Medium / Unknown | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 3 |
 | R2-SESSION-597 | ROM2 EN Hall rows: of adders L2.11410 (id, 1) and L2.11411 (id, 0) only L2.11410 is called, once at L2.11412 with id 1; appends L2.11413 and L2.11414 not censused for callers; array archive L2.11415 refills the rows. | Medium | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 4 |
-| R2-SESSION-598 | ROM2 EN client cells: kind 1 holds a spell panel slot; kind 2 holds word +6, byte +0xa and bytes at pointer +0xc of an object from the list at panel +0x84, stored by L2.08769 (class and panel unread); a LOAD or section C refills them. | Medium | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 5 |
+| R2-SESSION-598 | ROM2 EN client cells: kind 1 holds a spell panel slot; kind 2 holds word +6, byte +0xa and bytes at pointer +0xc of an object from the list at panel +0x84, stored by L2.08769 (class and panel unread); a LOAD or section C refills them. | Medium | ● active (amended, branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 5 |
 | R2-SESSION-599 | ROM2 EN Player +0x10 and +0x14 are 0 from the constructor; join L2.00197 stores its first two arguments there, message dwords +0xa and +0xe at the one call L2.04452. | Medium | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 6 |
 | R2-SESSION-600 | ROM2 EN automatic-casting byte +0x20: R2.0026 with +0x5d8 not 3 sends type 0x04, then [L2.01503]; no direct site in town routines L2.02974, L2.00860, L2.00266; their callees, new game, return to town unread, so town value Unknown. | Medium | ● active (amended, branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 3 |
 
@@ -7072,6 +7076,8 @@ save, restart the program, load and press both; compare the nine cells of a seco
 **Amended.** R2-SESSION-662 narrows the item identity of the kind-2 object (Medium) and R2-ENGINE-2566 reads the setters: a cell cleared by word +0 keeps its length and payload.
 
 **Evidence.** [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 5.
+
+**Amended.** R2-SESSION-779: `L2.11441` is the cell constructor `L2.05276`, used by the list object constructor `L2.00529` for the nine cells; the cells are not written by a New Game, mission start or town entry routine in the 0x4dc displacement census (Medium).
 
 ### R2-SESSION-599
 
@@ -7232,11 +7238,13 @@ Composition of R2-ENGINE-768, R2-SESSION-036, R2-SESSION-515, R2-SESSION-598 and
 
 **Amended.** R2-ENGINE-3088: the panel of `L2.08769` is the object at app `+0xe8` (vtable `L2.14512`, built at `L2.14631`, stored at `L2.14513`), the receiver of the key's kind-2 message; its recall arm is read. The class name, the item identity and the target of slot `+0x7c` stay Medium or Unknown as above.
 
+**Amended.** R2-SESSION-779: the cells are not written by a New Game, mission start or town entry routine in the 0x4dc displacement census (Medium).
+
 ## ROM2 Hall pair rows in a save (EXP-2245)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-663 | ROM2 EN pair rows in a save are the Hall document rows: u32 count, then (id, flag) per row, then Hall +4 and +8; a new campaign writes the one startup row (1, 1) and New Game keeps rows; a load replaces them with the file's. | Medium | ● active | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
+| R2-SESSION-663 | ROM2 EN pair rows in a save are the Hall document rows: u32 count, then (id, flag) per row, then Hall +4 and +8; a new campaign writes the one startup row (1, 1) and New Game keeps rows; a load replaces them with the file's. | Medium | ● active (amended) | [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) |
 
 ### R2-SESSION-663
 
@@ -7255,6 +7263,8 @@ Composition of R2-ENGINE-2567, R2-SESSION-035, R2-SESSION-384, R2-SESSION-597 an
 **Builds on.** R2-ENGINE-775, R2-ENGINE-2567, R2-SESSION-035, R2-SESSION-076, R2-SESSION-238, R2-SESSION-283, R2-SESSION-384, R2-SESSION-597, R2-SESSION-660.
 
 **Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 6; passes 13 to 15.
+
+**Amended.** R2-ENGINE-4200: the size setter's other branches are read, so a LOAD leaves exactly the file's rows (High for the setter); the RU `a2server.exe` adder callers are scanned.
 
 ## ROM2 random state in a mission save (EXP-2245)
 
@@ -7286,7 +7296,7 @@ So after a load through the paths read, the draw sequence depends on the time of
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-665 | ROM2 EN mission-save LOAD restores casters without starting casts; the next tick that passes the turn test starts one cast per caster with a pick survivor, from saved Q +0x14, +0x3c, block bytes, `[Session+0xf8]`, the pick. | Medium | ● active | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
-| R2-SESSION-666 | ROM2 by direct E8 or E9 references and dwords in the EN and RU `allods2.exe` images, no routine adds a second Hall document row after (1, 1); a save with one carries both. Array growth and `a2server.exe` callers unscanned. | Medium | ● active | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
+| R2-SESSION-666 | ROM2 by direct E8 or E9 references and dwords in the EN and RU `allods2.exe` images, no routine adds a second Hall document row after (1, 1); a save with one carries both. Array growth and `a2server.exe` callers unscanned. | Medium | ● active (amended) | [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) |
 
 ### R2-SESSION-665
 
@@ -7323,6 +7333,8 @@ Composition of R2-ENGINE-2567, R2-ENGINE-2618, R2-ENGINE-2619, R2-ENGINE-2620, R
 **Builds on.** R2-ENGINE-2567, R2-ENGINE-2618, R2-ENGINE-2619, R2-ENGINE-2620, R2-SESSION-384, R2-SESSION-597, R2-SESSION-663.
 
 **Evidence.** [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) question 2; passes 6 to 12.
+
+**Amended.** R2-ENGINE-4200: the callers of the setter are the four named; the callers of L2.11414 and L2.11413 are R2-ENGINE-2567's.
 ## ROM2 save over an existing file (EXP-2259)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7397,6 +7409,235 @@ four bytes, the offset-4 dword against zero, the presence of the label, and the 
 
 **Evidence.** [EXP-2259](../experiments/EXP-2259-rom2-owner14/EXP-2259.md) Q-ROM2-saveoverwrite; passes 12, 13 and 14;
 `older-claims.tsv`.
+
+## ROM2 save and character-file questions: markers, size, lock file, upload bit, owner key, hotkey cells (EXP-2303)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-774 | ROM2 document LOAD reads both 0xBADFACE1 marker dwords into one local and compares neither, then reads the 400-byte trailer: EN allods2.exe L2.00243, RU allods2.exe R2.0120, RU a2server.exe L2.17942 | High | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
+| R2-SESSION-775 | ROM2 server character file size: RU a2server.exe refuses an own file above 0xffff bytes (cmp, jbe); the EN in-process server reads GetLength bytes into the record with no compare; the EN loader copies a dword length | High / Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
+| R2-SESSION-776 | EN allods2.exe: ROM2 join refuses while chr\<name>\lockflag exists, then writes it; disconnect pass L2.06937 deletes it for each player it removes; map-load clear L2.17900 deletes it if its first line equals the string at L2.10121 (unread) | High / Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
+| R2-SESSION-777 | ROM2 EN A+0x2f bit 0 (list object +0x30) has two readers by a bit-0 load census: the join submit (set: stat packet 0x48, clear: upload the file) and the Esc write; the EN server loader L2.01818 does not read it (R2-SESSION-514, Medium) | High / Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
+| R2-SESSION-778 | ROM2 EN character list key app +0x3d8 is, by the handler store L2.08663 (base not shown to be the app, Medium), the dword +0xa of message 0xe, built by L2.17895 from global L2.17896 (zero-fill, no direct store); two other stores write 0 | High / Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
+| R2-SESSION-779 | ROM2 EN hotkey cells app +0x4dc: list object constructor L2.00529 builds them; in the 0x4dc displacement census no New Game, mission or town routine writes them; persistence until a LOAD is Medium (4 dword stores, L2.00529 callers unread) | Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
+
+### R2-SESSION-774
+
+`evidence/native/05/run-L2.17943.txt` (EN `allods2.exe`), `03/run-L2.17944.txt` (RU `allods2.exe`), `06/run-L2.17945.txt`
+and `08/run-L2.17946.txt` (RU `a2server.exe`); the reference scans `02/refs-badface1.txt` and `04/refs-badface1.txt`.
+
+One serializer routine holds both directions in each image. The write arm pushes `0xBADFACE1` twice (EN `L2.17947`,
+`L2.17943`; RU `allods2.exe` `L2.17948`, `L2.17949`; RU `a2server.exe` dwords at `L2.17950`, `L2.17951`) and jumps to the
+trailer call. The load arm ends with:
+
+- EN `L2.04282..L2.15232`: `L2.03229(&[ebp-0x10])` twice, then at `L2.06953` the trailer `L2.03892` on `[server+0x170]`;
+- RU `allods2.exe` `L2.17952..L2.17953`: `L2.02583(&[ebp-0x10])` twice, then at `L2.17954` the trailer `R2.0168`;
+- RU `a2server.exe` `L2.17955..L2.17956`: two inline archive reads of a dword into `[ebp-0x10]`, each after a bound test
+  of the archive cursor (`cmp eax, [ecx+0x28]`, `jbe`) that refills the buffer, then at `L2.17957` the trailer `L2.17958`.
+
+No instruction between the two reads, or between the second read and the return, reads `[ebp-0x10]` or compares a
+value with `0xBADFACE1`. In EN `allods2.exe` and RU `a2server.exe` the reference scans find the dword `0xBADFACE1` only
+at the two writer pushes; RU `allods2.exe` was not scanned (its committed EXP-2144 listing holds the two pushes). The
+second marker word is always read, whatever the first holds, and neither is reported.
+
+**Confidence.** High for the four listings and the two scans.
+
+**Amends.** R2-SESSION-018: its statement for one image is read by disassembly in the three images, with the image of
+each address named.
+
+**Builds on.** R2-SESSION-018, R2-SESSION-284, R2-ENGINE-3244.
+
+**Evidence.** [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) Q10; passes 02 to 08.
+
+### R2-SESSION-775
+
+RU `a2server.exe` `evidence/native/08/code-L2.08681.txt`; EN `allods2.exe` committed EXP-2200 listings
+`evidence/derived/probe/listings/en-upload-arm-L2.08372.txt` and `en-charfile-L2.01818.txt`; `evidence/native/01/code-L2.00235.txt`,
+`02/code-L2.03122.txt`, `05/code-L2.16336.txt`.
+
+- RU `a2server.exe` own-file loader `L2.08681` (R2-ENGINE-2631): after the open (`L2.17959`; failure returns 0), it
+  takes the length (`L2.17960`) and compares it with `0xffff` (`cmp eax, 0xffff` at `L2.17901`); above it (`jbe L2.17961`
+  not taken) it closes the file and returns 0. Otherwise it reads that many bytes into `L2.17962`, stores the length at
+  `L2.17963`, closes and calls the loader `L2.12154` on `L2.12164`. A file of 65,535 bytes or fewer is loaded; a longer
+  one fails the load as a missing file does.
+- EN `allods2.exe` arm `L2.08372` (in-process server, own-file mode, R2-ENGINE-2630): after the open (`L2.03883`) it
+  stores GetLength (`L2.06090`) at record +0xa as a dword (`L2.17964`) and reads GetLength bytes to record +0xe
+  (`L2.03875` at `L2.17965`); no compare lies between the open and the loader call `L2.05372`. The loader `L2.01818`
+  allocates the dword record +0xa bytes (`L2.11956`), copies them from record +0xe and wraps them in a memory file; it
+  compares no length. The record is the one the receive loop `L2.00235` takes from `L2.03122` on `L2.00994`, which
+  returns what `L2.16336` yields through `L2.16377`, `L2.16378` and the decoder `L2.15719`; its buffer size is not read.
+- An upload reaches the same loader with the client's file, which the client sends only under 0x8000 bytes
+  (R2-ENGINE-1711).
+
+**Confidence.** High for the `a2server.exe` compare and the EN arm and loader bodies. Medium for the EN effect of a long
+own file: it is read into a record whose buffer size is unread. Medium that `L2.17960` returns the file length
+(identified by use).
+
+**Unknown.** The EN record buffer size. Run: EN original as host with the server's own files, place a 70,000-byte
+`.a2c` under the player's name, join and see whether the server loads it or fails.
+
+**Amends.** R2-ENGINE-2631: its "at most 0xffff bytes" is read as cmp eax, 0xffff / jbe at L2.17901; above it the
+loader returns 0.
+
+**Builds on.** R2-ENGINE-1711, R2-ENGINE-1841, R2-ENGINE-1868, R2-ENGINE-2630, R2-ENGINE-2631, R2-ENGINE-3812,
+R2-SESSION-512.
+
+**Evidence.** [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) Q11; passes 01, 02, 05 and 08; EXP-2200
+listings.
+
+### R2-SESSION-776
+
+EN `allods2.exe`: committed EXP-2200 `en-upload-arm-L2.08372.txt`; `evidence/native/02/locate-*lockflag*.txt`,
+`refs-L2.17966.txt`, `refs-L2.17967.txt`, `refs-L2.17968.txt`; `05/code-L2.17900.txt`; `07/run-L2.06937.txt`, `code-L2.12265.txt`,
+`imports.txt`, `refs-L2.10121.txt`; `11/sections.txt`. RU `a2server.exe`: `04/locate-lockflag.txt`, `06/refs-L2.17969.txt`,
+`08/code-L2.08681.txt`, `code-L2.17970.txt`, `10/imports.txt`.
+
+A lock file is read and written by the EN in-process join; no lock field is read in the loaders read. RU `allods2.exe`
+holds three lockflag strings (pass 03 locate, `03/locate-lockflag.txt`); their references are not scanned. EN `allods2.exe` holds three strings with `lockflag`: `L2.17966`
+(a backslash and `lockflag`), `L2.17967` and `L2.17968` (each `%schr\%s\lockflag`), one reference each.
+
+- Join, own-file mode (Session +0x1a8 = 0, +0x74 nonzero; arm `L2.08372`, R2-ENGINE-2630). When Player +0xa70 (the name)
+  is not empty it formats `<base>chr\<name>\lockflag` (`L2.17971`). If that file opens (`L2.03883`, mode 0, at
+  `L2.17972`; `jne L2.17973`) the load is skipped, the result stays 0, and the null-result branch logs the
+  "created outside this server" text and calls `L2.01047`(0xb, 0xb, 0, Player), `L2.07019` and `L2.09655`. Otherwise,
+  after the character file's open (`L2.17974`) and, when it opened, the loader, it opens the lock path with flags 0x1001
+  (`L2.10124` at `L2.17975`), writes the string object `L2.10121` (`L2.09858`) and closes it. The lock is written when
+  the character file failed to open too (`je L2.17976` at `L2.17977` reaches the lock write).
+- Disconnect pass `L2.06937` (phase 12 of the session tick, R2-ENGINE-3083): for each player it removes, when Player
+  +0xa70 is not empty (`L2.01986`, `jne L2.17978` at `L2.17979`), it formats `L2.17968` and calls `L2.12265`, which
+  calls DeleteFileA (`[L2.08749]`); a failed delete raises, and the routine's handler catches it. No Session test lies
+  between `L2.17980` and the delete.
+- Clear `L2.17900` (one caller `L2.17981` in the map-load method `L2.00222`, registry): for each entry of a file find
+  on a path from `L2.08667` and `L2.17982` (the pattern string is not read; the registry reads it as `chr\*.*`) it reads
+  the first line of `<folder>\lockflag` and deletes that file with DeleteFileA (`L2.17983`) when the
+  line equals `L2.10121` (`L2.04056` at `L2.17984`, `je L2.17985` past the delete).
+- `L2.10121` is in the zero-filled part of `.data`; its eight references include the lock write (`L2.17986`) and the
+  clear's compare (`L2.17987`); which string it holds is not read.
+- RU `a2server.exe`: its one `lockflag` string, `L2.17969` (a backslash and `lockflag`), has one reference, `L2.17988`
+  in `L2.17970`, a clear of the same shape whose compare is with `[L2.17989]` and whose delete is DeleteFileA
+  (`[L2.17990]`). Its own-file loader `L2.08681` opens no lock path. No `%schr\%s\lockflag` string is in the image.
+
+So in an EN in-process own-file game a second join of a named character whose first session left a lock is refused while
+the lock file exists: the disconnect pass L2.06937 deletes it for each player it removes; the map-load clear L2.17900
+deletes it when its first line equals the string at L2.10121 (content unread). The RU dedicated server tests no lock in
+the loader read.
+
+**Confidence.** High for the bodies and references read. Medium for: the identities of the MFC file calls (open,
+GetLength, read, write, close) by their use; the caller of `L2.17900` (registry); the string `L2.10121`; and for
+`a2server.exe` the absence of a lock test elsewhere on its join path (only the loader and the string references are
+read). Medium that this pass runs at a network disconnect (R2-SESSION-671: inferred).
+
+**Unknown.** Whether a lock left by a crashed host blocks the next host's joins before its map load. Run: EN original,
+host with own files, join with a named character, end the host process, host again and join before the map loads.
+
+**Amends.** R2-ENGINE-2630: the lock file's creation, removal and the case of a failed character-file open are read.
+R2-SESSION-671: the call of L2.12265 on the formatted path is DeleteFileA of chr\<name>\lockflag.
+
+**Builds on.** R2-ENGINE-1711 (refusal path), R2-ENGINE-2630, R2-ENGINE-2631, R2-ENGINE-2790 (matcher L2.04056 read:
+true when the names are equal), R2-ENGINE-3083.
+
+**Evidence.** [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) Q8; passes 02, 04 to 08, 10 and 11.
+
+### R2-SESSION-777
+
+EN `allods2.exe` `evidence/native/02/bit0loads-30.txt` and `-count.tsv` (the `bit0loads` sweep: a byte, word or dword
+load from, or a `test`/`and` of, `[base + 0x30]` whose bit 0 is then tested or masked; 587,436 instructions decoded),
+`01/bit0reads-30.txt` and `bit0reads-2f.txt` (byte operands only; no hit); committed EXP-2035 listing
+`evidence/measured/en-detail-commit-L2.00168.txt`.
+
+The sweep has 12 hits. Ten are `[esp + 0x30]` stack loads in `L2.17991..L2.17992`. Two load list object +0x30, which
+holds A+0x2f (R2-SESSION-514): `L2.17993` in the join submit (`and ecx, 1`, `jne L2.17994`: set sends the statistics
+packet 0x48, clear uploads the file, R2-ENGINE-2630) and `L2.17995` in the Esc write (`and ecx, 1` and a compare that
+turns it into a flag; R2-SESSION-514 reads its clear of bit 0). The EN server loader `L2.01818` reads A only at
++0x2c..+0x2e (R2-SESSION-514, Medium) and the server writer stores A+0x2f = 4 (bit 0 clear). The RU `allods2.exe` loader
+`L2.01819` is a masked pair of the EN loader (R2-ENGINE-2631); RU `a2server.exe` `L2.12154` is unread for A+0x2f.
+
+So bit 0 selects what the join sends: set, a new character's statistics; the statistics packet carries no file items;
+what the server builds from it is Medium (R2-ENGINE-2630). Clear: the file. The EN server loader does not read the bit
+(Medium).
+
+**Confidence.** High for the two readers and the census counts. Medium for completeness: a read through another base
+(the A buffer `L2.08787` is referenced only at `L2.17996..L2.17997`, `01/refs-L2.08787.txt`, which have no committed
+listing; `L2.17998` nowhere), a copy through memory, a shift or `bt` is outside the sweep.
+
+**Amends.** R2-SESSION-514: the use of A+0x2f after a client load is read (two readers in the census).
+
+**Builds on.** R2-ENGINE-2630, R2-SESSION-514, R2-SESSION-670.
+
+**Evidence.** [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) Q13; passes 01 and 02.
+
+### R2-SESSION-778
+
+EN `allods2.exe` `evidence/native/01/bytejump-L2.03247.txt`; committed EXP-2281 listing
+`evidence/native/05-en/code-L2.00466.txt` and EXP-2254 `evidence/native/pass05/05-menu-en/ctx-3d8.txt`;
+`02/stores-9.txt`; `09/code-L2.17895.txt`, `refs-L2.17895.txt`, `refs-L2.17896.txt`; `11/sections.txt`.
+
+- Client handler `L2.00466`: the type byte +9 minus 3 (`sub eax, 3` at `L2.17999`) indexes the byte table `L2.00467`
+  when at most 0xbe; selector 0xb (type 0xe) goes to `L2.18000`, which stores record dword +0xa at `[ecx+0x3d8]`
+  (`L2.08663`; R2-ENGINE-2794: the base is the handler's object, Medium that it is the application).
+- The store sweep of displacement 9 holds one byte store of 0xe, `L2.18001` in `L2.17895`: it puts type 0xe and the
+  dword `[L2.17896]` at +0xa into the record `L2.07223` and sends it through slot +8, then type 0x64 with
+  `[[L2.00805]+4]`, to the same destination. `L2.17895` has one direct call site, `L2.18002` (in the dispatcher
+  `L2.00171`; its case is not read).
+- `L2.17896` lies in the zero-filled part of `.data`, and its only direct reference is that read (`L2.18003`).
+- Two other stores write 0 to +0x3d8: `L2.08664` and `L2.08665` (EXP-2254 `ctx-3d8.txt`).
+
+With R2-ENGINE-1840 (the list keeps `*.a2c` whose A+8, after the two sentinels 0x529c0291 and 0xbaadf00d are replaced
+by app +0x3d8, equals app +0x3d8): the owner key the client list matches is the value the server sends in message 0xe.
+No direct store gives `L2.17896` a value, so the value sent is 0 unless a store through a base register sets it
+(Medium); the EN server writer stores A+8 = 0 (R2-SESSION-514).
+
+**Confidence.** High for the dispatch, the store, the builder and the reference scan. Medium for the value 0 (a write
+through a base register or a bulk copy is not excluded), for which event sends 0xe, and for the base object of the
+store `L2.08663` (not shown to be the application).
+
+**Unknown.** The key a real server sends. Run: EN original, join a hosted game and read app +0x3d8 after message 0xe,
+then decode A+8 of a character created there.
+
+**Amends.** R2-ENGINE-1840 and R2-ENGINE-2794: the source of app +0x3d8 is server message 0xe, carrying `L2.17896`;
+the base object is Medium; the stores L2.08664 and L2.08665 write 0.
+
+**Builds on.** R2-ENGINE-1840, R2-ENGINE-2794, R2-SESSION-514.
+
+**Evidence.** [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) Q12; passes 01, 02, 09 and 11.
+
+### R2-SESSION-779
+
+EN `allods2.exe` `evidence/native/01/stores-4dc.txt`, `addresses-4dc.txt`, `code-L2.18004.txt` (its lines from
+`L2.05276`); `02/refs-L2.05276.txt`; `05/code-L2.00529.txt`; committed EXP-2245 `12-en/code-L2.04365.txt`, EXP-2239
+`02-en/code-L2.02974.txt`, EXP-2148 `win/en-site-L2.06120.lst`.
+
+- Construction. `L2.05276` calls the clear `L2.04365` (words +0, +2 and dwords +4, +8 = 0) and returns `this`; its one
+  reference is the push at `L2.18005` in the list object constructor `L2.00529`; the cells are built by the constructor
+  `L2.00529`; its callers are not scanned. The constructor builds nine 12-byte elements at
+  `this+0x8c` with it (`L2.18006`, destructor `L2.18007`) and stores the table `L2.18008`. With R2-SESSION-515 (list
+  object = app +0x450) these are the cells at app +0x4dc.
+- Census of displacement 0x4dc (`lea` and `add` forms, and stores whose operand covers +0x4dc): 14 `lea` sites, no `add`
+  site, 5 stores. The `lea` sites are the town tail reader `L2.18009` (loop of 9, `L2.00388`), the mission tail reader
+  `L2.18010` (R2-SESSION-660), the writer `L2.18011` (loop of 9, `L2.00387`), the panel routines `L2.11437`,
+  `L2.18012`, `L2.18013`, `L2.18014` and the hotkey routines `L2.11438`, `L2.18015..L2.18016` (R2-SESSION-598,
+  R2-ENGINE-768). The stores are the word +0 clear `L2.18017` (R2-ENGINE-2566) and four dword stores at `L2.18018`,
+  `L2.18019`, `L2.18020`, `L2.18021` whose base object is not read.
+- The other form is the list object's own +0x8c: the client `.a2c` loader reads section C into the cells
+  (R2-SESSION-515).
+
+So the cells are not written by a New Game, mission start or town entry routine in the 0x4dc displacement census. That a
+binding stays across missions and towns in one process until a LOAD (town or mission tail), a character load with
+section C, or a key assignment changes it is Medium. Kind, value and payload are restored by LOAD as R2-SESSION-662
+states.
+
+**Confidence.** Medium. High for the constructor, the clear and the census lists. Medium for completeness: other inner
+bases than app +0x450 + 0x8c, bulk copies, the four dword stores and the callers of `L2.00529` are not classified.
+
+**Unknown.** The cells after New Game in a process that had bindings. Run: EN original, bind a spell to F5, start New
+Game, press F5.
+
+**Amends.** R2-SESSION-598: the third caller of the clear, `L2.11441`, is read (the cell constructor). R2-SESSION-662: the
+cells are not written by a New Game, mission start or town entry routine in the 0x4dc displacement census (Medium).
+
+**Builds on.** R2-ENGINE-768, R2-ENGINE-2566, R2-SESSION-515, R2-SESSION-598, R2-SESSION-660, R2-SESSION-662.
+
+**Evidence.** [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) Q4; passes 01, 02 and 05.
 
 ## ROM2 multiplayer character file, join and items (EXP-2248)
 
@@ -7548,6 +7789,8 @@ the server file). R2-ENGINE-1841 (the call site `L2.08678` is in the player remo
 **Evidence.** [EXP-2248](../experiments/EXP-2248-rom2-mp-character/EXP-2248.md) question 3; passes 2, 10 and 15.
 
 **Amended.** R2-ENGINE-3729 reads the arms of `L2.08670` (item move, 0x22; the event name is Medium) and `L2.08671` (hand gold drop, 0x23) and their 15000 ms gates (High).
+
+**Amended.** R2-SESSION-776: the call of L2.12265 on the formatted path is DeleteFileA of chr\<name>\lockflag.
 
 ### R2-SESSION-672
 
