@@ -1710,6 +1710,49 @@ it calls the unread `L2.08733`. That these routines are the client's is Medium
 (registry pairing, none read); its mode and what it paints are Unknown
 (R2-ENGINE-4183).
 
+## Group targeting, invisible detection and wake-up (additions)
+
+In EN the distance `L2.06209` is the Chebyshev gap between two footprints' edges in whole cells, truncated, plus 1,
+from fine positions and size bytes (R2-ENGINE-4415). Of six load-and-test sites of unit `+0x144` bit 0x1000 in five
+routines, the hostile filter, the support filter and the support lists keep an invisible unit only when any unit of the
+reference unit's group list is within that unit's own command byte `+0x71` by this distance (Medium that the list is
+the group and the byte a detection range); the support lists also keep a unit of relation 2; the caster pick drops
+every invisible unit of the other side with no distance; the mage chain's two tests are buff choices (R2-ENGINE-4416).
+No such test lies in the EN `allods2.exe` attack-order path read: a member whose `L2.04954` score for the target is not
+0xffffff keeps order 3 on it, one scoring 0xffffff is stood down; the planner's callees, `a2server.exe` and the client
+hover are not read (Medium, R2-ENGINE-4417).
+
+The guard and idle scorer `L2.04954` measures cells by `L2.03524`, takes the member's range r from the range producer
+(the selected payable book spell's range byte when command `+0x78` is nonzero, else weapon reach `+0x12c`), ranks a
+candidate beyond r at d - r + 1 without rejecting it (for r at most 1 the distance stays d), and adds 0x7f (floor 1)
+for a candidate with bit 0x40000, effect id 18 (R2-ENGINE-4418). For a computer-owned member no writer of `+0x78` is
+shown to run, so the weapon reach is the range used in the code and runs read (Medium, R2-ENGINE-4418). That effect id
+18 is Stone Curse is Medium; a Stone-Cursed candidate then costs half a cell of distance in this scorer and nothing in
+the programme-3 scorer (Medium, R2-ENGINE-4419). The EN assignment gives every member the first strictly least score
+below 0xffffff; its body reads no old target, state or health, while the scorer it calls reads the member's range,
+kind, size and Mind word (R2-ENGINE-4420). Group sight builds one list for the whole group from every member's sight, a
+computer member's remembered attacker cell and the invisible rule above, with the relation test against the first
+member; when no living hostile is listed, the bodies of list `+0xa88` are moved in (R2-ENGINE-4421). In the Guard A
+and Guard B assignment path no other rule sends an unassigned member to its attacker (Medium, bounded by the census of
+the writers of command `+0x20`; R2-ENGINE-4420, R2-ENGINE-4421); the guard-programme range clause of R2-ENGINE-3000
+and R2-ENGINE-3102 is amended there.
+
+The EN idle planner takes the least edge distance within its range r (a kind-3 candidate, a flier by name only, counts
+one cell farther for a unit not of kind 3), then the least turn among equally near candidates (the later on a tie),
+skips candidates the preference table excludes, and walks the bodies list only when the living walk leaves no choice,
+so it takes bodies only when no living candidate is in range (R2-ENGINE-4422). The re-pick after a failed route calls
+no `L2.04954` or `L2.06224`, and its two bodies read hold no preference-table operand or kind term; four callees are
+unread (Medium); it takes bodies only when no live candidate remains (R2-ENGINE-4423). A Guard A member without a
+target takes no away walk (it walks to its post when away from it); a hurt Guard B member without a target walks to the
+away cell at the first group pass under 10 ticks after the hit, and the next pass re-decides (R2-ENGINE-4424).
+
+The EN recount runs the activity producer over collection `+0x1610` and the `+0x38` actor of every owner with `+0x2c` =
+0 whose `+0x38` is nonzero, with no state, health or class test in the recount; no store at displacement 0x1610 is
+found, so the collection's members stay Unknown (R2-ENGINE-4425). In RU, with Session `+0x74` set (the one-map mode,
+Medium), a computer-owned attacker's blow on a unit of a `+0x2c` = 0 owner skips the hit hook at call site `L2.05048`
+(no hit memory, no relation change); on the 46 campaign maps and in EN the hook is called; other maps and the other RU
+call sites are not read (R2-ENGINE-4426; the block R2-ENGINE-753 and R2-ENGINE-1148 left unread).
+
 ## Movement and path additions
 
 Closed cells. For a kind-2 mover (mask 0x44), cells of plane value 5 (type-3 scenery) and building cells whose `+0x64`
