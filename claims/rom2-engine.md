@@ -3323,7 +3323,7 @@ this claim leaves Unknown beyond 512 instructions.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-1908 | EN allods2.exe: builder L2.06508 is the one found sender of request 0x4b; its one direct caller is the Space arm (+0x404 = 1, +0xc0 = 0, view word +0x104 at most -40); Medium that these hold in multiplayer; no timer on that branch. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
-| R2-ENGINE-1909 | RU a2server.exe hero reuse: XP helper L2.08895 by mode dword L2.01089: 3 keeps XP; 1, 2 store skill 70; 0 and others scale XP 9/10. Mode names and the return caller are Medium; runs only for actor byte +0x13c above 0. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
+| R2-ENGINE-1909 | RU a2server.exe hero reuse: XP helper L2.08895 by mode dword L2.01089: 3 keeps XP; 1, 2 store skill 70; 0 and others scale XP 9/10. Mode names and the return caller are Medium; runs only for actor byte +0x13c above 0. | High / Medium / Unknown | ✔ promoted (branch candidate, amended) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
 | R2-ENGINE-1910 | EN client: server messages 0x83 and 0x84 become application messages 0x42a and 0x42b, whose arms call selectors L2.00602 and L2.00425, each one found direct call site. Which page a multiplayer game opens is Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
 | R2-ENGINE-1911 | EN server: the Shop buy (0x33) and sell (0x34) arms call the character writer L2.08323 after the deal only when timeGetTime minus owner +0xa74, the writer's last-write time, is above 15000 ms. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
 | R2-ENGINE-1912 | EN Inn and Shop: with Session +0x74 nonzero (Medium: multiplayer), entry calls L2.04906 (off the map, Medium); request 0x3a gives dword +0xe to L2.01850: 0xaaaaaaaa leaves, below 0x100 indexes a list; 0x100 up unread. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/) |
@@ -3364,6 +3364,8 @@ Each arm adds the XP dword to +0x130. After the loop the helper copies the five 
 An E8/E9 call scan finds one caller of L2.08895, L2.08915 in the producer. It finds three of L2.08905: L2.08916 (in L2.08917), L2.08918 (in L2.08919) and L2.08920 (in L2.08921).
 
 **Confidence.** High for the RU helper's mode tests, arithmetic, stores and calls, and for the producer head to the group allocation. Medium for the skill values: L2.08911 and L2.08910 were not read. Medium for the mode names (R2-ENGINE-1864). Medium for which producer caller is the return tick: the three callers' bodies were not read. The arm runs only when actor byte +0x13c is above 0.
+
+**Amended.** R2-ENGINE-4262 reads `L2.08910`: it returns the dword at `L2.18022 + 4·min(L, 149)`; the table's contents remain unread.
 
 **Unknown.** The skill values after a return in modes 1, 2 and 3, and the effect of L2.08914 (the helper stores 70; the final skill is not shown). On RU a2server.exe with Save=server, die once with a disposable character under GameType COOPERATIVE and once under DEATHMATCH. Compare the five skill XP values in the character file before death and after return.
 
@@ -33248,7 +33250,7 @@ The values those claims list contain no order 0x17 and no programme 0x13.
 | R2-ENGINE-1204 | ROM2 refill RU R2.0022 / EN R2.0096 stands at three dword sites per root (slot 5; three bases inferred); the world pass calls it every 16th session tick, when Session +4 mod 16 is 12; Session +0 advances once per pass; seconds Medium. | High / Medium | ● active | [EXP-2162](../experiments/EXP-2162-rom2-regeneration/) |
 | R2-ENGINE-1205 | ROM2 refill restores mana on every world pass while below maximum, health on one pass in four (signed Session +0 % 4 = signed unit +4 % 4, +0x98 nonzero): 16 and 64 Session +4 advances apart. | High / Medium | ● active (amended) | [EXP-2162](../experiments/EXP-2162-rom2-regeneration/) |
 | R2-ENGINE-1206 | ROM2 restoration adds 2*max*(+0xde+100)*K/+0x98 hundredths of health, max*(+0xe2+100)*K/+0x9e of mana, remainder bytes +0xa2/+0xa3, capped at max; K is 3 when Session +4 - unit +0x138 > 80, else 1. | High / Medium | ● active (amended) | [EXP-2162](../experiments/EXP-2162-rom2-regeneration/) |
-| R2-ENGINE-1207 | ROM2 refill restores nothing when unit +0x54 is 0x10 or health is 0 or below (below 0 it takes 1 per four passes, apart from corpse ageing); no health when +0x98 is 0; no owner, side or player test; list and table membership Medium. | High / Medium | ● active | [EXP-2162](../experiments/EXP-2162-rom2-regeneration/) |
+| R2-ENGINE-1207 | ROM2 refill restores nothing when unit +0x54 is 0x10 or health is 0 or below (below 0 it takes 1 per four passes, apart from corpse ageing); no health when +0x98 is 0; no owner, side or player test; list and table membership Medium. | High / Medium | ● active (amended) | [EXP-2162](../experiments/EXP-2162-rom2-regeneration/) |
 | R2-ENGINE-1208 | ROM2 word-store census of health and mana finds no other periodic restorer of a living unit among its classified stores; nine RU stores are unclassified and not excluded; a periodic player pass revives a hero at health <= -40 (Medium). | Medium / Unknown | ● active | [EXP-2162](../experiments/EXP-2162-rom2-regeneration/) |
 | R2-ENGINE-1209 | The RU Unit serializer holds the restoration state of a unit by R2-ENGINE-209 (health, mana, maxima, divisors, remainders, stamp +0x138, modifier block +0xd4); Session +0 and +4 in a save: Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-2162](../experiments/EXP-2162-rom2-regeneration/) |
 
@@ -33334,6 +33336,8 @@ Who restores nothing through the refill (both roots unless named):
 The 206 instructions contain no test of the owner, the side, a player, the order, combat or a cast. Besides the pools, maxima, divisors, modifiers and remainders they read only `+0x54`, the id `+4`, the owner `+0x14` (as a notify argument), the stamp through the helper and the two Session counters.
 
 **Confidence.** High for the tests in the body and the health-below-0 path in both roots. Medium for list and table membership: the classes of the objects in the list and the other tables' slot 5 were not censused, and the five RU callers of `L2.04402` were not read for their objects.
+
+**Amended.** R2-ENGINE-4261 narrows the "behaviour Unknown" of a zero period: the EN refill has no exception frame and divides with no test, so a zero period raises the divide error; what the program then does stays Unknown.
 
 **Unknown.** Which classes the list holds and what `+0x54` = 0x10 means: reading the list's appenders and the writers of `+0x54` settles them.
 
@@ -44643,7 +44647,7 @@ record changed, loaded in the original from one map.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-2170 | ROM2 award tail calls the character writer when X is nonzero, Session +0x74 is set and GetTickCount minus the owner's last-save time is above 15000 (cmp 0x3a98, jbe skips): EN L2.10288, RU L2.10289, RU a2server L2.10290. | High / Medium | ● active | [EXP-2229](../experiments/EXP-2229-rom2-mp-ai/EXP-2229.md) |
+| R2-ENGINE-2170 | ROM2 award tail calls the character writer when X is nonzero, Session +0x74 is set and GetTickCount minus the owner's last-save time is above 15000 (cmp 0x3a98, jbe skips): EN L2.10288, RU L2.10289, RU a2server L2.10290. | High / Medium | ● active (amended) | [EXP-2229](../experiments/EXP-2229-rom2-mp-ai/EXP-2229.md) |
 | R2-ENGINE-2171 | ROM2 character writers reset the last-save time first: RU L2.00059 (EN L2.08323 shape) stores GetTickCount at owner +0xa74 after its +0x1a8/+0x74 guard; RU a2server L2.08813 stores it at owner +0xa7c with no guard. | High / Medium | ● active | [EXP-2229](../experiments/EXP-2229-rom2-mp-ai/EXP-2229.md) |
 
 ### R2-ENGINE-2170
@@ -44682,6 +44686,9 @@ listing. High for the import names (import directory). Medium that `[ebp+8]` at 
 store of the cap into it is R2-ENGINE-486's reading, not re-read here). The meaning of `[L2.01089]` and the content of
 the unmatched server blocks are not read. The global's identity as the Session object rests on R2-ENGINE-1841 and
 R2-ENGINE-1156.
+
+**Amended.** R2-ENGINE-4262 reads the meaning of `[L2.01089]` at the server award's entry: it is the gametype the
+`srv.cfg` parser stores (R2-ENGINE-4270, names Medium), and the unmatched entry block is that test.
 
 **Unknown.** Which process runs the award in a network game: the dedicated server, a hosting client, or also a joined
 client (the client copy has the same gate). The initial value of owner +0xa74 / +0xa7c. Run: an original dedicated
@@ -63182,6 +63189,337 @@ entry a row's glyphs use (the font method `L2.00720` is unread).
 **Builds on.** R2-ENGINE-313, R2-ENGINE-888, R2-ENGINE-1303.
 
 **Evidence.** [EXP-2300](../experiments/EXP-2300-rom2-misc-1/EXP-2300.md) Q11; pass 01; EXP-2037 listing.
+## ROM2 hero statistics, combat and hero loss (EXP-2305)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4260 | ROM2 EN recompute L2.00318 HP arm: +0x96 = ftol(ftol(k·Body + k·log1.1(+0x130/5000 + 1))·(1.1^Body/100 + 1)), k 2 fighter, 1 mage; it reads the stored total +0x130, as RU does | High / Medium | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
+| R2-ENGINE-4261 | ROM2 EN refill R2.0096: below maximum, mana adds max·(+0xe2 + 100)·K / +0x9e by idiv at L2.18023 with no divisor test and no exception frame; a period of 0 faults; what the program then does is Unknown | High / Unknown | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
+| R2-ENGINE-4262 | ROM2 RU a2server award cap L2.18024 returns min(X, T(L+1) - T(L)), the gap divided by 5 (signed idiv) when Session +0x74 is set, as the client cap does; the award returns at entry when dword L2.01089 is nonzero (modes 1..3, Medium) | High / Medium | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
+| R2-ENGINE-4263 | ROM2 RU a2server, GameType deathmatch or teamplay: the resolver multiplies by 4 the first pair of an attacker with bit 20 (Bless) and virtual +0x30 nonzero, before the draws; selectors 0x14, 0x1c store +0x40 = 0 | High / Medium | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
+| R2-ENGINE-4264 | ROM2 RU a2server apply, GameType deathmatch or teamplay: a first argument with bit 20 gets the Spell's base and spread bytes x4 (8-bit) and the P/45 + 1 factor x4.0; the EN and RU client resolvers hold no such test | High / Medium | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
+| R2-ENGINE-4265 | ROM2 EN, RU and RU a2server strike and resolver bodies: no owner +0x2c term in the amount, no target field read as a circle; absorption +0xc0 is the one subtraction before the kind cut; other damage routes unread (Medium) | High / Medium | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
+| R2-ENGINE-4266 | ROM2 EN Unit serializer moves skill words +0xa6 and bases +0x114 as raw 0x18-byte blocks (L2.07732); level routine L2.08827 has 4 byte-scan call candidates, none in the LOAD routines; LOAD-path callees unread (Medium) | High / Medium | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
+| R2-ENGINE-4267 | ROM2 EN recompute clamp: each resistance word +0xc4..+0xcc = clamp(min(trunc(Spirit/2) + 70, word), 0, 100); the loop reads no class, sex or school value, so equal Spirit gives one ceiling | High / Medium | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
+| R2-ENGINE-4268 | ROM2 EN result tick sends failure reason 2 once the owner's +0x38 hero has byte +0x13c above 0, which the first actor step at health <= 0 sets; whether a heal before the tick avoids it is composed (Medium), run Unknown | High / Medium / Unknown | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
+| R2-ENGINE-4269 | ROM2 EN chosen-skill L2.01135 sets skill 5 (Shooting for a fighter) to (L & 0xff) sar 1, half the trained level L; both rel32 callers pass L = 20, so a new hero's skill 5 is 10, not 0 | High | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
+| R2-ENGINE-4270 | ROM2 RU a2server cfg parser R2.0157: under a section string at L2.18025 (unidentified) key gametype sets dword L2.01089 to 0 cooperative, 1 deathmatch, 2 teamplay, 3 arena; helper L2.08824 unread; passes 07 to 09 not reproduced | High / Medium | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
+
+### R2-ENGINE-4260
+
+EN `allods2.exe`, pass 01 run `evidence/native/01/run-L2.00318.txt` (768 instructions, `evidence/derived/counts.tsv`).
+
+1. `L2.18026` loads the Body word `+0x84`; `L2.18027` tests `[ebp-0x18]`, and `L2.18028` multiplies by k =
+   (`[ebp-0x18]` != 0) + 1; `L2.18029` stores word `+0x96` (maximum HP). `[ebp-0x18]` is the not-mage flag of
+   R2-ENGINE-2965, so k is 2 for a fighter and 1 for a mage.
+2. `L2.18030` `test` / `L2.18031` `je L2.13954`: a zero word skips the rest of the arm.
+3. `L2.18032` `fild dword [+0x130]`, `L2.18033` `fdiv` by the double at `L2.13938` and `L2.18034` `fadd` of the double
+   at `L2.08473` (5000.0 and 1.0 by R2-ENGINE-2965) go to `L2.05667` (`L2.18035`, log base 1.1 by R2-ENGINE-2965); times
+   k (`L2.18036` tests the flag again), added to the word, truncated by `L2.02708` (`L2.18037`) and stored at `+0x96`
+   (`L2.18038`).
+4. `L2.18039` calls `L2.05666` (1.1^x by R2-ENGINE-2965) on Body; divided by 100.0 and plus 1.0 (R2-ENGINE-2965) it
+   multiplies the word; `L2.18040` truncates and `L2.18041` stores `+0x96`.
+
+So the experience term of an EN hero's maximum HP reads the stored total `+0x130`, as the mana arm does
+(R2-ENGINE-2965) and as both RU terms do (R2-ENGINE-2535, R2-ENGINE-490), not the skill experiences `+0x240..+0x250`.
+LOAD restores `+0x130` raw (R2-ENGINE-3081).
+
+**Confidence.** High for the EN arm instructions. Medium, as in R2-ENGINE-2535 and R2-ENGINE-3081, that no routine
+replaces the total by the sum between a change and the next recompute (writer census of `+0x130` incomplete).
+
+**Builds on.** R2-ENGINE-021, R2-ENGINE-290, R2-ENGINE-490, R2-ENGINE-2535, R2-ENGINE-2965, R2-ENGINE-3081,
+R2-ENGINE-3241, R2-ENGINE-3280.
+
+**Evidence.** [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) Q1; pass 01.
+
+### R2-ENGINE-4261
+
+EN `allods2.exe` refill, committed listing of EXP-2083 `evidence/derived/code/en-unit-slot5-R2.0096.txt` (206
+instructions); import-name prints of passes 01, 02 and 03.
+
+1. The prologue `R2.0096..L2.18042` (`push ebp`, `mov ebp, esp`, `sub esp, 0x14`) installs no exception frame; no
+   `fs:` operand occurs in the 206 instructions.
+2. Mana arm: `L2.18043` `cmp` of mana with its maximum, `L2.18044` `jge L2.18045` skips the arm at or above maximum.
+   Below it, `L2.18046..L2.18047` form signed `+0x9a` x 100 + byte `+0xa3`; `L2.18048..L2.18049` form signed `+0x9c` x
+   (signed `+0xe2` + 100) x `[ebp-4]`; `L2.18050` loads the signed word `+0x9e`, `L2.18051` `cdq`, `L2.18023` `idiv
+   ecx`. No instruction between the `jge` and the `idiv` reads `+0x9e` but the load.
+3. An x86 `idiv` by 0 raises the divide error. The refill has no frame of its own; the frames of its callers (the world
+   pass through slot 5, R2-ENGINE-1204, R2-ENGINE-3749) were not read. `SetUnhandledExceptionFilter` is imported by EN
+   `allods2.exe` (slot `L2.18052`), RU `allods2.exe` (`L2.18053`) and RU `a2server.exe` (`L2.18054`); its call sites and
+   the filter were not read.
+
+So a unit with mana below a positive maximum and period `+0x9e` = 0 reaches the unguarded divide on its world pass
+(every 16th session tick, R2-ENGINE-1204) unless the refill returns earlier (R2-ENGINE-1207: state 0x10 or health at or
+below 0). No Units row has that combination (R2-ENGINE-2006); a hero's period is unread.
+
+**Confidence.** High for the instructions and the import names. Unknown for what the program does after the fault and
+for whether any unit in shipped play has period 0 with a positive maximum.
+
+**Unknown.** Run: EN original, a mage hero in a mission; with the process held, set `+0x9e` to 0 and `+0x9a` below
+`+0x9c`, release, and record whether the process ends, shows an error or continues, and the mana words over 4 passes.
+
+**Amends.** R2-ENGINE-1207: its "behaviour Unknown" for a zero period: the routine has no exception frame and divides
+with no test; the outcome stays Unknown.
+
+**Builds on.** R2-ENGINE-1204, R2-ENGINE-1205, R2-ENGINE-1206, R2-ENGINE-1207, R2-ENGINE-1566, R2-ENGINE-2006,
+R2-ENGINE-3108, R2-ENGINE-3749.
+
+**Evidence.** [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) Q2; passes 01 to 03.
+
+### R2-ENGINE-4262
+
+RU `a2server.exe`: pass 02 `evidence/native/02/code-L2.18024.txt`, pass 06 `code-L2.08910.txt`; the award listing of EXP-2229
+(`evidence/native/nav2/listings/ru-srv-award-L2.10300.txt`).
+
+1. The award returns at entry when `[L2.01089]` is nonzero (`L2.10318`, `L2.10319`, `L2.18055`; R2-ENGINE-2170); by
+   R2-ENGINE-4270 (names Medium) that is gametype 1, 2 or 3.
+2. Otherwise the award calls the cap at `L2.18056`.
+3. Cap `L2.18024`: `L2.18057` loads Session `[L2.09593]` and `L2.18058` `je` takes the undivided path when its +0x74 is
+   0. Set: d = T(L+1) - T(L) through `L2.08910` twice, then `cdq` and `idiv` by 5 (`L2.18059`), truncating toward 0.
+   Clear: d = T(L+1) - T(L). `L2.18060` `cmp d, [ebp+8]`, `L2.18061` `jge L2.18062`: `L2.18063` returns d when d < X,
+   `L2.18062` returns X otherwise (signed min).
+4. `L2.08910` (9 instructions) returns the dword at `L2.18022 + 4·min(L, 149)` (`cmp 0x95`, `jle`); the server table's
+   contents and filler were not read.
+
+So one award grants at most the gap to the next level, in the dedicated server as in the client (R2-ENGINE-486,
+R2-ENGINE-1156). With Session +0x74 set (map dword 0x84 above 1, R2-ENGINE-2651) the gap is divided by 5 in both.
+
+**Confidence.** High for the cap and threshold bodies and the entry return. Medium for the values of the server table
+(R2-ENGINE-485 reads the client's), for the mode names (R2-ENGINE-4270) and for the meaning of +0x74
+(R2-ENGINE-2651). The shipped `srv.cfg` sets GameType cooperative (R2-SESSION-506), so modes 1..3 need a changed file.
+
+**Amends.** R2-ENGINE-2170: the meaning of `[L2.01089]` at the award entry is the parser's mode (Medium for the names),
+and the unmatched entry block is that test. R2-ENGINE-1909: `L2.08910` is read: it returns the dword at
+`L2.18022 + 4·min(L, 149)`, its contents unread.
+
+**Builds on.** R2-ENGINE-485, R2-ENGINE-486, R2-ENGINE-1156, R2-ENGINE-1909, R2-ENGINE-2170, R2-ENGINE-2651,
+R2-ENGINE-4270, R2-SESSION-506.
+
+**Evidence.** [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) Q3; passes 02 and 06.
+
+### R2-ENGINE-4263
+
+RU `a2server.exe`: pass 02 `evidence/native/02/run-L2.18064.txt` (resolver), pass 04 `run-L2.18065.txt` (apply) and
+`code-L2.10520.txt`, pass 05 `jumptable-L2.18066.txt`; alignment with the RU client resolver of EXP-2060 in
+`evidence/derived/blocks.tsv` (491 server and 460 client instructions, 239 equal after masking).
+
+1. Bit test `L2.10520(id)` (13 instructions) returns (1 << id) & this +0x144.
+2. Resolver, after the bit-7 scaling of the first pair: `L2.18067` `cmp dword [L2.01089], 1` / `je`, `L2.18068` `cmp
+   ..., 2` / `jne L2.18069`; then the bit test with 0x14 on the attacker (`L2.18070`, `je L2.18069`) and the attacker's
+   virtual +0x30 (`L2.18071`, `je L2.18069`); all pass: `L2.18072` and `L2.18073` shift base and spread left by 2.
+3. From `L2.18069` the server runs the Bless and Curse draws of R2-ENGINE-1149: for bits 0x14 (`L2.18074`) and 0x1c
+   (`L2.18075`), when the bit is set and `L2.18076` returns an entry, its word +0x40 is compared with a U[0,100] draw
+   (`L2.18077`, `L2.18078`) and the effect acts only when +0x40 is greater (`jle` skips).
+4. Apply case `L2.18079`, the jump-table case of selectors 0x14 and 0x1c: `L2.18080..L2.18081` modes 1 or 2 store word
+   +0x40 = 0 (`L2.17077`) and +0x42 = P shifted left by 4 (`L2.17078`); other modes store +0x40 = 4P/5 + 20
+   (`L2.18082..L2.18083`) and +0x42 from 1.025^P x a dword of the Spell's record x 16.0 (`L2.18084..L2.18085`).
+
+So in deathmatch and teamplay (R2-ENGINE-4270) an attacker with the Bless bit whose virtual +0x30 returns nonzero
+strikes with first pair 4B + U[0, 4S]. This happens in the physical part, before the Bless and Curse draws. Whether a
+creature's virtual +0x30 is zero is not read here; R2-ENGINE-1605 reads the test as Human-kind at Medium. An effect built by case
+`L2.18079` in these modes has +0x40 = 0 and never wins its draw.
+
+**Confidence.** High for the server instructions. Medium for the names: bit 20 as Bless and 28 as Curse
+(R2-ENGINE-1149), virtual +0x30 nonzero as Human-kind (R2-ENGINE-1605), and that selectors 0x14 and 0x1c are the
+Bless and Curse spells and the effect `L2.18076` returns is the object case `L2.18079` builds.
+
+**Unknown.** Run: RU `a2server.exe` with gametype deathmatch, one blessed and one unblessed fighter striking the same
+target; compare the damage spread with 4B + U[0, 4S] and with B + U[0, S].
+
+**Builds on.** R2-ENGINE-477, R2-ENGINE-482, R2-ENGINE-1149, R2-ENGINE-1605, R2-ENGINE-4270.
+
+**Evidence.** [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) Q5; passes 02, 04 and 05.
+
+### R2-ENGINE-4264
+
+RU `a2server.exe` pass 04 `evidence/native/04/run-L2.18065.txt`, pass 05 `doubles.txt` and `jumptable-L2.18066.txt`;
+client listings of EXP-2060 (`ru-resolver.txt`, `ru-strike.txt`, `en-strike-and-resolver.txt`); string locations of
+passes 01 and 03.
+
+1. The apply calls the fill `L2.18086` (`L2.18087`) with the clamped power P, then keeps P/30 + 1 and P/45 + 1 as
+   doubles (`L2.18088..L2.18089`; 30.0 at `L2.18090`, 45.0 at `L2.18091`, 1.0 at `L2.18092`).
+2. `L2.18093..L2.18094` modes 1 or 2, then `L2.18095` the bit test with 0x14 on `[ebp+8]`, the apply's first argument:
+   set, `L2.18096` and `L2.18097` shift the Spell's bytes +0xe and +0xf left by 2 in 8 bits, and `L2.18098` multiplies
+   the P/45 + 1 factor by the double at `L2.18099` (4.0).
+3. In the decoded windows of the apply (12 windows, 2304 instructions) that factor is used once (`L2.18100`), in the
+   case of selector 6 (`L2.18101`), on word +0x40 of the 0x48-byte
+   object that case builds.
+4. Other cases test the mode without the bit: `L2.18102`, `L2.18103`, `L2.18104` (modes 1 and 2) and `L2.18105`,
+   `L2.18106`, `L2.18107` (mode 2); their spells were not identified.
+5. In the EN and RU client resolver and strike listings no instruction compares an absolute integer dword; the RU
+   client resolver aligned to the server lacks the server's mode block; the client apply (RU `L2.00034`, EN
+   `L2.01692`) was not read for a mode test. EN `allods2.exe`
+   holds neither "deathmatch" nor "teamplay" in three casings; RU `allods2.exe` holds "deathmatch" at `L2.18108` and
+   `L2.18109` and no "teamplay".
+
+So in deathmatch and teamplay (R2-ENGINE-4270) a Spell whose caster has the Bless bit gets base 4B and spread 4S modulo
+256 before its damage is built (R2-ENGINE-2591 reads +0xe and +0xf as B and S); a base of 64 or more wraps.
+
+**Confidence.** High for the server instructions and constants, the client listings and the string census (ASCII, three
+casings). Medium for the meaning of bit 20 (R2-ENGINE-1149), that `[ebp+8]` is the caster, and for the spell of
+selector 6.
+
+**Builds on.** R2-ENGINE-1149, R2-ENGINE-2591, R2-ENGINE-4263, R2-ENGINE-4270.
+
+**Evidence.** [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) Q5; passes 01, 03, 04 and 05.
+
+### R2-ENGINE-4265
+
+Bodies: EN strike and resolver (EXP-2060 `en-strike-and-resolver.txt`), RU strike `L2.02313` and resolver `L2.00101`
+(EXP-2060 `ru-strike.txt`, `ru-resolver.txt`), RU `a2server.exe` strike `L2.18110` and resolver `L2.18064` (pass 02,
+aligned in `evidence/derived/blocks.tsv`).
+
+1. RU physical part: `L2.10532` `jle` skips at amount 0 or less; `L2.10534..L2.10535` skip the absorption when the
+   attacker is null or has byte +0x4c bit 0x10; `L2.10536` reads the target's `+0xc0` and `L2.10537` subtracts it;
+   `L2.10541..L2.10542` floor at 0; `L2.18111` reads the target's byte table `+0xce` by block byte +0x10. The server
+   holds the same sequence (`L2.18112` reads `+0xc0`, `L2.18113` subtracts). EN: `L2.18114..L2.18115` skip for a null
+   attacker or byte `+0x4c` bit 0x10, `L2.10538` reads `+0xc0`, `L2.10539` subtracts, `L2.10544` floors at 0,
+   `L2.13169` reads the `+0xce` table; no EN operand reads owner `+0x2c` (the one `+0x2c` operand is the virtual call at
+   `L2.15927`).
+2. The only owner +0x2c reads in the resolvers are the tail gate of the hostility bookkeeping (RU `L2.18116`,
+   `L2.18117`; server `L2.18118`, `L2.18119`), after the amount is final.
+3. The server's extra code is the mode test of R2-ENGINE-4263 and a call on the target's owner (`L2.18120`, 20
+   instructions: clears owner +0xa90 and +0xa94 and sends record 0xf when +0xa90 was nonzero).
+
+So no read body gives a computer-owned attacker a bonus or reads a target value called a circle; absorption comes
+before the damage-kind cut, with no term on either side of it. No field of the target is named a circle in the cited
+cards; the target fields these bodies read are `+0xc0`, the `+0xce` table, `+0xc4..+0xcc`, health and defence; the
+computer-controlled form searched is owner `+0x2c`.
+
+**Confidence.** High for the six bodies. Medium for the negative over all damage: the spell damage object, the
+structure resolver, scripts and the AI builders of the attack block were not read for such a term.
+
+**Unknown.** Run: RU original, one computer-owned and one player-owned unit of equal attack striking the same
+player-owned unit; compare the damage distributions.
+
+**Builds on.** R2-ENGINE-477, R2-ENGINE-482, R2-ENGINE-1149, R2-ENGINE-4263.
+
+**Evidence.** [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) Q6; pass 02.
+
+### R2-ENGINE-4266
+
+EN `allods2.exe`: the Unit serializer listing of EXP-2112 (`out/code/en-unit-serializer.txt`), pass 01
+`code-L2.07732.txt`, `refs-L2.08827.txt`, `refs-L2.07732.txt`.
+
+1. The serializer `L2.01090` calls `L2.07732` with this = unit + 0xa6 (`L2.18121`, `L2.18122`) and unit + 0x114
+   (`L2.18123`, `L2.18124`).
+2. `L2.07732` (22 instructions) passes this and 0x18 to `L2.01538` when `L2.01537` returns nonzero, else to
+   `L2.01539` (the store and load split of R2-ENGINE-3081), so +0xa6..+0xbd (school skills +0xaa..+0xb2) and
+   +0x114..+0x12b (base words +0x118..+0x120) move as raw bytes.
+3. Level from experience `L2.08827` has four candidate rel32 call rows and no dword row: `L2.18125`, `L2.18126` (in the
+   character builder `L2.01818`), `L2.18127` and `L2.18128` (in the Inn request `L2.01850`); none lies in
+   `L2.01090..L2.03709`, `L2.03450` or `L2.00243..L2.06943`, the LOAD routines of R2-ENGINE-3081.
+
+So the serializers carry the skill and base words raw and no call of the level routine was found in the LOAD routines
+of R2-ENGINE-3081; the callees of the post-load slot and the object maker are unread. A later award raises a skill by one when its experience reaches T(L+1) of the base (R2-ENGINE-486); routines that
+set skill experience are R2-ENGINE-489's.
+
+**Confidence.** High for the serializer calls and block body; Medium for the call census (byte scan; routines by
+registry boundary) and for 'kept'.
+
+**Unknown.** Run: EN original, raise a hero's skill word and base in a SAV copy, LOAD, read the skill, then award
+experience.
+
+**Builds on.** R2-ENGINE-486, R2-ENGINE-489, R2-ENGINE-1912, R2-ENGINE-2630, R2-ENGINE-2880, R2-ENGINE-3081.
+
+**Evidence.** [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) Q8; pass 01.
+
+### R2-ENGINE-4267
+
+EN `allods2.exe` pass 01 run `run-L2.00318.txt`. The run ends at the store `L2.18129` inside the loop; the loop counter
+and its exit (`L2.18130` `cmp 5`, `L2.18131` `jg L2.18132`) are in the run.
+
+1. Base: for i = 1..5, `L2.18133` reads Spirit `+0x8a`, `L2.18134` stores word +0xc2 + 2i = trunc(Spirit/2); the fold
+   `L2.01058` (`L2.13949`) adds the protection words (R2-ENGINE-2234).
+2. Clamp, i = 1..5 from `L2.18135`: c = trunc(Spirit/2) + 70; `cmp` and `jge` take the word when c >= it, else c; above
+   100 gives 100 (`cmp 0x64`, `jle`); below 0 gives 0 (`cmp 0`, `jge`); `L2.18129` stores the result at +0xc2 + 2i.
+3. The 121 instructions from `L2.18135` to `L2.18129` hold no call; their memory operands are frame locals, Spirit
+   `+0x8a` and the words `+0xc2 + 2i`.
+
+So for equal Spirit every unit on this recompute has one ceiling, min(trunc(Spirit/2) + 70, 100), with no school,
+class or sex term. The mage bit and unit type change only Spirit's cap (R2-ENGINE-021). RU has the same clamp
+(R2-ENGINE-029).
+
+**Confidence.** High for the EN instructions. Medium that every humanoid uses this recompute: units on Unit slot +0x58
+(R2-ENGINE-2234) are outside the read.
+
+**Builds on.** R2-ENGINE-021, R2-ENGINE-029, R2-ENGINE-2234, R2-ENGINE-2965, R2-ENGINE-4260.
+
+**Evidence.** [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) Q9; pass 01.
+
+### R2-ENGINE-4268
+
+EN `allods2.exe` result tick, committed listing of EXP-2079 (`evidence/derived/code/en-tick-L2.00524.txt`).
+
+1. `L2.18136..L2.18137`: an owner with byte +0x41 zero or dword +0x2c nonzero leaves; `L2.18138` `cmp` byte +0x40
+   with 2, `jl L2.16183`.
+2. `L2.18139` owner +0x38 null, or `L2.18140` byte +0x13c of the +0x38 unit, `test` and `jle L2.16188` past the send:
+   null or above 0 stores owner +0x40 = 2 and sends 0xb4 with 2 (`L2.04464..L2.16187`).
+3. The first actor step at health <= 0 stores +0x13c = 1 and starts the fall countdown (R2-ENGINE-1790,
+   R2-ENGINE-2213, R2-ENGINE-2214); a heal from health <= 0 to above 0 clears the byte (R2-ENGINE-2213).
+
+So the main character counts as lost when it falls: the first result tick after the fall step sends reason 2
+(`#failure2`, R2-ENGINE-631), during the fall countdown and before the corpse stages (R2-ENGINE-1825). A heal from
+health at most 0 to above 0 before that tick clears the byte through the revival routine (R2-ENGINE-2213, Medium:
+composed, store census incomplete), so no send would follow; the run in Unknown settles it.
+
+**Confidence.** High for the tick branch. Medium for the composition: the tick rate and order (R2-ENGINE-624), the text
+shown (R2-ENGINE-631) and the census of +0x13c stores (R2-ENGINE-2213).
+
+**Unknown.** Run: EN original, bring the hero to 0 health and heal it at once, then again without the heal; record
+whether the failure screen appears.
+
+**Builds on.** R2-ENGINE-624, R2-ENGINE-631, R2-ENGINE-1790, R2-ENGINE-1825, R2-ENGINE-2213, R2-ENGINE-2214.
+
+**Evidence.** [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) Q10.
+
+### R2-ENGINE-4269
+
+EN `allods2.exe`: committed EXP-2035 listings `en-chosen-skill-L2.01135.txt`, `en-hero-producer-L2.00160.txt`,
+`en-client-template-L2.04094.txt`; pass 01 `refs-L2.01135.txt`.
+
+1. `L2.18141..L2.18142` zero skills 1..5; `L2.18143` takes L = the byte argument at `[ebp+0xc]` and `L2.16132` stores
+   it at the chosen skill.
+2. `L2.18144..L2.16133`: `L & 0xff`, `cdq`, `sub`, `sar 1`, stored as word +0xb2 (skill 5): trunc(L/2). The store comes
+   after the chosen skill's, so a chosen skill 5 also ends at L/2.
+3. Callers: two rel32 sites, no dword reference. `L2.18145` in the producer `L2.00160` and `L2.16131` in `L2.04094`
+   each push 0x14 (`L2.18146`, `L2.16130`) as L.
+
+So a new hero's skill 5 is 10 when another skill is trained, half of 20, not 0, as R2-ENGINE-290 states for the
+producer. A Start hero of the frozen RU saves holds Axe 20 and Shooting 10 (R2-SESSION-144).
+
+**Builds on.** R2-ENGINE-290, R2-ENGINE-3730, R2-SESSION-144.
+
+**Evidence.** [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) Q11; pass 01.
+
+### R2-ENGINE-4270
+
+RU `a2server.exe` pass 08 run `evidence/native/08/run-R2.0157.txt`, pass 07 `refs-L2.18147.txt`, `refs-L2.18148.txt`,
+pass 09 string hashes `cstrings.txt`; passes 07 to 09 ran after the replay and are not reproduced.
+
+1. `L2.18149` passes the string at `L2.18150` to `R2.0158` on the key (`jne L2.08734` skips); `L2.18151..L2.18152`
+   compare a second string with `L2.18025` through `L2.08824` (`je L2.08734` skips unless the result is 0).
+2. Then the value is compared through `L2.08824` with `L2.18153`, `L2.18147`, `L2.18148` and `L2.18154` in turn; a
+   result of 0 stores 0 (`L2.18155`), 1 (`L2.18156`), 2 (`L2.18157`) or 3 (`L2.18158`) at `L2.01089` and jumps to
+   `L2.18159`.
+3. The strings at `L2.18150`, `L2.18153`, `L2.18147`, `L2.18148` and `L2.18154` hash equal to "gametype",
+   "cooperative", "deathmatch", "teamplay" and "arena"; the 8 characters at `L2.18025` were not identified.
+4. The dword scan of the image finds the two pushes as the only references to `L2.18147` and `L2.18148` (pass 07;
+   `L2.18160`, `L2.18161`).
+
+So mode dword `L2.01089`, read by the award (R2-ENGINE-2170), the resolver (R2-ENGINE-4263) and the apply
+(R2-ENGINE-4264), is the server's gametype: 0 cooperative, 1 deathmatch, 2 teamplay, 3 arena. The parser is the
+`srv.cfg` parser of R2-SESSION-507.
+
+**Confidence.** High for the stores and the string identities. Medium that `L2.08824` returns 0 on a match (its body is
+unread), for the condition string at `L2.18025`, and that no other writer of `L2.01089` changes the value after start.
+
+**Builds on.** R2-ENGINE-306, R2-ENGINE-1864, R2-ENGINE-1909, R2-ENGINE-2170, R2-SESSION-007, R2-SESSION-507
+(R2-ENGINE-1864 and R2-ENGINE-1909 branch on the same dword without naming its values; R2-ENGINE-306's `#ready` tests
+it against 2, teamplay here at Medium).
+
+**Evidence.** [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) Q5; passes 07 to 09.
+
 ## ROM2 Inn reward, quest and shop gates (EXP-2304)
 
 | ID | Claim | Confidence | Status | Evidence |

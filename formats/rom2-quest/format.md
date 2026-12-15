@@ -1372,6 +1372,41 @@ it calls the unread `L2.08733`. That these routines are the client's is Medium
 (registry pairing, none read); its mode and what it paints are Unknown
 (R2-ENGINE-4183).
 
+## Hero maxima, refill divisor, award cap, server gametype, blow terms, skill LOAD, resistance ceiling, hero loss and skill 5
+
+An EN hero's maximum HP takes its experience term from the stored total +0x130,
+as maximum mana does and as both RU terms do (R2-ENGINE-4260). The mana refill
+divides by the period word +0x9e with no test and no exception frame of its
+own: a unit with health above 0, state not 0x10, mana below a positive maximum
+and period 0 reaches the unguarded divide; what the program then does is
+Unknown (R2-ENGINE-4261, which amends R2-ENGINE-1207). The dedicated server's
+award cap equals the client's: at most the gap to the next level, divided by 5
+when Session +0x74 is set (R2-ENGINE-4262, which amends R2-ENGINE-2170 on the
+entry test and R2-ENGINE-1909 on the threshold routine). The server's `srv.cfg` key gametype sets the mode dword to 0,
+1, 2 or 3, read as cooperative, deathmatch, teamplay and arena (Medium: compare
+helper unread; R2-ENGINE-4270); with the dword nonzero the server award pays
+nothing (R2-ENGINE-4262). In modes 1 and 2 the server resolver multiplies by 4
+the first pair of an attacker with the Bless bit whose virtual +0x30 is
+nonzero, before the Bless and Curse draws, and the apply case of the Bless and
+Curse selectors stores word +0x40, the value those draws compare, as 0
+(R2-ENGINE-4263; Medium for the names). In the same modes the spell apply
+multiplies a blessed caster's Spell base and spread bytes by 4 in 8 bits
+(R2-ENGINE-4264). In the bodies read this is on RU `a2server.exe` only: the
+client resolvers and strikes have no such test; the client apply and any EN
+dedicated server are unread (R2-ENGINE-4264). In the six weapon-blow bodies read
+there is no owner `+0x2c` term and no target field read as a circle; absorption
++0xc0 is subtracted before the damage-kind cut (R2-ENGINE-4265; Medium over
+other damage routes). The Unit serializer moves the skill and base words raw;
+no call of the level-from-experience routine was found in the LOAD routines
+(Medium; R2-ENGINE-4266). For equal Spirit every unit on the Human recompute
+has one resistance ceiling, min(trunc(Spirit/2) + 70, 100), with no school,
+class or sex term (R2-ENGINE-4267). The result tick sends failure reason 2 once
+the main character's byte +0x13c is above 0, which the first actor step at
+health 0 or below sets, so the hero is lost at the first tick after its fall,
+during the fall countdown (Medium for the composition; R2-ENGINE-4268). A new
+hero's skill 5 is half the trained level, 10, when another skill is trained
+(R2-ENGINE-4269).
+
 ## Save tail, character-file server handling, Hall rows, casters, Selection scalars and hotkey cells (additions)
 
 Document markers: LOAD reads both 0xBADFACE1 dwords into one local and compares neither, then reads the 400-byte
