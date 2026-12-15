@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6665. Observation: 143. Static analysis: 5755. Mixed: 767.
+Claims labelled: 6672. Observation: 143. Static analysis: 5762. Mixed: 767.
 
 ## Ledger ai
 
@@ -3701,7 +3701,7 @@ Claims labelled: 6665. Observation: 143. Static analysis: 5755. Mixed: 767.
 | R2-ENGINE-1171 | mixed | ✔ promoted |
 | R2-ENGINE-1228 | static analysis | ● active |
 | R2-ENGINE-1229 | static analysis | ● active (amended) |
-| R2-ENGINE-1230 | static analysis | ● active |
+| R2-ENGINE-1230 | static analysis | ● active (amended) |
 | R2-ENGINE-1231 | mixed | ● active |
 | R2-ENGINE-1232 | mixed | ● active |
 | R2-ENGINE-1236 | static analysis | ● active (amended) |
@@ -4134,7 +4134,7 @@ Claims labelled: 6665. Observation: 143. Static analysis: 5755. Mixed: 767.
 | R2-ENGINE-2806 | static analysis | ● active |
 | R2-ENGINE-2807 | static analysis | ● active (amended) |
 | R2-ENGINE-2808 | static analysis | ● active |
-| R2-ENGINE-2809 | static analysis | ● active |
+| R2-ENGINE-2809 | static analysis | ● active (amended) |
 | R2-ENGINE-2810 | static analysis | ● active |
 | R2-ENGINE-2910 | static analysis | ● active (amended) |
 | R2-ENGINE-2911 | static analysis | ● active (amended) |
@@ -4311,7 +4311,7 @@ Claims labelled: 6665. Observation: 143. Static analysis: 5755. Mixed: 767.
 | R2-ENGINE-3279 | static analysis | ● active (amended) |
 | R2-ENGINE-3280 | static analysis | ● active (amended) |
 | R2-ENGINE-3281 | static analysis | ● active (amended) |
-| R2-ENGINE-3370 | static analysis | ● active |
+| R2-ENGINE-3370 | static analysis | ● active (amended) |
 | R2-ENGINE-3371 | mixed | ● active |
 | R2-ENGINE-3372 | static analysis | ● active |
 | R2-ENGINE-3373 | static analysis | ● active |
@@ -4349,11 +4349,11 @@ Claims labelled: 6665. Observation: 143. Static analysis: 5755. Mixed: 767.
 | R2-ENGINE-3109 | static analysis | ● active (amended) |
 | R2-ENGINE-3110 | static analysis | ● active (amended) |
 | R2-ENGINE-3111 | static analysis | ● active (amended) |
-| R2-ENGINE-3112 | static analysis | ● active |
+| R2-ENGINE-3112 | static analysis | ● active (amended) |
 | R2-ENGINE-3113 | static analysis | ● active |
 | R2-ENGINE-3114 | static analysis | ● active (amended) |
 | R2-ENGINE-3115 | static analysis | ● active |
-| R2-ENGINE-3116 | static analysis | ● active |
+| R2-ENGINE-3116 | static analysis | ● active (amended) |
 | R2-ENGINE-3117 | static analysis | ● active (amended) |
 | R2-ENGINE-3118 | static analysis | ● active (amended) |
 | R2-ENGINE-3530 | static analysis | ● active (amended) |
@@ -4430,7 +4430,7 @@ Claims labelled: 6665. Observation: 143. Static analysis: 5755. Mixed: 767.
 | R2-ENGINE-3714 | static analysis | ● active |
 | R2-ENGINE-3725 | static analysis | ● active |
 | R2-ENGINE-3726 | static analysis | ● active |
-| R2-ENGINE-3727 | static analysis | ● active |
+| R2-ENGINE-3727 | static analysis | ● active (amended) |
 | R2-ENGINE-3728 | static analysis | ● active |
 | R2-ENGINE-3729 | static analysis | ● active |
 | R2-ENGINE-3730 | static analysis | ● active |
@@ -4572,6 +4572,13 @@ Claims labelled: 6665. Observation: 143. Static analysis: 5755. Mixed: 767.
 | R2-ENGINE-4154 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-4155 | mixed | ● active (branch candidate) |
 | R2-ENGINE-4156 | mixed | ● active (branch candidate) |
+| R2-ENGINE-4315 | static analysis | ● active |
+| R2-ENGINE-4316 | static analysis | ● active |
+| R2-ENGINE-4317 | static analysis | ● active |
+| R2-ENGINE-4318 | static analysis | ● active |
+| R2-ENGINE-4319 | static analysis | ● active |
+| R2-ENGINE-4320 | static analysis | ● active |
+| R2-ENGINE-4321 | static analysis | ● active |
 | R2-ENGINE-4200 | static analysis | ● active |
 | R2-ENGINE-4201 | static analysis | ● active |
 | R2-ENGINE-4202 | static analysis | ● active |
@@ -4615,7 +4622,7 @@ Claims labelled: 6665. Observation: 143. Static analysis: 5755. Mixed: 767.
 | R2-SESSION-560 | static analysis | ● active |
 | R2-SESSION-561 | static analysis | ● active |
 | R2-SESSION-562 | static analysis | ● active |
-| R2-SESSION-563 | static analysis | ● active |
+| R2-SESSION-563 | static analysis | ● active (amended) |
 | R2-SESSION-384 | static analysis | ● active (branch candidate) |
 | R2-SESSION-390 | mixed | ● active (branch candidate) |
 | R2-SESSION-001 | static analysis | ● active |

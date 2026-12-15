@@ -1640,6 +1640,32 @@ it calls the unread `L2.08733`. That these routines are the client's is Medium
 (registry pairing, none read); its mode and what it paints are Unknown
 (R2-ENGINE-4183).
 
+## Scroll orders, structure use, book use, weapon cast and Heal target (additions)
+
+A scroll order given through the point and target senders to several selected units sends one record per selected
+object whose dword +0x20 has the slot's bit, each listing that object alone with an index into its own carried list;
+the server takes the scroll from that unit's own bag (Medium: +0xd0 as the copy of the unit's bag), so each such unit
+reads one scroll and casts. With an item selected in the open inventory one record goes, for that unit alone; the
+slot-release sender is not read for a per-unit walk (R2-ENGINE-4315, amending R2-ENGINE-3116 and R2-ENGINE-2809; Medium
+for the bit and list fields). The server arm tests no class, and the cast routine charges a mage only when no item is at +0x68 and
+returns early for a non-mage only when that item is its worn weapon, so in the bodies read neither pays for a scroll;
+whether a non-mage gets a scroll bit is Unknown (R2-ENGINE-4319). The item-cast order also takes a bag weapon whose
+first Effect is castSpell; at the release the kind getter gives (word +0x40 >> 8) & 0xf, not 0xe for a weapon, so the
+weapon is not destroyed, +0x68 is cleared and, in the bodies read, the weapon is not put back in the bag or the hands
+(R2-ENGINE-4318, amending R2-ENGINE-1261, R2-ENGINE-3047 and R2-ENGINE-3727). A one-spell book for a known spell teaches nothing and is
+torn down and passed to L2.07040 by L2.07016 (R2-ENGINE-4317, amending R2-ENGINE-3112, R2-ENGINE-1229, R2-ENGINE-1230,
+R2-ENGINE-3370 and R2-SESSION-563; Medium for L2.07040 as the heap release and for the client's offer of a known book).
+
+Structure use (order 0xf) walks to range 1, 2 or 3 of the footprint's least corner plus (0, 0), (1, 1) or (2, 2) by
+byte +0x60. State 15 then uses the first building in list order whose least corner is within a larger axis difference
+of 2 of (x - 1, y - 1) for switches and altars, and of the unit's own cell for wells; a unit that stops in the column
+east or the row south of the 3 by 3 Magic Well 3 finds no well (R2-ENGINE-4316, amending R2-ENGINE-518 and
+R2-ENGINE-1695; Medium for the cell where the approach stops, the list order and the least corner). A non-mage at a
+charged Magic Well 3 spends a use and gets min(mana + 100, maximum) mana, nothing at a maximum of 0 (R2-ENGINE-4320;
+Medium). Heal takes a target at health -9 or above when the relation row does not refuse it and only when its +0x98 is
+nonzero; a mage's mana is taken when the cast starts, before the Heal arm can refuse, and no read body returns it
+(R2-ENGINE-4321; Medium).
+
 ## Hit away cell, Guard escape goal, column walkers, held goal cell, Darkness and Fire Ball hostility, group patrol (additions)
 
 Hit away cell: the EN hook takes the vector from attacker to victim in fine coordinates, scales it so its larger axis

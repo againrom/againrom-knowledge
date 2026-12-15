@@ -1540,3 +1540,11 @@ appenders unread (Medium) (R2-ENGINE-4154, which amends R2-ENGINE-1747). Buildin
 Outpost respawn), action 1's counters (no reader found in the forms searched, Medium), action 7's formation mode (EN
 values) and action 31's Outpost countdown are named in R2-ENGINE-4155; the unit record's name, speaker, gold and drop
 fields have no reader found (Medium), map talk by instant 2 and the EN one-map party are composed in R2-ENGINE-4156.
+
+Structure use: order 0xf walks to range 1, 2 or 3 of the footprint's least corner plus (0, 0), (1, 1) or (2, 2) by
+byte +0x60. State 15 then uses the first building in list order whose least corner is within a larger axis difference
+of 2 of (x - 1, y - 1) for Switch, Switch 2, Altar 1 and Altar 2, and of the unit's own cell for the Magic Wells; a unit
+that stops in the column east or the row south of the 3 by 3 Magic Well 3 finds no well (R2-ENGINE-4316, amending
+R2-ENGINE-518 and R2-ENGINE-1695; Medium for the cell where the approach stops, the list order and the least corner). A
+non-mage at a charged Magic Well 3 spends a use and gets min(mana + 100, maximum) mana, nothing at a maximum of 0
+(R2-ENGINE-4320; Medium).
