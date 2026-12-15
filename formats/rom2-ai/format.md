@@ -1757,3 +1757,17 @@ R2-ENGINE-2794; Medium for the value 0).
   those blocks are unread for a respawned group (Medium, R2-ENGINE-4237).
 - **Shop refresh.** While Session +0x74 is nonzero, at each Session +0 multiple of 180 the shop request count +8 rises.
   The fill runs only when +8 is above 0 and +4 is 0; otherwise the request waits (R2-ENGINE-4238).
+
+## Automatic area casts and Prismatic Spray reach (additions)
+
+In both roots a player owner's mage with Fire Ball, Wall of Fire, Poison Cloud or Blizzard selected passes the router's
+argument 2 to the cast (the attack target, Medium) only when one candidate's square scores above 0. For each candidate
+cell (for Fire Ball and Wall of Fire, a candidate in mid-step is moved by the dx and dy table entry at its facing byte
+shifted right by 5), units on cell record `+4` for which the relation test is set count 1, and every other unit -1, or
+-100 for the caster, in the square of radius 1 for Fire Ball and 2 for the other three; a best of 0 or less casts
+nothing, and the best cell is not the cast's centre. The caster's -100 holds only while the relation diagonal is clear
+(not read). RU also appends the target to the candidates; whether EN's candidates hold an unseen target is Unknown
+(R2-ENGINE-4365, amending R2-ENGINE-458 and R2-ENGINE-4020). A book cast of Prismatic Spray refills its range byte from
+the caster before the spray: Max Range plus P / 30, P the caster's sphere skill plus Mind minus 30 clamped to 0..255, so
+row 11 reaches 7 to 15 cells; a scroll cast takes the same reach if it reaches that branch with the scroll's spell object
+(Medium) (R2-ENGINE-4366, amending R2-ENGINE-020 and R2-ENGINE-2915).

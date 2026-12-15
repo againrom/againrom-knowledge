@@ -5341,7 +5341,7 @@ New against ROM1 (`MAGIC-SPELL-001`, 28 spells): Ice Missile (5), Blizzard (7), 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-020 | Spell power is `P = max(skill[Sphere] + Mind - 30, 0)`, clamped to 255 in the apply and refill paths; the Prismatic cap reads a low byte; an item cast takes P unclamped. ROM1 clamps at 100. | High | ● active | [EXP-2006](../experiments/EXP-2006-rom2-magic/) |
+| R2-ENGINE-020 | Spell power is `P = max(skill[Sphere] + Mind - 30, 0)`, clamped to 255 in the apply and refill paths; the Prismatic cap reads a low byte; an item cast takes P unclamped. ROM1 clamps at 100. | High | ● active (amended) | [EXP-2006](../experiments/EXP-2006-rom2-magic/) |
 | R2-ENGINE-021 | In a cast, Mind enters only the power term (it also enters speed, experience, the AI cast choice and two other readers); Spirit enters maximum mana and the resistance words; stat caps depend on the mage bit and unit type, not one cap of 50. | High / Medium | ● active (amended) | [EXP-2006](../experiments/EXP-2006-rom2-magic/) |
 | R2-ENGINE-022 | Fill rules `L2.00045` turn P into range, damage base and spread, and a duration word; every spell uses one of four duration rules. | High / Medium | ● active | [EXP-2006](../experiments/EXP-2006-rom2-magic/) |
 | R2-ENGINE-023 | A school skill buys power and nothing else: it adds to damage, range, duration and magnitude through P, and no cast reads it for cost or a success roll. | High / Medium | ● active | [EXP-2006](../experiments/EXP-2006-rom2-magic/) |
@@ -5357,6 +5357,8 @@ ROM1 clamps to 0..100 (`MAGIC-POWER-004`) and reads the one unclamped consumer e
 One point of P near its ceiling is worth, per `evidence/point-value.tsv`: damage base and spread at most +1 each (Blizzard +1 base at 254 to 255); range +0 or +1 byte per 30 points; effect duration about +2.5 percent of its value (the base 1.025 power law of `R2-ENGINE-022`); protection magnitude +0.5 (P/2, integer).
 
 **Confidence.** High for the apply path and the item path. The power byte of `L2.00046` wraps at 256; the three sites do not agree on the clamp, as in ROM1 (`MAGIC-CEIL-013`).
+
+**Amended.** R2-ENGINE-4366 reads the refill `L2.00032` (EN `L2.14510`): it takes P from the caster's skill and Mind with no item field. For a book cast the range byte of Prismatic Spray is Max Range plus that P / 30; for a scroll cast the same holds if the cast reaches that branch with the scroll's spell object (Medium, R2-ENGINE-2236).
 
 ### R2-ENGINE-021
 
@@ -14772,7 +14774,7 @@ offsets, not as equal bytes.
 | R2-ENGINE-455 | ROM2 Summon creates Squirrel, Turtle or Foot_Animated at level 1..4 for the caster's Player in a new group, placed by a search around the caster's cell; a failed placement aborts the cast; when it leaves is Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-2057](../experiments/EXP-2057-rom2-spell-rules/RESULTS.md) |
 | R2-ENGINE-456 | In RU, a ROM2 creature's template special spell is aimed by a 29-cell per-row table: the victim, its cell, itself, a cell toward the victim (9), a free cell beside it (23) or nothing (22); cells 9 and 23 are Medium. | High / Medium | ● active (amended, branch candidate) | [EXP-2057](../experiments/EXP-2057-rom2-spell-rules/RESULTS.md) |
 | R2-ENGINE-457 | The RU computer-mage offensive book choice aims at the victim and support at self or a same-owner unit; a separate Prismatic, Stone Curse, Lightning, Fire Arrow priority routine aims at the victim but has no found caller. | Medium / Unknown | ● active (amended, branch candidate) | [EXP-2057](../experiments/EXP-2057-rom2-spell-rules/RESULTS.md) |
-| R2-ENGINE-458 | Each admitted RU selected-spell policy arm aims at the victim, except Summon and Shield at the caster and Heal at the lowest-health candidate; area and point spells cast at a unit apply at its cell. | Medium | ● active | [EXP-2057](../experiments/EXP-2057-rom2-spell-rules/RESULTS.md) |
+| R2-ENGINE-458 | Each admitted RU selected-spell policy arm aims at the victim, except Summon and Shield at the caster and Heal at the lowest-health candidate; area and point spells cast at a unit apply at its cell. | Medium | ● active (amended) | [EXP-2057](../experiments/EXP-2057-rom2-spell-rules/RESULTS.md) |
 | R2-ENGINE-459 | The ROM2 EN and RU unique spell arms agree after address masking except an RU-only virtual test before reusing a pooled dead unit in Summon and Control Spirit; EN AI, delivery and effect bodies were not read. | High / Medium / Unknown | ● active (amended) | [EXP-2057](../experiments/EXP-2057-rom2-spell-rules/RESULTS.md) |
 
 ### R2-ENGINE-452
@@ -15050,6 +15052,11 @@ the target's cell, size-adjusted by `L2.02120`.
 
 **Confidence.** Medium: EXP-2042 committed listings and tables reread as
 listings; the arms were classified, not reproduced here.
+
+**Amended.** R2-ENGINE-4365 reads the area-score arms 2, 3, 6 and 7 in both roots: each candidate's cell (the facing
+table step for a candidate in mid-step in arms 2 and 3) scores hostiles minus other units, a non-hostile caster 100, in
+the square of radius 1 or 2; a best above 0 casts at the router's argument 2. R2-ENGINE-458's Medium for the victim as
+the cast target stays; the area-score arms are read and the gate, weights and radii are High.
 
 ### R2-ENGINE-459
 
@@ -48368,7 +48375,7 @@ EN `allods2.exe`. Listings under `experiments/EXP-2254-rom2-menu-magic/evidence/
 | R2-ENGINE-2912 | ROM2: in the readers found, the gold of a unit-owned type-8 record reaches neither its unit nor its death sack (Medium: readers of record +0x48 not censused); the sack stage ignores +0x10, the death body passes only the roll. | High / Medium | ● active | [EXP-2257](../experiments/EXP-2257-rom2-combat-spells/EXP-2257.md) question Q4; committed listings |
 | R2-ENGINE-2913 | ROM2 EN: the weapon award caller L2.05328 divides V x 0.5 x D by the victim's maximum health word +0x96 in x87 (fdivp) with no guard; it runs only for a victim above 0 health, so a zero or negative maximum reaches the division. | High / Medium / Unknown | ● active (amended) | [EXP-2257](../experiments/EXP-2257-rom2-combat-spells/EXP-2257.md) question Q5; pass 4 |
 | R2-ENGINE-2914 | ROM2 EN: a spell cost word of -1 passes the mage cast gate (signed word compare of cost with mana, jle) and the subtraction raises mana by 1 with no cap in the cast routine; whether the table loader refuses -1 is Unknown. | High / Medium / Unknown | ● active | [EXP-2257](../experiments/EXP-2257-rom2-combat-spells/EXP-2257.md) question Q13; committed listing |
-| R2-ENGINE-2915 | ROM2 EN: the Prismatic Spray ray cap 7 is an immediate in the routine (cmp 7 / jle, else store 7); configuration reaches only the count below it, through P (book) or the item's tag-0x29 word, both divided by 20 plus 2. | High / Medium | ● active | [EXP-2257](../experiments/EXP-2257-rom2-combat-spells/EXP-2257.md) question Q12; pass 5 |
+| R2-ENGINE-2915 | ROM2 EN: the Prismatic Spray ray cap 7 is an immediate in the routine (cmp 7 / jle, else store 7); configuration reaches only the count below it, through P (book) or the item's tag-0x29 word, both divided by 20 plus 2. | High / Medium | ● active (amended) | [EXP-2257](../experiments/EXP-2257-rom2-combat-spells/EXP-2257.md) question Q12; pass 5 |
 | R2-ENGINE-2916 | ROM2: a script health write of 0 (action 34, p0 6) only stores the word and notifies; the fall (order and state 0) and the first-fall halving of defence run in the unit's next actor step, not in the action call (Medium). | High / Medium | ● active | [EXP-2257](../experiments/EXP-2257-rom2-combat-spells/EXP-2257.md) question Q8; older claims |
 | R2-ENGINE-2917 | ROM2 EN: a placed creature's +0xbe and +0xc0 at placement come from its Units row (no map record word read, Medium): a row dword of -1 is skipped, any other stored as its low word (0 too); difficulty adds 50 to defence only. | High / Medium / Unknown | ● active | [EXP-2257](../experiments/EXP-2257-rom2-combat-spells/EXP-2257.md) question Q3; committed listings |
 | R2-ENGINE-2918 | ROM2: the ranged term is added to charge byte +0x134 in 32 bits and stored as a byte at +0x6c, so a sum of 256 or more wraps; the countdown decrements the byte and strikes only at exactly 0, so a stored 0 waits 256 steps. | High / Medium / Unknown | ● active | [EXP-2257](../experiments/EXP-2257-rom2-combat-spells/EXP-2257.md) question Q6; committed listings |
@@ -48496,6 +48503,8 @@ So the ceiling 7 is a code immediate: no table column or file value enters it. C
 **Builds on.** R2-ENGINE-020, R2-ENGINE-027, R2-ENGINE-1766, R2-ENGINE-2236, R2-ENGINE-2237.
 
 **Evidence.** [EXP-2257](../experiments/EXP-2257-rom2-combat-spells/EXP-2257.md) question Q12; pass 5.
+
+**Amended.** R2-ENGINE-4366: the range byte the spray passes is the refilled byte, Max Range plus the caster's P / 30, for an item cast as for a book cast (Medium, R2-ENGINE-2236).
 
 ### R2-ENGINE-2916
 
@@ -60372,7 +60381,7 @@ buttons listed).
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-4020 | ROM2 cast router EN L2.04143 / RU L2.01527, call/push/compare/add/return skeleton of the windows read: no EN line lacks an RU one; RU arms of ids 2, 3, 6, 7 add one call L2.01590 on +0xa68; arm 0x17 stores nothing. | High / Medium | ● active | [EXP-2294](../experiments/EXP-2294-rom2-div-fresh3-a/EXP-2294.md) |
+| R2-ENGINE-4020 | ROM2 cast router EN L2.04143 / RU L2.01527, call/push/compare/add/return skeleton of the windows read: no EN line lacks an RU one; RU arms of ids 2, 3, 6, 7 add one call L2.01590 on +0xa68; arm 0x17 stores nothing. | High / Medium | ● active (amended) | [EXP-2294](../experiments/EXP-2294-rom2-div-fresh3-a/EXP-2294.md) |
 | R2-ENGINE-4021 | ROM2 EN command +0xac: one store through a +0x1c4 load within 16 instructions (L2.17225); 7 other +0xac stores in L2.17226..L2.11306 have untraced bases. No register write at +0x54 follows a 0x10 within 8 instructions. | High / Medium | ● active | [EXP-2294](../experiments/EXP-2294-rom2-div-fresh3-a/EXP-2294.md) |
 | R2-ENGINE-4022 | ROM2 EN unit +0x40 / +0x48 stores in L2.17226..L2.11306: 108 / 63 store rows; unit writers are zeroing, copy, LOAD, the resolver, carrier, area, Drain Life and the kill pass; Drain Life stores caster and spell ID. | High / Medium | ● active | [EXP-2294](../experiments/EXP-2294-rom2-div-fresh3-a/EXP-2294.md) |
 | R2-ENGINE-4023 | ROM2 EN slot +0x68 (L2.05327): a non-mage killer with nonzero spell ID leaves at once (no award, no list update); a mage's row index has no bound test (the cell index is the constant 2); no read writer stores an ID past the table. | High / Medium | ● active | [EXP-2294](../experiments/EXP-2294-rom2-div-fresh3-a/EXP-2294.md) |
@@ -60428,6 +60437,10 @@ R2-ENGINE-2176, R2-ENGINE-1992, R2-ENGINE-988.
 `code-L2.17229.txt`; `02-ru/code-L2.08136.txt`, `code-L2.08137.txt`; `03-en/code-L2.04143.txt`, `code-L2.17230.txt`;
 `04-ru/code-L2.01527.txt`, `code-L2.08138.txt`; `evidence/derived/q1-skeleton.tsv`, `q1-skeleton-hunks.tsv`,
 `pairs.tsv`, `q1-hunks.tsv`; EXP-2229 `evidence/derived/tables/q5-router-map.tsv`.
+
+**Amended.** R2-ENGINE-4365 reads the pushed argument of the RU call: `[ebp + 0xc]`, the router's argument 2, the target;
+that the call appends it to the seen list `+0xa64` is the claim's inference (Medium); why EN makes no such call stays
+Unknown.
 
 ### R2-ENGINE-4021
 
@@ -63189,6 +63202,145 @@ entry a row's glyphs use (the font method `L2.00720` is unread).
 **Builds on.** R2-ENGINE-313, R2-ENGINE-888, R2-ENGINE-1303.
 
 **Evidence.** [EXP-2300](../experiments/EXP-2300-rom2-misc-1/EXP-2300.md) Q11; pass 01; EXP-2037 listing.
+## ROM2 spell centre, area cell and effect timer group (EXP-2309)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4365 | ROM2 router arms 2, 3, 6, 7 (EN, RU): per candidate, its cell (2, 3: a table step if mid-step) scores hostiles minus others (a non-hostile caster 100) in the square of radius 1 (id 2) or 2; best above 0 casts at argument 2, else none | High / Medium | ● active | [EXP-2309](../experiments/EXP-2309-rom2-spells-d/EXP-2309.md) |
+| R2-ENGINE-4366 | ROM2 Prismatic Spray (EN, RU): the id-11 branch refills the spell object from the caster, P = clamp(sphere skill + Mind - 30, 0, 255), no item field; secondary reach Max Range + P/30 (row 11: 7 to 15); scroll path Medium | High / Medium | ● active | [EXP-2309](../experiments/EXP-2309-rom2-spells-d/EXP-2309.md) |
+
+### R2-ENGINE-4365
+
+EN and RU `allods2.exe`, committed listings of EXP-2294 (`evidence/native/02-ru/code-L2.08136.txt`, `code-L2.08137.txt`,
+`04-ru/code-L2.08138.txt`, `04-ru/code-L2.01527.txt`; `01-en/code-L2.17228.txt`, `code-L2.17229.txt`,
+`03-en/code-L2.17230.txt`, `03-en/code-L2.04143.txt`) and the arm map of EXP-2229 (`q5-router-map.tsv`: id 2 RU
+`L2.08136` / EN `L2.17228`, id 3 `L2.08137` / `L2.17229`, id 6 `L2.08138` / `L2.17230`, id 7 `L2.08139` / `L2.18162`). No
+window of this experiment. Addresses below are RU; the EN twins are in `router-arms.tsv` and `router-pairs.tsv`.
+
+The cast router `L2.01527(unit, target)` (EN `L2.04143`) is the selected-spell path of a mage whose owner `+0x2c` is 0
+(R2-ENGINE-902, R2-ENGINE-1043). Its frame holds `this` at `[ebp - 0x4c]` and the spell object returned by the admission
+`L2.01518` at `[ebp - 0x10]` (head listing `L2.18163`, `L2.18164`). Each of the four arms, in both roots:
+
+1. **Candidates.** `L2.01514`(unit `+0x70`) (EN `L2.05853`) builds the seen list `+0xa64`. RU only: `L2.01590`(target) on
+   `this + 0xa68`, the tail insertion of R2-ENGINE-365, appends the router's argument 2 to that list (that `+0xa68` is the
+   node object of the `+0xa64` list is inferred from the same `+4` pattern as `+0xac4` / `+0xac8`; Medium). Then
+   `L2.01515`(unit, `this + 0xa64`) (EN `L2.07147`) puts the candidates whose relation with mask 1 from the unit's owner is set
+   into `+0xac8` (R2-ENGINE-364, R2-ENGINE-1793, R2-ENGINE-4026).
+2. **Start.** best `[ebp - 0x34]` = -1000 (`0xfffffc18`).
+3. **Centre per candidate.** For each candidate C of `+0xac8` in list order, w = `L2.01521`(C `+0x10`), the cell word. Arms
+   2 and 3 only: when `L2.00490`(C `+0x10`) returns 0 (C is not on its cell centre, R2-ENGINE-1967), w gets the signed
+   byte at map `+0x58e88 + f` added and the signed byte at map `+0x58e90 + f` shifted left by 8 added, as 16-bit word
+   additions, with f = byte `[[C + 0x1c0]]` >> 5: the dx and dy table entry at `byte >> 5` of C's facing byte
+   (R2-ENGINE-926; tables of R2-ENGINE-1470). R2-ENGINE-1470 derives the walk direction as `(heading + 0x10) >> 5`, so w
+   is the step-ahead cell for a facing byte that is a multiple of 32; the values the facing byte holds are not read here.
+   Arms 6 and 7 have no such test and use C's cell.
+4. **Count.** L = area list `L2.05939`(w, r) (EN `L2.06596`), with the pushed r = 1 in arm 2 and 2 in arms 3, 6 and 7:
+   the units at cell record `+4` of the centre cell and of rings 1 to r, one entry per accepted cell (R2-ENGINE-2694,
+   R2-ENGINE-2690). For each u of L: when `L2.01589`(`this + 0xa8bc`, unit, u) (EN `L2.04203`; relation mask 1,
+   which R2-ENGINE-364 calls bit 1) is nonzero, h = h + 1;
+   else, when u is the unit (`cmp` with `[ebp + 8]`), o = o + 100 (`add 0x64`); else o = o + 1.
+5. **Keep.** `cmp` of h - o with best, `jle` past the store: a strictly greater h - o becomes best and w is stored at
+   `[ebp - 0x44]`. On a tie the earlier candidate stays.
+6. **Gate.** After the last candidate, `cmp dword ptr [ebp - 0x34], 0` / `jle` to `xor eax, eax` (return 0, no cast); a
+   best above 0 stores command `+0x60` = 1 and calls `L2.01524`(unit, target, spell) (EN `L2.06363`), then returns 1.
+
+The word at `[ebp - 0x44]` has one store per arm and no other operand in the windows read: the head to `L2.09318`, the
+four arms and the common exit to `ret 8`, operand form `[ebp - 0x44]` (`router-best-cell.tsv`). The cast therefore
+passes the router's argument 2, which R2-ENGINE-458 and R2-ENGINE-1043 give as the attack target (Medium); the score
+decides only whether the cast is made. So a player owner's mage with Fire Ball, Wall of Fire, Poison Cloud or Blizzard
+selected casts it at argument 2 when at least one candidate has a square (for 2 and 3, the table-entry cell of step 3
+for a candidate in mid-step) with a positive score; another candidate's square may be the one that passes. RU also
+appends the target to the candidates; whether EN's candidate set holds the target when it is not in the seen list is
+Unknown. The caster counts 100 and an own, allied or neutral unit 1 only when `L2.01589` returns 0 for the pair (the
+predicate is tested first); a pair whose relation word has mask 1 set counts as hostile, and the diagonal of the relation
+matrix is not read here (R2-ENGINE-981, R2-ENGINE-988, R2-ENGINE-990, R2-ENGINE-2951: a Darkness hit on a unit of the
+caster's own owner can set it). With the diagonal clear and the caster at record `+4`, a square that holds the caster
+scores at most 24 - 100 and never passes. A caster of kind 3 stands at record `+8` and is not in the list
+(R2-ENGINE-2690, Medium). Through the derived compare
+(`router-arms-compare.tsv`) the EN and RU arms agree in every field except the instruction count (RU 5 more in each
+arm) and the RU append; the compare jumps are `jle` in both.
+
+**Confidence.** High for the arm bodies, the immediates, the compare-and-jump pairs and the stores, in both roots (the
+listings are complete arms; the table is derived by `evidence/derive.py`). Medium for: the 0x1e bytes before each id-2
+arm, which no window covers (R2-ENGINE-4020); the `+0xa68` list identity of the RU append; the candidate population
+(R2-ENGINE-364, Medium); hostility as relation mask 1 (R2-ENGINE-982, R2-ENGINE-502); `L2.01524` as the cast at the
+target (R2-ENGINE-653); the argument 2 of the router as the attack target (R2-ENGINE-1043, R2-ENGINE-458); the facing
+byte and its values (R2-ENGINE-926); the relation diagonal, unread (R2-ENGINE-981, R2-ENGINE-988, R2-ENGINE-990,
+R2-ENGINE-2951); a kind-3 caster at record `+8` (R2-ENGINE-2690). A wide unit is counted once per covered cell inside the square
+(R2-ENGINE-1530, Medium). The list is not filtered by health or state in the bodies read; whether a fallen unit stays
+at record `+4` is not read here.
+
+**Unknown.** Why EN makes no append, and EN's candidate set. Run: RU and EN originals, a player mage with Fire Ball
+selected, ordered to attack a lone hostile outside its sight with no other hostile in sight; record whether the cast is
+made. RU passes the target as a candidate, EN only if the target is in the seen list.
+
+**Amends.** R2-ENGINE-458: its classification "area-score arms gate on the score and still name the victim" is read:
+the score terms, the radius per arm, the facing-table step and the threshold above. R2-ENGINE-4020: its Unknown on what
+the RU call appends: the pushed argument is `[ebp + 0xc]`, the router's argument 2, the target; that the call appends it
+to the seen list `+0xa64` is this claim's inference (Medium).
+
+**Builds on.** R2-ENGINE-350, R2-ENGINE-364, R2-ENGINE-365, R2-ENGINE-458, R2-ENGINE-502, R2-ENGINE-653, R2-ENGINE-902,
+R2-ENGINE-926, R2-ENGINE-981, R2-ENGINE-982, R2-ENGINE-988, R2-ENGINE-990, R2-ENGINE-1043, R2-ENGINE-1470,
+R2-ENGINE-1530, R2-ENGINE-1629, R2-ENGINE-1793, R2-ENGINE-1944, R2-ENGINE-1967, R2-ENGINE-2028, R2-ENGINE-2177,
+R2-ENGINE-2690, R2-ENGINE-2694, R2-ENGINE-2873, R2-ENGINE-2951, R2-ENGINE-4020, R2-ENGINE-4026. R2-ENGINE-1944's
+difference of the EN router, for the four arms read here, is the RU append (R2-ENGINE-4020).
+
+**Evidence.** [EXP-2309](../experiments/EXP-2309-rom2-spells-d/EXP-2309.md) Q1 to Q3; `evidence/derived/router-arms.tsv`,
+`router-arms-compare.tsv`, `router-best-cell.tsv`, `router-pairs.tsv`, `inputs.tsv`; EXP-2294 and EXP-2229 listings above.
+
+### R2-ENGINE-4366
+
+EN and RU `allods2.exe`, committed listings: the cast routine (EXP-2069 `evidence/measured/listings/ru-cast-routine.txt`,
+`en-cast-routine.txt`), the refill and the EN fill (EXP-2105 `out/listings/ru-refill-setter.txt`,
+`en-refill-setter.txt`), the RU fill (EXP-2191 `evidence/native/p4-ru-win-L2.00045.txt`), the spray (EXP-2203
+`evidence/nav/nav7/listings/ru-spraycast-L2.00033.txt`, EXP-2257 `evidence/native/05-q12-spray-en/code-L2.08483.txt`). No
+window of this experiment; the lines are in `prismatic-range.tsv`.
+
+1. **Branch.** The cast routine compares byte `+8` of its spell object `[ebp - 0x2c]` with 0xb (RU `L2.10682`, EN
+   `L2.15236`, `jne` past). For 11 it pushes the caster `[ebp + 8]` and calls the refill RU `L2.00032` / EN `L2.14510` on
+   that object, then the spray RU `L2.00033` / EN `L2.08483` on the same object (R2-ENGINE-2236).
+2. **Refill** (45 instructions to `ret 4` in each root). s = the dword of row parameter 2 (`push 2`, the row reader RU
+   `L2.02312` / EN `L2.02667`); v = the signed word at caster `+0xa8 + 2s` plus the signed word at caster `+0x88`, minus
+   30 (`lea ecx, [ecx + eax - 0x1e]`); v above 0xff becomes 0xff (`cmp 0xff` / `jle`), below 0 becomes 0 (`cmp 0` /
+   `jge`); its low byte goes to the fill RU `L2.00045` / EN `L2.03926`. The body has no operand at displacement 0x68, the
+   item field the spray tests for its count (R2-ENGINE-2915).
+3. **Fill.** Byte `+9` = low byte of row parameter 6 (Max Range, `push 6`); for id 0x17, `+9` += P / 3 (`idiv` by 3);
+   otherwise, when `+9` is nonzero, `+9` += P / 30 (`idiv` by 0x1e), as byte additions that wrap (R2-ENGINE-022 for RU,
+   R2-ENGINE-998 for the EN equality).
+4. **Spray.** The spray loads byte `[this + 9]` and pushes it as the range r of the victim builder RU `L2.00094` / EN
+   `L2.08480` (RU `L2.18165`, EN `L2.18166`), which admits a unit with key 256 x distance + turn up to 256 x r
+   (R2-ENGINE-1766).
+
+So a book cast of Prismatic Spray reaches Max Range plus P / 30, with P = the refill's clamped value (skill of the row's
+sphere plus Mind minus 30, clamped to 0..255); a scroll cast takes the same reach if it reaches this branch with the
+scroll's spell object (Medium, R2-ENGINE-2236), and the scroll's tag-0x29 word changes only the count (R2-ENGINE-2237,
+R2-ENGINE-2915). The book count of R2-ENGINE-2915 uses the low byte of `L2.00046` (R2-ENGINE-020), which differs from
+the clamped P when skill + Mind - 30 is 256 or more. Row 11 has Max Range 7 (R2-ASSET-333), so, by arithmetic on that
+value, r = 7 + floor(P / 30): 7 at P 0..29, 10 at P 90..119, 15 at P 240..255. A secondary victim is a seen hostile (bodies only when no living one is seen), not the target,
+at edge distance below r, or at r with turn 0, among the n - 1 nearest (R2-ENGINE-1766).
+
+**Confidence.** High for the branch, the refill and fill lines and the spray argument in both roots (committed
+listings, `prismatic-range.tsv`). Medium for: row parameter 2 as the Sphere and the words at `+0xa8` and `+0x88` as
+skill and Mind (R2-ENGINE-020); a scroll cast reaching this branch with the scroll's spell object (R2-ENGINE-1569,
+R2-ENGINE-2236); row parameter 6 as the Max Range column and row 11's value 7 (R2-ENGINE-998, R2-ENGINE-022,
+R2-ASSET-333; EN `world.res`, the same file in RU by R2-ASSET-178); the candidate population (R2-ENGINE-1766, Medium).
+The range's P (clamped) and the book count's P (low byte of `L2.00046`) are separate values.
+
+**Unknown.** Run: EN original, a warrior and a mage with different Mind and Water/Air skills each read a Prismatic Spray
+scroll at a hostile with other hostiles at 7, 8 and 10 cells from the reader; record which units take a ray.
+
+**Amends.** R2-ENGINE-2915: "the row's range byte bounds which victims are admitted" names the refilled byte, Max Range
+plus the caster's P / 30, for an item cast as for a book cast (Medium, R2-ENGINE-2236). R2-ENGINE-020: for a book cast
+the range byte of Prismatic Spray is Max Range plus the caster's P / 30; for a scroll cast the same holds if the cast
+reaches that branch with the scroll's spell object (Medium, R2-ENGINE-2236).
+
+**Builds on.** R2-ENGINE-017, R2-ENGINE-020, R2-ENGINE-022, R2-ENGINE-027, R2-ENGINE-998, R2-ENGINE-1569,
+R2-ENGINE-1766, R2-ENGINE-2236, R2-ENGINE-2237, R2-ENGINE-2915, R2-ENGINE-3086, R2-ENGINE-4046, R2-ASSET-178,
+R2-ASSET-333.
+
+**Evidence.** [EXP-2309](../experiments/EXP-2309-rom2-spells-d/EXP-2309.md) Q5, Q7; `evidence/derived/prismatic-range.tsv`,
+`inputs.tsv`; the listings above.
+
 ## ROM2 hero statistics, combat and hero loss (EXP-2305)
 
 | ID | Claim | Confidence | Status | Evidence |

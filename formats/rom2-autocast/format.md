@@ -525,3 +525,17 @@ R2-ENGINE-3112).
 
 The two clears of command +9 from 0xff to 0 in the order 0x18 planner (R2-ENGINE-554) lie on the alert path and on the
 path with no waypoint walk; both end in the call to `L2.08868`, whose eax the planner returns (R2-ENGINE-4061).
+
+## Automatic area casts and Prismatic Spray reach (additions)
+
+In both roots a player owner's mage with Fire Ball, Wall of Fire, Poison Cloud or Blizzard selected passes the router's
+argument 2 to the cast (the attack target, Medium) only when one candidate's square scores above 0. For each candidate
+cell (for Fire Ball and Wall of Fire, a candidate in mid-step is moved by the dx and dy table entry at its facing byte
+shifted right by 5), units on cell record `+4` for which the relation test is set count 1, and every other unit -1, or
+-100 for the caster, in the square of radius 1 for Fire Ball and 2 for the other three; a best of 0 or less casts
+nothing, and the best cell is not the cast's centre. The caster's -100 holds only while the relation diagonal is clear
+(not read). RU also appends the target to the candidates; whether EN's candidates hold an unseen target is Unknown
+(R2-ENGINE-4365, amending R2-ENGINE-458 and R2-ENGINE-4020). A book cast of Prismatic Spray refills its range byte from
+the caster before the spray: Max Range plus P / 30, P the caster's sphere skill plus Mind minus 30 clamped to 0..255, so
+row 11 reaches 7 to 15 cells; a scroll cast takes the same reach if it reaches that branch with the scroll's spell object
+(Medium) (R2-ENGINE-4366, amending R2-ENGINE-020 and R2-ENGINE-2915).
