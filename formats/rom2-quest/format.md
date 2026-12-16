@@ -1854,3 +1854,19 @@ The action therefore runs once per Outpost at the map build and once per respawn
 places. A respawn that places no member leaves `+0xc0` and the countdown unchanged, so the next container pass can run
 the respawn and the action again until a member is placed (Medium). A loaded Outpost has `+0xb8` = -1 and no
 transferred field, so neither site runs the action after a load (Medium; R2-ENGINE-4504).
+
+## Inn intercept and raid quests: order at take, no time limit, failure and notices (additions)
+
+Taking a kind-11 (intercept) or kind-12 (raid) quest gives the target's group, in EN and RU, programme 2 with point +0xa = cell +0x10 of the request's receiver (the receiver is the Inn: Medium) and group record +0x48 = 1, through the group method of script action 6 p0 2 (R2-ENGINE-4520); what programme 2 does on the way is unread (R2-ENGINE-882: sight, planner on a target, else a walk to the point; its callees are unread). The request tail's kind table has nine words (kinds 4 to 12): the three-word
+reading of R2-ENGINE-2341 and the statement of R2-ENGINE-3785 that the classes of blocks 4 and 5 have no taken arm are
+amended. The quest bodies read give no order before a take (the only direct callers of `L2.08414` are the two take arms and script action 6; other order setters are not censused); whether a map's own AI or scripts move the target is not read.
+
+| Situation | What the EN program does | Claim |
+|---|---|---|
+| Target not killed for a long time | No clock or step limit in the bodies read (the handlers, the Inn step, the Inn checks); in the bodies read an open entry ends by a kill, by arrival, by another's kill or by the Inn page's request 0xaaaaaaaa; the two take arms of the quest bodies read call `L2.08414`; script action 6 can too | R2-ENGINE-4521 (EN parity of R2-ENGINE-3786) |
+| Target or group killed, credit to the quest's player | finish (queued; state 1 is set by slot +0x1c `L2.19038`, unread), notice code 0x20 | R2-ENGINE-4521, R2-ENGINE-4523 |
+| Killed with another credit | per-player bit 0x80, entry removed with no state change, notice code 0x80 | R2-ENGINE-4521, R2-ENGINE-4523 |
+| Target within radius +0x3c of the Inn (RU map build stores 4, R2-ENGINE-2365; the EN store is unread) (events 6 and 11 of R2-ENGINE-3852) | state 2, per-player bit 0x40, notice code 0x40; unit and group untouched; no payment | R2-ENGINE-4522 |
+| Inn page closed with page +0x13c nonzero | request 0xaaaaaaaa: event 0x11 for the player and the Inn, then event 2 on the entry found: state 2, per-player bit 0x40 as above; the button that toggles +0x13c is unread | R2-ENGINE-4522 |
+| Failed entry | kept with state 2 until its player enters the giving Inn, which deletes that player's state-2 entries of that Inn before it builds offers; whether it blocks a new offer of the same unit is read through event 0xc and `L2.02773` only in RU (R2-ENGINE-3850) and is Unknown in EN (R2-ENGINE-4522) | R2-ENGINE-4522 |
+| What the client shows | notice rows 0x58 (code 0x10), 0x59 and 0x5a (0x20), 0x5b (0x40), 0x5c (0x80) for 5000 ms; panel rows of states 0, 1, 2 in grey, white and red colour tables with frames 0, 1, 2 | R2-ENGINE-4523 |

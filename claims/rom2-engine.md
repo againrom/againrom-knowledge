@@ -757,6 +757,8 @@ In block 10 `L2.11115`..`L2.11112` no building lookup is made, and no item test:
 
 **Amended.** R2-ENGINE-2367 resolves the RU kind getter, taken arm and timed arrival. The table at L2.11191 returns kind 6. Its assignment by the block-9 constructor is Medium on the published windows. RU periodic item and timed-arrival handlers are identified (R2-ENGINE-2365, 2367). Other completion paths, observed play and matching EN/server transitions remain Unknown.
 
+**Amended.** R2-ENGINE-4520: the request tail's table has nine words (kinds 4 to 12, RU `L2.11118` and EN `L2.19007`); kinds 11 and 12 have arms that order the target's group to the receiver's cell.
+
 ### R2-ENGINE-2342
 
 **The value.** The builder RU `L2.00058` (EN `L2.05646`) takes R from dword `+0x24` (`L2.11126`) of the first helper entry with this player, this Inn and state 1. Without one it leaves, unless owner byte `+0xa78` is above 0x32 (`L2.11127`). Then it holds R: above 0xf9fc18 to 0xf9fc18 (`cmp` / `jle L2.11128`), below 0xfa to 0xfa (`cmp` / `jge L2.11129`; `L2.11130`..`L2.11131`, EN `L2.11132`..`L2.11133`). It leaves when the Inn already holds a reward list for the player (`L2.11134` on Inn `+0x88`).
@@ -58521,6 +58523,8 @@ quest text builder.
 
 **Amended.** R2-ENGINE-3852: slot +0x2c selects the Inn's periodic check (0 for kinds 1, 2, 3, 13: none). R2-ENGINE-3856: slot +0x28 (the kind) picks the offer's picture and its About section in the EN client.
 
+**Amended.** R2-ENGINE-4520: the classes of blocks 4 and 5 (kinds 11 and 12) have taken arms in the nine-word request table.
+
 ### R2-ENGINE-3786
 
 RU `allods2.exe`, slot +0x14 of each class (pass 07). Arguments: event e, a, b. Entry fields: +4 quest ID, +8 player,
@@ -58565,6 +58569,8 @@ and `L2.16315`.
 **Evidence.** [EXP-2284](../experiments/EXP-2284-rom2-inn-quests/) pass 07; EXP-2237 `evidence/native/15/code-L2.11207.txt`, `03/code-L2.16308.txt`, `03/code-L2.16309.txt`.
 
 **Amended.** R2-ENGINE-3852 reads the senders of events 8, 9, 10 and 11 (the Inn's periodic checks: units of classes 0x52, 0x59, 0x45 within its radius, a kind-12 group within it). R2-ENGINE-3853 reads event 5's local (the dying unit's group +0x1c when it is the last member) and the kill tail's credited player.
+
+**Amended.** R2-ENGINE-4521 reads the EN kind-11 and kind-12 handlers (same events and states; bit 0x80 set inline). R2-ENGINE-4522 reads in EN what follows event 6 and event 11: state 2, bit 0x40, removal at the player's next entry to the giving Inn, and a second way to reach event 2 through request `0xaaaaaaaa` (EN, High for the compares and stores read; Medium for the rest).
 
 ### R2-ENGINE-3787
 
@@ -58944,7 +58950,7 @@ R2-ENGINE-2213, R2-ENGINE-2500, R2-ENGINE-2790, R2-ENGINE-2831, R2-ENGINE-2955.
 |---|---|---|---|---|
 | R2-ENGINE-3850 | RU ROM2 Inn blocks 3, 4, 5 store target group +0x1c, unit +4, group +0x1c; second field a place or the Inn; reward 5 x, 3 x, 6 x a +0x1c (largest member for groups); count 0. | High / Medium | ● active (amended) | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
 | R2-ENGINE-3851 | RU ROM2 Inn block 7 stores threshold rand(6)+3 and reward 0; block 8 a player, his structure, reward 10 x largest unit +0x1c; block 9 time trunc(dist x 256 x (r + 1.5) / H word +0x8c). | High / Medium | ● active (amended) | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
-| R2-ENGINE-3852 | RU ROM2 Inn checks: kinds 8, 9, 10 count the player's class 0x52, 0x59, 0x45 units within the Inn radius, sets their word +0x94 (hit points, Medium) to -50 and send h = summed +0x96; kind 12 fails when a group member enters it. | High / Medium | ● active | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
+| R2-ENGINE-3852 | RU ROM2 Inn checks: kinds 8, 9, 10 count the player's class 0x52, 0x59, 0x45 units within the Inn radius, sets their word +0x94 (hit points, Medium) to -50 and send h = summed +0x96; kind 12 fails when a group member enters it. | High / Medium | ● active (amended) | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
 | R2-ENGINE-3853 | RU ROM2 kill tail: event 5 when a group's last member dies (group +0x48 or +0x4c), event 15 when an owner's count is 0 (Medium: member count order); the credited player is the owner of victim +0x40 of class 0x21..0x3f. | High / Medium | ● active | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
 | R2-ENGINE-3854 | RU ROM2 Inn offer reward +0x24 per block 1..10: count x unit-table value, 2, 5, 3, 6 x a unit +0x1c, H +0x130 / 33, 0 then h x h / 5 or / 8, 10 x +0x1c, H +0x130 / 50, / 100; clamped at hand-in. | High / Medium | ● active (amended) | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
 | R2-ENGINE-3855 | ROM2 Inn hand-in (EN page, RU applier): rewards in a 3-column grid; one cell or none is chosen; gold and experience show word x 250; a choice destroys the rest, none keeps the list (Medium: EN page paired with RU applier; shown = paid). | High / Medium | ● active (amended) | [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) |
@@ -59098,6 +59104,8 @@ R2-ENGINE-1511, R2-ENGINE-3108, R2-ENGINE-3850, R2-ENGINE-3851.
 **Evidence.** [EXP-2287](../experiments/EXP-2287-rom2-inn-quests/EXP-2287.md) Q2; `evidence/native/01/code-L2.16530.txt`,
 `code-L2.16531.txt`, `code-L2.16532.txt`, `code-L2.16533.txt`, `code-L2.16285.txt`; EXP-2237 `evidence/native/08`, `09`, `10`;
 EXP-2284 `evidence/native/01`.
+
+**Amended.** R2-ENGINE-4522: a failed kind-11 or kind-12 entry keeps state 2 in the EN bodies read until its player enters the giving Inn; no body read writes the unit or the group (the unit staying is Medium) (EN, High for the compares and stores read; Medium for the rest).
 
 ### R2-ENGINE-3853
 
@@ -67593,3 +67601,194 @@ R2-ENGINE-4514.
 
 **Evidence.** [EXP-2316](../experiments/EXP-2316-rom2-original-runs/EXP-2316.md) Q3; launches 4 to 8 in
 `evidence/runs.md`.
+## ROM2 Inn intercept and raid quests: order at take, no time limit, failure and notices (EXP-2317)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4520 | ROM2 Inn take (EN, RU): nine-word taken-quest table; kinds 11 and 12 give the target's group programme 2 to the receiver's cell (L2.08414); no order before a take in the quest bodies read (other order setters are not censused) | High / Medium | ● active | [EXP-2317](../experiments/EXP-2317-rom2-intercept-quest/EXP-2317.md) |
+| R2-ENGINE-4521 | ROM2 EN intercept and raid quests have no clock or step limit in the bodies read; an open entry ends by a kill, by arrival, by another's kill or by the Inn page's request 0xaaaaaaaa | High / Medium | ● active | [EXP-2317](../experiments/EXP-2317-rom2-intercept-quest/EXP-2317.md) |
+| R2-ENGINE-4522 | ROM2 EN intercept or raid failure (by arrival or by the Inn page's request 0xaaaaaaaa): state 2 and per-player bit 0x40, no payment; the entry stays until its player enters that Inn, which deletes state-2 entries before offering | High / Medium | ● active | [EXP-2317](../experiments/EXP-2317-rom2-intercept-quest/EXP-2317.md) |
+| R2-ENGINE-4523 | ROM2 EN quest notices: message 0x92 codes 0x10, 0x20, 0x40, 0x80 show text rows 0x58, 0x59 with 0x5a, 0x5b, 0x5c for 5000 ms; the panel draws states 0, 1, 2 with colour tables grey, white, red and frames 0, 1, 2 | High / Medium | ● active | [EXP-2317](../experiments/EXP-2317-rom2-intercept-quest/EXP-2317.md) |
+
+### R2-ENGINE-4520
+
+EN `allods2.exe`, request handler `L2.01850` (pass 02 `run-L2.01850.txt`; pass 03 `jumptable-L2.19008.txt`). After it moves
+the offer from the receiver's list to the quest helper `L2.08942` (`L2.19009` at `L2.19010`) and sends message 0x92
+code 0x10 for the unit's player (`push 0x10`, `L2.01046` at `L2.19011`), it takes the kind from entry slot +0x28, subtracts
+4 and dispatches through the nine-word table `L2.19007` (`cmp` 8 / `ja L2.19012` at `L2.19013`, `jmp` at `L2.19008`):
+kind 4 `L2.19014`, 5 `L2.19015`, 6 `L2.19016`, 7 to 10 the exit `L2.19012`, 11 `L2.19017`, 12 `L2.19018`.
+
+- **Kind 11** (`L2.19017`). The unit is looked up by entry +0x14 (`L2.17558`, pass 03) through `L2.08940` on
+  `[L2.00325]`. None: `L2.19019` on the helper removes the entry (`L2.19020`). Else G = unit +0x70: `[G + 0x3c]` +0x48
+  = 1 (`L2.19021`) and `L2.08414`(G, x, y) (`L2.19022`).
+- **Kind 12** (`L2.19018`). Over the elements of the list `[L2.00292]` with +0x2c set and their lists +0x28
+  (`L2.10851`, `L2.10852`), the first group with +0x1c equal to entry +0x14 gets `[G + 0x3c]` +0x48 = 1 (`L2.19023`) and
+  `L2.08414`(G, x, y) (`L2.19024`); the walk then ends.
+
+In both arms x = `L2.00488` and y = `L2.00489` of the receiver's +0x10, bytes 0 and 1 of a cell (R2-ENGINE-055).
+`L2.08414` is script action 6's method for p0 2 (R2-ENGINE-1726): member reset, group record +0x20 = 2, record word +0xa
+= x + 256 y; programme 2 per member is sight, the planner on a target, else a walk to point +0xa (R2-ENGINE-882). The
+reference scan finds three direct calls of `L2.08414`: these two and `L2.19025` in script action 6 (pass 02
+`refs-L2.08414.txt`).
+
+RU: the committed EXP-2236 listing `ru-request-tail-L2.11200.txt` has `sub eax, 4`, `cmp` 8 / `ja L2.16585` and `jmp`
+through `L2.11118` (`L2.19026`..`L2.19027`); pass 04 resolves its nine words: 4 `L2.11121`, 5 `L2.11122`, 6
+`L2.11123`, 7 to 10 `L2.16585`, 11 `L2.19028`, 12 `L2.19029`. The listing stores +0x48 = 1 (`L2.17159`, `L2.17160`) and
+calls `L2.06064` with `L2.00486` and `L2.00487` of the receiver's +0x10 (`L2.19030`, `L2.19031`).
+
+The EN displacement sweep for `+0x19c` (19 instructions) lists the readers and writers of the flag that admits a unit to
+block 4 (R2-ENGINE-537); one hit lies in the generator (`L2.19032`), 18 lie in routines not read. It says nothing about
+orders; the statement rests on the bodies read and the call census of `L2.08414`.
+
+**Confidence.** High for the table, the arms, the stores and the calls (EN windows; RU listing and table). Medium: that
+the receiver is the Inn and its +0x10 its cell (R2-ENGINE-536); programme 2's walk (R2-ENGINE-882 reads the RU handler,
+callees unread); that the group keeps programme 2 until it arrives (other writers of record +0x20 are not censused, and
+an Outpost respawn calls `L2.05047`, programme 0x12, R2-ENGINE-4503 and R2-ENGINE-1726); the meaning of record `+0x48`:
+R2-ENGINE-1313 reads script action 39 storing 0 at `[group +0x3c] +0x48` ('group override') and R2-ENGINE-1680 the
+compiler storing 1 there for a successful group or unit reference; no reader is read (the group `+0x48` of R2-ENGINE-537,
+R2-ENGINE-3853 and R2-ENGINE-4237 is another field); the pairing of RU `L2.06064` with EN `L2.08414` (registry map only). The 18 other +0x19c hits are
+attributed by the sweep's prologue and call-target columns, not read: "no order before a take" holds for the quest
+code read, and whether a map's own AI or scripts move the target is not read.
+
+**Unknown.** Whether the group reaches the Inn on every map (blocked routes, fights on the way). Run of the original:
+EN `allods2.exe` hosting a root map with a flag-4 Inn and a +0x19c unit, take a block-4 offer and watch the unit's
+group programme and position.
+
+**Amends.** R2-ENGINE-2341: the request tail's table has nine words (kinds 4 to 12), not three; kinds 11 and 12 have
+arms. R2-ENGINE-3785: the classes of blocks 4 and 5 have a taken arm.
+
+**Builds on.** R2-ENGINE-055, R2-ENGINE-536, R2-ENGINE-537, R2-ENGINE-882, R2-ENGINE-1726, R2-ENGINE-2341,
+R2-ENGINE-1313, R2-ENGINE-1680, R2-ENGINE-3785, R2-ENGINE-3811, R2-ENGINE-3850, R2-ENGINE-4503.
+
+**Evidence.** [EXP-2317](../experiments/EXP-2317-rom2-intercept-quest/EXP-2317.md) Q1; passes 01 to 04; EXP-2236
+`q6-pass2/listings/ru-request-tail-L2.11200.txt`.
+
+### R2-ENGINE-4521
+
+EN `allods2.exe` (pass 01). The kind-11 class (vtable `L2.19033`) has event slot +0x14 `L2.19034`; the kind-12 class
+(`L2.19035`) `L2.19036`; both have slot +0x18 `L2.19037` and +0x1c `L2.19038`.
+
+- `L2.19034` tests events 4, 6 and 0xc (`cmp` at `L2.19039`, `L2.19040`, `L2.19041`); other events go to the base
+  `L2.19042` (codes 1, 2, 0x11). Event 4 with a = +0x14 and the state neither 1 nor 2 (`L2.17119`, `L2.19043`): b's low
+  word = +8 queues (1, +4, 0); otherwise the per-player value of +8 gets bit 0x80 (`L2.19044`, `or al, 0x80`,
+  `L2.19045`) and `L2.19019` removes the entry, returning 0. Event 6 with a = +0x14, b >> 16 (`sar`) = +0x18 and state
+  not 2 queues (2, +4, 0). Event 0xc with a = +0x14 returns +4 in any state.
+- `L2.19036` has the same shape with events 5, 0xb and 0xd (`L2.19046`, `L2.19047`, `L2.19048`).
+
+Neither body calls a routine other than `L2.17119`, `L2.19043`, `L2.19049`, `L2.19050`, `L2.19044`, `L2.19045`,
+`L2.19019` and `L2.19042`, or reads an entry field other than +4, +8, +0x10, +0x14, +0x18 and +0x28. The Inn step
+`L2.19051` walks its +8 map and switches on entry slot +0x2c through `L2.19052` (pass 02: 6 to slot +0x18, 7 +0x1c, 8
++0x24, 9 +0x28, 10 +0x2c, 11 +0x20); its other calls are `L2.19053` and `L2.19054` (unread). Slot +0x18 `L2.19055` looks the unit up, compares the low byte
+of `L2.03524` with +0x3c (`jg`), changes the owner only for kind 4 and queues event 6; slot +0x20 `L2.19056` finds the
+group and queues event 0xb when a member is within the radius. No body read takes a clock.
+
+In the bodies read, an open kind-11 or kind-12 entry ends by the target's death with the quest player's credit (finish),
+with another credit (bit 0x80, removal), by the target within the Inn's radius (failure), or by the request `0xaaaaaaaa`
+that the Inn page sends at close when page `+0x13c` is nonzero (R2-ENGINE-1912 EN, R2-ENGINE-3731, R2-ENGINE-2366 RU): it
+dispatches event 0x11 for the player and the Inn and then event 2 on the entry found, which sets state 2 and bit 0x40
+(R2-ENGINE-4522). Senders of events in EN and the removal for a player `L2.03151` are unread (Medium). A target that the
+lookup no longer finds leaves the check without an event. The two take arms of the quest bodies read call `L2.08414`;
+script action 6 can too (R2-ENGINE-4520).
+
+**Confidence.** High for the tests, calls and fields of the EN bodies read. Medium as a statement about all routes: the
+senders of events 4, 5, 6, 0xb (R2-ENGINE-3852, R2-ENGINE-3853, RU) and the removals for a player (`L2.03151`, 9 callers
+unread) are not censused in EN; the request `0xaaaaaaaa` is read in EN in R2-ENGINE-1912; the EN bodies of slot +0x2c of the two
+classes (`L2.19057`, `L2.19058`) are not read (RU: 6 and 11, R2-ENGINE-3785).
+
+**Unknown.** Whether a target that leaves the map or is removed without a kill leaves the quest open forever. Run of
+the original: take an intercept quest and leave the target alive far from the Inn for a long period; check the panel.
+
+**Amends.** R2-ENGINE-3786: EN `L2.19034` and `L2.19036` test the same events and states as its RU handlers; another
+player's kill sets bit 0x80 inline before the removal.
+
+**Builds on.** R2-ENGINE-1912, R2-ENGINE-2365, R2-ENGINE-2366, R2-ENGINE-3731, R2-ENGINE-3785, R2-ENGINE-3786,
+R2-ENGINE-3852, R2-ENGINE-3853, R2-ENGINE-3970, R2-ENGINE-4471, R2-ENGINE-4520.
+
+**Evidence.** [EXP-2317](../experiments/EXP-2317-rom2-intercept-quest/EXP-2317.md) Q2; passes 01 and 02.
+
+### R2-ENGINE-4522
+
+EN `allods2.exe`. Failure path: event 6 (kind 11) or 0xb (kind 12) queues (2, quest ID, 0) on the helper (R2-ENGINE-4521).
+The base handler `L2.19042` (pass 01), code 2 with a = +4, calls slot +0x18 (`L2.19037` (unread; registry: sets `+0x10` = 2); 13 vtable
+references and no direct call, pass 09 `refs-L2.19037.txt`) and ORs 0x40 into the per-player value of +8 (`L2.19050` table
++0x58, `L2.19044`, `or ecx, 0x40`, `L2.19045`). The EN code-2 arm makes no state test.
+
+- **Unit and group.** No body on the path writes the unit or its group: the Inn checks change an owner only for kind 4,
+  and the handlers, the base handler and the setter touch the entry and the per-player value only. The group keeps the
+  programme of R2-ENGINE-4520 at the Inn's cell (Medium, as there). A later kill gives nothing: event 4 and 5 exit in
+  state 2 before both the finish and the bit-0x80 branch.
+- **Player-driven failure.** The request `0xaaaaaaaa` (R2-ENGINE-1912) reaches event 2 on the player's open entry at this
+  Inn without the target arriving; the rest of the path (state 2, bit 0x40, notice, removal on the next entry) is as above.
+- **Notice.** The session tick `L2.03120` at phase 12 (pass 03) walks the per-player values: for each nonzero value and
+  a player found by `L2.08394`, it sends record 0xbb through `L2.19059`(helper, player, 0) and one message 0x92 through
+  `L2.01046` for each set bit 0x10, 0x20, 0x40, 0x80 (`and` / `je` at `L2.19060`..`L2.19061`), then clears the table
+  (`L2.19062`). R2-ENGINE-4523 reads what the client shows.
+- **Entry.** It stays in the helper and in the Inn's +8 map with state 2. The Inn entry method `L2.02764` first calls
+  `L2.19063`(P) (committed EXP-2214 listing `en-q4-inn-methods-L2.02764.txt`; pass 02 `code-L2.19063.txt`): over the helper's
+  entries with +8 = P word +4 (`L2.17118`), +0xc = the Inn's +4 (`L2.16487`) and state 2 (`L2.19043`, pass 03) it calls
+  `L2.19019` and the entry's slot +4 with 1. Then, when `L2.18781`(P) finds no finished quest, it builds offers
+  (`L2.02769`, R2-ENGINE-536). The 12 direct call candidates (rel32) of `L2.19043` in `.text`: 11 lie in `L2.19064..L2.19065`
+  and one is `L2.19066` (pass 09).
+- **Player and offers.** No gold, experience, diplomacy or reputation store lies on the path; the reward +0x24 is paid
+  only for state 1 (Medium: the payment code is not read in EN). A state-2 entry does not block the player's own take of
+  another offer: event 0x11 needs state 0 (`L2.19067` at `L2.19068`), and the entry is deleted on entry before the
+  generator runs. While it exists, event 0xc returns its quest ID for its unit in any state. Whether it blocks a new offer
+  of the same unit is read through event 0xc and `L2.02773` only in RU (R2-ENGINE-3850) and is Unknown in EN.
+
+**Confidence.** High for the compares and stores read in the windows; Medium that `L2.19067` returns entry `+0x10`, that
+slot +0x18 (`L2.19037`) stores 2 and slot +0x1c (`L2.19038`) stores 1, and that `L2.19050`, `L2.19044`, `L2.19045` keep a
+per-player bit word and `L2.19049` queues (their bodies are unread; names from the registry, RU twins in R2-ENGINE-2341
+and R2-ENGINE-3786). High for the call census of `L2.19043` (EN). Medium: the receiver of
+`L2.02764` as the Inn (R2-ENGINE-536); the drain `L2.19069` (registry, RU `L2.11182` read in R2-ENGINE-2365); that the
+target stays at the Inn (programme 2's callees, other writers of record +0x20); "no payment" over the bodies read
+(the per-player value's other readers are the three `L2.19050` calls of `L2.03120` and the quest bodies, pass 02
+`refs-L2.19050.txt`); an inline compare of +0x10 with 2 is not censused; EN generator exits as R2-ENGINE-536.
+
+**Unknown.** What the player sees between failure and the visit (R2-ENGINE-4523), and whether the Inn offers the same
+unit again; the Inn page's button that toggles page `+0x13c` (R2-ENGINE-3731) and whether it is an abandon action. Run of
+the original: fail an intercept quest, enter the giving Inn and list its offers.
+
+**Amends.** R2-ENGINE-3852 and R2-ENGINE-3786: what follows event 6 and event 11 (state 2, bit 0x40, removal at the
+next visit to the giving Inn).
+
+**Builds on.** R2-ENGINE-536, R2-ENGINE-2341, R2-ENGINE-2365, R2-ENGINE-3786, R2-ENGINE-3850, R2-ENGINE-3852,
+R2-ENGINE-4520, R2-ENGINE-4521.
+
+**Evidence.** [EXP-2317](../experiments/EXP-2317-rom2-intercept-quest/EXP-2317.md) Q3; passes 01, 02, 03, 09; EXP-2214
+`evidence/generated/listings/en-q4-inn-methods-L2.02764.txt`.
+
+### R2-ENGINE-4523
+
+EN `allods2.exe`. **Notices.** In the client's record dispatcher `L2.00466`, message 0x92 takes the code at record +0xa,
+subtracts 1, leaves above 0x7f and dispatches through the byte table `L2.10992` into `L2.10993` (pass 07 window from
+`L2.19070`, decoded in step from `L2.19071`; pass 08 `bytejump-L2.19072.txt`): code 0x10 `L2.19073`, 0x20 `L2.19074`, 0x40
+`L2.19075`, 0x80 `L2.19076` (pass 08 `run-L2.10996.txt`). Each arm takes row n of the text table `L2.00859`
+(`L2.01929`) and adds it to the chat object (window +0xa28, `L2.01560`) with the colour `[L2.06531]` and 0x1388
+(5000 ms), and plays sound 0xf when bit 0 of +0x404 is set: code 0x10 row 0x58, code 0x20 rows 0x59 and 0x5a, code 0x40
+row 0x5b, code 0x80 row 0x5c. Indexes 0x58 to 0x5c (zero-based) of the EN `patch.res` member `patch.txt` (pass 02 `privglob.tsv`, text not
+committed) say, in order, that the quest was accepted, that it was completed, to return to the Inn for the reward, that
+it was failed, and that it can no longer be completed.
+
+**Quest panel.** The panel method `L2.19077` (vtable `L2.19078` slot +0x2c; pass 02 `run-L2.19077.txt`) reads each
+entry's state +0x10 (`L2.19067` at `L2.19079`): state 0 selects colour table `L2.05264` and frame 0, state 1 `L2.05260`
+and frame 1, state 2 `L2.05262` and frame 2 (`L2.19080`..`L2.19081`). It draws the row text with that table
+(`L2.19082`) and the frame through slot +0x18 of `[this + 0x68]` at (x - 6, y - 2). By R2-ENGINE-4139 the tables are a
+grey ramp (210 at entry 15), a grey ramp to white and a red ramp (255, 64, 64 at entry 15).
+
+**Confidence.** High for the switch, the rows, the duration, the compares and the tables chosen (`L2.19067` returning
+entry `+0x10` is Medium, as in R2-ENGINE-4522). Medium: that `L2.00859` holds `patch.txt` rests on R2-ENGINE-271 (the pool
+load and the getter `L2.01929`, EN and RU masked), R2-ENGINE-891 and R2-ENGINE-1180; the five row senses come from a
+private extraction not committed (`privglob.tsv` holds the row count 120 and a hash); rows are zero-based indexes (0x58 to
+0x5c are lines 89 to 93 of the file); message 0x92 is sent to every client (`L2.01046` to `L2.01047` with target 0,
+R2-ENGINE-298, R2-ENGINE-4392); the four arms read test no player, so each client shows the line; whether an arm reads the
+Player ID in the record is not in the windows (Medium); the objective window (R2-ENGINE-888, R2-ENGINE-889) uses the same
+three style globals and the frames 0, 1, 2 of `subobj.256` for the values 1, 2, 4; that the panel's `[this + 0x68]` sprite
+is the same file is unread; that frames 0, 1, 2 are an empty box, a tick and a cross (the frame image is not read); that
+the client's entries hold the server's state (record 0xbb copies entry bytes +4 to +0x1f, registry only).
+
+**Unknown.** The frame image. Static read: the sprite loaded into the panel's +0x68.
+
+**Builds on.** R2-ENGINE-271, R2-ENGINE-298, R2-ENGINE-888, R2-ENGINE-889, R2-ENGINE-891, R2-ENGINE-1180,
+R2-ENGINE-4139, R2-ENGINE-4392, R2-ENGINE-4522.
+
+**Evidence.** [EXP-2317](../experiments/EXP-2317-rom2-intercept-quest/EXP-2317.md) Q4; passes 02, 07, 08.
