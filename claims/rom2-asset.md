@@ -1640,6 +1640,12 @@ R2-ENGINE-510 grades Medium. The node-iterating helpers `L2.02497` and
 
 **Amended.** R2-ENGINE-537: group +0x48 and +0x4c, set by e2 bits 4 and 8, select the groups of Inn offer blocks 3 and 5. R2-ENGINE-538 reads `L2.02502`. R2-ASSET-132 gives the root-map values. R2-ASSET-360 publishes the complete flag-mask, per-bit and position distributions across all 142 maps, and R2-ENGINE-1670 verifies EN/RU respawn parity (`L2.08237`/`L2.08238`) and reports 37 direct `.text` `0x310` hits per root (Medium for reader completeness).
 
+**Amended.** R2-ENGINE-4503 reads the node-list helpers the type-10 count uses (RU `L2.02497`, `L2.02498`; EN
+`L2.06998`, `L2.08201`) and the EN fetch: the count compares i < e3 unsigned and node `+0x40` < 0x10002 signed, and
+the action runs only when `+0xb8` >= 0; with flag 1 (mask dword 1 at EN `L2.02492`) the count is not negative when the
+loop ends, so the action runs, and an e3 above the list length is Unknown (no null test on the next pointer); without
+flag 1 it does not run. The EN fetch has no bound test.
+
 ### R2-ASSET-121
 
 The loader reads each type-11 entry whole, in three loops, and appends

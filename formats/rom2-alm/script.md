@@ -1257,3 +1257,39 @@ script-tracing dword `+4` (Alt+T) gates the trigger and action lines. The trigge
 are the `+0xc` counts of the condition and action lists, which rise by 1 per appended record (Medium for constructor
 value and removals, R2-ENGINE-4493, amending R2-ENGINE-4293). Its format is a C string in the `.data` section of
 `allods2.exe` (EN `L2.14594`, RU `L2.18794`, equal in both roots), not a resource row (R2-ENGINE-4494).
+
+## Stone Curse from a staff: application and awards (additions)
+
+A Stone Curse cast is applied by the PointEffect step (EN `L2.03442`, RU `L2.08110`): it calls the Effect's slot
+`+0x3c`, which is the attach by the Effect table (EN `L2.00481`, RU `L2.00480`; R2-ENGINE-4500, amending
+R2-ENGINE-4135). For spell id 18 the attach's slot `+0x40` passes the ids 6, 0xf and 0xe and calls the tag dispatch.
+In the bodies read and walked by direct calls from the cast routine, the arm, the suffix and the application, a cast
+from a staff calls no award routine: the only award call on the path is the cast award (Human slot `+0x70`) in the
+apply head, which runs only when caster `+0x68` is 0, and a staff cast sets `+0x68` by the actor arm (R2-ENGINE-1138,
+Medium for EN; R2-ENGINE-4500, amending R2-ENGINE-2257; Medium, indirect calls not followed). A book cast (`+0x68` = 0)
+calls that award when the first gate holds, for a caster with `+0x4c` bit 2 (R2-ENGINE-2256, read in RU; the EN slot
+body was not read in R2-ENGINE-4500): trunc(40 x 0.5 + 0.5) = 20 offered to the Sphere 4 skill before the Mind scale,
+the off-main cut and the cap.
+
+A staff cast and a book cast leave the same kill mark: the step stores victim `+0x40` = caster and byte `+0x48` = 18
+when the caster test passes, so a later kill read from that mark offers a mage trunc(V x 0.5) to row 18's Sphere skill
+(Medium: later hits rewrite the mark; R2-ENGINE-4501). The award routines have no call or jump reference, only their
+table dwords, and the `+0x68` calls of the record send (EN `L2.13446`, RU `L2.09436`) use the table of the object at `+0x5b4`
+(RU `+0x5c4`), the table of an object whose class is not read (Medium: the call form and R2-ENGINE-2461's constant
+compares read an interface; R2-ENGINE-4502, amending R2-ENGINE-1158 and R2-ENGINE-2461).
+
+## Outpost map action events and index tests (additions)
+
+An Outpost runs its configured map action at two sites only by the direct-call and dword scans (Medium: a computed call is not excluded): at the end of the type-10 group function that builds it,
+and after the member loop of each respawn. Each site calls the executor with `+0xb8` only when `+0xb8` >= 0
+(`cmp`, `jl`). With e2 flag 1 set (mask dword 1 at EN `L2.02492`), `+0xb8` is the count of the first e3 list entries whose object has
+dword `+0x40` below 0x10002 (unsigned i < e3, signed `+0x40` < 0x10002); it is not negative when the loop ends, so the
+action runs, and an e3 above the list length is Unknown (no null test on the next pointer); without flag 1 it is -1 and
+the action does not run. The EN executor head (first 256 instructions) and the fetch test nothing more: index i selects compiled record i with no bound test
+(R2-ENGINE-4503, amending R2-ENGINE-510, R2-ENGINE-1670 and R2-ASSET-120). The executor's other two direct callers pass
+dword `+0x6c` of another object and a trigger value, not an Outpost's `+0xb8`.
+
+The action therefore runs once per Outpost at the map build and once per respawn call, however many members the respawn
+places. A respawn that places no member leaves `+0xc0` and the countdown unchanged, so the next container pass can run
+the respawn and the action again until a member is placed (Medium). A loaded Outpost has `+0xb8` = -1 and no
+transferred field, so neither site runs the action after a load (Medium; R2-ENGINE-4504).
