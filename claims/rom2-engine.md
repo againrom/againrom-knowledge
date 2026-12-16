@@ -2207,7 +2207,7 @@ Selection: action 6 with p0 = 17 sets it (R2-ENGINE-1726); other setters (a save
 
 **Evidence.** `experiments/EXP-2123-rom2-guard-reads/evidence/measured/listings/ru-fn-L2.02469.txt`, `en-fn-L2.02469.txt`, `ru-fn-L2.02468.txt`, `evidence/measured/functions.tsv`; `experiments/EXP-2201-rom2-script-authoring/evidence/derived/census/q2-action6.tsv`; `experiments/EXP-2230-rom2-machine-open/older-claims.tsv`.
 
-**Amended.** R2-ENGINE-2877 finds no retry limit on the redraw; the eight EN offsets are read in R2-ENGINE-1470.
+**Amended.** R2-ENGINE-2877 finds no retry limit on the redraw; the eight EN offsets are read in R2-ENGINE-1470. R2-ENGINE-4511: its Unknown on whether the Druid mission's patrol is a sequence of script actions rather than a programme is answered for the mission 50 phase run.
 
 ### R2-ENGINE-2193
 
@@ -3527,7 +3527,7 @@ No routine with the shape of a Druid patrol stage was found: no enemy scan tied 
 
 **Amends.** None.
 
-**Amended.** R2-ENGINE-2192 reads programme 17 as a point and a tick counter shared by the group, advanced by member distance and the counter and by no enemy condition; the eight handlers left unread here are read in R2-ENGINE-1923.
+**Amended.** R2-ENGINE-2192 reads programme 17 as a point and a tick counter shared by the group, advanced by member distance and the counter and by no enemy condition; the eight handlers left unread here are read in R2-ENGINE-1923. R2-ENGINE-4511: its Unknown on whether a Druid patrol exists as a script sequence is answered for the mission 50 phase run (a script action 6, selector 5, fixed point).
 
 **Evidence.** `experiments/EXP-2213-rom2-machine-five/evidence/derived/prog-store-classes.tsv`, `evidence/native/pass5/listings/`.
 
@@ -61298,7 +61298,7 @@ R2-ENGINE-336, R2-ENGINE-1672.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-4060 | ROM2 EN: in a write census of displacements 0x4d..0x50 only the setters L2.08871 and L2.08872 put 0x18 or 0x19 in +0x50; neither has a rel32 or dword reference; 42 register stores are not classified. | High / Medium | ● active | [EXP-2296](../experiments/EXP-2296-rom2-div-fresh3-c/EXP-2296.md) |
+| R2-ENGINE-4060 | ROM2 EN: in a write census of displacements 0x4d..0x50 only the setters L2.08871 and L2.08872 put 0x18 or 0x19 in +0x50; neither has a rel32 or dword reference; 42 register stores are not classified. | High / Medium | ● active (amended) | [EXP-2296](../experiments/EXP-2296-rom2-div-fresh3-c/EXP-2296.md) |
 | R2-ENGINE-4061 | ROM2 order 0x18 planner EN L2.08843 = RU L2.02864 (184 of 184 masked): both 0xff-to-0 clears end in the call L2.08868, whose eax it returns; the walk path returns 1 and skips the walk when +9 is 0xff. | High / Medium | ● active | [EXP-2296](../experiments/EXP-2296-rom2-div-fresh3-c/EXP-2296.md) |
 | R2-ENGINE-4062 | ROM2 EN footprint refresh L2.03569 (read whole) sets movement word +0x80 by mode: 0 the key, 1 the own cell, 2 zero; wrapper L2.13057 (RU L2.02822) passes key 0, mode 1; RU prefix equal 256 of 256. | High / Medium | ● active | [EXP-2296](../experiments/EXP-2296-rom2-div-fresh3-c/EXP-2296.md) |
 | R2-ENGINE-4063 | ROM2 EN action 6 selectors 1 (L2.04664) and 18 (L2.05047) have 3 and 4 direct callers; only the record dispatch L2.08411 passes a radius from a byte (+0xc); the message, spell, respawn and build callers pass 0. | High / Medium | ● active | [EXP-2296](../experiments/EXP-2296-rom2-div-fresh3-c/EXP-2296.md) |
@@ -61338,6 +61338,10 @@ reference, Medium for completeness as there).
 
 **Builds on.** R2-ENGINE-1896, R2-ENGINE-2194, R2-ENGINE-1926, R2-ENGINE-541, R2-ENGINE-1107, R2-ENGINE-1128,
 R2-ENGINE-1923, R2-ENGINE-3010.
+
+**Amended.** R2-ENGINE-4512 and R2-ENGINE-4515: the run Unknown is answered for the mission states run (no unit held
+order 0x18 or 0x19 and the setters had 0 hits); the Medium stands: 42 register stores, the copy `L2.05385` and loaded
+records are not excluded by the breakpoints.
 
 **Evidence.** [EXP-2296](../experiments/EXP-2296-rom2-div-fresh3-c/EXP-2296.md) Q1; `evidence/native/01-en/drange-4d-50.txt`,
 `code-L2.08871.txt`, `code-L2.08872.txt`, `refs-*.txt`; `02-ru/refs-L2.01582.txt`, `refs-L2.01583.txt`;
@@ -62309,12 +62313,12 @@ R2-ENGINE-3856, R2-ENGINE-4120.
 |---|---|---|---|---|
 | R2-ENGINE-4340 | ROM2 EN hit away cell: B minus A in fine coordinates, scaled so the larger axis is 10, added to B's whole cell bytes, truncated toward zero, packed (y << 8) + x with no clamp; a sum below 0 borrows from the y byte, one above 255 carries | High / Medium | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
 | R2-ENGINE-4341 | ROM2 EN Guard escape: the mode-18 arm hands command word +0x9c unchanged to the walk setter, which stores it as the goal; no clamp in the instructions read; the route search is read for a goal at cell 0 only (R2-ENGINE-3006) | Medium | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
-| R2-ENGINE-4342 | ROM2 EN L2.08845 (no call or dword reference in the whole-image scans of R2-ENGINE-2194): guard planner first; with nothing prepared it walks to its destination, replaced by x 100 or x 70 at two column tests | High / Medium | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
-| R2-ENGINE-4343 | ROM2 EN order 0x19 walker heads to (91, 79); past x 88 it takes order 4 to (82, 47), whose arm attacks the head of the picker list around its own cell when the list is not empty and otherwise walks on | High / Medium / Unknown | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
+| R2-ENGINE-4342 | ROM2 EN L2.08845 (no call or dword reference in the whole-image scans of R2-ENGINE-2194): guard planner first; with nothing prepared it walks to its destination, replaced by x 100 or x 70 at two column tests | High / Medium | ● active (amended) | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
+| R2-ENGINE-4343 | ROM2 EN order 0x19 walker heads to (91, 79); past x 88 it takes order 4 to (82, 47), whose arm attacks the head of the picker list around its own cell when the list is not empty and otherwise walks on | High / Medium / Unknown | ● active (amended) | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
 | R2-ENGINE-4344 | ROM2 mover whose goal cell holds an adjacent hostile: no read path stores order 3 or a target; the walk ends in order 0xc at the cell reached; no read route runs the order-0xc arm (idle planner) for a player-owned unit | Medium / Unknown | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
 | R2-ENGINE-4345 | ROM2 EN Darkness pulse on a neutral: caster's side turns at once; victim's side only on a pulse with victim +0xac above 10, health below trunc(max / 2) or state 0x10; each such F = 1 call adds 1 to +0xac | High / Medium | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
 | R2-ENGINE-4346 | ROM2 attributed Fire Ball on a neutral: both sides turn hostile at the first occupant it is applied to, through the resolver's F = 0 hook, hit or miss, with no area gate (R2-ENGINE-3572's reading); unattributed case open | Medium | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
-| R2-ENGINE-4347 | ROM2 group patrol: the one shared-point body found (programme 17) moves on when all members are within 9 cells or after 50 ticks, by no enemy condition in the bodies read; no Druid-specific body found; Druid patrol Unknown | Medium | ● active | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
+| R2-ENGINE-4347 | ROM2 group patrol: the one shared-point body found (programme 17) moves on when all members are within 9 cells or after 50 ticks, by no enemy condition in the bodies read; no Druid-specific body found; Druid patrol Unknown | Medium | ● active (amended) | [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) |
 
 ### R2-ENGINE-4340
 
@@ -62443,6 +62447,9 @@ every campaign mission with an evacuation or patrol scene.
 **Amends.** R2-ENGINE-1896: its compare-only reading of `L2.08845` ("tests x against 0x48, 0x55, 0x62 and sets a
 destination") is the whole body above; the compared value of 0x55 is the destination's x, not the unit's.
 
+**Amended.** R2-ENGINE-4512, extended by R2-ENGINE-4515: in EN runs over the mission states of both no unit ran this
+routine (0 hits in 104.7 wall-clock minutes, menus included).
+
 **Builds on.** R2-ENGINE-1042, R2-ENGINE-1896, R2-ENGINE-1897, R2-ENGINE-2175, R2-ENGINE-2194.
 
 **Evidence.** [EXP-2308](../experiments/EXP-2308-rom2-orders-c/EXP-2308.md) Q3; pass 01; `older-claims.tsv`.
@@ -62483,6 +62490,9 @@ selector found (R2-ENGINE-2194, Medium).
 
 **Amends.** R2-ENGINE-1923: its order-4 row (`L2.08863` stores none; calls the attack planner and the walk) gains the
 branch on the list count and the arguments.
+
+**Amended.** R2-ENGINE-4512, extended by R2-ENGINE-4515: in EN runs over the mission states of both no unit held order
+0x18 or 0x19 and neither planner ran (104.7 wall-clock minutes, menus included).
 
 **Builds on.** R2-ENGINE-1896, R2-ENGINE-1923, R2-ENGINE-2175, R2-ENGINE-2194, R2-ENGINE-2695, R2-ENGINE-3646,
 R2-ENGINE-4060, R2-ENGINE-4061, R2-ENGINE-4082, R2-ENGINE-4151.
@@ -62658,6 +62668,10 @@ Medium and its callees' stores unread (R2-ENGINE-2192).
 
 **Unknown.** Run: EN original, play the Druid mission in a copy of the install; save every few updates; read the
 patrolling group's record byte `+0x20`, word `+0xa`, byte `+0x15` and each member's `+0x50` and cell.
+
+**Amended.** R2-ENGINE-4511: in an EN run of mission 50 (the Druid mission by the owner's save labels, Medium) a
+Player-5 group of 14 took script action 6 selector 5 with a fixed point after a trigger; programme 17 had 0 hits in
+launches 1 and 2.
 
 **Builds on.** R2-ENGINE-502, R2-ENGINE-882, R2-ENGINE-988, R2-ENGINE-1726, R2-ENGINE-1894, R2-ENGINE-1895,
 R2-ENGINE-1923, R2-ENGINE-1986, R2-ENGINE-2192, R2-ENGINE-2194, R2-ENGINE-4342.
@@ -65463,7 +65477,7 @@ R2-ASSET-333.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-4260 | ROM2 EN recompute L2.00318 HP arm: +0x96 = ftol(ftol(k·Body + k·log1.1(+0x130/5000 + 1))·(1.1^Body/100 + 1)), k 2 fighter, 1 mage; it reads the stored total +0x130, as RU does | High / Medium | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
-| R2-ENGINE-4261 | ROM2 EN refill R2.0096: below maximum, mana adds max·(+0xe2 + 100)·K / +0x9e by idiv at L2.18023 with no divisor test and no exception frame; a period of 0 faults; what the program then does is Unknown | High / Unknown | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
+| R2-ENGINE-4261 | ROM2 EN refill R2.0096: below maximum, mana adds max·(+0xe2 + 100)·K / +0x9e by idiv at L2.18023 with no divisor test and no exception frame; a period of 0 faults; what the program then does is Unknown | High / Unknown | ● active (amended) | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
 | R2-ENGINE-4262 | ROM2 RU a2server award cap L2.18024 returns min(X, T(L+1) - T(L)), the gap divided by 5 (signed idiv) when Session +0x74 is set, as the client cap does; the award returns at entry when dword L2.01089 is nonzero (modes 1..3, Medium) | High / Medium | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
 | R2-ENGINE-4263 | ROM2 RU a2server, GameType deathmatch or teamplay: the resolver multiplies by 4 the first pair of an attacker with bit 20 (Bless) and virtual +0x30 nonzero, before the draws; selectors 0x14, 0x1c store +0x40 = 0 | High / Medium | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
 | R2-ENGINE-4264 | ROM2 RU a2server apply, GameType deathmatch or teamplay: a first argument with bit 20 gets the Spell's base and spread bytes x4 (8-bit) and the P/45 + 1 factor x4.0; the EN and RU client resolvers hold no such test | High / Medium | ● active | [EXP-2305](../experiments/EXP-2305-rom2-hero-combat/EXP-2305.md) |
@@ -65529,6 +65543,9 @@ for whether any unit in shipped play has period 0 with a positive maximum.
 
 **Amends.** R2-ENGINE-1207: its "behaviour Unknown" for a zero period: the routine has no exception frame and divides
 with no test; the outcome stays Unknown.
+
+**Amended.** R2-ENGINE-4510: in an EN run under the harness's debugger (memory write of the period to 0) the divide
+faulted and the process ended with code 0xC0000094; no handler resumed under the debugger.
 
 **Builds on.** R2-ENGINE-1204, R2-ENGINE-1205, R2-ENGINE-1206, R2-ENGINE-1207, R2-ENGINE-1566, R2-ENGINE-2006,
 R2-ENGINE-3108, R2-ENGINE-3749.
@@ -67264,3 +67281,315 @@ world pass (R2-ENGINE-471, R2-ENGINE-2757).
 
 **Evidence.** [EXP-2304](../experiments/EXP-2304-rom2-inn-shop-g/EXP-2304.md) question Q13; passes 03, 05; EXP-2253
 listings.
+## ROM2 runs of the original: zero regeneration period, Druid mission groups, evacuation walker (EXP-2316)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4510 | ROM2 EN run under the harness's debugger: hero mana 87 of 98 with period +0x9e poked to 0; the next refill divided by 0 at L2.18023, a C++ throw followed, and the process ended with code 0xC0000094 | High / Medium | ● active (amended) | [EXP-2316](../experiments/EXP-2316-rom2-original-runs/EXP-2316.md) |
+| R2-ENGINE-4511 | ROM2 EN runs, mission 50: a Player-5 group of 14 under programme 18 took script programme 5 to (33, 102) after the heroes conversation (77 handler calls, point fixed); programme 17 had 0 hits in launches 1 and 2 | High / Medium | ● active (amended) | [EXP-2316](../experiments/EXP-2316-rom2-original-runs/EXP-2316.md) |
+| R2-ENGINE-4512 | ROM2 EN runs, six saved states of missions 20 to 50: no unit held order 0x18 or 0x19 and the two setters, both planners and L2.08845 had 0 hits in 33.6 minutes; the evacuation mission was not found | High / Medium | ● active (amended) | [EXP-2316](../experiments/EXP-2316-rom2-original-runs/EXP-2316.md) |
+| R2-ENGINE-4513 | ROM2 EN static read: filters L2.18985 and D2.00321 act on a C++ record only; the runtime filter L2.18986 has no 0xC0000094 entry; installation, load order and the frames above the fault are unread | High / Medium | ● active | [EXP-2316](../experiments/EXP-2316-rom2-original-runs/EXP-2316.md) |
+| R2-ENGINE-4514 | ROM2 EN launches 4 to 8: mission 50 march repeated (85 calls), group dead before its point; won 50 and starts of 52, 60, 41, 42, 43, 31 show programmes 0, 3, 4, 5, 18; programme 17 had 0 hits in 71.05 min wall clock | High / Medium | ● active | [EXP-2316](../experiments/EXP-2316-rom2-original-runs/EXP-2316.md) |
+| R2-ENGINE-4515 | ROM2 EN launches 4 to 8: no order 0x18 or 0x19 in 10032 unit-record rows (131 inventories); 0 hits on setters, planners and L2.08845 in 71.05 min over the mission states listed; mission 51 not offered by the saves read | High / Medium | ● active | [EXP-2316](../experiments/EXP-2316-rom2-original-runs/EXP-2316.md) |
+
+### R2-ENGINE-4510
+
+Run of the EN original (launch 1 of EXP-2316; `evidence/derived/runs/l1-events.tsv`, `l1-counts.tsv`). Setup: the
+owner save `2026-10-31/rom2-gog-original-3/game9999.sav` (mission 50 at its start, written by the EN original), copied
+into the run root as `game9316.sav` and loaded by the Load menu; two process-memory writes (setup means 4) on the hero
+with id 1 (Player 1): period word `+0x9e` from 50 to 0, then mana `+0x9a` from 98 to 87 (maximum `+0x9c` 98), each read
+back.
+
+1. Before the writes, a probe at the refill entry `R2.0096` keyed on that unit in `ecx` logged 40 calls, about 0.5 s
+   apart, with period 50; a counting breakpoint at the divide `L2.18023` had 512 hits from 10:52:54 to 11:00:53 UTC
+   (installed before LOAD; the span covers the menu, LOAD and 4.7 minutes of play with the heroes idle), every hit with
+   divisor `ecx` 50 or 100.
+2. 0.35 s after the mana write a probe at `L2.18023` (logging only when `ecx` = 0) hit with `ecx` 0. The debugger then
+   saw a first-chance `c0000094` (integer divide by zero) at `L2.18023`, a first-chance `e06d7363` (a C++ throw) at
+   `0x7664d6b4`, outside the program image, and the second-chance `c0000094` at `L2.18023`. The process ended 0.18 s
+   after the fault with exit code 3221225620 (0xC0000094).
+
+So a unit with mana below a positive maximum and period 0 makes the refill divide by zero on its next world pass, and
+the EN original ends under the harness's debugger: no frame of the program resumed after the fault.
+R2-ENGINE-3155 shows the same sequence at another divide.
+
+**Confidence.** High for the fault address, the zero divisor and the process end in this run. The harness is a
+debugger that passes every exception to the program unhandled; with a debugger attached the system's unhandled-exception
+path does not run a top-level filter set through `SetUnhandledExceptionFilter`: that is Windows behaviour, not read here
+(the filter bodies are read in R2-ENGINE-4513), and the module that raised the C++ throw is not identified. Whether a run
+without a debugger also ends is not read here. The period 0 is a memory write, not a table value. RU was not run.
+
+**Unknown.** What the program's top-level filter does without a debugger (a read of its `SetUnhandledExceptionFilter`
+call sites and the filter body).
+
+**Amends.** R2-ENGINE-4261: its Unknown on what the program does after the fault is answered for EN under the harness's
+debugger.
+
+**Amended.** R2-ENGINE-4513: the three filters read have no branch that resumes after the divide fault code;
+installation, load order and the frames above the fault are unread.
+
+**Builds on.** R2-ENGINE-1204, R2-ENGINE-3155, R2-ENGINE-3324, R2-ENGINE-4261.
+
+**Evidence.** [EXP-2316](../experiments/EXP-2316-rom2-original-runs/EXP-2316.md) Q2; launch 1 in `evidence/runs.md`.
+
+### R2-ENGINE-4511
+
+Run of the EN original (launch 2 of EXP-2316; `evidence/derived/runs/l2-groups.tsv`, `l2-events.tsv`,
+`l2-counts.tsv`; launch 1 tables for the mission start) and the `50.alm` script table of EN `scenario.res`
+(`evidence/derived/script/map50-nodes.tsv`, `map50-triggers.tsv`). Setup: owner save
+`2026-10-31/rom2-gog-original-3/game0028.sav` (mission 50, written by the EN original) copied as `game9317.sav` and
+loaded by the Load menu; no memory write; the heroes got no order (they finished the walk the save holds).
+
+1. **Script.** Three action nodes have operation 6. By the EXP-2201 census reading (R2-ENGINE-1726: selector in value
+   0, a point in values 1 and 2, the group in the type-2 value 9): action 2, selector 5, point (33, 102), group 7, run by
+   trigger 13 with action 37; action 42, selector 4, point (36, 100), group 19, run by trigger 0; action 41, selector 3,
+   group 19, named by no trigger. No node has selector 17, as the census of R2-ENGINE-2192 already shows no selector 17
+in the EN campaign rows. Trigger 13 tests check 22 (operation 19, value 74); action
+   22 (operation 3, values 74 and 1) runs in triggers 7 to 12, with dialog actions, and those triggers test checks of
+   operation 6 on the values 10001 to 10003 and 31 or 32.
+2. **Before the trigger.** Inventories (`scanf` of the unit vtables `L2.04102` and `L2.00217`, 77 units each) 11:07:21
+   to 11:11:37 UTC: group record `0x2c75260` holds programme byte `+0x20` 18, point word `+0xa` 0 and 14 members of
+   Player 5, order 11, at x 52 to 91, y 49 to 87; the one-member group of Player 4 holds programme 4 with point (36, 100)
+   and its member stands on (36, 100) (as at the mission start in launch 1).
+3. **Trigger.** At about 11:11:30 the heroes' walk ended near (19, 62) and the original showed a conversation of six
+   dialogs (answered Ok). The inventory of 11:13:35 shows record `0x2c75260` with programme 5 and point (33, 102); six
+   members remain at x 47 to 54, y 85 to 102, each with command goal word `+0xa` (33, 102); five have order 1, one has
+   order 0 and health below 0. A probe at the
+   programme 5 handler `L2.10454` (installed after LOAD, 11:07) had its first hit at 11:13:08.4 and 77 hits to
+   11:13:46.5, all for that group, every one with programme byte 5 and point (33, 102).
+4. **End.** The inventory of 11:13:55 lists the six members dead (state 16, health below 0) at x 43 to 52, y 90 to 102;
+   later inventories list them with no group. The programme 17 body `L2.10425` and programme 19 `L2.06780` had 0 hits
+   from 11:05:45 (installed before LOAD) to 11:22:17 (16.5 minutes wall clock); in launch 1, 0 hits from 10:52:54 to
+   11:00:53 (8.0 minutes wall clock; the mission start, heroes idle).
+
+So in mission 50 a Player-5 group of 14 is started by the script: it stands under programme 18 until a trigger
+that follows the heroes' arrival and conversation, then programme 5 sends it to the fixed point (33, 102). The point did
+not change in the 77 handler calls; the group was destroyed before it reached the point. Programme 17 had 0 hits in launches 1 and 2, so
+no point was moved on by member distance or the tick byte in those spans.
+
+**Confidence.** High for the values read in this run (programme byte, point word, orders, goals, cells, the probe
+hits and the 0 counts over their spans). Medium for the trigger chain: the link of check 22 to action 22 is the number
+74 in both, and the meaning of operations 3 and 19 is not read in the program. Medium that mission 50 is the Druid mission (the owner's save labels). Medium that the group read here is the
+script's group 7 (the programme and point match action 2; the group number is not read in memory). What a programme 5
+group does at its point is not observed. One save; later phases of mission 50 were not played.
+
+**Unknown.** Whether the Druid patrol in a later phase of mission 50 or in another mission moves a group on by another
+condition: a run that plays the mission on from this save.
+
+**Amends.** R2-ENGINE-4347: for the mission 50 phase run here, the group advance is a script action 6 (selector 5,
+fixed point), not programme 17. R2-ENGINE-2192 and R2-ENGINE-1895: the Unknown on whether the Druid mission's patrol is
+a sequence of script actions rather than a programme is answered for the mission 50 phase run.
+
+**Amended.** R2-ENGINE-4514: repeated in a second EN launch; programme 17 had 0 hits in five more launches.
+
+**Builds on.** R2-ENGINE-882, R2-ENGINE-1726, R2-ENGINE-1986, R2-ENGINE-2192, R2-ENGINE-3427, R2-ENGINE-4347.
+
+**Evidence.** [EXP-2316](../experiments/EXP-2316-rom2-original-runs/EXP-2316.md) Q1; launches 1 and 2 in
+`evidence/runs.md`.
+
+### R2-ENGINE-4512
+
+Runs of the EN original (launches 1, 2 and 3 of EXP-2316; `evidence/derived/runs/l1-counts.tsv`, `l2-counts.tsv`,
+`l3-counts.tsv`, `l1-orders.tsv`, `l2-orders.tsv`, `l3-orders.tsv`). Setup: six owner saves written by the EN
+original, each loaded by the Load menu with no memory write except launch 1's two writes on one hero for R2-ENGINE-4510
+(after the last inventory and count dump used here): mission 50 at its start (`rom2-gog-original-3/game9999.sav`),
+mission 50 later (`game0028.sav`, played on through the heroes' conversation and the march of R2-ENGINE-4511), mission 40
+twice (`game0025.sav`; `game0026.sav`, written after the mission was won, continued), mission 30
+(`rom2-gog-original-2/game0012.sav`) and mission 20 at its start (`game0009.sav`); the heroes got no order.
+
+1. **Counts.** Counting breakpoints on the order 0x18 and 0x19 setters `L2.08871` and `L2.08872`, the planners
+   `L2.08843` and `L2.08844` and the walker `L2.08845`, installed before the first LOAD of each launch: 0 hits each
+   from 10:52:54 to 11:00:53 (launch 1), from 11:05:45 to 11:22:17 (launch 2) and from 11:26:44 to 11:35:50 (launch 3),
+   UTC, 33.6 minutes in total, menus and loading included.
+2. **Orders.** 48 inventories (`scanf` of the unit vtables `L2.04102` and `L2.00217`; 3858 unit-record rows: the same
+   units are re-read in each inventory) list order `+0x50` values 0, 1, 10, 11, 12 and 16 only; no row holds 0x18 or
+   0x19. Population: launch 1 mission 50 start (5 inventories, taken before the hero poke), launch 2 mission 50 later
+   (35) and launch 3 missions 40, 40 won, 30 and 20 (8 in all).
+
+So in the six mission states run, no unit received order 0x18 or 0x19, and neither planner nor the walker `L2.08845`
+ran. No claim read names the mission with an evacuation scene (R2-ENGINE-1896, R2-ENGINE-2194, R2-ENGINE-4342,
+R2-ENGINE-4343), so that mission was not found; where its walker heads in play stays as R2-ENGINE-4343
+and R2-ENGINE-4342 read it from the bodies.
+
+**Confidence.** High for the 0 counts and the order values over the spans and records named. Medium for the negative
+as a statement about play: it covers these six states and the minutes run, not the other campaign missions or later
+phases of these; a store of 0x18 or 0x19 through one of the 42 unclassified register stores or the copy `L2.05385`
+(R2-ENGINE-4060) does not pass the five breakpoints; the inventories (20 to 30 s apart) are the only check on those
+routes. The breakpoints cover the code addresses whatever the caller.
+
+**Unknown.** Which mission, if any, runs the evacuation walk: the same counts over the campaign missions not run and
+later phases of missions 20 to 50.
+
+**Amends.** R2-ENGINE-4343 and R2-ENGINE-4342: their Unknown on whether any unit receives order 0x19 or runs `L2.08845`
+is narrowed to a bounded negative over the six mission states run. R2-ENGINE-4060: its run Unknown is answered for the
+states run; its Medium stands (42 register stores, `L2.05385`, loaded records).
+
+**Amended.** R2-ENGINE-4515: the negative extends to launches 4 to 8 (missions 10, 31, 41, 42, 43, 52, 60 and the
+won 20 and 50).
+
+**Builds on.** R2-ENGINE-1896, R2-ENGINE-2194, R2-ENGINE-4060, R2-ENGINE-4061, R2-ENGINE-4082, R2-ENGINE-4342,
+R2-ENGINE-4343, R2-ENGINE-4511.
+
+**Evidence.** [EXP-2316](../experiments/EXP-2316-rom2-original-runs/EXP-2316.md) Q3; launches 1 to 3 in
+`evidence/runs.md`.
+
+### R2-ENGINE-4513
+
+EN `allods2.exe` and EN `scenario.dll`, native passes 01 to 10 of EXP-2316 (`probe.py` with Capstone;
+`evidence/native/01` to `10`; pass 02's first attempt named an image the install does not hold and read nothing). Runs:
+launches 4 to 8 read the dword `L2.18987`.
+
+1. **Install.** `allods2.exe` imports `SetUnhandledExceptionFilter` through slot `L2.18052` (pass 01). The slot is
+   referenced as a dword at `L2.18988` and `L2.18989` and by the import thunk `L2.18990`, which has no E8, E9 or dword
+   reference (passes 03 and 05). `L2.18991` pushes `L2.18985`, calls through the slot and stores the result at
+   `L2.18987`; `L2.18992` passes `[L2.18987]` back to the same import (pass 04). `L2.18991` and `L2.18992` are
+   referenced only by the `.data` dwords `L2.18993` and `L2.18994` (pass 05), which have no dword reference themselves
+   (pass 08); the code that walks their table is not found by these scans. No count was set at `L2.18991`.
+2. **Filter `L2.18985`** (pass 05, to `ret 4` at `L2.18995`). A record with code 0xE06D7363, parameter count 3 and
+   first parameter 0x19930520 (`cmp` at `L2.18996`, `L2.18997`, `L2.18998`) calls `L2.18999` (body not read) and returns
+   1. For any other record, when `[L2.18987]` is nonzero and `L2.19000([L2.18987])` (body not read) returns nonzero, the
+   filter returns `[L2.18987](pointers)`; otherwise it returns 0 (`xor eax, eax` at `L2.19001`).
+3. **`scenario.dll`** imports the same function (slot `D2.00322`, pass 02). `D2.00323` installs `D2.00321` and
+   keeps the previous filter at `D2.00324`; `D2.00321` makes the same three tests, calls `D2.00325` on a C++
+   record and otherwise defers to its saved filter after `D2.00326` or returns 0 (passes 06, 07 and 09).
+4. **C runtime filter.** `L2.18986` looks the exception code up through `L2.19002`, which scans 12-byte entries up to
+   the count `[L2.19003]` for an equal first dword and returns 0 when none matches; on 0 it returns
+   `UnhandledExceptionFilter(pointers)` (`L2.19004` to `L2.19005`; passes 08 and 10). No dword equal to 0xC0000094
+   occurs in any section of `allods2.exe` (pass 08); 0xC0000005 and 0xC0000093 occur in `.data` at `L2.01165` and
+   `L2.19006`, nine 12-byte entries apart.
+5. **Runs.** `[L2.18987]` read 0 in each of six reads in launches 4 to 8, with a mission or the won state loaded (first
+   12:05:34, last 13:10:11 UTC; `evidence/derived/runs/filter-cell-reads.tsv` holds value, time and launch of each).
+   A 0 does not show that the setter ran: it is also the value of a cell never written, and no count was set at
+   `L2.18991`. The `scenario.dll` saved filter at `D2.00324` was read in no run (the one attempt, in launch 4,
+   failed).
+
+So no branch of the three filters read resumes after the divide fault code: the C runtime filter has no entry for
+0xC0000094 and passes it to the system's `UnhandledExceptionFilter`, and the top-level filter of either image acts on a
+C++ record; for another code it returns 0 or defers to an earlier filter. The fault is followed by a C++ throw whose
+source is unread, which `L2.18985` answers with a return of 1 after an unread callee and `D2.00321` with an unread
+callee; installation, load order and the frames above the fault are unread. What the system does after a filter
+returns 0 (an error report, the end of the process) is not read here.
+
+**Confidence.** High for the bodies, the references, the dword scan and the six values of `[L2.18987]` as values. Medium
+for: that the filters are installed at run time (the table walker is not found and `[L2.18987]` = 0 does not show the
+setter ran); which image's filter is the top one at the fault (`scenario.dll`'s load order and base are not read); that the fault reaches `L2.18986` (the frames above the
+faulting routine are not read; launch 1 showed only that no frame handler resumed); the callees `L2.18999`,
+`L2.19000`, `D2.00325` and `D2.00326` (not read); the per-thread table read by `L2.19002` being the static one at
+`L2.01165` (by shape). A filter installed through an address from `GetProcAddress` is outside the import scan. Whether the
+process ends without a debugger, as it did with one in launch 1, is not read here. RU was not read.
+
+**Unknown.** The system's handling after the filters on the owner's Windows (an error-report dialog or a silent end); a
+run without the harness's debugger settles it. Also the installation, the load order and the frames above the fault.
+
+**Amends.** R2-ENGINE-4510: its Unknown on the program's top-level filter is answered for the bodies above; the
+installation is unread.
+
+**Builds on.** R2-ENGINE-916, R2-ENGINE-3324, R2-ENGINE-4047, R2-ENGINE-4261, R2-ENGINE-4510.
+
+**Evidence.** [EXP-2316](../experiments/EXP-2316-rom2-original-runs/EXP-2316.md) Q2; passes 01 to 10 under
+`evidence/native/`; launches 4 to 8 in `evidence/runs.md`.
+
+### R2-ENGINE-4514
+
+Runs of the EN original (launches 4 to 8 of EXP-2316; `evidence/derived/runs/l4-groups.tsv` to `l8-groups.tsv`,
+`l4-events.tsv`, `l4-counts.tsv` to `l8-counts.tsv`). Setup: owner saves written by the EN original, loaded by the Load
+menu, no memory write: `rom2-gog-original-3/game0028.sav` (mission 50 after the druid is saved), `game0029.sav`
+(mission 50 won, Continue chosen) and `game0030.sav` (the Druids' town). From the town, its start-mission hotspot and
+world map started mission 52 (the flag whose title is the `#title52` row of EN `main.res`), mission 60 (the flag whose
+briefing is the `#briefing60` row) and missions 41, 42, 43 and 31 the same way. Programme and point are the group
+record's byte `+0x20` and word `+0xa`, read by `scanf` inventories.
+
+1. **Mission 50 again** (launch 4, heroes idle). The 14-member Player-5 group held programme 18 with point (0, 0) in
+   the 9 inventories from 11:52:20 to 11:56:03 UTC. Six Ok clicks answered the heroes' conversation dialogs from
+   11:56:03 to 11:56:46 (a seventh, at 11:56:55, fell on the map). The programme 5 handler `L2.10454` then ran 85 times from 11:56:47 to 11:57:29, about every 0.5 s, each
+   call with that group's programme 5 and point (33, 102). The inventory of 11:57:02 shows the group under programme 5
+   with 11 members; the next (11:58:04) shows no group record of it and 14 units of owner 5 with no group, all in
+   state 16 (28 units with no group, 12 at LOAD). The 18 inventories from 11:58:04 to
+   12:03:45 show no programme or point change in any group.
+2. **Mission 50 won** (launch 4, two inventories): 12 groups under programme 18 and 2 under programme 4 (one member
+   with point (36, 100); the heroes' group with point (38, 99)); 38 units have no group.
+3. **Mission 52** (launch 5, 36 inventories of 73 units). Every group is under programme 18 except the heroes' group,
+   under programme 3 with point (38, 99), the point that group had in mission 50's won state, and the groups made by
+   player orders:
+   each left click on the map with a hero selected put that hero in a new one-member group under programme 4 whose
+   point was the clicked cell ((108, 21), then (108, 24)).
+4. **Mission 60** (launch 6, 21 inventories of 99 units): programme 18, the heroes' programme 3, two one-member groups
+   under programme 0 whose units (owners 5 and 4) held order 10 and changed cell, and one one-member group of owner 5
+   that held programme 4 with point (110, 16); one-member programme 4 groups of Player 1 appear here too (cause not
+   checked).
+5. **Missions 41, 42, 43 and 31** (launches 7 and 8, 40 inventories): programme 18, the heroes' programme 3 and
+   one-member programme 4 groups of Player 1 (launch 7: made by Ok clicks that fell on the map, seen in shots; launch 8:
+   cause not checked); at the start of mission 43 the
+   group of one owner-2 unit held programme 5 with point (62, 16), and `L2.10454` ran 32 times in that launch, all on
+   one key.
+6. **Counts**, installed before the first LOAD of each launch (71.05 minutes wall clock in all; inventories per mission
+   state: 41: 10, 42: 9, 43: 6, 31: 15, 52: 36, 60: 21, 10: 2, 20 won: 2): programme 17 (`L2.10425`) and
+   programme 19 (`L2.06780`) 0 hits in all five launches; programme 5 85 hits (launch 4) and 32 (launch 7), 0 in the
+   others.
+
+So the mission 50 phase of R2-ENGINE-4511 repeats in a second launch: the group moves only after the conversation's
+trigger, toward one fixed point, and dies before it arrives; with the heroes idle no later change follows, and the won
+state holds no moving script group. In the mission states run on the Druid line, groups held programme 5 (a script
+point), programme 4 (a fixed point; the Player-1 programme 4 groups of launch 5 follow the lane's deliberate move
+clicks and those of launch 7 Ok clicks that fell on the map, launches 6 and 8 cause not checked, and none is the
+original's own) or programme 0 with order 10; the shared patrol point of programme 17 had 0 hits over the 71.05
+minutes wall clock in the mission states listed.
+
+**Confidence.** High for the reads, the counts and the times. Medium as a statement about the missions: the heroes
+were idle or moved a few cells, missions 52 and 60 were read for at most 13 minutes from their start, and triggers that
+need play were not reached; "the Druid mission" is mission 50 by the owner's save labels; missions 52, 60, 41, 42, 43
+and 31 are identified by their world-map title and briefing rows (Medium); the bodies of programmes 0, 3 and 4 were not read, so
+their names are values only.
+
+**Unknown.** What a programme 5 group does at its point (in both runs it died first); later phases of missions 52 and
+60 (a save past their first triggers, with the same probes); missions 51 and 53, which no owner save read offers.
+
+**Amends.** R2-ENGINE-4511: repeated in a second launch and extended to mission 50's won state and the starts of
+missions 52 and 60.
+
+**Builds on.** R2-ENGINE-4347, R2-ENGINE-4511.
+
+**Evidence.** [EXP-2316](../experiments/EXP-2316-rom2-original-runs/EXP-2316.md) Q1; launches 4 to 8 in
+`evidence/runs.md`.
+
+### R2-ENGINE-4515
+
+Runs of the EN original (launches 4 to 8 of EXP-2316; `evidence/derived/runs/l4-counts.tsv` to `l8-counts.tsv`,
+`l4-orders.tsv` to `l8-orders.tsv`). Setup as R2-ENGINE-4514, plus in launch 6 the in-game Load of
+`rom2-gog-original/game0004.sav` (mission 10, owner label G-start, written by the EN original) and
+`rom2-gog-original-2/game0010.sav` (mission 20 won); no memory write.
+
+1. **Counts.** Counting breakpoints on the order 0x18 and 0x19 setters `L2.08871` and `L2.08872`, the planners
+   `L2.08843` and `L2.08844` and the walker `L2.08845`, installed before the first LOAD of each launch: 0 hits each from
+   11:51:13 to 12:07:11, 12:09:48 to 12:25:38, 12:26:55 to 12:42:25, 12:44:06 to 13:00:23 and 13:02:43 to 13:10:11
+   UTC, 71.05 minutes in all, menus, loading and the town included.
+2. **Orders.** 131 inventories (10032 unit records) list order `+0x50` values 0, 1, 10, 11, 12 and 16 only.
+3. **Missions not reached.** Of the briefing rows of EN `main.res`, `#briefing51` describes a battalion of knights to be
+   helped to escape the Guild and `#briefing53` a traveller to be helped through the forest. The owner saves read offer
+   neither: their availability lists, as the save set's README gives them, are 31, 41, 42, 43, 50 and 60 in the Kaarg
+   save `game0027.sav` and 31, 41, 42, 43, 52 and 60 in the Druids' town `game0030.sav`. The briefing and availability
+   readings are not committed; the population is the `rom2-gog-original-*` READMEs, and other owner folders were not
+   checked for availability.
+
+So, with R2-ENGINE-4512, no unit received order 0x18 or 0x19 and neither planner nor `L2.08845` ran in any mission
+state run: missions 10, 20, 30, 31, 40, 41, 42, 43, 50, 52 and 60, at their start or in saved states. Mission 51, whose
+briefing describes an escape, is the candidate for the evacuation walk by that text only and is not offered by the saves
+read.
+
+**Confidence.** High for the counts and the order values over the spans and records named. Medium for the negative as
+a statement about play: starts and saved states only, for the minutes run. A store of 0x18 or 0x19 through one of the 42
+unclassified register stores or the copy `L2.05385` (R2-ENGINE-4060) does not pass the five breakpoints; the
+inventories are the only check on those routes. The candidate mission 51 rests on its briefing row (the row text is
+not committed); no read ties order 0x19 to it (Medium). The availability lists are the README's decode, not re-read here.
+
+**Unknown.** Whether mission 51 (or 53) gives a unit order 0x19; a run of mission 51 from a save that offers it, with the
+same five counts, settles it.
+
+**Amends.** R2-ENGINE-4512: its bounded negative extends to the mission states of launches 4 to 8. R2-ENGINE-4060: its
+run Unknown is answered for the states run; its Medium stands (42 register stores, `L2.05385`, loaded records).
+
+**Builds on.** R2-ENGINE-4060, R2-ENGINE-4061, R2-ENGINE-4082, R2-ENGINE-4342, R2-ENGINE-4343, R2-ENGINE-4512,
+R2-ENGINE-4514.
+
+**Evidence.** [EXP-2316](../experiments/EXP-2316-rom2-original-runs/EXP-2316.md) Q3; launches 4 to 8 in
+`evidence/runs.md`.

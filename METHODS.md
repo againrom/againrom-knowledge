@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6738. Observation: 143. Static analysis: 5827. Mixed: 768.
+Claims labelled: 6744. Observation: 143. Static analysis: 5833. Mixed: 768.
 
 ## Ledger ai
 
@@ -4522,7 +4522,7 @@ Claims labelled: 6738. Observation: 143. Static analysis: 5827. Mixed: 768.
 | R2-ENGINE-4045 | static analysis | ● active |
 | R2-ENGINE-4046 | static analysis | ● active |
 | R2-ENGINE-4047 | static analysis | ● active |
-| R2-ENGINE-4060 | static analysis | ● active |
+| R2-ENGINE-4060 | static analysis | ● active (amended) |
 | R2-ENGINE-4061 | static analysis | ● active |
 | R2-ENGINE-4062 | static analysis | ● active |
 | R2-ENGINE-4063 | static analysis | ● active |
@@ -4550,12 +4550,12 @@ Claims labelled: 6738. Observation: 143. Static analysis: 5827. Mixed: 768.
 | R2-ENGINE-4121 | static analysis | ● active |
 | R2-ENGINE-4340 | static analysis | ● active |
 | R2-ENGINE-4341 | static analysis | ● active |
-| R2-ENGINE-4342 | static analysis | ● active |
-| R2-ENGINE-4343 | static analysis | ● active |
+| R2-ENGINE-4342 | static analysis | ● active (amended) |
+| R2-ENGINE-4343 | static analysis | ● active (amended) |
 | R2-ENGINE-4344 | static analysis | ● active |
 | R2-ENGINE-4345 | static analysis | ● active |
 | R2-ENGINE-4346 | static analysis | ● active |
-| R2-ENGINE-4347 | static analysis | ● active |
+| R2-ENGINE-4347 | static analysis | ● active (amended) |
 | R2-ENGINE-4175 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-4176 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-4177 | static analysis | ● active (branch candidate) |
@@ -4629,7 +4629,7 @@ Claims labelled: 6738. Observation: 143. Static analysis: 5827. Mixed: 768.
 | R2-ENGINE-4365 | static analysis | ● active |
 | R2-ENGINE-4366 | static analysis | ● active |
 | R2-ENGINE-4260 | static analysis | ● active |
-| R2-ENGINE-4261 | static analysis | ● active |
+| R2-ENGINE-4261 | static analysis | ● active (amended) |
 | R2-ENGINE-4262 | static analysis | ● active |
 | R2-ENGINE-4263 | static analysis | ● active |
 | R2-ENGINE-4264 | static analysis | ● active |
@@ -4680,6 +4680,12 @@ Claims labelled: 6738. Observation: 143. Static analysis: 5827. Mixed: 768.
 | R2-ENGINE-4236 | static analysis | ● active |
 | R2-ENGINE-4237 | static analysis | ● active |
 | R2-ENGINE-4238 | static analysis | ● active |
+| R2-ENGINE-4510 | static analysis | ● active (amended) |
+| R2-ENGINE-4511 | static analysis | ● active (amended) |
+| R2-ENGINE-4512 | static analysis | ● active (amended) |
+| R2-ENGINE-4513 | static analysis | ● active |
+| R2-ENGINE-4514 | static analysis | ● active |
+| R2-ENGINE-4515 | static analysis | ● active |
 
 ## Ledger rom2-session
 

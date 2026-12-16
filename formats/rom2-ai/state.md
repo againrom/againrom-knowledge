@@ -1806,8 +1806,13 @@ planner and, with nothing prepared, walks to its destination word, replaced by x
 x 85 and the unit west of x 72, by x 70 when the destination is east of x 85 and the unit east of x 98, y drawn from 60
 and 70 (R2-ENGINE-4342, amending R2-ENGINE-1896). The order 0x19 walker heads to (91, 79); past x 88 it takes order 4 to
 (82, 47), whose arm attacks the head of the picker list around its own cell when the list is not empty and otherwise
-walks on (R2-ENGINE-4343, amending R2-ENGINE-1923). High for the bodies; Medium that order 0x19 is the evacuation walk;
-Unknown whether any unit receives it.
+walks on (R2-ENGINE-4343, amending R2-ENGINE-1923). High for the bodies; Medium that order 0x19 is the evacuation walk.
+In EN runs over six saved states of missions 20 to 50 no unit held order 0x18 or 0x19 and neither setter, planner
+nor `L2.08845` ran; the mission with the evacuation scene was not found (R2-ENGINE-4512, which amends R2-ENGINE-4343
+and R2-ENGINE-4342). Five more EN launches over missions 10, 31, 41, 42, 43, 52 and 60 and the won 20 and 50 found
+no order 0x18 or 0x19 in 10032 unit-record rows; mission 51, whose briefing describes an escape, is not offered by the
+saves read (R2-ENGINE-4515, which amends R2-ENGINE-4512). Whether a unit receives order 0x19 in a mission not run is
+Unknown.
 
 Held goal cell: no read path turns a move onto the cell of an adjacent hostile into an attack; the walk ends in order
 0xc at the cell reached (Medium). Whether the stopped player's unit then acquires the adjacent hostile is Unknown: no
@@ -1821,8 +1826,13 @@ open between two readings (R2-ENGINE-4346).
 
 Group patrol: the only shared-point body found, programme 17, moves its point on when all members are within 9 cells
 or after 50 ticks, by no enemy condition in the bodies read; members without waypoints walk to the shared point; no
-Druid-specific body was found in the population of R2-ENGINE-1895 and the Druid mission's patrol is Unknown
-(R2-ENGINE-4347).
+Druid-specific body was found in the population of R2-ENGINE-1895 (R2-ENGINE-4347). In an EN run of mission 50
+(the Druid mission by the owner's save labels, Medium) a Player-5 group of 14 stood under programme 18 until a script
+trigger that follows the heroes' conversation, then took programme 5 toward a fixed point that did not change;
+programme 17 had 0 hits in launches 1 and 2 (R2-ENGINE-4511, which amends R2-ENGINE-4347). A second run repeated it; the won state and the starts of missions 52
+and 60 held programmes 0, 3, 4 and 18 only, a player's move order made a programme 4 group with the clicked cell as
+its point after the lane's own move clicks, and programme 17 had 0 hits over 71.05 minutes wall clock in the mission states
+run (R2-ENGINE-4514, which amends R2-ENGINE-4511). The Druid patrol in a later phase or another mission is Unknown.
 
 ## Hero maxima, refill divisor, award cap, server gametype, blow terms, skill LOAD, resistance ceiling, hero loss and skill 5
 
@@ -1830,8 +1840,14 @@ An EN hero's maximum HP takes its experience term from the stored total +0x130,
 as maximum mana does and as both RU terms do (R2-ENGINE-4260). The mana refill
 divides by the period word +0x9e with no test and no exception frame of its
 own: a unit with health above 0, state not 0x10, mana below a positive maximum
-and period 0 reaches the unguarded divide; what the program then does is
-Unknown (R2-ENGINE-4261, which amends R2-ENGINE-1207). The dedicated server's
+and period 0 reaches the unguarded divide (R2-ENGINE-4261, which amends
+R2-ENGINE-1207). In an EN run under the harness's debugger with the period set to 0 by a memory write the divide
+faulted and the process ended with code 0xC0000094; no handler resumed under the
+debugger (R2-ENGINE-4510, which amends R2-ENGINE-4261). No branch of the three filters read resumes after the divide
+fault code: the C runtime filter has no entry for the divide code, and the top-level filters of both images act on a
+C++ record; the fault is followed by a C++ throw whose source is unread, which `L2.18985` answers with a return of 1
+after an unread callee and `D2.00321` with an unread callee; installation, load order and the frames above the fault
+are unread, and so is the system's handling after that (R2-ENGINE-4513, which amends R2-ENGINE-4510). The dedicated server's
 award cap equals the client's: at most the gap to the next level, divided by 5
 when Session +0x74 is set (R2-ENGINE-4262, which amends R2-ENGINE-2170 on the
 entry test and R2-ENGINE-1909 on the threshold routine). The server's `srv.cfg` key gametype sets the mode dword to 0,
