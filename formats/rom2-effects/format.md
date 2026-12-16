@@ -1744,3 +1744,26 @@ nothing, and the best cell is not the cast's centre. The caster's -100 holds onl
 the caster before the spray: Max Range plus P / 30, P the caster's sphere skill plus Mind minus 30 clamped to 0..255, so
 row 11 reaches 7 to 15 cells; a scroll cast takes the same reach if it reaches that branch with the scroll's spell object
 (Medium) (R2-ENGINE-4366, amending R2-ENGINE-020 and R2-ENGINE-2915).
+
+## Inn rewards on level-limited maps (additions)
+
+The Inn reward list offers a stat potion only when the hero's experience sum `+0x130` exceeds 18000000 and the
+clamped reward value is at least 1000000, or when the Player flag byte `+0xa78` is above 50. The thresholds 46 to 52,
+chosen by the mage bit and by hero type 0x22 or 0x24 (type names Medium), are the derive's stat caps; a stat is
+flagged when it is below its cap (RU: the word minus its modifier byte; EN: the word), and the potion is drawn evenly
+among the flagged stats; with none flagged no potion is listed. Gate, thresholds, flags and draw are as R2-ENGINE-3970
+and R2-ENGINE-021; new here are the caps named and the flag (R2-ENGINE-4465, amending R2-ENGINE-3970). The named-item
+table holds 34 names, Scroll and SuperScroll of the same 17 spells, each built through the MagicItems name constructor
+(R2-ENGINE-4466). The spell-item rows pair a Book of a school with a `teachSpell` text and a spell bit; a mage is
+offered a row only when that bit of the book mask is clear, that is when the hero's book slot of the spell is empty
+(bit j read as the spell of book slot j; Medium) (R2-ENGINE-4467). The bag entries keep generated items whose row
+parameter 15 shares a bit with 2 for a mage or 1 otherwise, the bits the equip test reads as its class mask
+(R2-ENGINE-4468). Map dword 0x88, stored in Session `+0x1cc`: of the 0x1cc-displacement operands swept in EN, RU and
+the RU server, the join gate, the announcement and a server sender read the Session's; no Inn routine read here has
+such an operand (Medium: no pointer-form or callee census), and no reader found changes the Inn quests or rewards
+(R2-ENGINE-4469). In EN `allods2.exe` the map constructors store 1, 0 and 60000000 at map `+0xdc`, `+0xe0`, `+0xe4`
+(dwords 0x88, 0x8c, 0x90; the names of the last two Medium) and the clone copies them; the Inn routines' operands at
+those displacements are Inn fields; RU was not swept (R2-ENGINE-4470). The Inn request method holds no direct or slot
+`+0x58` call to the recompute in the bodies read in either root (callees and recompute callers unread, Medium); HP and
+mana read `+0x130`, which the training arm leaves; no recompute call was found in the bodies read, and whether one
+follows is unknown (R2-ENGINE-4471, amending R2-ENGINE-2343).

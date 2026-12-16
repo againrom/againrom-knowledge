@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6716. Observation: 143. Static analysis: 5806. Mixed: 767.
+Claims labelled: 6723. Observation: 143. Static analysis: 5813. Mixed: 767.
 
 ## Ledger ai
 
@@ -2641,7 +2641,7 @@ Claims labelled: 6716. Observation: 143. Static analysis: 5806. Mixed: 767.
 | R2-ENGINE-2340 | static analysis | ● active |
 | R2-ENGINE-2341 | static analysis | ● active (amended) |
 | R2-ENGINE-2342 | static analysis | ● active (amended) |
-| R2-ENGINE-2343 | static analysis | ● active |
+| R2-ENGINE-2343 | static analysis | ● active (amended) |
 | R2-ENGINE-2344 | static analysis | ● active |
 | R2-ENGINE-2345 | static analysis | ● active |
 | R2-ENGINE-2280 | static analysis | ● active |
@@ -4510,7 +4510,7 @@ Claims labelled: 6716. Observation: 143. Static analysis: 5806. Mixed: 767.
 | R2-ENGINE-4024 | static analysis | ● active |
 | R2-ENGINE-4025 | static analysis | ● active |
 | R2-ENGINE-4026 | static analysis | ● active |
-| R2-ENGINE-3970 | static analysis | ● active |
+| R2-ENGINE-3970 | static analysis | ● active (amended) |
 | R2-ENGINE-3971 | static analysis | ● active |
 | R2-ENGINE-3972 | static analysis | ● active |
 | R2-ENGINE-3973 | static analysis | ● active |
@@ -4649,6 +4649,13 @@ Claims labelled: 6716. Observation: 143. Static analysis: 5806. Mixed: 767.
 | R2-ENGINE-4447 | static analysis | ● active |
 | R2-ENGINE-4448 | static analysis | ● active |
 | R2-ENGINE-4449 | static analysis | ● active |
+| R2-ENGINE-4465 | static analysis | ● active |
+| R2-ENGINE-4466 | static analysis | ● active |
+| R2-ENGINE-4467 | static analysis | ● active |
+| R2-ENGINE-4468 | static analysis | ● active |
+| R2-ENGINE-4469 | static analysis | ● active |
+| R2-ENGINE-4470 | static analysis | ● active |
+| R2-ENGINE-4471 | static analysis | ● active |
 | R2-ENGINE-4230 | static analysis | ● active |
 | R2-ENGINE-4231 | static analysis | ● active |
 | R2-ENGINE-4232 | static analysis | ● active |

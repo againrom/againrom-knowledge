@@ -562,7 +562,7 @@ The five RU +8 slots point to L2.00543 (High). EXP-2025 measured zero local arch
 | R2-ENGINE-2340 | EN shop cancel: an item taken from a shelf by a base-item or armour clone keeps tag byte +0x4d = shelf 1..4; undo places a tagged item by tag - 1 before any type rule (High, EN); other clones, RU shop, restored stock unread (Medium). | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
 | R2-ENGINE-2341 | RU periodic item and timed-arrival handlers are identified. Other paths, play and EN/server parity remain open. | High / Medium / Unknown | ● active (amended) | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
 | R2-ENGINE-2342 | When reward construction proceeds, gold pays 250 × trunc(clamped reward / 250). Zero first reaches the owner-byte gate. | High / Medium | ● active (amended) | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
-| R2-ENGINE-2343 | ROM2 Inn skill training: A = 250 x trunc(R / 250); skills 1..5 in order, main skill and skill 5 add A/5 to a carry, others set carry/8 + A/40; a skill takes the carry up to T(100), the excess passes on; level rises only without excess. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
+| R2-ENGINE-2343 | ROM2 Inn skill training: A = 250 x trunc(R / 250); skills 1..5 in order, main skill and skill 5 add A/5 to a carry, others set carry/8 + A/40; a skill takes the carry up to T(100), the excess passes on; level rises only without excess. | High / Medium | ● active (amended) | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
 | R2-ENGINE-2344 | ROM2 action 28 with recipient V at 1024 or more pack entries: V's pack is unchanged, U gets a new empty pack, and U's items stay in an old pack that no field read holds; below 1024 every item moves, past 1024 too. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
 | R2-ENGINE-2345 | ROM2 map stock with a unit owner: a later unit of one identity in the list replaces the earlier (High); EN builder registers type-6 rows in index order, so goods go to the highest index placed (High, EN); RU order, file order Medium. | High / Medium | ● active | [EXP-2236](../experiments/EXP-2236-rom2-goods-inns/) |
 
@@ -816,6 +816,9 @@ With A = 1000 and main skill 1: 200, 25, 25, 25, 200.
 **Amends.** R2-ENGINE-489: the class 0xfffe item is named, its EN arm read and its capped arm stated. R2-ENGINE-536: the skill entry of the reward builder.
 
 **Evidence.** `experiments/EXP-2236-rom2-goods-inns/evidence/native/q6-pass1/listings/*.txt`, `scans/*.txt`; `native/q6-pass2/listings/*.txt`, `scans/*.txt`; `native/q6-pass3/listings/*.txt`, `scans/ru-q6-arms.txt`; `derived/tables/q6-inn-ru-en.tsv`; `older-claims.tsv`; `experiments/EXP-2061-rom2-hero-growth/out/listings/{ru,en}-item-use.txt`; `experiments/EXP-2131-rom2-death-items/evidence/derived/code/p7-ru-gencaller-L2.00058.txt`. Other claims on these bodies: R2-ENGINE-412, R2-ENGINE-491, R2-ENGINE-521, R2-ENGINE-943, R2-ENGINE-1590, R2-ENGINE-1912.
+
+**Amended.** R2-ENGINE-4471: the request method's bodies read in both roots hold no direct or slot `+0x58` call to the
+recompute; the Unknown on health and mana after the reward is narrowed to their callees and to the recompute's callers.
 
 ### R2-ENGINE-2344
 
@@ -60755,7 +60758,7 @@ walk.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-3970 | ROM2 Inn reward list (RU, EN), in the traversed builder: up to five item entries (two bag elements, a named item, a conditional spell item, a potion), then gold, training, the ally when made, the enchant copy when made. | High / Medium | ● active | [EXP-2292](../experiments/EXP-2292-rom2-inn-reward-order/EXP-2292.md) |
+| R2-ENGINE-3970 | ROM2 Inn reward list (RU, EN), in the traversed builder: up to five item entries (two bag elements, a named item, a conditional spell item, a potion), then gold, training, the ally when made, the enchant copy when made. | High / Medium | ● active (amended) | [EXP-2292](../experiments/EXP-2292-rom2-inn-reward-order/EXP-2292.md) |
 | R2-ENGINE-3971 | ROM2 Inn reward page: by the test read (EN `L2.16796`, `L2.16797`) entries 0x161 and 0x162 are drawn in an item cell after a 0xfffd..0xffff element, in builder order the enchant copy only; the cell shown is not observed (Medium). | Medium | ● active | [EXP-2292](../experiments/EXP-2292-rom2-inn-reward-order/EXP-2292.md) |
 | R2-ENGINE-3972 | ROM2 unit byte +0x4b writes (RU/EN): 107/103 hits; 9 byte `mov` stores, 8 address forms per root; writers read here: initializer, parameter routines, map load, copy, LOAD, join, start; 71 dword, 9 word and other hits per root unclassified. | Medium | ● active | [EXP-2292](../experiments/EXP-2292-rom2-inn-reward-order/EXP-2292.md) |
 | R2-ENGINE-3973 | RU ROM2 unit +0x4b: the initializer stores 1 and calls the Units template loader only when the name length is above 0; its reader then stores the row's parameter at +0x4b (Medium); map load, respawn and LOAD as read. | High / Medium | ● active | [EXP-2292](../experiments/EXP-2292-rom2-inn-reward-order/EXP-2292.md) |
@@ -60830,6 +60833,12 @@ R2-ENGINE-3747, R2-ENGINE-3902.
 `code-L2.16487.txt`, `code-L2.17119.txt`, `code-L2.17120.txt`; `03/cstrings.txt`, `04/cstrings.txt`;
 `evidence/derived/reward-order.tsv`; EXP-2131 `evidence/derived/code/p7-ru-gencaller-L2.00058.txt`,
 `p7-en-gencaller-L2.05646.txt`; EXP-2236 `q6-pass2/listings/ru-acc-L2.17117.txt`.
+
+**Amended.** R2-ENGINE-4465: the potion thresholds are the stat caps of the derive (mage bit by type 0x22 or 0x24), a
+flag is a stat below its cap, and `L2.11127` is the Player flag byte `+0xa78` > 50. R2-ENGINE-4466 and R2-ENGINE-4467:
+table `L2.17084` holds 17 Scroll and 17 SuperScroll names; `L2.17093`, `L2.18708` and `L2.17094` hold 22 Book names,
+22 `teachSpell` texts and the spell bits tested in the book mask `L2.02788`. R2-ENGINE-4468: row parameter 15 is
+tested with the mage bits of the equip test.
 
 ### R2-ENGINE-3971
 
@@ -66065,6 +66074,294 @@ calls the seed routine `L2.18644`.
 **Builds on.** R2-ENGINE-2568, R2-ENGINE-3691.
 
 **Evidence.** [EXP-2312](../experiments/EXP-2312-rom2-session-h2/EXP-2312.md) Q6; passes 03, 04.
+
+## ROM2 Inn rewards on level-limited maps (EXP-2313)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4465 | ROM2 Inn potion entry: only when hero +0x130 > 18000000 and X >= 1000000, or Player flag +0xa78 > 50; a stat below its cap (RU: the word minus its modifier byte; EN: the word) is drawn evenly; none, no potion; type 0x22/0x24 names Medium | High / Medium | ● active | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
+| R2-ENGINE-4466 | ROM2 Inn named-item table (EN L2.18709, RU L2.17084): 34 names, Scroll then SuperScroll of the same 17 spells in one order, equal in both roots; each name goes to the MagicItems name constructor | High / Medium | ● active | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
+| R2-ENGINE-4467 | ROM2 Inn spell-item rows: 22 rows of Book of a school, a teachSpell text and a spell bit; for a mage a row is skipped when that bit of the book mask (slot nonzero) is set | High / Medium | ● active | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
+| R2-ENGINE-4468 | ROM2 Inn bag entries keep generated items whose row parameter 15 AND m is nonzero, m = 2 for a mage and 1 otherwise; the equip test reads the same bits as the class mask | High / Medium | ● active | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
+| R2-ENGINE-4469 | ROM2 Session +0x1cc (map dword 0x88): of 0x1cc-displacement operands swept in EN, RU, server, the join gate, the announcement and a server sender read the Session's; no Inn routine read here has one (Medium: no pointer or callee census) | High / Medium | ● active | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
+| R2-ENGINE-4470 | ROM2 EN allods2.exe map words 0x88, 0x8c, 0x90 (map +0xdc, +0xe0, +0xe4): EN map constructors store 1, 0, 60000000, the clone copies them; the Inn routines' +0xdc..+0xe4 operands are Inn fields; RU not swept | High / Medium | ● active | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
+| R2-ENGINE-4471 | ROM2 Inn request method: no direct or slot +0x58 call to the recompute in the bodies read (EN, RU) (callees, recompute callers unread: Medium); HP and mana read +0x130, which the training arm leaves; it sets the level only in its last arm | High / Medium | ● active | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
+
+### R2-ENGINE-4465
+
+EN and RU `allods2.exe`. Committed listings EXP-2131 `evidence/derived/code/p7-ru-gencaller-L2.00058.txt` (RU lines 716
+to 845) and `p7-en-gencaller-L2.05646.txt` (EN lines 716 to 790), EXP-2236 `q6-pass2/listings/ru-acc-L2.11127.txt`. No
+window in this experiment: the predicates are read by the claims cited (`older-claims.tsv`). P is the builder's
+argument, H = `[P +0x38]`, X the clamped reward value 250..16383000 (R2-ENGINE-2342).
+
+1. **Gate.** `cmp [H +0x130], 0x112a880` / `jle` (RU `L2.02374`, `L2.17101`; EN `L2.17864`, `L2.16678`), then
+   `cmp X, 0xf4240` / `jge` (RU `L2.18710`, `L2.17102`; EN `L2.18711`, `L2.05656`). The entry proceeds when H `+0x130`
+   > 18000000 and X >= 1000000. Otherwise it proceeds only when `L2.11127`(P) (EN `L2.01037`) is nonzero (`je
+   L2.17103` at `L2.17104`; EN `je L2.17867` at `L2.18712`): Player byte `+0xa78` > 0x32 (`cmp ecx, 0x32` in the RU
+   listing; R2-ENGINE-297 and R2-ENGINE-827 for EN: the flag the `##Cowar` chat line sets).
+2. **Caps.** F = 1 when `L2.00044`(H) (EN `L2.01136`, byte `+0x4c` AND 4, the mage bit, R2-ENGINE-900) is 0 (`neg`,
+   `sbb`, `inc`, RU `L2.18713`..`L2.18714`); G = `L2.00053`(H) (EN `L2.01137`), 1 when word `+0xe` is 0x22 or 0x24 and
+   0 otherwise (R2-ENGINE-021 in RU, R2-ENGINE-290 in EN). Four arms follow, each with `test` / `je` to the next (RU
+   `L2.18715`, `L2.18716`, `L2.18717`, `L2.18718`; EN `L2.18719`, `L2.18720`, `L2.18721`, `L2.18722`): F and not G,
+   F AND G, not F and not G, not F AND G. The second and fourth AND the raw value of G, which is 0 or 1, so every pair
+   (F, G) reaches exactly one arm. The four byte stores give:
+
+   | Hero | Body `+0x84` | Reaction `+0x86` | Mind `+0x88` | Spirit `+0x8a` |
+   |---|---|---|---|---|
+   | not mage, type other | 52 | 50 | 48 | 46 |
+   | not mage, type 0x22 or 0x24 | 50 | 52 | 46 | 48 |
+   | mage, type other | 48 | 46 | 52 | 50 |
+   | mage, type 0x22 or 0x24 | 46 | 48 | 50 | 52 |
+
+   Row for row these are the stat caps of the derive (R2-ENGINE-021).
+3. **Flags.** RU: flag = (stat word, `movsx`) minus (modifier byte, `movsx`) < cap (`sub`, `cmp`, `setl`; RU
+   `L2.18723`..`L2.18724`), the bytes `+0xd4` Body, `+0xd5` Reaction, `+0xd6` Mind, `+0xd7` Spirit (R2-ENGINE-021). EN:
+   stat word < cap, with no subtraction (`L2.17079`..`L2.18725` for Body). The flags are stored in the order Body,
+   Mind, Spirit, Reaction (`[ebp-0xf8]`, `[ebp-0xf4]`, `[ebp-0xf0]`, `[ebp-0xec]`). Their sum is compared with 0
+   (`jle L2.17103` at `L2.17105`; EN `L2.17106`): with no flag set the potion entry is skipped.
+4. **Draw.** k = `R2.0021`(3) (`push 3` at `L2.18726`) is drawn again while flag k is 0 (`cmp [ebp + eax*4 -
+   0xf8], 0` / `je L2.18726`, `L2.18727`, `L2.18728`). rand(3) = trunc(r x 4 / 32768) over a 15-bit r
+   (R2-ENGINE-391), 8192 values each, so each set flag is equally likely. Case k of the jump table builds Potion Body,
+   Mind, Spirit or Reaction (R2-ENGINE-3970).
+
+For a player: a stat potion is offered only for a reward of at least 1000000 to a hero whose experience sum exceeds
+18000000 (or with the flag set), and only for a stat below its cap; RU measures the stat without its effect modifier,
+EN with the stored word.
+
+**Confidence.** High for the gate, the arms, the caps, the compares and the draw in both roots (committed listings;
+predicate bodies read in the cited claims). Medium for the names: type 0x22 and 0x24 as the female hero types
+(R2-ENGINE-746) and that the EN stored stat word holds the effect modifier (R2-ENGINE-021 reads the RU derive). EN
+compares: Body cited (`L2.17079`..`L2.18725`); Reaction, Mind and Spirit as R2-ENGINE-3970's range
+`L2.17079`..`L2.17080`; Medium for those three. Gate, thresholds 0x2e..0x34, flags and draw as R2-ENGINE-3970 and
+R2-ENGINE-021; new here: the caps named, `L2.11127` = `+0xa78` > 50.
+
+**Unknown.** How often a reward reaches the gate in play. Run: on a copy of a root map, raise a hero's experience
+sum above 18000000, finish a quest whose reward value is at least 1000000 with one stat below its cap, and list the
+reward page.
+
+**Amends.** R2-ENGINE-3970: the thresholds are the stat caps, a flag is a stat below its cap, and `L2.00053` and
+`L2.11127` are named from R2-ENGINE-021, R2-ENGINE-290 and R2-ENGINE-297.
+
+**Builds on.** R2-ENGINE-3970, R2-ENGINE-021, R2-ENGINE-290, R2-ENGINE-297, R2-ENGINE-827, R2-ENGINE-900,
+R2-ENGINE-746, R2-ENGINE-2342, R2-ENGINE-2369, R2-ENGINE-391, R2-ENGINE-1841, R2-ENGINE-2171, R2-ENGINE-2255,
+R2-ENGINE-3747.
+
+**Evidence.** [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) Q1; `older-claims.tsv` rows `L2.01136`,
+`L2.01137`, `L2.01037`, `L2.18729`.
+
+### R2-ENGINE-4466
+
+EN and RU `allods2.exe`, `evidence/native/01/strtable-L2.18709.txt`, `02/strtable-L2.17084.txt`; `derived/tables.tsv`
+(34 of 34 rows equal). Each dword of the table points to a C string; the probe prints the string, never the pointer.
+
+| Rows | Prefix | Spells, in row order |
+|---|---|---|
+| 0..16 | `Scroll ` | Fire Ball, Fire Wall, Protection from Fire, Poison Cloud, Blizzard, Protection from Water, Acid Stream, Prismatic Spray, Invisibility, Protection from Air, Wall of Earth, Stone Curse, Protection from Earth, Bless, Haste, Teleport, Heal |
+| 17..33 | `SuperScroll ` | the same 17, same order |
+
+The builder loads dword i (`mov edx, [ecx*4 + L2.17084]`, RU `L2.18730`; EN `L2.18731` with `L2.18709`) for i from
+0 while i < 0x22 (`cmp` / `jge` at `L2.18732`, `L2.18733`), makes a string of it (`L2.04516`) and passes it to the
+MagicItems name constructor RU `L2.05635` (EN `L2.05636`): the row is taken from a name search, kind 0xe, type 4
+for a name that begins with `Scroll` or `SuperScroll` (R2-ENGINE-2670; the row the search finds is Medium there). The
+price window and the quantity of the entry are R2-ENGINE-3970's.
+
+**Confidence.** High for the 34 strings and their equality in both roots. Medium for the item row each name finds
+(R2-ENGINE-2670).
+
+**Unknown.** Which of the 34 the builder offers for a given X depends on the rows' prices, not read here. Run: as
+R2-ENGINE-3970.
+
+**Amends.** R2-ENGINE-3970: the 34 strings of the named-item table are read, equal in both roots.
+
+**Builds on.** R2-ENGINE-3970 (with its EN twin note), R2-ENGINE-2670, R2-ENGINE-403, R2-ENGINE-3112.
+
+**Evidence.** [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) Q2; passes 2 and 3.
+
+### R2-ENGINE-4467
+
+EN and RU `allods2.exe`, `evidence/native/01/spellrows-L2.18734.txt` (tables `L2.18734`, `L2.18735`, `L2.18736`),
+`02/spellrows-L2.17093.txt` (`L2.17093`, `L2.18708`, `L2.17094`); `derived/tables.tsv` (22 of 22 rows equal); book
+mask windows `01/code-L2.04288.txt`, `02/code-L2.02788.txt` (33 of 33 lines equal after masking, `derived/pairs.tsv`).
+
+| Row | Base name | Second name | Bit |
+|---|---|---|---|
+| 0..3 | Book Fire | teachSpell=Fire_Arrow, Fire_Ball, Wall_of_Fire, Protection_from_Fire | 1, 2, 3, 4 |
+| 4..7 | Book Water | teachSpell=Ice_Missile, Poison_Cloud, Blizzard, Protection_from_Water | 5, 6, 7, 8 |
+| 8..11 | Book Air | teachSpell=Lightning, Prismatic_Spray, Invisibility, Protection_from_Air | 10, 11, 12, 13 |
+| 12..15 | Book Earth | teachSpell=Diamond_Dust, Wall_of_Earth, Stone_Curse, Protection_from_Earth | 16, 17, 18, 19 |
+| 16..21 | Book Astral | teachSpell=Bless, Haste, Control_Spirit, Teleport, Drain_Life, Summon | 20, 21, 22, 23, 26, 25 |
+
+1. The rows are walked only when `L2.00044`(H) is nonzero, the mage bit (`je L2.17090` at `L2.17092`; EN call
+   `L2.01136` at `L2.05352`).
+2. For row i the builder calls the book mask RU `L2.02788` (EN `L2.04288`) on H `+0x140`, shifts 1 left by the bit
+   of row i and skips the row when the AND is nonzero (`shl`, `and`, `test`, `jne`; RU `L2.18737`..`L2.17095`, EN
+   `L2.18738`..`L2.18739`).
+3. The book mask returns a dword with bit j set for each j from 1 while j < `L2.14245`(book +4) (EN `cmp` / `jge` at
+   `L2.18740`, `L2.18741`) whose element `L2.14247`(book +4, j) holds a nonzero dword (`cmp [eax], 0` / `je`,
+   `L2.18742`, `L2.02348`); `shl edx, cl`, `or`. A row is therefore skipped when the hero's book slot of that spell
+   bit is set.
+4. A row that passes builds the base name through the name constructor (type 5 for `Book`, R2-ENGINE-2670), parses
+   the second name into the item's effects through `L2.18743` (EN `L2.01755`, `name=value` tokens, then the price is
+   recomputed, R2-ENGINE-403) and keeps the item when X / 2 < price < 5X / 4 (R2-ENGINE-3970).
+
+No row holds bits 9, 14, 15, 24 or above 26.
+
+**Confidence.** High for the strings, the bits, their equality in both roots, the skip test and the mask body.
+Medium that `L2.14245` and `L2.14247` are the count and the element getter (bodies unread) and that bit j is the
+spell of book slot j (R2-ENGINE-3086 reads book slots by spell row).
+
+**Unknown.** The effect `teachSpell` adds when the book is used is not read here.
+
+**Amends.** R2-ENGINE-3970: the 22 spell-item rows and their spell bits are read, equal in both roots.
+
+**Builds on.** R2-ENGINE-3970, R2-ENGINE-2670, R2-ENGINE-403, R2-ENGINE-3086, R2-ENGINE-900, R2-ENGINE-3902.
+
+**Evidence.** [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) Q2; passes 2 and 3.
+
+### R2-ENGINE-4468
+
+EN and RU `allods2.exe`, committed EXP-2131 listings `p7-ru-gencaller-L2.00058.txt` (lines 80 to 160) and
+`p7-en-gencaller-L2.05646.txt` (lines 129 to 137, 211 to 219). m is the byte `[ebp-0x4c]`: 2 when `L2.00044`(H) is
+nonzero, else 1 (`je L2.17078` at `L2.18744`, stores at `L2.18745`, `L2.17078`).
+
+For each element i of the generated list of bag A, the builder pushes 0xf and calls the row accessor RU `L2.02312`
+(EN `L2.02667`) on element `+0x3c` + 8 (RU `L2.18746`..`L2.18747`; EN `L2.18748`..`L2.18749`), ANDs the dword it
+points to with m (`and`, `test`, `je L2.18750` at `L2.18751`..`L2.18752`); a nonzero result appends the item to bag A
+(`L2.05639`), a zero result deletes it. Bag B repeats this at RU `L2.18753` (EN `L2.18754`); bag B Medium (repeat
+of bag A, lines not cited). The accessor returns
+element n of the row array (R2-ENGINE-940). The equip test reads parameter 15 of the same row with bit 0 for a unit
+that is not a mage and bit 1 for a mage (R2-ENGINE-2155). So the bags keep the generated items that the hero's class
+passes in that test.
+
+**Confidence.** High for the push, the AND, the branch and both roots' call sites. Medium for "class mask" and for
+the class names (R2-ENGINE-2155 grades them Medium) and that the row at element `+0x3c` is the item's (R2-ENGINE-403).
+
+**Amends.** R2-ENGINE-3970: parameter 0xf is the equip test's class mask (R2-ENGINE-2155).
+
+**Builds on.** R2-ENGINE-3970, R2-ENGINE-943, R2-ENGINE-940, R2-ENGINE-2155, R2-ENGINE-403, R2-ENGINE-900.
+
+**Evidence.** [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) Q2; `older-claims.tsv` row `L2.02312`.
+
+### R2-ENGINE-4469
+
+EN and RU `allods2.exe`, RU `a2server.exe`. Displacement sweeps `evidence/native/01/dispframes-1cc.txt`,
+`02/dispframes-1cc.txt`, `03/dispframes-1cc.txt` (every decoded instruction with a base register and displacement
+0x1cc, read or write, with the nearest preceding prologue and direct call target), grouped in `derived/sites.tsv`;
+store sweeps `0*/stores-1cc.txt`; Session-global pairs `01/gpairs-L2.00805-1cc-1cf.txt`, `02/gpairs-L2.01317-1cc-1cf.txt`,
+`03/gpairs-L2.09593-1cc-1cf.txt`; windows `04/code-L2.18755.txt`, `05/code-R2.0128.txt`, `code-R2.0129.txt`,
+`code-R2.0130.txt`, `code-R2.0131.txt`, `06/code-R2.0153.txt`; import names `08/imports.txt`.
+
+1. **Census.** 29 EN instructions in 10 call-target groups, 40 RU in 14, 26 server in 11 (`sites.tsv`). Through the
+   Session global the only access is the map build's store (EN `L2.18756`, RU `L2.02507`, server `L2.18757`).
+2. **Session readers.** The EN join `L2.00197` (6 reads; RU `L2.00198`; server `L2.08919`, 2 reads): `+0x1cc` not -1
+   and outside the character's bounds refuses the join (R2-ENGINE-1842, R2-ENGINE-4134). The EN announcement
+   `L2.09809` (RU `L2.04411`) formats it as `difficultylevel` (R2-ENGINE-2142). The server routine `R2.0153`, when
+   `[L2.00366]` is 4 and `[L2.00367]` is 1, passes the string `+0x1c8` and `+0x1cc` to `L2.18758` on `L2.18759`
+   (window). Writers: the Session constructor EN `L2.01359` stores -1 at `L2.18760` (RU `L2.18761`, server
+   `L2.18762`), the map build stores map `+0xdc`.
+3. **Other objects.** The Kaarg square view's `+0x1cc` is its guard cursor (R2-ENGINE-280; EN `L2.00571`,
+   `L2.00585`, `L2.00973` and the loader group `L2.00560`). EN `L2.18755` (window; RU `L2.18763`, server `L2.18764`)
+   compares its own `+0x1cc` with 0 and 10, adds the global `L2.18765` and stores it back, and clears bit 4 of
+   `+0x208`; no call receives the value. The RU-only routines `R2.0128`, `R2.0129`, `R2.0130`, `R2.0131` (no EN
+   pair) keep at `+0x1cc` a 0x400-byte block from `HeapAlloc`(`GetProcessHeap`(), 8, 0x400), write words `+2`, `+6`
+   and dword `+8` (`GetTickCount`) into it and free it with `HeapFree`. The writers in EN `L2.01110`, `L2.00565`,
+   `L2.00569` and `L2.00567` store 0 or -1 and are not windowed (Medium for their objects).
+4. **Inn routines.** The committed listings of the Inn generator (EXP-2068 `en-offer-a.txt`, `en-offer-b.txt`), the
+   builder (EXP-2131) and the request method (EN EXP-2061 `en-item-use.txt`, EXP-2236 `en-request-tail-L2.08951.txt` and
+   `07/code-L2.18766.txt` to its return; RU EXP-2061 and EXP-2236 to `L2.18767`; the RU builder listing EXP-2131
+   `p7-ru-gencaller-L2.00058.txt`) hold no operand with displacement 0x1cc, and none of the 10 EN groups lies in them.
+   The RU Inn generator was not read. The generator loads the Session global five times, each time
+   reading `+0x7c` only.
+
+For a map author: dword 0x88 reaches play through the join gate and the announcement; for the Inn quests and rewards
+on a level-limited map, no reader found changes them.
+
+**Confidence.** High for the census counts, the global pairs, the windows and the Inn listings. Medium for the
+completeness of "no Inn effect": the sweeps see displacement operands only, not a `lea` or `add` of 0x1c8 or 0x1cc
+followed by an access, an index register or a block copy of the Session; the Inn routines' callees are not read for
+`+0x1cc`; and four EN writer groups are classified from the registry and R2-ENGINE-280 only.
+
+**Unknown.** Run: EN host on a root map whose dword 0x88 is 1 and on a copy with 4; finish the same quest with the
+same hero and compare the offers and the reward page.
+
+**Builds on.** R2-ENGINE-509, R2-ENGINE-1842, R2-ENGINE-4134, R2-ENGINE-2142, R2-ENGINE-2635, R2-ENGINE-280,
+R2-ENGINE-3970, R2-ENGINE-2343, R2-ENGINE-773, R2-ENGINE-137, R2-ASSET-255, R2-ASSET-403.
+
+**Evidence.** [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) Q3; passes 2 to 7 and 9.
+
+### R2-ENGINE-4470
+
+EN `allods2.exe`, `evidence/native/01/dispframes-dc.txt` (66 instructions), `dispframes-e0.txt` (98),
+`dispframes-e4.txt` (162), groups in `derived/sites.tsv`; window `04/code-L2.18768.txt` and `04/refs-L2.18768.txt`;
+committed listings EXP-2064 `out/listings/en-world-build.txt`, `en-class-L2.02543.txt`, EXP-2068 `en-offer-a.txt`.
+
+1. **Map object.** Next to the stores of 1 at map `+0xd8` (R2-ENGINE-2505) the instructions `mov [reg+0xdc], 1`,
+   `mov [reg+0xe0], 0`, `mov [reg+0xe4], 0x3938700` sit at EN `L2.18769`, `L2.18770`, `L2.18771` and `L2.18772`,
+   `L2.18773`, `L2.18774`; `L2.18775` stores `+0xdc` = 1 only. The clone reads and copies `+0xdc`, `+0xe0`, `+0xe4`
+   (`L2.11793`..`L2.18776`). The world build reads `+0xd8` and `+0xdc` of the map (`L2.10932`, `L2.18777`) and no
+   `+0xe0` or `+0xe4` in its listing. The dispatcher fills the three words from dwords 0x88, 0x8c, 0x90 through a
+   pointer (R2-ENGINE-2111), which this sweep does not see.
+2. **Inn object.** In the Inn routines every `+0xdc`, `+0xe0`, `+0xe4` operand has the routine's own receiver as
+   base: the Inn method at `L2.17458` stores the Inn vtable `L2.17392` at its receiver (`L2.18778`) and keeps the
+   result of `L2.18779` on Inn `+0x6c` at `+0xdc`; the generator `L2.02769` keeps a 0x84-byte record from its
+   receiver's map `+0x6c` at `+0xe0` (`L2.18780`); the request method stores the result of `L2.18781` at `+0xe4`
+   (`L2.18782`, receiver `[ebp-0xb0]`); `L2.18768`, called once from `L2.18783` in the generator, looks up its
+   receiver's `+0x6c` into `+0xe0` and returns (`L2.16554`(`+0xe0`) > 0). The Inn object is built by `L2.08548`
+   (R2-ENGINE-4086), not by the map constructors.
+
+So in EN `allods2.exe` no Inn routine reads map words 0x88, 0x8c or 0x90 in displacement form; RU was not swept for
+them. 0x84 reaches the Inn only through Session `+0x74` (R2-ENGINE-2505, R2-ENGINE-1912).
+
+**Confidence.** High for the stores, the clone, the world build's two reads and the Inn operands read. Medium for
+the other 34, 46 and 30 groups of the three sweeps, not classified by base object, for the pointer form (`lea` or
+`add` of the displacement), which no sweep here covers, and for the class of the map constructors (R2-ENGINE-2505).
+
+**Unknown.** Readers of the map words through a pointer. Run: an address sweep (`lea` and `add` of 0xdc, 0xe0,
+0xe4) over EN `allods2.exe`, or the run of R2-ENGINE-4469 with dwords 0x8c and 0x90 changed. RU `allods2.exe` and the
+RU server not swept for `+0xdc`, `+0xe0`, `+0xe4`; the names 0x8c and 0x90 for `+0xe0`, `+0xe4` come from
+R2-ENGINE-2111 (Medium).
+
+**Builds on.** R2-ENGINE-2111, R2-ENGINE-2505, R2-ENGINE-509, R2-ENGINE-4086, R2-ENGINE-1912,
+R2-ENGINE-536.
+
+**Evidence.** [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) Q3; passes 2 and 5.
+
+### R2-ENGINE-4471
+
+EN and RU `allods2.exe`. The request method read whole: RU `L2.02366` to its `ret 8` at `L2.18767` (EXP-2061
+`out/listings/ru-item-use.txt`, EXP-2236 `q6-pass2/listings/ru-request-tail-L2.11200.txt`, `ru-request-tail2.txt`); EN
+`L2.01850` to `L2.18784` (EXP-2061 `en-item-use.txt`, EXP-2236 `en-request-tail-L2.08951.txt`) and
+`evidence/native/07/code-L2.18766.txt` from `L2.18766` to its `ret 8` at `L2.18785`.
+
+1. No instruction of the method calls the recompute (RU `L2.00052`, EN `L2.00318`) directly; its indirect calls go
+   through slots `+4`, `+0x28`, `+0x38` and `+0x3c`, none through `+0x58`, the recompute's slot (R2-ENGINE-300). The
+   EN tail pushes and calls the unit-state sender `L2.01056` (`L2.18786`); the sender's committed listings (EXP-2066
+   `en-unit-sender.txt`, EXP-2136 `ru-server-unit-sender.txt`) hold no call to the recompute or through `+0x58`. The
+   message `L2.02354` (EN `L2.01046`) sends message 0x92 (R2-ENGINE-298).
+2. The 0xfffe arm writes E(s) and, in its last arm only, the base level and the skill word (R2-ENGINE-2343). A skill
+   that the carry brings exactly to T(100) (arm 3) keeps its level word; the arm writes no `+0x130`.
+3. The recompute's HP and mana terms read Body, Spirit and `+0x130` (R2-ENGINE-4260, R2-ENGINE-2965, R2-ENGINE-490),
+   not E(s). The character-file loaders rebuild `+0x130` and the skill levels from E(1..5) (R2-ENGINE-489,
+   R2-ENGINE-410).
+
+So no recompute call was found in the bodies read; whether one follows is the Unknown below. A recompute reads
+`+0x130`, which the training leaves; a character-file load rebuilds the sum and the levels (R2-ENGINE-3241: the
+post-load slot calls no recompute itself).
+
+**Confidence.** High for the call lists of both methods and the EN tail. Medium for the callees' own calls (not read
+for a nested recompute), for "next recompute" (its callers through slot `+0x58` are not censused) and for the loaders'
+role (R2-ENGINE-489).
+
+**Unknown.** Run: on a copy of a root map, take the Inn training reward, note HP and mana maxima and skill levels,
+equip an item (a recompute), then save and load the character and compare.
+
+**Amends.** R2-ENGINE-2343: its Unknown on health and mana after the reward is narrowed to the callees and callers
+named here.
+
+**Builds on.** R2-ENGINE-2343, R2-ENGINE-489, R2-ENGINE-490, R2-ENGINE-4260, R2-ENGINE-2965, R2-ENGINE-410,
+R2-ENGINE-3241, R2-ENGINE-298, R2-ENGINE-300, R2-ENGINE-788, R2-ENGINE-1912, R2-ENGINE-486.
+
+**Evidence.** [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) Q4; pass 8.
 
 ## ROM2 Inn reward, quest and shop gates (EXP-2304)
 

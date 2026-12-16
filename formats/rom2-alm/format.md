@@ -1604,3 +1604,14 @@ that stops in the column east or the row south of the 3 by 3 Magic Well 3 finds 
 R2-ENGINE-518 and R2-ENGINE-1695; Medium for the cell where the approach stops, the list order and the least corner). A
 non-mage at a charged Magic Well 3 spends a use and gets min(mana + 100, maximum) mana, nothing at a maximum of 0
 (R2-ENGINE-4320; Medium).
+
+## Readers of header dwords 0x88, 0x8c and 0x90 (additions)
+
+Dword 0x88 reaches play through Session `+0x1cc`: of the 0x1cc-displacement operands swept in EN and RU `allods2.exe`
+and RU `a2server.exe`, the join gate, the announcement and a server sender read the Session's; the Session constructor
+stores -1 before the map build stores the dword. No Inn routine read here has such an operand (Medium: no pointer-form
+or callee census); no reader found changes the Inn quests or rewards (R2-ENGINE-4469). In EN `allods2.exe` the map
+constructors store 1, 0 and 60000000 at map `+0xdc`, `+0xe0` and `+0xe4` (dwords 0x88, 0x8c, 0x90; the names of the
+last two Medium), the clone copies the three and the world build reads `+0xdc` only; the Inn routines' operands at
+those displacements are fields of the Inn object. RU `allods2.exe` and the RU server were not swept for these
+displacements, and readers through a computed pointer are not covered (R2-ENGINE-4470).
