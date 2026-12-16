@@ -2063,3 +2063,33 @@ those displacements are Inn fields; RU was not swept (R2-ENGINE-4470). The Inn r
 `+0x58` call to the recompute in the bodies read in either root (callees and recompute callers unread, Medium); HP and
 mana read `+0x130`, which the training arm leaves; no recompute call was found in the bodies read, and whether one
 follows is unknown (R2-ENGINE-4471, amending R2-ENGINE-2343).
+
+## Diplomacy rows, message 0x45 gates, action 27 callees and trace flags (additions)
+
+The EN client sets bit 0 of a Player's `+0x34` from bit 0 of byte `+0xd` of each 0x96 record about that Player and
+clears it otherwise (RU client arm unread). Every 0x96 sender read (the EN join, the EN per-Player sender and the RU
+`a2server.exe` sender) writes that bit as the server Player's `+0x2c` != 0, so for the senders read the diplomacy page
+lists the Players the server holds with `+0x2c` = 0 (census Medium, R2-ENGINE-4485, amending R2-ENGINE-4440 and
+R2-ENGINE-3117). By composition, if the server `+0x2c` of the local Player is 0 when the 0x96 about it is sent, its
+own row is listed, as for entry 1 of a single-player map; the join/builder order and a network Player's `+0x2c` are
+unread (Medium / Unknown, R2-ENGINE-4486). The row append `L2.18653` has no test that drops a row (R2-ENGINE-4487).
+
+The RU dedicated-server arm of message 0x45 acts only while the session object `[L2.09920]` is set and `[L2.01089]`
+is 0 or 3 (cooperative and arena by R2-ENGINE-4270, Medium); for the values 1 and 2 of the gametype dword it stores
+nothing (names Medium, R2-ENGINE-4270). Otherwise it stores as the EN arm does (R2-ENGINE-4488, amending
+R2-ENGINE-4441). In EN, in the windows read the dispatcher tests only byte `+4` below 1 and the type bound before the
+arm (no EN game-type dword is identified; callees unread), and the 0x43c case calls the row builder only when the
+application value `+0x404` equals 1 (three other builder callers unread, R2-ENGINE-4489).
+
+The 14 callees of action 27's move path that were unread, and the routines read with them, hold no operand of
+displacement 0x54, 0x4c, 0x14 or 0x2c in the 18 windows read (R2-ENGINE-4490, amending R2-ENGINE-4297). A fallen, an
+off-map or a computer-owned unit is refused by none of the 18 windows read; whether an unread callee, a vtable slot
+target or the `[arg+0x5c]` preparation refuses it is Unknown (R2-ENGINE-4491).
+
+The turn-tracing dword `+0` of the block at `[[L2.00805]+0x170]` (EN; names Medium, Alt+D by R2-ENGINE-304) is tested
+by the turn routine, which then sends one formatted line per call of the turn routine, and by the Bad-instant arm,
+which then sends its line (R2-ENGINE-4492, amending R2-ENGINE-058, R2-ENGINE-2090 and R2-SESSION-561); the
+script-tracing dword `+4` (Alt+T) gates the trigger and action lines. The trigger line's two numbers after the index
+are the `+0xc` counts of the condition and action lists, which rise by 1 per appended record (Medium for constructor
+value and removals, R2-ENGINE-4493, amending R2-ENGINE-4293). Its format is a C string in the `.data` section of
+`allods2.exe` (EN `L2.14594`, RU `L2.18794`, equal in both roots), not a resource row (R2-ENGINE-4494).
