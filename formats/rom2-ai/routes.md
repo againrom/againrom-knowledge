@@ -2188,3 +2188,83 @@ Unit commands find a unit only in the unit list of the player named by message w
 When the returned building's owner pointer is 0, the routine stores 0 as the unit's owner and reads through it four instructions after the store (`L2.19083`, read at `L2.19084`), with no test before; what follows is Unknown (R2-ENGINE-4533).
 
 In RU the kill tail queues event 4 for a victim with `+0x148 = 0`, which fails a state-0 escort (state 2) when the death reaches that tail (Medium); the EN kill routine is not read; the EN slot `L2.19085` is equal. The arrival check reads no unit field other than `+0x10` and `+0x14`; the unit lookup tests no state, but the kill walker (R2-ENGINE-831, R2-ENGINE-1696) unlinks a unit of state 0x10 from the owner's unit list and the session unit list and moves it to the corpse list, so after the walker has run the lookup no longer finds it; the arrival check reaches the dead unit only through the cached pointer set earlier. Whether a unit that dies inside the radius gets the handover and event 6 depends on that cache and on the order of the kill walker and the Inn step (Unknown) and the corpse object's lifetime (Medium) (R2-ENGINE-4534).
+
+## Scan shift, route ages and allowance, group wake, Shield support, building cells and rider speed (additions)
+
+ScanShift is read in EN by `L2.06959`, run on the object at +0x58ec0 of the map object (Medium), which loads `World\Data\map.reg` and stores ScanShift (default 7) at `+0x2a004` and `1 << ScanShift` at `+0x2a000`. The ray pass `L2.08426` sets its budget to (S << s) + (1 << (s - 1)), the ring pass `L2.19133` to S << s, and `L2.19134` scales the distance word table at `+0x28000` by `1 << s`, so the sight passes use the value the file gives (High). In the displacement census of EN `allods2.exe` each dword has one store and no operand reads a map value, so no map file carries its own value in the code read (Medium; R2-ENGINE-4540, amending R2-ENGINE-1472).
+
+In the displacement census of EN `allods2.exe` each of the six Path Finding dwords `+0x58584..+0x58598` has one store, in the `map.reg` reader `L2.03174`; StaticRefreshRate is compared by the walk driver `L2.05544` and DynamicRefreshRate by `L2.05544` and `L2.05532` (Medium). The static route lasts at most R + 1 replans and the local path at most D + 1 walk calls, R and D the StaticRefreshRate and DynamicRefreshRate values: at most 17 replans and 33 walk calls with the shipped or default values (16, 32), earlier on a new goal, an empty list or a re-plan at a held cell; a changed file changes both for every map (Medium; R2-ENGINE-4541, amending R2-ENGINE-1472). The EN static search of a unit larger than one cell exits at the compare `L2.19130`..`L2.19131` (High); it stops at d + StaticScanAhead layers with no d/4 term, where a one-cell unit gets d + max(d/4, StaticScanAhead) (Medium; R2-ENGINE-4542).
+
+The recount `R2.0097` has four rel32 callers: the turn routine (once in 16 session ticks while session `+0xbbe8` is 0), the LOAD join and two spell-apply sites (High for the scan, Medium for the spell-apply roles). Among the classified stores a computer group's activity byte `+0x45` changes only inside the recount, so a unit walking into cover or a member losing health wakes the group at the next recount, not at once (Medium: computed calls, block copies and 96 wider writes at `+0x44` are outside the scans; R2-ENGINE-4543).
+
+The Shield arm of the EN support choice `L2.04142` compares no mana or cost (High): while the caster's book holds Shield and its Shield bit is clear, each call prepares Shield and returns without drawing another spell. Its one caller, the heal routine, returns at mana 10 or less before calling it, so a computer mage short of mana casts no support spell on that path. That the mage stops is Medium, since the preparer `L2.06363` is unread; whether it casts anything else on other passes is Unknown (R2-ENGINE-4544).
+
+A passable building cell (its bit clear in building `+0x64`) gets, at its refresh, both planes ANDed with 0xfa and the terrain byte `+0x5414b` (CostCracked, 6 shipped): it is open to kinds 1 and 2, and kind 1 pays 6 per straight step and 9 per diagonal step onto it (composition, Medium; R2-ENGINE-4545).
+
+The EN Human recompute adds 10 to the speed word `+0x8c` for class 0x13 or 0x15, as RU (High), so such a Human has a speed word 10 higher than another of equal Agility. 19 and 21 are the typeIDs of the ManHorse, NPC08, NPC09 and Knight rows of Humans; that these typeIDs give the class and that these riders are faster rest on that link and the row names (Medium; R2-ENGINE-4546).
+
+## Save restore of campaign records, building casters, fog and the server character file (additions)
+
+A LOAD of a save made in mission 10 or 20: ScenarioLoad re-adds only the saved records, restores the bank raw and sets
+current by the saved index. In EN, EnterLocation, which clears bank slots 752..767, has no direct reference but four
+scanned hits (its binding, the mission-end arm, two calls at the end of map travel); the LOAD callees are unread and
+the RU hits are not classified. So, as far as read, the LOAD adds no available record and the saved slots, 754 among
+them, stand until that mission ends (R2-SESSION-890, Medium).
+
+A building caster's 6-byte block is allocated by its constructor and written by neither constructor body: the map arm
+fills bytes 0 to 3 (spell, power, cell x, cell y), and no routine read writes bytes 4 and 5, the descriptor's target
+pair; other writers were not searched (R2-ENGINE-4600, Medium; the values are Unknown). In the routines read the caster
+picks its target unit at each cast and stores no target cell (Medium).
+
+A mission LOAD ORs each `Fog/Data` run's state into consecutive fog grid words from cell 0 with no compare against the
+grid size in this block (a bound elsewhere was not searched, Medium); `Fog/FirstState` defaults to 0, and cells past
+the last run keep the words they held before, the client map build's copy (R2-ENGINE-4601, Medium for the copy). A save without `GameOptions/Speed` keeps the speed held before the load, clamped to 0..8
+(R2-ENGINE-4602).
+
+A server character file without section D, the 12 worn-item records that a new character's file carries
+(R2-SESSION-672; the name is Medium), makes the loader return 0: the EN loader and the RU `a2server.exe` loader return 0
+when the reader's result, A, E or D is 0, and the `a2server.exe` reader leaves an absent section's out-parameter 0
+(R2-SESSION-891). Whether a hero is then built is Medium for EN in-process and Unknown for `a2server.exe`.
+
+## Potions, ground sacks, pack limits, creature damage kinds, Quest Meta and gold drop (additions)
+
+A stat potion with a negative delta lowers Body and its modifier byte with no floor and is used up (Medium); the EN recompute caps Body only from above (R2-ENGINE-4560, amending R2-ENGINE-2261 and building on R2-ENGINE-3046). What returned Body in the EN run is Unknown. In EN a potion whose effect text yields no Effect has an empty list and its child walk is skipped; that it is used up with no change is Medium (R2-ENGINE-4562, amending R2-ENGINE-3046).
+
+Picking up a ground sack takes it whole in the RU and EN client and in the RU a2server: the gold goes to an unread adder (Medium), the bag merge refuses at 0x400 or more pack entries, and the sack is deleted with its bag detached, so its items are unreachable; whether they are freed is Medium (R2-ENGINE-4561, amending R2-ENGINE-2509). Taking one item from the ground panel reaches the same body in the code read (R2-ENGINE-4571, Medium).
+
+The EN weapon strike has no operand at maximum HP +0x96 and the award divides by it untested; a payout of 0 under the x87 masks of play is Medium and RU is Unknown (R2-ENGINE-4563). A creature row of damage kind 2 stores the negated min and spread, which the resolver reads unsigned as a large magic part; kind 1 fills the second physical part (R2-ENGINE-4564).
+
+The EN parser makes no Effect of a Quest Meta item; the absence of the text in the EN and RU client and the client's bagging and use with no change are Medium (R2-ENGINE-4565). The RU a2server pickup in game types 1 and 2 deletes items named with five Scroll names after unread apply calls (cast, Medium) and turns a Quest Meta item into a skill boost of 5 x its digit, capped at 100 (R2-ENGINE-4566). No ASCII solo name occurs in the three programs searched (R2-ENGINE-4567, Medium).
+
+The EN stack merge adds quantities in 16 bits, so a sum past 65,535 wraps (R2-ENGINE-4568). No cmp with immediate 0x1fff, 0x2000 or 0x2001 tests a quantity in the three programs; that insert-at and the two buy bodies read compare no count or quantity is Medium (R2-ENGINE-4572). A map creature's stock shield lies in its bag by R2-ASSET-254's map census; a nonzero item word makes it worn with its block added (R2-ENGINE-4569). The Inn enchant entry for a hero with four skill words above 75 and R from 8,000,000 takes A = L while R x L < 2^31; the bound on L is Unknown (R2-ENGINE-4570, Medium).
+
+In the read arms a hand gold drop lowers the purse before the sack add in the EN and RU client and the RU a2server, and a refused new sack takes no gold (R2-ENGINE-4573, amending R2-ENGINE-4290).
+
+## Relation row 0, server map time and arena limit, hero return, purse, roster sweep and Church transport (additions)
+
+- A registration writes, of row 0 and column 0 of the relation matrix, M[n][0] (the Player's +0x2c byte, 0 when it is
+  2) and M[0][n] = 1; its loop writes row n and column n for each present i from 1 to 69, then M[n][n] = 0x12. A Player
+  left at number 0 would have every store land in row 0 and column 0. RU `allods2.exe` is masked-equal to EN
+  (R2-ENGINE-4580; amends R2-ENGINE-2073).
+- RU `a2server.exe`, once in 16 frames: when the current `[Maps]` entry E has a value and E x 60000 minus the elapsed
+  milliseconds is between 0 and one 16-frame step (unsigned) while the map is not marked ended, the index advances and
+  wraps to the first entry, 0xc3 goes to every connection and the map is marked ended; the next map is the name at the
+  new index. E is trunc(v x 60.0), so v counts hours (Medium) (R2-ENGINE-4581; amends R2-ENGINE-3052 and R2-SESSION-507).
+- Before that change, gametypes 0 (cooperative) and 3 (arena) send message 0x92 code 0xc with the seconds left to every
+  connection at each whole minute below 11 minutes and every 15 seconds in the last minute; gametypes 1 and 2 send
+  none (R2-ENGINE-4582).
+- Arena (gametype 3): when ArenaTimeLimit (minutes; below 1 means none) x 60000 is not above the arena's elapsed time,
+  with the map not ended, the server sends 0x5c, writes and clears the score table, restarts the arena time and sets
+  word +0x94 (health: Medium) to -50 on every unit of each human Player; it tests no flag of a started fight and does
+  not change the `[Maps]` index (a map load from an unread part is not excluded) (R2-ENGINE-4583).
+- At a fallen hero's return a Player that holds a unit gets that unit back; the RU server's producer reaches its
+  new-character build only from a Player with no unit. Whether the returning Player still holds its unit is Medium
+  (R2-ENGINE-4584; amends R2-ENGINE-1909).
+- A Player made or reused with purse 0 gets 1000; a loaded character file then sets the stored purse, 0 included
+  (load order: Medium). The RU server has one more, unconditional 1000 store in an unidentified arm (R2-ENGINE-4585;
+  amends R2-SESSION-131).
+- The multiplayer character list deletes no file; a "BlCh" file fails its magic test and stays unlisted. A sweep that
+  deletes "BlCh" files whose dword at 0x4c has bit 0 set and bit 2 clear exists in EN and RU; EN holds no direct
+  reference to it, and RU was not scanned at its entry (R2-ENGINE-4586; amends R2-ENGINE-1852).
+- Transport kind 4 is Winsock; the other kinds open COM objects. The Multiplayer Church acts only under kind 4, so under
+  a COM provider a use does nothing after the kind test (R2-ENGINE-4587; amends R2-ENGINE-2632 and R2-ENGINE-3083).

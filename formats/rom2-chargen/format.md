@@ -174,3 +174,32 @@ painter compares no row (R2-ENGINE-3932). The EN builders `L2.16933`, `L2.16934`
 with the listed commands; child 0xa of view `L2.08707` is disabled while its +0x68 is 0, and which screens and buttons
 the owner's names denote is Unknown (R2-ENGINE-3934). These claims amend R2-ENGINE-246, R2-ENGINE-1304,
 R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845, R2-ENGINE-1852 and R2-ENGINE-2759.
+
+## Relation row 0, server map time and arena limit, hero return, purse, roster sweep and Church transport (additions)
+
+- A registration writes, of row 0 and column 0 of the relation matrix, M[n][0] (the Player's +0x2c byte, 0 when it is
+  2) and M[0][n] = 1; its loop writes row n and column n for each present i from 1 to 69, then M[n][n] = 0x12. A Player
+  left at number 0 would have every store land in row 0 and column 0. RU `allods2.exe` is masked-equal to EN
+  (R2-ENGINE-4580; amends R2-ENGINE-2073).
+- RU `a2server.exe`, once in 16 frames: when the current `[Maps]` entry E has a value and E x 60000 minus the elapsed
+  milliseconds is between 0 and one 16-frame step (unsigned) while the map is not marked ended, the index advances and
+  wraps to the first entry, 0xc3 goes to every connection and the map is marked ended; the next map is the name at the
+  new index. E is trunc(v x 60.0), so v counts hours (Medium) (R2-ENGINE-4581; amends R2-ENGINE-3052 and R2-SESSION-507).
+- Before that change, gametypes 0 (cooperative) and 3 (arena) send message 0x92 code 0xc with the seconds left to every
+  connection at each whole minute below 11 minutes and every 15 seconds in the last minute; gametypes 1 and 2 send
+  none (R2-ENGINE-4582).
+- Arena (gametype 3): when ArenaTimeLimit (minutes; below 1 means none) x 60000 is not above the arena's elapsed time,
+  with the map not ended, the server sends 0x5c, writes and clears the score table, restarts the arena time and sets
+  word +0x94 (health: Medium) to -50 on every unit of each human Player; it tests no flag of a started fight and does
+  not change the `[Maps]` index (a map load from an unread part is not excluded) (R2-ENGINE-4583).
+- At a fallen hero's return a Player that holds a unit gets that unit back; the RU server's producer reaches its
+  new-character build only from a Player with no unit. Whether the returning Player still holds its unit is Medium
+  (R2-ENGINE-4584; amends R2-ENGINE-1909).
+- A Player made or reused with purse 0 gets 1000; a loaded character file then sets the stored purse, 0 included
+  (load order: Medium). The RU server has one more, unconditional 1000 store in an unidentified arm (R2-ENGINE-4585;
+  amends R2-SESSION-131).
+- The multiplayer character list deletes no file; a "BlCh" file fails its magic test and stays unlisted. A sweep that
+  deletes "BlCh" files whose dword at 0x4c has bit 0 set and bit 2 clear exists in EN and RU; EN holds no direct
+  reference to it, and RU was not scanned at its entry (R2-ENGINE-4586; amends R2-ENGINE-1852).
+- Transport kind 4 is Winsock; the other kinds open COM objects. The Multiplayer Church acts only under kind 4, so under
+  a COM provider a use does nothing after the kind test (R2-ENGINE-4587; amends R2-ENGINE-2632 and R2-ENGINE-3083).

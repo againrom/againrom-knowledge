@@ -295,6 +295,12 @@ on the chosen unit, which builds a transient Unit for the cast. The world phase 
 ends (Medium); whether a save written during those few steps stores it is not read. — R2-ENGINE-1008, R2-ENGINE-1560,
 R2-ENGINE-1561, R2-ENGINE-1740
 
+The caster constructor (EN `L2.05956`, RU `L2.05954`) allocates the block and writes none of its bytes; the block
+constructor only returns its object. Bytes 4 and 5, the target pair of the six-byte descriptor, are therefore written by
+neither constructor body nor the map arm as read, and a save carries what the allocation left in them unless an
+unsearched routine writes them (Medium); their values are Unknown. In the routines read the caster stores no target
+cell: its consumer reads bytes 0 to 3 and picks a unit (Medium). — R2-ENGINE-4600
+
 ## Player number
 
 A Player's number is the signed word at Player +4. Registration gives the smallest number below 32 that no listed
@@ -970,6 +976,16 @@ getters default to the current value, so a missing key leaves the value
 unchanged. InBattle and SpellBook/IsOpen are read into locals the branch does
 not read again. Then app +0x43c = -1, +0x3e4 = +0x3e8 = 0, and Speed is
 clamped to 0..8 and sets the tick length. — R2-ENGINE-1402
+
+A mission LOAD reads `GameOptions/Speed` with the current app +0x41c as the default, so a save without the key keeps the
+speed held before the load; in mode 2 that value is then clamped to 0..8 (EN; RU by the masked comparison).
+— R2-ENGINE-4602
+
+A mission LOAD with InBattle set ORs each `Fog/Data` run's state into consecutive words of the client fog grid from
+cell 0, toggling the state by 0x8000 after each run, with no compare against the grid size in this block; a bound
+elsewhere was not searched (Medium). `Fog/FirstState` defaults to 0, so the first run then leaves its cells as they
+were. Cells past the last run keep the words they held before the block, the client map build's copy (Medium).
+— R2-ENGINE-4601
 
 The pairs go to app +0x598, the Scenario record is read through a function
 pointer stored at run time (its target is Medium), and the nine 12-byte cells

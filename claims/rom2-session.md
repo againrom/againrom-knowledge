@@ -1472,6 +1472,8 @@ call sites would settle gold 1000.
 hero record in the SAV: the first Group member. R2-SESSION-146 gives the
 gold position.
 
+**Amended.** R2-ENGINE-4585: a census of the immediate form finds one store of 1000 to +0x3c per client image (EN `L2.19392`, RU `L2.19393`) and two in RU `a2server.exe` (one unconditional, `L2.19395`); the heap routine's test covers the reused "Self" Player too; a loaded character file then replaces the purse unbounded (load order: Medium).
+
 ## Cheat state persistence
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -5718,7 +5720,7 @@ meanings of +4 and +8 are R2-ENGINE-857's reading.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-348 | In the 16 original-made ROM2 saves of 2026-10-30 bank slots 752..767 are 0 except 754: 1 in four mission-10 and one mission-20 and mission-30 save each, 3 in game0010 (mission 20); towns and game9999 hold 0. | High / Medium | ✔ promoted (branch candidate) | [EXP-2125](../experiments/EXP-2125-rom2-quest-machine/RESULTS.md) |
+| R2-SESSION-348 | In the 16 original-made ROM2 saves of 2026-10-30 bank slots 752..767 are 0 except 754: 1 in four mission-10 and one mission-20 and mission-30 save each, 3 in game0010 (mission 20); towns and game9999 hold 0. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2125](../experiments/EXP-2125-rom2-quest-machine/RESULTS.md) |
 
 ### R2-SESSION-348
 
@@ -5739,6 +5741,8 @@ call sites' containing routines are unread.
 the load and in the window (frame 1 on row 2).
 
 **Evidence.** [EXP-2125](../experiments/EXP-2125-rom2-quest-machine/RESULTS.md)
+
+**Amended.** R2-SESSION-890: the three EN call sites are the mission-end arm `L2.01920` and the map frame routine's `L2.01918` and `L2.01919`, outside the LOAD route read; the LOAD callees `L2.01829` and `L2.01830` stay unread, so the grade stands.
 
 ## Necromancer weapon Spells and books in saves
 
@@ -6330,6 +6334,8 @@ arm (`L2.08737`) is unread. Unknown what the server does when a map's time ends.
 `en-cfg-repop-L2.08736.txt`, `evidence/generated/scans/ru-srv-f64-L2.08731.txt`,
 `ru-srv-maptimes-L2.08729.txt`; key sites: `evidence/nav/nav1/scans/ru-srv-strref-cfgkeys.txt`
 (navigation scan).
+
+**Amended.** R2-ENGINE-4581 answers the Unknown "what the server does when a map's time ends": the `[Maps]` index advances (back to the first entry after the last), 0xc3 goes to every connection and the map is marked ended; with E = trunc(v x 60.0) compared through E x 60000 with +0x250, in milliseconds if +0x250 is (Medium), v counts hours (Medium).
 
 ## ROM2 Outpost in a save: what is written and what a load rebuilds (EXP-2207)
 
@@ -7843,3 +7849,94 @@ field).
 **Evidence.** [EXP-2248](../experiments/EXP-2248-rom2-mp-character/EXP-2248.md) question 4; passes 1, 2, 11 and 12.
 
 **Amended.** R2-ENGINE-3730: the header bytes at `L2.16121..L2.16135` lie in the zero-fill part of `.data`, so they are 0 until a 0x76 bag message is built.
+## ROM2 LOAD of campaign state and the server's character file without worn items (EXP-2322)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-890 | ROM2 LOAD of a mission-10 or -20 save: ScenarioLoad re-adds only the saved (kind, ID) pairs and restores the bank raw; EnterLocation has no direct reference but four EN scan hits; LOAD callees unread; RU not classified | Medium | ● active | [EXP-2322](../experiments/EXP-2322-rom2-epic134-r4/EXP-2322.md) |
+| R2-SESSION-891 | ROM2 server character load without section D (worn items by name, Medium): EN L2.01818 and RU a2server L2.12154 return 0 when the reader's result, A, E or D is 0; the RU a2server reader L2.19422 leaves an absent section's out-parameter 0 | High / Medium | ● active | [EXP-2322](../experiments/EXP-2322-rom2-epic134-r4/EXP-2322.md) |
+
+### R2-SESSION-890
+
+Composition of published bodies and scans; EN addresses for the client, `scenario.dll` addresses equal in EN and RU.
+
+1. **ScenarioLoad** `D2.00103` reads the 4096-byte bank raw (R2-SESSION-031, R2-SESSION-154), clears the available
+   list and re-adds each saved record by kind and ID through `D2.00014` (kind 1) or `D2.00031` (other kinds), only
+   when a catalogue entry matches and the pointer is not yet listed (R2-SESSION-033, R2-SESSION-575); then current =
+   the node at the saved index (`D2.00265`, R2-ENGINE-750). Its only calls of the availability writers are these two,
+   with saved IDs (R2-ENGINE-420).
+2. **EnterLocation** (it stores current and clears bank slots 752..767, R2-ENGINE-750, R2-ENGINE-896) is reached from
+   the client through the cell `L2.01972`. A raw dword scan of every section of EN `allods2.exe` finds four hits
+   (EXP-2125 `evidence/measured/scans/en-globals.tsv`; R2-ENGINE-896): the binding store `L2.19423` and the calls
+   `L2.01920` in the mission-end arm 0x41d, after LeaveLocation (EXP-2053 `out/code/listings/en-arm-41d.txt`), and
+   `L2.01918`, `L2.01919` in the map view's frame routine at travel end (EXP-2053 `out/code/listings/en-map-select.txt`;
+   R2-ENGINE-432; the routine `L2.00881` named by the registry). The LOAD entry and mission entry bodies contain neither
+   (R2-SESSION-660, R2-ENGINE-1644). No direct reference to the cell exists in EN beyond these four scanned hits; a
+   call through a copied value would escape the scan, the LOAD callees are unread and the RU hits are not classified.
+
+So, as far as read (Medium), a LOAD of a save made in mission 10 or 20 offers the available records the save holds, no
+more: departure records
+are added only when a mission is left (R2-ENGINE-146: leaving 10 adds mission 20; leaving 20 adds town 2 and, when bank
+slot 772 is nonzero, mission 21). The saved choice comes back: bank slots 752..767 (slot 754 holds 1 or 3 in the
+original mission-10 and -20 saves, R2-SESSION-348) and slot 772 are the saved bytes, and current is the saved record
+when it is in the rebuilt list. EnterLocation then clears 752..767 at that mission's end, after the departure has read
+the bank.
+
+**Confidence.** High for each cited body and for the scan's four hits. Medium for the whole: the LOAD-route callees
+`L2.01829` and `L2.01830` are unread (R2-ENGINE-723, R2-ENGINE-1644), a call through a copy of the cell's value would
+escape the dword scan, the rebuilt membership depends on unread allocation paths (R2-SESSION-575), and current is the
+saved record only when the rebuilt order equals the saved one (R2-SESSION-033). RU: the four RU hits (R2-ENGINE-896) are
+not classified here (Medium).
+
+**Unknown.** Run: EN original, load game0010 (mission 20, slot 754 = 3); read bank slots 754 and 772, the available
+list and current after the load and again after the mission ends.
+
+**Amends.** R2-SESSION-348: its unread call sites are classified (mission-end arm and map frame routine); its Medium on
+the LOAD callees stands.
+
+**Builds on.** R2-ENGINE-146, R2-ENGINE-420, R2-ENGINE-432, R2-ENGINE-723, R2-ENGINE-750, R2-ENGINE-896, R2-ENGINE-1644,
+R2-SESSION-031, R2-SESSION-033, R2-SESSION-154, R2-SESSION-348, R2-SESSION-575, R2-SESSION-660.
+
+**Evidence.** [EXP-2322](../experiments/EXP-2322-rom2-epic134-r4/EXP-2322.md) Q80; EXP-2125
+`evidence/measured/scans/en-globals.tsv`; EXP-2053 `out/code/listings/en-arm-41d.txt`, `en-map-select.txt`.
+
+### R2-SESSION-891
+
+1. **RU `a2server.exe` reader `L2.19422`** (pass 01, `evidence/native/01/run-L2.19422.txt`, to `ret` at `L2.19424`):
+   it stores 0 through all seven out-parameters (`L2.19425`..`L2.19426`); reads the magic, `cmp dword ptr [ebp - 8],
+   0x4507989` / `je L2.19427`, else returns 0; loops while the position (stream slot `+0x14`) is below the length (slot
+   `+0x38`), `cmp esi, eax` / `jae L2.19428` (return 1); reads a 16-byte header and dispatches on the tag `0x40a40a40`,
+   `0x3a5a3a5a`, `0x55555555`, `0x41392521`, `0xaaaaaaaa` or `0xde0de0de`; any other tag returns 0 (`L2.19429`). The D
+   arm `L2.19430` reads the body into `L2.19431`, descrambles it (`L2.19432`), compares the checksum (`L2.19433`) with
+   the header, `cmp eax, dword ptr [ebp - 0x10]` / `jne L2.19434` (return 0), and stores `L2.19435` through the fifth
+   out-parameter (`[ebp + 0x18]`, `L2.19436`). That out-parameter is loaded once after the zeroing, in that arm. A file
+   without tag `0xde0de0de` therefore returns 1 with D = 0. EN `L2.08376` does the same (R2-SESSION-512).
+2. **Loaders.** EN `L2.01818` (EXP-2052 `out/code/listings/en-charfile-server.txt`) and RU `a2server.exe` `L2.12154`
+   (EXP-2248 `evidence/native/07-ru-srv/code-L2.12154.txt`) pass A, E, B, D, F, C and C's length in the same frame slots
+   and then test `cmp dword ptr [ebp - 0x70], 0` / `je` (reader result), `[ebp - 0x14]` / `je` (A), `[ebp - 0x20]` / `je`
+   (E) and `cmp dword ptr [ebp - 0x50], 0` / `jne L2.19437` (RU `jne L2.19438`) (D). Any zero stores 0 as the result
+   and leaves (EN `L2.19439`, `jmp L2.19440`; RU `L2.19441`, `jmp L2.19442`) before the first field read (A `+0x2c`).
+   B, C and F are not tested there; F is loaded only when present (R2-SESSION-516).
+3. **Caller.** The RU own-file loader `L2.08681` returns the loader's result (EXP-2303 `evidence/native/08/code-L2.08681.txt`,
+   `L2.08376`..`L2.19443`), as it returns 0 for a file it cannot open or one above 0xffff bytes (R2-SESSION-775). The
+   EN in-process arm 0xbe `L2.08372` (R2-ENGINE-2630) reacts to a 0: for its own file it logs the text for a character
+   made outside the server and calls `L2.01047`(0xb, 0xb, 0, Player), `L2.07019` and `L2.09655`; for an uploaded file it
+   logs the invalid-character text and calls the producer `L2.00160`(Player, 25, 25, 25, 25, 1, 1).
+
+So for a character file without section D the loader returns 0, as for a missing or corrupt file (High). Whether a
+hero is then built is Medium for the EN in-process server, which takes the paths R2-ENGINE-2630 reads, and Unknown for
+`a2server.exe`. RU `allods2.exe`'s loader equals EN (R2-ENGINE-2631, 712 of 712 masked).
+
+**Confidence.** High for the RU `a2server.exe` reader body, the EN reader (R2-SESSION-512) and the loader tests in both
+committed listings, so High that the loader returns 0. Unknown what follows a 0 in `a2server.exe`: `L2.08681` has no
+direct call and no dword reference (R2-ENGINE-2631). The EN reaction is R2-ENGINE-2630's (the producer's body and `L2.01047` are unread there). That D is
+the worn-item section is R2-SESSION-516's reading (High for framing, Medium for the name).
+
+**Unknown.** What the joining player sees on `a2server.exe`. Run: RU `a2server.exe` with a character file whose D
+section is removed and the other checksums kept; join and record whether the join is refused or a default hero is made.
+
+**Builds on.** R2-ENGINE-2630, R2-ENGINE-2631, R2-SESSION-022, R2-SESSION-512, R2-SESSION-516, R2-SESSION-775.
+
+**Evidence.** [EXP-2322](../experiments/EXP-2322-rom2-epic134-r4/EXP-2322.md) Q100; pass 01; EXP-2052
+`out/code/listings/en-charfile-server.txt`; EXP-2248 `evidence/native/07-ru-srv/code-L2.12154.txt`; EXP-2303
+`evidence/native/08/code-L2.08681.txt`.

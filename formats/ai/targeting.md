@@ -410,3 +410,8 @@ The install `R0005` (progress 1, `ord+0x15` 0, action 3, `actor+0x5c` from `ord+
 `R0810`, the seven callees AI-646 and AI-637 left unread and 13 of their callees hold no `0x154` operand; the five writers of `ord+9 = 1` that call `R0041` pass the facing gate; `L06163` (pending order 2) stores `ord+9 = 1` without it (AI-405, which is partially retracted in its opposite gate clause and corrected by AI-455) and is not read here; so a read gated cycle ends with the facing it was installed with; the install at `L06163`, the virtual call at `L04468` and 32 unread callees stay open (AI-1304, Medium; amends AI-646 and AI-637).
 
 After a pickup completes at command state 0xc, the actor acquires through `R0022` at the next group pass that reaches the actor, 1 to 16 ticks later (AI-1092, AI-1114, Medium): hostile candidates on its sight cells and the remembered cell, lowest score kept within reach, then pending 6 or 0xb; with no candidate `ord+0x0c` does not change (AI-642) (AI-1305, Medium).
+
+Second-game cross-reference: R2-ENGINE-4545 (Medium, composition)
+
+Second-game cross-reference: R2-ENGINE-4560..4573 (see the rom2 pages for levels): R2-ENGINE-4561, R2-ENGINE-4562, R2-ENGINE-4565, R2-ENGINE-4566, R2-ENGINE-4567, R2-ENGINE-4571, R2-ENGINE-4572, R2-ENGINE-4573, R2-ENGINE-4290.
+Second-game cross-reference: R2-ENGINE-4585 (Medium)

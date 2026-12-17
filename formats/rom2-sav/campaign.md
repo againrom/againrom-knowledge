@@ -747,6 +747,13 @@ and LOAD by direct call; EnterLocation sets current only. The stage switch
 writes shop records, not the list. One list method reached through a
 pointer table stays open. — R2-ENGINE-420, R2-ENGINE-421
 
+A LOAD of a save made in mission 10 or 20: ScenarioLoad re-adds only the saved records, restores the bank raw (slots
+752..767 and 772 included) and sets current by the saved index. In EN, EnterLocation, which clears 752..767, has no
+direct reference but four scanned hits: its binding, the mission-end arm and two calls at the end of map travel. So, as
+far as read, the LOAD adds no available record and the saved slots stand until that mission ends; the departure then
+adds its records from the restored bank (Medium: two LOAD-route callees are unread, a copied pointer escapes the scan,
+the RU hits are not classified). — R2-SESSION-890
+
 | Record | Producer | Condition |
 |---|---|---|
 | town 2 | Leave20 | none |
