@@ -484,6 +484,8 @@ At L2.11204, case 6 compares the full key with entry +0x14 and the arithmetic hi
 
 **Amended.** R2-ENGINE-3853 reads the third argument of event 4: (class word +0xe << 16) OR (byte +0x4b << 24) OR the player credited through the victim's +0x40 (class 0x21..0x3f).
 
+**Amended.** R2-ENGINE-4531: the lookup runs at the registered Inn's own location (+0x34 = the Inn's +0x10), so the Inn itself (distance 0, if the Inn is a member of the list `[[Session +0x7c]]`, Medium), or a later building at its cell, gives the owner; the handover repeats at every step inside the radius. R2-ENGINE-4533: a zero owner is stored and then read through four instructions after the store (`L2.19083`, read at `L2.19084`). R2-ENGINE-4534: in RU the kill tail queues event 4 for a victim with `+0x148 = 0`, which fails a state-0 escort (state 2) when the death reaches that tail (Medium); the EN kill routine is not read; the EN slot `L2.19085` is equal. The arrival check reads no unit field other than `+0x10` and `+0x14`; `L2.06756` tests no state, but the kill walker (R2-ENGINE-831, R2-ENGINE-1696, EN High; RU twin Medium) unlinks a unit of state 0x10 from `owner +0x24` and `[L2.00325] +4` and moves it to the corpse list, so after the walker has run the lookup no longer finds it; the arrival check reaches the dead unit only through the cached pointer `E +0x2c` set earlier. Whether a unit that dies inside the radius gets the handover and event 6 depends on that cache and on the order of the kill walker and the Inn step (Unknown) and the corpse object's lifetime (Medium).
+
 ### R2-ENGINE-2369
 
 RU uses the first entry matching player, giving inn and state 1. A zero reward value, including no matching entry, proceeds only for owner byte +0xa78 > 0x32. Selection requires a visitor-ID hit. It looks up the requesting unit's owner and uses that unit's pack. For an extracted ordinary item, unsigned index < u32(getter − 1) calls pack insert. Calling this boundary the last list position is Medium. The first match exits at L2.11208. The cmp/jne at L2.11209/L2.11210 selects the owner-byte gate for zero. R2-ENGINE-536 describes the per-player lists and grades the generator receiver Medium. R2-ENGINE-2342 establishes the clamp and suppression of duplicate reward lists. R2-ENGINE-943 describes two generator setups using the clamped reward. R2-ENGINE-2343 gives training. In the RU selection head, L2.02366 looks up the requesting unit's low ID in inn +0xa4; test/jne followed by the exit jump rejects a missing unit. An index below 0x100 (unsigned cmp/jae) looks up inn +0x88 by the sign-extended ID of this unit's owner and extracts the chosen element by index. The visitor lookup pointer is discarded after the nonzero test. The checked prefix has no comparison between this unit and the offer's hero. R2-ENGINE-1921 covers the call at L2.08970. R2-ENGINE-402, R2-ENGINE-1699 and R2-ENGINE-2338 cover the pack operations. EN gold, training and the masked dispatch prefix are older findings. R2-ENGINE-1912, R2-ENGINE-489, R2-ENGINE-491 and R2-ENGINE-521 cover the entry and existing selection arms.
@@ -758,6 +760,8 @@ In block 10 `L2.11115`..`L2.11112` no building lookup is made, and no item test:
 **Amended.** R2-ENGINE-2367 resolves the RU kind getter, taken arm and timed arrival. The table at L2.11191 returns kind 6. Its assignment by the block-9 constructor is Medium on the published windows. RU periodic item and timed-arrival handlers are identified (R2-ENGINE-2365, 2367). Other completion paths, observed play and matching EN/server transitions remain Unknown.
 
 **Amended.** R2-ENGINE-4520: the request tail's table has nine words (kinds 4 to 12, RU `L2.11118` and EN `L2.19007`); kinds 11 and 12 have arms that order the target's group to the receiver's cell.
+
+**Amended.** R2-ENGINE-4530: the kind-4 arm (RU `L2.11121`, EN `L2.19014`) hands a found unit to the owner of the request's unit through `L2.11203` (new Group, order 0xc, programme 3).
 
 ### R2-ENGINE-2342
 
@@ -33204,6 +33208,10 @@ by `L2.04046`; the Medium on the EN masked equality of the Group the head fills 
 from the receive loop `L2.03122` through the decoder, so an L message that reaches the receive loop holds `+4` = 1
 (Medium: transport unread).
 
+**Amended.** R2-ENGINE-4532 reads `L2.01565` (the player list `[L2.00293]` through `L2.07856`) and `L2.06756` (the list
+at this +4, dword +4 equal to the sign-extended key, no state test) in both roots; this card's Medium on those two bodies
+is replaced by those reads.
+
 ### R2-ENGINE-1199
 
 `L2.02816(unit)` (22 instructions; EN `L2.06763` masked-equal) calls `L2.01584(unit)`, stores unit +0x50 = 0x17, stores command word +0 = `L2.01521(unit +0x10)` and command +8 = 0 (command = the object at unit +0x1c4). It tests nothing and takes no argument but the unit.
@@ -59006,6 +59014,8 @@ EXP-2237 `evidence/native/02/code-L2.16307.txt`, `14/code-L2.11202.txt`; EXP-223
 
 **Amended.** R2-ENGINE-3901 reads the distance `L2.02426` (the larger byte difference of the two cells), L and the iterators of `L2.02773` (`L2.16509`, `L2.16510`): this card's Medium on the bodies of `L2.02426`, `L2.02776`, `L2.16509`, `L2.16510` is replaced by reads of those bodies; the Medium on `L2.01523` and on the bytes as cell x and y remains. R2-ENGINE-3902 tabulates the conditions of every block.
 
+**Amended.** R2-ENGINE-4531 answers this card's Unknown in part: the Building constructor `L2.02550` stores its first byte argument at +0x40, and the Inn constructor passes the type-4 kind there, so every Inn carries a nonzero +0x40; the other building kinds' arguments and the list's membership stay Medium.
+
 ### R2-ENGINE-3851
 
 RU `allods2.exe`, generator listing EXP-2068 `out/listings/ru-offer-b.txt` (`L2.16512`..`L2.16513`) and pass 01 of this
@@ -67605,7 +67615,7 @@ R2-ENGINE-4514.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-4520 | ROM2 Inn take (EN, RU): nine-word taken-quest table; kinds 11 and 12 give the target's group programme 2 to the receiver's cell (L2.08414); no order before a take in the quest bodies read (other order setters are not censused) | High / Medium | ● active | [EXP-2317](../experiments/EXP-2317-rom2-intercept-quest/EXP-2317.md) |
+| R2-ENGINE-4520 | ROM2 Inn take (EN, RU): nine-word taken-quest table; kinds 11 and 12 give the target's group programme 2 to the receiver's cell (L2.08414); no order before a take in the quest bodies read (other order setters are not censused) | High / Medium | ● active (amended) | [EXP-2317](../experiments/EXP-2317-rom2-intercept-quest/EXP-2317.md) |
 | R2-ENGINE-4521 | ROM2 EN intercept and raid quests have no clock or step limit in the bodies read; an open entry ends by a kill, by arrival, by another's kill or by the Inn page's request 0xaaaaaaaa | High / Medium | ● active | [EXP-2317](../experiments/EXP-2317-rom2-intercept-quest/EXP-2317.md) |
 | R2-ENGINE-4522 | ROM2 EN intercept or raid failure (by arrival or by the Inn page's request 0xaaaaaaaa): state 2 and per-player bit 0x40, no payment; the entry stays until its player enters that Inn, which deletes state-2 entries before offering | High / Medium | ● active | [EXP-2317](../experiments/EXP-2317-rom2-intercept-quest/EXP-2317.md) |
 | R2-ENGINE-4523 | ROM2 EN quest notices: message 0x92 codes 0x10, 0x20, 0x40, 0x80 show text rows 0x58, 0x59 with 0x5a, 0x5b, 0x5c for 5000 ms; the panel draws states 0, 1, 2 with colour tables grey, white, red and frames 0, 1, 2 | High / Medium | ● active | [EXP-2317](../experiments/EXP-2317-rom2-intercept-quest/EXP-2317.md) |
@@ -67662,6 +67672,9 @@ R2-ENGINE-1313, R2-ENGINE-1680, R2-ENGINE-3785, R2-ENGINE-3811, R2-ENGINE-3850, 
 
 **Evidence.** [EXP-2317](../experiments/EXP-2317-rom2-intercept-quest/EXP-2317.md) Q1; passes 01 to 04; EXP-2236
 `q6-pass2/listings/ru-request-tail-L2.11200.txt`.
+
+**Amended.** R2-ENGINE-4530: kind 4's arm of the same table gives the escorted unit, at the take, to the requester's
+owner in a new Group with order 0xc and programme 3 (EN, RU); "no order before a take" holds for kinds 11 and 12.
 
 ### R2-ENGINE-4521
 
@@ -67792,3 +67805,249 @@ the client's entries hold the server's state (record 0xbb copies entry bytes +4 
 R2-ENGINE-4139, R2-ENGINE-4392, R2-ENGINE-4522.
 
 **Evidence.** [EXP-2317](../experiments/EXP-2317-rom2-intercept-quest/EXP-2317.md) Q4; passes 02, 07, 08.
+## ROM2 Inn escort quest: take, arrival handover, commands, owner 0 and death (EXP-2318)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4530 | ROM2 Inn escort take (EN, RU): the kind-4 arm gives the escorted unit to the owner of the request's unit through L2.11203 (new Group, order 0xc, programme 3); no quest routine read orders the unit after the hero | High / Medium | ● active | [EXP-2318](../experiments/EXP-2318-rom2-inn-escort/EXP-2318.md) |
+| R2-ENGINE-4531 | ROM2 Inn escort arrival (EN, RU): inside radius 4 each Inn step runs L2.11202 at the Inn's own location (nearest building with byte +0x40, last of equal) and hands the unit to its +0x14; the Inn is at distance 0 if listed (Medium) | High / Medium | ● active | [EXP-2318](../experiments/EXP-2318-rom2-inn-escort/EXP-2318.md) |
+| R2-ENGINE-4532 | ROM2 unit commands (EN, RU): the 11 rel32 candidates of L2.01662 find a unit only in the list at +0x24 +4 of the player named by message word +5, the list L2.11203 moves it into; after the handover only the new owner's commands find it | Medium | ● active | [EXP-2318](../experiments/EXP-2318-rom2-inn-escort/EXP-2318.md) |
+| R2-ENGINE-4533 | ROM2 escort handover (EN, RU) to an owner +0x14 = 0 building: L2.11203 stores 0 in the unit's +0x14, reads [0 + 0x24] four instructions after the store (L2.19083, L2.19084), no test; the outcome and any such building are Unknown | High / Unknown | ● active | [EXP-2318](../experiments/EXP-2318-rom2-inn-escort/EXP-2318.md) |
+| R2-ENGINE-4534 | ROM2 escort death (RU kill tail; EN, RU handlers): event 4 with the unit's key fails a state-0 escort (state 2); the check tests no life, but the kill walker unlinks the corpse from the unit lists, so only a cached pointer still reaches it | High / Medium / Unknown | ● active | [EXP-2318](../experiments/EXP-2318-rom2-inn-escort/EXP-2318.md) |
+
+### R2-ENGINE-4530
+
+EN and RU `allods2.exe` (passes 01 and 02; `derived/pairs.tsv`: take arm 24 of 27 masked lines equal, the three others
+differ only in the frame offset `[ebp - 0xb0]` against `[ebp - 0xb8]`; owner change 98 of 98; arrival check 88 of 88).
+Addresses are RU, EN in parentheses.
+
+- **Take arm** `L2.11121` (`L2.19014`), the kind-4 word of the request tail's table (R2-ENGINE-4520). U = `L2.06756`(key
+  from `L2.07693`(entry)) on `[L2.00326]` (`L2.08940` on `[L2.00325]`). `cmp [ebp - 0x1c], 0` / `je L2.19086` (U is 0)
+  and `cmp [ebp + 8], 0` / `jne L2.19087` (no request unit) lead to `L2.11185`(entry) on the helper `L2.02774`, the
+  removal of R2-ENGINE-3853. Otherwise `L2.11203`(U, `[ebp + 8]` +0x14) on `[L2.01317]` +0x7c (`L2.07385`, `[L2.00805]`
+  +0x7c): the escorted unit's new owner is the owner of the unit that made the request.
+- **Owner change** `L2.11203` (`L2.07385`), whole body to `ret 8`: O = U +0x14; when U +0x70 is nonzero (`cmp` / `je
+  L2.19088`), `L2.19089`(U) on it; `L2.04531`(U) on O +0x24 +4; U +0x14 = P (`L2.19083`); `L2.00205`(U) on P +0x24
+  (appends to the list at P +0x24 +4, EXP-2133 listing); a new 0x50-byte object from `L2.00349`, `L2.01781` on P +0x28,
+  `L2.00361`(G, U); `L2.04542`(G) on `[L2.02609]` (`L2.06291`); word U +0x18 is ANDed with the complement of O word
+  +0x30, then of P word +0x30; `L2.00060`(U, 0, -1, 0xffb, 0, 0) on `L2.02608`; U +0x204 = 1. By R2-ENGINE-2436, 782
+  and 788 the three calls after the allocation append the Group to P +0x28 and put U in it (+0x70 = G), and `L2.04542`
+  resets the Group, stores order 0xc in each member and programme byte 3 (R2-ENGINE-1040, R2-ENGINE-1113).
+- **Later steps.** The Inn step `L2.11175` calls each entry's slot +0x2c and dispatches 6 to Inn slot +0x18 with no
+  test of the entry's state (EXP-2237 listing); kind 4's slot +0x2c `L2.16297` returns the constant 6 (EXP-2236
+  `ru-offer-ctors-L2.02783.txt`). Slot +0x18 `L2.11194` (`L2.19055`), 88 instructions to `ret 4`, writes the entry's
+  +0x2c and, through `L2.11203` inside the radius, the unit (R2-ENGINE-4531); it stores nothing else to the unit.
+- **Direct callers of `L2.11203`** (E8 and E9 rel32 at every byte of `.text`, and the dword at every offset of every
+  section): four rel32 candidates per root, the take arm `L2.19090` (`L2.19091`), the arrival check `L2.19092`
+  (`L2.19093`) and two sites that R2-ENGINE-1314 and R2-ENGINE-1745 read as the EN wrappers of script actions 19 and 22
+  (the RU sites are their twins by address range, Medium) `L2.19094`, `L2.19095` (`L2.19096`, `L2.19097`); no dword hit.
+
+So after a take the unit belongs to the taker's player in a Group of its own, with order 0xc and programme 3. Programme 3
+is in-range targeting (R2-ENGINE-507; its target branch is the planner on a target, R2-ENGINE-1991); no quest routine
+read orders the unit after the hero; programme 3 acts on its own sight (R2-ENGINE-1991; callees `L2.01530`, `L2.01531`
+unread).
+
+**Confidence.** High for the arm's tests, the call arguments, the stores and their order in `L2.11203`, and the caller
+counts in the six forms (both roots). Medium: that `[ebp + 8]` is the visiting hero (R2-ENGINE-536's receiver reading);
+the bodies of `L2.19089`, `L2.04531`, `L2.00349`, `L2.01781`, `L2.00060` (unread here; the Group steps rest on the
+grades of R2-ENGINE-2436, 782, 788, 1040); the meaning of word +0x18 and of +0x204; that no other routine moves the unit
+after the hero (Jcc rel32, register and table calls of `L2.11203`, the two script-region sites and every other writer of
+unit orders are not read; programme 3's callees are unread).
+
+**Unknown.** Whether the unit follows the hero in play. Run of the original: EN `allods2.exe` hosting a root map with
+a flag-4 Inn and a +0x198 unit of the Inn's owner, take the escort offer, walk the hero away without ordering the unit,
+and watch the unit's owner colour, selection and position.
+
+**Amends.** R2-ENGINE-2341 (the kind-4 arm does more than test the unit: it hands it to the requester's owner).
+R2-ENGINE-4520 (its "no order before a take" covers kinds 11 and 12; kind 4's arm gives the unit order 0xc at the
+take).
+
+**Builds on.** R2-ENGINE-507, R2-ENGINE-536, R2-ENGINE-537, R2-ENGINE-782, R2-ENGINE-788, R2-ENGINE-1040,
+R2-ENGINE-1113, R2-ENGINE-1124, R2-ENGINE-1314, R2-ENGINE-1745, R2-ENGINE-1991, R2-ENGINE-2365, R2-ENGINE-2368,
+R2-ENGINE-2436, R2-ENGINE-2755, R2-ENGINE-3811, R2-ENGINE-3852, R2-ENGINE-3853.
+
+**Evidence.** [EXP-2318](../experiments/EXP-2318-rom2-inn-escort/EXP-2318.md) Q1; `evidence/native/01/code-L2.11121.txt`,
+`code-L2.11203.txt`, `code-L2.11194.txt`, `refs-L2.11203.txt`; `02/code-L2.19014.txt`, `code-L2.07385.txt`, `code-L2.19055.txt`,
+`refs-L2.07385.txt`; `derived/pairs.tsv`, `counts.tsv`, `refcounts.tsv`; EXP-2237 `evidence/native/09/code-L2.11175.txt`;
+EXP-2236 `q6-pass1/listings/ru-offer-ctors-L2.02783.txt`; EXP-2133 `out/code/ru-registry-L2.00205.txt`.
+
+### R2-ENGINE-4531
+
+EN and RU `allods2.exe` (`derived/pairs.tsv`: arrival check 88 of 88, nearest-building lookup 42 of 42 masked lines
+equal). Addresses are RU, EN in parentheses.
+
+- **Arrival check** `L2.11194` (`L2.19055`) on the registered Inn object R (vtable `L2.11220`) for one entry E: when E
+  +0x2c is 0 it stores there `L2.06756`(low word of E slot +0x30) on `[[R +0x38] +0xa50] +0xa456c`, a zero result
+  included; a zero unit leaves (`cmp [ebp - 8], 0` / `jne L2.19098`, then `jmp L2.19099`). d = low byte of
+  `L2.01522`(cell of R +0x34, cell of unit +0x10); `cmp eax, [edx + 0x3c]` / `jg L2.19100`. Inside (d <= R +0x3c,
+  signed): flag = 1; E slot +0x28 = 4 (`cmp eax, 4` / `jne L2.19100`) calls B = `L2.11202`(R +0x34) on `[[L2.01317]
+  +0x7c]`; B nonzero (`cmp [ebp - 0x14], 0` / `je L2.19100`) calls `L2.11203`(unit, B +0x14) (R2-ENGINE-4530). With
+  the flag it queues event 6 with a = E slot +0x30 and b = R +4 << 16 on R +0x24 (`L2.16310`).
+- **R's fields.** The constructor `L2.11184` stores its second, third and fourth arguments at +0x34, +0x38, +0x3c; the
+  map build passes the Inn building's +0x10 (`L2.19101`), `[L2.02609]` and 4 (`L2.19102`) for each building of the Inn
+  record `L2.02585` (EXP-2236 `ru-reg-ctor-L2.11184.txt`, EXP-2135 `ru-map-build.txt`). So R +0x34 is the Inn's own
+  location object and the radius is 4.
+- **Lookup** `L2.11202` (`L2.19103`): best = 0x7fff, result 0; per element X of the list (iterators `L2.02601`,
+  `L2.02602`, `L2.02603`, unread) with byte X +0x40 nonzero (`test edx, edx` / `je L2.16506`), d = low byte of
+  `L2.02426`(argument) on X +0x10; `cmp edx, [ebp - 8]` / `jg L2.16506`: d at or below the best replaces it, so the
+  last element in list order at the smallest d wins. The unit's position does not enter.
+- **Byte +0x40.** The Building constructor `L2.02550` stores its first byte argument at +0x40 (`L2.19104`..`L2.19105`,
+  EXP-2246 listing). The Inn constructor `L2.02543` passes its own first byte argument first (`L2.19106`..`L2.19107`,
+  EXP-2249 listing, EN `L2.08548` masked equal there), and the type-4 pass passes element byte +4, the kind
+  (`L2.19108`..`L2.12370`), which is 0x43..0x45, 0x63..0x65 or 0x6f..0x71 for an Inn (R2-ENGINE-1288). An Inn therefore
+  carries a nonzero +0x40. Shops, Pointers and plain type-4 buildings also call `L2.02550` (R2-ENGINE-517, R2-ENGINE-2110;
+  the plain arm at `L2.19109`); their argument is not traced here. An Outpost's +0x40 is 0 unless its name has two or
+  more characters (R2-ENGINE-2484, Medium).
+- **The list.** `[[Session +0x7c]]` (`[L2.01317]` is the Session: the map build stores Session +0x74 through it) is
+  the collection in which R2-ENGINE-518's state-15 lookup finds Shops, Inns and Pointers. The map build registers each
+  type-4 building through `L2.02518` (appends to its receiver's list and sets +4 = +8 + 0x6000; pass 01) on `[[X
+  +0x24]]`, X the type-4 pass's receiver; that X +0x24 and Session +0x7c hold the same object is not read.
+
+When the Inn is in the list, `L2.02426` of its location against itself is 0 (the larger of the two byte differences,
+R2-ENGINE-3901), so no building is nearer than the Inn: the result is the Inn, or a later element with nonzero +0x40 at
+the Inn's cell bytes, and that building's +0x14 (a player pointer) reaches the unit. The handover runs again at every
+step while the unit stays inside the radius and the entry stays in R's map, whatever the entry's state (no state test in
+`L2.11175` or `L2.11194`), each time with a new Group, order 0xc and programme 3.
+
+**Confidence.** High for the compares, jumps, arguments and stores named (both roots for the check and the lookup; RU for
+the constructors and the map build). Medium: that the Inns are members of `[[Session +0x7c]]` (R2-ENGINE-518's class
+tests, not the insertion); the iterators' order; `L2.02426` and `L2.01522` as Chebyshev distances (R2-ENGINE-3901,
+R2-ENGINE-2365); that the map holding a kind-4 entry is the target Inn's (R2-ENGINE-3853 reads the removal from the
+object +0x18 names; the insertion is Unknown in R2-ENGINE-2365), so "the target Inn" is Medium; how often the step runs
+(R2-ENGINE-2365) and when a finished kind-4 entry leaves the map (not read).
+
+**Unknown.** Run of the original: on a copy of a root map with an Inn and a second building placed on the Inn's cell,
+bring the escort and watch which owner takes the unit; stay inside the radius and give the unit orders after the
+handover.
+
+**Amends.** R2-ENGINE-3850 (its Unknown on the carriers of byte +0x40: the Building constructor's first argument, the
+kind for an Inn). R2-ENGINE-2368 (the object whose +0x14 reaches the escorted unit, and the repetition).
+
+**Builds on.** R2-ENGINE-517, R2-ENGINE-518, R2-ENGINE-1288, R2-ENGINE-2110, R2-ENGINE-2365, R2-ENGINE-2367,
+R2-ENGINE-2368, R2-ENGINE-2484, R2-ENGINE-3850, R2-ENGINE-3852, R2-ENGINE-3853, R2-ENGINE-3901.
+
+**Evidence.** [EXP-2318](../experiments/EXP-2318-rom2-inn-escort/EXP-2318.md) Q2; `evidence/native/01/code-L2.11194.txt`,
+`code-L2.11202.txt`, `code-L2.02518.txt`, `refs-L2.11202.txt`, `gpairs-L2.01317-7c-7c.txt`; `02/code-L2.19055.txt`,
+`code-L2.19103.txt`, `code-L2.05098.txt`; `derived/pairs.tsv`; EXP-2236 `q6-pass2/listings/ru-reg-ctor-L2.11184.txt`; EXP-2135
+`out/stage01/listings/ru-map-build.txt`; EXP-2246 `evidence/native/05-ru/code-L2.02550.txt`; EXP-2249
+`evidence/native/14-ru/code-L2.02543.txt`.
+
+### R2-ENGINE-4532
+
+EN and RU `allods2.exe` (`derived/pairs.tsv`: player lookup 61 of 61, unit lookup 34 of 34 masked lines equal).
+Addresses are RU, EN in parentheses.
+
+- **Command lookup.** `L2.01662` (`L2.01661`) calls `L2.01565`(message word +5) and then `L2.06757`(that player, id)
+  (R2-ENGINE-1198). `L2.01565` (`L2.01568`) returns `L2.07856`(key) on `[L2.00293]`, the player list; a zero result
+  (`cmp [ebp - 0x10], 0` / `jne L2.19110`) builds a text and returns 0. `L2.06757` (`L2.04953`) looks the id up with
+  `L2.06756` on player +0x24, returns 0 with an error text when absent and 0 for a unit with +0x54 = 0x10
+  (R2-ENGINE-1198).
+- **Unit lookup** `L2.06756` (`L2.08940`): walks the list at this +4 (iterators `L2.06151`, `L2.00209`, `L2.00213`,
+  unread) and returns the first element whose dword +4 equals the sign-extended 16-bit key (`movsx`, `cmp [eax + 4],
+  edx` / `jne L2.19111`), else 0; it tests no owner and no state.
+- **Lists moved.** `L2.11203` removes the unit with `L2.04531` on old owner +0x24 +4 and appends it with `L2.00205` on
+  new owner +0x24, which appends to +0x24 +4 (R2-ENGINE-4530). The per-player lookup of a command therefore finds the
+  unit under the new owner and not under the old one.
+- **Census.** `L2.01662` has 11 rel32 candidates (E8) per root, all in `L2.19112`..`L2.19113` (`L2.19114`..`L2.14778`), the
+  span of the message dispatcher of R2-ENGINE-1198; `L2.06757` has one (`L2.19115`, inside `L2.01662`); `L2.01565` has
+  10 (`L2.19116` and nine in `L2.19117`..`L2.19118`). No dword hit in any section.
+
+So between the take and the arrival the taker's player's commands reach the escorted unit, and after the arrival
+handover the commands of the owner of the building returned by `L2.11202` do, when the returned building's owner is not
+the taker's player; the taker's commands then end at a text built for `L2.05835` (callee unread; whether the player sees
+it is Unknown).
+
+**Confidence.** Medium for the whole: the 11 sites serve the message types that the cards read (0x12 head, buy 0x33,
+request 0x3a, arm 4) and the others are not read; command arms that
+look a unit up elsewhere (for example `L2.06756` on `[L2.00326]`, R2-ENGINE-1198's byte +4 = 3 branch) and the client's
+own selection filter are not censused; `L2.04531` is read by its call only; the sender word +5 as the issuing player is
+R2-ENGINE-1179's. High for the bodies and the counts in the six forms.
+
+**Unknown.** Run of the original: two players on a root map; one takes the escort; the other, and then the first after
+the arrival, order the unit, and the result is watched.
+
+**Amends.** R2-ENGINE-1198 (its Medium on the unread `L2.01565` and `L2.06756`: both read, in both roots).
+
+**Builds on.** R2-ENGINE-822, R2-ENGINE-1179, R2-ENGINE-1198, R2-ENGINE-1843, R2-ENGINE-1911, R2-ENGINE-1912,
+R2-ENGINE-2042, R2-ENGINE-2310, R2-ENGINE-2314, R2-ENGINE-2977, R2-ENGINE-3100, R2-ENGINE-4530, R2-ENGINE-4531.
+
+**Evidence.** [EXP-2318](../experiments/EXP-2318-rom2-inn-escort/EXP-2318.md) Q3; `evidence/native/01/code-L2.01565.txt`,
+`code-L2.06756.txt`, `refs-L2.01662.txt`, `refs-L2.06757.txt`, `refs-L2.01565.txt`; `02/code-L2.01568.txt`, `code-L2.08940.txt`,
+`refs-L2.01661.txt`, `refs-L2.04953.txt`, `refs-L2.01568.txt`; `derived/pairs.tsv`, `refcounts.tsv`.
+
+### R2-ENGINE-4533
+
+EN and RU `allods2.exe` (owner change and arrival check masked equal, `derived/pairs.tsv`). Addresses are RU.
+
+- **No owner test.** The arrival check tests only the lookup's result B (`cmp [ebp - 0x14], 0` / `je L2.19100`) and
+  pushes B +0x14 unread (R2-ENGINE-4531).
+- **Store, then read.** In `L2.11203` the old owner's steps come first (Group detach, removal from old owner +0x24 +4),
+  then `mov [ecx + 0x14], edx` at `L2.19083` stores the argument P in the unit, and four instructions after the store
+  (`L2.19083`, read at `L2.19084`) `mov ecx, [ebp + 0xc]` / `mov ecx, [ecx + 0x24]` (`L2.19119`, `L2.19084`) read P +0x24. With P = 0 this reads address 0x24.
+  The owner field is a player pointer: the routine reads P +0x24, P +0x28 and word P +0x30.
+- **Frame.** The routine's frame registers `L2.19120` as its handler; pass 01 decodes it as `mov eax, L2.19121` /
+  `jmp L2.19122`, the shape of a compiler frame-handler thunk. `L2.19122` and the record at `L2.19121` are not read.
+- **Can B +0x14 be 0.** The type-4 pass stores the player lookup `L2.00309` of the record's owner word in building
+  +0x14 and, on a zero result, logs string `L2.05973` and keeps the building (`L2.19123` / `jne L2.19124`; R2-ENGINE-1010,
+  R2-ENGINE-1288). No installed map was searched for an owner word that names no player.
+
+A player object whose ID word is 0 is an ordinary pointer here and takes the path of R2-ENGINE-4530.
+
+**Confidence.** High for the absence of a test before the store, the store and the following read (both roots). Unknown:
+what the read of address 0x24 leads to (the handler and every outer frame are unread), and whether any root map gives an
+Inn, or a building at an Inn's cell, an owner word with no player.
+
+**Unknown.** Static read: `L2.19122`, the record at `L2.19121` and the frames above `L2.11175`; a census of type-4 owner
+words against each root map's players. Run of the original: a copy of a root map whose target Inn's owner word names no
+player, bring the escort into the radius.
+
+**Amends.** R2-ENGINE-2368 (its owner change when the lookup returns nonzero: a zero owner is stored and then read
+through).
+
+**Builds on.** R2-ENGINE-1010, R2-ENGINE-1288, R2-ENGINE-2368, R2-ENGINE-4530, R2-ENGINE-4531.
+
+**Evidence.** [EXP-2318](../experiments/EXP-2318-rom2-inn-escort/EXP-2318.md) Q4; `evidence/native/01/code-L2.11203.txt`,
+`code-L2.11194.txt`, `code-L2.19120.txt`; `02/code-L2.07385.txt`, `code-L2.19055.txt`; `derived/pairs.tsv`; EXP-2135
+`out/stage01/listings/ru-map-build.txt`.
+
+### R2-ENGINE-4534
+
+RU kill routine; EN and RU event slot and arrival check (`derived/pairs.tsv`: kind-4 event slot 75 of 75 masked lines
+equal). Addresses are RU, EN in parentheses.
+
+- **Death.** The kill routine queues event 4 with a = the victim's +4 when the victim's +0x148 is 0 (R2-ENGINE-2368,
+  R2-ENGINE-3853; RU read only).
+- **Event slot** `L2.11204` (`L2.19085`): event 4 with a equal to entry +0x14 (`cmp eax, [edx + 0x14]` / `jne
+  L2.19125`) and state not 2 (`L2.16309`, `test` / `jne L2.19125`) queues (2, quest ID, 0) on entry +0x28. Event 6 with a
+  equal to +0x14 and the arithmetic high half of b equal to +0x18 (`sar 0x10`, `cmp` / `jne L2.19126` twice) and state
+  not 1 (`L2.16308`) queues (1, quest ID, 0). Event 12 with a equal returns the quest ID.
+- **State.** The shared base `L2.11100` applies 1 or 2 only for the equal quest ID in state 0; base slot +0x18 writes
+  state 2 and +0x1c state 1 (R2-ENGINE-2365, R2-ENGINE-3786). In RU the kill tail queues event 4 for a victim with
+  `+0x148 = 0`, which fails a state-0 escort (state 2) when the death reaches that tail (Medium); the EN kill routine is
+  not read; the EN slot `L2.19085` is equal.
+- **Life and the unit lists.** The arrival check reads no unit field other than `+0x10` and `+0x14`; `L2.06756` tests no
+  state, but the kill walker (R2-ENGINE-831, R2-ENGINE-1696, EN High; RU twin Medium) unlinks a unit of state 0x10 from
+  `owner +0x24` and `[L2.00325] +4` and moves it to the corpse list, so after the walker has run the lookup no longer
+  finds it; the arrival check reaches the dead unit only through the cached pointer `E +0x2c` set earlier. Whether a unit
+  that dies inside the radius gets the handover and event 6 depends on that cache and on the order of the kill walker and
+  the Inn step (Unknown) and the corpse object's lifetime (Medium). Event 6 finishes the quest only while the state is
+  0, that is when its event 4 was not queued (victim +0x148 nonzero) or was applied after event 6.
+
+**Confidence.** High for the compares, jumps and queued values in both roots, and for the absence of a life test in the
+arrival check and the lookup. Medium: that every death of an escorted unit reaches the kill tail with +0x148 = 0 (other
+death paths are Unknown in R2-ENGINE-2368; the map unit's +0x148 at take is not read); that the cached pointer stays
+valid while the corpse exists (the release of a corpse object is not read); the EN kill routine is not read. Unknown: the
+order of the kill routine and the Inn step within one tick, so whether a unit that dies inside the radius completes or
+fails.
+
+**Unknown.** Run of the original: take the escort, kill the unit before arrival and read the quest row; then bring the
+unit into the radius and kill it there on the same step.
+
+**Amends.** R2-ENGINE-2368 (its Unknown on the death of the named escort before arrival, for the routes read).
+
+**Builds on.** R2-ENGINE-830, R2-ENGINE-831, R2-ENGINE-1696, R2-ENGINE-1767, R2-ENGINE-2365, R2-ENGINE-2368,
+R2-ENGINE-3786, R2-ENGINE-3853, R2-ENGINE-4531, R2-ENGINE-4532.
+
+**Evidence.** [EXP-2318](../experiments/EXP-2318-rom2-inn-escort/EXP-2318.md) Q5; `evidence/native/01/code-L2.11204.txt`,
+`code-L2.11194.txt`, `code-L2.06756.txt`; `02/code-L2.19085.txt`, `code-L2.19055.txt`, `code-L2.08940.txt`; `derived/pairs.tsv`;
+EXP-2103 `out/code/listings/ru-kill.txt`.
