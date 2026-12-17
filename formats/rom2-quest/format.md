@@ -1779,10 +1779,13 @@ table holds 34 names, Scroll and SuperScroll of the same 17 spells, each built t
 offered a row only when that bit of the book mask is clear, that is when the hero's book slot of the spell is empty
 (bit j read as the spell of book slot j; Medium) (R2-ENGINE-4467). The bag entries keep generated items whose row
 parameter 15 shares a bit with 2 for a mage or 1 otherwise, the bits the equip test reads as its class mask
-(R2-ENGINE-4468). Map dword 0x88, stored in Session `+0x1cc`: of the 0x1cc-displacement operands swept in EN, RU and
+(R2-ENGINE-4468). The potion entry is one item; its count word is set to 1 by the name constructor and no builder potion case or append changes it (Medium
+for the count after that: setup `L2.03905`, the container and the page are unread); its stat is the case's name and its amount is row data, unread (R2-ENGINE-4620). Map dword 0x88, stored in Session `+0x1cc`: of the 0x1cc-displacement operands swept in EN, RU and
 the RU server, the join gate, the announcement and a server sender read the Session's; no Inn routine read here has
 such an operand (Medium: no pointer-form or callee census), and no reader found changes the Inn quests or rewards
-(R2-ENGINE-4469). In EN `allods2.exe` the map constructors store 1, 0 and 60000000 at map `+0xdc`, `+0xe0`, `+0xe4`
+(R2-ENGINE-4469). The RU Inn generator holds no operand 0x1c8 or 0x1cc either (R2-ENGINE-4621); the add and lea forms of 0x1cc
+are four `add` per image, none in the EN request method, the RU generator or the RU builder, and the EN request method has 50 direct callees with unread bodies
+(R2-ENGINE-4622). In EN `allods2.exe` the map constructors store 1, 0 and 60000000 at map `+0xdc`, `+0xe0`, `+0xe4`
 (dwords 0x88, 0x8c, 0x90; the names of the last two Medium) and the clone copies them; the Inn routines' operands at
 those displacements are Inn fields; RU was not swept (R2-ENGINE-4470). The Inn request method holds no direct or slot
 `+0x58` call to the recompute in the bodies read in either root (callees and recompute callers unread, Medium); HP and

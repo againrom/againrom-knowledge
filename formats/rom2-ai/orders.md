@@ -2120,7 +2120,7 @@ parameter 15 shares a bit with 2 for a mage or 1 otherwise, the bits the equip t
 (R2-ENGINE-4468). Map dword 0x88, stored in Session `+0x1cc`: of the 0x1cc-displacement operands swept in EN, RU and
 the RU server, the join gate, the announcement and a server sender read the Session's; no Inn routine read here has
 such an operand (Medium: no pointer-form or callee census), and no reader found changes the Inn quests or rewards
-(R2-ENGINE-4469). In EN `allods2.exe` the map constructors store 1, 0 and 60000000 at map `+0xdc`, `+0xe0`, `+0xe4`
+(R2-ENGINE-4469). The RU Inn generator holds no operand 0x1c8 or 0x1cc either (R2-ENGINE-4621); the add forms of 0x1cc lie outside the EN request method, the RU generator and the RU builder and the EN request method's callee bodies are unread (R2-ENGINE-4622). The potion entry's count word is set to 1 (Medium that it stays 1); its amount is row data (R2-ENGINE-4620). In EN `allods2.exe` the map constructors store 1, 0 and 60000000 at map `+0xdc`, `+0xe0`, `+0xe4`
 (dwords 0x88, 0x8c, 0x90; the names of the last two Medium) and the clone copies them; the Inn routines' operands at
 those displacements are Inn fields; RU was not swept (R2-ENGINE-4470). The Inn request method holds no direct or slot
 `+0x58` call to the recompute in the bodies read in either root (callees and recompute callers unread, Medium); HP and

@@ -60916,6 +60916,8 @@ table `L2.17084` holds 17 Scroll and 17 SuperScroll names; `L2.17093`, `L2.18708
 22 `teachSpell` texts and the spell bits tested in the book mask `L2.02788`. R2-ENGINE-4468: row parameter 15 is
 tested with the mage bits of the equip test.
 
+**Amended.** R2-ENGINE-4620: the potion entry's count is 1 (constructor word +0x42, no later store in the potion cases), its stat is the name of the case and its amount is row data.
+
 ### R2-ENGINE-3971
 
 Composed from R2-ENGINE-3970 and R2-ENGINE-3903. The page draws entries 0x161 (`Upgrade`) and 0x162 (`magic`) in an
@@ -66197,11 +66199,11 @@ calls the seed routine `L2.18644`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-4465 | ROM2 Inn potion entry: only when hero +0x130 > 18000000 and X >= 1000000, or Player flag +0xa78 > 50; a stat below its cap (RU: the word minus its modifier byte; EN: the word) is drawn evenly; none, no potion; type 0x22/0x24 names Medium | High / Medium | ● active | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
+| R2-ENGINE-4465 | ROM2 Inn potion entry: only when hero +0x130 > 18000000 and X >= 1000000, or Player flag +0xa78 > 50; a stat below its cap (RU: the word minus its modifier byte; EN: the word) is drawn evenly; none, no potion; type 0x22/0x24 names Medium | High / Medium | ● active (amended) | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
 | R2-ENGINE-4466 | ROM2 Inn named-item table (EN L2.18709, RU L2.17084): 34 names, Scroll then SuperScroll of the same 17 spells in one order, equal in both roots; each name goes to the MagicItems name constructor | High / Medium | ● active | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
 | R2-ENGINE-4467 | ROM2 Inn spell-item rows: 22 rows of Book of a school, a teachSpell text and a spell bit; for a mage a row is skipped when that bit of the book mask (slot nonzero) is set | High / Medium | ● active | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
 | R2-ENGINE-4468 | ROM2 Inn bag entries keep generated items whose row parameter 15 AND m is nonzero, m = 2 for a mage and 1 otherwise; the equip test reads the same bits as the class mask | High / Medium | ● active | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
-| R2-ENGINE-4469 | ROM2 Session +0x1cc (map dword 0x88): of 0x1cc-displacement operands swept in EN, RU, server, the join gate, the announcement and a server sender read the Session's; no Inn routine read here has one (Medium: no pointer or callee census) | High / Medium | ● active | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
+| R2-ENGINE-4469 | ROM2 Session +0x1cc (map dword 0x88): of 0x1cc-displacement operands swept in EN, RU, server, the join gate, the announcement and a server sender read the Session's; no Inn routine read here has one (Medium: no pointer or callee census) | High / Medium | ● active (amended) | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
 | R2-ENGINE-4470 | ROM2 EN allods2.exe map words 0x88, 0x8c, 0x90 (map +0xdc, +0xe0, +0xe4): EN map constructors store 1, 0, 60000000, the clone copies them; the Inn routines' +0xdc..+0xe4 operands are Inn fields; RU not swept | High / Medium | ● active | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
 | R2-ENGINE-4471 | ROM2 Inn request method: no direct or slot +0x58 call to the recompute in the bodies read (EN, RU) (callees, recompute callers unread: Medium); HP and mana read +0x130, which the training arm leaves; it sets the level only in its last arm | High / Medium | ● active | [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) |
 
@@ -66266,6 +66268,8 @@ R2-ENGINE-3747.
 
 **Evidence.** [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) Q1; `older-claims.tsv` rows `L2.01136`,
 `L2.01137`, `L2.01037`, `L2.18729`.
+
+**Amended.** R2-ENGINE-4620: the potion row's count is 1 (constructor word +0x42), the stat is the name, the amount is row data.
 
 ### R2-ENGINE-4466
 
@@ -66407,6 +66411,8 @@ R2-ENGINE-3970, R2-ENGINE-2343, R2-ENGINE-773, R2-ENGINE-137, R2-ASSET-255, R2-A
 
 **Evidence.** [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) Q3; passes 2 to 7 and 9.
 
+**Amended.** R2-ENGINE-4621: the RU Inn generator, not read here, holds no operand 0x1c8 or 0x1cc. R2-ENGINE-4622: the add and lea forms, displacement 0x1c8 and the EN request method's callee list are added to the census.
+
 ### R2-ENGINE-4470
 
 EN `allods2.exe`, `evidence/native/01/dispframes-dc.txt` (66 instructions), `dispframes-e0.txt` (98),
@@ -66480,6 +66486,122 @@ named here.
 R2-ENGINE-3241, R2-ENGINE-298, R2-ENGINE-300, R2-ENGINE-788, R2-ENGINE-1912, R2-ENGINE-486.
 
 **Evidence.** [EXP-2313](../experiments/EXP-2313-rom2-inn-limits/EXP-2313.md) Q4; pass 8.
+
+## ROM2 Inn potion count, RU generator, add forms and request-method callees (EXP-2323)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4620 | ROM2 Inn potion entry: name constructor (EN L2.05636, RU L2.05635) stores +0x42 = 1; no builder potion case or append stores it (High); count stays 1 Medium (setup L2.03905, container, page unread); stat by case; amount row data | High / Medium | ● active | [EXP-2323](../experiments/EXP-2323-rom2-inn-skill-maps/EXP-2323.md) |
+| R2-ENGINE-4621 | ROM2 RU Inn generator L2.02768..L2.16780 (committed listings): no operand with displacement 0x1c8 or 0x1cc and no add or lea of either; it loads the Session global L2.01317 five times and reads +0x7c after each load | High / Medium | ● active | [EXP-2323](../experiments/EXP-2323-rom2-inn-skill-maps/EXP-2323.md) |
+| R2-ENGINE-4622 | ROM2 add and lea of 0x1cc: 4 add, no lea per image; none in EN request method, RU generator or RU builder (by address); EN request method L2.01850 has 50 direct callees and 7 indirect calls, bodies unread | High / Medium | ● active | [EXP-2323](../experiments/EXP-2323-rom2-inn-skill-maps/EXP-2323.md) |
+
+### R2-ENGINE-4620
+
+EN and RU `allods2.exe`. Windows `evidence/native/01/code-L2.05636.txt` (119 instructions to `ret 4` at `L2.19444`),
+`evidence/native/02/code-L2.05635.txt` (121 instructions); appends `01/code-L2.03912.txt` and `02/code-L2.05639.txt` (17
+instructions each); committed listings EXP-2292 `evidence/native/01/code-L2.17125.txt` (RU case bodies 0 to 3),
+`02/code-L2.17127.txt` (EN case bodies) and EXP-2131 `p7-ru-gencaller-L2.00058.txt`. Table `derived/constructor-count-stores.tsv`.
+
+1. **Count.** The constructor stores word `+0x42` = 1 (EN `L2.19445`, RU `L2.19446`, `mov word ptr [reg + 0x42], 1`) and
+   the row index of the first table row whose text equals the name argument at `+0xc` (EN `L2.19447`; the loop compares
+   with `L2.04056`). The constructor body reads no stat or amount field of the row. On the found-row path
+   (`jne L2.12435` at `L2.19448`) it calls `L2.03905` with argument 0xe; R2-ENGINE-709, R2-ENGINE-711 and R2-ENGINE-1513 read
+   that routine as the magic-item setup (type `+0x44` from the row, effects built from the row string, Medium). This
+   experiment did not read it for `+0x42`.
+2. **No later store in the builder's potion cases.** In RU `L2.17090`..`L2.17113` of the EXP-2131
+   listing and the case bodies `L2.17125`.. (RU), and in the EN case bodies (four calls to `L2.05636` at `L2.19449`,
+   `L2.19450`, `L2.19451`, `L2.19452`), no instruction stores to `+0x42`. Each case builds the name (R2-ENGINE-3970),
+   constructs the item and jumps to the append (RU `L2.17113`).
+3. **Append.** The append (EN `L2.03912`, RU `L2.05639`) loads the list's counter at `+8`, calls the insert (EN
+   `L2.04814`, RU `L2.19453`) with the item pointer and returns the counter; it reads no field of the entry.
+
+So a potion row is one item with count 1 as the builder leaves it. The stat is the name: case 0 to 3 Body, Mind, Spirit,
+Reaction (R2-ENGINE-3970), chosen among stats below their cap (R2-ENGINE-4465). The amount a potion gives is row data of
+the MagicItems table; R2-ENGINE-2261 states `Potion Body` `body=+1`; R2-ENGINE-711 states row strings of the form
+`health=+30` for potions (Medium). No row of the other three potions was read.
+
+**Confidence.** High for the constructor stores, the missing stores in the windows and the append. Medium that nothing
+after the builder changes `+0x42` (the container `L2.01313` and the page are unread, R2-ENGINE-3970), for the callee
+`L2.03905` and for the potion row values of the other three potions.
+
+**Unknown.** The row values of the four potions in the installed MagicItems table. Run: read the reward page of a
+finished quest for a mage hero with a potion and drink it, noting the stat.
+
+**Amends.** R2-ENGINE-3970 and R2-ENGINE-4465: their Unknown on what the potion row stores is narrowed to the count and the
+row data.
+
+**Amends.** R2-ENGINE-1831: the RU count `+0x42` = 1 is read there; this claim adds the EN count and
+the missing stores in the potion cases.
+
+**Builds on.** R2-ENGINE-3970, R2-ENGINE-4465, R2-ENGINE-2261, R2-ENGINE-2670, R2-ENGINE-2758, R2-ENGINE-3855,
+R2-ENGINE-1831, R2-ENGINE-3112, R2-ENGINE-709, R2-ENGINE-711, R2-ENGINE-1513, R2-ENGINE-710, R2-ENGINE-799.
+
+**Evidence.** [EXP-2323](../experiments/EXP-2323-rom2-inn-skill-maps/EXP-2323.md) Q1; passes 01 and 02. Hydra entry
+`rom2-en/0052.md` `L2.05636 constructItemFromName` was used as a finding aid and agrees.
+
+### R2-ENGINE-4621
+
+RU `allods2.exe`. Committed listings EXP-2068 `out/listings/ru-offer-a.txt` (`L2.02768`, 6140 bytes decoded) and
+`ru-offer-b.txt` (`L2.19454`, 2596 bytes decoded, `ret 4` at `L2.16780`); windows `evidence/native/05/gpairs-L2.01317-1c0-1d7.txt`
+(pass 05) and `02/addresses-1c8.txt`, `02/addresses-1cc.txt`, `02/dispframes-1c8.txt`.
+
+1. **No operand.** Of the two listings, which meet at `L2.19454`, no instruction has a memory operand with displacement
+   `0x1c8` or `0x1cc`, and the address sweeps of the whole RU image (add and lea of the constants) list no address between
+   `L2.02768` and `L2.16780` (`derived/offset-census.tsv`: 0 inside the generator for `0x1c8` and `0x1cc`).
+2. **Session global.** The generator loads `[L2.01317]` five times (`L2.19455`, `L2.19456`, and three in the second
+   listing); each load is followed by a `+0x7c` read (`L2.19457`, `L2.19458`, `L2.19459`, `L2.19460`,
+   `L2.19461`). The pair sweep (a following access within 12 instructions with
+   displacement `0x1c0`..`0x1d7`) gives five hits in the RU image, none in `L2.02768`..`L2.16780`.
+
+The RU generator thus holds no direct Session `+0x1cc` use, as the EN generator (R2-ENGINE-4469). The pair sweep of
+plan 02 used the EN global `L2.00805` in place of the RU one and is a null result on the Session.
+
+**Confidence.** High for the listing reads and the sweeps. Medium for the generator's callees (unread) and for accesses
+that follow a load through another register than the pair sweep tracks.
+
+**Unknown.** Whether a generator callee or a pointer form reads `+0x1cc`. Read: windows at the
+generator's callees. Run: R2-ENGINE-4469's.
+
+**Amends.** R2-ENGINE-4469: its statement "the RU Inn generator was not read" is narrowed: the two listings hold no displacement operand 0x1c8 or 0x1cc; callees and register-computed forms stay Medium.
+
+**Builds on.** R2-ENGINE-4469, R2-ENGINE-3900, R2-ENGINE-536, R2-ENGINE-1912, R2-ENGINE-3850, R2-ENGINE-3902, R2-ENGINE-4232,
+R2-ENGINE-2341, R2-ENGINE-1670.
+
+**Evidence.** [EXP-2323](../experiments/EXP-2323-rom2-inn-skill-maps/EXP-2323.md) Q3; passes 02 and 05.
+
+### R2-ENGINE-4622
+
+EN and RU `allods2.exe`, RU `a2server.exe`. Tables `derived/offset-census.tsv`, `derived/request-callees.tsv`,
+`derived/request-indirect-calls.tsv`; passes 01, 02, 03, 04, 05 (`evidence/native/*/addresses-*.txt`, `dispframes-1c8.txt`,
+`gpairs-*.txt`, `01/run-L2.01850.txt`).
+
+1. **Add and lea.** The sweep for `lea reg, [base + 0x1cc]` and `add reg, 0x1cc` finds four `add` and no `lea` in each
+   image: EN `L2.19462`, `L2.19463`, `L2.19464`, `L2.19465`; RU `L2.19466`, `L2.19467`, `L2.19468`, `L2.19469`; server
+   `L2.19470`, `L2.19471`, `L2.19472`, `L2.19473`. None lies in the EN request method, the RU generator or the RU
+   builder. For `0x1c8` the sweep finds 86 `add` and no `lea` in each image; displacement operands 11 (EN), 12 (RU), 10
+   (server); none in the EN request method, the RU generator or the RU builder (by address); the server has no named region. The one displacement hit near the Inn code, EN `L2.19474` (RU `L2.19475`),
+   lies in the unit serializer (`L2.01090`, RU `L2.01161`), where the hydra entry `rom2-en/0052.md` names `+0x1c8` an object of the unit (a finding
+   aid, Medium).
+2. **Session pairs.** The pair sweep for the Session globals (EN `L2.00805`, RU `L2.01317`, server `L2.09593`; span 12,
+   displacement `0x1c0`..`0x1d7`) lists five hits per image: four `+0x1c0` compares and divides and the map build's store of
+   `+0x1cc` (EN `L2.18756`, RU `L2.02507`, server `L2.18757`). Plans 01 and 02 swapped the EN and RU globals and give none.
+3. **Request-method callees.** The EN method `L2.01850` runs to its `ret 8` at `L2.18785` (712 instructions, `L2.01850`..`L2.18785`;
+   the bytes after it decode as table data). It has 50 distinct direct callees at 71 call sites and 7 indirect calls
+   through slots `+4`, `+0x28`, `+0x38` and `+0x3c`.
+
+**Confidence.** High for the sweep results and the callee table; the sweep keeps `lea` with a base register and `add reg, imm`; it sees no
+`add [mem], imm`, `mov reg, imm` or register-computed address. The Q3 negative holds for the operand forms swept and
+the Inn generator, builder and request method, and is Medium as a whole: the 50 callees and the indirect targets are
+unread, the sweep sees no register-computed address, and the RU request method is not windowed here.
+
+**Unknown.** Read: windows at the 50 callees, the seven indirect targets and the RU request method. Run: R2-ENGINE-4469's.
+
+**Amends.** R2-ENGINE-4469: adds the add and lea forms, displacement 0x1c8 and the EN request method's callee list to its
+census; its grade stays Medium for the Inn.
+
+**Builds on.** R2-ENGINE-4469, R2-ENGINE-4471, R2-ENGINE-1912, R2-ENGINE-2343.
+
+**Evidence.** [EXP-2323](../experiments/EXP-2323-rom2-inn-skill-maps/EXP-2323.md) Q3 and Q4; passes 01 to 05.
 
 ## ROM2 diplomacy rows, message 0x45 gates, action 27 callees and trace flags (EXP-2314)
 
