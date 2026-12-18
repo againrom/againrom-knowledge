@@ -41,6 +41,8 @@ object created by the load; the factory that picks the SpellEffect constructor
 on LOAD is not identified. Whether a standing Building creates effects after
 the load is Unknown. — SAV-1439, SAV-1011
 
+In an EN run reloaded AreaEffects ticked with a null caster after LOAD (Medium: one run). — MAGIC-730, SAV-1011
+
 Saved cell rows overlay ALM-created rows before Sacks load. Cell identity
 repair waits until Sacks and triggers exist. Actor/Building/SpellEffect keys
 are already bound before terrain construction. — SAV-CELLLOAD-108,

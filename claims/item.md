@@ -4718,7 +4718,7 @@ Listings `evidence/nav/p2/q10-base-use-R0931.txt`, `q10-unit-give-R0976.txt`, `q
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-246 | The client builds pickup order `0x21` only from a map click under the `pickup` cursor, with the hovered cell and, as `cmd+0x0e`, the low word of the selected unit's pack scroll base `+0xdc`. | High / Medium | ✔ promoted (branch candidate) | [EXP-0632](../experiments/EXP-0632-sack-pickup/) |
+| ITEM-246 | The client builds pickup order `0x21` only from a map click under the `pickup` cursor, with the hovered cell and, as `cmd+0x0e`, the low word of the selected unit's pack scroll base `+0xdc`. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0632](../experiments/EXP-0632-sack-pickup/) |
 | ITEM-247 | Six of the seven calls of the session `0x22` builder push the held item's origin code as source; the seventh sits in a wrapper with no caller in these scans. The code is -1, 1, 2, 4 or shelf + 5 on the paths read, never 3. | High / Medium | ● active (branch candidate) | [EXP-0632](../experiments/EXP-0632-sack-pickup/) |
 | ITEM-248 | A pickup by order `0x21` sets the hero's insertion index to `cmd+0x0e` and leaves it set; each unit merges into the first equal stackable stack, else goes before the element at that index, else to the tail; no body on the path refuses. | High / Medium | ✔ promoted (branch candidate) | [EXP-0632](../experiments/EXP-0632-sack-pickup/) |
 | ITEM-249 | One pickup moves every item of the sack, one unit at a time from its head; a stack arrives whole, non-merging items end in reverse sack order when the index is below the count at the start, and the sack is destroyed. | High / Medium | ✔ promoted (branch candidate) | [EXP-0632](../experiments/EXP-0632-sack-pickup/) |
@@ -4777,6 +4777,9 @@ indirect calls whose target can be `R2088` or `R0238`). The walk order
 of `view+0x9b8` when several objects are selected. Settle with an original
 run: select two heroes with different pack scrolls, pick up a sack and read
 which scroll base the item used.
+
+**Amended.** By `ITEM-342`: in an EN run with two Humans selected a click on a Sack read opcode 22 in the static record
+with `+0x12` 770 and no pickup or insert row, not `0x21`; the one-scroll states fit the inference above.
 
 ### ITEM-247
 
@@ -5613,3 +5616,58 @@ empty, and compare the pack before and after.
 
 **Amends.** `ITEM-259`: its Unknown on the unread exit `L08617` is answered (the exit calls nothing). **Extends.**
 `ITEM-259`, `ITEM-250`, `AI-617`.
+## Original Sack drop, death Sack and pickup index runs (EXP-0710)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-341 | EN run: a pack item dragged onto the map made a Sack with a new container at index 10000; a poked monster's death made a Sack at its cell with container index 0. | High / Medium | ● active | [EXP-0710](../experiments/EXP-0710-rom1-runs-stories/) |
+| ITEM-342 | EN run: order `0x21` carried word `+0x0e` 0 with the pack strip unscrolled and 1 after one scroll right; the pack index `+0x1c` took that word and the picked item went to position 0, then 1. | High / Medium | ● active | [EXP-0710](../experiments/EXP-0710-rom1-runs-stories/) |
+
+### ITEM-341
+
+Setup as `SAV-1695` (launch 1) and the save C of that launch loaded from the main menu (launch 2); means 3, drags
+from the pack strip to the map. Tables `evidence/derived/l1/sacks.tsv`, `l2/pickup.tsv`, `l1/saves.tsv`.
+
+- Drag. Launch 1: the run-4 Human's staff dragged onto the map; the Sack registered (`R0942`, `R0938`) at cell
+  (41, 33) (`sacks.tsv`). Its container (`sack+0x40`) was new: the insert at
+  `R0930` passed index 10000 with count 0, and a read gave count 1, index 10000, load 8; the Sack words `+0x3c`
+  and `+0x44` were 0. Launch 2: three drags by the run-1 Human each made a new container at index 10000 and a Sack.
+- Death. Run 83 (health poked to -1) made a Sack at its cell (18, 11) after the poke. The insert passed index 0
+  with count 0 into a container that a read then gave as count 1, index 0, load 3; the Sack word `+0x44` was 16 (its
+  meaning was not read). Run 79 (poked to 0) made no Sack (the drop probe and the Sack counts of the saves of this run).
+- Files. The saves list 16 Sacks before, 17 after the death and 18 after the drag; the LOAD and resave of each kept
+  the count.
+- Cell (Medium; read from the run log, no committed table). The Sack stood at the dragging Human's own cell, not at
+  the cell under the pointer (about seven cells away in launch 1), and in launch 2 at the run-1 Human's cell.
+
+**Confidence.** High for the values of this run. Medium as a rule: one run on EN; which object the death container
+was before the death (the dead unit's own pack or another) was not read.
+
+**Unknown.** The death Sack of a unit with several items and gold, and the order of its items; the meaning of `+0x44`;
+per-field Sack equality across LOAD and resave (only the counts are in the committed tables). Settle with an original
+run that kills an armed Human enemy and decodes the save and its resave field by field.
+
+**Amends.** None. **Consistent with.** `ITEM-DROP-008`, `ITEM-315`. **Extends.** `ITEM-295`, `SAV-671`.
+
+### ITEM-342
+
+Setup: launch 2, save C of launch 1 (`SAV-1695`) loaded from the main menu; means 3: the run-1 Human (Danath) drags an
+item from its strip onto the map, steps off and clicks the Sack. Table `evidence/derived/l2/pickup.tsv` (reads of the
+order record `L00621` after each click, probes `R0448` and `R0930`, container and node reads).
+
+- Before (run trace, not in the committed tables): Danath's pack count 22, index `+0x1c` 2, load 422.
+- Strip unscrolled. A helm dropped and picked up (its strip slot, 5, is from the run log, not the tables): the record
+  read opcode 33 (`0x21`), cell (37, 34), word `+0x0e` 0; the pickup `R0448` ran on Danath; `R0930` got index 0
+  with count 21; after it the pack read count 22, index 0, load 422, and the head node held the helm.
+- Strip scrolled right once. A staff dropped and picked up: word `+0x0e` 1, insert index 1, pack index 1; the head node
+  held the helm and the next node the staff.
+- Two selected. The run-3 Human selected, Danath added with Shift+click: a click on a Sack read opcode 22 in the static
+  record with `+0x12` 770 and no pickup or insert row; the opcode is the move order of `AI-1286`.
+
+**Confidence.** High for the values of this run. Medium as a rule: one run on EN, one unit, one scroll step.
+
+**Unknown.** A pickup by a unit whose pack the strip does not show (the multi-select gesture gave a move order), an
+actor with no present container, and more than one scroll step. Settle with an original run that scrolls by several
+steps and selects through the unit bar.
+
+**Amends.** `ITEM-246`: with two Humans selected the click on a Sack read opcode 22, not `0x21`, in this run. **Extends.** `ITEM-248`, `ITEM-271`.

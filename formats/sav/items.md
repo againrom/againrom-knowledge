@@ -43,6 +43,8 @@ A pack-to-pack move by command `0x22` uses the same insert after removing the it
 the client's index in `ITEM-271`).
 — ITEM-246, ITEM-248, ITEM-249, MENU-108
 
+In an EN run the pickup word was 0 with the strip unscrolled and 1 after one scroll right; the pack index took it and the item went to position 0, then 1 (Medium: one run). A dragged item made a new Sack container at index 10000; a monster death made one at index 0. — ITEM-342, ITEM-246, ITEM-341
+
 ## Item count
 
 The Item tail's second u16 is the stack count `item+0x42` (constructor

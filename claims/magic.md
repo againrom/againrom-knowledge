@@ -7508,3 +7508,33 @@ Probes: `R1046` (registers and stack words 1 and 2), `R1065` (the PointEffect ti
 A monster target, whose death does not end the mission, would settle it.
 
 **Amends.** None. **Extends.** `MAGIC-TARGETID-182`.
+## Original AreaEffect caster after LOAD run (EXP-0710)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-730 | EN run: an AreaEffect ticked with caster `+0x3c` set; two reloaded AreaEffects ticked 186 times after LOAD with `+0x3c` null; no caster experience; the targets were the caster's own party, so no credit was due before SAVE either. | High / Medium | ● active | [EXP-0710](../experiments/EXP-0710-rom1-runs-stories/) |
+
+### MAGIC-730
+
+Setup: launch 2, save C of launch 1 (`SAV-1695`) loaded from the main menu; means 3: the run-4 Human (Fergard) casts
+Poison Cloud (spell id 8 in its book; the icon picked from the bar) by clicks, once at the run-1 Human and once, by a
+click meant to select it, at its own cell; SAVE while the clouds ran; in-game LOAD of that save. Tables
+`evidence/derived/l2/effect.tsv` (probes on the AreaEffect constructor `R0652` and the per-tick entry `R0629`
+with `+0x3c`, `+0x40`, `+0x41`, `+0x4c`) and `l2/xp.tsv` (health and experience total `+0x130` per trace segment).
+
+- Before SAVE. The AreaEffect probed read caster `+0x3c` = the run-4 Human on all 40 ticks, `+0x40` 0, `+0x41` 1,
+  `+0x4c` 400 at the first read and 362 at the last. The 40 ticks belong to one effect; the other two casts have a constructor hit and no tick rows.
+- After LOAD. Two AreaEffects ticked: 61 and 125 hits, `+0x4c` 60 and 124 falling to 0; `+0x3c` was null on all 186,
+  `+0x40` 0, `+0x41` 1. The run-1 Human's health kept falling (lowest 156).
+- Experience. The run-4 Human's `+0x130` read 43998862 on every traced sub-tick before SAVE and after LOAD, while
+  the run-1 Human lost health to the clouds in both.
+
+**Confidence.** High for the values of this run. Medium as a rule: one run on EN. The targets were the caster's own
+party, which gave no experience even before the SAVE, so the run does not discriminate experience credit after LOAD.
+The Effect a cloud attaches to its victim was not read.
+
+**Unknown.** Credit for damage to an enemy by an effect that survives LOAD; a PointEffect in flight at SAVE. Settle
+with an original run that poisons an enemy, saves, loads and reads the caster's experience per tick.
+
+**Amends.** None. **Confirms.** `SAV-1055` at run time for AreaEffect (null `+0x3c` after LOAD). **Consistent with.**
+`SAV-1011`, `SAV-1054`, `SAV-1459`, `MAGIC-188`.

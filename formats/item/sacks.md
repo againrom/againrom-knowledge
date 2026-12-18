@@ -69,6 +69,8 @@ test at execution.
 
 A pickup order given to several selected heroes sends one: the dispatcher's member variable after the last id (the last id's resolution; 0 when it does not resolve) walks to the sack (which selected hero is last: Medium, the client walk order is Unknown, `ITEM-246`); the others receive no order, and no distance is tested (`AI-1223`).
 
+In an EN run the pickup word was 0 with the strip unscrolled and 1 after one scroll right, and the picked item went to that pack position; a click on a Sack with two Humans selected read opcode 22 in the static record and no pickup or insert row, not a pickup order (Medium: one run). A dragged item made a Sack with a new container at index 10000. — ITEM-342, ITEM-246, ITEM-341
+
 The measured gold command `0x23` requires a resolved Player, its first actor
 and positive amount not above that Player's purse. It debits Player `+38`
 before calling the Sack merge/create wrapper with a null container. The local

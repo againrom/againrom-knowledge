@@ -10588,6 +10588,9 @@ still in flight; no in-flight-population census was run. Whether any post-load
 restorer sets, rather than clears, `+0x3c` on a reloaded object outside the
 sites named here; no full writer census was run, so this is not ruled out.
 
+**Confirmed.** By `MAGIC-730`: in an EN run two reloaded AreaEffects read `+0x3c` null on all 186 ticks read after LOAD;
+no PointEffect was read.
+
 ## Save label region: producer identity and a corpus witness
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -19931,3 +19934,37 @@ cast is not read: the per-kind arms of `R0003` and the Effect `vt+0x3c` paths ot
 `+0x42`, `+0x44` and the caster's experience over ten ticks.
 
 **Amends.** None. **Extends.** `ITEM-EFFSAVE-077`, `MAGIC-CONSUME-144`, `MAGIC-454`.
+## Original corpse SAVE, LOAD and resave run (EXP-0710)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1695 | EN run: a poked monster corpse's stage `+0x13c`, health `+0x94` and run id went into SAVE and came back at LOAD; the decay went on from the stored health and the resave held the advanced health and stage; the timer read 0 in every file. | High / Medium | ● active | [EXP-0710](../experiments/EXP-0710-rom1-runs-stories/) |
+
+### SAV-1695
+
+Setup: means 1, the owner save `game0069.sav` (map `141.alm`, written by the EN original) loaded from the main menu;
+means 4, two health pokes and nothing else: run id 83 (`Goblin_Sling.2`) 48 to -1, run id 79 (`Goblin_Sling.3`) 77 to
+0. SAVE A, B and C by the in-game Save Game at full ticks 4442, 4632 and 4756; in-game LOAD of each; a second SAVE
+(A2, B2, C2) after each LOAD. Tables `evidence/derived/l1/saves.tsv` (the six files decoded by `tools/savfull -fields`)
+and `corpse.tsv` (the sub-tick trace of `R0193` with the corpses tracked).
+
+- Stored. Run 83: B health -34, stage 3, timer 0; C health -96, stage 4, timer 0. Run 79: health 0, stage 1, timer 0
+  in A, B and C. Cell, run id and item count are the same in every file.
+- After LOAD. The first traced tick came 14 full ticks after the LOAD (the harness held the process for a dump): run
+  83 read -41, stage 4 (LOAD of B) and -103, stage 4 (LOAD of C), the stored health minus one per two full ticks over
+  those 14 ticks, with run id 83 and cell (18, 11). Run 79 read health 0, stage 1, timer 0 (LOADs of B and C).
+- Resave. B2 holds run 83 at -60, stage 4; C2 at -126, stage 4: the loaded corpse decayed on and the next SAVE wrote
+  the advanced tuple. A2 holds run 79 unchanged.
+- Lists. After LOAD run 83 was the tail element of the dead list `[[L00285]+0x14]+0x0c`, not on the tick list; run
+  79 stayed on the tick list. The save files list 24 dead actors before run 83 died and 25 after.
+
+**Confidence.** High for the values of this run: each is a memory read of the original or a decoded field of a file
+the original wrote. Medium as a rule: one run on EN, two corpses, both killed by a health poke rather than a blow; no
+corpse reached stage 5 (-600 needs about 1200 full ticks). The client stage `+0x15a` was not read. Nothing is said of
+RU. The timer was 0 in every saved file and after the first 11 sub-ticks, so a restore is not told from a reset.
+
+**Unknown.** A corpse killed by a blow, a party corpse (a party Human death ended the mission in this map), stage 5 and
+the runtime id release across LOAD. Settle with an original run that kills a monster by a blow, saves past -600 and
+loads.
+
+**Amends.** None. **Extends.** `SAV-DEADLOAD-126`. **Consistent with.** `HERO-207`, `AI-1260`.

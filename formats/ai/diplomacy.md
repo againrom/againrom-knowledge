@@ -234,3 +234,5 @@ Cross-machine note: the kind-9 step cell of a slot-drawn Acid Stream or Teleport
 Cross-machine note: of the 8 Spellbook constructor sites, 3 allocate only when `+0x140` is 0, 3 allocate on another test (the dword `R0476` returns for slot `0x30`, a positive word `+0x9c`, a nonzero archive byte) and 2 on none (HERO-277, High / Medium; `L21950` is `AI-843`'s, not re-read here). — HERO-277
 
 In one EN run the client caster kept `+0x6c` and `+0x85` from the 0x86 message to the end of action 8 in 2 Fire Ball and 6 Heal casts and for 204 logged frames of Lightning (probe limit reached); a turn before the message in one Fire Ball cast changed both (`UNIT-251`, High / Medium, amending `UNIT-245`).
+
+In an EN run a pickup order word was 0 with the pack strip unscrolled and 1 after one scroll right (Medium: one run). — ITEM-342

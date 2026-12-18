@@ -502,6 +502,8 @@ signed health `+94` and stage `+13c` remain separately restored fields.
 — SAV-DEATH-051 (tag-scan counts superseded by SAV-DEADLOAD-124; removal from
 the owner graph stands), SAV-DEADLOAD-124, SAV-DEADLOAD-125, SAV-DEADLOAD-126
 
+In an EN run a monster corpse saved at stage 3 or 4 came back at LOAD with its stored health, stage, timer and run id, decayed on by one health per two full ticks, and the next SAVE wrote the advanced tuple (Medium: one run, deaths by a health poke). — SAV-1695
+
 Stage-5 health is not restricted to -10001: the decay consumer retains every
 signed value below -10000. Producers of the other observed residues remain
 Unknown. Death moves/adopts or drains the old inventory into a Sack and gives

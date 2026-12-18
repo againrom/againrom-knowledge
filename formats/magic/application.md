@@ -40,6 +40,8 @@ including the one `Serialize`'s LOAD performs, and is not part of any
 null caster immediately after LOAD, independent of whether its own target
 lookup hits or misses. — SAV-1011
 
+In an EN run two AreaEffects reloaded while running read a null caster `+0x3c` on every tick after LOAD and kept damaging their target (Medium: one run). — MAGIC-730, SAV-1011
+
 The archive's own create/factory dispatch for that LOAD-path construction is
 now traced rather than assumed: `CArchive::ReadObject` resolves the class
 descriptor and calls through its own+0xC field, which, for all four lineage

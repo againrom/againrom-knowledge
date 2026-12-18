@@ -104,6 +104,8 @@ as the guard setter: the unsigned mean of fine positions, of which the order tak
 
 A pickup order leaves the same new Group of order byte 0; only the dispatcher's member variable after the last id (the last id's resolution; 0 when it does not resolve) gets command state 2 (which selected hero is last: Medium, the client walk order is Unknown, `ITEM-246`). — AI-1223
 
+In an EN run a click on a Sack with two Humans selected read opcode 22 in the static record and no pickup or insert row, not a pickup order (Medium: one run). — ITEM-342, ITEM-246
+
 The script Guard command calls the same setter with the low byte of its node's Par1. A
 nonzero argument replaces MinimalGuardRange as the floor, so that radius is
 max(`+0x2c`, Par1) with no minimum of 8; the other five direct callers pass 0. The one
@@ -414,3 +416,5 @@ Cross-machine note: the kind-9 step cell of a slot-drawn Acid Stream or Teleport
 In one EN run the client caster kept `+0x6c` and `+0x85` from the 0x86 message to the end of action 8 in 2 Fire Ball and 6 Heal casts and for 204 logged frames of Lightning (probe limit reached); a turn before the message in one Fire Ball cast changed both (`UNIT-251`, High / Medium, amending `UNIT-245`).
 
 In one EN chase run the pursuit pass `R0043` hit with return address `L13304` after a `R0042` hit, and `L00282` hit on 7 sub-ticks 16 apart, after the pursuit hits on the 5 that had them (`AI-1340`, Medium).
+
+In EN runs of the original: a corpse's stored stage, health and run id came back at LOAD and its decay resumed from them (one health per fourth full tick to -10, one per second from -11); a pack drag made a Sack with a new container at index 10000; a pickup order word was 0 or 1 by pack scroll; reloaded AreaEffects ticked with a null caster (Medium: one run each). — SAV-1695, HERO-283, HERO-DECAY-069, ITEM-341, MAGIC-730

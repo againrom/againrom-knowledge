@@ -92,7 +92,7 @@ area is `R0824`'s `+0.5` before its truncate.
 | HERO-FINISH-066 | A corpse can still be struck, and −10 is where the image stops treating a body as a thing being fought — three sites say so, and the death arm's guard is the third. | High / Unknown | ● active | [EXP-0121](../experiments/EXP-0121-death-row/) |
 | HERO-DYETICK-067 | `dyingTime` counts sub-ticks, not full ticks — the routine that decrements it is `vt+0x18` on three sibling vtables, and `vt+0x18` is what the server dispatches once per sub-tick. | High | ● active | [EXP-0121](../experiments/EXP-0121-death-row/) |
 | HERO-REVIVE-068 | A body that has not been torn down is still a live actor with non-positive health, and the heal path is written to expect exactly that. | High | ● active | [EXP-0121](../experiments/EXP-0121-death-row/) |
-| HERO-DECAY-069 | A corpse that has not been torn down is still on the live list, and the regeneration tick is what decays it: `vt+0x14` removes one health point every fourth full tick while health is strictly negative. | High | ● active | [EXP-0122](../experiments/EXP-0122-corpse-clock/) |
+| HERO-DECAY-069 | A corpse that has not been torn down is still on the live list, and the regeneration tick is what decays it: `vt+0x14` removes one health point every fourth full tick while health is strictly negative. | High | ● active (amended) | [EXP-0122](../experiments/EXP-0122-corpse-clock/) |
 | HERO-ZERO-070 | Health exactly 0 is a fixed point of the entire tick: a ground unit reduced to it is a corpse that never decays, is never torn down and never returns its runtime id. | High | ● active | [EXP-0122](../experiments/EXP-0122-corpse-clock/) |
 | HERO-HP-071 | `HERO-HP-005`'s gate clause is a misreading, and the `Data.bin HealthMax` column does not survive creation at all on the `Humans` arm — it is neither the value nor a gate. | High | ● active | [EXP-0133](../experiments/EXP-0133-person-health/) |
 | HERO-HP-072 | What a map-placed person's health maximum actually is, and that the derivation runs at creation — twice. | High / Medium | ● active | [EXP-0133](../experiments/EXP-0133-person-health/) |
@@ -611,6 +611,8 @@ entry reader `L19202` (`L19203..L19204`).
 **A corpse that has not been torn down is still on the live list, and the regeneration tick is what decays it: `vt+0x14` removes one health point every fourth full tick while health is strictly negative.** `R0654`'s entry test `L04414` loads the signed 16-bit health, `L04415` tests it and `L04052` jumps to `L04389` when it is not positive sends every **non-positive** health to an arm at `L04389`, whose own first branch (`L04416` test, `L04053` greater-or-equal jump to `L04417`) acts only on `health < 0`. The arm then filters on `[L00285]+0x00` — the **full**-tick counter (`SESS-CLOCK-005`), not the `+0x04` sub-tick counter the dwell is measured in — with the mask 0x3 at `L04418` and a non-zero exit at `L04419`, and does the subtraction of 1 at `L04042` and the 16-bit store to `+0x94` at `L04420`, notifying at `L03113`. It reaches the actor through the **live** list: phase 12 of the full tick (`L04421` mask 0xf, `L04422` compare with 0xc) calls `R0860(M)` at `L04423`, and that routine is **two loops over two different lists** — the first walks `M+4`, which `R0427` removes an actor from only after the teardown sets `actor+0x54 = 0x10`, calling `vt+0x14` at `L04403`; the second walks the dead list and calls the decay machine at `L04405`. They cannot overlap, because `R0654` returns at `L04424` whenever `actor+0x54 == 0x10`. So a ground unit felled to `−h` for `1 <= h <= 9` is carried to −10 in `(10 − h) × 4` full ticks — at most **36 full ticks ≈ 36 s** at the shipped default speed — at which point `HERO-DWELL-065`'s standing guard fires, and the dead-list ladder continues at one point per **two** full ticks. Two clocks and two rates on one field, and the corpse stage byte does not move in the first of them. Amends `HERO-DWELL-065`; promotes `HERO-REGEN-021`'s dying-arm parenthesis to the mechanism it is
 
 **Confidence.** High (the arm is read whole at instruction level, both its branch displacements are `rel8` onto the same epilogue at `L04417` so the skipped blocks are fixed by the encoding (`docs/INSTRUMENT.md` rule 6), and phase 12's two loops are read with the list each is handed; 148/148 cited bytes re-read from the raw file on both roots)
+
+**Amended.** By `HERO-283`: in an EN run the one point per fourth full tick held from the poke to -10 and not below; from -11 the run read one per two full ticks.
 
 ### HERO-ZERO-070
 
@@ -2756,3 +2758,30 @@ the EN `rom.exe`; the RU `rom.exe` has the same SHA-256 (`d1-counts.tsv`), which
 dump `+0x140` before and after each, and after a save and load.
 
 **Amends.** None. **Extends.** `HERO-274` (the condition before each of its 8 sites), `AI-843`.
+## Original corpse decay cadence run (EXP-0710)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-283 | EN run: a monster poked to -1 health took stage 1, ran its timer 11 to 0 one per sub-tick, lost 1 health per 4 full ticks to -10, then 1 per 2; stage 2, 3, 4 came at -11, -21, -41; one poked to 0 stayed at stage 1. | High / Medium | ● active | [EXP-0710](../experiments/EXP-0710-rom1-runs-stories/) |
+
+### HERO-283
+
+Setup and tables as `SAV-1695` (`evidence/derived/l1/corpse.tsv`, `cadence.tsv`): the trace of `R0193` (every
+sub-tick) read the tracked corpse block; 16 sub-ticks make a full tick.
+
+- Run 83, poked to -1 at full tick 4551. The next sub-tick set stage `+0x13c` 1 and timer `+0x6c` 11; the timer fell
+  by 1 on each following sub-tick to 0 (full tick 4552). From the first decrement to -10, 8 gaps of 4 full ticks,
+  then -11 in the same full tick as -10 with stage 2, and from there one step per 2 full ticks (102 steps before the
+  first SAVE/LOAD, 25 and 21 after the two LOADs). Stage 3 at -21 (full tick 4604), stage 4 at -41 (4644).
+- Run 79, poked to 0, first traced at full tick 4413 with stage 1 and timer 11; the timer ran to 0 as above; health
+  stayed 0 and stage 1 for 376 full ticks, and for 51 and 44 traced full ticks after the LOADs of C and B; it stayed
+  on the tick list.
+
+**Confidence.** High for the values of this run. Medium as a rule: one run on EN, two monsters of one type, deaths by
+a health poke; the 4-to-2 change is read as the move to the dead list from the list membership after LOAD
+(`SAV-1695`), not from a breakpoint on the move.
+
+**Unknown.** The cadence for a blow that leaves health far below zero, for a Human, and the routine that moves the corpse
+at -10. Settle with a breakpoint on the dead-list insert during an original run.
+
+**Amends.** `HERO-DECAY-069`: its one point per fourth full tick holds from the poke to -10 in this run and not below; from -11 the run reads one per two. **Extends.** `SAV-1695`. **Consistent with.** `HERO-207`, `HERO-ZERO-070`, `AI-1260`.
