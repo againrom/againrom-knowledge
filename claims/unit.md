@@ -1314,7 +1314,7 @@ maximum mana.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-245 | Arm 0x86 (`L03098..L07982`) and action-8 arm `L02712` of `R0548` store no `+0x6c`, and the virtual slots they call are unread; four other driver arms set it. A client caster in a cast keeps its prior `+0x6c` in the code read. | Medium | ● active | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
+| UNIT-245 | Arm 0x86 (`L03098..L07982`) and action-8 arm `L02712` of `R0548` store no `+0x6c`, and the virtual slots they call are unread; four other driver arms set it. A client caster in a cast keeps its prior `+0x6c` in the code read. | Medium | ● active (amended) | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
 | UNIT-246 | The `+0x20` store `L03226` in arm 0x86 writes the new 0x14c-byte record built by `R0609` (message byte `+0xc`), not the caster; HERO-188 already lists it among the projectile-record stores; the caster value at ShootDelay is Unknown. | High / Unknown | ● active | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
 
 ### UNIT-245
@@ -1342,6 +1342,8 @@ not read. Read in the EN `rom.exe`; the RU `rom.exe` has the same SHA-256 (`d1-c
 `+0x6c` and `+0x85` on each frame from the `0x86` message to the end of action 8.
 
 **Amends.** None. **Extends.** `MAGIC-693`, `MAGIC-262`, `MAGIC-261`.
+
+**Amended.** By `UNIT-251`: in one EN run the client caster kept `+0x6c` and `+0x85` from the 0x86 arm hit to the end of action 8 in 2 Fire Ball and 6 Heal casts and for 204 logged frames of Lightning (probe limit reached); a turn before the hit in one Fire Ball cast changed both.
 
 ### UNIT-246
 
@@ -1407,3 +1409,33 @@ whether a garrisoned unit stays registered. Read in the EN `rom.exe`; the RU `ro
 under fog, a unit inside a structure and a flying unit, with each one's `+0x78`, `+0x15a` and `+0x18c`.
 
 **Amends.** None. **Extends.** `TERR-225` (the cell walk and the `+0x94` test), `ANIM-CATEGORY-084`, `AI-773`.
+## Client caster `+0x6c` and `+0x85` through a cast in a run of the original (EXP-0709)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-251 | EN run: client caster `+0x6c`, `+0x85` constant from the 0x86 hit to the end of action 8 in 2 Fire Ball and 6 Heal casts; Lightning for 204 logged frames; a turn before the hit changed both once. | High / Medium | ● active | [EXP-0709](../experiments/EXP-0709-rom1-runs-magic/) |
+
+### UNIT-251
+
+Run: EXP-0709 launch 4 (setup as `MAGIC-726`: owner save `game0069.sav` copied as `game7094.sav`, main-menu LOAD,
+casts by click). Derived table `evidence/derived/l4/client.tsv` (generator `evidence/scripts/l4.py`). Probes: arm 0x86
+`L03098` (a hit marks the message), action-8 arm `L02712` (`esi`, `+0x6c`, `+0x85`, `+0x94`, `+0xa4`), and for the
+second Fire Ball the driver entry `R0548` filtered on `ecx` equal to the caster's client object (one object, C1,
+was the only one seen at `L02712`).
+
+- Fire Ball 1, cell (47, 33) from (41, 33), the same direction as the caster's previous facing: `+0x6c` 20 and `+0x85`
+  4 on all 12 action-8 frames (`+0x94` 0 to 11, `+0xa4` 12).
+- Fire Ball 2, cell (41, 26): at the driver, `+0x6c` 20 and `+0x85` 4 before the click; then `+0x85` 0 and `+0x6c` 19,
+  18, 17, 16 on four frames with `+0x94` 1 to 4; then the 0x86 hit, and on all 12 action-8 frames `+0x6c` 16, `+0x85`
+  0. Driver frames after action 8 kept 16.
+- Heal (6 casts at a unit to the west): `+0x6c` 12, `+0x85` 12, `+0xa4` 20 on all 72 action-8 frames. Lightning (at a
+  unit to the west): `+0x6c` 12, `+0x85` 12, `+0xa4` 36 on the 204 frames logged (probe limit 300 reached).
+
+**Confidence.** High for the values on the frames logged in this run. Medium as a rule: one caster, three directions,
+no-target casts only for Fire Ball. That `+0x6c` is a facing is suggested by 20, 16 and 12 for east, north and west
+targets; the meaning is not read from code here.
+
+**Unknown.** The `vt+0x5c`/`vt+0x60` bodies named by `UNIT-245`; a cast whose 0x86 message arrives during the turn.
+
+**Amends.** `UNIT-245`: its run Unknown is answered for one client caster: no change of `+0x6c` or `+0x85` from the
+0x86 hit to the end of action 8; in one Fire Ball cast the turn before the message changed both.

@@ -197,6 +197,8 @@ bypass is the death control. Body art and registry geometry are separate.
 
 Arm 0x86 and the action-8 arm store no `+0x6c`; in the code read a caster casting keeps the facing its previous action wrote (Medium; the virtual slots the arms call are unread). — UNIT-245 The arm's `+0x20` store at `L03226` writes the new projectile record's picture, not the caster's class; the caster's `+0x20` writers are listed at `HERO-188`; its value at ShootDelay after an equipment change is Unknown. — UNIT-246
 
+In one EN run the client caster kept `+0x6c` and `+0x85` from the 0x86 message to the end of action 8 in 2 Fire Ball and 6 Heal casts and for 204 logged frames of Lightning (probe limit reached); a turn before the message in one Fire Ball cast changed both (`UNIT-251`, High / Medium, amending `UNIT-245`).
+
 The cast producer reads the class from the caster drawable's `+0x20` at the ShootDelay tick
 and from no server field (`HERO-187`). An equipment change by the item-move command reaches that
 field when the client handles the equipment message the same command sends, so a cast whose

@@ -110,6 +110,8 @@ whether either unconditional site can actually fault, is Unknown. —
 MAGIC-TARGETID-182, MAGIC-TICKGATE-183 (partially retracted for the Position
 registration gloss and delivery-admission wording; the target gate remains valid)
 
+In one EN run 61 Lightning casts gave 61 `R1046` hits and 61 ticks whose `+0x44` named the target; a tick 18 sub-ticks after the target's death still named it; body removal was not reached (`MAGIC-728`, High / Medium, extending `MAGIC-TARGETID-182`).
+
 ### Direct cast-admission field sources
 
 The selected PointEffect caller writes its own `+0c` from Spell `+08`,
@@ -578,6 +580,8 @@ Heal applies only to a target with signed health above −10 and a nonzero healt
 `+0x98`; Catapult and Ballista ship a zero period, so the gate skips them unless `+0x98` is written later
 (writers of `+0x98` not censused, Medium). A full-health target gets 0, and a body
 at −9..0 is healed and revived by the health helper. — MAGIC-485
+
+In one EN run four Heal casts whose target read 380 at the apply (one cast after a poke to 380 in a hold; in another a poke to 360 did not hold and the apply hold read 380) all ran the apply and the experience call with spell id 6; the mana charge per cast was not bounded by the reads (`MAGIC-727`, High / Medium; with `MAGIC-722` and `MAGIC-485`).
 
 A timed Effect keeps its owner as a raw pointer at `+0x44`, found by no id and no registry in the bodies read (other readers and writers of `+0x44` are Medium / Unknown, `MAGIC-454`). Poison 8
 tests it with the owner's signed health word: below zero it clears the pointer, makes no credit call and

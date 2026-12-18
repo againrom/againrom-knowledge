@@ -14404,6 +14404,35 @@ whether the process faults.
 
 **Amends.** `AI-FOLLOWHEAL-118`: the routine decodes to 59 instructions to `ret 8`, not 47 (`AI-965`'s count).
 **Extends.** `AI-965`, `AI-969`, `AI-1259`.
+## Pursuit hit order per sub-tick in a run of the original (EXP-0709)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1340 | EN chase run: `R0043` hits carry return `L13304` and follow a `R0042` hit; `L00282` hit on 7 sub-ticks 16 apart, after the pursuit hits on the 5 that had them. | Medium | ● active | [EXP-0709](../experiments/EXP-0709-rom1-runs-magic/) |
+
+### AI-1340
+
+Run: EXP-0709 launch 1, the EN `rom.exe` under `tools/origrun` live mode; setup means 1, the owner save
+`runforyourlife-game0077.sav` written by the EN original during a chase. After the second LOAD of an original mid-chase save, trace
+breakpoints on `R0042` (pursuit step), `R0043` (pursuit pass, `all`), `R0055` (route step), `L00282`
+(group call, `all`) and `R0009` (slot draw, `all`), with the hero and five pursuers tracked. Derived tables
+`evidence/derived/l1/subtick-order.tsv` (labels in hit order for the first 64 sub-ticks with tracked-actor lines,
+4618..4729) and `chase.tsv` (goblin_1 per pass: cell, fine bytes, mover `+0x09`, `+0x78`, `+0x8a`, `+0x7c`).
+
+- Every pass hit carries the return address `L13304` (args: pursuer, victim). In the 64 sub-ticks, 71 pass hits;
+  each is immediately preceded by a step hit; in 2 sub-ticks a route step `R0055` hit came first.
+- Group calls `L00282` fell on 7 sub-ticks spaced 16 apart (4630 to 4726); on the 5 of them that also had pursuit
+  hits, the pursuit step and pass came first, then the group calls and the slot draws `R0009`.
+- In `chase.tsv` goblin_1 kept `+0x7c` on the hero; `+0x8a` went from 5 to 1 at sub-tick 4654.
+
+**Confidence.** Medium: one run, one save, hit order at breakpoints (a hit is the entry of a routine, not its
+completion). The caller identity rests on the return address; the body of `R0042` was not read here.
+
+**Unknown.** The order of the input step and the row step named by the run line of EXP-0705 against these hits; the
+next cell crossing per pass. Settle with a run that adds breakpoints on the input and row routines.
+
+**Amends.** None. **Extends.** `AI-413`, `AI-1240`, `MAGIC-538`, `AI-385`, `AI-794`.
+
 ## What the trace-flag readers emit (EXP-0706)
 
 | ID | Claim | Confidence | Status | Evidence |

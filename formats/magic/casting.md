@@ -314,6 +314,8 @@ empty or found route, are in `MAGIC-569`. The five callees of the approach are r
 casts it, any other returns 0 (`MAGIC-568`). None of the nine callees of the computer cast chain that `AI-862` lists as
 unread counts units on a cell (`AI-1162`, Medium).
 
+In one EN run four book Fire Ball casts by click reached `R0003` with a null target and the clicked cell; the area record was that cell with fine 128, and the stored facing matched the sector rule (`MAGIC-723`, High / Medium). A weapon-borne release and a size-2 target were not observed. Fire Ball transports started at 2, 3, 5 and 9 with client flight lengths equal to them, and Lightning transports at 10, each falling by 1 per hit, no tick number read (`MAGIC-724`, High / Medium). In one EN run a Fire Ball order on a cell beyond range gave on its first approach sub-tick `ord+8` 9, `ord+0x14` 13 and `ord+0x3c` the cell, with mover `+0x6c` 1 and `+9` 13 (`MAGIC-725`, High / Medium); the distant creature stays Unknown.
+
 A player's book cast zeroes `mover+0x7c` and stores none of the four words the first approach pass writes (`MAGIC-658`, Medium). A Teleport scroll used in melee stops the strike action at the use and leaves phase 7 after relocation (`MAGIC-659`, Medium).
 
 ## AI cast selection
@@ -646,9 +648,12 @@ install (AI-1316, Medium; the cadence is Unknown). — AI-1316, AI-FOLLOWHEAL-11
 
 The admission `R0268` has no health operand on its target in its window, and its one return of 0 (`L15295`) is the
 mana refusal; the target pointer also goes to `R0269` and `R0617`, unread. Admission: no refusal of Heal at a
-target at maximum health (MAGIC-694, High / Medium); click and hover gates not read (Unknown; MENU-CAST-153 says
-nothing of health). The Heal arm adds 0 for a full target (MAGIC-485). A scroll Teleport skips the mana step and sends the cell message `R0618` in the admission's own tick,
+target at maximum health (MAGIC-694, High / Medium). In one EN run a click with Heal on a unit at maximum health
+reached the admission, took the paid branch and lowered the caster's mana by the cost 5, with the target's health
+unchanged; no refund seen (Medium; a read of 337 then 342 in 0.19 s is the pattern of a refund of 5) (MAGIC-722, High / Medium); the hover gate and the cast message stay Unknown. The Heal arm adds 0 for a full target (MAGIC-485). A scroll Teleport skips the mana step and sends the cell message `R0618` in the admission's own tick,
 unless the caster's `+0x3c` is 0 or a non-mage's `+0x74` equals `+0x68`, which return 1 with no message, and only when
 the spell's Spell Target is not 1 and its Delivery is not 2 (MAGIC-695, High / Medium; MAGIC-287, MAGIC-DELIVERY-170). The scroll arm's exit `L08617` only restores the frame and returns without a call; that a scroll taken from
 the pack whose first effect is null or not kind 0x29 is not put back is Medium (ITEM-329, High for the exit; ITEM-259).
-— MAGIC-694, MAGIC-695, ITEM-329
+— MAGIC-694, MAGIC-695, ITEM-329, MAGIC-722
+
+In one EN run four Heal casts whose target read 380 at the apply (one cast after a poke to 380 in a hold; in another a poke to 360 did not hold and the apply hold read 380) all ran the apply and the experience call with spell id 6; the mana charge per cast was not bounded by the reads (`MAGIC-727`, High / Medium; with `MAGIC-722` and `MAGIC-485`).

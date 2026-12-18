@@ -5949,7 +5949,7 @@ Evidence is a static read of the EN `rom.exe` (the RU image has the same SHA-256
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-569 | On the first distant approach pass a kind-8 order is ord+8 = 8, ord+0x28 = target, ord+0x14 = Spell+9 and a kind-9 order is ord+8 = 9, ord+0x3c = cell, ord+0x14 = Spell+9; the mover stores that follow are listed per kind. | High / Medium | ● active | [EXP-0680](../experiments/EXP-0680-rom1-ai-magic-reads/) |
+| MAGIC-569 | On the first distant approach pass a kind-8 order is ord+8 = 8, ord+0x28 = target, ord+0x14 = Spell+9 and a kind-9 order is ord+8 = 9, ord+0x3c = cell, ord+0x14 = Spell+9; the mover stores that follow are listed per kind. | High / Medium | ● active (amended) | [EXP-0680](../experiments/EXP-0680-rom1-ai-magic-reads/) |
 
 ### MAGIC-569
 
@@ -5994,6 +5994,10 @@ Values after the first distant pass, for an actor standing at a cell centre, an 
 **Unknown.** Settle with the original: order a book cast at a distant cell and at a distant creature; record `ord+0x14`, `+0x28`, `+0x3c` and the mover words `+0x6c`, `+0x74`, `+0x7c`, `+9`, `+0x90` on the first approach sub-tick.
 
 **Amends.** None. **Extends.** `MAGIC-538` (its Unknown on the values of the register-sourced stores is answered for the listed branches), `MAGIC-240`, `MAGIC-221`, `AI-1091`, `AI-509`, `AI-543`, `AI-885`, `MOVE-182`, `MOVE-241`, `AI-1049`, `MOVE-SEARCH-001`, `MOVE-TURN-044`, `MOVE-STEP-040`.
+
+**Amended.** By `MAGIC-725`: in one EN run a Fire Ball order on a cell 22 cells away gave on its first sub-tick
+`ord+8` 9, `ord+0x14` 13, `ord+0x3c` the cell, mover `+0x6c` 1, `+0x74` the previous goal cell word, `+0x7c` 0, `+9` 13
+and `+0x90` 0. The distant creature stays Unknown.
 
 ## EXP-0680 Q4 claims
 
@@ -6929,7 +6933,7 @@ per-spell arm is selected at `L03243`; and `[ebp-0x10]` is 0 for a caster with t
 |---|---|---|---|---|
 | MAGIC-692 | Producer `R0620` segments: trunc(sqrt(dx²+dy²)) from caster `+8/+0xc` to target `+0x58/+0x5c` (caster `+0x88/+0x8c` with no target word), divided by 200 or 384 toward zero. | High / Medium | ● active | [EXP-0706](../experiments/EXP-0706-rom1-magic-3/) |
 | MAGIC-693 | `R0548` loads the class record `[L02113][drawable+0x20]` at entry; its action-8 arm (table index 7, `L02712`) compares clock `+0x94` with that record's `+0x100` before cue slot `+0x60`. | High / Medium | ● active | [EXP-0706](../experiments/EXP-0706-rom1-magic-3/) |
-| MAGIC-694 | Admission R0268: no health operand on the target in its window; its one return of 0 (L15295) is the mana refusal; the target also goes to R0269 and R0617, unread. | High / Medium | ● active | [EXP-0706](../experiments/EXP-0706-rom1-magic-3/) |
+| MAGIC-694 | Admission R0268: no health operand on the target in its window; its one return of 0 (L15295) is the mana refusal; the target also goes to R0269 and R0617, unread. | High / Medium | ● active (amended) | [EXP-0706](../experiments/EXP-0706-rom1-magic-3/) |
 | MAGIC-695 | A scroll Teleport (`actor+0x68` set) skips the mana step of `R0268` and sends the cell message `R0618` in that admission unless `caster+0x3c` is 0; the client's first record starts at the caster, the second at the aim point. | High / Medium | ● active | [EXP-0706](../experiments/EXP-0706-rom1-magic-3/) |
 
 ### MAGIC-692
@@ -7029,6 +7033,8 @@ the book at a unit at maximum health, by click and by hover; record mana `+0x9a`
 
 **Amends.** None. **Extends.** `MAGIC-CAST-003`, `MAGIC-340`, `MAGIC-485`, `MAGIC-287`.
 
+**Amended.** By `MAGIC-722`: in one EN run a click with Heal on a unit at maximum health reached this admission, took `L21927` and lowered the caster's mana by the cost 5 at `L21928` (no refund seen, Medium); the hover gate stays Unknown.
+
 ### MAGIC-695
 
 Listings `evidence/n2/listings/w-R0268.txt` and `evidence/n1/listings/w-R0620-0.txt`, `w-R0620-1.txt`. Older claims:
@@ -7068,7 +7074,7 @@ read `R0268` whole with the same branches; this claim adds the scroll skip and t
 |---|---|---|---|---|
 | MAGIC-702 | On the scheduler path a Fire Sacrifice area object applied in step c's actor pass is first driven in step c+1's area pass, before that step's actor pass; the same world object at both is Medium (PARTY-SESSION-008); health write Medium. | High / Medium | ● active | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
 | MAGIC-703 | Draw `R0556`'s trail loop stamps frame i of sheet `[L02869+4k]`: k 0 for code 10, 1 for code 12, else the draw's third argument; `R1089` pushes tag i mod 7 per victim for code 0x24, 0x22 for code 0x22. | High / Medium | ● active | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
-| MAGIC-704 | The screen point the projectile draw R0556 reads is +0x50/+0x54, which R0614 stores as sar(cache x, 3) − 32·view x (ANIM-TELEPORT-167, ANIM-177): 8 fine units per map pixel; which call precedes the first drawn frame is not read. | High / Medium | ● active | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
+| MAGIC-704 | The screen point the projectile draw R0556 reads is +0x50/+0x54, which R0614 stores as sar(cache x, 3) − 32·view x (ANIM-TELEPORT-167, ANIM-177): 8 fine units per map pixel; which call precedes the first drawn frame is not read. | High / Medium | ● active (amended) | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
 
 ### MAGIC-702
 
@@ -7160,6 +7166,7 @@ stores of displacements 0x50 and 0x54 outside the zone) are not read. Read in th
 on its first drawn frame.
 
 **Amends.** None. **Extends.** `ANIM-TELEPORT-167`, `ANIM-PROJ-026`, `ANIM-177`, `SAV-1203`, `SAV-1323`.
+**Amended.** By `MAGIC-726`: in one EN run the first drawn frame of each of two Fire Ball projectiles read the `+0x50` stored by the `R0614` call of the same frame (at `L21980`), not the creation-time store.
 ## Readers of the modifier protection words and the fold's reach (EXP-0708)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7278,3 +7285,226 @@ victim along the edge; record `ord+0x3c`, `actor+0x60/+0x61`, its mana and the c
 **Amends.** `MAGIC-238`: its open edge clause is read: the adds wrap at 8 bits and no compare or clamp instruction sits
 between the adds and the store in the listing (the bodies of `R0051`, `R0299` and `R0300` are not read here).
 **Extends.** `AI-1261`, `MAGIC-REACH-180`, `MAGIC-450`, `MAGIC-RING-048`.
+## Fire Ball and Lightning casts by click in a run of the original (EXP-0709)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-723 | EN run: 4 book Fire Ball clicks reach `R0003` with a null target and the clicked cell; record = that cell; `+0x4a` 6, 6, 2, 0. | High / Medium | ● active | [EXP-0709](../experiments/EXP-0709-rom1-runs-magic/) |
+| MAGIC-724 | EN run: transport `+0x4c` starts 2, 3, 5, 9 for Fire Ball (client length equal) and 10 for 45 Lightning casts; falls 1 per hit. | High / Medium | ● active | [EXP-0709](../experiments/EXP-0709-rom1-runs-magic/) |
+| MAGIC-725 | EN run: Fire Ball at a cell 22 cells off: first approach sub-tick ord+8 9, ord+0x14 13, ord+0x3c the cell; mover `+0x6c` 1, `+9` 13. | High / Medium | ● active | [EXP-0709](../experiments/EXP-0709-rom1-runs-magic/) |
+
+### MAGIC-723
+
+Run: EXP-0709 launch 3, the EN `rom.exe` under `tools/origrun` live mode. Setup means 1: the owner save `game0069.sav`
+(label "recasted", map `141.alm`, written by the EN original), loaded from the main-menu LOAD screen. Means 3: clicks
+on the original's own window (the Fire Ball button of the selected mage's spell bar, then a cell). No poke, no table
+change. Derived tables `evidence/derived/l3/apply.tsv`, `area.tsv`, `counts.tsv` (generator
+`evidence/scripts/cast.py`); probes break and continue at once and hold nothing.
+
+- Caster: the party mage, run id 4, type 35, the only caster of these casts. The tooltip of the button gave cost 30 and
+  range 13.
+- Entry. Four casts, four hits of `R0003` with return address `L06168`: caster as first argument, target 0, byte
+  arguments equal to the clicked cell: (38, 33) and (36, 32) from (41, 33), (44, 33) from (36, 32), (31, 24) from
+  (37, 37). The first click was on a party unit standing on (38, 33); the target argument was 0 there too.
+- Record. At the call `L03047` the record passed to `R0652` held each clicked cell, fine bytes 128 and 128, the
+  cell word y*256 + x, and the radius byte 1.
+- Facing. The value stored at `L05428` was 6, 6, 2 and 0. The sector rule of `MAGIC-571` gives 6, 6, 2 and 0 for
+  these caster and cell pairs.
+- Other entries of the same routine in the run: one Heal autocast by the same mage on a damaged party unit (target set,
+  byte arguments 0, 0, return `L20965`), 45 casts of the spell the tooltip names Lightning (target a party unit,
+  byte arguments 0, 0, return `L22076`; the routine holding that return was not read) and, after a second LOAD, one
+  self-target cast (return `L20965`).
+
+**Confidence.** High for the arguments, the record and the stored facing of these four casts: probe reads at listed
+instruction addresses (`R0003` entry, `L03047`, `L05428`). Medium as a rule for every book point cast: one
+caster, one spell, four cells, all targets on fine 128.
+
+**Unknown.** A weapon-borne release of Fire Ball (no party unit wore a staff that casts it) and a target of body size 2
+(no such unit within reach): the points `MAGIC-571` and `MAGIC-449` derive for a non-null victim stay unobserved. Whether
+a Fire Ball click on an enemy unit also passes a null target was not run.
+
+**Amends.** None. **Extends.** `MAGIC-571` (its facing rule observed on point casts), `MAGIC-540` (the action 0xe call
+of `R0003` with the cell bytes, return `L06168`).
+
+### MAGIC-724
+
+Run and setup as for the Fire Ball casts above (EXP-0709 launch 3; means 1 and 3; the Lightning casts were ordered by a Ctrl+click on a
+party unit, which repeated the cast until that unit died). Derived tables `evidence/derived/l3/transport.tsv`,
+`client.tsv`, `apply.tsv` (generator `evidence/scripts/cast.py`).
+
+- Transport. Each cast built one object through `R0633`. Its third stack argument (low word) was 384 for each Fire
+  Ball and 60 for each Lightning cast. The word `+0x4c` read at entry to `R0634` was, per hit: 2, 1; 3, 2, 1;
+  5, 4, 3, 2, 1; 9, 8, ..., 1 for the four Fire Ball casts, and 10, 9, ..., 1 for each of 45 Lightning casts. No hit
+  followed the hit that read 1. Successive hits of one transport lay about 31 ms apart in the harness clock (no tick
+  number was read at these probes).
+- Client. The cast spawner read at `L05381` a client distance of 768, 1305, 2063 and 3665 for the Fire Ball casts
+  (256 per cell of straight-line distance between the caster's and the clicked cell) and stored at `L22077` the
+  flight length `+0xa0` 2, 3, 5 and 9, picture 12. Each Lightning cast gave distance 1055, picture 36 and length 13.
+- So for these four Fire Ball casts the first transport count and the client length were equal, each the client
+  distance divided by 384 and truncated. For Lightning the transport count was 10 with distance 1055 and divisor 60.
+
+**Confidence.** High for the values of this run (probe reads at `R0633`, `R0634`, `L05381`, `L22077`).
+Medium that the 384 argument is the spell table's parameter 7 (the table was not read here) and that the equal counts
+hold at other distances. The picture 36 for the spell the tooltip names Lightning is id 14 by `ANIM-110` and the picture rule
+`2*id + 8` (Medium; not re-read here).
+
+**Unknown.** The client flight counter `+0x94` per tick (no client tick routine was broken on). Lightning at a second
+distance (two Ctrl+clicks from about 8 cells gave no cast). The tick numbers of the transport hits.
+
+**Amends.** None. **Extends.** `MAGIC-DELIVER-035`, `MAGIC-DELIVERY-170`, `MAGIC-CASTCLOCK-171` (the override to 10
+observed for this spell), `ANIM-110` (spell 14, picture 36), `SAV-CASTCONT-1006` (`+4c` is the delivery counter).
+
+### MAGIC-725
+
+Run and setup as for the Fire Ball casts above (EXP-0709 launch 3; means 1 and 3). Derived tables `evidence/derived/l3/orders.tsv`,
+`apply.tsv` (generator `evidence/scripts/cast.py`), from the sub-tick trace of `R0193` (`all`, raw order and mover
+bytes) with the caster tracked from the first LOAD to the end of play before the second LOAD.
+
+- Distant cell. With the caster on (53, 34) a Fire Ball click on cell (31, 24) (22 cells along x, range 13) gave, on the
+  first sub-tick of the order (sub-tick 76742): command state 14, action 0, `ord+8` 9, `ord+0x14` 13, `ord+0x3c` the
+  cell (31, 24), `ord+0x28` the party unit of the previous Heal order (not cleared), mover `+0x6c` 1, `+0x74` 8500 (the
+  cell word of the previous move goal), `+0x7c` 0, `+9` 13, `+0x90` 0. The caster then walked (action 1) under the same
+  order and the cast was released with the caster on (37, 37): 6 cells along x and 13 along y from the cell.
+- Cells in range. The three Fire Ball orders on cells within range gave on their first sub-tick `ord+8` 9, `ord+0x14`
+  13 and `ord+0x3c` the cell, then action 14 for 28 sub-ticks in the first cast.
+- The Heal autocast gave `ord+8` 8 with `ord+0x14` 9 and `ord+0x28` the target.
+
+**Confidence.** High for the values of these sub-ticks of this run (trace lines at `R0193` with raw order and mover
+bytes). Medium as a rule: one caster, one distant cell; that the release distance is the larger axis difference is an
+inference from one release.
+
+**Unknown.** A book cast at a distant creature (none was within the view in this run). A click beyond range after the
+Fire Ball button gave a move order (kind 1) once; whether the button was still armed then was not captured.
+
+**Amends.** `MAGIC-569`: its Unknown on the first approach sub-tick is answered for a kind-9 order on a distant cell in
+one run; the distant creature stays Unknown.
+
+## Heal at a full target by click in a run of the original (EXP-0709)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-722 | EN run: a Heal click on a full-health unit enters `R0268`, takes `L21927`; mana drops by the cost 5 at `L21928`; no refund seen (Medium). | High / Medium | ● active | [EXP-0709](../experiments/EXP-0709-rom1-runs-magic/) |
+
+### MAGIC-722
+
+Run: EXP-0709 launch 2, the EN `rom.exe` under `tools/origrun` live mode. Setup means 1: the owner save `game0069.sav`
+(label "recasted", map `141.alm`, written by the EN original), loaded from the main-menu LOAD screen. Means 3: clicks
+on the original's own window (the Heal button of the selected mage's spell bar, then the target). Means 4: one poke,
+caster mana `actor+0x9a` from 342 to 200 before the third probed cast. Derived tables
+`evidence/derived/l2/admissions.tsv`, `probes.tsv`, `mana.tsv`, `counts.tsv` (generator `evidence/scripts/heal.py`).
+
+- Units (dump after LOAD, 36 units, none with owner 0): caster type 35, health 205/205, mana 342/342; target type 34,
+  health 387/387. The tooltip of the spell bar button gave Heal a mana cost of 5.
+- Admission. Six hits of `R0268`, each with return address `L16083` and the caster as first argument; five with
+  the target, one with the caster itself (a click on the caster while Heal was armed). Returns traced after the
+  second: 5 of 5 with eax 1.
+- Paid branch. Probes at `L21927` and `L21928` hit on each of the three probed casts; `L15295` (the return of 0)
+  had 0 hits. Mana at the two probes: 342 and 337, 342 and 337, 302 and 297.
+- Target. Health read 387/387 before and after every cast (four reads).
+- Mana after the cast. With the caster at maximum the value read 337 once and 342 0.19 s later. With the caster below
+  maximum (third cast) the samples after the cast were 297, 304, 311, 318, 325, 332 at about 0.19 s spacing, each change
+  +7; no +5 step appeared.
+
+**Confidence.** High for the path and the mana values of this run: breakpoint and probe hits at listed instruction
+addresses of `MAGIC-694`, memory reads at those hits, one caster and one target. Medium for the absence of a refund:
+2.4 s of samples after one cast below maximum, and a writer that restores exactly 5 at maximum cannot be told apart from
+the regeneration clamp.
+
+**Unknown.** The hover gate. Whether message `0x86` is sent (its sender was not broken on). Whether the Heal arm runs
+after the wind-up for a full target (the arm `MAGIC-485` names was not broken on).
+
+**Amends.** `MAGIC-694`: its Unknown on the click gate is answered for one click path: the click reaches the admission
+and the full target is admitted and charged the cost.
+
+**Amends.** None. **Extends.** `ANIM-TELEPORT-167`, `ANIM-PROJ-026`, `ANIM-177`, `SAV-1203`, `SAV-1323`, `MAGIC-376`, `MAGIC-243`, `MAGIC-CAST-003`.
+
+## Projectile first frame, Heal at a target at maximum, Lightning point effect at the target's death in a run of the original (EXP-0709)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-726 | EN run: a Fire Ball projectile's first draw read the `+0x50` its same-frame `R0614` call stored, sar(`+0x28`, 3) - 32 * view x. | High / Medium | ● active | [EXP-0709](../experiments/EXP-0709-rom1-runs-magic/) |
+| MAGIC-727 | EN run: 4 Heal casts with the target at 380 at the apply (one cast after a poke to 380 in a hold) ran `R0003` and the id-6 experience call. | High / Medium | ● active | [EXP-0709](../experiments/EXP-0709-rom1-runs-magic/) |
+| MAGIC-728 | EN run: 61 Lightning casts gave 61 `R1046` hits and 61 ticks; `+0x44` named the target on every tick, including one 18 sub-ticks after its death. | High / Medium | ● active | [EXP-0709](../experiments/EXP-0709-rom1-runs-magic/) |
+
+### MAGIC-726
+
+Run: EXP-0709 launch 4, the EN `rom.exe` under `tools/origrun` live mode. Setup means 1: the owner save `game0069.sav`
+(map `141.alm`, written by the EN original), copied as `game7094.sav` and loaded from the main-menu LOAD screen. Means 3:
+two Fire Ball casts by click from the mage (run 4, type 35) on (41, 33), at cell (47, 33) and at cell (41, 26). Derived
+table `evidence/derived/l4/projectile.tsv` (generator `evidence/scripts/l4.py`). Probes: `L22077` (client projectile
+creation), `L21980` (the `+0x50` store of `R0614`, filtered on picture 12) and `R0556` (the draw, filtered on
+picture 12). The operands of `L21980` are those of the committed EXP-0428 listing of `R0614` (`[edi+0x5c]` shifted
+left 5 subtracted from `[esi+0x28]` shifted right 3).
+
+- Projectiles. Two picture-12 projectiles, flight length 4 and 3. Each had two `L21980` hits before its first draw:
+  one at creation and one on the frame of the first draw; the first draw read the value of the second (532 and 471).
+- Rule. In all 15 logged stores the stored `+0x50` equals sar(`+0x28`, 3) - 32 * `[edi+0x5c]`, with `[edi+0x5c]` 27 and
+  `[edi+0x60]` 22 throughout (the view was not scrolled during the flights). In all 13 draws the drawn `+0x50` equals
+  the last store for that projectile. `+0x08` equalled `+0x28` in every logged row.
+
+**Confidence.** High for the values and the order of the hits of this run (probe lines with millisecond times). Medium
+as a rule: two projectiles of one picture, one view position. That `[edi+0x5c]` is the view origin is the name
+`MAGIC-704` uses; it is not re-derived here.
+
+**Unknown.** A projectile drawn while the view scrolls; other pictures.
+
+**Amends.** `MAGIC-704`: its Unknown on which call precedes the first drawn frame is answered in one run: the
+`R0614` call of the same frame (the store at `L21980`), not the creation-time store. **Extends.** `MAGIC-703`, `ANIM-CAST-027`.
+
+### MAGIC-727
+
+Run and setup as for `MAGIC-726` (launch 4). Means 4: pokes of the target's health word `+0x94` (unit run 2, type 33,
+maximum 380): 380 to 370 (twice), 380 to 360 (three times), and two pokes back to 380 while the process was held,
+each logged with old, new and read-back value. Derived table `evidence/derived/l4/heal.tsv`. Probes: `R0003` (apply
+entry), `L05223` (caster mana `+0x9a` through `[ebp+8]`), `L02776` (the experience call through the caster's
+vtable `+0x68`), `R1053` (its target); trace breakpoint `R0268` (admission) with holds.
+
+- Control (autocast, target below maximum). A poke to 370 was followed within 0.45 s by a Heal by the mage on that
+  unit (apply return `L20965`); health 380 after. The second poke to 370 was followed by no apply; health read 380
+  25 s later.
+- Cast A (click on the unit at 380, admission held 18 s, health 380 at the hold). Apply, experience call with id 6,
+  `R1053` with the same target, client projectile picture 20 length 1.
+- Cast B (autocast after a poke to 360). Held at admission with health 360; a poke set 380; then apply, experience
+  call, `R1053`, projectile. Mana 342 at the hold, at `L05223` and at reads 128 ms, 433 ms and 1.4 s after.
+- Cast C (click; admission held with health 380; a poke set 360; held again at `L05224` inside the apply, where
+  health read 380 with no Heal applied in between; cast C read 380 at the hold in the apply). Mana 342 at `L05223`, at the second hold and 0.1, 0.4 and 1.4 s
+  after; then experience call, `R1053`, projectile.
+- Cast D (clicks queued while the process was held for an earlier autocast) on the unit at 380: apply and experience
+  call; mana 337 148 ms after the apply and 342 3 s later.
+- Mana regenerates in steps (launch 2: +20 or +21 about every 0.55 s; `MAGIC-722`), so a charge of 5 can be hidden by
+  a step between reads; the reads above do not bound the charge per cast.
+
+**Confidence.** High that each of the four casts with the target at maximum at the apply reached `R0003` and the
+experience call with id 6 (probe lines). Medium for the mana: no read inside the cast showed a charge except 337 after
+cast D. The body of `R1053` was not read here; what it credits is `MAGIC-485`'s and was not read in memory.
+
+**Unknown.** The school experience value before and after; the mana word at each sub-tick of the cast.
+
+**Amends.** None. **Extends.** `MAGIC-722`.
+
+### MAGIC-728
+
+Run and setup as for `MAGIC-726` (launch 4). Means 3: Lightning by Ctrl+click at a party unit (run 3, type 34, health
+387) from about 2 cells, once for 4 casts and once repeated until the unit died; its death ended the mission (the
+original's Mission Failed panel). Derived tables `evidence/derived/l4/pointeffect.tsv`, `target-end.tsv`, `counts.tsv`.
+Probes: `R1046` (registers and stack words 1 and 2), `R1065` (the PointEffect tick thunk, `ecx`, `+0x2c`,
+`+0x44`, `+0x48`); sub-tick trace `R0193` (`all`) with the target tracked.
+
+- Counts. From install (07:33:53Z) to the last `hits` (07:42:20Z): `R0003` 69 (2 Fire Ball, 6 Heal, 61 Lightning),
+  `R1046` 61, `R1065` 61; Fire Ball and Heal built no point effect. `L02776` 8 hits among the 69 `R0003` hits
+  (a count not tied to a spell).
+- Construction. The first 30 `R1046` hits (probe limit) returned to `L22078`, with stack word 2 equal to the
+  target; `ecx` the new object.
+- Ticks. All 61 ticks read `+0x44` equal to the target and `+0x2c` 0. One tick per construction by count.
+- Death. The traced health of the target was 17 at sub-tick 80617 and 0 with command state 0 from sub-tick 80619. One
+  tick (sub-tick 80637, 18 sub-ticks after the death at 80619, the last traced sub-tick before the mission ended) read `+0x44` equal to the dead target. A
+  read 19 s later gave health -60.
+
+**Confidence.** High for the counts and the values read in this run. Medium that one construction is ticked once
+(equal counts only; an object address reused by the allocator is not told apart). The tick body
+`R0266` was not probed; whether its unguarded reads ran on that last tick is not shown.
+
+**Unknown.** The body's removal and the ticks after it: the mission ended at the target's death, so the world stopped.
+A monster target, whose death does not end the mission, would settle it.
+
+**Amends.** None. **Extends.** `MAGIC-TARGETID-182`.

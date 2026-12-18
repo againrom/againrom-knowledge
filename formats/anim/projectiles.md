@@ -569,6 +569,8 @@ order remain Unknown. — ANIM-TELEPORT-167
 
 The draw reads only screen `+0x50/+0x54`: x = `+0x50` − trunc(width/2), y = `+0x54` − trunc(height/2) − `+0x10` − `+0x68`. Screen `+0x50` is the cache x shifted right by 3 minus 32 times the view x, so 8 fine units make one map pixel (ANIM-177); which call of `R0614` precedes the first drawn frame is not read (SAV-1203, SAV-1323). — MAGIC-704
 
+In one EN run the first drawn frame of each of two Fire Ball projectiles read the `+0x50` stored by the `R0614` call of the same frame, equal to sar(`+0x28`, 3) - 32 * view x; the store made at creation was not drawn (`MAGIC-726`, High / Medium, amending `MAGIC-704`).
+
 ANIM-PROJ-025's former decompiled picture-60 phase=actionphase clause is
 partially retracted; the remaining driver clauses stand. — ANIM-TELEPORT-168
 

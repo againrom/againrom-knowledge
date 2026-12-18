@@ -19082,6 +19082,8 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 
 **Amended.** By `SAV-1590`: the first pursuit pass after LOAD counts the static route list `actor+0x15c`, whose count `actor+0x168` the load appends raise once per element (`SAV-632`); the other pass fields hold their saved bytes (Medium).
 
+**Amended.** By `SAV-1691`: in one EN run of an original mid-chase save, five pursuers' mover `+0x7c` held the victim's new address after LOAD; for four it was read before their first pursuit pass (High for the run's values, Medium as a rule).
+
 ## EXP-0676 claims
 
 Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` on both roots) in committed listings of earlier experiments and in the windows of `experiments/EXP-0676-rom1-city-save-orders/evidence/`.
@@ -19302,7 +19304,7 @@ displacements (for example in `R0042`, `R0486`, `R0856`) that were not classifie
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-1590 | After LOAD the first pursuit pass `R0043` counts the static route list (`actor+0x15c`, count `actor+0x168`), not the dynamic one; mover `+0x8a`, `+0x78`, `+0x09` hold their saved bytes and `+0x7c` its mapped or saved value. | Medium | ● active | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+| SAV-1590 | After LOAD the first pursuit pass `R0043` counts the static route list (`actor+0x15c`, count `actor+0x168`), not the dynamic one; mover `+0x8a`, `+0x78`, `+0x09` hold their saved bytes and `+0x7c` its mapped or saved value. | Medium | ● active (amended) | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
 
 ### SAV-1590
 
@@ -19318,6 +19320,8 @@ Listing `w01-R1587.txt` of `experiments/EXP-0683-rom1-sav-sim/evidence/n22/`; ol
 **Unknown.** Settle with the original: save while a unit pursues a living enemy, LOAD, and record mover `+0x7c`, `+0x8a`, `+0x78`, `+0x09` and `actor+0x168` before and after the first pursuit pass.
 
 **Amends.** `SAV-1465` (its Unknown on the first pass). **Extends.** `AI-413`, `AI-1091`, `AI-414`, `AI-415`, `SAV-630`, `SAV-632`, `SAV-634`.
+
+**Amended.** By `SAV-1691`: the run named above was made for one original save; mover `+0x7c` held the victim's address after LOAD in five pursuers, read before the first pass in four, and that pass kept `+0x8a` in those four (High for the run's values, Medium as a rule); the save file's own bytes were not compared.
 
 ## The LOAD arm of the session start (EXP-0681)
 
@@ -19822,6 +19826,44 @@ record both again.
 
 **Amends.** `SAV-726`: its Unknown on a UI emission is answered for the three rel32 senders. **Extends.** `SAV-666`,
 `MENU-057`, `MOVE-142`, `VIDEO-077`.
+## Pursuit fields after LOAD in a run of the original (EXP-0709)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1691 | EN run, original mid-chase save: after LOAD, five pursuers' mover `+0x7c` held the victim's address; for four it was read before their first pass `R0043`, which kept `+0x8a`. | High / Medium | ● active | [EXP-0709](../experiments/EXP-0709-rom1-runs-magic/) |
+
+### SAV-1691
+
+Run: EXP-0709 launch 1, the EN `rom.exe` from the disposable run root under `tools/origrun` live mode. Setup means 1:
+the owner save `runforyourlife-game0077.sav`, written by the EN original while five Goblin_Pike chased the hero, copied
+into the run root and loaded twice from the original's LOAD screens in one process; no poke and no table change.
+Derived tables `evidence/derived/l1/hold-fields.tsv`, `firstpass.tsv` and `counts.tsv` (generator
+`evidence/scripts/pursuit.py`, run by `evidence/regen.sh`).
+
+- Hold. After the second LOAD the child was held at the sub-tick entry `R0193` when server `+4` read 4617. One
+  pursuit pass ran between the LOAD and the hold: hit 944 of `R0043` at sub-tick 4617, return address `L13304`,
+  pursuer goblin_3, victim the hero. The dump at the hold listed 55 units, none with owner 0; the hero (type 33) and
+  five type-64 units within 5 cells of it.
+- Values at the hold (`hold-fields.tsv`, memory reads of the actor blocks and of the mover at `actor+0x154`): mover
+  `+0x7c` equal to the hero's actor address in all five pursuers; `+0x8a` 5, 1, 5, 12, 3; `+0x78` 1, 8, 1, 0, 0;
+  `+0x09` 1, 0, 1, 2, 1; `actor+0x168` 4, 1, 4, 10, 2. The values of goblin_3 follow its pass at sub-tick 4617; those of the
+  other four precede their first pass. `+0x8a` exceeded `actor+0x168` by 1 in three pursuers, by 2 in one and equalled it in one.
+- First traced pass of each pursuer (`firstpass.tsv`; for goblin_3 the pass listed is its second; trace lines at the entry of its pass and at the entry of the
+  next pursuit pass): `+0x7c` stayed the hero's address and `+0x8a` was unchanged in all five; `+0x09` and
+  `actor+0x168` moved by one in four of them, with route steps between the two entries.
+- No 0x00ff appears in `+0x8a` at these points, the value `SAV-1590` gives for the victim-change arm.
+
+**Confidence.** High for the values: reads of the live process at named holds and trace entries of one run (a value of
+this run). Medium for any rule beyond this save (one map, five pursuers of one victim): that LOAD maps every saved
+pursuit key to the victim's new address, and that the first pass takes the arm without a victim change (inferred from
+unchanged fields; the pass was not stepped instruction by instruction).
+
+**Unknown.** The fields of goblin_3 before its pass at sub-tick 4617 were not read. The bytes the save file holds for these fields were not read, so "saved bytes kept" for `+0x8a`, `+0x78`
+and `+0x09` is not compared here. A save whose victim is dead or gone (a key that misses the map) was not run.
+
+**Amends.** `SAV-1465` and `SAV-1590`: the run they name is made for one save; mover `+0x7c` held the victim's new
+address after LOAD in five pursuers, read before the first pass in four, and that pass kept `+0x8a` in those four.
+
 ## Effect construction sites and the loaded timed Effect (EXP-0706)
 
 | ID | Claim | Confidence | Status | Evidence |
