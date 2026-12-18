@@ -224,3 +224,5 @@ default, and 3..100 only for a registry value of 3..100 (SAV-1675, Medium for ot
 ## First-game cross-references (magic set 3)
 
 Trace output: the turn and script trace flags are read in the world tick and the script machine, and three readers format a line while the fourth passes a buffer built before its window, all sent through `R0443` (AI-1322, High / Medium; the `0x91` record and the reader census are Medium: AI-378, SAV-791). Placed heroes: no rel32 serializer call lies in the map loader and type-6 spawner zone (51 sites; calls through a register or a vtable slot and other senders of the equipment message are outside the census), so that a placed hero's first equipment message comes from another caller is Medium and its order against his first attack is Unknown (HERO-271; MAGIC-426 counts 27 of the 51 sites as -1 or a register mask against 43 here, left Unknown). The cast cue waits the AttackDelay of the drawn class record (MAGIC-693). — AI-1322, HERO-271, MAGIC-693
+
+Cross-machine note: a client caster casting with no target keeps its prior facing in the code read (Medium). — UNIT-245

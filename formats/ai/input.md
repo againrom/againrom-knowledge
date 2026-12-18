@@ -559,3 +559,5 @@ set and the fourth passes a buffer built before its window, all to `R0443` on `L
 — AI-1322
 
 Placed heroes: no rel32 serializer call lies in the map loader and type-6 spawner zone (51 sites; calls through a register or a vtable slot and other senders of the equipment message are outside the census), so that a placed hero's first equipment message comes from another caller is Medium and its order against his first attack is Unknown (HERO-271; MAGIC-426 counts 27 of the 51 sites as -1 or a register mask against 43 here, left Unknown). The cast cue waits the AttackDelay of the drawn class record (MAGIC-693). Scroll use: a scroll taken from the pack whose first effect is null or not kind 0x29 ends the order at an exit that only restores the frame and calls nothing; that the unit is not put back is Medium (ITEM-329, High for the exit; ITEM-259). — HERO-271, ITEM-329, MAGIC-693, ITEM-259
+
+Cross-machine note: a client caster casting with no target keeps its prior facing in the code read (Medium). — UNIT-245

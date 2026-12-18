@@ -3028,3 +3028,61 @@ byte and the container `+0x7c` before and after the teardown.
 **Amends.** `MOVE-095`: its Unknown on the four teardown callees is answered at depth 1 (an Amended line there);
 `ITEM-162`: its Unknown on non-Weapon overrides is answered for Shield removal, which has no slot-identity test either
 (an Amended line there). **Extends.** `MOVE-096`.
+## World-map click during travel and route progress (EXP-0707)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-318 | During a click-started route a click on any scroll, the destination's too, gets −1 from the hit test and calls R1948 (Medium outside L13700..L13701); progress ≠ 0 sets +0x120 = +0xdc+1 and +0x128 = Cross count+1; no route write. | High / Medium | ● active | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
+| MOVE-319 | Route progress `+0x120`: init `L13702` stores 0; paint adds 8 and stores 0 at arrival; the miss routine stores count+1. The click `R1945` and enter store none in `L13700..L13701`. | High / Medium | ● active | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
+
+### MOVE-318
+
+Listings `evidence/n3/listings/w-R1945.txt`, `w-R1948.txt`; table `evidence/n2/tables.tsv` (`vt L11605` slot 21,
+`+0x54` = `R1945`). Older claims: `TOWN-528`, `TOWN-121`, `TOWN-120` (`older-claims.tsv`).
+
+- Click. `R1945`, the handler in slot `+0x54` (it tests no mouse button), calls the hit test `R1946` with the click point (`L13711`). `L21986 cmp eax, -1` /
+  `je L21987`: on −1 it calls `R1948` (`L21604`) and returns 1. Otherwise it sets the entry's `+0x48` to 1
+  (`L13712`), dispatches the entry id through `R0785`, stores the destination `+0x100/+0x104` from the MapPoint
+  table `+0xc4` and calls the route builder `R1947` (`L11604`).
+- Hit test. `TOWN-528` (High) reads `R1946`: it returns −1 at once, writing no field, when any entry's `+0x48` is
+  nonzero. A click that starts a route sets that word (`L13712`), so every later click before enter misses in the swept window `L13700..L13701` (Medium outside it), inside the destination's scroll as elsewhere.
+- Miss routine. `R1948`: `L21988 test eax, eax` on `+0x120` / `je L21989` returns with no write when progress
+  is 0; otherwise `+0x120` = `+0xdc` + 1 (`L21990`) and `+0x128` = `[[+0x7c]+4]` + 1 (`L13737`). The next paint's
+  arrival test then passes (`MOVE-319`): it copies the destination to the current point and clears the route.
+
+**Confidence.** High for the click branches, the miss routine and the hit test's early return: listed instructions
+and `TOWN-528`'s read. Medium for "every later click": writers of entry `+0x48` outside `L13700..L13701` are
+`TOWN-528`'s Unknown. A click before the first paint of the route, while progress is still 0, does nothing. Read in the EN `rom.exe`; the RU `rom.exe` has the same SHA-256 (`d1-counts.tsv`, `rom_exe_ru_equals_en`), which is not a second witness.
+
+**Unknown.** Settle with the original: start travel to a mission, click inside that mission's scroll during travel,
+and record `+0x120`, `+0x128`, `+0x100/+0x104` and the arrival paint.
+
+**Amends.** None. **Extends.** `TOWN-528`, `TOWN-121`.
+
+### MOVE-319
+
+Listings `evidence/n3/listings/w-L13702.txt`, `w-R1530-0.txt`, `w-R1948.txt`, `w-R1945.txt`; stores
+`evidence/n2/dispstores.tsv`; counts `evidence/derived/d1-counts.tsv`. Older claims: `TOWN-120`, `TOWN-121`,
+`TOWN-528` (`older-claims.tsv`).
+
+- Stores. Displacement-0x120 stores in `L13700..L13701` are four (`d1-counts.tsv`): `L21991` in the init
+  `L13702` stores `edi`, zeroed at `L21992` (`xor edi, edi`); paint `L21993` stores `+0x120` + 8
+  (`L21994..L21993`); paint `L21995` stores 0; `L21990` in the miss routine stores `+0xdc` + 1. The click
+  `R1945` holds none (read whole), nor does the enter routine `R1409` or the route builder `R1947`, which lie
+  in the zone.
+- Paint. With route count `+0xdc` zero the route block is skipped (`L13729 je L21996`). Arrival needs
+  `+0x120 > +0xdc` (`L21997 cmp`, `jle L21996`) and `+0x128 > [[+0x7c]+4] + 1` (`L21998 cmp`, `jle`); then the
+  destination is copied to the current point (`L13718`, `L13719`), `+0x120` = 0 (`L21995`) and the route is
+  cleared through `R1961` on `+0xd4`.
+- So progress is 0 after construction and after every arrival; world-map entry does not write it, and a click that
+  starts a route does not zero it: a route started at progress 0 advances from 0.
+
+**Confidence.** High for the four stores and the paint tests: listed instructions. Medium that no other code writes
+`+0x120` of this view: 19 displacement-0x120 stores outside the zone are not classified, and the sweep does not see a
+bulk copy. Medium for the value at entry when a route was left mid-way: the view is then entered with the old
+progress, which needs a leave during travel that was not read. Read in the EN `rom.exe`; the RU `rom.exe` has the same SHA-256 (`d1-counts.tsv`, `rom_exe_ru_equals_en`), which is not a second witness.
+
+**Unknown.** Settle with the original: enter the world map, read `+0x120` before the first click, after the click and
+after arrival.
+
+**Amends.** None. **Extends.** `TOWN-120`, `TOWN-121`, `TOWN-528`.

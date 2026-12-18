@@ -58,6 +58,8 @@ destination until arrival moves the party off MapPoint 0. A campaign-started
 route sets no index; writers outside the window remain Unknown. World-map
 enter does not reset the index. (`TOWN-528`)
 
+During a click-started route every later click misses in the swept window `L13700..L13701` (Medium outside it; the chosen entry's `+0x48` makes the hit test return −1), the destination's scroll included, and calls the miss routine: with progress nonzero it sets progress to route count + 1 and the Cross counter past its end, so the next paint arrives; with progress 0 it writes nothing. (`MOVE-318`) Route progress `+0x120` is 0 after construction and after each arrival and grows by 8 per paint; enter and the click write none of it in the swept window. (`MOVE-319`)
+
 `Flag1` and the current-position `Flag` draw from counters that wrap modulo
 their sheet's frame count and advance on every enabled paint, drawn or not.
 `Flag1`'s counter is zeroed at view init, `Flag`'s at each enter. `Flag` is

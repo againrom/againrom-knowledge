@@ -125,6 +125,8 @@ effect-table census has been run, and no preserved save witnesses a Spellbook of
 count 1.
 — SAV-1029, SAV-SPELLBK-041, MAGIC-BOOK-002, MAGIC-SPELL-001
 
+`R0842` has no direct call site and no image dword. Seven of the eight direct calls of the 0x1c array constructor are followed by a `+0x140` store, one inside `R0656`; which routine builds a generated companion is not read. — HERO-274
+
 ## Values without a complete authoring contract
 
 | Fields / relation | Known rule | Remaining Unknown |

@@ -7058,3 +7058,101 @@ read `R0268` whole with the same branches; this claim adds the scroll skip and t
 `0x86` message, `actor+0x138`, and the two records' `+8`, `+0xc` on the first client frame.
 
 **Amends.** None. **Extends.** `MAGIC-317`, `MAGIC-TELEPORT-371`, `MAGIC-TELEPORT-358`, `MAGIC-287`, `AI-829`.
+## Fire Sacrifice first stage step, trail sheet and bolt tag, projectile screen point (EXP-0707)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-702 | On the scheduler path a Fire Sacrifice area object applied in step c's actor pass is first driven in step c+1's area pass, before that step's actor pass; the same world object at both is Medium (PARTY-SESSION-008); health write Medium. | High / Medium | ● active | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
+| MAGIC-703 | Draw `R0556`'s trail loop stamps frame i of sheet `[L02869+4k]`: k 0 for code 10, 1 for code 12, else the draw's third argument; `R1089` pushes tag i mod 7 per victim for code 0x24, 0x22 for code 0x22. | High / Medium | ● active | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
+| MAGIC-704 | The screen point the projectile draw R0556 reads is +0x50/+0x54, which R0614 stores as sar(cache x, 3) − 32·view x (ANIM-TELEPORT-167, ANIM-177): 8 fine units per map pixel; which call precedes the first drawn frame is not read. | High / Medium | ● active | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
+
+### MAGIC-702
+
+Listings `evidence/n3/listings/w-R0147.txt`, `w-R0075-0.txt`; `evidence/n5/listings/w-R0260.txt`, `w-R0454.txt`,
+`w-R0455.txt`, `w-R0099-0.txt`, `w-R1540-0.txt`; counts `evidence/derived/d1-counts.tsv`. Older claims:
+`MAGIC-463`, `AI-870`, `AI-922`, `MAGIC-187`, `MAGIC-197`, `SAV-1427`, `PARTY-SESSION-008`, `UNIT-GATE-012` (`older-claims.tsv`), with their committed listings
+(EXP-0650 `q2-world-step-R0193.txt`, EXP-0656 `h-L18215.txt`, EXP-0659 `a-R0426.txt`, `a-L21963.txt`).
+
+- Registration. Both registrar calls of the cast arm (`L05395`, `L03053`) pass the list
+  `*(*(X+0x14)+4)+4` with `X = [L00285]` loaded at the call (`MAGIC-197`, High; EXP-0656 and EXP-0659 listings).
+- World step. `R0193` has 2 rel32 call sites (`L01864` in `R0075`, `L01863` in `R0147`). Each passes
+  the routine's own `this`: `L21964 mov [ebp-8], ecx` and `L20360 mov ecx, [ebp-8]`; `L21965 mov [ebp-0x74],
+  ecx` and `L21966 mov ecx, [ebp-0x74]`, with no other store to either slot in the windows.
+- Scheduler tick. `R0147` has 4 rel32 call sites; each loads `ecx` from `[L00285]` just before the call
+  (`L21967`, `L21968`, `L21969`, `L21970`). So on this path the world-step object is `X`.
+- Area pass. `R0193` increments `X+4`, calls `R0191`, then `R0426` with `ecx = [X+0x14]` (`L21971`), then
+  the actor pass `R0427` (`L01867`). `R0426` ends with `ecx = [[X+0x14]+4]` and `call R0641`
+  (`L21972..L03066`), which walks the list at `ecx+4` and calls each entry's `vt+0x18` (`AI-922`). That list is
+  `*(*(X+0x14)+4)+4`, the registration list.
+- Order. The cast applies in the actor pass of the step whose counter is c (`MAGIC-463`). The next step increments
+  the counter to c+1 and runs the area pass before its actor pass, so the area object's first driver call, stage 0
+  (`MAGIC-463`: stages on driver calls 0, 3, 6), is in step c+1. Its occupant call reaches `vt+0x3c`; for a
+  DirectDamage that slot is `R0564`, which subtracts the returned word from victim `+0x94` in the stage call
+  (`AI-870`).
+
+**Confidence.** High that the world-step object on the scheduler-tick path is the dword at `L00285` read at each
+call, and that the area pass walks the registration list: every load named is a listed instruction. Medium for the
+health write in step c+1: the DirectDamage slot identity is `UNIT-AREADIRECT-072`'s table read, and the stage gate
+`R0631` on driver call 0 is `MAGIC-463`'s read. Medium for the turn-loop path: `R0075` is called once
+(`L16817`) with `ecx = [ebp+8]` of `R0261`, whose argument is not traced. That registration and the next step use one world object rests on `PARTY-SESSION-008`'s census of the writers of `[L00285]` (the allocator `L07321`, `L07322` in `R0119`, the teardown `L07323`); that card grades its writer-set clause Medium and the census was not rerun here. `SAV-1427` (High / Medium) reads one `R0147` call: `R0193` is its last call, and `UNIT-GATE-012` (High / Medium) reads the same dword as the server singleton. Read in the EN `rom.exe`; the RU `rom.exe` has the same SHA-256 (`d1-counts.tsv`, `rom_exe_ru_equals_en`), which is not a second witness.
+
+**Unknown.** Settle with the original: cast Fire Sacrifice beside a unit and record the world counter (`X+4`) on the
+step whose actor pass applies the cast and on the step the unit's health word changes.
+
+**Amends.** `AI-922`, `MAGIC-187`: their Medium on the identity of the registration list and the list the area pass walks is answered for the four scheduler-tick sites, at Medium for the cross-step object. **Extends.** `MAGIC-463`, `AI-870`, `MAGIC-197`, `SAV-1427`, `PARTY-SESSION-008`.
+
+### MAGIC-703
+
+Listings `evidence/n3/listings/w-R0556-0.txt`, `w-R0556-1.txt`, `w-R1089-0.txt`; tables `evidence/n1/tables.tsv`,
+`evidence/n2/pushes.tsv`. Older claims: `ANIM-142`, `ANIM-BOLTDRAW-034`, `ANIM-PROJ-026`, `ANIM-140`, `MAGIC-280`,
+`MAGIC-275`, `MAGIC-BOLTLIST-071`, `ANIM-109` (`older-claims.tsv`).
+
+- Trail sheet. In the default draw arm's trail loop (`ANIM-142`: frame = i for point i, oldest first, through slot
+  `R1785`), the sheet index is chosen at `L13615..L13616`: `[esi+0x20]` minus 10 is zero → `ebp = 0`
+  (`L21973 je L21974`); minus 2 more is zero → `ebp = 1` (`L21975 jne L13447` not taken); otherwise
+  `ebp = [esp+0x3c]` (`L13447`). The routine returns with `ret 0xc` after `add esp, 0x20` and four pushes, so at
+  that point `[esp+0x3c]` is its third stack argument; the windows hold no store to it. The sheet is
+  `[L02869 + 4*ebp]` (`L13616`). The loop runs only when `+0x140` is nonzero (`L21976 test`, `je L13614`).
+- Arm choice. The draw indexes the type table `[L02822]` by `+0x20` (`L02842`) and dispatches through the jump
+  table at `L05529` (`L21977`); arm choice reads no producer field.
+- Bolt tag. `R1089` (`vtL02587` slot `+0x50`) tests `+0x20`: minus 0x22 zero → `L05523` (`L05522`); minus 2
+  more nonzero → exit (`L05525 jne L05526`). For code 0x24 it loops over the victim key array `+0xac`, count
+  `+0xb0` (`L21978..L21979`, `cmp ebx, eax` / `jl`), and for loop index ebx computes `edx = ebx mod 7`
+  (`L05565 mov esi, 7`, `cdq`, `idiv esi`) and pushes edx first (`L05566`) before four doubles and
+  `call R1090` (`L05527`). For code 0x22 the first push is the immediate 0x22 (`L05559`, call `L05528`). The
+  generator stores that argument as the tag byte at record offset 6 (`ANIM-BOLTDRAW-034`), and the 0x24 arm draws
+  frame phase + 5·tag (`ANIM-BOLTDRAW-034`).
+
+**Confidence.** High for the sheet selection, the dispatch on `+0x20` and the two tag pushes: listed instructions in
+whole windows. Medium for a weapon-borne picture-36 release: it takes the code-0x24 arm and the `i mod 7` tags only if
+its client record carries code 0x24; which message builds that record for a weapon strike is not read
+(`ANIM-109` lists the code-36 builders). The `[L02869+4k]` read for codes other than 10 and 12 is reached only when
+`+0x140` is nonzero; `ANIM-140` finds appends for pictures 10 and 12 only and did not search other writers. Read in the EN `rom.exe`; the RU `rom.exe` has the same SHA-256 (`d1-counts.tsv`, `rom_exe_ru_equals_en`), which is not a second witness.
+
+**Unknown.** Settle with the original: a hero whose weapon casts Lightning strikes two units; record the client
+record's `+0x20`, `+0xac` count and the tag bytes of its points on the first frames.
+
+**Amends.** None. **Extends.** `ANIM-142`, `ANIM-BOLTDRAW-034`, `MAGIC-275`, `MAGIC-BOLTLIST-071`.
+
+### MAGIC-704
+
+Listing `evidence/n3/listings/w-R0556-0.txt`; entries `evidence/n4/entries.tsv`; stores
+`evidence/n3/dispstores.tsv`. Older claims: `ANIM-TELEPORT-167`, `ANIM-PROJ-026`, `ANIM-BOLTDRAW-034`, `ANIM-177`, `SAV-1203`, `SAV-1323`
+(`older-claims.tsv`).
+
+- Conversion. `ANIM-TELEPORT-167` (High for the arithmetic) reads `R0614`: screen `+0x50` = arithmetic shift right
+  of cache x `+0x28` by 3 minus 32 times the view origin x, `+0x54` alike from `+0x2c`. The stores sit at `L21980`
+  and `L21981` (`dispstores.tsv`), whose nearest call target at or below is `R0614` (`entries.tsv`). The shift is
+  a floor division by 8, so one map pixel is 8 fine units.
+- Draw. `R0556` reads `+0x50` (`L21982`) and `+0x54` (`L21983`) and no other position: x = `+0x50` −
+  trunc(entry `+0x1c` / 2) (`cdq`, `sub eax, edx`, `sar eax, 1`, `L02895..L02846`); y = `+0x54` − trunc(entry
+  `+0x20` / 2) − `+0x10` − `+0x68` (`L02847..L02851`). The bolt arms then subtract 8 from each point
+  (`ANIM-BOLTDRAW-034`).
+
+**Confidence.** High for the draw's operands and the shift (the latter at `ANIM-TELEPORT-167`'s grade). Which call of `R0614` precedes the first paint is Medium: `ANIM-177` (High) binds `R0614` to the projectile table; `SAV-1203` reads that the driver `R0558` does not call it and the view rebuild does; `SAV-1323` reads the state arm's one call at `L16513`, skipped while client world `+0x80` is 0. Also unread: the other screen-field stores (`L21984`, `L21985` in `R2159`; 320 and 255
+stores of displacements 0x50 and 0x54 outside the zone) are not read. Read in the EN `rom.exe`; the RU `rom.exe` has the same SHA-256 (`d1-counts.tsv`, `rom_exe_ru_equals_en`), which is not a second witness.
+
+**Unknown.** Settle with the original: fire a projectile and record its `+0x08`, `+0x28`, `+0x50` and the view origin
+on its first drawn frame.
+
+**Amends.** None. **Extends.** `ANIM-TELEPORT-167`, `ANIM-PROJ-026`, `ANIM-177`, `SAV-1203`, `SAV-1323`.

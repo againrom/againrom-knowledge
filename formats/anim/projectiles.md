@@ -312,6 +312,8 @@ sheet holds 6 frames (12x12 and 24x24). The receiver reads the frame without a
 bound, and every point is centred on frame 0's size. The trail loop runs only
 for a row with Palette non-zero; rows 10 and 12 have Palette 1. — ANIM-142
 
+The trail sheet is `[L02869 + 4k]` with k 0 for code 10, 1 for code 12 and the draw's third stack argument for any other code. The draw picks its arm by `+0x20` alone. The path rebuild (slot `+0x50`) pushes the bolt tag i mod 7 for victim i of a code-0x24 record and 0x22 for a code-0x22 record; which record a weapon-borne release builds is Medium. — MAGIC-703
+
 SAVE does not write the trail; a loaded record starts with an empty one, and
 the driver refills it for pictures 10 and 12. — SAV-1193
 
@@ -564,6 +566,8 @@ The second record's destination-derived raw point coexists with the copied
 source cache. Shared geometry reads that cache; the driver tail later copies
 current raw coordinates into it. Actual first draw and external geometry/paint
 order remain Unknown. — ANIM-TELEPORT-167
+
+The draw reads only screen `+0x50/+0x54`: x = `+0x50` − trunc(width/2), y = `+0x54` − trunc(height/2) − `+0x10` − `+0x68`. Screen `+0x50` is the cache x shifted right by 3 minus 32 times the view x, so 8 fine units make one map pixel (ANIM-177); which call of `R0614` precedes the first drawn frame is not read (SAV-1203, SAV-1323). — MAGIC-704
 
 ANIM-PROJ-025's former decompiled picture-60 phase=actionphase clause is
 partially retracted; the remaining driver clauses stand. — ANIM-TELEPORT-168

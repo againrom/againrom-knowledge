@@ -2679,3 +2679,33 @@ starts.
 
 **Amends.** None; the count of `MAGIC-426` (27) is stated beside this one (43) and left Unknown. **Extends.**
 `MAGIC-426`, `HERO-189`.
+## Spellbook array allocation sites (EXP-0707)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-274 | `R0842` has no rel32 call site and no image dword; of 8 rel32 calls of `R0462` (the Spellbook constructor, SAV-EMBED-039), 7 are followed by a `+0x140` store, `L21949` in `R0656` among them. | High / Medium | ● active | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
+
+### HERO-274
+
+Tables `evidence/n1/callers.tsv`, `evidence/n1/dwordrefs.tsv`, `evidence/n2/callers.tsv`,
+`evidence/n3/dispstores.tsv`; counts `evidence/derived/d1-counts.tsv`. Older claims: `MAGIC-BOOK-002`, `SAV-1029`, `AI-842`, `SAV-EMBED-039`, `UNIT-167`, `UNIT-SPELL-007`
+(`older-claims.tsv`).
+
+- `R0842`: 0 rel32 call or jump sites and 0 image dwords equal to its address (`d1-counts.tsv`).
+- `R0462`: 8 rel32 sites (`L21950`, `L21951`, `L21952`, `L21953`, `L21954`, `L21955`, `L21956`,
+  `L21957`). Within about 0x40 bytes after each, a dword store to displacement 0x140 follows seven of them:
+  `L21958`, `L21959`, `L21960`, `L17378`, `L21961` (inside `R0842`), `L21949`, `L21962`. None follows
+  `L21956`.
+- First learn. `SAV-1029`'s census of the setter `R0464` (33 sites) places one in `R0656` (`L08852`), one in
+  the routine holding `L21958` (`L08848`) and one after `L21959` (`L08851`); the spawn routine `R0184`
+  holds 26.
+
+**Confidence.** High for the two censuses (direct rel32 sites and image dwords; a call through a register formed
+elsewhere is outside both). Medium that each `+0x140` store writes the constructed array into a unit's book: the
+base registers are not traced. Which of these routines builds a generated companion, and whether its first learn is
+the `L08852` setter call, is not read here (the registry's description of `R0656` is a finding aid only). Read in the EN `rom.exe`; the RU `rom.exe` has the same SHA-256 (`d1-counts.tsv`, `rom_exe_ru_equals_en`), which is not a second witness.
+
+**Unknown.** Settle with the original: generate a companion, then dump its `+0x140` array and spell slots before and
+after its first level-up.
+
+**Amends.** None. **Extends.** `MAGIC-BOOK-002` (its `callto` census of `R0842` finds 0 hits; this card adds the dword census, also 0), `SAV-1029`, `AI-842` (the 8 sites of `R0462` and the receiver at `actor+0x140`), `SAV-EMBED-039` (`R0462` builds the Spellbook, not re-read here).

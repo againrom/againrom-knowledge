@@ -1310,3 +1310,54 @@ the constructor default 95 percent; the loader's loot setup can derive again wit
 (`UNIT-PLACEFRONTIER-099`, Medium), so the floor of a unit with an equipped weapon after load is not shown to be
 maximum mana.
 **Extends.** `MOVE-120`, `UNIT-DERIVE-003`, `HERO-194`.
+## Client caster facing and class field during a cast (EXP-0707)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-245 | Arm 0x86 (`L03098..L07982`) and action-8 arm `L02712` of `R0548` store no `+0x6c`, and the virtual slots they call are unread; four other driver arms set it. A client caster in a cast keeps its prior `+0x6c` in the code read. | Medium | ● active | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
+| UNIT-246 | The `+0x20` store `L03226` in arm 0x86 writes the new 0x14c-byte record built by `R0609` (message byte `+0xc`), not the caster; HERO-188 already lists it among the projectile-record stores; the caster value at ShootDelay is Unknown. | High / Unknown | ● active | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
+
+### UNIT-245
+
+Stores `evidence/n2/dispstores.tsv`, `evidence/n3/dispstores.tsv`; counts `evidence/derived/d1-counts.tsv`. Older
+claims and their committed listings: `MAGIC-693` (EXP-0706 `w-R0548-0.txt`, `-1.txt`, `-2.txt`), `MAGIC-262`
+(EXP-0502 `cast-message.txt`), `MAGIC-261`, `ANIM-109` (EXP-0432 arm-0x86 listing).
+
+- Census. Displacement-0x6c stores in `L17150..L17151`: 1 (`L02537`), outside arm 0x86. In
+  `L21999..L13700`: 8, of which four in `R0548` (`L02533`, `L02534`, `L02535`, `L02536`); `L13631`
+  writes the new record of the producer `R0620` from caster `+0x6c`; three in `R0558`
+  (`L13256`, `L13622`, `L13445`). Displacement-0x85 stores in `L17150..L17151`: 6, none in
+  `L03098..L07982`.
+- Action 8. `MAGIC-693` reads the arm at `L02712` (table index 7). Its instructions `L02712..L22000` hold no
+  `+0x6c` store and leave by `L22001 jmp L22002`, `L22000 jmp L22002` or `jne L02500`; `L02500..L22003`
+  stores `+0x70` and jumps to `L22002`, past the store at `L02536`. The tail from `L22002` holds no `+0x6c` store
+  (EXP-0706 `w-R0548-1.txt`, `w-R0548-2.txt`).
+- So in the arms read the drawn facing keeps the value the previous action's arm wrote (byte `+0x85` at `L02534`
+  or `L02535`, `+0xbc >> 4` at `L02536`, `+0x85` at `L02533`).
+
+**Confidence.** Medium: the arms read hold no store, but 148 displacement-0x6c stores outside the zones are not classified, base registers are not traced, the action-8 arm calls three virtual slots whose bodies are unread (`L02719` `vt+0x60`, `L02722` and `L22004` `vt+0x5c`) as does the driver entry (`vt+0x50`, `L02575`, `MAGIC-693`), so a `+0x6c` store inside them is not excluded, no arm read tests for a target, and whether the server sends a facing message before a no-target cast is
+not read. Read in the EN `rom.exe`; the RU `rom.exe` has the same SHA-256 (`d1-counts.tsv`, `rom_exe_ru_equals_en`), which is not a second witness.
+
+**Unknown.** Settle with the original: cast a no-target spell from a client caster facing a known direction and record
+`+0x6c` and `+0x85` on each frame from the `0x86` message to the end of action 8.
+
+**Amends.** None. **Extends.** `MAGIC-693`, `MAGIC-262`, `MAGIC-261`.
+
+### UNIT-246
+
+Listing `evidence/n3/listings/w-L03098.txt`; stores `evidence/n2/dispstores.tsv`; counts
+`evidence/derived/d1-counts.tsv`. Older claims: `MAGIC-262`, `MAGIC-261`, `HERO-188`, `HERO-190`, `ANIM-117`, `ITEM-136`, `ALM-CLS-054` (`older-claims.tsv`).
+
+- `L05319 push 0x14c`, `call R0747` allocates; a nonzero result is constructed by `R0609` (`L03002`) and
+  kept at `[ebp-0xa44]` (`L22005..L22006`). `L03226 mov [ecx+0x20], eax` stores the zero-extended byte
+  `+0xc` of the message record `[ebp-0xa3c]` (`L22007..L22008`) into that new object. The arm is entered only when
+  the type table `[L02822]` holds an entry for that byte (`L05318..L03012`).
+- Census. Displacement-0x20 stores: 85 in the zones of pass N2 and 680 outside them. `L02143` (hero creation,
+  `MAGIC-262`) and `L05372` (the producer's new record, `MAGIC-261`'s window) are among the 85.
+
+**Confidence.** High for the `L03226` store and its object. The caster `+0x20` writers are listed at `HERO-188` (High / Medium: creation, force, the 17 arms of `R0551`, virtual init, base copy; 10 call sites of `R0551`); the 85 and 680 are stores of displacement 0x20 of any object and are not reduced by base register. Unknown: the value at ShootDelay after an equipment change (`ANIM-117`: equipment does not re-select a placed human's class when no `+0x18c` bit 0 is set; `HERO-190`). Read in the EN `rom.exe`; the RU `rom.exe` has the same SHA-256 (`d1-counts.tsv`, `rom_exe_ru_equals_en`), which is not a second witness.
+
+**Unknown.** Settle with the original: change a mage's weapon, then cast; record the drawable's `+0x20` at the
+equipment message, at the cast message and at ShootDelay.
+
+**Amends.** None. **Extends.** `MAGIC-262`, `HERO-188` (this card re-reads its `L03226` entry).

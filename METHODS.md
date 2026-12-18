@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6808. Observation: 143. Static analysis: 5896. Mixed: 769.
+Claims labelled: 6816. Observation: 143. Static analysis: 5904. Mixed: 769.
 
 ## Ledger ai
 
@@ -1340,6 +1340,7 @@ Claims labelled: 6808. Observation: 143. Static analysis: 5896. Mixed: 769.
 | HERO-XPMAP-204 | mixed | ● active (branch candidate) |
 | HERO-268 | static analysis | ● active |
 | HERO-271 | static analysis | ● active |
+| HERO-274 | static analysis | ● active |
 
 ## Ledger inv
 
@@ -1844,6 +1845,9 @@ Claims labelled: 6808. Observation: 143. Static analysis: 5896. Mixed: 769.
 | MAGIC-693 | static analysis | ● active |
 | MAGIC-694 | static analysis | ● active |
 | MAGIC-695 | static analysis | ● active |
+| MAGIC-702 | static analysis | ● active |
+| MAGIC-703 | static analysis | ● active |
+| MAGIC-704 | static analysis | ● active |
 
 ## Ledger menu
 
@@ -2223,6 +2227,8 @@ Claims labelled: 6808. Observation: 143. Static analysis: 5896. Mixed: 769.
 | MOVE-304 | static analysis | ● active |
 | MOVE-305 | static analysis | ● active |
 | MOVE-309 | static analysis | ● active |
+| MOVE-318 | static analysis | ● active |
+| MOVE-319 | static analysis | ● active |
 
 ## Ledger pal
 
@@ -6891,6 +6897,8 @@ Claims labelled: 6808. Observation: 143. Static analysis: 5896. Mixed: 769.
 | UNIT-231 | static analysis | ● active |
 | UNIT-236 | static analysis | ● active |
 | UNIT-239 | static analysis | ● active |
+| UNIT-245 | static analysis | ● active |
+| UNIT-246 | static analysis | ● active |
 
 ## Ledger video
 

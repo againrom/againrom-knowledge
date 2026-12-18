@@ -195,6 +195,8 @@ arrays; bow class 14 and crossbow class 15 have arrays. State 6's weapon
 bypass is the death control. Body art and registry geometry are separate.
 — MAGIC-262
 
+Arm 0x86 and the action-8 arm store no `+0x6c`; in the code read a caster casting keeps the facing its previous action wrote (Medium; the virtual slots the arms call are unread). — UNIT-245 The arm's `+0x20` store at `L03226` writes the new projectile record's picture, not the caster's class; the caster's `+0x20` writers are listed at `HERO-188`; its value at ShootDelay after an equipment change is Unknown. — UNIT-246
+
 The cast producer reads the class from the caster drawable's `+0x20` at the ShootDelay tick
 and from no server field (`HERO-187`). An equipment change by the item-move command reaches that
 field when the client handles the equipment message the same command sends, so a cast whose
