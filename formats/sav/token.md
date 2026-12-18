@@ -304,3 +304,13 @@ is the opcode-0x88 message the sender builds is not read. A notification
 discrepancy after LOAD is a hypothesis. These local EN/RU listings are one
 image. Confidence remains Medium; actual object removal and complete client
 draw remain Unknown. — SAV-1397
+
+## Effect construction rows
+
+`R1049` has 18 rel32 call sites and `R1047` (the parsed `Effects` text) 8. In the 15 to 36 instruction windows after the
+`R1049` calls no store has displacement 4 and the kind `+0x3c` is stored as 0x29, 0x2a, 0x31, 0x15 or from a register
+at 8 sites and not at the other 10 (Medium for those 10); stores after a window's end are not excluded (SAV-1679, High /
+Medium). The constructors store 0 (MAGIC-EFFECT-015, SAV-1369), but SAV-1369 records non-zero `+0x04` in 1,839 of 3,535
+saved Effect records, unexplained. MAGIC-EFFECT-015 counts eleven arms calling `R1047` against 8 rel32 sites here; the
+reading of those 8 as the directed eight stays Medium.
+— SAV-1679

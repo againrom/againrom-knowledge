@@ -1058,3 +1058,11 @@ The Human and Humanoid equip and remove slots `+0x38`, `+0x3c`, `+0x40` call no 
 That a Human's kill value `+0x1c` keeps its value from the last slot-`0x54` call across a skill gain with an equip or a
 removal is Medium (item bodies other than the weapon's unread). An item use (`L18679`) recomputes it; the template
 build and a price Effect also write it (HERO-216), and seven slot-`0x54` callers stay unread. — HERO-268, HERO-216
+
+## Timed effect owner after LOAD (first game)
+
+A timed Effect rebuilt by LOAD keeps its remaining duration and kind but holds owner `+0x44` = 0: the archive creator
+`R1559` calls the zero constructor `R1049` and the serializer omits `+0x44`, so a poison tick after LOAD makes no
+credit call (SAV-1680, Medium; MAGIC-454). — SAV-1680
+
+Trace output: the turn and script trace flags are read in the world tick and the script machine, and three readers format a line while the fourth passes a buffer built before its window, all sent through `R0443` (AI-1322, High / Medium; the `0x91` record and the reader census are Medium: AI-378, SAV-791). Placed heroes: no rel32 serializer call lies in the map loader and type-6 spawner zone (51 sites; calls through a register or a vtable slot and other senders of the equipment message are outside the census), so that a placed hero's first equipment message comes from another caller is Medium and its order against his first attack is Unknown (HERO-271; MAGIC-426 counts 27 of the 51 sites as -1 or a register mask against 43 here, left Unknown). The cast cue waits the AttackDelay of the drawn class record (MAGIC-693). Scroll use: a scroll taken from the pack whose first effect is null or not kind 0x29 ends the order at an exit that only restores the frame and calls nothing; that the unit is not put back is Medium (ITEM-329, High for the exit; ITEM-259). Cast admission: `R0268` reads no target health and refuses only on mana (MAGIC-694); a scroll Teleport sends its cell message in the admission tick (MAGIC-695). — AI-1322, HERO-271, ITEM-329, MAGIC-694, MAGIC-695, MAGIC-693, ITEM-259

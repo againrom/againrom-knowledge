@@ -338,3 +338,11 @@ Unknown.
 
 An owner series stores both records with actionphase advancing one per head
 sub-tick and fixed points across the relocation. — SAV-1255
+
+## Cue class record and the placed hero's first equipment message
+
+The action driver `R0548` loads the class record indexed by the drawable's `+0x20` once at entry; the action-8 arm
+compares the clock `+0x94` with that record's `+0x100` before calling the cue slot `+0x60`, so the cast cue waits the
+AttackDelay of the drawn class (MAGIC-693, High / Medium). None of the 51 rel32 calls of the serializer `R0059` lies
+in the map loader and type-6 spawner zone; that a placed hero's first equipment message is sent by another caller is Medium (calls through a register or a vtable slot and other senders are outside the census; MAGIC-426 counts 27 sites as -1 or a register mask against 43 here), and its
+order against his first attack or cast is Unknown (HERO-271, High for the census; MAGIC-426). — MAGIC-693, HERO-271

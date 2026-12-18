@@ -575,3 +575,12 @@ record. — SAV-1255, ANIM-TELEPORT-172
 At a cast release the stored target `actor+0x5c` is passed as is; the prelude of the apply tests the target only against null (MAGIC-644; arms of ids 20, 6, 11 read it further, MAGIC-482); what a deleted target does is Unknown.
 
 Of the shipped weapon spells, Fire Arrow, Lightning and Stone Curse read the target's virtual predicates `vt+0x2c` and `vt+0x34`, its owner and, for Stone Curse, the word `+0xca` at application, and, in the bodies read, no distance or sight; Prismatic Spray's selector ranks by distance and gates by visibility; the transport flight of Fire Arrow and Lightning is unread (MAGIC-645, Medium).
+
+## Cast record segment distance
+
+The cast producer `R0620` measures from the caster's raw point `+8`, `+0xc` to the target's footprint centre
+`+0x58`, `+0x5c` (or, with no target word, to the caster's own `+0x88`, `+0x8c`): the 32-bit squares of the two
+differences are summed and rooted in floating point, truncated toward zero by `__ftol`, and divided by 200 (picture
+10) or 384 (picture 12) with truncation toward zero, into record `+0xa0`; the divisions apply to pictures 10 and 12 only, and the other arms store 13, 1, 21 or 0
+(MAGIC-692, High / Medium; ANIM-147).
+— MAGIC-692

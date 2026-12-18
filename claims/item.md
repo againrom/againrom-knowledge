@@ -5534,7 +5534,7 @@ Evidence is a static read of the EN `rom.exe` (SHA256 `942e9b72610eeba2f3d74930e
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-259 | Getter `R2173` returns 0 for a list whose dword `+0xc` is zero; scroll arm `L00038` ends the order for 0 with no restore in its window; the unit staying out of the pack is Medium (`ITEM-USE-113`, `ITEM-WHOLE-128`, `ITEM-250`). | High / Medium | ● active | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
+| ITEM-259 | Getter `R2173` returns 0 for a list whose dword `+0xc` is zero; scroll arm `L00038` ends the order for 0 with no restore in its window; the unit staying out of the pack is Medium (`ITEM-USE-113`, `ITEM-WHOLE-128`, `ITEM-250`). | High / Medium | ● active (amended) | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
 | ITEM-260 | Item use `R0935` at health above 0 deletes the potion; a charges-only (mode 4) Effect is applied once through `vt+0x40` by `R0612` and stored nowhere, and a health kind adds to health capped at `+0x96`. | High / Medium | ● active | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
 | ITEM-261 | A mana potion drunk from the pack by a fighter with a mana pool is deleted at health above 0; kind 9 adds its operand to `+0x9a` capped at `+0x9c` with no mage gate. | High / Medium | ● active | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
 
@@ -5552,6 +5552,9 @@ So an item whose list has dword `+0xc` zero gives a null record and the order en
 **Confidence.** High for the three bodies and the arm's branches: each is read whole in a committed listing. Medium that "the effect list of an item is empty" is the zero case of dword `+0xc`: the list object's field is named only by the helper's compare, and no published claim reads that field as the element count of the item's list. Medium that `[list+4]` holds the first node rather than a sentinel: the node layout is not read. Medium for the callers other than `L00038`: the other call sites of `R2173` are not censused here. Medium that the taken unit is not returned: the window ends at `L18705`, the exit tail `L08617` is read only through `ITEM-250` for another order, and `R0095` is read only through `ITEM-WHOLE-128`.
 
 **Amends.** `AI-617`: its Unknown on the body of `R2173` is read (EN image).
+
+**Amended.** By `ITEM-329`: the Unknown on the exit `L08617` is answered; the exit restores the exception frame and
+returns with no call. The unit's absence from the pack stays Medium.
 
 **Unknown.** Settle with the original: order a hero to use, from its pack, an item whose effect list is empty (a hand-built save item); record the pack before and after the order and whether a cast starts.
 
@@ -5581,3 +5584,32 @@ So a fighter with a mana pool gains mana up to its maximum and loses the potion.
 **Confidence.** High for the item fate. Medium for the mana arm and for the absence of a mage test: the arm summary of `ITEM-EFFARM-146` marks kinds 10 and 11 "mage only" and does not mark kind 9 (an absence in a table line, not a read of the arm); it rests on that table and the kind-9 reading of `ITEM-EFFSYM-148` at their grades, and the bodies of the two slot-`+0x38` forwarders are read only through `ITEM-USE-113`. Medium that no other writer of `+0x9a` changes the result (`MAGIC-316`).
 
 **Unknown.** Settle with the original: a fighter with a mana pool below its maximum drinks a mana potion; record the pack and `+0x9a`.
+## Scroll arm exit with an empty or foreign first effect (EXP-0706)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-329 | The exit `L08617` restores the exception frame and returns (`ret 4`) with no call; a scroll whose first effect is null or not kind 0x29 reaches it with the unit taken by `R0095` not returned (Medium: `ITEM-259`, `AI-1222`). | High / Medium | ● active | [EXP-0706](../experiments/EXP-0706-rom1-magic-3/) |
+
+### ITEM-329
+
+Listing `evidence/n2/listings/w-L08617.txt` (`L08617..L00529`, 7 instructions, to `ret 4`). Older claims:
+`ITEM-259`, `AI-617`, `ITEM-250`, `AI-1018`, `AI-1222`, `ITEM-WHOLE-128` (`older-claims.tsv`).
+
+- Exit. `mov ecx, [ebp-0xc]`, `mov fs:[0], ecx`, `pop esi`, `pop ebx`, `mov esp, ebp`, `pop ebp`, `ret 4`: it restores
+  the exception frame and returns; it calls nothing and stores nothing else.
+- Path. The scroll arm takes the item from the pack through `R0095` (`L18704`), passes `item+0x20` to `R2173`
+  and jumps to `L08617` when the record is null or its byte `+0x3c` is not 0x29 (`L18700..L18701`, `ITEM-259`,
+  `AI-617`). `R0095` unlinks an entry of the requested count or splits it (`AI-1222`, `ITEM-WHOLE-128`).
+- So item-cast on a scroll with an empty effect list or a first effect other than kind 41 reaches an exit that calls
+  nothing. That the unit taken by `R0095` is then out of the pack and not deleted rests on the older readings
+  (`ITEM-259`, `AI-1222`, `ITEM-WHOLE-128`, Medium); this window shows only that the exit calls nothing.
+
+**Confidence.** High for the exit body. Medium for the composed outcome, including "the pack loses that unit" and
+"undeleted": the arm is `ITEM-259`'s and `AI-617`'s read, `R0095` is `AI-1222`'s, and an empty list is the zero
+case of the list's `+0xc` (`ITEM-259`, Medium).
+
+**Unknown.** Settle with the original: as `ITEM-259`, order a hero to use from the pack a scroll whose effect list is
+empty, and compare the pack before and after.
+
+**Amends.** `ITEM-259`: its Unknown on the unread exit `L08617` is answered (the exit calls nothing). **Extends.**
+`ITEM-259`, `ITEM-250`, `AI-617`.

@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6799. Observation: 143. Static analysis: 5887. Mixed: 769.
+Claims labelled: 6808. Observation: 143. Static analysis: 5896. Mixed: 769.
 
 ## Ledger ai
 
@@ -681,6 +681,7 @@ Claims labelled: 6799. Observation: 143. Static analysis: 5887. Mixed: 769.
 | AI-1310 | static analysis | ● active |
 | AI-1311 | static analysis | ● active |
 | AI-1316 | static analysis | ● active |
+| AI-1322 | static analysis | ● active |
 
 ## Ledger alm
 
@@ -1338,6 +1339,7 @@ Claims labelled: 6799. Observation: 143. Static analysis: 5887. Mixed: 769.
 | HERO-XPKILL-203 | static analysis | ● active (branch candidate) |
 | HERO-XPMAP-204 | mixed | ● active (branch candidate) |
 | HERO-268 | static analysis | ● active |
+| HERO-271 | static analysis | ● active |
 
 ## Ledger inv
 
@@ -1515,9 +1517,10 @@ Claims labelled: 6799. Observation: 143. Static analysis: 5887. Mixed: 769.
 | ITEM-320 | static analysis | ● active |
 | ITEM-321 | static analysis | ● active |
 | ITEM-323 | static analysis | ● active |
-| ITEM-259 | static analysis | ● active |
+| ITEM-259 | static analysis | ● active (amended) |
 | ITEM-260 | static analysis | ● active |
 | ITEM-261 | static analysis | ● active |
+| ITEM-329 | static analysis | ● active |
 
 ## Ledger magic
 
@@ -1837,6 +1840,10 @@ Claims labelled: 6799. Observation: 143. Static analysis: 5887. Mixed: 769.
 | MAGIC-658 | static analysis | ● active |
 | MAGIC-659 | static analysis | ● active |
 | MAGIC-682 | static analysis | ● active |
+| MAGIC-692 | static analysis | ● active |
+| MAGIC-693 | static analysis | ● active |
+| MAGIC-694 | static analysis | ● active |
+| MAGIC-695 | static analysis | ● active |
 
 ## Ledger menu
 
@@ -5639,6 +5646,8 @@ Claims labelled: 6799. Observation: 143. Static analysis: 5887. Mixed: 769.
 | SAV-1663 | static analysis | ● active |
 | SAV-1669 | static analysis | ● active |
 | SAV-1675 | static analysis | ● active |
+| SAV-1679 | static analysis | ● active |
+| SAV-1680 | static analysis | ● active |
 
 ## Ledger session
 

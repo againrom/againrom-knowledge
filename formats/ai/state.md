@@ -398,3 +398,7 @@ mana (UNIT-239, AI-968, Medium). Through the three rel32 call sites of the autoc
 send the setting mod 3, signed; the start sends it raw) the human participant's `+0x58` at a new game's start is 50 by
 default, and 3..100 only for a registry value of 3..100 (SAV-1675, Medium for other senders and writers).
 — AI-1316, MAGIC-682, MAGIC-465, HERO-256, UNIT-239, AI-968, SAV-1675
+
+## First-game cross-references (magic set 3)
+
+Trace output: the turn and script trace flags are read in the world tick and the script machine, and three readers format a line while the fourth passes a buffer built before its window, all sent through `R0443` (AI-1322, High / Medium; the `0x91` record and the reader census are Medium: AI-378, SAV-791). Placed heroes: no rel32 serializer call lies in the map loader and type-6 spawner zone (51 sites; calls through a register or a vtable slot and other senders of the equipment message are outside the census), so that a placed hero's first equipment message comes from another caller is Medium and its order against his first attack is Unknown (HERO-271; MAGIC-426 counts 27 of the 51 sites as -1 or a register mask against 43 here, left Unknown). The cast cue waits the AttackDelay of the drawn class record (MAGIC-693). Scroll use: a scroll taken from the pack whose first effect is null or not kind 0x29 ends the order at an exit that only restores the frame and calls nothing; that the unit is not put back is Medium (ITEM-329, High for the exit; ITEM-259). — AI-1322, HERO-271, ITEM-329, MAGIC-693, ITEM-259

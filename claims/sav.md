@@ -19820,3 +19820,70 @@ record both again.
 
 **Amends.** `SAV-726`: its Unknown on a UI emission is answered for the three rel32 senders. **Extends.** `SAV-666`,
 `MENU-057`, `MOVE-142`, `VIDEO-077`.
+## Effect construction sites and the loaded timed Effect (EXP-0706)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1679 | In the 15 to 36 instruction windows after the 18 calls of R1049 no store has displacement 4 and kind 0x3c is stored at 8 sites (0x29, 0x2a, 0x31, 0x15 or a register), not at 10; later stores not excluded. | High / Medium | ● active | [EXP-0706](../experiments/EXP-0706-rom1-magic-3/) |
+| SAV-1680 | LOAD builds an Effect by `R1559` -> `R1049` (owner `+0x44` 0), reads kind, mode, operand and id, runs no attach: remaining duration returns, the owner does not; per-kind children are not enumerated. | Medium | ● active | [EXP-0706](../experiments/EXP-0706-rom1-magic-3/) |
+
+### SAV-1679
+
+Census `evidence/n2/callers.tsv` (rel32 sites: 18 of `R1049`, 8 of `R1047`), 18 windows
+`evidence/n3/listings/w-<site>.txt` from each `R1049` site to the site plus 0x80 (15 to 36 instructions; each
+ends before its routine returns except `w-501086`, `w-L09036`, `w-L09037`), derived `evidence/derived/d1-effect-sites.tsv`.
+Older claims: `SAV-1369`, `SAV-1058`, `SAV-906`, `SAV-907`, `MAGIC-EFFECT-015` (`older-claims.tsv`).
+
+- Rows. The 8 sites of `R1047` (`L16456` .. `L21936`, all in `R0003`) build an Effect from the parsed
+  `Effects` text (`MAGIC-EFFECT-015`); these are read here as the directed eight and get no window. The other rows
+  are the 18 sites of `R1049`. `MAGIC-EFFECT-015` counts eleven arms that call `R1047` and five that use
+  `R1049`; this census finds 8 rel32 sites of `R1047` and 18 of `R1049`. The two counts are not reconciled
+  and are left Unknown on the committed listings, and reading "the directed eight" as the 8 `R1047`
+  sites stays Medium.
+- Token `+0x04`. `SAV-1369` reads the Token zero constructors storing `+0x04` = 0 through `R1624` and the Effect
+  constructors writing none. No instruction of the 18 windows stores to a displacement of 4 (`stores_disp4` 0 in
+  every row). The windows are 15 to 36 instructions (`+0x80` bytes) and 15 of the 18 end before the routine returns,
+  so a later store is not excluded. `SAV-1369` records non-zero `+0x04` in 1,839 of 3,535 saved Effect records,
+  unexplained, with a writer its two searches cannot see as the live alternative; "stays 0" holds only within these
+  windows and does not answer it.
+- Kind. Stores to `+0x3c` in the windows: `L21937` (from `al`), `L21938` 0x2a and `L21939` 0x29 (the two arms of
+  `cmp edx, 5` on `[ebp-0x50]+0x44`, `L18893`), `L18896` 0x31 and `L21940` (from `dl`), `L21941` 0x15 (with
+  `+0x40` = 0x64 and `+0x3d` from `[L04012]`), `L21942` 0x2a, `L21943` 0x29, `L21944` 0x2a, `L21945` 0x29. The
+  other ten windows store no `+0x3c`: within the window the kind is the 0 that the constructor stores
+  (`MAGIC-EFFECT-015` read `R1049`; `SAV-1058`), to the window's end and no further (Medium for those 10 sites). `w-501086` is the archive creator `R1559`: it returns the new object
+  (`L21946 ret`), and the archive's own read fills the fields.
+- In `w-L21947`, `w-L19195` and `w-L21948`, read in full, each store goes through the register loaded from the local
+  that holds the constructor's result. The derived filter does not resolve base registers in the other windows.
+
+**Confidence.** High for the census and the listed stores within the windows. Medium for the 10 sites with no `+0x3c`
+or `+0x04` store, for the base register of the stores outside the three windows read in full, for stores after each
+window's end, and for reading "the directed eight" as the `R1047` sites (eleven arms against 8 sites,
+`MAGIC-EFFECT-015`, not reconciled). Unknown: what wrote the non-zero `+0x04` values of `SAV-1369`'s corpus.
+
+**Unknown.** Settle with the original: break after each `R1049` call over a mission start, a Fire Ball cast and a
+potion use, and log the new object's `+0x04` and `+0x3c` at the caller's return.
+
+**Amends.** None. **Extends.** `SAV-1369`, `SAV-1058`, `MAGIC-EFFECT-015`.
+
+### SAV-1680
+
+Listing `evidence/n3/listings/w-L09034.txt` (15 instructions, to `ret` at `L21946`). Older claims:
+`ITEM-EFFSAVE-077`, `MAGIC-CONSUME-144`, `MAGIC-454`, `MAGIC-ATTACH-016`, `SAV-907`, `SAV-1679` (`older-claims.tsv`).
+
+- Creator. `L09034` calls `R1049` and returns its result through `[ebp-0x1c]`, `[ebp-0x18]`, `[ebp-0x10]`; it
+  stores nothing into the object. `R1049` clears `+0x44` (registry, a finding aid; `SAV-907`).
+- Serializer. `Effect::Serialize` reads the Token head, kind, mode, the u32 operand and the id byte, and omits `+0x44`
+  (`ITEM-EFFSAVE-077`, High); the packed operand carries the magnitude and the remaining duration and no attach or
+  restart runs in the readers (`MAGIC-CONSUME-144`).
+- Effect. After LOAD a timed Effect keeps its remaining duration and kind, and its owner `+0x44` is 0, so an effect-8
+  tick makes no credit call (`MAGIC-454`). At cast the attach `R0612` copies the Effect into the target's list
+  `+0x20` and sets the id bit in `+0x144` (`MAGIC-ATTACH-016`).
+
+**Confidence.** Medium: composed from `ITEM-EFFSAVE-077` (High / Medium), `MAGIC-CONSUME-144` (High / Medium) and
+`MAGIC-454` (High / Medium / Unknown) with one creator window. Which child objects each of the 49 kinds attaches at
+cast is not read: the per-kind arms of `R0003` and the Effect `vt+0x3c` paths other than `R0612` are open.
+
+**Unknown.** Settle with the original: poison a unit with Poison Cloud, save, load, and record the Effect's `+0x40`,
+`+0x42`, `+0x44` and the caster's experience over ten ticks.
+
+**Amends.** None. **Extends.** `ITEM-EFFSAVE-077`, `MAGIC-CONSUME-144`, `MAGIC-454`.

@@ -6919,3 +6919,142 @@ record the mana word `+0x9a` and the Heal school's experience before the order a
 **Amends.** `HERO-256`: the jump at `L19086` is a five-way switch on `[ebp-0x14]` on the path to `L14298`; the
 per-spell arm is selected at `L03243`; and `[ebp-0x10]` is 0 for a caster with the book bit. `MAGIC-465`:
 `[ebp-0x10]` is read. **Extends.** `MAGIC-TRAIN-018`, `MAGIC-ARM-014`.
+## Cast producer distance, cue class record, admission target reads, scroll Teleport message (EXP-0706)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-692 | Producer `R0620` segments: trunc(sqrt(dx²+dy²)) from caster `+8/+0xc` to target `+0x58/+0x5c` (caster `+0x88/+0x8c` with no target word), divided by 200 or 384 toward zero. | High / Medium | ● active | [EXP-0706](../experiments/EXP-0706-rom1-magic-3/) |
+| MAGIC-693 | `R0548` loads the class record `[L02113][drawable+0x20]` at entry; its action-8 arm (table index 7, `L02712`) compares clock `+0x94` with that record's `+0x100` before cue slot `+0x60`. | High / Medium | ● active | [EXP-0706](../experiments/EXP-0706-rom1-magic-3/) |
+| MAGIC-694 | Admission R0268: no health operand on the target in its window; its one return of 0 (L15295) is the mana refusal; the target also goes to R0269 and R0617, unread. | High / Medium | ● active | [EXP-0706](../experiments/EXP-0706-rom1-magic-3/) |
+| MAGIC-695 | A scroll Teleport (`actor+0x68` set) skips the mana step of `R0268` and sends the cell message `R0618` in that admission unless `caster+0x3c` is 0; the client's first record starts at the caster, the second at the aim point. | High / Medium | ● active | [EXP-0706](../experiments/EXP-0706-rom1-magic-3/) |
+
+### MAGIC-692
+
+Listings `evidence/n1/listings/w-R0620-0.txt` (`R0620..L21900`, 256 instructions, capped) and
+`w-R0620-1.txt` (to `L05382`, 121, the range end). Older claims: `ANIM-147`, `SAV-1130`, `SAV-1142`, `AI-LOS-088`,
+`ANIM-TELEPORT-167`, `MAGIC-288` (`older-claims.tsv`).
+
+- Target point. `L21901` loads the caster's word `+0x86`; a non-zero word is looked up through `L05558` in the
+  hash at `[caster+0xe0]+0x9b8` (`L21902`); a miss jumps to `L21903` (`je` at `L21904`), a hit sets
+  `ebx = node+0xc` (`L21905`). `cmp word [caster+0x86], 0` / `je L16993` (`L13632`, `L21906`): with the word
+  set the record's `+0x88`, `+0x8c`, `+0x90` take the target's `+0x58`, `+0x5c`, `+0x10` (`L16995..L16479`);
+  with it zero they take the caster's own `+0x88`, `+0x8c`, `+0x90` (`L16993..L16994`). `ANIM-TELEPORT-167` reads
+  `+0x58/+0x5c` as the footprint centre (cached position plus 128 × (tile extent − 1)).
+- Caster point. `L21907` and `L21908` read the caster's `+8` and `+0xc`, its raw point, not the cache and not the
+  footprint centre.
+- Arithmetic. dx = record `+0x88` − caster `+8` (`L21909..L21910`), dy = record `+0x8c` − caster `+0xc`
+  (`L21911..L21912`); each is squared by a 32-bit `imul` (`L21913`, `L21914`), loaded by `fild`, summed by
+  `faddp`, rooted by `fsqrt` (`L21915`) and converted by `R0279` (`L21916`), which `AI-LOS-088` reads as
+  `__ftol` with truncation toward zero. The squares are 32-bit products: a difference above 46340 fine units would
+  wrap; no test guards it in the window.
+- Division. The picture `+0x20` minus 10, bounded by `cmp eax, 0x32` / `ja L03010` (segments 0), indexes the byte
+  table `L05380` and the dword table `L05382` (`L05379`, `L05381`; their contents are `ANIM-147`'s read, not
+  this experiment's). Arm `L21917` multiplies by `0x51eb851f`, shifts `edx` right by 6 and adds the sign bit: a
+  signed division by 200 truncated toward zero. Arm `L21918` does the same with `0x2aaaaaab`: a division by 384.
+  Both store record `+0xa0` (`L21919`, `L21920`); the other arms store 13, 1, 21 or 0.
+
+**Confidence.** High for the operands, the order of operations and the two divisions: listed instructions. Medium for
+the unit (the fine coordinate of `SAV-1130`, 256 per cell and 8 per pixel, inferred there), for `+0x58/+0x5c` being
+the footprint centre (`ANIM-TELEPORT-167`) and for the picture-to-arm mapping (`ANIM-147`'s table read).
+
+**Unknown.** Settle with the original: cast Fire Arrow (picture 10) and Fire Ball (picture 12) at a unit and at a cell
+and record, on the client, the caster's `+8`, `+0xc`, the target's `+0x58`, `+0x5c` and the new record's `+0xa0`.
+
+**Amends.** None. **Extends.** `ANIM-147`, `SAV-1142`.
+
+### MAGIC-693
+
+Listings `evidence/n1/listings/w-R0548-0.txt`, `w-R0548-1.txt`, `w-R0548-2.txt` (`R0548..L21921`, 256, 256 and
+33 instructions) and `evidence/n2/tables.tsv` (`t L02482`, 8 targets). Older claims: `MAGIC-TELEPORT-371`,
+`MAGIC-TELEPORT-359`, `MAGIC-CASTANIM-029`, `ANIM-STATE-002`, `ANIM-107`, `ANIM-106`, `ANIM-117`, `ANIM-118`,
+`HERO-190`, `MAGIC-426` (`older-claims.tsv`).
+
+- Load. `L02636 mov eax, [esi+0x20]`, `L05327 mov ecx, [L02113]`, `L02637 mov edi, [ecx+eax*4]`: `edi` is the
+  class record of the drawable's `+0x20` at the call's entry. `L21922` loads the vtable into `ebx`; the virtual
+  `+0x50` call at `L02575` follows the load, so a class change inside it is not seen by `edi` in this call.
+- Dispatch. With run counter `+0xa0` non-zero (`L02548`, `jne L21923`), the action byte `+0x84` minus 1, bounded
+  by `cmp eax, 7` / `ja L02707`, indexes the table `L02482` (`L21924`); entry 7 (action 8) is `L02712`. No
+  instruction between `L02637` and `L21924` writes `edi`; the writes of `edi` in the listings lie in other arms.
+- Arm. `L02712 mov ecx, [esi+0x94]`, `L21925 mov eax, [edi+0x100]`, `cmp` / `jne L02720`, `L02719 call [ebx+0x60]`:
+  the cue slot (`MAGIC-TELEPORT-359`: `L13062`) runs when the clock equals the class record's `+0x100`, the
+  AttackDelay of `MAGIC-TELEPORT-371`.
+- So the AttackDelay is the drawn class's: the record indexed by the drawable's `+0x20`, which the client derives from
+  equipment (`ANIM-106`, `ANIM-107`); a map-placed hero before his first equipment message holds 1 or 23
+  (`MAGIC-426`).
+
+**Confidence.** High for the load, the table entry and the compare. Medium for `+0x20` being the drawn class index
+(`ANIM-106`, `ANIM-107`) and for its value on a given frame (`MAGIC-426`, `ANIM-117`).
+
+**Unknown.** Settle with the original: a hero mage casts Teleport after a weapon change; record the drawable's `+0x20`
+and the clock at which the cue starts.
+
+**Amends.** None. **Extends.** `MAGIC-TELEPORT-371`, `MAGIC-TELEPORT-359`, `ANIM-118`.
+
+### MAGIC-694
+
+Listing `evidence/n2/listings/w-R0268.txt` (`R0268..R0269`, 201 instructions, to `ret 0x10`); derived
+`evidence/derived/d1-counts.tsv` (`n2_w-R0268_target_health_operands` 0). Older claims: `MAGIC-CAST-003`,
+`MAGIC-TELEPORT-371`, `MAGIC-316`, `MAGIC-340`, `MAGIC-376`, `MAGIC-310`, `MAGIC-485`, `MAGIC-287`, `MAGIC-406`,
+`MENU-CAST-153` (`older-claims.tsv`).
+
+- Arguments. `[ebp+8]` is the caster (`R0442` at `L01998`), `[ebp+0xc]` the target.
+- Mana. With `R0442` non-zero and caster `+0x68` zero (`L21926..L14736`), cost word `+0xc` is compared with
+  mana `+0x9a` (`L05054`, `jle L21927`); a larger cost returns 0 (`L15295`), else the cost is subtracted
+  (`L05055`, `L05057`). `L15295` is the routine's only return of 0; the others return 1 (`L14662`,
+  `L06150`, `L14663`, `L14664`).
+- Target reads. `cmp [ebp+0xc], 0` (`L21928`); the position record and the size slot `vt+0x1c` (`L18235`, size
+  above 1 adds the axes of `R0863` and `R0862`); identity with the caster (`L18587`, `je L18588`). No
+  instruction in the window has an operand at `+0x94` or `+0x96`. The target pointer also goes on to `R0269`
+  (`L16971..L03027`) and to the target sender `R0617` (`L21929..L03024`); neither is read here
+  (`MAGIC-287` reads their senders' effects, not a health test).
+- Heal at a full target. In the admission window the target is not tested for health, so the admission admits it and
+  charges mana (`MAGIC-406`); the Heal arm caps the amount at maximum minus current, 0 for a full target
+  (`MAGIC-485`).
+- Click and hover gates. Not read here. `MENU-CAST-153` reads cursor replacement and a click body with no repeated fog
+  test; it leaves the cursor adapter, the move builder, the panel helpers and the input dispatcher unread and says
+  nothing of health.
+
+**Confidence.** High for the body's compares and target operands in the window. Medium for the helpers called on the
+target (`R0287`, `R0289`, `R1010`, `L05872`, `R0863`, `R0862`, `L06144`), whose bodies are not read
+here, and for the two routines the target pointer reaches (`R0269`, `R0617`). Unknown for the click and hover
+gates.
+
+**Unknown.** Whether a click or hover gate refuses Heal at a full target. Settle with the original: cast Heal from
+the book at a unit at maximum health, by click and by hover; record mana `+0x9a` before and after and whether message
+`0x86` is sent.
+
+**Amends.** None. **Extends.** `MAGIC-CAST-003`, `MAGIC-340`, `MAGIC-485`, `MAGIC-287`.
+
+### MAGIC-695
+
+Listings `evidence/n2/listings/w-R0268.txt` and `evidence/n1/listings/w-R0620-0.txt`, `w-R0620-1.txt`. Older claims:
+`MAGIC-317`, `AI-617`, `AI-610`, `MAGIC-TELEPORT-371`, `MAGIC-TELEPORT-358`, `MAGIC-376`, `MAGIC-DELIVERY-170`,
+`ANIM-147`, `ANIM-TELEPORT-167`, `MAGIC-288`, `MAGIC-287`, `AI-829` (`older-claims.tsv`). `MAGIC-TELEPORT-371` already
+read `R0268` whole with the same branches; this claim adds the scroll skip and the client records.
+
+- Server. The scroll arm stores the scroll in `actor+0x68` (`AI-617`); `L05053 cmp [caster+0x68], 0` / `jne L14665`
+  skips the mana block. A non-mage whose `+0x74` is non-zero and equal to `+0x68` returns 1 at `L14662` with no
+  send (`L18588..L21930`, `MAGIC-376`). For a Spell whose parameter 5 is not 2 (`L03034`, `jne L18656`),
+  `R0416(caster)` returns 1 when the caster's `+0x3c` is 0 and the routine returns 1 at `L06150` with no send.
+  Otherwise the Spell Target test `R0621` (`L05216`) zero sends the cell message `R0618` on `L00522` with
+  the point built at `[ebp-0xc]` (`L21931..L03025`). The branches are `L03034 cmp [eax], 2` / `jne L18656`,
+  `L03033 call R0416` / `je L21932`, `L05216 call R0621` / `je L21931`. Teleport reaches `R0618`
+  only when its Spell Target is not 1 and its Delivery is not 2: those two values are data (`MAGIC-287`: parameter 4 is
+  the Spell Target, parameter 5 the Delivery; `MAGIC-DELIVERY-170`), not read in this experiment. `R0416` is read by
+  `AI-829` (returns nonzero when `caster+0x3c` is zero). The admission is called from the actor tick (`L01994`,
+  `L01995`, `AI-610`), so the message leaves in the admission's tick; the send sub-tick goes to `actor+0x138`
+  (`MAGIC-TELEPORT-371`).
+- Client start records. Picture 60 skips the ShootOffset branch (`L21933 cmp [ebp+0xa4], 0x3c` / `je L05375`): the
+  first record's `+8` is caster `+0x58` + (class `+0x8c` − class `+0x84`) / 2 − class `+0x34` (`cdq`, `sub`, `sar`:
+  halving toward zero) and `+0xc` the same with `+0x5c`, `+0x90`, `+0x88`, `+0x38` (`L05375..L16482`). For picture
+  60 (`L21934`) a copy is built by `L03008` (`L03009`); its `+8` and `+0xc` take the copy's `+0x88`, `+0x8c` plus
+  the same half extents minus class `+0x34`, `+0x38` (`L21935..L13399`), and `+0x10` its `+0x90`: the aim point.
+
+**Confidence.** High for the branches and stores listed. Medium for which actors hold `+0x3c` zero (the executor gate
+`L01796` of the older claims; no writer census here), for `+0x74` (`MAGIC-376`), for the scroll's Spell parameter 5
+(`MAGIC-DELIVERY-170`) and for `+0x88/+0x8c` being the aim point of a cell message (`MAGIC-288`).
+
+**Unknown.** Settle with the original: read a Teleport scroll from the pack of a hero and record the sub-tick of the
+`0x86` message, `actor+0x138`, and the two records' `+8`, `+0xc` on the first client frame.
+
+**Amends.** None. **Extends.** `MAGIC-317`, `MAGIC-TELEPORT-371`, `MAGIC-TELEPORT-358`, `MAGIC-287`, `AI-829`.

@@ -635,3 +635,14 @@ damaged (below half health when the floor word is non-zero; skipped when that fl
 book's id-6 record is looked up without a null test and its cost word is not above mana `+0x9a`; it tests no range,
 position or floor at that compare (AI-1316, High; AI-FOLLOWHEAL-118). An admission refusal is expected to repeat the
 install (AI-1316, Medium; the cadence is Unknown). — AI-1316, AI-FOLLOWHEAL-118
+
+## Admission target reads, scroll Teleport message and the scroll arm exit
+
+The admission `R0268` has no health operand on its target in its window, and its one return of 0 (`L15295`) is the
+mana refusal; the target pointer also goes to `R0269` and `R0617`, unread. Admission: no refusal of Heal at a
+target at maximum health (MAGIC-694, High / Medium); click and hover gates not read (Unknown; MENU-CAST-153 says
+nothing of health). The Heal arm adds 0 for a full target (MAGIC-485). A scroll Teleport skips the mana step and sends the cell message `R0618` in the admission's own tick,
+unless the caster's `+0x3c` is 0 or a non-mage's `+0x74` equals `+0x68`, which return 1 with no message, and only when
+the spell's Spell Target is not 1 and its Delivery is not 2 (MAGIC-695, High / Medium; MAGIC-287, MAGIC-DELIVERY-170). The scroll arm's exit `L08617` only restores the frame and returns without a call; that a scroll taken from
+the pack whose first effect is null or not kind 0x29 is not put back is Medium (ITEM-329, High for the exit; ITEM-259).
+— MAGIC-694, MAGIC-695, ITEM-329

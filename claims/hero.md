@@ -2640,3 +2640,42 @@ use after the gain.
 **Extends.** `ITEM-EQUIP-006`, `SAV-EQUIPCALL-554`; both already say the Humanoid and Human wrappers omit the trailing
 `+0x54` call (High / Medium), which this read confirms from the bodies. `ITEM-USE-113` (potion use commits through
 `Item::Equip`) and `ITEM-CORPSE-034` (the strip call at death) are older reads of the same slots.
+## Serializer call sites and a map-placed hero's first equipment message (EXP-0706)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-271 | No rel32 call of R0059 lies in R0128..L16573 (51 sites: 20 push -1, 23 a register); whether a placed hero's first equipment message comes from outside is Medium. | High / Medium | ● active | [EXP-0706](../experiments/EXP-0706-rom1-magic-3/) |
+
+### HERO-271
+
+Census `evidence/n4/pushes.tsv` (51 rel32 call sites of `R0059` with the push immediates of the 8 preceding
+instructions); derived `evidence/derived/d1-counts.tsv` (`n4_rel32_sites_R0059` 51, `n4_sites_R0128_L16573`
+0). Older claims: `MAGIC-426`, `HERO-189`, `HERO-191`, `ANIM-129`, `ANIM-117`, `UNIT-239`, `MISSION-108`
+(`older-claims.tsv`).
+
+- Masks. Taking the first push of six or more hex digits as the mask: `ffffffff` at 20 sites, `bf7fff7f` at 5,
+  `1f001304` at 2, `a08000` at 1, and no such immediate (a register or a stack value) at 23 (20 + 5 + 2 + 1 + 23 =
+  51; a recount of `pushes.tsv`). `MAGIC-426` counts "27 of the 51 sites pass -1 or a register mask"; here -1 is 20 and
+  a register or stack value 23, 43 in all. The two readings differ and `MAGIC-426` does not state its rule for a
+  "register mask"; the committed `pushes.tsv` gives 43 under the first-push rule above, and the disagreement is left
+  Unknown.
+- Map placement. No rel32 call site lies in `R0128..L16573`, which holds the loader `R0128` and the spawner
+  `R0151` (`UNIT-239`). The census covers rel32 calls of `R0059` only; calls through a register or a vtable
+  slot, and other senders of `0x76` or `0x9c`, are outside it. That the first field and equipment messages of a
+  map-placed hero are sent by a caller outside the zone is therefore Medium: the spawner derives the class and places
+  the actor without a rel32 serializer call of its own.
+- Order. `MAGIC-426` reads one serializer call queuing the field message before the equipment message, and a
+  creation that derives class 1 or 23 over empty slots; on the local path the command, the actor walk, the flush and
+  the client dequeue run in that order in one timer step (`MISSION-108`). Which caller sends first for a placed hero,
+  and whether a producer runs before that equipment message is handled, is not read.
+
+**Confidence.** High for the census and its zone count (51 sites, 0 in the zone). Medium for "the first message comes
+from outside the zone": a call through a register or a vtable slot, and other senders of `0x76` or `0x9c`, are outside
+a rel32 census, and the zone end `L16573` is the older zone of `EXP-0705`, not a routine boundary read here.
+
+**Unknown.** Settle with the original: a map placing an npc with the `Hero` flag and a weapon; on the first frames
+record the drawable's `+0x20`, the first `0x76` or `0x9c` message for that unit and the first attack or cast it
+starts.
+
+**Amends.** None; the count of `MAGIC-426` (27) is stated beside this one (43) and left Unknown. **Extends.**
+`MAGIC-426`, `HERO-189`.

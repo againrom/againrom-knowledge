@@ -14404,3 +14404,41 @@ whether the process faults.
 
 **Amends.** `AI-FOLLOWHEAL-118`: the routine decodes to 59 instructions to `ret 8`, not 47 (`AI-965`'s count).
 **Extends.** `AI-965`, `AI-969`, `AI-1259`.
+## What the trace-flag readers emit (EXP-0706)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1322 | The four trace-flag readers test the turn flag `+0` (`L08493`, `L08494`) or the script flag `+4` (`L08495`, `L21884`); when set, three format a line and the fourth passes a pre-built buffer to `R0443` on `L00522`. | High / Medium | ● active | [EXP-0706](../experiments/EXP-0706-rom1-magic-3/) |
+
+### AI-1322
+
+Listings `evidence/n4/listings/w-L08527.txt`, `w-L08712.txt`, `w-L00394.txt`, `w-L00395.txt` (25, 27, 25 and 24
+instructions; the windows start at the `+0x118` load); census `evidence/n3/dispany.tsv` (6 displacement-0x118
+instructions within the 193 zones around the `.text` positions of `L00285`, `evidence/n2/dwordrefs.tsv`);
+`evidence/n5/cstr.tsv`. Older claims: `SAV-791`, `SAV-647`, `AI-378`, `MENU-113`, `ALM-OUTCOME-323` (`older-claims.tsv`).
+
+- Census. The six instructions are the four readers and the two console toggles `L08487`, `L08486` (`AI-378`),
+  as `SAV-791` found over its complete `[base+0x118]` census (Medium there).
+- `L08527` (in `R0076`): `cmp [edx], ebx` / `je L21885`; set, it divides by `[esi+0xa4c]`, formats with
+  `R1196` and the format at `L21886` (`L21887`), and calls `R0443` with `ecx` = `L00522` (`L21888`,
+  `L00287`).
+- `L08712` (in `R0428`): `cmp [edx+4], ebx` / `je L21889`; set, it formats with `L08497` (`L21890`) and calls
+  `R0443` on `L00522` (`L21891`, `L21892`).
+- `L00394` (in `R0262`): `mov edx, [ecx+4]`, `test` / `je L21893`; set, it formats with `L21894` (`L21895`)
+  and calls `R0443` on `L00522` (`L21896`, `L21897`).
+- `L00395` (in `R0262`): `cmp [eax], 0` / `je L00892`; set, it passes a buffer formatted before the window to
+  `R0443` on `L00522` (`L21898`, `L21899`).
+- Where. `AI-378` reads `R0443` on `L00522` as building the record with `+9` = `0x91`, the chat line, and sending
+  it through `R0217`; where a client shows such a line is `AI-378`'s Unknown. The format texts are not printed by
+  the instrument (`cstr.tsv`: not plain names).
+
+**Confidence.** High for the four tests, the format addresses and the calls. Three readers format a line in their
+window; the fourth (`L00395`) passes a buffer built before its window, so "formats a line" is not shown for it.
+Medium that `ebx` is zero at `L08493` and `L08495` (set before the windows), for the census (`SAV-791`, Medium: a
+pointer held elsewhere is outside a displacement search) and for the `0x91` record kind and its destination
+(`AI-378`: High / Medium / Unknown). The other 27 command-line switches are not read here.
+
+**Unknown.** Settle with the original: toggle Alt+D and Alt+T in a privileged session and record the `0x91` lines a
+client receives per tick, and start the program with each of the 28 switches of `MENU-113` and record what changes.
+
+**Amends.** None. **Extends.** `AI-378`, `SAV-791`, `MENU-113`.
