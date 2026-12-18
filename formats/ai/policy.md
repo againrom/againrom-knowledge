@@ -350,3 +350,15 @@ Sight map writers: the clear and the stamp have 4 rel32 sites each and the unit 
 acquisition (`AI-983`); at direct-call depth 3 (`AI-718`; executor jump-table targets and the callees' indirect calls
 unread, `AI-868`) and over rel32 sites, a target-set strike reaches them only through acquisition or reacquisition
 (Medium / Unknown). — AI-1311
+
+Escort heal and mana floor: the escort healer `R0305` tests the protected unit's damage (skipped when a non-zero
+floor is at least `+0x9c` + 3), then compares the cost word of the book's id-6 record, not null-tested, with mana
+`+0x9a`, not with the floor `+0xa0`; it reads no range or position (AI-1316, High). A refused admission is expected to
+repeat the install (AI-1316, Medium; the cadence is Unknown). A book caster makes the school-training call before the
+Heal arm's exits if the id-6 table entry is the arm read (MAGIC-682, MAGIC-465, HERO-256, Medium). The type-6 spawner
+runs the derive before it stores the owner, so the floor is maximum mana at that derive; the loader's loot setup can
+derive again with the owner set, so the floor of a unit with an equipped weapon after load is not shown to be maximum
+mana (UNIT-239, AI-968, Medium). Through the three rel32 call sites of the autocasting sender (Ctrl+U and Game Options
+send the setting mod 3, signed; the start sends it raw) the human participant's `+0x58` at a new game's start is 50 by
+default, and 3..100 only for a registry value of 3..100 (SAV-1675, Medium for other senders and writers).
+— AI-1316, MAGIC-682, MAGIC-465, HERO-256, UNIT-239, AI-968, SAV-1675

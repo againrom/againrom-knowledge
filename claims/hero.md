@@ -2137,7 +2137,7 @@ Evidence is a static read of the EN `rom.exe` (SHA256 `942e9b72610eeba2f3d74930e
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| HERO-216 | The kill award reads the victim's `+0x1c`; a human's `vt+0x54` stores it, the skill-experience sink does not, so a kill reads the last `vt+0x54` call or a price Effect, unless one of 34 other stores reaches a human. | Medium | ● active | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
+| HERO-216 | The kill award reads the victim's `+0x1c`; a human's `vt+0x54` stores it, the skill-experience sink does not, so a kill reads the last `vt+0x54` call or a price Effect, unless one of 34 other stores reaches a human. | Medium | ● active (amended) | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
 
 ### HERO-216
 
@@ -2154,6 +2154,8 @@ So a human gaining skill experience keeps its `+0x1c`; a kill reads the value of
 **Confidence.** Medium. The reader, `R0978`, the sink and the derive are read whole. Not read: the base object of the other 34 stores (a register-base `+0x1c` operand does not name its struct; 18 further functions hold them), the kind 1 arm of `R0843` beyond the table of `ITEM-EFFARM-146`, the bodies of the 7 other functions that call slot `0x54` (`R0932`, `R0184`, `R0656`, `R0883`, `R1038`, `R1035`, `R1627`; `R0931` and `R0976` are read in EXP-0651 listings and only call it after an item use or give), the sink's callees (`R1561`, `R1343`, `R0903`, `R0059`), the derive's callees (`R0874`, `R2109`, `R0840`, `R0839`, `R0903`), the construction and load paths that first set `+0x1c`, and any caller outside the zone (the sweep lists 3467 further hits for the same patterns, not classified here).
 
 **Unknown.** Settle with the original: a hero of known valuation gains skill experience, then another hero kills it; compare the killer's gain with half the valuation before and after the gain. Statically: windows of the 7 unread slot `0x54` callers and of the 18 unread functions with `+0x1c` stores.
+
+**Amended.** `HERO-268`: the Human and Humanoid equip and remove slots `+0x38`, `+0x3c`, `+0x40` (`R0933`, `R0975`, `R0934`) are read to their returns; these three bodies call no slot `0x54` and store nothing at `+0x1c`; the item's own `vt+0x38` bodies other than the weapon's are not read.
 
 ## Join walk retry and the singleton word +0x11c
 
@@ -2181,7 +2183,7 @@ Instrument: Capstone linear decode of the EN image, passes N21, N23 and N26; cou
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| HERO-256 | In `R0003` the caster's `vt+0x68` call (`L02776`) precedes the arm dispatch, so a refused Heal still reaches it when `[ebp-0x10]` and caster `+0x68` are both zero (`MAGIC-465`; `[ebp-0x10]` not read); the Heal arm calls no award. | High / Medium | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+| HERO-256 | In `R0003` the caster's `vt+0x68` call (`L02776`) precedes the arm dispatch, so a refused Heal still reaches it when `[ebp-0x10]` and caster `+0x68` are both zero (`MAGIC-465`; `[ebp-0x10]` not read); the Heal arm calls no award. | High / Medium | ● active (branch candidate, amended) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
 
 ### HERO-256
 
@@ -2194,6 +2196,8 @@ Instrument: Capstone linear decode of the EN image, passes N26, N27 and N28.
 **Confidence.** High for the order of the prelude call and the dispatch jump in one window and for the arm's body from `L20457` to its exit. Medium for the link from the prelude to the arm (`MAGIC-450`, `MAGIC-465`) and for the local `[ebp-0x10]`: the call is reached when `[ebp-0x10]` and caster `+0x68` are both zero.
 
 **Unknown.** The value of `[ebp-0x10]` on a Heal cast. The run that settles it: the EN original, Heal cast on a target at -10 or below, comparing the caster's school experience before and after.
+
+**Amended.** `MAGIC-682`: `[ebp-0x10]` is stored 0 for a caster whose `+0x4c` bit 2 is set (`L05222..L21837`; the span `L21838..L05223` is `MAGIC-TRAIN-018`'s and `MAGIC-465`'s read); the per-spell arm is selected by the jump at `L03243` (the table link to the arm read is Medium, `MAGIC-404` gives `L03244`), and the jump at `L19086` is a five-way switch on `[ebp-0x14]` on the path to `L14298`.
 
 ## Experience total and maxima
 
@@ -2588,3 +2592,51 @@ and the EN totals reproduce an independent earlier count.
 **Unknown.** A mission join rewrites cells between human participants and a reference player
 (`AI-DIPLO-005`), and script action 10 can change a cell; the counts are the loader's, not those
 of a running mission. Whether RU `Horror.alm` loads players by another route is not read.
+## A Human's kill value against skill gain and item change (EXP-0705)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-268 | The Human and Humanoid equip and remove slots (`R0933`, `R0975`, `R0934`) call no actor slot `0x54` (High). That the kill value `+0x1c` keeps its value across an equip or removal is Medium (other item bodies unread). | High / Medium | ● active | [EXP-0705](../experiments/EXP-0705-rom1-magic-2/) |
+
+### HERO-268
+
+Listings `evidence/n5/listings/w-R0933.txt` (25 instructions to `ret 4`), `w-R0975.txt` (21, to `ret 4`),
+`w-R0934.txt` (18, to `ret 4`); census `evidence/n5/dwordrefs.tsv`. Older claims: `HERO-216`, `ITEM-EQUIP-006`,
+`SAV-EQUIPCALL-554`, `ITEM-HUMEQ-030`, `ITEM-162`, `MOVE-309`, `UNIT-PLACEFRONTIER-099`, `HERO-209`, `ITEM-ARMFOLD-033`,
+`ITEM-USE-113`, `ITEM-CORPSE-034` (`older-claims.tsv`).
+
+- Slots. The image holds `R0933` at `L17891` and `L17890`, `R0975` at `L21839` and `L21840`, `R0934`
+  at `L21841` and `L21842`, and `R0978` at `L21843` and `L21844` (`dwordrefs.tsv`, `.rdata`): slots `+0x38`,
+  `+0x3c`, `+0x40` and `+0x54` of the tables `L00002` and `L00003`.
+- `R0933` (slot `+0x38`) tests the item with `R0214` against the string at `L04584` and on both branches calls
+  the item's `vt+0x38` with the actor (`L21845`, `L21846`), then returns.
+- `R0975` (slot `+0x3c`) calls the actor's own `vt+0x38` with the item (`L21847`) and, for a non-null result, calls
+  `R0929` on the container `[actor+0x7c]` with it (`L21848`), then returns.
+- `R0934` (slot `+0x40`) returns 0 for a null item; otherwise it calls the item's `vt+0x3c` with the actor
+  (`L21849`) and returns the item.
+- None of the three calls a slot of the actor other than `+0x38`, and none stores at `+0x1c`. The recompute is slot
+  `+0x54`, `R0978`: `ftol(0.01 x` the five skill-experience dwords `+0x1d0..+0x1e0)` stored at `+0x1c`
+  (`HERO-216`, `ITEM-ARMFOLD-033`). The Unit table's wrappers `R0931`, `R0976`, `R0932` do call slot `0x54`
+  (`HERO-216`), where the Unit's slot is a stub; the Human table replaces them with these three.
+- Skill gain. The sink `R0810` adds to `+0x1cc+4i` and calls `vt+0x50`, not `vt+0x54`; the derive `R0280` stores
+  no `+0x1c` (`HERO-216`). An item's own `vt+0x38` (the weapon's `R0850`) calls the actor's `vt+0x50`
+  (`UNIT-PLACEFRONTIER-099`), the derive, not `vt+0x54`.
+- So after a skill gain a Human's `+0x1c`, which the kill award halves (`HERO-209`), holds the value of the last slot
+  `+0x54` call: the template build (`R0656`) or an item use (`R0935` at `L18679`), or a price Effect's add
+  (`L18680`, `HERO-216`). The three bodies read here do not change it. The recompute sources named are the item use
+  (`L18679`), the template build and a price Effect (`HERO-216`); seven slot-`0x54` callers of `HERO-216` and the 34
+  other `+0x1c` stores stay unread. An equip or removal leaving the value unchanged is Medium, since the item's own
+  `vt+0x38` and `vt+0x3c` bodies other than the weapon's are not read.
+
+**Confidence.** High for the three bodies and the slot positions, each read to its return or listed by the census.
+Medium for the conclusion: the item classes' `vt+0x38` and `vt+0x3c` bodies other than the weapon's, the container
+add `R0929` and the 34 other `+0x1c` stores of `HERO-216` are not read here.
+
+**Unknown.** Settle with the original: a hero with known skill experience gains experience, then puts on and takes
+off a weapon, then is killed; compare the killer's award with half of the value before the gain; repeat with an item
+use after the gain.
+
+**Amends.** `HERO-216`: the Human equip and remove slots are read and call no slot `0x54` and store nothing at `+0x1c`.
+**Extends.** `ITEM-EQUIP-006`, `SAV-EQUIPCALL-554`; both already say the Humanoid and Human wrappers omit the trailing
+`+0x54` call (High / Medium), which this read confirms from the bodies. `ITEM-USE-113` (potion use commits through
+`Item::Equip`) and `ITEM-CORPSE-034` (the strip call at death) are older reads of the same slots.

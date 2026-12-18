@@ -3018,7 +3018,7 @@ Action opcode 6's sub-dispatch is on `Par0 − 1`, bound `L01125` comparing the 
 
 **Confidence.** High for the control flow and the id (the routine is 47 instructions read whole and every cited encoding re-reads; the two conditions are separated by `L01147 JNZ L01138`, a `rel8`). **Unknown** what spell 6 *is* — the id is taken from the instruction, not resolved against a spell table, and `+0x9a`/`+0x9c`/`+0xa0` are read as cost-side operands rather than identified
 
-**Amended.** `AI-965`: the record returned by the lookup at `L01140` is not tested for zero before `L18495` (the whole routine decodes to 59 instructions to `ret 8`, against the 47 counted here; not reconciled). `AI-968`: `+0xa0` is the side-percentage floor of `HERO-MP-006` and `UNIT-DERIVE-003`, not an unidentified cost-side operand.
+**Amended.** `AI-965`: the record returned by the lookup at `L01140` is not tested for zero before `L18495` (the whole routine decodes to 59 instructions to `ret 8`, against the 47 counted here; not reconciled). `AI-968`: `+0xa0` is the side-percentage floor of `HERO-MP-006` and `UNIT-DERIVE-003`, not an unidentified cost-side operand. `AI-1316`: the whole routine decodes to 59 instructions from `R0305` to `ret 8` at `L18402`, in a window read to its return; the count 47 is not the routine's.
 
 ### AI-FOLLOWDEATH-119
 
@@ -11630,7 +11630,7 @@ Listings `evidence/nav/p1/q7-blow-R0246.txt`, `evidence/nav/p3/q7-blow-caller-R0
 | AI-965 | The escort healer `R0305` casts when the record's cost word is not above the mana word (signed 16-bit, `jg` skips); the floor word picks any-damage (floor 0) or below-half-health, and its lookup result has no null test. | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
 | AI-966 | Other Heal-capable bodies hold no mana compare before the cast (`R0394` arms; slot caster arm of `R0209` per `MAGIC-237`) or one cost compare (`L14677`); no class slot holds Heal; `L14677` has no caller (Medium). | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
 | AI-967 | No two Heal paths share a mana-test routine: `R0113`, `R0015` and `R0305` each hold their compare inline with three different operands; the one shared mana test is the cast admission after `R0018`. | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
-| AI-968 | The floor word `actor+0xa0` is a percentage of maximum mana set by `Player+0x58` (constructor default 95, command-written); no roster record field was found reaching it (Medium), and `R0113` reads neither. | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
+| AI-968 | The floor word `actor+0xa0` is a percentage of maximum mana set by `Player+0x58` (constructor default 95, command-written); no roster record field was found reaching it (Medium), and `R0113` reads neither. | High / Medium | ● active (amended) | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
 | AI-969 | With no Heal in its book `R0113` and `R0015` return without a cast or buff; `R0305` reads the cost word of a null record when the protected unit is damaged (`L14677`, unreached, the same); a fault is Unknown. | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
 
 ### AI-962
@@ -11735,6 +11735,8 @@ So the floor is a side setting; the value for a given unit is the Player's `+0x5
 **Confidence.** High for the sites and arithmetic in this range (`HERO-MP-006` is the older sweep of the whole image). Medium for the absence of another writer and for the default: `SAV-726` narrows the producer surface and does not close it, and the population searched is the one named above.
 
 **Unknown.** In the original, a map unit of a computer Player with maximum mana above 1 and a Heal book, loaded from an installed map: record `actor+0xa0` after load, with a watch on `Player+0x58`.
+
+**Amended.** `UNIT-239`: the type-6 spawner's derive (`L04446`) runs before the owner store `L06024`, with `+0x14` zero from the base constructor, so the floor is maximum mana at the spawner's derive; the loader's loot setup can derive again with the owner set (`UNIT-PLACEFRONTIER-099`, Medium), so the floor of a unit with an equipped weapon after load is not shown to be maximum mana.
 
 ### AI-969
 
@@ -14349,3 +14351,56 @@ break on `L21801` and `L21802` to name their callers.
 
 **Amends.** None. **Extends.** `AI-718`, `AI-868`, `AI-GROUPSEE-068` (its caller set: the six `R0110` sites, as
 `AI-1258` counts).
+## The defend arm's checks before Heal (EXP-0705)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1316 | The escort healer `R0305` (59 instructions, no exception frame) tests damage, then the book's id-6 cost word (not null-tested) against mana `+0x9a`, not the floor; it reads no range or position. Repeat on refusal: Medium. | High / Medium | ● active | [EXP-0705](../experiments/EXP-0705-rom1-magic-2/) |
+
+### AI-1316
+
+Listing `evidence/n1/listings/w-R0305.txt` (`R0305..L18402`, 59 instructions to `ret 8`). Older claims:
+`AI-FOLLOWHEAL-118`, `AI-789`, `AI-962`, `AI-965`, `AI-967`, `AI-969`, `AI-529`, `AI-DEFEND-111`, `AI-FOLLOW-112`
+(`older-claims.tsv`), and for the
+order and admission `MAGIC-221`, `AI-349`, `MAGIC-239`, `AI-1259`, `MAGIC-CADENCE-127`, `MAGIC-406`.
+
+- Frame. The routine pushes `ebx`, `ebp`, `esi`, `edi` and returns with `ret 8`; it holds no `fs:[0]` access, so it
+  installs no exception frame of its own. It decodes to 59 instructions, the count `AI-965` gives; `AI-FOLLOWHEAL-118`
+  counted 47.
+- Restorative gate. With the floor word `actor+0xa0` zero (`test ax, ax` / `jne L01138`, `L18518..L01147`) the
+  id is 6 when the protected unit's word `+0x94` is below `+0x96` (`cmp cx, [eax+0x96]` / `jge L18536`, a signed
+  16-bit compare). With the floor nonzero, `movsx` floor `>=` `movsx` `+0x9c` + 3 skips (`L21834` / `jge L18536`),
+  else the id is 6 when `+0x94` is below `+0x96` shifted right arithmetically by 1 (`sar cx, 1`, `cmp` / `jge`,
+  `L21835..L01139`).
+- Knowledge. `R0017(actor+0x140, 6)` (`L21836..L01140`) and then `mov dx, [eax+0xc]` (`L18495`): no test of the
+  returned record. `R0017` returns 0 for an index at or past the list count or an entry whose first dword is 0
+  (`AI-349` read it whole; its list helpers `R0030`, `R0031` are not read), so a book without id 6 reads address
+  `0xc` (`AI-969`). The book pointer itself is tested by the caller (`AI-FOLLOWHEAL-118`, `L01056..L01134`).
+- Mana. `cmp dx, [esi+0x9a]` / `jg L18035` (`L01141..L01142`): the cost word above the current mana skips the
+  cast. The floor `+0xa0` takes no part in this compare; it chooses only the damage threshold above.
+- Order. On a pass it stores `ord+0x60` = 1 (`L01143`, `ord` = `[actor+0x158]`), calls the lookup a second time
+  (`L18498`) and passes that record, the protected unit and the actor to `R0018` (`L01144`). With no cast
+  (`ebx` = 0) it calls `R0306(actor, protected)` (`L01145`). No store to the actor or the order lies in the body
+  besides `ord+0x60`.
+- Range. The body reads no position, distance or reach. `R0018` writes kind 8, the target and `ord+0x14` = Spell
+  `+9` (`MAGIC-221`, `AI-349`); the kind-8 executor's reach or facing failure approaches (`MAGIC-239`).
+- Admission refusal. The shared admission `R0268` returns 0 when the cost word exceeds mana, leaving phase,
+  countdown and completion unchanged (`MAGIC-CADENCE-127`, `MAGIC-406`). With `ord+0x60` = 1 the install is expected to
+  keep `ord+0x08` = 8 and repeat until mana reaches the cost or another writer replaces `ord+0x08` (`AI-1259` read the
+  `R0015` heal install for a walking member, a different path; `MAGIC-CADENCE-127`, High / Unknown, reads three
+  attempts and one skipped tick after a completed cast, and its cadence for this path is Unknown). The repetition is a
+  composition, Medium. Since `R0305` passes only when cost does not exceed mana, a refusal needs mana to
+  fall between the defend pass and the admission.
+
+**Confidence.** High for the body: every branch, compare and store is a listed instruction of a window read to its
+return. Medium for the composed parts: the lookup's miss value and the null read rest on `AI-349` and `AI-969` (the
+list helpers are unread and the effect of a read at `0xc` was not observed), the order and admission on the cited
+claims, and the repetition of a refused install (composed from `AI-1259` and `MAGIC-CADENCE-127`; the range is the
+kind-8 executor's, `MAGIC-239`, High / Medium).
+
+**Unknown.** Settle with the original: a computer creature with a book holding Heal escorts a damaged unit, first
+with mana at the cost and then one below; then with a book without Heal. Record `ord+8`, `ord+0x60`, mana `+0x9a` and
+whether the process faults.
+
+**Amends.** `AI-FOLLOWHEAL-118`: the routine decodes to 59 instructions to `ret 8`, not 47 (`AI-965`'s count).
+**Extends.** `AI-965`, `AI-969`, `AI-1259`.

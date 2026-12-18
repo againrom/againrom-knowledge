@@ -803,3 +803,10 @@ PointEffect byte `+0x41` is 1 from both SpellEffect base constructors and `(Spel
 At a cast release the stored target `actor+0x5c` is passed as is; the prelude of the apply tests the target only against null (MAGIC-644; arms of ids 20, 6, 11 read it further, MAGIC-482); what a deleted target does is Unknown.
 
 Of the shipped weapon spells, Fire Arrow, Lightning and Stone Curse read the target's virtual predicates `vt+0x2c` and `vt+0x34`, its owner and, for Stone Curse, the word `+0xca` at application, and, in the bodies read, no distance or sight; Prismatic Spray's selector ranks by distance and gates by visibility; the transport flight of Fire Arrow and Lightning is unread (MAGIC-645, Medium).
+
+A book caster (`+0x4c` bit 2 set, `+0x68` zero) makes the school-training call `L02776` (guards and branches read
+in MAGIC-682; the span `L21838..L05223` is the read of MAGIC-465, unread in MAGIC-682); Heal
+(id 6) then reaches the per-spell jump `L03243` through `L21855`, and the Heal arm's exits at health -10 or below
+and at `+0x98` zero come after the call if the id-6 table entry is the arm MAGIC-465 read (Medium; MAGIC-404 reads the
+entry as `L03244`). Whether a target at -10 or below reaches the apply is unread (MAGIC-682, High / Medium;
+MAGIC-465, HERO-256). — MAGIC-682, MAGIC-465, HERO-256

@@ -285,3 +285,10 @@ The Units streamer stores a damage pair for attack kinds 3 and below only: kind 
 ## Defence bytes at creation
 
 For a creature built by the Units constructor chain, the strike reduction byte `+0xce` is cleared with the block at `+0xbe` and is not streamed (slots 24 to 28 land `+0xcf..+0xd3`); the end-of-creation fold adds the modifier byte `+0x10e` onto it; `L17042`, `R0657`, `R0210` and the equip routines also write the `+0xbe` block and are not excluded (`UNIT-196`, Medium). The protection bytes `+0x10e..+0x113` are cleared with the modifier block; the only direct store is the constant 100 from three routines (`R0823`, `R0065`, `R0430`; four call sites; `HERO-MODDK-161` names them as the chargen and fresh-hero routine, the `.ini` Humans arm and the `+god` order arm); the join `R0064` is not a caller (`UNIT-197`, Medium). Shipped Armor and Shield blocks add zero to these bytes (`ITEM-ARMFOLD-033`, whose event-order clause is retracted; only its block-fold statement is cited here), no effect arm stores into them (`ITEM-EFFARM-146`) and weapon equip stores none (`HERO-MODDK-161`); the attach slot `+0x3c` of a Units creature, a block loaded from a save and the callees of `vt+0x50` are unread.
+
+## Mana floor at placement
+
+The type-6 spawner calls the class derive (`vt+0x50`) before it stores the owner at `actor+0x14`; the base
+constructor stores `+0x14` = 0, so at that call the derive takes its null arm and the floor word `+0xa0` is maximum
+mana `+0x9c`. The loader's loot setup can derive again with the owner set (an equipped weapon's `vt+0x50` call), so the
+floor of a unit with an equipped weapon after load is not shown to be maximum mana (UNIT-239, High / Medium). — UNIT-239

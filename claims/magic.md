@@ -5864,7 +5864,7 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 |---|---|---|---|---|
 | MAGIC-463 | A staged AreaEffect built in a world step's actor pass is first driven in a later step's area pass: stage k on relative step 1 + 3k (Medium); a DirectDamage occupant loses health in the stage call (Medium). | High / Medium | ● active (amended) | [EXP-0650](../experiments/EXP-0650-rom1-fidelity-unknowns/) |
 | MAGIC-464 | A body's attachments tick before the health branch, so poison keeps lowering a fallen unit's health; health at or below -10 sets action 0x10 only after the death countdown ends. | High / Medium | ● active | [EXP-0650](../experiments/EXP-0650-rom1-fidelity-unknowns/) |
-| MAGIC-465 | A hero mage's book Heal at a hostile Player's unit has paid mana at admission and, when `ebp-0x10` is 0, trains the school before the per-id dispatch; the Heal arm's diplomacy test then skips the heal (Medium). | High / Medium | ● active | [EXP-0650](../experiments/EXP-0650-rom1-fidelity-unknowns/) |
+| MAGIC-465 | A hero mage's book Heal at a hostile Player's unit has paid mana at admission and, when `ebp-0x10` is 0, trains the school before the per-id dispatch; the Heal arm's diplomacy test then skips the heal (Medium). | High / Medium | ● active (amended) | [EXP-0650](../experiments/EXP-0650-rom1-fidelity-unknowns/) |
 
 ### MAGIC-463
 
@@ -5912,6 +5912,8 @@ Listings `evidence/nav/p1/q4-apply-prelude-R0003.txt` and `evidence/nav/p1/q4-he
 **Amends.** `MAGIC-302`: the Heal arm's diplomacy test exits on low bit 1 (Medium).
 
 **Unknown.** Settle with the original: a hero mage orders Heal at a living unit of a hostile Player; record the mana word `+0x9a` and the Heal school's experience before the order and after recovery, and the target's health.
+
+**Amended.** `MAGIC-682`: `[ebp-0x10]` is stored 0 for a caster whose `+0x4c` bit 2 is set (`L05222..L21837`), so a book caster with `+0x68` zero makes the training call; the span `L21838..L05223` is this claim's read (with `MAGIC-TRAIN-018`), not windowed in `MAGIC-682`, and the link from the id-6 table entry to the arm is Medium (`MAGIC-404` gives `L03244`).
 ## EXP-0680 Q1 claims
 
 Evidence is a static read of the EN `rom.exe` (the RU image has the same SHA-256, `evidence/images.tsv`) in the windows of EXP-0680 passes N1 to N3 (`evidence/n1`, `evidence/n2`, `evidence/n3`), with published bodies cited at their grades.
@@ -6865,3 +6867,55 @@ away; save at the use and after arrival and read `+0x50`, `+0x54`, `+0x58`, `+0x
 `ord+0x15` in both saves.
 
 **Amends.** None. **Extends.** `AI-799`, `AI-890`, `AI-535`, `HERO-196`.
+## The training call against the Heal arm's refusal (EXP-0705)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-682 | A book caster (`+0x4c` bit 2 set, `+0x68` zero) makes the training call `L02776`; Heal (id 6) then reaches the jump `L03243`, so the arm's exits come after the call if its table entry is the arm `MAGIC-465` read (Medium). | High / Medium | ● active | [EXP-0705](../experiments/EXP-0705-rom1-magic-2/) |
+
+### MAGIC-682
+
+Listings `evidence/n1/listings/w-R0003.txt` (`R0003..L21838`, 17 instructions; the window stops at its range end)
+and `w-L05223.txt` (`L05223..L21850`, 175 instructions; the range end, before the routine returns). Older claims:
+`MAGIC-465`, `HERO-256`, `MAGIC-TRAIN-018`, `MAGIC-ARM-014`, `MAGIC-571`, `MAGIC-644`, `MAGIC-404`, `MAGIC-428`,
+`MAGIC-450` (`older-claims.tsv`). The span `L21838..L05223` lies between the two windows and is not read in this
+experiment: that `[ebp-0x10]` keeps its value to the compare at `L05223`, and that the call is made on every apply,
+rest on `MAGIC-TRAIN-018` ("every apply from a book", High) and `MAGIC-465` (the prelude read with no branch to the
+epilogue).
+
+- The local. `L05222` calls `R1051` with the caster (`[ebp+8]`) in `ecx`; `L21851..L21837` (`neg eax`,
+  `sbb eax, eax`, `inc eax`, `mov [ebp-0x10], eax`) store 1 when the result is 0 and 0 when it is not. `R1051` returns
+  caster `+0x4c` masked with 2, the spellbook bit (`MAGIC-TRAIN-018`; its body is not windowed here). So `[ebp-0x10]` is
+  0 for a caster with the book bit set and 1 without it.
+- The call. `L05223 cmp [ebp-0x10], 0` / `jne L20455` and `L05224 cmp [caster+0x68], 0` / `jne L20455` guard
+  the call through the caster's vtable slot `+0x68` at `L02776` with the target and the spell id byte `+8`. With the
+  book bit set and no item cast (`+0x68` zero) the call is made. Its body is `MAGIC-TRAIN-018`'s: `R1053` on the two
+  hero vtables (round(Mana Cost / 2) to the Sphere school, mage predicate), a stub on the plain actor vtable.
+- From the call to the arm. From `L20455` to `L03243` the window's branches are local or leave for the area path:
+  `jne L16485` (`L06147`), `jmp L17692` (`L21852`), `jle L17692` (`L09266`), then `jle L21853` when
+  spell bytes `+0xe` + `+0xf` are not positive (`L21854..L05186`), `cmp edx, 6` / `je L21853` on the id byte
+  (`L05083..L21855`), `cmp ecx, 0xb` / `je L21853` (`L05084..L21856`). The fall-through builds a 0x60-byte
+  object and reaches the switch `jmp [ecx*4 + L05081]` at `L19086` on `[ebp-0x14]` - 1 (bounded by `ja L21857` at
+  `L21858`) and `jmp L14298` at `L14299`. At `L21853` the id byte is bounded by `cmp [ebp-0x170], 0x1c` / `ja
+  L03046` (`L05182..L21859`) and `L03243 jmp [ecx*4 + L03242]` selects the arm by spell id (`MAGIC-ARM-014`).
+  No branch in the window targets the epilogue; `MAGIC-465` reads `R0003..L02776` with no branch to the epilogue.
+- The arm. `MAGIC-465` reads the Heal arm `L17705`: target health at or below -10 or word `+0x98` zero leaves for the
+  epilogue (`L17369..L17884`), and the diplomacy test before them. `MAGIC-404` reads the table entry of id 6 as
+  `L03244`, a different entry address from `L17705`; the link from the table to the arm read is Medium and the
+  table is not read here. If the entry is that arm, its exits lie after `L03243`, so a call made for a book caster
+  precedes them; the arm calls no award (`HERO-256`). Whether a target at -10 or below reaches the apply at all is
+  unread.
+
+**Confidence.** High for the local's polarity, the guards, the call and the branches from the call to `L03243`, each a
+listed instruction in this experiment's windows. Medium for the span `L21838..L05223` (`MAGIC-TRAIN-018` and
+`MAGIC-465`'s reads, not windowed here), for the link from the table entry for id 6 to `L17705` (the table contents
+are not read here; `MAGIC-465`, `HERO-256`; `MAGIC-404` gives `L03244`) and for the helper `R1051`, whose body is
+`MAGIC-TRAIN-018`'s read, not this experiment's. Whether the target reaches the apply at all (the caller's tests in
+the actor tick) is not read here.
+
+**Unknown.** Settle with the original: a hero mage casts Heal from the book at a unit whose health is -10 or below;
+record the mana word `+0x9a` and the Heal school's experience before the order and after recovery.
+
+**Amends.** `HERO-256`: the jump at `L19086` is a five-way switch on `[ebp-0x14]` on the path to `L14298`; the
+per-spell arm is selected at `L03243`; and `[ebp-0x10]` is 0 for a caster with the book bit. `MAGIC-465`:
+`[ebp-0x10]` is read. **Extends.** `MAGIC-TRAIN-018`, `MAGIC-ARM-014`.

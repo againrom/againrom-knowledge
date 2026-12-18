@@ -629,3 +629,9 @@ With a Building victim the swing start runs as for a unit: an invisible attacker
 At a cast release the stored target `actor+0x5c` is passed as is; the prelude of the apply tests the target only against null (MAGIC-644; arms of ids 20, 6, 11 read it further, MAGIC-482); what a deleted target does is Unknown.
 
 Of the shipped weapon spells, Fire Arrow, Lightning and Stone Curse read the target's virtual predicates `vt+0x2c` and `vt+0x34`, its owner and, for Stone Curse, the word `+0xca` at application, and, in the bodies read, no distance or sight; Prismatic Spray's selector ranks by distance and gates by visibility; the transport flight of Fire Arrow and Lightning is unread (MAGIC-645, Medium).
+
+The defend arm's escort healer `R0305` (59 instructions, no exception frame) casts id 6 when the protected unit is
+damaged (below half health when the floor word is non-zero; skipped when that floor is at least `+0x9c` + 3), the
+book's id-6 record is looked up without a null test and its cost word is not above mana `+0x9a`; it tests no range,
+position or floor at that compare (AI-1316, High; AI-FOLLOWHEAL-118). An admission refusal is expected to repeat the
+install (AI-1316, Medium; the cadence is Unknown). — AI-1316, AI-FOLLOWHEAL-118

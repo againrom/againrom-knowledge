@@ -202,3 +202,12 @@ remain Unknown. Matching stored `+04/+08/+28` values alone supplies no complete
 native tavern-construction contract. The campaign's
 [eligibility and selection](campaign.md#tavern-eligibility-and-selection)
 consumers impose separate conditions. — SAV-920
+
+The `0x46` subtype-3 sender has three rel32 call sites: Ctrl+U and Game Options send the autocasting setting mod 3
+(signed remainder) and the mission start sends it unreduced. Through these sites the human participant's
+`Player+0x58` at a new game's start is 3..100 only if a registry `AutoCasting` value of 3..100 is in the setting
+(Medium for other senders and writers: indirect calls, other builders of the record and a stored setting are
+unsearched); the default setting 1 gives 50 (SAV-1675, High / Medium; SAV-726). At the type-6 spawner's derive a
+map-placed unit's floor `+0xa0` is its maximum mana; the loader's loot setup can derive again with the owner set, so
+the floor of a unit with an equipped weapon after load is not shown to be maximum mana (UNIT-239, Medium).
+— SAV-1675, SAV-726, UNIT-239

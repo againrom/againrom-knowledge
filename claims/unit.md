@@ -1247,3 +1247,66 @@ actor after `R0914` returns.
 **Amends.** `AI-927`: its Unknown on `actor+0x3c` and `actor+0x1c` of a script cast actor is answered for the
 builder's return (`+0x1c` High / Medium; `+0x3c` Medium); its store at `L18413` is not on the builder's path (an Amended line there).
 **Extends.** `MAGIC-235`, `UNIT-169`.
+## The mana floor of a map-placed unit at placement (EXP-0705)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-239 | The type-6 spawner calls the derive (`L04446`) before it stores the owner (`L06024`); with `+0x14` = 0 the floor `+0xa0` is maximum mana `+0x9c` at that call. The loader's loot setup can derive again with the owner set (Medium). | High / Medium | ● active | [EXP-0705](../experiments/EXP-0705-rom1-magic-2/) |
+
+### UNIT-239
+
+Listings `evidence/n3/listings/w-L15909.txt`, `w-L21875.txt`, `w-L21876.txt`, `w-R0501.txt`, `w-R0497.txt`;
+`evidence/n4/listings/w-R0923.txt`, `w-R0901.txt`, `w-R0902.txt`, `w-L21877-0.txt`, `w-L21877-1.txt`
+(`L21877..L21878`, 279 instructions; the chain stops at the range end). Censuses `evidence/n2/callvt.tsv`,
+`evidence/n2/dispstores.tsv`, `evidence/n3/dispstores.tsv`, `evidence/n4/dispstores.tsv`. Older claims: `MOVE-120`,
+`UNIT-PLACE-034`, `UNIT-PLACEFRONTIER-099`, `UNIT-DERIVE-003`, `HERO-MP-006`, `HERO-194`, `AI-968`, `MOVE-142`,
+`SAV-726`, `UNIT-236`, `HERO-HP-072`, `UNIT-PLACERESIST-087` (`older-claims.tsv`). The spawner's extent
+`R0151..L14132` is `MOVE-120`'s read (it read the spawner whole); the order below is by address, and the span
+`L21878..L21876` is not windowed in this experiment.
+
+- Owner. The spawner reads the element's word `+0x14`, calls `R0425` on `[L00380]` and keeps the result in
+  `[ebp-0x14]` (`L02121..L21879`); a zero result takes the warning path (`cmp [ebp-0x14], 0` / `jne L13864`).
+- Construction. The Unit path calls `R0501` (`L02317`), whose head calls the base constructor `R0923`
+  (`L21880`). The Human path calls `R0497` (`L02316`, `L02314`, `L02315`), which calls `R0902`
+  (`L00506`), which calls `R0901` (`L00504`), which calls `R0923` (`L06038`). `R0923` stores
+  `[this+0x14]` = 0 at `L06039` after installing its vtable (`L09024`). The displacement census finds no store at
+  `0x14` in `R0501..L21881`, `R0497..L21882` or `R0902..R0876`; in `R0923..R0501` it lists
+  `L06039` and three stores in other routines of that range (`L09026`, `L09030`, `L09028`, not attributed here).
+- Between construction and the derive. The chain window `L21877..L21878` holds no operand at displacement `0x14`
+  with an actor base; its calls are the constructors, allocation `R1147`, the element helpers `R0496`,
+  `R0500`, the name routine `R0498`, `__ftol` `R0279`, string helpers `L18410`, `R0906`, `R1687`,
+  `R0567`, the warning `R0422` and the deleting call `vt+4` at `L21883`. The census of `R0128..L16573`
+  lists one call through a `+0x50` slot, `L04446`, whose receiver is `[ebp-0x18]`, the constructed actor
+  (`L21875..L04446`).
+- After the derive. `L06024` stores `[ebp-0x14]` at `[actor+0x14]` after the global-list call `L01792`
+  (`L21876..L06024`); the census lists no other `0x14` store in the spawner.
+- The derive. `vt+0x50` is `R0836` for a Unit and `R0280` for a Human (`MOVE-120`). With `actor+0x14` zero,
+  `R0836` stores `+0xa0` = `+0x9c` (`L12589`) and with it non-zero `+0x9c` x `[+0x14]+0x58` / 100 (`L12588`)
+  (`UNIT-DERIVE-003`); the Human derive has the same two arms (`HERO-MP-006`, `L03906..L18533`, `AI-968`). The
+  fields read are maximum mana `+0x9c` and, through `+0x14`, `Player+0x58`; no roster record or class field.
+- So at the spawner's derive call a placed unit's floor is its maximum mana. The loader runs further steps after the
+  spawner returns: the structure setup and the loot setup `R0461`, which calls the actor's `vt+0x3c` at `L04684`
+  for an item with a nonzero equip selector; a Human's chain reaches the weapon's `R0850`, which calls `vt+0x50` at
+  `L04009` (`UNIT-PLACEFRONTIER-099`, Medium). The owner is stored by then, so such a derive takes the scaled arm.
+  `HERO-HP-072` already read the derive running inside the template build and again at `L04446`, and
+  `UNIT-PLACERESIST-087` places the resistance overrides after the re-derivation. The floor of a unit with an equipped
+  weapon after load is therefore not shown to be maximum mana. Other later derives: the start's `0x46` subtype-3
+  command runs `vt+0x50` for the sending player's list (`MOVE-142`, `SAV-726`) and a load bucket change in `R0451`
+  (`L08234`) calls it (`UNIT-DERIVE-003`). A computer Player sends no such command in the read paths.
+
+**Confidence.** High for the spawner's order (owner lookup, construction, the derive call, the owner store) and the
+base constructor's zero store, each a listed instruction. Medium for the derive's null arm (`L12589`,
+`UNIT-DERIVE-003`'s read) and the Human arm (`HERO-MP-006`'s read), for the absence of a `+0x14` store in callees not
+covered by the census (`R0184` reached from `L00493`, `R0656` past `L21882`, `R0498`), for the span
+`L21878..L21876` (unread here; `MOVE-120` read the spawner whole) and for every later derive (older claims' reads);
+the floor after load for a unit with an equipped weapon is Medium at best.
+
+**Unknown.** Settle with the original: load an installed map with a computer-owned unit that has maximum mana above 1;
+record `actor+0xa0`, `+0x9c` and `+0x14` after load and after the first group pass, for a unit with no equipped item
+and for one with a weapon, and the same for a unit of the human Player after the start command.
+
+**Amends.** `AI-968`: the derive at the spawner's call runs with `+0x14` zero, so its floor there is maximum mana, not
+the constructor default 95 percent; the loader's loot setup can derive again with the owner set
+(`UNIT-PLACEFRONTIER-099`, Medium), so the floor of a unit with an equipped weapon after load is not shown to be
+maximum mana.
+**Extends.** `MOVE-120`, `UNIT-DERIVE-003`, `HERO-194`.

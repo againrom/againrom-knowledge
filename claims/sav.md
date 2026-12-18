@@ -9402,7 +9402,7 @@ boundary and nonminimal vectors.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-726 | Command `0x46` parameter 3 writes Player+0x58 through arm `L07740`: `0..2` stores `(2-x)*50`, `3..100` stores `x`, and any other value keeps the old value. | High / Unknown | ✔ promoted (branch candidate) | [EXP-0317](../experiments/EXP-0317-campaign-player-residuals/) |
+| SAV-726 | Command `0x46` parameter 3 writes Player+0x58 through arm `L07740`: `0..2` stores `(2-x)*50`, `3..100` stores `x`, and any other value keeps the old value. | High / Unknown | ✔ promoted (branch candidate, amended) | [EXP-0317](../experiments/EXP-0317-campaign-player-residuals/) |
 
 ### SAV-726
 
@@ -9437,6 +9437,12 @@ classes other than the unit and human families reachable through `Player+0x20`
 change the `+0x50` derive target; whether selector 0's 100 output ever reaches a
 shipped save; and `Player+0x50` itself, a distinct residual field, not the
 derive slot, which was not located.
+
+**Amended.** `SAV-1675`: the three rel32 call sites of `R1192` are Ctrl+U and
+Game Options, which send the setting `L06258` mod 3 (signed remainder), and the
+mission start, which sends it unreduced; no UI sender among these three sites
+passes 3..100 (Medium for any other sender or writer: no census of indirect calls
+or other builders of the record).
 
 ## LOAD self-pointer repair and authored register constants
 
@@ -19761,3 +19767,56 @@ settles the second.
 
 **Amends.** None. **Extends.** `DLG-MISSION-026` (the sweep adds no sixth displacement-0x118 writer in the mission
 record's cluster).
+## The autocasting setting's route to `Player+0x58` (EXP-0705)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1675 | `R1192` has three rel32 call sites: Ctrl+U and Game Options send `L06258` mod 3 (signed), the start sends it raw; through them the human's `+0x58` is 3..100 only for a registry AutoCasting of 3..100 (Medium); default 1 gives 50. | High / Medium | ● active | [EXP-0705](../experiments/EXP-0705-rom1-magic-2/) |
+
+### SAV-1675
+
+Listings `evidence/n4/listings/w-L06257.txt` (`L06257..L21860`), `evidence/n3/listings/w-L21861.txt`
+(`L21861..L21862`), `w-L21863.txt`, `evidence/n4/listings/w-L21864.txt` (`L21864..L14419`). Censuses
+`evidence/n2/callers.tsv`, `evidence/n2/dwordrefs.tsv`, `evidence/n3/dwordrefs.tsv`, `evidence/n3/entries.tsv`.
+N3's `w-L21865` begins inside an instruction and is not cited. Older claims: `MENU-057`, `MENU-221`, `MENU-073`,
+`MENU-074`, `MOVE-142`, `MAGIC-420`, `VIDEO-077`, `SAV-726`, `SAV-666`, `TOWN-AUTOHEAL-458` (`older-claims.tsv`).
+
+- Senders. The linear `.text` sweep lists three rel32 call sites of `R1192` and no jump: `L21866` (entry
+  candidate `R0374`, the map key handler), `L21862` (entry candidate `L21867`, Game Options) and `L14419`
+  (`R0099`, the start). `R1192` builds record `0x46` subtype 3 with its argument at `+0xe` (`MENU-057`).
+- Ctrl+U. With `[L00627]` non-zero (`cmp` / `je L21868`), `L21869..L21870` add 1 to `[L06258]`, divide by 3
+  (`cdq`, `idiv ecx` with `ecx` = 3) and store the remainder in `[L06258]`; `L21871..L21866` push it and call
+  `R1192`. The remainder takes the dividend's sign: 0, 1 or 2 for a non-negative setting, -2..0 for a negative one.
+- Game Options. After the formation and retreat senders, `L21872..L21862` load `[L06258]`, divide by 3 the same
+  way and push the remainder (`MENU-074`: the OK export writes the radio's index to `L06258` first; the dialog binds
+  the radio to the address at `L21873`, `push L06258`, `MENU-073`).
+- Start. `L21864` loads `[L06258]` and `L21874` pushes it unreduced to `R1192` at `L14419`; `MOVE-142` reads
+  the guard (frontend `+6bc` != 3) and the order after the join.
+- The setting's writers. The 10 `.text` occurrences of the address are the six of the Ctrl+U arm, the radio binding,
+  the Options read and the start read; the options object `L06413` holds it at `+0x24`, set to 1 by the options
+  constructor and loaded from the registry value `AutoCasting` with no range clamp (`VIDEO-077`); the six `.text`
+  occurrences of `L06413` are not classified here.
+- The arm. Subtype 3 stores `Player+0x58` = (2 - x) x 50 for x of 0..2, x for 3..100, and keeps the old value
+  otherwise (`L07740`, `SAV-726`). With the default 1 the start stores 50; 2 gives 0 and 0 gives 100.
+- Result. The human participant's `Player+0x58` after a new game's start is (2 - setting) x 50 for a setting of 0..2,
+  50 by default, written by the arm `L07740` from the start's record; a computer Player keeps the constructor's 95
+  (`SAV-666`, itself in 3..100). Among the three rel32 call sites the two UI senders cannot pass 3..100: both
+  reduce the setting mod 3 (signed remainder). A registry `AutoCasting` of 3..100 would stay in
+  `L06258` until the first Ctrl+U or Options OK and reach the arm raw at the start, which stores it as the
+  percentage. Scope: the human participant's new-game start.
+- Population. Searched: rel32 call and jump sites of `R1192` over `.text` (three calls, no jump) and the ten
+  `.text` occurrences of `L06258`. Not searched: indirect calls or image dwords naming `R1192`, other builders of
+  the `0x46` subtype-3 record that do not go through this routine, writers of the options object's `+0x24` through a
+  pointer, the six unclassified `L06413` occurrences, and a save or load of a stored setting.
+
+**Confidence.** High for the three rel32 call sites, the arithmetic of the two reducing senders and the raw push at the
+start, each a listed instruction or a census row. Medium for the exclusivity (no other route gives 3..100), for the
+setting's other writers (the registry load, the constructor and the radio export are older claims' reads; the six
+`L06413` occurrences are not classified here) and for the claim that a registry value reaches the start unchanged.
+
+**Unknown.** Settle with the original: set the registry value `AutoCasting` to 75 and start a new game; record
+`Player+0x58` of the human Player and `actor+0xa0` of a hero with mana after the start; then press Ctrl+U once and
+record both again.
+
+**Amends.** `SAV-726`: its Unknown on a UI emission is answered for the three rel32 senders. **Extends.** `SAV-666`,
+`MENU-057`, `MOVE-142`, `VIDEO-077`.
