@@ -127,6 +127,11 @@ count 1.
 
 `R0842` has no direct call site and no image dword. Seven of the eight direct calls of the 0x1c array constructor are followed by a `+0x140` store, one inside `R0656`; which routine builds a generated companion is not read. — HERO-274
 
+Three of the eight sites allocate only when `+0x140` is 0 (`L21951`, `L21953`, `L21954`); `L21952` tests the
+dword `R0476` returns for slot `0x30` (`R0476`'s body is not read), `L21955` a positive word `+0x9c`, and the
+load arm `L21957` a nonzero byte read from the archive, each without reading `+0x140`; `L21950` tests nothing
+(`AI-843`, not re-read here) and the factory `L21956` tests nothing (High / Medium). — HERO-277
+
 ## Values without a complete authoring contract
 
 | Fields / relation | Known rule | Remaining Unknown |

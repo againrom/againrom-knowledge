@@ -1782,7 +1782,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs, sha25
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MAGIC-237 | A slot-drawn spell is aimed by its `R0209` arm: 7 ids at the engage victim, 9 at the caster, 8 at the victim's cell, Acid Stream and Teleport at the cell next to the caster, 2 at nothing. | High / Medium | ✔ promoted (amended) | [EXP-0444](../experiments/EXP-0444-creature-books/EXP-0444.md) |
-| MAGIC-238 | A drawn Acid Stream or Teleport orders a kind-9 cast at the cell one step from the caster toward the victim; Teleport's nine-cell search is overwritten by that store. | High / Medium | ✔ promoted | [EXP-0444](../experiments/EXP-0444-creature-books/EXP-0444.md) |
+| MAGIC-238 | A drawn Acid Stream or Teleport orders a kind-9 cast at the cell one step from the caster toward the victim; Teleport's nine-cell search is overwritten by that store. | High / Medium | ✔ promoted (amended) | [EXP-0444](../experiments/EXP-0444-creature-books/EXP-0444.md) |
 | MAGIC-239 | Kind-8/9 reach or facing failure selects approach rather than release; approach with a non-empty route retries, while route-search failure or the point obstacle branch can replace the pending kind. | High / Medium | ✔ promoted (amended) | [EXP-0444](../experiments/EXP-0444-creature-books/EXP-0444.md), [EXP-0497](../experiments/EXP-0497-out-of-range-cast/EXP-0497.md) |
 | MAGIC-240 | `ord+0x60` is a retention flag read by the two cast install arms: zero runs the stop-and-reset at install, nonzero keeps the order armed; the eight stores of 1 found in the AI module are in creature cast selectors. | High / Medium | ✔ promoted (amended) | [EXP-0444](../experiments/EXP-0444-creature-books/EXP-0444.md) |
 
@@ -1817,6 +1817,8 @@ Teleport's arm (`L05162`) first reads the victim's and the caster's packed cells
 **Unknown.** What `R0167` and `R0144` return was not read; it does not affect the final cell. What the Teleport application does with the final cell is `MAGIC-TELEPORT-174`'s territory. The tail adds one step to the caster's packed cell with no clamp or passability test (`L06103`..`L05168`); edge wrap and the effect of an out-of-map cell were not read.
 
 **Evidence.** [EXP-0444](../experiments/EXP-0444-creature-books/EXP-0444.md), `evidence/asserts-en.txt`, `evidence/listing.txt`, `evidence/spell-arms.tsv`
+
+**Amended.** By `MAGIC-714`: the two cell adds are 8-bit (`L22029`, `L22030`), so cell 0 with step −1 gives 255, and no compare sits between the adds and the store `L05168` (the bodies of the called helpers are not read).
 
 ### MAGIC-239
 
@@ -5484,7 +5486,7 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 | MAGIC-481 | Spell power scales by f = power/30 + 1 (binary64); base B = chop(p16·f), spread S = chop(p17·f − B) and the Poison word chop(−2·f) truncate; 95 of 909 book cells differ among PC24, PC53 and PC64 (PC53: 10 off exact; precision Unknown). | High / Medium | ● active (amended) | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
 | MAGIC-482 | A negative resistance leaves Drain Life unchanged (no operand read; callees unread, Medium); Stone Curse's D·(100 − Earth)/100 doubles at −100 and has no ceiling but the 16-bit word (3780 at book power 100, −100). | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
 | MAGIC-483 | For a target whose `vt+0x2c` is true and owner `+0x14` is 0, the PointEffect tick jumps past its DirectDamage child's `vt+0x3c`; a `vt+0x2c` false, `vt+0x34` true target takes no owner test. | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
-| MAGIC-484 | Protection on a non-humanoid changes only modifier words `+0x102..+0x10c`; the census finds them touched in `L13163..L15278` only by `R0843` and `R1562`; live resistance unchanged (Medium). | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
+| MAGIC-484 | Protection on a non-humanoid changes only modifier words `+0x102..+0x10c`; the census finds them touched in `L13163..L15278` only by `R0843` and `R1562`; live resistance unchanged (Medium). | High / Medium | ● active (amended) | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
 | MAGIC-485 | Heal needs target health above −10 and a nonzero regeneration period `+0x98` (Catapult and Ballista ship 0, skipped unless `+0x98` is later written); the amount is B + 1..S capped at maximum − current, and a body above −10 revives. | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
 | MAGIC-486 | Prismatic Spray strikes at most min(power/20 + 2, 7) units, primary included: 2 at book power 0..19, one more per 20, 7 at 100 and above; an item power (signed `+0x42`, kind 41) below −19 gives 1, 0 or wraps. | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
 | MAGIC-487 | A scroll's Prismatic Spray selects its secondaries and applies every ray at cast admission, before the wind-up countdown is loaded; the release at the countdown's end skips spell 14. | High / Medium | ● active | [EXP-0664](../experiments/EXP-0664-rom1-spell-power/) |
@@ -5551,6 +5553,8 @@ Listings `evidence/code-en/listings/q4-protection-arm-seg.txt`, `q4-unit-vt50.tx
 **Amends.** `MAGIC-476`: the census of `+0x102..+0x10c` readers is run; it finds the six words touched in `.text` `L13163..L15278` only by `R0843` and `R1562`, and 86 owners outside that range are not classified (Medium).
 
 **Unknown.** Settle with the original: cast Protection from Fire on a monster and on a hero, strike each with Fire Arrow and compare the damage with an unprotected twin; repeat after a save and load.
+
+**Amended.** By `MAGIC-712`: the 86 outside owners of its `+0x102..+0x10d` census are restated as 18 word operands at `+0x102..+0x10c` outside `L13163..L15278`, each in a routine whose nearest rel32 target at or below is a client routine (Medium; bases untraced).
 
 ### MAGIC-485
 
@@ -7156,3 +7160,121 @@ stores of displacements 0x50 and 0x54 outside the zone) are not read. Read in th
 on its first drawn frame.
 
 **Amends.** None. **Extends.** `ANIM-TELEPORT-167`, `ANIM-PROJ-026`, `ANIM-177`, `SAV-1203`, `SAV-1323`.
+## Readers of the modifier protection words and the fold's reach (EXP-0708)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-712 | No routine refolds Unit modifier protections `+0x102..+0x10c`: `R0840` has 2 rel32 sites, `L17042` none; 18 word operands outside `L13163..L15278` in routines whose nearest rel32 target at or below is a client routine (Medium). | Medium | ● active | [EXP-0708](../experiments/EXP-0708-rom1-magic-5/) |
+
+### MAGIC-712
+
+Census `evidence/n1/disprange.tsv` (every base-register operand with displacement in `[0x102, 0x10e)` over `.text`),
+`evidence/n1/callers.tsv`, `evidence/n1/dwordrefs.tsv`, `evidence/n2/entries.tsv`; counts
+`evidence/derived/d1-counts.tsv`. Older claims: `MAGIC-484`, `MAGIC-476` (`older-claims.tsv`).
+
+- Operands: 254 over `.text`; 25 in `L13163..L15278`: 24 in `L22031..L22032`, the kind 20..25 arms of the
+  dispatcher `R0843` (`MAGIC-476`), and `L16297`, the indexed store of the `#modify` setter `R1562`.
+- Reduction outside that range over `+0x102..+0x10e`: dropping dword, byte and qword operands, `lea`, `esp`- and
+  `ebp`-based operands and odd displacements leaves 18 word operands. Each operand's nearest rel32 target at or below is
+  an entry candidate, not a proven owner (`entries.tsv`): `R0509` 4 times (the client message dispatcher of
+  `SAV-1323`), 10 in `L17152..L22033` (`R1652`, `R2159`, `R1015`, `L02828`, `R0893`, `R0590`), and
+  4 others (`R0284`, `R0808` three times).
+- Fold reach: `R0840` has 2 rel32 sites, `L04002` (in the creation routine `R0184`) and `L03969` (Human
+  derive); `L17042` has none; neither address occurs as an image dword. `MAGIC-484` reads that the fold adds the
+  0x16-byte block at actor `+0xfe`, which spans `+0x102..+0x10c`, into the live block at `+0xbe`, and that the Unit
+  family's `vt+0x50` (`R0836`) reads no modifier word.
+- Composed: in the server code the words are read by the dispatcher arms (add, floor at 0), written by the setter, and
+  folded into the live protections by block only at creation and in the Human derive. A monster Unit that takes a
+  Protection effect after creation changes only its modifier words.
+
+**Confidence.** High for the census counts and the rel32 and dword censuses. Medium for the composition: the bases of
+the 18 word operands are not traced, so their object is inferred from the routines' address family only; the dropped
+dword operands are not read one by one; a call through a register or a table to a routine holding a block copy is
+outside the censuses; the nearest rel32 target is an entry candidate, not a proven owner. Read in the EN `rom.exe`;
+the RU `rom.exe` has the same SHA-256 (`d1-counts.tsv`), which is not a second witness.
+
+**Unknown.** Settle with the original: cast Protection from Fire on a monster, then strike it with Fire Arrow beside an
+unprotected twin, and record its `+0x102` and `+0xc4` before and after.
+
+**Amends.** `MAGIC-484`: its 86 owners of operands at `+0x102..+0x10d` outside `L13163..L15278` are a different
+population from this census over `+0x102..+0x10e` (254 operands over `.text`, 25 inside, 18 word operands outside after
+dropping dword, byte, qword, `lea`, `esp`/`ebp`-based and odd-displacement operands, each in a routine whose nearest
+rel32 target at or below is a client routine, Medium); the two counts are both stated and not reduced one to the other.
+**Extends.** `MAGIC-476`.
+## Target height at the cast producer and the driver; kind-9 cell at the map edge (EXP-0708)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-713 | Resolving driver calls copy `+0x58`, `+0x5c`, height `+0x10` into aim `+0x88`, `+0x8c`, `+0x90` (`L16519..L02826`); constructor `R1652` stores `ebx` at `+0x10`, zeroed at `L16992` before unread call `L05586` (value 0 Medium). | High / Medium | ● active | [EXP-0708](../experiments/EXP-0708-rom1-magic-5/) |
+| MAGIC-714 | Kind-9 step cell is two 8-bit adds (`L22029`, `L22030`): cell 0 with step −1 gives 255 and step −n gives 256 − n; no compare sits between the adds and the store `L05168`; accepted orders apply only cells in 8..width−9 and 8..height−9. | High / Medium | ● active | [EXP-0708](../experiments/EXP-0708-rom1-magic-5/) |
+
+### MAGIC-713
+
+Listings `evidence/n2/listings/w-L02817.txt` (78 instructions, `L02817..L22034`),
+`evidence/n3/listings/w-R1652.txt` (42 instructions, `R1652..L22035`; the `ret` at `L17337` is not in the
+window), `evidence/n3/listings/w-R1015.txt` (11, whole);
+stores `evidence/n2/dispstores.tsv`; counts `evidence/derived/d1-counts.tsv`, `d2-counts.tsv`. Older claims:
+`SAV-1323`, `AI-675`, `ANIM-139`, `ANIM-143`, `ANIM-PROJ-025`, `ANIM-CATEGORY-084`, `ANIM-177` (`older-claims.tsv`).
+
+- Driver `R0558`, with action byte `+0x84` = 1 (`dec eax`, `jne L05517` at `L05515`, `L05516`), target ID
+  `+0x86` nonzero (`cmp cx, di`, `je L02829` at `L16520`, `L16521`) and the ID found in the hash `+0x9bc/+0x9c0`
+  (`je L13254` at `L13442` on a miss): it loads the target `[entry+0xc]` and stores aim x `+0x88` = target
+  `+0x58` (`L02824`), aim y `+0x8c` = `+0x5c` (`L02825`) and aim height `+0x90` = target `+0x10` (`L22036`,
+  `L02826`), then sets `+0x85` from `L02828` (`L13444`). This is the driver's one `+0x90` store
+  (`d1-counts.tsv`: 1 in `R0558..L03000`).
+- Producer: `R0620` copies target `+0x10` to the new record's `+0x90` at the cast frame (`L16479`, `AI-675`).
+- Writers of a drawable's `+0x10` read here: the constructor `R1652` stores `ebx` at `L22037`; `ebx` is zeroed at
+  `L16992` and not written again in the window, and the call `L05586` at `L22038` lies between (body not read, so
+  the stored value 0 is Medium); `R1015` stores its fifth stack dword (`[esp+0x14]` at `L22039`,
+  store `L22040`); `ANIM-CATEGORY-084`: CAirUnit construction stores 16. Not read: 21 non-stack `+0x10` stores in
+  the client state arms `L17150..L17151`, the store `L22041` (after the `ret` that ends `w-R0893`) and 2259
+  stores outside the zones (`d2-counts.tsv`).
+- Composed: the producer and every resolving driver call read the target's `+0x10` as it stands at that call; the first
+  driver call (in the record's creation tick when the sweep reaches it, `ANIM-113`) overwrites the producer's copy with
+  the same field. A ground drawable built by `R1652` holds 0 until another writer runs; the terrain height `+0x68`
+  that `R0614` derives (`ANIM-177`) is not copied into the aim.
+
+**Confidence.** High for the driver's conditions and stores and the two routine stores, read as instructions. Medium for
+the value at a given call: the client-arm writers and the callers of `R1015` are not read, so a per-message rewrite
+of `+0x10` between the producer and the first driver call is not excluded. Medium for the value 0 the constructor
+stores, which rests on `L05586` preserving `ebx` (body not read). Read in the EN `rom.exe`; the RU `rom.exe`
+has the same SHA-256 (`d1-counts.tsv`), which is not a second witness.
+
+**Unknown.** Settle with the original: cast Fire Arrow at a flying unit and at a ground unit; record the target's
+`+0x10` and the record's `+0x90` at the producer and at each driver call.
+
+**Amends.** `SAV-1323`: the driver's copy under its four conditions also stores aim height `+0x90` from the target's
+`+0x10` (`L22036`, `L02826`). **Extends.** `AI-675`, `ANIM-139`.
+
+### MAGIC-714
+
+Listing `evidence/n3/listings/w-L05161.txt` (35 instructions, `L05161..L05163`); counts
+`evidence/derived/d2-counts.tsv`. Older claims: `MAGIC-238`, `MAGIC-237`, `MAGIC-221`, `AI-1261`, `MAGIC-REACH-180`,
+`MAGIC-450`, `MAGIC-RING-048` (`older-claims.tsv`).
+
+- Step: `al` = cell x (`R0299`, `L22042`), `dl` = `plane+0x58eb0+dir` (`L06094`), `add al, dl` (`L22029`);
+  `al` = cell y (`R0300`, `L22043`), `bl` = `plane+0x58eb8+dir` (`L06095`), `add al, bl` (`L22030`). Both adds
+  are 8-bit (`d2-counts.tsv`: 2): cell 0 with step −1 gives 255 and step −n from cell 0 gives 256 − n. The word
+  `(y << 8) + x` is formed by `shl edx, 8` and `add edx, eax` and stored at `ord+0x3c` (`L05168`) after kind 9 at
+  `ord+0x08` (`L06096`). No compare or clamp instruction sits between the adds and the store in the listing; the
+  bodies of `R0051`, `R0299` and `R0300` are not read here.
+- Composed with older claims: the executor's gate `R0086` requires the facing to match and the larger cell distance
+  from the caster to be at most the reach (`MAGIC-REACH-180`), so a step cell one cell off the caster's edge passes it,
+  and a wrapped cell (255) fails it and is approached (`AI-1261`: zero goes to the approach with the stored cell); the
+  install copies the cell bytes to `actor+0x60/+0x61` (`AI-1261`); action 0xe passes them to `R0003` with no
+  adjustment (`MAGIC-450`); the area generator applies a stage cell only when `8 <= x <= width-9` and
+  `8 <= y <= height-9` and skips the others (`MAGIC-RING-048`). For Acid Stream every stage cell lies on the far side
+  of the step cell from the caster, so an order whose step cell is outside that range applies no cell.
+
+**Confidence.** High for the two 8-bit adds and for the absence of a compare or clamp instruction between the adds and
+the store in the listing. Medium for the cell values the called helpers return (`R0051`, `R0299`, `R0300` not
+read here), and for the composition: whether a caster can stand at cell 0 or at width−1/height−1 (so whether the wrap is
+reachable), the approach to a wrapped cell, and the cast's cost when no cell applies are not read. Read in the EN
+`rom.exe`; the RU `rom.exe` has the same SHA-256 (`d1-counts.tsv`), which is not a second witness.
+
+**Unknown.** Settle with the original: a creature that casts Acid Stream standing on the first playable row with its
+victim along the edge; record `ord+0x3c`, `actor+0x60/+0x61`, its mana and the cells hit.
+
+**Amends.** `MAGIC-238`: its open edge clause is read: the adds wrap at 8 bits and no compare or clamp instruction sits
+between the adds and the store in the listing (the bodies of `R0051`, `R0299` and `R0300` are not read here).
+**Extends.** `AI-1261`, `MAGIC-REACH-180`, `MAGIC-450`, `MAGIC-RING-048`.

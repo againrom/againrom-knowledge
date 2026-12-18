@@ -3086,3 +3086,39 @@ progress, which needs a leave during travel that was not read. Read in the EN `r
 after arrival.
 
 **Amends.** None. **Extends.** `TOWN-120`, `TOWN-121`, `TOWN-528`.
+## Mover turn byte from a negative derived speed (EXP-0708)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-321 | From fold call `L03969` to mover-byte copy `L03931` the Human derive stores only `+0x94`, `+0x9a`, `+0xa0` and calls nothing; byte copied is low 8 bits of the signed speed word (speed −n, 1 ≤ n ≤ 256, gives 256 − n), wrap, no clamp. | High / Medium | ● active | [EXP-0708](../experiments/EXP-0708-rom1-magic-5/) |
+
+### MOVE-321
+
+Listing `evidence/n2/listings/w-L03969.txt` (78 instructions, `L03969..L06975`; the window ends before the derive
+returns, so its stores are the window's list); counts `evidence/derived/d1-counts.tsv`. Older claims: `MOVE-RATE-053`,
+`SAV-1116`, `MAGIC-476`, `MOVE-106`, `HERO-SPEED-008` (`older-claims.tsv`).
+
+- Window stores, all on the receiver `[ebp-0x14]`: `+0x94` = min(`+0x94`, `+0x96`) (`cmp ecx, eax` at `L22044`,
+  `jge L22045` at `L22046`, store `L22047`); `+0x9a` = min(`+0x9a`, `+0x9c`), or 0 when that minimum is negative
+  (`test eax, eax` at `L22048`, `jge L22049` at `L22050`, store `L14721`); `+0xa0` = `+0x9c` × `[[+0x14]+0x58]`
+  / 100 when `+0x14` is nonzero (`cmp dword ptr [eax + 0x14], 0` at `L22051`, `je L22052` at `L22053`, store
+  `L03907`), else `+0x9c` (`L18533`).
+- Copy: `ecx` = `[actor+0x154]` (`L12999`), `al` = byte `[actor+0x8c]` (`L03931`), byte `[ecx+0xa]` = `al`
+  (`L03932`). Between the fold call and `L03931` the window holds no store to `+0x8c` and no call
+  (`d1-counts.tsv`: 0 and 0).
+- Composed with `MOVE-RATE-053` (High) and `SAV-1116`: the fold `R0840` adds modifier `+0xd8` into the speed word
+  `+0x8c` and, when the sum is negative, zeroes `+0xd8` and leaves the negative word. The byte copied is therefore the
+  low 8 bits of the signed word: speed −n gives 256 − n for n from 1 to 256 and the low byte of the signed word for
+  other n (n = 257 gives 1). No clamp to 0 or to
+  the table rate runs between the fold and the copy. The next derive starts from a zero modifier.
+
+**Confidence.** High for the window's stores, branches and the copy, read as instructions. The negative branch is
+`MOVE-RATE-053`'s (High). Medium that a Human reaches a negative sum in play (the inputs are Reaction, load and the
+kind-17 speed effects of `MAGIC-476`; their in-play ranges are not read). Stores after `L06975` are not in this
+window; `MOVE-RATE-053` read the whole derive. Read in the EN `rom.exe`; the RU `rom.exe` has the same SHA-256
+(`d1-counts.tsv`, `rom_exe_ru_equals_en`), which is not a second witness.
+
+**Unknown.** Settle with the original: give a hero speed effects whose sum is below minus the derived speed, then
+record `+0x8c`, `+0xd8` and the mover byte `+0xa` after the next derive.
+
+**Amends.** None. **Extends.** `MOVE-RATE-053`, `SAV-1116`, `MAGIC-476`, `MOVE-106`, `HERO-SPEED-008`.

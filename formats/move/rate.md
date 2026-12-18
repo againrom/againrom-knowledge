@@ -121,6 +121,10 @@ The exact Unit derive slot lacks this assignment; the measured Humanoid and
 Human slots share it — MOVE-RATE-053. Effect selector 18 first adds into the
 target's mover+a modulo256, then calls that same target's derive. This local
 effect write alone does not establish a surviving Human bonus — MOVE-RATE-054.
+Between the fold and the copy the derive stores no speed word and calls nothing, so a
+negative folded speed reaches mover+a as the low 8 bits of the signed speed word
+(speed −n with 1 ≤ n ≤ 256 gives the byte 256 − n), with no clamp (High / Medium) —
+MOVE-321.
 
 The complete turn leaf gets its actor from the stack argument and reloads
 actor+154; incomingECX is not its mover receiver. It changes current facing

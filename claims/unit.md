@@ -1361,3 +1361,49 @@ Listing `evidence/n3/listings/w-L03098.txt`; stores `evidence/n2/dispstores.tsv`
 equipment message, at the cast message and at ShootDelay.
 
 **Amends.** None. **Extends.** `MAGIC-262`, `HERO-188` (this card re-reads its `L03226` entry).
+## Status-bar pass cell walk and its admission tests (EXP-0708)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-248 | Bar pass reads grids `+0x94`, `+0x8c`, `+0x90`; in loop `L22054..L22055` tests only non-null, `+0x7c`, and `+0xaa0`/`+0x78` for `+0x8c`/`+0x90`; they draw when selected or Show Health with `+0x78` = 0. Corpse/hidden CUnits sit `+0x9c`. | High / Medium | ● active | [EXP-0708](../experiments/EXP-0708-rom1-magic-5/) |
+
+### UNIT-248
+
+Listings `evidence/n3/listings/w-L22054-multi.txt` (57 instructions, `L22054..L22056`) and
+`evidence/n2/listings/w-L22057.txt` (69, `L22057..L22055`); stores `evidence/n3/dispstores.tsv`; counts
+`evidence/derived/d2-counts.tsv`. Older claims: `TERR-225`, `TERR-SPR-048`, `ANIM-REGISTER-083`, `ANIM-CATEGORY-084`,
+`ANIM-157`, `AI-773` (`older-claims.tsv`).
+
+- Cell walk in `R0379`: the row local `[ebp-0x88]` is incremented and the pass leaves at `jge L22058`
+  (`L22059`) once it reaches view `+0x68` + 7; for each row the column `[ebp-0x74]` runs from view `+0x64` + 2 down
+  while not below −3 (`cmp dword ptr [ebp - 0x74], -3`, `jl L22060` at `L22061`, `L10859`). The cell index is
+  (row + 3) × (`+0x64` + 6) + column + 3 (`L22062..L22063`); the pass loads that cell of `+0x8c`, `+0x90` and
+  `+0x94` (3 loads, `d2-counts.tsv`) and a dword from grid `+0xc0` at index (row + 4) × (`+0x64` + 8) + column + 4
+  (not read further). The row's start value is set before the window.
+- Tests, in order, for each cell: `+0x94` object non-null (`L22064`, `je L22065`) and `+0x7c` nonzero
+  (`L22066`, `je L22065`), then `vt+0x30` (`L07856`); `+0x8c` object non-null (`L22065`, `je L22067`), then
+  `+0x7c` nonzero (`jne L22068` at `L13348`) or view `+0xaa0` nonzero (`L22069`, `je L22067`) and `+0x78`
+  zero (`L22070`, `jne L22067` at `L13349`), then `vt+0x30` (`L10323`); `+0x90` the same (`L22067..L13351`,
+  call `L10324`). No other compare sits between the loads and the calls in these two windows; the setup
+  `R0379..L22054`, the draw `vt+0x30` and the call `R0373` are not read.
+- Composed with registration (`ANIM-REGISTER-083`, `ANIM-CATEGORY-084`, High): a CUnit enters `+0x8c` only while its
+  stage byte `+0x15a` is below 2 and bit 0x80 of `+0x18c` is clear, else `+0x9c`, which this pass does not read; a
+  CAirUnit enters `+0x90` with neither test; registration needs `+0x4c` nonzero. A corpse CUnit (stage 2 or more) and a
+  CUnit hidden by client opcode 0x74 (`ANIM-157`) get no bar, selected or not. An air unit's stage and hidden bit do not
+  keep it out of `+0x90`.
+- `+0x78` writers: 7 non-stack stores in `L17150..L17151` and `L17152..L21999` (constants 0, 2, 1, 0 at
+  `L10312`, `L22071`, `L22072`, `L22073`; registers at `L22074`, `L22075`, `L10597`) and 128 outside;
+  their routines are not read.
+
+**Confidence.** High for the walk, the order of the tests and their branches, read as instructions, and for the
+registration tests at `ANIM-CATEGORY-084`'s grade. Medium for what `+0x78` means: its writers are listed and not read,
+so which units are hidden from Show Health by it (fog, garrison) stays open; `AI-773` holds the same Medium. Medium
+for the absence of a fog, owner or class test outside the two windows (the setup `R0379..L22054`, `vt+0x30` and
+`R0373` are not read). Unknown
+whether a garrisoned unit stays registered. Read in the EN `rom.exe`; the RU `rom.exe` has the same SHA-256
+(`d1-counts.tsv`), which is not a second witness.
+
+**Unknown.** Settle with the original: with Show Health on, record which bars draw for a dying CUnit, a corpse, a unit
+under fog, a unit inside a structure and a flying unit, with each one's `+0x78`, `+0x15a` and `+0x18c`.
+
+**Amends.** None. **Extends.** `TERR-225` (the cell walk and the `+0x94` test), `ANIM-CATEGORY-084`, `AI-773`.

@@ -2709,3 +2709,50 @@ the `L08852` setter call, is not read here (the registry's description of `R0656
 after its first level-up.
 
 **Amends.** None. **Extends.** `MAGIC-BOOK-002` (its `callto` census of `R0842` finds 0 hits; this card adds the dword census, also 0), `SAV-1029`, `AI-842` (the 8 sites of `R0462` and the receiver at `actor+0x140`), `SAV-EMBED-039` (`R0462` builds the Spellbook, not re-read here).
+## Spellbook allocation conditions at the eight constructor sites (EXP-0708)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-277 | Of 8 `R0462` sites, 3 allocate only when `+0x140` is 0 (`L21951`, `L21953`, `L21954`); `L21952`, `L21955`, `L21957` allocate on other tests; `L21950` and `L21956` on none. | High / Medium | ● active | [EXP-0708](../experiments/EXP-0708-rom1-magic-5/) |
+
+### HERO-277
+
+Listings `evidence/n2/listings/w-L22009.txt`, `w-L22010.txt`, `w-R0842.txt`, `w-R0184-0.txt`, `w-R0656-0.txt`,
+`w-R0656-1.txt`, `w-L22011.txt`, `w-L19450.txt`; census `evidence/n1/callers.tsv`, `evidence/n1/dispany.tsv`,
+`evidence/n1/entries.tsv`; counts `evidence/derived/d1-counts.tsv`. Older claims: `HERO-274`, `AI-843`, `AI-842`,
+`HERO-271`, `HERO-163`, `MAGIC-BOOK-002`, `AI-969`, `AI-1268`, `MAGIC-484`, `UNIT-169` (`older-claims.tsv`).
+
+- Absent-book sites. Each compares `+0x140` with 0 and skips the allocation when it is nonzero, then allocates 0x1c
+  bytes (`R1147`), constructs with `R0462` and stores the result at `+0x140`:
+  - `L21951` (routine `R0461`): `cmp dword ptr [eax + 0x140], 0` at `L22009`, `jne L22012` at `L22013`;
+    store `L21959` to `[[ebp-0x1c]+0x140]`; then byte `+0x4c` |= 2 (`L22014`).
+  - `L21953` (routine `R0184`): `cmp dword ptr [edx + 0x140], 0` at `L22010`, `jne L22015` at `L22016`;
+    store `L17378` to `[[ebp-0x124]+0x140]`.
+  - `L21954` (routine `R0842`, receiver `ecx` saved at `L22017`): `cmp dword ptr [eax + 0x140], 0` at
+    `L22018`, `jne L22019` at `L22020`; store `L21961`; byte `+0x4c` |= 2 (`L22021`). `HERO-274`: `R0842`
+    has no rel32 site and no image dword.
+- Sites with another test and no `+0x140` operand before the store (`d1-counts.tsv`: 0 in each chain from the entry):
+  - `L21952` (`R0184`, chain from the entry): `cmp dword ptr [eax], 0`, `jle L22022` (`L22023`, `L20289`) on
+    the dword returned by `R0476` with `[[ebp-0x124]+0x3c]+8` and 0x30 (`L20288..L12604`; `R0476`'s body is
+    not read); then `+0x4c` |= 2 and the allocation; store `L21960`.
+  - `L21955` (`R0656`, chain from the entry): `movsx ecx, word ptr [eax + 0x9c]`, `test ecx, ecx`,
+    `jle L13972` (`L04499..L04442`); then `+0x4c` |= 6 and the allocation; store `L21949`.
+  - `L21957` (`Unit::Serialize` `R0210`): the byte `R1581` reads from the archive into `[ebp-0x14]`
+    (`L22024`), `test eax, eax`, `je L22025` (`L22026`, `L17062`); store `L21962`, then `+0x140` is read
+    again (`L22027`).
+- No test: `L21950` in the builder `R0914`, which stores `+0x140` in an actor it has just built (`AI-843`; no window
+  here); `L21956` in `L22011`, read whole (30 instructions to `ret` at `L22028`): it allocates, constructs and
+  returns the object and stores nothing at `+0x140`.
+
+**Confidence.** High for the listed compares, branches and stores, and for the absence of a `+0x140` operand before the
+store in the two chains read from their entries. Medium that each compare and its store address one object: the
+compare's base register and the store's frame local are not traced to one value. Medium for which units reach each
+routine: the callers of `R0461` and `L22011` are not censused, and what `R0476` returns for slot 0x30 is not
+read. The four untested stores write `+0x140` without reading it first; whether an older book can be there at that
+moment is not read. Medium for the no-test of `L21950`, which is `AI-843`'s (High / Medium), not read here. Read in
+the EN `rom.exe`; the RU `rom.exe` has the same SHA-256 (`d1-counts.tsv`), which is not a second witness.
+
+**Unknown.** Settle with the original: place a unit whose Units row has a spell slot and load a party hero with mana;
+dump `+0x140` before and after each, and after a save and load.
+
+**Amends.** None. **Extends.** `HERO-274` (the condition before each of its 8 sites), `AI-843`.

@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6816. Observation: 143. Static analysis: 5904. Mixed: 769.
+Claims labelled: 6822. Observation: 143. Static analysis: 5910. Mixed: 769.
 
 ## Ledger ai
 
@@ -1341,6 +1341,7 @@ Claims labelled: 6816. Observation: 143. Static analysis: 5904. Mixed: 769.
 | HERO-268 | static analysis | ● active |
 | HERO-271 | static analysis | ● active |
 | HERO-274 | static analysis | ● active |
+| HERO-277 | static analysis | ● active |
 
 ## Ledger inv
 
@@ -1661,7 +1662,7 @@ Claims labelled: 6816. Observation: 143. Static analysis: 5904. Mixed: 769.
 | MAGIC-225 | static analysis | ✔ promoted |
 | MAGIC-235 | static analysis | ● active (amended) |
 | MAGIC-237 | static analysis | ✔ promoted (amended) |
-| MAGIC-238 | static analysis | ✔ promoted |
+| MAGIC-238 | static analysis | ✔ promoted (amended) |
 | MAGIC-239 | static analysis | ✔ promoted (amended) |
 | MAGIC-240 | static analysis | ✔ promoted (amended) |
 | MAGIC-245 | static analysis | ● active (amended) |
@@ -1797,7 +1798,7 @@ Claims labelled: 6816. Observation: 143. Static analysis: 5904. Mixed: 769.
 | MAGIC-481 | static analysis | ● active (amended) |
 | MAGIC-482 | static analysis | ● active |
 | MAGIC-483 | static analysis | ● active |
-| MAGIC-484 | static analysis | ● active |
+| MAGIC-484 | static analysis | ● active (amended) |
 | MAGIC-485 | static analysis | ● active |
 | MAGIC-486 | static analysis | ● active |
 | MAGIC-487 | static analysis | ● active |
@@ -1848,6 +1849,9 @@ Claims labelled: 6816. Observation: 143. Static analysis: 5904. Mixed: 769.
 | MAGIC-702 | static analysis | ● active |
 | MAGIC-703 | static analysis | ● active |
 | MAGIC-704 | static analysis | ● active |
+| MAGIC-712 | static analysis | ● active |
+| MAGIC-713 | static analysis | ● active |
+| MAGIC-714 | static analysis | ● active |
 
 ## Ledger menu
 
@@ -2229,6 +2233,7 @@ Claims labelled: 6816. Observation: 143. Static analysis: 5904. Mixed: 769.
 | MOVE-309 | static analysis | ● active |
 | MOVE-318 | static analysis | ● active |
 | MOVE-319 | static analysis | ● active |
+| MOVE-321 | static analysis | ● active |
 
 ## Ledger pal
 
@@ -6899,6 +6904,7 @@ Claims labelled: 6816. Observation: 143. Static analysis: 5904. Mixed: 769.
 | UNIT-239 | static analysis | ● active |
 | UNIT-245 | static analysis | ● active |
 | UNIT-246 | static analysis | ● active |
+| UNIT-248 | static analysis | ● active |
 
 ## Ledger video
 

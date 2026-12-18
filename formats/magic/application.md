@@ -540,6 +540,14 @@ finds the six modifier words `+0x102..+0x10c` touched in `.text` `L13163..L15278
 `R0843` and `R1562`; 86 owners outside that range (other object families by address) are not
 classified, so a monster's live resistance is unchanged (Medium). — MAGIC-484
 
+The outside population of `+0x102..+0x10e` holds 18 word operands after dropping dword, byte and
+qword operands, `lea`, `esp`/`ebp`-based operands and odd displacements; each sits in a
+routine whose nearest rel32 target at or below is a client routine (the message dispatcher of
+`SAV-1323`, six routines of `L17152..L22033`, `R0284` and `R0808`), Medium: the bases
+are not traced. The fold `R0840` has two direct call sites and `L17042` none, and neither
+occurs as an image dword, so no routine found refolds a Unit's modifier protections after
+creation (Medium). — MAGIC-712
+
 Fire Ball 2 area application first divides a copied B/S by the product
 of two target virtual+1c byte results, then applies that copy. The
 meaning and nonzero reach of that divisor remain bounded to the receiver

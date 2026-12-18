@@ -391,6 +391,12 @@ from the caster toward the victim; Teleport's search for a free cell around the 
 its result is overwritten (`MAGIC-238`). Fire Sacrifice and Control Spirit write no order. No
 slot-drawn spell is aimed at an ally; none of the 28 arms is.
 
+The step cell is formed by two 8-bit adds: cell 0 with step −1 gives the byte 255, and no compare
+or clamp instruction lies between the adds and the store in the listing (`R0051`, `R0299`,
+`R0300` are not read here). An accepted order reaches the area generator unadjusted, which
+applies only stage cells inside 8..width−9 and 8..height−9; an Acid Stream whose step cell lies
+outside that range applies no cell (High / Medium). — MAGIC-714
+
 No body of the computer's cast chain counts units on the cells a spell would hit: an area spell goes to
 the victim's cell as the arm fixes it (`AI-796`, Medium: callee bodies of the arms were not read).
 `R0293` lists the units at a cell with `L17710` and draws one (`AI-797`); callers of `L17710` and

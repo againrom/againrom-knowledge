@@ -32,6 +32,10 @@ client world `+0x80` is 0, as during the mission LOAD pump; whether such a
 drawable's centre stays underived until the next view rebuild is Medium,
 because eight other callers of `R0614` were not read. — SAV-1323, SAV-1324
 
+The same resolving driver call also copies the target's height `+0x10` into aim `+0x90`, the field
+the cast producer filled at the cast frame; the drawable constructor `R1652` stores `+0x10` = 0,
+and the client-arm writers of `+0x10` are not read (High / Medium). — MAGIC-713
+
 A cast admitted with a null target sends packet `0x86` with target 0. The
 client arm then stores target 0 and writes no aim, so the caster drawable
 keeps the zero aim its constructor stored. The cast creator `R0620` copies

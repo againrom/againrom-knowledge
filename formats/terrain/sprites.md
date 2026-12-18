@@ -38,6 +38,12 @@ and +0x90 grids also admit unselected objects when show-health is on and
 object+0x78 is zero. The earlier all-grids selected-only clause of
 TERR-SPR-048 is partially retracted. — TERR-225
 
+The pass walks the cells row by row and tests nothing else: no fog, owner or class
+test sits between the grid loads and the draw calls. A CUnit with corpse stage 2 or
+more, or with the hidden bit 0x80 of +0x18c, is registered in +0x9c, which the pass
+does not read, so it never gets a bar; an air unit is in +0x90 whatever its stage.
+The writers of object+0x78 are listed but not read (Medium). — UNIT-248
+
 Inner width W is `class.Right-class.Left-8`, using class+0x8c/+0x84.
 Fill starts at L+4 inside `[L+4,R-4)`. Length is the signed quotient
 `trunc(W*current/maximum)` after a 32-bit multiplication. A zero HP

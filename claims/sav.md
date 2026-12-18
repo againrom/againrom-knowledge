@@ -17195,6 +17195,8 @@ centre values at the call come from the notes traces and are not in the
 committed evidence; the committed tables show the centre at the first
 sub-tick. The general clause stays Medium.
 
+**Amended.** By `MAGIC-713`: under the same four conditions the driver also stores aim height `+0x90` from the target's `+0x10` (`L22036`, `L02826`).
+
 ### SAV-1324
 
 - `game9609.sav` has one IDs element, so the loader builds one record, Prj266.
