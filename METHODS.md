@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6790. Observation: 143. Static analysis: 5878. Mixed: 769.
+Claims labelled: 6794. Observation: 143. Static analysis: 5882. Mixed: 769.
 
 ## Ledger ai
 
@@ -318,7 +318,7 @@ Claims labelled: 6790. Observation: 143. Static analysis: 5878. Mixed: 769.
 | AI-394 | static analysis | ● active (amended) |
 | AI-395 | static analysis | ● active |
 | AI-376 | static analysis | ✔ promoted (amended) |
-| AI-377 | static analysis | ✔ promoted |
+| AI-377 | static analysis | ✔ promoted (amended) |
 | AI-378 | static analysis | ● active (amended) |
 | AI-381 | static analysis | ● active (amended) |
 | AI-382 | static analysis | ● active (amended) |
@@ -621,7 +621,7 @@ Claims labelled: 6790. Observation: 143. Static analysis: 5878. Mixed: 769.
 | AI-924 | static analysis | ● active (amended) |
 | AI-925 | static analysis | ● active |
 | AI-926 | static analysis | ● active |
-| AI-927 | static analysis | ● active |
+| AI-927 | static analysis | ● active (amended) |
 | AI-928 | static analysis | ● active |
 | AI-929 | static analysis | ● active |
 | AI-1111 | static analysis | ● active |
@@ -678,6 +678,8 @@ Claims labelled: 6790. Observation: 143. Static analysis: 5878. Mixed: 769.
 | AI-1305 | static analysis | ● active |
 | AI-1306 | static analysis | ● active |
 | AI-1307 | static analysis | ● active |
+| AI-1310 | static analysis | ● active |
+| AI-1311 | static analysis | ● active |
 
 ## Ledger alm
 
@@ -1454,7 +1456,7 @@ Claims labelled: 6790. Observation: 143. Static analysis: 5878. Mixed: 769.
 | ITEM-169 | static analysis | ● active |
 | ITEM-170 | static analysis | ● active |
 | ITEM-161 | static analysis | ✔ promoted |
-| ITEM-162 | static analysis | ✔ promoted |
+| ITEM-162 | static analysis | ✔ promoted (amended) |
 | ITEM-MAGROW-177 | static analysis | ● active (amended) |
 | ITEM-LOAD-180 | static analysis | ● active |
 | ITEM-SOUND-183 | static analysis | ● active (branch candidate) |
@@ -2140,7 +2142,7 @@ Claims labelled: 6790. Observation: 143. Static analysis: 5878. Mixed: 769.
 | MOVE-090 | static analysis | ● active |
 | MOVE-093 | static analysis | ● active |
 | MOVE-094 | static analysis | ● active |
-| MOVE-095 | static analysis | ● active |
+| MOVE-095 | static analysis | ● active (amended) |
 | MOVE-096 | static analysis | ● active |
 | MOVE-097 | static analysis | ● active |
 | MOVE-098 | static analysis | ● active (amended) |
@@ -2210,6 +2212,7 @@ Claims labelled: 6790. Observation: 143. Static analysis: 5878. Mixed: 769.
 | MOVE-292 | static analysis | ● active |
 | MOVE-304 | static analysis | ● active |
 | MOVE-305 | static analysis | ● active |
+| MOVE-309 | static analysis | ● active |
 
 ## Ledger pal
 
@@ -6873,6 +6876,7 @@ Claims labelled: 6790. Observation: 143. Static analysis: 5878. Mixed: 769.
 | UNIT-225 | static analysis | ● active |
 | UNIT-230 | static analysis | ● active |
 | UNIT-231 | static analysis | ● active |
+| UNIT-236 | static analysis | ● active |
 
 ## Ledger video
 

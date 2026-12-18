@@ -4540,7 +4540,7 @@ Evidence is a static read of `rom.exe` (identical on both lawful installs; capst
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | AI-376 | The engage selector reads no cast-state field of its own actor, so a pending cast does not stop a draw; a miss writes order kind 5 over the retained cast order, while the in-flight cast runs from actor fields. | High / Medium | ✔ promoted (amended) | [EXP-0444](../experiments/EXP-0444-creature-books/EXP-0444.md) |
-| AI-377 | The slot draw skips a zero slot id before `rand()`, never matches a zero threshold, and has no owner test in its body; only a mage-bit actor with reach below 2 and `Player+0x28 == 0` is diverted. | High / Medium | ✔ promoted | [EXP-0444](../experiments/EXP-0444-creature-books/EXP-0444.md) |
+| AI-377 | The slot draw skips a zero slot id before `rand()`, never matches a zero threshold, and has no owner test in its body; only a mage-bit actor with reach below 2 and `Player+0x28 == 0` is diverted. | High / Medium | ✔ promoted (amended) | [EXP-0444](../experiments/EXP-0444-creature-books/EXP-0444.md) |
 | AI-378 | The Alt+letter record's receiver is the debug console `R0440`, which acts only for a Player with `+0x68` above `0x32`; six keys act (D, H, I, Q, T, U), 17 do nothing; `#Chicken` in chat sets `+0x68` to `0xff`. | High / Medium / Unknown | ● active (amended) | [EXP-0450](../experiments/EXP-0450-keyboard-remainder/) |
 
 ### AI-376
@@ -4570,6 +4570,8 @@ Cast admission: `R0268` refuses only a caster with the mage bit, no item in `cas
 **Confidence.** High for the gate, the loop, the zero and threshold cases and the body of `R0268` (complete-body reads, instruction assertions on both roots). Medium for the meaning of `Player+0x28 == 0`, which this ledger reads as a human participant: `UNIT-OWNER-009` is partly retracted and no reader of the field was enumerated here.
 
 **Unknown.** Whether an owner-0 creature reaches the selector through the callers: the gates in `R0076` (`[this+0xb388]`, `[group+0x3c]+0x45`), the `R0075` cadence and `L01988` were not resolved. The reach byte `actor+0x12c` of Dragon and Daemon classes was not read, so whether any shipped mage-bit creature meets the reach test is open. Whether a shipped creature class carries an all-zero slot block was not counted here.
+
+**Amended.** By `AI-1310`: the walk in `L21782..L21783` of `R0076` before the group walker tests no side, owner or Player field; per group only `[this+0xb388]` or `[group+0x3c]+0x45` (Medium). The other Unknowns stand.
 
 **Evidence.** [EXP-0444](../experiments/EXP-0444-creature-books/EXP-0444.md), `evidence/asserts-en.txt`, `evidence/listing.txt`
 
@@ -11788,7 +11790,7 @@ Composed from published bodies; no new window.
 | AI-924 | In `R0184` (entry to its first return `L18396`) the only store with displacement `0x3c` is `L18394`, the matched-name type-record store; `AI-927` decodes the tail from `L18395` to `L18396`. | Medium | ● active (amended) | [EXP-0659](../experiments/EXP-0659-rom1-spells/) |
 | AI-925 | The gap cast entries `L14677`, `L18397`, `L14681`, `L15398`, `L14679` have no direct call or jump site and no virtual-address dword; only `L18397` is new (`AI-570`, `AI-562`, `AI-620` read the rest). | High / Medium | ● active | [EXP-0659](../experiments/EXP-0659-rom1-spells/) |
 | AI-926 | `R0289` only writes a Position record (15 instructions); the six `R0050` sites lie in four named routines and two movement step functions, and no direct callee of `R0914` or `R0901` is an occupy container. | High / Medium | ● active | [EXP-0659](../experiments/EXP-0659-rom1-spells/) |
-| AI-927 | The tail of `R0184` (`L18395..L18396`, 606 instructions) holds 19 non-stack stores, none at `+0x3c`; four of its five callees are read by `UNIT-168`, `MOVE-DOM-025`, `AI-CLASS-029`; the slot `+0x54` is not. | High / Medium | ● active | [EXP-0659](../experiments/EXP-0659-rom1-spells/) |
+| AI-927 | The tail of `R0184` (`L18395..L18396`, 606 instructions) holds 19 non-stack stores, none at `+0x3c`; four of its five callees are read by `UNIT-168`, `MOVE-DOM-025`, `AI-CLASS-029`; the slot `+0x54` is not. | High / Medium | ● active (amended) | [EXP-0659](../experiments/EXP-0659-rom1-spells/) |
 | AI-928 | At progress 2 the executor runs no call between its arm and its tail; its three `mover+0x98` setters are called from the pending rows, two helpers and five unreached state sites (`AI-510`, `AI-850`), so the tail needs an outside flag. | High / Medium | ● active | [EXP-0659](../experiments/EXP-0659-rom1-spells/) |
 | AI-929 | Under its Wimpy bound and no Retreat order, a unit holding state 3 or 0xc takes `R0004` and one holding Move state 1 is stood down; a unit under explicit Retreat holds 0x16 and takes `R0004` (`AI-798`); Medium. | Medium | ● active | [EXP-0659](../experiments/EXP-0659-rom1-spells/) |
 
@@ -12006,6 +12008,8 @@ Listings `evidence/p13/listings/t-L18395.txt`, `evidence/p14/listings/t-L18411.t
 **Confidence.** High for the decoded stores. None of the four read bodies (`R0903`, `R0840`, `R0471`, `R0181`) stores `+0x3c` in the code `UNIT-168`, `MOVE-DOM-025` and `AI-CLASS-029` read. Medium that nothing else writes `actor+0x3c`: the virtual slot `+0x54`, the callees of the read bodies and `R0476` are unread. The tail is decoded linearly from `L18395` to the first return `L18396`; the class-arm table targets (`UNIT-167`) lie inside it.
 
 **Unknown.** Settle with the original: a script-cast actor after construction; record `actor+0x3c` and `actor+0x1c`.
+
+**Amended.** By `UNIT-236`: for a script cast actor built by `R0914`, `+0x1c` = 0 (`R1624`, called by the base constructor) at the builder's return (High / Medium) and `+0x3c` = 0 (`L06151`, Medium: `R0185` is not read here); the store at `L18413` lies in the class setup, which the builder does not call.
 
 ### AI-928
 
@@ -14248,3 +14252,100 @@ index; it writes 0 at every other record's index except the record held at `[vie
 (19 hits, 12 owners, four in `R0509`) is `UNIT-VISBIT-044`'s and is repeated here as rel32 sites
 (`evidence/n3/callers.tsv`). **Extends.** `UNIT-VISBIT-044` (the arm's case and the bit source of value 1),
 `SESS-PLAYER-035`.
+
+## The AI pass walk before the slot draw (EXP-0704)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1310 | In `L21782..L21783` the AI pass tests per group only `+0xb388` or group byte `+0x45` and reads no side, owner or Player field; over the rel32 paths of `AI-1267` an actor reaches the slot draw as a walked group's member. | Medium | ● active | [EXP-0704](../experiments/EXP-0704-rom1-magic-1/) |
+
+### AI-1310
+
+Listing `experiments/EXP-0590-pursuit-remainders/evidence/generated/run4/ai-slot-rest.txt` (committed;
+`L21782..L21784` read here); the rel32 sites of `R0009` in `experiments/EXP-0704-rom1-magic-1/evidence/n1/callers.tsv`
+(14, `evidence/derived/d1-counts.tsv`). No window of this experiment. Older claims used: `AI-1267`, `AI-1046`, `AI-654`,
+`AI-904`, `AI-377`, `AI-1268`, `MAGIC-235`, `MAGIC-237`, `AI-764`.
+
+- Walk. `R0076` loads its stack argument (`[esp+0x90]`, `L21782`) and takes the first element of that list when
+  its count `+0xc` is non-zero (`test ecx, ecx` / `jne L21785`, `L21786`, `L21787`), else ends the walk
+  (`je L21788`, `L21789`). For each element it takes the first group of the list at `element+0x24` the same way
+  (`L21790..L21791`; `test edi, edi` / `je L21792`, `L21793`, `L21794`). Per group it loads `[this+0xb388]`
+  (`L00658`); non-zero jumps to the call (`jne L18958`, `L21795`); zero loads byte `+0x45` of `[group+0x3c]`
+  (`L21796`, `L00283`) and `je L18959` skips the group (`L21797`). `L00282` calls `R0023(group)`. The next
+  group comes from `L14318` and `L21798` on `element+0x24` (`L21799`, `L21800`) until none is left
+  (`jne L00658`, `L21783`); then the next element (`L21792..`). No instruction of `L21782..L21783` reads an
+  element field other than `+0x24`, a group field other than `+0x3c`, or any actor; `L14318`, `L21798` and the body of
+  `R0023` are not read here.
+- Route. By `AI-1267` the rel32 paths to the slot draw `R0009` (14 sites) rise to `R0076` or stop at an owner with no
+  site or dword (Medium for indirect calls); within it the only
+  call reaching the draw is `L00282` (`AI-1046`, `AI-654`). The draw body has no owner test; it reads the owner's
+  `Player+0x28` only for a mage-bit actor with reach below 2 (`AI-377`).
+- Owner 0. An actor whose owner is 0 (no Player) or whose Player has any number reaches the draw by the same test: it
+  must be a member walked by `R0023` of a group in the group list of an element of the argument list, and that
+  group's AI byte `+0x45` must be set unless `+0xb388` is non-zero. The script cast actor of `MAGIC-235` has group
+  `+0x70` = 0 and no group assignment was found (`MAGIC-235`, High / Medium / Unknown).
+
+**Confidence.** Medium. High for the walk's compares and jumps (named instructions of a committed listing). Medium for
+the composition: the counter route passes `[L00380]` (`AI-904`) and the thread-loop argument at `L00163` is not read
+here; whether a side of an owner-0 actor is an element of that list, and which groups carry `+0x45`, are data not read;
+the walker `R0023` and its arms are taken from `AI-1267`, whose indirect-call residue stays open.
+
+**Unknown.** Settle with the original: in a mission with owner-0 creatures in a group, break at `L00282` and at
+`R0009` over 64 ticks and log each group's `+0x3c` byte `+0x45`, the element of the walked list and the actor's
+`+0x14`.
+
+**Amends.** `AI-377`: its Unknown on the gates in `R0076` is answered for the walk (no owner or side test; the group
+gate). **Extends.** `AI-1267`, `AI-1046`.
+
+## Sight map writers around a target-set strike (EXP-0704)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1311 | The sight map clear and stamp have 4 rel32 sites each, the unit stamp one (in the standing acquisition, `AI-983`); at direct-call depth 3 (`AI-718`) over rel32 sites a target-set strike path reaches none but through acquisition. | Medium / Unknown | ● active | [EXP-0704](../experiments/EXP-0704-rom1-magic-1/) |
+
+### AI-1311
+
+Census `experiments/EXP-0704-rom1-magic-1/evidence/n4/callers.tsv` (pass N4, rel32 call and jump sites over the decoded
+EN `rom.exe`, SHA-256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`; EN and RU are one image) and
+entry candidates `evidence/n5/entries.tsv` (pass N5); counts `evidence/derived/d2-counts.tsv`. No window of this
+experiment. Older claims used: `AI-718`, `AI-868`, `AI-983`, `AI-GROUPSEE-068`, `AI-1258`, `AI-SPRAY-266`, `TERR-FOG-088` (the
+clear's body, which `AI-983` cites), `AI-SIGHT-006` and `AI-1162` (found by the ledger search of the four addresses;
+no statement of theirs is carried).
+
+- Sites. 15 rel32 sites. The clear `R0145`: 4 (`L00275`, `L21801`, `L00276`, `L21802`). The stamp `R0135`:
+  4 (`L21803`, `L21804`, `L20821`, `L21805`). The unit acquisition stamp `R0114`: 1 (`L01742`). The group
+  scan `R0110`: 6 (`L00841`, `L00823`, `L16822`, `L00459`, `L16823`, `L00882`), the six sites `AI-1258`
+  lists.
+- Entry candidates (nearest rel32 call target at or below the site; a candidate, not a proven owner): `L01742` in
+  `R0022`, the standing acquisition (`AI-983`; the committed listing `experiments/EXP-0654-rom1-machine-five/evidence/code-en/listings/standing-acq.txt` holds `L01742 call R0114`); `L00882` in `R0109`, the target list builder `AI-SPRAY-266` reads;
+  `L00841` in `R0023`; `L00823` in `R0024`; `L16822` in `R0025`; `L00459` in `R0026`; `L16823` in
+  `R0155`. The clear sites `L21801` (0x34d past `R0252`) and `L21802` (0x2aa past `R0110`) and the stamp sites
+  `L21804` and `L21805` have no resolved owner in `evidence/n5/entries.tsv`. `AI-GROUPSEE-068` reads one clear in
+  `R0110` (`L00276`) in a body that returns at `L18387` (`AI-1258`, 217 instructions); `L21802` lies past that
+  return, outside the body read, so it may be a second clear in that routine or a site in another routine. Both readings
+  stand; the owners are Unknown.
+- Strike path. At direct-call depth 3 and over rel32 sites only: `AI-718` reads engage, the cast setter, the gate, the executor and the admission to direct-call depth 3:
+  none reaches the clear, the stamp or `R0114` except through acquisition `R0022` and reacquisition `R0004`.
+  `AI-868` adds the indirect calls of the executor and the admission and leaves the executor jump-table targets and
+  the callees' indirect calls unread. In this census `R0114` has one site, in `R0022`, and neither `R0004` nor
+  any routine `AI-718` names holds a site of the clear, the stamp or the group scan.
+- Map. `AI-718` calls `R0114` "the group builder"; `AI-983` and this card call it the unit stamp (a naming
+  difference; this claim does not narrow `AI-718`). `R0114` clears its byte map and stamps one unit's sight (`AI-983`); `R0110` clears once and stamps every
+  member of one group (`AI-GROUPSEE-068`). The two claims name the map base differently (`fog+0x2a008`,
+  `world+0x58ee8`); whether they are one map is not read here.
+
+So between a carrier's executor call and its blow, with a target set, at direct-call depth 3 (`AI-718`; executor
+jump-table targets and the callees' indirect calls unread, `AI-868`) and over rel32 sites, its own path changes a sight
+map only by entering acquisition; any other unit's acquisition or a group scan run in that interval clears and restamps the map it uses.
+
+**Confidence.** High for the 15 sites and the 9 entry candidates as census rows (the instrument sees rel32 calls and
+jumps only; register-form calls and dispatch tables are outside it). Medium for the strike-path statement, which
+composes `AI-718` (Medium) and `AI-868` (High / Medium) with this census. Unknown whether the carrier's cell count
+changes in play: that depends on which acquisitions run in the interval and on whether the maps are one.
+
+**Unknown.** Settle with the original: a computer carrier with a target set and the sight map cleared; record the map
+byte of its cell at the executor call, at each acquisition or group scan of any unit in between, and at the blow; and
+break on `L21801` and `L21802` to name their callers.
+
+**Amends.** None. **Extends.** `AI-718`, `AI-868`, `AI-GROUPSEE-068` (its caller set: the six `R0110` sites, as
+`AI-1258` counts).

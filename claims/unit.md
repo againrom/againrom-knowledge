@@ -1196,3 +1196,54 @@ argument order, and the 9 register masks are not traced.
 a teaching, and read drawable `+0x1c` of each with a memory read of the client object.
 
 **Amends.** None. **Extends.** `TAVERN-035` (the arm skipped without a book; the call-site split).
+
+## The script cast actor's `+0x1c` and `+0x3c` (EXP-0704)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-236 | A script cast actor (`R0914`) gets `+0x1c` = 0 from `R1624`, which the base constructor `R0923` calls, and `+0x3c` = 0 at `L06151` (Medium: `R0185` unread here); no other such store was found. | High / Medium / Unknown | ● active | [EXP-0704](../experiments/EXP-0704-rom1-magic-1/) |
+
+### UNIT-236
+
+Listings `experiments/EXP-0704-rom1-magic-1/evidence/n1/listings/w-R0914.txt` (the builder to `ret 0x10` at
+`L21820`), `evidence/n2/listings/w-R0923-0.txt` to `w-R0923-2.txt` (the chain `R0923..R0901`),
+`evidence/n3/listings/w-R0901.txt` (the Unit constructor to `ret` at `L21821`); tables `evidence/n1/dispstores.tsv`,
+`evidence/n2/entries.tsv`, `evidence/n2/rets.tsv`, `evidence/n3/callers.tsv`; counts in `evidence/derived/d1-counts.tsv`.
+Root: EN `rom.exe`, SHA-256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03`; the RU file is the same
+image (`rom_exe_ru_equals_en` 1), so EN/RU agreement is not a second witness. Older claims used: `AI-927`, `AI-926`,
+`MAGIC-235`, `MAGIC-241`, `UNIT-169`, `ITEM-162`, `ITEM-EQUIP-006`, `HERO-216`, `AI-925`.
+
+- Chain. The builder allocates the object (`L21822`) and calls the Unit constructor `R0901` (`L06031`), which
+  calls the base constructor `R0923` (`L06038`) and the initialiser `R0185` (`L00495`). `R0923` keeps
+  `this` in `[ebp-0x18]` (`L21823`), reloads it into `ecx` (`L21824`) and calls `R1624` (`L18104`) before its
+  `ret` at `L21825`. `R1624` stores word `[this+0x18]` = 0 (`L21826`), dword `[this+0x1c]` = 0 (`L21827`) and
+  `[this+4]` = 0 (`L21828`) and returns at `L21829`. The initialiser stores `[eax+0x3c]` = 0 at `L06151`
+  (`MAGIC-241`); the initialiser `R0185` is in no window of this experiment, so that store is one row of
+  `evidence/n1/dispstores.tsv` and its base register and call path come from `MAGIC-241` (Medium / Unknown).
+- Census. Over the zones `R0914..R0075` and `R0923..L21830` the displacement sweep lists two stores at
+  `0x1c` (`L21827`; `L21831`, a copy `mov eax, [edx+0x1c]` / `mov [ecx+0x1c], eax` in `R1134`) and two at
+  `0x3c` (`L21832`, a byte store in `L02077`; `L06151`). `R1134` has two rel32 sites, `L09035` and
+  `L21833`, neither in the builder or in `R0901`. The builder's own `0x1c` operands are frame locals
+  (`[ebp-0x1c]`).
+- After construction. The builder's other calls are `R0292`, `R0289`, `R0462`, `R0463`, `R0915` and
+  `R0464`; `R0901` also calls `L18410`, `R1044` (twice), `R0977`, `R0844`, `R1545` (twice),
+  `R0473` and `R1687`. The Unit `vt+0x54` target only returns (`ITEM-EQUIP-006`); the humanoid `vt+0x54`
+  `R0978` is the `+0x1c` writer `HERO-216` reads, on another vtable. `AI-927`'s store at `L18413` lies in the
+  class setup `R0184`, which the builder does not call.
+
+So a script cast actor holds `+0x1c` = 0 (High / Medium) and `+0x3c` = 0 (Medium) when the builder returns, unless a callee listed above
+writes either through a form the displacement sweep does not see.
+
+**Confidence.** High for the chain, the `+0x1c` store and its base register (named instructions in the whole window
+`w-R0923-0`, `L21824..L21829`) and for the census over the two zones. Medium for the `+0x3c` store at `L06151`
+(`R0185` is not read here; its base register and call come from `MAGIC-241`, Medium / Unknown). Medium for "no other store reaching it": the callees listed under "After construction"
+are not read, and a store through a register-indexed or block-copy form is outside the sweep.
+
+**Unknown.** Whether any of the five cast entries of `AI-925` runs in a mission with computer casters: this experiment did not search for them; the
+population searched is `AI-925`'s (rel32 sites and image dwords). Settle with the original as `AI-925` and `AI-927` name: break at `L14677`, `L18397`,
+`L14681` and `L14679` in a mission with computer casters, and read `actor+0x3c` and `actor+0x1c` of a script cast
+actor after `R0914` returns.
+
+**Amends.** `AI-927`: its Unknown on `actor+0x3c` and `actor+0x1c` of a script cast actor is answered for the
+builder's return (`+0x1c` High / Medium; `+0x3c` Medium); its store at `L18413` is not on the builder's path (an Amended line there).
+**Extends.** `MAGIC-235`, `UNIT-169`.

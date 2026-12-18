@@ -3543,7 +3543,7 @@ a constraint that all serialized Weapons must carry three zeros.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | ITEM-161 | Weapon removal branches on signed attackType, not range; ordinary physical ranged kind 5 subtracts physical/defence members and clears elemental modifiers. | High / Unknown | ✔ promoted | [EXP-0496](../experiments/EXP-0496-ranged-unequip-modifier/) |
-| ITEM-162 | Unit/Human removal wrappers guard the supplied null Item, while native Weapon removal has no local slot-identity or opposite-hand guard. | High / Unknown | ✔ promoted | [EXP-0496](../experiments/EXP-0496-ranged-unequip-modifier/) |
+| ITEM-162 | Unit/Human removal wrappers guard the supplied null Item, while native Weapon removal has no local slot-identity or opposite-hand guard. | High / Unknown | ✔ promoted (amended) | [EXP-0496](../experiments/EXP-0496-ranged-unequip-modifier/) |
 
 ### ITEM-161
 
@@ -3621,6 +3621,8 @@ an image-wide admission, alias or UI census.
 
 **Unknown.** Ordinary reach of nonnull mismatched-slot arguments, callback
 changes to slots, non-Weapon overrides and exceptional completion.
+
+**Amended.** By `MOVE-309`: Shield removal `R0852`, a non-Weapon override, was read whole; it holds no compare of the shield with `actor+0x78` and no slot test, and stores 0 at `actor+0x78` (High). The other non-Weapon overrides stay Unknown.
 
 ## Class-14 item row binding
 

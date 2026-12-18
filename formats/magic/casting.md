@@ -414,7 +414,10 @@ found writes 1 (`MAGIC-240`). A selector pass that finds no slot match writes a 
 leaves `ord+0x60` alone; the cast already in flight runs from actor fields and is not cancelled by
 it (`AI-376`). The selector body does not read the creature's own cast state; its callers' gates were read only in part (`AI-376`): in the 25 bodies censused by literal displacement, including the 10 routines holding its 14 call sites, no operand tests the creature's own progress, phase, countdown or completion, while callee gates and computed bases are not covered (Medium, `AI-764`). A zero slot id is
 skipped before `rand()`, a zero threshold never matches, and a non-mage creature is neither refused
-nor charged by `R0268` (`AI-377`). The slot path also issues its order with no
+nor charged by `R0268` (`AI-377`). In `L21782..L21783` the AI pass that leads to the draw tests no side,
+owner or Player field: it walks each group of each listed element and calls the group walker when `+0xb388` (the
+safe-mode word of `AI-378`) or the group's AI byte `+0x45` is set, so over the rel32 paths of `AI-1267` an owner-0
+actor reaches the draw as such a group's member (Medium, `AI-1310`). The slot path also issues its order with no
 mana test at selection, unlike the Mind-gated walk and `R0305`. Unknown: whether repeated path failure ends the walk, a null target at the cell arms from the unguarded call site `L01988`, whether the selector is reached during a strike or a cast, and what a repeat does with a target pointer after teardown. Whether the cast applies identically to a player's after the cast state begins was not traced.
 
 A Dragon or Daemon has empty class slots and a fixed book (`UNIT-167`), so for a nonzero

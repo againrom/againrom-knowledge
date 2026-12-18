@@ -1220,7 +1220,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) with 
 |---|---|---|---|---|
 | MOVE-093 | The step routine at L07128..L07129, with no direct reference found, releases the old footprint, sets the claim at the old cell, rewrites the position, then occupies, with no arrival compare and no test of the occupy return. | High / Medium / Unknown | ● active | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
 | MOVE-094 | In the live step a transit from the centre crosses on tick ceil(128/s) on a positive axis and floor(128/s)+1 on a negative one, start tick 1; the step calls release and occupy on that tick only, whatever the slots hold. | High / Medium | ● active | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
-| MOVE-095 | A removal whose release ends early on an empty slot returns before the claim clear: the transit's claim bits and the later cells' slots stay as they were; no store of the claim bits follows in the teardown body or R0866. | Medium / Unknown | ● active | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
+| MOVE-095 | A removal whose release ends early on an empty slot returns before the claim clear: the transit's claim bits and the later cells' slots stay as they were; no store of the claim bits follows in the teardown body or R0866. | Medium / Unknown | ● active (amended) | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
 | MOVE-096 | A unit with health at or below 0 is not stepped; its slot, claim bits and +0xa6 stay frozen through the death countdown, and the teardown releases at the stored cell and clears the claim when +0xa6 is not the current packed cell. | High / Medium / Unknown | ● active | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
 
 ### MOVE-093
@@ -1268,6 +1268,8 @@ Plane readers found by displacement sweeps (`scan.txt`, values 0x20000 and 0x200
 **Confidence.** Medium: the stores and the early return are asserted; the claim bits reading composes them without a run, and no reader of the stale bits was traced to an effect.
 
 **Unknown.** Four teardown callees after `L07142` were not read: the two virtual calls through `[edx+0x40]` (`L07178`, `L07179`), `R0929` (called twice) and `R0476`. What each plane reader does with a stale claim bit. Slot-pointer dereferencers were not enumerated. Observed play.
+
+**Amended.** By `MOVE-309`: the four teardown callees between `L07144` and `L04740` are read at depth 1; they are passed the shield or weapon item and the container `[actor+0x7c]`, Shield removal receives the actor, and none is passed the cell, a cell-record slot or the claim directly; an empty hand slot skips its pair. The callees from `L04627` on are not read. The other Unknowns stand.
 
 **Evidence.** [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md), `evidence/listings/rom-removal.txt`, `evidence/listings/rom-claim.txt`, `evidence/listings/rom-slots.txt`, `evidence/listings/scan.txt`
 
@@ -2969,3 +2971,60 @@ leave; log `ord+0x08`, `ord+0x0a`, the facing byte and the cell per tick for 64 
 
 **Amends.** `MOVE-132`: its Unknown "every list admitted by the unread fallback tail" is answered by `AI-336` and
 `AI-571`, which read `R0020` whole (an Amended line there). **Extends.** `MOVE-130`.
+## Teardown callees after the footprint release (EXP-0704)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-309 | Of the four teardown callees `MOVE-095` names (`L07144..L04740`) none is passed the cell, a cell-record slot or the claim directly (item and container; Shield removal gets the actor); an empty hand slot skips its pair. | High / Medium | ● active | [EXP-0704](../experiments/EXP-0704-rom1-magic-1/) |
+
+### MOVE-309
+
+Listings `experiments/EXP-0704-rom1-magic-1/evidence/n1/listings/w-R0852.txt` (Shield removal `R0852` to its
+`ret 4` at `L21806`) and the committed teardown listing `experiments/EXP-0385-dying-and-crossing-tick/evidence/teardown-R0208-body.txt`
+(`L21807..L04740`). Root: EN `rom.exe`, SHA-256
+`942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` (`evidence/n1/input.json`); EN and RU are one image,
+so EN/RU agreement is not a second witness. Older claims used: `MOVE-095`, `MOVE-096`, `ITEM-162`, `ITEM-CORPSE-034`,
+`ITEM-256`, `ITEM-CONT-004`, `AI-559`, `ITEM-EQUIP-006`, `HERO-251`, `HERO-EQUIP-017`, `HERO-170`, `HERO-171`,
+`ITEM-EFFDISP-075`.
+
+- Arguments. After the release call `L07142` and the recentre `R0866` (`L07144`), the teardown tests
+  `cmp dword ptr [actor+0x78], 0` / `je L21808` (`L17184`, `L21809`); a non-zero shield goes to the actor's
+  `vt+0x40` (`L07178`) and its return to `R0929` with `this` = `[actor+0x7c]` (`L21810`). Then
+  `cmp dword ptr [actor+0x74], 0` / `je L04626` (`L21811`, `L04742`); `R0476(0xf)` on `[[actor+0x74]+0x3c]+8`
+  (`L21812`) and `cmp dword ptr [eax], 0` / `je L04626` (`L04765`, `L04743`); a non-zero entry sends the weapon
+  to `vt+0x40` (`L07179`) and its return to `R0929` on `[actor+0x7c]` (`L17185`). No argument of the four calls
+  is the packed cell, a cell-record pointer or the plane; the four calls pass the shield or weapon item, the container
+  `[actor+0x7c]` (to `R0929`) and, to Shield removal, the actor (below), which holds `+0xa6`.
+- Empty hand slot. A zero `+0x78` skips the shield pair and a zero `+0x74` skips the weapon pair; the callees are not
+  entered.
+- `vt+0x40`. The Unit wrapper `R0932` and the Human/Humanoid wrapper `R0934` return 0 for a null item and
+  forward a non-null item to its `vt+0x3c`; the Unit wrapper then calls the actor's `vt+0x54` (`ITEM-162`), whose Unit
+  target only returns (`ITEM-EQUIP-006`). Weapon removal `R0853` has no slot-identity test and stores 0 at
+  `actor+0x74` (`ITEM-162`).
+- Shield removal `R0852` (`this` = the shield, stack argument = the actor) calls `R0451(actor, -shield word +0x4a)`
+  (`L17280`), `R0847` on `actor+0xfe` and on `actor+0xbe` with `shield+0x50` (`L21813`, `L21814`) and
+  `R0854(actor)` on the shield (`L21815`), ORs `0x0c00` into `actor+0x150` (`L21816`, `L17169`) and stores
+  0 at `actor+0x78` (`L21817`). It holds no compare of the shield with `actor+0x78` and no test of the slot: a shield
+  that is not the one in `+0x78` takes the same path. The removal reads its actor from its stack argument (`[ebp+8]`,
+  `L21818`, `L21819`) and reads and writes `actor+0xfe`, `+0xbe`, `+0x150` and `+0x78`; it is not passed the cell,
+  a cell-record slot or the claim directly.
+- `R0929` forwards to `R0930`, which returns before storing for item 0 and otherwise merges or inserts into the
+  container (`ITEM-CORPSE-034`, `ITEM-256`, `ITEM-CONT-004`). `R0476(i)` returns `[this+4] + 4*i` through
+  `L09150` with no bound test and stores nothing (`AI-559`).
+
+So the cell state `MOVE-095` leaves after an early release (a slot empty or holding another unit, the claim bits set)
+is not an input of these four calls at depth 1.
+
+**Confidence.** High for the teardown's arguments, guards and branches (named instructions of a committed listing) and
+for the Shield removal body (read whole). Medium for "not an input" beyond depth 1: the callees `R0451` (read by `HERO-251`, not here), `R0847` (named by `HERO-EQUIP-017`, `HERO-171`) and
+`R0854` (`HERO-251`, `ITEM-EFFDISP-075`; `HERO-170`: no LOAD body calls the removal), the item's other `vt+0x3c` targets and the per-class actor `vt+0x40` targets beyond the two wrappers
+`ITEM-162` binds are not read here, nor the teardown's callees from `L04627` on (`vt+0x44`, `R0996`, `R0943`,
+`R0747`, `R0403`, three `R0476`, `R0861`).
+
+**Unknown.** Whether a removal callee reaches the cell record or the plane. Settle with the original: kill a unit whose
+footprint release ends early (`MOVE-095`) while it wears a shield and a weapon, and record its cell's slots, the plane
+byte and the container `+0x7c` before and after the teardown.
+
+**Amends.** `MOVE-095`: its Unknown on the four teardown callees is answered at depth 1 (an Amended line there);
+`ITEM-162`: its Unknown on non-Weapon overrides is answered for Shield removal, which has no slot-identity test either
+(an Amended line there). **Extends.** `MOVE-096`.

@@ -181,3 +181,19 @@ The install `R0005` (progress 1, `ord+0x15` 0, action 3, `actor+0x5c` from `ord+
 `R0810`, the seven callees AI-646 and AI-637 left unread and 13 of their callees hold no `0x154` operand; the five writers of `ord+9 = 1` that call `R0041` pass the facing gate; `L06163` (pending order 2) stores `ord+9 = 1` without it (AI-405, which is partially retracted in its opposite gate clause and corrected by AI-455) and is not read here; so a read gated cycle ends with the facing it was installed with; the install at `L06163`, the virtual call at `L04468` and 32 unread callees stay open (AI-1304, Medium; amends AI-646 and AI-637).
 
 After a pickup completes at command state 0xc, the actor acquires through `R0022` at the next group pass that reaches the actor, 1 to 16 ticks later (AI-1092, AI-1114, Medium): hostile candidates on its sight cells and the remembered cell, lowest score kept within reach, then pending 6 or 0xb; with no candidate `ord+0x0c` does not change (AI-642) (AI-1305, Medium).
+
+Script cast actor fields: a script cast actor leaves its builder with `+0x1c` = 0
+(High / Medium) and `+0x3c` = 0 at `L06151` (Medium: `R0185` is not read
+here; the base register and the call come from `MAGIC-241`); the class setup
+store of `+0x1c` is not on its path. — UNIT-236, AI-927
+
+AI pass walk: in `L21782..L21783` per group only the word `+0xb388` (the
+safe-mode word of `AI-378`) or the group AI byte `+0x45` gates the group walker,
+and no side, owner or Player field is read there; over the rel32 paths that rise
+to this pass or stop at an owner with no site or dword (`AI-1267`), an actor
+reaches the slot draw as a walked group's member (Medium). — AI-1310
+
+Sight map writers: the clear and the stamp have 4 rel32 sites each and the unit stamp routine one, in the standing
+acquisition (`AI-983`); at direct-call depth 3 (`AI-718`; executor jump-table targets and the callees' indirect calls
+unread, `AI-868`) and over rel32 sites, a target-set strike reaches them only through acquisition or reacquisition
+(Medium / Unknown). — AI-1311

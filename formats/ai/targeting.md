@@ -415,3 +415,19 @@ Second-game cross-reference: R2-ENGINE-4545 (Medium, composition)
 
 Second-game cross-reference: R2-ENGINE-4560..4573 (see the rom2 pages for levels): R2-ENGINE-4561, R2-ENGINE-4562, R2-ENGINE-4565, R2-ENGINE-4566, R2-ENGINE-4567, R2-ENGINE-4571, R2-ENGINE-4572, R2-ENGINE-4573, R2-ENGINE-4290.
 Second-game cross-reference: R2-ENGINE-4585 (Medium)
+
+Script cast actor fields: a script cast actor leaves its builder with `+0x1c` = 0
+(High / Medium) and `+0x3c` = 0 at `L06151` (Medium: `R0185` is not read
+here; the base register and the call come from `MAGIC-241`); the class setup
+store of `+0x1c` is not on its path. — UNIT-236, AI-927
+
+AI pass walk: in `L21782..L21783` per group only the word `+0xb388` (the
+safe-mode word of `AI-378`) or the group AI byte `+0x45` gates the group walker,
+and no side, owner or Player field is read there; over the rel32 paths that rise
+to this pass or stop at an owner with no site or dword (`AI-1267`), an actor
+reaches the slot draw as a walked group's member (Medium). — AI-1310
+
+Sight map writers: the clear and the stamp have 4 rel32 sites each and the unit stamp routine one, in the standing
+acquisition (`AI-983`); at direct-call depth 3 (`AI-718`; executor jump-table targets and the callees' indirect calls
+unread, `AI-868`) and over rel32 sites, a target-set strike reaches them only through acquisition or reacquisition
+(Medium / Unknown). — AI-1311

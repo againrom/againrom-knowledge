@@ -508,6 +508,16 @@ remain Unknown. The route-list freeing clause of MOVE-134 is withdrawn;
 route-list cleanup across unexpanded callees remains Unknown, and complete
 death aftermath remains Medium. — MOVE-134, MOVE-095, MOVE-089
 
+After the release and the recentre, the teardown's four callees named by `MOVE-095`
+(`L07144..L04740`) get items and the container: the shield `+0x78` and the
+weapon `+0x74` each go to the actor's `vt+0x40` and then to the container
+`+0x7c`, the weapon only when its parameter 15 entry is non-zero. A zero hand
+slot skips its pair. Shield removal receives the actor; no callee is passed the
+cell, a cell-record slot or the claim directly, so the state an early release
+leaves is not their input at depth 1 (High / Medium); the callees from
+`L04627` on are not read. Shield removal zeroes `+0x78` with no compare of
+the item and the slot. — MOVE-309
+
 ## Death and map departure fields
 
 Footprint release caches Position before recenter. A release refusal skips the
