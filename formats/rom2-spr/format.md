@@ -345,3 +345,19 @@ In EN a Human placed from a map is built by a constructor chain whose base runs 
   is R2-ENGINE-781's byte compare (Medium). RU `L2.05721`, the pair of the EN `#summon` builder, keeps a Unit by name
   when its word `+0xe` is nonzero, else a Human; RU byte `+0x13c` has the EN value set 0 to 5; 30 E8 rel32 byte matches
   reach the RU fog word-buffer accessor (R2-ENGINE-3838).
+
+Magic reads, set 4 (EN unless RU is named): a book's release `L2.07040` calls `L2.19581`, whose null test jumps to
+`L2.19583` (unread) and which hands a non-null block to the region routines (EN and RU equal; the no-region path
+unread), so a known book is torn down and released while the known spell stays single (use path: Medium)
+(R2-ENGINE-4760, High / Medium; amends R2-ENGINE-4317); the effect 28/30 light block stores frame x 10 at four map
+entries per path point, the four corners of one cell and the writer's R 0 corners, and the unit light method `L2.19574`
+(slot binding Medium) is empty (R2-ENGINE-4761, High / Medium; amends R2-ENGINE-448); the strike reaches the weapon
+Spell test after every return of the resolver, so a Spell of id 2 (Fire Ball) reaches the cast call `L2.05342` after a
+blow of 0, a miss included (miss: Medium) (R2-ENGINE-4762, High / Medium; amends R2-ENGINE-1829); the unit draw places
+marks and the sprite on the same anchor fields +0x64, +0x68, +0x6c and +0x10 and reads no unit size field in this
+routine (R2-ENGINE-4763, High / Medium); row 11's spray sender stores Session +4 in the first argument's +0x138 (the
+caster, Medium) when its slot +0x2c is nonzero, in both roots (R2-ENGINE-4764, High / Medium; amends R2-ENGINE-1206 and
+R2-ENGINE-1565); and the Poison Cloud arm rounds +0x40 x (P / 45.0 + 1.0) through the chop helper with no control-word
+instruction in the fill or the arm (callees `L2.02353` unread), `L2.10730` and RU `L2.10728` being string searches, so
+the precision is the start-up 53 bits unless an unread callee changes it (Medium) (R2-ENGINE-4765, High / Medium;
+amends R2-ENGINE-2238 and R2-ENGINE-2230).

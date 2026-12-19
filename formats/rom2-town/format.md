@@ -1634,3 +1634,16 @@ Unit commands find a unit only in the unit list of the player named by message w
 When the returned building's owner pointer is 0, the routine stores 0 as the unit's owner and reads through it four instructions after the store (`L2.19083`, read at `L2.19084`), with no test before; what follows is Unknown (R2-ENGINE-4533).
 
 In RU the kill tail queues event 4 for a victim with `+0x148 = 0`, which fails a state-0 escort (state 2) when the death reaches that tail (Medium); the EN kill routine is not read; the EN slot `L2.19085` is equal. The arrival check reads no unit field other than `+0x10` and `+0x14`; the unit lookup tests no state, but the kill walker (R2-ENGINE-831, R2-ENGINE-1696) unlinks a unit of state 0x10 from the owner's unit list and the session unit list and moves it to the corpse list, so after the walker has run the lookup no longer finds it; the arrival check reaches the dead unit only through the cached pointer set earlier. Whether a unit that dies inside the radius gets the handover and event 6 depends on that cache and on the order of the kill walker and the Inn step (Unknown) and the corpse object's lifetime (Medium) (R2-ENGINE-4534).
+
+Magic reads next to this machine's spell claims (EN): the Poison Cloud arm and its first 256 suffix instructions write no
+Effect +0x42, the suffix tail and helpers being unread, and the Effect holds the parser's 128 (Medium) (R2-ENGINE-4730, High
+/ Medium; amends R2-ENGINE-1575); the spell table takes the binary route when either data file opens, and both failing
+returns 1, which runs the text parser (no other case runs it, Medium); where the mana charge runs, a Mana Cost of -1 passes
+the signed compare and adds 1 to mana (R2-ENGINE-4731, High / Medium; amends R2-ENGINE-3111); item use `L2.06444` itself
+reads no charge and tests no class or mage bit, its callees and the Human slot +0x40 gate of R2-ENGINE-1831 being unread,
+and a charges-only Effect fails the entry test only if the mask bytes exclude flag 4 (unread, Medium) (R2-ENGINE-4732,
+High / Medium); the shop phase two picks MagicItems row i+5 when a 1..2 draw is 1 and row i+34 otherwise (R2-ENGINE-4733,
+High / Medium); qsort writes neither stale comparator slot by the named stack stores before its first compare
+(R2-ENGINE-4734, High / Unknown); the slot-5 restoration list is the kill walker's list, whose removal at state 0x10 is
+R2-ENGINE-772's and 830's, other paths unread (R2-ENGINE-4735, High / Medium; amends R2-ENGINE-3749); and 7 unit-range
+stores cover effect-mask byte 0x146 (R2-ENGINE-4736, High / Medium).

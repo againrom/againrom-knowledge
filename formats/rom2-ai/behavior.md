@@ -2529,3 +2529,34 @@ byte +0x9b outside the sweep, so a non-mage's book cast pays no mana (Medium) (R
 R2-ENGINE-2255); and none of the 60 direct call sites of the routines holding the idle dispatch and idle support calls
 lies in the executor or the actor step, the third level and register calls unread, the cadence being RU R2-ENGINE-2590's
 (Medium) (R2-ENGINE-4675, High / Medium; amends R2-ENGINE-1244).
+
+Magic reads next to this machine's spell claims (EN): the Poison Cloud arm and its first 256 suffix instructions write no
+Effect +0x42, the suffix tail and helpers being unread, and the Effect holds the parser's 128 (Medium) (R2-ENGINE-4730, High
+/ Medium; amends R2-ENGINE-1575); the spell table takes the binary route when either data file opens, and both failing
+returns 1, which runs the text parser (no other case runs it, Medium); where the mana charge runs, a Mana Cost of -1 passes
+the signed compare and adds 1 to mana (R2-ENGINE-4731, High / Medium; amends R2-ENGINE-3111); item use `L2.06444` itself
+reads no charge and tests no class or mage bit, its callees and the Human slot +0x40 gate of R2-ENGINE-1831 being unread,
+and a charges-only Effect fails the entry test only if the mask bytes exclude flag 4 (unread, Medium) (R2-ENGINE-4732,
+High / Medium); the shop phase two picks MagicItems row i+5 when a 1..2 draw is 1 and row i+34 otherwise (R2-ENGINE-4733,
+High / Medium); qsort writes neither stale comparator slot by the named stack stores before its first compare
+(R2-ENGINE-4734, High / Unknown); the slot-5 restoration list is the kill walker's list, whose removal at state 0x10 is
+R2-ENGINE-772's and 830's, other paths unread (R2-ENGINE-4735, High / Medium; amends R2-ENGINE-3749); and 7 unit-range
+stores cover effect-mask byte 0x146 (R2-ENGINE-4736, High / Medium).
+
+Magic reads, set 4 (EN unless RU is named): a book's release `L2.07040` calls `L2.19581`, whose null test jumps to
+`L2.19583` (unread) and which hands a non-null block to the region routines (EN and RU equal; the no-region path
+unread), so a known book is torn down and released while the known spell stays single (use path: Medium)
+(R2-ENGINE-4760, High / Medium; amends R2-ENGINE-4317); the effect 28/30 light block stores frame x 10 at four map
+entries per path point, the four corners of one cell and the writer's R 0 corners, and the unit light method `L2.19574`
+(slot binding Medium) is empty (R2-ENGINE-4761, High / Medium; amends R2-ENGINE-448); the strike reaches the weapon
+Spell test after every return of the resolver, so a Spell of id 2 (Fire Ball) reaches the cast call `L2.05342` after a
+blow of 0, a miss included (miss: Medium) (R2-ENGINE-4762, High / Medium; amends R2-ENGINE-1829); the unit draw places
+marks and the sprite on the same anchor fields +0x64, +0x68, +0x6c and +0x10 and reads no unit size field in this
+routine (R2-ENGINE-4763, High / Medium); row 11's spray sender stores Session +4 in the first argument's +0x138 (the
+caster, Medium) when its slot +0x2c is nonzero, in both roots (R2-ENGINE-4764, High / Medium; amends R2-ENGINE-1206 and
+R2-ENGINE-1565); and the Poison Cloud arm rounds +0x40 x (P / 45.0 + 1.0) through the chop helper with no control-word
+instruction in the fill or the arm (callees `L2.02353` unread), `L2.10730` and RU `L2.10728` being string searches, so
+the precision is the start-up 53 bits unless an unread callee changes it (Medium) (R2-ENGINE-4765, High / Medium;
+amends R2-ENGINE-2238 and R2-ENGINE-2230).
+
+Second-game magic reads, as the claims state them: a cast at another unit leaves the Invisibility effect at duration 1 and the timer ends it at the next call (R2-ENGINE-4700, High / Medium; amends R2-ENGINE-2211, Medium, which keeps the strike-check form); EN Fire Ball calls the cell routine only when the class test passes and the spread byte +0x5c is nonzero, and the EN single-target step sends slot +0x2c = 0 targets to slot +0x34 with no owner test (R2-ENGINE-4701, High / Medium; amends R2-ENGINE-2231 and R2-ENGINE-2233); the EN spray builder cuts the list to the count byte by calls to `L2.19731` while the count `L2.02800` is above it (registry reading: pops the head, Medium), and a count of 0 leaves an empty list when candidates exist (R2-ENGINE-4702, High / Medium; amends R2-ENGINE-2237); the EN mode-18 arm tail adds 1 for a nonzero command byte +0x9e, and the only nonzero setter read is skipped by the always-true `xor/test/je` on the read path; entry from outside the window not excluded (R2-ENGINE-4704, High / Medium); the EN client 0x8b arm builds a 0x158-byte object from the cell bytes with counter byte +0x8c = 1 (R2-ENGINE-4705, High / Medium; amends R2-ENGINE-3714); the EN book painter L2.19577 covers each slot whose bit is clear in client +0x148 or +0x150 (R2-ENGINE-4706, High / Medium); the EN client castSpell value is the byte of the last tag-0x29 record, and parameter getter L2.02667(n) returns dword n of the row array (R2-ENGINE-4707, High / Medium; amends R2-ENGINE-2259); and the EN death routine stores -50 and ages the same corpse in the same call, kind 4, minus 1 on an even counter (R2-ENGINE-4708, High / Medium; amends R2-ENGINE-2214). The older claims R2-ENGINE-4587 and R2-ENGINE-2806 stand as published. Narrowed by these reads: R2-ENGINE-810 and R2-ENGINE-4703 (the id-9 heading offsets are constants written at map load in the swept store forms, High / Medium; amends R2-ENGINE-654), R2-ENGINE-876 (R2-ENGINE-4704), R2-ENGINE-3725 (R2-ENGINE-4701) and R2-ENGINE-1825 (R2-ENGINE-4708).

@@ -418,7 +418,7 @@ After a pickup completes at command state 0xc, the actor acquires through `R0022
 
 Second-game cross-reference: R2-ENGINE-4545 (Medium, composition)
 
-Second-game cross-reference: R2-ENGINE-4560..4573 (see the rom2 pages for levels): R2-ENGINE-4561, R2-ENGINE-4562, R2-ENGINE-4565, R2-ENGINE-4566, R2-ENGINE-4567, R2-ENGINE-4571, R2-ENGINE-4572, R2-ENGINE-4573, R2-ENGINE-4290.
+Second-game cross-reference: R2-ENGINE-4560..4573 (see the rom2 pages for levels): R2-ENGINE-4561, R2-ENGINE-4562, R2-ENGINE-4565, R2-ENGINE-4566, R2-ENGINE-4567, R2-ENGINE-4571, R2-ENGINE-4572, R2-ENGINE-4573, R2-ENGINE-4290, R2-ENGINE-4732, R2-ENGINE-4736, R2-ENGINE-4703.
 Second-game cross-reference: R2-ENGINE-4585 (Medium)
 
 Script cast actor fields: a script cast actor leaves its builder with `+0x1c` = 0
