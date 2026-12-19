@@ -2274,3 +2274,42 @@ Listings `w01-R1287.txt` and `callers.tsv` of `evidence/n24/`; older claims `MOV
 **Unknown.** The mask byte per class. Settle with the original: order a large ground unit and a flyer to step beside a second unit's route, record plane bytes on each tick during the turn.
 
 **Amends.** None (`AI-888` already narrows `AI-883` to seven sites; this census agrees). **Extends.** `MOVE-219`, `AI-888`, `MOVE-CLAIM-007`.
+## Cell tests for a unit with its own start position (EXP-0711)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-115 | A placed unit's own start cell gets radius 0: clamp to 8..size-9, the n-by-n footprint against both planes and Mover `+5`, occupy; a failure destroys it; Group lookup and stances come after placement | Medium | ● active | [EXP-0711](../experiments/EXP-0711-rom1-sim-static/EXP-0711.md) |
+
+### MISSION-115
+
+Composed from published bodies; no window of this experiment. Census `evidence/n1/callers.tsv` (13 rel32 sites of
+`R1145`, 5 of `R0290`, 3 of `R1287`). Older claims used: `MOVE-120`, `MISSION-109`, `SESSION-124`,
+`MISSION-SCATTER-053`, `PARTY-056`, `MOVE-197`, `TERR-228`, `AI-476`, `AI-LOAD-099`, `AI-GROUP-009`, `SAV-1356`.
+
+- Guard. The type-6 start path skips a record whose owner names no Player before construction, placement, Group
+  lookup or order stores (`AI-476`).
+- Before placement the spawner writes the authored overrides and calls `vt+0x50` (`L04446`), then calls
+  `R1145(rec+0x00 >> 8, rec+0x04 >> 8, 0)` (`L12752..L11042`, `MOVE-120`).
+- Radius 0. `R1145` stores the requested cell through `R0289` and makes `(r*r)/2 + 2` = 2 attempts; with r = 0
+  the draw returns without drawing, so both attempts test the requested cell, and the square scan runs only for a
+  positive radius (`MOVE-120`, `MISSION-SCATTER-053`). The clamp `R0290` bounds the cell to 8..size-9 and its flag
+  result is not used (`SESSION-124`).
+- Width and occupancy. `R1287` reads the side n through `vt+0x1c` and tests every cell of the n by n footprint in
+  the planes at `grid + 0x20000` and `grid + 0x10000` against Mover byte `+0x05`, failing on any common bit
+  (`MISSION-109`, `MOVE-120`). On success `R1145` occupies the footprint (`L06653`, `MOVE-197`, `TERR-228`).
+- Failure. A zero return logs and destroys the actor through `vt+0x04` (`MOVE-120`).
+- After placement the spawner finds the Group whose key equals the record's `+0x40` or builds one
+  (`L00292..L00296`, `AI-GROUP-009`), and the map load sets stances after the placements (`AI-LOAD-099`).
+- A carried party member instead goes to the drop cell at radius `trunc(max(5, sqrt(n) + 4))`, the hero first at
+  radius 0 (`PARTY-056`, `MISSION-SCATTER-053`); the walk reads the carried Mover's word `+0x80` before it replaces
+  Mover `+0x154` and Order `+0x158` (`SAV-1356`).
+
+**Confidence.** Medium: composed from `MOVE-120`, `MISSION-109` and `SESSION-124` (High for their bodies) and from
+`AI-476`, `PARTY-056` and `SAV-1356` (High / Medium); no body was re-read here.
+
+**Unknown.** Which fields beyond the Group and the stance the spawner writes after `L11042`. Settle with the
+original: start a mission whose type-6 record cell is blocked by a structure footprint and record whether the unit
+appears; dump one placed unit's block before and after the spawner's return.
+
+**Extends.** `MOVE-120`, `MISSION-109`, `SESSION-124`, `MAGIC-539`. **Amends.** None. Root: EN `rom.exe`; the RU
+image has the same SHA-256.

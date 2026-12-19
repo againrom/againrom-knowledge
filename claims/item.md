@@ -5671,3 +5671,39 @@ actor with no present container, and more than one scroll step. Settle with an o
 steps and selects through the unit bar.
 
 **Amends.** `ITEM-246`: with two Humans selected the click on a Sack read opcode 22, not `0x21`, in this run. **Extends.** `ITEM-248`, `ITEM-271`.
+## Order and arithmetic of worn protections at a hit (EXP-0711)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-349 | For Human units built from a Humans row, protection keys 20..25 add to a modifier word and floor at 0 after each add, in order weapon, shield, armor 2..9; the elemental hit reads the derived live word | Medium | ● active | [EXP-0711](../experiments/EXP-0711-rom1-sim-static/EXP-0711.md) |
+
+### ITEM-349
+
+Composed from published bodies; no window of this experiment. Older claims used: `ITEM-EFFKEY-147`, `MAGIC-476`,
+`MAGIC-484`, `ITEM-255`, `ITEM-HUMEQ-030`, `ITEM-203`, `MAGIC-453`, `MAGIC-455`, `HERO-DKIDX-162`, `HERO-MODDK-161`.
+
+- At equip. Effect keys 20..25 (protection0, Fire, Water, Air, Earth, Astral) add the key's amount to modifier words
+  `+0x102..+0x10c` and floor the word at 0 after each add, then call `vt+0x50` (`MAGIC-484`, `MAGIC-476`,
+  `ITEM-EFFKEY-147`). A floor after each add makes the result depend on order when a negative amount precedes a
+  positive one: -10 then +20 gives 20; +20 then -10 gives 10.
+- Order. Human mission-entry and tavern-hire construction for a matched `Humans` row equips the weapon in cell 0,
+  the shield in cell 1, then armor cells 2..9, each through its class's equip method (`ITEM-255`, `ITEM-HUMEQ-030`,
+  `ITEM-203`). No loop over the worn slots re-walks the items; a recompute refolds the modifier block (`ITEM-255`).
+- Derive. Only the Human derive bounds protection to 0..100; a Unit's `vt+0x50` (`R0836`) stores only `+0xa0`
+  (`MAGIC-484`).
+- At the hit. For a physical attacker the resolver's elemental component reads the live protection word of the
+  attacker's element kind (words `+0xc4..+0xcc`, `MAGIC-453`) and computes `ftol(v * (100 - p) / 100 + 0.75)`,
+  floored at 0; the mage arm only adds the store of `target+0x48` (`MAGIC-455`). Whether any routine on the hit
+  path reads a worn item is not read here.
+
+**Confidence.** Medium: a composition of `MAGIC-484` (High / Medium), `ITEM-255` (High / Medium) and the resolver
+claims; the dispatcher arms and the derive were not re-read here.
+
+**Unknown.** Whether any shipped item or Humans-row loadout carries a negative protection amount, so whether the order
+changes a result in play. Settle by a census of the installed equipment cells' keys 20..25, then with the original:
+equip a negative and a positive protection item on one hero in both orders and compare the hero's live protection.
+`ITEM-EFFKEY-147` leaves Unknown whether a non-humanoid unit folds keys 20..25; this claim does not carry that fold
+and covers Human units built from a Humans row only.
+
+**Extends.** `ITEM-EFFKEY-147`, `MAGIC-484`, `ITEM-255`. **Amends.** None. Root: EN `rom.exe`; the RU image has the
+same SHA-256.

@@ -333,3 +333,5 @@ ingest; passability is the final state after structure attachment.
 (`L10491` storing, `L10492` loading) — the `u16 key + 0x34` records described by `SAV-CELLREC-017`.
 The saved record keys correspond to occupied bit 5 cells in the named save
 contract; broader arbitrary-state equivalence is not established.
+
+The Building constructors have rel32 callers among the sites the census found, which lie under four load-time start routines (`TERR-240`; entries `R0128`, `R1603`, `R0067`, `R0512`); the rel32 sites of three allocating wrappers were not censused, and no play-time route was found; the wrappers occur as image dwords only in `.data` (`UNIT-259`, Medium / Unknown; it extends `TERR-240`).

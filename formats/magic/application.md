@@ -824,3 +824,5 @@ in MAGIC-682; the span `L21838..L05223` is the read of MAGIC-465, unread in MAGI
 and at `+0x98` zero come after the call if the id-6 table entry is the arm MAGIC-465 read (Medium; MAGIC-404 reads the
 entry as `L03244`). Whether a target at -10 or below reaches the apply is unread (MAGIC-682, High / Medium;
 MAGIC-465, HERO-256). — MAGIC-682, MAGIC-465, HERO-256
+
+The dead-list word `[[L00285]+0x14]+0xc` that Control Spirit and the phase-12 pass `R0860` both test for zero before walking has one writer found in four zones, `L22079` in the game data load `R0119`, which stores the list built by `R0120` or 0 on the arm that skips the constructor (condition unread); that the stored-to object is the session object's `+0x14` target is not read; whether the word is 0 while a mission runs is Unknown (`UNIT-260`, Medium; it amends `MAGIC-539` and `MAGIC-657`).

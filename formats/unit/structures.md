@@ -210,3 +210,7 @@ experience call of its own (High); the lookup helpers' effects, a nearby second 
 not excluded (Medium). — TAVERN-047, AI-485
 
 With a Building victim the swing start runs as for a unit: an invisible attacker's id-15 counter is set to 1 at `L14864` when the Building has an owner, and left when its owner word is 0 (AI-1278, Medium).
+
+When a Building's computed damage reaches its HP, `R0653` releases the entries of the world list `+0x10` whose Position word `+2` matches (`R1146`) before it returns, and the strike `R0563` then stores only HP minus damage at `+0x42` before its conditional notify; no other field store is in either body (`UNIT-258`, High / Medium; the release loop of `SAV-1458` is read whole there).
+
+The Building constructors have rel32 callers among the sites the census found, which lie under four load-time start routines (`TERR-240`; entries `R0128`, `R1603`, `R0067`, `R0512`); the rel32 sites of three allocating wrappers were not censused, and no play-time route was found; the wrappers occur as image dwords only in `.data` (`UNIT-259`, Medium / Unknown; it extends `TERR-240`).

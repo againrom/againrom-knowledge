@@ -19189,7 +19189,7 @@ Derived tables EXP-0676 `evidence/d6/hire-typeword.tsv` (54 hire names) and `evi
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SAV-1457 | The phase-12 walker `L18977` calls slot `+0x14` of each structure element, then `R0948`; the Building and Shop bodies read create no spell effect; the Outpost body reaches the instant dispatcher `R0262` (cast outcome Unknown). | High / Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
-| SAV-1458 | The VirtualCaster has two constructor callers and two vtable stores; no routine read ticks it or calls a slot; the accessor sites in `L02158..L19165` are unread, so no read routine starts a cast from it. | Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
+| SAV-1458 | The VirtualCaster has two constructor callers and two vtable stores; no routine read ticks it or calls a slot; the accessor sites in `L02158..L19165` are unread, so no read routine starts a cast from it. | Medium | ● active (amended) | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
 | SAV-1459 | The archive creators of a load end at the base constructor `L08020` and call none of the cast-time constructors `R1046`, `R0652`, `R0633`; each has one rel32 caller, inside `R0003`. | High / Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
 
 ### SAV-1457
@@ -19223,6 +19223,8 @@ Census `evidence/p1/callers.tsv`, `evidence/p1/dwordrefs.tsv`, `evidence/p4/call
 **Confidence.** Medium. The accessors `L17585..L15904` have 34 rel32 call sites (`evidence/p5/callers.tsv`); the sites in `L02158..L19165` are in routines not read, so a consumer of the caster list there is not excluded. The census is of rel32 calls and dword constants; a call through a register-held pointer or a computed address is outside it, as is whether `R0461` runs when a mission save is loaded (its callers were not censused). The population of the headline is the routines read.
 
 **Unknown.** Settle with the original: load a mission save with a type-9 structure caster and record whether the caster object exists after the load and whether any spell effect appears near that Building.
+
+**Amended.** `UNIT-258` reads the release loop of `R0653` whole (window `w-R0653`, to `ret 8` at `L22081`): its list, its compare and its one call per matching entry; its key compare is `R1146`, one word.
 
 ### SAV-1459
 

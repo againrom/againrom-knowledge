@@ -535,7 +535,7 @@ The stage-10 speakers 207, 2108 and 517 equal the serverID of the installed Huma
 | heading 1 | else flags 0x11: main.txt 84 Mercenary or 83 Enemy | `R2-ENGINE-581` |
 | heading 2 | else: unitname.txt line +0x24 | `R2-ENGINE-581` |
 
-The writer of +0x1c remains Unknown (`R2-ENGINE-580`). The heading test `L2.02949` (RU `L2.05308`) is strlen (`R2-ENGINE-911`, High). +0xec and +0xf8 come from the EN unit message: the packet name, else `npcnames.txt` line +0x1dc - 1 (`R2-ENGINE-908`, High / Medium); RU runs the same step (`R2-ENGINE-909`, High / Medium). The EN server sends a name only when its unit string +0x80 is non-empty (`R2-ENGINE-910`, High / Unknown). By that rule the stage-10 peasant, word 2108, shows line 2107, `Peasant` / `Крестьянин` (`R2-ENGINE-912`, Medium), and a hire with an empty server name shows line ID - 1, `Mercenary` / `Наемник` (`R2-ENGINE-915`, Medium).
+The writer of +0x1c remains Unknown (`R2-ENGINE-580`). The heading test `L2.02949` (RU `L2.05308`) is strlen (`R2-ENGINE-911`, High). +0xec and +0xf8 come from the EN unit message: the packet name, else `npcnames.txt` line +0x1dc - 1 (`R2-ENGINE-908`, High / Medium); RU runs the same step (`R2-ENGINE-909`, High / Medium). The EN server sends a name only when its unit string +0x80 is non-empty (`R2-ENGINE-910`, High / Unknown). By that rule the stage-10 peasant, word 2108, shows line 2107, `Peasant` / `Крестьянин` (`R2-ENGINE-912`, Medium), and a hire with an empty server name shows line ID - 1, `Mercenary` / `Наемник` (`R2-ENGINE-915`, Medium). Of the 19 `add reg, 0xec` sites per root (no `lea`), the classified EN ones besides the message step write the context `+0x3f6c` object or the character loader's object; among the 11 classified EN sites only the message step writes a non-hero unit such as a town NPC (Medium), with eight EN sites and all RU sites unclassified (`R2-ENGINE-4643`, High / Medium).
 
 The sheet is the same in RU (`L2.02952`, masked-equal over all 1,250 instructions). Its grade gates the field groups: the headings at every grade; Health and Mana at 1; Sight and Speed at 2; Damage and Attack (or line 118 for a +0x188 object) at 3; Absorption and Defence at 4; Body, Agility, Mind and Spirit at 5; heading 28 and resistances 41..45 at 6; the skill heading and five skill rows at 7; at exactly 7 Weight and Experience, 190 or 191 by the flags above (`R2-ENGINE-1268`, High).
 
@@ -587,8 +587,14 @@ page dword +0x150, +0x154, +0x158 or +0x15c as `%d` with commas at the same x an
 labels at P + (554,34), (553,84), (553,133), (554,179) and values at P + (554,52), (553,99), (553,148), (554,197).
 Button i uses font [`L2.12493`] when button field +0xfc = i, else [`L2.12494`]. When +0xf8 = +0xfc = i, the paint
 draws pressed picture i over hit rectangle i and redraws its label and value one pixel lower. The x is the text centre
-if flags 0xa centre the text as flags 2 do in `R2-ENGINE-1653` (Medium); the rest is High in EN, RU not read
+if flags 0xa centre the text as flags 2 do in `R2-ENGINE-1653` (Medium); the rest is High in EN
 (`R2-ENGINE-2672`).
+
+The rectangles are immediates of the button constructor (EN `L2.00766`, RU `L2.19477`), and each of the three builders
+found by the push 0x3e9 census passes the button child (464,0,640,238) in both roots, so for a shop built by one of them
+the anchors above do not depend on the town or the install; which town uses which builder is not read, and the page
+values and the art prefix are not compared here (R2-ENGINE-249). RU draws the same labels and values; its pressed redraw of
+buttons 1 to 3 is Medium (`R2-ENGINE-4640`, High / Medium).
 
 Entering the shop or inn sends square leave-and-remove request 0x445. It invokes leave +0x84, clears the active word, removes the optional child and releases square art and containers. Message 0x44c removes the square from the application stack. The square is not retained there while the room is open. Inn and shop Exit/Escape also remove their room through 0x445/0x44c. A separate conditional 0x42e post calls the town dispatcher and enters the square again: shop Exit/Escape require application+0x404=2, and inn Exit/Escape require +0x404=4 (`R2-ENGINE-250`, partially retracted, High for selected EN instructions).
 
@@ -1375,6 +1381,8 @@ An Inn's skill training spreads A = 250 x trunc(R / 250) over skills 1 to 5 in o
 For each listed player passing the flag, hero, distance and bag-ID tests, the RU check calls extract once. It deletes a non-null result and records the last player whose lookup succeeded, including on a null extraction. One-unit stack splitting is verified for Weapon. The map check includes four cells. Event 7 uses the last matching player's ID. With matching item and destination, the owner can finish an active entry and a different last player can fail it. The on-screen message is Unknown (R2-ENGINE-2365, R2-ENGINE-2341).
 
 The periodic RU check uses the resolved unit's position and an inclusive four-cell map radius. In RU, event 6 with matching unit and destination skips states 1 and 2. Compare the current unsigned clock T to K = u32(S + (u32(D × 1000) >> 4)). T < K queues 1. T >= K queues 2. Applying the result requires state zero. Acceptance sets S, and event 16 with this quest ID sets S again. For S = 4294967280 and D = 16, K = 984. T = S already takes failure. The table at L2.11191 returns kind 6. Its assignment by the block-9 constructor is Medium on the published windows. The end-to-end message interpretation is Medium. Expiry away from the destination is Unknown (R2-ENGINE-2367, R2-ENGINE-2341).
+
+An Inn reads a hero's spell book in its offer generator only as a gate: for a mage hero, with Inn +0xd0 nonzero and bit 22 of the book mask set, EN block 7 draws one of three offer classes by L2.00939(2) and appends one offer; no loop walks the book in block 7 and the offer's init stores hold no spell field (R2-ENGINE-4641, High / Medium). That offer's init stores +0x1c = 3 + L2.00939(6) (3 to 9, Medium), +4 the key, +8 the player word, +0xc and +0x18 the Inn's +4, and then L2.19480(3) sets +0x10 = 3 (Medium); the reader of +0x1c for these classes is Unknown (R2-ENGINE-4642, High / Medium).
 
 RU tests the resolved escort unit's position within four Chebyshev cells of the registered inn. Event 6 compares full unit key and destination. The hero's position is outside this periodic test. The examined RU kill path, on reaching this tail with a non-null victim and victim +0x148 zero, queues event 4 with the victim's key. On an active escort with the same full key this can queue failure without a destination test. Coverage of other death paths is Unknown. The RU call at L2.06291 is in the escort owner-change routine (R2-ENGINE-2368, R2-ENGINE-1124).
 

@@ -1439,3 +1439,117 @@ targets; the meaning is not read from code here.
 
 **Amends.** `UNIT-245`: its run Unknown is answered for one client caster: no change of `+0x6c` or `+0x85` from the
 0x86 hit to the end of action 8; in one Fire Ball cast the turn before the message changed both.
+## Building at the HP threshold, structure construction routes and the dead-list container word (EXP-0711)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-258 | Strike `R0563` stores only Building `+0x42` after `R0653` returns; when damage reaches HP the resolver first releases the world `+0x10` entries whose Position word `+2` matches (`R1146`), unread callees apart | High / Medium | ● active | [EXP-0711](../experiments/EXP-0711-rom1-sim-static/EXP-0711.md) |
+| UNIT-259 | Rel32 sites of the Building constructors (`MAGIC-528`) lie in routines reached from four load-time start routines by nearest-call-target heuristic; the three wrappers occur as image dwords only in `.data`; no play-time route found | Medium / Unknown | ● active | [EXP-0711](../experiments/EXP-0711-rom1-sim-static/EXP-0711.md) |
+| UNIT-260 | Dead-list word `[[L00285]+0x14]+0xc`: the game data load stores a list or 0 at `L22079` (base register not read to be the session object); phase 12 tests it; Ghost differences are as published | Medium | ● active | [EXP-0711](../experiments/EXP-0711-rom1-sim-static/EXP-0711.md) |
+
+### UNIT-258
+
+Listings `evidence/n3/listings/w-R0563.txt` (70 instructions, `R0563..L22082`, to `ret`) and
+`evidence/n2/listings/w-R0653.txt` (81, `R0653..L22081`, to `ret 8`); counts `evidence/derived/d1-counts.tsv`.
+Older claims: `UNIT-STRUCTDAMAGE-064`, `UNIT-STRUCTSTOP-066`, `UNIT-STRUCTDELIVERY-065`, `UNIT-AREAHP-073`,
+`UNIT-T9LIFE-111`, `SAV-1458`, `SAV-1163`, `SAV-1164`, `MAGIC-539` (`older-claims.tsv`).
+
+- Strike body. The one store whose base is not `ebp` or `esp` is `mov word ptr [ecx + 0x42], ax` at `L22083`
+  (`n3_w R0563_stores_not_ebp_esp_based` = 1). It follows the resolver call `L22084` and precedes the notify call
+  `L03108` (`R0561`), taken unless `[ebp-8]` is nonzero and the new HP word is -10 or below
+  (`L22085..L22086`). The body's other call is `R0247` (`L07094`). No call in the body reaches a destructor
+  or a Player routine by its target address; `R0247` and `R0561` are not read here.
+- Resolver body. No store with a base other than `ebp` or `esp` (`n2_w R0653_stores_not_ebp_esp_based` = 0). After
+  the damage `d` is formed and `cmp dword ptr [ebp - 4], 0` / `jg` at `L22087` keeps a positive `d`, the signed
+  word `this+0x42` is compared (`cmp dword ptr [ebp - 4], edx` at `L22088`, `jl L22089`): `d` below HP returns
+  `d` with no further call. Otherwise `L19179` and `L19180` start a walk over `[[L00285]+0x14] + 0x10`
+  (`add ecx, 0x10` at `L22090`); for each entry, `R1146` is called on `this+0x10` with the entry's `+0x10`
+  (`L22091..L22092`), and a nonzero result calls `L12560(entry)` on the same list (`L19177`); `L19181`
+  advances (`L19184`). The function returns `d` (`L22089`).
+- Order on a physical strike whose damage reaches HP: the release of the matching list entries, then the HP word
+  store `HP - d` (no clamp, `UNIT-STRUCTDELIVERY-065`), then the conditional notify. The effect consumer `R0564` clamps a
+  negative HP to 0 instead (`UNIT-AREAHP-073`, not re-read). The Building record is not freed in these bodies
+  (`UNIT-STRUCTSTOP-066`), and a destroyed structure persists in saves with HP 0 and its footprint cell's block rows
+  (`SAV-1163` High / Unknown, `SAV-1164` Medium).
+
+**Confidence.** High for the stores, compares and call order of the two bodies, each read to its return. Medium for
+"no other field changes" as a statement about the whole hit: the callees `R0247`, `R0561`, `L19179`,
+`L19180`, `L19181`, `L12560` and `R1146` are not read here (`R1146` is `MAGIC-539`'s compare), so an owner
+count changed inside a callee is not excluded.
+
+**Unknown.** Whether any count of the owning Player changes when a Building reaches HP 0. Settle with the original:
+destroy one Building of a computer Player in a mission and compare the Player's structure count fields and the result of a
+script owner-count check before and after.
+
+**Extends.** `UNIT-STRUCTSTOP-066`, `UNIT-STRUCTDELIVERY-065`, `UNIT-STRUCTDAMAGE-064`. **Amends.** `SAV-1458`: the
+release loop it read only at its calls is read whole here; its key compare is `R1146`, one word. Root: EN
+`rom.exe`; the RU image has the same SHA-256.
+
+### UNIT-259
+
+Census `evidence/n1/callers.tsv`, `evidence/n2/callers.tsv`, `evidence/n2/dwordrefs.tsv`, `evidence/n3/entries.tsv`;
+counts `evidence/derived/d1-counts.tsv`. Older claims: `TERR-240`, `MOVE-184`, `TERR-STRUCT-211`, `MAGIC-528`.
+
+- rel32 sites of the Building constructors (`MAGIC-528`): `R1834` from `L19163`, `L19162`, `L19159`,
+  `L19160`; `L14461` from `L14466`; `L14463` from `L19161`; `R0485` from `L02201`, `L02198`.
+- Routes (`TERR-240`) and the entries this census adds: `L14269` has three sites, `L14467` (entry `R0431`),
+  `L14439` (entry `R0067`) and `L14468` (entry `R0474`); `R0489` has one, `L09682` (entry
+  `R0128`); `R0431` has one, `L19036` (entry `R1603`); `R0474` has one, `L19043` (entry `R0512`).
+- The allocating wrappers `R1703`, `L18932` and `R1702` occur as image dwords only in `.data`
+  (`L22093`, `L18933`, `L22094`; `n2_dwordrefs_structure_factories_in_data` = 3); their rel32 sites were not
+  censused here. The startup thunk `L22095` occurs as no image dword. `evidence/n2/callers.tsv` has 6 rows.
+- Not censused: the rel32 sites of `R1703`, `L18932` and `R1702` and the callers of `L02201` and
+  `L02198`; no rel32 caller of the three wrappers is censused here. `TERR-240` read `L14463` at `L14465` and
+  `R0490`; this census lists `L14463` from `L19161`. Both readings are cited; the listings here do not settle
+  how they relate.
+- Initial values: a fresh-map structure gets an anchor-cell-centred Position and heading token size 1
+  (`MOVE-184`), and a type-4 placement word of 0 starts it at HP 0 (`TERR-STRUCT-211`).
+
+**Confidence.** Medium. The entries are the nearest rel32 call targets at or below each site, not read bodies; that
+`R0128`, `R1603`, `R0067` and `R0512` run only at map load is `TERR-240`'s reading plus the mission start
+order (`formats/mission`), not re-read; the `.data` references are reachable by name-based or archive creation, which
+is not traced; computed calls are outside the census.
+
+**Unknown.** Whether any play-time path creates a Building through the `.data` references. Settle with the original:
+log `R1834`, `L14461`, `L14463` and `R0485` from a mission's first tick to its end, with LOAD excluded.
+
+**Extends.** `TERR-240`, `MAGIC-528`. **Amends.** None. Root: EN `rom.exe`; the RU image has the same SHA-256.
+
+### UNIT-260
+
+Listings `evidence/n2/listings/w-R0860.txt` (59 instructions, whole, to `ret` at `L22096`) and
+`evidence/n4/listings/w-L07336-multi.txt` (15, `L07336..L22097`); census `evidence/n2/dispstores.tsv`,
+`evidence/n3/regdefs.tsv`; counts `evidence/derived/d1-counts.tsv`. Older claims: `MAGIC-539`, `MAGIC-657`,
+`MAGIC-249`, `MAGIC-250`, `MAGIC-570`, `HERO-DEATH-026`, `HERO-DECAY-069`, `MOVE-TICK-015`, `PARTY-ORIGIN-010`.
+
+- Phase-12 pass `R0860`. After the first loop (slot `+0x14` of each element of the list passed in `ecx`), it loads
+  `[L00285]`, then `+0x14`, and tests `cmp dword ptr [ecx + 0xc], 0` (`L22080`, `je L22098`): nonzero passes the
+  word plus 4, zero passes 0 to `R0028` (`L22099..L22100`); each element then goes to `R0867` (`L04405`).
+  The body stores no field (`n2_w R0860_stores_not_ebp_esp_based` = 0). Control Spirit forms its list the same way
+  (`MAGIC-539`), and by `MAGIC-539` a list address of 0 makes `L08089` load from address 4.
+- Writer. In the game data load `R0119`, `L07336` calls the list constructor `R0120`; its result, or 0 on the
+  arm `L22101` that skips the constructor (the arm stores 0; its condition is outside the window), goes through `[ebp-0x154]` and `[ebp-0x134]` and is stored by
+  `mov dword ptr [eax + 0xc], ecx` at `L22079`, with `eax` loaded from `[edx + 0x14]` at `L22102` and `edx` from
+  `[ebp-0x140]` at `L22103`.
+- Census: the displacement-0xc stores in four zones (`L22104-L22105`, `R0119-L22106`, `R0124-L22107`,
+  `R1302-L22108`) are 4 (`n2_stores_0xc_in_zones`): `L22079`; `L06610`, which stores a `setl` result at
+  `[ebp-0x140]+0xc`; and two stack stores. 1,779 such stores outside the zones are not classified.
+- Ghost differences from the published bodies: the raised actor is the first Units row `Ghost` plus seven corpse
+  stores and the caster's owner (`MAGIC-249`); the arm applies no mission difficulty (`MAGIC-250`); the halved health
+  maximum can be 0 (`MAGIC-570`); its Units row movement type is 2, so at the end of its dying countdown its health
+  is set to -1000 (`HERO-DEATH-026`).
+
+**Confidence.** Medium. The test and the `L22079` store are read instructions (High). That `[ebp-0x140]` in
+`R0119` holds `[L00285]` is not read (the routine's head is outside the windows); `L06610`'s store at
+`[ebp-0x140]+0xc` matches the published hosted-session word `[L00285]+0xc` but is not a proof. The writer set is
+zone-bounded, so a later writer that clears the word during a mission is not excluded. The Ghost list composes
+`MAGIC-249` (High / Medium), `MAGIC-250` (Medium), `MAGIC-570` (High / Medium) and `HERO-DEATH-026` (High).
+
+**Unknown.** Whether the container word is ever 0 while a mission runs. Settle with the original: break on writes of
+`[[L00285]+0x14]+0xc` from the main menu through one mission start, one Control Spirit cast and the mission end.
+
+**Extends.** `PARTY-ORIGIN-010` (its two list globals are not reconciled here). That the stored-to object is the
+session object's `+0x14` target is not read. Root: EN `rom.exe`; the RU image has the same SHA-256.
+
+**Amends.** `MAGIC-539` (container word Unknown narrowed: one writer and the phase-12 test) and `MAGIC-657` (one writer
+of the container word found).

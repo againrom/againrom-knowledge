@@ -5730,7 +5730,7 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MAGIC-538 | A kind-8 cast approaches through R0042 and R0043 toward target ord+0x28, a kind-9 cast through R0087 and R0178 toward cell ord+0x3c, both with reach ord+0x14; only the actor path's four bodies store mover+0x7c. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
-| MAGIC-539 | Control Spirit walks its corpse list from [list+4] along next links, taking the first stage-2 actor whose Position word +2 equals the target cell's; no match returns with no store; radius 0 fails on a blocked or held cell. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
+| MAGIC-539 | Control Spirit walks its corpse list from [list+4] along next links, taking the first stage-2 actor whose Position word +2 equals the target cell's; no match returns with no store; radius 0 fails on a blocked or held cell. | High / Medium | ● active (amended) | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
 | MAGIC-540 | A spell-weapon release tests the weapon and caster only; its return is ignored and every path enters recovery; phase 5 and 7 hold progress until recovery ends; a dead, removed or distant target is passed as is. | High / Medium | ● active | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
 | MAGIC-541 | A kind-8 cast at a dead or off-map target proceeds, a distant one is approached; a blocked Teleport cell leaves the caster in place; a mana refusal retries until ord+0x15 > 2 with completion 1. | Medium | ● active (amended) | [EXP-0675](../experiments/EXP-0675-rom1-magic-revisits/) |
 
@@ -5772,6 +5772,8 @@ The Control Spirit arm `L05128` (window `w-L05128-multi`, `evidence/n1/`) search
 **Unknown.** Whether the container word is ever zero during a cast. Settle with the original: cast Control Spirit from a scroll at a cell holding two stage-2 corpses whose Position words match, and at a cell where a living unit stands on a corpse; record which corpse becomes stage 5 and whether the Ghost appears.
 
 **Amends.** `AI-948` and `AI-983`: `L08089`, `R0027`, `R0028` and `R0029` are read (`w-L08089`, `w-518150`, `w-518160`, `w-R0029`); `MAGIC-251`: its Unknown on placement at radius zero is narrowed at Medium. **Extends.** `MAGIC-251`.
+
+**Amended.** `UNIT-260` narrows the Unknown on the container word: the game data load stores the list object built by `R0120`, or 0 on the arm that skips the constructor (condition unread), at `L22079` (that the stored-to object is the session object's `+0x14` target is not read), and the phase-12 pass `R0860` tests the same word for zero (`L22080`) before it walks the list (Medium).
 
 ### MAGIC-540
 
@@ -6778,7 +6780,7 @@ Darkness centred on the caster; save on ticks 1, 2 and 16 after the cast and com
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-657 | The attack and cast paths hold the victim as an object pointer (`ord+0xc`, `ord+0x28`, `actor+0x5c`), not an id or index; no read body re-resolves or clears it; the id-release routine is unread; Control Spirit's container word is Unknown. | Medium / Unknown | ● active | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
+| MAGIC-657 | The attack and cast paths hold the victim as an object pointer (`ord+0xc`, `ord+0x28`, `actor+0x5c`), not an id or index; no read body re-resolves or clears it; the id-release routine is unread; Control Spirit's container word is Unknown. | Medium / Unknown | ● active (amended) | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
 | MAGIC-658 | A player's book cast stores `mover+0x7c` = 0 and mover byte 1 through the reset `R0007`; the setters and state arm hold no store at `+0x6c`, `+0x74`, `+9` or `+0x90`; two further `+0x7c` stores (`L21493`, `L21494`) are unclassified. | Medium | ● active | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
 | MAGIC-659 | A Teleport scroll used in melee stops the strike action at the use (`+0x54` = 0, phase `+0x58` kept); after relocation `R0044` leaves `+0x54` = 0, state 0xc, pending 0, progress 2, and the arm stores `+0x58` = 7. | Medium | ● active | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/) |
 
@@ -6807,6 +6809,8 @@ attack order at a unit that dies and decays to stage 5, and record the attacker'
 release.
 
 **Amends.** None. **Extends.** `MAGIC-539`, `AI-328`, `MAGIC-541`.
+
+**Amended.** `UNIT-260` finds one writer of the container word, `L22079` in the game data load `R0119` (that the stored-to object is the session object's `+0x14` target is not read; it stores a list or 0 on the arm that skips the constructor, condition unread), in a census of displacement-0xc stores over four zones (Medium).
 
 ### MAGIC-658
 

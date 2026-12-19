@@ -14471,3 +14471,49 @@ pointer held elsewhere is outside a displacement search) and for the `0x91` reco
 client receives per tick, and start the program with each of the 28 switches of `MENU-113` and record what changes.
 
 **Amends.** None. **Extends.** `AI-378`, `SAV-791`, `MENU-113`.
+## Passes of one sub-tick during a pursuit (EXP-0711)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1351 | Per published reads, one stepper call runs the AI pass at counter 6 mod 16 and the phase-12 pair at 12, then `R0193` every call, whose actor slot runs the executor, then `R0042`, `R0043` | Medium | ● active | [EXP-0711](../experiments/EXP-0711-rom1-sim-static/EXP-0711.md) |
+
+### AI-1351
+
+Composed from published bodies; no window of this experiment. Census `evidence/n1/callers.tsv`,
+`evidence/n2/dwordrefs.tsv`. Older claims used: `AI-1094`, `SAV-1427`, `MOVE-CLOCK-032`, `AI-1048`, `AI-385`,
+`AI-350`, `AI-416`, `AI-417`, `AI-1163`, `AI-743`, `AI-885`, `AI-1240`, `AI-1340`, `HERO-DECAY-069`,
+`SESS-TICK-006` (`older-claims.tsv`).
+
+- Order in one call of the stepper `R0147` (one sub-tick): with the pre-increment counter `& 0xf` equal to 6, the
+  AI pass `R0076` (`L00279`), which holds the group pass (`AI-1094`, `AI-385`); with it equal to 12, `R0860`
+  (`L04423`: slot `+0x14` of each element of the list in `ecx`, then the decay step `R0867` over the dead list,
+  `HERO-DECAY-069`, `SESS-TICK-006`, `UNIT-260`) and `L18977` (`L18978`, `SAV-1427`); then in every call
+  `R0193` (`L01863`), which increments the counter and reaches `R0427`, which calls each actor's slot
+  `R0037` through vtable `+0x18` (`MOVE-CLOCK-032`, `AI-1094`).
+- In the slot the executor `R0016` runs first (`L00086`, `AI-1094`). rel32 sites of `R0016` are two,
+  `L00086` and `L00087` (`evidence/n1/callers.tsv`); of `R0042` two, `L06107` and `L00106`; of `R0043`
+  four, `L06939`, `L06113`, `L14182`, `L14183`.
+- Pursuit row. Out of position the executor calls `R0042(actor, target)` (`L00106`, `AI-350`), which calls
+  `R0043` with the stop byte `ord+0x14` (`L06113`). Within the stop distance `R0043` turns to face and stands;
+  otherwise it runs the route machine (`AI-743`, `AI-885`, `AI-1240`). Back in `R0042`, an actor off its cell
+  centre gets progress 3 and `ord+0x15` = 0 (`L00107`, `AI-417`, `AI-1163`), and `actor+0x54` = 1 is stored in
+  either case (`AI-416`). The store enumeration over the executor, `R0042`, `R0043`, `R0039`, `R0041`,
+  `R0040`, `R0045` and `R0046` is `AI-350`'s (High).
+- A run of the original returned `R0043` to `L13304` after a `R0042` hit (`AI-1340`, Medium); it does not test
+  the AI pass position. The committed `evidence/n1/callers.tsv` shows the call sites `L00279` and `L04423` only;
+  the counter compares come from `AI-1094` and `AI-1048` (Medium), which also say the thread loop is a second caller
+  with no modulo.
+
+**Confidence.** Medium: the weakest link is the cadence, `AI-1048` (Medium); the thread loop `R0075` is a second
+caller of the AI pass, `R0860` and `R0193` (one AI pass, then 16 calls of `R0193`, `AI-385`). Its thread
+procedure `R0261` occurs as one image dword, at `L16818` in `.text` (`evidence/n2/dwordrefs.tsv`), not classified
+here. The other bodies are High in their claims.
+
+**Unknown.** Whether the thread loop runs in a mission. Settle with the original: in one mission with a pursuing
+unit, log the entries of `R0147`, `R0075`, `R0076`, `R0193`, `R0016`, `R0042` and `R0043` with
+the counter `[L00285]+4` for 32 sub-ticks.
+
+**Extends.** `AI-1094`, `AI-1048`, `AI-350`. **Amends.** None. The thread loop `R0075` calls the AI pass with no
+modulo and is not excluded. `AI-1340` logged the group calls `L00282` after the pursuit step and pass in 5 of 7
+group sub-ticks; whether its sub-tick boundary is this call is not read. Root: EN `rom.exe`; the RU image has the
+same SHA-256.

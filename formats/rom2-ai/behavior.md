@@ -2504,3 +2504,12 @@ In the read arms a hand gold drop lowers the purse before the sack add in the EN
   reference to it, and RU was not scanned at its entry (R2-ENGINE-4586; amends R2-ENGINE-1852).
 - Transport kind 4 is Winsock; the other kinds open COM objects. The Multiplayer Church acts only under kind 4, so under
   a COM provider a use does nothing after the kind test (R2-ENGINE-4587; amends R2-ENGINE-2632 and R2-ENGINE-3083).
+
+Town-screen reads next to this machine's Inn and shop claims: the shop button anchors are immediates of the button
+constructor, and the three builders found by the push 0x3e9 census pass the same button child in both roots, three read
+and three carried (R2-ENGINE-4640, High / Medium, which compares the druid builder that R2-ENGINE-1385 left
+uncompared); in block 7 the Inn offer generator reads the hero's spell book as the bit-22 gate, no loop walks the book
+there, and it adds one offer of three classes (R2-ENGINE-4641, High / Medium), whose init stores +0x1c = 3 +
+L2.00939(6), 3 to 9 (Medium), and L2.19480(3) sets +0x10 = 3 (Medium) (R2-ENGINE-4642, High / Medium); among the 11
+classified EN +0xec add sites only the unit message step writes a non-hero unit (Medium), with eight EN add sites and
+all RU sites unclassified (R2-ENGINE-4643, High / Medium).

@@ -379,3 +379,5 @@ LOAD builds each Effect through the creator `R1559`, which calls `R1049` (owner 
 more; the serializer restores kind, mode, operand and id and no attach runs, so the remaining duration returns and the
 owner does not. The child objects each kind attaches at cast are not enumerated (SAV-1680, Medium;
 ITEM-EFFSAVE-077). — SAV-1680
+
+For Human units built from a Humans row, protection keys 20..25 add to a modifier word and floor at 0 after each add, in order weapon, shield, armor cells 2..9, so a negative key before a positive one gives a different word than the reverse order; the elemental component of a physical hit reads the derived live word (`MAGIC-453`); a worn-item read elsewhere on the hit path is not read (`ITEM-349`, Medium, composed from `MAGIC-484` and `ITEM-255`).
