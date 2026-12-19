@@ -302,6 +302,9 @@ zeroes, gets no packed mask and its drawable keeps the constructor zero. Of the 
 an immediate holding that bit among the 8 preceding instructions (not matched to the mask argument), 17 only
 immediates without it and 9 no immediate other than 0 (Medium). — UNIT-231
 
+The same receiver arm then zeroes drawable `+0x18` and, for a drawable of the local player only, ORs one table entry
+per known spell into it, the mask the book strip folds. — AI-1358
+
 Among 16 inspected EN card states, the two mercenary mages show SPELLCASTER
 and 14 other cards do not. Template masks predict the two positive cards;
 Reniesta's hero branch predicts no flag even though her mask is unread.
@@ -455,3 +458,7 @@ loader ignores the open return before asking for length. — TAVERN-BIO-042
 Both roots have the same executable and campaign registry payload. Localized
 archives differ, with seven unaddressed RU NPC dialogue nodes. Equal code
 does not settle the remaining native behavior or voice. — TAVERN-ROOTS-045
+
+The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
+received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
+book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).

@@ -104,7 +104,8 @@ population remains unjoined; its projectile interpretation remains Medium.
 The shared CUnit/CAirUnit drawing methods place their own image. The late
 `CMapView+0x90` callers below are CAirUnit's selector-3 path; ordinary and
 alternate CUnit reach the same methods in earlier cell compositions
-(`TERR-SPR-065`, amended; `ANIM-CATEGORY-084`, `ANIM-AIRPASS-086`). Both late
+(`TERR-SPR-065`, amended; `ANIM-CATEGORY-084`, `ANIM-AIRPASS-086`). The body method draws the Heal or Drain shower element written to the
+drawable's own list (`MAGIC-737`). Both late
 paths require `drawable+0x78==0`, and both methods ignore the `(col,row,…)`
 destination arguments:
 

@@ -45,6 +45,10 @@ does not require all members to cast. Upstream snapshot freshness and full
 mixed-selection runtime reachability remain Unknown.
 — AI-SPELLPOP-287, AI-SPELLCAP-288
 
+A foreign unit's strip mask is 0 after a book update, because the client refills `+0x18` only for a drawable of the
+local player; the strip therefore shows the own units' spells of a mixed selection and nothing for a foreign unit
+alone that has had a book update, with or without a revealed map (Medium). — AI-1358
+
 Mouse selection checks availability before storing the cell; a nonnegative
 shortcut stores it before later arming checks. The book's target-production
 flag uses the cell-indexed L00200 table, not intrinsic IDs. Item context

@@ -57,6 +57,9 @@ returns before reaching that arm.
 `heal` and `drain_life` therefore run from a 32-rebuild element rather than from an attach message.
 Their builders use countdown only as the unsigned fresh-spawn gate; their motion magnitude comes
 from the separate constant argument `32T` (`MAGIC-089`, `MAGIC-090`).
+The 32-rebuild element is written into the list of the drawable whose id equals the projectile's `+0x86` (taken
+as its target; the writer of `+0x86` is unread), so the element is drawn by that drawable's body draw `vt+0x28`, split around its sprite by particle depth;
+the painter stage of a ground unit's body is Medium (`MAGIC-737`).
 
 ### Rebuild
 

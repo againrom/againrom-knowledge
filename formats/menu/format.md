@@ -437,6 +437,7 @@ and not by `#modify`, `#event` or `#Chicken` (`MENU-101`); `#Chicken` raises it 
 | `#killall`, `#kill all`, `#kill cheaters`, `#kill <name>` | kill the actors of the targets | `MENU-107` |
 | `#pickup all` | every Sack picked up by the hero | `MENU-108` |
 | `#show map`, `#hide map`, `#victory` | opcode `0xaa` selector 1, 0, 2 | `MENU-109` |
+| revealed map and the book strip | none of the six absolute references to `L01661` lies in the selection fold, the book receiver or the spell bar | `AI-1358` |
 | `#event <n>` | event text panel n | `MENU-110` |
 
 Three broadcast notices report a cheater, an ineffective use and a successful use (`MENU-111`). The

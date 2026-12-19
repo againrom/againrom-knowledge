@@ -95,6 +95,9 @@ are skipped, so no value lines appear. The spell record's level is computed in b
 is a byte: it uses 100 when skill plus stat is below 30 and wraps again at 286 and above, unlike
 the caption level. — TEXT-097
 
+The fold's mask input `+0x18` is 0 for a foreign unit after a book update; the client refills it from the known-spell
+mask only for the local player's drawables. — AI-1358
+
 The record fields behind the value lines: byte `+9` is the Max Range column plus power/30
 (power/3 for id 26), `+0xe` and `+0xf` the damage minimum and spread times power/30 + 1, plus word
 `+0x10` a duration in sixteenths from the Spell Duration or Area Effect Duration column. — TEXT-096

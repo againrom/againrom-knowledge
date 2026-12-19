@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6847. Observation: 143. Static analysis: 5935. Mixed: 769.
+Claims labelled: 6854. Observation: 143. Static analysis: 5942. Mixed: 769.
 
 ## Ledger ai
 
@@ -684,6 +684,8 @@ Claims labelled: 6847. Observation: 143. Static analysis: 5935. Mixed: 769.
 | AI-1340 | static analysis | ● active |
 | AI-1322 | static analysis | ● active |
 | AI-1351 | static analysis | ● active |
+| AI-1357 | static analysis | ● active |
+| AI-1358 | static analysis | ● active |
 
 ## Ledger alm
 
@@ -1524,11 +1526,13 @@ Claims labelled: 6847. Observation: 143. Static analysis: 5935. Mixed: 769.
 | ITEM-323 | static analysis | ● active |
 | ITEM-259 | static analysis | ● active (amended) |
 | ITEM-260 | static analysis | ● active |
-| ITEM-261 | static analysis | ● active |
+| ITEM-261 | static analysis | ● active (amended) |
 | ITEM-329 | static analysis | ● active |
 | ITEM-341 | static analysis | ● active |
 | ITEM-342 | static analysis | ● active |
 | ITEM-349 | static analysis | ● active |
+| ITEM-353 | static analysis | ● active |
+| ITEM-354 | static analysis | ● active |
 
 ## Ledger magic
 
@@ -1675,7 +1679,7 @@ Claims labelled: 6847. Observation: 143. Static analysis: 5935. Mixed: 769.
 | MAGIC-246 | static analysis | ● active |
 | MAGIC-247 | mixed | ● active |
 | MAGIC-241 | static analysis | ● active |
-| MAGIC-242 | static analysis | ● active |
+| MAGIC-242 | static analysis | ● active (amended) |
 | MAGIC-243 | static analysis | ● active |
 | MAGIC-249 | static analysis | ● active |
 | MAGIC-250 | static analysis | ● active |
@@ -1866,6 +1870,9 @@ Claims labelled: 6847. Observation: 143. Static analysis: 5935. Mixed: 769.
 | MAGIC-727 | static analysis | ● active |
 | MAGIC-728 | static analysis | ● active |
 | MAGIC-730 | static analysis | ● active |
+| MAGIC-736 | static analysis | ● active |
+| MAGIC-737 | static analysis | ● active |
+| MAGIC-738 | static analysis | ● active |
 
 ## Ledger menu
 

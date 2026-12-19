@@ -5539,7 +5539,7 @@ Evidence is a static read of the EN `rom.exe` (SHA256 `942e9b72610eeba2f3d74930e
 |---|---|---|---|---|
 | ITEM-259 | Getter `R2173` returns 0 for a list whose dword `+0xc` is zero; scroll arm `L00038` ends the order for 0 with no restore in its window; the unit staying out of the pack is Medium (`ITEM-USE-113`, `ITEM-WHOLE-128`, `ITEM-250`). | High / Medium | ● active (amended) | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
 | ITEM-260 | Item use `R0935` at health above 0 deletes the potion; a charges-only (mode 4) Effect is applied once through `vt+0x40` by `R0612` and stored nowhere, and a health kind adds to health capped at `+0x96`. | High / Medium | ● active | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
-| ITEM-261 | A mana potion drunk from the pack by a fighter with a mana pool is deleted at health above 0; kind 9 adds its operand to `+0x9a` capped at `+0x9c` with no mage gate. | High / Medium | ● active | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
+| ITEM-261 | A mana potion drunk from the pack by a fighter with a mana pool is deleted at health above 0; kind 9 adds its operand to `+0x9a` capped at `+0x9c` with no mage gate. | High / Medium | ● active (amended) | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
 
 ### ITEM-259
 
@@ -5587,6 +5587,9 @@ So a fighter with a mana pool gains mana up to its maximum and loses the potion.
 **Confidence.** High for the item fate. Medium for the mana arm and for the absence of a mage test: the arm summary of `ITEM-EFFARM-146` marks kinds 10 and 11 "mage only" and does not mark kind 9 (an absence in a table line, not a read of the arm); it rests on that table and the kind-9 reading of `ITEM-EFFSYM-148` at their grades, and the bodies of the two slot-`+0x38` forwarders are read only through `ITEM-USE-113`. Medium that no other writer of `+0x9a` changes the result (`MAGIC-316`).
 
 **Unknown.** Settle with the original: a fighter with a mana pool below its maximum drinks a mana potion; record the pack and `+0x9a`.
+
+**Amended.** `ITEM-354` reads the kind-9 arm (`L22139..L22140`): the sum is capped at `+0x9c` and the arm holds no class, mage-bit or `vt+0x30` test. The Medium that the arm applies to a potion's Effect (the two slot `+0x38` forwarders, the class of the potion's Effect objects), the Medium for the recompute `vt+0x50`, and the Medium for other writers of `+0x9a` stand.
+
 ## Scroll arm exit with an empty or foreign first effect (EXP-0706)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -5707,3 +5710,87 @@ and covers Human units built from a Humans row only.
 
 **Extends.** `ITEM-EFFKEY-147`, `MAGIC-484`, `ITEM-255`. **Amends.** None. Root: EN `rom.exe`; the RU image has the
 same SHA-256.
+## Reading a spell book: client gate, readers and a repeated read (EXP-0712)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-353 | The client lets a unit read a book only when it is the local player's, has mage bit `0x18c & 2` and lacks the id in `+0x1c` (gate `R0240`, one route); the read is command `0x22`, `R0935` deletes the book, a known id teaches nothing. | High / Medium | ● active | [EXP-0712](../experiments/EXP-0712-rom1-magic-6/EXP-0712.md) |
+
+### ITEM-353
+
+Composed from published bodies and this experiment's tables: `evidence/n1/tables.tsv` (vtable `L04580`),
+`evidence/n2/entries.tsv` (the routines that stamp it), `evidence/n3/listings/w-L22121-multi.txt` (the receiver of
+the known-spell mask). Older claims used: `SHOP-101`, `ITEM-USE-112`, `ITEM-WEAR-055`, `ITEM-WEAR-058`,
+`MAGIC-BOOK-002`, `ITEM-260`, `UNIT-231`, `ITEM-CLASS-001`, `MAGIC-530` (`older-claims.tsv`).
+
+- Client gate. The panel arm `R0240` returns at once unless the member's owner `+0x14` equals the host player
+  `+0x9b4`, and rejects (the held book drops back to the origin grid) when the panel host `+0x140` is not 1, for slot 0
+  or 1 when the member state `+0x74` is 3, 7 or 8, when the usability test `R0882` fails, or when the item's
+  characteristic `0x2a` (`teachSpell`) is nonzero and either member flag `0x18c & 2` is clear or member `+0x1c` has
+  bit `1 << value` set (`SHOP-101`, High). `R0882` admits a mage-bit item only when `0x18c & 2` is set
+  (`ITEM-WEAR-055`); a `Book` row clears the fighter bit and keeps the mage bit (`ITEM-WEAR-058`).
+- Readers. So a reader is a unit of the local player whose client flag word has bit `0x2`, which `R0590`
+  derives from the class type (`ITEM-WEAR-055`), and whose known-spell mask lacks the book's spell.
+- Known-spell mask. The client stores drawable `+0x1c` from a record carrying bit `0x400000` (`UNIT-231`), the same
+  record test `L22141` whose arm refills the strip mask from `+0x1c` (`w-L22121-multi`, `AI-1358`).
+- The read. A Book row with `teachSpell` and no `castSpell` effect has the usable bit and not the cast bit `0x10`
+  (`ITEM-WEAR-058`: `castSpell` sets that bit); that the five shipped Book rows carry no `castSpell` effect is not read
+  here (Medium). An admitted drop then takes the stack arm: command `0x22` for one unit to position `slot+1` (`SHOP-101`, `ITEM-USE-112`). The server's use reaches the
+  item's slot `+0x38` (`ITEM-260`); slot `+0x38` of vtable `L04580` is `R0935` (`t vt L04580`), and the five
+  routines that stamp that vtable start at `R0884`, `R0972`, `R2076`, `R2256`, `R1003`. At health above
+  0 `R0935` applies each Effect and deletes the item (`ITEM-260`); the `teachSpell` arm adds the spell only when the
+  book slot is empty and does nothing when the spell is known (`MAGIC-BOOK-002`).
+- Repeated read of the same book. A second copy is refused by the client once the server's book-mask update has set
+  the bit in `+0x1c`; a copy that passes (for example before that update arrives) is consumed and teaches nothing.
+
+**Confidence.** High for the client gate list and the use arm, each a published High read. Medium for the composed
+repeated-read outcome: it rests on `UNIT-231` (Medium) for the mask writer set, on the value of characteristic `0x2a`
+being the spell id, and on a Book item being an object of vtable `L04580`, which the stamp census places in five
+constructors without reading which one a `MagicItems` Book row uses.
+
+**Unknown.** Settle with the original: give a mage two copies of a book whose spell it lacks, drag the first onto the
+figure, then the second at once and again after one second; record the pack and the book strip.
+
+**Amends.** None. **Extends.** `SHOP-101`, `ITEM-WEAR-058` (the gate's `+0x1c` is the received known-spell mask),
+`MAGIC-BOOK-002`, `ITEM-WEAR-057` (the gate list of `R0240`). Root: EN `rom.exe`; the RU image has the same SHA-256.
+
+## Charges-only potions, repeated charges-only stat spells and a fighter's mana potion (EXP-0712)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-354 | By `ITEM-260` and `MAGIC-502` (High / Medium), a charges-only Effect is applied once via slots `+0x3c`, `+0x40`, `+0x48` and stored nowhere; kind 9 adds capped at `+0x9c` with no class test in the arm (High). | High / Medium | ● active | [EXP-0712](../experiments/EXP-0712-rom1-magic-6/EXP-0712.md) |
+
+### ITEM-354
+
+Listing `evidence/n2/listings/w-L22139-multi.txt` (`L22139..L22140`, 24 instructions); tables
+`evidence/n1/tables.tsv` (`vt L02981`, `t L04018`); entries `evidence/n2/entries.tsv`. Older claims used: `ITEM-260`,
+`ITEM-261`, `MAGIC-502`, `ANIM-074`, `HERO-EFFECT-019`, `MAGIC-316`, `ITEM-EFFSYM-148`, `SAV-775`, `SAV-776`
+(`older-claims.tsv`).
+
+- Effect slots. In vtable `L02981` slot `+0x3c` is `R0612` (attach), `+0x40` is `R0565` (apply), `+0x48`
+  is `R0843` (apply with multiplier) (`t vt L02981`). The default Effect constructor that the item builders use
+  (`SAV-776`) is taken to be `R1049`, the nearest call target below the vtable stamp `L22142` (inference).
+- Charges-only. The untimed branch of `R0612` calls slot `+0x40` once and stores no copy (`MAGIC-502`,
+  `ITEM-260`); `R0565` sends a Token-0 Effect to slot `+0x48` with multiplier 1 (`ANIM-074`); `R0843` applies
+  the kind (`HERO-EFFECT-019`). So a charges-only potion acts once and is deleted by `R0935` (`ITEM-260`), and a
+  charges-only stat spell, nothing being stored, adds its operand again at every cast, bounded by the recompute
+  (`MAGIC-502`).
+- Mana, kind 9 (`t L04018` entry 9 = `L22139`). `L22143..L22144`: the signed mana word `+0x9a` plus the scaled
+  operand `[ebp-0x10]` compared with the signed maximum `+0x9c`; `JGE L22145` at `L22146` takes the maximum,
+  otherwise the sum (`L22147..L22148`); `L14722` stores the word at `+0x9a`; `L22149..L22150` OR 2 into
+  `+0x150`; `JMP L04870` to the common tail, which calls `vt+0x50` (`HERO-EFFECT-019`). No class, mage-bit or
+  `vt+0x30` test lies in the arm. A fighter with a maximum above 0 gains mana up to its maximum in the arm; with a maximum of 0
+  the store is `min(mana + v, 0)`; the following recompute `vt+0x50` is unread.
+
+**Confidence.** High for the kind-9 arm (whole arm listed) and the three vtable slots (table read). Medium that a
+potion's Effects are objects of vtable `L02981`: the item builders use the default constructor (`SAV-776`) and
+the item lists hold `Effect` or `Effect_DirectDamage` (`SAV-775`, Medium). Medium that a cast stat spell's Effect is
+attached through slot `+0x3c` (`MAGIC-502`'s Unknown; the cast route is not read here).
+
+**Unknown.** Settle with the original: a fighter with mana below its maximum and one with a maximum of 0 each drink a
+mana potion; record `+0x9a` and the pack. A charges-only stat spell cast three times on one target; record the stat
+and its modifier byte.
+
+**Amends.** `ITEM-261` (the kind-9 arm is read: no mage test, cap at `+0x9c`; its Mediums for the forwarders, the Effect class and the recompute stand).
+**Extends.** `ITEM-260`, `MAGIC-502`, `MAGIC-316` (store `L14722` is the kind-9 store, the capped one).
+Root: EN `rom.exe`; the RU image has the same SHA-256.

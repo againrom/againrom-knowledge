@@ -366,3 +366,7 @@ guards belong to attach/eviction methods. — ITEM-162, SAV-EQUIPORDER-552
 Weapons column `2 handed` (definition parameter 14) equal to 2 makes the shield and the weapon exclusive: equipping either moves the other to the pack, and neither is refused (Medium: the doll's tests and a full pack are not excluded; `ITEM-248`, `ITEM-CONT-004`). Two Handed Sword, War Hammer, Staff, Shaman Staff, Two Handed Axe, Short Bow, Long Bow and Crossbow carry it; Sonic Beam, Flame Thrower and Boulder Thrower do not. — ITEM-309
 
 In an EN run a pickup put the item at the pack index the order carried (0 unscrolled, 1 after one scroll right), not at the tail (Medium: one run). — ITEM-342
+
+The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
+received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
+book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).

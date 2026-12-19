@@ -381,3 +381,12 @@ owner does not. The child objects each kind attaches at cast are not enumerated 
 ITEM-EFFSAVE-077). — SAV-1680
 
 For Human units built from a Humans row, protection keys 20..25 add to a modifier word and floor at 0 after each add, in order weapon, shield, armor cells 2..9, so a negative key before a positive one gives a different word than the reverse order; the elemental component of a physical hit reads the derived live word (`MAGIC-453`); a worn-item read elsewhere on the hit path is not read (`ITEM-349`, Medium, composed from `MAGIC-484` and `ITEM-255`).
+
+The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
+received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
+book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).
+
+By `ITEM-260` and `MAGIC-502` a charges-only Effect is applied once through Effect slots `+0x3c`, `+0x40` and `+0x48` and stored nowhere: a
+charges-only potion acts once, a repeated charges-only stat spell adds again, and a mana potion (kind 9) adds to
+`+0x9a` capped at `+0x9c` with no class test in the arm (the route from item use and the recompute are Medium) (`ITEM-354`, with `ITEM-261`
+amended by it).

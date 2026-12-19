@@ -101,3 +101,8 @@ remain Unknown. No native gameplay acceptance follows from these conditional
 instruction traces.
 
 PointEffect byte `+0x41` is 1 from both SpellEffect base constructors and `(Spell+0x0a == 0)` from the one builder store `L06026`, is saved and loaded with the effect, and when 0 skips the tick's credit stores and struck-hook call, so the tick's credit stores and hook call are skipped for a Defensive point spell; the child's resolver path is separate (AI-650, MAGIC-637; MAGIC-643, High / Medium).
+
+By `ITEM-260` and `MAGIC-502` a charges-only Effect is applied once through Effect slots `+0x3c`, `+0x40` and `+0x48` and stored nowhere: a
+charges-only potion acts once, a repeated charges-only stat spell adds again, and a mana potion (kind 9) adds to
+`+0x9a` capped at `+0x9c` with no class test in the arm (the route from item use and the recompute are Medium) (`ITEM-354`, with `ITEM-261`
+amended by it).

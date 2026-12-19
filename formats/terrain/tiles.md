@@ -313,3 +313,5 @@ The pair table has 23 blocks of 13 entries and 12 zero entries; 288 of 311 entri
 fit one rule of corner occupancy codes, fitted per block and not a held-out test, 11
 differ in one word, and the first entry for a class pair is the one used. On the
 installed maps 97.6 percent of the on-rule first lookups agree in class. — TERR-252
+
+The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`).

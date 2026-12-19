@@ -162,7 +162,7 @@ for its direct-route spell set only. — MAGIC-277, MAGIC-281 The `+0xac` array 
 onto the projectile by the cast spawner from the caster's own array of the same offsets.
 
 `MAGIC-SPRAY-134`…`MAGIC-SPRAY-137` close that array's producer; its ranked selector has one rel32
-caller, Prismatic Spray (census of rel32 transfers in `.text` and aligned dwords; immediates and computed calls not searched; `MAGIC-474`). After applying the selected list, simulation opcode `0x8a`
+caller, Prismatic Spray (census of rel32 transfers in `.text` and aligned dwords; immediates and computed calls not searched; `MAGIC-474`); its edge gap measures each candidate from the candidate's nearest footprint cell (`AI-813` has the per-axis arithmetic; `MAGIC-736` adds the nearest-cell form). After applying the selected list, simulation opcode `0x8a`
 or `0x8c` sends `count+1` words: caster identity or packed source cell first, then every selected
 victim id in list order. The matching client arm clears the source's embedded word array, appends
 those ids, writes its count and primary, and only then reaches the spawner copy above. The previously
@@ -491,3 +491,5 @@ Unknown. — MAGIC-298
 At a cast release the stored target `actor+0x5c` is passed as is; the prelude of the apply tests the target only against null (MAGIC-644; arms of ids 20, 6, 11 read it further, MAGIC-482); what a deleted target does is Unknown.
 
 Of the shipped weapon spells, Fire Arrow, Lightning and Stone Curse read the target's virtual predicates `vt+0x2c` and `vt+0x34`, its owner and, for Stone Curse, the word `+0xca` at application, and, in the bodies read, no distance or sight; Prismatic Spray's selector ranks by distance and gates by visibility; the transport flight of Fire Arrow and Lightning is unread (MAGIC-645, Medium).
+
+The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`).

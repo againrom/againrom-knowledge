@@ -74,3 +74,5 @@ post-publication message L10931 are unclosed; its receiver is selected
 through session+0xd4, slot+0x48. Native LOAD, message delivery and first use
 remain Unknown. This P allocation is distinct from M and the editor map E.
 — TERR-METALIFE-175
+
+The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`).

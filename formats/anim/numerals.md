@@ -59,3 +59,8 @@ The transport of server `0x64`/`0x73` broadcasts into this queue remains untrace
 The paused path separately calls the pump with zero and issues a guarded `0x402` post;
 the five idle outcomes and paused command work are in `SESS-IDLE-019` and
 `SESS-PAUSE-020` (`ANIM-072`).
+
+By `ITEM-260` and `MAGIC-502` a charges-only Effect is applied once through Effect slots `+0x3c`, `+0x40` and `+0x48` and stored nowhere: a
+charges-only potion acts once, a repeated charges-only stat spell adds again, and a mana potion (kind 9) adds to
+`+0x9a` capped at `+0x9c` with no class test in the arm (the route from item use and the recompute are Medium) (`ITEM-354`, with `ITEM-261`
+amended by it).

@@ -114,3 +114,7 @@ Effect list and scalar tail, then binds its definition pointer. The complete
 direct archive bodies call no general value method and preserve a stored
 override at that boundary. Transitive callbacks and later gameplay remain
 Unknown. — SHOP-142
+
+The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
+received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
+book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).

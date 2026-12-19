@@ -430,7 +430,7 @@ one more per 20, 7 from power 100 (the clamped forms stop at 100; the helper `R0
 item power from −20 to −39 gives 1, from −40 to −59 gives 0, and below −59 the byte
 wraps to 255 and below (`MAGIC-486`). This call is the
 selector's one rel32 caller (census of rel32 transfers in `.text` and aligned dwords; immediates and computed calls not searched;
-`MAGIC-474`).
+`MAGIC-474`). Its edge gap measures each candidate from the candidate's nearest footprint cell (`AI-813` has the per-axis arithmetic; `MAGIC-736` adds the nearest-cell form).
 
 The selector first alarms the primary and applies the directional hostility flip. It asks
 `R0110` for the caster group's shared candidate lists: sight is cleared once and stamped by
@@ -826,3 +826,12 @@ entry as `L03244`). Whether a target at -10 or below reaches the apply is unread
 MAGIC-465, HERO-256). — MAGIC-682, MAGIC-465, HERO-256
 
 The dead-list word `[[L00285]+0x14]+0xc` that Control Spirit and the phase-12 pass `R0860` both test for zero before walking has one writer found in four zones, `L22079` in the game data load `R0119`, which stores the list built by `R0120` or 0 on the arm that skips the constructor (condition unread); that the stored-to object is the session object's `+0x14` target is not read; whether the word is 0 while a mission runs is Unknown (`UNIT-260`, Medium; it amends `MAGIC-539` and `MAGIC-657`).
+
+The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
+received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
+book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).
+
+By `ITEM-260` and `MAGIC-502` a charges-only Effect is applied once through Effect slots `+0x3c`, `+0x40` and `+0x48` and stored nowhere: a
+charges-only potion acts once, a repeated charges-only stat spell adds again, and a mana potion (kind 9) adds to
+`+0x9a` capped at `+0x9c` with no class test in the arm (the route from item use and the recompute are Medium) (`ITEM-354`, with `ITEM-261`
+amended by it).

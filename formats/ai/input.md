@@ -394,6 +394,10 @@ filter those selected objects by the chosen cell bit; the append helper caps
 the command at 253 members. Snapshot freshness and all upstream selection
 restrictions remain Unknown. — AI-SPELLPOP-287
 
+A book update zeroes a drawable's strip mask `+0x18` and refills it from the known-spell mask `+0x1c` only when the
+drawable's owner is the local player, so a foreign unit in the selection that has had a book update adds no spell to the strip (Medium); the six absolute
+references to the revealed-map flag lie outside the fold, the receiver and the spell bar. — AI-1358
+
 Cast capability is narrower than availability. In session states+3dc==1 or
 with bit 2 set, each accepted `CUnit` with+20 equal 17h/18h and nonzero+18 can
 OR200h into view+144. This is the current loop object, not only the primary
@@ -497,7 +501,10 @@ instructions read loads the dead victim's owner `+0x14`; register-held tests and
 excluded (AI-1297, Medium). A 2 by 2 unit's occupy enters its cells row-major up to the first taken slot; a cell without
 a record gets plane bit 0x20 from `R1351`, so the computer mage's Heal block lists the unit once per entered cell in
 its square; whether a unit placed beside another shares a cell depends on the placing routine (MOVE-087), not read
-(AI-1298, Medium).
+(AI-1298, Medium). The Prismatic Spray selector's edge gap `R0036` measures a footprint larger than one cell from
+its nearest cell: per axis the centre distance less `(n1+n2) << 7`, floored at 0, and the larger axis shifted right 8
+plus 1, so a resting candidate gets max(1, Chebyshev distance between the nearest cells) (AI-813 has the per-axis arithmetic;
+MAGIC-736 adds the nearest-cell form).
 
 ## Relocation return, wait verdict, victim install and facing (first game)
 
@@ -581,3 +588,16 @@ When a Building's computed damage reaches its HP, `R0653` releases the entries o
 Per published reads, one stepper call during a pursuit runs the AI pass at counter 6 mod 16 and the phase-12 pair at 12, then `R0193` every call, whose actor slot runs the executor, then `R0042`, `R0043`; the thread loop `R0075` is not excluded (`AI-1351`, Medium, composed from `AI-1094` and `AI-350`).
 
 First-game simulation results that reach this machine: the passes of one pursuit sub-tick (`AI-1351`, Medium); a Building whose damage reaches its HP is not freed in the two bodies read and changes only `+0x42` in the strike body (`UNIT-258`, High / Medium); no play-time Building construction route was found in the sites censused (`UNIT-259`, Medium / Unknown); the dead-list container word has one writer found (`UNIT-260`, Medium); a placed unit with its own start cell is placed at radius 0 (`MISSION-115`, Medium); for Human units built from a Humans row, protection keys 20..25 add with a floor at 0 after each add in order weapon, shield, armor 2..9 (`ITEM-349`, Medium).
+
+The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`).
+
+The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
+received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
+book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).
+
+By `ITEM-260` and `MAGIC-502` a charges-only Effect is applied once through Effect slots `+0x3c`, `+0x40` and `+0x48` and stored nowhere: a
+charges-only potion acts once, a repeated charges-only stat spell adds again, and a mana potion (kind 9) adds to
+`+0x9a` capped at `+0x9c` with no class test in the arm (the route from item use and the recompute are Medium) (`ITEM-354`, with `ITEM-261`
+amended by it).
+
+Picker B's north/south arm divides dx by dy with no zero test, so coincident centres divide 0 by 0; only the east/west arm replaces a zero divisor (AI-1357).

@@ -219,7 +219,9 @@ by `shear/2000`.
 (body). A unit is dispatched twice over the drawable grid `CMapView+0x90`, both times at
 `idx = (row+3)*(visCols+6) + (col+3)` under `drawable+0x78 == 0`: `vt+0x2c` = `R0553` gets the
 `+0xc0` altitude and draws the **shadow**, `vt+0x28` = `R0552` gets the `+0xb0` light level and
-draws the **body** (`TERR-SPR-065`, correcting `TERR-SPR-048`, partially retracted).
+draws the **body** (`TERR-SPR-065`, correcting `TERR-SPR-048`, partially retracted). The body draw also draws the
+Heal and Drain shower elements written to the list of the drawable whose id equals a projectile's `+0x86`, as mark
+records before and after the sprite (`MAGIC-737`).
 
 **The level.** `CMapView+0xb0` is a per-frame byte grid of `(visCols+6) × (visRows+10)`, filled by
 `R0608`:
@@ -325,3 +327,5 @@ For the shared terrain.3d palette and installed per-vertex levels 30..70 at
 about a twentieth of all tile pixels at the brightest level a shipped map produces. Pixel weights are
 over 651 266 `terrain.3d` pixels; the level range carries its θ, framing base and window because the
 ceiling moves with all three (`TERR-LIGHT-029`).
+
+The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`).

@@ -14517,3 +14517,92 @@ the counter `[L00285]+4` for 32 sub-ticks.
 modulo and is not excluded. `AI-1340` logged the group calls `L00282` after the pursuit step and pass in 5 of 7
 group sub-ticks; whether its sub-tick boundary is this call is not read. Root: EN `rom.exe`; the RU image has the
 same SHA-256.
+## Picker B north arm with coincident centres (EXP-0712)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1357 | Picker B's north/south arm `L22109` divides dx by dy with no zero test, so coincident centres (code 14, north edge) divide 0 by 0; only the east/west arm `L19370` replaces a zero divisor. | High / Unknown | ● active | [EXP-0712](../experiments/EXP-0712-rom1-magic-6/EXP-0712.md) |
+
+### AI-1357
+
+Listing `evidence/n1/listings/w-R0435.txt` (`R0435..L22110`, 168 instructions, `evidence/n1/windows.tsv`);
+arm table `t L06827` in `evidence/n1/tables.tsv`. Older claims used: `MOVE-098`, `MOVE-097`, `MOVE-230`,
+`MOVE-ALT-020` (`older-claims.tsv`).
+
+- Operands. `L19360..L19362`: `ebp` = x centre of `esi` (the target) minus x centre of `edi` (the mover), stored
+  as a single at `[esp+0x80]` (`FILD`, `FSTP dword`, `L19364`, `L19365`). `L22111..L19363`: `eax` = y centre
+  of the target minus y centre of the mover, stored as a single at `[esp+0x7c]` (`L19366`, `L19367`). Both centres
+  are integers masked to 16 bits, so equal centres give exactly 0.0 in both singles.
+- Edge. `L22112` calls `R0436`; `L22113..L06825` form `q = ((code & 0xff) + 2 >> 2 & 3) + 4`. `L19368`
+  takes `q - 4`, `CMP eax, 3` / `JA L22114` at `L22115`/`L22116`, then `JMP [eax*4 + L06827]` at `L19369`.
+  The table sends index 0 and 2 to `L22109` and index 1 and 3 to `L19370` (`t L06827`). No branch lies between
+  the entry and `L22112` other than the four `vt+0x1c` calls.
+- North/south arm `L22109`: `FLD [esp+0x80]` (dx), `FDIV dword [esp+0x7c]` (dy), `FSTP dword [esp+0x20]`
+  (`L22109..L19373`). No `FCOM`, `FTST` or branch precedes the division in the arm; the divisor is the stored dy
+  as it is.
+- East/west arm `L19370`: `FLD [esp+0x80]` (dx), `FCOM dword [L06829]`, `FNSTSW ax`, `TEST ah, 0x40`,
+  `JE L19371` (`L06828..L22117`); when the compare sets C3 (equal) the jump is not taken and
+  `FSUB dword [L06831]` (`L06830`) adjusts dx; then `FLD [esp+0x7c]`, `FDIV st(1)` (`L19371`, `L22118`) divides
+  dy by the adjusted dx. The two constants are 0.0 and -1.0 by `MOVE-ALT-020`'s image read; they were not read here.
+- Coincident centres. By `MOVE-097` the bearing code of a zero vector is 14 (`dx <= 0`, `dy <= 0`, `a <= b <= 2a`);
+  `q` is then `((14 + 2) >> 2 & 3) + 4 = 4`, index 0, the north arm (`MOVE-098` names `q = 4` the north edge). That
+  arm divides 0.0 by 0.0.
+
+**Confidence.** High for the arm targets, the absence of a divisor test in the north/south arm and the guard in the
+east/west arm: each is a listed instruction of the committed window and a table target. High for the route of
+coincident centres to the north arm: the code 14 is `MOVE-097`'s High emulation, the fold is read here. Unknown for the
+value that follows: 0/0 is an x87 invalid operation; the result depends on the invalid-operation mask of the x87
+control word, which is Unknown (`MOVE-230`: native word Unknown).
+
+**Unknown.** Settle with the original: in a running session break at `L22119` with a mover whose fine centre equals
+the target's and record the x87 control and status words, the single at `[esp+0x20]` and the value stored at
+`[esp+0x2c]` (`L22120`). Whether any caller reaches picker B with equal centres is not read.
+
+**Amends.** None. **Extends.** `MOVE-098` (the north/south arm has no zero-divisor test), `MOVE-230`, `MOVE-ALT-020`,
+`MOVE-097`. Root: EN `rom.exe`; the RU image has the same SHA-256.
+
+## Book strip with a foreign primary unit and a revealed map (EXP-0712)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1358 | A book update zeroes a drawable's strip mask `+0x18` and refills it only when its owner is the local player, so a foreign unit that has had one adds no spell to the strip (Medium); the six reveal-flag references lie outside that path. | High / Medium | ● active | [EXP-0712](../experiments/EXP-0712-rom1-magic-6/EXP-0712.md) |
+
+### AI-1358
+
+Listing `evidence/n3/listings/w-L22121-multi.txt` (`L22121..L02764`, 72 instructions; lines from `L22122` on,
+where the decode meets the census sites `L22123`, `L19882`, `L19883` of `evidence/n2/dispstores.tsv`). Census of
+the reveal flag: `evidence/n1/dwordrefs.tsv`. Older claims used: `AI-SPELLPOP-287`, `TEXT-097`, `MENU-205`,
+`UNIT-231`, `TAVERN-035`, `PARTY-FLAG-003`, `ANIM-117`, `SHOP-180`, `MENU-109` (`older-claims.tsv`).
+
+- Pump arm (client message pump `R0509`, drawable in `[ebp-0xd4]`, record in `[ebp-0xd0]`). `L22124..L22125`:
+  the record word `+0x14` tested with `0x400000`, `JE L02769` when clear (the bit that carries the known-spell mask,
+  `UNIT-231`). With the bit: `L19882` stores 0 into drawable `+0x18`. `L22126..L22127`: drawable owner `+0x14`
+  compared with `[this+0x9b4]`, `JNE L02769`; `L22128`/`L22129`: drawable `+0x1c` compared with 0, `JE`. Then a
+  loop `i` = 0..31 (`CMP [ebp-0x278], 0x20` / `JGE` at `L22130`/`L22131`) ORs the dword `[L19884 + 4*i]` into
+  `+0x18` for each set bit `1 << i` of `+0x1c` (`L22132..L19883`). The table `L19884` is not read here.
+- So after a book update a drawable whose owner differs from the local player id holds `+0x18` = 0, and an own
+  drawable holds the union of the table entries of its known spells.
+- Strip. `R0082` ORs `+0x18` of every accepted selected object into `view+0x148` with no owner test, before the
+  per-object mode gate (`AI-SPELLPOP-287`, `TEXT-097`, `MENU-205`); the popup paints its 24 cells from
+  `view+0x148` (`MENU-064`). The owner of the primary object sets only flag `0x4` of `view+0x144` (`MENU-205`).
+- Revealed map. `#show map` stores 1 at `L01661` (`MENU-109`). The image dwords equal to `L01661` are six,
+  all in `.text`: `L22133`, `L22134`, `L22135`, `L22136`, `L22137`, `L22138`. None of the six absolute
+  references to `L01661` in `.text` lies in `R0082`, the pump arm or `R1208..R1195` (`MENU-064`); callees
+  of `R0082` and computed pointers are unread.
+
+Composed: with a foreign primary unit the strip shows the union of the spells of the own units in the same selection,
+and nothing for the foreign unit; a selection of foreign units only gives an empty mask. The revealed map changes none
+of these reads.
+
+**Confidence.** High for the pump arm's tests, loop and stores (listed instructions) and for the dword census of the
+reveal flag. Medium for the composed strip content: it assumes the drawable's `+0x18` has been through this arm at
+least once (the constructor's value of `+0x18` and other writers outside the pump zone are not read), that
+`[this+0x9b4]` is the local player id (the same offset `MENU-205` reads in the view), and a pointer to `L01661`
+formed by arithmetic is outside the dword census.
+
+**Unknown.** Settle with the original: in a mission select a foreign mage alone, then with an own mage, open the book
+strip each time and record the cells drawn; repeat after `#show map`.
+
+**Amends.** None. **Extends.** `AI-SPELLPOP-287` (the foreign object's `+0x18` is 0 after a book update),
+`UNIT-231`, `TAVERN-035`, `UNIT-146` (the client's visibility level reads `L01661`; the census here finds no read
+in the strip path). Root: EN `rom.exe`; the RU image has the same SHA-256.

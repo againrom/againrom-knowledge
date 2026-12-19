@@ -1970,7 +1970,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs, sha25
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MAGIC-241 | A spell 14 cast by a R0914-built caster reads the null owner +0x14 unguarded in R0126, called at selector entry before the group read and the empty-list test; a null primary faults earlier. | Medium / Unknown | ● active | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
-| MAGIC-242 | The Prismatic Spray heading is an 8-way multiple of 0x20 from the signs and a 2:1 magnitude test of the fine centres, each P + (n-1)*128 including the sub-cell; the selector ranks by edge gap and turn cost. | High / Medium | ● active | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
+| MAGIC-242 | The Prismatic Spray heading is an 8-way multiple of 0x20 from the signs and a 2:1 magnitude test of the fine centres, each P + (n-1)*128 including the sub-cell; the selector ranks by edge gap and turn cost. | High / Medium | ● active (amended) | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
 | MAGIC-243 | No facing test is found in the three routines read (R0268, R0269, the selector); book and scroll casts are gated upstream by executor row 8 or 9 and a weapon cast by rows 5 and 6, not row 2 (Medium). | High / Medium / Unknown | ● active | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
 
 ### MAGIC-241
@@ -2003,6 +2003,8 @@ The three frames read (`R0269`, the actor tick `R0037`, the teardown `R0208`) ha
 **Unknown.** The body of `R0036` is listed (`rom-heading.txt`, `R0036`..`L06162`) but its footprint handling was not decoded. Whether the 16-bit mask wraps in play.
 
 **Evidence.** [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md), `evidence/listings/rom-heading.txt`, `evidence/listings/rom-fine.txt`
+
+**Amended.** `MAGIC-736` reads `R0036` to its return: a footprint larger than one cell is measured from its nearest cell (centre distance less `(n1+n2) << 7` per axis, floored at 0). The Medium clause for the edge gap's footprint handling and the matching Unknown are answered there; the heading formula, the fold and the score form stand. `AI-813` states the same arithmetic of `R0036`; `MAGIC-736` adds the nearest-cell form.
 
 ### MAGIC-243
 
@@ -7542,3 +7544,142 @@ with an original run that poisons an enemy, saves, loads and reads the caster's 
 
 **Amends.** None. **Confirms.** `SAV-1055` at run time for AreaEffect (null `+0x3c` after LOAD). **Consistent with.**
 `SAV-1011`, `SAV-1054`, `SAV-1459`, `MAGIC-188`.
+## Prismatic Spray edge gap of a multi-cell candidate (EXP-0712)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-736 | The Prismatic Spray selector's edge gap `R0036(esi, candidate)` measures a multi-cell footprint from its nearest cell: per axis the centre distance less `(n1+n2)<<7`, floored at 0; the larger axis `>>8` plus 1. | High / Medium | ● active | [EXP-0712](../experiments/EXP-0712-rom1-magic-6/EXP-0712.md) |
+
+### MAGIC-736
+
+Listings `evidence/n1/listings/w-R0036.txt` (`R0036..L22151`, 82 instructions, read to `ret 8`) and
+`evidence/n2/listings/w-L18205-multi.txt` (`L18205..L22152`, 117 instructions); counts in `evidence/n1/windows.tsv`
+and `evidence/n2/windows.tsv`. Older claims used: `MOVE-087`, `MAGIC-242`, `MAGIC-474`, `AI-863`, `AI-813`, `AI-700`, `AI-865`, `AI-815` (`older-claims.tsv`).
+
+- Calls. In the selector `R0109` (`MAGIC-474`: its one caller is Prismatic Spray's `L06149`) both calls push
+  `ebx`, then `esi`, and call `R0036` (`L22153..L22154` for list A, `L22155..L22156` for list B), so the
+  first argument is `esi` and the second the candidate `ebx` = dword `[node+8]` of the walked node (`L22157`,
+  `L22158`). `esi` is the object whose `[+0x154]` byte the turn term reads next (`L22159`, `L22160`), which
+  `MAGIC-242` names the caster; its assignment lies before the window.
+- Sizes. `L14946` and `L14947` call slot `+0x1c` of each argument; the low byte of each return is its footprint
+  side `n` (`MOVE-087`).
+- Axis values. For each argument and axis the routine forms `(n + 2*cell + 0x1ff) << 7` plus the sub-cell byte from
+  the position record `+0x10` (cell bytes `+0`, `+1`, sub-cell bytes `+4`, `+5`; `L22161..L22162`) and masks it
+  to 16 bits (`L07091`, `L18038`, `L18039`, `L18208`). Modulo 65536 that is `cell*256 + sub + (n-1)*128`,
+  the footprint centre of `MOVE-087`.
+- Gap. Per axis: the difference of the two masked values as a 32-bit signed number, its absolute value
+  (`CDQ`, `XOR`, `SUB`), less `(n1 + n2) << 7` (`L22163..L07092` for x, `L22164` for y); `JNS` skips and
+  otherwise `XOR` sets 0 (`L22165`/`L22166`, `L18041`/`L22167`). `CMP esi, eax` / `JLE` keeps the larger axis
+  (`L18042..L22168`). The result is `(v >> 8) + 1` (`L22169..L02065`; the rounding add of `CDQ` is 0 for
+  `v >= 0`), returned with `ret 8`.
+- Measure. For objects at rest (sub-cell bytes 0x80, `MOVE-087`) an axis centre is `256*a + 128*n` for anchor cell
+  `a`. When the candidate's cells `a2..a2+n2-1` lie beyond the first object's `a1..a1+n1-1`, the axis term is
+  `256*(a2 - (a1+n1-1) - 1)`, so the axis contributes the cell distance between the nearest footprint cells; an axis
+  on which the footprints overlap or touch contributes 0. The return is therefore max(1, Chebyshev distance between the
+  nearest footprint cells). Example: caster of side 1 at x 10, candidate
+  of side 2 anchored at x 6 (cells 6 and 7), equal rows: 3, the distance to cell 7; the anchor cell 6 is 4 away and the
+  centre 6.5 is 3.5 away. A moving object enters with its live sub-cell bytes, so the gap is in fine units before the
+  shift.
+
+**Confidence.** High for the routine's arithmetic, its operands and the selector's argument order: each is a listed
+instruction of the committed windows, and `R0036` is read to its return. High for the nearest-cell measure at rest:
+it is algebra on the read formula. Medium that the first argument is the caster: `esi`'s assignment is outside the
+window and rests on `MAGIC-242`. Medium that the slot `+0x1c` return is the footprint side for every candidate class:
+the slot bodies are not read here (`MOVE-087`, `AI-863`).
+
+**Unknown.** Which candidates in play have a side above 1 next to a Prismatic Spray caster. Settle with the original:
+cast Prismatic Spray beside a side-2 unit and a side-1 unit at equal nearest-cell distance and record the strike order.
+
+**Amends.** `MAGIC-242` (its Medium for the edge gap's footprint handling, "read only through its call", is answered:
+the body is read and measures from the nearest footprint cell). **Extends.** `MOVE-087`, `MAGIC-474`, `AI-863`,
+`AI-813` (per-axis gap, floor at 0, larger axis `>> 8` plus 1), `AI-700` (touching footprints give 1), `AI-865`,
+`AI-815`. New here: the at-rest nearest-cell form and the selector's argument order.
+Root: EN `rom.exe`; the RU image has the same SHA-256.
+
+## Heal and Drain shower: owning list and draw pass (EXP-0712)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-737 | Arm `L05684` writes the Heal and Drain shower element into list `+0x124` of the drawable whose id equals the projectile's `+0x86` (taken as target; writer unread); that drawable's body draw `vt+0x28` draws it (`MAGIC-MARK-059`). | High / Medium | ● active | [EXP-0712](../experiments/EXP-0712-rom1-magic-6/EXP-0712.md) |
+
+### MAGIC-737
+
+Listings `evidence/n3/listings/w-R0558-multi.txt` (`R0558..L22170`, 147 instructions) and
+`evidence/n2/listings/w-L05684-multi.txt` (`L05684..L22171`, 28 instructions); counts in the passes'
+`windows.tsv`. Older claims used: `MAGIC-MARK-060`, `MAGIC-MARK-059`, `MAGIC-089`, `MAGIC-090`, `TERR-SPR-065`
+(`older-claims.tsv`).
+
+- Target object. In the projectile driver `R0558` (`esi` the projectile record, `ebp` the view), `L22172` stores
+  0 (`edi`) to the stack slot `[esp+0x10]`. When the record's action byte `+0x84` is 1 (`DEC`, `JNE L05517` at
+  `L05515`/`L05516`) and its word `+0x86` is nonzero (`JE L02829` at `L16521`), the driver hashes `+0x86`
+  shifted right 4 modulo `[view+0x9c0]` and walks the chain of `[view+0x9bc]` for a node whose word `+8` equals
+  `+0x86` (`L22173..L22174`). A found node's object `[node+0xc]` goes to `[esp+0x10]` (`L13443`, `L22175`)
+  and its `+0x58`, `+0x5c`, `+0x10` become the record's aim `+0x88`, `+0x8c`, `+0x90`; no node stores 0
+  (`L13254`). The arm table is entered with `picture - 13` at `L02833..L22170`.
+- Arm. `L05684` loads `[esp+0x10]` and leaves when it is 0 (`TEST`, `JE L05588` at `L22176`/`L22177`).
+  Otherwise `R0615` searches that object's list for the kind (`L05801`); found (`JL L22178` not taken at
+  `L22179`) stores `(record+0x20 << 16) | 0x20` over the element in `[object+0x128]` (`L22180..L22181`); not
+  found appends the same value to the list `object+0x124` through `L05595` (`L22178..L22182`). `record+0x20`
+  is the picture, 20 or 30 for this arm (`MAGIC-MARK-060`).
+- Draw. The element list `+0x124` is the one the mark rebuild turns into the mark array `+0x110`, and the unit draw
+  `R0552` walks that array before its own sprite for records with depth above 0 and after it for depth 0 or below
+  (`MAGIC-MARK-059`, `MAGIC-MARK-060`); a Heal or Drain particle's depth is `trunc(sin(a)*8T)`, so one cohort falls on
+  both sides (`MAGIC-090`). `R0552` is slot `+0x28` of the CUnit and CAirUnit drawables, the unit body pass
+  (`TERR-SPR-065`).
+
+So this arm writes no projectile drawable and no separate collection; other writers of the list and the projectile's
+own draw are not read. The element is drawn as part of the body draw of the drawable it was written to, split around
+that sprite by particle depth, in whatever painter stage draws that body.
+
+**Confidence.** High for the target lookup, the null exit and the two stores: listed instructions of the two
+committed windows. High for the draw routine and its two depth passes (`MAGIC-MARK-059`). Medium for the painter
+stage: a ground CUnit's body is reached through the earlier cell compositions that `TERR-SPR-065`'s narrowing names,
+which are not read here. That `+0x86` is the target's id is inferred from
+the lookup in the view's object table and the aim copy; the writer of `+0x86` is not read. That the table object is a
+CUnit or CAirUnit is not read (Medium).
+
+**Unknown.** Settle with the original: cast Heal on a unit standing south of another unit and record which particles
+the northern unit's sprite covers.
+
+**Amends.** None. **Extends.** `MAGIC-MARK-060` (which object's list the arm writes), `MAGIC-MARK-059`,
+`TERR-SPR-065`, `MAGIC-089`, `MAGIC-090`, and the `sav.md` claim whose body says `L05684` "writes the target unit". Root: EN `rom.exe`; the RU image has the same SHA-256.
+
+## Light-path selector bit and the bolt draw's framebuffer words (EXP-0712)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-738 | No direct writer of `L10964` sets bit 1: its 12 image dwords are in `.text` and the two writes store 0 and OR 1; three base loads of `L01509` and API pushes stay unread; the bolt's native framebuffer words stay Unknown. | Medium / Unknown | ● active | [EXP-0712](../experiments/EXP-0712-rom1-magic-6/EXP-0712.md) |
+
+### MAGIC-738
+
+Census tables `evidence/n1/dwordrefs.tsv`, `evidence/n2/imm.tsv`, `evidence/n3/imm.tsv`, `evidence/n3/dwordrefs.tsv`
+(linear `.text` sweep and a whole-image dword scan of EN `rom.exe`). Older claims used: `TERR-FAMILY-187`,
+`MAGIC-273`, `MAGIC-280`, `MAGIC-272`, `AI-847`, `TERR-LIGHT-288` (`older-claims.tsv`).
+
+- Direct references. The image holds 12 dwords equal to `L10964`, all in `.text` (at `L22183`, `L22184`,
+  `L22185`, `L22186`, `L22187`, `L22188`, `L22189`, `L22190`, `L22191`, `L22192`, `L22193`,
+  `L22194`), the same 12 that `TERR-FAMILY-187` resolves to absolute operands; none is in a data section, so no
+  pointer table holds the word's address. Of these, the writes are the two writes `TERR-FAMILY-187` names (`L22185` and `L22193` were not
+  decoded here): `L10967` (`MOV [L10964], EBX`, EBX 0 by `TERR-FAMILY-187`; that card assumes the callees between
+  the store and `R1691` preserve `EBX`) and `L10970` (`OR dword [L10964], 1`); neither sets bit 1, so the set branch selected at
+  `L13425..L13426` (`MAGIC-273`) is not reached through a direct write.
+- Base pointers near the word. No `.text` immediate equals any multiple of 4 from `L22195` to `L10964` except
+  `L01458` (1 site), `L01451` (3), `L01509` (15) and `L01503` (1) (`evidence/n2/imm.tsv`; the control
+  `0x408` gives 30 sites). Listed (`evidence/n3/imm.tsv`): `L01509` is loaded into `esi` at `L22196` and into
+  `edi` at `L22197` and `L22198`, and pushed 12 times; the other three are pushed only. `L01509 + 0x80` is
+  `L10964`, so a string or block store through `edi` from `L22198` or `L22197`, or a callee writing more than
+  0x80 bytes at a pushed `L01509`, could reach the word. Those three sites and the pushed callees are not read.
+- Bolt draw. The software stamp path writes, per stored bolt point, the 16 by 16 frame's literal source words into the
+  buffer `L01168` with stride `L01511` inside the clip `L01503..L01506`, each word the table sum of
+  `MAGIC-280`; which words a native frame holds is `MAGIC-280`'s Unknown and is not read here.
+
+**Confidence.** Medium for "no routine takes the bit-set branch": the dword census is complete for absolute-address
+references, but the three base loads of `L01509`, the pushed-callee writes, computed pointers and bulk copies are
+open. Unknown for the native framebuffer words.
+
+**Unknown.** Settle statically: read `L22196..L22199` and the callees that receive `L01509`. Settle with the
+original: start a session, break on writes to `L10964`, and capture the frame buffer before and after one Lightning
+bolt draw at a known point, under both Lighting states.
+
+**Amends.** None. **Extends.** `TERR-FAMILY-187` (no data-section pointer; the base-pointer immediates near the
+word), `MAGIC-273`. Root: EN `rom.exe`; the RU image has the same SHA-256.

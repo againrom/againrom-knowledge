@@ -143,6 +143,8 @@ TEXT-096's universal per-cast-at-actor-power clause is partially retracted;
 its popup record-field formulas remain valid. Applied power and separate
 damage/lifetime operands can differ from the popup. — TEXT-117
 
+The spellbook fold reads a strip mask that the client zeroes for a foreign unit's drawable on a book update. — AI-1358
+
 The game loads multiple CRLF-delimited text resources into positional tables. Entries
 are addressed by table-local or global numeric indices depending on the consumer.
 Loading is byte-preserving; conversion happens when text is displayed or entered, not

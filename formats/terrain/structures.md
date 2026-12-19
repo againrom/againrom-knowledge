@@ -144,3 +144,5 @@ merge arithmetic (Medium, `TERR-LIGHT-288`), a sprite cell with four stamped cor
 The sprite frame steps a separate per-object counter once per tick. The Tower and Campfire frame
 periods equal their light periods; Well 3's 12-tick timeline runs against an 8-tick light, and
 the relative phase depends on when the structure was constructed (`TERR-LIGHT-289`).
+
+The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`).

@@ -590,3 +590,5 @@ differences are summed and rooted in floating point, truncated toward zero by `_
 10) or 384 (picture 12) with truncation toward zero, into record `+0xa0`; the divisions apply to pictures 10 and 12 only, and the other arms store 13, 1, 21 or 0
 (MAGIC-692, High / Medium; ANIM-147).
 — MAGIC-692
+
+The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`).
