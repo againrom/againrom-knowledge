@@ -373,3 +373,5 @@ The merge/create accessor also gates on Static bit5. Two named caller slices
 ignore cell-removal return before later merge/append/transfer/destructor work.
 A local cell result therefore does not establish a complete item transfer or
 next SAVE. — SAV-SACKCALLER-593
+
+First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` writes the 52-byte payload raw, so slot `+0x10` is saved as the Sack live address for world-made and authored Sacks (`MOVE-338`, High / Medium).

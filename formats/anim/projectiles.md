@@ -592,3 +592,7 @@ differences are summed and rooted in floating point, truncated toward zero by `_
 — MAGIC-692
 
 The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`).
+
+First-game unit shot and structures: the unit shot `R0603` is slot `+0x58` of the two unit vtables only; no structure vtable of the client has a slot `+0x58`; 24 of 25 `+0x58` call sites were not classified, so no structure drawable of the client reaches `R0603` is Medium (`UNIT-269`).
+
+First-game unit shot creation phase: arm 7 of `R0548` builds the shot when phase `+0x94` equals the class record `+0xfc` and `+0xd4` is nonzero, with no class-identity test, so a class whose `+0x100` is not below its ShootDelay has its shot created at swing start plus its ShootDelay; the five classes `SAV-1157` leaves unobserved are not read for these values (`UNIT-270`, High / Medium).

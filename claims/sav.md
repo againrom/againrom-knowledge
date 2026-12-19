@@ -14038,6 +14038,8 @@ the arms' senders are open.
 
 **Amended.** `MAGIC-379`: "Mage-staff Human rows (46) are cast-diverted" describes the shipped rows with a Spell. A staff worn with a null `weapon+0x80` is not diverted, so the sentence is not a runtime guarantee.
 
+**Amended.** By `UNIT-269`: the Unknown "a structure as shooter" is narrowed to the client's `+0x58` path: no client structure vtable has a slot `+0x58`; 24 of 25 `+0x58` call sites were not classified (Medium).
+
 ### SAV-1130
 
 All offsets are CProjectile bytes. Constructor base `R1652` zeroes x, y,

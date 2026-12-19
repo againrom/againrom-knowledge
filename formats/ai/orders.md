@@ -1106,3 +1106,36 @@ By `ITEM-260` and `MAGIC-502` a charges-only Effect is applied once through Effe
 charges-only potion acts once, a repeated charges-only stat spell adds again, and a mana potion (kind 9) adds to
 `+0x9a` capped at `+0x9c` with no class test in the arm (the route from item use and the recompute are Medium) (`ITEM-354`, with `ITEM-261`
 amended by it).
+
+First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through, so with the whole-file scans no encoded reference reaches it; the group pass runs once per 16 counter values on `R0147` unless a computed address starts the thread (`AI-1380`, High / Medium).
+
+First-game Humanoid order bytes at mission start: `+0x40` 0, `+0x44` 0 and `+0x71` 1, from the order constructor, unless a start script issues Wimpy; the Humans streamer writes none of the three, and a save census of 131 Humans agrees (`AI-1381`, High / Medium).
+
+First-game unit shot and structures: the unit shot `R0603` is slot `+0x58` of the two unit vtables only; no structure vtable of the client has a slot `+0x58`; 24 of 25 `+0x58` call sites were not classified, so no structure drawable of the client reaches `R0603` is Medium (`UNIT-269`).
+
+First-game Stand Ground scorer distance: `R0252` takes max(abs dx, abs dy) of the two stored cell words `+2` (`R0167` on word `+2` of each Position object); no footprint term (`AI-1382`, High). That this word is the top-left anchor is the convention of `MOVE-196` (High / Medium), not read in `AI-1382`.
+
+First-game withdrawal list, for a unit with an invisible hero at ring 3 and groupmates of the same Player: the Withdraw test lists the 5 by 5 square around the unit, the hero lies outside it and the forced diagonal relation 2 drops the groupmates; no pursuit end named in the six sites of `AI-POST-097` re-anchors the post (`AI-1383`, High / Medium).
+
+First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` writes the 52-byte payload raw, so slot `+0x10` is saved as the Sack live address for world-made and authored Sacks (`MOVE-338`, High / Medium).
+
+## Bodies, scroll orders, flee stores, near searches and the AI-pass route
+
+- No direct call from the teardown `R0208..L22200` or the decay `R0867` unlinks a dead actor; the world step
+  `R0427` unlinks an actor with `+0x54 = 0x10` at `L01926` (AI-719), so membership of a dead actor after the same
+  pass is not established (Medium). A Load click over a live session (a live server and screen bit 0) empties the list
+  in `R0826` before the file is read, and the LOAD arm refills it (AI-1361, AI-1176, AI-653).
+- The direct calls of the teardown from `L04740` to its return include no cell, slot, claim, plane or on-map-list
+  routine; callees and virtual targets are unread, so that the claim bits and later slots stay set after an early
+  release is Medium (MOVE-332, MOVE-309).
+- A Stand Ground setter that replaces pending row 8 or 9 leaves the scroll item in `actor+0x68` and the parked Spell in
+  `+0x44`; on the player's path the dispatcher helper `R0014` runs first and may clear `+0x64` and `+0x68` (AI-1360,
+  AI-351).
+- The near search aimed at a cell whose dynamic plane byte meets the mover mask (the equivalence with terrain closure
+  is Medium, AI-943) never labels it; picker A returns the least-labelled cell of the first ring 1..7 holding a label,
+  else no route is built (AI-1362).
+- The nine register-valued stores to `ord+0x50` left unresolved store 0 in the ten windows read, if callees keep `ebx`
+  and `edi` (AI-1363, AI-851). The Wimpy and Withdraw flee routines hold no store with displacement 0x50 in the zones
+  searched; their callees are unread (AI-1364).
+- Every route found that runs the group tail is the counter route `R0147`; the nine stores of the session mode
+  `+0x6bc` are listed, and which player-visible session sets each value is not read (AI-1365).

@@ -2975,7 +2975,7 @@ leave; log `ord+0x08`, `ord+0x0a`, the facing byte and the cell per tick for 64 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MOVE-309 | Of the four teardown callees `MOVE-095` names (`L07144..L04740`) none is passed the cell, a cell-record slot or the claim directly (item and container; Shield removal gets the actor); an empty hand slot skips its pair. | High / Medium | ● active | [EXP-0704](../experiments/EXP-0704-rom1-magic-1/) |
+| MOVE-309 | Of the four teardown callees `MOVE-095` names (`L07144..L04740`) none is passed the cell, a cell-record slot or the claim directly (item and container; Shield removal gets the actor); an empty hand slot skips its pair. | High / Medium | ● active (amended) | [EXP-0704](../experiments/EXP-0704-rom1-magic-1/) |
 
 ### MOVE-309
 
@@ -3028,6 +3028,9 @@ byte and the container `+0x7c` before and after the teardown.
 **Amends.** `MOVE-095`: its Unknown on the four teardown callees is answered at depth 1 (an Amended line there);
 `ITEM-162`: its Unknown on non-Weapon overrides is answered for Shield removal, which has no slot-identity test either
 (an Amended line there). **Extends.** `MOVE-096`.
+
+**Amended.** By `MOVE-332`: the teardown from `L04740` to its return is read; none of its direct calls is a cell,
+slot, claim or plane writer named here, and its unread-callee clause narrows to depth 1 of those calls.
 ## World-map click during travel and route progress (EXP-0707)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3122,3 +3125,81 @@ window; `MOVE-RATE-053` read the whole derive. Read in the EN `rom.exe`; the RU 
 record `+0x8c`, `+0xd8` and the mover byte `+0xa` after the next derive.
 
 **Amends.** None. **Extends.** `MOVE-RATE-053`, `SAV-1116`, `MAGIC-476`, `MOVE-106`, `HERO-SPEED-008`.
+## Sack cell-record slot and identity at the first SAVE (EXP-0714)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-338 | SAVE writes each cell record key and 52-byte payload raw (`R1521`): a Sack slot `+0x10` is saved as its live address, world-made or authored; id `+0x04` is the lowest free bitmap bit at the Sack creation, if not loaded from a save. | High / Medium | ● active | [EXP-0714](../experiments/EXP-0714-rom1-ai-2/EXP-0714.md) |
+
+### MOVE-338
+
+Listing `evidence/n3/listings/w-R1521.txt` (`R1521..L22265`, 148 instructions, whole), `evidence/n3/windows.tsv`;
+rel32 sites of `R1521` in `evidence/n3/callers.tsv` (0: the serializer is a virtual slot, `SAV-CELLREC-017`).
+Older claims used: `SAV-CELLREC-017`, `ITEM-295`, `SAV-SACKENTRY-590`, `SAV-CELLLOAD-112`, `SAV-1371`
+(`older-claims.tsv`).
+
+- Store arm. `L22266..L22267` tests bit 0 of the archive's `+0x14` (`not eax`, `test al, 1`, `je L22268`: the
+  set bit goes to the load arm). The store arm writes the map count `[ebp + 0xc]` (`L08324`, `L22269`), then for
+  each bucket `[ebp + 4][edi * 4]` (`edi` < `[ebp + 8]`) and each node along `[esi]`: `push 2`, `push esi + 8`,
+  `call R0271` (`L08338..L22270`), then `push 0x34`, `push esi + 0xc`, `call R0271`
+  (`L08339..L22271`). No instruction between the node load and the two calls reads or changes the payload.
+- Slot. Registration `R0938` stores the Sack pointer at payload `+0x10` (`ITEM-295`, `SAV-SACKENTRY-590`), the
+  node's bytes `+0x1c..+0x1f`, so the saved slot is the Sack's address in the saving process. LOAD reads the payload
+  back the same width and a later all-cell pass repairs the live pointers (`SAV-CELLLOAD-112`).
+- Origins. A Sack made in play and a Sack built from the map at mission start reach the same constructor and the same
+  registration (`ITEM-295`); the slot rule is the same for both.
+- Identity. The Sack constructor stores the id `R0936` returns at `+0x04` (`L04623..L20318`, `ITEM-295`), the
+  lowest clear bit of the runtime-id bitmap at creation; LOAD marks saved ids and a Sack's `CreateObject` first takes the
+  lowest clear bit before its `Serialize` replaces it (`SAV-1371`). At the first SAVE an authored Sack therefore
+  carries the bit free when the map built it, a world-made Sack the bit free when play built it.
+
+**Confidence.** Medium for the store arm's raw writes: `R0271` is taken to be the archive write from the arm's
+direction test, its body is not read. High for the registration store (`SAV-SACKENTRY-590`). Medium for the
+composition: the Sack's serialized id is `ITEM-295`'s Medium; the numeric address and id of a given Sack depend on the run.
+
+**Unknown.** Settle with the original: SAVE once after a mission start with an authored Sack, drop a Sack in play,
+SAVE again, and compare each cell record's slot `+0x10` with the Sack's address in a memory dump and each Sack's
+head id word.
+
+**Amends.** None. **Extends.** `SAV-CELLREC-017` (the store arm writes the payload unchanged), `ITEM-295`. Root: EN
+`rom.exe`; RU/EN identity in `evidence/derived/d1-counts.tsv`.
+## Teardown tail and an early release (EXP-0713)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-332 | Direct calls of the teardown from `L04740` to its `ret` include no cell, slot, claim, plane or list routine; no instruction names either manager global; callees unread, so claim bits and later slots staying set is Medium. | High / Medium | ● active | [EXP-0713](../experiments/EXP-0713-rom1-ai-1/EXP-0713.md) |
+
+### MOVE-332
+
+Listing `evidence/n1/listings/w-L04740.txt` (`L04740..L22200`, 225 instructions, ends at `ret`; `evidence/n1/windows.tsv`);
+rel32 census `evidence/n1/callers.tsv`. Older claims used: `MOVE-095`, `MOVE-309`, `MOVE-089`, `MOVE-096`, `MAGIC-251`
+(`older-claims.tsv`).
+
+- Direct calls of the tail, in order: `vt+0x44` of the actor (`L04627`), `R0996`, `R0943`, `R0747`, `R0403`,
+  `R0476` (three), `R0861` (two), `R2237`, `R0871`, `R0747`, `R0403`, `R2233`, `L08206`,
+  `R0674`, `vt+0x38` of a list entry (`L22272`), `R2312`, `R2265`, `L08207`, `R0059`, `L12802`,
+  `R0623`, and the timed decay `R0867` (`L04404`). None is the release `R0865`, the cell release `R0057`,
+  the occupy `R0458`, the claim clears `R0046` and `R1332`, the plane rewrite `R0453`, the on-map removal
+  `R0121` or the list unlink `R1133`.
+- No instruction of the tail names the cell manager global `L04624`, the on-map list global `L00240`, `+0xa6` or
+  `0x20000`. Its stores outside its own frame are `+0x7c` of the actor (`L17577`, `L22273`), word `+0x42` = 1 of
+  a list entry (`L18600`), `+0x54` of the owner (`L22274`), word `+0x94` = -50 (`L16827`) and byte `+0x3c` = 2
+  of the owner (`L17252`).
+- The decay `R0867` holds no call to `R1133` (`MAGIC-251`); its body was not read here.
+
+The direct calls of the teardown from `L04740` to its `ret` include no cell, slot, claim, plane or on-map-list
+routine and no instruction names either manager global; callees and virtual targets unread, so that the claim bits
+and later slots stay set is Medium. Composed with `MOVE-095` (the release returns before the claim clear when a slot
+is empty) and `MOVE-309` (the calls from `L07144` to `L04740`), the slots of the cells after the empty one keep
+what they held, a stale pointer to the body among the possible values (`MOVE-095`), at that Medium.
+
+**Confidence.** High for the call list and the absent globals and fields in the tail (the listed window to its `ret`).
+Medium for "no later writer": the callees above were not read at depth 1, a virtual target may reach the cell
+manager through a pointer, and the claim-bit reading composes `MOVE-095` (Medium).
+
+**Unknown.** Whether a callee at depth 1 or later reaches the cell record. Settle with the original: kill a unit whose
+release ends early on an empty slot (`MOVE-095`), then record its cells' slot words and plane bytes after the
+teardown and after the decay reaches -600.
+
+**Amends.** `MOVE-309`: its unread-callee clause for the calls from `L04627` on is narrowed to depth 1 (an Amended
+line there). **Extends.** `MOVE-095`, `MOVE-096`. Root: EN `rom.exe`; the RU image has the same SHA-256.

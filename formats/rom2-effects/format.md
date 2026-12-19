@@ -1966,3 +1966,19 @@ there, and it adds one offer of three classes (R2-ENGINE-4641, High / Medium), w
 L2.00939(6), 3 to 9 (Medium), and L2.19480(3) sets +0x10 = 3 (Medium) (R2-ENGINE-4642, High / Medium); among the 11
 classified EN +0xec add sites only the unit message step writes a non-hero unit (Medium), with eight EN add sites and
 all RU sites unclassified (R2-ENGINE-4643, High / Medium).
+
+Magic reads next to this machine's spell and support claims (EN): the key A handler reads [L2.02137 + 4i] when
+[L2.02150 + 4i] is nonzero, i unbounded; no row 29 comes from the table (High); that no client route sends Slow and that a
+loaded hero's book shows no Slow is Medium, L2.02136 and L2.02150 being unread (R2-ENGINE-4670, High / Medium; amends
+R2-ENGINE-619); the apply head runs the cast award only for a caster with byte +0x4c bit 2 and +0x68 = 0, so a staff
+Stone Curse pays no award at the cast (item at +0x68, Medium) and Earth is credited only through the kill mark
+(R2-ENGINE-4671, High / Medium; amends R2-ENGINE-4500); slot +0x58 of the Unit table stores only +0xa0, the Human table
+L2.00217 gives the recompute, so Protection from Fire raises +0x104 on any unit and +0xc4 moves by the recompute only
+(Medium: no census of other +0xc4 writers, EN recompute by masking) (R2-ENGINE-4672, High / Medium; amends
+R2-ENGINE-2234); in the EN linear base-plus-displacement census the unit-range readers of the +0x1a0 mark are the death
+routine, the Human award, which exits for a marked victim, and the serializer (R2-ENGINE-4673, High / Medium; amends
+R2-ENGINE-535); the stores covering mana byte 0x9a are 16 word stores, 14 of them classified, and 48 dword rows at +0x98,
+byte +0x9b outside the sweep, so a non-mage's book cast pays no mana (Medium) (R2-ENGINE-4674, High / Medium; amends
+R2-ENGINE-2255); and none of the 60 direct call sites of the routines holding the idle dispatch and idle support calls
+lies in the executor or the actor step, the third level and register calls unread, the cadence being RU R2-ENGINE-2590's
+(Medium) (R2-ENGINE-4675, High / Medium; amends R2-ENGINE-1244).

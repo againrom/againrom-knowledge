@@ -571,3 +571,14 @@ The install `R0005` (progress 1, `ord+0x15` 0, action 3, `actor+0x5c` from `ord+
 After a pickup completes at command state 0xc, the actor acquires through `R0022` at the next group pass that reaches the actor, 1 to 16 ticks later (AI-1092, AI-1114, Medium): hostile candidates on its sight cells and the remembered cell, lowest score kept within reach, then pending 6 or 0xb; with no candidate `ord+0x0c` does not change (AI-642) (AI-1305, Medium).
 
 A placed unit with its own start cell is placed at radius 0: the clamp to 8..size-9, the n by n footprint test of both planes against Mover byte `+0x05`, then the occupy; a failure destroys it, and the Group lookup and stances follow placement (`MISSION-115`, Medium, composed from `MOVE-120`, `MISSION-109` and `SESSION-124`).
+
+First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through, so with the whole-file scans no encoded reference reaches it; the group pass runs once per 16 counter values on `R0147` unless a computed address starts the thread (`AI-1380`, High / Medium).
+
+First-game Stand Ground scorer distance: `R0252` takes max(abs dx, abs dy) of the two stored cell words `+2` (`R0167` on word `+2` of each Position object); no footprint term (`AI-1382`, High). That this word is the top-left anchor is the convention of `MOVE-196` (High / Medium), not read in `AI-1382`.
+
+## Teardown after an early release
+
+The direct calls of the teardown from `L04740` to its return include no cell, slot, claim, plane or on-map-list
+routine and no instruction names either manager global; callees and virtual targets are unread, so that the claim
+bits at the stored footprint and the slots after the empty cell stay set after an early release is Medium (MOVE-332,
+MOVE-309, MOVE-095).

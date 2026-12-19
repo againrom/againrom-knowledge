@@ -335,3 +335,5 @@ The saved record keys correspond to occupied bit 5 cells in the named save
 contract; broader arbitrary-state equivalence is not established.
 
 The Building constructors have rel32 callers among the sites the census found, which lie under four load-time start routines (`TERR-240`; entries `R0128`, `R1603`, `R0067`, `R0512`); the rel32 sites of three allocating wrappers were not censused, and no play-time route was found; the wrappers occur as image dwords only in `.data` (`UNIT-259`, Medium / Unknown; it extends `TERR-240`).
+
+First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` writes the 52-byte payload raw, so slot `+0x10` is saved as the Sack live address for world-made and authored Sacks (`MOVE-338`, High / Medium).

@@ -56,3 +56,5 @@ withdrawn save-absence clause in `TERR-FOG-087`.
 Read profile, save and registry values from the selected input; they are not universal state defaults.
 
 The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`).
+
+Unit health and mana bars: left = unit `+0x60` + class `+0x84` - class `+0x34`, right the same with class `+0x8c`, top = unit `+0x64` + class `+0x88` - class `+0x38` - unit `+0x10` - unit `+0x68`; the caps sit at top - 2 and the mana row at top + 4; no TileSize term enters (`UNIT-268`).

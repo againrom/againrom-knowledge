@@ -139,3 +139,5 @@ own jump table (body `L10320`, shadow `L10316`), same arm shape, and the same ar
 for arm — so a shadow is a silhouette of the same pose. The one divergence is the states-2-and-4
 default arm, which draws the class id in the shadow and the light level in the body: garbage in both,
 which is the standing reason to think those two states never reach a draw.
+
+Unit health and mana bars: left = unit `+0x60` + class `+0x84` - class `+0x34`, right the same with class `+0x8c`, top = unit `+0x64` + class `+0x88` - class `+0x38` - unit `+0x10` - unit `+0x68`; the caps sit at top - 2 and the mana row at top + 4; no TileSize term enters (`UNIT-268`).

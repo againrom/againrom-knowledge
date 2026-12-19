@@ -314,3 +314,5 @@ Medium). The constructors store 0 (MAGIC-EFFECT-015, SAV-1369), but SAV-1369 rec
 saved Effect records, unexplained. MAGIC-EFFECT-015 counts eleven arms calling `R1047` against 8 rel32 sites here; the
 reading of those 8 as the directed eight stays Medium.
 — SAV-1679
+
+First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` writes the 52-byte payload raw, so slot `+0x10` is saved as the Sack live address for world-made and authored Sacks (`MOVE-338`, High / Medium).

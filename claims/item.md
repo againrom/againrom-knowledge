@@ -5121,7 +5121,7 @@ Listings `w03-R0938.txt`, `w04-R0472.txt`, `w05-R1008.txt` of `evidence/n22/` an
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-296 | The pickup line's name slot `[ebp-0x4b8]` goes to lookup `L04792` and is read as `%s`; no other instruction with that displacement lies in `R0509..L20319`. The slot's value after a miss is Unknown (body unread). | Medium / Unknown | ● active | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+| ITEM-296 | The pickup line's name slot `[ebp-0x4b8]` goes to lookup `L04792` and is read as `%s`; no other instruction with that displacement lies in `R0509..L20319`. The slot's value after a miss is Unknown (body unread). | Medium / Unknown | ● active (amended) | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
 | ITEM-297 | In one sack pickup `R0448` sends the gold message `0x67` before it flags the items and sends the pack record; the gold line therefore precedes the item lines in queue order (Medium). | Medium | ● active | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
 | ITEM-298 | For a weapon with effect kind 41, spell id 11: rows 118 and 124 print only for a nonzero damage byte and duration word, row 123 from the range byte; no rows 182..187 caption (inferred from the accessor id sets). | Medium | ● active | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
 
@@ -5139,6 +5139,8 @@ Listings `w01-L04823.txt` of `experiments/EXP-0683-rom1-sav-sim/evidence/n25/`; 
 **Unknown.** Settle with the original: pick up an item whose code is absent from `L04790` and read the posted line.
 
 **Amends.** `ITEM-PICKTEXT-145` (its Unknown on the missing code is narrowed: the slot is read without a test and the miss value is Unknown). **Extends.** `ITEM-NAMEMISS-039`.
+
+**Amended.** By `ITEM-356`: `L04792` and `L20321` are read whole; on a miss the lookup returns 0 and stores nothing through its output pointer, so the slot keeps its value from before the call. What that value is stays Unknown.
 
 ### ITEM-297
 
@@ -5794,3 +5796,44 @@ and its modifier byte.
 **Amends.** `ITEM-261` (the kind-9 arm is read: no mage test, cap at `+0x9c`; its Mediums for the forwarders, the Effect class and the recompute stand).
 **Extends.** `ITEM-260`, `MAGIC-502`, `MAGIC-316` (store `L14722` is the kind-9 store, the capped one).
 Root: EN `rom.exe`; the RU image has the same SHA-256.
+## Pickup name lookup on a missing code (EXP-0713)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-356 | On a code the name map lacks, lookup `L04792` returns 0 and stores nothing through its output, so the pickup line prints the `[ebp-0x4b8]` slot as it was before the call; that prior value is Unknown. | High / Unknown | ● active | [EXP-0713](../experiments/EXP-0713-rom1-ai-1/EXP-0713.md) |
+
+### ITEM-356
+
+Listings `evidence/n1/listings/w-L04792.txt` (`L04792..L22249`, 15 instructions) and `w-L20321.txt`
+(`L20321..L22250`, 21 instructions), each whole to its `ret 8`. Older claims used: `ITEM-296`, `ITEM-297`,
+`ITEM-PICKTEXT-145`, `ITEM-NAMEMISS-039`, `ITEM-DISPNAME-036` (`older-claims.tsv`).
+
+- `L20321(key, out)` (`ecx` the map): bucket = `(key >> 4) mod [map+8]` (`shr eax, 4`, `div dword ptr [ecx + 8]`,
+  `L22251`, `L22252`); it stores the bucket through its second argument (`L22253`); with `[map+4]` zero it
+  returns 0 (`test ecx, ecx` / `je L22254`, `L22255`, `L22256`); else it walks the chain from
+  `[[map+4] + 4*bucket]` comparing word `node+4` with the key (`cmp word ptr [eax + 4], si` / `je L22257`,
+  `L22258`, `L22259`), follows `[node]`, and returns 0 at the chain end (`xor eax, eax`, `L22254`).
+- `L04792(key, out)` passes the address of its own first argument as the bucket output (`lea eax, [ebp + 8]`,
+  `L22260`), so the bucket store lands in its own frame. On a zero node (`test eax, eax` / `je L22261`, `L22262`,
+  `L22263`) it returns with `eax` = 0 and no store; on a found node it stores `[node+8]` through `out`
+  (`L22264`) and returns 1.
+- The pickup line passes `[ebp-0x4b8]` as `out` and does not test the result (`ITEM-296`). A code absent from the map
+  therefore leaves the slot as it was before the call, and the `%s` argument is that prior value.
+
+For the order of the lines of one pickup, `ITEM-297` (Medium: the gold line before the item lines) and
+`ITEM-PICKTEXT-145` stand; the order of several item lines among themselves was not read here.
+
+Whether any item code reaches this line with a missing name is unmeasured (`ITEM-296`) and `ITEM-NAMEMISS-039` reads
+such an element as dropped (Medium).
+
+**Confidence.** High for the miss path of both bodies (read whole). Unknown for the text shown: `ITEM-296`'s sweep finds
+no store to the slot in `R0509..L20319` before the lookup, but the routine reaches past `L20319` and a pickup
+line posted earlier in the same call would leave its own name pointer there; which value the slot holds is not read.
+
+**Unknown.** Settle with the original: pick up an item whose code is absent from `L04790`, once as the first line of
+a message pass and once after a named pickup, and read the posted lines; for the order, pick up a sack with gold and
+two items (`ITEM-297`).
+
+**Amends.** `ITEM-296`: its Unknown on the miss behaviour of `L04792` is answered (an Amended line there); the
+slot's prior value stays Unknown. **Extends.** `ITEM-NAMEMISS-039`. Root: EN `rom.exe`; the RU image has the same
+SHA-256.

@@ -140,3 +140,10 @@ What the word is used for on the drawing side is [hero appearance](../hero/appea
 
 Claims: `ITEM-APPEAR-023`, `ITEM-APPEAR-024`, `ITEM-PICT-046`…`ITEM-PICT-051`,
 `MISSION-MSGPOST-058`.
+
+## Pickup line for a code the name map lacks
+
+The name lookup `L04792` returns 0 on a missing code and stores nothing through its output, so the pickup line's
+name argument is the stack slot as it was before the call; that prior value is not read (ITEM-356). Whether any item
+code reaches this line with a missing name is unmeasured (ITEM-296) and ITEM-NAMEMISS-039 reads such an element as
+dropped (Medium).

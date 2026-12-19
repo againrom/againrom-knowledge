@@ -1553,3 +1553,117 @@ session object's `+0x14` target is not read. Root: EN `rom.exe`; the RU image ha
 
 **Amends.** `MAGIC-539` (container word Unknown narrowed: one writer and the phase-12 test) and `MAGIC-657` (one writer
 of the container word found).
+## Unit health and mana bar destination (EXP-0714)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-268 | Bar caller `R1106`: L = unit+0x60 + class+0x84 - class+0x34, R the same with +0x8c, Y = unit+0x64 + class+0x88 - class+0x38 - unit+0x10 - unit+0x68; caps at Y-2; mana Y = Y+4; no TileSize term. | High | ● active | [EXP-0714](../experiments/EXP-0714-rom1-ai-2/EXP-0714.md) |
+
+### UNIT-268
+
+Listings `evidence/n1/listings/w-R1106-0.txt` (`R1106..L22275`, 256 instructions, capped) and
+`w-R1106-1.txt` (`L22275..L22276`, 111), `evidence/n1/windows.tsv`; image dwords `evidence/n1/dwordrefs.tsv`.
+Older claims used: `TERR-224`, `TERR-225`, `TERR-226`, `TERR-227`, `TERR-SPR-067`, `TERR-SPR-048` (`older-claims.tsv`).
+
+- Class record. `mov ecx, [esi + 0x20]`, `mov edx, [L02113]`, `mov eax, [edx + ecx*4]` (`L22277..L22278`): the
+  dword table at `[L02113]` indexed by unit `+0x20`.
+- Left and right. `edx` = class `+0x84` + unit `+0x60` - class `+0x34` and `edi` = class `+0x8c` + unit `+0x60` -
+  class `+0x34` (`L22279..L22280`).
+- Top. `ebp` = unit `+0x64` + class `+0x88` - class `+0x38` - unit `+0x10` - unit `+0x68` (`L22281`, `L22282`,
+  `L22283`, `L22284`, `L22285`). No later instruction in the two windows writes `ebp` except `add ebp, 4`.
+- Health row. Surface slot `+0x38` of `[L13389]` draws two caps, at `L22286` with pushed arguments (L, Y-2, 0, 0,
+  4, 4) and at `L22287` with (R-4, Y-2, 0, 0, 4, 4) (`lea ebx, [ebp - 2]`, `add edi, -4`). The helper `R1824`
+  is called at `L22288` with (L, R, Y, N, three colour words), L and R reloaded from the frame slots stored at
+  `L22289` and `L22290`; this is `TERR-225`'s `(L,R,Y,N,bright,middle,dark)`.
+- Mana row. `add ebp, 4` at `L22291`; the two mana caps are drawn at (L, Y+2) and (R-4, Y+2) (`lea eax, [ebp -
+  2]` at `L22292` and `L22293`). The mana helper call `L22294` lies past the window end; its Y = health Y + 4
+  is `TERR-226`'s.
+- Terms absent. The absolute operands in the two windows are `L02113`, `L13389`, `L06471`, `L07813` and
+  `L10234..L06282`; the last four groups are read inside the colour blocks after the position arithmetic and are
+  never combined with L, R or Y. No TileSize global, no view or scroll offset and no class `+0x90` enter the
+  destination. The body (`TERR-SPR-067`) uses the same unit `+0x64`, `+0x10` and `+0x68` terms; the bar adds the
+  class box top `+0x88` and puts the box's left and right `+0x84`/`+0x8c` on unit `+0x60`.
+
+**Confidence.** High for the pushed arguments of the cap and row draws: instructions in one decoded run from the entry
+to the mana caps. The calls `R1824` and surface slot `+0x38` are unread, so no offset added inside them is
+excluded. The mana offset is `TERR-226`'s, High. The meaning of unit `+0x60`/`+0x64` (a screen position), of class `+0x34`/`+0x38` (anchor) and of the
+cap arguments 0, 0, 4, 4 are not read here. The mana helper call itself is outside the windows.
+
+**Unknown.** None for the arithmetic. Pixel placement on a native frame is not measured.
+
+**Amends.** None. **Extends.** `TERR-227` (the "same screen offset" of L and R is unit `+0x60` - class `+0x34`),
+`TERR-226`. Root: EN `rom.exe`; RU/EN identity in `evidence/derived/d1-counts.tsv`.
+
+## Structures as shooters, and the unit shot's creation phase per class (EXP-0714)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-269 | `R0603` sits at `+0x58` of two unit vtables only; the two structure vtables end at `+0x54`; the 24 other `+0x58` call sites were not classified, so no structure drawable of the client reaches `R0603` is Medium. | High / Medium | ● active | [EXP-0714](../experiments/EXP-0714-rom1-ai-2/EXP-0714.md) |
+| UNIT-270 | Arm 7 of `R0548` has no class test, so a class whose `+0x100` is not below its ShootDelay has its shot created at swing start plus its ShootDelay; the five classes `SAV-1157` leaves unobserved are not read for these values. | High / Medium | ● active | [EXP-0714](../experiments/EXP-0714-rom1-ai-2/EXP-0714.md) |
+
+### UNIT-269
+
+Tables `evidence/n2/tables.tsv` (the nine drawable vtables of `TERR-LIGHT-290`, 24 dwords each); image dwords
+`evidence/n2/dwordrefs.tsv`; census `evidence/n2/callvt.tsv` (25 calls through a base register plus 0x58 over 554,587
+decoded instructions) and `evidence/n2/callers.tsv` (0 rel32 sites of `R0603` and of `R0548`). Older claims
+used: `TERR-LIGHT-290`, `SAV-1129`, `SAV-1197`, `SAV-1198`, `SAV-1199`, `AI-721`, `MAGIC-247` (`older-claims.tsv`).
+
+- Where the builder sits. The image holds `R0603` as two dwords, `L09204` and `L09205`, slot 22 (`+0x58`) of
+  `L02468` and `L02585`; it holds the driver `R0548` as two dwords, `L03070` and `L03071`, slot 15
+  (`+0x3c`) of the same two tables.
+- Structure tables. Slot 22 of `L10637` is `L22295`, which is slot 0 of `L16237`, and slot 22 of `L16237` is
+  `R2082`, slot 0 of `L02468`; slots 23 continue the next table the same way. The two structure tables therefore
+  end at slot 21 (`+0x54`) and have no `+0x58` slot. Their slot 15 is `R1839`, also the bridges' slot 15; the
+  other two unit tables `L16171` and `L10100` hold `L22296` there. Slot 16 (`+0x40`) of both structure tables
+  is `R2310`, as `TERR-LIGHT-290` reads.
+- Call sites. Of the 25 calls through `[reg + 0x58]`, the one in `L17152..L13700` is `L02716` inside arm 7 of
+  `R0548` (`UNIT-270`); the other 24 lie at `L22297`, `L22298` and `L22299..L22300`, and their receivers
+  are not read.
+- Catapult and Ballista are rows of the Units table (`AI-721`), and their weapon spell is Fire_Ball (`MAGIC-247`):
+  they shoot as units. A structure as a ranged target builds an ordinary unit shot from the shooter's slot
+  (`SAV-1197`). Records built without `R0603` come from client arms 0x8b and 0x8c (`SAV-1199`), whose sources
+  with no client ID are Unknown there.
+
+**Confidence.** High for the table contents, the two dword occurrences and the slot boundaries. Medium for "no
+structure drawable of the client reaches `R0603`": the 24 other `+0x58` call
+sites were not classified, the meaning of `R1839` comes from the registry and was not read, and a server Building
+that sends a message read by arm 0x8b is not excluded (`SAV-1199`). Picture: a unit shot copies the class Projectile
+(`SAV-1198`); no structure picture enters this path.
+
+**Unknown.** Settle with the original: in a map with an authored "Cast from structure" entry, log every record the
+client builds with its builder (`R0603`, arm 0x8b, arm 0x8c) and picture over 100 sub-ticks.
+
+**Amends.** `SAV-1129`: its Unknown "a structure as shooter" is narrowed to the client's `+0x58` path. Root:
+EN `rom.exe`; RU/EN identity in `evidence/derived/d1-counts.tsv`.
+
+### UNIT-270
+
+Listing `evidence/n2/listings/w-L02693-0.txt` (`L02693..L22301`, 116 instructions, `evidence/n2/windows.tsv`;
+pieces `-1`, `-2` and `-3` decode bytes after the routine's last return and are not read). Older claims used:
+`SAV-1153`, `SAV-1157`, `SAV-1129`, `ANIM-113` (`older-claims.tsv`).
+
+- Arm 7 from `L02711`: `mov eax, [esi + 0x94]`, `mov ecx, [edi + 0xfc]`, `cmp eax, ecx`, `jne L22302`; then
+  `mov eax, [edi + 0xd4]`, `test eax, eax`, `je L22302`; then `mov ecx, esi`, `call [ebx + 0x58]` (`L02716`).
+- Next: `mov ecx, [esi + 0x94]`, `mov eax, [edi + 0x100]`, `cmp ecx, eax`, `jne L22303`, else `call [ebx + 0x64]`
+  (`L02694`); then `+0x6c` = byte `+0x85`, `+0x70` = phase, and at `L22002` the phase plus 1 goes to `+0x94`.
+- No instruction of the arm reads the drawable's class word `+0x20` or compares a type: the shot phase is the class
+  record's `+0xfc` (ShootDelay in `SAV-1157`), the gate is its `+0xd4` (Projectile in `SAV-1198`). Where `edi` and
+  `ebx` are loaded lies before the window; `SAV-1157`'s listing `disasm-driver-arm7-L02693.txt` names the class record.
+- Composed with `SAV-1153` and `SAV-1157`: the shot is created at swing start S plus ShootDelay for a class whose
+  `+0x100` is not below its ShootDelay, and the offset to damage is charge - ShootDelay + floor((d * 256 + 128) / 200)
+  for d above 1. The same compare decides the five classes `SAV-1157` leaves unobserved; their `+0xfc`, `+0xd4` and
+  `+0x100` values are not read here.
+- A class whose `+0x100` equals its ShootDelay still builds the shot (the shot compare precedes the end compare in the
+  same call). A class whose `+0x100` is below its ShootDelay reaches `call [ebx + 0x64]` first; that body is not read,
+  so whether the shot is then never built is open.
+
+**Confidence.** High for the arm's compares and their order (listed instructions). Medium for the per-class creation
+tick: the start tick S and same-step delivery are `SAV-1153`'s and `ANIM-113`'s (Medium there), the `edi` load is
+outside the window, and the class values of `+0xfc`, `+0xd4` and `+0x100` for the five classes were not read here.
+
+**Unknown.** Settle with the original: for each of the five classes, log the swing message tick, the arm-7 phase and
+the `R0603` entry tick for one shot at d = 1 and d = 5.
+
+**Amends.** None. **Extends.** `SAV-1157` (one class-independent compare decides all classes), `SAV-1129` (the compare
+is already there; only "no class test" is new). Root: EN `rom.exe`;
+RU/EN identity in `evidence/derived/d1-counts.tsv`.

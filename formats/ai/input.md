@@ -601,3 +601,26 @@ charges-only potion acts once, a repeated charges-only stat spell adds again, an
 amended by it).
 
 Picker B's north/south arm divides dx by dy with no zero test, so coincident centres divide 0 by 0; only the east/west arm replaces a zero divisor (AI-1357).
+
+First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through, so with the whole-file scans no encoded reference reaches it; the group pass runs once per 16 counter values on `R0147` unless a computed address starts the thread (`AI-1380`, High / Medium).
+
+## Bodies, scroll orders, flee stores, near searches and the AI-pass route
+
+- No direct call from the teardown `R0208..L22200` or the decay `R0867` unlinks a dead actor; the world step
+  `R0427` unlinks an actor with `+0x54 = 0x10` at `L01926` (AI-719), so membership of a dead actor after the same
+  pass is not established (Medium). A Load click over a live session (a live server and screen bit 0) empties the list
+  in `R0826` before the file is read, and the LOAD arm refills it (AI-1361, AI-1176, AI-653).
+- The direct calls of the teardown from `L04740` to its return include no cell, slot, claim, plane or on-map-list
+  routine; callees and virtual targets are unread, so that the claim bits and later slots stay set after an early
+  release is Medium (MOVE-332, MOVE-309).
+- A Stand Ground setter that replaces pending row 8 or 9 leaves the scroll item in `actor+0x68` and the parked Spell in
+  `+0x44`; on the player's path the dispatcher helper `R0014` runs first and may clear `+0x64` and `+0x68` (AI-1360,
+  AI-351).
+- The near search aimed at a cell whose dynamic plane byte meets the mover mask (the equivalence with terrain closure
+  is Medium, AI-943) never labels it; picker A returns the least-labelled cell of the first ring 1..7 holding a label,
+  else no route is built (AI-1362).
+- The nine register-valued stores to `ord+0x50` left unresolved store 0 in the ten windows read, if callees keep `ebx`
+  and `edi` (AI-1363, AI-851). The Wimpy and Withdraw flee routines hold no store with displacement 0x50 in the zones
+  searched; their callees are unread (AI-1364).
+- Every route found that runs the group tail is the counter route `R0147`; the nine stores of the session mode
+  `+0x6bc` are listed, and which player-visible session sets each value is not read (AI-1365).

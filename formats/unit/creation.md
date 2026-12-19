@@ -292,3 +292,5 @@ The type-6 spawner calls the class derive (`vt+0x50`) before it stores the owner
 constructor stores `+0x14` = 0, so at that call the derive takes its null arm and the floor word `+0xa0` is maximum
 mana `+0x9c`. The loader's loot setup can derive again with the owner set (an equipped weapon's `vt+0x50` call), so the
 floor of a unit with an equipped weapon after load is not shown to be maximum mana (UNIT-239, High / Medium). — UNIT-239
+
+First-game Humanoid order bytes at mission start: `+0x40` 0, `+0x44` 0 and `+0x71` 1, from the order constructor, unless a start script issues Wimpy; the Humans streamer writes none of the three, and a save census of 131 Humans agrees (`AI-1381`, High / Medium).
