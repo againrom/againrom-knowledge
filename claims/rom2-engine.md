@@ -71391,3 +71391,47 @@ Windows `evidence/derived/listings/rom2-ru-stage-ladder.txt`, `*-stage-save.txt`
 
 **Unknown.** The draw of a hero whose health steps from above 0 straight to -11 or lower (no stage 1 reselect read);
 what mark 32 is.
+
+## Second-game registration anchor during a walking step (EXP-0720)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4930 | ROM2 uses ROM1's anchor formula, per-tick copy and per-paint rebuild at the instruction level (RU `L2.19972`, EN `L2.16010`); whether the ROM1 tick table applies depends on the unread TileSize values. | High / Medium | ● active | [EXP-0720](../experiments/EXP-0720-draw-cell-mid-step/EXP-0720.md) |
+
+### R2-ENGINE-4930
+
+Read in the RU `allods2.exe`. The EN one was checked at the paired addresses for the registration, the step tables,
+the driver stores and the paint call; the EN sync arm and the `+0x104` gate were not paired.
+
+- Registration RU `L2.19972` (EN `L2.16010`): enable `+0x50`, view `+0xe8`; selectors 0..4 pick view `+0x98, +0x94,
+  +0x8c, +0x90, +0x9c` (table RU `L2.19973`); the anchor is `((slot +0x20) << 7) + +0x2c - 0x80` `sar 8` minus view
+  `+0x5c`, and the same with slot `+0x24`, `+0x30` and view `+0x60` (RU `L2.19974..L2.04928`, EN `L2.19975`,
+  `L2.19976`); bounds and index as ROM1. A selector above 4 stores through an unset local.
+- Unit vtable RU `L2.03984`: slot `+0x38` RU `L2.19977` selects 2 when byte `+0x184` < 2 and bit 0x80 of `+0x1b8` is
+  clear, else 4; slots `+0x20/+0x24` (RU `L2.19978`, `L2.19979`) return the type record's `+0xf0`.
+- Step arm RU `L2.19980..L2.19981` (EN `L2.19982..`): only when word `+0x104` > 0, `+0xa8` = message `+0xd`, action
+  `+0x8c` = 1, facing `+0x8d`, remaining `+0x90/+0x94` = tables RU `L2.19983/L2.19984` (EN `L2.19985/L2.19986`)
+  << 8, the same values as ROM1.
+- Driver RU `L2.03732` (slot `+0x3c` of `L2.03984` and of one more table): share = remaining `idiv` `+0xa8`,
+  added to `+8/+0xc`; when `+0x24 >= 0` it stores `+8/+0xc` at `+0x2c/+0x30` (RU `L2.19987`, `L2.19988`; EN
+  `L2.19989`, `L2.19990`); the idle arm copies them too. A third remainder `+0x98` is also divided; its use was not
+  read.
+- Refresh RU `L2.19991` (EN `L2.03845`) memsets the five planes and walks view `+0x9d0` with `L2.19992`, slot `+0x38`
+  and slot `+0x40`. Paint RU `L2.05524` (EN `L2.03537`) calls it once (RU `L2.19993`, EN `L2.19994`); only its two
+  gates (`+0x41c` = 1, view `+0x80` set) jump past it, to the exit, and no later jump returns before it.
+- Timer RU `L2.06229` (EN `L2.03565`) sends 0x401 and then, when `+0xbc` is nonzero, 0x402 through `+0xcc` slot
+  `+0x48`. Handler RU `L2.19995` (slot `+0x48` of `L2.19996`): 0x401 runs `L2.01390`, which sweeps view `+0x9d0`
+  with slot `+0x3c`; 0x402 runs the paint.
+- One difference: the RU sync arm at `L2.19997` stores its two words at `+8/+0xc` as `word << 8 + 0x80`, a cell
+  centre, before the cache copy; ROM1 stores raw 1/256 words (`ANIM-250`).
+
+The anchor ticks of ROM1's `ANIM-250` table would hold for the same N, TileSize and a start at sub-cell 0x80 (the RU
+sync arm stores 0x80, so the start premise is met there).
+
+**Confidence.** High for the registration, the refresh, the paint order and the step tables, read in RU and
+found at the paired EN addresses. Medium for the driver copy "each tick" while the use of `+0x98` and the second
+vtable bound to the driver are unread, for the step arm's `+0x104` gate, for the timer-to-handler delivery, for the
+cell named by the sync words being the footprint corner, and for which message the arm at `L2.19997` serves.
+
+**Unknown.** The ROM2 type records' `+0xf0` (TileSize) values; the use of the third remainder `+0x98`; the second
+vtable bound to the driver.

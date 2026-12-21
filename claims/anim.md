@@ -3630,3 +3630,90 @@ not classified.
 the body's drawn class before and after.
 
 **Amends.** None. **Extends.** `HERO-191`, `HERO-190`.
+
+## Registration anchor during a walking step (EXP-0720)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-249 | Selectors 2, 3 and 4 of `R0613` anchor at column ((TileSize << 7) + `+0x28` - 0x80) sar 8 - view `+0x5c`, row likewise from `+0x2c`, `+0x60`; with `+0x28/+0x2c` the corner at sub-cell 0x80 (Medium) that is the footprint-centre cell. | High / Medium | ✔ promoted | [EXP-0720](../experiments/EXP-0720-draw-cell-mid-step/EXP-0720.md) |
+| ANIM-250 | In a cell step the CUnit driver copies the stepped position into `+0x28/+0x2c` each tick; from sub-cell 0x80 with `+0x28` the corner, a TileSize 1/3 anchor moves at offset 128 (+) or 129 (-), TileSize 2 on the last (+) or first (-) tick. | High / Medium | ✔ promoted | [EXP-0720](../experiments/EXP-0720-draw-cell-mid-step/EXP-0720.md) |
+| ANIM-251 | Each paint `R0379` clears the five planes and re-registers every drawable of view `+0x9b8` from `+0x28/+0x2c` before any cell sweep; the timer step sends 0x401 before 0x402 to `+0xcc` slot `+0x48` (delivery Medium). | High / Medium | ✔ promoted | [EXP-0720](../experiments/EXP-0720-draw-cell-mid-step/EXP-0720.md) |
+
+### ANIM-249
+
+- After the selector switch, `R0613` calls slot `+0x20`, computes `shl eax, 7`, `lea ebx, [eax + ecx - 0x80]`
+  with `ecx = +0x28`, `sar ebx, 8`, subtracts view `+0x5c` (`L22441..L22442`); the row repeats it with slot
+  `+0x24`, `+0x2c` and view `+0x60` (`L22443..L22444`). Bounds and index are those of `ANIM-REGISTER-083`.
+- CUnit and CAirUnit slots `+0x20/+0x24` are `R0586/L10957`, both the class record's `+0xd0`, TileSize
+  (`TERR-FOG-273`).
+- For a position whose cell is the footprint's top-left cell and whose sub-cell is 0x80, adding
+  `(TileSize - 1) * 128` gives the footprint centre, and `sar 8` floors it. Under that reading the anchor is the
+  corner cell for TileSize 1; for TileSize 2 the centre lies on the grid line and the anchor is corner + 1 on both
+  axes, the lower-right cell of the block; for TileSize 3 it is the middle cell, corner + 1.
+
+**Confidence.** High for the arithmetic: the listing is complete, `sar` (not a signed divide) fixes rounding toward
+minus infinity, and the `- 0x80` with `shl 7` excludes a pixel anchor and, given the corner reading, a corner anchor
+for TileSize >= 2. Medium for the corner-cell reading of `+0x28` and so for the footprint-centre consequence; it rests
+on the position path of `ANIM-250`.
+
+**Extends.** `ANIM-REGISTER-083`.
+
+### ANIM-250
+
+- Step arm 0x6b (`L02516..L22445`): `+0xa0` = N (message `+0xd`), action 1, facing `+0x85`, remaining
+  `+0x88/+0x8c` = tables `L02525/L02526` << 8. Facings 0, 2, .., 14 give (0,-1), (1,-1), (1,0), (1,1), (0,1),
+  (-1,1), (-1,0), (-1,-1), so each moving axis gets 256 or -256. The arm writes no position.
+- Driver `R0548` move arm: share = remaining `idiv` ticks left, remaining -= share, `+8/+0xc` += share
+  (`L02706..L02494`); when `+0x20 >= 0` it stores the new `+8/+0xc` at `+0x28/+0x2c` (`L22446`, `L22447`).
+  The tail decrements `+0xa0` (`L02481`). With no action (`+0xa0 = 0`) it copies `+8/+0xc` to `+0x28/+0x2c`
+  (`L22448..L22449`). The last tick takes the whole remainder, so a step ends exactly 256 away.
+- The truncated shares carry remainders to later ticks: N = 6 gives offsets 42, 84, 127, 170, 213, 256.
+- Start: the state sync's bit 0x20 carries Position as `cell << 8 | sub` per axis (`L22450..L22451`,
+  `R0165`, `R0166`), stored raw at `+8/+0xc` and copied to `+0x28/+0x2c` (`ANIM-TELEPORT-171`); 0x6b is sent
+  only when both sub-cells read 0x80 (`ANIM-MSG-005`).
+- `evidence/derived/summary.tsv` applies these rules for N 1..64, TileSize 1..3 and eight facings. TileSize 1 and 3:
+  the column or row moves on the first tick with offset >= 128 moving + and >= 129 moving -. Both ticks are equal
+  except for N in {2, 4, 8, 16, 31..34, 58..64}; N = 16 moves at tick 8 (+) and 9 (-). On a diagonal both axes share
+  one offset; for those N a (+x,-y) or (-x,+y) step spends one tick with the anchor on the side cell (x moved, y not,
+  or the reverse). TileSize 2 (IDs 26, 27, 66, 68, 72, `TERR-FOG-273`): + on tick N, - on tick 1, for every N.
+- With `ANIM-251` and `ANIM-WALKORDER-088`: a walking hero changes its place in the selector 2 cell order against a
+  standing unit at these ticks; the standing unit's anchor is its footprint-centre cell (`ANIM-249`).
+
+**Confidence.** High for the per-tick copy and the share arithmetic (complete arm listings), and for the tabulated
+anchor ticks as pure arithmetic on stated inputs. Medium for the in-game start at sub-cell 0x80 with `+0x28` the
+footprint corner (needs the previous step to have ended, and the sync decode is cited) and for the place in the cell
+order (pixel overlap is not read).
+
+**Unknown.** N per unit and speed (mover `+0xaa`, not read here); a 0x6b arriving while `+0xa0` is nonzero replaces
+the remainder; which drawables have `+0x20 < 0`: those arms add a facing-dependent offset to `+0x28`, and such
+drawables are outside the headline.
+
+**Extends.** `ANIM-PHASE-003`, `ANIM-REGISTER-083`, `MOVE-195`.
+
+### ANIM-251
+
+- `R0379` returns unless thread `+0x3dc` = 1 (`L16516..L22452`). Otherwise it calls `R1657` once
+  (`L13409`). No jump before that call passes it except the exit to `L22453`, and no later jump returns before
+  it; the cell sweeps of `ANIM-WALKORDER-088` (`L22454..L02996`) follow it in the same body, which ends at
+  `L01621`.
+- `R1657` memsets view `+0x8c, +0x90, +0x94, +0x98, +0x9c` (`+0x6c` bytes each, `L22455..L22456`), then walks
+  every entry of the map at view `+0x9b8` and calls `R0614`, slot `+0x38` (registration) and slot `+0x40`
+  (`L16517..L13407`).
+- `R0379` is called by case 1 (message 0x402) of the view handler `R0333` (`L20558`; tables `L01231`,
+  `L01230`) and by `L13751`, slot `+0x2c` of `L03067`, which first sets `+0x74` = 1. Case 0 (0x401) is the
+  driver pass `R0334` (`ANIM-113`).
+- Timer step `R0260` sends 0x401 to `+0xcc` slot `+0x48` (`L03064`) and later, when `+0xbc` is nonzero, 0x402 to
+  the same slot (`L21684`), with no position write between.
+
+On the timer path a painted frame anchors each drawable from the cache its driver wrote in the same timer step; the
+`L13751` entry paints from the cache of the last driver pass, and when `+0xbc` is zero the timer step paints
+nothing. No entry written before a paint is read by that paint.
+
+**Confidence.** High for the paint body, the rebuild and the callers (complete listings, raw call and dword scans).
+Medium for the delivery of 0x402 through `+0xcc` slot `+0x48` to `R0333` (as for 0x401 in `ANIM-113`) and for
+other timer entries.
+
+**Unknown.** The write order of two drawables that share an anchor cell (the map walk order); whether `R0390`
+consumes 0x402 first; readers of the planes outside the paint were not searched.
+
+**Extends.** `ANIM-REGISTER-083`, `ANIM-113`.
