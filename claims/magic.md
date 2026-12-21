@@ -601,7 +601,7 @@ current account.
 | MAGIC-STONEDRAW-084 | (rom.exe) The `stone_curse` arm of the unit draw has two parts: it replaces the frame index with the facing, and it replaces the shade table with a greyscale one. | High / Medium | ● active | [EXP-0182](../experiments/EXP-0182-effect-at-actor/) |
 | MAGIC-INVISOWN-085 | (rom.exe) The per-player bit that gates the invisibility sprite is an ownership test: an `invisibility` element hides the unit from every client except its owner's. | High / Medium | ● active | [EXP-0182](../experiments/EXP-0182-effect-at-actor/) |
 | MAGIC-089 | (rom.exe) Heal and Drain Life carry an eight-output particle cohort with a constant, tile-scaled vertical step. | High | ✔ promoted | [EXP-0189](../experiments/EXP-0189-spell-visual-algorithms/) |
-| MAGIC-090 | (rom.exe) Heal and Drain Life append a 3–5-particle elliptical cohort on each rebuild whose unsigned countdown is at least 8. | High | ✔ promoted | [EXP-0189](../experiments/EXP-0189-spell-visual-algorithms/) |
+| MAGIC-090 | (rom.exe) Heal and Drain Life append a 3–5-particle elliptical cohort on each rebuild whose unsigned countdown is at least 8. | High | ✔ promoted (partially retracted) | [EXP-0189](../experiments/EXP-0189-spell-visual-algorithms/) |
 | MAGIC-091 | (rom.exe) Shield Component A is a sampled midpoint circle transformed into two ordered kind-44 records per source point. | High | ✔ promoted | [EXP-0189](../experiments/EXP-0189-spell-visual-algorithms/) |
 | MAGIC-092 | (rom.exe) Shield Component B is a second, independently rasterised pair of circles appended after all Component A records. | High | ● active (amended, partially retracted) | [EXP-0189](../experiments/EXP-0189-spell-visual-algorithms/) |
 | MAGIC-093 | (rom.exe) Meteor Storm owns placement on the simulation side: 32 stages at effect ticks `0,3,...,93`, two ordered bounded-RNG calls per stage, and one stationary projectile per accepted cell. | High | ✔ promoted | [EXP-0189](../experiments/EXP-0189-spell-visual-algorithms/) |
@@ -1223,6 +1223,10 @@ on this code read is not independent corroboration.
 **Original status.** ✔ promoted
 
 **Evidence.** [EXP-0189](../experiments/EXP-0189-spell-visual-algorithms/)
+
+**Amended.** By `MAGIC-818`: the clauses "process-wide" and "seeded once from `time(0)`" are withdrawn. The state is one
+dword per thread (`MAGIC-279`), and three direct seed sites exist, two with `timeGetTime()` and one with `time(0)`. The spawn gate,
+the counts, the recurrence and the multipliers stand.
 
 ### MAGIC-091
 
@@ -7717,6 +7721,47 @@ against the caster's and the target's cells.
 
 **Extends.** `MAGIC-287`, `MAGIC-TELEPORT-371`, `MAGIC-695`.
 
+## Mark rebuild count and order, and the generator of the 20/30 particles (EXP-0723)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-818 | ROM1 rebuilds a drawable's mark list once per map tick, building each kind before its countdown drops; kinds 20 and 30 draw from the shared per-thread CRT `rand`, which three sites seed from a clock. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
+
+### MAGIC-818
+
+Windows `evidence/nav/r1-rom1/q6-rebuild-a.txt`, `q6-rebuild-c.txt`, `q6-driver-head.txt`, `r2-rom1/q6-heal.txt`,
+`q6-rand.txt`, `q6-seed.txt`, `r4-rom1/q6-seed-session.txt`, `q6-seed-ai.txt`, `q6-seed-clock.txt`; census
+`r2-rom1/q6-srand.txt`.
+
+- Count. The unit driver `R0548` calls the rebuild slot `+0x50` (`R0610`) once, at `L02575`. The sweep calls the
+  driver once per 0x401 (`ANIM-113`), so each drawable gets one rebuild per map tick.
+- Order inside a rebuild. The walk goes from element 0 up. For each kind and countdown pair it builds the records with
+  the current countdown, then lowers the low word by 1 (`L05702`..`L22530`). At 0 the pair is removed and the index
+  stays (`L22531`..`L22532`); else the index rises. After the walk `L18240` processes the new list and it replaces
+  the one at `+0x114`.
+- Admission. A pair from message 0x88 enters in the client dispatcher, which runs before the 0x401 of the same step, so
+  its first rebuild is in that step. The record driver runs after the unit sweep, so a pair it admits is first rebuilt
+  on the next tick.
+- Draws. The kind-20 builder `R1103` calls `rand` once for the count, `rand()%3 + 3` (`L22533`), then once per particle for
+  the angle, `rand()%360` (`L22534`), only while the countdown is 8 or more (`L22535`). Kind 30 uses
+  `R1104`, not read here; its draws are `MAGIC-090` and `MAGIC-279`.
+- Generator. `R0179`: `state = state*214013 + 2531011`; it returns bits 16..30. The state is at `+0x14` of
+  the block `R0228` returns, one per thread, started at 1 (`MAGIC-279`, High; `R0228` is not read here).
+- Seeds. `R0291` has three direct callers: `L12227` and `L12228` pass `timeGetTime()`; `L00376` passes the
+  result of `L00980(0)`, read as `time(0)` (`SESS-090`). No seed belongs to the effect.
+
+**Confidence.** High for the rebuild order, the kind-20 draws, the recurrence and the three seed sites; the thread scope
+and the kind-30 draws stand at the grade of `MAGIC-279` and `MAGIC-090`. Medium for the first
+rebuild of an admitted pair, which composes `ANIM-113`'s step order, and for "once" per tick: slot `+0x50` call sites
+outside the driver were not censused.
+
+**Unknown.** The state at a given cast: every other `rand` consumer on the thread advances it (`MAGIC-279`). Run: log
+the thread block's `+0x14` at `L22533` and at every seed site from session start.
+
+**Amends.** `MAGIC-090`: its "process-wide" and "seeded once from `time(0)`" fall; the rest stands.
+
+**Extends.** `MAGIC-MARK-060`, `MAGIC-279`.
+
 ## Spellbook popup fold: class tests and the mage-class gate (EXP-0716)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7745,3 +7790,63 @@ drawable's class number.
 **Unknown.** Whether an actor of `+0x20` 0x17 or 0x18 other than a mage can carry a spell mask.
 
 **Amends.** None. **Extends.** `TEXT-097`, `TEXT-081`.
+
+## Area layer landings and Protection on a monster (rom1-ai-4)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-808 | ROM1 tests no layer count on a landing: `R1075` overwrites the one slot of the spell, so a seventh layer cannot exist; in the per-cell paint `R1079` the conflict rule `R0636` runs after the store, and not for Wall of Earth. | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| MAGIC-809 | Protection from Fire on a ROM1 creature of the plain Unit class was not found to change its resistance to Fire Arrow, before a save or after a load (Medium); a Humanoid or Human unit folds it in at its next derive. | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+
+### MAGIC-808
+
+Windows `evidence/nav/r1-rom1/q2-R1079.txt`, `q2-R1075.txt`, `q2-R0636.txt`, `evidence/nav/r2-rom1/q2-R1084.txt`,
+`q2-R1074.txt`.
+
+- Slot. `R1074` maps the effect's spell byte to 0..5 and returns 0 for any other id after a log line. `R1075`
+  stores the effect pointer at record `+0x14` + 4 x index (`L05445`, `L22536`). It does not read the slot first.
+- Count. Only after the store does it zero record byte `+0x02` and count the nonzero slots of six
+  (`L07028..L22537`). Nothing compares the count, and the routine returns 1 on both store paths.
+- So a second landing of the same spell replaces the pointer and the count stays. The store alone would let six
+  different spells fill all six slots; through the paint the conflict rule then removes opposed layers
+  (`MAGIC-MAPLAYER-040`, `MAGIC-488`).
+- Order. The per-cell paint `R1079` calls the store through `R1084` (`L22538`) and then `R0636`
+  (`L20219`). Wall of Earth (0x13) takes its own arm: it stores only when `R0035` finds no occupant, and does not
+  call the rule. The rule's other rel32 caller, `L18677` in the blast arm `R0630`, runs it with no layer store before
+  it (`MAGIC-573`).
+- Refusal. The paint returns before both when `R1073` finds a structure and the plane byte has bit 0x04 set
+  (`L05634..L18673`).
+
+**Confidence.** High for the missing test, the replacement and the order, read as instructions. Medium for the fate of
+the replaced effect object, which stays registered with its area; its teardown was not read here.
+
+**Unknown.** Run: cast Poison Cloud twice on one cell and log the slot pointer and record byte `+0x02` at each landing
+and at the first cloud's end.
+
+**Extends.** `MAGIC-MAPLAYER-040`, `MAGIC-488`, `MAGIC-573`.
+
+### MAGIC-809
+
+Census `evidence/nav/r3-rom1/q7-folds.txt`; window `q7-R0210.txt`; older claims `MAGIC-484`, `MAGIC-476`, `MAGIC-712`,
+`MAGIC-RESIST-006`, `SAV-1398`.
+
+- Effect. The dispatcher adds the power to modifier word `actor+0x102` and calls `vt+0x50` (`MAGIC-476`). Fire Arrow
+  reads the live word `+0xc4` (`MAGIC-RESIST-006`).
+- Fold. The only routine found that adds the modifier block to the live block, `R0840`, has two rel32 callers:
+  `L04002` in the creation setup `R0184`, and `L03969` in the Human derive `R0280`.
+- Class. `R0280` occurs as an aligned dword at `L03967` and `L03968`, slot `+0x50` of the vtables `L00002` and
+  `L00003` (Humanoid and Human, `AI-1452`). The Unit vtable's slot is `R0836`, which stores only `+0xa0`
+  (`MAGIC-476`, `UNIT-196`).
+- Load. `Unit::Serialize` passes `+0xbe` to `R1630` and `+0xd4` to `R1570` (`L08880..L08885`): both blocks are
+  carried as stored. `R0184` has one caller, `R0185`, which runs it only for a nonempty class name (`UNIT-168`).
+
+**Confidence.** High for the fold's two rel32 callers and the two vtable slots that hold `R0280`. Medium for the
+unchanged resistance before a save, the grade of `MAGIC-484` and `MAGIC-712`, whose untraced bases stay open. Medium
+after a load: the zero
+constructor's use by LOAD and the absence of a later fold are composed from cited claims (`SAV-1398` leaves the first
+tick open).
+
+**Unknown.** Run: cast Protection from Fire on a wolf, save, load; read `+0xc4` and `+0x102` before the save, after the
+load and after one sub-tick, and compare one Fire Arrow with an unprotected twin.
+
+**Extends.** `MAGIC-484`, `MAGIC-712`.

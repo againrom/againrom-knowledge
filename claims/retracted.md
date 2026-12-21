@@ -1723,3 +1723,9 @@ on evidence already committed.
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
 | `R2-ENGINE-680` (the clause "the mount name for +0x1a4" only; the draw, the action-6 names, the `heroes` and `heroes_l` arms and the table stand) | Verbatim: "Directory `heroes` for a mage, the mount name for +0x1a4, else `heroes_l`" | Medium | [EXP-2330](../experiments/EXP-2330-rom2-hero-bodies/EXP-2330.md), R2-ENGINE-4911 | +0x1a4 is equipment slot 7; when it is occupied the directory is the element of the `units/material.reg` Path array (start-up RU `R2.0057`, EN `R2.0058`) that the top four bits of its item word select: `heroes` or `heroes_l`. | **REFUTED** |
+
+## EXP-0723: the generator seed of the Heal and Drain Life particles
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `MAGIC-090` (the generator's scope and seed clauses only; the spawn gate, the counts, the recurrence and the multipliers stand) | Verbatim: "The process-wide RNG" and "seeded once from `time(0)`" | High | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md), MAGIC-818, MAGIC-279 | The state is the thread block's dword `+0x14`, one per thread (`MAGIC-279`). The seed routine `R0291` has three direct callers: `L12227` and `L12228` pass `timeGetTime()`, `L00376` passes `time(0)`. | **REFUTED** — partially retracted |

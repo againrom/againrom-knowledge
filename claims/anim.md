@@ -3687,6 +3687,121 @@ pixels; capture the frame and count the lines.
 
 **Extends.** `TEXT-179`, `MISSION-MSGLINE-057`.
 
+## Hero speaker backdrop, message-line tick, Teleport pair order and the bolt's first and last tick (EXP-0723)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-279 | A speaker ROM1 synthesises for `npc25` gets drawable flags 0x49, so the figure painter draws the male hero backdrop `[L04550]` behind it; mission 70 events 1, 2 and 5 name `npc25`. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
+| ANIM-280 | ROM1 message lines expire on message 0x401, sent once per sub-tick of 1000/R ms (62 ms at the default speed) in `R0454`, once per queue pass in the network client, and not by the phase-3 loop `R0455`, taken only with a server object. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
+| ANIM-281 | ROM1 reads the Teleport pair in store order, bucket `(id >> 4) mod 17` with the newest entry first: the destination object before the source, except when the source id ends in 0xF and the next id falls in a higher bucket. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
+| ANIM-282 | A ROM1 bolt gets its first driver call in the map tick of its release and is first drawn by the next 0x402 (Medium); with 13 segments, calls 1 to 13 build its path and call 14, 13 ticks after the release, removes it. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
+
+### ANIM-279
+
+Windows `evidence/nav/r2-rom1/q2-synth.txt`, `q2-compose.txt`; tables `evidence/data/tags-ru.tsv`, `tags-en.tsv`.
+
+- Record. `npc25` in `npc.reg` carries `Flags` `Hero,Face,!Female,!Mage` and `Face` 1 in both installs
+  (`evidence/data/npc25.csv`, from `tools/npcfields`).
+- Flags. The synthesiser starts `+0x18c` at 0x48 (`DLG-SYNTH-042`) and ORs 1 for `Hero` (`L22513`), 0x10 for `Human`,
+  4 for `Female` and 2 for `Mage`. `!Female` and `!Mage` have no arm. The result is 0x49.
+- Painter. `L22514`..`L04555` draws a backdrop when bit 0 is set and bit 1 clear: `[L04552]` with bit 2 set, else
+  `[L04550]`. For 0x49 it draws `[L04550]` through slot `+0x18`; `HERO-FIGURE-144` names the file `backm.256`.
+- The painter tests no flag for a synthesised drawable, so a live Brian and a synthesised one take the same arm.
+- Mission 70. `text/battle/m70/event01.txt`, `event02.txt` and `event05.txt` hold a part of `npc25` in both installs.
+
+**Confidence.** High for the flags and the painter's branch. Medium that the synthesiser runs in the mission-70 opening
+without Brian: a live male fighter hero with face 1 would answer first (`DLG-SPEAKER-023`), and no run was made.
+
+**Unknown.** Run: start mission 70 from a save whose party lacks Brian, open event 1, break on `R0743` and capture
+the speaker window.
+
+**Extends.** `DLG-SYNTH-042`, `DLG-SPEAKER-022`, `HERO-FIGURE-144`.
+
+### ANIM-280
+
+Windows `evidence/nav/r1-rom1/q5-loop-a.txt`..`q5-loop-d.txt`, `q5-keys.txt`, `q5-rate.txt`, `r2-rom1/q5-idle.txt`,
+`q5-mapkeys.txt`; tables `r7-rom1/q5-key-arms.txt` (`L00672`), `q5-key-bytes.txt` (`L00671`); census
+`r1-rom1/q5-keys-callers.txt`.
+
+- The expiry `R1281` has one direct caller, the map view's 0x401 arm (`L06534`). It adds elapsed `timeGetTime`
+  milliseconds (`MISSION-MSGLINE-057`), so the 0x401 rate sets the granularity, not the lifetime.
+- Loop choice (`R0560`). `+0x6bc` = 3 with a server object: `R0455`. Else, with `+0x3dc` bit 0 set: `+0x6b8` zero
+  gives `R0640`; nonzero gives `R0260` when `+0x40c` is set, else `R0454`. With `+0x6b8` nonzero, `+0x6bc` = 2
+  and `+0x3dc & 0x4008` nonzero no loop runs (`L03332`..`L03334`).
+- `R0454` sends 0x401 once per sub-tick, when `(phase + 1) * [+0x3f0] + [+0x3ec]` has passed, and catches up in a
+  loop. `+0x3f0` = 1000/R: 125, 100, 83, 71, 62, 50, 41, 35, 31 ms for speed index 0..8. Index 4, 62 ms, is the default
+  (`SESS-CLOCK-005`).
+- `R0260` (`+0x40c` set) sends one per idle call with no clock.
+- `R0640` (network client) sends one per pass of the receive queue (`L20506`..`L22515`) and none while the queue
+  is empty. The peer's packets pace it.
+- `R0455` (phase 3 with a server object) runs the simulation step and sends no 0x401 and no client dispatch.
+- Forwarded keys. The frame's key handler `R0231` forwards these keys to the root control `[+0xcc]` as message 0x100
+  with no phase test: A..Z (`L06273`..`L06274`), and through the byte table `L00671` Backspace, Tab, Enter, Space,
+  Page Up and Down, End, Home, the arrows, Insert, Delete, 0..9, F5..F8, F12 and 0xC0 (`L03620`). Numpad digits are
+  forwarded as 0..9 (`L22516`).
+- Speed keys. Numpad plus and minus change the speed index only when `+0x6bc` is 2 and `+0x3dc` is 1. With the Ctrl latch
+  `[L00627]` set they set or clear `+0x40c` with no such test (`L06262`..`L22247`, `L06263`..`L22517`;
+  `AI-KEY-125`).
+- The map view's handler `R0819` tests `+0x3dc` = 1, not the phase. Which keys arrive there in phase 3 is not shown.
+
+**Confidence.** High for the loops, the interval and the frame handler's tests. Medium for the keys in phase 3 and in a
+networked session: which controls the root holds there was not read, so arrival at `R0819` is not shown.
+
+**Unknown.** Run: host a network game and join it from a second copy; on each, break on `R1281` and `R0819`, post
+a chat line and press a letter and an arrow key; read `+0x6bc`, `+0x6b8` and the time between the hits.
+
+**Extends.** `MISSION-MSGLINE-057`, `SESS-CLOCK-005`, `ANIM-113`, `AI-KEY-125`.
+
+### ANIM-281
+
+Windows `evidence/nav/r1-rom1/q7-producer.txt`, `q7-geomloop.txt`, `r2-rom1/q7-nextiter.txt`, `r3-rom1/q7-drawloop.txt`,
+`q7-ctor.txt`.
+
+- Ids. The producer `R0620` gives the first (source) object the id at client view `+0xa0c` and advances it
+  (`L22518`..`L13465`); the second (destination) takes the next id.
+- Store. Both go to the head of bucket `(id >> 4) mod count` of the store at `+0x9d4` (`L22519`..`L22520`, and
+  `L22521`..`L22522` for the second). The constructor sets the count to 17 (`L22523`).
+- Readers. The geometry pass (`L22524`..`L22525`, then `R0614`) and the draw loop (`L22526`..`L22527`, slot
+  `+0x28`) walk the buckets upward and each chain from its head.
+- Order. Same bucket: destination, then source. Source id with low nibble 0xF: the destination falls in the next bucket
+  and the source is read first, unless the source bucket is 16; then the destination is in bucket 0 and is read first.
+- Points. Both objects get their first driver call in the 0x401 that creates them (`SAV-1255`), whose tail copies
+  `+0x08`/`+0x0c` to `+0x28`/`+0x2c`. A frame drawn after that step reads each object's own point.
+
+**Confidence.** High for the ids, the insertion and the two walks. Medium for the first displayed frame, which composes
+`ANIM-113` and `SAV-1255`; no frame of the original was captured.
+
+**Unknown.** Run: cast Teleport, break on `L02994` and log the record id and `+0x28`/`+0x2c` per hit in the first
+frame, for a source id ending in 0xF and for another.
+
+**Extends.** `MAGIC-TELEPORT-358`, `ANIM-TELEPORT-167`, `SAV-1255`.
+
+### ANIM-282
+
+Windows `evidence/nav/r1-rom1/q8-castarm.txt`, `q8-driver-head.txt`, `q8-driver-tail.txt`, `q8-emit.txt`,
+`q7-producer.txt`, `r2-rom1/q8-sweep.txt`, `q8-remove.txt`.
+
+- Release. The unit driver `R0548` calls slot `+0x5c` when action phase `+0x94` equals class word `+0xfc`
+  (`L05370`..`L02723`). The producer inserts the record with segment count `+0xa0` = 13 for the bolt pictures
+  (`L05582`).
+- Same tick. In one 0x401 the unit sweep comes before the record sweep (`ANIM-113`). The record sweep calls slot `+0x3c`
+  of every record, the new one included (`L02474`). So the first driver call is at tick 0 after the release.
+- Per call. `R0558` returns 0 when `+0xa0` is 0 (`L02817`..`L02818`); else, at action 1, it calls the
+  emitter slot `+0x50` (`L05519`, `MAGIC-BOLTGATE-069`), decrements `+0xa0` (`L05583`) and returns 1. The path is rebuilt on calls 1..13; drawing is in
+  message 0x402.
+- Removal. A 0 return puts the id on a local list (`L22528`..`L22529`); the same 0x401 deletes the record through
+  slot `+4` after the sweep (`L13423`). That is call 14, at tick 13.
+- Frames. The draw loop runs in message 0x402. The figure shows from the first 0x402 after tick 0 to the last one before
+  tick 13. When the pacer catches up, several ticks can pass between two frames.
+
+**Confidence.** High for the tick of the first call, the 13 emitting calls and the removal call. Medium for the frame
+bounds, which use the 0x401 and 0x402 order of the pacer loops and no captured frame.
+
+**Unknown.** Run: cast Lightning, break on `L02723`, `L05519`, `L02994` and `L13423` for the record, and log the
+sub-tick counter per hit.
+
+**Extends.** `ANIM-113`, `ANIM-150`, `MAGIC-BOLTGATE-069`, `MAGIC-BOLTSTILL-072`.
+
 ## Registration anchor during a walking step (EXP-0720)
 
 | ID | Claim | Confidence | Status | Evidence |

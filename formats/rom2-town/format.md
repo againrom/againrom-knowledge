@@ -1647,3 +1647,51 @@ High / Medium); qsort writes neither stale comparator slot by the named stack st
 (R2-ENGINE-4734, High / Unknown); the slot-5 restoration list is the kill walker's list, whose removal at state 0x10 is
 R2-ENGINE-772's and 830's, other paths unread (R2-ENGINE-4735, High / Medium; amends R2-ENGINE-3749); and 7 unit-range
 stores cover effect-mask byte 0x146 (R2-ENGINE-4736, High / Medium).
+
+## Town talk, shop doll, inn seats, clocks and mode words (additions)
+
+Addresses are EN `allods2.exe`; the installed rows and files are equal in EN and RU.
+
+**Speakers.** A town number becomes a unit through four lookups in order: key 10000 + 10 x number in Humans, the same key in
+Units, the raw number in Humans, the raw number in Units. The highest-numbered named row wins (R2-ENGINE-5017, High /
+Medium).
+
+| Number | Row | Portrait | Claim |
+|---|---|---|---|
+| 22 | Humans `Fighter_Hero`, key 10220 | `equipment\mfighter\49.256` | R2-ENGINE-5014, Medium |
+| 23 | Humans `Mage_Hero`, key 10230; not `ManMage_Unarmed`, whose serverID is 23 | `equipment\fmage\20.256` (class Medium) | R2-ENGINE-5010, High / Medium |
+| 675, 677, 680, 681 | Units `Druid`, `MercenaryOrc`, `Druid_Mercenary`, `Druid_Preacher` | type picture with face 7, 1, 4, 7 (Medium) | R2-ENGINE-5017 |
+| 90..94, 97, 99 | none; the fallback actor | `equipment\fmage\10..14`, `17`, `19` (Medium that no live unit has the number) | R2-ENGINE-5018, High / Medium |
+
+The talk page holds a portrait, one text field and one button. It has no name caption (R2-ENGINE-5018).
+
+**Rooms on a hosted map.** A shop ORs 2 and an inn ORs 4 into application +0x404. Bit 0 stays set, and the session tick keeps
+running (R2-ENGINE-5011, High / Medium; that mode 1 is the hosted game is Medium).
+
+**Shop doll.** The whole hero panel accepts a drop. An item of the hero is equipped, used or returned to the bag, and a shelf
+item goes back to its shelf. A double click on a worn item takes it off to the bag; on a hero-row item it equips or uses one; on a shelf item
+it moves one to the deal table; on a deal item it moves one back (R2-ENGINE-5012, High / Medium; EN).
+
+**Book mask.** After a book is learned the server sends field 0x100000, and the client stores it in the sheet unit's +0x1c
+(R2-ENGINE-5013, High / Medium).
+
+**Kaarg inn sound.** Entry requests the absent `Kin1` and loops `Kvox5`; a1 requests `Kman3`. The Pause key opens no pause box on
+the inn page. The seat clock is first stored on the page's first paint after the program starts (R2-ENGINE-5015, High / Medium /
+Unknown).
+
+**Mode word +0x5d8.** Every campaign town entry finds 2: New Game and LOAD (names Medium) store it, and travel, mission leave, room return
+and the game menu do not store it (R2-ENGINE-5016, High / Medium).
+
+**Word +0x404 at the gates.** The square of town 2 or 3 stores nothing there. The gate posts 0x442 and then 0x42d, and the global
+map ORs 0x10 until it closes. The click arm and the 0x42d arm hold no refusal box. The drawn map after the gate is Unknown (R2-ENGINE-5022, High / Medium /
+Unknown).
+
+**Town 1 square.** The idle dispatcher requests a paint on every pass, and a paint admits at most one step after more than
+67 ms. A step draws R(100) twice, and once more while the pointer is over the shop. The hover bits 0x200, 0x400, 0x800 and 0x1000 change nothing visible (R2-ENGINE-5021, High /
+Medium / Unknown).
+
+**Goods.** The largest value of an enchant follows two logarithm formulas of its price budget. The stored value is a roll
+from 1 to that maximum, raised to the effect row's minimum for most effects. Two items with effects, kinds 3 and 4 aside, merge only when their effect lists are equal in the same order
+(R2-ENGINE-5020, High / Medium). In a
+death drop whose list holds no item of type 1, 2 or 7 the sort compares a stale stack value, so the order of the list and the
+dropped item are Unknown (R2-ENGINE-5019, High / Unknown).

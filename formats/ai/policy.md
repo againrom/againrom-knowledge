@@ -454,3 +454,36 @@ First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` wri
   as words, from nonzero bytes only (UNIT-323).
 - The use and fountain arms take the first Building in list order within two cells, by max(abs dx, abs dy), of the
   actor's cell, shifted by (-1, -1) for the use arm (UNIT-322).
+
+## Divergence set rom1-ai-4 findings (first game)
+
+- Ten call sites found add an actor to the world list, always at the tail: load, join, party record, map spawner,
+  `.ini` groups, returns to the map, summons and side fill. No other add was found (Medium) (AI-1470).
+- Group arms 1, 2, 3 and 5 reissue a pursuit through a branch that stores order fields only. The static route, its end
+  cell and the remembered victim stay, and the next pass outside the stop distance goes on with that route; computer
+  mages are Medium. Two other branches choose a target themselves and may release the claimed cell (AI-1471).
+- Map load lists players in type-5 record order with the record ordinal as id, except that record 1 can reuse a sole
+  existing player. The script group map is read only at four sites of the script binder (Medium) (AI-1472).
+- The group Move arm does not test for an unwritten member cell: it is 0, cell (0,0), and the walk is reissued to it.
+  Whether play reaches this is Unknown (AI-1473).
+- Cell traps fire from the footprint occupy for ground domains, on crossings, placement, relocation and teleporter
+  arrival; how often is Unknown (MOVE-404).
+- A walk keys its stored route by goal cell and a pursuit by victim, both compared only at cell centres outside the
+  stop distance. A crossing frees only the near list (MOVE-405).
+- A step claims the next footprint before the turn starts and without testing a rival. A reset at a cell centre clears
+  the claim outside the current footprint and the turn (MOVE-406).
+- The constructors store 0 at the General resistance byte (UNIT-331). Attack types 6 to 9 would read past the six
+  resistance bytes; no shipped weapon has one (UNIT-332).
+- A hero built without its Humans row is shown as a fighter figure of the chosen sex, drawn from worn items; no store
+  to actor `+0x0c` was found (Medium) (UNIT-333).
+- A cell has one area layer slot per spell, so a repeated landing replaces its own slot; in the per-cell paint the
+  conflict rule runs after the store (MAGIC-808).
+- Protection from Fire on a plain creature leaves its Fire Arrow resistance unchanged, before a save and after a load
+  (Medium) (MAGIC-809).
+
+## Structures at HP 0 (first game)
+
+- No destruction at HP 0 was found on the paths read. The phase-12 walker itself tests no HP; it calls slot `+0x14` of
+  every structure, whose bodies were not read for this. The container's one delete path is its teardown drain
+  `L22541`, and only the Building destructor releases the footprint. No detach of an order's target was found; a
+  delete through a computed slot is outside the census (UNIT-341).

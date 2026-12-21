@@ -15290,6 +15290,175 @@ slots `evidence/nav/r4-rom1/q8-dw-vt*.txt`.
 
 **Extends.** `AI-378`.
 
+## Actor list adds, reissued pursuits, player order and an unwritten Move cell (rom1-ai-4)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1470 | ROM1 adds actors to the world list `[L00240]` at ten call sites found in nine routines, all at the tail (`R0292`): LOAD, join, party record, spawner, `.ini` groups, returns to the map, summon, side fill; no other add: Medium. | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| AI-1471 | ROM1 group arms 1, 2, 3 and 5 reissue a pursuit through `R0009`, whose pursuit branch stores order fields only: the static list, `mover+0x76` and `mover+0x7c` stay and the next out-of-stop pass uses them (computer mages: Medium). | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| AI-1472 | ROM1 map load appends one Player per type-5 record in array order, its ordinal as id, except that record 1 can reuse a sole existing Player; the group map is read only by `R0421` (Medium), at four sites of the script binder `R0067`. | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| AI-1473 | ROM1 group Move arm `R0154` never tests whether member cell `ord+0x0a` was written: unwritten it is the constructor zero, taken as cell (0,0), and the walk is reissued to it; whether play reaches this is Unknown. | High / Medium / Unknown | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+
+### AI-1470
+
+Censuses `evidence/nav/r1-rom1/q1-add-tail.txt` (rel32 callers of `R0032` and `R0411`) and `q1-ctors.txt` (rel32
+callers of the actor constructors); scan `evidence/nav/scan.txt` (40 operands `L00240`); windows `q1-R0032.txt`, `evidence/nav/r2-rom1/q1-R0292.txt`, `q1-R0412.txt` and the
+`q1-*-add*`, `q1-R0122.txt` and `q1-R0123.txt` windows; `evidence/nav/r5-rom1/q1-ctx-*.txt`.
+
+- Add. `R0032` forwards its argument to `R0292` on `manager+4`. `R0411` first calls the lookup `L08762` on
+  that list, does the same and then stores the low word of `R0936`'s result in `actor+4`. `R0292` calls
+  `R0412`, which links the new node after the old tail, or as head of an empty list, and stores it as the tail (`L22491..L19962`).
+- Sites that load `ecx` from `[L00240]`:
+
+  | site | routine | adder |
+  |---|---|---|
+  | `L01793` | world LOAD rebuild `R0414` (`AI-363`) | `R0032` |
+  | `L14155` | join walk `R0065`, carried member | `R0032` |
+  | `L17004` | join walk `R0065`, `Humans` entry (`AI-453`) | `R0411` |
+  | `L17005` | party record `R0066` | `R0411` |
+  | `L01792` | map spawner `R0151` | `R0411` |
+  | `L17006` | `.ini` group loader `R0062` | `R0411` |
+  | `L13493`, `L13494` | return to the map `R0122`, `R0123`, after `R1145` succeeds | `R0032` |
+  | `L16998` | cast body `R0003`, a unit it constructed at `L03125` | `R0411` |
+  | `L17007` | side fill `R0432` | `R0411` |
+
+- The read sites with another `ecx` append to a Player's own list at `Player+0x20` (for example `L07337`, `L07338`,
+  `L22492`, `L07344`) or to the dead list (`L01927`).
+- `R0823` (hero creation), `R1555` and `R1142` construct actors and hold no world-list add.
+
+**Confidence.** High for the ten sites, their list and the tail link, read as instructions. Medium that no other add
+exists. The census covers callers of `R0032` and `R0411` only; direct callers of `R0292` and `R0412` and
+inline links through `R0302` were not traced. Of the census sites, those from `L22493` up were not traced to a
+list, and `L07377`, `L22494` and `L01794` have no window here (each loads `ecx` from `+0x20` of another object).
+The manager is also held at another address (`AI-362`), and a computed call is outside the census. Medium for the
+routine names taken from older claims.
+
+**Unknown.** The chronology of these routines in one session. Run: break on `R0412` with `ecx` = `[L00240]+4` from
+New Game to the first sub-tick of mission 10 and log the caller and `actor+4` per hit.
+
+**Extends.** `AI-362`, `AI-363`, `MOVE-141`.
+
+### AI-1471
+
+Windows `evidence/nav/r1-rom1/q6-R0009.txt`, `q6-R0209.txt`, `q6-R0007.txt`, `evidence/nav/r2-rom1/q6-R0023.txt`,
+`q6-R0043.txt`, `evidence/nav/r3-rom1/q6-R0110.txt`, `q6-R0177.txt`, `q6-R0153.txt`,
+`evidence/nav/r3-rom1/q6-R0022.txt`; census `evidence/nav/r2-rom1/q6-disp.txt`; arm sites `evidence/nav/r5-rom1/q6-ctx-*.txt`.
+
+- Reissue. With `ord+0x20` set, arm 3 calls `R0009(member, ord+0x20)` at `L00842` with no reset before it. Arms
+  1, 2 and 5 do the same at `L00336`, `L01990` and `L01708` (`AI-910`).
+- The pursuit branch of `R0009` stores `ord+0x08` = 5, `ord+0x0c` = the target and `ord+0x14` = the reach
+  (`L00018..L00159`). `R0009` has no store through `actor+0x154` of its own. The drawn-spell path `R0209`
+  stores only order fields too.
+- Two branches call `R0022` instead: `L01737` (mage bit set, `actor+0x12c` below 2, `Player+0x28` zero) and
+  `L18291` (no target). It chooses a target itself, and at a cell centre it may release the claim and zero
+  `mover+0x80` (`L01756..L22495`, `AI-888`). Its own instructions store nothing to the static list, `mover+0x76`
+  or `mover+0x7c`.
+- The passes before it, `R0110`, `R0177` and `R0153`, do not load `actor+0x154` in their own instructions.
+- What the pursuit pass then does. `R0043` compares the victim with `mover+0x7c` (`L13286`). Equal, it skips the
+  block that frees the static list and sets `+0x09` and `+0x8a`. It rebuilds the route only when `+0x09` exceeds N/3 + 1
+  (`L01895`), with N the static count: a full search when `mover+0x8a` is above 5, else one node at the old end
+  (`AI-415`).
+- What would drop the route. The reset `R0007` stores `mover+0x7c` = 0 (`L21446`), so the next centred
+  out-of-stop pass frees the list and searches fully (`AI-414`). When it also releases a claim, `R0045` zeroes
+  `mover+0x76`. The four arm sites do not call it on the way to `R0009`.
+
+**Confidence.** High for the four arm sites, the stores of `R0009` and `R0209`, the reset and the compare in
+`R0043`. Medium for a computer mage, whose `R0393` is not read, for the callees of the passes
+before the reissue and for the callees of `R0022`.
+
+**Unknown.** Run: during a chase of an unchanged victim log `mover+0x76`, `mover+0x7c`, `mover+0x09` and the static count
+`actor+0x168` before and after each group pass, for 200 sub-ticks.
+
+**Extends.** `AI-414`, `AI-415`, `AI-910`.
+
+### AI-1472
+
+Window `evidence/nav/r1-rom1/q8-R0423.txt`; census `q8-map.txt` (rel32 callers of `R0420`, `R0421`, `L01804`,
+`L00177`, `R0425`); `evidence/nav/r5-rom1/q8-ctx-*.txt`.
+
+- Order. `R0423` counts 1..n over the type-5 array and skips a null entry (`L22496..L22497`). It builds a Player
+  and hands it to `R0424` on `[L00380]` (`L01832`, `L08105`), a tail append by `AI-366`.
+- Id. `Player+0x08` takes `CPlayer+0x04` (`L01833..L02128`), which the map reader sets to the 1-based ordinal
+  (`ALM-PLAYER-069`). No sort and no compare of record fields occurs in the loop.
+- Exception. With `[L00285]+0x0c` zero and exactly one Player in the list, record 1 reuses that Player
+  (`L07361..L13990`). This path stores `+0x44` and `+0x28` and leaves `+0x08` as it was.
+- Group map. `R0420` has two sites in the binder's reach: the fill `L01812` and the lookup `L01819` inside
+  `R0421`. `R0421` is called at `L01837`, `L01838`, `L01839` and `L01840`, all in `R0067`. The third
+  site, `L22498`, lies in the helper `L22499`, called from `L22500`; neither was read.
+- Player map. `L01804` is filled at `L01805` and read at `L22501` in `L00177`, called at `L22502`,
+  `L22503`, `L22504` and `L22505`, all in the binder.
+- The owner lookup `R0425` (`L01835` buildings, `L01836` spawner) uses neither map: it compares `Player+0x08`
+  (`AI-366`).
+
+**Confidence.** High for the loop, the stores and the call sites. Medium for the tail append and the ordinal, which are
+cited claims, for "only" (rel32 calls; the map is a stack local of the binder), and for the id of the reused Player.
+
+**Unknown.** Which script kinds the sites `L01839` and `L01840` serve.
+
+**Extends.** `AI-366`, `ALM-PLAYER-069`.
+
+### AI-1473
+
+Windows `evidence/nav/r1-rom1/q10-R0154.txt`, `q10-R0286.txt`, `q10-R0108.txt`, `evidence/nav/r2-rom1/q10-L22506.txt`,
+`q10-R0053.txt`, `q10-L22507.txt`, `evidence/nav/r3-rom1/q10-R0301.txt`.
+
+- Initial value. The order constructor `R0286` zeroes 0x25 dwords, so `ord+0x0a` and `ord+0x50` start at 0.
+- Arm. Per member it compares the cell word with `ord+0x0a` (`L00452`). When they differ and the member has not
+  reached its route end (`mover+0x90`, `+0x76`), and `ord+0x50` is 0, it stores `ord+0x08` = 1 and writes `ord+0x0a`
+  back unchanged (`L16315..L14832`). No compare with 0 or another marker precedes the store.
+- Walk. `R0178` passes the cell to the static search `R0053`. An unlabelled goal goes to picker A
+  (`L01913`). The picker's result 0 means "none": the static list is freed (`L01952..L01944`) and `R0178`
+  sets `mover+0x98`. Any other result is the substitute cell the route is built to (`L22508..L01941`).
+- Setter. `R0108` sends each listed member through `R0301`, which clamps both bytes to the bounds at world
+  `+0x58ee0..+0x58ee3` and stores `ord+0x0a` (`L22509..L18798`). It then stores group order 4 (`L00433`), the only
+  immediate byte store of 4 at `+0x20` the pattern found through a register other than `esp`
+  (`evidence/nav/scan.txt`).
+- So the case needs a member that joined the group after the setter ran, or a stored state that holds it (Medium).
+
+**Confidence.** High for the arm, the constructor and the setter. Medium for the walk's end: the label of cell (0,0)
+and picker A's body were not read here (`AI-394`, `AI-709`). Medium for what the case needs, inferred from one store
+pattern. Unknown whether play reaches it.
+
+**Unknown.** Run: give a computer group a script Move, add a unit to that group afterwards, and log its `ord+0x0a`,
+`ord+0x08`, `mover+0x76` and `mover+0x98` for 100 sub-ticks.
+
+**Extends.** `AI-MOVE-023`, `AI-659`.
+
+## Candidate order of the sight builder (EXP-0723)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1490 | ROM1 sight builder `R0114` appends candidates in the order of the on-map actor list, head to tail, not in cell order; the filter keeps that order. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
+
+### AI-1490
+
+Windows `evidence/nav/r1-rom1/q9-builder.txt`, `q9-add.txt`, `q9-addtail.txt`, `r2-rom1/q9-filter.txt`,
+`q9-worldlist.txt`, `r3-rom1/q9-start-list.txt`, `q9-load-list.txt`, `q9-rebuild.txt`; census
+`r2-rom1/q9-registry-add.txt`.
+
+- Walk. After the sight fill (`L21803`) the routine takes the list at `[[manager+0xa50]+0xa4554]` (`L22510`), from
+  the head node by the next pointers (`L22511`..`L22512`).
+- Admission. An actor enters when the sight byte of its own Position cell is nonzero (`L14818`..`L00265`). One cell
+  is tested, also for a larger actor. `R0032` appends at the tail (`L14819`).
+- The list is `[L00240]`, the actor list passed to the world constructor at map start (`L00241`) and on LOAD
+  (`L13889`).
+- Filter. `R0021` unlinks refused actors in place and reorders nothing.
+- Dead actors. Candidates with word `+0x94` below 1 move, in order, to the second collection (`L00232`). When no living
+  one is left they are moved back (`AI-ACQUIRE-002`).
+- List order. On a new mission it is insertion order: the type-6 records in record order (`MOVE-TICK-014`,
+  `TRIG-MAPORD-105`), then the members the join walk places (`MOVE-114`, High). A companion an AddHero command inserted
+  between missions would precede them (`MOVE-114`, open). Later arrivals go to the tail. After LOAD it is player, group,
+  member order (`AI-363`, Medium).
+
+**Confidence.** High for the walk, the test and the append. Medium for the list order after LOAD, from `AI-363`, for
+the place of such a companion, and for the absence of a reorder in play, which was not censused.
+
+**Unknown.** Run: save a mission after units of two groups were created in mixed order, load, and log the ids
+`R0032` receives at `L14819` before the SAVE and after the LOAD.
+
+**Extends.** `AI-ACQUIRE-002`, `AI-CANDLIST-106`, `AI-363`, `MOVE-TICK-014` (without its refuted party-first clause),
+`MOVE-114`.
+
 ## Cast cursor tables and the class of the cast-click test (EXP-0716)
 
 | ID | Claim | Confidence | Status | Evidence |

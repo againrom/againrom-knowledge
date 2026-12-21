@@ -6342,7 +6342,7 @@ arm (`L2.08737`) is unread. Unknown what the server does when a map's time ends.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-502 | RU/EN Outpost calls Building Serialize. RU direct fields are identified. Slot 1 remains open. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md) |
-| R2-SESSION-503 | A ROM2 load builds an Outpost through its class record (new 0xcc, default constructor, init): empty lists, group number 0, reload 120, no +0xb4 store (Medium); it re-creates no member; regrouping after a load is Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md) |
+| R2-SESSION-503 | A ROM2 load builds an Outpost through its class record (new 0xcc, default constructor, init): empty lists, group number 0, reload 120, no +0xb4 store (Medium); it re-creates no member; regrouping after a load is Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md) |
 
 ### R2-SESSION-502
 
@@ -6401,6 +6401,9 @@ wait more than e1 + 1 container passes, and compare with the same run without th
 `evidence/generated/gen1/listings/ru-outpost-class-L2.08611.txt`, `en-outpost-class-L2.08612.txt`;
 `evidence/generated/gen1/scans/ru-classrec-L2.08609.txt`, `en-classrec-L2.08603.txt`, `ru-dword-L2.08609.txt`,
 `en-dword-L2.08603.txt`.
+
+**Amended.** R2-ENGINE-4984 reads the pass after a load: an empty group 0 is made if the owner has none, and no member is re-created or regrouped (Medium: a relink elsewhere on the load route is not excluded).
+
 ## ROM2 `.a2c` sections: reader, writer and the meaning of A, C, D, E and F (EXP-2210)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7302,6 +7305,9 @@ So after a load through the paths read, the draw sequence depends on the time of
 **Amended.** R2-ENGINE-2830 reads the srand caller EN `L2.11981` (RU `L2.11984`): a this-call routine whose srand argument is the return value of a helper `L2.12872(0)` (RU `L2.12886`), which R2-ENGINE-1246 reads as `time(0)`; the callers of the routine are not scanned.
 
 **Evidence.** [EXP-2245](../experiments/EXP-2245-rom2-town-save/EXP-2245.md) question 7; passes 16 to 20.
+
+**Amended.** R2-ENGINE-4987: LOAD builds the AI machine at `L2.06948`, which calls srand(time(0)); the stream after LOAD starts from UNIX seconds, not from the timeGetTime seed.
+
 ## ROM2 mission save with casters and the Hall document rows (EXP-2247)
 
 | ID | Claim | Confidence | Status | Evidence |

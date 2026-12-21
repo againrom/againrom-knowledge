@@ -1792,6 +1792,194 @@ Window `evidence/nav/r1-rom1/q9-win-L12688.txt`.
 
 **Amends.** `UNIT-PLACE-034`'s "as bytes" for these two stores: the reads are bytes, the stores are words.
 
+## Structure at HP 0, map unit numbers, health words, `#create` names, structure points and the double click (EXP-0723)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-341 | No ROM1 structure destruction at HP 0 was found (Medium): the phase-12 walker itself tests no HP, and the container's one delete path is its teardown drain `L22541`. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
+| UNIT-342 | No shipped ROM1 standalone or scenario map of the RU and EN installs repeats a type-6 unit number within one map; LOAD runs the script binder `R0067` again over the loaded actors. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
+| UNIT-343 | ROM1 health readouts read the client drawable's words `+0xfc` and `+0x100`; a LOAD state message overwrites the prototype fill with the actor's own `+0x94` when mask bit 0 is set. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
+| UNIT-344 | ROM1 `#create` cuts a leading Shapes and Materials word, prefixes Armors and Shields names by material, then matches case-sensitively in Armors, Weapons, Shields, MagicItems, last row first; the count is stored as 16 bits. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
+| UNIT-345 | A ROM1 client structure holds the centre of its anchor (least x, least y) footprint cell at `+0x08`/`+0x0c` and the centre of the whole footprint at `+0x58`/`+0x5c`; they agree only for an extent of 1. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
+| UNIT-346 | ROM1 pack double click uses the item under the second point only: no routine read compares it with the first press; a worn-box double click takes the piece off into the pack at the first visible slot. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
+
+### UNIT-341
+
+Windows `evidence/nav/r1-rom1/q1-dtor.txt`, `q1-detach.txt`, `r2-rom1/q1-listtick.txt`, `r3-rom1/q1-phase.txt`,
+`r5-rom1/q1-drain.txt`, `q1-element.txt`, `q1-teardown-a.txt`, `q1-teardown-b.txt`; rel32 and aligned-dword censuses
+`r1-rom1/q1-dtor-callers.txt`, `r2-rom1/q1-tick-callers.txt`, `r5-rom1/q1-drain-callers.txt`,
+`r6-rom1/q1-unlink-callers.txt`.
+
+- Per-tick pass. `R0147` tests the old sub-tick counter modulo 16 (`L04421`..`L04422`); at 12 it calls
+  `L18977` on `[server+0x14]` (`L18978`), which runs `L18971` on the structure container (`SAV-1429`).
+  `L18971` calls slot `+0x14` of every element (`L18979`). A second caller of `L18977` is `L18980` (`SAV-1409`).
+  The walker reads no HP word and unlinks nothing. The slot bodies are not read here; by `UNIT-STRUCTZERO-080` the body
+  `R0538` tests HP and raises 0 by 1 for kinds 15 and 16.
+- Removal. `L22542(element)` unlinks an element (`L22543`) and calls its slot `+4` with 1 (`L22544`). Its one
+  direct caller is the drain `L22541` (`L22545`), which empties the container. `L22543` has the one caller
+  `L22542`.
+- The drain has two direct callers: `L17266` (`L22546`) and `L09062` (`L22547`). Each then deletes the container
+  itself (`L22548`). Their direct callers are `R1540`, `L08537` and `R0826`, the session teardown
+  (`SAV-1387`).
+- Obstruction. The footprint release `R1358` has one direct caller, `L10489` in the Building destructor
+  `R1833`. So the footprint stays while the object stays.
+- Targets. The destructor and the drain are the only removal found, so no detach of an order's target at HP 0 was
+  found. The state-3 prologue tests Building `+0x54` against 0x10, not HP (`AI-1451`).
+- Saves. In 8 save files a destroyed structure is still present with HP 0 (`SAV-1163`), and its one cell keeps its block
+  rows (`SAV-1164`, Medium).
+
+**Confidence.** High for the walker, the drain, its call sites and the one direct caller of the footprint release.
+Medium for the absence of a scheduled destruction: a delete through a computed slot `+4` on a structure pointer is
+outside the direct-call census, the slot `+0x14` bodies and their callees were not read here, and the script instants
+were not enumerated for one.
+
+**Unknown.** Settle with the original: on a standalone map with a destructible Building, order an attack until its HP
+word `+0x42` is 0 or below; break on `R1833`, `R1358` and `L22543` for 64 full ticks; then order a unit across
+the former footprint. Read the hits, the footprint cell bytes and the attacker's `actor+0x50` and `ord+0x0c`.
+
+**Extends.** `UNIT-258`, `UNIT-STRUCTSTOP-066`, `UNIT-STRUCTBOUND-081`, `UNIT-STRUCTZERO-080`, `SAV-1409`,
+`SAV-1163`, `SAV-1164`.
+
+### UNIT-342
+
+Tables `evidence/data/units-ru.tsv`, `units-en.tsv` (`corpus.py units`); windows
+`evidence/nav/r3-rom1/q3-binder-lists.txt`, `q3-start-binder.txt`, `evidence/nav/r4-rom1/q3-load-call.txt`.
+
+- Population. Standalone maps in the install root: RU 6, EN 10. Scenario maps in `scenario.res`: 28 in each install.
+  The unit number is the u16 at `+0x40` of a type-6 placement record (`ALM-UNIT-048`).
+- Result. Distinct numbers equal records on every map; 0 repeats. The RU `Horror.alm` holds sections 0..3 only, so it
+  has no placement record; the EN file of that name holds 1815.
+- Binder. `R0067` fills a local map keyed by `actor+0x08` from the actor list `[L00240]` (`L22549`..`L12790`),
+  from the list at `[X+0x24]+0x0c` (`L22550`..`L12792`) and from each player's list (`UNIT-BIND-131`). A repeated
+  key keeps the last actor added.
+- Calls. The map start calls it at `L00959`, the LOAD arm at `L01841`. Both build the references from the actors
+  present at that call. No stored pointer is read for them.
+
+**Confidence.** High for the counts over the named files and for the two calls. Medium for the record offset
+(`ALM-UNIT-048`) and for the binder's third list, cited from `UNIT-BIND-131`.
+
+**Unknown.** The binding of a script reference whose actor died before the SAVE. Run: save a mission after a
+script-named unit has died, load, break on `R0067` and read the map entry for that number.
+
+**Extends.** `UNIT-BIND-131`.
+
+### UNIT-343
+
+Windows `evidence/nav/r1-rom1/q4-bars.txt`, `q4-arm.txt`, `q4-pump.txt`, `r2-rom1/q4-alloc.txt`, `q4-proto.txt`,
+`r4-rom1/q4-send-word.txt`; censuses `r2-rom1/q4-fields.txt`, `r3-rom1/q4-drawable-ctors.txt`.
+
+- Readers. The map bars `R1106` read `+0x100` at `L22551` and `+0xfc` at `L22552`. The card `R0877` reads the
+  same two words at `L22553` and `L22554`. Both loads are from the drawable (`q4-fields.txt`); the card's body past
+  `L22555` was not read here.
+- Fill order in the client state arm. A missing drawable is allocated and constructed (`L09188`..`L22556`). For it
+  alone the arm calls the prototype fill `R0590` (`L03117`): the test at `L03712` skips the call for a drawable
+  already in the client map. `R0590` stores template `+0x94` in `+0xfc` and `+0x96` in `+0x100` for class `+0x20` of
+  0x40 and above (`L22557`..`L22558`). In phase 2 with a server object and `[server+0x84]` other than 2, `+0x100` is
+  then multiplied by a constant and the result is stored in both words (`L22559`..`L12620`).
+- After that, in the same arm, message mask bit 0 stores the message word in `+0xfc` (`L22560`..`L22561`) and mask
+  0x1000 stores `+0x100` (`L22562`).
+- Sender. `R0059` writes actor word `+0x94` when mask bit 0 is set (`L22563`..`L22564`). For an actor the
+  receiver does not own, the sender may clear 0x1000 (`L09180`); then `+0x100` keeps the filled,
+  possibly rescaled, maximum.
+- LOAD. The pump `L12825`..`L12826` runs the dispatcher `R0509` until client world `+0x80` is nonzero.
+  `R0590` has one direct caller, the state arm. So after the pump a drawable is built only by a later state message
+  for an id the client map lacks.
+
+**Confidence.** High for the readers, the store order and the sender's word. Medium for "not rebuilt after the pump":
+the other callers of the base constructor `R0593` (`L22565`, `R0743`, `R0592`, `R1553`) were not read as
+LOAD paths, and no save was loaded.
+
+**Unknown.** Run: save a mission with a wounded hostile creature and a wounded own unit, load, break on `L22561` and
+`L22562`, and read `+0xfc` and `+0x100` of both drawables before the first frame.
+
+**Extends.** `SAV-1126`, `SAV-1323`, `UNIT-268`, `UNIT-145`.
+
+### UNIT-344
+
+Windows `evidence/nav/r1-rom1/q10-*.txt`, `r2-rom1/q10-*.txt`, `r3-rom1/q10-create-key.txt`; tables
+`evidence/data/names-ru.tsv`, `names-en.tsv` (equal); string helpers `r7-rom1/q10-mid.txt`, `q10-left.txt`.
+
+- Head. The line must begin with `#create ` (`L22566`..`L22567`: the search returns 0). The text from offset 8 is
+  trimmed (`L22568`..`L22569`).
+- Count. `L13235` takes the text before the first space through `atoi` (`L19726`). A value above 0 is the count and
+  is cut off; else the count is 1 and the text stays whole.
+- Quantity. No upper test. The item branch stores the low 16 bits at `item+0x42` (`L16591`), so 65536 gives 0. The
+  stack merge `R0930` adds the two words modulo 65536 (`L22570`..`L04882`); it tests no aggregate limit. The
+  `Gold` branch passes the whole dword to `R0449`.
+- Tail. `R0991` cuts a `{...}` tail before the name is parsed.
+- Words. `R0956` (Shapes) and `R0957` (Materials) search each row name in the text with `R0996`, a substring
+  search, from the last row to row 0. The first hit at offset `pos` leaves `Left(pos) + Mid(length + 1)`
+  (`L22571`..`L22572`; `R1257`, `L22573`), so a word is removed cleanly only at the start of the text: "Iron Long
+  Sword" gives "Long Sword", "Long Sword Iron" gives "Long Sword Sword Iron". With no hit the shape is 0 and the
+  material 15.
+- Prefix. For Armors (`L22574`) and Shields (`L22575`) only, `R1858` puts `Soft ` before the residue when the
+  material name contains `Leather`, else `Wooden ` when it contains `Wood`.
+- Compare. `R0666` compares the residue (for Armors and Shields with that prefix) with each row name from the last row down to 1 through `R0750`, which
+  compares bytes with no case folding (`R0751`, single-byte path). The first hit ends the search, so the highest row
+  index wins. Row 0 is never compared.
+- Table order. Armors `L04589`, Weapons `L04593`, Shields `L04591` (after the suffix ` Shield` is cut), then
+  MagicItems `L04587`.
+- Shipped data. No table repeats a name and no two item tables share one, so no collision arises. Four pairs of rows
+  contain one another's name (one in Shapes, three in Materials); the longer has the higher index and is found first.
+
+**Confidence.** High for the order, the directions, the compare and the 16-bit store. Medium for a text with no space,
+where the blank search `L22576` is not read: a return of -1 gives an empty count text (`R1257`), so count 1 and the
+whole text as the name. Medium for the multibyte path of the compare.
+
+**Unknown.** Run: on a standalone map type `#create 65536 ` and `#create 65535 ` with one item name, then the second
+line again; read the item's `+0x42` and the pack.
+
+**Extends.** `MENU-104`, `MENU-CREATELINE-159`, `ITEM-NAMEPARSE-040`: the name grammar they leave open.
+
+### UNIT-345
+
+Windows `evidence/nav/r1-rom1/q11-arm.txt`, `q11-geom.txt`, `r2-rom1/q11-geomtail.txt`, `q11-ext-a.txt`, `q11-ext-b.txt`,
+`q1-send.txt`, `r3-rom1/q11-bridge-ext.txt`; tables `r1-rom1/q11-vt-a.txt`, `q11-vt-b.txt`.
+
+- Sender. The 0x82 arm writes the high bytes of the Building's Position words to message `+0xd` and `+0xe`
+  (`L22577`..`L22578`).
+- Client arm. It stores `cell*256 + 0x80` at `+0x08` and `+0x0c` (`L17340`..`L09199`), copies both to `+0x28` and
+  `+0x2c` (`L22579`..`L17341`) and zeroes `+0x10`.
+- Geometry `R0614`. `+0x58 = +0x28 + (W << 7) - 0x80` and `+0x5c = +0x2c + (H << 7) - 0x80` (`L22580`..`L16476`),
+  W and H from slots `+0x20` and `+0x24`.
+- Extents. An ordinary structure reads its class record `+0x10` and `+0x14` (`R2204`, `R2205`). The class of
+  vtable `L16237` reads its own `+0x138` and `+0x13c` (`R2206`, `R2207`), filled from the message bytes `+0xf`
+  and `+0x10` (`L16307`..`L22581`).
+- Unit: 256 per cell. A 3 by 2 structure at cell (x, y) holds (256x+128, 256y+128) and (256x+384, 256y+256).
+
+**Confidence.** High for the stores and the arithmetic. Medium that the Position cell is the least corner for every
+class: that is read from `TERR-STRUCT-106` and `TERR-STRUCT-100`, not measured here per class.
+
+**Extends.** `TERR-STRUCT-106`, `SAV-1197`.
+
+### UNIT-346
+
+Windows `evidence/nav/r1-rom1/q12-*.txt`, `r2-rom1/q12-routearms.txt`, `q12-paneluse.txt`,
+`r7-rom1/q12-pack-press.txt`, `q12-pack-release.txt`; tables
+`r2-rom1/q12-routetable.txt`, `q12-panelvt.txt`, `q12-gridvt.txt`.
+
+- Delivery. Windows forms the double click (`MENU-143`); the router `R0390` sends 0x203 to slot `+0x5c` of the
+  control under the point (`L22582`..`L22583`).
+- Pack (`R1243`). It asks slot `+0x88` for the index under the point; -1 does nothing. It reads no stored index, item
+  pointer or time of the first press. When the first press hit another cell, the cell under the second point is used.
+- A gold entry (word `+6` = 0xffff) opens the drop-gold dialog when the purse is above 0 (`L22584`..`L21757`).
+- Any other entry goes through `R1264(index, 1)`: one item is taken in hand. It is refused when an item is already in
+  hand, when the selected unit's owner is not the client's player, or, for item class 0 and 1, when the unit's action
+  is 3, 7 or 8. Then the character panel's `R0240` receives slot `class - 1` and equips or uses it, or returns it
+  to the pack.
+- Worn box (`R2028`). A stencil byte gives the slot; 0 does nothing. It needs exactly one selected unit and drawable
+  `+0x18c` bit 0. Slot `+0x78` (`R0339`) takes the piece in hand, then the pack grid's `+0xa4` (`R0242`) inserts
+  it at the index of the first visible cell (`L22585`..`L11905`).
+
+**Confidence.** High for the two double-click routines read whole. Medium for "no routine read compares": the bodies of the
+press, move and release slots `L10015`, `L22586` and `L18866` store no cell that `R1243` reads, but a store in
+their callees or in an unread caller is not excluded.
+
+**Unknown.** Run: with the pack open, press on one cell and make the second press on its neighbour inside the system's
+double-click rectangle; note which item is used. Double click a worn piece with the pack scrolled by three cells.
+
+**Extends.** `MENU-143`, `MENU-145`, `TOWN-349`.
+
 ## Actor construction facts for three divergence questions (EXP-0719)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -1868,3 +2056,78 @@ names the special identifier-prefix branch of UNIT-PLACEGEAR-098.
 equip it after the constructor returns, and the code after `L13963` is not read.
 
 **Unknown.** Which placements carry a `Hero` name.
+
+## General resistance, attack types 6 to 9 and a hero without its row (rom1-ai-4)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-331 | The ROM1 Unit constructors store 0 at the General resistance byte `actor+0xce`: a byte fill clears the 22-byte block at `+0xbe`; the General protection word `+0xc2` lies in the same block. | High | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| UNIT-332 | ROM1 attack types 6 to 9 take the melee arm: `actor+0xb6` stores the type and the strike reads target byte `+0xce` + type, `+0xd4..+0xd7`, the first dword of the modifier object; no shipped Weapons row has such a type. | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| UNIT-333 | A ROM1 hero built without its Humans row reaches the client as class 0x21 or 0x22, a fighter figure of the chosen sex drawn from worn items; no store to `actor+0x0c` was found on the path, so it appears to keep what the heap block held. | Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+
+### UNIT-331
+
+Windows `evidence/nav/r1-rom1/q3-R0901.txt`, `q3-R0977.txt`, `q3-L02418.txt`, `evidence/nav/r2-rom1/q4-R0844.txt`.
+
+- `R0901` calls `R0977` on `actor+0xbe` (`L22587..L22588`). It calls `R0839`, which passes the block, 0 and
+  0x16 to `L02418`.
+- `L02418` is read whole: it fills the given count of bytes with the given byte and returns the pointer. The block
+  is `+0xbe..+0xd3`, so `+0xce` (block byte 0x10) and the word `+0xc2` become 0.
+- The same constructor clears the modifier object `+0xd4` with a 0x40-byte fill (`R0844`), which covers the
+  modifier byte `+0x10e` that the creation fold adds to `+0xce`.
+- The named constructor `R0501` makes the same call (`UNIT-196`). The row streamer writes `+0xcf..+0xd3` and leaves
+  `+0xce` (`UNIT-196`).
+
+**Confidence.** High: each step is an instruction read here for `R0901`; for `R0501` the call is `UNIT-196`'s.
+
+**Unknown.** Later writers of the block are `UNIT-196`'s and `MAGIC-484`'s subject.
+
+**Extends.** `UNIT-196`: the fill `L02418`, which that card takes from its argument shape, is read.
+
+### UNIT-332
+
+Windows `evidence/nav/r2-rom1/q4-R0850.txt`, `q4-L22589.txt`, `q4-R0844.txt`, `evidence/nav/r1-rom1/q4-L17738.txt`.
+
+- Store. Weapon equip loads parameter 5 and jumps to the melee arm when it is below 10, signed (`L17762`,
+  `L07868`). The arm stores the low byte in `actor+0xb6` with no other range test (`L04007..L04008`).
+- Skill read. The Human derive tests `+0xb6` above 0 only (`L22590..L04177`). It reads the signed word at
+  `actor+0xa8` + 2 x type, adds three times it to to-hit `+0xa6` and a fifth of it to `+0xb4`. The six skill words end
+  at `+0xb3`, so types 6, 7, 8 and 9 read `+0xb4`, `+0xb6`, `+0xb8` and `+0xba`.
+- Resistance read. The strike loads the target byte at `+0xce` + type (`L09277..L04147`): `+0xd4`, `+0xd5`, `+0xd6`
+  and `+0xd7`. A zero byte skips the reduction (`L04153`). The constructors clear that dword (`R0844`).
+- Rows. The Weapons column holds 1, 2, 3, 4, 5, 11 and -1 over 27 rows per root, equal in EN and RU (`HERO-DKIDX-162`).
+  The -1 row also passes the signed test and would store 0xff.
+
+**Confidence.** High for the arm, the store and both reads. Medium for the row population, cited and not recounted, and
+for the value of `+0xd4..+0xd7` in play, whose later writers were not searched.
+
+**Unknown.** Which skill such a blow trains. No shipped row reaches the case; an authored row would show it.
+
+**Extends.** `HERO-DKIDX-162`, `ITEM-WEAPCOL-021`.
+
+### UNIT-333
+
+Windows `evidence/nav/r1-rom1/q12-R0590.txt`, `evidence/nav/r2-rom1/q12-L22591.txt`, `q12-R0923.txt`, `q12-R0747.txt`,
+`q12-R1147.txt`, `evidence/nav/r3-rom1/q12-L08171.txt`, `q12-L09050.txt`, `q12-R1624.txt`, `q12-R0160.txt`,
+`q12-R0722.txt`, `q12-R0442.txt`, `evidence/nav/r1-rom1/q3-R0901.txt`.
+
+- Class word. With a nonzero mode the constructor tail tests `actor+0x4c` bit 4 through `R0442`. Clear, it stores
+  gender + 0x21 in `actor+0x0e` (`L13973..L03165`). The bit stays clear without a row (`HERO-163`, Medium), so a
+  mage also becomes 0x21 (male) or 0x22 (female).
+- Client. `R0590` takes classes 0x20..0x3f to the hero arm. It ORs 9 into drawable `+0x18c`, ORs 4 when class - 0x21
+  has bit 0 (female), ORs 2 when it has bit 1 (mage, not here) and stores figure class 1. The equipment chain then
+  picks the body from the worn items; with an empty weapon slot it stays 1, or 2 with a shield (`HERO-190`).
+- `actor+0x0c`. The Humans ordinal is stored only on the match path (`L08151`, `HERO-163`). `R0901`, `R0923`,
+  `L08171`, `R1624` and `R0160` hold no store at `+0x0c`. `L09050` runs on `actor+0x20`. `R0902`,
+  `R0876` and `R0185` are `HERO-163`'s reads; that card states the missing store for all but `R0876`.
+- Allocation. `R1147` calls `R0747`, which returns the block of `R0722`. The part of the allocator read holds
+  no fill; it pushes flags 0 for its large-block call and ends before the call (`L22592`). No instruction read here
+  fixes the value; what `R1568` or a fresh heap page leaves there was not read.
+
+**Confidence.** High for the class store, the client arm and the absent stores in the bodies listed. Medium for the
+whole: the clear mage bit is `HERO-163`'s inference, and `R1568` and the remaining constructor callees were not read.
+
+**Unknown.** No shipped root reaches the path (`HERO-164`). Run: with a `Data.bin` whose `PC_*` rows are renamed, create
+a hero and read `actor+0x0c`, `actor+0x0e` and drawable `+0x20`, `+0x18c`.
+
+**Extends.** `HERO-163`, `HERO-164`, `HERO-253`.

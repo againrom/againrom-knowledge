@@ -3314,3 +3314,105 @@ helpers `R2233`, `L08206`, `L08207` were not read.
 
 **Unknown.** Whether a vt+0x50 or vt+0x44 target reaches a cell record, and whether the list helpers reach a cell record. Settle by reading the slot `+0x50` of the unit
 vtables and slot `+0x44` of the effect vtables.
+
+## Cell-entry callers, stored routes and the claim before a turn (rom1-ai-4)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-404 | ROM1 fires an entry trap in `R0458`, for movement domains 1 and 2, from the footprint occupy `R0050`: crossings, placement, relocation and teleporter arrival reach it whatever the order; frequency in play is Unknown. | High / Medium / Unknown | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| MOVE-405 | ROM1 keeps a static route keyed by goal cell `mover+0x74` in the walk and by victim `mover+0x7c` in the pursuit, compared only when centred outside the stop distance; a crossing frees only the near list; the walk never sets `mover+0x7c`. | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| MOVE-406 | ROM1 stepper `R0054` stores the next cell in `mover+6` and claims its footprint (0x40 domains 1 and 2, 0x80 domain 3) before the turn, testing no rival; a reset at a cell centre clears the turn and the bit outside the current footprint. | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+
+### MOVE-404
+
+Censuses `evidence/nav/r1-rom1/q5-occupy.txt`, `evidence/nav/r3-rom1/q5-steps.txt`; windows
+`evidence/nav/r3-rom1/q5-R0458.txt`, `q5-548b.txt`, `q5-5441.txt`, `evidence/nav/r4-rom1/q5-R1055.txt`,
+`evidence/nav/r1-rom1/q11-R0039.txt`; scan `evidence/nav/scan.txt`.
+
+- Trigger. `R0458` takes the actor's domain. Domains 1 and 2 look up the cell record. A record byte `+0x2c` that is
+  nonzero and not 0x1a builds a caster through `R1137` (`L06049`) or `R1138` (`L06050`), before the slot test.
+  Domain 3 leaves for `L07119`, which holds no cast (`MOVE-088`). No order field is read.
+- `R0458` has one rel32 caller, `R0050`. `R0050` has six:
+
+  | site | routine | when |
+  |---|---|---|
+  | `L02042` | step `R0047` | the cell bytes change on a walk crossing |
+  | `L07169` | `R0039` | arrival centred on a record of kind 0x1a moves the actor to the record's target cell |
+  | `L06653` | placement `R1145` | spawn, join, party record, `.ini` group, summon, side fill, return to the map (13 call sites) |
+  | `L17470` | relocation `R1055` | cast body `L16009`; script routines `L17475`, `L17476` |
+  | `L17469` | `L07101` | one caller, `L17477`, in a body with no label |
+  | `L07127` | unlabelled body | a second step form; no direct call into `L22539..L22540` was found |
+
+- Orders. Crossings run from the executor: the walk `R0178` for pending rows 1 and 0xf, the pursuit `R0043` for
+  rows 4, 5 and 8, and `R0039` for a step in progress (`L06938`); row names from `AI-1450`.
+- LOAD: `R0414` is not among the callers found.
+
+**Confidence.** High for the test in `R0458` and the callers listed. Medium that no other entry exists (rel32 census)
+and for the row assignment, which is `AI-1450`'s.
+
+**Unknown.** How often it happens. Run: on mission 10 break on `L06049` and `L06050` over 2 000 sub-ticks and log the
+return address chain, the actor id, `ord+0x08` and the cell.
+
+**Extends.** `MOVE-088`, `MOVE-196`.
+
+### MOVE-405
+
+Windows `evidence/nav/r1-rom1/q9-R0178.txt`, `evidence/nav/r2-rom1/q9-548f70b.txt` (both `R0178` whole),
+`q6-R0043.txt` (`R0043` whole), `evidence/nav/r1-rom1/q11-R0039.txt`, `q6-R0007.txt`, `q6-R0209.txt`.
+
+- Store. The static list is at `actor+0x15c` (head `+0x160`, tail `+0x164`, count `+0x168`); its end cell is
+  `mover+0x76`. The near list is at `actor+0x178` (head `+0x17c`, count `+0x184`).
+- Walk. A centred pass compares `mover+0x74` with the ordered cell (`L02023`). A difference, or `mover+0x09` above
+  StaticRefreshRate, runs the static search, stores `+0x74` and `+0x76` and frees the near list.
+- Stop distance. Both routines return at or below the stop distance before the compare (`L18838`, `L00583`).
+- Pursuit. A centred pass compares `mover+0x7c` with the victim (`L13286`). A difference frees the static list and
+  forces the full search. For the same victim the list is also replaced when `mover+0x09` exceeds N/3 + 1, N the static
+  count: by a full search when `mover+0x8a` is above 5, else by one node at the old `mover+0x76`
+  (`L13289..L01898`, `AI-415`). A pass at the route end with the victim still on the cached cell stores
+  `mover+0x7c` = 0 (`L06963..L18283`).
+- Crossing. Off the cell centre both routines call `R0039` and return, so a new destination waits for the centre.
+  Arrival frees the near list and the claim (`L07167..L00157`) and leaves the static list.
+- Cast. The spell draw `R0209` stores order fields only. The reset `R0007`, which the player setters call
+  (`MAGIC-658`), stores `mover+0x7c` = 0, so a pursuit after it searches again. It frees no list.
+- Gap. `R0178` holds no access to `mover+0x7c`. A walk between two pursuits of one victim, with no reset, replaces
+  the static list and `+0x76` while `+0x7c` still names the victim. The pursuit then follows the walk's list until
+  `mover+0x09` exceeds N/3 + 1; if the last pursuit count `mover+0x8a` is 5 or less, that pass rebuilds one node at the
+  walk's end cell and does not search.
+
+**Confidence.** High for the keys, the compares and the lists freed, read whole. Medium for the gap in play: which
+order sequences walk without a reset was not traced; and for the setter population.
+
+**Unknown.** Run: log `mover+0x74`, `+0x76`, `+0x7c` and `actor+0x168` of a Guard member that walks to its post and then
+re-engages the same victim, per sub-tick.
+
+**Extends.** `AI-384`, `AI-413`, `AI-415`, `MOVE-205`.
+
+### MOVE-406
+
+Windows `evidence/nav/r1-rom1/q11-R0054.txt`, `q6-R0007.txt`, `q6-R0045.txt`, `evidence/nav/r2-rom1/q11-R0257.txt`,
+`q9-R0051.txt` (the turn `R0056`), `q11-R0040.txt`, `q11-R0046.txt`, `evidence/nav/r4-rom1/q11-54af40t.txt`,
+`evidence/nav/r3-rom1/q10-R0301.txt`.
+
+- Admission. With a near node, `R0054` stores `mover+0x06` = the node's cell and `mover+0x70` = the current cell. When
+  `mover+0x80` differs from `+0x06` it releases a nonzero `+0x80`, claims `+0x06` through `R0257` (which stores
+  `mover+0xa6`) and copies it to `+0x80` (`L07007..L16394`).
+- Turn. Only then does it compute the heading, store it in `mover+0x01` and compare it with `mover+0x00`: equal steps
+  (`L06896`), different calls the turn `R0056` (`L07010`). So during the turn `+0x06`, `+0x80` and `+0xa6` all
+  hold the next cell and the actor's Position is still the old cell. Later passes with the same node claim nothing.
+- Size and class. `R0257` ORs the bit over the n by n square, n from `vt+0x1c`: 0x40 on four cells for a 2 by 2
+  ground unit, 0x80 for a flyer. A ground unit and a flyer set different bits.
+- Rivals. `R0257` has no refusing branch and returns nothing. A rival is kept off by the tests before it: the
+  plane test of `R0178` and the near search. A rival that already holds a near list naming the cell sets the same
+  bit again.
+- Cancellation. `R0007` and the Move setter `R0301` store desired = current heading. When the actor is centred
+  and `+0x80` is neither 0 nor the current cell, `R0045` clears the bit through `R0046` outside the current
+  footprint and zeroes `+0x80`, `+0xa6` and `+0x76`. `+0x06` and `+0x70` keep their values. The clear does not test
+  whether a rival shares the bit.
+
+**Confidence.** High for the order of stores, the bits and the cancellation, read as instructions. Medium for the rival
+case, a composition with `AI-882` and `MOVE-395`, and for domain values per class.
+
+**Unknown.** Run: order a 2 by 2 unit and a walker into one cell from opposite sides with a turn first; log
+`mover+0x06`, `+0x80`, `+0xa6` and the plane byte of the cell per sub-tick, with a stop order given mid-turn.
+
+**Extends.** `AI-888`, `MOVE-395`.

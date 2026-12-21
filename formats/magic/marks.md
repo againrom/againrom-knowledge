@@ -56,7 +56,8 @@ returns before reaching that arm.
 
 `heal` and `drain_life` therefore run from a 32-rebuild element rather than from an attach message.
 Their builders use countdown only as the unsigned fresh-spawn gate; their motion magnitude comes
-from the separate constant argument `32T` (`MAGIC-089`, `MAGIC-090`).
+from the separate constant argument `32T` (`MAGIC-089`; `MAGIC-090`, partially retracted in the ledger for its seed
+clauses only).
 The 32-rebuild element is written into the list of the drawable whose id equals the projectile's `+0x86` (taken
 as its target; the writer of `+0x86` is unread), so the element is drawn by that drawable's body draw `vt+0x28`, split around its sprite by particle depth;
 the painter stage of a ground unit's body is Medium (`MAGIC-737`).
@@ -191,7 +192,7 @@ drain  dx=trunc(cos(a)*16T), dy=-32T, depth=trunc(sin(a)*8T), record=0x1e, phase
 
 Countdown 32 through 8 produces 25 cohorts and 75–125 particles in total. Eight cohorts overlap in
 steady state, 24–40 particles. One angle supplies both ellipse coordinates; there are not two
-independent position samples (`MAGIC-089`, `MAGIC-090`).
+independent position samples (`MAGIC-089`; `MAGIC-090`, partially retracted in the ledger for its seed clauses only).
 
 ### Two spells that change the actor instead
 
@@ -231,3 +232,10 @@ life and the 8-byte record are all engine code or `.text` immediates. Changing a
 are data and can be replaced without touching the executable. A sheet with more phases than its arm
 indexes gains nothing: `poison_d` declares 8 phases against 6 the engine can index, and `Drain`
 declares 9 against 8.
+
+## Rebuild order and the particle generator
+
+One rebuild runs per map tick and drawable. It walks the kind and countdown pairs from element 0, builds each kind with
+the current countdown, then lowers the countdown and removes the pair at 0. Kinds 20 and 30 draw from the C library
+generator, whose state is per thread (`MAGIC-279`); its seed routine has three direct callers, two with `timeGetTime()` and one with `time(0)`. No seed
+belongs to the effect (`MAGIC-818`).
