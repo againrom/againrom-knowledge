@@ -385,6 +385,10 @@ no other four-byte occurrence of the table address (Medium as "only reader").
 | 22 | 19 | Wall of Earth | 0 | AI-1306 |
 | 23 | 18 | Shield | 1 | AI-1306 |
 
+The two parallel tables hold, by book cell 0..23: `L01567` `1 1 1 0 0 0 0 0 0 1 1 0 0 1 1 1 0 0 0 0 1 1 1 0`,
+`L00201` `1 0 0 1 1 1 0 0 0 1 1 0 1 1 1 1 0 1 0 1 0 1 1 1`. The class record of the cast-click test names
+`CUnit`. — AI-1411
+
 Names: `formats/magic/casting.md`.
 
 Selection recomputation ORs object+18 into view+148 for every selected object

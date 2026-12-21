@@ -19998,3 +19998,82 @@ consequence, which composes `TRIG-BIND-010`.
 **Unknown.** Whether a unit removed before a SAVE is absent from the loaded records or loaded as a withdrawn record
 that still resolves. Settle with an original SAVE after a scripted unit is phased out, then a LOAD, logging the
 binder's unresolved-unit text.
+## Token recipient mask: setter, tests and value set (EXP-0716)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1715 | Token `+0x18` OR helper `L08644` has one call, `L08652` in sender `R0059`; the values it writes are subsets of the recipients' Player `+0x2c` words at call time; `R0562`'s inline 0xffff and the `R1134` copy write others. | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+| SAV-1716 | Token `+0x18` test helpers `L08643` and `R0676` have three rel32 calls, in `R0059`, `R0669`, `R0675` (`SAV-678`'s senders); no other rel32 call or aligned dword names them; inline reads not swept. | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+
+### SAV-1715
+
+Census `evidence/nav/p1/q15-callers-set.txt` (rel32 sites in `.text` and aligned dwords of every section).
+
+- One site: `L08652` in `R0059`. No dword reference.
+- `SAV-678` gives the helper's step (OR the recipient Player's `+0x2c` word into Token `+0x18`), the five per-recipient
+  clears, the two whole-field zeroings and the reset in `R1624`. Every write is therefore an OR of a recipient's
+  `+0x2c`, an AND with its complement, or 0.
+
+**Confidence.** High for the census. Medium for the value set: `SAV-678` names a sender that inlines the OR step, and
+inline writes were not re-swept here. With the clears and zeroings of `SAV-678`, every value written through the helper
+`L08644` is a subset of the union of the recipients' Player `+0x2c` words at the time of the call; the inline OR of
+0xffff in `R0562` (null recipient) and the copy in `R1134` write other values.
+
+**Unknown.** The values Player `+0x2c` takes (written at `R0201` and `R0424` per the registry; not read), and so
+which concrete masks a single-player session produces; the values the inline sites of `R0562` and the copy at
+`R1134` write.
+
+**Amends.** None. **Extends.** `SAV-678`.
+
+### SAV-1716
+
+Census `evidence/nav/p1/q18-callers-tests.txt`.
+
+- `L08651` (`R0676`) in `R0059`; `L08654` (`L08643`) in `R0669`; `L08653` (`R0676`) in `R0675`.
+  No dword reference.
+
+**Confidence.** High for the census. Medium as an absence of a gameplay consumer: an inline read of Token `+0x18`
+outside the helpers was not swept.
+
+**Unknown.** Whether `R0669` and `R0675` run on a path that changes play rather than publication.
+
+**Amends.** None. **Extends.** `SAV-678`.
+
+## Head map name and the knowledge-count message route (EXP-0716)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1717 | Head-name start `R0512` has two direct calls, `L06688` (SAV loader `R0099`) and `L09338` (`R1662`); `R1662` has no rel32 site and no dword reference; `R1284` has one call, `L13684`. | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+| SAV-1718 | Opcode-186 builder `L08064` has three calls: `L22372` in count increment `R1484`, `L08063` in mission entry `R0131`, and `L08065` in `R0430` when a chat line contains `+knowledge` at offset 0. | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+
+### SAV-1717
+
+Census `evidence/nav/p1/q17-callers-R0512.txt`, `q17-callers-R1284.txt`, `evidence/nav/p2/q17-callers-R1662.txt`.
+
+- `R0512` is the routine `SAV-1392` names as the store of a mission's map name at `world+0x28`.
+- `R1662` has no E8, E9 or 0F8x site and no aligned dword equal to its address in any section.
+
+**Confidence.** High for the two rel32 calls of `R0512` and the one of `R1284`. Medium for the absence of other
+references to `R1662`: immediate operands naming it, computed calls and unaligned tables were not searched.
+
+**Unknown.** Which routine runs when a mission enters a map reached from inside it, and whether it passes `R0512`.
+Settle with the original run `SAV-1392` names.
+
+**Amends.** None. **Extends.** `SAV-1392`.
+
+### SAV-1718
+
+Census `evidence/nav/p1/q19-callers-L08064.txt`; windows `evidence/nav/p4/q19-entry-L03739.txt`,
+`evidence/nav/p3/q20-cheat-cmd-L22373.txt`; string `evidence/nav/p4/q19-str-L22374.txt`.
+
+- `L08063`: mission entry `R0131` calls `R0059`, `L03114`, `R1016` and then `L08064` on the entering
+  record (`L03739..L08063`).
+- `L08065`: `L22375` searches the line for `+knowledge` (`L22374`); offset 0 calls `L08064` on the sender.
+- `L22372`: the count increment `SAV-845` reads.
+
+**Confidence.** High for the census and the two windows. Medium for the absence of a fourth caller: immediate operands
+naming `L08064` were not searched.
+
+**Unknown.** The receiver of opcode 186 and what it shows.
+
+**Amends.** None. **Extends.** `SAV-845`.

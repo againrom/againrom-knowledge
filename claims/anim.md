@@ -3599,3 +3599,34 @@ its sender was not read here, and `0x86`, `0x8b`, `0x8c`, the spawn hook and `vt
 
 **Unknown.** Whether a walking unit's next step message arrives before `+0xa0` reaches 0, which decides whether the
 state drops to 0 between two cells. Settle with a run logging `+0x74` and `+0xa0` of a walking unit per draw step.
+## Writers of drawable action 6 and a loaded corpse's class (EXP-0716)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-209 | Only `L17128` and `L17129` (stage arms 0→1, 1→1) store immediate 6 at a byte `+0x84`; unless one of four untraced register stores writes 6 on LOAD, a hero loaded dead at stage 2 to 4 derives his class from his slots (Medium). | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+
+### ANIM-209
+
+Census `evidence/nav/p1/q13-disp84.txt` (every instruction of one linear decode of `.text` with a base register and
+displacement `0x84`; 190 stores).
+
+- Byte stores at `+0x84`: 20. Immediate 6: `L17128` and `L17129`, both in `R0509`, the old-stage-0 and old-stage-1
+  branches of `HERO-191`. Other immediates: 0, 1, 3, 5, 7 and 8.
+- Register stores: `L02485` (base constructor `R1652`), `L02486` (copy constructor `R2159`), `L02487` (SAV
+  loader `R0099`) and `L02488` (footprint placement `R0050`).
+- `HERO-191` gives the LOAD path: the drawable is built by the creation arm and passes the life-state switch with old
+  stage 0; a stage 2 to 4 entry goes to `L02767`, which stores no `+0x84`. With no other immediate-6 writer, the loaded
+  corpse keeps the action of its constructor and its class derives from its slots, while a body that died in the session
+  keeps action 6 and class 1 or 24.
+
+Unless one of those four register stores writes 6 on the load path, a hero loaded dead at stage 2 to 4 keeps his
+constructor's action, and his class derives from his slots rather than the 1 or 24 kept in play (conclusion Medium).
+
+**Confidence.** High for the census. Medium for the conclusion: the four register stores were not traced (the loader's
+`L02487` writes an object `HERO-191` reads as a projectile record), and a dword or word store overlapping `+0x84` was
+not classified.
+
+**Unknown.** Settle with the original: kill a party hero holding a weapon, wait past stage 2, SAVE, LOAD, and compare
+the body's drawn class before and after.
+
+**Amends.** None. **Extends.** `HERO-191`, `HERO-190`.

@@ -15115,3 +15115,54 @@ exception frames on the call chain from the dispatcher to the thread start were 
 
 **Unknown.** Whether the process ends. Settle with the run named for the same read: a hero that has never cast
 reads a scroll whose target is out of reach, then a second scroll while walking, logging whether the process ends.
+## Trigger binder: what selects each first-pass Group `+0x48` store (EXP-0716)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1410 | Binder `R0067`, first record pass: `L03530` stores 1 at `[[u+0x70]+0x3c]+0x48` for unit u at record `+0x3c`, `L03531` (else) for u at `+0x30`; `L01828` at `[[rec+0x34]+0x3c]+0x48`, `L14262` (else) at `[[rec+0x3c]+0x3c]+0x48`. | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+
+### AI-1410
+
+Window `evidence/nav/p1/q2-bind1-L22349.txt` (`L22350..L22351`). The record is the one `R2190` returns for index
+`[ebp-0x9c]` on `[L00004]+0xc2b0`. `AI-452` gives the eight stores and the second pass.
+
+- First block. When record `+0x3c`'s `+0x70` is nonzero, `L03530` stores 1 at `[[[record+0x3c]+0x70]+0x3c]+0x48`;
+  otherwise, when record `+0x30` is nonzero and its `+0x70` is nonzero, `L03531` stores 1 at
+  `[[[record+0x30]+0x70]+0x3c]+0x48`. Either way `[ebp-0x18]` = 1.
+- Second block. The name at `[ebp-0xa4]+index*4+0x48` is resolved through `R0421` into record `+0x3c` when the
+  local `[ebp-0x40]` is nonzero, else into record `+0x34`; a null result clears `[ebp-0x11c]`. Then, when record `+0x34`
+  is nonzero, `L01828` stores 1 at `[[record+0x34]+0x3c]+0x48`; otherwise, when record `+0x3c` is nonzero, `L14262`
+  stores 1 at `[[record+0x3c]+0x3c]+0x48`. The block ends with `[ebp-0x40]` = 1.
+- In full: `L03530` stores 1 at `+0x48` of `[[unit+0x70]+0x3c]` for the unit at record `+0x3c`, `L03531` (else) the
+  same for the unit at `+0x30`, `L01828` at `[[record+0x34]+0x3c]+0x48`, `L14262` (else) at `[[record+0x3c]+0x3c]+0x48`.
+- So at most one store of each block runs per record visit, and the first store of each block takes precedence.
+
+**Confidence.** High for the selectors and their order inside each block. Medium for the object kinds: a unit at
+`+0x3c` and `+0x30` in the first block (the object reached by `+0x70` is called the unit's Group by `AI-452`; the claim does not read what `+0x3c` of it is) and a Group at `+0x34` follow the
+access pattern; the resolver `R0421` and the meaning of `[ebp-0x40]` were not read.
+
+**Unknown.** Which trigger record kinds reach each block, and what `[ebp-0x40]` holds on a record's first visit. Record
+`+0x3c` is dereferenced at `L22352` without a null test in the window.
+
+**Amends.** None. **Extends.** `AI-452`.
+
+## Cast cursor tables and the class of the cast-click test (EXP-0716)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1411 | Table `L01567` holds 1 for book cells 0-2, 9, 10, 13-15, 20-22, table `L00201` 1 for cells 0, 3-5, 9, 10, 12-15, 17, 19, 21-23, else 0; class record `L00620` names `CUnit`. | High | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+
+### AI-1411
+
+Dwords `evidence/nav/p1/q9-l01567.txt`, `q9-l00201.txt`, `q9-class-L00620.txt`; names
+`evidence/nav/p2/q9-name-L10118.txt`, `q9-base-L10352.txt`, `evidence/nav/p3/q9-basename-L22353.txt`.
+
+- `L01567`, 24 dwords by book cell 0..23: `1 1 1 0 0 0 0 0 0 1 1 0 0 1 1 1 0 0 0 0 1 1 1 0`.
+- `L00201`, 24 dwords by book cell 0..23: `1 0 0 1 1 1 0 0 0 1 1 0 1 1 1 1 0 1 0 1 0 1 1 1`.
+- `L00620` is a run-time class record: name pointer `L10118` (`CUnit`), object size `0x1b0`, schema `0xffff`,
+  no creation function, base record `L10352`. The base record names `CGameObject` (`L22353`), size `0x138`.
+- The roles of the two tables in the cursor cascade are `AI-CURSOR-229`'s; the cell-to-spell mapping is `AI-1306`'s.
+
+**Confidence.** High: the values are dwords of the image and the strings decode from the dwords read.
+
+**Amends.** None. **Extends.** `AI-CURSOR-229`, `AI-1306`.

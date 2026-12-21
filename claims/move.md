@@ -3203,3 +3203,52 @@ teardown and after the decay reaches -600.
 
 **Amends.** `MOVE-309`: its unread-callee clause for the calls from `L04627` on is narrowed to depth 1 (an Amended
 line there). **Extends.** `MOVE-095`, `MOVE-096`. Root: EN `rom.exe`; the RU image has the same SHA-256.
+## Layered cost reads per step and the teardown's removal callees (EXP-0716)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-354 | The quartering cost read `R1087` has two call sites by the rel32 census, both in step-speed routine `R1088`: one reads the step's start cell, one its neighbour; `R1088`'s one caller is `L06858` in `R0054`. | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+| MOVE-355 | At depth 1, removal callees `R0451`, `R0847` and `R0854` hold no cell, slot, claim or plane access: the first writes `this+0x8e`/`+0x90` and may call `this` vt+0x50, the second has no call, the third calls vt+0x44 per list entry. | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+
+### MOVE-354
+
+Census `evidence/nav/p1/q4-callers-R1087.txt`, `evidence/nav/p2/q4-callers-R1088.txt`; windows
+`evidence/nav/p3/q4-step-head-R1088.txt`, `evidence/nav/p2/q4-step-L22361.txt`,
+`evidence/nav/p3/q4-step-tail-L22362.txt`, `evidence/nav/p4/q4-caller-L22363.txt`.
+
+- `L05500` calls `R1087` with the cell argument `[esp+0x20]`; `L05501` calls it with `ebx`, the word
+  `[world+0x58ec0+dir*4]` added to the same cell (`L06861`, `L22364`), the neighbour in the step's direction. The two
+  results are averaged (`L05502`, `L05503`) into the step divisor; the result is clamped to 1..63 and stored at
+  `[unit+0x154]+0xa8` (`L06878`).
+- The rel32 census over `.text` finds no other call of `R1087` and one call of `R1088` (`L06858`), taken in
+  `R0054` when state bytes `+0` and `+1` of `[unit+0x154]` agree after a target refresh (`L22365..L06858`).
+- `MOVE-085` gives that each read of a layered cell stores the quartered byte. So one call quarters two cells, and a
+  cell is quartered again by every later call that names it, as start or neighbour, before a recompute.
+
+**Confidence.** High for the two sites, the two cells and the single caller. Medium for how often `R0054` reaches
+the call per tick and per mover: its callers were not read. Medium for the absence of other callers: the census does not
+search immediate operands naming `R1087` or `R1088`.
+
+**Unknown.** Whether two calls name one layered cell between recomputes in play. Settle with the original: two units
+walk across one cloud cell in turn; log `R1087`'s cell argument and the cost byte per call.
+
+**Amends.** None. **Extends.** `MOVE-085`.
+
+### MOVE-355
+
+Windows `evidence/nav/p1/q5-r0451-R0451.txt`, `evidence/nav/p5/q5-r0451-tail-L22366.txt`,
+`evidence/nav/p6/q5-r0451-end-L22367.txt`, `evidence/nav/p1/q5-r0847-R0847.txt`, `evidence/nav/p1/q5-r0854-R0854.txt`.
+
+- `R0451` (to `ret 4` at `L22368`): adds the signed argument to word `this+0x8e`, copies it to `+0x90`, adds half of
+  `[this+0x7c]+0x20` (or stores 0x7d00 when that is 0xfa00 or more), then calls `this` virtual `+0x50` when
+  `+0x90 / +0x92` changed (`L08234`). No other call; every store goes through `this`.
+- `R0847` (to `ret 4` at `L22369`): subtracts the argument record from `this` field by field; no call.
+- `R0854` (to `ret 4` at `L22370`): walks the list at `this+0x20` with `R2233`, `L08206` and `L08207` and calls
+  each entry's virtual `+0x44` with the argument (`L22371`).
+- None of the three bodies names the cell manager or plane globals or a cell-record displacement.
+
+**Confidence.** High for the three bodies. Medium for depth 2: `this` vt+0x50, the entries' vt+0x44 targets and the list
+helpers `R2233`, `L08206`, `L08207` were not read.
+
+**Unknown.** Whether a vt+0x50 or vt+0x44 target reaches a cell record, and whether the list helpers reach a cell record. Settle by reading the slot `+0x50` of the unit
+vtables and slot `+0x44` of the effect vtables.

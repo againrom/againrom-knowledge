@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6911. Observation: 143. Static analysis: 5997. Mixed: 771.
+Claims labelled: 6924. Observation: 143. Static analysis: 6010. Mixed: 771.
 
 ## Ledger ai
 
@@ -700,6 +700,8 @@ Claims labelled: 6911. Observation: 143. Static analysis: 5997. Mixed: 771.
 | AI-1401 | static analysis | ● active |
 | AI-1402 | static analysis | ● active |
 | AI-1403 | static analysis | ● active |
+| AI-1410 | static analysis | ● active |
+| AI-1411 | static analysis | ● active |
 
 ## Ledger alm
 
@@ -1059,6 +1061,7 @@ Claims labelled: 6911. Observation: 143. Static analysis: 5997. Mixed: 771.
 | ANIM-194 | static analysis | ✔ promoted (branch candidate) |
 | ANIM-195 | mixed | ✔ promoted (branch candidate) |
 | ANIM-199 | static analysis | ● active |
+| ANIM-209 | static analysis | ● active |
 
 ## Ledger databin
 
@@ -1889,6 +1892,7 @@ Claims labelled: 6911. Observation: 143. Static analysis: 5997. Mixed: 771.
 | MAGIC-736 | static analysis | ● active |
 | MAGIC-737 | static analysis | ● active |
 | MAGIC-738 | static analysis | ● active |
+| MAGIC-758 | static analysis | ● active |
 
 ## Ledger menu
 
@@ -2278,6 +2282,8 @@ Claims labelled: 6911. Observation: 143. Static analysis: 5997. Mixed: 771.
 | MOVE-321 | static analysis | ● active |
 | MOVE-338 | static analysis | ● active |
 | MOVE-332 | static analysis | ● active |
+| MOVE-354 | static analysis | ● active |
+| MOVE-355 | static analysis | ● active |
 
 ## Ledger pal
 
@@ -4831,6 +4837,7 @@ Claims labelled: 6911. Observation: 143. Static analysis: 5997. Mixed: 771.
 | R2-ENGINE-4706 | static analysis | ● active |
 | R2-ENGINE-4707 | static analysis | ● active |
 | R2-ENGINE-4708 | static analysis | ● active |
+| R2-ENGINE-4830 | static analysis | ● active |
 
 ## Ledger rom2-session
 
@@ -5739,6 +5746,10 @@ Claims labelled: 6911. Observation: 143. Static analysis: 5997. Mixed: 771.
 | SAV-1680 | static analysis | ● active |
 | SAV-1695 | static analysis | ● active |
 | SAV-1705 | static analysis | ● active |
+| SAV-1715 | static analysis | ● active |
+| SAV-1716 | static analysis | ● active |
+| SAV-1717 | static analysis | ● active |
+| SAV-1718 | static analysis | ● active |
 
 ## Ledger session
 
@@ -6994,6 +7005,8 @@ Claims labelled: 6911. Observation: 143. Static analysis: 5997. Mixed: 771.
 | UNIT-268 | static analysis | ● active |
 | UNIT-269 | static analysis | ● active |
 | UNIT-270 | static analysis | ● active |
+| UNIT-281 | static analysis | ● active |
+| UNIT-282 | static analysis | ● active |
 
 ## Ledger video
 

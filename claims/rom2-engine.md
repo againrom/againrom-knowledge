@@ -70500,3 +70500,31 @@ R2-ENGINE-2214's and R2-ENGINE-776's; the callers `L2.08479` and `L2.19791` are 
 **Builds on.** R2-ENGINE-2214, R2-ENGINE-1864, R2-ENGINE-1765, R2-ENGINE-1825, R2-ENGINE-776.
 
 **Evidence.** [EXP-2326](../experiments/EXP-2326-rom2-magic-2/EXP-2326.md) Q10; passes 01 and 02.
+## Second-game blow resolver: last attacker of a Player-less attacker (EXP-0716)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4830 | ROM2 blow resolver tail (EN `L2.04116`, RU `L2.00101`): with the attacker set and its `+0x3c` nonzero, an attacker `+0x14` of 0 stores victim `+0x40` = 0 (EN `L2.17261`, RU `L2.19796`); nonzero stores the attacker. | High | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+
+### R2-ENGINE-4830
+
+Windows `evidence/nav/r1-en/q1-en-tail-L2.13831.txt`, `evidence/nav/r1-ru/q1-ru-tail-L2.19797.txt`,
+`evidence/nav/r3-en/q1-en-pred-L2.03453.txt`, `evidence/nav/r2-ru/q1-ru-pred-L2.01570.txt`. Images: EN `allods2.exe`
+SHA-256 `0eaa9673...b0c7`, RU `0bda5944...f109`.
+
+- Gate. EN `L2.10640` and RU `L2.10638` skip the tail for a null attacker; EN `L2.13972` (`L2.03453`) and RU `L2.19798`
+  (`L2.01570`) skip it when the predicate returns 1. Both predicates are `cmp [this+0x3c], 0` / `sete`: they return 1
+  exactly when the attacker's `+0x3c` is 0.
+- Store. EN `L2.13974` and RU `L2.10642` test the attacker's `+0x14`. Nonzero: victim `+0x40` = attacker (EN `L2.17258`,
+  RU `L2.19799`) and victim byte `+0x48` = record byte `+0x15` or 0. Zero: victim `+0x40` = 0 (EN `L2.17261`, RU
+  `L2.19796`), and `+0x48` is not written.
+- No test of the damage sum or of a hit lies between the gate and the store in either edition. Whether an earlier exit
+  of the resolver skips the gate on a miss or an absorbed blow was not read.
+- The hook after the store differs: RU adds a gate on `[L2.01317]+0x74` and on both owners' `+0x2c` (`L2.04118..L2.18634`)
+  before calling `L2.02074` on `[L2.02609]`; EN calls `L2.04120` on `[L2.01066]` when both owners exist.
+
+**Confidence.** High for the stores and tests inside the windows only: every one is an instruction of the two windows, one
+per edition.
+
+**Unknown.** Which game actions give an attacker with `+0x3c` nonzero and `+0x14` 0 in play. Whether a missed or absorbed
+blow reaches the gate.

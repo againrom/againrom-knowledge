@@ -1667,3 +1667,56 @@ the `R0603` entry tick for one shot at d = 1 and d = 5.
 **Amends.** None. **Extends.** `SAV-1157` (one class-independent compare decides all classes), `SAV-1129` (the compare
 is already there; only "no class test" is new). Root: EN `rom.exe`;
 RU/EN identity in `evidence/derived/d1-counts.tsv`.
+## A raised Ghost's stage byte and its count source; the `#summon` arm's mode (EXP-0716)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-281 | A raised Ghost is built by `R0501` (vtable `L00001`), whose initialiser stores `+0x13c` = 0; the raise arm writes `+0x13c` = 5 only on the corpse; vt+0x6c returns, if `R0476` gives the element address, slot 33 (Ghost: 12). | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+| UNIT-282 | The untraced caller `L19732` of `R0066` is the `#summon ` chat command of `R0430`: it passes mode 1 and count 1 when the rest of the line starts with `hero`, else mode 0 and the parsed count. | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+
+### UNIT-281
+
+Windows `evidence/nav/p3/q10-raise-L22376.txt`, `q10-ctor-R0501.txt`, `q10-init-R0185.txt`,
+`q10-vt6c-R0691.txt`, `evidence/nav/p4/q10-ctor-tail-L22377.txt`, `q10-rowget-R0476.txt`; dwords
+`evidence/nav/p2/q10-vt6c-*.txt`; census `evidence/nav/p2/q10-disp13c.txt`. Row values: `tools/controlspirit -values` on
+both roots (owner directory, not committed).
+
+- The raise arm (`MAGIC-249`) stores corpse `+0x94` = -10001 (`L06173`) and corpse `+0x13c` = 5 (`L06174`), sends
+  the corpse, allocates 0x198 bytes and calls `R0501` with the name `Ghost` (`L05127`, `L03125`).
+- `R0501` sets the vtable `L00001` (`L00496`) and calls `R0185` (`L00497`), which stores byte `+0x13c` = 0
+  (`L22378`).
+- The displacement census over `.text` lists 37 stores at `+0x13c`. Those in the unit range `L02478..L13259` are
+  `L22378` (0), `L04478` (1, the tick), `L03255` (0, `R0672`), `L18610..L12784` (2..5, `R0867`) and
+  `L06174` (5, the corpse). None stores to the new Ghost between its construction and its first tick.
+- Slot `+0x6c` of `L00001` is `R0691`: it calls `R0476` on `[this+0x3c]+8` (the row's slot array) with 0x21 and
+  returns the dword it points to. Slot 33 of the first `Ghost` row (row 92) is 12 on EN and RU.
+
+**Confidence.** High for the stores, the vtable slot, the census and the row value. Medium that `R0476` returns the
+address of element 0x21: it forwards to `L09150`, which was not read. The row value 12 is read from the owner-directory
+output of `tools/controlspirit -values`, which is not committed; reproduce with the command in EXP-0716.md.
+
+**Unknown.** The tick on which the Ghost's own tick first runs. Settle with the original: raise a Ghost from a corpse of
+maximum health 1 and record `+0x13c`, `+0x6c` and `+0x94` each tick.
+
+**Amends.** None. **Extends.** `MAGIC-249`, `UNIT-191`.
+
+### UNIT-282
+
+Windows `evidence/nav/p2/q20-cheat-pre-L22379.txt`, `evidence/nav/p1/q20-cheat-L22380.txt`,
+`evidence/nav/p3/q20-cheat-cmd-L22373.txt`; strings `evidence/nav/p2/q20-str-L22381.txt`,
+`evidence/nav/p4/q19-str-L22374.txt`.
+
+- `L13200..L22382` searches the chat line for `#summon ` (`L22383`); a nonzero offset leaves the arm. The arm
+  needs a unit at sender `+0x34` (`L22384`).
+- `L22385` parses the leading number (`L13235`) into the count `[ebp-0x38]`; `L22386` stores mode `[ebp-0x40]` = 0.
+- `L22387..L22388`: when `hero` (`L22381`) is found at offset 0, mode = 1 and count = 1 (`L22389`, `L22390`)
+  and five characters are cut from the line (`L22391..L22392`).
+- `L22393..L22394` calls `R0066` count times with the line, sender `+0x34` and the mode.
+- `HERO-252` gives `R0066`'s use of a nonzero mode.
+
+**Confidence.** High for the command string, the two mode values and the loop. Medium for the helpers' semantics:
+`R0996` (substring offset) and `L13235` (leading number) were not read.
+
+**Unknown.** Whether any summon spell's creation path reaches a mode-1 construction; no spell path was searched here.
+
+**Amends.** None. **Extends.** `HERO-252`, `UNIT-140`.

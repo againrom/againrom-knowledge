@@ -121,6 +121,9 @@ group in one save (Medium for scope). — AI-1240, AI-1241
 The trigger binder writes AI `+0x48` = 1 for a Group it resolves directly or
 through a unit; it writes no other AI field and no order field. — AI-452
 
+In the binder's first record pass, the store goes to `+0x48` of `[[unit+0x70]+0x3c]` for the record's unit at `+0x3c`,
+else for its unit at `+0x30`; then to `[[record+0x34]+0x3c]+0x48`, else `[[record+0x3c]+0x3c]+0x48`. — AI-1410
+
 After the carried members, the join walk places the entries of key `Humans`
 into the head Group and gives that Group the Stand Ground setter. — AI-453
 

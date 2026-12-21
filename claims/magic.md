@@ -7683,3 +7683,31 @@ bolt draw at a known point, under both Lighting states.
 
 **Amends.** None. **Extends.** `TERR-FAMILY-187` (no data-section pointer; the base-pointer immediates near the
 word), `MAGIC-273`. Root: EN `rom.exe`; the RU image has the same SHA-256.
+## Spellbook popup fold: class tests and the mage-class gate (EXP-0716)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-758 | Popup fold `R0082` compares each counted actor's class name through unread `R2080`: `CUnit` sets flag 1 and folds spell mask `+0x18` only for `+0x20` 0x17 or 0x18; `CAirUnit` sets flag 2, `CStructure` flag 0x20. | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+
+### MAGIC-758
+
+Windows `evidence/nav/p1/q3-fold-L22354.txt` (`L11193..L22355`), `evidence/nav/p3/q3-fold-tail-L22356.txt`
+(`L22356..L22357`); strings `evidence/nav/p2/q3-str-L19747.txt`, `evidence/nav/p4/q3-str-L00701.txt`.
+
+- After the `+0x3dc` gate of `TEXT-097`, `L20594..L19749` calls the actor's virtual slot 0 and compares the name the
+  returned record points to with `CUnit` (`L19747`) through `R2080`.
+- Equal: flags `|= 1` (`L00692`). When actor `+0x20` is 0x17 or 0x18 (`L00694`, `L00695`) and actor `+0x18` is
+  nonzero (`L00696`), flags `|= 0x200` (`L00693`) and the loop `L22358..L22356` visits bits 0..23 of `+0x18`; a set
+  bit i builds the record of spell byte `L00199[i*4]` (`L05262`). Otherwise the cell fold is skipped. Then actor
+  `+0x18c` bit 0 sets flag 8 (`L22359..L22360`).
+- Not equal: the jump goes to `L19750`, skipping the mask fold and the `+0x18c` test.
+- Every counted actor then meets two more name tests: `CAirUnit` (`L00699`) sets flag 2 (`L00698`), `CStructure`
+  (`L00701`) sets flag 0x20 (`L00700`).
+
+**Confidence.** High for the branch structure, the two `+0x20` values, the names and the flag bits. Medium that `R2080`
+is an exact string compare (body not read; the zero result taken as equal follows its use) and that `+0x20` is the
+drawable's class number.
+
+**Unknown.** Whether an actor of `+0x20` 0x17 or 0x18 other than a mage can carry a spell mask.
+
+**Amends.** None. **Extends.** `TEXT-097`, `TEXT-081`.
