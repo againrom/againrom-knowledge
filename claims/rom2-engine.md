@@ -70832,6 +70832,111 @@ of the callees `L2.04965` (no target) and `L2.04142` were not read, so the list 
 read, not closed.
 
 **Unknown.** The members `L2.06596` returns and what `L2.07099` removes.
+## Second-game code facts for four divergence questions (EXP-0719)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4890 | ROM2 EN client map constructor `L2.01385` stores a static object's sight word +0x10a as element 2 of its Buildings row shifted left by 8 (`L2.03391`); element 2 is the scanRange column (Medium). | High / Medium | ● active | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md) |
+| R2-ENGINE-4891 | ROM2 RU session dword +4 and the world phase advance together: `L2.04406` adds 1 to +4, then calls `L2.08447`; each routine has one direct call site (`L2.19942`, `L2.19943`) and no image dword. | High / Medium | ● active | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md) |
+| R2-ENGINE-4892 | ROM2 EN: the client map constructor `L2.01385` runs, on the direct calls censused, only under the client dispatcher `L2.00466`; the server thread routine is empty; one thread on the path read (Medium). | High / Medium | ● active | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md) |
+| R2-ENGINE-4893 | ROM2 EN ring collector `L2.06596` appends each tested cell's record entry +4 through a plain tail append with no duplicate test, so a unit held in k cells of the area enters the list k times. | High / Medium | ● active | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md) |
+
+### R2-ENGINE-4890
+
+Window `evidence/nav/r1-en/q1-win-L2.19944.txt` (the first byte decodes as an instruction tail; the listing is aligned
+from `L2.19945`, where the preceding block's `jmp L2.19946` ends).
+
+- `L2.19947..L2.03391`: `push 2`; push the sign-extended word at entry `+4` (entry `[ebp-0x20]`); `L2.03201` with
+  `ecx = L2.03202` returns a row; `L2.02667` on row `+8` returns an element address; its dword is shifted left by 8 and
+  the low word stored at `[obj+0x10a]` (obj `[ebp-0x24]`). The next block (`L2.19948..`) makes the same call with
+  element 3.
+- The constructor builds the client map's static objects from the map's structure entries (R2-ENGINE-615); R2-ENGINE-644
+  lists `L2.03391` among the writers of +0x10a and seeds the fog walk with (+0x10a >> 1) + 64.
+- Element order. The Building init reads elements 0, 1, 4 and 5 of the same rows into the footprint bytes +0x60/+0x61
+  and the dwords +0x64/+0x68 (R2-ENGINE-1212). The data.bin Buildings titles after the name are sizeX, sizeY,
+  scanRange, healthMax, Passability, BuildingPresent, so element 2 is scanRange. The asset ledger's rows give scanRange
+  4 (Shop, Shop 2), 3 (the inns), 5 (Kaarg shops), 7 (Druid shops and inns) and 0 (Pointer 1..6): sight words 0x400,
+  0x300, 0x500, 0x700 and 0, fog seeds 576, 448, 704, 960 and none.
+
+**Confidence.** High for the instruction sequence and the shift. Medium that element 2 is scanRange (the helpers
+`L2.03201` and `L2.02667` are not read here; the column order rests on the titles and on the init's use of elements 0,
+1, 4, 5) and that `[ebp-0x24]` is the static object of each structure entry (the loop around the window is not read
+whole).
+
+**Unknown.** Which statics pass the owner half of the stamp gate: the owner key of a static and the writer of the
+viewer's owner words are not read. The second +0x10a writer `L2.03392`, in `L2.09813`, which has no direct caller, is
+not read (the window at `L2.19949` did not decode).
+
+### R2-ENGINE-4891
+
+RU `allods2.exe`. Window `evidence/nav/r1-ru/q2-win-L2.04406.txt`; census `evidence/nav/r1-ru/q2-callers-tick.txt`
+(E8/E9/0F8x rel32 sites in `.text` and aligned dwords of every section).
+
+- `L2.04406`: loads `[this+4]`, adds 1, stores it back (`L2.19950..L2.19951`), calls `L2.00236` on this, then calls
+  `L2.08447` with `ecx = [this+0x7c]` (`L2.19952..L2.19943`), then `L2.04426` on `[L2.00326]` and `L2.09120` with the
+  new +4.
+- `L2.04406` has one rel32 site, `L2.19942`, inside the session tick `L2.04380`; `L2.08447` has one,
+  `L2.19943`. Neither address occurs as an aligned dword.
+
+So each count of session dword +4, the counter that Guard B's case 4 compares with command +0x98, is paired with one
+call of the world phase `L2.08447`, and no other direct route enters the world phase.
+
+**Confidence.** High for the body and the two censuses. Medium that +4 has no other writer: stores to displacement 4
+were not censused (too common to reduce), and a computed call is outside the rel32 census.
+
+**Unknown.** Seconds per count; a run that logs the counter against wall-clock time settles it.
+
+### R2-ENGINE-4892
+
+EN `allods2.exe`. Censuses `evidence/nav/r2-en/q3-callers-threadstart.txt`, `evidence/nav/r4-en/q3-callers-dispatch.txt`;
+windows `evidence/nav/r3-en/q3-win-*.txt` (the nine call sites), `evidence/nav/r4-en/q3-win-L2.19953.txt`,
+`evidence/nav/r5-en/q3-win-004f08b5b.txt`, `evidence/nav/r5-en/q3-win-L2.12276.txt`.
+
+- The map constructor `L2.01385` (the EN twin of the RU row loop of R2-ENGINE-961 lies inside it) has one rel32 site,
+  `L2.05375` in `L2.03145`, whose one site is `L2.15969` in the client dispatcher `L2.00466` (client message 6,
+  R2-ENGINE-615).
+- The dispatcher has 14 rel32 sites, all outside the six thread routines below. The map-load method `L2.00222` (which
+  seeds, R2-ENGINE-960) has two: `L2.00285` and `L2.12276`. The window `L2.12276..L2.19954` (93 instructions, no
+  `ret`) runs from the call of `L2.00222` to a call of `L2.00466` at `L2.19955`.
+- Thread starts: `L2.19956` has 7 rel32 sites and `L2.19957` one. The routines they start are `L2.19953`, `L2.19958`
+  (twice), `L2.19959`, `L2.19960`, `L2.19961` (twice) and the library start `L2.19962`. `L2.19953` only calls
+  `L2.19963`, which returns at once (7 instructions, `push ebp` .. `ret`).
+
+So on the path read, the seeding map-load and the client message that builds the client map run in one routine, on one
+thread; the row loop's draws come from the same thread's generator as the map build's.
+
+**Confidence.** High for the call sites, the empty server thread and the window. Medium for "one thread" beyond that
+path: which of the 14 dispatcher sites handles message 6 is not read, the five network thread routines were not read
+for calls into the dispatcher, and direct calls of the CreateThread import were not censused.
+
+**Unknown.** Whether a draw between the seed and message 6 changes the order (other draws on the same thread).
+
+### R2-ENGINE-4893
+
+EN `allods2.exe`. Windows `evidence/nav/r1-en/q8-win-L2.06596.txt` (`L2.06596..L2.12577`, 192 instructions, to its
+`ret 8`), `q8-win-L2.02712.txt`, `evidence/nav/r6-en/q8-win-L2.06596-head.txt`, `evidence/nav/r5-en/q8-win-L2.00202.txt`,
+`q8-win-L2.02720.txt`, `evidence/nav/r6-en/q8-win-L2.00203.txt`, `evidence/nav/r7-en/q8-win-L2.00204.txt`; census
+`evidence/nav/r1-en/q8-callers-L2.06596.txt` (14 rel32 sites).
+
+- `L2.06596` clears the list at this+0x54010 (`L2.05000`), then for the centre and each ring cell tests the plane byte
+  at this+0x10000+key with mask 0x20 (`L2.02720`, an AND of two bytes), calls `L2.02712(key)` and appends a nonzero
+  result through `L2.00202` on this+0x5400c. It returns this+0x5400c.
+- `L2.02712` returns 0 unless the plane byte has 0x20, looks the key up in the table at this+0x54084 (`L2.03578`), and
+  returns dword +4 of the copied record.
+- `L2.00202` calls `L2.00203` on its +4, which calls `L2.00204`: a new node from `L2.12595` takes the value and becomes
+  the tail. No step compares the value with the list.
+
+So a unit whose record entry +4 is held in k cells of the square reaches the list k times. A ground unit registered in
+all its footprint cells (four for a 2x2 unit) is listed once per covered cell inside the square (Medium: the
+registration of a unit in each footprint cell rests on the placement claims).
+
+**Confidence.** High for the collector, the lookup and the append. Medium for the composition: that entry +4 holds the
+same unit in every cell its placement registered rests on the placement claims, and which of the 14 callers is the heal
+routine, and whether it removes duplicates afterwards, is not read here.
+
+**Unknown.** A read of the heal caller among the 14 sites, or a run that lists the candidates of a healer beside a 2x2
+unit.
+
 ## Second-game code facts for twenty more divergence questions (EXP-0718)
 
 | ID | Claim | Confidence | Status | Evidence |

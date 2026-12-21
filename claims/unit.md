@@ -1159,7 +1159,7 @@ before equip and after removal.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-231 | Drawable +0x1c: book mask only with a book (+0x140), bit 0x400000; creature keeps 0; 25/51 sender sites push the bit among 8 prior instructions. | Medium | ● active | [EXP-0700](../experiments/EXP-0700-rom1-div-fresh3-c/) |
+| UNIT-231 | Drawable +0x1c: book mask only with a book (+0x140), bit 0x400000; creature keeps 0; 25/51 sender sites push the bit among 8 prior instructions. | Medium | ● active (amended) | [EXP-0700](../experiments/EXP-0700-rom1-div-fresh3-c/) |
 
 ### UNIT-231
 
@@ -1195,7 +1195,10 @@ argument order, and the 9 register masks are not traced.
 **Unknown.** Settle with the original: open the inspection card of a creature and of a mage hero after a LOAD and after
 a teaching, and read drawable `+0x1c` of each with a memory read of the client object.
 
-**Amends.** None. **Extends.** `TAVERN-035` (the arm skipped without a book; the call-site split).
+**Amends.** None (the clause "a creature keeps 0" is narrowed by UNIT-312). **Extends.** `TAVERN-035` (the arm skipped without a book; the call-site split).
+
+**Amended.** UNIT-312: a creature built with its class name whose Units entry lists Spell 1, or of type 0x47 or
+0x48, holds a book at `+0x140`; "a creature keeps 0" holds only for a creature without one.
 
 ## The script cast actor's `+0x1c` and `+0x3c` (EXP-0704)
 
@@ -1720,3 +1723,79 @@ Windows `evidence/nav/p2/q20-cheat-pre-L22379.txt`, `evidence/nav/p1/q20-cheat-L
 **Unknown.** Whether any summon spell's creation path reaches a mode-1 construction; no spell path was searched here.
 
 **Amends.** None. **Extends.** `HERO-252`, `UNIT-140`.
+## Actor construction facts for three divergence questions (EXP-0719)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-311 | ROM1: a script cast actor leaves its constructor with +0x3c = 0: `R0901` passes its object to `R0185`, which stores 0 at `L06151`; the class setup that writes +0x3c needs a nonempty name, and `R0901` pushes the empty `L06853`. | High / Medium | ● active | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md) |
+| UNIT-312 | ROM1: a creature can hold a spellbook: class setup `R0184` stores a new Spellbook at actor+0x140 when its Units entry slot 0x30 is above 0 (`L21960`), and for type 0x47 or 0x48 without one (`L17378`). | High / Medium | ● active | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md) |
+| UNIT-313 | ROM1 `R0656`: a name beginning `Hero` clears the equipment gate whatever the mask, sets argument 2 to 1, drops 5 characters and prefixes `Man_` unless the rest begins `Man`; the ten definition equipment cells are skipped. | High / Medium | ● active | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md) |
+
+### UNIT-311
+
+Windows `evidence/nav/r2-rom1/q7-win-L22430.txt` (`R0901..L22431`), `evidence/nav/r1-rom1/q7-win-R0185.txt`,
+`evidence/nav/r2-rom1/q14-win-L17057.txt`; censuses `evidence/nav/r1-rom1/q7-callers-R0185.txt`,
+`evidence/nav/r3-rom1/q7-abs-L06853.txt`.
+
+- `R0901` keeps its `ecx` in `[ebp-0x14]` (`L22432`), stores the vtable `L00001`, builds a string from
+  `L06853` (`L13982..L22433`), pushes it and calls `R0185` with `ecx = [ebp-0x14]` (`L22434..L00495`).
+- `R0185` keeps `ecx` in `[ebp-0x28]` and stores dword `[[ebp-0x28]+0x3c]` = 0 at `L06151`. Its call of the class
+  setup `R0184` (`L00493`) runs only when `L04697` on the name returns above 0 (`L22435`, `jle`).
+- `R0185` has five rel32 callers, the constructors `R0901`, `R0501`, `L06022`, `L06020`, `L06021`.
+- `L06853` appears as an immediate or absolute operand once in the decoded `.text`, the push at `L13982`; it lies
+  past the file bytes of `.data`, so it is zero at load. UNIT-169 states the empty-name skip.
+
+**Confidence.** High for the stores, the base registers and the gate. Medium that `L06853` is empty when the
+constructor runs: a store through a base register or a block copy into it is outside the census.
+
+**Unknown.** Whether any of the never-referenced cast entries reads this actor: a run that breaks on them in a mission
+with computer casters.
+
+### UNIT-312
+
+Windows `evidence/nav/r2-rom1/q14-win-L12604.txt` (`L12604..L22436`), `q14-win-L17057.txt`; censuses
+`evidence/nav/r1-rom1/q14-disp140.txt` (149 operands with displacement 0x140, 28 stores),
+`q14-callers-R0184.txt` (one rel32 site, `L00493` in `R0185`).
+
+- `L12604..L21960`: when the Units entry value at slot 0x30 is above 0, the setup ORs 2 into actor byte +0x4c,
+  allocates 0x1c bytes, constructs them with `R0462` and stores the object at actor+0x140. The loop at `L22437`
+  then reads slots 0x30 + 2i for i = 0..2 (UNIT-SPELL-007).
+- `L16836..L17378`: for actor word +0xe equal to 0x47 or 0x48 it ORs 6 into +0x4c and, when +0x140 is 0, stores
+  a new 0x1c object built by `R0462` at +0x140.
+- The shared initialiser `R0185` stores +0x140 = 0 (`L17057`) and calls the setup for a name of nonzero length
+  (UNIT-311), for every constructor that passes one.
+
+So a creature built with its class name whose entry lists Spell 1, or of type 0x47 or 0x48, holds a book at +0x140,
+and the sender arm of UNIT-231 then writes its drawable +0x1c when an update carries bit 0x400000.
+
+**Confidence.** High for the two stores and their gates. Medium that map creatures pass their class name: the
+constructors' callers are not read here. The other 26 stores are not typed here;
+the census lists their owners.
+
+**Unknown.** Whether the information card's spellcaster caption shows for such a creature: a run that opens the card
+of a spell-casting creature.
+
+**Amends.** UNIT-231: "a creature keeps 0" holds only for a creature without a book.
+
+### UNIT-313
+
+Window `evidence/nav/r1-rom1/q12-win-R0656.txt` (`R0656..L21882`, 256 instructions); texts
+`evidence/nav/r1-rom1/q12-asc-L09562.txt` (`Hero`), `evidence/nav/r2-rom1/q12-asc-L22438.txt` (`Man`),
+`q12-asc-L09564.txt` (`Man_`), `q12-asc-L04508.txt` (`Unknown`).
+
+- The gate local `[ebp-0x1c]` = (argument 3 == 0) (`L12762..L12764`).
+- After the optional '.' split, `R0996` (Find) of `Hero` in the name returning 0, that is a name beginning with
+  `Hero`, enters the arm `L13875`: argument 2 = 1, the gate = 0, the name = its tail from offset 5. When Find of
+  `Man` in that tail is not 0, the name becomes `Man_` + tail (`L22439..L22440`).
+- Every path then stores `Unknown` in actor +0x80 and, by the flag `[ebp-0x18]` and the number `[ebp-0x10]`, may
+  replace it with an entry of the table `L07955` (number below 7) or `L07956` (below 10), then searches the
+  Humans collection `L02111` from index 1 by the name.
+- At `L03517` a zero gate jumps to `L13963`, past the ten-cell equipment loop (UNIT-PLACEGEAR-098).
+
+So a definition reached through a `Hero` name gets no definition equipment from this constructor, for any mask. This
+names the special identifier-prefix branch of UNIT-PLACEGEAR-098.
+
+**Confidence.** High for the tests, stores and the jump. Medium for the equipment the actor ends with: callers may
+equip it after the constructor returns, and the code after `L13963` is not read.
+
+**Unknown.** Which placements carry a `Hero` name.

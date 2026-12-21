@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6955. Observation: 143. Static analysis: 6040. Mixed: 772.
+Claims labelled: 6968. Observation: 143. Static analysis: 6053. Mixed: 772.
 
 ## Ledger ai
 
@@ -701,6 +701,8 @@ Claims labelled: 6955. Observation: 143. Static analysis: 6040. Mixed: 772.
 | AI-1402 | static analysis | ● active |
 | AI-1403 | static analysis | ● active |
 | AI-1410 | static analysis | ● active |
+| AI-1440 | static analysis | ● active |
+| AI-1441 | static analysis | ● active |
 | AI-1411 | static analysis | ● active |
 
 ## Ledger alm
@@ -4854,6 +4856,10 @@ Claims labelled: 6955. Observation: 143. Static analysis: 6040. Mixed: 772.
 | R2-ENGINE-4863 | static analysis | ● active |
 | R2-ENGINE-4864 | static analysis | ● active |
 | R2-ENGINE-4865 | static analysis | ● active |
+| R2-ENGINE-4890 | static analysis | ● active |
+| R2-ENGINE-4891 | static analysis | ● active |
+| R2-ENGINE-4892 | static analysis | ● active |
+| R2-ENGINE-4893 | static analysis | ● active |
 | R2-ENGINE-4870 | static analysis | ● active |
 | R2-ENGINE-4871 | static analysis | ● active |
 | R2-ENGINE-4872 | static analysis | ● active |
@@ -6815,6 +6821,10 @@ Claims labelled: 6955. Observation: 143. Static analysis: 6040. Mixed: 772.
 | TOWN-613 | static analysis | ● active (branch candidate) |
 | TOWN-618 | static analysis | ● active |
 | TOWN-628 | static analysis | ● active |
+| TOWN-668 | static analysis | ● active |
+| TOWN-669 | static analysis | ● active |
+| TOWN-670 | static analysis | ● active |
+| TOWN-671 | static analysis | ● active |
 
 ## Ledger trigger
 
@@ -7023,7 +7033,7 @@ Claims labelled: 6955. Observation: 143. Static analysis: 6040. Mixed: 772.
 | UNIT-224 | static analysis | ● active |
 | UNIT-225 | static analysis | ● active |
 | UNIT-230 | static analysis | ● active |
-| UNIT-231 | static analysis | ● active |
+| UNIT-231 | static analysis | ● active (amended) |
 | UNIT-236 | static analysis | ● active |
 | UNIT-239 | static analysis | ● active |
 | UNIT-245 | static analysis | ● active (amended) |
@@ -7038,6 +7048,9 @@ Claims labelled: 6955. Observation: 143. Static analysis: 6040. Mixed: 772.
 | UNIT-270 | static analysis | ● active |
 | UNIT-281 | static analysis | ● active |
 | UNIT-282 | static analysis | ● active |
+| UNIT-311 | static analysis | ● active |
+| UNIT-312 | static analysis | ● active |
+| UNIT-313 | static analysis | ● active |
 
 ## Ledger video
 

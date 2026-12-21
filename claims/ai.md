@@ -15146,6 +15146,52 @@ access pattern; the resolver `R0421` and the meaning of `[ebp-0x40]` were not re
 
 **Amends.** None. **Extends.** `AI-452`.
 
+## Executor and AI-pass facts for two divergence questions (EXP-0719)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1440 | ROM1, in the two censuses: no dword or immediate or absolute operand points into `R0042..R0004` except the executor's two calls of `R0042` and branches inside the range; none equals a piece start after `L19329`. | High / Medium | ● active | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md) |
+| AI-1441 | ROM1 AI driver `R0076` calls the Group dispatcher in one call for each Group that passes the `session+0xb388` / +0x45 gate; on the counter route it runs only at counter low 4 bits 6, so those calls share one phase of 16. | High / Medium | ● active | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md) |
+
+### AI-1440
+
+Censuses `evidence/nav/r1-rom1/q10-dwr.txt` (every dword at every byte offset of every section with a value in the
+range: 0 hits) and `q10-abs.txt` (every immediate and absolute operand of one linear `.text` decode in the range:
+40 hits); window `evidence/nav/r7-rom1/q10-win-R0042.txt`.
+
+- Two hits come from outside the range: the calls of `R0042` at `L06107` and `L00106` in the executor
+  `R0016`. The other 38 are branch targets of branches inside the range, none equal to `L13263`, `L14680`,
+  `L14681`, `L14742` or `L14682`.
+- `R0042` ends with `ret 8` at `L19329`, so no fall-through reaches `L13263`.
+
+So the pieces holding five of the seven call sites of the `mover+0x98` setters are reached by no reference this
+image encodes in a form searched: no hit equals `L13263`, `L14680`, `L14681`, `L14742` or `L14682`.
+
+**Confidence.** High for the two censuses over the populations named. Medium that the pieces never run: a target formed
+by register arithmetic is outside both censuses.
+
+**Unknown.** Settle with the original: break at the five piece starts during a skirmish with computer groups.
+
+### AI-1441
+
+Windows `evidence/nav/r1-rom1/q11-win-R0076.txt` (256 instructions from `R0076`),
+`evidence/nav/r7-rom1/q11-win-R0147.txt`.
+
+- `R0147` reads the counter `[ecx+4]`, masks 0xf and calls `R0076` at `L00279` only when it equals 6
+  (`L00848`, `jne`); the actor walk `R0193` follows at `L01863` on every call.
+- `R0076` walks the Player list it is given (`L21782..L21789`) and each Player's Group list at +0x24
+  (`L21790..L21794`); for each Group it calls `R0023` when `session+0xb388` is nonzero or the byte +0x45 of
+  the Group's +0x3c object is nonzero (`L00658..L00282`), then steps to the next Group (`L21799..L21783`) and the
+  next Player (`L21792..L22395`). No counter is read in the walk (AI-ARBITER-057 reads the same gate).
+
+So no Group or actor has its own phase on the counter route. Inference (Medium): a Move reissued by a Group's AI call
+lands at the next counter value whose low four bits are 6, the same value for all Groups.
+
+**Confidence.** High for both bodies, read from instructions; the walk has no other exit than its two loop tests.
+Medium that the counter route is the only route into `R0076`: its callers were not censused here.
+
+**Unknown.** Which Groups hold +0x45 = 0 (a human participant's Group would then get no AI call, so no reissue).
+
 ## Cast cursor tables and the class of the cast-click test (EXP-0716)
 
 | ID | Claim | Confidence | Status | Evidence |

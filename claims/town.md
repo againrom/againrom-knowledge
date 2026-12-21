@@ -4110,3 +4110,105 @@ to the shared character panel: which reader draws the shared character panel was
 
 **Unknown.** Which of the 9 readers draws each half where, and whether a reader draws the 242-row bitmap into a
 240-row surface. Settle with a read of `R0379` and `R2328`.
+## Shop and inn code facts for four divergence questions (EXP-0719)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-668 | ROM1: of 37 `push 0x446` sites none sends to the shop view `[campaign+0xf0]` in the instructions read; seven send it to an object's +0xcc child, one right after the shop's leave, and the base key handler `R0818` to itself on Esc. | High / Medium | ● active | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md) |
+| TOWN-669 | ROM1 shop: the getter `L13538` that gates `shop2` returns dword +8 of the trade table's +0x84 object, the grid's entry list, whose +8 bounds the entry walk of `R1271`; `shop2` needs a nonempty table. | High / Medium | ● active | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md) |
+| TOWN-670 | ROM1 shop figure idle `L09659`: each call draws a fresh limit 30000 + `L09664`(30000), 0..29999 from the CRT `rand`, and requests start.wav once timeGetTime less a process-wide stamp exceeds it; a second draw is unused. | High / Medium | ● active | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md) |
+| TOWN-671 | ROM1 inn roster cell test `R1528` returns the first i below [o+0xc8] + [o+0xf0] whose rectangle this+0x60+16i holds the point less the origin [o+8], [o+0xc], else -1; it reads no cell kind. | High | ● active | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md) |
+
+### TOWN-668
+
+Census `evidence/nav/r1-rom1/q4-abs446.txt` (every immediate and absolute operand 0x446 of one linear `.text` decode:
+50 hits, 37 `push 0x446`, 13 compares and subtractions). Receivers: 8 instructions after each push
+(`evidence/nav/r4-rom1/q4-push-*.txt`) and the windows `evidence/nav/r2-rom1/q4-win-L20917.txt`,
+`q4-win-L20476.txt`, `q4-win-L22396.txt`, `q4-win-R0818.txt`, `evidence/nav/r5-rom1/q4-pre-*.txt`;
+callers `evidence/nav/r3-rom1/q4-callers-R0818.txt`, `evidence/nav/r6-rom1/q4-callers-self446.txt`; the shop view's
+key slot `evidence/nav/r3-rom1/q4-win-R1732.txt`.
+
+- To `[base+0xcc]` through its slot +0x48 (7): `L22397`, `L22398`, `L22399` in the pump `R0509` (base the
+  campaign `[ebp-0x10]`), `L22400`, `L22401`, `L22402`, `L22403` (base not typed). The pump arm `L20917` first calls the leave `R1758` on
+  `[campaign+0xf0]` (when `campaign+0x3dc` has bit 0x2) and `R0384` on `[campaign+0xcc]` with the shop view, then
+  sends 0x446 to `[campaign+0xcc]`.
+- To the object itself (5): `L22404`, `L22405`; `L22406` in `R0818`, which sends it on key 0x1b and is
+  slot +0x6c of 19 vtables (19 `.rdata` dwords) and has 3 rel32 callers; `L22407` and `L22408`, the bodies of
+  `L22409` and `L22410`, each with one rel32 caller (`L22411`, `L22412`).
+- To `R0716` directly with a frame-local receiver (7, in `R0737`..`R0708`), to `R0668` on
+  `[L03615]` or a pushed register (17, in `R0362`..`R1671`), to the post wrapper `R1990` (1, `L22413`).
+- The shop view's key slot `R1732` (cell `L22414`) handles key 0x1b by the leave and key 0xd by returning 1;
+  it sends no 0x446, and `R0818` is not in the shop view's table.
+
+So the shop view's +0x144 store on 0x446 (SHOP-194) has no sender found that targets the shop view; the leave's
+0x445 remains its known message route.
+
+**Confidence.** High for every read site and its receiver register. Medium for the absence: the 25 receivers held in
+frame locals, registers or `[L03615]` and the callers of `L22409` and `L22410` were not typed, and a router
+that forwards 0x446 from `[campaign+0xcc]` to its children was not read.
+
+**Unknown.** The class of `[campaign+0xcc]` and whether it forwards 0x446.
+
+### TOWN-669
+
+Windows `evidence/nav/r1-rom1/q5-win-L13538.txt`, `q5-win-L22415.txt`, `q5-win-R1271.txt`,
+`q5-win-R1760.txt`, `evidence/nav/r2-rom1/q5-win-L22416.txt` (from `R0243`); census
+`evidence/nav/r1-rom1/q5-callers-listset.txt`.
+
+- `R1760` calls `L13538` with `ecx = [[view+0x70]+0x84]` (`L22417..L22418`); `L13538` loads
+  `[this+8]`.
+- `L22415` stores its argument at `[ecx+0x84]`; it is slot +0x90 of the four grid tables (`.rdata` cells
+  `L22419`, `L22420`, `L22421`, `L22422`, the last in the trade table's table `L09938`, SHOP-TRAY-024).
+  Slot +0x94 (`L09915`) sets +0x84 from its argument's +0xc8.
+- `R1271`, a method of the same grid, loads `[this+0x84]`, takes its +8 as a count (`jle` when not positive) and
+  walks the element pointers at its +4 for that many entries. `R0243` indexes `[[this+0x84]+4]` with an index the
+  slot +0x78 add returns.
+
+So the getter returns the number of entries in the trade table's list, and `shop2` replaces `shop1` (TOWN-517) on
+the first idle message after the table holds an entry.
+
+**Confidence.** High for the reads, the slot cells and the walk. Medium that the list at +0x84 during a visit is the
+table's own entry list: the caller of slot +0x90 or +0x94 for the trade table is not read.
+
+**Unknown.** The meaning of `campaign+0x3dc` bit 8, the other gate of the idle arm.
+
+### TOWN-670
+
+Windows `evidence/nav/r2-rom1/q6-win-L09659.txt` (`L09659..L22423`), `evidence/nav/r8-rom1/q6-win-L22424.txt`,
+`evidence/nav/r1-rom1/q6-win-L09664.txt`, `q6-win-R0179.txt`; import `evidence/nav/r7-rom1/q6-imp-L00849.txt`
+(`WINMM.dll` `timeGetTime`).
+
+- On the first call a guard bit of `L22425` is set and the stamp `[L22426]` = timeGetTime. Every call then reads
+  timeGetTime and draws D = 30000 + `L09664`(30000) into a local, before the figure bit tests.
+- With figure bits 0x10, 0x20 and 0x40 clear and now − stamp > D (unsigned), and the trade table's speech
+  (`tray+0x20b0`, `L09665`) not playing: start.wav (`view+0xb0`) is requested when it exists and is not playing
+  (`L13084`), and in either case the stamp becomes now (`L22427`). Then 10000 + `L09664`(10000) is drawn into
+  the same local, which nothing reads before the return `L22428`.
+- `L09664(n)` = ((r · n) / 0x7fff) mod n with r from `R0179`, the per-thread LCG state × 214013 + 2531011,
+  bits 16..30: a value in 0..n−1.
+
+So the delay is at least 30 s and, when the gates pass, the repeat fires on the first paint after the elapsed time
+exceeds that paint's draw (30..60 s plus up to one paint interval; Medium). Each call consumes one draw, two after a
+request, on the path read.
+
+**Confidence.** High for the body, the draw arithmetic and the import. Medium for the stamp being process-wide: the
+statics at `L22425` and `L22426` have no other writer in this window; no census of them was run.
+
+**Unknown.** The figure paint rate, which sets the delay's distribution; a run that times the repeats settles it.
+
+### TOWN-671
+
+Window `evidence/nav/r1-rom1/q13-win-R1528.txt` (`R1528..L22429`, 70 instructions, whole); import
+`evidence/nav/r7-rom1/q13-imp-L01178.txt` (`USER32.dll` `PtInRect`).
+
+- With o = `[this+0x5c]`: x = point.x − [o+8], y = point.y − [o+0xc]. For i from 0 while i < [o+0xc8] + [o+0xf0]
+  (re-read each pass) it calls PtInRect on this + 0x10·((i mod 6) + 6·(i div 6 + 1)) = this + 0x60 + 0x10·i and
+  returns i on a hit; it returns −1 when the sum is not positive or no rectangle holds the point.
+- No other field of the object is read.
+
+Every cell rectangle below the sum yields its index (whether the cell is occupied is not tested here); with TOWN-066's
+counts (mercenaries, then talkers), a press on either kind reaches the roster press of TAVERN-027 (Medium: the press
+handler is not read here).
+
+**Confidence.** High for the listing: one whole listing with two exits and no call besides PtInRect. Medium for the
+press composition with TOWN-066 and TAVERN-027.
