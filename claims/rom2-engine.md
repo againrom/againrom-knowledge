@@ -70832,3 +70832,308 @@ of the callees `L2.04965` (no target) and `L2.04142` were not read, so the list 
 read, not closed.
 
 **Unknown.** The members `L2.06596` returns and what `L2.07099` removes.
+## Second-game code facts for twenty more divergence questions (EXP-0718)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4870 | ROM2 EN kill walker `L2.04418` removes nothing for a unit not at state 0x10; `L2.04906` (off-map) and `L2.06937` (then health -600) remove a unit from `[L2.00325]+4` with no state or health test; 12 other remover callers not classified. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4871 | ROM2 EN `L2.08245` (vtable `L2.05003` slot `+0x14`): once no member of `this+0x70` is below stage 3 and `+0xb4` runs out, each call ages members below stage 5; a fall below stage 3 after the latch was not read. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4872 | ROM2 EN `map.reg` fields: 20 reads in 8 routines; the scan-ahead keys only in `L2.05175`, refresh and lookup keys in `L2.05544`, `L2.05532`, `L2.06220`, SpeedMultiplier in `L2.06918`, ScanShift in `L2.19133`, `L2.08426`. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4873 | ROM2 EN StaticScanAhead and DynamicScanAhead enter only `L2.05175`, each in `d + max(d/4, S)` stored at `[ebp-0x24]` and in a compare of `[ebp-0x14]` with `d + S`; read as layer limit and counter (Medium). | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4874 | ROM2 EN command byte `+0x78` is toggled by client message 0x46 subtype 4 (arm `L2.01567`); builder `L2.02136` sends one per selected unit knowing spell n, called only by Ctrl+A `L2.04369` (direct calls only). | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4875 | ROM2 EN command stores via `unit+0x1c4`: `+9` in `L2.00507`, `L2.05543`, `L2.05535`, `L2.05529`, `L2.06194`, `L2.05531`, `L2.08843`; `+0x15` in the first six, 0 in the five setters `L2.05543`..`L2.05531` and `al` in `L2.00507`. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4876 | ROM2 EN footprint clear `L2.03585` and set `L2.03584` are called only from `L2.03569`, which has 14 direct call sites in 9 routines and no pointer-table reference. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4877 | ROM2 EN application object `+0x598` (the save driver's pair object) is reached by 25 `add reg, 0x598` sites, 23 in 14 routines and 2 outside any inventory function; the methods called are named by address, their row semantics unread. | Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4878 | ROM2 EN save page command 0x41a opens the page only when application `+0x404` is 0 or 1 and otherwise does nothing; F2 posts it only then and with `+0x5d8` = 2; the menu child with command 0x41a gets slot `+0x1c`(1, 0) in modes 0 and 1. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4879 | ROM2 EN the save page arm and the F2 arm test no mission outcome: only application `+0x404` (0 or 1) and, for F2, `+0x5d8` = 2. | Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4880 | ROM2 EN Player numbers past 31 come, in the registration body read, only from the counter for a Player with `+0x2c` = 0; the map builder stores `+0x2c` = 1 before registering, the join routine `L2.00195` stores 0. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4881 | ROM2 RU death-drop chain `L2.01811`, `L2.05620`, `L2.05621` equals EN `L2.01810`, `L2.08463`, `L2.09685` under operand masking, 20 of 20, 28 of 28 and 145 of 145 positions; the wrapper returns at once when the sack add returns 0. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4882 | ROM2 EN message 0x412 (hero panel `+0x70` toggle) is sent by two routines of the panel class: `L2.19859` on message 9 with `+0x404` bits 0x200 and 0x400 clear, and `L2.05166` on a pointer event inside a rectangle. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4883 | ROM2 EN `L2.00283`, the routine holding the second init call `L2.15988`, has no direct call or jump, no aligned dword in any section and no immediate operand equal to its address. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4884 | ROM2 EN cursor art: 28 names under `graphics\cursors\` (23 `sprites.16a`, 5 `.256`), each pushed once by `L2.05080`; which state shows which is not read. | High / Unknown | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+
+### R2-ENGINE-4870
+
+EN `allods2.exe` (SHA-256 `0eaa9673...b0c7`). Windows `evidence/nav/p1/q1-bb99.txt`, `q1-after-L2.19660.txt`,
+`evidence/nav/p3/q1-L2.04906.txt`, `q1-L2.19860.txt`, `q1-L2.01850.txt`; censuses `evidence/nav/p1/q1-callers-L2.04533.txt`,
+`evidence/nav/p2/q1-abs-L2.00325.txt`, `evidence/nav/p3/q1-callers-L2.04906.txt`.
+
+- Kill walker. The target of its `jne L2.19659` is `lea ecx, [ebp-0x14]` / `call L2.00212` / `jmp L2.19861`: the
+  iterator steps to the next node and the loop resumes. No removal lies on that path. The 80 instructions from
+  `L2.19660` follow the walker's own removal call at `L2.19724` and call no list remover.
+- Remover census. `L2.04533` has 19 direct call sites in 18 routines. Six of these routines read `[L2.00325]`
+  themselves (44 absolute reads in the image). In two the global's `+4` is the receiver of the call:
+  - `L2.04906`: returns when unit byte `+0x4c` bit 8 is set; else `L2.03601`(unit) on `[L2.01839]`, bit 8 set,
+    `mov ecx, [L2.00325]` / `add ecx, 4` / `call L2.04533` (`L2.19862`..`L2.19863`), two records through `L2.05694`. It
+    reads neither `+0x54` nor `+0x94`. Direct callers: `L2.17314`, `L2.17315`, `L2.17316`, `L2.17317`, `L2.17313`.
+  - `L2.06937`: the same receiver at `L2.19860`..`L2.19864`, then unit `+0x14` = 0 and health word `+0x94` = -600
+    (`L2.15301`).
+  - `L2.01850` removes from `this+0xa8` (`L2.19865`), not from the global's list. In `L2.01664`, `L2.01692` and
+    `L2.08237` the global is read away from the call sites, whose receivers were not read.
+
+**Confidence.** High for the read bodies and the two censuses. Medium for completeness: the 12 routines that call the
+remover without reading the global take the receiver from a register or an argument and were not classified.
+
+**Unknown.** Which game events reach `L2.04906` or `L2.06937` for a unit below 0 health at state 0.
+
+### R2-ENGINE-4871
+
+EN windows `evidence/nav/p1/q3-caller-L2.08245.txt`, `evidence/nav/p2/q3-tail-L2.19866.txt`; census
+`evidence/nav/p2/q3-callers-L2.08245.txt` (no direct call; one dword, `.rdata` `L2.19867` = vtable `L2.05003` + 0x14).
+
+1. Entry runs `L2.08581`. When `+0xc0` is 0 it walks the list at `this+0x70`: a member with byte `+0x13c` below 3 ends
+   the call (`L2.19868`..`L2.19869`, `jmp L2.19870`, the epilogue); with none, `+0xc0` = 1 (`L2.18974`).
+2. `+0xb4` is decremented; while the old value is above 0 the call ends (`L2.18976`..`L2.19871`).
+3. Else for each member of the same list with `+0x13c` below 5: word `this+0x42` = 0xfda7 (-601) through the `this`
+   pointer `[ebp-0x40]` (`L2.19872`), then `L2.08328` on the member (`L2.08479`).
+4. Then it walks the list at `[this+0x14]+0x28` for an element whose `+0x1c` equals `this+0xac` and `L2.02798` returns
+   above 0 (end); with none it builds a 0x50-byte object (`L2.04046`), sets its `+0x1c` = `this+0xac`, adds it
+   (`L2.04047`) and calls `L2.08237`(object) (`L2.18973`).
+
+Once `+0xc0` is latched the first scan is skipped, so step 3 ages every member below stage 5, whatever its stage then.
+
+**Confidence.** High for the body. Medium for the rate: which loop calls slot `+0x14` and how often was not read here.
+
+**Unknown.** The class of vtable `L2.05003` and what fills `this+0x70`; whether a member can be below stage 3 after
+the latch; the event that calls slot `+0x14`. The registry entry for `L2.08245` states `+0x42` stored through the
+element; the listing stores it through `this`: the entry is doubtful and unused.
+
+### R2-ENGINE-4872
+
+EN census `evidence/nav/p1/q4-mapreg.txt` (every instruction of one linear decode of `.text` with a base-register
+memory operand at one of the eight displacements, 28 rows), immediate censuses `evidence/nav/p2/q4-imm-scan.txt`,
+`q4-imm-speed.txt`, `q4-imm-shift.txt` (0 rows each), constructor windows `evidence/nav/p12/q4-ctor-L2.19873.txt`,
+`q4-ctor-L2.19874.txt`, `evidence/nav/p11/q4-ctor-L2.19875.txt` and key strings `evidence/nav/p12/q4-keys.txt`.
+
+The constructor stores the getter `R2.0113`(section, key) result of each key at its field: ScanShift (Scanning)
+`+0x2a004`; Path Finding SpeedMultiplier `+0x58d84` (default 8 pushed), StaticScanAhead `+0x58584`, DynamicScanAhead
+`+0x58588`, StaticRefreshRate `+0x5858c`, DynamicRefreshRate `+0x58590`, DynamicByStaticLookup `+0x58594`,
+StaticIsntNeeded `+0x58598`. Loads, by routine (inventory owner):
+
+| Field | Routines (sites) |
+|---|---|
+| `+0x58584` | `L2.05175` (`L2.19177`, `L2.19178`, `L2.19130`) |
+| `+0x58588` | `L2.05175` (`L2.19180`, `L2.19181`, `L2.19182`) |
+| `+0x5858c` | `L2.05544` (`L2.19184`) |
+| `+0x58590` | `L2.05544` (`L2.19186`), `L2.05532` (`L2.19187`) |
+| `+0x58594` | `L2.06220` (`L2.19189`, `L2.19190`, `L2.19191`) |
+| `+0x58598` | `L2.05532` (`L2.19193`, `L2.19194`), `L2.06220` (`L2.19195`) |
+| `+0x58d84` | `L2.06918` (`L2.19876`, `imul`) |
+| `+0x2a004` | `L2.19133` (`L2.19161`), `L2.08426` (`L2.19162`, `L2.19163`), constructor (`L2.19160`) |
+
+**Confidence.** High for the rows. Medium for completeness: a pointer to an inner block of the terrain object, or a
+block copy, would read a field at another displacement and is outside both censuses.
+
+**Unknown.** The role of each read other than those of R2-ENGINE-4873.
+
+### R2-ENGINE-4873
+
+EN windows `evidence/nav/p2/q5-L2.19877.txt`, `q5-L2.19878.txt`, `evidence/nav/p3/q5-L2.19879.txt`, `q5-L2.19880.txt`, over the
+six sites of R2-ENGINE-4872's census for `+0x58584` and `+0x58588`. Let d be the low word of `[ebp-0x18]`.
+
+- `L2.19881`..`L2.19882` (`+0x58584`) and `L2.19883`..`L2.19884` (`+0x58588`): `cmp d >> 2, S`; above: word
+  `[ebp-0x24]` = d + (d >> 2); else d + S. That is `d + max(d/4, S)`.
+- `L2.19130`..`L2.19131` (`+0x58584`) and `L2.19182`..`L2.19885` (`+0x58588`): low word of `[ebp-0x14]` compared with
+  d + S; at or above, `jge L2.19199` / `jge L2.19886`.
+
+No other instruction of the census or of the immediate census reads either field.
+
+**Confidence.** High for the six sites and for the census rows. Medium for the reading of `[ebp-0x14]` as the layer
+counter and of `[ebp-0x24]` as the limit: their other uses in `L2.05175` were not read.
+
+**Unknown.** Whether a passability test or a refill band of the search bounds its reach by other means.
+
+### R2-ENGINE-4874
+
+EN windows `evidence/nav/p3/q7-arm-L2.11370.txt`, `evidence/nav/p4/q7-d2-L2.09326.txt`, `evidence/nav/p6/q7-arm-L2.09273.txt`,
+`evidence/nav/p7/q7-send4-L2.02136.txt`, `evidence/nav/p8/q7-key-L2.04369.txt`, `evidence/nav/p3/q13-L2.19887.txt`; tables
+`evidence/nav/p4/q7-t2-L2.01870.txt`, `evidence/nav/p5/q7-t3-L2.19888.txt`, `evidence/nav/p9/q13-keytab-L2.06532.txt`; census
+`evidence/nav/p7/q7-callers-L2.02136.txt`.
+
+1. Dispatch in `L2.00171`: record byte `+9` minus 2 indexes byte table `L2.01868`; kind 0x46 (index 0x44) gives entry
+   21 of table `L2.01870`, `L2.09273`. There record dword `+0xa` minus 1 indexes byte table `L2.19889`; subtype 4 gives
+   entry 3 of table `L2.19888`, `L2.01567`.
+2. Arm `L2.01567`: unit = `L2.01661`(word `+5`, low word of `+0xe`); with a unit and its `+0x1c4` block, byte `+0x78` =
+   0 when it equals `+0xe` >> 16 (`L2.14300`), else that value's low byte (`L2.14288`); then `L2.14323` on `[L2.01066]`.
+3. Builder `L2.02136`(n): for each entry of the table at `this+0x9d0` whose object has `+0x80` nonzero (`L2.02988`) and
+   bit n of `+0x1c`, a record at `L2.08388` with byte `+9` = 0x46, `+0xa` = 4, `+0xe` = entry key | n << 16, dispatched
+   by `L2.00871` on `L2.00872`; then object byte `+0x118` = n.
+4. Its one direct call, `L2.19547` in `L2.04369`, runs on key 0x41 or 0x61 with `[L2.01559]` nonzero and passes
+   `[L2.02137 + 4i]` for a cell i with `[L2.02150 + 4i]` nonzero. Key 0x11 sets `[L2.01559]` = 1 in the key handler
+   `L2.06472` (arm `L2.19890`).
+
+**Confidence.** High for the dispatch, the arm, the builder and its call. Medium that `L2.02136` is the only builder of
+kind 0x46 subtype 4: other record builders were not censused.
+
+**Unknown.** Whether a computer-owned unit can stand in the client table at `this+0x9d0`.
+
+### R2-ENGINE-4875
+
+EN census `evidence/nav/p1/q8-cmd.txt` (`pair`: each `mov r32, [base+0x1c4]`, then memory operands on that register at
+`+8`, `+9`, `+0x12` .. `+0x15` in the next 16 instructions until the register is written; a call ends eax, ecx,
+edx; 121 rows).
+
+| Byte | Routine (inventory owner) | Stores |
+|---|---|---|
+| `+9` | `L2.00507` | 4 (`L2.02899`); 0 (`L2.19891`, `L2.19892`, `L2.19893`, `L2.19894`, `L2.19895`); 0xff (`L2.19896`) |
+| `+9` | `L2.05543`, `L2.05535`, `L2.05529`, `L2.06194`, `L2.05531` | 3, 1, 2, 2, 3 |
+| `+9` | `L2.08843` | 0 (`L2.17352`, `L2.17362`) |
+| `+0x15` | `L2.00507` | `al` (`L2.19897`, `L2.19898`) |
+| `+0x15` | `L2.05543`, `L2.05535`, `L2.05529`, `L2.06194`, `L2.05531` | 0, next to their `+9` store |
+
+No word or dword store covers `+9` or `+0x15` in the census.
+
+**Confidence.** High for the rows. Medium for completeness: a store through a `this` pointer of a block method, a
+pointer held past 16 instructions and a block copy are outside the census.
+
+**Unknown.** The values `L2.00507` stores at `+0x15`.
+
+### R2-ENGINE-4876
+
+EN censuses `evidence/nav/p1/q10-callers-fp.txt`, `evidence/nav/p2/q10-callers-L2.03569.txt` (direct `E8`/`E9`/`0F 8x`
+sites in `.text` and aligned dwords of every section).
+
+- Clear `L2.03585`: one call, `L2.14860`. Set `L2.03584`: `L2.14858`, `L2.14859`. All three lie in `L2.03569`; no dword
+  equals either address.
+- `L2.03569`: 14 calls, no dword: `L2.05175` (2), `L2.00314`, `L2.03601`, `L2.06922` (2), `L2.06919` (2), `L2.03571`
+  (2), `L2.06917` (2), `L2.13057`, `L2.05941`.
+
+**Confidence.** High for the censuses. Medium for "only": a call through a register or a computed address is outside
+them.
+
+**Unknown.** Which of the nine routines run on each cancellation and teardown of a step.
+
+### R2-ENGINE-4877
+
+EN window `evidence/nav/p8/q12-L2.19899.txt` (the save driver's `add ecx, 0x598` / `call L2.00382` at
+`L2.06120`..`L2.04490`); immediate census `evidence/nav/p9/q12-imm598.txt` (27 rows, 25 `add reg, 0x598`); six
+instructions from each site `evidence/nav/p10/`. First call after each site, by routine:
+
+| Routine or site | Sites and first call |
+|---|---|
+| `L2.01428` | `L2.04498` → `L2.04497`; `L2.19900` → `L2.06111`; `L2.19901` → `L2.11410`; `L2.19902` → `L2.06083`; `L2.19903`, `L2.19904` → `L2.06091` |
+| `L2.00262` | `L2.04499` → `L2.04497`; `L2.19905` → `L2.06111`; `L2.04422` → `L2.04423`; `L2.19906` → `L2.01855` |
+| `L2.00787` | `L2.19907` → `L2.06112`; `L2.06114` → `L2.06111` |
+| others (routine: site) | `L2.00466`: `L2.06110` → `L2.04424`; `L2.19908`: `L2.04505` → `L2.02059`; `L2.00623`: `L2.19909` → `L2.06085`; `L2.02060`: `L2.13385` → `L2.02062`; `L2.01096`: `L2.04500` → `L2.04497`; `L2.02974`: `L2.06118` → `L2.00383`; `R2.0026`: `L2.06119` → `L2.00383`; `L2.00860`: `L2.06120` → `L2.00382`; `L2.01100`: `L2.19910` → `L2.06112`; `L2.19911`: `L2.19912` → `L2.19913`; `L2.19914`: `L2.04506` → `L2.19915` |
+| no owner | `L2.06108`, `L2.06109` → `L2.19913` |
+
+The displacement census of `+0x598` (`evidence/nav/p1/q12-disp598.txt`, 28 rows) lies wholly in `L2.13381`..`L2.13457`,
+none in these routines.
+
+**Confidence.** Medium: the sites are High, but the first call is not shown to receive the object in every row
+(`L2.04505` and `L2.04506` add to `eax`), and no callee body was read.
+
+**Unknown.** Which callee adds or changes a row, and the row values in play.
+
+### R2-ENGINE-4878
+
+EN windows `evidence/nav/p2/q13-arm41a-L2.02036.txt`, `evidence/nav/p3/q13-L2.19887.txt`, `q13-L2.12658.txt`,
+`q13-L2.00592.txt`, `evidence/nav/p8/q13-L2.12658-b.txt`, `evidence/nav/p9/q13-keysw-L2.19916.txt`; table
+`evidence/nav/p9/q13-keytab-L2.06532.txt`; census `evidence/nav/p2/q13-imm41a.txt` (6 immediates 0x41a).
+
+- Arm `L2.02036` of the application dispatcher: `+0x404` equal to 1 or 0 clears `+0x248` and `+0x148`, builds the
+  0x9c-byte page (`L2.02038`), stores it at `+0x140` and calls `L2.03080`; any other value jumps to `L2.18885` with no
+  call.
+- Key handler `L2.06472`: key minus 8 indexes byte table `L2.06533`; key 0x71 gives entry 13, `L2.19917`: with `+0x404`
+  1 or 0 and `+0x5d8` = 2 it calls `L2.00470`(0x41a, 0, 0); else nothing.
+- Panel constructors `L2.12658` and `L2.00592` create a child with string 0x22 and command 0x41a (`L2.19918`,
+  `L2.19919`). In `L2.12658`, with mode `[ebp-0x10]` (`+0x5d8` of the object `L2.05132` returns) 1 or 0, that child
+  gets virtual `+0x1c`(1, 0) (`L2.19920`..`L2.19921`).
+- The pushes in `L2.19922` and `L2.19923` were not read.
+
+**Confidence.** High for the tests and the arm. Medium for "nothing is shown": `L2.00470` and slot `+0x1c` of the child
+were not read.
+
+**Unknown.** The values `+0x404` holds at each game point, and what slot `+0x1c`(1, 0) does to the child.
+
+### R2-ENGINE-4879
+
+Windows of R2-ENGINE-4878. The save page arm reads application `+0x404` only, and the F2 arm `+0x404` and `+0x5d8`;
+neither reads a mission outcome, a victory flag or a panel. SAVE after Continue on the victory panel reaches the page
+when `+0x404` is then 0 or 1.
+
+**Confidence.** Medium: the value of `+0x404` after Continue was not read, nor the panel's own menu.
+
+**Unknown.** `+0x404` after Continue on the victory panel; what LOAD of such a save shows.
+
+### R2-ENGINE-4880
+
+EN windows `evidence/nav/p1/q15-build-L2.09634.txt`, `evidence/nav/p2/q15-heap-L2.00195.txt`,
+`evidence/nav/p11/q15-reg-R2.0082.txt`; census `evidence/nav/p2/q15-callers-L2.00195.txt`.
+
+- Registration `R2.0082`: after the search (word `+4` stored at `L2.09606`; counter `+0x20` = k + 1 when k is not
+  below it), `+0x2c` nonzero jumps to `L2.19924` (`L2.19925`, `L2.19926`). With `+0x2c` 0 and word `+4` still 0 it logs
+  two strings, stores word `+4` = counter `+0x20` (`L2.09618`) and increments the counter (`L2.19927`).
+- Map builder: the new 0xa80-byte Player gets `+0x2c` = 1 (`L2.19928`) before `call R2.0082` (`L2.09634`); a
+  collection of one Player takes the first one and registers none (`L2.19929`..`L2.19930`).
+- `L2.00195` stores `+0x2c` = 0 (`L2.19931`) before its registration (`L2.09633`); its one direct caller is `L2.19932`
+  in `L2.00197`.
+
+So a map Player never takes the counter. A number of 70 or more needs at least 39 counter registrations while 1..31 are held.
+
+**Confidence.** High for the stores and tests read. Medium for the bound: the search body before `L2.09606` was read in
+this window only for its store, and the number of `L2.00197` runs in a session was not read.
+
+**Unknown.** How many Players `L2.00197` registers in a single-player session.
+
+### R2-ENGINE-4881
+
+EN windows `evidence/nav/r1-en/`, RU windows `evidence/nav/r1-ru/` (RU `allods2.exe` SHA-256 `0bda5944...f109`),
+compare outputs `evidence/nav/r1-ru/cmp-forwarder.txt`, `cmp-wrapper.txt`, `cmp-sackadd.txt` (`compare.py`: each
+instruction to the first `ret`, operands of 0x1000 and above masked).
+
+| EN | RU | Positions equal |
+|---|---|---|
+| forwarder `L2.01810` | `L2.01811` | 20 of 20 |
+| wrapper `L2.08463` | `L2.05620` | 28 of 28 |
+| sack add `L2.09685` | `L2.05621` | 145 of 145 |
+
+The RU wrapper calls `L2.05621` (`L2.19933`) and on 0 takes `je L2.14124` to `ret 0x10`.
+
+**Confidence.** High for the equality of the three bodies under the mask. Medium for the RU behaviour: masking hides any
+difference in operands of 0x1000 and above, including field offsets and call targets, and the callees the sack add
+reaches were not compared.
+
+**Unknown.** The RU callees of the sack add.
+
+### R2-ENGINE-4882
+
+EN census `evidence/nav/p1/q18-imm412.txt` (4 immediates 0x412); windows `evidence/nav/p2/q18-L2.19859.txt`,
+`evidence/nav/p3/q18-L2.19934.txt`, `evidence/nav/p2/q18-L2.19935.txt`, `q18-L2.19936.txt`.
+
+- `L2.19859`: argument 9, and `[ebp-4]+0x404` with bit 0x400 and bit 0x200 clear: virtual `+0x48`(0x412, 0, 0) on
+  `this` (`L2.19937`..`L2.19938`); returns 1 for argument 9.
+- `L2.05166`: `L2.15872`(point) nonzero and `[ebp-0x5c]` 0: `push 0x412` (`L2.19939`).
+- `L2.19940` pushes 0x412 before a call through the import slot `[L2.03844]` with a window handle `[edi+0x1c]`;
+  `L2.19941` returns 0x412 from a value map. Neither is in the panel class.
+
+**Confidence.** High for the four sites. Medium for the class membership of `L2.19859` and `L2.05166` (slots `+0x6c`
+and `+0x58` of vtable `L2.00699` by the registry, not read).
+
+**Unknown.** Which control sends argument 9, and the rectangle `L2.05166` tests.
+
+### R2-ENGINE-4883
+
+EN censuses `evidence/nav/p1/q19-callers-L2.00283.txt` (0 rows), `evidence/nav/p2/q19-imm-L2.00283.txt` (0 rows); window
+`evidence/nav/p3/q19-L2.00283.txt` (`push ebp` / `mov ebp, esp` at `L2.00283`).
+
+**Confidence.** High for the censuses. Medium for "unreached": a computed or unaligned address is outside them.
+
+**Unknown.** A call through a computed or unaligned address; the second argument the init call receives (the
+preregistered question), since no caller was found. The registry note that `L2.00283` may be reached through a pointer
+is doubtful and unused.
+
+### R2-ENGINE-4884
+
+EN census `evidence/nav/p1/q20-ursor.txt`, names `evidence/nav/p2/q20-names.txt`, references
+`evidence/nav/p3/q20-refs.txt` (28 `push` immediates, all in `L2.05080`).
+
+`graphics\cursors\` + `default`, `move`, `swarm`, `attack`, `defend`, `select`, `patrol`, `cast`, `pickup`, `arrow0`
+.. `arrow7`, `sdefault`, `cantput`, `town`, `dice`, `wait`, `backpack` with `\sprites.16a`, and `smove.256`,
+`sattack.256`, `sdefend.256`, `spatrol.256`, `scast.256`.
+
+**Confidence.** High for the names and the loader sites. The names were found by a search for the text `ursor`; art
+named otherwise is outside it. Unknown for which cursor each game state shows, and for the command-panel icons, which
+were not searched.
+
+**Unknown.** The cursor shown per state; the command-panel icon names.
