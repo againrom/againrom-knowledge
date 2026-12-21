@@ -71435,3 +71435,110 @@ cell named by the sync words being the footprint corner, and for which message t
 
 **Unknown.** The ROM2 type records' `+0xf0` (TileSize) values; the use of the third remainder `+0x98`; the second
 vtable bound to the driver.
+
+## Second-game map 60 ogres: placement, start programme, script patrol and one save (EXP-2331)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4940 | Map 60 (`scenario.res` `60.alm`, RU and EN byte-equal) holds six Ogre.2 records (id 617), all owner 4: ids 20..24 in group 1 at cells (17,12), (14,15), (12,18), (20,16), (22,24); id 25 alone in group 2 at (23,27). | High | ✔ promoted (branch candidate) | [EXP-2331](../experiments/EXP-2331-rom2-m60-ogre-patrol/EXP-2331.md) |
+| R2-ENGINE-4941 | No map-60 placement field selects an ogre's behaviour (no type-10 record); the script compile, if argument 2 is nonzero and Session +0x74 is 0 (callers unread), gives each group of a player whose number is not 1 Guard B (programme 0x12). | High / Medium | ✔ promoted (branch candidate) | [EXP-2331](../experiments/EXP-2331-rom2-m60-ogre-patrol/EXP-2331.md) |
+| R2-ENGINE-4942 | Map 60 trigger 0 (always true, latch 1) runs action 6 selector 14 on group 2, reaching the patrol setter of R2-ENGINE-1623: ogre id 25 is given order 0xa between its cell and (82, 83); no node names group 1 or an ogre by slot. | High / Medium | ✔ promoted (branch candidate) | [EXP-2331](../experiments/EXP-2331-rom2-m60-ogre-patrol/EXP-2331.md) |
+| R2-ENGINE-4943 | One mission-60 save is consistent (stored values only): the five group-1 ogres on their placement cells, order 0xb, programme 0x12; the group-2 ogre at (32, 36), order 0xa, programme 0, list (23,27), (82,83). | High / Medium | ✔ promoted (branch candidate) | [EXP-2331](../experiments/EXP-2331-rom2-m60-ogre-patrol/EXP-2331.md) |
+
+### R2-ENGINE-4940
+
+Population: member `60.alm` of `scenario.res` in `rom2-ru` and `rom2-en`; the two members have one SHA-256
+(`cbff0ae6...`), version 1300, 144 x 144 cells, 6 players, 96 type-6 records. Records are read with the type-6 layout of
+the format page (R2-ENGINE-2281, R2-ASSET-316): flag 0x10 clear (Units arm) and definition id 617, the Units row
+`Ogre.2` (row 85). No record has id 616, 618, 619 or 805.
+
+| Record | Id (0x28) | Owner (0x18) | Group (0x2c) | Cell (x >> 8, y >> 8) |
+|---:|---:|---:|---:|---|
+| 0 | 20 | 4 | 1 | (17, 12) |
+| 1 | 21 | 4 | 1 | (14, 15) |
+| 2 | 22 | 4 | 1 | (12, 18) |
+| 3 | 23 | 4 | 1 | (20, 16) |
+| 4 | 24 | 4 | 1 | (22, 24) |
+| 5 | 25 | 4 | 2 | (23, 27) |
+
+Every one has fractions 128/128, flags 0x0c and 0x10 zero, health pair -1/-1 and type-8 index 0. No other record of
+the map, in any owner, carries group number 1 or 2, so a script group reference to 1 or 2 resolves to these groups
+(R2-ENGINE-2502). Evidence: `evidence/derived/alm-ogres-*.tsv`, `alm-group-members-*.tsv`, `summary.tsv`.
+
+### R2-ENGINE-4941
+
+Map data: type-0 dword 0x84 is 1 and the map has no type-10 record, so the type-10 pass does not run and no group
+entry applies (R2-ASSET-120, R2-ASSET-122). The unit record holds no behaviour field (R2-ENGINE-2281, R2-ENGINE-1510);
+its group number 0x2c only decides which group a unit joins (R2-ENGINE-2280).
+
+Program, read here in both roots (`evidence/derived/native/*-compile-group-loop.txt`): inside the script compile
+function, for each group of each listed player (group list at player +0x28), when stack argument 2 is nonzero and
+Session +0x74 is 0 (RU `[L2.01317]`, EN `[L2.00805]`), the code reads the group's owner (+0x44) word +4, the player
+number (R2-ENGINE-2070). Number 1: RU `L2.04542` / EN `L2.02714` on the group. Any other number: `push 0`, then the
+Guard B setter RU `L2.02519` / EN `L2.05047` at RU `L2.07155` / EN `L2.07157`. That setter gives each member order 0xb
+and stores programme 0x12 (R2-ENGINE-1994, R2-ENGINE-507: route 18, guard B). Both ogre groups have owner 4, so both
+start in programme 0x12 when this branch runs.
+
+**Confidence.** High for the absent type-10 record and for the branch bodies in RU and EN. Medium that a campaign
+start of map 60 takes this branch: the compile's callers and the value of stack argument 2 are not read here, and
+Session +0x74 for a campaign launch rests on R2-ENGINE-2157. R2-ENGINE-4943 shows programme 0x12 on the untouched
+ogre group in a save.
+
+**Unknown.** The callers of the compile function and their second argument.
+
+**Amends.** R2-ENGINE-1252: its open raw Guard B caller EN `L2.07157` and RU `L2.07155` lie in the script compile and
+serve every group of an owner whose number is not 1.
+
+### R2-ENGINE-4942
+
+The script of map 60 has 23 actions, 17 checks and 12 triggers (RU and EN byte-equal). Of all nodes, only action 4
+names an ogre group or unit by a type-2 or type-4 slot. Action 4: operation 6, type codes 7,5,6,0,...,0,2, values
+p0 = 14, (82, 83), G = 2 (slot order of R2-ENGINE-1680). Trigger 0 alone names it: one pair, check 7 against check 7,
+comparison 0 (equal), latch flag 1, actions 4, 5, 7, 13. Check 7 is word 65538, which only sets a register to its slot
+0 value, 0 here (R2-ENGINE-043, R2-ENGINE-1727), so the pair is true at every scan; with the latch flag set the runner
+skips the trigger once its latch is set (R2-ENGINE-1316), so the actions run once, at the first scan. Action 5 gives
+group 6 (no ogre) the same selector to (112, 95).
+
+Program, read here in both roots (`evidence/derived/native/`): action 6 table cell 14 (RU `L2.19998`, EN `L2.19999`)
+calls RU `L2.06218` / EN `L2.06322`. That method calls the group reset RU `L2.02842` / EN `L2.04086` and, per member,
+RU `L2.02819` / EN `L2.08420`, which stores order 0xa at unit +0x50. RU `L2.02819` is the patrol setter of
+R2-ENGINE-1623 (a two-point list: the unit's own cell, then the order's cell), so selector 14 is the player's patrol
+order given by script. With that list the target alternates between the two cells (R2-ENGINE-1624).
+
+Verdict: ogre id 25 (record 5, group 2) is given the patrol order 0xa between its cell at the first scan, its
+placement (23, 27), and (82, 83) (a composition of bodies; once-at-first-scan and the walk in play are Medium, and the
+guard step can divert it). Ogres ids 20..24 (group 1) are given no order by any node that names a group or unit by a
+type-2 or type-4 slot and keep Guard B under the Medium premise of R2-ENGINE-4941. Actions that name a player
+(type 3) were not checked for owner 4.
+
+**Confidence.** High for the nodes, the trigger fields and the method and setter bodies. Medium for "once at the first
+scan" (the runner composition of R2-ENGINE-1316) and for the walk in play: R2-ENGINE-1624 is a composition of bodies,
+and its guard step can divert a patrolling unit to attack an enemy in range.
+
+**Unknown.** How long a round trip takes and whether terrain lets the ogre reach (82, 83); no run of the original.
+
+**Amends.** R2-ENGINE-1726: its Unknown on what order 0xa does in play is answered for selector 14 by R2-ENGINE-1623.
+
+### R2-ENGINE-4943
+
+Input: one tester save, Bsg& envelope, SHA-256 `ab87f7a3...`, mission field 60, decoded 143,492 bytes, walked to the
+end with no frontier by the committed walkers of EXP-2145 and EXP-2026. Six Unit records have Units row (+0xc) 85,
+`Ogre.2`; all lie in the fourth listed Player, number 4, +0x2c = 1. Cells are base raw12 bytes 0/1 (R2-SESSION-236);
+order is Unit +0x50 (R2-ENGINE-662); programme is byte +0x20 of the group's 80-byte record (R2-ENGINE-1040); the
+command list is the word list after the +0x1c4 raw184 block (R2-ENGINE-662).
+
+| Group (number) | Ogres | Cells | Order | Programme | Command list |
+|---|---:|---|---:|---:|---|
+| players.3.group.0 (1) | 5 | (17,12), (14,15), (12,18), (20,16), (22,24) | 0xb | 0x12 | empty |
+| players.3.group.1 (2) | 1 | (32,36) | 0xa | 0 | (23,27), (82,83) |
+
+The five cells equal the placement cells of ids 20..24 (R2-ENGINE-4940). The lone ogre's list is its placement cell
+and the selector-14 cell of R2-ENGINE-4942; its cell (32, 36) lies on the diagonal from (23, 27) toward (82, 83);
+its command word +0 equals its cell. Of the save's 115 group records, 17 hold programme 0x12, 2 hold 4, 2 hold 0 and
+94 hold 0xff.
+
+**Confidence.** High for the stored values. Medium for their reading: a saved order dword alone does not prove an
+active order (R2-ENGINE-663), the ogre's direction of travel at the save is not stored in the fields read, and command
+word +2 reads 0, which R2-ENGINE-1623's tail store does not explain here.
+
+**Unknown.** The time of the save after the mission start; the meaning of command word +2 = 0 in this record.

@@ -925,6 +925,9 @@ programme value does in play is Medium. — R2-ENGINE-1726
 
 A move target is clamped to four bytes of the map object, read as its movable bounds (Medium). — R2-ENGINE-1726
 
+Selector 14 calls, per member, the setter of the player's patrol order (order 0xa, a two-point list of the unit's own
+cell and (p1, p2)); map 60 uses it once at the first trigger scan on its lone group-2 ogre. — R2-ENGINE-4942
+
 ### Constants and registers
 
 The compiler gives check IDs registers by a running index k over the check list in file order: a check of word 65538
