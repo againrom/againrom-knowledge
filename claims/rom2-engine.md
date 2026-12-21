@@ -71436,6 +71436,340 @@ cell named by the sync words being the footprint corner, and for which message t
 **Unknown.** The ROM2 type records' `+0xf0` (TileSize) values; the use of the third remainder `+0x98`; the second
 vtable bound to the driver.
 
+## Second-game AI set 1: strike gate, route cost and limit, collect, range, HP application, repop delay, step commit, kill value, goals, zero-vector step, defender list, Outpost slot (EXP-2332)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4950 | RU weapon equip sets Human byte +0xb6 to the attack type (axe 2, bow 5) and remove sets 0, so a non-mage hero's unit strike refuses a movementType-3 target with an axe and passes that test with a bow. | High / Medium | ✔ promoted (branch candidate) | [EXP-2332](../experiments/EXP-2332-rom2-ai-1/EXP-2332.md) |
+| R2-ENGINE-4951 | RU size-1 far route: movementType-1 units add the entered cell byte t (t + t/2 diagonally), others 2 or 3; limit d + max(d/4, StaticScanAhead), 1000 for owner +0x2c 0 (player, Medium) if L2.08532 passes; cheapest in step bound (inference). | High / Medium | ✔ promoted (branch candidate) | [EXP-2332](../experiments/EXP-2332-rom2-ai-1/EXP-2332.md) |
+| R2-ENGINE-4952 | ROM2 collect over two sacks (composition): order +0x50 stays 0x1a; each selector run's planner sets P+8 = 0xc and P+0xa to the next sack, P+8 returns to 0 one executor call after state 2, and an empty search gives order 0xc. | Medium | ✔ promoted (branch candidate) | [EXP-2332](../experiments/EXP-2332-rom2-ai-1/EXP-2332.md) |
+| R2-ENGINE-4953 | RU range producer L2.01728 is one non-virtual body for every member: the spellbook entry's byte +9 when command byte +0x78 names an entry and mana +0x9a >= its word +0xc, else weapon range byte +0x12c. | High / Medium | ✔ promoted (branch candidate) | [EXP-2332](../experiments/EXP-2332-rom2-ai-1/EXP-2332.md) |
+| R2-ENGINE-4954 | RU HP application: admission compares edge distance L2.01588 with L2.01728, the strike compares L2.02339 with +0x12c; for one-cell units range r admits axis differences to 256r+255 at admission, 256r+191 at the strike. | High / Medium | ✔ promoted (branch candidate) | [EXP-2332](../experiments/EXP-2332-rom2-ai-1/EXP-2332.md) |
+| R2-ENGINE-4955 | RU allods2.exe stores an Outpost countdown of trunc(120 x [L2.02526] / 100) container passes (a matching type-10 entry's dword +4 replaces 120), dword clamped 20..500, default 100 (RepopDelay identity Medium): 24, 120, 600 for 20, 100, 500. | High / Medium | ✔ promoted (branch candidate) | [EXP-2332](../experiments/EXP-2332-rom2-ai-1/EXP-2332.md) |
+| R2-ENGINE-4956 | RU step advance L2.02876 commits the cell on the call whose fine sum crosses 256 and snaps both fine bytes to 0x80 when +0xac reaches +0xaa; local route refresh at walk count 33, static at repath 17 (with the shipped 32 and 16, Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-2332](../experiments/EXP-2332-rom2-ai-1/EXP-2332.md) |
+| R2-ENGINE-4957 | RU Human kill value: the award reads victim +0x1c, which skill gain and equip leave and item use refreshes; stream reader L2.01164 stores it raw, reached from Unit slot +8 (Human chain Medium); no slot +0x5c call read on the load path. | High / Medium | ✔ promoted (branch candidate) | [EXP-2332](../experiments/EXP-2332-rom2-ai-1/EXP-2332.md) |
+| R2-ENGINE-4958 | RU size-1 searches: the static worker skips a neighbour closed in plane one, local worker L2.08561 the three arms read (window ends before return) closed in plane two; a held goal is composed to get a static route, no local cost (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-2332](../experiments/EXP-2332-rom2-ai-1/EXP-2332.md) |
+| R2-ENGINE-4959 | RU zero-vector step: the advance adds (0, 0), so fine bytes that hold 0x80 stay 0x80 and no cell is committed; by composition (Medium) the walk driver reruns the step start on the same local-list head until a repath or a new goal. | High / Medium | ✔ promoted (branch candidate) | [EXP-2332](../experiments/EXP-2332-rom2-ai-1/EXP-2332.md) |
+| R2-ENGINE-4960 | RU death L2.01807 clears the unit's cell occupant entries (L2.02926, L2.03832, L2.20000) before ageing; so, if [L2.02538] is the object the area query reads (Medium), the defender query lists a living enemy and not a fallen one. | High / Medium | ✔ promoted (branch candidate) | [EXP-2332](../experiments/EXP-2332-rom2-ai-1/EXP-2332.md) |
+| R2-ENGINE-4961 | By rel32 scan the third caller of corpse ageing is Outpost slot +0x14 (RU L2.02521, EN L2.08245); the re-creation it starts appends only at list tails (read in EN; RU by masked equality, Medium): group list, group, unit list, owner +0x24. | High / Medium | ✔ promoted (branch candidate) | [EXP-2332](../experiments/EXP-2332-rom2-ai-1/EXP-2332.md) |
+
+### R2-ENGINE-4950
+
+RU `allods2.exe`, listings `evidence/native/03/code-L2.01314.txt`, `code-L2.05656.txt`, `01/stores-b6.txt`,
+`14/dispframes-b4.txt`.
+
+1. Weapon equip `L2.01314` (this = the weapon, argument = the Human) reads weapon parameter 5 as t (`L2.20001`).
+   For t below 10 (`jl L2.20002`) it adds the weapon's bytes and words into the Human's attack fields and stores
+   byte +0xb6 = t (`L2.06416`); for t of 10 or more it stores +0xb6 = 0 (`L2.06415`). Both paths then call the
+   Human's slot +0x58 (`L2.20003`).
+2. Weapon remove `L2.05656` subtracts the same fields and stores +0xb6 = 0 at `L2.06417`, which every path reaches
+   (`L2.20004 jmp L2.07197`; the t < 10 branch falls through to `L2.07197`).
+3. Store sweep for byte offset 0xb6 over every executable section (599468 instructions decoded): 39 rows. Three are
+   byte stores, the two above and `L2.06415`. 36 are dword stores at displacement 0xb4: `L2.20005`, `L2.08367`
+   (Outpost countdown, R2-ENGINE-1701), `L2.11720`, `L2.11725` (group function on the new Outpost),
+   `L2.20006`, `L2.20007`, `L2.20008`, `L2.20009` (constructor, stream load, action 31 and copy of 0xb8-byte
+   command objects and Outposts, by their routines `L2.01785`, `L2.04280`, `L2.08362`, `L2.20010`), 24 below
+   `L2.11305` and 4 from `L2.20011` (interface and library ranges, not classified).
+
+The Weapons rows give attack type 2 to Axe and Two Handed Axe and 5 to the bows and the crossbow (R2-ASSET-111).
+With R2-ENGINE-1605's test 7, a Human (virtual +0x30 nonzero) whose byte +0x4c lacks mask 4 (the mage bit, R2-ENGINE-900) holds +0xb6 = 2 with an
+axe, and the RU unit strike returns before the blow against a target whose byte +0x4a is 3; after the axe is removed
++0xb6 is 0, still refused; with a bow +0xb6 is 5 and test 7 passes, so the blow depends on the range test
+(R2-ENGINE-2210). A Human with mask 4 set (a mage) strikes with either weapon.
+
+**Confidence.** High for the equip and remove stores and branches, the sweep counts and the composition with
+R2-ENGINE-1605's RU tests. Medium for writer completeness: the sweep sees displacement stores only, not stores
+through a computed base or bulk copies (the Human copy-assign and the save load are not read for +0xb6); the
+parameter-to-attackType binding is R2-ASSET-111's Medium; what a refused order does next is R2-ENGINE-1605's Medium.
+
+**Unknown.** Byte +0xb6 after a LOAD. Run: RU original, a hero without mana holding an axe ordered to attack a
+Dragon, then the same hero with a bow; break at `L2.06212` and compare the Dragon's health word +0x94.
+
+**Amends.** R2-ENGINE-1605 (the writers of +0xb6 it left Unknown), R2-ENGINE-480, R2-ENGINE-483.
+
+### R2-ENGINE-4951
+
+RU `allods2.exe`, listing `evidence/native/01/code-L2.08835.txt` (the flag-1 search from `L2.08835`).
+
+1. The size byte selects the size-1 arm (`cmp [ebp-0x50], 1`). The goal key (goal y << 8) + goal x is stored at
+   `+0x54584`; the mask is byte +5 of the unit's +0x1c0 block (`L2.20012`); the cost flag `[ebp-0xc]` is 1 when the
+   low byte of `L2.02402(unit)` (virtual +0x20, byte +0x4a, R2-ENGINE-1530) equals 1, else 0 (`L2.20013`..`L2.20014`).
+2. Limit word `[ebp-0x24]`: with d = word `[ebp-0x18]`, the value the search was given (the larger axis difference by R2-ENGINE-2173; not read here), and q = d >> 2 (`sar`), when q is above dword `+0x58584`
+   (`jle L2.20015`) the limit is d + q, else d + dword `+0x58584`.
+3. When dword +0x2c of the unit's +0x14 object is 0 (`L2.20016`, `jne L2.20017`) and `L2.08532(unit, goal key)`
+   returns nonzero (`L2.20018`, `je L2.20017`), the limit is 0x3e8 (`L2.20019`) and the word grid at `+0x30000` is
+   refilled with 0xffff over 0x20000 bytes (`L2.20020`).
+
+Dword `+0x58584` is StaticScanAhead (R2-ENGINE-4872), shipped 5 (R2-ASSET-383). The +0x14 object is the owner and
++0x2c of 0 marks a player owner (Medium, R2-ENGINE-362); `L2.08532` is the plane-one footprint test (R2-ENGINE-1804,
+R2-ENGINE-2173). The step cost is R2-ENGINE-1876 and R2-ENGINE-2172: the neighbour's byte t at world +0, plus t + t/2
+on a diagonal, for cost flag 1; plus 2 or 3 otherwise; stored only when strictly lower. The byte is the classifier's
+blend of the Terrain/Cost values (R2-ENGINE-1665, R2-ENGINE-2536). So across two terrains a walking unit pays each
+entered cell's byte and a flying or hovering unit pays 2 or 3 per step whatever the terrain. The loop-top goal test
+(R2-ENGINE-2173) ends the search after the first pair of half-passes in which the goal holds a cost: the route is
+the cheapest among paths of at most that many steps, so a cheaper detour needing more steps is not compared
+(inference).
+
+**Confidence.** High for the arm body, the limit arithmetic and the condition of the 1000 arm. Medium for the shipped
+values in play (R2-ENGINE-2536's getter Medium), for the player-owner meaning of +0x2c, and for the route choice, an
+inference from the step-bounded relaxation.
+
+**Unknown.** The cells walked in play. Run: RU original, one player unit and one computer unit ordered across a band
+of Mountain cells to a cell beyond, with a Road detour; record the cells walked and break at `L2.10352` recording
+`[ebp-0x24]`.
+
+**Amends.** R2-ENGINE-1876 (its special arm's condition and the slack dword are named).
+
+### R2-ENGINE-4952
+
+Composition; no window of its own. R2-ENGINE-3745 and R2-ENGINE-1192 read the executor and the prepared 0xc handler,
+R2-ENGINE-1183 the order-0x1a planner, R2-ENGINE-541 the setters, R2-ENGINE-2590 the selector cadence.
+
+For a collector beside two sacks: a selector run (once per group pass of a programme-0 member, at the count where
+the low four bits of session +4 are 6, Medium) runs the 0x1a planner, which ring-searches out to byte +0xa5 and on
+the first accepted cell stores P+0xa = that cell and P+8 = 0xc. Each executor call then walks toward P+0xa; the
+first call on the cell stores state +0x54 = 2 and the take runs at state 2; the next call stores state 0 and
+P+8 = 0. Order +0x50 stays 0x1a. The next selector run searches again and finds the second sack; after both are
+taken a run finds none and calls the order-0xc setter (state 0, +0x50 = 0xc, P+8 = 0).
+
+**Confidence.** Medium: a composition of read bodies whose link from selector to group pass and from state 2 to the
+take is Medium in the cited claims; per-call values are not observed.
+
+**Unknown.** The per-tick record. Run: EN or RU original, a hero beside two sacks, press P; per executor call record
+unit +0x50, P+8, P+0xa, state +0x54 and the low four bits of session +4 until order 0xc.
+
+### R2-ENGINE-4953
+
+RU `allods2.exe`, listings `evidence/native/01/code-L2.01728.txt` and `code-L2.00040.txt`, both read to their `ret 4`.
+
+1. `L2.01728(A)`: when byte +0x78 of the object at A+0x1c4 is nonzero, it calls `L2.00040(that byte)` on A+0x140;
+   when the result E is nonzero and signed word A+0x9a is not below signed word E+0xc (`jl L2.20021`), it returns
+   byte E+9; in every other case byte A+0x12c (`L2.10438`).
+2. `L2.00040(i)` (this = the book): returns 0 when i is not below the count `L2.02978` (this+4) or the slot is null;
+   otherwise it stores i at this+0x18 and returns the slot's dword.
+
+No virtual call lies in either body, so the scorer's r (R2-ENGINE-1111) comes from the same body whatever the
+candidate's virtual kind k (0 for Building, Token, Pointer, Effect; movementType 1..3 for Unit, Human, Humanoid,
+R2-ENGINE-1530). A mage holding a weapon gets the selected spell's byte +9 while its mana covers word +0xc, else its
+weapon range byte +0x12c (equip adds the weapon's +0x58 - 1 to it, R2-ENGINE-322).
+
+**Confidence.** High for both bodies. Medium for the meanings: +0x78 as the selected spell, +9 as range and +0xc as
+mana cost follow R2-ENGINE-2692; that +0x78 is nonzero only when +0x140 exists (a null +0x140 would be dereferenced)
+is not read.
+
+**Amends.** R2-ENGINE-1111 (its unverified virtual range calls: the range is one non-virtual body), R2-ENGINE-1106.
+
+### R2-ENGINE-4954
+
+RU `allods2.exe` slot tables `evidence/native/12/slots-*.txt` and bodies `13/code-*.txt`, `14/code-L2.07946.txt`,
+`12/code-L2.00101.txt` (60 instructions).
+
+| Vtable (RU) | +0x1c size | +0x2c | +0x34 | +0x54 |
+|---|---|---|---|---|
+| Unit `L2.02314` | `L2.04691`: byte +0x49 | `L2.04128`: 1 | `L2.07948`: 0 | `L2.00101` |
+| Human `L2.00218` | `L2.04691`: byte +0x49 | `L2.04648`: 1 | `L2.07948`: 0 | `L2.00101` |
+| Building `L2.02576` | `L2.20022`: 1 | `L2.07946`: 0 | `L2.07950`: 1 | past the table |
+| Outpost `L2.02515` | `L2.20022`: 1 | `L2.07946`: 0 | `L2.07950`: 1 | `L2.02650` (unread) |
+
+`L2.00101` is the blow resolver of R2-ENGINE-477 and R2-ENGINE-1148.
+
+Initiation (R2-ENGINE-1106): admission compares the low byte of `L2.01588`, per axis |difference| of the
+size-shifted positions minus (sA + sB) x 128 clamped at 0, then floor(max / 256) + 1, with the low byte of the range
+`L2.01728` (R2-ENGINE-4953). Application (R2-ENGINE-3747, R2-ENGINE-2210): target +0x2c selects the unit strike,
+else +0x34 the structure strike; the unit strike compares range byte +0x12c with `L2.02339`, 1 when E is at most
+0x180, else (E + 0x40) >> 8, E = max axis difference - ((sA + sB) x 128 - 256); the damage is the target's slot +0x54.
+For one-cell units and range r of 1 or more, admission passes for an axis difference up to 256r + 255 and the strike
+for one up to 256r + 191, so a difference of 256r + 192..256r + 255 is admitted and refused; the two moments also
+use different range sources when the spell arm of `L2.01728` applies.
+
+**Confidence.** High for the slot values and bodies read, the cited bodies and the derived bands. Medium: the
+Humanoid vtable and Outpost `L2.02650` are unread; positions at the two moments are not measured.
+
+**Unknown.** The positions in play. Run: RU and EN originals, one-cell attacker of range 1 against a walking target;
+break at the admission return of `L2.01574` and at `L2.10485`, recording both units' bytes +0, +1, +4, +5 and the range.
+
+**Amends.** R2-ENGINE-1106 (the size and target predicates of Unit, Human, Building and Outpost are read).
+
+### R2-ENGINE-4955
+
+RU `allods2.exe`, listings `evidence/native/01/run-L2.02493.txt`, `11/code-L2.20023.txt`, `11/code-L2.02530.txt`,
+`08/refs-L2.02526.txt`.
+
+1. The type-10 group function `L2.02493` stores Outpost +0xb0 = `[L2.02526]` x 0x78 / 0x64 (`imul`, `cdq`,
+   `idiv`: truncation toward zero) and +0xb4 = +0xb0 (`L2.11719`..`L2.11720`). For a type-10 entry whose first dword
+   equals group +0x1c it stores +0xb0 = entry dword +4 x `[L2.02526]` / 0x64 and +0xb4 = +0xb0
+   (`L2.20024`..`L2.11725`).
+2. `[L2.02526]`: the static constructor `L2.02530` stores 0x64 at its object's first dword (`L2.20025`); a parser
+   arm raises a value below 0x14 to 0x14 and lowers one above 0x1f4 to 0x1f4 and stores it (`L2.20023`..`L2.02528`).
+   The image holds five dwords equal to L2.02526: `L2.20026`, `L2.20027` (constructor and destructor registration),
+   `L2.20028` (the store) and `L2.20029`, `L2.20030` (the two reads).
+
+So V = trunc(120 x S / 100): 24 for S 20, 120 for S 100, 600 for S 500; a key below 20 acts as 20 and one above 500
+as 500. With R2-ENGINE-1821 the re-formation check fires on pass V + 1 counted from the pass that sets +0xc0, that is
+25, 121 and 601 container passes; at one container pass per 16 session ticks (R2-ENGINE-1817, Medium) 400, 1936 and
+9616 session ticks. The latch waits until every member is at stage 3 or more (R2-ENGINE-4871).
+
+**Confidence.** High for the arithmetic and the stores. Medium that the RU arm reads the repop key (its strings are
+not read in the RU client; EN R2-ENGINE-3115), for the pass rate and for seconds (tick length unread). Which program
+runs the countdown in a hosted session (the server's group function) is not read.
+
+**Unknown.** Seconds in play. Run: hosted CROSS2 with RepopDelay 20, then 500, in a copy of `srv.cfg`; wipe one
+type-10 group and time its re-formation from the last member reaching stage 3.
+
+**Amends.** R2-ENGINE-3052 (RU `allods2.exe` holds S at `L2.02526` with the same clamp and default 100),
+R2-ENGINE-510.
+
+### R2-ENGINE-4956
+
+RU `allods2.exe`, listings `evidence/native/01/code-L2.02876.txt` (to `ret 4` at `L2.20031`) and `08/code-L2.04389.txt`.
+
+1. The advance reads x and y (256 x cell + fine byte, `L2.02411`, `L2.02412`), adds 1 to block word +0xac, adds the
+   signed bytes +0xb0 and +0xb1 to x and y, and subtracts 1 from x when block word +0xae is 1 or 5 and both new low
+   bytes are 0.
+2. When the high byte of the new x or y differs from the old cell, it takes the old cell (`L2.01521`), calls
+   `L2.02410(unit, 0, 2)`, removes the occupants (`L2.03832`, R2-ENGINE-4960), stores the position (`L2.02120`),
+   places the unit (`L2.00315`) and calls `L2.02410(unit, old cell, 0)`; otherwise it only stores the position.
+3. When word +0xac is not below word +0xaa it calls `L2.04389`, which stores 0x80 in position bytes +4 and +5.
+
+So the cell is committed on the advance whose sum leaves the cell: from fine byte 0x80 with a per-advance component
+v, advance ceil(128 / v) for v > 0 and floor(128 / |v|) + 1 for v < 0 (for v = 32: 4 and 5), one later when the x
+correction applies. The step start sets +0xac = 0 before its advance (R2-ENGINE-1966). The walk driver repaths when
+its counter +0x78 exceeds DynamicRefreshRate and rebuilds the static route when +9 exceeds StaticRefreshRate
+(R2-ENGINE-1761); with the shipped 32 and 16 (R2-ASSET-383) that is walk call 33 and repath 17.
+
+**Confidence.** High for the advance and snap bodies and for the commit arithmetic given v. Medium for v and +0xaa in
+play (R2-ENGINE-1470, R2-ENGINE-1471) and for the shipped values applying (R2-ENGINE-2536).
+
+**Unknown.** Run: one unit walked one cell right and one cell left; sample position bytes +0, +1, +4, +5 and block
++0xac each tick.
+
+**Amends.** R2-ENGINE-1967 (the RU advance tail it left unread: the snap is `L2.04389`).
+
+### R2-ENGINE-4957
+
+RU `allods2.exe`, listings `evidence/native/01/code-L2.01164.txt` (to `ret 4` at `L2.20032`), `01/slots-*.txt`,
+`01/refs-L2.01164.txt`.
+
+1. `L2.01164(stream)`: when `R2.0017` returns 0 it reads, in order, dword +4, words +0xc and +0xe, dword +8, word
+   +0x18 (then stores 0 there), dword +0x1c (`L2.20033`..`L2.20034`), a key it registers at Session +0xdc, and dword
+   +0x14; the other branch writes the same fields, +0x1c at `L2.20035`.
+2. Its callers: seven direct calls and one `.rdata` dword at `L2.20036`; one call (`L2.20037`) lies in `L2.01161`,
+   the Unit slot +8. The Human slot +8 is `L2.01158`; the Human slots +0x40, +0x44, +0x48 are `L2.01311`, `L2.01310`,
+   `L2.01771`, not the Unit routines that call slot +0x5c (R2-ENGINE-2258).
+
+With R2-ENGINE-2258: the kill pays trunc(0.5 x victim +0x1c) and only Human slot +0x5c `L2.01304` stores +0x1c from
+the experience sum. A skill gain leaves +0x1c at the value of the last slot +0x5c call; an equip or remove leaves it;
+item use (`L2.01763`) recomputes it; a LOAD restores the saved dword.
+
+**Confidence.** High for `L2.01164` and the slot tables. Medium: the chain from Human slot +8 to `L2.01164` rests on
+the EN registry pair (`L2.03714`, `L2.03715`, `L2.01090`, `L2.03196`) with the RU bodies of `L2.01158` and its callee
+unread; the save loader after slot +8 is not read; the 24 calls through +0x5c above `L2.04218` are unclassified.
+
+**Unknown.** Run: RU original, a hero raises skill by hits, SAVE, LOAD, then the hero is killed; break at `L2.10785`
+and `L2.10789` and compare +0x1c with the sum of +0x240..+0x250.
+
+**Amends.** R2-ENGINE-2258 (its Unknown on a loaded hero: the load restores +0x1c raw).
+
+### R2-ENGINE-4958
+
+RU `allods2.exe`, listing `evidence/native/12/code-L2.08561.txt` (160 instructions of the flag-0 size-1 worker).
+
+`L2.08561` takes the diagonal neighbour key - 0x101, reads its byte at `+0x20000` (plane two), ANDs it with the mask
+argument and skips the neighbour when the result is nonzero (`L2.20038`..`L2.20039`); otherwise the cost is the
+current word + t + (t >> 1) with the cost flag, else + 3, stored only when strictly lower (`L2.20040`, `jge`). The
+flag-1 worker makes the same test on plane one (R2-ENGINE-1876). A goal cell closed in the plane read never gets a
+cost. The window ends at `L2.20041`; the remaining arms are not read.
+
+Composition with R2-ENGINE-1761, R2-ENGINE-1965 and R2-ENGINE-1970, size 1: a free goal at distance 1 or 5 gets both
+routes and arrival stores +0x90 = 1. A goal held by a standing unit is open in plane one and closed in plane two
+(Medium, R2-ENGINE-1214): the static route reaches it, the local search leaves it without cost; with at most
+StaticIsntNeeded (5) static words, which covers distances 1 and 5 (Medium), the repath takes mode 1 and an empty local
+list stores +0x98 = 1. A goal closed in plane one gets no static route: the route list is empty, +0x76 is the own cell
+and +0x98 = 1. A stand-in from `L2.05179` (R2-ENGINE-1963) may replace a goal without a cost; when and with which
+list is not read here.
+
+**Confidence.** High for the worker's plane-two test and cost rule. Medium for the outcomes: plane contents, the
+stand-in path and the list counts are composed, not read in one path; wide units are not covered.
+
+**Unknown.** Run: RU and EN originals, single and wide units ordered to free, held and enclosed goals at distances 1
+and 5; per walk call record both plane bytes of the goal, +0x1c8 and +0x1e4 counts, +0x76, +0x90, +0x98 and +0x50.
+
+**Amends.** R2-ENGINE-1970 (its unread flag-0 size-1 worker).
+
+### R2-ENGINE-4959
+
+RU `allods2.exe`, the advance of R2-ENGINE-4956 (read whole).
+
+With vector bytes +0xb0 = +0xb1 = 0, every advance leaves x and y unchanged; the x correction needs both low bytes 0
+and the fine bytes are 0x80, so it never applies; no cell is committed and the snap stores 0x80 over 0x80. Word +0xac
+counts the calls. So both fractions read 0x80 after every call. With R2-ENGINE-1967 the walk driver reads the unit as
+standing and, with a non-empty local list and +0x78 not above 32, runs the step start again (R2-ENGINE-1761), which
+copies the head word of +0x1e4 into block +6 without removing it and sets +0xac = 0 (R2-ENGINE-1966). The head stays
+until the repath at walk call 33 refills the list or a new goal (block +0x74 differs) rebuilds the static route and
+clears +0x1e4. A replacement order that changes the goal therefore leaves both fractions at 0x80 and a list built
+for the new goal (Medium: the order setter's effect on the walk goal is not read here).
+
+**Confidence.** High for the advance arithmetic. Medium for the driver sequence, composed from R2-ENGINE-1761,
+R2-ENGINE-1966 and R2-ENGINE-1967; the EN driver is R2-ENGINE-3003's read.
+
+**Unknown.** Run: RU and EN, a unit forced to speed 1 ordered one cell diagonally, then given a new move order;
+sample bytes +4, +5, block +6, +0x1e4 head and count, and +0x50 per walk call.
+
+**Amends.** R2-ENGINE-1967 (its Medium on the RU advance tail).
+
+### R2-ENGINE-4960
+
+RU `allods2.exe`, listings `evidence/native/06/code-L2.01807.txt`, `code-L2.02926.txt`, `code-L2.03832.txt`,
+`08/code-L2.20000.txt`, reference scans `05/refs-L2.02926.txt`, `03/refs-L2.03832.txt`.
+
+1. Death routine `L2.01807`: after the summon-key test it stores +0x54 = 0x10 and +0x50 = 0x10 and calls
+   `L2.02926(unit)` on `[L2.02538]` (`L2.20042`) with no test before it.
+2. `L2.02926` (read whole) calls `L2.02410(unit, 0, 2)` and returns whether `L2.03832(unit)` is nonzero.
+   `L2.03832` calls `L2.20000` for each key of the unit's footprint (size from virtual +0x1c).
+3. `L2.20000` finds the record of the key; for virtual +0x20 kinds 1 and 2 it stores 0 in record dword +4
+   (`L2.20043`), for kind 3 in dword +8 (`L2.20044`), and stores the record back (`L2.04524`).
+4. Callers by rel32 scan: `L2.02926` from `L2.20045` (off-map), `L2.20042` (death), `L2.20046` (disconnect),
+   `L2.20047` (relocation); `L2.03832` from `L2.20048`, `L2.20049`, `L2.20050`, `L2.20051` (move, the remover, the
+   two advances).
+
+The area query of the defender list takes a unit only from `L2.02476`, which returns record dword +4
+(R2-ENGINE-1188, R2-ENGINE-2003). A dead unit's entry is cleared at its death call, so of a living and a fallen enemy
+at equal distance only the living one is in the list and helper B picks it (R2-ENGINE-1878); a fallen enemy is listed
+only through another unit standing on its cell. A kind-3 unit is held in dword +8 and is never listed this way
+(R2-ENGINE-2318).
+
+**Confidence.** High for the four RU bodies and the call census (direct rel32 forms). Medium that `[L2.02538]` is the
+object the area query reads, and that no later call re-registers a dead unit.
+
+**Unknown.** Run: RU original, a defender with a living and a fallen enemy at equal distance; note the target chosen.
+
+**Amends.** R2-ENGINE-1878 (its living-or-fallen Unknown), R2-ENGINE-1188.
+
+### R2-ENGINE-4961
+
+Reference scans: RU `L2.02525` is called at `L2.04384` (death), `L2.20052` and `L2.20053` (world pass); EN `L2.08328`
+at `L2.19733`, `L2.08479` and `L2.19791`. RU `L2.02521` is referenced once, by `.rdata` `L2.20054`, slot +0x14 of the
+Outpost vtable `L2.02515`; EN `L2.08245` once, by `L2.19867`. RU listing `evidence/native/01/code-L2.02521.txt` (to its
+`ret` at `L2.20055`); EN `02/code-L2.04047.txt`, `02/code-L2.04535.txt`, `07/code-L2.20056.txt`, `07/code-L2.00203.txt`,
+`07/code-L2.08237.txt`, `09/code-L2.00204.txt`, `09/code-L2.00202.txt`, `09/code-L2.00319.txt`.
+
+1. RU slot +0x14: for each member of the list at +0x6c below stage 5 it stores word +0x42 = 0xfda7 on the Outpost
+   (this, `L2.20057`) and calls `L2.02525(member)` (`L2.20052`). It then walks the owner's list +0x28 for a group
+   whose +0x1c equals +0xac; with none it allocates 0x50 bytes, runs `L2.00349`, sets +0x1c and appends it through
+   `L2.01781` on the owner's +0x28 (`L2.20058`), then calls the respawn `L2.08238`.
+2. EN appends: `L2.04047` forwards to `L2.20056`; `L2.00203` to `L2.00204`. Both take a pool node with the old tail,
+   store the value at node +8, link it after the tail (or as head when the list is empty) and make it the tail.
+3. EN respawn `L2.08237` per member: `L2.04533` on `[[Session+0x7c]+0xc]+4`; `L2.00319` on `[L2.00325]`, which calls
+   `L2.20059` then the tail append and stores member +4 = member +8 + 0x6000; `L2.04535(member)` on the group, which
+   detaches the member from its old group (+0x70), tail-appends it, stores member +0x70 = group and group +0x44 =
+   member +0x14; `L2.00202` on the owner's +0x24, a tail append on its +4.
+
+**Confidence.** High for the census, the RU slot body and the EN append and respawn sequences. Medium: the RU twins of
+the appends and of the respawn are taken from R2-ENGINE-1670's masked equality; `L2.20059` is R2-ENGINE-2345's read.
+
+**Amends.** R2-ENGINE-1765 (its third caller), R2-ENGINE-4871 (the class and the append lists; the +0x42 store is on
+the Outpost, as R2-ENGINE-4871 reads), R2-ENGINE-1818.
+
 ## Second-game map 60 ogres: placement, start programme, script patrol and one save (EXP-2331)
 
 | ID | Claim | Confidence | Status | Evidence |
