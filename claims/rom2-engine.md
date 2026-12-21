@@ -7,7 +7,7 @@ Not a file format — no claim here describes a stored byte layout; see
 `experiments/EXP-2001-engine-sharing/format-surfaces.tsv`. This ledger is a static, structural
 comparison of `gameversions/en/rom.exe` (ROM1) against the four ROM2 binaries named in
 `pipeline/ROM2-MULTIPLAYER.md` (`allods2.exe`, `engine32.dll`, `scenario.dll`, `a2server.exe`),
-never executed. `WININET.DLL`/`SHLWAPI.DLL` under the same ROM2 install root appear only as an
+never executed, except the section "Original second-game runs (EXP-2329)", which records runs of the installed EN original. `WININET.DLL`/`SHLWAPI.DLL` under the same ROM2 install root appear only as an
 independent null-population control (`R2-ENGINE-003`), never as a ROM1 or ROM2 subject.
 `claims/rom2-asset.md` and `formats/rom2*` belong to the concurrent `EXP-2000` and are not cited
 here. Several rows below were corrected by a confidence-review pass; the overturned wording is in
@@ -21,6 +21,30 @@ table of `data.bin`, not a stored byte layout.
 `R2-ENGINE-033` to `R2-ENGINE-040` are a third kind: a static read of the single-mission load of
 `allods2.exe` and censuses of the installed ROM2 maps, scripts, text and sprite files. They describe
 what the load reads and which ROM1 grammars still parse, not a new stored byte layout.
+
+## Original second-game runs (EXP-2329)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4790 | EN original, one run: after two pokes on a player actor record (+0x9a = 10 below +0x9c, then word +0x9e = 0, not separated) the process ended at once with exception code 0xC0000094 at L2.18023; no window listed | Medium | ● active | [EXP-2329](../experiments/EXP-2329-rom2-fidelity-runs/EXP-2329.md) |
+
+### R2-ENGINE-4790
+
+EN `allods2.exe` under the debugger tool, windowed through cnc-ddraw, map 10, a loaded save, one launch.
+The record was found by the actor tick call site `L2.00263` (ecx of 27 records) and chosen as the player's unit by the
+save's single player unit and its position; its class and name were not read. Its words read +0x94/+0x96 = 29/29,
++0x9a/+0x9c = 74/76 and +0x9e = 50; the role of +0x9e is not read in this run. Two pokes through the tool's break-in:
++0x9a = 10 (below +0x9c = 76), then +0x9e = 0, applied one after the other and not separated.
+Within 0.1 s the log holds a first-chance exception 0xC0000094 (the integer-divide-by-zero exception code) at `L2.18023`,
+a C++ exception 0xE06D7363 at a system address, a second 0xC0000094 at `L2.18023` passed to the child, and child exit
+code 0xC0000094 at 0.21 s after the pokes. The tool listed no window afterwards on this machine (windows=0 in its
+result line); the child did not continue.
+
+**Confidence.** Medium: one launch, one record, one setup; both edits were applied, so which edit alone suffices is not
+separated. `L2.18023` is the exception address; the divisor there was not read.
+
+**Unknown.** Whether `+0x9e = 0` alone ends the process with mana at maximum; the class of the record; whether an error
+dialog shows with the system's error reporting setting on (unread here); whether the same holds for RU.
 
 ## Mission save fields and their restore (EXP-2238)
 
