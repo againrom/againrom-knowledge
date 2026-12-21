@@ -361,3 +361,42 @@ R2-ENGINE-1565); and the Poison Cloud arm rounds +0x40 x (P / 45.0 + 1.0) throug
 instruction in the fill or the arm (callees `L2.02353` unread), `L2.10730` and RU `L2.10728` being string searches, so
 the precision is the start-up 53 bits unless an unread callee changes it (Medium) (R2-ENGINE-4765, High / Medium;
 amends R2-ENGINE-2238 and R2-ENGINE-2230).
+
+## Hero body sheets
+
+`graphics.res` ships 64 nodes under `units/heroes*`, with ROM1's SHA-256 in EN and RU: 16 bodies in `heroes`
+(`unarmed`, `unarmed_`, `swordsman`, `swordsman_`, `swordsman2h`, `axeman`, `axeman_`, `axeman2h`, `clubman`,
+`clubman_`, `pikeman`, `pikeman_`, `archer`, `xbowman`, `mage`, `mage_st`), the same 14 less the two mage bodies in
+`heroes_l`, each as `sprites.256` and `spritesb.256`, and `human.pal` and `palette.pal` in each directory. No file lists
+them; the path is `graphics\units\` + directory + `\` + body + `\sprites.256` (and `\spritesb.256`). — R2-ENGINE-4910
+
+The hero selector takes the body name from `text/heropicture.txt` line (w - 1), w the low five bits of the weapon
+slot's item word (line 0 with no weapon), appends `_` for an occupied shield slot, and turns `unarmed` into `mage` for a
+mage; action 6 forces `unarmed` (`mage_st` for a mage). The directory is `heroes` for a mage, `heroes_l` with slot 7
+empty, else the `units/material.reg` `Path` of material m, the top four bits of slot 7's item word (`heroes` for 0 to 7
+and 14, `heroes_l` for 8 to 13 and 15). Seventeen name tests store the drawn type: `unarmed` 1, `unarmed_` 2,
+`swordsman` 3, `swordsman_` 4, `swordsman2h` 5, `axeman` 7, `axeman_` 8, `axeman2h` 9, `clubman` 10, `clubman_` 11,
+`pikeman` 12, `pikeman_` 13, `archer` and `bowman` 14, `xbowman` 15, `mage_st` 24, `mage` 23. This is ROM1's selector
+except the reload test: ROM2 reloads on a new name or a change of slot-7 presence, not on a material change alone
+(High; slot 7 as armour and the in-play effect Medium). — R2-ENGINE-4911
+
+The 27 Weapons rows are ROM1's names in ROM1's order, so a row draws ROM1's body (the row as the item word's low five
+bits: Medium): 1 `unarmed`; 2 to 5 and 26
+`swordsman`; 6 `swordsman2h`; 7 to 10 `clubman`; 11 and 18 `axeman`; 12 and 19 `axeman2h`; 13 and 14 `mage_st`; 15 to
+17 `pikeman`; 20 and 21 `archer`; 22 `xbowman`. Rows 23 to 25, and rows 6, 12 to 14 and 19 to 22 with a shield,
+name no shipped sheet, and row 27's line is Unknown; the sheet loader reports `FATAL ERROR: can't load` on a failed open (the end of the program
+Medium). By the rows' sutableFor bits, Plasma Sword, whose sheet is not established, is the one such row both classes
+may hold, and no fighter holds a staff (Medium). — R2-ENGINE-4912
+
+Layout and colour come from the `units.reg` record of the stored type: the sheet holds S stand frames, then D x
+(MoveBegin + Move), D x Attack, D x Dying and D x max(Bone, Idle) frames (S = 16 and D = 8, or 9 and 5 with Flip),
+anchored at the record's centre less half its width and height plus half the drawn frame's size, under palette mode 0,
+the owner's row of the shared human palette, the value of key Palette=0 (mapping Medium). The 18 records with ID 1 to 24 equal ROM1's, and the formula gives the
+frame count of 14 of 16 bodies; `unarmed_` and `swordsman_` ship 56 fewer, their dying and bone blocks, which the stage 1 reselect never asks for; a direct step past stage 1 was
+not read (key offsets +0x20 to +0x38 Medium). — R2-ENGINE-4913
+
+A hero at 0 to -10 health keeps its body sheet. The client stage byte follows health: 0 above 0, 1 at 0 to -10, then 2, 3, 4 down
+to -600 and 5 below, where the draw stops. The step from 0 to 1 sets action 6 for 2 x DyingPhases and reselects, so the
+dying and bone frames come from `unarmed` (type 1) or `mage_st` (type 24) in the slot-7 directory, laid out by the
+Dying record. `spritesb.256` is drawn at the same frame, palette and mirror when the Smoothing option is on; unlike
+ROM1, the hero branch tests no unit key first (slot semantics Medium). — R2-ENGINE-4914

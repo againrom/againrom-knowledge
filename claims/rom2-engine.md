@@ -21853,7 +21853,7 @@ Human of R2-ENGINE-208.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ENGINE-679 | The Astrologer of ROM2 mission 40 is most likely Mage_Hero (record 36, NPC word 23, female Unarmed Mage); the npc= header rule names 23, 2112 and 694 and leaves the identity Unknown. | Medium / Unknown | ● active (branch candidate) | [EXP-2086](../experiments/EXP-2086-rom2-villagers/) |
-| R2-ENGINE-680 | ROM2 client slot +0x28 `L2.03682` draws a non-hero person from units.reg File of its typeID; hero Mage_Hero (+0xe 0x24) gets `heroes\mage\sprites` from `L2.03683`, `heroes\mage_st` when byte +0x8c is 6. | Medium | ● active (amended, branch candidate) | [EXP-2086](../experiments/EXP-2086-rom2-villagers/) |
+| R2-ENGINE-680 | ROM2 client slot +0x28 `L2.03682` draws a non-hero person from units.reg File of its typeID; hero Mage_Hero (+0xe 0x24) gets `heroes\mage\sprites` from `L2.03683`, `heroes\mage_st` when byte +0x8c is 6. | Medium | ● active (amended, partially retracted, branch candidate) | [EXP-2086](../experiments/EXP-2086-rom2-villagers/) |
 | R2-ENGINE-681 | ROM2 panel tail `L2.03684` (head unread), mode +0x70 not 0, paints a unit with flags & 0x11 and & 8 via slot +0x88 `L2.02965`: body `equipment\<class>\<face>.256` from flags & 6 and +0x28; the face set gives all 35 persons those flags. | Medium | ● active (amended, branch candidate) | [EXP-2086](../experiments/EXP-2086-rom2-villagers/) |
 | R2-ENGINE-682 | ROM2 Unit LOAD restores u16 +0xc and +0xe, u8 +0x49..+0x4c (face +0x4b) and +0x14c; Human LOAD relinks +0x3c to Humans row +0xc, or row 5 when +0xe >= 0x21; the client rebuild path is Medium. | High / Medium | ● active (amended, branch candidate) | [EXP-2086](../experiments/EXP-2086-rom2-villagers/) |
 | R2-ENGINE-683 | Eight ROM2 EN/RU routine pairs of the mission-40 look (draw, paperdoll, client update, units.reg loader, map constructor, panel, template load, serializers) are equal after masking but for sizes, offsets and stack slots. | High | ● active (branch candidate) | [EXP-2086](../experiments/EXP-2086-rom2-villagers/) |
@@ -21939,7 +21939,7 @@ drawn with it in mission 40. A run in mission 40 that watches Mage_Hero in
 the world while it casts and while it walks, and records whether the staff
 sprite appears, would settle it.
 
-**Amended.** R2-ENGINE-2833 narrows the Unknown "which action sets +0x8c to 6" to the two immediate byte stores `L2.12870` and `L2.12871`, for unit byte +0x184 = 1; the message type and the unit class stay Unknown.
+**Amended.** R2-ENGINE-2833 narrows the Unknown "which action sets +0x8c to 6" to the two immediate byte stores `L2.12870` and `L2.12871`, for unit byte +0x184 = 1; the message type and the unit class stay Unknown. R2-ENGINE-4911 refutes the clause "the mount name for +0x1a4": +0x1a4 is equipment slot 7, and the directory is the element of the `units/material.reg` Path array that the top four bits of its item word select (`claims/retracted.md`). R2-ENGINE-4914 places the RU twins of the two stores in the step to stage 1 of the health ladder.
 
 **Evidence.** [EXP-2086](../experiments/EXP-2086-rom2-villagers/RESULTS.md), question 3.
 
@@ -71242,3 +71242,152 @@ named otherwise is outside it. Unknown for which cursor each game state shows, a
 were not searched.
 
 **Unknown.** The cursor shown per state; the command-panel icon names.
+
+## Second-game hero body sheets: set, selector, weapon rows, layout source, fallen hero (EXP-2330)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4910 | ROM2 graphics.res holds 64 `units/heroes*` nodes with ROM1's SHA-256 (EN, RU): 16 bodies in `heroes`, 14 in `heroes_l`, each a sprites.256/spritesb.256 pair; no file lists them: heropicture.txt and material.reg Path name them. | High | ✔ promoted | [EXP-2330](../experiments/EXP-2330-rom2-hero-bodies/EXP-2330.md) |
+| R2-ENGINE-4911 | ROM2 hero selector `L2.19964` (RU; EN `L2.03683`) is ROM1's: weapon +0x188 row names the body, shield +0x18c adds `_`, mage bit: mage, slot +0x1a4 (armour Medium) material: Path; reload ignores a material change alone (in play Medium). | High / Medium | ✔ promoted | [EXP-2330](../experiments/EXP-2330-rom2-hero-bodies/EXP-2330.md) |
+| R2-ENGINE-4912 | ROM2 Weapons are ROM1's 27 rows in order (EN = RU), so a row numbered by the item word's low five bits (Medium) draws ROM1's body; no row or body is new; rows 23 to 25 name no shipped sheet; row 27's line is Unknown. | High / Medium / Unknown | ✔ promoted | [EXP-2330](../experiments/EXP-2330-rom2-hero-bodies/EXP-2330.md) |
+| R2-ENGINE-4913 | A ROM2 hero's layout is the units.reg record of the type stored at +0x24, read by the draw (RU `L2.03719`); colours: palette mode 0, the owner's shared row, from key Palette=0 (mapping Medium); records and sheets equal ROM1's. | High / Medium / Unknown | ✔ promoted | [EXP-2330](../experiments/EXP-2330-rom2-hero-bodies/EXP-2330.md) |
+| R2-ENGINE-4914 | A ROM2 hero whose health falls to 0 to -10 is drawn from its body sheet: stage +0x184 = 1, whose first step sets action 6 for 2 x DyingPhases and reselects `unarmed` (mage: `mage_st`); spritesb.256 follows under Smoothing. | High / Medium | ✔ promoted | [EXP-2330](../experiments/EXP-2330-rom2-hero-bodies/EXP-2330.md) |
+
+### R2-ENGINE-4910
+
+Census `evidence/derived/hero-sheets.tsv`, `evidence/derived/sheet-equality.tsv` (the `&YA1` node tree of `graphics.res`, the sprite envelope
+of R2-ASSET-007), four roots: ROM2 RU, ROM2 EN, ROM1 RU, ROM1 EN.
+
+- Each root has 64 nodes under `units/heroes*`. `heroes`: `archer`, `axeman`, `axeman2h`, `axeman_`, `clubman`,
+  `clubman_`, `mage`, `mage_st`, `pikeman`, `pikeman_`, `swordsman`, `swordsman2h`, `swordsman_`, `unarmed`,
+  `unarmed_`, `xbowman` (16 bodies, 32 sheets), with `human.pal` and `palette.pal`. `heroes_l`: the same less `mage`
+  and `mage_st` (14 bodies, 28 sheets), with the same two palettes.
+- Every sheet walks whole under the envelope with the palette bit set. Frame counts per body: `unarmed` 129,
+  `pikeman`/`pikeman_` 136, `mage` 144, `archer`/`xbowman` 168, `mage_st` 216, the other nine 152.
+- All 64 ROM2 RU nodes have the SHA-256 of the same path in ROM2 EN, ROM1 RU and ROM1 EN (full digests committed in
+  `evidence/derived/hero-sheets.tsv` and compared whole). No path is absent in any root.
+- No file lists the sheets. The selector (R2-ENGINE-4911) composes `graphics\units\` + directory + `\` + body name
+  + `\sprites.256` and `\spritesb.256` (`evidence/derived/strings.tsv`: suffix `_`, separator `\`). The body name comes from
+  `text/heropicture.txt` in `main.res` (26 lines, EN = RU = ROM1: `evidence/derived/heropicture.tsv`) and from the literals `mage`,
+  `mage_st`, `unarmed` and `_`. The directory is `heroes` for a mage, `heroes_l` without slot 7, else the `Path` of
+  `units/material.reg` block `Material0..15`: `heroes` for 0 to 7 and 14, `heroes_l` for 8 to 13 and 15, equal in
+  the four roots (`evidence/derived/material-*.tsv`). The start-up routine (RU `R2.0057`, EN `R2.0058`, equal masked) formats
+  `Material%d`, reads key `Path` with default `heroes` and appends each value to the array the selector indexes
+  (RU `L2.19965`, EN `L2.19966`).
+- The arm `bowman` has no sheet in any root; a mage never takes `heroes_l`, which has no mage sheet.
+
+**Confidence.** High: an exhaustive walk of one archive tree per root with hash equality, and the two path sources
+read in the selector and the start-up routine in both roots. "No file lists them" covers the selector's path; another
+consumer of these sheets was not searched.
+
+### R2-ENGINE-4911
+
+Windows `evidence/derived/listings/rom2-ru-selector.txt`, `rom2-en-selector.txt`, `*-getters.txt`; masked equality
+`evidence/derived/ru-en-masked.tsv` (455 instructions each, equal with absolute operands masked).
+
+- Runs only with flag +0x1b8 bit 0 (hero). Action byte +0x8c = 6 gives `unarmed`, then `mage_st` when bit 1 (mage) is
+  set. Otherwise: line (w - 1) of the heropicture pool (RU `L2.19967`, EN `L2.03695`), w the low five bits of word +6
+  of the object at +0x188 (getter RU `L2.07635`, EN `L2.03699`), line 0 with +0x188 empty; `_` appended when +0x18c
+  is nonzero; with bit 1, `unarmed` becomes `mage`.
+- Reload test: the name differs from the cached name +0x1c8, or (bit 1 clear) slot +0x1a4 is empty while +0x1d8 is
+  not -1, or occupied while +0x1d8 is -1. No other change reloads. The new pair goes to +0x1c0 and +0x1c4.
+- Directory: bit 1 gives `heroes`; else +0x1a4 empty gives `heroes_l` and +0x1d8 = -1; else array element m (getter
+  RU `L2.19968`, EN `L2.09520`, the top four bits of word +6) and +0x1d8 = m.
+- Type: seventeen string tests store +0x24: `unarmed` 1, `unarmed_` 2, `swordsman` 3, `swordsman_` 4, `swordsman2h`
+  5, `axeman` 7, `axeman_` 8, `axeman2h` 9, `clubman` 10, `clubman_` 11, `pikeman` 12, `pikeman_` 13, `archer` and
+  `bowman` 14, `xbowman` 15, `mage_st` 24; a final test sets 23 for `mage`. A name no test matches keeps +0x24.
+- Comparison with ROM1 (`rom.exe` claims HERO-APPEAR-042, HERO-APPEAR-043, ANIM-107): the same inputs, arms, type
+  values and three-way directory. ROM1 also reloads when the cached material index changes; ROM2 compares +0x1d8 only
+  with -1, so a swap between two occupied slot-7 items of different material keeps the loaded directory until the name
+  changes or the slot empties.
+
+**Confidence.** High for the routine in both roots. Medium for: the pool at RU `L2.19967` being heropicture.txt
+(R2-ENGINE-680's reading, line getter not read here); slot +0x1a4 being the armour slot (named by its role as ROM1's
+slot 7, not by an equip read); the player-visible effect of the reload rule, since whether another path clears
++0x1c8 was not searched.
+
+**Amends.** R2-ENGINE-680, the directory clause (`claims/retracted.md`).
+
+### R2-ENGINE-4912
+
+`evidence/derived/weapons.tsv` (data.bin in `world.res`, group C walked with the ROM2 grammar of R2-ASSET-111), `evidence/derived/heropicture.tsv`.
+
+- ROM2 Weapons rows 1 to 27, EN = RU in names and parameters: BareHands, Dagger, Short Sword, Long Sword, Bastard Sword,
+  Two Handed Sword, Club, Spiked Club, Mace, Morning Star, Pick Hammer, War Hammer, Staff, Shaman Staff, Pike, Halberd,
+  Lance, Axe, Two Handed Axe, Short Bow, Long Bow, Crossbow, rem, Sonic Beam, Flame Thrower, Boulder Thrower, Plasma
+  Sword. These are ROM1's 27 names in ROM1's order (ANIM-107's table).
+- Body by row through line row - 1 (R2-ENGINE-4911): 1 `unarmed`; 2 to 5 and 26 `swordsman`; 6 `swordsman2h`; 7 to 10
+  `clubman`; 11 and 18 `axeman`; 12 and 19 `axeman2h`; 13 and 14 `mage_st`; 15 to 17 `pikeman`; 20 and 21 `archer`;
+  22 `xbowman`; 23 the empty line; 24 `Sonic Beam`; 25 `Flame Thrower`; 27 the line past the file's 26.
+- With a shield rows 1 to 5, 7 to 11, 15 to 18 and 26 give a shipped `_` body; rows 6, 12 to 14, 19 to 22 give
+  `swordsman2h_`, `axeman2h_`, `mage_st_`, `archer_` or `xbowman_`, which no root ships. A mage with no weapon gets
+  `mage` (`unarmed_` with a shield).
+- The sheet loader (RU `L2.04009`, EN `L2.00643`, equal masked) builds `FATAL ERROR: can't load ` + path when the open
+  fails and calls RU `L2.04011` and `L2.04012`.
+- Parameter 15 (title sutableFor) is 1 for rows 2 to 22, 2 for the two staves, 3 for BareHands and Plasma Sword,
+  -1 for rem and 0 for rows 24 to 26. Read as the equip test's class bits (bit 0 fighter, bit 1 mage), Plasma Sword is
+  the one row both classes may hold whose sheet is not established (its line Unknown), and a fighter never holds a
+  staff, so the absent `heroes_l/mage_st` is not asked for.
+
+**Confidence.** High for the rows and the row-to-body table. Medium for: the item word's low five bits being the
+Weapons row (the getter reads the bits; the row binding is not read here); the failure arm ending the program (its two
+callees unread); the class-bit reading of parameter 15, and whether a hero can
+hold rows 23 to 25 or 27, or a two-handed weapon with a shield, in play.
+
+**Unknown.** What line the pool returns for row 27, so whether a Plasma Sword hero asks for a shipped sheet.
+
+### R2-ENGINE-4913
+
+Windows `evidence/derived/listings/rom2-ru-draw.txt`, `rom2-en-draw.txt` (1321 instructions each; masked, one operand differs:
+client field +0x40c RU, +0x3f4 EN). `evidence/derived/units-reg-*.tsv`, `evidence/derived/frame-prediction.tsv`.
+
+- The unit draw reads the type record `L2.02501`[+0x24] (RU; R2-ENGINE-680 names the EN twin) at its start: File +0xc,
+  palette mode +0x98, Flip +0x128 and the phase counts. Stage +0x184 = 1 and the bone stages replace it with the record
+  of its Dying +0x94. With hero bit 0 the draw takes the frame from that arithmetic, skips a frame index at or above
+  the sheet's count, and anchors each sheet at record +0x34 - (+0x2c)/2 + w/2 and +0x38 - (+0x30)/2 + h/2, w and h
+  from the sheet's slots +0x20 and +0x24 for the drawn frame.
+- Stand arm: 16 + 8 x (MB + MV + AT + DY) + k x ID + IdleAnimFrame[step] (9 and 5 with Flip), with MB, MV, AT at
+  +0x18, +0x14, +0x1c (R2-ENGINE-929) and DY, BN, ID read at +0x20, +0x24, +0x28; direction k = ((+0x70 - 8) & 0xe) >> 1,
+  mirrored to 8 - k above 4 with Flip.
+- The 18 units.reg records with ID 1 to 24 in `units/units.reg` hold the same keys and values in ROM2 RU, ROM2 EN,
+  ROM1 RU and ROM1 EN. S + D x (MB + MV + AT + DY + max(BN, ID)), Parent resolved, Flip default 0, equals the frame
+  count of 14 of the 16 body sheets; `unarmed_` (type 2) and `swordsman_` (type 4) predict 208 and ship 152, 56 short,
+  which is 8 x (DyingPhases 4 + BonePhases 3): the dying and bone blocks are absent from those two sheets; whether a
+  hero can reach a dying stage while drawn from them (a health step from above 0 to -11 or lower skips the stage 1
+  reselect) was not read (Unknown).
+- Colours: palette mode +0x98 = 0 takes the owner row of the shared collection (RU `L2.04577`, owner +0x14), 1 the type's
+  palette 0, else index +0x28 - 1 (R2-ENGINE-975). Every hero type resolves registry key Palette=0, read as mode 0. Both hero blits receive that
+  palette.
+- Format: the sheets are byte-equal to ROM1's (R2-ENGINE-4910).
+
+**Confidence.** High for the record source, the frame-count agreement and the equality. Medium for the key names at
++0x20 to +0x38 (inferred from the arithmetic and the counts, the loader not read for them), for slots +0x20 and +0x24
+returning the frame's width and height, for key Palette being the mode at +0x98 (the loader not read for it), and for
+the sheet's own embedded palette being unused (the blit bodies are not read). Unknown: a dying stage drawn from the
+`unarmed_` or `swordsman_` sheet.
+
+### R2-ENGINE-4914
+
+Windows `evidence/derived/listings/rom2-ru-stage-ladder.txt`, `*-stage-save.txt` (masked: stack slots and client fields +0x63c,
++0x468 RU, +0x5d8, +0x450 EN differ), the draw windows.
+
+- Ladder (RU `L2.19969`): word +0x104 > 0 gives stage 0; 0 to -10 gives 1; -11 to -20 gives 2; -21 to -40 gives 3;
+  -41 to -600 gives 4; below -600 gives 5. The draw returns at once for stage 5 or above.
+- The previous stage is saved first (RU `L2.19970`). On new stage 1: from 0, +0xa8 = 2 x record +0x20 of the type's
+  Dying record, +0x8c = 6, +0x8d = +0x70, counters cleared, vtable +0x74 with 3, then the selector; from 1, +0xa8 = 4
+  and +0x8c = 6. On new stage 0 from a non-zero stage, +0x8c = 0 and, for a hero, the selector. EN stores 6 at
+  `L2.12870` and `L2.12871` (R2-ENGINE-4857).
+- The selector with +0x8c = 6 yields `unarmed` (type 1, Dying 1, Flip 1, 129 frames with the dying and bone blocks)
+  or for a mage `mage_st` (type 24, Dying 24, 216 frames), in the directory slot +0x1a4 gives. No separate dying sheet
+  is loaded.
+- Hero branch: +0x1c0 is drawn through slot +0x14, or slot +0x34 while the unit holds mark 32 (lookup RU `L2.04547`)
+  and a client test passes; +0x1c4 is then drawn through slot +0x34 with the same frame, palette and mirror, when the
+  global RU `L2.06716` (EN `L2.06474`) is nonzero. EN saves that global as registry value `Smoothing` (`L2.19971`).
+- ROM1 forces the same two bodies in action 6 (HERO-APPEAR-046); its second blit also tests key 0x26 of the unit's
+  list (HERO-FIGURE-062). The ROM2 hero branch tests no key before +0x1c4.
+
+**Confidence.** High for the ladder, the stage arms, the forced bodies and the gates as read in both roots. Medium for
++0x104 being health and for what slots +0x14 and +0x34 draw (bodies unread).
+
+**Unknown.** The draw of a hero whose health steps from above 0 straight to -11 or lower (no stage 1 reselect read);
+what mark 32 is.

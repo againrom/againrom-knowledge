@@ -1717,3 +1717,9 @@ on evidence already committed.
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
 | `UNIT-231` (the clause "creature keeps 0" only; the two arms, the receiver and the call-site split stand) | creature keeps 0 | Medium | [EXP-0719](../experiments/EXP-0719-div-research-5/EXP-0719.md), UNIT-312 | The class setup `R0184` stores a Spellbook at `+0x140` for a creature whose Units entry lists Spell 1, or of type 0x47 or 0x48; only a creature without a book keeps drawable `+0x1c` at 0. | **AMENDED** |
+
+## EXP-2330: the hero sheet directory in the second game
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-680` (the clause "the mount name for +0x1a4" only; the draw, the action-6 names, the `heroes` and `heroes_l` arms and the table stand) | Verbatim: "Directory `heroes` for a mage, the mount name for +0x1a4, else `heroes_l`" | Medium | [EXP-2330](../experiments/EXP-2330-rom2-hero-bodies/EXP-2330.md), R2-ENGINE-4911 | +0x1a4 is equipment slot 7; when it is occupied the directory is the element of the `units/material.reg` Path array (start-up RU `R2.0057`, EN `R2.0058`) that the top four bits of its item word select: `heroes` or `heroes_l`. | **REFUTED** |
