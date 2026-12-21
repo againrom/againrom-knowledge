@@ -15018,3 +15018,100 @@ and as network client, and log `+0x6bc`, `+0x6b8`, `+0x40c`, `+0x3dc` and which 
 runs; a breakpoint on `R0456` in each (`AI-1179`).
 
 **Extends.** `AI-639`, `AI-1179`. Root: EN `rom.exe`; the RU image has the same SHA-256.
+## Guard block order, the defeat -50 list, `R2284` callers and the address-8 read (EXP-0715)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1400 | The guard post block `R0020` lists the centre cell, then rings 1..r; ring k walks i = -k..k: keys +k·256+i, -k·256+i, then (abs i < k) i·256+k, i·256-k; one record per cell, tail-appended | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+| AI-1401 | The defeat reporter's -50 (`L06591`) walks only the reporting Player's own list at `Player+0x20`, head to tail, and stores health word `+0x94` = -50 in each element | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+| AI-1402 | `R2284` (`R2284`) has two direct callers, the record destructor `L16017` (on its `+0x24` list) and the destructor `L16018`; no direct caller is in an order, group or per-tick routine | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+| AI-1403 | Helper `R0014` reads byte `+8` of `[actor+0x64]` with no null test and no exception frame, so 0 reads address 8; the image's top-level filter `L22304` handles only C++ throws | High / Medium / Unknown | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+
+### AI-1400
+
+Listings `evidence/nav/p1/q20-block-R0020.txt`, `evidence/nav/p2/q20-block-tail.txt`,
+`evidence/nav/p1/q20-guard-R0137.txt`, `evidence/nav/p1/q20-detach-R0021.txt`,
+`evidence/nav/p2/q20-listadd-R0292.txt`, `evidence/nav/p8/q20-listinsert-R0412.txt`.
+
+- Call. The guard evaluator `R0137` passes the word at order record `[actor+0x158]+0` (the post key) and the byte
+  `[actor+0x154]+8` (the radius r) to `R0020` (`L18025..L00332`), which is the block `AI-BREAK-041`'s arm reads.
+- Builder. `R0020` empties the list at `grid+0x5400c` (`R0033`), then visits key K (the post), then for
+  k = 1 .. r (`L01724`, loop while k < r+1) and i = -k .. k (`L22305`): K + k·256 + i (`L01727..L22306`),
+  K - k·256 + i (`L01728..L22307`), and, only when |i| differs from k (`L01729..L22308`), K + i·256 + k
+  (`L01731..L22309`) and K + i·256 - k (`L01732..L22310`). The key is the packed position word; 256 steps
+  its high byte.
+- Cell. A cell enters only when its flag byte at `grid+0x10000+key` has bit `0x20` (`R0034`) and `R0035`
+  returns a non-zero record for the key; one record per visited cell is appended.
+- Order kept. `R0032` forwards to `R0292`, which calls `R0412`: the new node becomes the tail
+  (`L19959..L19962`). The detach pass `R0021` walks from the head and keeps relative order; the evaluator takes
+  the head node's element (`L14872..L00586`, `L00586`).
+
+**Confidence.** High for the visit order, the per-cell gate and the tail append (instructions read whole). Medium
+that one record per cell is the cell's only occupant: `R0035` returns the first chain entry with the key, and
+whether a cell can hold two entries with one key was not read. Which axis the high byte encodes is not restated
+here.
+
+**Unknown.** The order of two entries with one key in `R0035`'s chain, and the arithmetic at the map edge, where
+the key and the flag index are not clamped in this routine.
+
+### AI-1401
+
+Listings `evidence/nav/p1/q18-reporter-R0132.txt`, `evidence/nav/p2/q18-latch-L22311.txt`,
+`evidence/nav/p1/q18-setall-L06591.txt`, `evidence/nav/p3/q18-iter-R0027.txt`. Gates: `MISSION-DEFEAT-045`.
+
+- The reporter calls `L06591` on its Player argument at `L17983` (joined byte `+0x3e` = 0) and at `L22312`
+  (byte `+0x3e` non-zero, after the `0xb4` send when mode `+0xc` is 0), after storing latch `+0x3c` = 2, on the path
+  where `Player+0x34` is null or its byte `+0x13c` is non-zero (`L22311..L08290`).
+- `L06591` sets an iterator on the list at `[Player+0x20]+4` (`R0028`), stores `+0x94` = `0xffce` in each element
+  (`L16828`) and steps with `R0029` until it returns 0. `Player+0x20` is the Player's own unit list
+  (`MISSION-START-001`, `MENU-107`).
+- No other list, Player or world table is read in the routine.
+
+**Confidence.** High for the list walked and the store. Medium for what the list holds when the reporter runs:
+whether a body already at stage 1 or later, or a unit given to another Player, is still an element was not read.
+
+**Unknown.** The list's membership rules at death and at transfer. With `Player+0x20` null the routine passes 0 to
+`R0028`, whose effect is unread.
+
+### AI-1402
+
+Census `evidence/nav/p1/q17-callers-R2284.txt`, `evidence/nav/p3/q17-callers-owners.txt` (rel32 sites in
+`.text` and aligned dwords of every section).
+
+- `R2284` has 2 rel32 callers and no data reference: `L22313` in `L16017`, which passes the record's `+0x24`
+  list, and `L22314` in `L16018`, a destructor with an exception frame.
+- `L16017` has 3 rel32 callers and no data reference: `L22315` (in the routine at `L22316`; registry: destroys a
+  local record, unconfirmed), `L22317` (registry, unconfirmed: a deleting-destructor wrapper reached through the
+  vtable slot `L22318`) and `L22319` (outside any indexed function). `L16018` has one caller, `L22320`
+  (registry, unconfirmed: a deleting-destructor wrapper).
+- The registry names and extents of `L22317`, `L22321`, `L22316` and `L22322` are doubtful; the roles
+  'deleting-destructor wrapper' and 'destroys a local record' are the registry's and were not confirmed by a read
+  here. The caller addresses themselves are from the census.
+- No direct caller lies in an order, group or per-tick routine; the callers of those destructors (`L22316`,
+  `L22319`, the wrappers) were not traced upward.
+
+**Confidence.** High for the census over its population (rel32 sites and aligned dwords). Medium that only record
+destruction reaches it: a caller through a computed pointer to the wrappers was not traced.
+
+**Unknown.** Whether a participant Player's record is destroyed during a mission. Settle with a breakpoint on
+`R2284` across a single-player mission and a network game in which a player leaves.
+
+### AI-1403
+
+Listings `evidence/nav/p2/q16-helper-R0014.txt`, `evidence/nav/p4/q16-filter-L22304.txt`; census
+`evidence/nav/p3/q16-filter-iat.txt` (calls through the `SetUnhandledExceptionFilter` import slot `L22323`).
+
+- `R0014` has no `fs:[0]` frame. With `[actor+0x68]` non-zero, its byte `+0x44` not 2 and the scroll's effect
+  kind `0x29`, it loads `[actor+0x64]` (`L21184`) and reads byte `+8` (`L21185`) with no test of the pointer;
+  the null test at `L22324` comes after the compare.
+- Address 8 lies in the first 64 KB of the address space, which a Win32 process never maps (platform rule, not read
+  from the image), so the read raises an access violation.
+- The import slot is called at `L22325` and `L22326` and jumped to at `L22327`. `L22328` installs `L22304`
+  and keeps the previous filter at `L22329`. `L22304` handles only the C++ throw code `0xe06d7363` with magic
+  `0x19930520` (`L22330`, return 1); any other exception goes to the kept filter, or returns 0 when none is set.
+
+**Confidence.** High for the unguarded read and the filter body. Medium that nothing handles the fault: the
+exception frames on the call chain from the dispatcher to the thread start were not enumerated. Unknown at runtime.
+
+**Unknown.** Whether the process ends. Settle with the run named for the same read: a hero that has never cast
+reads a scroll whose target is out of reach, then a second scroll while walking, logging whether the process ends.

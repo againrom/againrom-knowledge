@@ -19972,3 +19972,29 @@ the runtime id release across LOAD. Settle with an original run that kills a mon
 loads.
 
 **Amends.** None. **Extends.** `SAV-DEADLOAD-126`. **Consistent with.** `HERO-207`, `AI-1260`.
+## Script binding at LOAD (EXP-0715)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1705 | The script binder `R0067` has two callers: map load `R0128` and the game-state serializer `R0414`, which calls it at `L01841` after rebuilding the map-side lists; that this is the load direction was not read (Medium) | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+
+### SAV-1705
+
+Census `evidence/nav/p4/q9-callers-binder-R0067.txt` (rel32 sites in `.text`, aligned dwords of every
+section); listing `evidence/nav/p6/q9-serialize-L21096.txt`.
+
+- `R0067` has 2 rel32 callers and no data reference: `L00959` in the map loader `R0128` and `L01841` in
+  `R0414`.
+- In `R0414` the call follows allocations through `R0747` and the calls `R1360`, `R0077`, `R0270`,
+  `L14426` and `R1592` (`L07068..L07781`).
+- The binder resolves each node's unit, group, structure and player references against the records present at
+  that call (`TRIG-BIND-010`) and assigns subscripts from the head of the node list (`TRIG-M100-096`). A reference
+  whose record is absent at the LOAD call leaves its node unbuilt.
+
+**Confidence.** High for the two call sites. Medium that `L01841` is on the load direction: the allocations before
+it point there, but the direction test at the routine's entry was not read in this window. Medium for the
+consequence, which composes `TRIG-BIND-010`.
+
+**Unknown.** Whether a unit removed before a SAVE is absent from the loaded records or loaded as a withdrawn record
+that still resolves. Settle with an original SAVE after a scripted unit is phased out, then a LOAD, logging the
+binder's unresolved-unit text.

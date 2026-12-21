@@ -2313,3 +2313,90 @@ appears; dump one placed unit's block before and after the spawner's return.
 
 **Extends.** `MOVE-120`, `MISSION-109`, `SESSION-124`, `MAGIC-539`. **Amends.** None. Root: EN `rom.exe`; the RU
 image has the same SHA-256.
+## Subscript 0 of eight campaign maps, the `dice` cursor and the start file (EXP-0715)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-118 | In 30.alm (EN, RU) subscript 0 is action id 2, send message 4; with 10002 unresolved the Healer trigger sends message 16, runs id 13 on 10001, sends message 4 in place of id 14, then WIN (slot order Medium) | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+| MISSION-119 | First instant in file order, built always only in 90.alm (message 1) and 130.alm (WIN); in 60 (op 16 unit 70), 81 (op 10), 120 (op 16 unit 150), 131 (group 4 move), 151 (group 1 stand ground) subscript 0 only if its record exists at binding | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+| MISSION-120 | No operand without a base register and no immediate in the census loads cursor slot 25 `dice`: the 28-slot registry `L01211..L22334` has no indexed or immediate reference, and slot 25 has only its store, its teardown and one compare | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+| MISSION-121 | Neither shipped root holds a `.srv` or `.asl` file, so the line read that fills `frame+0x3b4` has no shipped file at a start without `-aslfile`; the field keeps its constructed value | Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+
+### MISSION-118
+
+Table `evidence/subscripts.tsv` (generator `subscripts.py` over `tools/mis30 -mode dump`, both roots); trigger excerpt
+`evidence/m30-healer.txt` (generator `healer.py` over the same dumps).
+
+- Instants of 30.alm in file order: id 1 opcode `0x10002` (Drop Location, no subscript), then id 2 opcode 2 (send
+  message 4, label "Message: Cemetery/Swamp"), id 3 opcode 2 (message 7). Opcode 2 carries no unit, group,
+  structure or player parameter, so it is built whatever the roster (`TRIG-BIND-010`) and holds subscript 0
+  (`TRIG-M100-096`).
+- Trigger "Healer" (once) runs id 8 (message 16), id 13 (opcode 13 on 10001, item 6), id 14 (opcode 13 on 10002,
+  item 6) and id 10 (opcode 4, WIN). The 3 dump lines naming 10002 per root are node id 14, its parameter line and
+  its use in this trigger.
+- With 10002 unresolved, id 14 is unbuilt (`TRIG-HEROFAIL-078`) and its slot runs subscript 0: message 4 is sent
+  again; the WIN node is built and runs.
+
+**Confidence.** High for the instants (`subscripts.tsv`) and the Healer trigger (`m30-healer.txt`), identical in EN
+and RU. Medium for the run order: subscript order
+equal to file order is Medium (`TRIG-BINDORDER-101`), and the slot order within a trigger is the file's.
+
+**Unknown.** The text and display of message 4 at that moment. Settle with an original run of mission 30 to the
+healer without a second character, logging the messages and the win.
+
+### MISSION-119
+
+Table `evidence/subscripts.tsv`; same generator.
+
+- First instant below opcode `0x10002` in file order, then the next: 60.alm id 2 opcode 16 Unit 70 ("Phase out unit
+  ogr70"), then id 3 message 1; 81.alm id 2 opcode 10 (First player 2, Second player 1, Diplomacy 0), then id 3
+  opcode 10 (1, 2, 0); 90.alm id 2 message 1, then id 3 group command 14 on group 45; 120.alm id 2 opcode 16 Unit 150,
+  then id 3 opcode 16 Unit 151; 130.alm id 8 opcode 4 (WIN, label "Force Mission Complete state"), then id 31
+  message 1; 131.alm id 2 group command 4 to (14,15) on group 4, then id 3 message 2; 151.alm id 2 group command 3 on
+  group 1, then id 3 group command 3 on group 5. EN and RU agree row for row.
+- Subscript 0 is the first of these that is built (`TRIG-M100-096`). Message and WIN nodes are always built; a node
+  naming unit 70, unit 150, groups 4 or 1, or players 1 and 2 is built when that record exists at binding.
+- In 130.alm a trigger slot naming an unbuilt node runs the WIN node, which forces the mission-complete state
+  (composed from `subscripts.tsv` and `TRIG-M100-096`; Medium, the slot order rule).
+
+**Confidence.** High for the file content. Medium for subscript order equal to file order (`TRIG-BINDORDER-101`) and
+for which first node is built at a later binding (`SAV-1705`).
+
+**Unknown.** Which slots of these maps name a node that a shipped roster leaves unbuilt. Settle with original runs of
+151.alm and 130.alm without the named roles, logging the binder's unresolved text and the actions run.
+
+### MISSION-120
+
+Census `evidence/nav/p1/q12-cursor-registry.txt` (memory operands with no base register, index allowed, and
+immediates in `L22335..L22336`, one linear decode of `.text`); window `evidence/nav/p3/q12-dice-store.txt`.
+
+- Slot 0 is `L01211` and slot 25 `L06731`. The census has no indexed operand on the registry and no immediate
+  inside it; the indexed operand `[ecx*4 + L07204]` (`L12615`) and the immediate `L22337` (`L22338`) lie past
+  slot 27.
+- `L06731` has three operands: the store `L06732`, the teardown load `L06733` and the compare at `L06734`
+  (`MISSION-066`). The constructed cursor at the store goes only to `L06731` and a stack slot
+  (`L22339..L06732`).
+
+**Confidence.** High for the census over its population. Medium for global absence: operands with a base register
+were not in the census, the stack slot written at `L06732` was not followed, and the constructor `R0330` was not
+read.
+
+**Unknown.** Whether `R0330` registers the object elsewhere. Settle with a read of `R0330`.
+
+### MISSION-121
+
+Search: every file under both shipped roots, recursively, for the extensions `.srv` and `.asl`: 0 files
+(`evidence/q1-start-files.txt`); census `evidence/nav/p1/q1-defaultsrv.txt` (the text `default.srv` once, at
+`L20472` in `.data`).
+
+- The field has no direct store; its one filler is the line read in `R0816` (`SESSION-121`), which pushes
+  `-aslfile` and `default.srv`.
+- With no such file in either root, a start from the install without arguments gives that read no shipped file, and
+  the `0x45c` arm finds the constructed value (`MISSION-069`).
+
+**Confidence.** Medium: the file search is complete for the files on disk of the two roots (EN 139, RU 42). Archive
+members were not searched for these extensions; the read's directory and name resolution (`default.srv`), the guard
+branches of `R0816` and the behaviour of its read on a missing file were not read.
+
+**Unknown.** Whether any shipped campaign map file is missing. `ALM-LOC-007` counts 28 campaign maps in the archive;
+the campaign's own list of map names was not compared with them here.

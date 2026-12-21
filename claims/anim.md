@@ -3570,3 +3570,32 @@ actor.
 
 **Unknown.** A native LOAD of `magesmoving.sav` that reads each mage drawable's `+8`, `+0xc`
 and `+0x84` at the first frame settles it.
+## The drawable action state around a move order (EXP-0715)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-199 | Through the draw step `R0548`, `+0x74` takes `+0x84` while `+0xa0` is non-zero and 0 otherwise; opcode `0x6b` stores `+0x84` = 1, heading `+0x85` and ticks `+0xa0` from message bytes `+0xc`/`+0xd` | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+
+### ANIM-199
+
+Listings `evidence/nav/p3/q2-arm6b-head.txt`, `evidence/nav/p2/q2-arm6b.txt`,
+`evidence/nav/p1/q2-drawstep-R0548.txt`; census `evidence/nav/p3/q2-disp-a0.txt` (273 memory operands with
+displacement `0xa0`). The write census of `+0x84` is `ANIM-STATE-002`'s.
+
+- Arm `0x6b` of the client dispatcher `R0509`: `+0xa0` = message byte `+0xd` (`L13314..L02516`), `+0x84` = 1
+  (`L22331`), `+0x85` = message byte `+0xc` (`L22332..L22333`), and the per-heading step deltas `+0x88` and
+  `+0x8c` from the tables `L02525` and `L02526`, shifted by 8.
+- Draw step `R0548`: with `+0xa0` = 0 it stores `+0x74` = 0 (`L02484`); otherwise `+0x74` takes `+0x84` and
+  `+0xa0` is decremented (`ANIM-STATE-002`).
+- In `R0509` the stores of `+0xa0` sit beside the `+0x84` stores of opcodes `0x6b`, `0x6d`, `0x71`, `0x72`, `0x86`,
+  `0x8a`, `0x8b` and `0x8c`, and of the death stage sync (`L02515`, `L02544`).
+- The move and swarm builders (`VIDEO-067`) send the order and test `+0x74` in the same call; none of the 20 byte
+  writes of `+0x84` lies in a builder; `+0x74` writes in builders were not censused. At that test the state reflects the last step message: 0 for a unit at rest,
+  1 for a unit inside a step.
+
+**Confidence.** High for the stores and the reset. Medium that the draw step is the only writer of `+0x74`: a write
+census of `+0x74` was not run here. Medium that opcode `0x6b` is the server's step of a walking unit:
+its sender was not read here, and `0x86`, `0x8b`, `0x8c`, the spawn hook and `vt+0x5c` also store 1.
+
+**Unknown.** Whether a walking unit's next step message arrives before `+0xa0` reaches 0, which decides whether the
+state drops to 0 between two cells. Settle with a run logging `+0x74` and `+0xa0` of a walking unit per draw step.

@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6899. Observation: 143. Static analysis: 5987. Mixed: 769.
+Claims labelled: 6911. Observation: 143. Static analysis: 5997. Mixed: 771.
 
 ## Ledger ai
 
@@ -696,6 +696,10 @@ Claims labelled: 6899. Observation: 143. Static analysis: 5987. Mixed: 769.
 | AI-1363 | static analysis | ● active |
 | AI-1364 | static analysis | ● active |
 | AI-1365 | static analysis | ● active |
+| AI-1400 | static analysis | ● active |
+| AI-1401 | static analysis | ● active |
+| AI-1402 | static analysis | ● active |
+| AI-1403 | static analysis | ● active |
 
 ## Ledger alm
 
@@ -1054,6 +1058,7 @@ Claims labelled: 6899. Observation: 143. Static analysis: 5987. Mixed: 769.
 | ANIM-186 | static analysis | ● active |
 | ANIM-194 | static analysis | ✔ promoted (branch candidate) |
 | ANIM-195 | mixed | ✔ promoted (branch candidate) |
+| ANIM-199 | static analysis | ● active |
 
 ## Ledger databin
 
@@ -2119,6 +2124,10 @@ Claims labelled: 6899. Observation: 143. Static analysis: 5987. Mixed: 769.
 | MISSION-109 | static analysis | ● active |
 | MISSION-110 | static analysis | ● active |
 | MISSION-115 | static analysis | ● active |
+| MISSION-118 | mixed | ● active |
+| MISSION-119 | mixed | ● active |
+| MISSION-120 | static analysis | ● active |
+| MISSION-121 | static analysis | ● active |
 
 ## Ledger move
 
@@ -5729,6 +5738,7 @@ Claims labelled: 6899. Observation: 143. Static analysis: 5987. Mixed: 769.
 | SAV-1679 | static analysis | ● active |
 | SAV-1680 | static analysis | ● active |
 | SAV-1695 | static analysis | ● active |
+| SAV-1705 | static analysis | ● active |
 
 ## Ledger session
 
@@ -5800,6 +5810,7 @@ Claims labelled: 6899. Observation: 143. Static analysis: 5987. Mixed: 769.
 | SESSION-124 | static analysis | ● active (branch candidate) |
 | SESSION-125 | static analysis | ● active (branch candidate) |
 | SESSION-126 | static analysis | ● active |
+| SESSION-149 | static analysis | ● active |
 
 ## Ledger shop
 
@@ -6761,6 +6772,7 @@ Claims labelled: 6899. Observation: 143. Static analysis: 5987. Mixed: 769.
 | TOWN-616 | static analysis | ● active |
 | TOWN-613 | static analysis | ● active (branch candidate) |
 | TOWN-618 | static analysis | ● active |
+| TOWN-628 | static analysis | ● active |
 
 ## Ledger trigger
 

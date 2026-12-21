@@ -1162,3 +1162,32 @@ store to `+0x60` through a computed address or by another routine is outside thi
 
 **Amends.** None. **Extends.** `PARTY-056` (the tail after `L20389`), `HERO-255`. **Builds on.** `SESS-091`,
 `MISSION-DROP-011`, `MISSION-DROP-002`.
+## Message 0x96 at mission entry (EXP-0715)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-149 | Each mission entry, single-player included, reaches the walk `R0081` (call at `L07241`), which sends `0x96` for every other element of `[L00380]`; how many elements a single-player session holds is Unknown | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+
+### SESSION-149
+
+Census `evidence/nav/p2/q10-callers-roster-R0081.txt`, `evidence/nav/p2/q10-callers-join-R0910.txt`;
+listings `evidence/nav/p4/q10-entry-call-L22340.txt`, `evidence/nav/p4/q10-roster-R0081.txt`.
+
+- `R0081` has 2 rel32 callers: `L00186` in the join handler `R0910` and `L07241` in the mission-entry
+  handler `R0131`. The join handler has one caller, `L09583` (opcode `0x02`); the entry handler is opcode
+  `0x04` (`SESS-START-036`).
+- In `R0131` the call follows a list loop that ends at `L22341` and is followed by `R0127`; no test sits
+  between the loop end and the call.
+- `R0081` walks `[L00380]` from the head and, for each element other than its argument, fills the static record
+  `L02436`: opcode `0x96` at `+9`, the argument's word `+4` at `+7`, the element's word `+4` at `+0xa`, its low
+  nibble at `+0xc`, SETNZ of the element's dword `+0x28` at `+0xd` (`L22342..L22343`), then sends it
+  (`R0217`).
+- The client mission start sends opcode `0x04` (`SESS-START-036`), so a single-player start reaches the call.
+
+**Confidence.** High for the call sites, the call after the loop and the record. Medium for the path into the loop:
+the branches of `R0131` before the loop were not enumerated. Medium that `[L00380]` holds the map's other Players
+in a single-player session: its filler was not read here, so such a session may hold no other element and send
+nothing.
+
+**Unknown.** The elements of `[L00380]` in a single-player session. Settle with a breakpoint on `R0217` from
+`L22344` at a campaign start, logging the record's `+0xa` and `+0xd`.

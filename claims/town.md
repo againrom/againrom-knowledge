@@ -4083,3 +4083,30 @@ holds for the RU install only as far as its program image is the same; data file
 and compare which rectangles each screen presents and how often.
 
 **Amends.** None. **Extends.** `TOWN-063`, `TOWN-497`.
+## The character panel's background halves (EXP-0715)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-628 | `interface/HumanBackL.bmp` and `TextBackL.bmp` are 16x242, `HumanBackR.bmp` and `TextBackR.bmp` 160x242 (EN, RU); loader `R1057` stores them at `L11832`, `L11975`, `L11982`, `L11976` | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+
+### TOWN-628
+
+Dimensions `evidence/q15-bmpdims.txt` (`tools/bmpdims` on both roots and a third lawful install). Path texts: census
+`evidence/nav/p4/q15-humanbackl.txt`, `q15-humanbackr.txt`, `q15-textbackl.txt`, `q15-textbackr.txt`. Pushes of the
+path starts, owner `R1057`: census `evidence/nav/p5/q15-refs-backs.txt`. Stores after each load: window
+`evidence/nav/p6/q15-loader-L22345.txt` (`L22345..L22346`, inside `R1057`). Readers: census
+`evidence/nav/p7/q15-refs-slots.txt`.
+
+- The image holds the paths `graphics\interface\HumanBackL.bmp`, `HumanBackR.bmp`, `TextBackL.bmp` and
+  `TextBackR.bmp` (`L22347`, `L11980`, `L11983`, `L11984`); each is pushed once, in `R1057`, before a
+  `R1176` load whose result is stored at `L11832`, `L11975`, `L11982` and `L11976` in that order.
+- The archive entries are 16x242 (left halves) and 160x242 (right halves), 24 bits per pixel, in both roots. 242
+  equals `TownCharacterRegion`'s height; `SHOP-FIGURE-041`'s two 160x240 surfaces are separate allocations.
+- The four globals are read by 9 routines besides the loader: `R0379`, `R0133`, `R1058`, `R1902`,
+  `R0389`, `R0349`, `R2328`, `R1487`, and a run at `L22348` outside any indexed function.
+
+**Confidence.** High for the names, sizes, loader and reader census (absolute operands only). Medium for the link
+to the shared character panel: which reader draws the shared character panel was not read.
+
+**Unknown.** Which of the 9 readers draws each half where, and whether a reader draws the 242-row bitmap into a
+240-row surface. Settle with a read of `R0379` and `R2328`.
