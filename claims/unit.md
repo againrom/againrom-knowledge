@@ -81,7 +81,7 @@ drawable, so they are filed here rather than there.
 | UNIT-APPEAR-031 | A non-humanoid actor never ships visible equipment at all, so its appearance is entirely its `units.reg` class. | High | ● active | [EXP-0115](../experiments/EXP-0115-held-item/) |
 | UNIT-FIGURE-032 | The figure compositor and the voice selector are NOT hero-only paths — both carry explicit map-placed-actor arms, so `UNIT-APPEAR-030`'s two-paths finding does not extend past the drawn class. | Unknown | ● active (amended) | [EXP-0119](../experiments/EXP-0119-figure-compositor/) |
 | UNIT-GATE-033 | `UNIT-GATE-013`'s exempt set is not the hero — it is the whole `Humans` collection, 1422 of the EN root's 8094 shipped placements, and a human is exempt twice over. | High | ● active | [EXP-0133](../experiments/EXP-0133-person-health/) |
-| UNIT-PLACE-034 | The placement record carries a per-actor stat block that the spawner applies *after* the constructor has finished, and then re-derives — so `ALM-UNIT-040`'s unnamed bytes are stat overrides. | High / Medium | ● active | [EXP-0133](../experiments/EXP-0133-person-health/) |
+| UNIT-PLACE-034 | The placement record carries a per-actor stat block that the spawner applies *after* the constructor has finished, and then re-derives — so `ALM-UNIT-040`'s unnamed bytes are stat overrides. | High / Medium | ● active (amended) | [EXP-0133](../experiments/EXP-0133-person-health/) |
 
 ### UNIT-STRUCTUSE-090
 
@@ -312,6 +312,8 @@ on this code read is not independent corroboration.
 ### UNIT-PLACE-034
 
 **The placement record carries a per-actor stat block that the spawner applies *after* the constructor has finished, and then re-derives — so `ALM-UNIT-040`'s unnamed bytes are stat overrides.** Common to both arms, `R0151` at `L12688`…`L12689`: `if (rec+0x28 != 0) actor+0x84 = it` (Body, `L12690`), `rec+0x2b → actor+0x86` (Reaction, `L12691`), `rec+0x29 → actor+0x88` (Mind, `L12692`), `rec+0x2a → actor+0x8a` (Spirit, `L12693`) — each an unsigned byte guarded by a plain zero test, so **0 means absent**; then the virtual call through slot offset 0x50 at `L04446`, the derivation again, which on the humans arm recomputes the health maximum from the overridden Body; then `if ((s16)rec+0x20 != -1) actor+0x94 = it` (current health, `L12694`) and `if ((s16)rec+0x24 != -1) actor+0x9a = it` (current mana, `L12695`), whose `-1` guards make those the last word on the two live values; then `rec+0x2d → actor+0xbe` and `rec+0x2e → actor+0xc0` as bytes. The four stat bytes are runtime-record `+0x28`…`+0x2b`, which `R0478` case 6 fills from **nine consecutive single-byte file reads** landing at `rec+0x28`…`+0x30` (`L12696`…`L12697`, each `PUSH 1`), i.e. the nine-byte run at file `+0x2c` that `ALM-UNIT-040` publishes with its roles unnamed; `rec+0x20`/`+0x24` are the identity-mapped `u16` reads at `L12698`/`L12699`. **The shipped corpus barely uses it**: a nonzero Body override appears on **1** humans-arm record (`scn:141.alm`, value 15) and 2 units-arm records, and `rec+0x20` is set on 16 humans-arm records — the same counts on both roots, because every one of them is inside `scenario.res`, which the two roots ship alike. So the mechanism is authored-but-idle, and a consumer that omits it is right about 8091 of the EN root's placements and wrong about three | High (every destination and every guard is one of the spawner's own instructions, and the corpus counts are over every map of both roots) / Medium (the file-offset attribution — it rests on `R0478`'s sequential read order rather than on a shipped record that exercises each byte, and only one record exercises any of them)
+
+**Amended.** `UNIT-323`: the `+0x2d` and `+0x2e` stores write the zero-extended byte as a 16-bit word (`L22477`, `L12689`), not a byte.
 
 ## Placement, regeneration and binding
 
@@ -1723,6 +1725,73 @@ Windows `evidence/nav/p2/q20-cheat-pre-L22379.txt`, `evidence/nav/p1/q20-cheat-L
 **Unknown.** Whether any summon spell's creation path reaches a mode-1 construction; no spell path was searched here.
 
 **Amends.** None. **Extends.** `HERO-252`, `UNIT-140`.
+## Spawner overrides after the derive; nearby-Building lookups of the use and fountain arms (EXP-0721)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-321 | ROM1 spawner `R0151` stores authored defence, absorption, protections, skills after its `vt+0x50` call; when a Human derive `R0280` next runs it zeroes and recomputes `+0xbe`..`+0xd3`; skills lie outside (no `+0xa8`..`+0xb2` operand). | High / Medium | ● active | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
+| UNIT-322 | ROM1 use arm (`L18911`, point shifted by -1, -1 in `L12566`) and fountain arm (`L22478`) take the first Building of the server structure list, head to tail, whose cell bytes lie within max(abs dx, abs dy) <= 2. | High / Medium | ● active | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
+| UNIT-323 | ROM1 spawner stores placement byte `+0x2d` to `actor+0xbe` and `+0x2e` to `actor+0xc0` as 16-bit words (`movzx`, then `mov word`) at `L22477` and `L12689`, each only when the byte is nonzero. | High | ● active | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
+
+### UNIT-321
+
+Windows `evidence/nav/r1-rom1/q9-win-L12688.txt`, `evidence/nav/r7-rom1/q9-win-L22479.txt`; census
+`evidence/nav/r7-rom1/q9-disp-be-c0.txt` (every `+0xbe`/`+0xc0` operand of one linear decode); placement counts from
+`tools/almtail` (EXP-0296) over both roots.
+
+- Spawner order: `vt+0x50` at `L04446`; health and mana words (`L12694`, `L12695`); `+0xbe` and `+0xc0`
+  (`UNIT-323`); protections, record `+0x37+i` to word `+0xc4+2i` for i = 0..4 (`L12761`); skills, record `+0x31+i`
+  to word `+0xa8+2i` for i = 1..5 (`L12755`); each store only for a nonzero byte; then the placement `R1145`.
+- Human derive `R0280`: `R0839` zeroes the 22 bytes at `+0xbe` (`L22480`), `+0xbe` = Reaction `+0x86` / 3
+  (`L12687`), `+0xc2+2i` = Spirit `+0x8a` / 2 for i = 1..5 (`L17799`), the fold from `+0xd4` (`L03969`), and
+  further stores to `+0xbe` (`L22481`) and `+0xc0` (`L22482`). The census finds no `+0xa8`..`+0xb2` operand in
+  this list; skill words are not in the zeroed block.
+- The Unit class `vt+0x50` `R0836` writes only `+0xa0` (`UNIT-196`), so a Unit keeps the authored words.
+- Placements, RU `151.alm` (EN alike): record `+0x2d` (defence) is 0 on every record; record `+0x2e` (absorption) is
+  240 on one record; the five protection bytes are nonzero on one record; no record carries a skill byte.
+
+**Confidence.** High for the store order and the derive's reset. Medium for the NPC Lord: the record carrying
+absorption 240 was not tied to a unit id, and the first `vt+0x50` call after the spawn for that Human was not
+identified (equipment, effect tail `L06977` and level paths call it, `SAV-1128`).
+
+**Unknown.** Settle with the original: start mission 151, read the NPC Lord's `+0xbe`, `+0xc0` and `+0xc4..+0xcc`
+at the first sub-tick and after each script action that gives it an item.
+
+**Extends.** `UNIT-196`, `SAV-1128`.
+
+### UNIT-322
+
+Windows `evidence/nav/r1-rom1/q10-win-L12567.txt`, `q10-win-L12566.txt`, `q10-win-R0255.txt`,
+`evidence/nav/r5-rom1/q10-win-L17217.txt`, `evidence/nav/r1-rom1/q10-win-L22483.txt`; census `q10-callers.txt`.
+
+- Both arms pass `actor+0x10` and the list `[[L00285]+0x14]+0`: `L18911` to `L12566`, `L22478` to `L12567`.
+- `L12566` builds a Position at (x - 1, y - 1) from `R0299`/`R0300` through `R0289` and calls `L12567`.
+- `L12567` walks the list from its head (`L14621`, then `L14622`) and returns the first element whose Position
+  `+0x10` gives `R0255` a result with `and eax, 0xff` / `cmp eax, 2` / `jg` not taken (`L22484`..`L22485`), or 0.
+- `R0255` returns the larger of abs(dx) and abs(dy) over bytes 0 and 1 of the two Positions, each difference taken
+  in 32 bits from zero-extended bytes (`cdq`, `xor`, `sub`), the larger chosen by `cmp bl, al` / `jbe`.
+- With two Buildings within 2, the earlier list element wins; the anchor cell is compared, not the footprint.
+
+**Confidence.** High for the lookups, the order and the compare. Medium that the list order is the map's type-4 order:
+the insertion routine was not read here.
+
+**Unknown.** Settle with the original: on a map with a fountain and a lever both within two cells of a unit, use each
+and log the Building `L12567` returns.
+
+**Extends.** `UNIT-STRUCTUSE-090`, `UNIT-STRUCTUSE-091`.
+
+### UNIT-323
+
+Window `evidence/nav/r1-rom1/q9-win-L12688.txt`.
+
+- `L22486 mov al, byte ptr [edx+0x2d]`, `test eax, eax`, `je L22487`; `L22488 movzx dx, byte ptr [ecx+0x2d]`;
+  `L22477 mov word ptr [eax+0xbe], dx`.
+- `L22489 mov dl, byte ptr [ecx+0x2e]`, `test edx, edx`, `je L12756`; `L22490 movzx cx, byte ptr [eax+0x2e]`;
+  `L12689 mov word ptr [edx+0xc0], cx`.
+- A zero byte leaves the word as the derive at `L04446` set it; a nonzero byte stores 1..255 with the high byte 0.
+
+**Amends.** `UNIT-PLACE-034`'s "as bytes" for these two stores: the reads are bytes, the stores are words.
+
 ## Actor construction facts for three divergence questions (EXP-0719)
 
 | ID | Claim | Confidence | Status | Evidence |

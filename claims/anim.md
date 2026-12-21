@@ -3631,6 +3631,62 @@ the body's drawn class before and after.
 
 **Amends.** None. **Extends.** `HERO-191`, `HERO-190`.
 
+## First projected actor of a session entry; message-line wrap and paint order (EXP-0721)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-259 | ROM1 server sends a participant its primary hero `Player+0x34` first: `R0823` sends (hero, Player, -1) at creation, entry `R0131` at `L03739` and first again in `L03114`, before the world list; as client's first drawable: Medium. | High / Medium | ● active | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
+| ANIM-260 | ROM1 message post `R0588` wraps via `R0726`; each fit test of `R0727` compares the measure with W = right - left strictly, a word wider than W stays whole; by MENU-238, MENU-241 (not re-read) lines paint before map view children. | High / Medium | ● active | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
+
+### ANIM-259
+
+Windows `evidence/nav/r1-rom1/q1-win-R0131-0.txt`, `evidence/nav/r2-rom1/q1-win-L22465.txt`,
+`q1-win-L22466.txt`, `evidence/nav/r1-rom1/q1-win-L03114.txt`; rel32 censuses `q1-callers-R0059.txt` (51 sites)
+and `evidence/nav/r2-rom1/q1-callers-hero.txt`.
+
+- Creation. On its construction arm `R0823` sets the hero's Position to cell (8, 8) through `R0289` when the grid
+  `[L04624]` exists (`L22467`..`L18405`), stores the hero at `Player+0x34` (`L07350`) and calls
+  `R0059(hero, Player, -1)` on `L00522` (`L03848`). Its callers are `L03847` and `L03851` in the request
+  dispatcher `R0061` and `L03850` in `R0132`.
+- Mission entry `R0131` (one caller, `L06672`): the join walk `R0065` (`L06675`), the 0x96 player records
+  `R0081` (`L07241`) and the 0xb9 diplomacy row `R0127` (`L22468`); then, with `Player+0x34` nonzero, record
+  0xab with the hero's cell x at `+0xa` and y at `+0xe` (`L06681`), `R0059(Player+0x34, Player, -1)` (`L03739`)
+  and `L03114(Player)` (`L03115`).
+- `L03114` projects `Player+0x34` first (`L03740`), then each element of `[L00240]+4` head to tail
+  (`L03789`), then each dead-list actor of stage below 5 (`L03791`).
+- No rel32 site of `R0059` lies in the type-6 spawner `R0151`, the join walk `R0065`, the placement
+  `R1145` or the occupy `R0050`, so the map's own actors first reach the participant in the world-list loop.
+
+**Confidence.** High for the order of projections in the routines read and for the census. Medium that the hero is
+the first drawable on an empty client map: the client arm `L02530` drops a message by owner and class tests
+(`SAV-1118`), and the client map load from tag 6 (`SAV-1644`) was not placed against the creation send.
+
+**Unknown.** Settle with the original: on New Game, break on the client's `0x1b0` drawable allocations in `L02530`
+and on the tag 6 map load, logging the runtime id and the position of each.
+
+**Extends.** `SAV-1118`, `ANIM-126`.
+
+### ANIM-260
+
+Windows `evidence/nav/r1-rom1/q6-win-R0588.txt`, `q6-win-R0727.txt` (200 of the wrapper's instructions).
+
+- `R0588` sets `+0x5c` = 1, selects the font object `[L03615]`, or `[L02677]` when field `+0x6bc` of the
+  object the thread's `vt+0x7c` returns is 3, and passes the rectangle `this+0x4c` to `R0726` (`L22469`).
+- `R0727` compares the measure `R0766` with `ebp` = W at `L21641` (`jl`), `L21643` (`jl`), `L21645`
+  (`jge`), `L21647` (`jge`) and `L21649` (`jle`); W is the rectangle's right minus left (`TEXT-179`). Replayed on
+  original instructions, a piece as wide as W does not fit, and a single word wider than W is kept whole on its own
+  line without a glyph split (`DIALOGUE-060`).
+- Paint. The map view frame routine draws the message lines after the damage numerals and before the F12 box and its
+  child walk (`MENU-238`, `MENU-241`); lines start at (8, 8), 17 px apart (`MISSION-MSGLINE-056`).
+
+**Confidence.** High for the post's call, the compare sites and the replayed fitting. Medium for the paint order,
+cited from `MENU-238` and `MENU-241` (High / Medium) and not re-read here.
+
+**Unknown.** Settle with the original: post a line holding one word wider than the map view and a line of exactly W
+pixels; capture the frame and count the lines.
+
+**Extends.** `TEXT-179`, `MISSION-MSGLINE-057`.
+
 ## Registration anchor during a walking step (EXP-0720)
 
 | ID | Claim | Confidence | Status | Evidence |

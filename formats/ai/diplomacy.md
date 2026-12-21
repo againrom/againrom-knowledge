@@ -270,3 +270,29 @@ First-game withdrawal list, for a unit with an invisible hero at ring 3 and grou
   searched; their callees are unread (AI-1364).
 - Every route found that runs the group tail is the counter route `R0147`; the nine stores of the session mode
   `+0x6bc` are listed, and which player-visible session sets each value is not read (AI-1365).
+
+## Divergence set rom1-ai-3 findings (first game)
+
+- The executor is entered from the actor tick only. In the rows read whole one pass makes one turn call through its
+  pending row's callee and one more through the tail when `mover+0x98` is set; each call stores its own desired byte,
+  so a later target overwrites the earlier one (AI-1450).
+- Opcode 0x19 stores state 3 with a Building pointer as with an actor. State 3 compares Building `+0x54`, zero after
+  construction (later writers not censused), with 0x10 and then stores pending 5 with the Building (AI-1451).
+- The Alt+U report counts actors with diplomacy bit 0 toward the requester: the two vtables read as Humanoid and Human
+  on one line, other kinds by byte `+0xc` with the row name, xp as the sum of `+0x1c`, then monster and mission totals
+  (AI-1452).
+- Radius-0 placement fails on any footprint cell whose dynamic or static byte meets the mover mask; the Ghost's mask
+  0x44 does not meet the flyer bit 0x80 (MOVE-394).
+- For a walker larger than 1 by 1 the wait verdict is always 0, so a blocked next footprint, far corner included,
+  re-runs the search; the step's occupy refusal is ignored (MOVE-395).
+- Teleport is sent by the cell sender when cast through the dispatcher; the dispatcher selects the unit sender only
+  for Spell Target 1, and Teleport's Spell Target is 2 (MAGIC-798).
+- The server sends a participant its primary hero first, at creation and first again at mission entry; the client's
+  first drawable is not established (ANIM-259).
+- Message lines wrap strictly at the rectangle width and keep an over-wide word whole; by MENU-238 and MENU-241 they
+  paint before the map view's children (ANIM-260).
+- The spawner's authored defence, absorption and protection words stand until a Human's next derive resets them (when
+  that derive runs for the NPC Lord is not established); skill words stay (UNIT-321). `+0xbe` and `+0xc0` are stored
+  as words, from nonzero bytes only (UNIT-323).
+- The use and fountain arms take the first Building in list order within two cells, by max(abs dx, abs dy), of the
+  actor's cell, shifted by (-1, -1) for the use arm (UNIT-322).

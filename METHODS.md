@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 6981. Observation: 143. Static analysis: 6064. Mixed: 774.
+Claims labelled: 6992. Observation: 143. Static analysis: 6075. Mixed: 774.
 
 ## Ledger ai
 
@@ -703,6 +703,9 @@ Claims labelled: 6981. Observation: 143. Static analysis: 6064. Mixed: 774.
 | AI-1410 | static analysis | ● active |
 | AI-1440 | static analysis | ● active |
 | AI-1441 | static analysis | ● active |
+| AI-1450 | static analysis | ● active |
+| AI-1451 | static analysis | ● active |
+| AI-1452 | static analysis | ● active |
 | AI-1411 | static analysis | ● active |
 
 ## Ledger alm
@@ -1064,6 +1067,8 @@ Claims labelled: 6981. Observation: 143. Static analysis: 6064. Mixed: 774.
 | ANIM-195 | mixed | ✔ promoted (branch candidate) |
 | ANIM-199 | static analysis | ● active |
 | ANIM-209 | static analysis | ● active |
+| ANIM-259 | static analysis | ● active |
+| ANIM-260 | static analysis | ● active |
 | ANIM-249 | static analysis | ✔ promoted |
 | ANIM-250 | static analysis | ✔ promoted |
 | ANIM-251 | static analysis | ✔ promoted |
@@ -1897,6 +1902,7 @@ Claims labelled: 6981. Observation: 143. Static analysis: 6064. Mixed: 774.
 | MAGIC-736 | static analysis | ● active |
 | MAGIC-737 | static analysis | ● active |
 | MAGIC-738 | static analysis | ● active |
+| MAGIC-798 | static analysis | ● active |
 | MAGIC-758 | static analysis | ● active |
 
 ## Ledger menu
@@ -2287,6 +2293,8 @@ Claims labelled: 6981. Observation: 143. Static analysis: 6064. Mixed: 774.
 | MOVE-321 | static analysis | ● active |
 | MOVE-338 | static analysis | ● active |
 | MOVE-332 | static analysis | ● active |
+| MOVE-394 | static analysis | ● active |
+| MOVE-395 | static analysis | ● active |
 | MOVE-354 | static analysis | ● active |
 | MOVE-355 | static analysis | ● active |
 
@@ -7000,7 +7008,7 @@ Claims labelled: 6981. Observation: 143. Static analysis: 6064. Mixed: 774.
 | UNIT-APPEAR-031 | static analysis | ● active |
 | UNIT-FIGURE-032 | static analysis | ● active (amended) |
 | UNIT-GATE-033 | static analysis | ● active |
-| UNIT-PLACE-034 | static analysis | ● active |
+| UNIT-PLACE-034 | static analysis | ● active (amended) |
 | UNIT-PICT-035 | static analysis | ● active |
 | UNIT-PICT-036 | static analysis | ● active |
 | UNIT-PICT-037 | static analysis | ● active |
@@ -7061,6 +7069,9 @@ Claims labelled: 6981. Observation: 143. Static analysis: 6064. Mixed: 774.
 | UNIT-270 | static analysis | ● active |
 | UNIT-281 | static analysis | ● active |
 | UNIT-282 | static analysis | ● active |
+| UNIT-321 | static analysis | ● active |
+| UNIT-322 | static analysis | ● active |
+| UNIT-323 | static analysis | ● active |
 | UNIT-311 | static analysis | ● active |
 | UNIT-312 | static analysis | ● active |
 | UNIT-313 | static analysis | ● active |

@@ -7683,6 +7683,40 @@ bolt draw at a known point, under both Lighting states.
 
 **Amends.** None. **Extends.** `TERR-FAMILY-187` (no data-section pointer; the base-pointer immediates near the
 word), `MAGIC-273`. Root: EN `rom.exe`; the RU image has the same SHA-256.
+## Teleport's sender choice (EXP-0721)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-798 | ROM1 Teleport (Spell Target 2, RU, EN data.bin) cast via dispatcher `L03033` goes to cell sender `R0618` (R0618); `R0621` (R0621) returns Spell Target == 1, the only case selecting `R0617` (R0617) there; unit aim cell: Medium. | High / Medium | ● active | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
+
+### MAGIC-798
+
+Windows `evidence/nav/r1-rom1/q4-win-R0621.txt`, `q4-win-L03033.txt`; Spells rows `evidence/data/data-ru.tsv`,
+`data-en.tsv` (the EXP-0636 reader, `units --res`).
+
+- `R0621`: `getParam(4)` of the Spell row through `R0476` (`L22470`), then `cmp dword ptr [eax], 1` and `sete`.
+  Attribute n is Spells title n+1 after the name (title 0 Spell Name, `data-ru.tsv` header), so attribute 4 is
+  title 5, Spell Target.
+- `L05216 call R0621`, `je L21931`: nonzero calls `R0617` with caster, target, spell and segment word
+  (`L03024`); zero builds the point at `[ebp-0xc]` and calls `R0618` (`L21931`..`L03025`, `MAGIC-695`).
+- Spells row 26 Teleport, RU and EN alike: Spell Target 2, Delivery 1, Max Range 1, Distribution 1.
+- So Teleport cast through `L03033` always reaches `R0618`, which writes message 0x86 (0x8b without a client id)
+  with the point's cell bytes at `+0xd`/`+0xe` (`MAGIC-287`). A cast at a unit carries the cell of its order: the step
+  cell toward the victim for a slot-drawn cast (`MAGIC-238`), the clicked point for a player cast
+  (`MAGIC-TELEPORT-364`).
+- Before the sender, Delivery 1 runs `R0416` (`L03033`): nonzero returns 1 with no message (`MAGIC-695`).
+- Callers of `R0617` were not censused: another caller (a script or scripted cast) choosing the unit sender is not
+  excluded.
+- In the same rows Spell Target 2 with Distribution 1 occurs on three rows (Shield, Control Spirit, Teleport).
+
+**Confidence.** High for the routine, the branch and the data value. Medium for the order cell of a cast at a unit,
+cited from `MAGIC-238` and `MAGIC-TELEPORT-364`.
+
+**Unknown.** Settle with the original: cast Teleport at a unit from the book, log the 0x86 record's `+0xd`/`+0xe`
+against the caster's and the target's cells.
+
+**Extends.** `MAGIC-287`, `MAGIC-TELEPORT-371`, `MAGIC-695`.
+
 ## Spellbook popup fold: class tests and the mage-class gate (EXP-0716)
 
 | ID | Claim | Confidence | Status | Evidence |

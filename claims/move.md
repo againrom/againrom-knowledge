@@ -3203,6 +3203,68 @@ teardown and after the decay reaches -600.
 
 **Amends.** `MOVE-309`: its unread-callee clause for the calls from `L04627` on is narrowed to depth 1 (an Amended
 line there). **Extends.** `MOVE-095`, `MOVE-096`. Root: EN `rom.exe`; the RU image has the same SHA-256.
+## Radius-zero fit test, the Ghost's mask and a size-2 walker's blocked next cell (EXP-0721)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-394 | ROM1 radius-0 placement `R1145` admits a cell only when `R1287` finds no footprint cell whose dynamic (`+0x20000`) or static (`+0x10000`) byte shares a bit with mover mask `+5`; a Ghost (domain 2) gets 0x44, missing flyer bit 0x80. | High / Medium | ● active | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
+| MOVE-395 | ROM1 walk `R0178` tests each n by n footprint cell at an adjacent next waypoint on the dynamic plane; for a size-2 walker `R0402` returns 0 at once, so a hit anywhere, far corner included, re-runs search `R0055` (not read here). | High / Medium | ● active | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
+
+### MOVE-394
+
+Windows `evidence/nav/r1-rom1/q3-win-R1145.txt`, `q3-win-R1287.txt`, `q3-win-R0471.txt`; Data.bin rows
+`evidence/data/class-rates-ru.csv` (`tools/movespeed -mode classes`, RU with EN compared: 0 differing rows of 333).
+
+- `R1145` calls `R1287(actor)` on the grid `[L04624]` for each attempt (`L22471`); with radius 0 both
+  attempts test the placement cell (`MOVE-120`).
+- `R1287` takes the footprint side from `vt+0x1c` and the cell from Position word `+2`. Loop one tests
+  `test byte [grid + 0x20000 + (y+j)*256 + (x+i)], mask` (`L20368`), loop two the same at `+0x10000` (`L20370`),
+  with `mask = byte [[actor+0x154]+5]`; any nonzero result jumps to `L20375`, a clear square returns 1
+  (`L20377`). No layer, slot or occupant identity is read.
+- `R0471` stores the mask from the domain `vt+0x20`: 1 → 0x41, 2 → 0x44, 3 → 0x82 (`L06846`, `L06847`,
+  `L06848`); another value leaves it.
+- The four Ghost rows and the four Bee rows carry movementType 2 on both roots; Bat_Sonic and Dragon carry 3.
+- Bit meanings are `TERR-CELLREC-146`'s: dynamic bit 6 is set by an occupant in slot `+0x04` (domains 1 and 2), bit 7
+  by one in slot `+0x08` (domain 3); static bit 2 marks a structure and bit 0 ground blocking. So a Ghost's fit fails on
+  a cell holding a ground or domain-2 occupant (bit 6) or a structure (bit 2) and passes over a flyer (bit 7) and
+  ground-only blocking (bit 0).
+
+**Confidence.** High for the test, the planes, the mask values and the data rows. Medium for the bit meanings, which
+are cited from `TERR-CELLREC-146` (High / Medium) and not re-read in the recompute `R0453`.
+
+**Unknown.** Settle with the original: cast Control Spirit on a corpse under a flying unit and on one beside a tree,
+and record whether the Ghost appears.
+
+**Extends.** `MOVE-120`, `MAGIC-539`.
+
+### MOVE-395
+
+Windows `evidence/nav/r1-rom1/q5-win-R0178.txt` (to `L02021`), `evidence/nav/r4-rom1/q2-win-L02021.txt`,
+`evidence/nav/r1-rom1/q5-win-R0402.txt`.
+
+- The test runs when a dynamic route is due (`MOVE-WAIT-008`). The waypoint cell word is node `+8` of
+  `[actor+0x160]`; when its Chebyshev distance from the current cell is not 1 the cell becomes 0 (`L22472`..
+  `L22473`).
+- Footprint test `L22474`..`L22475`: side n from `vt+0x1c`, each of the n by n cells
+  `[grid + 0x20000 + (y+j)*256 + (x+i)]` against mover mask `+5`; the first hit calls `R0402(actor, cell)`
+  (`L18840`).
+- `R0402` returns 0 when `vt+0x1c` is not 1 (`L18844 cmp al, 1`, `L22476 xor al, al`), when the owner's `+0x28`
+  is nonzero, and when `mover+0x80` equals the cell.
+- A nonzero verdict turns toward the cell and stores pending 0xa (`L01934`, `L13340`), then returns
+  (`L16415 jne L07004`). A zero verdict, or no hit, calls `R0055` (`L01717`) and then the transit start
+  `R0054` (`L06899`).
+- The step's occupy refusal is ignored (`AI-387`) and the occupy stops at the first taken cell (`MOVE-121`), so no
+  retry, turn, wait or detour follows from it.
+
+**Confidence.** High for the test, the size gate and the branches, read as instructions. Medium that no other route
+re-tests the far corner before the step: the transit start tests no plane (`MOVE-WAIT-008`), and `R0055` was not
+read here.
+
+**Unknown.** Settle with the original: route a size-2 unit past a unit standing on its next footprint's far corner;
+log each `R0178` pass, `R0402`'s return and the cells entered.
+
+**Extends.** `MOVE-WAIT-008`, `AI-887`.
+
 ## Layered cost reads per step and the teardown's removal callees (EXP-0716)
 
 | ID | Claim | Confidence | Status | Evidence |

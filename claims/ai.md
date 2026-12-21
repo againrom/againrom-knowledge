@@ -15192,6 +15192,104 @@ Medium that the counter route is the only route into `R0076`: its callers were n
 
 **Unknown.** Which Groups hold +0x45 = 0 (a human participant's Group would then get no AI call, so no reissue).
 
+## Executor turn calls, structure targets in state 3 and the Alt+U report (EXP-0721)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1450 | ROM1 executor `R0016` runs from actor tick only; whole-read rows 1, 6, 0xa, 0xb turn once a pass, tail `R0004` once more if `mover+0x98`; rows 4, 5, 8, 0xf (site `L13266`), progress arms unread; each call stores its desired byte. | High / Medium | ● active | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
+| AI-1451 | ROM1 `R0006` stores state 3 with a Building in `ord+0x0c` as with an actor; state 3 compares Building dword `+0x54` (0 after construction; later writers not censused) with 0x10, calls `R0009`, storing pending 5 with the Building. | High / Medium | ● active | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
+| AI-1452 | ROM1 Alt+U `R0400` counts world actors with requester diplomacy bit 0: nonzero `vt+0x30` (vtables `L00002`, `L00003`; read as Humanoid and Human, Medium) go to one Humans line, others per byte `+0xc`; `+0x1c` sums are xp. | High / Medium | ● active | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
+
+### AI-1450
+
+Windows `evidence/nav/r1-rom1/q2-win-R0016-0.txt`, `q2-win-R0016-1.txt` (the executor to `L16086`),
+`q5-win-R0178.txt`, `evidence/nav/r4-rom1/q2-win-L02021.txt`, `q2-win-R0004.txt`; tables
+`evidence/nav/r3-rom1/q2-dw-L00099.txt`, `q2-dw-L00091.txt`; rel32 and aligned-dword censuses `q2-callers.txt`,
+`q2-callers-move.txt`.
+
+- Entry. `R0016` has two rel32 sites: `L00086` in the actor tick `R0037` and `L00087` in `R0038`.
+  `R0038` has no rel32 site and no aligned dword in any section.
+- Pending rows (`ord+0x08` 1..0xf, table `L00099`). Row 0xa (`L06983`) calls the turn `R0056` once, with
+  `mover+1`, when `mover+0` differs. Row 0xb calls the idle turn `R0205` once. Row 6 calls `R0250` once
+  (`L13335`) with the heading `R0051` gives toward `ord+0x0c`. Row 1 calls the walk `R0178` (`L01932`),
+  rows 8 and 5 the approach `R0042`, row 4 `R0043`, row 0xf `R0087`, which calls `R0178`. Rows 3, 0xd
+  and 0xe go to the tail; rows 2, 7, 9 and 0xc call none of the turn routines or their direct callers.
+- One call of the walk `R0178` turns at most once: the stop arm returns after `L01933`, the wait arm leaves
+  through `jne L07004` after `L01934`, and only otherwise does `L06899` call `R0054`, whose turn arm returns.
+  `R0042` calls only `R0043` (`L06113`) and ends with `ret 8` at `L19329` (`AI-1440`).
+- Tail. With `mover+0x98` nonzero the pass clears it (`L05750`) and, for `actor+0x50` other than 1, 0xa and 0x17,
+  calls `R0004` (`L00011`). `R0004` holds one call of `R0250` (`L14174`) and one of `R0205`
+  (`L00813`), with `ret 4` at `L22457` between them.
+- Replacement. The turn stores its argument in `mover+1` on every call and advances `mover+0` by one rate step
+  (`MOVE-TURN-044`). Nothing queues a desired byte: a new target replaces the old one at the next call, the first
+  turn is not completed first, and the facing already reached stays.
+- Progress arms (table `L00091`) call only `R0039` (`L06938`) and `R0040`; neither is a direct caller of a
+  turn routine (census).
+
+**Confidence.** High for the entry census, the row table, the row callees and the single-turn structure of
+`R0178` and `R0004`, read as instructions. Medium for "at most one per callee" inside `R0043`, `R0087`
+and the progress arms, which were not read whole here (the census `q2-callers.txt` lists a direct turn site
+`L13266` with owner `orphan` inside `R0087`), and for whether a row's turn and the tail's turn fall in one
+pass: `R0178` sets `mover+0x98` at `L01720` on a path that reaches the wait arm.
+
+**Unknown.** Settle with the original: break on `R0056` for one actor over 64 sub-ticks of a pursuit whose target
+is replaced by a command, logging the caller, `ord+0x08`, `mover+0`, `mover+1` and the sub-tick counter per hit;
+also whether the caller `L00086` enters the executor once per sub-tick (no loop).
+
+**Extends.** `AI-350`, `MOVE-116`, `AI-1440`.
+
+### AI-1451
+
+Windows `evidence/nav/r1-rom1/q7-win-R0008.txt`, `q7-win-R0009.txt`, `evidence/nav/r4-rom1/q7-win-R1834.txt`.
+
+- Setter. Opcode 0x19 resolves the id through the actor registry, then the structure list, and calls `R0006`
+  with the pointer (`UNIT-STRUCTORDER-062`); `R0006` stores state 3 and `ord+0x0c` with no class test (`AI-1161`).
+  No other setter of state 3 with a structure pointer was found in the reads of this experiment.
+- Prologue. `L01149 cmp eax, 3`: with `ord+0x0c` nonzero, `L01154 cmp dword ptr [eax + 0x54], 0x10` and `jne`
+  skip the stand-down to state 0xc. The Building constructor `R1834` builds the base object (`R0923`) and calls
+  `R0977` on `this+0x4a`, which zeroes 22 bytes (`+0x4a`..`+0x5f`), so the dword `+0x54` is 0 after construction.
+- Arm 3. `L01923` loads `ord+0x0c` and calls `R0009(actor, ord+0x0c)` (`L01988`). `R0009` runs the default
+  `R0022` for an actor with `+0x4c` bit 4, reach byte `+0x12c` below 2 and an owner whose `+0x28` is 0; otherwise a
+  slot draw over `ord+0x78..+0x80` that passes its roll calls `R0209` with the Building as the target. Else, the
+  Building being nonzero and not the actor, a computer mage-bit actor goes to `R0393` first; on its zero return, and
+  for every other actor, `L00018` stores pending 5, `L00019` `ord+0x0c` = the Building, `L00159`
+  `ord+0x14` = `actor+0x12c`.
+
+**Confidence.** High for the instructions listed. Medium that `+0x54` stays below 0x10 for a living or destroyed
+Building: writers after construction were not censused, and the strike `R0563` stores health at `+0x42`
+(`UNIT-258`), not `+0x54`.
+
+**Unknown.** Settle with the original: order a unit to attack a Building, destroy the Building, and log `actor+0x50`,
+`ord+0x08`, `ord+0x0c` and Building `+0x54` over the next 32 AI passes.
+
+**Extends.** `AI-374`, `AI-886`, `UNIT-STRUCTORDER-062`.
+
+### AI-1452
+
+Windows `evidence/nav/r1-rom1/q8-win-R0400.txt`, `evidence/nav/r4-rom1/q8-win-L22458.txt`; strings
+`evidence/nav/r4-rom1/q8-asc-*.txt`, `evidence/nav/r5-rom1/q8-asc-*.txt`, `evidence/nav/r6-rom1/q8-dw-*.txt`; vtable
+slots `evidence/nav/r4-rom1/q8-dw-vt*.txt`.
+
+- Lines, in order, each sent by `R0443` on `L00522`: `Mission units stats:`; an empty line (`L22459`);
+  `%-3d Humans          ( %-6d xp )` when the Humans count is nonzero (`L22460`); for each kind k = 1..199 with a
+  nonzero count `%-3d %-15s ( %-6d xp )` (`L22461`) with the name `[[last actor of k]+0x3c]+4`;
+  `\n\nTotal monsters: %d, total monster xp: %d.\n` (`L22462`); `\n\nTotal mission: %d, total mission xp: %d.\n`
+  (`L22463`), the monster sums plus the Humans sums.
+- Population. The list `[[this+0xa50]+0xa4554]`, head to tail; an actor counts when bit 0 of
+  `[this + 0xa9c4 + (requester index) * 0x32 + (actor's Player index)]` is set (`L22464`).
+- Virtual call. `L02010 call [edx+0x30]`: slot `+0x30` is `R0183` (returns 1) in the vtables `L00002` and
+  `L00003` and `R0182` (returns 0) in `L00001`. A nonzero result adds the actor to kind 0, the Humans line;
+  zero adds it to kind `byte [actor+0xc]` and to the monster totals. Each sum adds dword `actor+0x1c`, the Units
+  `XPvalue` slot for a Unit (`AI-WITHDRAW-027` lists the streamer's slots) and the derived price for a Humanoid.
+
+**Confidence.** High for the strings, the order, the counts and the slot targets. Medium for the meaning of bit 0
+(hostile, as `MAGIC-TARGET-017` reads it at the heal arm) and for which classes carry each vtable.
+
+**Unknown.** Settle with the original: on a map with allied and hostile Humans and Units, type Alt+U after
+`#Chicken` and compare the printed counts with a census of the map.
+
+**Extends.** `AI-378`.
+
 ## Cast cursor tables and the class of the cast-click test (EXP-0716)
 
 | ID | Claim | Confidence | Status | Evidence |
