@@ -70528,3 +70528,307 @@ per edition.
 
 **Unknown.** Which game actions give an attacker with `+0x3c` nonzero and `+0x14` 0 in play. Whether a missed or absorbed
 blow reaches the gate.
+## Second-game code facts for twenty divergence questions (EXP-0717)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-4850 | ROM2 EN positioning call `L2.06985` lies in program-unit creation `L2.01062`; it places the one object that routine creates, at the position of its second argument's `+0x10` record, radius 3; no list walk precedes it. | High | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+| R2-ENGINE-4851 | ROM2 EN unit byte `+0x13c` is a death stage: the tick state machine sets 1 when health word `+0x94` first falls to 0 or below; `L2.08328` sets 2..5 below -10, -20, -40 and -600; constructors and `L2.08828` store 0. | High / Medium | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+| R2-ENGINE-4852 | ROM2 EN plane byte `+0x20000 + key` (the event writer's refusal bit 0): 10 stores in 7 routines; cell refresh `L2.03572` ORs 5 where record `+0xc`'s mask covers the cell or `+0x20` is set, else clears bits 0 and 2. | High / Medium | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+| R2-ENGINE-4853 | ROM2 EN server creation `L2.01003` has five direct callers and no aligned dword reference; they pass `+0x5d8` just stored 2 at `L2.01004` and `L2.01005`, 0 at `L2.01006` and `L2.01007`, `+0x5d8` = 1 at `L2.01008`. | High / Medium | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+| R2-ENGINE-4854 | ROM2 EN unit byte `+0x4c` bit 0x08 marks a unit taken off the map: its one setter `L2.04906` unlinks the unit from its cell and the unit list; callers are the Shop entry under Session `+0x74`, a building list entry and 3 script instants. | High / Medium | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+| R2-ENGINE-4855 | ROM2 EN and RU Human byte `+0xb6` has three stores: equipping copies slot 5 of the item's parameter array when it is below 10 and stores 0 for 10 and above; unequipping stores 0. | High / Medium | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+| R2-ENGINE-4856 | ROM2 RU hit hook `L2.02074` equals EN `L2.04120` instruction for instruction (148, addresses masked), with equal coordinate readers, conversion callees and the constant 10.0, so the away cell is the same arithmetic in RU. | High | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+| R2-ENGINE-4857 | ROM2 EN: the only byte stores of the immediate 6 at `+0x8c` lie in dispatcher `L2.00466`, in the arm for value 1 of a switch on object byte `+0x184`, inside what reads as the case of record types 0x6c, 0x6e, 0x6f, 0x70. | High / Medium | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+| R2-ENGINE-4858 | ROM2 EN Human skill modifiers: effect kinds 26..31 of `L2.04138` add the effect's magnitude to words `+0xe8`..`+0xf2`; recompute `L2.08676` clamps skills 1..5 (`+0xaa`..`+0xb2`) to 100, then adds `+0xea`..`+0xf2`. | High / Medium | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+| R2-ENGINE-4859 | ROM2 RU `a2server.exe` dword `L2.01089` has four stores by absolute address, all in settings loader `R2.0157`: 0 for `cooperative`, 1 for `deathmatch`, 2 for `teamplay`, 3 for `arena`; the other 116 hits are loads. | High / Medium | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+| R2-ENGINE-4860 | ROM2 EN book release `L2.02151` (slot s), per object of the map at `+0x9d0`: a 0x1e record when its `+0x18` has bit s-1, then a 0x25 record with a bag index when its `+0x20` has it; an object with both gets both. | High / Medium | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+| R2-ENGINE-4861 | ROM2 EN global `L2.17896` has one reference, the load at `L2.19800`; no store reaches it by absolute address, the nearest address immediate below it is `L2.00625`, and it lies past the raw end of `.data`. | High / Medium | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+| R2-ENGINE-4862 | ROM2 EN application `+0x5d8` has eight stores by displacement 0x5d8 with a base register (171 hits), all immediates: 2 in `L2.01084` and `L2.00826` before server creation, 3 in the two host routines, 1 in `L2.08716`, 0 in three others. | High / Medium | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+| R2-ENGINE-4863 | ROM2 EN ground sack pass `L2.07004` has one direct caller, `L2.08460`; `L2.03120` calls it at `L2.19801` when session dword `+4` modulo 16 is 12; other callers of `L2.08460` were not counted. | High / Medium | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+| R2-ENGINE-4864 | ROM2 RU `a2server.exe` admission `L2.18637`: with `[L2.01089]` 2 a newcomer with `+0xa70` 0 is allied (0x12) with entry `Red` and hostile (1) with `Blue`, nonzero the reverse; with 3 it calls `L2.18660`. | High / Medium | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+| R2-ENGINE-4865 | ROM2 EN computer area heal `L2.05314`: integer quotient health/maximum, first strict minimum below 1.0 in list order; the cast sets block `+0x60` = 1, prepared 8, `+0x28`, `+0x30`, `+0x14` and the target's `+0xa4`, `+0xa8`. | High / Medium | ● active | [EXP-0717](../experiments/EXP-0717-div-research-3/EXP-0717.md) |
+
+### R2-ENGINE-4850
+
+Window `evidence/nav/r2-en/q1-win-L2.01062.txt` (EN `allods2.exe`, SHA-256 `0eaa9673...b0c7`), from the entry of
+`L2.01062` to `L2.19802`.
+
+- The routine allocates 0x208 bytes (`L2.19803`, `L2.04063`) and builds the object (`L2.01063`), or a 0x254-byte object
+  through `L2.00214` on the other arms; the object is the local `[ebp-0x14]`.
+- At `L2.19804` it tests `this+0x94`; when nonzero it pushes 3, then the two coordinates that `L2.00489` and `L2.00488`
+  return for `[arg2+0x10]`, and calls positioning `L2.00312` at `L2.06985` with the new object in `ecx`. A zero result
+  takes the failure arm at `L2.19805`.
+- The window holds no loop back edge before `L2.06985`; the routine places the one object it built.
+
+**Confidence.** High: every instruction from the entry to the call is in the window.
+
+**Unknown.** Which game events call `L2.01062` (direct callers not read here).
+
+### R2-ENGINE-4851
+
+Census `evidence/nav/r1-en/q2-disp13c.txt` (every instruction of one linear decode of EN `.text` with displacement
+0x13c and a base register: 51 hits, 21 stores, 12 of them byte stores); windows `evidence/nav/r2-en/q2-win-L2.08328.txt`,
+`q2-win-L2.00263.txt`, `q2-win-L2.08828.txt`, `q2-win-L2.01793.txt`.
+
+- Byte stores at `+0x13c`: 0 at `L2.12900`, `L2.12901`, `L2.12902` (in `L2.01793`, beside word `+0xe` = 0 and byte
+  `+0x49` = 1), `L2.12903` (in `L2.08828`, beside `+0x150` |= 0x4011 and byte `+0x136` = 1); a register copy at
+  `L2.12905` (in copy routine `L2.05385`); 1 at `L2.10549`; 2, 3, 4, 5 at `L2.12906`, `L2.12907`, `L2.12908`,
+  `L2.12909`; 5 at `L2.12910` and `L2.12911`.
+- `L2.00263`: when health word `+0x94` is not above 0 (`L2.19806`), it clears `+0x50` and `+0x54`; when byte `+0x13c`
+  is 0 it stores 1 and calls `L2.01842`.
+- `L2.08328`: returns at once below -10000; on an even value of `[[L2.00805]]` lowers `+0x94` by 1 (for word `+0xe`
+  0x21..0x24 only while `+0x94` is at least -60); then stores 2 below -10, 3 below -20, 4 below -40, and 5 with
+  `+0x94` = 0xd8ef below -600.
+- The nine dword stores at `+0x13c` lie in other routines (`L2.12912` .. `L2.12920`) and are not unit fields by this
+  read.
+
+**Confidence.** High for the census and the values in the windows. Medium that every byte store's base is a unit (only
+the four windows were read) and for the stores at `L2.12910` and `L2.12911`, whose windows were not read.
+
+**Unknown.** What `L2.08828` and `L2.01842` do beyond the stores read.
+
+### R2-ENGINE-4852
+
+Census `evidence/nav/r1-en/q3-disp20000.txt` (displacement 0x20000, 50 hits, 10 stores); windows
+`evidence/nav/r1-en/q3-win-L2.03589.txt`, `evidence/nav/r2-en/q3-win-L2.04155.txt`, `q3-win-L2.06927.txt`,
+`evidence/nav/r4-en/q3-win-L2.03572-full.txt`, `evidence/nav/r7-en/q3-win-L2.03176.txt`, `q3-win-L2.06924.txt`,
+`q3-win-L2.06925.txt`; callers `evidence/nav/r2-en/q3-callers-writers.txt`.
+
+- The event writer `L2.03589` returns 0 when `byte [this + key + 0x20000]` has bit 0 (`L2.19807`..`L2.19808`).
+- The ten stores: `L2.18418` (in `L2.03176`, called at `L2.04219` and `L2.04170`: bits 8..15 of a list dword stored at
+  the index in its bits 16..31), `L2.19809` (in `L2.04155`: ORs 0x10
+  and keeps the other bits), four in `L2.03572`, `L2.14891` (`L2.06927`, OR 5, no direct caller found), `L2.14895`
+  (`L2.03288`, OR 5 over columns 0x3e..0x41 and rows 0x18..0x1a, called at `L2.14573`), `L2.19810` (OR 0x10),
+  `L2.19811` (AND 0xef).
+- `L2.03572` (called at `L2.17195` in `L2.04166` and at `L2.14854`, `L2.14846`): when record dword `+0xc` (R) is
+  nonzero it tests the bit of R `+0x64` indexed by the cell's offset from R's position (row stride byte R `+0x60`); set:
+  OR 5 into both planes (`L2.19812`); clear: AND 0xfa into both (`L2.19813`). Record `+0x20` nonzero: OR 5 into both
+  (`L2.19814`). A later flag ORs 0x10 (`L2.19815`).
+
+**Confidence.** High for the census and the operations of the ten stores (every routine has a committed window).
+Medium that R is a placed object's footprint (only its `+0x60` and `+0x64` reads are seen) and for whether any of the
+seven routines runs outside the map build: the callers `L2.17195`, `L2.14854`, `L2.14846` are not classed and the
+callers of `L2.06924` and `L2.06925` were not counted. The census covers
+displacement-0x20000 operands only; a store through a pointer already offset by 0x20000 is not in it.
+
+**Unknown.** Which record `+0xc` objects and `+0x20` values occur on the cells of the installed Set-trap nodes.
+
+### R2-ENGINE-4853
+
+Census `evidence/nav/r1-en/q4-callers-L2.01003.txt` (E8/E9/0F8x sites and aligned dwords of every section);
+windows `evidence/nav/r2-en/q4-win-L2.04902.txt`, `q4-win-L2.04903.txt`, `q4-win-L2.01010.txt`, `q4-win-L2.01011.txt`,
+`q4-win-L2.01009.txt`.
+
+- Five direct calls, no aligned dword equal to `L2.01003`; an unaligned immediate or a computed call is not excluded.
+- `L2.01004`: `L2.04902` stores application `+0x5d8` = 2 and `L2.19816` pushes `+0x5d8`. `L2.01005`: `L2.04903` stores
+  2, `L2.19817` pushes it. `L2.01006` and `L2.01007` push 0. `L2.01008` pushes `+0x5d8` after `L2.01009` stored 1.
+
+**Confidence.** High for the five sites and the values pushed. Medium that the base of `+0x5d8` is the application
+object; the read names it only as the object whose `+0x5d8` is stored. Whether `L2.01084` and `L2.00826` are the
+campaign paths is not read.
+
+### R2-ENGINE-4854
+
+Windows `evidence/nav/r3-en/q5-win-L2.04906.txt`, `q5-win-L2.01848.txt`, `evidence/nav/r2-en/q5-win-L2.01637.txt`,
+`q5-win-L2.19818.txt`; callers `evidence/nav/r1-en/q5-callers-L2.04906.txt`,
+`evidence/nav/r2-en/q5-callers-setter-callers.txt`.
+
+- `L2.04906`: returns when bit 0x08 of byte `+0x4c` is set; else calls `L2.03601` with `[L2.01839]`, sets the bit,
+  removes the unit from the list `[L2.00325]+4` (`L2.04533`) and sends two records through `L2.05694` on `L2.00994`.
+- `L2.01848` tries positioning `L2.00312` with flag 0, then 3, and adds the unit back to `[L2.00325]`.
+- Callers of `L2.04906`: `L2.17314` in `L2.01637`, only when `[L2.00805]+0x74` is nonzero, after `L2.00823` on
+  `this+0x6c`; `L2.17315` in `L2.02764`; `L2.17316`, `L2.17317` (followed by a placement at the position of `+0x5c`
+  with flag 3) and `L2.17313`. The owners of the five sites are called at `L2.19819`, `L2.19820` (both in
+  `L2.00171`) and `L2.19821`, `L2.19822`, `L2.19823` (all in `L2.07383`).
+
+**Confidence.** High for the setter body and the five direct sites. Medium for the names of the events: `L2.00823` as a
+Shop customer list, `L2.00171` as the incoming-record handler and `L2.07383` as the script-instant runner are registry
+names, not read here.
+
+**Unknown.** Which script instant codes reach the three sites.
+
+### R2-ENGINE-4855
+
+Censuses `evidence/nav/r1-en/q6-dispb6.txt` and `evidence/nav/r1-ru/q6-dispb6-ru.txt` (17 hits, 3 stores each);
+windows `evidence/nav/r2-en/q6-win-L2.05653.txt`, `q6-win-L2.05322.txt`, `evidence/nav/r2-ru/q6-win-L2.01314.txt`;
+RU `0bda5944...f109`.
+
+- EN `L2.05653`: v = slot 5 (`L2.02667` with 5) of the array at `[item+0x3c]+8`. For v 10 or above: v 11 adds the item's
+  `+0x64`, `+0x65` into `+0xf9`, `+0xfa` and stores `+0xfb` = 1, v 12 the same with 2; then `+0xe6` = item `+0xa8` and
+  `+0xb6` = 0 (`L2.17441`). For v below 10: `+0xf4`, `+0xf5`, `+0xfe` gain item `+0x64`, `+0x65`, `+0x6e`; `+0xf9`..`+0xfb`
+  copy item `+0x69`..`+0x6b`; `+0xe6` gains item `+0x56`; `+0xb6` = v (`L2.19824`).
+- EN `L2.05322` stores `+0xb6` = 0 (`L2.19825`) after subtracting item `+0x56` from `+0xe6`.
+- RU `L2.01314` has the same tests (slot 5; 0xa, 0xb, 0xc; `sub 0xa`) and stores 0 at `L2.06415`, v at `L2.06416`;
+  the third store is `L2.06417`.
+
+**Confidence.** High for the stores and their source in both editions. Medium that the vtable slot `+0x38` routine
+`L2.05653` runs on equip, that slot 5 is the weapon's attack type column of the item table, and that the base is a
+Human (not shown).
+
+**Unknown.** Which item table column fills slot 5.
+
+### R2-ENGINE-4856
+
+Windows `evidence/nav/r3-en/q7-win-L2.04120.txt`, `evidence/nav/r1-ru/q7-win-L2.02074.txt`,
+`evidence/nav/r4-en/q7-win-L2.12612.txt`, `evidence/nav/r2-ru/q7-win-L2.02411.txt`, `evidence/nav/r4-en/q7-win-L2.02708.txt`,
+`evidence/nav/r2-ru/q7-win-L2.01309.txt`; constants `q7-f64-L2.07821.txt` (EN) and `q7-f64-L2.02420.txt` (RU).
+
+- With every hex value of six to eight digits replaced by one token, the 148 instructions of EN `L2.04120`..`L2.18167`
+  and RU `L2.02074`.. are equal line for line, and so are the 58 reader instructions (EN `L2.12612`.., RU `L2.02411`..) and
+  the 50 conversion instructions (EN `L2.02708`.., RU `L2.01309`..).
+- The call targets pair at one offset each (readers +0x9ff0, conversions +0xa070); the scale constants are both 10.0.
+- The session global the hook reads is EN `[L2.00805]`, RU `[L2.01317]`; the other absolute operands are the paired
+  constants and call targets.
+
+**Confidence.** High for equality of the three bodies after masking.
+
+### R2-ENGINE-4857
+
+Census `evidence/nav/r1-en/q8-disp8c.txt` (312 hits, 134 stores, 19 byte stores); windows
+`evidence/nav/r2-en/q8-win-L2.12963.txt`, `evidence/nav/r3-en/q8-win-L2.19826.txt`, `q8-win-L2.00466.txt`,
+`evidence/nav/r4-en/q8-win-L2.04779.txt`; tables `evidence/nav/r4-en/q8-dw-L2.04855.txt`,
+`evidence/nav/r5-en/q8-dw-L2.00468.txt`, `q8-dw-L2.00467.txt`.
+
+- Byte stores of 6 at `+0x8c`: `L2.12870` and `L2.12871` only (a third immediate 6 at `L2.19827` is a dword store in
+  `L2.02484`). Other byte stores write 0, 1, 3, 5, 7, 8 or a register.
+- `L2.12964` jumps through `L2.04855` on byte `+0x184` of the object `[ebp-0x14c]` (0..5): value 1 goes to `L2.12968`,
+  whose two arms (record byte flag zero or one) store 6 at `L2.12870` and `L2.12871`; the first then calls
+  `L2.03683`.
+- The dispatcher switches on record byte `+9` minus 3 through byte table `L2.00467` and jump table `L2.00468`. The
+  highest case label below `L2.12964` is `L2.00138`, used by types 0x6c (index 9) and 0x6e, 0x6f, 0x70 (index 11).
+
+**Confidence.** High for the stores, the inner switch value and the tables. Medium that `L2.12964` belongs to the case at
+`L2.00138` (case bodies taken as contiguous) and that the object is the drawn person. Two register byte stores
+(`L2.12977` in `L2.03382`, `L2.12978` in `R2.0026`) were not traced and could store 6; the base of the census stores
+is not shown to be a Human.
+
+**Unknown.** What game action the record types 0x6c and 0x6e..0x70 and byte `+0x184` = 1 carry.
+
+### R2-ENGINE-4858
+
+Census `evidence/nav/r1-en/q9-dispe8.txt`; windows `evidence/nav/r6-en/q9-win-L2.19828.txt`,
+`evidence/nav/r4-en/q9-win-L2.04138-b.txt`, `evidence/nav/r3-en/q9-win-L2.19829.txt`,
+`evidence/nav/r2-en/q9-win-L2.19830.txt`; table `evidence/nav/r5-en/q9-dw-L2.04137.txt`.
+
+- `L2.04138` switches on entry byte `+0x3c` (0..0x31) through `L2.04137`. Cases 26..31 (`L2.19828`, `L2.19831`,
+  `L2.19832`, `L2.19833`, `L2.19834`, `L2.19835`) call `L2.05310` and, when it returns an object, add local
+  `[ebp-0x10]` to its word `+0xe8`, `+0xea`, `+0xec`, `+0xee`, `+0xf0`, `+0xf2`; cases 27..31 also OR 0x30004 into
+  `+0x150`. Case 32 (`L2.19836`) adds it to `+0xe8` of the object `L2.01136` returns.
+- `L2.08676` loops i = 1..5: word `+0xa8 + 2i` above 100 becomes 100, then `+0xa8 + 2i` = that value plus word
+  `+0xe8 + 2i`.
+
+**Confidence.** High for the arms and the loop. Medium that `[ebp-0x10]` is the magnitude (argument times the entry value)
+and that the target of cases 26..31 is the Human.
+
+**Unknown.** Which items carry effect kinds 26..32 and their values; the reader of `+0xe8` (index 0) at `L2.19837` and
+`L2.19838`.
+
+### R2-ENGINE-4859
+
+Census `evidence/nav/r1-srv/q10-abs-L2.01089.txt` (120 hits, 4 stores); window
+`evidence/nav/r2-srv/q10-win-L2.18155.txt`, `evidence/nav/r3-srv/q10-win-L2.19839.txt`; string censuses
+`evidence/nav/r2-srv/q10-str-*.txt`. RU `a2server.exe` SHA-256 `bcfb5ccd...44cb`.
+
+- Stores: 0 at `L2.18155`, 1 at `L2.18156`, 2 at `L2.18157`, 3 at `L2.18158`, all in `R2.0157`.
+- Each store follows a call of `L2.08824` with the text at `L2.18153` (`cooperative`), `L2.18147` (`deathmatch`),
+  `L2.18148` (`teamplay`), `L2.18154` (`arena`) and a test of its result.
+
+**Confidence.** High for the four stores and the four texts; a store through a computed pointer is not excluded.
+Medium that the key compared before them is `gametype`
+(the text exists at `L2.18150`; its push lies before the windows).
+
+### R2-ENGINE-4860
+
+Windows `evidence/nav/r1-en/q11-win-L2.02151.txt`, `evidence/nav/r2-en/q11-win-L2.19840.txt`,
+`q11-win-L2.04307.txt`; callers `evidence/nav/r3-en/q11-callers-L2.02151.txt` (one site, `L2.19841` in `L2.04316`).
+
+- Step 1, when `L2.04307(s-1)` returns 1 (a test of bit s-1 of a dword `+0x148`) and `[this+0xec]+0x68` is -1: for each object of
+  the map at `+0x9d0` whose `+0x18` has bit s-1, a record with byte `+9` = 0x1e, slot byte `+0x10` = s and the object's
+  word `+4` at `+0xe`, sent through `L2.00871` on `L2.00872`.
+- Step 2, when `L2.04308(s-1)` returns 1 (the same test on `+0x150`): for each object whose `+0x20` has bit s-1, index =
+  `[this+0xec]+0x68` when not negative, else the first element of the object's `+0xd0` array with byte `+8` bit 0x10
+  whose `L2.04306` value equals `[L2.04322 + 4s]`; with an index found, a record with byte `+9` = 0x25. Then `+0x68` and
+  `+0x64` become -1.
+- Step 1 falls through to step 2.
+
+**Confidence.** High for the body. Medium that `+0x18` and `+0x20` are the known-spell and carried-scroll masks and
+that the map at `+0x9d0` is the selected set.
+
+**Unknown.** What the server does with both records for one object.
+
+### R2-ENGINE-4861
+
+Censuses `evidence/nav/r1-en/q12-abs-L2.17896.txt` (absolute operands and immediates in `L2.17896..L2.19842`: 1 hit),
+`evidence/nav/r2-en/q12-abs-L2.19843.txt` (`L2.19843..L2.00948`: 172 hits); windows `q12-win-L2.19844.txt`,
+`q12-win-L2.19845.txt` (r6-en).
+
+- The one reference is `mov edx, [L2.17896]` at `L2.19800` in `L2.17895`.
+- Address immediates in the range: `L2.00625` (pushed at `L2.19844`, `L2.19846`, `L2.19845`, `L2.19847`), `L2.19848`,
+  `L2.19849`, `L2.08712`. At `L2.19844` it is the data buffer of the call through `[L2.19850]`; at `L2.19845` an argument
+  of `L2.01080`.
+- `.data` raw size is 0x16400 from `L2.14150`, so `L2.17896` is zero at load.
+
+**Confidence.** High for the census. Medium that nothing writes the dword: a store through a computed pointer, or a
+buffer write from `L2.00625` past 0x10c bytes, is not excluded.
+
+### R2-ENGINE-4862
+
+Census `evidence/nav/r1-en/q13-disp5d8.txt` (171 hits, 8 stores).
+
+- `L2.04899` 0 (`L2.00262`), `L2.04902` 2 (`L2.01084`), `L2.04903` 2 (`L2.00826`), `L2.04900` 0 (`L2.08717`),
+  `L2.04901` 0 (`L2.13378`), `L2.01010` 3 (`L2.08725`), `L2.01011` 3 (`L2.08714`), `L2.01009` 1 (`L2.08716`).
+- The two stores of 2 precede server creation with `+0x5d8` as its argument (R2-ENGINE-4853's windows).
+
+**Confidence.** High for the census. Medium that every base is the application object. A store through a pointer
+already offset by 0x5d8 is not in the census.
+
+### R2-ENGINE-4863
+
+Callers `evidence/nav/r1-en/q18-callers-L2.07004.txt`; window `evidence/nav/r2-en/q18-win-L2.03120.txt`.
+
+- One direct call of `L2.07004`, at `L2.18684` in `L2.08460`.
+- `L2.03120` returns when `this+0x94` is 0; it computes `[this+4]` modulo 16 (signed); 6 calls `L2.00503`; 12 calls
+  `L2.04379` on `[L2.00325]`, `L2.08460` on `this+0x7c` (`L2.19801`) and `L2.06937` (`L2.14518`).
+
+**Confidence.** High for the direct caller of `L2.07004` and the phase test at `L2.19801`. Medium for the cadence: that
+`this+4` counts session ticks, that `L2.03120` runs once per tick (its caller not read) and that `L2.08460` has no
+other caller (not counted).
+
+### R2-ENGINE-4864
+
+Windows `evidence/nav/r1-srv/q19-win-L2.19851.txt`, `q19-win-L2.18660.txt`, `q19-win-L2.18672.txt`,
+`evidence/nav/r2-srv/q19-win-L2.18665.txt`; dwords `evidence/nav/r1-srv/q19-dw-L2.18666.txt` (texts `Self`, `Red`,
+`Blue`). Game type 2 and 3 are values of `L2.01089`, whose key being `gametype` is Medium in R2-ENGINE-4859.
+
+- `L2.18638`: `cmp [L2.01089], 3`; equal calls `L2.18660`, which walks `+0x230` entries and calls `L2.19852` on
+  `L2.09922` with 0x5b for each, then `L2.19853`.
+- `L2.18665`: `cmp [L2.01089], 2`. The entries named `Red` (`[ebp-0x60]`) and `Blue` (`[ebp-0x5c]`) are found
+  through `L2.18667`. With both found and newcomer `+0xa70` = 0: M[Red][new] = M[new][Red] = 0x12 and
+  M[Blue][new] = M[new][Blue] = 1 (`L2.19854`..`L2.19855`). With `+0xa70` nonzero (`L2.19856`): 0x12 toward `Blue`,
+  1 toward `Red` (`L2.18672`..`L2.19857`), the vision words ORed toward the ally and cleared toward the enemy.
+
+**Confidence.** High for the tests, texts and stores. Medium that `+0xa70` is the newcomer's team side.
+
+**Unknown.** What record 0x5b carries in game type 3. The text `Self` is at `L2.18666`; no use of it by admission was
+read.
+
+### R2-ENGINE-4865
+
+Windows `evidence/nav/r1-en/q20-win-L2.05314.txt`, `evidence/nav/r2-en/q20-win-L2.19858.txt`, `q20-win-L2.05343.txt`;
+constant `q20-f64-L2.15182.txt` (1.0). RU `L2.01513` is the registry's pair of `L2.05314`, not compared here.
+
+- Gate: `+0x140` set, mana word `+0x9a` above 10, entry 0x18 found by `L2.04332`. Health `+0x94` unequal to maximum
+  `+0x96`: block `[+0x1c4]+0x60` = 1, cast on itself (`L2.06363`).
+- Else: the list from `L2.06596`, pruned by `L2.07099`; for each member q = `+0x94` idiv `+0x96`; a member replaces the
+  best only when q is below it (start 2.0), so the first member with the least q wins. Best below 1.0: block `+0x60` = 1
+  and cast on it; else `L2.04142`.
+- Cast `L2.06363`: with a target, block byte `+8` = 8, `+0x28` = target, `+0x30` = entry, byte `+0x14` = `L2.05343`
+  (the range byte `+9` of the block `+0x78` spell when its cost word `+0xc` is within mana, else unit byte `+0x12c`);
+  the target's block `+0xa4` = entry byte `+8`, `+0xa8` = `[[L2.00805]+4]`. No target: `L2.04965`(unit, 0).
+
+**Confidence.** High for the arithmetic and stores in the windows. Medium for the list source and the prune. The stores
+of the callees `L2.04965` (no target) and `L2.04142` were not read, so the list of stores is bounded by the windows
+read, not closed.
+
+**Unknown.** The members `L2.06596` returns and what `L2.07099` removes.
