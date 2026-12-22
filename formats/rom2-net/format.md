@@ -64,6 +64,9 @@ byte +4 with 1 and then use a table; EN is at the grade of R2-ENGINE-413. The he
 path to the queue, the dispatcher heads and the getter that were read; the dequeue `L2.09398` and the factory
 `L2.09399` read a byte of the record, and which header byte it is was not decided. — R2-SESSION-530
 
+Server messages 0x83 and 0x84 open the shop and the inn through application messages 0x42a and 0x42b (EN, R2-ENGINE-1910). The RU arms of
+0x42a and 0x42b hold the same test as the EN arms, at app +0x41c and +0x63c. — R2-ENGINE-5581
+
 ## Message construction
 
 ROM2 messages are filled into a global message object by builders and inline senders (a join message by an allocated

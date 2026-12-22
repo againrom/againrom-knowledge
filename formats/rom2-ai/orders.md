@@ -553,7 +553,7 @@ The final effects of the other read actions (R2-ENGINE-1314 amended): actions 21
 
 EN `L2.06918` stores the speed, heading, the per-advance x and y bytes and the advance count into the block at unit `+0x1c0` (R2-ENGINE-1470). In EN `L2.03582..L2.06966` it has one call (the step start of R2-ENGINE-1213); that it is the only writer of the step values is Medium. The count is 256 divided by the larger axis byte rounded up (Medium: the absolute-value helper `L2.04968` is unread). For a unit whose kind (`L2.03577`) is 1 the speed comes from the base speed, the multiplier, the slope between the two cells (Medium: the byte read as a height, R2-ENGINE-1340) and the mean of two cell bytes (the sum kept in a byte); for any other kind it is the base speed. The result is clamped to 1..63 (R2-ENGINE-1471); no group term was read. The 18 path and terrain parameters are read from `World\Data\map.reg` with code defaults (R2-ENGINE-1472; tile classifier `L2.06958`/`L2.07473` indexes `+0x54146..+0x54150` and writes no height, R2-ENGINE-1665; client/server type-3 readers in R2-ENGINE-1667); the full tables are on the route page.
 
-Cross-reference (R2-ENGINE-2135): no reader of the client copy of the type-3 plane (client map +0x14) is found in the EN bodies and scans read, so no code read tells the type-3 values 1 to 209 apart (Medium).
+Cross-reference (R2-ENGINE-2135, amended): the client copy of the type-3 plane (client map +0x14) is read through the getter `L2.13499` by five callers, and the map draw tells the values apart (R2-ENGINE-5587).
 
 Cross-reference (R2-ENGINE-2136, R2-ENGINE-2137, R2-ENGINE-2138): a type-4 element of kind 0x21 gives the low bytes of its two extra dwords to the Building init as its size in RU `a2server.exe` and in EN; in EN every cell of that rectangle is registered and a new cell entry loses the plane bit values 1 and 4 (bit positions 0 and 2; Medium for passability), and the client keeps both values for its kind-0x21 object.
 
@@ -744,7 +744,7 @@ Player words and owner order (R2-ENGINE-3530, R2-ENGINE-3534): the type-4 owner 
 
 Party at a one-map start (R2-ENGINE-2289): in EN the party is the joining hero's and is placed from the Session +0xc0 drop list or the random fallback; a Player with no hero gets none. No map field declares a party; the map's units stay their owner's actors (Medium).
 
-Type-3 values and the bridge (R2-ENGINE-2291): no body read tells type-3 values 1..209 apart; the terrain build and the server act on a nonzero byte only. A kind-0x21 type-4 element is a building of a by b cells from the low bytes of its two extra dwords, drawn in nine pieces per cell in EN (Medium for the type-3 negative).
+Type-3 values and the bridge (R2-ENGINE-2291): the terrain build and the server act on a nonzero byte only; the client draws the registry row that the value names (R2-ENGINE-5587). A kind-0x21 type-4 element is a building of a by b cells from the low bytes of its two extra dwords, drawn in nine pieces per cell in EN.
 
 The least map (R2-ENGINE-2292): before its record loop the loader sets W = H = 16; the loader sets status 5 without a type 1 and status 6 without a type 2; with no type-0 record the map name and description are empty and the two dwords after the name field are 1; a null +0x3c gets a default 0x4c-byte object. The map build accepts on the type-2 pointer alone; what follows a map without type 1 is Unknown. A start of such a map in play is Unknown.
 
@@ -2507,3 +2507,13 @@ Every well that is not full gains one charge per 960 session ticks, in sight or 
 A gold drag starts at a purse of 0 or below too, with 0 or the negative sum in the hand; the amount window opens only on a double click (Medium) with a purse above 0, never by Shift (R2-ENGINE-5557).
 Variable 0x301, which the gate of town 1 needs, has one store of 1, the inn talk of topic 10; in play that is the stage-10 speaker in that town (Medium) (R2-ENGINE-5558).
 On a networked map the death call of a hero sends the sack, if one is made, and then the health; the two lines normally come with that health record (Medium). The return waits for Space, and the sack stays until a pickup (Medium) (R2-ENGINE-5559, High / Medium, amending R2-ENGINE-5075).
+The order record holds the queued victim (+0xc), the unit the active one (+0x5c). Only a strike start copies the first to the second; the computer's planners overwrite the queued word without a test for a strike (Medium for the callers); SAVE stores both (R2-ENGINE-5580, High / Medium).
+The RU arms of messages 0x42a and 0x42b have the English test at other offsets (R2-ENGINE-5581, amending R2-ENGINE-1910).
+RU drops the first death line only in a game joined through its connect window with `ishat` and `deathmatch` on (Medium) (R2-ENGINE-5582, amending R2-ENGINE-5484).
+Alt+U prints the heading, a blank row, broken units, Humans, the types in ascending order, the monster total and the mission total (R2-ENGINE-5583, amending R2-ENGINE-5551).
+The failure title is left aligned in both roots, with no stored offset (R2-ENGINE-5584, amending R2-ENGINE-5552).
+The walk to a well is order 0xf with no count of its own; it ends after one use or by a new order, not by an empty route (R2-ENGINE-5585, High / Medium).
+In the shop a gold drag takes 1, with Shift all, at any purse, and opens no amount window; the inn has no gold to drag (R2-ENGINE-5586, amending R2-ENGINE-5557).
+Type-3 value v draws row v - 1 of the map-object registry, and no two rows share File and Index; the pass is the same for all (R2-ENGINE-5587, amending R2-ENGINE-2135).
+The mission entry outside the campaign loads `quest.txt`, not in mode 2; there is no mission text and no objectives, and the texts of an earlier campaign mission stay in memory (R2-ENGINE-5588, High / Medium, amending R2-ENGINE-613 and R2-ENGINE-2141).
+A type-9 record of mode 8 with dword +4 at 0 adds one spell to one unit's book and changes no mana, power, chance or reuse time (R2-ENGINE-5589, amending R2-ENGINE-1292).

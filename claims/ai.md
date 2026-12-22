@@ -3982,7 +3982,7 @@ the rest of the brief's ten questions. A returned range stays retired; the next 
 | AI-362 | Reacquisition traverses the bound actor manager head to tail; the selected creator, return and unlink paths append or preserve survivor order, rather than sorting by actor ID. | High / Medium | ● active | [EXP-0420](../experiments/EXP-0420-reacquisition-cycle/) |
 | AI-363 | The selected original load rebuild appends on-map actors in player, group and member order; it does not preserve the pre-load global actor-list sequence as a separate ordering input. | Medium | ● active | [EXP-0420](../experiments/EXP-0420-reacquisition-cycle/) |
 | AI-364 | Group order 0 dispatches command state 0x16 without a progress gate; an executor invocation that clears nonzero progress skips pending dispatch, while the next invocation entered at zero can execute it. | High / Medium / Unknown | ● active | [EXP-0420](../experiments/EXP-0420-reacquisition-cycle/) |
-| AI-365 | The executor's active route-failure tail is a same-invocation exception: command state 0x16 can reacquire and reinstall strike progress after its old progress was cleared, without resetting action phase. | High / Unknown | ● active | [EXP-0420](../experiments/EXP-0420-reacquisition-cycle/) |
+| AI-365 | The executor's active route-failure tail is a same-invocation exception: command state 0x16 can reacquire and reinstall strike progress after its old progress was cleared, without resetting action phase. | High / Unknown | ● active (amended) | [EXP-0420](../experiments/EXP-0420-reacquisition-cycle/) |
 
 ### AI-360
 
@@ -4195,6 +4195,8 @@ reachability of the route-failure prerequisite during a retained cycle.
 **Unknown.** Whether that prerequisite occurs during a native retained
 strike/cast, and its actual victim or application effect. A native trace of
 mover+0x98 and the actor's phase before the common tail would discriminate it.
+
+**Amended.** By `AI-1600`: the prerequisite does not arise in play during a retained strike (Medium). It needs a loaded nonzero mover `+0x98`; all 1,274 actor records of 31 original-authored saves hold 0.
 
 ## Script group-id resolution
 
@@ -16220,3 +16222,134 @@ client: its arm tests the server pointer, which `L07321` stores before `+0x6b8` 
 has a register model of one linear decode and does not see computed addresses.
 
 **Extends.** `SESS-IDLE-007`, `MENU-256`, `SAV-1860`, `TRIG-CAST-033`.
+
+## Victim words and pending order 2 (EXP-0759)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1598 | ROM1: pending order 2 has one immediate store, in `L13240`, and that routine has no found call or pointer. No player, script or computer action was found to give it (Medium); no actor of 31 original-authored saves holds it. | High / Medium | ✔ promoted | [EXP-0759](../experiments/EXP-0759-rom1-orders-1/EXP-0759.md) |
+| AI-1599 | ROM1: no found routine writes an attacker's active or queued victim when the victim dies, is torn down or leaves the map. The active word (`+0x5c`) keeps the dead object's address; new orders replace the queued one. | High / Medium | ✔ promoted | [EXP-0759](../experiments/EXP-0759-rom1-orders-1/EXP-0759.md) |
+| AI-1600 | ROM1: the failure tail of a refused route cannot pick a victim during the same unit's strike in play (Medium): each store of mover `+0x98` found runs at order progress 0 and the same pass clears it. Only a loaded nonzero word does it. | High / Medium | ✔ promoted | [EXP-0759](../experiments/EXP-0759-rom1-orders-1/EXP-0759.md) |
+| AI-1601 | ROM1: script check 9 (at pending 5 only), the policy and the executor read the queued victim; the action body and message 0x72 the active one. In the unit card and the pointer no read of either was found (Medium). | High / Medium | ✔ promoted | [EXP-0759](../experiments/EXP-0759-rom1-orders-1/EXP-0759.md) |
+
+### AI-1598
+
+Censuses `evidence/census/q1-stores8-byte.txt`, `q1-regsrc.txt`, `q1-stores8-wide.txt`; windows `evidence/nav/r1-rom1/q1-*.txt`;
+save census `evidence/saves/orders.tsv`.
+
+- Store. `L13240` stores 2 in the pending byte (order `+8`) and its argument in the queued victim (order `+0xc`). A scan of the whole
+  image finds no direct call or jump to it and no aligned dword with its address.
+- Other stores. In `L02478..L13260` one more byte store at `+8` has the immediate 2 (`L00868`); it writes a 50 by 50 table. The stores
+  from a register take 0 or 1 in the order code. The policy's store `L24140` takes the register cleared at `L02350`. The wider
+  stores are classified by `AI-1277`.
+- Effect. The executor arm at `L06163` tests no reach and no facing. It stores progress 1, age 0, action 3 and copies the queued victim into
+  the active one. It leaves the pending byte 2. So a unit loaded with such an order starts a new strike after each finished one, until another
+  order replaces the byte.
+- SAVE and LOAD copy the byte raw. In the 31 files that `EXP-0321` names original-authored the pending byte of 1,274 actors takes the
+  values 0, 1, 5, 8, 10 and 11.
+
+**Confidence.** High for the store, the scan results, the executor arm and the save counts. Medium that no action gives the order: a call through
+a computed address and a store through a copied block stay outside the scans.
+
+**Unknown.** A way to `L13240` in play. Run: EN original, one mission with every order button used; count the hits of a breakpoint at
+`L13240`.
+
+**Extends.** `AI-411`, `AI-1277`, `UNIT-625`.
+
+### AI-1599
+
+Census `evidence/census/q3-stores5c.txt` (every store at displacement `+0x5c` in `L24141..L13260`, 44 rows), `q3-lea5c.txt` (0 rows),
+`q3-stores0c.txt`, `q5-ordc.txt`; windows `evidence/nav/r1-rom1/q3-*.txt`, `q6-*.txt`.
+
+- Active word. The stores on an actor are these:
+
+  | Where | Value |
+  |---|---|
+  | constructor `L13246` | 0 |
+  | executor `L04072`, `L16208`, `L00104`, `L04073`; install `L04074` | the queued victim, or the cast target |
+  | unit resets `L07316`, `L16209` | 0 |
+  | load without the world half `L08277` | 0, with `+0x40` and `+0x44` |
+  | LOAD `L04071` | the saved dword, then the lookup of `R1108` |
+  | temporary caster `L16210` | the cast target |
+
+  Not listed: the stores `L13249`, `L24142`, `L24143`, `L24144` and `L24145` in routines with no found caller.
+
+- Death, teardown `R0208`, map unlink `L01926`, dead-list append `L01927` and decay `R0867` store in no other actor's `+0x5c`.
+- Stage 5 does not free the object. No unlink from the dead list was found there, so the kept address stays valid while the list lives (Medium,
+  `UNIT-650`). The deletions known are `SAV-1387`, `SAV-1787` and the Group destructor.
+- Queued word. No sweep was found either (stores at `+0xc` in `L06931..L07036`, and accesses through a register loaded from `+0x158`).
+  The pickers and setters replace it: `L24146`, `L00019`, `L00121`, `L00015`, `L24147`.
+- Stand-down. At the attacker's next policy pass in command state 3, `R0008` reads the action of the queued victim. When it is 0x10 the
+  attacker goes to command state 0xc with pending 0. Both victim words stay.
+- The world step clears one other link: `actor+0x40`, when that object has no owner (`L17683..L17684`).
+
+**Confidence.** High for the census rows and the routines named. Medium for "no routine": a block copy, a computed displacement and
+code outside the two ranges are outside the census.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `AI-636`, `MAGIC-657`, `SAV-1867`, `AI-364`.
+
+### AI-1600
+
+Census `evidence/census/q4-stores98.txt`, `q4-ord9.txt`; windows `evidence/nav/r1-rom1/q4-*.txt`; save census `evidence/saves/orders.tsv`.
+
+- Setters. Three instructions store 1: `L01720` in `R0178`, `L00161` in `R0043`, `L00162` in `R0055`. Their live callers all stand
+  in arms the executor `R0016` takes at progress 0. The orphan state functions that also call them have no found caller. The callers
+  of the third are `L01717` and `L01901`, inside the other two (`AI-1049`).
+- Clear. Every arm of the executor ends at the tail `L00010`, and the tail stores 0 (`L05750`) in the pass that set the word. The mover
+  constructor `R0206` stores 0 too.
+- Strike. A pass at progress 1 calls none of the setters. Progress leaves 1 only when `actor+0x136` is set and the age is above 2.
+- Saves. All 1,274 actor records of 31 original-authored files hold 0 in mover `+0x98`.
+- A written nonzero word, loaded during a strike, gives this in the first pass:
+
+  | Command state | Effect |
+  |---|---|
+  | 1 | the unit stands down to state 0xc |
+  | 0xa | the patrol advances |
+  | 0x17 | progress 0xff |
+  | any other | pending 0, then the picker `R0004` |
+
+- The picker writes its pick into the queued word with pending 6. For an actor with bit 4 of `+0x4c`, reach byte below 2 and `Player+0x28` zero it
+  then stores pending 0 and neither strikes nor turns (`L00811..L00123`). For any other actor: in reach and facing
+  it, `R0005` stores progress 1, age 0, action 3 and the active victim = the pick. Phase and countdown stay, so the running swing lands on the new victim. Otherwise the unit turns by `R0250`
+  with action 1 and the swing ends without a blow. With no pick the pending byte is 0xb or 0.
+
+**Confidence.** High for the setters, the clear, the arms and the save counts. Medium that play cannot do it: computed calls and block copies are
+outside the scans.
+
+**Unknown.** Nothing in play. Which victim a file with the word set gives was not run.
+
+**Extends.** `AI-532`, `AI-545`, `AI-1049`, `AI-1050`. **Amends.** `AI-365`, `UNIT-625`: the Unknown on a running strike.
+
+### AI-1601
+
+Censuses `evidence/census/q5-ordc.txt`, `q5-loads0c.txt`, `q5-loads5c.txt`, `q5-loads5c-client.txt`, `q5-loads158.txt`, `q5-ordtargets.txt`; windows
+`evidence/nav/r1-rom1/q5-*.txt`.
+
+| Reader | Word | Address |
+|---|---|---|
+| script check 9 | queued, only at pending 5; else the result is 0 | `L24148..L24149` |
+| policy `R0008` | queued | `L01152`, `L24150` |
+| executor `R0016` | queued | `L20109`, `L00102`, `L24151`, `L00105`, `L24152`, `L24153`, `L24154` |
+| strike install `R0005` | queued | `L21454` |
+| picker `R0004` | queued | `L24155`, `L24156` |
+| post-load repair `R0170` | queued | `L24157` |
+| action body `R0037`: swing start, cast admission, strike, cast apply | active | `L24158`, `L16997`, `L24159`, `L19318` |
+| builder of message 0x72 | active | `L24160` |
+| SAVE; LOAD | both; the active one through `R1108` | `L24161` |
+
+- Check 9 returns `[victim+8]`, the map id. For a structure victim that is the same offset of a Building. During a swing after a change of target the
+  check names the next victim, not the one being hit.
+- A twin of check 9 (`L24162`) and the readers `L24163`, `L24164`, `L24165`, `L24166`, `L24167`, `L24168`, `L24169` have no found caller.
+- Group choice. `R0177` and `R0153` store the candidate in order `+0x20`. Its readers are `L00776`, `L00774`, `L00444`, `L00775`, and
+  the orphan reader `L24170` in `R2211`, which has no found caller. The escort states 8 and 0x11 read order `+0x10` (`L19520`).
+- Unit card `R0877` and pointer `R0219`. Their `+0x5c` operands are a text table and the view. No load of an actor's `+0x158` stands
+  among the rows below `L24141`. No victim read was found there (Medium).
+
+**Confidence.** High for the rows of the table. Medium for "neither" and for completeness: the order census follows a register from its load of
+`+0x158` in straight line and misses a value joined from two branches, and 331 client loads at `+0x5c` were not sorted one by one.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TRIG-TARGETID-032`, `AI-1277`, `UNIT-625`, `AI-636`.

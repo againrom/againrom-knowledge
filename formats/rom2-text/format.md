@@ -339,8 +339,14 @@ here. A RU row reaches the glyphs through the font1 byte mapper.
 
 The failure title has alignment 0 and starts at (40,48). Colour table L2.05264 is (14i, 14i, 14i), so the outcome words are light grey, 210
 at entry 15 (amending R2-ENGINE-1303). — R2-ENGINE-5552
+The font draw moves a text only for alignment bits 1, 2, 4 and 8. RU passes 0 for this title too. — R2-ENGINE-5584
 
 A chat text of one line feed gives one blank row; line feeds at the start of a text are trimmed (amending R2-ENGINE-5260). — R2-ENGINE-5551
+Alt+U posts, in order: heading, one line feed, broken units, Humans, types 1 to 199, the monster total, the mission total. — R2-ENGINE-5583
+
+Outside the campaign the mission entry loads `text\quest.txt` in place of `mission<N>.txt`; in the campaign it loads `mission<N>.txt`
+alone (amending R2-ENGINE-613 and R2-ENGINE-2141). `quest.txt` holds #quest and #treasure sections only, so the
+briefing and objective texts are not filled. — R2-ENGINE-5588
 
 ## Inn card and unit-type rows
 

@@ -47,7 +47,7 @@ being unread). Children are page-relative. Measured in EN; RU is Medium except w
 The failure text wraps at 408 pixels, or at 382 beside a scroll bar when its
 lines (15 each) are higher than the control, 78. — R2-ENGINE-1300, R2-ENGINE-1301, R2-ENGINE-5379, R2-ENGINE-5438
 
-The title starts at the left edge of its rectangle, not at the centre, in light grey. — R2-ENGINE-5552, amending R2-ENGINE-1303
+The title starts at the left edge of its rectangle, not at the centre, in light grey. — R2-ENGINE-5552, amending R2-ENGINE-1303. RU does the same, and no stored offset takes part. — R2-ENGINE-5584
 
 The failure page is 232 high for one wrapped text line, 296 for two to four, 360 for five, and 296 with a scroll bar
 from six on (font height 15; arithmetic High, drawn rectangles Medium; EN and RU). — R2-ENGINE-5438

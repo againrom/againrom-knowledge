@@ -4814,7 +4814,7 @@ depends on the 67 ms hub test and on the pointer.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-491 | First game: a structure's Fire Arrow, Fire Ball or Lightning starts at the centre of the entry's cell with one spell sound; its other spells but 14 send no cast message. No structure animation is sent (Medium). | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
+| ANIM-491 | First game: a structure's Fire Arrow, Fire Ball or Lightning starts at the centre of the entry's cell with one spell sound; its other spells but 14 send no cast message. No structure animation is sent (Medium). | High / Medium | ● active (amended) | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
 
 ### ANIM-491
 
@@ -4849,3 +4849,34 @@ admission and the sender were read; the rest of the actor tick was read only at 
 message 0x8b.
 
 **Extends.** `ANIM-314`, `MAGIC-287`, `MAGIC-288`, `ALM-361`.
+
+**Amended.** By `ANIM-525`: the Unknown is narrowed. The shot is drawn with no fog test and the shroud pass then covers it; the frame itself was not captured.
+
+## Flying spell pictures and the fog (EXP-0759)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-525 | ROM1: a flying spell picture is drawn with no fog or dark test, on any cell; the shroud pass, last in the painter, then covers it cell by cell: black over a never seen cell, darkened over a fogged one (Medium). | High / Medium | ✔ promoted | [EXP-0759](../experiments/EXP-0759-rom1-orders-1/EXP-0759.md) |
+
+### ANIM-525
+
+Windows `evidence/nav/r1-rom1/q9-*.txt`; censuses `q9-disp78.txt`, `q9-disp4c.txt`; the collection walk from EXP-0504
+`evidence/draw/painter-collection.txt`.
+
+- Arrival. The client arm of 0x8b (`L05320..L24171`) builds the record and asks for the sound with no read of the fog bits. The server
+  sends the message to every player and tests no sight (`ANIM-491`).
+- Draw. Phase 6 of the painter `R0379` walks the records at view `+0x9d4` and calls slot `+0x28` of each (`L10896..L22527`). The loop has
+  no condition but the end of the list. For a projectile, table `L02587`, the slot is `R0556`. It reads the picture number, the
+  position and the frame, and no visibility word.
+- The unused test. The same table holds a fog test in slot `+0x4c`: `R0378` joins the four corner words of the record's own cell (`+0x34`, `+0x38`)
+  and stores `+0x78` = 1 unless both bits 0xc000 are set. The map view calls this slot for its units (`L03069`). For the projectile list it
+  calls slot `+0x3c` only (`L02474`). Neither the walk nor `R0556` reads `+0x78`.
+- Cover. The shroud is phase 10, after every sprite (`TERR-FOG-142`). It darkens by the cells under the pixels, not by the cell of the shot or the caster:
+  level 16 is exactly black (`TERR-FOG-084`).
+
+**Confidence.** High for the walk, the slot and the draw routine, each read whole. Medium for the visible result: it is composed with the shroud claims,
+and no frame was captured.
+
+**Unknown.** The run of `ANIM-491` would show the frame.
+
+**Extends.** `TERR-SPR-137`, `ANIM-WALKORDER-088`, `TERR-FOG-086`. **Amends.** `ANIM-491`: its Unknown.

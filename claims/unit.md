@@ -3649,7 +3649,7 @@ id.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-625 | ROM1: only at order progress 0 (no strike, cast or step) does the executor copy the queued victim into the active one: pending 5 and 6 when it is in reach, pending 2 with no test. LOAD keeps both words if both victims are in the file. | High / Unknown | ● active | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md) |
+| UNIT-625 | ROM1: only at order progress 0 (no strike, cast or step) does the executor copy the queued victim into the active one: pending 5 and 6 when it is in reach, pending 2 with no test. LOAD keeps both words if both victims are in the file. | High / Unknown | ● active (amended) | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md) |
 | UNIT-626 | ROM1: a scroll, a mage's weapon spell and a book spell send the client cast message in the first update of the cast action, once admitted, before the wind-up. A fighter's weapon spell reaches none of the three cast senders. | High | ● active | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md) |
 
 ### UNIT-625
@@ -3688,6 +3688,8 @@ Windows `evidence/nav/r1-rom1/q2-*.txt`. The queued victim is dword `+0x0c` of t
 **Unknown.** Whether mover `+0x98` is ever nonzero when a pass begins inside a running strike.
 
 **Extends.** `AI-350`, `AI-354`, `AI-355`, `AI-365`, `AI-532`, `AI-1050`, `AI-1251`, `SAV-1867`.
+
+**Amended.** By `AI-1600`: the Unknown is narrowed. In play every store of mover `+0x98` found runs at progress 0 and is cleared in the same pass, so a pass inside a running strike begins with 0 (Medium). By `AI-1598`: pending 2 has no found way to be given.
 
 ### UNIT-626
 
@@ -3839,3 +3841,72 @@ alternatives of the question, dropping the order and walking away, were not seen
 alone, with no written cell. A wait longer than 650 sub-ticks.
 
 **Extends.** `AI-864`, `UNIT-625`, `TERR-PASS-073`.
+
+## Structure victims and the life of a body (EXP-0759)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-649 | ROM1: an attack on a structure keeps the Building's address in the same two words as a unit victim, with no kind mark; the strike asks the object's class. SAVE writes both words; LOAD maps both to the Building (Medium). | High / Medium | ✔ promoted | [EXP-0759](../experiments/EXP-0759-rom1-orders-1/EXP-0759.md) |
+| UNIT-650 | ROM1: with its countdown out and health -10 or less a body is torn down, then loses 1 health per 2 full ticks (Medium): stage 4 below -40, stage 5 below -600 with health -10001 and id 0. LOAD changes neither health nor stage. | High / Medium | ✔ promoted | [EXP-0759](../experiments/EXP-0759-rom1-orders-1/EXP-0759.md) |
+
+### UNIT-649
+
+Windows `evidence/nav/r1-rom1/q2-*.txt`; census `evidence/census/q5-ordc.txt`; save census `evidence/saves/victims.tsv`.
+
+- Pending part. The setter `R0006` (command 0x19) stores the victim in order `+0xc`, command state 3 and pending 0. The engage routine
+  `R0009` then stores pending 5. Active part: `actor+0x5c`, copied from the queued word at the strike install.
+- Class. The strike `R0001` calls the victim's virtual slot `+0x2c` (Unit `L16247` returns 1, Building `L04905` returns 0), then slot
+  `+0x34` (Building `L19155` returns 1, Unit `L16248` returns 0). A unit goes to `R0246`, a structure to `R0563`, which lowers
+  `Building+0x42`.
+- The reach test `R0041` and the policy make no class test. The policy reads dword `+0x54` of the victim (`L01154`). In a Building that
+  offset lies in the raw block `+0x4a..+0x5f`, so a value 0x10 there would stand the attacker down.
+- The use order 0x24 names its structure in another word, order `+0x68` (`UNIT-547`, `AI-STRUCTUSE-306`).
+- SAVE writes `+0x5c` raw (`L24161`) and the order raw.
+- LOAD. Every Token binds its saved key to its new address (`L08195`), a Building too. Buildings are read (`L16649`) before the two walks that
+  map the actors' words (`L08763`, `L08757`). `R1108` maps the active word; a miss gives 0. `R0170` maps the queued word and
+  order `+0x68` (`L24176..L19529`) at stage 0 only; a miss keeps the number. So both victim words of a living unit should name the same
+  structure after a LOAD with the world half (Medium); without it the active word becomes 0 (`L08277`).
+- In the 31 original-authored files no victim word names one of their 601 structures.
+
+**Confidence.** High for the setter, the class test, the two damage arms, SAVE and the bind order. Medium for the end-to-end LOAD of a structure
+victim: no original file shows one.
+
+**Unknown.** The LOAD in the original. Run: EN original, order a unit to attack a structure, SAVE during the swing, LOAD, and read `+0x5c` and order
+`+0xc` against the structure's address and `Building+0x42` over the next strikes.
+
+**Extends.** `UNIT-625`, `UNIT-547`, `SAV-1867`.
+
+### UNIT-650
+
+Windows `evidence/nav/r1-rom1/q6-*.txt`; save census `evidence/saves/bodies.tsv`. A full tick is 16 sub-ticks.
+
+| Step | Routine | Condition |
+|---|---|---|
+| 0 to 1 | actor tick `R0037` | health 0 or less; the countdown becomes the value of slot `+0x6c` less 1 |
+| wait | regeneration `R0654` | below 0 health falls by 1 every 4th full tick; exactly 0 stays |
+| teardown | `R0208` | countdown 0 or less and health -10 or less; the primary hero gets -50 first (`L16827`) |
+| 2, 3, 4, 5 | decay `R0867` | health below -10, -20, -40, -600, strict, all tested in one call |
+
+- With domain byte `+0x4a` above 1 the end of the countdown stores health -1000, so that body goes to stage 5 in the teardown itself.
+- Teardown calls the decay once. After it the dead-list walk `R0860` calls it once per full tick. It takes 1 when the full-tick counter is
+  even. From -50 to stage 5 this is about 1,100 full ticks (`AI-1001`, Medium).
+- Stage 5 stores health -10001, releases the runtime id, stores 0 in `+4` and sends message 9 once. Below -10000 the decay returns at once.
+- Deletion. Stage 5 deletes nothing. No unlink of a stage 5 record was found, so it stays on the dead list until the list is destroyed at the end
+  of the session or at a LOAD (`SAV-1387`; Medium: other deletions in play were not excluded). Two other routes are the Group destructor and the removal of a hired unit (`SAV-1787`). Control Spirit
+  stores stage 5 in the corpse it uses (`MAGIC-251`).
+- LOAD writes neither health, stage nor countdown.
+- Loaded stage 1 on the live list with health -10000 to -601 when its saved countdown runs out: teardown, stage 5, -10001 and id 0 come in one
+  tick. The primary hero gets -50 there, takes stage 4 and then decays to stage 5 like any body, about 1,100 full ticks later (`AI-1001`, Medium).
+- Loaded stage 1 on the dead list, or stage 4, with health -10000 to -601: stage 5 at the first dead-list walk.
+- Below -10000 the decay changes no stage (`UNIT-375`). A stage 1 record of the live list still leaves that range when the tick or the teardown first
+  writes a health: -1000 with domain byte above 1 (`L04398`), -50 for the primary hero (`L16827`).
+- The 31 original-authored files hold 4 stage 1 records, all at health 0; stages 3 and 4 between -26 and -439; 26 stage 5 records with id 0 and
+  health -10001 to -10017. One stage 3 record stands at -57: the stage is the one of the last decay call, and a later blow can lower health under it.
+  What lowers a stage 5 record below -10001 was not read (`UNIT-375`).
+
+**Confidence.** High for the routines, the thresholds and the counts. Medium for the outcomes after LOAD, which are composed from the code, and for
+the tick total. Medium for the rate (`HERO-207`, one run in `HERO-283`) and for the retention.
+
+**Unknown.** A run of a file with such a record. EN original: a stage 1 record written to health -650; read stage, health and id per tick after LOAD.
+
+**Extends.** `HERO-207`, `HERO-283`, `HERO-DECAY-069`, `HERO-DEATH-026`, `UNIT-375`, `SAV-1238`, `AI-1001`.

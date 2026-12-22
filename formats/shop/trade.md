@@ -583,6 +583,10 @@ plays is not requested again. Without a sound device, a loaded file or a free bu
 The mission page does not open in a campaign mission. In a hosted or joined session it binds the same kind of per-visit copy as
 the town page, from the placed shop, or from the static shop when the map counts as single player. (`SHOP-203`)
 
+A map counts as single player when dword `+0x70` of its type-0 section is 1 or less, signed. Of the installed loose maps only the Russian
+`Horror.alm` holds 1, and it places no Shop; the others hold 4 to 16. All 28 campaign maps hold 1. The pointer and the readout over a Shop test no
+session kind (Medium). (`SHOP-296`)
+
 One shop view serves the whole process. Each entry loads the shop's own pictures and sounds again and each leave frees them. The
 figure panel is borrowed from the right column, and the backpack back and the coin belong to the shared interface pictures.
 (`SHOP-249`)

@@ -1834,3 +1834,9 @@ on evidence already committed.
 |---|---|---|---|---|---|
 | `HERO-START-039` (the count of writes and the clause on the two writers only; the dispatch, the ten literals and the conjunction stand) | Verbatim: "seven writes"; "the only two writers that could deposit it, `R0878` and `R0879`"; "MFC message-map handlers" | High / Medium | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md), TAVERN-089 | `R0878` stores the byte 1 and `R0879` stores 0. Both end by returning a continuation address, as catch blocks do. The global has nine direct stores, each of 1 or 0; the clause that none writes 2 stands. | **REFUTED** — partially retracted |
 | `HERO-SPEED-008` (the clause on the `+10` arm's reach only; the formula, the load rule and the stores stand) | Verbatim: "no human `typeID` is in `{0x13, 0x15}`" | High / Unknown | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md), TAVERN-090 | 16 of the 215 Humans rows have typeID 0x13 or 0x15 on both installs, among them the rows of hired squads 8 and 9 and the lancers placed on map 71. | **REFUTED** — partially retracted |
+
+## EXP-0759: which victim word names no record
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `SAV-1867` (the two statements on the active word only; the headline, the table of states, the store and the lookups stand) | Verbatim: "In the other 41 the active word names no record."; "41 active words name no record and become 0, 9 name one" | High | [EXP-0759](../experiments/EXP-0759-rom1-orders-1/EXP-0759.md), SAV-1903 | In these 41 dead records the queued word (order `+0x0c`) names no record; the active word (`+0x5c`) names a Human record. By the lookup code LOAD should clear no active word of the 31 files and keeps the 41 queued numbers (Medium). | **REFUTED** — partially retracted |

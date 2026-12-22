@@ -776,7 +776,16 @@ original files read hold none. — UNIT-375
 The order's queued victim (order `+0c`) and the actor's active victim (`+5c`) are two saved words. In 31 original files 80 of 1,274
 actor records hold two different values: in 58 both words are nonzero (at most 17 name two actors of the file), in 22 only the queued one. The strike install copies the queued word into
 the active one. On LOAD a miss clears the active word; the queued word is repaired only for an actor with stage 0, and a miss keeps it.
-— SAV-1867
+In these files every nonzero active word names a record. The queued word names none in 41 dead actors and 1 living one.
+— SAV-1867 (partially retracted), SAV-1903
+
+Either word may hold the key of a structure. The file marks no kind: LOAD gives every Token, Building included, its new address and maps the word
+to it (Medium). No original file read holds such a victim. — UNIT-649
+
+The pending order byte 2 occurs in none of the 1,274 records, and mover `+0x98` is 0 in all of them. — AI-1598, AI-1600
+
+LOAD changes neither the health nor the stage of a body. A stage 1 record at -601 to -10000 goes to stage 5 when its saved countdown is out. The
+primary hero is set to -50 first. A stage 4 record at -601 to -10000 goes to stage 5 at the first dead-list walk. — UNIT-650
 
 | state in the same files | action `+54` | progress order `+9` | phase `+58` | countdown `+6c` | completion `+136` | records |
 |---|---:|---:|---:|---:|---:|---:|

@@ -676,6 +676,10 @@ In one EN run four Heal casts whose target read 380 at the apply (one cast after
   is tested or charged, no item is used, and the reach is the entry's range byte, not the spell's range column. Damage, duration and the
   target's resistance follow the common rules (Medium), but Fire Sacrifice and Control Spirit read the caster. A cell trap or script cast of
   equal power is equal (MAGIC-862, High / Medium).
+- Fire Sacrifice: base min(health + mana, 255) of the caster plus a draw of 0 to power, then the target's fire resistance. The caster is left with
+  health 1 and mana 0. A caster with 30 health and 0 mana deals 30 to 30 + power before resistance (MAGIC-873, High / Medium).
+- A cast at a body is sent, shown and applied as at a living unit (Medium). Heal does nothing at health -10 or less; Drain Life takes at most health + 10;
+  Control Spirit uses the first stage 2 body on the cell (MAGIC-872, High / Medium).
 - The installed maps hold 206 EN and 60 RU such entries with 25 and 14 spells. 33 EN and 4 RU entries hold a Defensive spell, which goes to the owner's
   own side, allies and neutrals; the rest go to units the owner holds hostile (MAGIC-863, High / Medium; AI-1578).
 - Three EN entries of `Horror.alm` hold Prismatic Spray. Its cast by an ownerless caster reads address 4 and ends the program (MAGIC-241, Medium;

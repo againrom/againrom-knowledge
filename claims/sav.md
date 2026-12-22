@@ -22077,7 +22077,7 @@ bodies was not searched.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-1867 | In 31 original-authored ROM1 saves 80 of 1,274 actor records hold a queued victim word (order +0x0c) that differs from the active one (+0x5c): in 58 both are nonzero, in 22 only the queued one. SAVE writes both words raw. | High / Medium | ✔ promoted | [EXP-0753](../experiments/EXP-0753-both-misc-1/) |
+| SAV-1867 | In 31 original-authored ROM1 saves 80 of 1,274 actor records hold a queued victim word (order +0x0c) that differs from the active one (+0x5c): in 58 both are nonzero, in 22 only the queued one. SAVE writes both words raw. | High / Medium | ✔ promoted (amended, partially retracted) | [EXP-0753](../experiments/EXP-0753-both-misc-1/) |
 | SAV-1868 | ROM1 world half: header p+52 is the highest assigned Player key + 1; session +0xa4c counts timing passes; the 48 bytes at +0x08 are a performance timer. Outside LOAD, +0xa828, +0xa48 and +0xa49 have only zero stores found (Medium). | High / Medium / Unknown | ✔ promoted | [EXP-0753](../experiments/EXP-0753-both-misc-1/) |
 | SAV-1869 | In 31 original-authored ROM1 saves 6 living actors, all in EN files, are inside a strike: action 3, order progress 1, phase 0, 5 or 7, countdown 0 to 6. LOAD keeps these scalars raw (no run). None of the 31 holds a cast in progress. | High / Medium / Unknown | ✔ promoted | [EXP-0753](../experiments/EXP-0753-both-misc-1/) |
 
@@ -22113,6 +22113,8 @@ victim: it is read from the stored states, not from a run.
 **Unknown.** Readers of the unrepaired queued word of a dead actor.
 
 **Extends.** `SAV-1262`, `SAV-1837`, `AI-354`, `AI-355`.
+
+**Amended.** Partially retracted by EXP-0759 (`SAV-1903`). The statements that in 41 records the active word names no record, and that those 41 become 0 at LOAD, are wrong: it is the queued word. Every nonzero active word of the 31 files names a record. The counts of the headline stand.
 
 ### SAV-1868
 
@@ -22179,3 +22181,29 @@ in a file with no recorded mark. Run: EN and RU original, mission 10, a mage cas
 the cast; read `+0x54`, `+0x58`, `+0x64`, `+0x6c`, ord`+9` with the census.
 
 **Extends.** `SAV-1262`, `SAV-1263`, `MAGIC-377`, `AI-636`.
+
+## Which victim word names no record (EXP-0759)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1903 | In 31 original-authored ROM1 saves 41 dead actors and 1 living one hold a queued victim (order +0x0c) that names no record of the file. Every nonzero active victim (+0x5c) names one, so LOAD should clear none (Medium). | High / Medium | ✔ promoted | [EXP-0759](../experiments/EXP-0759-rom1-orders-1/EXP-0759.md) |
+
+### SAV-1903
+
+Census `evidence/saves/victims.tsv` (`savq.py`): 1,274 actor records, both words, classed by the object whose saved key equals the word. The files are
+those `EXP-0321` names original-authored, by SHA-256.
+
+- Active word of dead actors: 117 nonzero, all name a Human record.
+- Queued word of dead actors: 77 name a Human record. 41 name no record, 36 at pending 1 and 5 at pending 5.
+- Living actors: one queued word names no record. No active word does.
+- LOAD keeps the queued number of a dead actor, because `R0170` maps it at stage 0 only. This holds for all 118 dead actors
+  with a queued number, also the 77 whose number names a record. The kept number is an old address and is not mapped to an object of the new
+  session.
+- No victim word names a structure (`UNIT-649`).
+
+`SAV-1867` stated the 41 for the active word. Its own detail table shows them for the queued word.
+
+**Confidence.** High for the counts, made with a second reader over the same files. Medium that a dead actor's kept number is never used: a dead
+body runs no order pass that was found.
+
+**Amends.** `SAV-1867`: the two statements on the active word. **Extends.** `SAV-1837`.

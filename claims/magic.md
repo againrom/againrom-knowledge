@@ -8066,7 +8066,7 @@ power to `+0x104`, and the block at `+0xfe` folds onto the live block at `+0xbe`
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-862 | First game: a structure's cast costs no mana and has power min(byte 1 of its payload, 100). Damage, duration and resistance follow the common rules (Medium), but Fire Sacrifice and Control Spirit read the caster. | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
+| MAGIC-862 | First game: a structure's cast costs no mana and has power min(byte 1 of its payload, 100). Damage, duration and resistance follow the common rules (Medium), but Fire Sacrifice and Control Spirit read the caster. | High / Medium | ● active (amended) | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
 | MAGIC-863 | Installed first-game maps: 206 EN and 60 RU structure records hold 25 and 14 spells. 33 EN and 4 RU records hold a Defensive spell, for the owner's own side and neutrals (`AI-1578`); the rest are for its enemies. | High / Medium | ● active (amended) | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 
 ### MAGIC-862
@@ -8107,6 +8107,8 @@ Control Spirit arm to `L07340`.
 unit its owner holds hostile on one cell within 3 cells of cell 109,12; read the result of `R1145` at `L24087` and the exception address.
 
 **Extends.** `MAGIC-235`, `AI-843`, `MAGIC-POWER-004`, `MAGIC-301`, `MAGIC-249`, `SAV-1860`.
+
+**Amended.** By `MAGIC-873`: the amount of Fire Sacrifice is computed. With health 30 and mana 0 it is 30 to 30 + power before resistance.
 
 ### MAGIC-863
 
@@ -8155,3 +8157,81 @@ start, which play can change, and it takes the player named Self as the hero's.
 140, structures 663 (spell 3), 664 (spell 2), 670 and 671 (spell 8), 33 and 34 (spell 21), all power 99, aimed at the
 hero's party. The start cells were written in memory. The Prismatic Spray fault was seen once on mission 120 with a
 written spell (`MAGIC-241`); for `Horror.alm` it stays Medium.
+
+## Casts at a body and Fire Sacrifice of a weak caster (EXP-0759)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-872 | ROM1: a script or structure cast at a body acts as at a living unit (Medium). Exceptions found: Heal needs health above -10, Drain Life takes at most health + 10, Control Spirit needs a stage 2 body on the cell. | High / Medium | ✔ promoted | [EXP-0759](../experiments/EXP-0759-rom1-orders-1/EXP-0759.md) |
+| MAGIC-873 | ROM1 Fire Sacrifice computes its damage from the caster's health + mana and its power: base B = min(health + mana, 255), then a draw of 0 to power. With 30 health and 0 mana it deals 30 to 30 + power before resistance. | High / Medium | ✔ promoted | [EXP-0759](../experiments/EXP-0759-rom1-orders-1/EXP-0759.md) |
+
+### MAGIC-872
+
+Censuses `evidence/census/q7-loads-*.txt`; windows `evidence/nav/r1-rom1/q7-*.txt`; the arms of `R0003` from `MAGIC-404`, `MAGIC-485`, `MAGIC-302` and
+`MAGIC-251`.
+
+Who can be the target.
+
+- A structure picks from the world list (`AI-1580`), so only a body not yet torn down: stage 1, health 0 to -9, or lower while the countdown runs.
+- A script holds the target's address from its binder, which also finds the dead list (`TRIG-229`). Its casts can therefore reach stage 2 to 4 too (Medium).
+
+What the target test is. In `R0265..L24172` (the unit damage slot, admission, application, effects) 17 loads of a word at `+0x94` and one of the
+stage `+0x13c` stand. Twelve belong to the arms of Heal, Drain Life and Fire Sacrifice (the caster's health); Poison Cloud and direct damage subtract
+through one each; three stand in the effect dispatcher `R0843` (`ITEM-EFFARM-146`), in arms that add an amount to the target's
+health, one of them capped at the maximum. Which spell effects reach those arms was not traced here. The stage is read by Control Spirit alone. Direct damage
+(`R0564`) and the attachment of an effect (`R0612`) test neither.
+
+| Spells | Message and picture | Sound | Change of the body |
+|---|---|---|---|
+| Fire Arrow 1, Lightning 13 | 0x8b, the shot flies | the cast sample | health falls; above 0 damage sends 0x73 and a number |
+| Fire Ball 2 | 0x8b, then the burst | the cast sample and the burst | as above, for each occupant of the area |
+| Prismatic Spray 14 | 0x8c; from an ownerless caster it faults (`MAGIC-241`) | | |
+| Fire Sacrifice 4 and the area spells | the effect's own picture on its cells | as at a living unit | a body whose cell is in the area is an occupant until teardown |
+| spells that attach an effect | 0x88, the mark on the body | none found in the arm of 0x88 (Medium) | bit in `+0x144`, a repeat refreshes; Poison Cloud lowers health |
+| Heal 6 | above -10: update of health | as at a living unit | health rises; above 0 the body stands up. At -10 or less nothing |
+| Drain Life 11 | above -10: update of health | as at a living unit | health falls to -10 at most. At -10 or less nothing |
+| Control Spirit 25 | the raised actor | | the first stage 2 body on the target's cell goes to stage 5; the target itself is not read |
+| Teleport 19 | | | the caster moves, the target does not change |
+
+- Client. The arm of 0x73 finds the drawable by id and adds the number. It asks for the hurt call unless its stored health is -10 or less
+  (`ANIM-328`). The mark list is rebuilt at the head of the unit driver (`L02575`) with no stage test. The body draw paints the marks of positive depth before its
+  first read of the stage (`L24173`). So a body shows both; the marks of the other depth were not followed.
+- A body at stage 5 has id 0, so a message about it finds no drawable.
+- Lowered health brings the next stage sooner (`UNIT-650`).
+
+**Confidence.** High for the census in its range, the damage and attach routines, the three arms and the client order. Medium for the table as a whole:
+the picture and the sound of each area spell were not read one by one here, and virtual callees outside the range were not followed.
+
+**Unknown.** The look of each spell on a body. Run: EN original, `Cross.ALM` or `Beast.ALM`, a body at -5 in reach of a casting structure; capture
+the frames and read `+0x94` and `+0x144`.
+
+**Extends.** `MAGIC-404`, `MAGIC-464`, `MAGIC-541`, `AI-1580`, `AI-618`.
+
+### MAGIC-873
+
+Arm `L24174..L05229` of `R0003` (EXP-0163 `evidence/listing-spell-arms.txt`), window `evidence/nav/r1-rom1/q7-dmg-a.txt`, census
+`evidence/census/q8-stores9a.txt`.
+
+- Base. B = min(health + mana, 255), from the caster's words `+0x94` and `+0x9a` at the moment of application.
+- Spread. S = min(min(health + mana + power, 512) - B, 255). Power is clamped to 0 to 100 (`MAGIC-862`). While health + mana is 255 or
+  less, S is the power.
+- The arm then stores health 1 (`L05228`) and mana 0 (`L05229`) in the caster. A mage's mana cost is paid before, so the sum holds what is left.
+- Roll. The raw damage is B + R(S), whole numbers from B to B + S (`MAGIC-301`). Fire resistance r of the target gives
+  floor(raw * (100 - r) / 100 + 0.75), at least 0. The hit subtracts it from health and tests neither health nor stage (`R0564`).
+- A caster with 30 health and 0 mana:
+
+  | Power | Before resistance | At fire resistance 50 |
+  |---:|---|---|
+  | 0 | 30 | 15 |
+  | 30 | 30 to 60 | 15 to 30 |
+  | 100 | 30 to 130 | 15 to 65 |
+
+- That is the caster a structure or a script builds: Mind 30, health 30, mana 0 (`MAGIC-862`). The one installed entry, in EN `Beast.ALM`, has
+  power 100 and deals 30 to 130 before resistance.
+
+**Confidence.** High for the two sums, the clamps and the two stores. Medium for the damage at the target: it rests on `MAGIC-301` and
+`MAGIC-481`.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MAGIC-302`, `MAGIC-301`. **Amends.** `MAGIC-862`: the amount it left open.

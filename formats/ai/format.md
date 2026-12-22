@@ -489,7 +489,9 @@ A city-hired ROM1 Human's first SAVE has constructor zeros in the mover's motion
   group field read here takes them. LOAD restores them; a saved divisor of 0 (session `+0x28`) would fault the order routine (SAV-1078). The head word after the player list is the
   highest Player key plus 1, the key given to a player registered when 1..31 are taken (SAV-1868, High / Medium).
 - The queued victim (order `+0x0c`) and the active victim (`+0x5c`) are separate saved words; they differ in 80 of 1,274 actor records of 31
-  original files. LOAD clears an active word that names no record, and a dead body keeps its saved queued word (SAV-1867, SAV-1837).
+  original files. LOAD clears an active word that names no record, and a dead body keeps its saved queued word (SAV-1867, partially retracted;
+  SAV-1837).
+  In these files every active word names a record; 41 queued words of dead actors and 1 of a living one name none (SAV-1903).
 - In 31 original-authored files 6 living actors are inside a strike (action 3, progress 1, phase 0, 5 or 7) and none is inside a cast. LOAD
   keeps these scalars as stored; that the strike goes on where it stood is Medium (SAV-1869).
 
@@ -505,7 +507,8 @@ First-game structures that cast (type-9 entries with a building id):
 - Candidates. Every actor of the right side within the range byte but the invisible: fliers, summoned units and bodies not yet torn down
   included. The larger axis distance from the entry's cell counts, the range included. They stand in world-list order. Fog, walls and
   height are not tested (AI-1580, High / Medium).
-- Strength. Power is min(payload byte 1, 100). No mana is spent (MAGIC-862, High / Medium). The installed entries by spell and side are MAGIC-863;
+- Strength. Power is min(payload byte 1, 100). No mana is spent (MAGIC-862, High / Medium). Fire Sacrifice of such a caster
+  deals 30 to 30 + power before resistance (MAGIC-873, High / Medium). The installed entries by spell and side are MAGIC-863;
   three EN entries hold Prismatic Spray, whose ownerless cast faults at the owner read (MAGIC-241, Medium; seen once on
   mission 120 with the spell written in memory).
 - End. A hit whose damage less 5 reaches the structure's health releases its casters. Health 0 stored by a script does not. No other end was
@@ -513,14 +516,15 @@ First-game structures that cast (type-9 entries with a building id):
 - LOAD builds no caster and the list is empty after it, so such a structure casts no more; two EN runs show it (UNIT-615, which amends
   SAV-1439, SAV-1458 (partially retracted) and ALM-362).
 - The pass runs only in the process that owns the server. No script action was found that adds or removes a caster (Medium)
-  (AI-1581). The client gets the cast message of ANIM-491.
+  (AI-1581). The client gets the cast message of ANIM-491 and draws the shot with no fog test, under the shroud
+  (ANIM-525, High / Medium).
 
 ## Queued victim, cast message and gold in hand (first game)
 
 - The executor `R0016` copies the queued victim (order `+0x0c`) into the active one (`+0x5c`) only at progress 0, when the
   victim is in reach (pending 5 and 6; pending 2 tests nothing). So a swing ends on its old victim. After a failed route
-  search the tail replaces the queued victim by its own pick and in reach installs that pick at once; whether that meets a
-  running strike is Unknown. LOAD keeps both words if both victims are in the file (UNIT-625, High / Unknown).
+  search the tail replaces the queued victim by its own pick and in reach installs that pick at once; in play that does not meet a
+  running strike (AI-1600, Medium). LOAD keeps both words if both victims are in the file (UNIT-625, High / Unknown).
 - A scroll, a mage's weapon spell and a book spell send the client cast message, once admitted, in the first update of the cast
   action, before the wind-up. A fighter's weapon spell reaches none of the three cast senders (UNIT-626, High).
 - With gold in hand, clearing the selected flag of the primary unit returns the gold. Shift+digit and key E leave it set, so a raised
@@ -530,3 +534,26 @@ First-game structures that cast (type-9 entries with a building id):
 - In EN runs a 2x2 troll whose victim could not be reached went back to the unit beside it within 13 sub-ticks when the victim had
   been written in memory. With no unit in reach it kept the victim and stood, trying again in every pass of 16 sub-ticks (cells barred
   by memory writes). In one unwritten stretch of 480 sub-ticks it kept an unreached victim with two other units near (UNIT-637, Medium).
+
+## Attack orders, dead victims and bodies (first game)
+
+- Pending order 2 (strike at once, no reach test) has one store, in a routine with no found caller. No player, script or computer action
+  was found to give it, and no actor of 31 original-authored saves holds it. A loaded one would strike again after every strike
+  (AI-1598, High / Medium).
+- A structure victim. The queued victim (order `+0x0c`) and the active one (`+0x5c`) hold the Building's object address, as for a unit, with no
+  mark of the kind. The strike asks the object's class through its virtual slots and lowers `Building+0x42`. SAVE writes both words; LOAD
+  binds Buildings before it maps the words, so both should survive (UNIT-649, Medium). The use order 0x24 has its own word, order `+0x68`.
+- A dead victim. No found routine clears the attackers' words at the death, at the teardown or when the body leaves the map. The active word
+  keeps the address of the object, which stays on the dead list. The queued one lasts until the next order. At the attacker's next policy pass a queued
+  victim with action 0x10 puts it in command state 0xc with pending 0 (AI-1599, High / Medium).
+- The failure tail of a refused route does not meet a strike of the same unit in play: the mover flag `+0x98` is set only at progress 0 and
+  cleared in the same pass. If a save holds it nonzero, the picker replaces the victim, and in reach the running swing lands on the new
+  one with phase and countdown kept (AI-1600, High / Medium).
+- Who reads which word. Queued: script check 9 (only at pending 5, else 0), the policy, the executor, the picker. Active: the action body,
+  message 0x72. In the unit card and the pointer no read of either was found (Medium). The group's choice is order `+0x20` (AI-1601, High / Medium).
+- A body. At health 0 or less stage 1 starts a countdown; below 0 health falls by 1 every 4th full tick. With the countdown out and health at -10 or
+  less the body is torn down. Then it loses 1 per 2 full ticks (Medium): stage 2 below -10, 3 below -20, 4 below -40, 5 below -600 with health -10001 and id 0.
+  Stage 5 deletes nothing. A loaded stage 1 at -601 to -10000 goes to stage 5 after its countdown (the primary hero first to stage 4,
+  then on by the same decay), a loaded stage 4 at -601 to -10000 at the first dead-list walk (UNIT-650, High / Medium).
+- A script or structure cast at a body acts as at a living unit (Medium). Heal needs health above -10, Drain Life takes no more than health + 10, and
+  Control Spirit needs a stage 2 body on the cell (MAGIC-872, High / Medium).

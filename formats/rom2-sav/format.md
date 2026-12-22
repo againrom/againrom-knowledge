@@ -1468,7 +1468,8 @@ unread. — R2-ENGINE-616, R2-ENGINE-615, R2-ENGINE-951
 
 Cross-reference (R2-ENGINE-2156): in the second game, the loader's type-4 branches (EN, RU) send the Shop, Inn and Pointer kinds to their own object types and every other kind to the plain Building path, and kind 0x21 reads the size extension; the EN client map build gives kinds 0x21 and 0x25 nine-piece objects and every other kind a static object, and the EN state-15 arms branch on 29 placed kinds (Medium that no other kind reader exists).
 
-Cross-reference (R2-ENGINE-2135): the client map object built from the ALM holds the type-3 copy at +0x14; no reader of it is found in the EN bodies and scans read (Medium).
+Cross-reference (R2-ENGINE-2135): the client map object built from the ALM holds the type-3 copy at +0x14; the map draw reads it as an object number (R2-ENGINE-5587, amending R2-ENGINE-2135).
+SAVE writes the queued victim inside the raw 0xb8-byte order record (+0xc) and the active victim, unit +0x5c, as a dword of its own. LOAD maps both to the new objects; a number it cannot map becomes 0 in the unit and stays in the record (R2-ENGINE-5580, High).
 
 Cross-reference (R2-ENGINE-2136, R2-ENGINE-2137, R2-ENGINE-2138): a type-4 element of kind 0x21 gives the low bytes of its two extra dwords to the Building init as its size in RU `a2server.exe` and in EN; in EN every cell of that rectangle is registered and a new cell entry loses the plane bit values 1 and 4 (bit positions 0 and 2; Medium for passability), and the client keeps both values for its kind-0x21 object.
 

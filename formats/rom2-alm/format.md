@@ -253,8 +253,8 @@ stores equal in order; the server's `map.reg` source is unread. — R2-ENGINE-21
 
 Type-3 plane readers: client map builder EN `L2.01385` / RU `L2.01386` zero-fills
 `client+0x14` (`W×H` bytes) and copies only the interior rows `y = 8..H-5`,
-columns `x = 8..W-9` from `asset+0x10` (High; downstream client readers of
-`client+0x14` remain Unknown). On the server, byte `5` (`0x01 | 0x04`) in
+columns `x = 8..W-9` from `asset+0x10` (High; the readers of `client+0x14` are
+in R2-ENGINE-5587). On the server, byte `5` (`0x01 | 0x04`) in
 `+0x10000`/`+0x20000` blocks footprint masks `0x41` (kind 1) and `0x44` (kind 2)
 and admits `0x82` (kind 3) at `L2.02720`/`L2.03523` (Medium composition).
 Blizzard cell validity EN `L2.02717` / RU `L2.01700` admits `(x, y)` iff
@@ -264,11 +264,13 @@ roots); that no other check gates Blizzard placement is Medium, because the rout
 is shared with Summon positioning (R2-ENGINE-789) and its other callers are unread.
 Other readers of the type-3 plane are not excluded. — R2-ENGINE-1667, R2-ENGINE-1668
 
-No reader of the client copy at client map +0x14 is found: the EN client-map bodies read touch it only in the
-destructor (Medium), and no instruction of mnemonic mov, movzx, movsx, lea, add, cmp or push has displacement 0x14
-within four instructions of a +0x80 operand (EN, RU scans); the EN bodies read (`L2.09861`, `L2.09862`, `L2.09864`, the
-destructor, `L2.09863` to `L2.09961`) touch +0x14 only in the destructor (Medium). With the terrain build testing the byte for nonzero only, no code read tells the values 1 to 209 apart (Medium);
-what the client does with them is Unknown. — R2-ENGINE-2135
+The type-3 byte is the number of a map object. 0 is no object; v is row v - 1 of `graphics\objects\objects.reg`, whose File
+and Index choose the picture. The registry has 192 rows, equal in both roots, and no two rows share File and Index. The client reads
+the plane through the getter `L2.13499` (RU `L2.21256`) in the map draw, the sound scan, the cell marks and a projectile
+effect. A row with a DeadObject is drawn as that object once the cell is marked as burnt. The pass does not depend on the
+value: the terrain build tests the byte for nonzero only. The planes of the installed maps hold 191 values, 185 of them
+inside the rectangle the client copies; 209 has no row and fills 11 cells of map 52, all outside the part the client copies, so nothing is
+drawn there. — R2-ENGINE-5587, High / Medium, amending R2-ENGINE-2135
 
 The route search (RU `L2.05174`, EN `L2.05175`) floods a word grid at +0x30000 + 2 × key from the unit's cell. With
 its flag 1 (walk and approach, Medium) it tests plane +0x10000. With flag 0 (repath) it tests plane +0x20000, which
@@ -784,6 +786,11 @@ element), among them Church (11), Inn 1 and 2, Teleport Pad, Training School 1..
 the Kaarg and Druid Inns (Medium that no other path gives them an entry action). — R2-ENGINE-1913,
 R2-ENGINE-1910, R2-ASSET-415
 
+The RU arms of messages 0x42a and 0x42b hold the same test as the EN ones, at app +0x41c and +0x63c. — R2-ENGINE-5581
+
+A map started outside the campaign shows no text of its own in play: the client loads `quest.txt`, which has no briefing and no objective
+sections, and the objectives button is off (Medium). The 512-byte description of record type 0 is for the map list. — R2-ENGINE-5588
+
 A map click on cursor `L2.02987`, which EN chooses only on hover flag 0x800
 (a structure whose record has +0x8c set), is an order, not a walk. The
 hover routine walks its screen-rectangle list from the last entry down and
@@ -1137,6 +1144,8 @@ R2-ASSET-320. — R2-ENGINE-1512, R2-ENGINE-1514, R2-ASSET-316, R2-ASSET-320
 **Type 9.** Mode below 4 with a nonzero cell, mode & 8 (a unit's spellbook, keyed by unit) and mode & 4 take
 separate arms. The grammar and the first two arm tests are read in the committed stage windows; the mode & 4
 arm lies past their end and rests on R2-ENGINE-1006 at its grade. Installed maps have no mode 8; every mode-4 key equals a type-4 id of the same map.
+A record with mode & 8 adds one spell to one placed unit: dword +0x12 of the element is the unit's key, word +0x16 the spell and its book
+slot. A unit without a book gets one. The arm runs only when dword +4 is 0 and uses no other word, so the record sets no mana, power, chance or reuse time (R2-ENGINE-5589, High / Medium).
 In mode below 4, the stage indexes point-list entries 0 (source +0x36/+0x37) and 1 (target +0x38/+0x39) through EN `L2.08347` with no bounds check and no trigger-cell substitution. At cell entry, the consumer passes record source bytes (+0x36, +0x37) unchanged through the cast wrappers and position setter without testing for zero, so zero source bytes place the temporary actor at cell (0, 0) with sub-cell (0x80, 0x80). The following application targets the entering unit on the unit-targeted path (state 0xd) or record target bytes (+0x38, +0x39) on the point-targeted path (state 0xe); projectile spells (`param5 == 2`, other than 0xa and 0xb) compute flight delay from the distance between actor position (0, 0) and the target position in EN `L2.03854` (RU parity of `L2.05953`/`L2.02599`/`L2.08352`/`L2.08354` and per-spell reads inside `L2.01692` Medium).
 — R2-ENGINE-1292, R2-ASSET-240, R2-ENGINE-1698
 
@@ -1333,7 +1342,7 @@ Party at a one-map start (R2-ENGINE-2289): in EN the party is the joining hero's
 
 Unknown record types (R2-ENGINE-2290): the EN and RU client loaders and the RU server loader compare the type with 12 unsigned; a larger type goes to stream slot +0x30 with the header's payload size and 1 (a seek, Medium) and back to the loop head. It counts toward the file's record count and sets no status on that path. Types 1, 2 and 3 do not seek to the record's end (R2-ENGINE-1338); the arms of the other known types were not read here for a seek, and the header reader's 0x3e8 case is unread (R2-ENGINE-1666). A type above 12 is passed over by its declared size: High for the compares and pushes in the three listings (RU client by R2-ENGINE-1338's masked equality), Medium for the seek (R2-ASSET-129).
 
-Type-3 values and the bridge (R2-ENGINE-2291): no body read tells type-3 values 1..209 apart; the terrain build and the server act on a nonzero byte only. A kind-0x21 type-4 element is a building of a by b cells from the low bytes of its two extra dwords, drawn in nine pieces per cell in EN (Medium for the type-3 negative).
+Type-3 values and the bridge (R2-ENGINE-2291): the terrain build and the server act on a nonzero byte only; the client draws the registry row that the value names (R2-ENGINE-5587). A kind-0x21 type-4 element is a building of a by b cells from the low bytes of its two extra dwords, drawn in nine pieces per cell in EN.
 
 The least map (R2-ENGINE-2292): before its record loop the loader sets W = H = 16; the loader sets status 5 without a type 1 and status 6 without a type 2; with no type-0 record the map name and description are empty and the two dwords after the name field are 1; a null +0x3c gets a default 0x4c-byte object. The map build accepts on the type-2 pointer alone; what follows a map without type 1 is Unknown. A start of such a map in play is Unknown.
 

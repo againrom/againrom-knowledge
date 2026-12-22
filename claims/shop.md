@@ -3184,3 +3184,45 @@ Windows `r2-rom1/q10-*.txt`, `r3-rom1/q10-*.txt`, `r6-rom1/q10-shelf-take.txt`.
 answer to the pack command was not followed.
 
 **Extends.** `SHOP-204`, `SHOP-114`, `SHOP-115`, `SHOP-229`, `INV-016`.
+
+## Static town stock and the Shop readout (EXP-0759)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-296 | ROM1 uses the static town stock when the map's type-0 dword `+0x70` is 1 or less. Of the installed loose maps only RU `Horror.alm` has that, and it has no Shop. Pointer and readout over a Shop test no session kind (Medium). | High / Medium | ✔ promoted | [EXP-0759](../experiments/EXP-0759-rom1-orders-1/EXP-0759.md) |
+
+### SHOP-296
+
+Census `mapflag.py`, `evidence/census/q10-mapflag.tsv`; windows `evidence/nav/r1-rom1/q10-*.txt`; closure `evidence/census/q10-closure.txt`.
+
+- Flag. The map loader stores server `+0xc` = 1 when the loader's dword `+0xd4` is above 1, signed (`L02087..L02089`). It then stores server
+  `+0x14c` = 1 when server `+0xc` is 0 (`L22808..L02161`). The dword is payload offset `+0x70` of the type-0 section, file offset 0x98 in every loose map
+  (`ALM-META-058`). `L02160` stores the same expression, and the constructor stores 1 (`L22711`; `SHOP-202`).
+- Use. The resolver `R1707` returns the static Shop when the flag is 1, else a placed Shop near the visitor.
+- Installed loose maps:
+
+  | Root | Value | Maps |
+  |---|---:|---|
+  | RU | 1 | `horror.alm`, no Shop record |
+  | RU | 4, 8, 16 | `kids.alm`; `lumoir.alm`, `waters.alm`; `forester.alm`, `islands.alm` |
+  | EN | 4 | `kids.alm`, `kids2.alm` |
+  | EN | 8 | `lumoir.alm`, `waters.alm` |
+  | EN | 12 | `cross.alm` |
+  | EN | 16 | `beast.alm`, `forester.alm`, `horror.alm`, `islands.alm`, `tomb.alm` |
+
+  The map browser drops a map whose dword is below 2 (`ALM-META-058`), so RU `Horror.alm` is not offered there.
+  So no installed loose map with a Shop uses the static stock. RU `Horror.alm` is a cut file of four sections (`ALM-CORP-060`).
+- Campaign. All 28 maps of `scenario.res` hold 1 in both roots; one of them holds a Shop. The shop page does not open in a campaign mission
+  (`SHOP-203`).
+- Pointer and readout. The pointer `R0219`, the hit test `R0218` and the readout `R0349` were followed through direct calls three levels deep:
+  38, 25 and 89 routines. None reads the session kind `+0x6bc`, the server flag or the server pointer `[L00285]`. The one operand
+  `+0x14c` there (`L24175`) is a field of the unit card. So no difference between the two kinds of map was found in the pointer or the lines of
+  `MENU-071` (Medium); they depend on the structure's class and state.
+
+**Confidence.** High for the flag, the resolver and the census. Medium for the pointer and the readout: 64 calls through tables or registers were not
+followed, and state set earlier from the session kind is outside the search.
+
+**Unknown.** A picture of both. Run: EN original, the campaign map with a Shop and `kids.alm`, pointer over the Shop; compare the pointer picture and
+the three lines.
+
+**Extends.** `SHOP-203`, `ALM-META-058`, `ALM-CORP-060`, `MENU-070`, `MENU-071`.
