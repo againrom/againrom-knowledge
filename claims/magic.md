@@ -4794,7 +4794,7 @@ Staff or Shaman Staff), which is not computed here.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-413 | A cast-built SpellTransport comes from R1147 through R0747 to R0722 with no zeroing in the windows read; its Token +08/+0c have no store there, yet the original saved them nonzero in game0018. | High / Medium / Unknown | ✔ promoted | [EXP-0599](../experiments/EXP-0599-flight-at-save/) |
+| MAGIC-413 | A cast-built SpellTransport comes from R1147 through R0747 to R0722 with no zeroing in the windows read; its Token +08/+0c have no store there, yet the original saved them nonzero in game0018. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0599](../experiments/EXP-0599-flight-at-save/) |
 
 ### MAGIC-413
 
@@ -4837,6 +4837,8 @@ both remain.
 nonzero values, and their values at a first SAVE. An original SAVE written
 within one tick of a cast, read with `savfull -fields`, together with a read
 of the PointEffect and SpellTransport tick bodies, settles it.
+
+**Amended.** `SAV-1789` reads `R0722` and the transport's tick: a 0x50-byte block comes from the small-block pool, which does not clear it, and no store of the tick or the append reaches Token `+0x08`/`+0x0c`; residue is the source at Medium, its values stay Unknown.
 
 ## Teleport relocation and other actors
 
@@ -5094,7 +5096,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs; EN an
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-433 | A Lightning trap admitted on c sends 0x8b on c+1, releases on c+2 into a SpellTransport of count 10 and damages the walker on c+12 when the transport is the last effect, c+11 only if the unread iterator fixes the successor first. | Medium | ✔ promoted (branch candidate) | [EXP-0639](../experiments/EXP-0639-rom1-trap-order/) |
+| MAGIC-433 | A Lightning trap admitted on c sends 0x8b on c+1, releases on c+2 into a SpellTransport of count 10 and damages the walker on c+12 when the transport is the last effect, c+11 only if the unread iterator fixes the successor first. | Medium | ✔ promoted (branch candidate, amended) | [EXP-0639](../experiments/EXP-0639-rom1-trap-order/) |
 | MAGIC-434 | The installed maps' cell traps (438 EN, 154 RU records) use 25 EN and 21 RU payload values (26 relocates), never 14; a trap spell whose row is not delivery 2 (ids not read) sends no cast message and its effect is first visited on c+2. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0639](../experiments/EXP-0639-rom1-trap-order/) |
 | MAGIC-435 | Each sub-tick runs the receiver list and the effect walk before the ordinary actor pass, so an effect an ordinary actor appends on tick R is first visited on R+1, and one a temporary caster appends on R is visited on R. | High / Medium | ✔ promoted (branch candidate) | [EXP-0639](../experiments/EXP-0639-rom1-trap-order/) |
 
@@ -5117,6 +5119,8 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs; EN an
 **Confidence.** Medium: each row is a listed instruction or a cited claim, but the chain is composed. The weakest links are the list identity of `[[L00285]+0x14]` with the sub-tick's session (`ANIM-114`, `AI-478`), the selection of a PointEffect with DirectDamage as Lightning's prepared child (`MAGIC-293`, `MAGIC-225`; Lightning's Distribution row was not read here), the iterator rule that splits c+11 from c+12 (`ANIM-114`, Medium for the tail link; the iterator `R0648`/`R0649` was not read), and the observed paint of a 0x8b record (`MAGIC-281`). `SAV-1154` shows a saved Fire_Ball chain one tick off a composed prediction; `MAGIC-435` names the order that accounts for that tick.
 
 **Unknown.** An original run on mission 10 that steps a unit onto 21,63 or 22,64 with a per-sub-tick dump of the receiver list, the effect list and the walker's HP would settle c+11 against c+12; a frame capture would date the first visible bolt frame.
+
+**Amended.** The iterator is read in `SESS-239`: it fixes the successor before the payload runs, so the child is first visited on c+11 when a node follows the transport and on c+12 when the transport is last.
 
 ### MAGIC-434
 
@@ -5247,7 +5251,7 @@ Evidence is a static read of committed listings of `rom.exe` (one image, SHA256 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MAGIC-453 | Jump table `L04134` of `R0265` leads attack kind 1..5 to arms `L17776`, `L17777`, `L17778`, `L17779`, `L17780`, reading target words `+0xc4`, `+0xc6`, `+0xc8`, `+0xca`, `+0xcc` (Fire, Water, Air, Earth, Astral). | High / Medium | ✔ promoted (branch candidate) | [EXP-0649](../experiments/EXP-0649-rom1-magic-five/) |
-| MAGIC-454 | A timed effect's owner is the raw pointer at `effect+0x44`; `R1050` finds an effect by `+0x0c` alone, and effect 8 clears an owner whose health word is below zero (`R1561`) and still damages, without credit. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0649](../experiments/EXP-0649-rom1-magic-five/) |
+| MAGIC-454 | A timed effect's owner is the raw pointer at `effect+0x44`; `R1050` finds an effect by `+0x0c` alone, and effect 8 clears an owner whose health word is below zero (`R1561`) and still damages, without credit. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-0649](../experiments/EXP-0649-rom1-magic-five/) |
 | MAGIC-455 | In `R0265` the elemental component runs only when toHit + roll(200) - 100 exceeds target `+0xbe` or the physical pair is zero; the auto-hit bit and a roll of 90 or more do not admit it. | High | ✔ promoted (branch candidate) | [EXP-0649](../experiments/EXP-0649-rom1-magic-five/) |
 
 ### MAGIC-453
@@ -5283,6 +5287,8 @@ Evidence is a static read of committed listings of `rom.exe` (one image, SHA256 
 **Confidence.** High for the three bodies read whole. Medium for the census of `R1050`: two rel32 sites and no dword reference; a call through a register or a computed target is outside the scans. Medium that the effect 8 body and `R0564` are the only readers of `+0x44` that act on the owner (other effect ids were not read for this field). Unknown for the writers of `+0x44` on ids other than the one `MAGIC-DMG-005` names, and for what happens when the owner object is freed or its memory reused while the effect lives: no read here tests object lifetime, and the health test reads the word at `owner+0x94` of whatever the pointer holds.
 
 **Unknown.** Run of the original, no edit: poison a unit with Poison Cloud (effect 8) and kill the caster with other means; keep the poisoned unit alive for ten ticks and record whether the poisoned unit keeps losing health, whether the caster's experience changes, and whether the game stays up after the caster's body is removed. Compare with a run where the caster stays alive.
+
+**Amended.** `SAV-1787`: a caster that dies stays allocated on the dead list, so an owner pointer held by another unit's effect names an object that is still allocated; the owner is stored as 0 for a caster whose `+0x3c` is 0. A deletion of a hired unit clears no such pointer in the bodies read (Medium).
 
 ### MAGIC-455
 

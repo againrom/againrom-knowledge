@@ -150,7 +150,9 @@ Three consequences a consumer must implement:
 3. **Before the first homecoming there is no stock.** Single-player `Shop::Generate` has no other
    caller, and a new campaign goes hero creation → `0x42f` → mission 10 without a town.
 
-The campaign's own routing, from `scenario.reg` and `rom.exe` (`REG-SCN-063`):
+The campaign's own routing, from `scenario.reg` and `rom.exe`. Before the last
+mission only the end of mission 10 skips the town. (`REG-SCN-063`, partially retracted: its clause on
+mission 20; see `TAVERN-106`)
 
 ```
 new campaign      R0757 -> R0755(10); hero creation; PostMessage 0x42f (battle)

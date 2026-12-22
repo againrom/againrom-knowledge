@@ -875,7 +875,7 @@ quoted instruction is asserted byte for byte on both editions' `rom.exe`, which 
 |---|---|---|---|---|
 | MOVE-084 | A selected transit start reads cell costs before crossing recompute; the former every-actor-before-every-area-effect clause is retracted. | High / Medium / Unknown | ● active (partially retracted) | [EXP-0434](../experiments/EXP-0434-area-cost-order/); [EXP-0528](../experiments/EXP-0528-death-lifecycle/) |
 | MOVE-085 | R1087 divides a layered cell's cost byte by four once per read, whatever the layer count, Wall of Earth included; two reads with no recompute between them divide twice, and no call-graph edge forbids that. | High / Medium / Unknown | ● active | [EXP-0434](../experiments/EXP-0434-area-cost-order/) |
-| MOVE-086 | The cost byte is restored from payload+0 or the CostCracked constant and no cost plane is saved, so a loaded layered cell keeps its ingest value until a recompute; two inline readers divide by it with no zero guard, and decay can zero it. | High / Medium / Unknown | ● active | [EXP-0434](../experiments/EXP-0434-area-cost-order/) |
+| MOVE-086 | The cost byte is restored from payload+0 or the CostCracked constant and no cost plane is saved, so a loaded layered cell keeps its ingest value until a recompute; two inline readers divide by it with no zero guard, and decay can zero it. | High / Medium / Unknown | ● active (amended, partially retracted) | [EXP-0434](../experiments/EXP-0434-area-cost-order/) |
 
 ### MOVE-084
 
@@ -1027,6 +1027,8 @@ Whether a decayed byte, 0 after read 3 or 4, reaches an inline reader; that need
 `MOVE-085` and a mover starting or crossing in that cell. Whether a
 shipped or generated save holds a layered cell. Whether two or three layers meet on a cost-8 or
 cost-16 cell in play; `MAGIC-MAPLAYER-040`'s conflict rules do not forbid it.
+
+**Amended.** The zero divide is read in `SESS-238`: no frame read resumes it (program end Medium). The LOAD chain through `R0428` is withdrawn: the body of `R0270` calls no such routine. The chain through `R0865` and `R0057` stands, and a further one runs through the Building build (`L14269`).
 
 ## Footprint position and cell transit
 
@@ -2377,7 +2379,7 @@ on flat cost-8 ground, is the median here), `MOVE-GROUP-030`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MOVE-191 | In `magesmoving.sav` units 168 and 183 are mid-step with mover cell `+06` and claim `+0x80` one cell away; the ground slot and dynamic bit 0x40 sit at that next cell, and their Position cells carry neither. | High | ● active (branch candidate) | [EXP-0629](../experiments/EXP-0629-mage-chase-cell/) |
-| MOVE-192 | Both saves carry dynamic ground bit 0x40 at 64,65 with no cell record and no unit there; every other 0x40 bit of the two block planes matches a living unit's ground slot. | High / Medium | ✔ promoted (branch candidate) | [EXP-0629](../experiments/EXP-0629-mage-chase-cell/) |
+| MOVE-192 | Both saves carry dynamic ground bit 0x40 at 64,65 with no cell record and no unit there; every other 0x40 bit of the two block planes matches a living unit's ground slot. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0629](../experiments/EXP-0629-mage-chase-cell/) |
 
 ### MOVE-191
 
@@ -2420,6 +2422,8 @@ of a Position cell that holds no slot changes another unit's occupancy.
 
 **Unknown.** Whether a later tick clears the bit: no other writer of the dynamic plane was
 enumerated. Whether a route of the owner's run reaches 64,65.
+
+**Amended.** The writers of the dynamic plane are listed in `SAV-1811`: no tick routine found clears the bit without an event at the cell (Medium), and no mover of the two saves claims it.
 
 ## Cell trap admission within a step
 
@@ -2571,7 +2575,7 @@ loaded from `[X+0x154]`, or is ECX at the entry of a routine whose rel32 callers
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MOVE-240 | R0050 stores mover +0x72 from R1345 and +0x82..+0x85 from four Position getters; R0057 stores +0x86..+0x89 from Position bytes +0, +1, +4, +5; the n1 census holds no typed load of +0x82..+0x89. | High / Medium | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
+| MOVE-240 | R0050 stores mover +0x72 from R1345 and +0x82..+0x85 from four Position getters; R0057 stores +0x86..+0x89 from Position bytes +0, +1, +4, +5; the n1 census holds no typed load of +0x82..+0x89. | High / Medium | ✔ promoted (amended) | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
 | MOVE-241 | R0054 stores mover +0x06 from the word at [actor+0x17c]+8, +0x70 from Position +2 and +0x9c = 0; R0043 stores +0x94 from a local cell word and +0x96 from Position +2 before it increments +0x09. | High | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
 | MOVE-242 | Code at L19530..L19531 (census: same stores at L19532, L19533, L19534, not windowed) keeps a 16-entry mover table: count +0x0b, kind +0x0c+k, words +0x2c+2k, +0x4c+2k, a byte +0x1c+k from [esp+0x38]; entry unknown. | High / Unknown | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
 | MOVE-243 | The n1 census finds no operand on a mover-typed base starting at or covering mover bytes +0x03, +0x0c..+0x2b, +0x2e..+0x4b, +0x4e..+0x6b, +0x79..+0x7b, +0x8e, +0x8f, +0x9e, +0x9f, +0xa5, +0xb2, +0xb3. | Medium | ✔ promoted | [EXP-0678](../experiments/EXP-0678-rom1-action-mover-words/) |
@@ -2592,6 +2596,8 @@ through an untyped base, a pointer or a block copy (the SAVE transfer is one) is
 **Unknown.** Readers of `+0x82..+0x89`; the bodies of `R1345`, `R0299`, `R0300`, `R0165`, `R0166`.
 
 **Amends.** None. **Extends.** `AI-528`, `MOVE-093`.
+
+**Amended.** `UNIT-429`: the two loads of `+0x72` (`L07147`, `L07148`) lie in the body at `L07128`, not in `R0469`; no call or reference to that body was found, so no live load of the word was found (Medium).
 
 ### MOVE-241
 

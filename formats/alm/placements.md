@@ -478,6 +478,10 @@ carries no record gold to its death (`ALM-OWNGOLD-340`: the bodies of the delete
 before the delete). One shipped record is in this state, the same on both roots: `111.alm`
 record 2, owner unit 91, gold 10000, two items (`ALM-OWNGOLD-343`).
 
+The element's 16-bit word at `+0x04` decides where an owned item goes: 0 packs it, any other value calls the actor's equip
+slot. Five of the 25 owned elements hold 1, on `110.alm` (unit 46) and `111.alm` (unit 91), the same on both roots; the rest
+and all ownerless elements hold 0 (`UNIT-392`, `ITEM-OWNED-028`). The potion of unit 91 is so consumed at load (Medium).
+
 ### `rom.exe` cross-reference (`ALM-CODE-023`)
 
 The separate type-9 cell-entry arm is `UNIT-M10CELL-054`. On version-990

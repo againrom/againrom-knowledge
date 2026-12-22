@@ -251,3 +251,19 @@ inspection and paired resource measurements. Native frame timing, all focus
 transitions, all inherited hint assignments and a universal inventory of every
 possible control remain unproved. A title or tooltip-shaped string in a table
 alone does not establish a control binding. — TEXT-HOVERSET-049
+
+The Sound Options receivers of `dialogs.txt` 23 and 75 are the controls Random Order, Play, Stop and the music slider; 75 wins
+when both apply. The Game Options receivers of `patch.txt` 52, 53 and 54 are Shadows, Dynamic lighting and Object animations.
+— MENU-280
+
+
+## Figure, option and statistic hints (first game)
+
+- Over the figure of one selected unit whose player is 0 or has relation mask 0x8, with nothing held, the figure widget's getter returns the text of the worn item
+  under the pointer. The shared hover box shows it; the widget draws no popup. — TEXT-218
+- `dialogs.txt` 23 stands on Random Order, Play, Stop and the music slider while music is unavailable, 75 on the same
+  four while the track list is empty, and 75 wins. The controls are disabled and still show their hint. `patch.txt`
+  52..54 are caption and hint of Shadows, Dynamic lighting and Object animations. — TEXT-219
+- `dialogs.txt` 117 is the hint of a network address edit, not of an option dialog. — TEXT-219
+- The generator's statistic hints go to the same shared box; no pane of the page was found to receive them (Medium). —
+  TEXT-220

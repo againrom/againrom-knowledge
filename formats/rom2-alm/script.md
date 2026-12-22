@@ -1300,3 +1300,6 @@ transferred field, so neither site runs the action after a load (Medium; R2-ENGI
 In the 46 campaign maps of each root 76 triggers name an action of operation 6; 19 compare equal constants and
 pass at the first evaluation (Medium), 57 test runtime checks. Action 37 is the runner's default arm
 (R2-ENGINE-5105, High / Medium / Unknown; amends R2-ENGINE-2284).
+
+Second-game saves set 3 (EN, RU): the client twins of the detector (EN `L2.03210`, RU `L2.03286`) have no call, jump, short branch or stored address in their
+images, so no path that raises the counter through them was found (R2-ENGINE-5343, amending R2-ENGINE-628 and R2-ENGINE-2131).

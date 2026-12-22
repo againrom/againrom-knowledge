@@ -111,7 +111,7 @@ creation is 1 for a fighter and 23 for a mage (`HERO-190`). A hero's drawable th
 stage 0→1 or 1→1 arm holds 1 or 24 while its action stays 6, whatever its items. After LOAD a
 hero dead at stage 1 is rebuilt the same way; one dead at stage 2 to 4 takes no action 6, and
 its equipment message derives the class from the slots its body still holds. The SAV holds no
-drawn class (`HERO-191`).
+drawn class (`HERO-191`). The register stores that could have set another class on LOAD are traced and do not (`UNIT-451`).
 A map-placed hero-kind human reads 1 or 23 until its first equipment message (`MAGIC-426`).
 
 ## Figure equipment slots (`HERO-APPEAR-047`…`HERO-APPEAR-055`, `HERO-FIGURE-062`)
@@ -339,6 +339,9 @@ vt     ms    field read                                      reached by (VIDEO-0
 A reply stores the stamp before it picks a field, so a null field still starts the cooldown. No
 other state is stored: the pick is a function of bank, draw, clock and stamp (`ANIM-119`). The
 stamp starts at 0, so the first reply is admitted once the clock reaches the threshold (`ANIM-120`).
+Below the threshold the reader stores no stamp and draws no random number. The clock is the
+system's `timeGetTime`: a drawable that never spoke (stamp 0, Medium) is refused again in the first 3000 ms after the
+32-bit wrap, and one with a stamp is not affected by the wrap (`UNIT-475`).
 
 The speaker is one member of the selection, chosen by `R2089` before the reader runs: a
 hero-shaped drawable if any is selected (`+0x18c` bit 0x1), else an armed human (bit 0x10 and slot 0
@@ -351,3 +354,5 @@ Claims: `HERO-FIGURE-057`…`HERO-FIGURE-064`, `UNIT-FIGURE-032`, `ITEM-APPEAR-0
 `VIDEO-067`…`VIDEO-070`.
 Not established: what the effect-list keys `0x26`/`0x30` name; which garment
 each of indices 2..6 and 8..11 is.
+
+The speaker test on drawable `+0x7c` reads the selected flag (UNIT-440).

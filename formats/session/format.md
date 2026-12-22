@@ -134,6 +134,10 @@ default **4**. A full tick is 16 sub-ticks.
 The pacing is a **deadline** loop with catch-up, so the figure is a ceiling. Under
 `campaign+0x40c != 0` there is no deadline at all.
 
+A LOAD of a local game runs one sub-tick before play and handles the client messages up to its closing message
+(`SAV-1797`). A mission end keeps the server and each Player with `+0x28` = 0 and a name other than `Self`, and deletes the AI session and the map (`SESS-235`).
+The effect walk of a sub-tick fixes the next node before it ticks the current one (`SESS-239`).
+
 <a id="the-objects"></a>
 
 ## Object ownership
@@ -289,9 +293,9 @@ read outside the committed evidence and are Medium (SESS-100, SESS-101, SESS-102
   in the same directory (`L17995`), or a bare two-number file (`L17996`). With
   `server+0x150 == 0` in network mode a failed import refuses the character; otherwise the
   join logs an invalid character and calls the accepter with four values 25, skill index 1
-  and class/face byte 1 (HERO-246). A later
-  `R1132` passes the lock-file path to an unread call taken as its delete; its caller was
-  not searched, so when the lock file goes is Unknown.
+  and class/face byte 1 (HERO-246). The pass
+  `R1132` deletes the lock file of a Player with a name when it removes that Player; it runs
+  at sub-tick 12 of a full tick (SESS-248).
 - Client file (HERO-213, HERO-214): the network character file (name format `L17914`) in the
   current directory, written at creation. A new character's file is the 140-byte short form
   with flags 5 (HERO-240, HERO-241); its field `+0x6c` holds main frame `+0x3b8`, which the
@@ -442,6 +446,10 @@ the prior value outside that range — id 3's value is the same `+0x0e` dword ab
 `+0x10` index fill with `+0x0e = 1` reads above 100 there and stores nothing.
 The earlier "parameter 3 is the withdraw knob" wording is corrected. — SESS-PARAM-017
 (partially retracted), SAV-726
+
+**Saving place.** The structure of class 66 reads the connection mode `[L06743]`. In mode 4 it
+disconnects the player and the server removes a Player whose byte `+0x3d` is set; in any other mode it exports the character
+as message `0xbe`. — SESS-248
 
 **Customisation.** 161 empty session opcodes, 4 empty order opcodes and 124 empty parameter ids
 are all *absent implementation* and free: no shipped `.alm`, `.res` or save carries a command

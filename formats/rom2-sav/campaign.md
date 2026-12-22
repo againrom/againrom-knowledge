@@ -843,9 +843,11 @@ first available record in route mode). A click or key skips to the end.
 
 In the bodies read, Point2 starts first; each later start is the other
 sound, once the current one has no channel, while the route still grows.
-Pointing and the press start no sound in them; the arrival, retarget and
-skip bodies were not read, so that nothing else starts one is Medium.
-ScrollUp and ScrollDn are loaded and never started in the bodies read.
+Pointing, the press, the arrival, the retarget and the skip start no sound.
+ScrollUp and ScrollDn are loaded; the one body that starts them is named by
+no direct call or pointer in the EN image (Medium: never run). The pointer over the map is
+`graphics\cursors\select`, hot spot (3,3). — R2-ENGINE-5371
+
 The map plays `music\map.wav` from its start. — R2-ENGINE-463
 
 The idle message 0x402 paints the map at most once per 100 ms of
@@ -887,8 +889,7 @@ Set-point stores the point it is given, and the 0x42d arm (for a type-2
 record) and the 0x41d arm pass the catalog point of the current record:
 the town for 0x42d, the won mission for 0x41d; after mission 20's victory
 it is mission 20's point, a PathMap node. That every opening does so is
-Medium: other openers of the map were not enumerated. Two LOAD bodies
-store no party point; the rest of the load is unread (Medium). —
+Medium: other openers of the map were not enumerated. LOAD stores no party point (Medium; R2-ENGINE-5340). —
 R2-SESSION-177, R2-SESSION-185
 
 ## Inn action and restoration boundaries
@@ -1016,3 +1017,21 @@ order, and a sack of 1024 or more items takes no bag (R2-ENGINE-4104; Medium; th
 equality). A won mission's transition runs the shop's deal leave `L2.00830`, which removes the hero's deal from the
 shop's list and calls its virtual +4 with 1, without the undo (Medium); what that call does to items is Unknown
 (R2-ENGINE-4105; amends R2-ENGINE-1590 and R2-ENGINE-2339).
+
+Second-game saves set 3 (EN, RU): no party point was found in the save (Medium). An opening of the global map through arm 0x41d, or through 0x42d with a
+type-2 record, runs set-point with the current record first. A 0x42d opening with another record type skips set-point and shows the point the process
+already held. A start point on no node hands the route search an unset index. An unmatched goal gives an empty route unless the leftover value names a
+node (R2-ENGINE-5340, amending R2-SESSION-177, R2-SESSION-185 and R2-ENGINE-433).
+
+## Tail values and writers (additions)
+
+EN, with values from 25 saves the original wrote, in three sets. — R2-ENGINE-5230
+
+- The pair list holds one Hall row, (1, 1), in every file of the three sets. In them its two
+  totals run from 0, 0 before the first win to 1487, 60 in the last file of set 3 (Medium for sets 2 and 3, by provenance).
+- A place record is id, kind (1 mission, 2 town) and a rectangle: left, top, right, bottom. Right equals left and bottom equals
+  top in every record read. `Scenario.dll` sets the rectangle once, in its catalogue constructor.
+- All nine hotkey cells are zero in every file of the three sets.
+
+A queued nested point of a loaded transport acts on tick c or c + 1 for a saved countdown c of at least 1. — R2-ENGINE-5228, amending
+R2-ENGINE-660

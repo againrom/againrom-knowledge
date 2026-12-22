@@ -561,7 +561,7 @@ The grade is half the byte at the viewer's client copy +0x3f70 indexed by the un
 
 Cross-reference (R2-ENGINE-2153, R2-ENGINE-1712): the EN named Unit constructor `L2.01063` passes its argument to init `L2.01793` (committed listing; the chain's grade is unchanged), and a type-6 record changes its unit's definition values only through 0x24 and 0x26, which, when not -1, replace health `+0x94` and healthMax `+0x96` after the row load and, in the Units arm when `+0xd8` is not 2 and `+0x74` is 0, after the difficulty factor (0.5 or 1.5); the person arm drops an equal pair; the stores run only for an actor whose word `+0x0e` is nonzero (Medium for the composition).
 
-A dialogue page with a portrait calls face builder `L2.02950` once, at `L2.02964`, with a number from the unread part parser `R2.0048`. The builder resolves the actor through `R2.0071`, building a fallback actor (flags 0x56, +0x28 = number-0x50) when no unit matches; flags 0x11 select the paperdoll slot +0x88 under `graphics\equipment\<mfighter|mmage|ffighter|fmage>\`, other actors `graphics\infowindow\<name><+0x28>.bmp`. The drawn frame and crop remain Unknown (`R2-ENGINE-582`, High / Medium / Unknown). The gate refusal `plagatguard` (npc=97) has no installed row; if no live unit carries 97, its face is the fallback's `equipment\fmage\17.256` (`R2-ENGINE-583`, Medium).
+A dialogue page with a portrait calls face builder `L2.02950` once, at `L2.02964`, with a number from the unread part parser `R2.0048`. The builder resolves the actor through `R2.0071`, building a fallback actor (flags 0x56, +0x28 = number-0x50) when no unit matches; flags 0x11 select the paperdoll slot +0x88 under `graphics\equipment\<mfighter|mmage|ffighter|fmage>\`, other actors `graphics\infowindow\<name><+0x28>.bmp`. The crop is a 72 x 92 cut from (36, 140) placed at (8, 7) (`R2-ENGINE-5257`, High / Medium); the drawn frame remains Unknown (`R2-ENGINE-582`, High / Medium / Unknown). The gate refusal `plagatguard` (npc=97) has no installed row; if no live unit carries 97, its face is the fallback's `equipment\fmage\17.256` (`R2-ENGINE-583`, Medium).
 
 The generic inn loads 10 candle pictures, 21 cauldron pictures, 24 breath pictures and 40 drink pictures at (160,48), (420,160), (240,152) and (240,152). Candle/cauldron advance once after elapsed time exceeds 100 ms; active tender motion advances once after 83 ms. Its odd/even retained delay selects drink/breath; reset delay is 3000..5047 ms from the bounded 15-bit source, without a probability claim. Drink runs forward then reverse; breath returns to idle after forward completion. Only the selected seated actor advances after 125 ms. Each container holds as many pictures as its names list (10 and 21) and the wrap helper cycles over that count minus one, so the last candle and cauldron picture is not selected by it (`R2-ENGINE-1358`, `R2-ASSET-272`; Medium for the names-list count and the wrap). The EN painter draws candle, then cauldron, advances both, then draws drink and breath. Complete visible cadence and audible playback are unobserved (`R2-ENGINE-248`, High / Medium / Unknown).
 
@@ -822,8 +822,9 @@ description: the name; a scroll's or book's spell on the name line (EN
 of tags 13 or 44..48 gives one line for two pairs, tags 41 on kind 14 and 42
 extend the name, tag 50 gives up to four lines, and a tag whose name is
 empty gives none. Tag 51 prints "Magic:" and tag 41 prints "casts <spell>"
-on kinds other than 14. That the client puts tag 51 before the server's
-added pairs, and the order of those pairs, are Medium and unread here. The
+on kinds other than 14. The client writes the item's own template tags, then
+tag 51, then the server's pairs in effect-list order, and the card prints in
+that order (`R2-ENGINE-5315`, `R2-ENGINE-5318`, High / Medium). The
 caption function prints no price (`R2-ENGINE-712`, High / Medium).
 
 The shop hover and the hero inventory strip build the card with the same
@@ -833,23 +834,33 @@ pair fills the last tag-41 spell at its value byte L and adds, in order,
 and one stat line. Spell 18 is the only spell the description routine's own code compares. The stat line is
 chosen by six getters that compare spells 4, 8, 11, 13, 14, 15, 19, 20, 21 and 28, and the
 shared fill branches on 12, 18 and 23. Spell 18 shows "Duration: 0.0 - d" with half
-the fill's duration (`R2-ENGINE-998`, High / Medium). In EN the item factory
+the fill's duration (`R2-ENGINE-998`, High / Medium). With truncating division the
+stat line is L/15 + 1 for spell 21, 4L/5 + 20 percent for 20 and 28, L/2 for 4, 8, 13
+and 19, min(L/20 + 2, 7) for 11 and -1 - L/30 for 14 and 15; the Duration is the word
+divided by 16.0; a scroll takes its range from the spell, other kinds from the item
+(`R2-ENGINE-5314`, High / Medium). In EN the item factory
 builds a weapon only for ID kind (ID >> 8) & 0xf equal to 1, so a staff, a
 Weapons row, takes the weapon branch (`R2-ENGINE-1141`, High dispatch, Medium
 for the staff's stored ID; RU not read). A weapon with spell 18
 at level L therefore reads "casts Stone Curse", "Range: r" with the weapon's
 own range column, or 1, and "Duration: 0.0 - d" with d = floor(2.4·L)/16
-printed as `%5.1f`, and no tag-50 Damage or stat line (the weapon's own template tags print through other arms and
-were not read for a staff). At exact ties of the first decimal (the halved word modulo 16 equal to 4 or 12) the digit
+printed as `%5.1f`, and no tag-50 Damage or stat line. The weapon's own template tags
+print before `Magic:`; the 154 weapon templates hold no spell tag (`R2-ENGINE-5315`). At exact ties of the first decimal (the halved word modulo 16 equal to 4 or 12) the digit
 depends on the CRT rounding of the unread format helper; the examples L = 10, 50, 100 are
 not ties. When the record reaches the card through the client reader's flag-0x20 path, the reader
 stores tag 51 before the packet pairs, so a `#Magic:` line (main.txt 189) precedes
-`#casts Stone Curse` (Medium: the flag meaning and the server pair order were not read). EN and RU
+`#casts Stone Curse` (`R2-ENGINE-5318`). The server sends the pairs (0x29, 18) and (0x32,
+low byte of the power) and no duration; the client computes the Duration text
+(`R2-ENGINE-5317`, High / Medium). EN and RU
 print the same lines in their own text (`R2-ENGINE-999`, `R2-ASSET-228`,
 High / Medium). If L is the item cast's power, d is the server's Stone Curse
 duration for a target that takes the draw, before Earth resistance, in units
 of 16 timer counts, and the RU timer decrements once per actor step
 (`R2-ENGINE-1000`, Medium); seconds per step are Unknown.
+
+The character sheet of a mage with no staff shows no Damage and no Attack row. With
+flag 2 of `+0x1b8` set the group is drawn only for an item in the weapon slot whose spell
+has a nonzero damage sum, and then draws Damage alone (`R2-ENGINE-5313`, High).
 
 The shop loader stores `myitem.256`, `shopitem.256`, the cost sheets, `backinvg.bmp`, `backinvb.bmp` and `backinvs.bmp` in the page. The hero, shelf and table cells share one painter, which uses `backinvg` or `backinvs` as the back (for an item of page 5..8 under a flag test, `backinvs`), a picture at a global in one more arm, and never reads `backinvb` (`R2-ENGINE-1356` amended, `R2-ASSET-270`; High in EN, Medium in RU).
 
@@ -1587,7 +1598,7 @@ the presses of Accept, Delete and Cancel request Click_Ok, Delete and Undo, Rena
 painter compares no row (R2-ENGINE-3932). The EN builders `L2.16933`, `L2.16934` and `L2.16935` create base buttons
 with the listed commands; child 0xa of view `L2.08707` is disabled while its +0x68 is 0, and which screens and buttons
 the owner's names denote is Unknown (R2-ENGINE-3934). These claims amend R2-ENGINE-246, R2-ENGINE-1304,
-R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845, R2-ENGINE-1852 and R2-ENGINE-2759.
+R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220], R2-ENGINE-1852 and R2-ENGINE-2759.
 
 ## Multiplayer Inn right panel and character panel controls
 
@@ -1705,7 +1716,7 @@ Medium).
 The talk page holds a portrait, one text field and one button. It has no name caption (R2-ENGINE-5018).
 
 **Rooms on a hosted map.** A shop ORs 2 and an inn ORs 4 into application +0x404. Bit 0 stays set, and the session tick keeps
-running (R2-ENGINE-5011, High / Medium; that mode 1 is the hosted game is Medium).
+running (R2-ENGINE-5011 [mode 3 name partially retracted, R2-ENGINE-5220], High / Medium; that mode 1 is the hosted game is Medium).
 
 **Shop doll.** The whole hero panel accepts a drop. An item of the hero is equipped, used or returned to the bag, and a shelf
 item goes back to its shelf. A double click on a worn item takes it off to the bag; on a hero-row item it equips or uses one; on a shelf item
@@ -1719,7 +1730,7 @@ the inn page. The seat clock is first stored on the page's first paint after the
 Unknown).
 
 **Mode word +0x5d8.** Every campaign town entry finds 2: New Game and LOAD (names Medium) store it, and travel, mission leave, room return
-and the game menu do not store it (R2-ENGINE-5016, High / Medium).
+and the game menu do not store it (R2-ENGINE-5016 [mode 3 names partially retracted, R2-ENGINE-5220], High / Medium).
 
 **Word +0x404 at the gates.** The square of town 2 or 3 stores nothing there. The gate posts 0x442 and then 0x42d, and the global
 map ORs 0x10 until it closes. The click arm and the 0x42d arm hold no refusal box. The drawn map after the gate is Unknown (R2-ENGINE-5022, High / Medium /
@@ -1802,6 +1813,7 @@ has a blank caption, and an unpayable Buy looks usual (R2-ENGINE-5171, High / Me
 +0x114. The town save is
 written by the driver EN `L2.00860` / RU `R2.0166` (R2-ENGINE-5172, High / Medium).
 
+The application mode word +0x5d8 is 0 for a joined client, 1 for a host with its own player, 2 for the campaign and 3 for a server-only process (R2-ENGINE-5220, High / Medium; the mode names in R2-ENGINE-1845, R2-ENGINE-5011 and R2-ENGINE-5016 are partially retracted).
 
 ## Inn mode, gates, clocks, keepers and goods (additions, set 4)
 
@@ -1847,3 +1859,22 @@ spell is an effect (R2-ENGINE-5199, High / Medium).
 
 **Shop without a record.** On a map with Session +0x74 set, a Shop without a type-11b entry of its id reads an unset record, so
 its stock is undefined. No installed map has one (R2-ENGINE-5198, High / Medium / Unknown).
+
+
+## Second-game client set 1
+
+**Portrait.** The 88 x 108 portrait shows a 72 x 92 cut from (36, 140) of a 160 x 240 drawing, placed at (8, 7). Types 0x40..0x66
+with a table pair use a 72 x 96 cut at that pair. A fallback face is number - 80 with no byte limit. No person placed on a campaign
+map carries number 97, so 97 always shows the fallback there (R2-ENGINE-5257, High / Medium).
+
+**Which speaker.** The lookup takes the first client unit whose number matches, in the bucket order of the entity key. It prefers
+neither the hero nor a living unit (R2-ENGINE-5254, High / Medium). Numbers are not unique (R2-ENGINE-5258, High / Medium).
+
+**Music after a LOAD.** A LOAD inside the same town plays the running track on with no position store; from a menu or another town the track
+starts at 0 (R2-ENGINE-5255, High / Medium).
+
+**Hover.** For a town or map unit the shared hint box shows no unit name (Medium); the side panel draws its sheet (R2-ENGINE-5259, High / Medium).
+
+**EnterInn gate (RU).** The caller compares the application mode word +0x63c with 2, the campaign. When it differs, the caller skips
+EnterInn, the list of returned offers, variable 0x300, the town person producer that gets that list and one client dispatch, and sends a
+record whose byte +9 is 0x38 (R2-ENGINE-5403, High).

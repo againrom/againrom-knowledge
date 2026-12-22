@@ -988,7 +988,7 @@ on this code read is not independent corroboration.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-DOC-021 | A document's value is formatted straight into a resource path, and the document collection is campaign state that a save carries. | High / Medium | ● active | [EXP-0151](../experiments/EXP-0151-mission-documents/) |
+| MISSION-DOC-021 | A document's value is formatted straight into a resource path, and the document collection is campaign state that a save carries. | High / Medium | ● active (amended) | [EXP-0151](../experiments/EXP-0151-mission-documents/) |
 | MISSION-MONEY-022 | A per-mission `Payment` is a completion grant, not an entry grant. | High / Medium | ✔ promoted (amended) | [EXP-0152](../experiments/EXP-0152-money-cycle/) |
 | MISSION-DOC-023 | Mission 10's three text-document entries exist before hero creation and before the first playable tick. | High | ✔ promoted | [EXP-0154](../experiments/EXP-0154-campaign-start/) |
 
@@ -1031,6 +1031,8 @@ found by walking backwards from EOF, the 32-byte trailer between it and EOF is
 unattributed, and no save from a campaign past mission 30 was available. A save
 past mission 50 must read count=4 with (4,1) appended, and past mission 60
 count=5 with (1,0).
+
+**Amended.** `SAV-1783`: the fork tests the kind against 0 only, so every nonzero kind is the text path, not kind 1 alone.
 
 ### MISSION-MONEY-022
 
@@ -1402,7 +1404,7 @@ representation or a later restoration route.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MISSION-DEFEAT-059 | Cancelling the save-selection dialog opened from the failure panel behaves as Exit to Main Menu, because the failure arm leaves `frame+0x414 = 0xff` and the dialog's close arm posts `0x41e` for it. | High / Medium | ● active (amended) | [EXP-0426](../experiments/EXP-0426-loss-load-music/) |
-| MISSION-LOAD-060 | The `0x419` LOAD arm tears the mission screen down first only when the mask equals 1; from a zero mask it skips the teardown and still sends `0x445` to `frame+0x100` and runs the load path. | High / Medium | ● active | [EXP-0426](../experiments/EXP-0426-loss-load-music/) |
+| MISSION-LOAD-060 | The `0x419` LOAD arm tears the mission screen down first only when the mask equals 1; from a zero mask it skips the teardown and still sends `0x445` to `frame+0x100` and runs the load path. | High / Medium | ● active (amended) | [EXP-0426](../experiments/EXP-0426-loss-load-music/) |
 | MISSION-LOAD-061 | When the load path's join call `R0912` returns zero, it posts `0x421`, which reaches the menu surface only for a zero mask; nothing in the load path itself stops the music on that exit. | High / Medium | ● active (amended) | [EXP-0426](../experiments/EXP-0426-loss-load-music/) |
 
 ### MISSION-DEFEAT-059
@@ -1441,6 +1443,8 @@ or a window close).
 values, which are inferred from `MISSION-STOP-016` and `VIDEO-MUSIC-062`, not read at runtime.
 
 **Unknown.** The mask at LOAD from the in-game Esc menu.
+
+**Amended.** By `MENU-282`: the mask at LOAD from the in-game Esc menu is 1 (Medium: no census of the mask writers), since that menu opens only at mask 1 and the close handler clears the panel's bit 8 before it sends 0x419.
 
 ### MISSION-LOAD-061
 
@@ -1669,7 +1673,7 @@ At the end the amulet's fate follows its holder:
 | MISSION-084 | Dirty minimap fog restores CrystalR.bmp for OR zero, averages it with terrain for OR 0x8000 and keeps terrain otherwise; finished pixels refresh a separate cache. | High | ● active | [EXP-0536](../experiments/EXP-0536-minimap-paint/) |
 | MISSION-085 | Structure and bridge marks use scaled extent getters; unit and air-unit marks use a scaled one-cell square. Colour follows the owner CPlayer shade selector; null-owner output is Unknown. | High / Unknown | ● active | [EXP-0536](../experiments/EXP-0536-minimap-paint/) |
 | MISSION-086 | The white minimap view outline follows cell origin and spans, halves them separately at half scale and clips original edges per pixel to the global clip; the widget-edge clip is untraced. | High / Medium | ● active | [EXP-0536](../experiments/EXP-0536-minimap-paint/) |
-| MISSION-087 | Minimap paint requires an absolute counter difference of at least 11; background, base and dirty fog precede object marks and view outline. Local rebuild arms are read; all senders remain open. | High / Medium | ● active | [EXP-0536](../experiments/EXP-0536-minimap-paint/) |
+| MISSION-087 | Minimap paint requires an absolute counter difference of at least 11; background, base and dirty fog precede object marks and view outline. Local rebuild arms are read; all senders remain open. | High / Medium | ● active (amended) | [EXP-0536](../experiments/EXP-0536-minimap-paint/) |
 | MISSION-088 | ROM1 EN/RU executables and the consulted MiniMapData.bmp, CrystalR.bmp and human.pal payloads are byte-identical; maps, display format and runtime paint delivery were not compared. | High / Unknown | ● active | [EXP-0536](../experiments/EXP-0536-minimap-paint/) |
 
 ### MISSION-083
@@ -1819,6 +1823,8 @@ trigger inventory: notification senders and aliased dirty writers were not swept
 notifications and all fog-dirty writers. A bounded sender/writer inventory
 or timed original observation would settle them.
 
+**Amended.** By `ANIM-387`: message `0x404` has one sender to the minimap found, `L22919` in `R0532`, every 320 ticks, on the Ctrl+N day/night key and at the map load (Medium that no register form exists). The other Unknowns stand.
+
 ### MISSION-088
 
 The two lawful ROM1 rom.exe files are 1,977,344 bytes and share SHA-256
@@ -1928,7 +1934,7 @@ install's stored settings, not program defaults.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-098 | Of the paths read, three can fail `51.alm` in mode zero without input after a LOAD: the reporter's primary arm (posts only if `Player+0x3e != 0`), its loss-counter arm and the death teardown `R0208`; other `0xb4` posters were not traced. | High / Medium / Unknown | ● active | [EXP-0633](../experiments/EXP-0633-sav-load-reads/) |
+| MISSION-098 | Of the paths read, three can fail `51.alm` in mode zero without input after a LOAD: the reporter's primary arm (posts only if `Player+0x3e != 0`), its loss-counter arm and the death teardown `R0208`; other `0xb4` posters were not traced. | High / Medium / Unknown | ● active (amended) | [EXP-0633](../experiments/EXP-0633-sav-load-reads/) |
 | MISSION-099 | The instant dispatcher `R0262` also runs from Outposts: `R0431`, in nonzero mode only, links an instant in `+0x8c`; each Outpost build runs `+0x8c` if not negative. It is the only linker found; the serializer restores a saved one. | High / Unknown | ● active | [EXP-0633](../experiments/EXP-0633-sav-load-reads/) |
 
 ### MISSION-098
@@ -1990,6 +1996,9 @@ failed the owner's runs.
 tick Player `+0x3c`, `+0x3e`, the primary's `+0x94` and `+0x13c` and `session+0xb3b4`, and at
 the moment of failure the latch and the type of the dying actor (or watching whether the
 primary dies before the message), settles it.
+
+**Amended.** `MISSION-184` commits the teardown window `L23096..L23097`: the third loss path is High. It tests
+neither the latch nor the primary.
 
 ### MISSION-099
 
@@ -2317,10 +2326,10 @@ image has the same SHA-256.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-118 | In 30.alm (EN, RU) subscript 0 is action id 2, send message 4; with 10002 unresolved the Healer trigger sends message 16, runs id 13 on 10001, sends message 4 in place of id 14, then WIN (slot order Medium) | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+| MISSION-118 | In 30.alm (EN, RU) subscript 0 is action id 2, send message 4; with 10002 unresolved the Healer trigger sends message 16, runs id 13 on 10001, sends message 4 in place of id 14, then WIN (slot order Medium) | High / Medium | ● active (amended) | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
 | MISSION-119 | First instant in file order, built always only in 90.alm (message 1) and 130.alm (WIN); in 60 (op 16 unit 70), 81 (op 10), 120 (op 16 unit 150), 131 (group 4 move), 151 (group 1 stand ground) subscript 0 only if its record exists at binding | High / Medium | ● active (partially retracted) | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
 | MISSION-120 | No operand without a base register and no immediate in the census loads cursor slot 25 `dice`: the 28-slot registry `L01211..L22334` has no indexed or immediate reference, and slot 25 has only its store, its teardown and one compare | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
-| MISSION-121 | Neither shipped root holds a `.srv` or `.asl` file, so the line read that fills `frame+0x3b4` has no shipped file at a start without `-aslfile`; the field keeps its constructed value | Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+| MISSION-121 | Neither shipped root holds a `.srv` or `.asl` file, so the line read that fills `frame+0x3b4` has no shipped file at a start without `-aslfile`; the field keeps its constructed value | Medium | ● active (amended) | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
 
 ### MISSION-118
 
@@ -2343,6 +2352,9 @@ equal to file order is Medium (`TRIG-BINDORDER-101`), and the slot order within 
 
 **Unknown.** The text and display of message 4 at that moment. Settle with an original run of mission 30 to the
 healer without a second character, logging the messages and the win.
+
+**Amended.** `TRIG-228` reads the binder's slot loop and the runner: the slots of a trigger run in file order (High).
+That subscript 0 is the first node of the file stays Medium.
 
 ### MISSION-119
 
@@ -2403,6 +2415,7 @@ branches of `R0816` and the behaviour of its read on a missing file were not rea
 
 **Unknown.** Whether any shipped campaign map file is missing. `ALM-LOC-007` counts 28 campaign maps in the archive;
 the campaign's own list of map names was not compared with them here.
+**Amended.** By `MENU-283`: the read runs only when the command line holds `-aslfile`; `default.srv` goes to the object at `L23052`, not to `frame+0x3b4`.
 
 ## World steps, selection, the hall file, ambient calls, seating, payment and the pane (EXP-0729)
 
@@ -2414,7 +2427,7 @@ the campaign's own list of map names was not compared with them here.
 | MISSION-171 | The mission's bird and crow calls are drawn by `R0484` in the map view's frame routine `R0379`, which paint arm 0x402 runs and step arm 0x401 does not call directly, with the shared CRT `rand`; message 0x484 forces one more pass. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
 | MISSION-172 | A seating candidate is clamped, not skipped, and as a byte: below 8 it becomes 8, but a value below 0 wraps to a high byte and becomes the far edge, size - 9. The footprint must then be clear in two bit planes. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
 | MISSION-173 | No shipped campaign map declares more than one participant: all 28 type-0 capacity words are 1, RU and EN alike. Nine missions carry a nonzero `Payment`, so the refusal of `MISSION-103` never meets shipped campaign data. | High | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
-| MISSION-174 | The character pane paints when `campaign+0x3dc` has a bit of 0x627; its hit test has no such gate and asks 1, 3, 0x600 and 0x226 per rectangle. With mission and shop both open (3) two corner buttons answer though not drawn. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
+| MISSION-174 | The character pane paints when `campaign+0x3dc` has a bit of 0x627; its hit test has no such gate and asks 1, 3, 0x600 and 0x226 per rectangle. With mission and shop both open (3) two corner buttons answer though not drawn. | High / Medium | ✔ promoted (amended) | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
 
 ### MISSION-168
 
@@ -2622,3 +2635,191 @@ what the gates would admit.
 school and the map from the town and click the rectangle of C.
 
 **Extends.** `TOWN-351`, `TOWN-352`, `TOWN-354`, `TOWN-355`.
+
+**Amended.** By `MENU-322`: in the value table 0x40 is the credits screen, not a second inn; 0x200 is the statistics page and 0x400 the character list. The gates stand.
+
+## Travel, the hall's keys, the pack, Game Options, loss and decay (EXP-0740)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-180 | At a mission end with a queued request the road ends at the main mission's map object; slot `+0xc` (`R0678`) returns that number. The map opened on arrival is the selected mission's, `+0x118`, which differs after a side mission. | High | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+| MISSION-181 | With the hall of fame open an Escape key-down posts nothing: the main frame's arm forwards it to the root, and neither the hall and its button nor the main menu, map view or right column acts on it (child list Medium). | High / Medium | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+| MISSION-182 | The pack and spellbook keep their open or closed state between missions: no mission start or end was found to change it (Medium). A fresh process has both closed, entering a shop or inn closes the book, a mission LOAD sets both. | High / Medium | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+| MISSION-183 | The mission menu's Game Options button is built enabled in every phase; the arm it reaches asks only for state word 1, which the menu's own close restores. The 19 control rectangles read again equal `MENU-073` (Medium). | High / Medium | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+| MISSION-184 | In mode 0 every teardown of an actor of type `0x21..0x3f` whose Player has `+0x28` = 0, companion or primary, sends the loss message with no latch test; the client's latch `frame+0x3c0` lets one failure panel open per mission. | High | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+| MISSION-185 | The decay walk runs before the world step in the same stepper call, when the sub-tick counter modulo 16 is 12, so a body torn down in a call is first walked 1 to 16 calls later. The teardown itself runs the decay routine once. | High | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+| MISSION-186 | A request below the main mission writes nothing and the party walks to the main object: from that object no arrival follows (Medium), after a side mission the side map opens again. A higher request becomes main and selected first. | High / Medium / Unknown | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+
+### MISSION-180
+
+Windows `evidence/nav/r1-rom1/q1-*.txt`, `evidence/nav/r9-rom1/q1-town-arm.txt`.
+
+- Slot. The campaign record's vtable is `L10123`; its dword `+0xc` is `R0678`: `mov eax,[ecx+4]; ret`. The value is
+  record `+0x04`, the current main mission. The table of the child record, `L07494`, has `L23098` there.
+- Use at the mission end. The message `0x41d` arm `L17970` asks `R1411`. On 1 it calls the slot, turns the number `m`
+  into an index with `R1324` (`MissionObjects`, key `Mission<m>`, less 1; default 1, so index 0), takes the MapPoint at
+  view `+0xc4` by that index, stores its cell in view `+0x100/+0x104` and calls the mover `R1947` (`L19913`).
+- The slot opens nothing. Its other use read is `L23099`, which adds 10 to it for the next main mission.
+- Arrival. The world map paint `R1530` posts `0x467` with the MapPoint index of the end. The arm `L23100` sends index 0
+  to the town (`R1320`, `TOWN-121`); any other index calls `R0099(0)`, which in phase 2 (`L03553`) formats `%d.alm`
+  from campaign `+0x660` (`L03548`). That dword is record `+0x118`, the selected mission.
+- The two numbers are equal after a main mission or a higher request. They differ after a side mission: the road ends at the main mission's object and the side mission's map opens
+  (`MISSION-186`).
+
+**Confidence.** High: the slot, its table, the arm to the mover call and the arrival arm to the file name are read as
+instructions.
+
+**Extends.** `SAV-1329` (its Medium on slot `+0xc`), `SAV-1094`, `SAV-891`, `TOWN-121`, `ANIM-133` (which reads the same
+getter).
+
+### MISSION-181
+
+Windows `evidence/nav/r4-rom1/q3-*.txt`, `evidence/nav/r9-rom1/q3-hall-close.txt`.
+
+- Frame. The key-down routine `R0231` has an Escape arm at `L03621`. State word `campaign+0x3dc` = 1 posts `0x416`; word
+  0 with an empty `+0x3b4` posts `0x41f`; every other word goes to `L03620`, which calls the root's event slot `+0x48` with
+  `0x100` and posts nothing.
+- State. The hall opens in `L12044`, whose one caller is the `0x427` arm `L23101`. It adds the hall (`+0x120`) to the root and
+  sets bit `0x100`, so the word is neither 0 nor 1. The close arm `L23102` clears the bit.
+- Root children. `R1660` puts the map view and the right column in the root; the main menu opener `R0816` calls it and adds
+  the main menu `+0xf8`. The hall is added last.
+- What each does with the key. Hall: key slot `R0813` runs the base handler `R0717`, whose Escape entry is the default
+  arm. The buttons of the hall and the main menu: `R0713` acts on Enter only. Main menu: the base handler again. Map view:
+  `R0819` without word 1 returns through `L23103` with 0. Right column: a stub `R1248`; its pane `R1249` acts on
+  Tab. The pack and the spellbook, if left in the map view, have the stub too.
+- The character message that follows goes by `R0774` to the root as `0x102`; the hall's slot `L03832` returns 0 and the
+  button compares the character with its own letter.
+
+**Confidence.** High for the frame's arm, the hall's open and close arms and each listed handler. Medium for the list of root children,
+which rests on the two routines read and not on a census of every add to the root.
+
+**Extends.** `FAME-031` (its Medium on other root children), `FAME-032`.
+
+### MISSION-182
+
+Windows `evidence/nav/r5-rom1/q5-*.txt`; call census `q5-calls.txt`.
+
+- The two are children of the map view, pack `campaign+0xe8` and book `campaign+0xec`. The view is built once, in the frame
+  constructor `R0315` (one caller, `L13470`); its constructor adds neither, so a new process starts with both closed.
+- Pack. Add `R0382`: the toggle `L01632` (message `0x40e`) and the restore `L19507`. Remove `R0381`: `L01631` and
+  `L19508`.
+- Book. Add `R0383`: the toggle `L01635` (`0x40f`), `L20642` and the restore `L01648`. Remove `R0335`: the toggle
+  `L01634`, `L20637`, `L20638`, `L20639`, the restore `L01649`, the shop entry `L20640`, the inn entry
+  `L20641` and the shop exit `L09755`.
+- Four of these belong to the view's mode word `+0x99c`: the mode setter `R0097` opens a closed book on entering mode 5 and
+  closes it on leaving (`L20642`, `L20639`); `L20637` and `L20638` close it when mode 5 ends. They act on play.
+- In a shop (bit value 2 of the state word) the book is a child of the shop object `campaign+0xf0`: the book routines
+  test the bit (`R0317`, `R0335`), and the shop exit `L09755` removes it there (`TOWN-347`).
+- The toggle messages `0x40e` and `0x40f` are pushed only by the map view's key routine `R0819` and the character pane's
+  release `R0332` (`evidence/data/pushes.tsv`; the two other hits are allocation sizes).
+- Mission start `R1149` and end `R1660` empty the root and the right column, not the map view. The view's child list is
+  emptied only in the frame's `WM_DESTROY`.
+- The restore calls are in `R0099` behind phase 2 and a nonzero argument, the LOAD gate of `MISSION-169`. A New Game and a
+  walk from the town or the world map call it with 0 and skip them.
+- So a New Game after an earlier session in the same process carries its state over as well.
+
+**Confidence.** High for the routines, the direct call census and the push census. Medium that nothing else changes the state: a
+call through a pointer or a message number built in a register would not show.
+
+**Unknown.** The state seen on screen. Run: the EN original, New Game, open the pack and the book, end mission 10, walk to
+mission 20 without entering the shop or the inn, and note both at its start.
+
+**Extends.** `MISSION-169`, `TOWN-347`.
+
+### MISSION-183
+
+Windows `evidence/nav/r6-rom1/q6-*.txt`.
+
+- Menu. It opens only at state word 1 (`L23104`). The builder `R0362` reads phase `campaign+0x6bc`. Button 1 (Save,
+  `0x41a`) is disabled in phases 0 and 1. Button 2 (Load, `0x418`) is built only in phase 2 and disabled there when `R1169`
+  returns 0; otherwise button 7 (Diplomacy, `0x43c`) stands in its place. Button 5 (Quest Objectives) is disabled outside phase 2,
+  button 4 (Sound Options) when `R1170` returns 5. Button 3, which posts `0x41b`, is built with no phase test and no
+  disable.
+- Order. A pressed button first closes the menu (`0x445`); the close tail `L03359..L03360` clears bit 8 of the state word.
+  Then `0x41b` is handled: its arm `L06414` returns unless the word is exactly 1. It tests no phase.
+- So the dialog opens from the menu in phases 0, 1, 2 and 3 alike when the mission alone is on screen. Bit value 2 (shop) or
+  any other bit left in the word refuses it.
+- Difference by phase inside the dialog: only the speed slider, disabled in phases 0 and 1 (`MENU-147`).
+- Frame. The arm's rectangle 560 by 480 snaps to 488 by 424, at (76,28) on a 640 by 480 screen (`MENU-077`). Every control
+  rectangle of `MENU-073` was computed again from the builder `R1217`; all 19 agree. They are relative to the frame. OK is
+  (69,368)-(209,392) and Cancel (278,368)-(418,392): on that screen (145,396)-(285,420) and (354,396)-(494,420).
+
+**Confidence.** High for the menu's branches, the close order and the arm's one test. Medium for the rectangles as drawn: they
+are constructor arguments, and the control constructors were not read for a later change.
+
+**Unknown.** Whether a network session shows this menu with word 1 in phases 0 and 1. Run: a hosted two-player map of the EN
+original, Escape, then Game Options on both sides.
+
+**Extends.** `MENU-147` (its Unknown on phases 0 and 1), `MENU-073`, `MENU-077`, `MENU-ITEM-011`, `MENU-256`.
+
+### MISSION-184
+
+Windows `evidence/nav/r2-rom1/q7-*.txt`; the latch census is `q7-latch.txt` (5 accesses at that offset, one of another object).
+
+- Threshold. The teardown runs from the actor's tick, after the countdown `+0x6c`, at health -10 or less (`L01925`, `L01924`).
+  An actor at -9 to 0 sends nothing yet. An actor with domain `+0x4a` above 1 first gets health -1000.
+- Teardown. The tail `L23096..L23097` of `R0208` tests mode 0, owner `Player+0x28` = 0 and the dying actor's type word in
+  `0x21..0x3f`. It stores `Player+0x3c` = 2 and sends `0xb4` at `L23097`. It does not read `+0x3c` first and does not compare the
+  actor with the primary `Player+0x34`: a second such teardown sends again, and a companion's teardown loses the mission.
+- Who. A companion counts once he belongs to the Player (his type is in the range, `HERO-JOIN-120`). A hired unit's type is
+  outside it.
+- Reporter. `R0132` tests the one primary `Player+0x34` only, and does nothing in mode 0 once `+0x3c` is 2 or more.
+- Client. Each `0xb4` posts `0x433` (`L06592`); its arm `L03537` stores `+0x414` and posts `0x431`. The arm `L12819`
+  returns when `frame+0x3c0` is nonzero. Otherwise it sets it to 1, builds the panel (`L03302`, one caller), shows it and
+  plays its sound.
+- The latch is cleared at `L23105` (town entry `R0098`) and `L23106` (mission entry `R0099`).
+- The panel sets bit value 8 of the state word, and the idle pass `R0560` does not step the world in phase 2
+  (`campaign+0x6bc`) while it is set (`MENU-272`).
+
+**Confidence.** High: every clause is read as instructions, and the latch's accesses are a full operand census of the offset.
+
+**Extends.** `MISSION-098` (its Medium on the teardown site), `HERO-207` (which states the branch), `MISSION-DEFEAT-045`,
+`HERO-JOIN-120`, `VIDEO-MUSIC-061`.
+
+### MISSION-185
+
+Windows `evidence/nav/r2-rom1/q9-*.txt`, `evidence/nav/r9-rom1/q9-*.txt`.
+
+- Order in the stepper `R0147`. It reads the old counter `server+0x04`; at remainder 12 it calls `R0860` (`L04423`). Then it
+  calls the sub-tick `R0193` (`L01863`), which increments the counter and runs the world step `R0427`.
+- The walk `R0860` runs slot `+0x14` of each live actor and then the decay `R0867` for each member of the dead list.
+- The teardown happens inside the world step, in the actor's own tick (`L01924`). In the same pass the step sees
+  `+0x54` = 0x10, unlinks the actor from the world list (`L01926`) and appends it to the dead list (`L01927`).
+- So a body torn down in the call with remainder 12 missed that walk and waits 16 calls; with remainder 11 it is walked in the
+  next call.
+- Before that, the teardown's tail calls `R0867` itself (`L04404`). The routine takes 1 health only when the full counter
+  `server+0` is even; the stage tests run each time.
+- The decay `R0867` has two callers, `L04404` and `L04405`. The walk has two, `L04423` and `L12768`.
+- The second is the loop of `R0075`. A turn of it runs the walk once (`L12768`) and then 16 sub-ticks
+  (`L23107..L23108`), so the same 1 to 16 counts there in sub-ticks.
+
+**Confidence.** High: both orders and the list moves are read as instructions, and the callers are a direct call census.
+
+**Extends.** `AI-1361` (dead-list membership after the pass), `AI-719`, `HERO-207`, `HERO-DECAY-069`.
+
+### MISSION-186
+
+Windows `evidence/nav/r1-rom1/q1-*.txt`; data `evidence/data/heroes-*.tsv`.
+
+- Fork. `R1411`: request -1 completes the mission; any other value calls `R0755` and ignores its result.
+- Equal to the main mission: selected becomes main. Below: `R0755` returns 0 and writes neither `+0x04` nor `+0x118`. Above: it
+  calls the loader `R1297` and stores the number in both, whatever the loader answers.
+- Position. The party starts at its present cell and goes to the main mission's object (`MISSION-180`).
+  - After the main mission it stands there already (`SAV-1331`; at an arrival the paint stores it, `L13718`). The mover
+    `R1947` builds a route between equal ends only for the city; for another object it stores no target index. No arrival
+    message follows and the party stays, which would explain the owner run of `SAV-1094` (Medium).
+  - After a side mission `+0x118` still names it. The party walks to the main object and the side mission's map opens.
+  - An equal request behaves the same way, except that after a side mission the main mission's map opens.
+- Higher values. The loader refuses a number above `ScenarioMissionCount` * 10, 150 in both roots. A number with no
+  `MissionObjects` key resolves to index 0: the party goes to the city and the arrival opens the town. All 24 campaign sections
+  have a key; four keys (81, 101, 141, 151) have no section of their own name.
+- The side arm: with request -1 a selected number that is no multiple of 10 leaves the child table (`L23109`) and
+  `R0755(-1)` selects the main mission.
+
+**Confidence.** High for the stores, the refusal and the city default. Medium for no arrival at equal ends: the
+target index is then an uninitialised local, and a leftover that is a valid index would give a route.
+
+**Unknown.** That leftover value, and what the record holds after a refused or missing section. Run: the EN original, a mission 10
+save with `AutoGetMission` 0, 25 and 35 in turn; finish the mission and read the party's cell, `+0x118` and the map opened.
+
+**Extends.** `SAV-1329`, `SAV-1094`, `SAV-1331`, `SAV-891`, `TOWN-119`, `REG-SCN-059`, `REG-SCN-065`.

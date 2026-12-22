@@ -1588,7 +1588,7 @@ Every modal coordinate in the paint is offset by the cursor `[L01257]`, `[L01258
 
 **Unknown.** Which routine sets bit `0x80` and whether the modal is reachable on the shipped game; the displayed colours of the two ramps after the pixel-format mapping.
 
-**Amended.** The grade was High for the gate, the call operands, the literal bytes, the ramp choice and the two offsets; it is Medium because the literal windows at `L14026` and `L14027` were first read after the preregistered window budget was spent (`EXP-0518`, Budget). The gate and call operands are in the tail window of `R1539`, read before the budget was spent.
+**Amended.** The grade was High for the gate, the call operands, the literal bytes, the ramp choice and the two offsets; it is Medium because the literal windows at `L14026` and `L14027` were first read after the preregistered window budget was spent (`EXP-0518`, Budget). The gate and call operands are in the tail window of `R1539`, read before the budget was spent. `SHOP-224` answers the Unknown on bit `0x80`: no direct store sets it, so the prompt is not shown (Medium).
 
 ## Shop and campaign readout presentation
 
@@ -2352,6 +2352,35 @@ the client sends in command `0x22`.
 `TOWN-182`, `TOWN-346`, `TOWN-593`, `AI-PANEL-158` (whose "global function pointer at `L01178`" the IAT row identifies as
 an import).
 
+## First-game shop: the money element (EXP-0741)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-236 | ROM1: pump message `0x76` empties a unit's pack list, appends its items and then, only for a unit with flag `0x20` (the local hero), appends one element of code `0xffff` holding the purse: the money element is last in the list. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
+
+### SHOP-236
+
+Windows `q1-*.txt` in `evidence/nav/r1-rom1/` and `r4-rom1/`.
+
+- Rebuild. The arm deletes the elements of the list at `unit+0xc8` (`L23230`..`L23231`) and then walks the message's
+  items, appending each item that passes `R0987` (`L09165`..`L23232`).
+- Money element. After the loop the arm tests `unit+0x18c & 0x20` (`L23233`..`L23234`) and otherwise skips to the end.
+  It constructs one more element (`L19869`) and stores code `0xffff` at `+6` (`L04825`), the purse
+  `[[doc+0x9b4]+0xc]` at `+0x10` (`L23235`..`L23236`), 0 at `+8` and `+9`, and stamp 2 at `+0x18` (`L19879`). It
+  puts the element at the index equal to the count read just before (`L23237`, `L19753`), which is behind every item.
+- Creators. The element constructor `R0894` has five callers, all in the pump `R0509`. Only this one stores the
+  constant `0xffff`; the other four store a code taken from the message: the item loop of this arm (`L19868`) and the creators
+  `L19874`, `L19875` and `L19876` (stores `L04250`, `L04279`, `L23238`).
+- A dropped item stays in front of it. The insert `R1783` puts an element before index i when 0 <= i < count
+  (`L23239`..`L23240`). For any other index it looks at the last element and, when its code is `0xffff`, inserts
+  before it (`L23241`..`L23242`). No index therefore places a dropped item behind a money element that is last.
+
+**Confidence.** High for the order after the message and for the insert. Medium that the money cell is the last one the
+player sees: the painter's order was not read again, and a money element that the player drops at an index inside the
+list takes that index until the next message `0x76`.
+
+**Extends.** `SHOP-MONEY-048`, `ITEM-271`, `SHOP-215`.
+
 ## Shop drag gestures, trading unit, picker list and stamp sites (EXP-0731)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2664,3 +2693,197 @@ screen: no run was made.
 
 **Amends.** `SHOP-179`, `SHOP-194`: the grids store 1 (`L22712`, `L22715`) and 0 (`L22728`, `L22729`, `L22734`,
 `L22735`) at `+0x144` through `+0x20ac`.
+
+## Shop view: prompt, quantities, art, table command and merging
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-224 | ROM1: the merchant panel's Yes/No prompt has the stored rectangle (220,20)-(455,115) and shows while panel `+0x240` bit 7 is set. Either button clears the bit, returns the held item and gives 0. No setter was found: not shown (Medium). | High / Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
+| SHOP-225 | ROM1: on a drag from a shop grid the caller, not the pick-up slot `+0xa0`, reads the keyboard latch `[L00670]` and passes 1, or the element count with the latch. The mission pack takes up to 1000 coins without it. | High | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
+| SHOP-226 | ROM1: the tray pick-up `R1264` is slot `+0xa0` of five grid tables plus one direct call. Six game sites call that slot; the shop moves 1 or a whole stack. Only the drop-gold dialog passes a typed amount, for coins (Medium). | High / Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
+| SHOP-227 | ROM1 shop art: plaques, strip and table frames, strip arrows, panel backs, button panel and pressed buttons use slot `+0x38`, which skips word 0x0000; the other draws read use `+0x18`, for `.bmp` a full copy (picture names partly Medium). | High / Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
+| SHOP-228 | ROM1: `R0238` packs source code 4 like any other. The server takes a source-4 item from the Player's trade table: targets 4..8 by the shop transfer, others by `L23243`. Client `+0x140` is 1 after shop entry (Medium). | High / Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
+| SHOP-229 | ROM1: a list insert merges, and a take finds its element, by the same object or by equal word `+6` and dword `+0x18` with flag 0x20 clear on both; a shelf insert uses the home index. The count is drawn only above 1, 10 px in, 15 px up. | High | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
+| SHOP-230 | ROM1: no message-strip widget was found in the shop. The merchant panel's only appended child is the tip popup; the panel's own text is the Yes/No prompt, and names come from the shared hover box (Medium). | Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
+
+### SHOP-224
+
+Files `evidence/nav/r1-rom1/q3-*.txt`, `r6-rom1/q3-*.txt`, `r2-rom1/q1-win-004a*.txt`, `r2-rom1/q1-win-004ab*.txt`.
+
+- Rectangle. The panel constructor `R1524` stores the prompt at `panel+0xf0` = (0xdc, 0x14, 0x1c7, 0x73), which is
+  (220,20)-(455,115) (`L23244`..`L23245`). The press adds the view origin to it (`L14036`..`L14037`); the paint
+  adds the cursor words `[L01257]`, `[L01258]` (`L14034`..`L03354`, `R2197`, `R2198`, `SHOP-126`), so the
+  drawn prompt and the tested buttons need not coincide.
+- Buttons. The rectangles `+0x100` (Yes) and `+0x110` (No) span the prompt width times 0.25 and times 0.75
+  (`L23246`, `L23247`), each minus 9 to plus 9, and y 0x22..0x2e (`L23248`..`L23249`, `L23250`, `L23251`).
+- Press. The left-down slot `R1526` tests bit 0x80 (`L23252`..`L23253`). A hit on the first rectangle
+  (`L12170`) and a hit on the second (`L12171`) run the same three steps: clear bit 0x80 (`L23254`, `L23255`),
+  `R1781`, which returns the held item to its origin, and `R0340`, which clears the held item. Every path of the
+  slot ends at `L12160` and returns 0. The room therefore gets no result, and Yes and No do not differ.
+- Setter. The census of displacement 0x240 has 47 rows, all in the panel, the shop view and their paint. The stores
+  write 0, bits 0x10, 0x20 and 0x40 (`L23256`, `L23257`, `L23258`, `L23259`, `L23260`), cleared bits (among
+  them `L23261`, which clears `1 << shelf`), and `1 << shelf` in `R1523` (`L23262`..`L23263`). Its two callers
+  pass shelf 0 (`L23264`) and the loop index 0..3 (`L23265`, `L14019`). None writes bit 0x80.
+
+**Confidence.** High for the rectangles, the press and the stored values. Medium for "not shown": a store through a
+computed pointer is outside the census, and no run was made.
+
+**Unknown.** What the prompt was meant to ask in play. The run: EN, shop of any town save, sell, buy, drop on the figure
+and change shelves, with a write watch on `panel+0x240`; bit 0x80 must appear once to refute the negative.
+
+**Amends.** `SHOP-126`: its Unknown on the routine that sets bit 0x80. **Extends.** `TOWN-478`, `TOWN-479`.
+
+### SHOP-225
+
+Windows `evidence/nav/r1-rom1/q5-win-L16054.txt`, `evidence/nav/r1-rom1/q8-*.txt`,
+`evidence/nav/r2-rom1/q5-win-L22586.txt`.
+
+- Shop grids. The first drag move `L16054` needs a list index in `session+0x3d0` and an empty `session+0x3cc`
+  (`L23266`..`L23267`). It loads `[L00670]` at `L23268`; zero gives quantity 1 (`L23269`), nonzero gives the
+  element's `+0x10` (`L23270`..`L23271`). It then calls slot `+0xa0` with (index, quantity) (`L23272`..`L22821`).
+- Pick-up slots. `L09903` stops the item sound and passes both arguments on to `R1264` (`L23273`). Neither body
+  has a reference to `L00670`.
+- Mission pack `L22586`. For a coin element it asks for 0x3e8 without the latch (`L23274`..`L23275`), and the take
+  `R1271` gives at most the element's count (`L23276`..`L23277`). It asks for all its coins with the latch, and
+  for 0 with an empty purse (`L23278`, `L23279`). Another element takes 1 or its count (`L23280`..`L23281`).
+
+**Confidence.** High. The three latch reads and both quantity arms are named instructions, and the two slot bodies are
+read whole. The latch is the global the question names; the key that sets it was not read here.
+
+**Extends.** `SHOP-204`, `SHOP-114`.
+
+### SHOP-226
+
+Censuses `evidence/nav/r1-rom1/q8-callers-R1264.txt` and `q8-disp-a0.txt`; windows `evidence/nav/r2-rom1/q8-*.txt`.
+
+- `R1264` has one direct call, `L23273` in the tray slot body `L09903`, and five table entries: `L23282`,
+  `L23283`, `L23284`, `L23285`, `L23286`.
+- The image has 13 instructions that call a slot `+0xa0`. Seven lie in `L23287`..`L23288`, outside the game's
+  screens. The other six are these:
+
+| site | event | quantity |
+|---|---|---|
+| `L22821` | shop grid, first drag move | 1, or the count with the latch (`SHOP-225`) |
+| `L23289` | shop grid, double click | 1 |
+| `L23290` | the shop empties its table | the whole count |
+| `L23291` | mission pack, press | 1, the count, or a request for 1000 coins |
+| `L23292` | mission pack, double click | 1 |
+| `L23293` | drop-gold dialog, message 0x445 | the number typed in the dialog |
+
+- The dialog is opened only for a coin element (`L22584`, `L23294`). It reads its text into a number
+  (`L23295`..`L23296`) and takes that many from the pack at `session+0xe8`.
+
+**Confidence.** High for the sites and their arguments. Medium for the statement that no other amount can be moved: the
+receiver class of the seven far sites and calls through a loaded pointer were not traced.
+
+**Unknown.** Whether the dialog itself limits the typed number. The take `R1271`, slot `+0x84` of the pack's table
+(`L23297`), gives at most the coin element's count.
+
+**Extends.** `SHOP-225`, `SHOP-TRAY-025`.
+
+### SHOP-227
+
+Windows `evidence/nav/r2-rom1/q7-*.txt`, `r2-rom1/q1-win-004ab*.txt`, `r3-rom1/q7-*.txt`, `r4-rom1/q7-*.txt`.
+
+- Bitmap class `L11667`: `+0x18` = `R1965`, which calls the copy `R0797`; `+0x38` = `R1426`, which calls
+  `R0798`, whose loop skips a source word of 0. The key is the 16-bit value 0x0000 in every case (`TOWN-150`).
+
+| slot | picture and call |
+|---|---|
+| `+0x38`, key 0x0000 | price plaques `costs`/`costm` `L23298`; `InvFrame.bmp` `L09978`; `InvArrow1..4.bmp` `L23299`, `L23300`, `L23301`, `L23302`; `ShopTable.bmp` `L23303`; `HumanBackL.bmp` `L23304`; `TextBackL.bmp` `L23305`; `ShopMenu.bmp` `L23306`; pressed `ShopButton1..4.bmp` `L09931` |
+| `+0x18` | `backinv.bmp` `L23307`, `L23308`; `money.16a` `L23309`; `backinvg.bmp` `L23310`, `L23311`; `backinvs.bmp` `L23312`; item picture `L04838`; `ShopInv.bmp` `L23313`; `ShopArrow1..4.bmp` `L23314`, `L23315`, `L23316`, `L23317`; `ShopFrame.256` `L09737`; `ShopMain.bmp` `L09738`; shelf and figure frames `L23318`, `L23319`, `L23320`, `L09834`, `L09831` |
+
+- The names of the global pictures come from their load calls (`L22634`..`L22636`, `L09975`..`L09762`,
+  `L09837`..`L09835`); those of the widgets from `SHOP-SCREEN-032`.
+- `myitem.256` (`view+0xd4`), `shopitem.256` (`+0xd8`) and `backinvb.bmp` (`+0xcc`) are loaded by `R1730`. In
+  `L09774`..`L23321` the census finds only their load, null tests and deletion; no draw was found.
+
+**Confidence.** High for each call, its slot and the bitmap class. Medium for the three undrawn pictures, and for the
+plaque and widget receivers, which rest on the cited claims.
+
+**Unknown.** The transparency rule inside `.256` and `.16a` pictures: their slot `+0x18` is another routine, not read
+here.
+
+**Extends.** `SHOP-SCREEN-032`, `TOWN-150`, `TOWN-260`.
+
+### SHOP-228
+
+Windows `evidence/nav/r1-rom1/q11-*.txt`, `evidence/nav/r2-rom1/q11-*.txt`, `evidence/nav/r3-rom1/q11-*.txt`,
+`evidence/nav/r5-rom1/q11-*.txt`, and `r6-rom1` to `r8-rom1`, `q11-*.txt`.
+
+- Client. `R0238` writes source code, source index, target code, target position and quantity into command `0x22`
+  with no branch on the source code.
+- Server arm. Source 4..8 with target 4..8 resolves the shop through `R1707` and calls `L23322`
+  (`L23323`..`L23324`). Source 4 with another target resolves the shop (`L23325`) and calls `L23243` with actor,
+  index and quantity (`L23326`). `L23243` leads to `L23327`, which finds the Player's table record through
+  `L17246` and takes the item with `L23328`; with no record it returns 0.
+- The transfer `L23322` finds the same record (`L23329`, `L17246`) and runs `R1719`. That routine subtracts 4
+  from the source code: 0 takes from the table with `L23328`, 1..4 take from a shelf. So source 4 alone is the table.
+- Refusal. No shop (`L23330`..`L22753`) or a take that returns 0 (`L18859`..`L23331`) ends the command with no
+  further step. Sources 5..8 with a target outside 4..8 take nothing and end there too (`L23332`..`L23331`).
+- Target 1 puts the item on through slot `+0x38` (`L23333`..`L08209`); a displaced item goes to the pack at the
+  source index (`L23334`..`L04616`).
+- `+0x140`. It is the number of selected map objects: `R0082` zeroes it (`L01331`) and adds 1 for each object with
+  nonzero `+0x7c` (`L11192`..`L01335`). Shop entry sends message `0x405` (`L23335`), which
+  `R0333` routes to `R0318` (`L23336`). That routine deselects every object. Entry then selects the shown hero
+  (`L23337`, slot `+0x14`; the form of `CUnit` and `CAirUnit` is `L13346`, at `L23338` and `L23339`) and counts
+  again (`L23340`). The result is 1. The equip arm `R0240` tests exactly that value (`L04842`).
+
+**Confidence.** High for the packer, the server arm and the count. Medium for the value 1: `R0318` skips the
+deselection when `+0x99c` is not 0, and no visit was observed. It was read for the shop entry only, not for a picker step.
+
+**Unknown.** The run: EN town shop with two heroes; read client `+0x140` after entry, after one picker step and before a
+drop from the table onto the figure panel.
+
+**Extends.** `SHOP-101`, `SHOP-TRAY-025`, `AI-CURSOR-202`.
+
+### SHOP-229
+
+Windows `evidence/nav/r1-rom1/q12-*.txt`, `evidence/nav/r2-rom1/q12-*.txt`, `evidence/nav/r2-rom1/q7-win-R0994.txt`.
+
+- Key; effects and price are not compared. The insert `R1783` (`L23341`..`L09907`), the take `R1271` (`L23342`..`L09909`) and the shelf take
+  `R1742` (`L23343`..`L09905`) hold the same test: equal pointer, or equal item code `+6`, equal stamp `+0x18`
+  and flag bit 0x20 clear on both. A merge adds `+0x10` and deletes the incoming object (`L23344`..`L09912`).
+- Shelf insert `L09900` does not search. It stamps the object with its shelf index + 5 (`L23345`..`L09901`). When
+  the stored home index `+0x1c` lies inside the list, it adds the count to that element (`L23346`..`L23347`), or
+  copies the object into an emptied one (`L23348`..`L23349`).
+- Shelf display. `L09880` stamps each element with the shelf (`L09882`, `L09902`) and its arrival number
+  (`L17101`), sorts (`L17102`) and copies the list; it merges nothing. Equal goods that arrive as two elements stay
+  two cells.
+- Count. `L09926` skips a count of 1 or less. Otherwise the text of format `L02664` is grouped by `R0807` and
+  drawn by `R0571` with font `[L02677]`, ramp `L03616`, x = cell left + 10 and y = cell bottom - 15
+  (`L23350`..`L09764`).
+
+**Confidence.** High. Each test, store and draw operand is a named instruction, and the four list routines are the slots
+the shop grids use.
+
+**Extends.** `SHOP-114`, `SHOP-106`.
+
+### SHOP-230
+
+Census `evidence/nav/r1-rom1/q1-callers-addchild.txt`; windows `evidence/nav/r2-rom1/q1-*.txt`, `r6-rom1/q1-*.txt`.
+
+- The child-list append `R0385` has nine direct calls in the shop's range `L09774`..`L23351`:
+
+| call | parent | child |
+|---|---|---|
+| `L23352`..`L23353` (five) | shop view | shelf grid, pack strip, table, merchant panel, button panel |
+| `L09789` | the object at `session+0xd4` | the borrowed figure panel, returned on leaving |
+| `L09822` | merchant panel | the tip popup, `view+0x88` |
+| `L09785` | shop view | the borrowed figure panel, `view+0x7c` |
+| `L23354` | shop view | the table again |
+
+- The merchant panel's constructor `R1524` and paint `R1539` contain no append. The paint's text draws all lie
+  behind the prompt bit (`L14020`), which has no found setter (`SHOP-224`).
+- So the question's order "strip above or below the popup" has no strip to compare. Two texts can appear over the
+  figure: the popup, a child, and the hover help, which the hover controller draws and which is no child of the panel
+  (`SHOP-125`, `TEXT-HOVER-048`).
+
+**Confidence.** Medium. The census is every direct call of the append in the image; a child added by a virtual or computed
+call, or by code outside the range that holds a panel pointer, is not excluded. Only the merchant panel's paint was
+searched for text draws; the paints of the view, the grids and the button panel were not.
+
+**Unknown.** Which of the popup and the hover box is on top. The run: EN, first shop visit with tips on; rest the pointer
+on a shelf rectangle under the popup for one second and look at the overlap.
+
+**Extends.** `SHOP-TIP-045`, `SHOP-125`, `TAVERN-060`.

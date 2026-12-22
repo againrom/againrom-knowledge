@@ -102,6 +102,9 @@ routine's own) and no register-mediated candidate; neither scan can catch a valu
 arithmetic or loaded from a table, so this is the sole producer found, not a proof there is
 only one. — `ITEM-137`
 
+Frames by value: 0 for 0..9, 1 for 10..99, 2 for 100..999, 3 for 1000..9999, 4 for 10,000..99,999 and 5 from 100,000.
+Each power of ten starts its own frame. The sender has no test for 0; the value 0 is treated below. — `SESSION-211`
+
 Because `_ftol` truncates toward zero rather than flooring, and `log10(x)` for `x` on
 `[1, ∞)` is non-negative, truncation and flooring agree over that whole range — but "the
 input is non-negative" does not by itself exclude zero, and `Sack+0x1c = 0` is a real point in
@@ -237,3 +240,7 @@ a hero adds none (`UNIT-362`).
 First-game timing: command drops run in the command drain before the actor pass, a death drop runs inside another actor's
 slot call, and the random scatter runs at phase 12 of a multiplayer map. So a sack can reach a cell between two slot calls of
 an actor standing there. — TOWN-681
+
+The client's gold release sends the selected primary's cell, or that of a hero under the pointer within 2 cells; the Drop
+Gold dialog sends the cell of the player's own drawable. Neither sends a clicked ground cell. — MENU-321, ITEM-311,
+ITEM-315

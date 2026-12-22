@@ -4,6 +4,11 @@
 
 ## Wire fields
 
+The record holds no separate order of the party. LOAD rebuilds the flat index `+20` from the Groups in file order and
+from the members in each; mission entry places actors in that index's order. The hero, known by the key `+34`, gets the
+drop point itself, or the others' radius if that fails, but is not moved forward (Medium for the absence of another
+list). — SAV-1777
+
 Player begins with a CString name from `+18`. In the table, `s` is the first
 byte after that encoded string. The fixed scalar prefix is 51 bytes.
 Offsets in the source column are runtime Player offsets.
@@ -69,11 +74,13 @@ this pure archive copy-in, with no selection step inside the traced LOAD
 bodies. The one documented mechanism that does select an active Player by name
 match (an existing-Player search retaining the first accepted name) scopes
 itself to the return-to-game/client-description route, not this LOAD route.
-No claim traces a call from the mission-command dispatcher — the routine
-issuing the first post-LOAD command — to either that mechanism or an
-equivalent specific to this route; whether "the" restored player is the first
-or only list entry by convention, rather than through any search, is untested.
-— SAV-1105
+On a local LOAD that search does run: the join sends the constant name `Self`,
+the server replaces it with the own name of the first Player of the list, and
+the first match is taken. The active client is therefore the first Player
+record of the archive, and the typed name plays no part (composition Medium).
+A first Player named `Self` or `Computer` is refused. In 28 files marked
+original-authored, the first record has `+28` = 0 and every later
+record 1. — SAV-1105, SAV-1796
 
 Registration chooses a slot and sets `+2c = 1 << (slot mod 16)` only when
 `+28==0`, otherwise zero. The ALM-to-session path separately assigns the colour
@@ -145,9 +152,18 @@ SAV-663
 Client CPlayer and serialized simulation Player are separate objects.
 The selected return path sends the incoming-name match first, then the others;
 the client sets its active pointer when the current array size equals 1.
-Incoming-name provenance on every LOAD route, initial client array state,
-packet delivery and normalization of discordant relations remain Unknown.
+On a local LOAD the incoming name resolves to the first Player record (SAV-1796).
+Initial client array state, packet delivery, joins to a multiplayer server and
+normalization of discordant relations remain Unknown.
 — AI-FORMOWNER-314, AI-FORMCMD-315, AI-FORMTRIGGER-316, AI-FORMACTIVE-317
+
+Player byte `+3d` is stored and read back. Session entry places the party, and
+adds `Quest Documents`, only on a start with argument 0 and only when the byte is 0.
+A LOAD passes argument 1, so entry skips the placement without reading the byte. The
+byte is 1 in the first Player record of 26 mission files marked original-authored
+and 0 in both town files. No traced
+direct call of the archive arm or of session entry moves an item between party
+members (Medium). — SAV-1795
 
 Command `0x46`, parameter 3 produces `+58`: signed inputs 0/1/2 map to
 100/50/0; 3..100 are copied; negative or above 100 preserves the old value.

@@ -774,7 +774,7 @@ dword +0 in owner +0xa50. The value 4 is the transport kind the protocol choice 
 first call finds the owner's connection entry, and the other two call routines whose bodies are unread (their effect
 on the connection is Medium); +0xa50 is the mark the player walk
 compares with Session dword +0 before it writes the hero's file and removes the player (that the mark leads to that
-removal is Medium). No health, mana or money store is in these bodies; with another transport kind the branch does
+removal is Medium). The use arm does not heal: the branch reads no health (R2-ENGINE-5252, High / Medium). No health, mana or money store is in these bodies; with another transport kind the branch does
 nothing. — R2-ENGINE-2632. In the EN client the Shop and Inn messages 0x83
 and 0x84 reach selectors L2.00602 and L2.00425 through application messages 0x42a and 0x42b (High for
 the tables and arms; the shop and inn identity of the selectors is Medium and the page a multiplayer game
@@ -791,7 +791,13 @@ names the object of the first accepted rectangle meeting the cursor box
 (x-1,y-1,x+1,y+1), coordinate span 2 per axis. The former 3x3 size label in
 R2-ENGINE-605 is retracted; the read wrapper calls IntersectRect. List
 store/index arithmetic is read, while allocation and complete indirect-route
-coverage remain Medium (R2-ENGINE-849, R2-ENGINE-850); a structure whose kind record has +0x8c 0 and +0x64
+coverage remain Medium (R2-ENGINE-849, R2-ENGINE-850). The test runs at the end
+of each map render, with or without input, and not on pointer motion
+(R2-ENGINE-5372). A structure wholly out of sight on explored ground stays
+drawn but is not in the list, so it has no name, unless its owner's relation
+bit 8 is set. A structure wider than one cell is judged by its last known
+column. An unseen unit is neither drawn nor listed, unless its owner's
+relation bit 8 is set and its +0x1b8 bit 0x80 is clear (R2-ENGINE-5376, amending R2-ENGINE-854). A structure whose kind record has +0x8c 0 and +0x64
 set is skipped, and +0x8c set gives hover flag 0x800. The literal rectangle of a
 Pointer kind and its +0x8c remain Unknown. The read map constructor uses
 CStructure for ordinary structure kinds; linking Pointer through kind numbers
@@ -1741,3 +1747,5 @@ In RU the kill tail queues event 4 for a victim with `+0x148 = 0`, which fails a
 
 A type-6 record's definition id at 0x14 is looked up in Units from count - 1 down to 1; rows whose row test is 0 are
 skipped and the first match is returned, so of two rows with one serverID the last would win (R2-ENGINE-5107, High; amends R2-ENGINE-1512).
+
+The character writer's 15000 ms gate compares with a last-write time that is 0 before the first write, and the award that calls it runs in the process that ticks the server object (R2-ENGINE-5220, High / Medium; amends R2-ENGINE-2170). The gate runs only when Session +0x74 is not 0, so not in the campaign. The campaign map build, not LOAD, gives each group its first order (R2-ENGINE-5221, High / Medium).

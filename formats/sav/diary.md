@@ -116,7 +116,9 @@ read 7 without the table, and a Human or hero reads no table nibble.
 The client array is not serialized: SAV carries the two Diary arrays and the
 original rebuilds the array from opcode186. The four mission-151 owner saves
 hold all-zero Diaries, so the level the owner reported on enemy Humans did not
-come from a Diary count. — SAV-1172, SAV-1173
+come from a Diary count. The first send after a LOAD is made at mission entry,
+without a comparison of counts; that it is the first, and its arrival, are Medium. — SAV-1172, SAV-1173,
+UNIT-416
 
 Normal-return setup with nonnull Player `+34` calls the builder with that
 Player, independently of the setup argument's optional initialization arm.

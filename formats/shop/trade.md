@@ -136,6 +136,10 @@ also a screen coordinate** (`SHOP-VIEW-044`). Activation clears the whole screen
 
 `ShopTable.bmp` is 472 px wide and the table's blit asks for 480 (`SHOP-SCREEN-032`).
 
+These bitmaps skip the source word 0x0000: `costs`/`costm`, `InvFrame`, `InvArrow1..4`, `ShopTable`, `HumanBackL`, `TextBackL`,
+`ShopMenu` and the pressed `ShopButton1..4`. The other shop bitmaps whose draw was read, among them `backinv`, `backinvg`, `backinvs`, `ShopInv`,
+`ShopArrow1..4` and `ShopMain`, are copied whole. No draw of `myitem.256`, `shopitem.256` or `backinvb.bmp` was found. (`SHOP-227`)
+
 The shelf grid carries two 72x32 arrow rects, `(46,0,118,32)` and `(46,271,118,303)`, each
 scrolling by one row of two cells (`SHOP-SCREEN-033`). The four shelves are chosen by clicking the
 room picture. The backpack strip has its own two 32 px edge rects with two arrows: the left is drawn
@@ -180,6 +184,13 @@ i   hit rect           main.txt   EN                         RU
 
 The identify modal draws slots 79 and 80 and the executable literals `Yes` and `No`, so the RU
 install shows the English `Yes` and `No` there (`SHOP-126`).
+
+The modal's stored rectangle is (220,20)-(455,115); the press adds the view origin, the paint adds the cursor (`SHOP-126`). Its two buttons are 18 wide, centred at 1/4 and 3/4 of the width, at y 34..46 from its top. A press
+on either button does the same: it closes the modal and sends the held item back to its origin; the room gets no result. No
+store that opens the modal was found, so it is not shown (Medium). (`SHOP-224`)
+
+No message-strip widget was found in the shop. The merchant panel has one child, the tip popup; item and shelf names come from
+the shared hover box. (`SHOP-230`, Medium)
 
 The merchant himself is drawn at `(277,112)`, 76x176, from
 `movies\shopanim\Pose2-3\1.bmp` — two immediate offsets
@@ -294,7 +305,10 @@ replaces `shop1.txt` at most once per visit, behind the latch `view+0x8c` (`SHOP
 
 The money cell — an element whose `+0x6` is `0xffff` — draws `backinv.bmp` and then
 `graphics\interface\money\money.16a`, a single 80x80 `.16a` frame that
-composites over it (`SHOP-MONEY-048`).
+composites over it (`SHOP-MONEY-048`). It is the last element of the local
+hero's pack list: pump message `0x76` appends the items first and the money
+element after them, and an item dropped past the end goes in front of it. Other
+units get no money element (`SHOP-236`).
 
 ### Shop sounds
 
@@ -552,3 +566,16 @@ plays is not requested again. Without a sound device, a loaded file or a free bu
 
 The mission page does not open in a campaign mission. In a hosted or joined session it binds the same kind of per-visit copy as
 the town page, from the placed shop, or from the static shop when the map counts as single player. (`SHOP-203`)
+
+## Quantities, merging and the table command
+
+A drag from a shop grid takes one unit, or the whole element while the keyboard latch is set; a double click takes one. The mission
+pack does the same, but takes up to 1000 coins without the latch. Only the drop-gold dialog accepts a typed amount.
+(`SHOP-225`, `SHOP-226`)
+
+An insert merges two elements, and a take finds its element, when item code `+6` and stamp `+0x18` are equal and neither has flag bit 0x20. Effects and price
+are not compared. A shelf insert goes back to its stored home index instead. The shelf display merges nothing. The count is
+drawn only above 1, at cell left + 10 and cell bottom - 15. (`SHOP-229`)
+
+A move out of the trade table is command `0x22` with source 4. The server takes the item from the Player's table; no shop or no item
+ends the command. The figure panel needs a selection count of 1, which shop entry gives (Medium). (`SHOP-228`)

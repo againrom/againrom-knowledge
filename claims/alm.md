@@ -3463,6 +3463,8 @@ Population: every root `.alm` and every `scenario.res` member that starts `M7R\0
 
 **Confidence.** High for the census of the population walked; other archives and maps in saves were not read. The consequences carry the grades of the claims they cite.
 
+**Amended.** By `UNIT-392`: both elements of record 2 carry the equip word 1, so the axe goes to the hand and the potion 0x0e08 is consumed at load instead of being received (Medium). The gold census stands.
+
 ## The address R1337 in the editor and in the game image
 
 | ID | Public functional claim | Confidence | Status | Evidence |

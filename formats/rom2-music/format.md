@@ -83,7 +83,7 @@ contexts are unread.
 The EN pointer-array helpers preserve the admitted head before appending
 area pointers. The EN initialization stores counter zero; the tick
 increments before its mask test, so without another writer the first
-periodic check is tick 16. The counter store's containing body is unread.
+periodic check is tick 16. The counter is cleared only by the view constructor (R2-ENGINE-5250).
 In mode 2 the position-object selector tests actor word +0x1dc == 0x15;
 in any other mode it compares actor +0x14 with view+0x9cc and requires
 flag 1 at +0x1b8. The source-container callee `L2.05014` has an unread
@@ -234,8 +234,8 @@ flag; selected mode-3 writers initialize connection setup. If intervening
 work preserves mode 2 and succeeds, a mission LOAD rebuilds B00..B16
 and picks from the restored position, while a town LOAD requests its
 town key with the same-key resume rule. Both composed playback results
-are Medium: intervening initialization, actor restoration and town
-transit were not fully traced. Cold LOAD audio and cursor remain Unknown,
+are Medium. A LOAD inside the same town plays on with no position store; from a menu or another town the
+track starts at 0 (R2-ENGINE-5255, High / Medium). Cold LOAD audio and cursor remain Unknown,
 including in the two observed LOADs below, which read the player's timer
 accumulation only. — R2-ENGINE-837
 
@@ -477,26 +477,29 @@ sites per root (byte scan of `E8`/`E9` and dwords). — R2-ENGINE-4047
 
 The 0x451 stop needs the EN readiness helper to see a zero dword 8 bytes
 before the pointer at application+0x3d4. Each client has seven decoded
-`push 0x451` sites and one undecoded hit; the RU helper is unread and the
-events are Medium. — R2-ENGINE-919,
-R2-ENGINE-836
+`push 0x451` sites and one undecoded hit; the RU helper is unread. The
+EN hit is a call displacement. The sites are Cancel in four connection windows, message 0x45c in mode 3,
+and a close other than Cancel of two character pages (event names Medium); none is a pause (R2-ENGINE-5253, High /
+Medium). — R2-ENGINE-919, R2-ENGINE-836
 
 Cross-reference (R2-ENGINE-2142): `L2.01986`, read as an empty-string test, also chooses between the `mapname=no map` text and the map-name text of the mode-3 announcement.
 
 In the EN `values` scan the only direct-displacement store of 0 to the tick
-counter is in the view constructor, which one call site runs; the tick stores it. A per-mission reset is Medium. — R2-ENGINE-920,
-R2-ENGINE-834
+counter is in the view constructor, which one call site runs; the tick stores it.
+No direct store resets it at a mission or a LOAD, and the view is built once per process (R2-ENGINE-5250,
+High / Medium). — R2-ENGINE-920, R2-ENGINE-834
 
 ## Unknowns
 
-Audible output, the complete 0x451 sender events, complete indirect
+Audible output, complete indirect
 screen inventory, panel layout and RU tune-name build remain Unknown. So do
 the fault result for an unknown town ID, which archive wins a shared name,
 the RU readiness helper, what sets bit 0 of application +0x404 (which gates
 the mission-end stop) and whether a screen change fades the display.
 Both client byte scans find six/eight/ten rel32 set-list/start/stop
 candidates. This is a byte census with Medium completeness; computed
-pointers and other jump routes were not closed.
+pointers and other jump routes were not closed there. A later scan finds no route through near operands,
+relative dwords or EN `Scenario.dll` calls (completeness Medium) (R2-ENGINE-5251, High / Medium).
 — R2-ENGINE-338, R2-ENGINE-340, R2-ENGINE-836, R2-ENGINE-838
 
 ## Divergence answers: hire placement, thresholds, raised unit (additions)

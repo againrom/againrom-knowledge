@@ -196,9 +196,10 @@ figure after LOAD is that fill, not these words (Medium). — UNIT-163, UNIT-164
 
 ### Cast fields in original saves
 
-What a save holds for state 13 is Unknown: the 31 labelled original files have no actor in state 13 or 14. State 14 is known from
+What the original saves for state 13 is Unknown: the 31 labelled original files have no actor in state 13 or 14, and the one
+described file with state 13 (sub-phase 7, countdown 9, `+0x64` set) has no proven writer. State 14 is known from
 one Teleport cast: sub-phase 5, countdown 6 to 2, `+0x64` set, then action 0 with sub-phase 7 (Medium for the files' origin). By
-the program a cast without an item keeps `+0x64` after recovery. — SAV-1755, UNIT-373
+the program a cast without an item keeps `+0x64` after recovery. — SAV-1755, SAV-1263, UNIT-373
 
 ## Skills and experience
 
@@ -213,6 +214,14 @@ them and the aggregate, but LOAD copies all three independently. The word at
 `+a6` is not level slot zero. `aggregate=sum(XP)` is not enforced by LOAD. The original programme fixes six slots; extending
 the XP tail shifts the following references and requires an external versioned
 extension. — SAV-HEROXP-063, SAV-HEROSKILL-064
+
+LOAD keeps a slot whose XP lies above its level's threshold. The next award to that slot adds its gain, at most one step of
+the threshold or a fifth of it when `[L00285]+0c` is nonzero, and raises the level by one, once per award (the course of
+play after LOAD is Medium). Training itself leaves XP one above the threshold. — SAV-1775
+
+The four primary statistics are stored after modifiers and have no unmodified copy. The modifier bytes `+d4..+d7` hold
+the sum of lasting item and effect amounts; a single-use gain is in the word only (`R0843` as the only live producer is
+Medium). — SAV-1774
 
 Weapon-borne spell awards use the same fields; no separate item-cast skill or
 award-source tag is stored. Progress belongs to the containing Human object,
@@ -464,6 +473,14 @@ state arm creates a drawable for an unknown runtime id whose message passes
 the owner, class and `0x4001` tests. The drawable's position is the one the
 message names. — SAV-1118
 
+On a local LOAD the start runs one server sub-tick before play and sends this
+state inside it. The facing field comes from the current direction byte, not
+the wanted one. The first turn message `0x6d` can follow in the actor pass of
+the same sub-tick at the earliest (Medium). — SAV-1797
+
+A party hero dead at stage 2 to 4 gets a new drawable with class byte 0, and its
+class is derived from the slots of its body (Medium for the picture). — UNIT-451
+
 That full mask includes bit `0x8000`, so the owner's Human drawable receives
 the saved load word `+0x90` for the sheet's weight row (Medium). — HERO-260
 
@@ -497,6 +514,10 @@ stage 0, whatever the loaded action `+0x54` (Medium). In one foreign-written mis
 document four casting mages are mid-step with stage 0; their drawables start in action 0 at
 their mover-cell centres, two of them one cell from their Positions (Medium).
 — ANIM-194, ANIM-195
+
+The entry message replaces the point of an actor off its cell centre by `(cell << 8) + 80h` of the mover's cell; the
+actor's own sub-cell is not sent. With stage 0 in the message the new drawable starts there in action 0 (Medium). Its point
+and action after the first frame are Unknown. — SESSION-213
 
 ## Dead actors and source references
 
@@ -541,6 +562,22 @@ countdown reaches zero, and the original faults; a weapon-borne cast rewrites
 with order `+5c` 0 is Unknown). The rule and its case table are in SAV-1264.
 — SAV-1262, SAV-1263, SAV-1264
 
+A book cast saved in its wind-up continues: LOAD restores action `+54`, phase `+58`, target `+5c`,
+cell `+60/61`, Spell `+64`, countdown `+6c`, done `+136` and the order, and the countdown runs on.
+A cast saved before the wind-up starts from its order fields. In the bodies read, mana is
+charged only in phase 0 (Medium for the first pass after LOAD). — SAV-1807
+
+An unfinished cast by stage: a book cast keeps its Spell at `+64` through recovery; a scroll or weapon release stores 0
+at `+64` and `+68`. The cut routine `R1380`, called only by two restore sequences, stores 0 at `+64`, `+58`, `+54` and `+50`
+and 1 at `+136`, and leaves order `+09` and the countdown. The prologue of a new player order leaves `+64` and `+68` of a
+running cast. A death leaves the Spell of a book cast, but returns a scroll in wind-up to the pack and stores 0 in both
+words. A scroll's Spell has no record in the file, so LOAD restores 0 for it (Medium). A script's temporary caster is
+not saved (Medium). — SAV-1771
+
+The countdown `+6c` falls by 1 per actor tick in the wind-up (phase 5), in the recovery (phase 7) and between death
+stages. Completion `+136` is 0 from the start of a cycle to the end of recovery, then 1. LOAD tests neither byte.
+— SAV-1773
+
 LOAD keeps `+8e`, `+90` and the modifier object as stored and runs no equip
 routine (Medium); the first derive and a later weapon or shield removal start
 from the stored values. — HERO-170, HERO-171
@@ -576,6 +613,9 @@ World LOAD unless `+4c` bit 3 is set; a dead one with `+54` not `0x10` gets 0 at
 only in the dead list is never ticked and keeps the loaded value. The one witnessed load is five records, `0xb` in
 and 0 out, in one engine-to-original resave lineage. Other values, a grouped dead actor with `+54` = `0x10`, and the
 producer of the exception records are Unknown. — SAV-1169, SAV-1170, SAV-1171
+
+Decayed corpses at stages 3 to 5 also hold `10` in both words (stages 4 and 5 Medium). Order `+90` keeps the old address of its
+word list at every stage and names no record; LOAD replaces it. — UNIT-403
 
 ### Consequence receivers
 
@@ -678,3 +718,16 @@ A Human's `+0x3c` after LOAD is stored by the Human LOAD body after the Unit tai
 The stage routine returns at once for such a record, so its stage and id stay. The routine itself stores -10001 only with
 stage 5. The client draws by stage and would keep the frame (Medium). Whether play makes such a record is Unknown; the 30
 original files read hold none. — UNIT-375
+
+## Order, mover word `+0x72` and regeneration stamp after LOAD (first game)
+
+- LOAD constructs the Unit and its Order and then overwrites all 148 order bytes. A saved order dword `+0x60` = 1 with
+  progress 0 arms nothing; it makes a cast order of kind 8 or 9 repeat (Medium) (SAV-1786).
+- No live reader of mover `+0x72` was found but the raw copy into the save (Medium); the next transit start reads speed and cost itself
+  (UNIT-429, MOVE-240).
+- Actor `+0x138` is stamped by turns, steps, swing starts and cast starts. A cancelled action keeps its stamp, which can lie
+  in the future and then gives regeneration rate 1 (UNIT-430, SAV-1355).
+- In a process that owns the simulation the first executor call after a LOAD comes from the first sub-tick's actor walk,
+  not from a post-load hook (SESSION-223, SAV-TURNLOAD-822).
+- A hired Human's `+0x6c` in the first SAVE is no constructor value: 0x86, 0x64 and 0 in the three seen; allocator residue
+  is Medium (SAV-1785, SAV-1353).

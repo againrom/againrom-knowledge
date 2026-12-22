@@ -986,7 +986,7 @@ The two bodies write no other actor field (`stores.tsv`). An item in neither pat
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| PARTY-037 | No mission-start routine read moves an item between party members on the campaign's mission-to-mission edge; 11 unread closure owners, the SAV-load path and three census blind spots bound this. | High / Medium / Unknown | ● active | [EXP-0519](../experiments/EXP-0519-hero-build-fallbacks/) |
+| PARTY-037 | No mission-start routine read moves an item between party members on the campaign's mission-to-mission edge; 11 unread closure owners, the SAV-load path and three census blind spots bound this. | High / Medium / Unknown | ● active (amended) | [EXP-0519](../experiments/EXP-0519-hero-build-fallbacks/) |
 | PARTY-038 | A member the mission-end culls remove takes its stack out of the party, and a second `Quest Documents` stack is made only when a primary hero is constructed fresh. | High / Medium / Unknown | ● active | [EXP-0519](../experiments/EXP-0519-hero-build-fallbacks/) |
 
 ### PARTY-037
@@ -1048,6 +1048,8 @@ its population is the item-reference nodes above, and the pass was over budget. 
 SAV-load start path. The EN and RU
 `rom.exe` are one image, and the script corpus is identical on both roots, so the answer does
 not differ between them.
+
+**Amended.** The save-load start path is read in `SAV-1795`: the traced direct calls of the archive arm and session entry reach no container routine, and entry skips the placement because the LOAD's start argument is nonzero.
 
 ### PARTY-038
 
@@ -1347,6 +1349,40 @@ in-mission join, SAVE, LOAD, and log the same results at the restore binding `L0
 
 **Extends.** `TRIG-MAPNAME-106` (its Unknown on `R0501`), `TRIG-HEROORD-075`, `TRIG-HEROBIND-077`, `PARTY-040`, `HERO-255` (its Unknown on a hired unit, by the name
 instead of the three words).
+
+## Inventory of a selected hired unit (EXP-0740)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| PARTY-072 | In a mission a selected hired unit has no inventory: with class bit 0 clear the pack is empty and doll use, ground pickup and the shop list pass it by (bit never set later, Medium). A doll drop lacks the test. | High / Medium / Unknown | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+
+### PARTY-072
+
+Windows `evidence/nav/r7-rom1/q8-*.txt`, `evidence/nav/r9-rom1/q8-classtest.txt`.
+
+- The bit. The class setter `R0590` (one caller, `L03117`) gives class ids `0x20..0x3f` bit 0 of `drawable+0x18c`; a Human
+  below `0x1a` gets `0x18` and no bit 0 (`DLG-PARTY-087`).
+- Pack. The tail of the selection routine `R0082` (`L23110..L23111`) hands the pack the selected unit only when one unit is
+  selected and view flag 8 is set, the copy of bit 0 in a mission or a shop (`MENU-270`). Otherwise it hands 0 and the
+  grid is empty; the pack's double click `R1243` then does nothing.
+- Doll. A hired Human is still painted, composed (`UNIT-PICT-035`); a hired siege unit has a flat portrait (Medium, by the same
+  test `L09793`). The double click `R2028` and drag `R2026` need one selected unit and bit 0 (`TOWN-349`), so
+  nothing worn can be taken off.
+- Ground. The pickup cursor `L01682..L01678` needs bit 0. A held item released over the map goes to a unit within two
+  cells only if that unit has bit 0 (`L23112`).
+- Shop. The roster at `L09805` takes the bit 0 units of `R1373`, so a hired unit cannot be chosen there (`SHOP-214`).
+- The gap. The doll's drop `R0240` does not test bit 0. It tests the held item, the selection count, the owner, the state
+  `+0x74` (3, 7, 8 refuse) for slots 0 and 1, and the item's class flags against bit value 2 of `+0x18c`
+  (`R0882`). An item with tag 0x2a also needs that bit and a bit of the unit's word `+0x1c`. The pick-up `R0339` does not test
+  bit 0 either, but the two callers read do.
+
+**Confidence.** High for each named gate. Medium that a hired unit never gets bit 0: `TERR-194` finds five setters among 68
+stores, none in the client dispatcher (`ANIM-117`), and its receivers are classified by hand.
+
+**Unknown.** Whether an item already held can be put on a hired unit. Run: the EN original, lift an item from the hero's pack, select a
+hired unit by its group key, release over the doll, then read the unit's worn slots in a save.
+
+**Extends.** `TOWN-349`, `DLG-PARTY-087`, `UNIT-PICT-035`, `MENU-270`, `MENU-271`, `TERR-194`, `ANIM-117`.
 
 ## Placement of a joining character
 

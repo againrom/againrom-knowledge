@@ -222,7 +222,7 @@ widths differ from ROM1. — R2-SESSION-019
 | 0..3999 | 1,000 DWORD registers | session init, the script compile, the script tick, script nodes | kept; the script compile stores each 65538 check's parameter 0 again |
 | 4000..4999 | trigger latches | the trigger runner | kept |
 | 5000..5047 | performance timer: counter start 0..7, stop 8..15, frequency 16..23, ticks 24..27, milliseconds 28..31, frequency / 1000 at 32..35 | the session constructor and the turn routine | kept; the next turn rewrites start and stop |
-| 5048..5447 | 400 bytes cleared by init; no other user found | session init | kept |
+| 5048..5447 | 400 bytes cleared by init; no other user found in EN, RU or the RU server (R2-ENGINE-5229) | session init | kept |
 | 5448..10355 | diplomacy: bytes 1, 1, 0, 0, owner DWORD, 70 x 70 matrix | the diplomacy constructor and methods | kept; the owner DWORD is replaced at post-load |
 | 10356, 10357 | two bytes with zero stores only | session init | kept |
 | 10358..10361 | a counter, a divisor of the debug statistics; equal to register 999 in the nine files (Medium that it is a turn count) | the turn routine and, twice per call, a routine with no direct caller | kept |
@@ -232,8 +232,9 @@ In the nine mission saves the frequency is 10,000,000, bytes 5048..5447 and
 10356..10357 are zero, bytes 10358..10361 equal register 999, the diplomacy
 bytes 0..3 are 1 1 0 0 and the matrix diagonal holds 0x12 at 8, 7 and 6
 cells in missions 10, 20 and 30. The meaning and readers of bytes
-5048..5447 and 10356..10357 beyond the transfer are Unknown. — R2-ENGINE-760,
-R2-SESSION-312
+5048..5447 and 10356..10357 beyond the transfer are Unknown; a sweep of every displacement in 5048..5447 in both clients and
+the RU server finds the clear and the two transfers only (Medium that no computed index reaches them). — R2-ENGINE-760,
+R2-SESSION-312, R2-ENGINE-5229
 
 Cross-reference (R2-ENGINE-2130, R2-ENGINE-2132, R2-ENGINE-2133): the win counter Session +0xbe0c is written by the
 init, instant 4 and a detector with no E8/E9 call or raw DWORD reference found (Medium that it never runs), and read by the client and server result ticks (the server tick has the client tick's three branches in this order, R2-ENGINE-2132); the serializer passes its
@@ -378,7 +379,7 @@ By the bodies read (Medium for the order a player sees; no run): main-menu butto
 whose name Multiplayer is inferred (Medium), shows a character list view; its OK leads through a
 protocol list and a join, host or local popup to a map choice, which sets the map name that the
 mission start takes. On an eligible EN result tick, a return request is consumed before party placement starts at the recorded cell, a map drop, or the coordinate fallback. The actual cell is Unknown. The EN client sends the return request from the Space key arm when its branch conditions hold (Medium in multiplayer; the one found sender; the delay before the return is Unknown).
-— R2-ENGINE-1844, R2-ENGINE-1846, R2-ENGINE-1843, R2-ENGINE-1865, R2-ENGINE-1908
+— R2-ENGINE-1844, R2-ENGINE-1846 [routine names partially retracted, R2-ENGINE-5220], R2-ENGINE-1843, R2-ENGINE-1865, R2-ENGINE-1908
 
 Cross-reference (R2-ENGINE-2143): besides app +0x5d0, the EN multiplayer map list keeps each map's type-0 64-byte field as the entry's string +4, or the file name when that field fails a character test; what the receiving window shows is Unknown (Medium that it is the displayed name).
 
@@ -1255,9 +1256,10 @@ Both inspected AreaEffect serializers write four bytes for object fields
 and before the owned effect +0x48. Pulse counter +0x4f and countdown +0x50
 are local state needed by a running Blizzard. The RU base locally writes
 completion +0x40 and +0x41 as two bytes after the ancestor prefix.
-These are object-relative fields, not absolute SAV offsets. Ordinary SAVE
-reachability, nested damage encoding, RNG persistence and cold LOAD continuation
-remain Unknown; no preserved save was read (R2-SESSION-161, amended).
+These are object-relative fields, not absolute SAV offsets. Saves reach this
+body (row 14, R2-ENGINE-5407), the generator state is not saved (R2-ENGINE-5408),
+and the resume of a Blizzard after LOAD is Medium by the code. The nested damage
+encoding is Unknown (R2-SESSION-161, amended).
 
 The ancestor prefix, in both roots, writes the position object +0x10, dword
 +4, word +0xc (spell row), word +0xe (2*row+9), dword +8 (area mode 0, 1 or
@@ -1708,8 +1710,7 @@ effect update arms also write marks, but only for a live effect object, and
 none is restored; of the 38 EN sites that add the mark list's offset, the
 others, with four in functions of an unread class, build, free, look up or
 read the list, and the opcode 0x6c arm passes it to an unread routine);
-with the saved +0x18 and +0x30 the notify resend test fails for player 0
-unless LOAD clears it, and whether the overlay reappears is Unknown. — R2-SESSION-273, R2-SESSION-274, R2-ENGINE-695,
+with the saved +0x18 and +0x30 the notify resend test fails for player 0 unless LOAD clears it; LOAD clears it, so the overlay reappears at a new phase (R2-ENGINE-5347). — R2-SESSION-273, R2-SESSION-274, R2-ENGINE-695,
 R2-ENGINE-697, R2-ENGINE-700, R2-ENGINE-701
 
 A Light or Darkness Effect lowers unit word +0xa4 (R2-ENGINE-1236, R2-ENGINE-1238). The Unit
@@ -1897,9 +1898,9 @@ senders found are the "#show map", "#hide map" and "#victory" chat
 commands behind the unsaved cheat flag. The sender set rests on byte
 scans and is Medium. — R2-ENGINE-827
 
-The listed routine L2.03404, which looks like a map-dot drawer (Medium), needs the OR of the four fog cells under the object to hold both fog bits and, for
+The listed routine L2.03404, the units' minimap mark (R2-ENGINE-5408), needs the OR of the four fog cells under the object to hold both fog bits and, for
 one list tag, owner relation bit 8. The world sprite renderer is not
-identified. — R2-ENGINE-829
+identified. The draw at `L2.03404` is the unit's minimap mark. — R2-ENGINE-829, R2-ENGINE-5375
 
 The listed EN Group mode-18 arm sends a member to its command word +0x9c
 while command word +0x16 lies within 10 of the server word +0 restored
@@ -1947,8 +1948,8 @@ unread), so the attack planner finds no Darkness slot (Medium). — R2-ENGINE-83
 Two of the inputs of the L2.03404 test (SpellEffects records, relation
 cells 1,5 and 5,1) hold no tag 0x20 and no bit 0x10 for the bats in 18 files
 (cell 5,1 is 1 in eight files, 0 in ten); +0x184, +0x1b8 and fog were not
-compared, and the role of L2.03404 as a map-dot drawer is Medium
-(R2-ENGINE-829). Which value keeps the bats undrawn is Unknown.
+compared; L2.03404 is the units' minimap mark (R2-ENGINE-829, amended by
+R2-ENGINE-5408). Which value keeps the bats undrawn is Unknown.
 — R2-ENGINE-833
 
 Original resaves keep the Againrom-written creature values: +0x136 0, the
@@ -2307,7 +2308,7 @@ Hero experience total (second game, RU): the experience term of maximum HP and m
 
 The per-thread block that holds the generator state stores 1 at +0x14 when the block is created (EN `L2.11985`, RU `L2.12873`); the server constructor and the map-load method then seed it from `timeGetTime` (Medium for the order against the first block creation). The srand caller EN `L2.11981` (RU `L2.11984`) is a this-call routine whose argument is the helper's result (`time(0)` by R2-ENGINE-1246), and whether any draw runs before the first seed is Unknown. — R2-ENGINE-1246, R2-ENGINE-2830
 
-Loaded effects, projectiles and Unit words (second game, EN unless stated, static reads): the PointEffect and DirectDamage default constructors leave the words +0x3c and +0x44 at 0 (Medium for PointEffect) and `L2.00336` sets one bitmap bit for a nonzero base +4 below 0x6000 (R2-ENGINE-2750); the Unit load arm restores the identity word +0x14c (Medium for a mission Human) and the death block, for class +0xe 0x21..0x3f with [L2.00805]+0x74 and owner +0x2c zero, turns it into failure reason 3..11, while which of identities 22..30 meet the class is Unknown (R2-ENGINE-2751); a transport saved at countdown c queues its nested point on the c-th effect-list tick after LOAD, both roots, and a timed AreaEffect with +0x4c nonzero first visits its square on tick s mod 16, a hit needing registered cells that are unread after LOAD (R2-ENGINE-2752); a loaded point's DirectDamage runs the blow resolver with a null caster (R2-ENGINE-2753; RU +0x44 unread); a zero-segment projectile returns 0 from its first update in both roots, the EN client loop removes it in that pass and the RU loop is unread (R2-ENGINE-2754); Unit +0x204 and +0x1a0 writers, with the +0x1a0 diplomacy test read in R2-ENGINE-535 (R2-ENGINE-2755, Medium).
+Loaded effects, projectiles and Unit words (second game, EN unless stated, static reads): the PointEffect and DirectDamage default constructors leave the words +0x3c and +0x44 at 0 (Medium for PointEffect) and `L2.00336` sets one bitmap bit for a nonzero base +4 below 0x6000 (R2-ENGINE-2750); the Unit load arm restores the identity word +0x14c (Medium for a mission Human) and the death block, for class +0xe 0x21..0x3f with [L2.00805]+0x74 and owner +0x2c zero, turns it into failure reason 3..11, while which of identities 22..30 meet the class is Unknown (R2-ENGINE-2751); a transport saved at countdown c queues its nested point on the c-th effect-list tick after LOAD, both roots, and a timed AreaEffect with +0x4c nonzero first visits its square on tick s mod 16, a hit needing registered cells, which a loaded area has (R2-ENGINE-2752, R2-ENGINE-5341); a loaded point's DirectDamage runs the blow resolver with a null caster (R2-ENGINE-2753; RU +0x44 unread); a zero-segment projectile returns 0 from its first update in both roots, the EN client loop removes it in that pass and the RU loop is unread (R2-ENGINE-2754); Unit +0x204 and +0x1a0 writers, with the +0x1a0 diplomacy test read in R2-ENGINE-535 (R2-ENGINE-2755, Medium).
 
 ## Death drop on a refusing cell, strikes, placement stores, ranged delay, damage kinds and area spells (additions)
 
@@ -2650,7 +2651,7 @@ the presses of Accept, Delete and Cancel request Click_Ok, Delete and Undo, Rena
 painter compares no row (R2-ENGINE-3932). The EN builders `L2.16933`, `L2.16934` and `L2.16935` create base buttons
 with the listed commands; child 0xa of view `L2.08707` is disabled while its +0x68 is 0, and which screens and buttons
 the owner's names denote is Unknown (R2-ENGINE-3934). These claims amend R2-ENGINE-246, R2-ENGINE-1304,
-R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845, R2-ENGINE-1852 and R2-ENGINE-2759.
+R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220], R2-ENGINE-1852 and R2-ENGINE-2759.
 
 Divergence reads, fresh pass 3 (EN unless named). A save holding order 0x17 under programme 0x13 resumes that route
 after LOAD by the bodies read (R2-ENGINE-4083, Medium). Outpost and Inn slot 2 reaches Building Serialize only: their
@@ -2771,13 +2772,12 @@ clear deletes it when its first line equals a string whose content is unread; th
 (R2-SESSION-776, amending R2-ENGINE-2630 and R2-SESSION-671). A+0x2f bit 0 (EN) has two readers in a bit-0 load census,
 the join submit (set: statistics packet 0x48, which carries no file items; clear: upload) and the Esc write; the EN
 server loader does not read it (R2-SESSION-777, amending R2-SESSION-514; Medium). The character list's owner key app
-+0x3d8 (EN) is, by the store in the client handler (Medium), the dword of message 0xe, or 0 by two other stores; the
++0x3d8 (EN) is, by the store in the client handler (R2-ENGINE-5231), the dword of message 0xe, or 0 by two other stores; the
 message's dword comes from a zero-fill global with no direct store (R2-SESSION-778, amending R2-ENGINE-1840 and
 R2-ENGINE-2794; Medium for the value 0).
 
 Each entry of the cell record table is saved as its key and 60 raw bytes, so the cell event at record +0x34..+0x39 is
 saved and loaded with it (R2-ENGINE-5104, High / Medium; amends R2-ENGINE-3751).
-
 
 ## Map Inn quests are not saved (additions)
 
@@ -2785,3 +2785,88 @@ No quest entry is written, whether open, finished or failed, and no Inn offer. T
 Inn writes only the Building fields, and the document serializer names no quest helper (virtual calls Medium). A paid reward is
 part of the saved Player and units (Medium). What a LOAD does to the entries of the running program is Unknown. A hosted world can
 be written by the type-7 record; its quests are not in the file (R2-ENGINE-5193, High / Medium / Unknown).
+
+## Field writers, first orders and the tail (additions)
+
+EN `allods2.exe`, static reads; save values are from 25 files the original wrote, in three sets.
+
+| Subject | Result | Claim |
+|---|---|---|
+| Command +0x14 and +0x71 at a campaign's first mission save | +0x14 is stored by the group's first order in the map build: unit byte +0x12c, or the range of a payable chosen spell. +0x71 is 1 or the template row's byte. Town saves can hold +0x14 = 0 (High / Medium) | R2-ENGINE-5221 |
+| Building footprint | LOAD keeps the file's footprint and calls no map pass (High / Medium; amends R2-ENGINE-1221 and R2-ENGINE-2395) | R2-ENGINE-5222 |
+| Middle flag byte of the packed unit dword | 1 for a unit given away by action 19; LOAD stores +0x204 = 1 (High / Medium; amends R2-ENGINE-3750) | R2-ENGINE-5223 |
+| Non-Human +0xa0 | the template's value, then +0x9c times owner +0xa5c / 100 at a recompute: 300 becomes 285 (High for the code, Medium for 95 percent in play) | R2-ENGINE-5224 |
+| Non-Human bag insert index | 0x7fff; three player-message arms can store another value (Medium that no other store exists) | R2-ENGINE-5224 |
+| Named Token, Unit and Player words | writer table; the constructor's 95 is the only Player +0xa5c value a found writer gives, Token +0x18 is 0 after LOAD, and a map unit's id is its map number plus 0x6000 (High / Medium) | R2-ENGINE-5227 |
+| Queued nested point | acts in the transport's tick when a later member follows the transport, else on the next tick (High / Medium; amends R2-ENGINE-660 and R2-ENGINE-2752) | R2-ENGINE-5228 |
+| Session bytes 5048..5447 | clear and archive only in three programs; zero in the 14 mission saves of the three sets (High / Medium; amends R2-ENGINE-760 and R2-SESSION-560) | R2-ENGINE-5229 |
+| Town tail | Hall rows and two score totals; open places with a map rectangle and the current index; hotkey cells F4..F12 (High / Medium) | R2-ENGINE-5230 |
+
+The application mode word +0x5d8 is 0 for a joined client, 1 for a host, 2 for the campaign and 3 for a server-only
+process. — R2-ENGINE-5220, correcting the partially retracted R2-ENGINE-1845 and R2-ENGINE-1846
+
+
+## Blocks, clocks and marks across LOAD
+
+**Tail.** In mode 2, the campaign, the save driver writes after the document the 256-byte label, the REG store, the pairs, the
+scenario block and nine cells. The scenario block is the 4096-byte bank, the 320-byte shop table, the place count, the place
+records and the index of the current place in that list. The town reader skips the label and reads the rest. The town reader
+takes no action on the saved `InBattle` (it was used earlier to choose the town path) and `SpellBook/IsOpen`, and does not ask for
+`Inventory/IsOpen` and `SpellBook/Shortcuts` (R2-ENGINE-5401, High / Medium).
+
+**Animation.** No block holds an ambient animation clock. The map view's count +0xa88 starts at 0 when the program starts
+(Medium) and grows by 1 per client tick, so the first frame after LOAD continues the running count (Medium). An animated structure
+built after LOAD starts at step 0 (R2-ENGINE-5402, High / Medium).
+
+**Unit effects.** The unit's list at +0x20 is stored and read back whole, with the remaining time of each Effect; that no later
+step of LOAD drops one is Medium. Eight original mission saves hold Effects of rows 27, 21 and 14 on the party's Humans. By the
+code the transition after a victory ends all of them, and none of the 11 town saves read holds one (R2-ENGINE-5404, High / Medium).
+
+**Area effects.** Three saves hold 30 unfinished AreaEffect records, all of row 14: 3 in an owner's save, 27 in two saves of a game that
+the engine had started. No save read here holds a Blizzard. By the code a loaded Blizzard with countdown c pulses on tick c + 1,
+then on every third tick for the pulses left, at newly drawn places (Medium) (R2-ENGINE-5407, High / Medium / Unknown; amends
+R2-SESSION-161).
+
+**Groups.** Group +0x1c is stored and read back. The constructor does not set it, and no store was found after 12 of its 15 calls,
+those that make the party's Groups among them. Its value in a party Group is leftover memory (Medium) and stays with the object from
+mission to town (R2-ENGINE-5406, High / Medium; amends R2-SESSION-322).
+
+**Generator and minimap.** No block holds the random generator's state. A town LOAD leaves it seeded from timeGetTime; a mission LOAD
+seeds it again with time(0), in whole seconds, when it makes the AI machine (Medium). The minimap painter draws no mark for a ground
+sack (R2-ENGINE-5408, High / Medium).
+
+**Building raw block.** The 22 bytes are object +0x4a..+0x5f. The constructors clear them, and every Building and Pointer record read here
+holds zeros. No other store was found in the vtable-slot routines, constructors and destructors of the five Building classes; stores
+elsewhere are not typed (R2-ENGINE-5409, High / Medium).
+
+**Timed deliveries.** The start value of a timed inn delivery is not saved (Medium) (R2-ENGINE-5405, High / Medium / Unknown).
+
+## Second-game saves set 3 (additions)
+
+- Global map (EN, RU). No party point was found in the file (Medium). An opening through arm 0x41d, or through 0x42d with a type-2
+  record, sets it from the current record; a 0x42d opening with another record type shows the point the process already held. Between openings the end
+  of a travel changes it. A start point on no node leaves the route search with an unset index (R2-ENGINE-5340, amending R2-SESSION-177,
+  R2-SESSION-185 and R2-ENGINE-433).
+- Area cells (EN, RU). LOAD points every area slot of a cell entry to the loaded area. In game0026 63 cells hold a Darkness slot: 52 and 11 for two
+  areas, none for the third. The cost plane is not saved; LOAD leaves the map build's value, without the factor 4 of a cloud cell, until
+  the cell's first refresh (Medium) (R2-ENGINE-5341, amending R2-ENGINE-759 and R2-ENGINE-2752).
+- Building word (EN, RU). Entry `+0xc` that matches no saved object stays and is used as an object at the cell's first refresh (R2-ENGINE-5342,
+  amending R2-ENGINE-676).
+- Cell key (EN, RU). The refresh works on the cell that entry `+0x3a` names. No path to the outcome detector was found in either client
+  (R2-ENGINE-5343, amending R2-ENGINE-628, R2-ENGINE-673 and R2-ENGINE-2131).
+- Clock (EN, RU). Session `+4` is saved and restored. The scheduler's own counter is 0 after LOAD, and the period is 1000/v ms by Speed, 125 to 31
+  (R2-ENGINE-5344, amending R2-ENGINE-1114 and R2-ENGINE-1182).
+- Session timer (EN, RU). Each turn divides by the saved divisor (Session `+0x28`); the saved frequency (Session `+0x18`) is not read. The result is
+  statistics only (R2-ENGINE-5345, amending R2-ENGINE-760).
+- Load and speed (EN, RU). Load is `+0x8e` plus half the bag value, or 0x7d00 from 0xfa00 up; capacity is 10 x Strength + 1 (R2-ENGINE-5346, amending
+  R2-ENGINE-1830).
+- Held marks (EN, RU). LOAD clears unit `+0x18` and the entry sends the held Effects again, so the marks return at a new phase, Shield 15 of 90 and Bless
+  0 of 5 (Medium) (R2-ENGINE-5347, amending R2-SESSION-274, R2-ENGINE-693 and R2-ENGINE-694).
+- Facings (EN, RU). The party's saved facing 0 comes from the movement block that placement builds (R2-ENGINE-5348, amending R2-SESSION-363, R2-ENGINE-961 and
+  R2-ENGINE-4892).
+- Spell range (EN, RU). The saved range byte stands until the next recompute, skill raise or cast of that spell (R2-ENGINE-5349, amending R2-ENGINE-602 and
+  R2-ENGINE-3086).
+- Save folder (EN, RU). The folder is the registry value INSTALLDIR if it reads and exists, else the start directory (R2-ENGINE-5350, amending
+  R2-ENGINE-2791 and R2-ENGINE-2635).
+- Save page (EN, RU). A name equal to a listed label, byte for byte, overwrites the first such save; another name overwrites the selected row's file, or makes a
+  new one on the Empty Slot row (R2-ENGINE-5351, amending R2-ENGINE-440 and R2-ENGINE-2805).

@@ -1313,8 +1313,8 @@ Group record (R2-ENGINE-3611, amending R2-ENGINE-2393): EN, the record construct
   holds one of four short substrings write when GetTickCount minus owner `+0xa74` exceeds 15000, as does the
   experience award with a nonzero amount; the owner hero's death and the phase-12 disconnect pass write with no time
   test (R2-ENGINE-3729, High for the guards, Medium for the event names of arms 0x22 and 0x48, the award and +0xa50; amends R2-SESSION-671).
-- EN New Character Accept in a fresh process: E `+0x18` = 0, E `+0x1c` = 0, A `+0x2d` = 1, skill experience T(20) =
-  5727 at the chosen skill and T(10) = 1593 at skill 5 (Medium), D bytes 0..2 = 0 by zero fill (R2-ENGINE-3730; amends
+- EN New Character Accept in a fresh process: E `+0x18` = 0, E `+0x1c` = 0, A `+0x2d` = the chosen face (R2-ENGINE-5226), skill experience T(20) =
+  5727 at the chosen skill and T(10) = 1593 at skill 5 (Medium), D bytes 0..2 = 0 by zero fill (R2-ENGINE-3730 [A +0x2d partially retracted, R2-ENGINE-5226]; amends
   R2-SESSION-670 and R2-SESSION-672).
 - RU dedicated server: a Shop entry builds four 0x76 shelf records; an Inn entry builds a 0x76 record with argument 9 (the
   reward list) or a 0xbc offer record (the posting is not read); the client sends one 0x3a request when the Inn page closes, with dword `+0xe`
@@ -1425,7 +1425,7 @@ the presses of Accept, Delete and Cancel request Click_Ok, Delete and Undo, Rena
 painter compares no row (R2-ENGINE-3932). The EN builders `L2.16933`, `L2.16934` and `L2.16935` create base buttons
 with the listed commands; child 0xa of view `L2.08707` is disabled while its +0x68 is 0, and which screens and buttons
 the owner's names denote is Unknown (R2-ENGINE-3934). These claims amend R2-ENGINE-246, R2-ENGINE-1304,
-R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845, R2-ENGINE-1852 and R2-ENGINE-2759.
+R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220], R2-ENGINE-1852 and R2-ENGINE-2759.
 
 ## Area spell cells, cell byte and route cost (additions)
 
@@ -1924,7 +1924,7 @@ clear deletes it when its first line equals a string whose content is unread; th
 (R2-SESSION-776, amending R2-ENGINE-2630 and R2-SESSION-671). A+0x2f bit 0 (EN) has two readers in a bit-0 load census,
 the join submit (set: statistics packet 0x48, which carries no file items; clear: upload) and the Esc write; the EN
 server loader does not read it (R2-SESSION-777, amending R2-SESSION-514; Medium). The character list's owner key app
-+0x3d8 (EN) is, by the store in the client handler (Medium), the dword of message 0xe, or 0 by two other stores; the
++0x3d8 (EN) is, by the store in the client handler (R2-ENGINE-5231), the dword of message 0xe, or 0 by two other stores; the
 message's dword comes from a zero-fill global with no direct store (R2-SESSION-778, amending R2-ENGINE-1840 and
 R2-ENGINE-2794; Medium for the value 0).
 
@@ -2316,7 +2316,7 @@ Second-game AI set 1: strike gate by attack type, route cost and limit, collect 
 
 Second-game town set 2: inn actors and page state, seat clicks, dialogue box, hero panel toggle, delivery time, hero death and return, hire seat, shop cancel and leave, inn registry order, offer clean-up, the modal bit, the hero strip list and campaign mode (R2-ENGINE-5070, R2-ENGINE-5071, R2-ENGINE-5072, R2-ENGINE-5073, R2-ENGINE-5074, R2-ENGINE-5075, R2-ENGINE-5076, R2-ENGINE-5077, R2-ENGINE-5078, R2-ENGINE-5079, R2-ENGINE-5080, R2-ENGINE-5081, R2-ENGINE-5082; grades on those claims; they amend R2-ENGINE-246, R2-ENGINE-247, R2-ENGINE-496, R2-ENGINE-1354, R2-ENGINE-2339, R2-ENGINE-2340, R2-ENGINE-2675, R2-ENGINE-3851, R2-ENGINE-497, R2-ENGINE-521, R2-ENGINE-1359, R2-ENGINE-1866, R2-ENGINE-2365, R2-ENGINE-2366, R2-ENGINE-2671, R2-ENGINE-4105, R2-ENGINE-4853, R2-ENGINE-4882).
 
-Second-game town set 1, where it touches this page (EN `allods2.exe`). A town number becomes a unit by key 10000 + 10 x number in Humans, then Units, then by the raw number in Humans, then Units (R2-ENGINE-5017, High / Medium). Speakers 22 and 23 are the Humans rows `Fighter_Hero` (R2-ENGINE-5014, Medium) and `Mage_Hero` (R2-ENGINE-5010, High / Medium). The session tick keeps running while a Shop or an Inn is open on a hosted map (R2-ENGINE-5011, High / Medium). Every campaign town entry finds 2 in application +0x5d8, and the two stores of 3 lie in the join routines, not in a host routine (R2-ENGINE-5016, High / Medium; amends R2-ENGINE-4862). A learned book sends field 0x100000, which the client stores in unit +0x1c (R2-ENGINE-5013, High / Medium). The Kaarg inn page requests the absent `Kin1` and loops `Kvox5` (R2-ENGINE-5015, High / Medium / Unknown). In a death drop whose list holds no item of type 1, 2 or 7 the sort compares a stale stack value, so the dropped item is Unknown (R2-ENGINE-5019, High / Unknown). A shop enchant value is a roll from 1 to a maximum computed from the price budget, raised to the effect row's minimum for most effects, and two items with effects, kinds 3 and 4 aside, merge only when their effect lists are equal in the same order (R2-ENGINE-5020, High / Medium).
+Second-game town set 1, where it touches this page (EN `allods2.exe`). A town number becomes a unit by key 10000 + 10 x number in Humans, then Units, then by the raw number in Humans, then Units (R2-ENGINE-5017, High / Medium). Speakers 22 and 23 are the Humans rows `Fighter_Hero` (R2-ENGINE-5014, Medium) and `Mage_Hero` (R2-ENGINE-5010, High / Medium). The session tick keeps running while a Shop or an Inn is open on a hosted map (R2-ENGINE-5011 [mode 3 name partially retracted, R2-ENGINE-5220], High / Medium). Every campaign town entry finds 2 in application +0x5d8, and the two stores of 3 lie in routines that start a server-only process (R2-ENGINE-5220, High / Medium; the join name in R2-ENGINE-5016 is partially retracted). A learned book sends field 0x100000, which the client stores in unit +0x1c (R2-ENGINE-5013, High / Medium). The Kaarg inn page requests the absent `Kin1` and loops `Kvox5` (R2-ENGINE-5015, High / Medium / Unknown). In a death drop whose list holds no item of type 1, 2 or 7 the sort compares a stale stack value, so the dropped item is Unknown (R2-ENGINE-5019, High / Unknown). A shop enchant value is a roll from 1 to a maximum computed from the price budget, raised to the effect row's minimum for most effects, and two items with effects, kinds 3 and 4 aside, merge only when their effect lists are equal in the same order (R2-ENGINE-5020, High / Medium).
 
 
 Second-game AI set 2: tick order, speed-1 diagonal step, target loss, group activity and duplicate numbers, loaded Outpost, client action byte 6, multiplayer return, mission seed and draw forms, info panel reads, step-speed clamp, item-effect totals and look-around draws (R2-ENGINE-4980, R2-ENGINE-4981, R2-ENGINE-4982, R2-ENGINE-4983, R2-ENGINE-4984, R2-ENGINE-4985, R2-ENGINE-4986, R2-ENGINE-4987, R2-ENGINE-4988, R2-ENGINE-4989, R2-ENGINE-4990, R2-ENGINE-4991; grades on those claims). It amends R2-ENGINE-1630 (look-around divisor) and R2-ENGINE-1867 and R2-ENGINE-2834 (Outpost member restore).
@@ -2325,11 +2325,61 @@ Second-game AI set 3: order writers, cast refusals against mana, Retreat Mode by
 
 Second-game AI set 5: start-up logos, footprint teardown, Group lists, route planes at LOAD, walk counts per cell, Pointer admission, tick order, escort result, event notices, corpse view, cell events at a crossing and the nested planner (R2-ENGINE-5130, R2-ENGINE-5131, R2-ENGINE-5132, R2-ENGINE-5133, R2-ENGINE-5134, R2-ENGINE-5135, R2-ENGINE-5136, R2-ENGINE-5137, R2-ENGINE-5138, R2-ENGINE-5139, R2-ENGINE-5140, R2-ENGINE-5141; grades on those claims).
 
-
 Second-game town set 3, where it touches this page (EN `allods2.exe`). The inn reward list has no entry beyond the bag items, the named item, the spell item, the potion, gold, training, the ally and the enchant copy; the enchant step is X x L / 8,000,000 with L from 1 to 20 by effect tag in EN, and the EN builder writes no worn piece (R2-ENGINE-5160, High / Medium; amends R2-ENGINE-3970). The client writes a unit's heading +0xec from `npcnames.txt` when the server sends no name; the town producer's units carry an empty name in EN and RU, and the eight EN sites left open read the field (R2-ENGINE-5168, High / Medium; amends R2-ENGINE-4643 and R2-ENGINE-910, whose RU sender is `L2.00060`). The painters choose the ink of a room button by the hover index only, and none tests whether the button can act (R2-ENGINE-5171, High / Medium; amends R2-ENGINE-3931). The enchant roll takes a named row by running sums and repeats a draw that falls in an unnamed one, and its RU level roll equals the EN one (R2-ENGINE-5161, High; amends R2-ENGINE-5020). A shop speech line follows only the drop of a held shelf item of nonzero price on the deal table (R2-ENGINE-5165, High / Medium). Town 3 has a square, an inn and a shop, and no services page was found (R2-ENGINE-5172, High / Medium).
-
 
 Second-game AI set 4: idle order 0xc and strike target, the known-spells bit and the participant owner, unit draw palette, a held patrol goal, cell event readers, script action 6 triggers, area cells, the serverID order, the stand-in walk, the order panel mask, the draw divisor and StaticScanAhead (R2-ENGINE-5100, R2-ENGINE-5101, R2-ENGINE-5102, R2-ENGINE-5103, R2-ENGINE-5104, R2-ENGINE-5105, R2-ENGINE-5106, R2-ENGINE-5107, R2-ENGINE-5108, R2-ENGINE-5109, R2-ENGINE-5110, R2-ENGINE-5111; grades on those claims).
 
 
+
 Second-game town set 4, where it touches this page (EN `allods2.exe`). A save holds no map Inn offer and no quest entry, whether open, finished or failed (Medium: virtual calls in the serializers); changes a quest already made to a Player, a unit or a pack stay (Medium); what a LOAD does to the entries of the running program is Unknown; the session start `L2.00222` deletes every entry after a map build (R2-ENGINE-5193, High / Medium / Unknown). Fire Ball sends one cell effect of life 22 and Acid Stream one of life 18 per cell; Wall of Fire, Poison Cloud, Wall of Earth, Light and Darkness send a start at area update 1 and a stop at D + 2 or earlier, D = 16 x AreaDuration + floor(16P/10) (R2-ENGINE-5195, High / Medium). A shield has type byte 1 and ID kind 2 (R2-ENGINE-5196, High). One effect of size 70 adds exactly 8750 to an armour price (R2-ENGINE-5197, High / Medium). A Shop with no type-11b entry keeps an unset stock record; no installed map has one (R2-ENGINE-5198, High / Medium / Unknown). MagicItems rows are 1..5 books, 6..34 scrolls, 35..63 super scrolls, 64..76 potions; a shop book is built from its row by name and carries its spell as an effect, and its shelf copy has quantity 1 (R2-ENGINE-5199, High / Medium). The Inn mode word, the gate sounds, the square clocks and the shop keepers are R2-ENGINE-5190 (High / Medium), R2-ENGINE-5191 (High / Medium), R2-ENGINE-5192 (High / Medium / Unknown) and R2-ENGINE-5194 (High / Medium). Amended there: R2-ENGINE-265 (the source book gets quantity 2, the shelf copy 1), R2-ENGINE-1824 and R2-ENGINE-2337 (the power is exact at size 70, EN), R2-ENGINE-2110 (no default record on no match), R2-ENGINE-2372, R2-ENGINE-4086 and R2-SESSION-563 (no quest list is written), R2-ENGINE-2758 (the name compare is exact) and R2-ENGINE-4521 (`L2.03151` deletes by player index, or all for 0).
+Second-game client set 1, where it touches this page (EN `allods2.exe`). The use arm of a Multiplayer Church does not heal: under Winsock it hands the player's connection entry to the release calls and marks the player for removal (Medium), under another transport kind it does nothing (R2-ENGINE-5252, High / Medium; amends R2-ENGINE-2632). Safe mode (Alt+Q, World +0xbbe8) makes the AI step every group and unit; with it off, groups and units marked inactive are skipped, and off is the start value; turn and script tracing only print chat lines (R2-ENGINE-5260, High / Medium; amends R2-ENGINE-304). A structure with LightRadius R lights the corners of its footprint box moved by R - 1, under the Lighting option and with health above 0 (R2-ENGINE-5261, High / Medium; amends R2-ENGINE-448 and R2-ENGINE-2798), and its pulse runs on a view counter that no mission resets (R2-ENGINE-5250, High / Medium). Message 0x451, which stops the music and shows the connection list, has seven senders: four connection windows, message 0x45c in mode 3 and two character pages (event names Medium) (R2-ENGINE-5253, High / Medium). A LOAD inside the same town plays the music on with no position store; from a menu or another town, and for a mission, the track starts at 0 (R2-ENGINE-5255, High / Medium).
+Item cast on the wire: the server's item writer sends a casting item as the pairs (0x29, spell) and (0x32, low byte of the power word) and no duration; the client computes the Duration text (R2-ENGINE-5317, High / Medium). The client puts these pairs after the item's own template tags and a `Magic:` tag; the card prints in that order (R2-ENGINE-5315, R2-ENGINE-5318, High / Medium).
+
+Item card and speaker 23 in the client: the spell lines of an item come from the pair (0x32, power) by fixed formulas, the Duration being a word divided by 16.0 (R2-ENGINE-5314, High / Medium). Dialogue speaker 23 is Dina, in mission 40 the map's own Mage_Hero (R2-ENGINE-5312, High / Medium).
+
+A hovered ROM2 creature with dword +0x28 = 2 shows, with panel flag +0x70 = 0, the text sheet and no picture; nonzero, only infowindow\<InfoPicture>2.bmp (30 unit types ship one). EN read; RU equal but for field offsets and child ids (R2-ENGINE-5311, High / Medium).
+Second-game save set 1, where it touches this page (EN `allods2.exe` unless stated).
+- The application mode word +0x5d8 is 0 for a joined client, 1 for a host with its own player, 2 for the campaign and 3 for a server-only process (R2-ENGINE-5220, High / Medium; the mode names in R2-ENGINE-1845, R2-ENGINE-5011 and R2-ENGINE-5016 are partially retracted). The experience award runs only where the server object is ticked: campaign, host or server-only process,
+  not a joined client (Medium). A Player's last-write time +0xa74 is 0 before its first character write (amends R2-ENGINE-2170
+  and R2-ENGINE-3729).
+- The campaign map build gives each group its first order: stand for owner number 1, Guard B for the others. That order
+  stores command +0x14, the reach byte. LOAD gives no first order. A map with Session +0x74 not 0 takes another call that
+  reaches Guard B; the first store there was not followed (R2-ENGINE-5221, High / Medium; amends R2-ENGINE-4941). Command +0x71 is 1
+  or the template row's byte.
+- LOAD keeps a Building's saved footprint (R2-ENGINE-5222, High / Medium; amends R2-ENGINE-1221 and R2-ENGINE-2395).
+- A unit given away by action 19 is saved with middle flag byte 1 and loads with +0x204 = 1 (R2-ENGINE-5223, High / Medium;
+  amends R2-ENGINE-3750).
+- A New Character's A +0x2d is the chosen face, not 1 (R2-ENGINE-5226, High / Medium / Unknown; R2-ENGINE-3730 is
+  partially retracted; amends R2-SESSION-670).
+- A queued nested point acts in the same effect-list tick as its transport when a later member follows the transport,
+  otherwise on the next tick (R2-ENGINE-5228, High / Medium; amends R2-ENGINE-660 and R2-ENGINE-2752).
+- A non-Human unit's +0xa0 is the template's value until a recompute stores +0x9c times owner +0xa5c / 100, 95 percent in play
+  (Medium); its bag insert index is 0x7fff until a player-message arm stores another value (R2-ENGINE-5224, High / Medium).
+- A join that loads a character file copies its section B to the Player's count array; that the counts reach the cards is
+  Medium (R2-ENGINE-5225, High / Medium).
+- The writers of the named Token, Unit and Player words of a save are listed in one table (R2-ENGINE-5227, High / Medium).
+- The save's town tail holds Hall rows, open places and hotkey cells (R2-ENGINE-5230, High / Medium).
+- No routine found uses session bytes 5048..5447 (R2-ENGINE-5229, High / Medium; amends R2-ENGINE-760 and R2-SESSION-560).
+- The store of the character list key +0x3d8 has the application as its base (R2-ENGINE-5231, High / Medium; amends
+  R2-ENGINE-2794 and R2-SESSION-778).
+
+Second-game saves, set 4, where it touches this page (EN and RU `allods2.exe`). The reach byte +0x12c starts at 1 and holds the
+last equipped weapon's reach byte; no installed Units row names two items (R2-ENGINE-5400, High; amends R2-ENGINE-1144). The Group
+constructor stores no group number +0x1c, and no store was found after 12 of its 15 calls, those of the hero, placement and
+companion producers among them. So a group made in play has whatever number the memory held, not 0, and the party's Groups carry
+such a value (Medium) from mission to town and through SAVE and LOAD (R2-ENGINE-5406, High / Medium; amends R2-ENGINE-2280). No
+save holds the random generator's state. A town LOAD leaves it seeded from timeGetTime, a mission LOAD seeds it again with
+time(0), in whole seconds, when it makes the AI machine (Medium) (R2-ENGINE-5408, High / Medium). The other claims of the set
+amend or build on claims cited here and change no rule of this page: a unit's effect list across LOAD and victory (R2-ENGINE-5404,
+High / Medium); the start value of a timed inn delivery (R2-ENGINE-5405, High / Medium / Unknown; amends R2-ENGINE-2367);
+unfinished area effects in a save (R2-ENGINE-5407, High / Medium / Unknown); the order of the campaign save blocks
+(R2-ENGINE-5401, High / Medium); the client's animation count, which is not saved (R2-ENGINE-5402, High / Medium); the mode test
+before EnterInn (R2-ENGINE-5403, High); the 22 raw bytes of a Building (R2-ENGINE-5409, High / Medium).
+
+Second-game saves set 3 (additions): party point of the global map, cloud cells after LOAD, unmatched building word, cell key and outcome detector, tick period and
+counter after LOAD, session timer, load term of the speed, held marks after LOAD, row-loop thread and party facing, spell range byte, save folder and save
+name compare (R2-ENGINE-5340, R2-ENGINE-5341, R2-ENGINE-5342, R2-ENGINE-5343, R2-ENGINE-5344, R2-ENGINE-5345, R2-ENGINE-5346, R2-ENGINE-5347, R2-ENGINE-5348, R2-ENGINE-5349, R2-ENGINE-5350, R2-ENGINE-5351; amending R2-SESSION-185, R2-SESSION-177, R2-ENGINE-433, R2-ENGINE-759, R2-ENGINE-2752, R2-ENGINE-676, R2-ENGINE-628, R2-ENGINE-2131, R2-ENGINE-673, R2-ENGINE-1114, R2-ENGINE-1182, R2-ENGINE-760, R2-ENGINE-1830, R2-SESSION-274, R2-ENGINE-693, R2-ENGINE-694, R2-SESSION-363, R2-ENGINE-4892, R2-ENGINE-961, R2-ENGINE-602, R2-ENGINE-3086, R2-ENGINE-2791, R2-ENGINE-2635, R2-ENGINE-2805, R2-ENGINE-440).
+
+## Second-game client set 3: Alt letters and signpost names (additions)
+
+Alt+S saves a screenshot and never reaches the server; the letters that send message 0x46 sub 0x80 are B..Y without S (R2-ENGINE-5378, High / Medium; amends R2-ENGINE-304). A signpost wholly out of sight stays drawn on explored ground but is not hovered and shows no name, unless its owner's relation bit 8 is set (R2-ENGINE-5376, High / Medium). A structure wider than one cell is judged by its last known column. An unseen unit is neither drawn nor named, unless its owner's relation bit 8 is set and its +0x1b8 bit 0x80 is clear. The minimap repaints only when the tick count differs by 11 or more from its stored one, which message 0x408 resets (R2-ENGINE-5375, High; the gate is R2-ENGINE-4175's). The item Quest Documents (0xe4d) put on a sheet slot opens the documents page; in the local phase 2 the idle routine then skips the local steps, so the mission stands still (R2-ENGINE-5377, High / Medium).

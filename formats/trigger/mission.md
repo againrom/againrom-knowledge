@@ -54,6 +54,11 @@ A hired unit does not match (no later naming found, Medium): the hire loop build
 first. An actor joined in a mission is scanned after the party's earlier members when a LOAD binds again
 (Medium for that order). — PARTY-060
 
+10006 is used in 151.alm only, by five actions and six checks. The first named male mage with face 4 in the flat list is
+taken, quest NPC or not. The shipped data builds one such actor, the NPC joined in mission 140 (Humans row 43); that no
+shipped party holds another is Medium. Without him no placement of the map matches and the eleven nodes are not
+built. — TRIG-227
+
 The resolution happens while a script is bound, once per node reference: at map load, and again when a
 saved game is restored, after the players and the actor registry are loaded. No check or instant arm
 calls the resolver, and no other routine in the swept image compares against the hero band. — TRIG-HEROBIND-077

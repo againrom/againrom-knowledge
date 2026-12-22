@@ -277,7 +277,7 @@ step, holds HP 30 and charge and recovery 1, and first ticks on c+1.
 | c+1 | caster phase 0 sends 0x8b, 5 segments; projectile driven on c+1..c+5 |
 | c+2 | phase 5 releases a SpellTransport of count 10 |
 | c+11 | transport fires, appending its PointEffect |
-| c+12 when the transport is the last effect; c+11 only if the unread iterator fixes the successor before the visit | PointEffect applies DirectDamage; 0x73 sent and applied in that timer step |
+| c+12 when the transport is the last effect, c+11 when another node follows it; the iterator fixes the successor before the visit (SESS-239) | PointEffect applies DirectDamage; 0x73 sent and applied in that timer step |
 
 The schedule is a Medium composition. A trap spell whose row is not
 delivery 2 sends no cast message and its effect is first visited on c+2; a
@@ -319,6 +319,12 @@ is at `L00117`. — MOVE-149
 The relocation of a type 0x1a cell record needs a free footprint at the target. It releases the old cells' occupancy
 slots, stores the target cell with a centred sub-cell and takes the slots of the new cells. The cell-record hash is the
 only registry these bodies change (Medium for others in unread callees). — UNIT-374
+
+At the cell centre the step clears its stride counters, releases the claim of the old cell and empties the dynamic route list; the
+executor clears the order's progress. When the unit does not yet face the next cell, the step start only turns it: the next cell, the
+claim and the progress stay, and no stride counter is set. No callback slot is called in either case. — UNIT-452
+
+A cost byte of 0 at the step's divide raises an error that no frame read resumes (Medium for the program's end). — SESS-238
 
 The step and its stepper touch these mover words: reads `+70`, `+80`, `+a6`, `+aa`, `+ac`, `+ae`,
 `+b0`, `+b1`; writes `+72`, `+76`, `+80`, `+a6`, `+a8`, `+aa`, `+ac`; neither body has an operand at the
@@ -586,3 +592,11 @@ The direct calls of the teardown from `L04740` to its return include no cell, sl
 routine and no instruction names either manager global; callees and virtual targets are unread, so that the claim
 bits at the stored footprint and the slots after the empty cell stay set after an early release is Medium (MOVE-332,
 MOVE-309, MOVE-095).
+
+## Occupy calls and the first step after a LOAD (first game)
+
+- The occupy `R0050` runs at placement, teleport, script relocation and once per cell entry, not once per step. Mover
+  `+0x82..+0x85` hold the cell and sub-cell of the last entry. Exception: the join walk replaces the mover after
+  placement, so a carried member holds 0 there until its first cell entry (UNIT-428, MOVE-121).
+- After a LOAD, in a process that owns the simulation, an off-centre actor continues its crossing in the first sub-tick's actor walk (SESSION-223,
+  SAV-CROSSNEXT-585).

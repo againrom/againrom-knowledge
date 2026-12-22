@@ -115,3 +115,14 @@ order of the whole exchange is Unknown. — R2-SESSION-534
   reference to it, and RU was not scanned at its entry (R2-ENGINE-4586; amends R2-ENGINE-1852).
 - Transport kind 4 is Winsock; the other kinds open COM objects. The Multiplayer Church acts only under kind 4, so under
   a COM provider a use does nothing after the kind test (R2-ENGINE-4587; amends R2-ENGINE-2632 and R2-ENGINE-3083).
+
+## Process roles and the server key (additions)
+
+EN `allods2.exe`, static reads.
+
+- The application mode word +0x5d8 names the role: 0 joined client, 1 host with its own player, 2 campaign, 3 server only.
+  Modes 1, 2 and 3 create the server object. Mode 1 and the mode 0 start `L2.08717` run the client handshake. Message 0x441
+  also stores mode 0; its routine `L2.13378` creates no server and connects through other calls. Only a process with a server object ticks
+  the session and pays experience (Medium that no other route exists). — R2-ENGINE-5220
+- Message 0xe carries the server key at +0xa. The server answers message 0xf with it. The key comes from a global with no
+  store found, so the value sent is 0 (Medium). — R2-ENGINE-5231

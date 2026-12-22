@@ -50,7 +50,7 @@ Only the fields this specification pins. `+0x00..+0x3b` is the `Token` base, who
 | +0x46 | u8 | **Materials row index** — `R0957(name)`, the **16**-row table; entry 0 is `Iron`. The `Armor` constructor bounds this one, not `+0x45`: the byte at object offset `+0x46` is read at `L13009` and compared with `0xf` at `L13010` |
 | +0x47 | u8 | serialized, unread |
 | +0x48 | u16 | `ftol(shape.MagCap × material.MagCap)` — the only fill value taking no column |
-| +0x4a | i16 | **per-unit weight**, default 1; `ftol(col3 × shape.weight × material.weight + 0.5)` |
+| +0x4a | i16 | **per-unit weight**, default 1; `ftol(col3 × shape.weight × material.weight + 0.5)`; the sign of col3 is not tested, so -1 stores 0 or a negative word (`UNIT-487`) |
 | +0x50 | u8 | slot (`Armor`/`Shield`) or runtime column 11, else the literal 1 (`L04087`) |
 | +0x52 | u16 | **to-hit bonus** — `Weapon::Equip` adds it to the actor's to-hit modifier `+0xe6` |
 | +0x60,+0x61 | u8 | damage `(base, spread)`; see [item formulas](effects.md) |

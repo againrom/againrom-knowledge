@@ -201,10 +201,15 @@ Native use/SAVE/cold-LOAD replay and first client publication remain Unknown.
 Setup copies class byte +0x40 to selector word +0x0e. Selector 66 branches
 on configuration +0xb8 equal to 4. That arm calls
 collection helpers and writes receiver +0x50; the other arm gates on receiver
-+0x28/+0x34 and can write +0x1c and call a request routine. The player-visible
-effect, once/per-mission conditions and receiver persistence remain Unknown.
-An owner observation at a verified class-66 placement with each configuration
-branch would settle that boundary. Classes 39/40 have no dedicated test in
++0x28/+0x34 and can write +0x1c and call a request routine. The value is the
+connection mode: 0 serial, 1 modem, 2 IPX, 3 TCP/IP of DirectPlay, 4 the own
+TCP/IP code. With 4 the action closes the player's connection, and a later
+server pass takes the actors off the map and removes the Player if its byte
++0x3d is set. With any other
+value the action exports the character, and the client can post string 203,
+"Your character is saved." A character file is written only in network mode with
+`server+0x150` = 0. No arm read writes a SAVE document; what the player sees
+at the disconnect was not run (SESS-248). Classes 39/40 have no dedicated test in
 the bounded local use action. If both nearby lookups resolve that Building,
 the action performs no selector-specific mutation or notification. Mission
 scripts, other receivers and visible native behavior remain Unknown.

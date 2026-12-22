@@ -64,3 +64,11 @@ By `ITEM-260` and `MAGIC-502` a charges-only Effect is applied once through Effe
 charges-only potion acts once, a repeated charges-only stat spell adds again, and a mana potion (kind 9) adds to
 `+0x9a` capped at `+0x9c` with no class test in the arm (the route from item use and the recompute are Medium) (`ITEM-354`, with `ITEM-261`
 amended by it).
+
+First-game message 0x73 carries a victim id and a health value only. On a loss its arm adds the numeral, calls the victim's
+slot `+0x68` and stores the health, the same for a siege rider's hit as for any other; the burst's later hits send their own. —
+ANIM-328
+
+The numeral is font 2 text from its left edge: a shadow pass at (+1,+1) with the fixed ramp `L03613`, then the face with the
+16-word ramp of the victim's owner. The class word TileSize scales the start offset, 16 px sideways and 48 px up per unit,
+and not the glyphs. — ANIM-329

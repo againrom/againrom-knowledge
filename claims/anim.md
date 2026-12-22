@@ -666,7 +666,7 @@ attributed)
 | ANIM-095 | Five `vt+0x68` calls in the client dispatcher emit the hurt event: the `0x73` arm passes 0, 1 or 2 from the drawable's health before the message, and the state-sync stage switch passes 3 on stage 0→1 and 2 on 1→1. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0405](../experiments/EXP-0405-hurt-voice-bank/) |
 | ANIM-096 | For a hero-shaped drawable each hurt branch has one source: the bank follows `+0x18c` bits 0x2 (mage) and 0x4 (sex), the field follows k, and equipment and the drawn class change only the no-damage cue. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0405](../experiments/EXP-0405-hurt-voice-bank/) |
 | ANIM-119 | The five voice readers `vt+0x6c`..`+0x7c` each read one bank slot, except `+0x6c` (`command1..3` or `defend`) and `+0x78` (`select1` or `select2`), which draw once from `rand()`; they write only the stamp `unit+0x190`. | High / Medium / Unknown | ● active | [EXP-0445](../experiments/EXP-0445-command-voices/) |
-| ANIM-120 | The default drawable constructor sets the voice stamp `+0x190` to 0, so a first command or selection reply is admitted once `timeGetTime` reaches 3000 ms (2000 ms for the selection reply); the copy constructor carries the source's stamp. | High / Medium / Unknown | ● active | [EXP-0445](../experiments/EXP-0445-command-voices/) |
+| ANIM-120 | The default drawable constructor sets the voice stamp `+0x190` to 0, so a first command or selection reply is admitted once `timeGetTime` reaches 3000 ms (2000 ms for the selection reply); the copy constructor carries the source's stamp. | High / Medium / Unknown | ● active (amended) | [EXP-0445](../experiments/EXP-0445-command-voices/) |
 
 ### ANIM-BLOW-019
 
@@ -1132,6 +1132,8 @@ type.
 - **First reply.** Executed: after the constructor, `+0x6c` plays no recording at clock 2999 and plays one at 3000. The comparison is unsigned and the clock is `timeGetTime` (WINMM), so a first reply of the five voice readers is refused only while `timeGetTime` is below the threshold.
 
 **Confidence.** **High** for the constructor's value, the copy, and the first-reply boundary. **Medium** that every drawable starts from the constructor: five direct constructor callers and no vtable or clone path were found, and the load path to them was not traced. **Unknown** the stamp of a drawable made by a bulk copy, and the first-reply result in the first 3000 ms after the operating system's clock starts or after the 32-bit clock wraps.
+
+**Amended.** The first reply in the first 3000 ms and after the 32-bit wrap is read in `UNIT-475`: it is refused without a stamp or a draw.
 
 ## Projectile driver and draw
 
@@ -3603,7 +3605,7 @@ state drops to 0 between two cells. Settle with a run logging `+0x74` and `+0xa0
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-209 | Only `L17128` and `L17129` (stage arms 0→1, 1→1) store immediate 6 at a byte `+0x84`; unless one of four untraced register stores writes 6 on LOAD, a hero loaded dead at stage 2 to 4 derives his class from his slots (Medium). | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+| ANIM-209 | Only `L17128` and `L17129` (stage arms 0→1, 1→1) store immediate 6 at a byte `+0x84`; unless one of four untraced register stores writes 6 on LOAD, a hero loaded dead at stage 2 to 4 derives his class from his slots (Medium). | High / Medium | ● active (amended) | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
 
 ### ANIM-209
 
@@ -3630,6 +3632,8 @@ not classified.
 the body's drawn class before and after.
 
 **Amends.** None. **Extends.** `HERO-191`, `HERO-190`.
+
+**Amended.** The four register stores and the overlapping stores are traced in `UNIT-451`: none writes 6 to a loaded hero's drawable.
 
 ## First projected actor of a session entry; message-line wrap and paint order (EXP-0721)
 
@@ -3927,6 +3931,44 @@ consumes 0x402 first; readers of the planes outside the paint were not searched.
 
 **Extends.** `ANIM-REGISTER-083`, `ANIM-113`.
 
+## A movie fade of zero length and a blit past mapped memory (EXP-0742)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-411 | A movie fade with equal start and end frames makes all 768 palette bytes 0 until another fade record starts, if the FPU masks its exceptions (Medium). A blit past mapped memory faults; that the process then ends is Medium. | High / Medium | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
+
+### ANIM-411
+
+Listings `evidence/nav/r2-rom1/q8-*.txt` and `evidence/nav/r4-rom1/q8-filter.txt`; for the decoder,
+`experiments/EXP-0447-cutscene-presentation/evidence/static/dll-presentation.txt`, range `D00074..D00075`.
+
+- Arm. `R2092` stores the start factor in `+0x33c`, the step (end factor - start factor) / (end frame - start frame) in
+  `+0x340`, and the frame difference in `+0x344`. At equal frames the divisor is 0. The step is plus or minus infinity,
+  or not-a-number when both factors are equal.
+- Apply. `R2094` adds the step to the factor and stores the 32-bit sum. Each palette byte times the factor goes
+  through `R0279`, and the low byte of the result is kept (`L22903`).
+- `R0279` stores a 64-bit integer. Infinity and not-a-number give the integer `0x8000000000000000`, whose low byte is
+  0. A palette byte of 0 times infinity is not-a-number and gives 0 as well. So all 768 bytes are 0 from the arming
+  frame.
+- End. The count goes from 0 to -1 and is tested for 0 after the step, so the fade does not end by itself. A later fade
+  record sets all fields again; otherwise the picture stays black to the end of the movie.
+- FPU state. The start-up call `L03714` changes the precision bits only (value 0x10000, mask 0x30000), so the exception
+  masks keep the process default, which is masked. That default was not read from the program.
+- Blitter. `_SmackBlit@44` of `SMACKW32.DLL` (`D00074`..`D00075`) tests the width, the height and the mode, adds
+  row times pitch and column to the base and calls an inner copier. It checks no address and holds no handler.
+- So a source past the end of mapped memory raises an access violation inside the copier. The player's chain in the
+  program has no try block (`VIDEO-083`), and the process filter `L22304` handles only the C++ throw code (`AI-1403`).
+  The frames above the player's callers were not read, so that the process ends, with the screen surface locked, is
+  Medium.
+
+**Confidence.** High for the arithmetic, the kept low byte and the missing checks. Medium for the black palette, which needs the
+FPU's masked state, and for the end of the process: neither was run, and the 16-bit inner copiers were not read.
+
+**Unknown.** Both outcomes on a running original. Run: a copy of the EN install with one movie sidecar whose first fade
+has equal `start` and `end`; play that movie from the cutscene list and note the picture after that frame.
+
+**Amends.** `VIDEO-083`, `VIDEO-084`.
+
 ## Sample service refusals, a shot's geometry before its first draw, attack messages against a run, spell sound order (EXP-0726)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -4050,3 +4092,183 @@ Windows `evidence/nav/r2/q12-*.txt`; dispatch table `q12-table.txt`.
 **Unknown.** Whether an accepted request is audible: the service can refuse it (`ANIM-311`).
 
 **Extends.** `ANIM-311`.
+## The moving draw state, the damage message, the numeral and the registration phases (EXP-0730)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-327 | In ROM1 drawable `+0x74` becomes 1 on the first 0x401 driver call after message 0x6b of the first position step, not at order acceptance; it returns to 0 on the driver call that finds `+0xa0` zero, with no message sent. | High / Medium | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+| ANIM-328 | ROM1 client arm 0x73 reads only a victim id and a new health: on a loss it adds a numeral, calls the victim's slot `+0x68` and stores the health. It tests no attacker or class; the arm itself builds no other object for a siege rider's hit. | High / Medium | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+| ANIM-329 | The ROM1 damage numeral is font 2 text drawn from its left edge, shadow at (+1,+1) then face; the face uses the victim owner's 16-word ramp at `L02665`; TileSize scales only its start offset (16 and 48 px). | High / Medium | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+| ANIM-330 | ROM1 plane-4 units (stage 2 or more, or `+0x18c` bit 0x80) are drawn in painter phase 3 with no registration record; an ordinary unit appends in phase 4 after its cell's structure, an air unit in phase 8 at any stage. | High | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+
+### ANIM-327
+
+Windows `evidence/nav/r1-rom1/q1-*.txt`, `evidence/nav/r3-rom1/q1-setter.txt`.
+
+- Sender. `R0550` runs after the executor call inside the actor tick (`q1-tick-call.txt`). With the packed position
+  changed and both sub-cell bytes of the sampled start equal to 0x80 it posts the step message with facing
+  `2*mover+0xae` and count `mover+0xaa`. With the position unchanged and a turn pending it posts 0x6d instead.
+- Client arm. The 0x6b arm stores the count at `+0xa0` (`L02516`), 1 at `+0x84` (`L22331`), the facing at `+0x85`
+  and the deltas at `+0x88` and `+0x8c`. It writes no `+0x74`.
+- Driver `R0548`. With `+0xa0` zero it stores 0 at `+0x74` (`L02484`). Otherwise its tail copies the signed byte
+  `+0x84` to `+0x74` (`L02480`) and then decrements `+0xa0` (`L02481`).
+- So one crossing keeps `+0x74` at 1 for `mover+0xaa` driver calls. The next crossing's 0x6b renews the count. At the
+  goal or before an obstacle no further 0x6b comes, and the first driver call after the count reaches 0 stores 0.
+- Order acceptance. The setter `R0301` stores order fields and posts nothing (`AI-375`). The first position step
+  follows in the same server pass only for a centred unit already facing the step (`MOVE-090`, `AI-371`); otherwise the
+  unit first turns, draw state 5 by 0x6d, and state 1 waits for the later step.
+
+**Confidence.** High for the sender, the arm and both `+0x74` stores in the listings. Medium for the count of ticks
+between acceptance and the state: it composes `AI-371`, `MOVE-090`, `AI-509` and the message and driver order of
+`ANIM-251`; no run was made.
+
+**Unknown.** The wall-clock delay from click to the first driver call. Run: EN mission 10, one hero at rest facing east,
+order a walk two cells east and then two cells west; log `+0x74`, `+0x84` and `+0xa0` at each entry of `R0548` with
+the arrival of messages 0x6b and 0x6d at `R0509`.
+
+**Extends.** `ANIM-STATE-002`, `ANIM-MSG-005`, `ANIM-135`.
+
+### ANIM-328
+
+Windows `evidence/nav/r1-rom1/q3-client-73.txt`, `q3-rider.txt`.
+
+- The arm `L02661` reads the victim id at message `+0xa` and the new health at `+0xc`. No other message field is read.
+- With `view+0xaa4` set and the stored health `+0xfc` above the new one it builds a numeral on the stack (`R0566`,
+  value old - new) and hands it to the list at `view+0x3f3c` (`R0568`).
+- It then calls the victim's slot `+0x68`: with 0 when the two healths are equal, with no other test; else with 1 or 2,
+  unless the stored health is -10 or less (`L22904..L22905`). It stores the health and refreshes the panels when the
+  victim is selected.
+- Rider `R0246` calls `R0002` first (`L03045`), which builds the effect and its transport (`ANIM-115`), and
+  then sends 0x73 for the direct hit through `R0561` (`L02654`). The burst's later damage sends its own 0x73.
+
+**Confidence.** High for the arm's fields and calls and for the rider's order. Medium that the burst's blow shows as a
+separate numeral: the merge key is the sub-tick (`ANIM-071`), and the two ticks come from `ANIM-115`.
+
+**Unknown.** What slot `+0x68` builds: its callee was not read here.
+
+**Extends.** `ANIM-095` (the values given to slot `+0x68`), `ANIM-124` (the arm's reads), `ANIM-115`, `ANIM-NUM-020`.
+
+### ANIM-329
+
+Windows `evidence/nav/r2-rom1/q7-*.txt`, `evidence/nav/r4-rom1/q7-ramp-refill.txt`; operand census `q7-refs-ramp.txt`.
+
+- Palette. The constructor `R0566` takes a ramp argument; for 0 it uses `L02665 + (owner+8 << 5)` with the owner at
+  victim `+0x14` (`L22906..L02667`). A row is 32 bytes, 16 colour words. The unit-class loader `R0395` fills the
+  rows from palette words of the owner's picture (`q7-ramp-fill.txt`).
+  A second routine, `R1368`, refills them from the same palette offsets (`L22907..L22908`).
+- Scale. Slot `+0x20` of the victim returns class `+0xd0` (`R0586`), loaded under the key `TileSize` (`L05673`).
+  Arm 0x73 multiplies it by 16 for the start x, negative when the victim's owner is not the local player, and by -48
+  for the start y. The glyphs are not scaled.
+- Origin. `L14584` draws at x = `rec+0xc` + victim `+0x60` and y = `rec+0x10` + victim `+0x64` - victim `+0x68`, with
+  anchor flags 0, so the point is the text's left edge and the top row of its cell.
+- Two passes. `R0571` with offset 1 draws at (x+1, y+1) with the ramp at `L03613`, the shadow ramp slot `+0x18`
+  returns (`R1278`), then at (x, y) with the owner's ramp. The font is `[L02677]`, font 2.
+
+**Confidence.** High for the ramp address, the scale source, the offsets and the two passes. Medium for the picture the
+rows are filled from: the loader was read at the copy only.
+
+**Unknown.** The colour words on screen; they depend on the surface format.
+
+**Extends.** `ANIM-NUM-020`, `TEXT-078`.
+
+### ANIM-330
+
+Windows `evidence/nav/r2-rom1/q10-*.txt`, `evidence/nav/r4-rom1/q10-phase3-head.txt`; caller census `q10-callers-append.txt`.
+
+- Four direct calls reach the append routine `R1821`, all in the painter `R0379`: `L17453` (flat structures,
+  phase 2), `L17454` (other structures, phase 4), `L17455` (plane 2 units, phase 4), `L17456` (plane 3, phase 8).
+- Plane choice. The unit's registration slot `R1405` uses selector 2 only when the unsigned byte `+0x15a` is below 2
+  and `+0x18c` bit 0x80 is clear; otherwise selector 4, plane `view+0x9c`.
+- Phase 3 (`L22909..L22910`) reads plane `+0x9c` and then plane `+0x98`. For each cell object with `+0x78` zero it
+  calls the shadow and body slots. It holds no call of `R1821`. So a plane-4 unit or corpse is drawn before every
+  object of phase 4 on the whole map and leaves no record for the hover walk.
+- Phase 4, per cell: the structure draws and appends, then the ordinary unit appends and draws. The unit needs `+0x78`
+  zero. When its effect list at `+0x128` holds an entry with high word 0x26 (`R0615`), the owner row's bit 3 must
+  also be set; otherwise it neither appends nor draws.
+- Phase 8 appends an air unit when `+0x78` is zero. No stage or `+0x18c` test stands there, so a dead air unit on plane
+  3 still appends.
+- A unit with stage 0 or 1 stays on plane 2 and appends as a living one.
+
+**Confidence.** High: the three phases, the plane choice and the caller census are read; the census sees direct calls,
+and the append routine has no address in a data section.
+
+**Unknown.** What `+0x18c` bit 0x80 means on a shipped map, and the meaning of effect 0x26.
+
+**Amends.** `AI-768` (its Unknown on alternate units and corpses).
+
+**Extends.** `ANIM-CATEGORY-084`, `ANIM-WALKORDER-088`.
+
+
+## Map view: what is presented, what takes the pointer, the sack plane and the marquee (EXP-0738)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-387 | The map view builds one damage rectangle, the whole view in four cases. The pointer hits registered unit and structure rectangles, last first. One routine asks for a minimap rebuild, every 320 ticks or forced (Medium: only it). | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| ANIM-388 | Map view plane `+0x98` holds one sack drawable pointer per cell. Children 2 and 3 are the pack strip and the spell book panel (names Medium). The marquee draws once its width and height are both nonzero, at 1 px. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+
+### ANIM-387
+
+Listings `evidence/nav/r3-rom1/q7-*.txt` and `evidence/nav/r6-rom1/q7-*.txt`.
+
+- Damage. `R1657` empties the rectangle `view+0xf4` and unions the rectangles of what can change: seen cells when
+  Animation is on or `view+0xdc` is set (`L22911`, `L22912`), sack cells, flying objects, the effect list
+  `view+0x3f40` and drawables. Lighting widens one of these sets (`L22913`). Its one caller is the frame routine
+  `R0379` (`L13409`), which clips it to the view.
+- Whole view. The frame routine replaces the rectangle by the view when: the scroll position differs from the last
+  frame (`L22914`); `view+0xe0` is set, for one frame (`L22915`); the sum of the child 2 and child 3 pointers and
+  `view+0xa1c` differs from `view+0x104` (`L22916`); or child 2 is open with its field `+0x20a8` nonzero
+  (`L22917`).
+- Present. The order is `MENU-238`'s. With the child set unchanged the rectangle of children 2 and 3 is taken out of
+  `view+0xf4` and presented by itself (`L21726`..`L09621`), then `view+0xf4` (`L09622`). F12 adds one more.
+- Hit rectangles. The frame routine registers a rectangle and an id through `R1821` at four sites: two for
+  structures (`L17453`, `L17454`), one for ordinary units (`L17455`) and one for air units (`L17456`), as
+  `AI-768` reads them. Whether a sack gets a rectangle is Unknown (`MENU-206`); the hover finds it through plane
+  `+0x98` (`ANIM-388`). The hover test `R0218` walks the list from the last entry to the first and intersects each
+  rectangle with a 2x2 box at the pointer (`L22918`). It reads no picture pixel. The rectangles of children 2 and 3
+  cover the map.
+- Selection `R0212`: a box smaller than `screen width * 10 / 640` on both axes is a click. A larger box takes a
+  registered object when the common area is more than half of its rectangle.
+- Minimap rebuild. Message `0x404` is sent to `campaign+0xd8` at one place, `L22919` in `R0532`. Five more pushes
+  of the value lie in library code (`L22920`, `L22921`, `L22922`, `L22923`, `L22924`): one calls slot
+  `+0xa8`, four call `SendMessageA` on a window. The routine runs its body while bit 0 of `+0x3dc` is set and the tick
+  `+0x3e0` is a multiple of 320, or its argument is nonzero. Its three callers are the `0x401` arm (`L22925`,
+  argument 0), the Ctrl+N day/night key (`L22926`, 1; `MENU-057`) and the map load (`L10923`, 1).
+- Message lines. Times are arguments of the posts: 2000 ms for key toggles and speed, 3000 for skill, pickup and gold,
+  5000 for player notices, 10 000 for chat (`MISSION-MSGPOST-058`). The pitch is 17 px. `R1281` drops the oldest
+  line when its time has passed and restarts the clock for the next one.
+
+**Confidence.** High for the bodies, the callers and the one push to `campaign+0xd8`. Medium that no other rebuild is
+sent with the number in a register: the other places are the five library pushes, stack sizes, masks, field offsets, a
+returned constant, data, or parts of other instructions. Medium for the times of message lines: they are
+`MISSION-MSGPOST-058`'s and were not read here; only the expiry `R1281` was.
+
+**Unknown.** The presented area in play. Run: EN original, mission 1, party still, Animation on and off; record
+`view+0xf4` for 60 frames.
+
+**Extends.** `MENU-238`, `ANIM-280`, `AI-768`, `MENU-206`, `MENU-057`. **Amends.** `MISSION-087`: the sender of the
+terrain rebuild.
+
+### ANIM-388
+
+Listings `evidence/nav/r3-rom1/q11-*.txt`.
+
+- Plane. `R1280` allocates it (`L22927`), one dword per cell of the padded map. `R1657` clears it every frame
+  (`L22928`). Selector 0 of the registration `R0613` writes the drawable's pointer (`L22929`); by
+  `ANIM-CATEGORY-084` only the sack class uses selector 0. The hover test reads it for mask bit 0x40 (`L22930`).
+- Children. `R0375(id)` finds a child by id. `R0315` builds id 2, constructor `L09896`, in `campaign+0xe8`
+  (`L09895`), and id 3, constructor `R0083`, in `campaign+0xec` (`L06303`). Id 2 is the pack strip and id 3 the
+  spell book panel (`AI-CURSOR-234`). Both are 90 px high and end at the lower edge of the view.
+- Marquee. The press `L22931` calls `L11142`, which sets both corners to the press point and `+0x9c` to 1. The
+  poll moves the second corner through `L11141`. The painter `L22932` leaves when the width is 0 (`L22933`) or
+  the height is 0 (`L22934`). So the outline appears at 1 px of travel on both axes; a level or upright drag draws
+  none.
+- This does not depend on the click limit of 10 px at 640 (`R0212`, `q7-select-1.txt`): a small drag shows an
+  outline and still acts as a click.
+
+**Confidence.** High for the plane, the ids and constructors of the children and the painter's test. Medium for their
+names (`AI-CURSOR-234`). Medium for the first frame seen, since the outline follows the poll and not each pointer
+message.
+
+**Unknown.** Run: EN original, mission, press on open ground, move 1 px right and 1 px down, capture the screen.
+
+**Extends.** `ANIM-REGISTER-083`, `AI-INPUT-121`. **Amends.** `AI-CURSOR-231`: the class held by the plane.

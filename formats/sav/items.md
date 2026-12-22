@@ -201,6 +201,12 @@ changes. Bulk cancellation uses another return loop. Successful school
 purchase changes skill/base/XP and unconditionally derives.
 — SAV-CITYMOVE-512, SAV-CITYSALE-513, SAV-CITYRETURN-514, SAV-CITYDERIVE-515
 
+These arms make direct calls and calls to class virtual slots only; no registered callback was found (Medium). A sold
+item loses its owner and goes to a shelf, where it may merge into a stack. An unsold
+item stays in the tray with its owner set. SAVE first deletes each Group with no member
+from every Player whose `+28` is 0, and the live game loses those Groups too.
+— SAV-1799
+
 SAVE transfers current Human spans, scalar words, XP and container tails in
 their stored order. It also assigns Human `u32 +148 = u8 +14c`. Embedded
 serializers and intervening callbacks remain open; preserving raw fields does

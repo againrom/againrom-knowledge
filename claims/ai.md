@@ -1313,7 +1313,7 @@ states "the step bodies read hold no order-record operand" (High) only for `R003
 `R0047`, which it read. Grades are unchanged.
 `AI-1240` (`EXP-0688`) narrows the row 5 sentence: the step toward the current position of `ord+0x0c` holds only
 when Mover `+0x76` equals that position; in the runs of `AI-1241` the step went to a held `+0x76` on a cell the
-target had left.
+target had left. `UNIT-427` follows the direct calls of the routines this Unknown lists to depth 6: none addresses the actor's own order block (Medium, direct calls only); the pursuit pass is not reached while progress is nonzero (High).
 
 ### AI-351
 
@@ -1374,7 +1374,7 @@ DriverR0076 callsL00164 on world+92ef4 before Group dispatch when its receiver+b
 | AI-FORMOWNER-314 | Both Group movement formation reads use the explicit current Group owner. | High / Unknown | ✔ promoted | [EXP-0326](../experiments/EXP-0326-player-formation/) |
 | AI-FORMCMD-315 | The client formation command transports an identifier; the simulation selects by saved Player+04, not archive position or +08. | High / Unknown | ✔ promoted | [EXP-0326](../experiments/EXP-0326-player-formation/) |
 | AI-FORMTRIGGER-316 | Trigger formation targets bind through Player+08 and a resolved record pointer. | High / Unknown | ✔ promoted | [EXP-0326](../experiments/EXP-0326-player-formation/) |
-| AI-FORMACTIVE-317 | The selected return-to-game and client-description paths do not define the active player as the first SAV record. | High / Medium / Unknown | ✔ promoted | [EXP-0326](../experiments/EXP-0326-player-formation/) |
+| AI-FORMACTIVE-317 | The selected return-to-game and client-description paths do not define the active player as the first SAV record. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0326](../experiments/EXP-0326-player-formation/) |
 
 ### AI-FORMOWNER-314
 
@@ -1399,6 +1399,8 @@ Resume linker instructions `L00174..L00175` insert each Player into a temporary 
 Existing-Player search `L00181..L00182` compares the incoming CString with Player+18 in live list order, retaining the first accepted name match at `L00183`; credential rejection additionally depends on world+0c. The retained Player's +04 goes into the selected opcode96 description at `L00184..L00185`, before `L00186 -> R0081` sends other Players. The client description arm assigns its described CPlayer to view+9b4 only when current array size view+9a8 equals 1 (`L00187..L00188`), then inserts it under its own +04 (`L00189..L00190`). Name-match vectors retain the same object under reversed order; array-size controls separately discriminate the active-pointer gate.
 
 **Confidence.** **High** for bounded predicates and normal-return controls; **Medium** for their composition after mission LOAD. Incoming join-name source on every LOAD route, initial client-array state, packet delivery order, fresh-player path, credentials and complete multiplayer behavior remain **Unknown**. This conditional account does not guarantee that every save resumes a specified Player.
+
+**Amended.** On a local LOAD the join name is the constant `Self`, which the server replaces with the first Player's own name, so there the first saved record is the active Player (`SAV-1796`, composition Medium). The general statement stands for other joins.
 
 ## Structure use, spell book and quick slot controls
 
@@ -2059,7 +2061,7 @@ On acceptance `L00479` stores the accepted cell into the word at `+0xa` and `L00
 
 **Confidence.** High for the local Group-AI cell/counter program and evaluation call, not a composed movement result — one routine read end to end, the two byte tables read from their filler rather than from memory, the dispatch entry from the PE. High for the corpus 0 (a walk of every shipped map's type-7). **Medium** that the loop terminates for a group cornered against the rectangle: the re-roll has no attempt bound
 
-**Amended.** Genuine-wander/only-one headline and "executes it" wording only: The local program generates a Group-AI cell, resets/increments its counter and calls Swarm2 evaluation (narrowed, EXP-0087, EXP-0126). `retracted.md` holds the full entries.
+**Amended.** Genuine-wander/only-one headline and "executes it" wording only: The local program generates a Group-AI cell, resets/increments its counter and calls Swarm2 evaluation (narrowed, EXP-0087, EXP-0126). Termination of the re-roll, Medium above, is decided by `SESSION-212`: the loop ends only if at least one of the eight cells 20 away from the post lies inside the rectangle (EXP-0732). `retracted.md` holds the full entries.
 
 ### AI-WITHDRAW-026
 
@@ -2416,7 +2418,7 @@ Fourteen instructions, read whole: `R0228()` returns a block whose `+0x14` holds
 | AI-MINIMAP-062 | There is a second click surface, it is the SMALL-cursor one, and its gates are not the map click's. | High | ● active (amended) | [EXP-0110](../experiments/EXP-0110-order-gates/) |
 | AI-SURFACE-063 | The complete producer census: exactly three input surfaces reach the order-builder family, plus one producer with no cursor arm at all. | High / Medium | ● active (partially retracted, superseded) | [EXP-0110](../experiments/EXP-0110-order-gates/) |
 | AI-FANOUT-064 | One order carries at most 253 unit ids and the 254th is dropped in silence. | High | ● active | [EXP-0110](../experiments/EXP-0110-order-gates/) |
-| AI-SELECT-065 | `view+0x9b8` is a `CMapWordToPtr` from unit id to object, not an array, and the order carries every entry the per-object flag `+0x7c` marks. | High / Medium | ● active | [EXP-0110](../experiments/EXP-0110-order-gates/) |
+| AI-SELECT-065 | `view+0x9b8` is a `CMapWordToPtr` from unit id to object, not an array, and the order carries every entry the per-object flag `+0x7c` marks. | High / Medium | ● active (amended) | [EXP-0110](../experiments/EXP-0110-order-gates/) |
 
 ### AI-KEYMOD-059
 
@@ -2484,6 +2486,8 @@ The layout is fixed by three independent uses rather than asserted: `R0213`, `R0
 `R0212` uses the same object as a **`Lookup`** of an on-screen id (`L00732`), which an array of selected units could not serve. The order builder walks the whole map and calls `R0092` with `word[obj+0x04]` **only when `[obj+0x7c]` is non-zero** (`L00733`…`L00734`). **So `AI-CLICK-051`'s conclusion stands and its container does not**: every selected unit travels by id, but `+0x04` is not the data pointer and `+0x08` is not the count
 
 **Confidence.** High for the container's identity and layout (three routines reach it independently, each read at instruction level, and the `m_nCount` displacement is confirmed by arithmetic — `0x9b8 + 0xc` — against the field the `GetStartPosition` idiom actually loads, which is a check the layout could have failed). **Medium** for the writer set: `disp:9b4` gives `view+0x9b4` two stores over 123 hits / 78 owners / 0 orphan, but `disp:9b8` returns only **3** hits and none in the input path, because adding the constant 0x9b8 to a base carries it as an immediate — the readers are visible only to `imm:9b8` (51 hits). **Inferred, not established**: that `obj+0x7c` means *selected*. It is the flag the builder filters on; `disp:7c` is 790 hits over 433 owners, too common a displacement to close by sweep
+
+**Amended.** By `UNIT-440`: that `+0x7c` means selected is established by the calls of the selection routine `R0212`, which clear, set and toggle it.
 
 ## Facing before a strike
 
@@ -3407,7 +3411,7 @@ This experiment reads them the same way and adds the population: `R0346` has 85 
 | AI-CURSOR-228 | The selection local (frame offset -0x28) of `R0219` has 48 writers, and on entry to the modifier cascade at `L00633` it holds `cast` or `move`, never the zero it was initialised to. | High | ● active | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
 | AI-CURSOR-229 | `R0219`'s first cascade has four gates, a `cast` default and three replacements, two of them driven by three parallel 24-entry boolean tables. Its own default and one of its gates read as a cast-target test, at Medium. | High / Medium / Unknown | ● active (amended) | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
 | AI-CURSOR-230 | Five replacements run after the ordinary cascade of `R0219` in a fixed order and four of the five after the first cascade, and the last two are this routine's own use of the held-item cursor that `AI-CURSOR-192` left unread. | High | ● active | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
-| AI-CURSOR-231 | The hover hit test's capability mask has exactly seven bits. Bit `0x400` is set when the four corners of the hovered cell do not OR to `0xc000` and bit `0x40` when they do and the cell carries a drawable on the `CMapView+0x98` plane.… | High / Medium / Unknown | ● active | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
+| AI-CURSOR-231 | The hover hit test's capability mask has exactly seven bits. Bit `0x400` is set when the four corners of the hovered cell do not OR to `0xc000` and bit `0x40` when they do and the cell carries a drawable on the `CMapView+0x98` plane.… | High / Medium / Unknown | ● active (amended) | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
 | AI-CURSOR-232 | The mission view of the `AI-CURSOR` and `AI-PANEL` rows and the `CMapView` of the `TERR` rows are one object. `AI-CURSOR-208`'s unidentified widget rectangle is read from the map's own grid fields. | High / Medium | ● active | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
 | AI-CURSOR-233 | `R0219` has one `RET` and exactly four exits that call no cursor adapter, so `AI-CURSOR-193`'s exit enumeration is now complete for this routine; and its entry gate is an equality test against a field `TOWN-352` reads as a bitmask. | High / Medium | ● active (amended, partially retracted) | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/), [EXP-0219](../experiments/EXP-0219-mapview-panel-messages/) |
 | AI-CURSOR-234 | The map view's dispatcher arms for `0x40e` and `0x40f` each call one of two AddChild/RemoveChild toggle routines, gated on the same child-existence predicates `TOWN-347`/`TOWN-351` already read for the widget's own paint logic… | High / Medium / Unknown | ● active (amended, partially retracted) | [EXP-0219](../experiments/EXP-0219-mapview-panel-messages/), **[EXP-0230](../experiments/EXP-0230-non-music-sfx-events/)** |
@@ -3473,6 +3477,8 @@ The `0x40` arm additionally requires `[[view+0x98] + ((r+3)*([view+0x64]+6) + c+
 The routine also writes `view+0x994` = `X>>5 + view+0x5c` and `view+0x998` = `R0377(X,Y) + view+0x60` at `L01604` and `L01605`, the hovered cell's map column and row, beside the `view+0x98c` and `view+0x990` that `UNIT-HOVER-020` names. `-fnof` gives the routine six direct `E8` callers and all six are inside `R0219`, at `L01299`, `L01606`, `L01607`, `L01608`, `L01609` and `L01610`, listed with every other call of that routine in `evidence/control-flow.txt`. The returned mask is unused at two of the six: `L01299` stores nothing and the jump at `L01611` leaves for the routine's exit, and `L01612` stores it into frame local `-0x5c`, which has no reader at or after that address. That scan finds direct relative calls only, so it says nothing about a call reached through a vtable slot
 
 **Confidence.** High for the seven-bit enumeration: the routine was decoded whole from its prologue to its own return, the local is a stack slot in a fixed frame-pointer frame, and there is no address-of of it anywhere in the routine, which excludes a writer reaching it through a pointer. High for the `0x20`/`0x800` flow that refutes `UNIT-HOVER-020`: the live alternative excluded is that `L01587` jumps PAST the `0x20` block, and the displacement decides it -- `eb 0e` taken from `L01586` is `L01588`, the first instruction of that block, and `evidence/disasm-listings.txt` prints both addresses with their bytes. High for the two comparisons and for the mutual exclusion, which follows from both arms testing one accumulator against one constant with opposite branch senses. **Medium** for the game reading of bit `0x400` as "under fog": it converts the OR test into "at least one corner currently visible" using `TERR-FOG-082`'s state mapping, and inherits that row's own Medium blind spot on the unreachability of the `01` state -- were `01` reachable, a corner holding `0x4000` and another holding `0x8000` would OR to `0xc000` with no corner visible. **Unknown** which class of drawable occupies `CMapView+0x98`: `TERR-SPR-137` names the five planes and their index form and does not say what each holds
+
+**Amended.** By `ANIM-388`: the `+0x98` plane holds the sack drawable of the cell, cleared and filled again every frame.
 
 ### AI-CURSOR-232
 
@@ -3960,7 +3966,7 @@ the rest of the brief's ten questions. A returned range stays retired; the next 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-360 | In R0004, a later diplomacy-rejected or dead candidate can lower the running-nearest gate; permuting the same actors can change the surviving list and winner. | High | ● active | [EXP-0420](../experiments/EXP-0420-reacquisition-cycle/) |
+| AI-360 | In R0004, a later diplomacy-rejected or dead candidate can lower the running-nearest gate; permuting the same actors can change the surviving list and winner. | High | ● active (amended) | [EXP-0420](../experiments/EXP-0420-reacquisition-cycle/) |
 | AI-361 | Reacquisition scores admitted candidates by the circular byte turn cost alone; equal scores replace the winner, so the last surviving equal-score candidate wins. | High | ● active (amended) | [EXP-0420](../experiments/EXP-0420-reacquisition-cycle/) |
 | AI-362 | Reacquisition traverses the bound actor manager head to tail; the selected creator, return and unlink paths append or preserve survivor order, rather than sorting by actor ID. | High / Medium | ● active | [EXP-0420](../experiments/EXP-0420-reacquisition-cycle/) |
 | AI-363 | The selected original load rebuild appends on-map actors in player, group and member order; it does not preserve the pre-load global actor-list sequence as a separate ordering input. | Medium | ● active | [EXP-0420](../experiments/EXP-0420-reacquisition-cycle/) |
@@ -3996,6 +4002,8 @@ the minimum store.
 **Unknown.** Native occurrence of the controlled actor arrangements and their
 full-game construction history; invisibility paths and external list writers
 outside this selected population.
+
+**Amended.** By `UNIT-439`: the invisibility test runs in the same filter pass `R0021`, after the distance admission, so a rejected invisible candidate lowers the gate as a rejected nonhostile one does.
 
 ### AI-361
 
@@ -4593,7 +4601,7 @@ Cast admission: `R0268` refuses only a caster with the mage bit, no item in `cas
 
 **Unknown.** The readers of the two trace flags, everything `R0399` and `R0400` print beyond the strings named, where a client displays the `0x91` lines, and whether the save loader writes `+0x68`: only `L02014` and `R0445` store the byte by displacement, so a loaded privileged state would need a wider store.
 
-**Amended.** `#Chicken` is a prefix match with no further gate (`MENU-102`), so the Medium comparison statement above is High; `R0201` is the Player constructor and `Player::Serialize` writes no `+0x68` in its own body (`MENU-103`); the console has no participant-flag test and, by the writers found, is reachable only where `#Chicken` acts or for a Player privileged earlier in the process (`AI-397`, Medium); a LOAD leaves the byte at 0 by the constructor route (Medium).
+**Amended.** `#Chicken` is a prefix match with no further gate (`MENU-102`), so the Medium comparison statement above is High; `R0201` is the Player constructor and `Player::Serialize` writes no `+0x68` in its own body (`MENU-103`); the console has no participant-flag test and, by the writers found, is reachable only where `#Chicken` acts or for a Player privileged earlier in the process (`AI-397`, Medium); a LOAD leaves the byte at 0 by the constructor route (Medium). The remaining lines of `R0399` and their sources are in `SESS-236`; those of `R0400` are in `AI-1452`.
 
 ## Attack cycle, pickup pass and pursuit thresholds
 
@@ -4782,7 +4790,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) and a
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | AI-397 | The Alt console tests no participant flag, and the only writer found that raises the privilege byte is `#Chicken`, which a participant flag blocks; so a multi-participant session refuses every key unless a Player was privileged before. | High / Medium | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
-| AI-398 | A console reply is one `0x91` record with `+7 = 0` and `+0xa = 0`, which `R0217` treats as the all-connections path; it carries no notice 5, 6 or 7. | High / Unknown | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
+| AI-398 | A console reply is one `0x91` record with `+7 = 0` and `+0xa = 0`, which `R0217` treats as the all-connections path; it carries no notice 5, 6 or 7. | High / Unknown | ✔ promoted (branch candidate, amended) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 
 ### AI-397
 
@@ -4797,6 +4805,8 @@ So the console is usable on a map where the participant flag is 0 after one `#Ch
 The console builds each reply line through `R0443`, a `0x91` record, and sends it with `R0217`. All 12 call sites in `R0440` push Player 0, so `+7` is stored as 0 (`L13191` to `L13192`). `R0217` tests `[arg+7]` at `L12414`: zero walks the connection list at `+0x18b8`, nonzero looks one connection up by id. `#event` differs: `R0188` passes its Player, so `+7` is that Player's id. The notices of `MENU-111` are not used by the console arms.
 
 **Confidence.** High for the record fields and the two branches of `R0217`. Unknown for any filter inside the connection loop (`L13193`, `L13194`, not read) and for the client panel that shows the line.
+
+**Amended.** `TEXT-206` reads the filter and the drawer: the server object skips connections whose word `+8` is 0, and the client shows the text as a map message line for 10000 ms.
 
 ## Ranged release facing
 
@@ -5983,7 +5993,7 @@ rather than for an unread find/unlink. The High / Medium index grade stands.
 | AI-558 | `R0046` clears map-flag bit 0x80 (domain 3) or 0x40 (domains 1, 2) over the footprint and stores nothing else for the 20 vtables of `AI-557`; with `R0045` the claim release stores the three mover words and flag bytes only. | High / Medium | ✔ promoted (branch candidate) | [EXP-0550](../experiments/EXP-0550-order-machine-callees/) |
 | AI-559 | `R0476` and `R0069` store nothing but a list cursor; `R0140` stores only group AI block words `+0x24`, `+0x28`, `+0x2a`..`+0x2c`; none of the five order setters calls `R0069` or `R0140`. | High / Medium | ✔ promoted (branch candidate) | [EXP-0550](../experiments/EXP-0550-order-machine-callees/) |
 | AI-560 | The scorers `R0225` and `R0252` store only in their frames for the 20 vtables of `AI-557`; `R0252` returns 0xffffff when the reach-adjusted distance term exceeds 1 or the matrix byte is 0. | High / Medium | ✔ promoted (branch candidate) | [EXP-0550](../experiments/EXP-0550-order-machine-callees/) |
-| AI-561 | The release `R0549` stores `actor+0x138` := clock + `+0x134` + `+0x135` and a static event record; `R0561` stores an event record and, for a non-actor target, the or-ed word `+0x18` of the target; delivery callees are unread. | High / Medium | ✔ promoted (branch candidate) | [EXP-0550](../experiments/EXP-0550-order-machine-callees/) |
+| AI-561 | The release `R0549` stores `actor+0x138` := clock + `+0x134` + `+0x135` and a static event record; `R0561` stores an event record and, for a non-actor target, the or-ed word `+0x18` of the target; delivery callees are unread. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0550](../experiments/EXP-0550-order-machine-callees/) |
 | AI-562 | The five state functions `L13263`, `L14680`, `L14681`, `L14742`, `L14682` have no reaching site over rel32, `0F 8x`, rel8 and VA or RVA dwords in all five sections; their bodies store progress and action words. | High / Medium | ✔ promoted (branch candidate) | [EXP-0550](../experiments/EXP-0550-order-machine-callees/) |
 | AI-563 | 13 of the 15 segments with a dword store at `+0x134` outside the cast body write a record that is not the actor (panels, buffers, other classes); `R0967` and `L14718` are unidentified; the actor constructor is `R0185`. | High / Medium | ✔ promoted (branch candidate) | [EXP-0550](../experiments/EXP-0550-order-machine-callees/) |
 | AI-567 | From 17 order-machine roots the registry's direct call edges give a depth-3 closure of 179 functions: 154 cited, 11 library, 13 not cited, 1 absent; it is a lower bound (Medium). | Medium | ● active | [EXP-0551](../experiments/EXP-0551-order-machine-dark-functions/) |
@@ -7060,6 +7070,8 @@ The table read `t10` (`L13147..L14948`, both roots equal) and the vtable scan (`
 **Confidence.** High for the bodies named. Medium for the whole: the delivery tail (`L02443`, `R0611`, `R0676`, `R0059`, `L08057`, `L13194`, `R2215`, `L13193`, the recipient list routines `R2075` read and `R2216` read with its callees `R2217`, `R2218`, `R2219`, `R2220`, `R2221`, `R2222`..`L01801` unread) is unread.
 
 **Unknown.** The delivery tail.
+
+**Amended.** `UNIT-430`: the actor tick reaches `R0549` at phase 0 (`L05237`, through `R0245`), so its stamp and event belong to the start of the swing, not to the release of the strike.
 
 ### AI-562
 
@@ -9291,7 +9303,7 @@ composed sequences and for the candidate build `R0110`, unread here.
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-484 | Selector 66's local use branches on configuration +0xb8 equal to 4 and can change receiver state; the called helpers do not yet establish its player-visible effect or SAVE outcome. | High / Unknown | ✔ promoted | [EXP-0537](../experiments/EXP-0537-usable-structures/) |
+| AI-484 | Selector 66's local use branches on configuration +0xb8 equal to 4 and can change receiver state; the called helpers do not yet establish its player-visible effect or SAVE outcome. | High / Unknown | ✔ promoted (amended) | [EXP-0537](../experiments/EXP-0537-usable-structures/) |
 | AI-485 | If both use lookups return Building selector 39/40, the read local action performs no selector-specific mutation or notification; effects elsewhere remain Unknown. | High / Unknown | ✔ promoted | [EXP-0537](../experiments/EXP-0537-usable-structures/) |
 
 ### AI-484
@@ -9324,6 +9336,8 @@ class-66 placement, record configuration dword L06743 and P's gates,
 exercise value 4 and a non-4 value, and compare visible, file and receiver
 state changes. Persistence of P+0x1c/+0x50 and the helper collections has
 not been joined to a SAV parent by this experiment.
+
+**Amended.** Both branches are read in `SESS-248`: value 4 disconnects the player, and the server later removes a Player whose byte `+0x3d` is set; any other value exports the character. No arm read writes a SAVE document.
 
 ### AI-485
 
@@ -10956,6 +10970,8 @@ The ordinary-unit and air-unit sites take their own unit-kind RECT at +0x84, off
 **Confidence.** High for the listed arithmetic and stores. Medium for complete caller/kind coverage and the body-to-class interpretation inherited from earlier claims; no indirect/jump census was made. The four sites are those present in the read painter window R0379..L01621; a ROM1 byte scan was run in navigation but its table is not committed, so no whole-image count is claimed. A field's game meaning is not established by its offset alone.
 
 **Unknown.** Literal bounds for every installed kind, alternate-unit dispatch, a sack or corpse's own registered ID rectangle, visibility-state writers and whether an unread virtual paint draws pixels. Read the authored kind records and all preparation/dispatch routes; observe each kind at sprite top, sides and foot in a future authorized mission run.
+
+**Amended.** By `ANIM-330`: alternate-plane units and corpses are drawn in phase 3 and append no record; an air unit appends in phase 8 without a stage test; `R0615` returns the index of the effect entry whose high word is 0x26, or -1.
 
 ### AI-769
 
@@ -14827,7 +14843,7 @@ inventory before and after; repeat with a computer group whose order 3 setter ru
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1361 | No direct call of the teardown or decay unlinks a dead actor; the world step unlinks one at `L01926` (AI-719), so membership after that pass is not established. A live-session Load click empties the list before the file read. | Medium | ● active | [EXP-0713](../experiments/EXP-0713-rom1-ai-1/EXP-0713.md) |
+| AI-1361 | No direct call of the teardown or decay unlinks a dead actor; the world step unlinks one at `L01926` (AI-719), so membership after that pass is not established. A live-session Load click empties the list before the file read. | Medium | ● active (amended) | [EXP-0713](../experiments/EXP-0713-rom1-ai-1/EXP-0713.md) |
 
 ### AI-1361
 
@@ -14870,6 +14886,9 @@ route with a live session. `AI-1176`: its Unknown (a) is answered for that route
 or the decay unlinks, the world-step unlink is `AI-719`'s, and the membership at the next AI slot stays Unknown.
 `AI-719`: its world-step unlink stands; this card adds that the teardown and the decay hold no direct unlink call (an
 Amended line there). **Extends.** `MAGIC-251`, `UNIT-REGEN-130`. Root: EN `rom.exe`; the RU image has the same SHA-256.
+
+**Amended.** `MISSION-185` establishes the membership after that pass: the world step `R0427` appends the unlinked
+actor to the dead list at `L01927`, and the decay walk `R0860` finds it there.
 
 ## Near search to a closed aim cell (EXP-0713)
 
@@ -15033,7 +15052,7 @@ host and 3 for a server (Medium for the session names).
 | AI-1400 | The guard post block `R0020` lists the centre cell, then rings 1..r; ring k walks i = -k..k: keys +k·256+i, -k·256+i, then (abs i < k) i·256+k, i·256-k; one record per cell, tail-appended | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
 | AI-1401 | The defeat reporter's -50 (`L06591`) walks only the reporting Player's own list at `Player+0x20`, head to tail, and stores health word `+0x94` = -50 in each element | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
 | AI-1402 | `R2284` (`R2284`) has two direct callers, the record destructor `L16017` (on its `+0x24` list) and the destructor `L16018`; no direct caller is in an order, group or per-tick routine | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
-| AI-1403 | Helper `R0014` reads byte `+8` of `[actor+0x64]` with no null test and no exception frame, so 0 reads address 8; the image's top-level filter `L22304` handles only C++ throws | High / Medium / Unknown | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+| AI-1403 | Helper `R0014` reads byte `+8` of `[actor+0x64]` with no null test and no exception frame, so 0 reads address 8; the image's top-level filter `L22304` handles only C++ throws | High / Medium / Unknown | ● active (amended) | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
 
 ### AI-1400
 
@@ -15123,6 +15142,8 @@ exception frames on the call chain from the dispatcher to the thread start were 
 
 **Unknown.** Whether the process ends. Settle with the run named for the same read: a hero that has never cast
 reads a scroll whose target is out of reach, then a second scroll while walking, logging whether the process ends.
+
+**Amended.** The frames from the actor pass to the program entry are listed in `SESS-238`: one catch-all that rethrows, the window wrapper `L12198` whose only catch takes `CException*`, and an entry filter whose table gives the access violation `0xc0000005` the default action (0), so the error goes on to the system filter.
 ## Trigger binder: what selects each first-pass Group `+0x48` store (EXP-0716)
 
 | ID | Claim | Confidence | Status | Evidence |

@@ -99,7 +99,8 @@ Detail shows `#tips5` (fighter) or `#tips6` (mage), then `#tips7` after
 the first skill click. Two cycles light hero, level and button targets or
 the four skills while the player hesitates. Tooltips come from main.txt
 155..158, 171..180 and 273. Pre-create uses the select cursor and detail
-the default cursor. — R2-ENGINE-289
+the default cursor. The detail panel stands at (160,280)-(472,480) of the page:
+its parent is the skills child. — R2-ENGINE-289, R2-ENGINE-5370
 
 ## Hero at town 1
 
@@ -173,7 +174,7 @@ the presses of Accept, Delete and Cancel request Click_Ok, Delete and Undo, Rena
 painter compares no row (R2-ENGINE-3932). The EN builders `L2.16933`, `L2.16934` and `L2.16935` create base buttons
 with the listed commands; child 0xa of view `L2.08707` is disabled while its +0x68 is 0, and which screens and buttons
 the owner's names denote is Unknown (R2-ENGINE-3934). These claims amend R2-ENGINE-246, R2-ENGINE-1304,
-R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845, R2-ENGINE-1852 and R2-ENGINE-2759.
+R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220], R2-ENGINE-1852 and R2-ENGINE-2759.
 
 ## Relation row 0, server map time and arena limit, hero return, purse, roster sweep and Church transport (additions)
 
@@ -203,3 +204,5 @@ R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845, R2-ENGINE-1852 and R2-ENGINE-275
   reference to it, and RU was not scanned at its entry (R2-ENGINE-4586; amends R2-ENGINE-1852).
 - Transport kind 4 is Winsock; the other kinds open COM objects. The Multiplayer Church acts only under kind 4, so under
   a COM provider a use does nothing after the kind test (R2-ENGINE-4587; amends R2-ENGINE-2632 and R2-ENGINE-3083).
+
+A New Character's A +0x2d is the chosen face, stored through `L2.03694`; E +0x18 and E +0x1c are 0, also after a joined game (R2-ENGINE-5226, High / Medium / Unknown; amends R2-SESSION-670). The application mode word +0x5d8 is 0 for a joined client, 1 for a host with its own player, 2 for the campaign and 3 for a server-only process (R2-ENGINE-5220, High / Medium; the mode names in R2-ENGINE-1845, R2-ENGINE-5011 and R2-ENGINE-5016 are partially retracted).

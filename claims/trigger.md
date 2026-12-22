@@ -1406,3 +1406,75 @@ EN original on 60.alm, let the script remove unit 70, SAVE, LOAD, and log the ac
 **Amends.** `MISSION-119`: the first node of 81.alm does not depend on a player record.
 
 **Extends.** `TRIG-BINDORDER-101` (its Medium on a list writer before the binding), `TRIG-SUBZERO-102`.
+
+## Ordinal 10006, the Healer trigger and a missing key at the binding (EXP-0740)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-227 | In 151.alm ordinal 10006 is the first named male mage with face 4 in the player's flat list, quest NPC or not; the registry is read only if the list has none. No shipped party holds a rival to the NPC (Medium). | High / Medium | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+| TRIG-228 | The first built action of 30.alm below `0x10002` is id 2, message 4 (Medium). If nobody resolves 10002, the Healer trigger sends message 16, runs opcode 13 on 10001 with item 6, sends message 4 and wins, in slot order. | High / Medium | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+| TRIG-229 | The script binder reads 0 for an id on none of three lists (world, dead, a Player's), so a unit gone from them looks like an id never placed. A dead or withdrawn actor still on one of them resolves as a live one does. | High / Medium | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+
+### TRIG-227
+
+Data `evidence/data/heroes-*.tsv` (`campaignbind -heroes`) and `mapordinals-*.txt`, both roots; the rule is `TRIG-HEROORD-075`.
+
+- With a rival. The scan tests name length, then sex, class bit and face. A rival who stands earlier in the flat list than the
+  NPC is taken; the NPC joined in mission 140 is appended behind the members present (`PARTY-060`). The registry walk does
+  not start after a list match.
+- What the binding feeds in 151.alm: actions 42 to 46 (opcode 13) and checks 6 to 10 (opcode `0x11`) and 11 (opcode 7). With a
+  rival they all act on and test the rival.
+- Shipped data. One of the 215 Humans rows gives a male mage with face 4, row 43, the row of `npc26`. In the 28 campaign maps
+  only unit 443 of 140.alm is such a named placement. The four primaries (rows 26 to 29) have faces 5, 1, 3 and 1 and their
+  later variants (rows 30 to 41) the same.
+- A hired unit has no name and is skipped (`PARTY-060`).
+- If the NPC is absent, no placement of 151.alm matches either: its two named ones are unit 205, a non-mage with face 18, and unit
+  589, a mage with face 5. The ordinal is 0 and the eleven nodes are not built (`TRIG-HEROFAIL-078`).
+
+**Confidence.** High for the order of the walks, cited from an emulated reading, and for the row and node counts. Medium that no
+shipped party has a rival: a face written by another route, such as an edited save or a network character, was not searched.
+
+**Extends.** `TRIG-HEROORD-075`, `TRIG-HEROTPL-076`, `HERO-JOIN-120`.
+
+### TRIG-228
+
+Windows `evidence/nav/r3-rom1/q4-*.txt`; dump `evidence/data/mis30.txt` (`tools/mis30 -mode dump -anon`, both roots).
+
+- File order. Action id 1 has opcode `0x10002` and takes no subscript. Id 2 (opcode 2, message 4) names no record, so it is always
+  built and holds subscript 0.
+- Binder. The loop `L23511..L23512` walks the four action slots 0 to 3, skips id 0, maps the id through `R2053` and appends
+  the subscript at the tail (`R2177`).
+- Runner. `R0428` runs a pattern's list from head to tail (`L21889..L13804`). It works on
+  a copy of the pattern; `L23513` copies the action list head to tail (`L23514..L23515`,
+  `evidence/nav/r9-rom1/q4-copy.txt`). The slots therefore run in file order.
+- Healer trigger: slots id 8, 13, 14, 10. Its check is the distance of 10001 to unit 56, at most 3; it runs once.
+- With 10002 unresolved id 14 is not built; its slot runs subscript 0. The run is message 16, opcode 13 on 10001 with item 6,
+  message 4, win. No slot is lost and the win stands.
+- With 10002 resolved the third step is opcode 13 on 10002 with item 6.
+
+**Confidence.** High for the file content, the slot loop, the append, the copy and the runner. Medium that subscript 0 is the first
+node of the file: nothing found writes the node lists before the binding (`TRIG-217`).
+
+**Extends.** `MISSION-118` (its Medium on the slot order), `TRIG-BINDORDER-101`, `TRIG-217`.
+
+### TRIG-229
+
+Windows `evidence/nav/r3-rom1/q10-*.txt`.
+
+- Lookup. `R0507` takes an id below `0x2711` through `R0968`, which finds the key or inserts it. A new node comes from
+  `L17590`; `L09081` clears its value with a zero fill (`L02418`). So a miss is 0, and the caller writes the same log text
+  for every miss below `0x2711`; a hero ordinal has its own text (`TRIG-HEROFAIL-078`).
+- Map. `L23516..L23517` fills it from three populations: the world list, the dead list and the `+0x20` list of each Player. The key
+  is `actor+0x08` and the last writer of a key wins. No health, stage, owner or placement is tested.
+- So a unit removed by the script or dead resolves as long as one of the lists holds it. An actor on none of them gives 0,
+  as an id that the map never placed.
+- At a LOAD the lists come from the save, so the binding differs from the first one exactly where the lists do. Nothing marks the
+  difference: a node that is not built leaves only the same log line.
+
+**Confidence.** High for the lookup, the zero and the fill. Medium that an actor withdrawn by opcode 16 stays on a list until a
+SAVE; its list moves were not read here.
+
+**Unknown.** Which lists hold unit 70 of 60.alm after its removal, a SAVE and a LOAD. Run: the EN original as in `TRIG-217`, logging
+the action-id map of `R0067`.
+
+**Extends.** `SAV-1074` (its Unknown on a missing key), `TRIG-BIND-010`, `TRIG-HEROFAIL-078`.

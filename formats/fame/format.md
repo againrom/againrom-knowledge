@@ -115,9 +115,10 @@ Campaign SAVE/LOAD preserves A and B as raw four-byte words. The named addition
 and increment have no local range clamp. A freshly constructed CUnit starts
 at stage0, so a first received hostile corpse at stage2/3/4 can satisfy the B
 increment; repeated 2-to-3 cannot. Resume projects every on-map actor with
-no stage baseline, so a loaded hostile corpse at stage2 to 4 can add a count
-when the saved B already includes it; this is Medium and native behaviour
-remains Unknown. — FAME-021, FAME-022, FAME-028
+no stage baseline, so a loaded hostile corpse at stage2 to 4 adds a count.
+The campaign reader runs after these messages and stores the saved B over it,
+so the corpse is not counted twice (Medium). Only a new game clears B.
+Native behaviour remains Unknown. — FAME-021, FAME-022, FAME-028, SESS-237
 
 C's raw projection does not establish a Human-class prerequisite. For the
 Human/Humanoid source path, the copied field is the stored aggregate of six
@@ -185,8 +186,12 @@ Credits end on any key-down or a left-button press, or at the end of the
 scroll. The hall of fame ends on Enter through its button (Medium), or on a
 left-button release in its rectangle; the base key handler acts only on Tab
 and the four arrow keys; the hall's key slot, its button and the base handler
-do nothing on Escape, and other root-level handlers were not enumerated (Medium). The earlier FAME-029 clause that Enter and
+do nothing on Escape. The earlier FAME-029 clause that Enter and
 Escape reach a base action is withdrawn. — FAME-029, FAME-031
+
+Escape does not close the hall from outside it either. The main frame forwards the key to the root and posts
+nothing. The other root children are the map view, the right column and the main menu (Medium for that list); none
+acts on the key. — MISSION-181
 
 The terminal route and the new-game arm clear the campaign record through the
 same routine, which itself sets step 10; they differ only in frame state, and the

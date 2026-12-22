@@ -25,8 +25,9 @@ Of 35 kind comparisons none has an immediate of 43..45 or 49..51; 14 compare wor
 0x40, a band that contains both kind sets, and whether the object tested there can be a Building was not read
 (Medium). No purse call or traced purse write belongs to a map's inn (`TAVERN-049`, Medium).
 
-The multiplayer tavern path and the mode selecting the flat price 450 remain
-Unknown. Room drawing is specified by [TOWN](../town/format.md).
+The multiplayer tavern path remains Unknown. The flat price 450 needs the value 2
+in the flag of the CD check, and no store of 2 was found: the nine direct stores write 1
+or 0 (`TAVERN-089`, Medium for "never"). Room drawing is specified by [TOWN](../town/format.md).
 
 ## Entry and saved Player prerequisites
 
@@ -52,7 +53,8 @@ type t            1..15, the [npc<t>] section number and the MercenaryCount subs
 pool[t]           campaign record +0x5c, fifteen u16; starts at [General] MercenaryCount[t-1];
                   written to a save and restored from one
 hired[t]          0/1; persists in a save between a hire and mission end (SAV-614, SAV-615),
-                  cleared at the end of every mission
+                  cleared at the end of every mission, so a town save made after it
+                  holds zeros (SAV-1798)
 enabled           a set of t, grows only, from [Mission<n>] EnableMercenary on completion
 shelf(mission)    { t in [Mission<mission>] Mercenaries : t in enabled and pool[t] > 0 }
 cost(t, mission)  (PriceA[t] + pool[t] * PriceB[t]) * unitPrice(mission)
@@ -106,9 +108,12 @@ column is a forward-main-ladder checkpoint, not an earliest possible chapter.
 On the read ordinary side-completion route the current main record is kept,
 so the next tavern activation can show type 10 after mission 41 in chapter 40,
 type 8 after 71 in 70, type 1 after 111 in 110 and type 5 after 121 in 120,
-provided its pool is positive. This composition is Medium; native timing and
-alternate routing remain open. — TAVERN-UNLOCK-043. MERC-SHELF-002 is amended
-for this former within-chapter Unknown.
+provided its pool is positive. This composition is Medium; native timing
+remains open. — TAVERN-UNLOCK-043. MERC-SHELF-002 is amended
+for this former within-chapter Unknown. Every win arm unlocks before it routes,
+except the last-mission arm, which unlocks nothing. After mission 10
+`AutoGetMission` leads straight to mission 20, so the first inn that can offer
+its nine types is the one after mission 20. — TAVERN-106
 
 Mission 20 is a useful boundary case. Its record names type 1, but type 1 is not enabled until
 side mission 111, so the mission-20 shelf is empty. The next main mission, 30, names type 14;
@@ -203,9 +208,11 @@ two differ EN-vs-RU inside the same bio, and where the pre-release root does car
 byte size matches EN's exactly rather than RU's (`TAVERN-MERCVOICE-008`). Thirteen of the fourteen are
 type bios, for types 1..10, 12, 13 and 14; the fourteenth, `npc35`, is the town gate line
 (`TAVERN-BUTTON-020`). The npc35 panel has one pager button; show starts the
-voice, and the next pager call stops it, including the last-page press. A
+voice, and the next pager call stops it, including the last-page press. While it
+is up the town gets no pointer message (`TOWN-715`). A
 missing node takes the exception path without building a panel; native error
-text remains Unknown. (`TOWN-484`)
+text remains Unknown. (`TOWN-484`, partially retracted: its press outside the
+button)
 
 ## Roster progress and selected-entry prerequisites
 
@@ -245,6 +252,9 @@ element in array order at position `mercCount + j`. List position `i` is rect
 `i` of the grid [TOWN](../town/format.md#tavern-roster-grid-and-number-grouping)
 specifies. — TOWN-467, TOWN-468, SAV-1112
 
+No title of the room was found, as text or in a picture; the same holds for the shop
+and the school (Medium). — MENU-367
+
 The mercenary cells are the live `CUnit` stock in the order of the document
 actor-map walk: buckets from index 0, each chain from its head, with head
 insertion keyed by `(id & 0xffff) >> 4`. The `Mercenaries` list, the unlock
@@ -265,9 +275,13 @@ While the selection is −1, which activation stores when no mercenary is
 eligible, neither loop draws any cell. — TOWN-468 A talk object is the
 live actor passing the npc section's `Flags` terms, or else a synthesised
 object whose `+0x15b` is the npc id. A synthesised non-Hero candidate without a
-shipped `Unit<id>` sheet aborts the original with a fatal load message; npc90
-and npc59 are the shipped candidates in that position, and whether a live stock
-mercenary always answers them is Medium. — TAVERN-TALKPIC-016
+shipped `Unit<id>` sheet aborts the original with a fatal load message.
+— TAVERN-TALKPIC-016 npc90 and npc59 are the shipped candidates in that position.
+The inn builds stock units of types 1..15 before the talk list, with client
+stage 0, and the stock units of type 10 and type 8 pass every term, so these cells
+draw `Unit10` and `Unit8`. That no other Human non-hero unit matches earlier
+is Medium; a party hero cannot match.
+— TAVERN-101
 
 Selecting a talk-only cell shows statistics in the left panel only when the
 object's `+0x18c` bit `0x40` is clear. A synthesised object is created with
@@ -479,3 +493,6 @@ book, and a spell already known is not taught again (`ITEM-353`, repeated-read o
 A hired or map-placed person of a class below 0x1a is drawn with the class of its type word, not from its equipment. The spawn body tests only a
 nonzero count per element, neither shelf, unlock list nor a head limit; those bound the offer in the inn view, and the hire also
 compares the money with the price. — UNIT-361
+
+Hired squads 8 and 9 are mounted: their rows have type 0x15 and 0x13, which add 10 to the speed. Squad 8 has a computed speed of 28, or 27 at
+level 4 through its load; squad 9 has 29. The lancers placed on map 71 have 28. (`TAVERN-090`, Medium for the load)

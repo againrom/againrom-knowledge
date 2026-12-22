@@ -25,6 +25,8 @@ of the caller at `L19123` of the shop open wrapper are unsearched (SHOP-173, TAV
 A fountain's charge is spent before any test of the receiver (ITEM-257).
 A potion drunk from the pack is deleted at health above 0 (ITEM-260, ITEM-261); a charges-only effect it carries is applied once and not stored (ITEM-260, MAGIC-502; Medium that a Potion Effect of that mode reaches that branch, and for the mana arm, with no mage test in the arm summary of ITEM-261).
 
+In a town save made after a won mission the tavern word is 0 until a tavern exit with a hire, and the hire flags are 0 until a hire inside the tavern (Medium). — SAV-1798
+
 An attack order on a Building by a mage whose weapon carries a Spell is not refused by the guard: reach above 1 reads matrix row 0, which has no zero, and the Building's `vt+0x20` is 0. Fire Arrow and Lightning then take max(B+r-5, 0) hit points with r drawn from 0..S; 11 of the 22 Fire Arrow cells of the Humans table with the mage bit can take 0 (the Generator table holds 4 more, 2 with minimum 0) (Medium, `MAGIC-617`). In a run of the EN original, at one Tower with one hero, a main-view click under the attack cursor built the move order `0x16` (High / Medium, `AI-1232`) and two minimap clicks built no order (Medium, `AI-1233`), so no attack order on a Building was received and the weapon Spell did not strike the Tower (Medium, `MAGIC-622`); group and script orders and other Buildings were not tried.
 
 ## Player input contract (`AI-INPUT-121`, `AI-SELECT-122`, `AI-PANEL-123`, `AI-MINIMAP-124`, `AI-KEY-125`, `AI-CURSOR-126`, `AI-INPUT-127`)
@@ -38,7 +40,11 @@ SESS-INPUT-037's inventory-parent clause is partially retracted: the measured
 opening route attaches the grid to the map view (MENU-088). The dispatcher
 and physical-handler clauses stand. MENU-088's explicit Backspace selection-reset
 clause is separately partially retracted by MENU-091; the measured edit arm
-changes text/caret without selection-endpoint stores.
+changes text/caret without selection-endpoint stores. The gold modal's edit is
+the first focused child on its first open only; a later open takes the next
+focusable child after the one last focused (MENU-321).
+In the save dialog's name field
+it removes the byte before the caret and does nothing at caret 0 (MENU-369).
 
 ### Map mouse
 
@@ -534,7 +540,10 @@ is the town was not read (TOWN-618). The idle handler sends that repaint (MENU-2
 draws the message lines before the children (MENU-238), a later-attached child paints over an earlier one if
 AddChild appends (MENU-239, Medium for the append), a shown menu darkens the screen and stops the idle pacers while
 `0x462` is still sent to the root (MENU-242), and on the route read only a panel, its darkening and the cursor cover
-the right column (MENU-243, Medium).
+the right column (MENU-243, Medium). The first present of a panel or of the Drop Gold modal still carries the cursor
+chosen before it; the default cursor is set right after, and in a running mission no pointer position was found to
+change it while bit 3 is set (MENU-307, High / Medium). That whole-screen present also shows the F12 readout box, which at
+800 and 1024 lies outside the constant rectangle the frame presents for it (MENU-305).
 
 Script cast actor fields: a script cast actor leaves its builder with `+0x1c` = 0
 (High / Medium) and `+0x3c` = 0 at `L06151` (Medium: `R0185` is not read
@@ -573,6 +582,9 @@ The turn-tracing flag (`+0` of the block at `[L00285]+0x118`) is read in the wor
 `R0262`; the script-tracing flag (`+4`) in `R0428` and `R0262`. Three readers format a line when their flag is
 set and the fourth passes a buffer built before its window, all to `R0443` on `L00522`, the `0x91` line record (AI-1322, High / Medium; the census and the record are Medium: SAV-791, AI-378).
 — AI-1322
+
+Trace console: the Alt+I reply prints last and average times and the active and scripted actor counts of the AI driver; Safe
+mode and these sums end with the AI session at a mission end, while the trace flags stay with the server. — SESS-235, SESS-236
 
 Placed heroes: no rel32 serializer call lies in the map loader and type-6 spawner zone (51 sites; calls through a register or a vtable slot and other senders of the equipment message are outside the census), so that a placed hero's first equipment message comes from another caller is Medium and its order against his first attack is Unknown (HERO-271; MAGIC-426 counts 27 of the 51 sites as -1 or a register mask against 43 here, left Unknown). The cast cue waits the AttackDelay of the drawn class record (MAGIC-693). Scroll use: a scroll taken from the pack whose first effect is null or not kind 0x29 ends the order at an exit that only restores the frame and calls nothing; that the unit is not put back is Medium (ITEM-329, High for the exit; ITEM-259). — HERO-271, ITEM-329, MAGIC-693, ITEM-259
 
@@ -614,8 +626,8 @@ First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through
 ## Bodies, scroll orders, flee stores, near searches and the AI-pass route
 
 - No direct call from the teardown `R0208..L22200` or the decay `R0867` unlinks a dead actor; the world step
-  `R0427` unlinks an actor with `+0x54 = 0x10` at `L01926` (AI-719), so membership of a dead actor after the same
-  pass is not established (Medium). A Load click over a live session (a live server and screen bit 0) empties the list
+  `R0427` unlinks an actor with `+0x54 = 0x10` at `L01926` (AI-719), and in the same pass appends it to
+  the dead list at `L01927` (MISSION-185). A Load click over a live session (a live server and screen bit 0) empties the list
   in `R0826` before the file is read, and the LOAD arm refills it (AI-1361, AI-1176, AI-653).
 - The direct calls of the teardown from `L04740` to its return include no cell, slot, claim, plane or on-map-list
   routine; callees and virtual targets are unread, so that the claim bits and later slots stay set after an early
@@ -632,6 +644,8 @@ First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through
 - Every route found that runs the group tail is the counter route `R0147`; the nine stores of the session mode
   `+0x6bc` are listed, and the value is 2 in a new or loaded campaign, 0 for a network client,
   1 for a host that plays and 3 for a server (AI-1365, MENU-256; Medium for the session names).
+  By this value the mission menu disables Save in phases 0 and 1 and offers Load only in phase 2; its Game Options button
+  works in every phase (MISSION-183).
 
 ## Divergence set rom1-ai-3 findings (first game)
 
@@ -652,7 +666,8 @@ First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through
 - The server sends a participant its primary hero first, at creation and first again at mission entry; the client's
   first drawable is not established (ANIM-259).
 - Message lines wrap strictly at the rectangle width and keep an over-wide word whole; by MENU-238 and MENU-241 they
-  paint before the map view's children (ANIM-260).
+  paint before the map view's children (ANIM-260). In town the lines are kept but neither drawn nor aged
+  (SESS-247, Medium).
 - The spawner's authored defence, absorption and protection words stand until a Human's next derive resets them (when
   that derive runs for the NPC Lord is not established) (UNIT-321). The clause of UNIT-321 that skills lie outside that
   derive is retracted: it overwrites them (UNIT-352). `+0xbe` and `+0xc0` are stored as words, from nonzero bytes only
@@ -669,6 +684,7 @@ First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through
   mages are Medium. Two other branches choose a target themselves and may release the claimed cell (AI-1471).
 - Map load lists players in type-5 record order with the record ordinal as id, except that record 1 can reuse a sole
   existing player. The script group map is read only at four sites of the script binder (Medium) (AI-1472).
+  In single player that reused player keeps its Diary across the town and into the next mission (Medium) (UNIT-417).
 - The group Move arm does not test for an unwritten member cell: it is 0, cell (0,0), and the walk is reissued to it.
   Whether play reaches this is Unknown (AI-1473).
 - Cell traps fire from the footprint occupy for ground domains, on crossings, placement, relocation and teleporter
@@ -725,6 +741,8 @@ First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through
 - `view+0x144` bit `0x20` is read only together with bit `0x4`, as mask `0x24`, at five sites: the command panel's cover,
   the hover cursor, the key arm, the panel message `0x40a` and the forced `sdefault`. Bit `0x8` has one reader, which hands
   a lone primary to the pack strip; no other reader was found (Medium) (MENU-270).
+  A selected hired unit has flag bit `0x1` clear, so the pack strip stays empty for him and he gets no pickup cursor
+  (PARTY-072).
 - With a foreign primary the cursor over a ground sack is `default`, and a click there gives no order and no voice. The
   pickup cursor needs exactly one selected `CUnit` with flag bit `0x1` (MENU-271).
 
@@ -740,3 +758,52 @@ read tests no inn or school class (SHOP-202).
 - The turn and script trace dwords of the server block `+0x118` start at 0. The debug console flips them, and a LOAD
   copies all 400 saved bytes over them, so a save can carry tracing on. No read of dwords 2 to 99 was found (Medium)
   (TRIG-216).
+- Drawable `+0x7c` is the selected flag (UNIT-440, AI-SELECT-065). The primary is the first flagged object in the walk of
+  the map `view+0x9b8`; no hero comes first by rule (UNIT-440).
+- Held gold released on the map sends the primary's cell, or that of a hero under the pointer within 2 cells, never the
+  pointed ground cell (MENU-321, ITEM-315).
+
+## Divergence set rom1-saves-2 findings (first game)
+
+- An unfinished book cast keeps its Spell in `actor+0x64` through recovery, a new player order and a death. A scroll release and
+  a death in a scroll's wind-up store 0. The cut routine `R1380` also stores 0 and completion 1 and leaves the order's
+  progress byte; only two restore sequences call it. A scroll's Spell is lost by a SAVE (Medium) (SAV-1771).
+- The Group constructor leaves order 0 and enable 1; four player orders store theirs in the command that makes the Group. The AI
+  pass at sub-tick 6 modulo 16 rebuilds the enable byte only for groups of Players with nonzero `+0x28`, then runs each
+  enabled Group; with manager `+0xb388` nonzero it skips the rebuild and runs every Group (SAV-1772).
+- The countdown byte `actor+0x6c` falls by 1 per actor tick, at one place in the wind-up and another in the recovery;
+  completion becomes 1 when the recovery ends. LOAD tests neither byte (SAV-1773).
+- LOAD restores action, phase, target, cell, Spell, countdown and order of a book cast. Saved in its wind-up it counts on to
+  its release; saved earlier it starts from its order fields (both Medium) (SAV-1807).
+- The Sack message sends the frame byte as the truncated decimal logarithm of the value: 0 for 0 to 9, then one more per
+  power of ten, at most 5 at the client. Value 0 relies on a masked processor exception (Medium) (SESSION-211).
+
+
+## Divergence set rom1-saves-3 findings (first game)
+
+- None of the pursuit callees `AI-350` left unread writes the order's stage, victim or progress (Medium, direct calls to
+  depth 6); the approach stores progress 3 when the actor is off a cell centre. The pursuit pass is not reached while
+  progress is nonzero (UNIT-427, AI-350).
+- An effect's owner pointer survives its caster's death and names an object still allocated on the dead list; that no
+  routine clears it is Medium (SAV-1787, MAGIC-454).
+- A saved order's dword `+0x60` arms nothing by itself; it makes a cast order of kind 8 or 9 repeat (Medium) (SAV-1786).
+- No live reader of mover `+0x72` was found (Medium); the transit start reads speed and cost itself (UNIT-429, MOVE-240).
+- The regeneration stamp is set by turns, steps, swing starts and cast starts and is not reset by a cancel (UNIT-430, AI-561).
+- In a process that owns the simulation the first executor call after a LOAD comes from the first sub-tick's actor walk
+  (SESSION-223).
+- The occupy call runs at placement, teleport, script relocation and once per cell entry, not once per step
+  (UNIT-428).
+- A cell-record key that LOAD cannot map stays as the saved nonzero number (SAV-1788).
+
+A city-hired ROM1 Human's first SAVE has constructor zeros in the mover's motion words, no Diary, and, at Medium, allocator residue in Token `+0x08`, Position `+0x06`, actor `+0x6c`, `+0xbc`, `+0x12a` (SAV-1785, High / Medium).
+
+
+## Client session word and map view hits (first game)
+
+- Bit 9 of `+0x3dc` belongs to the statistics page: its opening sets the bit and its close clears it (MENU-341).
+- The map view hits registered unit and structure rectangles, last registered first, and reads no picture pixel. A
+  selection box takes an object when it covers more than half of its rectangle (ANIM-387).
+- The word wrapper of the message lines breaks a line only at a space; there is no discretionary hyphen (TEXT-231).
+- The marquee is drawn from 1 px on both axes. A box below 10 px at 640 on both axes still acts as a click (ANIM-388).
+- The pre-create page is painted on every `0x402`, sent once per idle pass on the path without a mission (MENU-342;
+  Medium that nothing else slows it; paints per second Unknown).

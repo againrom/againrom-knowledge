@@ -44,6 +44,17 @@ minus a static stamp is at least 100 ms (unsigned compare), and restamps after
 the paint returns; every message then goes on to the control router. The
 cadence of 0x402 itself remains Unknown. (`MENU-234`)
 
+## World-map marker pictures
+
+The chapter loader fills the lists `ShopMission` and `TCMission`; shop and school
+entry each pass their first word to the marker routine and remove it. The inn's
+leave passes the missions whose talk was opened during the visit. World-map setup
+passes none. The map paint draws `gmap.bmp` and then every marker picture at the
+view origin plus the entry's two offsets, which are 0 for a new entry. All five
+marker sheets are 640x480 like the map, transparent except for a label at its
+place. A smaller picture would lie at the top left (Medium; none is installed).
+(`TOWN-718`)
+
 ## World-map task flag and destination cross
 
 `Flag1` is drawn at the MapPoint of the stored scroll object index while that
@@ -234,6 +245,14 @@ enter routines read make no window/capture/cursor/clip call; the executable's
 cursor pump posts `400h`. This does not decide OS-generated pointer messages
 after a room closes. (`TOWN-481`)
 
+The root view gives pointer messages to its capture child `+34` alone; without
+one it offers them in list order to the children under the point. A shown view
+takes capture and focus and saves the former holder one level deep; hiding gives
+them back. A room's exit posts `42Eh`. The routine that brings the town back empties
+the root view and clears its capture and focus, and the town takes both again, so
+neither survives a visit. A panel or dialogue over the town takes both: the town gets no pointer
+message until it closes. (`TOWN-715`)
+
 The 96 guard-displacement stores outside the town/merchant clusters belong to
 33 owners. None is reached by the direct-call closure of 62 town roots and
 567 functions; ten stores in six owners remain unattributed. Frames 0 and 1
@@ -251,13 +270,13 @@ retained latched child can still be offered. The last-main-win arm posts
 `428h` and skips that town-entry route; its later effect and a loaded last-mission
 town state are not established. (`TOWN-483`)
 
-The unavailable gate opens the non-modal npc35 dialogue with one pager button.
+The unavailable gate opens the npc35 dialogue with one pager button.
 Its voice starts when the panel is shown and stops at the next pager call,
 including the last-page press. The town's `402h` repaint skips while the whole
-campaign `+3dc` dword is nonzero; other paint sources are not closed. Outside
-the button, the model passes 305120 of 307200 pixels to the town click slot.
+campaign `+3dc` dword is nonzero; other paint sources are not closed.
 A missing node throws to the default exception handler without constructing
-a panel; the displayed error text remains Unknown. (`TOWN-484`)
+a panel; the displayed error text remains Unknown. (`TOWN-484`, partially
+retracted: its press outside the button; see `TOWN-715`)
 
 ## Clock and independent ambience
 
@@ -372,7 +391,10 @@ entry, painter and click handler reach none of them. That the town does not
 reseed is Medium: computed calls were not followed. Town entry draws at least
 five times in a fixed order. (`TOWN-505`) A sheet that
 fails to open reports a fatal error naming its path and aborts the process; the
-loader never skips or stubs it. (`TOWN-506`)
+loader never skips or stubs it. (`TOWN-506`) The four inn picture series and the
+four school families follow the same rule: a file that does not open ends the
+process with its path. A failed allocation stores a null frame; the school's
+turning families test it before drawing, the series do not. (`TOWN-717`)
 
 After a town LOAD the square's three families stand, Medium, at positions the
 entry loader draws at random; the entry path takes no save input, and four
@@ -411,8 +433,10 @@ calls those slots; the hook's child walk paints the tip popup child
 (`TOWN-208`), which was not examined for a crowd. A crowd drawn inside a named
 picture or through another slot is not excluded. (`TOWN-497`) The 462
 undisassembled bytes of the town range are padding and four switch tables, and
-the range's child widgets and helpers hold no sprite draw; crowd imagery inside
-the named pictures was not examined. (`TOWN-507`)
+the range's child widgets and helpers hold no sprite draw. (`TOWN-507`) None of
+the 42 pictures under `interface/town` shows a crowd: `townmain.bmp` is an empty
+square with a statue. The 41 `TownBirds` sheets show single figures, carts, birds,
+a door leaf and one pair of guards; not every frame was looked at. (`TOWN-714`)
 
 For mouse-family routing, a non-null `control+34` handler bypasses the child
 broadcast, including after a zero return. Zero still permits the final vtable
@@ -495,11 +519,15 @@ id; that 29, 42, 43, 44 and 61 serve talk cells is Medium. — TOWN-470
 
 Entry reloads all four arrays and resets each index and cached picture to the
 first entry. Timestamps, mode and direction reside at static addresses, not in
-those arrays. Exact-address references to eight named globals all belong to
-the central painter; this does not exclude indirect or overlapping writes.
-Leave passes all four objects to a cleanup helper whose body is not closed
-here. Actual release, destruction and cross-visit state remain Unknown.
-(`TOWN-412`)
+those arrays. (`TOWN-412`) All 40 references to that block belong to the central
+painter, and neither entry nor leave resets it, so the clocks, mode, direction
+and random delay last from visit to visit. After an absence longer than the
+delay the first paint can start an episode (Medium). (`TAVERN-103`)
+
+Leave deletes the pictures of the button panel, the centre child and the left
+panel, empties the centre child's arrays, then empties the four series and sets
+each index to -1. It writes no
+selection and no clock. (`TAVERN-105`)
 
 Conditional requests are steam (>10000-ms separate clock), chair and
 `Town/Shop/Breath.wav` (breath arm), drink (index 30 on every paint, either
@@ -508,11 +536,15 @@ and enter (entry, repeat0). Other named requests use repeat0. A non-null sound,
 status-zero result and further audio-buffer gates are required. Request
 sites do not prove audible playback. (`TOWN-413`)
 
-The local painter is time-driven. Its complete invocation route and cadence,
-indirect interaction effects and all alias writers are not closed. The party
-pickers and read central input bodies contain no direct interior-state reset;
-their complete callee effects remain Unknown. The selected-character preview
-is outside this contract. (`TOWN-414`)
+The local painter is time-driven; its rate in play is not measured. The
+selected-character preview is outside this contract. (`TOWN-414`) The centre
+child is painted by the parent's paint, which walks its children. The inn
+repaints itself on `402h` only while the campaign `+3dc` dword is 4, so an open
+panel stops that route; a repaint of the root view still paints the inn.
+(`TAVERN-102`) The party pickers and the centre child's click and double click
+change the selection, the hire flag and totals, the heard list and the caption. No callee
+that was read writes the series or the clocks; the absence is Medium.
+(`TAVERN-104`)
 
 ## School training presentation
 
@@ -649,15 +681,22 @@ The panel keeps that size. Its list, Close and checkbox are laid out from the
 panel size, and its text is `font2` wrapped at the list width. Close posts
 `45ah`. The campaign arm deletes the mission popup (child `10h`) when one
 exists; otherwise the owner deletes its own popup. Whether an open popup
-survives SAVE and LOAD, and placement at other resolutions, are Unknown.
-— MENU-137
+survives SAVE and LOAD is Unknown. — MENU-137
+
+At 800x600 and 1024x768 a popup keeps its size and shifts with its page by
+(80,60) or (192,144) (rectangles Medium). The mission popup stays at (10,20).
+The list shows as many 12 px rows as fit; later rows are not drawn, and the popup
+has no scroll bar. Of the 40 shipped tips only RU `town.txt` is cut, 11 rows
+of 13 (counts Medium). — MENU-370
 
 The town, tavern, school and shop build their popup at every room enter while
 the flag is set. No latch exists, so a closed tip returns at the next enter.
 An enter with the flag clear deletes a leftover popup. The shop replaces
 `shop1` with `shop2` at most once per activation. It does so on its idle
 message, when the tray getter returns nonzero, without reading the flag.
-— TOWN-516, TOWN-517
+— TOWN-516, TOWN-517 The getter is the entry count of the trade table's list, and
+the check waits while mask 8 of the campaign `+3dc` dword is set, as it is while a
+panel is up; a film and message `443h` set it too. — TOWN-716
 
 A mission tip shows when a dialogue closes on its last page and its shown part
 carried `tips=N`. The dialogue posts `45bh`. While the flag is set, the
@@ -667,7 +706,8 @@ locale, in m10 and m20 event nodes. Fire-once triggers post them: m10 at
 mission start, at the sack cell, at the rogue, bee and ghost kills, and near
 the woman and her destination; m20 at start and at the squirrel kill. The
 trigger latch is in SAV, so a tip shown before SAVE does not return after
-LOAD. — TRIG-TIPS-087, TRIG-TIPS-088
+LOAD. A missing tips file leaves an older popup in place and opens none.
+— TRIG-TIPS-087, TRIG-TIPS-088, MENU-306
 
 The popup's one sound is `click01.wav`, requested when Close is pressed, by
 the shared click routine at priority 220 with no status check. The release
@@ -701,15 +741,16 @@ but final caption-pixel RGB remains Unknown. (`SHOP-130`)
 
 The reset writes 1 to 30 speech-latch dwords. Each of two constructors calls
 it once; one session-child stream path also calls it. The double-call clause
-for one constructor in TOWN-502 is retracted. Reset coverage between visits
-and at a new game remains Unknown; indirect lifecycle and alias writers
-are open. (`TOWN-543`, `TOWN-502`)
+for one constructor in TOWN-502 is retracted. The child path is the load of a
+campaign record. A new game in the same process resets no latch (Medium), so a
+speech used in one campaign stays used until a save is loaded or the program
+restarts; alias writers are open. (`TOWN-543`, `TOWN-502`, `TOWN-702`)
 
 The handler reads the skill byte after training-command return. Its tiers
 are 0..20, 21..50 and 51..255. A clear speech latch still reaches the common
 teach.wav request. The paid-step completion clause of TOWN-502 is superseded:
-delegated command consumers have not established whether the skill has
-already changed. Latch arithmetic aliases several class/tier combinations
+the command is only queued at that moment, so the tier follows the skill before
+the step (`TOWN-702`, Medium). Latch arithmetic aliases several class/tier combinations
 and can address one dword beyond the reset's 30 positions; initialization
 and native consequences remain Unknown. (`TOWN-544`, `TOWN-502`)
 
@@ -754,8 +795,10 @@ has 22 pairs, not a proof that all cells draw in every state.
 
 The read side-completion route applies its unlock while retaining the current
 main chapter. The next tavern activation can expose a type already named there,
-with positive pool. Native journey and alternate routing remain open.
-— TAVERN-UNLOCK-043
+with positive pool. Native journey remains open.
+— TAVERN-UNLOCK-043 The unlock comes before the routing, so `AutoGetMission`
+and the town return change only when the next inn opens. The last-mission arm
+makes no unlock. — TAVERN-106
 
 The tavern left panel blits its stats bitmap at the panel origin and its picture
 bitmap 238 px below it at 640x480 (Medium by origin); the routine draws further
@@ -820,3 +863,12 @@ Town units take the lowest free id of the one id bitmap the process has; the inn
 opcode `0x10003` names a group key, and the first match in player order wins. (`TOWN-680`)
 
 A sack can reach a cell between two slot calls of an actor there. (`TOWN-681`)
+The screen word `+0x3dc` is 0 in the town; each building sets its own bit and its close clears it: shop 1, inn 2, world
+map 4, school 5. `inn_ssi.wav` belongs to the credits screen (bit 6), not to the inn. — MENU-322
+
+A picker step to a hero of the other class sets a marker. The yard paint uses it once, more than 200 ms after the step and with the
+column at rest, to start the turn, and then clears it. In the town the idle routine sends one repaint message per call with no
+timer; the number of calls per second is Unknown. (`TOWN-703`)
+
+A shop or school offer is shown once. The entry shows the first element of the chapter's list and removes it, whatever the answer;
+the next entry shows the next element. The chapter load fills the lists from `ShopMission` and `TCMission`. (`TOWN-704`)

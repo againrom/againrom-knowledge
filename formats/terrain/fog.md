@@ -256,7 +256,7 @@ stamped under two guards: the owner row's bit 3 and a nonzero sight word. —
 ANIM-289
 
 A LOAD nulls the view's map pointer before its message pump; the landscape
-handler then builds a new map whose tile plane the parser allocates and fills
+handler, reached by message 6 of the wait loop, then builds a new map whose tile plane the parser allocates and fills
 from the ALM type-1 record. On EN `150.alm` no type-1 word carries bit 14 or
 15, so after the Fog OR bit 15 is the Fog set alone, whatever the plane held
 before the LOAD: the live plane is neither kept nor merged. That the Fog OR

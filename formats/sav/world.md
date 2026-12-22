@@ -35,7 +35,8 @@ tear down. Which list held the faulting element is Unknown. — SAV-1387
 The Building and SpellEffect lists each load a count and then read and insert
 that many elements; a count of zero builds nothing. The SpellEffect post-load
 walk calls an element's slot `+0x24` only for a nonzero iterator result; the
-result for an empty list is not read (Medium). The caster of a SpellEffect is
+iterator gives 0 for an empty list (SESS-239). LOAD adds a node per reference
+without a test for a duplicate. The caster of a SpellEffect is
 not saved. A standing Building keeps its saved body fields and has no effect
 object created by the load; the factory that picks the SpellEffect constructor
 on LOAD is not identified. Whether a standing Building creates effects after
@@ -54,9 +55,12 @@ three local passes use actor `+8` as the key and do not filter by health or
 death stage. This index is distinct from the ALM placement records; fresh
 mission entry separately reaches the placement spawner. The selected
 world-present LOAD route establishes no actor addition from a placement
-missing from archived memberships. Missing-key initialization, external
+missing from archived memberships. External
 callbacks and the first ordinary tick remain open, so neither archive-only
 population nor additive ALM spawning is an all-path rule. — SAV-1074
+
+A key that is not in the index reads as 0. The binding after a LOAD cannot tell an actor gone from all three from an id
+that never had a record; an actor still on one of the three populations resolves, dead or alive. — TRIG-229
 
 ## Block array
 
@@ -146,10 +150,17 @@ documents:
 
 A dynamic 0x40 bit with no cell record is not visited by the recompute. Two foreign-written
 mission-91 documents carry one at a cell with no unit; LOAD leaves it (Medium), and while it
-stays a ground mover mask is blocked there. Whether a later tick clears it was not read. The
+stays a ground mover mask is blocked there. No tick routine found clears it without an
+event at the cell: a mover that claims it, an occupant, a sack or an area effect (Medium). In 27
+saves the original wrote, 19 cells look the same, and each is the claimed next cell of a live
+mover; the cell of the two documents has no such mover (SAV-1811). The
 mask predicate of TERR-PASS-051 stands; its domain naming was amended and its cell counts
 superseded.
 — MOVE-192, SAV-1098, TERR-STRUCT-069, TERR-PASS-051
+
+A late corpse (stage 3 to 5) holds no occupant slot and no block bit, before the SAVE and after
+the LOAD. The teardown empties the slot, LOAD copies records and rows as they are, and no slot of
+27 saves labelled as the original's names one of their 113 dead-list entries. — SAV-1808, SAV-DEADLOAD-132
 
 A click whose sack lookup fails (a cell with no sack, or one without static bit 0x20) sends
 nothing to the client and starts no walk. The refusal text reaches the message line only when
@@ -375,3 +386,11 @@ A local cell result therefore does not establish a complete item transfer or
 next SAVE. — SAV-SACKCALLER-593
 
 First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` writes the 52-byte payload raw, so slot `+0x10` is saved as the Sack live address for world-made and authored Sacks (`MOVE-338`, High / Medium).
+
+## Cell-record misses and the first pass after LOAD (first game)
+
+- A cell-record key the identity map does not hold stays in place as the saved nonzero number: neither 0 nor a fault. A saved
+  Sack id is marked used again in the id bitmap (SAV-1788).
+- A mid-crossing actor is first scheduled by the actor walk of the first sub-tick after the LOAD, in
+  a process that owns the simulation (SESSION-223,
+  SAV-CROSSNEXT-585).

@@ -763,6 +763,10 @@ state bit `0x2000`, which carries `+0xa4` to the owner's client fog; the
 remove adds the same amount back. Neither applies the `scanRange` kind its
 Effects string names. — MAGIC-443
 
+The area leaves an attachment: a timed copy (Medium) of the inner Effect, id 12 or 17, in the actor's list `+0x20`, on either
+class; on the class its apply skips it changes nothing. A SAVE then holds that Effect and the lowered word. No saved or
+played witness of the lowered sight is known. — UNIT-404
+
 The lowered sight is read by the state sender and by seven `+0xa5` byte
 reads, the server sight-stamp seed among them; the drawn light comes from the
 cell mask, not from `+0x40`. Readers through a computed address and word reads
@@ -835,3 +839,9 @@ By `ITEM-260` and `MAGIC-502` a charges-only Effect is applied once through Effe
 charges-only potion acts once, a repeated charges-only stat spell adds again, and a mana potion (kind 9) adds to
 `+0x9a` capped at `+0x9c` with no class test in the arm (the route from item use and the recompute are Medium) (`ITEM-354`, with `ITEM-261`
 amended by it).
+
+## Owner of an effect after its caster is gone (first game)
+
+- The owner pointer `+0x44` of an effect on another unit is not cleared when its caster dies; the caster's object stays on the
+  dead list. The cast stores 0 when the caster's `+0x3c` is 0. Deleting a hired unit clears no such pointer in the bodies
+  read (Medium) (SAV-1787, MAGIC-454).

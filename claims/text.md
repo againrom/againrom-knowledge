@@ -1577,9 +1577,9 @@ loops and files; no save or command format implication was examined
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TEXT-NAMEIN-024 | The typed-name field is a text-entry class with a hard ten-character cap applied *before* conversion — and `TEXT-IN-005`'s six owners are now all read. | High / Medium | ● active (partially retracted) | [EXP-0143](../experiments/EXP-0143-actor-names/), amended [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
+| TEXT-NAMEIN-024 | The typed-name field is a text-entry class with a hard ten-character cap applied *before* conversion — and `TEXT-IN-005`'s six owners are now all read. | High / Medium | ● active (amended, partially retracted) | [EXP-0143](../experiments/EXP-0143-actor-names/), amended [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
 | TEXT-COLL-025 | A typed name *can* reach a colliding byte at runtime: of 192 reachable glyph records, 48 collide, and 16 of those three ways. | High / Unknown | ● active | [EXP-0143](../experiments/EXP-0143-actor-names/) |
-| TEXT-073 | Both traced openings of the pre-create screen load the name field from `main+0x430` after replacing `Unnamed` or `npcnames.txt` entries 20..23 with entry 20, so a new campaign without `-name` opens at EN `Danath`, RU `Данас`. | High / Unknown | ● active | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
+| TEXT-073 | Both traced openings of the pre-create screen load the name field from `main+0x430` after replacing `Unnamed` or `npcnames.txt` entries 20..23 with entry 20, so a new campaign without `-name` opens at EN `Danath`, RU `Данас`. | High / Unknown | ● active (amended) | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
 | TEXT-074 | A left-button press on hero slot 0, 1, 2 or 3 writes `npcnames.txt` entry 20, 21, 23 or 22 into the name field only when the slot differs from the last pressed one and the text is `Unnamed` or one of entries 20..23. | High / Medium / Unknown | ● active (amended) | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
 | TEXT-075 | The name field only appends: a converted byte at or above `0x20` goes to the end while the text is under 10 bytes, key 8 removes the last byte, and nothing selects or replaces, so the first accepted keystroke extends the seeded name. | High / Unknown | ● active | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
 | TEXT-076 | The caret is `\|` (`0x7c`) appended to the drawn copy of the name, in the name's font and colour; it flips at the first paint more than 500 ms after the last flip, character message under the cap or construction, with no focus test. | High / Unknown | ● active (amended) | [EXP-0406](../experiments/EXP-0406-precreate-name/EXP-0406.md) |
@@ -1602,9 +1602,9 @@ is one byte in, one byte out, ten characters and ten bytes are the same limit in
 **The six owners of `R1517`** (`EnumRefs callto:R1517`: 6 hits, 6 owners, 0 orphan), each
 read: `R0780` and `R1852` convert a keystroke only to compare it with `this+0x74`
 (`R1852` also accepts `0x0d`) — hotkey matchers that store nothing; `R1223` converts
-whole strings out of an array of **0x104**-byte records into a list control — a file browser, so one
-owner really is a file read; `R1267` appends into a width-measured, wrapping multi-line
-buffer; `R1258` appends any byte `>= 0x20` with **no** length cap; and `R1480` is the
+whole strings out of an array of **0x104**-byte records into a list control ~~— a file browser, so one
+owner really is a file read~~; `R1267` ~~appends into a width-measured, wrapping multi-line
+buffer~~; `R1258` appends any byte `>= 0x20` with **no** length cap; and `R1480` is the
 capped field. That closes the Medium `TEXT-IN-005` published about itself
 
 **Confidence.** **High** for the cap, the drop-below-`0x20` rule, the backspace key and the six
@@ -1623,6 +1623,8 @@ stamp calls `[L00849]`, which the image's import table binds to WINMM `timeGetTi
 the drop below `0x20`, the backspace key, the tooltip index and the six owners stand. The Medium
 surface identification was closed by `TEXT-CHARGEN-028`'s `L07730` construction; `TEXT-075`
 reads that construction against this vtable.
+
+**Amended.** By `TEXT-242`: `R1267` inserts at the caret of a one-line field and refuses a byte that no longer fits; `R1223` lists connection names and reads no file. The two former descriptions are withdrawn ([`retracted.md`](retracted.md), PARTIALLY RETRACTED).
 
 ### TEXT-COLL-025
 
@@ -1703,6 +1705,8 @@ dispatches the pre-create's `vt+0x80`: no census of `+0x80` virtual calls was ru
 posts `0x42f` instead of opening when `main+0x6bc` is 3 (`L11319`); `R1382` stores 2 there
 (`L09316`), and the three calls between (`L08431`, `L11320`, `L09569`) were not read. What
 `main+0x430` holds when the `+0x35c` route opens the screen was not traced.
+
+**Amended.** By `TEXT-230`: on the new-campaign arm the name is written by `R1382` and again by `R1553` before the page opens. None of the nine stores of `+0x6bc` lies in the three calls between.
 
 ### TEXT-074
 
@@ -2791,6 +2795,152 @@ Instrument: Capstone linear decode of the EN image, passes N21, N23 and N24; str
 **Unknown.** Which string sets the selector and whether the EN install gives 1. A run of the original with a Russian and a US layout, typing one Cyrillic letter in a text field, settles the layout dependence.
 
 **Amends.** None. It extends `TEXT-IN-005` and `TEXT-LOWER-006`, which left the callers' use open; both are cited in the body.
+## Typed letters and the string comparison's locale branch (EXP-0742)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-242 | Of the letter converter's six callers three store typed text, two match a hot letter, one converts list names. The compare `R0751` pairs lead bytes only under a multi-byte system code page (Medium) and folds no case. | High / Medium | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
+
+### TEXT-242
+
+Listings `evidence/nav/r2-rom1/q5-*.txt` and `evidence/nav/r4-rom1/q5-*.txt`.
+
+| Call | Routine | What it does with the converted byte |
+|---|---|---|
+| `L11278` | `R1480`, name field `L07729`, slot `+0x74` | appends it while the name is under ten bytes |
+| `L23423` | `R1258`, chat line `L06361`, slot `+0x74` | appends it when it is 0x20 or more |
+| `L19797` | `R1267`, generic edit `L06349` | inserts it at the caret, after removing the selection |
+| `L23424` | `R0780`, push button | equal to `+0x74`: posts the command `+0x70` |
+| `L23425` | `R1852`, menu row and Esc-panel button | lowers it with `R1173`; Enter or a match posts `0x47a` |
+| `L23426` | `R1223`, connection list | converts each byte of the shown names; nothing is typed here |
+
+- The generic edit measures the new text and drops the byte when the text width plus 8 reaches the width of the field
+  (`L23427`..`L19799`). It is a one-line field.
+- The push button does not lower the letter. The menu row does.
+- `R1517` changes a byte only when it is 0x80 or more and the text selector `[L06203]` is 1.
+- Comparison. `R0751` tests `[L03507]`. At 0 it compares bytes and returns -1, 0 or 1.
+- At any other value it takes the lock 0x19 and reads units: a byte whose bit 2 is set in the table at `L13237`
+  joins the next byte into one 16-bit unit; a lead byte before the end of the string counts as the end. Units are compared
+  as numbers. No case is folded in either branch.
+- The list's names come from `L23113`: a first entry "TCP/IP" and the entries that the callback `L23220` adds through
+  slot `+0x8c` of the object at `+0x188`.
+- The program's other compare, `R0911`, does fold case: with `[L23428]` at 0 it folds the letters A to Z
+  (`L23429`..`L23430`). Its locale branch was not read.
+- `[L03507]` is set by `L23431`. Its two direct calls both pass -3, the system code page (`L23432`, `L23433`). It
+  becomes nonzero only for a code page with multi-byte characters. Under a single-byte page such as 1251 or 1252 the
+  byte branch runs.
+
+**Confidence.** High for the six routines and both branches, all read whole. Medium for the names of the surfaces: "chat"
+and "connection" come from the function registry and older cards. Medium that no other call sets the code page.
+
+**Amends.** `TEXT-NAMEIN-024`, `MENU-107`.
+
+## Console record text, document line ends, the tune tag and the creature card headings (EXP-0733)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-206 | The client dispatcher `R0509` draws the text of record 0x91 as a map message line for 10000 ms, a console reply (sender 0) in ramp `L03668`. The server sends it to each connection whose word `+8` is nonzero (a player id: Medium). | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
+| TEXT-207 | No `.txt` document of the RU (435) or EN (424) archives has a bare CR or a bare LF. 258 RU and 273 EN documents end in CRLF, one to seven of them, and the splitter `R0792` makes no line of that ending. | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
+| TEXT-208 | A part tag `tune=N` with N >= 0 sends no message: `R2331` starts a fade and fixes music track N for each later track change, until the next music-list replace or the sound dialog clears the mode. No shipped part has it. | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
+| TEXT-209 | With no bit of 0x11 in `+0x18c` (a creature) both card headings are `main.txt` slot 28, the left one from level 7; with one (hero, Human) the left is slot 27. Hover from level 6: left 188 or 168, right 169. | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
+
+### TEXT-206
+
+Windows `evidence/nav/r1-rom1/q2-win-*.txt`; tables `q2-dw-*.txt`; censuses `q2-disp-18b0.txt`, `r2-rom1/q2-callers-R0443.txt`.
+
+- Client: byte `L23434` is 27 for opcode 0x91 and entry 27 of the jump table `L02524` is `L23435`. In single
+  player the same client dispatcher drains the local queue.
+- Sender dword `+0xa` equal to 0, not below the count `[view+0x9a8]`, or naming no player in `[view+0x9a4]`: the text at
+  `+0xf` goes to `R0588` on the message list `view+0xa10` with colour ramp `L03668` and lifetime 0x2710
+  (`L23436`..`L06579`). `MISSION-MSGLINE-056` reads the painter of that list.
+- A known sender: nothing when mask 4 of the word `[[view+0x9b4]+0x38][sender]` is set, else the player's name, a
+  separator and the text in the ramp `L02665 + 32*[player+8]`, for the same 10000 ms.
+- Server filter: with the record's `+7` equal to 0, `R0217` walks the connection list `+0x18b8`. When the object's
+  `+0x18b0` is set it skips every entry whose word `+8` is 0 (`L13193`); when clear it skips none. `+0x18b0` has one
+  nonzero writer, the constructor argument: 1 for the server object `L00522` (`L23437`), 0 for the client object
+  `L00625` (`L23438`). A nonzero `+7` selects one entry by id.
+- So a console reply goes to every connection with a nonzero word, not only to the one that typed the command.
+
+**Confidence.** High for the arm, the constants and the filter. Medium for the reading of word `+8` as the player id of
+the connection: its writer was not read.
+
+**Amends.** `AI-398` (the filter and the client drawer). **Extends.** `MISSION-MSGPOST-058`.
+
+### TEXT-207
+
+`docs.py census` over the `.res` archives of each install: `evidence/data/ru/ends.tsv`, `families.tsv` and the same under
+`en`. Windows `evidence/nav/r2-rom1/q3-win-*.txt`, `r3-rom1/q3-win-*.txt`; callers `r3-rom1/q3-callers.txt`.
+
+- Trailing CRLF by count: RU 1 in 244 documents, 2 in 11, 3, 4 and 7 in one each, none in 177; EN 1 in 261, 2 in 11, 3 in
+  one, none in 151. The tables name every document. They are `main.res` text (event, inn, shop, tips, training, help
+  and table files) and one document of `patch.res`; `graphics.res` of EN holds one without.
+- Splitter `R0792`: it finds CR; when LF follows it cuts the piece through the CR, trims leading blanks of piece and
+  remainder (`R0799`, the left trim) and appends the piece. It stops when the remainder is empty and appends a last
+  piece only when one is left. A tail of any number of CRLF becomes an empty remainder: no piece, no line.
+- The same left trim removes blank lines inside a text: CRLF CRLF between two paragraphs gives two pieces, not three.
+  Only a CRLF at the very start gives one empty line; 154 RU and 6 EN documents start so.
+- A CR not followed by LF sends the loop back to the same search with the text unchanged (`L23439` to `L23440`), so
+  it never ends. No shipped document reaches that case.
+- Wrapper `R0727`: it trims both ends of each piece, so the CR kept by the splitter does not reach the measure
+  `R0766`, and it appends CR to the paragraph's last line itself.
+
+**Confidence.** High for the counts, the splitter and the wrapper. Medium that no bare CR reaches them: strings built at
+run time and texts inside `.alm` maps were not searched.
+
+**Extends.** `DIALOGUE-060`, `TEXT-088`, `DLG-LINE-038`.
+
+### TEXT-208
+
+Windows `evidence/nav/r1-rom1/q4-win-*.txt`, `r2-rom1/q4-win-R1233.txt`, `r3-rom1/q4-*.txt`, `r6-rom1/q4-*.txt`.
+
+- Parser `R0712`: a missing tag gives -1 (`L23441`); otherwise `%d` over the five bytes after `tune=`.
+- Pager `R0711`: after the part's speech has started, a value of 0 or more goes to `R2331` on the music player
+  `[campaign+0xc8]` (`L23442`..`L23443`). A value below 0 does nothing, so a part without the tag leaves the music.
+- `R2331`: stores 1 at `+0x18`, calls the fade `L06448(2000, 8000)`, stores N at `+0x1c`. It does not start N itself.
+- The player's track-change routine `R1233` tests `+0x18`: when set, it selects N through `R1232`, applies the music
+  volume `[L22960]` and sets `+0x18` to 1 again. `R1232` looks N up in the play order `+0x2c`; for an N outside the
+  list it leaves the current index. The tune therefore repeats after the dialogue until
+  the mode is cleared.
+- `+0x18` is cleared by the Random Order setter `R1230`. A track picked in the sound dialog (`R1232` from
+  `L23444`) goes through that setter too, so it also ends the fixed mode.
+- The list replace `R2050`, called by nine screen routines (`MAGIC-286`), calls the stop first and then `R1232` with a
+  random start track (`L23445`, `L23446`). The same setter clears `+0x18` and nothing in it sets the word again. So
+  entering the town, the tavern or another such screen ends the mode when it replaces the list.
+- `R1232`, `R2331` and the parser have no other caller that takes a value from a document.
+
+**Confidence.** High for the path and the stored state. Medium for the moment of the switch: the fade routine's end, which
+leads to `R1233`, was not read. The shipped absence is `DLG-MARKUP-007`'s and `VIDEO-MUSIC-009`'s.
+
+**Unknown.** What `tune=` with a non-numeric value stores (`TEXT-TAGFIELDS-120`).
+
+**Extends.** `VIDEO-MUSIC-009`, `TEXT-TAGFIELDS-120`, `DLG-MARKUP-007`, `MAGIC-286`.
+
+### TEXT-209
+
+Windows `evidence/nav/r1-rom1/q11-win-*.txt`, `r2-rom1/q11-win-*.txt`, `r3-rom1/q11-win-L23447.txt`,
+`r6-rom1/q11-win-L23448.txt`; slots
+`evidence/data/ru/slots.tsv`, `evidence/data/en/slots.tsv`. RU and EN run one executable, so the slots are the same; the
+bytes are each install's own.
+
+- Card `R0877`, detail level 7: with a bit of 0x11 in `+0x18c` the left heading at (x+6, y+0x70) is slot 27, else slot
+  28 (`L23449`..`L23450`), both in ramp `L03617`. From level 6 the right heading at x+0x4a is slot 28 for every
+  unit. A creature at level 7 therefore shows the slot-28 word twice. Bit 0x10 is `Human`
+  (`DLG-SPEAKER-041`), so a Human who is no hero has slot 27.
+- Under the left heading a creature has the same rows as a hero or a Human: captions 30..34, or 36..40 for type ids 0x17 and 0x18,
+  over the bytes from `+0x14b`; under the right one 41..45 over the bytes from `+0x150` (`L23451`..`L23452`).
+- RU slot 28 is 10 bytes long and no other RU slot has the same bytes; EN slot 28 is 10 bytes and equals EN slot 183.
+- Hover `R0916` (from the mission column's slot `+0x14`, `R2332`), x and y from the card's corner:
+  - y 0x70..0x79, x below 0x4a, level 6 or more: slot 188 for a creature, 168 with a bit of 0x11 set;
+  - the same y, x from 0x4a: slot 169;
+  - y 0x7a..0xab, x below 0x50, level 7: slot 171 + row, or 176 + row for type ids 0x17 and 0x18.
+- At level 6 the left heading is not drawn, but its hover text already answers.
+- The hover returns nothing while an item is held (`[campaign+0x3cc]`).
+
+**Confidence.** High for the slots, the conditions and the byte identities. Medium for the exact pixel rows: the caller
+shifts y by the column's geometry and a constant of 2, which was not checked against a run.
+
+**Extends.** `TEXT-UI-035`, `TEXT-HOVERCHAR-050`, `UNIT-147`.
+
 ## Wrapper width and the string measure (EXP-0702)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2849,3 +2999,196 @@ Population: windows `evidence/n1/listings/w-R0766-0.txt` (72 instructions, entry
 **Confidence.** High for the sum (complete bodies) and for the advance values (a data read of both roots).
 
 **Amends.** None. **Extends.** `SPR16A-FONT-018` (the measure follows the draw's advance rule).
+## The skill-gain line and the class name on the unit card (EXP-0730)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-194 | ROM1 posts the skill-gain line only for the player's primary hero, with no level or name. Bit 1 of `+0x18c` of the first registered drawable picks the text set; that this is the hero is Medium after LOAD, Unknown in a new game. | High / Medium / Unknown | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+| TEXT-195 | ROM1 centres a class name on column 72 of the unit card with no fit test, wrap or shortening, so a wider name would run past both sides (clip: Medium). No `unitname.txt` line does: the widest is 88 px (RU) and 79 px (EN). | High / Medium | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+
+### TEXT-194
+
+Windows `evidence/nav/r1-rom1/q5-*.txt`; censuses `q5-callers-builder.txt`, `q5-disp-3f54.txt`;
+the pushes before the other calls `evidence/nav/r4-rom1/q5-push-*.txt`.
+
+- Server. `R0810` raises a skill at two places. Each posts message 0x92 with subtype 2 and the skill index only when
+  the gaining actor is the one at `Player+0x34` (`L23453`, `L23454`), to that player. A companion's gain posts
+  nothing. The message carries no level and no unit id. The other 23 callers of the builder
+  `R1343` push subtype 1 or 3 to 7.
+- Client. The arm `L18814`, subtype 2 (`L23455`), loads the drawable at `view+0x3f54` without a null test. With bit
+  1 of its `+0x18c` set (a mage) it posts main.txt string 134 + k, else 129 + k, k being the skill index, for 3000 ms in
+  the ramp `L03614`. The string goes to `R0588` directly; no format routine is called.
+- The word holds the first drawable registered on an empty client map, with nine stores in the image (`FAME-026`). The
+  class test so reads that drawable and not the gaining actor; they agree when it is the primary hero.
+
+**Confidence.** High for the sender's guard, the text choice and the missing format. Medium after
+LOAD, Unknown in a new game, that `view+0x3f54` is the primary hero (`FAME-026`, `FAME-034`).
+
+**Unknown.** The word after a new game (`FAME-034`). Run: a fighter hero with a mage companion, SAVE and
+LOAD, then a skill gain of the hero; read `view+0x3f54` and the posted line.
+
+**Extends.** `MISSION-MSGPOST-058`, `FAME-026`.
+
+### TEXT-195
+
+Windows `evidence/nav/r2-rom1/q9-*.txt`; widths `evidence/data/cardname-ru.txt`, `cardname-en.txt` (`tools/cardname`).
+
+- The card `R0877` fetches `unitname.txt` by class id (`TEXT-UI-034`) and draws it by `R0571` with x = right - 0x58,
+  y = top + 0x1c and anchor flag 2, in font 2. On the 160-wide panel that x is column 72. An actor with its own name draws
+  its two strings in the same way at top + 0x12 and top + 0x1c.
+- Flag 2 subtracts half the measured width from x (`R0767`, `TEXT-078`). Neither the card head, `R0571` nor
+  `R0767` compares the width with anything. Each glyph is bounded only by the global clip rectangle (`TERR-SPR-140`).
+- The panel's background and its icons are drawn before the text: a 28-wide icon at column 0 and one from column 128
+  (`q9-icons.txt`). A name wider than 88 px would reach over the first, one wider than 112 px over the second, and one
+  wider than 144 px would leave the panel on the left.
+- Shipped data. 39 of 81 lines are not empty. By the measure of `R0766` the widest is line 7 in RU, 88 px, columns 28
+  to 116, and line 64 in EN, 79 px. No line reaches an icon or an edge.
+
+**Confidence.** High for the draw and the missing test, and for the widths of the shipped `unitname.txt`. Medium for the
+clip in force: the map painter saves and restores it, and what it restores was not traced.
+
+**Unknown.** The width of actors' own names, which come from saves, maps and the player. Run: name a hero with 20 wide
+letters and capture the card.
+
+**Extends.** `TEXT-UI-034`, `TEXT-078`.
+
+
+## Hover text of the figure, options and statistics (EXP-0735)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-218 | Yes: with one unit selected whose player is 0 or has relation mask 0x8, no item held and the figure shown, resting on a worn item returns its text from the figure widget's getter; the one shared hover box shows it. | High | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| TEXT-219 | The hints of `dialogs.txt` 23 and 75 sit on four disabled Sound Options controls, 75 replacing 23; `patch.txt` 52..54 on three Game Options boxes; 117 on an address edit outside both. The hover test ignores the disabled state. | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| TEXT-220 | The statistic panel's hover text, including the price under + and -, is returned to the shared hover controller, whose box is the only receiver found; that no pane of the page gets it is Medium. | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+
+### TEXT-218
+
+Listings `evidence/nav/r1-rom1/q2-*.txt`.
+
+- Getter `R0734` returns 0 while session `+0x3cc` (the held item) is nonzero or `+0x3dc` has mask 0x8 (bit 3, a modal). It needs
+  exactly
+  one selected object (`view+0x140 == 1`) and takes the primary `view+0x138`.
+- A unit whose player number is nonzero and lacks mask 0x8 in `[[view+0x9b4]+0x38]` gives no text in figure mode
+  (`L23456..L23457`).
+- In figure mode (`this+0x70` nonzero) it reads a mask byte at the pointer from the 160-wide picture `[this+0x78]+0x10`.
+  0 gives no text. Otherwise the byte is a slot number and the item is `[drawable + 4*slot + 0x158]`; a nonzero item goes
+  to the item formatter `R0964` (`L04926`). In card mode the text is `R0916`'s.
+- The controller `R0370` asks the child under the pointer once the pointer has rested 500 ms, copies the text and
+  draws the box. The widget itself draws none.
+
+**Confidence.** High: complete bodies.
+
+**Extends.** `TEXT-HOVER-048`, `TEXT-HOVERPAINT-053`.
+
+### TEXT-219
+
+Listings `evidence/nav/r2-rom1/q5-*.txt`. Lines are 0-based and read from both installs.
+
+| Line | EN text | Control |
+|---|---|---|
+| `dialogs.txt` 23 | "Music is not available." | Sound Options ids 2 (Random Order), 4 (Play), 5 (Stop), 6 (music slider), when config `+0x20` is 0 |
+| `dialogs.txt` 75 | "Music options are not available now" | the same four, when the player's track list is empty |
+| `dialogs.txt` 117 | "Enter computer name#or IP address,#or leave this field#blank to search." | an edit, id 2, built by `L06350` for another dialog |
+| `patch.txt` 52, 53, 54 | "Shadows", "Dynamic lighting", "Object animations" | Game Options boxes 0x1f, 0x20, 0x21: caption and hint |
+
+- Each of the four is one local pointer from constructor to both setter pairs (`[ebp-0x1c]` for id 2, `L23458` to
+  `L06331`). Under each condition the control is disabled by slot `+0x1c(1,0)` and its hint replaced by slot `+0x18`.
+  Condition 23 is tested first, so 75 stands when both hold.
+- The getter `L06345` returns `+0x3c` unless flag 0x20 is set; the child test `R0791` compares rectangles only. So
+  the hint of a disabled control is shown.
+
+**Confidence.** High for the bindings, the conditions and the two hover bodies. Medium that no hover shows the older
+hint: a stored text can be replaced only by the setter calls read.
+
+**Unknown.** The dialog that holds the edit of line 117 was not read beyond its builder.
+
+**Amends.** `MENU-068` (its Medium on the four receivers).
+
+### TEXT-220
+
+Listings `evidence/nav/r3-rom1/q9-*.txt` and `r1-rom1/q2-*.txt`. Getter `R1211`, slot `+0x14` of the statistic panel.
+
+- It returns 0 unless the page's `+0x104` is nonzero. Over a label it returns `main.txt` line 155 + k, over the pool line
+  273, over a value the number formatted into the static string `L11166`.
+- Over `+` it formats the cost (`R0828`), over `-` the refund (`R0829`), into the same string, then groups the
+  digits by `R0807`. The pointer to that string is the return value.
+- `R0791`, which finds the child whose getter is asked, has three callers: the hover controller (`L11139`), itself,
+  and the modal dialog's mouse-down (`L11261`), which asks for no text. The controller copies the text to its box.
+
+**Confidence.** High for the getter and the controller. Medium for "only": indirect calls of slot `+0x14` were not listed.
+
+**Extends.** `TEXT-HOVERCHAR-050`, `TEXT-098`, `MENU-138`.
+
+
+## Hero name without a page, word breaks and the tip indent (EXP-0738)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-230 | With no pre-create page a new hero keeps the text joined to `-name` (`-nameX`) or `Unnamed`; the page writes the `npcnames.txt` default (Medium: only it does). A campaign start opens the page (Medium: three calls unread). | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| TEXT-231 | There is no discretionary hyphen in the word wrapper `R0727`: it breaks a line only at byte 0x20, and a word wider than the box stays whole. A lone `~` gives no break. That no other routine wraps words is Medium. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| TEXT-232 | The tip painter is a method of the font, and its paragraph spacing is a field of that font's own table: advance entry 32 of the font the list control holds at `+0x78`. No font number is looked up. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+
+### TEXT-230
+
+Listings `evidence/nav/r1-rom1/q4-*.txt` and `evidence/nav/r6-rom1/q4-*.txt` and `q3-shown-*.txt`. The hero's name is
+`campaign+0x430`.
+
+- New campaign, message `0x425` (`L20532`). `R1382` stores phase 2 and writes the name: at most 31 bytes from 5
+  bytes after the start of the switch `-name`, cut at the first space, so `-nameTest` gives `Test` and `-name Test`
+  stores an empty string (`TEXT-073`); without the switch `Unnamed` (`L11295`, `L11311`). Then `R1553(0, 0, 0)`
+  (`L11305`) applies the same rule again.
+- The arm then opens the page (`L11284`). The only way past it is phase 3 at `L11319`, which posts `0x42f`.
+- The page's own entry `R1475` replaces `Unnamed`, or one of the four default names, by the default name
+  (`TEXT-073`). No other routine that writes a default name was found.
+- `Unnamed` has seven references: the two writers above, the page entry, and four in the page's routine `R1878`.
+- Character page, close with an accept (`L11287`): when bit 2 of `campaign+0x490` is set it posts `0x451`
+  (`L23459`) and opens no page. The character then keeps the name it was stored with.
+
+**Confidence.** High for the two writers and the arm. Medium that only the page writes a default name: the other
+readers of `npcnames.txt` were not listed. Medium that the page always opens: `R0757`, `R1659` and `R0755`,
+called between the store of 2 and the test for 3, were not read; none of the nine stores of `+0x6bc` lies in them
+(`evidence/nav/r1-rom1/q2-fields.txt`).
+
+**Unknown.** Run: EN original started with `-nameTest`; New Game; read the name field on the page and `campaign+0x430`
+after the start.
+
+**Extends.** `HERO-240`, `TEXT-152`. **Amends.** `TEXT-073`: the route from the new-campaign arm.
+
+### TEXT-231
+
+Listings `evidence/nav/r4-rom1/q8-*.txt`.
+
+- `R0727` is the word wrapper; its one direct caller is `R0726`, at `L23460`. It measures the rest of the line
+  with `R0766`. While the width is not below the box it looks for byte 0x20 (`L23461`), moves the text up to and
+  including the space to the current line, and tries again.
+- When there is no further space the whole rest is taken as one word (`L23462`). Nothing cuts a word and nothing
+  adds a hyphen; the kept word is `DIALOGUE-060`'s and `ANIM-260`'s too. Whether the part beyond the box is drawn or
+  clipped was not read (`ANIM-260` names the run).
+- The wrapper and the measurer compare a text byte with no other break mark. The `-` sign is an ordinary glyph with
+  its own width.
+- `~` has no width when single (`TEXT-079`). It underlines the next glyph and is not looked for by the wrapper.
+- Byte 0xAD, a soft hyphen in some code pages, is a Russian letter in the game's code page 866.
+- Its caller `R0726` serves eleven call sites, among them the list controls, the documents and the message line.
+  The hover box splits its text at `#` in a routine of its own, `L11146` (`TEXT-HOVERPAINT-053`, `MENU-128`).
+
+**Confidence.** High for the three bodies and the caller census. Medium that no other routine wraps words: the other
+callers of the measurer were named from the function registry, not read.
+
+**Extends.** `TEXT-079`, `DLG-WRAP-009`, `DIALOGUE-060`, `ANIM-260`.
+
+### TEXT-232
+
+Listings `evidence/nav/r4-rom1/q9-*.txt`.
+
+- The painter `R0764` has one direct caller, `L23463`, in the list control's paint `R0763`. The call loads ECX
+  from the control's `+0x78` (`L23464`), the font. So the font is the receiver, not a number among the arguments.
+- The painter reads the entry through the same object: the table at font `+0x8`, dword 32, byte offset 0x80
+  (`L23465`, `L23466`).
+- It adds that number of pixels to the left of the first line of a paragraph. It is an indent, not a gap between
+  lines.
+- The tip builder `R1974` creates the control with font2 (`[L02677]`), so a tip uses font2's entry: 6 px by
+  `TEXT-139`.
+
+**Confidence.** High for the two bodies and the call. Medium for the 6 px, taken from the cited claim.
+
+**Extends.** `TEXT-139`.

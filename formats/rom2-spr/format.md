@@ -121,14 +121,23 @@ passes that path and a 16384-byte read to unread resource helpers (Medium
 that they read this entry) and prepares source tables 0..15 with
 16 rows, mode 2 and channel additions enabled. Both builders append, in
 the last iteration, a mode-5 palette from table 0 with (16,5,0).
-Source-table i mapping to shared collection index i remains Medium
-because initial emptiness and
-the nested insert helper are unclosed. In the running EN original,
+The insert helper appends at the current count, so source table i is
+shared collection index i and the mode-5 palette is index 16; Medium only
+for the collection being empty before the loop. In the running EN original,
 entries 1 and 3 equal prepared tables 1 and 3 in all 4096 row WORDs with
 zero channel additions (High for those two entries). EN type palettes are
 loaded from BMP colour-table offset 0x36 into 1024-byte source slots;
 their full path composition remains Medium. — R2-ASSET-226, R2-ENGINE-956,
-R2-ENGINE-957, R2-ENGINE-976
+R2-ENGINE-957, R2-ENGINE-976, R2-ENGINE-5310
+
+Mode 5 makes the grey palette of a petrified unit. For row r, level
+L = 16 - r, every channel is
+`min(255, trunc(trunc((B+G+R)*L*2/3)/16))`; channel additions are not used.
+Row 8 is the truncated mean of the three source bytes, rows below 8 are
+brighter and saturate, rows above 8 darker (greatest value 127 at row 12,
+31 at row 15). The device masks come from the surface pixel format: shift is
+the lowest set bit, width the highest minus the shift plus 1. Which row reaches
+the screen on a mission is Unknown (High / Medium / Unknown). — R2-ENGINE-5310
 
 Mode 2 writes rows for L=16 down to 1. Each channel is
 `clamp(trunc((source + current channel byte)*2*L/16),0,255)`, then packed
@@ -139,9 +148,26 @@ skips preserve destination pixels. The read normal EN/RU blitters use
 no destination-colour blend. With mark 32 the call goes to slot +0x34
 when unread L2.02954 on view +0x9cc accepts the owner's +4, and the draw
 leaves without a sprite call otherwise; the slot +0x34 blitters were not
-read. The upstream light calculation, channel-byte writers, special
-blitters, complete RU producer parity and final screen
-colour remain Unknown. — R2-ENGINE-957, R2-ENGINE-958
+read. The channel bytes are written by the time-of-day routine (R2-ENGINE-5310).
+The upstream light calculation, special blitters and final screen colour
+remain Unknown. — R2-ENGINE-957, R2-ENGINE-958
+
+A hovered unit is drawn by the same normal blitter with shade row 0 of the
+palette already chosen: twice the sum of source colour and channel addition,
+clamped
+(Medium for the colours). Structures have no hover light. — R2-ENGINE-851, R2-ENGINE-5374
+
+### Minimap colours
+
+The minimap paints `interface/crystalr.bmp` (160x158), the terrain, the fog,
+the marks and a white view frame. A terrain cell takes the pixel
+(t >> 4, t & 15) of `interface/minimapdata.bmp` (52x14) for tile word
+t & 0x1fff, times 96 less a quarter of four light bytes, over 32. Explored
+cells out of sight are the half sum of background and terrain, unseen cells
+the background. A mark is one colour: entry 164 of row 8 of the owner's
+palette, a structure in its size in cells, a unit as one cell. The scale is
+4, 2, 1 or one half pixel a cell for a larger side up to 48, 80, 144 or
+more. A repaint needs a tick difference of 11 or more. — R2-ENGINE-5375
 
 ## Town-1 ShopFrame reader
 
@@ -254,9 +280,15 @@ effects store values; a store replaces the byte, so among the stores read
 among objects is Medium, and the census of map writers is Unknown). An effect stores one value at the corners within
 radius R of its cell, the corners with i² + j² < R(R + 1): 4, 12, 32 or 52
 corners for R 0, 1, 2 or 3. The values per identifier and the lightning and
-chain blocks of frame × 10 at each path point are R2-ENGINE-448. A writer
-flag can switch the radius stores off; who sets it is Unknown. —
+chain blocks of frame × 10 at each path point are R2-ENGINE-448. The
+Lighting option switches the stores off. —
 R2-ENGINE-448, R2-ENGINE-995
+
+A structure with LightRadius R above 0 and health above 0 stores one value at the corners of its footprint
+box moved by R - 1 in x and y (not widened): 32, or with LightPulse P a value that rises and falls by P about
+32 over 2P view ticks. Option words: `L2.02187` Lighting, `L2.02191` Animation, `L2.05572` Shadows, each 1
+by default; Animation off also turns Lighting off (R2-ENGINE-5261, High / Medium). The tick counter is not
+reset at a mission start (R2-ENGINE-5250, High / Medium).
 
 The terrain draw skips a cell whose four corners are unlit. Otherwise each
 corner takes the lower of its light byte and the terrain's own corner shade,

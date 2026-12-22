@@ -47,6 +47,13 @@ On a fresh load no instruction found between the file reader and the builder tou
 subscript 0 is the first built node in file order (Medium). The first node of 81.alm names its players as plain
 integers and needs no player record. — TRIG-217
 
+The binder walks the four action slots of a trigger in order and the runner runs them in that order. In 30.alm subscript 0
+is action id 2, message 4 (Medium). If nobody resolves 10002, the Healer trigger sends message 16, runs opcode 13 on
+10001 with item 6, sends message 4 in the slot of the unbuilt node, and wins. — TRIG-228
+
+A unit id that is on neither the world list, the dead list nor a Player's list reads as 0, whether the actor is gone or was never
+placed. An actor on one of them resolves, dead or alive. — TRIG-229
+
 ## Evaluation pass
 
 Once per **full tick** — before any actor is walked, ≈ 992 ms at the shipped speed default

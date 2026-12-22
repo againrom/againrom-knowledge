@@ -95,7 +95,13 @@ paint, except when the remaining state is 1 and `map+0x80` is zero. These
 selected handlers have no direct backdrop remap or saved-surface restore.
 — DIALOGUE-057
 
-Native pixels, configured table mode, incoming clip, repaint completion and
+Start-up sets a 16-bit display mode; under `-window` it does so only when the desktop's
+red mask is empty in its low 16 bits (no 32-bit path was found, Medium). The channel
+layout comes from the primary surface's masks. The remap at the show runs with the clip at the whole
+screen (Medium). The panel then paints over the darkened screen, and a disabled
+button darkens its own rectangle once more. — SPR256-144
+
+Native pixels, the masks a present-day driver returns, repaint completion and
 presentation cadence remain Unknown. Child and parent painters were stubbed
 in transition replay; their native output is not established by that replay.
 — DIALOGUE-054, DIALOGUE-055, DIALOGUE-056, DIALOGUE-057
@@ -263,8 +269,8 @@ does not blend. These marker/zero/clip controls do not establish upstream
 canvas contents or final native orientation and exposed rows.
 — DIALOGUE-064, DLG-PORTRAIT-036 (amended)
 
-The speaker panel build draws the global backdrop picture `[L07539]` (file
-Unknown here; DLG-PORTRAIT-036) opaque, then the speaker picture keyed, both at `(8,7)` with one
+The speaker panel build draws the global backdrop picture `[L07539]`
+(`graphics\interface\t_back.bmp`, SPR256-143) opaque, then the speaker picture keyed, both at `(8,7)` with one
 source rectangle; a speaker with no unit gets an empty 88x108 surface and no draw. A
 24-bit picture is packed to 16 bits by truncating each channel with a right
 shift. — DIALOGUE-101
@@ -284,7 +290,9 @@ also draws the hero back layer. When no live actor passes their terms, `npc21` t
 archetype chosen by the tokens and the primary's sex and class (`npc21` always `MaleFighter`).
 Which live hero passes is stated below. No party hero, no stock mercenary and no placement of the chapter-140 map (`scn:140.alm`)
 passes the terms of `npc62`. If the tavern's client holds no other actor that passes, the dialogue
-draws the synthesised `fmage\4.256` for it. The client's actor map was not enumerated; actors that
+draws the synthesised `fmage\4.256` for it. After a won mission the client's list is cut to the
+party's heroes, and the tavern adds the stock units, so no placement remains in it (`UNIT-415`, Medium; a
+town opened by LOAD was not read). The client's actor map was not enumerated in a run; actors that
 do pass exist in `scn:141.alm` and, on the EN root, in `Beast.ALM`, `Cross.ALM` and `Horror.alm`.
 — `DLG-SYNTH-042`, `DLG-SPEAKER-041`
 
@@ -353,7 +361,8 @@ leaves), not when it closes. A `tips=` tag stores the number after it in `panel+
 That the button's key handler rather than the panel's key slot answers Enter is Medium: it rests
 on the dispatcher's child order, and both send the same command. Whether siblings of the panel
 under the root answer Space and the key-release and system-key routes are Unknown. The `0x45b`
-arm shows `m<mission>\tips<NN>.txt` in a tip popup (`TRIG-TIPS-087`).
+arm shows `m<mission>\tips<NN>.txt` in a tip popup (`TRIG-TIPS-087`); when the file is missing the read
+throws before the popup is touched, so an older popup stays and no empty one appears (`MENU-306`).
 — `DLG-KEYS-040`, `DLG-LIFE-005` (amended for the routing of Enter; its clear enumeration partially
 retracted)
 
@@ -534,6 +543,14 @@ bare CR repeat unchanged remainder under the declared services. Leading
 CRLF yields an empty first line; empty input yields no line and spaces alone
 yield one empty line. This finite result does not prove native hangs or
 universal malformed-input termination. — DIALOGUE-060
+
+No shipped `.txt` document of either install holds a bare CR or a bare LF. A
+trailing CRLF, however often repeated, yields no line, and blank lines between
+paragraphs are dropped by the left trim of the remainder. — TEXT-207
+
+A `tune=N` tag, absent from the shipped parts, sends no message: it fades the
+music and fixes track N for each later track change, until the next music-list
+replace or the sound dialog clears the mode. — TEXT-208
 
 ## Line placement
 

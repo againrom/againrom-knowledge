@@ -90,6 +90,10 @@ At the English selector a typed byte reaches record `byte − 0x20`. Of the 64 `
 `0xC0..0xFF`, 16 draw their own letter, 32 draw another Cyrillic letter and 16 reach records
 192..207, which are blank except `ß` (and one more glyph in EN `font2`). — `TEXT-110`
 
+The stored byte of a typed uppercase letter that Windows sends as `0xC0..0xDF` (Medium) is `0x80..0x9F` at the Russian selector; the case
+is kept. At the English selector the typed byte and the byte of a shipped label stay as they are. Typed
+`0xA8` and `0xB8` are not converted at either selector. — `SESS-249`
+
 ## Markup byte
 
 The tilde byte has markup semantics in the font1-3 draw path:
@@ -267,6 +271,10 @@ entry, or that every descriptive string is persistently drawn next to its contro
 `TEXT-UI-038`, `TEXT-UI-039`, `TEXT-UI-040`, `TEXT-UI-041`, `TEXT-UI-042`, `TEXT-UI-043`,
 `TEXT-UI-044`, `TEXT-UI-045`, `TEXT-UI-046`, `TEXT-UI-047`
 
+A creature's card uses slot 28 for both skill headings where a hero's or a Human's uses 27 and
+28; the left heading's hover text is slot 188 for a creature and 168 for a hero or a Human. — `TEXT-UI-035`,
+`TEXT-209`
+
 Where a control does take its caption from the string tables, the reached constructors
 read fixed global indices and copy the bytes into storage the control owns, rather than
 borrowing the loader's pointers; the control's destructor releases that storage. The
@@ -348,3 +356,35 @@ rewrite. Display conversion is not injective and therefore has no unique
 inverse suitable for reconstructing original text. — TEXT-STRTAB-023 (line total
 partially retracted), TEXT-INDEX-003, TEXT-DOM-010, TEXT-NAMEIN-024 (vtable clauses
 partially retracted), TEXT-COLL-025
+
+## Typed letters and string comparison (first game)
+
+Three controls store a typed letter: the name field, the chat line and the generic edit. The generic edit replaces the
+selection and refuses a letter when the text plus 8 px reaches the width of the field. Push buttons compare the converted
+letter with their hot letter; menu rows lower it first. The connection list converts the names it shows. — TEXT-242,
+TEXT-NAMEIN-024 (amended, partially retracted)
+
+The compare routine `R0751` compares bytes. Under a multi-byte system code page it compares a lead byte and its next byte as
+one unit (Medium for that condition). It folds no case. The program's other compare, `R0911`, ignores case (MENU-107).
+— TEXT-242
+
+## Skill-gain line and class name on the unit card (first game)
+
+The skill-gain line is one of ten fixed `main.txt` strings, 130..134 for a fighter and 135..139 for a mage, with no level and
+no name. It is posted only for the player's primary hero; the set follows the drawable at `view+0x3f54`, which is
+the hero after LOAD (Medium) and Unknown in a new game. — TEXT-194
+
+A class name on the unit card is centred on panel column 72 in font 2 with no fit test, so a wide name would run past the
+row on both sides. The widest `unitname.txt` line is 88 px in RU and 79 px in EN and stays inside. — TEXT-195
+
+
+## Word wrapping (first game)
+
+The word wrapper breaks a line only at a space, byte 0x20. A word wider than the box stays whole on its line. There is no
+discretionary hyphen, and a lone `~` gives no break (Medium that no other routine wraps words). — TEXT-231
+
+The tip painter takes the indent of a paragraph's first line from entry 32 of the advance table of the font it draws with.
+— TEXT-232
+
+A new hero keeps the text joined to `-name` (`-nameX`) or `Unnamed` until the pre-create page replaces `Unnamed` by the default name.
+— TEXT-230

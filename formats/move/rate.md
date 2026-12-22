@@ -262,3 +262,8 @@ gated, and it can install an attack (`MAGIC-ACTGATE-079`); it runs only when `mo
 non-zero, and that flag's three setters — `L01720`, `L00161`, `L00162` — are all inside
 `R0178`, `R0043` and `R0055`, which are reached through the gated order arms.
 A refused actor can therefore never raise the flag again, and the tail clears it at `L05750`.
+
+## First turn step after a LOAD (first game)
+
+- No post-load hook drives a saved turn. In a process that owns the simulation the first driver is the actor walk of the first sub-tick inside the start routine
+  (SESSION-223, SAV-TURNLOAD-822).

@@ -340,3 +340,12 @@ stage source stands in ANIM-DEATH-007; only its 0 → 0 clause is retracted.
 One first-game attack posts its attack message or the cast admission's 0x86, not both (Medium). A 0x72 or an even 0x86 that
 meets `+0xa0` nonzero is dropped, and a weapon change neither tests nor clears `+0xa0`.
 — ANIM-313
+
+First-game start and end of the walking state: draw state `+0x74` becomes 1 on the first driver pass after message 0x6b of
+the first position step, not when the order is accepted. It lasts `mover+0xaa` passes per crossing, and the pass that finds
+the count `+0xa0` at zero stores 0. Arrival and a stall send no message. The delay from the order is Medium.
+— ANIM-327
+
+A dead unit (stage 2 or more) and a unit with `+0x18c` bit 0x80 are drawn in painter phase 3, before all ordinary units, and
+append no hover record. An ordinary unit appends in phase 4 after the structure of its cell; an air unit appends in phase 8
+at any stage. — ANIM-330, AI-768

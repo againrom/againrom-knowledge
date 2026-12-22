@@ -93,6 +93,13 @@ first substring match plus key length plus two, and cuts at next `#`. An
 absent section creates an empty body. The copied body retains loaded bytes;
 the `npc` control test uses a temporary lowercase copy. — R2-ENGINE-050
 
+The loader tests no byte after the key. A header with a trailing space is accepted
+in EN and RU: the two skipped bytes are the space and CR, the body starts with LF,
+and the part scan passes it on the way to the first `<`. EN ships 137 such headers
+and RU 136 (3 event, 93 and 92 failure, 41 briefing headers), among them event14, event15 and event16 of mission40.txt. The
+subobjective and failure readers skip and cut in the same way and keep the LF (High;
+its look Medium); the briefing reader is R2-ENGINE-049's (Medium). — R2-ENGINE-5321
+
 The deferred collection is a queue. An ID that arrives with bit eight set goes
 to its end. The finished-child close arm clears bit eight; when the UI word is
 then exactly 1 and the queue is not empty, it reposts element 0 as `0x433` and
@@ -199,6 +206,20 @@ The two installed font1 nodes match across locales and the advance node has
 224 entries. Pixel identity, Unicode glyph labels, the source encoding and
 runtime Windows conversion remain Unknown. — R2-ENGINE-052
 
+`help.txt` and fourteen CR LF row tables, `npcnames.txt` among them, take the
+same conversion at start-up. The program names no code page. Every RU source
+byte above `0x7f` is a letter of code page 1251, `0xc0..0xff`. With OEM page
+866 (Medium: a system setting) these become `0x80..0xaf` and `0xe0..0xef`,
+the two ranges the mapper moves; the first byte of `main.txt` row 140 goes
+from `0xcc` to `0x8c`. — R2-ENGINE-5373
+
+### Documents page
+
+`docs/1.txt` is the text of the documents panel. Item `0xe4d`
+(`Quest Documents`), put on a sheet slot, opens that 640x480 page; the text
+wraps in (92,72)-(548,416), 21 lines a page. The picture page
+`interface/docs/1.bmp` has no found add (Medium). — R2-ENGINE-5377
+
 Glyph index of a byte above 0x7f (EN and RU read; glyph shapes Unknown):
 
 | Byte | EN (selector 0) | RU (selector 1) |
@@ -249,8 +270,10 @@ The selected synthetic builder body contains no direct map insertion.
 The selected packet branch creates an absent unit when flags&0xa0 is nonzero.
 State byte 5, selected by unit i16+0x104 below -600, reaches removal only for
 entity keys below 0x6000. A reset loop separately deletes/removes map entries.
-Complete control transitions and combat-death-to-absence equivalence remain
-Unknown. Preserve the lookup meaning of `npcalive=` and `npcdead=`.
+Units leave the map on state 5, on two messages, when their tick ends, at an area reset and at an inn reset.
+The NPC word is never tested for uniqueness: 113 (map, number) pairs occur more than once, over 30 of 46 campaign maps (R2-ENGINE-5258,
+High / Medium). Among several units with one word a lookup returns the first in bucket order of the entity
+key (R2-ENGINE-5254, High / Medium). Combat-death-to-absence equivalence remains Unknown. Preserve the lookup meaning of `npcalive=` and `npcdead=`.
 — R2-ENGINE-070
 
 Native name parsers transfer parameter slots 55/24 into server-unit+0x14c;
@@ -349,20 +372,23 @@ The objective formatter names a unit by line +0x1dc - 1 when +0x1b8 & 0x11 is
 set, else by its type name (kinds 1, 4 and 11 by the case tables; Medium). No EN
 hover or dialogue-heading reader of +0xec was found among the 161 linear-sweep
 sites, of which the sheet, formatter, message line and overlay were opened
-(Medium; RU not censused); the hover line source is Unknown. — R2-ENGINE-911
+(Medium; RU not censused). — R2-ENGINE-911
+
+The shared hint box shows no unit name (Medium). A hover stores the entity in view +0x9a8, and the side panels draw its
+sheet with the same lines (R2-ENGINE-5259, High / Medium).
 
 Composed (Medium): the 34 placed headmen show line 2111, `Elder` / `Староста`;
 their type label, `unitname.txt` line 1 (`Peasant` / `Крестьянин`), shows only
 with an empty +0xec and word 0. The server name is witnessed empty only for 3
 EN placements on maps 20 and 30; the RU sender is Unknown. — R2-ENGINE-912
 
-Composed (Medium; IDs 1..7, IDs 8..20 unread): a hire with an empty server name
+Composed (Medium; IDs 1..7): a hire with an empty server name
 shows line ID - 1, `Mercenary` in EN and `Наемник` in RU (`Катапульта` for ID 7),
-not the type label. No RU save exists. — R2-ENGINE-915
+not the type label. No RU save exists. IDs 8..20 would show lines 7..19, but no row of the installed data has them
+(R2-ENGINE-5259, Medium). — R2-ENGINE-915
 
 Unknown: the RU server-name sender; the writer of server `+0x80` for placed
-units; the hover line source; the unit-message arm's earlier exits; hires
-8..20. — R2-ENGINE-910, R2-ENGINE-911, R2-ENGINE-908, R2-ENGINE-914
+units; the unit-message arm's earlier exits. — R2-ENGINE-910, R2-ENGINE-908, R2-ENGINE-914
 
 ## Menu, save and load page rows
 
@@ -438,8 +464,10 @@ The read face builders pass native destination `(8,7)`. Source operands are
 `(36,140,108,232)`, or `(X,144-Y,X+72,240-Y)` for type 0x40..0x66 when
 its program-table pair has Y other than -1. These operand tuples are High;
 their mapping to decoded BMP and final child pixels is Medium. The requested
-boxes are 72 by 92 or 72 by 96 in an 88 by 108 result surface. Runtime clip
-and final child-painter behavior remain Unknown. — R2-ENGINE-819
+boxes are 72 by 92 or 72 by 96 in an 88 by 108 result surface. The child painter
+repaints the background, clears (8,7)-(80,101) and draws the whole surface at the child's
+corner. It sets no clip; only the global clip rectangle applies (that it is the whole
+screen then is Medium). — R2-ENGINE-819, R2-ENGINE-5319
 
 Mission 10 names keys 21,616,623,651,2000 in both languages. Conditional on
 the measured placements reaching matching client units and variants, keys
@@ -447,6 +475,18 @@ the measured placements reaching matching client units and variants, keys
 BMP boxes are `(10,44,82,140)`, `(15,21,87,117)`, `(7,49,79,145)`.
 The join, variant conversion and pixel prediction are Medium. Exact hero
 and paperdoll layers for 21 and 2000 remain Unknown. — R2-ENGINE-821
+
+The painter itself cuts no pixel of these three pictures: each fills (8,7)-(80,103) of the
+surface. — R2-ENGINE-5319
+
+The mission info panel uses the same picture names. For a hovered creature with
+`+0x28` = 2 it draws the text sheet without a picture when its flag `+0x70` is 0, and only
+`<InfoPicture>2.bmp` when the flag is nonzero; 30 unit types ship picture 2 (High /
+Medium). — R2-ENGINE-5311
+
+Speaker 23 is Dina (npcnames line of 23). In mission 40 the one placed record with that
+identity is the map's own Mage_Hero. No town key with a 23 header has a number below 49; EN
+mission43 event8 names 23 and RU does not (High / Medium). — R2-ENGINE-5312
 
 The read npc.reg and units.reg key-name census supplies no key containing
 rect, crop or portrait. This is a bounded Medium negative; other names,
@@ -467,9 +507,10 @@ nonempty sound= wins over the talk/about/accept/reject/keeper/man/guard
 family default; the request is speech\<name>.wav at SoundSpeechPos.
 The helper for NPC word 21 searches for a class-tested object with that word
 and has a fallback call. EN's read fallback writes flags 0x56, selecting
-speaker letter s. Its RU body is unread. Full living-hero identity and
-composition through collection/modal helpers remain Medium.
-— R2-ENGINE-802, R2-ENGINE-865
+speaker letter s. The RU body is equal. The file of letter s exists for all
+ten town sections whose first part names 21, in both roots; whether it is heard
+is Unknown. Full living-hero identity and composition through collection/modal
+helpers remain Medium. — R2-ENGINE-802, R2-ENGINE-865, R2-ENGINE-5320
 
 The sound loader/play code depends on an object pointer cleared on
 selected EN/RU startup failures and release. Complete lifetime and audible

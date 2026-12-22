@@ -125,8 +125,9 @@ collection does not establish item possession or panel access.
 
 No mission-start routine read moves an item between party members on the campaign's
 mission-to-mission edge: the carried actors keep their own containers, and an existing primary
-hero is not given a second stack. The negative is bounded by 11 unread owners in the start closure,
-the untraced SAV-load start path and the unfollowed indirect calls (`PARTY-037`). A member removed
+hero is not given a second stack. The negative is bounded by 11 unread owners in the start closure
+and the unfollowed indirect calls (`PARTY-037`). After a LOAD the traced direct calls move no item either, and session
+entry skips the party placement because the LOAD's start argument is nonzero (`SAV-1795`). A member removed
 by the mission-end culls takes its stack out of the party, and a second `Quest Documents` stack is
 made only when a primary hero is constructed fresh (`PARTY-038`).
 

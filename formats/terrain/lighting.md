@@ -112,6 +112,12 @@ vertex grid, tables, redraw (`TERR-LIGHT-114`). With the cycle disabled,
 ambient 0x0e/range 0x20 gives L62/R32. ShowTimeFlow defaults to 1 before main,
 persists in the registry and save, and is toggled by N (`TERR-LIGHT-108`).
 
+LOAD restores no light. The map message of the start builds the terrain object and forces one
+relight for the saved minute, whatever its distance to the 20-minute mark. That relight uses the
+ShowTimeFlow value held before the LOAD; the saved value is stored after it. At 0 the light is fixed
+and the minute is not used. The first frame uses that light until the next mark or key N (Medium;
+`SAV-1809`).
+
 `R0468` copies global θ to terrain+0x20. The shadow helper reads
 that cache and returns θ×2/3, with dead bands returning−0.05 for
 −0.05<θ<0 and+0.05 for 0<θ<0.05. Shadow passes convert its tangent to a

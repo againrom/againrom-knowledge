@@ -55,6 +55,11 @@ all unknown entries. Ordinary SAVE builds a fresh empty registry from current
 application/UI/world values and writes it before the campaign; it does not
 pass the loaded registry through. — SAV-914, SAV-915
 
+Bytes of a leaf's 16-byte record name after its NUL are stale heap bytes, not data (Medium): the setter writes the name and
+one NUL, and leaf records are copied whole when the table is rebuilt. Before the write the root's records are sorted by
+unsigned name bytes and flagged `10`. Nested lists of leaves keep the order in which their keys were set (Medium); a rebuild
+of a mixed list puts leaves before subdirectories. — SAV-1776
+
 `Objects/Selection` is an int32 array (kind 6) of view-object ids. Its only
 writer lists the objects whose `+7c` is nonzero, the flag the producer tests;
 it runs only in the state the mission consumer also requires. The town consumer
@@ -184,8 +189,9 @@ its tile plane at `+0x0c`. Parse clears bit 13 only. Canonical Fog restoration
 ORs bit 15 and preserves bits 13/14 already in the plane. This narrows the
 parser/Fog field-ownership gap in SAV-1150 to the same field path with parse before
 the Fog OR on the acquired path. A pointer replacement or another writer of view
-`+0x80` through unread callbacks, and the unread dispatch of the message to the landscape handler
-`R0514`, remain open. Its bit-13 final-unmarked clause remains
+`+0x80` through unread callbacks remains open. The wait loop hands message 6 to the landscape handler
+`R0514`, which also forces a relight for the saved minute, with the
+ShowTimeFlow value from before the LOAD (SAV-1809). Its bit-13 final-unmarked clause remains
 Medium because messages and indirect callbacks can write later; exact marks
 at LOAD completion and the first drawn frame remain Unknown. — SAV-1246, SAV-1150
 
@@ -210,7 +216,7 @@ counted from the loaded head value, SAV-HEAD-025; later counter writers at LOAD
 unread) held the same 406 cells as the cold resave: the loaded 372 plus the same 34. A mid-step
 SAVE and a SAVE after loading it wrote those 406 unchanged. The plane the Fog
 OR reaches is rebuilt from the map file at LOAD (Medium: no census of writers
-of view `+0x80`; dispatch to `R0514` unread); on EN `150.alm` it carries no
+of view `+0x80`; the dispatch to `R0514` is read in SAV-1809); on EN `150.alm` it carries no
 bit 14 or 15 before the Fog OR. The files do not separate a rebuilt plane from
 a kept one. — SAV-1312, SAV-1308, SAV-1246
 

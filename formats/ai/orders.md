@@ -238,7 +238,7 @@ casts, for a human participant's member that has no group-assigned target (`AI-3
 Heal and its target the caster or the first listed damaged unit (`AI-789`). A computer Player's mage
 member with no group-assigned target stores `0xb` and runs the support arm, which stores `8` when it
 heals itself or the first kept damaged unit or buffs a unit of its own Player (`AI-784`, `AI-785`,
-`AI-786`). Of the 13 rel32 sites, only the state-0xd re-issue can hand the cast install a null target with a Defensive spell (`AI-787`, Medium); the
+`AI-786`); the buff draws one or two random numbers, on guard and patrol too (`UNIT-476`, Medium). Of the 13 rel32 sites, only the state-0xd re-issue can hand the cast install a null target with a Defensive spell (`AI-787`, Medium); the
 routes per spell row are `AI-788`. No body of the cast chain counts units on a spell's cells (`AI-796`, Medium); `R0293` lists the units at a cell and draws one, called from the session-list cast routine `R1139` (the list entries are not decoded; that it is not a computer unit's cast is Medium, `AI-797`). A step under
 way ends at the next cell centre (`AI-352`). Its unconditional strike consequence is
 partially retracted: a counted strike or cast finishes its progress first only when
@@ -1081,6 +1081,9 @@ credit call (SAV-1680, Medium; MAGIC-454). — SAV-1680
 
 Trace output: the turn and script trace flags are read in the world tick and the script machine, and three readers format a line while the fourth passes a buffer built before its window, all sent through `R0443` (AI-1322, High / Medium; the `0x91` record and the reader census are Medium: AI-378, SAV-791). Placed heroes: no rel32 serializer call lies in the map loader and type-6 spawner zone (51 sites; calls through a register or a vtable slot and other senders of the equipment message are outside the census), so that a placed hero's first equipment message comes from another caller is Medium and its order against his first attack is Unknown (HERO-271; MAGIC-426 counts 27 of the 51 sites as -1 or a register mask against 43 here, left Unknown). The cast cue waits the AttackDelay of the drawn class record (MAGIC-693). Scroll use: a scroll taken from the pack whose first effect is null or not kind 0x29 ends the order at an exit that only restores the frame and calls nothing; that the unit is not put back is Medium (ITEM-329, High for the exit; ITEM-259). Cast admission: `R0268` reads no target health and refuses only on mana (MAGIC-694); in one EN run a click with Heal on a unit at maximum health was admitted and paid the cost, no refund seen (Medium) (MAGIC-722); a scroll Teleport sends its cell message in the admission tick (MAGIC-695). — AI-1322, HERO-271, ITEM-329, MAGIC-694, MAGIC-695, MAGIC-693, ITEM-259, MAGIC-722
 
+Trace console: the Alt+I reply prints last and average times and the active and scripted actor counts of the AI driver; Safe
+mode and these sums end with the AI session at a mission end, while the trace flags stay with the server. — SESS-235, SESS-236
+
 In one EN run four Heal casts whose target read 380 at the apply (one cast after a poke to 380 in a hold; in another a poke to 360 did not hold and the apply hold read 380) all ran the apply and the experience call with spell id 6; the mana charge per cast was not bounded by the reads (`MAGIC-727`, High / Medium; with `MAGIC-722` and `MAGIC-485`).
 
 Cross-machine note: on the scheduler-tick path a Fire Sacrifice area object is first driven in the step after its applying step (MAGIC-702); a client caster casting with no target keeps its prior facing in the code read (UNIT-245, Medium); the book-array allocator `R0842` has no direct or dword reference (HERO-274, High / Medium). — MAGIC-702, UNIT-245, HERO-274
@@ -1128,8 +1131,8 @@ First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` wri
 ## Bodies, scroll orders, flee stores, near searches and the AI-pass route
 
 - No direct call from the teardown `R0208..L22200` or the decay `R0867` unlinks a dead actor; the world step
-  `R0427` unlinks an actor with `+0x54 = 0x10` at `L01926` (AI-719), so membership of a dead actor after the same
-  pass is not established (Medium). A Load click over a live session (a live server and screen bit 0) empties the list
+  `R0427` unlinks an actor with `+0x54 = 0x10` at `L01926` (AI-719), and in the same pass appends it to
+  the dead list at `L01927` (MISSION-185). A Load click over a live session (a live server and screen bit 0) empties the list
   in `R0826` before the file is read, and the LOAD arm refills it (AI-1361, AI-1176, AI-653).
 - The direct calls of the teardown from `L04740` to its return include no cell, slot, claim, plane or on-map-list
   routine; callees and virtual targets are unread, so that the claim bits and later slots stay set after an early
@@ -1146,6 +1149,8 @@ First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` wri
 - Every route found that runs the group tail is the counter route `R0147`; the nine stores of the session mode
   `+0x6bc` are listed, and the value is 2 in a new or loaded campaign, 0 for a network client,
   1 for a host that plays and 3 for a server (AI-1365, MENU-256; Medium for the session names).
+  By this value the mission menu disables Save in phases 0 and 1 and offers Load only in phase 2; its Game Options button
+  works in every phase (MISSION-183).
 
 ## Divergence set rom1-ai-3 findings (first game)
 
@@ -1166,7 +1171,8 @@ First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` wri
 - The server sends a participant its primary hero first, at creation and first again at mission entry; the client's
   first drawable is not established (ANIM-259).
 - Message lines wrap strictly at the rectangle width and keep an over-wide word whole; by MENU-238 and MENU-241 they
-  paint before the map view's children (ANIM-260).
+  paint before the map view's children (ANIM-260). In town the lines are kept but neither drawn nor aged
+  (SESS-247, Medium).
 - The spawner's authored defence, absorption and protection words stand until a Human's next derive resets them (when
   that derive runs for the NPC Lord is not established) (UNIT-321). The clause of UNIT-321 that skills lie outside that
   derive is retracted: it overwrites them (UNIT-352). `+0xbe` and `+0xc0` are stored as words, from nonzero bytes only
@@ -1183,6 +1189,7 @@ First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` wri
   mages are Medium. Two other branches choose a target themselves and may release the claimed cell (AI-1471).
 - Map load lists players in type-5 record order with the record ordinal as id, except that record 1 can reuse a sole
   existing player. The script group map is read only at four sites of the script binder (Medium) (AI-1472).
+  In single player that reused player keeps its Diary across the town and into the next mission (Medium) (UNIT-417).
 - The group Move arm does not test for an unwritten member cell: it is 0, cell (0,0), and the walk is reissued to it.
   Whether play reaches this is Unknown (AI-1473).
 - Cell traps fire from the footprint occupy for ground domains, on crossings, placement, relocation and teleporter
@@ -1232,7 +1239,10 @@ First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` wri
 Commands, another actor's death and the multiplayer scatter can put a sack on a cell between two slot calls of an actor. An
 actor that skips the executor and holds action 2 would take it at the next call. No read route gives an actor that state
 (TOWN-681, Medium).
-
+What the player sees of an accepted move: the walking draw state starts on the first 0x401 pass after the first position
+step's message 0x6b, not at acceptance. An uncentred unit finishes its crossing first, and one that faces another way turns
+first. The state ends on the pass that finds the step count spent, with no arrival or stall message. The length of the delay
+is Medium. — ANIM-327
 
 ## Campaign set rom1-campaign-1 findings (first game)
 
@@ -1243,3 +1253,53 @@ actor that skips the executor and holds action 2 would take it at the next call.
   the far edge, size - 9. The footprint must then be clear in two bit planes (MISSION-172).
 - A hired unit has an empty name, and the scan of a script's hero ordinal skips an empty name first, so no script order
   that names a hero ordinal reaches a hired unit (Medium that nothing names it later) (PARTY-060).
+- In 151.alm the script nodes that name ordinal 10006 act on the first named male mage with face 4 in the player's flat list,
+  quest NPC or not. No shipped party holds a second such actor (Medium) (TRIG-227).
+
+
+## Divergence set rom1-saves-2 findings (first game)
+
+- An unfinished book cast keeps its Spell in `actor+0x64` through recovery, a new player order and a death. A scroll release and
+  a death in a scroll's wind-up store 0. The cut routine `R1380` also stores 0 and completion 1 and leaves the order's
+  progress byte; only two restore sequences call it. A scroll's Spell is lost by a SAVE (Medium) (SAV-1771).
+- The Group constructor leaves order 0 and enable 1; four player orders store theirs in the command that makes the Group. The AI
+  pass at sub-tick 6 modulo 16 rebuilds the enable byte only for groups of Players with nonzero `+0x28`, then runs each
+  enabled Group; with manager `+0xb388` nonzero it skips the rebuild and runs every Group (SAV-1772).
+- The countdown byte `actor+0x6c` falls by 1 per actor tick, at one place in the wind-up and another in the recovery;
+  completion becomes 1 when the recovery ends. LOAD tests neither byte (SAV-1773).
+- LOAD restores action, phase, target, cell, Spell, countdown and order of a book cast. Saved in its wind-up it counts on to
+  its release; saved earlier it starts from its order fields (both Medium) (SAV-1807).
+- LOAD rebuilds the Player's flat index from the Group lists, and mission entry places actors in that order; a SAVE
+  holds no other party order (Medium) (SAV-1777).
+- The Sack message sends the frame byte as the truncated decimal logarithm of the value: 0 for 0 to 9, then one more per
+  power of ten, at most 5 at the client. Value 0 relies on a masked processor exception (Medium) (SESSION-211).
+- Roam redraws its direction with no count limit. A playable rectangle that holds none of the eight cells 20 away from
+  the post makes the draw loop endless. No serializer read here writes the generator state; LOAD seeds it again when
+  it builds a new manager (Medium) (SESSION-212, AI-ROAM-025).
+
+
+## Divergence set rom1-saves-3 findings (first game)
+
+- None of the pursuit callees `AI-350` left unread writes the order's stage, victim or progress (Medium, direct calls to
+  depth 6); the approach stores progress 3 when the actor is off a cell centre. The pursuit pass is not reached while
+  progress is nonzero (UNIT-427, AI-350).
+- An effect's owner pointer survives its caster's death and names an object still allocated on the dead list; that no
+  routine clears it is Medium (SAV-1787, MAGIC-454).
+- A saved order's dword `+0x60` arms nothing by itself; it makes a cast order of kind 8 or 9 repeat (Medium) (SAV-1786).
+- No live reader of mover `+0x72` was found (Medium); the transit start reads speed and cost itself (UNIT-429, MOVE-240).
+- The regeneration stamp is set by turns, steps, swing starts and cast starts and is not reset by a cancel (UNIT-430, AI-561).
+- In a process that owns the simulation the first executor call after a LOAD comes from the first sub-tick's actor walk
+  (SESSION-223).
+- The occupy call runs at placement, teleport, script relocation and once per cell entry, not once per step
+  (UNIT-428).
+- A cell-record key that LOAD cannot map stays as the saved nonzero number (SAV-1788).
+
+A city-hired ROM1 Human's first SAVE has constructor zeros in the mover's motion words, no Diary, and, at Medium, allocator residue in Token `+0x08`, Position `+0x06`, actor `+0x6c`, `+0xbc`, `+0x12a` (SAV-1785, High / Medium).
+
+
+## Client session word and map view hits (first game)
+
+- Bit 9 of `+0x3dc` belongs to the statistics page: its opening sets the bit and its close clears it (MENU-341).
+- The map view hits registered unit and structure rectangles, last registered first, and reads no picture pixel. A
+  selection box takes an object when it covers more than half of its rectangle (ANIM-387).
+- The word wrapper of the message lines breaks a line only at a space; there is no discretionary hyphen (TEXT-231).

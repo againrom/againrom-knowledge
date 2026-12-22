@@ -142,6 +142,11 @@ that already meets a reporter arm fails at the first pass. A failure about 10 s
 later needs a change after LOAD, such as the primary's death or an actor's death in
 the teardown, or a panel delay that was not measured (`MISSION-098`).
 
+The teardown's message has no latch test and no test for the primary. In mode 0 each teardown (health -10 or less) of an actor of
+type `0x21..0x3f` whose Player has `+0x28 == 0` sends it, so a companion's teardown loses the mission and several teardowns
+send several messages. An actor at -9 to 0 sends nothing yet. The guard is on the client: the panel arm returns when `frame+0x3c0` is set and sets it otherwise, so
+one failure panel opens per mission. The latch is cleared at a mission entry and at a town entry. — MISSION-184
+
 ## `30.alm`, worked end to end
 
 The smallest complete campaign mission read so far, and a useful conformance target: its whole
@@ -370,8 +375,11 @@ counter difference below 11. The counter is presentation ticks. An admitted
 paint draws background, fresh terrain or fog cache, conditional dirty fog/cache
 refresh, object marks, white outline, then unlocks. Marks and outline are not
 cached. Local messages 0x404 rebuild terrain, 0x403 bind the view, and 0x408
-set the remembered counter to -100. Complete rebuild senders, dirty writers,
-first paint and elapsed-time cadence remain Unknown. — MISSION-087
+set the remembered counter to -100. Dirty writers, first paint and elapsed-time
+cadence remain Unknown. — MISSION-087
+
+Message 0x404 is sent every 320 ticks, on the Ctrl+N day/night key and at the
+map load (Medium that no other sender exists). — ANIM-387
 
 The complete ROM1 EN/RU executables and the consulted MiniMapData.bmp,
 CrystalR.bmp and human.pal payloads are byte-identical. Equal runtime pictures
@@ -426,3 +434,31 @@ drawn and live on bits 0 and 1; the switch without 0x600 and outside the tall la
 mission (3) the backpack and menu buttons answer though they are not drawn. In a town shop (2) the book, the
 switch and the arrows are drawn and live. The other states are what the gates admit; whether the pane
 receives input there is Unknown. — MISSION-174
+
+## Travel after a mission
+
+With a queued request (`AutoGetMission` other than -1) the party walks from its present cell to the map object of the
+**main** mission, record `+0x04`. On arrival the city opens for object 0; for any other object the **selected** mission's map
+opens, record `+0x118`. The two differ after a side mission. — MISSION-180
+
+| request | main | selected | what follows |
+|---|---|---|---|
+| -1 | next main mission after a main mission, else kept | the main mission | completion and the city |
+| equal to main | kept | main | after the main mission no walk and no arrival (Medium); after a side mission a walk to the main object, where the main map opens |
+| below main | kept | kept | after the main mission no walk and no arrival (Medium); after a side mission a walk to the main object, where the side map opens |
+| above main | the request | the request | walk to its object; without a `MissionObjects` key, the city |
+
+The registry loader refuses a number above 150, but the number is stored all the same. What the record then holds is
+Unknown. — MISSION-186
+
+## Pack and spellbook between missions
+
+No mission start or end was found to open or close them (Medium). A new process has both closed; after that each keeps its state, over a New
+Game too. Entering a shop or an inn closes the book, and a LOAD of a mission save sets both. The casting mode of the map
+view opens the book and closes it again. In a shop the book belongs to the shop's own object. — MISSION-182
+
+## Decay walk and teardown
+
+When the sub-tick counter modulo 16 is 12 the stepper first walks the live actors and the dead list, then runs the world
+step. The teardown happens in the world step, which moves the body to the dead list in the same pass. The body's first
+walk is therefore 1 to 16 stepper calls later; the teardown itself has run the decay routine once. — MISSION-185

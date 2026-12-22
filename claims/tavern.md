@@ -23,7 +23,7 @@ The terms follow the engine's own indexing.
 | MERC-TYPE-001 | A mercenary is a `CUnit` carrying a 1..15 type id, and the type is the index everything else is keyed by. | High | ● active (amended) | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
 | MERC-SHELF-002 | The tavern offers `[Mission<n>] Mercenaries` ∩ a permanent unlock list ∩ a non-empty pool: three sets under three separate keys. | High / Medium / Unknown | ● active (partially retracted) | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
 | MERC-HIRE-003 | A hire is one flag per type, and it takes the whole squad of that type, not one man. | High | ● active | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
-| MERC-PRICE-004 | `cost(type, mission) = (PriceA + n · PriceB) × unitPrice(mission)`, and `PriceA`/`PriceB` are the `npc.reg` fields whose use `SHOP-NPC-012` left Unknown. | High / Medium | ● active | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
+| MERC-PRICE-004 | `cost(type, mission) = (PriceA + n · PriceB) × unitPrice(mission)`, and `PriceA`/`PriceB` are the `npc.reg` fields whose use `SHOP-NPC-012` left Unknown. | High / Medium | ● active (amended) | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
 | MERC-LEVEL-005 | A mercenary's level is a step function of the mission number alone, and it selects a different `Data.bin` template rather than scaling one. | High | ● active | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
 | MERC-CMD-007 | The tavern is a simulation class the image names, `Tavern`, driven by command `0x37` (rebuild the roster) and command `0x38` (spawn and pay for the hire). | High / Unknown | ● active (amended) | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
 
@@ -173,6 +173,8 @@ price path: `R0589` short-circuits to a flat 450 when
 
 **Unknown.** Which mode writes 2 to `[L03937]`. The global has 5 writers,
 all in the `L09260` app/menu family, and none was read.
+
+**Amended.** `TAVERN-089` answers the Unknown: the global has nine direct stores, not 5, and each writes 1 or 0. No store of 2 was found, so the flat 450 has no known selector (Medium).
 
 ### MERC-LEVEL-005
 
@@ -390,7 +392,7 @@ undisassembled.
 |---|---|---|---|---|
 | TAVERN-MERCVOICE-008 | The fourteen mercenary bios ship on all three roots, but 16 of 21 mercenary voice parts are EN/RU-only; where the pre-release root carries voice, its byte size matches EN's, not RU's. | High / Medium | ● active (amended) | [EXP-0393](../experiments/EXP-0393-inn-text-closure/) |
 | TAVERN-ORDER-015 | The mercenary cells follow the walk of the campaign document's actor map, not any persisted list. | High / Medium | ● active | [EXP-0400](../experiments/EXP-0400-tavern-roster-presentation/) |
-| TAVERN-TALKPIC-016 | A talk-only cell draws the sheet of the object `R0741(InnNPC[j])` returns: `HeroMage`/`HeroFighter` when `+0x18c` bit 0 is set, else `Unit<+0x15b>`; the selected cell animates it. | High / Medium | ● active | [EXP-0400](../experiments/EXP-0400-tavern-roster-presentation/) |
+| TAVERN-TALKPIC-016 | A talk-only cell draws the sheet of the object `R0741(InnNPC[j])` returns: `HeroMage`/`HeroFighter` when `+0x18c` bit 0 is set, else `Unit<+0x15b>`; the selected cell animates it. | High / Medium | ● active (amended) | [EXP-0400](../experiments/EXP-0400-tavern-roster-presentation/) |
 | TAVERN-TALKSTATS-017 | Selecting a talk-only cell shows that object's statistics in the upper left panel only when its `+0x18c` bit `0x40` is clear, and a synthesised object is created with it set. | High / Medium | ● active (amended) | [EXP-0400](../experiments/EXP-0400-tavern-roster-presentation/) |
 
 ### TAVERN-MERCVOICE-008
@@ -490,6 +492,8 @@ excluded: a sheet keyed by the `InnNPC` value alone, which would give npc25 the
 unshipped `Unit25` and abort. Medium that npc90 and npc59 resolve to a live
 stock mercenary: `Platoon`, `+0x15a` and the walk order were not evaluated, and
 no running original was observed at those stages.
+
+**Amended.** `TAVERN-101` evaluates `Platoon`, `+0x15a` and the stock order for npc90 and npc59: `NPC10_1` and `NPC08_2` pass. That no earlier unit also matches stays Medium.
 
 ### TAVERN-TALKSTATS-017
 
@@ -963,7 +967,7 @@ would settle these, but no original program ran in this experiment.
 | TAVERN-LIMIT-040 | Named hire bodies test price and unlock state; a global party-size ceiling remains unproved. | Medium | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 | TAVERN-ACCEPT-041 | Exit removes the heard offer pair; before exit the same pair can be selected again. | Medium | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 | TAVERN-BIO-042 | A rejected first bio page uses the constructed-panel rule; absent-resource display remains Unknown. | Medium / Unknown | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
-| TAVERN-UNLOCK-043 | The read side-completion route can expose a new mercenary in the same main chapter. | Medium | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
+| TAVERN-UNLOCK-043 | The read side-completion route can expose a new mercenary in the same main chapter. | Medium | ● active (amended) | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 | TAVERN-PEOPLE-044 | All 24 campaign sections give 22 tavern pairs per root: 12 npc IDs, 19 offers and 3 zero offers. | High / Medium | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 | TAVERN-ROOTS-045 | EN and RU have one executable and equal scenario.reg; localized archives differ. | High | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 
@@ -1030,6 +1034,8 @@ The committed two-root campaign table gives these conditional cases: type10 afte
 **Confidence.** Medium: the caller, side callback, completion and activation are read. The main-selector equality semantics reuse SAV-1329; dispatch/publication and native journey remain transitive boundaries.
 
 **Unknown.** Other routing/AutoGetMission branches and native entry timing. Evidence: presence mission-end, side/main-unlock, completion and flag listings, order activation and campaign-mercenaries.tsv.
+
+**Amended.** `TAVERN-106` answers the routing Unknown: the unlock comes before the routing on every win arm except the last-mission arm. Native entry timing stays open.
 
 ### TAVERN-PEOPLE-044
 
@@ -1189,6 +1195,179 @@ statistics block and the picture with a Ballista on offer.
 **Amends.** `TAVERN-TALKSTATS-017`: its Unknown on `Platoon`. **Extends.** `DLG-SPEAKER-023`, `MERC-TYPE-001`,
 `TAVERN-TALKPIC-016`.
 
+## First-game inn: resolver, paint route, series and unlock (EXP-0741)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TAVERN-101 | ROM1: the inn builds stock units of types 1..15 before its talk list. Client stage byte `+0x15a` is 0 and `+0x15b` is the type, so `NPC10_1` answers npc90 and `NPC08_2` npc59, unless another Human non-hero unit matches earlier (Medium). | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
+| TAVERN-102 | ROM1 inn: the centre child's painter `R1902` has no direct caller; the child walk of the parent's paint calls it as slot `+0x2c`. The inn repaints on `0x402` only while `campaign+0x3dc` is 4, so an open panel stops that route. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
+| TAVERN-103 | ROM1 inn: the centre picture's clocks, mode, direction and random delay at `L11536..L23368` have 40 references, all in the painter `R1902`; neither enter nor leave resets them, so they last from visit to visit. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
+| TAVERN-104 | ROM1 inn: the callees of the party pickers and the centre child's input slots that were read write the selection, the hire flag and totals, the heard list and the button caption; none stores to the picture series or their clocks. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
+| TAVERN-105 | ROM1 inn leave `R0786`: the four child cleanup calls delete the pictures of the button panel, the centre child (two calls) and the left panel and empty the centre child's arrays; four `L11541` calls then empty the picture series. | High | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
+| TAVERN-106 | ROM1: a won mission unlocks its mercenary types in `R1669` at `L10124`, before the routing. `AutoGetMission` and the town return change only when the next inn opens; the last-mission arm skips the unlock. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
+
+### TAVERN-101
+
+Windows `q2-*.txt` in `evidence/nav/r1-rom1/` and `r4-rom1/`; data of `experiments/EXP-0141-npc-fields-and-tag/` (npc rows) and
+`experiments/EXP-0400-tavern-roster-presentation/evidence/talk-candidates.csv`, equal on EN and RU.
+
+- `Platoon`. The flag strings are npc90 `Human,!Mage,Female,Face` and npc59 `Human,!Mage,!Female,Face`, both face 2. Neither
+  names `Platoon`, so the comparison of the npc id with `+0x15b` (`L03473`..`L23369`) is not made for them.
+- Stage byte. `L03478`..`L16896` rejects a unit whose `+0x15a` is above 1. The image has five direct stores to it: 0
+  in `R0809`, 0 in the synthesiser `R0743`, 0 in the unit constructor `R0593`, a copy from another unit in
+  `R0595`, and the state message (`L02541`) when mask bit 8 is set. That message carries the server's stage, 0 for a
+  living unit (`ANIM-DEATH-007`).
+- Order. The inn opener calls the roster request `R0645` (`L09216`) before the view's enter slot (`L16022`), where
+  the talk list is resolved. The request sends command `0x37`; when `campaign+0x6b8` and `[L00285]` are nonzero it runs
+  the server pass `R0192` and the client pump `R0509` at once (`L23370`..`L03781`).
+- Stock. The server builder `R1555` loops over types 1..15 (`L23371`, `L23372`), stores the type at `+0x14c`
+  (`L08091`, `L08092`) and sends each unit. It does not ask what is on offer or hired. The client keeps the type at `+0x15b`.
+- `Human` tests bit `0x10` of `+0x18c`. The class setter `R0590` gives a unit with a type below 0x1a the bits 0x18
+  (`L23373`..`L11021`) and a hero, type 0x20 to 0x3f, the bits 9 and never `0x10` (`L03166`..`L11017`).
+- Result. At the chapter's level the only stock templates that pass the tokens are `NPC10_1` for npc90 (chapter 40,
+  level 1) and `NPC08_2` for npc59 (chapter 70, level 2). The two cells then draw the sheets `Unit10` and `Unit8`.
+
+**Confidence.** High for the tokens, the stage test, the call order and the builder's range. Medium that the stock
+unit is the one that answers: the walk returns the first match, and the units in the client's map before the stock were not
+listed. A party hero is not a rival: its drawable never carries bit `0x10` (`DLG-SPEAKER-041`, `UNIT-PICT-035`). A hired
+unit of the same type draws the same sheet.
+
+**Unknown.** The run: EN, load a town save of chapter 40 with side mission 41 not heard, enter the inn, select the talk
+cell that opens npc90 and read the unit pointer that `R0741` returns, its `+0x15a`, `+0x15b` and `+0x18c`. The same at
+chapter 70 for npc59.
+
+**Amends.** `TAVERN-TALKPIC-016` (its Medium on npc90 and npc59). **Extends.** `TAVERN-066`, `MERC-LEVEL-005`,
+`DLG-SPEAKER-041`, `UNIT-PICT-035`.
+
+### TAVERN-102
+
+Windows and tables `q6-*.txt` in `evidence/nav/r2-rom1/`; `q5-win-*.txt` in `evidence/nav/r1-rom1/`.
+
+- References. `R1902` has no rel32 caller and one dword reference, `L11573`, slot `+0x2c` of the child table
+  `L10203`.
+- Walk. `R1991` goes through the children in list order and calls `+0x2c` of each whose flag `0x20` is clear. The inn's
+  own paint `R1935` (slot `+0x2c` of `L09234`) runs only while `view+0x13c` is nonzero and calls `R1311`, which
+  calls the view's `+0x30` and then the walk.
+- First route. Message `0x402` in `R1808` compares the whole word `campaign+0x3dc` with 4 (`L11612`) and then calls
+  the view's `+0x34`: `R0366` calls `+0x2c` and `+0x38` when flag `0x20` is clear.
+- Second route. The root view's `+0x2c` is the same walk (`L21728`), so a repaint of the root paints the inn too. Opening
+  and closing a panel repaint the root (`R0361`, `R0709`).
+- Enter. `R1412` sets `view+0x13c` (`L12096`), calls the show routine (`L23374`) and paints once (`L23375`).
+  Leave `R0786` paints once more before it frees the pictures, then clears `+0x13c` (`L23376`) and hides.
+- Focus and capture. Show and hide store them in the root view (`TOWN-715`). The painter has no focus or menu argument;
+  a panel changes only which route calls it: the word is then not 4 and the `0x402` route stops.
+
+**Confidence.** High for the slot, the walk, the gates and the enter and leave calls. Medium that these two routes are all:
+a call of the child's own slot `+0x34` (`L23377`, `R0366`), which also calls `+0x2c`, and a call through a computed
+pointer were not searched in the whole image. `L23378`..`L23379` holds five `+0x34` calls: three on the inn view and
+two on sound objects.
+
+**Unknown.** The rate of `0x402` in play.
+
+**Amends.** `TOWN-063` (its Unknown on what calls a child's `+0x2c`), `TOWN-414` (the invocation route).
+
+### TAVERN-103
+
+Files `q7-*.txt`, `q9-win-L11541.txt` and `q6-win-R1902.txt` in `evidence/nav/r2-rom1/`.
+
+- Census. The instruction census of `L11536..L23368` and a census of every dword at every byte offset of every section
+  give the same 40 references, all inside `R1902`. No table, pointer or neighbouring routine holds an address in the range.
+- One-time start. Bits 1, 2, 4, 8 and `0x10` of `L11540` mark each clock and the delay as set. The painter fills them on
+  its first paint in the process and never clears the byte.
+- What a visit does reset. Enter calls `L07745` for the four series, which stores index 0 and the first picture. Leave
+  calls `L11541`, which stores index -1 and picture 0. Both write the series objects, not the static block.
+- Effect. The painter compares the stored clocks with `timeGetTime`. After an absence longer than the stored delay the
+  first paint of the next visit is already due, so an episode can start at once with a freshly loaded series.
+
+**Confidence.** High for the census and the two reset bodies. Medium for the effect on the first paint, which is composed
+and not observed, and for the absence of a bulk write by a computed address.
+
+**Unknown.** The run: EN, enter the inn, wait for a breath or drink episode, leave, wait 20 s, enter again and record the
+first two seconds; read `L11536..L23368` before and after the enter.
+
+**Amends.** `TOWN-412` (its Unknown on cross-visit retention).
+
+### TAVERN-104
+
+Windows `q8-*.txt` in `evidence/nav/r2-rom1/` and `r4-rom1/`.
+
+- Pickers `R1920` and `R1921`: message `0x405` to `view+0x68`, a wrap of the index `view+0xbc` over the count
+  `view+0xdc`, slot `+0x14` of the chosen entry with 1, then `R0082`.
+- Left press `R1806`: the hit test `R1528` stores nothing outside its frame. `R1807` stores the hit index at
+  `parent+0xb8`, refreshes the caption through `R0600` and requests one sound.
+- Double click `R1437`: it repeats the hit test. A mercenary cell calls `R1440` when its hire flag is set and
+  `R1441` when it is clear. They store 0 through `R1443` and 1 through `R1442`; the hire computes the totals first
+  (`R1556`, which stores `view+0x130`, `+0x134` and `+0x138`; `L23380`, `L23381`, `L23382`). The price helper
+  `R1557` stores only through its three argument pointers, which are locals of the callers. The search `R1606` under
+  the two flag routines stores nothing. A talk cell calls `R0702`, which opens the dialogue `R0695` and, for a nonzero mission word, appends the word to the
+  heard list at `view+0x110` (`L23383`..`L23384`).
+- Alias. The painter's static block has no reference outside the painter (`TAVERN-103`). The windows hold no store at the
+  series' offsets `+0x1dc..+0x29b` of the centre child.
+- Indirect effect. The talk opens a panel, so mask 8 of `campaign+0x3dc` stops the inn's `0x402` repaint while it is up
+  (`TAVERN-102`, `TOWN-716`). The clocks keep the time, not the pictures.
+
+**Confidence.** High for the bodies in the windows. Medium for the negative: the bodies behind message `0x405`, slot
+`+0x14`, `R0082`, the call through slot `+0xc` of `campaign+0x548` at `L23385`, the dialogue builder and the sound
+calls were not followed.
+
+**Amends.** `TOWN-414` (its open callees and aliases).
+
+### TAVERN-105
+
+Windows `q9-*.txt` and `q6-win-R0786.txt` in `evidence/nav/r2-rom1/`; array helpers in `r4-rom1/`.
+
+| Call | Object | Effect |
+|---|---|---|
+| `L23386` | `view+0x74`, button panel | deletes the pictures at `+0x74..+0x8c` (seven) and stores 0 in each |
+| `L23387` | `view+0x7c`, centre child | deletes `+0x1d0`, `+0x1d4`, `+0x1d8`, `+0x29c`, `+0x2a0`, `+0x2a4` and stores 0 in each |
+| `L23388` | `view+0x7c`, centre child | deletes every sheet of the arrays at `+0x184` and `+0x198`, then sets the sizes of the arrays at `+0x180`, `+0x1a8`, `+0x194` and `+0x1bc` to 0 (`L23389`, `L23390`, `L23391`, `L23392`) |
+| `L23393` | `view+0x70`, left panel | deletes `+0x78` and `+0x7c` and stores 0 in each |
+
+- Arrays. The helpers `L23394` and `L10210`, called with size 0, free the memory and store 0 in the pointer, the count and
+  the capacity.
+- Series. `L11541` then runs on the centre child's `+0x1dc`, `+0x20c`, `+0x26c` and `+0x23c` in that order. It deletes
+  every picture, frees the pointer array, stores 0 in the pointer, the count, the capacity and the current picture, and
+  stores -1 at index `+0x18`.
+- None of the five bodies writes the selection, the clocks of `TAVERN-103`, a focus or a capture pointer.
+- Among the rest, the leave registers the markers (`L10211`), sends the hires (`L09217`), moves the child `view+0x6c` back
+  to `campaign+0xd4` (`L23395`..`L23396`), stops the sounds (`L11542`), empties the arrays at `view+0xc0` and `view+0xd4`, frees
+  `view+0xec` and hides the view (`R1228`).
+- `R1994` calls `L23386` and `R2326` calls `L23387` first, so a second load does not keep old pictures.
+
+**Confidence.** High: the five bodies and the size-0 arms of the two array helpers are read whole, and the calls are read in the leave routine.
+
+**Amends.** `TOWN-412` (its Unknown on the release of the series).
+
+### TAVERN-106
+
+Windows `q12-*.txt` and `q12-callers.txt` in `evidence/nav/r3-rom1/`; data `experiments/EXP-0641-tavern-unknowns/evidence/campaign-mercenaries.tsv`.
+
+- One site. `R1669` has one caller, `L10124`. It compares the played mission with the main record and calls slot 0 of
+  that record or of the matching side record (`R1798`, `R1799`). Each appends the record's reward words to the
+  permanent list and empties the reward array. The append `R1797` has only these two callers.
+- Before it. When `campaign+0x664`, the main record's `LastMission` (`SAV-1336`), is nonzero and the played mission is a multiple of 10, the arm calls `R0802`, posts
+  `0x428` and leaves (`L12196`..`L13769`). No unlock is made there. Otherwise the payment calls come first
+  (`L23397`, `L07509`).
+- After it. The world map opens (`L23398`). Then `R1411` reads the main record's `AutoGetMission` (`+0x110`):
+  - not -1: it hands the value to `R0755`, which loads a chapter above the current one (`SAV-1329`), latches the main
+    record and returns 1. The party travels on, `R1414` is not called and no town
+    visit lies between.
+  - -1: `R1414` runs. A main mission loads the chapter 10 higher; a side mission removes its record and keeps the
+    chapter. The party returns to the town.
+- A third arm runs when `[L10126]` is above 10. The preserved value is 10.
+- Data, EN = RU. Only Mission10 holds `AutoGetMission`, value 20 (`REG-SCN-063`). `REG-SCN-063` also named mission 20; by the
+  -1 arm above its end returns to the town. Its nine types are therefore unlocked before the
+  journey to mission 20, and the first inn after them is the one after mission 20.
+
+**Confidence.** High for the order, the callers and the arms. Medium for the journey in play: no run was made, and the
+mission-failed arms before `L23399` are not described here.
+
+**Unknown.** The run: EN, win mission 10 and read the permanent list (`campaign+0x548+0xb0`, count `+0xb4`) at the world
+map; expect nine words before the party starts to move.
+
+**Amends.** `TAVERN-UNLOCK-043` (its Unknown on other routing branches), `REG-SCN-063` (its clause on mission 20).
+**Extends.** `MERC-SHELF-002`, `SAV-1336`.
+
 ## Map inn quests and rewards (EXP-0667)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -1271,3 +1450,73 @@ Evidence EXP-0667 `evidence/p2/callsto.tsv`, `evidence/p6/`, `evidence/p7-en/`, 
 **Amends.** `TAVERN-046` (unread calls, uncensused writes, resources).
 
 **Unknown.** Questions of a delivery quest, a gold offer and a training reward at a map's inn have no body in this population. The run that would overturn the negative is `TAVERN-047`'s.
+## Hire price selector and mounted squads
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TAVERN-089 | ROM1: no store of 2 to `[L03937]`, which selects the flat hire price 450, was found: nine direct stores write 1 or 0. It is the flag of the "CD" check, not the session mode (meaning Medium), so no session pays 450 (Medium). | High / Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
+| TAVERN-090 | ROM1: 16 Humans rows have type 0x13 or 0x15, among them all rows of hired squads 8 and 9; the derive adds 10 to their speed. Computed speeds (Medium): lancers placed on map 71 28, squad 8 28 (27 at level 4), squad 9 29. | High / Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
+
+### TAVERN-089
+
+Censuses `evidence/nav/r1-rom1/q2-abs-L03937.txt`, `q2-dwr-L03937.txt`, `r2-rom1/q2-callers-L23400.txt`; windows
+`r1-rom1/q2-win-*.txt`, `r2-rom1/q2-win-*.txt`, `r6-rom1/q2-win-*.txt`; the strings `r3-rom1/q2-asc-*.txt`.
+
+- `R0589` returns 0x1c2 when `[L03937]` is 2 (`L23401`..`L23402`) and the mission ladder otherwise.
+- The stores:
+
+| store | value |
+|---|---|
+| `L23403` | 1 (`L23400`); no call or table entry of `L23400` found |
+| `L23404`, `L23405`, `L23406`, `L23407` | 1, in start-up `R0326` |
+| `L23408` | the byte 1 (`L23409`), in a catch block |
+| `L23410` | 0 (`L23411`), in a catch block |
+| `L23412` | 1, when the name read does not match |
+| `L23413` | 0: EDI, zeroed at `L23414` and not changed on the path from `L23415` |
+
+- Meaning. Both routines ask for the entry `CD` (`L23416`) and compare a name with `ALLODS` (`L23417`).
+  `R2314` runs outside phase 2 and repeats the check (`HERO-213`).
+- It is not the session word: `L04211`..`L23418` tests `[L03937]` and `+0x6bc` one after the other.
+- The same compare with 2 selects the hero's starting skill 20 (`L23419`..`L03938`), so that arm has no selector
+  either.
+
+**Confidence.** High for the nine stores and their values: the instruction census and the search for the address at every
+byte offset give the same operand sites. Medium for the flag's meaning, taken from the two strings, and for "no session": a store through a computed address or a block write
+over the globals is not excluded.
+
+**Unknown.** The run: EN and RU, start with and without the disc, new campaign, hosted and joined session, read
+`[L03937]` at the inn; a value of 2 refutes the negative.
+
+**Amends.** `MERC-PRICE-004`, `HERO-START-039`. **Extends.** `ITEM-DOC-069`: its Unknown on the fresh-campaign value of
+this word is narrowed.
+
+### TAVERN-090
+
+Windows `evidence/nav/r2-rom1/q6-*.txt`; tables `evidence/data/mounted-en.tsv` and `mounted-ru.tsv`, which are equal.
+
+- The derive `R0280` adds 10 when the type word `+0xe` is 0x13 or 0x15 (`L23420`..`L23421`), after
+  reaction / 5 + 12 and before the load penalty.
+- Rows of `Data.bin` Humans (215 rows on each install):
+
+| rows | type | reaction | computed speed |
+|---|---|---|---|
+| `ManHorse_SwordShield`, `ManHorse_LanceShield` | 0x13, 0x15 | 25 | 27 |
+| `NPC08_1`, `NPC08_2`, `NPC08_3`, `NPC08_4` | 0x15 | 30 | 28, 28, 28, 27 |
+| `NPC09_1`..`NPC09_4` | 0x13 | 36 | 29 |
+| `H_Knight1`..`H_Knight4` | 0x15 | 30, 35, 40, 45 | 28, 29, 30, 31 |
+| `M71_HorseLancers` | 0x15 | 47 | 31 |
+| `M131_KnightSwordHorse` | 0x15 | 45 | 31 |
+
+- `NPC08_4` carries 467 against a capacity of 431 and loses 1. The other rows stay below their capacity.
+- The inn roster `R1555` builds squad types 3..15 from the row `NPC%02d_%d` (`L23422`); the hire commit `R1142`
+  uses the same names (`TAVERN-066`). So types 8 and 9 are the mounted squads.
+- Placement, reused from the 465-row table of `ANIM-116`: of these rows the campaign maps place only `NPC08_2`, three
+  times on map 71, and `M131_KnightSwordHorse`, once on map 131. `M71_HorseLancers` is placed nowhere.
+
+**Confidence.** High for the test, the row types and the reactions. Medium for the speeds: the load is computed from the
+rows' equipment with the factors of `ITEM-SCALE-017`, and no running value was read.
+
+**Unknown.** The number the unit card prints. The run: map 71, select a lancer of player "Self" at (52,66) with knowledge
+level 2 or more; read the Speed row and the actor word `+0x8c`.
+
+**Amends.** `HERO-SPEED-008`. **Extends.** `MERC-TYPE-001`, `MERC-LEVEL-005`.

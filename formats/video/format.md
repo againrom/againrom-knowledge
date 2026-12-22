@@ -44,7 +44,9 @@ The dialogue tune tag supplies a numeric candidate selector. Its parser
 requests five bytes after tune= and ignores the numeric conversion return;
 an absent tune search stores -1. Malformed numeric input remains unresolved.
 This does not establish that a metadata slot reaches the music selector.
-— VIDEO-MUSIC-009, TEXT-TAGFIELDS-120
+A value of 0 or more starts a fade and fixes that track for each later track
+change, until the next music-list replace, such as a room entry, or the sound
+dialog clears the mode. — VIDEO-MUSIC-009, TEXT-TAGFIELDS-120, TEXT-208
 
 Archive mounting follows the resource resolver and working-directory rules.
 A missing music archive is a recoverable resource condition. Enable/disable
@@ -209,6 +211,11 @@ Read, not executed: a missing sidecar raises an exception, a negative record
 count reads no record, and equal start and end frames leave a fade active and a
 pan running to the last frame. No shipped sidecar does any of these. — VIDEO-083
 
+Such a fade turns all 768 palette bytes to 0, so the picture is black until another
+fade record starts (Medium: the FPU must mask its exceptions). A blit whose source
+passes the end of mapped memory faults, and nothing in the player catches it
+(Medium: read, not run). — ANIM-411, VIDEO-084
+
 The fade scales the current frame's palette. On synthetic memory the two indexed
 blit modes do not clip their source rectangle and the 16-bit modes matched the
 indexed ones for in-range origins. The decoder's open compares nothing against the
@@ -237,8 +244,9 @@ make no direct sound request. — TOWN-434
 ## Cutscene list, music lists and stored options
 
 The cutscene list uses message `0x43b`. Routine `R0820` selects it when
-bit 4 of its `+0xe4` is clear and posts at `L14390`; the exact initial
-input action remains Unknown. List OK plays the selected row and reposts
+bit 4 of its `+0xe4` is clear and posts at `L14390`. The action is a button
+release over main menu region 2, mask byte `0xa0`, "Cutscenes", when it is the first
+region the held button touched (MENU-364). List OK plays the selected row and reposts
 `0x43b`. Message `0x436` selects another arm. VIDEO-075's old message
 clause is partially retracted. — VIDEO-094, VIDEO-075 (amended)
 
@@ -248,8 +256,8 @@ request uses the current mission's `m%d` path and may raise N before any
 video part opens. Its entry save precedes that raise, so it saves the old N;
 new persistence needs a later save. Positive explicit rows do not take the
 raise branch. Five decoded direct callers include one conditional `0x41d`
-mission-transition route with `-1`; complete callers and exact player action
-labels remain Unknown. VIDEO-075's successful-playback clause is partially
+mission-transition route with `-1`; the start-up call passes row 0 (MENU-364).
+Indirect callers and the action labels of `0x425` and `0x41d` remain Unknown. VIDEO-075's successful-playback clause is partially
 retracted. — VIDEO-095, VIDEO-075 (amended)
 
 The 21 music tracks come from nine literal request lists. The mission owner's
@@ -296,3 +304,6 @@ uses 0..n-1; enabled performs n swaps with two CRT rand()%n indices each.
 Without a playback buffer, the measured setter does not change mode, flag or
 permutation. This is not a switch to fixed-source playback.
 — VIDEO-MUSIC-056
+
+`inn_ssi.wav` is requested by the credits screen, not by a second inn (VIDEO-076). The registry save of SoundRandom opens
+its key with read access, so its effect is Unknown (VIDEO-093).

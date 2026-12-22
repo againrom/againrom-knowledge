@@ -193,3 +193,9 @@ received known-spell mask `+0x1c` lacks the book's spell; the read is command `0
 book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).
 
 First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` writes the 52-byte payload raw, so slot `+0x10` is saved as the Sack live address for world-made and authored Sacks (`MOVE-338`, High / Medium).
+
+## Bytes no constructor stores in a hired Human (first game)
+
+- A first SAVE of a hired Human carries allocator residue in actor `+0x6c`, `+0xbc/+0xbd`, `+0x12a/+0x12b`, Token `+0x08` and
+  Position `+0x06`; no fixed value is the original's (Medium) (SAV-1785,
+  SAV-HUMNEW-505).

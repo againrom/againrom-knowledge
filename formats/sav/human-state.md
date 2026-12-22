@@ -179,6 +179,12 @@ both pairs are serialized. Allocation contents and later Effect/indexed writes
 do not supply a general first-SAVE vector. — SAV-HUMALLOC-504, SAV-HUMNEW-505,
 SAV-HUMNEWSAVE-507
 
+No constructor read stores actor `+6c`, `+bc/bd`, `+12a/12b` or Position `+06/07` of a map-born
+Unit or Human, and the serializer writes them raw. These are 7 bytes. The other fields listed
+in the claim start from a constructor value, the class row or the map record, and the spawner scales
+health, and in some cases two stats, of a non-Human unit by difficulty; one server sub-tick runs before the first frame, and its
+changes were not listed. — SAV-1813
+
 The shipped nonempty Human weapon definitions produce selectors 1..5. Signed attackType values below 10 are narrowed to
 a byte; values at least 10 and removal produce 0. Positive types 10/42 do not
 produce the corresponding malformed tail aliases. Negative/custom inputs,
@@ -237,3 +243,9 @@ Whether post-load or the first tick reapplies or resets these values is Unknown.
 The seven-file census reproduces all six live protection words at +0xc2+2*i
 and modifier words at +0x102+2*i, i=0..5. The bounded corpus and local join
 remain Medium; original-runtime continuation is Unknown. — SAV-1398
+
+## Bytes no constructor stores in a hired Human (first game)
+
+- Actor `+0x6c`, `+0xbc/+0xbd`, `+0x12a/+0x12b`, Token `+0x08` and Position `+0x06` are written by no constructor. The first
+  SAVE of a hired Human holds whatever the allocator returned (Medium); a writer must not assume 0. The mover is constructor
+  zeros outside its few set bytes, and a hired Human has no Diary (SAV-1785, SAV-HUMNEW-505).

@@ -115,8 +115,9 @@ hostile drawable from old stage0/1 to stage2/3/4. Stage1 is the death/fall arm;
 stage5 takes another arm. The increment checks the local CPlayer relation row,
 with no killer or prior-ID predicate. New CUnit objects begin at stage0, so
 first receipt of an existing corpse can satisfy this condition; repeat 2-to-3
-cannot. The loaded counter baseline and subsequent native reconstruction order
-must not be replaced by a once-per-death assumption. — FAME-022
+cannot. Only a new game clears the counter, so it runs over the whole campaign. On
+LOAD the client handles the entry messages first and the campaign reader then
+stores the saved value over what the corpses added (order and delivery Medium). — FAME-022, SAV-602, SESS-237
 
 `+110` = 0 in a mission-10 document leaves the party on the world map after
 the quest; with 20, the value every original mission-10 save carries, the
@@ -133,6 +134,12 @@ completion, the city and the `+558/+55c` send run only for -1. A value above the
 current main mission loads that mission's registry record; any other value
 leaves the current main mission in place. The fork is the same for main and
 side missions; completion differs by selected `% 10`. — SAV-1329
+
+The object travelled to is that of `+04`, the main mission; the map opened on arrival is that of `+118`. — MISSION-180
+
+With `+110` below the current main mission `+118` is not rewritten. After the main mission the party already stands on
+the object and no arrival follows (Medium). After a side mission it walks to the main object and the side map opens.
+A higher value goes to both words, also when the loader refuses it (above 150). — MISSION-186
 
 `+110` and `+11c` are reloaded from `Scenario.reg` by the routing loader when
 it accepts a higher main mission; that loader has one direct caller. In the
@@ -419,3 +426,11 @@ changed widths or reordered fields are outside the original fixed programme;
 there is no version-selected campaign grammar arm. Preserve the programme or
 version an extension outside it. Stored `+114/+128` cannot be repurposed as
 padding. — SAV-CAMPPROG-071, SAV-599, SAV-600, SAV-602
+
+## Documents and markers read back from a save (first game)
+
+- The documents panel tests a saved kind only against 0: 0 is a picture and any other value, the high bit included, is a
+  text file. No saved pair is skipped. A text pages by 21 lines and a picture is one page. A pair already present blocks
+  a later addition of the same value and sort (SAV-1783).
+- The world map draws a saved marker at the window origin plus the entry's two trailing dwords, not at the mission's map
+  point. A path that does not load ends the process with a fatal message; the process end is Medium (SAV-1784, SAV-1473).

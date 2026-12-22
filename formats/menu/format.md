@@ -242,7 +242,7 @@ retracted: this row is the owning-panel correction).
 
 Entries, in screen order. Labels come from `main.res::text/dialogs.txt` through the
 descriptor at `L06197`; `R0668(table,i)` resolves to
-`[L04369][table->+0xc + i]` (MENU-ITEM-011, MENU-ITEM-012):
+`[L04369][table->+0xc + i]` (MENU-ITEM-011, MENU-ITEM-012, partially retracted for one confirmation row only):
 
 | row | mission label (index) | msg | town label (index) | msg |
 |----:|---|---|---|---|
@@ -278,10 +278,10 @@ language-dependent letter. Hard-coding the accelerators reproduces one release o
 
 **The shared message is not a shared action.** Both surfaces post `0x41c`, and
 `R0701` branches on `campaign+0x3dc`: `== 1` raises the five-row confirmation
-`R1171` (`Change Map` or `~Victory!` at `0x41d`, `~Exit to Main Menu` and
-`Exit to ~Windows` both at `0x41e`, `~Return to Game`), `== 0` raises the three-row
+`R1171` (`Change Map` or `~Victory!` at `0x41d`, `~Exit to Main Menu` at
+`0x41e`, `Exit to ~Windows` at `0x10`, `~Return to Game`), `== 0` raises the three-row
 `R1172` (the same two exit rows and `~Return to Game`), both at
-`(100,100)-(440,340)` (MENU-ITEM-012).
+`(100,100)-(440,340)` (MENU-ITEM-012, partially retracted: the Windows row's message is MENU-318's).
 
 **Geometry.** Each row is a panel-local rect `(40, 40+30(n−1), width−48, 40+30n)`:
 252 px wide, 30 px tall, the first starting 40 px below the panel top
@@ -326,7 +326,7 @@ move nothing visible, and Page Down's second branch cannot fire with 12 visible 
 text control is 382x211 at (40,56) with 12 visible lines, the scroll bar 24x211 at (422,56) with
 positions 0..lines minus 12 (range argument lines minus 11), the OK button 96x24 at (196,300); the text is grey with a
 one-pixel shadow (`MENU-079`). The scroll bar takes arrow-end clicks, track clicks and thumb
-drags, and no wheel route was found (Medium; `MENU-078`). The key reaches no other help channel in the
+drags, and no wheel route was found (Medium; `MENU-078`, `MENU-304`). A press held on an end arrow or on the track repeats its line or page step, first after more than 150 ms and then more than 66 ms apart; paging stops when the thumb reaches the pointer (`MENU-304`). The key reaches no other help channel in the
 searched population (`MENU-056`, bounded).
 
 The C key arms Cast only in a map session with no text entry open, a nonzero selection
@@ -371,7 +371,11 @@ box at an offset from `[view+0x10]` and a `%3.1f fps` line from a double it reco
 periodically; no other instruction references the flag (`MENU-060`). The box is 90x24 at
 (width - 120, 0) and the text is right-aligned 38 pixels from the view's right edge at y 0; the
 value is draw calls times 1000.0 over elapsed `timeGetTime` milliseconds, recomputed when more
-than 1000 ms have accumulated (`MENU-081`). The constructor explicitly starts
+than 1000 ms have accumulated (`MENU-081`). With the flag set the frame also presents the constant
+rectangle (360,0)-(450,24), which is the box at 640x480. At 800 and 1024 the box lies outside it:
+the frame routine then shows it through its damage rectangle, which is the whole view when the map
+scrolls, or an overlay over it, and any whole-screen present shows it too (`MENU-305`; what a player
+sees there is Medium). The constructor explicitly starts
 the rate at double 0.0. The first draw primes its previous timestamp, and sampling
 runs before the F12 flag test, so a later first activation can show an already
 sampled value. The F12 toggle does not reset sampling (`MENU-083`). The selected
@@ -419,13 +423,19 @@ console that acts only for a Player whose privilege byte exceeds `0x32`. A fresh
 and prints its state, H prints a help, I the last-turn and average-turn AI statistics, U the
 mission unit experience; the other 17 keys do nothing (`AI-378`).
 
+The I reply is ten lines: the heading `Last Turn Statistics:`, an empty line, a turn line, an AI line, an empty line, then
+the same for `Average Turn Statistics:`. Times are milliseconds of the AI driver, the script pass, the activity recount, the
+Group walk and one actor's order tick. Averages divide sums kept since the session was built by the count of driver runs. The
+count is saved and the sums are not, so averages read low after a LOAD (Medium) (`SESS-236`).
+
 The console tests no participant flag, and the byte can be raised only where `#Chicken` acts
-(`AI-397`, Medium; a Player privileged earlier in the process is not excluded). A reply is a `0x91` record with addressee 0, which the send routine takes as all connections; the filter inside that loop is Unknown (`AI-398`).
+(`AI-397`, Medium; a Player privileged earlier in the process is not excluded). A reply is a `0x91` record with addressee 0, which the send routine takes as all connections; the server object skips a connection whose word `+8` is 0 (read as its player id, Medium), and the client draws the text as a map message line for 10000 ms (`AI-398`, `TEXT-206`).
 
 Chat lines that begin with `#` reach one typed-command parser of 13 literals and 12 commands (`MENU-099`), which returns at once on
 a map whose participant flag is set (`MENU-100`). The privilege byte is checked by nine arms of the 12 commands
 and not by `#modify`, `#event` or `#Chicken` (`MENU-101`); `#Chicken` raises it to `0xff`
-(`MENU-102`). The byte is not saved and a LOAD leaves it at 0 by the constructor route (`MENU-103`, Medium). The commands:
+(`MENU-102`). The byte is not saved and a LOAD leaves it at 0 by the constructor route (`MENU-103`, Medium). It stays through a
+mission end, the town and the next mission start (Medium) for a Player with `+0x28` = 0 and a name other than `Self`, as the trace flags do; Safe mode ends with the mission (`SESS-235`). The commands:
 
 | Command | Effect | Claim |
 |---|---|---|
@@ -469,6 +479,11 @@ not complete screen or network-role names. Opening Game Options requires
 screen mask 1; whether phase 0/1 can reach that route remains Unknown.
 — MENU-073 (amended), MENU-074 (amended), MENU-147, MENU-148
 
+The mission menu opens only at state word 1 and builds the Game Options button enabled in every phase. Save is disabled in
+phases 0 and 1; Load exists only in phase 2 and gives its place to Diplomacy elsewhere. The pressed button closes the menu first, which
+leaves the state word at 1, and the dialog then opens. With another bit left in the word, such as the shop's, it does
+not. The frame is 488 by 424, at (76,28) on 640 by 480; the control rectangles are relative to it (Medium). — MISSION-183
+
 Sound Options has 15 controls and no Cancel button. Volumes and Random Order
 change config immediately. Selecting a track changes only the dialog-local
 row; Play separately applies playback selection. OK exports only Acknowledgments
@@ -492,8 +507,8 @@ effects add effects attenuation. No read instruction combines them. — ANIM-128
 The close follow-up `0x44c` reaches the campaign, clears modal bit 8 and
 destroys the dialog. On the mission opening route the mask returns 9 to 1.
 The read tail refreshes the underlying root without rebuilding the mission
-menu. Whether that opening menu remains beneath the dialog, and therefore
-the exact visible destination after Esc, is Unknown. — MENU-151
+menu. That menu closed before the options opened, so Esc leads to the mission
+map (Medium for the picture on the screen). — MENU-151, MENU-368
 
 ## Unknowns
 
@@ -506,8 +521,7 @@ the exact visible destination after Esc, is Unknown. — MENU-151
   332×332 frame these panels have leaves a 44-px band inside the right edge and one
   inside the bottom edge unaccounted for by any placed tile. `MENU-ART-014` retains the unaccounted-for band as an unresolved draw-boundary prediction.
 - What each entry's raised panel then does. `MENU-ITEM-011` and `MENU-ITEM-012` name the constructor and rect each
-  message raises and stops there; the two exit rows of both `0x41c` confirmations post the same
-  `0x41e` and differ only in control id, and how the exit target is distinguished is unread.
+  message raises and stops there; the two exit rows of both `0x41c` confirmations are read in MENU-318.
 - Whether a click landing outside an Esc panel changes anything: the panel holds the root's mouse
   capture and the slots read drop the click (`MENU-INPUT-016`, partially retracted).
 - The native pixel value of the help panel's grey text and of the readout box (`MENU-079`, `MENU-085`),
@@ -522,7 +536,7 @@ the exact visible destination after Esc, is Unknown. — MENU-151
   message that expires message-line lines, and the receiver's use of the `0x46` records
   (`MENU-057`, `MENU-059`).
 - Complete Game Options poster coverage and phase-0/1 playable-screen reachability;
-  exact visible mission-menu destination after options Esc; and the consumer of the
+  and the consumer of the
   music player flag set at build and cleared only on OK. MENU-073 and MENU-074
   are amended; MENU-076's row-retention clause is partially retracted.
   — MENU-147, MENU-151, MENU-075, MENU-076 (amended)
@@ -546,16 +560,24 @@ The cursor manager's use-count routine R0323 has 12 direct call sites: the
 cursor setter, the poll, and routines whose callers were read only in part (Medium).
 The poll steps the frame index and draws it, so, where the poll runs with the use
 count at 1, a cursor registered with more than one frame is drawn at index 1 and
-above (Medium for the mission map; Unknown for town). — MENU-176
+above (Medium for the mission map). — MENU-176
+
+The poll has no screen test; it returns at once while a surface is locked. The town, shop, inn and school openers set `wait` first and the one-frame `default` last, so
+the cursor animates while a screen loads and stands still after it (Medium: a held item's cursor was not read).
+— MENU-344
 
 While an Esc panel is shown, the panel render calls the cursor forwarder with the
 default cursor after its first present, and the map hover routine R0219
 returns before any cursor call because the session word is not 1; other writers
 were not excluded. — MENU-177, AI-CURSOR-193
 
-Whether the pointer position changes the cursor while the panel is shown is
-Unknown: only the map hover routine was read as gated off by the session word.
-— MENU-177
+The same order holds for every panel shown by the common opener: previous cursor
+in the first present, default cursor after it. Drop Gold sets the default cursor
+after the root's paint, which holds its first present. In a running mission no
+later change by pointer position was found: the map and column selectors are gated
+by the session word or by a message the idle routine does not send then (Medium).
+In the town it does send that message; the selectors there were not read.
+— MENU-177, MENU-208, MENU-307
 
 The first frame with the mission Esc panel carries the cursor of the last
 setter call before Esc; later frames carry slot 0 unless a setter call runs
@@ -635,6 +657,13 @@ heights of the open inventory and spellbook (at the owner's bottom when neither 
 once through the root's slot `+0x34`. Medium for its pixel position and for its place relative to the bands.
 — MENU-241
 
+The chat entry is three text rows high and as wide as the view; it wraps by pixel width and refuses
+the letter that would start a fourth row. In town the message lines are neither drawn nor aged; they
+stay in the list, and the first map pass afterwards removes at most the oldest (Medium). Alt+S writes the screen
+to `Allods%04d.bmp`, a 24-bit bitmap in the current directory. The number starts at 0 in each run of the
+program, so old files are overwritten. The key arm tests no screen (Medium that it works on every page).
+— SESS-247
+
 Showing an Esc menu or the event-text panel ORs 8 into the session word, appends the panel to the root, darkens the
 whole screen once at level 3 (the right column included), presents it, then paints and presents the panel. With
 that bit set the idle handler runs no pacer arm and sends no `0x402` or `0x401`, so the idle repaint does not reach
@@ -672,3 +701,58 @@ not read. — MENU-243
 
 The mode word `+0x6bc` is 2 for a new or loaded campaign, 0 from the network menu and for a joined client, 1 for a host that
 plays and 3 for a server. The shop message over a mission passes only 0 and 1. — MENU-256 (Medium for the session names)
+Bit 9 of `+0x3dc` is set when the statistics page `+0x358` opens and cleared when it closes. — MENU-341
+
+## Name comparison of the console commands (first game)
+
+The name of `#kill <name>` is compared case-sensitively under every system code page. — MENU-107, TEXT-242
+
+## Character panel halves, message 0x419 and a missing mission map (first game)
+
+- The columns W - 16 to W - 1 beside the character panel show `HumanBackL.bmp` or `TextBackL.bmp` (16x242), chosen together
+  with the panel's own 160x242 background. The 160x240 figure starts two rows below the panel's top; the 28x38 icon at the
+  panel's (0,0) can cover part of those rows. — MENU-281, TOWN-628
+- Message 0x419 has one sender, the close of the load panel, after bit 8 of the mask is cleared. The mask is then 1 from the
+  in-game Esc menu and the failure panel, 0 from the town Esc menu and the main menu, 1 or 0 from the load key, all Medium. —
+  MENU-282, MISSION-LOAD-060
+- `frame+0x3b4` was found filled only from the third line of the file named by `-aslfile` (Medium that no other writer exists). With the mission map absent the start
+  logs an error and the client waits 60,000 ms before it gives up; that nothing else reaches it is Medium. — MENU-283,
+  MISSION-121, SESSION-121
+
+
+## Session, screen words, options and Drop Gold (first game)
+
+- The F12 toggle writes only its flag. The first box shows the last completed sample (Medium that no
+  other store exists); after an interval without a draw
+  each draw samples again until the residue is spent. — MENU-316
+- The music player starts in random mode. The stored SoundRandom sets the checkbox; no copy to the player at start-up was
+  found (Medium), and a click applies it. — MENU-317
+- "Exit to Main Menu" posts `0x41e`, "Exit to Windows" posts `0x10`. Both end the session through `R1283`. The
+  settings save opens its registry key with read access; whether it writes is Unknown. — MENU-318
+- Readers of the option dwords by absolute operand: Shadows 1 routine, Lighting 4, Animation 12, Smoothing 8 and its key
+  arm. Medium that the list is complete. — MENU-319
+- At a wide frame the map view, the column, the two lower strips and the chat entry follow the frame; the 640x480 pages
+  are centred; the column's widgets are literals, and Drop Gold is a literal box at x 100, y H-200. Rectangles of other
+  builders are Unknown. — MENU-320
+- Drop Gold reopens with "0", the old caret and selection, and focus on the next focusable child. The first open has the
+  caret before the "0". Held gold released on the map sends the same command. The dialog sends the cell of
+  the player's own drawable; the release sends the cell of the selected primary or of a hero under the pointer within 2
+  cells, never the pointed ground cell. — MENU-321
+- Bits of `+0x3dc`: 0 map, 1 shop, 2 inn, 3 and 15 a modal (bit 3 has other setters), 4 world map, 5 school, 6 credits, 7 main menu, 8 a timed
+  sequence without a found sender, 9 statistics page, 10 character list, 11 hero creation, 12 hall of fame, 13 logos and
+  films, 14 documents. The town has none. `inn_ssi.wav` plays over the credits. `tune=N` is a track
+  index; an N outside the list leaves the current index. — MENU-322
+
+## Pre-create page, documents panel and music stop (first game)
+
+- The pre-create page object is built once at start-up. Each opening reloads its art and resets its fields. While it is
+  open the whole page is painted on every `0x402`, sent once per idle pass (Medium that nothing else slows it). Paints per
+  second are Unknown. — MENU-342
+- `leftup.bmp` belongs to the statistic panel, `FullStatsL.bmp` to the name panel and to the character page, and one of
+  the two `column.bmp` files, by class, to the skill panel (panel names Medium). — MENU-343
+- The documents panel's backward arrow subtracts 21 lines, not below 0. At 0 it goes to the previous document at the
+  offset that one was left with. The panel reads no key itself; a hidden button closes it on Enter (Medium in
+  play). — MENU-346,
+  MENU-DOC-009
+- A music fade ends when the player's `+0x14` is nonzero and the buffer volume is below minus its `+0x64`, tested on each due
+  service pass. — MENU-345

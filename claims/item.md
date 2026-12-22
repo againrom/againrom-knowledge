@@ -1155,6 +1155,8 @@ values 1..N correspond to in the `.alm`'s own record sets.
 
 **Amended.** ITEM-LOAD-180 adds the missing-actor boundary: the selected nonempty stock path dereferences the lookup result without a local null branch. Empty element lists do not reach that operation. No native fault is asserted; existing destinations and corpus facts stand.
 
+**Amended.** By `UNIT-392`: the tested value is the element's own 16-bit word, 1 in all five shipped cases; the equip call wears a weapon or armour piece, packs the displaced one, and consumes a potion of an actor with health above 0.
+
 ### ITEM-CODE-029
 
 - `R0519` takes the code and cuts four fields out of it:
@@ -5262,7 +5264,7 @@ read `+0xf9..+0xfb` and the blow's elemental kind after taking the armour off, t
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-311 | Loot goes only to its one drop cell: a sack there absorbs it, else a new Sack is registered. A cell with dynamic bit 0 refuses it; the Sack is deleted with container and gold (Medium). No other cell is searched in the routes read. | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+| ITEM-311 | Loot goes only to its one drop cell: a sack there absorbs it, else a new Sack is registered. A cell with dynamic bit 0 refuses it; the Sack is deleted with container and gold (Medium). No other cell is searched in the routes read. | High / Medium | ● active (amended, branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
 
 ### ITEM-311
 
@@ -5314,13 +5316,13 @@ and the pack and the map are read.
 **Amended.** `ITEM-315` (EXP-0687, High / Medium): in two gold drags toward Water in the EN original (distance 2 and
 1) the purse went into a Sack on the dropper's own cell and the refusal route was not reached. `ITEM-316` (EXP-0687,
 High / Medium): four Water cells read dynamic bit 0 set; no item drop was produced by the gestures tried, so the
-refusal on Water stays unobserved.
+refusal on Water stays unobserved. By `MENU-321`: "the clicked cell" of a gold drop is the server's reading of the command's cell; the client's two gold senders never put a clicked ground cell there.
 
 ## A gold drop toward Water and the dynamic byte of Water cells in the original (EXP-0687)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-315 | In the EN original two gold drags from the pack toward a Water cell (distance 2 and 1) put the whole purse into a Sack on the dropper's own cell; the registration succeeded and no refusal ran. | High / Medium | ● active (branch candidate) | [EXP-0687](../experiments/EXP-0687-rom1-runs/) |
+| ITEM-315 | In the EN original two gold drags from the pack toward a Water cell (distance 2 and 1) put the whole purse into a Sack on the dropper's own cell; the registration succeeded and no refusal ran. | High / Medium | ● active (amended, branch candidate) | [EXP-0687](../experiments/EXP-0687-rom1-runs/) |
 | ITEM-316 | Four Water cells of map 10 read dynamic bit 0 set and three land cells read 0; the gestures tried (a staff drag from the portrait, drags of the pack's first cell) emitted no item drop, so an item's refusal on Water was not observed. | High / Medium | ● active (branch candidate) | [EXP-0687](../experiments/EXP-0687-rom1-runs/) |
 
 ### ITEM-315
@@ -5360,6 +5362,8 @@ from one hero position do not show that it always does.
 and 1); `AI-PANEL-123` names the grid transfer and Drop Gold arms that were not separated.
 
 **Unknown.** The cell bytes of the `0x23` command a gold drag sends. The Drop Gold modal was not used.
+
+**Amended.** By `MENU-321`: the client's release of held gold sends the cell of the selected primary, or of a hero under the pointer within 2 cells, and never the pointed ground cell. That answers the Unknown on the sent cell and is the cause of the landing on the dropper's own cell.
 
 ### ITEM-316
 

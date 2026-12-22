@@ -28,7 +28,7 @@ standard Windows BMP (out of scope to re-derive).
 | MENU-DOC-009 | The documents panel, whole: eleven bitmaps, three hit rectangles that equal their bitmaps, 21-line pages, and one entry point. | High / Medium | ● active (amended) | [EXP-0151](../experiments/EXP-0151-mission-documents/) |
 | MENU-ESC-010 | Esc during play raises two different surfaces, one per UI state, and both are panels of one family rather than the main menu. | High | ✔ promoted (partially retracted) | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
 | MENU-ITEM-011 | The mission menu constructs eight entries and shows seven; two of them are exclusive. | High / Medium | ✔ promoted | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
-| MENU-ITEM-012 | The town menu is a different class with five entries, and one of them is a different action with a different word. | High / Unknown | ✔ promoted | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
+| MENU-ITEM-012 | The town menu is a different class with five entries, and one of them is a different action with a different word. | High / Unknown | ✔ promoted (amended, partially retracted) | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
 | MENU-KEY-013 | The effective accelerator is the letter after `~` in the label, not the constructor's immediate, and the difference is visible in the shipped English text. | High | ✔ promoted | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
 | MENU-ART-014 | Both Esc menus load no art of their own; the frame is a nine-patch out of one sprite bank, `graphics\interface\lm.256`, plus an 8-px drop shadow. | High / Unknown | ✔ promoted | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
 | MENU-STOP-015 | Both Esc menus stop the world, and the mechanism is the idle-handler gate, not `MISSION-STOP-016`'s `server+0x2c`. | High | ● active | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
@@ -111,6 +111,8 @@ Overlays draw **1:1** (no scale): each table entry's `(w,h)` equals the correspo
 
 **Amended.** The element indices stored by `R1160` for the OK rectangle only: hover stores element 2 and press element 3, and element 1 (`Ok_on`) is stored by no arm (`MENU-178`).
 
+**Amended.** By `MENU-346`: the backward step subtracts 21 and stores 0 for a negative result; at 0 it goes to the previous document. The panel takes every key and does nothing; a hidden child button closes on Enter.
+
 ### MENU-ESC-010
 
 **Esc during play raises two different surfaces, one per UI state, and both are panels of one family rather than the main menu.** `R0231` is the frame window's `WM_KEYDOWN` handler — read off the MFC message map at `L06189`, whose six dwords are `{0x100, 0, 0, 0, 0x10, R0231}` and which reproduces on both roots. Its `VK_ESCAPE` arm loads the UI state word (`L03621`) and branches: `== 1` posts **`0x416`** (compare at `L06190`, message constant pushed at `L06191`), `== 0` **and** the `campaign+0x3b4` CString empty posts **`0x41f`** (state compared with zero at `L06192`, the CString length field at offset -8 compared with zero at `L06193`, message constant pushed at `L06194`), anything else falls to `L03620`, which forwards `WM_KEYDOWN` to the root container `campaign+0xcc`. `SESS-SCREEN-003` fixes `campaign+0x3dc == 1` as a map session on screen and `SHOP-TOWN-023` fixes `== 0` as the town. `R0701` case `0x416` re-checks `== 1` and builds `R0362` at `(100,60)-(440,400)` = **340×340** (the four rectangle arguments 0x190, 0x1b8, 0x3c and 0x64 are pushed at `L01477`); case `0x41f` is ungated and builds `R0363` at `(100,100)-(440,340)` = **340×240** (the four rectangle arguments 0x154, 0x1b8, 0x64 and 0x64 are pushed at `L01479`). Both then take the shared tail at `L01471` that calls `R0361`. The same `0x416` is posted by the ~~command panel's own~~ *character-panel sibling's* 32×32 button at panel-local `(0x7e,0xce)-(0x9e,0xee)` (`L06195`, in `R0332`, gated `campaign+0x3dc & 1`), whose tooltip `R0734` resolves to global string index 14 — `text/main.txt` line 15, `Main Menu <ESC>` on the EN root and the same line in Russian on the RU root. Neither path reaches the main-menu window: `callto:L03833` is **1 hit / 1 owner / 0 orphan** (`L06196`), and the routine that shows that window, `R0816`, first frees the session's object lists and plays `music\menu.wav` — it is the exit path, not a pause
@@ -130,6 +132,8 @@ Overlays draw **1:1** (no scale): each table entry's `(w,h)` equals the correspo
 **The town menu is a different class with five entries, and one of them is a different action with a different word.** `R0363`, vtable `L06201` against the mission menu's `L06202`, same button and row helpers. In screen order: `~Save Game` `0x41a`, `~Load Game` `0x418`, `Sou~nd Options` `0x422`, **`Abort Game`** (label index `0x4d`) `0x41c`, `~Return to Game` `0x446`. No `Game Options`, no `Quest Objectives`, no `Diplomacy`, and Save precedes Load where the constructor's control ids are 2 and 1 — another instance of `MENU-ITEM-011`'s id-is-not-row point. A search of the constructor for the disable call `(*button)vt+0x1c(1,0)` returns **0**: every row is built enabled. `0x41c` is the same message the mission menu's `~End Quest` posts; `R0701`'s `0x41c` arm branches on `campaign+0x3dc`, and the two surfaces take **different** branches of it: `== 1` raises the five-row confirmation `R1171` (`Change Map` or `~Victory!` at `0x41d`, `~Exit to Main Menu` and `Exit to ~Windows` both at `0x41e`, `~Return to Game` at `0x446`), `== 0` raises the three-row `R1172` (the same two exit rows and `~Return to Game`), both at `(100,100)-(440,340)`. So one message, two panels, and the mission row's own word for it is `~End Quest` while the town's is `Abort Game`
 
 **Confidence.** High for the entry list, its order, the messages, the absence of disables and the two confirmation panels' own rows (three routines read whole, labels re-read on both roots) / **Unknown** for what the two exit rows do: both post `0x41e` and differ only in control id, and how the exit target is distinguished was not established
+
+**Amended.** By `MENU-318`: the clause that both exit rows post `0x41e` is REFUTED in retracted.md. `Exit to ~Windows` posts `0x10` in both confirmation panels, which also answers how the exit target is distinguished. The entry list, the panels and the other messages stand.
 
 ### MENU-KEY-013
 
@@ -418,7 +422,7 @@ unused**, none ever reissued. The next free `menu.md` id is therefore `MENU-CURS
 |---|---|---|---|---|
 | MENU-066 | Attribute-row hover rectangles are panel-relative: value x 82..102, cost 107..127, refund 132..152, y 54+32i..74+32i for rows i 0..3; one shared pool rectangle (46,181,123,203); the gate dword is 1 only while the owner screen runs. | High / Medium | ● active | [EXP-0454](../experiments/EXP-0454-hover-help/) |
 | MENU-067 | In a map-list record `+0x14` and `+0x18` are the map file's first two header dwords, its width and height; the list row prints each minus 16 and the `.alm` loader seeks 0x28 bytes after reading them. | High / Medium | ● active | [EXP-0454](../experiments/EXP-0454-hover-help/) |
-| MENU-068 | `dialogs.txt` 23 and 75 reach four Sound Options controls through the vslot 6 setter, `dialogs.txt` 117 reaches a text edit box through its constructor, and `patch.txt` 52..54 reach three Game Options controls as hint and caption. | High / Medium | ● active | [EXP-0454](../experiments/EXP-0454-hover-help/) |
+| MENU-068 | `dialogs.txt` 23 and 75 reach four Sound Options controls through the vslot 6 setter, `dialogs.txt` 117 reaches a text edit box through its constructor, and `patch.txt` 52..54 reach three Game Options controls as hint and caption. | High / Medium | ● active (amended) | [EXP-0454](../experiments/EXP-0454-hover-help/) |
 | MENU-069 | Of the 52 inherited-getter widget tables not reached by the traced hint sites, 46 are built with a null hint text and 6 differ; of the 9 of 252 vslot-6 receivers that resolve, none is one of the 52. | High / Unknown | ● active | [EXP-0454](../experiments/EXP-0454-hover-help/) |
 | MENU-096 | The 55 constructor sites that read a text table (52 `dialogs.txt` entries at 51 indices, 3 `patch.txt`) sit in 14 builder routines; of 172 hint-forwarding constructor sites 114 pass no hint at construction and 58 pass text. | High / Medium | ● active | [EXP-0489](../experiments/EXP-0489-troll-hints/) |
 
@@ -456,10 +460,13 @@ The loader `R0479` reads 4 bytes into record `+0x14` (`L06321`, `L06322`) and 4 
 - `dialogs.txt` 117: pushed at `L06346` as the last argument of constructor `L06347` (`L06348`, class `L06349`, a text edit box), in the routine at `L06350`. It is a constructor hint.
 - `patch.txt` 52, 53 and 54 (object `L06351`), builder `R1217` (the Game Options dialog, TOWN-OPTIONS-457): each is pushed as the last constructor argument of a `L06338` control (`L06352`/`L06353`, `L06354`/`L06355`, `L06356`/`L06357`) and again to caption setter `L06358` of the same control (`L06359`..`L06360` and the two following ones), which forwards to `this+0x64`. The same dialog also reads `dialogs.txt` 52, 53 and 54 for other controls.
 
-**Confidence.** **High** for the push, constructor and setter addresses. **Medium** that the setter receivers are exactly those four controls: they come from the nearest constructor call before each pair, not a data-flow proof; **Medium** that the last constructor argument of `L06338`, `R0700` and `L06347` is the hint text, which follows the TEXT-085 trace.
+**Confidence.** **High** for the push, constructor and setter addresses. **Medium** that the setter receivers are exactly those four controls: they come from the nearest constructor call before each pair, not a data-flow proof (superseded by `MENU-280`: High); **Medium** that the last constructor argument of `L06338`, `R0700` and `L06347` is the hint text, which follows the TEXT-085 trace.
 
 **Unknown.** The other 243 vslot-6 receivers (a backward trace resolves 9 of 252; one resolved site is a constructor, `R0028`, with no widget table). What `L06358`'s `this+0x64` object draws.
 
+**Amended.** By `MENU-280`: the four setter receivers are read by data flow, control ids 2, 4, 5 and 6 (High); the Game Options ids are 0x1f, 0x20 and 0x21.
+
+**Amended.** By `TEXT-219`: the four receivers are read from constructor to setter as one local pointer each, so that Medium is settled as High; the text of line 75 replaces line 23 when both conditions hold.
 ### MENU-069
 
 The `L06361`..`L06362` population is the 69 widget tables whose `+0x14` getter is `L06345` (TEXT-HOVERSET-049); TEXT-085 reaches 17 by the hint-forwarding sites and the other 52 are classified here from the constructor that stores each table's vtable address, followed through its base-constructor chain to the text parameter of `R0773`, `R1218` or `R1219`.
@@ -766,7 +773,7 @@ The help panel is the Pause panel's class (`MENU-052`). Rectangles are panel-loc
 
 **Unknown.** The native active pixel format and displayed pixels. What is presented at widths other than 480, where the constant present rectangle no longer equals the box.
 
-**Amended.** `MENU-083` reads the explicit constructor stores of double 0.0 and the first-call timer priming. Sampling precedes the F12 test; enabling it need not show the constructor value. `MENU-084` resolves font 1 to the installed `.16`/`.dat` pair. `MENU-085` reads mask-derived colour packing and conditional RGB565/RGB555 words; no native pixel was observed.
+**Amended.** `MENU-083` reads the explicit constructor stores of double 0.0 and the first-call timer priming. Sampling precedes the F12 test; enabling it need not show the constructor value. `MENU-084` resolves font 1 to the installed `.16`/`.dat` pair. `MENU-085` reads mask-derived colour packing and conditional RGB565/RGB555 words; no native pixel was observed. `MENU-305` reads the present at other widths: the constant rectangle is presented unchanged, and at 800 and 1024 the frame routine shows the box through the damage rectangle `view+0xf4` or an overlay over it.
 
 ### MENU-082
 
@@ -982,6 +989,8 @@ delivery, and attachment/focus routes outside the measured ones.
 clause. The whole Backspace arm contains no `+68/+6c` store, and its timer
 helper writes only `+78/+74`. The other bounded facts and grades stand.
 
+**Amended.** By `MENU-321`: the edit is the first focused child on the first open only. A later open starts from the focus pointer the last use left and takes the next focusable child.
+
 ### MENU-089
 
 The identical 1977344-byte lawful EN/RU images have SHA256
@@ -1021,7 +1030,7 @@ and actual display remain unwitnessed.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-090 | The measured gold double-click opens on a positive client purse; every open sets edit text to 0, while the later selection resolver separately tests selection and current-actor ownership. | High | ✔ promoted (branch candidate) | [EXP-0477](../experiments/EXP-0477-inventory-gold/) |
+| MENU-090 | The measured gold double-click opens on a positive client purse; every open sets edit text to 0, while the later selection resolver separately tests selection and current-actor ownership. | High | ✔ promoted (amended, branch candidate) | [EXP-0477](../experiments/EXP-0477-inventory-gold/) |
 | MENU-091 | The measured generic edit handles caret and selection keys; its Backspace arm changes text and caret but contains no selection-endpoint store, and its admitted character route has no digit-only filter. | High | ✔ promoted (branch candidate) | [EXP-0477](../experiments/EXP-0477-inventory-gold/) |
 | MENU-092 | Drop Gold action formats the edit text, parses through %f and converts the float to an integer without checking parse success; malformed, locale-dependent and out-of-range results remain Unknown. | High / Unknown | ✔ promoted (branch candidate) | [EXP-0477](../experiments/EXP-0477-inventory-gold/) |
 | MENU-093 | On the measured successful gold-selection path, modal action changes client object/purse state and queues 0x23; cancel bypasses that transaction, and a focused cancel button consumes Enter as cancel. | High / Unknown | ✔ promoted (branch candidate) | [EXP-0477](../experiments/EXP-0477-inventory-gold/) |
@@ -1045,6 +1054,8 @@ occur later in `R1264`, not in this opening body.
 their raw slots. Separate predicates distinguish opening from final admission.
 
 **Unknown.** Native reopening display and current caret/selection/focus state.
+
+**Amended.** By `MENU-321`: caret and selection keep the values of the last use, and focus moves to the next focusable child; the native display stays Unknown.
 
 ### MENU-091
 
@@ -1177,11 +1188,11 @@ Population: the `rom.exe` image (one image for the EN and RU installs), the chat
 | MENU-100 | The parser's first test is `server+0x0c != 0`, which returns silently, so no `#` command, `#Chicken` included, acts on a map whose participant flag is set; the notice and privilege tests below come after it. | High / Medium | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-101 | Nine arms of the 12 commands test the privilege byte through `R0444` (10 direct call sites, all in the parser); `#modify`, `#event` and `#Chicken` call no such test, so `#modify +knowledge` is not privilege-gated. | High | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-102 | `#Chicken` is a prefix match that sets the sender's privilege byte to `0xff`, logs one line naming the Player and sends notice 5; it has no gate besides MENU-100. | High | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
-| MENU-103 | The privilege byte `Player+0x68` is 0 from the constructor, 0xff after `#Chicken`, 0 after `#kill cheaters`, and is not written by `Player::Serialize`, so SAVE does not carry it and a LOAD restores 0 by the constructor (Medium). | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
+| MENU-103 | The privilege byte `Player+0x68` is 0 from the constructor, 0xff after `#Chicken`, 0 after `#kill cheaters`, and is not written by `Player::Serialize`, so SAVE does not carry it and a LOAD restores 0 by the constructor (Medium). | High / Medium / Unknown | ✔ promoted (branch candidate, amended) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-104 | `#create [N ]<name>` credits N gold for the name `Gold` and otherwise adds a named item of count N to the hero's inventory, under the participant flag, the single-player flag, the privilege byte and a hero test. | High / Unknown | ✔ promoted (amended, branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-105 | `#modify <self\|army>` has four arms with no privilege test: `+god` (self or whole army), `+spell <id>` and `+spells` (self only) and `+knowledge` (either); each ends in notice 7. | High | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-106 | `#summon [hero ]<name>` spawns N creatures or one hero by type name at the caller's hero, under the privilege byte, owned by the caller. | High / Unknown | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
-| MENU-107 | The four kill commands require the privilege byte and set every actor of the target Players to a health word of `0xffce` (death on the next tick is Medium); `#kill cheaters` also clears the targets' privilege byte and sends no notice. | High / Medium | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
+| MENU-107 | The four kill commands require the privilege byte and set every actor of the target Players to a health word of `0xffce` (death on the next tick is Medium); `#kill cheaters` also clears the targets' privilege byte and sends no notice. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-108 | `#pickup all` moves every Sack on the server's list into the caller's hero through the ordinary pickup routine, crediting its gold and inventory, under the privilege byte. | High | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-109 | `#show map`, `#hide map` and `#victory` send opcode `0xaa` with selector 1, 0 and 2 to the caller; the client reveals the whole map and sets a runtime flag, clears the flag, or runs the mission-win arm; no server state is written. | High / Medium | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-110 | `#event <n>` has no privilege test and sends packet `0xb6` with n to the caller, which opens the mission event text panel n; it sends no notice. | High / Unknown | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
@@ -1238,6 +1249,8 @@ Lifetime across mission entry, mission end and the town: the Player object persi
 
 **Confidence.** High for the constructor value, the two writers and the absence from `Player::Serialize`. Medium for the LOAD value, because the other archive-side writers of the byte are classified only by sampling. Unknown for survival across mission entry, mission end and town entry within one process.
 
+**Amended.** Survival inside one process is read in `SESS-235`: the Player object and its `+0x68` stay through mission end, town and the next mission start (Medium), when `+0x28` is 0 and the name is not `Self`.
+
 ### MENU-104
 
 The arm tests, in order: `server+0x0c == 0` (MENU-100), `[L00285]+0x14c != 0`, the privilege byte (refusal: notice 6), and, when the hero actor's byte `[Player+0x34]+0x13c` is above 0, sends notice 6 and returns (`L13233` to `L13234`). The count is the token before the first space: `L13235` parses it with `atoi`; a positive value is the count and the rest of the line is the name, otherwise the count is 1 and the whole text is the name.
@@ -1278,6 +1291,8 @@ All four arms test the privilege byte first (MENU-101). The kill is the helper `
 The name compare `R0751` is a byte compare (a multibyte-aware compare when the locale flag `[L03507]` is set); it is not a case-insensitive compare, in contrast to `R0911` (`_stricmp`).
 
 **Confidence.** High for the arms and the helper. Medium for the name compare being case-sensitive: the locale-flag branch (lead-byte table `L13237`) was read only to its first lines.
+
+**Amended.** By `TEXT-242`: the locale branch of `R0751` is read whole. It pairs a lead byte with the next byte and folds no case, so the name comparison is case-sensitive in both branches.
 
 ### MENU-108
 
@@ -1356,8 +1371,8 @@ A LOAD restores the saved records and, by the constructor route, leaves the priv
 | MENU-115 | Selected menu and dialogue buttons share a procedural painter; the menu highlights an enabled hovered or focused label, while the dialogue pager supplies different color ramps. | High / Medium | ✔ promoted (branch candidate) | [EXP-0500](../experiments/EXP-0500-ui-widgets/) |
 | MENU-116 | The selected menu button keeps the generic down latch but overrides release, key and character slots: inside release, Enter and the caption accelerator send `0x47a` with the command field; the key slot declines every key. | High | ✔ promoted (branch candidate) | [EXP-0500](../experiments/EXP-0500-ui-widgets/) |
 | MENU-117 | The selected slider and scroll bar painter uses scrlbars.256 with orientation-specific endcaps and fixed 24x24 thumb art. | High / Medium | ✔ promoted (branch candidate) | [EXP-0500](../experiments/EXP-0500-ui-widgets/) |
-| MENU-118 | The selected horizontal slider maps 0..N to a 16-pixel knob hit rectangle; track press and drag map pointer x, while endcaps and focused arrows step by max(trunc(N/16),1). | High / Medium | ✔ promoted (branch candidate) | [EXP-0500](../experiments/EXP-0500-ui-widgets/) |
-| MENU-119 | The selected vertical bar has fixed thumb art, position travel over N-1 and separate line, page and drag requests to its parent. | High / Medium | ✔ promoted (branch candidate) | [EXP-0500](../experiments/EXP-0500-ui-widgets/) |
+| MENU-118 | The selected horizontal slider maps 0..N to a 16-pixel knob hit rectangle; track press and drag map pointer x, while endcaps and focused arrows step by max(trunc(N/16),1). | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0500](../experiments/EXP-0500-ui-widgets/) |
+| MENU-119 | The selected vertical bar has fixed thumb art, position travel over N-1 and separate line, page and drag requests to its parent. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0500](../experiments/EXP-0500-ui-widgets/) |
 | MENU-120 | The selected shared list keeps its selected row visible and binds the bar position to that selected index; four navigation keys act with focus. | High / Medium | ✔ promoted (branch candidate) | [EXP-0500](../experiments/EXP-0500-ui-widgets/) |
 | MENU-121 | SAVE/LOAD, Sound Options and the cutscene chooser construct the same in-image list and scroll bar classes through two list constructors. | High / Medium | ✔ promoted (branch candidate) | [EXP-0500](../experiments/EXP-0500-ui-widgets/) |
 | MENU-122 | The selected SAVE/LOAD builder appends saved title bytes to the shared list, whose virtual row painter reaches font1 and its byte converter. | High | ✔ promoted (branch candidate) | [EXP-0500](../experiments/EXP-0500-ui-widgets/) |
@@ -1487,6 +1502,8 @@ Medium for manually interpreted coordinate arithmetic and drag flow.
 **Unknown.** Degenerate dimensions, negative ranges, native drag delivery
 and held-repeat cadence.
 
+**Amended.** `MENU-304` reads the held repeat: an endcap held down repeats its step after more than 150 ms, then more than 66 ms apart; a held track does not repeat.
+
 ### MENU-119
 
 For vertical width `W`, height `H`, top `T`, position `p` and count `N`,
@@ -1508,6 +1525,8 @@ position and pointer arithmetic interpreted without native execution.
 
 **Unknown.** Zero-range first paint, degenerate geometry, capture replacement,
 repeat cadence and wheel delivery outside MENU-078's named dispatcher scope.
+
+**Amended.** `MENU-304` reads the repeat cadence: a press held on an arrow or the track of the vertical bar repeats after more than 150 ms, then more than 66 ms apart; on the track the paging ends when the thumb reaches the pointer.
 
 ### MENU-120
 
@@ -1799,9 +1818,9 @@ instruction probes and malformed-stream native thresholds.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-135 | `TipsMode` is one process-wide word `[L03631]`, default 1, loaded from registry `HKLM\SOFTWARE\1C\Allods` value `TipsMode` at startup and saved there; after that load only the popup checkbox and Game Options OK write it; SAV lacks it. | High | ✔ promoted (branch candidate) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
+| MENU-135 | `TipsMode` is one process-wide word `[L03631]`, default 1, loaded from registry `HKLM\SOFTWARE\1C\Allods` value `TipsMode` at startup and saved there; after that load only the popup checkbox and Game Options OK write it; SAV lacks it. | High | ✔ promoted (amended, branch candidate) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
 | MENU-136 | `TipsMode` gates every tip construction, every tip step and the pre-create cycle; it does not gate the `shop2` retext or the detailed-page skill cycle, and clearing it deletes no open popup. | High | ✔ promoted (branch candidate) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
-| MENU-137 | Seven call sites construct the tip popup class `L06362` through `R1261`, each with a literal rectangle; its two other constructors have no caller; Close posts `0x45a`, which the mission arm or the owner turns into deletion. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
+| MENU-137 | Seven call sites construct the tip popup class `L06362` through `R1261`, each with a literal rectangle; its two other constructors have no caller; Close posts `0x45a`, which the mission arm or the owner turns into deletion. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
 | MENU-138 | The detailed-page stat `+` and `-` buttons draw rest, hover, pressed or disabled art; `+` is disabled when the pool is below the cost or the stat is 45 or more, `-` when the stat is 15 or less; `pnlon` and `mnlon` are never drawn. | High | ✔ promoted (branch candidate) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
 | MENU-139 | Detailed-page Accept, Reset and Back are three art buttons `Inn\button{1,2,3}{on,off}.bmp` at x 484..624 with `main.txt` labels; `on` shows only while pressed and hovered; they have no disabled state. | High | ✔ promoted (branch candidate) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
 
@@ -1827,6 +1846,8 @@ The raw scan finds 16 occurrences of `L03631` in the image. All 16 are classifie
 The 6 occurrences of `L06413` are the initializer, load, save and the Game Options builder. No SAV writer or reader cites either address. The value is per machine, not per profile or campaign.
 
 **Confidence.** High: complete raw dword census with every hit read in its instruction.
+
+**Amended.** By `MENU-318`: the save opens its key with KEY_READ (0x20019); that the value reaches the registry is Unknown.
 
 ### MENU-136
 
@@ -1879,6 +1900,8 @@ Close release posts `0x45a` to the campaign window (`TOWN-480`). Its arm `L12180
 **Confidence.** High for the census, layout and Close routing. Medium for the pre-create absolute origin and for the font and ramp roles.
 
 **Unknown.** Placement at 800x600 and 1024x768. Whether an open popup survives SAVE and LOAD: no serializer read cites the class. Settled by native observation.
+
+**Amended.** By `MENU-370`: at 800x600 and 1024x768 the tips keep their size and shift by the page origin, (80,60) or (192,144); the mission tip does not move. Rows past the list height are not drawn.
 
 ### MENU-138
 
@@ -2062,8 +2085,8 @@ were not enumerated.
 | MENU-148 | The read speed setter clamps positions to 0..8 and selects rates 8,10,12,14,16,20,24,28,32 with integer 1000/rate sub-tick intervals; actual native cadence is unmeasured. | High / Unknown | ● active (branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
 | MENU-149 | The read slider paths emit value-change 0x46d and captured-release 0x473; no direct click request appears in the selected input/base bodies, but inherited and asynchronous sound closure remains incomplete. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
 | MENU-150 | Captured effects/speech release requests units/sword or the fixed mf_merc select2 recording through the DirectSound sample service at effects/speech attenuation; music has no dialog-local release preview. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
-| MENU-151 | Esc exports no Game Options control and discards Sound Acknowledgments and local row selection; immediate sound/player changes remain, while the read close path clears modal state without proving the visible destination. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
-| MENU-152 | Random Order clicks copy the checkbox value to config and call the player setter: with a buffer it rebuilds sequential order or performs n random swaps; without a buffer config changes but the setter leaves player state unchanged. | High / Unknown | ● active (branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
+| MENU-151 | Esc exports no Game Options control and discards Sound Acknowledgments and local row selection; immediate sound/player changes remain, while the read close path clears modal state without proving the visible destination. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
+| MENU-152 | Random Order clicks copy the checkbox value to config and call the player setter: with a buffer it rebuilds sequential order or performs n random swaps; without a buffer config changes but the setter leaves player state unchanged. | High / Unknown | ● active (amended, branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
 
 ### MENU-147
 
@@ -2101,6 +2124,8 @@ settle the named route. No original was run.
 The label "transport shutdown" for `R1323` does not hold: `R1323` is the join: it selects the client transport,
 takes `-waitforever` as an option (`L22624`), calls the party step `R0912` (`L22625`) and closes the transport
 only when that fails (`L22626`).
+`MISSION-183`: the mission menu builds the Game Options button enabled in every phase, and only the state word 1 gates
+the dialog. Whether a network session shows that menu with word 1 stays Unknown.
 
 ### MENU-148
 
@@ -2230,6 +2255,8 @@ exact visible menu/map destination is Unknown. Owner action: mission menu
 Options Cancel/OK and Sound OK, recording screen and stored/player state.
 The consumer of player+0x68 is also unread; its Esc effect remains Unknown.
 
+**Amended.** By `MENU-368`: the Esc menu closes before the options message is posted, so Esc in the options leaves the map. The picture itself is Medium.
+
 ### MENU-152
 
 Builder L06329 imports config+0 into checkbox id 2 through slot +0x44
@@ -2256,6 +2283,8 @@ read handler/setter. The reused checkbox contract is a separate authority.
 runs, and automatic stored-value application through unexamined aliases.
 An owner run with a fresh profile and stored 0/1, tracing config+0,
 player+0x20 and permutation at build/click/next-track, would settle timing.
+
+**Amended.** By `MENU-317`: the start-up path stores random mode 1 in the player and does not read the stored SoundRandom, so the stored value first applies at a checkbox click.
 
 ## Map cast cursor refusal
 
@@ -2612,6 +2641,8 @@ that reach them and the phase-0 start `R1323`.
 when flags bit 0 is clear and else through `R0822`; `R0821` sends `0x48` also in phase 2
 and sends no character message when bit 0 is clear and the count `+0x118` is 0.
 
+**Amended.** By `UNIT-440`: the string table is `dialogs.txt`; text 0x56 is "Create" (`0x44e`) and 0x57 "Join" (`0x44f`).
+
 ### MENU-171
 
 - Dispatcher rows (`listings/functions.txt`, `R0709`): `frame+0x33c` result `0x446`
@@ -2909,7 +2940,7 @@ again during combat noise, and record the audio channel.
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-195 | In the vtables of the push button, the school cell and a second button class, slot `+0x5c` (message `0x203`) is `L12103`, which returns 0 and does nothing; the press slot `+0x54` is the class's own press routine. | High / Unknown | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+| MENU-195 | In the vtables of the push button, the school cell and a second button class, slot `+0x5c` (message `0x203`) is `L12103`, which returns 0 and does nothing; the press slot `+0x54` is the class's own press routine. | High / Unknown | ● active (amended, branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
 
 ### MENU-195
 
@@ -2923,12 +2954,14 @@ Instrument: dword table dumps of three vtables (pass N25) and the stub body (pas
 
 **Unknown.** What the second press does. The run that settles it: the EN original, two fast presses on a push button and on a school cell, logging the messages that reach the control (`0x201` against `0x203`) and the press routine's calls.
 
+**Amended.** By `MENU-340`: the press and release bodies are read. The second press does nothing, and the release after it does nothing because the first release cleared the pressed state.
+
 ## First-game cursor manager, panel input and documents panel
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-176 | The 12 call sites of R0323 are the cursor setter, the poll and routines whose callers were read only in part (Medium); the poll draws frame index 1+ when the use count is 1 (Medium for the mission map; Unknown for town). | High / Medium / Unknown | ● active | [EXP-0679](../experiments/EXP-0679-rom1-client-ui/) |
-| MENU-177 | No instruction with the absolute operand L00619 stores to it (23 references, all loads); stores through the manager pointer L01181 were not searched; pointer position's effect on the cursor under an Esc panel is Unknown. | High / Medium / Unknown | ● active | [EXP-0679](../experiments/EXP-0679-rom1-client-ui/) |
+| MENU-176 | The 12 call sites of R0323 are the cursor setter, the poll and routines whose callers were read only in part (Medium); the poll draws frame index 1+ when the use count is 1 (Medium for the mission map; Unknown for town). | High / Medium / Unknown | ● active (amended) | [EXP-0679](../experiments/EXP-0679-rom1-client-ui/) |
+| MENU-177 | No instruction with the absolute operand L00619 stores to it (23 references, all loads); stores through the manager pointer L01181 were not searched; pointer position's effect on the cursor under an Esc panel is Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-0679](../experiments/EXP-0679-rom1-client-ui/) |
 | MENU-178 | R1160: arrows take element 1 on hover and 2 on press, OK 2 on hover and 3 on press, all 0 on leave; OK element 1 (Ok_on) is selected by no arm of this routine; other writers and the paint reads were not read. | High | ● active | [EXP-0679](../experiments/EXP-0679-rom1-client-ui/) |
 | MENU-179 | A typed character reaches menu rows through R0774, R0390 and a child walk that stops at the first nonzero result; equal accelerators go to the earlier row in append order (Medium), unless the focus child answers first (Medium). | High / Medium | ● active | [EXP-0679](../experiments/EXP-0679-rom1-client-ui/) |
 | MENU-180 | Armed Cast: 0x408 reaches three handlers that write +0x6c, +0x60 and +0x5c; slot 7 goes to R0386; R0335 stores no spell word in its body; R0310 reads +0x6c (MISSION-087), other readers Unknown. | High / Medium / Unknown | ● active | [EXP-0679](../experiments/EXP-0679-rom1-client-ui/) |
@@ -2947,6 +2980,8 @@ Instrument: dword table dumps of three vtables (pass N25) and the stub body (pas
 
 **Amends.** `AI-CURSOR-172` and `AI-CURSOR-222`: their Medium clause (cadence of the 11 untraced callers) is narrowed here for the poll site; the grades of those cards are unchanged. Cites `TEXT-HOVER-048`, `TOWN-481` and `TERR-SPR-137`.
 
+**Amended.** By `MENU-344`: the poll has no screen test, so it advances a multi-frame cursor in the town too. The open town screens are left with a one-frame cursor; `wait` animates while a screen loads.
+
 ### MENU-177
 
 - A scan of every section for the dword `L00619` returns 23 hits, all in `.text`, all `MOV reg,[d32]` loads; none is a store (`evidence/pass4.txt`). No instruction with the absolute operand `L00619` stores to it (23 references in the whole image, all loads); `AI-CURSOR-172` reads `R0320` to `R0321` as the routine that writes it. Stores through the manager pointer `L01181` in other routines were not searched. The word is `+0x4` of the manager at `L01181`, stored by `R0321` (`AI-CURSOR-172`). `R0321` has 2 direct callers: `L19572` in `R2032` and `L19573` in `R0320`. `R0320` has 69 direct call sites in `.text`; none lies in a routine of the Esc panel constructors `R0362` and `R0363` (`MENU-ITEM-011`, `MENU-ITEM-012`) or in the button-class bodies `MENU-116` read (`R1852`, `R2139`, `R0780`).
@@ -2960,6 +2995,8 @@ Instrument: dword table dumps of three vtables (pass N25) and the stub body (pas
 **Unknown.** The pre-panel value at the first present and whether the pointer position changes the cursor while the panel is shown. A run of the original that hovers a unit, opens the mission Esc panel and captures the first frame settles it.
 
 **Amends.** None. It extends `AI-CURSOR-221` (panel order) and `AI-CURSOR-233` (entry gate). Cites `AI-CURSOR-172`, `AI-CURSOR-193` and `AI-CURSOR-233`; the 23-reference scan restates `AI-CURSOR-193` at the same count.
+
+**Amended.** `MENU-208` and `MENU-307` read the other pointer selectors: three column children need the session word equal to 1, the fourth runs only in a 0x402 arm, and in a running mission the idle routine sends no 0x402 under the panel. No pointer position was found to change the cursor (Medium).
 
 ### MENU-178
 
@@ -3105,6 +3142,169 @@ Population: window `evidence/n1/listings/w-R1949-0.txt` (38 instructions, entry 
 original under a message trace: record each 0x402 arrival and each slot `+0x34` call with its `timeGetTime()`.
 
 **Amends.** None. **Extends.** `TOWN-121` (the clock, the restamp point and the compare).
+## Held scroll arrows, the F12 present, a missing tip, modal cursors and volume units (EXP-0733)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-304 | A button held on the help bar's arrow or track repeats the line or page step by posted 0x400: after more than 150 ms, then more than 66 ms apart; paging ends in a drag under the pointer. No wheel route found (Medium). | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
+| MENU-305 | With F12 on, the frame presents the constant rectangle (360,0)-(450,24) at every width. At 800 and 1024 the readout box lies outside it; inside the frame routine only the damage rectangle `view+0xf4` or an overlay over it presents the box. | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
+| MENU-306 | The mission tips arm reads `tips<NN>.txt` before it touches popup 0x10: a missing file throws from `R0533`, so an open popup stays and no empty one is built. That the library's catch `L12198` takes it is Medium. | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
+| MENU-307 | Every panel shown through `R0361` (19 call sites) has the previous cursor in its first whole-screen present, then `default`; Drop Gold also sets `default` after its paint. In a mission no later change was found (Medium). | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
+| MENU-308 | The Sound Options dialog stores music, effects and speech volumes as signed 32-bit whole hundredths of a decibel, truncated, 0 down to -5000 at the default range (Medium: range writers not searched); it stores no float and no position. | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
+
+### MENU-304
+
+Windows `evidence/nav/r1-rom1/q1-win-*.txt`, `r2-rom1/q1-win-*.txt`, `r3-rom1/q1-win-L22936.txt`,
+`r5-rom1/q1-win-*.txt`; censuses `r1-rom1/q1-abs-L12191.txt`, `r2-rom1/q1-dwr-20a.txt`. Bar class vtable `L06344`
+(`MENU-078`, `MENU-119`): down `R1235`, move `R1236`, message 0x400 `L14371`, up `R1237`.
+
+- Timer: the poll `R0370` posts 0x400 with wParam 1 and the packed pointer to the frame window when the left-down
+  flag `[L12191]` is set and more than `[mgr+0x38]` ms have passed since `[mgr+0x34]`; it then stores 0x42 (66) as the
+  period. It returns at once while `[L09586]` is nonzero (`L22937`..`L22938`). `R2192` stores 0x96 (150); the frame procedure calls it after every message 0x200..0x206, so each mouse
+  message restarts the 150 ms. The flag has three references: set at `L22939` (0x201), cleared at `L22940` (0x202),
+  read by the poll. The idle routine's tail calls the poll in every branch (`L22941`), so it runs under a panel. The
+  steps are therefore spaced by the first poll after the period, not by exactly 150 and 66 ms.
+- Vertical bar (height above width): 0x400 with wParam 1 calls the move handler with the pointer and button bit 1
+  (`L22942`..`L22943`). Without a drag the move handler ends by calling the down handler again (`L22944`..
+  `L22945`). So each 0x400 repeats the press at the pointer's place, and so does each mouse move with the button down.
+- End arrows: each call sends 0x469 (y-T < W) or 0x46a (B-y < W-4): one line.
+- Track: a call sends one page message, 0x46b above the thumb or 0x46c below it, and stores the direction in `+0x70`. The
+  opposite direction is refused until button-up clears the word, so paging stops at the pointer and does not swing back.
+- Thumb: the down handler sets capture and the drag flag `+0x60` (`L22946`). A held page press reaches this arm too, once
+  the thumb lies under the pointer: it becomes a drag. In a drag each move and each 0x400 sends 0x468 with the position
+  computed from y (`MENU-119`): the first can bring the thumb to the pointer, a still hold then repeats it. The drag ends when
+  the pointer leaves the bar by more than its width on any side, or at button-up, which sends 0x473.
+- Horizontal bar: 0x400 calls the down handler only with flag 8 set and the pointer in an end rectangle (`L22947`..
+  `L22948`), so a held endcap repeats on the same timer and a held track does not. `L22936` builds the rectangles.
+- Wheel: the dword 0x20a occurs six times in the mapped sections: two operand interiors, two library pushes, one library
+  message map and one data word. Neither the frame procedure nor the dispatcher `R0390` has an arm for it.
+
+**Confidence.** High for the timer and the press cases (bodies read whole except the frame procedure). Medium for the
+wheel: a dword census does not exclude a computed message number.
+
+**Unknown.** The repeat interval a run shows. Run: open help on the EN original, hold the down arrow, then the track, for
+3 s each with the pointer still; log the text control's top line `+0x84` with a timestamp.
+
+**Amends.** `MENU-119` (repeat cadence), `MENU-118` (held endcap). **Extends.** `MENU-078`, `MENU-079`, `MENU-143`,
+`VIDEO-SFX-059` (the 150 ms and 66 ms timer).
+
+### MENU-305
+
+Windows `evidence/nav/r1-rom1/q6-win-*.txt`, `r2-rom1/q6-win-*.txt`, `r3-rom1/q6-*.txt`, `r4-rom1/q6-win-*.txt`; routine
+`R0379`.
+
+- The box is filled at (right-120, 0)-(right-30, 24), `right = [view+0x10]` = screen width - 160 (`MENU-081`): x 360..450
+  at 640, 520..610 at 800, 744..834 at 1024. The constant rectangle at `L06478`..`L09623` equals the first and does
+  not meet the other two.
+- The frame routine has three calls of the present `R0351`: the overlay rectangle, when the overlay value equals
+  `view+0x104` and the rectangle is not empty (`L09621`; it is first subtracted from the damage rectangle,
+  `SubtractRect`, `L21726`); the damage rectangle `view+0xf4` (`L09622`); and, with `[L06275]` set, the constant one
+  (`L09623`).
+- Damage rectangle: `R1657` empties it (`SetRectEmpty`) and accumulates it, then it is intersected with the view
+  (`IntersectRect`, `L13368`). It becomes the whole view when the scroll origin changed (`L13369`), when `view+0xe0`
+  is set (`L22949`), when an overlay value differs from `view+0x104` (`L22950`) and when the word `+0x20a8` of an
+  overlay object is set (`L22951`).
+- A whole-screen present, such as the panel opener's (`MENU-307`; `R0364` hands the screen rectangle `L03339` to the
+  same `R0351`), also shows the box.
+- So at 800 and 1024 the new number is in the back surface each frame, and on screen after a whole-view or whole-screen
+  present, or when the damage rectangle or an overlay covers the box. The rectangle (360,0)-(450,24) then shows map pixels, already current.
+- Pixel masks: nothing in this path depends on the width. The box word is 8 >> (8 - width) << shift per channel, with
+  shifts and widths that `R1242` derives from the surface's own R, G and B masks (`MENU-085`).
+
+**Confidence.** High for the three presents, their rectangles and the four whole-view cases (instructions read, imports
+resolved). Medium for what a player sees at 800 and 1024: the arms of `R1657` that add to the rectangle were
+not read. The present clips only to the screen.
+
+**Unknown.** How often the damage rectangle covers the box in play, and the native masks. Run: EN original at 800x600,
+F12 on, no scrolling, 10 s of capture of (520,0)-(610,24); log the surface's masks at `R1242`.
+
+**Amends.** `MENU-081` (its Unknown at widths other than 480). **Extends.** `MENU-085`.
+
+### MENU-306
+
+Windows `evidence/nav/r2-rom1/q9-win-*.txt`, `r1-rom1/q9-win-L03630.txt`, `r6-rom1/q9-*.txt`, `r7-rom1/q9-win-R0701.txt`,
+`r8-rom1/q9-win-L22952.txt`, `r9-rom1/q9-win-L22953.txt`.
+
+- Arm `L03630`: tests `[L03631]`, formats the name, calls the reader `R1293` at `L13525`, and only then finds
+  child 0x10 of `[campaign+0xd0]` and deletes it (`L22954`..`L22955`) and builds the popup (`L11819`). No test of
+  the reader's result stands between them.
+- `R1293` opens through `R0535`. For a missing name that call returns 0 and leaves the stream's word `+4` at -1; the
+  reader does not test the result. It takes the length through `R0721`, allocates, and reads through `R0533`, which
+  calls `R1455(6, -1, 0)` when `+4` is -1. That is the file-exception throw.
+- The throw leaves the arm at `L13525`. The popup operations are after it, so they do not run: an older popup keeps its
+  text, and with none open nothing appears.
+
+- The frame procedure `R0701` itself catches nothing: its exception record `L22956` has 0 try blocks. The library's
+  window-procedure wrapper `L12198` enters try state 0 (`L22957`), calls the window's slot `+0xa0` (`L22958`) and
+  holds a catch body at `L16165`, which hands the exception to slot `+0x74` of the object `R0347` returns.
+
+**Confidence.** High for the order and the throw. Medium for what follows: that the library's window-procedure catch
+`L12198` receives it and reports it is `TOWN-484`'s read on another route.
+
+**Unknown.** The text and form of the report on screen. Run: a scratch copy of the EN install whose `main.res` lacks one
+`m10\tips<NN>.txt`; finish the mission 10 dialogue that names it with an older tip open.
+
+**Extends.** `TRIG-TIPS-087`, `MENU-137`, `TOWN-484`.
+
+### MENU-307
+
+Windows `evidence/nav/r1-rom1/q10-win-R0361.txt`, `r2-rom1/q10-*.txt`, `r3-rom1/q10-win-*.txt`,
+`r6-rom1/q10-win-L22959.txt`; censuses
+`q10-callers-R0361.txt` (19 call sites) and `r2-rom1/q10-callers-R0320.txt` (69).
+
+- `R0361` is one body for all its panels: the event dialogue (`L03358`), both Esc menus
+  (`L01476`) and the other panels the frame procedure opens. Order: word `+0x3dc` gets bit 3 (0x8000 for the
+  panel at `campaign+0x3a8`), the screen is darkened and presented whole (`L01482`), the panel paints itself
+  (`L01483`), then the cursor setter runs with `[L01211]`, `default` (`L19601`). A set selection-frame flag
+  `[L00210]` is cancelled after that.
+- So the first present of any of these panels carries the cursor the map or column last chose. `L01483` comes before
+  the setter, so a present made by the panel's own paint also carries it.
+- Drop Gold (`R1243`) does not use `R0361`: bit 3, append, slot `+0x80`, the root's tree paint (`L21758`), then
+  the same setter call (`L21759`). Its first present is the one inside the root's paint (`MENU-242`), not a separate one.
+- The mission tips popup (`MENU-306`) is not shown this way: its arm sets no bit 3 and calls no cursor setter, so the map
+  and column selectors keep choosing the cursor.
+- Pointer-driven selectors while bit 3 is set: the map hover `R0219` and the map view's `R0239` need the word equal
+  to 1. The column children choose inside their 0x402 arms; three need the word equal to 1 (`L20616`, `L20617`,
+  `L20619`), the fourth tests mask 3 (`L20621`) and passes with the word 9 (the same four gates: `MENU-208`).
+- The idle routine `R0560` sends no 0x402 while bit 3 is set only with bit 0 set, `+0x6b8` nonzero and `+0x6bc` = 2
+  (`L03387`..`L03334`, `SESS-IDLE-019` branch 4): a local mission, the Pause panel included (word 9, `MENU-051`). With
+  bit 0 clear, as in the town, it sends 0x402 without a test of bit 3 (`L09412`..`L02964`); in the other states a pacer
+  runs. The selectors of those states were not read.
+- `L12022` sets `default` again when a held item is withdrawn.
+
+**Confidence.** High for the order in both openers and for the gates read. Medium that nothing changes the cursor later:
+the 69 sites were sorted by their owner routine, and other senders of 0x402 (`MENU-242`) were not read. Outside a running
+mission the pointer selectors were not read.
+
+**Unknown.** The pixels of the first present. Run: EN original, hover an enemy with a hero selected (attack cursor), press
+F1, capture the first two presents.
+
+**Amends.** `MENU-177` (pointer selectors not read for the gate). **Extends.** `AI-CURSOR-193`, `MENU-208`, `MENU-242`.
+
+### MENU-308
+
+Windows `evidence/nav/r1-rom1/q12-win-*.txt`, `r2-rom1/q12-win-*.txt`, `r6-rom1/q12-win-R0658.txt`.
+
+- Store: config object `L03126`, dwords `+8` music (`[L22960]`), `+0x10` effects (`[L02733]`), `+0x18` speech
+  (`[L02739]`); their ranges are the dwords `+0xc`, `+0x14`, `+0x1c`. The initialiser
+  `R0658` stores 5000 (0x1388) in the three range dwords and -700 in the three volumes (`L13375`..`L13376`,
+  `MENU-118`).
+- Conversion `R0659(position, range)`: `q = (position - range) / range` in binary64, then `trunc(-q*q*range)` through
+  the C runtime's float-to-integer routine. The result is an integer in -range..0; one position step is less than one
+  unit near the top, so neighbouring positions share a value there.
+- Inverse `L06449(volume, range)`: `range + trunc(-sqrt(-volume/range)*range)`, used when the dialog is built. The
+  round trip can return a neighbouring position.
+- Three arms of the dialog (`L22961` music, `L22962` effects, `L22963` speech) store the converted dword and
+  nothing else about the position.
+- Use: the dword goes to `SetVolume` (slot `+0x3c`) of a DirectSound buffer, effects and speech through `R0386` with
+  a lower clamp of -10000, music through `R1231` with a clamp to -10000..0. DirectSound defines that unit as 1/100 dB.
+  At the default range the slider's lowest position therefore gives -50 dB, not silence.
+
+**Confidence.** High for the width, sign, conversion and use. Medium for the range: it assumes the default 5000, and
+later writers of the range dwords were not searched. The unit is the DirectSound interface's own definition.
+
+**Extends.** `MENU-076`, `MENU-118`.
+
 ## School strip, cursor slot 25, selection word, held item and sheet level, documents panel, pre-create page (EXP-0726)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3281,6 +3481,366 @@ read `+0x6bc` in each process at the first tick.
 
 **Amends.** `SESS-PHASE-002`: the read at `L19842` is a range test. `AI-1365`, `MENU-147`: the session that sets
 each value; `R1323` is the join, not a shutdown.
+
+## Buttons, session word, chargen pictures, cursor, music stop and documents (EXP-0738)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-340 | The `0x203` slot of push buttons, list rows, school cells and the main menu is a stub. The next release does nothing on a button, row or cell. The main menu's release tests no latch; whether a second one reaches it is Unknown. | High / Unknown | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| MENU-341 | `campaign+0x6bc` has nine stores: 2 new or loaded campaign, 0 network client, 1 host, 3 server (session names Medium). Bit 9 of `+0x3dc` has one setter, the opening of page `+0x358`, and one masked clear, that page's close. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| MENU-342 | The pre-create page object is built once at start-up; each opening refills it. While it is open each `0x402`, one per idle pass, paints it whole (Medium that nothing else slows it). Paints per second are Unknown. | High / Medium / Unknown | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| MENU-343 | Four chargen pictures have a loader and a paint site each: `leftup` `R1995`/`R0833`, `FullStatsL` `R2013`/`R1992`, and the fighter and mage `column` `R0133`/`R1871`. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| MENU-344 | The cursor poll advances any cursor of more than one frame, in town too. The town, shop, inn and school openers set `wait`, then leave the one-frame `default`, so only loading animates (Medium: a held item's cursor is unread). | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| MENU-345 | A fade ends the music on two player fields: `+0x14`, the fade flag, is nonzero and the buffer volume is below minus `+0x64`, the fade depth. Each due service pass tests both; a call before its time returns first. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| MENU-346 | The backward arrow stores offset minus 21, or 0 if negative; at 0 it goes to the previous document at its own offset. The panel's key slot takes every key and does nothing; a hidden button closes on Enter (Medium in play). | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+
+### MENU-340
+
+Listings `evidence/nav/r1-rom1/q1-*.txt`.
+
+| Class (vtable) | Press `+0x54` | Release `+0x58` | `0x203` `+0x5c` |
+|---|---|---|---|
+| push button `L16067`, `L03644` | `R0778` | `R0779` | `L12103` |
+| list row and Esc-panel button `L13371` | `R2137` | `R2138` | `L12103` |
+| school cell `R2020` | `L12172` | `R1548` | `L12103` |
+| main menu `L22964` | `R2119` | `R0820` | `L12103` |
+
+- `L12103` returns 0 and changes no field.
+- Push button and list row. The press sets `+0x6c` through `L03645(1)` (`L22965`). The release returns 0 when
+  `+0x6c` is 0; otherwise it clears it and posts the command when the point is inside. The messages press, release,
+  `0x203`, release therefore give one command. The second press shows no down picture and plays no sound.
+- School cell. The press stores the cell in `+0xac`. The release acts on 0 and 1 (2 passes the test and does nothing,
+  `L22966`) only when the pointer is on the same cell, and always stores -1 at its end (`L22967`). The release
+  after `0x203` finds -1 and acts on nothing.
+- Main menu. The press calls the hit routine `R1148`, which sets the latch `+0xe0` and the state `+0xdc`, and plays
+  the sound. The release reads `+0xdc` and does not test the latch: it posts the item's message when the item is not
+  masked in `+0xe4` (`L14390`). `+0xdc` still follows the press: when the held point leaves the latched item, the
+  hit routine stores -1 there (`L22968`) and the release posts nothing. After a release the latch is -1 (`L22969`)
+  and `+0xdc` takes the item under the pointer, so the body would post again if a second release reached it. Slots
+  `+0x34` and `+0x84` run only after a post (`L22970`).
+
+**Confidence.** High for the slots and the bodies, each read whole.
+
+**Unknown.** Whether the second release still reaches a main menu that its first release closed. Run: EN original,
+main menu, double click on "New Game"; count the calls of `R0820` and the `0x425` messages.
+
+**Extends.** `MENU-143`, `MENU-146`, `MENU-116`. **Amends.** `MENU-195`: by the slots, a second press is a no-op.
+
+### MENU-341
+
+Listings `evidence/nav/r1-rom1/q2-*.txt` and `evidence/nav/r5-rom1/`.
+
+- Stores of `+0x6bc`: 2 at `L09316` (new campaign) and `L06706` (load); 0 at `L09315`, `L09317` and
+  `L09318`; 1 at `L09321`; 3 at `L09314`, `L09319` and `L09320`. `MENU-256` gives the routes.
+- Setter of bit 9. `R1321` executes `or ah, 2` at `L22971` and stores at `L12069`. It has one direct caller,
+  `L19231` (`q2-open-callers.txt`), in the close handler `R0709`: the accept of the pre-create page `+0x360`. The
+  routine shows the child `+0x358`, the statistics page.
+- Masked clear. The same handler executes `and ch, 0xfd` at `L22972` when the closing child is `+0x358`, and stores
+  at `L22973`.
+- Whole-word stores also remove the bit: 1 at `L06481`; 0 at `L11955`, `L11952`, `L11957` and `L11953`.
+- Every other store of the field ors or ands a mask without bit 9. No instruction addresses the byte `+0x3dd`.
+
+**Confidence.** High for the stores and masks. Medium for the session names (`MENU-256`). Medium that no pointer to
+the field is passed to another writer: the census is by displacement.
+
+**Extends.** `MENU-256`, `TOWN-373`.
+
+### MENU-342
+
+Listings `evidence/nav/r1-rom1/q3-*.txt` and `evidence/nav/r6-rom1/q3-*.txt`.
+
+- Build. The screen builder `R0315` has one caller, `L13470` at start-up. It constructs the page (`L07694`,
+  constructor `R1473`) and stores it in `campaign+0x360` (`L22974`). The constructor has no other caller.
+- Opening. `R0909` has two callers: the new-campaign arm (`L11284`) and the accept of the character page
+  (`L11285`). It writes the name, difficulty and class fields and calls slot `+0x80`, `R1475`. That routine
+  reloads the art, resets the groups and the default name, builds the tip box, blacks the screen and presents it.
+- Repaint. The page's message slot `R2162` paints through `R1474` on message `0x402`. The idle routine
+  `R0560` sends `0x402` once per pass on the path where bit 0 of `+0x3dc` is clear and `campaign+0xbc` is set
+  (`L02964`). There is no clock test on that path, so the whole page is painted and presented once per idle pass.
+- Inside the paint two pictures have a clock: the spark, whose frame advances after more than 63 ms, and with the tips
+  popup open the guided highlight `R1999` (`L13541`): it waits 500 ms after a hover and steps after more than 300
+  ms (`TOWN-519`). Neither gates the paint.
+
+**Confidence.** High for the build, the opening and the sender. Medium that no other pacer slows the idle passes: the
+present and the framework's message loop were not read here.
+
+**Unknown.** Paints per second. Run: EN original, main menu, New Game; count calls of `R1474` for 10 s with the
+pointer still and for 10 s with it moving.
+
+**Extends.** `MENU-236`, `TEXT-073`, `TOWN-519`.
+
+### MENU-343
+
+Listings `evidence/nav/r2-rom1/q5-*.txt`. Each of the four strings has the references named here and no other.
+
+| Picture | Loaded | Field | Painted |
+|---|---|---|---|
+| `main\graphics\chrgen\leftup.bmp` | `L11269` in `R1995` | statistic panel `+0x60` (`L22975`) | `L22976` in `R0833` |
+| `graphics\Interface\chrgen\FullStatsL.bmp` | `L22977` in `R2013` | name panel `+0x60` (`L22978`) | `L22979` in `R1992` |
+| the same file | `L22980` in `R2329` | `+0x60` (`L22981`) | `R2017` |
+| `chrgen\fighter\column.bmp` | `L22982` in `R0133` | skill panel `+0x60` (`L22983`) | `L22984` in `R1871` |
+| `chrgen\mag\column.bmp` | `L22985` in `R0133` | the same field (`L22986`) | the same site |
+
+- `R0133` loads one column by its class argument, so one skill panel holds one of the two pictures.
+- The character page has its own `loader\LeftUp.bmp` (`L22987`), drawn by `R2017` with its `FullStatsL`.
+
+**Confidence.** High for the loads, the fields and the paint calls. Medium for the panel names, which are descriptive.
+
+**Extends.** `MENU-146`.
+
+### MENU-344
+
+Listings `evidence/nav/r2-rom1/q6-*.txt` and `evidence/nav/r6-rom1/q6-*.txt`; frame counts from `EXP-0190`
+(`cursor-construction.tsv`).
+
+- Fields of the cursor manager `L01181`: `+0x24` frame index, `+0x30` time of the last step, `+0x28` frame count,
+  `+0x2c` period. Besides the constructor `L22988`, which stores 0 in `+0x24` (`L22989`), three routines were
+  found that write the first two (Medium: no displacement census): the reset `R0321`, called by the setter
+  `R0320` (both to 0), the draw `R0324` (`L22990`, `L22991`, `L22992`) and the poll `R0370`
+  (`L22993`, `L19590`, `L19591`).
+- The poll returns at once while the surface lock counter `[L09586]`, read by `L22994`, is nonzero (`L22938`).
+  It has no test of the screen. It steps a cursor when the count exceeds 1 and the period has passed.
+- Between the poll's store and the next blit on the primary: `R0322` lowers the use count and `R0325` restores
+  the pixels saved under the cursor; then `R0323` calls `R0324`, which reads the clock and may step again, saves
+  the pixels under the new place and blits frame `+0x24` (`L01495`).
+- After a setter call the time is 0, so the next draw of a multi-frame cursor steps at once and shows frame 1.
+- The town, shop, inn and school openers set `wait` (10 frames, period 100 ms) first and `default` (one frame) last
+  (`L22995`, `L22996`, `L22997`, `L22998`). Of the shop's five later calls through `L09894` four pass
+  `default` and one (`L22999`) passes `cantput`, one frame each. No multi-frame cursor is set in an open town screen
+  by these sites.
+
+**Confidence.** High for the fields, the poll and the openers. Medium for the list of writers. Medium for the open
+town: the cursor of a held item was not read, and its frame count is not known here.
+
+**Unknown.** The frame count of a held item's cursor. Run: EN original, shop, hold a weapon 3 s with the pointer
+still; read `L23000` and `L23001`.
+
+**Amends.** `MENU-176`: its Unknown on the town.
+
+### MENU-345
+
+Listings `evidence/nav/r2-rom1/q10-*.txt`.
+
+- The player's service `L13584` compares its time argument with `+0x8`; a call before that time returns at once
+  (`L23002`). The end of a due pass (`L23003`..`L23004`): when `+0x14` is 0 nothing more is done. Otherwise it
+  reads the buffer volume. When the volume is less than `-(+0x64)` it calls the stop `R1233` (`L13585`); when
+  not, it sets a lower volume computed by `L23005`.
+- `L06448(duration, depth)` starts the fade: `+0x64` = depth (`L23006`), `+0x60` = the duration, not above the
+  stream time left (`L23007`), `+0x14` = 1. Its Sound Options call passes 2000 and 8000.
+- `L23005` uses `+0x60` for the slope only.
+- The stop `R1233` and the play `R2086` both return at once unless `+0x9c` (the buffer) and `+0x10` are nonzero.
+  With `+0x18` set the stop starts track `+0x1c` again instead of going silent.
+
+**Confidence.** High: the bodies are read whole. Medium that the question meant the fade: the two gate fields `+0x9c`
+and `+0x10` are the other pair in the same routine.
+
+**Unknown.** The real length of a fade. Run: EN original, Sound Options, press Stop; time until the buffer stops.
+
+**Extends.** `MAGIC-286`, `MENU-152`.
+
+### MENU-346
+
+Listings `evidence/nav/r4-rom1/q12-*.txt`.
+
+- The panel's release `L23008` turns hit result 1 into `R1164`, which calls `R1162` on the current document.
+- `R1162`: with `+0x38` at 0 it returns 0. Otherwise it stores `+0x38 - 21`, replaces a negative result by 0, and
+  returns 1.
+- On a 0 the panel lowers its document index `+0xb8` by one, not below 0. It does not write the offset of the document
+  it goes to, so that document opens at the page last shown since the panel was built: `R1292` stores 0 for each
+  document (`L23009`).
+- Forward for comparison: `R1161` adds 21 only when the sum is below the line count `+0x18`.
+- Keys. The panel's key-down slot `L23010` returns 1 and does nothing. The panel also owns a push button with an
+  empty rectangle and an empty text, id 4, message `0x445` (built by `R0700` in `R1157`). Its key slot
+  `R0713` takes Enter only and posts `0x445`, which `R0716` turns into a close. The button is a child, so it is
+  asked first (`MENU-086`).
+- No arm reads Escape, Page Up, Page Down or an arrow key.
+
+**Confidence.** High for the bodies. Medium that Enter works in play: it also needs the button's visible and enabled
+flags, whose value was not observed.
+
+**Unknown.** Run: EN original, mission with two documents, open the panel; press Escape, Page Up, Up, then Enter, and
+note which one closes it.
+
+**Amends.** `MENU-DOC-009`: the backward step and the keys.
+
+## Main menu cutscene item, spark, command labels, room texts, options close, save name, tip place (EXP-0742)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-364 | The cutscene list opens on a left-button release over main menu region 2 (mask byte `0xa0`) when 2 is the first region the held button touched; it posts `0x43b`, and the list's OK posts it again. Five direct calls reach the movie routine. | High / Medium | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
+| MENU-365 | The pre-create page's paint `R1474` picks the spark's place, a random point in one of five rectangles, and holds its clock: a frame step at the first paint after more than 63 ms, then a pause of 500 to 1004 ms. | High / Medium | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
+| MENU-366 | The detailed page's three command labels use ramp `[L09922]`, top (255,255,116), while hovered and `[L09928]`, top (185,159,73), otherwise; a press moves the label 1 px and does not change the ramp. | High | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
+| MENU-367 | No room title was found in the tavern, shop or school: the text draws in their painters are captions, numbers, cell texts and the unit card, and the 15 room pictures seen show no lettering (Medium). | High / Medium | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
+| MENU-368 | Esc in Game Options returns to the mission map, not to the Esc menu: that menu closed before the options message was posted, and the close tail posts no `0x416`. What the screen shows is Medium. | High / Medium | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
+| MENU-369 | The save dialog's name field is the generic edit, vtable `L06349`; its Backspace arm `L06489` removes the byte before the caret and leaves the selection fields as they are. | High | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
+| MENU-370 | Tips keep their 640x480 size and shift by the page origin, (80,60) at 800x600 and (192,144) at 1024x768; the mission tip stays at (10,20). Rows past the list height are not drawn; of 40 shipped tips one is cut (Medium). | High / Medium | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
+
+### MENU-364
+
+Listings `evidence/nav/r1-rom1/q1-*.txt` and `evidence/nav/r4-rom1/q1-startup.txt`.
+
+- Hit test. `R1148` reads one byte of the bitmap `[+0xbc]`, 640 bytes a row, at the pointer. Bytes `0x80`, `0x90` ..
+  `0xf0` give regions 0..7 in `+0xd8` (byte table `L23011`, targets `L23012`); any other byte gives -1. Its three
+  callers are the move, press and release slots of the main menu: `R2330`, `R2119`, `R0820`.
+- Release. `R0820` switches through table `L14391`. The eight messages are `0x425`, `0x426`, `0x43b`, `0x428`,
+  `0x418`, `0x422`, `0x429`, `0x10`. Region 2 reaches `L14388` and posts `0x43b`, unless bit 4 of `+0xe4` is set.
+- The switch reads `+0xdc`, set by the last move or press, not the region of the release itself. While the button is held
+  (first argument 1) `R1148` keeps in `+0xe0` the first region it meets (`L23013`..`L23014`). Over that region
+  `+0xdc` holds it; over any other region or none it is -1 (`L23015`..`L22968`).
+- So a press on another button and a release over region 2 post nothing. A press outside every region that is then dragged
+  into region 2 does post; if it crosses another region first, it does not.
+- The mask picture was not read here. `MENU-MASK-004` maps `0xa0` to button 3, and `MENU-ROUTE-163` saw the Cutscenes
+  button open the list.
+- Posters. The dword `0x43b` stands at three places of the code: this arm (`L23016`), the list's OK arm (`L23017`)
+  and the inside of a jump at `L23018`.
+- Movie routine. `R1658` has five direct calls and no pointer: `L14394` (start-up), `L14395`, `L14396`,
+  `L14397`, `L14392` (list OK). `VIDEO-095` gives the last four arguments.
+- Start-up argument. `L14394` pushes EBX, cleared at `L23019` and not loaded again, so it asks for row 0. The call runs only when `[L03937]`
+  is not 0, the command line holds none of `-startserver`, `-internetserver` and `-aslfile`, and the logo routine
+  `R2035` returns nonzero.
+
+**Confidence.** High for the table, the messages, the three sites and the five calls. Medium that no other poster
+exists: a computed message number is outside the search.
+
+**Extends.** `MENU-MASK-004`, `MENU-STATE-007`, `MENU-168`. **Amends.** `VIDEO-094`, `VIDEO-095`.
+
+### MENU-365
+
+Listings `evidence/nav/r1-rom1/q2-*.txt`. `R1474` was read whole, to `L23020`.
+
+- Clock. `[L23021]` holds a `timeGetTime` value, `[L23022]` the pause, `[L23023]` the first-use flags.
+- While the frame `+0x74` is not 0 the paint draws sprite `+0x70` at the page origin plus (`+0x78`,`+0x7c`). After more
+  than 63 ms (`L23024`) the frame becomes (frame + 1) mod count. At frame 0 nothing is drawn. Both times are tested in
+  the paint only, so they are lower bounds.
+- The start of a run does not store the clock, so frame 1 is drawn by one paint only: the next paint finds the old time
+  stamp and steps at once.
+- When the pause has passed, `L23025`..`L23026` picks a rectangle of the list `+0x84` as `rand / (0x7fff / count)`
+  and a point `left + rand / (0x7fff / width)`, `top + rand / (0x7fff / height)`. The frame becomes 1 and the next pause
+  is 500 + rand/65 ms.
+- The list holds five rectangles: three levels and two more, the amulet and OK by `TOWN-521` (`L23027`..`L23028`).
+- `0x7fff / 5` is 6553, so a rand value of 32765 or more gives index 5, one past the list: 3 of 32768 values.
+
+**Confidence.** High for the arithmetic and the order. Medium for the effect of index 5: the memory after the list was
+not read.
+
+**Extends.** `TOWN-521`.
+
+### MENU-366
+
+Listings `evidence/nav/r2-rom1/q6-*.txt`. The painter `R1993` was read whole.
+
+- For button i the painter takes `[L09922]` when the hover field `+0xc4` equals i and `[L09928]` when not.
+- The pressed look needs `+0xc0` and `+0xc4` both equal to i. It changes the button picture and puts the label 1 px
+  lower. The ramp is still the hover ramp.
+- `R0572` builds both ramps: 256 entries, entry i being the top colour times i / 255.
+- The rectangles are (484,44)-(624,90), (484,91)-(624,137) and (484,138)-(624,184) (`L23029`).
+
+**Confidence.** High: the painter and the rectangle writer are whole routines, and `MENU-139` and `TOWN-535` agree.
+
+**Extends.** `MENU-139`, `TOWN-535`.
+
+### MENU-367
+
+Listings `evidence/nav/r2-rom1/q7-*.txt`. "Room" means the tavern, the shop and the school. The network waiting room is
+outside this card.
+
+- Searched: every direct call of the text draws `R0571` and `R0765`, and every load of the fonts `[L06186]`
+  (font4), `[L02677]` (font2), `[L03615]` (font1) and `[L10053]` (font3), inside the code of the three rooms. Font1
+  and font3 have no load there (`evidence/nav/r4-rom1/q7-*.txt`).
+- Tavern. The left panel draws the unit card, or two fixed lines (`main.txt` 47 and 48, EN "No units" / "selected") at
+  x + 0x58, y + 0x36 and y + 0x42 when nothing is selected (`L20662`). The button panel draws three captions and two
+  numbers. The centre draws a price, a pool text and one word per cell.
+- School. The button panel draws two captions and two numbers (`R1905`).
+- Shop. The button panel draws the captions and numbers of its four buttons (`R1027`); the grids draw quantity and price.
+- Pictures. Fifteen were viewed once from the Russian archive; the English files are byte-equal. None holds lettering.
+  In `graphics.res::interface/`: `shopbutton1`, `shopframe`, `shopinv`, `shopitem`, `shopmenu`, `shoptable`;
+  `inn/buttonsarea`, `inn/centerarea`, `inn/leftpicture`, `inn/leftstats`; `shopanim/myitem`, `shopanim/shopitem`,
+  `shopanim/shopmain`; `training/buttonsarea`, `training/trnhall`.
+- Roster. The cells stand as `TOWN-467` says: 18 rectangles of 48x64 at x = 176 + 48 * (i mod 6),
+  y = 480 - 64 * (i / 6 + 1) on the 640x480 page. `R1903` was read again whole.
+
+**Confidence.** High for the listed draws and the roster. Medium that no title exists: a draw through a computed font
+pointer is outside the search, and the pictures were judged by eye.
+
+**Extends.** `TOWN-467`, `TOWN-391`, `SHOP-SCREEN-035`.
+
+### MENU-368
+
+Listings `evidence/nav/r3-rom1/q9-*.txt` and `evidence/nav/r4-rom1/q9-*.txt`.
+
+- A row of the Esc menu sends `0x47a`. The panel's handler `R1300` first calls `R0716(0x445)`, which hides the menu
+  and posts `0x44c`; then it posts the row's own message, `0x41b` for Game Options.
+- `0x44c` is therefore handled first. Its close tail clears bit 3 of `+0x3dc` (9 to 1) and deletes the menu. The arm of
+  `0x41b` at `L06414` needs `+0x3dc` equal to 1 and only then builds the options dialog.
+- Esc in the options goes `R0818`, `0x446`, `R0716`, `0x44c` and the same tail `L03359`..`L03639`. The tail
+  clears bit 3, restarts the pacing clock when the word is then 1 and `+0x6bc` is 2 (`L23030`..`L23031`), deletes the
+  dialog and sends `0x408` to `[+0xd4]`.
+- The tail repaints the root at once only when `+0x3dc` is not 1 or `map+0x80` is not 0. Otherwise the next map frame
+  paints over the dialog.
+- The tail posts no `0x416`, the message that builds the Esc menu. The cutscene list differs: its OK arm posts its own
+  opening message again.
+
+**Confidence.** High for the messages, their order and the tail. Medium for the picture on the screen: no original was
+run.
+
+**Unknown.** The screen itself. Run: EN original, any mission, Esc, Game Options, Esc; note whether the map or the Esc
+menu is shown.
+
+**Extends.** `MENU-282`: the close of the mission Esc menu, Medium there, is read here. **Amends.** `MENU-151`.
+
+### MENU-369
+
+Listings `evidence/nav/r3-rom1/q11-*.txt`.
+
+- The builder `R1221` calls the edit constructor `L06347` at `L13388` with id 1. The constructor has seven call
+  sites; the class vtable is `L06349`.
+- Key-down slot `+0x6c` is `R1260`. Key 8 goes to `L06489`..`L08052`.
+- With the caret `+0x70` at 0 the arm changes nothing and the slot returns 0. Otherwise the caret drops by one, the byte
+  there leaves the text, the blink phase restarts (`R1265`), the field repaints and the slot returns 1. The parent gets
+  `0x46d` in both cases.
+- The selection ends `+0x68` and `+0x6c` are neither read nor written in this arm, so Backspace deletes one byte even
+  when text is selected.
+- The name field of the character generator (vtable `L07729`) and the chat line (`L06361`) are other classes.
+
+**Confidence.** High: constructor call, slot and arm were read.
+
+**Extends.** `MENU-088`, `MENU-126`, `MENU-091`.
+
+### MENU-370
+
+Listings `evidence/nav/r3-rom1/q12-*.txt`; row counts from `tools/tiprows` on both roots.
+
+`L23032`..`L23033` stores the page rectangle: origin ((W - 640) / 2, (H - 480) / 2). The page constructors pass it
+to the base window, and `R1224` adds the parents' corners to a child's rectangle.
+
+| Tip | 640x480 | 800x600 | 1024x768 |
+|---|---|---|---|
+| town | (328,0)-(640,200) | (408,60)-(720,260) | (520,144)-(832,344) |
+| tavern | (160,0)-(472,200) | (240,60)-(552,260) | (352,144)-(664,344) |
+| school | (0,0)-(456,200) | (80,60)-(536,260) | (192,144)-(648,344) |
+| shop | (164,162)-(476,298) | (244,222)-(556,358) | (356,306)-(668,442) |
+| detailed page | (160,280)-(472,480) | (240,340)-(552,540) | (352,424)-(664,624) |
+| pre-create page | (232,0)-(640,136) | (312,60)-(720,196) | (424,144)-(832,280) |
+| mission | (10,20)-(370,188) | same | same |
+
+- The mission tip is a child of the map view, whose corner is (0,0) at every size.
+- Text. The list constructor `R0699` wraps the whole text at the list width. The row pitch is the font height plus 2,
+  12 px for font2. The number of visible rows is the smaller of the list height divided by the pitch and the row count
+  (`+0x8c`).
+- The painter `R0763` draws from the first row for that many rows. Further rows are not drawn, not shrunk and not
+  marked.
+- The tip has no scroll bar: the routine that adds one, `R1184`, has two callers, `L23034` and `L23035`, and neither
+  is the tip. The popup returns 0 for a key press (`R1478`), so a key does not scroll it.
+- Shipped text. 39 of the 40 nodes (20 per root) fit. RU `town.txt` needs 13 rows and shows 11, so its last two rows are
+  not drawn; EN `town.txt` needs 11 of 11.
+
+**Confidence.** High for the origins, the list arithmetic and the callers. Medium for the absolute rectangles, which join
+`TOWN-480`, `TOWN-516` and `MENU-137` with the origin, and for the row counts, which come from a transcription of the wrapper.
+
+**Unknown.** The picture itself. Run: RU original with `-800` and `-1024`, tips on, enter the town; compare the rectangle
+and count the text rows.
+
+**Amends.** `MENU-137`.
 
 ## The paint order of a mission frame (EXP-0703)
 
@@ -3635,3 +4195,340 @@ weakest link; the negative covers the route read, not a census of paint calls.
 event text; record whether any pixel of the column changes other than by the darkening, the panel and the cursor.
 
 **Amends.** None. **Extends.** `AI-CURSOR-220`, `MENU-208`, `MENU-STOP-015`.
+## Option hints, the character panel's halves, message 0x419 and the mission-start wait (EXP-0730)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-280 | ROM1 Sound Options hints 23 and 75 go to control ids 2, 4, 5 and 6 (random order, play, stop, music slider); patch.txt 52..54 are hint and caption of Game Options ids 0x1f..0x21 (shadows, dynamic lighting, object animations). | High / Medium | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+| MENU-281 | The 16 columns left of the ROM1 character panel are `HumanBackL.bmp` or `TextBackL.bmp` (16x242), chosen by the flag that picks the panel's 160x242 background; the 160x240 figure is copied at (0,2), so it never covers rows 0 and 1. | High | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+| MENU-282 | One ROM1 push sends message 0x419, `L14109`, after clearing mask bit 8. The mask there (Medium) is 1 from the in-game Esc menu and the failure panel, 0 from the town Esc menu and the main menu, 1 or 0 from the load key. | High / Medium | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+| MENU-283 | In ROM1 only the `-aslfile` line read was found to fill `frame+0x3b4`. With the map file absent a local start logs the error, and the wait loop ends only after 60,000 ms or on WM_QUIT (Medium: no other message arrives). | High / Medium | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+
+### MENU-280
+
+Windows `evidence/nav/r1-rom1/q2-*.txt`, `evidence/nav/r4-rom1/q2-options-builder-3.txt`.
+
+- Sound Options builder `L06329`. The object stored in each stack slot is the one the setter pair is later called on:
+  `[ebp-0x1c]` from `L06338` (`L06339`), `[ebp-0x24]` from `R0700` (`L06341`, and again `L06342`), and
+  `[ebp-0x44]` from `R1185` (`L06343`). Their ids are 2, 4, 5 and 6.
+- Text 23 is set when `[config+0x20]` is 0. Text 75 is set when the candidate list is empty (`L23036` calls
+  `R0729`). The test for 75 comes second, so 75 stands when both hold. Each set follows a call that disables the
+  control.
+- The setter is slot `+0x18`, `L11132`, which assigns the string at `+0x3c`; the getter `L06345` returns it.
+- Game Options builder `R1217`. Strings 52, 53 and 54 of `L06351` are the last constructor argument of the controls
+  with ids 0x1f, 0x20 and 0x21, bound to the words at `L06416`, `L06417` and `L05659`. `L06338` passes that
+  argument to its base `L23037` as the hint. The same strings go to the caption setter `L06358`.
+  The ids, texts and bound words are those of `MENU-073`; this read adds that the last constructor argument reaches the base
+  as the hint.
+
+**Confidence.** High for the receivers, ids and texts of both dialogs: the stack slots are followed from constructor to
+setter. Medium for the English control names, which follow `MENU-073` and `MENU-075`.
+
+**Unknown.** The other receivers of the setter, as in `MENU-068`.
+
+**Amends.** `MENU-068` (its Medium on the four receivers is now High).
+
+### MENU-281
+
+Windows `evidence/nav/r1-rom1/q6-*.txt`; operand census `q6-refs-backs.txt`.
+
+- The map view's painter copies a 16x242 picture to (W - 16, 0xee), W being the map view's width: `[L11832]` when
+  `L20656` on the character panel returns nonzero, else `[L11982]` (`L23038..L23039`). The loader stores
+  `HumanBackL.bmp` and `TextBackL.bmp` there (`q6-loader.txt`, `TOWN-628`).
+- `L20656` returns the panel's word `+0x70`. The panel painter `R0389` uses the same word to choose its background,
+  `[L11975]` (`HumanBackR.bmp`) or `[L11976]` (`TextBackR.bmp`), and draws it at the panel's origin. The panel is
+  160x242 at (W, 0xee) (`MENU-COMBAT-017`). So the two halves form one 176x242 picture and change together.
+- The figure or structure picture is a separate 160x240 surface, `panel+0x74`. The painter copies it to the panel's
+  origin plus (0,2) with size 0xa0 by 0xf0 (`L23040..L09795`, `L23041..L09796`). It covers rows 2 to 241. The
+  figure leaves rows 0 and 1 to the background and to the 28x38 icon `[L11964]`, drawn at (0,0) when `R0317` returns
+  nonzero and mask bit 0 or 1 is set (`L11978..L23042`, `q6-panel-head.txt`). When it returns zero the
+  icon is `[L11965]`, 28x37, from row 4.
+
+**Confidence.** High for the pictures, the shared flag, the sizes and the offset.
+
+**Unknown.** Whether the first two rows of the shipped background differ visibly from the figure's first row.
+
+**Amends.** `TOWN-628` (its Unknown on the readers `R0379` and `R0389`).
+
+**Extends.** `MENU-COMBAT-017`.
+
+### MENU-282
+
+Windows `evidence/nav/r2-rom1/q11-*.txt`, `evidence/nav/r4-rom1/q11-*.txt`; value scans `evidence/nav/imm-419.txt`,
+`imm-418.txt`.
+
+- The value 0x419 stands at 99 places of the image, aligned or not. Five lie in `.text`; four of them are parts of jump
+  or call displacements and one is the push at `L14109`. The others lie in `.rdata`, `.data` and `.rsrc`.
+- The push stands in the close handler `R0709`, in the branch for the load panel `frame+0x128` with result 0x445,
+  after `and mask, ~8` is stored (`L23043`).
+- The panel is built by the arm of message 0x418 and shown by `R0361`, which sets bit 8. The mask at sending is so
+  the mask at 0x418, less bit 8:
+
+| Opener of 0x418 | Guard | Mask at 0x419 |
+|---|---|---|
+| in-game Esc menu, `L23044` | menu opens only at mask 1 (`L06190`) | 1 (Medium) |
+| town Esc menu, `L23045` | menu opens only at mask 0 | 0 (Medium) |
+| load key arm, `L23046` | phase 2, mask 1 or 0 | 1 or 0 (Medium) |
+| failure panel, `L23047` | its close clears bit 8 first (`L23048`) | 1 (Medium) |
+| main menu button, `R0820` | the menu posts 0x418, then its own close 0x44c (`L23049`), whose arm clears bit 0x80 | 0 (Medium) |
+
+- The five openers are the message immediates 0x418 that the value scan finds in `.text`: four pushes and the load at
+  `L23050`. The remaining hits are field displacements, stack offsets, jump displacements and one allocation size
+  (`L23051`).
+- `R0361` sets bit 8 for the Esc menus too (`L01476`). That their close clears it again, which leaves the mask they were
+  opened at, is part of the Medium.
+- The load arm `L06707` tears the mission down at mask 1. After it, or from mask 0, it takes the branch that sends
+  0x445 to `frame+0x100` (`MISSION-LOAD-060`).
+
+**Confidence.** High for the single push, the cleared bit and the guards. Medium for every mask at sending: that no other
+bit is up is composed from the guards read, not from a census of every mask writer.
+
+**Unknown.** The mask as observed. Run: log `frame+0x3dc` at `L14109` for a load from each of the five openers.
+
+**Amends.** `MISSION-LOAD-060` (its Unknown on the in-game Esc menu).
+
+### MENU-283
+
+Windows `evidence/nav/r2-rom1/q12-*.txt`; censuses `q12-disp-3b4.txt`, `q12-callers-*.txt`.
+
+- Writer. Nine operands carry the displacement `0x3b4` and none is a store. The constructor makes the string empty
+  (`L20460`). `R0816` looks for `-aslfile` in the command line. Only when it is found and `frame+0x3ac` is empty
+  does it open the named file and read three lines, into `+0x3ac`, `+0x3b0` and `+0x3b4` (`L20461`).
+- The strings `default.srv` and `.srv` in the same routine go to the object at `L23052`, not to this field. A normal
+  start leaves the field empty.
+- Absent map, local start. `R0099` calls `R0512` and drops its result (`L06688`). `R0128` finds the loader
+  without a file, logs `Map error : File not found` and returns nonzero. `R0512` returns before it sets the running
+  word `server+0x2c`.
+- The pass `R0147` returns at once while that word is 0. Message 0x06 is built only in `R0131`, whose one caller
+  lies in the command drain behind that pass. So the client's wait loop (`L12825..L12826`) receives nothing.
+- The loop keeps its start time and leaves when more than 60,000 ms have passed (`L23053`) or on WM_QUIT. The arm
+  `L06739` stores error 0x1005.
+- Shipped install. The archive holds a map for each of the 28 campaign numbers (`ALM-LOC-007`, `DLG-MISSION-026`), so no
+  shipped mission start meets this case.
+
+**Confidence.** High for the line read and the loop's exits. Medium that no other writer exists: the census sees the
+displacement 0x3b4, not a pointer to a neighbouring field. Medium that no other message reaches the client before the
+timeout, that a new server object starts with `+0x2c` 0, and for the shipped install, which rests on cited claims.
+
+**Unknown.** What the player sees during the wait. Run: on a scratch copy of the install remove one mission's `.alm`
+from `scenario.res`, start that mission and time the screen until it changes; read `L06740`.
+
+**Amends.** `SESSION-121` and `MISSION-121` (which start fills the field; where `default.srv` goes).
+
+**Extends.** `MISSION-069`, `MISSION-068`.
+
+## Client screens, options and dialogs (EXP-0735)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-316 | F12 switched on mid-session shows the last completed sample: the toggle writes only its flag, and the only stores found for the count, elapsed and time fields are the view constructor's and the draw's own sampler (Medium). | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| MENU-317 | The music player is built in random mode 1; that start-up never copies the stored SoundRandom to it is Medium. The mode setter's one caller outside the player is the Random Order checkbox. | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| MENU-318 | In both exit panels "Exit to Main Menu" posts 0x41e and "Exit to Windows" posts WM_CLOSE 0x10; both end the session through R1283. The settings save opens its key with read access, so its effect is Unknown. | High / Unknown | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| MENU-319 | Readers of the four render option dwords by absolute operand: Shadows 1 routine, Lighting 4, Animation 12, Smoothing 8 plus its key arm. That the list is complete is Medium. | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| MENU-320 | Partial answer: the screen builder uses frame-sized or frame-edge rectangles, 640x480 pages centred by four words, literals in the 160 px column, and a literal Drop Gold box at x 100, y H-200. Other builders are not swept. | High / Unknown | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| MENU-321 | Drop Gold reopens with text "0", the caret and selection of its last use, and focus on the next focusable child (Medium as seen); held gold released on the map is the only other caller of its command sender. | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| MENU-322 | The bits of `+0x3dc` are named by routine and child; bit 3 has several setters and bit 8 no sender found (Medium). `inn_ssi.wav` is the credits' track; `tune=N` is a track index, and an N outside the list leaves the current index. | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+
+### MENU-316
+
+Listings `evidence/nav/r1-rom1/q1-*.txt`. View fields: count `+0xc4`, elapsed ms `+0xc8`, last time `+0xcc`, rate `+0xd0`.
+
+- Writers. With the view as base the constructor `R0391` stores 0 in all of them (`L23054..L23055`) and the draw
+  `R0379` stores them at `L06473`, `L23056`, `L23057`, `L06475`, `L06285`, `L23058` and `L06287`. The
+  F12 arm (`L06277`, `L06278`) writes only `[L06275]`. The view is built once, at start-up.
+- Order. The sampler runs before the flag test `L06279`, so it runs with the box hidden. The first box after a toggle
+  therefore prints the last completed sample; `0.0` only when no sample has completed yet.
+- Residue. A sample is taken when elapsed exceeds 1000 (unsigned, `L23059`); it subtracts 1000 once and clears the
+  count. After an interval of T ms without a draw, elapsed holds the residue, and each following draw samples again with
+  a count of 1 until the residue is 1000 or less. The printed rate is then `1000 / elapsed`, near 0.
+
+**Confidence.** High for the writers with the view as base, the block order and the arithmetic. Medium for "only": the
+displacement census (`q1-fields.txt`) sees neither block copies nor computed addresses.
+
+**Unknown.** Whether a shipped path leaves such an interval. Run: EN original, a mission, F12 on, open and close the
+inventory and the Esc panel after 10 s; photograph the box in the first two seconds after each close.
+
+**Extends.** `MENU-083`, `MENU-081`.
+
+### MENU-317
+
+Listings `evidence/nav/r1-rom1/q3-*.txt`.
+
+- Start-up order in InitInstance: screen builder `R0315` (`L13470`), settings load `R1985` (`L12222`, its only
+  caller), then `R2048` (`L13607`), which calls `R0576` (`L23060`) and builds the player `R2108`
+  (`L23061` or `L23062`).
+- The player constructor stores 1 in mode `+0x20` (`L23063`). `R2048` then stores the player in campaign `+0xc8`
+  and reads the music volume `[L22960]`; it does not read `[L03126]`, the stored SoundRandom.
+- `R2048` also runs from two arms of the frame's message routine (`L23064`, `L23065`) and builds a new player in
+  mode 1, so a clicked choice does not survive that rebuild. No sender was found for either route: `0x435` has none, and
+  the other is a step of the child that `0x427` shows (`MENU-322`).
+- The displacement census (`r5-rom1/q3-mode.txt`) shows two stores to `+0x20` in the player's code range
+  `R2108..L23066`: `L23063` and `L23067` in the setter.
+- The setter `R1230` has two direct callers: the Random Order handler (`L14385`) and the row setter
+  (`L14386`), which passes the player's own `+0x20`. So a stored 0 is applied only when the checkbox is clicked; until
+  then the list is shuffled, whatever the checkbox shows.
+- The swaps draw `rand()%n` twice each (`L22860`, `L22861`). Three routines call `srand` (`q3-srand.txt`):
+  `R0576` with `timeGetTime`, which runs just before the player is built, `R1716` with `timeGetTime` and
+  `R0124` with `time(0)`. The seed of a shuffle is the last of these run on the calling thread (`SESS-083`).
+
+**Confidence.** High for the order, the stores and the two callers. Medium for "never copies": the four references to `L03126` (`q3-config.txt`) are immediates that pass the config
+object, and its aliases were not followed everywhere. Medium for the missing senders: the census sees literal ids only.
+
+**Unknown.** The audible first track with SoundRandom stored as 0. Run: EN original, set the checkbox off, quit, check
+the registry value, start and read player `+0x20` at the main menu.
+
+**Amends.** `MENU-152`, `VIDEO-093`, `VIDEO-076` (their open point on the stored value at start-up).
+
+### MENU-318
+
+Listings `evidence/nav/r2-rom1/q7-*.txt`.
+
+- Rows. Five-row panel `R1171`: text 0x2a or 0x2b posts `0x41d` (`L03813`, `L03814`), 0x2c (main menu) posts
+  `0x41e` (`L23068`), 0x2d (Windows) posts `0x10` (`L23069`), 0x28 posts `0x446`. Three-row panel `R1172`: 0x2c
+  posts `0x41e` (`L23070`), 0x2d posts `0x10` (`L23071`), 0x28 posts `0x446`.
+- Main menu. Arm `L07930` calls `R1283`, then posts `0x421`; its arm calls `R0816` when the screen word is 0,
+  and that routine calls `R1303` (`L23072`), which destroys the session object `[L00285]`.
+- Windows. `WM_CLOSE` reaches `R1322`: `R1283`, screen word 0, then the base close.
+- `R1283` runs `R0826` on the session in phase 1 or 2 with a map up, `R1301(1)` when the transport is live
+  outside phase 3, and `R1302` (leave the map) when bit 0 of the screen word is set.
+- Stored values. Game Options exports on OK only (`MENU-074`); Sound Options acts at once (`MENU-151`). The registry
+  save `R1984` has two callers, the application teardown `L12953` and the cutscene entry `L12943`. It opens
+  `HKLM\SOFTWARE\1C\Allods` by `RegOpenKeyExA` with access `0x20019`, the mask the load `R1985` uses, and tests
+  neither the open nor the writes. That mask is `KEY_READ`; it lacks the set-value right.
+
+**Confidence.** High for the messages, the two routes, the callers and the access mask.
+
+**Unknown.** Whether the registry write takes effect on a given Windows. Run: EN original, change the music volume,
+quit, read the value `HKLM\SOFTWARE\1C\Allods` before and after, once as administrator and once as a plain user.
+
+**Amends.** `MENU-ITEM-012` (its clause that both exit rows post `0x41e`); `TOWN-186`, `MENU-135`, `VIDEO-093` (they
+take the registry save as effective).
+
+### MENU-319
+
+Listings `evidence/nav/r2-rom1/q8-*.txt`: every dword operand in `L06416..L23073` and `L04367`.
+
+| Option | Dword | Reading routines (loads) |
+|---|---|---|
+| Shadows | `L06416` | `R0379` (7) |
+| Animation | `L05659` | `R1657` (2), `R0539`, `R1814`, `R1815`, `R1816`, `R1095`, `R0379` (2), `R1794`, `R1840`, `R1405`, `R1406`, `R2160`; the options handler `R1226` also loads it |
+| Lighting | `L06417` | `R1657`, `R1095`, `R0379` (2), `R2310` |
+| Smoothing | `L04367` | `R0379` (2), `R1795`, `R1794`, `R1840`, `R1843`, `R1844`, `R0552` (2), `R0553` (2); the key arm in `R0819` toggles it |
+
+- Minimap. Its widget is (0,0,160,158) in the right column. The map picture stands inside it at `72 - width/2`,
+  `82 - height/2`; the paint loads those terms at `L23074..L23075`, as `MISSION-083` states.
+- Thresholds. `R0105` compares health `+0x94` with dword `+0x44` of the record at actor `+0x158` (Wimpy, `L23076`);
+  `R0106` compares it with `+0x40` (Withdraw, `L23077`).
+
+**Confidence.** High for the loads listed. Medium that they are all: the census sees absolute operands only, not a
+pointer to the option block.
+
+**Unknown.** What each listed routine changes on screen per option; only the loads were read.
+
+**Extends.** `MISSION-083`, `MENU-074`.
+
+### MENU-320
+
+Listings `evidence/nav/r3-rom1/q10-*.txt`. Screen words: W `[L00618]`, H `[L01259]`; centring words
+`[L09808..L09811]` = ((W-640)/2, (H-480)/2, W-(W-640)/2, H-(H-480)/2), stored only in `R0341`
+(`L23032..L09815`) from W x H of 640x480, 800x600 or 1024x768.
+
+| Child of the screen builder `R0315` | Rectangle |
+|---|---|
+| root `+0xcc` | 0, 0, W, H |
+| map view `+0xd0` | 0, 0, W-160, H |
+| right column `+0xd4` | W-160, 0, W, H |
+| column widgets `+0xd8`, `+0xdc`, `+0xe0` | literal, column-relative: (0,0,160,158), (0,158,160,238), (0,238,160,480) |
+| column filler `+0xe4` | 0, 480, 160, H |
+| pack strip `+0xe8`, spellbook strip `+0xec` | 0, B-90, W-160, B with B the map view's bottom |
+| pages `+0xf0` `+0xf4` `+0xf8` `+0xfc` `+0x100` `+0x104` `+0x108` `+0x11c` `+0x120` `+0x358` `+0x35c` `+0x360` `+0x3a4` | the four centring words |
+| chat entry `+0x124` | 0, 0, W-160, 30 |
+| Drop Gold `+0x10c` | origin literal x 100, y H-200; size 296x168 |
+
+- Option dialogs are built elsewhere with literal rectangles, which the base class snaps to its tile grid and centres
+  on W and H (`R0707`, `MENU-077`).
+- Of the 254 references to `L03339..L23078`, 63 are in the builder.
+
+**Confidence.** High for the table: every argument push of `R0315` was read.
+
+**Unknown.** The question's text is cut in the set; the part present was answered. Its sweep of every shipped rectangle: the children the pages build for themselves and the
+literal rectangles of the in-play menus were not traced. Run: EN original with `-1024`, open each page and panel once
+and record its corner.
+
+**Extends.** `MENU-081`, `MENU-077`, `TOWN-086`, `TOWN-091`.
+
+### MENU-321
+
+Listings `evidence/nav/r3-rom1/q11-*.txt`. One dialog object, built at start-up (`L23079`, `L23080`).
+
+- Strings (`dialogs.txt`, 0-based): labels 48 "How much gold do" and 49 "you want to drop ?"; button hints 46 "Drop
+  money" and 47 "Cancel drop"; button captions 0 and 1. The text on opening is the constant "0".
+- Caret and selection. The open `R1262` sets only the edit's string (`R1263`). No store of the edit's `+0x68`,
+  `+0x6c` or `+0x70` lies on the open route, so all three keep the values of the last use. First open: caret 0, before
+  the "0", so typing 500 gives "5000". Later: a caret past the end inserts at the end, because the string slices clamp
+  (`R1777`, `R1257`), and Backspace only steps the caret back until it stands inside the text.
+- Focus. The close `R1228` leaves the dialog's own focus pointer `+0x38` set. The next open runs `R0787(1,0)`,
+  which starts at that child and takes the next one with flags 1 and 2, in the order edit, action, cancel. After an
+  Enter typed in the edit the reopened dialog has focus on the action button; after a click on the action button, on
+  Cancel. A mouse move over the edit or a button moves the focus there (`L23081`, `L23082`).
+- Purse routes. Command 0x23 is sent by `R0112`, with two callers: the dialog's action (`L08004`) and the map
+  view's release arm `R0239` (`L23083`) when the held item is gold. Gold is taken in hand by a drag of the pack's
+  gold cell (`L22586`, `R1271`): at most 1000, or the whole purse with Shift, subtracted from the client purse at once
+  (`L23084`). A drop back on the pack adds it again (`R0242`).
+- Cell. The dialog sends the cell of `[view+0x3f54]`, the player's own drawable (`L23085..L23086`), whatever unit is
+  selected. The map release needs exactly one selected object and sends the cell of the primary `[view+0x138]`
+  (`L23087..L23088`), except when the pointer is over a unit with mask 0x1 of `+0x18c` within 2 cells of the primary
+  on both axes: then it sends that unit's cell (`L23089..L23090`). It never sends the clicked ground cell.
+
+**Confidence.** High for the strings, the stores and the two senders. Medium for the reopened focus as the player sees
+it: it is composed from the read bodies, and a mouse move changes it.
+
+**Unknown.** The displayed state. Run: EN original, a purse above 0, double-click the gold, type 500, Enter; repeat
+without moving the mouse, and record text, caret and which control answers a digit and Enter.
+
+**Amends.** `MENU-088` (first eligible child on a reopen), `MENU-090` (its Unknown on caret and selection), `ITEM-315`
+(its Unknown on the cell a gold drag sends), `ITEM-311` (its "clicked cell" for a gold drop).
+
+### MENU-322
+
+Listings `evidence/nav/r4-rom1/q12-*.txt`, `r5-rom1/q12-*.txt`; frame messages through the table at `L12998`, `L12997`.
+
+| Bit of `+0x3dc` | Routine | Child | Entered from |
+|---|---|---|---|
+| 0 | `R1149` | map view | map start `R0099` |
+| 1 | `R1315`, `R2034` | `+0xf0` shop | `0x42a`, town button |
+| 2 | `R1318` | `+0xfc` inn | `0x42b`, town button |
+| 3, 15 | `R0361` | the modal passed in | 19 direct calls; bit 3 also by `R1243` (Drop Gold, `L06457`) and, without a child, by the arms `L14384` (`0x436`, set `L11956`, cleared `L03317`) and `L23091` (`0x443`) |
+| 4 | `R1317` | `+0xf4` world map | `0x42d`; end of a mission |
+| 5 | `R1319` | `+0x104` school | `0x42c`, town button |
+| 6 | `L08084` | `+0x11c` credits | `0x428` |
+| 7 | `R0816` | `+0xf8` main menu | `0x421` |
+| 8 | `L12044` | `+0x120` timed sequence | `0x427`; no sender found |
+| 9 | `R1321` | `+0x358` statistics page | accept of page `+0x360` |
+| 10 | `R1316` | `+0x35c` character list | `0x426`; Back from `+0x360`; Cancel of `+0x33c` |
+| 11 | `R0909` | `+0x360` hero creation | `0x425`; accept of page `+0x35c` |
+| 12 | `L06738` | `+0x108` hall of fame | `0x429` |
+| 13 | `R2036`, `R1658`, `R2035` | logos and films | start-up; before a campaign, after a mission |
+| 14 | `R1165` | `+0x3a4` documents | `0x463` |
+| none | `R1320` | `+0x100` town | `0x42e` |
+
+- The close routine `R0709` clears each bit when its child closes.
+- `inn_ssi.wav` has one use, in `L08084`. The child it shows loads `Nival.bmp`, `Buka.bmp` and `credits.txt`
+  (`R1551`). `0x428` is posted by main-menu button 4 and by the mission-end arm (`L23092`) when campaign `+0x664`
+  is nonzero and `+0x660` is a multiple of 10. The credits close to the hall of fame when `+0x664` is nonzero, else
+  to the main menu (`L09345..L23093`).
+- `tune=N`. The page routine `R0711` passes a value of 0 or more to `R2331` on the player: fixed-source mode on,
+  a 2000 / 8000 fade request, N in `+0x1c`. At the next track `R1233` hands N to `R1232`, which looks for N in
+  the bank's rebuilt order list, stores its place in `+0x58` and starts there. `R1233` sets the mode word `+0x18` again
+  (`L23094`), so the choice repeats at each later change. No test against the bank's size stands on this route: when no
+  entry equals N the loop ends without a store to `+0x58` (`L23095`).
+
+**Confidence.** High for the routines, children, callers and the credits. Medium for the page names of `+0x35c`, `+0x108`
+and `+0x360`, which other claims give, and for the missing sender of `0x427`: the census sees literal ids only.
+
+**Unknown.** An N not in the order list leaves player `+0x58` as it is, and the track at that index of the rebuilt order
+plays; which track that is depends on the shuffle. The mode word `+0x18` is set again, so the choice repeats. No shipped
+text uses the tag (`VIDEO-MUSIC-009`).
+
+**Amends.** `TOWN-373` (its Unknown bits 3, 8, 10, 12, 14, 15), `VIDEO-076` and `MISSION-174` (their
+"second inn").

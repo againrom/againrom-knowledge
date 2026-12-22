@@ -188,6 +188,17 @@ write, and the hire command writes the sum of the hired entries' prices there.
 — SAV-646, SAV-647 (its zero-direct-caller clause is partially retracted; the
 toggle sites stand), SAV-648, SAV-649, SAV-790, SAV-791, SAV-1411
 
+Every session entry sets `[L07886]` to 0 and no mission-end routine writes it. A town
+SAV made after a won mission holds 0 there until the player leaves the tavern with a
+hire, and 15 zero hire flags until the hire itself inside the tavern (Medium). Two town
+files marked original-authored hold these values. — SAV-1798
+
+The trace block belongs to the server object. It stays through a mission end and
+is lost with the server; a LOAD reads it back. — SESS-235
+
+The AI session's `+0xa4c`, the count of driver runs, is stored; the time sums it
+divides are not. — SESS-236
+
 Command 46 parameter 80 reaches the toggle helper only after Player resolution,
 `byte[cmd+4]==0`, nonzero `[L00004]` and unsigned `Player+68 > 50`.
 Subcommands 3/19 toggle the first/second dword: zero becomes 1, any nonzero

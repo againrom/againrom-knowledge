@@ -35,6 +35,8 @@ equipment, script, save and external-effect changes are outside this statement.
    if its distance exceeds `actor+0x12c`**. On a full tie — identical distance and identical turn
    cost — the **later**-scanned candidate replaces the earlier one, the opposite convention from
    the group-level scorer's own first-wins tie rule (`AI-340`).
+   Scan and compare draw no random number. Only an AI mage left without a target, on guard or
+   patrol too, can draw one or two, to pick a unit and a Defensive spell (`UNIT-476`, Medium).
 5. **Outcome.** A winner sets `order+8 = 6`, `order+0xc = target`, `order+0x14 = reach`. No
    winner: a human participant's unit tries to heal; an AI-owned unit goes to the guard state,
    which walks it back to its post whenever it is farther from the post than `actor+0xa5`.
@@ -115,7 +117,7 @@ Second-game cross-reference, not evidence for this page: in the second game's EN
 
 Second-game cross-reference, not evidence for this page: in the second game's EN program, positioning L21259 has 12 direct call sites (one census), two of them in party placement L21260, which walks the owner list a hire joins; a hire that joins that list is placed by it when the join flag is set (Medium for a campaign hire; the campaign join flag and the routine of L21261 are unread) (R2-ENGINE-3706); the EN creator L21262 is called with 2 at both campaign starts, 0 at host start and restart and app +0x5d8 at L21263, while init's store of Session +0x74 = (mode < 2) and the map build's (dword 0x84 > 1) are older claims' (Medium) and the callers of L21264 are unread (R2-ENGINE-3708); positioning L21259 tests each candidate cell first for a row of 12 or more, skipping a lower row only while Session +0x74 is set, and then for a free footprint on plane flag 0 and then flag 1 (R2-ENGINE-4041, EN, High for the compares and jumps, Medium for the planes); the EN owner lookup L21586 returns the first owner whose name string +0x18 equals the key by strcmp, else 0, and on a hosted map Session +0x74 ends 0 for dword 0x84 of 1 and 1 for 2 (R2-ENGINE-4044, EN, High for the body, Medium for the host composition). In the EN program a one-map start places the joining hero party's squad on the drop-point list or a random cell, and a player with no hero-party squad receives none (R2-ENGINE-4156, Medium; R2-ENGINE-2289, Medium).
 
-Second-game cross-reference, not evidence for this page: in the EN second game on a hosted map, when a Shop leave cannot place the hero at radius 0 and then 3, the placement logs a text sent only in app mode 3 and returns 0, and the leave ignores the return (R2-ENGINE-3733, EN, High for the failure tail and the ignored return; Medium that the hero then stays off the map, that the Shop selector is `L21265` and for what the change request does with the detached hero; amends R2-ENGINE-2636, Medium for the start cell); the same game's character-file writer is called at nine sites, seven with a 15000 ms gap on the owner's last write (item move, gold drop, Shop buy, Shop sell, join, item use with a name holding one of four short substrings, the experience award) and two with no time test (the owner hero's death and the phase-12 disconnect pass) (R2-ENGINE-3729, EN, High for the guards; Medium for the event names of arms 0x22 and 0x48, the award, the meaning of `+0xa50` and the naming of the disconnect pass as leave and tick); after a Shop buy or sell the writer stores the whole hero and stamps the owner's last-write time, which the other sites share (R2-ENGINE-3732, EN, High for the gate and the call; Medium that a write reaches the disk; R2-ENGINE-4132 reads no test of the deal's result between the buy call and the clock call in EN, so a refused deal calls the writer like a done one, High for the arm order); the same game's Inn ally chooser, in one EN and one RU `allods2.exe` and one RU `a2server.exe`, skips a Units row with ".5" in its name, an empty name, typeID outside 0x40..0x62, 0x52, 0x59, or 0x45 with face 1 (R2-ENGINE-4230, High for the typeID and face tests, Medium for the RU and server name tests), that chooser offers an ally only when the group holds no unsummoned unit above -10 health of a chooser type, and 70 Units rows can win at some R (R2-ENGINE-4231, High / Medium), and its shop selector (EN L21265, RU L21760), when `[this+0x5d8]` is not 2, sets trade page 1, 2, 3 for kinds 0x22..0x23, 0x5d..0x5f, 0x69..0x6b and stores no page for every other kind (R2-ENGINE-4236, High for the table, Unknown for the page opened on the other kinds). In the same game an Inn page on a hosted map also leaves the session tick running (R2-ENGINE-5011, EN, High / Medium).
+Second-game cross-reference, not evidence for this page: in the EN second game on a hosted map, when a Shop leave cannot place the hero at radius 0 and then 3, the placement logs a text sent only in app mode 3 and returns 0, and the leave ignores the return (R2-ENGINE-3733, EN, High for the failure tail and the ignored return; Medium that the hero then stays off the map, that the Shop selector is `L21265` and for what the change request does with the detached hero; amends R2-ENGINE-2636, Medium for the start cell); the same game's character-file writer is called at nine sites, seven with a 15000 ms gap on the owner's last write (item move, gold drop, Shop buy, Shop sell, join, item use with a name holding one of four short substrings, the experience award) and two with no time test (the owner hero's death and the phase-12 disconnect pass) (R2-ENGINE-3729, EN, High for the guards; Medium for the event names of arms 0x22 and 0x48, the award, the meaning of `+0xa50` and the naming of the disconnect pass as leave and tick); after a Shop buy or sell the writer stores the whole hero and stamps the owner's last-write time, which the other sites share (R2-ENGINE-3732, EN, High for the gate and the call; Medium that a write reaches the disk; R2-ENGINE-4132 reads no test of the deal's result between the buy call and the clock call in EN, so a refused deal calls the writer like a done one, High for the arm order); the same game's Inn ally chooser, in one EN and one RU `allods2.exe` and one RU `a2server.exe`, skips a Units row with ".5" in its name, an empty name, typeID outside 0x40..0x62, 0x52, 0x59, or 0x45 with face 1 (R2-ENGINE-4230, High for the typeID and face tests, Medium for the RU and server name tests), that chooser offers an ally only when the group holds no unsummoned unit above -10 health of a chooser type, and 70 Units rows can win at some R (R2-ENGINE-4231, High / Medium), and its shop selector (EN L21265, RU L21760), when `[this+0x5d8]` is not 2, sets trade page 1, 2, 3 for kinds 0x22..0x23, 0x5d..0x5f, 0x69..0x6b and stores no page for every other kind (R2-ENGINE-4236, High for the table, Unknown for the page opened on the other kinds). In the same game an Inn page on a hosted map also leaves the session tick running (R2-ENGINE-5011 [mode 3 name partially retracted, R2-ENGINE-5220], EN, High / Medium).
 
 Second-game cross-reference, not evidence for this page: in the second game (EN `allods2.exe`) the computer Heal candidates come from an area list that reads cell record slot `+4` only (R2-ENGINE-2690), and the filter over that list has no kind test and only removes, so a movement-type-3 unit held at slot `+8` is not listed unless held at `+4` (R2-ENGINE-3688, Medium). In the router of both roots the player mage's selected Fire Ball, Wall of Fire, Poison Cloud and Blizzard pass the router's argument 2 to the cast (the attack target, Medium); the score decides only whether to cast (R2-ENGINE-4365, High / Medium). The difficulty scaling of a creature's maximum truncates through `__ftol` in the map actor builder, the client map build and an arm of the client dispatcher, and of 4 readers found by one scan form only the map actor builder tests Session `+0x74` (R2-ENGINE-3690, High for the bodies read, Medium for the readers and stores beyond that form); map dword 0x84 is read as above 1 or not by the readers found (R2-ENGINE-2651, High / Medium), and the stores to `+0x74` read are the server constructor, init and the map build, with no store census (R2-ENGINE-3690, Medium); the RU `a2server.exe` award cap divides the level gap by 5 when Session `+0x74` is set, as the client cap does (R2-ENGINE-4262, High for the cap, Medium for the mode names). A campaign hire is created without a cell, and the join's party placement, which positions the drop-list cells above, is the route read for it at the party radius after the hero; other placers are not excluded (R2-ENGINE-3692, Medium). None of this describes the first game.
 
@@ -460,6 +462,9 @@ default, and 3..100 only for a registry value of 3..100 (SAV-1675, Medium for ot
 
 Trace output: the turn and script trace flags are read in the world tick and the script machine, and three readers format a line while the fourth passes a buffer built before its window, all sent through `R0443` (AI-1322, High / Medium; the `0x91` record and the reader census are Medium: AI-378, SAV-791). Placed heroes: no rel32 serializer call lies in the map loader and type-6 spawner zone (51 sites; calls through a register or a vtable slot and other senders of the equipment message are outside the census), so that a placed hero's first equipment message comes from another caller is Medium and its order against his first attack is Unknown (HERO-271; MAGIC-426 counts 27 of the 51 sites as -1 or a register mask against 43 here, left Unknown). The cast cue waits the AttackDelay of the drawn class record (MAGIC-693). A scroll Teleport sends its cell message in the admission's tick (MAGIC-695). — AI-1322, HERO-271, MAGIC-693, MAGIC-695
 
+Trace console: the Alt+I reply prints last and average times and the active and scripted actor counts of the AI driver; Safe
+mode and these sums end with the AI session at a mission end, while the trace flags stay with the server. — SESS-235, SESS-236
+
 Cross-machine note: on the scheduler-tick path a Fire Sacrifice area object is first driven in the step after its applying step (MAGIC-702); a client caster casting with no target keeps its prior facing in the code read (UNIT-245, Medium). — MAGIC-702, UNIT-245
 
 Cross-machine note: the kind-9 step cell of a slot-drawn Acid Stream or Teleport is two 8-bit adds to the caster cell, so cell 0 with step −1 gives 255; no compare sits between the adds and the order's store, and an Acid Stream whose step cell lies outside 8..size−9 applies no cell (MAGIC-714, High / Medium). — MAGIC-714
@@ -495,8 +500,8 @@ First-game withdrawal list, for a unit with an invisible hero at ring 3 and grou
 ## Bodies, scroll orders, flee stores, near searches and the AI-pass route
 
 - No direct call from the teardown `R0208..L22200` or the decay `R0867` unlinks a dead actor; the world step
-  `R0427` unlinks an actor with `+0x54 = 0x10` at `L01926` (AI-719), so membership of a dead actor after the same
-  pass is not established (Medium). A Load click over a live session (a live server and screen bit 0) empties the list
+  `R0427` unlinks an actor with `+0x54 = 0x10` at `L01926` (AI-719), and in the same pass appends it to
+  the dead list at `L01927` (MISSION-185). A Load click over a live session (a live server and screen bit 0) empties the list
   in `R0826` before the file is read, and the LOAD arm refills it (AI-1361, AI-1176, AI-653).
 - The direct calls of the teardown from `L04740` to its return include no cell, slot, claim, plane or on-map-list
   routine; callees and virtual targets are unread, so that the claim bits and later slots stay set after an early
@@ -513,6 +518,8 @@ First-game withdrawal list, for a unit with an invisible hero at ring 3 and grou
 - Every route found that runs the group tail is the counter route `R0147`; the nine stores of the session mode
   `+0x6bc` are listed, and the value is 2 in a new or loaded campaign, 0 for a network client,
   1 for a host that plays and 3 for a server (AI-1365, MENU-256; Medium for the session names).
+  By this value the mission menu disables Save in phases 0 and 1 and offers Load only in phase 2; its Game Options button
+  works in every phase (MISSION-183).
 
 ## Divergence set rom1-ai-3 findings (first game)
 
@@ -533,7 +540,8 @@ First-game withdrawal list, for a unit with an invisible hero at ring 3 and grou
 - The server sends a participant its primary hero first, at creation and first again at mission entry; the client's
   first drawable is not established (ANIM-259).
 - Message lines wrap strictly at the rectangle width and keep an over-wide word whole; by MENU-238 and MENU-241 they
-  paint before the map view's children (ANIM-260).
+  paint before the map view's children (ANIM-260). In town the lines are kept but neither drawn nor aged
+  (SESS-247, Medium).
 - The spawner's authored defence, absorption and protection words stand until a Human's next derive resets them (when
   that derive runs for the NPC Lord is not established) (UNIT-321). The clause of UNIT-321 that skills lie outside that
   derive is retracted: it overwrites them (UNIT-352). `+0xbe` and `+0xc0` are stored as words, from nonzero bytes only
@@ -552,6 +560,7 @@ Second-game cross-reference, not evidence for this page: a dead hero gets a new 
   mages are Medium. Two other branches choose a target themselves and may release the claimed cell (AI-1471).
 - Map load lists players in type-5 record order with the record ordinal as id, except that record 1 can reuse a sole
   existing player. The script group map is read only at four sites of the script binder (Medium) (AI-1472).
+  In single player that reused player keeps its Diary across the town and into the next mission (Medium) (UNIT-417).
 - The group Move arm does not test for an unwritten member cell: it is 0, cell (0,0), and the walk is reissued to it.
   Whether play reaches this is Unknown (AI-1473).
 - Cell traps fire from the footprint occupy for ground domains, on crossings, placement, relocation and teleporter
@@ -607,3 +616,59 @@ Second-game cross-reference, not evidence for this page: a dead hero gets a new 
 - The turn and script trace dwords of the server block `+0x118` start at 0. The debug console flips them, and a LOAD
   copies all 400 saved bytes over them, so a save can carry tracing on. No read of dwords 2 to 99 was found (Medium)
   (TRIG-216).
+- In the reacquire pick `R0004` the relation, invisibility and dead-body tests follow the whole nearest pass. A nearer
+  invisible, non-hostile or dead body has then already kept out every farther candidate met after it (UNIT-439, AI-360).
+
+Second-game cross-reference, not evidence for this page: application mode 3 is a server-only process and mode 0 a joined client; the last-write time that the character writer's gate reads is 0 before the first write (R2-ENGINE-5220, EN, High / Medium; amends R2-ENGINE-3729 and corrects the partially retracted R2-ENGINE-5011). Its New Character file stores the chosen face at A +0x2d (R2-ENGINE-5226, High / Medium / Unknown).
+
+## Divergence set rom1-saves-2 findings (first game)
+
+- An unfinished book cast keeps its Spell in `actor+0x64` through recovery, a new player order and a death. A scroll release and
+  a death in a scroll's wind-up store 0. The cut routine `R1380` also stores 0 and completion 1 and leaves the order's
+  progress byte; only two restore sequences call it. A scroll's Spell is lost by a SAVE (Medium) (SAV-1771).
+- The countdown byte `actor+0x6c` falls by 1 per actor tick, at one place in the wind-up and another in the recovery;
+  completion becomes 1 when the recovery ends. LOAD tests neither byte (SAV-1773).
+- LOAD restores action, phase, target, cell, Spell, countdown and order of a book cast. Saved in its wind-up it counts on to
+  its release; saved earlier it starts from its order fields (both Medium) (SAV-1807).
+- A Human record stores the four primary statistics after modifiers; the item and effect dispatcher keeps the lasting
+  part of each change in the bytes `+0xd4..+0xd7` (SAV-1774).
+- The Sack message sends the frame byte as the truncated decimal logarithm of the value: 0 for 0 to 9, then one more per
+  power of ten, at most 5 at the client. Value 0 relies on a masked processor exception (Medium) (SESSION-211).
+- Roam redraws its direction with no count limit. A playable rectangle that holds none of the eight cells 20 away from
+  the post makes the draw loop endless. No serializer read here writes the generator state; LOAD seeds it again when
+  it builds a new manager (Medium) (SESSION-212, AI-ROAM-025).
+- Light and Darkness areas attach a timed Effect (Medium) to each actor they reach; it lowers a plain Unit's sight for Light and
+  a Humanoid's for Darkness. No saved or played witness is known (UNIT-404).
+Second-game cross-reference, not evidence for this page: a party Group's number +0x1c is not set by the Group constructor (R2-ENGINE-5406,
+High / Medium), the campaign save blocks are written in mode 2 only (R2-ENGINE-5401, High / Medium), and the RU inn gate runs the town
+person producer in mode 2 only (R2-ENGINE-5403, High).
+
+Second-game cross-reference, not evidence for this page: the second game does not save the cost plane, so a cell under a loaded
+cloud holds the plain cost, without the factor 4, until its first refresh (Medium; R2-ENGINE-5341, High / Medium). The refresh works on
+the cell that the entry's own key names, not on the key it is found by (R2-ENGINE-5343, High / Medium).
+
+## Divergence set rom1-saves-3 findings (first game)
+
+- None of the pursuit callees `AI-350` left unread writes the order's stage, victim or progress (Medium, direct calls to
+  depth 6); the approach stores progress 3 when the actor is off a cell centre. The pursuit pass is not reached while
+  progress is nonzero (UNIT-427, AI-350).
+- An effect's owner pointer survives its caster's death and names an object still allocated on the dead list; that no
+  routine clears it is Medium (SAV-1787, MAGIC-454).
+- A saved order's dword `+0x60` arms nothing by itself; it makes a cast order of kind 8 or 9 repeat (Medium) (SAV-1786).
+- No live reader of mover `+0x72` was found (Medium); the transit start reads speed and cost itself (UNIT-429, MOVE-240).
+- The regeneration stamp is set by turns, steps, swing starts and cast starts and is not reset by a cancel (UNIT-430, AI-561).
+- In a process that owns the simulation the first executor call after a LOAD comes from the first sub-tick's actor walk
+  (SESSION-223).
+- The occupy call runs at placement, teleport, script relocation and once per cell entry, not once per step
+  (UNIT-428).
+- A cell-record key that LOAD cannot map stays as the saved nonzero number (SAV-1788).
+
+A city-hired ROM1 Human's first SAVE has constructor zeros in the mover's motion words, no Diary, and, at Medium, allocator residue in Token `+0x08`, Position `+0x06`, actor `+0x6c`, `+0xbc`, `+0x12a` (SAV-1785, High / Medium).
+
+
+## Client session word and map view hits (first game)
+
+- Bit 9 of `+0x3dc` belongs to the statistics page: its opening sets the bit and its close clears it (MENU-341).
+- The map view hits registered unit and structure rectangles, last registered first, and reads no picture pixel. A
+  selection box takes an object when it covers more than half of its rectangle (ANIM-387).
+- The word wrapper of the message lines breaks a line only at a space; there is no discretionary hyphen (TEXT-231).

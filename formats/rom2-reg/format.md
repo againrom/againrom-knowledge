@@ -264,8 +264,9 @@ archives and RU `world_srv.res` are unlisted. Two array helpers are unread
 The selected dialogue builder uses the type's InfoPicture string and the
 client unit's variant to form its bitmap path. The source-box operands in
 the selected route come from constants and a program table indexed by type;
-full registry lookup, variant conversion and final rendering remain open.
-— R2-ENGINE-818, R2-ENGINE-819
+full registry lookup and variant conversion remain open. The child painter
+draws the finished surface whole, with no clip of its own (High / Medium).
+— R2-ENGINE-818, R2-ENGINE-819, R2-ENGINE-5319
 
 ## Book and item casts, potions, school experience and kill value
 
@@ -323,6 +324,9 @@ clear deletes it when its first line equals a string whose content is unread; th
 (R2-SESSION-776, amending R2-ENGINE-2630 and R2-SESSION-671). A+0x2f bit 0 (EN) has two readers in a bit-0 load census,
 the join submit (set: statistics packet 0x48, which carries no file items; clear: upload) and the Esc write; the EN
 server loader does not read it (R2-SESSION-777, amending R2-SESSION-514; Medium). The character list's owner key app
-+0x3d8 (EN) is, by the store in the client handler (Medium), the dword of message 0xe, or 0 by two other stores; the
++0x3d8 (EN) is, by the store in the client handler (R2-ENGINE-5231), the dword of message 0xe, or 0 by two other stores; the
 message's dword comes from a zero-fill global with no direct store (R2-SESSION-778, amending R2-ENGINE-1840 and
 R2-ENGINE-2794; Medium for the value 0).
+
+Second-game saves set 3 (EN, RU): the held marks are no REG keys, and they return after a mission LOAD all the same. LOAD clears unit `+0x18`, so the entry sends
+0x88 for each held Effect and the client starts its mark anew (R2-ENGINE-5347, amending R2-SESSION-274).

@@ -42,9 +42,10 @@ being unread). Children are page-relative. Measured in EN; RU is Medium except w
 | Page | Built | Placed size | Children (page-relative) |
 |---|---|---|---|
 | victory | (128,200,512,380) | 296x168, at (172,156) on 640x480 (Medium) | text (40,32,232,80); buttons (40,84,248,108), (40,108,248,132) |
-| first failure | (32,100,608,380) | 488 wide, height from the text, then 64 more below | text area (40,56,448,144) before `L2.01495`; title above it (Unknown offset); buttons (61,H-96,427,H-72), (61,H-72,427,H-48) |
+| first failure | (32,100,608,380) | 488 wide, height from the text, then 64 more below | title (40,48,448,64); text area (40,68,448,h-76), h = 232, the height of the first placement; buttons (61,H-96,427,H-72), (61,H-72,427,H-48) |
 
-— R2-ENGINE-1300, R2-ENGINE-1301
+The failure text wraps at 408 pixels, or at 382 beside a scroll bar when its
+lines are higher than the area. — R2-ENGINE-1300, R2-ENGINE-1301, R2-ENGINE-5379
 
 Showing a report remaps the whole screen once through row 3 of table
 `L2.07326` (Medium that this darkens it: the table's writer is unread; the
@@ -113,8 +114,10 @@ end minus start and the stored endpoints, then advances the plan index.
 Panaraming sets steps at start equality, clears them and advances at end
 equality; after SmackNextFrame its step adds to destination coordinates.
 The first measured companion has no Panaraming records. Complete lookup,
-sort/malformed-input acceptance and the actual visual interpretation of
-these plans remain Unknown. — R2-ENGINE-097
+sort and malformed-input acceptance remain Unknown. — R2-ENGINE-097
+
+The fade step is (end - start) / frames; each frame adds it and scales the movie's 768 palette bytes. A
+segment whose start frame is missed never starts, because the test is equality (R2-ENGINE-5256, High).
 
 ## Backing stream and return boundaries
 
@@ -141,8 +144,12 @@ An unfocused buffer returns one without advancing; a receiver failure
 returns zero. After processing, equality of descriptor DWORD +0x374 with
 DWORD +0xc minus one returns zero. Otherwise SmackNextFrame and pan step
 run. Descriptor-to-header binding, physical EOF, codec errors, hardware
-receiver behavior, audio synchronization and media fidelity remain Unknown.
-— R2-ENGINE-095
+receiver behavior and media fidelity remain Unknown. — R2-ENGINE-095
+
+The receiver is a DirectDraw surface: +0x64 locks it and +0x80 unlocks it. With a sound track the next
+frame waits until the played sound, plus 8 ms, reaches the frame's time. Without one it waits for a
+millisecond deadline and does not catch up when late by more than a frame. The movies run at 66.66 ms a
+frame, two RU ones at 40 ms (R2-ENGINE-5256, High / Medium).
 
 ## Teleport movie presentation
 
@@ -193,4 +200,6 @@ the presses of Accept, Delete and Cancel request Click_Ok, Delete and Undo, Rena
 painter compares no row (R2-ENGINE-3932). The EN builders `L2.16933`, `L2.16934` and `L2.16935` create base buttons
 with the listed commands; child 0xa of view `L2.08707` is disabled while its +0x68 is 0, and which screens and buttons
 the owner's names denote is Unknown (R2-ENGINE-3934). These claims amend R2-ENGINE-246, R2-ENGINE-1304,
-R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845, R2-ENGINE-1852 and R2-ENGINE-2759.
+R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220], R2-ENGINE-1852 and R2-ENGINE-2759.
+
+The application mode word +0x5d8 is 0 for a joined client, 1 for a host with its own player, 2 for the campaign and 3 for a server-only process (R2-ENGINE-5220, High / Medium; the mode names in R2-ENGINE-1845, R2-ENGINE-5011 and R2-ENGINE-5016 are partially retracted).

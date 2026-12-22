@@ -693,7 +693,7 @@ list owners' behaviour, which this experiment did not read.
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | VIDEO-067 | Ten builder tails and the selection tail call the speaker chooser, then one voice reader: move, attack, swarm, patrol, town `vt+0x6c`; guard, stand ground, defend `+0x70`; retreat `+0x74`; pickup `+0x7c`; selection `+0x78`; cast none. | High / Medium / Unknown | ● active | [EXP-0445](../experiments/EXP-0445-command-voices/) |
-| VIDEO-068 | The speaker is one random member of the highest non-empty tier: hero-shaped (`+0x18c` bit 0x1), else armed human, else unarmed human; a member needs `+0x7c` set and health `+0xfc` above 0; no owner, distance or visibility field is read. | High / Medium / Unknown | ● active | [EXP-0445](../experiments/EXP-0445-command-voices/) |
+| VIDEO-068 | The speaker is one random member of the highest non-empty tier: hero-shaped (`+0x18c` bit 0x1), else armed human, else unarmed human; a member needs `+0x7c` set and health `+0xfc` above 0; no owner, distance or visibility field is read. | High / Medium / Unknown | ● active (amended) | [EXP-0445](../experiments/EXP-0445-command-voices/) |
 | VIDEO-069 | The selection reply is `vt+0x78` (`select1` or `select2`, 2000 ms), played by the chooser speaker when Shift is up and the summary bits allow it; it shares the stamp `+0x190` with every other voice. | High / Medium / Unknown | ● active | [EXP-0445](../experiments/EXP-0445-command-voices/) |
 | VIDEO-070 | Guard, Stand Ground and the defend order play the speaker bank's `defend` slot (`+0x1c`), Retreat plays `retreat` (`+0x18`) and a pickup order plays `idle` (`+0x20`), each behind the shared 3000 ms stamp. | High / Medium | ● active | [EXP-0445](../experiments/EXP-0445-command-voices/) |
 
@@ -740,6 +740,8 @@ cast       (R0090, R0091)  0x1f 0x26 0x25 0x1e   none
 
 **Confidence.** **High** for the gates, per-member tests, tier order and index formula: the routine is read whole and executed on both roots over 20 discriminating cases, including both list orders. **Medium** for the meaning of the bits and the flag: `+0x18c` bit 0x1 is the hero-shaped drawable (`HERO-APPEAR-041`), bit 0x10 follows a wire class below 0x1a (`ANIM-096`), and `+0x7c` as "selected" is inferred (`AI-SELECT-065`). **Unknown** the content of the list slot one past the last element, which a draw of 32767 (1 in 32768) selects; the executed stub returns 0 there. **Unknown** whether any order can be issued from a foreign selection, and whether a structure can be a member that reaches the chooser.
 
+**Amended.** By `UNIT-440`: `+0x7c` is the selected flag, High: the selection routine `R0212` clears, sets and toggles it, and the selection count, the primary and the orders follow it.
+
 ### VIDEO-069
 
 - **Caller.** The only call of `vt+0x78` on a unit is `L12878`, after the chooser call `L12846`, at the end of `R0212`. Its three callers (`L12879`, `L12880`, `L12881`) are in the map-click handler `R0211`: the click with an empty selection, the select cursor arm and the drag-rectangle branch (`AI-CLICK-050`). The key and digit group selections are not callers.
@@ -768,8 +770,8 @@ cast       (R0090, R0091)  0x1f 0x26 0x25 0x1e   none
 | VIDEO-074 | Both roots hold 33 movies each; every header has flags 0 and one 16-bit 22050 Hz audio track with the compression flag set, mono in 15 or 16 movies and stereo in the rest. Intervals: -4000, -6666, -6673, -8333. | High | ● active | [EXP-0447](../experiments/EXP-0447-cutscene-presentation/) |
 | VIDEO-081 | With a track open and on, the frame wait compares a DirectSound byte position, wall-clock interpolated, with a byte target; no time or count bounds it. Without an opened track the timer paces (read, not executed; no sound output opened). | High / Medium / Unknown | ● active | [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
 | VIDEO-082 | At the final frame the player blits, then closes the movie before it returns: SmackClose stops and releases each sound buffer, so queued sound is cut rather than drained (read, not executed; no sound output opened), before the next screen. | High / Medium / Unknown | ● active | [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
-| VIDEO-083 | Read, not executed: a missing sidecar raises an exception from the registry open, a negative count reads no record, and equal start and end frames leave a fade active and a pan running to the end. No shipped sidecar does any. | High / Medium / Unknown | ● active | [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
-| VIDEO-084 | The fade step scales the current frame's palette, set at open or by SmackNextFrame; the indexed blitter does not clip its source on synthetic memory, 16-bit modes matched in range, and the open compares nothing against the interval. | High / Unknown | ● active | [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
+| VIDEO-083 | Read, not executed: a missing sidecar raises an exception from the registry open, a negative count reads no record, and equal start and end frames leave a fade active and a pan running to the end. No shipped sidecar does any. | High / Medium / Unknown | ● active (amended) | [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
+| VIDEO-084 | The fade step scales the current frame's palette, set at open or by SmackNextFrame; the indexed blitter does not clip its source on synthetic memory, 16-bit modes matched in range, and the open compares nothing against the interval. | High / Unknown | ● active (amended) | [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
 
 ### VIDEO-071
 
@@ -865,6 +867,8 @@ Frame step `R2090`, called by the player `R0719` with argument 1, runs in this o
 
 **Confidence.** **High** for the shipped population (census of every sidecar by `tools/sidecarcensus`, framing as in `REG-REC-032`) and for the pan arithmetic. **Medium** for the missing-sidecar, negative-count and equal-frame outcomes: read in full, not executed, and no shipped movie reaches them. **Unknown** the byte values of a fade by an infinite or not-a-number factor, the allocator's behaviour for the oversized request, and what lies above the direct callers.
 
+**Amended.** By `ANIM-411`: the bytes of a fade with equal frames are all 0, so the picture is black, if the FPU masks its exceptions (Medium).
+
 ### VIDEO-084
 
 - **Palette at the fade step.** The fade step scales the 768 palette bytes at `handle+0x6c` (`VIDEO-071`). Executed on the installed decoder in a 386 child (`tools/smackstate`), no audio flag, no window: for every `.smk` node of `VIDEO4.RES` and `VIDEO8.RES` of both roots (33 per root), `SmackOpen` leaves a non-zero palette and sets `NewPalette` `+0x68` (66 of 66). `SmackDoFrame` changes the palette bytes 0 times in 17844 stepped frames. After `SmackNextFrame` the palette changes 432 times in all, in 27 of the 66 movies, and per movie the number of changes equals the number of advances that leave `+0x68` set. `evidence/state-*/palette-changes.tsv` lists each of the 432 changes with the step of the `SmackNextFrame` call, the frame counter after it (always step + 1) and the flag `+0x68` (always set): the palette for frame N is in place after step N-1's `SmackNextFrame` and before step N's fade step and `SmackDoFrame`. Inference: `SmackNextFrame` loads the next frame's palette chunk, so the palette at step 4 is the current frame's, the open palette for frame 0. The probe shows when the bytes change, not which frame's chunk they come from. The earlier reading that it is the previous decode's is withdrawn.
@@ -874,6 +878,8 @@ Frame step `R2090`, called by the player `R0719` with argument 1, runs in this o
 - **Interval.** `SmackOpen` (`D00070` to `D00071`) checks the `SMK2` magic and the allocations, compares buffer sizes with `0x3000` and `0x2000` (`D00072`, `D00073`) and tests flags, and stores the interval by the rule of `VIDEO-073`. The open compares nothing against the interval. The ROM routines read here (`R2096` and the player step) read the handle fields width, height, frame count, frame counter, palette and `NewPalette`, never the interval. Executed in `EXP-0447` on header-patched copies: open succeeded for the shipped value and for eight patched values, 0, 1, -1, 100, -100000, 42949673, 2147483647 and -2147483648 (nine variants in all). No code path in the decoder's open or the player validates or bounds the interval.
 
 **Confidence.** **High** for the palette timing on the 66 shipped movies in the ROM's call order (executed; the inference about the palette chunk is Medium), for the lack of source clipping in the two indexed modes and the in-range 16-bit outputs on synthetic memory (executed), and for the absence of any interval check in the open and the player (whole routines read, nine interval variants executed). **Unknown** whether `rom.exe` ever selects a 16-bit surface, and the blit's behaviour when the source address leaves mapped memory (the probe stayed inside its allocation).
+
+**Amended.** By `ANIM-411`: `_SmackBlit@44` checks no address and holds no handler, so a source past mapped memory raises an access violation (Medium: read, not run).
 
 ## Settings, music lists and cutscene list
 
@@ -913,7 +919,7 @@ The stored `SoundRandom` value is `config+0` (default 0). Only four instructions
 
 **Unknown.** Case handling and the exact identity of the title lookup (`Mid(6)` then lowercase, then a dictionary at `L12950`). The consumer of player `+0x68` (MENU-075).
 
-**Amended.** VIDEO-093 narrows the direct-reference absence to the decoded sites and leaves computed startup transfer Unknown. MENU-152 distinguishes config preference, checkbox import and conditional player update.
+**Amended.** VIDEO-093 narrows the direct-reference absence to the decoded sites and leaves computed startup transfer Unknown. MENU-152 distinguishes config preference, checkbox import and conditional player update. By `MENU-322`: "the second inn `L08084`" is the credits screen. By `MENU-317`: the start-up path was read and does not copy the stored value to the player (Medium).
 
 ### VIDEO-077
 
@@ -1235,9 +1241,9 @@ intervening world/view updates, device HRESULTs and actual audibility.
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| VIDEO-093 | SoundRandom is loaded into config and imported by Sound Options; its zero fresh default does not itself prove player initialization, and clicks persist on a later settings save rather than at click or OK. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
-| VIDEO-094 | The read cutscene-list arm is message 0x43b, initially posted by R0820 and reposted after list OK; 0x436 selects another arm, and the initial player action remains unidentified. | High / Unknown | ● active (branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
-| VIDEO-095 | Only the read -1 branch can raise the cutscene row bound; it matches the current mission path and writes before video open, after that invocation saved settings; five decoded direct callers have bounded event identities. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
+| VIDEO-093 | SoundRandom is loaded into config and imported by Sound Options; its zero fresh default does not itself prove player initialization, and clicks persist on a later settings save rather than at click or OK. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
+| VIDEO-094 | The read cutscene-list arm is message 0x43b, initially posted by R0820 and reposted after list OK; 0x436 selects another arm, and the initial player action remains unidentified. | High / Unknown | ● active (amended, branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
+| VIDEO-095 | Only the read -1 branch can raise the cutscene row bound; it matches the current mission path and writes before video open, after that invocation saved settings; five decoded direct callers have bounded event identities. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
 
 ### VIDEO-093
 
@@ -1271,6 +1277,8 @@ stored 0 and stored 1 at launch, dialog build, click, track replacement and
 normal exit, then reopen the original profile, to settle them. No profile
 or registry was read or modified here.
 
+**Amended.** By `MENU-317`: the start-up order was read. The settings load runs before the player is built, and the player keeps its constructor value 1. By `MENU-318`: the save opens its key with KEY_READ (0x20019); that the value reaches the registry is Unknown.
+
 ### VIDEO-094
 
 The custom dispatcher subtracts 0x416, bounds the result at 0x6f and
@@ -1298,6 +1306,8 @@ post target and rebuild post. No exhaustive poster enumeration is claimed.
 upstream caller/vtable and the sender switch data are unread. Owner action:
 activate the original main-menu movie-list entry while tracing R0820,
 selector+0xdc and message 0x43b. Other computed posters remain unexcluded.
+
+**Amended.** By `MENU-364`: table `L14391` is read. The selector is 2, the menu region of mask byte `0xa0`, "Cutscenes" by `MENU-ROUTE-163`. The action is a release over it when it is the first region the held button touched. Computed posters stay unexcluded.
 
 ### VIDEO-095
 
@@ -1334,6 +1344,8 @@ registry beyond a later named save. Owner action: begin/finish a mission
 with a matching movie, including missing-video failure, trace argument and
 L12930, open the list, exit normally and relaunch. Source rows/default
 floor/persistence fields remain VIDEO-075, with its false clauses retracted.
+
+**Amended.** By `MENU-364`: the start-up argument is 0, row 0 of the list. The conditions of that call are in the same card.
 
 ## Shop request parameters and sample lifetime
 

@@ -81,7 +81,9 @@ global `[L03937] == 2`, otherwise `10` — zeroing slots 1..5 first.
 `R0837(slot, value)` zeroes skill slots 1..5, writes the one chosen slot, recomputes, then
 a comparison of the value with 0xa (`L03942`) selects one of two sets of five weapons, built from **string literals**
 through `R0665`. `value` is 20 only when `[L03937] == 2` **and** `campaign+0x6bc == 2`
-(`L04211`…`L04212`); otherwise 10 (`HERO-START-039`).
+(`L04211`…`L04212`); otherwise 10 (`HERO-START-039`). No store of 2 into `[L03937]` was
+found: its nine direct stores write 1 or 0 (`TAVERN-089`), so the weaker set is the one given (Medium).
+`HERO-START-039` is partially retracted: its clause on the two writers of that word is withdrawn.
 
 ```
 slot  skill      value <= 10 (ordinary)          value > 10
@@ -207,7 +209,9 @@ amulet 160 and OK 180. The draw rectangles are literals (`TOWN-520`). In a
 portrait or level state, bit 0 means chosen and bit 1 hovered. State 1 draws
 `on`, 2 draws `l`, 3 draws `lon`, and 0 lets the background show. The enter
 chooses portrait 0 and the stored difficulty. A sparkle plays at random over
-the levels, amulet and OK whatever the step (`TOWN-521`).
+the levels, amulet and OK whatever the step (`TOWN-521`). The page's own paint picks
+a random rectangle of the five and a random point in it, steps a frame at the first paint after more than 63 ms and
+pauses 500 to 1004 ms after the last frame (`MENU-365`).
 
 The detailed page shows `chrgen1m` for a mage and `chrgen1f` otherwise at
 (160,280)-(472,480). The first skill click with the flag set shows `chrgen2`.
@@ -241,6 +245,10 @@ RGB(185, 159, 73) before packing. (164, 141, 64) is the low-memory table's
 row 15; that branch's blit also adds a sixteenth of the background
 (`TEXT-077`). The shadow table is all black; on the normal-memory branch a
 shadow pixel keeps (15 − L)/16 of the background (`TOWN-535`).
+
+The labels of Accept, Reset and Back use a second ramp, to RGB(255, 255, 116), while
+hovered and this one otherwise. A press lowers the label by 1 px and does not change
+the ramp (`MENU-366`).
 
 The stat names and the pool caption are pixels of each root's `leftup.bmp`,
 not text. Font, ink and positions are the same in EN and RU; whether the

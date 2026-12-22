@@ -3327,7 +3327,7 @@ the guards; that every built structure is still in the map at a clear stays Medi
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TERR-FOG-279 | ROM1's LOAD nulls view+0x80 before its message pump; the landscape handler then builds a new map whose tile plane the parser fills from the ALM type-1 record; on EN 150.alm no type-1 word has bit 14 or 15. | High / Medium | ● active (branch candidate) | [EXP-0592](../experiments/EXP-0592-fog-warm-load/) |
+| TERR-FOG-279 | ROM1's LOAD nulls view+0x80 before its message pump; the landscape handler then builds a new map whose tile plane the parser fills from the ALM type-1 record; on EN 150.alm no type-1 word has bit 14 or 15. | High / Medium | ● active (branch candidate, amended) | [EXP-0592](../experiments/EXP-0592-fog-warm-load/) |
 | TERR-FOG-280 | In two owner sessions on EN mission 150, SAVEs 2 sub-ticks after a cold LOAD and 4 after a LOAD in a running process held the 34 stamped cells; TERR-FOG-272's set is exact for 3 new resaves; the route is Unknown. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0592](../experiments/EXP-0592-fog-warm-load/) |
 
 ### TERR-FOG-279
@@ -3381,6 +3381,8 @@ read fills all 2*W*H bytes: the stream slot `+0x3c` was not read
 
 **Unknown.** Where the old map object is released, and the rest of
 `R0082`.
+
+**Amended.** The dispatch to `R0514` is read in `SAV-1809`: message 6 of the start's wait loop. No census of writers of view `+0x80` was added.
 
 ### TERR-FOG-280
 

@@ -131,7 +131,7 @@ them (`MOVE-084`, whose every-actor-before-every-area-effect clause is retracted
 between them divide twice, for every layer slot including Wall of Earth (`MOVE-085`). No cost plane
 is saved, the recompute restores the byte from `+0x00` or from `CostCracked` (the sweep of other
 stores is partial), and two inline readers divide by the byte with no zero guard, which decay can
-produce (`MOVE-086`). With installed maps, v0=16 and SpeedMultiplier=8, the resulting
+produce (`MOVE-086`); no frame read resumes that error (`SESS-238`). With installed maps, v0=16 and SpeedMultiplier=8, the resulting
 speed spans 4..32 (mode16); these are data-derived values within the clamp.
 
 ## Cell records

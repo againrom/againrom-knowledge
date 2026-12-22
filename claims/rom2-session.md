@@ -24,7 +24,7 @@ committed and are reproducible only by running `tools/ghidra/DecompAddrs.java` a
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-560 | ROM2 Session +0xa728..+0xa8b7, +0xa48 and +0xa49: the EN sweep's byte operands are zero stores and the archive transfer; the 400-byte block's three sites (RU too) are init and the archive. | High / Medium / Unknown | ● active | [EXP-2238](../experiments/EXP-2238-rom2-save-mission/EXP-2238.md) |
+| R2-SESSION-560 | ROM2 Session +0xa728..+0xa8b7, +0xa48 and +0xa49: the EN sweep's byte operands are zero stores and the archive transfer; the 400-byte block's three sites (RU too) are init and the archive. | High / Medium / Unknown | ● active (amended) | [EXP-2238](../experiments/EXP-2238-rom2-save-mission/EXP-2238.md) |
 | R2-SESSION-561 | Each pass of EN turn routine L2.00503 adds 1 to register 999 through the script tick and 1 to Session +0xa4c, with no test around either add (the tests are +0xbbe8 for the terrain recount and the group loop's end). | High / Medium | ● active (amended) | [EXP-2238](../experiments/EXP-2238-rom2-save-mission/EXP-2238.md) |
 | R2-SESSION-562 | EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block. | High / Medium / Unknown | ● active | [EXP-2238](../experiments/EXP-2238-rom2-save-mission/EXP-2238.md) |
 | R2-SESSION-563 | Outpost slot 1 makes two direct calls in EN and RU, a destructor shape, and no direct archive call; the RU map Inn's slot +8 is Building Serialize itself, so neither class transfers own fields through these slots. | High / Medium / Unknown | ● active (amended) | [EXP-2238](../experiments/EXP-2238-rom2-save-mission/EXP-2238.md) |
@@ -55,6 +55,8 @@ carry no such displacement, and the base registers of the dword rows were not tr
 R2-SESSION-312 and R2-ENGINE-762.
 
 **Evidence.** [EXP-2238](../experiments/EXP-2238-rom2-save-mission/EXP-2238.md) question 1.
+
+**Amended.** R2-ENGINE-5229 extends the sweep to every displacement of the 400-byte span and to RU `a2server.exe`: three operands per program.
 
 ### R2-SESSION-561
 
@@ -1898,12 +1900,12 @@ The acquired paired DLL SAVE/LOAD body ranges have equal hashes. R2-ENGINE-209 s
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-161 | Both inspected ROM2 AreaEffect serializers preserve a six-byte local scalar suffix including Blizzard pulse count and countdown; ordinary SAV reachability and LOAD resume remain Unknown. | Medium / Unknown | ● active (amended) | [EXP-2049](../experiments/EXP-2049-rom2-blizzard/RESULTS.md), [EXP-2108](../experiments/EXP-2108-rom2-area-spells/RESULTS.md) |
+| R2-SESSION-161 | Both ROM2 AreaEffect serializers keep a six-byte suffix with the pulse count and countdown; ordinary saves reach them (row 14, R2-ENGINE-5407); LOAD resume of a Blizzard is Medium by the code, never seen in a save or a run. | Medium / Unknown | ● active (amended) | [EXP-2049](../experiments/EXP-2049-rom2-blizzard/RESULTS.md), [EXP-2108](../experiments/EXP-2108-rom2-area-spells/RESULTS.md) |
 | R2-SESSION-162 | The selected EN/RU Blizzard loops agree locally; all 46 campaign maps per root parse, but Blizzard caster counts and complete locale parity remain Unknown. | High / Medium / Unknown | ● active | [EXP-2049](../experiments/EXP-2049-rom2-blizzard/RESULTS.md) |
 
 ### R2-SESSION-161
 
-Both inspected ROM2 AreaEffect serializers preserve a six-byte local scalar suffix including Blizzard pulse count and countdown; ordinary SAV reachability and LOAD resume remain Unknown.
+Both ROM2 AreaEffect serializers keep a six-byte suffix with the pulse count and countdown; ordinary saves reach them (row 14, R2-ENGINE-5407); LOAD resume of a Blizzard is Medium by the code, never seen in a save or a run.
 
 **Fact.** RU AreaEffect vtable L2.01710 slot +8 resolves to L2.01711; the
 class table identifies AreaEffect, size 0x54, schema 1. EN vtable L2.01712
@@ -1938,6 +1940,8 @@ by fresh-process LOAD with parsed state would settle them.
 object, dword `+4`, words `+0xc` and `+0xe`, the mode dword `+8`, word `+0x18`, dword `+0x1c`,
 the save key and the owner key `+0x14` before `+0x40`/`+0x41`, for every mode. The nested payload,
 SAVE reachability and LOAD continuation stay Unknown.
+
+**Amended.** R2-ENGINE-5407 finds 30 unfinished AreaEffect records of row 14 in three saves (3 in an owner save, 27 in two saves of a game the engine started), so saves reach this body. The resume of a Blizzard with its saved pulse count and countdown is Medium by the code; no save with a Blizzard was found.
 
 **Evidence.** [EXP-2049](../experiments/EXP-2049-rom2-blizzard/RESULTS.md); committed derived listings and tables named in that result.
 
@@ -2202,7 +2206,7 @@ original warns the player before a window closes.
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-177 | The ROM2 global map's party point map+0x104/+0x108 is set by an ended travel (the target) and, by inference, by leaving a town (its point); that second store runs through a callee that the victory arm also calls and that was not read. | Medium | ● active (amended) | [EXP-2054](../experiments/EXP-2054-rom2-global-map/) |
-| R2-SESSION-185 | In the ROM2 global-map opening arms 0x42d (type-2 record) and 0x41d, set-point stores the current record's catalog point at map+0x104/+0x108 (Medium for every opening); the two LOAD bodies read store none. | High / Medium | ● active | [EXP-2058](../experiments/EXP-2058-rom2-map-presentation/RESULTS.md) |
+| R2-SESSION-185 | In the ROM2 global-map opening arms 0x42d (type-2 record) and 0x41d, set-point stores the current record's catalog point at map+0x104/+0x108 (Medium for every opening); the two LOAD bodies read store none. | High / Medium | ● active (amended) | [EXP-2058](../experiments/EXP-2058-rom2-map-presentation/RESULTS.md) |
 
 ### R2-SESSION-177
 
@@ -2243,6 +2247,8 @@ won mission's point, so the point after mission 20's victory is mission
 reads the LOAD path. Whether SAV stores the point stays Unknown.
 
 **Evidence.** [EXP-2054](../experiments/EXP-2054-rom2-global-map/)
+
+**Amended.** R2-ENGINE-5340: set-point has two direct callers; LOAD stores no point (Medium).
 
 ### R2-SESSION-185
 
@@ -2304,6 +2310,8 @@ the open (classifying the 53 rows, one window per root each, and an
 window per root each).
 
 **Evidence.** [EXP-2058](../experiments/EXP-2058-rom2-map-presentation/RESULTS.md)
+
+**Amended.** R2-ENGINE-5340: set-point and the map open have no direct callers but the two arms named here; no LOAD store of the point was found (Medium).
 
 ## Save file names and listing
 
@@ -3887,6 +3895,8 @@ classified.
 
 **Evidence.** [EXP-2088](../experiments/EXP-2088-rom2-held-marks/RESULTS.md), question 5.
 
+**Amended.** R2-ENGINE-5347: the base reader stores 0 in unit +0x18, so the gate is open after LOAD and held marks return at a new phase.
+
 ## Town SAVE writer
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -4972,6 +4982,8 @@ is a copy difference: town files of the same stage in another copy.
 
 **Format surface.** `formats/rom2-sav/format.md`, Town SAVE writer.
 
+**Amended.** R2-ENGINE-5406 finds that the Group constructor does not store Group +0x1c, and no store was found just after the party creators' constructor calls. The hero group's differing values are leftover memory of a kept object (Medium), not a stage field.
+
 **Evidence.** [EXP-2102](../experiments/EXP-2102-rom2-town-field-values/RESULTS.md), question 3.
 
 **Amended.** R2-ENGINE-772..775 and R2-SESSION-324 narrow the Unknown on the events: for a
@@ -5979,7 +5991,7 @@ Conditional on the ordinary equip route completing and no later writer, saved mo
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-362 | In a ROM2 SAV the Unit programme's raw 180 block is the movement block at +0x1c0: byte 0 the facing, byte 1 the heading, read back by LOAD; 355 of 356 Unit/Human records in five original saves hold them equal. | High / Medium | ✔ promoted (branch candidate) | [EXP-2135](../experiments/EXP-2135-rom2-start-facing/RESULTS.md) |
-| R2-SESSION-363 | ROM2 START MISSION draws new facings and Restart keeps the stored ones: a Restart save holds 124 non-party facings in 64..192, equal to heading; its 3 party Humans hold 0; two mission-10 saves share 2 of 30. | Medium | ● active (branch candidate) | [EXP-2135](../experiments/EXP-2135-rom2-start-facing/RESULTS.md) |
+| R2-SESSION-363 | ROM2 START MISSION draws new facings and Restart keeps the stored ones: a Restart save holds 124 non-party facings in 64..192, equal to heading; its 3 party Humans hold 0; two mission-10 saves share 2 of 30. | Medium | ● active (amended, branch candidate) | [EXP-2135](../experiments/EXP-2135-rom2-start-facing/RESULTS.md) |
 
 ### R2-SESSION-362
 
@@ -6037,6 +6049,8 @@ An original run settles both: START MISSION of mission 30, then Restart; at tick
 record every Unit and Human id, owner and bytes `[+0x1c0]+0` and `+1`.
 
 **Evidence.** EXP-2135 stage05 RU mission entry, `out/saves`.
+
+**Amended.** R2-ENGINE-5348: the party's facing 0 comes from the new movement block that placement builds.
 
 ## Saved Unit template row 0
 
@@ -7438,7 +7452,7 @@ four bytes, the offset-4 dword against zero, the presence of the label, and the 
 | R2-SESSION-775 | ROM2 server character file size: RU a2server.exe refuses an own file above 0xffff bytes (cmp, jbe); the EN in-process server reads GetLength bytes into the record with no compare; the EN loader copies a dword length | High / Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
 | R2-SESSION-776 | EN allods2.exe: ROM2 join refuses while chr\<name>\lockflag exists, then writes it; disconnect pass L2.06937 deletes it for each player it removes; map-load clear L2.17900 deletes it if its first line equals the string at L2.10121 (unread) | High / Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
 | R2-SESSION-777 | ROM2 EN A+0x2f bit 0 (list object +0x30) has two readers by a bit-0 load census: the join submit (set: stat packet 0x48, clear: upload the file) and the Esc write; the EN server loader L2.01818 does not read it (R2-SESSION-514, Medium) | High / Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
-| R2-SESSION-778 | ROM2 EN character list key app +0x3d8 is, by the handler store L2.08663 (base not shown to be the app, Medium), the dword +0xa of message 0xe, built by L2.17895 from global L2.17896 (zero-fill, no direct store); two other stores write 0 | High / Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
+| R2-SESSION-778 | ROM2 EN character list key app +0x3d8 is, by the handler store L2.08663 (base not shown to be the app, Medium), the dword +0xa of message 0xe, built by L2.17895 from global L2.17896 (zero-fill, no direct store); two other stores write 0 | High / Medium | ● active (amended) | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
 | R2-SESSION-779 | ROM2 EN hotkey cells app +0x4dc: list object constructor L2.00529 builds them; in the 0x4dc displacement census no New Game, mission or town routine writes them; persistence until a LOAD is Medium (4 dword stores, L2.00529 callers unread) | Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
 
 ### R2-SESSION-774
@@ -7621,6 +7635,8 @@ the base object is Medium; the stores L2.08664 and L2.08665 write 0.
 
 **Evidence.** [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) Q12; passes 01, 02, 09 and 11.
 
+**Amended.** R2-ENGINE-5231 closes the Medium on the store's base: it is the application, from the getter `L2.05132`. Displacement 0x3b8 has no non-stack operand in EN and RU `allods2.exe` and RU `a2server.exe`.
+
 ### R2-SESSION-779
 
 EN `allods2.exe` `evidence/native/01/stores-4dc.txt`, `addresses-4dc.txt`, `code-L2.18004.txt` (its lines from
@@ -7749,6 +7765,8 @@ R2-SESSION-022, R2-SESSION-416, R2-SESSION-514, R2-SESSION-515, R2-SESSION-516, 
 **Evidence.** [EXP-2248](../experiments/EXP-2248-rom2-mp-character/EXP-2248.md) question 1; passes 1 to 3.
 
 **Amended.** R2-ENGINE-3730 reads the three client-object fields of a fresh process (+0x1c = 0, +0x28 = 1, byte +0x118 = 0; Medium: stores during a joined game not searched) and E's skill experience (T(20) at the chosen skill, T(10) at skill 5; Medium).
+
+**Amended.** R2-ENGINE-5226: A +0x2d is the chosen face, stored in client object +0x28 by `L2.03694`; the value 1 taken from R2-ENGINE-3730 is overturned.
 
 ### R2-SESSION-671
 

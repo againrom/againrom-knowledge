@@ -31,7 +31,7 @@ area is `R0824`'s `+0.5` before its truncate.
 | HERO-HP-005 | Health maximum, three steps. | High | ● active (partially retracted) | [EXP-0063](../experiments/EXP-0063-hero-stats/) |
 | HERO-MP-006 | Mana maximum, the same three steps on a different stat and the opposite class multiplier. | High | ● active | [EXP-0063](../experiments/EXP-0063-hero-stats/) |
 | HERO-SIGHT-007 | Sight and carry capacity. | High / Unknown | ● active (amended, superseded, contested) | [EXP-0063](../experiments/EXP-0063-hero-stats/) |
-| HERO-SPEED-008 | Speed, and the overload penalty that is the only place load touches anything. | High / Unknown | ● active | [EXP-0063](../experiments/EXP-0063-hero-stats/) |
+| HERO-SPEED-008 | Speed, and the overload penalty that is the only place load touches anything. | High / Unknown | ● active (amended, partially retracted) | [EXP-0063](../experiments/EXP-0063-hero-stats/) |
 | HERO-SKILL-009 | Six skill slots, not five and not ten — one shared set of five that the class renames, plus a `General` slot the sheet does not show. | High | ● active (amended) | [EXP-0063](../experiments/EXP-0063-hero-stats/) |
 | HERO-XP-010 | RETRACTED twice over by EXP-0135. | High | ✖ retracted | [EXP-0063](../experiments/EXP-0063-hero-stats/), [EXP-0069](../experiments/EXP-0069-combat-loop/), **[EXP-0135](../experiments/EXP-0135-skill-raise/)** |
 | HERO-COMBAT-011 | Attack, damage and defence — and two of the three are barely derived at all. | High | ● active (partially retracted) | [EXP-0063](../experiments/EXP-0063-hero-stats/) |
@@ -62,7 +62,7 @@ area is `R0824`'s `+0.5` before its truncate.
 | HERO-STATDMG-036 | Of the four stats, only Body reaches damage and only Body and Reaction reach to-hit — established by an exhaustive read census inside the sole writer, not by failing to find one. | High | ● active | [EXP-0105](../experiments/EXP-0105-damage-fold/) |
 | HERO-BARE-037 | The unarmed hero is the same routine with one gate closed, and below Body 32 he does literally zero damage. | High | ● active | [EXP-0105](../experiments/EXP-0105-damage-fold/) |
 | HERO-SHEET-038 | The character sheet prints `[base, base + spread]`, which closes `HERO-ARMOUR-018`'s open display clause and makes every figure in this ledger directly comparable with what the owner reads on screen. | High | ● active | [EXP-0105](../experiments/EXP-0105-damage-fold/) |
-| HERO-START-039 | A new campaign hero is handed exactly one weapon, chosen from ten string literals by a jump table on his one trained skill; which of the two sets he gets is a conjunction of two tests. | High / Medium | ● active | [EXP-0105](../experiments/EXP-0105-damage-fold/) |
+| HERO-START-039 | A new campaign hero is handed exactly one weapon, chosen from ten string literals by a jump table on his one trained skill; which of the two sets he gets is a conjunction of two tests. | High / Medium | ● active (amended, partially retracted) | [EXP-0105](../experiments/EXP-0105-damage-fold/) |
 | HERO-APPEAR-040 | What the wire carries about a hero's appearance is the actor's `typeID` and a face byte, under one mask bit — and the class accessor is nine instructions with no arithmetic in it. | High | ● active | [EXP-0113](../experiments/EXP-0113-hero-appearance/) |
 | HERO-APPEAR-041 | The id range `[0x20, 0x40)` is the hero range, and for it the client throws the shipped class away: it banks two bits and forces the drawn class to `1`. | High | ● active | [EXP-0113](../experiments/EXP-0113-hero-appearance/) |
 | HERO-APPEAR-042 | A player's character is drawn as whatever its visible equipment says, through a seventeen-arm name chain — the drawn class is DERIVED, and the derivation is a string comparison. | High / Medium | ● active | [EXP-0113](../experiments/EXP-0113-hero-appearance/) |
@@ -193,6 +193,8 @@ area is `R0824`'s `+0.5` before its truncate.
 **Speed, and the overload penalty that is the only place load touches anything.** `speed = reaction` when `reaction < 12`, else `speed = reaction/5 + 12` (the compare with 0xc at `L03923`, the division by 5 at `L03924`, the add of 0xc at `L03925`); `+10` when `typeID (actor+0xe) == 0x13 or 0x15` (`L03926`/`L03927`). Then, **only if `load ≥ capacity`** (`L03928`): `speed -= load/capacity` (the division at `L03929`) and `speed = max(speed, 6)` (the compare with 0x6 at `L03930`). The result is finally copied as a **byte** into the mover at `[actor+0x154]+0xa` (`L03931`/`L03932`) — the same field `TERR-MOVE-056` reads for the per-step duration, which is how a stat reaches the movement system at all. **Unknown:** no human `typeID` is in `{0x13, 0x15}` (`HERO-CLASS-013` puts humans at `0x21..0x24`, and `R0810` bounds the family at `0x21..0x3f`), so which class takes the `+10` arm is not established
 
 **Confidence.** High (every branch and constant is a named instruction) / **Unknown** (the `+10` arm's reachability for a human)
+
+**Amended.** `TAVERN-090`: 16 Humans rows have type 0x13 or 0x15, so the `+10` arm is reached by placed lancers and by hired squads 8 and 9. The clause that no human has such a type is withdrawn (`claims/retracted.md`).
 
 ### HERO-SKILL-009
 
@@ -414,6 +416,8 @@ area is `R0824`'s `+0.5` before its truncate.
 **A new campaign hero is handed exactly one weapon, chosen from ten string literals by a jump table on his one trained skill — and which of the two sets he gets is a conjunction of two tests, neither of which a shipped campaign is here shown to satisfy.** `R0837(slot, value)` zeroes skill slots 1..5 (`L03935`), writes `skill[slot] = value` (`L03936`), recomputes, then the compare with 0xa at `L03942` picks between two arms. The **ordinary** arm (`value <= 10`) dispatches on `slot - 1` through a five-entry jump table at `L04208` (`L04209`) and `new(0x84)`s a `Weapon` from that slot's literal: **`Iron Short Sword`** (`L04210`, slot 1 Blade), `Uncommon Bronze Axe`, `Uncommon Bronze Mace`, `Bronze Pike`, `Uncommon Wood Short Bow`, plus `Wood Staff {castSpell=Fire_Arrow:10}` on the mage arm. The **high** arm (`value > 10`) gives `Uncommon Steel Two Handed Sword`, `Uncommon Steel Axe`, `Uncommon Steel Mace`, `Uncommon Steel Pike`, `Uncommon Magic Wood Short Bow` and the `Fire_Arrow:20` staff. All ten resolve **10/10** through `R0665`'s two lookups on both roots (`ITEM-SCALE-017`). The value is chosen at `L04211`…`L04212` by a **conjunction**: `[L03937] == 2` **and** `campaign+0x6bc == 2` push `0x14`; anything else pushes `0x0a`. So `HERO-SKILL-009`'s *20 when `[L03937] == 2`* is amended with the second condition it was missing. `EnumRefs refto:L03937` returns **seven writes and not one of them is the immediate 2**; the only two writers that could deposit it, `R0878` and `R0879`, are reachable solely as `.rdata` slots `L04213`/`L04214`, i.e. MFC message-map handlers. Instrument blind spot: `refto:` is reference-manager based and would miss a write from undisassembled code or through a computed address
 
 **Confidence.** High for the dispatch, the ten literals and the conjunction, each read at instruction level / **Medium** for *a shipped single-player campaign takes the skill-10 arm*, which rests on the absence of an immediate-2 writer rather than on reading the menu chain that sets the mode
+
+**Amended.** `TAVERN-089`: `R0878` and `R0879` are not handlers that could deposit a 2. They are catch blocks that store 1 and 0. The global has nine direct stores, not seven, and none writes 2 (`claims/retracted.md`).
 
 ### HERO-APPEAR-040
 
@@ -1108,7 +1112,8 @@ settle the player-visible row.
    sharper case: `R0059` ships `actor+0xb4`/`+0xb5` over the wire raw, so whether the sheet
    prints `[base, base+spread]` is a client question, and settling it closes rather than bounds
    `HERO-ARMOUR-018`'s `УРОН` line.
-8. **`typeID 0x13 / 0x15`**, `HERO-SPEED-008`'s `+10` arm: no human typeID lies in that range.
+8. ~~**`typeID 0x13 / 0x15`**~~ — *closed by EXP-0737* (`TAVERN-090`): 16 Humans rows have these types, so
+   `HERO-SPEED-008`'s `+10` arm is reached.
 9. ~~**`actor+0x12c`**~~ — *closed by EXP-0069* (`HERO-REACH-025`): it is the reach, the ctor
    default is 1 (`L00325`), neither actor streamer writes it, and `R0247` compares it
    against a footprint-adjusted Chebyshev distance. It is also the radius of the one

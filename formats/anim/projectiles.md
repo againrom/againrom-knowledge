@@ -185,8 +185,13 @@ cell (0,0), four of those words before the tile plane, instead of its own
 cell; at actionphase 3 it registers the cells around (0,0). Saved at 6 or 2
 it does so on its second call when no rebuild intervened. This is Medium:
 writers of `+0x28/+0x2c` outside the loader, producers and driver were not
-enumerated, and the rebuild's order against the driver pass is
-Unknown. — SAV-1203
+enumerated beyond a displacement census. — SAV-1203
+
+After LOAD the frame rebuilds the view and can draw before the first driver pass. A
+loaded projectile is therefore drawn at map point 0,0 until its first driver
+call and the next rebuild. Its picture, frame, heading and height come from the
+save. Pictures 34 and 36 draw nothing at first: their point list is empty
+(Medium for the picture on screen). — SAV-1812
 
 ## Prologue, destructor and cached geometry
 

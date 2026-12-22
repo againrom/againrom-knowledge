@@ -66,6 +66,13 @@ A fresh allocation does not establish zero for preserved `+1c`. Its dynamic
 first-SAVE producer is not fully specified. — SAV-GRPALLOC-577,
 SAV-GRPFIRSTSAVE-579
 
+A Group from constructor and append alone holds an empty `+20` list, `+40` 0, the owner of the last appended member at
+`+44`, and an AI block of zeros except enable `+45` = 1 and the list pointer `+4c`; `+1c` is whatever the allocation held,
+unless the map loader made the Group. Four player orders store AI `+20` in the command that makes the Group: guard 1,
+aggressive 3, move 4, order `1a` 5. The AI pass at sub-tick 6 modulo 16 first rebuilds `+45` for groups of Players with
+nonzero `+28`, then runs each Group whose `+45` is nonzero; with manager `+b388` nonzero it skips the rebuild and runs every
+Group. A memberless Group gets order `ff` there. — SAV-1772
+
 An authored-map miss sets `+1c` from loader `+40`. LOAD restores the saved
 selector and normal resume indexes Groups by it before its initial-stance
 gate. The field is not a remapped pointer, and an uninitialized dynamic value
@@ -211,9 +218,11 @@ including Groups created during play and emptied Groups. — SAV-1337, SAV-1234
 
 After LOAD a script Group id binds to the last saved Group carrying that `+1c`,
 Players in file order, then Groups in file order; the owner is not part of the
-key. Two Groups of one Player with one id: the later one. Medium: the binder
-and the local append order are High, and that nothing between the Player-list
-LOAD and the binder reorders the lists is Medium. — SAV-1338
+key. Two Groups of one Player with one id: the later one. A Group made in play
+lies after its Player's authored Groups, so after LOAD it takes their id; at the
+map start the binder runs before any such Group exists. No routine between the
+Player-list LOAD and the binder reaches a list writer by a direct call. Medium:
+indirect calls were not followed, and the walk stops at depth 12. — SAV-1337, SAV-1338, SAV-1810
 
 The owner-transfer, town AddHero and hire bodies store no `+1c` after Group
 construction. In 25 original mission saves 43 of the 45 human-Player Groups

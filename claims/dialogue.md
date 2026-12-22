@@ -703,7 +703,7 @@ instructions.
 | DLG-SPEAKER-022 | The speaker is a live actor when one matches the section, and otherwise a synthesised drawable with twelve empty equipment slots. | High / Unknown | ● active | [EXP-0166](../experiments/EXP-0166-dialogue-dress/) |
 | DLG-SPEAKER-023 | The live-actor predicate is seventeen `Flags` tokens plus two record comparisons and a state gate, and most shipped speakers are on the composed-figure arm. | High / Medium | ● active | [EXP-0166](../experiments/EXP-0166-dialogue-dress/) |
 | DLG-DRESS-024 | A live named speaker is drawn in its spawn outfit; mission 40's `npc25` joins its section, its `Data.bin` template and its map label in three independent directions. | High / Medium / Unknown | ● active (amended, partially retracted) | [EXP-0166](../experiments/EXP-0166-dialogue-dress/), [EXP-0192](../experiments/EXP-0192-mission20-party-boundary/) |
-| DLG-SPEAKER-041 | Among the party's heroes, the stock mercenaries and the placements of `scn:140.alm`, no actor answers `npc62` (Human, Mage, Female, Face 4), so the chapter-140 tavern's dialogue draws the synthesised, unequipped face sheet `fmage\4.256`. | High / Medium / Unknown | ● active | [EXP-0413](../experiments/EXP-0413-speaker-figures/) |
+| DLG-SPEAKER-041 | Among the party's heroes, the stock mercenaries and the placements of `scn:140.alm`, no actor answers `npc62` (Human, Mage, Female, Face 4), so the chapter-140 tavern's dialogue draws the synthesised, unequipped face sheet `fmage\4.256`. | High / Medium / Unknown | ● active (amended) | [EXP-0413](../experiments/EXP-0413-speaker-figures/) |
 | DLG-SYNTH-042 | When no live actor answers `npc21` to `npc24`, the synthesiser builds a Hero drawable whose face is the `Face` key of the `npc.reg` archetype chosen by its sex and class bits; the tokens `Me` and `!Mage` have no arm. | High / Unknown | ● active | [EXP-0413](../experiments/EXP-0413-speaker-figures/) |
 | DLG-FACEBYTE-043 | For an npc-arm Humans actor in zero mode, `R0656`'s tail ORs the gender local into bit 7 of `actor+0x4b` after the streamer's face store; a stored face of 0 names sheet 0, which neither root ships, and the load aborts. | High / Medium / Unknown | ● active | [EXP-0413](../experiments/EXP-0413-speaker-figures/) |
 
@@ -991,6 +991,8 @@ and the Confidence paragraph now name it.
 **Confidence.** High for the resolver, the filter terms, the synthesiser's bits and face, the class setter's bits and the sheet named: named instructions and installed data. The executables are one program, so RU adds no confirmation of a code fact; the data facts were measured per root. Medium that no actor answers at chapter 140: the population is the party's hero drawables, the 52 shelf rows and the 171 placements of `scn:140.alm`, each read as the actor its arm builds; the Unit-arm result rests on `UNIT-PICT-035`. It excludes an actor entered by a runtime spawn, a trigger or a path this experiment did not read, and no save's actor map was enumerated. The passing placements of `scn:141.alm` and of the EN root maps reach the tavern's client only if that client holds another map's actors; that was not examined.
 
 **Unknown.** The `+0x20` word of the synthesised drawable. `R0743` writes it only under a `Picture` token, the constructor does not write it, and the object comes from `R0747` and the runtime allocator (`R0722`, then `R0748`, not read). The horse layer draws only if that word lies in `0x11..0x15`. Which rows of the canvas the window frames, and the drawn pixels (`DLG-PORTRAIT-036`).
+
+**Amended.** `UNIT-415` replaces the assumption that the client holds the placements of `scn:140.alm`: the cull at the end of a won mission removes every placement, so the tavern's list is the party's heroes and the stock units (Medium). The answer stands; a town opened by LOAD was not read.
 
 ### DLG-SYNTH-042
 
@@ -1694,8 +1696,8 @@ slots and outside-button release path. Native event ordering remains Unknown.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | DIALOGUE-054 | The reached mission and five town dialogue entry bodies share show R0361, which requests one level-3 in-place backdrop remap after setup, regardless of first-part return or existing dialogue state bit. | High | ✔ promoted | [EXP-0418](../experiments/EXP-0418-dialogue-backdrop/) |
-| DIALOGUE-055 | Original level-3 full-table RGB565/RGB555 replay applies floor(channel*13/16); reduced lookup samples blue at 4,12,20,28 first, so black maps to pixel 3 rather than remaining black. | High | ✔ promoted | [EXP-0418](../experiments/EXP-0418-dialogue-backdrop/) |
-| DIALOGUE-056 | Backdrop remap R0732 intersects its half-open requested rectangle with the incoming signed clip and addresses 16-bit pixels by y*bytePitch+2*x; show requests the screen right/bottom extent. | High | ✔ promoted | [EXP-0418](../experiments/EXP-0418-dialogue-backdrop/) |
+| DIALOGUE-055 | Original level-3 full-table RGB565/RGB555 replay applies floor(channel*13/16); reduced lookup samples blue at 4,12,20,28 first, so black maps to pixel 3 rather than remaining black. | High | ✔ promoted (amended) | [EXP-0418](../experiments/EXP-0418-dialogue-backdrop/) |
+| DIALOGUE-056 | Backdrop remap R0732 intersects its half-open requested rectangle with the incoming signed clip and addresses 16-bit pixels by y*bytePitch+2*x; show requests the screen right/bottom extent. | High | ✔ promoted (amended) | [EXP-0418](../experiments/EXP-0418-dialogue-backdrop/) |
 | DIALOGUE-057 | The selected dialogue advance and default-close handlers repaint children or request parent paint; neither directly repeats the backdrop remap nor restores a saved surface, while a second explicit show compounds the remap. | High | ✔ promoted | [EXP-0418](../experiments/EXP-0418-dialogue-backdrop/) |
 
 ### DIALOGUE-054
@@ -1751,6 +1753,8 @@ channel layouts, RGB555 inputs with bit 15 set, malformed geometries and
 perceived brightness after display conversion. Packed-value comparisons do
 not measure display luminance. DLG-DIM-013's universal arithmetic is narrowed.
 
+**Amended.** By `SPR256-144`: the channel layout comes from the primary surface's masks, at 16 bits a pixel (no 32-bit path found, Medium); the mode word marks a machine below 24,000,000 bytes of memory.
+
 ### DIALOGUE-056
 
 Show reads right/bottom from `L00618/L01259` and passes left/top zero.
@@ -1771,6 +1775,8 @@ inclusive-end and width-based pitch alternatives in the tested geometry.
 **Unknown.** Incoming clips on native town/mission routes and surface-loss
 behavior. The primitive does not reset its clip. No claim covers arbitrary
 coordinates, pitches or unsupported pixel indices.
+
+**Amended.** By `SPR256-144`: at the show the incoming clip is the whole screen (Medium), because no direct caller of the show lies in a painter that narrows the clip, and those painters restore it.
 
 ### DIALOGUE-057
 
@@ -2668,7 +2674,7 @@ prefix; the button's hint and any hover text. A name drawn by one of these is no
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| DIALOGUE-101 | `R0740` draws the global `[L07539]` then the speaker picture on every path that finds a unit and neither on the no-unit path; the loader packs 24-bit pixels by truncating each channel. | High / Unknown | ● active (branch candidate) | [EXP-0685](../experiments/EXP-0685-rom1-div-ready/) |
+| DIALOGUE-101 | `R0740` draws the global `[L07539]` then the speaker picture on every path that finds a unit and neither on the no-unit path; the loader packs 24-bit pixels by truncating each channel. | High / Unknown | ● active (amended, branch candidate) | [EXP-0685](../experiments/EXP-0685-rom1-div-ready/) |
 
 ### DIALOGUE-101
 
@@ -2701,6 +2707,8 @@ the identity is that card's and stays Unknown here. The read that settles it: a 
 classifying each site, and the store's loader string. No run is needed.
 
 **Extends.** `REG-NPC-089` (the same draw pair; adds the paths and the no-unit exit), `DIALOGUE-054`, `DIALOGUE-064`, `DLG-PORTRAIT-036`, `UNIT-PICT-036`, `TERR-LIGHT-019`.
+
+**Amended.** By `SPR256-143`: the file in `[L07539]` is `graphics\interface\t_back.bmp`, from its one store at `L22935`.
 
 ## Page numbers: gaps, repeats and order
 

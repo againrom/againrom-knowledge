@@ -83,6 +83,11 @@ and initial attenuation to -700. Their default arrow/endcap step is therefore
 conversion. Later arbitrary range writers remain outside the selected read.
 — MENU-118
 
+The dialog stores a volume as a signed 32-bit whole number of hundredths of a
+decibel, truncated from the quadratic conversion of the integer position: 0 down
+to -5000 at the default range (Medium: range writers not searched). The position
+itself is not stored. — MENU-308
+
 The selected settings builders request these 24-pixel-high rectangles.
 They are constructor geometry, with the existing owner confidence limits.
 — MENU-073, MENU-075
@@ -102,7 +107,11 @@ The nondegenerate drag request `0x468` carries
 `clamp(trunc((N-1)*(y-T-24)/(H-3*(W-4))),0,N-1)`.
 Drawing and drag use different denominators. Vertical key arms belong
 to the associated list/text control. A held-left move can be offered
-to down again; native repeat cadence is Unknown. — MENU-119
+to down again. While the button stays down the poll's message 0x400 does the
+same, first after more than 150 ms, then more than 66 ms apart: a held arrow
+repeats its request, and a held track repeats its own until the thumb lies under
+the pointer, where the press becomes a drag. On a horizontal slider only a held endcap repeats. The
+observed interval is Unknown. — MENU-118, MENU-119, MENU-304
 
 Degenerate geometry, negative ranges, zero-range first paint, native drag
 delivery and wheel routing outside the named help dispatcher population
@@ -165,6 +174,10 @@ message ids only. — MENU-143
 | Tavern roster | selects an occupied cell | runs the press again at the `0x203` point, then hires, dismisses or opens the talk dialogue |
 | Chargen statistic panel | attempts one `+` or `-` step | runs the press again at the `0x203` point: a second step attempt within the cost and 15..45 bounds; a refused step is silent |
 
+Push buttons, list rows, Esc-panel buttons, school cells and the main menu have a stub in slot `+0x5c`. After it a
+button or a cell finds no pressed state, so its second release does nothing. The main menu's release tests no latch, but
+posts nothing when the held pointer left the pressed item; whether it still gets the second release after closing is Unknown. — MENU-340, MENU-195
+
 The list's double click reads no point. The other character-generation panels
 have no double-click action. — MENU-144, MENU-145, MENU-146
 
@@ -205,6 +218,8 @@ Gold uses the same edit class. Character-generation name entry is a
 different class with a glyph caret and ten-byte limit. — MENU-126,
 MENU-088, MENU-090, TEXT-075, TEXT-076, TEXT-NAMEIN-024
 MENU-088's explicit Backspace selection-reset clause is retracted.
+Backspace removes the byte before the caret, also when text is selected, and
+leaves the selection fields unchanged; at caret 0 it does nothing. — MENU-369
 TEXT-NAMEIN-024's former vtable base, slot index and caret-clock clauses
 are partially retracted; the name-field limit and corrected class identity stand.
 

@@ -235,15 +235,15 @@ runs the full write. The new file holds (Medium where marked):
 | A +8 | the application list key |
 | A +0xc | text 1 of the pre-create screen, or text 1, a separator string (unread, Medium) and text 2 before its `:` |
 | A +0x2c | the pre-create code shifted left by 6: 0, 0x40, 0x80 or 0xc0 |
-| A +0x2d | client object +0x28 (Unknown (no store read)) |
+| A +0x2d | client object +0x28: the chosen face (R2-ENGINE-5226) |
 | A +0x2e | the chosen skill, else the Start unit's +0x23c |
 | A +0x2f | 5 |
 | A +0x30 | N of a `:N` suffix of text 2 when 1..16, else 0 |
 | E +0..+0xc | 0 |
 | E +0x10 | 1000 |
 | E +0x14..+0x17 | the preview unit's four statistics after the template |
-| E +0x18 | client object +0x1c (Unknown (no store read)) |
-| E +0x1c | Unknown |
+| E +0x18 | client object +0x1c: 0 (R2-ENGINE-5226) |
+| E +0x1c | client object byte +0x118: 0 (R2-ENGINE-5226) |
 | E +0x20..+0x30 | the preview unit's skill experience +0x240..+0x250 |
 | B | the client copy +0x3f70, which creation zeroes |
 | D | from the static buffer: three header bytes the template's copy does not write, two zero words, the records' length, then the preview unit's 12 worn records (unit +0x74, +0x78, slots 3..12) |
@@ -271,7 +271,7 @@ offset 0x4c drive a cleanup scan; its writer was not found. — R2-SESSION-022
 
 The EN multiplayer character list reads every `*.a2c` of the current directory, checks the magic
 and the checksum, takes the name from section A +0xc and keeps the file only when A +8 equals an
-application value (+0x3d8, source Unknown; an A +8 of 0x529c0291 or 0xbaadf00d is first replaced
+application value (+0x3d8, the dword of message 0xe, R2-ENGINE-5231; an A +8 of 0x529c0291 or 0xbaadf00d is first replaced
 by +0x3d8). It orders the kept files by file time and appends one text entry; OK on that entry
 runs the creation routine, which creates a new character in memory and writes no file (callees unread, Medium).
 Medium that the entry means "new character". — R2-ENGINE-1840, R2-ENGINE-1853
@@ -384,7 +384,7 @@ the presses of Accept, Delete and Cancel request Click_Ok, Delete and Undo, Rena
 painter compares no row (R2-ENGINE-3932). The EN builders `L2.16933`, `L2.16934` and `L2.16935` create base buttons
 with the listed commands; child 0xa of view `L2.08707` is disabled while its +0x68 is 0, and which screens and buttons
 the owner's names denote is Unknown (R2-ENGINE-3934). These claims amend R2-ENGINE-246, R2-ENGINE-1304,
-R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845, R2-ENGINE-1852 and R2-ENGINE-2759.
+R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220], R2-ENGINE-1852 and R2-ENGINE-2759.
 
 ## Shop deal writer calls and the RU strength refusals (additions)
 
@@ -421,7 +421,7 @@ clear deletes it when its first line equals a string whose content is unread; th
 (R2-SESSION-776, amending R2-ENGINE-2630 and R2-SESSION-671). A+0x2f bit 0 (EN) has two readers in a bit-0 load census,
 the join submit (set: statistics packet 0x48, which carries no file items; clear: upload) and the Esc write; the EN
 server loader does not read it (R2-SESSION-777, amending R2-SESSION-514; Medium). The character list's owner key app
-+0x3d8 (EN) is, by the store in the client handler (Medium), the dword of message 0xe, or 0 by two other stores; the
++0x3d8 (EN) is, by the store in the client handler (R2-ENGINE-5231), the dword of message 0xe, or 0 by two other stores; the
 message's dword comes from a zero-fill global with no direct store (R2-SESSION-778, amending R2-ENGINE-1840 and
 R2-ENGINE-2794; Medium for the value 0).
 
@@ -453,3 +453,21 @@ R2-ENGINE-2794; Medium for the value 0).
   reference to it, and RU was not scanned at its entry (R2-ENGINE-4586; amends R2-ENGINE-1852).
 - Transport kind 4 is Winsock; the other kinds open COM objects. The Multiplayer Church acts only under kind 4, so under
   a COM provider a use does nothing after the kind test (R2-ENGINE-4587; amends R2-ENGINE-2632 and R2-ENGINE-3083).
+
+## New character after a game, section B and the server key (additions)
+
+EN `allods2.exe`, static reads.
+
+- **After a joined game.** Leaving deletes the client's unit object. A New Character then gets a new one, so E +0x18 and E
+  +0x1c are 0. A +0x2d is the chosen face. Without a click it is the face of the character loaded or played last (Medium).
+  D bytes 0..2 stay 0 in a process that has hosted nothing (Medium). — R2-ENGINE-5226, amending R2-SESSION-670
+  and R2-ENGINE-3730, which is partially retracted
+- **Section B.** A join that loads the file copies its 0xa00 bytes to Player +0x44, the count array the unit cards read. A new
+  character joins by its statistics and brings zeros; the campaign takes the counts from the SAV only. That the counts of a
+  file reach that mission's cards is Medium (no run). — R2-ENGINE-5225
+- **First write.** A Player's last-write time is 0 until the first write, so the award's 15000 ms gate, which runs only when
+  Session +0x74 is not 0, passes on a machine up for more than 15 s. The award that writes the file runs in the process that ticks the server, not in a joined client (Medium).
+  Mode 0 is a joined client and mode 3 a server-only process, which corrects the partially retracted R2-ENGINE-1845. — R2-ENGINE-5220, amending
+  R2-ENGINE-2170
+- **Server key.** +0x3d8 filters `*.a2c` files only. Displacement 0x3b8 has no non-stack operand in EN and RU `allods2.exe`
+  and RU `a2server.exe`; it is the first game's offset. — R2-ENGINE-5231, amending R2-ENGINE-2794 and R2-SESSION-778

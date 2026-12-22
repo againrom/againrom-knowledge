@@ -453,3 +453,10 @@ Of the three dword stores of 2 at `[reg+8]` outside the order code, one is an Ar
 PointEffect byte `+0x41` is 1 from both SpellEffect base constructors and `(Spell+0x0a == 0)` from the one builder store `L06026`, is saved and loaded with the effect, and when 0 skips the tick's credit stores and struck-hook call, so the tick's credit stores and hook call are skipped for a Defensive point spell; the child's resolver path is separate (AI-650, MAGIC-637; MAGIC-643, High / Medium).
 
 When a Building's computed damage reaches its HP, `R0653` releases the entries of the world list `+0x10` whose Position word `+2` matches (`R1146`) before it returns, and the strike `R0563` then stores only HP minus damage at `+0x42` before its conditional notify; no other field store is in either body (`UNIT-258`, High / Medium; the release loop of `SAV-1458` is read whole there).
+
+## Effect owner and transport residue (first game)
+
+- An effect's owner is not saved. In play it keeps the raw caster pointer after the caster dies, and the dead caster's
+  object is still allocated on the dead list; that no routine clears the pointer is Medium; a caster with `+0x3c` = 0 is never stored (SAV-1787).
+- A cast-built SpellTransport comes from an uncleared small-block pool, and no constructor, cast or tick store reaches
+  Token `+0x08` and `+0x0c`. The values of a first SAVE are residue (Medium) and are not fixed (SAV-1789, MAGIC-413).

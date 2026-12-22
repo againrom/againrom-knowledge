@@ -582,7 +582,7 @@ Evidence is `rom.exe` static analysis and the installed Data.bin Units collectio
 | UNIT-145 | The mission card and tooltip draw field groups by knowledge level L, an unclamped nibble: Health and Mana at 1, Sight and Speed 2, attack and damage 3, armour and defence 4, primary statistics 5, resistances 6, skills 7. | High | ● active (amended) | [EXP-0491](../experiments/EXP-0491-enemy-card-knowledge/) |
 | UNIT-146 | L is 7 for the local player's own units, or for any unit when global `L01661` is set; else it is the client table nibble for the unit's (type, face), 0 when none. Human and hero numbers come only from packets. | High / Medium | ● active | [EXP-0491](../experiments/EXP-0491-enemy-card-knowledge/) |
 | UNIT-147 | The table nibble is `min(kills>>1, 7)` of the killing Player's Diary count for one Units row, so it rises only by hero-typed kills, per killing Player and (typeID, face), not per instance; debug paths set every nibble to 15. | High / Medium | ● active (amended) | [EXP-0491](../experiments/EXP-0491-enemy-card-knowledge/) |
-| UNIT-148 | Single-player mission entry keeps the human Player and its Diary; a new campaign zeroes it; the client table is rebuilt from the Diary and is empty until a packet arrives. | Medium / Unknown | ● active | [EXP-0491](../experiments/EXP-0491-enemy-card-knowledge/) |
+| UNIT-148 | Single-player mission entry keeps the human Player and its Diary; a new campaign zeroes it; the client table is rebuilt from the Diary and is empty until a packet arrives. | Medium / Unknown | ● active (amended) | [EXP-0491](../experiments/EXP-0491-enemy-card-knowledge/) |
 
 ### UNIT-145
 
@@ -632,6 +632,8 @@ Evidence is `rom.exe` static analysis and the installed Data.bin Units collectio
 **Confidence.** Medium: loader reuse and cull are cited reads, but the path of every mission entry was not traced.
 
 **Unknown.** Whether town entry and exit rebuild the Player; the first send after mission entry (the send is gated on a change of `count>>1`, so an unchanged Diary may send nothing).
+
+**Amended.** `UNIT-417` finds no rebuild of the Player on town entry or exit. `UNIT-416` withdraws the bracket of the Unknown: mission entry sends the Diary at `L08063` without comparing counts.
 
 ## Mission-load bounds
 
@@ -2147,6 +2149,99 @@ equip it after the constructor returns, and the code after `L13963` is not read.
 
 **Unknown.** Which placements carry a `Hero` name.
 
+## The tavern client list, the first Diary send and the Player across the town (EXP-0733)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-415 | At the end of a won mission the client list keeps only the local player's own hero-band units above -10 HP; tavern entry adds the stock units. No actor in the chapter-140 tavern answers `npc62` on that route (Medium). | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
+| UNIT-416 | After a LOAD the first opcode 186 is sent at mission entry (first: Medium): its server arm sends the Diary at `L08063` with no comparison of counts. Later kill sends compare `count>>1` before and after one increment. | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
+| UNIT-417 | Town entry, town exit and the next mission keep the single-player Player and never reset its Diary (Medium: no Diary writer census). A mission left without a win ends in the main menu or a LOAD; both free them. | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
+
+### UNIT-415
+
+Windows `evidence/nav/r1-rom1/q5-win-*.txt`, `r2-rom1/q5-win-*.txt`, `r3-rom1/q5-win-R1318.txt`,
+`r6-rom1/q5-win-*.txt`; callers
+`q5-callers.txt`, `r4-rom1/q8-callers-2.txt`.
+
+- The win arm of mission end calls the client cull `R0809` (`L07290`, its only call) before the town opens; with
+  `campaign+0x3bc` = 0 the arm leaves before it (`SESS-END-011`). It walks the
+  client map `+0x9b8` and keeps a unit only with bit 0 of `+0x18c` set, health word `+0xfc` above -10 and `+0x14` equal
+  to the local player `view+0x9b4`. Units of other players, mercenaries, creatures and structures go:
+  each collected key is looked up, its object deleted and its node taken out of the map (`L23518`..`L23519`).
+- Tavern entry `R1318` calls `R0645` (`L09216`): it removes the units whose byte `+0x15b` is nonzero (removal
+  `L23520`..`L23521`), sends command 0x37, for which the server rebuilds the stock units (`MERC-CMD-007`, `SAV-926`), and drains the dispatcher.
+- So the list in the tavern is the party's heroes and the stock units (Medium: what else adds to the list between the cull
+  and the tavern was not enumerated). The placements of `scn:140.alm`, or of the mission before, are not in it.
+- `npc62` is Human, Mage, Female, Face 4. The resolver `R0741` takes the first actor for which `R0742` passes
+  (`DLG-SPEAKER-023`). `DLG-SPEAKER-041` gives the terms: a hero has no bit 0x10, and the stock mages have faces 2, 2
+  and 1. None passes, and the drawable is synthesised: `graphics\equipment\fmage\4.256`.
+
+**Confidence.** High for the cull's three conditions and the tavern call. Medium for the answer: the facts of the stock
+units and of the hero bits are `DLG-SPEAKER-041`'s, and a town opened by LOAD does not pass the cull; what its client list
+holds was not read.
+
+**Unknown.** The list after a LOAD in the town. Run: EN original, a town save of chapter 140, enter the tavern, list the
+map `[campaign+0xd0]+0x9b8` with `+0x18c`, `+0x24` and `+0x20` of each element, then open the dialogue of `npc62`.
+
+**Amends.** `DLG-SPEAKER-041` (its assumption that the client holds the placements of `scn:140.alm`).
+**Extends.** `DLG-SPEAKER-023`, `MERC-CMD-007`.
+
+### UNIT-416
+
+Windows `evidence/nav/r1-rom1/q7-win-*.txt`, `r2-rom1/q7-win-*.txt`, `r6-rom1/q7-win-L23522.txt`; callers
+`q7-callers.txt`, `r6-rom1/q7-callers-L08064.txt`.
+
+- `R0099` opens a mission for a start and for a resume; the LOAD path `R1284` calls it (`L06711`). After the
+  session start it calls `R0545` (`L03843`) unless `+0x6bc` is 3 (`L23203`..`L23204`). That routine sends opcode 4 with the resume argument in dword `+0xa`.
+- The server arm `L06671` finds the Player by the word `+5` and calls `R0131(player, +0xa == 0)`. In single
+  player a resume skips the placement `R0065` only. With the server's `+0xc` nonzero the same argument also guards a copy
+  of diplomacy bytes (`L23522`..`L23523`), which sends nothing. With `Player+0x34` nonzero the routine reaches `L08063` and calls the sender `L08064`
+  for the Diary. No count is tested. With `Player+0x34` equal to 0 it logs and returns without the send.
+- So in single player the levels are sent at each mission entry, a LOAD inside a mission included.
+- After a kill, `L08149` calls `R1484`: it reads the count into a local, raises it by one while it is at most 16, and
+  sends when the Diary's `+0x2c` is nonzero and the new `count>>1` differs from the old one. The kill path reads
+  no last-sent value; its gate depends only on the count and the increment.
+
+**Confidence.** High for the two send sites and their conditions. Medium that the entry send is the first: `L08064` has
+three callers (`SAV-1718`); the other two are a kill and a chat command, and the queue before opcode 4 was not read. Medium
+for the packet's arrival at the client: the local
+transport after a LOAD was not read, and `SAV-948` leaves delivery Unknown.
+
+**Unknown.** The sub-tick of the first draw with the refilled table. Run: EN original, LOAD a mission save with nonzero
+Diary counts, log `L08064` and `L08062` with the sub-tick and point at a creature of a counted row at once.
+
+**Amends.** `UNIT-148`, `SAV-1172` (the first send after entry or LOAD). **Extends.** `UNIT-145`, `SAV-997`,
+`SAV-1718`.
+
+### UNIT-417
+
+Windows `evidence/nav/r1-rom1/q8-win-*.txt`, `r2-rom1/q8-win-*.txt`, `r3-rom1/q8-win-*.txt`, `r4-rom1/q8-*.txt`,
+`r6-rom1/q8-win-*.txt`; callers `q8-callers.txt`, `r4-rom1/q8-callers-2.txt`, `r6-rom1/q8-callers-R1566.txt`.
+
+- The constructor `R0201` has six call sites: `L13228`, `L13229` (join), `L13230` (map loader), `L13231` and
+  `L13232` (named script players) and `L23524` (class factory for LOAD). The Diary constructor with an
+  owner, `R1565`, is called only from it (`L08333`). A second one, `R1566`, clears the owner `+0x2c` and has two
+  callers: the class factory `L23525`, which serves the archive read, and `R0656`, which stores the new object at
+  `actor+0x1e4` (`L23131`..`L13974`), the actor's own Diary (`SAV-982`), not at `Player+0x40`. That no other code replaces
+  the pointer `Player+0x40` was not searched (Medium).
+- Win: the arm of message 0x41d calls the client cull and the server cull `R0826`, then opens the town. The server cull keeps a Player
+  only when `+0x28` is 0 and the name is not `Self` (`L07386`..`L16791`, `SAV-1358`). For a kept Player it clears
+  byte `+0x3d`, deletes its units outside the class band 0x21..0x3f and refills the
+  heroes' health and mana. It does not write `+0x40`. The other Players are deleted. The teardown `R1303` does not run.
+- Next mission: `R0423` (one caller, in `R0128`) takes the first Player of the list for roster entry 1 when the
+  session is single-player and the list holds one Player, and writes `+0x28` and `+0x44`. The join `R0913` and
+  `R1575` look a Player up by name first and build one only when none is found; `R0474` does so for `Outposts`.
+- No win: `campaign+0x3bc` is 0, `L07930` runs the cull, then posts 0x421. The main menu `R0816` calls `R1303`
+  (`L23072`), which frees the server object with its Players. A new campaign builds an empty Diary. Load Game
+  from the failure panel reaches the arm `L06707` (`VIDEO-MUSIC-063`), which calls the same `R1303` (`L14112`) and
+  then the LOAD path `R1284`; that builds the Player from the file, Diary included (`SAV-847`).
+
+**Confidence.** High for the constructor census, the cull and the loader arm. Medium for "never reset": the routines on
+the route were read, but writers of the Diary's arrays and of `Player+0x40` were not enumerated across the image.
+
+**Amends.** `UNIT-148` (its Unknown on town entry and exit). **Extends.** `PARTY-PERSIST-014`, `PARTY-PERSIST-028`,
+`SESS-END-011`, `VIDEO-MUSIC-063`, `AI-1472`, `SAV-1358`.
+
 ## Placed and hired persons, a dead hero's sack order, the Diary row of a created victim (EXP-0726)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2236,6 +2331,120 @@ body: which of the sites a script instant reaches was not read, and the census s
 
 **Extends.** `UNIT-147`, `SAV-842`.
 
+## Order, occupancy, step-cost word and regeneration stamp writers (EXP-0734)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-427 | None of the row 5 callees `AI-350` left unread writes the order's stage, victim or progress (Medium, direct calls); the approach `R0042` stores progress 3; the pursuit pass runs only with progress 0 | High / Medium | ● active | [EXP-0734](../experiments/EXP-0734-rom1-saves-3/EXP-0734.md) |
+| UNIT-428 | ROM1 occupy `R0050` has 6 call sites: placement, teleport, script relocation, the stepper on a cell change, 2 in bodies nothing found calls; it sets mover `+0x82..+0x85`, which the join walk's new mover returns to 0 | High / Medium | ● active | [EXP-0734](../experiments/EXP-0734-rom1-saves-3/EXP-0734.md) |
+| UNIT-429 | No live reader of ROM1 mover `+0x72` was found but the raw SAVE copy (Medium): its 2 loads lie in the body `L07128`, which nothing found calls; a changed speed or cell cost acts at the next transit start, which reads both | High / Medium | ● active | [EXP-0734](../experiments/EXP-0734-rom1-saves-3/EXP-0734.md) |
+| UNIT-430 | ROM1 actor `+0x138` is stamped at the start of a swing or cast, by turn and step messages and by the constructor; no cancel writes it, so a cancelled action keeps its stamp, which can lie in the future | High / Medium | ● active | [EXP-0734](../experiments/EXP-0734-rom1-saves-3/EXP-0734.md) |
+
+### UNIT-427
+
+Direct-call closure `evidence/data/row5-closure.txt`; windows `evidence/nav/r6-rom1/q4-win-*.txt`; census
+`evidence/nav/r9-rom1/q4-callers-4.txt`; window `evidence/nav/r10-rom1/c-win-R0042.txt`; reference search
+`evidence/data/into-L23526.txt`.
+
+- Closure. The direct calls of `R0051`, `R0036`, `R0052`, `R0053`, `R0054`, `R0055`, `R0056`,
+  `R0057`, `R0058` and the callees of `R0050`, followed to depth 6, are 169 functions. The hits at
+  displacements 0x158 and 0x5c are the Unit constructor (`L16780`, `L13246`), the class initializer `R0184` and
+  `L16210`, all on a trigger's temporary caster, a different actor.
+- Writers. The approach `R0042`, which the executor calls for rows 5 and 8, runs the pursuit pass and then, when the
+  actor is off a cell centre, stores progress `ord+0x09` = 3 (`L00107`) and `ord+0x15` = 0 (`L16196`), as `AI-350`
+  reads. The other writers are the executor and the order setters (`AI-350`, `AI-1512`).
+- Tail replacement. The pursuit pass `R0043` rebuilds or shortens the static route at actor `+0x15c`. Its direct
+  callers are the executor (`L06939`), `R0042` (called by the executor at `L06107` and `L00106`) and two
+  sites in bodies that have no direct call and no address reference (`L14182`, `L14183`).
+- Reach. The executor tests `ord+0x09` first (`L00572..L00547`). Progress 1 (strike) and 2 (cast) take the switch
+  arms `L00092` and `L00093`, which end at the tail `L00010`; the pass that clears the progress also ends
+  there. The kind dispatch, and with it the pursuit pass, runs only with progress 0. Other
+  writers of the list at `+0x15c` were not searched.
+
+**Confidence.** High for the reach: the test, both arms and the callers are listed. Medium for the closure's absence:
+it follows direct calls only, it is cut at depth 6, where 40 of the 169 functions lie with their callees not followed,
+and the virtual slots `+0x1c`, `+0x20` and `+0x24` called inside it were not expanded.
+
+**Amends.** `AI-350` (its Unknown on the unread callees). **Extends.** `AI-1512`.
+
+### UNIT-428
+
+Census `evidence/nav/r2-rom1/q5-callers-R0050.txt`, `evidence/nav/r3-rom1/q5-callers-2.txt`; windows
+`evidence/nav/r3-rom1/q5-win-*.txt`; reference searches `evidence/data/into-L23527.txt`,
+`into-L07101.txt`; review windows `evidence/nav/r10-rom1/c-win-L23528.txt`, `c-win-L14219.txt`, `c-dw-L23529.txt`,
+`c-win-L23530.txt`.
+
+| Site | Routine | When |
+|---|---|---|
+| `L06653` | placement `R1145` | an actor is put on the map |
+| `L02042` | stepper `R0047` | the Position's cell word changed in this step |
+| `L07169` | `R0039`, operation 0x1a | the arrival cell's record relocates the actor (`UNIT-374`) |
+| `L17470` | teleport `R1055` | a teleport lands |
+| `L17469` | body at `L07101` | called once, at `L17477`, from a body with no call from outside `L07101..L23531`; 12 dword matches, none equal to the body's start |
+| `L07127` | body at `L07128` | no call; one dword match is the operand of the jump in `R0469`, whose table `L23529` holds targets inside `R0469`; the other falls inside another instruction |
+
+- A step inside one cell jumps past the call to `L02043`. The occupy runs once per cell entry, not once per step.
+- `+0x82..+0x85` are Position bytes copied at that call (`MOVE-240`), so between two entries they hold the cell and
+  sub-cell of the last entry, not the current one.
+- Exception: the join walk `R0065` places the member (`L06656`, `L06655`) and then replaces its mover by a new one
+  from `R0206`, which clears all 180 bytes (`L23532..L14157`). A carried member holds 0 there until its first cell
+  entry (`SAV-1213`, `SAV-1761`).
+
+**Confidence.** High for the six sites, each read around its call, for the join walk's replacement and for "no call or
+reference found". Medium that the two bodies never run: a computed target is outside a rel32 and a dword scan.
+
+**Extends.** `MOVE-121`, `MOVE-240`, `SAV-1213`, `SAV-1761`, `UNIT-374`.
+
+### UNIT-429
+
+Census `evidence/nav/r3-rom1/q6-disp-72.txt`, `evidence/nav/r2-rom1/q6-callers-R1345.txt`; window
+`evidence/nav/r9-rom1/q6-win-R1088.txt`.
+
+- Loads. `L07147` and `L07148`, both in the body at `L07128`, for which no call or reference was found (`UNIT-428`).
+- Stores. `L07161` at the occupy, `L07162`, `L07163` and `L07164` in `R0039`, and `L07156` in the uncalled
+  body. The serializer copies the byte range raw (`SAV-TURNLOAD-822`).
+- Transit start. `R1088`, called once (`L06858`), reads actor `+0x8c`, or the Group's speed byte when it is
+  nonzero, and in domain 1 the height difference and the mean of the two cells' cost bytes (`R1087`). It uses no
+  saved `+0x72`.
+- Consequence. A speed or cost change between two crossings changes the duration of the next transit started after it. It
+  does not change the running one, and `+0x72` plays no part in either.
+
+**Confidence.** High for the two loads, the missing call or reference of their body and the transit start's sources.
+Medium for the reader negative: a read through a computed pointer is outside a displacement census, and a computed
+call of the body is outside both scans.
+
+**Amends.** `MOVE-240` (its two loads are not live). **Extends.** `MOVE-426`.
+
+### UNIT-430
+
+Census `evidence/nav/r2-rom1/q7-disp-138.txt`; windows `evidence/nav/r3-rom1/q7-win-*.txt`,
+`evidence/nav/r4-rom1/q7-win-*.txt`, `evidence/nav/r5-rom1/q7-*.txt`,
+`evidence/nav/r10-rom1/c-win-R1380.txt`.
+
+| Store | Value | Reached from |
+|---|---|---|
+| `L16781` | 0 | the Unit constructor |
+| `L02470` | clock + argument | turn and step messages (`R0550`), and the swing start (`L05237`, `R0245`, `R0549`) with reach 1 or less |
+| `L02469` | clock + delay | `R1064`, from the swing start `R0549` when the reach byte is above 1 (`AI-561`) |
+| `L23533`, `L16038` | clock + delay | cast admission `R0268`, at the start of a cast |
+| `L23534` | clock | `R0619`, from `R0269` |
+
+- The LOAD arm reads the dword raw (`L23535`).
+- The swing's stamp is set at phase 0 with the clock plus actor `+0x134` and `+0x135`, not at the release of the strike.
+- Cancel. The interrupt `R0014` and the cut routine `R1380`, both read whole, have no store there, and the census
+  shows no other actor store. `SAV-1771` lists what the two routines do store. A cancelled
+  strike or cast keeps the stamp of its start.
+- Effect. `R0654` compares clock minus stamp with 0x50 as signed numbers (`L23536`), so a stamp in the future gives
+  rate 1.
+- After LOAD. No post-load callback writes the stamp. They all run before the first stepper call (`SESSION-223`); the
+  first regeneration is at that stepper's phase 12 of 16.
+
+**Confidence.** High for the stores, the constructor and the cancel body. Medium for the caller lists, direct calls only.
+
+**Amends.** `SAV-1355` (stamps also come from turns, steps and casts, and a swing stamps at its start), `AI-561` (the call
+it names the release runs at phase 0, `L05237`, before phase 5). **Extends.**
+`SESSION-223`.
+
 ## General resistance, attack types 6 to 9 and a hero without its row (rom1-ai-4)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2310,6 +2519,159 @@ whole: the clear mage bit is `HERO-163`'s inference, and `R1568` and the remaini
 a hero and read `actor+0x0c`, `actor+0x0e` and drawable `+0x20`, `+0x18c`.
 
 **Extends.** `HERO-163`, `HERO-164`, `HERO-253`.
+## A dead hero's class after LOAD; stride boundary and refused step (EXP-0736)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-451 | After a ROM1 LOAD a party hero dead at stage 2 to 4 is drawn with the class derived from the body's slots (Medium): the drawable is built with class byte 0, and none of the four register stores left open writes 6 to it on LOAD. | High / Medium / Unknown | ✔ promoted | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md) |
+| UNIT-452 | At a stride boundary ROM1 calls fixed routines only: the step frees the claim, clears the dynamic route list and stride counters and ends the order step; a step refused for facing keeps the next cell, the claim and the order step. | High / Medium / Unknown | ✔ promoted | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md) |
+
+### UNIT-451
+
+Windows `evidence/nav/r4-rom1/q5-basector.txt`, `evidence/nav/r2-rom1/q5-ctorcopy.txt`, `q5-loader84.txt`, `q5-occupy.txt`, `evidence/nav/r3-rom1/q5-creation.txt`,
+`q5-arm76.txt`; censuses `evidence/nav/r4-rom1/q5-copycallers.txt`, `q5-overlap.txt`.
+
+The four stores to a byte `+0x84` that `ANIM-209` left open:
+
+| store | object | value |
+|---|---|---|
+| `L02485` | drawable, base constructor | 0 |
+| `L02486` | drawable, copy constructor | the source's byte |
+| `L02487` | a record of the saved Projectiles section, not an actor | from the file |
+| `L02488` | the ground mover `[actor+0x154]` | a cell byte |
+
+- The copy constructor's callers are the copy routines `R0595` and `L03008` and the routine at `L23537`; the LOAD path found does not
+  call them.
+- Stores of any width at `+0x81` to `+0x83` that could overlap the byte: two, both byte stores of the mover (`L02490`, `L02491`).
+- On LOAD the entry state creates the drawable (`L09188`) and derives its class from its items through `R0551` (`L03209`). The item message `0x76`
+  derives it again (`L03214`).
+- The stage arms that store 6 take only stage 0 or 1 to stage 1 (`ANIM-209`). A body at stage 2 to 4 does not enter them.
+- The save holds no drawn class of an actor; the class is the client's own.
+
+**Confidence.** High for the four stores and the overlap census. Medium for the result on screen: no original run was made.
+
+**Unknown.** Run: a party hero dead at stage 2 to 4 with a weapon in the body, SAVE, LOAD, and compare the drawn class.
+
+**Amends.** `ANIM-209`: the four untraced stores are traced. **Extends.** `HERO-191`.
+
+### UNIT-452
+
+Windows `evidence/nav/r3-rom1/q11-stepper.txt`, `q11-executor.txt`, `q11-stepstart.txt`, `q11-turn.txt`, `q11-turnstep.txt`, `q11-release.txt`,
+`evidence/nav/r1-rom1/q9-div-a.txt`, `evidence/nav/r4-rom1/q11-claim.txt`.
+
+Offsets are in the mover `[actor+0x154]` unless named.
+
+- Each step `R0047` raises `+0xac` and adds `+0xb0` and `+0xb1` to the position. On a new cell it releases the old cells (`R0057`), stores the cell
+  and its cost, and occupies the new ones (`R0050`). When `+0xac` reaches `+0xaa` it centres the position.
+- Boundary, `R0039` at the centre: `+0xaa`, `+0xac` and `+0xa8` become 0; the claim of the cell at `+0x70` is released (`R0046`); `+0x80` and
+  `+0xa6` become 0; the dynamic route list `actor+0x17c` to `+0x18c` is emptied (the static route at `actor+0x15c` is not touched here); then the special cell record of type `0x1a` is handled.
+- The executor (`L00096`) sets `actor+0x54` to 1 after each step. At the centre it clears the order's progress byte `+0x09` and
+  `actor+0x54`, so the next tick chooses again.
+- Start of a step, `R0054`: with no route it only turns (`R0249`). Else it stores the next cell `+0x06` and its own cell `+0x70`, moves the claim to
+  the next cell (`R0257`: `+0xa6`, plane bits `0x80` or `0x40` by domain) and compares the current direction with the wanted one.
+- Equal: it plans the stride (`R1088`) and makes the first step at once.
+- Not equal: the refusal. `R0056` turns and returns nothing. `+0x06`, `+0x70`, `+0x80` and the claim stay, the order's
+  progress stays, and no stride counter is set. The next tick enters again.
+- Turn `R0056`: the wanted byte is stored; an arc below `0x21` at rest (`+0xa0` = 0) snaps and gives turn length 1; else the direction moves by the turn
+  rate `+0x0a`, `+0xa4` gets the arc divided by the rate, rounded up, `+0xa0` = 1 until the two are equal, and `+0x9d` counts the steps.
+- Virtual calls in these bodies are the size and domain getters (`+0x1c`, `+0x20`). No callback slot is called. A rate of 0 has no guard before the divide.
+
+**Confidence.** High for the bodies and their stores. Medium that nothing else runs: the callees' own calls were not all followed.
+
+**Unknown.** The effect of the kept claim on another unit while a mover turns. Run: two movers whose next cell is the same, one of them
+facing away; log the claim plane and both positions per sub-tick.
+
+**Amends.** None. **Extends.** `UNIT-374`.
+
+## Voice reply clock and the idle group member (EXP-0739)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-475 | A ROM1 unit with no reply yet (stamp 0, Medium) gets no command reply, stamp or random draw while the clock is below 3000 ms (2000 for selection), at system start and after the 32-bit wrap; a stamped unit is unaffected by the wrap. | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
+| UNIT-476 | An idle ROM1 group member at its post seeks a target each turn; on equal distance and turn the later scanned one wins. In the bodies read only an AI mage draws `rand`, once or twice, to pick a unit and a Defensive spell (Medium). | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
+
+### UNIT-475
+
+Windows `evidence/nav/r1-rom1/q10-v6c.txt`, `q10-v70.txt`, `q10-v74.txt`, `q10-v78.txt`, `q10-v7c.txt`, `evidence/nav/r2-rom1/q10-imp.txt`, `q10-stamp.txt`.
+
+- The five reply readers `R0578`, `R0579`, `R0580`, `R0581` and `R0582` call `timeGetTime` (`L00849`), subtract the stamp
+  `+0x190` in 32 bits and compare the difference unsigned with 3000 (selection `R0579`: 2000).
+- When the difference is smaller the routine leaves before it stores the stamp and before it calls `rand`.
+- The stamp of a new drawable is 0 (`ANIM-120`). The difference is then the clock itself: the reply is refused while the clock is 0..2999 and
+  accepted from 3000.
+- The clock starts with Windows, not with the game. It wraps after 2^32 ms, about 49.7 days. In the first 3000 ms after the wrap a
+  drawable that never spoke is refused again.
+- A drawable that spoke before the wrap keeps the right difference, because the subtraction wraps too. It is refused only when less than
+  the limit has passed, or when the time since its last reply is within the limit of a multiple of 2^32 ms.
+- The hurt reply stores the same stamp under its own limit of 1500 ms (`ANIM-120`), so a drawable that already gave one is a stamped one.
+- A refused click does not start the pause. The next click at 3000 ms or later speaks.
+
+**Confidence.** High for the comparison: the five bodies are short and read whole, and the import is named. Medium that every drawable starts
+with stamp 0 (`ANIM-120`).
+
+**Unknown.** None for these readers. The stamp of a drawable made by a bulk copy stays open in `ANIM-120`.
+
+**Amends.** `ANIM-120`: the result it left Unknown in the first 3000 ms and at the wrap is read.
+
+### UNIT-476
+
+Windows `evidence/nav/r1-rom1/q12-patrol.txt`, `q12-guard.txt`, `q12-acquire.txt`, `q12-gap.txt`, `q12-filter.txt`, `q12-turn.txt`, `q12-heading.txt`, `q12-mage.txt`,
+`q12-heal.txt`, `q12-buff.txt`.
+
+- Patrol `R0159`: when the current cell equals the waypoint `ord+2`, the next ring node becomes `ord+2` (the head after the tail), then the member
+  gets a move there (`ord+8` = 1). The change happens in the turn of arrival, without a wait.
+- Guard `R0137`: on the first run it stores its cell as post. Farther from the post than sight `+0xa5` it walks home. With a candidate
+  near the post it calls the engage `R0009` (`AI-GUARD-007`). Otherwise it calls the standing acquire `R0022` (`L00335`).
+- Patrol calls the guard (`L00345`), so a patrol member and a guard member both reach the acquire and, for an AI mage without a target, the
+  draws below.
+- Acquire `R0022`: it starts with distance reach + 1 and turn 0xff. A nearer candidate wins. At equal distance within reach a
+  candidate wins when its turn is less than or equal to the best. So of two targets with equal distance and equal turn the later in the
+  list wins. A flier counts one cell farther unless the member flies.
+- Found: `ord+8` = 6 with the target. Not found: an AI member gets `ord+8` = 0x0b; a mage first tries `R0113`. A member of a human player goes to
+  `R0015`.
+- When the member stands in the middle of its cell and still claims another, the claim is cleared.
+- Random numbers: none in the scans and compares. The AI mage path can call `R0394`, which draws once at `L01758`, and again at
+  `L01759` when the unit drawn is of the same Player, needs no healing and the mage has full mana. It is reached only by a mage with a book, more than 10
+  mana, the spell Heal, full health and no hurt ally.
+- An idle fighter or beast draws nothing in these bodies.
+
+**Confidence.** High for the arms, the tie rule and the two draws. Medium that no further helper of the idle turn draws: the callees of
+the mage path were followed only through the bodies named here.
+
+**Unknown.** The name `group_move_setter` of the question is not in the function registry, so no address was matched to it. Run for the draws:
+map 10, one AI mage with Heal at rest, breakpoint on `rand`, 32 turns.
+
+**Extends.** `AI-ACQUIRE-002`, `AI-340`, `AI-786`, `AI-GUARD-007`.
+
+## The weight word of an item whose weight column is negative (EXP-0742)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-487 | The armour, shield and weapon constructors do not test the weight column's sign: -1 stores 0 at `+0x4a` when the factor product is below 1.5 and a negative word otherwise. One shipped row, weapon `rem`, holds -1. | High / Medium | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
+
+### UNIT-487
+
+Listings `evidence/nav/r3-rom1/q10-*.txt`; table counts from `tools/weightcols` on both roots.
+
+- The base constructors store 1 at item `+0x4a` (`L23538`, `L23539`, `L23540`).
+- The fills replace it: armour at `L04728`, shield at `L04729`, weapon at `L23541`. Each computes column 3 times the
+  material's `+0x38` times the shape's `+0x38` plus 0.5, truncates toward zero and stores the low 16 bits.
+- None of the three compares column 3 with anything. The weapon fill does compare column 11 with -1 and then stores a
+  default (`L23542`), so the missing test is particular to the weight.
+- With column -1 the sum is 0.5 minus the factor product. A product below 1.5 gives 0, because -0.99 is cut to 0. From
+  1.5 it gives -1, from 2.5 it gives -2. The load sum reads the word as signed (`ITEM-STACK-003`), so such an item would
+  lighten its owner.
+- A magic item (class 14) keeps the 1 of its base constructor (`ITEM-MAGROW-177`).
+- Shipped tables, equal in EN and RU: column 3 is negative in one of 66 rows, weapon row 23, named `rem`, with -1. It is
+  0 in one row, `BareHands`. Armour runs from 3 to 100, shields from 10 to 100.
+- The shape factors run from 1 to 1.3 and the material factors from 0.2 to 2. Over all 80 pairs -1 gives 0 in 68, -1 in 11
+  and -2 in one.
+
+**Confidence.** High for the three stores, the missing test, the arithmetic and the counts. Medium that no shipped object uses
+row `rem`: its name reads as a remark, and the maps and shop lists were not searched for it.
+
+**Extends.** `ITEM-STACK-003`.
+
 ## Cast reference, relocation cell, dead records and Building slots (EXP-0727)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2432,3 +2794,198 @@ classes were set aside by their routine.
 **Unknown.** Whether the server uses `+0x48` at all: the client takes the range from the row (`TERR-FOG-276`).
 
 **Amends.** None. **Extends.** `SAV-1385`, `SAV-1410`, `UNIT-STRUCTZERO-080`.
+## State word and order pointer of dead actors, and the Light and Darkness attachment (EXP-0732)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-403 | In a SAVE a dying actor's Unit `+0x50` is 0 and an actor past teardown has 0x10 (Medium: `SAV-1169` leaves order setters open); Order `+0x90` holds the address of the order's word list in every stage and names no record of the file. | High / Medium | ● active | [EXP-0732](../experiments/EXP-0732-rom1-saves-2/) |
+| UNIT-404 | Light and Darkness areas attach an Effect with id 12 or 17 to each actor they reach (timed mode Medium); on a plain Unit Light lowers sight `+0xa4`, on a Humanoid Darkness lowers `+0xe4` and `+0xa4`; no save or run read here shows it. | High / Medium / Unknown | ● active | [EXP-0732](../experiments/EXP-0732-rom1-saves-2/) |
+
+### UNIT-403
+
+Windows `evidence/nav/r2-rom1/q6-win-L04385.txt`, `q6-win-R0208.txt`; census `evidence/census/`; inputs
+`evidence/inputs.tsv`.
+
+- Dying. Every actor tick with health at or below 0 stores 0 at `+0x50` and `+0x54` (`L04557`, `L04558`), before the stage
+  byte `+0x13c` is tested.
+- Teardown `R0208` stores 0x10 at both (`L00609`, `L00607`). The decay routines hold no store to `+0x50`
+  by `SAV-1169`; they were not read here.
+- Exceptions. `SAV-1170` holds one record in each group, dying and dead list, with 0xb at `+0x50`; the producer is not recorded.
+- `Order+0x90` is the pointer of the order's own word list (`SAV-1113`). Neither window stores it. SAVE writes the order's 148
+  bytes raw and LOAD replaces the pointer with a new list without reading it.
+
+| stage `+0x13c` | where | records in the 9 named files | records in all 31 files | `+0x50`, `+0x54` |
+|---|---|---|---|---|
+| 1 | in a Group | 4 | 4 | 0, 0 |
+| 3 | dead list | 2 | 8 | 0x10, 0x10 |
+| 4 | dead list | 1 | 84 | 0x10, 0x10 |
+| 5 | dead list | 0 | 26 | 0x10, 0x10 |
+
+- "Every stage" means the stages 0, 1, 3, 4 and 5 of this census; stage 2 occurs in no file.
+- `Order+0x90` is nonzero in all 304 Units of the 9 files and in all 1,274 of the 31, dead ones included, and equals the
+  identity key of no object record in the same file. The dead records also keep their last `ord+0x08` and `ord+0x09`.
+
+**Confidence.** High for the stores and for the pointer. Medium that no order setter changes `+0x50` of a dying or dead
+actor (`SAV-1169`). Medium for stages 4 and 5: 83 of 84 and all 26 records lie in files whose authorship rests on the class
+of `SAV-796` only.
+
+**Extends.** `SAV-1169`, `SAV-1170`, `SAV-1113`.
+
+### UNIT-404
+
+Windows `evidence/nav/r1-rom1/q8-win-L05462.txt`, `q8-win-R0267.txt`, `q8-win-R0612.txt`;
+`evidence/nav/r2-rom1/q8-win-L14298.txt`, `q8-win-R0674.txt`, `q8-win-L23543.txt`, `q8-win-R0565.txt`.
+
+- Build. The Light arm `L05462` and the Darkness arm `L05463` create an inner Effect with the Spell's id at `+0x0c` and
+  `p/30 + 1` or `-1 - p/30` at `+0x40`; `L14298` puts it into the area object.
+- Contact. The area's per-actor step `R0267` calls slot `+0x3c` of the inner Effect for every id except 2 and 0x13.
+- Attach. That slot, `R0612`, asks `R0674` whether the mode byte `+0x3d` has the duration or the continuous bit. If
+  so, an Effect of the same id on the actor is renewed; without one a copy of 0x48 bytes is made (`L23544`), applied
+  through slot `+0x40` and appended to the actor's list `+0x20` (`L05845`). Without either bit it applies the Effect and
+  attaches nothing. `MAGIC-400` gives the two Spells a timed mode. For one stationary target on a single cell it ends the
+  attachment 14 ticks after the area's teardown (Medium); whether it outlives the teardown in play is Unknown there.
+- Apply `R0565`. Id 12 lowers `+0xa4` by the magnitude times 256 only when the actor's slot `+0x30` returns 0, a plain
+  Unit (`L17546..L17547`). Id 17 changes `+0xe4` and `+0xa4` only when it returns nonzero (`L17549..L17552`); its
+  magnitude is negative, so sight falls (`MAGIC-443`). On the other class the attachment exists and changes nothing.
+- SAVE. The Unit's Effect list is saved with the actor (`ITEM-SAVE-014`), so a SAVE during the attachment holds an Effect
+  with id 12 or 17 and the lowered word.
+- Witness. The Units and items of the 31 files hold 98 Effect records: 97 of id 0 and one of id 1; the 9 named files 42 and one.
+  None has id 12 or 17.
+
+**Confidence.** High for the attach path and the two apply arms. Medium for the timed mode of both Spells (`MAGIC-400`).
+Unknown for the sight an actor shows in play.
+
+**Unknown.** The Sight witness. Run: original, mission 10, cast Light at power 30 on a plain creature's cell; log
+`actor+0xa4`, `+0xa5` and the list `+0x20` before the first pulse, after it, and 15 ticks after the area ends; save once during
+the attachment. Darkness on the hero is the second case, `+0xe4` included.
+
+**Extends.** `MAGIC-443`, `MAGIC-400`, `MAGIC-ATTACH-016`.
+
+## Off-map actors in regeneration and saves; the equip word of owned map items (EXP-0730)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-391 | ROM1 regeneration `R0654` is called by the pass `R0860` over the on-map list; no other caller was found (Medium). An off-map actor is saved with `+0x4c` bit 0x8; LOAD leaves it off that list, so it does not regenerate until placed. | High / Medium | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+| UNIT-392 | A nonzero word of an owned type-8 element makes the ROM1 map loader equip the item, not pack it; 5 of 25 owned elements hold it. Runtime outcome Unknown: saves of unrecorded writers show it packed on map 110 and worn on map 111. | High / Medium / Unknown | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+
+### UNIT-391
+
+Windows `evidence/nav/r1-rom1/q4-*.txt`, `evidence/nav/r3-rom1/q4-*.txt`; censuses `q4-callers-*.txt`.
+
+- Callers. `R0654` has no direct call. Its address stands in three tables, slot `+0x14` of the Unit, Human and
+  Humanoid classes. The pass `R0860` calls that slot (`L04403`) for each entry of the list of `[L00240]`. The pass
+  has two direct callers, `L12768` and `L04423` (`UNIT-REGEN-130`).
+- Removal. `R0121` sets bit 0x8 of `+0x4c` and unlinks the actor from that list only. `R0122` and `R0123` put it
+  back.
+- SAVE. The Unit serializer `R0210` writes the byte `+0x4c` (`L12542`). It is reached through the Player's groups
+  (`MOVE-TICK-017`), so an off-map actor is written.
+- LOAD. The serializer reads the byte back to `+0x4c` (`L12544..L23545`). `R0414` then tests bit 0x8
+  (`L23546..L01793`) and, when it is set, skips `R0032`, the append to the on-map list. The actor returns in its
+  group, off the map, and the pass does not visit it.
+
+**Confidence.** High for the callers, the bit, its save and load, and the skipped append. Medium that no other route
+regenerates: a virtual call of slot `+0x14` through another base type is outside the census.
+
+**Unknown.** The observed health of such an actor. Run: a mission in which a script takes a wounded unit off the map;
+SAVE, LOAD, wait 1,000 ticks and let the script return it; read `+0x94` before and after.
+
+**Extends.** `UNIT-REGEN-130`, `HERO-REGEN-021`, `MOVE-TICK-017` (which states that LOAD skips these actors).
+
+### UNIT-392
+
+Windows `evidence/nav/r2-rom1/q8-*.txt`; `evidence/data/owned-elements.tsv` (`tools/almsack` on both roots),
+`unit46-saves.txt`, `unit91-saves.txt`, `save-missions.txt`, `lineage-marker.tsv`.
+
+- The word. The loader reads an element as item code (4 bytes), a word (2) and a type-9 link (4), and appends the word to
+  `record+0x28` (`L23547..L23548`). It is a separate field from the link of `ALM-EFFLINK-072`.
+- The use. For a record with an owner `R0461` tests the word of the same element (`L02223..L23549`). Zero appends
+  the item to the pack `actor+0x7c`. Any other value calls the actor's slot `+0x3c` with the item (`L04684`). The value
+  itself is not used.
+- The slot. For a Human (`R0975`) and for a Unit (`R0976`) it calls the item's slot `+0x38` with the actor and packs
+  whatever comes back. Weapon `R0850` puts itself in the hand and returns the old weapon. Armor `R0848` puts
+  itself on and returns the old piece of that slot. It returns itself, unworn, when its slot byte `+0x50` is 0
+    (`L08833..L08836`) or the class cannot wear armour. Class-14 item
+  `R0935` applies its effects to an actor with health above 0, deletes itself and returns nothing.
+- Shipped values. 38 EN and 34 RU maps hold 25 owned elements each, 5 of them with a nonzero word, always 1. Ownerless
+  elements hold 0. Map 110, unit 46: Chain Helm 0x5648, Pike 0x212f, Cuirass 0x2832. Map 111, unit 91: Two Handed Axe
+  0x7173 and Potion Big Healing 0x0e08. Names are those of `ALM-EFFPOP-073`'s corpus.
+- So by the code unit 46 starts with the pike in hand and its template bow in the pack (Medium: the template is worn in the
+  constructor, `ITEM-HUMEQ-030`, before the loader reaches the elements), and unit 91 drinks its potion while the map loads
+  and does not carry it.
+- Saves. 180 stored saves were read; 5 are in map 110 and 1 in map 111. In the 5, unit 46 wears its template
+  set, bow included, and carries the three flagged items in the pack, in file order. That is the outcome of the other branch.
+  All 14 Building records of each of the 5 hold nonzero raw bytes, which `SAV-1386` finds only in files not recorded as
+  original-written. The writer of the 5 is not recorded, so they are not evidence of an original start. `SAV-1254` reads its
+  Teleport timing from the same five files.
+- In the map-111 save (`ca6f2980...`, full tick 105) unit 91 has the flagged axe in hand, another weapon (0x2133) in the pack
+  and no potion, and all 44 Building records have zero raw bytes. That is the outcome of the equip branch. Its writer is not
+  recorded either.
+
+**Confidence.** High for the word, the branch and the shipped values. Medium for the potion: that unit 91's health is above
+0 when the loader reaches it is composed from the spawn order. Medium that the template is worn before the elements are
+reached, so that the bow is what the pike displaces. The runtime outcome is Unknown: the saves point both ways and none has a
+recorded writer.
+
+**Unknown.** What an original start shows. Run: the original from a clean install, a campaign at mission 110 and one at
+mission 111, SAVE on the first tick; read unit 46's `+0x74`, worn array `+0x198` and pack `+0x7c`, and unit 91's weapon and
+pack. Pike worn and no potion confirm this claim; the template bow worn and the items in the pack refute it.
+
+**Amends.** `ITEM-OWNED-028` (what the nonzero word does), `ALM-OWNGOLD-343` (its clause that unit 91 receives both items).
+
+## Reacquire filter order and the selected flag (EXP-0735)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-439 | In the reacquire pick `R0004` the relation, invisibility and dead-body tests run after the whole nearest pass, so a nearer invisible, non-hostile or dead candidate still keeps out farther valid ones met after it. | High | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| UNIT-440 | Drawable `+0x7c` is the selected flag, the voice chooser's first per-object test; the primary is the first flagged object in the walk of map `view+0x9b8`, with no hero preference. Phase 2 is the campaign, 1 a created network game (Medium). | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+
+### UNIT-439
+
+Listings `evidence/nav/r1-rom1/q4-*.txt`.
+
+- Per candidate, in order: distance; skip above the reach byte `+0x12c` (`L00616`); skip above the running nearest
+  (`L00800`, start value 0xff); skip itself (`L00799`); append (`L23550`); running nearest = distance
+  (`L00802`). An equal distance is kept.
+- After the loop `R0021` (`L00803`) drops a candidate whose relation bit is 0, and one with flag `0x8000` of
+  `+0x144` unless some member of the pursuer's group has a sight byte `[+0x158]+0x71` at or above its distance
+  (`L00220..L18054`).
+- Then a candidate with health `+0x94` below 1 moves to a second list (`L00804`), which is used only when the first is empty (`L00807..L23551`).
+- Consequence. A candidate that any later test rejects has already lowered the bound. If the nearest body is invisible,
+  every farther enemy met after it is absent, and the pick can end empty with a valid enemy in reach. Candidates met
+  before it stay.
+
+**Confidence.** High: both bodies read; the bound has one store and it precedes the filter call.
+
+**Amends.** `AI-360` (its Unknown on invisibility paths). **Extends.** `AI-327`.
+
+### UNIT-440
+
+Listings `evidence/nav/r2-rom1/q6-*.txt`, `r5-rom1/q6-*.txt`.
+
+- Setter, class slot `+0x14`. The unit form `L13346` stores its argument in `+0x7c` and 1 in the redraw word `+0x10c`;
+  it stands in the class tables at `L23338` and `L23339`. Clearing the flag of the primary while an item is held also
+  returns the item. The base form `R1306`, which stores the two words only, stands in seven tables, among them the
+  structures' (`L23552`).
+- What makes it "selected". The selection routine `R0212` calls the slot with 0 on the objects of the map
+  (`L23553`), and with 1 on the objects it takes: the player's own non-structures (`L23554`) or the hit object
+  (`L23555`, `L23556`). With Shift it passes the negated flag of the player's own object (`L23557`), a toggle.
+- The summary counts exactly the flagged objects in `view+0x140` and takes its primary from them
+  (`L11192..L07750`); the order builders send only flagged objects (`AI-SELECT-065`).
+- `R1505` (units) and `R1504` (structures) clear it when the object becomes hidden (`+0x78` nonzero).
+- The voice chooser `R2089` skips an object with the flag 0 (`L12862`), so a voice needs a selected object, not a
+  voice object.
+- The selection summary walks the object map from its first bucket (`L20596..L23558`) and takes the first flagged
+  object as primary (`L20592..L07750`). No class, owner or hero test stands before that store.
+- Phase `campaign+0x6bc`: 2 campaign start and load; 1 stored at `L09321`, called for result `0x44e` of the connection
+  page; 0 for `0x44f`; 3 the server. The button that returns `0x44e` has text `dialogs.txt` 86 "Create", `0x44f` text 87
+  "Join" (`L17957..L17958`). So phase 1 runs the map chosen for a created network game.
+
+**Confidence.** High for the meaning: the selection routine clears, sets and toggles the flag, and the count, the primary
+and the orders follow it; a visibility or activity flag fits none of these. High for the chooser's test and the primary.
+Medium for the two phases as the
+player names them: the link from the connection page to this button builder follows `MENU-170`.
+
+**Unknown.** Whether every map can run in phase 1. Run: EN original, Multiplayer, Create, any map; read
+`campaign+0x6bc` in the mission.
+
+**Amends.** `VIDEO-068`, `AI-SELECT-065` (their inferred meaning of `+0x7c`), `MENU-170` (the two captions).
