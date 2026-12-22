@@ -623,6 +623,10 @@ R1380 clears Spell, phase, action and command state but directly retains
 countdown, target and progress. No direct refund occurs in these finite
 bodies; whole-image refunds remain Unknown. — MAGIC-405, MAGIC-406
 
+A book cast keeps its Spell in `+0x64` after the release and after recovery. The only test at the release looks at the item
+`+0x68`: an item cast clears both references, a book cast clears neither. The next cast install, a mage's weapon cast or
+`R1380` ends the hold; the strike's weapon arm runs only for an actor that is no mage. — UNIT-373
+
 The bearing, distance and approach helpers add no direct spell payment or
 refund branch and are not called by phase-5 release. Path/step callbacks
 and native approach outcomes remain Medium or Unknown. — MAGIC-407

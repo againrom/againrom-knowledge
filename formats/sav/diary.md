@@ -150,3 +150,6 @@ consumer are Unknown. The wire grammar requires neither an owner self-reference
 nor equal/complementary arrays. Preserve both arrays and the archive relation;
 the local copy route supplies no normal actor consumer. — SAV-843, SAV-847,
 SAV-982, SAV-984
+
+The writer counts a victim under its own row byte `+0x0c` and reads no creator. A summoned Unit counts under its Units row; a
+body built from a Humans row counts under that row number up to 63 and not at all above. — UNIT-363

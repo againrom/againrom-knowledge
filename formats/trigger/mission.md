@@ -23,8 +23,9 @@ the `Hero` flag, hire or join origin and `AddHero` are not inputs. A set world f
 capacity above 1), a null primary character (`Player+0x34`) and a scan with no match all give 0. — TRIG-HEROORD-075
 
 The typeID test (called sex here) is the actor type in `{0x22, 0x24}`, class is `actor+0x4c & 4`, a bit a positive
-mana column sets, and face is `actor+0x4b & 0x3f`. Whether a shipped companion's typeID and class bit satisfy
-the tests that follow is not established.
+mana column sets, and face is `actor+0x4b & 0x3f`. The Humans rows 26 to 29 give types
+0x21 to 0x24 with the default faces 5, 1, 3 and 1, so the four hero rows satisfy the tests that follow
+as listed there (Medium for the live actor). — TRIG-215
 `k = 0` requires the primary character's own three values. `k >= 1` applies the `Flags` tokens of
 registry section `npc(21+k)`:
 
@@ -44,6 +45,14 @@ with no `Face` token requires the actor's face to equal the default face of its 
 `Hero`, `Human`, `Me`, `Start` and `Platoon` are never tested here. A token matches as a case-sensitive
 substring of `Flags`. Two ordinals can resolve to one actor. The published node table of the 38 EN maps
 uses 10001 to 10006 and nothing above. — TRIG-HEROTPL-076
+
+In 30.alm and 130.alm ordinal 10002 is the companion that `AddHero` = 22 grants before mission 30: the female
+mage of row 29 for a male primary, the male mage of row 28 for a female one, whatever the primary's class. No
+placed actor of the two maps competes; without the companion the ordinal has no match. — TRIG-215
+
+A hired unit does not match (no later naming found, Medium): the hire loop builds it with an empty name, and the scan skips an empty name
+first. An actor joined in a mission is scanned after the party's earlier members when a LOAD binds again
+(Medium for that order). — PARTY-060
 
 The resolution happens while a script is bound, once per node reference: at map load, and again when a
 saved game is restored, after the players and the actor registry are loaded. No check or instant arm

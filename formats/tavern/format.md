@@ -275,8 +275,12 @@ object's `+0x18c` bit `0x40` is clear. A synthesised object is created with
 That the bit survives the object's lifetime is Medium. Below the panel a
 synthesised `Hero` or `Human` object shows its composed face figure; one with
 neither, npc2 in the shipped campaign, takes the `infowindow` picture arm, and
-which picture it shows is Unknown.
-— TAVERN-TALKSTATS-017
+which picture it shows is Unknown. — TAVERN-TALKSTATS-017
+
+The picture of a hired and of a talk-only selection is one 160x240 draw at panel left + 11, top + 240. — TAVERN-065
+
+The `Platoon` term compares the npc id with the unit's mercenary type. npc2 is type 2, `Ballista`, so a Ballista the client
+knows answers it in place of a synthesised object (Medium). — TAVERN-066
 
 The shared card's SPELLCASTER flag is `main.txt[190]`. It requires a non-hero
 drawable (`+0x18c & 1 == 0`), a nonzero received spell-mask dword `+0x1c`
@@ -399,6 +403,10 @@ sample plays. Presses of the upper and middle buttons request nothing in the bod
 lower-button hit test, the builder's callee `R0361` and virtual callees are unread, which
 keeps these absences and the order of `Talk.wav` Medium. The tip popup's sounds are the town page's. (`TAVERN-027`, `TAVERN-028`)
 
+No table or immediate in the image holds the address of either message-line post, and no tavern routine calls one directly;
+an address computed at run time is not excluded (Medium). No Sleep action was found in the tavern handlers read (Medium).
+— TAVERN-078, TAVERN-LINES-022
+
 ## Group allocation on hire
 
 The command-0x38 handler creates one fresh Player Group per nonzero hired type,
@@ -431,6 +439,11 @@ on the restored bitmap, removed typed actors and intervening construction.
 The composed rule is Medium; a universal concrete order is not established.
 — TAVERN-ORDER-038
 
+The id bitmap is cleared when a world is constructed, as a new campaign does, and at LOAD. A mission's start or end does
+not clear it in a campaign; other session starts construct a world and do. Each tavern entry marks 15 stock ids, and no
+release of them was found: the hire commit on exit deletes the stock (Medium: the actor destructors are unread). Only the hired men's ids are released, at the next
+entry. Exact ids at a given entry remain Unknown. — TAVERN-077
+
 Read hire/dismiss changes a type flag. Talk retains the pair until exit commits
 its heard mission; the next activation reads the shortened pairs. Activation
 rebuilds the roster and clears the view's pending heard array. Native re-entry
@@ -462,3 +475,7 @@ does not settle the remaining native behavior or voice. — TAVERN-ROOTS-045
 The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
 received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
 book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).
+
+A hired or map-placed person of a class below 0x1a is drawn with the class of its type word, not from its equipment. The spawn body tests only a
+nonzero count per element, neither shelf, unlock list nor a head limit; those bound the offer in the inn view, and the hire also
+compares the money with the price. — UNIT-361

@@ -20,7 +20,7 @@ handler's four arms let the two diverge.
 | SESS-DEFEAT-065 | Campaign outcome panels block frontend stepping without clearing the server run flag; network branches are separate. | High / Unknown | ● active | [EXP-0274](../experiments/EXP-0274-defeat-modes/) |
 | SESS-INPUT-037 | The mission input precedence is a concrete tree, not overlapping polling. | High | ● active (partially retracted) | [EXP-0190](../experiments/EXP-0190-combat-controls/), [EXP-0476](../experiments/EXP-0476-backspace-descendants/) |
 | SESS-OBJ-001 | The session object is the MFC main frame window, and every `campaign+…` displacement published anywhere in this tree is a field of it. | High | ● active | [EXP-0076](../experiments/EXP-0076-session-lifecycle/) |
-| SESS-PHASE-002 | There is an explicit phase field, `campaign+0x6bc`, and the image does *not* state its value set — it is the union of a complete writer enumeration. | High / Medium | ● active | [EXP-0076](../experiments/EXP-0076-session-lifecycle/) |
+| SESS-PHASE-002 | There is an explicit phase field, `campaign+0x6bc`, and the image does *not* state its value set — it is the union of a complete writer enumeration. | High / Medium | ● active (partially retracted) | [EXP-0076](../experiments/EXP-0076-session-lifecycle/) |
 | SESS-SCREEN-003 | `campaign+0x3dc` is a second, independent state word and it is a bitmask, not a phase. | High / Unknown | ● active | [EXP-0076](../experiments/EXP-0076-session-lifecycle/) |
 | SESS-TICK-004 | There are two counters on the server singleton, not one, and the standing Unknown of `HERO-REGEN-021`, `HERO-DEATH-026` and `SHOP-LIFE-014` is closed by the pair. | High / Medium | ● active | [EXP-0076](../experiments/EXP-0076-session-lifecycle/) |
 | SESS-CLOCK-005 | The sub-tick is paced against `timeGetTime` and the image states the whole rate ladder, so "180 ticks" finally has a unit. | High | ● active | [EXP-0076](../experiments/EXP-0076-session-lifecycle/) |
@@ -112,6 +112,12 @@ handler's four arms let the two diverge.
 **Status.** ● active
 
 **Evidence.** [EXP-0076](../experiments/EXP-0076-session-lifecycle/)
+
+**Amended.** The clauses "Every one of the 62 reads is an equality test" and "no range test on this field anywhere in
+the image" are wrong: the read at `L19842` compares with 1 and branches on `jg` (`MENU-256`, `retracted.md`). "No
+jump table" is not refuted. The label "shutdown arm" does not hold: `R1323` is the join: it selects the client
+transport, takes `-waitforever` as an option (`L22624`), calls the party step `R0912` (`L22625`) and closes the
+transport only when that fails (`L22626`). The location and the writers stand.
 
 ### SESS-SCREEN-003
 
@@ -1088,7 +1094,7 @@ Instrument: Capstone linear decode, passes N14 to N16. Counts are in `evidence/d
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-124 | Scatter draws follow srand(time(0)) at L00376; a cell is refused on a bit shared with the mover byte in two planes; coordinates clamp to 8..size-9; a refused seat reaches `L06599` and `R1347` (`MISSION-SEAT-012`: the log). | High / Medium | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+| SESSION-124 | Scatter draws follow srand(time(0)) at L00376; a cell is refused on a bit shared with the mover byte in two planes; coordinates clamp to 8..size-9; a refused seat reaches `L06599` and `R1347` (`MISSION-SEAT-012`: the log). | High / Medium | ● active (partially retracted, branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
 
 ### SESSION-124
 
@@ -1106,6 +1112,9 @@ Instrument: Capstone linear decode, passes N18 to N20; counts in `evidence/deriv
 **Unknown.** The meaning of the two grid planes' bits and the mover byte at `+5` (older movement claims read them); the lifetime of an unplaced actor. The run that settles the second: the EN original with a party larger than the free box around the drop cell, then one mission tick, comparing the actor's position record and list membership.
 
 **Amends.** `MISSION-SCATTER-053` (its Unknown on native seeding and footprint rules).
+
+**Amended.** `MISSION-172` (`claims/retracted.md`): the coordinates are clamped as unsigned bytes, so a sum below 0 wraps
+and becomes the far edge, not the nearest allowed cell. The clamp of a sum within 0..255 stands.
 
 ## The client tick message 0x401
 
@@ -1191,3 +1200,40 @@ nothing.
 
 **Unknown.** The elements of `[L00380]` in a single-player session. Settle with a breakpoint on `R0217` from
 `L22344` at a campaign start, logging the record's `+0xa` and `+0xd`.
+
+## Group dispatch: context and order (EXP-0727)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESS-199 | ROM1's Group dispatch has no callback: at sub-tick 6 of 16 the driver walks Players head to tail, each one's Groups head to tail, and calls R0023(session, Group) directly when session+0xb388 or the Group AI byte +0x45 is nonzero. | High / Medium | ● active | [EXP-0727](../experiments/EXP-0727-rom1-saves-1/EXP-0727.md) |
+
+### SESS-199
+
+Listings `evidence/nav/r1-rom1/q5-driver.txt`, `q5-tick.txt`, `evidence/nav/r4-rom1/q5-driverhead.txt`,
+`evidence/nav/r3-rom1/q5-second.txt`, `q5-postpass.txt`; censuses `q5-callers.txt`, `evidence/nav/r4-rom1/q5-secondcallers.txt`.
+
+- Context. The driver `R0076` takes the AI session `[L00004]` in `ecx` and the Player list `[L00380]` as its one argument
+  (`L12298..L00279`). It hands the session and one Group to `R0023` (`L18958..L00282`). No other value is passed.
+- Time. The world step `R0147` returns when `world+0x2c` is 0. It calls the driver when `world+0x04` mod 16 is 6. In the same
+  step this is before the dead-list pass `R0860` (phase 12) and before `R0193`, the request pump and actor pass. The
+  driver's other direct call is `L00163` in the thread loop `R0075` (`AI-385`).
+- Order inside one run. The counter `session+0xbea8` rises by one (`L08514..L08515`). `R0433` and `R0428` run on the
+  session. Then the walk runs, and after it `R1139` runs once on the session (`L06062`).
+- The walk. Players from the list head, for each the Groups of `Player+0x24` from the head. The gate is tested per Group just
+  before the call: `[session+0xb388]` nonzero, or byte `[Group+0x3c]+0x45` nonzero (`L00658..L21797`). `AI-1310` reads the
+  same walk and gate.
+- The next Group is looked up after the call by searching the list for the current one (`L14318`, `L22724..L22725`). When
+  the call has taken the current Group out of that list, the search fails and the walk goes on with the next Player.
+- The calls through `[L18230]` take the address of a local or session timer record and return nothing the walk uses.
+- A second loop at `L01798..L22726` walks the Groups of one Player with the same gate. No rel32 call and no aligned dword
+  names `L01798` (`AI-1267`).
+- The arms of `R0023` by order value are in `AI-908`.
+
+**Confidence.** High for the arguments, the gate, the two walks and their place in the step. Medium for the early end of a
+Player's walk: `L14318` was read by its use here, not whole. Medium that `L01798` is unused: computed calls are outside
+the census.
+
+**Unknown.** None for the counter route. The other call `L00163` runs one pass before each block of 16 ticks of `R0075`
+(`AI-385`); no encoded reference reaches the launcher of that loop, so it runs only through a computed address (`AI-1380`).
+
+**Amends.** None. **Extends.** `AI-385`, `AI-908`, `AI-1267`, `AI-1310`, `AI-1380`.

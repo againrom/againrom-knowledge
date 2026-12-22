@@ -223,6 +223,10 @@ has explicit InBattle 0 and neither leaf; two original mission controls have
 explicit InBattle 1 and counter values 28 and 29. This is a three-input result,
 not a census of town saves. — SAV-1301, SAV-1299
 
+The counter is not reset at every mission start: 8 and 288 stand at the first sub-tick of two missions (High). Both equal the
+last save of the mission before (kept value: Medium); one start of mission 30 holds 0. Both original town saves lack the leaf, so a town LOAD leaves the process value (Medium); the next projectile
+insertion takes it. — SAV-1756
+
 | Key | Kind | Value source |
 |---|---:|---|
 | `Projectiles/FreeIndex` | 2 | Manager's u16 allocator field widened to integer |

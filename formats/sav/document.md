@@ -114,6 +114,10 @@ arm that calls the builder `R1284` rebuilds the world and starts with
 argument 1, where `R0512` is skipped. What a map entered from inside a
 mission leaves there is Unknown. — SAV-1392
 
+A town save's head name is that of the last map started: two original town saves hold `20.alm` and `31.alm` with mission
+word 0 (High). The mission-end cull clears the Mission word and leaves the name. An entry into a map from inside a running
+mission was not found (Unknown). — SAV-1759
+
 Two preserved city-shape streams are measured end to end. File-absolute, the
 3,544-byte stream: header `0..20`, word-coded document `20..2219`, label block
 `2219..2475`, embedded store `2475..3234`, uncompressed campaign record

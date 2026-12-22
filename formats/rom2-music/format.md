@@ -399,7 +399,7 @@ value selects `books\<value:02>.wav`. Otherwise it forms
 kind `(u16(item+6)>>8)&15`, subtype `u16(item+6)&31`, p=draw(3)+1.
 The draw uses `floor(r*N/32767)%N` for these small positive N, so the
 core endpoint r=32767 wraps to zero. Core seeding and complete live-item
-decoding remain open. The filename literals and three shop stems are read in EN; the same RU strings are Medium inference from the corresponding code shape, not independently read literals. High covers numeric operands and
+decoding remain open. The filename literals and three shop stems are read in EN; the six RU literals equal them (R2-ENGINE-5165). High covers numeric operands and
 attribute precedence in both roots. — R2-ENGINE-862
 
 Each root's 491 itemname-record projection forms 852 distinct normalized

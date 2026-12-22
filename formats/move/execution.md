@@ -316,6 +316,10 @@ The arrival block of the step calls that relocation after it looks up the cell r
 hash table, copies the record, and finds type `0x1a` and two passing guards; the call site
 is at `L00117`. — MOVE-149
 
+The relocation of a type 0x1a cell record needs a free footprint at the target. It releases the old cells' occupancy
+slots, stores the target cell with a centred sub-cell and takes the slots of the new cells. The cell-record hash is the
+only registry these bodies change (Medium for others in unread callees). — UNIT-374
+
 The step and its stepper touch these mover words: reads `+70`, `+80`, `+a6`, `+aa`, `+ac`, `+ae`,
 `+b0`, `+b1`; writes `+72`, `+76`, `+80`, `+a6`, `+a8`, `+aa`, `+ac`; neither body has an operand at the
 order record. — MOVE-148

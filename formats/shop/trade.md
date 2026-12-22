@@ -186,6 +186,29 @@ The merchant himself is drawn at `(277,112)`, 76x176, from
 `(+113, +112)` from the merchant panel's own top-left, not a rect. His Yes and No animations
 replace him at the same anchor (`SHOP-MERCHANT-046`).
 
+#### Drag gestures, the trading unit and the picker
+
+A drag that moves over its target grid never goes directly between a shelf and the pack (Medium: a release without such a
+move is open). The gesture is a left press on a cell, a move with the
+button down, and a release. The pick-up takes 1 unit, or the whole stack with Shift down. A shelf item released over the
+pack, or a pack item released over a shelf, returns to its origin with the refusal sample. From either side the same
+gesture reaches the trade table, unless the table is full and holds no element to merge with, or the item's price is 0.
+— SHOP-212
+
+Shop moves and buys carry the unit selected on the client at that moment. The command ends unless the resolver gives a Shop
+for that unit's position: always while the single-player flag is set, else only near a Shop. The server keeps one customer
+record per Player and the command replaces its unit, so bought items go into the pack of the unit selected when Buy is
+pressed, not of the unit that touched the shop. The purse is the Player's. The character panel's equip arm needs a
+selection count of 1 and has no test of the shop page; that the count is 1 during a visit is unread (Medium). It takes the
+unit's own item from the table; a shelf item is returned. Message `0x42a` opens the shop from a map only while the session
+phase `+0x6bc` is at most 1; a campaign mission holds 2. — SHOP-213
+
+The picker steps the Player's living units with flag bit 0, the heroes. Hired mercenaries are held in a second list and
+are not shown (Medium: no visit was observed). The school steps the same list. — SHOP-214
+
+The elements that the client builds with stamp 2 from the server's pack record, the gold element included, go to the unit's
+own pack list; the item element only when its code passes the check `R0987`. — SHOP-215
+
 #### Shop-interior progression
 
 Field offsets and mode masks in this section are hexadecimal; counts and
@@ -319,10 +342,13 @@ activation the shop takes it from `campaign+0xd4`, offsets its rect by the liter
 re-sets it and adopts it; on deactivation it offsets back and hands it over. One object, two parents
 (`SHOP-FIGURE-041`).
 
-The shop view's word `+0x144` starts at 1 and, in the stores found by `SHOP-179`'s census (Medium), only falls to 0. A pointer move with an item held stores 0
+The shop view's word `+0x144` starts at 1 (`SHOP-179`, partially retracted: its clause that no later store sets the word
+nonzero is withdrawn). A pick-up and a move over a grid that accepts the held item set it back to 1; each dispatched
+release sets it to 0 (`SHOP-212`, `SHOP-204`). A pointer move with an item held stores 0
 and asks for `cantput` when the item cannot go where the pointer is: over the backpack or this panel with
 stamp 5 to 8, over the shelf grid with stamp 1 or 2 (or below), outside the four regions, or elsewhere
-when the item's price word is 0. Leave messages `0x445` and `0x446` with an item held also store 0 (`SHOP-194`). The
+when the item's price word is 0. Leave messages `0x445` and `0x446` with an item held also store 0 (`SHOP-194`, partially
+retracted: only its clause that no store of 1 is known is withdrawn). The
 selector `R0338`, called on the character panel (Medium), shows `cantput` for a held stamp 5 to 8 while the word
 is 0 and the pointer is inside the panel's rectangle; the order of the selector against the store of 0 within one
 pointer move is unread (`TOWN-613`).
@@ -509,3 +535,20 @@ items. (`SHOP-155`)
 The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
 received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
 book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).
+
+## Drag, release and shop requests
+
+The tray is the grid with code 4. A press stores the cell index and takes nothing; the first move with the button down takes
+the item off; a release inside the tray's child rectangle puts it on unless the word `+0x144` is 0; a double click moves it at once. The cell rectangles
+give only the insertion index. (`SHOP-204`)
+
+A release over the figure panel ends in that panel. A held stamp 1 or 2 tries to equip, a stamp 5 to 8 returns the item to its
+origin. A release over the button panel also returns it. Message `0x446` comes from the main window's root, which
+offers it to its children in order until one takes it; no shop control is known to send it (`SHOP-200`, Medium).
+
+The figure requests Povorot1 at frame 1, step1 at frames 10, 14, 18 and 22, and Povorot2 at frame 24. A sample that still
+plays is not requested again. Without a sound device, a loaded file or a free buffer the request is silent.
+(`SHOP-201`, Medium for audibility)
+
+The mission page does not open in a campaign mission. In a hosted or joined session it binds the same kind of per-visit copy as
+the town page, from the placed shop, or from the static shop when the map counts as single player. (`SHOP-203`)

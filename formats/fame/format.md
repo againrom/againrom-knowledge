@@ -47,6 +47,11 @@ a four-byte zero count produces an empty table, not seeded defaults. The
 writer uses raw file writes; the previously traced exit handler opens the
 file with create/write mode. — FAME-SEED-015, FAME-WRITE-007
 
+The write has one place, first in the main frame's `WM_DESTROY` handler. Quit in the main menu posts
+`WM_CLOSE` and leads to it, as does the frame's close box (Medium for both). Closing the hall with Ok, Esc on
+the hall and a new game do not write. A killed process does not write (Medium), so scores entered since the
+start are lost. — MISSION-170, FAME-031
+
 The reader neither sorts the records nor clamps their count to ten. It reads
 all three words without score-range or zero-tail tests. A loaded table can
 therefore retain ties, nonzero tails and a different order until another

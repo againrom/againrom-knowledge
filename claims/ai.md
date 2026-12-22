@@ -2444,6 +2444,8 @@ Its sole writer is `R0082`, the selection-maintenance routine and one of `R0093`
 
 **Amended.** Partially retracted: the primary-only Cast clause. Primary-only200h setter clause: Local-28 is the current accepted loop object (refuted, EXP-0294). `retracted.md` holds the full entries.
 
+**Amended.** By `MENU-270`: the readers of bits `0x8` and `0x20` are named there; `0x20` acts only inside mask `0x24`.
+
 ### AI-MINIMAP-062
 
 `R0233` is a three-stack-argument handler reading a `CPoint` at stack offsets `0x34` and `0x38` and never reading its first argument, reached through exactly one `.rdata` vtable slot (`callto:R0233` = 1 hit / 0 owners / 0 orphan, slot `L00709`). Like `R0211` it dispatches on the current cursor `[L00619]` against each registered cursor's own handle — and it covers **exactly the six cursors whose shipped art paths begin `s`**, while `R0211` covers exactly the eleven that do not, a clean and complete partition of `AI-CLICK-050`'s registry. The arm map, re-read out of the PE by `tools/ordergates` on both roots: `L00710` **sdefault** notifies `0x406` with the computed cell and issues **no order**; `L00711` **smove** calls `R0215` opcode `0x16`; `L00712` **sattack** calls `R0234`, and on a non-zero id `R0213` `0x19`, else `R0235` **`0x1a` swarm**; `L00713` **sdefend** calls `R0234`, and on a non-zero id `R0236` `0x1b`, else nothing; `L00714` **scast** calls `R0234` and **discards the result**; `L00715` **spatrol** calls `R0237` `0x1d`.
@@ -8104,7 +8106,7 @@ followed by complete caller reads, would settle completeness.
 |---|---|---|---|---|
 | AI-632 | At a stop on a loaded strike, `ord+0x15` holds the progress passes since install (byte) and `actor+0x136` holds 0; no read stop routine or external order writer stores either. | High / Medium | ● active | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
 | AI-633 | No instruction stores `Player+0x28` through an actor's owner pointer; the read stores are construction 1, participant factory 0, the authored roster dword and the Player load. | High / Medium / Unknown | ● active (amended) | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
-| AI-634 | Under a running executor the action-2 arm runs once per pickup; the sack lookup returns 0 for a cell without a record or sack, and the arm then does nothing. | High / Medium | ● active | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
+| AI-634 | Under a running executor the action-2 arm runs once per pickup; the sack lookup returns 0 for a cell without a record or sack, and the arm then does nothing. | High / Medium | ● active (amended) | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
 | AI-635 | A window-40 census finds no `ord+0x50` reader beyond `AI-372`'s two; group order 4 is installed only after a per-member reset of the word to 0, so its arm does not read a pickup's 1. | High / Medium | ● active (amended) | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
 | AI-636 | Until the next AI slot the strike row and reach-gated pursuit rows keep acting on a victim at action 0x10; no read route clears an attacker's `actor+0x5c` or `ord+0x0c` when the victim dies. | High / Medium | ● active (amended) | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
 | AI-637 | No instruction in the read bodies `R0245`, `R0001` and `R0246` writes the facing byte; a cycle ends with its installed facing unless the executor tail's turn or an unread call writes it. | High / Medium | ● active (amended) | [EXP-0586](../experiments/EXP-0586-loaded-cycle-remainders/) |
@@ -8265,6 +8267,9 @@ with the action dispatch and has no native run.
 
 **Unknown.** Whether a new sack can be dropped on the same cell between two
 skipped-executor slot calls.
+
+**Amended.** By `TOWN-681`: a sack can be dropped between two such slot calls, by the command drain, another actor's
+death or the multiplayer scatter; no read route gives the actor action 2 in that state (Medium).
 
 ### AI-635
 
@@ -14989,7 +14994,7 @@ and after its flee walk is issued.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1365 | The session mode `+0x6bc` that picks the AI-pass route has nine stores, all in `L09260..L01460`: immediates 0, 1, 2 (two), 3 (three) and two registers; the counter route is the only referenced one; the session mapping is unread. | Medium / Unknown | ● active | [EXP-0713](../experiments/EXP-0713-rom1-ai-1/EXP-0713.md) |
+| AI-1365 | The session mode `+0x6bc` that picks the AI-pass route has nine stores, all in `L09260..L01460`: immediates 0, 1, 2 (two), 3 (three) and two registers; the counter route is the only referenced one; the session mapping is unread. | Medium / Unknown | ● active (amended) | [EXP-0713](../experiments/EXP-0713-rom1-ai-1/EXP-0713.md) |
 
 ### AI-1365
 
@@ -15018,6 +15023,9 @@ and as network client, and log `+0x6bc`, `+0x6b8`, `+0x40c`, `+0x3dc` and which 
 runs; a breakpoint on `R0456` in each (`AI-1179`).
 
 **Extends.** `AI-639`, `AI-1179`. Root: EN `rom.exe`; the RU image has the same SHA-256.
+
+**Amended.** By `MENU-256`: the values are 2 for a new or loaded campaign, 0 for a network client, 1 for a playing
+host and 3 for a server (Medium for the session names).
 ## Guard block order, the defeat -50 list, `R2284` callers and the address-8 read (EXP-0715)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -15458,6 +15466,88 @@ the place of such a companion, and for the absence of a reorder in play, which w
 
 **Extends.** `AI-ACQUIRE-002`, `AI-CANDLIST-106`, `AI-363`, `MOVE-TICK-014` (without its refuted party-first clause),
 `MOVE-114`.
+
+## Own-cell flee request, the idle divisor's writer and a move queued behind a strike (EXP-0724)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1510 | ROM1 Withdraw and Wimpy flee requests of a centred mover start no search `R0053` when the goal is its own cell: row 1 calls `R0178` with stop 0, which returns first; it neither raises nor reads `mover+0x98`. | High / Medium | ● active | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md) |
+| AI-1511 | ROM1 idle-turn divisor `[AImgr+0]` has one writer found: the base constructor `R0124` stores 0x8000 at `L00371`; a data-flow census of 7,646 indexed functions finds no other store (the absence is Medium). | High / Medium | ● active | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md) |
+| AI-1512 | ROM1 move set during a strike or cast stores `ord+0x08` = 1 and leaves `ord+0x09` (1 or 2) and `ord+0x15` (passes since install) as they are; a SAVE there should hold those three bytes (Medium, no save read). | High / Medium / Unknown | ● active | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md) |
+
+### AI-1510
+
+Windows `evidence/nav/r1-rom1/q2-win-R0107.txt`, `q2-win-R0104.txt`, `q3-win-R0178.txt`,
+`q2-win-R0053.txt`, `evidence/nav/r2-rom1/q2-win-L00548.txt`, `q2-win-L02021.txt`; table
+`evidence/nav/r3-rom1/q2-dw-L00099.txt`. `R0100` is cited from `AI-RETREAT-274`.
+
+- Request. `R0107` stores the cell `R0104(actor, centroid, 3)` returns in `ord+0x0a` and pending kind 1 in
+  `ord+0x08` (`L13767..L13768`). It compares the cell with nothing.
+- When the goal is the own cell. `R0104` moves the larger axis by 3 cells and clamps both to 8 and dimension - 9
+  (`L01096..L01097`), so an unclamped goal is never the own cell; a clamped one can be, for an actor on the
+  clamp line.
+- Dispatch. Pending kind 1 selects `L07145`, which calls `R0178(actor, ord+0x0a, 0)` (`L22593..L01932`).
+- Return. For a centred actor `R0178` compares the Chebyshev distance 0 with the stop byte 0 (`L18837`, `ja`
+  not taken), finds the stop byte zero and jumps to its return (`L18839..L07003`, `je L07004`). The calls of
+  `R0053` (`L06802`) and of the near search `R0055` (`L01717`) lie after that jump.
+- Failure flag. The two stores of `mover+0x98` = 1 on this route (`L01720`, `L00162`) lie in the skipped part.
+  The executor tail (`L14272`) therefore sees the value the flag had at entry.
+- The full search itself returns without a route for equal start and goal (`L06997..L01950`), after clearing the
+  static list when its seventh argument is nonzero; no path of `R0178` reaches it with an own-cell goal, stop 0 and
+  a centred actor.
+- Between centres `R0178` runs the stepper `R0039` and returns (`L06897..L06898`). The actor may then centre on
+  another cell, and the pending goal is no longer its own cell.
+
+**Confidence.** High for the arm, the compare and the jump. Medium for the composition: the distance uses the word at
+`Position+2` and the picker the bytes `+0` and `+1`; that both name one cell at a centred actor is not re-read.
+
+**Extends.** `AI-WITHDRAW-028`, `AI-816`, `MOVE-083`.
+
+### AI-1511
+
+Windows `evidence/nav/r1-rom1/q6-win-R0124.txt`; censuses `q6-callers.txt`,
+`evidence/nav/r2-rom1/q6-abs-L00004.txt`, `evidence/data/mgrstore.txt` (generator `mgrstore.py`).
+
+- Store. `L00371 mov dword ptr [esi], 0x8000`, an immediate, with `esi` = `this`. No file value enters it.
+- Constructor calls. `R0077`, which calls `R0124` (`L00979`), has two rel32 sites: `L08510` and `L00977`.
+  Their owners store the global `[L00004]` at `L12540` and `L00978`. The global's other three stores write 0
+  (`L07318`, `L16383`, `L18252`). `R0124` has five more callers, constructors of other objects.
+- Census. `mgrstore.py` follows the manager pointer from the global and from `this` of its methods (122 functions)
+  through registers and frame slots. It finds 1 write of `[manager+0]`, the constructor's, and 17 reads.
+
+**Confidence.** High for the store and the constructor chain. Medium for "no other writer": computed calls, block
+copies, an address formed with `lea`, and pointer copies held in other objects are outside the census, and four
+methods were seeded by hand from their own divide. One such copy is `world+0x58db0` (`L22594`, called at `L22595`);
+the method `R0402`, reached through it (`L22596..L18840`), was not in the census. A pointer passed as a stack
+argument is not followed either.
+
+**Extends.** `AI-RANGE-102`, `AI-TURN-104`.
+
+### AI-1512
+
+Windows `evidence/nav/r5-rom1/q11-win-R0301.txt`, `evidence/nav/r4-rom1/q11-win-L22597.txt`,
+`evidence/nav/r2-rom1/q2-win-L00548.txt`. The raw order block is `SAV-1262`'s.
+
+- Setter. `R0301` stores policy 1 (`L00603`), the clamped cell `ord+0x0a` (`L18798`) and `ord+0x08` = 1
+  (`L01930`). It holds no store to `ord+0x09` or `ord+0x15`.
+- Executor. While `ord+0x09` is nonzero the pass takes the progress switch (`L00572..L18233`) and does not read
+  `ord+0x08`. Progress 1 (`L00092`) and 2 (`L00093`) add 1 to the byte `ord+0x15` on every pass
+  (`L16087..L16197`). They clear `ord+0x09` only when `ord+0x15` is above 2 and `actor+0x136` is nonzero
+  (`L00094..L00095`).
+- Install. A strike starts with `ord+0x09` = 1 and `ord+0x15` = 0 (`L06163..L16188`), a cast with 2 and 0
+  (`L00034..L16189`).
+
+So n executor passes after the install, before completion, the bytes are 1, 1 and n for a strike and 1, 2 and n for a
+cast. LOAD restores them raw, so a loaded cycle continues its count.
+
+**Confidence.** High for the setter and the executor arms. Medium for the saved bytes: that the group layer stores
+nothing else in `ord+0x08` between the command and the SAVE is not read, and no save was decoded.
+
+**Unknown.** Settle with the original: EN mission 20, a hero ordered to attack; click a move during the wind-up, SAVE
+on the next sub-tick, and decode `ord+0x08`, `ord+0x09`, `ord+0x15`, `actor+0x58` and `actor+0x136` of every group
+member. Repeat after a LOAD of a save taken inside the wind-up.
+
+**Extends.** `AI-456`, `AI-457`, `SAV-1262`.
 
 ## Cast cursor tables and the class of the cast-click test (EXP-0716)
 

@@ -2774,3 +2774,14 @@ server loader does not read it (R2-SESSION-777, amending R2-SESSION-514; Medium)
 +0x3d8 (EN) is, by the store in the client handler (Medium), the dword of message 0xe, or 0 by two other stores; the
 message's dword comes from a zero-fill global with no direct store (R2-SESSION-778, amending R2-ENGINE-1840 and
 R2-ENGINE-2794; Medium for the value 0).
+
+Each entry of the cell record table is saved as its key and 60 raw bytes, so the cell event at record +0x34..+0x39 is
+saved and loaded with it (R2-ENGINE-5104, High / Medium; amends R2-ENGINE-3751).
+
+
+## Map Inn quests are not saved (additions)
+
+No quest entry is written, whether open, finished or failed, and no Inn offer. The quest classes keep the empty Serialize, the
+Inn writes only the Building fields, and the document serializer names no quest helper (virtual calls Medium). A paid reward is
+part of the saved Player and units (Medium). What a LOAD does to the entries of the running program is Unknown. A hosted world can
+be written by the type-7 record; its quests are not in the file (R2-ENGINE-5193, High / Medium / Unknown).

@@ -111,6 +111,9 @@ position writes and per-caller receiver lifetime are not closed by that census.
 
 ## Ambient input and arithmetic
 
+The owner runs from the map view's frame routine (paint message 0x402 or the own-paint slot) and, once, from message
+0x484 of the sound options; the step message 0x401 does not call it directly. — MISSION-171
+
 Ambient uses cell x/y and integer listener
 `originX+floor(widthCells/2),originY+floor(heightCells/2)` for ordinary
 nonnegative spans. Origin 8/span 15 centres ambient at cell 15; positional
@@ -406,3 +409,9 @@ cadence remain separate from the shared service's refusal/eviction branches.
 Native music/movie/SFX coexistence, physical device competition, audible
 transitions and computed bypass routes outside the inspected named bodies
 remain Unknown. — VIDEO-SFX-087
+
+First-game service refusals: a request with no free buffer of its sample is dropped; one with no free channel stops the
+channel of lowest priority strictly below its own, or is dropped; nothing queues it. — ANIM-311
+
+In the client arms of 0x86 (odd picture), 0x8b and 0x8c the object is inserted first and one request per message follows; it
+is skipped for picture 0x33 and for a null sample. — ANIM-314

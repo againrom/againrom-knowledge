@@ -247,8 +247,13 @@ Unknown. — TERR-FOG-269
 
 Structure drawables from the building arm carry sight `scanRange` times 256
 and bind slot `+0x48` to the stamp body, with footprint slots returning their
-own size fields; their presentation slot does not stamp. A clear restamp of
-them is Medium; cast and teleport drawables stay Unknown. — TERR-FOG-276
+own size fields; their presentation slot does not stamp; cast and teleport
+drawables stay Unknown. — TERR-FOG-276
+
+The map-wide clear, every 32nd call of its caller, calls the stamp slot of
+every member of the view's drawable map, structures included. A structure is
+stamped under two guards: the owner row's bit 3 and a nonzero sight word. —
+ANIM-289
 
 A LOAD nulls the view's map pointer before its message pump; the landscape
 handler then builds a new map whose tile plane the parser allocates and fills

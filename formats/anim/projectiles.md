@@ -596,3 +596,10 @@ The light-path selector word `L10964` has 12 direct references, all instruction 
 First-game unit shot and structures: the unit shot `R0603` is slot `+0x58` of the two unit vtables only; no structure vtable of the client has a slot `+0x58`; 24 of 25 `+0x58` call sites were not classified, so no structure drawable of the client reaches `R0603` is Medium (`UNIT-269`).
 
 First-game unit shot creation phase: arm 7 of `R0548` builds the shot when phase `+0x94` equals the class record `+0xfc` and `+0xd4` is nonzero, with no class-identity test, so a class whose `+0x100` is not below its ShootDelay has its shot created at swing start plus its ShootDelay; the five classes `SAV-1157` leaves unobserved are not read for these values (`UNIT-270`, High / Medium).
+
+First-game geometry before the first draw: a unit shot and a spell's first record are created with raw equal to cached
+position. The record sweep of the same 0x401 makes the first driver call, and the view rebuild of the next 0x402 derives
+`+0x50` and `+0x58` before the draw. The driver's default arm (pictures 10 and 12) adds a step; pictures 34, 36 and 60 keep
+raw; pictures 20 and 30 put raw at the aim when the target is found. A record created with segment count 0 is deleted by
+that call and never drawn. A default-arm record is first drawn at least one step past its origin (Medium); the raw point of a
+bolt or Teleport record is not moved by the driver (`ANIM-312`).

@@ -20077,3 +20077,192 @@ naming `L08064` were not searched.
 **Unknown.** The receiver of opcode 186 and what it shows.
 
 **Amends.** None. **Extends.** `SAV-845`.
+
+## What the first game's save holds: casts, counter, weapon Spell, groups, map name, orders (EXP-0727)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1755 | The 31 labelled original saves hold no actor in state 13 or 14 and no set +0x64. State 14 is known only from one Teleport cast: sub-phase 5, countdown 6 to 2, +0x64 set (Medium). What a save holds in state 13 is Unknown. | High / Medium / Unknown | ● active | [EXP-0727](../experiments/EXP-0727-rom1-saves-1/EXP-0727.md) |
+| SAV-1756 | No reset at two ROM1 mission starts: the projectile counter holds 8 and 288, equal to the prior mission's last save (kept: Medium); mission 30's start holds 0; a town save has no counter leaf; a town LOAD keeping the value is Medium. | High / Medium | ● active | [EXP-0727](../experiments/EXP-0727-rom1-saves-1/EXP-0727.md) |
+| SAV-1757 | In the 31 labelled original saves a party Weapon's +0x80 holds a Spell exactly when it has a castSpell effect: 13 of 13 records, 0 of 57 without; that a companion's Fire Arrow in a town save is the AddHero build is Medium. | High / Medium | ● active | [EXP-0727](../experiments/EXP-0727-rom1-saves-1/EXP-0727.md) |
+| SAV-1758 | A joining member is saved in a new Group of its own, not the hero's; a hire makes one Group per nonzero type (several types: static read, Medium); SAVE prunes empty Groups of a Player with +0x28 zero; later saves show merged Groups. | High / Medium | ● active | [EXP-0727](../experiments/EXP-0727-rom1-saves-1/EXP-0727.md) |
+| SAV-1759 | A town save's head holds the name of the last map that was started, with mission word 0: 20.alm after mission 20, 31.alm after side mission 31; no entry into a map from inside a mission was found, so that case is Unknown. | High / Medium / Unknown | ● active | [EXP-0727](../experiments/EXP-0727-rom1-saves-1/EXP-0727.md) |
+| SAV-1760 | On LOAD server and client both build the map from the head's name text; the Mission word selects the server's Scenario\ prefix and no instruction read compares it with the text; on a disagreement the text's map opens (Medium in play). | High / Medium | ● active | [EXP-0727](../experiments/EXP-0727-rom1-saves-1/EXP-0727.md) |
+| SAV-1761 | A party hero starts a mission with post = own cell, order +0x08 and +0x09 0, +0x14 = its reach, +0x71 1, all other order bytes 0, mover +0x08/+0x09 5/255, mover +0x72, +0x82, +0x83 0 and actor +0x50 12; six labelled saves agree. | High / Medium | ● active | [EXP-0727](../experiments/EXP-0727-rom1-saves-1/EXP-0727.md) |
+
+### SAV-1755
+
+Census `evidence/saves/casts.tsv`, `actions.tsv` (`savcensus.py`, exact reader `savfull`). Population: the 31 files that `savdoc` labels
+original-authored, and apart from them the five files of the Teleport series that `SAV-1254` names.
+
+- Labelled files: 1,274 actor records. Their action words are 0 (479), 1 (58), 3 (6), 16 (118) and 26 (613). None is 13 or 14, and
+  `+0x64` is 0 in all.
+- Teleport series, one caster in one cast:
+
+| save | action `+0x54` | sub-phase `+0x58` | countdown `+0x6c` | `+0x136` | `+0x64` | target `+0x5c` | order `+0x15` |
+|---|---:|---:|---:|---:|---|---:|---:|
+| `39677b8b` | 14 | 5 | 6 | 0 | spell 26 | 0 | 3 |
+| `e3b1e5d0` | 14 | 5 | 4 | 0 | spell 26 | 0 | 5 |
+| `6ca703a1` | 14 | 5 | 3 | 0 | spell 26 | 0 | 6 |
+| `e5604929` | 14 | 5 | 2 | 0 | spell 26 | 0 | 7 |
+| `7a228a38` | 0 | 7 | 10 | 0 | spell 26 | 0 | 9 |
+
+- `+0x68` is null in these rows, and the reference in `+0x64` names a Spell object of the same document.
+- Excluded: saves that show state 13 but whose origin no mark and no claim shows. Nothing here rests on them.
+- The program fixes part of the answer without a save (`UNIT-373`): the release runs in sub-phase 5 at countdown 0, sub-phase 7
+  follows with `+0x64` kept for a cast without an item, and the recovery countdown gets the spell row's own value added.
+
+**Confidence.** High for the counts over the labelled files. Medium for the series as the original's: `SAV-1254` names the files as
+the owner's and shows no writer, and mover `+0x08` is 0 in five party Humans of each file, which no labelled file has.
+Unknown for state 13.
+
+**Unknown.** State 13 in any sub-phase, and state 14 with a spell other than Teleport. Run: start a new game in the original with no
+imported save, cast a spell at a unit and one at a cell, save at successive sub-ticks from the order to the end of recovery, and
+read `+0x54`, `+0x58`, `+0x6c`, `+0x136`, `+0x64` and order `+0x15` of the caster.
+
+**Amends.** None. **Extends.** `SAV-1254`, `SAV-1256`.
+
+### SAV-1756
+
+Census `evidence/saves/heads.tsv` (leaf `Projectiles/FreeIndex` read with the EXP-0430 store parser). Population: the 31 labelled
+original saves.
+
+- Mission 10 to 20: the last mission-10 save `c6b9506e` holds 8, and the mission-20 save at sub-tick 1 `5822c37e` holds 8.
+- Mission 40 to 41: `7f4d7b73` holds 288, and the mission-41 save at sub-tick 1 `e0515abe` holds 288.
+- The three starts of mission 10 at sub-tick 1 hold 0.
+- `d954bd39`, mission 30 at sub-tick 1, holds 0. Mission 31 before it holds 252 (`5e67d128`), so the value did not carry over here.
+  A new process or a reset on this route both fit; `SAV-1190` finds no reset (Medium). The campaign money word 1512 equals that
+  of the town save `89cfca4c`, which fits a town save loaded in a new process.
+- The town saves `89cfca4c` and `b4e5ceb7` hold `InBattle` 0 and neither `FreeIndex` nor `IDs`; the 29 mission saves hold both.
+- `SAV-1300` shows that the town LOAD route passes by the counter store, and `SAV-1301` that the town SAVE omits the leaf. After a
+  town LOAD the counter is therefore what the process held: 0 in a new process, the previous mission's value in a running one.
+- The next taker is the first insertion that runs: the unit shot `L13464`, the cast arms `L13465` and `L13466`, or
+  `L13461`, `L13462`, `L13463` (`SAV-1200`). No insertion has a reserved place.
+
+**Confidence.** High for the leaf values and that no reset runs at every mission start. Medium that a mission change keeps the value:
+two pairs, one process assumed. Medium for the town LOAD: no unread callee of the town route is excluded (`SAV-1300`).
+
+**Unknown.** Run: in the original finish a mission with a nonzero counter, load a town save in the same process, start a
+mission, save at once and read `FreeIndex`.
+
+**Amends.** None. **Extends.** `SAV-1190`, `SAV-1299`, `SAV-1300`, `SAV-1301`.
+
+### SAV-1757
+
+Listings `evidence/nav/r3-rom1/q4-wear.txt`, `q4-build.txt`; census `evidence/saves/party.tsv`, Humans of the first Player.
+
+- Weapon equip `R0850` calls `R1011` first (`L05247`). That routine takes the castSpell effect found by `R0858`
+  and, when there is one, passes its `+0x40` low byte to `R1012`. `R1012` deletes the Spell in `+0x80`, builds a new
+  14h-byte Spell and stores it at `+0x80` (`L04887`). Without the effect it writes nothing.
+- Census over the 31 labelled saves: 82 records of party Humans, the same Humans repeated over successive saves. 13 wear a Weapon
+  with a castSpell effect, and all 13 hold a Spell. 57 wear a Weapon without it, and all 57 hold null. 12 wear no Weapon.
+- Before AddHero the companion does not exist in the save: `R0066` constructs it (`ITEM-241`).
+- After AddHero: the town save `b4e5ceb7` holds the companion with type 0x24, effect value 1 and a Spell 1 (Fire Arrow).
+  Its cell and all order cells are 0: it has never been on a map. The town save `89cfca4c` holds the same after mission 31.
+- A generated mage hero: `f7bc275c` and `48a2a266`, mission 10 at sub-tick 1, hold effect value 10 and Spell 1. This is the
+  staff `R0837` equips after it removes the template weapon (`HERO-192`). A generated fighter holds null (`1845fff7`).
+
+**Confidence.** High for the two bodies, the counts and the values. Medium that `b4e5ceb7` shows the state directly after
+AddHero: the save follows the town entry by an unknown number of commands, and the all-zero cell is the evidence that no
+map placement came between.
+
+**Unknown.** None for the stored reference; whether a town command changed the Weapon before the save is not visible.
+
+**Amends.** None. **Extends.** `ITEM-241`, `ITEM-244`, `HERO-192`, `MAGIC-379`.
+
+### SAV-1758
+
+Listings `evidence/nav/r1-rom1/q6-append.txt`, `q6-joinhead.txt`, `q6-prune.txt`; census `evidence/saves/party-groups.tsv`,
+`start-orders.tsv`.
+
+- Append `R0152` takes the actor out of the Group in `actor+0x70` (`R1140`), adds it at the tail of the new Group and
+  stores `actor+0x70` and `Group+0x44`. A member is in one Group at a time.
+- Before a script join the actor is in its former owner's Group. The join `R0064` builds a new Group for each actor
+  (`PARTY-039`); so does AddHero `R0066`. Neither looks for the hero's Group.
+- The hire `R1142` builds one Group per nonzero type before that type's actor loop (`PARTY-040`). A hire of several types
+  gives as many new Groups as it has nonzero types.
+- SAVE `R0804` removes empty Groups of Players with `+0x28` zero before the archive opens (`SAV-1251`).
+- Saves: `c5010cfb` and `4c37a3d1`, mission 20 before a regroup, hold five Groups of one member each. `b9610f53`, later in that
+  mission, holds one Group of five. The town save `b4e5ceb7` holds the hero and the new companion in two Groups of one.
+  `99168dca` and `e0515abe` hold the hero's Group of three and one Group with the three hired actors of type 3.
+
+**Confidence.** High for the append body, the two Group constructions as cited and the counts. Medium that the merge from
+five Groups to one is a player command: the saves show the two states, not the step. Medium for the several-type hire: it is
+the static read of `PARTY-040`; no original save with such a hire was found.
+
+**Unknown.** Run: in the original hire two types of mercenary at once, save in town and count the first Player's Groups.
+
+**Amends.** None. **Extends.** `PARTY-039`, `PARTY-040`, `SAV-617`, `SAV-1251`, `SAV-1341`.
+
+### SAV-1759
+
+Listings `evidence/nav/r1-rom1/q7-start.txt`, `evidence/nav/r2-rom1/q7-cull.txt`, `evidence/nav/r3-rom1/q7-endmission.txt`,
+`evidence/nav/r4-rom1/q7-ctortext.txt`, `evidence/nav/r5-rom1/`; address scan `evidence/nav/r2-rom1/q7-argscan28.txt`.
+
+- The text at `world+0x28` has three writers: the world constructor (`L17309`, the literal `1.alm`), the session start `R0512`
+  (`L22718`, its argument) and LOAD `R0414` (`SAV-1392`).
+- The mission-end cull `R0826` stores 0 in `+0x80` (`L14089`), `+0x64`, `+0x2c`, `+0x00` and `+0x04`. It does not write `+0x28`.
+- When `+0x80` is nonzero `R0512` builds a prefixed name in a local string only.
+- Saves (`heads.tsv`): the town save `b4e5ceb7` holds `20.alm`, mission 0, next main mission 30. The town save `89cfca4c` holds
+  `31.alm`, mission 0, next main mission 30. Mission 31 is a side mission of mission 30's town phase (`MISSION-PAIR-027`). In
+  all 29 labelled mission saves the number in the text equals the Mission word.
+- So entering any map through `R0512` replaces the name, and the return to town keeps it.
+
+**Confidence.** High for the writers in the scan, the cull and the two saves. Medium that no other route writes the text: the
+scan covers `add` and `lea` addresses that reach a direct call. Unknown for a map entered from inside a running mission:
+no routine that does this was found, and mission 31 is entered from town.
+
+**Unknown.** Whether the first game has such an entry at all. Run: `SAV-1392`'s, on a campaign map that offers one.
+
+**Amends.** None. **Extends.** `SAV-1392`, `SAV-1717`, `SAV-CITY-030`.
+
+### SAV-1760
+
+Listings `evidence/nav/r1-rom1/q12-mapbuild.txt`, `q12-wrapper.txt`, `evidence/nav/r2-rom1/q7-loadtail.txt`,
+`evidence/nav/r3-rom1/q12-mapname.txt`, `evidence/nav/r4-rom1/q12-clientarm.txt`, `q12-loadtext2.txt`, `evidence/nav/r5-rom1/`.
+
+- Server: `R0414` copies the restored text, puts `Scenario\` (`L08283`) before it when `+0x80` is nonzero (`L08281`), and
+  gives it to the map reader `R0478` (`L02287`). This is `SAV-1642`'s read, repeated here.
+- The LOAD wrapper `R1284` calls the mission starter `R0099` with 1. The starter formats `%d.alm` from `campaign+0x660`,
+  then skips `R0512` because its argument is nonzero (`L13682..L17319`). The number-built name opens nothing.
+- Client: message 6 carries the same text and, in `+0x0a`, the Mission word (`R0131`). The client arm `R0514` builds its
+  map name from the text; it puts `scenario\` (`L20484`) before it when the campaign mode `+0x6bc` is 2 (`L22719..L22720`). The window read (`R0514..L22721`) does not read the word.
+- `campaign+0x660` names one file in the starter's tail: the mission text `main\text\battle\m%d\briefing.txt`
+  (`L03550..L22722`, format at `L03549`). On a disagreement the briefing follows the campaign number, not the map.
+- `R0478` has three call sites: `L02287`, `L02288` and `L02289`.
+
+**Confidence.** High for the operands and the skipped call. Medium that nothing compares the word with the text: callees and the rest
+of the client arm were not read (`SAV-1642`). Medium for the outcome in play: no save with a disagreeing pair
+was loaded, and `R0478` stores status 1 at `+0x8c` when the file does not open (`SAV-1642` finds no test of it).
+
+**Unknown.** Run: in a scratch copy of the install load a mission-10 save whose head text was changed to `20.alm` with the
+Mission word left 10, and record the opened map file with a file monitor.
+
+**Amends.** None. **Extends.** `SAV-1642`, `SAV-1643`, `SAV-1644`, `SAV-1575`.
+
+### SAV-1761
+
+Listings `evidence/nav/r1-rom1/q9-joinloop.txt`, `q9-orderctor.txt`, `q9-setter.txt`, `evidence/nav/r4-rom1/q9-settertail.txt`,
+`evidence/nav/r3-rom1/q9-poststore.txt`; census `evidence/saves/start-orders.tsv`, `party.tsv`.
+
+- The field set is that of `SAV-1096`: post (order `+0x00`, `+0x01`), order `+0x14` and `+0x71`, the 19-byte block's `+4`, mover `+0x08`, `+0x09`, `+0x72`,
+  `+0x82` and `+0x83`.
+- The join walk `R0065` gives each placed member a new mover and a new order block: 148 zero bytes, `+0x71` = 1, an empty
+  `+0x90` list. It then calls `R0063` with the member's Group (`L14161`).
+- `R0063` runs `R0007` for each member: order `+0x14` = `actor+0x12c`, order `+0x60` = 0, mover `+0x7c` = 0, action 0. Then it
+  stores order `+0x50` = 0, `actor+0x50` = 12, order word `+0x00` = the packed cell (`L22723..L00151`) and order `+0x08` = 0.
+  At the end the Group order `+0x20` is 3 (`L00153`).
+- The six labelled saves at sub-tick 1: post = cell in 6 of 6, `+0x08` = `+0x09` = 0, `+0x14` = 1 (fighters) or 5 (mages) = the
+  saved `actor+0x12c`, `+0x71` = 1, no other nonzero byte, empty list, Group order 3. Mover `+0x08`, `+0x09` = 5, 255 and
+  `+0x72`, `+0x82`, `+0x83` = 0 in all six. The map's AI actors hold their own cell and a nonzero word there (EXP-0397 table
+  behind `SAV-1096`); a hero does not.
+- The 19-byte block is the serializer's first scalar run, `actor+0x49` to `+0x6c`; its byte 4 is the low byte of `actor+0x50`. It
+  is 12 on all six heroes.
+- A carried hero and a generated hero hold the same set. Companions in these files hold it too.
+
+**Confidence.** High for the stores and the six records. Medium for the 19-byte block's identity: size, position and the
+values 10, 12 and 16 fit the exact reader's run; `SAV-1096` does not name the offsets.
+
+**Unknown.** None for the set named here.
+
+**Amends.** None. **Extends.** `SAV-1220`, `SAV-1096`, `SAV-1101`, `AI-1381`.

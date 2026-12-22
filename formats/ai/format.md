@@ -84,6 +84,9 @@ ring of cells is walked (Medium) (AI-1287).
 A click with a nonempty selection under a cast cursor the hover turned into move issues move order `0x16` and clears
 the armed mode (AI-1286).
 
+The driver calls the dispatcher directly per Group at sub-tick 6 of 16, Players head to tail and Groups head to tail; `+0xb388`
+of the session or the Group AI byte `+0x45` lets a Group through. — SESS-199
+
 A ground (domain 1 or 2) caster placed through the occupy routine is stored at slot `+4` of its base cell, and the block builder centres on that cell, so the list holds a placed ground caster when the plane byte of its cell has bit 5 set (`R0035`, AI-866; the bit's meaning is unread) and the occupy did not stop at a taken cell (AI-697) (AI-923, AI-800; Medium: the Position word and bytes are equal in saved states only). The area-object registration only appends a node (AI-922) and `R0184` holds one `0x3c` store (AI-924).
 
 A lone hostile flier of domain 3 (Dragon, Bat_Sonic created from `Data.bin`) never starts an automatic withdrawal: the Wimpy and Withdraw tests count only the ground slot of each cell and test no flier class (AI-1219).
@@ -264,7 +267,8 @@ First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` wri
   and `edi` (AI-1363, AI-851). The Wimpy and Withdraw flee routines hold no store with displacement 0x50 in the zones
   searched; their callees are unread (AI-1364).
 - Every route found that runs the group tail is the counter route `R0147`; the nine stores of the session mode
-  `+0x6bc` are listed, and which player-visible session sets each value is not read (AI-1365).
+  `+0x6bc` are listed, and the value is 2 in a new or loaded campaign, 0 for a network client,
+  1 for a host that plays and 3 for a server (AI-1365, MENU-256; Medium for the session names).
 
 ## Divergence set rom1-ai-3 findings (first game)
 
@@ -287,8 +291,9 @@ First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` wri
 - Message lines wrap strictly at the rectangle width and keep an over-wide word whole; by MENU-238 and MENU-241 they
   paint before the map view's children (ANIM-260).
 - The spawner's authored defence, absorption and protection words stand until a Human's next derive resets them (when
-  that derive runs for the NPC Lord is not established); skill words stay (UNIT-321). `+0xbe` and `+0xc0` are stored
-  as words, from nonzero bytes only (UNIT-323).
+  that derive runs for the NPC Lord is not established) (UNIT-321). The clause of UNIT-321 that skills lie outside that
+  derive is retracted: it overwrites them (UNIT-352). `+0xbe` and `+0xc0` are stored as words, from nonzero bytes only
+  (UNIT-323).
 - The use and fountain arms take the first Building in list order within two cells, by max(abs dx, abs dy), of the
   actor's cell, shifted by (-1, -1) for the use arm (UNIT-322).
 
@@ -324,3 +329,30 @@ First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` wri
   every structure, whose bodies were not read for this. The container's one delete path is its teardown drain
   `L22541`, and only the Building destructor releases the footprint. No detach of an order's target was found; a
   delete through a computed slot is outside the census (UNIT-341).
+
+
+## Divergence set rom1-ai-6 findings (first game)
+
+- For a centred mover a Withdraw or Wimpy flee cell that clamps onto its own cell starts no search: the walk is called
+  with stop 0 and returns first, and the route-failure flag is neither raised nor read there (AI-1510). With that flag
+  clear both route lists stay, and the pending walk repeats while no other writer changes it (MOVE-424).
+- The idle turn's divisor is the constant 0x8000 the manager's base constructor stores; no other writer was found
+  (Medium) (AI-1511).
+- A move set during a strike or cast stores pending kind 1 and keeps the progress byte and the pass counter; the
+  executor reads the pending kind only after the progress byte is 0. The bytes of a SAVE taken there are Medium
+  (AI-1512).
+- The script's off-map and placement arms both write the occupant slot of each covered cell up to the first refusing
+  cell (MOVE-425).
+- The area-effect step precedes the actor walk in a sub-tick and re-derives a layered cell's cost byte at once; a
+  domain-1 transit started later in that sub-tick reads it, divided by 4 while a layer stands (MOVE-426).
+- The map-wide visibility clear calls the stamp slot of every drawable, structures included; a structure is stamped
+  under two guards, the owner row's bit 3 and a nonzero sight word (ANIM-289).
+- A placed Human is derived again by load change, weapon change, revive, training, effects and list walks over its
+  Player's units, and by skill gain only with a class word in 0x21..0x3f (UNIT-351). The derive replaces all five
+  authored skill words with the base words; for that class an experience call before it does the same (UNIT-352).
+
+## Campaign set rom1-campaign-1 findings (first game)
+
+- The turn and script trace dwords of the server block `+0x118` start at 0. The debug console flips them, and a LOAD
+  copies all 400 saved bytes over them, so a save can carry tracing on. No read of dwords 2 to 99 was found (Medium)
+  (TRIG-216).

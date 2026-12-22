@@ -1306,6 +1306,48 @@ Listings in `experiments/EXP-0683-rom1-sav-sim/evidence/` (`n12`, `n13`, `n14`, 
 
 **Amends.** `HERO-241` (its Unknown on the two spans: this claim names the allocation as their source, with no stored value). **Extends.** `HERO-240`, `HERO-213`, `AI-573`, `SAV-HUMALLOC-504`, `SAV-GRPALLOC-577`.
 
+## Hired and unnamed members at a hero ordinal (EXP-0729)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| PARTY-060 | A hired unit is never bound to a hero ordinal: the hire loop leaves its name empty and the scan skips an empty name first (no later naming found, Medium). A LOAD binds again, a joined actor after the party (Medium). | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
+
+### PARTY-060
+
+Windows `evidence/nav/r1-rom1/q1-hire.txt`, `evidence/nav/r2-rom1/q1-unitctor.txt`, `q1-hirefmt.txt`,
+`evidence/nav/r3-rom1/q1-join.txt`, `evidence/nav/r5-rom1/q1-humanname.txt`, `q1-familyctor.txt`,
+`q1-scan.txt`, `evidence/nav/r9-rom1/q1-familytail.txt`, `q1-humantail1.txt`, `q1-humantail2.txt`, `q1-familytext.txt`.
+
+- Scan. `R0508` takes `actor+0x80` first in both walks (`L04516`, `L04517`); an actor whose text has length 0 is
+  skipped before the sex, class and face test (`TRIG-HEROORD-075`).
+- Hired Human (types 3 and up). `R1142` formats the row name with the text at `L10141`, `NPC%02d_%d` (`L10139`),
+  and calls the constructor `R0497` with that name, 0 and 0 (`L19479..L03123`). The constructor body `R0656`
+  writes `+0x80` only after its test of the name against the text at `L09562` (`Hero`, `TRIG-MAPNAME-106`) finds it at
+  the start (`L09561..L13872`); `NPC..` does not pass. The rest of the body, to `L22703`, does not touch `+0x80`.
+- Hired siege unit (types 1 and 2). The constructor `R0501` default-constructs the text at `+0x80`
+  (`L04501`, `L22704`). The family constructor `R0185` then assigns it the text at `L22705`
+  (`L22706..L22707`), zero-filled data with no other reference found, so the name stays empty.
+- The loop's tail `L14330..L07345` stores the id, the type byte `+0x14c`, the owner and the two list links. It
+  writes no name.
+- The same rule covers any unnamed member, the primary included: with an empty name the primary is skipped and ordinal
+  10001 goes to the next named actor of the same sex, class and face, or to nobody.
+- Join, then LOAD. `R0064` removes the actor from the old owner's list, stores the new owner, appends the actor to the
+  new owner's flat list (`L07377`) and to a new Group appended to the Group list (`L07380`, `L07381`). A LOAD
+  rebuilds the flat list from the Group list (`PARTY-ORIGIN-010`) and binds again (`TRIG-HEROBIND-077`). A named joined
+  actor is then scanned after the party's earlier members and before every actor of another owner.
+
+**Confidence.** High for the skip, the two constructors, the hire loop and the join's appends. Medium that no later
+routine names a hired unit: this rests on the writer census of `HERO-NAME-079`. Medium that
+`L22705` stays empty at run time (absolute references only). Medium for the order after a LOAD,
+composed from the cited claims.
+
+**Unknown.** No binding of such a party was observed. Run: the EN original on a campaign mission whose script names 10002
+to 10005, a party with one hired unit and one companion; log the result of `R0508` per ordinal at the start; take an
+in-mission join, SAVE, LOAD, and log the same results at the restore binding `L01841`.
+
+**Extends.** `TRIG-MAPNAME-106` (its Unknown on `R0501`), `TRIG-HEROORD-075`, `TRIG-HEROBIND-077`, `PARTY-040`, `HERO-255` (its Unknown on a hired unit, by the name
+instead of the three words).
+
 ## Placement of a joining character
 
 | ID | Claim | Confidence | Status | Evidence |

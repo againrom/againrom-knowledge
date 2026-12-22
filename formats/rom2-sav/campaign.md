@@ -870,10 +870,11 @@ text block undrawn. — R2-ENGINE-462
 
 Each line is drawn with the centre flag (EN; Medium for the name's font4 body
 and for RU), so the offset 230 from the paint origin is the line centre; the
-wrap rectangle (70,48)-(390,200) has the same centre (Medium: the wrap body is
-unread). The name and the description lines take their ink from the fifth draw
+wrap rectangle (70,48)-(390,200) has the same centre. The wrap breaks
+only at spaces and does not stop at the bottom (R2-ENGINE-5166). The name and the description lines take their ink from the fifth draw
 argument (Medium): palette 0 of the table object for the name and a global
-palette object for the description lines; the colours are unread (Unknown).
+palette object for the description lines; the name is brown
+(65,47,20), the description a ramp from (192,180,120) to (32,32,32) (R2-ENGINE-5166).
 — R2-ENGINE-1653, R2-ENGINE-1654
 
 EN and RU run the same bodies with the same resource names; the text

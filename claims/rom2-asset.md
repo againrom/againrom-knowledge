@@ -4821,7 +4821,7 @@ check compiles; reference resolution is not modelled.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-383 | ROM2 world.res map.reg (EN = RU): Path Finding values and ScanShift equal the code defaults; costs Flowers 8 and Savanna 8 differ. | High / Medium | ● active | [EXP-2203](../experiments/EXP-2203-rom2-fidelity-checks/) |
+| R2-ASSET-383 | ROM2 world.res map.reg (EN = RU): Path Finding values and ScanShift equal the code defaults; costs Flowers 8 and Savanna 8 differ. | High / Medium | ● active (amended) | [EXP-2203](../experiments/EXP-2203-rom2-fidelity-checks/) |
 
 ### R2-ASSET-383
 
@@ -4837,6 +4837,8 @@ The `world.res` entry `data/map.reg` of each root, read through the `&YA1` gramm
 **Unknown.** `world_srv.res` was not read. A run of the original that times a unit across a Savanna cell settles which Savanna cost applies.
 
 **Amends.** R2-ENGINE-1472's "the values in the file are unread": read.
+
+**Amended.** R2-ENGINE-5050 reads the lookup: it compares 15 characters without case, so a 16-character key matches its stored form; `world_srv.res` holds the same entry; that the values apply in play stays Medium.
 
 ## ROM2 cell event 23 in shipped maps: mission 53 and the census (EXP-2204)
 

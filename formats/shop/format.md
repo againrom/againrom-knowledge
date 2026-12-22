@@ -31,7 +31,7 @@ Resolve the campaign static shop or multiplayer placement, apply its cap,
 then generate and expose stock under the customer/restock gates. Trade moves
 objects onto the shared table, computes basket prices, checks payment and
 commits or returns items through their distinct load-update paths.
-— SHOP-ENTRY-003, SHOP-CAP-004, SHOP-ENTRY-016
+— SHOP-ENTRY-003, SHOP-CAP-004, SHOP-ENTRY-016 (partially retracted: only its count of the flag's writers)
 
 ## Reference map
 
@@ -43,3 +43,10 @@ commits or returns items through their distinct load-update paths.
 
 Runtime member offsets identify original in-memory fields. Wire offsets and
 byte order are stated separately in the relevant layouts.
+
+## Entering a placed shop
+
+In a multiplayer map only a building of the Shop class opens a page (Medium). The client sends command `0x32` with the id of the first
+party member in the view's list. The server takes the first building within distance 2 of that
+actor's position less one cell on each axis. If it is a Shop, it answers with message `0x76` per list: the table, then shelves
+1 to 4 as codes 5 to 8. Otherwise there is no list. — SHOP-202

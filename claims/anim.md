@@ -3802,6 +3802,44 @@ sub-tick counter per hit.
 
 **Extends.** `ANIM-113`, `ANIM-150`, `MAGIC-BOLTGATE-069`, `MAGIC-BOLTSTILL-072`.
 
+## Structure drawables at the map-wide visibility clear (EXP-0724)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-289 | ROM1's map-wide clear `R0374` calls slot `+0x48` on every drawable of view `+0x9b8`, structures included, with no filter; the body `L02578` stamps when the owner row's bit 3 is set and sight `+0x102` is nonzero. | High / Medium | ● active | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md) |
+
+### ANIM-289
+
+Windows `evidence/nav/r1-rom1/q1-win-R0374.txt`, `q1-win-R0334.txt`, `q1-win-L02578.txt`,
+`evidence/nav/r4-rom1/q1-win-L16312.txt`, `evidence/nav/r5-rom1/q1-win-L22598.txt`,
+`evidence/nav/r6-rom1/q1-win-R1402.txt`; census
+`evidence/nav/r1-rom1/q1-callers-R0374.txt`.
+
+- When. The clear has one rel32 site, `L01627`. Its caller runs it when the dword `[L01661]` is 0 and the view
+  counter `+0xa70`, incremented on that call, has its low five bits 0 (`L02576..L10589`): every 32nd call.
+- Loop. After clearing bit `0x4000` of every tile word the routine walks the whole map `+0x9b8` when its count
+  `+0x9c4` is nonzero, and calls slot `+0x48` of each member (`L10956..L01658`). No class, owner, sight or
+  position test stands in the loop.
+- Membership. The building arm inserts each structure drawable in that map (`L16312..L22599`) and stores its sight
+  word (`L16296`) and owner `+0x14` (`L10636`). The structure vtables hold `L02578` in slot `+0x48`
+  (`TERR-FOG-276`; dwords `L22600`, `L22601` among seven).
+- Guards in the body. Bit 3 of the row word `[[view+0x9b4]+0x38]`, indexed by `[drawable+0x14]+4`
+  (`L22602..L22603`), and the sight word `+0x102` nonzero (`L10542..L22604`). The centring and moved-cell
+  tests of slot `+0x44` (`L14409`) are absent. An admitted call ORs `0xc0` into the high byte of the four tile words
+  around each positive cell of the 41 by 41 grid and stores the position in `+0xc0` and `+0xc4`.
+- For a unit, slot `+0x48` is the wrapper `R0554` (`TERR-FOG-235`), which returns for a decay byte `+0x15a` of 3 or
+  more before the body. The two guards alone hold for structures, not for every member.
+
+So a structure with nonzero sight, owned by a player whose row has bit 3, is stamped again at each clear.
+
+**Confidence.** High for the loop, the guards and the clear's period. Medium for the meaning of bit 3 as shared
+vision, and for "every structure": the removal of a drawable from the map was not read.
+
+**Extends.** `TERR-FOG-086`, `TERR-FOG-235`.
+
+**Amends.** `TERR-FOG-276`: its Medium on the restamp of a structure at a clear becomes High for the visit and the
+guards.
+
 ## Registration anchor during a walking step (EXP-0720)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3888,3 +3926,127 @@ other timer entries.
 consumes 0x402 first; readers of the planes outside the paint were not searched.
 
 **Extends.** `ANIM-REGISTER-083`, `ANIM-113`.
+
+## Sample service refusals, a shot's geometry before its first draw, attack messages against a run, spell sound order (EXP-0726)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-311 | None of the five indirect calls `VIDEO-067` leaves open is read as a unit voice slot (Medium); a ROM1 sample request with no free buffer is dropped, one with no free channel displaces a lower priority or is dropped; nothing queues. | High / Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
+| ANIM-312 | A ROM1 unit shot and a spell's first record start with raw equal to cached position; the same 0x401 makes the first driver call, before the next 0x402 draws (Medium): pictures 10 and 12 have moved a step, 34, 36 and 60 have not. | High / Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
+| ANIM-313 | One ROM1 attack posts its attack message or the admission's 0x86, not both (Medium); a 0x72 or even 0x86 that meets drawable `+0xa0` nonzero is dropped; a weapon change leaves `+0xa0`; a fighter's weapon spell sends no admission. | High / Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
+| ANIM-314 | In the ROM1 client arms of 0x86 (odd picture), 0x8b and 0x8c the transient object is built and inserted before the one sound request of the message; the request is skipped for picture 0x33 and for a null sample. | High | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
+
+### ANIM-311
+
+Windows `evidence/nav/r1/q1-site-*.txt`, `q1-buffer.txt`, `q1-channel.txt`, `q1-steal.txt`; table `q1-vt-L06386.txt`.
+
+- `L12855` calls slot `+0x78` of the receiver of `L22605`. The vtable `L06386` holds `L22605` at `+0x48` and
+  `L06385` at `+0x78`: the call stays inside one page object.
+- `L12856` (in `L22606`) calls slot `+0x70` of the thread object. `L12857` (in `L22607`) calls slot `+0x70` of the
+  application object. `L12858` (in `L22608`) calls slot `+0x74` of its own receiver. `L12859` (in `L22609`) calls
+  slot `+0x70` of the object at `[receiver+0x68]`. These four lie in the framework library's address band.
+- Buffer. `R0386` returns when the device word `[L02703]` is 0, when the sample fails to load or when its buffer array
+  is null. It clamps the volume at -10000 and takes the first of `[L12224]` buffers whose status bit 0 is clear
+  (`L22610`); when all play, it returns (`L22611`).
+- Channel. `R2047` returns the first free or finished channel. Otherwise it picks the channel with the lowest priority
+  strictly below the request's, stops it through `R2046` and returns it. With none lower it returns 0 and `R0386`
+  returns (`L22612`). No branch stores a refused request.
+
+**Confidence.** High for the service's branches and for the receiver of `L12855`. Medium for the other four receivers:
+they are named from the shape of the calling routine, not from a constructor.
+
+**Unknown.** The class names of the four library receivers. Run: break on the four sites from start to exit and read the
+receiver's vtable.
+
+**Extends.** `VIDEO-067`, `TOWN-504`.
+
+### ANIM-312
+
+Windows `evidence/nav/r1/q2-*.txt`, `r5/q2-*.txt`; the picture switches `r5/q2-driver-bytes.txt`, `q2-driver-arms.txt`,
+`q2-segment-bytes.txt`, `q2-segment-arms.txt`.
+
+- Unit shot. `L02716` calls `R0603` when action 7 reaches phase `+0x94` equal to the class word `+0xfc`. The origin is
+  the shooter's raw `+0x08`/`+0x0c` plus the shoot offset. The record gets the same pair as raw and cached position
+  (`L16472`, `L16473`); `L16527` runs the geometry routine `R0614` once.
+- Actor spell. `R0620` (called at `L02722` or `L02723`) takes the origin from the caster's derived centre
+  `+0x58`/`+0x5c` plus the class shoot offset, or the Selection fallback (`MAGIC-261`), stores raw and cached equal (`L16483`, `L16484`) and takes the aim from the target's
+  `+0x58`/`+0x5c`.
+- Same 0x401. The record sweep (`L02474`, slot `+0x3c`) runs `R0558` after the unit sweep. With segments left it takes
+  the aim from the target's `+0x58`/`+0x5c`, runs the arm of its picture, copies raw to cached (`L13400`, `L13401`) and
+  lowers `+0xa0`.
+- Default arm `L05578` (pictures 10 and 12, and a unit shot whose class picture has no arm of its own): it adds the
+  truncated share of the remaining way to raw.
+- Other arms of the cast producer's pictures. 34 and 36 (`L05580`) and 60 (`L02880`) store only the frame `+0x70`; raw
+  stays. 20 and 30 (`L05684`) store the aim itself in raw when the target is found, else raw stays.
+- Second Teleport record. For picture 60 the producer copies the first record and rewrites raw from the aim (`L13398`,
+  `L13399`) after the cache was copied, so this record starts with raw different from cached. The first driver call makes
+  them equal.
+- Segment count at creation: distance over 200 for a unit shot and picture 10, over 384 for picture 12, 13 for 34 and 36, 1
+  for 20 and 30, 21 for 60, 0 for every other picture of the cast producer. With a count of 0 the first driver call returns
+  0 (`L22613`..`L22614`) and the same sweep deletes the record (`ANIM-282`): it is never drawn.
+- 0x402. The paint calls the view rebuild `R1657` (`L13409`), whose record loop (`L16518`) derives `+0x50` and
+  `+0x58` again, before the draw loop (`L02994`). Between the driver and that rebuild, raw and cached hold the new point
+  and `+0x50`/`+0x58` the old one.
+- So the first draw of a surviving record comes after at least one driver call; the point differs from the origin only where
+  the arm moves raw.
+
+**Confidence.** High for the stores and for the order inside each pass. Medium for "at least one": the interleaving of
+0x401 and 0x402 is taken from older claims.
+
+**Unknown.** The drawn point in play. Run: cast Fire Arrow (picture 10) at a standing target, break on `L02723`, `L13401` and
+`L02994`, log `+0x08`, `+0x0c`, `+0x50`, `+0x58` and `+0xa0`.
+
+**Extends.** `ANIM-113`, `ANIM-155`, `ANIM-156`, `ANIM-282`, `MAGIC-261`, `MAGIC-265`, `MAGIC-BOLTSTILL-072`,
+`MAGIC-TELEPORT-358`.
+
+### ANIM-313
+
+Windows `evidence/nav/r2/q8-*.txt`, `r5/q8-*.txt`; censuses `r2/q8-senders.txt`, `r2/q8-a0-client.txt`.
+
+- Server, phase 0 of action 3 (`L22615`..`L22616`). With a weapon whose `R0408` test holds and a caster that passes
+  the mage test `R0442`, the action becomes 0xd and the weapon's spell goes through the admission `R0268`. Otherwise
+  `R0245` posts the attack message; the 0x72 builder `R1064` has one caller, `R0549`.
+- The admission's two 0x86 senders `R0617` and `R0618` have one caller each, the admission (`L03024`, `L03025`).
+  Three other bodies store opcode 0x86: `R0638`, `R0635` (a spell effect with an odd picture, `ANIM-123`) and the
+  constructor `R0626`. Their callers were not followed.
+- Strike. At phase 5 a converted caster applies the spell through `R0002` (`L00007`); an unconverted attacker runs
+  `R0001`. The strike body `R0246` applies a weapon spell through `R0002` (`L03045`) only when the
+  attacker passes the test `R0859` (`L05093`), and then when the damage is above 0 and the target lives, or when the
+  spell id is 2. That call is not an admission and reaches neither 0x86 sender by a
+  direct call.
+- Client guard. 0x72 tests `+0xa0` at `L02519`, an even 0x86 at `L05328`. Nonzero drops the message and leaves the run
+  as it is. Zero loads `+0xa0` from the class record and starts action 7 or 8 at phase 0; the even 0x86 is also
+  dropped when the class word `+0x1c` is 0 (`L05329`).
+- Weapon change. The census of `+0xa0` has no hit in `R0509` between `L02544` and `L13313`, where the equipment arms
+  0x76 and 0x9c lie, and none in the class derive `R0551`. A weapon change during a run changes the class and leaves the
+  counter.
+
+**Confidence.** High for the branches, the caller rows and the two guards. High for the two equipment arms and the derive
+leaving `+0xa0`; no function the arms call directly has a `+0xa0` hit in the census, and virtual calls were not followed.
+Medium for "not both": the census sees direct calls only, and the three other builders were not followed.
+
+**Unknown.** Run: let a mage with a spell staff and a fighter with a spell weapon attack one target, log opcode and `+0xa0`
+at `L02519` and `L05328`, then change the weapon during a swing.
+
+**Extends.** `ANIM-135`, `ANIM-123`, `AI-412`, `MISSION-108`.
+
+### ANIM-314
+
+Windows `evidence/nav/r2/q12-*.txt`; dispatch table `q12-table.txt`.
+
+- 0x86 with an odd picture. The arm `L03098` constructs the record at `L03002`, runs the geometry at `L16524` and
+  inserts it by `L22617`. Then it reads the sample `L02755[picture + 0x1f4]`, takes volume and pan from `R0574` and
+  calls the sample service at `L13021`.
+- 0x8b (`L05320`): insertion at `L22618`, request at `L13022`. 0x8c (`L05321`): insertion at `L22619`, request at
+  `L13023`.
+- Each arm holds one request call and it is outside any loop, so there is one request per message, not one per cell.
+- The request is skipped when the picture is 0x33 or the sample pointer is null. Its priority is
+  `(10000 - |volume|) / 100`.
+- An even picture in 0x86 (also an odd one outside the registry or with a null row) builds no record and requests no sound
+  in the arm.
+
+**Confidence.** High: three straight tails read in order.
+
+**Unknown.** Whether an accepted request is audible: the service can refuse it (`ANIM-311`).
+
+**Extends.** `ANIM-311`.

@@ -73,6 +73,10 @@ The hero tries the computed radius only after its radius 0 attempt fails.
 The caller takes the computed radius's low byte. Controlled population 63,504
 computes 256 and calls placement with 0; native reachability of that population
 is Unknown. Constants and controlled original execution: MISSION-SCATTER-053.
+A candidate is clamped, not skipped, as an unsigned byte per axis: below 8 it becomes 8, above
+`size - 9` it becomes `size - 9`, and a value below 0 wraps to a high byte and so becomes the far
+edge. The footprint must then be clear in two bit planes against the mover byte `+5`; owner, height
+and path are not tested (MISSION-172).
 If nothing is free it returns 0, the engine logs
 `"Error - can't place hero from previous mission on map."` **for any member, not just the hero**,
 and the walk carries on: the surplus stays in the collections and off the map. Nothing anywhere
@@ -241,7 +245,8 @@ the participant's purse even when it rebuilds or re-homes the hero (`PARTY-MONEY
 (`MISSION-MONEY-022`). The callee sends session command 0x3e, whose arm adds the value unnegated to the
 Player's purse and refuses it when `server+0x0c` is nonzero, that is when the map declares more than one
 participant (High for the arm; Medium for the transport and for the producer census, `MISSION-103`). Both roots carry 24 mission
-sections and nine non-zero values, totalling 1,289,700.
+sections and nine non-zero values, totalling 1,289,700. All 28 campaign maps declare a capacity of 1 on both
+roots, so no shipped campaign payment meets that refusal (`MISSION-173`).
 
 ## Added companion at mission 30
 
@@ -389,3 +394,35 @@ Group reorder/rebuild rule. Those wider boundaries remain Unknown. — PARTY-042
 The join walk `R0065`, read whole, stores nothing at Player `+0x5e..+0x61` in its own body, so the join keeps the recorded drop word; its own calls of the range wrapper are the random `.alm` entry and the two coordinates of the drop block; the placements it calls draw further (SESSION-126, SESS-091; High / Medium).
 
 A placed unit with its own start cell is placed at radius 0: the clamp to 8..size-9, the n by n footprint test of both planes against Mover byte `+0x05`, then the occupy; a failure destroys it, and the Group lookup and stances follow placement (`MISSION-115`, Medium, composed from `MOVE-120`, `MISSION-109` and `SESSION-124`).
+
+## A LOAD's selection
+
+A mission LOAD (mode word `campaign+0x6bc` = 2 and a nonzero argument) reads the 16-bit id list
+`Objects/Selection`. Each id found in the map view's drawable table is selected through the drawable's
+slot `+0x14`; a missing id is skipped, with no type, owner or health test. The ten group lists follow, and
+one call rebuilds the selection summary at the end. Whether an
+earlier selection survives is Unknown. — MISSION-169
+
+## Client pump around a world step
+
+Three of the six world-step sites without an adjacent client pump wait in their own loop for a packet and
+pump there: 15,000 ms at connect and at the character hand-over, 60,000 ms at mission start. The
+mission-end step and the step of a town LOAD return, and the next idle pass that is not
+paused (mode 2 with a bit of 0x4008) pumps. The sixth is the step
+loop of mode 3, whose idle pass has no client pump. — MISSION-168
+
+## Ambient bird and crow calls
+
+The calls are drawn in the map view's frame routine, run by the paint message 0x402 and by the view's own-paint
+slot. The step message 0x401 does not call it directly, so several steps can pass between two passes. The draws are raw CRT `rand()`, on the stream the simulation uses
+(Medium). Message 0x484, sent by the sound options volume arm, forces one more pass. — MISSION-171
+
+## Character pane bits
+
+The pane tests the state word `campaign+0x3dc`. It paints when a bit of 0x627 is set; its hit test has no
+such gate, but a held item of kind 1, 2 or 5 to 8 takes the release first. The backpack and menu buttons answer on bit 0 and are drawn without 0x226 and 0x400; the book is
+drawn and live on bits 0 and 1; the switch without 0x600 and outside the tall layout; the party arrows on
+0x226, not drawn for bit 9 in mode 2. In a mission (1) the first four are drawn and live. With the shop over a
+mission (3) the backpack and menu buttons answer though they are not drawn. In a town shop (2) the book, the
+switch and the arrows are drawn and live. The other states are what the gates admit; whether the pane
+receives input there is Unknown. — MISSION-174

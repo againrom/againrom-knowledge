@@ -47,12 +47,13 @@ CMultiShopInstance (0xa0)        one per customer: +0x04 the same 4 shelves,
 | `R1702` | the MFC `CreateObject` thunk — no direct caller; reached through `CArchive` |
 
 The shop-by-id resolver `R1707` returns the static object when `server+0x14c != 0` and
-otherwise looks the id up in the map's objects behind an `IsKindOf(&Shop)` guard. **Both
+otherwise takes the first building within distance 2 of the actor's position less one
+cell on each axis, behind an `IsKindOf(&Shop)` guard (`SHOP-202`). **Both
 providers yield the same class and the same state block**, so everything below is shared
 (`SHOP-ENTRY-003`).
 
 **`server+0x14c` is the single-player condition**, and it decides which of the two you get
-(`SHOP-ENTRY-016`):
+(`SHOP-ENTRY-016`, partially retracted: only its count of the flag's writers):
 
 ```
 map type-0 +0x70  (participants; 1 on 56/56 campaign maps, 4/8/12/16 on loose ones)

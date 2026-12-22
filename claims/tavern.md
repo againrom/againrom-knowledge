@@ -391,7 +391,7 @@ undisassembled.
 | TAVERN-MERCVOICE-008 | The fourteen mercenary bios ship on all three roots, but 16 of 21 mercenary voice parts are EN/RU-only; where the pre-release root carries voice, its byte size matches EN's, not RU's. | High / Medium | ● active (amended) | [EXP-0393](../experiments/EXP-0393-inn-text-closure/) |
 | TAVERN-ORDER-015 | The mercenary cells follow the walk of the campaign document's actor map, not any persisted list. | High / Medium | ● active | [EXP-0400](../experiments/EXP-0400-tavern-roster-presentation/) |
 | TAVERN-TALKPIC-016 | A talk-only cell draws the sheet of the object `R0741(InnNPC[j])` returns: `HeroMage`/`HeroFighter` when `+0x18c` bit 0 is set, else `Unit<+0x15b>`; the selected cell animates it. | High / Medium | ● active | [EXP-0400](../experiments/EXP-0400-tavern-roster-presentation/) |
-| TAVERN-TALKSTATS-017 | Selecting a talk-only cell shows that object's statistics in the upper left panel only when its `+0x18c` bit `0x40` is clear, and a synthesised object is created with it set. | High / Medium | ● active | [EXP-0400](../experiments/EXP-0400-tavern-roster-presentation/) |
+| TAVERN-TALKSTATS-017 | Selecting a talk-only cell shows that object's statistics in the upper left panel only when its `+0x18c` bit `0x40` is clear, and a synthesised object is created with it set. | High / Medium | ● active (amended) | [EXP-0400](../experiments/EXP-0400-tavern-roster-presentation/) |
 
 ### TAVERN-MERCVOICE-008
 
@@ -532,6 +532,9 @@ actor.
 
 **Unknown.** npc2's picture, and whether a live actor answers its `Platoon`
 term.
+
+**Amended.** By `TAVERN-066`: `Platoon` compares the npc id with the mercenary type, and a live type 2 unit
+(`Ballista`) answers npc2 (Medium). `TAVERN-065` gives the position of the picture.
 
 ## Roster and button clicks
 
@@ -1069,6 +1072,122 @@ Listings `evidence/listings/pass04/refs.txt` (`callto:R0588`, `callto:R1193`) an
 **Unknown.** Any message line the original shows inside these panels by another mechanism. The run that settles it: in the original, open each panel, trigger leave, close and a refused purchase, a refused hire, a refused training and a dialogue close, and look for any text line outside the panel's own captions.
 
 **Extends.** `TAVERN-LINES-022`, `SHOP-124`, `MISSION-MSGPOST-058`, `MISSION-MSGLINE-057`, `DLG-WIN-001`.
+
+## Id allocator across tavern entries and the posters' references (EXP-0731)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TAVERN-077 | ROM1's id bitmap `L06793` is cleared only by world construction and LOAD, not at a campaign mission's start or end; each tavern entry marks 15 stock ids, and no release of them was found (Medium: the actor destructors are unread). | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
+| TAVERN-078 | ROM1's two message-line posts `R0588` and `R1193` occur as no dword at any byte offset of the image and have no direct call in the tavern's routines; no Sleep action was found there (Medium: not all slot bodies were read). | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
+
+### TAVERN-077
+
+Censuses `evidence/nav/r1-rom1/q6-abs-L06793.txt`, `q6-callers.txt`, `r2-rom1/q6-callers-ctor.txt`,
+`r3-rom1/q6-callers-start.txt`; windows `r2-rom1/q6-win-*.txt`, `r3-rom1/q6-win-*.txt`, `r4-rom1/q6-win-*.txt`,
+`r7-rom1/q6-win-*.txt`.
+
+- Reset `R1339` has two direct callers: the world constructor `R0119` (`L22825`) and LOAD `R0414`
+  (`L05933`). `R0119` is called from `R1304` and `R1662`. Campaign start `R1382` calls `R1304`
+  (`L07363`). Its other four callers are `L09302` in the LOAD driver `R1284` and `L09303`, `L09304`, `L09305` in
+  three session starts, so a session start clears the bitmap too. After the reset only bit 0 is marked (`SAV-1368`).
+- The mission-end routine `R0826` (`L07384`) holds no reset call.
+- LOAD marks the saved ids again through `L08090` (`L17024`).
+- Release `R0868` has four direct callers: the corpse decay (`L06794`), the Building destructor (`L17022`), the Sack
+  destructor (`L17021`) and the roster rebuild (`L17020`).
+- Roster rebuild `R1555`, command `0x37`, sent on entry. It releases the id of each actor in the Player's list with
+  `+0x14c` nonzero, the hired men. It then zeroes the 16 stock slots (`L22826..L22827`) without a release and
+  allocates 15 ids: types 1 and 2 (`L17010`), 3 to 15 (`L17011`).
+- Hire commit `R1142`, command `0x38`, sent on exit. It allocates one id per hired man (`L14330`), then deletes every
+  stock object through slot `+4` (`L22828`) and zeroes the slots; it holds no release call.
+- So, unless an unread destructor releases them, the 15 stock ids stay marked after an exit while their objects are gone.
+  The next entry gets the lowest free ids
+  above or between the marked ones.
+- The flat destroy `R1388` unlinks an actor and calls its slot `+4`; it holds no release call either.
+
+**Confidence.** High for the resets, the callers and the two command bodies. Medium for "no release" as a whole: the slot
+`+4` destructors of the actor classes were not read; they are not among the direct callers of `R0868`, and a call through
+a pointer was not searched. Medium for the count over several visits, which is composed and not observed.
+
+**Unknown.** The exact ids at the first tavern entry of a new game and after a mission. Settle with the original: start a
+new game, dump `L06793..L08253` and the ids `+0x04` of the 15 stock actors at `L08104+0x6c` on tavern entry; leave,
+enter again and dump; play mission 1 to its end, enter and dump.
+
+**Extends.** `TAVERN-ORDER-038`, `SAV-1368`, `MOVE-ID-016`, `PARTY-043`, `TOWN-680` (the "old units" whose ids the rebuild
+frees are the actors of the Player's list with `+0x14c` nonzero, not the stock slots).
+
+### TAVERN-078
+
+Censuses `evidence/nav/r1-rom1/q7-callers.txt`, `r2-rom1/q7-dwr-posts.txt`, `q7-dwr-posts2.txt`; table
+`r2-rom1/q7-dw-L09234.txt`.
+
+- `R0588` has 44 direct calls and `R1193` one. The owners are those `TAVERN-060` lists; none is a tavern routine.
+- A scan of every byte offset of every section finds neither address as a little-endian dword. So no table, vtable or
+  immediate push holds either address in the file.
+- The tavern view's class table `L09234` was dumped over 34 dwords, slot addresses only; no slot body was read here for an
+  action. The message arms of `TOWN-136`, the three buttons of `TAVERN-BUTTON-020` and the handlers of `TAVERN-LINES-022`
+  hold no Sleep action.
+
+**Confidence.** High for the two censuses. Medium for "the tavern cannot post a line": an address formed by arithmetic at run
+time is not seen by either census. Medium for "no Sleep action": it rests on the
+cited claims' handlers, and not every slot body was read.
+
+**Extends.** `TAVERN-060`, `TAVERN-LINES-022`, `MISSION-MSGPOST-058`.
+
+## Lower-left picture and the npc2 speaker
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TAVERN-065 | ROM1 inn: the lower-left picture of a selected cell, hired or talk-only, is one 160x240 draw at panel left + 11, top + 240; a composed figure and a flat infowindow picture share the call and the position. | High / Medium | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
+| TAVERN-066 | ROM1: `Platoon` in the live-actor test `R0742` compares the npc id with the unit's mercenary type byte `+0x15b`; npc2 is type 2, `Ballista`, which the inn roster builds, so a live Ballista answers it (Medium). | High / Medium | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
+
+### TAVERN-065
+
+Windows `evidence/nav/r1-rom1/q02-panel.txt`, `q02-panel-tail.txt`, `evidence/nav/r3-rom1/q02-pick.txt`.
+
+- Pick. `R1804` reads the selection `+0xb8`. Below 0 it passes 0 to `R0892`. Below the count `+0xc8` it passes the
+  hired-list element `[+0xc4][sel]`; otherwise the talk-list element `[+0xec][sel - count]`. One routine draws both.
+- Draw. Both picture kinds end in the bitmap object `[panel+0x70]`. The one draw is its slot `+0x38` at `L20661`, with
+  x = left + 0xb (`L22829`), y = top + 0xf0 (`L22830`), source 0, 0 and size 0xa0 by 0xf0
+  (`L12720`..`L22831`).
+- The arm for the flat `infowindow` picture loads the file into the same object and does not change the position. No test
+  of the talk list lies between the load and the draw.
+
+So a talk-only selection such as npc2 shows its picture in the same rectangle as a hired unit.
+
+**Confidence.** High for the pick, the call and its constants. Medium for the picture on screen: the pixel sizes of the
+shipped `infowindow` files were not measured, and a file smaller than 160x240 may leave part of the rectangle unchanged.
+
+**Extends.** `TAVERN-TALKSTATS-017`.
+
+### TAVERN-066
+
+Windows `evidence/nav/r1-rom1/q07-*.txt`, `evidence/nav/r4-rom1/q07-*.txt`.
+
+- Test. The `Platoon` term reads the candidate's byte `+0x15b` (`L22832`) and compares it with the routine's argument,
+  the npc id (`L22833`). The candidates are the units of the client map `+0x9b8` (`DLG-SPEAKER-023`). The byte is
+  written from a state message (`L10132`); the server's byte is `+0x14c`.
+- npc2. `Platoon` is the only `Flags` token of section npc2 (EXP-0166 `evidence/npc-arms.csv`), so the match on the type settles
+  its predicate, save for the state byte below.
+- The eight callers of the create-by-name constructor `R0501`: `L09220`, `L09221`, `L02317`, `L09222`,
+  `L03125`, `L09223`, `L09218` and `L09219`. The two inn callers are the last two.
+- Inn roster `R1555`. For its first two types it takes the name from the table `L09213 + 4 * type`
+  (`L22834`): 1 is `Catapult`, 2 is `Ballista`. It stores the type at `+0x14c` (`L08091`, `L08092`) and then a new
+  runtime id. The other types are Humans with formatted names.
+- Hire commit `R1142`. It uses the same names (`L22835`), stores the type at `+0x14c` (`L09214`) and takes a new id
+  (`L14330`).
+
+So while the client's list holds a type 2 unit, npc2 resolves to the first such unit whose state byte `+0x15a` is at most 1
+(`DLG-SPEAKER-023`; Medium), not to a synthesised object.
+
+**Confidence.** High for the comparison, the two inn callers and the names. Medium that a type 2 unit is alive in the
+client map when the page selects npc2: the roster's arrival in that map was not traced. The six callers outside the inn
+were counted, not read for this.
+
+**Unknown.** The picture shown for npc2 on screen. The run: a save before mission 110's inn, select npc2, record the
+statistics block and the picture with a Ballista on offer.
+
+**Amends.** `TAVERN-TALKSTATS-017`: its Unknown on `Platoon`. **Extends.** `DLG-SPEAKER-023`, `MERC-TYPE-001`,
+`TAVERN-TALKPIC-016`.
 
 ## Map inn quests and rewards (EXP-0667)
 

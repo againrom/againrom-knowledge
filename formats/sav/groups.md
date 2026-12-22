@@ -199,6 +199,9 @@ and forwarding wrappers. Pool allocation, actual archive primitives, overflow
 and a program-wide Group/member limit remain Unknown. This negative is Medium
 over the read bodies. — SAV-1252
 
+A script join and AddHero save the new member in a Group of its own. A hire saves one Group per nonzero type (Medium for
+several types at once). The original's saves later show merged Groups. — SAV-1758
+
 ## Selector binding after LOAD
 
 World LOAD empties the Player list and appends the saved Players in file
@@ -238,3 +241,7 @@ PARTY-047
 First-game Humanoid order bytes at mission start: `+0x40` 0, `+0x44` 0 and `+0x71` 1, from the order constructor, unless a start script issues Wimpy; the Humans streamer writes none of the three, and a save census of 131 Humans agrees (`AI-1381`, High / Medium).
 
 First-game Stand Ground scorer distance: `R0252` takes max(abs dx, abs dy) of the two stored cell words `+2` (`R0167` on word `+2` of each Position object); no footprint term (`AI-1382`, High). That this word is the top-left anchor is the convention of `MOVE-196` (High / Medium), not read in `AI-1382`.
+
+A party hero's start record: post = own cell, order `+0x08` and `+0x09` 0, `+0x14` = its reach, `+0x71` 1, the other order bytes 0, an
+empty patrol list; mover `+0x08`, `+0x09` 5 and 255, mover `+0x72`, `+0x82`, `+0x83` 0; `actor+0x50` 12; Group order 3 (High on six
+labelled original start saves). — SAV-1761

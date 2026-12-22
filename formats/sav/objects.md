@@ -182,6 +182,12 @@ corpus-witnessed record (n=1 of 31 SHA-distinct preserved saves) agrees:
 SAV-HUMAN-043, SAV-CLASSSER-172, SAV-CLASSSER-173, SAV-CLASSSER-174,
 SAV-CLASSSER-175, SAV-CLASSSER-176, SHOP-SAVE-015, SAV-1032, SAV-1033, SAV-1034
 
+A Building's `+0x46` is a word that no routine found sets; it is nonzero in 62 of 601 records of the labelled original files. `+0x48` is
+the row's `scanRange`, `+0x60` and `+0x61` the size, `+0x64` and `+0x68` the cell masks (Medium for the missing writer and reader).
+A Weapon's `+0x80` reference is a Spell exactly when the Weapon has a castSpell effect, in 70 of 70 party Weapon records of the
+labelled original saves.
+— UNIT-376, SAV-1757
+
 ## Fixed extents and variable extents
 
 | Class | Body bytes |

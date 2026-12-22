@@ -43,6 +43,10 @@ pair naming an unbuilt condition reads register 0. A condition above `0x10002` t
 and its id reads the next condition's. Triggers become patterns in array order, and each
 pattern's instants keep slot order. — TRIG-BINDORDER-101
 
+On a fresh load no instruction found between the file reader and the builder touches the two node lists, so
+subscript 0 is the first built node in file order (Medium). The first node of 81.alm names its players as plain
+integers and needs no player record. — TRIG-217
+
 ## Evaluation pass
 
 Once per **full tick** — before any actor is walked, ≈ 992 ms at the shipped speed default
@@ -148,3 +152,10 @@ labels agree: `V = 11` is `"Add item35 …"`, `V = 13` is `"Add item Tooth(37) �
 **No arm null-tests a reference field**, and none needs to: a node whose reference fails to
 resolve is dropped whole at build time and logged (`TRIG-BIND-010`; its slot-0 clause is
 partially retracted for a condition above `0x10002`, see Numbering).
+
+## Trace switches
+
+Two dwords at the start of the 400-byte block at server `+0x118` switch turn tracing (0) and script tracing
+(1). The constructor clears all 100 dwords. The debug console flips them with Alt+D and Alt+T, and a LOAD
+copies the saved 400 bytes over them without a test. No read of dwords 2 to 99 was found (Medium).
+— TRIG-216

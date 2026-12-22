@@ -227,3 +227,13 @@ direct/reference callers. This negative is limited to those families.
 Flame Thrower is innate-weapon state. — ITEM-DRAGON-088, ITEM-DRAGDROP-089
 
 First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` writes the 52-byte payload raw, so slot `+0x10` is saved as the Sack live address for world-made and authored Sacks (`MOVE-338`, High / Medium).
+
+First-game order of a dead hero's items: with the pack's insert index at the constructor's 10000 the shield, weapon and worn
+cells 1..12 follow the carried items; after an equip from pack cell i, or a pickup with index i, they stand in reverse (worn 12..1, weapon, shield)
+before the item then at i, since no reset of the index was found (Medium). A sack that already holds gold keeps its amount:
+a hero adds none (`UNIT-362`).
+
+
+First-game timing: command drops run in the command drain before the actor pass, a death drop runs inside another actor's
+slot call, and the random scatter runs at phase 12 of a multiplayer map. So a sack can reach a cell between two slot calls of
+an actor standing there. — TOWN-681

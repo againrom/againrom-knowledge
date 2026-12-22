@@ -4228,7 +4228,7 @@ On the local path the packet is dequeued in its own timer step (ANIM-121), and t
 |---|---|---|---|---|
 | MAGIC-376 | The owner's dump faults at L05056: the admission R0268 reads the cost [Spell+0xc] with Spell 0 for a mage whose +0x68 is zero, called from the tick's action-0xd site L01994. | High | ● active (branch candidate) | [EXP-0575](../experiments/EXP-0575-load-cast-fault/) |
 | MAGIC-377 | Progress 2 of R0016 sets action 0xd or 0xe on every pass without storing +0x64 and ends only when ord+0x15 exceeds 2 and +0x136 is nonzero; a book cast keeps its Spell in +0x64 after phase 5. | High / Medium | ● active (branch candidate) | [EXP-0575](../experiments/EXP-0575-load-cast-fault/) |
-| MAGIC-378 | Read stores put into actor +0x64 an order Spell (ord+0x30), the worn weapon's +0x80, a new Spell or zero; the readers read are the tick's phase-0 and phase-5 sites, where the weapon conversion rewrites +0x64 first. | Medium | ● active (branch candidate) | [EXP-0575](../experiments/EXP-0575-load-cast-fault/) |
+| MAGIC-378 | Read stores put into actor +0x64 an order Spell (ord+0x30), the worn weapon's +0x80, a new Spell or zero; the readers read are the tick's phase-0 and phase-5 sites, where the weapon conversion rewrites +0x64 first. | Medium | ● active (amended, branch candidate) | [EXP-0575](../experiments/EXP-0575-load-cast-fault/) |
 
 ### MAGIC-376
 
@@ -4286,6 +4286,10 @@ The install at L16096 reads [ord+0x30]+0xc before its store; the other five copy
 
 **Unknown.** The 67 unread hits; whether an executor pass replaces the action word of the R0914 caster. No read census of +0x64 was run (no sweep of loads from +0x64), so a reader beyond the tick's two sites is not excluded. No store census of +0x136 was run.
 
+**Amended.** By `UNIT-373`: a census of loads at displacement 0x64 finds, beyond the tick, the destructor `R1136`, the cancel
+`R1380`, `R0014`, the strike `R0246` and the serializer `R0210`. The tick also reads the reference after the release,
+for the recovery countdown. The loads at `L22620`, `L22621`, `L22622` and `L22623` are of other objects. The strike's stores
+at `L00049` and `L15277` run only for an actor with the mage bit clear.
 
 ## EXP-0673 claims
 

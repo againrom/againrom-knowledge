@@ -190,7 +190,7 @@ guards. (`TOWN-476`, `TOWN-477`)
 
 The shop page leaves the same way: messages `0x445` and `0x446` through the base handler
 calls the shop view's slot `+0x84`, which with an item held clears the shop
-view's word `+0x144` (`SHOP-194`).
+view's word `+0x144` (`SHOP-194`, partially retracted; this clause stands).
 
 All sound requests above are conditional calls to `R0386`, not guarantees
 of audible output. Null pointers, status lookup, audio availability and indirect
@@ -569,6 +569,13 @@ arm/step/draw body requests a sound. Computed filenames and targets, other
 school audio paths, delivered paint cadence, visible output and audible
 results remain Unknown. — TOWN-434
 
+### Records sent for a paid step
+
+A paid step sends the new purse total and then the actor's state record; on that actor's first send to the Player, effect
+records `0x88` and a record `0x74` can follow. No text post was found in the server's calls read (Medium), and a refused
+step sends nothing. The client's purse arm writes a line only when the total rises; the client arm of the state record was
+not read. — TOWN-690
+
 ## Tavern initial selection boundaries
 
 An empty collected mercenary list sets the inn's selection to -1. Its direct
@@ -791,3 +798,25 @@ children rebuilt at every enter, the shop popup is `0x3f3` under the merchant
 panel, the mission tip a map view child; and when bit 1 of the session word is
 set the spellbook hangs under another parent (that this bit is the town was not
 read). Medium: whether a room repaints on each `0x402` was not read. — TOWN-618
+
+The school room's painter draws the strip x 464..479 beside the class widget before its children: `inn\RUOver.bmp` (16x238)
+at (464,0), and at (464,238) `HumanBackL.bmp` (16x242) or `TextBackL.bmp` (16x242), chosen by `L20656` and drawn only when the room's `+0x68` is nonzero. In the tavern the
+centre child draws `RUOver.bmp` at x 464. — MENU-268
+
+The pre-create page is a child of the root with origin ((W-640)/2, (H-480)/2); its tip popup is the page's child at
+(232,0)-(640,136) relative to it. — MENU-273
+
+## School entry, generator stream, ids and sack timing
+
+School entry sets the `Command1` latch and backdates the wait stamp by 1,000,000 ms. The first eligible paint therefore starts
+`Command2` and a fight. The wait is drawn at entry and at each fight start, the fight length at entry and at each fight end. The
+yard is painted at most once per idle call of the program, and not while a dialog is open; that rate is Unknown. (`TOWN-678`)
+
+The town shop is generated before the town is entered. After the load of a town save the last seed found is `time(0)` in the AI
+manager. After a mission no seed was found (Medium), so the generator continues the running random stream, moved by the draws
+of the world map's music. (`TOWN-679`, Medium for the draws and the absence of a seed)
+
+Town units take the lowest free id of the one id bitmap the process has; the inn rebuild frees and retakes ids. A map node with
+opcode `0x10003` names a group key, and the first match in player order wins. (`TOWN-680`)
+
+A sack can reach a cell between two slot calls of an actor there. (`TOWN-681`)

@@ -340,7 +340,8 @@ RU runs the same step; its line index is Medium because the RU pool loader is
 unread. — R2-ENGINE-909
 
 The EN server sends the packet name only when the server unit's string +0x80
-is non-empty; the RU sender is Unknown. — R2-ENGINE-910
+is non-empty; the RU sender `L2.00060` equals it under the address
+mask (R2-ENGINE-5168). — R2-ENGINE-910
 
 The sheet's first-line test is strlen of +0xec in both roots, so the sheet
 draws +0xec and +0xf8 when +0xec is non-empty and the type label otherwise.

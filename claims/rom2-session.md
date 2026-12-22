@@ -134,6 +134,9 @@ quit, cold-load and compare the offers and the entries; whether the mode permits
 
 **Amended.** R2-ENGINE-4317 reads `L2.07016` in EN, which this card read as the memory release by call shape: it passes its argument to `L2.07040` and returns with `ret 4`; `L2.07040` stays unread.
 
+**Amended.** R2-ENGINE-5193 (EN): the global quest list is not written either (Medium: virtual calls in the
+serializers).
+
 ## Hall of Fame counters in the SAV pair record
 
 | ID | Claim | Confidence | Status | Evidence |

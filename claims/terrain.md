@@ -3120,7 +3120,7 @@ each, would decide the cast, teleport and structure stamps.
 | TERR-FOG-273 | ROM1's unit drawables take the stamp's footprint from units.reg TileSize through the class array indexed by units.reg ID; shipped TileSize is 1 except IDs 26, 27, 66, 68, 72 (2) and 71 (3). | High / Medium / Unknown | ● active (branch candidate) | [EXP-0589](../experiments/EXP-0589-fog-stamp-inputs/) |
 | TERR-FOG-274 | A .text census of writes overlapping drawable +0x102 finds 34 hits; six reach drawables: two constructors, the creation prototype copy, state-message bit 0x2000, the building arm and the character-screen frame. | High / Medium | ● active (branch candidate) | [EXP-0589](../experiments/EXP-0589-fog-stamp-inputs/) |
 | TERR-FOG-275 | A body's client sight +0x102 is its server actor's +0xa4 as of the last message with bit 0x2000, sent to the owner's client; a new body of class code 0x40 or above first takes its prototype's +0xa4. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0589](../experiments/EXP-0589-fog-stamp-inputs/) |
-| TERR-FOG-276 | ROM1 structure drawables get sight Buildings scanRange x 256 from the building arm and bind slot +0x48 to the stamp body; their presentation slot does not stamp; a clear restamp of them is Medium. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0589](../experiments/EXP-0589-fog-stamp-inputs/) |
+| TERR-FOG-276 | ROM1 structure drawables get sight Buildings scanRange x 256 from the building arm and bind slot +0x48 to the stamp body; their presentation slot does not stamp; a clear restamps one with sight whose owner row has bit 3 (`ANIM-289`). | High / Medium / Unknown | ● active (branch candidate, amended) | [EXP-0589](../experiments/EXP-0589-fog-stamp-inputs/) |
 
 ### TERR-FOG-271
 
@@ -3318,6 +3318,10 @@ base; `L02468` and `L02585` are the unit bodies (TERR-FOG-273);
 presentation body. Medium that a structure with nonzero `scanRange` is
 restamped at a clear: the visit condition and the stamp guards per structure
 were not read. Unknown whether another route calls a structure's `+0x44`.
+
+**Amended.** By `ANIM-289`: the visit condition and the stamp guards are read. The clear visits every member of view
+`+0x9b8`; the guards are the owner row's bit 3 and a nonzero sight word. The Medium becomes High for the visit and
+the guards; that every built structure is still in the map at a clear stays Medium.
 
 ## Fog plane across a LOAD in a running process
 

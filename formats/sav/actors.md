@@ -194,6 +194,12 @@ step rescales them by the session difficulty. The drawable fill scales the proto
 the session difficulty, which holds the head value while LOAD's client loop runs; the unit card's
 figure after LOAD is that fill, not these words (Medium). — UNIT-163, UNIT-164
 
+### Cast fields in original saves
+
+What a save holds for state 13 is Unknown: the 31 labelled original files have no actor in state 13 or 14. State 14 is known from
+one Teleport cast: sub-phase 5, countdown 6 to 2, `+0x64` set, then action 0 with sub-phase 7 (Medium for the files' origin). By
+the program a cast without an item keeps `+0x64` after recovery. — SAV-1755, UNIT-373
+
 ## Skills and experience
 
 | Source | Wire position | Meaning |
@@ -666,3 +672,9 @@ does not reach expiry. This local result is Medium; all intervening LOAD hooks,
 actual tick count and next action remain Unknown. — SAV-1396
 
 A Human's `+0x3c` after LOAD is stored by the Human LOAD body after the Unit tail clears it (`SAV-ACTORBIND-544`, read earlier; `SAV-1421` confirms it and adds the executor gate, High / Medium).
+
+### Dead record below stage 5 with health under -10000
+
+The stage routine returns at once for such a record, so its stage and id stay. The routine itself stores -10001 only with
+stage 5. The client draws by stage and would keep the frame (Medium). Whether play makes such a record is Unknown; the 30
+original files read hold none. — UNIT-375

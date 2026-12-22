@@ -2318,7 +2318,7 @@ image has the same SHA-256.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MISSION-118 | In 30.alm (EN, RU) subscript 0 is action id 2, send message 4; with 10002 unresolved the Healer trigger sends message 16, runs id 13 on 10001, sends message 4 in place of id 14, then WIN (slot order Medium) | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
-| MISSION-119 | First instant in file order, built always only in 90.alm (message 1) and 130.alm (WIN); in 60 (op 16 unit 70), 81 (op 10), 120 (op 16 unit 150), 131 (group 4 move), 151 (group 1 stand ground) subscript 0 only if its record exists at binding | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+| MISSION-119 | First instant in file order, built always only in 90.alm (message 1) and 130.alm (WIN); in 60 (op 16 unit 70), 81 (op 10), 120 (op 16 unit 150), 131 (group 4 move), 151 (group 1 stand ground) subscript 0 only if its record exists at binding | High / Medium | ● active (partially retracted) | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
 | MISSION-120 | No operand without a base register and no immediate in the census loads cursor slot 25 `dice`: the 28-slot registry `L01211..L22334` has no indexed or immediate reference, and slot 25 has only its store, its teardown and one compare | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
 | MISSION-121 | Neither shipped root holds a `.srv` or `.asl` file, so the line read that fills `frame+0x3b4` has no shipped file at a start without `-aslfile`; the field keeps its constructed value | Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
 
@@ -2365,6 +2365,9 @@ for which first node is built at a later binding (`SAV-1705`).
 **Unknown.** Which slots of these maps name a node that a shipped roster leaves unbuilt. Settle with original runs of
 151.alm and 130.alm without the named roles, logging the binder's unresolved text and the actions run.
 
+**Amended.** `TRIG-217` (`claims/retracted.md`): the 81.alm node names its players as plain integers (parameter type 1), so
+it needs no player record. The unit and group conditions of the other maps stand.
+
 ### MISSION-120
 
 Census `evidence/nav/p1/q12-cursor-registry.txt` (memory operands with no base register, index allowed, and
@@ -2400,3 +2403,222 @@ branches of `R0816` and the behaviour of its read on a missing file were not rea
 
 **Unknown.** Whether any shipped campaign map file is missing. `ALM-LOC-007` counts 28 campaign maps in the archive;
 the campaign's own list of map names was not compared with them here.
+
+## World steps, selection, the hall file, ambient calls, seating, payment and the pane (EXP-0729)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-168 | Of six world-step sites with no client pump beside them, three pump in their own wait loop, two return to the idle pass, which pumps except on its paused route (mode 2, state 0x4008), and one is the server mode, which has none. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
+| MISSION-169 | A mission LOAD selects from the save: each 16-bit id of `Objects/Selection` found in the map view's drawable table gets slot `+0x14`(1), a missing id is skipped, and the selection summary is rebuilt once at the end. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
+| MISSION-170 | `famehall.dat` is written in one place, first in the main frame's `WM_DESTROY` handler. The main menu's Quit and the frame's close lead to it (Medium); closing the hall, Esc on it and a new game do not. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
+| MISSION-171 | The mission's bird and crow calls are drawn by `R0484` in the map view's frame routine `R0379`, which paint arm 0x402 runs and step arm 0x401 does not call directly, with the shared CRT `rand`; message 0x484 forces one more pass. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
+| MISSION-172 | A seating candidate is clamped, not skipped, and as a byte: below 8 it becomes 8, but a value below 0 wraps to a high byte and becomes the far edge, size - 9. The footprint must then be clear in two bit planes. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
+| MISSION-173 | No shipped campaign map declares more than one participant: all 28 type-0 capacity words are 1, RU and EN alike. Nine missions carry a nonzero `Payment`, so the refusal of `MISSION-103` never meets shipped campaign data. | High | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
+| MISSION-174 | The character pane paints when `campaign+0x3dc` has a bit of 0x627; its hit test has no such gate and asks 1, 3, 0x600 and 0x226 per rectangle. With mission and shop both open (3) two corner buttons answer though not drawn. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
+
+### MISSION-168
+
+Windows `evidence/nav/r1-rom1/q2-step-*.txt`, `evidence/nav/r2-rom1/q6-idle.txt`, `evidence/nav/r4-rom1/q6-frame.txt`,
+`evidence/nav/r3-rom1/q2-missionend.txt`,
+`evidence/nav/r9-rom1/q2-idlewhole.txt`, `q6-gate280.txt`. The sites are those of `FAME-028`; `R0509` is the pump and `L06753` the
+receive count.
+
+| Step call | Where | What drains the packets |
+|---|---|---|
+| `L03772` | connect | loop until a packet waits, 15,000 ms limit; pump at `L03783` |
+| `L03778` | character hand-over wait | the same loop, 15,000 ms; pump at `L03787` |
+| `L03780` | mission start | loop, 60,000 ms; pump at `L03785` |
+| `L03779` | step loop `R0455`, mode 3 only (`L09410`) | nothing; the idle pass skips every client route |
+| `L03775` | message 0x41d, after request 0x3f | returns; the next idle pass |
+| `L03777` | LOAD of a town save, after request 0x3f | posts 0x42e and returns; the next idle pass |
+
+- Idle pass `R0560`. With bit 0 of `campaign+0x3dc` clear it steps the world and pumps with argument 0 (`L03774`,
+  `L02962`). With the bit set and
+  `+0x6b8` nonzero, mode 2 with a bit of 0x4008 takes no route: no step and no pump until the bit clears
+  (`L03332..L03334`, `SESS-IDLE-019`). Otherwise it takes `R0260`, `R0454` (a pump only when a step is due,
+  `L02625`) or `R0640` (only when a packet waits, `L22657`), and these pump (`L03063`, `L02960`, `L03784`).
+- The three pumps of the table, `L03063`, `L02960` and `L03784` pass 0x64, so one call ends at a packet with that code; the idle call with
+  argument 0 ends on an empty queue.
+- None of these windows empties the queue without the pump; a packet waits until one of the calls above (Medium).
+
+**Confidence.** High for the control flow of each site and of the idle pass. Medium that nothing between the return and
+the next idle pass empties the queue: the message handlers in between were not enumerated.
+
+**Unknown.** The order in which one step's packets arrive, and how many stage 5 actors stay on the actor list
+(`FAME-028`). Run: the EN original, finish a mission with fresh corpses; log each packet code at the pump and the actor
+list of `[L00240]` once per step.
+
+**Extends.** `FAME-028`, `SESS-IDLE-019`.
+
+### MISSION-169
+
+Windows `evidence/nav/r6-rom1/q4-gate.txt`, `evidence/nav/r3-rom1/q4-resume.txt`; census `evidence/nav/r3-rom1/q4-callers.txt`,
+`q4-selection-refs.txt`.
+
+- Gate. `R0099` reads the save's named records only when `campaign+0x6bc` is 2 and its argument is nonzero
+  (`L13472..L13473`). The LOAD driver passes 1 (`L22658`, `L06711`).
+- Selection. The word list `Objects`/`Selection` is read at `L09126`. For each id the loop searches the table at map view
+  `+0x9b8` by id (`L22659..L22660`). A hit calls slot `+0x14` of the drawable with 1 (`L22661..L22662`); a miss goes
+  to the next id. The loop has no type, owner or health test.
+- Groups. The lists `Group0` to `Group9` follow from `L19511`.
+- Summary. One call of `R0082` at `L22663` rebuilds the view's selection fields after the records.
+- The save's records replace nothing by themselves: this block does not clear a selection first. Whether the old table is emptied
+  first was not read; `MISSION-LOAD-060` gives only the teardown's conditions.
+- A LOAD of a town save selects from the same list in `R0098` (`SAV-1360`; only the reference `L16806` was found
+  here).
+
+**Confidence.** High for the gate, the loop, the skip and the call order. Medium for slot `+0x14` being the
+select routine of every drawable class. Unknown whether an earlier selection survives.
+
+**Unknown.** Whether the drawable table is empty before the resumed session fills it: log its count at `R0099` on a
+LOAD from a mission with a selection. The other parts of question 4 are listed in `EXP-0729.md`. A windowed or scaled frame needs a run of the EN original with `-window`, a
+frame capture and the client rectangle.
+
+**Extends.** `SAV-1360`.
+
+### MISSION-170
+
+Windows `evidence/nav/r2-rom1/q5-ondestroy.txt`, `evidence/nav/r3-rom1/q5-onclose.txt`, `q5-baseclose.txt`,
+`evidence/nav/r4-rom1/q5-destroywin.txt`, `q5-quitpost.txt`, `q5-pqm.txt`,
+`evidence/nav/r9-rom1/q5-hallread.txt`, `q5-baseclose.txt`; census `evidence/nav/r3-rom1/q5-famehall-refs.txt`;
+table `evidence/data/msgmap.tsv` (`tables.py`).
+
+- Two instructions name the file: `L22664` in the start-up routine, which reads it (`FAME-SEED-015`), and `L22665` in
+  `R0805`. The writer `R0801` has one call, `L22666`.
+- `R0805` is the `WM_DESTROY` entry of the main frame's message map at `L22667`. The table it writes is the frame's own
+  object `campaign+0x548`. The hall screen is a control inside that frame and has no part in the write.
+- Close. The frame's `WM_CLOSE` entry is `R1322`: it tears the session down, clears `campaign+0x3dc` and calls
+  `L22668`, whose last arm ends in slot `+0x60` (`L22669`), read as the frame's destroy call. The routine has six exits
+  before it (`L22670`, `L22671`, `L22672`, `L22673`, `L22674`, `L22675`), and the slot was not resolved in the
+  frame's table.
+
+| Exit | Written | Why |
+|---|---|---|
+| Quit in the main menu | yes (Medium) | hotspot 7 posts message 0x10, `WM_CLOSE` (`L22676`, `L14390`) |
+| close box of the frame | yes (Medium) | system close, then `WM_CLOSE` |
+| Ok on the hall | no | ends the screen only (`FAME-031`) |
+| Esc on the hall | no | the hall ignores it (`FAME-031`, Medium there) |
+| new game | no | the frame stays; the table stays in memory (Medium: message 0x425 not read) |
+| process kill | no | no window message is sent (Medium: system behaviour) |
+
+- A score entered into the table is therefore lost when the process ends without the frame's `WM_DESTROY`.
+- The write is the first act of the handler, and only if the file opens (`L22677`).
+
+**Confidence.** High for the one writer, the handler, the `WM_CLOSE` entry and the Quit post. Medium for the way from
+`WM_CLOSE` to `WM_DESTROY` and for the rows so marked.
+
+**Unknown.** The quit routine `L06752` (four calls in `L22678`) posts a quit message without `WM_CLOSE`; whether the
+frame is still destroyed on that way out was not read. Whether the fault seen after Quit under a debugger
+(`MENU-ROUTE-166`) comes before the write: `R1322` tears the session down first. Run: the EN original on a disposable
+install copy, a changed table, then Quit; compare the file time.
+
+**Extends.** `FAME-WRITE-007`, `FAME-SEED-015`, `FAME-031`.
+
+### MISSION-171
+
+Windows `evidence/nav/r1-rom1/q6-R0333.txt`, `q6-R0374.txt`, `evidence/nav/r2-rom1/q6-idle.txt`, `evidence/nav/r4-rom1/q6-frame.txt`,
+`q6-push484.txt`; census `evidence/nav/r1-rom1/q6-callers.txt`, `evidence/nav/r2-rom1/q6-msg484.txt`, `evidence/nav/r9-rom1/q6-framecallers.txt`,
+`q6-ownpaint.txt`, `q6-gate280.txt`; table
+`evidence/data/viewarms.tsv` (`tables.py`).
+
+- The map view's message routine `R0333` sends 0x401 to `L01233`, 0x402 to `L01234` and 0x484 to `L01240`.
+- Arm 0x402 calls the frame routine `R0379` (`L20558`). The frame routine is also called from the view's own-paint
+  slot `+0x2c` (`L13751`, `L20557`, table word `L21727`; `R0333` stands at `L01628`, slot `+0x48`; its callers were not read). It calls the sound owner at `L20544` when `campaign+0x3dc`
+  is 1. Arm 0x484 stores -1 in the cached view position `+0x3f6c` and `+0x3f70` and calls the owner at `L20545`. These are
+  the owner's only two direct calls; arm 0x401 has none.
+- The game loop `R0454` sends 0x401 once after each world step and 0x402 once after the loop (`L02628`, `L21675`).
+  The draws therefore follow painted frames, not simulation steps: several steps can pass between two of them. The route `R0260` sends one 0x401 and, when
+  `campaign+0xbc` is nonzero, one 0x402 per step (`L09415`, `L13537`).
+- Inside the owner the draws are `VIDEO-105`'s: which of the counted birds and crows, which bird sample, then the delay
+  of 10,000 ms plus half a `rand`. All three are raw `rand()` with an inline division, not the range wrapper, and happen
+  only when a bird or crow is counted and the deadline or the view position asks for a pass.
+- `R0179` is the CRT `rand` that the simulation also calls, and both run in the frame's own message and idle routines,
+  so the calls take values from the stream the mission's other draws use (`SESS-083`).
+- The one push of 0x484 is `L22679` in the sound options routine `L03131`, in the arm that converts a volume.
+
+**Confidence.** High for the arms, the two callers, the draw form and the order of 0x401 and 0x402. Medium that no paint through
+slot `+0x2c` runs inside the step arm. Medium for the shared stream, which adds the thread of the simulation from `SESS-083`.
+
+**Unknown.** The exact number of draws between two simulation draws in play, which depends on the frame rate. Run: the EN
+original with a log of every `rand` call and its caller over 60 seconds near counted birds.
+
+**Amends.** `VIDEO-105`: the call `L20545` lies in `R0333`, not in `R0374`.
+
+### MISSION-172
+
+Windows `evidence/nav/r1-rom1/q7-seat.txt`, `evidence/nav/r7-rom1/q7-clamp.txt`, `q7-test.txt`.
+
+- Draw. `R1145(x, y, r)` with `r` a byte: up to `r*r/2 + 2` random cells (`L21181..L21182`, `L22680`, `L06650`).
+  Each draws y first and x second: `y - r/2 + draw(r)`, `x - r/2 + draw(r)` (`L22681`, `L22682`). Radius 0 tests the drop
+  cell itself. If none is free it scans the square of `r/2` around the cell, x outer, y inner.
+- Edge. `R0290` compares unsigned bytes. A byte below 8 becomes 8 (`L22683..L00970`); a byte above `size - 9` becomes
+  `size - 9` (`L22684..L22685`); y is treated alike. The caller passes the signed sum, so a sum of -1 arrives as 255
+  and lands on the far edge. The routine returns whether it clamped; no caller here tests that.
+- The wrap needs `r/2` above the drop coordinate. From a drop at 8 or more that is `r` of 18 or more, a party of about
+  196 units (`PARTY-056`), so a campaign party does not reach it from such a drop (Medium).
+- Admission. `R1287` tests every cell of the unit's n by n footprint in both planes against the mover byte `+5`
+  (`SESSION-124`). No owner, height or path test follows. A free candidate is occupied by `R0050` (`L06653`).
+- Seed (cited, Medium for the order). The last seed before these draws is `srand(time(0))` at `L00376` during the map
+  load (`SESSION-124`, `SESS-083`).
+
+**Confidence.** High for the draw order, the counts, the byte clamp and the test. Medium for the reach of the wrap in play.
+
+**Amends.** `SESSION-124`: a candidate below 0 goes to the far edge, not to the nearest allowed cell.
+
+**Extends.** `MISSION-SCATTER-053`, `MISSION-SEAT-012`.
+
+### MISSION-173
+
+Table `evidence/data/campaignbind-ru.tsv` (`tools/campaignbind`; the EN table is byte-identical). Population: every `.alm` of
+`scenario.res`, 28 maps per root, and every `Mission<n>` section of `scenario.reg`.
+
+- The word is type-0 payload `+0x70`, the operand of the loader's test `> 1` (`ALM-MODE-070`, `L02087`).
+- Missions with a payment: 30 (1000), 31 (700), 51 (3000), 61 (5000), 90 (70000), 91 (40000), 100 (120000), 121 (350000)
+  and 131 (700000). Each has its map in the archive.
+- The arm of `MISSION-103` refuses the payment when that test is true. With the word 1 it is false on every one of the nine.
+
+**Confidence.** High: complete files on both roots, one 32-bit word and one registry integer per mission.
+
+**Extends.** `MISSION-103`, `ALM-MODE-070`.
+
+### MISSION-174
+
+Windows `evidence/nav/r2-rom1/q11-paint.txt`, `q11-hit.txt`, `q11-pick.txt`, `evidence/nav/r4-rom1/q11-hittail.txt`; census
+`evidence/nav/r1-rom1/q11-3dc.txt`. Paint is `R0389`; the release of the left button is `R0332`, the pane's real hit test.
+`R1205` is its message routine (`TOWN-351`). Rectangle letters are `TOWN-346`'s.
+
+| Part | Drawn when | Answers when |
+|---|---|---|
+| whole pane | any bit of 0x627 (`L03384`) | no gate, except a held item (below) |
+| A, backpack | no bit of 0x226 and not 0x400 | bit 0 (`L22686`) |
+| B, book | bit 0 or 1 | bit 0 or 1 (`L11977`) |
+| C, switch | no bit of 0x600, and not the tall layout | the same (`L22687`, `L22688`) |
+| D, E, party arrows | a bit of 0x226, except bit 9 in mode 2 | a bit of 0x226 (`L03383`) |
+| F, menu | as A | bit 0 (`L11882`) |
+
+Values, with the screens named by the routine that sets the bit (`TOWN-373`):
+
+| Value | Screen | Drawn | Answers |
+|---|---|---|---|
+| 0x1 | mission | A B C F | A B C F |
+| 0x3 | shop over a mission | B C D E | A B C D E F |
+| 0x2 | shop from the town | B C D E | B C D E |
+| 0x4, 0x20 | inn, school | C D E | C D E |
+| 0x200 | unnamed, `R1321` | D E; none in mode 2 | D E |
+| 0x400 | unnamed, `R1316` | background only | none |
+| 0x8, 0x10, 0x40, 0x80, 0x100, 0x800 and up | panels, map, second inn, main menu and others | nothing | C only |
+
+- The tall layout is value exactly 1 with more than one pane height left below the pane; then C is neither drawn nor live.
+- A held item (`campaign+0x3cc`) of kind 1, 2 or 5 to 8 takes the release before the rectangles are tested
+  (`L22689..L22690`).
+- The right button posts 0x405 only at value exactly 1 (`L22691`); the message routine redraws on 0x402 at 1 or 3
+  (`TOWN-351`).
+
+**Confidence.** High for every gate expression. Medium for the screen names and for the rows other than 0x1, 0x2 and 0x3: the
+pane is known as a child of the mission column and of the shop only (`TOWN-344`, `TOWN-353`), so the other rows state
+what the gates would admit.
+
+**Unknown.** Whether a click reaches the pane in those other states. Run: the EN original at 640x480, open the inn, the
+school and the map from the town and click the rectangle of C.
+
+**Extends.** `TOWN-351`, `TOWN-352`, `TOWN-354`, `TOWN-355`.

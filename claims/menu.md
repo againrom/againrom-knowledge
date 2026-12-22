@@ -2058,7 +2058,7 @@ were not enumerated.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-147 | In the read Game Options builder, phase 0 or 1 disables speed; the named writers are transport setup/shutdown and session construction paths, while playable-screen reachability remains unresolved. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
+| MENU-147 | In the read Game Options builder, phase 0 or 1 disables speed; the named writers are transport setup/shutdown and session construction paths, while playable-screen reachability remains unresolved. | High / Medium / Unknown | ● active (branch candidate, amended) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
 | MENU-148 | The read speed setter clamps positions to 0..8 and selects rates 8,10,12,14,16,20,24,28,32 with integer 1000/rate sub-tick intervals; actual native cadence is unmeasured. | High / Unknown | ● active (branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
 | MENU-149 | The read slider paths emit value-change 0x46d and captured-release 0x473; no direct click request appears in the selected input/base bodies, but inherited and asynchronous sound closure remains incomplete. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
 | MENU-150 | Captured effects/speech release requests units/sword or the fixed mf_merc select2 recording through the DirectSound sample service at effects/speech attenuation; music has no dialog-local release preview. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
@@ -2096,6 +2096,11 @@ phase 1. Live alternatives include a playable network session and a
 transitional setup/shutdown state. An owner run of Host and Join, then
 mission menu -> Game Options, recording +0x6bc at each write/open, would
 settle the named route. No original was run.
+
+**Amended.** By `MENU-256`: phase 0 is the network menu and the joined client, phase 1 the host that plays (Medium).
+The label "transport shutdown" for `R1323` does not hold: `R1323` is the join: it selects the client transport,
+takes `-waitforever` as an option (`L22624`), calls the party step `R0912` (`L22625`) and closes the transport
+only when that fails (`L22626`).
 
 ### MENU-148
 
@@ -3100,6 +3105,183 @@ Population: window `evidence/n1/listings/w-R1949-0.txt` (38 instructions, entry 
 original under a message trace: record each 0x402 arrival and each slot `+0x34` call with its `timeGetTime()`.
 
 **Amends.** None. **Extends.** `TOWN-121` (the clock, the restamp point and the compare).
+## School strip, cursor slot 25, selection word, held item and sheet level, documents panel, pre-create page (EXP-0726)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-268 | The ROM1 school room's painter draws x 464..479 beside its class widget: `inn\RUOver.bmp` at (464,0) and `HumanBackL.bmp` or `TextBackL.bmp` at (464,238); the tavern's centre child draws `RUOver.bmp` there (`TOWN-605`). | High / Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
+| MENU-269 | No ROM1 instruction found applies cursor slot 25 (`dice`): its global has one store and two loads, neither load passes it to the setter, and the cursor constructor stores no global. | Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
+| MENU-270 | On the ROM1 map view selection bit 0x20 is read inside mask 0x24, at five sites that treat a structure like a foreign primary, and bit 0x8 at one site, which hands a lone primary to the pack strip; no other reader was found (Medium). | High / Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
+| MENU-271 | A ROM1 press on a pack cell takes the item at once unless the take refuses, and its picture becomes the cursor; a foreign primary at a ground sack gives no order; the sheet level is 7 for the own hero, 0 for another player's (Medium). | High / Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
+| MENU-272 | The open ROM1 documents panel sets `+0x3dc` bit 0x4000, which holds the simulation, 0x401 and 0x402 in local phase 2; no modal loop runs and closing does not reset the pacer. That music goes on is Medium. | High / Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
+| MENU-273 | The ROM1 pre-create page is a child of the root with origin ((W-640)/2, (H-480)/2), and its tip popup is the page's child with rectangle (232,0)-(640,136) relative to it. | High | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
+
+### MENU-268
+
+Windows `evidence/nav/r1/q3-school-tail.txt`, `q3-selector.txt`, `q3-school-load-*.txt`; strings `evidence/nav/r3/q3-name-*.txt`,
+`r4/q3-backl-load.txt`;
+sizes `evidence/data/strip-dims.txt`.
+
+- The painter `R1487` ends with two keyed blits (slot `+0x38`) at x `X + 0x1d0`. The first runs only when
+  `[room+0x68]` is nonzero (`L22627`..`L22628`); the second always runs. The first is 16x242 at `Y + 0xee`, from
+  `[L11832]` when `L20656` returns nonzero, else from `[L11982]` (`L22629`..`L22630`). The second is 16x238 at
+  `Y`, from `[room+0x74]` (`L22631`..`L22632`). Then `R1311` walks the children (`L22633`).
+- `R1057` loads `[L11832]` from `HumanBackL.bmp` (`L22634`, `L11835`) and `[L11982]` from `TextBackL.bmp`
+  (`L22635`, `L22636`).
+- `[room+0x74]` is loaded from the string at `L11830`, `graphics\interface\inn\RUOver.bmp` (`L22637`..`L22638`).
+- The class widget draws its own 160-wide picture from x 480 (`TOWN-259`), so columns 464..479 keep the room's strip.
+- The tavern's button widget is 160 wide at x 480; its centre child draws the same picture at x 464 (`TOWN-605`).
+
+**Confidence.** High for the blits, the strings and the sizes. Medium for the tavern half, which is `TOWN-605` plus a width.
+
+**Unknown.** How many pixels of the strip are key-coloured and show the background.
+
+**Amends.** `TOWN-259` (its report that no node covering the strip was found), `TOWN-061` (the names of steps 7 and 8) and
+`TOWN-281` (the two unpublished entries and destinations; step 8 has no gate). **Extends.** `TOWN-605`.
+
+### MENU-269
+
+Windows `evidence/nav/r1/q4-*.txt`.
+
+- `[L06731]` has three absolute references: the store in the loader (`L06732`), the compare in the paint (`L06734`)
+  and the teardown (`L06733`).
+- `R1310` compares the current cursor with slots 0 and 25 and then calls the setter `R0320` with slot 0.
+- The constructor `R0330` stores its vtable, picture, hot spot and period in the object and no global. It has 29 direct
+  callers: 28 in the loader and `L01226`, the held-item cursor.
+
+**Confidence.** Medium: a load through a base register plus an index is outside the census, and the constructor's callees
+were not read.
+
+**Unknown.** Run: break on `R0320` through a new-character session and compare the receiver with `[L06731]`.
+
+**Extends.** `MISSION-120`, `TOWN-598`.
+
+### MENU-270
+
+Census `evidence/nav/r1/q5-word-144.txt` (125 hits of displacement 0x144); windows `q5-*.txt`,
+`r5/q5-setter-gate.txt`, `r5/q5-setter-bits.txt`.
+
+- 0x24 (0x20 or 0x4): `L22639` draws the 16x80 cover `[L21717]` over the command panel, as it does for an empty
+  selection; `L01525` limits the hover cursor to `select` or `default`; `L06242` leaves the key arm; `L00708` sends the
+  panel 0x40a in place of 0x409; `L01275` forces `sdefault`.
+- 0x8: only `L22640`. With a count of 1 it passes the primary to slot `+0x94` of `[campaign+0xe8]`, the pack strip;
+  otherwise it passes 0. In a mission the bit means an accepted `CUnit` with flag bit 0x1 (`L00697`); in the other modes the
+  setter stores 8 for any accepted object (`L00702`, `MENU-205`).
+- 0x4 alone is read at `L01522`, `L22641`, `L00685`, `L22642`, `L12886`; 0x1 at `L22643`, `L01406`,
+  `L12885`; 0x200 at `L01520`, `L00689`. No reader of 0x2 was found. `L19863` reads another object.
+
+**Confidence.** High for the named reads. Medium for "only": the census is by displacement, and the receiver of the other
+hits was judged from the containing routine.
+
+**Amends.** `AI-PANEL-061` (its open question on what 0x8 and 0x20 are for). **Extends.** `MENU-205`, `MENU-191`.
+
+### MENU-271
+
+Windows `evidence/nav/r2/q6-press.txt`, `q6-take.txt`, `q6-release.txt`, `q6-double.txt`, `q6-hold.txt`, `q6-hover-held.txt`,
+`q6-pickup-gate.txt`, `q6-click-*.txt`, `q6-sheet-*.txt`; table `q6-packgrid-vt.txt`; `r1/q5-hover.txt`.
+
+- Press. The pack grid's button-down `L22586` hits a cell and, with nothing held, calls the take `R1264` in the same
+  handler: there is no drag threshold. The take refuses when the primary is not the local
+  player's (`L22644`). It also refuses when the item word `+6` masked with 0xf00 is below 0x200 and the primary's draw
+  state `+0x74` is 3, 7 or 8 (`L22645`..`L22646`).
+- Quantity. One unit, or the whole count when `[L00670]` is nonzero. For the gold element (code 0xffff) 1000, or the
+  whole amount.
+- Cursor. The handler builds the item's picture path and calls `R0331`, which makes a cursor with hot spot (40,40) and
+  stores it at `+0x3d8`. The map hover then selects it while `+0x3cc` is nonzero (`L01296`..`L01543`). So the held item
+  is drawn as the cursor. Button-up `L18866` restores slot 0 and drops at the hit index.
+- Foreign primary. Selection bit 0x4 sends the hover cascade to `select` over an object and to `default` elsewhere
+  (`L01525`..`L07920`), before the sack test. The click handler `R0211` has no arm for `default` when the selection
+  is not empty, so a click on the sack gives no order and no voice. The pickup cursor needs exactly one selected object of
+  class `CUnit` with flag bit 0x1 (`L01682`..`L01683`).
+- Mixed selection. A rectangle takes owned units only and Shift does not add to a foreign primary (`AI-SELECT-122`).
+- Sheet level. `R0877` starts at 0 and stores 7 when the owner id is 0 or the owner's row in the participant table has
+  bit 0x8 (`L22647`..`L17089`). The knowledge table replaces it only for class 0x40 and above (`L22648`), so not for a
+  hero. A nonzero `[L01661]` gives 7.
+- At 7 the sheet draws every group, with the skills and the hero's load line (`L22649`, `L19739`). At 0 it draws the
+  name and the side label.
+
+**Confidence.** High for the handlers and the level code. Medium for the own and other player's level, which rests on
+`UNIT-VISBIT-044`; the rows after a LOAD were not read.
+
+**Unknown.** Run: load a multiplayer save with two heroes, select the other player's hero, read `[esp+0x14]` at `L10593`
+and capture the sheet.
+
+**Extends.** `ITEM-271`, `MENU-093`, `AI-CURSOR-192`, `AI-CURSOR-242`, `AI-SELECT-122`, `UNIT-145`.
+
+### MENU-272
+
+Windows `evidence/nav/r1/q9-*.txt`.
+
+- Entry. The arm of message 0x463 (`L22650`) requires `+0x3dc` equal to 1 and calls `R1165`. That attaches
+  `[+0x3a4]` to the root, shows it, sets bit 0x4000 of `+0x3dc` and returns. It holds no message loop.
+- Gate. The idle routine `R0560`, with bit 0 of `+0x3dc` set, `+0x6b8` nonzero, `+0x6bc` equal to 2 and
+  `+0x3dc & 0x4008` nonzero, jumps past `R0260`, `R0454` and `R0640` (`L03332`..`L03335`). Those routines run
+  the simulation step and send 0x401 and 0x402.
+- Not gated: phase 3 with a server object (`R0455`) and `+0x6b8` equal to 0 (`R0640`, the network client).
+- Close. `L22651`..`L22652` clears bit 0x4000 and leaves. The dialogue panel's close resets the pacer's phase
+  (`DLG-CLOCK-014`); this arm does not, so the first pacer call after the close can run catch-up sub-ticks.
+- Music. No call in the entry, the gate or the close stops it, and the refill is a separate worker (`VIDEO-MUSIC-011`).
+
+**Confidence.** High for the gate, the entry and the close. Medium for the music, which rests on calls not found in three
+windows, and for the catch-up, whose size was not measured.
+
+**Unknown.** Run: open the documents in a mission for 30 s with music on and a unit walking, close them, and record the
+unit's position and the count of `R0509` calls in the first second.
+
+**Extends.** `MENU-DOC-009`, `SESS-IDLE-019`, `DLG-CLOCK-014`.
+
+### MENU-273
+
+Windows `evidence/nav/r1/q10-*.txt`, `r3/q10-attach.txt`, `r5/q10-parent-walk.txt`.
+
+- The page. `L07694` calls the constructor `R1473` with id 0x466 and the rectangle `[L09808]`..`[L09811]`, whose
+  origin is ((W-640)/2, (H-480)/2) (`TOWN-222`, `TOWN-606`): (0,0) at 640x480, (80,60) at 800x600, (192,144) at 1024x768.
+  `L22653` attaches it to the root `[+0xcc]`, which is (0,0,W,H).
+- The popup. `L11820` builds it with (232, 0, 640, 136) and `L22654` attaches it with the page as receiver.
+- `R1224` resolves each corner through `R1212`, which follows the parent link `+0x30` to the root and adds each
+  parent's `+0x8` and `+0xc` (`L22655`..`L19899`). So the popup lies at the page origin plus (232,0).
+
+**Confidence.** High: both attachments, both rectangles and the resolver are instructions.
+
+**Unknown.** None for the origin.
+
+**Extends.** `MENU-137`, `TOWN-606`.
+
+## The session mode word
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-256 | ROM1 main window `+0x6bc` is 2 in a new or loaded campaign, 0 for a network client, 1 for a host that plays, 3 for a server (session names Medium); the shop message `0x42a` over a mission passes only 0 or 1, by a range test. | High / Medium | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
+
+### MENU-256
+
+Census `evidence/nav/r1-rom1/q10-6bc.txt`; windows `q10-*.txt` in `evidence/nav/r1-rom1/`, `evidence/nav/r3-rom1/` and `evidence/nav/r7-rom1/`,
+`evidence/nav/r1-rom1/q08-new.txt`, `q06-load.txt`, `evidence/nav/r4-rom1/q08-gate-b.txt`.
+
+| value | store | routine |
+|---|---|---|
+| 2 | `L09316` | new campaign `R1382` |
+| 2 | `L06706` | load `R1284` |
+| 0 | `L09315` | arm of `0x426`, which opens the network menu (the register is 0, `L11306`) |
+| 0 | `L09317`, `L09318` | join `R1323` and the startup join `R1664` (the register is 0, `L22656`) |
+| 1 | `L09321` | host and play `R1667` |
+| 3 | `L09314`, `L09319`, `L09320` | server arm, command line and server start `R1666` |
+
+- Nine stores are the whole displacement census. None lies on a mission-start or mission-end routine. That a campaign
+  mission keeps 2 from its start to its end follows from this census (Medium).
+- The arm of `0x42a` reads the word at `L19842` against 1 and leaves on `jg` (`L19843`). It enters the page over a
+  mission for 0 and 1 and refuses 2 and 3. A server in phase 3 also takes the route `R0455` in the idle routine.
+
+**Confidence.** High for the stores and the test. Medium for the session names, which rest on the calls and messages of
+the routines and not on a run, and for the value kept through
+a mission: the census cannot see a store through a block copy.
+
+**Unknown.** The value seen by an open network session on both sides. The run: host and join one map in the original and
+read `+0x6bc` in each process at the first tick.
+
+**Amends.** `SESS-PHASE-002`: the read at `L19842` is a range test. `AI-1365`, `MENU-147`: the session that sets
+each value; `R1323` is the join, not a shutdown.
+
 ## The paint order of a mission frame (EXP-0703)
 
 | ID | Claim | Confidence | Status | Evidence |

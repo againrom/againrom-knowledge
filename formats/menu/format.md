@@ -653,3 +653,22 @@ is message lines, F12 box, tip popup, cursor. Medium for the negative: the popul
 census; the clip of the map view's child walk, the rectangles of the inventory, spellbook, chat entry and tip, two
 present sites, four unread `push 0x402` sites, other root children and other callers of the root's slot `+0x34` were
 not read. — MENU-243
+
+## Held item, unit sheet, documents panel and cursor slot 25 (first game)
+
+- A left press on a pack cell takes the item at once, unless the primary is foreign or its draw state refuses an item of
+  the two lowest classes: one unit, or the whole count while a key flag is set. The item's
+  picture becomes the cursor with hot spot (40,40). Button-up restores the default cursor and drops at the hit cell. —
+  MENU-271
+- The unit sheet uses level 7 for the local player's hero and 0 (name and side label) for another player's. The knowledge
+  table acts on classes 0x40 and above only. Medium. — MENU-271
+- While the documents panel is open, bit 0x4000 of `+0x3dc` keeps the idle routine from the simulation, 0x401 and 0x402
+  passes in the local phase 2; the network client and phase 3 are not held. The close does not reset the pacer. That music
+  goes on is Medium. — MENU-272
+- No instruction found applies cursor slot 25 (`dice`), Medium. — MENU-269
+
+
+## Session mode per menu route
+
+The mode word `+0x6bc` is 2 for a new or loaded campaign, 0 from the network menu and for a joined client, 1 for a host that
+plays and 3 for a server. The shop message over a mission passes only 0 and 1. — MENU-256 (Medium for the session names)

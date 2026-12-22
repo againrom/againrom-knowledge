@@ -1319,3 +1319,90 @@ records of these maps.
 
 **Unknown.** Whether any non-`Target_Group` script parameter selects a Group
 by id; it was not searched.
+
+## Ordinal 10002, trace switches and the node lists before binding (EXP-0729)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-215 | In 30.alm and 130.alm ordinal 10002 is the companion of `AddHero` = 22 if in the party (Medium): the female mage of Humans row 29 for a male primary, the male mage of row 28 for a female one, whatever the primary's class; else nobody. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
+| TRIG-216 | The two script trace dwords at server `+0x118` start at 0 and are set by Alt+D and Alt+T of the debug console or by a LOAD, which copies all 400 saved bytes over them; no read of dwords 2 to 99 was found. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
+| TRIG-217 | From the read of an `.alm` to the script binder, no instruction found in the map loader touches the map's node lists `+0x40` and `+0x5c`, so on a fresh load subscript 0 is the first built node in file order (Medium). | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
+
+### TRIG-215
+
+Table `evidence/data/campaignbind-ru.tsv` (`tools/campaignbind`; the EN table is byte-identical).
+
+- `npc22` carries the tokens `Hero,Mage,!MySex,Start`: a mage of the other sex with the default face of its class and sex
+  (`TRIG-HEROTPL-076`). The default faces are 5 (male fighter), 1 (female fighter), 3 (male mage), 1 (female mage).
+- The Humans rows 26 to 29 give, under the constructor rule for a hero: type 0x21 fighter face 5; type 0x22 fighter
+  face 1; type 0x23 mage face 3; type 0x24 mage face 1. The class bit comes from a positive mana column.
+- Of the 16 pairs of primary and candidate, four satisfy the ordinal: primary 26 or 28 with candidate 29, primary 27 or
+  29 with candidate 28. The primary's class does not matter.
+- `[Mission30] AddHero = 22` grants that companion before mission 30 starts (`REG-SCN-098`); the grant applies the same
+  two tokens. Mission 130 has no grant of its own, so it binds the same person if still in the party.
+- No map placement competes. In 30.alm the one named placement is unit 56, neither female nor mage; 130.alm has no
+  named placement (`evidence/data/mapordinals-ru.txt`; the EN output is identical).
+- `npc25` and `npc26` ask for face 1 without magic and for face 4, so neither companion role has the default face 3 of
+  a male mage.
+
+**Confidence.** High for the tokens, the rows and the 16 answers. Medium that the companion stands in player 1's list
+with these values at the binding: the constructor rule and the list order are cited, not observed.
+
+**Unknown.** The bound actor in play. Run: the EN original, missions 30 and 130 with the companion alive and again
+without; log the result of `R0508` for argument 1.
+
+**Extends.** `TRIG-HEROTPL-076` (its Unknown on the companion rows), `TRIG-MAPORD-108`.
+
+### TRIG-216
+
+Windows `evidence/nav/r2-rom1/q3-ctor.txt`, `q3-toggle.txt`, `q3-toggle0.txt`, `evidence/nav/r6-rom1/q3-load.txt`; census
+`evidence/nav/r1-rom1/q3-disp118.txt` (70 rows).
+
+- Start. The block's constructor `R1613` stores 0 in all 100 dwords (`L22865..L22866`).
+- Console. The arm `L00397` flips dword 0 (turn tracing) between 0 and 1; the arm `L00396` flips dword 1 (script
+  tracing). They are the letters D and T, behind the privilege byte that the chat text `#Chicken` raises (`AI-378`).
+- LOAD. The restore calls `R1491` on the block (`L08040`, `L08705`), which moves 0x190 bytes and in the load
+  direction reads them from the archive (`L22867..L22868`). It tests nothing. A file saved with a trace dword set
+  therefore starts with tracing on, without the console; so the console is not the only switch.
+- Readers. Of the 70 instructions with displacement `+0x118`, those on the server object are the constructor, the
+  teardown, the transfer, the two toggles and four gates: `L08527` and `L00395` on dword 0, `L08712` and `L00394`
+  on dword 1 (`SAV-791`, `SAV-647`). None of them forms an index above 1.
+
+**Confidence.** High for the start value, the two toggles and the copy on LOAD. Medium for "no read of dwords 2 to 99" and
+for the two switches being all: a pointer to the block kept elsewhere, or formed without the displacement, is outside
+the census.
+
+**Unknown.** Whether a shipped or player save carries a nonzero dword there; no save was read.
+
+**Extends.** `SAV-647`, `SAV-790`, `SAV-791`.
+
+### TRIG-217
+
+Windows `evidence/nav/r6-rom1/q10-maploadhead.txt`, `evidence/nav/r3-rom1/q10-*.txt`, `evidence/nav/r1-rom1/q10-mapload.txt`,
+`evidence/nav/r4-rom1/q10-gridtail.txt`, `evidence/nav/r6-rom1/q10-gridcalls.txt`, `evidence/nav/r8-rom1/q10-gridend.txt`; accesses through the map pointer in
+`evidence/data/maptaint.tsv` (`maptaint.py`, 30 rows).
+
+- `R0128` constructs the map from the file with `R0478` (`L02288`), keeps it in the local at `ebp-0x10` and calls
+  the binder `R0067` at `L00959`. Between the two it reads map `+0x14`, `+0x8c`, `+0xd4`, `+0x94` and `+0x28`.
+- It passes the map to four routines before the binder. `R0423` uses `+0x28`, `R0489` uses `+0x304`, `R0151` uses
+  `+0x318`; `R0118`, read to its end, hands it to the grid
+  builder `R0278` (`L08344`), which reads `+0`, `+4`, `+0xc`, `+0x10` and `+0x14`.
+- So the lists reach the binder as the file reader left them, in file order (`TRIG-BINDORDER-101`). The first node below
+  opcode `0x10002` that is built holds subscript 0: 60.alm opcode 16 (unit 70 off the map), 81.alm opcode 10 (diplomacy
+  of players 2 and 1 to 0), 90.alm opcode 2 (message 1), 120.alm opcode 16 (unit 150 off the map), 130.alm opcode 4
+  (win), 131.alm a Move of group 4 to (14,15), 151.alm stand ground for group 1 (`MISSION-119`).
+- What these nodes name (`evidence/data/firstnodes-ru.tsv`, `campaignbind -nodes`; the EN table is identical). 60.alm: unit
+  70, one placement record. 120.alm: unit 150, one. 131.alm: group 4, one unit record. 151.alm: group 1, six. 90.alm and
+  130.alm: no unit, group or player. On a fresh load each is built if its record is placed (`TRIG-BIND-010`).
+- 81.alm: the three parameters 2, 1 and 0 have the plain integer type 1, not the player type 3. The binder resolves
+  nothing for them, so this node is built without any player record (Medium, by the rule of `TRIG-BIND-010`).
+
+**Confidence.** High for the calls, their arguments and the offsets in the listed bodies. Medium for the whole: the
+tracking follows registers in listing order, and an access through another alias of the map would not show.
+
+**Unknown.** The first built node at the second binding, after a LOAD, when unit 70 or unit 150 is already gone. Run: the
+EN original on 60.alm, let the script remove unit 70, SAVE, LOAD, and log the action-id map of `R0067`.
+
+**Amends.** `MISSION-119`: the first node of 81.alm does not depend on a player record.
+
+**Extends.** `TRIG-BINDORDER-101` (its Medium on a list writer before the binding), `TRIG-SUBZERO-102`.

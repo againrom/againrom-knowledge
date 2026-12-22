@@ -56,6 +56,11 @@ pointer for the effect. Ambiguous neighbors, non-Human receivers, complete
 scheduling and original-runtime completion remain outside these local claims.
 
 
+### Building subclass slots
+
+Tavern, Shop and Outpost add their own dwords in Serialize; Shop and Outpost have their own tick; Outpost alone returns 1
+from slot `+0x38`. The other slots read are shared with the base class. — UNIT-376
+
 ## Scope and interaction
 
 ### Physical orders against a Building

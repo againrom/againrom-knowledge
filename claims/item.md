@@ -4673,7 +4673,7 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-256 | When the container survives the suppression of `ITEM-DEATH-012`, death appends shield, weapon and worn cells 1..12 after the carried items or merges each into the first equal stack; an existing sack gains only these and the rolled gold. | High / Medium | ● active | [EXP-0651](../experiments/EXP-0651-rom1-fidelity-batch4/) |
+| ITEM-256 | When the container survives the suppression of `ITEM-DEATH-012`, death appends shield, weapon and worn cells 1..12 after the carried items or merges each into the first equal stack; an existing sack gains only these and the rolled gold. | High / Medium | ● active (amended) | [EXP-0651](../experiments/EXP-0651-rom1-fidelity-batch4/) |
 
 ### ITEM-256
 
@@ -4689,6 +4689,8 @@ Listings `evidence/nav/p1/q7-container-add-R0929.txt`, `q7-armour-drop-R0981.txt
 **Amends.** None. Scope: `ITEM-DEATH-012` (the suppression and the build condition apply first).
 
 **Unknown.** Settle with the original: a hero carrying a stack of potions and an unstacked ring, wearing a shield, weapon and armour, dies on a cell that already holds a sack with gold; open the sack and record the item order and the gold.
+
+**Amended.** By `UNIT-362`: an equip from pack cell i, or a pickup with index i, leaves the insert index at i, and no reset was found (Medium), so the pieces added at death can go in reverse before that cell instead of at the tail.
 
 ## A well's potion on the Human and Unit receivers
 

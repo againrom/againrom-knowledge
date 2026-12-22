@@ -400,3 +400,6 @@ to -600 and 5 below, where the draw stops. The step from 0 to 1 sets action 6 fo
 dying and bone frames come from `unarmed` (type 1) or `mage_st` (type 24) in the slot-7 directory, laid out by the
 Dying record. `spritesb.256` is drawn at the same frame, palette and mirror when the Smoothing option is on; unlike
 ROM1, the hero branch tests no unit key first (slot semantics Medium). — R2-ENGINE-4914
+
+The unit draw passes shared palette entry = owner's client +0x0c for a type whose +0x98 is 0, with no test of the unit's
+creation time or the owner's ordinal; the draw call was not trapped (R2-ENGINE-5102, High / Medium; amends R2-ENGINE-955).

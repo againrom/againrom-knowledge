@@ -50,7 +50,7 @@ what a duplicate is — is [EXP-0061](../experiments/EXP-0061-shop-trade/); its 
 | SHOP-LIFE-013 | A shop's stock is torn down and rebuilt from nothing every time the generator runs, and the only thing that can stop it is a customer standing in the shop. | High / Medium / Unknown | ● active | **[EXP-0058](../experiments/EXP-0058-shop-lifecycle/)** |
 | SHOP-LIFE-014 | The restock timer is real, it is multiplayer-only, its period is 180, and the rebuild is deferred until the shop is empty of customers. | High | ● active (amended) | **[EXP-0058](../experiments/EXP-0058-shop-lifecycle/)**, **[EXP-0076](../experiments/EXP-0076-session-lifecycle/)** |
 | SHOP-SAVE-015 | No part of a shop's stock is written to a save. | High | ● active | **[EXP-0058](../experiments/EXP-0058-shop-lifecycle/)** |
-| SHOP-ENTRY-016 | `server+0x14c` is the single-player condition, and it is why a shop placed on a campaign map can never be opened. | High | ● active (amended, contested) | **[EXP-0058](../experiments/EXP-0058-shop-lifecycle/)**, **[EXP-0061](../experiments/EXP-0061-shop-trade/)**, **[EXP-0076](../experiments/EXP-0076-session-lifecycle/)** |
+| SHOP-ENTRY-016 | `server+0x14c` is the single-player condition, and it is why a shop placed on a campaign map can never be opened. | High | ● active (amended, contested, partially retracted) | **[EXP-0058](../experiments/EXP-0058-shop-lifecycle/)**, **[EXP-0061](../experiments/EXP-0061-shop-trade/)**, **[EXP-0076](../experiments/EXP-0076-session-lifecycle/)** |
 | SHOP-ROUND-017 | The named base-price and sell paths round half up; nonlinear effect additions truncate, and the former complete rounding-site count is withdrawn. | High / Medium | ● active (partially retracted) | [EXP-0058](../experiments/EXP-0058-shop-lifecycle/), [EXP-0425](../experiments/EXP-0425-staff-price/) |
 | SHOP-NPC-012 | `npc.reg`'s `PriceA`/`PriceB` are written and no reader was located — and they are not on the shop path. | Medium / Unknown | ● active (amended, superseded) | [EXP-0057](../experiments/EXP-0057-shop/), **[EXP-0062](../experiments/EXP-0062-mercenaries/)** |
 | SHOP-MISSION-018 | The campaign town shop's ceiling is `scenario.reg`'s per-mission `ShopMaxPrice`, and the chain has no unread hop. | High | ● active | **[EXP-0059](../experiments/EXP-0059-shop-mission/)** |
@@ -205,6 +205,9 @@ what a duplicate is — is [EXP-0061](../experiments/EXP-0061-shop-trade/); its 
 
 **Amended.** The source claim and status above retain their amendment scope.
 
+**Amended.** By `SHOP-202`: the resolver `R1707` takes an actor's position (`L22727`), not a shop id; it tests
+the first building within distance 2.
+
 ### SHOP-CAP-004
 
 **The one per-shop parameter is a value cap, and a map shop takes it from its own ALM record: `(i16)rec+0x06 × 1000`.** In `R0489`'s `Shop` arm, the sign-extended 16-bit load of offset 0x6 at `L02108`, the multiply by 0x3e8 at `L07841` and the call to `R0494` at `L07842` — and that multiply by 0x3e8 is the **only** one in the whole walker. `R0494` stores it at `shop+0x70` and forwards it through `R1503` to `template+0x90`, which the generator passes as the `max` of its value window (`SHOP-POOL-006`). `R0494` has two callers (the walker; the command dispatcher `R0061` at `L09668`, which feeds it a command record's `+0x0e` and then generates — **that second caller is traced end to end by [EXP-0059], `SHOP-MISSION-018`: `+0x0e` is `scenario.reg`'s per-mission `ShopMaxPrice`, taken raw with no `× 1000`**); `R1503` has two (that setter and a template-ctor helper). **Census**, `tools/shopcensus` over both preserved roots: EN 3141 type-4 records → **50 shop placements, 26 × id 34 + 24 × id 35** (reproducing `ALM-CLS-037` exactly), RU 1681 → 24. The EN `+0x0c` words take **23 distinct values / 30 distinct (id, value) pairs** — caps from **4 000 to 10 000 000** — and of the 14 (map, id) groups with more than one placement, **12 hold differing words**. 49 of the 50 sit on the ten loose root maps, 1 on `scn:120.alm`
@@ -344,6 +347,11 @@ what a duplicate is — is [EXP-0061](../experiments/EXP-0061-shop-trade/); its 
 **Evidence.** **[EXP-0058](../experiments/EXP-0058-shop-lifecycle/)**, **[EXP-0061](../experiments/EXP-0061-shop-trade/)**, **[EXP-0076](../experiments/EXP-0076-session-lifecycle/)**
 
 **Amended.** The source claim and status above retain their amendment scope. The standing correction is recorded in `retracted.md`.
+
+**Amended.** By `SHOP-202`: the clause "exactly two writers" is wrong. The server constructor `R0967` stores 1 in
+`server+0x14c` (`L22711`), before either map loader stores its result; see `retracted.md`. The resolver `R1707`
+takes the actor's position and tests the first building within distance 2, not a shop id. The single-player reading of
+the flag stands.
 
 ### SHOP-ROUND-017
 
@@ -1040,7 +1048,7 @@ not the whole image.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SHOP-096 | Five direct stores write `session+0x3cc`, and origin fields `+0x3d0` and `+0x3d4` beside it; the pick-up routines, cursor setter and clear contain no store to `+0x18`. | High / Medium | ● active | [EXP-0424](../experiments/EXP-0424-panel-release/EXP-0424.md) |
-| SHOP-097 | Element `+0x18` is its own stamp: contents load gives shelf index + 5, tray 2 or 5 by flag 0x80, new party equipment 1; insert slots give backpack 2 and keep other tray values; it is not the origin code for tray objects. | High / Medium | ● active | [EXP-0424](../experiments/EXP-0424-panel-release/EXP-0424.md) |
+| SHOP-097 | Element `+0x18` is its own stamp: contents load gives shelf index + 5, tray 2 or 5 by flag 0x80, new party equipment 1; insert slots give backpack 2 and keep other tray values; it is not the origin code for tray objects. | High / Medium | ● active (amended) | [EXP-0424](../experiments/EXP-0424-panel-release/EXP-0424.md) |
 | SHOP-098 | The panel left-up routes stamps 1 and 2 to the equip arm and 5 to 8 to `R1781`, whatever the origin code; other values leaving the object held and return 1 on every path are Medium. | High / Medium | ● active (partially retracted) | [EXP-0424](../experiments/EXP-0424-panel-release/EXP-0424.md), [EXP-0573](../experiments/EXP-0573-shop-sounds/) |
 | SHOP-099 | `R1781` dispatches on the origin code; its own instructions contain no call to `R0238`, but origin 1 calls the equip arm (SHOP-101); drop and refresh bodies were not read; dirty bits vary by code. | High / Medium | ● active (amended) | [EXP-0424](../experiments/EXP-0424-panel-release/EXP-0424.md) |
 | SHOP-100 | For the supplied shop child rectangles, a button-up reaches the panel only with no capture child set and the point in `(480,238)-(640,480)`; focus is irrelevant; the shop's use of `R0390` is inherited. | High / Medium | ● active | [EXP-0424](../experiments/EXP-0424-panel-release/EXP-0424.md) |
@@ -1128,6 +1136,9 @@ object.
 
 **Unknown.** Stamps carried by elements loaded from a SAV, by the 148
 uncovered hits and by the equipment elements of heroes created elsewhere.
+
+**Amended.** By `SHOP-215`: the 148 uncovered hits are sorted by instruction and body markers; two are shown to write a shop
+element, the rest are not typed (Medium).
 
 ### SHOP-098
 
@@ -2013,8 +2024,8 @@ the potion shelf.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SHOP-178 | One entry `R1315` serves both gates of message `0x42a`; the nine callers of `R1707` get Shop `L09667` when `server+0x14c` is set (which are shop commands: not read; `SHOP-173` reads `L09667` without the resolver). | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
-| SHOP-179 | The shop view's `+0x144` is 1 from construction and stored 0 only by `L19829` and `R1700`; no later store sets it nonzero (Medium: the receivers of eight other `+0x144` stores were not traced). | High / Medium | ● active (amended) | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| SHOP-178 | One entry `R1315` serves both gates of message `0x42a`; the nine callers of `R1707` get Shop `L09667` when `server+0x14c` is set (which are shop commands: not read; `SHOP-173` reads `L09667` without the resolver). | High / Medium | ● active (amended) | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| SHOP-179 | The shop view's `+0x144` is 1 from construction and stored 0 by `L19829` and `R1700`; its grids store 1 and 0 there too (`SHOP-212`). | High / Medium | ● active (amended, partially retracted) | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
 
 ### SHOP-178
 
@@ -2032,6 +2043,9 @@ Listings `evidence/listings/pass02/functions.txt` (`R1315`, `R1707`), `ranges.tx
 **Unknown.** Whether a sale in a page entered with `+0x3dc` = 1 is visible in the town page at the next arrival. The run that settles it: in a non-campaign session whose phase is 1, enter the shop from the map, sell an item, leave, then open the town shop and compare the shelves.
 
 **Extends.** `SHOP-ENTRY-003`, `SHOP-ENTRY-016`, `TOWN-140`, `TOWN-352`, `TOWN-372`, `TOWN-373`, `TOWN-475`, `MISSION-066`, `SESS-STATE-023`, `SESS-PHASE-002`.
+
+**Amended.** By `SHOP-202`: the argument of `R1707` in the `0x32` command is the actor's position (`L22727`), not
+a shop id.
 
 ### SHOP-179
 
@@ -2051,13 +2065,18 @@ Listings `evidence/listings/pass02/functions.txt` (`L13603`, `L19829`, `R1700`),
 
 **Extends.** `AI-CURSOR-205`, `AI-CURSOR-190`, `AI-CURSOR-192`, `AI-CURSOR-193`, `SHOP-SCREEN-030`, `SHOP-FIGURE-041`, `TOWN-014`, `TOWN-095`, `TOWN-140`.
 
-**Amended.** By `SHOP-194`: the second store of 0 is the leave (messages `0x445` and `0x446`), not a drop.
+**Amended.** By `SHOP-194`: the second store of 0 is the leave (messages `0x445` and `0x446`), not a drop. By `SHOP-204` and
+`SHOP-212` (`retracted.md`) these clauses are withdrawn: "stored 0 only by" the two routines; "no later store sets it
+nonzero"; that the word stays 0 until the object is rebuilt; that the eight further routines "are taken to act on other
+classes", with the Medium grade the **Confidence.** paragraph gives it. The grids hold the view at `+0x20ac`, `L12161`
+holds it at `+0x5c`, and all eight routines write this view. Stores of 1: `L22712`, `L22713`, `L22714`, `L22715`.
+Stores of 0: `L22728`, `L22729`, `L22730`, `L22731`, `L22732`, `L22733`, `L22734`, `L22735`, `L22736`.
 
 ## Stamps of the elements a LOAD builds (EXP-0681)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SHOP-180 | A SAV load builds no element itself; the pump `R0509` does: stamp 1 on equipment, 2 on two arms whose containers were not read (`L19868`, `L19869`), 0 on a third; no uncovered stamp-store hit lies in it. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| SHOP-180 | A SAV load builds no element itself; the pump `R0509` does: stamp 1 on equipment, 2 on two arms whose containers were not read (`L19868`, `L19869`), 0 on a third; no uncovered stamp-store hit lies in it. | High / Medium | ● active (amended) | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
 
 ### SHOP-180
 
@@ -2077,6 +2096,10 @@ Listings `evidence/listings/pass08` to `pass11` (refs, ranges), `pass09/spans.ts
 **Unknown.** The stamp of an element a later insert re-stamps after the LOAD, and the object class of each uncovered hit. The run that settles it: load a save with a carried hero and read the equipment, backpack and shop-tray stamps of the first town visit.
 
 **Extends.** `SHOP-114` (its Unknown on SAV-restored objects), `SHOP-097`.
+
+**Amended.** By `SHOP-215`: a fifth routine, `L22716`, stores the element vtable (`L22717`); it has no direct caller. The
+container of the elements of `L19868` and `L19869` is the member's pack list `unit+0xc8`. Of the 148 uncovered hits two
+are shown to write a shop element; the rest are not typed (Medium).
 
 ## Sale, clear and map item prices (EXP-0667)
 
@@ -2169,7 +2192,7 @@ Listings EXP-0672 `evidence/n5/listings/w-R2071.txt`, `evidence/n1/listings/w-R1
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SHOP-194 | The shop view's `+0x144` is stored 0 by a pointer move with an item held where it cannot go and by messages `0x445` and `0x446` to slot `+0x84` with an item held; no store of 1 is known (SHOP-179, Medium). | High / Medium | ● active (branch candidate) | [EXP-0690](../experiments/EXP-0690-rom1-shop-ai/) |
+| SHOP-194 | The shop view's `+0x144` is stored 0 by a pointer move with an item held where it cannot go and by messages `0x445` and `0x446` to slot `+0x84` with an item held; the stores of 1 are `SHOP-212`'s. | High / Medium | ● active (branch candidate, amended, partially retracted) | [EXP-0690](../experiments/EXP-0690-rom1-shop-ai/) |
 
 ### SHOP-194
 
@@ -2234,11 +2257,17 @@ whose arm-table cell is `L20918`, the senders of `0x446`, and `R0642`.
 **Extends.** `TOWN-139` (it already names `0x445` and `0x446` at `R0716`), `SHOP-FIGURE-041`, `SHOP-SCREEN-030`, `SHOP-SCREEN-035`, `SHOP-SOUND-139`, `ITEM-PRICETAG-144`,
 `TEXT-106`, `TOWN-477`.
 
+**Amended.** By `SHOP-212` and `SHOP-204`: the clause that no store of 1 is known is withdrawn, and with it the
+**Confidence.** sentence "Medium that no other store sets `+0x144`". A pick-up and a pointer move over a grid that accepts
+the held item store 1, and the grids store 0 at more places than the headline's two causes. The grids' move handler
+returns 0. By `SHOP-200`: a child whose rectangle holds the point receives the pointer message first, and a shop view still
+attached can receive `0x446` from the root's router, unless an earlier child returns nonzero (Medium).
+
 ## Mission shop page stock
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SHOP-195 | In single player the mission shop page is read as a per-visit copy of the one template the town page copies (Medium: page binding unread); a sale goes into that template and stays until a generator run, as the homecoming `0x3f` does. | High / Medium | ● active (branch candidate) | [EXP-0690](../experiments/EXP-0690-rom1-shop-ai/) |
+| SHOP-195 | In single player the mission shop page is read as a per-visit copy of the one template the town page copies (Medium: page binding unread); a sale goes into that template and stays until a generator run, as the homecoming `0x3f` does. | High / Medium | ● active (branch candidate, amended) | [EXP-0690](../experiments/EXP-0690-rom1-shop-ai/) |
 
 ### SHOP-195
 
@@ -2289,6 +2318,10 @@ leave the mission, open the town shop and compare the shelves.
 **Answers.** The Unknown of `SHOP-178`, for the copy's link to the template. **Extends.** `SHOP-162` (its Medium for the
 identity of the two lists is answered: `instance+0x9c` is the template), `SHOP-178`, `SHOP-OBJ-002`, `SHOP-173`,
 `SHOP-164`, `SHOP-DUP-028`, `SHOP-LIFE-013`, `SHOP-TOWN-022`, `SHOP-ENTRY-016`.
+
+**Amended.** By `SHOP-203`: a campaign mission holds `+0x6bc` = 2, which the `0x42a` arm refuses, so the mission page
+of the headline does not open there. In phases 0 and 1 the page binds through `R1708`; it shares the town's
+template only when `server+0x14c` is 1.
 ## The shop pack grid's hit test call (EXP-0694)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2318,3 +2351,316 @@ the client sends in command `0x22`.
 **Amends.** None. **Extends.** `INV-016` (the import it left unnamed), `SHOP-SCREEN-031`. **Builds on.** `MENU-178`,
 `TOWN-182`, `TOWN-346`, `TOWN-593`, `AI-PANEL-158` (whose "global function pointer at `L01178`" the IAT row identifies as
 an import).
+
+## Shop drag gestures, trading unit, picker list and stamp sites (EXP-0731)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-212 | ROM1 shop: a drag that moves over its target grid never goes directly between shelf and pack, only to the trade table (Medium: a release without such a move is open); view word `+0x144` returns to 1 on a pick-up or accepting move. | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
+| SHOP-213 | ROM1 map shop: `0x83` names only the Player; moves and buys carry the client's selected unit, which becomes the server's customer if the resolver gives it a Shop; the doll's equip arm tests a selection count of 1, not the page (Medium). | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
+| SHOP-214 | ROM1 shop picker and school step the same list, `L11629` with count `L11630`: living units of the local player with flag bit 0; hired mercenaries go to a second list and are not shown (Medium: no visit was observed). | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
+| SHOP-215 | Both stamp-2 elements of pump arm `0x76` go to the pack list `unit+0xc8`; of the 148 uncovered `+0x18` stores 111 have the stack form and two are shown to write a shop element, in bodies with no direct caller (Medium: no other found). | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
+
+### SHOP-212
+
+Windows `evidence/nav/r1-rom1/q1-win-*.txt`, `r2-rom1/q1-win-R1753.txt`, `r8-rom1/`, `r9-rom1/`, `r10-rom1/q1-win-L01290.txt`;
+`r11-rom1/q1-win-R0344.txt`; tables `r2-rom1/q1-dw-*.txt`.
+
+- Press. `R1753` stores the hit index at `session+0x3d0` when nothing is held.
+- Pick-up. The base move handler `L16054`, reached from the shelf move `L19864`, the pack strip move `L13925` and
+  the table move `L19865`, needs bit 0 of its first argument (`L22737`), a valid pressed index and an empty hand, then
+  calls slot `+0xa0(index, quantity)`. The quantity is 1, or the element's `+0x10` when `[L00670]` is nonzero, the
+  Shift latch of `AI-KEYMOD-059`. The handler returns 0 (`L22738`).
+- The word `+0x144` is a field of the shop view. The view's builder `R1733` passes its own `this` as the last argument
+  of the three grid constructors (`L09721`, `L09723`, `L09725`), and the base constructor stores it at the grid's
+  `+0x20ac` (`L22710`). `L09946` also uses that pointer as the receiver of the shop view's `R1781`.
+- Stores of 1 after construction, all through `+0x20ac`: the pick-up `R0342` (`L22712`); the shelf move with a held
+  stamp of 5 to 8 (`L22713`); the pack strip move with a stamp of 1 or 2 (`L22714`); the table move with bit 0 set,
+  when `L01290` returns 0 and the tag-1 price is positive (`L22715`).
+- Stores of 0 in the grids: the shelf and strip moves with any other stamp (`L22730`, `L22731`, `L22732`,
+  `L22733`); the table move and release when `L01290` returns nonzero (`L22734`, `L22735`); a release of an item
+  with tag-1 price 0 on a grid whose code is not 2 (`L22729`); after every dispatched release, `R0344` (`L22728`,
+  called at `L22739`). The view's child handler `L12161` stores 0 through its own `+0x5c` (`L22736`).
+- So after a dispatched release the word is 0 until the next pick-up or accepting move. A displacement census
+  (`r11-rom1/q1-disp-144.txt`) shows no store of 1 in the shop code besides these four and the three constructors.
+- `L01290` returns 0 when the table holds an element the held one can merge with, else 1 when the count has reached
+  rows times columns.
+- Release `L09946`. With the word at 0 it returns the item to its origin (`R1781`) and requests the view's `+0x90`
+  sample if idle. With the word at 1 the grid's own code selects the arm (`L22740`): 4 is the table; 5 to 8 are shelves,
+  which test the item's kind; 2 is the pack strip.
+- So a shelf item over the pack strip, and a pack item over a shelf, meet a 0 and go back. Both sides reach the table with
+  the same gesture. A double click moves a shelf unit to the table (`SHOP-SOUND-135`).
+
+**Confidence.** High for the stores, their receiver, the tables and the release branch. Medium for "never directly": a
+pick-up stores 1, and a release on the pack strip with the word at 1 takes the accepting arm `L22741` with no kind
+test. A release delivered with no move over the target grid after the pick-up was not excluded. Medium that
+bit 0 is the left button: `SHOP-194` traces the argument to the message's second word, and the bit's meaning is the
+documented one.
+
+**Unknown.** The screen result of a fast drag. Settle with the original: EN town shop after a new game; press a shelf
+item, release it over the pack strip, once slowly and once with a single pointer jump; read `view+0x144`, the held item
+`session+0x3cc`, the table and the pack after each.
+
+**Amends.** `SHOP-179` ("no later store sets it nonzero", "only" for the two stores of 0, and the eight routines taken to
+act on other classes) and `SHOP-194` ("no store of 1 is known"). **Extends.** `SHOP-204` (it adds `L19864`, `L13925`
+and `L12161`), `SHOP-TRAY-024`, `SHOP-097`, `SHOP-SOUND-135`, `ITEM-PRICETAG-144`, `AI-CURSOR-175`.
+
+### SHOP-213
+
+Windows `r1-rom1/q2-win-*.txt`, `r2-rom1/q2-win-*.txt`, `r3-rom1/q2-win-*.txt`, `r4-rom1/q2-win-R2071.txt`,
+`r5-rom1/q2-win-*.txt`, `r6-rom1/q2-win-*.txt`, `r7-rom1/q2-win-*.txt`, `r11-rom1/q2-win-*.txt`.
+
+- The server's use arm sends `0x83` with the actor's owner only; no unit id is written (`L22742..L22743`). The client
+  arm `L12798` posts `0x42a`.
+- The arm of `0x42a` (`L12117`) enters the shop when `campaign+0x3dc` is 0, or when `+0x6bc` is at most 1 and `+0x3dc`
+  is 1. Campaign start `R1382` stores 2 at `+0x6bc`, so in a campaign mission the message does nothing (`SHOP-203`).
+- Entry. `R2034` sends command `0x32` with the id of element 0 of the view's list `+0x10c`. The server arm
+  `L06647` opens the shop for that actor.
+- The customer record is one per Player: `L22744` matches the owner `+0x14` of the stored actor and of the command's
+  actor. Each of the six shop relays read (`L22745`..`L22746`) then replaces the stored actor (`L17288`, record
+  `+0x74`).
+- A move is command `0x22` (`R0238`) and a buy is `0x33` (`R1739`); both carry the id of the unit at client state
+  `+0x138`, the selected unit. The buy commit `R1628` debits the Player's purse `+0x38` and puts each item into the
+  stored actor's pack `+0x7c`. So the unit selected at the moment of the command trades if `R1707` gives a Shop
+  for that unit's position: always while `server+0x14c` is nonzero, else only near a Shop (`SHOP-202`); otherwise the
+  command ends. The arms of `0x32` and `0x33` and the shop branches of `0x22` all pass the command actor's `+0x10` and end
+  on 0 (`L22727`..`L22747`, `L22748`..`L22749`, `L22750`..`L22751`, `L22752`..`L22753`).
+- The view first shows the member that `L08099` finds, the first list member with flag 0x20, else index -1.
+- The character panel's equip arm `R0240` returns early when the unit's owner differs, when the selected count
+  `+0x140` is not 1 (`L04842`), on three action states for slots 0 and 1, or when `R0882` refuses. None of its
+  instructions to the return `L22754` reads `+0x3dc`. The server's `0x22` arm sends destination 1 to actor slot `+0x38` (`L08209`) for source 4
+  too, so the unit's own item (stamp 1 or 2) can go from the table onto the unit; a shelf item keeps stamp 5 to 8 on the
+  table, and the panel's release `R0332` returns it (`L22755`, `TOWN-348`, `SHOP-097`).
+
+**Confidence.** High for the records, the ids and the customer replacement. Medium for "the doll accepts equipment during a
+visit": the arm has no page test, and whether the count `+0x140` is 1 after the picker selects a unit was not read. The
+value 2 of `+0x6bc` during a campaign mission is `SHOP-203`'s.
+
+**Unknown.** Settle with the original: a hosted session on a map with a Shop, two heroes A and B of one player, a sword on
+the shelf. Step B on the shop. Log the ids in commands `0x32`, `0x22` and `0x33`; read client `+0x138`, `+0x140`; buy the
+sword, then drag a pack item onto the character panel; read both packs and both equipment arrays.
+
+**Extends.** `SHOP-101` (it states the count gate and source code 4), `SHOP-202`, `SHOP-203`, `SHOP-178`, `SHOP-TRAY-026`,
+`SHOP-173`, `TOWN-348`, `TOWN-352`, `SHOP-PICKER-043`.
+
+### SHOP-214
+
+Windows `r1-rom1/q3-win-*.txt`, `r2-rom1/q3-win-*.txt`; census `r1-rom1/q3-abs-L11629.txt`.
+
+- `R1373` fills the static object `L07285`. Its first list (data `L11629`, count `L11630`) takes a CUnit of the
+  local player with bit 0 of `+0x18c` set and byte `+0x15a` equal to 0. Its second list (`L22756`) takes a unit with bit
+  4 set and bit 0 clear.
+- The shop activation `R0705` copies the first list to `view+0x108` (`L22757`, `L22758`); the shown index is
+  `view+0x130`. The tavern copies the same list to its `+0xd4`.
+- The school steps `L11629` and `L11630` directly (`R1959`, `L22759`).
+- The tavern tally reads mercenaries from the second list, which takes only units with bit 0 clear (`PARTY-FLAG-003`). A
+  hired squad therefore does not appear in either picker.
+
+**Confidence.** High for the filter, the copy and the direct reads. Medium for "a hired squad is not shown": no flag
+word of a hired man was read, and no visit with a squad was observed.
+
+**Unknown.** The picture on screen. Settle with the original: hire one squad in the town, enter the shop, press the picker
+arrow through a full cycle and note each figure.
+
+**Extends.** `PARTY-FLAG-003`, `SHOP-PICKER-043`.
+
+### SHOP-215
+
+Windows `r2-rom1/q5-win-*.txt`, `r4-rom1/q5-win-*.txt`, `r3-rom1/q5-win-L22760.txt`; classifier `stampsites.py`, output
+`evidence/data/stampsites.tsv`; censuses `r4-rom1/q5-callers.txt` and `r11-rom1/q5-abs-L04317.txt`; `r11-rom1/q5-win-L22761.txt`.
+
+- Pump arm `0x76` (`L04248`) builds an item element (`L19878`) and a gold element of id 0xffff (`L19879`), both with
+  stamp 2, and appends both to the list `+0xc8` of the record's unit (`L04821..L22762`, `L22763..L19753`). The gold
+  element is built only for a unit with flag 0x20. The item element is appended only when `R0987` returns nonzero (`L04820`,
+  `L04822`). When the shop is open the arm then sends message `0x413` to its view.
+- The 148 rows are those `SHOP-097` left unclassified. 111 store to `[esp+0x18]`, a stack slot. 37 use another base
+  register.
+- Two of the 37 write a shop element. `L22764`, in the element constructor `L22716` (vtable `L04317`), stores 0.
+  `L09892`, in `L22760`, stores 2 into every element of a unit's list `+0xc8` after appending the unit to `view+0x108`.
+  Neither body has a rel32 caller. The classifier's table puts `L09892` in a body from `R1766` with one rel32
+  reference; the body start `L22760` is read from the listing.
+- `L22717` is the fifth store of the element vtable `L04317` in the image; the others are the four `SHOP-180` names.
+- Three rows were not reached by a decode from a body start: `L22765`, one of the 111, and `L22766` and `L22767`,
+  two of the 37.
+- The other 33 of the 37 show no element vtable store and no read of the held item in their body.
+
+**Confidence.** High for the two containers and the two element bodies. Medium for the remaining rows: the classifier looks
+for markers inside one body and does not type the object, and a call through a computed pointer was not searched.
+
+**Amends.** `SHOP-097`: its Unknown on the 148 uncovered hits is narrowed. `SHOP-180`: a fifth routine, `L22716`, stores
+the element vtable; the container of its stamp-2 elements is `unit+0xc8`; its Unknown on the 148 hits is narrowed.
+
+## Shop view: release, sounds, entry and tray
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-200 | ROM1: releasing a held item over the shop's figure panel ends in that panel's slot +0x58 `R0332`: stamps 5..8 return to origin. `0x446` can reach the shop view from its parent's router; no shop control is known to send it (Medium). | High / Medium | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
+| SHOP-201 | ROM1: the shop figure paint `L09659` requests Povorot1 at frame 1, step1 at 10, 14, 18, 22 and Povorot2 at 24 through `R1701`, which skips a sample already playing; without a sound device or sample file it is silent. | High / Medium | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
+| SHOP-202 | ROM1 multiplayer map: only a Shop-class building opens a page (Medium). Entry sends command `0x32` with the first party member's id, not a shop id; the server takes the first building near that actor and, if a Shop, sends its shelves. | High / Medium | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
+| SHOP-203 | ROM1: a campaign mission cannot open the shop page (`+0x6bc` = 2 fails the `0x42a` test); a phase 0 or 1 mission page opens through the town page's `R1708`; no route read leads from it to the town without `0x3f` (Medium). | High / Medium | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
+| SHOP-204 | ROM1 shop tray (grid code 4): a move with the button down takes the item off; a release inside the grid's child rectangle puts it on unless view `+0x144` is 0; a double click moves it at once; the first drag move stores 1 at `+0x144`. | High / Medium | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
+
+### SHOP-200
+
+Windows `q01-*.txt` in `evidence/nav/r1-rom1/`, `evidence/nav/r2-rom1/` and `evidence/nav/r7-rom1/`.
+
+- Route of a pointer message. Router `R0390` hands `0x200`..`0x206` and `0x400` to the capture object `[+0x34]`
+  when it is set (`L07746`, `L03626`), else to `R0642`. That routine walks the children; for a pointer message it
+  requires the point inside the child's rectangle (`L03643` at `L22768`) and stops at the first child it calls. For
+  any other message it goes on until a child returns nonzero (`L06297`). With no result the router calls the object's
+  own slot.
+- The figure panel (vtable `L00722`) has its own message slot `+0x48`, `R1205`, which calls the router `R0390` first
+  (`L22769`). The router then calls the panel's release slot `+0x58`, `R0332`. With an item held the held
+  stamp decides (`L22770`..`L22771`): 1 or 2 calls the panel's own slot `+0x7c`, `R0240` (`L11898`); 5 to 8
+  calls the return `R1781` (`L11899`); any other stamp falls to the panel's button rectangles.
+- The button panel's release `R1757` calls `R1781` when an item is held (`L22772`, `L22773`). The view's own
+  release `L22774` does so only while the popup `+0x84` exists and holds the point (`L22775`, `L22776`,
+  `L22777`).
+- `0x446` goes to the root, field `+0xcc` of the main window, slot `+0x48`, from seven sites: pump arms `L20917`, `L22778` (both
+  need `+0x6bc` = 0) and `L20476`; `L22400`; the client loop `R0640` when `L06708` returns 0 (`L22401`); the
+  close of the dialog `+0x364` (`L22402`); and the failed host start (`L22403`). As a non-pointer message it is
+  offered to the children in list order until one returns nonzero; `R0716` returns 1 for it, also when `+0x5c` is 0
+  (`L22779`). The order of the root's children was not read. A shop view that gets it passes it to `R0716`, which calls slot `+0x84` `R1700` when
+  `+0x5c` is nonzero (`L20885`..`L20907`): the held item returns to its origin and `+0x144` becomes 0.
+- Typing of the four sites `TOWN-668` left open: `R0640` runs on the main window (`L09413`, `q05-idle.txt`);
+  `L22402` and `L22403` lie in routines that use main-window fields (`+0x364`; `+0x6bc`); in `R0514` the base is the
+  thread's slot `+0x7c` object (`L22780`..`L22781`).
+- Arm `L20917` leaves the shop and removes its view before sending `0x446` (`L20914`, `L22782`), so that arm does
+  not deliver it to the shop.
+
+**Confidence.** High for the slots, the stamp branches and the seven sites. Medium that a forwarded `0x446` meets an open
+shop: it needs a session or map failure while the page is up and no earlier child that takes the message, and no run was made. Medium that the seven sites are the
+root's only senders: the population is `TOWN-668`'s, whose untyped receivers stay open.
+
+**Amends.** `TOWN-668`, `SHOP-194`: the router offers `0x446` from the root to its children until one takes it. **Extends.**
+`TOWN-348` (it states the stamp branches of `R0332` in full), `TOWN-346`.
+
+### SHOP-201
+
+Windows `evidence/nav/r1-rom1/q03-*.txt`. Sample names are those of the name loader `R2290`.
+
+| condition in `L09659` | sample | view field | helper |
+|---|---|---|---|
+| frame word `+0x254` = 1 (`L22783`) | Povorot1 | `+0xb4` | `R1701` at `L13119` |
+| frame 10, 14, 18 or 22 (`L22784`..`L22785`) | step1 | `+0x94` | `R1701` at `L13120` |
+| frame 24 (`L22786`) | Povorot2 | `+0xb8` | `R1701` at `L13121` |
+| idle limit passed and the tray speech silent (`L22787`, `L22788`) | start | `+0xb0` | own test `R1476`, then `R0386` at `L13084` |
+
+- Guard. `R1701` does nothing for a null sample (`L22789`), asks `R1476` for a channel that plays the sample
+  (`L22790`) and requests through `R0386` only when there is none (`L22791`, `L13085`). So one sample never
+  overlaps itself here; different samples may overlap.
+- Backend. `R0386` returns at once when the device word `[L02703]` is 0 (`L02702`). It loads the file on first
+  use through `L22792` when the sample word `+0xc` is 0 and returns when that word stays 0 (`L22793`..`L22794`). When every
+  buffer of the sample is playing it returns before the chooser (`L22795`..`L22611`). Else it asks the chooser
+  `R2047` for a channel and returns when that gives none (`L22796`, `L22797`). A volume below -10000
+  is raised to -10000 (`L22798`).
+- `R0576` creates the device at sound start and stores 0 in `[L02703]` when creation fails (`L22799`).
+
+So a frame request is audible when the device exists, the file loads, a buffer is free, the sample is not already playing
+and the effects volume is above the floor.
+
+**Confidence.** High for the frame tests, the guard and the early returns. Medium for audibility, which composes them
+with DirectSound behaviour that was not run.
+
+**Unknown.** Whether a missing file occurs in an installed copy, and the heard mix. The run: open a town shop in the
+original with sound on, leave the figure idle and record the output through one turn.
+
+**Extends.** `SHOP-SOUND-134`, `SHOP-ANIMATION-085`, `VIDEO-SFX-099`, `VIDEO-SFX-086`.
+
+### SHOP-202
+
+Windows `evidence/nav/r1-rom1/q04-*.txt`, `evidence/nav/r3-rom1/q04-*.txt`,
+`evidence/nav/r4-rom1/q04-*.txt`, `evidence/nav/r7-rom1/q04-*.txt`.
+
+- Building test. The use arm `L00196` of the actor tick finds the first listed Building within distance 2 of the actor's
+  position less one cell on each axis (`L12566`, `L12567`; `UNIT-STRUCTUSE-090`). The distance is the larger of the two
+  axis differences (`R0255`, `L22800`). It tests that building against the Shop class `L02107` (`L09683`, `L22801`). On a match it sends message `0x83` (`L22802`). The arm
+  holds no class test of an inn or a school; its next branches compare a word with 0x42, 0x1c and 0x1d and
+  send no `0x83`.
+- Client. The arm of `0x83`, `L12798`, posts `0x42a`. The window arm `L12117` enters the page `R1315` when
+  `+0x3dc` is 0, or when `+0x6bc` is at most 1 and `+0x3dc` is 1.
+- Request. `R1315` calls `R2034` (`L11960`). It writes opcode `0x32` (`L22803`), the id of the first element of
+  the view's list `+0x10c` at `+0xa` (`L22804`, `L22805`), and sets mask 0x2 of `+0x3dc`.
+- Server. The command table sends `0x32` to `L06647` (map byte `L22806` is 9, table dword `L22807`). It
+  resolves the actor from the word (`R0195`), then the shop from the actor's position (`R1707`); a zero ends the
+  command. `R1707` returns the static Shop `L09667` when `server+0x14c` is nonzero, else that
+  same nearby Building if it is of the Shop class, else 0. Two sites store (`server+0xc` == 0) in `server+0x14c`
+  (`L22808`..`L02161`, `L22809`..`L02160`); the constructor `R0967` stores 1 (`L22711`).
+- List. `R2071` calls `R1708`, which builds the visit's copy (`R1498`) and sends it with `L18888`:
+  `L09163` for one table and `L18909` for shelves 1 to 4 as codes 5 to 8, both as message `0x76`. The client arm of
+  `0x76` stores the list and sends `0x413` with the code to the shop view when mask 0x2 of `+0x3dc` is set (`L19880`,
+  `L22810`, `L22811`, `L22812`); `L09880` binds it to a shelf.
+
+With `server+0x14c` = 0 the offer is the placed shop's own stock, and an actor whose lookup gives no Shop gets no list.
+
+**Confidence.** High for the class test, the request word, the resolver and the message chain. Medium for the absence of
+an inn page: `TAVERN-047` reads the building kinds, and only this use arm and the `0x42a` posters were read here.
+
+**Unknown.** The page of an actor that leaves the lookup distance between message `0x83` and command `0x32`. The run: two copies of
+the original on one map with a placed shop, one actor stepping off as the page opens; read whether the shelves fill.
+
+**Amends.** `SHOP-ENTRY-003`, `SHOP-ENTRY-016`, `SHOP-178`: the resolver's argument is the actor's position (`L22727`), not a
+shop id. `SHOP-ENTRY-016`: the flag has a third writer, `L22711`. **Extends.** `TAVERN-047`, `UNIT-STRUCTUSE-090`.
+
+### SHOP-203
+
+Windows `evidence/nav/r1-rom1/q08-*.txt`, `q04-*.txt`, `evidence/nav/r4-rom1/q08-gate-b.txt`, `evidence/nav/r2-rom1/q08-*.txt`.
+
+- Gate. The arm of `0x42a` compares `+0x3dc` with 0; failing that it leaves when `+0x6bc` is above 1 (`L19842`,
+  `jg` at `L19843`) and enters only when `+0x3dc` is 1. The prologue sets the two registers to 0 and 1 (`L11306`,
+  `L06229`). A campaign mission holds 2 (stores
+  `L09316`, `L06706`), so the page opens there from the town alone.
+- Binding. `R1315` is the only caller of the request `R2034`; command `0x32` is the only caller of `R2071`, and
+  that is the only caller of `R1708`. Both pages therefore bind a per-visit copy of what `R1707` returns: the static
+  Shop when `server+0x14c` is 1, a placed Shop otherwise. The two pages share a stock object only when a phase 0 or 1
+  session runs a map that sets the flag to 1.
+- Leaving. The key handler runs the leave `R1758` (`L20910`), then posts `0x42e`, the town arm, only when `+0x3dc` is
+  exactly 2, the shop bit alone (`L22813`, `L22814`). From a mission the word is 3, so it posts none. The leave and its
+  callee `R1738` hold no operand `+0x3dc` (`evidence/nav/r7-rom1/q08-leave.txt`, `q08-leave-2.txt`). Where the bit is
+  cleared was not read.
+- Routes to the town arm `R1320` (one caller, `L16669`). The non-battle load sends `0x3f` before the town
+  (`L09714`). The homecoming arm sends it (`L13020`) on the branch where `R1411` returns 0 (`TOWN-679`); its other
+  branch sends none, takes a later entry of the world map's list as target and is read as the way to a mission (Medium). The other posters read are the closes of the town rooms and
+  the close of the dialog `+0x118` with a result other than `0x447` (`L22815`).
+
+**Confidence.** High for the gate, the call chain and the leave test. Medium for "no route": the creator of the dialog
+`+0x118` was not found by displacement (70 operands, no nonzero store in the main window's code), and posters that build
+the message number at run time are outside the search.
+
+**Unknown.** When the dialog `+0x118` is shown. The run: in a hosted one-participant map with a placed shop, sell an
+item, leave the mission by every menu exit and record whether a town screen with a shop follows.
+
+**Amends.** `SHOP-195`: the mission page of its headline is not reachable in the campaign; in phases 0 and 1 the
+binding it left Medium goes through `R1708`. **Extends.** `SHOP-178`.
+
+### SHOP-204
+
+Windows `evidence/nav/r1-rom1/q11-*.txt`, `evidence/nav/r2-rom1/q11-*.txt`, `evidence/nav/r6-rom1/q11-arms.txt`,
+`evidence/nav/r7-rom1/q11-*.txt`. The tray is the child at view `+0x70` (`L22816`). Its constructor `L13604` receives the shop
+view as the last argument (`L22817`, `L09721`), stores the vtable `L09938` (`L22818`) and calls the grid base
+`L13605` (`L22819`), which stores the view at `+0x20ac` (`L22710`).
+
+| message | slot | effect |
+|---|---|---|
+| `0x201` press | `+0x54` `L22820` to `R1753` | with nothing held, stores the cell index; takes nothing |
+| `0x200` move, button down | `+0x4c` `L19865` to `L16054` | calls the take slot `+0xa0` `L09903` (`L22821`), then `R0342`, which stores 1 at view `+0x144` (`L22712`) |
+| `0x200` move, item held, button down | `+0x4c` | stores 0 when `L01290` refuses (`L22734`), else 1 when the item's price word is above 0 (`L22715`) |
+| `0x202` release | `+0x58` `L19866` to `L09946` | stores 0 at `+0x144` when `L01290` refuses (`L22735`) and when the price word is 0 and the grid code is not 2 (`L22729`); then with `+0x144` = 0 the item returns by `R1781` and nofit is requested, else the put by code |
+| `0x203` double click | `+0x5c` `L09947` | moves the item between the tray and its shelf or pack |
+
+- Dispatch. `L09946` reads the grid's code from slot `+0xa8` and jumps through five arms for codes 4 to 8
+  (`L22822`..`L22823`). Code 4 is arm `L22824`: slot `+0xa4` `L09858` puts the item on the tray without a stamp
+  test, `R1028` runs and bit `0x20` of view `+0x14c` is set. The arms of codes 5 to 8 accept the item or send it back
+  by `R1781` according to its stamp.
+- Release rectangle. The router `R0642` tests the point against the tray child's own rectangle before the grid sees the
+  release (`SHOP-200`). `L09946` tests no other rectangle; the five cell rectangles give only the insertion index
+  (`R1734`, `SHOP-198`).
+- After a dispatched release `R0344` stores 0 at `+0x144` (`L22728`).
+- These are the shop's grids. The press here only stores the index (`R1753`); the press of the mission pack grid,
+  `L22586`, is another routine and was not read here.
+
+**Confidence.** High for the slots, the arms and the stores. Medium that a drag ends on the tray by this route on
+screen: no run was made.
+
+**Amends.** `SHOP-179`, `SHOP-194`: the grids store 1 (`L22712`, `L22715`) and 0 (`L22728`, `L22729`, `L22734`,
+`L22735`) at `+0x144` through `+0x20ac`.

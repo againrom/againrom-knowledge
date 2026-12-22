@@ -3265,6 +3265,88 @@ log each `R0178` pass, `R0402`'s return and the cells entered.
 
 **Extends.** `MOVE-WAIT-008`, `AI-887`.
 
+## Own-cell walk goal, script removal and placement, area costs in a sub-tick (EXP-0724)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-424 | ROM1 centred actor, walk goal its own cell, failure flag clear: neither search runs, both route lists and `ord+0x08` = 1 stay, action becomes 1, and `mover+9` becomes 0xff when `mover+0x74` holds another goal. | High | ● active | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md) |
+| MOVE-425 | ROM1 script off-map and placement arms both walk the covered cells and write each occupant slot up to the first refusing cell: `R0121` zeroes through `R0865`; `R0123` and `R0122` store the actor through `R1145`. | High / Medium | ● active | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md) |
+| MOVE-426 | ROM1 sub-tick `R0193` runs the area-effect step before the actor walk; laying or removing a layer re-derives the cost byte at once, and a domain-1 transit started later in that sub-tick reads it, divided by 4 while a layer stands. | High / Medium | ● active | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md) |
+
+### MOVE-424
+
+Windows `evidence/nav/r2-rom1/q2-win-L00548.txt`, `q2-win-L22692.txt`, `evidence/nav/r1-rom1/q3-win-R0178.txt`,
+`evidence/nav/r3-rom1/q2-win-R0040.txt`, `evidence/nav/r6-rom1/q3-win-L00010.txt`; table
+`evidence/nav/r3-rom1/q2-dw-L00099.txt`.
+
+- Row 1 `L07145` stores `mover+0x6c` = 1. It stores `mover+0x09` = 0xff when the word `mover+0x74` differs from the
+  goal (`L22693..L05753`). It calls `R0178` with stop 0.
+- With the goal equal to the word `Position+2`, `R0178` returns through `je L07004` (`AI-1510`) before its first store: `mover+0x78`, `+0x74`, `+0x76`, `+0x90`
+  and `+0x98`, the static list (`actor+0x160..+0x170`) and the dynamic list (`actor+0x17c..+0x18c`) keep their values.
+- Back in the row, `R0040` returns 1 for sub-cell bytes 0x80, 0x80, so the arm goes to `L17458`, stores
+  `actor+0x54` = 1 and leaves by the tail. `ord+0x08` and `ord+0x09` are not stored; the next executor pass repeats the
+  row while no other writer changes `ord+0x08`.
+- With `mover+0x98` nonzero at entry the tail of the same pass acts (`L00010..L00011`). It clears the flag. It stores
+  `ord+0x08` = 0 for policy 1 (`L00112`), 0xa (`L00113`) and every other policy but 0x17 (`L00114`), and for those
+  others calls `R0004`. Policy 0x17 stores `ord+0x09` = 0xff.
+- An actor between centres takes the stepper `R0039` first (`L06897..L02035`).
+
+**Confidence.** High for the named case, `mover+0x98` = 0 at entry: each branch is read.
+
+**Extends.** `MOVE-083`, `AI-365`, `AI-373`, `MOVE-395`.
+
+### MOVE-425
+
+Windows `evidence/nav/r2-rom1/q8-win-R0121.txt`, `q8-win-R0865.txt`, `q8-win-R0057.txt`,
+`q8-win-R1145.txt`, `q8-win-R0050.txt`, `q8-win-R2073.txt`, `evidence/nav/r3-rom1/q8-win-L22694.txt`,
+`q8-win-L04373.txt`, `evidence/nav/r6-rom1/q8-win-L22695.txt`; census `evidence/nav/r2-rom1/q8-callers.txt`.
+
+- Executor arms in `R0262`: `L19939` calls the removal `R0121`; `L22696` calls the return `R0123`;
+  `L19940` and `L22697` remove one actor and then enter a second one (`R0122`) at the first one's Position with
+  radius 3. The group forms `R2073` and `R2074` call the removal and the return for every member.
+- Removal. When `actor+0x4c` bit 3 is clear, `R0865` calls `R0057` for each of the n by n cells, row by row
+  (`L22698..L22699`), then the bit is set and the actor unlinked. `R0057` zeroes payload `+4` for domain 1 or 2
+  (`L07113`) and `+8` for domain 3 (`L07112`), whoever holds the slot, and re-derives the cell (`L07021`).
+  An empty slot returns 0 (`L22695..L22700`) and ends the walk (`MOVE-089`), so the later cells keep their slots.
+- Placement. `R1145` seeks a cell that passes the footprint test `R1287` and calls `R0050` (`L06653`), which
+  calls `R0458` for each cell. That stores the actor in payload `+4` (`L07121`, `L14144`) or `+8`
+  (`L07122`, `L14145`) and re-derives the cell. A taken slot returns 0 and ends the walk (`L02040..L22694`,
+  `L02041..L22701`); cells already written keep the actor.
+
+**Confidence.** High for the calls, the loops and the stores. Medium for "every covered cell" in play: it needs no
+refusal on the way, and `MOVE-095` describes the early end.
+
+**Extends.** `MOVE-089`, `MOVE-095`, `UNIT-REGEN-130`.
+
+### MOVE-426
+
+Windows `evidence/nav/r1-rom1/q12-win-R0193.txt`, `q12-win-R0426.txt`, `q12-win-R0427.txt`,
+`evidence/nav/r2-rom1/q12-win-R0641.txt`, `q12-win-R0629.txt`, `q12-win-R1075.txt`, `q12-win-R1088.txt`,
+`q12-win-R1087.txt`, `evidence/nav/r5-rom1/q12-win-R0453.txt`, `q12-win-R1084.txt`, `q12-win-R1077.txt`;
+censuses `evidence/nav/r4-rom1/q12-callers-R1075.txt`, `evidence/nav/r5-rom1/q12-callers-R1084.txt`.
+
+- Order in `R0193`: request drain `R0191` (`L09146`), area pass `R0426` (`L01866`), actor walk `R0427`
+  (`L01867`), flush `R0611` (`L09336`). The area pass ends with `R0641` (`L03066`), which calls slot
+  `+0x18` of each listed effect (`L03082`); the area vtable holds `R0629` there (`L05390`).
+- Write. `R0629` lays through `R1086` when byte `+0x48` is 0 (`L05598`) and removes through `R0637` when the
+  word `+0x4c` has run out (`L03058`). The helpers reach `R1075` and `R1078`, and each of those calls
+  `R0453` in the same call (`L05479`, `L05480`, `L05490`). `R0453` stores the baseline in the cost byte
+  and shifts it left by 2 per occupied layer slot (`L05492`, `L05493..L07044`). The bodies of `R1079`,
+  `R0637` and `R1078` were not read; the call census supplies their edges.
+- Read. A transit start `R0054` calls `R1088` (`L06858`), which for an actor of domain 1 reads source and
+  destination cells through `R1087` (`L05500`, `L05501`); other domains read no cost (`L06862..L20813`, jumps
+  `L22702` and `L06877`). With a nonzero layer count that routine divides the byte by 4, stores it back
+  and returns it (`L05497..L05499`). With one layer the first read returns the baseline.
+- An actor already in a transit reads no cost. An effect added in the actor walk is first stepped in the next sub-tick
+  (`MAGIC-702`).
+
+**Confidence.** High for the call order, the lay path from `R1075` on, the re-derive and the read. Medium for the
+removal path (census edges) and for the composition: that the area objects are elements of the list `R0641` walks
+is `MAGIC-435`'s and `MOVE-084`'s reading, and the search's own cost reads
+were not followed.
+
+**Extends.** `MOVE-084`, `MOVE-085`, `MAGIC-435`, `MAGIC-AREACOST-046`, `AI-474`, `TERR-MOVE-056`.
+
 ## Layered cost reads per step and the teardown's removal callees (EXP-0716)
 
 | ID | Claim | Confidence | Status | Evidence |

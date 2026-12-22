@@ -336,3 +336,7 @@ drawn in action 0 at the message point until a later message sets its action, wh
 loaded action `+0x54`. Other writers before the first frame were not read (Medium). The
 stage source stands in ANIM-DEATH-007; only its 0 → 0 clause is retracted.
 — ANIM-194, ANIM-DEATH-007
+
+One first-game attack posts its attack message or the cast admission's 0x86, not both (Medium). A 0x72 or an even 0x86 that
+meets `+0xa0` nonzero is dropped, and a weapon change neither tests nor clears `+0xa0`.
+— ANIM-313

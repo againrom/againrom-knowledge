@@ -1738,3 +1738,6 @@ In RU the kill tail queues event 4 for a victim with `+0x148 = 0`, which fails a
   reference to it, and RU was not scanned at its entry (R2-ENGINE-4586; amends R2-ENGINE-1852).
 - Transport kind 4 is Winsock; the other kinds open COM objects. The Multiplayer Church acts only under kind 4, so under
   a COM provider a use does nothing after the kind test (R2-ENGINE-4587; amends R2-ENGINE-2632 and R2-ENGINE-3083).
+
+A type-6 record's definition id at 0x14 is looked up in Units from count - 1 down to 1; rows whose row test is 0 are
+skipped and the first match is returned, so of two rows with one serverID the last would win (R2-ENGINE-5107, High; amends R2-ENGINE-1512).

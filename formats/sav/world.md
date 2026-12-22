@@ -158,7 +158,7 @@ campaign (Medium), a campaign player sees no line (Medium). Whether the refusal 
 activity already running is Unknown, and the unit's reply plays at the click unless the
 3000 ms voice stamp refuses it. The text is `Sack not found at ` with the decimal column, a
 comma and the decimal row, the same in EN and RU.
-— ITEM-250, TEXT-137, SAV-1097, MENU-112, SESS-PHASE-002
+— ITEM-250, TEXT-137, SAV-1097, MENU-112, SESS-PHASE-002 (partially retracted: one read is a range test, MENU-256)
 
 ## Cell table
 

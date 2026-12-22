@@ -1398,7 +1398,7 @@ A linear scan of the code section (`L08454..L17271` zone, pass N1) lists 51 `cal
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| VIDEO-105 | The ambient owner R0484 has two rel32 callers (L20544, L20545); when birds or crows are counted it draws rand()/(0x7fff/n), then rand()/0x3fff+0x3c only when that is below the bird count, then rand()/2 for the delay. EN image. | High / Medium | ● active (branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+| VIDEO-105 | The ambient owner R0484 has two rel32 callers (L20544, L20545); when birds or crows are counted it draws rand()/(0x7fff/n), then rand()/0x3fff+0x3c only when that is below the bird count, then rand()/2 for the delay. EN image. | High / Medium | ● active (partially retracted, branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
 
 ### VIDEO-105
 
@@ -1415,3 +1415,7 @@ Instrument: Capstone linear decode of `R0484..L20546` (four windows, passes N12 
 **Confidence.** High for the three draw forms, their conditions and their order inside the owner. Medium for the identification of the draws as bird, crow and delay (the counts' meaning rests on the class record word `+0x40` read through `VIDEO-SFX-090`). Unknown for the order against draws elsewhere in the same tick or paint.
 
 **Unknown.** The order of these draws against draws made by other routines in the same tick or paint, which needs the callers of `R0379` and `R0374` and their callees read for `rand` sites. The run that settles it: the EN original with a seeded `rand` stream and a log of `rand` calls over one paint.
+
+**Amended.** The routine that holds the call `L20545` is the map view's message routine `R0333`, arm 0x484, not `R0374`
+(`MISSION-171`, `claims/retracted.md`). The owner runs from the frame routine, reached by the
+paint arm 0x402 and by the own-paint slot, which answers the caller part of the Unknown in part. The draw forms and their order stand.

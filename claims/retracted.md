@@ -1729,3 +1729,44 @@ on evidence already committed.
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
 | `MAGIC-090` (the generator's scope and seed clauses only; the spawn gate, the counts, the recurrence and the multipliers stand) | Verbatim: "The process-wide RNG" and "seeded once from `time(0)`" | High | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md), MAGIC-818, MAGIC-279 | The state is the thread block's dword `+0x14`, one per thread (`MAGIC-279`). The seed routine `R0291` has three direct callers: `L12227` and `L12228` pass `timeGetTime()`, `L00376` passes `time(0)`. | **REFUTED** — partially retracted |
+
+## EXP-0724: the Human derive overwrites skill words
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `UNIT-321` (the clause on skills only; the store order, the reset of `+0xbe`..`+0xd3` and the Unit-class clause stand) | Verbatim: "skills lie outside (no `+0xa8`..`+0xb2` operand)" | High | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md), UNIT-352 | `R0280` copies the base words `+0x116+2i` to `+0xa8+2i` for i = 1..5 at `L22708..L22709`, before the window from `L22479` that the clause rested on. | **REFUTED** — partially retracted |
+
+## EXP-0725: the session mode reads and the shop view's cursor word
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `SESS-PHASE-002` (the clauses on the reads and the "shutdown arm" label only; "no jump table", the location, the nine writers and the value set stand) | Verbatim: "Every one of the 62 reads is an equality test"; "there is no jump table and no range test on this field anywhere in the image"; "the `-waitforever` shutdown arm" | High / Medium | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md), MENU-256 | The read at `L19842`, in the arm of message `0x42a`, compares the word with 1 and leaves on `jg` (`L19843`): a range test. `R1323` is the join of a network client; `-waitforever` is an option it reads. | **REFUTED** — partially retracted |
+| `SHOP-179` (the clauses on later stores and on the receivers; the constructor's 1, the two named stores of 0 and the class identity stand, "only" does not) | Verbatim: "no later store sets it nonzero"; "stored 0 only by `L19829` and `R1700`"; "so they are taken to act on other classes"; "it stays 0 until the object is rebuilt"; and the Medium grade for the other classes' stores not touching this object | High / Medium | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md), SHOP-204; [EXP-0731](../experiments/EXP-0731-rom1-town-2/EXP-0731.md), SHOP-212 | The shop's grids hold the view at `+0x20ac` (`R1733`, `L22710`). `R0342`, `L19864`, `L13925` and `L19865` store 1 at the view's `+0x144`; `R0344`, `L09946`, `L19864`, `L13925`, `L19865` and `L19866` store 0; `L12161` stores 0 through its own `+0x5c`. All eight routines act on the shop view. | **REFUTED** — partially retracted |
+| `SHOP-ENTRY-016` (the count of writers only; the two loaders' stores, the resolver's branch and the single-player reading stand) | Verbatim: "The flag has exactly two writers"; "there is no third" | High | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md), SHOP-202 | The server constructor `R0967` stores 1 in `server+0x14c` (`L22711`). | **REFUTED** — partially retracted |
+
+
+## EXP-0729: the routine of the second ambient sound call
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `VIDEO-105` (the owner of the second call site only; the counts, the draws, their order and the two call sites stand) | Verbatim: "the routine around `L20545` (candidate entry `R0374`) has the caller `L01627`" | ungraded (candidate entry) | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md), MISSION-171 | `R0374` ends before `R0333`; `L20545` lies in the message routine `R0333`, in the arm of message 0x484. | **REFUTED** — partially retracted |
+
+## EXP-0729: a seating candidate below 0
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `SESSION-124` (for sums outside 0..255 only; the clamp of a sum within 0..255, the cell test, the seeding and the refusal stand) | Verbatim: "A candidate outside the margin is therefore moved to the nearest allowed cell, not skipped." | High | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md), MISSION-172 | `R0290` compares unsigned bytes and `R1145` passes the signed sum. A sum below 0 arrives as a high byte and becomes `size - 9`, the farthest cell. | **REFUTED** — partially retracted |
+
+## EXP-0729: the first script node of 81.alm
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `MISSION-119` (the condition of the 81.alm node only; the first nodes, their order and the unit and group conditions stand) | Verbatim: "or players 1 and 2 is built when that record exists at binding" | High | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md), TRIG-217 | The node's parameters 2, 1 and 0 carry type 1, a plain integer. The binder resolves only the types 2, 3, 4 and 9, so no player record is asked for. | **REFUTED** — partially retracted |
+
+
+## EXP-0731: the shop view's word +0x144 and the element vtable's stores
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `SHOP-194` (the clause on stores of 1 only; the events that store 0 stand) | Verbatim: "no store of 1 is known (SHOP-179, Medium)"; "Medium that no other store sets `+0x144`" | Medium | [EXP-0731](../experiments/EXP-0731-rom1-town-2/EXP-0731.md), SHOP-212 | A pick-up stores 1 (`L22712`), and so does a pointer move over a grid that accepts the held item (`L22713`, `L22714`, `L22715`). | **REFUTED** — partially retracted |
+| `SHOP-180` (the count of vtable stores only; the callers, the six stamp stores and their values stand) | Verbatim: "stored by four routines only" | High | [EXP-0731](../experiments/EXP-0731-rom1-town-2/EXP-0731.md), SHOP-215 | A fifth routine, `L22716`, stores `L04317` at `L22717`. The image holds five such stores; this routine has no direct caller. | **AMENDED** |

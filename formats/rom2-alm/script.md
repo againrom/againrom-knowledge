@@ -1296,3 +1296,7 @@ The action therefore runs once per Outpost at the map build and once per respawn
 places. A respawn that places no member leaves `+0xc0` and the countdown unchanged, so the next container pass can run
 the respawn and the action again until a member is placed (Medium). A loaded Outpost has `+0xb8` = -1 and no
 transferred field, so neither site runs the action after a load (Medium; R2-ENGINE-4504).
+
+In the 46 campaign maps of each root 76 triggers name an action of operation 6; 19 compare equal constants and
+pass at the first evaluation (Medium), 57 test runtime checks. Action 37 is the runner's default arm
+(R2-ENGINE-5105, High / Medium / Unknown; amends R2-ENGINE-2284).

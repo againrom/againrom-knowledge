@@ -167,7 +167,7 @@ The pacing is a **deadline** loop with catch-up, so the figure is a ceiling. Und
 | `+0x660` | mission number; `% 10 == 0` is a main mission |
 | `+0x66c` | accumulated play time, in **full ticks** |
 | `+0x6b8` | this process owns the simulation |
-| `+0x6bc` | phase, `{0,1,2,3}`; Game Options speed is locally disabled for 0/1 (MENU-147) |
+| `+0x6bc` | phase: 2 campaign, new or loaded; 0 network client; 1 host that plays; 3 server (MENU-256); Game Options speed is locally disabled for 0/1 (MENU-147) |
 
 <a id="the-lifecycle"></a>
 
@@ -219,6 +219,9 @@ save, then builds the map object from that text, with `Scenario\` prefixed when 
 roles of the string and map callees).
 In the instructions read no name is built from the number on this path and the text and number are not compared; the
 save's terrain section is read over the map's world afterwards. — SAV-1642, SAV-1575
+
+The client receives the same text and builds its map from it, with `scenario\` before it in campaign mode; no read of the
+Mission word was found there. When text and word disagree the text's map opens (Medium in play). — SAV-1760
 
 When `R0131` runs (SAV-948) the server sends tag 6 carrying `server+0x28` at `+0xf` and `server+0x80` at
 `+0xa`. The client loads that text only when its map holder `+0x80` is 0 (Medium that 0 means no map; Medium that the

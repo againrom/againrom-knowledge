@@ -333,8 +333,9 @@ A latch requests each guard cursor once per pass; table cells at cursors
 55..69 are unreachable with 55 guard frames. The loader's missing
 pre-load release changes no slot state: each slot load releases its slot
 first, and leave releases the same 17 slots. Clock baselines and waits
-survive leaving the square; their first-visit values are Unknown
-(`R2-ENGINE-280`, `R2-ENGINE-281`, High / Unknown). Two room keys,
+survive leaving the square; before the first request the baselines are unset
+heap bytes, whose value in play is Unknown (`R2-ENGINE-280`, `R2-ENGINE-281`,
+`R2-ENGINE-5192`, High / Medium / Unknown). Two room keys,
 `Inn\Kin1.wav` and `Shop\Kin2.wav`, are absent from both sound archives;
 the found keys are mono 16-bit 22050 Hz PCM (`R2-ASSET-073`).
 
@@ -501,7 +502,7 @@ HORSE requests Horse2 at A1 frame 14 and A2 frames 8/14, Horse1 at A3 frame 1 an
 
 Campaign town ID 1 selects the generic inn and shop in both preserved clients. Their selected EN constructors share page or child bases with Kaarg. Shared inn receivers supply buttons, talk and exit. Generic table `L2.00739` uses enter +0x80 `L2.00552`; Kaarg table `L2.00741` replaces it with `L2.00613`. Roster handling belongs to each page's enter body. Per-town center/art methods supply backgrounds, overlays and animation episodes. Detailed geometry below is EN-only. Complete layout equality and differences limited to art remain unproven (`R2-ENGINE-245`, High).
 
-The inn page builds left (0,0,160,480), right-button (480,0,640,238) and center (160,0,480,480) panels. It also attaches the campaign hero panel at (640-panelWidth,0). Its primary graphics are `interface/inn/{LeftStats,LeftPicture,ButtonsArea,CenterArea,manback,ManBackTalk,LUOver,LDOver,RUOver}.bmp` and on/off art for three buttons. The center painter draws background, candle, cauldron, conditional tender, seated actors, edge overlays, a conditional lower-right image and shared children, in that order. The lower-right key remains Unknown (`R2-ENGINE-246`, High / Unknown); the left stat drawing is the shared sheet below (`R2-ENGINE-577`). The RU inn builders, panel constructors and painters equal EN after masking hexadecimal numbers of five or more digits and one field displacement, so these rectangles hold in RU (`R2-ENGINE-1385`, High).
+The inn page builds left (0,0,160,480), right-button (480,0,640,238) and center (160,0,480,480) panels. It also attaches the campaign hero panel at (640-panelWidth,0). Its primary graphics are `interface/inn/{LeftStats,LeftPicture,ButtonsArea,CenterArea,manback,ManBackTalk,LUOver,LDOver,RUOver}.bmp` and on/off art for three buttons. The center painter draws background, candle, cauldron, conditional tender, seated actors, edge overlays, a conditional lower-right image and shared children, in that order. The lower-right image is `graphics/interface/HumanBackL.bmp` when hero-panel field +0x70 is nonzero and `TextBackL.bmp` otherwise (`R2-ENGINE-5070`, High; amends `R2-ENGINE-246`); the left stat drawing is the shared sheet below (`R2-ENGINE-577`). The RU inn builders, panel constructors and painters equal EN after masking hexadecimal numbers of five or more digits and one field displacement, so these rectangles hold in RU (`R2-ENGINE-1385`, High).
 
 The primary inn destinations add to the page origin (`R2-ENGINE-246`, High for selected EN operands):
 
@@ -514,12 +515,12 @@ The primary inn destinations add to the page origin (`R2-ENGINE-246`, High for s
 | tender | (240,152) | retained episode |
 | seat back then actor | populated seat origin | hire entries before talk entries |
 | LUOver / LDOver / RUOver | (160,0) / (160,238) / (464,0) | after seated actors |
-| lower-right shared art | (464,238), crop 16x242 | hero-panel state; key Unknown |
+| lower-right shared art | (464,238), crop 16x242 | `HumanBackL.bmp` when hero-panel +0x70 is nonzero, else `TextBackL.bmp` (`R2-ENGINE-5070`) |
 | shared children | delegated | after center layers |
 
 Inn button rectangles are (484,44,624,90), (484,91,624,137) and (484,138,624,184). A selected talk actor gives a blank first caption, Talk and Exit. A selected hire entry gives Hire or Fire according to option bit 31. Matching press/release selects the local action; Talk formats actor/topic text, and Exit starts room removal (`R2-ENGINE-246`, High). The RU Talk release adds one test that EN lacks: a negative selection index skips the hire-list lookup; EN passes the index to it. After the test, 32 rows of the RU tail use other registers for the same operations. Whether Talk can be pressed with a negative index is Unknown (`R2-ENGINE-1386`, High / Medium).
 
-The generic inn enter `L2.00552` consumes DLL options in order, with kinds 1/2 assigned to hire entries and other kinds to talk entries. The conditional stage-10 speakers are NPC 207/topic 9, NPC 2108/topic 8 and NPC 517/topic 10. Three rows of six 48x64 seats use corners `(176+48*c,480-64*(r+1),224+48*c,480-64*r)`. Only populated seats participate in the hit receiver. Selection updates the actor index and buttons; talk formats `npc%dtalk%d` from the first matching copied option and calls DLL TalkTo. Complete fresh actor artwork and state-gated roster continuation remain Unknown (`R2-ENGINE-247`, High / Medium / Unknown).
+The generic inn enter `L2.00552` consumes DLL options in order, with kinds 1/2 assigned to hire entries and other kinds to talk entries. The conditional stage-10 speakers are NPC 207/topic 9, NPC 2108/topic 8 and NPC 517/topic 10. Three rows of six 48x64 seats use corners `(176+48*c,480-64*(r+1),224+48*c,480-64*r)`. Only populated seats participate in the hit receiver. Selection updates the actor index and buttons; talk formats `npc%dtalk%d` from the first matching copied option and calls DLL TalkTo. The actor is the client object with the option number, or a Unit1 fallback on a miss (`R2-ENGINE-5070`). The live flags of the first speakers and the state-gated roster continuation remain Unknown (`R2-ENGINE-247`, High / Medium / Unknown).
 
 ### Town 1 inn card and dialogue faces
 
@@ -1116,7 +1117,7 @@ one of two global bitmaps. The page+0x6c child's DWORD +0x70 selects
 EN `L2.00747` / RU `L2.01612` when nonzero and EN `L2.00748` / RU
 `L2.01613` when zero. Both draw source (0,0), extent 16x242, at P+(464,238).
 The field is set to 1 by the panel constructor, by a second class routine and by the panel painter (when the space below the panel exceeds its height and the application flag word is 1), and toggled by message 0x412; the panel painter draws EN global `L2.07477` when it is nonzero and `L2.07478` otherwise (`R2-ENGINE-1359`, `R2-ENGINE-1360`, High; EN and RU equal).
-The field's gameplay meaning, the sender of 0x412 and live visibility remain Unknown
+The field's gameplay meaning and live visibility remain Unknown; R2-ENGINE-5073 names the senders of 0x412
 (`R2-ENGINE-258`, amended, `R2-ENGINE-368`, High for bounded draw rules;
 `R2-ASSET-089` for the literal resource evidence).
 The first chain pushes `graphics\interface\HumanBackL.bmp`; the second
@@ -1133,8 +1134,8 @@ arms store zero. Both keys are shared interface resources
 
 The initial wait is rand()/16+3200, or 3200..5247 ms on the selected
 15-bit source. Idle expiry chooses (wait&3)+1, mapping 4 to 3. A1/a2
-completion returns to idle. State 3 changes to 4 and stores a different
-wait; the next admitted >100-ms state-4 tick returns to idle. Cursor
+completion returns to idle. State 3 changes to 4 and stores a wait of
+1000..3047 ms (`R2-ENGINE-5194`); the next admitted >100-ms state-4 tick returns to idle. Cursor
 reset preserves the cached bitmap, so a restarted episode need not first
 display file 1. Water uses a count-minus-one helper despite ten loaded
 names. Tooltip, mouse and click methods are inherited
@@ -1172,7 +1173,7 @@ passes file 30 and returns to default file 1. Kaarg instead uses modulus
 20/default a10000 and additional fire transitions. Shared shell/button
 art, audible timing and live pixels remain Unknown (`R2-ENGINE-259`, amended).
 
-The druid shop's buttons come from the class constructor shared by all three shop builders, so a Buy (affordable: flag 0x20; refused: 0x40) and a Sell (credited: 0x20) use the shared responses and a Buy or Sell shows the a2 series; a refused Buy shows no keeper picture, and a category press sets no keeper flag, in EN and RU (`R2-ENGINE-1362`, `R2-ASSET-273`, High; Medium for the shared responses in this shop). A category press in the Kaarg and druid shops stores the category in page +0x132, rebinds the shelf list through `L2.00965` and repaints the header (`R2-ENGINE-1361`, High). Dropping an item of page 5..8 on the deal table may play speech (`R2-ENGINE-803`; the draw below 30, campaign mode, the page values and the shop pick are Medium); the druid owner's sound on Buy, Sell and category press is Unknown.
+The druid shop's buttons come from the class constructor shared by all three shop builders, so a Buy (affordable: flag 0x20; refused: 0x40) and a Sell (credited: 0x20) use the shared responses and a Buy or Sell shows the a2 series; a refused Buy shows no keeper picture, and a category press sets no keeper flag, in EN and RU (`R2-ENGINE-1362`, `R2-ASSET-273`, High; Medium for the shared responses in this shop). A category press in the Kaarg and druid shops stores the category in page +0x132, rebinds the shelf list through `L2.00965` and repaints the header (`R2-ENGINE-1361`, High). Dropping an item of page 5..8 on the deal table may play speech (`R2-ENGINE-803`; the draw below 30, campaign mode, the page values and the shop pick are Medium); the keeper episodes request `Ddruid5` and `Ddruid6` (`R2-ENGINE-5194`, High / Medium).
 
 The selected campaign entry stores EnterShop's return at page+0x160.
 Installed EN/RU EnterShop returns zero, so the named ordinary entry does
@@ -1200,7 +1201,7 @@ ROM2 ships twelve tips as sections `#tips1`..`#tips12` of `main.res` `text/town.
 
 Sources: `R2-ENGINE-308` (High; Medium that 0x402 reaches the shop as a room-stack child), `R2-ENGINE-309` (High), `R2-ENGINE-312` (High for the rectangles; Medium for page positions). The gate shows no tip.
 
-The list `#tips4` counts is the deal table's own list (no read code rebinds it; the callers of slot 0x90 were not censused; Medium), empty at each entry and filled by dropping an item on the table; opening a shelf rebinds the shelf header's list in the bodies read. While application flag +0x404 bit 8 is set the shop runs neither the tip nor its child callbacks. The tip body and the latch writers read the same in EN and RU (`R2-ENGINE-1352`, High; Medium for the delivery chain). The table gains items through its drop slot (`R2-ENGINE-1353`, High; the effect of take, buy and sell on the list is Unknown). The census finds four setters and four whole-word zero stores (`R2-ENGINE-1354`, amended; completeness Medium; meaning Unknown). In EN no shop child's vtable or direct call reaches the money-cell setter `L2.07528`; the pre-create view `L2.01100` and the modal push `L2.03080` have no direct caller in the shop code, though an application-level modal box may still set the bit while the shop is shown; the routine of the fourth site `L2.07529` is not placed (`R2-ENGINE-2675`, High for the references, Unknown for a live shop visit). In the bodies read (`L2.00965`, `L2.07476` itself, `L2.01897`, slot a4 and the shelf-header slot a4 rows read), open shelf, put on table and leave do not store the latch or the bit; the callees listed in the card were not read (`R2-ENGINE-1355`, Medium).
+The list `#tips4` counts is the deal table's own list (no read code rebinds it; the callers of slot 0x90 were not censused; Medium), empty at each entry and filled by dropping an item on the table; opening a shelf rebinds the shelf header's list in the bodies read. While application flag +0x404 bit 8 is set the shop runs neither the tip nor its child callbacks. The tip body and the latch writers read the same in EN and RU (`R2-ENGINE-1352`, High; Medium for the delivery chain). The table gains items through its drop slot (`R2-ENGINE-1353`, High; the effect of take, buy and sell on the list is Unknown). The census finds four sites and four whole-word zero stores; one of the four, `L2.07526`, sets bit 0x800 instead (`R2-ENGINE-1354`, amended; completeness Medium). The bit is read as "modal box open", and the greeting dialogue of a campaign shop enter sets it (`R2-ENGINE-5080`, High / Medium). In EN no shop child's vtable or direct call reaches the money-cell setter `L2.07528`; the pre-create view `L2.01100` and the modal push `L2.03080` have no direct caller in the shop code, though an application-level modal box may still set the bit while the shop is shown; the routine of the fourth site `L2.07529` is not placed (`R2-ENGINE-2675`, High for the references, Unknown for a live shop visit). In the bodies read (`L2.00965`, `L2.07476` itself, `L2.01897`, slot a4 and the shelf-header slot a4 rows read), open shelf, put on table and leave do not store the latch or the bit; the callees listed in the card were not read (`R2-ENGINE-1355`, Medium).
 
 ### Tip latches and persistence
 
@@ -1368,9 +1369,9 @@ Enchanted armour, of a town or of a map, is priced by one slot. The first tag-1 
 
 A pack move from entry s to entry d unlinks the entry and inserts it before entry d of the shortened list: it ends at d, and the entries between s and d shift one place. An index at or above the shortened count appends, a negative one inserts first. A stackable item joins the first stackable entry of equal ID, so a part of a stack returns to its entry. High for the bodies, Medium for the order seen in play (R2-ENGINE-2338, amending R2-ENGINE-402).
 
-A sale skips a pending item of price 0: no credit, no unlink, owner kept, so it stays in the pending list. Undo returns it to the customer's pack; the EN leave message runs undo and then leave. A leave without undo (shop tick, transition) has an Unknown result for it. High for sale and undo, Medium for the shown table (R2-ENGINE-2339, amending R2-ENGINE-266, which is partially retracted for two other clauses).
+A sale skips a pending item of price 0: no credit, no unlink, owner kept, so it stays in the pending list. Undo returns it to the customer's pack; the EN leave message runs undo and then leave. A leave without undo (the shop tick for a customer with owner byte +0x43 = 0, the victory transition) destroys it with the deal (R2-ENGINE-5077). High for sale and undo, Medium for the shown table (R2-ENGINE-2339, amending R2-ENGINE-266, which is partially retracted for two other clauses).
 
-In EN, an item taken from a shelf by a base-item or armour clone keeps tag byte +0x4d = the shelf number 1 to 4 that insert and fill stored. Undo places an item with a tag on shelf tag - 1 (0-based) before any type rule, so a cancel returns it to the shelf it came from. High in EN, and for undo and placement in RU; Medium for the weapon and shield copy constructors, the RU constructor, fill and pending insert, and a restored stock, all unread (R2-ENGINE-2340, amending R2-ENGINE-333 and R2-ENGINE-375).
+In EN, an item taken from a shelf by a base-item or armour clone keeps tag byte +0x4d = the shelf number 1 to 4 that insert and fill stored. Undo places an item with a tag on shelf tag - 1 (0-based) before any type rule, so a cancel returns it to the shelf it came from. High in EN, and for undo and placement in RU; the RU weapon and shield copies, constructor, fill and pending insert keep the tag too (R2-ENGINE-5077, High) (R2-ENGINE-2340, amending R2-ENGINE-333 and R2-ENGINE-375).
 
 After the entry exits of R2-ENGINE-536 (finished quest, open quest of this player and Inn, an existing offer list), a ROM2 map Inn adds an item-delivery offer when the quest helper holds more than one Inn and the Inn's 11a word +0xd4 is nonzero; the offer holds that word as item (Medium: the ID reading) and another Inn's ID. A message delivery needs another Inn that the building list holds. No test of owner, distance or item stands in the helper, block 10 or the item arm read. Taking an item delivery builds an item of kind 0xe with the word and puts it in the hero's pack. High for the gates, Medium for the message kind and the ID reading (R2-ENGINE-2341, amending R2-ENGINE-536 and R2-ASSET-132). RU periodic item and timed-arrival handlers are identified (R2-ENGINE-2365, R2-ENGINE-2367). Other completion paths, observed play and matching EN/server transitions remain Unknown.
 
@@ -1648,6 +1649,44 @@ High / Medium); qsort writes neither stale comparator slot by the named stack st
 R2-ENGINE-772's and 830's, other paths unread (R2-ENGINE-4735, High / Medium; amends R2-ENGINE-3749); and 7 unit-range
 stores cover effect-mask byte 0x146 (R2-ENGINE-4736, High / Medium).
 
+## Second-game town set 2: actors, clicks, dialogue, offers, hero death, shop leave and registry (additions)
+
+Inn actors and page state. An inn option resolves to the first client unit object whose word +0x1dc is its number, else to a fallback drawn as Unit1; on a talk seat, flags bit 0 selects hero art and bit 1 the mage. All three inn pages set page +0x110 to 1 at enter and 0 at reset, and the shared button painter draws nothing while it is 0 (R2-ENGINE-5070, High / Medium).
+
+Clicks. One press on a seat selects it; in campaign mode a double click (Medium) also hires, fires or talks; a release does nothing. The generic, druid and Kaarg pages share these slots. On a talk seat the first button is blank, the second is Talk (R2-ENGINE-5071, High / Medium).
+
+Dialogue box. One layout serves every town. Child corners are the constructor operands, read as relative to the box (Medium) (R2-ENGINE-5072, High / Medium):
+
+| Part | Corners | Condition |
+|---|---|---|
+| box | (30,120,610,360) | always |
+| portrait | (30,54,118,168) | the section has a speaker value |
+| text | (128,36,428,172) | with a portrait |
+| text | (48,36,428,172) | without a portrait |
+| button | (200,172,280,198) | always; next page, then close |
+
+Hero panel. The panel's two views are switched only by a button release in its top strip (x from left + 0x80 to the right edge, 0x24 high) and by the Tab key, both while application bits 0x200 and 0x400 are clear (R2-ENGINE-5073, High / Medium).
+
+Delivery time. Timed (message) delivery, generator block 9; the item delivery of block 10 has no time (R2-ENGINE-2341). D = trunc(sqrt(dx x dx + dy x dy) x 256 x (r + 1.5) / speed), with r = rand / 32767 and speed the hero's word +0x8c; the limit is (D x 1000) >> 4 ms from the start and is tested only on arrival (R2-ENGINE-5074, High / Medium).
+
+Hero death (EN `allods2.exe`). The shield, the weapon (under a data parameter) and slots 1 to 12 go into the bag; a non-empty bag falls as a sack in the death call, without gold, unless the cell refuses it (R2-ENGINE-2910): then the sack, the bag and the equipment in it are destroyed. The hero has a new empty bag. The return body gives no item back and does not touch the purse (Medium); durability is Unknown (R2-ENGINE-5075).
+
+Hire seats. The generic painter has no town or stage test and draws no hire while the selection is -1 (R2-ENGINE-497): seat back, `Unit%d` by actor +0x24, and main.txt row 0x101 on a hired seat. The stage reaches the picture only through the actor's template row (Medium) (10000 + 10 x ID, or 9998 + 10 x ID + stage / 10 where the family has suffix rows) and is also the number in `npc%daccept%d` (R2-ENGINE-5076, High / Medium).
+
+Shop cancel and leave. Cancel uses the shelf tag in RU and EN for every copied item class read. The leave message undoes the deal first. The shop tick for a customer with owner byte +0x43 = 0 and the victory transition do not: they delete the deal and the items on the table. In EN the byte is set at the join and cleared when the player's connection is lost; an ordinary tick destroys nothing (R2-ENGINE-5077, High / Medium).
+
+Inn registry. Every inn the map's building loader makes has a record; the records are visited by bucket (id >> 4) mod 17 upwards, the newest first within a bucket, then the queued events run. Event 7 takes one item from every carrier in range and credits the last in player-list order. Entries of other owners with the same item and inn fail, so an earlier carrier loses the item and the quest (R2-ENGINE-5078, High / Medium).
+
+Offer clean-up. An inn's counter runs without a start condition; above 120 passes with no visitor the inn's offers are deleted. The request 0xaaaaaaaa comes only from closing an inn page with +0x13c nonzero. The player-wide delete `L2.03151` runs at a map load and at a disconnect; no inn or unit destructor and no mission end calls it. Single entries are also removed by another player's kill (R2-ENGINE-4521) and at the giving Inn's entry when failed (R2-ENGINE-4522) (R2-ENGINE-5079, High / Medium).
+
+Modal bit. Application +0x404 bit 8 is read as "modal box open". In a campaign each shop enter opens the greeting `shop\npc31m%d` when the DLL returns a topic, so the bit is set while that greeting covers the shop (R2-ENGINE-5080, High / Medium).
+
+Hero strip. Buy and sell send list 2 again. A purchase goes to the bag's tail or into an equal stack, earlier entries keep their order, and the gold entry stays last (Medium) (R2-ENGINE-5081, High / Medium).
+
+Campaign mode. Application mode 2 is stored only by New Game and Load. A companion that joins in an inn enters the owner's list and a new group with order and state 0 and no cell; the party placement gives the cell at mission entry (Medium) (R2-ENGINE-5082, High / Medium).
+
+Second-game town set 2: inn actors and page state, seat clicks, dialogue box, hero panel toggle, delivery time, hero death and return, hire seat, shop cancel and leave, inn registry order, offer clean-up, the modal bit, the hero strip list and campaign mode (R2-ENGINE-5070, R2-ENGINE-5071, R2-ENGINE-5072, R2-ENGINE-5073, R2-ENGINE-5074, R2-ENGINE-5075, R2-ENGINE-5076, R2-ENGINE-5077, R2-ENGINE-5078, R2-ENGINE-5079, R2-ENGINE-5080, R2-ENGINE-5081, R2-ENGINE-5082; grades on those claims; they amend R2-ENGINE-246, R2-ENGINE-247, R2-ENGINE-496, R2-ENGINE-1354, R2-ENGINE-2339, R2-ENGINE-2340, R2-ENGINE-2675, R2-ENGINE-3851, R2-ENGINE-497, R2-ENGINE-521, R2-ENGINE-1359, R2-ENGINE-1866, R2-ENGINE-2365, R2-ENGINE-2366, R2-ENGINE-2671, R2-ENGINE-4105, R2-ENGINE-4853, R2-ENGINE-4882).
+
 ## Town talk, shop doll, inn seats, clocks and mode words (additions)
 
 Addresses are EN `allods2.exe`; the installed rows and files are equal in EN and RU.
@@ -1695,3 +1734,116 @@ from 1 to that maximum, raised to the effect row's minimum for most effects. Two
 (R2-ENGINE-5020, High / Medium). In a
 death drop whose list holds no item of type 1, 2 or 7 the sort compares a stale stack value, so the order of the list and the
 dropped item are Unknown (R2-ENGINE-5019, High / Unknown).
+
+## Reward list, map travel, talk text, shop speech and button ink (additions)
+
+Addresses are EN `allods2.exe`. RU bodies equal the EN ones under a mask of addresses unless a line says otherwise.
+
+**Reward list.** The inn's list has nine possible entries: bag A item, bag B item, named item, spell item (mage), potion, gold,
+training, ally, enchant copy. The enchant copy adds one step to the first effect of a copy of one worn piece. The step is
+X x L / 8,000,000, at least 1 and at most L. In EN L is 1, 5, 8 or 20 by effect tag; in RU five of the six capped cases also cut L
+to the distance from the maximum (R2-ENGINE-3890, R2-ENGINE-4234). EN changes no worn piece; RU rewrites two of its words
+(R2-ENGINE-5160, High / Medium).
+
+**Random draws.** Draw (n) gives 0..n: (rand x (n + 1)) >> 15. The enchant gates pass 50 and 25 of 101 values. The weighted pick
+compares 1..total with running sums; a draw that falls in an unnamed row is repeated, at most 100 times in the enchant roll
+(R2-ENGINE-5161, High).
+
+**Global map travel.** With L route points, each map paint draws up to point min(c, L - 1) and adds 8 to c. The travel ends when
+c > L and the frame count has run out. The 100 ms timer paints the map; a repaint of the whole view stack also advances the
+travel. A press starts c at 8 and a second press skips to the end (R2-ENGINE-5162, High / Medium).
+
+**Map text in select mode.** Name: font 4, brown (65,47,20), centred at (230,27). Description: font 2, a 16-step ramp from
+(192,180,120) to (32,32,32), centred at x 230, first line y 48, step 10. Lines break at spaces only. A word that with the
+space after it is wider than the box stands alone and passes the edge, and extra lines pass the bottom. In EN a first word that with
+its space is exactly as wide as the box, or such a last word without a space, never leaves the loop; RU takes it (R2-ENGINE-5166,
+High / Medium). Whether an installed text has such a word is Unknown.
+
+**Talk without text.** A missing `town.txt` section gives a page with the program's line "Nothing to say" and the close button, in
+RU too. A missing `town.txt` raises file error 6; who catches it is Unknown (R2-ENGINE-5163, High / Medium / Unknown).
+
+**Three inns.** The inns of towns 1, 2 and 3 share the child rectangles, the 18 seat rectangles, the captions and the button class.
+Art, animations, sounds and clocks differ (R2-ENGINE-5164, High / Medium).
+
+**Inn headings.** The client fills an empty heading +0xec with line number - 1 of `npcnames.txt`. The town's persons arrive without
+a name in EN and RU. At stage 10 number 2108 is headed Peasant / Крестьянин; 207 and 517 show the type label in EN and
+Арбалетчица and Волшебница in RU (R2-ENGINE-5168, High / Medium).
+
+**After a hire.** The hero pane does not change (Medium). Its list holds own living units of types 0x20..0x3f and is filled when a room
+opens; a hire has another type and is built at mission entry. The eye, previous hero and next hero icons play entry 1 of the
+sound table `L2.02160`; the upper left icon plays none in the pane and sends nothing in a room (R2-ENGINE-5169, High / Medium).
+
+**Shop speech.** A line can be spoken only when a held shelf item of nonzero price is dropped on the deal table, with 30
+chances in 100, in campaign mode (Medium that no other path speaks). The table refuses an item when all its cells are used and no stack matches. The six name patterns are the same in the RU
+program (R2-ENGINE-5165, High / Medium).
+
+**Item text.** The stat slot holds one line by spell:
+
+| Spell | Line of main.txt | Value for strength v |
+|---|---|---|
+| 21 | 182 | `%d`: v / 15 + 1 |
+| 20, 28 | 185, 187 | `+%d%%`: 4v / 5 + 20 |
+| 4, 8, 13, 19 | 183 | `+%d`: v / 2 |
+| 11 | 186 | `%d`: v / 20 + 2, at most 7 |
+| 14, 15 | 184 | `%d`: -(v / 30) - 1 |
+
+Damage is `%d-%d`, Range `%d`, Duration `%5.1f` (R2-ENGINE-5167, High / Medium).
+
+**Kaarg shop art.** The centre loads `hili_armor.bmp`, `hili_magic.bmp`, `hili_potion.bmp` and `hili_weapon.bmp` from
+`graphics\interface\shop_kaarg\`. The shelf header, the deal table and the buttons load their own files there; the hero strip has
+none and uses a shared back picture (R2-ENGINE-5170, High).
+
+**Button ink.** The painters choose the ink by the hover index only: yellow (255,255,116) for the hovered button, gold (185,159,73) for
+the others, one pixel lower while pressed. Captions are
+centred at (554,67), (554,114) and (554,161) in the inn. No painter tests whether a button can act: an inn button without an action
+has a blank caption, and an unpayable Buy looks usual (R2-ENGINE-5171, High / Medium).
+
+**Town 3 and the save.** Town 3 has a square, an inn and a shop; no separate services page was found (Medium). The square is app
++0x114. The town save is
+written by the driver EN `L2.00860` / RU `R2.0166` (R2-ENGINE-5172, High / Medium).
+
+
+## Inn mode, gates, clocks, keepers and goods (additions, set 4)
+
+Addresses are EN `allods2.exe`.
+
+**Inn mode.** The client calls EnterInn only while application +0x5d8 is 2, at the inn selector and again at the page entry. The
+member's eight stores hold 0, 1, 2 or 3 (R2-ENGINE-5190, High / Medium).
+
+**Gates.** Selector 8 is the pointer inside the gate region in every town (R2-ENGINE-5191, High / Medium).
+
+| Town | Pointer enters | Pointer leaves |
+|---|---|---|
+| 1, flag 0x301 set | `GateUp.wav` | `GateDn.wav` |
+| 1, flag 0x301 clear | none | none |
+| 2 | `Kdoor1.wav` | `Kdoor2.wav` |
+| 3 | `Dout.wav` | none |
+
+**Square state.** The Kaarg square is one view object for the life of the program; its entry zeroes the flags +0x208 and the gate
+latch +0x1a4. The paint baseline and the voice and bird waits are process statics. The sound baselines are unset heap bytes before
+the first request (R2-ENGINE-5192, High / Medium / Unknown).
+
+**Quests in a save.** A save holds no map Inn offer and no quest entry in any state (Medium: virtual calls in the serializers).
+What a quest already changed in the Player, a unit or a pack stays (Medium). What a LOAD does to the entries of the running
+program is Unknown (R2-ENGINE-5193, High / Medium / Unknown). The campaign town inn keeps its state in the saved Scenario.dll bank
+(R2-SESSION-031, R2-SESSION-158).
+
+**Druid inn and keepers** (R2-ENGINE-5194, High / Medium).
+
+- Entry requests `Din1` and loops `Dforest2`. The other sounds of the page need application +0x5d8 = 2. Series a1 requests `Ddruid4` and, at cursor 30, `Ddruid41`; series a2 requests
+  `Ddruid3`. The water requests one of `DWater1..4` when its cursor is 0.
+- Every keeper steps after at least 100 ms and starts an idle episode past a threshold of
+  5000 + 1000 x (rand % 5) ms, drawn again at each step.
+- A paid buy and a credited sale start an answer in all three towns. A refused buy and a changed category do so in town 1 only.
+- At counter 1 the keepers request `Povorot1` (town 1, idle episode only), `Kman4` (Kaarg) and `Ddruid5` or `Ddruid6` (Druid).
+
+**Area cells.** Fire Ball sends one effect that lives 22 client updates, Acid Stream one of 18 per cell. The walls, Poison Cloud,
+Light and Darkness send a start and a stop and no life (R2-ENGINE-5195, High / Medium).
+
+**Goods.** A shield has type byte 1 and ID kind 2 (R2-ENGINE-5196, High). An armour with one effect of size 70 costs 8750 more
+than the plain one, not 8749 (R2-ENGINE-5197, High / Medium). MagicItems rows 1..5 are books, 6..34 scrolls, 35..63 super
+scrolls and 64..76 potions in EN and RU; a shop book takes the row its literal name equals, so its ID is 0x0e00 + row, and its
+spell is an effect (R2-ENGINE-5199, High / Medium).
+
+**Shop without a record.** On a map with Session +0x74 set, a Shop without a type-11b entry of its id reads an unset record, so
+its stock is undefined. No installed map has one (R2-ENGINE-5198, High / Medium / Unknown).
