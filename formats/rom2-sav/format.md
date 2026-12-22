@@ -2548,6 +2548,16 @@ unapplied through a SAVE and a LOAD. Other Effect keys, shield and second hand s
 - The EN Units template loader clears word `+0xe` and fills the unit from the first matching row through the stat reader
   `L2.02669` (R2-ENGINE-777; R2-ENGINE-3650).
 
+Hall documents (R2-ENGINE-5640, amending R2-ENGINE-2619): after start-up only LOAD puts rows in the document list; the picture adder and the array archive have no direct caller (Medium: a computed call is not excluded).
+
+Hotkey cells (R2-ENGINE-5641, amending R2-SESSION-779): a campaign New Game neither clears nor loads the nine cells, so they are zero in a fresh process and keep the old bindings after a campaign in the same process (Medium, no run).
+
+A building as target (R2-ENGINE-5642, amending R2-ENGINE-2980): a click in the main view gives no attack order on it, but a minimap click in view mode 1 or 6 on its own cell does, with no class test. Structure kinds 0x21 and 0x25 behave the same.
+
+The attack score sees a building only after the player's minimap click; script operands name units (R2-ENGINE-5642, amending R2-ENGINE-3326; Medium).
+
+Unit class 0x18 is typeID 24 of 15 Humans rows. The order 0x18 planner counts such a unit when it has found a target; the unit pointer it keeps has no reader (R2-ENGINE-5643, amending R2-ENGINE-1896; Medium).
+
 ## Grid hit test, range call for 0, script player key, book getter and swing start on a Building (additions)
 
 - The EN grid hit test (slot `+0x8c` of six grid tables; the RU body is equal) returns, for the first cell i in row-major
@@ -2764,9 +2774,9 @@ whose callers are not scanned; in the displacement census no New Game, mission s
 that a binding persists across missions and towns until a LOAD, a section-C character load or a key assignment is
 Medium (R2-SESSION-779, amending R2-SESSION-598 and R2-SESSION-662).
 
-Server character files: RU `a2server.exe` refuses an own file above 0xffff bytes; the EN in-process server reads the
-whole file into the record with no compare, and its loader copies a dword length (R2-SESSION-775, amending
-R2-ENGINE-2631; Medium for the EN record buffer). EN `allods2.exe` keeps a lock file `chr\<name>\lockflag`; no lock field
+Server character files: the RU `a2server.exe` own-file loader, with no caller found, returns 0 above 0xffff bytes; the EN
+in-process server reads the whole file into the record with no compare, and its loader copies a dword length
+(R2-SESSION-775, amending R2-ENGINE-2631; the next object starts 65,538 bytes after the payload, R2-ENGINE-5612). EN `allods2.exe` keeps a lock file `chr\<name>\lockflag`; no lock field
 is read in the loaders read. The EN own-file join refuses while the file exists and writes it after the load attempt,
 even when the character file failed to open; the disconnect pass deletes it for each player it removes; the map-load
 clear deletes it when its first line equals a string whose content is unread; the RU `a2server.exe` loader tests none
@@ -2915,3 +2925,10 @@ elsewhere are not typed (R2-ENGINE-5409, High / Medium).
 
 All 25 distinct original saves read (none known as RU, R2-SESSION-320) carry the 36-byte block of each Player. For Player 0 byte `+0x1f` is 2; byte `+0x20` is 0xff in the 5 town saves
 before the first mission and 0x19 in the 14 mission saves and the 6 later town saves (R2-ENGINE-5506, High / Medium; amends R2-SESSION-600).
+
+- Second game: the RU hit hook and its server twin have five call sites with equal tests: resolver and area record need both owners and a session gate, point effect and Drain Life only owners, the Prismatic list nothing; the EN resolver site has no session gate (R2-ENGINE-5611, High / Medium, amending R2-ENGINE-845).
+- Second game: a hosting client (EN; Medium for the RU record) reads its own character file with no length compare: past 65,538 bytes it overwrites a text array, past 66,082 the connection object; the outcome in play is Unknown (R2-ENGINE-5612, High / Medium / Unknown, amending R2-SESSION-775 and R2-ENGINE-2631).
+- Second game: a client that is removed by record 0x97 or loses its link closes its windows, ends the mission and opens the session window of its transport; no page tells why (Medium). The RU server has the arm of the Multiplayer Church (R2-ENGINE-5613, High / Medium, amending R2-ENGINE-5436 and R2-ENGINE-1913).
+- Second game: Message 0x46 writes no unit health in EN, RU or the RU server (Medium for deeper callees): sub-codes 1 to 4 set retreat thresholds, formation, a player byte and a unit byte, and 0x80 is a diagnostic in EN only (R2-ENGINE-5618, High / Medium, amending R2-ENGINE-1499).
+- Second game: a walking client unit moves on every update and lands on the next cell's centre on the last; its projected offsets are those of the last projection, so the centre test passes one update after a frame that showed it there (Medium for the frame order) (R2-ENGINE-5619, High / Medium, amending R2-ENGINE-4398).
+- Second game: no direct branch or stored address in the RU server reaches its own-file loader (that it never runs is Medium); a hero comes in the join record, and a bad one is refused with code 5 (R2-ENGINE-5620, High / Medium, amending R2-SESSION-775 and R2-ENGINE-2631).

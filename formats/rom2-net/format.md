@@ -114,8 +114,8 @@ order of the whole exchange is Unknown. — R2-SESSION-534
   (load order: Medium). The RU server has one more, unconditional 1000 store in an unidentified arm (R2-ENGINE-4585;
   amends R2-SESSION-131).
 - The multiplayer character list deletes no file; a "BlCh" file fails its magic test and stays unlisted. A sweep that
-  deletes "BlCh" files whose dword at 0x4c has bit 0 set and bit 2 clear exists in EN and RU; EN holds no direct
-  reference to it, and RU was not scanned at its entry (R2-ENGINE-4586; amends R2-ENGINE-1852).
+  deletes "BlCh" files whose dword at 0x4c has bit 0 set and bit 2 clear exists in EN and RU; neither holds a
+  direct reference to it (R2-ENGINE-4586, R2-ENGINE-5614; amends R2-ENGINE-1852).
 - Transport kind 4 is Winsock; the other kinds open COM objects. The Multiplayer Church acts only under kind 4, so under
   a COM provider a use does nothing after the kind test (R2-ENGINE-4587; amends R2-ENGINE-2632 and R2-ENGINE-3083).
 
@@ -134,3 +134,11 @@ EN `allods2.exe`, static reads.
 - Message 0xe carries the server key at +0xa. The server answers message 0xf with it. The key comes from a global with no
   store found, so the value sent is 0 (Medium). — R2-ENGINE-5231
 
+
+- Second game: a hosting client (EN; Medium for the RU record) reads its own character file with no length compare: past 65,538 bytes it overwrites a text array, past 66,082 the connection object; the outcome in play is Unknown (R2-ENGINE-5612, High / Medium / Unknown, amending R2-SESSION-775 and R2-ENGINE-2631).
+- Second game: a client that is removed by record 0x97 or loses its link closes its windows, ends the mission and opens the session window of its transport; no page tells why (Medium). The RU server has the arm of the Multiplayer Church (R2-ENGINE-5613, High / Medium, amending R2-ENGINE-5436 and R2-ENGINE-1913).
+- Second game: no relative branch, stored address or RVA reaches the sweep of flagged character files in RU or EN; that it never runs is Medium (R2-ENGINE-5614, High / Medium, amending R2-ENGINE-4586).
+- Second game: in EN and RU the number of a `[maps]` entry limits a map's time in the server-only mode to number x 57600 session ticks; its parser has no key for a game type or another time limit (R2-ENGINE-5616, High / Medium).
+- Second game: the RU client shows notice codes 0xc and 0xd as a countdown for 5000 ms, keeps the arena score through 0x5a, 0x5b and 0x5c and leaves the map on 0xc3; the EN client has no arm for them (R2-ENGINE-5617, High / Medium, amending R2-ENGINE-4582 and R2-ENGINE-4583).
+- Second game: Message 0x46 writes no unit health in EN, RU or the RU server (Medium for deeper callees): sub-codes 1 to 4 set retreat thresholds, formation, a player byte and a unit byte, and 0x80 is a diagnostic in EN only (R2-ENGINE-5618, High / Medium, amending R2-ENGINE-1499).
+- Second game: no direct branch or stored address in the RU server reaches its own-file loader (that it never runs is Medium); a hero comes in the join record, and a bad one is refused with code 5 (R2-ENGINE-5620, High / Medium, amending R2-SESSION-775 and R2-ENGINE-2631).

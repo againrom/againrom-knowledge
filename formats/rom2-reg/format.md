@@ -315,9 +315,11 @@ whose callers are not scanned; in the displacement census no New Game, mission s
 that a binding persists across missions and towns until a LOAD, a section-C character load or a key assignment is
 Medium (R2-SESSION-779, amending R2-SESSION-598 and R2-SESSION-662).
 
-Server character files: RU `a2server.exe` refuses an own file above 0xffff bytes; the EN in-process server reads the
-whole file into the record with no compare, and its loader copies a dword length (R2-SESSION-775, amending
-R2-ENGINE-2631; Medium for the EN record buffer). EN `allods2.exe` keeps a lock file `chr\<name>\lockflag`; no lock field
+Hotkey cells (R2-ENGINE-5641, amending R2-SESSION-779): a campaign New Game neither clears nor loads the nine cells, so they are zero in a fresh process and keep the old bindings after a campaign in the same process (Medium, no run).
+
+Server character files: the RU `a2server.exe` own-file loader, with no caller found, returns 0 above 0xffff bytes; the EN
+in-process server reads the whole file into the record with no compare, and its loader copies a dword length
+(R2-SESSION-775, amending R2-ENGINE-2631; the next object starts 65,538 bytes after the payload, R2-ENGINE-5612). EN `allods2.exe` keeps a lock file `chr\<name>\lockflag`; no lock field
 is read in the loaders read. The EN own-file join refuses while the file exists and writes it after the load attempt,
 even when the character file failed to open; the disconnect pass deletes it for each player it removes; the map-load
 clear deletes it when its first line equals a string whose content is unread; the RU `a2server.exe` loader tests none
@@ -334,3 +336,6 @@ Second-game saves set 3 (EN, RU): the held marks are no REG keys, and they retur
 Second-game saves set 2 (EN): at a mission LOAD the View X/Y stores come first; opening the book or the inventory after them can only lower Y to its
 bound, and the draw adds the scroll steps (R2-ENGINE-5283, amending R2-ENGINE-667). Only saves of application mode 2 have a REG tail
 (R2-ENGINE-5288).
+
+- Second game: a hosting client (EN; Medium for the RU record) reads its own character file with no length compare: past 65,538 bytes it overwrites a text array, past 66,082 the connection object; the outcome in play is Unknown (R2-ENGINE-5612, High / Medium / Unknown, amending R2-SESSION-775 and R2-ENGINE-2631).
+- Second game: no direct branch or stored address in the RU server reaches its own-file loader (that it never runs is Medium); a hero comes in the join record, and a bad one is refused with code 5 (R2-ENGINE-5620, High / Medium, amending R2-SESSION-775 and R2-ENGINE-2631).

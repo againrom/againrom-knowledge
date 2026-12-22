@@ -7467,11 +7467,11 @@ four bytes, the offset-4 dword against zero, the presence of the label, and the 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-774 | ROM2 document LOAD reads both 0xBADFACE1 marker dwords into one local and compares neither, then reads the 400-byte trailer: EN allods2.exe L2.00243, RU allods2.exe R2.0120, RU a2server.exe L2.17942 | High | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
-| R2-SESSION-775 | ROM2 server character file size: RU a2server.exe refuses an own file above 0xffff bytes (cmp, jbe); the EN in-process server reads GetLength bytes into the record with no compare; the EN loader copies a dword length | High / Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
+| R2-SESSION-775 | ROM2 server character file size: the RU a2server.exe own-file loader, with no caller found, returns 0 above 0xffff bytes; the EN in-process server reads GetLength bytes into the record with no compare; the EN loader copies a dword length | High / Medium | ● active (amended) | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
 | R2-SESSION-776 | EN allods2.exe: ROM2 join refuses while chr\<name>\lockflag exists, then writes it; disconnect pass L2.06937 deletes it for each player it removes; map-load clear L2.17900 deletes it if its first line equals the string at L2.10121 (unread) | High / Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
 | R2-SESSION-777 | ROM2 EN A+0x2f bit 0 (list object +0x30) has two readers by a bit-0 load census: the join submit (set: stat packet 0x48, clear: upload the file) and the Esc write; the EN server loader L2.01818 does not read it (R2-SESSION-514, Medium) | High / Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
 | R2-SESSION-778 | ROM2 EN character list key app +0x3d8 is, by the handler store L2.08663 (base not shown to be the app, Medium), the dword +0xa of message 0xe, built by L2.17895 from global L2.17896 (zero-fill, no direct store); two other stores write 0 | High / Medium | ● active (amended) | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
-| R2-SESSION-779 | ROM2 EN hotkey cells app +0x4dc: list object constructor L2.00529 builds them; in the 0x4dc displacement census no New Game, mission or town routine writes them; persistence until a LOAD is Medium (4 dword stores, L2.00529 callers unread) | Medium | ● active | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
+| R2-SESSION-779 | ROM2 EN hotkey cells app +0x4dc: list object constructor L2.00529 builds them; in the 0x4dc displacement census no New Game, mission or town routine writes them; persistence until a LOAD is Medium (4 dword stores, L2.00529 callers unread) | Medium | ● active (amended) | [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) |
 
 ### R2-SESSION-774
 
@@ -7536,6 +7536,8 @@ R2-SESSION-512.
 
 **Evidence.** [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) Q11; passes 01, 02, 05 and 08; EXP-2200
 listings.
+
+**Amended.** R2-ENGINE-5612 measures the EN record: 65,538 bytes from the payload to the next object. It also finds an EN and RU loader that compares with 0xffff but has no reference. R2-ENGINE-5620: the `a2server.exe` loader with that limit has no reference either, so the limit is a fact of the body, not of a known use.
 
 ### R2-SESSION-776
 
@@ -7690,6 +7692,8 @@ Game, press F5.
 cells are not written by a New Game, mission start or town entry routine in the 0x4dc displacement census (Medium).
 
 **Builds on.** R2-ENGINE-768, R2-ENGINE-2566, R2-SESSION-515, R2-SESSION-598, R2-SESSION-660, R2-SESSION-662.
+
+**Amended.** R2-ENGINE-5641: the constructor `L2.00529` has one caller, once per process; the four dword stores write the network session object; a campaign New Game neither clears nor loads the cells, so old bindings stay (Medium).
 
 **Evidence.** [EXP-2303](../experiments/EXP-2303-rom2-saves-h1/EXP-2303.md) Q4; passes 01, 02 and 05.
 

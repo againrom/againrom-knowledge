@@ -788,6 +788,10 @@ R2-ENGINE-1910, R2-ASSET-415
 
 The RU arms of messages 0x42a and 0x42b hold the same test as the EN ones, at app +0x41c and +0x63c. — R2-ENGINE-5581
 
+Unit class 0x18 is typeID 24 of 15 Humans rows. The order 0x18 planner counts such a unit when it has found a target; the unit pointer it keeps has no reader (R2-ENGINE-5643, amending R2-ENGINE-1896; Medium).
+
+Inn offers (R2-ENGINE-5644): a group that an Outpost re-created keeps the offer flags, the quest key, the owner and the template levels, and the two EN Inn blocks that test groups do not exclude it; its first member and that member's cell can differ (Medium).
+
 A map started outside the campaign shows no text of its own in play: the client loads `quest.txt`, which has no briefing and no objective
 sections, and the objectives button is off (Medium). The 512-byte description of record type 0 is for the map list. — R2-ENGINE-5588
 
@@ -1757,8 +1761,8 @@ In RU the kill tail queues event 4 for a victim with `+0x148 = 0`, which fails a
   (load order: Medium). The RU server has one more, unconditional 1000 store in an unidentified arm (R2-ENGINE-4585;
   amends R2-SESSION-131).
 - The multiplayer character list deletes no file; a "BlCh" file fails its magic test and stays unlisted. A sweep that
-  deletes "BlCh" files whose dword at 0x4c has bit 0 set and bit 2 clear exists in EN and RU; EN holds no direct
-  reference to it, and RU was not scanned at its entry (R2-ENGINE-4586; amends R2-ENGINE-1852).
+  deletes "BlCh" files whose dword at 0x4c has bit 0 set and bit 2 clear exists in EN and RU; neither holds a
+  direct reference to it (R2-ENGINE-4586, R2-ENGINE-5614; amends R2-ENGINE-1852).
 - Transport kind 4 is Winsock; the other kinds open COM objects. The Multiplayer Church acts only under kind 4, so under
   a COM provider a use does nothing after the kind test (R2-ENGINE-4587; amends R2-ENGINE-2632 and R2-ENGINE-3083).
 
@@ -1778,3 +1782,9 @@ The EN editor's bridge tool makes a 2 by 3 bridge on a click without a pointer m
 choice have no lower bound. The smallest installed bridge is 2 by 2 in both roots (R2-ENGINE-5502, High / Medium; amends R2-ASSET-263).
 
 Script action 24, the cast at a unit, passes its power to the caster's sphere skill unchanged; 0 stays 0 (R2-ENGINE-5504, High).
+
+- Second game: a client that is removed by record 0x97 or loses its link closes its windows, ends the mission and opens the session window of its transport; no page tells why (Medium). The RU server has the arm of the Multiplayer Church (R2-ENGINE-5613, High / Medium, amending R2-ENGINE-5436 and R2-ENGINE-1913).
+- Second game: no relative branch, stored address or RVA reaches the sweep of flagged character files in RU or EN; that it never runs is Medium (R2-ENGINE-5614, High / Medium, amending R2-ENGINE-4586).
+- Second game: in EN and RU the number of a `[maps]` entry limits a map's time in the server-only mode to number x 57600 session ticks; its parser has no key for a game type or another time limit (R2-ENGINE-5616, High / Medium).
+- Second game: the RU client shows notice codes 0xc and 0xd as a countdown for 5000 ms, keeps the arena score through 0x5a, 0x5b and 0x5c and leaves the map on 0xc3; the EN client has no arm for them (R2-ENGINE-5617, High / Medium, amending R2-ENGINE-4582 and R2-ENGINE-4583).
+- Second game: a walking client unit moves on every update and lands on the next cell's centre on the last; its projected offsets are those of the last projection, so the centre test passes one update after a frame that showed it there (Medium for the frame order) (R2-ENGINE-5619, High / Medium, amending R2-ENGINE-4398).

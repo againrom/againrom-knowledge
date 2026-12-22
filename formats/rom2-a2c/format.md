@@ -412,9 +412,11 @@ whose callers are not scanned; in the displacement census no New Game, mission s
 that a binding persists across missions and towns until a LOAD, a section-C character load or a key assignment is
 Medium (R2-SESSION-779, amending R2-SESSION-598 and R2-SESSION-662).
 
-Server character files: RU `a2server.exe` refuses an own file above 0xffff bytes; the EN in-process server reads the
-whole file into the record with no compare, and its loader copies a dword length (R2-SESSION-775, amending
-R2-ENGINE-2631; Medium for the EN record buffer). EN `allods2.exe` keeps a lock file `chr\<name>\lockflag`; no lock field
+Hotkey cells (R2-ENGINE-5641, amending R2-SESSION-779): a campaign New Game neither clears nor loads the nine cells, so they are zero in a fresh process and keep the old bindings after a campaign in the same process (Medium, no run).
+
+Server character files: the RU `a2server.exe` own-file loader, with no caller found, returns 0 above 0xffff bytes; the EN
+in-process server reads the whole file into the record with no compare, and its loader copies a dword length
+(R2-SESSION-775, amending R2-ENGINE-2631; the next object starts 65,538 bytes after the payload, R2-ENGINE-5612). EN `allods2.exe` keeps a lock file `chr\<name>\lockflag`; no lock field
 is read in the loaders read. The EN own-file join refuses while the file exists and writes it after the load attempt,
 even when the character file failed to open; the disconnect pass deletes it for each player it removes; the map-load
 clear deletes it when its first line equals a string whose content is unread; the RU `a2server.exe` loader tests none
@@ -449,8 +451,8 @@ R2-ENGINE-2794; Medium for the value 0).
   (load order: Medium). The RU server has one more, unconditional 1000 store in an unidentified arm (R2-ENGINE-4585;
   amends R2-SESSION-131).
 - The multiplayer character list deletes no file; a "BlCh" file fails its magic test and stays unlisted. A sweep that
-  deletes "BlCh" files whose dword at 0x4c has bit 0 set and bit 2 clear exists in EN and RU; EN holds no direct
-  reference to it, and RU was not scanned at its entry (R2-ENGINE-4586; amends R2-ENGINE-1852).
+  deletes "BlCh" files whose dword at 0x4c has bit 0 set and bit 2 clear exists in EN and RU; neither holds a
+  direct reference to it (R2-ENGINE-4586, R2-ENGINE-5614; amends R2-ENGINE-1852).
 - Transport kind 4 is Winsock; the other kinds open COM objects. The Multiplayer Church acts only under kind 4, so under
   a COM provider a use does nothing after the kind test (R2-ENGINE-4587; amends R2-ENGINE-2632 and R2-ENGINE-3083).
 
@@ -479,3 +481,10 @@ EN `allods2.exe`, static reads.
 ## Escort end, building swing, tick order and map rows (second game)
 
 - The RU character list compares file times as the EN one does (R2-ENGINE-2634): equal times stay in find order. App +0x5d8 (RU +0x63c) gets 2 in two routines, each with one direct caller: new campaign and menu LOAD (R2-ENGINE-5467, High / Medium; amends R2-ENGINE-2634).
+
+- Second game: a hosting client (EN; Medium for the RU record) reads its own character file with no length compare: past 65,538 bytes it overwrites a text array, past 66,082 the connection object; the outcome in play is Unknown (R2-ENGINE-5612, High / Medium / Unknown, amending R2-SESSION-775 and R2-ENGINE-2631).
+- Second game: no relative branch, stored address or RVA reaches the sweep of flagged character files in RU or EN; that it never runs is Medium (R2-ENGINE-5614, High / Medium, amending R2-ENGINE-4586).
+- Second game: in EN and RU the number of a `[maps]` entry limits a map's time in the server-only mode to number x 57600 session ticks; its parser has no key for a game type or another time limit (R2-ENGINE-5616, High / Medium).
+- Second game: the RU client shows notice codes 0xc and 0xd as a countdown for 5000 ms, keeps the arena score through 0x5a, 0x5b and 0x5c and leaves the map on 0xc3; the EN client has no arm for them (R2-ENGINE-5617, High / Medium, amending R2-ENGINE-4582 and R2-ENGINE-4583).
+- Second game: no direct branch or stored address in the RU server reaches its own-file loader (that it never runs is Medium); a hero comes in the join record, and a bad one is refused with code 5 (R2-ENGINE-5620, High / Medium, amending R2-SESSION-775 and R2-ENGINE-2631).
+- Second game: a client that is removed by record 0x97 or loses its link closes its windows, ends the mission and opens the session window of its transport; no page tells why (Medium). The RU server has the arm of the Multiplayer Church (R2-ENGINE-5613, High / Medium, amending R2-ENGINE-5436 and R2-ENGINE-1913).

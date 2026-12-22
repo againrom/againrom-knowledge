@@ -1053,3 +1053,5 @@ R2-ENGINE-660
 
 - Outside the campaign the client adds two message lines when the player's hero falls below -40 health, rows 0x44 and 0x45 of `patch.txt` (RU drops the first only in a game joined through its connect window with `ishat` and `deathmatch` on, Medium, R2-ENGINE-5582), and deselects the body; no call seen moves the view (Medium). Space then only sends request 0x4b and leaves the panels alone (R2-ENGINE-5484, High / Medium, amending R2-ENGINE-1908).
 - In a networked game the dead hero's sack, if one is made, is normally on the map before those lines and before the return (Medium). The cull of surplus sacks skips it; only a pickup takes it (R2-ENGINE-5559, High / Medium, amending R2-ENGINE-5075).
+
+- Second game: a client that is removed by record 0x97 or loses its link closes its windows, ends the mission and opens the session window of its transport; no page tells why (Medium). The RU server has the arm of the Multiplayer Church (R2-ENGINE-5613, High / Medium, amending R2-ENGINE-5436 and R2-ENGINE-1913).

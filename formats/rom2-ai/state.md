@@ -1860,8 +1860,8 @@ Curse selectors stores word +0x40, the value those draws compare, as 0
 (R2-ENGINE-4263; Medium for the names). In the same modes the spell apply
 multiplies a blessed caster's Spell base and spread bytes by 4 in 8 bits
 (R2-ENGINE-4264). In the bodies read this is on RU `a2server.exe` only: the
-client resolvers and strikes have no such test; the client apply and any EN
-dedicated server are unread (R2-ENGINE-4264). In the six weapon-blow bodies read
+client resolvers, strikes and applies have no such test; an EN dedicated
+server is unread (R2-ENGINE-4264, R2-ENGINE-5610). In the six weapon-blow bodies read
 there is no owner `+0x2c` term and no target field read as a circle; absorption
 +0xc0 is subtracted before the damage-kind cut (R2-ENGINE-4265; Medium over
 other damage routes). The Unit serializer moves the skill and base words raw;
@@ -1892,9 +1892,9 @@ whose callers are not scanned; in the displacement census no New Game, mission s
 that a binding persists across missions and towns until a LOAD, a section-C character load or a key assignment is
 Medium (R2-SESSION-779, amending R2-SESSION-598 and R2-SESSION-662).
 
-Server character files: RU `a2server.exe` refuses an own file above 0xffff bytes; the EN in-process server reads the
-whole file into the record with no compare, and its loader copies a dword length (R2-SESSION-775, amending
-R2-ENGINE-2631; Medium for the EN record buffer). EN `allods2.exe` keeps a lock file `chr\<name>\lockflag`; no lock field
+Server character files: the RU `a2server.exe` own-file loader, with no caller found, returns 0 above 0xffff bytes; the EN
+in-process server reads the whole file into the record with no compare, and its loader copies a dword length
+(R2-SESSION-775, amending R2-ENGINE-2631; the next object starts 65,538 bytes after the payload, R2-ENGINE-5612). EN `allods2.exe` keeps a lock file `chr\<name>\lockflag`; no lock field
 is read in the loaders read. The EN own-file join refuses while the file exists and writes it after the load attempt,
 even when the character file failed to open; the disconnect pass deletes it for each player it removes; the map-load
 clear deletes it when its first line equals a string whose content is unread; the RU `a2server.exe` loader tests none
@@ -1996,12 +1996,11 @@ candidates for `L2.09685`, including the gold-drop arm `L2.13926` and
 `L2.13927` of R2-ENGINE-2981; three for `L2.08463`) is a non-decoded byte scan
 (Medium; R2-ENGINE-4446, which amends R2-ENGINE-2508 and R2-ENGINE-1230). In RU
 `a2server.exe` `L2.18685`, with Session `+0x74` nonzero, the cull limit is
-`L2.18641()` (EN pair W/2, body unread) divided by 8 when `[L2.01089]` is
+`L2.18641()` (W/2) divided by 8 when `[L2.01089]` is
 nonzero; game type 0 (cooperative: Medium, R2-ENGINE-1909) compares the count
-with `L2.18641()` and calls `L2.18642(1)` (bodies unread, Medium); nonzero
-types reach `L2.06985` (SuperScroll sacks) past an unread compare (Medium that
-every other type calls `L2.06985`, Unknown for the unread compare;
-R2-ENGINE-4447).
+with `L2.18641()` and calls `L2.18642(1)`; nonzero types call `L2.06985`
+(SuperScroll sacks) when the count is below W/2/8 (R2-ENGINE-4447,
+R2-ENGINE-5621).
 
 No hurt-self command is found among the 24 chat texts, the six Alt-key cases
 and the searched case-sensitive ASCII substrings (`'hurt'` in EN `allods2.exe`
@@ -2196,7 +2195,7 @@ Picking up a ground sack takes it whole in the RU and EN client and in the RU a2
 
 The EN weapon strike has no operand at maximum HP +0x96 and the award divides by it untested; a payout of 0 under the x87 masks of play is Medium and RU is Unknown (R2-ENGINE-4563). A creature row of damage kind 2 stores the negated min and spread, which the resolver reads unsigned as a large magic part; kind 1 fills the second physical part (R2-ENGINE-4564).
 
-The EN parser makes no Effect of a Quest Meta item; the absence of the text in the EN and RU client and the client's bagging and use with no change are Medium (R2-ENGINE-4565). The RU a2server pickup in game types 1 and 2 deletes items named with five Scroll names after unread apply calls (cast, Medium) and turns a Quest Meta item into a skill boost of 5 x its digit, capped at 100 (R2-ENGINE-4566). No ASCII solo name occurs in the three programs searched (R2-ENGINE-4567, Medium).
+The EN parser makes no Effect of a Quest Meta item; the absence of the text in the EN and RU client and the client's bagging and use with no change are Medium (R2-ENGINE-4565). The RU a2server pickup in game types 1 and 2 casts the spell of an item named with one of five Scroll names on the picker and deletes the item (R2-ENGINE-5615) and turns a Quest Meta item into a skill boost of 5 x its digit, capped at 100 (R2-ENGINE-4566). No ASCII solo name occurs in the three programs searched (R2-ENGINE-4567, Medium).
 
 The EN stack merge adds quantities in 16 bits, so a sum past 65,535 wraps (R2-ENGINE-4568). No cmp with immediate 0x1fff, 0x2000 or 0x2001 tests a quantity in the three programs; that insert-at and the two buy bodies read compare no count or quantity is Medium (R2-ENGINE-4572). A map creature's stock shield lies in its bag by R2-ASSET-254's map census; a nonzero item word makes it worn with its block added (R2-ENGINE-4569). The Inn enchant entry for a hero with four skill words above 75 and R from 8,000,000 takes A = L while R x L < 2^31; the bound on L is Unknown (R2-ENGINE-4570, Medium).
 
@@ -2226,8 +2225,8 @@ In the read arms a hand gold drop lowers the purse before the sack add in the EN
   (load order: Medium). The RU server has one more, unconditional 1000 store in an unidentified arm (R2-ENGINE-4585;
   amends R2-SESSION-131).
 - The multiplayer character list deletes no file; a "BlCh" file fails its magic test and stays unlisted. A sweep that
-  deletes "BlCh" files whose dword at 0x4c has bit 0 set and bit 2 clear exists in EN and RU; EN holds no direct
-  reference to it, and RU was not scanned at its entry (R2-ENGINE-4586; amends R2-ENGINE-1852).
+  deletes "BlCh" files whose dword at 0x4c has bit 0 set and bit 2 clear exists in EN and RU; neither holds a
+  direct reference to it (R2-ENGINE-4586, R2-ENGINE-5614; amends R2-ENGINE-1852).
 - Transport kind 4 is Winsock; the other kinds open COM objects. The Multiplayer Church acts only under kind 4, so under
   a COM provider a use does nothing after the kind test (R2-ENGINE-4587; amends R2-ENGINE-2632 and R2-ENGINE-3083).
 
@@ -2446,3 +2445,35 @@ In the shop a gold drag takes 1, with Shift all, at any purse, and opens no amou
 Type-3 value v draws row v - 1 of the map-object registry, and no two rows share File and Index; the pass is the same for all (R2-ENGINE-5587, amending R2-ENGINE-2135).
 The mission entry outside the campaign loads `quest.txt`, not in mode 2; there is no mission text and no objectives, and the texts of an earlier campaign mission stay in memory (R2-ENGINE-5588, High / Medium, amending R2-ENGINE-613 and R2-ENGINE-2141).
 A type-9 record of mode 8 with dword +4 at 0 adds one spell to one unit's book and changes no mana, power, chance or reuse time (R2-ENGINE-5589, amending R2-ENGINE-1292).
+Hall documents (R2-ENGINE-5640, amending R2-ENGINE-2619): after start-up only LOAD puts rows in the document list; the picture adder and the array archive have no direct caller (Medium: a computed call is not excluded).
+
+Hotkey cells (R2-ENGINE-5641, amending R2-SESSION-779): a campaign New Game neither clears nor loads the nine cells, so they are zero in a fresh process and keep the old bindings after a campaign in the same process (Medium, no run).
+
+A building as target (R2-ENGINE-5642, amending R2-ENGINE-2980): a click in the main view gives no attack order on it, but a minimap click in view mode 1 or 6 on its own cell does, with no class test. Structure kinds 0x21 and 0x25 behave the same.
+
+A mage with a weapon Spell on a building (R2-ENGINE-5642, amending R2-ENGINE-2591): the order comes from the player's minimap click only (Medium), and the EN apply has the RU damage arm (damage Medium).
+
+The attack score sees a building only after the player's minimap click; script operands name units (R2-ENGINE-5642, amending R2-ENGINE-3326; Medium).
+
+Orders 0x18 and 0x19 (R2-ENGINE-5643, amending R2-ENGINE-4060): the two unreferenced setters are in EN the only stores found of these values, and the unit copy keeps a value it finds (Medium: linear decode).
+
+Unit class 0x18 is typeID 24 of 15 Humans rows. The order 0x18 planner counts such a unit when it has found a target; the unit pointer it keeps has no reader (R2-ENGINE-5643, amending R2-ENGINE-1896; Medium).
+
+Items placed by a map (R2-ENGINE-5645, amending R2-ENGINE-4235): both `allods2.exe` leave the effects, the capacity word and the flag alone, also above capacity; the a2server map stage calls no lowering routine (Medium).
+
+Shop page (R2-ENGINE-5646, amending R2-ENGINE-4236): in campaign mode the page is the scenario library's current town ID, not the building kind.
+
+Inn offers (R2-ENGINE-5644): a group that an Outpost re-created keeps the offer flags, the quest key, the owner and the template levels, and the two EN Inn blocks that test groups do not exclude it; its first member and that member's cell can differ (Medium).
+
+- Second game: on the RU server Heal and Drain Life take their amount from the Spell's base and spread bytes after the x4 of game types 1 and 2, not from the power factor; the EN and RU client apply bodies hold no game type test (callees unread) (R2-ENGINE-5610, High / Medium, amending R2-ENGINE-4264).
+- Second game: the RU hit hook and its server twin have five call sites with equal tests: resolver and area record need both owners and a session gate, point effect and Drain Life only owners, the Prismatic list nothing; the EN resolver site has no session gate (R2-ENGINE-5611, High / Medium, amending R2-ENGINE-845).
+- Second game: a hosting client (EN; Medium for the RU record) reads its own character file with no length compare: past 65,538 bytes it overwrites a text array, past 66,082 the connection object; the outcome in play is Unknown (R2-ENGINE-5612, High / Medium / Unknown, amending R2-SESSION-775 and R2-ENGINE-2631).
+- Second game: a client that is removed by record 0x97 or loses its link closes its windows, ends the mission and opens the session window of its transport; no page tells why (Medium). The RU server has the arm of the Multiplayer Church (R2-ENGINE-5613, High / Medium, amending R2-ENGINE-5436 and R2-ENGINE-1913).
+- Second game: no relative branch, stored address or RVA reaches the sweep of flagged character files in RU or EN; that it never runs is Medium (R2-ENGINE-5614, High / Medium, amending R2-ENGINE-4586).
+- Second game: on the RU server in game types 1 and 2 a picked-up Protection, Bless, Shield, Haste or Invisibility scroll casts its spell at power 50 (SuperScroll 100) on the picker, and a scroll of another name stays an item; in type 2 the carrier of the enemy rune gets nothing, the enemy rune is taken by touch and the own one goes home (R2-ENGINE-5615, High / Medium, amending R2-ENGINE-4566).
+- Second game: in EN and RU the number of a `[maps]` entry limits a map's time in the server-only mode to number x 57600 session ticks; its parser has no key for a game type or another time limit (R2-ENGINE-5616, High / Medium).
+- Second game: the RU client shows notice codes 0xc and 0xd as a countdown for 5000 ms, keeps the arena score through 0x5a, 0x5b and 0x5c and leaves the map on 0xc3; the EN client has no arm for them (R2-ENGINE-5617, High / Medium, amending R2-ENGINE-4582 and R2-ENGINE-4583).
+- Second game: Message 0x46 writes no unit health in EN, RU or the RU server (Medium for deeper callees): sub-codes 1 to 4 set retreat thresholds, formation, a player byte and a unit byte, and 0x80 is a diagnostic in EN only (R2-ENGINE-5618, High / Medium, amending R2-ENGINE-1499).
+- Second game: a walking client unit moves on every update and lands on the next cell's centre on the last; its projected offsets are those of the last projection, so the centre test passes one update after a frame that showed it there (Medium for the frame order) (R2-ENGINE-5619, High / Medium, amending R2-ENGINE-4398).
+- Second game: no direct branch or stored address in the RU server reaches its own-file loader (that it never runs is Medium); a hero comes in the join record, and a bad one is refused with code 5 (R2-ENGINE-5620, High / Medium, amending R2-SESSION-775 and R2-ENGINE-2631).
+- Second game: the RU server's sack pass tries one SuperScroll sack for game types 1 to 3 below an eighth of half the map width, 1 pass in 21 (even draw: Medium), at a random cell 10 cells inside the map, and the cell can refuse it; type 0 tries a common sack below half the width (R2-ENGINE-5621, High / Medium, amending R2-ENGINE-4447).

@@ -1112,6 +1112,8 @@ R2-ENGINE-3112).
 - The EN Units template loader clears word `+0xe` and fills the unit from the first matching row through the stat reader
   `L2.02669` (R2-ENGINE-777; R2-ENGINE-3650).
 
+Unit class 0x18 is typeID 24 of 15 Humans rows. The order 0x18 planner counts such a unit when it has found a target; the unit pointer it keeps has no reader (R2-ENGINE-5643, amending R2-ENGINE-1896; Medium).
+
 ## Grid hit test, range call for 0, script player key, book getter and swing start on a Building (additions)
 
 - The EN grid hit test (slot `+0x8c` of six grid tables; the RU body is equal) returns, for the first cell i in row-major
