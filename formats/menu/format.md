@@ -206,8 +206,9 @@ partially retracted). A sign, digits, one point, digits and an `e` exponent
 count; any other byte, a comma and `%` included, ends the number. Fractions
 are cut. From 2^31 on the low 32 bits count: `3000000000` gives -1294967296,
 `1e19` gives 0. An amount above the purse takes the whole purse; the server
-refuses 0 and below. Text without digits converts an older stack value, which
-is Unknown (MENU-391). The number passes through a 32-bit float.
+refuses 0 and below. Text without digits converts an older stack value: the top
+of the root view, 0, so a deleted 0 and Enter drop nothing (MENU-391, MENU-437)
+(Medium: it rests on the system's rectangle test). The action button was not read. The number passes through a 32-bit float.
 For a matched positive gold source with no arithmetic overflow, selection
 below its quantity creates a copy holding the request and leaves the remainder;
 selection at least its quantity creates a copy holding the old quantity and
@@ -792,6 +793,10 @@ The name of `#kill <name>` is compared case-sensitively under every system code 
   caret before the "0". Held gold released on the map sends the same command. The dialog sends the cell of
   the player's own drawable; the release sends the cell of the selected primary or of a hero under the pointer within 2
   cells, never the pointed ground cell. — MENU-321
+- With gold in hand, clearing the flag of the primary puts the gold back. One way past that guard was found by
+  static reading: a raised Ghost of the player on Water, added by Shift+digit or key E and then selected alone by the digit,
+  when it precedes the hero in the map walk. The release then sends its cell and the gold is lost (Medium, not seen). A release with a selection count other than 1 deletes the
+  held gold and sends no command. — MENU-438
 - Bits of `+0x3dc`: 0 map, 1 shop, 2 inn, 3 and 15 a modal (bit 3 has other setters), 4 world map, 5 school, 6 credits, 7 main menu, 8 a timed
   sequence without a found sender, 9 statistics page, 10 character list, 11 hero creation, 12 hall of fame, 13 logos and
   films, 14 documents. The town has none. `inn_ssi.wav` plays over the credits. `tune=N` is a track

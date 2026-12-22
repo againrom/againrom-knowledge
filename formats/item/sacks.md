@@ -254,6 +254,9 @@ The client's gold release sends the selected primary's cell, or that of a hero u
 Gold dialog sends the cell of the player's own drawable. Neither sends a clicked ground cell. — MENU-321, ITEM-311,
 ITEM-315
 
+A sent cell that refuses the sack needs a primary that stands on blocked ground. The one way found is a raised Ghost selected
+alone while gold is in hand (Medium: read statically, not seen). — MENU-438
+
 In one EN run the first Drop Gold panel turned a typed 500 into 5000, a reopened one a typed 7 into 07; its corner was
 x 100, y H-200 (MENU-433, High for the pictures).
 

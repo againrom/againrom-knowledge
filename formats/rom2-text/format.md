@@ -337,6 +337,11 @@ and 0x23 (row 35 is the load caption); the caption of row 44 is not read
 here. A RU row reaches the glyphs through the font1 byte mapper.
 — R2-ENGINE-1303
 
+The failure title has alignment 0 and starts at (40,48). Colour table L2.05264 is (14i, 14i, 14i), so the outcome words are light grey, 210
+at entry 15 (amending R2-ENGINE-1303). — R2-ENGINE-5552
+
+A chat text of one line feed gives one blank row; line feeds at the start of a text are trimmed (amending R2-ENGINE-5260). — R2-ENGINE-5551
+
 ## Inn card and unit-type rows
 
 The inn statistics card uses zero-based `main.res:text/main.txt` rows 15..20

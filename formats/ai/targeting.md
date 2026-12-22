@@ -798,3 +798,20 @@ First-game structures that cast (type-9 entries with a building id):
   SAV-1439, SAV-1458 (partially retracted) and ALM-362).
 - The pass runs only in the process that owns the server. No script action was found that adds or removes a caster (Medium)
   (AI-1581). The client gets the cast message of ANIM-491.
+
+Second game, cross-reference and not evidence for this page:
+The Drop Gold window reads its text as a decimal number with fraction and exponent, clamps it to 0..purse and drops the fraction; what a text without a digit gives is Unknown (R2-ENGINE-5550, High / Unknown).
+A gold drag starts at a purse of 0 or below too, with 0 or the negative sum in the hand; the amount window opens only on a double click (Medium) with a purse above 0, never by Shift (R2-ENGINE-5557).
+On a networked map the death call of a hero sends the sack, if one is made, and then the health; the two lines normally come with that health record (Medium). The return waits for Space, and the sack stays until a pickup (Medium) (R2-ENGINE-5559, High / Medium, amending R2-ENGINE-5075).
+
+## Queued victim, cast message and gold in hand (first game)
+
+- The executor `R0016` copies the queued victim (order `+0x0c`) into the active one (`+0x5c`) only at progress 0, when the
+  victim is in reach (pending 5 and 6; pending 2 tests nothing). So a swing ends on its old victim. After a failed route
+  search the tail replaces the queued victim by its own pick and in reach installs that pick at once; whether that meets a
+  running strike is Unknown. LOAD keeps both words if both victims are in the file (UNIT-625, High / Unknown).
+- A scroll, a mage's weapon spell and a book spell send the client cast message, once admitted, in the first update of the cast
+  action, before the wind-up. A fighter's weapon spell reaches none of the three cast senders (UNIT-626, High).
+- With gold in hand, clearing the selected flag of the primary unit returns the gold. Shift+digit and key E leave it set, so a raised
+  Ghost that precedes the hero in the map walk can become the sole selected unit with the gold still in hand. The release then
+  sends the Ghost's cell; on blocked ground the gold is lost (MENU-438, MENU-321, Medium: read statically, not seen).

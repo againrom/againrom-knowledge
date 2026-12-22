@@ -181,7 +181,13 @@ result excludes this known overlay action. (`TOWN-479`, `TOWN-480`)
 | Shop | Selector 1: `rand()%100 > 95` sets bit 1 if clear. Sprite `+1d8`, frame `+1e0`, shipped count 30. | One increment per admitted hub; equality with sprite count resets frame 0 and clears bit 1. Leave does not stop the active cycle. | Sound latch `+ac=0` permits `SFX/Town/Shop/Enter.wav`; clears school latch. (`TOWN-400`) |
 | Tavern | Selector 2 ORs bit 2 on every delivered update. Sprite `+160`, frame `+168`, count 10. | One increment per admitted hub; count equality resets frame 0 and clears bit 2. Another update can rearm. | Frame 0 before increment permits `SFX/Town/Point.wav` and cancellation calls for shop/school sounds. (`TOWN-401`) |
 | School exterior | Selector 4 ORs bit 4 without resetting fighter/mage frames `+1cc/+1d4` or static directions `L11559/L11560`. Both sprites have 11 frames. | At endpoint 0, remainder 96..99 starts +1; at 10 it starts -1, otherwise endpoint wait. Return to 0 with -1 clears shared bit 4. The hub still calls the second helper that tick; either clear can pause both thereafter. | Latch `+b0=0` permits `SFX/Town/School/Point.wav`; clears shop latch. Leave does not itself reverse the figures. (`TOWN-402`) |
-| Gate | The hub always calls the gate helper. If availability helper returns -1, select `door/T08.bmp` and return. Otherwise poll current pointer mask every update. | Inside selector 8 decrements `+1a0` toward 0, outside increments toward 8; `+19c` selects `door/T00..T08.bmp`. Re-entry reverses existing progress. | Latch `+1a4` changes request `GateUp.wav`/`GateDn.wav`. (`TOWN-403`) |
+| Gate | The hub always calls the gate helper. If availability helper returns -1, select `door/T08.bmp` and return. Otherwise poll current pointer mask every update. | Inside selector 8 decrements `+1a0` toward 0, outside increments toward 8; `+19c` selects `door/T00..T08.bmp`. Pointer re-entry reverses existing progress. Town entry sets progress 8, the shut door (`ANIM-503`). | Latch `+1a4` changes request `GateUp.wav`/`GateDn.wav`. (`TOWN-403`) |
+
+Town entry sets every one of these frames, so no picture continues from the
+last visit: shop 0, tavern 0, door 8, each school figure 0. A school figure
+starts at 1 instead when its kept direction is +1 or a draw above 95 of 100
+starts it. The entry then clears the arm bits. With the pointer on an available
+gate the first door frame seen can be 7 (Medium). (`ANIM-503`)
 
 Guard animation is separate from the door: eight-frame sprite `+e4`, frame
 `+e8`, direction `+ec`. Pointer updates over an unavailable gate set -1;
@@ -308,6 +314,10 @@ clear. Entry clears the view flags and resets the view clock; the next arm
 zeros all progress, while no direct exact-address static reset is known.
 (`TOWN-415`, `TOWN-417`) The active bit is also cleared when a flight ends. A missing bird sheet aborts the program.
 (`TOWN-732`, `TOWN-416`)
+
+Every active paint stores the current time in the clock at its end, the paint
+that ends the flight included. So the delay counts from the end of the flight;
+its length was drawn when that flight was armed. (`ANIM-502`, `TOWN-157`)
 
 The loader binds nine `TownBirds/Birds1..9/sprites.16a` sheets, each 57
 frames. An arm selects group 0..2 and count 1..3; composition uses
@@ -782,8 +792,11 @@ are 0..20, 21..50 and 51..255. A clear speech latch still reaches the common
 teach.wav request. The paid-step completion clause of TOWN-502 is superseded:
 the command is only queued at that moment, so the tier follows the skill before
 the step (`TOWN-702`, Medium). Latch arithmetic aliases several class/tier combinations
-and can address one dword beyond the reset's 30 positions; initialization
-and native consequences remain Unknown. (`TOWN-544`, `TOWN-502`)
+and can address one dword beyond the reset's 30 positions: the mage's master
+speech of the fifth skill. That dword lies behind the requested object size and
+no store that sets it was found (Medium), so its value at a new game is Unknown. Zero there means
+the speech is never heard; any other value means once per process.
+(`TOWN-544`, `TOWN-502`, `MENU-436`)
 
 In one EN run a speech latch cleared in one campaign was still clear in a second campaign of the same process, with no
 LOAD between (TOWN-752, High for the words).

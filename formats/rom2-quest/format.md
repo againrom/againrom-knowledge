@@ -2159,3 +2159,13 @@ No player input for a patrol was found: six of the eight order buttons and key P
 Structures of five classes light the ground at their footprint when Dynamic lighting is on (R2-ENGINE-5261).
 At 1024x768 the movie picture is (192,204)-(832,564) on black (R2-ENGINE-5439).
 In two missions run the objectives window shows a common caption line, the mission name, the text, objective rows if there are any, and OK (R2-ENGINE-4138).
+The Drop Gold window reads its text as a decimal number with fraction and exponent, clamps it to 0..purse and drops the fraction; what a text without a digit gives is Unknown (R2-ENGINE-5550, High / Unknown).
+Alt+U sums dword unit +0x1c: a creature's experience value, a hundredth of a human's skill experience; one of its rows is blank (R2-ENGINE-5551, amending R2-ENGINE-5260).
+The title of the failure page starts at the left, (40,48), in light grey (R2-ENGINE-5552, amending R2-ENGINE-1303).
+The first scan for a bird or another animal is due at once; the delay of 5000 to 9681 ms follows only a sound, and a LOAD does not reset it (R2-ENGINE-5553, High / Medium).
+With Smoothing off, of the units only type 0x45, the Ghost (Medium), keeps its boundary picture; effects keep theirs (R2-ENGINE-5554).
+Matrix bit 0x10 gives sight: the receiver sees with the owner's units, sees its invisible units, also on the minimap, and gets card grade 7; no order test of it was found, and no installed action 10 sets it (R2-ENGINE-5555, High / Medium).
+Every well that is not full gains one charge per 960 session ticks, in sight or not (R2-ENGINE-5556, amending R2-ENGINE-1817).
+A gold drag starts at a purse of 0 or below too, with 0 or the negative sum in the hand; the amount window opens only on a double click (Medium) with a purse above 0, never by Shift (R2-ENGINE-5557).
+Variable 0x301, which the gate of town 1 needs, has one store of 1, the inn talk of topic 10; in play that is the stage-10 speaker in that town (Medium) (R2-ENGINE-5558).
+On a networked map the death call of a hero sends the sack, if one is made, and then the health; the two lines normally come with that health record (Medium). The return waits for Space, and the sack stays until a pickup (Medium) (R2-ENGINE-5559, High / Medium, amending R2-ENGINE-5075).

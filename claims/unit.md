@@ -3645,6 +3645,81 @@ id.
 
 **Extends.** `UNIT-321`, `SAV-1128`.
 
+## EXP-0757: queued victim and the cast message
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-625 | ROM1: only at order progress 0 (no strike, cast or step) does the executor copy the queued victim into the active one: pending 5 and 6 when it is in reach, pending 2 with no test. LOAD keeps both words if both victims are in the file. | High / Unknown | ● active | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md) |
+| UNIT-626 | ROM1: a scroll, a mage's weapon spell and a book spell send the client cast message in the first update of the cast action, once admitted, before the wind-up. A fighter's weapon spell reaches none of the three cast senders. | High | ● active | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md) |
+
+### UNIT-625
+
+Windows `evidence/nav/r1-rom1/q2-*.txt`. The queued victim is dword `+0x0c` of the order record `actor+0x158`; the active one is
+`actor+0x5c`. Progress is record byte `+9`, the pending order byte `+8`.
+
+- Reader. The executor `R0016` looks at progress first. While it is nonzero only the progress arm runs. The strike arm
+  `L00092` stores 0 there when the strike's completion byte `actor+0x136` is set and the record's age byte `+0x15` is above 2
+  (`L00094..L00095`).
+- Copy. At progress 0 the pending order picks the arm:
+
+  | Pending | Condition | Copy |
+  |---|---|---|
+  | 5, pursue | the queued victim is within reach `actor+0x12c` (`R0041`) | `L00104` |
+  | 6, stand | the same test | `L04073` |
+  | 2 | none | `L04072` |
+
+  With the copy the arm stores progress 1, age 0 and action 3, so the new strike begins. Out of reach, 5 walks toward the
+  queued victim (`R0042`) and 6 turns to it; the active word stays.
+- So a new victim chosen during a swing waits. The swing ends on the old victim, and the next executor pass reads the
+  queued one.
+- Route failure. When mover word `+0x98` is nonzero at the tail and command state `actor+0x50` is not 1, 0xa or 0x17, the
+  tail calls the picker `R0004` (`L00011`). The picker replaces the queued victim by its own pick (`L00121`), with
+  pending 6, and in reach installs that pick through `R0005`: progress 1, age 0, action 3; phase and countdown stay. The
+  setters of `+0x98` found (`AI-532`, `AI-545`) run from progress 0 arms, so in a running strike the tail was found to act
+  only when a save holds the word nonzero (`AI-1050`, Medium).
+- `L13263` and `L13265` hold the same copy. They have no direct call and no aligned pointer in the image.
+- LOAD. Both words are saved. The active one is looked up and becomes 0 when it names no record; a living actor's queued
+  word is resolved as an object reference; on a miss, or in a dead body, the saved number stays (`SAV-1867`). Both survive when
+  both victims are in the file.
+
+**Confidence.** High for the executor, the picker and the copy sites. Unknown whether the tail meets a running strike in play
+(`AI-354`, `AI-365`).
+
+**Unknown.** Whether mover `+0x98` is ever nonzero when a pass begins inside a running strike.
+
+**Extends.** `AI-350`, `AI-354`, `AI-355`, `AI-365`, `AI-532`, `AI-1050`, `AI-1251`, `SAV-1867`.
+
+### UNIT-626
+
+Windows `evidence/nav/r1-rom1/q3-*.txt`; census `q3-callers.txt`.
+
+- Senders. `R0617` (unit), `R0618` (cell) and `R0619` (list, Prismatic Spray) have one call each, all inside the
+  admission `R0268` with its area part `R0269`. The admission has two calls, `L01994` and `L01995`, both in the cast
+  arm of the actor tick at phase 0.
+- One tick. The same update then stores phase 5 and countdown = byte `+0x134` (`L15296..L04379`). Phase 5 counts down in
+  the later updates, and the release `R0002` or `R0003` runs when the countdown reaches 0 (`L13484..L00008`). So
+  the message leaves `+0x134` updates before the effect.
+
+  | Cast | Route to phase 0 | Message |
+  |---|---|---|
+  | book spell | action 0xd from the order | first update |
+  | scroll | action 0xd with the item in `+0x68` | first update; no mana test |
+  | mage with a spell weapon | the attack arm swaps action 3 for 0xd with weapon and Spell (`L17629..L13664`) and goes on in the same update | first update |
+  | fighter with a spell weapon | a rider inside the strike (`L22894..L00050`) | none of the three senders; the effect sends its own messages (for a Fire Ball a later 0x86, `ANIM-115`) and the damage message follows the strike |
+
+- Transport. The message is queued for each peer (`R0646`). The end of the same sub-tick flushes the queues (`L09336`).
+- No message at all: a book spell refused for mana (`L15295`), a non-mage who casts the Spell of the weapon he wears
+  (`L14662`), a caster without a definition row when Spell parameter 5 is not 2 (`L06150`), and a mage's strike that
+  becomes a weapon cast only at the end of the wind-up (`L15299..L15270`, `HERO-196`), because it skips the admission.
+
+**Confidence.** High: the caller census leaves one admission, and its two calls stand in the phase 0 arm. The negative covers
+direct calls and aligned pointers to the three senders. That no other routine sends a cast message is Medium (`ANIM-110`,
+`ANIM-122`).
+
+**Unknown.** The frame in which a client shows the message.
+
+**Extends.** `UNIT-535`, `HERO-196`, `ANIM-110`.
+
 ## Structures that cast: after LOAD and at the end (EXP-0756)
 
 | ID | Claim | Confidence | Status | Evidence |

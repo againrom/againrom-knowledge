@@ -828,6 +828,14 @@ fields; slot 5 runs once per container pass (R2-ENGINE-1817), so the bodies run
 once per 16 session ticks (Medium).
 — R2-ENGINE-521, R2-ENGINE-1817
 
+Wells (kinds 15 and 16) recharge in slot 5 of the building: +0x42 rises by 1 when Session +0 is a multiple of 60, once per 960 session ticks,
+while it is not negative and below the maximum +0x44 (3 in the installed rows). All wells share that clock; sight and owner are not read.
+— R2-ENGINE-5556, amending R2-ENGINE-1817
+
+A type-5 diplomacy word with 0x10 gives the owner's sight to the column's player. Off the diagonal it stands in `cross2`, `shallow` and `73`, in
+RU also in `wsdesert`, `wsenigma` and `wsordeal`. All 60 installed actions of operation 10 carry 0, 1 or 2, so no installed action 10 changes the bit.
+— R2-ENGINE-5555
+
 <a id="music-areas-type-12"></a>
 
 ## Music areas (type 12)

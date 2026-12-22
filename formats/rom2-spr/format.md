@@ -434,5 +434,9 @@ dying and bone frames come from `unarmed` (type 1) or `mage_st` (type 24) in the
 Dying record. `spritesb.256` is drawn at the same frame, palette and mirror when the Smoothing option is on; unlike
 ROM1, the hero branch tests no unit key first (slot semantics Medium). — R2-ENGINE-4914
 
+The option is dword L2.06474. The non-hero arm of the unit draw takes the boundary sheet when the option is set or the unit's type is 0x45,
+the Ghost (Medium). The hero arm, the second unit draw, sacks, structures and map objects have no such exception (EN). The effect draw has no test of
+the option. The equipment pictures of a hero are unread. — R2-ENGINE-5554
+
 The unit draw passes shared palette entry = owner's client +0x0c for a type whose +0x98 is 0, with no test of the unit's
 creation time or the owner's ordinal; the draw call was not trapped (R2-ENGINE-5102, High / Medium; amends R2-ENGINE-955).

@@ -1052,3 +1052,4 @@ R2-ENGINE-660
 ## Mage support casts, scrolls, sight below zero and the dead hero
 
 - Outside the campaign the client adds two message lines when the player's hero falls below -40 health, rows 0x44 and 0x45 of `patch.txt` (RU can drop the first), and deselects the body; no call seen moves the view (Medium). Space then only sends request 0x4b and leaves the panels alone (R2-ENGINE-5484, High / Medium, amending R2-ENGINE-1908).
+- In a networked game the dead hero's sack, if one is made, is normally on the map before those lines and before the return (Medium). The cull of surplus sacks skips it; only a pickup takes it (R2-ENGINE-5559, High / Medium, amending R2-ENGINE-5075).

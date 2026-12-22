@@ -78,3 +78,7 @@ ANIM-328
 The numeral is font 2 text from its left edge: a shadow pass at (+1,+1) with the fixed ramp `L03613`, then the face with the
 16-word ramp of the victim's owner. The class word TileSize scales the start offset, 16 px sideways and 48 px up per unit,
 and not the glyphs. — ANIM-329
+
+The ramp is one hue: palette entry 164 (0-based) of the owner's palette in `human.pal`. Words 2j and 2j+1 are that entry
+times (j+1)/8, so word 15, the full level, is the entry itself. Outside hours 6 to 17 the sky tint is added to the entry
+first. Levels 2j and 2j+1 give the same colour. — ANIM-501

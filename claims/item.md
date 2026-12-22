@@ -5318,6 +5318,8 @@ and the pack and the map are read.
 High / Medium): four Water cells read dynamic bit 0 set; no item drop was produced by the gestures tried, so the
 refusal on Water stays unobserved. By `MENU-321`: "the clicked cell" of a gold drop is the server's reading of the command's cell; the client's two gold senders never put a clicked ground cell there.
 
+**Amended.** By `MENU-438`: the cell of a gold drop is the hero's (dialog), the primary's, or that of a human within 2 cells of the primary (map release). One way was found to make it a cell with bit 0 (Medium: static, not seen).
+
 ## A gold drop toward Water and the dynamic byte of Water cells in the original (EXP-0687)
 
 | ID | Claim | Confidence | Status | Evidence |

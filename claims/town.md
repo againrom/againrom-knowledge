@@ -380,9 +380,9 @@ Parent message `402h` calls its own slot+34 only when campaign state equals 4; d
 |---|---|---|---|---|
 | TOWN-399 | Town entrance selection is written on each delivered pointer-handler invocation, not only on an entrance transition. | High / Medium | ✔ promoted | [EXP-0299](../experiments/EXP-0299-town-entrance-reactions/), `anchors.tsv`, `tables-{en,ru}.tsv`, complete pointer and paint bodies |
 | TOWN-400 | The exterior shop sprite is probabilistically armed per delivered selector-1 update and completes a forward cycle even after a delivered leave-to-blank update. | High | ✔ promoted | [EXP-0299](../experiments/EXP-0299-town-entrance-reactions/), `anchors.tsv`, `art.tsv`, path bindings and synthetic boundary vectors |
-| TOWN-401 | Every delivered selector-2 update arms the exterior tavern sprite without resetting its current frame. | High / Medium | ✔ promoted | [EXP-0299](../experiments/EXP-0299-town-entrance-reactions/), `anchors.tsv`, `art.tsv`, tables and complete `R1922/L11546` |
-| TOWN-402 | The school's two exterior figures have separate retained directions but share one enable bit, and leave does not command a reversal. | High | ✔ promoted | [EXP-0299](../experiments/EXP-0299-town-entrance-reactions/), `anchors.tsv`, `art.tsv`, `model-vectors.tsv`, complete two helpers and hub |
-| TOWN-403 | The gate door is polled and reversible; its guard is a separate direction-controlled sprite. | High / Medium | ✔ promoted | [EXP-0299](../experiments/EXP-0299-town-entrance-reactions/), `anchors.tsv`, `art.tsv`, `sounds.tsv`, gate/guard complete bodies and vectors |
+| TOWN-401 | Every delivered selector-2 update arms the exterior tavern sprite without resetting its current frame. | High / Medium | ✔ promoted (amended) | [EXP-0299](../experiments/EXP-0299-town-entrance-reactions/), `anchors.tsv`, `art.tsv`, tables and complete `R1922/L11546` |
+| TOWN-402 | The school's two exterior figures have separate retained directions but share one enable bit, and leave does not command a reversal. | High | ✔ promoted (amended) | [EXP-0299](../experiments/EXP-0299-town-entrance-reactions/), `anchors.tsv`, `art.tsv`, `model-vectors.tsv`, complete two helpers and hub |
+| TOWN-403 | The gate door is polled and reversible; its guard is a separate direction-controlled sprite. | High / Medium | ✔ promoted (amended) | [EXP-0299](../experiments/EXP-0299-town-entrance-reactions/), `anchors.tsv`, `art.tsv`, `sounds.tsv`, gate/guard complete bodies and vectors |
 | TOWN-404 | The town sign and fluger sequences are independently random-armed ambience, not shop entrance animations. | High | ✔ promoted | [EXP-0299](../experiments/EXP-0299-town-entrance-reactions/), independent PE anchors, tables, loader/paint/hub/helper reads |
 | TOWN-405 | Partial correction to TOWN-158: the hub tests nine non-bird flag bits, not eight. | High | ✔ promoted | [EXP-0299](../experiments/EXP-0299-town-entrance-reactions/), `tables-{en,ru}.tsv`, hub range hash |
 | TOWN-406 | Partial correction to TOWN-211: mouse and keyboard handler fallback are not identical. | High | ✔ promoted | [EXP-0299](../experiments/EXP-0299-town-entrance-reactions/), mouse/keyboard anchors and complete `R0390` |
@@ -407,6 +407,8 @@ Selector2 reaches default OR at `L11527` and sets bit2. `R1922` increments `town
 
 **Confidence.** High for conditional local arming, cycle and sound-call sites; Medium for physical residence
 
+**Amended.** By `ANIM-503`: town entry sets the tavern frame to 0.
+
 ### TOWN-402
 
 Selector4 ORs bit4 at `L11558..71c3`, without resetting frames `+1cc/+1d4` or directions `L11559/L11560`. `R1924/R1925` use `rand()%100 >95` at frame0/direction0 to start +1, and at frame10 to choose -1 instead of 0; intermediate frames add direction. At frame0/direction-1 the helper zeroes direction and clears bit4. The hub tests bit4 once and calls both helpers in order, so one clear can leave the other at a nonterminal displayed frame after that tick. Fighter/mage files each contain11 frames. Sound latch `+b0=0` permits school sound `SFX/Town/School/Point.wav` at `L11561` and shop cancellation calls, then sets `+b0=1` and clears `+ac`.
@@ -415,6 +417,8 @@ Cross-visit static-direction initialization and actual frequencies remain Unknow
 
 **Confidence.** High for local transitions and conditional shared-bit consequence; no runtime witness
 
+**Amended.** By `ANIM-503`: town entry sets both figure frames to 0 and steps each once. The kept static directions act there: +1 gives frame 1.
+
 ### TOWN-403
 
 Unconditional hub helper `R1926` first calls availability helper `R1416`; return -1 selects frame8 of `door/T00..T08.bmp` and returns without changing gate latch `+1a4`. Otherwise the current global pointer mask is sampled at `L11562`: selector8 decrements `+1a0` toward0, every other result increments toward8, selecting table `+18c` into displayed `+19c`. Latch transitions conditionally request `GateUp.wav`/`GateDn.wav`; endpoint clearing of bit8 does not gate the helper. Pointer selector8 sets guard step `+ec=-1` only for unavailable return -1; other recovered arms set+1. Unconditional `R1927` adds it to guard frame `+e8`, clamps and sets step0 on overshoot of the eight-frame sprite `+e4`, using direction latch `+f0` to conditionally request `Guard1.wav`/`Guard2.wav`.
@@ -422,6 +426,8 @@ Unconditional hub helper `R1926` first calls availability helper `R1416`; return
 Overshoot releases guard audio, potentially in the request's same hub. Re-entry reverses door progress rather than resetting it. Availability changes, indirect callbacks and audible playback remain Unknown.
 
 **Confidence.** High for conditional door/guard paths and frame bindings; Medium for complete runtime behavior
+
+**Amended.** By `ANIM-503`: town entry sets the door progress to 8. "Re-entry" above is the pointer's return to the gate; that sentence stands.
 
 ### TOWN-404
 
@@ -1214,7 +1220,7 @@ The two icon rectangle runs are likewise `.text` immediates written by the const
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | TOWN-156 | `townmain.bmp` draws first through the opaque blit and `Town_add.bmp` draws second through the keyed blit, both at the same destination point, and `Town_add.bmp` is gated on a runtime flag, not painted every frame. | High | ● active | [EXP-0196](../experiments/EXP-0196-town-paint/) |
-| TOWN-157 | `Town_add.bmp` and its accompanying 1-3 bird sprites are one periodic event, re-armed on a randomised 1000-2999 ms delay recomputed at every firing, not a fixed frame-advance rate. | High | ● active | [EXP-0196](../experiments/EXP-0196-town-paint/) |
+| TOWN-157 | `Town_add.bmp` and its accompanying 1-3 bird sprites are one periodic event, re-armed on a randomised 1000-2999 ms delay recomputed at every firing, not a fixed frame-advance rate. | High | ● active (amended) | [EXP-0196](../experiments/EXP-0196-town-paint/) |
 | TOWN-158 | The bird-progress array advances by one count each time a shared dispatch hub runs, and that hub runs at most once per roughly 67 ms of elapsed real time — a different constant from the school's 83 ms (`TOWN-147`). | High / Unknown | ● active (partially retracted) | [EXP-0196](../experiments/EXP-0196-town-paint/) |
 | TOWN-159 | Two further object fields, `+0xf4` and `+0x120`, each reroll on their own randomised 2000-6999 ms delay and pick a random element from their own per-instance table, in a routine that runs unconditionally on every paint call… | High / Unknown | ● active (partially retracted, superseded) | [EXP-0196](../experiments/EXP-0196-town-paint/) |
 | TOWN-160 | the global at `L11571` is a contiguous run of thirteen `{x,y}` dword pairs (screen-coordinate-range values, `0x68`..`0x250`), immediately followed at `L11677` by the ASCII string `main\text\tips\town.txt`… | High / Unknown | ● active | [EXP-0196](../experiments/EXP-0196-town-paint/) |
@@ -1237,6 +1243,8 @@ The two icon rectangle runs are likewise `.text` immediates written by the const
 `R1917` clears bit `0x80` (ending the event) once every bird's progress value reaches its own object's own frame-count field, `L11687`..`L11688` (`evidence/disasm-townpaint.txt`, `evidence/disasm-misc1.txt`, `evidence/disasm-townadd.txt`)
 
 **Confidence.** High (every cited field write and comparison read at instruction level)
+
+**Amended.** By `ANIM-502`: the clock `+0xb8` is stored again at the end of every active paint, so the delay counts from the end of the flight.
 
 ### TOWN-158
 
@@ -2355,7 +2363,7 @@ LoaderR1057 assigns graphics/backpack/sprites.256 and spritesb.256 to its respec
 | TOWN-474 | Ten painted town figures lie on one click region each: tavern `0x80`, shop `0x90`, gate and guards `0xa0`, statue star `0xb0`, school `0xc0`; horses 2 and 4 reach two regions with 7 and at most 167 pixels; the other figures reach none. | High | ● active | [EXP-0409](../experiments/EXP-0409-town-figures/EXP-0409.md), `evidence/overlap-summary.tsv`, `evidence/overlap.tsv`, `evidence/figures.tsv`, `evidence/exe-anchors.tsv` |
 | TOWN-475 | Each town click region posts one message that opens a screen: tavern `0x42b`, shop `0x42a`, school `0x42c`, gate `0x42d`, statue `0x41f`; only the gate depends on quest state, and answers with the `npc35` line when nothing is on offer. | High / Medium | ● active (amended) | [EXP-0409](../experiments/EXP-0409-town-figures/EXP-0409.md), `evidence/click-arms.tsv`, `evidence/campaign-arms.tsv`, `evidence/r-campaign.txt`, `evidence/node-families.tsv`, `evidence/nodes.tsv`, `evidence/d-capstone.txt`; extends TOWN-163, TOWN-164 |
 | TOWN-476 | A delivered pointer message starts the guards' halberd sweep and the paint hub steps it one frame per admitted hub: the gate with nothing on offer sweeps frames 7 to 0, other messages sweep back; no clock or return trigger was found. | High / Medium | ● active | [EXP-0409](../experiments/EXP-0409-town-figures/EXP-0409.md), `evidence/d-town-guards.txt`, `evidence/model-vectors.tsv`, `evidence/gate-step-domain.tsv`, `evidence/refs-reduction.tsv`, `evidence/refs-cluster-hits.tsv`, `evidence/refs-outside-writers.tsv`; extends TOWN-399, TOWN-403, TOWN-404 |
-| TOWN-477 | A room click leaves the town view through message `0x445`, which frees the guard sheet and sounds but writes no frame, step or latch; the return runs enter `R1383`, which sets frame 7, step 0, latch 0 and reloads the sheet. | High / Medium | ● active | [EXP-0409](../experiments/EXP-0409-town-figures/EXP-0409.md), `evidence/d-town-guards.txt`, `evidence/d-campaign.txt`, `evidence/model-vectors.tsv`, `evidence/refs-cluster-hits.tsv`; extends TOWN-164, TOWN-403, TOWN-412 |
+| TOWN-477 | A room click leaves the town view through message `0x445`, which frees the guard sheet and sounds but writes no frame, step or latch; the return runs enter `R1383`, which sets frame 7, step 0, latch 0 and reloads the sheet. | High / Medium | ● active (amended) | [EXP-0409](../experiments/EXP-0409-town-figures/EXP-0409.md), `evidence/d-town-guards.txt`, `evidence/d-campaign.txt`, `evidence/model-vectors.tsv`, `evidence/refs-cluster-hits.tsv`; extends TOWN-164, TOWN-403, TOWN-412 |
 | TOWN-478 | In the shop and school panels read, the painted merchant, trainers, diamond and column frame have no click test; the shop panel tests four shelf and two prompt rectangles, the school two class masks in two states. | High / Medium | ● active | [EXP-0409](../experiments/EXP-0409-town-figures/EXP-0409.md), `evidence/d-shop.txt`, `evidence/d-school.txt`, `evidence/d-capstone.txt`, `evidence/rooms.tsv`, `evidence/school-masks.tsv`, `evidence/refs.txt`; extends SHOP-SHELF-047, TOWN-154, TOWN-428 |
 | TOWN-479 | Without the tip popup, merchant down is inert only with prompts disabled or missed, and up acts with a held item; school figure down acts only in class panels, and 608 fighter pixels consume up without a button action. | High / Medium | ● active | [EXP-0412](../experiments/EXP-0412-town-square/EXP-0412.md), `evidence/figure-presses.tsv`, `evidence/windows.tsv`, `evidence/d-shop.txt`, `evidence/d-school.txt`, `evidence/d-dispatch.txt`, `evidence/slot-table.tsv`, `evidence/exe-anchors.tsv`; extends TOWN-478, TOWN-473, TOWN-348 |
 | TOWN-480 | The four room tip popups pass list/body presses below, consume check box and Close presses, write the tips flag on check box down, and route Close release through `0x45a`; delivery to a room is conditional. | High / Medium | ● active (amended) | [EXP-0412](../experiments/EXP-0412-town-square/EXP-0412.md), `evidence/popup-controls.tsv`, `evidence/popup-presses.tsv`, `evidence/windows.tsv`, `evidence/d-popup.txt`, `evidence/d-dispatch.txt`, `evidence/d-town.txt`, `evidence/d-tavern.txt`, `evidence/d-shop.txt`, `evidence/d-school.txt`, `evidence/exe-anchors.tsv`; extends TOWN-185, TOWN-186, TOWN-207, SHOP-TIP-045 |
@@ -2429,6 +2437,8 @@ The process-wide statics persist across a visit: the pacing tick `[L11520]` and 
 **Confidence.** High for the leave and enter bodies, the `0x445` chain and the model trace, read at instruction level with both roots one program. Medium that nothing writes the guard fields between leave and enter: the census blind spot of `TOWN-476` applies. Medium for the first paint after a return: the model assumes the paint reaches its hub before any pointer message.
 
 **Unknown.** Whether the original runs a hub before the first pointer message after a return, and the state of the door progress across a visit.
+
+**Amended.** By `ANIM-503`: the door progress does not survive a visit; entry sets it to 8.
 
 ### TOWN-478
 
@@ -3362,6 +3372,8 @@ A clear latch jumps to `L14368`, which still calls `L13110` at `L12289` with the
 **Unknown.** Whether the skill byte already reflects successful paid training, every transport mode's completion order, initialization of `+0x3e4`, native consequences of latch aliases, sound-object preparation and audible playback. Resolve the complete command consumers, that trailing field's lifecycle and the sound prepare/request consumers, or use controlled native training and audio observation.
 
 **Amended.** `TOWN-702`: the command only enters the peer records before the read. The server pass and the client dispatch run on a later idle call, so the byte is the value before the paid step (Medium).
+
+**Amended.** By `MENU-436`: `+0x3e4` lies past the requested object size, no store that initializes it was found (Medium), and the handler is its one writer found. The value stays Unknown.
 
 ## Town screen sound requests
 
@@ -4475,9 +4487,9 @@ record from the server and every call of `R0588` until the teacher's speech ends
 | TOWN-727 | ROM1 town entry sends the guards no message: it zeroes their step and latch, sets the last frame and repaints. An open gate dialogue stops their steps through bit 0x8 of `campaign+0x3dc`. No unattributed store is on the town view. | High / Medium | ● active (amended) | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
 | TOWN-728 | ROM1 shop and school on failure: a missing picture or sheet reports a fatal error and aborts; a missing tip text throws; a missing sound is silent; a failed allocation throws, if the default handler is in place (Medium). | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
 | TOWN-729 | ROM1 school icon shine is called once per yard paint, so at most once per idle call. Its clocks and counter are process statics that no entry, leave, load or new game resets; after half a second away the first eligible paint shines. | High / Medium / Unknown | ● active (amended) | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
-| TOWN-730 | ROM1 builds one town, one school and one shop view with the main window and deletes them when it closes; no new game, load or visit makes another. Fields an entry does not set last, but a save load sets the speech latches again (Medium). | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+| TOWN-730 | ROM1 builds one town, one school and one shop view with the main window and deletes them when it closes; no new game, load or visit makes another. Fields an entry does not set last, but a save load sets the speech latches again (Medium). | High / Medium | ● active (amended) | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
 | TOWN-731 | ROM1 town and tavern sound effects end in one request routine, `R0386`, with only the sound library's own calls below it. It is silent without a device, file, free copy or channel. Town music takes another route. Audibility needs a run. | High / Medium / Unknown | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
-| TOWN-732 | ROM1 town birds: the active bit 0x80 is cleared by each town entry and at the end of a flight; the process latch `L11525` and the next delay are never reset. A missing bird sheet aborts the program with the path in the message. | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+| TOWN-732 | ROM1 town birds: the active bit 0x80 is cleared by each town entry and at the end of a flight; the process latch `L11525` and the next delay are never reset. A missing bird sheet aborts the program with the path in the message. | High / Medium | ● active (amended) | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
 
 ### TOWN-726
 
@@ -4620,6 +4632,8 @@ copied over: a bulk write was not searched for. Medium for the latches, as in `T
 **Amends.** `TOWN-433`: the identity of the school object. `TOWN-543`: a new game does not build a new school view.
 **Extends.** `TOWN-481`, `TOWN-702`.
 
+**Amended.** By `MENU-436`: the constructor and the load set 30 latches; the 31st position lies behind the object and is set by neither.
+
 ### TOWN-731
 
 Windows and callers `evidence/nav/r2-rom1/q7-*.txt`, `evidence/nav/r3-rom1/q7-town-unbind-tail.txt`,
@@ -4682,6 +4696,8 @@ Windows and references `evidence/nav/r2-rom1/q9-*.txt`, `evidence/nav/r3-rom1/q9
 were by address and by displacement, so a bulk write is not excluded.
 
 **Extends.** `TOWN-416`, `TOWN-417`, `TOWN-506`.
+
+**Amended.** By `ANIM-502`: during a flight the painter restamps the clock at each active paint, the last one included.
 
 ## School entry, generator stream, ids and sack timing
 
@@ -4862,6 +4878,8 @@ train the same skill and tier; silence supports the claim. Read `school+0x36c..0
 **Amends.** `TOWN-543`, `TOWN-544`. **Extends.** `TOWN-502`.
 
 **Amended.** `TOWN-752` observes the latch in this run, with no LOAD between; the sound was not recorded.
+
+**Amended.** By `MENU-436`: the 31st latch is outside the 30 of the reset; a save load does not reset it either.
 
 ### TOWN-703
 

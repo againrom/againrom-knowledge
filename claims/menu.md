@@ -4659,6 +4659,8 @@ without moving the mouse, and record text, caret and which control answers a dig
 **Amended.** `MENU-433` observes text 0 and the first caret as stated. Against the headline, a digit typed after a
 reopening by Enter reached the edit; which child had the focus was not read.
 
+**Amended.** By `MENU-438`: the primary of a map release can be a raised Ghost on blocked ground, by key sequences read statically and not seen; then the gold is lost (Medium).
+
 ### MENU-322
 
 Listings `evidence/nav/r4-rom1/q12-*.txt`, `r5-rom1/q12-*.txt`; frame messages through the table at `L12998`, `L12997`.
@@ -4881,7 +4883,7 @@ and three hired clubmen. Panel opened by two clicks on the document item of the 
 | MENU-388 | A resumed mission also clears the Player's sent mark, and the win counter is saved. So after a LOAD at counter 1 with a living hero the server sends the success message again (Medium). No stored Continue bit was found. | High / Medium | ● active (amended) | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
 | MENU-389 | Sound Options is 488 by 360, centred, children at fixed offsets; its list ends on a whole row. The settings object lives as long as the process. A missing picture ends the program; a missing `dialogs.txt` throws at start-up. | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
 | MENU-390 | Behind an open mission menu the idle routine holds the game steps only in phase 2; in phases 0 and 1 they go on (Medium in play), 16 steps in no fewer than 16 intervals. Reach, slider and times are those of `MENU-376` and `MISSION-183`. | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
-| MENU-391 | Drop Gold copies its text literally and scans it with `%f`: digits, point, exponent; a comma, `%` or letter ends the number. Text without digits converts an older stack value (Unknown). At 2^31 and above the low 32 bits are used. | High / Medium / Unknown | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
+| MENU-391 | Drop Gold copies its text literally and scans it with `%f`: digits, point, exponent; a comma, `%` or letter ends the number. Text without digits converts an older stack value (Unknown). At 2^31 and above the low 32 bits are used. | High / Medium / Unknown | ● active (amended) | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
 
 ### MENU-388
 
@@ -5014,6 +5016,8 @@ action, and read the dropped sack and the purse; repeat after a drop of 7.
 
 **Amends.** `MENU-092`. **Extends.** `MENU-093`.
 
+**Amended.** By `MENU-437`: after a text without digits and Enter the converted word is 0, the top of the root view, so nothing drops (Medium: it rests on the system's `PtInRect`). The action button was not read.
+
 ## Rate of the held-button poll (EXP-0753)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -5038,6 +5042,106 @@ So 66 ms is a lower bound of the period and the call rate of the screen decides 
 and count the steps.
 
 **Extends.** `MENU-143`, `VIDEO-SFX-059`.
+
+## EXP-0757: the 31st speech latch and the gold drop
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-436 | ROM1 school: the 31st speech latch lies one dword past the size the school object asks for. No store that sets it was found (Medium), so its value at a new game is Unknown; the one writer found stores 0 after the speech. | High / Medium / Unknown | ● active | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md) |
+| MENU-437 | ROM1 Drop Gold with the 0 deleted and Enter pressed: the converted stack word is 0, the top of the root view, so the request is 0 and nothing drops. It rests on the system rectangle test writing at most two dwords there (Medium). | High / Medium | ● active | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md) |
+| MENU-438 | ROM1, by static reading only, not seen in play: one way was found to send a gold drop for blocked ground. A raised Ghost, first in the map walk, becomes the sole selected unit while gold is in hand (Medium). | High / Medium | ● active | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md) |
+
+### MENU-436
+
+Windows `evidence/nav/r1-rom1/q4-*.txt`; census `q4-disp.txt` (20 operands with displacement `0x3e4`, none in the school code).
+
+- Which latch. The handler addresses `school+0x36c + 24*(skill-1) + 8*tier + 4*(class bit 2)` (`L24113..L24114`). The 31st is
+  skill 5, mage, tier 2 (skill above 50): `school+0x3e4`, the key `npc34s5l3`.
+- Size. The builder asks for `0x3e4` bytes (`L24115`), so the last own dword is `+0x3e0`. The reset `L12282` writes
+  `+0x36c..+0x3e0`. The constructor `R2021`, its layout part `R1940` and the
+  base constructors `R0759` and `R0773` write nothing above in their own bodies; their small callees were not read
+  (`evidence/nav/r2-rom1/q4-ctor-base.txt`).
+- Memory. The allocator rounds the size to `0x3f0` (`L24116`), and asks the heap for that size. The dword lies inside the
+  request. A request above `[L08240]` = 480 bytes goes to `HeapAlloc` with flags 0 (`L24117..L08241`), which does not
+  promise zeros. Only the first content is open.
+- Writer. The handler `R1548` reads the dword (`L24118`). Nonzero: it plays the speech and stores 0 (`L12283`). Zero: it
+  goes to `L14368` without speech. The object is built once per process, and neither a new game nor a LOAD resets this
+  dword.
+- Result. With a zero left by the heap the mage's master speech of the fifth skill is never heard. With anything else it is
+  heard once per process, and after that in no campaign.
+
+**Confidence.** High for the address, the size, the reset and the handler. Medium that nothing else writes the dword:
+the census sees the displacement `0x3e4` only, and the handler's own store is indexed and outside it; bulk writes were not
+swept.
+
+**Unknown.** The value. The run: EN original, a mage with skill 5 above 50 and money for one step; read the dword at
+`[[main window+0x104]+0x3e4]` before the first training step; train skill 5 and listen for `npc34s5l3`; read the dword again;
+repeat in three starts of the program.
+
+**Amends.** `TOWN-544`: the initialization of `+0x3e4`. **Extends.** `TOWN-702`, `TOWN-730`.
+
+### MENU-437
+
+Windows `evidence/nav/r1-rom1/q7-*.txt`; emulated route `evidence/slot.tsv` (`slot.py`).
+
+- Route. Enter in the dialog posts message `0x445` (`L24119`, `R1990`). The frame passes it to the root view (`L03627`),
+  the root's child walk `R0642` offers it to each child, and the dialog's `R0716` calls the action `R1269`. The action
+  scans an empty text, so its local `[ebp-8]` keeps the last older write at that stack address.
+- The write. For each child the walk first computes the child's screen rectangle (`R1224`). The helper `R1212` pushes the
+  parent's rectangle top (`L24120`) onto exactly that address. The parent is the root view, built with left 0 and top 0
+  (`L24121..L06470`).
+- After it only the rectangle test `PtInRect` (`L11248`) could write deeper. The emulated route gives:
+
+  | Dwords `PtInRect` writes below its return address | Local | Amount |
+  |---|---|---|
+  | 0, 1, 2 | 0, written by `L24120` | 0 |
+  | 3 | the third dword | 0 for a pointer below `0x3f800000` |
+
+  The 32-bit `user32.dll` of Windows 11 (SHA-256 `0fe581f31a0dbf84cea60e796aeda5a74c35b8b4ad97f4238e41e772c12102ed`) writes one.
+- So the amount is 0. The client takes 0 gold and sends the command with 0; the server refuses 0 (`L23794..L23795`). No gold
+  drops and the purse stays. An earlier drop of another amount does not change it: the walk writes the word again.
+- A value above 0 needs a word from `0x3f800000` up. Only the system routine could leave one.
+
+**Confidence.** High for the route and the program's last write. Medium for the amount on every Windows version: it needs the
+body of `PtInRect`, read on one machine, before Amendment 1, with no listing committed.
+
+**Amends.** `MENU-391`: its Unknown on a text without digits, for Enter only. **Extends.** `MENU-092`, `MENU-093`.
+
+### MENU-438
+
+Windows `evidence/nav/r1-rom1/q8-*.txt`. Two senders build command `0x23` (census `q8-callers.txt`, `MENU-321`).
+
+- Dialog. It sends the cell of the player's own hero. A hero stands only on open ground, so the gold is not lost there.
+- Release over the map. `R0239` sends the cell of the primary selected object. A figure under the pointer replaces it only
+  when it is a composed human within 2 cells, who also stands on open ground. The pointed cell is never sent.
+- Who can be primary on blocked ground. The pack gives gold only when the primary is the player's own (`L24122..L22644`). A
+  Ghost raised by Control Spirit belongs to the player (`MAGIC-249`). Its mask `0x44` lacks bit 0 (`MOVE-394`), so it may stand on
+  Water. Bit 0 is the bit that refuses the sack (`ITEM-311`).
+- The guard. `L13346` returns the held gold to the pack when the primary's own flag is cleared (`L24123..L24124`). A plain
+  digit key that selects the Ghost's group instead of the hero therefore cancels the hold.
+- The gap. The map view handles digit keys with gold in hand (`L09546..L24125`). Shift+digit adds the Ghost and clears
+  nothing (`L24126`). The primary is then recomputed as the first flagged object of the map walk (`L24127..L07750`): bucket
+  `(id >> 4) mod 17` ascending, newest first in a bucket (`DLG-ORDER-085`). If the Ghost comes first, it is the primary, and the
+  plain digit key then clears the hero without the guard. One object is selected, and the release sends the Ghost's cell.
+- Population: the two senders, the digit arms and key E (`L24128`, `L24129`; `evidence/nav/r2-rom1/q8-*.txt`). E flags
+  every unit of the player (`L24130..L24131`) and so does the work of Shift+N. The other key arms of `R0819`, the
+  client's message arms that change a selection, and the removal of the primary while gold is held were not searched for this.
+- Server. `L06500` debits the purse (`L23923..L18954`), then accepts a cell within 2 of the player's first actor
+  (`L24132`, `L24133`) and calls `R0472`, which loses the gold on bit 0. Farther away the drop goes to the first actor's
+  own cell.
+- Input: a Ghost alone in digit group N, standing on Water within 2 cells of the hero; hero selected; press the pack's gold and
+  hold the button; Shift+N or E; N; release over the map.
+- No loss on the server: a release with a selection count other than 1 deletes the held gold and sends no command
+  (`L24134..L24135`, `L24136..L24137`). The client's purse stays reduced; the server's does not change.
+
+**Confidence.** High for the two senders, the guard, the digit arms, the primary rule and the server test. Medium for the whole
+way: it is read statically and not seen, and the Ghost's id decides it.
+
+**Unknown.** Whether a map places a player's own structure or another mover without bit 0 in a digit group. The run: EN, a mage
+with Control Spirit, a humanoid corpse at a shore; do the input above with 1000 gold, then read the purse and the cell; if the
+hold is cancelled at the second key, raise another Ghost and repeat.
+
+**Amends.** `MENU-321`: the primary may stand on blocked ground. **Extends.** `ITEM-311`, `ITEM-315`, `UNIT-440`.
 
 ## Runs of the original: graves, a sack of value 0, the damage rectangle and the tips at 800x600 (EXP-0755)
 

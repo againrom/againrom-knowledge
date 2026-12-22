@@ -4396,7 +4396,7 @@ white pixel in two other pictures of the run.
 |---|---|---|---|---|
 | ANIM-327 | In ROM1 drawable `+0x74` becomes 1 on the first 0x401 driver call after message 0x6b of the first position step, not at order acceptance; it returns to 0 on the driver call that finds `+0xa0` zero, with no message sent. | High / Medium | ● active (amended) | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
 | ANIM-328 | ROM1 client arm 0x73 reads only a victim id and a new health: on a loss it adds a numeral, calls the victim's slot `+0x68` and stores the health. It tests no attacker or class; the arm itself builds no other object for a siege rider's hit. | High / Medium | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
-| ANIM-329 | The ROM1 damage numeral is font 2 text drawn from its left edge, shadow at (+1,+1) then face; the face uses the victim owner's 16-word ramp at `L02665`; TileSize scales only its start offset (16 and 48 px). | High / Medium | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+| ANIM-329 | The ROM1 damage numeral is font 2 text drawn from its left edge, shadow at (+1,+1) then face; the face uses the victim owner's 16-word ramp at `L02665`; TileSize scales only its start offset (16 and 48 px). | High / Medium | ● active (amended) | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
 | ANIM-330 | ROM1 plane-4 units (stage 2 or more, or `+0x18c` bit 0x80) are drawn in painter phase 3 with no registration record; an ordinary unit appends in phase 4 after its cell's structure, an air unit in phase 8 at any stage. | High | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
 
 ### ANIM-327
@@ -4470,6 +4470,8 @@ rows are filled from: the loader was read at the copy only.
 **Unknown.** The colour words on screen; they depend on the surface format.
 
 **Extends.** `ANIM-NUM-020`, `TEXT-078`.
+
+**Amended.** By `ANIM-501`: the rows come from `human.pal`, entry 164 at eight brightness steps, two words each; the full level is the entry itself. That grade rises to High.
 
 ### ANIM-330
 
@@ -4710,6 +4712,98 @@ EN `rom.exe`, 800x600, run by `tools/origrun`; launch 7. Table `evidence/derived
 **Confidence.** High for the 180 frames. Medium for other scenes.
 
 **Amends.** `ANIM-387`.
+
+## EXP-0757: number ramp, town birds and town pictures
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-501 | ROM1 damage number ramp: words 2j and 2j+1 of an owner's row are both palette entry 164 (from 0) times (j+1)/8, dark to bright. Full level takes word 15, the entry itself; outside hours 6 to 17 the sky tint is added first. | High | ● active | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md) |
+| ANIM-502 | ROM1 town birds: the wait for the next flight counts from the last active paint, the one that ends the flight, not from its start. The 1000 to 2999 ms length was drawn when that flight began. | High | ● active | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md) |
+| ANIM-503 | ROM1 town entry sets all five picture frames: shop 0, tavern 0, door 8 (shut), and each school figure 0, or 1 when its kept direction or a 4 percent draw starts it. Nothing continues from the last visit's frame. | High / Medium | ● active | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md) |
+
+### ANIM-501
+
+Windows `evidence/nav/r1-rom1/q1-*.txt`. Entry numbers are 0-based indices of a 256-entry palette.
+
+- Source. `graphics\units\humans\human.pal` holds 16 palettes of 0x400 bytes. The units loader `R0395` keeps them at
+  `L10238` and builds one shade table per palette with `R1107(palette, 0x10, 2, 1)`. Palette k belongs to owner index k.
+- Fill. For j = 0..7 the loader copies one table word, at byte offset `0x1f48 - j*0x200`, into words 2j and 2j+1 of the row
+  `L02665 + k*32` (`L24097..L07207`). `0x1f48` is table row 15, entry 0x148/2 = 164; each step goes one row up. The
+  relight `R1368` refills the rows from the same offsets (`L24098..L24099`).
+- Brightness. In mode 2 table row L holds every entry times (16-L)*2/16, clamped (`L10378..L24100`). So the pairs hold:
+
+  | Words | Table row | Entry 164 times |
+  |---|---|---|
+  | 0, 1 | 15 | 1/8 |
+  | 2, 3 | 14 | 2/8 |
+  | 4, 5 | 13 | 3/8 |
+  | 6, 7 | 12 | 4/8 |
+  | 8, 9 | 11 | 5/8 |
+  | 10, 11 | 10 | 6/8 |
+  | 12, 13 | 9 | 7/8 |
+  | 14, 15 | 8 | 1 |
+
+- Tint. The table adds the sky tint to the entry before the factor. It is 0 in hours 6 to 17 (`TERR-LIGHT-014`,
+  `TERR-LIGHT-021`); then a full-level pixel is entry 164 itself.
+- Row choice. `R0566` takes `[owner+8] << 5` (`L02666..L24101`).
+- Pixel. `L14584` draws font `[L02677]` through `R0571`; the glyph loop `R1251` stores `ramp[level]` for each
+  4-bit level (`L24102`, `L24103`, `L24104`, `L24105`). Level 15 is word 15, level 1 is word 1. Levels 2j and 2j+1
+  give one colour.
+
+**Confidence.** High: the refill, the table builder and the glyph loop are read whole; the loader's fill is read to its last
+store, and its palette and table arguments come from `PAL-OWN-007`.
+
+**Unknown.** The packed 16-bit word: it depends on the surface format (`ANIM-447`).
+
+**Amends.** `ANIM-329`: the picture the rows come from is `human.pal`, entry 164. **Extends.** `PAL-OWN-007`.
+
+### ANIM-502
+
+Windows `evidence/nav/r1-rom1/q5-*.txt`.
+
+- Clock. The bird painter `R1917` runs while bit 0x80 of `town+0x208` is set. At the end of every such paint it stores a
+  fresh `timeGetTime` in `town+0xb8` (`L24106`). That includes the paint in which every bird is past its last frame: it clears
+  bit 0x80 (`L11687..L11688`) and then stores the clock.
+- Other stores of the clock in the town code: entry `L12154` and the armer `R1916` (`L24107`). While a flight runs the
+  painter overwrites both.
+- Test. The paint `R1489` arms the next flight when bit 0x80 is clear and its own start time minus `+0xb8` is above the
+  delay `[L11526]` (`L11683..L23980`, unsigned, strict).
+- Delay. The armer returns the value and the paint keeps it. So the delay after flight n was drawn at the start of flight n.
+- The last active paint draws `Town_add.bmp` and no bird (`TOWN-416`). The wait starts there.
+
+**Confidence.** High: the painter and the armer are read whole, and no exit of the painter skips the store.
+
+**Extends.** `TOWN-157`, `TOWN-416`, `TOWN-732`.
+
+### ANIM-503
+
+Windows `evidence/nav/r1-rom1/q6-*.txt`. The sets are in the tail of the loader `R1906`, which entry `R1383` calls at
+`L11570`. For each picture it stores a value and then runs the picture's step helper once.
+
+| Picture | Frame | Stored | Helper | Frame after entry |
+|---|---|---|---|---|
+| tavern | `+0x168` | -1 (`L24108`) | `R1922` | 0 |
+| door | `+0x1a0` | 9 (`L24109`) | `R1926` | 8, picture `T08` |
+| fighter school | `+0x1cc` | 0 (`L24110`) | `R1924` | 0 or 1 |
+| mage school | `+0x1d4` | 0 (`L24111`) | `R1925` | 0 or 1 |
+| shop | `+0x1e0` | -1 (`L24112`) | `R1923` | 0 |
+
+- Door. All arms of the helper give 8: no gate available stores 8, the pointer on the gate takes 9 to 8, any other place
+  clamps 10 to 8.
+- School figures. The directions are process statics (`L11559` fighter, `L11560` mage), and entry does not reset them. A
+  direction +1 left from the last visit gives frame 1; -1 gives frame 0 and direction 0; 0 gives frame 1 when
+  `rand()%100` is above 95, else 0. So an opening that ran at the last leave starts again from frame 1.
+- After that entry clears the flag word `+0x208` (`L12151`) and the gate latch `+0x1a4` (`L12152`). The shop, the tavern and
+  the school figures then stand until a pointer message or a draw arms them.
+- The first paint of the visit can run the hub `R1908` once. With the pointer on an available gate the first door frame
+  seen can be 7. A tavern, shop or school figure does not move in it.
+- Leave `R1912` and the unloader `L11518` write none of the five frames.
+
+**Confidence.** High for the stores, the helper results and the entry order. Medium for what the first paint shows, which
+depends on the 67 ms hub test and on the pointer.
+
+**Amends.** `TOWN-402`: the kept directions act at entry. `TOWN-477`: its Unknown on the door. **Extends.** `TOWN-401`,
+`TOWN-403`: the door's start value at entry.
 
 ## Structures that cast: what the client is told (EXP-0756)
 
