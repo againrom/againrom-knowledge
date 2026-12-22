@@ -1130,6 +1130,12 @@ session matrix, whose diagonal is forced to 0x12. No comparison of the player co
 the type-5 case, the Player builder or the diplomacy routine as read (the type-0 count reader was not read).
 — R2-ENGINE-1291
 
+The cast message of a casting building's temporary unit is sent only for Delivery 2 spells, with the unit's cell: type 0x8b, or 0x8c for row 11 (R2-ENGINE-5701, High / Medium, amending R2-ENGINE-2807).
+Casting buildings walk the world unit list from its head, in the order units were placed, and draw one of the units in range at random (R2-ENGINE-5720, High / Medium, amending R2-ENGINE-1560).
+A unit placed at health 0 is in state 0 from its first step, counts N steps down and dies at step N + 1 when its kind is above 1 (R2-ENGINE-5703, High / Medium).
+An action number whose node was not built is appended to the trigger as subscript 0, the first built action (R2-ENGINE-5702, High).
+A map creature's book comes from Units values 0x30, 0x32, 0x34 and, replacing it, the knownSpells mask 0x38 (R2-ENGINE-5717, High / Medium).
+
 A pair of Players whose words the type-5 rows do not fill starts with the value the session join gave it from the
 default bytes 1, 1, 0, 0: 1 both ways when exactly one of the two Players' kind bytes (M[n][0], M[i][0]) is zero, else
 0 (no decoded base-register store at Session +0xa8bc..+0xa8bf found, Medium: other write forms not swept; R2-ENGINE-2652
@@ -1379,7 +1385,7 @@ Script action 28 moves every item of U's pack to V's when V's pack holds fewer t
 
 In EN, goods of a map sack with a unit owner go to the unit of the highest type-6 index placed with that identity: the builder registers the rows in index order, the stage fills its unit table in unit-list order and a later unit replaces an earlier one of equal key (the RU builder order is Medium). The earlier unit gets none of that stock. High for the table, Medium for the RU builder order, the file's row order and units registered by other callers (R2-ENGINE-2345, amending R2-ENGINE-1326 and R2-ENGINE-1818). The second registration site, `L2.05677`, is the Outpost respawn, which re-registers its members after the map load.
 
-The EN insert-at body `L2.08358` is read and equals RU (R2-ENGINE-2338, amending R2-ENGINE-1803). The EN armour copy constructor `L2.08833` is read; which copied byte is the durability stays unread (R2-ENGINE-2340, amending R2-ENGINE-1867). The reward list builder `L2.00058` is read for its clamp 250..16383000, its gold entry and its skill entry; the RU ordinary-item and class-0xfffd selection arms are now identified by R2-ENGINE-2369 (R2-ENGINE-2342, amending R2-ENGINE-943).
+The EN insert-at body `L2.08358` is read and equals RU (R2-ENGINE-2338, amending R2-ENGINE-1803). The EN armour copy constructor `L2.08833` is read; no copied byte was found to be a durability (Medium; R2-ENGINE-2340, amending R2-ENGINE-1867; R2-ENGINE-5770). The reward list builder `L2.00058` is read for its clamp 250..16383000, its gold entry and its skill entry; the RU ordinary-item and class-0xfffd selection arms are now identified by R2-ENGINE-2369 (R2-ENGINE-2342, amending R2-ENGINE-943).
 
 | 11a field | Role in the delivery census | Claim |
 |---|---|---|
@@ -1400,6 +1406,10 @@ The RU `call [reg + 0x64]` and `call [reg + 0x68]` sites near the kill route R2-
 Terrain step cost per type (second game, EN and RU allods2.exe): code defaults 8,8,9,14,6,12,11,16,8,6 for Land to Road, the world.res map.reg entry 8,8,8,14,6,12,8,16,8,6; no map field carries a cost in the readers found (R2-ENGINE-2536; High for the values, Medium for which set applies, Medium for the absence of a map field). The entry `data/map.reg` exists in `world.res` of EN and RU and `world_srv.res` of RU, three equal copies, among the `.res` archives at the top level of the two install roots; no loose-file listing is committed (R2-ENGINE-2593).
 
 The slot +0x44 route `L2.03328` stamps a client unit when the owner gate (R2-ENGINE-648) passes and both screen offsets +0x54 and +0x58 have low five bits 0x10 and its cell differs from +0xc8 and +0xcc; a stamp before the 32nd refresh tick is not excluded for a fresh hero. — R2-ENGINE-648, R2-ENGINE-2832
+
+Before its first stamp a loaded unit's +0xc8 and +0xcc hold what the heap left (Medium), so its first centred update after a projected frame stamps if the owner gate passes and +0x10a is not 0, as a rule before the 32nd tick; the refresh counter is not reset by a LOAD (EN, Medium). — R2-ENGINE-5731
+
+Map objects are drawn from the view plus a margin with no map test: at most cells x 4..W-5 and y 4..H-1 while the scroll set the origin; a LOAD stores the saved origin without that limit (EN; reach after it Medium) (High / Medium). — R2-ENGINE-5732
 
 ## Placement defence and absorption (additions)
 
@@ -1791,3 +1801,11 @@ Script action 24, the cast at a unit, passes its power to the caster's sphere sk
 - Second game: in EN and RU the number of a `[maps]` entry limits a map's time in the server-only mode to number x 57600 session ticks; its parser has no key for a game type or another time limit (R2-ENGINE-5616, High / Medium).
 - Second game: the RU client shows notice codes 0xc and 0xd as a countdown for 5000 ms, keeps the arena score through 0x5a, 0x5b and 0x5c and leaves the map on 0xc3; the EN client has no arm for them (R2-ENGINE-5617, High / Medium, amending R2-ENGINE-4582 and R2-ENGINE-4583).
 - Second game: a walking client unit moves on every update and lands on the next cell's centre on the last; its projected offsets are those of the last projection, so the centre test passes one update after a frame that showed it there (Medium for the frame order) (R2-ENGINE-5619, High / Medium, amending R2-ENGINE-4398).
+- Second game: in the arena of the RU server a kill of a person by a living person gives the killer 1, allies included; a death by a monster, or by a killer who has fallen, takes 1 from the dead. The key `fraglimit` of `[settings]` sets the limit; the shipped files have none (R2-ENGINE-5760, High / Medium, amending R2-ENGINE-5617).
+- Second game: the arena's result window is centred, with a title by the reason (1 score, 2 time), the players by falling score, the own row in another colour. The -50 of the round's end does not reach a hero whose fall is over (state 0x10): he left the owner's unit list; his score is cleared and he asks for the return as usual (R2-ENGINE-5761, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4583).
+- Second game: unit word +0x94 is the current health and +0x96 its maximum: the damage object subtracts the blow from it (R2-ENGINE-5762, High, amending R2-ENGINE-4583).
+- Second game: the countdown line plays `Sfx15` "message" and has the common colour of message lines, white by default (R2-ENGINE-5763, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4582).
+- Second game: the RU server loads the next `[Maps]` entry by itself after the last human Player is gone, in a new session; the clients have to join again. The server-only mode of the EN `allods2.exe` goes to its main state (both Medium) (R2-ENGINE-5766, High / Medium, amending R2-ENGINE-5616, R2-ENGINE-4581).
+- Second game: `allods2.exe` sends no countdown, in its server-only mode neither (R2-ENGINE-5767, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4582).
+- Second game: no durability was found in items (Medium: byte +0x47 has no known use, copied pointers and worn armour were not followed): no field read is lowered in a fight or by a death (R2-ENGINE-5770, High / Medium, amending R2-ENGINE-5075, R2-ENGINE-2340, R2-ENGINE-1867).
+- Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).

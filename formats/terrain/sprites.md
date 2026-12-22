@@ -127,6 +127,7 @@ key    = the unit's effect list holds kind 0x26 (invisibility)
 first  : key absent                          -> shroud cell [L04368]
          key present, owner row bit 3 clear  -> the routine draws nothing
          key present, owner row bit 3 set    -> shroud cell [L04335]
+         bit 3: the local player, and each player who holds him as an ally (UNIT-673)
 second : only if key absent and the Smoothing option cell [L04367] != 0,
          shroud cell [L04335]                                          (TERR-191)
 arm    = flat (vt+0x1c)    for an instance of CAirUnit, both main-pair silhouettes

@@ -599,7 +599,7 @@ current account.
 | MAGIC-AIBIT-082 | (rom.exe) Two AI decisions read bit 20, neither of them gates an action, and the second is one case of a general no-restack rule. | High / Medium | ● active | [EXP-0179](../experiments/EXP-0179-effect-action/) |
 | MAGIC-EFFLOOK-083 | (rom.exe) The effect list at the drawable has one reader, `R0615`, and its complete call-site set is fourteen addresses over six routines, all in the presentation layer. | High | ● active | [EXP-0182](../experiments/EXP-0182-effect-at-actor/) |
 | MAGIC-STONEDRAW-084 | (rom.exe) The `stone_curse` arm of the unit draw has two parts: it replaces the frame index with the facing, and it replaces the shade table with a greyscale one. | High / Medium | ● active | [EXP-0182](../experiments/EXP-0182-effect-at-actor/) |
-| MAGIC-INVISOWN-085 | (rom.exe) The per-player bit that gates the invisibility sprite is an ownership test: an `invisibility` element hides the unit from every client except its owner's. | High / Medium | ● active | [EXP-0182](../experiments/EXP-0182-effect-at-actor/) |
+| MAGIC-INVISOWN-085 | (rom.exe) The per-player bit that gates the invisibility sprite is an ownership test: an `invisibility` element hides the unit from every client except its owner's. | High / Medium | ● active (amended, partially retracted) | [EXP-0182](../experiments/EXP-0182-effect-at-actor/) |
 | MAGIC-089 | (rom.exe) Heal and Drain Life carry an eight-output particle cohort with a constant, tile-scaled vertical step. | High | ✔ promoted | [EXP-0189](../experiments/EXP-0189-spell-visual-algorithms/) |
 | MAGIC-090 | (rom.exe) Heal and Drain Life append a 3–5-particle elliptical cohort on each rebuild whose unsigned countdown is at least 8. | High | ✔ promoted (partially retracted) | [EXP-0189](../experiments/EXP-0189-spell-visual-algorithms/) |
 | MAGIC-091 | (rom.exe) Shield Component A is a sampled midpoint circle transformed into two ordered kind-44 records per source point. | High | ✔ promoted | [EXP-0189](../experiments/EXP-0189-spell-visual-algorithms/) |
@@ -1203,6 +1203,8 @@ on this code read is not independent corroboration.
 **Original status.** ● active
 
 **Evidence.** [EXP-0182](../experiments/EXP-0182-effect-at-actor/)
+
+**Amended.** Partially retracted by EXP-0761 (`UNIT-673`). The bit is also set for each player who holds the local one as an ally, so the gate passes his invisible units too. The instruction chain stands.
 
 ### MAGIC-089
 
@@ -8235,3 +8237,73 @@ Arm `L24174..L05229` of `R0003` (EXP-0163 `evidence/listing-spell-arms.txt`), wi
 **Unknown.** Nothing the question asks.
 
 **Extends.** `MAGIC-302`, `MAGIC-301`. **Amends.** `MAGIC-862`: the amount it left open.
+
+## Books of two unit classes, the arrival relocation, a scroll cast by several (EXP-0761)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-884 | ROM1: a second read of `UNIT-167` agrees: classes 0x47 and 0x48 get their books from constants in the code. For 0x47 the tier byte `+0x4b` picks one of four lists; for 0x48 the list is always 2, 8, 11, 14, 17, 20. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| MAGIC-885 | ROM1: the arrival arm of Spell 0x1a (Teleport) relocates the caster at once: it calls `R1055` with the target cell and tests no movement kind itself. The relocation asks the actor's slot `+0x1c` (size) and its pass mask, never `+0x20`. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| MAGIC-886 | ROM1: a scroll cast with several units selected sends one record that lists every selected unit. The server takes the scroll from the pack of the last unit listed, by the item index of the record; if its pack lacks it nothing is cast. | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+
+### MAGIC-884
+
+Windows `evidence/nav/r2-rom1/q17-*.txt`.
+
+- The arm of `R0184`'s unit setup tests the class for 0x47 and 0x48 (`L16836`, `L20293`) and makes a book if there is none. For 0x47 it jumps by tier
+  1..4 through `L17379`; another tier adds nothing.
+- Each spell is a fresh 0x14-byte Spell object: the id is the immediate operand of a `push` before the constructor `R0463` and again before the book
+  insert `R0464`. No table is read.
+
+  | Class, tier | Spell ids | Skill words |
+  |---|---|---|
+  | 0x47, 1 | 2, 3, 13 | `+0xaa` 30, `+0xae` 30 |
+  | 0x47, 2 | 2, 3, 13, 11, 27 | `+0xaa` 50, `+0xae` 50, `+0xac` 60, `+0xb2` 20 |
+  | 0x47, 3 | 2, 8, 11, 14, 27 | `+0xaa`, `+0xac`, `+0xae`, `+0xb2` 50 |
+  | 0x47, 4 | 2, 8, 11, 14, 17, 20 | `+0xaa`, `+0xac`, `+0xae` 90, `+0xb0` 0 |
+  | 0x48, any | 2, 8, 11, 14, 17, 20 | `+0xaa`, `+0xac`, `+0xae` 99, `+0xb0` 20 |
+
+- The skill words are immediates of the same arm.
+
+**Confidence.** High: the arm is read whole and the ids are operands. The unit rows were not read here; that they hold no spell is `UNIT-167`'s.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `UNIT-167` (row spells -1; Astral 30 at tier 4).
+
+### MAGIC-885
+
+Windows `evidence/nav/r2-rom1/q8-*.txt`.
+
+- The switch reads the Spell's id byte `+8` and jumps through `L03242` (`L03243`). Entry 0x1a is `L05853`.
+- The arm reads y and x of the target Position, pushes them with the actor and calls `R1055` (`L24264..L16009`). Then it sends event 0x20 with 0
+  (`L24265..L05854`). It ignores the return value.
+- `R1055` calls slot `+0x1c` for the size (`L15942`), tests every cell of the footprint in plane `+0x20000` against mover byte `+5`
+  (`L05855`), then asks `R0048`. Either refusal ends the relocation. So the movement kind counts only through the mask in mover `+5`.
+
+**Confidence.** High: the arm, the table entry and the body up to the stores are read.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MAGIC-TELEPORT-356`.
+
+### MAGIC-886
+
+Windows `evidence/nav/r2-rom1/q11-*.txt`, `r3-rom1/q11-actor.txt`, `r2-rom1/q20-arm.txt`.
+
+- Senders. `R0090` (cell) and `R0091` (unit) use one static record. With a scroll chosen (`[campaign+0xec]+0x74` of 0 or more) they turn
+  code 0x1f into 0x26 and 0x1e into 0x25 and put the item index `+0x78` in the record at `+0x10`.
+- Units. The walk over the map objects adds each object with the selected flag `+0x7c` through `R0092`. The spell test of the book is skipped
+  for a scroll. One send follows the walk (`L24266`).
+- Server. The common head of `R0061` resolves the listed units one by one into the same local `[ebp-0x18]` (`L24267`, `L20700`). The scroll arm
+  takes the item from that actor's pack (`L24268..L18704`): the last unit of the list. An index beyond his pack ends the command
+  (`L15365`). A last id that names no unit makes the arm read through a null pointer (`L24269`). The whole group is then given to the setter.
+- The list order is the walk order of the map objects, the first is the primary (`UNIT-440`). So the holder of the shown pack is first,
+  not last.
+
+**Confidence.** High for the record, the loop and the arm. Medium for a game: whether a scroll can stay chosen while three units are selected was
+not read, and a wrong item at the same index of the last pack would be used only if it is a scroll (`ITEM-365`).
+
+**Unknown.** The run: EN, three units selected, a scroll chosen in the pack before the group is made; look which pack loses it.
+
+**Extends.** `MAGIC-TELEPORT-365`.

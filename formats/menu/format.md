@@ -745,8 +745,8 @@ not read. — MENU-243
   state 3, 7 or 8. Released on the panel it is worn again; if the panel refuses, it goes to the pack. — TOWN-774
 - The experience row of the sheet prints the experience total, for hero and mage the sum of the six skill experiences, with no limit, at level 7 and for a drawable with flag bit 0.
   A hired unit has no such row (Medium). — UNIT-662
-- The unit sheet uses level 7 for the local player's hero and 0 (name and side label) for another player's. The knowledge
-  table acts on classes 0x40 and above only. Medium. — MENU-271 (partially retracted)
+- The unit sheet uses level 7 for the local player's hero and 0 (name and side label) for another player's, except a player who holds the local
+  one as an ally: his hero has level 7 too. The knowledge table acts on classes 0x40 and above only. Medium. — MENU-271 (partially retracted), UNIT-673
 - While the documents panel is open, bit 0x4000 of `+0x3dc` keeps the idle routine from the simulation, 0x401 and 0x402
   passes in the local phase 2; the network client and phase 3 are not held. The close does not reset the pacer. That music
   goes on is Medium. — MENU-272
@@ -831,3 +831,15 @@ Bit 9 of `+0x3dc` is set when the statistics page `+0x358` opens and cleared whe
   service pass. — MENU-345
 - In one EN run with no stored SoundRandom the music player was in random mode while the Random Order box stood empty,
   and it stopped 0.68 and 0.74 s after Stop called the fade (MENU-425, Medium).
+
+## Save dialog and music player (first game)
+
+- The Save dialog's row 0, "<<< Empty Slot >>>", makes a new file `gameNNNN.sav` with the lowest free number, counted from 0. Save is
+  disabled while the title is empty. A typed title equal to a listed one overwrites that file, and a changed title with a save's row
+  selected overwrites that save; no question is asked. Delete asks first and does nothing on row 0. — MENU-472
+- The music player's stop keeps the buffer and its position, and start plays on from there. A list replace opens a random track of the new list
+  from its beginning. The main menu, the town and hero creation keep a list whose first entry is already theirs; every other screen
+  replaces it. After a film from the cutscene list the menu music goes on where it stopped. — MENU-474
+- Opening the Load dialog, the cutscene list or the hall of fame does not stop the music. — MENU-475
+- The fade takes a duration argument of 2000 ms, cut to the stream time left, which sets its slope; the music stops when the volume is below -80 dB. Its two callers are the Sound Options Stop and the
+  fixed-track routine. — MENU-476

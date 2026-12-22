@@ -32,6 +32,9 @@ that update outcome state. — TRIG-EVAL-001, TRIG-COND-003, TRIG-ACT-004,
 TRIG-CMP-006, TRIG-FIRE-007. TRIG-COND-003 is partially retracted for its
 check-22 completed-movement implication; the dispatch and evaluation facts remain.
 
+The binder copies the once word inside the loop over the three pairs, for each pair with both ids nonzero. A trigger whose first id is set but
+which has no full pair keeps 0. — TRIG-263
+
 ## Reference map
 
 | Reference | Contents |

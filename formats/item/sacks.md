@@ -271,3 +271,8 @@ when a player enters or resumes a mission, and one sack at once by an item, deat
 once per 16 sub-ticks announces each sack to every player not yet told. So a gold-only sack, for which the gold drop sends
 nothing, is announced at the next walk; gold added to an announced sack sends nothing and leaves the picture (Medium in
 play). — `ANIM-436`
+
+## Dropped gold
+
+Command 0x23 needs the Player, a first unit in his list and an amount above 0 and within the purse. It tests nothing else of the unit. The sack goes to the
+wanted cell when that is within 2 cells of the unit on both axes, else to the unit's own cell (ITEM-362, High).

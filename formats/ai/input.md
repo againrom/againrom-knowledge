@@ -348,7 +348,8 @@ sub-ticks 5 to 7 (AI-1534).
 Both LOAD consumers store those GameOptions, View and `SpellBook/Pressed`
 leaves back into the fields the writer reads; the town consumer discards
 `SpellBook/IsOpen`, and the mission consumer reconciles both panels and stores
-the group number of `Objects/Group0..9` at object `+80`. — SAV-1485,
+the group number of `Objects/Group0..9` at object `+80`. The mission
+consumer also puts the save's `Character`/`Name` into frame `+0x430`, over the join name `Self` (UNIT-686). — SAV-1485,
 SAV-1486, SAV-1487
 
 ### Book identity and selection predicates
@@ -809,6 +810,10 @@ read tests no inn or school class (SHOP-202). The pointer and the readout over a
   (TRIG-216).
 - Drawable `+0x7c` is the selected flag (UNIT-440, AI-SELECT-065). The primary is the first flagged object in the walk of
   the map `view+0x9b8`; no hero comes first by rule (UNIT-440).
+- The entry of a new mission sets no selected flag. After a new game the hero is unselected; in a later mission he keeps the flag the end of the
+  last map gave him, unless something in between changed it (Medium) (UNIT-685).
+- With no list the mission pack strip draws `main.txt` row 51, "No hero selected": at no selection, at two or more units, and at a single
+  unit without class bit 0 (MENU-478).
 - In one EN run selecting a hired unit by its group key while the hero held a pack item put the item back at the front
   of the hero pack; the release over the hired figure did nothing (UNIT-603, Medium).
 - Held gold released on the map sends the primary's cell, or that of a hero under the pointer within 2 cells, never the
@@ -973,3 +978,20 @@ First-game structures that cast (type-9 entries with a building id):
   then on by the same decay), a loaded stage 4 at -601 to -10000 at the first dead-list walk (UNIT-650, High / Medium).
 - A script or structure cast at a body acts as at a living unit (Medium). Heal needs health above -10, Drain Life takes no more than health + 10, and
   Control Spirit needs a stage 2 body on the cell (MAGIC-872, High / Medium).
+
+## Heal range, order letters, scrolls and the diplomacy window (first game)
+
+- Order letters. A, M, G, D, C, S, T and R open modes 1 to 8 with no test of the Ctrl latch. Needed are a selected object and a selection mask without
+  a structure and bit 2 (AI-1613, High / Medium).
+- A held item. When a group key takes the selection from the holder, the item goes back to the pack at the first visible cell. A release over a hired
+  man selects nobody and drops it on the ground at the holder's cell (Medium). A box with an item in hand was not shown (ITEM-366, High / Medium).
+- Sheet level 7 also stands for the heroes of a player who holds the local one as an ally, since bit 3 of the row stands for him too (UNIT-673,
+  MENU-271, partially retracted; Medium).
+- Scroll orders 0x25 and 0x26. The arm tests that the item exists, that it has a first effect and that the effect's kind equals 0x29. It tests no
+  kind of the item itself (ITEM-365, High).
+- With several units selected a scroll cast is one record that lists them all. The server takes the scroll from the last unit listed
+  (MAGIC-886, High / Medium).
+- Heal scans. Both scans gather units by covered cell in the square of the spell's Max Range around the caster's own cell, then drop hostile and unseen
+  invisible ones. The edge gap of two footprints is not read. Fliers are not in the list (AI-1610, AI-1561, High / Medium).
+- The starting hero is torn down by the same rule: 8 sub-ticks after the death sub-tick for a fighter, 12 for a mage, at health -10 or less. The full
+  tick's reporter can set his health to -50 and send the loss message before that (UNIT-674, UNIT-214, High / Medium).

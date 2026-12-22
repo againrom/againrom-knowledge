@@ -1216,7 +1216,7 @@ The list `#tips4` counts is the deal table's own list (no read code rebinds it; 
 
 ### Tip latches and persistence
 
-No tip has a show-once latch. Close (0x45a) and the room leave delete the panel, and an entry that builds no panel deletes a leftover one, so a room tip shows again at each entry while TipsMode is set. The shop's `#tips4` latch and the generator latches reset at each entry (`R2-ENGINE-310`, High). No tip state is saved; SAVE and LOAD neither keep nor reset a tip (`R2-SESSION-140`, High / Medium).
+No tip has a show-once latch. Close (0x45a) and the room leave delete the panel, and an entry that builds no panel deletes a leftover one, so a room tip shows again at each entry while TipsMode is set. A LOAD into a town uses the same entry, so its tip appears again (R2-ENGINE-5737, High). The mission tip is deleted by Close and by the next tip message with TipsMode on; no deletion by a LOAD or by the end of a mission was found (EN, Medium; R2-ENGINE-5753). The shop's `#tips4` latch and the generator latches reset at each entry (`R2-ENGINE-310`, High). No tip state is saved; SAVE and LOAD neither keep nor reset a tip (`R2-SESSION-140`, High / Medium).
 
 TipsMode is the HKLM value `TipsMode` under EN `SOFTWARE\Rage of Mages 2` and RU `SOFTWARE\1C\Allods 2`, default 1. It is read once at startup and written at exit and after a cutscene through a handle opened with KEY_READ; inferred from that access mask, not observed, the write would be refused on Windows NT, so changes may not persist (`R2-ENGINE-311`, High; Medium for persistence). It gates every panel creation and the generator retexts, not the `#tips4` retext. Clearing it leaves an open popup until Close, leave or the next entry (`R2-ENGINE-311`).
 
@@ -1688,7 +1688,7 @@ Shop cancel and leave. Cancel uses the shelf tag in RU and EN for every copied i
 
 Inn registry. Every inn the map's building loader makes has a record; the records are visited by bucket (id >> 4) mod 17 upwards, the newest first within a bucket, then the queued events run. Event 7 takes one item from every carrier in range and credits the last in player-list order. Entries of other owners with the same item and inn fail, so an earlier carrier loses the item and the quest (R2-ENGINE-5078, High / Medium).
 
-Offer clean-up. An inn's counter runs without a start condition; above 120 passes with no visitor the inn's offers are deleted. The request 0xaaaaaaaa comes only from closing an inn page with +0x13c nonzero. The player-wide delete `L2.03151` runs at a map load and at a disconnect; no inn or unit destructor and no mission end calls it. Single entries are also removed by another player's kill (R2-ENGINE-4521) and at the giving Inn's entry when failed (R2-ENGINE-4522) (R2-ENGINE-5079, High / Medium). A SAVE does not hold the counter: after LOAD it is 0 (Medium: no later writer found) (R2-ENGINE-5676, High / Medium).
+Offer clean-up. An inn's counter runs without a start condition; above 120 passes with no visitor the inn's offers are deleted. The request 0xaaaaaaaa comes only from closing an inn page with +0x13c nonzero. The player-wide delete `L2.03151` runs at a map load and at a disconnect; no inn or unit destructor and no mission end calls it. Single entries are also removed by another player's kill (R2-ENGINE-4521) and at the giving Inn's entry when failed (R2-ENGINE-4522) (R2-ENGINE-5079, High / Medium). A SAVE does not hold the counter: after LOAD it is 0 (Medium for writes through an index or a block copy, R2-ENGINE-5772) (R2-ENGINE-5676, High / Medium).
 
 Modal bit. Application +0x404 bit 8 is read as "modal box open". In a campaign each shop enter opens the greeting `shop\npc31m%d` when the DLL returns a topic, so the bit is set while that greeting covers the shop (R2-ENGINE-5080, High / Medium).
 
@@ -1762,7 +1762,9 @@ compares 1..total with running sums; a draw that falls in an unnamed row is repe
 
 **Global map travel.** With L route points, each map paint draws up to point min(c, L - 1) and adds 8 to c. The travel ends when
 c > L and the frame count has run out. The 100 ms timer paints the map; a repaint of the whole view stack also advances the
-travel. A press starts c at 8 and a second press skips to the end (R2-ENGINE-5162, High / Medium).
+travel. A press starts c at 8 and a second press skips to the end (R2-ENGINE-5162, High / Medium). The first paint after the press
+draws up to 8 dots and leaves 16; only the page's entry clears the Cross counter (R2-ENGINE-5734, High). A skip with no travel
+running writes nothing (R2-ENGINE-5733, High).
 
 **Map text in select mode.** Name: font 4, brown (65,47,20), centred at (230,27). Description: font 2, a 16-step ramp from
 (192,180,120) to (32,32,32), centred at x 230, first line y 48, step 10. Lines break at spaces only. A word that with the
@@ -1898,7 +1900,22 @@ Square and map: the Kaarg gate requested one sound on entering and one on leavin
 The Drop Gold window reads its text as a decimal number with fraction and exponent, clamps it to 0..purse and drops the fraction; what a text without a digit gives is Unknown (R2-ENGINE-5550, High / Unknown).
 A gold drag starts at a purse of 0 or below too, with 0 or the negative sum in the hand; the amount window opens only on a double click (Medium) with a purse above 0, never by Shift (R2-ENGINE-5557).
 Variable 0x301, which the gate of town 1 needs, has one store of 1, the inn talk of topic 10; in play that is the stage-10 speaker in that town (Medium) (R2-ENGINE-5558).
+The click on the gate of town 1 asks for variable 0x301 only: 0 opens the dialogue `plagatguard`, else it leaves for the global map; no places are counted (R2-ENGINE-5738, High, amending R2-ENGINE-5558).
+Town 1 square: the pointer requests a sound at the shop, the inn, the gate and the menu, not at the school or the four figures; the first hover of a visit off a shut gate requests Guard2, wherever it is (R2-ENGINE-5739, High).
+Town square with the pointer at rest: the paint makes the first hover call once more than 67 ms have passed since the last one (R2-ENGINE-5752, High).
+Shop shelf: a whole item taken leaves an empty record at its index and an empty cell; later items stay. The hero row and the deal table close the gap (R2-ENGINE-5740, High).
+The mission strip shows the pack of the one selected unit with the human bit (types 0x20..0x3f); otherwise it draws main.txt row 0x33. Hires 1..7 have other types and get the text (Medium), and the hero panel does not serve them (R2-ENGINE-5754, High / Medium, amending R2-ENGINE-5671).
 Every well that is not full gains one charge per 960 session ticks, in sight or not (R2-ENGINE-5556, amending R2-ENGINE-1817).
 On a networked map the death call of a hero sends the sack, if one is made, and then the health; the two lines normally come with that health record (Medium). The return waits for Space, and the sack stays until a pickup (Medium) (R2-ENGINE-5559, High / Medium, amending R2-ENGINE-5075).
 That gold rule is the mission strip's. In the hero row of the shop a press stores the cell, motion takes 1 gold, with Shift all, at any purse, and no amount window opens; a double click takes 1 and puts it back. Let go, the gold returns to the row and raises the client's own purse number by the held sum (Medium: no run). The item the strips refuse is Quest Treasure, not money. The inn has no strip (R2-ENGINE-5586, High / Medium, amending R2-ENGINE-5557 and R2-ENGINE-5012).
 In the shop's hero row a double click (Medium) gives a potion to the same use routine as in a mission; whether an effect that lasts for ticks runs on in a town was not read (Medium). A scroll goes back to the row and leaves the view in the cast mode with no aiming pointer; the step to the next person ends the mode but leaves both persons selected, so the hero panel refuses items (Medium: no run). A book is used up only by a mage without the spell. The RU place routine has one more test, for a game joined through its connect window (R2-ENGINE-5672, High / Medium, amending R2-ENGINE-5012). The mission strip and the mission's hero panel follow the same item rules (R2-ENGINE-5670, R2-ENGINE-5671).
+
+The click pickup order carries the first shown cell of the hero's strip; the server stores it as the bag's insert index +0x1c and inserts picked-up items there, while equal stackables merge (R2-ENGINE-5705, High / Medium, amending R2-ENGINE-2977 and R2-ENGINE-5524).
+
+- Second game: the death call of `allods2.exe` makes a hero's sack before it reads a mode, in single player as on a network, without gold. The RU server keeps the worn items in game types 1 to 3; the bag falls in 1 and 2 and stays in 3 (R2-ENGINE-5768, High / Medium, amending R2-ENGINE-5075, R2-ENGINE-1864).
+- Second game: a cell refuses a sack when bit 0 of plane two is set: blocking building cells, statics, impassable tiles and water, the map's border and a Wall of Earth (Medium: no other setter was found); a unit does not refuse it (R2-ENGINE-5769, High / Medium, amending R2-ENGINE-2910).
+- Second game: no durability was found in items (Medium: byte +0x47 has no known use, copied pointers and worn armour were not followed): no field read is lowered in a fight or by a death (R2-ENGINE-5770, High / Medium, amending R2-ENGINE-5075, R2-ENGINE-2340, R2-ENGINE-1867).
+- Second game: a network hero whose body was raised by a spell can still return (Medium: his object is never reused): the raise builds another unit and leaves the hero's health at -10001 (R2-ENGINE-5771, High / Medium).
+- Second game: no step of a LOAD was found to write the inn's offer counter after the constructor's 0 (Medium) (R2-ENGINE-5772, High / Medium, amending R2-ENGINE-5676).
+- Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).
+- Second game: the damage of every area spell with damage (Fire Ball, Wall of Fire, Blizzard, Acid Stream) reaches the blow resolver and its hook with the caster; the area routine then calls the hook a second time (R2-ENGINE-5777, High / Medium, amending R2-ENGINE-2534).

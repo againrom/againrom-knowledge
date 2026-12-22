@@ -110,7 +110,7 @@ tile word directly: `R1657` projects the pair onto a **per-vertex** dword grid e
   3. AI visibility uses a separate array (below); passability reads the block planes (`MOVE-DOM-027`). The direct immediate-reference negative does not cover byte-wide tests of the high half.
 - **Persistence.** Bit 15 is saved; bit 14 is recomputed. The save tail's `&YA1` registry stores `Fog.FirstState` (int32) and `Fog.Data` (int32[]) as run lengths over W*H cells in `idx = col + row*W` order. The runs sum to the cell count. Store is `R0084`; load is `R0099`, which ORs in the decoded word. The ALM plane supplies the initial state; the saved runs restore exploration. The 32-tick clear and stamp rebuild bit 14. The no-persistence clause of `TERR-FOG-087` is retracted; its earlier compressed-body size argument did not describe this tail record (`SAV-FOG-061`, `TERR-FOG-145`).
 - **Edge.** The map border is black because it is never seen: level 16, the same mechanism at its maximum, and the 7-cell stamp margin of `TERR-FOG-080` (superseded) is why it is never lit. There is no separate edge treatment.
-- **Reveal.** Permission to stamp is bit 3 of `[[mapView+0x9b4]+0x38][player]`, and that array has three writers: the setup store in `R0709`; dispatcher opcode 33 (`0x21`, arm `L07808`), which writes one entry at `L07804`; and dispatcher opcode 45 (`0x2d`, arm `L07805`), which resizes the array and copies it wholesale out of the message body at `L07807` (destination `[[view+0x9b4]+0x38]`, source `msg+0xe`, length `[msg+0xa]*2` bytes). The opcode is `3 + (slot - L02524)/4`, from the dispatcher's own jump-table indexing. A wholesale copy carries no displacement in the bulk copy.
+- **Reveal.** Permission to stamp is bit 3 of `[[mapView+0x9b4]+0x38][player]`, and that array has three writers: the setup store in `R0709`; message 0x97 (arm `L07808`), which writes one entry at `L07804`; and message 0xb9 (arm `L07805`), which resizes the array and copies it wholesale out of the message body at `L07807` (destination `[[view+0x9b4]+0x38]`, source `msg+0xe`, length `[msg+0xa]*2` bytes). The dispatcher takes a byte from `L02523 + number - 3` and jumps through `L02524` by it. A wholesale copy carries no displacement in the bulk copy.
 
 TERR-FOG-086 is partially retracted for its individual-corner equivalence and
 its exhaustive two-effect and global simulation-negative meanings. Its two
@@ -280,3 +280,9 @@ corner passes; separate raw 0x8000 and 0x4000 corners also pass. The clicked
 word alone does not decide, and no individual-visible-corner equivalence is
 claimed. Arming, scheduling and unread downstream predicates remain open.
 — TERR-CLICK-262
+
+## Whose units open the local view
+
+The trigger and the stamp test bit 3 of the local player's word for the owner of the unit, then the unit's sight word. They do not compare the owner with the
+local player. The server sets the bit for each player who holds the local one as an ally: his units open the ground here, and the local player's own alliance
+with him does not (UNIT-673, High / Medium).

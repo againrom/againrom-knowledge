@@ -965,7 +965,7 @@ would settle these, but no original program ran in this experiment.
 |---|---|---|---|---|
 | TAVERN-ORDER-038 | Stock IDs come from the lowest free bit; cells follow bucket order, including ID-to-bucket wrap. | Medium | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 | TAVERN-STAY-039 | Read hire and talk handlers retain cell order; activation rebuilds lists and clears heard missions. | Medium | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
-| TAVERN-LIMIT-040 | Named hire bodies test price and unlock state; a global party-size ceiling remains unproved. | Medium | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
+| TAVERN-LIMIT-040 | Named hire bodies test price and unlock state; a global party-size ceiling remains unproved. | Medium | ● active (amended) | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 | TAVERN-ACCEPT-041 | Exit removes the heard offer pair; before exit the same pair can be selected again. | Medium | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 | TAVERN-BIO-042 | A rejected first bio page uses the constructed-panel rule; absent-resource display remains Unknown. | Medium / Unknown | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 | TAVERN-UNLOCK-043 | The read side-completion route can expose a new mercenary in the same main chapter. | Medium | ● active (amended) | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
@@ -1003,6 +1003,8 @@ The complete spawn body R1142 through return L17485 creates one Group per nonzer
 **Confidence.** Medium for the bounded negative over these named bodies and the read spawn loop. Whether a global party limit exists remains Unknown: constructors, list insertion, publication and indirect routes are unread boundaries. Unlimited party size does not follow from this finite local read.
 
 **Unknown.** Limits in those callees and any size-specific disabled page state. Evidence: closure money-preview and presence hire-dismiss-talk, hire-flags and hire-spawn listings.
+
+**Amended.** By `SHOP-322`: a price above the purse gives no disabled or dim Hire button; the test runs on release.
 
 ### TAVERN-ACCEPT-041
 

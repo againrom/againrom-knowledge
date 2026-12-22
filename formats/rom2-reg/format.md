@@ -145,8 +145,8 @@ strike (state 3) and state 7: sprite (MovePhases + MoveBeginPhases) × 8 +
 a Flip type. Neither the cast packet's caster arm nor the state 8 update
 stores the direction in its own body. The state 5 update eases the
 direction, the client writer of +0x8d and whether the shown direction is
-the server facing are Unknown, and so is whether an item cast or a creature
-cast reaches the client through this arm. — R2-ENGINE-929, R2-ENGINE-704
+the server facing are Unknown. Item casts and creature casts reach the client
+through this arm too (R2-ENGINE-5775). — R2-ENGINE-929, R2-ENGINE-704
 
 The release of an identifier other than 54 creates one effect object at the
 caster's +0x5c/+0x60 plus 8 × (ShootOffset point of the draw direction
@@ -192,8 +192,15 @@ The whole EN render is listed. After these passes it clears map spans per
 cell, fills beside two view children, draws a 16-pixel strip at the view's
 right edge, updates a timed list, draws the message log and two toggled boxes,
 paints the view's children and presents (High for the call order; Medium for
-what the span clears, the strip and the boxes show). — R2-ENGINE-4176,
-R2-ENGINE-933
+what the strip and the boxes show). — R2-ENGINE-4176, R2-ENGINE-933
+
+The span clears are the fog. A corner of a cell has level 0 (seen), 4, 8 or 16
+(black). Four equal corners leave, halve or clear the cell; otherwise the level
+is interpolated linearly over the cell and rounded to one of 17 rows, each
+channel times (16 - level)/16, with no dither (High). — R2-ENGINE-5741
+
+The timed list is the damage numbers: font2 in the owner's colour, 1000 ms at a
+fixed offset from the unit, with no rise (High). — R2-ENGINE-5745
 
 ## Mission View and Selection consumers
 
@@ -339,3 +346,9 @@ bound, and the draw adds the scroll steps (R2-ENGINE-5283, amending R2-ENGINE-66
 
 - Second game: a hosting client (EN; Medium for the RU record) reads its own character file with no length compare: past 65,538 bytes it overwrites a text array, past 66,082 the connection object; the outcome in play is Unknown (R2-ENGINE-5612, High / Medium / Unknown, amending R2-SESSION-775 and R2-ENGINE-2631).
 - Second game: no direct branch or stored address in the RU server reaches its own-file loader (that it never runs is Medium); a hero comes in the join record, and a bad one is refused with code 5 (R2-ENGINE-5620, High / Medium, amending R2-SESSION-775 and R2-ENGINE-2631).
+
+Sfx 500 + ID of state 8 is played at the unit's live position (R2-ENGINE-5711, High / Medium).
+A cell effect of ID 51 finds no picture type and plays no sound in the creation arm; only ID 23 is excepted by number (R2-ENGINE-5713, High / Medium).
+
+- Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).
+- Second game: the client drops a strike record while the unit's picture still runs; nothing is queued (R2-ENGINE-5776, High / Medium).

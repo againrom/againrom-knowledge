@@ -97,7 +97,7 @@ Level 2 ledger. Index: [registry.md](registry.md) · spec: [`formats/terrain/for
 | TERR-FOG-086 | Within the read render population, fog gates shroud pixels and drawable visibility; the immediate-reference search found no simulation reader, with byte-wide and displacement reads outside its coverage. | High / Medium | ● active (amended, partially retracted) | [EXP-0088](../experiments/EXP-0088-fog-of-war/), [EXP-0349](../experiments/EXP-0349-tile-word-consumers/), [EXP-0571](../experiments/EXP-0571-teleport-admission/) |
 | TERR-FOG-087 | No shipped map authors either fog bit | High | ● active (partially retracted) | [EXP-0088](../experiments/EXP-0088-fog-of-war/), [EXP-0150](../experiments/EXP-0150-save-fog-record/) |
 | TERR-FOG-088 | The engine implements the same line-of-sight algorithm TWICE, on two objects, and only one of them is the player's fog — so the AI's vision and the fog are two mechanisms that a consumer must not merge. | High | ● active (amended) | [EXP-0088](../experiments/EXP-0088-fog-of-war/), **[EXP-0120](../experiments/EXP-0120-sight-writers/)** |
-| TERR-FOG-089 | The reveal-permission array has THREE writers, not two, and the one `TERR-TILE-079` could not see is a wholesale `memcpy` — so the two message opcodes are now named. | High / Medium | ● active | [EXP-0088](../experiments/EXP-0088-fog-of-war/) |
+| TERR-FOG-089 | The reveal-permission array has THREE writers, not two, and the one `TERR-TILE-079` could not see is a wholesale `memcpy` — so the two message opcodes are now named. | High / Medium | ● active (amended, partially retracted) | [EXP-0088](../experiments/EXP-0088-fog-of-war/) |
 | TERR-STRUCT-090 | The footprint-override arm is selected by the SUM of the resolver's two byte arguments, not by the extension kind — and it has exactly ONE reachable caller in the image. | High | ● active | [EXP-0091](../experiments/EXP-0091-placement-axes/) |
 
 ### TERR-LOC-001
@@ -1075,6 +1075,8 @@ The affected former wording below is partially retracted. See the
 
 **Evidence.** [EXP-0088](../experiments/EXP-0088-fog-of-war/)
 
+**Amended.** By `UNIT-673`: the sender of the row message is read. Bit 3 is set for every player who holds the recipient as an ally, which settles the Medium on shared vision. Partially retracted by EXP-0761: the numbers 33 and 45 are switch cases (30 and 42) plus 3, not opcodes: the byte table `L02523` stands before the jump table. The opcodes are 0x97 (`L07808`) and 0xb9 (`L07805`). The three writers, the arms and the copy stand.
+
 ### TERR-STRUCT-090
 
 **The footprint-override arm is selected by the SUM of the resolver's two byte arguments, not by the extension kind — and it has exactly ONE reachable caller in the image.** `R0486` does `L10605` (a load of argument `+0x8`) · a mask with `0xff` · `L10606` (a load of argument `+0xc`) · a mask with `0xff` · `L07853` (an addition) · `L10607` (a zero test of the sum) · `L07854` (a greater-than flag) · `L10608` (a comparison of the frame local at `-0x4` with zero) · a jump to `L10476` when zero. The kind byte at `obj+0x40` is not read by that test at all; it was read forty instructions earlier, for the table lookup. So `TERR-STRUCT-077`'s framing — "for that kind `R0486` takes the caller-supplied `(w,h)`" — is right only because of what reaches those two arguments: **an extension record whose two low bytes are both zero would take the table arm**, and a class-33 placement would then get the shipped `1×1` row instead of an author-sized rectangle. Corpus: all 8 shipped extension records carry non-zero bytes in both (3×4, 4×5, 5×4, 7×3, 5×7, 3×3, 3×4, 3×6), so nothing measured under the kind-gated reading changes. **The arm's caller set is one, not three.** `R0486`'s two call sites are reached by three callers (`ALM-CLS-063`), and of those, `R0490` pushes `L02196` (pushing `0x0`) / `L02197` (pushing `0x0`) and `R0693` pushes `L10609` (pushing `0x0`) / `L10610` (pushing `0x0`); the non-extension `.alm` constructor `R0481` zeroes `rec+0x0a`/`+0x0c` outright (`L10611`, `L10612`). **The only route to the override is `R0489`'s Building arm carrying a `kind == 0x21` record's two extension bytes**
@@ -1894,7 +1896,7 @@ Landscape loader R0480 constructs a distinct 0x30-byte P with vtable L10958. Pub
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TERR-191 | The unit shadow's first main-pair silhouette reads `[L04368]`, or `[L04335]` while the unit holds effect key `0x26` and its owner row has bit 3; the second silhouette always reads `[L04335]`. | High | ● active | [EXP-0449](../experiments/EXP-0449-shadow-arms/) |
+| TERR-191 | The unit shadow's first main-pair silhouette reads `[L04368]`, or `[L04335]` while the unit holds effect key `0x26` and its owner row has bit 3; the second silhouette always reads `[L04335]`. | High | ● active (amended) | [EXP-0449](../experiments/EXP-0449-shadow-arms/) |
 | TERR-192 | The hero sheet pair `+0x194`/`+0x198` replaces the main pair when drawable `+0x18c` bit 0 is set and always shears; two silhouettes recolour overlapping pixels twice, and shipped sheared pairs overlap only at unequal frame sizes. | High / Medium | ● active (amended) | [EXP-0449](../experiments/EXP-0449-shadow-arms/) |
 | TERR-193 | In `R0553` only the drawable's runtime class picks the flat arm: a `CAirUnit` instance draws both main-pair silhouettes through `vt+0x1c`; every other unit, and the hero pair, uses `vt+0x3c`. | High / Medium | ● active (amended) | [EXP-0449](../experiments/EXP-0449-shadow-arms/) |
 | TERR-194 | Of 68 displacement stores through `+0x18c` in `rom.exe`, 45 reach a drawable and 5 set bit 0; 23 reach other classes; the dispatcher holds six, not four; three more, via an address formed by adding 0x18c to a base, preserve bit 0. | High / Medium | ● active | [EXP-0458](../experiments/EXP-0458-shadow-writers/) |
@@ -1923,6 +1925,8 @@ Not read by the selection: terrain height or cell (`TERR-SHDW-133`), the unit's 
 **Confidence.** High. Every push, every load of the two cells and each gate is a named instruction in a routine read end to end; `R0615` was read whole; the alternatives (index follows the sheet, the owner, the terrain, the day phase, an option) each have no reader in the routine, and the option cell gates only the second silhouette's presence. The weakest input is the raw dword scan, which sees absolute operands and not a cell reached through a register-held pointer.
 
 **Unknown.** Whether `R0553` is issued for every drawable (its caller's gates were not read; `ANIM-AIRPASS-086` separates the air sweep). The pixels the original draws were not observed; the level-to-darkness law is `TERR-FOG-084`'s.
+
+**Amended.** By `UNIT-673`: bit 3 can stand on several entries; the shadow is also drawn for the units of a player who holds the local one as an ally.
 
 ### TERR-192
 

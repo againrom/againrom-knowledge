@@ -55,6 +55,9 @@ pack is empty, the doll gives nothing on a double click or a drag, ground items 
 the shop's list leaves him out. The doll's drop tests the owner, the unit's state for the two hand slots and the item's
 class, and not this bit, so whether a held item can be put on him is Unknown. — PARTY-072
 
+The pack strip then draws one centred text, `main.txt` row 51 (EN "No hero selected", RU "Герой не выбран"). It draws the same text for no
+selection and for two or more selected units. — MENU-478
+
 ## Group destination
 
 Owner-transfer instant 19 gives its actor a fresh Group in the destination

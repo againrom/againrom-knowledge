@@ -3108,7 +3108,7 @@ label names each state is not read here.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-233 | The campaign key-down arm forwards Return, Up and Down to the root alike; at the world map each runs the progress helper: idle changes nothing, a reveal or Cross animation jumps past its end; no wheel route found. | High / Medium | ● active | [EXP-0702](../experiments/EXP-0702-rom1-misc-1/) |
+| MENU-233 | The campaign key-down arm forwards Return, Up and Down to the root alike; at the world map each runs the progress helper: idle changes nothing, a reveal or Cross animation jumps past its end; no wheel route found. | High / Medium | ● active (amended) | [EXP-0702](../experiments/EXP-0702-rom1-misc-1/) |
 | MENU-234 | World-map slot `R1949` calls slot `+0x34` (`TOWN-121`: it gates and calls the own paint) on message 0x402 only when unsigned `timeGetTime()` minus a static stamp is at least 100 ms, and restamps after the paint returns. | High | ● active | [EXP-0702](../experiments/EXP-0702-rom1-misc-1/) |
 
 ### MENU-233
@@ -3149,6 +3149,8 @@ animation press Return, then Up, then Down, then turn the wheel; record `+0x120`
 whether the travel completes at the next paint.
 
 **Amends.** None. **Extends.** `TOWN-487` (Up and Down take the Return arm's target), `TOWN-485`.
+
+**Amended.** By `MENU-473`: Esc (`0x1b`) is not among the 30 plain selectors. Its own arm posts a menu message at screen mask 1 or 0 and forwards the key otherwise, the world map included.
 
 ### MENU-234
 
@@ -3441,6 +3443,8 @@ and capture the sheet.
 **Extends.** `ITEM-271`, `MENU-093`, `AI-CURSOR-192`, `AI-CURSOR-242`, `AI-SELECT-122`, `UNIT-145`.
 
 **Amended.** By `MENU-460`, with an entry in `retracted.md`: `L22586` is the handler of the mouse move with the button held, not of the button-down. The press takes nothing. "Press" above means that move; the refusals, the quantity and the cursor stand.
+
+**Amended.** By `UNIT-673`: bit 3 also stands for a player who holds the local one as an ally.
 
 ### MENU-272
 
@@ -5255,3 +5259,151 @@ and after the next message `0x76`. Take an item, press Esc, release over the men
 
 **Amends.** `MENU-271`, `SHOP-226`, `SHOP-250`, `SHOP-204`: `L22586` is the move handler, not the press. `MENU-438`: its input line needs a
 mouse move over the gold before the key; a press alone puts nothing in hand. **Extends.** `UNIT-346`, `SHOP-225`, `SHOP-264`.
+
+## Save dialog, world-map Esc, music player, hover bit and empty pack (EXP-0762)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-472 | ROM1 Save dialog: list row 0 is "<<< Empty Slot >>>" and makes a new file `gameNNNN.sav` with the lowest free number from 0. A typed title equal to a listed one overwrites that file, unasked. Delete asks first. | High | ✔ promoted | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md) |
+| MENU-473 | ROM1 campaign key-down, Esc: mission alone (screen mask 1) posts 0x416, no screen (mask 0) posts 0x41f unless a server name is set. At the world map it is forwarded like Return and ends a running route. | High / Medium | ✔ promoted | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md) |
+| MENU-474 | ROM1 music player: stop keeps the buffer and its position, and start plays on from there; neither opens a track, except the stop in fixed-track mode. After a film from the cutscene list the menu music therefore goes on where it stopped. | High | ✔ promoted | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md) |
+| MENU-475 | ROM1: opening the Load dialog, the cutscene list or the hall of fame does not stop the music. The stop method has 10 direct calls, none in their arms or show routines; the film and the server page call it. | High | ✔ promoted | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md) |
+| MENU-476 | ROM1 music fade `L06448` has two callers, both with 2000 ms and depth 8000: the Sound Options Stop and the fixed-track routine `R2331`. 8000 is the level, minus 80 dB, at which the music stops, not a volume to reach. | High | ✔ promoted | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md) |
+| MENU-477 | ROM1 detailed character page: each mouse move over the skill panel clears the hover bit of all five skills, then sets it for the skill under the pointer. A move outside the panel does not reach it, so the last bit stays (Medium in play). | High / Medium | ✔ promoted | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md) |
+| MENU-478 | ROM1 mission pack strip: unless exactly one unit is selected and it is hero-shaped, the strip has no list and draws one centred text, `main.txt` row 51 (EN "No hero selected"). A selected hired man gives this text, no other pack. | High | ✔ promoted | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md) |
+
+### MENU-472
+
+Windows `evidence/nav/r1-rom1/q3-*.txt`. Class table `L06376`; constructor `R1245`, builder `R1221`, message slot `R0738`.
+
+- Row 0 is row 28 of `dialogs.txt` (`L24270..L24271`). The saves follow, from the scan `L14116`. The Save dialog asks it to leave out `game9999.sav`; with the
+  other flag, for the Load dialog, it is listed.
+- New name. The four digits of each listed file name become a number. The numbers are sorted and compared with 0, 1, 2 and so on; the first gap is
+  taken, else the last number + 1, else 0 with no save (`L24272..L24273`). The name is `game` and the number in four digits (`L24274..L24275`).
+- Text. Selecting row 0 empties the edit line; another row copies its title. Save is disabled while the line is empty (`L24276`).
+- Save. The typed text becomes the title. It is compared with each listed title (`L24277..L24278`). An equal one selects its file. With no equal
+  one the selected row's file is used: row 0 gives the new file, a save's row gives that save's file with the new title.
+- No question. The dialog closes with result `0x445` and the frame calls the save driver `R0084` (`L24279..L03820`).
+- Delete (button 6, message `0x474`) does nothing on row 0. On a save it asks row 50 of `patch.txt`, the title and row 51 (EN "Are you sure you want to delete game
+  '...' ?"). Only the answer `0x447` deletes the file and the row (`L24280..L24281`).
+- The Load dialog `R0737` has the same Delete, on every row.
+
+**Confidence.** High: the bodies are read whole and the texts are read in both roots.
+
+**Extends.** `MENU-144`, `TEXT-314`.
+
+### MENU-473
+
+Windows `evidence/nav/r1-rom1/q5-*.txt`. Handler `R0231`; the selector of key `0x1b` is 5 and its arm is `L03621`.
+
+- Arm. Screen mask `frame+0x3dc` = 1: post `0x416`. Mask 0 and an empty string at `frame+0x3b4`: post `0x41f`. In every other case it jumps to
+  `L03620`, which hands `0x100` and the key to the root's message slot.
+- World map. Its opening `R1317` sets bit 4 of the mask (`L11944`), so the mask is neither 0 nor 1 and Esc is forwarded.
+- The world map's key slot `L12202` runs the helper `R1948` without looking at the key. With progress `+0x120` nonzero the helper sets both counters past
+  their ends, and the next paint completes the travel. With progress 0 it does nothing. The arm tests neither the route nor the progress.
+- So Esc on a running route does what Return, a click and the arrow keys do. On an idle world map it opens no menu.
+
+**Confidence.** High for the arm, the mask bit and the helper. Medium for the route from the root to the world map, as in `TOWN-487`: focus and an earlier child
+could take the key.
+
+**Unknown.** Run: EN original, start a mission from the world map, press Esc while the route is drawn, and record `+0x120` and the time of the mission's start.
+
+**Amends.** `MENU-233`: Esc has its own arm that ends in the same forward. **Extends.** `TOWN-485`, `TOWN-486`.
+
+### MENU-474
+
+Windows `evidence/nav/r1-rom1/q9-*.txt`, `r2-rom1/q9-*.txt`, `r3-rom1/q9-*.txt`; censuses `r1-rom1/q9-callers.txt`, `r3-rom1/q9-openers.txt`.
+
+- Stop `R1233`: stores 1 in `+0x0c` and calls the buffer's stop (slot `+0x48`). It moves no position. With the fixed-track word `+0x18` set it opens that track instead.
+- Start `R2086`: with the word `L06447` nonzero it clears `+0x0c` and calls the buffer's play (slot `+0x30`). It opens and seeks nothing.
+- List replace `R2050`: stop, copy of the list, a random index `rand() % n`, then `R1232`. That opens the entry through `L24282`, refills the buffer and sets
+  its position to 0 (`L24283`).
+- Openings. `R1232` is called by the list replace, by the track pick in Sound Options (`L23444`) and by the stop in fixed-track mode (`L24284`). The
+  buffer refill `L24285`, at the end of a stream, opens the next entry (`L24286`), or the same one in fixed-track mode (`L24287`).
+- The film routine `R1658` stops the music at its start. It holds no start call.
+- Cutscene list. Its OK plays the film and posts `0x43b`, so the list opens again in silence. Its Cancel posts `0x421`. The main menu routine
+  `R0816` replaces the list only when the player's list is empty or its first entry differs from the menu's (`L24288..L12821`), and then
+  calls start in any case (`L12822`). The menu's list is unchanged there, so the track goes on.
+- Two other screens have the same test: the town `R1320` and hero creation `R0909`. The mission `R2087`, shop, tavern, school, world map and credits always replace.
+  After a mission film the next mission therefore begins a random track.
+- All of this runs only with `[L12817]` nonzero.
+
+**Confidence.** High: the routines are read whole and the direct calls of the stop, the start, the list replace and the two openers are enumerated. The film result holds
+outside fixed-track mode.
+
+**Unknown.** Whether the buffer resumes at the exact sample. Run: EN original, main menu, note the music, play one film from the list, press Cancel and
+compare.
+
+**Extends.** `MENU-345`, `MENU-364`, `TEXT-208`, `VIDEO-MUSIC-009`.
+
+### MENU-475
+
+Windows `evidence/nav/r1-rom1/q10-*.txt`; censuses `q9-callers.txt`, `q10-panels.txt`.
+
+| Message | Arm | Shows through |
+|---|---|---|
+| `0x418` Load dialog | `L12823` | `R1246`, `R0361` |
+| `0x43b` cutscene list | `L12931` | `L12939`, `R0361` |
+| `0x429` hall of fame | `L24289` | `L06738` |
+
+- The arms and the two show routines are read whole. None calls `R1233`, `R2086` or `R2050`.
+- Calls of the stop: Sound Options `L24290` and `L24291`, the service `L13585`, the list replace `L23445`, the destructor `L24292`, the mission start `L12824`,
+  the world release `L12820`, the films `L24293` and `L24294`, and the arm of message `0x451` (`L24295`).
+- The arm `L20463` of `0x451` stops the music and shows the page `L17947` in `frame+0x354`, only with an empty server name and mask 0.
+- No aligned dword of the image equals the address of the stop method.
+
+**Confidence.** High for the arms and the census of direct calls. The count above is of `call rel32` sites; a computed call would not appear.
+
+**Extends.** `MENU-168`, `MENU-322`, `MENU-364`.
+
+### MENU-476
+
+Windows `evidence/nav/r1-rom1/q11-*.txt`; census `q11-callers.txt`.
+
+- `R2331` stores 1 in `+0x18`, calls the fade with 2000 and 8000 and stores its argument in `+0x1c`. Its callers are the document pager `R0711`
+  (`L23443`) and `R2337` (`L24296`).
+- `R2337` looks a name up in the player's list and passes its index on. The census finds no call of it and no stored address.
+- The other caller of the fade is `L24297`, the Stop button.
+- The fade stores the depth in `+0x64`. The service `L13584` lowers the volume step by step and calls the stop when the volume is below -8000. The unit is the
+  sound buffer's hundredth of a decibel.
+- The duration is not above the time left in the stream (`+0x60`). It sets the slope, not the length (`MENU-345`, `MENU-425`).
+
+**Confidence.** High for the callers, the two constants and the test.
+
+**Unknown.** Whether `R2337` is reached at all: no direct reference was found.
+
+**Extends.** `TEXT-208`, `MENU-345`, `MENU-425`.
+
+### MENU-477
+
+Windows `evidence/nav/r1-rom1/q12-*.txt`.
+
+- Move slot. The panel's table `L11783` holds `R2170` at `+0x4c`. It ands the five words `+0x10c..+0x11c` with `0xfffffffd`, calls the hit test `R1216` and
+  sets bit 1 of the word of the hit skill. On -1, no skill, it sets none.
+- So the bit is cleared by the next move inside the panel, on a skill or beside it. No timer and no leave message is involved.
+- Panel. `R1215` builds it as child `0x45a` with the rectangle (160,0)-(480,480), between the page's left and right children.
+- Routing. `R0642` gives a mouse message to the first child whose rectangle holds the point, and to no other. A move over a side child goes there.
+- The page's own move slot `R2338` clears two words of the right child `+0x78` when the point is outside that child. It does not touch the skill panel.
+
+**Confidence.** High for the two slots, the rectangle and the routing. Medium in play: whether the pointer can leave the panel straight from a skill depends on the
+hit mask and on how fast the pointer moves.
+
+**Unknown.** Run: EN original, detailed page, move the pointer in one jump from a skill to the right column, and look whether the skill keeps its hover
+picture.
+
+**Extends.** `TOWN-521`, `TOWN-522`.
+
+### MENU-478
+
+Windows `evidence/nav/r1-rom1/q17-*.txt`.
+
+- Test. The selection summary's end (`L23110..L23111`) hands the strip the first selected unit when `view+0x140` is 1 and flag 8 of `view+0x144` is set. In every other case
+  it hands 0. Flag 8 copies bit 0 of the drawable's class word `+0x18c`; a hired human has that bit clear.
+- Binder `L09915`: with 0 it stores 0 in the strip's list `+0x84` and offset `+0x90`. With a unit it stores the unit's own list `+0xc8` and offset `+0xdc`.
+- Paint `R1772`: with list 0 it draws the background, no arrows and no cells (`L24298..L24299`), then the text `[[L04369]+0xcc]`, entry 51
+  of `main.txt`, centred (`L24300..L24301`). The Russian text is "Герой не выбран".
+- The same text shows for no selection, for two or more units, and for a single unit of any other class.
+
+**Confidence.** High: the test, the binder and the paint are read, and the row is read in both roots.
+
+**Extends.** `PARTY-072`, `MENU-270`.

@@ -3291,3 +3291,61 @@ The shelf, strip and table classes send their release to one routine, `L09946` (
 `SHOP-SOUND-135`'s. The name nofit for the sample at `+0x90` is that claim's too.
 
 **Extends.** `SHOP-204`, `SHOP-212`, `SHOP-099`.
+
+## Negative cast power, table clear, the Hire button (EXP-0761)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-320 | ROM1: a cast effect (kind 0x29) of power below 0 is priced, neither skipped nor clamped. Armour and Shield add it as a negative number to the points. A Weapon adds a term from 0 up to that of power 0, for powers -1 to -29. | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| SHOP-321 | ROM1: the shop's table clear runs in two cases: the Undo button (command 0x35) and leaving the shop (command 0x36). No call on entry exists among the direct calls. | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| SHOP-322 | ROM1: the tavern's Hire button is neither disabled nor drawn dim when the price is above the purse. Paint and press read only the hover and pressed numbers; the purse is compared on release, which then plays the refusal sound. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+
+### SHOP-320
+
+Windows `evidence/nav/r2-rom1/q14-*.txt`.
+
+- Armour `R0960` and Shield `R0961` add `L09850` of every effect. For kind 0x29 that is the signed word `+0x42` times parameter 0 of the Magic
+  row (`L24309..L24310`); parameter 0 of row 41 is 1 (`SHOP-158`), so a negative power is a negative number. The sum goes signed into `R1720`. The only limit is the upper one, 9,999,999.
+- Weapon `R0962` sends kind 0x29 to slot `+0x4c` (`R1780`). The term is
+  `trunc(10 x S x 2^(log(power / 30 + 1) / log 1.2))` with S the spell row's parameter 20. The word is loaded signed. For -1..-29 the logarithm is
+  negative, so the term lies between 0 and its value at power 0. It is truncated: near -29 it is 0.
+- At -30 the logarithm is taken of 0 and below -30 of a negative number. No test precedes the call.
+
+**Confidence.** High for the bodies and the range -1..-29. Medium for a shown price: no run.
+
+**Unknown.** The term at power -30 and lower: the error arms of the maths routines were not read whole. Run: a map with a staff whose cast effect has
+power -30; read item `+0x1c`.
+
+**Extends.** `SHOP-158`, `SHOP-163`, `SHOP-103`.
+
+### SHOP-321
+
+Windows `evidence/nav/r2-rom1/q15-*.txt`, `r3-rom1/q15-*.txt`; caller scan `r2-rom1/q15-callers.txt`.
+
+- Chain. `R1573` has one caller, `L08237`; that has one, `L08236`; that has two, in the arms of commands 0x35 (`L24311`) and 0x36 (`L24312`).
+- Button. `R1738` first gives the entries of the table panel back to the pack or the shelf on the client, then calls the 0x35 sender `R1741` (`L24313`).
+  A second 0x35 sender, `L24314`, has no caller.
+- Leave. `R0709` closes a panel. When it is the one at `campaign+0xf0`, the shop, it calls the 0x36 sender `L24315` (`L24316..L24317`). After the
+  clear the 0x36 arm also calls `R2072` (`L24318`).
+
+**Confidence.** High for the calls. Medium for "not on entry": a call through a pointer is outside the scan.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SHOP-161`.
+
+### SHOP-322
+
+Windows `evidence/nav/r2-rom1/q16-*.txt`.
+
+- Paint `R1904` picks the picture and the text colour of each button by hover `+0xc4` and pressed `+0xc0`. It has no compare of a price or a
+  purse. It calls the sums `R1556` for the figures it prints.
+- Press `R1811` does the hit test, stores the button in `+0xc0` and plays the click for button 2 without a price test.
+- Release `R0703` acts when the pointer is still on the pressed button and calls `R1441`. That routine compares the remaining money `+0x138` with the price
+  (`L24319`). Below it nobody is hired and it plays the sound at `+0xa0`.
+
+**Confidence.** High: the paint, press and release bodies are read whole.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `TAVERN-LIMIT-040`: its Unknown on a disabled page state, for the price only.

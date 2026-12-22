@@ -42,8 +42,8 @@ handler's four arms let the two diverge.
 | SESS-CLOCK-021 | The pacer's four fields, the twelve-site population that writes them, and why zeroing the PHASE — not setting the base — is what discards a stopped interval. | High | ● active | [EXP-0108](../experiments/EXP-0108-panel-modality/) |
 | SESS-TIMER-022 | The image imports no timer API at all — so the simulation has exactly one driver, and every "nothing else advances it" clause in this ledger now rests on an import-table absence rather than on a scan. | High / Medium | ● active | [EXP-0108](../experiments/EXP-0108-panel-modality/) |
 | SESS-STATE-023 | `campaign+0x41c` is is written by seventeen instructions in seventeen routines and read by none. | Medium | ● active | [EXP-0108](../experiments/EXP-0108-panel-modality/) |
-| SESS-DIPLO-024 | Session command `0x45` is a diplomacy row-set: it assigns a whole row of the matrix from an array carried in its own body, and it is one of the two writers no displacement sweep names. | High / Unknown | ● active | [EXP-0114](../experiments/EXP-0114-diplomacy-change/) |
-| SESS-DIPLO-025 | Outbound message `0xb9` is the mirror of `SESS-DIPLO-024`: it carries a player's whole diplomacy row, widened to `u16`. | High / Unknown | ● active | [EXP-0114](../experiments/EXP-0114-diplomacy-change/) |
+| SESS-DIPLO-024 | Session command `0x45` is a diplomacy row-set: it assigns a whole row of the matrix from an array carried in its own body, and it is one of the two writers no displacement sweep names. | High / Unknown | ● active (amended) | [EXP-0114](../experiments/EXP-0114-diplomacy-change/) |
+| SESS-DIPLO-025 | Outbound message `0xb9` is the mirror of `SESS-DIPLO-024`: it carries a player's whole diplomacy row, widened to `u16`. | High / Unknown | ● active (amended) | [EXP-0114](../experiments/EXP-0114-diplomacy-change/) |
 | SESS-TICK-026 | The day clock is the server sub-tick counter, shipped to every client as command `0x64` — which fixes the unit of `TERR-LIGHT-014`'s `(clock>>4)+0x168`. | High | ● active | [EXP-0116](../experiments/EXP-0116-daylight-cycle/) |
 | SESS-TICK-027 | An in-game hour has a wall-clock length, and it is 59.5 s at the shipped default — which is the figure `TERR-LIGHT-014`'s clock has been missing. | High / Medium | ● active | [EXP-0116](../experiments/EXP-0116-daylight-cycle/) |
 | SESS-VIEW-028 | The map view is one object, built once, and its viewport is a function of the screen resolution and of one open panel — nothing else. | High / Medium | ● active | [EXP-0118](../experiments/EXP-0118-map-view/) |
@@ -356,6 +356,8 @@ transport only when that fails (`L22626`). The location and the writers stand.
 
 **Evidence.** [EXP-0114](../experiments/EXP-0114-diplomacy-change/)
 
+**Amended.** By `AI-1611`: the diplomacy window fills command `0x45` when it closes with its accept code (`L24234`).
+
 ### SESS-DIPLO-025
 
 **Outbound message `0xb9` is the mirror of `SESS-DIPLO-024`: it carries a player's whole diplomacy row, widened to `u16`.** `R0127(player)` is called from four owners (`EnumRefs callto:R0127` = **5 hits / 4 owners / 0 orphan**) — both mission joins `R0131` / `R0132`, the event flip `R0126` **twice** (once per direction, each gated on that side's owner being a human participant), and session command `0x45`. It fills the static buffer at `L07299`: `L09469` stores the byte 0xb9 at offset 0x9 of the buffer as the opcode, `L09470` stores the subject's `Player+0x04` as a 16-bit value at offset 0x7 of the buffer, the call to `L09471` at `L09472` plus 1 is the element count, the call to `L02418` at `L09473` clears the body, and then per player `L09474` reads the byte at offset 0xa9c4 plus the subject's row base plus the other player's index, sign-extended to 16 bits, as `matrix[subject][other]` and `L09475` writes it as a 16-bit value at 2 bytes per element in the buffer body as a **`u16`**. So the relation is byte-wide in the simulation and **word-wide on the wire in both directions** — `0x45` receives a row of `u16` and `0xb9` sends one — which is the width a consumer must implement on the message layer even though no cell ever exceeds a byte
@@ -365,6 +367,8 @@ transport only when that fails (`L22626`). The location and the writers stand.
 **Status.** ● active
 
 **Evidence.** [EXP-0114](../experiments/EXP-0114-diplomacy-change/)
+
+**Amended.** By `UNIT-673`: the client arm is `L07805`. It copies the whole row over the local player's words. The builder also adds bit 3 for a player who holds the recipient as an ally.
 
 ### SESS-TICK-026
 

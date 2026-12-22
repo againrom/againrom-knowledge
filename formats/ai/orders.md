@@ -848,7 +848,7 @@ command sets the sending Player's actors' `Withdraw` to 0, 10 or 30 % of `health
 (`AI-721`, Medium). The town save writes the option leaves, `Wimpy` among them, from the current
 fields, none an immediate: each is read from a live field or a predicate at SAVE (the fields may have been set from the loaded file earlier, `AI-720`; `SAV-1470`). Both LOAD consumers store the
 option leaves back into the same fields, and the mission consumer reconciles the panel leaves
-(`SAV-1485`, `SAV-1486`). The earlier unplaced call sites
+(`SAV-1485`, `SAV-1486`) and restores the player's name (`UNIT-686`). The earlier unplaced call sites
 are placed (`AI-549`).
 The refused-route and hit responses per command state are summarised in `AI-550`.
 
@@ -1472,3 +1472,14 @@ First-game structures that cast (type-9 entries with a building id):
   then on by the same decay), a loaded stage 4 at -601 to -10000 at the first dead-list walk (UNIT-650, High / Medium).
 - A script or structure cast at a body acts as at a living unit (Medium). Heal needs health above -10, Drain Life takes no more than health + 10, and
   Control Spirit needs a stage 2 body on the cell (MAGIC-872, High / Medium).
+
+## Heal range, order letters, scrolls and the diplomacy window (first game)
+
+- Heal scans. Both scans gather units by covered cell in the square of the spell's Max Range around the caster's own cell, then drop hostile and unseen
+  invisible ones. The edge gap of two footprints is not read. Fliers are not in the list (AI-1610, AI-1561, High / Medium).
+- Scroll orders 0x25 and 0x26. The arm tests that the item exists, that it has a first effect and that the effect's kind equals 0x29. It tests no
+  kind of the item itself (ITEM-365, High).
+- With several units selected a scroll cast is one record that lists them all. The server takes the scroll from the last unit listed
+  (MAGIC-886, High / Medium).
+- The starting hero is torn down by the same rule: 8 sub-ticks after the death sub-tick for a fighter, 12 for a mage, at health -10 or less. The full
+  tick's reporter can set his health to -50 and send the loss message before that (UNIT-674, UNIT-214, High / Medium).

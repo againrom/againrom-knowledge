@@ -480,3 +480,5 @@ of R2-ENGINE-3011 as well (R2-ENGINE-4065).
 
 With bits 28 and 29 set, a clone that draws no enchantment (rand(100) at most 50) keeps the price +0x1c of its
 candidate, copied by the base copy, and still takes the [min, max] price test (R2-ENGINE-4136).
+
+- Second game: a cell refuses a sack when bit 0 of plane two is set: blocking building cells, statics, impassable tiles and water, the map's border and a Wall of Earth (Medium: no other setter was found); a unit does not refuse it (R2-ENGINE-5769, High / Medium, amending R2-ENGINE-2910).

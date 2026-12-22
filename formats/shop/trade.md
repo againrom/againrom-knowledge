@@ -625,3 +625,7 @@ goes in front of it; over the last cell it is appended, or goes before a last go
 item is held, and the item returns to it by the home index stored in the held copy, whatever shelf cell was hit. A part of a stack
 merges into the stack. The pack route sends the move command with equal source and destination, the shelf route sends none.
 (`SHOP-264`; Medium on screen)
+
+## When the table is cleared
+
+The clear runs for the Undo button (command 0x35) and for leaving the shop (command 0x36). No direct call on entry exists (SHOP-321, High / Medium).

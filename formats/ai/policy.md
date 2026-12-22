@@ -125,7 +125,7 @@ Humans actor holds 0/0 (`AI-721`). The Wimpy command, sent by key, options and m
 30 % of `healthMax` and `Wimpy` to 0 (`AI-720`). The town save writes the option leaves, `Wimpy` among
 them, from the current fields, none an immediate: each is read from a live field or a predicate at SAVE (the fields may have been set from the loaded file earlier, `AI-720`; `SAV-1470`).
 Both LOAD consumers store `Wimpy` and the other option leaves back into the same fields; the
-mission consumer reconciles the panel leaves (`SAV-1485`, `SAV-1486`).
+mission consumer reconciles the panel leaves (`SAV-1485`, `SAV-1486`) and restores the player's name (`UNIT-686`).
 
 For a multi-cell actor the square is centred on its Position cell, the top-left cell of its n×n
 footprint, so it reaches R cells past the footprint's left and top edges and R−(n−1) past its
@@ -736,3 +736,10 @@ First-game structures that cast (type-9 entries with a building id):
   then on by the same decay), a loaded stage 4 at -601 to -10000 at the first dead-list walk (UNIT-650, High / Medium).
 - A script or structure cast at a body acts as at a living unit (Medium). Heal needs health above -10, Drain Life takes no more than health + 10, and
   Control Spirit needs a stage 2 body on the cell (MAGIC-872, High / Medium).
+
+## Heal range, order letters, scrolls and the diplomacy window (first game)
+
+- Heal scans. Both scans gather units by covered cell in the square of the spell's Max Range around the caster's own cell, then drop hostile and unseen
+  invisible ones. The edge gap of two footprints is not read. Fliers are not in the list (AI-1610, AI-1561, High / Medium).
+- The starting hero is torn down by the same rule: 8 sub-ticks after the death sub-tick for a fighter, 12 for a mage, at health -10 or less. The full
+  tick's reporter can set his health to -50 and send the loss message before that (UNIT-674, UNIT-214, High / Medium).

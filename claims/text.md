@@ -3266,3 +3266,31 @@ foreign code changes the word before a dialogue is drawn. Medium for the shipped
 dialogue.
 
 **Extends.** `DIALOGUE-061`, `DIALOGUE-062`, `MISSION-107`.
+
+## The title of the restart save (EXP-0762)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-314 | ROM1 titles `game9999.sav` with row 55 of `patch\patch.txt`: EN "Restart last mission", RU "Начать миссию сначала". The arm of message 0x442 copies it after a new mission start, never after a LOAD. | High | ✔ promoted | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md) |
+
+### TEXT-314
+
+Windows `evidence/nav/r1-rom1/q1-*.txt`, `r2-rom1/q1-tableload2.txt`, `r3-rom1/q1-phase.txt`; censuses `r3-rom1/q1-senders.txt`,
+`evidence/saves/selection.tsv`.
+
+- Post. The mission start `R0099` posts `0x442` at `L03825` when its argument is 0 (`L14106..L24327`) and the phase is 2
+  (`L24328`). A LOAD passes a nonzero argument, so it posts nothing. It is the only literal sender: the other `0x442` of the image is a control id
+  (`L03826`). The name `game9999.sav` has one reference, this arm (`q1-filerefs.txt`).
+- Arm. The frame's table (`L12997`, `L12998`) sends `0x442` to `L03823`. It takes row `0x37` of the table object `L06351` with
+  `R0668`, copies it to `frame+0x134`, copies the literal `game9999.sav` (`L03822`) to `frame+0x234` and calls the save
+  driver `R0084` (`L03821`).
+- Table. `L24329..L11118` loads the archive text `patch\patch.txt` into `L06351`.
+- Driver. `R0084` opens the file named by `frame+0x234` (`L24330`) and writes from `frame+0x134` (`L08786..L08787`). It writes only
+  in phase 2 (`L16219`).
+- Rows. `tools/uitext` reads row 55 of `patch.txt` in both roots with the two texts above.
+- Saves. The title of six distinct `game9999.sav` files that `tools/savdoc -mode authorship` marks original-authored equals row 55 of one
+  of the two roots in all six.
+
+**Confidence.** High: the arm is read whole, the table load is read, and six files agree.
+
+**Extends.** `SAV-1360`.

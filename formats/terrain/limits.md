@@ -10,9 +10,10 @@ by `TERR-CELLREC-146`. Bit 4's damaging-effect producer and preservation are
 retracted. `TERR-MOVE-057` supplies spawned footprint/domain values from Data.bin (the rows above size 1: `MAGIC-451`),
 so the old universal 1×1/0x41 consequence is withdrawn. These facts do not remove the other limits below.
 
-Reveal-permission writers include opcodes 33 and 45 (`TERR-FOG-089`). Calling bit 3
-shared vision remains Medium: those writers do not establish the senders or the
-bit's name. The render fog save boundary follows `TERR-FOG-145`, not the
+Reveal-permission writers include messages 0x97 and 0xb9 (`TERR-FOG-089`, partially
+retracted: its numbers 33 and 45; `UNIT-673`). Bit 3 is
+shared vision: the server sets it for each player who holds the recipient as an
+ally (`UNIT-673`). The render fog save boundary follows `TERR-FOG-145`, not the
 withdrawn save-absence clause in `TERR-FOG-087`.
 
 - Full 8-bpp display behavior and palette quantization remain incomplete.

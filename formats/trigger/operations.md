@@ -36,6 +36,8 @@ instant 28   move the whole container from the first Target_Unit to the second,
              destroy the source, re-seat the giver, notify each owner separately
 ```
 
+The receiving pack has no entry limit in this move: each unit joins an equal item or is appended (`ITEM-363`).
+
 The container is `actor+0x7c` (`ITEM-CONT-004`) and the routine that moves it **deletes**
 it, which is why both instants must re-seat the giver. A consumer maintaining a cell→sack
 index for pick-ups already has everything check 14 needs; one that does not will implement

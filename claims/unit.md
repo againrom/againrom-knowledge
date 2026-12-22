@@ -377,7 +377,7 @@ Each narrow, each with what would settle it named.
 | UNIT-NAMETAB-041 | `text/unitname.txt` is the class-name table, it is keyed by `ID` and not by section, it is fully localised, and it is 81 lines because the class array is 81 slots. | High / Medium | ● active | [EXP-0143](../experiments/EXP-0143-actor-names/) |
 | UNIT-INSTNAME-040 | A name is an instance property, and two goblins on one map are not distinguishable by one — but the mechanism that would distinguish them exists and is authored, not computed. | Medium | ● active | [EXP-0143](../experiments/EXP-0143-actor-names/) |
 | UNIT-SPRITE-042 | `drawable+0x194` and `+0x198` are two sheets drawn in sequence, not alternatives, and `drawable+0x18c` bit 0 chooses between that pair and a sprite from the global table `[L07265]`. | High / Unknown | ● active | [EXP-0181](../experiments/EXP-0181-owner-colour-rule/) |
-| UNIT-VISBIT-044 | (rom.exe) Bit 3 of the `CWordArray` row at `CPlayer+0x34` marks the client's own player, and it is set on exactly one entry. | Medium | ● active (amended) | [EXP-0182](../experiments/EXP-0182-effect-at-actor/) |
+| UNIT-VISBIT-044 | (rom.exe) Bit 3 of the `CWordArray` row at `CPlayer+0x34` marks the client's own player, and it is set on exactly one entry. | Medium | ● active (amended, partially retracted) | [EXP-0182](../experiments/EXP-0182-effect-at-actor/) |
 | UNIT-PLACESKILL-086 | The placement record carries six skill bytes and the spawner applies five — the `Skill.General` byte is read from the file and never applied. | High / Medium | ● active | [EXP-0296](../experiments/EXP-0296-unit-placement-tail/) |
 | UNIT-PLACERESIST-087 | The placement record's five-byte run at file `+0x3b` overrides the five elemental resistances, and it is applied after the spawner's re-derivation. | High / Medium | ● active | [EXP-0296](../experiments/EXP-0296-unit-placement-tail/) |
 | UNIT-PLACEIDLE-088 | Two of the placement record's tail consumers are never exercised by any shipped map, and on 11 758 of 12 085 placements the whole tail changes nothing. | Medium | ● active | [EXP-0296](../experiments/EXP-0296-unit-placement-tail/) |
@@ -407,6 +407,8 @@ Each narrow, each with what would settle it named.
 **(rom.exe) Bit 3 of the `CWordArray` row at `CPlayer+0x34` marks the client's own player, and it is set on exactly one entry.** `UNIT-VPLAYER-021` publishes the row: 32 `u16` at `[CPlayer + 0x38]`, indexed by another player's `CPlayer+0x04`, filled through `CWordArray::SetAtGrow` (`R2081`). `EnumRefs callto:R2081` returns 19 hits over 12 owners, of which four have `this = [session + 0x9b4] + 0x34`, all in `R0509`: `L12741` writes `0` at index 0; `L12676` writes `0xa` at `[[session + 0x9b4] + 0x4]`, the local record's own index, stored eleven instructions earlier at `L00188`; `L12677` writes `1` at the index of a record whose `+0x30` bit 0 is set; `L12678` writes `0` at any other record's index. `0xa` is the only value containing bit 3, and it is written at one index, so the bit identifies the local player's own entry. Twelve sites in the image test a bit of this row: eleven test `0x8` (`L12742`, `L10541`, `L12743`, `L05741`, `L05827`, `L05828`, `L05829`, `L05830`, `L12744`, `L12745`, `L12746`, `L12747`) and one tests `0x1` (`L12748`), which is `UNIT-VPLAYER-021`'s hostility bit. `R1504` corroborates the reading independently: `L12743` runs the identical test and, when set, writes `drawable+0x78 = 0` and returns, skipping the fog-of-war walk over `[[drawable+0xe0]+0x80]+0xc` that otherwise sets that field to 0, 1 or 2 -- a bypass that is correct only for the viewing client's own units. | **High** for the meaning of bit 3: the evidence discriminates rather than agrees, since the row's write population is three values at known indices and bit 3 occurs in one of them, and a second consumer uses the same test for an unrelated bypass whose correctness depends on the same meaning. **Medium** for the completeness of the writer set: `callto:R2081` covers one container entry point, and `SetAt`, `operator[]`, `Add` and a `CArchive` restore lie outside it, the last being invisible to any store-form search. The reader set was enumerated with an `EnumRefs re:` sweep for `[reg + reg*0x2]` operands, 675 hits over 253 owners, filtered to hits whose preceding instruction loads `+0x38`; a read that loads the data pointer more than one instruction earlier would be missed
 
 **Amended.** `AI-1307` (EXP-0702): `L12678` writes `0` at every other record's index except the record held at `[view+0x9b4]`; a `cmp` at `L21598` and a `je` at `L21599` skip that write. The `0` write for the other records stands.
+
+**Amended.** Partially retracted by EXP-0761 (`UNIT-673`). "Exactly one entry" and "marks the client's own player" hold for the client's own fill only. The server's message 0xb9 also sets bit 3 for each player who holds the recipient as an ally. The stores and the test sites stand.
 
 ### UNIT-PLACESKILL-086
 
@@ -3110,7 +3112,7 @@ writes it. `UNIT-430`: the cast stores `L23533` and `L16038` hold the clock alon
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-391 | ROM1 regeneration `R0654` is called by the pass `R0860` over the on-map list; no other caller was found (Medium). An off-map actor is saved with `+0x4c` bit 0x8; LOAD leaves it off that list, so it does not regenerate until placed. | High / Medium | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
-| UNIT-392 | A nonzero word of an owned type-8 element makes the ROM1 map loader equip the item, not pack it; 5 of 25 owned elements hold it. Runtime outcome Unknown: saves of unrecorded writers show it packed on map 110 and worn on map 111. | High / Medium / Unknown | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+| UNIT-392 | A nonzero word of an owned type-8 element makes the ROM1 map loader equip the item, not pack it; 5 of 25 owned elements hold it. Runtime outcome Unknown: saves of unrecorded writers show it packed on map 110 and worn on map 111. | High / Medium / Unknown | ● active (amended) | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
 
 ### UNIT-391
 
@@ -3175,6 +3177,8 @@ mission 111, SAVE on the first tick; read unit 46's `+0x74`, worn array `+0x198`
 pack. Pike worn and no potion confirm this claim; the template bow worn and the items in the pack refute it.
 
 **Amends.** `ITEM-OWNED-028` (what the nonzero word does), `ALM-OWNGOLD-343` (its clause that unit 91 receives both items).
+
+**Amended.** By `ITEM-364`: the Human slot `R0975` calls the actor's own slot `+0x38` (`R0933`), which calls the item's. What is worn or packed does not change.
 
 ## Formation read with a bad owner, and the picture of a dead hero after LOAD (EXP-0743)
 
@@ -3968,3 +3972,163 @@ drawable's `+0x108`, the score `L03721` (`FAME-026`), and the base registers of 
 tavern's creation sites, not a run.
 
 **Extends.** `HERO-XP-077`, `TEXT-UI-035`, `HERO-254`.
+
+## Selection at a mission start and the name after a LOAD (EXP-0762)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-685 | ROM1 entry of a new mission selects nobody. After a new game the hero is unselected at the first save; later he enters with the flag the last map's end gave him, unless something in between changed it (Medium). | High / Medium | ✔ promoted | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md) |
+| UNIT-686 | ROM1 mission LOAD: the join name "Self" stands in frame `+0x430` only until the save is read; `R0099` overwrites it with the save's `Character`/`Name`, or "No name" when the key is missing. | High | ✔ promoted | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md) |
+
+### UNIT-685
+
+Windows `evidence/nav/r1-rom1/q4-*.txt`, `r2-rom1/q4-*.txt`, `r3-rom1/q4-*.txt`; censuses `evidence/census/slot14.tsv`, `evidence/saves/selection.tsv`. The flag is
+drawable `+0x7c`, set by class slot `+0x14` (`L13346`).
+
+- A new drawable starts at 0: the base constructor `R1652` stores 0 (`L24335`).
+- Arrival. The client message routine `R0509` builds the drawable, registers it and caches the first one at `view+0x3f54` (`L03713`). It calls slot
+  `+0x14` at two places, both with 0 (`L24336`, `L24337`).
+- Entry. `R0099` calls the slot with 1 at one place, `L22662`, inside the LOAD part, which a start with argument 0 skips (`L24338`, `SAV-1360`).
+- Setters. 16 calls in the image pass a literal 1 through a slot `+0x14`. Those on map drawables are the click routine `R0212`, the group keys, the two LOAD
+  readers, the character pages, the tavern and school pickers, and the end of a map; one more call is library code.
+- Hiding. Slot `+0x4c` `R1505` stores 0 in `+0x7c` of a drawable that it hides (`L24339`, `UNIT-440`).
+- End of a map. `R0809` clears the flag on each kept hero drawable (`L24340..L07295`), then calls the slot of the drawable at
+  `view+0x3f54` with 1 (`L24341..L24342`). That drawable goes on to the next mission.
+- Saves. `game9999.sav` is written right after a new mission starts (`TEXT-314`). In six original-authored files `Objects/Selection` is empty in the three of
+  mission 10, `[1]` in those of missions 20 and 41, and empty in the one of mission 30.
+
+| SHA-256 (12) | mission | selection |
+|---|---|---|
+| `1845fff72da5`, `48a2a2669b7d`, `f7bc275c0eca` | 10 | empty |
+| `5822c37e8fa5` | 20 | 1 |
+| `d954bd394473` | 30 | empty |
+| `e0515abeb683` | 41 | 1 |
+
+**Confidence.** High for the constructor, the arrival calls, the entry and the map end, and for the six files. Medium for what a
+later mission shows: the town pickers, a town LOAD and the hide slot `R1505` (`UNIT-440`) can change the flag, and no path was followed through them. The order of the save and the opening dialogue is
+the order of the messages: the save is posted by the start itself.
+
+**Unknown.** What emptied the selection before mission 30. Run: EN original, win mission 20, visit each town room in turn, start mission
+30, and read `view+0x140` after each step.
+
+**Extends.** `UNIT-440`, `SAV-1360`, `SAV-1822`, `SESS-308`, `FAME-026`.
+
+### UNIT-686
+
+Windows `evidence/nav/r1-rom1/q15-*.txt`, `q1-writer-1.txt`, `r3-rom1/q15-getter.txt`, `r3-rom1/q15-getmiss.txt`; census `q15-name.txt`.
+
+- LOAD driver `R1284` copies `Self` (`L23147`) to `frame+0x430` (`L24343..L24344`), joins, then calls `R0099` with 1 (`L06711`).
+- `R0099`, LOAD part: `L24345..L24305` reads section `Character`, key `Name`, default `No name`, into `frame+0x430` with the limit 32, and
+  `L24346` ends the text at byte 31.
+- The save driver `R0084` writes the same key from `frame+0x430` (`L19404`), so the name goes round unchanged.
+- The hero's own record is another string: the join gives the client the first saved Player and the server keeps that record's name.
+  "Self" is compared there and replaced; it is written to no Player.
+- References. The census of displacement `+0x430` shows no other use of the frame's field on this path. Its other sites are the town LOAD `R0098`, the
+  new-game routine `R1382`, the character page (`R0909`, `L24347`), the network routines `R1664`, `R1665`, `R1666` and `R1667`,
+  and the server start arm of the frame (`L24348..L24349`).
+
+**Confidence.** High for the copy, the overwrite, the default and the writer. The string getter copies its third argument for a missing key
+(`L24307..L24308`).
+
+**Unknown.** What a network page shows between the join and the read.
+
+**Extends.** `SAV-1796`. **Amends.** `SAV-1485`: its unread `Character`/`Name` on the mission route and its unread miss path of the string getter.
+
+## Shared sight bit, the hero's loss tick, experience without an owner (EXP-0761)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-673 | ROM1: the fog trigger and stamp of a unit test only bit 3 of the local player's word for its owner, then its sight word. The bit stands for the local player and for each player who holds him as an ally, so several entries can hold it. | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| UNIT-674 | ROM1: the starting hero is torn down at decay stage 1. With health -10 or less that is 8 sub-ticks after the death sub-tick for a fighter, 12 for a mage. The full tick's reporter can send the loss message before that. | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| UNIT-675 | ROM1: Player `+0x5c` is 1 when his relation to the map's Player "Self" has bits 0..2 clear at map load, in multiplayer only. Then the kill and blow awards for that Player's units pay nothing; the cast award does not read it. | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| UNIT-676 | ROM1: an attacker without an owner earns nothing by a melee or missile strike, because the strike itself refuses him. The experience sink has no such test and would read through the null owner; no way there was shown (Medium). | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+
+### UNIT-673
+
+Windows `evidence/nav/r1-rom1/q1-*.txt`, `r2-rom1/q1-row-builder.txt`, `r3-rom1/q1-client.txt`, `r4-rom1/q1-*.txt`, `r5-rom1/q1-own-cell.txt`,
+`r7-rom1/q1-dispatch.txt`, `r7-rom1/q1-case-*.txt`.
+
+- Trigger `L14409`: mask 8 (bit 3) of `[[view+0x9b4]+0x38][owner+4]` (`L12742`), sight word `+0x102` not 0, the unit centred in its cell, and the cell
+  changed. Stamp `L02578`: the same bit (`L10541`), then `+0x102`. The unit wrapper `R0554` returns first at decay byte `+0x15a` of 3 or
+  more. No compare of the owner with the local player stands there.
+- Who sets the bit. The server builds message 0xb9 for a recipient in `R0127`. For every player it copies the matrix byte recipient to player and
+  adds 8 when the byte player to recipient has bit 1 (`L24350..L24351`). Bit 1 is the ally bit (`AI-1611`).
+- The own entry. The loader stores 2 in the own cell of each Player (`L00255`), so the message gives 2 with 8, 0xa: the value the client also
+  stores by itself.
+- The message number. The dispatcher takes a byte from `L02523 + number - 3` and jumps through `L02524` by it (`L02521..L10600`). For 0xb9 the byte
+  is 42, the entry of `L07805`. The one-entry writer `L07808` is entry 30 and belongs to message 0x97.
+- The client's arm `L07805` reports each non-computer player from index 0x10 whose bit 3 or bit 0 differs, then copies the whole row.
+- So a player sees the ground around the units of every player who made him an ally. His own alliance with the other gives him nothing.
+
+**Confidence.** High for the two gates and the message. Medium for the picture in a game of several players: no run.
+
+**Unknown.** The run: two EN machines, one map; player A ticks alliance with B, B does not. Read the ground round A's units on B's screen.
+
+**Amends.** `UNIT-VISBIT-044`: "exactly one entry" holds for the client's own fill only. `TERR-FOG-089`: the sense of bit 3 and the two message numbers.
+`MAGIC-INVISOWN-085`, `TERR-191`, `MENU-271`: what they conclude from one entry. `AI-1307`: its Unknown on another writer of the row.
+**Extends.** `SESS-DIPLO-025` (its Unknown on the client arm).
+
+### UNIT-674
+
+Windows `evidence/nav/r2-rom1/q9-*.txt`, `r3-rom1/q9-*.txt`, `r4-rom1/q9-fall.txt`, `r7-rom1/q9-reporter-gates.txt`; table read `evidence/census/q9-dying-time.tsv`.
+
+- Death sub-tick. The first actor tick `R0037` that finds health 0 or less stores stage 1 and the countdown `dyingTime - 1` in byte `+0x6c`
+  (`L04478`, `L12853..L04377`).
+- Then each sub-tick lowers the countdown by 1 while it is above 0 (`L04375..L04378`). The next one tests health: at -10 or less it runs the
+  teardown `R0208` (`L01925..L01924`). At -9 to 0 it waits and tests again each sub-tick.
+- `dyingTime` is column 23 of the Humans row; -1 or no row gives 8 (`R0692`). The rows of the starting hero (`HERO-START-081`) hold -1 for `PC_Danath` and `PC_Naira`
+  and 12 for `PC_Fergard` and `PC_Reniesta`, in EN and RU. So the count is 8 for a fighter and 12 for a mage.
+- The teardown sends 0xb4 at its end (`L23097`). The stage is still 1 when it starts; it leaves the primary hero at stage 4 (`AI-1001`).
+- The reporter `R0132` runs once a full tick. It does nothing unless `Player+0x3d` is not 0 and `+0x28` is 0 (`L16794..L24352`,
+  `MISSION-DEFEAT-045`). When it meets the primary with a stage above 0 and the latch `Player+0x3c` below 2, it stores 2,
+  sends 0xb4 in mode 0 if `Player+0x3e` is not 0, and sets the health of every unit of the Player to -50 (`L24353..L24354`, `L16828`). So the wait
+  above ends at the first full tick after the death, and the player may see the loss there.
+
+**Confidence.** High for the tick, the row values and the reporter's branch. Medium for the count from the blow: whether the blow comes before or after
+the hero's own actor tick in that sub-tick was not read, which can add 1. Medium that a tier change of the hero keeps the row.
+
+**Unknown.** Which of the two sends is first in a normal game. Run: EN, new campaign, both classes, killed in mission 1; log `L23097` and
+`L24355` with the sub-tick clock.
+
+**Extends.** `MISSION-184`, `HERO-DYETICK-067`, `AI-1001`, `UNIT-214`.
+
+### UNIT-675
+
+Windows `evidence/nav/r3-rom1/q21-*.txt`, `r2-rom1/q21-kill.txt`, `q21-blow.txt`; censuses `evidence/census/q21-stores5c.txt` (39 dword stores at `+0x5c` in
+`L24141..L13260`), `q21-load5c.txt`, `q21-lea5c.txt` (0 rows);
+`evidence/nav/r7-rom1/q21-cast-award.txt`.
+
+- Writers. The Player constructor stores 0 (`L13245`). The map loader stores 1 (`L24356`) after three tests: a Player named "Self" exists
+  (`L24357..L24358`), `[L00285]+0xc` is not 0 (multiplayer), and the relation byte of the Player toward "Self" has bits 0..2 clear
+  (`L24359..L24360`). No other of the 39 stores was found to address a Player.
+- Readers. The kill award `R1054` and the blow award `R0870` end when the victim's Player has the word and the game is multiplayer
+  (`L17687`, `L12729`). The teardown reads it too (`L24361`): then the body leaves nothing of its pack.
+- The cast award `R1053` has no such test (`MAGIC-TRAIN-018`): a mage who casts at such a unit is paid for the cast.
+- In a campaign the word is always 0 and changes nothing.
+- The word is not among the fields `SAV-PLAYER-028` lists for the Player record, so a LOAD leaves 0 (Medium).
+
+**Confidence.** High for the two stores with their tests and the three readers. Medium for "no other writer": a block copy or a computed displacement is
+outside the census.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `HERO-209`, `ITEM-DEATH-012` (both read the word without its meaning).
+
+### UNIT-676
+
+Windows `evidence/nav/r2-rom1/q22-*.txt`.
+
+- Strike. `R0246` returns at once when the victim's or the attacker's owner `+0x14` is null (`L24362`, `L24363`): no damage and no award.
+- Later death. The world step clears the victim's `+0x40` when that attacker has no owner (`L24364..L17684`), so the kill award finds
+  no attacker.
+- Sink. `R0810` (types 0x21..0x3f) has no test of the receiver's owner. For a victim it does not count as fallen, whose owner is another
+  one, it reads `[receiver+0x14]+4` (`L17664..L17665`). With a null owner that is a read near address 4.
+- The plain sink `R1495` adds the amount to `+0x130` without the owner, but for a fallen victim it reads `[receiver+0x14]+0x48` (`L24365`).
+- The award callers of spells do not pass through the strike (`MAGIC-ATTRGATE-118`). An ownerless caster of a human type would be needed.
+
+**Confidence.** High for the refusal, the cleared link and the two sinks. Medium that no ownerless attacker reaches a sink in play.
+
+**Unknown.** Whether a map can hold an ownerless human caster. A run needs an edited map: a mage whose owner id names no Player, next to a unit of the
+player; watch the program at `L17665`.
+
+**Extends.** `MAGIC-ATTRGATE-118`.

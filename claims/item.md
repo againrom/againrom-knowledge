@@ -5853,3 +5853,100 @@ two items (`ITEM-297`).
 **Amends.** `ITEM-296`: its Unknown on the miss behaviour of `L04792` is answered (an Amended line there); the
 slot's prior value stays Unknown. **Extends.** `ITEM-NAMEMISS-039`. Root: EN `rom.exe`; the RU image has the same
 SHA-256.
+
+## Gold drop, pack merge, shield, scroll and held item (EXP-0761)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-362 | ROM1: the gold-drop command 0x23 tests no field of the player's first unit before it takes the gold, only that the unit exists. After the purse is lowered it reads the unit's cell, to place the sack. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| ITEM-363 | ROM1: the merge called by script action 28 has no test of the receiving pack's entry count as a limit. The count is read once, to choose append or insert, after the search for an equal item; the wanted place is 10000, so it appends. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| ITEM-364 | ROM1: an actor of the Units table puts a shield on. Its equip slot calls the shield's own equip, which refuses only a shield of row number 0 and tests nothing of the wearer; the old shield, or a two-handed weapon, goes to the pack. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| ITEM-365 | ROM1: the scroll arm does not test the kind of the item. It tests that the item exists, that it has a first effect, and that the effect's kind equals 0x29; any item with such a first effect passes. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| ITEM-366 | ROM1: a held item goes back to the pack shown, at its first visible cell, when a group key takes the selection from its holder. A release over a hired man selects nobody and drops it on the ground, at the holder's cell (Medium). | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+
+### ITEM-362
+
+Window `evidence/nav/r1-rom1/q2-goldarm.txt` (whole arm), `q2-front.txt`.
+
+- Before the store: the Player is found by the command's id (`L24256`), his list `+0x20` has a first element (`L24257..L24258`), and the amount
+  is above 0 and not above the purse `Player+0x38` (`L23794..L24259`, signed). The first element is taken as it stands: no health, stage, type or action
+  test.
+- The purse is lowered at `L18954`.
+- After it: the unit's Position `+0x10` against the command's cell. With both differences 2 or less the sack goes to the command's cell, else to the
+  unit's own (`L24260..L20749`). The gold is gone from the purse in both cases.
+
+**Confidence.** High: the arm is read whole.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MENU-094`.
+
+### ITEM-363
+
+Windows `evidence/nav/r2-rom1/q4-*.txt`.
+
+- `R0450` first tests that the source pack is not null (`L24261`). Then it takes entry 0 of the source, one unit at a time, until none is left.
+- Each unit goes to `R0929` and `R0930` with the place in the receiver's `+0x1c`; the constructor sets 10000 there (`L08609`).
+- `R0930` looks for an equal item first and adds the counts. Only without one it compares the place with the entry count (`L24262`): place
+  at or above the count appends, below it inserts. No branch refuses.
+- A merge adds the counts as 16-bit words with no limit test (`L22570..L04882`), so a stack above 65535 wraps.
+
+**Confidence.** High: the four bodies are read.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TRIG-GIVEALL-025`, `ITEM-MERGE-129`.
+
+### ITEM-364
+
+Windows `evidence/nav/r2-rom1/q18-*.txt`.
+
+- Unit slot `+0x3c`, `R0976`: it calls the item's `+0x38` with the actor. A returned item is packed and the actor's `+0x54` runs; with nothing
+  returned it ends.
+- Shield `+0x38`, `R0849`. Row byte `+0xc` of 0 returns the shield itself, unworn (`L04709..L20718`). Else: the old shield is taken off through its
+  `+0x3c` and is the value returned; a weapon whose parameter 14 is 2 is taken off through actor slot `+0x40` and packed; the shield is stored in
+  `actor+0x78` and its numbers are added.
+- No class, size or type of the wearer is read. The same body serves a Human.
+- A Human reaches it by one step more: `R0975` calls the actor's own `+0x38`, `R0933`, and that calls the item's.
+
+**Confidence.** High: the three bodies and the two table entries are read.
+
+**Unknown.** Whether the shield is drawn on such a unit.
+
+**Amends.** `UNIT-392`: the call order of the Human slot.
+
+### ITEM-365
+
+Window `evidence/nav/r2-rom1/q20-arm.txt`, `q20-first.txt`.
+
+- After the take `R0095` the arm tests null (`L24263`), calls the first-effect getter on the list at item `+0x20` (`L18698`), tests null
+  (`L18700`) and compares the effect's kind byte `+0x3c` with 0x29 for equality (`L14737`). Only then it stores the item in the actor.
+- No byte of the item itself is read: not its class, its code or its slot. A staff with a cast effect first in its list would pass.
+- An item that fails is not put back (`ITEM-329`).
+
+**Confidence.** High: every instruction from the take to the store is in the window.
+
+**Unknown.** Nothing the question asks.
+
+### ITEM-366
+
+Windows `evidence/nav/r2-rom1/q24-*.txt`, `r3-rom1/q24-*.txt`, `r4-rom1/q24-pack-*.txt`, `r5-rom1/q24-*.txt`.
+
+- Selection change. `L13346` clears the flag of a unit. If it is the primary and an item is held (`campaign+0x3cc`), it calls slot `+0xa4` of the pack
+  `campaign+0xe8` with the pack's first visible index `[[pack+0x90]]`. The grid body `R0242` puts the item in front of that cell or into an equal stack, tells
+  the server (command 0x22) and clears the held item.
+- Ways there: a group key (`UNIT-603`, seen). A selection box also clears the flags (`L23553`), but a box with an item in hand was not shown.
+- Plain click. The pointer holds the item while the button is down, so the click's end is the release `R0239`. It runs the click dispatcher `R0211`
+  only when the button went down on the map (`[L00210]`). The dispatcher compares the
+  cursor with its order cursors; the held item has its own cursor, so nothing is selected. It selects at a point only when no unit is selected.
+- With one unit selected the release then drops the item by command 0x22 to the ground; with another count it only empties the pointer. The cell is the holder's own, or that of the unit under the pointer if that one has bit
+  0 of `+0x18c` and is within 2 cells. A hired man has not (Medium, `PARTY-FLAG-003`).
+- `UNIT-603` saw the return by the key; no run shows the drop.
+
+**Confidence.** High for the setter, the grid body and the release. Medium for the cell at a release over a hired man: the writer
+of the bit for a hired man was not read here.
+
+**Unknown.** The run: EN, one hero selected, an item dragged from the pack and released over a hired man with no key pressed; look for a sack at the
+hero's feet.
+
+**Extends.** `UNIT-603`, `UNIT-440`.

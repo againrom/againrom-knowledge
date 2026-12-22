@@ -147,7 +147,8 @@ pixels; masks are 0x7bef (RGB565) and 0x3def (RGB555). The mirrored painter
 computes the same from the right edge leftwards. Static objects, trees,
 structures and units draw the overlay with the base's frame index and shade
 row; of these only units mirror, base and overlay together. Smoothing gates it,
-except for class 69. Native full composition and the coverage of the other
+except for class 69. When record word `+0x28` is nonzero, the default projectile draw shows its boundary sheet
+without a read of Smoothing; pictures 34, 36, 51 and 60 and area effects draw none (SPR256-191). Native full composition and the coverage of the other
 drawable families remain Unknown. — SPR256-167,
 SPR256-OVL-014, TOWN-SMOOTH-460
 

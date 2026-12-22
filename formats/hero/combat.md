@@ -308,3 +308,9 @@ projectile actor carries the damage — the shot resolves through the same `R026
 distance-proportional `extra` ticks.
 
 With a Building victim the swing start runs as for a unit: an invisible attacker's id-15 counter is set to 1 at `L14864` when the Building has an owner, and left when its owner word is 0 (AI-1278, Medium).
+
+## When the starting hero is torn down
+
+The teardown runs at stage 1. With health -10 or less it comes 8 sub-ticks after the death sub-tick for a fighter (`dyingTime` -1, so 8) and 12 for a mage
+(`dyingTime` 12). Above -10 it waits. The full tick's defeat reporter sets the Player's units to -50 and can send the loss message before the teardown does
+(UNIT-674, High / Medium).

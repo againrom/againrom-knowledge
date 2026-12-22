@@ -38,6 +38,8 @@ Return, so at the world map they run the same helper: idle changes nothing; a
 route reveal or a Cross animation jumps past its end and the next paint
 completes the travel. The route from the root to the world-map slot is Medium,
 and no wheel route was found (Medium). (`MENU-233`)
+Esc has its own arm. With the mission alone on screen it posts the mission menu's message, with no screen bit set the
+town menu's; at the world map it is forwarded like Return, so it ends a running route and does nothing on an idle map (route Medium). (`MENU-473`)
 
 The world-map message slot paints on message 0x402 only when `timeGetTime()`
 minus a static stamp is at least 100 ms (unsigned compare), and restamps after

@@ -542,10 +542,15 @@ row 11 reaches 7 to 15 cells; a scroll cast takes the same reach if it reaches t
 
 Second-game saves set 2 (EN): after a mission LOAD the application's automatic-casting value replaces the saved byte (delivery Medium); after a town LOAD the saved
 byte stays until OK in Game Options, the key cycle or a mission entry (R2-ENGINE-5280, amending R2-SESSION-164, R2-SESSION-562 and
-R2-SESSION-600). Byte `+0x1f` beside it is written by the radio "Formation Mode": Off, Auto, On give 0, 2, 1 (R2-ENGINE-5286).
+R2-SESSION-600). Byte `+0x1f` beside it is written by the radio "Formation Mode": Off, Auto, On give 0, 2, 1 (R2-ENGINE-5286). Its drawn title is `dialogs.txt` row 0x3a and its hover text row 0x3b; the automatic-casting radio has the hover text of row 0xae (R2-ENGINE-5730, High).
 
 ## Mage support casts, scrolls, sight below zero and the dead hero
 
 - Spells with no area, damage or effect value are drawn like any other: Control Spirit without a corpse on the victim's cell does nothing, Teleport at an own ground unit normally does not move the mage, Summon places a creature near the mage; the mana is spent (R2-ENGINE-5480, High / Medium, amending R2-ENGINE-1248).
 - A computer mage has its own Shield arm: unhurt, Heal and Shield in the book, mana above 10, nobody wounded in the Heal list, no Shield on it; full mana is not needed. An idle Group pass tries it once per 16 ticks, and the post-step of the same pass can replace the prepared cast by a walk (both Medium) (R2-ENGINE-5481, High / Medium).
 - The Heal list never holds a Dragon (movement type 3), so of a wounded allied Dragon and a wounded allied ground unit in range the ground unit is healed. The list's filter drops an invisible ally that no unit of the mage's group has within its command byte `+0x71` (R2-ENGINE-5487, High / Medium).
+
+An attack order given during a strike stores its target in command +0xc; the strike under way still hits unit +0x5c, and the next strike start copies the new target (R2-ENGINE-5708, High / Medium, amending R2-ENGINE-556).
+The cast message of a casting building's temporary unit is sent only for Delivery 2 spells, with the unit's cell: type 0x8b, or 0x8c for row 11 (R2-ENGINE-5701, High / Medium, amending R2-ENGINE-2807).
+
+- Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).

@@ -56,7 +56,7 @@ An EN run measured the two-line page: 296 rows from y 124, title and text rows a
 Showing a report remaps the whole screen once through row 3 of table
 `L2.07326`, which multiplies each colour channel by 13 / 16, rounded down (High; R2-ENGINE-5438), then the page paints `interface/lm.256` frames 0..8 on
 its rectangle less 8 pixels at the right and bottom: a level-6 shadow pass
-offset by 8, the four 48x48 corners, the 96x48 top and bottom edges every 96
+offset by 8 (10/16 of each channel stays, R2-ENGINE-5747), the four 48x48 corners, the 96x48 top and bottom edges every 96
 pixels, the 48x64 side edges every 64 pixels and the 96x64 fill. The
 children are painted after the frame, in ascending list index (High; that
 the index is the append order, that a later append paints on top and that no

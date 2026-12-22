@@ -403,6 +403,17 @@ not the type label. No RU save exists. IDs 8..20 would show lines 7..19, but no 
 Unknown: the RU server-name sender; the writer of server `+0x80` for placed
 units; the unit-message arm's earlier exits. — R2-ENGINE-910, R2-ENGINE-908, R2-ENGINE-914
 
+## Hover text rows and label hotkeys
+
+Game Options takes hover texts from `text/dialogs.txt` rows 0x33 (Speed), 0x3b
+(Formation), 0x40 (Retreat) and 0xae (auto-cast). The titles are rows 0x32,
+0x3a, 0x3f, 0xa6, 0xaa and 0x96. The 12 check boxes have no hover text (High).
+— R2-ENGINE-5730
+
+In a button label the character after the first single tilde, in lower case, is
+the hotkey and replaces the one the caller passed; `~~` is skipped (High).
+— R2-ENGINE-5746
+
 ## Menu, save and load page rows
 
 `main.res:text/dialogs.txt` has 176 CRLF rows in EN and RU. The save and
@@ -611,3 +622,5 @@ six other letters. The EN client draws other glyphs with either page: three of t
 
 The client reads `scenario\npc.reg` at one site, for four multiplayer face keys. A speaker record added there opens no dialogue
 (Medium: a file name built from parts was not searched). The server program holds the name too and was not read (R2-ENGINE-5503, High / Medium).
+
+- Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).

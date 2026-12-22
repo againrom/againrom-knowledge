@@ -691,6 +691,9 @@ and reconciles wanted facing with current facing. Complete transit, route
 and target effects through unread callees remain Medium.
 — MAGIC-TELEPORT-356, MAGIC-TELEPORT-357
 
+The arrival arm of Spell 0x1a calls the relocation directly. It asks the actor for its size and its pass mask, not for its movement kind.
+— MAGIC-885
+
 The arm first checks dynamic footprint bytes against mover +5, then static
 footprint bytes against that mask. The point-order predicate separately tests
 heading and maximum-axis cell distance against reach. The acquired client

@@ -434,3 +434,8 @@ from a mission id, a map name, or saved stock. The shop generator does not resee
 map loader reaches `R1716`; ordinary homecoming which does not cross that loader continues
 the existing stream. Exact clock value and intervening draws at the first shelf remain Unknown
 (`SHOP-RNG-008`, `SHOP-EFFSEED-072`).
+
+## Cast effects of negative power
+
+Armour and Shield add the power of a kind 0x29 effect to the points as a signed number. A Weapon adds a term from 0 up to that of power 0, for -1 to -29.
+Nothing is skipped or clamped from below. At -30 and lower the term is Unknown (SHOP-320, High / Medium).

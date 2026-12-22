@@ -392,3 +392,6 @@ The located paths supply no general preservation contract for extension data
 in these three locations. Other load/save routes, ignored fields, internal
 raw residue, runtime serializers and multiplayer shapes remain unspecified.
 — SAV-LABELTAIL-236, SAV-PHYSUFFIX-237, SAV-DECPAD-238, SAV-EXTSURV-239
+
+On a mission LOAD the program joins under the name `Self` and then overwrites it in the frame with the save's `Character`/`Name`, or
+"No name" when the key is missing. — UNIT-686

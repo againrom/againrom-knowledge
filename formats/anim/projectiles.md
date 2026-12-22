@@ -644,3 +644,13 @@ The message names no structure, and no structure animation was found with a cast
 
 The painter draws every flying record with no fog or dark test, whatever cell it is over. The shroud is painted last and covers the picture
 cell by cell: black over a never seen cell, darkened over a fogged one (ANIM-525, High / Medium).
+
+A projectile, burst or transient picture stands on the ground height at its point: a bilinear mix of the four signed corner bytes in steps of
+1/32 cell, each division cut toward zero. An area effect stands once per cell, at the middle between the smaller screen row of the two top corners
+and the larger of the two bottom corners, with no weight for the place inside the cell (ANIM-550).
+
+The Meteor piece starts at phase -1. The driver raises the phase and then tests it against 8, so the sound comes on the ninth step, with the first
+impact frame (ANIM-551).
+
+When record word `+0x28` is nonzero, the default draw shows the boundary sheet if the picture has one, without a read of Smoothing. With the word zero it draws the base
+sheet alone. Pictures 34, 36, 51 and 60 and area effects draw the base sheet only (SPR256-191).

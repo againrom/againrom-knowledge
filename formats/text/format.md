@@ -395,3 +395,6 @@ A new hero keeps the text joined to `-name` (`-nameX`) or `Unnamed` until the pr
 — TEXT-230
 
 In one EN run with `-nameTest` the page kept the name Test and the hero carried it into mission 10 (TEXT-278, Medium).
+
+The file `game9999.sav`, written when a new mission starts, takes its title from row 55 of `patch\patch.txt`: EN "Restart last mission",
+RU "Начать миссию сначала". — TEXT-314

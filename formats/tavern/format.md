@@ -480,6 +480,9 @@ the read spawn loop; unread constructors, insertion, publication and indirect
 routes leave a global party-size ceiling Unknown. No size-specific disabled
 button state is established. — TAVERN-LIMIT-040
 
+A price above the purse does not disable or dim the Hire button: paint and press compare no price. The release does, and plays the refusal
+sound. — SHOP-322
+
 The complete fresh campaign table contains 22 paired cells per root over all
 24 mission sections: 12 npc ids, 19 nonzero offers and 3 zero offers. Each
 addressed conversation ships. A loaded shortened array is not the fresh table,

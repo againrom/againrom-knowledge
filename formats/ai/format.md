@@ -561,3 +561,12 @@ First-game structures that cast (type-9 entries with a building id):
   then on by the same decay), a loaded stage 4 at -601 to -10000 at the first dead-list walk (UNIT-650, High / Medium).
 - A script or structure cast at a body acts as at a living unit (Medium). Heal needs health above -10, Drain Life takes no more than health + 10, and
   Control Spirit needs a stage 2 body on the cell (MAGIC-872, High / Medium).
+
+## Heal range, order letters, scrolls and the diplomacy window (first game)
+
+- Heal scans. Both scans gather units by covered cell in the square of the spell's Max Range around the caster's own cell, then drop hostile and unseen
+  invisible ones. The edge gap of two footprints is not read. Fliers are not in the list (AI-1610, AI-1561, High / Medium).
+- A second read of the Dragon and Daemon books agrees with UNIT-167: constants in the code, four lists by the tier byte `+0x4b` for class 0x47 and one for 0x48
+  (MAGIC-884, High).
+- The starting hero is torn down by the same rule: 8 sub-ticks after the death sub-tick for a fighter, 12 for a mage, at health -10 or less. The full
+  tick's reporter can set his health to -50 and send the loss message before that (UNIT-674, UNIT-214, High / Medium).

@@ -193,3 +193,10 @@ The Human and Humanoid equip and remove slots `+0x38`, `+0x3c`, `+0x40` call no 
 That a Human's kill value `+0x1c` keeps its value from the last slot-`0x54` call across a skill gain with an equip or a
 removal is Medium (item bodies other than the weapon's unread). An item use (`L18679`) recomputes it; the template
 build and a price Effect also write it (HERO-216), and seven slot-`0x54` callers stay unread. — HERO-268, HERO-216
+
+## Awards that are not paid
+
+- A multiplayer game pays no kill or blow award for the units of a Player whose word `+0x5c` is 1. The map loader sets it for each Player whose own
+  relation to the map's Player "Self" has bits 0..2 clear. The cast award does not read it. In a campaign it is always 0 (UNIT-675, High / Medium).
+- An attacker with no owner strikes nobody, so a melee or missile blow pays him nothing. The experience sink itself has no owner test and would read
+  through the null pointer (UNIT-676, High / Medium).

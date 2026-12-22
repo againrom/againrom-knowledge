@@ -821,6 +821,18 @@ On a networked map the death call of a hero sends the sack, if one is made, and 
 Second game: in the shop a gold drag takes 1, with Shift all, at any purse, and opens no amount window (R2-ENGINE-5586, amending R2-ENGINE-5557). Map-object value v draws row v - 1 of the object registry (R2-ENGINE-5587, amending R2-ENGINE-2291).
 Second game: a drag on the mission strip has no distance test and takes one unit, with Shift all (R2-ENGINE-5670); the hero panel serves one selected human-class unit, hero or not (R2-ENGINE-5671). A double click on the strip (Medium) drinks a potion, starts the aiming of a scroll or uses up a book; no town test was read (R2-ENGINE-5672). The own minimap mark keeps the colour of the join until a LOAD or Restart (R2-ENGINE-5673, Medium for the order and for the field's writers).
 
+Second game: list +0xa88 holds the candidates with health below 1, moved out of +0xa68 in its order (R2-ENGINE-5718, High / Medium).
+Second game: casting buildings walk the world unit list from its head, in the order units were placed, and draw one of the units in range at random (R2-ENGINE-5720, High / Medium, amending R2-ENGINE-1560).
+
+Second game, common set 2:
+
+- Before its first stamp a loaded unit's +0xc8 and +0xcc hold what the heap left (Medium), so its first centred update after a projected frame stamps if the owner gate passes and +0x10a is not 0, as a rule before the 32nd tick; the refresh counter is not reset by a LOAD (EN) (R2-ENGINE-5731, Medium, amending R2-ENGINE-2832).
+- Map objects are drawn from the view plus a margin with no map test: at most cells x 4..W-5 and y 4..H-1 while the scroll set the origin; a LOAD stores the saved origin without that limit (EN; reach after it Medium) (R2-ENGINE-5732, High / Medium).
+- Shop shelf: a whole item taken leaves an empty record at its index and an empty cell; later items stay. The hero row and the deal table close the gap (R2-ENGINE-5740, High).
+- Drop Gold sets only its text `0` at each opening; the caret stays where it was and focus moves on by one control. Held gold released on the map goes to the first selected unit's cell, or to that of a human-class unit under the pointer within 2 cells (R2-ENGINE-5742, High / Medium).
+- When the first selected unit is deselected with an item in the hand, the item goes back into the mission strip at the first shown cell, or to an equal stack (R2-ENGINE-5743, High).
+- The mission strip shows the pack of the one selected unit with the human bit (types 0x20..0x3f); otherwise it draws main.txt row 0x33. Hires 1..7 have other types and get the text (Medium), and the hero panel does not serve them (R2-ENGINE-5754, High / Medium, amending R2-ENGINE-5671).
+
 ## Queued victim, cast message and gold in hand (first game)
 
 - The executor `R0016` copies the queued victim (order `+0x0c`) into the active one (`+0x5c`) only at progress 0, when the
@@ -864,3 +876,27 @@ Second game: a drag on the mission strip has no distance test and takes one unit
 - Second game: on the RU server in game types 1 and 2 a picked-up Protection, Bless, Shield, Haste or Invisibility scroll casts its spell at power 50 (SuperScroll 100) on the picker, and a scroll of another name stays an item; in type 2 the carrier of the enemy rune gets nothing, the enemy rune is taken by touch and the own one goes home (R2-ENGINE-5615, High / Medium, amending R2-ENGINE-4566).
 - Second game: a walking client unit moves on every update and lands on the next cell's centre on the last; its projected offsets are those of the last projection, so the centre test passes one update after a frame that showed it there (Medium for the frame order) (R2-ENGINE-5619, High / Medium, amending R2-ENGINE-4398).
 - Second game: the RU server's sack pass tries one SuperScroll sack for game types 1 to 3 below an eighth of half the map width, 1 pass in 21 (even draw: Medium), at a random cell 10 cells inside the map, and the cell can refuse it; type 0 tries a common sack below half the width (R2-ENGINE-5621, High / Medium, amending R2-ENGINE-4447).
+
+## Heal range, order letters, scrolls and the diplomacy window (first game)
+
+- Heal scans. Both scans gather units by covered cell in the square of the spell's Max Range around the caster's own cell, then drop hostile and unseen
+  invisible ones. The edge gap of two footprints is not read. Fliers are not in the list (AI-1610, AI-1561, High / Medium).
+- The starting hero is torn down by the same rule: 8 sub-ticks after the death sub-tick for a fighter, 12 for a mage, at health -10 or less. The full
+  tick's reporter can set his health to -50 and send the loss message before that (UNIT-674, UNIT-214, High / Medium).
+
+- Second game: in the arena of the RU server a kill of a person by a living person gives the killer 1, allies included; a death by a monster, or by a killer who has fallen, takes 1 from the dead. The key `fraglimit` of `[settings]` sets the limit; the shipped files have none (R2-ENGINE-5760, High / Medium, amending R2-ENGINE-5617).
+- Second game: the arena's result window is centred, with a title by the reason (1 score, 2 time), the players by falling score, the own row in another colour. The -50 of the round's end does not reach a hero whose fall is over (state 0x10): he left the owner's unit list; his score is cleared and he asks for the return as usual (R2-ENGINE-5761, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4583).
+- Second game: unit word +0x94 is the current health and +0x96 its maximum: the damage object subtracts the blow from it (R2-ENGINE-5762, High, amending R2-ENGINE-4583).
+- Second game: the countdown line plays `Sfx15` "message" and has the common colour of message lines, white by default (R2-ENGINE-5763, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4582).
+- Second game: on the RU server Slow in game types 1 and 2 takes power / 10 from the speed for power x 16 ticks; in types 0 and 3 the client's rule holds (R2-ENGINE-5764, High).
+- Second game: a scroll of the kinds of R2-ENGINE-5615 acts at the pickup only in game types 1 and 2 of the RU server, once for a stack (Medium), which is then gone whole; in types 0 and 3 it goes to the bag (R2-ENGINE-5765, High / Medium, amending R2-ENGINE-5615).
+- Second game: the RU server loads the next `[Maps]` entry by itself after the last human Player is gone, in a new session; the clients have to join again. The server-only mode of the EN `allods2.exe` goes to its main state (both Medium) (R2-ENGINE-5766, High / Medium, amending R2-ENGINE-5616, R2-ENGINE-4581).
+- Second game: `allods2.exe` sends no countdown, in its server-only mode neither (R2-ENGINE-5767, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4582).
+- Second game: the death call of `allods2.exe` makes a hero's sack before it reads a mode, in single player as on a network, without gold. The RU server keeps the worn items in game types 1 to 3; the bag falls in 1 and 2 and stays in 3 (R2-ENGINE-5768, High / Medium, amending R2-ENGINE-5075, R2-ENGINE-1864).
+- Second game: a cell refuses a sack when bit 0 of plane two is set: blocking building cells, statics, impassable tiles and water, the map's border and a Wall of Earth (Medium: no other setter was found); a unit does not refuse it (R2-ENGINE-5769, High / Medium, amending R2-ENGINE-2910).
+- Second game: no durability was found in items (Medium: byte +0x47 has no known use, copied pointers and worn armour were not followed): no field read is lowered in a fight or by a death (R2-ENGINE-5770, High / Medium, amending R2-ENGINE-5075, R2-ENGINE-2340, R2-ENGINE-1867).
+- Second game: a network hero whose body was raised by a spell can still return (Medium: his object is never reused): the raise builds another unit and leaves the hero's health at -10001 (R2-ENGINE-5771, High / Medium).
+- Second game: the session's sack pass goes from the oldest sack to the newest; SAVE and LOAD keep that order (R2-ENGINE-5773, High / Medium, amending R2-ENGINE-4446).
+- Second game: a weapon spell of a fighter's strike sends no cast record and has no cast sound; as a spell only an area picture sounds (513 for Fire Ball; Medium) (R2-ENGINE-5774, High / Medium, amending R2-ENGINE-901).
+- Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).
+- Second game: the client drops a strike record while the unit's picture still runs; nothing is queued (R2-ENGINE-5776, High / Medium).

@@ -1316,3 +1316,7 @@ triggers of `scenario.res` the name ends before byte 64 and bytes 64..127 are no
 Failure reasons past a mission's texts: the text list has room for 1, 5 or 9 entries. On map 96 reason 5 reads the fourth place of
 three, a slot no code wrote; what the page shows is Unknown, and empty when the slot holds 0 (R2-ENGINE-5435, High / Medium /
 Unknown; amends R2-ENGINE-629).
+
+An action number whose node was not built is appended to the trigger as subscript 0, the first built action (R2-ENGINE-5702, High).
+
+- Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).

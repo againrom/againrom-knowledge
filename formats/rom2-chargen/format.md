@@ -61,6 +61,19 @@ difficulty index 1 and npcnames line 20; a hero click replaces a default
 name with npcnames 23, 24, 26 or 25. Difficulty changes no other control.
 — R2-ENGINE-285
 
+The name is replaced only when the hero differs from the last one and the
+field holds a default byte for byte: npcnames 23, 24, 25, 26 or `Unnamed`.
+Line 20 has the bytes of line 23. An empty or a typed name stays (High).
+— R2-ENGINE-5735
+
+Typed characters go to the focused name field wherever the pointer rests. The
+second press of a double click does nothing on the first page (High for EN; the
+RU slot table was not listed). — R2-ENGINE-5748
+
+On the detail page a press steps a statistic. A held button steps it again
+after more than 150 ms and then each time more than 66 ms have passed; the
+held second press of a double click does not repeat (High). — R2-ENGINE-5736
+
 ## Detail screen
 
 | Child | Rectangle | Art |
@@ -211,3 +224,9 @@ A New Character's A +0x2d is the chosen face, stored through `L2.03694`; E +0x18
 - Second game: no relative branch, stored address or RVA reaches the sweep of flagged character files in RU or EN; that it never runs is Medium (R2-ENGINE-5614, High / Medium, amending R2-ENGINE-4586).
 - Second game: in EN and RU the number of a `[maps]` entry limits a map's time in the server-only mode to number x 57600 session ticks; its parser has no key for a game type or another time limit (R2-ENGINE-5616, High / Medium).
 - Second game: the RU client shows notice codes 0xc and 0xd as a countdown for 5000 ms, keeps the arena score through 0x5a, 0x5b and 0x5c and leaves the map on 0xc3; the EN client has no arm for them (R2-ENGINE-5617, High / Medium, amending R2-ENGINE-4582 and R2-ENGINE-4583).
+- Second game: in the arena of the RU server a kill of a person by a living person gives the killer 1, allies included; a death by a monster, or by a killer who has fallen, takes 1 from the dead. The key `fraglimit` of `[settings]` sets the limit; the shipped files have none (R2-ENGINE-5760, High / Medium, amending R2-ENGINE-5617).
+- Second game: the arena's result window is centred, with a title by the reason (1 score, 2 time), the players by falling score, the own row in another colour. The -50 of the round's end does not reach a hero whose fall is over (state 0x10): he left the owner's unit list; his score is cleared and he asks for the return as usual (R2-ENGINE-5761, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4583).
+- Second game: unit word +0x94 is the current health and +0x96 its maximum: the damage object subtracts the blow from it (R2-ENGINE-5762, High, amending R2-ENGINE-4583).
+- Second game: the countdown line plays `Sfx15` "message" and has the common colour of message lines, white by default (R2-ENGINE-5763, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4582).
+- Second game: the RU server loads the next `[Maps]` entry by itself after the last human Player is gone, in a new session; the clients have to join again. The server-only mode of the EN `allods2.exe` goes to its main state (both Medium) (R2-ENGINE-5766, High / Medium, amending R2-ENGINE-5616, R2-ENGINE-4581).
+- Second game: `allods2.exe` sends no countdown, in its server-only mode neither (R2-ENGINE-5767, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4582).

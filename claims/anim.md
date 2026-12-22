@@ -4880,3 +4880,69 @@ and no frame was captured.
 **Unknown.** The run of `ANIM-491` would show the frame.
 
 **Extends.** `TERR-SPR-137`, `ANIM-WALKORDER-088`, `TERR-FOG-086`. **Amends.** `ANIM-491`: its Unknown.
+
+## Object loop, effect heights and the Meteor sound (EXP-0762)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-549 | ROM1 map painter: the loop that reads a cell's object byte runs view rows -4..spanRows+7, columns spanCols+3 down to -4, with no map-size test. With the camera band it reads x 4..W-5 and y 4..H-1 (Medium for the band). | High / Medium | ✔ promoted | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md) |
+| ANIM-550 | ROM1 projectile and burst pictures sit on the ground height at their point: four signed corner bytes, bilinear in 1/32 cell, each step cut toward zero. Area effects take the middle of the cell's top and bottom corner rows, unweighted. | High | ✔ promoted | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md) |
+| ANIM-551 | ROM1 Meteor piece: the driver raises the phase first and then tests it against 8, so with the start value -1 the sound comes on the ninth step, phase 8 counted from 0: the first impact frame. | High | ✔ promoted | [EXP-0762](../experiments/EXP-0762-rom1-client-10/EXP-0762.md) |
+
+### ANIM-549
+
+Windows `evidence/nav/r1-rom1/q2-*.txt`. Painter `R0379`; map object `view+0x80`, its object plane `+0x14` (`L24244`).
+
+- Rows start at -4 (`L24245`) and rise while they are below `view+0x68` + 8. Columns start at `view+0x64` + 3
+  (`L24246..L24247`) and fall to -4 (`L24248`).
+- The cell index is (row + `view+0x60`) * width + column + `view+0x5c`, stored at `L10297`. The loop compares neither number with the map
+  size.
+- The object byte is read at `L24249..L24250`. A zero ends the object part of the cell (`L24251`).
+- A nonzero byte then meets the shroud cull `R1401` (`L02992`) and the clipping of the sprite calls. The loop reads more cells than it
+  shows.
+- Bounds. `SESS-VIEW-030` holds the camera origin in 8..dim-8-span. The least cell read is 8-4 = 4 on both axes; the greatest are
+  W-8-span+span+3 = W-5 and H-8-span+span+7 = H-1. An object on columns 0..3 or W-4..W-1, or on rows 0..3, is never read.
+
+**Confidence.** High for the loop limits, the index and the read. Medium for the map numbers: they add the band of `SESS-VIEW-030`,
+which a map narrower than the view plus 16 cells does not satisfy.
+
+**Unknown.** A map smaller than the view plus the band.
+
+**Extends.** `TERR-217` (terrain routines: columns 8 to W minus 9, rows to H minus 5), `TERR-EDGE-026`, `TERR-SPR-141`.
+
+### ANIM-550
+
+Windows `evidence/nav/r1-rom1/q6-*.txt`, `r2-rom1/q6-site2.txt`. One class (table `L02587`) draws projectiles, bursts and other
+transient pictures.
+
+- Height. `R0614` reads the signed bytes h00, h10, h01, h11 of the map's height plane (map object `+0x10`) at the cell of the point, the
+  cell to the right, the cell below and the one below right (`L24252..L24253`). fx and fy are (x >> 3) & 31 and (y >> 3) & 31.
+- Formula: a = h00 + (h10-h00)*fx/32, b = h01 + (h11-h01)*fx/32, height = a + (b-a)*fy/32. Every division cuts toward zero (`cdq`, `and 0x1f`,
+  `add`, `sar 5`). The result goes to `+0x68` (`L10635`).
+- Draw. `R0556` takes y = `+0x54` - pictureHeight/2 - `+0x10` - `+0x68` (`L21983..L02851`); `+0x10` is the flight height. The Meteor's falling
+  stamps add the offset of `ANIM-046`. The trail points of
+  pictures 10 and 12 subtract the same `+0x68` (`L24254`), not a height of their own.
+- Area effects. The painter calls `R0607` at `L02991` and `L02995` with x = column*32 + 16 and y = (`view+0xb8`[cell] +
+  `view+0xbc`[cell]) / 2, cut toward zero. `R1818` fills `+0xb8` with the smaller screen row of the two top corners and `+0xbc` with the
+  larger of the two bottom corners; a corner's row is row*32 minus its signed height byte (`L10243..L10245`).
+  `R0607` subtracts half the picture's size and reads no height.
+- So an area effect has one place per cell, and it uses two of the four corners.
+
+**Confidence.** High: the four bodies are read whole and the reads are named instructions.
+
+**Extends.** `ANIM-177`, `TERR-SPR-039`.
+
+### ANIM-551
+
+Windows `evidence/nav/r1-rom1/q7-*.txt`.
+
+- Creation. The client message arm stores -1 in `+0x94` (`L02568`), the lifetime in `+0xa0` (`L02924`) and 1 in `+0x84`.
+- Step. The driver `R0558` loads `+0x94`, adds 1 and stores it back (`L02831..L02832`). `edx` keeps the new value.
+- Arm. Picture `0x33` goes to `L13623` through the tables `L02879` and `L03000`. It stores the new value as the drawn phase `+0x70`
+  (`L02883`) and compares it with 8 (`L24255`). When equal it takes the sample `[[L01636]+0x89c]` and plays it
+  at the piece's place (`L12972`, `L13030`). A zero sample pointer plays nothing.
+- Steps 1 to 9 give the phases 0 to 8. The falling stamps are phases 0..7 and the impact frames 8..15 (`ANIM-046`).
+
+**Confidence.** High: the start value, the increment, the store and the test are in one chain of named instructions.
+
+**Extends.** `ANIM-046`.

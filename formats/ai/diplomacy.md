@@ -563,3 +563,13 @@ First-game structures that cast (type-9 entries with a building id):
   then on by the same decay), a loaded stage 4 at -601 to -10000 at the first dead-list walk (UNIT-650, High / Medium).
 - A script or structure cast at a body acts as at a living unit (Medium). Heal needs health above -10, Drain Life takes no more than health + 10, and
   Control Spirit needs a stage 2 body on the cell (MAGIC-872, High / Medium).
+
+## Heal range, order letters, scrolls and the diplomacy window (first game)
+
+- The diplomacy window writes relation bits 0, 1 and 2 from its Enemy, alliance and silence boxes. It keeps bit 3 and stores 0xa in the own entry.
+  Command 0x45 carries the row (SESS-DIPLO-024), the server masks it with 7 (AI-1611, High / Medium).
+- It lists every Player but computers and empty slots, the local one included (AI-1612, High).
+- Message 0xb9 carries the row back (SESS-DIPLO-025). In it bit 3 stands for each player who holds the recipient as an ally. The fog gates of a unit test
+  this bit alone for its owner, so an ally's units open the ground of the player he named (UNIT-673, High / Medium).
+- The starting hero is torn down by the same rule: 8 sub-ticks after the death sub-tick for a fighter, 12 for a mage, at health -10 or less. The full
+  tick's reporter can set his health to -50 and send the loss message before that (UNIT-674, UNIT-214, High / Medium).

@@ -1565,3 +1565,27 @@ SAVE; its list moves were not read here.
 the action-id map of `R0067`.
 
 **Extends.** `SAV-1074` (its Unknown on a missing key), `TRIG-BIND-010`, `TRIG-HEROFAIL-078`.
+
+## The fire-once word at the binder (EXP-0761)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-263 | ROM1: the binder copies a trigger's fire-once word inside the loop over its three condition pairs, once for each pair whose two ids are both nonzero. A trigger with no such pair keeps 0 there and would repeat. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+
+### TRIG-263
+
+Windows `evidence/nav/r2-rom1/q5-*.txt`.
+
+- `R0067` skips a trigger whose first id `+0x80` is 0 (`L12497`).
+- The pattern constructor `L24331` clears the six dwords of the new pattern. The loop over pair 0..2 starts at `L24332` and ends at `L24333`.
+- A pair with a zero id at `+0x80+8i` or `+0x84+8i` goes to the loop's end (`L12498`, `L12499`). For the others the body stores `trigger+0xb4` in pattern
+  `+8` (`L12318..L24334`), then the pair's compare code, then appends the pair. The same word is stored each time, so the place does
+  not matter for a trigger with one full pair.
+- Case that differs: first id nonzero, but no pair with both ids. The word is lost and stays 0. The pattern then has no condition.
+- The consumer `R0428` tests pattern `+8` before the latch (`L12321`).
+
+**Confidence.** High: the loop, the constructor and the consumer's test are read.
+
+**Unknown.** Whether a shipped map has a trigger of that case; the maps were not searched.
+
+**Extends.** `TRIG-FIRE-007`, `ALM-TRIGREAD-233`.

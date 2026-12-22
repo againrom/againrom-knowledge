@@ -14271,7 +14271,7 @@ record the cursor slot and the order opcode sent.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1307 | The message-0x96 arm of `R0509` writes `[view+0x9b4]+0x34` per announced player: 1 if bit 24 is set, else 0 (none for the `[view+0x9b4]` record); 0xa at the first record. No other writer found (Medium). | High / Medium | ● active | [EXP-0702](../experiments/EXP-0702-rom1-misc-1/) |
+| AI-1307 | The message-0x96 arm of `R0509` writes `[view+0x9b4]+0x34` per announced player: 1 if bit 24 is set, else 0 (none for the `[view+0x9b4]` record); 0xa at the first record. No other writer found (Medium). | High / Medium | ● active (amended) | [EXP-0702](../experiments/EXP-0702-rom1-misc-1/) |
 
 ### AI-1307
 
@@ -14321,6 +14321,8 @@ index; it writes 0 at every other record's index except the record held at `[vie
 (19 hits, 12 owners, four in `R0509`) is `UNIT-VISBIT-044`'s and is repeated here as rel32 sites
 (`evidence/n3/callers.tsv`). **Extends.** `UNIT-VISBIT-044` (the arm's case and the bit source of value 1),
 `SESS-PLAYER-035`.
+
+**Amended.** By `UNIT-673`: the Unknown is answered in part. Message 0xb9 copies a whole row over the local one (`L07807`), after a diplomacy change among other cases.
 
 ## The AI pass walk before the slot draw (EXP-0704)
 
@@ -16353,3 +16355,94 @@ Censuses `evidence/census/q5-ordc.txt`, `q5-loads0c.txt`, `q5-loads5c.txt`, `q5-
 **Unknown.** Nothing the question asks.
 
 **Extends.** `TRIG-TARGETID-032`, `AI-1277`, `UNIT-625`, `AI-636`.
+
+## Spell scan distance, diplomacy window, order letters (EXP-0761)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1610 | ROM1: the two scans that pick a Heal target gather units by covered cell in the square of the spell's Max Range around the caster's own cell, then filter them. They read no edge gap. Fliers are not in the list (`AI-1561`). | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| AI-1611 | ROM1: the diplomacy window writes relation bits 0, 1 and 2, from the Enemy, alliance and silence boxes of a row (box link Medium). It keeps bit 3 and sets the own entry to 0xa. The server takes bits 0..2 only. | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| AI-1612 | ROM1: the diplomacy panel lists every Player of the client list except empty slots and Players with bit 0 of `+0x30` (computer). No compare with the local Player: he has a row too, and the apply step resets his entry. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| AI-1613 | ROM1: the letters A, C, D, G, M, R, S and T of the mission key-down routine open their order without a test of the Ctrl latch. The arm needs a selected object and no structure or bit 2 in the selection mask. | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+
+### AI-1610
+
+Windows `evidence/nav/r2-rom1/q6-*.txt`, `r3-rom1/q6-*.txt`, `r4-rom1/q6-*.txt`.
+
+- Range. `R0015` (player side) and `R0113` (computer side) read byte `+9` of the book record (`L24225`) and pass it with the
+  caster's cell word (`R0019`) to the gather `R0020` (`L00065`).
+- Gather. The centre cell first, then the cell rings 1..R. It compares no distance: it visits the cells of the square of side `2R+1` once.
+- Wide units. The occupy routine `R0050` walks all `size x size` cells and calls `R0458` for each (`L17472..L17473`). That
+  routine stores the unit in the cell's record at `+4` (`L07121`). The lookup `R0035` returns that word. So one covered cell inside the
+  square is enough, and only the caster's side counts from his own cell alone.
+- Before and after the gather. A wounded caster is sent to himself with no gather (`L24226..L00062`; the computer side: `AI-785`). After it the filter
+  `R0021` drops hostile units and invisible ones nobody of the group sees.
+- Fliers stand in the second word of the record, `+8`. The lookup returns `+4`, so they are not listed (`AI-1561`).
+- Edge gap. `R0036` is not called by the scans. The filter `R0021` uses it for invisible candidates against the sight byte.
+
+**Confidence.** High for the two scans, the gather and the cell store. Medium that a wide unit is found by any covered cell in every
+case: a wide caster was not tried.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `AI-694`, `AI-785`, `AI-336`, `AI-1561`.
+
+### AI-1611
+
+Windows `evidence/nav/r1-rom1/q3-apply.txt` (used from `L24227`), `r2-rom1/q3-*.txt`, `r3-rom1/q3-*.txt`.
+
+- Row object. `L24228` builds one per player with the name and bit 0, bit 1 and bit 2 of the local player's word for him
+  (`L24229..L24230`). They become row `+4`, `+8` and `+0xc`.
+- Columns. The list `R1190` makes three check objects per row, named "Enemy help context" for `+4`, "alliance help context" for `+8` and "silence
+  help context" for `+0xc`.
+- Apply. The panel closes with result 0x445 (`L24231`). For each listed player the new word is `old & 8`, or 1, or 2, or 4 by the three row
+  dwords (`L24232..L24233`). The own entry is then stored as 0xa (`L07802`).
+- Send. `L24234` puts the whole local row in command 0x45. Another result code sends nothing.
+- Server. The arm `L09393` masks each word with 7 and compares it with the matrix byte. A different value is stored, and message 0xb9 goes to the
+  player it is about (`L09462..L24235`).
+
+**Confidence.** High for the window's writes, the mask and the send. Medium for the link of each box to its row dword at a click: the box
+class was not read.
+
+**Unknown.** Whether ticking one box clears another in the same row.
+
+**Extends.** `SESS-DIPLO-024` (its Unknown on the sender: this window fills the command).
+
+### AI-1612
+
+Windows `evidence/nav/r2-rom1/q3-rows.txt`, `q3-rows-b.txt`, `r1-rom1/q3-apply.txt`.
+
+- `L24228` walks `[campaign+0xd0]+0x9a4` with count `+0x9a8`. It skips a null slot (`L24236`) and a Player with `+0x30` bit 0
+  (`L24237..L24238`). No other test stands before the row is made.
+- The local Player `+0x9b4` is read only for his relation row `+0x38` (`L24239..L24240`).
+- The apply loop repeats the two tests, so row number and Player stay paired (`L24241..L24242`). It stores 0xa into the local entry after each
+  row (`L07802`): what the boxes of the own row say is lost.
+
+**Confidence.** High: the builder and the apply loop are read whole.
+
+**Unknown.** Nothing the question asks.
+
+### AI-1613
+
+Windows `evidence/nav/r2-rom1/q13-*.txt`, `r3-rom1/q13-ctrl.txt`, tables `r5-rom1/q13-first-*.txt`.
+
+- Order of the tests in `R0819`. The first switch (`L24243`, keys 8..0x7b) sends every letter to its default `L06253`. There the routine tests
+  state `+0x3dc` = 1, the selected count `+0x140` not 0 and `+0x144 & 0x24` = 0. Then the letter jumps through `L06238`.
+- The arms pass a mode to `R0097`.
+
+  | Letter | A | M | G | D | C | S | T | R |
+  |---|---|---|---|---|---|---|---|---|
+  | Mode | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+
+  For C the call is made only when `R0317` returns 0.
+- The Ctrl latch `[L00627]` is set for key 0x11 (`L00673`). No instruction between the entry of the letter part and the arms reads it. With Ctrl
+  held the eight letters act as without it.
+- With nothing selected, or bit 0x20 (a structure) or 4 in the mask, the letter goes on to the second key switch at `L06243`. The other letters go
+  there always; some of its arms read the latch.
+
+**Confidence.** High for the tests, the two tables and the arms. Medium that Ctrl with a letter reaches this routine at all: the accelerators of the
+program were not read.
+
+**Unknown.** The meaning of bit 4 of the mask.
+
+**Extends.** `AI-KEYMOD-059`.

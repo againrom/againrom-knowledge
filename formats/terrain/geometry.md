@@ -99,6 +99,8 @@ side table for those reads:
   at a stored outermost cell therefore have no defined shading contract;
   those cells are outside the terrain-dispatch population of a nonempty
   eight-cell camera band. — TERR-EDGE-025, TERR-217
+- The painter's object loop reads more cells than the terrain routines: view rows -4..spanRows+7 and columns -4..spanCols+3, with no map-size test.
+  With the camera band that is x 4..W-5 and y 4..H-1 (Medium), so an object outside those cells is never read. — ANIM-549
 
 ## Camera stops and terrain edges
 

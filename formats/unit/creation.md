@@ -310,5 +310,11 @@ A map can equip a placed unit: an owned type-8 element whose 16-bit word is nonz
 code a flagged potion is drunk while the map loads (Medium). Stored saves of unrecorded writers show both outcomes, so the
 runtime outcome is Unknown. — UNIT-392
 
+A shield given to an actor of the Units table is put on: the slot tests the shield's row number only, nothing of the wearer. The old
+shield, or a two-handed weapon in hand, goes to the pack. — ITEM-364
+
+Units of classes 0x47 and 0x48 get their spells from constants in the code. Class 0x47 has four lists by its tier byte `+0x4b`:
+1 has 2, 3, 13; 2 has 2, 3, 11, 13, 27; 3 has 2, 8, 11, 14, 27; 4 has 2, 8, 11, 14, 17, 20. Class 0x48 always has the last list. — MAGIC-884
+
 In one EN run a script number still named its actor after the LOAD, though a memory edit had brought its health below
 0 before the SAVE; a unit whose body was gone was not tested (UNIT-387).

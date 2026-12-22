@@ -303,3 +303,6 @@ template names once (`HERO-164`).
 
 The character-generation command carries no purse value. The selected template, stats, appearance,
 name, and weapon do not change the owning `Player` purse (`HERO-START-081`, amended).
+
+On the detailed page each mouse move over the skill panel clears the hover bit of all five skills and sets it for the skill under the
+pointer. A move outside the panel does not reach it, so the last bit stays (Medium in play). (`MENU-477`)

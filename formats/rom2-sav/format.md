@@ -2814,7 +2814,7 @@ EN `allods2.exe`, static reads; save values are from 25 files the original wrote
 |---|---|---|
 | Command +0x14 and +0x71 at a campaign's first mission save | +0x14 is stored by the group's first order in the map build: unit byte +0x12c, or the range of a payable chosen spell. +0x71 is 1 or the template row's byte. Town saves can hold +0x14 = 0 (High / Medium) | R2-ENGINE-5221 |
 | Building footprint | LOAD keeps the file's footprint and calls no map pass (High / Medium; amends R2-ENGINE-1221 and R2-ENGINE-2395) | R2-ENGINE-5222 |
-| Inn offer counter +0xd8 | not saved, 0 after LOAD (Medium: no later writer found); Session +4, saved, sets the tick of the first building pass (High / Medium) | R2-ENGINE-5676 |
+| Inn offer counter +0xd8 | not saved, 0 after LOAD (Medium for writes through an index or a block copy, R2-ENGINE-5772); Session +4, saved, sets the tick of the first building pass (High / Medium) | R2-ENGINE-5676 |
 | Middle flag byte of the packed unit dword | 1 for a unit given away by action 19; LOAD stores +0x204 = 1 (High / Medium; amends R2-ENGINE-3750) | R2-ENGINE-5223 |
 | Non-Human +0xa0 | the template's value, then +0x9c times owner +0xa5c / 100 at a recompute: 300 becomes 285 (High for the code, Medium for 95 percent in play) | R2-ENGINE-5224 |
 | Non-Human bag insert index | 0x7fff; three player-message arms can store another value (Medium that no other store exists) | R2-ENGINE-5224 |
@@ -2899,7 +2899,9 @@ elsewhere are not typed (R2-ENGINE-5409, High / Medium).
   sends it after the archive is read and one session tick drains the queue (delivery Medium). A town LOAD has no direct send
   (Medium), so the saved byte stays (R2-ENGINE-5280, amending R2-SESSION-164, R2-SESSION-562 and R2-SESSION-600). `+0x1f` is written by the Game Options radio
   "Formation Mode": Off, Auto, On give 0, 2, 1. The entry sends it before it restores the saved Formation, so the server byte follows the
-  client's older value (R2-ENGINE-5286, amending R2-ENGINE-2022).
+  client's older value (R2-ENGINE-5286, amending R2-ENGINE-2022). The radio's title is `dialogs.txt` row 0x3a, its hover text row 0x3b (R2-ENGINE-5730).
+- Light after a mission LOAD (EN). The map message sets the light for the saved minute with the time flow option in force before the LOAD.
+  The saved option is read afterwards and first acts at a later 20-minute step (R2-ENGINE-5749, High / Medium).
 - Campaign saves (EN). Mission entry not made by a LOAD saves `game9999.sav` in the mission; each town screen saves `game9998.sav` in
   the town before it leaves (R2-ENGINE-5281, amending R2-ENGINE-271).
 - File tail by mode word (EN). Mode 2 has label, REG, pairs, Scenario and nine cells, in a mission and in a town. A multiplayer
@@ -2933,3 +2935,15 @@ before the first mission and 0x19 in the 14 mission saves and the 6 later town s
 - Second game: Message 0x46 writes no unit health in EN, RU or the RU server (Medium for deeper callees): sub-codes 1 to 4 set retreat thresholds, formation, a player byte and a unit byte, and 0x80 is a diagnostic in EN only (R2-ENGINE-5618, High / Medium, amending R2-ENGINE-1499).
 - Second game: a walking client unit moves on every update and lands on the next cell's centre on the last; its projected offsets are those of the last projection, so the centre test passes one update after a frame that showed it there (Medium for the frame order) (R2-ENGINE-5619, High / Medium, amending R2-ENGINE-4398).
 - Second game: no direct branch or stored address in the RU server reaches its own-file loader (that it never runs is Medium); a hero comes in the join record, and a bad one is refused with code 5 (R2-ENGINE-5620, High / Medium, amending R2-SESSION-775 and R2-ENGINE-2631).
+
+A strike that casts the weapon's spell for a unit without bit 4 calls the spell's apply, not the cast routine; that no cast message is sent is Medium (R2-ENGINE-5712, High / Medium, amending R2-ENGINE-901).
+Equipping any weapon with a tag-41 effect, a hire's row weapon too, builds the Spell and stores it in Weapon +0x84 (R2-ENGINE-5709, High, amending R2-ENGINE-906).
+After LOAD Weapon +0x84 holds the Spell that was saved, or 0 when none was; LOAD builds none from a tag-41 effect (R2-ENGINE-5714, High / Medium, amending R2-ENGINE-906).
+Casting buildings walk the world unit list from its head, in the order units were placed, and draw one of the units in range at random (R2-ENGINE-5720, High / Medium, amending R2-ENGINE-1560).
+The click pickup order carries the first shown cell of the hero's strip; the server stores it as the bag's insert index +0x1c and inserts picked-up items there, while equal stackables merge (R2-ENGINE-5705, High / Medium, amending R2-ENGINE-2977 and R2-ENGINE-5524).
+
+- Second game: a cell refuses a sack when bit 0 of plane two is set: blocking building cells, statics, impassable tiles and water, the map's border and a Wall of Earth (Medium: no other setter was found); a unit does not refuse it (R2-ENGINE-5769, High / Medium, amending R2-ENGINE-2910).
+- Second game: no step of a LOAD was found to write the inn's offer counter after the constructor's 0 (Medium) (R2-ENGINE-5772, High / Medium, amending R2-ENGINE-5676).
+- Second game: a weapon spell of a fighter's strike sends no cast record and has no cast sound; as a spell only an area picture sounds (513 for Fire Ball; Medium) (R2-ENGINE-5774, High / Medium, amending R2-ENGINE-901).
+- Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).
+- Second game: the damage of every area spell with damage (Fire Ball, Wall of Fire, Blizzard, Acid Stream) reaches the blow resolver and its hook with the caster; the area routine then calls the hook a second time (R2-ENGINE-5777, High / Medium, amending R2-ENGINE-2534).

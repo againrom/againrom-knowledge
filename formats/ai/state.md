@@ -31,6 +31,7 @@ Player's description before the others. The client active-pointer store is
 conditional on its current Player array size being 1. On a local LOAD the
 name resolves to the first saved Player record (Medium). Joins to a multiplayer
 server, initial client-array state and delivery remain Unknown.
+The frame's name field then takes the save's `Character`/`Name` in place of `Self` (UNIT-686).
 — AI-FORMACTIVE-317, SAV-1796
 
 The measured snapshot contains 129 paths, 76 contents and 75 complete-reader
@@ -784,3 +785,14 @@ First-game structures that cast (type-9 entries with a building id):
   then on by the same decay), a loaded stage 4 at -601 to -10000 at the first dead-list walk (UNIT-650, High / Medium).
 - A script or structure cast at a body acts as at a living unit (Medium). Heal needs health above -10, Drain Life takes no more than health + 10, and
   Control Spirit needs a stage 2 body on the cell (MAGIC-872, High / Medium).
+
+## Heal range, order letters, scrolls and the diplomacy window (first game)
+
+- Scroll orders 0x25 and 0x26. The arm tests that the item exists, that it has a first effect and that the effect's kind equals 0x29. It tests no
+  kind of the item itself (ITEM-365, High).
+- With several units selected a scroll cast is one record that lists them all. The server takes the scroll from the last unit listed
+  (MAGIC-886, High / Medium).
+- Heal scans. Both scans gather units by covered cell in the square of the spell's Max Range around the caster's own cell, then drop hostile and unseen
+  invisible ones. The edge gap of two footprints is not read. Fliers are not in the list (AI-1610, AI-1561, High / Medium).
+- The starting hero is torn down by the same rule: 8 sub-ticks after the death sub-tick for a fighter, 12 for a mage, at health -10 or less. The full
+  tick's reporter can set his health to -50 and send the loss message before that (UNIT-674, UNIT-214, High / Medium).

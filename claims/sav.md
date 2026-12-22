@@ -19671,7 +19671,7 @@ instructions to `L19481`). EN and RU are one image; no RU read is counted as a s
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-1485 | Both YA1 consumers store the getter result of GameOptions Wimpy/ShowHP/FlyingHP/Formation, Speed, ShowTimeFlow, View and SpellBook/Pressed into the field SAVE reads; the town one also reads Name into +0x430. | High / Medium | ● active | [EXP-0677](../experiments/EXP-0677-rom1-sav-field-map/) |
+| SAV-1485 | Both YA1 consumers store the getter result of GameOptions Wimpy/ShowHP/FlyingHP/Formation, Speed, ShowTimeFlow, View and SpellBook/Pressed into the field SAVE reads; the town one also reads Name into +0x430. | High / Medium | ● active (amended) | [EXP-0677](../experiments/EXP-0677-rom1-sav-field-map/) |
 | SAV-1486 | The town consumer reads SpellBook/IsOpen and discards it; the mission consumer tests SpellBook/IsOpen and Inventory/IsOpen against the panel predicates and calls a separate routine for each mismatch. | High / Medium | ● active | [EXP-0677](../experiments/EXP-0677-rom1-sav-field-map/) |
 | SAV-1487 | The mission consumer reads Objects/Group0..9 as u16 id arrays and stores n into +0x80 of each object it finds in the view hash at +0x9b8; an id not found is skipped. | High / Medium | ● active | [EXP-0677](../experiments/EXP-0677-rom1-sav-field-map/) |
 
@@ -19712,6 +19712,9 @@ windows, its argument and effect on a loaded Speed above 8.
 
 **Amends.** None. **Extends.** `SAV-914`, `SAV-1470`, `AI-720`, `MISSION-VIEW-020`, `TERR-LIGHT-108`, `SAV-916`,
 `REG-101`, `REG-108`, `MENU-148`, `SAV-1360`.
+
+**Amended.** By `UNIT-686`: the mission route reads `Character`/`Name` into `+0x430` at `L24305`, with the same default. On a missing
+key the string getter `R1396` copies its third argument, cut to the limit, into the destination (`L24306`, `L24307..L24308`).
 
 ### SAV-1486
 
