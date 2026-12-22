@@ -257,11 +257,20 @@ Sack `+40`, destroys the Sack and requests another gated actor send.
 | Located revoke sites | AND with complement of recipient bits |
 
 One revoke site immediately republishes. Other send paths use a dedup test,
-a positive intersection test or inline OR; a null recipient can publish to
-every bit. Zero therefore records current revoked/unpublished state, not
+a positive intersection test or inline OR. A null recipient means one send per
+participant; the store of all bits behind that branch cannot run. An actor's mask is
+0 or a union of the participants' bits `1 << (slot & 15)`: 0 or 2 in the
+single-player files read, and LOAD restores the saved word (SAV-1847). Zero therefore records current revoked/unpublished state, not
 proof that publication never happened. Terminal stage does not determine the
 mask; revoke and republish can change it during the actor lifetime.
-Universal fog-of-war meaning and the complete class lifetime remain Unknown.
+
+The bit means that the participant already got the whole object. The
+once-per-full-tick walk sends each live actor and sack to every participant whose bit is
+clear, with no sight or distance test, and the send sets the bit. Join, owner
+change and one resend clear it. Only the senders, the document writer and a copy
+routine read it (Medium: 16-bit operand census). — SAV-1848, SAV-1715, SAV-1716
+
+The complete class lifetime remains Unknown.
 — SAV-678, SAV-653, SAV-664
 
 
@@ -316,3 +325,6 @@ reading of those 8 as the directed eight stays Medium.
 — SAV-1679
 
 First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` writes the 52-byte payload raw, so slot `+0x10` is saved as the Sack live address for world-made and authored Sacks (`MOVE-338`, High / Medium).
+
+In EN runs of mission 10 the Sack slot held the live address at mission start and after a drop; LOAD kept the Sack ids
+and stored new addresses (MOVE-436).

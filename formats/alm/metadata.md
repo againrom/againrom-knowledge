@@ -381,11 +381,11 @@ clamped to 0..127 (High); the anchor height is read after the plane is restored
 from the undo copy by a block copy whose tails are unread (Medium). The height spreads over a
 radius of the horizontal drag divided by 32, at least 1, with a cosine
 fall-off (the square-root and cosine wrappers apply the FPU's `FSQRT` and `FCOS` to the
-finite operand on their normal path; the control word at entry is not observed, and the bound of the cosine argument is Medium): a cell at distance `d` in the ring `(k-1)^2 < d^2 <= k^2` becomes its
+finite operand on their normal path; the exception helpers behind them return the value unchanged, rounded to a double; the control word at entry is not observed, and the bound of the cosine argument is Medium): a cell at distance `d` in the ring `(k-1)^2 < d^2 <= k^2` becomes its
 height plus the difference to the anchor times `cos(d * 3.1415926 / (2R))`,
 truncated. In the cells nearer the anchor's column than its row, the step from
 a cell to the cell below it is bounded: lower minus upper is at most 31. Every
-installed height lies in 0..127. — TERR-245, TERR-251, TERR-254
+installed height lies in 0..127. — TERR-245, TERR-251, TERR-254, ALM-388
 
 When a flag at `L14608` is set, a height drag then sets the footprint of each
 object of one class inside the dragged box to the height at the object's origin

@@ -209,7 +209,7 @@ Exhaustive byte inputs80h..c0h to `R1914` yield only -1,1,2,4,8,16, so its defau
 | TOWN-430 | The two `m` episodes are independently idle-armed and share the `tr` paint gate, rather than advancing on input. | High | ✔ promoted | [EXP-0303](../experiments/EXP-0303-school-training-consumer/), armer/painter bodies, `anchors.tsv`, `model-vectors.tsv`; accepted PRNG bound from `TOWN-409` |
 | TOWN-431 | Mage `m` advances forward, holds its terminal cached picture, then deliberately resumes reverse below the top. | High | ✔ promoted | [EXP-0303](../experiments/EXP-0303-school-training-consumer/), `L11521`, accepted forward/reverse helpers, scaler-span `anchors.tsv`, `model-vectors.tsv` |
 | TOWN-432 | Fighter `m` uses the same forward/hold/reverse shape without the mage index skip. | High | ✔ promoted | [EXP-0303](../experiments/EXP-0303-school-training-consumer/), `L11522`, accepted forward/reverse helpers, scaler-span `anchors.tsv`, `model-vectors.tsv` |
-| TOWN-433 | School entry and leave reset/release object-local training state, while the idle clocks are separate static state. | High / Medium | ✔ promoted | [EXP-0303](../experiments/EXP-0303-school-training-consumer/), entry/leave/destructor/cleanup bodies, `relations.tsv`, bounded reference trace |
+| TOWN-433 | School entry and leave reset/release object-local training state, while the idle clocks are separate static state. | High / Medium | ✔ promoted (amended) | [EXP-0303](../experiments/EXP-0303-school-training-consumer/), entry/leave/destructor/cleanup bodies, `relations.tsv`, bounded reference trace |
 | TOWN-434 | The separate-movie, data-only and mixed-family ownership models are refuted inside the measured literal/direct surface; computed aliases remain open. | High / Medium / Unknown | ✔ promoted | [EXP-0303](../experiments/EXP-0303-school-training-consumer/), string xrefs, call census, 41-body manifest, `anchors.tsv`, `relations.tsv`; audio boundary `VIDEO-SFX-013` |
 
 ### TOWN-427
@@ -253,6 +253,8 @@ With nine loaded pointers it presents indices0..8 (`m0001..m0009`), samples the 
 Entry invokes both family loaders, zeros local flags/states, resets the `tr` counters through -1 to index0 and rebuilds both `m` sequences with index/cache0. Leave `R1915` and destructor `L11524` call both family cleanups; those release the `tr` arrays and sequence storage. Re-entry therefore reloads object fields and begins the selected-class transition anew. The armer-initialization bytes, timestamps, random extras and hold counters are globals and are not explicitly cleared by the read entry/leave/destructor bodies. Busy-side arming refreshes timestamps, so retained static values do not imply an immediate idle episode. Alias/overlap writers and object allocation identity remain open.
 
 **Confidence.** High for named entry, cleanup and local resets; Medium for the bounded static-state persistence interpretation; object identity and cross-visit timing remain Unknown
+
+**Amended.** By `TOWN-730`: the school object is built once per process and kept over visits.
 
 ### TOWN-434
 
@@ -2202,11 +2204,12 @@ The fourteen are enumerated in full below; an earlier draft listed thirteen and 
 
 **Confidence.** High for the sweep and the per-routine table: the read-modify-write pairs are named instructions with the actual bitwise operation and the register width recorded, and the absence of any `+0x3dc` store in `R1320` is a scan of that routine's whole byte range for the displacement, not an inference. **Medium** for reading a bit as *the named surface is displayed*: each naming rests on a resource literal in the same routine, and the live alternative that the bit means *this resource set is loaded* is excluded only for **bit 1**; bit 11's naming rests on the same literal evidence as the rest. Where `TOWN-350` gates the character figure widget's slot pick-up on `sess+0x3dc & 2` or `sess+0x3dc == 1` -- a resource-loaded flag does not gate an inventory interaction. Bits 3, 8, 10, 12, 14 and 15 are set by routines with no identifying literal and are **Unknown**
 
-**Amended.** By `MENU-322`: bits 3, 8, 10, 12, 14 and 15 are named by the child each routine shows, and bit 6 is the credits screen.
-
 **Amended.** `TOWN-716` reads bits 3 and 15. The panel opener `R0361` sets bit 3 (mask 8) for each panel it adds to the
 root view, and bit 15 (mask 0x8000) in its place for the object at `campaign+0x3a8`. A film and message `0x443` set bit 3
 too.
+
+**Amended.** By `MENU-322`: bits 3, 8, 10, 12, 14 and 15 are named by the child each routine shows, and bit 6 is the credits screen.
+
 ## School diamond lifecycle
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2357,8 +2360,8 @@ LoaderR1057 assigns graphics/backpack/sprites.256 and spritesb.256 to its respec
 | TOWN-479 | Without the tip popup, merchant down is inert only with prompts disabled or missed, and up acts with a held item; school figure down acts only in class panels, and 608 fighter pixels consume up without a button action. | High / Medium | ● active | [EXP-0412](../experiments/EXP-0412-town-square/EXP-0412.md), `evidence/figure-presses.tsv`, `evidence/windows.tsv`, `evidence/d-shop.txt`, `evidence/d-school.txt`, `evidence/d-dispatch.txt`, `evidence/slot-table.tsv`, `evidence/exe-anchors.tsv`; extends TOWN-478, TOWN-473, TOWN-348 |
 | TOWN-480 | The four room tip popups pass list/body presses below, consume check box and Close presses, write the tips flag on check box down, and route Close release through `0x45a`; delivery to a room is conditional. | High / Medium | ● active (amended) | [EXP-0412](../experiments/EXP-0412-town-square/EXP-0412.md), `evidence/popup-controls.tsv`, `evidence/popup-presses.tsv`, `evidence/windows.tsv`, `evidence/d-popup.txt`, `evidence/d-dispatch.txt`, `evidence/d-town.txt`, `evidence/d-tavern.txt`, `evidence/d-shop.txt`, `evidence/d-school.txt`, `evidence/exe-anchors.tsv`; extends TOWN-185, TOWN-186, TOWN-207, SHOP-TIP-045 |
 | TOWN-481 | Town enter calls a synchronous paint before queued pointer dispatch; an unblocked paint can run the hub when its timer is due. Static room-close routes do not establish which pointer messages the OS generates next. | High / Medium | ● active | [EXP-0412](../experiments/EXP-0412-town-square/EXP-0412.md), `evidence/d-town.txt`, `evidence/d-campaign.txt`, `evidence/r-campaign.txt`, `evidence/guard-steps.tsv`, `evidence/api-summary.tsv`, `evidence/refs-api.txt`, `evidence/code-anchors.tsv`; extends TOWN-476, TOWN-477 |
-| TOWN-482 | The 96 residual stores have 33 owners and no direct-call reach from the measured town closure; indirect attribution remains open. Guard frames 0 and 1 are crossed, and sound overlap with the closing endpoint is timing-dependent. | High / Medium | ● active | [EXP-0412](../experiments/EXP-0412-town-square/EXP-0412.md), `evidence/guard-stores.tsv`, `evidence/guard-store-owners.tsv`, `evidence/guard-store-summary.tsv`, `evidence/guard-cones.tsv`, `evidence/guard-frames.tsv`, `evidence/guard-steps.tsv`, `evidence/guard-timing.tsv`, `evidence/wave-headers.tsv`; extends TOWN-476, TOWN-477 |
-| TOWN-483 | Gate helper R1416 returns -1 when neither the main record nor a child is latched. Hearing alone does not latch; accepted children can survive a main win, and the last-mission arm posts 0x428 before town entry. | High / Medium | ● active | [EXP-0412](../experiments/EXP-0412-town-square/EXP-0412.md), `evidence/r-record.txt`, `evidence/r-campaign.txt`, `evidence/d-campaign.txt`, `evidence/code-anchors.tsv`; extends REG-SCN-062, REG-SCN-063, REG-SCN-064, REG-SCN-065, SAV-CAMPAIGN-076, SAV-CAMPAIGN-080, SAV-CAMPAIGN-081, SAV-CAMPAIGN-082 |
+| TOWN-482 | The 96 residual stores have 33 owners and no direct-call reach from the measured town closure; indirect attribution remains open. Guard frames 0 and 1 are crossed, and sound overlap with the closing endpoint is timing-dependent. | High / Medium | ● active (amended) | [EXP-0412](../experiments/EXP-0412-town-square/EXP-0412.md), `evidence/guard-stores.tsv`, `evidence/guard-store-owners.tsv`, `evidence/guard-store-summary.tsv`, `evidence/guard-cones.tsv`, `evidence/guard-frames.tsv`, `evidence/guard-steps.tsv`, `evidence/guard-timing.tsv`, `evidence/wave-headers.tsv`; extends TOWN-476, TOWN-477 |
+| TOWN-483 | Gate helper R1416 returns -1 when neither the main record nor a child is latched. Hearing alone does not latch; accepted children can survive a main win, and the last-mission arm posts 0x428 before town entry. | High / Medium | ● active (amended) | [EXP-0412](../experiments/EXP-0412-town-square/EXP-0412.md), `evidence/r-record.txt`, `evidence/r-campaign.txt`, `evidence/d-campaign.txt`, `evidence/code-anchors.tsv`; extends REG-SCN-062, REG-SCN-063, REG-SCN-064, REG-SCN-065, SAV-CAMPAIGN-076, SAV-CAMPAIGN-080, SAV-CAMPAIGN-081, SAV-CAMPAIGN-082 |
 | TOWN-484 | The npc35 fallback builds a dialogue panel whose pager owns voice start/stop; a missing text read takes the exception route rather than building a substitute panel. | High / Medium | ● active (amended, partially retracted) | [EXP-0412](../experiments/EXP-0412-town-square/EXP-0412.md), `evidence/d-dialogue.txt`, `evidence/dialogue-presses.tsv`, `evidence/dialogue-summary.tsv`, `evidence/d-town.txt`, `evidence/d-exception.txt`, `evidence/eh-frames.tsv`, `evidence/wave-headers.tsv`, `evidence/code-anchors.tsv`; extends DLG-KEYS-040, DLG-ENTRY-016, DLG-DRAW-015 |
 
 ### TOWN-473
@@ -2509,6 +2512,8 @@ The decoded PCM headers give Guard1 418.14 ms and Guard2 356.96 ms (`evidence/wa
 
 **Unknown.** The six unattributed owners' runtime objects, indirect dispatch through class `L00575`, other stores outside the reduced population, actual hub intervals and timer resolution, audio start/output latency, and whether the halberd sound is audible on a native closing endpoint.
 
+**Amended.** By `TOWN-727`: the six owners without a runtime object are attributed; none stores into the town view.
+
 ### TOWN-483
 
 Gate helper `R1416` reads the main record's latch at `+0x18`. A nonzero main latch returns the main mission; otherwise walker `R1408` searches the children and returns a latched child's mission, or -1 when none is latched. Thus a heard offer and a playable mission are different states: an offered but unaccepted mission does not by itself make this helper return a mission. The latch writer is `R1415`, reached through `R1410`; acceptance is `R0785`. Hearing in the tavern does not write this latch (`SAV-CAMPAIGN-081`).
@@ -2522,6 +2527,8 @@ The last-mission test reads `campaign+0x664` at `L12196`, the loaded record's `+
 **Confidence.** High for the local helper/walker rule, latch setter, loader clear/age operations and last-mission branch: their preserved instruction ranges and routine digests are in `evidence/r-record.txt`, `evidence/r-campaign.txt` and `evidence/code-anchors.tsv`. Medium for complete acceptance reachability: the listed callers and registry facts do not exclude callers through computed code pointers or establish every campaign path from runtime. The competing model that hearing itself supplies a gate latch is excluded by the separated hearing and acceptance stores. EN/RU instruction identity is one program, not a second oracle (`evidence/rom-program-digest.tsv`).
 
 **Unknown.** Which non-decade missions use AutoGetMission beyond the stated shipped case, code-pointer callers outside the inspected tables, a save made inside the tavern before its leave path accepts the heard list, whether a last-mission state can enter town by another route, effects of `L03688` in that arm, and the consumer and player-visible result of `0x428`.
+
+**Amended.** The effect of `0x428` is read in `SESS-260`: it opens the credits view, whose close posts `0x429` after the last mission.
 
 ### TOWN-484
 
@@ -2841,6 +2848,9 @@ Both roots carry every sheet (`TOWN-439`), so the path does not run on a lawful 
 
 **Amended.** `TOWN-717` finds the same abort for the inn series and the school families, and reads the allocation case for those two rooms.
 
+**Amended.** By `TOWN-728`: a failed allocation throws a memory exception under the default handler (Medium). The null frame that
+`TOWN-717` reads is the case without that handler.
+
 ### TOWN-507
 
 The town range `L11530..L12209` holds 39 functions covering 12915 bytes and 462 undisassembled bytes in 38 runs (`evidence/undisassembled-runs.tsv`). Thirty-four runs are `0x90` padding. Four are switch tables, each a `0x90` byte, dword code pointers and a byte index table, two of them (`L12239`, `L12240`) with an `8b ff` no-op after the `0x90`, at `L12239`, `L12241`, `L12240` and `L12242`; each is referenced from one indirect jump through a table indexed by `reg*4` at `L12243`, `L12244`, `L12245` and `L12246`. No run holds code.
@@ -2861,7 +2871,7 @@ A case-insensitive substring sweep of every node path in 12 EN and 11 RU archive
 |---|---|---|---|---|
 | TOWN-499 | School global `L11666` is written and read only in school paint `R1487`, which gates the column step at more than 83 ms; paint frequency is Unknown, with one idle-handler repaint request path found. | High / Unknown | ● active (branch candidate, amended) | [EXP-0456](../experiments/EXP-0456-shop-school/) |
 | TOWN-500 | The ten school state dwords start at -1 and a hit test turns 2 into -1 and 3 into 1; the main loop skips -1 and `R1964` paints the idle icon; the readers of the marker, timestamp and flag bit 3 are listed. | High / Medium | ● active (branch candidate, partially retracted) | [EXP-0456](../experiments/EXP-0456-shop-school/), [EXP-0533](../experiments/EXP-0533-shop-school-presentation/) |
-| TOWN-501 | A pressed-and-hovered school button draws its on picture and captions one pixel lower in the hover colour object; every other state draws the off picture in the object chosen by hover. | High / Medium | ● active (branch candidate) | [EXP-0456](../experiments/EXP-0456-shop-school/) |
+| TOWN-501 | A pressed-and-hovered school button draws its on picture and captions one pixel lower in the hover colour object; every other state draws the off picture in the object chosen by hover. | High / Medium | ● active (branch candidate, amended) | [EXP-0456](../experiments/EXP-0456-shop-school/) |
 | TOWN-502 | The school mouse-up handler `R1548` requests the teacher speech `training\npc33s%dl%d` or `npc34s%dl%d` after the training command returns, once per latch, then posts `teach.wav`. | High / Medium | ● active (branch candidate, superseded, partially retracted) | [EXP-0456](../experiments/EXP-0456-shop-school/), [EXP-0533](../experiments/EXP-0533-shop-school-presentation/) |
 
 ### TOWN-499
@@ -2893,6 +2903,8 @@ The school button painter `R1905` loops over rectangles `0x360`..`0x368` of the 
 **Confidence.** High for the branch condition, the pictures and the offsets. Medium for the on and off naming: it follows the picture slots read, not the loader's file names.
 
 **Unknown.** The RGB of the two colour objects (`SHOP-107`).
+
+**Amended.** By `SHOP-248`: the colours before packing are (185,159,73) and, on hover, (255,255,116).
 
 ### TOWN-502
 
@@ -3288,7 +3300,7 @@ The `+0x74` child of the final stage (`TOWN-232`, rectangle (0, 238)-(160, 242))
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | TOWN-541 | School idle shine uses the cycling slot rectangle; mage discards the permutation result, whereas fighter uses it minus one, with final native geometry still Unknown. | High / Unknown | ● active (branch candidate) | [EXP-0533](../experiments/EXP-0533-shop-school-presentation/) |
-| TOWN-542 | School shine has a 500 ms idle eligibility delay and a strict elapsed >300 ms post-draw counter step; its two clocks and remembered slot do not establish native paint cadence. | High / Unknown | ● active (branch candidate) | [EXP-0533](../experiments/EXP-0533-shop-school-presentation/) |
+| TOWN-542 | School shine has a 500 ms idle eligibility delay and a strict elapsed >300 ms post-draw counter step; its two clocks and remembered slot do not establish native paint cadence. | High / Unknown | ● active (branch candidate, amended) | [EXP-0533](../experiments/EXP-0533-shop-school-presentation/) |
 | TOWN-543 | School constructors and one session-child stream path call the 30-dword speech-latch reset; reset coverage between visits and at a new game remains Unknown. | High / Unknown | ● active (amended, branch candidate) | [EXP-0533](../experiments/EXP-0533-shop-school-presentation/) |
 | TOWN-544 | The teacher handler reads the skill byte after command return, changes tiers at 21 and 51, and requests teach.wav on a clear speech latch; paid-step completion remains Unknown. | High / Unknown | ● active (amended, branch candidate) | [EXP-0533](../experiments/EXP-0533-shop-school-presentation/) |
 
@@ -3318,6 +3330,8 @@ Drawing additionally requires school `+0x328=0` and rotation column `+0x31c=15` 
 
 **Unknown.** Native invocation frequency, cross-visit clock lifetime and indirect writers of these globals. The combined raw five-section reference scan is navigation, not an exhaustive writer census. Resolve root paint delivery, alias/bulk-copy writers and school object lifetime to establish native cadence and persistence.
 
+**Amended.** By `TOWN-729`: the clocks, the counter and the remembered slot are process statics; no entry, leave, load or new game resets them (Medium for a bulk write).
+
 ### TOWN-543
 
 Reset routine `L12282..L14364` writes 1 to 30 consecutive dwords at school `+0x36c..+0x3e0` and clears school `+0x7c`. School constructors `R2021` and `L14353` call it at `L14351` and `L14352`. The located call at `L14365` passes the school child from session `+0x104`; its surrounding stream-like path is not evidence of a new-game reset.
@@ -3329,6 +3343,9 @@ The read enter/leave ranges and campaign reset `R0757..L14366` establish no dire
 **Unknown.** Which routine resets speech between school visits, whether a new game reconstructs this child, and whether alias or bulk stores reset the same fields. Resolve the session-child stream routine, complete new-game lifecycle, enter/leave virtual targets and width/embedded-base/alias writers. Native visits and a new-game witness would settle persistence.
 
 **Amended.** `TOWN-702` answers two Unknowns: the third caller is the campaign record load, and a new game in the same process neither builds the school again nor calls the reset (Medium). Nothing found resets the latches between visits.
+
+**Amended.** By `TOWN-730`: a new game does not build a new school view; the constructor's reset runs once per process, and the
+reset also runs on a save load (`TOWN-702`).
 
 ### TOWN-544
 
@@ -4081,6 +4098,7 @@ construction rectangle at `L09807` and the layout routine that moves it.
 **Amends.** `TOWN-593`: the rectangle `this+0x8` is widget 7's, not the map view's. `AI-CURSOR-190`, `AI-CURSOR-206`:
 the routine `R0338` is called on the character panel, not the map view (Medium). **Extends.** `SHOP-SOUND-139`,
 `SHOP-179`, `SHOP-194`, `SHOP-FIGURE-041`, `AI-CURSOR-205`, `AI-CURSOR-192`, `TOWN-351`, `TOWN-344`.
+
 ## Paint order: mission against town rooms, EN against RU (EXP-0703)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -4123,6 +4141,7 @@ holds for the RU install only as far as its program image is the same; data file
 and compare which rectangles each screen presents and how often.
 
 **Amends.** None. **Extends.** `TOWN-063`, `TOWN-497`.
+
 ## The character panel's background halves (EXP-0715)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -4270,7 +4289,7 @@ press composition with TOWN-066 and TAVERN-027.
 | TOWN-714 | ROM1: none of the 42 pictures under `interface/town`, and no frame seen of the 41 sheets under `interface/townbirds` (not all were), shows a crowd. `townmain.bmp` is an empty square with a statue. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 | TOWN-715 | ROM1: the root view sends pointer messages to its capture child alone. The town's return empties the root's capture and focus and the town takes both again, so neither survives a visit; a panel takes both and gives them back on close. | High / Medium / Unknown | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 | TOWN-716 | ROM1: `R0361` sets mask 8 of `campaign+0x3dc` for each panel it adds to the root view, except the one at `+0x3a8`; close clears it. A film and message `0x443` set it too. The shop's idle check for `shop2` waits while it is set. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
-| TOWN-717 | ROM1: the inn picture series and school families load through constructor `R1176`. A file that does not open hands "FATAL ERROR: can't load" plus the path to the application's message slot and aborts; no frame is skipped. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
+| TOWN-717 | ROM1: the inn picture series and school families load through constructor `R1176`. A file that does not open hands "FATAL ERROR: can't load" plus the path to the application's message slot and aborts; no frame is skipped. | High / Medium | ✔ promoted (amended) | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 | TOWN-718 | ROM1: chapter load `R1297` fills the shop's and school's marker missions from Scenario.reg, talk fills the inn's list. All five marker pictures are 640x480, like the map, and are drawn at the map view's origin. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 
 ### TOWN-714
@@ -4382,6 +4401,8 @@ the text as a message box and for the fault, which are not observed.
 
 **Amends.** `TOWN-506` (the same rule for the inn and school pictures; its open allocation case for these two rooms).
 
+**Amended.** By `TOWN-728`: the default handler of `R0747` throws, so the allocation item holds only without it (Medium).
+
 ### TOWN-718
 
 Windows `q11-*.txt` and `q11-callers.txt` in `evidence/nav/r3-rom1/`; `evidence/media/nodes.tsv`.
@@ -4441,6 +4462,218 @@ call `+0x50` that ends `R0838` (`L08238`).
 record from the server and every call of `R0588` until the teacher's speech ends.
 
 **Extends.** `TOWN-502`, `TOWN-544`, `TAVERN-LINES-022`.
+
+## Guards, failures, shine, lifetime, sound and birds of the town rooms (EXP-0744)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-726 | ROM1 character generator: a pressed and hovered command button shows its on picture and its caption one pixel lower in the hover colour; the pressed plus and minus buttons only change picture. | High | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+| TOWN-727 | ROM1 town entry sends the guards no message: it zeroes their step and latch, sets the last frame and repaints. An open gate dialogue stops their steps through bit 0x8 of `campaign+0x3dc`. No unattributed store is on the town view. | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+| TOWN-728 | ROM1 shop and school on failure: a missing picture or sheet reports a fatal error and aborts; a missing tip text throws; a missing sound is silent; a failed allocation throws, if the default handler is in place (Medium). | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+| TOWN-729 | ROM1 school icon shine is called once per yard paint, so at most once per idle call. Its clocks and counter are process statics that no entry, leave, load or new game resets; after half a second away the first eligible paint shines. | High / Medium / Unknown | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+| TOWN-730 | ROM1 builds one town, one school and one shop view with the main window and deletes them when it closes; no new game, load or visit makes another. Fields an entry does not set last, but a save load sets the speech latches again (Medium). | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+| TOWN-731 | ROM1 town and tavern sound effects end in one request routine, `R0386`, with only the sound library's own calls below it. It is silent without a device, file, free copy or channel. Town music takes another route. Audibility needs a run. | High / Medium / Unknown | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+| TOWN-732 | ROM1 town birds: the active bit 0x80 is cleared by each town entry and at the end of a flight; the process latch `L11525` and the next delay are never reset. A missing bird sheet aborts the program with the path in the message. | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+
+### TOWN-726
+
+Windows `evidence/nav/r1-rom1/q1-gen-*.txt`; the two colour objects are `SHOP-248`.
+
+- Detail page, three buttons, `R1993`. The hover object is chosen when `+0xc4` is the button (`L23945`..`L23946`). The
+  pressed arm needs `+0xc0` equal to `+0xc4` and to the button (`L23947`..`L23948`). It draws the picture `[+0x74+4*i]` and
+  the caption with y one greater (`L23949`). Any other state draws `[+0x80+4*i]` and the caption at its normal place.
+- First page, four buttons, `L23950`. The same rule with hover `+0xdc` and pressed `+0xd8` (`L23951`..`L23952`). The
+  caption is one pixel lower at `L23953`. This painter blits the pressed picture only.
+- List, `L23954`..`L23955`. The hovered or chosen row takes the hover object (`L23956`..`L23957`). These rows are drawn
+  through `R0571`, so they have a shadow; the button captions have none.
+- Plus and minus buttons, `R0835`. The held left button (bit 0 of the message word) picks the on picture `+0x194` or
+  `+0x1a8`; hover alone picks `+0x198` or `+0x1ac`; a button that cannot act uses `+0x1a4` or `+0x1b8`. They have no caption.
+
+**Confidence.** High: the four painters and the picture loader are read whole.
+
+**Extends.** `TOWN-254`, `SHOP-107`, `TOWN-501`.
+
+### TOWN-727
+
+Windows `evidence/nav/r1-rom1/q2-*.txt`, `evidence/nav/r3-rom1/q2-*.txt`; callers `evidence/nav/r1-rom1/q2-pointer-body.txt`, `evidence/nav/r1-rom1/q2-attach.txt`.
+
+- Entry `R1383` stores 0 in the latch `+0xf0`, 0 in the step `+0xec` and the last frame index in `+0xe8`, clears the flag word
+  `+0x208` and then sets its bit 0x400 (`L12151`..`L23958`). It calls the base entry `R0775`, stores 1 at `+0x204` and
+  calls the paint slot `+0x34` once (`L23959`..`L23960`).
+- The base entry makes the town the pointer target and the key target of its parent (slots `+0x24` and `+0x28`, `L07716`,
+  `L23961`). It sends nothing. The guard hit test `L11546` has one caller, the town's pointer slot `L11549`. So the first
+  open or close step after an entry needs a real pointer message.
+- Block. The town handler paints on `0x402` only while the whole dword `campaign+0x3dc` is 0 (`L12189`..`L12190`). The gate
+  dialogue ends its builder with `R0361` (`L03358`), which sets bit 0x8 there (`L03329`). So while the dialogue is open
+  the town's timed routine does not run, and guards, birds and flags all stand. The close routine `R0709` clears the bit
+  (`L03314`). Not only the dialogue sets it: `R0361` sets it for every panel except the one at `+0x3a8`, and the drop-gold
+  panel, a film and message `0x443` set it too (`TOWN-716`).
+  Presses and moves are not covered by this test; the dialogue holds the capture, so the town gets none (`TOWN-715`).
+- Indirect stores. The six owners that `TOWN-482` left without a runtime object:
+
+| owner | object of the store |
+|---|---|
+| `R0315` | main window, child pointers `+0xe4`, `+0xe8`, `+0xec`, `+0xf0` |
+| `R0709` | byte `+0xf0` of the object at `[[campaign+0xd0]+0x3f54]` (`L23962`) |
+| `R0816` | byte `+0xe4` of the main window's child `+0xf8` |
+| `L23963`, `R0679` | loaded flag `+0xf0` of the static data object |
+| `R0396` | its own stack frame (`L23964`) |
+
+  None is the town view. Vtable `L00575` is the library's root object class; its store is a destructor step common to all
+  classes and names no town receiver.
+
+**Confidence.** High for the entry stores, the bit and the store bases. Medium that no other code moves the guards: bulk copies
+and computed pointers were not searched. Medium for the class name of `L00575`.
+
+**Unknown.** Whether the operating system sends a move after the room closes with the mouse still. The run: a town save, leave
+the shop with Escape and do not move the mouse; watch the guards for 2 seconds.
+
+**Amends.** `TOWN-482`: the six owners. **Extends.** `TOWN-481`, `TOWN-484`, `TOWN-715`, `TOWN-716`.
+
+### TOWN-728
+
+Windows and callers `evidence/nav/r1-rom1/q3-*.txt`, `evidence/nav/r3-rom1/q3-sheet-16a-tail.txt`; the sound side is `TOWN-731`.
+
+| failure | result |
+|---|---|
+| picture, sheet or mask not in the archives | the constructor builds `FATAL ERROR: can't load ` plus the path, reports it through `R0517` and calls `R0754`, which aborts |
+| tip text not found | `R1293` ignores the result of the lookup; the read `R0533` finds `+4` = -1 and throws a file exception with cause 6 (`L23965`..`L23966`) |
+| sound file not found | no error; the request returns (`TOWN-731`) |
+| memory | `R0747` calls the handler of the module state (`+0x28`) when the allocation gives 0; the default handler `L23967` throws a memory exception |
+
+- The three picture constructors are `R1176`, `R0753` with its variant `R1771`, and `R1152`. Every picture loader of
+  the shop and of the school uses only these.
+- The tip text is read only when tips are on. The exception passes the room's entry and is caught by the window procedure
+  (`TOWN-484`), so the entry stops in the middle and no substitute text is made.
+- The null tests after each allocation, for example `L23968` before the shop constructor, store a null pointer and go on. With
+  the throwing handler they are not reached. The pixel buffer of a picture comes from the plain allocator `R0722`, whose
+  result the constructor does not test.
+- The one place that stores the default handler is the start of the module state (`L23969`).
+
+**Confidence.** High for the picture, text and allocator arms. Medium that the default handler is still set at run time: calls
+that change it were not followed.
+
+**Unknown.** The text the player sees after the exception. The run: a copy of the install without
+`main\text\tips\shop1.txt`, tips on, enter the shop; read the message box.
+
+**Amends.** `TOWN-506`: the effect of a failed allocation. `TOWN-717`: its allocation item holds only without the default handler
+(Medium). **Extends.** `TOWN-484`.
+
+### TOWN-729
+
+Windows and references `evidence/nav/r1-rom1/q4-shine*.txt`, `evidence/nav/r1-rom1/q4-school-message.txt`.
+
+- `R1964` has one caller, the yard paint `R1487` (`L12263`). That paint runs at most once per idle call and not while a
+  dialogue is open; the entry paints once more by itself (`L22848`, `TOWN-678`).
+- State: clocks `L12251` and `L12252`, counter `L12253`, remembered slot `L12254`, count `L12255` and bits 0 and 1 of
+  `L12256`. The two bits start the clocks once per process (`L23970`..`L23971`). Every reference to the clocks, the counter
+  and the two `0x5c` words in the image is inside `R1964`. The initial values in the file are -1 and 5.
+- So an entry does not restart the shine. Clock A is stamped again only on a paint that finds a marked slot. A player who
+  returns after more than 500 ms with no slot marked gets the shine on the first paint that also has step 0, the column at its end
+  and the child `+0x7c` present (`TOWN-542`).
+- Times. The first shine comes 500 ms after the last paint with a marked slot. The counter then moves one of five slots when
+  more than 300 ms have passed, so one round takes more than 1.5 s. The step comes on the first paint after 300 ms.
+
+**Confidence.** High for the call, the references and the time tests. Medium that the idle call is the only regular source of yard
+paints (`TOWN-678`). Medium that nothing else writes the words: a bulk write has no address to search for. Unknown for the paint
+rate.
+
+**Unknown.** Idle calls per second in the school. The run: a town save, enter the school, log the time at `R1964` for
+10 seconds with the mouse still and for 10 seconds with it moving.
+
+**Amends.** `TOWN-542`: the lifetime of the clocks across visits. **Extends.** `TOWN-541`, `TOWN-678`.
+
+### TOWN-730
+
+Windows and callers `evidence/nav/r1-rom1/q6-*.txt`, `evidence/nav/r3-rom1/q6-school-leave-tail.txt`.
+
+- The child view builder `R0315` of the main window has one call, at program start (`L13470`). It builds the shop at `L09807`
+  (`+0xf0`), the school at `L23492` (`+0x104`) and the town at `L12220` (`+0x100`).
+- Each class has three constructor bodies and one destructor body. One constructor of each class has a direct call, the one from
+  this builder. The destructor has one, from its deleting wrapper. The vtables are stored only in those four bodies.
+- The views are deleted by `L23853`, which has one call, in the window's close routine `R0805` (`L23972`).
+
+| view | set by the constructor | set again by each entry |
+|---|---|---|
+| town | picture and sound pointers 0, `+0x204` 0, the button child | flag word, guard step, latch and frame, clocks, target -1, pictures and sounds |
+| school | rectangles, states -1, 30 speech latches 1, `+0x7c` 0, one child | person, column 0 or 15, step 0, fight clocks, sequences, pictures and sounds |
+
+- Town. The constructor does not set the guard fields `+0xe8`, `+0xec`, `+0xf0` or the flag word `+0x208`; the entry does before
+  the first paint. Leave `R1912` stores 0 at `+0x204`, deletes the tip and frees pictures (`L23973`) and sounds
+  (`L23974`).
+- School. The entry stores step 0 at `+0x320` (`L23975`) and column 15 for one class and 0 for the other (`L11661`,
+  `L11662`). It does not write the speech latches, so they last over visits until a save load calls the reset `L12282`
+  (`L14365`, `TOWN-702`), which also clears `+0x7c`. Leave `R1915` frees the pictures, the sounds and both sequences and
+  gives the borrowed figure panel back.
+
+**Confidence.** High for the constructor and delete calls, taken over the whole image. Medium that the whole object is never
+copied over: a bulk write was not searched for. Medium for the latches, as in `TOWN-702`.
+
+**Amends.** `TOWN-433`: the identity of the school object. `TOWN-543`: a new game does not build a new school view.
+**Extends.** `TOWN-481`, `TOWN-702`.
+
+### TOWN-731
+
+Windows and callers `evidence/nav/r2-rom1/q7-*.txt`, `evidence/nav/r3-rom1/q7-town-unbind-tail.txt`,
+`evidence/nav/r5-rom1/q7-music-*.txt`, `evidence/nav/r1-rom1/q2-town-open.txt`.
+
+- Bind. `R2107` stops and deletes the old sample and makes a new one; the constructor `R0584` keeps only the name. The town
+  binds twelve names on entry (`L11517`) and frees them on leave (`R1913`). The file is read on the first request
+  (`L22792`), so a missing file shows only then.
+- Request `R0386(volume, pan, loop, priority, frequency)`. It returns with no sound and no error when the device pointer
+  `[L02703]` is 0, when the load leaves `+0xc` at 0, when all copies of the sample play, or when `R2047` gives no channel.
+  Otherwise it calls the buffer slots for volume (`+0x3c`), pan (`+0x40`), frequency when nonzero (`+0x44`) and play (`+0x30`).
+  The volume is not taken below -10000.
+- Channel. `R2047` takes the first empty or finished channel. When all play, it stops the one with the lowest priority below
+  the new one.
+- Requests of the four paths, all direct calls:
+
+| path | call | note |
+|---|---|---|
+| crowd | `L13099` | loop 1, priority 0x80, at entry, only when not playing |
+| birds | `L13088` | on arming |
+| star | `L13097` | at step 0, when not playing |
+| guards | `L11556`, `L11561` | in the pointer routine `L11546` |
+| gate, flags, doors, horses | `L13089`, `L13090`, `L13091`, `L13092`, `L13093`, `L11557`, `L13094`, `L13095`, `L13096`, `L13098` | town routines |
+| tavern | the sixteen calls between `L13068` and `L09964` | cells, buttons, hire and talk; the routine of `L09959` was not placed |
+
+- Music is not a request. The town opener `R1320` calls `R2050` and then `R2086` (`L12834`, `L12835`). The second
+  starts a buffer of the music object, `+0x9c`, through the play slot (`L23976`).
+- The only computed calls under a request are the library's device and buffer slots. A device that fails to start is reported
+  once at program start (`L23977`..`L23978`) and the game goes on without sound.
+
+**Confidence.** High for the chain: the 112 calls of the request and the three routines below it were listed over the image.
+Medium that slots `+0x30`, `+0x3c`, `+0x40`, `+0x44` are play, volume, pan and frequency, by the library's published interface.
+Unknown for what is heard.
+
+**Unknown.** Audible output. The run: a town save at the square with music off and effects at full volume; record 60 seconds of
+the system output and match it with a log of `R0386` and its return path.
+
+**Extends.** `TOWN-420`, `TOWN-495`, `TOWN-504`, `SHOP-201`.
+
+### TOWN-732
+
+Windows and references `evidence/nav/r2-rom1/q9-*.txt`, `evidence/nav/r3-rom1/q9-asset-free-tail.txt`.
+
+- Bit 0x80 of the town's `+0x208`. Set in the armer `R1916` (`L23979`), whose only call is in the paint (`L23980`).
+  Cleared with the whole word by entry (`L12151`) and by the bird painter when every selected bird is past its last frame
+  (`L11687`..`L11688`). Leave does not clear it. The other stores of the word in the town routines read it first and change
+  one other bit.
+- Process statics. `L11525` has two reads and two stores, `L11520` two stores and one read, `L11526` two stores and one
+  read, all in the paint `R1489`. The star counter `L11528` has one read and two stores, all in `R1918`. No entry, leave,
+  load or new game writes them.
+- So the first delay of the process is a random 1000 to 2999 ms and each later delay is the one the last arming returned, over
+  visits and games. The bird clock `+0xb8` is stamped by entry, so a flight never starts at once.
+- Loader. `R1906` has one call, in entry, before the flag word is cleared (`L11570`). It builds nine bird sheets
+  (`L23981`, nine turns) and the mask picture (`L23982`). A file that is missing takes the fatal path of `TOWN-506`: message
+  and abort. There is no retry and no entry without birds.
+- A failed allocation throws under the premise of `TOWN-728`. The entry then ends before the clear, with the flag word of the
+  last visit still set and `+0x204` at 0, so nothing is painted.
+
+**Confidence.** High for the named stores and the loader. Medium for "never reset" and for the list of bit 0x80: the searches
+were by address and by displacement, so a bulk write is not excluded.
+
+**Extends.** `TOWN-416`, `TOWN-417`, `TOWN-506`.
 
 ## School entry, generator stream, ids and sack timing
 
@@ -4582,6 +4815,7 @@ swept through base registers, and the executor's second caller `L00087` was not 
 mission with script-cast actors; no hit in a whole mission supports the negative.
 
 **Amends.** `AI-634`: its Unknown on a sack dropped between two skipped calls. **Extends.** `ITEM-311`.
+
 ## School speech order, class turn and offers
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -4667,3 +4901,26 @@ Windows `evidence/nav/r2-rom1/q1-win-L23504.txt`, `r2-rom1/q9-win-L22847.txt`, `
 **Unknown.** Whether the text names a mission the player already took by another route.
 
 **Extends.** `DIALOGUE-048`, `SAV-CAMPAIGN-081`.
+
+## What blocks the school's class buttons (EXP-0753)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-738 | ROM1 school word +0x328 blocks the presses of the class panel while a class change runs: the painter sets it when a requested change starts, over 200 ms after stamp +0x340, and clears it when the figure and column animations have ended. | High | ✔ promoted | [EXP-0753](../experiments/EXP-0753-both-misc-1/) |
+
+### TOWN-738
+
+Census `r2-rom1/q8-block.txt` (14 rows); windows `q8-gate.txt` (`R1487`), `q8-press0.txt`, `q8-press1.txt`; table
+`r6-rom1/q8-school-slots.txt`.
+
+- The pointer slot `R2044` (`+0x4c`) and the press slot `R1931` (`+0x54`) call the handler `R1477` only while the word is 0.
+- Set: `R1487` with a request at `+0x348`, more than 200 ms since `+0x340` and the word at 0. The figure of the class shown must stand at
+  frame 0; at frame 0x16 (mage) or 0x12 (fighter) the stamp is renewed instead.
+- Clear: `L23983`, when mage frame `+0x15c` is 0 and column `+0x31c` is 15, or fighter frame `+0x210` is 0 and the column is 0.
+- Three stores of 0 lie in the setup around `L23984..L23985`.
+
+**Confidence.** High: every displacement hit of the word is listed; an access through a computed address is outside the census.
+
+**Unknown.** The length of the block in milliseconds: it depends on the paint rate.
+
+**Amends.** `VIDEO-SFX-059` (its Unknown on the blocking field). **Extends.** `TOWN-478`, `TOWN-703`.

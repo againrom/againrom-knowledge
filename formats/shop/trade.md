@@ -308,7 +308,9 @@ The money cell — an element whose `+0x6` is `0xffff` — draws `backinv.bmp` a
 composites over it (`SHOP-MONEY-048`). It is the last element of the local
 hero's pack list: pump message `0x76` appends the items first and the money
 element after them, and an item dropped past the end goes in front of it. Other
-units get no money element (`SHOP-236`).
+units get no money element (`SHOP-236`). Its number is the purse as a signed value, and no number is drawn for 1 or less.
+A press on the mission pack's gold asks for 0 at a purse of 0 or less, and the server refuses a drop of 0 or less or of more
+than the purse, all signed (`SHOP-250`).
 
 ### Shop sounds
 
@@ -523,8 +525,10 @@ Mode 4 builds 16 blocks of 256 packed words from 256 four-byte source records.
 For source index k, normal RGB bytes are `floor(k*(185,159,73)/255)` and hover
 bytes are `(k,k,floor(116*k/255))`. A block-b channel is
 `floor(c*(b+1)/D)` before pixel-format packing, with D=18 when the divisor
-switch is nonzero and 16 otherwise. Final caption-pixel RGB remains Unknown:
-glyph indices, runtime format and destination blending are unresolved.
+switch is nonzero and 16 otherwise. The glyph word selects the block by its
+level and the entry by its low bits. A fully inked caption pixel is therefore
+RGB(185,159,73), or (255,255,116) on hover, before packing; captions have no
+shadow. (`SHOP-248`)
 The 16-source-entry clause of SHOP-107 is retracted; its pressed-pass and
 offset clauses stand. (`SHOP-130`, `SHOP-107`)
 
@@ -540,6 +544,11 @@ two drawn scrolls, if they arrive in ascending price, this gives Mana
 Regeneration before Health Regeneration and Medium Healing before Medium
 Mana, consistent with the capture, Medium. A stable sort or a code tie-break
 would keep Health Regeneration first. (`SHOP-154`)
+
+The row group of a kind-1 item comes from its row, bits 0..4 of the item word: 1 for rows 1..6, 2 for 18..19, 3 for 15..17, 5 for
+7..12, 6 for 20..22, 7 for the rest; no row gives 4, and every other kind has group 1. Two rows of one group and price are equal.
+A list of 2 to 8 items, all equal, leaves the sort with its first item at the end and the others in their order. In a list with
+unequal items the order of a tie follows from the arrival order of the whole list. (`SHOP-260`)
 
 The server sorts drawn stock first by a suitability bit for kinds 1, 2 and
 7, larger first, then by row and price; for a second item of another kind it
@@ -567,6 +576,10 @@ plays is not requested again. Without a sound device, a loaded file or a free bu
 The mission page does not open in a campaign mission. In a hosted or joined session it binds the same kind of per-visit copy as
 the town page, from the placed shop, or from the static shop when the map counts as single player. (`SHOP-203`)
 
+One shop view serves the whole process. Each entry loads the shop's own pictures and sounds again and each leave frees them. The
+figure panel is borrowed from the right column, and the backpack back and the coin belong to the shared interface pictures.
+(`SHOP-249`)
+
 ## Quantities, merging and the table command
 
 A drag from a shop grid takes one unit, or the whole element while the keyboard latch is set; a double click takes one. The mission
@@ -579,3 +592,16 @@ drawn only above 1, at cell left + 10 and cell bottom - 15. (`SHOP-229`)
 
 A move out of the trade table is command `0x22` with source 4. The server takes the item from the Player's table; no shop or no item
 ends the command. The figure panel needs a selection count of 1, which shop entry gives (Medium). (`SHOP-228`)
+
+A returned or sold item goes to shelf index 3 for item byte `+0x44` of 3 to 5, else to 2 when it has an effect, else to 1 for a
+weapon and 0 for armour. The class-use bits are not read, so a mage-only staff without effects lies with the other plain weapons.
+(`SHOP-261`)
+
+The sale adds the payout to the purse without comparing the purse or the sum with 0. A negative payout, or a sum past 2^31 - 1,
+would take it below 0; whether installed goods give either is Unknown. The sell button tests the total for zero, not for its sign. (`SHOP-263`)
+
+A whole item released over the pack cell it came from returns to that place: the cell's index now names the next item and the insert
+goes in front of it; over the last cell it is appended, or goes before a last gold element. A shelf cell stays empty while its whole
+item is held, and the item returns to it by the home index stored in the held copy, whatever shelf cell was hit. A part of a stack
+merges into the stack. The pack route sends the move command with equal source and destination, the shelf route sends none.
+(`SHOP-264`; Medium on screen)

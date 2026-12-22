@@ -142,7 +142,9 @@ The detailed page restarts `+_-.wav` for each applied statistic step,
 including a double-click's second click and the held-button repeat; a refused
 step is silent. A skill press requests its class's member for that skill slot
 unless it plays: slot 1 sword or fire, 2 axe or water, 3 club or air, 4 pike
-or earth, 5 bow or astral. The school room requests the same members by slot.
+or earth, 5 bow or astral. The school room requests the same members by slot. Its presses are ignored while a class change runs
+(TOWN-738). A held button repeats after more than 150 ms, then after more than 66 ms each time; the poll has no rate of its own
+(MENU-412).
 — VIDEO-SFX-059
 
 Every request uses the SFX volume, pan 0, no loop and priority 128. At most one

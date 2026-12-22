@@ -146,3 +146,6 @@ stages, 8 directions or single-byte coordinates requires a wider engine represen
 A staged effect built during a step's actor pass is first driven in a later step's area pass; counting the applying step as 0, stage k runs on step 1 + 3k (Medium: the registration arm appends the object to a list with no drive call, AI-870, but the list the area pass walks rests on MAGIC-463). Consecutive stages run 3 steps apart; accepted stages need not be consecutive. A DirectDamage occupant loses health in the stage call: its `vt+0x3c` body subtracts from the health word with no gate (AI-870; Medium for the inner effects of Meteor Storm and Acid Stream, which are unread). — MAGIC-463
 
 On the scheduler-tick path the world step runs on the dword at `L00285`, the object whose `+0x14`, `+4` chain both the registration and the area pass use, so a Fire Sacrifice area object applied in step c is first driven in step c+1's area pass, before that step's actor pass (the same world object at registration and step: Medium, PARTY-SESSION-008 (partially retracted in the ledger; its writer-set clause is Medium)); its health write keeps the DirectDamage slot identity's Medium. The turn-loop path is Medium. — MAGIC-702
+
+In one EN run a second Poison Cloud on the same cells replaced the first in its slot, the count stayed 1, and the cell
+ended with the second cloud (MAGIC-838).

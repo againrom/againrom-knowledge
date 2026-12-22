@@ -52,6 +52,12 @@ ANIM-095's three-helper Unknown is resolved for native receiver bindings.
 Runtime member offsets identify original in-memory fields. Wire offsets and
 byte order are stated separately in the relevant layouts.
 
+## Bar format, fire loop and structure light order
+
+Health and mana bars use the primary surface's channel masks (ANIM-447). No direct
+request starts the fire loop outside an ambient scan (Medium, ANIM-448). Two structure lights on one
+vertex resolve by map order, not by brightness (ANIM-449).
+
 ## Map view presentation, hit rectangles and marquee (first game)
 
 - The view builds one damage rectangle. It becomes the whole view after a scroll, after a forced refresh, when child 2 or

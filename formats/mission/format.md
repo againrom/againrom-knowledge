@@ -408,8 +408,10 @@ A placed unit with its own start cell is placed at radius 0: the clamp to 8..siz
 A mission LOAD (mode word `campaign+0x6bc` = 2 and a nonzero argument) reads the 16-bit id list
 `Objects/Selection`. Each id found in the map view's drawable table is selected through the drawable's
 slot `+0x14`; a missing id is skipped, with no type, owner or health test. The ten group lists follow, and
-one call rebuilds the selection summary at the end. Whether an
-earlier selection survives is Unknown. — MISSION-169
+one call rebuilds the selection summary at the end. The LOAD arm empties the drawable table first when the
+screen mask is 0 or 1, and an earlier selection goes with it. The mask at a LOAD from the in-game menu is Unknown, and
+with another mask the arm skips the clear (Medium that the selection is always gone).
+— MISSION-169, SAV-1822
 
 ## Client pump around a world step
 
@@ -462,3 +464,10 @@ view opens the book and closes it again. In a shop the book belongs to the shop'
 When the sub-tick counter modulo 16 is 12 the stepper first walks the live actors and the dead list, then runs the world
 step. The teardown happens in the world step, which moves the body to the dead list in the same pass. The body's first
 walk is therefore 1 to 16 stepper calls later; the teardown itself has run the decay routine once. — MISSION-185
+
+## Success report after a LOAD
+
+A resumed mission runs the ordinary mission entry, which stores Player `+0x3c` = 0. The saved completion value therefore does
+not stand. With an outcome counter of 1, a lose counter other than 1 and a living hero the server reports success again
+(Medium). — `MISSION-VICTORY-034` (amended), `MISSION-LATCH-014` (amended), `MENU-388`,
+`SAV-1825`

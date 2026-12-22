@@ -12,6 +12,8 @@ latency, interruption and first dispatch after LOAD remain Unknown.
 UNIT-STRUCTUSE-090 and UNIT-STRUCTUSE-091 describe the reached switch and
 fountain effects. They resolve nearby objects again; retained order identity
 alone does not establish which object receives the effect in ambiguous layouts.
+A fountain regains one charge when the server's full-tick counter is a multiple of 60, the same moment for all
+fountains, and a loaded Building is served by the same walker (UNIT-558, UNIT-560).
 In the use arm `L00196` the path for kinds 43..45 and 49..51 holds no store, message call, purse, item or
 experience call of its own (High; AI-485 reads the same path for kinds 39 and 40); the lookup helpers' effects,
 a nearby second receiver and mission scripts are not excluded (Medium) (TAVERN-047).
@@ -19,7 +21,7 @@ Of 35 kind comparisons none has an immediate of 43..45 or 49..51; 14 compare wor
 a band that contains both kind sets, and whether the object tested there can be a Building was not read (Medium)
 (TAVERN-049). No purse call or Tavern-class object found belongs to such an inn (TAVERN-046, TAVERN-048, Medium).
 The static Tavern's `+0x9c` purse word is read and written by commands `0x37` and `0x38`
-over the zones searched; a map-placed Tavern as their receiver stays Unknown (SAV-1411, TAVERN-048). The Tavern vtable holds the Building slot targets (MAGIC-528), and the Shop and Building slot `+0x14` bodies read create no spell effect (SAV-1457). A weapon spell at a Building reaches the Building rule for ids 1 and 13 (MAGIC-531), and no routine read ticks the type-9 structure caster (SAV-1458).
+over the zones searched; a map-placed Tavern as their receiver stays Unknown (SAV-1411, TAVERN-048). The Tavern vtable holds the Building slot targets (MAGIC-528), and the Shop and Building slot `+0x14` bodies read create no spell effect (SAV-1457). The same phase-12 walker then announces every sack to the players not yet told of it (ANIM-436). A weapon spell at a Building reaches the Building rule for ids 1 and 13 (MAGIC-531), and no routine read ticks the type-9 structure caster (SAV-1458 (partially retracted)).
 No inn action is read to send the shop command `0x3f`, to open the shop or to raise the restock request; the senders
 of the caller at `L19123` of the shop open wrapper are unsearched (SHOP-173, TAVERN-047).
 A fountain's charge is spent before any test of the receiver (ITEM-257).
@@ -40,11 +42,10 @@ SESS-INPUT-037's inventory-parent clause is partially retracted: the measured
 opening route attaches the grid to the map view (MENU-088). The dispatcher
 and physical-handler clauses stand. MENU-088's explicit Backspace selection-reset
 clause is separately partially retracted by MENU-091; the measured edit arm
-changes text/caret without selection-endpoint stores. The gold modal's edit is
-the first focused child on its first open only; a later open takes the next
-focusable child after the one last focused (MENU-321).
-In the save dialog's name field
+changes text/caret without selection-endpoint stores. In the save dialog's name field
 it removes the byte before the caret and does nothing at caret 0 (MENU-369).
+The gold modal's edit is the first focused child on its first open only; a
+later open takes the next focusable child after the one last focused (MENU-321).
 
 ### Map mouse
 
@@ -338,6 +339,9 @@ both IsOpen leaves from current fields and two 0-or-1 child tests; none is an
 immediate: each is read from a live field or a predicate at SAVE (the fields may have been set
 from the loaded file earlier, `AI-720`). — SAV-1470
 
+In EN runs all Humans of missions 10, 60 and 151 had the order bytes `+0x40`, `+0x44` and `+0x71` at 0, 0 and 1 at
+sub-ticks 5 to 7 (AI-1534).
+
 Both LOAD consumers store those GameOptions, View and `SpellBook/Pressed`
 leaves back into the fields the writer reads; the town consumer discards
 `SpellBook/IsOpen`, and the mission consumer reconciles both panels and stores
@@ -602,13 +606,18 @@ In EN runs of the original: a corpse's stored stage, health and run id came back
 
 The dead-list word `[[L00285]+0x14]+0xc` that Control Spirit and the phase-12 pass `R0860` both test for zero before walking has one writer found in four zones, `L22079` in the game data load `R0119`, which stores the list built by `R0120` or 0 on the arm that skips the constructor (condition unread); that the stored-to object is the session object's `+0x14` target is not read; whether the word is 0 while a mission runs is Unknown (`UNIT-260`, Medium; it amends `MAGIC-539` and `MAGIC-657`).
 
-When a Building's computed damage reaches its HP, `R0653` releases the entries of the world list `+0x10` whose Position word `+2` matches (`R1146`) before it returns, and the strike `R0563` then stores only HP minus damage at `+0x42` before its conditional notify; no other field store is in either body (`UNIT-258`, High / Medium; the release loop of `SAV-1458` is read whole there).
+When a Building's computed damage reaches its HP, `R0653` releases the entries of the world list `+0x10` whose Position word `+2` matches (`R1146`) before it returns, and the strike `R0563` then stores only HP minus damage at `+0x42` before its conditional notify; no other field store is in either body (`UNIT-258`, High / Medium; the release loop of `SAV-1458` (partially retracted) is read whole there).
 
 Per published reads, one stepper call during a pursuit runs the AI pass at counter 6 mod 16 and the phase-12 pair at 12, then `R0193` every call, whose actor slot runs the executor, then `R0042`, `R0043`; the thread loop `R0075` is not excluded (`AI-1351`, Medium, composed from `AI-1094` and `AI-350`).
 
 First-game simulation results that reach this machine: the passes of one pursuit sub-tick (`AI-1351`, Medium); a Building whose damage reaches its HP is not freed in the two bodies read and changes only `+0x42` in the strike body (`UNIT-258`, High / Medium); no play-time Building construction route was found in the sites censused (`UNIT-259`, Medium / Unknown); the dead-list container word has one writer found (`UNIT-260`, Medium); a placed unit with its own start cell is placed at radius 0 (`MISSION-115`, Medium); for Human units built from a Humans row, protection keys 20..25 add with a floor at 0 after each add in order weapon, shield, armor 2..9 (`ITEM-349`, Medium).
 
-The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`).
+A map's building caster is made only for an entry whose cell is not 0,0. It takes its position from the Building, and the release at HP 0 (`UNIT-258`) removes it from the list. The AI pass searches and casts from the entry's cell, not from the Building (`ALM-362`, `SAV-1860`).
+
+In one EN run the server sends came before the dequeues in 1 525 of 1 543 sub-ticks, and in 184 of 185 with the driver
+logged the unit drivers came last; a new action's first driver phase was 0 in 40 of 40 changes (ANIM-323).
+
+The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`). While bit 1 is clear, the paint copies the prepared ground into the locked back surface inside its clip before any actor or projectile is drawn (`ANIM-437`).
 
 The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
 received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
@@ -641,19 +650,26 @@ First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through
 - The nine register-valued stores to `ord+0x50` left unresolved store 0 in the ten windows read, if callees keep `ebx`
   and `edi` (AI-1363, AI-851). The Wimpy and Withdraw flee routines hold no store with displacement 0x50 in the zones
   searched; their callees are unread (AI-1364).
+- In EN runs a new single-player mission and a loaded one had mode word `+0x6bc` 2 and ticked through `R0454`; the
+  other loops had 0 hits in the logged spans. Network sessions are Unknown (AI-1533).
 - Every route found that runs the group tail is the counter route `R0147`; the nine stores of the session mode
   `+0x6bc` are listed, and the value is 2 in a new or loaded campaign, 0 for a network client,
   1 for a host that plays and 3 for a server (AI-1365, MENU-256; Medium for the session names).
   By this value the mission menu disables Save in phases 0 and 1 and offers Load only in phase 2; its Game Options button
-  works in every phase (MISSION-183).
+  works in every phase (MISSION-183). A mission start outside phase 2 sets speed position 4. (MENU-376)
+  In phases 0 and 1 the game steps go on behind the open menu (MENU-390, Medium in play).
 
 ## Divergence set rom1-ai-3 findings (first game)
 
 - The executor is entered from the actor tick only. In the rows read whole one pass makes one turn call through its
   pending row's callee and one more through the tail when `mover+0x98` is set; each call stores its own desired byte,
   so a later target overwrites the earlier one (AI-1450).
+- In one EN run a hero's executor was entered exactly once per sub-tick and its turn at most once, also in the
+  sub-ticks in which a command replaced the running order (AI-1531).
 - Opcode 0x19 stores state 3 with a Building pointer as with an actor. State 3 compares Building `+0x54`, zero after
   construction (later writers not censused), with 0x10 and then stores pending 5 with the Building (AI-1451).
+- In one EN run two heroes kept their attack order on a Building for 970 sub-ticks after its health word was poked to
+  0; its `+0x54` stayed 0. The orders were set by pokes (AI-1532).
 - The Alt+U report counts actors with diplomacy bit 0 toward the requester: the two vtables read as Humanoid and Human
   on one line, other kinds by byte `+0xc` with the row name, xp as the sum of `+0x1c`, then monster and mission totals
   (AI-1452).
@@ -668,10 +684,11 @@ First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through
 - Message lines wrap strictly at the rectangle width and keep an over-wide word whole; by MENU-238 and MENU-241 they
   paint before the map view's children (ANIM-260). In town the lines are kept but neither drawn nor aged
   (SESS-247, Medium).
-- The spawner's authored defence, absorption and protection words stand until a Human's next derive resets them (when
-  that derive runs for the NPC Lord is not established) (UNIT-321). The clause of UNIT-321 that skills lie outside that
+- The spawner's authored defence, absorption and protection words stand until a Human's next derive resets them (for the Lord of mission 151 it ran within 11 sub-ticks, UNIT-389) (UNIT-321). The clause of UNIT-321 that skills lie outside that
   derive is retracted: it overwrites them (UNIT-352). `+0xbe` and `+0xc0` are stored as words, from nonzero bytes only
   (UNIT-323).
+- In EN runs of mission 151 the scripted Lord (unit 205) had its authored absorption 240 and protections 100 up to the
+  first effect applied to it, which ran the Human derive; by sub-tick 11 they read 0 and 8 (UNIT-389).
 - The use and fountain arms take the first Building in list order within two cells, by max(abs dx, abs dy), of the
   actor's cell, shifted by (-1, -1) for the use arm (UNIT-322).
 
@@ -682,6 +699,8 @@ First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through
 - Group arms 1, 2, 3 and 5 reissue a pursuit through a branch that stores order fields only. The static route, its end
   cell and the remembered victim stay, and the next pass outside the stop distance goes on with that route; computer
   mages are Medium. Two other branches choose a target themselves and may release the claimed cell (AI-1471).
+- In one EN run a group pass during a pursuit of an unchanged victim left the pursuer's route fields unchanged in 352
+  of 352 member passes, 16 sub-ticks apart; in 9 of them pending kind 5 became 1 (AI-1530).
 - Map load lists players in type-5 record order with the record ordinal as id, except that record 1 can reuse a sole
   existing player. The script group map is read only at four sites of the script binder (Medium) (AI-1472).
   In single player that reused player keeps its Diary across the town and into the next mission (Medium) (UNIT-417).
@@ -689,18 +708,29 @@ First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through
   Whether play reaches this is Unknown (AI-1473).
 - Cell traps fire from the footprint occupy for ground domains, on crossings, placement, relocation and teleporter
   arrival; how often is Unknown (MOVE-404).
+- In one EN run of mission 10 the entry trap was hit three times in 3 903 sub-ticks, each time by the walking hero on
+  a trap cell; no other unit set one off (MOVE-434).
 - A walk keys its stored route by goal cell and a pursuit by victim, both compared only at cell centres outside the
   stop distance. A crossing frees only the near list (MOVE-405).
+- In one EN run a Guard member walked back to its post with a new route while its pursuit key still named the lost
+  victim; on meeting him again the key was cleared for one sub-tick and a new route built (MOVE-435).
 - A step claims the next footprint before the turn starts and without testing a rival. A reset at a cell centre clears
   the claim outside the current footprint and the turn (MOVE-406).
+- In one EN run, with creatures moved by memory edits, each logged hit of the next-footprint test for a size-2 walker
+  gave verdict 0 and a new search; in 475 of 600 the tested cell was 0, in 125 the next footprint overlapped the
+  walker's own; no two units overlapped in 462 crossings of size-2 units (MOVE-438).
 - The constructors store 0 at the General resistance byte (UNIT-331). Attack types 6 to 9 would read past the six
   resistance bytes; no shipped weapon has one (UNIT-332).
 - A hero built without its Humans row is shown as a fighter figure of the chosen sex, drawn from worn items; no store
   to actor `+0x0c` was found (Medium) (UNIT-333).
 - A cell has one area layer slot per spell, so a repeated landing replaces its own slot; in the per-cell paint the
   conflict rule runs after the store (MAGIC-808).
+- In one EN run a second Poison Cloud on the same cells replaced the first in its slot, the count stayed 1, and the
+  cell ended with the second cloud (MAGIC-838).
 - Protection from Fire on a plain creature leaves its Fire Arrow resistance unchanged, before a save and after a load
   (Medium) (MAGIC-809).
+- In one EN run Protection from Fire on a plain creature left its Fire resistance word at 0 before a save and after a
+  load; only the modifier word `+0x104` took the 50; damage was not measured (MAGIC-839).
 
 ## Structures at HP 0 (first game)
 
@@ -708,6 +738,15 @@ First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through
   every structure, whose bodies were not read for this. The container's one delete path is its teardown drain
   `L22541`, and only the Building destructor releases the footprint. No detach of an order's target was found; a
   delete through a computed slot is outside the census (UNIT-341).
+
+## Command, step and shot timing (first game)
+
+- A command drained in a sub-tick reaches the actor walk of the same sub-tick; the group pass sees it 1 to 16 sub-ticks
+  later (SESS-283).
+- At each cell centre the step empties the dynamic route. In the bodies read only a cell record of type 0x1a ends the walk
+  (calls below them: Medium) (UNIT-557).
+- A projectile whose target id is gone keeps its last aim and runs out its step count without a fault; 13 effect pictures
+  stay in place. The server strike does nothing to a target with no owner (Medium, not run) (UNIT-559).
 
 ## Key forwarding and the session phase (first game)
 
@@ -729,7 +768,9 @@ First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through
 - The script's off-map and placement arms both write the occupant slot of each covered cell up to the first refusing
   cell (MOVE-425).
 - The area-effect step precedes the actor walk in a sub-tick and re-derives a layered cell's cost byte at once; a
-  domain-1 transit started later in that sub-tick reads it, divided by 4 while a layer stands (MOVE-426).
+  domain-1 transit started later in that sub-tick reads it, divided by 4 while a layer stands (MOVE-426). The
+  cost under a layer is rebuilt from the value the cell record copied when it was made, so a later write into the plane
+  does not last (SAV-1820).
 - The map-wide visibility clear calls the stamp slot of every drawable, structures included; a structure is stamped
   under two guards, the owner row's bit 3 and a nonzero sight word (ANIM-289).
 - A placed Human is derived again by load change, weapon change, revive, training, effects and list walks over its
@@ -743,6 +784,8 @@ First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through
   a lone primary to the pack strip; no other reader was found (Medium) (MENU-270).
   A selected hired unit has flag bit `0x1` clear, so the pack strip stays empty for him and he gets no pickup cursor
   (PARTY-072).
+  Creation leaves the same bit clear on a body from the Units constructor, such as a raised Ghost; that no later store
+  sets it is Medium (UNIT-524).
 - With a foreign primary the cursor over a ground sack is `default`, and a click there gives no order and no voice. The
   pickup cursor needs exactly one selected `CUnit` with flag bit `0x1` (MENU-271).
 
@@ -777,26 +820,16 @@ read tests no inn or school class (SHOP-202).
   its release; saved earlier it starts from its order fields (both Medium) (SAV-1807).
 - The Sack message sends the frame byte as the truncated decimal logarithm of the value: 0 for 0 to 9, then one more per
   power of ten, at most 5 at the client. Value 0 relies on a masked processor exception (Medium) (SESSION-211).
+- Health, stage, timer and stamp of a dead body come from its record at LOAD; the first decay pass then sets the stage from
+  health when health, after that pass's own drop, is below -10; a stored health below -10000 is left alone (SAV-1837).
 
-
-## Divergence set rom1-saves-3 findings (first game)
-
-- None of the pursuit callees `AI-350` left unread writes the order's stage, victim or progress (Medium, direct calls to
-  depth 6); the approach stores progress 3 when the actor is off a cell centre. The pursuit pass is not reached while
-  progress is nonzero (UNIT-427, AI-350).
-- An effect's owner pointer survives its caster's death and names an object still allocated on the dead list; that no
-  routine clears it is Medium (SAV-1787, MAGIC-454).
-- A saved order's dword `+0x60` arms nothing by itself; it makes a cast order of kind 8 or 9 repeat (Medium) (SAV-1786).
-- No live reader of mover `+0x72` was found (Medium); the transit start reads speed and cost itself (UNIT-429, MOVE-240).
-- The regeneration stamp is set by turns, steps, swing starts and cast starts and is not reset by a cancel (UNIT-430, AI-561).
-- In a process that owns the simulation the first executor call after a LOAD comes from the first sub-tick's actor walk
-  (SESSION-223).
-- The occupy call runs at placement, teleport, script relocation and once per cell entry, not once per step
-  (UNIT-428).
-- A cell-record key that LOAD cannot map stays as the saved nonzero number (SAV-1788).
-
-A city-hired ROM1 Human's first SAVE has constructor zeros in the mover's motion words, no Diary, and, at Medium, allocator residue in Token `+0x08`, Position `+0x06`, actor `+0x6c`, `+0xbc`, `+0x12a` (SAV-1785, High / Medium).
-
+- A departed actor has no mover search while off the map and searches again after its return. A body healed above 0 before teardown gets the
+  stand order and searches again; a torn-down body does not in a campaign (Medium) (UNIT-581).
+- The AI driver calls `R1139` once per pass. It walks the VirtualCaster list; each caster casts at one actor picked within its
+  range byte of its payload cell X, Y. No other reference to a caster was found (Medium) (SAV-1860).
+- An actor saved in Groups of two Players ends LOAD in the later Player's Group and stands twice in the world list, so its
+  slot runs twice in one pass (Medium) (SAV-1855).
+- A structure clears its selected flag when its sight gate leaves it explored or black; the gate reads the corner tile words of every cell (UNIT-579).
 
 ## Client session word and map view hits (first game)
 
@@ -807,3 +840,50 @@ A city-hired ROM1 Human's first SAVE has constructor zeros in the mover's motion
 - The marquee is drawn from 1 px on both axes. A box below 10 px at 640 on both axes still acts as a click (ANIM-388).
 - The pre-create page is painted on every `0x402`, sent once per idle pass on the path without a mission (MENU-342;
   Medium that nothing else slows it; paints per second Unknown).
+
+## Divergence set rom1-saves-3 findings (first game)
+
+- None of the pursuit callees `AI-350` left unread writes the order's stage, victim or progress (Medium, direct calls to
+  depth 6); the approach stores progress 3 when the actor is off a cell centre. The pursuit pass is not reached while
+  progress is nonzero (UNIT-427, AI-350).
+- An effect's owner pointer survives its caster's death and names an object still allocated on the dead list; that no
+  routine clears it is Medium (SAV-1787, MAGIC-454).
+- A saved order's dword `+0x60` arms nothing by itself; it makes a cast order of kind 8 or 9 repeat (Medium) (SAV-1786).
+- No live reader of mover `+0x72` was found (Medium); the transit start reads speed and cost itself (UNIT-429, MOVE-240).
+- The regeneration stamp is set by turns, steps, swing starts and cast starts and is not reset by a cancel; a cast stamps the
+  clock alone, the others add a duration (UNIT-430, UNIT-535, AI-561).
+- In a process that owns the simulation the first executor call after a LOAD comes from the first sub-tick's actor walk
+  (SESSION-223).
+- The occupy call runs at placement, teleport, script relocation and once per cell entry, not once per step
+  (UNIT-428).
+- A cell-record key that LOAD cannot map stays as the saved nonzero number (SAV-1788).
+
+A city-hired ROM1 Human's first SAVE has constructor zeros in the mover's motion words, no Diary, and, at Medium, allocator residue in Token `+0x08`, Position `+0x06`, actor `+0x6c`, `+0xbc`, `+0x12a` (SAV-1785, High / Medium).
+
+## Mage support casts, scrolls, sight below zero and the dead hero
+
+- A computer mage's support routine has no Shield arm. In it Shield comes only from the draw at full mana, one draw per idle member and full tick from the Group walk (Medium), and reaches the mage only when it is itself the drawn unit. A class spell slot can also aim Shield at the caster (AI-1558, High / Medium).
+- A scroll leaves the pack at use and is destroyed at the wind-up's end. Death during the wind-up clears the action before the return helper runs, so the scroll goes back into the dead caster's pack, also after the rays of Prismatic Spray were applied (outcome in play Medium) (MAGIC-853, High / Medium).
+- The book getter tests no receiver, so a null book reads address 0xC and faults (Medium for the unmapped page). Every live writer of the mage bit read also stores a book; only a failed allocation or a changed save separates them (MAGIC-854, High / Medium).
+- In multiplayer the client arms read show no line for the player's dead hero and have no return key: Space only toggles the two side panels and reads no health, and the stage arms animate and deselect the body (Medium that no other screen reacts) (AI-1559, High / Medium).
+- The Heal list never holds a Dragon (movement type 3), so of a wounded allied Dragon and a wounded allied ground unit in range the ground unit is healed. The list's filter keeps units of every Player that is not hostile, but drops an invisible one that no unit of the mage's group has within its detection byte (AI-1561, High / Medium).
+
+## Escort end, distances, swing counter and map rows (first game)
+
+- An escort whose subject has action 0x10 is stood down on its first group pass: command state 0xc, post word = own cell, pending 0, subject pointer kept, then an acquisition in the same call (AI-1538, High / Medium).
+- The strike distance `R0247` is called only by the strike; targeting, the gate, the pursuit walk and the score use the edge gap `R0036`; the 14 calls of the cell distance `R0162` lie in group and order routines (AI-1539, High / Medium).
+- The death of a hostile does not end an explicit Retreat: each pass counts the living hostiles again, and with none it runs the acquisition (AI-1541, High / Medium; Medium in play).
+- The unit builder adds rows in list order and skips a null row, an unknown owner, a computer owner while session `+0x11c` is set, a built word `+0xe` of 0 and a refused placement (AI-1542, High / Medium).
+- An invisible attacker's swing ends its invisibility at the next effect tick for a Building with an owner and leaves it for one without; the building strike has no effect walk, and that the blow changes nothing is Medium (MAGIC-842, High / Medium).
+- Structure use: order 0x24 tests no class of the target. The use arm ignores the ordered Building and takes the first of the list within 2 of the cell one left of and above the actor; only the fountain lookup measures from the actor. One use can toggle a switch and also draw on a fountain (Medium). Afterwards the command state is 0xc (UNIT-547, High / Medium).
+- Amended by these: AI-STRUCTUSE-306.
+
+## Saved timer, player key and victims (first game)
+
+- The session's 48 bytes at `+0x08` are the performance timer of the step, and `+0xa4c` counts timing passes. No unit, order or
+  group field read here takes them. LOAD restores them; a saved divisor of 0 (session `+0x28`) would fault the order routine (SAV-1078). The head word after the player list is the
+  highest Player key plus 1, the key given to a player registered when 1..31 are taken (SAV-1868, High / Medium).
+- The queued victim (order `+0x0c`) and the active victim (`+0x5c`) are separate saved words; they differ in 80 of 1,274 actor records of 31
+  original files. LOAD clears an active word that names no record, and a dead body keeps its saved queued word (SAV-1867, SAV-1837).
+- In 31 original-authored files 6 living actors are inside a strike (action 3, progress 1, phase 0, 5 or 7) and none is inside a cast. LOAD
+  keeps these scalars as stored; that the strike goes on where it stood is Medium (SAV-1869).

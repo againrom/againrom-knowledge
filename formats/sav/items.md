@@ -105,6 +105,10 @@ to the full Token head remain Unknown. — ITEM-EQUIPMOVE-131
 
 Weapon equip with a first kind-41 Effect reconstructs its owned Spell from
 the Effect ID. Unequip deletes that Spell and clears Weapon `+80`.
+The record holds the Spell's `+08`, `+09`, `+0a`, `+0c` and its identity key;
+LOAD takes the row pointer `+04` from the id. LOAD builds and deletes no Spell:
+`+80` and every other Item field return as saved. In labelled saves a worn castSpell
+Weapon holds a Spell; a carried one is null in unlabelled saves (Medium). — SAV-1831, SAV-1834
 For a valid nonzero ID:
 
 | Spell field | Producer |

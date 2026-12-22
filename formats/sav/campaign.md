@@ -258,6 +258,12 @@ mission end does. Zero flags mean no outstanding hire, not that no hire ever
 happened: named producers are hire, dismiss, reset and mission-end zeroing.
 — SAV-615, SAV-616, MERC-HIRE-003
 
+Cancel stores 0 and a second hire stores 1 again; the actors are made only on
+leaving the inn, and entering it again removes the earlier squad. So hire, cancel,
+hire, mission entry and SAVE give flag 1, one squad with the type at
+`actor+0x14c`, and empty actor names (Medium: composed, no such file read). The type byte is the same in
+EN and RU; the row word `+0x0e` of type 10 is 3 in EN and 4 in RU. — SAV-1846, SAV-1474
+
 The hire flags are the record's only per-type mercenary flags; no tail scalar
 is one, and tail `+128` is a counter. 17 of 76 documents hold a set
 flag, 6 of them town documents; 3 of the 17 are attested. — SAV-1334
@@ -282,6 +288,9 @@ any actor. Players, their groups and each group's members are restored in file
 order, members by append. The archive constructs the object, then the Token
 head restores the saved key, runtime id `+0x04`, row byte `+0x0c` and word
 `+0x0e`. Nothing reruns the constructor's type setup. — SAV-1474
+
+No labelled original save holds a type-3 hire, a Catapult or a RU type-10 hire,
+so 24, 26 and 4 stay forecasts from the row table (Medium). — SAV-1833
 
 The working pool at `+60` is the tavern's own headcount storage, and both
 tavern readers — the shelf filter and the inn's count/price preview — read the
@@ -316,8 +325,11 @@ completed record's slot 0 walks its `EnableMercenary` from index 0 upward and
 passes each type to the appender, which writes it as a new last element with
 no duplicate test; the record's own collection is then set to size 0. A town
 save written before the mission holds the old list; one written on the return
-holds the old list followed by the record's types in their stored order. That
-no campaign reset intervenes on the town-return path is Medium. — SAV-1471
+holds the old list followed by the record's types in their stored order. No
+direct call on the town-return path reaches the campaign reset, and the next main
+record reads its own `EnableMercenary` before the town save. After a side mission
+the main record's collection is unchanged. Indirect calls were not followed
+(Medium). — SAV-1471, SAV-1859
 
 ## Tavern eligibility and selection
 
@@ -348,6 +360,11 @@ The local empty-selection stores and indexed consumers are established.
 Whether selection/storage survive intervening UI/resource calls unchanged
 remains conditional. Do not infer a universal empty-save failure from the
 negative-index condition. — SAV-928, SAV-929
+
+With an empty permanent list the open drops every shelf type, stores -1 and
+reaches the caption with a null array: `L08098` reads 0xfffffffc. The open
+routine has no refusal before it, and the last four callees before it do not write
+the selection (Medium for the other calls). — SESS-295
 
 Saved eligible types do not prove that live stock was published, selected and
 kept valid through entry. Full original click order and the first failing

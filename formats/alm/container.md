@@ -244,8 +244,28 @@ A save can also change records of a loaded map:
 - A player's id is its record ordinal plus 1 and is not stored in the file. A
   unit whose wire owner matched no player is bound on load to the first
   player and is written with owner 1, for a file whose type-5 record precedes
-  the unit records (otherwise the default player, built with id 1, is the one
-  stored); none of the 12,085 installed units is unmatched. — ALM-SAVE-256
+  the unit records. With no type-5 record a structure inside the bounds with an owner
+  of 1 or more, read earlier, builds a default player with id 1 for them;
+  without one the unit's owner is a null
+  pointer that the later code reads through (a crash is an inference). None of
+  the 12,085 installed units is unmatched. — ALM-SAVE-256, ALM-390
+- Fields below their version gate: the editor leaves the unit's definition id,
+  the byte of gate `0x3d9` and a type-9 entry's first dword at the constructor's
+  0, and the two words of gate `0x3b7` at whatever the heap held, the same for
+  every unit of the file (Medium). `rom.exe` runs no constructor on a unit record, so
+  there all four keep old heap bytes (Medium). A loot owner below `0x3dd` is set
+  to 0 by both. — ALM-390
+- In `rom.exe` a unit whose owner matches no player is reported and not built; a
+  structure is reported and registered with owner 0. — ALM-390
+- Trigger names, node labels and player names are stored as the bytes of the
+  dialog's ANSI control, with no OEM conversion; the code page is the system's
+  (Medium). — ALM-386
+- A left drag moves a structure or a unit to the cursor cell without a bounds or
+  occupancy test and keeps its id, key and owner. A caster entry keeps the old
+  cell of a moved structure. — ALM-367, ALM-384
+- A type-9 entry named by a loot element is linked at load, copied with a unit
+  placed from the template and removed with its unit. No reachable command that
+  makes one was found (Medium). — ALM-385
 - A loot record whose owner object is not found raises a message and is moved
   to unit 1. Its position is written from the owner object, not from the loaded
   position; the owner is written as 0 for one object class. Of the installed
@@ -263,14 +283,18 @@ A save can also change records of a loaded map:
   the removed slot is written but not added to the record size. No installed
   entry meets the predicate (0 of 792 EN and 334 RU). — ALM-SAVE-254
 - On load, a type-9 entry with `+8` and `+0xc` non-zero and the word `+0x10`
-  equal to 4 is dropped when `L15129` returns 0; whether it does for any of
-  the 206 EN and 60 RU installed entries meeting the condition is bounded: the
-  helper keeps an entry only if an object exists whose rectangle holds the cell
-  and whose key is non-zero. 48 EN and 11 RU entries sit on a type-4 record's
-  cell, but none is proved kept (the reader may have made no object for the
-  record, its key may be 0, its footprint is unread); 158 EN and 49 RU stay
-  undecided because the footprint tables are filled at runtime; none is proved
-  dropped. — ALM-SAVE-253 (its `+0x12` clause partially retracted), ALM-SAVE-260
+  equal to 4 is dropped when no object's rectangle holds its cell; otherwise its
+  `+0x12` becomes the id of the first such object in key order. The rectangle is
+  TileWidth x TileHeight cells for a structure, TileSize on both axes for a unit
+  and one cell for a sack, from the object's cell. Replayed over the installed
+  maps, all 206 EN and 60 RU entries that meet the condition keep an object and the
+  id they already carry (Medium); 48 and 11 name the structure's own cell, 158
+  and 49 another cell of its rectangle. — ALM-SAVE-253 (its `+0x12` clause
+  partially retracted), ALM-SAVE-260, ALM-361
+- The game finds the building of a kind-4 entry by the id and not by the cell, and
+  only when the cell is not 0,0. The
+  low bytes of the cell go into the caster's payload. The AI pass searches for a
+  target around that cell and casts from it. — ALM-362, SAV-1860
 - The writer emits each type-9 entry as `+0x00`, `+0x08`, `+0x0c`, the three words
   at `+0x10` (A and the dword id `+0x12`, so the id is on the wire as B and C), the
   spell and power words at `+0x16`, the element count and every 6-byte element
@@ -309,12 +333,14 @@ A save can also change records of a loaded map:
 - The writer emits the structures in ascending key order (key 0 last) from the
   objects: X, Y, kind, A, the owner's id and the object's own `+4`, and the
   extent of a bridge (Medium). A plain record therefore round-trips (Medium) when its object was
-  made; the footprint-table rejection and the order of the installed records
-  are not measured. All 3,133 EN and 1,680 RU plain records have a non-zero,
+  made; no installed record fails the bounds test on its class extents (Medium,
+  ALM-361), and the order of the installed records is not measured. All 3,133 EN and 1,680 RU plain records have a non-zero,
   distinct id, an owner within the player count and a position on a cell
   centre. — ALM-SAVE-270, ALM-SAVE-268
 - After the records the reader builds a default player when none exists and an
-  object of class text `CBackPack` for each loot whose `+0x3c` is 0 (Medium); the
+  object of class text `CBackPack` for each loot whose `+0x3c` is 0 (Medium), with
+  kind 3, the smallest free id and no test of the item codes; no other reachable
+  editor path that makes a new ground sack was found (Medium, ALM-363); the
   two buffers it allocates after the read are one byte per cell from the height
   bytes and, in the code read, touch no record (Medium: their callees are
   unread). — ALM-SAVE-272,
@@ -346,8 +372,19 @@ A save can also change records of a loaded map:
 The first two are High. The statements on players, loot and type-9 entries are
 High for the reader and writer instructions read and Medium for code outside
 the windows read. The read primitive behind the record reads is a `ReadFile` call into the
-destination buffer (ALM-SAVE-272); the footprint tables and any other writer of
-a map file are Unknown. — ALM-SAVE-239, ALM-SAVE-252, ALM-SAVE-272, ALM-SAVE-273
+destination buffer (ALM-SAVE-272); any other writer of
+a map file is Unknown. — ALM-SAVE-239, ALM-SAVE-252, ALM-SAVE-272, ALM-SAVE-273
+
+The editor's edits change linked records together:
+
+- A unit placed from a template without loot gets no type-8 record. A template
+  taken from a carrying unit by a right click gives each placed unit its own copy of
+  the loot record and of the type-9 entries its elements link. — ALM-364
+- Deleting a unit removes its loot record, the linked type-9 entries and the kind-8
+  entries that carry its id, and renumbers the links that remain. — ALM-364
+- A new structure is written with the picked class, the smallest free id, the current
+  player and the dialog's hit points in both words. An object is one byte of the
+  object layer. — ALM-368
 
 ## Unknowns and compatibility
 
@@ -360,7 +397,7 @@ a map file are Unknown. — ALM-SAVE-239, ALM-SAVE-252, ALM-SAVE-272, ALM-SAVE-2
 | Type6 +0x1c/+0x22/+0x26/+0x28/+0x2a/+0x30/+0x33/+0x34/+0x35 | Known stored fields; the record-array helpers copy no record, except the unread grow routine `L15875` (ALM-UNITREAD-313); no named read in the described original field-consumer set; installed values in ALM-CORP-315; authoring roles Unknown |
 | Trigger +0x40 | 64 raw bytes; no meaningful text grammar established |
 | Trigger Target_Item | Item code `(V + 0xe18) mod 0x10000`, class-14 row 24 + V for V 0..231; pack traversal and first-match/whole-pack absence outcomes are Medium (`TRIG-ITEMKEY-124`). The observed in-range code assignment is High; completed binding and code persistence, and the composed invalid-row outcome (no row, code 0, then the add path), are Medium (`ITEM-MAGROW-177`). The read EN editor handlers pass text to conversion and store its returned 32-bit value; no type-8 comparison appears in these handlers. Instance instructions are High; Check manager and decimal-conversion semantics are Medium; syntax and range are Unknown (`TRIG-EDITITEM-126`) |
-| Type9 +0x00 | Kept from format 990 on; overwritten on a record a type-8 element links; an unlinked building record's low byte goes to a caster byte read only by its serializer among the caster class's slot bodies; Medium for any other reader (ALM-T9TAG-312, its building-lookup clause partially retracted). The editor stores the Cast from structure dialog's control 1219 there (named scan range, Medium); the game keeps its low 8 bits (ALM-T9CAST-333). Run-time meaning Unknown |
+| Type9 +0x00 | Kept from format 990 on; overwritten on a record a type-8 element links; an unlinked building record's low byte goes to a caster byte read only by its serializer among the caster class's slot bodies; Medium for any other reader (ALM-T9TAG-312, its building-lookup clause partially retracted). The editor stores the Cast from structure dialog's control 1219 there (named scan range, Medium); the game keeps its low 8 bits (ALM-T9CAST-333). At run time it is the radius, on the larger axis, of the target search around the entry's cell (SAV-1860) |
 | Type0 text slots | Fixed layout; complete trigger-to-slot relation Unknown |
 | Editor reader | Separate reader; complete acceptance contract Unknown |
 

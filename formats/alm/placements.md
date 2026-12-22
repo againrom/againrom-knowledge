@@ -193,7 +193,7 @@ runs are stat overrides, and installed bytes+0x2c..+0x3f do not use 0xff.
 | +0x10 | u32 | **definition id** | present only when `formatVersion > 0x3da`; when nonzero and `!= 0xcdcdcdcd` it **overrides** `+0x08`/`+0x0a` (matched on the definition's parameter `0x18`). **But it is read only when `+0x0c` bit 0 is clear** — `R0151` tests the NPC flag *outside* the definition-id test, so a record carrying both takes the npc arm and this field is never read (`MISSION-ARM-006`) |
 | +0x14 | u32 | **owner** | low u16 used: 1-based physical slot in the type-5 array |
 | +0x18 | u32 | **type-8 link** | Subtract one modulo 2^32, then reject -1 or signed index >= signed `meta+0x2c`; high-bit wire values can pass. `0` = none (ALM-LINK-321; ALM-UNIT-040 guard clause partially retracted). The loader writes this record's `+0x40` word into entry `[value−1]` of `mapObj+0x2dc`. The EN map editor stores the value minus 1 on load and writes it plus 1, so it round-trips (`ALM-SAVE-239`) |
-| +0x1c | u32 | — | installed values 0..14; not a field-width limit. No direct reader in the established game record-holder family; stream escape remains bounded. The editor reads, copies and writes an opaque dword. Meaning Unknown (`ALM-TAILDIR-081`, `ALM-PLACESTREAM-111`, `ALM-PLACEEDITOR-112`) |
+| +0x1c | u32 | — | installed values 0..14; not a field-width limit. No direct reader in the established game record-holder family; stream escape remains bounded. The editor's unit dialog writes its `Direction` there: 0, 2 .. 14 clockwise from the top button, or a random value (`ALM-367`). Game use Unknown (`ALM-TAILDIR-081`, `ALM-PLACESTREAM-111`, `ALM-PLACEEDITOR-112`) |
 | +0x20 | u16 | **current health** | absent value `0xFFFF`; applied to `actor+0x94` (`UNIT-PLACE-034`), signed and unclamped, with no skip for 0 (`UNIT-144`). Optional in installed maps (`ALM-TAILU16-082`): 30 records authored, 21 at 0 and 9 at -10 (`UNIT-143`). A 0 enters the death arm of `HERO-DEATH-026` (amended); a body past the teardown decays on the strict ladder of `HERO-207`; the frame-0 draw is Unknown |
 | +0x22 | u16 | — | absent value `0xFFFF`; authored on exactly the records `+0x20` is and with a different value set, and **no reader** (`ALM-TAILU16-082`) |
 | +0x24 | u16 | **current mana** | absent value `0xFFFF`; applied to `actor+0x9a` (`UNIT-PLACE-034`). Installed value 0xffff; the consumer exists but installed maps leave it absent (`UNIT-PLACEIDLE-088`) |
@@ -211,6 +211,18 @@ runs are stat overrides, and installed bytes+0x2c..+0x3f do not use 0xff.
 The record is **70 bytes only at `formatVersion == 990`**: three of the reads above are
 version-gated (`> 0x3b6`, `> 0x3d8`, `> 0x3da`), so a different version yields a different
 stride (`ALM-UNIT-040` (amended)).
+
+**Values the editor writes for a new unit.** A unit placed from the editor's start-up
+template has class 1, second key 0, flags 0, definition 0, link 0, direction 0, `0xffff` in
+the four words `+0x20..+0x26`, 0 in `+0x28..+0x34`, group 0, the current player as owner and the
+smallest free id. No store of the 11 bytes `+0x35..+0x3f` was found (Medium), so their
+value in a fresh record is Unknown (`ALM-366`). The unit dialog edits class, owner, group,
+second key, direction, flags and definition; for class 0x40 and above it keeps the second
+key in 1..4. The id is shown read-only and the position is not in the dialog. With the unit tool a left
+drag moves the unit under the pressed cell to the cursor's cell, with the structure tool a
+structure. Neither tests bounds or other objects; id and owner stay, and a kind-4 caster entry
+of a moved building keeps its old cell (`ALM-367`).
+The map view shows a unit's id and group, never its name in the texts read (Medium, `ALM-365`).
 
 **Who ever reads a placed-unit record.** The loader stores the record's *pointer* into a
 4-byte-element `CObArray` at `mapObj+0x318`, and exactly three routines can hold one: the
@@ -539,13 +551,23 @@ get-param, `R0477`/`IsEmpty` iterate). This historical cross-reference
 does not classify types 8/9 as named-node trees: their distinct record consumers
 are `ALM-SACK-065`, `ALM-EFFREC-071` and `UNIT-M10CELL-054`.
 
+### Classes offered by the editor
+
+The map editor's objects list shows the 75 `objects.reg` classes with a nonzero
+`InMapEditor`, inserted in section order (shown order Medium), and writes ID + 1
+into the cell. The other seven
+of the 82 classes, IDs 1, 4, 7, 10, 13, 16 and 19, have no name and no row. The EN
+and RU registries give the same list. — ALM-391
+
 ### Element word 2, caster bytes and object binding
 
 Element word 2 is read only on the linked zero-cell arm, where words 1 and 2
 form the Effect operand. The cell arm reads the low bytes of words 0 and 1 of
 elements 0 and 1; the actor and building arms read no element. A cell-entry
-record's word 2 therefore has no read effect (Medium for readers outside the
-builder). — ALM-T9WORD-331
+record's word 2 therefore has no read effect. A census of the list's holders and
+of the element getter found no reader outside the builder (Medium for copied
+pointers); the map editor copies the word and writes it back. — ALM-T9WORD-331,
+ALM-392
 
 All 438 EN and 154 RU installed cell-entry records have two elements whose
 word 2 is 9078 or 9396, equal in both elements; every element of a zero-cell
@@ -554,8 +576,8 @@ record holds 0 there. — ALM-T9WORD-330
 The building arm keeps low 8 bits: the tag `+0x00` goes to caster `+0x3c`, spell
 and power to payload bytes 0 and 1, low8(X) and low8(Y) to bytes 2 and 3. A power
 or tag of 256 reaches the caster as 0. The editor names `+0x00` scan range after
-its control 1219 (Medium). The caster's run-time use of these bytes is Unknown.
-— ALM-T9CAST-333
+its control 1219. The AI pass takes `+0x3c` as the search radius around the cell in
+bytes 2 and 3, on the larger axis, and casts from that cell. — ALM-T9CAST-333, SAV-1860
 
 | Arm | Object lookup | Cell use | Miss |
 |---|---|---|---|
@@ -587,6 +609,7 @@ or any actor/order stores. It creates no Player and assigns no substitute
 owner (`AI-476`). The owner/group-id membership rule applies after that
 admission check (`AI-449`, `AI-GROUP-009`).
  The unconditional map admission reading of `AI-449` and `AI-GROUP-009` is superseded by `AI-476`; constructor facts and matched-record membership stand.
+
 ## Mission-load invalid-value boundary
 
 [Mission-load bounds](load-bounds.md) distinguishes local skip, continuation,
@@ -613,3 +636,11 @@ numeric text/script reference bounds remain Unknown at the unread binder.
 With a Building victim the swing start runs as for a unit: an invisible attacker's id-15 counter is set to 1 at `L14864` when the Building has an owner, and left when its owner word is 0 (AI-1278, Medium).
 
 First-game Humanoid order bytes at mission start: `+0x40` 0, `+0x44` 0 and `+0x71` 1, from the order constructor, unless a start script issues Wimpy; the Humans streamer writes none of the three, and a save census of 131 Humans agrees (`AI-1381`, High / Medium).
+
+In EN runs all Humans of missions 10, 60 and 151 had the order bytes `+0x40`, `+0x44` and `+0x71` at 0, 0 and 1 at
+sub-ticks 5 to 7 (AI-1534).
+
+## Escort end, distances, swing counter and map rows (first game)
+
+- The unit builder adds rows in list order and skips a null row, an unknown owner, a computer owner while session `+0x11c` is set, a built word `+0xe` of 0 and a refused placement (AI-1542, High / Medium).
+- The map loader reads record types 0 to 9 and seeks past any other type, so a type-10 record has no effect in the first game (AI-1543, High / Medium).

@@ -2388,7 +2388,7 @@ The original-x86 probe runs all 256 byte picture IDs at phase 0 with both lighti
 
 **Unknown.** R1657 has a third R1095 call at L13411 over a second store: radius 1, level selected by an 11-arm value >> 1 switch at L13412, default no stamp. This identified point source is unattributed. Other object classes and indirect lighting methods were not enumerated. Their own dispatch populations would settle the global question.
 
-**Amended.** The target-count clause is narrowed to the five arms reached by the committed evidence; claims/retracted.md records the former wording. The five light picture IDs, vtable slot and named callers stand.
+**Amended.** The target-count clause is narrowed to the five arms reached by the committed evidence; claims/retracted.md records the former wording. The five light picture IDs, vtable slot and named callers stand. By `SAV-1845`: the loop at `L13407` walks the unit table `view+0x9b8`, the loop at `L13408` the one projectile store `view+0x9d4`; there is no deferred store.
 
 ### MAGIC-270
 
@@ -5396,6 +5396,7 @@ Evidence is a static read of committed listings of `rom.exe` (one image on both 
 **Confidence.** High for the sight-word writes, the kill-credit stores and the hook call in the plain-Unit and Humanoid/Human rows (`MAGIC-443`, `MAGIC-445`). The owner-fog and AI-stamp entries carry `TERR-FOG-275`'s High / Medium / Unknown and `AI-SIGHT-094`'s High / Medium. The air-actor and structure row carries `MAGIC-442`'s Medium. Medium for the actor column: that every Units-table actor carries the plain Unit table and every Humans-table actor a Humanoid or Human table is taken from the creation sequence and was not re-read; and Medium for the shipped minimum and the acquisition consequence, at their sources' grades. Unknown off the clamped power path or when other reductions are in force, where `m` can exceed the unit's sight and the word wraps.
 
 **Unknown.** Settle with the original: in a mission, an own Units-table creature and an own hero stand in one Light cast at power 90 or more; per tick for 40 ticks record each one's revealed radius. Prediction from this claim, not a finding: the creature's radius falls by 4 cells and the hero's does not change.
+
 ## The attacker record a spell writes and the kill slot it selects
 
 Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` on both roots) in the windows of `experiments/EXP-0651-rom1-fidelity-batch4/evidence/nav/` and in committed listings of earlier experiments. No original run was made.
@@ -5936,6 +5937,7 @@ Listings `evidence/nav/p1/q4-apply-prelude-R0003.txt` and `evidence/nav/p1/q4-he
 **Unknown.** Settle with the original: a hero mage orders Heal at a living unit of a hostile Player; record the mana word `+0x9a` and the Heal school's experience before the order and after recovery, and the target's health.
 
 **Amended.** `MAGIC-682`: `[ebp-0x10]` is stored 0 for a caster whose `+0x4c` bit 2 is set (`L05222..L21837`), so a book caster with `+0x68` zero makes the training call; the span `L21838..L05223` is this claim's read (with `MAGIC-TRAIN-018`), not windowed in `MAGIC-682`, and the link from the id-6 table entry to the arm is Medium (`MAGIC-404` gives `L03244`).
+
 ## EXP-0680 Q1 claims
 
 Evidence is a static read of the EN `rom.exe` (the RU image has the same SHA-256, `evidence/images.tsv`) in the windows of EXP-0680 passes N1 to N3 (`evidence/n1`, `evidence/n2`, `evidence/n3`), with published bodies cited at their grades.
@@ -6635,6 +6637,7 @@ Listings `evidence/n11/listings/w-R0476.txt` (`R0476..L20220`, to `ret 4`), `w-L
 **Unknown.** Whether a real save carries a differing word. Settle with the original: load a save whose hero knows a spell, cast it and compare the mana taken with the table column; a save edited in the four bytes of one record would separate the two sources.
 
 **Amends.** None. **Extends.** `MAGIC-SPELL-001`, `SAV-SPELL-044`, `MAGIC-420`, `MAGIC-501` (its Medium on a loaded `Spell+0x0c` that differs from the table: the load arm keeps the saved word), `MAGIC-CAST-003`, `UNIT-154`, `TEXT-096`.
+
 ## PointEffect +0x41, a removed target at release, weapon-spell target reads (EXP-0694)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -6745,6 +6748,7 @@ flight; record whether the damage lands and the transport's position each tick.
 **Amends.** None. **Extends.** `MAGIC-450`, `MAGIC-531` (the target reads of the four shipped weapon ids), `MAGIC-516`.
 **Builds on.** `MAGIC-482` (the Stone Curse and Drain Life arms read `vt+0x2c`), `MAGIC-453` (the kind-4 resistance word),
 `MAGIC-483`. `vt+0x2c` and `vt+0x34` are virtual predicates whose bodies are not read; "class" is a reading.
+
 ## Darkness from an AI caster on a unit of its own (EXP-0697)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -6792,6 +6796,7 @@ Darkness centred on the caster; save on ticks 1, 2 and 16 after the cast and com
 `ord+0x54`, `ord+0x58`, `ord+0x5a`, `ord+0x08` and the group's order byte.
 
 **Amends.** None. **Extends.** `AI-829`, `AI-984`.
+
 ## Victim pointers, a player's first approach pass and a Teleport scroll in melee (EXP-0698)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -6895,6 +6900,7 @@ away; save at the use and after arrival and read `+0x50`, `+0x54`, `+0x58`, `+0x
 `ord+0x15` in both saves.
 
 **Amends.** None. **Extends.** `AI-799`, `AI-890`, `AI-535`, `HERO-196`.
+
 ## The training call against the Heal arm's refusal (EXP-0705)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -6947,6 +6953,7 @@ record the mana word `+0x9a` and the Heal school's experience before the order a
 **Amends.** `HERO-256`: the jump at `L19086` is a five-way switch on `[ebp-0x14]` on the path to `L14298`; the
 per-spell arm is selected at `L03243`; and `[ebp-0x10]` is 0 for a caster with the book bit. `MAGIC-465`:
 `[ebp-0x10]` is read. **Extends.** `MAGIC-TRAIN-018`, `MAGIC-ARM-014`.
+
 ## Cast producer distance, cue class record, admission target reads, scroll Teleport message (EXP-0706)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7088,6 +7095,7 @@ read `R0268` whole with the same branches; this claim adds the scroll skip and t
 `0x86` message, `actor+0x138`, and the two records' `+8`, `+0xc` on the first client frame.
 
 **Amends.** None. **Extends.** `MAGIC-317`, `MAGIC-TELEPORT-371`, `MAGIC-TELEPORT-358`, `MAGIC-287`, `AI-829`.
+
 ## Fire Sacrifice first stage step, trail sheet and bolt tag, projectile screen point (EXP-0707)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7187,6 +7195,7 @@ on its first drawn frame.
 
 **Amends.** None. **Extends.** `ANIM-TELEPORT-167`, `ANIM-PROJ-026`, `ANIM-177`, `SAV-1203`, `SAV-1323`.
 **Amended.** By `MAGIC-726`: in one EN run the first drawn frame of each of two Fire Ball projectiles read the `+0x50` stored by the `R0614` call of the same frame (at `L21980`), not the creation-time store.
+
 ## Readers of the modifier protection words and the fold's reach (EXP-0708)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7228,6 +7237,7 @@ population from this census over `+0x102..+0x10e` (254 operands over `.text`, 25
 dropping dword, byte, qword, `lea`, `esp`/`ebp`-based and odd-displacement operands, each in a routine whose nearest
 rel32 target at or below is a client routine, Medium); the two counts are both stated and not reduced one to the other.
 **Extends.** `MAGIC-476`.
+
 ## Target height at the cast producer and the driver; kind-9 cell at the map edge (EXP-0708)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7305,6 +7315,7 @@ victim along the edge; record `ord+0x3c`, `actor+0x60/+0x61`, its mana and the c
 **Amends.** `MAGIC-238`: its open edge clause is read: the adds wrap at 8 bits and no compare or clamp instruction sits
 between the adds and the store in the listing (the bodies of `R0051`, `R0299` and `R0300` are not read here).
 **Extends.** `AI-1261`, `MAGIC-REACH-180`, `MAGIC-450`, `MAGIC-RING-048`.
+
 ## Fire Ball and Lightning casts by click in a run of the original (EXP-0709)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7528,6 +7539,7 @@ Probes: `R1046` (registers and stack words 1 and 2), `R1065` (the PointEffect ti
 A monster target, whose death does not end the mission, would settle it.
 
 **Amends.** None. **Extends.** `MAGIC-TARGETID-182`.
+
 ## Original AreaEffect caster after LOAD run (EXP-0710)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7558,6 +7570,7 @@ with an original run that poisons an enemy, saves, loads and reads the caster's 
 
 **Amends.** None. **Confirms.** `SAV-1055` at run time for AreaEffect (null `+0x3c` after LOAD). **Consistent with.**
 `SAV-1011`, `SAV-1054`, `SAV-1459`, `MAGIC-188`.
+
 ## Prismatic Spray edge gap of a multi-cell candidate (EXP-0712)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7697,6 +7710,7 @@ bolt draw at a known point, under both Lighting states.
 
 **Amends.** None. **Extends.** `TERR-FAMILY-187` (no data-section pointer; the base-pointer immediates near the
 word), `MAGIC-273`. Root: EN `rom.exe`; the RU image has the same SHA-256.
+
 ## Teleport's sender choice (EXP-0721)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7805,8 +7819,8 @@ drawable's class number.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-808 | ROM1 tests no layer count on a landing: `R1075` overwrites the one slot of the spell, so a seventh layer cannot exist; in the per-cell paint `R1079` the conflict rule `R0636` runs after the store, and not for Wall of Earth. | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
-| MAGIC-809 | Protection from Fire on a ROM1 creature of the plain Unit class was not found to change its resistance to Fire Arrow, before a save or after a load (Medium); a Humanoid or Human unit folds it in at its next derive. | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| MAGIC-808 | ROM1 tests no layer count on a landing: `R1075` overwrites the one slot of the spell, so a seventh layer cannot exist; in the per-cell paint `R1079` the conflict rule `R0636` runs after the store, and not for Wall of Earth. | High / Medium | ● active (amended) | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| MAGIC-809 | Protection from Fire on a ROM1 creature of the plain Unit class was not found to change its resistance to Fire Arrow, before a save or after a load (Medium); a Humanoid or Human unit folds it in at its next derive. | High / Medium | ● active (amended) | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
 
 ### MAGIC-808
 
@@ -7835,6 +7849,8 @@ and at the first cloud's end.
 
 **Extends.** `MAGIC-MAPLAYER-040`, `MAGIC-488`, `MAGIC-573`.
 
+**Amended.** `MAGIC-838` observes the replacement and the end of the record.
+
 ### MAGIC-809
 
 Census `evidence/nav/r3-rom1/q7-folds.txt`; window `q7-R0210.txt`; older claims `MAGIC-484`, `MAGIC-476`, `MAGIC-712`,
@@ -7860,3 +7876,176 @@ tick open).
 load and after one sub-tick, and compare one Fire Arrow with an unprotected twin.
 
 **Extends.** `MAGIC-484`, `MAGIC-712`.
+
+**Amended.** By `MAGIC-839`: the modifier word of Protection from Fire is `+0x104`, not `+0x102`; in one run `+0xc4`
+stayed 0 before a save and after a load. Damage was not measured.
+
+## Null book, empty spells and interrupted scrolls (EXP-0751)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-852 | A ROM1 computer mage's draw reads only mana cost and the Defensive byte, so spells with no area, damage or effect value are drawn too; Control Spirit without a corpse does nothing, Teleport mostly fails, the mana is spent (Medium). | High / Medium | ✔ promoted | [EXP-0751](../experiments/EXP-0751-both-magic-1/) |
+| MAGIC-853 | A ROM1 scroll leaves the pack at use and is destroyed when the wind-up ends; the death arm of a caster killed in the wind-up hands it back to the pack, also after the rays of Prismatic Spray were applied (outcome in play Medium). | High / Medium | ✔ promoted | [EXP-0751](../experiments/EXP-0751-both-magic-1/) |
+| MAGIC-854 | The ROM1 book getter tests no receiver: a null book makes it read address 0xC, an access violation (Medium). Every live writer of the mage bit read also stores a book, so a bookless mage needs a failed allocation or an odd save. | High / Medium | ✔ promoted | [EXP-0751](../experiments/EXP-0751-both-magic-1/) |
+
+### MAGIC-852
+
+- **Draw.** The routine `R0393` walks ids 1 to 28 of the book. A record is kept when its cost `+0xc` is not above the
+  mana and its Defensive byte `+0xa` is 0. It reads no radius, area duration, damage, healing or effect column and picks
+  one kept record with equal weight (`MAGIC-221`, `MAGIC-237`). The support tail `R0394` does the same for Defensive 1
+  (`AI-786`).
+- **Which rows are empty.** In the Spells table two rows have radius 0, area duration 0, damage -1 and no Effects
+  string: 25 Control Spirit and 26 Teleport.
+- **Apply.** `R0003` uses the damage bytes only when their sum is above 0. An id without them goes to its own arm.
+- **Control Spirit** (Defensive 0, drawn at the victim). Arm `L05128` walks the corpse list for a body of kind 2 on the
+  cell of the target (`L23749..L23750`). With none it leaves at once (`L19347..L19349`). A living victim's cell
+  normally holds no such body, so nothing happens.
+- **Teleport** (Defensive 1, drawn at a unit of the mage's own Player). Arm `L05853` calls the relocation `R1055` with
+  the unit's cell and ignores its result. The relocation refuses a cell whose occupancy bit meets the mover mask
+  (`MAGIC-TELEPORT-360`), and a ground unit holds that bit of its own cell. The mage stays where it is.
+- The mana was taken at admission in both cases (`MAGIC-310`, `MAGIC-TELEPORT-174`).
+
+**Confidence.** High for the draw's two tests, the two arms and the exit without a corpse. Medium for the outcomes in play:
+that the drawn unit's cell is occupied for the mage's mask, that no corpse lies under a living victim, and that a mage's
+book holds these spells.
+
+**Unknown.** Run: EN `rom.exe`, a map with a computer mage whose book holds only Control Spirit, one hero in range, no
+corpse; read the mage's mana and the unit count before and after its cast.
+
+**Builds on.** `MAGIC-221`, `MAGIC-237`, `MAGIC-322`, `AI-786`, `MAGIC-310`, `MAGIC-TELEPORT-174`, `MAGIC-TELEPORT-360`.
+
+**Evidence.** [EXP-0751](../experiments/EXP-0751-both-magic-1/).
+
+### MAGIC-853
+
+- **Taken at use.** The scroll arm takes one unit from the pack and stores it at caster `+0x68` before the approach
+  (`AI-1222`, `AI-357`).
+- **Rays.** Prismatic Spray applies its rays inside the admission, before the countdown (`MAGIC-487`). The admission does
+  not clear `+0x68`.
+- **Normal end.** The application tail `L06168..L19321` destroys the scroll and the Spell and clears both pointers
+  (`MAGIC-317`). The release applies nothing for this spell id (`MAGIC-487`).
+- **Orders.** No new order reaches the scroll during the wind-up: the helper `R0014` leaves at once while the action is
+  0xd or 0xe and completion is 0 (`AI-490`, `AI-491`).
+- **Death in the wind-up.** The death arm of the actor tick stores command state 0 and action 0 (`L04557`, `L04558`)
+  and only then calls the helper (`L14658`). The guard on the action no longer holds. The active Spell has the scroll's
+  spell id, so the helper deletes the Spell, passes the scroll to the pack routine `R0929` and clears `+0x68`.
+  `R0929` forwards to `R0930`, which joins a stackable item to an equal entry of the pack and inserts any other.
+  The arm then overwrites the countdown, so the tail is not reached.
+- **Result.** The rays were applied and the scroll is not used up. It lies in the dead caster's pack and follows
+  that pack.
+- The cut `R1380`, called on two restore paths (`AI-503`), instead destroys a held scroll whose cast is not complete.
+
+**Confidence.** High for the order of the stores in the death arm, the helper's tests and the call that hands over the
+scroll. Medium for the outcome in play: no run shows the scroll in the pack. `SAV-1771` states the same return for a death
+in the wind-up; new here is the case after the rays. A second scroll read during the
+wind-up replaces the pointer (`AI-1222`); the helper then compares and returns the second one.
+
+**Unknown.** Run: EN `rom.exe`, a mage with one Prismatic Spray scroll at 1 to 5 health beside an enemy; read the scroll,
+let the enemy kill the mage before the wind-up ends, then look at the pack or the sack.
+
+**Builds on.** `AI-490`, `AI-491`, `AI-1222`, `AI-1260`, `MAGIC-317`, `MAGIC-405`, `MAGIC-487`,
+`SAV-1771`.
+
+**Evidence.** [EXP-0751](../experiments/EXP-0751-both-magic-1/).
+
+### MAGIC-854
+
+- **Getter.** `R0017` adds 4 to its receiver and calls `R0030`, which loads the dword at `+8` of that
+  (`L23751`). With a null book the read is at address 0xC. Neither body compares the pointer. The row getter
+  `L09150` reads `[this+4]` the same way.
+- **Callers.** A rel32 census finds 18 sites. The routines around `L18496`, `L18497`, `L16967`, `L18508` and
+  `L08856` test caster `+0x140` first, and the group at `L01140` through its caller `L01056`. The sites `L18499`,
+  `L18500` and `L18501` stand behind `R0113`. Two routines test nothing and are reached without a book test: the
+  book draw `L05136` on the mage bit, the slot cast `L05151` on a nonzero spell slot.
+- **Writers of the mage bit** (bit 4 of `+0x4c`):
+
+  | Writer | Book |
+  |---|---|
+  | `L23752`, map loader | stored at `L21959` just before; the bit only when maximum mana is not 0 |
+  | `L16837`, class word 0x47 or 0x48 | built at once when null |
+  | `L04439`, Humans record | built and stored right after, with no test between |
+  | `L16835`, an allocator | no caller found |
+
+  When the allocation of the book returns 0, the null result is stored at `+0x140` and the bit stays.
+- LOAD rebuilds the book by a flag of its own (`MAGIC-BOOK-002`), so a changed save can hold the bit without a book.
+
+**Confidence.** High for the bodies, the census and the writers' order. Medium that address 0xC is unmapped, as in any
+normal Windows process, and that no other writer exists: the census (`evidence/data/disp.tsv`) covers direct displacement
+stores of `+0x4c`.
+
+**Unknown.** Whether an exception handler outside these routines catches the fault.
+
+**Builds on.** `MAGIC-221`, `HERO-277`, `AI-717`, `MAGIC-BOOK-002`, `AI-785`.
+
+**Evidence.** [EXP-0751](../experiments/EXP-0751-both-magic-1/).
+
+## Invisibility and a swing at a Building (EXP-0749)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-842 | First game: an invisible attacker's swing at an owned Building sets its id-15 counter to 1 and at an ownerless one leaves it. The building strike `R0563` holds no effect walk; that the blow changes nothing is Medium. | High / Medium | ● active (branch candidate) | [EXP-0749](../experiments/EXP-0749-both-ai-1/EXP-0749.md) |
+
+### MAGIC-842
+
+RU `rom.exe`. The swing start `R0245` returns when the target's owner `+0x14` is 0 (`L16241`), before it tests the attacker's id-15 bit (`L14863`). With an owner it walks the attacker's effect list and stores
+1 in word `+0x42` of every effect whose id byte `+0xc` is 0xf (`L23753..L14864`).
+
+| Target | `+0x42` after the swing start | Invisibility |
+|---|---|---|
+| Building with an owner | 1 | ends in the attacker's next effect tick (AI-998) |
+| Building without an owner | unchanged | goes on by its own count |
+
+The routine that applies the blow to a Building, `R0563` (`R0563..L22082`), tests the attacker's owner, computes the damage and stores the Building's `+0x42`. It has no effect walk and does not touch the attacker's
+word `+0x144`. So, by these two bodies, an attacker of an ownerless Building stays invisible through the swing and the blow (Medium).
+
+**Confidence.** High for the two bodies themselves. Medium that the blow leaves the effect alone: the callees of `R0563` and the dispatcher `R0001`, which calls it, are not in the committed windows. Medium for the case in play: which order brings a unit to swing at a Building is Medium in UNIT-STRUCTORDER-062.
+
+**Unknown.** Whether another routine called between two updates ends the effect. Run: RU `rom.exe`, an invisible unit attacks an owned and an ownerless Building; read `+0x42` of its id-15 effect after each update of the first swing.
+
+**Builds on.** AI-998, AI-1278, UNIT-258, UNIT-STRUCTORDER-062.
+
+**Evidence.** `experiments/EXP-0749-both-ai-1/evidence/native/q02-rom1/`.
+
+## Runs of the original: a second Poison Cloud, Protection from Fire on a creature (EXP-0728)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-838 | EN run: a second Poison Cloud on the same 21 cells stored into the same slot 2 and left the count byte at 1; the cell record was cleared about 400 sub-ticks after the second landing, not at the first cloud's end. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
+| MAGIC-839 | EN run: Protection from Fire on an Orc Warrior of the plain Unit class left Fire word `+0xc4` at 0 and set modifier word `+0x104` to 50, before a SAVE and after its LOAD; damage was not measured. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
+
+### MAGIC-838
+
+Run: EXP-0728, the EN `rom.exe` under `tools/origrun` live mode, launch 4, map 141, two pairs of clicked Poison
+Cloud casts. Tables `evidence/derived/cloud.tsv`, `polls.tsv`.
+
+- Pair 1: landings at sub-ticks 70935 and 71073; pair 2: 72657 and 72753. Each second landing took the branch for an
+  existing record on 21 cells, slot index 2, count byte `+0x02` = 1 after the store.
+- One polled cell record had count 1 at 71451 and 0 at 71475 (pair 1); 1 at 72773 and 0 at 73160 (pair 2).
+- The second effect's word `+0x4c` read 22 at 71451 and 380 at 72773 and fell by one per sub-tick. Both readings give 400
+  sub-ticks from the second landing to 0. With the same 400 the first cloud of pair 1 would have ended at 71335, and the
+  record still had count 1 at 71451.
+
+**Confidence.** High for the slot, the count and the readings of `+0x4c`. Medium for the end: the poll gives the first
+sub-tick read as 0, not the sub-tick of the clearing store.
+
+**Unknown.** The teardown of the replaced effect object.
+
+**Extends.** `MAGIC-808`, `MAGIC-MAPLAYER-040`.
+
+### MAGIC-839
+
+Run: EXP-0728, the EN `rom.exe` under `tools/origrun` live mode, launch 4, map 141, unit 43 (type 80, vtable
+`L00001`), a clicked cast. No poke was made to this unit. Table `evidence/derived/polls.tsv`.
+
+- Before the SAVE: `+0xc4..+0xcc` = 0, 0, 30, 0, 0 before and after the cast; `+0x102` = 0; `+0x104` = 50 after the cast.
+- After the LOAD of that save: the same seven words.
+
+**Confidence.** High for the words. Medium for damage: no Fire Arrow was cast on the unit and a twin.
+
+**Unknown.** The damage of one Fire Arrow with and without the protection.
+
+**Amends.** `MAGIC-809`: the modifier word of Protection from Fire is `+0x104`, not `+0x102`. The arm `L17899` adds the
+power to `+0x104`, and the block at `+0xfe` folds onto the live block at `+0xbe` (`MAGIC-484`), so Fire `+0xc4` belongs to
+`+0x104`.
+
+**Extends.** `MAGIC-484`.

@@ -2272,7 +2272,7 @@ Listings `evidence/listings/pass05/refs.txt`, `evidence/listings/pass06/function
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | HERO-252 | The Humans constructor `R0497` takes its mode as the second stack argument: the four `R0823` sites pass 1, `L12808` the number after `#`, `L12810` its caller's argument, `L12809`, `L12811` and `L12812` pass 0. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
-| HERO-253 | The hero arm of `R0590` is taken for class ids in `[0x20,0x40)`; a LOAD reaches it for a loaded Human whose saved class word lies there; no summon creation path was found to reach it. | Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
+| HERO-253 | The hero arm of `R0590` is taken for class ids in `[0x20,0x40)`; a LOAD reaches it for a loaded Human whose saved class word lies there; no summon creation path was found to reach it. | Medium | ● active (amended) | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
 | HERO-254 | The sheet row of slot 35 (`[L04369]+0x8c`) in `R0877` prints the signed word at drawable `+0x106` as `quotient.remainder` of a division by 10, only at detail level 7 for a drawable whose `+0x18c` bit 0 is set. | High / Medium | ● active | [EXP-0681](../experiments/EXP-0681-rom1-town-save-reads/) |
 
 ### HERO-252
@@ -2306,6 +2306,8 @@ Listing `pass14/functions.txt` (`R0590`, 150 instructions), `pass10/ranges.txt` 
 **Unknown.** A summoned unit's creation path. The run that settles it: cast a summon in a mission and read the new unit's class id and `+0x18c` bit 0.
 
 **Extends.** `UNIT-140`, `TERR-194`.
+
+**Amended.** By `UNIT-524`: the raise arm builds a Units body of class 69, so creation leaves bit 0 clear for it.
 
 ### HERO-254
 

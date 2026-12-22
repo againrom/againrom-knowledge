@@ -579,3 +579,20 @@ R2-ENGINE-3112).
   is R2-ENGINE-781's byte compare (Medium). RU `L2.05721`, the pair of the EN `#summon` builder, keeps a Unit by name
   when its word `+0xe` is nonzero, else a Human; RU byte `+0x13c` has the EN value set 0 to 5; 30 E8 rel32 byte matches
   reach the RU fog word-buffer accessor (R2-ENGINE-3838).
+
+Failure texts (EN and RU). A reason with no entry in the mission's list is not replaced by a default: the page takes the word
+at the reason's place as a text pointer. On map 96, reason 5, that word is leftover heap data (R2-ENGINE-5435, High / Medium /
+Unknown; amends R2-ENGINE-629). The failure page wraps its text at 408 pixels, 17 pixels a line, and shows a scroll bar from
+six lines on (R2-ENGINE-5438, High).
+
+## Notice text 0x81 and Russian words in a script message (additions)
+
+Text 0x81 is "No way" in EN and "Путь не найден" in RU. The RU arm of message 0x92 code 1 shows it for 3000 ms, only with the `-trace` flag set, and
+requests no sound (R2-ENGINE-5501, High / Medium).
+
+The word "Привет" in a script message picks its own glyphs only as code page 866 bytes in the RU client. As code page 1251 bytes the RU client draws
+six other letters. The EN client draws other glyphs with either page: three of the six have advance 0 with 1251 and three with 866
+(R2-ENGINE-5505, Medium: map text is taken as unconverted, and no glyph shape was seen).
+
+The client reads `scenario\npc.reg` at one site, for four multiplayer face keys. A speaker record added there opens no dialogue
+(Medium: a file name built from parts was not searched). The server program holds the name too and was not read (R2-ENGINE-5503, High / Medium).

@@ -126,11 +126,17 @@ grid, is Medium (`TERR-STRUCT-210`); later writers of the word are not censused.
 | Well 2 | 32 | — | — |
 
 Lower is brighter. Every structure reads the same counter, so lights of one class pulse in phase;
-there is no random draw (`TERR-LIGHT-287`).
+there is no random draw (`TERR-LIGHT-287`). The counter belongs to the map view, which is made once at
+start-up: LOAD and mission start do not restart it, so the phase after a LOAD depends on the time played
+since the program started (`ANIM-435`; that no block write reaches it is Medium).
 
 A rebuild runs the structure walk, then the projectile walk, then a third point stamp (its
 source is held Unknown by `MAGIC-269`), then the merge routine; every stamp is a plain byte store,
-so the last write to a vertex stands (High, `TERR-LIGHT-288`). That every projectile stamp follows
+so the last write to a vertex stands (High, `TERR-LIGHT-288`, amended). The walk visits buckets
+`(id >> 4) mod 17` (17: Medium) in ascending order and the newest insertion first, so of two lit structures the
+one in the higher bucket keeps a shared vertex, and in one bucket the older one. Structure art takes
+the level byte of each footprint cell; the top row's byte also lights the image above it
+(`ANIM-449`). That every projectile stamp follows
 every structure stamp is Medium: the classes entered into the structure walk are not censused.
 The merge routine's own stamps come last (`MAGIC-UNITLIGHT-057`, partially retracted for its
 square-footprint and stamp-gate clauses, which this page does not use; `MAGIC-270`). The ground

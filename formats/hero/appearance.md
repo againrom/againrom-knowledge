@@ -75,7 +75,7 @@ this: that actor's drawn class is its `typeID` and nothing derives it.
 **Which `typeID` a placed human holds.** The `typeID` of the Humans row the placement resolves to,
 not the placement record's own class key (`ANIM-116`). No store reachable from the client unit dispatcher selects it again, because the
 derivation above returns unless drawable `+0x18c` bit 0 is set, and creation leaves that bit clear
-for every class below `0x1a` (`ANIM-117`, amended). A unit's bit is set only by the hero arm for an id in `[0x20,0x40)`, reached through a nonzero Humans constructor mode; of the 464 placements of the shipped maps 4 have such a mode, and the primary-hero and `AddHero` modes were not traced (`UNIT-140`). The same pump's book arm keeps a foreign unit's strip mask `+0x18` at 0 (`AI-1358`). The swing sound is `Sound[0]` of the class held at the
+for every class below `0x1a` (`ANIM-117`, amended). A unit's bit is set only by the hero arm for an id in `[0x20,0x40)`, reached through a nonzero Humans constructor mode; of the 464 placements of the shipped maps 4 have such a mode, and the primary-hero and `AddHero` modes were not traced (`UNIT-140`, amended). A body from the Units constructor, a raised Ghost included, has it clear after creation; that no later store sets it is Medium (`UNIT-524`). The same pump's book arm keeps a foreign unit's strip mask `+0x18` at 0 (`AI-1358`). The swing sound is `Sound[0]` of the class held at the
 call (`ANIM-105`). A placed mage whose record names class 23 (`Unarmed Mage`, silent) and whose row
 names class 24 (`Human Mage`) holds 24 and the swing hook is passed slot 510 (`ANIM-118`).
 
@@ -104,7 +104,10 @@ hash is not yet assigned to a family, so the census is Medium (`HERO-188`). A we
 taken off or dropped from the body by the item-move command sends the equipment message in the
 same command; the class first changes when the client handles it, and a producer call after
 that reads the new value. Whether a producer can run between the command and that handling is
-Unknown (`HERO-189`). Outside action 6, an empty weapon slot gives `unarmed`: 1, 2 with a
+Unknown (`HERO-189`). An equip, an unequip, a drop from the body and a swap that reach the end of the item
+move each send the equipment bit in one serializer call; in a swap the old item is already in the pack. That call sends
+the pack too only when the new item came from the pack (`UNIT-511`).
+Outside action 6, an empty weapon slot gives `unarmed`: 1, 2 with a
 shield, 23 for an unshielded mage. The derive writes nothing when the body name is unchanged,
 and a name no arm matches keeps the previous class, which on the first equipment message after
 creation is 1 for a fighter and 23 for a mage (`HERO-190`). A hero's drawable that takes the
@@ -112,6 +115,8 @@ stage 0→1 or 1→1 arm holds 1 or 24 while its action stays 6, whatever its it
 hero dead at stage 1 is rebuilt the same way; one dead at stage 2 to 4 takes no action 6, and
 its equipment message derives the class from the slots its body still holds. The SAV holds no
 drawn class (`HERO-191`). The register stores that could have set another class on LOAD are traced and do not (`UNIT-451`).
+The picture of such a body is the `Dying` row of that class at bone frame stage - 2, on the hero's own sheets when they
+hold that many frames; a row without bone phases gives the standing frame (`UNIT-500`, Medium for the message order).
 A map-placed hero-kind human reads 1 or 23 until its first equipment message (`MAGIC-426`).
 
 ## Figure equipment slots (`HERO-APPEAR-047`…`HERO-APPEAR-055`, `HERO-FIGURE-062`)

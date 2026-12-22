@@ -183,9 +183,15 @@ works with cell (0,0), the second too when no rebuild ran between them. A
 loaded picture-13 record at saved actionphase 7 burns the 3 × 3 around map
 cell (0,0), four of those words before the tile plane, instead of its own
 cell; at actionphase 3 it registers the cells around (0,0). Saved at 6 or 2
-it does so on its second call when no rebuild intervened. This is Medium:
-writers of `+0x28/+0x2c` outside the loader, producers and driver were not
-enumerated beyond a displacement census. — SAV-1203
+it does so on its second call when no rebuild intervened. No other picture marks
+a map cell on that call: with a target it adds an entry to the target's list, and
+every call adds a redraw area around the screen point derived from (0,0). That
+nothing else writes the cached point first is Medium: a store through a computed
+address is outside the census. The order is read: every frame rebuilds the view
+before it draws, and frames can precede the first driver pass. Two calls have no
+rebuild between them when one pass of the idle loop catches up two or more
+sub-ticks or draws no frame; whether that happens right after a LOAD is Unknown.
+— SAV-1203, SAV-1857, SAV-1812, ANIM-PACE-017
 
 After LOAD the frame rebuilds the view and can draw before the first driver pass. A
 loaded projectile is therefore drawn at map point 0,0 until its first driver
@@ -379,8 +385,16 @@ destination. It does not clamp a source or reject a whole straddling effect.
 The inspected callback reads no clock and writes no map entry. Equal map,
 rectangle and freshly drawn buffer inputs reproduce the same output at the
 same centre. Repeated application to previous output can change it again.
-The complete native draw schedule, indirect changes to the shared map and
-observed frame appearance remain Unknown. — ANIM-098, ANIM-100
+Indirect changes to the shared map and observed frame appearance remain
+Unknown. — ANIM-098, ANIM-100
+
+Each paint draws each record once, after the fifth cell sweep and before the
+seventh, when its picture passes the registry count and has a loaded slot. The
+paint runs only while the state word `+0x3dc` is 1. The buffer is the locked back surface: this paint's ground, copied in
+first, and everything the earlier sweeps drew (their contents Medium). The
+rectangle is the paint's clip, view `+0xf4`. No colour mask is used, and
+the row step is the surface width, not its pitch. Later
+sweeps, bars, the shroud and the panels go on top. — ANIM-437
 
 ## Projectile clock
 
@@ -602,9 +616,21 @@ First-game unit shot and structures: the unit shot `R0603` is slot `+0x58` of th
 
 First-game unit shot creation phase: arm 7 of `R0548` builds the shot when phase `+0x94` equals the class record `+0xfc` and `+0xd4` is nonzero, with no class-identity test, so a class whose `+0x100` is not below its ShootDelay has its shot created at swing start plus its ShootDelay; the five classes `SAV-1157` leaves unobserved are not read for these values (`UNIT-270`, High / Medium).
 
+In one EN run a class whose `+0x100` is below its ShootDelay still built each shot at the ShootDelay phase: class 65
+at phase 22, class 79 at phase 10 (UNIT-388).
+
 First-game geometry before the first draw: a unit shot and a spell's first record are created with raw equal to cached
 position. The record sweep of the same 0x401 makes the first driver call, and the view rebuild of the next 0x402 derives
 `+0x50` and `+0x58` before the draw. The driver's default arm (pictures 10 and 12) adds a step; pictures 34, 36 and 60 keep
 raw; pictures 20 and 30 put raw at the aim when the target is found. A record created with segment count 0 is deleted by
 that call and never drawn. A default-arm record is first drawn at least one step past its origin (Medium); the raw point of a
 bolt or Teleport record is not moved by the driver (`ANIM-312`).
+
+In one EN run the server sends came before the dequeues in 1 525 of 1 543 sub-ticks, and in 184 of 185 with the driver
+logged the unit drivers came last; a new action's first driver phase was 0 in 40 of 40 changes (ANIM-323).
+
+In EN runs the Teleport destination was drawn before the source, except for a source id ending in 0xF, where the
+source came first (ANIM-324).
+
+In one EN run a Lightning record was made in the sub-tick of the release, drawn in the same one in 39 of 53 records,
+built its path in 13 calls and was removed 13 sub-ticks after the release (ANIM-325).

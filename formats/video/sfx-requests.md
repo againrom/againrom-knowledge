@@ -72,8 +72,10 @@ or speech setting under the terminal recipe. — VIDEO-SFX-088, VIDEO-SFX-085
 The conversion temporarily selects rounding toward zero, stores a signed
 qword and returns its low dword, then restores the prior control word. The
 formula states the arithmetic for ordinary inputs; it is not a native FPU
-bit-precision specification. Native x87 entry precision/control, libm edges,
-invalid dimensions, overflow and out-of-range conversions remain Unknown.
+bit-precision specification. The program asks for 53-bit precision at start-up;
+53-bit and 64-bit give the same attenuation and pan for every cell offset, 24-bit
+does not (`ANIM-440`; that 53-bit is the word in play is Medium). Invalid dimensions, overflow
+and out-of-range conversions remain Unknown.
 The former log10 arithmetic label of ANIM-SND-022 is partially retracted:
 the reached original path uses exp. — VIDEO-SFX-088, ANIM-SND-022
 
@@ -169,8 +171,11 @@ request their loops. An existing channel with a nonempty population updates
 its non-null buffer volume to `clamp(term+effectsSetting,-10000,0)` and pan.
 An existing channel with an empty population stops its non-null buffer and
 rewinds to position zero. These local paths do not clear the channel or
-destroy its sample. Future caller retries, loop restarts and device success
-remain Unknown. — VIDEO-SFX-091
+destroy its sample. No other direct request starts the fire loop (Medium), and message
+`0x484` forces a scan. While a bird or crow deadline is pending and the view
+stands still, a new fire stays silent; once the deadline has passed and none is
+counted, every painted frame scans (ANIM-448). Device success
+remains Unknown. — VIDEO-SFX-091
 
 ## Sound Options event boundary
 
@@ -415,3 +420,11 @@ channel of lowest priority strictly below its own, or is dropped; nothing queues
 
 In the client arms of 0x86 (odd picture), 0x8b and 0x8c the object is inserted first and one request per message follows; it
 is skipped for picture 0x33 and for a null sample. — ANIM-314
+Slot 15 has three client triggers: a text line (0x91) from a known player whose diplomacy word has bit 2 clear, and a change
+of bit 3 or of bit 0 of another player's diplomacy word (0xb9). Messages 0x86, 0x8b and 0x8c give the three positional
+picture sounds: area effects, spell shots without a client source, and spell 14 without one. The slot table is built at
+start-up and freed at exit; slots 14 and 16 lose their device buffers at map end. The volume control posts 0x484, which
+reaches the map view (that the root window hands it on is Medium). — ANIM-439, MISSION-171
+
+In `s%.2di%.2dp%d.wav` the first number is the kind (bits 8..11 of the item word `+6`), the second the row (bits 0..4), the third a
+draw of 1 to 3. — SHOP-262; it amends SHOP-109, whose partially retracted clause is another one

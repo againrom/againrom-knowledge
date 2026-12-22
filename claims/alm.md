@@ -153,7 +153,7 @@ Level 2 ledger. Index: [registry.md](registry.md) · spec: [`formats/alm/format.
 | ALM-FLAGPATH-109 | Placement flags have arm-specific consumers, including a conditional bit-2 write. | High / Unknown | ✔ promoted | [EXP-0347](../experiments/EXP-0347-unit-placement-flags/), byte-free instruction/decoder tables, call frontiers and synthetic vectors |
 | ALM-FLAGCORP-110 | The admitted 72 maps author flags 0, 1, 4 and 5 only. | Medium | ✔ promoted | [EXP-0347](../experiments/EXP-0347-unit-placement-flags/), byte-free instruction/decoder tables, call frontiers and synthetic vectors |
 | ALM-PLACESTREAM-111 | The case-6 interior destination reaches an underlying read; the previous stream escape is narrowed, not globally closed. | High / Unknown | ✔ promoted | [EXP-0347](../experiments/EXP-0347-unit-placement-flags/), byte-free instruction/decoder tables, call frontiers and synthetic vectors |
-| ALM-PLACEEDITOR-112 | The EN editor reads, copies and offers the questioned Unit fields to its writer as opaque values. | High / Medium / Unknown | ✔ promoted | [EXP-0347](../experiments/EXP-0347-unit-placement-flags/), byte-free instruction/decoder tables, call frontiers and synthetic vectors |
+| ALM-PLACEEDITOR-112 | The EN editor reads, copies and offers the questioned Unit fields to its writer as opaque values. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0347](../experiments/EXP-0347-unit-placement-flags/), byte-free instruction/decoder tables, call frontiers and synthetic vectors |
 
 ### ALM-HDR-001
 
@@ -1270,6 +1270,8 @@ The editor readerL02303 case0 requests four bytes for payload+0x0c into its obje
 
 **Evidence.** [EXP-0347](../experiments/EXP-0347-unit-placement-flags/), byte-free instruction/decoder tables, call frontiers and synthetic vectors
 
+**Amended.** `ALM-367` names the author of wire `+0x1c` (object `+0x66`): the eight buttons of the unit dialog's group `Direction`, 0 to 14 in steps of 2 clockwise from the top, or a random value. Its use in the game stays Unknown.
+
 ## ALM claims (continued)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -1769,12 +1771,12 @@ In 140.alm the Rood Glaen body (unit 443, authored hp 0) and the tower near it a
 | ALM-SAVE-262 | A type-4 record is 20 bytes, or 28 when its dword +8 is 0x21; the reader makes no structure for a cell at or below 7 or outside the width-8 and height-8 bounds; all 71 installed payloads parse exactly. | High / Medium | ● active (amended) | [EXP-0557](../experiments/EXP-0557-editor-helpers/) |
 | ALM-SAVE-263 | L15212 takes the backward path when dest lies inside the source range, R0260 copies to the NUL, L15251 zero-fills a new array, and L15219 gives a loaded player a vtable, +0x0c, +0x30 and a zeroed 32-word array. | High / Medium | ● active (amended) | [EXP-0557](../experiments/EXP-0557-editor-helpers/) |
 | ALM-SAVE-264 | L14524 has five rel32 callers in .text; four sit in loops over the type-9 array or a loot's dword array; the open handler L02376 builds the map through L02308 and L15303 (unread); the RU root has no map editor program. | Medium | ● active (amended) | [EXP-0557](../experiments/EXP-0557-editor-helpers/) |
-| ALM-SAVE-268 | Reader case 4 builds a plain structure via L02332: +4 and the hash key are the wire id, +0x1a the kind, +6/+0xa cell*256+0x80, +0x12 the owner; class text "CStructure", 0x106 bytes; the body read has no test refusing id 0. | High / Medium | ● active | [EXP-0558](../experiments/EXP-0558-editor-structures/) |
+| ALM-SAVE-268 | Reader case 4 builds a plain structure via L02332: +4 and the hash key are the wire id, +0x1a the kind, +6/+0xa cell*256+0x80, +0x12 the owner; class text "CStructure", 0x106 bytes; the body read has no test refusing id 0. | High / Medium | ● active (amended) | [EXP-0558](../experiments/EXP-0558-editor-structures/) |
 | ALM-SAVE-269 | A kind 0x21 record is built by L02333: +4 is the smallest unused id from 1, the hash key the first free key from 1, never the wire id; its two extra dwords become +0x106 and +0x10a; the class name text "CVerticalWoodenBridge" is Medium. | High / Medium | ● active | [EXP-0558](../experiments/EXP-0558-editor-structures/) |
 | ALM-SAVE-270 | The writer emits each structure from +6, +0xa, +0x1a, +0xf6, the owner's +4 and +4 (a bridge adds +0x106 and +0x10a, Medium), keys from 1 so key 0 is last; the round trip is Medium: kind range, footprint rejection and record order are open. | High / Medium | ● active | [EXP-0558](../experiments/EXP-0558-editor-structures/) |
-| ALM-SAVE-271 | At load each loot whose +0x3c is 0 when the fix-up loop runs, up to the count [ebp-0x18], gets an object (class text "CBackPack") with kind 3, a new id and its loaded position; the save then writes owner 0 and that position. | Medium | ● active | [EXP-0558](../experiments/EXP-0558-editor-structures/) |
+| ALM-SAVE-271 | At load each loot whose +0x3c is 0 when the fix-up loop runs, up to the count [ebp-0x18], gets an object (class text "CBackPack") with kind 3, a new id and its loaded position; the save then writes owner 0 and that position. | Medium | ● active (amended) | [EXP-0558](../experiments/EXP-0558-editor-structures/) |
 | ALM-SAVE-272 | L15303 is the reader L02303; its first file object (CreateFileA/ReadFile) reads into the records unchanged; L02308, L14494, L14495 touch two map-size buffers in the code read; L15252, L15261 look like floating-point code. | High / Medium | ● active | [EXP-0558](../experiments/EXP-0558-editor-structures/) |
-| ALM-SAVE-273 | [L15131] is a pointer array indexed by an entry key and filled with entry objects built field by field by a keyed reader; its source, key text and footprint derivation are unread, so footprints and the type-9 load test stay undecided. | Medium / Unknown | ● active | [EXP-0558](../experiments/EXP-0558-editor-structures/) |
+| ALM-SAVE-273 | [L15131] is a pointer array indexed by an entry key and filled with entry objects built field by field by a keyed reader; its source, key text and footprint derivation are unread, so footprints and the type-9 load test stay undecided. | Medium / Unknown | ● active (amended) | [EXP-0558](../experiments/EXP-0558-editor-structures/) |
 
 ### ALM-NEWMAP-236
 
@@ -1964,6 +1966,7 @@ command and the code between a load and a save (the load handler `L02376` and an
 
 **Unknown.** A file with two type-7 records: the second read appends nodes and resizes the trigger array to its own
 count (read, not exercised).
+
 ### ALM-SAVE-253
 
 Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a81e3cee31b407fa5d3e6f6526bcb9e`), reader case 9 (`L15202`..`L15203`) and the writer's type-9
@@ -2095,6 +2098,9 @@ preceded the type-5 record, `E+0x3c` would still be 0 when case 6 runs (not seen
 **Amended.** `ALM-SAVE-263` item 4 reads the constructor `L15219`: it stores the vtable `L02281`, `+0x0c` = 0, `+0x30` = 0 and the base `L15246` at `+0x34`, and sizes that array to a count of 0x20 words. The reader stores `+0x04`, `+0x08`, `+0x0c`, `+0x10`, `+0x30` and the first 16 words from the wire; the array count, the vtables and the 16 words after the first 16 are constructor values. The `E+0x3c` stores outside the windows read stay Unknown (`ALM-SAVE-264`: no displacement scan was run).
 
 **Amended.** `ALM-SAVE-268` item 4 and `ALM-SAVE-272` item 3 read two more stores to `E+0x3c`: the creation body `L02332` (`L15410`) and the reader's post-loop default player (`L15411`), each building a player by `L14488(1, 1)` when `E[0x3c]` is 0. Item 2's "no other store" holds for the windows of this card only. Item 3's "an unmatched owner becomes player 1" and "`E+0x3c` is the first player" hold for a file whose type-5 record precedes the use; otherwise the default player, built with `+4` = 1, is the one stored.
+
+**Amended.** `ALM-390` item 6 corrects one phrase of the paragraph above, "otherwise the default player, built with `+4` = 1, is the one stored", and with it the headline for that case: a unit does not build the default player. When no type-5 record and no structure inside the bounds with an owner of 1 or more, plain or of kind 0x21, was read before it, item 3 stores a null pointer, and the default player made after the sections does not replace it. The kind-0x21 body `L02333` holds one more store to `E+0x3c` (`L23596`), of the same form as `L15410`.
+
 ### ALM-NEWMAP-257
 
 Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a81e3cee31b407fa5d3e6f6526bcb9e`): new-map handler `L14475`, wrapper `L02380`, constructor
@@ -2167,6 +2173,8 @@ Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a
 **Answers.** The Unknown of `ALM-SAVE-253` on whether `L15129` returns 0 for an installed entry: the helper is read, and the answer is bounded in item 4.
 
 **Amended.** `ALM-SAVE-268` reads the constructor chain: a plain type-4 object is of class `L14482` (item 1 no longer an inference), its key is the wire id (0 for no installed record) and a bridge's key is the first free key from 1 (`ALM-SAVE-269`), so condition (b) of item 4 holds for every installed type-4 record; conditions (a) and (c) still depend on the unread footprint table (`ALM-SAVE-273`). The counts 48, 11, 158 and 49 are unchanged.
+
+**Amended.** `ALM-361` reads the extents (`TileWidth`, `TileHeight`, `TileSize` of the class) and replays the rule: all 206 EN and 60 RU entries keep an object, and its id is the authored one (Medium). Under that replay none stays undecided.
 
 ### ALM-SAVE-261
 
@@ -2254,6 +2262,8 @@ Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a
 
 **Answers.** The Unknown of `ALM-SAVE-262` on the stores of `L15309` and on a repeated key, and the Medium of `ALM-SAVE-261` item 3 on the type-4 object id: `+4` is the wire id word.
 
+**Amended.** `ALM-367` and `ALM-384` read two editor commands that store `+6` and `+0xa` outside the load path: the structure drag (`L23597`) and the unit drag (`L23598`). A save therefore writes the dragged cell.
+
 ### ALM-SAVE-269
 
 Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a81e3cee31b407fa5d3e6f6526bcb9e`): reader case 4 (`L15332`..`L15412`, w05), `L02333` whole (w06, w07), `L15421` whole (w07, w08), `L15422` whole (w08, w09), the thunks `L15423`, `L15335`, `L15322`, `L15424` (w02, w07), `L15425` (w11), the vtable getters `L15426`, `L15427` and `L15428`, `L15429` (w39, w41, w42), the class records and name strings (w37, w42); rel32 scans s01 and s02; 38 EN and 34 RU installed maps (`corpus.txt`, C3, C5).
@@ -2299,6 +2309,8 @@ Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a
 
 **Answers.** The Unknown of `ALM-SAVE-255` on whether `L14520` finds an object for owner 0 and on which objects pass the class test: the object of item 1 does (Medium, bounded as above). The Unknown of `ALM-SAVE-261` on the code that makes a class `L15216` object.
 
+**Amended.** `ALM-363` reads the loop's stores: the smallest free id, kind 3, the default player and the loot index at `+0xd6`. Besides load, only a whole-map copy was found to make such an object, from one that exists (Medium).
+
 ### ALM-SAVE-272
 
 Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a81e3cee31b407fa5d3e6f6526bcb9e`): the reader `L02303` head and sections jump (`L02303`..`L15450`, w22), the loop end and post-processing (`L15203`..`L15451`, `L15452`..`L15408`, `L15409`..`R1507`, w32 to w35), the thunks (w21), the file objects (w23 to w27), `L02308` (w28), `L14494` (w29), `L14495` (w30), `L15252` and `L15261` (w31).
@@ -2330,6 +2342,8 @@ Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a
 
 **Answers.** Part of the Unknown of `ALM-SAVE-260` item 3: the stores `L15318`..`L15475` are array management and an element store, not footprint values.
 
+**Amended.** `ALM-361` names the source of the footprint: the class record's `+0x10` and `+0x14` come from the keys `TileWidth` and `TileHeight`, a unit's `+0xd0` from `TileSize`.
+
 ## Map field readers
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2351,11 +2365,11 @@ Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a
 | ALM-EDITCAST-295 | EN editor Traps Manager: Add makes a type-9 entry at the clicked cell with kind 0..3 (From + 2 x To), spell, power and two coordinate pairs, structure id 0; Remove deletes it; kinds 4 and 8 are not listed. | High / Medium | ● active | [EXP-0562](../experiments/EXP-0562-editor-triggers/) |
 | ALM-EDITCAST-296 | EN editor Unit Spellbook: Add makes a type-9 entry of kind 8 at the unit's cell with the unit id, spell index and power; Remove deletes it; the list shows kind-8 entries of that unit id at a nonzero cell. | High / Medium | ● active | [EXP-0562](../experiments/EXP-0562-editor-triggers/) |
 | ALM-EDITCAST-297 | EN editor Cast from structure: opening it on a structure with no kind-4 entry appends one (spell None, power 0); OK stores spell, power and scan range, OK with spell None removes it; that Cancel keeps it is Medium. | High / Medium | ● active | [EXP-0562](../experiments/EXP-0562-editor-triggers/) |
-| ALM-EDITLINK-298 | EN editor: the type-9 removals read (L14474 and the inline loops of three caster dialogs) renumber later entries' loot back-references and leave the removed entry's own link; the unit delete removes linked entries, then the loot slot. | High / Medium | ● active | [EXP-0562](../experiments/EXP-0562-editor-triggers/) |
+| ALM-EDITLINK-298 | EN editor: the type-9 removals read (L14474 and the inline loops of three caster dialogs) renumber later entries' loot back-references and leave the removed entry's own link; the unit delete removes linked entries, then the loot slot. | High / Medium | ● active (amended) | [EXP-0562](../experiments/EXP-0562-editor-triggers/) |
 | ALM-EDITDEL-299 | EN editor Delete key (command 0x8063): on a structure it removes the structure and its kind-4 entries; on a unit it removes the unit, takes its loot records out of the list with their linked entries, and removes its kind-8 entries. | High / Medium | ● active | [EXP-0562](../experiments/EXP-0562-editor-triggers/) |
 | ALM-EDITPASTE-300 | EN editor Paste (command 0xe125) only selects the paste tool; its mouse-up writes the pasted rectangle into three cell layers, each gated by a global switch, and no list; the Select objects dialog stores a template index. | High / Medium | ● active (amended) | [EXP-0562](../experiments/EXP-0562-editor-triggers/) |
-| ALM-EDITCLONE-301 | EN editor: no command that copies an existing unit with its loot or type-9 entries was found in the handlers read; the accelerator table has 53 entries and most handlers are unread, so this is Medium. | Medium | ● active | [EXP-0562](../experiments/EXP-0562-editor-triggers/) |
-| ALM-EDITOBJ-302 | EN editor Select objects: objects classes with nonzero InMapEditor, inserted in load order (shown order Medium); a pick stores +4+1. | High / Medium | ● active | [EXP-0563](../experiments/EXP-0563-editor-palettes/) |
+| ALM-EDITCLONE-301 | EN editor: no command that copies an existing unit with its loot or type-9 entries was found in the handlers read; the accelerator table has 53 entries and most handlers are unread, so this is Medium. | Medium | ● active (amended) | [EXP-0562](../experiments/EXP-0562-editor-triggers/) |
+| ALM-EDITOBJ-302 | EN editor Select objects: objects classes with nonzero InMapEditor, inserted in load order (shown order Medium); a pick stores +4+1. | High / Medium | ● active (amended) | [EXP-0563](../experiments/EXP-0563-editor-palettes/) |
 | ALM-EDITSTRUCT-303 | EN editor Select structures: VariableSize 0 classes inserted by ascending ID (shown order Medium); a placed pick's +0x1a is its ID. | High / Medium | ● active | [EXP-0563](../experiments/EXP-0563-editor-palettes/) |
 | ALM-EDITUNIT-304 | EN editor unit list: every units class inserted by ascending ID (shown order Medium), no key filter; a pick sets template +0x1a to it. | High / Medium | ● active | [EXP-0563](../experiments/EXP-0563-editor-palettes/) |
 
@@ -2618,26 +2632,30 @@ Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a
 
 **Amended.** EXP-0562 reads the ctrl-click action `L15351`: it is the unit delete (`ALM-EDITDEL-299`, `ALM-EDITLINK-298`), also reached from the Delete command 0x8063 through `L15713`. No handler read copies an existing unit with its loot or type-9 entries (`ALM-EDITCLONE-301`, Medium: most handlers of the accelerator table are unread). The Unknown on delete is answered for the unit and structure classes; the Unknown on clone stays open as that Medium negative.
 
+**Amended.** `ALM-366` reads how the template is first built and its value in each written field; `ALM-364` reads the loot copy.
+
 ### ALM-EDITUNIT-278
 
-Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a81e3cee31b407fa5d3e6f6526bcb9e`), static: the button-up routine `L02337` from its head to the end of its units case (`w12`, `w13`; `w12` stops decoding at `L15548`, ten bytes before `w13` starts at `L15549`; the gap holds the instruction the branch at `L15550`/`L15551` jumps to; its ten bytes are not shown, and reading it as a store of 0 by analogy with the identical branch at `L15552` is an inference), the Select units command `L15502` (`w22`), the unit dialog class `L15553` with its handlers `L15554`, `L15555`, `L15556`, `L15557` (`w14`, the jump table after `L15558` and the padding after `L15559` are data decoded as instructions), the thunk table (`w04`). `E` is the map object, `T` the global template `[L15495]`.
+Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a81e3cee31b407fa5d3e6f6526bcb9e`), static: the button-up routine `L02337` from its head to the end of its units case (`w12`, `w13`; `w12` stops decoding at `L15548`, ten bytes before `w13` starts at `L15549`), the Select units command `L15502` (`w22`), the unit dialog class `L15553` with its handlers `L15554`, `L15555`, `L15556`, `L15557` (`w14`, the jump table after `L15558` and the padding after `L15559` are data decoded as instructions), the thunk table (`w04`). `E` is the map object, `T` the global template `[L15495]`.
 
 1. Dispatch. The routine `L02337` is called the right-button-up routine from the message number 0x205 of its message map entry (the Windows number is an inference, as in item 8). It clears `[L14539]` and `[L15560]` and branches on the tool word `[L14535]`: 0x8043 to `L15561`, 0x8009 to `L15562`, 0x8028 to `L15563`, 0x8032 to `L15564`, 0x804a to `L15565`, 0x8053 to `L15566`, 0xe125 to `L15567`, other values to `L15568`.
 2. The units case (`L15565`) builds a dialog object on the stack with `L15569` (a thunk to `L15553`; its constructor passes the template word 0xe3, resource 227, whose controls are unread: the DIALOGEX parser of the first pass failed), stores `E+0x28` and `E+0x328` into it, and looks up the cell key `L15129(E, cx, cy)` in the hash at `E+0x304` as in `ALM-EDITUNIT-276`.
 3. Cell holds an object and the class test `L14492(obj, L14483)` (the unit class of `ALM-SAVE-261`) holds: the old `T` is destroyed through its virtual slot `+4` with 1; `T` becomes a new 0x175-byte object built by `L15537(unit)`, a copy of the clicked unit; the loop over `E[0x2c]` (count `E+0x30`) finds the player whose `+4` equals the one of `T+0x12` and stores its index plus 1 into the dialog; the dialog is run (`L15570`; that it is a modal run and that its result 1 means OK are inferences from the MFC-shaped call and the compare of its result with 1). On result 1: the hash node of the cell key is unlinked and put on the hash's free list (`[hash+0x10]`), the bucket array is freed when the count reaches 0, the old unit object is destroyed through its virtual slot `+4`, a node with the same key and the object `T` (the edited copy) is inserted, `E+0x90 = max(E+0x90, T+0x7a)` (unsigned), `E+0x328` takes the dialog's player index, and `T` becomes another copy `L15537(T)`. On any other result nothing else is stored, so the clicked unit stays and `T` remains a copy of it. The unit's key and `T+4` (its id) are not written by this routine. A cell object of another class skips the dialog.
-4. Free cell (reached by the branch at `L15550`/`L15551`, whose target instruction in the ten bytes at `L15548` is not shown; a store of 0 is inferred from `L15552`): `T+4 = L15424(E)` (the smallest unused id, `ALM-SAVE-269`), the dialog runs, and on result 1 `E+0x328` takes the index plus 1 of the player whose `+4` equals the one of `T+0x12`. No object is added and `E+0x90` is unchanged; `T` keeps the dialog values and feeds the next placement of `ALM-EDITUNIT-276`.
+4. Free cell (key 0, `L23599` to `L23600`): `T+4 = L15424(E)` (the smallest unused id, `ALM-SAVE-269`), the dialog runs, and on result 1 `E+0x328` takes the index plus 1 of the player whose `+4` equals the one of `T+0x12`. No object is added and `E+0x90` is unchanged; `T` keeps the dialog values and feeds the next placement of `ALM-EDITUNIT-276`.
 5. The command Select units (0x804f, `L15502`) builds the same dialog class, stores `T+0x12 = E[0x2c][E+0x328 - 1]` before it runs, and on result 1 sets `E+0x328` from the player found; it adds and changes no object.
 6. The routine `L15555`, which the thunk `L15496` names (who calls the thunk, the dialog class's vtable and message map, is unread; the body ends in `L15571`/`L15572` with no base-class OK call visible; that it runs on OK is an inference), reads the controls (`L15573`, the call the manager dialogs also use) and stores into `T`: `T+0x1a` from `492984(this+0x334, sel)` where `sel` is the result of message 0x100c (flags 2) on the control at `this+0x350`, minus-one results replaced by 0; `T+0x7a = this+0x370`; `T+0x1e = this+0x378`, then for `T+0x1a >= 0x40` a value 0 becomes 1 and a value above 4 becomes 4 (the type test at `L15574`, `JL`, is a signed compare; the upper bound at `L15575`, `JBE`, is unsigned, and the two agree on the spin range 0..0xfe); `T+0x159` from messages 0x147 then 0x150 on the control at `this+0x80`; `[L15531] = this+0x37c`; in `T+0x155`, bit 2 is set when `this+0x384` is non-zero and cleared otherwise, bit 0x80 is set when `this+0x38c` is zero and cleared otherwise, bit 1 is set when `this+0x388` is zero and cleared otherwise; `T+0x66` from eight controls tested with message 0xf0: `this+0x314` gives 0, `+0x170` 2, `+0x1e8` 4, `+0x260` 6, `+0x29c` 8, `+0x2d8` 0xa, `+0x224` 0xc, `+0x1ac` 0xe, the later test in that order winning. The messages are the standard Windows numbers (inference); the control classes are unread.
 7. The routine `L15556` (called on a selection notification) stores `T+0x1a` and `T+0x66` by the same tests; `L15557` stores `T+0x12` as the element of the array at `[this+0x5c]+4` selected by message 0x147 on the control at `this+0x134`, when the selection is not negative. The id shown in the dialog (`this+0x374`, `T+4`) is read by the initialiser and written by no routine read here.
 8. Ranges. The data exchange routine `L15576` (a MFC-shaped sequence, bodies `L15577`, `L15578`, `L15579`, `L15580`, `L15581` unread) binds control 0x451 to `this+0x370`, 0x453 to `0x374`, 0x454 to `0x378`, 0x4b1 to `0x37c`, 0x4b3 to `0x380`, 0x4b4 to `0x384`, 0x4c7 to `0x388`, 0x4c6 to `0x38c`, and calls `L15578` on `this+0x378` with the bounds 0 and 0xfe. The initialiser `L15554` sends message 0x465 to the controls at `this+0xf8` with the packed pair (0, 0xfe) and at `this+0xbc` with (0, 0x3e80), fills the list at `this+0x350` from the table `[L15308]` (count `[L15582]`, entry `+4` the code compared with `T+0x1a`, entry `+0x10c` the text, null entries skipped), the combo at `this+0x80` from the arrays `[L15583]` and `[L15584]` (count `[L15585]`; the entry equal to `T+0x159` is selected) and the player combo at `this+0x134` from the array at `[this+0x5c]+4` (entry `+0x10` the text). Program text and table contents are unread.
 
-**Confidence.** High for the stores, branches and call sequence inside the listed bodies (items 1 to 7), for the EN program. Medium for every statement that composes them with an inferred link: that the entry `L02337` is the right-button-up routine (message number 0x205), that `L15555` is the OK routine (identified only through the thunk `L15496`) and that `L15570` returns 1 for OK, and the free-cell branch (the ten bytes at `L15548` are not shown). So "on OK the edited copy replaces the unit under the same key and id", "on a free cell the dialog edits the template" and "the OK routine writes seven fields" are Medium. Medium for item 8's ranges (the exchange routines and the tables are unread; the message numbers are Windows constants, an inference). Medium that the dialog is the only writer of these `T` fields.
+**Confidence.** High for the stores, branches and call sequence inside the listed bodies (items 1 to 7), for the EN program. Medium for every statement that composes them with an inferred link: that the entry `L02337` is the right-button-up routine (message number 0x205), that `L15555` is the OK routine (identified only through the thunk `L15496`) and that `L15570` returns 1 for OK. So "on OK the edited copy replaces the unit under the same key and id", "on a free cell the dialog edits the template" and "the OK routine writes seven fields" are Medium. Medium for item 8's ranges (the exchange routines and the tables are unread; the message numbers are Windows constants, an inference). Medium that the dialog is the only writer of these `T` fields.
 
-**Unknown.** The dialog class's vtable and message map (who calls thunk `L15496`); the ten bytes at `L15548`; resource 227 (controls, captions); the bodies of the exchange routines and of `L15537` (`L02322`); the table `[L15308]`; how `T` is first built (`ALM-EDITUNIT-276`); the meaning of `T+0x1e`, `T+0x7a`, `T+0x66`, `T+0x155`, `T+0x159`; whether the dialog offers a delete (no deletion of a unit occurs in the units case, the dialog routines read or the Select units command; the other window of the map view, `L15568`, is unread); a clone command (none located).
+**Unknown.** The dialog class's vtable and message map (who calls thunk `L15496`); the rest of `L15537`; the table `[L15308]`; the meaning of `T+0x1e`, `T+0x7a`, `T+0x66`, `T+0x155`, `T+0x159`; whether the dialog offers a delete (no deletion of a unit occurs in the units case, the dialog routines read or the Select units command; the other window of the map view, `L15568`, is unread).
 
 **Amended.** EXP-0562 reads `L15568`: the epilogue of `L02337` (`CALL L15714`, `RET 0xc`), not a command (`w13`). A unit delete exists: command 0x8063 runs `L15713`, then `L15351` for a unit (`ALM-EDITDEL-299`). Item 1's 0x8053 case is read (`ALM-EDITCAST-294`, Medium for the right-click entry resting on item 1).
 
 **Amended.** `ALM-EDITUNIT-304` reads item 8's list fill: every non-null class, lParam `+4`, so `T+0x1a` is the class `ID`.
+
+**Amended.** `ALM-367` names the controls of template 227 and corrects item 6: with `this+0x384` zero all of `T+0x155` becomes 0, and both clearing masks clear its high half. Four Unknowns are closed and taken out: the ten bytes at `L15548` store 0, for a key without a node, and the free-cell branch is `L23599` (the text on both is shortened); resource 227 and its exchange routine (`ALM-367`); the first build of `T` (`ALM-366`); a clone path (`ALM-364`).
 
 ### ALM-EDITDISP-279
 
@@ -2744,6 +2762,8 @@ Population: the EN `Map Editor.exe` as in `ALM-EDITCAST-294`, static. Read: `L14
 
 **Unknown.** The callees `L15756` and `L15251`; the function `L15307`; a dword scan for pointer callers of `L14524` and `L14474`; the constructor `L15206`; `L14519` (behind `L14520`), which the unit delete uses to find a unit by id; the effect of a stale link in the running game.
 
+**Amended.** `ALM-363` finds no caller of `L15307`, the sack delete, in the direct-call, dword and operand censuses.
+
 ### ALM-EDITDEL-299
 
 Population: the EN `Map Editor.exe` as in `ALM-EDITCAST-294`, static. Read: the accelerator table 128 (`r03`, 53 entries), the message map entries around `L15757` (`w14`), the Delete handler `L15713` (`w15`), `L15350` and `L15351` (`w16`), the left-button-down handler `L14537`..`L15758` only at the call sites `L15759` and `L15760` (`w32`, `w33`).
@@ -2784,6 +2804,8 @@ Population: the EN `Map Editor.exe` as in `ALM-EDITCAST-294`. Searched: the acce
 
 **Unknown.** The handlers of the commands in item 2; a native editor run, or reading them, settles it.
 
+**Amended.** `ALM-364` finds the copy path outside the commands: with the units tool a right click makes the template a copy of the unit, and the next left click on a free cell places it with a duplicated loot record and duplicated linked type-9 entries.
+
 ### ALM-EDITOBJ-302
 
 Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a81e3cee31b407fa5d3e6f6526bcb9e`, `input-hash.txt`), static, capstone linear decode: the objects loader `L15800`..`L15801` (`w07`, `w02`, `w04`, `w08`), the Select objects initialiser `L15802`..`L15803` with the notification handler `L15804` (`w10`), the second handler `L15777` and the Objects tool cases `L15805`, `L15586` (`w20`), the message map `L15806`..`L15807` (`w11`), the list-control helpers `L04847`..`L15808` (`w29`); scans `s02` to `s07` and `s11`. Addresses are the editor's.
@@ -2798,6 +2820,8 @@ Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a
 **Confidence.** **High** for items 1 to 5 as instructions read (EN): the `+0x48` test, the insertion order, the text offset, the lParam value, the +1 store and the cell write (item 5 at `ALM-EDITDISP-279`'s grade). **Medium** for the order the list shows (resource 185's list style unread) and for the loader's binding to `objects.reg` (`REG-EDLOAD-121`). **Medium** for item 6: the name `ID` of the `+4` key and the name `DescText` of the `+0x4c` text rest on an uncommitted byte table, and the section-index equality on `REG-KEY-044`'s measurement. The message numbers are Windows list-view and notification constants (inference); the import behind `[L15813]` was not read; that `L15777` runs on OK is `ALM-EDITPASTE-300`'s reading.
 
 **Unknown.** Resource 185's controls; who fills the image list `[L15810]` (the loop at `L15819` of `REG-INMAP-122` is a candidate whose role is unread); `L14505` and `L15571` (base-class shaped calls).
+
+**Amended.** `ALM-391` reads dialog resource 185: one list view without a sort bit, so the insertion order is the list's order as far as the style decides it. It lists the 75 classes.
 
 ### ALM-EDITSTRUCT-303
 
@@ -3277,9 +3301,9 @@ Population for this topic: the EN `Map Editor.exe` (SHA-256 `697f7b2c…6526bcb9
 | ALM-EDITT9-328 | EN editor: the type-9 entry constructor zeroes all 0x2e bytes; Traps Add, Unit Spellbook Add and the Cast from structure open leave tag 0 and backlink 0, and only Traps Add writes elements (two). | High | ● active | [EXP-0620](../experiments/EXP-0620-editor-records/) |
 | ALM-T9WORD-329 | EN editor Traps Manager: Add copies one stack word the handler never writes into word 2 of both elements; selection change and OK write only words 0 and 1; the writer saves all six bytes unchanged. | High | ● active | [EXP-0620](../experiments/EXP-0620-editor-records/) |
 | ALM-T9WORD-330 | Installed maps: all 438 EN and 154 RU cell-entry type-9 records have two elements whose word 2 is 9078 (391 EN, 154 RU) or 9396 (47 EN), equal in both elements; every other element holds 0 there. | High | ● active | [EXP-0620](../experiments/EXP-0620-editor-records/) |
-| ALM-T9WORD-331 | rom.exe reads element word 2 only on the linked zero-cell arm, as the high half of the Effect operand; the cell arm reads low bytes of words 0 and 1 of elements 0 and 1, so a trap's word 2 has no read effect (census Medium). | High / Medium | ● active | [EXP-0620](../experiments/EXP-0620-editor-records/) |
+| ALM-T9WORD-331 | rom.exe reads element word 2 only on the linked zero-cell arm, as the high half of the Effect operand; the cell arm reads low bytes of words 0 and 1 of elements 0 and 1, so a trap's word 2 has no read effect (census Medium). | High / Medium | ● active (amended) | [EXP-0620](../experiments/EXP-0620-editor-records/) |
 | ALM-EDITCAST-332 | EN editor Cast from structure: spinners span power 0..100 and control 1219 1..240 (Medium); typed entry takes any unsigned decimal unchecked; OK keeps power's low 16 bits, copies +0x114 to +0x00 (scan range: Medium); 8 EN power 150/200. | High / Medium | ● active | [EXP-0620](../experiments/EXP-0620-editor-records/) |
-| ALM-T9CAST-333 | rom.exe building-caster arm keeps low 8 bits only: the tag +0x00 (named scan range, Medium) to caster +0x3c, power to payload byte 1, cell x, y to bytes 2, 3; power 256 becomes 0; what a caster does with them at run time is Unknown. | High / Unknown | ● active | [EXP-0620](../experiments/EXP-0620-editor-records/) |
+| ALM-T9CAST-333 | rom.exe building-caster arm keeps low 8 bits only: the tag +0x00 (scan range) to caster +0x3c, power to payload byte 1, cell x, y to bytes 2, 3; power 256 becomes 0. The AI pass searches and casts with them (`SAV-1860`). | High / Medium | ● active (amended) | [EXP-0620](../experiments/EXP-0620-editor-records/) |
 | ALM-T9BIND-334 | The actor and building arms of rom.exe's R0461 look the object up by the id dword +0x12, compare no cell and skip a miss (other binders: Medium); the EN editor matches Cast from structure on cell and id, lists Spellbook by id. | High / Medium | ● active | [EXP-0620](../experiments/EXP-0620-editor-records/) |
 | ALM-T9BIND-335 | Installed maps: each of 206 EN / 60 RU building entries names one structure id, 48 / 11 at its anchor cell, 158 / 49 up to (7,2) off it; 20 EN unit entries (Cross.ALM) name one unit, 18 at its cell; no entry cell holds two anchors. | High / Medium | ● active | [EXP-0620](../experiments/EXP-0620-editor-records/) |
 
@@ -3318,6 +3342,8 @@ Census `corpus.py` (`t9-classes.tsv`, `t9-third-word.tsv`). Cell-entry records a
 
 **Confidence.** **High** for items 1 to 4 within `R0461`, read whole. **Medium** that no other routine reads the element: the holders of the type-9 list are the rel32 census of `ALM-T9TAG-312` item 3 (loader, `R0461`, destructor).
 
+**Amended.** `ALM-392` adds the displacement and immediate censuses of the list and the callers of the element getter. No further reader was found; the grade stays Medium for copied pointers.
+
 ### ALM-EDITCAST-332
 
 1. Data exchange `L16920` (`e07`), read whole: three control bindings (1004 at `+0x5c`, 1214 at `+0x98`, combo 1217 at `+0xd4`) and three text exchanges through `L15577`: id 1213 to `+0x110`, control 1219 to `+0x114`, power 1218 to `+0x118`. No range-check call follows. Control 1219 sits in the dialog's `Scan Range` group; that name for `+0x114` and `+0x00` is Medium (`ALM-EDITCAST-297`): no consumer gives the field its meaning.
@@ -3335,6 +3361,9 @@ Census `corpus.py` (`t9-classes.tsv`, `t9-third-word.tsv`). Cell-entry records a
 Building arm (`g01`, `L16916`..`L12557`): taken when X or Y is nonzero, `+0x04` is 0 and A has bit 2. After the building lookup (`ALM-T9BIND-334`) it constructs the caster (`L02077`, `UNIT-T9CTOR-110`) and stores the byte `[T9+0x00]` at caster `+0x3c` (`L15906`), and at the payload `[caster+0x40]` the bytes `[T9+0x16]` (spell), `[T9+0x18]` (power), `[T9+0x08]` and `[T9+0x0c]` (`L16925`..`L16926`). A power or `+0x00` value of 256 therefore reaches the caster as 0, 300 as 44; a `+0x00` value of 241..255 is kept. The cell arm also keeps low 8 bits of spell and power (`L16927`..`L16928`).
 
 **Confidence.** **High** for the stores of `[T9+0x00]` to caster `+0x3c` and of the payload bytes. **Medium** for the name scan range of `+0x00`: it comes from the editor dialog's control 1219 (`ALM-EDITCAST-297`), not from a consumer. **Unknown** for the run-time use: `ALM-T9TAG-312` finds `+0x3c` read only by the serializer among the caster's own 14 slots, and the consumers of the caster collection (`builder.this+0x24` pointee `+0x10`, `UNIT-T9LIFE-111`) were not read.
+
+**Amended.** By `SAV-1860`: the run-time use is known. The AI pass `R1139` takes caster `+0x3c` as the radius of its target search and the four payload bytes as spell, power and
+the cell X, Y. That cell is the centre of the search and the cell the cast comes from. The name scan range is confirmed by this reader.
 
 ### ALM-T9BIND-334
 
@@ -3484,3 +3513,417 @@ Instrument: section table and one window of the editor image (pass N29); one win
 **Unknown.** The editor's counterpart of the routine. The read that settles it: the editor routine that builds a structure object (class record `L14482`, made by `L02332`, `ALM-SAVE-260`), found from the callers of that class's constructor and read whole.
 
 **Amends.** `ALM-STRUCTREAD-228` (its Unknown on `R1337` and `obj+0x08`: the routine's own instructions store `obj+4` only).
+
+## Map editor: second set of open questions
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ALM-384 | EN editor: a left drag with the structure or unit tool moves the pressed object to the cursor cell with no bounds or occupancy test, keeping id, key, owner; kind-4 entries keep the old cell; no structure clone command was found (Medium). | High / Medium | ✔ promoted | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/) |
+| ALM-385 | EN editor: a loot-linked type-9 entry (item recipe) is linked at load, cloned with a unit placed from the template and removed with its unit; dialog 280, which edits its elements, has no caller and no template (Medium). | High / Medium | ✔ promoted | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/) |
+| ALM-386 | EN editor: trigger names, script node labels and player names are stored as the bytes GetWindowTextA returns; no OEM or other conversion runs, so the code page is the system ANSI one (Medium: Windows behaviour). | High / Medium | ✔ promoted | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/) |
+| ALM-387 | EN editor map view: the origin is clamped to 8..size-8-view, so its draw loop never takes the 8 outer columns or top 8 rows and marks no border; up to 4 bottom-band rows are passed to drawing (visibility Medium); minimap extent unread. | High / Medium | ✔ promoted | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/) |
+| ALM-388 | EN editor height drag: radius max(1, dx/32), rings weighted by cos(pi d/2R), step limit in the wedge nearer the anchor's column; the helpers L15252 and L15261 only report a precision exception and return the value unchanged. | High | ✔ promoted | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/) |
+| ALM-389 | EN editor pair table: a word is a terrain base plus a code naming the corners that hold it; Flowers (0x191) reads as class Grass, so the fixer rewrites a painted Flowers cell as Grass; no Flowers-Grass border results (replay, Medium). | High / Medium | ✔ promoted | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/) |
+| ALM-390 | Unit owner 0 matches no player: the EN editor stores its default player, null if none exists yet; rom.exe skips the unit. Gated unit fields: 0 in the editor except the 0x3b7 words; those and all four in rom.exe keep old heap (Medium). | High / Medium | ✔ promoted | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/) |
+| ALM-391 | EN editor objects list: 75 of the 82 objects.reg classes, inserted in section order (shown order Medium); the 7 left out (1, 4, 7, 10, 13, 16, 19) are the unnamed companions of the first seven trees. | High / Medium | ✔ promoted | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/) |
+| ALM-392 | No reader of a cell trap's element word 2 was found: in rom.exe only the builder R0461 reads elements and its cell arm stops at word 1 (Medium: copied pointers); the EN editor only copies and writes it back. | High / Medium | ✔ promoted | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/) |
+
+### ALM-384
+
+Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a81e3cee31b407fa5d3e6f6526bcb9e`; the RU install has none), static. `E` is the map object. Windows `q1-*`.
+
+1. Place. Mouse-up with the structure tool (`L15520`) tests every cell from the clicked one to clicked + TileWidth and + TileHeight inclusive, one column and one row more than the footprint. Any object there, of any class, stops the placement without a message; otherwise `L15825` runs with health 0x64 and the current player `E+0x328`. `L15825` makes nothing for a cell of 7 or less, or when cell + extent reaches size - 8.
+2. Identity. The word `+4` is the smallest id from 1 no object holds, the hash key the smallest free key; the class is `+0x1a`, the position `+6`/`+0xa` with a copy at `+0x22`/`+0x26` (`ALM-SAVE-268`, `ALM-EDITSTRUCT-303`).
+3. Move. `ALM-367` reads the two arms, `L23601` for tool 0x8043 and class `L14482` (structure), `L23602` for tool 0x804a and class `L14483` (unit): the pressed object's position words take the cursor cell on every move event, and nothing else is stored. Neither arm tests bounds, footprint or occupancy. The cell reaches them untested too (`L23603`..`L23604`): the column is mouse x / 32 plus the view origin; the row is the view row found by `L15530` plus the origin. `L15530` searches the view's `+0x5c` + 4 rows, compares nothing with the map size and returns the raw mouse y when no row holds it. The arms run only while the mouse flags word is 1 (`L23605`).
+4. After a structure move a kind-4 entry still holds the old cell. The reader keeps such an entry only while an object covers its cell (`ALM-SAVE-253`, `ALM-SAVE-260`), so the next load can drop it (inference).
+5. Delete. The Delete key, or a placement click on an occupied cell with flag bit 4 set, runs `L15350`: class `L14482` only; it removes the entries with tag 0, kind 4 and that id, then the object and its hash node (`ALM-EDITDEL-299`).
+6. Fields. Right click opens dialog 226 on the object itself. OK with class 0 deletes the structure. Otherwise it stores health, capped at 3000 with no lower bound, into `+0xf6` and `+0xfa`, the owner from the combo index and the class. The class change repeats none of the placement tests. The id is shown and not stored. Cancel stores nothing.
+7. Clone. The right-click path edits in place and fills no template. The structure copy constructor `L23606` is used by the whole-map copy (`L23607`), which keeps the word `+4` and the key.
+
+**Confidence.** High for items 1 to 3, 5 and 6 as instructions read; the absent tests of item 3 rest on both arms and on the cell computation. Medium for item 4's consequence and for item 7's negative: menus, accelerators and the windows read hold no structure clone, but not every handler was read.
+
+**Unknown.** What the editor shows and saves for a structure whose footprint is dragged across size - 8. Run: the EN editor on a new 64x64 map, place a structure of two or more cells, drag it to the last visible column at the right end of the scroll range, save, reopen; read whether the reader makes it. A drag past the left edge needs mouse capture: the view origin is at least 8 (`ALM-387`), and none of the five `SetCapture` sites lies in the view handlers read.
+
+**Amends.** `ALM-SAVE-268` (its Unknown on an editor command that changes `+6` or `+0xa`).
+**Extends.** `ALM-367`.
+
+### ALM-385
+
+Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a81e3cee31b407fa5d3e6f6526bcb9e`; the RU install has none), static. `E` is the map object. An item recipe here is a type-9 entry that a loot element names (`ALM-EFFREC-071`): dword `+0` the element index, `+4` the loot record, `+0x18` of the record the array of 1-based entry numbers. Windows `q2-*`.
+
+1. Construct. The entry constructor `L16897` zeroes `+0`..`+0x18` and leaves an empty element array (`ALM-EDITT9-328`). No default other than 0 is written.
+2. Link at load. Reader case 8 reads each loot element as value, word and entry number; for a non-zero number n it stores the element index at entry n-1 `+0` and the loot record at `+4` (`L23608`..`L15210`).
+3. Clone. Placing a unit whose template has a loot index copies the loot record (`L15532`), then copies every entry it names (`L15534`), appends the copies and writes their new 1-based numbers into the copied record (`L23609`..`L23610`). The copies keep the source's `+0` and `+4`: this path stores no new back-link, so until a save and load the copy's `+4` names the source record.
+4. Remove. Deleting a unit removes every entry its loot records name and the records (`L23611`..`L23612`), then renumbers. `L14474` closes the slot and rewrites the number of each later linked entry through that entry's `+4` and `+0` (`ALM-EDITLINK-298`); with item 3 this reaches the source record for a clone (inference).
+5. The dialog built for it, template 280 (`R2275`), lists 42 effect names from the table at `L23613` and shows the entry's words `+0x10`..`+0x18`. Add (`L23614`) appends a 6-byte element: word 0 the effect index, the next dword the value field. Remove (`L23615`) deletes one element. OK (`L23616`) stores the five words. Defaults are combo -1, numbers 0, value 0. It checks no range and stores neither `+0` nor `+4`.
+6. Nothing found opens it. `ALM-363` lists the constructor among code without a caller; the dialog edits a type-9 entry, not a ground sack. The constructor's only direct caller is the jump thunk `L23617`; the thunk has no direct caller, no operand and no raw dword in the image, and the image has no dialog resource 280.
+
+**Confidence.** High for items 1 to 5 as instructions read. Medium for item 6 (a computed call is outside the scans) and for the consequence in item 4.
+
+**Unknown.** Whether an entry number in a cloned record is ever renumbered wrongly in a session. Run: the EN editor, a map with two units, one with a linked item; pick and place that unit, delete the first entry's owner, save; read the loot arrays of the file.
+
+**Amends.** `ALM-363` (what dialog 280 edits).
+
+### ALM-386
+
+Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a81e3cee31b407fa5d3e6f6526bcb9e`; the RU install has none), static. `E` is the map object. Windows and censuses `q3-*`.
+
+1. Trigger name: control 0x47b through `DDX_Text` (`L15692`), then `R0260` (a string copy without a length) into the record (`L15785`).
+2. Node label: combo control 0x4ad through `L23618`, then the same copy (`L23619`). Player name: combo control 0x40d through `L15692` with a limit of 32 characters (`L23620`, `L23621`), copied to player `+0x10` (`L23622`).
+3. All three read the control with `GetWindowTextA` (import slot `L23623`; calls `L23624`, `L23625`) and set it with `SetWindowTextA`. The read and copy bodies change no byte and test none.
+4. `CharToOemA` and `OemToCharA` are imported. Each is called only in one wrapper (`L23626`, `L23627`) or a jump thunk (`L23628`, `L23629`), and the four have no direct caller.
+5. The file therefore holds the control's ANSI bytes. The program selects no code page on these paths.
+
+**Confidence.** High for items 1 to 4: named instructions and imports. Medium for the code page: that an ANSI window call converts by the system ANSI code page is a property of Windows, not read here; so a name typed on a system of code page 1251 is stored in 1251.
+
+**Unknown.** The code page of the machines that made the installed maps; no installed name was read here.
+
+### ALM-387
+
+Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a81e3cee31b407fa5d3e6f6526bcb9e`; the RU install has none), static. `E` is the map object. View fields: origin `+0x54`, `+0x58`; rows `+0x5c`, columns `+0x60`. Windows `q4-*`.
+
+1. Resize (`L23630`) sets the scroll range to 0..(size - 16 - view) per axis, stores the origin as scroll position + 8 and sets it to 8 when the view is as large as size - 16, which also caps the view at size - 16. The two scroll handlers (`L23631`, `L23632`) and the locate routine (`L15507`) clamp to the same 8..(size - 8 - view).
+2. The drawn columns are therefore 8 to width - 9. The draw loop `L23633` takes the origin's rows and `+0x5c` + 4 of them; the four extra rows let raised ground below the view appear. At the lowest scroll position they are the first four rows of the bottom border band.
+3. The loop has no test of a cell against the border and draws no mark, tint or line for it. In this view an author meets the border as the place where scrolling stops, and through the refusals of `ALM-384` item 1.
+4. The cell flag 0x2000 is a different thing: while view `+0x6c` is set (the constructor's 1, no other store found) a cell with that tile bit is drawn with one fixed shade instead of the shade plane, and the "Special tiles" tool toggles the bit.
+
+**Confidence.** High for the clamps, the loop bounds and item 3 for the loop read. Medium for how much of the four bottom rows is visible, which depends on ground height, which these windows do not give. Items 2 and 3 speak of this loop only: the minimap routine `L15541` was not read for its extent.
+
+**Unknown.** The minimap's treatment of the border. Read: the loop bounds of `L15541` past its colour set-up.
+
+### ALM-388
+
+Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a81e3cee31b407fa5d3e6f6526bcb9e`; the RU install has none), static. `E` is the map object. Windows `q5-*`. Radius, rings, fall-off and wedge are `TERR-251` and `TERR-254`; this card reads the branch those claims left open.
+
+1. Region: the disc of cells with distance d <= R, R the horizontal drag divided by 32 and at least 1; each ring k holds (k-1)^2 < d^2 <= k^2. A cell moves by the anchor difference times cos(d * 3.1415926 / 2R), so the change is 0 at the rim. The step limit, 31 between rows, applies where |dx| < |dy| (`TERR-251` item 3; `L14607`..`L23634`).
+2. The square root and cosine wrappers end in `L15125`. It calls `L15252` only with code 8 and only when the control word at entry is not 0x27f, masks the precision exception and the status word has the precision flag.
+3. `L15252` stores ST0 as a double, builds a record, calls `L15261` and loads the double again. `L15261` maps code 8 to flag 0x10 and calls `L15467`, which for that flag with the exception masked raises status bit 0x20 (`L23635`) and returns without writing the value. Then `L15261` leaves through `L23636`, which acts on codes 1 to 3 only and does nothing for 8.
+4. The value returned is the FPU result rounded to a double. No table, clamp or other shape enters the spread through these helpers.
+
+**Confidence.** High: the four bodies on the code-8 path were read; item 1 restates items 2 and 3 of `TERR-251` (High there), and the radius is read at `L23637`..`L14597`: the absolute difference of the anchor's and the cursor's x, divided by 32, not below 1.
+
+**Unknown.** The control word at the spread's entry; it decides only whether the extra rounding of item 3 happens.
+
+**Amends.** `TERR-254` (its Unknown on `L15252` and `L15261`).
+
+### ALM-389
+
+Population: the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a81e3cee31b407fa5d3e6f6526bcb9e`; the RU install has none), static. `E` is the map object. Windows `q7-*`; the replay and decode are `fixer.py`, `evidence/data/fixer.txt`. Fixer, class, pick and lookup are `TERR-243`, `TERR-248`, `TERR-252`.
+
+1. Codes (low 6 bits; corners that hold the base's own terrain): 00 SE; 01 NE+SE; 02 NE; 03 NW+NE+SW; 04 NW+SW; 05 NW+SW+SE; 10 SW+SE; 11 all; 12 NW+NE; 14 none; 17 NW+NE+SE; 1c NE+SW+SE; 20 SW; 22 NW. Base 0x200 (Water) uses 06 for 17 and 37 for 1c. The second terrain is Land, except Savanna under base 0x180 and Rocky under base 0x1c0.
+2. Entry rule. A neighbour's new word sets the corners that touch the centre cell to the centre's terrain and keeps the others. Two opposite corners have no tile: the entry then holds the centre class plus 0x1000 (blocks 1 and 9 differ, item 3), and the flag makes the fixer run on that neighbour.
+3. Coverage: 2,373 of 2,392 replacement words of the 23 blocks (centre position excluded) obey the rule. The 19 others also carry 0x1000. Position 10 of the 11 blocks for code 00 holds the centre class; the four diagonal cases in each of blocks 1 and 9 hold the other of Grass and Flowers (0x1191 under centre 0x011, 0x1011 under centre 0x191).
+4. Class of Flowers. The class search takes the first variant row that holds the word in any of its 7 columns. The Grass row (index 7) holds 0x191 in its last column and stands before the Flowers row (index 72). Class 0x191 is returned for none of the 4,096 words, so 29 keys are never looked up: blocks 8 and 9 (Flowers against Savanna and Grass) and the first keys of blocks 1, 13 and 20 (Grass, Land and Savanna against Flowers). An entry whose word is 0x191 can be used, but its cell then reads as Grass and never as 0x191. None of the 34 EN and 32 RU low-agreement entries of `TERR-252` writes 0x191 or has it in its key, so this does not explain them.
+5. Where 0x191 comes from. Block 1 gives 0x191, not 0x11, when Grass closes all four corners of a Grass-Savanna tile. In the replay two Grass cells painted two columns apart in Savanna leave 0x191 between them.
+6. Replay with the variant toggle off. Flowers painted in Grass: the centre becomes 0x11, no other cell changes. Grass in Flowers: the same. Flowers in Land or Savanna gives the same nine words as Grass. The cell keeps 0x191 only where the fixer returns at once, at x or y below 2 or above size - 2. With the toggle on, the centre is a random Grass member; the seventh, 0x191 itself, comes only for the random value 0x7fff.
+7. Variant rule: toggle off, the row's first word; on, column rand * k / 0x7fff (`TERR-248`). A word that heads no row gives 0x11.
+8. Misses: the lookup returns 0xffff and the fixer retries against a base terrain (0x111 for Land and High Rocks, 0x11 for Flowers, 0x14 otherwise). Over 9 centre classes and 128 other classes each, no pair misses both lookups, so the message box of the second miss is not reached from a variant-row class.
+
+**Confidence.** High for the codes, the table, the class search and the centre rewrite (`L23638`): instructions read whole and tables from the image. Medium for the replay's painted neighbourhoods (items 5 and 6), which use a model of the fixer, and for item 8 on words outside the variant rows.
+
+**Unknown.** The painted result in the running program. Run: the EN editor, a new Grass map, toggle off, one Flowers click in the middle, save; read the type-1 word of the cell (0x11 expected).
+
+**Amends.** `TERR-252` (its Unknown, for what the 11 off-rule words are; why they and the pure-class entries never agree stays open).
+
+### ALM-390
+
+Population: the EN `Map Editor.exe` reader `L02303` and `rom.exe` loader `R0478` with its two walkers (one image, EN and RU), static. Windows `q8-*`.
+
+1. Gates (both programs). Version 0x3db: the unit's definition dword. 0x3b7: two words. 0x3d9: one byte. 0x3dd: the loot record's owner. 0x3de: the type-9 entry's dword `+0`. A field below its gate is skipped with no store in the reader, except 0x3dd, where both store 0.
+2. Editor values. One unit object is built before the loop (`L23639`, `L15416`) and reused for every record, so all units of a file share them: definition `+0x159` = 0, byte `+0x110` = 0, type-9 `+0` = 0 (`ALM-EDITT9-328`). The two words of gate 0x3b7 (`+0xf8`, `+0x10e`) are stored by neither constructor. The allocator (`L14476`, `L14493`) fills nothing, so they hold old heap bytes.
+3. Game values. `rom.exe` allocates each 0x50-byte unit record (`R0747`) and runs no constructor on it. The definition `+0x10`, the words `+0x4c`, `+0x4e` and the byte `+0x2e` below their gates hold old heap bytes. A type-9 entry has a constructor (`L15902`) that stores 0 at `+0`.
+4. Owner lookup, units. The editor compares the wire owner with the player ids, which start at 1. Owner 0 matches none and takes the default `E+0x3c`: the first player, when type 5 was read before.
+5. Owner lookup, structures. The editor indexes the player array with owner - 1 after testing only that the count is at least the owner. Owner 0 passes and reads the dword before the array (`ALM-SAVE-268` item 4).
+6. No player record, editor. `E+0x3c` is 0 at the reader's start. A structure read earlier builds a default player with id 1 only when it passes the bounds test and its owner is 1 or more; the units then take that player. This holds for a plain structure (`L02332`: `L23640`..`L15321`, `L23641`, `L15410`) and for a kind-0x21 record (`L02333`: `L23642`..`L23643`, `L23644`, `L23596`). With owner 0 the count 0 passes the test and the array is indexed instead. Without such a structure the unit's owner pointer is null: the unit arm has no test for it, and the default player built after the sections (`L23645`) is not written into the units. The minimap reads owner + 8 (`L23646`, `L23647`) and the writer reads owner + 4 (`L23648`), so an access violation follows (inference).
+7. Game. `R0425` returns the player whose `+8` equals the owner, or 0. The unit walker reports and skips the unit before it is built (`L14310`). The structure walker stores the 0, reports, and registers the structure (`L02119`).
+
+**Confidence.** High for the gates, the stores and both lookups as instructions read. Medium for "old heap bytes": the small-block path of each allocator was not read. Medium that no session player has key 0 in `rom.exe`: the ids are record ordinals from 1 (`ALM-PLAYER-069`), other writers of the list were not scanned.
+
+**Unknown.** The crash of item 6. Run: the EN editor, open a map with one type-6 record and no type-4 or type-5 record; read whether it opens and saves.
+
+**Amends.** `ALM-SAVE-256` (the phrase "otherwise the default player, built with `+4` = 1, is the one stored", for units).
+
+### ALM-391
+
+Population: the EN `Map Editor.exe` dialog resource 185 and `objects/objects.reg` of `graphics.res` in the EN and RU installs; `objects.py`, `evidence/data/objects.txt`. The list rule is `ALM-EDITOBJ-302`: a class with a nonzero `InMapEditor` gets a row, and a pick writes ID + 1 into the cell.
+
+1. Both registries hold 82 classes; 75 have `InMapEditor` = 1 and a name, 7 have neither. IDs equal section indices. The two lists are equal, names included.
+2. Offered IDs: trees 0, 3, 6, 9, 12, 15, 18 (Pine 1, Vallenwood 1, Bush 1, Fur 1, Iva 1, Maple 1, Oak 1) and their dead forms 2, 5, 8, 11, 14, 17, 20; stones 21 to 29 (Big stone 1..3, Rock 1..3, Small stone 1..3); Pointer 1..6 (30 to 35); Strange Device 1, 2 (36, 37); Totem 1, 2 (38, 39); second and third trees with dead forms (40 to 67: Pine, Vallenwood, Bush, Fur, Iva, Maple, Oak); Statue 1, 2 (68, 69); Fence 1..7 (70 to 76); Bones 1..5 (77 to 81).
+3. Order. Dialog 185 holds one list view (id 0x400) with style 0x5081c10c: icon view, single selection, and neither sort bit (0x10, 0x20). The rows are inserted in section order.
+4. No other class can be chosen here. A cell byte of an unlisted class (2, 5, 8, 11, 14, 17, 20) can still come from a loaded map.
+
+**Confidence.** High for the two class sets and the style word. Medium that the shown order equals the insertion order: icon placement by the control was not observed. Medium that the editor reads this registry (`REG-EDLOAD-121`).
+
+**Unknown.** Whether another command stores an unlisted code; the other two callers of the cell setter were not read for this.
+
+**Amends.** `ALM-EDITOBJ-302` (its Unknown on resource 185).
+
+### ALM-392
+
+Population: `rom.exe` (one image, EN and RU) and the EN `Map Editor.exe`, static. Windows and censuses `q10-*`.
+
+1. Holders of the type-9 list in `rom.exe`. A displacement census of `+0x2f0`, `+0x2f4`, `+0x2f8` finds 27 operands, none in a map routine. An immediate census of 0x2f0..0x2f8 finds 19 `add ecx, 0x2f0`: three map constructors, the loader `R0478`, the builder `R0461`, the destructor `R0522` and five exception thunks.
+2. The element getter `L16910` has 8 callers: 7 in the builder and one in the entry's copy constructor `L23649`, which copies all 6 bytes and has no direct caller. The list getters `L15903` and `L15904` are called only by the builder, the loader and the destructor.
+3. In the builder the cell arm reads the low bytes of words 0 and 1 of elements 0 and 1 (`L23650`..`L14286`). Only the linked zero-cell arm reads the dword at element `+2`, words 1 and 2 (`L16919`). A cell trap never takes that arm.
+4. The loader stores elements and links and reads no element back. The destructor frees them.
+5. Editor. The copy constructor `L15534` and the writer move the whole element. Dialog 280 would show and edit words 1 and 2 as one value, but nothing found opens it (`ALM-385`). The Traps dialogs use words 0 and 1 (`ALM-T9WORD-329`).
+
+**Confidence.** High for the reads of items 2 and 3. Medium for the absence: a pointer to an entry kept elsewhere, or an inlined getter on such a pointer, is outside the censuses.
+
+**Unknown.** A holder that keeps the entry pointer after the builder returns.
+
+**Amends.** `ALM-T9WORD-331` (its Medium rested on the callers alone).
+
+## Map editor: footprints, sacks, unit loot, new units and dialogs
+
+Static reads of the EN `Map Editor.exe` (SHA-256 `697f7b2cddd0c8cd18e8b567e83e70c68a81e3cee31b407fa5d3e6f6526bcb9e`), and of `rom.exe` where a card says so. Windows are files of the experiment's `evidence/nav`.
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ALM-360 | Of 13 routine addresses asked about as editor code, none starts an editor function: 11 lie outside the editor's `.text` and 2 fall on `int3` padding; all 13 start functions of `rom.exe`. | High | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
+| ALM-361 | EN editor hit test: a structure spans TileWidth x TileHeight cells, a unit TileSize squared, a sack one; replayed on the installed maps, all 206 EN and 60 RU building casters keep their authored building id (Medium). | High / Medium | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
+| ALM-362 | rom.exe: a cell trap uses the cell as its table key; a building caster needs a non-zero cell, keeps its low bytes in the payload and takes its position from the building. The AI pass searches and casts from that cell (`SAV-1860`). | Medium | ● active (amended, branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
+| ALM-363 | EN editor: no reachable code found that makes a new ground sack or edits one (Medium). A `CBackPack` comes from load, with no item test, or from a whole-map copy. The add, append, delete routines and dialog 280 (absent) have no caller. | High / Medium | ● active (amended) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
+| ALM-364 | EN editor: a unit placed from a template without loot gets no type-8 record; with loot, the record and its linked type-9 entries are copied and relinked. Delete removes both and renumbers. A right click makes the template a copy. | High / Medium | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
+| ALM-365 | EN editor map view: the status line and the Shift-click tile message show an object's hash key as its ID; the optional labels show a structure's id and a unit's id and group. No unit name appears in the texts read (Medium). | High / Medium | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
+| ALM-366 | EN editor: a unit placed from the start-up template has class 1; second key, flags, definition, group, direction 0; no loot; health and mana words 0xffff; stat bytes 0. No store of the 11 skill and resistance bytes was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
+| ALM-367 | EN editor dialogs: unit class, player, group, second key, direction, sex, hero or mercenary type, inventory flag; structure class, player, hit points; ids read-only. A left drag moves a unit or a structure, with no bounds or occupancy test. | High / Medium | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
+| ALM-368 | EN editor creation: a structure gets the picked class, smallest free id, hit points in both words, current player and 0 in four more fields; an object is a cell byte; nodes and triggers are appended copies; a unit's id is set once (Medium). | High / Medium | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
+
+### ALM-360
+
+`evidence/data/whichprog.tsv`: section, rel32 calls and jumps that reach the address, and first instruction, in both images.
+
+- `Map Editor.exe`: `R0519`, `R0128` and `R0151` lie in `.rdata`; `R0461`, `R0929`, `R0472`, `R0463`, `R0478` and
+  `R0518` in `.data`; `R0214` and `L02205` in `.rsrc`. `R0499` and `R0711` lie in `.text` on an `int3` byte. No call or
+  jump of the editor's `.text` reaches any of the 13.
+- `rom.exe`: each of the 13 starts a function and has 1 to 40 rel32 callers. `R0128` is the mission load, `R0151` the
+  placed-unit spawner, `R0461` the type-8 and type-9 builder, `R0478` the `.alm` record loader (`TRIG-217`, `ALM-T9BIND-334`,
+  `ALM-UNITREAD-313`).
+- The editor's own routines for the same subjects are other ones: `ALM-363` to `ALM-368`, `TRIG-240`, `TRIG-241`.
+
+**Confidence.** High: section table, instruction and call census of both images, for the 13 addresses.
+
+### ALM-361
+
+Windows `q3-hit-test`, `q3-reader-case9`, `q3-structure-keys`, `q3-unit-tilesize`; replay `evidence/data/footprint.txt` (`footprint.py`).
+
+- `L15130` tests the point `(x*256+0x81, y*256+0x81)` against each object in key order from 0. The object rectangle starts at its
+  position and ends at position + 256 x extent, both ends included. An object placed at `cell*256+0x80` with extent `n` therefore
+  holds the points of cells `cell`..`cell+n-1`.
+- Extents. `CStructure`: the class record's `+0x10` and `+0x14`, which the structures loader fills from the keys `TileWidth` and
+  `TileHeight` (`L23651..L23652`). `CUnit`: `+0xd0` of the class record on both axes, filled from the key `TileSize`, default the
+  parent class's value or 1 (`L23653..L23654`). `CBackPack`: 256 on both axes. There is no per-cell mask.
+- Reader case 9 calls it for an entry of kind 4 with both cell words non-zero. A hit stores the found object's id at the entry's
+  `+0x12` (`L23655..L15208`); a miss leaves the entry out of the list (`L15311`).
+- Replay over the 38 EN and 34 RU maps with the class tables of each root's `graphics.res`: 206 EN and 60 RU entries meet the call
+  condition, and every one finds the object whose id it already carries. 48 and 11 name the structure's anchor cell, 158 and 49
+  another cell of the rectangle. None is dropped and none changes its id. No type-4 record of those maps fails the bounds of `L15825`.
+
+**Confidence.** High for the test, the keys and the rebind instructions. Medium for the replay: it takes the class arrays as
+indexed by `ID` and filled from `structures.reg` and `units.reg` (`REG-EDLOAD-121`, file binding Medium), and assumes that no object is refused other than by the bounds read in `L15825`.
+
+**Amends.** `ALM-SAVE-260` and `ALM-SAVE-273`: the footprint tables and the undecided counts.
+
+### ALM-362
+
+Windows `q3-cell-arm`, `q3-building-arm`, `q3-release-loop`; census `q3-caster-list` of `rom.exe`.
+
+- Kinds below 4 with a non-zero cell: the word `y << 8 | x`, one byte each, is the key under which the trap goes into the table at
+  `[L04624]` (`L23656..L12574`).
+- Kind with bit 2 set, back pointer 0 and a non-zero cell x or y (`L23657..L23658`): the building is found by the id at `+0x12`, never by the cell (`L16934..L23659`). The building's position
+  object is copied to the caster's `+0x10` (`L12556..L23660`), its `+0x14` to the caster's `+0x14`. The low bytes of the entry's
+  cell x and y become payload bytes 2 and 3 (`L23661..L16926`), after spell and power.
+- The caster list has one adder call, `L12557`. Its removal `L12560` is called from `L19177` (a building that reaches HP 0) and
+  from the list teardown `L19178`; its iterator calls `L19179`, `L19180` and `L19181` occur only in `R0653`, which compares
+  the position object, not the payload.
+- The AI pass `R1139` takes the cell as the centre of its target search and as the cell of the casting actor (`SAV-1860`). The building's position serves the
+  release at HP 0 only, in the code read. An entry with cell 0,0 makes no caster; the installed maps hold one such kind-4 entry per root (`evidence/data/footprint.txt`). The editor uses the same cell for its own rebind (`ALM-361`).
+
+**Confidence.** Medium: direct calls and the windows above. A reader that reaches the caster through a virtual slot or another alias
+is outside the census (`ALM-T9TAG-312` names the serializer as the one slot body that reads the payload). The list accessors `L17585..L15904`
+have 34 call sites, nine of them in routines that were not read: `L02158`, `L02159`, `L19187`, `L19188`, `L19189`, `L19190`,
+`L19191`, `L19192` and `L19165` (`SAV-1458` (partially retracted)).
+
+**Extends.** `ALM-T9CAST-333`, `ALM-T9BIND-334`, `SAV-1458` (partially retracted), `UNIT-258`.
+
+**Amended.** By `SAV-1860`: `R1139` reads the two cell bytes at `L23662`, `L23663`, `L23664` and `L23665`. It walks the caster list inline, so the census of the list accessors
+did not show it. The clauses "no reader of those bytes was found", "effect Unknown" and "the cell decides nothing" are replaced.
+
+### ALM-363
+
+Windows `q4-*` and censuses `q4-*` of the plans `e1-editor`, `e3-editor` and `e4-editor`; `evidence/data/dialog-list.txt`.
+
+- Load. For each loot record whose owner word is still 0 the fix-up loop builds one object: kind 3, the smallest free id, the position
+  read from the record, five zero words, the map's default player, and the record's index at `+0xd6`; the record's `+0x3c` becomes the
+  new id (`L15445..L23666`). Reader case 8 stores owner, position and the word at `+0x48` and appends each element's code, word and link as
+  read. No comparison of an item code occurs in it.
+- Copy. The map copy constructor `L02357` duplicates every `CBackPack` of the source map (`L15327..L23667`; copy constructor `L23668`,
+  one caller, `L23669`). It is reached through `L02361`, which has 12 call sites in 8 routines. The load handler stores its copy at document
+  `+0x54` (`L23670..L23671`). A copy becomes the live map `+0x50` in the roster dialog's restoration path (`L23672..L23673`,
+  `ALM-EDITOR-153`) and in `L15609`, which exchanges `+0x50` and `+0x54`. The other call sites were not read. A copy has no sack that its source lacks.
+- Unreferenced code. `L23674` would make a sack at a cell with the same kind and zero words; `L23675` would append an item with word 0
+  and link 0 and no test of the code; `L15307` would delete one; `L23676` is a second add form; `R2275` constructs a dialog from template 0x118.
+- Each of the five is reached by one jump thunk only. No decoded call or jump reaches the thunks, no aligned dword of the program
+  holds one, and no operand holds the first, second, third or fifth. The image's 18 dialog templates have no number 280.
+- With the unit tool, a left click on a cell whose object is a `CBackPack` places the unit (`L15326..`). A right click tests the
+  object for `CUnit` and does nothing for a sack (`L23677..L23678`).
+
+**Confidence.** High for the load arm, the case 8 instructions and the two unit-tool tests. Medium for the absence of a reachable
+path that makes a new sack: it rests on direct-call, dword and operand censuses; a computed target is outside them.
+
+**Unknown.** Whether an owned loot record can be turned into a ground sack by an edit other than a unit delete, which removes the record
+(`ALM-364`). No candidate edit is known. A run of the EN editor that deletes a carrying unit, saves and compares the type-8 records only
+confirms that removal.
+
+**Amended.** `ALM-385` item 5 reads dialog 280 (`R2275`): it edits the five words and the element array of a type-9 entry, not a ground sack
+or its items. That it has no caller stands.
+
+**Amends.** `ALM-SAVE-271` (the loop is read: smallest free id, default player, `+0xd6`), `ALM-EDITLINK-298` (`L15307`).
+
+### ALM-364
+
+Windows `q5-*`, `q8-copy-*`, `q8-add` of the plan `e2-editor`; censuses `q5-copy-callers`, `q5-delete-callers`, `q5-template-users`.
+
+- Add. A left click with the unit tool on a free cell stores owner, position and a new id in the template `T` (`[L15495]`) and adds a
+  copy of `T`. With `T+0xd6` = -1, the start value (`ALM-366`), no loot record is made and the file link is 0.
+- Copy. With another `T+0xd6`, `L15532` duplicates that loot record: owner and position words, `+0x48`, and each element's code, word and
+  link. It is appended and `T+0xd6` becomes its index. For each non-zero link `L15534` duplicates the type-9 entry, appends it and
+  the link becomes its 1-based number (`L23679..L23610`). The new record's owner word becomes the new id. The position words are not
+  updated, and the entry's back pointer is copied as it was.
+- Clone path. A right click on a unit replaces `T` by a copy of that unit, `+0xd6` included, before the dialog opens
+  (`L23680..L23681`); Cancel does not restore it. The next left click on a free cell places a second unit with its own loot
+  record. The copy call sites are in the two placing arms and in
+  `L23682..L23683` of the whole-map copy constructor `L02357`.
+- What the copy leaves out: a kind-8 type-9 entry that names the unit by id and is linked by no loot element.
+- Delete (left click with flag bit 4, Shift by its Windows meaning, or the Delete command). `L15351` acts on a `CUnit` only. For each loot record whose owner word is
+  the unit's id it removes the linked type-9 entries through `L14474`, then the record. Each remaining record's owner gets its new
+  index at `+0xd6`. Kind-8 entries with back pointer 0 and the unit's id go too, then the object.
+- The delete routine does not read `T`. A `T+0xd6` taken before a delete can then name another unit's loot, or none (Medium).
+
+**Confidence.** High for the stores and calls listed. Medium for the stale index as an outcome, and for the back pointer's
+effect: no editor session was run.
+
+**Unknown.** What a stale index places. Run: in the EN editor right-click a carrying unit, Cancel, delete it, left-click a free cell, save
+and read the new unit's type-8 link and that record.
+
+**Amends.** `ALM-EDITCLONE-301`: the units tool does copy an existing unit with its loot, without a separate command.
+**Extends.** `ALM-EDITUNIT-276`, `ALM-EDITLINK-298`.
+
+### ALM-365
+
+Windows `q7-*` and texts `q7-fmt-*` of the plans `e1-editor` and `e4-editor`; `evidence/data/dialogs.txt`.
+
+- Status line: `x = %d, y = %d` for an empty cell and `x = %d, y = %d, ID = %d` for an occupied one, the number being the key the hit
+  test returns (`L23684..L23685`). It equals the id for units and plain structures and can differ for a bridge
+  (`ALM-SAVE-268`, `ALM-SAVE-269`).
+- Labels: menu item 0x8060 flips `[L23686]` (`L23687`). While it is set the painter calls `L23688` for the objects it draws. That routine
+  prints the word `+4` for a structure and `%d   %d` with the word `+4` and the group `+0x7a` for any other class.
+- Tile tool with bit 4 of the click flags (Shift by its Windows meaning): a message of two lines, `Tile ID = %0x, Altitude = %d` and
+  `Object ID = %d, Structure/Unit ID = %d` (`L23689`, `L23690`). The last number is the hit-test key.
+- Locate Unit/Structure (template 285): one number, `Enter ID`. The object is found by id and the view is centred on it (`L15507`). It
+  shows no name.
+- Trigger parameter fields: the number alone (`TRIG-241`). The unit dialog shows the class list and a read-only id (`ALM-367`).
+- The address `R0214` the question names is a library class test of `rom.exe` (`ALM-360`).
+
+**Confidence.** High for the texts and the values passed. Medium for "no name": the texts of other dialogs were not all read.
+
+### ALM-366
+
+Windows `q8-*` of the plan `e2-editor`, `q8-new` and census `q8-tail-fields` of `e3-editor`, `q8-tail-*` and `q8-reader-tail` of `e4-editor`. `T` is the unit template `[L15495]`; file offsets as in
+the type-6 table.
+
+| File | Object | Value in a unit placed from the start-up template |
+|---|---|---|
+| +0x00, +0x04 | +0x06, +0x0a | clicked cell x 256 + 0x80 |
+| +0x08, +0x0a | +0x1a, +0x1e | 1, 0 |
+| +0x0c, +0x10 | +0x155, +0x159 | 0, 0 |
+| +0x14 | +0x12 | the current player of the editor, written as its id |
+| +0x18 | +0xd6 | -1, written plus 1 as 0 |
+| +0x1c | +0x66 | 0; with Random set, `rand * 15 / 0x7fff` |
+| +0x20, +0x22, +0x24, +0x26 | +0xf6, +0xfa, +0x10a, +0x10c | 0xffff each |
+| +0x28, +0x2a | +0xf8, +0x10e | 0, 0 |
+| +0x2c..+0x2f | +0x106..+0x109 | 0 |
+| +0x30..+0x34 | +0x112, +0x111, +0x110, +0x113, +0x114 | 0 |
+| +0x35, 6 bytes; +0x3b, 5 bytes | +0x118, +0x11e | not stored by the constructor or the start-up code |
+| +0x40, +0x42 | +0x04, +0x7a | smallest free id, 0 |
+
+- `T` is allocated at `L23691` with the constructor `L23639` and given these values at `L23692..L23693`. Each placed unit is a copy of it
+  (`L02322`). The writer emits the fields in this order (`L23694..L23695`).
+- The 11 bytes at `+0x118` and `+0x11e` move with the block copies. No constructor or start-up store of them is in the windows, and the
+  displacement census finds stores at `+0x118` only in dialog code (`L23696..L23697`). The allocator wrapper `L14476` fills nothing itself.
+- An immediate census finds the address formed on a unit only in the copy constructor (`L23698..L23699`), reader case 6 (`L23700`,
+  `L23701`) and the writer (`L23702`, `L23703`). The other 17 of its 21 hits for 0x118 are 12 `add` on dialog members and 5 pushes or compares of
+  a constant (`evidence/data/tail-hits.tsv`); 0x11e has no other hit.
+- The template keeps later dialog values and right-click copies (`ALM-364`), so these values hold until the first of either.
+- The unit dialog then changes class, second key, flags, definition, group, direction and owner of `T` (`ALM-367`).
+
+**Confidence.** High for the stored values and the writer order. Medium for the 11 bytes: a store through another base or a fill inside
+the unread allocator `L14493` is not excluded.
+
+**Unknown.** The value of those 11 bytes in a saved map. Run: the EN editor, new map, place one unit without the dialog, save, and read file
+`+0x35..+0x3f` of its record.
+
+**Amends.** `ALM-EDITUNIT-276` (how `T` is first built).
+
+### ALM-367
+
+Windows `q8-dialog-*` and `q9-*` of the plan `e2-editor`; templates 226 and 227 in `evidence/data/dialogs.txt`;
+windows and censuses `q9-drag-*` and `q9-button-down` of the plan `e5-editor`.
+
+- Unit (227). Shown and stored on OK (`L15555`): class list to `+0x1a`; player to `+0x12`; `Group number` to `+0x7a`, with a read-only
+  `Max used`; `Modification` (0..0xfe) to `+0x1e`, where for class 0x40 and above 0 becomes 1 and a value above 4 becomes 4; eight buttons of the group `Direction`
+  to `+0x66` (file `+0x1c`) as 0, 2 .. 14, and `Random`; `Mercenary type` to `+0x159` for every class. `Unit ID` is a read-only field.
+- Direction values follow the buttons clockwise from the top one: top 0, right 4, bottom 8, left 12.
+- Flags `+0x155`. `Male` sets the whole dword to 0; `Female` sets bit 2 and keeps the rest. Then `Standart inventory` off sets bit 7, on
+  applies the mask 0xff7f; `Hero` sets bit 0, `Mercenary` applies the mask 0xfffe. Both masks also clear the high 16 bits.
+- Structure (226). Class list to `+0x1a`; `Player`; `Hit points`, capped at 3000, to `+0xf6` and `+0xfa`; `Structure ID` read-only. With no class
+  left (value 0) the structure is deleted (`L23704..L15765`).
+- Sack: no dialog of the image's 18 templates opens for it on a map click, and the unit and structure tools reject it (`ALM-363`).
+- Position. Neither dialog has a coordinate field, and neither OK path stores `+0x06` or `+0x0a`. Paste writes three cell layers and no
+  object (`ALM-EDITPASTE-300`). The map view moves objects by a drag:
+  - Button down (`L14537`) takes the undo copy of the map, sets the gate `[L14539]` and, for the structure, unit and object tools, stores the hit-test key of
+    the pressed cell in `[L15527]` (`L23705`, its only store in the census).
+  - Mouse move with the gate set and a flag argument of exactly 1 (left button alone, by its Windows meaning) dispatches on the tool word
+    (`L23706..L23707`).
+  - Structure tool 0x8043, `L23601`: a non-zero key whose object is a `CStructure` gets `cell*256+0x80` of the cursor's cell at `+0x06` and
+    `+0x0a`, copied to `+0x22` and `+0x26`.
+  - Unit tool 0x804a, `L23602`: the same four stores for a `CUnit`.
+  - Neither arm tests the map bounds, the extent or another object on the cell. Neither keeps the offset between the pressed cell and the object's own
+    cell, so a structure's own cell jumps to the cursor. Both repeat on each move event.
+  - Neither arm stores id, key, owner, a loot record or a type-9 entry. An entry of a kind-4 caster keeps its old cell, so the next load can drop or
+    rebind it by the rule of `ALM-361` (inference). A sack is moved by neither arm.
+
+**Confidence.** High for the controls, stores, masks and the two drag arms, read to their ends. Medium for the sack dialog's absence and for the
+next load of a caster whose building was dragged: no editor session was run.
+
+**Unknown.** What the editor saves and reloads for a structure dragged where placement refuses one, or for a unit dropped on an occupied
+cell. Run: the EN editor on a new map; drag a structure into the outer 8 cells and a unit onto another unit, save, reopen, and compare the
+records and the objects shown.
+
+**Amends.** `ALM-EDITUNIT-278` item 6: `Male` clears the whole flag dword, not bit 2 alone, and the masks clear the high half.
+
+### ALM-368
+
+Windows `q10-*` of the plan `e2-editor`; the rest is cited.
+
+- Structure (`L15825`): refused for a cell of 7 or less and when cell + extent reaches width - 8 or height - 8. The initialiser
+  `L02334` stores id, class, position `cell*256+0x80`, the hit-point argument in `+0xf6` and `+0xfa`, and 0 in `+0x0e`, `+0x66`,
+  `+0x6a` and `+0xfe`. The base constructor `L15416`, which the structure constructor `L15414` runs, leaves `+0x7a` at 0xffffffff
+  (`L23708`). The owner is the player of the given ordinal, else the default player. The class comes from the list
+  (`ALM-EDITSTRUCT-303`).
+- Object: one byte at `y * width + x` of the map's object layer, no record (`L15595`; `ALM-EDITDISP-279`, `ALM-EDITOBJ-302`).
+- Script node: Add builds a new node from the dialog's working record and links it at the end of the list (`L23709..L23710`); id
+  last + 1, else 1 (`ALM-EDITNODE-280`).
+- Trigger, the editor's only record for a goal in the dialogs read: Add copies the 0xb8-byte working record to the end of the trigger array, with the
+  six picked check ids, three operator indices and one flag read from the dialog; a disabled part writes check ids 0
+  (`L15787..L23711`; `TRIG-EDITDEF-118`).
+- New map: 8 records with two players, `Self` and `Enemy`, an empty type-9 list and no type-4 or type-6 record (`ALM-NEWMAP-236`,
+  `ALM-NEWMAP-237`, `ALM-NEWMAP-257`, `ALM-NEWMAP-258`).
+- Unit identity: the id is the smallest free one, stored when the unit is placed, and the dialog shows it read-only. Class,
+  second key, mercenary type, owner, group and flags are what the dialog changes (`ALM-367`); an accepted edit keeps the id and the hash key.
+
+**Confidence.** High for the structure, object, node-link and trigger-copy instructions. Medium for the id being set once and for the
+trigger being the only goal record: other writers were not searched for. Cited parts carry their own grades.
+
+**Extends.** `ALM-EDITSTRUCT-303`, `ALM-EDITNODE-280`, `TRIG-EDITDEF-118`.

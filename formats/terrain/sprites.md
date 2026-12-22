@@ -52,8 +52,13 @@ quotient always becomes one pixel, including current mana zero.
 There is no clamp to W. The pixel writers separately clip to the viewport.
 — TERR-227
 
-These contracts are High for the named 16-bit interior path. Native format
-choice, cap pixels, other bar paths and native admission of malformed HP
+The channel masks are those the primary surface reports when the mode is set, so
+a bar has the format of every draw that packs with these bytes; no option selects
+it. Under `-window` they can be the desktop's own masks.
+— ANIM-447
+
+These contracts are High for the named 16-bit interior path. The masks of a given
+machine, cap pixels, other bar paths and native admission of malformed HP
 maxima or overflowing products remain Unknown. — TERR-224, TERR-225,
 TERR-226, TERR-227
 
@@ -255,7 +260,9 @@ store; Medium that every projectile stamp follows every structure stamp, as
 the classes entered into the structure walk are not censused). By the model of
 the merge arithmetic (Medium), a sprite cell inside a lit footprint has four
 stamped corners and gets level 0 (1 at stamp 36); a cell beside it gets 1..2
-by day and 4 or 6 at night. — TERR-LIGHT-286, TERR-LIGHT-288, MAGIC-273
+by day and 4 or 6 at night. Of two structures that share a vertex the higher
+bucket `(id >> 4) mod 17` wins (17: Medium), and in one bucket the older insertion.
+— ANIM-449, TERR-LIGHT-286, TERR-LIGHT-288, MAGIC-273
 (hardware-mode label partially retracted), MAGIC-UNITLIGHT-057 (square-footprint and
 stamp-gate clauses partially retracted, not used here), MAGIC-270
 

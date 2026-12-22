@@ -403,7 +403,7 @@ No body of the computer's cast chain counts units on the cells a spell would hit
 the victim's cell as the arm fixes it (`AI-796`, Medium: callee bodies of the arms were not read).
 `R0293` lists the units at a cell with `L17710` and draws one (`AI-797`); callers of `L17710` and
 other selectors of this kind were not searched. It is reached from the session-list cast routine
-`R1139` (the list entries are not decoded), and that it is not a computer unit's cast from its
+`R1139` (the entries are VirtualCasters, `SAV-1860`), and that it is not a computer unit's cast from its
 spell book is Medium (`AI-797`).
 
 A failed kind-8/9 reach or facing test selects approach rather than immediate
@@ -663,3 +663,9 @@ the pack whose first effect is null or not kind 0x29 is not put back is Medium (
 — MAGIC-694, MAGIC-695, ITEM-329, MAGIC-722
 
 In one EN run four Heal casts whose target read 380 at the apply (one cast after a poke to 380 in a hold; in another a poke to 360 did not hold and the apply hold read 380) all ran the apply and the experience call with spell id 6; the mana charge per cast was not bounded by the reads (`MAGIC-727`, High / Medium; with `MAGIC-722` and `MAGIC-485`).
+
+## Mage support casts, scrolls, sight below zero and the dead hero
+
+- A computer mage's draw reads only the mana cost and the Defensive byte. Control Spirit drawn at a victim without a corpse of kind 2 on its cell does nothing, and Teleport drawn at an own ground unit normally fails on the occupied cell; the mana is spent (outcomes Medium) (MAGIC-852, High / Medium).
+- A scroll leaves the pack at use and is destroyed at the wind-up's end. Death during the wind-up clears the action before the return helper runs, so the scroll goes back into the dead caster's pack, also after the rays of Prismatic Spray were applied (outcome in play Medium) (MAGIC-853, High / Medium).
+- The book getter tests no receiver, so a null book reads address 0xC and faults (Medium for the unmapped page). Every live writer of the mage bit read also stores a book; only a failed allocation or a changed save separates them (MAGIC-854, High / Medium).

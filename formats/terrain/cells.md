@@ -17,6 +17,9 @@ attaches **in its own constructor**, after the ingest, to a per-cell record:
 
 - `+0x00`, u8: the terrain-baseline cost byte, snapshotted at record creation (`L10468`).
 - `+0x01`, u8: the terrain-baseline static block byte, snapshotted at record creation (`L10469`).
+  - A cloud that creates the record copies both bytes from the live planes, before it sets its own bit 0x20. A later write into a
+    plane does not reach them: the next recompute overwrites the plane from the record and keeps only bit 0x10 of the live static
+    byte (`SAV-1820`; Medium that nothing stores another value into the two).
 - `+0x04`, pointer: the ground occupant; sets dynamic bit 6.
 - `+0x08`, pointer: the air occupant; sets dynamic bit 7.
 - `+0x0c`, pointer: the `Building`.
@@ -166,6 +169,8 @@ restores both plane bytes of every cell whose dynamic byte is above `0x0f`, so b
 leaves `R0131` as message `0x9b` when it runs (`SAV-948`), from which the client rewrites tile bit `0x2000`,
 the bit the terrain pass draws as dirt. No draw routine reading bit 4 itself was found in the searched operand census
 (Medium for every reader and for the drawn mark). — MAGIC-629, TERR-PASS-148
+Bit 4 has no timer: no body read clears it, so it lasts until the map is left (Medium), through a SAVE and LOAD too.
+Movers cross such cells as before. The border value `0x1f` also holds the bit. — SAV-1838
 
 The recompute reads the record through a **52-byte snapshot**: `L10526` calls the map lookup and
 `L10527 REP MOVSD` copies 13 dwords from `record+0x0c` into the scratch at `world+0x5402c`, and
@@ -338,3 +343,6 @@ contract; broader arbitrary-state equivalence is not established.
 The Building constructors have rel32 callers among the sites the census found, which lie under four load-time start routines (`TERR-240`; entries `R0128`, `R1603`, `R0067`, `R0512`); the rel32 sites of three allocating wrappers were not censused, and no play-time route was found; the wrappers occur as image dwords only in `.data` (`UNIT-259`, Medium / Unknown; it extends `TERR-240`).
 
 First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` writes the 52-byte payload raw, so slot `+0x10` is saved as the Sack live address for world-made and authored Sacks (`MOVE-338`, High / Medium).
+
+In EN runs of mission 10 the Sack slot held the live address at mission start and after a drop; LOAD kept the Sack ids
+and stored new addresses (MOVE-436).

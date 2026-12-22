@@ -145,3 +145,6 @@ By `ITEM-260` and `MAGIC-502` a charges-only Effect is applied once through Effe
 charges-only potion acts once, a repeated charges-only stat spell adds again, and a mana potion (kind 9) adds to
 `+0x9a` capped at `+0x9c` with no class test in the arm (the route from item use and the recompute are Medium) (`ITEM-354`, with `ITEM-261`
 amended by it).
+
+In EN runs two double clicks across the edge of two pack cells took the index under the second point, and one was
+followed by the item's use; a worn piece went to the first visible slot of a scrolled pack (UNIT-386).

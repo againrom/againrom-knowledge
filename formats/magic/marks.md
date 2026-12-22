@@ -239,3 +239,7 @@ One rebuild runs per map tick and drawable. It walks the kind and countdown pair
 the current countdown, then lowers the countdown and removes the pair at 0. Kinds 20 and 30 draw from the C library
 generator, whose state is per thread (`MAGIC-279`); its seed routine has three direct callers, two with `timeGetTime()` and one with `time(0)`. No seed
 belongs to the effect (`MAGIC-818`).
+
+After LOAD a shower has no saved particle and no saved countdown. A saved projectile record of picture 20 or 30 with action 1, steps
+left and a target drawable found by its id sets the pair to 32 again on the next driver call, and new particles follow; without such a
+record the shower is gone (`SAV-1823`; Medium that no saved leaf holds the pairs).

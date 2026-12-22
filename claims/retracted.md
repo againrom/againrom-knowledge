@@ -1,26 +1,42 @@
 # Overturn history
 
-## EXP-0735: the exit rows' messages
+## EXP-0749: the escort of a dead subject
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
-| `MENU-ITEM-012` (the message of the `Exit to ~Windows` row only; the entry list, the two panels and every other message stand) | Verbatim: "`~Exit to Main Menu` and `Exit to ~Windows` both at `0x41e`" | High | [EXP-0735](../experiments/EXP-0735-rom1-client-4/), MENU-318 | `L23069` and `L23071` push `0x10` (WM_CLOSE) for the row with text 0x2d; only the row with text 0x2c pushes `0x41e` (`L23068`, `L23070`). | **REFUTED** — partially retracted |
+| `AI-FOLLOWDEATH-119` (the headline and the prediction only; the reading of the state 3 guard, the missing null test on the two arms and the kept pointer stand) | Verbatim: "Nothing guards `ord+0x10`: the per-actor machine's only "my subject has died" test is on a different state and a different field."; "keeps the same behaviour aimed at the dead unit" | High (headline), Unknown (prediction) | [EXP-0749](../experiments/EXP-0749-both-ai-1/EXP-0749.md), AI-1538, AI-1146 | The member pass `R0008` tests states 8 and 0x11 with `[ord+0x10]+0x54` = 0x10 (`L14850..L19521`) and stands the escort down to command state 0xc. | **REFUTED** — partially retracted |
 
-## EXP-2341: the network modes and the face byte of a new character
+## EXP-0745: the Drop Gold copy and the rows of the dialogue portrait
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
-| `R2-ENGINE-1845` (the names of modes 3 and 0; the arms, views, popup results and the name host stand) | Verbatim: "`L2.08714` (mode 3, join)" and "`L2.08717` (mode 0, local server)" | Medium | [EXP-2341](../experiments/EXP-2341-rom2-saves-1/EXP-2341.md), R2-ENGINE-5220 | `L2.08714` creates the server object and makes no client handshake: a server-only process. `L2.08717` creates no server and connects: a joined client. | **REFUTED** — partially retracted |
-| `R2-ENGINE-1846` (the names of the posting routines; the posts and the arm stand) | Verbatim: "the two join bodies `L2.08725` and `L2.08714`" and "`L2.08717` (local" | High | [EXP-2341](../experiments/EXP-2341-rom2-saves-1/EXP-2341.md), R2-ENGINE-5220 | The two bodies start a server-only process, and `L2.08717` starts a joined client. | **REFUTED** — partially retracted |
-| `R2-ENGINE-5011` (the name of mode 3; the gate, the ORs and the store census stand) | Verbatim: "that is the join mode (R2-ENGINE-1845, Medium)" | Medium | [EXP-2341](../experiments/EXP-2341-rom2-saves-1/EXP-2341.md), R2-ENGINE-5220 | Mode 3 is the server-only mode; `L2.02266` ticks its server. | **REFUTED** — partially retracted |
-| `R2-ENGINE-5016` (the name of the mode 3 routines and the amendment of R2-ENGINE-4862; the value 2 in town entries stands) | Verbatim: "the join routines `L2.08725`, `L2.08714`" | Medium | [EXP-2341](../experiments/EXP-2341-rom2-saves-1/EXP-2341.md), R2-ENGINE-5220 | Both routines create a server. The name "host routines" in R2-ENGINE-4862 was right. | **REFUTED** — partially retracted |
-| `R2-ENGINE-3730` (A +0x2d only; the E and D values stand) | Verbatim: "A+0x2d = 1" | High | [EXP-2341](../experiments/EXP-2341-rom2-saves-1/EXP-2341.md), R2-ENGINE-5226 | The template stores the chosen appearance in client object +0x28 through `L2.03694`; the earlier census of displacement 0x28 did not follow that call. | **REFUTED** — partially retracted |
+| `MENU-092` (the formatting clauses only; the missing scan test and the missing initialization stand) | "The getter's format operation means percent text is not a demonstrated literal copy." | High | [EXP-0745](../experiments/EXP-0745-rom1-client-7/), MENU-391 | `R1268` calls `R1604`, a string copy without a format. A percent sign is copied and ends the number in the scan. | **REFUTED** |
+| `REG-NPC-091` (the condition in the headline and the top row only; the bitmap census and the framing of the head stand) | "it frames the creature's head only if the canvas keeps the BMP's bottom-up row order" and "the window's visual top is `Y1-1`" | Medium | [EXP-0745](../experiments/EXP-0745-rom1-client-7/), ANIM-438 | `L23737` reverses the canvas after the load, so it is top-down; `R0798` reads source rows upwards. The window is picture rows `Y1`..`Y1+95`. | **REFUTED** |
+| `REG-NPC-089` (the canvas-order clause only; the rectangle, its reader and the constants stand) | "the canvas is the 160 x 240 `infowindow` BMP kept in its own bottom-up order" and "the window's visual top is `Y1 - 1`" | Medium | [EXP-0745](../experiments/EXP-0745-rom1-client-7/), ANIM-438 | As for `REG-NPC-091`. | **REFUTED** |
+| `DLG-PORTRAIT-036` (the screen rectangles of the window only; the surface, its layers and the frame measurement stand) | "At 640x480 the window is (114,185)-(186,277) for the -1 case and (114,185)-(186,281) otherwise" | High | [EXP-0745](../experiments/EXP-0745-rom1-client-7/), ANIM-438 | The paint `L23742` copies the surface with its rows reversed: (114,187)-(186,279) and (114,183)-(186,279). | **REFUTED** |
+| `DLG-RECT-037` (the picture-window row only; the constructor, the routines, the node counts and every other rectangle stand) | "picture window, -1 / other \| 114,185,186,277 / 114,185,186,281" | High | [EXP-0745](../experiments/EXP-0745-rom1-client-7/), ANIM-438 | On screen the window is (114,187)-(186,279) and (114,183)-(186,279); the row gave surface positions before the second copy turns them. | **REFUTED** |
 
 ## EXP-0742: two owners of the letter converter
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
 | `TEXT-NAMEIN-024` (the descriptions of `R1267` and `R1223` only; the cap, the drop below `0x20`, key 8, the tooltip index and the count of six owners stand) | Verbatim: "`R1267` appends into a width-measured, wrapping multi-line buffer" and "a file browser, so one owner really is a file read" | High | [EXP-0742](../experiments/EXP-0742-rom1-client-6/), TEXT-242 | `R1267` inserts at the caret of the one-line generic edit and drops a byte that no longer fits. `R1223` fills a list with the connection names that `L23113` collects; no file is read there. | **PARTIALLY RETRACTED** |
+
+## EXP-0735: the exit rows' messages
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `MENU-ITEM-012` (the message of the `Exit to ~Windows` row only; the entry list, the two panels and every other message stand) | Verbatim: "`~Exit to Main Menu` and `Exit to ~Windows` both at `0x41e`" | High | [EXP-0735](../experiments/EXP-0735-rom1-client-4/), MENU-318 | `L23069` and `L23071` push `0x10` (WM_CLOSE) for the row with text 0x2d; only the row with text 0x2c pushes `0x41e` (`L23068`, `L23070`). | **REFUTED** — partially retracted |
+
+## EXP-2341 and EXP-2343: the network modes, and the face byte of a new character
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-1845` (the names of modes 3 and 0; the arms, views, popup results and the name host stand) | Verbatim: "`L2.08714` (mode 3, join)" and "`L2.08717` (mode 0, local server)" | Medium | [EXP-2341](../experiments/EXP-2341-rom2-saves-1/EXP-2341.md), R2-ENGINE-5220; [EXP-2343](../experiments/EXP-2343-rom2-saves-2/EXP-2343.md), R2-ENGINE-5288 | `L2.08714` creates the server object and makes no client handshake: a server-only process. `L2.08717` creates no server and connects: a joined client. | **REFUTED** — partially retracted |
+| `R2-ENGINE-1846` (the names of the posting routines; the posts and the arm stand) | Verbatim: "the two join bodies `L2.08725` and `L2.08714`" and "`L2.08717` (local" | High | [EXP-2341](../experiments/EXP-2341-rom2-saves-1/EXP-2341.md), R2-ENGINE-5220 | The two bodies start a server-only process, and `L2.08717` starts a joined client. | **REFUTED** — partially retracted |
+| `R2-ENGINE-5011` (the name of mode 3; the gate, the ORs and the store census stand) | Verbatim: "that is the join mode (R2-ENGINE-1845, Medium)" | Medium | [EXP-2341](../experiments/EXP-2341-rom2-saves-1/EXP-2341.md), R2-ENGINE-5220 | Mode 3 is the server-only mode; `L2.02266` ticks its server. | **REFUTED** — partially retracted |
+| `R2-ENGINE-5016` (the name of the mode 3 routines and the amendment of R2-ENGINE-4862; the value 2 in town entries stands) | Verbatim: "the join routines `L2.08725`, `L2.08714`" | Medium | [EXP-2341](../experiments/EXP-2341-rom2-saves-1/EXP-2341.md), R2-ENGINE-5220 | Both routines create a server. The name "host routines" in R2-ENGINE-4862 was right. | **REFUTED** — partially retracted |
+| `R2-ENGINE-3730` (A +0x2d only; the E and D values stand) | Verbatim: "A+0x2d = 1" | High | [EXP-2341](../experiments/EXP-2341-rom2-saves-1/EXP-2341.md), R2-ENGINE-5226 | The template stores the chosen appearance in client object +0x28 through `L2.03694`; the earlier census of displacement 0x28 did not follow that call. | **REFUTED** — partially retracted |
 
 ## EXP-0674: the client's choice of character message
 
@@ -1799,12 +1815,18 @@ on evidence already committed.
 | `SHOP-194` (the clause on stores of 1 only; the events that store 0 stand) | Verbatim: "no store of 1 is known (SHOP-179, Medium)"; "Medium that no other store sets `+0x144`" | Medium | [EXP-0731](../experiments/EXP-0731-rom1-town-2/EXP-0731.md), SHOP-212 | A pick-up stores 1 (`L22712`), and so does a pointer move over a grid that accepts the held item (`L22713`, `L22714`, `L22715`). | **REFUTED** — partially retracted |
 | `SHOP-180` (the count of vtable stores only; the callers, the six stamp stores and their values stand) | Verbatim: "stored by four routines only" | High | [EXP-0731](../experiments/EXP-0731-rom1-town-2/EXP-0731.md), SHOP-215 | A fifth routine, `L22716`, stores `L04317` at `L22717`. The image holds five such stores; this routine has no direct caller. | **AMENDED** |
 
+
+## EXP-0752: casts from the VirtualCaster list
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `SAV-1458` (the clause on casts only; the two constructor callers, the two vtable stores and the empty slots stand) | Verbatim: "so no read routine starts a cast from it" | Medium | [EXP-0752](../experiments/EXP-0752-rom1-saves-9/EXP-0752.md), SAV-1860 | The AI driver calls `R1139` at `L06062`. It walks the caster list, picks a target near each caster's payload cell and casts through `R1137`. | **REFUTED** — partially retracted |
+
 ## EXP-0736: the LOAD chain from the AI session to the cost recompute
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
 | `MOVE-086` (the first of the two LOAD call chains only; the chain through `R0865` and `R0057`, the order of terrain, cell records and actors, the two divide sites and every other clause stand) | Verbatim: "`L07069` R0270 > R0428 > R0262 > R0227" | High | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md), SESS-238 | The body of `R0270` ends at `L23115` and holds no call of `R0428`; the direct-call graph of `R0414` does not reach `R0428` or `R0227`. A further chain runs through the Building build `L14269`. | **REFUTED** — partially retracted |
-
 
 ## EXP-0737: the CD flag's writers and the mounted Humans rows
 

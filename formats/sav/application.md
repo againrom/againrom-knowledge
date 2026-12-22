@@ -63,11 +63,10 @@ of a mixed list puts leaves before subdirectories. — SAV-1776
 `Objects/Selection` is an int32 array (kind 6) of view-object ids. Its only
 writer lists the objects whose `+7c` is nonzero, the flag the producer tests;
 it runs only in the state the mission consumer also requires. The town consumer
-calls the object's `vt+0x14` with 1 for each listed id at LOAD. The `vt+0x14`
-target and the meaning of `+7c` were not read, so that the list carries a
-selection is Medium. The mission consumer reads the list only on resume, so
+calls the object's `vt+0x14` with 1 for each listed id at LOAD. That slot
+stores its argument at `+7c`, so the list is the selection. The mission consumer reads the list only on resume, so
 a mission started from the town ignores it. A town document from the install
-holds `[1]`. — SAV-1360
+holds `[1]`. — SAV-1360, SAV-1822
 
 ## SpellBook state
 
@@ -249,6 +248,12 @@ actionx actiony actionz actionphase actionsegments actionspell
 An empty manager still emits both leaves. No rule requires
 `FreeIndex=max(ID)+1`; preserve the allocator field separately from the IDs.
 — SAV-PROJSTORE-428, SAV-PROJCORP-430
+
+The client has this one projectile store, `view+0x9d4`. The unit shot, the cast
+producer and three message arms fill it, and SAVE writes it whole (Medium that no other
+store exists). Four original files with a nonempty list are known besides one resave:
+one with an authorship mark, three named by an older claim. In each the counter is one above the largest key.
+— SAV-1845, SAV-1141, SAV-1321
 
 The writer sources `x/y` from current projectile `+08/+0c`. It emits no
 dedicated launch-point leaf from cached `+28/+2c`. A moving projectile can

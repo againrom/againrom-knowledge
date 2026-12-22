@@ -83,6 +83,10 @@ map-only low block bits and cells outside the sweep are omitted. Construct
 ALM planes first, then apply the saved rows. A zero baseline loses terrain
 blocking. — SAV-BLOCK-011, SAV-BLOCK-012, TERR-PASS-049, TERR-PASS-053
 
+Dynamic bit 0x10 on a cell inside the border is the mark of a damaging area or
+blast. It is saved and restored, has no timer and closes no cell. The border
+rows `1f/1f` hold the same bit and are no mark. — SAV-1838
+
 At mission start the array is consistent with the placed objects. In 9
 distinct restart-slot files (5 maps; 5 original-authored by class, 1 resave of
 project input, 3 unclassified), saved at sub-tick 1, full tick 0, every row
@@ -219,6 +223,23 @@ sole-reader and shipped no-effect clauses are retracted.
 — SAV-CELLLOAD-111, SAV-CELLLOAD-112,
 SAV-CELLLOAD-113, TRIG-CELLTAIL-035
 
+The ground-actor key `+04` is bound like the other nine keys, by saved address
+only. LOAD does not look at actor positions, so a record saved without the key
+has no ground actor. — SAV-1835
+
+LOAD attaches no Building footprint (Medium: indirect calls were not followed).
+A cell names a Building only when the saved table does, and a key is accepted at any value. Building health is not
+read by the recompute: health 0 opens nothing. At map load the attach adds
+column and row without a bounds test and keeps 16 bits, so column 256 is column
+0 of the next row; no shipped placement of known size reaches that case.
+— SAV-1832
+
+A record made for a Building alone has `+00` and `+01` from the planes, `+0c`,
+and zero everywhere else. A resave copies the 52 bytes. A nonzero `+2c..+31`
+comes from a type-9 map record or a script (Medium: direct calls). The original writes the Building
+into a new record first and recomputes the cell after it; a record that already exists gets the Building without a recompute.
+— SAV-1836
+
 ## Session block
 
 After the cell table, terrain `R1360` writes its own u32 identity key and
@@ -230,18 +251,36 @@ SAV-TERRKEY-056; the `2 + 54 × count + 4` measurement stands), SAV-SESS-031
 |---:|---:|---|---|
 | 0 | 400 | `+bd34` | 100 signed trigger-result slots |
 | 400 | 1000 | `+bec4` | Fire-once trigger latches |
-| 1400 | 48 | `+08` | Raw state |
-| 1448 | 400 | `+a828` | Raw state |
-| 1848 | 2508 | `+a9bc` | Self-pointer at block+4; 50×50 diplomacy matrix starts at block+8 |
-| 4356 | 1 | `+a48` | Raw byte |
-| 4357 | 1 | `+a49` | Raw byte |
-| 4358 | 4 | `+a4c` | Raw dword |
+| 1400 | 48 | `+08` | Performance timer of the step: start, end, frequency, elapsed, milliseconds, divisor, scaled time |
+| 1448 | 400 | `+a828` | Zero in all 91 preserved world saves; 0 outside LOAD, from the setup; no reader but Serialize found |
+| 1848 | 2508 | `+a9bc` | Template 1, 1, 0, 0 at block+0..3; self-pointer at block+4; 50×50 diplomacy matrix starts at block+8 |
+| 4356 | 1 | `+a48` | Outside LOAD only stores of 0 found; no reader but Serialize found |
+| 4357 | 1 | `+a49` | Outside LOAD only stores of 0 found; no reader but Serialize found |
+| 4358 | 4 | `+a4c` | Count of timing passes, the divisor of the report's averages |
 | 4362 | 4 | `+b3ac` | Win counter |
-| 4366 | 4 | `+b3b0` | Raw dword |
+| 4366 | 4 | `+b3b0` | Outside LOAD 0 from the setup; its one store of 1 lies in a routine with no caller found |
 | 4370 | 4 | `+b3b4` | Lose counter |
+
+The timer, the count, the array and the bytes are stored into no unit, order or map cell in the code read. LOAD restores them, and a saved
+divisor of 0 in the timer (session `+28`) would fault the order routine (SAV-1078). Each "only" is
+Medium: it rests on a displacement census. — SAV-1868, SAV-SESS-031
 
 The no-world branch has no session/trigger block. Outcome nevertheless survives
 in Player `+3c`. — SAV-SESS-031, SAV-FLAG-027
+
+A town save holds none of the 4,374 bytes: after the byte 0 comes the trailer.
+— SAV-1831
+
+The self-pointer is the session's address in the program that saved. LOAD
+overwrites it, so any value is accepted. — SESS-272. The 400 bytes from `+a828`
+are zeroed at setup and only the serializer names them (Medium for other
+access). — SESS-273
+
+In 29 labelled campaign saves of six maps matrix row 0 and column 0 are zero, and the block of the
+Players holds the map's type-5 rows with 2 on the diagonal. Script action 10
+and blows change single cells of that block, and the SAVE holds them (Medium for
+the saved witness; no labelled file has a changed cell).
+— SESS-271
 
 ### Timer fields in the 48-byte head
 
@@ -386,6 +425,9 @@ A local cell result therefore does not establish a complete item transfer or
 next SAVE. — SAV-SACKCALLER-593
 
 First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` writes the 52-byte payload raw, so slot `+0x10` is saved as the Sack live address for world-made and authored Sacks (`MOVE-338`, High / Medium).
+
+In EN runs of mission 10 the Sack slot held the live address at mission start and after a drop; LOAD kept the Sack ids
+and stored new addresses (MOVE-436).
 
 ## Cell-record misses and the first pass after LOAD (first game)
 

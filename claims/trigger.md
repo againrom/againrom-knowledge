@@ -1407,6 +1407,93 @@ EN original on 60.alm, let the script remove unit 70, SAVE, LOAD, and log the ac
 
 **Extends.** `TRIG-BINDORDER-101` (its Medium on a list writer before the binding), `TRIG-SUBZERO-102`.
 
+## Conditions admitted to the check list
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-251 | The compiled check list holds only built conditions: opcode below 0x10002, every type 2, 3, 4 or 9 parameter resolved. One with an unresolved parameter is reported, gets register 0 and no entry; an unhandled opcode is not refused. | High / Medium | ✔ promoted | [EXP-0754](../experiments/EXP-0754-rom1-editor-2/) |
+
+### TRIG-251
+
+Population: `rom.exe` (one image, EN and RU), static; the condition pass of `R0067` read whole (`L08637`..`L23986`, windows `q6-*`) and its parameter jump table `L15955`.
+
+1. For each authored condition the pass sets a flag to 1 and visits ten parameter slots by type. Types 5, 6, 7 and every type outside 2..9 copy the value; type 8 adds 0xe18; none of them can fail. Types 2, 3 and 4 look an object up (`R0421`, `L00177`, `R0507`) and type 9 looks a building up by its id in the map `[ebp-0x5c]`, which is filled from the structure list (`L23987`..`L23988`; `TRIG-M100-095`) and whose miss reports "Can't resolve building %d."; a zero result clears the flag.
+2. Flag 1: the record is appended to the session check list (`L13856`) and the register counter rises. Flag 0: the node's map entry becomes 0, a message is reported (`R0422`), nothing is appended and the counter stays.
+3. Opcode 0x10002 stores its value into the session register and raises the counter without an entry. A larger opcode does neither and is not reported; its id keeps the register the next condition takes (`TRIG-BINDORDER-101`).
+4. The opcode itself is not checked in this pass. A node with an opcode no check arm handles and resolvable parameters is therefore in the list.
+5. The builder has two direct callers, `L01841` and `L00959`. The map editor compiles no such list; it keeps every node (`ALM-SAVE-252`).
+
+**Confidence.** High for items 1 to 4: the pass was read whole, and the alternative of one entry per authored node is excluded by the branch at `L23989`. Medium for item 5's second half, which rests on the editor's load and save paths.
+
+**Extends.** `TRIG-BINDORDER-101` (its build rule for conditions, given there without the parameter types).
+
+## Checks 5 and 18, trigger areas and parameter fields of the editor
+
+Static reads of `rom.exe` (`TRIG-239`) and of the EN `Map Editor.exe` (`TRIG-240`, `TRIG-241`). Windows are files of the experiment's `evidence/nav`.
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-239 | Checks 5 and 18 read no relation word, player or roster slot: each compares only the bound unit's state `+0x54` with 0x10. Check 5 writes 0 or 1; check 18 adds one to the lose counter. No party side enters them. | High | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
+| TRIG-240 | The EN editor has no tool found that draws or writes a trigger area (Medium): box and circle bounds are cell numbers in the check's parameter fields, X and Y prefilled from the cell clicked with the trigger tool. | High / Medium | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
+| TRIG-241 | EN editor script parameters: picking a catalogue entry fills number fields with its defaults, replaced by the clicked object's group (type 2) or id (4, 9) or cell x (5), y (6). No target list or target opening was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0748](../experiments/EXP-0748-rom1-editor-1/EXP-0748.md) |
+
+### TRIG-239
+
+Windows `q1-*` of the plan `g1-game` (`rom.exe`); the question assumed that both checks evaluate the party's side.
+
+- The evaluator `R0433` jumps through the table `L12295` by opcode - 1. Entry 5 is `L23990`; entry 18 is `L23991`, which calls `R1288`.
+- Check 5: `[check+0x30]` is the bound unit. State `+0x54` equal to 0x10 writes 0 to the check's result, anything else 1 (`L21404..L21408`).
+- Check 18: the same compare; when equal it increments `session+0xb3b4` and writes no slot (`L23992..L06661`). Both bodies are read to
+  their end.
+- The relation bytes at `session+0xa9c4` are read by check 10, `R1085`: `[first * 50 + second + 0xa9c4] & 3` into the slot
+  (`TRIG-DIPLO-020`). In a displacement census of 35 hits the only other hits in `R0433..L23993` are the four in instant
+  processing, `R0262`.
+- So the relation words of the type-5 record (`ALM-GRP-041`) select no side for checks 5 and 18; the unit the author names does.
+
+**Confidence.** High: both arms are read whole.
+
+**Extends.** `TRIG-CHECKGEOM-130`, `TRIG-DIPLO-020`.
+
+### TRIG-240
+
+Windows `q2-*` and `q6-pass-*` of the plan `e1-editor`; census `q2-tool-writers`.
+
+- The tool word `[L14535]` gets the constants 0x8007, 0x8008, 0x8009, 0x8025, 0x8028, 0x8032, 0x8043, 0x804a, 0x8053 and 0xe125, or a saved earlier value. The
+  trigger tool is 0x8053.
+- Its left click opens the Trigger Manager and passes the clicked cell x and y, the object id and its group, each 0 without an object
+  (`L15522..`). The manager hands them to the Instance and Check manager dialogs, which offer them as parameter values (`TRIG-241`).
+- Tool 0x8032 stores two clicked cells as an ordered rectangle in the view, `+0x70..+0x7c` (`L15519..L23994`). It writes no check; copy, cut and
+  paste use the rectangle.
+- The cell painter marks the two selection corner cells and the cells of type-9 entries, in one colour for kinds 0 to 3 and one each for 4 and 8 (`L23995..L23996`). No area of a
+  check is painted in the code read.
+- Units and comparison come from the game: check 2 is true inside `p0 <= x <= p2`, `p1 <= y <= p3` in cells (`TRIG-CHECKGEOM-130`), and the
+  circle of check 3 compares the cell distance of `TRIG-DIST-014` with its radius. The editor compares nothing.
+
+**Confidence.** High for the tool values, the two click handlers and the passed values. Medium for "no tool": the bodies of the minimap and
+of the tools 0x8007, 0x8008 and 0x8025 were not read for this.
+
+**Extends.** `TRIG-EDITTRIG-117`.
+
+### TRIG-241
+
+Windows `q6-*` of the plan `e1-editor`; the instance and the check dialog have parallel code.
+
+- On a new selection of the operation list the dialog copies the entry's ten parameter names, types and default values (`L23997..L23998`) and
+  prints each default into a text field.
+- Then by type: 2 prints the clicked object's group, 4 and 9 its id, 5 the clicked cell x, 6 the clicked cell y (`L23999..L24000`; checks
+  `L24001..L24002`). The clicked values are 0 when no object was under the click. Types 1, 3, 7 and 8 keep the default.
+- The field is text; its number is converted when the node is stored (`TRIG-EDITITEM-126`). No name of a unit, player or item is
+  looked up in these handlers.
+- Validate walks all nodes. For types 4 and 9 with a value below 10000 it searches the map's objects by id and reports each missing one,
+  then the number of errors (`L15644`, `L15645`). It does not change a node and does not open the object. Types 2, 3 and 8 are not
+  validated.
+- The addresses the question names are routines of `rom.exe` (`ALM-360`).
+
+**Confidence.** High for the prefill and Validate instructions. Medium for the absence of a record picker: the message maps of the two dialogs were
+not read whole here.
+
+**Extends.** `TRIG-EDITITEM-126`, `TRIG-EDITTRIG-117`.
+
 ## Ordinal 10006, the Healer trigger and a missing key at the binding (EXP-0740)
 
 | ID | Claim | Confidence | Status | Evidence |

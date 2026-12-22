@@ -73,8 +73,9 @@ with integer `1000/rate` sub-tick intervals. — MENU-148
 
 The read slider/base bodies contain no direct shared-click request. Captured
 effects/speech release invokes the dialog preview; music release has no
-dialog-local preview. Associated focus calls and the effects change's posted
-`0x484` receiver prevent complete sound closure. — MENU-149, MENU-150
+dialog-local preview. Associated focus calls prevent complete sound closure; the
+effects change's `0x484` runs one ambient scan (ANIM-448). Capture outlives a
+focus loss (MENU-401). — MENU-149 (amended), MENU-150
 — MENU-118, MENU-074 (amended), MENU-076 (amended; row-retention clause partially retracted)
 
 The sound configuration initializer sets all three volume maxima to 5000
@@ -89,8 +90,8 @@ to -5000 at the default range (Medium: range writers not searched). The position
 itself is not stored. — MENU-308
 
 The selected settings builders request these 24-pixel-high rectangles.
-They are constructor geometry, with the existing owner confidence limits.
-— MENU-073, MENU-075
+They are constructor geometry, with the existing owner confidence limits; the
+Game Options rectangles are High. — MENU-073 (amended), MENU-075, MENU-400
 
 | Owner / slider | Requested rectangle |
 |---|---|
@@ -127,13 +128,25 @@ list in the image. — MENU-121
 
 | Owner | List id | Initial list rectangle | Bar id |
 |---|---:|---|---:|
-| SAVE/LOAD | 3 | `(40,128,W-64,272)` | 10 |
+| Save | 3 | `(40,128,W-64,272)` | 10 |
+| Load | 3 | `(40,92,W-64,284)` | 10 |
 | Sound Options | 3 | `(40,80,W-64,170)` | 10 |
 | Cutscene chooser | 2 | builder rectangle, right reduced by 24 | `0x29b` |
 
 Each passes font1. Pitch is font height plus 4; the list bottom becomes
 `top+floor(height/pitch)*pitch+2`. Its attached bar is 24 wide and uses
 that adjusted bottom. — MENU-120, MENU-121
+
+The Load dialog is 488 x 360, centred: at 640 x 480 it is (76,60)..(564,420).
+Its list paints the parent's background and four bevel lines for every visible
+row, with or without an entry: (8,8,8) at the top and left, (94,115,101) at the
+bottom and right. An empty row has nothing else. The selected row is darkened at
+level 10 before its text at (left+4, row top). The buttons start 24 below the
+adjusted bottom and are 24 high: Load at 3..7, Delete at 8..12 and Cancel at
+13..17 twentieths of the width. Each is background, centred label, dark lines at
+the right and bottom and light lines at the top and left. The label takes the active ink under the
+pointer too, and the line colours swap only while pressed with the pointer inside.
+A disabled one is darkened at level 3. — SESS-296
 
 Selection is clamped to the item count and brought into view. The bar
 position/count pair is `(selection,count)`, rather than `(top,count-visible)`.
@@ -145,12 +158,13 @@ selected key table. Down selects and posts `0x46d`, up `0x472`, and
 double-click `0x444`. Help uses a derived text control with a different
 top-line setter/range; its contract is separate. — MENU-120, MENU-078, MENU-079
 
-The saved header title is appended to the list string bank. Paint slot
+The saved header title is appended to the list string bank, by the Save builder at
+`L13385` and by the Load builder at `L23754`. Paint slot
 `+2c`, `R2146`, calls row slot `+7c`, `R2147`, which retrieves the
 string and draws it through `R0571`. Font1 slot `+14`, `R0767`,
 reaches byte converter `R0793`. This establishes an in-image renderer;
 native glyph pixels and malformed-label clipping remain Unknown.
-— MENU-122
+— MENU-122, SESS-296
 
 ## Double clicks
 
@@ -166,6 +180,10 @@ compares press times to form a double click, a negative bounded to the routines
 read. The `0x203` arm sets no left-button flag, so no held-button repeat
 follows it. The game building a `0x203` of its own is excluded for literal
 message ids only. — MENU-143
+
+The poll `R0370` posts the held-button repeat (message 0x400, `wParam` 1) when more than 150 ms passed since the last mouse message
+and then more than 66 ms after each repeat. It runs from 260 direct call sites and has no rate of its own; the delivered rate on a
+screen is Unknown. — MENU-412
 
 | Screen | First press (`+0x54`) | Double click (`+0x5c`) |
 |---|---|---|

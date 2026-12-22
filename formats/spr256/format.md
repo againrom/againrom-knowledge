@@ -143,10 +143,13 @@ overlay's `vt+0x34` with the five-argument `vt+0x18` (`SPR256-STR-040`,
 `SPR256-077`).
 The recovered plain half-colour painter computes
 `((destination16>>1)&mask)+((palette16[index]>>1)&mask)` for opaque boundary
-pixels; masks are 0x7bef (RGB565) and 0x3def (RGB555). The backpack painter
-gates this overlay with Smoothing. Native full composition, mirrored paths
-and coverage of other drawable families remain Unknown. — SPR256-OVL-014,
-TOWN-SMOOTH-460
+pixels; masks are 0x7bef (RGB565) and 0x3def (RGB555). The mirrored painter
+computes the same from the right edge leftwards. Static objects, trees,
+structures and units draw the overlay with the base's frame index and shade
+row; of these only units mirror, base and overlay together. Smoothing gates it,
+except for class 69. Native full composition and the coverage of the other
+drawable families remain Unknown. — SPR256-167,
+SPR256-OVL-014, TOWN-SMOOTH-460
 
 - **Open anomaly** (SPR256-OVL-015): `cursors/attack.256` + `cursors/pickup.256` are the
   only zero-low-palette sprites with **no base sibling**; they carry their own partial
@@ -277,11 +280,10 @@ with the index (70 at frame 0 to 317 at frame 5; `ITEM-321`; Medium for the draw
 
 ## Unknowns
 
-- The `spritesb` overlay uses the base palette; plain-loop half-colour arithmetic
-  is measured, while native full composition and unmeasured paths remain Unknown.
-  `SPR256-OVL-014`'s clause that nothing loads the pair together is superseded;
-  whether the structure and backpack `vt+0x18` pairings shade the overlay through
-  the base's table row is Unknown. The pairing of the one paired `…b.256` with
+- The `spritesb` overlay uses the base palette and, by `SPR256-167`, one
+  half-colour formula in both loops; native full composition remains Unknown.
+  `SPR256-OVL-014`'s clause that nothing loads the pair together is superseded.
+  Whether the backpack's `vt+0x18` pairing uses the base's table row is Unknown. The pairing of the one paired `…b.256` with
   a nonzero low palette rests on name and frame count, since no pair list is
   committed (`SPR256-PAL-013`). — SPR256-OVL-014, TOWN-SMOOTH-460
 - The attack/pickup resources have a nonzero reserved byte in the nominal

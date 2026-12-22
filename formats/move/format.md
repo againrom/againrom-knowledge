@@ -62,3 +62,7 @@ cell in the walk arm's own instructions (Medium in play); the re-search counter 
 
 Runtime member offsets identify original in-memory fields. Wire offsets and
 byte order are stated separately in the relevant layouts.
+
+## Escort end, distances, swing counter and map rows (first game)
+
+- A near search clears all labels before it writes its own, and the unit takes the first cell of the new route at each cell centre; labels of an earlier search steer nothing (MOVE-440, High / Medium).

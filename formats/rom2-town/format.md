@@ -1598,7 +1598,7 @@ the presses of Accept, Delete and Cancel request Click_Ok, Delete and Undo, Rena
 painter compares no row (R2-ENGINE-3932). The EN builders `L2.16933`, `L2.16934` and `L2.16935` create base buttons
 with the listed commands; child 0xa of view `L2.08707` is disabled while its +0x68 is 0, and which screens and buttons
 the owner's names denote is Unknown (R2-ENGINE-3934). These claims amend R2-ENGINE-246, R2-ENGINE-1304,
-R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220], R2-ENGINE-1852 and R2-ENGINE-2759.
+R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220 and R2-ENGINE-5288], R2-ENGINE-1852 and R2-ENGINE-2759.
 
 ## Multiplayer Inn right panel and character panel controls
 
@@ -1860,7 +1860,6 @@ spell is an effect (R2-ENGINE-5199, High / Medium).
 **Shop without a record.** On a map with Session +0x74 set, a Shop without a type-11b entry of its id reads an unset record, so
 its stock is undefined. No installed map has one (R2-ENGINE-5198, High / Medium / Unknown).
 
-
 ## Second-game client set 1
 
 **Portrait.** The 88 x 108 portrait shows a 72 x 92 cut from (36, 140) of a 160 x 240 drawing, placed at (8, 7). Types 0x40..0x66
@@ -1878,3 +1877,16 @@ starts at 0 (R2-ENGINE-5255, High / Medium).
 **EnterInn gate (RU).** The caller compares the application mode word +0x63c with 2, the campaign. When it differs, the caller skips
 EnterInn, the list of returned offers, variable 0x300, the town person producer that gets that list and one client dispatch, and sends a
 record whose byte +9 is 0x38 (R2-ENGINE-5403, High).
+
+## Card grade, sell guard and mission strip (additions)
+
+
+A map-placed creature's owner is a registered Player, whose key is at least 1 while one of 1..31 is free, so the card is not complete through owner key 0. Its grade is 0
+with 0 or 1 credited kills and 1 with 2 or 3 (R2-ENGINE-5500, High / Medium; amends R2-ENGINE-1269).
+
+The sell button recomputes the total and sends nothing when it is 0; a negative total would pass, and whether installed goods give one is Unknown. The server adds the payout to the purse
+without comparing the sum with 0 (R2-ENGINE-5507, High).
+
+A release over the mission strip takes the cell from x only: index = (x - 32 - m) / 80 + first shown cell, m = ((width - 240) mod 80) / 2. For y of 0
+or more the first shown cell answers left of the strip, and the last shown cell right of it when it holds an item. Both ends give -1 for y below 0, and so
+does a cell past the end of the list: the item is then appended, or goes before a last gold entry (R2-ENGINE-5508, High).

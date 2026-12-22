@@ -26,7 +26,7 @@ committed and are reproducible only by running `tools/ghidra/DecompAddrs.java` a
 |---|---|---|---|---|
 | R2-SESSION-560 | ROM2 Session +0xa728..+0xa8b7, +0xa48 and +0xa49: the EN sweep's byte operands are zero stores and the archive transfer; the 400-byte block's three sites (RU too) are init and the archive. | High / Medium / Unknown | ● active (amended) | [EXP-2238](../experiments/EXP-2238-rom2-save-mission/EXP-2238.md) |
 | R2-SESSION-561 | Each pass of EN turn routine L2.00503 adds 1 to register 999 through the script tick and 1 to Session +0xa4c, with no test around either add (the tests are +0xbbe8 for the terrain recount and the group loop's end). | High / Medium | ● active (amended) | [EXP-2238](../experiments/EXP-2238-rom2-save-mission/EXP-2238.md) |
-| R2-SESSION-562 | EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block. | High / Medium / Unknown | ● active | [EXP-2238](../experiments/EXP-2238-rom2-save-mission/EXP-2238.md) |
+| R2-SESSION-562 | EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block. | High / Medium / Unknown | ● active (amended) | [EXP-2238](../experiments/EXP-2238-rom2-save-mission/EXP-2238.md) |
 | R2-SESSION-563 | Outpost slot 1 makes two direct calls in EN and RU, a destructor shape, and no direct archive call; the RU map Inn's slot +8 is Building Serialize itself, so neither class transfers own fields through these slots. | High / Medium / Unknown | ● active (amended) | [EXP-2238](../experiments/EXP-2238-rom2-save-mission/EXP-2238.md) |
 
 ### R2-SESSION-560
@@ -113,6 +113,8 @@ auto-casting set one way, set it the other way in the options, load the save and
 **Amends.** R2-SESSION-152 (the later writer). Uses R2-ENGINE-677, R2-ENGINE-324, R2-ENGINE-1894, R2-SESSION-164.
 
 **Evidence.** [EXP-2238](../experiments/EXP-2238-rom2-save-mission/EXP-2238.md) question 7.
+
+**Amended.** R2-ENGINE-5280: a mission LOAD sends the message at L2.11419, before the first command; a town LOAD has no direct send (Medium).
 
 ### R2-SESSION-563
 
@@ -2001,7 +2003,7 @@ settle eligibility and player-visible locale behavior.
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-163 | Town and postmission preference preservation remain Unknown over the acquired EN/RU executable windows; complete transition and writer chains were not joined. | Unknown | ✔ promoted (amended, branch candidate) | [EXP-2050](../experiments/EXP-2050-rom2-autocast-cadence/) |
-| R2-SESSION-164 | Paired EN/RU serializers request a 36-byte preference block in both archive directions; complete successful LOAD restores its saved byte+0x20, but the final cold-LOAD value remains Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2050](../experiments/EXP-2050-rom2-autocast-cadence/) |
+| R2-SESSION-164 | Paired EN/RU serializers request a 36-byte preference block in both archive directions; complete successful LOAD restores its saved byte+0x20, but the final cold-LOAD value remains Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2050](../experiments/EXP-2050-rom2-autocast-cadence/) |
 
 ### R2-SESSION-163
 
@@ -2047,6 +2049,8 @@ Cold-load a SAV with preference 0x09 against application 0x39 on mission 10,
 then reverse the values and record the final Player byte in each locale.
 
 **Evidence.** [EXP-2050](../experiments/EXP-2050-rom2-autocast-cadence/)
+
+**Amended.** R2-ENGINE-5280: after a mission LOAD the application's value is sent and stored over the saved byte (EN; delivery inside the entry's tick Medium); a town LOAD has no direct send (Medium).
 
 ## Hero inventory in SAV
 
@@ -5530,7 +5534,7 @@ selection, a move order and no chat input would settle both.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-341 | 18 ROM2 mission-10 files hold 4 Bat_Sonic.4, 6 Squirrel and 10 Foot_Animated records each; game0044 stores all 20 alive, game0045 6 squirrels and 4 feet in the dead list, game0046 all 16 there. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2116](../experiments/EXP-2116-rom2-mice-revival/RESULTS.md) |
+| R2-SESSION-341 | 18 ROM2 mission-10 files hold 4 Bat_Sonic.4, 6 Squirrel and 10 Foot_Animated records each; game0044 stores all 20 alive, game0045 6 squirrels and 4 feet in the dead list, game0046 all 16 there. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2116](../experiments/EXP-2116-rom2-mice-revival/RESULTS.md) |
 | R2-SESSION-342 | Original resaves keep the Againrom creature values (+0x136 0, names, bag +0x1c 0, dead +0x58 0, +0x48 10; bat spell slots 0); game0043 to game0046 changes keys, position, health by -1, command blocks, bat +0x138, +0x1c0. | High / Medium | ✔ promoted (branch candidate) | [EXP-2116](../experiments/EXP-2116-rom2-mice-revival/RESULTS.md) |
 
 ### R2-SESSION-341
@@ -5595,6 +5599,8 @@ cells (20, 29..31), (25..27, 22) and (37..39, 14..16) for two minutes and
 note which creatures are drawn, move or vanish.
 
 **Evidence.** [EXP-2116](../experiments/EXP-2116-rom2-mice-revival/RESULTS.md).
+
+**Amended.** R2-ENGINE-5282: +0x58 is the strike substate and +0x5c the strike or cast target, which death leaves as they were.
 
 ### R2-SESSION-342
 
@@ -5966,6 +5972,7 @@ reproduced (the reproduction stopped at the scan limit before the saves), and
 the save reader.
 
 **Evidence.** [EXP-2122](../experiments/EXP-2122-rom2-no-route/RESULTS.md)
+
 ## Human saved modifier attack bytes
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -6167,6 +6174,7 @@ No save was newly opened. R2-SESSION-306's already-published rom2-gog-original-2
 **Amends.** R2-SESSION-158's cold-LOAD Unknown remains; the distinction between a requested bank transfer, saved-value evaluation and delivered first frame is explicit.
 
 **Evidence.** EXP-2137 RESULTS.md question 8; out-fourth/*-scenario-save-load.txt; existing R2-SESSION-306 evidence at its own grade.
+
 ## Creature kill-grade block in files
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -6865,6 +6873,7 @@ at connect, the first message after accept, which arm answers type 4) and for ea
 **Amends.** Narrows R2-ENGINE-615 (the server sender of type 6 is `L2.09477`) and R2-SESSION-486 (type 6 is sent before the hero test). Uses R2-ENGINE-532, R2-ENGINE-613.
 
 **Evidence.** [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 5.
+
 ## ROM2 town save: catalogue rebuild, selection keys and the REG signature check (EXP-2239)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -6966,6 +6975,7 @@ whose available list holds a kind 2 id and compare the saved ids.
 **Amends.** Narrows R2-ENGINE-956's unread `L2.05734`: its body copies eight dwords from `L2.11406` and calls the `RaiseException` import (EN).
 
 **Evidence.** [EXP-2239](../experiments/EXP-2239-rom2-save-town/EXP-2239.md) question 10.
+
 ## ROM2 town save: place rectangle and automatic-casting send sites (EXP-2240)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7174,6 +7184,10 @@ R2-SESSION-153, R2-SESSION-163, R2-SESSION-164, R2-SESSION-486, R2-SESSION-596.
 **Amended.** R2-ENGINE-2838 re-reads the sender, its one call site, the arm and the join call in EN and adds the order of the creator call before mission entry on the departure path; the argument at the four call sites and the sender population stand as read in R2-SESSION-486.
 
 **Evidence.** [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 3.
+**Amended.** R2-ENGINE-5280: the town route of a LOAD has no direct send, so the saved byte stays there (Medium).
+
+**Amended.** `R2-ENGINE-5506` reads Player 0's byte in 25 original saves, none known as RU: 0xff in 5 town saves before the first mission, 0x19 in 6 later town saves and 14 mission saves.
+
 ## ROM2 second-game save: Outpost Serialize and LOAD words (EXP-2242)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7196,6 +7210,7 @@ RU and EN `allods2.exe`; row `building serialize L2.02582/L2.01659` (127 rows ea
 **Builds on.** R2-ENGINE-510, R2-ENGINE-618, R2-ENGINE-1221, R2-ENGINE-1222, R2-ENGINE-1398, R2-ENGINE-1817, R2-ENGINE-1818, R2-ENGINE-2372, R2-ENGINE-2484, R2-ASSET-120, R2-ENGINE-1670, R2-SESSION-314, R2-SESSION-325, R2-SESSION-502, R2-SESSION-503, R2-SESSION-563.
 
 **Evidence.** [EXP-2242](../experiments/EXP-2242-rom2-store-outpost/EXP-2242.md) question 3; `evidence/native/08`, `09`; the Building Serialize listings are the committed EXP-2237 `native/19/code-L2.02582.txt` and EXP-2078 `evidence/derived/code/en-building-serialize-L2.01659.txt`.
+
 ## ROM2 mission-save LOAD sections and precedence (EXP-2245)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7369,6 +7384,7 @@ Composition of R2-ENGINE-2567, R2-ENGINE-2618, R2-ENGINE-2619, R2-ENGINE-2620, R
 **Evidence.** [EXP-2247](../experiments/EXP-2247-rom2-hall-casters/EXP-2247.md) question 2; passes 6 to 12.
 
 **Amended.** R2-ENGINE-4200: the callers of the setter are the four named; the callers of L2.11414 and L2.11413 are R2-ENGINE-2567's.
+
 ## ROM2 save over an existing file (EXP-2259)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7876,6 +7892,7 @@ field).
 **Evidence.** [EXP-2248](../experiments/EXP-2248-rom2-mp-character/EXP-2248.md) question 4; passes 1, 2, 11 and 12.
 
 **Amended.** R2-ENGINE-3730: the header bytes at `L2.16121..L2.16135` lie in the zero-fill part of `.data`, so they are 0 until a 0x76 bag message is built.
+
 ## ROM2 LOAD of campaign state and the server's character file without worn items (EXP-2322)
 
 | ID | Claim | Confidence | Status | Evidence |

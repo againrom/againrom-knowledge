@@ -1143,6 +1143,7 @@ Instrument: Capstone linear decode of the EN image, passes N24, N25 and N27; cou
 **Unknown.** The handler of the settings keys in phase 3 or a networked session. The run that settles it: the EN original in a phase-3 session, pressing a settings key with a breakpoint on the frame's key routine.
 
 **Amends.** `SESS-PACE-018`: the `0x401` sends are direct virtual calls, not posts.
+
 ## The join walk's drop point (EXP-0694)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -1177,6 +1178,7 @@ store to `+0x60` through a computed address or by another routine is outside thi
 
 **Amends.** None. **Extends.** `PARTY-056` (the tail after `L20389`), `HERO-255`. **Builds on.** `SESS-091`,
 `MISSION-DROP-011`, `MISSION-DROP-002`.
+
 ## Message 0x96 at mission entry (EXP-0715)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -1207,43 +1209,100 @@ nothing.
 **Unknown.** The elements of `[L00380]` in a single-player session. Settle with a breakpoint on `R0217` from
 `L22344` at a campaign start, logging the record's `+0xa` and `+0xd`.
 
-## First executor pass after a LOAD (EXP-0734)
+## Chat lines, screenshot, saving place and typed letters (EXP-0739)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-223 | After a ROM1 LOAD no post-load hook calls the order executor; when `app+0x6b8` is nonzero and `app+0x6bc` is not 3, the first call is the actor walk of the first sub-tick inside `R0099` | High / Medium | ● active | [EXP-0734](../experiments/EXP-0734-rom1-saves-3/EXP-0734.md) |
+| SESS-247 | ROM1 keeps 14, 16 or 22 message lines, chat included, at the top left. Alt+S writes `Allods%04d.bmp`, 24-bit, to the current directory, from 0 in each run. Town keeps the lines undrawn; Alt+S works on any screen (both Medium). | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
+| SESS-248 | A ROM1 saving place ends the player's connection when `[L06743]` is 4 (own TCP/IP), and the server then removes a Player with `+0x3d` set; any other value exports the character and can post string 203. No arm read writes a SAVE. | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
+| SESS-249 | On RU a typed uppercase Cyrillic letter that Windows sends as 0xC0..0xDF (Medium) is stored as 0x80..0x9F (CP866), case kept; on EN every typed or shipped byte stays, so a label draws font record byte minus 0x20. | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
 
-### SESSION-223
+### SESS-247
 
-Windows `evidence/nav/r2-rom1/q9-win-*.txt`, `evidence/nav/r5-rom1/q7-win-R0037.txt`,
-`evidence/nav/r6-rom1/q4-win-R0016.txt`, `q4-win-R0043.txt`; window
-`evidence/nav/r10-rom1/c-win-R0455.txt`; censuses `evidence/nav/r2-rom1/q10-callers-dtor.txt`,
-`evidence/nav/r9-rom1/q4-callers-4.txt`.
+Windows `evidence/nav/r9-rom1/q3-rect.txt`, `q3-post.txt`, `q3-expire.txt`, `q3-lines.txt`, `q3-place.txt`, `q3-callers2.txt`,
+`evidence/nav/r2-rom1/q3-keys.txt`, `q3-frame.txt`, `q3-viewmsg.txt`, `q3-idle.txt`, `q3-chatctor.txt`, `q3-chatinsert.txt`,
+`q3-viewowner.txt`, `q3-name.txt`, `evidence/nav/r1-rom1/q3-shot.txt`, `q3-counter.txt`, `q3-shotcallers.txt`.
 
-- LOAD suffix. After the archive, `R0414` repairs identities: the live actors, the dead list, the cell records
-  (`R1597`), the AI manager (`R1485`) and the effects (`R1126`). It stores server `+0x2c` = 1. None of the
-  calls is the executor.
-- Start. `R0099` runs the LOAD at `L06688`. With `app+0x6bc` = 3 it leaves for `L13472` (`L23203..L23204`).
-  Otherwise it sends the entry message at `L03843` and then runs the stepper `R0147` at
-  `L03780` when `app+0x6b8` is nonzero. The stepper calls `R0193`: request drain, effect pass `R0426`, actor walk
-  `R0427`. The walk calls each actor's slot `+0x18`, `R0037`, which calls the executor `R0016` at `L00086`.
-- Executor callers. Two: `L00086` and `L00087` in `R0038`. `R0038` has no direct caller.
-- Gates. The actor tick calls the executor for an actor with positive health, action other than 0x10 and `+0x3c`
-  nonzero (`AI-455`, `SAV-1421`).
-- Route continuation. An actor between centres is advanced by `R0039` in the progress-3 arm (`L06938`) and at the
-  head of the walk `R0178` (`L02035`) and of the pursuit pass `R0043` (`L06114`). At a centre a route is used by
-  pending kind 1 (walk), 5 (attack) and 8 (cast on a target), which call one of those two. No LOAD routine read here
-  builds a route; the saved lists are read back (`SAV-1590`, `SAV-1406`).
+- The list is the shared message list; notices use it too, not only chat (`MISSION-MSGLINE-056`).
+- Capacity: `R1279` stores `(view height / (font height + 2)) / 2`: 14, 16 or 22 for a view of 480, 576 or 768 pixels. In the host console
+  (`campaign+0x6bc` = 3) it is `(screen height - 480) / (font2 height + 2) + 14`.
+- Layout: the lines start at 8,8 of the view, 17 pixels apart, the newest last (`MISSION-MSGLINE-056`, `MISSION-MSGLINE-057`).
+- Chat entry: `R1253` makes a box as wide as the view and 3 text rows high; `L21737` puts it at the bottom, above the open
+  inventory and spell book. `L23217` wraps by pixel width and refuses a letter that would start a fourth row. There is no letter count.
+- Age: `R1281` adds the time since its last call and compares the sum with the duration of the oldest line. When the sum is larger it
+  removes that line, one per call, and starts the sum again at 0.
+- Town: `R1281` has one caller, message 0x401 (`L06534`). The idle loop sends no 0x401 while `campaign+0x3dc` bit 0 is clear, and the map
+  frame `R0379` returns at once. So the lines stay in the list. The list object lives in the map view, which is built once.
+- Back on a map the first 0x401 pass counts the town time and removes at most the oldest line: only when the sum is larger than its duration. The others then get their full time.
+- Screenshot `R1200`: the name uses the counter `[L23218]`, which only this routine touches. It is 0 at process start and grows by 1 per
+  call. The file is created anew with a bare name, so a later run overwrites the files of an earlier one.
+- Calls: Alt+S (`L23219`; key 0x53 with the Alt flag 0x2000), and each step of the capture loop `R0260` when `campaign+0xbc` is set. The key
+  arm tests no screen, phase or dialog. The team letter arm next to it does test `+0x3dc`.
 
-**Confidence.** High for the call chain and the executor's caller census. Medium for the list of kinds, read from the
-call sites rather than from the whole executor, and for the absence of a route build, bounded by the suffix's direct
-calls.
+**Confidence.** High for the formula, the age rule, the callers and the file. Medium that nothing else empties the list in town, and that
+the Alt+S message reaches the main window on every page: neither was run.
 
-**Unknown.** With `app+0x6b8` = 0 the idle arm is the network client, which calls the stepper nowhere (`SESS-IDLE-007`).
-With `app+0x6bc` = 3 the idle arm `R0455` calls it (`L03779`); that branch of the start routine was not followed.
+**Unknown.** Run: post a chat line, end the mission, wait a minute in town, start the next mission; press Alt+S in the town and in the main
+menu and list the current directory.
 
-**Amends.** `SAV-CROSSNEXT-585`, `SAV-TURNLOAD-822` (their Unknowns on the first driver). **Extends.** `SAV-1590`,
-`SAV-1406`, `AI-455`, `SAV-1421`, `SESS-IDLE-007`, `SESS-PACE-018`.
+**Extends.** `MISSION-MSGLINE-056`, `MISSION-MSGLINE-057`, `MENU-241`, `MENU-062`, `ANIM-280`.
+
+### SESS-248
+
+Windows `evidence/nav/r1-rom1/q4-use.txt`, `q4-find.txt`, `q4-drop.txt`, `q4-drain.txt`, `q4-export.txt`, `q4-chr.txt`, `q4-expire.txt`,
+`q4-expirecallers.txt`, `q4-config.txt`, `evidence/nav/r2-rom1/q4-setmode.txt`, `q4-release.txt`, `q4-endpoint.txt`, `q4-names.txt`, `q4-stepper.txt`,
+`evidence/nav/r3-rom1/q4-enum.txt`, `q4-choose.txt`, `q4-cfg1.txt`, `q4-cfg2.txt`, `q4-s7.txt`,
+`evidence/nav/r10-rom1/q4-caller2.txt`, `evidence/nav/r11-rom1/q4-delete.txt`, `evidence/nav/r12-rom1/q4-delimp.txt`.
+
+- The value is the connection mode. The provider list maps DirectPlay serial to 0, modem to 1, IPX to 2 and TCP/IP to 3
+  (`L23220`). Mode 4 is an own entry named `TCP/IP` (`L23113`) with its own socket code (`L23221`, `L23222`).
+- Mode 4 comes from that list entry or from the two network starts `R1664` and `R1665`. New campaign and LOAD call no setter.
+- Mode 4: the use action finds the player's connection (`L08057`), closes it (`L12801`, `L23223`, `L23222`), empties the queues and stores the full
+  tick in `Player+0x50`. The next pass of `R1132` (sub-tick 12 of a full tick, a later full tick), for a Player whose byte `+0x3d` is not 0
+  (`L23224`), takes the actors off the map, deletes `chr\%s\lockflag` when `Player+0x64` holds a name (`L23225`), sends message 0x97 and
+  removes the Player. A Player with `+0x3d` = 0 is skipped.
+- The pass has two direct callers: `L06009` in the counter route `R0147`, when the sub-tick modulo 16 is 12, and `L06008` in the
+  thread loop `R0075`, once per turn. What starts that loop was not read here.
+- Any other mode: `L12802` needs `Player+0x28` = 0 and `Player+0x34` set. It stores the full tick in `Player+0x1c`, writes the hero into a
+  memory block (`R1375`), and sends it as message 0xbe when `Player+0x3e` is set. The client posts string 203, "Your character is saved."
+  (`TEXT-UI-042`; that arm is not in these windows).
+- The character file `chr\%s\%u%u.chr` or `%u%u.chr` is written only when `server+0x150` is 0 and `server+0x0c` is not 0. In a local
+  campaign `server+0x0c` is 0 unless the map holds more than one player, so no file is written.
+- No arm read calls the document writer.
+
+**Confidence.** High for both arms, the mode names and the file test. Medium for the local campaign: the initial value of
+`[L06743]` was not read, only that no setter runs on its path.
+
+**Unknown.** What the player sees at the drop. Run: a local network game in mode 4, use the class 66 building of a map that has one, and
+watch both programs for two full ticks.
+
+**Amends.** `AI-484`: the effect of both branches is read. `SESS-102`: the callers of `R1132` and the delete are read. **Extends.** `TEXT-UI-042`.
+
+### SESS-249
+
+Windows `evidence/nav/r2-rom1/q9-map.txt`, `q9-lower.txt`, `q9-display.txt`, `q9-name.txt`, `q9-append.txt`, `q9-chat.txt`, `q9-multi.txt`,
+`q9-selector.txt`, `q9-callers.txt`.
+
+- Typed bytes pass `R1517`. With the selector `[L06203]` = 1 (RU) it adds 0xc0 to 0xC0..0xEF and 0xf0 to 0xF0..0xFF, modulo 256. So 0xC0..0xDF
+  become 0x80..0x9F, 0xE0..0xEF become 0xA0..0xAF, and 0xF0..0xFF become 0xE0..0xEF. Bytes 0x80..0xBF stay, so typed Yo (0xA8, 0xB8) is not
+  mapped to its CP866 code.
+- With any other selector the byte is returned unchanged.
+- The routine has 6 direct callers. Name entry `R1480` takes at most 10 bytes, chat entry `R1258` needs a byte of 0x20 or more, and the
+  long text entry is `R1267`. None of the three changes the case.
+- The lower-case routine `R1173` maps 0x80..0x8F to 0xA0..0xAF and 0x90..0x9F to 0xE0..0xEF on RU. Its callers handle the hotkey letters of labels; it does
+  not touch stored text.
+- Drawing passes `R0793`: on RU 0x80..0xAF gain 0x30 and 0xE0..0xEF gain 0x10. On EN nothing changes.
+- On EN a CP1251 letter keeps its byte, in a typed text and in a label. Of the 64 bytes 0xC0..0xFF, 16 draw their own letter in the shipped EN
+  fonts (`TEXT-110`).
+- The selector is the last character of the game file `main\id`, read once at start (`L11052`).
+
+**Confidence.** High for the byte maps and the callers. Medium for the typed input byte: it is the CP1251 byte only when Windows sends one,
+which depends on the keyboard layout and the code page of the system.
+
+**Unknown.** The input byte on a system with another code page. Run: type one uppercase Cyrillic letter in a hero name on such a
+system, SAVE, and read the name byte.
+
+**Extends.** `TEXT-108`, `TEXT-110`.
 
 ## LOAD, mission end, the Alt+I reply, the corpse counter, a zero cost byte and the effect walk (EXP-0736)
 
@@ -1424,100 +1483,43 @@ next walks.
 **Amends.** `SAV-1439`, `MAGIC-433`: the iterator each left unread is read. So its child is first visited on c+11 when a node
 follows the transport and on c+12 when the transport is last.
 
-## Chat lines, screenshot, saving place and typed letters (EXP-0739)
+## First executor pass after a LOAD (EXP-0734)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESS-247 | ROM1 keeps 14, 16 or 22 message lines, chat included, at the top left. Alt+S writes `Allods%04d.bmp`, 24-bit, to the current directory, from 0 in each run. Town keeps the lines undrawn; Alt+S works on any screen (both Medium). | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
-| SESS-248 | A ROM1 saving place ends the player's connection when `[L06743]` is 4 (own TCP/IP), and the server then removes a Player with `+0x3d` set; any other value exports the character and can post string 203. No arm read writes a SAVE. | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
-| SESS-249 | On RU a typed uppercase Cyrillic letter that Windows sends as 0xC0..0xDF (Medium) is stored as 0x80..0x9F (CP866), case kept; on EN every typed or shipped byte stays, so a label draws font record byte minus 0x20. | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
+| SESSION-223 | After a ROM1 LOAD no post-load hook calls the order executor; when `app+0x6b8` is nonzero and `app+0x6bc` is not 3, the first call is the actor walk of the first sub-tick inside `R0099` | High / Medium | ● active | [EXP-0734](../experiments/EXP-0734-rom1-saves-3/EXP-0734.md) |
 
-### SESS-247
+### SESSION-223
 
-Windows `evidence/nav/r9-rom1/q3-rect.txt`, `q3-post.txt`, `q3-expire.txt`, `q3-lines.txt`, `q3-place.txt`, `q3-callers2.txt`,
-`evidence/nav/r2-rom1/q3-keys.txt`, `q3-frame.txt`, `q3-viewmsg.txt`, `q3-idle.txt`, `q3-chatctor.txt`, `q3-chatinsert.txt`,
-`q3-viewowner.txt`, `q3-name.txt`, `evidence/nav/r1-rom1/q3-shot.txt`, `q3-counter.txt`, `q3-shotcallers.txt`.
+Windows `evidence/nav/r2-rom1/q9-win-*.txt`, `evidence/nav/r5-rom1/q7-win-R0037.txt`,
+`evidence/nav/r6-rom1/q4-win-R0016.txt`, `q4-win-R0043.txt`; window
+`evidence/nav/r10-rom1/c-win-R0455.txt`; censuses `evidence/nav/r2-rom1/q10-callers-dtor.txt`,
+`evidence/nav/r9-rom1/q4-callers-4.txt`.
 
-- The list is the shared message list; notices use it too, not only chat (`MISSION-MSGLINE-056`).
-- Capacity: `R1279` stores `(view height / (font height + 2)) / 2`: 14, 16 or 22 for a view of 480, 576 or 768 pixels. In the host console
-  (`campaign+0x6bc` = 3) it is `(screen height - 480) / (font2 height + 2) + 14`.
-- Layout: the lines start at 8,8 of the view, 17 pixels apart, the newest last (`MISSION-MSGLINE-056`, `MISSION-MSGLINE-057`).
-- Chat entry: `R1253` makes a box as wide as the view and 3 text rows high; `L21737` puts it at the bottom, above the open
-  inventory and spell book. `L23217` wraps by pixel width and refuses a letter that would start a fourth row. There is no letter count.
-- Age: `R1281` adds the time since its last call and compares the sum with the duration of the oldest line. When the sum is larger it
-  removes that line, one per call, and starts the sum again at 0.
-- Town: `R1281` has one caller, message 0x401 (`L06534`). The idle loop sends no 0x401 while `campaign+0x3dc` bit 0 is clear, and the map
-  frame `R0379` returns at once. So the lines stay in the list. The list object lives in the map view, which is built once.
-- Back on a map the first 0x401 pass counts the town time and removes at most the oldest line: only when the sum is larger than its duration. The others then get their full time.
-- Screenshot `R1200`: the name uses the counter `[L23218]`, which only this routine touches. It is 0 at process start and grows by 1 per
-  call. The file is created anew with a bare name, so a later run overwrites the files of an earlier one.
-- Calls: Alt+S (`L23219`; key 0x53 with the Alt flag 0x2000), and each step of the capture loop `R0260` when `campaign+0xbc` is set. The key
-  arm tests no screen, phase or dialog. The team letter arm next to it does test `+0x3dc`.
+- LOAD suffix. After the archive, `R0414` repairs identities: the live actors, the dead list, the cell records
+  (`R1597`), the AI manager (`R1485`) and the effects (`R1126`). It stores server `+0x2c` = 1. None of the
+  calls is the executor.
+- Start. `R0099` runs the LOAD at `L06688`. With `app+0x6bc` = 3 it leaves for `L13472` (`L23203..L23204`).
+  Otherwise it sends the entry message at `L03843` and then runs the stepper `R0147` at
+  `L03780` when `app+0x6b8` is nonzero. The stepper calls `R0193`: request drain, effect pass `R0426`, actor walk
+  `R0427`. The walk calls each actor's slot `+0x18`, `R0037`, which calls the executor `R0016` at `L00086`.
+- Executor callers. Two: `L00086` and `L00087` in `R0038`. `R0038` has no direct caller.
+- Gates. The actor tick calls the executor for an actor with positive health, action other than 0x10 and `+0x3c`
+  nonzero (`AI-455`, `SAV-1421`).
+- Route continuation. An actor between centres is advanced by `R0039` in the progress-3 arm (`L06938`) and at the
+  head of the walk `R0178` (`L02035`) and of the pursuit pass `R0043` (`L06114`). At a centre a route is used by
+  pending kind 1 (walk), 5 (attack) and 8 (cast on a target), which call one of those two. No LOAD routine read here
+  builds a route; the saved lists are read back (`SAV-1590`, `SAV-1406`).
 
-**Confidence.** High for the formula, the age rule, the callers and the file. Medium that nothing else empties the list in town, and that
-the Alt+S message reaches the main window on every page: neither was run.
+**Confidence.** High for the call chain and the executor's caller census. Medium for the list of kinds, read from the
+call sites rather than from the whole executor, and for the absence of a route build, bounded by the suffix's direct
+calls.
 
-**Unknown.** Run: post a chat line, end the mission, wait a minute in town, start the next mission; press Alt+S in the town and in the main
-menu and list the current directory.
+**Unknown.** With `app+0x6b8` = 0 the idle arm is the network client, which calls the stepper nowhere (`SESS-IDLE-007`).
+With `app+0x6bc` = 3 the idle arm `R0455` calls it (`L03779`); that branch of the start routine was not followed.
 
-**Extends.** `MISSION-MSGLINE-056`, `MISSION-MSGLINE-057`, `MENU-241`, `MENU-062`, `ANIM-280`.
-
-### SESS-248
-
-Windows `evidence/nav/r1-rom1/q4-use.txt`, `q4-find.txt`, `q4-drop.txt`, `q4-drain.txt`, `q4-export.txt`, `q4-chr.txt`, `q4-expire.txt`,
-`q4-expirecallers.txt`, `q4-config.txt`, `evidence/nav/r2-rom1/q4-setmode.txt`, `q4-release.txt`, `q4-endpoint.txt`, `q4-names.txt`, `q4-stepper.txt`,
-`evidence/nav/r3-rom1/q4-enum.txt`, `q4-choose.txt`, `q4-cfg1.txt`, `q4-cfg2.txt`, `q4-s7.txt`,
-`evidence/nav/r10-rom1/q4-caller2.txt`, `evidence/nav/r11-rom1/q4-delete.txt`, `evidence/nav/r12-rom1/q4-delimp.txt`.
-
-- The value is the connection mode. The provider list maps DirectPlay serial to 0, modem to 1, IPX to 2 and TCP/IP to 3
-  (`L23220`). Mode 4 is an own entry named `TCP/IP` (`L23113`) with its own socket code (`L23221`, `L23222`).
-- Mode 4 comes from that list entry or from the two network starts `R1664` and `R1665`. New campaign and LOAD call no setter.
-- Mode 4: the use action finds the player's connection (`L08057`), closes it (`L12801`, `L23223`, `L23222`), empties the queues and stores the full
-  tick in `Player+0x50`. The next pass of `R1132` (sub-tick 12 of a full tick, a later full tick), for a Player whose byte `+0x3d` is not 0
-  (`L23224`), takes the actors off the map, deletes `chr\%s\lockflag` when `Player+0x64` holds a name (`L23225`), sends message 0x97 and
-  removes the Player. A Player with `+0x3d` = 0 is skipped.
-- The pass has two direct callers: `L06009` in the counter route `R0147`, when the sub-tick modulo 16 is 12, and `L06008` in the
-  thread loop `R0075`, once per turn. What starts that loop was not read here.
-- Any other mode: `L12802` needs `Player+0x28` = 0 and `Player+0x34` set. It stores the full tick in `Player+0x1c`, writes the hero into a
-  memory block (`R1375`), and sends it as message 0xbe when `Player+0x3e` is set. The client posts string 203, "Your character is saved."
-  (`TEXT-UI-042`; that arm is not in these windows).
-- The character file `chr\%s\%u%u.chr` or `%u%u.chr` is written only when `server+0x150` is 0 and `server+0x0c` is not 0. In a local
-  campaign `server+0x0c` is 0 unless the map holds more than one player, so no file is written.
-- No arm read calls the document writer.
-
-**Confidence.** High for both arms, the mode names and the file test. Medium for the local campaign: the initial value of
-`[L06743]` was not read, only that no setter runs on its path.
-
-**Unknown.** What the player sees at the drop. Run: a local network game in mode 4, use the class 66 building of a map that has one, and
-watch both programs for two full ticks.
-
-**Amends.** `AI-484`: the effect of both branches is read. `SESS-102`: the callers of `R1132` and the delete are read. **Extends.** `TEXT-UI-042`.
-
-### SESS-249
-
-Windows `evidence/nav/r2-rom1/q9-map.txt`, `q9-lower.txt`, `q9-display.txt`, `q9-name.txt`, `q9-append.txt`, `q9-chat.txt`, `q9-multi.txt`,
-`q9-selector.txt`, `q9-callers.txt`.
-
-- Typed bytes pass `R1517`. With the selector `[L06203]` = 1 (RU) it adds 0xc0 to 0xC0..0xEF and 0xf0 to 0xF0..0xFF, modulo 256. So 0xC0..0xDF
-  become 0x80..0x9F, 0xE0..0xEF become 0xA0..0xAF, and 0xF0..0xFF become 0xE0..0xEF. Bytes 0x80..0xBF stay, so typed Yo (0xA8, 0xB8) is not
-  mapped to its CP866 code.
-- With any other selector the byte is returned unchanged.
-- The routine has 6 direct callers. Name entry `R1480` takes at most 10 bytes, chat entry `R1258` needs a byte of 0x20 or more, and the
-  long text entry is `R1267`. None of the three changes the case.
-- The lower-case routine `R1173` maps 0x80..0x8F to 0xA0..0xAF and 0x90..0x9F to 0xE0..0xEF on RU. Its callers handle the hotkey letters of labels; it does
-  not touch stored text.
-- Drawing passes `R0793`: on RU 0x80..0xAF gain 0x30 and 0xE0..0xEF gain 0x10. On EN nothing changes.
-- On EN a CP1251 letter keeps its byte, in a typed text and in a label. Of the 64 bytes 0xC0..0xFF, 16 draw their own letter in the shipped EN
-  fonts (`TEXT-110`).
-- The selector is the last character of the game file `main\id`, read once at start (`L11052`).
-
-**Confidence.** High for the byte maps and the callers. Medium for the typed input byte: it is the CP1251 byte only when Windows sends one,
-which depends on the keyboard layout and the code page of the system.
-
-**Unknown.** The input byte on a system with another code page. Run: type one uppercase Cyrillic letter in a hero name on such a
-system, SAVE, and read the name byte.
-
-**Extends.** `TEXT-108`, `TEXT-110`.
+**Amends.** `SAV-CROSSNEXT-585`, `SAV-TURNLOAD-822` (their Unknowns on the first driver). **Extends.** `SAV-1590`,
+`SAV-1406`, `AI-455`, `SAV-1421`, `SESS-IDLE-007`, `SESS-PACE-018`.
 
 ## Group dispatch: context and order (EXP-0727)
 
@@ -1555,6 +1557,153 @@ the census.
 (`AI-385`); no encoded reference reaches the launcher of that loop, so it runs only through a computed address (`AI-1380`).
 
 **Amends.** None. **Extends.** `AI-385`, `AI-908`, `AI-1267`, `AI-1310`, `AI-1380`.
+
+## Tip popup, last-mission message and numeral clock (EXP-0743)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESS-259 | In ROM1 no direct call found on mission end or LOAD deletes or re-parents an open mission tip: child 0x10 stays in the map view (Medium: virtual calls). Close (0x45a) or a new tip (0x45b) deletes it; two page handlers delete only theirs. | High / Medium | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
+| SESS-260 | ROM1 message 0x428 is handled by `L08084`, which puts the credits view `campaign+11c` on the root view and starts music; that field is a view pointer, not the LastMission word. Close posts 0x429 when LastMission is nonzero, else 0x421. | High | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
+| SESS-261 | The ROM1 numeral merges on the victim and the number of the last 0x64 the client took from its queue. A late batch keeps that key: 0x64 is in the same queue (Medium: order in transit); `timeGetTime` at handling stamps only its life. | High / Medium | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
+
+### SESS-259
+
+Windows `evidence/nav/r1-rom1/q4-page.txt`, `q4-precreate.txt`, `evidence/nav/r2-rom1/q4-end.txt`, `q4-fail.txt`, `q4-loadarm.txt`, `q4-teardown.txt`,
+`q4-unlink.txt`, `q4-shut.txt`, `q4-clear.txt`, `q4-links.txt`, `evidence/nav/r3-rom1/q4-missionarm.txt`, `evidence/nav/r5-rom1/q4-detach.txt`, `q4-find4.txt`,
+`evidence/nav/r4-rom1/q4-leave.txt`; censuses `r3-rom1/q4-remove.txt`, `r4-rom1/q4-clearlist.txt`, `r2-rom1/q4-find.txt`.
+
+- The two named handlers. `R1960` (detailed page) and `R2162` (pre-create) act on 0x45a alone: they take their popup (`+0x80`, `+0x1c0`) out
+  of the child list, delete it and clear the field. Neither has an arm for 0x45b, a mission end, a SAVE or a LOAD.
+- The mission tip is child 0x10 of the map view `[campaign+0xd0]`. The 0x45b arm (`L03630`) deletes an older child 0x10 and adds a new one; with tips
+  off it does nothing. The 0x45a arm (`L12180`) deletes child 0x10.
+- Mission end `L17970` calls the clear `R1301` and `R1302`; its win branch also `R1660`, and on the map view itself `R0809`, `R1298` and
+  `R1670`; its branch without a win calls `R1283` (`L23851`). The LOAD arm `L06707` calls `R1283`, `R1303` and `R1301`. None of these
+  appears in the censuses of the finder `R0375` or the removal `R0384`. `R1660` and `R1149` empty the lists of the root
+  `+0xcc` and of `+0xd4` and hang the same map view into the root again.
+- The list of the map view itself is emptied at one direct call, `L23852` in the window teardown `L23853`, which deletes the root views.
+- So a tip open at a mission end or a LOAD is still a child of the map view when the next mission screen opens, until Close or the next tip.
+
+**Confidence.** High for the handlers, both arms and the bodies named. High for the three direct-call censuses (60 callers of the removal, 8 of the list
+clear). Medium that nothing deletes the popup on mission end or LOAD: calls through virtual slots were not followed. Medium for SAVE: no caller of the removal lies in the document writers, and the SAVE path was not walked. Medium for the picture: the popup was not
+seen.
+
+**Unknown.** The screen. Run: map 10 with tips on, leave the first tip open, SAVE, LOAD that save, and look at the top left of the map view; repeat with End Quest and the next mission.
+
+**Amends.** `MENU-137`.
+
+**Extends.** `TRIG-TIPS-087`, `TOWN-480`, `MISSION-LOAD-060`.
+
+### SESS-260
+
+Windows `evidence/nav/r1-rom1/q6-table.txt`, `q6-index.txt`, `q6-open.txt`, `q6-disp-11c.txt`, `q6-disp-664.txt`, `q6-post.txt`, `evidence/nav/r2-rom1/q6-head.txt`,
+`q6-arm.txt`, `q6-close.txt`, `q4-end.txt`.
+
+- Dispatch. The campaign window subtracts 0x416 (`L23854`) and indexes the byte table `L12997` and the dword table `L12998`. 0x428 gives arm `L08134`,
+  one call of `L08084`.
+- Handler. `L08084` adds the object at `campaign+0x11c` to the root `campaign+0xcc`, calls its slot `+0x80` and the root's slot `+0x34`, sets bit
+  0x40 of the screen mask `+0x3dc`, clears `+0x41c` and, with sound on, starts `inn_ssi.wav`.
+- Two different fields share the number. `campaign+0x11c` is a pointer stored when the window is built (`L16623`). The LastMission word is `+0x11c` of the
+  scenario record, that is `campaign+0x664`. The handler reads neither the word nor the record.
+- Senders. The last-mission arm posts 0x428 (`L23092`) after it has stored the score and cleared the map view; the main menu's fourth button
+  posts the same message (`L23855`).
+- Close. When the view closes, `L23856` compares it with `campaign+0x11c`, clears bit 0x40 and reads the LastMission word: nonzero posts 0x429, zero posts 0x421
+  (`L09345..L23857`). So after the last mission the credits lead to 0x429, and from the menu back to 0x421 while the word is 0.
+
+**Confidence.** High for the tables, the handler, the senders and the close arm. High for the view's name by two claims: button 4 posts 0x428 (`MENU-168`), and
+the credits roll from the main menu's button 4 (`MENU-ROUTE-163`).
+
+**Unknown.** The credits after the last mission were not run.
+
+**Amends.** `TOWN-483`.
+
+**Extends.** `MENU-322` (it corrects the second inn of `TOWN-373`, `VIDEO-076` and `MISSION-174` to this view), `SAV-1336`.
+
+### SESS-261
+
+Windows `evidence/nav/r1-rom1/q12-ctor.txt`, `q12-merge.txt`, `q12-clock.txt`, `q12-disp-3e0.txt`, `evidence/nav/r2-rom1/q12-send.txt`, `q12-queue.txt`, `q12-queue2.txt`,
+`q12-bytetable.txt`, `q12-armtable.txt`, `evidence/nav/r3-rom1/q1-pump.txt`, `q12-arm73.txt`, `q12-call.txt`, `evidence/nav/r7-rom1/q12-sendbody.txt`, `q12-flush.txt`,
+`evidence/nav/r8-rom1/q12-mode.txt`, `evidence/nav/r10-rom1/q12-initdrv.txt`, `q12-ctordrv.txt`, `q12-dtordrv.txt`, `q12-disp-18b0.txt`.
+
+- Key. The record's `+0x1c` is the victim's drawable and `+0x20` is `campaign+0x3e0` at the moment of construction (`L02938`). `R0568` merges only when both are
+  equal. `+0x3e0` is written by the 0x64 arm from the message (`L09477..L02951`) and by two resets.
+- Stamp. `+0x14` is `timeGetTime()` in the same constructor. It ends the display after 1000 ms and plays no part in the merge.
+- Receipt. Opcode 0x73 reaches arm `L02661`, which calls the constructor at `L02663`. The arm and the 0x64 arm belong to one loop, `R0509`, which takes
+  messages one at a time from one queue object (`R0513` on `L00625`).
+- Sending. The sub-tick `R0193` raises the counter, runs the area pass and the actor pass, then sends 0x64 with the new number (`L09336`) and flushes. A blow
+  of sub-tick N is therefore in front of the 0x64 of N, and the client gives it the key N - 1.
+- Delay. If several sub-ticks arrive together, each blow is still handled between the same two 0x64 messages. Blows of different sub-ticks do not merge, and
+  blows of one do. The delay moves only the stamp.
+- The number of the blow is the drawable's health `+0xfc` minus the health in the message (`L02658..L02660`), not a value of the message.
+
+**Confidence.** High for the key, the stamp, both arms and the sender's order. Medium that a delayed transport keeps the order within a connection: the queue object was
+read, the network provider was not. The send routine adds a 0x64 with value 1 only when its object's `+0x18b0` is 0
+(`L23858..L23859`). The server's object `L00522` is built with 1 there (`L23860`, `L23861`), and the only other store found at that displacement is
+the destructor's 0 (`L23862`), so it adds none.
+
+**Unknown.** A session with loss or reordering. Run: a network game with a delayed link, log opcode, `+0x3e0` and the numerals per handled message.
+
+**Amends.** `ANIM-071`.
+
+**Extends.** `ANIM-NUM-020`, `ANIM-072`, `SESS-TICK-026`.
+
+## Order of work after a command, and the tile loader (EXP-0750)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESS-283 | A ROM1 command drained in a sub-tick reaches the actor walk of the same sub-tick; the group pass sees it 1 to 16 sub-ticks later. Of 172 stores at `+0x54` in the server range 151 lie in the order code (class of the base: Medium). | High / Medium | ● active | [EXP-0750](../experiments/EXP-0750-rom1-saves-8/EXP-0750.md) |
+| SESS-284 | ROM1's tile loader makes a new object per file of a set mask bit. A missing file shows "FATAL ERROR: can't load" and the name, then aborts; one under 54 bytes raises a file exception; any other is kept unchecked (no run: Medium). | High / Medium | ● active | [EXP-0750](../experiments/EXP-0750-rom1-saves-8/EXP-0750.md) |
+
+### SESS-283
+
+Windows `evidence/nav/r2-rom1/q11-drain.txt`, `evidence/nav/r3-rom1/q11-actor.txt`, `q11-local.txt`, `q6-walk.txt`, `evidence/nav/r1-rom1/q5-stepper.txt`, `q5-drive.txt`,
+`evidence/nav/r8-rom1/c-caster.txt`, `c-trapa.txt`, `c-trapb.txt`, `c-tick2.txt`, `c-tear.txt`; census
+`evidence/census/store-54.txt` (stores at `+0x54`, `L23800..L23801`).
+
+- Order in `R0147`. First the phases of the old counter: 6 mod 16 runs the group pass `R0076`; 12 mod 16 the regeneration and structure walkers. Then `R0193`: counter
+  + 1, the queue drain `R0191` until no command is left, the effect pass, the actor walk `R0427`, the message flush.
+- In the walk the actor slot `R0037` calls the order executor `R0016` (`L00086`) and then branches on the action word `actor+0x54`. So an order written by
+  the drain is executed in the same sub-tick.
+- The group pass of a sub-tick runs before that sub-tick's drain. It meets a new command at the next counter value 6 mod 16: 1 to 16 sub-ticks later.
+- `R0192` drains and flushes without a counter step or a walk; what it stores waits for the next walk.
+- Writers of `actor+0x54`. The census has 172 store rows; 151 lie in `L23863..L00879`, the order code. 79 rows have no owner in the committed function list,
+  78 of them in that range. The executor has 22 rows: walk 1, turn 3, cast and strike values, 0 and 0x1a. The walk itself stores 0 for a unit at health 0 or below, then
+  0x10 (`L01710`), and 0xd for a weapon-borne cast (`L13664`, `L15270`, `AI-609`). The teardown `R0208` stores 0x10, the constructor `R0185` and the cut `R1380` store 0. The rest are the member state machine `R0008` and the order
+  setters and resets of that range; some of these rows store to the order record's own `+0x54` (`R0109`), not to the actor.
+- Actor writers outside the order code: `L06036` (0xd, with the target at `+0x5c`) and `L06037` (0xe, with the cell at `+0x60`, `+0x61`) set the action of the temporary
+  caster that `R0914` builds as a Unit of 0x198 bytes, for trap cells and scripts (`AI-618`, `AI-843`).
+- Rows judged not to be actors by their routine: `L23864..L10206`, `R0201`, `R0890`, `R0415`. `L22274` adds 1 to `+0x54` of the actor's Player. `L23865`
+  lies in the restore sequence; its operand was not traced.
+
+**Confidence.** High for the order in `R0147` and `R0193` and for the executor before the branch. Medium for the list of writers: the class of a base register was judged by the routine it
+is in, and most of the setters were read in older claims, not here. The thread loop `R0075` has the same sequence (`AI-371`).
+
+**Unknown.** None for the order. For a writer outside the census: run a mission with a break on writes to one actor's `+0x54` for 200 sub-ticks and list the addresses.
+
+**Extends.** `AI-371`, `SESS-TICK-006`, `AI-609`, `AI-618`, `AI-843`.
+
+### SESS-284
+
+Windows `evidence/nav/r1-rom1/q12-loader.txt`, `q12-loader-2.txt`, `q12-loader-3.txt`, `q12-bmp.txt`, `evidence/nav/r2-rom1/q12-open.txt`, `q12-read.txt`, `q12-abort.txt`, `q12-msg.txt`, `q12-n1.txt` to
+`q12-n3.txt`, `evidence/nav/r3-rom1/q12-box.txt`, `evidence/nav/r4-rom1/q12-loopers.txt`, `evidence/nav/r8-rom1/c-seek.txt`, `c-throw.txt`.
+
+- Call. The map open `R0514` passes the map's mask to `R0516` (`L10936`); `L23866` is the other direct call.
+- Slots. Each set bit loads four files into four of the 128 pointers at `L10218`. The old object in the slot is deleted, a new object of 0x24 bytes is built by
+  `R1152` and its pointer is stored. A clear bit deletes the four objects and stores 0. The dirt file goes to `L10220` when the mask is not 0.
+- So a slot of a set bit is null only when the 0x24-byte allocation returns 0.
+- Missing file. `R1152` opens the name with `R0535`. A 0 result builds the text at `L11995` plus the name, shows it (`R0517`) and calls `R0754`,
+  which goes to `L16707`, shaped like the CRT abort (`L23867..L23868`, `TERR-TILE-292`). There is no null slot and no replacement tile.
+- Malformed file. After a successful open the body reads 14 and 40 bytes, seeks to 0x36, allocates width times height plus 0x408, reads the palette and the pixels, and turns
+  the rows round. The body itself tests no signature, bit depth, size or read result.
+- Short file. A file shorter than 0x36 bytes does not pass the seek: `L23869` compares the offset with the file size and raises a file exception, cause 9 (`L23870..L23871`,
+  `R1455`). Who catches it was not followed. For a longer file the read `R0533` cuts the count to the bytes left and returns 0 at the end; the caller ignores it. The palette table is cleared first, so its missing part is 0. Missing
+  pixels keep what the allocator returned.
+
+**Confidence.** High for the bodies. Medium for what the player sees: nothing was run, and a header with an absurd size (allocation failure, negative product) was not followed.
+
+**Unknown.** The picture from a short tile. Run: a copy of the install with one tile bitmap cut to half its length, any map that uses its set; read the screen and the object's pixel block.
+
+**Extends.** `TERR-TILE-292` (the missing file was read there; new here are the unchecked header and the short read), `TERR-SLOTADMIT-166`, `TERR-LOAD-002`, `TERR-LOAD-152`.
+
 ## Sack frame byte, the generator at Roam and the entry message of an off-centre actor (EXP-0732)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -1652,3 +1801,157 @@ statement and was not checked again, and no tick may move an actor before the me
 `+0x0c`, `+0x84`, `+0x94` of the four drawables at each of the first 32 frames and log messages 0x6b and 0x72.
 
 **Extends.** `ANIM-194`, `ANIM-195`, `SAV-1119`.
+
+## The session block of a ROM1 SAVE: relation matrix, header and result area (EXP-0747)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESS-271 | In 29 labelled world saves (six maps) matrix row 0 and column 0 are zero and the Player block is the map rows with diagonal 2. Action 10 sets the low two bits of one cell; a blow sets bit 0 each way where they are 0. | High / Medium | ● active | [EXP-0747](../experiments/EXP-0747-rom1-saves-7/EXP-0747.md) |
+| SESS-272 | Session header bytes 4 to 7 (`+0xa9c0`) hold the address of the session object itself in the process that saved; LOAD overwrites them. No body found reads them; bytes 0 to 3 are the template {1, 1, 0, 0}. | High / Medium | ● active | [EXP-0747](../experiments/EXP-0747-rom1-saves-7/EXP-0747.md) |
+| SESS-273 | No preserved ROM1 save has a nonzero byte in the 400 bytes from session `+0xa828` (0 of 91 world saves), and no claim shows one. Setup zeroes them and only the serializer names them (Medium for other access). | High / Medium | ● active | [EXP-0747](../experiments/EXP-0747-rom1-saves-7/EXP-0747.md) |
+
+### SESS-271
+
+Windows `evidence/nav/r1-rom1/q8-join.txt`, `q8-flip.txt`, `q8-act10.txt`, `q9-ctor.txt`, `r2-rom1/q8-reg.txt`, `q8-reg2.txt`, `q8-load.txt`, `q8-order.txt`,
+`q8-gap.txt`, `q8-join2.txt`, `r3-rom1/q8-diagoff.txt`, `q8-gapcallers.txt`, `r5-rom1/q8-ini.txt`, `q8-inicall.txt`, `q8-inicallers.txt`; census
+`evidence/census/matrix.tsv`, `matrix-vs-map.tsv`.
+
+- Mission start. The constructor zeroes the 2,500 bytes. The map loader stores each type-5 row at `[idx][1..16]` and forces 2 on the diagonal. It never
+  writes column 0.
+- Registration `R0263` would fill row 0 and column 0. It has two direct callers. `L09653` is skipped when `[L00004]` is null (`L23872`).
+  `L23873`, in `R0429`, has no such test and runs only for a Player section whose parsed key is nonzero; it stores 2 at Player `+0x28`
+  first. The labelled saves show the result of neither.
+- Join. `R0131` copies a reference Player's row and column to the new Player, stores 2 at `[reference][new]` (`L00872`), and 0 both ways
+  between human participants (`L23874`, `L00257`, `L00258`, `L00259`; `AI-DIPLO-005`).
+- What the saves show. All 29 labelled world saves have row 0 and column 0 zero and nothing outside the Player block. Every block cell equals the
+  shipped map row with the forced diagonal. Six of the files are at sub-tick 1. Map 41 ships 1 at `[1][1]`; its saves hold 2.
+- No labelled save shows a changed cell. The 29 files cover maps 10 (14 files), 20 (8), 40 (3), 41 (2), 30 and 31 (1 each).
+- Action 10 (`L12375..L00891`): `[a][b] = (old & ~3) + value`, one direction. A value above 3 would carry into higher bits. Row 0, column 0 and `[b][a]` stay.
+- Blow (`R0226` to `R0126`): for each direction on its own, bit 0 is set when the low two bits are 0. A 1 stays 1 and a 2 stays 2. Row 0 and column 0 stay.
+- SAVE copies the bytes raw, so both changes are in the file.
+- Witness of the changes, three unlabelled saves of map 131. The map's only action 10 is (6, 1, 2) and all three hold `[6][1]` = 2 against the
+  map's 0, with `[1][6]` still 1. Two of them, with live pointers, also hold `[1][3]` = `[3][1]` = 1 against 0 and 0. Row 0 and column 0 are zero in all three.
+- Over all 91 decoded world saves of any origin row 0 and column 0 are zero.
+- `L23559`, in unindexed code, holds the action-10 store a second time. No direct call and no dword names it.
+
+**Confidence.** High for the bodies and for the mission-start content: six files at sub-tick 1, five of them named by `SAV-1221`. The label original-authored comes from the folder a file was kept in, not from its bytes.
+Medium for the witness of the
+changes (unlabelled files) and for a network game, whose joins were not seen in a save.
+
+**Unknown.** Row 0 and column 0 in a network save. Run: a two-player local game, SAVE at the host, read 2,500 bytes at session-wire 1856.
+
+**Amends.** `AI-DIPLO-082`: one more body with a store exists, with no direct call and no dword that names it. **Extends.** `AI-DIPLO-083`, `AI-DIPLO-005`, `AI-DIPLO-085`.
+
+### SESS-272
+
+Windows `evidence/nav/r1-rom1/q9-ctor.txt`, `q9-self.txt`, `q9-serial.txt`, `q9-callers.txt`, `q9-disp.txt`, `r2-rom1/q10-reset.txt`, `q10-resetcallers.txt`; census
+`evidence/census/session.tsv`.
+
+- Two stores. The session setup `R1289`, called by three constructors, stores `this` at `[this+0xa9c0]` (`L23875`). `R1485` stores it again
+  after LOAD (`L07741`). The displacement census of `0xa9c0` has these two rows and no load.
+- SAVE copies the 2,508 bytes from `+0xa9bc` raw, so the file holds an old heap address. Its value carries no game state.
+- Census: 29 of 29 labelled world saves hold a nonzero dword there and bytes 0..3 = 1, 1, 0, 0.
+
+A writer can put any value there: LOAD replaces it before play.
+
+**Confidence.** High for the stores, the overwrite and the count. Medium that nothing reads it: a read through a pointer to `+0xa9bc` is outside
+the census.
+
+**Unknown.** None that changes a file.
+
+**Extends.** `SAV-710`: the setup store is the second writer.
+
+### SESS-273
+
+Windows `evidence/nav/r2-rom1/q10-reset.txt`, `q10-near.txt`, `q10-spare.txt`, `r1-rom1/q9-serial.txt`; census rows `r1-rom1/q10-disp.txt` (each dword displacement
+`0xa828..0xa9b4`), `r5-rom1/q10-odd.txt` (the other 300 displacements, no hit), `r3-rom1/q10-imm.txt`; `evidence/census/session.tsv`, `evidence/census/all/session.tsv`.
+
+- `R1289` clears 100 dwords there. `R0270` writes them on SAVE and reads them on LOAD (`L23849`, `L23848`). The two searches found no other
+  instruction that names an address in the range.
+- Files: 129 preserved first-game saves of any origin, one refused by the reader. 91 have a world half and all 91 hold 400 zero bytes. 29 of
+  them are labelled original.
+- Ledgers: the search of the first-game claims for the offset found the layout only, no value.
+
+**Confidence.** High for the count over the preserved files. Medium that the original never fills the area: an indexed or bulk access from a lower
+base would not show in the searches.
+
+**Unknown.** Who the area was meant for.
+
+**Extends.** `SAV-SESS-031`.
+
+## The empty-unlock tavern open and the Load dialog paint (EXP-0752)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESS-295 | A tavern open with no permanent unlock beside a shelf drops every type and selects -1 (High); caption `R0600` then reads address 0xfffffffc at `L08098` (Medium for the calls between). No earlier refusal; it needs a party selection. | High / Medium | ● active | [EXP-0752](../experiments/EXP-0752-rom1-saves-9/EXP-0752.md) |
+| SESS-296 | The Load list draws a two-tone bevel for every visible row, filled or not; an empty row gets nothing more. The selected row is darkened, then text. Load, Delete and Cancel are drawn as lines at 3-7, 8-12 and 13-17 twentieths of the width. | High / Medium | ● active | [EXP-0752](../experiments/EXP-0752-rom1-saves-9/EXP-0752.md) |
+
+### SESS-295
+
+Windows `evidence/nav/r1-rom1/q2-enter.txt`, `q2-caption.txt`, `q2-has.txt`, `q2-party.txt`, `q2-first.txt`, `r2-rom1/q2-a.txt` to `q2-d.txt`, `q2-resize.txt`; census row
+`r3-rom1/q2-view.txt`.
+
+- Open `R1412` tests each shelf type with `R1606` against the permanent list. An empty list matches none, so the array of offered hires stays at size 0 and,
+  through `L08094`, its pointer stays null.
+- Count 0 stores -1 in the selection `view+0xb8` (`L11498`). The loop that adds InnNPC people does not change it.
+- The last four callees before the caption are `R1994`, `L23876`, `R2326` and `R1930`. Read whole, none writes `+0xb8`. Earlier calls after the store, among them slot `+0x48` at
+  `L23877`, slot `+0x14` at `L23878`, `R0082` and `R2336`, were not read; no store at `+0xb8` in the census lies in the direct ones.
+- The caption call is at `L08097`. It accepts selection <= count - 1, signed: -1 <= -1 holds. `mov edx, [ecx + edx*4]` at `L08098` has ecx 0 and edx -1, so
+  it reads 0xfffffffc.
+- The routine has no return between the shelf loop and the caption.
+- One earlier unchecked read, at `L08100`, needs the current party selection. If `L08099` finds none, that read is the first bad one (`SAV-930`).
+- A non-empty permanent list that holds no shelf type takes the same path.
+
+**Confidence.** High for the selection, the test and the address. Medium for the way between them: the earlier calls, the callees of the last four
+and the virtual calls were not followed.
+
+**Unknown.** What the program does after the bad read. Run: EN original, a town save whose permanent list has count 0 and whose town record has a shelf type; LOAD, enter the
+tavern, read the exception code and address.
+
+**Extends.** `SAV-926`, `SAV-928`, `SAV-929`, `SAV-930`, `MERC-SHELF-002`.
+
+### SESS-296
+
+Windows `evidence/nav/r1-rom1/q8-build.txt` (three parts), `q8-list.txt`, `q8-row.txt`, `r2-rom1/q8-list2.txt`, `q8-vt.txt`, `q8-btnctor.txt`, `r3-rom1/q8-listctor.txt`,
+`q8-btnpaint.txt`, `q8-btnpaint-2.txt`, `q8-dlgctor.txt`, `q8-center.txt`, `q8-open.txt`, `r4-rom1/q8-base.txt`, `q8-setrect.txt`, `r6-rom1/q8-savelist.txt`.
+
+Dialog. `L23879` passes left 100, top 30, right 600, bottom 450. `R0707` cuts 500 x 420 to 488 x 360 and centres it on the screen size `[L00618]` x `[L01259]`; at
+640 x 480 that is (76, 60)..(564, 420). The rectangles below are relative to the dialog, W = 488.
+
+| Control | Left, top, right, bottom |
+|---|---|
+| label 1, text 0x97 | 40, 32, W-40, 56 |
+| label 2 | 40, 68, W-40, 92 |
+| list, id 3 | 40, 92, W-64, B |
+| scroll bar, id 10 | W-64, 92, W-40, B |
+| Load, id 4 | 3W/20, B+24, 7W/20, B+48 = 73..170 |
+| Delete, id 6 | 8W/20, B+24, 12W/20, B+48 = 195..292 |
+| Cancel, id 5 | 13W/20, B+24, 17W/20, B+48 = 317..414 |
+
+B = 92 + n × pitch + 2; pitch = height of font 1 + 4; n = 192 / pitch, rounded down.
+
+List painter `R2146`:
+
+1. The parent paints its background under the list. The list has no fill of its own.
+2. For each of the n visible rows, with no test of the entry count, y0 = top + 2 + i × pitch. Colour (8, 8, 8): (L+1, y0-2)..(R-5, y0-2) and
+   (L, y0-1)..(L, y0+pitch-5). Colour (94, 115, 101): (L+1, y0+pitch-4)..(R-5, same) and (R-4, y0-1)..(R-4, y0+pitch-5).
+3. For each row whose index is below the count: when selected, `R0732` darkens (L, y0-1, R-4, y0+pitch-3) at level 10; the text goes to (L+4, y0-2) in ink
+   `[L06235]`, or `[L13372]` when selected with focus state 4, `[L23880]` when selected without it.
+
+So an empty row is the background and its four lines.
+
+Button painter `R0768`, one for all three. The right and bottom edges below are the rectangle's minus 1.
+
+1. The parent's background; no fill.
+2. The label is centred at (l + w/2 + 1, t + h/2). Ink `[L13372]` when the button is hovered (`+0x68`) or has state 4, and is enabled, else `[L06235]`; with
+   `+0x64` set, table `L03617` when hovered and `L03616` when not. Text shadow 2 pixels, 4 while pressed with the pointer inside.
+3. Two lines each at the right and the bottom in colour (7, 12, 9): (r, t+2)..(r, b-2), (r-1, t+1)..(r-1, b-1), (l+2, b)..(r-2, b), (l+1, b-1)..(r-1, b-1), and the point
+   (r-2, b-2). One line each at the top and the left in (41, 69, 63): (l+2, t)..(r-2, t), (l, t+2)..(l, b-2), and the point (l+1, t+1). Pressed with the pointer inside swaps the colours.
+4. A disabled button is darkened over its rectangle at level 3. Load is disabled when no file is found.
+
+**Confidence.** High for the two painters, the constructors and the dialog size. Medium for the controls' place on the screen: the conversion `R1224` from dialog to screen was
+not read, and no picture was compared.
+
+**Unknown.** The pixel picture of the darkening levels. Run: EN original at 640 x 480, Load Game with two saves; capture the frame.
+
+**Extends.** `MENU-120`, `MENU-115`, `DLG-BUTTON-039`, `DLG-PANEL-035`. **Amends.** `MENU-121`, `MENU-122` (which builder is the Load dialog's).

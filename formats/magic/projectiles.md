@@ -25,6 +25,11 @@ The last positive-count call reaches the current or held aim. Unit shots
 including picture 12 carry a target word; Fire Ball spell picture 12 instead
 carries a fixed cell-centre point. — ANIM-155, ANIM-156, ANIM-157
 
+Two arms of the driver, for pictures 20 and 30 and for 18, 24, 28, 40, 44, 48,
+52, 54, 56, 62 and 64, place the picture on the target instead of flying. When the
+target id is no longer found they leave it where it was. The step count still runs out, and
+the record keeps the target id. — UNIT-559
+
 The aim comes from the target drawable's centre `+0x58/+0x5c`, copied only
 when segments are nonzero, the action byte is 1, the target ID is nonzero and
 the ID is found. The client state arm skips its one `R0614` call while
@@ -199,9 +204,10 @@ trail or a differently sized bolt sheet all require an engine change; none is re
 The client CProjectile light method deposits into a viewport vertex grid for
 five pictures: 10 Fire Arrow, 12 Fire Ball flight, 13 its explosion,
 34 Lightning and 36 Prismatic Spray. The client view rebuild calls it in
-the primary and deferred object stores. This complete local selector is
+the walk of the unit table `view+0x9b8` and in the walk of the one projectile
+store `view+0x9d4`; there is no deferred store (SAV-1845). This complete local selector is
 not an enumeration of other object classes. The rebuild has a third
-point-stamp call over a second store; attribution of that radius-1 source
+point-stamp call over another store; attribution of that radius-1 source
 is Unknown. — MAGIC-269
 
 Lightning and Prismatic Spray visit every 8-byte drawn-path record. Set

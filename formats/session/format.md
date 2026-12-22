@@ -97,7 +97,8 @@ delivery chronology remain Unknown (MENU-093).
 
 - `server+0x04` — the **sub-tick**. Incremented once per `R0193`. Commands, the world
   update and every actor's `vt+0x18` run here. `R0547` measures against it; the actor's
-  action deadline `actor+0x138` is in these units.
+  action deadline `actor+0x138` is in these units. Turn, step and the start of a swing store
+  the clock plus a duration there; the three cast senders store the clock alone. — UNIT-535
 - `server+0x00` — the **full tick**. Incremented once per **16** sub-ticks. Regeneration
   (`vt+0x14`), corpse decay, the shop restock divisor and the lose watchdog are filtered on it.
 
@@ -171,14 +172,14 @@ The effect walk of a sub-tick fixes the next node before it ticks the current on
 | `+0x660` | mission number; `% 10 == 0` is a main mission |
 | `+0x66c` | accumulated play time, in **full ticks** |
 | `+0x6b8` | this process owns the simulation |
-| `+0x6bc` | phase: 2 campaign, new or loaded; 0 network client; 1 host that plays; 3 server (MENU-256); Game Options speed is locally disabled for 0/1 (MENU-147) |
+| `+0x6bc` | phase: 2 campaign, new or loaded; 0 network client; 1 host that plays; 3 server (MENU-256); Game Options speed is locally disabled for 0/1 (MENU-147), and a mission start there sets position 4 (MENU-376) |
 
 <a id="the-lifecycle"></a>
 
 Phase 0 appears on the named transport setup/shutdown and shared menu-tail
 writes. Phase 1 appears on transport-backed session construction. These local
-paths do not establish complete player-facing phase names or Game Options
-reachability; the opening arm checks screen mask 1 separately. — MENU-147
+paths do not establish complete player-facing phase names. The opening arm of
+Game Options checks screen mask 1 and not the phase. — MENU-147, MENU-376
 
 ## Lifecycle
 
@@ -430,6 +431,9 @@ routine dispatches a command it synthesised. `AI-INPUT-121`, `AI-SELECT-122`, `A
 `AI-MINIMAP-124`, `AI-KEY-125`, `AI-CURSOR-126` and `AI-INPUT-127` establish the mission input enqueuers in
 [AI](../ai/format.md), including the Drop Gold dialog's `0x23`. Other non-input command producers
 are outside that input mapping; no universal producer list is established.
+
+The drain runs after the counter step and before the actor walk of the same sub-tick, so an order acts at once. The
+group pass runs before the drain, at old counter 6 mod 16, and sees the order 1 to 16 sub-ticks later. Trap cells and scripts write the action of a temporary caster directly (`SESS-283`).
 
 The command's shape, from the instructions that read it: `+0x04` space, `+0x05` a `u16` player,
 `+0x09` the opcode, `+0x0a`/`+0x0c` a column and a row (a `u32` parameter id under session `0x46`),

@@ -1749,3 +1749,15 @@ A type-6 record's definition id at 0x14 is looked up in Units from count - 1 dow
 skipped and the first match is returned, so of two rows with one serverID the last would win (R2-ENGINE-5107, High; amends R2-ENGINE-1512).
 
 The character writer's 15000 ms gate compares with a last-write time that is 0 before the first write, and the award that calls it runs in the process that ticks the server object (R2-ENGINE-5220, High / Medium; amends R2-ENGINE-2170). The gate runs only when Session +0x74 is not 0, so not in the campaign. The campaign map build, not LOAD, gives each group its first order (R2-ENGINE-5221, High / Medium).
+
+## Escort end, building swing, tick order and map rows (second game)
+
+- The RU unit builder adds type-6 rows to the registry in file order and has the five skips of the EN builder (R2-ENGINE-5465, High; amends R2-ENGINE-1325 and R2-ENGINE-2283).
+- The type-10 pass runs only inside the map build, for non-empty groups of owners with +0x2c set, when map dword 0x84 exceeds 1; a root map takes that route at a host start and no LOAD was found to reach it (R2-ENGINE-5466, High / Medium; amends R2-ENGINE-509 and R2-ENGINE-1816).
+
+## Bridge extents of the editor and the power of script action 24 (additions)
+
+The EN editor's bridge tool makes a 2 by 3 bridge on a click without a pointer move and never less than 2 by 2 on a drag; its creation routine and the client's piece
+choice have no lower bound. The smallest installed bridge is 2 by 2 in both roots (R2-ENGINE-5502, High / Medium; amends R2-ASSET-263).
+
+Script action 24, the cast at a unit, passes its power to the caster's sphere skill unchanged; 0 stays 0 (R2-ENGINE-5504, High).

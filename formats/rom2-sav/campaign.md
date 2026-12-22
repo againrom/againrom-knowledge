@@ -1023,6 +1023,18 @@ type-2 record, runs set-point with the current record first. A 0x42d opening wit
 already held. A start point on no node hands the route search an unset index. An unmatched goal gives an empty route unless the leftover value names a
 node (R2-ENGINE-5340, amending R2-SESSION-177, R2-SESSION-185 and R2-ENGINE-433).
 
+## Party producer rows and the win flag (additions)
+
+The party producer looks an identity up by the key 10000 + 10 x identity, in the Humans rows and then in the Units rows. It
+uses a stage row only when one of the keys +1 to +9 exists. For identities 22 and 23 none exists, so every stage gives 10220
+(Fighter_Hero) and 10230 (Mage_Hero). It stores the identity word and no name; the client shows lines 21 and 22 of the NPC
+names, "Igles" and "Dina" in EN (Medium; R2-ENGINE-5430, High / Medium).
+
+The win flag of the 0x41d arm (EN application +0x3e4, RU +0x3fc) is set only by the victory message 0x430 and cleared at town
+load and mission entry. A gate leave (0x42d) and a lost mission (the failure page, 0x41e) do not pass through the 0x41d arm.
+The first button of the in-game abort page also sends 0x41d; in a campaign it is disabled while the flag is 0, so no campaign
+sender was found that reaches the arm with the flag clear (R2-ENGINE-5436, High / Medium; amends R2-ENGINE-422).
+
 ## Tail values and writers (additions)
 
 EN, with values from 25 saves the original wrote, in three sets. — R2-ENGINE-5230
@@ -1035,3 +1047,7 @@ EN, with values from 25 saves the original wrote, in three sets. — R2-ENGINE-5
 
 A queued nested point of a loaded transport acts on tick c or c + 1 for a saved countdown c of at least 1. — R2-ENGINE-5228, amending
 R2-ENGINE-660
+
+## Mage support casts, scrolls, sight below zero and the dead hero
+
+- Outside the campaign the client adds two message lines when the player's hero falls below -40 health, rows 0x44 and 0x45 of `patch.txt` (RU can drop the first), and deselects the body; no call seen moves the view (Medium). Space then only sends request 0x4b and leaves the panels alone (R2-ENGINE-5484, High / Medium, amending R2-ENGINE-1908).

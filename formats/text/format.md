@@ -357,6 +357,12 @@ inverse suitable for reconstructing original text. — TEXT-STRTAB-023 (line tot
 partially retracted), TEXT-INDEX-003, TEXT-DOM-010, TEXT-NAMEIN-024 (vtable clauses
 partially retracted), TEXT-COLL-025
 
+## The panel without page 1
+
+A message file with no page 1 shows the literal `Nothing to say` in font1. The
+Russian game shows the same English text: the literal is in the shared program and
+the letter converter leaves bytes below `0x80` unchanged. — TEXT-266
+
 ## Typed letters and string comparison (first game)
 
 Three controls store a typed letter: the name field, the chat line and the generic edit. The generic edit replaces the
@@ -376,7 +382,6 @@ the hero after LOAD (Medium) and Unknown in a new game. — TEXT-194
 
 A class name on the unit card is centred on panel column 72 in font 2 with no fit test, so a wide name would run past the
 row on both sides. The widest `unitname.txt` line is 88 px in RU and 79 px in EN and stays inside. — TEXT-195
-
 
 ## Word wrapping (first game)
 

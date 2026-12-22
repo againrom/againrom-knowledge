@@ -43,6 +43,12 @@ pair naming an unbuilt condition reads register 0. A condition above `0x10002` t
 and its id reads the next condition's. Triggers become patterns in array order, and each
 pattern's instants keep slot order. — TRIG-BINDORDER-101
 
+The compiled check list holds built conditions only. A condition below opcode `0x10002` is built when
+each of its parameters of type 2, 3, 4 or 9 (group, player, unit, building) resolves; other parameter
+types cannot fail, and an opcode no check arm handles is still built. A condition with an unresolved
+parameter is reported and leaves no entry. One above `0x10002` leaves none either and is not reported.
+— TRIG-251
+
 On a fresh load no instruction found between the file reader and the builder touches the two node lists, so
 subscript 0 is the first built node in file order (Medium). The first node of 81.alm names its players as plain
 integers and needs no player record. — TRIG-217
@@ -134,7 +140,7 @@ type 2  -> group      first -> rec+0x34, a second one -> rec+0x3c
 type 3  -> player     first -> rec+0x38, a second one -> rec+0x3c
 type 4  -> unit       first -> rec+0x30, a second one -> rec+0x3c
 type 8  -> item       rec+0x40, a WORD, and the stored value is value + 0xe18
-type 9  -> building   rec+0x44, resolved by NAME
+type 9  -> building   rec+0x44, looked up by its id (TRIG-251)
 everything else       the next plain-int slot, rec+0x08 + 4*k
 ```
 

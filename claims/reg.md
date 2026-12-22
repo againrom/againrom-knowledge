@@ -1957,9 +1957,9 @@ registry the loader parses, one from the four bytes the constructor tests.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | REG-NPC-088 | `npc.reg` `Face` and `Picture` index no picture resource: they are the `typeID` and face of a dialogue actor synthesised for the npc, each store gated by a `Flags` token. | High / Medium | ● active | [EXP-0141](../experiments/EXP-0141-npc-fields-and-tag/) |
-| REG-NPC-089 | `npc.reg` `PortraitX1/Y1/X2/Y2` is a Win32 `RECT`, and only its `left` and `top` are ever read. | High / Medium / Unknown | ● active | [EXP-0141](../experiments/EXP-0141-npc-fields-and-tag/) |
+| REG-NPC-089 | `npc.reg` `PortraitX1/Y1/X2/Y2` is a Win32 `RECT`, and only its `left` and `top` are ever read. | High / Medium / Unknown | ● active (amended, partially retracted) | [EXP-0141](../experiments/EXP-0141-npc-fields-and-tag/) |
 | REG-NPC-090 | `npc21`..`npc24` are a four-slot block `rom.exe` knows by literal number at three sites, and `DataBinID` has one located reader, `R1155`. | High / Medium / Unknown | ● active | [EXP-0141](../experiments/EXP-0141-npc-fields-and-tag/) |
-| REG-NPC-091 | The `Portrait*` window is cut from the 160 x 240 `infowindow` bitmap itself, and it frames the creature's head only if the canvas keeps the BMP's bottom-up row order. | High / Medium | ● active | [EXP-0141](../experiments/EXP-0141-npc-fields-and-tag/) |
+| REG-NPC-091 | The `Portrait*` window is cut from the 160 x 240 `infowindow` bitmap itself, and it frames the creature's head only if the canvas keeps the BMP's bottom-up row order. | High / Medium | ● active (amended, partially retracted) | [EXP-0141](../experiments/EXP-0141-npc-fields-and-tag/) |
 
 ### REG-NPC-088
 
@@ -2072,6 +2072,9 @@ address rather than naming it is invisible to both modes.
 **Unknown.** Whether `X2`/`Y2` were ever live in a shipped build: absence of a
 reader in this image is established, intent is not.
 
+**Amended.** By `ANIM-438`: the clause on the canvas kept in bottom-up order and the top row `Y1 - 1` is withdrawn. The
+canvas is top-down and the window begins at picture row `Y1`. The rectangle facts stand.
+
 ### REG-NPC-090
 
 Sources: `rom.exe` and the shipped corpus.
@@ -2155,6 +2158,10 @@ the canvas from the BMP walks the rows forwards or backwards, was not read. The
 falsifier is cheap: read that loader, or observe one dialogue portrait of
 `npc132` on a running original. Under BOTTOM-UP it shows a horned head, under
 TOP-DOWN a nearly empty pane.
+
+**Amended.** By `ANIM-438`: the condition in the headline and the top row `Y1-1` are withdrawn. The canvas is reversed
+after the load and is top-down; the copy reads its rows upwards. The window is picture rows `Y1`..`Y1+95`, so the
+framing of the head stands.
 
 ## `DescText`, mission documents and `AddHero`
 

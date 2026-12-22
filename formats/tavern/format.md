@@ -283,6 +283,9 @@ draw `Unit10` and `Unit8`. That no other Human non-hero unit matches earlier
 is Medium; a party hero cannot match.
 — TAVERN-101
 
+A mercenary not yet hired uses the same `Unit<id>` sheet as a hired one. In the cell the hired flag only adds text 257. The
+middle button and a double click on a talk cell open the talk through one routine. — TAVERN-113
+
 Selecting a talk-only cell shows statistics in the left panel only when the
 object's `+0x18c` bit `0x40` is clear. A synthesised object is created with
 `0x48`, so it shows no statistics; a live actor's class flags clear the bit.

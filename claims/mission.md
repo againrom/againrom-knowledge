@@ -718,7 +718,7 @@ and the failure return stand.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MISSION-END-013 | The reporter's outcome equality tests sit behind an earlier latch and mode branch; they are not symmetric outcome-change notifications. | High | ● active (partially retracted, amended) | [EXP-0101](../experiments/EXP-0101-mission-end/), [EXP-0274](../experiments/EXP-0274-defeat-modes/) |
-| MISSION-LATCH-014 | The outcome counters only rise, nothing clears them inside a mission, and check 18 increments on every evaluation, so "outcome > 0" is the wrong predicate. | High / Medium | ● active | [EXP-0101](../experiments/EXP-0101-mission-end/) |
+| MISSION-LATCH-014 | The outcome counters only rise, nothing clears them inside a mission, and check 18 increments on every evaluation, so "outcome > 0" is the wrong predicate. | High / Medium | ● active (amended) | [EXP-0101](../experiments/EXP-0101-mission-end/) |
 | MISSION-PATH-015 | The failure panel closes to the main menu or to save selection through the base close handler, not through its own `0x41d` post. | High | ● active (partially retracted, amended) | [EXP-0101](../experiments/EXP-0101-mission-end/), [EXP-0274](../experiments/EXP-0274-defeat-modes/) |
 | MISSION-STOP-016 | Panel pause and session teardown are different gates: campaign idle skips the stepper while an outcome panel is shown, although the run dword stays 1. | High | ● active (partially retracted, amended) | [EXP-0101](../experiments/EXP-0101-mission-end/), [EXP-0274](../experiments/EXP-0274-defeat-modes/) |
 
@@ -777,6 +777,9 @@ Medium for the fourth writer's role: its dispatcher was not located, its jump
 table at `L00517` has 0 references by immediate and 0 by displacement
 image-wide, and 163 of the 165 bytes before its first case are never
 disassembled, so its reachability is open.
+
+**Amended.** By `MENU-388`: the displacement census also finds increments of `+0xb3ac` at `L23785` and `L13162`. No
+direct call or stored address of `L20458`, `L13162` or `L23786` was found. That the counters only rise stands.
 
 ### MISSION-PATH-015
 
@@ -1237,7 +1240,7 @@ against and no more.
 | MISSION-VICTORY-031 | The success panel's static input programme starts on Victory, but Escape is not a Continue click. | High / Medium | ● active | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
 | MISSION-VICTORY-032 | At construction, End Quest's first row is disabled exactly when `campaign phase == 2 && copied campaign+0x3bc == 0`. | High / Unknown | ● active | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
 | MISSION-VICTORY-033 | At construction, “Victory after Continue” is reachability, not a `completed && continued` predicate. | High / Unknown | ● active | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
-| MISSION-VICTORY-034 | Mission completion is restored through `Player+0x3c`, and mission entry, resumed entry included, explicitly resets the delayed-Victory latch. | High / Medium / Unknown | ● active | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
+| MISSION-VICTORY-034 | Mission completion is restored through `Player+0x3c`, and mission entry, resumed entry included, explicitly resets the delayed-Victory latch. | High / Medium / Unknown | ● active (amended) | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
 | MISSION-VICTORY-035 | Failure and loose maps do not share the success Continue transition: failure offers Exit to Main Menu and Load Game, and loose maps author no success action. | High | ● active (partially retracted, amended) | [EXP-0233](../experiments/EXP-0233-victory-continue/), [EXP-0274](../experiments/EXP-0274-defeat-modes/) |
 | MISSION-VICTORY-036 | The customisation boundary splits resource wording in `main.res` from compiled choices in `rom.exe` and from the traced load semantics of the delayed-Victory latch. | High / Unknown | ● active | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
 
@@ -1350,6 +1353,10 @@ post-construction enable mutators were not enumerated.
 
 **Unknown.** Whether another serialized field represents Continue or delayed
 permission.
+
+**Amended.** By `SAV-1825` and `MENU-388`: mission entry stores 0 at Player `+0x3c` for a Player with a hero, on the resumed route too
+(`L07357`), so the loaded completion value stands only until entry. With a win counter `session+0xb3ac` of 1 and a living hero the
+server then sends the success message again (Medium after LOAD).
 
 ### MISSION-VICTORY-035
 
@@ -2283,6 +2290,7 @@ Listings `w01-R1287.txt` and `callers.tsv` of `evidence/n24/`; older claims `MOV
 **Unknown.** The mask byte per class. Settle with the original: order a large ground unit and a flyer to step beside a second unit's route, record plane bytes on each tick during the turn.
 
 **Amends.** None (`AI-888` already narrows `AI-883` to seven sites; this census agrees). **Extends.** `MOVE-219`, `AI-888`, `MOVE-CLAIM-007`.
+
 ## Cell tests for a unit with its own start position (EXP-0711)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2322,6 +2330,7 @@ appears; dump one placed unit's block before and after the spawner's return.
 
 **Extends.** `MOVE-120`, `MISSION-109`, `SESSION-124`, `MAGIC-539`. **Amends.** None. Root: EN `rom.exe`; the RU
 image has the same SHA-256.
+
 ## Subscript 0 of eight campaign maps, the `dice` cursor and the start file (EXP-0715)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2422,7 +2431,7 @@ the campaign's own list of map names was not compared with them here.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MISSION-168 | Of six world-step sites with no client pump beside them, three pump in their own wait loop, two return to the idle pass, which pumps except on its paused route (mode 2, state 0x4008), and one is the server mode, which has none. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
-| MISSION-169 | A mission LOAD selects from the save: each 16-bit id of `Objects/Selection` found in the map view's drawable table gets slot `+0x14`(1), a missing id is skipped, and the selection summary is rebuilt once at the end. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
+| MISSION-169 | A mission LOAD selects from the save: each 16-bit id of `Objects/Selection` found in the map view's drawable table gets slot `+0x14`(1), a missing id is skipped, and the selection summary is rebuilt once at the end. | High / Medium | ✔ promoted (amended) | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
 | MISSION-170 | `famehall.dat` is written in one place, first in the main frame's `WM_DESTROY` handler. The main menu's Quit and the frame's close lead to it (Medium); closing the hall, Esc on it and a new game do not. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
 | MISSION-171 | The mission's bird and crow calls are drawn by `R0484` in the map view's frame routine `R0379`, which paint arm 0x402 runs and step arm 0x401 does not call directly, with the shared CRT `rand`; message 0x484 forces one more pass. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
 | MISSION-172 | A seating candidate is clamped, not skipped, and as a byte: below 8 it becomes 8, but a value below 0 wraps to a high byte and becomes the far edge, size - 9. The footprint must then be clear in two bit planes. | High / Medium | ✔ promoted | [EXP-0729](../experiments/EXP-0729-rom1-campaign-1/EXP-0729.md) |
@@ -2488,6 +2497,8 @@ LOAD from a mission with a selection. The other parts of question 4 are listed i
 frame capture and the client rectangle.
 
 **Extends.** `SAV-1360`.
+
+**Amended.** The slot and the earlier selection are read in `SAV-1822`: the slot sets `+7c`, and the LOAD arm empties the drawable table first when the screen mask is 0 or 1.
 
 ### MISSION-170
 

@@ -1596,7 +1596,7 @@ selector3/CAirUnit population.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-071 | The numeral's `+0x20` merge key is the raw campaign sub-tick counter. Matching a victim alone or sharing a 1000 ms display window does not merge two records. | High / Medium / Unknown | ● active | [EXP-0323](../experiments/EXP-0323-damage-numeral-pacing/) |
+| ANIM-071 | The numeral's `+0x20` merge key is the raw campaign sub-tick counter. Matching a victim alone or sharing a 1000 ms display window does not merge two records. | High / Medium / Unknown | ● active (amended) | [EXP-0323](../experiments/EXP-0323-damage-numeral-pacing/) |
 | ANIM-072 | `R0509` uses the caller's low argument byte as a wanted opcode: the shared post-dispatch tail returns 1 when the handled message matches. It is not merely an empty-queue retry flag. | High / Unknown | ● active | [EXP-0323](../experiments/EXP-0323-damage-numeral-pacing/) |
 | ANIM-073 | The nominal numeral tick-life table is `floor(1000/dtMs)` through that value plus one; it is not a realised bound on a stalled machine. | High / Unknown | ● active | [EXP-0323](../experiments/EXP-0323-damage-numeral-pacing/) |
 | ANIM-074 | The general effect applier `R0565` notifies damage in its Token-8 branch only when computed damage is nonzero. | High / Unknown | ● active (amended) | [EXP-0323](../experiments/EXP-0323-damage-numeral-pacing/) · [EXP-0332](../experiments/EXP-0332-area-damage-overlap/) |
@@ -1628,6 +1628,8 @@ formatting: named instructions and the full merge routine exclude the full-tick
 and refresh rivals. **Medium** for design intent; **Unknown** for transport
 batching and correspondence between a received broadcast and the latest server
 tick, since `R0611`/`R0562` are unread
+
+**Amended.** The sender, the client loop and the queue are read in `SESS-261`: the key is the number of the last `0x64` handled before the blow, one less than the sub-tick of the blow. Order within a delayed transport is Medium.
 
 ### ANIM-072
 
@@ -2001,7 +2003,7 @@ do not establish that aliases or bulk writes cannot change its object.
 | ANIM-110 | The only immediate stores of opcode 0x8b and 0x8c are in `R0617`/`R0618` and `R0619` (spell 14, picture 36), reached via `R0268` from the actor tick `R0037`; two register-form writers stay unresolved. | High / Medium | ● active (amended) | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
 | ANIM-111 | Every Fire_Ball area effect, from any actor or the siege rider, is built by `R0003`, waits in a SpellTransport of distance/384 ticks and ends in one blast-arm 0x86 (picture 13, 22 calls); shipped data gives no second 0x86. | High / Medium | ● active | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
 | ANIM-112 | An area effect stores spell id at +0x0c and picture 2*spell+9 at +0x0e; in shipped data only spells 2, 4, 9 and 21 send that picture in an 0x86 (13, 17, 27, 51), the other area-effect spells send 0x87 masks. | High | ● active | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
-| ANIM-113 | In `R0260` and `R0454` one timer step runs the simulation step, the client dispatcher, then the 0x401 pass, which sweeps the actor map (CUnit driver `R0548`) before the record map (CProjectile driver `R0558`). | High / Medium | ● active | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
+| ANIM-113 | In `R0260` and `R0454` one timer step runs the simulation step, the client dispatcher, then the 0x401 pass, which sweeps the actor map (CUnit driver `R0548`) before the record map (CProjectile driver `R0558`). | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
 | ANIM-114 | A Fire_Ball burst record is built by client arm 0x86 from a message the inner effect's first tick sends; an effect appended in the walk's last visit waits for the next walk, and same-step delivery is not traced. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
 | ANIM-115 | A catapult or ballista Fire_Ball rider builds one area effect and one SpellTransport and appends only the transport; the damage message 0x73 follows, and the burst 0x86 comes later from the inner effect. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
 | ANIM-121 | On the local peer path the flush `R0611` appends the packets to the client endpoint's receive list in the same call, so the client dispatcher of the same timer step dequeues them: the flush-to-dequeue delay is 0 ticks. | High / Medium | ● active | [EXP-0453](../experiments/EXP-0453-shot-burst/) |
@@ -2120,6 +2122,9 @@ do not establish that aliases or bulk writes cannot change its object.
 **Confidence.** High: the call order inside `R0260` and `R0454` and the sweep order are instructions read from the EN image (the RU image is byte-identical, `evidence/image-hashes.txt`). Medium for the delivery path from the flush `R0611` to the queue the dispatcher drains: the sender chain was read through `R0217` and `R0643`; the queue's first dequeue in `R0509` was not traced.
 
 **Unknown.** Which timer entry the saved battles ran through: `R0455` and `R0640` lack part of the order, and `R0193` has a second caller (`L01864`), `R0509` two others (`R0644`, `R0645`). Whether `L03078` skips the 0x401 case when `R0390` returns nonzero, and on what input. What the map at `+0x9b8` holds besides actors (`AI-SELECT-065` calls it the unit-id map). The conditions on which `R0509` skips an arm.
+
+**Amended.** `ANIM-323` observes dispatcher before unit driver in one run; the record sweep `R0558` was not logged
+with them. `AI-1533`: the loop was `R0454`.
 
 ### ANIM-114
 
@@ -3453,6 +3458,7 @@ tests and the externally observable result. No dynamic interface is inferred.
 
 **Evidence.** [EXP-0584](../experiments/EXP-0584-projectile-notifications/EXP-0584.md), [frame work](../experiments/EXP-0584-projectile-notifications/evidence/r01-three-field-gate-work.txt),
 [fresh flag arm](../experiments/EXP-0584-projectile-notifications/evidence/r02-74-nonzero-work.txt); ANIM-150 and TERR-218.
+
 ### ANIM-184
 
 For receiver S passed from [L16183], the selected L16181..L16184 prefix
@@ -3468,6 +3474,7 @@ The bounded 128-byte prefix decodes completely. This is not a body census.
 observable operation. Zero is a comparison value, not an inferred API result.
 
 **Evidence.** [EXP-0584](../experiments/EXP-0584-projectile-notifications/EXP-0584.md), [selected prefix](../experiments/EXP-0584-projectile-notifications/evidence/r03-dark-entry-prefix.txt).
+
 ### ANIM-185
 
 For receiver S passed from [L16183], the selected L16182..L16185 prefix
@@ -3487,6 +3494,7 @@ whole-function or transitive-effect census is claimed.
 state and visible output. No API name or success convention is assigned.
 
 **Evidence.** [EXP-0584](../experiments/EXP-0584-projectile-notifications/EXP-0584.md), [selected prefix](../experiments/EXP-0584-projectile-notifications/evidence/r04-dark-fixed-prefix.txt).
+
 ### ANIM-186
 
 The four measured intervals establish the local frame callsites, clip setter
@@ -3572,6 +3580,7 @@ actor.
 
 **Unknown.** A native LOAD of `magesmoving.sav` that reads each mage drawable's `+8`, `+0xc`
 and `+0x84` at the first frame settles it.
+
 ## The drawable action state around a move order (EXP-0715)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3601,6 +3610,7 @@ its sender was not read here, and `0x86`, `0x8b`, `0x8c`, the spawn hook and `vt
 
 **Unknown.** Whether a walking unit's next step message arrives before `+0xa0` reaches 0, which decides whether the
 state drops to 0 between two cells. Settle with a run logging `+0x74` and `+0xa0` of a walking unit per draw step.
+
 ## Writers of drawable action 6 and a loaded corpse's class (EXP-0716)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3697,8 +3707,8 @@ pixels; capture the frame and count the lines.
 |---|---|---|---|---|
 | ANIM-279 | A speaker ROM1 synthesises for `npc25` gets drawable flags 0x49, so the figure painter draws the male hero backdrop `[L04550]` behind it; mission 70 events 1, 2 and 5 name `npc25`. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
 | ANIM-280 | ROM1 message lines expire on message 0x401, sent once per sub-tick of 1000/R ms (62 ms at the default speed) in `R0454`, once per queue pass in the network client, and not by the phase-3 loop `R0455`, taken only with a server object. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
-| ANIM-281 | ROM1 reads the Teleport pair in store order, bucket `(id >> 4) mod 17` with the newest entry first: the destination object before the source, except when the source id ends in 0xF and the next id falls in a higher bucket. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
-| ANIM-282 | A ROM1 bolt gets its first driver call in the map tick of its release and is first drawn by the next 0x402 (Medium); with 13 segments, calls 1 to 13 build its path and call 14, 13 ticks after the release, removes it. | High / Medium | ● active | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
+| ANIM-281 | ROM1 reads the Teleport pair in store order, bucket `(id >> 4) mod 17` with the newest entry first: the destination object before the source, except when the source id ends in 0xF and the next id falls in a higher bucket. | High / Medium | ● active (amended) | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
+| ANIM-282 | A ROM1 bolt gets its first driver call in the map tick of its release and is first drawn by the next 0x402 (Medium); with 13 segments, calls 1 to 13 build its path and call 14, 13 ticks after the release, removes it. | High / Medium | ● active (amended) | [EXP-0723](../experiments/EXP-0723-rom1-ai-5/EXP-0723.md) |
 
 ### ANIM-279
 
@@ -3780,6 +3790,8 @@ frame, for a source id ending in 0xF and for another.
 
 **Extends.** `MAGIC-TELEPORT-358`, `ANIM-TELEPORT-167`, `SAV-1255`.
 
+**Amended.** `ANIM-324` observes two arms of the order; the exception for bucket 16 was not reached.
+
 ### ANIM-282
 
 Windows `evidence/nav/r1-rom1/q8-castarm.txt`, `q8-driver-head.txt`, `q8-driver-tail.txt`, `q8-emit.txt`,
@@ -3805,6 +3817,8 @@ bounds, which use the 0x401 and 0x402 order of the pacer loops and no captured f
 sub-tick counter per hit.
 
 **Extends.** `ANIM-113`, `ANIM-150`, `MAGIC-BOLTGATE-069`, `MAGIC-BOLTSTILL-072`.
+
+**Amended.** `ANIM-325` confirms the counts and the removal tick.
 
 ## Structure drawables at the map-wide visibility clear (EXP-0724)
 
@@ -3930,6 +3944,100 @@ other timer entries.
 consumes 0x402 first; readers of the planes outside the paint were not searched.
 
 **Extends.** `ANIM-REGISTER-083`, `ANIM-113`.
+
+## Bar colour format, fire loop and shared light vertices (EXP-0746)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-447 | Unit and structure bars pack their colours with the primary surface's own channel masks, read at mode set by `R1242`; no option or constant selects 565 or 555. Which masks a machine reports is Unknown. | High / Unknown | ● active | [EXP-0746](../experiments/EXP-0746-rom1-client-8/) |
+| ANIM-448 | The fire loop starts only inside a scan of the ambient owner `R0484`; no other direct request starts it (Medium). Origin movement, a passed deadline or message `0x484` opens the next scan. | High / Medium | ● active | [EXP-0746](../experiments/EXP-0746-rom1-client-8/) |
+| ANIM-449 | On a shared vertex the structure visited last keeps its light: the higher bucket `(id >> 4) mod 17` (17: Medium), in one bucket the older insertion. Structure art takes the `+0xb0` byte of each footprint cell, the top row's also above it. | High / Medium / Unknown | ● active | [EXP-0746](../experiments/EXP-0746-rom1-client-8/) |
+
+### ANIM-447
+
+Listings `evidence/nav/r1-rom1/q1-*.txt`, `evidence/nav/r5-rom1/q1-*.txt`.
+
+- The unit painter `R1106`, the structure painter `L23712` and their helper `R1824` pack a channel with the shift
+  bytes `L10234`, `L10236`, `L06471` and the width bytes `L06281`, `L10235`, `L06282`. Halving uses the word
+  `L07813`.
+- `R1242` holds the one store of each of the six bytes. It asks the surface `[L01451]` for its pixel format
+  (slot `+0x54`, structure size `0x20`), copies the red, green and blue mask words to `L23363`, `L23364` and
+  `L23365`, and derives shift and width from the lowest and highest set bit (`R2333`, `R2334`).
+- `R0788` builds the halving word from the same shifts and widths (`L10586`): 0x7bef for 5-6-5 masks, 0x3def for
+  5-5-5 masks.
+- The callers of `R1242` are the set-up routine `R1691`, two sites of the mode routine `R1692` and `L23713`.
+  The mode asks for 16 bits a pixel; neither the request nor the routine names a mask.
+- Start-up calls the mode routine at `L23360` unless the switch `-window` is given (`L23361..L23362`). The set-up
+  itself asks for a mode only when `R1242` returned 0, that is when the current red mask is 0 in its low 16 bits
+  (`L23714..L23359`). So under `-window` a nonzero red mask there leaves the desktop's mode and its masks
+  (`SPR256-144`).
+- So the format follows the display. Both 5-6-5 and 5-5-5 pass, and a bar has the format of every draw that packs with
+  these bytes.
+
+**Confidence.** High for the source of the format: the store census of the seven operands leaves no option and no constant.
+The census covers absolute operands, not computed pointers.
+
+**Unknown.** The masks on a given machine. Run: EN original, any mission; read the words `L23363`, `L23364` and
+`L23365`. `f800/07e0/001f` is 5-6-5 and `7c00/03e0/001f` is 5-5-5.
+
+**Amends.** `TERR-224` (its Unknown on the native format). **Extends.** `TERR-225`.
+
+### ANIM-448
+
+Listings `evidence/nav/r2-rom1/q5-*.txt`, `evidence/nav/r5-rom1/q5-*.txt`.
+
+- The fire sample is slot `0x5a` of the table `[L01636]`, the river sample slot `0x32` (`L23715..L23716`). In the
+  `sfx.reg` of both installs entry 90 is `magic\firewall` and entry 50 is `ambient\river`.
+- The one start is `L13040`: `R0386` with repeat 1 and priority `0xdc`. It needs no playing channel for the sample
+  (`L23717`) and a nonzero count of fire cells from this scan (`L23718`).
+- The start lies behind the gate `L23719..L23720`. The owner runs in every frame of a map session (`L20544`), but a
+  frame whose view origin equals the cached one and whose deadline has not passed leaves before the count.
+- Message `0x484` (`L01240..L20545`) sets the cached origin to -1 and calls the owner, so it forces a scan. The
+  effects slider of Sound Options posts it (`MENU-149`).
+- The deadline `+0x3f74` has two stores: 0 when the view is built (`L23721`), and the clock plus 10000 or more after a
+  request for a bird or crow (`L20556`). A scan that counts none of them leaves it (`L23722`).
+- `L23723` is not a start: it resets the cached origin, stops both buffers and rewinds them. `L23724` is its one
+  caller.
+- No other direct request starts it (Medium). Of the seven requests with repeat 1 (`VIDEO-SFX-085`) only this one names slot `0x5a`. The
+  class sounds in the `units.reg` of both installs do not name entry 90.
+- Consequence: while a deadline set by a bird or crow request is pending and the view stands still, a new fire is silent
+  until the deadline passes. Once it has passed and no bird or crow is counted, it is not set again (`VIDEO-SFX-091`), so
+  every painted frame scans and a new fire starts at the next one. A loop whose buffer has stopped is requested again only
+  by a scan.
+
+**Confidence.** High for the gate, the start, the stop and the two deadline stores by displacement. Medium for the absence of any other start: it rests on the
+finite direct-call population of `VIDEO-SFX-085`, not on computed calls.
+
+**Extends.** `VIDEO-SFX-091`.
+
+### ANIM-449
+
+Listings `evidence/nav/r1-rom1/q7-*.txt`, `evidence/nav/r5-rom1/q7-cell-byte.txt`.
+
+- The rebuild walks the map at view `+0x9b8` (`L17338..L17339`): buckets in ascending order, each chain from its head.
+  For each object it calls `R0614` and the slots `+0x38` and `+0x40`; the light stamp is reached there (`TERR-LIGHT-286`).
+- The bucket is the low 16 bits of the runtime id, shifted right by 4, modulo the table size, set to 17
+  by the constructor (`L05558`, `L23725`).
+  A new structure becomes the head of its chain (`L23726..L16313`).
+- A stamp is a plain byte store (`TERR-LIGHT-288`). Of two lit structures that share a vertex, the one visited last wins.
+  That is the higher bucket. In one bucket it is the older insertion. Brightness, class, distance and draw order do not
+  enter.
+- The structure painter `R1794` receives the `+0xb0` byte of the cell being painted (loaded at `L23727..L23728`,
+  passed at `L10628` and `L02987`) and draws
+  one tile column. Below the top footprint row a cell draws one image tile.
+- The cell in the top footprint row also draws every image tile above the footprint (`L10621..L10622`) with its own
+  level. So the high part of a tower takes the level of the top footprint row, column by column, not of the map cells
+  behind it.
+- The smoothing overlay takes the same level (`L08045`).
+
+**Confidence.** High for the walk order, the head insertion, the plain store and the level argument. Medium that the bucket
+count stays 17 (`DLG-ORDER-085`).
+
+**Unknown.** How ids and insertion order in a shipped map follow from the map file: the sender of the structure messages was
+not read. Native pixels of two overlapping lights. Run: EN original, a map with a Campfire beside a Tower, Dynamic
+lighting on; record both runtime ids and the shared `+0xa8` byte over one Tower period.
+
+**Amends.** `TERR-LIGHT-288` (its Unknown on the order of two structures). **Extends.** `DLG-ORDER-085`.
 
 ## A movie fade of zero length and a blit past mapped memory (EXP-0742)
 
@@ -4092,6 +4200,135 @@ Windows `evidence/nav/r2/q12-*.txt`; dispatch table `q12-table.txt`.
 **Unknown.** Whether an accepted request is audible: the service can refuse it (`ANIM-311`).
 
 **Extends.** `ANIM-311`.
+
+## Map view: what is presented, what takes the pointer, the sack plane and the marquee (EXP-0738)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-387 | The map view builds one damage rectangle, the whole view in four cases. The pointer hits registered unit and structure rectangles, last first. One routine asks for a minimap rebuild, every 320 ticks or forced (Medium: only it). | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| ANIM-388 | Map view plane `+0x98` holds one sack drawable pointer per cell. Children 2 and 3 are the pack strip and the spell book panel (names Medium). The marquee draws once its width and height are both nonzero, at 1 px. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+
+### ANIM-387
+
+Listings `evidence/nav/r3-rom1/q7-*.txt` and `evidence/nav/r6-rom1/q7-*.txt`.
+
+- Damage. `R1657` empties the rectangle `view+0xf4` and unions the rectangles of what can change: seen cells when
+  Animation is on or `view+0xdc` is set (`L22911`, `L22912`), sack cells, flying objects, the effect list
+  `view+0x3f40` and drawables. Lighting widens one of these sets (`L22913`). Its one caller is the frame routine
+  `R0379` (`L13409`), which clips it to the view.
+- Whole view. The frame routine replaces the rectangle by the view when: the scroll position differs from the last
+  frame (`L22914`); `view+0xe0` is set, for one frame (`L22915`); the sum of the child 2 and child 3 pointers and
+  `view+0xa1c` differs from `view+0x104` (`L22916`); or child 2 is open with its field `+0x20a8` nonzero
+  (`L22917`).
+- Present. The order is `MENU-238`'s. With the child set unchanged the rectangle of children 2 and 3 is taken out of
+  `view+0xf4` and presented by itself (`L21726`..`L09621`), then `view+0xf4` (`L09622`). F12 adds one more.
+- Hit rectangles. The frame routine registers a rectangle and an id through `R1821` at four sites: two for
+  structures (`L17453`, `L17454`), one for ordinary units (`L17455`) and one for air units (`L17456`), as
+  `AI-768` reads them. Whether a sack gets a rectangle is Unknown (`MENU-206`); the hover finds it through plane
+  `+0x98` (`ANIM-388`). The hover test `R0218` walks the list from the last entry to the first and intersects each
+  rectangle with a 2x2 box at the pointer (`L22918`). It reads no picture pixel. The rectangles of children 2 and 3
+  cover the map.
+- Selection `R0212`: a box smaller than `screen width * 10 / 640` on both axes is a click. A larger box takes a
+  registered object when the common area is more than half of its rectangle.
+- Minimap rebuild. Message `0x404` is sent to `campaign+0xd8` at one place, `L22919` in `R0532`. Five more pushes
+  of the value lie in library code (`L22920`, `L22921`, `L22922`, `L22923`, `L22924`): one calls slot
+  `+0xa8`, four call `SendMessageA` on a window. The routine runs its body while bit 0 of `+0x3dc` is set and the tick
+  `+0x3e0` is a multiple of 320, or its argument is nonzero. Its three callers are the `0x401` arm (`L22925`,
+  argument 0), the Ctrl+N day/night key (`L22926`, 1; `MENU-057`) and the map load (`L10923`, 1).
+- Message lines. Times are arguments of the posts: 2000 ms for key toggles and speed, 3000 for skill, pickup and gold,
+  5000 for player notices, 10 000 for chat (`MISSION-MSGPOST-058`). The pitch is 17 px. `R1281` drops the oldest
+  line when its time has passed and restarts the clock for the next one.
+
+**Confidence.** High for the bodies, the callers and the one push to `campaign+0xd8`. Medium that no other rebuild is
+sent with the number in a register: the other places are the five library pushes, stack sizes, masks, field offsets, a
+returned constant, data, or parts of other instructions. Medium for the times of message lines: they are
+`MISSION-MSGPOST-058`'s and were not read here; only the expiry `R1281` was.
+
+**Unknown.** The presented area in play. Run: EN original, mission 1, party still, Animation on and off; record
+`view+0xf4` for 60 frames.
+
+**Extends.** `MENU-238`, `ANIM-280`, `AI-768`, `MENU-206`, `MENU-057`. **Amends.** `MISSION-087`: the sender of the
+terrain rebuild.
+
+### ANIM-388
+
+Listings `evidence/nav/r3-rom1/q11-*.txt`.
+
+- Plane. `R1280` allocates it (`L22927`), one dword per cell of the padded map. `R1657` clears it every frame
+  (`L22928`). Selector 0 of the registration `R0613` writes the drawable's pointer (`L22929`); by
+  `ANIM-CATEGORY-084` only the sack class uses selector 0. The hover test reads it for mask bit 0x40 (`L22930`).
+- Children. `R0375(id)` finds a child by id. `R0315` builds id 2, constructor `L09896`, in `campaign+0xe8`
+  (`L09895`), and id 3, constructor `R0083`, in `campaign+0xec` (`L06303`). Id 2 is the pack strip and id 3 the
+  spell book panel (`AI-CURSOR-234`). Both are 90 px high and end at the lower edge of the view.
+- Marquee. The press `L22931` calls `L11142`, which sets both corners to the press point and `+0x9c` to 1. The
+  poll moves the second corner through `L11141`. The painter `L22932` leaves when the width is 0 (`L22933`) or
+  the height is 0 (`L22934`). So the outline appears at 1 px of travel on both axes; a level or upright drag draws
+  none.
+- This does not depend on the click limit of 10 px at 640 (`R0212`, `q7-select-1.txt`): a small drag shows an
+  outline and still acts as a click.
+
+**Confidence.** High for the plane, the ids and constructors of the children and the painter's test. Medium for their
+names (`AI-CURSOR-234`). Medium for the first frame seen, since the outline follows the poll and not each pointer
+message.
+
+**Unknown.** Run: EN original, mission, press on open ground, move 1 px right and 1 px down, capture the screen.
+
+**Extends.** `ANIM-REGISTER-083`, `AI-INPUT-121`. **Amends.** `AI-CURSOR-231`: the class held by the plane.
+
+## Runs of the original: message order, Teleport and Lightning records (EXP-0728)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-323 | EN run: in 1 525 of 1 543 sub-ticks all server sends preceded the client's dequeues; the unit driver, logged in 185, ran after both in 184; 2 016 of 2 025 matched messages were dequeued in their own sub-tick. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
+| ANIM-324 | EN runs: of a Teleport pair the destination object was drawn first in 233 of 233 frames for source ids 0x51ac, 0x51ae and 0x51b0, and the source first in 50 of 50 frames for source id 0x519f. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
+| ANIM-325 | EN run: 44 of 53 Lightning records had 13 emitter calls on ticks 0 to 12 after the release (segments 13 to 1); 52 were removed on tick 13; 39 were first drawn on tick 0 with segment count 12. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
+
+### ANIM-323
+
+Run: EXP-0728, the EN `rom.exe` under `tools/origrun` live mode, launch 5, map 141, sub-ticks 72182 to 73724.
+Probes on the send `R0217`, the dequeue `L23729` and the driver `L05331`. Table `evidence/derived/order.tsv`.
+
+- Shapes of a sub-tick, repeated kinds folded: send, dequeue 1 341; send, dequeue, driver 184 (the driver probe was on
+  for these only); a further send after the dequeues 18.
+- Of the messages matched by content, 2 016 were dequeued in the sub-tick of their send and 9 in a later one. 11 dequeues
+  and 25 sends had no captured partner.
+- 40 action changes of units were seen at the driver, over 15 action values: the first call after the change had phase
+  0 in each.
+
+**Confidence.** High for the order in this run. Medium for "every action": the driver was logged in 185 sub-ticks; the
+sender of the 18 late sends was not read.
+
+**Extends.** `ANIM-113`, `AI-1351`, `SAV-1153`.
+
+### ANIM-324
+
+Run: EXP-0728, the EN `rom.exe` under `tools/origrun` live mode, launches 4 and 5, map 141, probe `L02994` on
+the drawn record and `L22518` on the creation of the pair. Table `evidence/derived/teleport.tsv`.
+
+- Source id 0x51ac: 61 frames; 0x51ae: 87; 0x51b0: 85. The destination was drawn first in each.
+- Source id 0x519f: 50 frames, the source first in each.
+- Ten further casts were made with the draw probe off or its limit reached.
+
+**Confidence.** High for the four casts. Medium for the exception of `ANIM-281` in the last bucket (16), not reached.
+
+**Extends.** `ANIM-281`.
+
+### ANIM-325
+
+Run: EXP-0728, the EN `rom.exe` under `tools/origrun` live mode, launch 4, map 141, Ctrl+click casts on a party
+unit. Probes `L02723` (release), `L22518` (creation), `L05519` (emitter), `L02994` (draw), `L13423` (removal).
+Table `evidence/derived/lightning.tsv`.
+
+- 53 records, each made in the sub-tick of its release. 44 have the complete series of 13 emitter calls, one per
+  sub-tick; 8 have none and one has three, where the emitter probe was off or at its limit.
+- Removal 13 sub-ticks after the release in 52; the removal of one was not logged.
+- First draw on tick 0 with segment count 12 in 39; later or not logged in the others, where draw lines are missing
+  (probe limit, slow frames).
+
+**Confidence.** High for the call count and the removal tick. Medium for the first draw, whose lines are incomplete.
+
+**Extends.** `ANIM-282`, `ANIM-150`.
+
 ## The moving draw state, the damage message, the numeral and the registration phases (EXP-0730)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -4198,77 +4435,189 @@ and the append routine has no address in a data section.
 
 **Extends.** `ANIM-CATEGORY-084`, `ANIM-WALKORDER-088`.
 
-
-## Map view: what is presented, what takes the pointer, the sack plane and the marquee (EXP-0738)
+## EXP-0745: view counter, sack records, picture 7, portrait rows, sound routes and precision
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-387 | The map view builds one damage rectangle, the whole view in four cases. The pointer hits registered unit and structure rectangles, last first. One routine asks for a minimap rebuild, every 320 ticks or forced (Medium: only it). | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
-| ANIM-388 | Map view plane `+0x98` holds one sack drawable pointer per cell. Children 2 and 3 are the pack strip and the spell book panel (names Medium). The marquee draws once its width and height are both nonzero, at 1 px. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| ANIM-435 | LOAD and mission start keep the map view object and its tick counter `+0xa70`; it is 0 only when the program starts, so the phase of structure lights runs on. That no block write reaches it is Medium. | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
+| ANIM-436 | A sack's client record is made by message 0x7a under the sack's id; 0x6a deletes it at pick-up, a local sweep at map end (other routes Medium). A gold-only sack gets its 0x7a from a list walk at most 16 sub-ticks later (Medium in play). | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
+| ANIM-437 | Picture 7 runs once per drawn record and paint, between the fifth and the seventh cell sweep, on the locked back buffer: ground and earlier passes of this paint. Its rectangle is view `+0xf4`; it copies whole pixels and uses no colour mask. | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
+| ANIM-438 | The dialogue portrait's canvas is top-down on both arms. The pane shows picture rows 8..99, or from `PortraitY1` on, 72 wide; on screen the frame opening is rows 9..100 of the pane. The composed pixels were not observed. | High | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
+| ANIM-439 | The three open slot-15 sounds are a text line from a known player and two diplomacy changes; the three positional picture sounds are area-effect, spell-shot and spray messages. The slot table lives from start-up to exit. | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
+| ANIM-440 | Positional sound gives the same attenuation and pan at 53-bit and 64-bit x87 precision; 24-bit shifts some attenuations by 1. The program asks for 53-bit at start; that this is the word in play is Medium. | High / Medium / Unknown | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
 
-### ANIM-387
+### ANIM-435
 
-Listings `evidence/nav/r3-rom1/q7-*.txt` and `evidence/nav/r6-rom1/q7-*.txt`.
+Windows and tables `evidence/nav/r1-rom1/q2-*.txt`.
 
-- Damage. `R1657` empties the rectangle `view+0xf4` and unions the rectangles of what can change: seen cells when
-  Animation is on or `view+0xdc` is set (`L22911`, `L22912`), sack cells, flying objects, the effect list
-  `view+0x3f40` and drawables. Lighting widens one of these sets (`L22913`). Its one caller is the frame routine
-  `R0379` (`L13409`), which clips it to the view.
-- Whole view. The frame routine replaces the rectangle by the view when: the scroll position differs from the last
-  frame (`L22914`); `view+0xe0` is set, for one frame (`L22915`); the sum of the child 2 and child 3 pointers and
-  `view+0xa1c` differs from `view+0x104` (`L22916`); or child 2 is open with its field `+0x20a8` nonzero
-  (`L22917`).
-- Present. The order is `MENU-238`'s. With the child set unchanged the rectangle of children 2 and 3 is taken out of
-  `view+0xf4` and presented by itself (`L21726`..`L09621`), then `view+0xf4` (`L09622`). F12 adds one more.
-- Hit rectangles. The frame routine registers a rectangle and an id through `R1821` at four sites: two for
-  structures (`L17453`, `L17454`), one for ordinary units (`L17455`) and one for air units (`L17456`), as
-  `AI-768` reads them. Whether a sack gets a rectangle is Unknown (`MENU-206`); the hover finds it through plane
-  `+0x98` (`ANIM-388`). The hover test `R0218` walks the list from the last entry to the first and intersects each
-  rectangle with a 2x2 box at the pointer (`L22918`). It reads no picture pixel. The rectangles of children 2 and 3
-  cover the map.
-- Selection `R0212`: a box smaller than `screen width * 10 / 640` on both axes is a click. A larger box takes a
-  registered object when the common area is more than half of its rectangle.
-- Minimap rebuild. Message `0x404` is sent to `campaign+0xd8` at one place, `L22919` in `R0532`. Five more pushes
-  of the value lie in library code (`L22920`, `L22921`, `L22922`, `L22923`, `L22924`): one calls slot
-  `+0xa8`, four call `SendMessageA` on a window. The routine runs its body while bit 0 of `+0x3dc` is set and the tick
-  `+0x3e0` is a multiple of 320, or its argument is nonzero. Its three callers are the `0x401` arm (`L22925`,
-  argument 0), the Ctrl+N day/night key (`L22926`, 1; `MENU-057`) and the map load (`L10923`, 1).
-- Message lines. Times are arguments of the posts: 2000 ms for key toggles and speed, 3000 for skill, pickup and gold,
-  5000 for player notices, 10 000 for chat (`MISSION-MSGPOST-058`). The pitch is 17 px. `R1281` drops the oldest
-  line when its time has passed and restarts the clock for the next one.
+- The view constructor `R0391` has one call, `L06468` in the start-up routine `R0315`, which has one call itself.
+- The displacement census of `0xa70` has two stores: 0 in the constructor (`L02611`) and plus 1 in the step `R0334`
+  (`L02476`), called for message 0x401.
+- The census finds no store of the counter in the mission routines `R0098`, `R0099` and `R1284`.
+- `evidence/scans/view-block-writes.tsv` lists the repeated stores (68), the calls of the runtime's fill `L02418` (79)
+  and of its copy `R0544` (36) in `L08454`..`L23730`, with the eight instructions before each. One call has its own
+  object as target: `L10551` clears `+0x17cc`..`+0x320f`. It does not reach `+0xa70`.
 
-**Confidence.** High for the bodies, the callers and the one push to `campaign+0xd8`. Medium that no other rebuild is
-sent with the number in a register: the other places are the five library pushes, stack sizes, masks, field offsets, a
-returned constant, data, or parts of other instructions. Medium for the times of message lines: they are
-`MISSION-MSGPOST-058`'s and were not read here; only the expiry `R1281` was.
+So a new mission or a LOAD does not restart the triangle wave of `TERR-LIGHT-287`; its phase depends on all the map ticks
+since the program started.
 
-**Unknown.** The presented area in play. Run: EN original, mission 1, party still, Animation on and off; record
-`view+0xf4` for 60 frames.
+**Confidence.** High for the constructor's calls and the two stores. Medium that no block write reaches
+the field: targets held in locals were not all traced.
 
-**Extends.** `MENU-238`, `ANIM-280`, `AI-768`, `MENU-206`, `MENU-057`. **Amends.** `MISSION-087`: the sender of the
-terrain rebuild.
+**Extends.** `TERR-LIGHT-287`, `SESS-VIEW-028`.
 
-### ANIM-388
+### ANIM-436
 
-Listings `evidence/nav/r3-rom1/q11-*.txt`.
+Windows and tables `evidence/nav/r1-rom1/q3-*.txt`, `evidence/nav/r4-rom1/q3-*.txt`.
 
-- Plane. `R1280` allocates it (`L22927`), one dword per cell of the padded map. `R1657` clears it every frame
-  (`L22928`). Selector 0 of the registration `R0613` writes the drawable's pointer (`L22929`); by
-  `ANIM-CATEGORY-084` only the sack class uses selector 0. The hover test reads it for mask bit 0x40 (`L22930`).
-- Children. `R0375(id)` finds a child by id. `R0315` builds id 2, constructor `L09896`, in `campaign+0xe8`
-  (`L09895`), and id 3, constructor `R0083`, in `campaign+0xec` (`L06303`). Id 2 is the pack strip and id 3 the
-  spell book panel (`AI-CURSOR-234`). Both are 90 px high and end at the lower edge of the view.
-- Marquee. The press `L22931` calls `L11142`, which sets both corners to the press point and `+0x9c` to 1. The
-  poll moves the second corner through `L11141`. The painter `L22932` leaves when the width is 0 (`L22933`) or
-  the height is 0 (`L22934`). So the outline appears at 1 px of travel on both axes; a level or upright drag draws
-  none.
-- This does not depend on the click limit of 10 px at 640 (`R0212`, `q7-select-1.txt`): a small drag shows an
-  outline and still acts as a click.
+- Creation. Server routine `R0562` builds 0x7a in its Sack arm (`L03104`). It is reached for every sack of the list
+  when a player enters or resumes a mission (`R1016`), and for one sack through `R0944`, the wrapper of item drops
+  (`L20744`, `L20745`) and of death and script drops.
+- The gold arm of command 0x23 calls the create-or-merge routine `R0472` itself (`L20748`, `L20749`) and leaves
+  without the wrapper.
+- List walk. Once per 16 sub-ticks, at counter modulo 16 = 12 (`L04422`), `L18977` runs `R0948` on the sack list
+  (`L19167`). It passes each sack to `R0811`, which calls `R0675` for every player. That routine leaves for a
+  player whose byte `+0x3f` is 0 and for a sack whose word `+0x18` already has the player's bit (`R0676`). Slot
+  `+0x2c` of a Sack returns 0 (`L04905`), so it calls `R0562` (`L23731`), whose Sack arm sends 0x7a and sets the
+  bit.
+- A new sack starts with `+0x18` = 0 (`R1624`). So a sack made by the gold arm is announced at the next walk. Gold
+  added to a sack that is already announced sends nothing: the bit is set, and the client's picture frame stays.
+- Three other callers of `R0472` make sacks at map load or by the random scatter: `L02084` (the map's own loot,
+  `ITEM-SPAWN-026`), `L20717` (the `.ini` loot) and `L20716` (the scatter, `ITEM-SPAWN-027`). The last two routines
+  hold no send. Their sacks are announced by the entry walk or by the list walk. Mission entry first clears the player's
+  bit on every sack (`R1625`, called at `L23732`).
+- Client arm `L04890`. A known id changes only the picture frame, at most 5. An unknown id makes a CBackPack
+  (`R1014`, its one call) and puts it into the view's object map under that id.
+- Removal. The server builds 0x6a in `L17218`, called once, in the pick-up routine `R0448` just before it deletes the
+  sack. Client arm `L09208` unlinks the object of that id and calls its destructor (`L23733`). An unknown id changes
+  nothing.
+- Map end. `R0809` keeps only some units of the local player and deletes the other drawables (`L23734`), sacks among
+  them.
 
-**Confidence.** High for the plane, the ids and constructors of the children and the painter's test. Medium for their
-names (`AI-CURSOR-234`). Medium for the first frame seen, since the outline follows the poll and not each pointer
-message.
+**Confidence.** High for the message builders, their callers and the client arms. Medium that no other route makes or
+deletes the record: for `L23735` no direct call of its routine `L20573` and no stored address was found, and indirect
+calls are outside the census. Medium for the gold-only sack in play: the walk is composed from bodies.
 
-**Unknown.** Run: EN original, mission, press on open ground, move 1 px right and 1 px down, capture the screen.
+**Unknown.** The picture in play. The run: EN original, drop gold on an empty cell, look for a sack picture within one
+second, then drop more gold on it and compare the picture.
 
-**Extends.** `ANIM-REGISTER-083`, `AI-INPUT-121`. **Amends.** `AI-CURSOR-231`: the class held by the plane.
+**Extends.** `ITEM-137`, `ITEM-SACK-011`, `ITEM-311`, `SAV-678`, `SAV-1457`.
+
+### ANIM-437
+
+Windows and tables `evidence/nav/r2-rom1/q5-*.txt`, `evidence/nav/r4-rom1/q5-draw-tests.txt`.
+
+- Buffer. The callback works on `[L01168]` with the row step `[L01169]`, which is the width in the locked
+  description (`L01509` + 0x0c) and not its pitch `[L01511]`, which the ground copy uses. The two steps agree only
+  when a row of the surface has no padding. The back surface lock `R0346` publishes both; the paint `R0379` holds
+  that lock around its drawing.
+- What is in it. Each paint first copies the prepared ground into the back buffer inside the clip (`R0356`, called at
+  `L23736`), then runs five cell sweeps, then walks the record collection at view `+0x9d4` and calls slot `+0x28` of
+  each record once with zeros (`L02994`). `ANIM-WALKORDER-088` calls this the sixth phase. So picture 7 bends ground,
+  shadows, structures and units drawn before it, and records earlier in the walk. Later sweeps, bars, the shroud and the
+  panels are drawn after it.
+- No build-up. While bit 1 of `[L10964]` is clear (no direct writer sets it, `MAGIC-738`) the ground copy covers the
+  clip in every paint, so the picture of the last frame is not an input there.
+- Rectangle. The clip is view `+0xf4`, set again after the lock is retaken before the walk (`L10861`).
+- Masks. `R1242` reads the three channel masks from the primary surface into `L23363`, `L23364` and `L23365`.
+  The callback reads none of them. `SPR256-144` reads the display mode.
+- Schedule. Each message 0x402 calls the paint (`ANIM-251`), and so does each whole-view paint `L13751`. The paint
+  leaves at once unless campaign `+0x3dc` is 1 (`L16516`..`L22452`). The callback has one call.
+- A record is drawn only when its picture passes the registry count and has a nonnull slot (`L02838`..`L02843`).
+
+**Confidence.** High for the calls, their order, the clip and the ground copy. Medium for the list of what earlier sweeps
+draw (`ANIM-WALKORDER-088`) and for the direct lock of the back surface being the only publisher during the walk.
+
+**Unknown.** The mask values of a given display.
+
+**Extends.** `ANIM-097`, `ANIM-099`, `ANIM-100`.
+
+### ANIM-438
+
+Windows and tables `evidence/nav/r3-rom1/q7-*.txt`.
+
+- Picture arm. `L20570` reads the rows in file order; the shipped bitmaps store the bottom row first (`REG-NPC-091`).
+  `R0740` then calls slot `+0x2c`, the row reversal `L03667`, on the canvas (`L23737`). The canvas is top-down.
+- Doll arm. The compositor makes the canvas the draw target (`L23738`) and draws its sheets into it; it is not
+  reversed afterwards: the compositor's own reversal call `L23739` is skipped, because its first argument is 0
+  (`L03442`). This canvas is top-down too. The backdrop `[L07539]` is reversed before the use (`L23740`) and back
+  after it (`L23741`).
+- First copy. `R0797` and `R0798` go down the target and up the source from row `H-1-top`. So the window lies upside
+  down in the 88 by 108 surface: surface row 7 + k holds canvas row 99 - k by default, or `PortraitY1` + 95 - k.
+- Second copy. The paint `R0761` copies the surface to the pane with the same primitive (`L23742`), which turns it
+  upright: surface row r is pane row 107 - r.
+- Result, in pane rows (pane top T is 178 at 640 by 480):
+
+| Case | Picture rows | Pane rows | Screen y at 640 by 480 |
+|---|---|---|---|
+| no `PortraitY1` | 8..99 | 9..100 | 187..278 |
+| `PortraitY1` = Y | Y..Y+95 | 5..100 | 183..278 |
+
+- Frame. The sheet is drawn at (0,0) of the surface, downwards (`R0796` adds the target step per row, `L23743`), and
+  is turned by the second copy too. Its opening, surface rows 7..98
+  (`DLG-PORTRAIT-036`), is pane rows 9..100. The four extra rows of the second case are its first four, Y..Y+3, under the
+  frame's top edge. The black fill of the pane, rows 7..100, covers the turned opening.
+
+**Confidence.** High: the loader, the reversal, both copies and the sheet draw were read, and each step fixes a row order.
+
+**Unknown.** The composed pixels were not observed.
+
+**Amends.** `REG-NPC-091`, `REG-NPC-089`, `DLG-PORTRAIT-036`. **Extends.** `DIALOGUE-064`.
+
+### ANIM-439
+
+Windows and tables `evidence/nav/r3-rom1/q10-*.txt`.
+
+- `L13032`, message 0x91, a text line. The sound follows the line only when the sender id is a known nonzero player and
+  the local player's diplomacy word for it has bit 2 (value 4) clear. A console line (sender 0) is silent.
+- `L13033` and `L13034`, message 0xb9, a diplomacy row. The arm compares it with the local player's row from index
+  16 on. For each known player there with Player `+0x30` bit 0 clear, a line and a sound follow when bit 3 of the word
+  changed, and again when bit 0 changed. So one player can give two requests.
+- All three use slot 15, pan 0, priority 100 and the effects volume. The diplomacy sounds come once per changed bit.
+- Positional picture sounds. `L12960` serves message 0x86 with an odd picture (area effects, `ANIM-112`), `L12961`
+  message 0x8b (a spell shot whose source has no client id) and `L12962` message 0x8c (spell 14 from such a source;
+  `ANIM-110`, `MAGIC-287`). Each makes one request per message (`ANIM-314`).
+- The 0x484 posted by the volume control (`L22679`) goes to the main window. Its table sends that number to the default
+  arm `L03627` (`q10-484-*.txt`), which passes it to slot `+0x48` of the root at `+0xcc`. The map view's arm is
+  `L01240` (`MISSION-171`); that the root hands it on to the view was not read (Medium).
+- `L13060` is no registry slot: it plays the fixed voice object `[L14379]` (`MENU-150`).
+- Lifetime. `R0585` builds the slot table `[L01636]` at start-up (`L23744`) and `L23745` frees it at teardown
+  (`L23746`); each has one call. At map end two slots, 14 and 16, lose their device buffers (`L23747`, `L23748`)
+  and stay in the table.
+
+**Confidence.** High for the three arms, their tests and the table's two calls. Medium that these are all the routes:
+computed receivers are outside the census of `VIDEO-SFX-085`.
+
+**Unknown.** Routes through copied sample pointers.
+
+**Extends.** `VIDEO-SFX-016`, `VIDEO-SFX-019`, `VIDEO-SFX-089`, `ANIM-314`, `MISSION-171`, `TEXT-206`.
+
+### ANIM-440
+
+Windows and tables `evidence/nav/r2-rom1/q6-*.txt`, `q11-*.txt`; replay `evidence/replay/sound-precision.tsv`
+(`replay.py`, synthetic).
+
+- Pan is a quotient of whole numbers below 2^53. A quotient that is not whole differs from the nearest whole number by at
+  least 1/(256*width), far more than one rounding step, so 53-bit and 64-bit agree.
+- Attenuation steps where `dx*dx + dy*dy` passes `(2048*ln(1+k/100))^2`. Over the 9999 steps the nearest whole number is
+  1.8e-05 away, far above the rounding error of either precision. So no cell offset gives two values.
+- Replay of `R0574` in a CPU emulator, 445 offsets by map widths 15 and 20: 400 offsets chosen next to a step, 41 on
+  the x axis and 4 others. 64-bit differs from 53-bit in 0 of 890 cases, 24-bit in 276, each shown case by 1. The offsets
+  were chosen at the steps, so 276 of 890 is not a rate in play.
+- Setting. Start-up hook `L03697` asks for 53-bit once through `L03714`. The conversion `R0279` sets truncation and
+  restores the word. The volume and pan reach the device as whole numbers. The runtime itself loads other words
+  for short stretches (`FAME-027`); whether each caller restores the word was not read.
+- Foreign code (`evidence/scans/libraries.tsv`). The installs' own `ddraw.dll` (26624 bytes, SHA-256
+  `6be58418778c726be7a63e92faeebc34fd5b0256d5d32d92bbf0ed7c6eb29bc0`) holds no x87 instruction. Its strings name the
+  system `\ddraw.dll` and `LoadLibraryA`; that it forwards there is an inference. `smackw32.dll` is packed and was not
+  read.
+
+**Confidence.** High for the equality of the two precisions, which rests on the arithmetic of the first two bullets, and
+for the start-up request. The replay is a control: the emulator's own precision in the logarithm instructions was not
+shown. Medium that 53-bit is the word in play.
+
+**Unknown.** Whether system DirectDraw, DirectSound or the movie library leaves another word. The precision at the
+ambient sound arithmetic, and what the conversions return for infinite or not-a-number input, were not read. The run: EN
+original, read the x87 control word at `R0574` in the first mission, before and after a cutscene.
+
+**Extends.** `VIDEO-SFX-088`, `VIDEO-SFX-090`.

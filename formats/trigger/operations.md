@@ -231,6 +231,21 @@ example: it names the right index and misdescribes the result. The same names an
 reach the runtime, because the editor stamps them into every authored node
 (`node+0x9c + 64*i` name, `node+0x74 + 4*i` kind).
 
+### Areas, sides and parameter values
+
+Checks 5 and 18 name one unit and compare its state with 0x10. Neither reads a relation
+word, a player or a roster slot, so no party side is evaluated there. Check 10 is the check
+that reads the relation words. — TRIG-239
+
+The box of check 2 and the circle of check 3 are plain numbers in the check's parameters, in
+cells. No editor tool that draws or stores an area was found (Medium). A click with the
+trigger tool passes the clicked cell and object to the dialogs. — TRIG-240
+
+A picked catalogue entry puts its default values into text fields. The clicked object's group
+replaces the default for type 2, its id for types 4 and 9, the clicked cell x for type 5 and y for
+type 6. The dialogs show no list of targets and open no target (Medium). Validate reports a type-4 or
+type-9 value below 10000 that no object carries. — TRIG-241
+
 
 See [map presence and group operations](groups.md) for placement/removal,
 cell record operations, member commands, ownership moves and population checks.

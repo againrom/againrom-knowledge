@@ -2006,6 +2006,7 @@ Bodies read whole (EN, windows `q-<entry>`; the RU image is the same file). `mov
 
 **Amended.** By `AI-943`: `R0453`, unread here, is read whole; it sets plane bit 5 of a cell whose record is found (confirmed; `TERR-PASS-073` and `TERR-STRUCT-071` read the same routine).
 **Amended.** `SAV-1577` (`EXP-0681`) calls the node at `list+4` (`+0x17c`) the head, where this card calls `+0x17c` the tail and `+0x180` the head; `SAV-1577` and its Amended line on `SAV-631` keep the phrase "the node at `list+4`" and do not use "head" for it.
+
 ### MOVE-157
 
 `R0392` and `R0435` are read whole in `MOVE-ALT-019` (High: rings, strict minimum, the `0xffff` sentinel, return 0) and `MOVE-ALT-020` (High / Medium, narrowed by `MOVE-098`: box, 8 rings, two walkers, the 12-entry byte table at `world+0x54186`, the four jump tables read out of the image); `MOVE-097` reads `R0436` (High) and `MOVE-098` the entry arithmetic with `R0279` as truncation. This card re-reads both bodies for stores and adds one fact: neither stores outside its stack frame.
@@ -2567,6 +2568,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs; EN an
 **Unknown.** Save a withdrawing unit between cells, record Position and the picked cell over the following calls, LOAD the save, record the same, and compare.
 
 **Amends.** `MOVE-174` (High / Medium): its raw-Position read holds for a read after LOAD, on the restored bytes plus the walk calls since; which tick that read falls on is Unknown. Its facts stand.
+
 ## Mover bytes outside the pursuit and step fields (EXP-0678)
 
 Windows of EXP-0678 pass `n2` (EN `rom.exe`) and the typed census `n1` (`evidence/n1/census.tsv`,
@@ -2677,6 +2679,7 @@ Committed listing `EXP-0494` `disasm-pickerB-R0435.txt` (`R0435`..`L19356`). No 
 **Unknown.** Settle with the original: in a running session break at `R0435` during a pursuit of a moving victim and record the x87 control word, both actors' Position bytes and footprint, the single at `[esp+0x20]` and the intercept returned at `L19378`.
 
 **Amends.** `MOVE-098`: its Unknown on the control word is bounded by the image census; the word stays Unknown. **Extends.** `MOVE-098`, `MOVE-087`, `MOVE-097`, `FAME-027`, `AI-373`.
+
 ## Zero-stride diagonal transit under the walk arm (EXP-0691)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2834,6 +2837,7 @@ Instrument: `probe.py --movertrack`, a linear decode of the code section (`.text
 **Unknown.** Settle with the original: break on writes to `[mover+0x6c]` while a unit moves and casts; or save a moving unit and compare the saved block's dword at `+0x6c` with the value in the same unit after LOAD.
 
 **Amends.** None. **Extends.** `MAGIC-538` (the stores of the four bodies; this adds the three stores of the code after `R0042` and the census), `AI-509`, `AI-776`, `MOVE-199`, `SAV-1406`.
+
 ## Near search aimed at a zeroed destination (EXP-0697)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2888,6 +2892,7 @@ route ends at on the next two near searches.
 
 **Amends.** `AI-1112`: its Unknown "the near search aimed at `mover+0x76` = 0" is answered statically above (an
 Amended line there). **Extends.** `AI-373`, `AI-394`, `MOVE-ALT-018`, `MOVE-208`.
+
 ## Spell-26 relocation return and the blocked-cell verdict's inputs (EXP-0701)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2977,6 +2982,7 @@ leave; log `ord+0x08`, `ord+0x0a`, the facing byte and the cell per tick for 64 
 
 **Amends.** `MOVE-132`: its Unknown "every list admitted by the unread fallback tail" is answered by `AI-336` and
 `AI-571`, which read `R0020` whole (an Amended line there). **Extends.** `MOVE-130`.
+
 ## Teardown callees after the footprint release (EXP-0704)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3037,6 +3043,7 @@ byte and the container `+0x7c` before and after the teardown.
 
 **Amended.** By `MOVE-332`: the teardown from `L04740` to its return is read; none of its direct calls is a cell,
 slot, claim or plane writer named here, and its unread-callee clause narrows to depth 1 of those calls.
+
 ## World-map click during travel and route progress (EXP-0707)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3095,6 +3102,7 @@ progress, which needs a leave during travel that was not read. Read in the EN `r
 after arrival.
 
 **Amends.** None. **Extends.** `TOWN-120`, `TOWN-121`, `TOWN-528`.
+
 ## Mover turn byte from a negative derived speed (EXP-0708)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3131,11 +3139,12 @@ window; `MOVE-RATE-053` read the whole derive. Read in the EN `rom.exe`; the RU 
 record `+0x8c`, `+0xd8` and the mover byte `+0xa` after the next derive.
 
 **Amends.** None. **Extends.** `MOVE-RATE-053`, `SAV-1116`, `MAGIC-476`, `MOVE-106`, `HERO-SPEED-008`.
+
 ## Sack cell-record slot and identity at the first SAVE (EXP-0714)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MOVE-338 | SAVE writes each cell record key and 52-byte payload raw (`R1521`): a Sack slot `+0x10` is saved as its live address, world-made or authored; id `+0x04` is the lowest free bitmap bit at the Sack creation, if not loaded from a save. | High / Medium | ● active | [EXP-0714](../experiments/EXP-0714-rom1-ai-2/EXP-0714.md) |
+| MOVE-338 | SAVE writes each cell record key and 52-byte payload raw (`R1521`): a Sack slot `+0x10` is saved as its live address, world-made or authored; id `+0x04` is the lowest free bitmap bit at the Sack creation, if not loaded from a save. | High / Medium | ● active (amended) | [EXP-0714](../experiments/EXP-0714-rom1-ai-2/EXP-0714.md) |
 
 ### MOVE-338
 
@@ -3169,6 +3178,9 @@ head id word.
 
 **Amends.** None. **Extends.** `SAV-CELLREC-017` (the store arm writes the payload unchanged), `ITEM-295`. Root: EN
 `rom.exe`; RU/EN identity in `evidence/derived/d1-counts.tsv`.
+
+**Amended.** `MOVE-436` gives the slot and ids before a SAVE and after a LOAD.
+
 ## Teardown tail and an early release (EXP-0713)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3209,12 +3221,13 @@ teardown and after the decay reaches -600.
 
 **Amends.** `MOVE-309`: its unread-callee clause for the calls from `L04627` on is narrowed to depth 1 (an Amended
 line there). **Extends.** `MOVE-095`, `MOVE-096`. Root: EN `rom.exe`; the RU image has the same SHA-256.
+
 ## Radius-zero fit test, the Ghost's mask and a size-2 walker's blocked next cell (EXP-0721)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MOVE-394 | ROM1 radius-0 placement `R1145` admits a cell only when `R1287` finds no footprint cell whose dynamic (`+0x20000`) or static (`+0x10000`) byte shares a bit with mover mask `+5`; a Ghost (domain 2) gets 0x44, missing flyer bit 0x80. | High / Medium | ● active | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
-| MOVE-395 | ROM1 walk `R0178` tests each n by n footprint cell at an adjacent next waypoint on the dynamic plane; for a size-2 walker `R0402` returns 0 at once, so a hit anywhere, far corner included, re-runs search `R0055` (not read here). | High / Medium | ● active | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
+| MOVE-395 | ROM1 walk `R0178` tests each n by n footprint cell at an adjacent next waypoint on the dynamic plane; for a size-2 walker `R0402` returns 0 at once, so a hit anywhere, far corner included, re-runs search `R0055` (not read here). | High / Medium | ● active (amended) | [EXP-0721](../experiments/EXP-0721-rom1-ai-3/EXP-0721.md) |
 
 ### MOVE-394
 
@@ -3270,6 +3283,8 @@ read here.
 log each `R0178` pass, `R0402`'s return and the cells entered.
 
 **Extends.** `MOVE-WAIT-008`, `AI-887`.
+
+**Amended.** `MOVE-438` observes the footprint test on size-2 walkers.
 
 ## Own-cell walk goal, script removal and placement, area costs in a sub-tick (EXP-0724)
 
@@ -3407,9 +3422,9 @@ vtables and slot `+0x44` of the effect vtables.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MOVE-404 | ROM1 fires an entry trap in `R0458`, for movement domains 1 and 2, from the footprint occupy `R0050`: crossings, placement, relocation and teleporter arrival reach it whatever the order; frequency in play is Unknown. | High / Medium / Unknown | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
-| MOVE-405 | ROM1 keeps a static route keyed by goal cell `mover+0x74` in the walk and by victim `mover+0x7c` in the pursuit, compared only when centred outside the stop distance; a crossing frees only the near list; the walk never sets `mover+0x7c`. | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
-| MOVE-406 | ROM1 stepper `R0054` stores the next cell in `mover+6` and claims its footprint (0x40 domains 1 and 2, 0x80 domain 3) before the turn, testing no rival; a reset at a cell centre clears the turn and the bit outside the current footprint. | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| MOVE-404 | ROM1 fires an entry trap in `R0458`, for movement domains 1 and 2, from the footprint occupy `R0050`: crossings, placement, relocation and teleporter arrival reach it whatever the order; frequency in play is Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| MOVE-405 | ROM1 keeps a static route keyed by goal cell `mover+0x74` in the walk and by victim `mover+0x7c` in the pursuit, compared only when centred outside the stop distance; a crossing frees only the near list; the walk never sets `mover+0x7c`. | High / Medium | ● active (amended) | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| MOVE-406 | ROM1 stepper `R0054` stores the next cell in `mover+6` and claims its footprint (0x40 domains 1 and 2, 0x80 domain 3) before the turn, testing no rival; a reset at a cell centre clears the turn and the bit outside the current footprint. | High / Medium | ● active (amended) | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
 
 ### MOVE-404
 
@@ -3443,6 +3458,8 @@ return address chain, the actor id, `ord+0x08` and the cell.
 
 **Extends.** `MOVE-088`, `MOVE-196`.
 
+**Amended.** `MOVE-434` gives the hits of one run of mission 10.
+
 ### MOVE-405
 
 Windows `evidence/nav/r1-rom1/q9-R0178.txt`, `evidence/nav/r2-rom1/q9-548f70b.txt` (both `R0178` whole),
@@ -3475,6 +3492,8 @@ re-engages the same victim, per sub-tick.
 
 **Extends.** `AI-384`, `AI-413`, `AI-415`, `MOVE-205`.
 
+**Amended.** `MOVE-435` observes the return walk and the second meeting.
+
 ### MOVE-406
 
 Windows `evidence/nav/r1-rom1/q11-R0054.txt`, `q6-R0007.txt`, `q6-R0045.txt`, `evidence/nav/r2-rom1/q11-R0257.txt`,
@@ -3504,3 +3523,139 @@ case, a composition with `AI-882` and `MOVE-395`, and for domain values per clas
 `mover+0x06`, `+0x80`, `+0xa6` and the plane byte of the cell per sub-tick, with a stop order given mid-turn.
 
 **Extends.** `AI-888`, `MOVE-395`.
+
+**Amended.** `MOVE-438` observes the claim during the turn; two claims on one cell did not occur.
+
+## Labels of an earlier near search (EXP-0749)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-440 | First game: a near search never uses earlier labels. Each search clears the whole label plane first; the step takes the first cell of the new route list, and that list is emptied at every cell centre. | High / Medium | ● active (branch candidate) | [EXP-0749](../experiments/EXP-0749-both-ai-1/EXP-0749.md) |
+
+### MOVE-440
+
+RU `rom.exe`. The path search `R0053` serves both the full search (argument 7 = 1) and the near search (0, from `R0055` at `L01908`).
+
+1. **Labels.** Before the flag is tested (`L23796`), it fills all 65,536 words of the plane at world `+0x30000` with 0xffff (`L23797..L23798`) and stores 0 at the start cell. Only then does it branch to the near arm `L18122`. The one earlier exit,
+   start equal to goal (`L06997..L01950`), leaves without a route extraction.
+2. **Route.** The near arm extracts the route with `R0438` (`L01942`, or `L01943` for a stand-in goal) from the labels of this search into the list `actor+0x17c`, count `+0x184`.
+3. **Step.** `R0054` takes the head cell of that list as the next cell `mover+6` (`L14205..L00957`). It does not read the label plane. With an empty list it only turns.
+4. **Drop.** When the unit reaches a cell centre, `R0039` empties the list (`L00156..L00157`). The move pass `R0178` then finds the count 0 and calls the near search again (`L19397`, `L01717`).
+
+So a unit near a repath walks, cell by cell, the first cell of a route computed at that cell. A cell that an earlier search labelled gets no preference and no penalty. The unit can enter such a cell only because the new route
+leads there.
+
+**Confidence.** High for the clear, the list, the step and the drop. Medium for "every cell": the move pass skips the near search in the cases it tests before it (arrival, a wait behind another unit), and those were not listed here.
+
+**Unknown.** None for the labels.
+
+**Builds on.** MOVE-SEARCH-001, MOVE-ROUTE-004, MOVE-208, MOVE-ALT-019, AI-416, AI-882, AI-885.
+
+**Evidence.** `experiments/EXP-0749-both-ai-1/evidence/native/q07-rom1/`.
+
+## Runs of the original: traps, a guard's return, Sack ids, start cells, size-2 steps (EXP-0728)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-434 | EN run, mission 10: in 3 903 sub-ticks the entry trap site `L06049` was hit 3 times, each by the hero walking (pending 1) onto trap cells (21,63) or (22,64), from `L02043`; `L06050` had 0 hits. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
+| MOVE-435 | EN run: a Guard member walking back to its post got a new static list and `mover+0x76` while `mover+0x7c` still named the lost victim; when it met him again one pass cleared `+0x7c` and the next set it with a new list. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
+| MOVE-436 | EN runs, mission 10: each authored Sack's cell slot `+0x10` held its live address, ids 0x37 to 0x3a; gold dropped in play got id 0x3b; a save holds the old addresses and LOAD keeps the ids and stores new addresses. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
+| MOVE-437 | No two placed units of one map name one start cell in the 28 maps of the EN `scenario.res` (2 333 type-6 records); in EN runs of missions 10, 60 and 151 no two units had one Position at sub-ticks 5 to 7. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
+| MOVE-438 | EN run, creatures moved by pokes: in the first 600 logged footprint hits of `R0178` for size-2 units (475 with tested cell 0) `R0402` returned 0 and the search `R0055` was called; 462 size-2 crossings gave no overlap. | High / Medium / Unknown | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
+
+### MOVE-434
+
+Run: EXP-0728, the EN `rom.exe` under `tools/origrun` live mode, launch 3, New Game, mission 10. Table
+`evidence/derived/trap.tsv`.
+
+- The 3 903 sub-ticks are the hits of `R0193` in the whole launch and include its LOADs.
+- Hits: sub-tick 128 cell (21,63), 345 cell (22,64), 1805 cell (21,63). Trap kind byte `+0x2c` 13 on each. Return
+  addresses `L07114`, then `L02043` (the step's occupy).
+- Exactly two of the 185 cell records read had a nonzero byte `+0x2c`, these two (`evidence/derived/trapcells.tsv`). The hero was led onto them.
+- A LOAD of a save made with the hero on (22,64) gave no hit.
+
+**Confidence.** High for the hits of this run. Medium as a frequency: the hero was sent to the cells, and one mission
+was run.
+
+**Extends.** `MOVE-404`.
+
+### MOVE-435
+
+Run: EXP-0728, the EN `rom.exe` under `tools/origrun` live mode, launch 5, map 141, one unit of a guard group
+(post (56,12)). A mage drew it off and teleported away, twice. Table `evidence/derived/guard.tsv` (cell, `ord+8`,
+`ord+0x0c`, mover fields and static count per change).
+
+- First pursuit: pending 5 at sub-tick 73110; at 73111 `+0x74` and `+0x76` = the victim's cell (55,15), `+0x7c` = the
+  victim, count 2.
+- Return: pending 1 at 73158. At 73168 `+0x74` and `+0x76` = the post, count 1, `+0x7c` still the victim, `ord+0x0c`
+  still the victim. At 73222 it stood on its post with pending 11 and both pointers unchanged.
+- Second meeting: pending 5 at 73846. At 73847 `+0x74` = the victim's cell, `+0x7c` = 0, count 1. At 73848 `+0x76` = the
+  victim's cell, `+0x7c` = the victim, count 2. The walk's list, already used up (count 0), was not followed.
+
+**Confidence.** High for the values of this run. Medium as a rule: one unit, one return, and the walk's list was empty
+at the second meeting; with entries left the case `MOVE-405` describes was not seen.
+
+**Unknown.** A second meeting before the walk's list is used up.
+
+**Extends.** `MOVE-405`, `AI-POST-097`.
+
+### MOVE-436
+
+Run: EXP-0728, the EN `rom.exe` under `tools/origrun` live mode, launch 3, mission 10: the four authored Sacks,
+then 50 gold dropped by the hero, SAVE and LOAD. Table `evidence/derived/sacks.tsv`.
+
+- Mission start: four cell records with a nonzero slot `+0x10`, each equal to the address of a Sack object; ids 0x37,
+  0x38, 0x39 and 0x3a at `+0x04`.
+- The dropped Sack: id 0x3b, slot = its address.
+- The save file holds in these cell records the addresses of the session that wrote it. After the LOAD the ids are the
+  same and each slot holds the address of the rebuilt Sack.
+
+**Confidence.** High for the values of this run. Medium for "lowest free bit" (`MOVE-338`): the ids fit it, and no freed
+lower id was present to test it.
+
+**Extends.** `MOVE-338`, `ITEM-295`.
+
+### MOVE-437
+
+Static count over the type-6 records of the EN `scenario.res` (`evidence/derived/cells.tsv`): 28 maps, 2 333 records,
+0 cells named by two records of one map. Cell = the words `+0x00` and `+0x04` divided by 256.
+
+Runs (EXP-0728, EN): mission 10 at sub-tick 7, 36 units and 36 ground slots; mission 60 at sub-tick 5, 85 units; mission
+151 at sub-tick 6, 238 units (`evidence/derived/start.tsv`). No Position was shared. The start placement had no shared
+authored cell to resolve in these maps.
+
+**Confidence.** High for the count over the named file and for the three missions. Medium for footprints: anchors were
+compared, not the cells of units of size 2 and 3; and for the party, which has no record in the map.
+
+**Unknown.** The RU archive; the standalone maps of the EN install, ten by `UNIT-342`, which this count leaves out; units a
+script brings in later.
+
+**Extends.** `ALM-UNIT-048`.
+
+### MOVE-438
+
+Run: EXP-0728, the EN `rom.exe` under `tools/origrun` live mode, launch 7, mission 151 (entered through a poke
+of `session+0x660`), 24 creatures of type 66 (size byte `actor+0x49` = 2). Pokes made them walk: guard post `ord+0`, cell
+`ord+0x0a`, pending `ord+8` = 1, the group AI byte `+0x45` 0 to 1, and the session dword `+0xb388` 0 to 1, which opens
+the gate at the head of `R0016`. Clusters were sent to swapped, mirrored and common cells. Table
+`evidence/derived/size2.tsv`.
+
+- Probes with the condition size 2: `L18840` (a plane hit), `L02352` (verdict, `al` = 0 in all) and `L01717` (call
+  of the search `R0055`; the transit start `L06899` follows on the same path for a zero verdict, `MOVE-395`, and was
+  not logged) came in turn, 600 times each, the probe limit. A pass without a hit reaches none of the three. In 475 the
+  tested cell was 0, the value for "no adjacent waypoint". In 125 it was adjacent, and its 2 by 2 square shares cells
+  with the unit's own.
+- Plane bytes read around one cluster held 0x60 on the cells of standing size-2 units, and mover byte `+5` was 0x41.
+- 462 crossings of size-2 units and 182 of one-cell units over 7 884 traced sub-ticks: no two footprints shared a cell,
+  no two claims shared a cell, and no claim covered a cell another traced unit held.
+- In 3 906 unit-sub-ticks a size-2 unit was turning with `mover+0x80` = `+0x06` = the next cell and its Position
+  unchanged. In each of the 146 traced turns with a claim (one cell, one desired facing) the claim was present in every
+  sub-tick, as `MOVE-406` reads.
+
+**Confidence.** High for the logged values. Unit movement came from pokes, partly outside the plan. Medium that the own
+footprint is what hits: the hit cell of the square was not logged. Unknown for a foreign unit on the far corner alone: it did not occur.
+
+**Unknown.** A route whose next footprint has only its far corner taken by another unit; two units claiming one cell; a
+stop order during the turn.
+
+**Extends.** `MOVE-395`, `MOVE-406`, `MOVE-WAIT-008`.

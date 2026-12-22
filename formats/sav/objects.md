@@ -86,9 +86,15 @@ reaches the instant dispatcher `R0262`, which calls temporary-caster wrappers
 archive creators of a load call none of the three cast-time effect constructors;
 each has one caller, inside the cast routine, so an effect they build after a
 load comes from a cast (High / Medium). No routine read ticks the type-9
-structure caster or starts a cast from it; the list accessor sites in
-`L02158..L19165` are unread (Medium; register-held calls are outside the
-census). — SAV-1409, SAV-1427, SAV-1429, SAV-1457, SAV-1458, SAV-1459
+structure caster (Medium; register-held calls are outside the census). The AI
+pass walks the caster list and casts from each caster's payload cell; no other
+reference to a caster was found (Medium).
+— SAV-1409, SAV-1427, SAV-1429, SAV-1457, SAV-1458 (partially retracted), SAV-1459, SAV-1860
+
+LOAD appends each Building to the list and places no footprint: the cells come from
+the saved cell records. The post-load steps have no call for the Building list. Session entry
+then sends every Building to the entering Player, whatever its mask (Medium that no other
+service runs). — UNIT-560
 
 The countdown routine holds while the group record for the Outpost has
 members, falls by one per run otherwise (list identity Medium), builds at an old
@@ -452,7 +458,7 @@ Of the three dword stores of 2 at `[reg+8]` outside the order code, one is an Ar
 
 PointEffect byte `+0x41` is 1 from both SpellEffect base constructors and `(Spell+0x0a == 0)` from the one builder store `L06026`, is saved and loaded with the effect, and when 0 skips the tick's credit stores and struck-hook call, so the tick's credit stores and hook call are skipped for a Defensive point spell; the child's resolver path is separate (AI-650, MAGIC-637; MAGIC-643, High / Medium).
 
-When a Building's computed damage reaches its HP, `R0653` releases the entries of the world list `+0x10` whose Position word `+2` matches (`R1146`) before it returns, and the strike `R0563` then stores only HP minus damage at `+0x42` before its conditional notify; no other field store is in either body (`UNIT-258`, High / Medium; the release loop of `SAV-1458` is read whole there).
+When a Building's computed damage reaches its HP, `R0653` releases the entries of the world list `+0x10` whose Position word `+2` matches (`R1146`) before it returns, and the strike `R0563` then stores only HP minus damage at `+0x42` before its conditional notify; no other field store is in either body (`UNIT-258`, High / Medium; the release loop of `SAV-1458` (partially retracted) is read whole there).
 
 ## Effect owner and transport residue (first game)
 

@@ -231,6 +231,9 @@ Flame Thrower is innate-weapon state. — ITEM-DRAGON-088, ITEM-DRAGDROP-089
 
 First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` writes the 52-byte payload raw, so slot `+0x10` is saved as the Sack live address for world-made and authored Sacks (`MOVE-338`, High / Medium).
 
+In EN runs of mission 10 the Sack slot held the live address at mission start and after a drop; LOAD kept the Sack ids
+and stored new addresses (MOVE-436).
+
 First-game order of a dead hero's items: with the pack's insert index at the constructor's 10000 the shield, weapon and worn
 cells 1..12 follow the carried items; after an equip from pack cell i, or a pickup with index i, they stand in reverse (worn 12..1, weapon, shield)
 before the item then at i, since no reset of the index was found (Medium). A sack that already holds gold keeps its amount:
@@ -244,3 +247,10 @@ an actor standing there. — TOWN-681
 The client's gold release sends the selected primary's cell, or that of a hero under the pointer within 2 cells; the Drop
 Gold dialog sends the cell of the player's own drawable. Neither sends a clicked ground cell. — MENU-321, ITEM-311,
 ITEM-315
+
+The client's sack record is made by message 0x7a under the sack's id; a known id changes only the picture frame. Message
+0x6a, sent once at pick-up, deletes it; the end of the map deletes it locally, with no message. Every sack is announced
+when a player enters or resumes a mission, and one sack at once by an item, death or script drop. A walk of the sack list
+once per 16 sub-ticks announces each sack to every player not yet told. So a gold-only sack, for which the gold drop sends
+nothing, is announced at the next walk; gold added to an announced sack sends nothing and leaves the picture (Medium in
+play). — `ANIM-436`

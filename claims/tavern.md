@@ -693,6 +693,7 @@ No Sleep action was found in the inspected tavern handlers. The imported `Sleep`
 **Confidence.** High for the local hire and training refusal branches and the loader-to-slot associations: the preserved instructions distinguish a sound request from a message post and read the refusal tests themselves. Medium for absence of room message posts or a Sleep action beyond those paths: the direct-reference export misses computed pointers, and a bounded vocabulary/ASCII search cannot exclude an action named by other text or assembled dynamically. The recorded counts state the searched population. EN/RU instruction agreement is one program, not independent confirmation (`evidence/rom-program-digest.tsv`).
 
 **Unknown.** Unread indirect message-poster callers, callers through code pointers outside the inspected tables, a differently named or dynamically composed action outside the read handlers, and the consumers of `0x472` and `0x444`.
+
 ## Pending mission identities
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -1368,6 +1369,41 @@ map; expect nine words before the party starts to move.
 **Amends.** `TAVERN-UNLOCK-043` (its Unknown on other routing branches), `REG-SCN-063` (its clause on mission 20).
 **Extends.** `MERC-SHELF-002`, `SAV-1336`.
 
+## Talk command and the picture of a candidate (EXP-0744)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TAVERN-113 | ROM1 tavern: one routine, `R0702`, opens a talk for the middle button and for a double click; a candidate not yet hired uses the same `Unit<id>` sheet as a hired one, and in the cell painter the hired flag adds only a text. | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+
+### TAVERN-113
+
+Windows `evidence/nav/r1-rom1/q5-*.txt`, `evidence/nav/r3-rom1/q5-sheet-draw-tail.txt`, `evidence/nav/r5-rom1/q5-*.txt`.
+
+- Dispatch. `R0702` has two callers: the button release `R0703` (`L07579`) and the double click `R1437`
+  (`L07582`).
+- Button release. The middle button with a selection at or past the mercenary count (`+0xc8`) calls it. With a mercenary
+  selected the middle button opens the biography `inn\mercenary\npc%02d` instead (`L23930`..`L03609`).
+- Double click. A cell at or past the mercenary count calls it. On a mercenary the double click hires or dismisses by the
+  hired flag (`L23931`..`L23932`).
+- `R0702` takes the npc id from `[campaign+0x60c]` and the mission from `[campaign+0x620]`, formats the text name and opens
+  the dialogue with `R0695`. A mission of 0 uses the current main mission (`L03601`..`L23385`).
+- Mercenary cell pictures. The loader formats the sheet name from the type byte `+0x15b` (`L10121`..`L23933`) for every
+  mercenary, with no read of the hired flag.
+- Talk cell pictures. Bit 0 of `+0x18c` picks one of two hero sheets by bit 1; otherwise the same `Unit` name is used
+  (`L23934`..`L23935`).
+- Hired flag. The array `[campaign+0x5d0]` has five reads in the image: `L23936`, `L23937`, `L11491`, `L23931`,
+  `L23938`. The one in the cell painter only draws the string at `[L04369]+0x404`, text index 257, centred over a hired
+  mercenary's cell (`L23939`..`L23940`). `L23936` and `L23931` choose hire or dismiss. `L23937` chooses the string of
+  the button, text index 259 for a hired one and 258 otherwise (`L23941`..`L23942`). `L23938` subtracts the price of each
+  hired mercenary from the purse for the money left at `+0x138` (`L23943`..`L23382`).
+- Lower left picture. `R0892` draws the composed figure when `+0x18c` has a bit of `0x11` (`L10186`), else the
+  `infowindow` picture. It does not read the hired flag either.
+
+**Confidence.** High for the two callers, the picture names and the five reads. Medium that no copy of the hired flag chooses a
+picture elsewhere: the search was by the displacement `0x5d0`.
+
+**Extends.** `TAVERN-TALKPIC-016`, `TAVERN-CLICK-019`, `TAVERN-BUTTON-020`, `TAVERN-065`, `TOWN-468`.
+
 ## Map inn quests and rewards (EXP-0667)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -1450,6 +1486,7 @@ Evidence EXP-0667 `evidence/p2/callsto.tsv`, `evidence/p6/`, `evidence/p7-en/`, 
 **Amends.** `TAVERN-046` (unread calls, uncensused writes, resources).
 
 **Unknown.** Questions of a delivery quest, a gold offer and a training reward at a map's inn have no body in this population. The run that would overturn the negative is `TAVERN-047`'s.
+
 ## Hire price selector and mounted squads
 
 | ID | Claim | Confidence | Status | Evidence |

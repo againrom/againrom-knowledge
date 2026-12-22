@@ -103,8 +103,9 @@ active DWORD and clears that dword if the updated facings match. The division
 arm requires nonzero RotationSpeed. The selected move/order caller chain can repeat
 this step; complete order scheduling and route/callback effects remain
 Unknown. These are local call boundaries, not a whole-action tick count —
-MOVE-TURN-044. Serialized local treatment and the post-LOAD frontier are
-SAV-TURNLOAD-822. The step record beside the turn bytes (`+aa`, `+ac`, `+ae`, `+b0`, `+b1`) is
+MOVE-TURN-044. Serialized local treatment is SAV-TURNLOAD-822; the
+first readers after LOAD are SAV-1819: the post-load pass and the entry message leave
+the turn bytes alone, the actor pass hands them to the order executor. The step record beside the turn bytes (`+aa`, `+ac`, `+ae`, `+b0`, `+b1`) is
 restored as saved in the read bodies, and an uncentred step continues on the next walk call, if
 one is made (Medium) — SAV-1406.
 

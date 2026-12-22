@@ -255,20 +255,21 @@ message until it closes. (`TOWN-715`)
 
 The 96 guard-displacement stores outside the town/merchant clusters belong to
 33 owners. None is reached by the direct-call closure of 62 town roots and
-567 functions; ten stores in six owners remain unattributed. Frames 0 and 1
+567 functions; the ten stores in six owners first left open write other objects. Frames 0 and 1
 of the eight-frame guard sheet show crossed halberds. In the measured closing
 sweep a request starts at tick 1 and reaches frame 0 at tick 7. Guard1's
 418.14-ms sample can remain active there only with mean intervals below
 69.69 ms; Guard2's 356.96-ms sample cannot under the strict >67-ms hub gate.
 The fresh-enter latch suppresses Guard1's first closing request. Actual audio
-output and native hub intervals remain Unknown. (`TOWN-482`)
+output and native hub intervals remain Unknown. (`TOWN-482`, `TOWN-727`)
 
 The gate offer helper returns -1 exactly when the main latch and all child
 latches are zero. Hearing does not latch; acceptance does. Loading the next
 main record clears its latch, ages children and deletes them at age 2, so a
 retained latched child can still be offered. The last-main-win arm posts
-`428h` and skips that town-entry route; its later effect and a loaded last-mission
-town state are not established. (`TOWN-483`)
+`428h` and skips that town-entry route. `428h` opens the credits view; its close
+posts `429h` after the last mission and `421h` otherwise (`SESS-260`). A loaded
+last-mission town state is not established. (`TOWN-483`)
 
 The unavailable gate opens the npc35 dialogue with one pager button.
 Its voice starts when the panel is shown and stops at the next pager call,
@@ -276,7 +277,9 @@ including the last-page press. The town's `402h` repaint skips while the whole
 campaign `+3dc` dword is nonzero; other paint sources are not closed.
 A missing node throws to the default exception handler without constructing
 a panel; the displayed error text remains Unknown. (`TOWN-484`, partially
-retracted: its press outside the button; see `TOWN-715`)
+retracted: its press outside the button; see `TOWN-715`) The open dialogue sets
+mask 8 of that dword, so guards, birds and flags stand still until it closes. Town entry sends the guards no
+message: the first step needs a pointer message. (`TOWN-727`, `TOWN-481`)
 
 ## Clock and independent ambience
 
@@ -300,7 +303,8 @@ own the once latch, admitted-hub clock and next episode delay. Paint arms only
 when strict elapsed exceeds the retained 1000..2999-ms delay and bit `80h` is
 clear. Entry clears the view flags and resets the view clock; the next arm
 zeros all progress, while no direct exact-address static reset is known.
-(`TOWN-415`, `TOWN-417`)
+(`TOWN-415`, `TOWN-417`) The active bit is also cleared when a flight ends. A missing bird sheet aborts the program.
+(`TOWN-732`, `TOWN-416`)
 
 The loader binds nine `TownBirds/Birds1..9/sprites.16a` sheets, each 57
 frames. An arm selects group 0..2 and count 1..3; composition uses
@@ -393,8 +397,9 @@ five times in a fixed order. (`TOWN-505`) A sheet that
 fails to open reports a fatal error naming its path and aborts the process; the
 loader never skips or stubs it. (`TOWN-506`) The four inn picture series and the
 four school families follow the same rule: a file that does not open ends the
-process with its path. A failed allocation stores a null frame; the school's
-turning families test it before drawing, the series do not. (`TOWN-717`)
+process with its path. (`TOWN-717`) The shop's pictures follow it too. A missing tip text throws and a missing sound is
+silent. A failed allocation throws under the default handler (Medium). (`TOWN-728`) Without that handler the loaders store
+a null frame; the school's turning families test it before drawing, the series do not. (`TOWN-717`)
 
 After a town LOAD the square's three families stand, Medium, at positions the
 entry loader draws at random; the entry path takes no save input, and four
@@ -593,8 +598,9 @@ forces an ascending `m` toward reverse rather than instantly removing it.
 Entry rebuilds both sequences, resets the local flags/counters and primes the
 two `tr` pointers at index 0. Leave and destruction call both family cleanup
 routines. The idle clocks, random extras and hold counters are static state
-and are not explicitly cleared by the read lifecycle bodies; object identity,
-alias writers and cross-visit timing remain Unknown. (`TOWN-433`)
+and are not explicitly cleared by the read lifecycle bodies; alias writers
+remain Unknown. (`TOWN-433`) The town, school and shop views are built once, with the main window, and deleted when it closes;
+a new game, a load or a visit builds no other. (`TOWN-730`)
 
 The room painter consumes the school object's fields. No direct `m`
 arm/step/draw body requests a sound. Computed filenames and targets, other
@@ -680,14 +686,14 @@ Seven sites construct the one popup class, each with a literal rectangle.
 The panel keeps that size. Its list, Close and checkbox are laid out from the
 panel size, and its text is `font2` wrapped at the list width. Close posts
 `45ah`. The campaign arm deletes the mission popup (child `10h`) when one
-exists; otherwise the owner deletes its own popup. Whether an open popup
-survives SAVE and LOAD is Unknown. — MENU-137
-
-At 800x600 and 1024x768 a popup keeps its size and shifts with its page by
-(80,60) or (192,144) (rectangles Medium). The mission popup stays at (10,20).
-The list shows as many 12 px rows as fit; later rows are not drawn, and the popup
-has no scroll bar. Of the 40 shipped tips only RU `town.txt` is cut, 11 rows
-of 13 (counts Medium). — MENU-370
+exists; otherwise the owner deletes its own popup. A mission end and a LOAD leave
+an open mission popup in the map view (Medium), where the next Close or tip
+deletes it; SAVE leaves it too (Medium). At 800x600 and 1024x768 a popup keeps
+its size and shifts with its page by (80,60) or (192,144) (rectangles Medium).
+The mission popup stays at (10,20). The list shows as many 12 px rows as fit;
+later rows are not drawn, and the popup has no scroll bar. Of the 40 shipped tips
+only RU `town.txt` is cut, 11 rows of 13 (counts Medium).
+— MENU-137, SESS-259, MENU-370
 
 The town, tavern, school and shop build their popup at every room enter while
 the flag is set. No latch exists, so a closed tip returns at the next enter.
@@ -731,20 +737,26 @@ and refreshes clock B. A marked slot resets both clocks; a remembered slot
 seeds the next counter. Drawing requires the class column endpoint and a
 non-null tip child. After draw or its local skip, elapsed B strictly greater
 than 300 ms advances the counter once. The 500 ms cycle-period clause of
-TOWN-500 is retracted. Native paint cadence and cross-visit clock lifetime
-remain Unknown. (`TOWN-542`, `TOWN-500`)
+TOWN-500 is retracted. The clocks and the counter are process statics that no
+visit resets, and the routine runs once per yard paint. Native paint cadence
+remains Unknown. (`TOWN-542`, `TOWN-500`, `TOWN-729`)
 
 Shop and school select the same two caption colour objects and block 0.
 Each mode-4 object contains 16 blocks of 256 words; source records have
 stride 4. The initialized source law and conditional divisor are established,
-but final caption-pixel RGB remains Unknown. (`SHOP-130`)
+and the glyph word selects the block. A fully inked caption pixel is
+RGB(185,159,73), or (255,255,116) on hover, before packing, with no shadow.
+(`SHOP-130`, `SHOP-248`) In the character generator a pressed and hovered
+command button draws its on picture and its caption one pixel lower in the
+hover colour. (`TOWN-726`)
 
 The reset writes 1 to 30 speech-latch dwords. Each of two constructors calls
 it once; one session-child stream path also calls it. The double-call clause
 for one constructor in TOWN-502 is retracted. The child path is the load of a
 campaign record. A new game in the same process resets no latch (Medium), so a
 speech used in one campaign stays used until a save is loaded or the program
-restarts; alias writers are open. (`TOWN-543`, `TOWN-502`, `TOWN-702`)
+restarts; alias writers are open. The school view is built once, with the main
+window. (`TOWN-543`, `TOWN-502`, `TOWN-702`, `TOWN-730`)
 
 The handler reads the skill byte after training-command return. Its tiers
 are 0..20, 21..50 and 51..255. A clear speech latch still reaches the common
@@ -863,8 +875,6 @@ Town units take the lowest free id of the one id bitmap the process has; the inn
 opcode `0x10003` names a group key, and the first match in player order wins. (`TOWN-680`)
 
 A sack can reach a cell between two slot calls of an actor there. (`TOWN-681`)
-The screen word `+0x3dc` is 0 in the town; each building sets its own bit and its close clears it: shop 1, inn 2, world
-map 4, school 5. `inn_ssi.wav` belongs to the credits screen (bit 6), not to the inn. — MENU-322
 
 A picker step to a hero of the other class sets a marker. The yard paint uses it once, more than 200 ms after the step and with the
 column at rest, to start the turn, and then clears it. In the town the idle routine sends one repaint message per call with no
@@ -872,3 +882,12 @@ timer; the number of calls per second is Unknown. (`TOWN-703`)
 
 A shop or school offer is shown once. The entry shows the first element of the chapter's list and removes it, whatever the answer;
 the next entry shows the next element. The chapter load fills the lists from `ShopMission` and `TCMission`. (`TOWN-704`)
+
+The screen word `+0x3dc` is 0 in the town; each building sets its own bit and its close clears it: shop 1, inn 2, world
+map 4, school 5. `inn_ssi.wav` belongs to the credits screen (bit 6), not to the inn. — MENU-322
+
+Every town and tavern sound effect ends in one request routine. The music does not pass it. The routine is silent without a sound device, a loaded file, a free copy of the
+sample or a channel of lower priority. The crowd loops at priority 0x80. What is heard remains Unknown. (`TOWN-731`)
+
+The school ignores presses in the class panel while the word `+0x328` is nonzero. The painter sets it when a requested class change
+starts, more than 200 ms after the stamp `+0x340`, and clears it when the figure and column animations have ended. (`TOWN-738`)

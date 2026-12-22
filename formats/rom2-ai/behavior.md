@@ -1676,7 +1676,7 @@ the presses of Accept, Delete and Cancel request Click_Ok, Delete and Undo, Rena
 painter compares no row (R2-ENGINE-3932). The EN builders `L2.16933`, `L2.16934` and `L2.16935` create base buttons
 with the listed commands; child 0xa of view `L2.08707` is disabled while its +0x68 is 0, and which screens and buttons
 the owner's names denote is Unknown (R2-ENGINE-3934). These claims amend R2-ENGINE-246, R2-ENGINE-1304,
-R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220], R2-ENGINE-1852 and R2-ENGINE-2759.
+R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220 and R2-ENGINE-5288], R2-ENGINE-1852 and R2-ENGINE-2759.
 
 ## Area spell cells, cell byte and route cost (additions)
 
@@ -2597,6 +2597,11 @@ Item cast on the wire: the server's item writer sends a casting item as the pair
 Item card and speaker 23 in the client: the spell lines of an item come from the pair (0x32, power) by fixed formulas, the Duration being a word divided by 16.0 (R2-ENGINE-5314, High / Medium). Dialogue speaker 23 is Dina, in mission 40 the map's own Mage_Hero (R2-ENGINE-5312, High / Medium).
 
 A hovered ROM2 creature with dword +0x28 = 2 shows, with panel flag +0x70 = 0, the text sheet and no picture; nonzero, only infowindow\<InfoPicture>2.bmp (30 unit types ship one). EN read; RU equal but for field offsets and child ids (R2-ENGINE-5311, High / Medium).
+
+Second-game saves set 3 (additions): party point of the global map, cloud cells after LOAD, unmatched building word, cell key and outcome detector, tick period and
+counter after LOAD, session timer, load term of the speed, held marks after LOAD, row-loop thread and party facing, spell range byte, save folder and save
+name compare (R2-ENGINE-5340, R2-ENGINE-5341, R2-ENGINE-5342, R2-ENGINE-5343, R2-ENGINE-5344, R2-ENGINE-5345, R2-ENGINE-5346, R2-ENGINE-5347, R2-ENGINE-5348, R2-ENGINE-5349, R2-ENGINE-5350, R2-ENGINE-5351; amending R2-SESSION-185, R2-SESSION-177, R2-ENGINE-433, R2-ENGINE-759, R2-ENGINE-2752, R2-ENGINE-676, R2-ENGINE-628, R2-ENGINE-2131, R2-ENGINE-673, R2-ENGINE-1114, R2-ENGINE-1182, R2-ENGINE-760, R2-ENGINE-1830, R2-SESSION-274, R2-ENGINE-693, R2-ENGINE-694, R2-SESSION-363, R2-ENGINE-4892, R2-ENGINE-961, R2-ENGINE-602, R2-ENGINE-3086, R2-ENGINE-2791, R2-ENGINE-2635, R2-ENGINE-2805, R2-ENGINE-440).
+
 Second-game save set 1, where it touches this page (EN `allods2.exe` unless stated).
 - The application mode word +0x5d8 is 0 for a joined client, 1 for a host with its own player, 2 for the campaign and 3 for a server-only process (R2-ENGINE-5220, High / Medium; the mode names in R2-ENGINE-1845, R2-ENGINE-5011 and R2-ENGINE-5016 are partially retracted). The experience award runs only where the server object is ticked: campaign, host or server-only process,
   not a joined client (Medium). A Player's last-write time +0xa74 is 0 before its first character write (amends R2-ENGINE-2170
@@ -2638,10 +2643,48 @@ Unknown; amends R2-ENGINE-2367); the order of the campaign save blocks (R2-ENGIN
 count, which is not saved (R2-ENGINE-5402, High / Medium); the mode test before EnterInn (R2-ENGINE-5403, High); the 22 raw bytes
 of a Building (R2-ENGINE-5409, High / Medium).
 
-Second-game saves set 3 (additions): party point of the global map, cloud cells after LOAD, unmatched building word, cell key and outcome detector, tick period and
-counter after LOAD, session timer, load term of the speed, held marks after LOAD, row-loop thread and party facing, spell range byte, save folder and save
-name compare (R2-ENGINE-5340, R2-ENGINE-5341, R2-ENGINE-5342, R2-ENGINE-5343, R2-ENGINE-5344, R2-ENGINE-5345, R2-ENGINE-5346, R2-ENGINE-5347, R2-ENGINE-5348, R2-ENGINE-5349, R2-ENGINE-5350, R2-ENGINE-5351; amending R2-SESSION-185, R2-SESSION-177, R2-ENGINE-433, R2-ENGINE-759, R2-ENGINE-2752, R2-ENGINE-676, R2-ENGINE-628, R2-ENGINE-2131, R2-ENGINE-673, R2-ENGINE-1114, R2-ENGINE-1182, R2-ENGINE-760, R2-ENGINE-1830, R2-SESSION-274, R2-ENGINE-693, R2-ENGINE-694, R2-SESSION-363, R2-ENGINE-4892, R2-ENGINE-961, R2-ENGINE-602, R2-ENGINE-3086, R2-ENGINE-2791, R2-ENGINE-2635, R2-ENGINE-2805, R2-ENGINE-440).
+Second-game saves set 2 (additions): preference bytes at LOAD and Formation Mode, campaign saves, a dead creature's strike fields, view and
+clock at LOAD, Pointer +0x6c, character writes within 15 s, item stacks, file tails, map choice view, extra list, turn counter, town LOAD and references
+to a removed target (R2-ENGINE-5280, R2-ENGINE-5281, R2-ENGINE-5282, R2-ENGINE-5283, R2-ENGINE-5284, R2-ENGINE-5285, R2-ENGINE-5286, R2-ENGINE-5287, R2-ENGINE-5288, R2-ENGINE-5289, R2-ENGINE-5290, R2-ENGINE-5291, R2-ENGINE-5292, R2-ENGINE-5293; amending R2-SESSION-164, R2-SESSION-341, R2-SESSION-562, R2-SESSION-600, R2-ENGINE-271, R2-ENGINE-621, R2-ENGINE-667, R2-ENGINE-668, R2-ENGINE-723, R2-ENGINE-760, R2-ENGINE-1846 [routine names partially retracted, R2-ENGINE-5220], R2-ENGINE-1988, R2-ENGINE-2022, R2-ENGINE-2392, R2-ENGINE-2394, R2-ENGINE-2396, R2-ENGINE-3729).
 
 ## Second-game client set 3: Alt letters and signpost names (additions)
 
 Alt+S saves a screenshot and never reaches the server; the letters that send message 0x46 sub 0x80 are B..Y without S (R2-ENGINE-5378, High / Medium; amends R2-ENGINE-304). A signpost wholly out of sight stays drawn on explored ground but is not hovered and shows no name, unless its owner's relation bit 8 is set (R2-ENGINE-5376, High / Medium). A structure wider than one cell is judged by its last known column. An unseen unit is neither drawn nor named, unless its owner's relation bit 8 is set and its +0x1b8 bit 0x80 is clear. The minimap repaints only when the tick count differs by 11 or more from its stored one, which message 0x408 resets (R2-ENGINE-5375, High; the gate is R2-ENGINE-4175's). The item Quest Documents (0xe4d) put on a sheet slot opens the documents page; in the local phase 2 the idle routine then skips the local steps, so the mission stands still (R2-ENGINE-5377, High / Medium).
+
+Second-game campaign set 1, where it touches this page. Party producer rows (R2-ENGINE-5430); check 5 reads the state word, and
+a unit at health exactly 0 dies in the actor step only at the countdown end with kind +0x4a above 1, while the summon limit kills at
+any health (R2-ENGINE-5431); the Hall multiplier counts deaths (R2-ENGINE-5432, amends R2-ENGINE-775 and R2-ENGINE-1067); the trap target of map 53 is open ground (R2-ENGINE-5433); the
+map header decides the cheat gate Session +0x74 after a fresh start, not after a campaign LOAD (R2-ENGINE-5434, amends R2-ENGINE-296 and
+R2-ENGINE-3708); the failure text list
+(R2-ENGINE-5435, amends R2-ENGINE-629); the win flag's stores and the exits that test it (R2-ENGINE-5436, amends R2-ENGINE-422);
+trigger bytes 0..127 have no reader found (R2-ENGINE-5437); the remap behind a report is 13/16 a channel (R2-ENGINE-5438, amends
+R2-ENGINE-1301, R2-ENGINE-1302 and R2-ENGINE-5379); movie frame and codec (R2-ENGINE-5439, R2-ENGINE-5440, which amend R2-ENGINE-1307,
+R2-ENGINE-095 and R2-ENGINE-096). The grades are on those claims.
+
+## Mage support casts, scrolls, sight below zero and the dead hero
+
+- Spells with no area, damage or effect value are drawn like any other: Control Spirit without a corpse on the victim's cell does nothing, Teleport at an own ground unit normally does not move the mage, Summon places a creature near the mage; the mana is spent (R2-ENGINE-5480, High / Medium, amending R2-ENGINE-1248).
+- A computer mage has its own Shield arm: unhurt, Heal and Shield in the book, mana above 10, nobody wounded in the Heal list, no Shield on it; full mana is not needed. An idle Group pass tries it once per 16 ticks, and the post-step of the same pass can replace the prepared cast by a walk (both Medium) (R2-ENGINE-5481, High / Medium).
+- A scroll leaves the bag at use and is destroyed at the wind-up's end. Death during the wind-up clears the state before the return head runs, so the scroll goes back into the dead caster's bag, also after the rays of Prismatic Spray were applied (outcome in play Medium) (R2-ENGINE-5482, High / Medium).
+- The book getter tests no receiver, so a null book reads address 0xC and faults (Medium for the unmapped page). The writers of the mage bit read also store a book, but the Humans constructor sets the bit before the items and builds the book after them (R2-ENGINE-5483, High / Medium).
+- Outside the campaign the client adds two message lines when the player's hero falls below -40 health, rows 0x44 and 0x45 of `patch.txt` (RU can drop the first), and deselects the body; no call seen moves the view (Medium). Space then only sends request 0x4b and leaves the panels alone (R2-ENGINE-5484, High / Medium, amending R2-ENGINE-1908).
+- A sight byte that wrapped below 0 gives the server scan a budget for all 19 rings, while the owner's client reads the word as negative and uncovers nothing on level ground (Medium for the outcome in play). The ring loop stops after a ring with no marked cell (R2-ENGINE-5485, High / Medium, amending R2-ENGINE-502).
+- Two Light clouds over one creature do not add up: the larger reduction holds while both pulse, without a gap when their phases differ, and at most 31 updates past the last strong pulse. The weaker cloud takes over only when it was laid later on that cell: when the cloud that holds a shared cell ends, the other no longer reaches that cell (R2-ENGINE-5486, Medium).
+- The Heal list never holds a Dragon (movement type 3), so of a wounded allied Dragon and a wounded allied ground unit in range the ground unit is healed. The list's filter drops an invisible ally that no unit of the mage's group has within its command byte `+0x71` (R2-ENGINE-5487, High / Medium).
+
+Joined questions of both games, where they touch this page (second game). A map-placed creature's owner is a registered Player, whose key is at least 1 while one of 1..31 is free, so its card grade is 0 before and 1 after two credited kills (R2-ENGINE-5500, High / Medium). The RU arm of message 0x92 code 1 shows text 0x81 for 3000 ms only with the `-trace` flag (R2-ENGINE-5501, High / Medium). Script action 24 passes its power to the caster's sphere skill unchanged; 0 stays 0 (R2-ENGINE-5504, High). A Russian word in a script message picks its own glyphs only as code page 866 bytes in the RU client (R2-ENGINE-5505, Medium: map text taken as unconverted, glyph shapes not seen). In 25 original saves, none known as RU, Player 0's automatic-casting byte `+0x20` is 0xff before the first mission and 0x19 from the first mission on (R2-ENGINE-5506, High / Medium; amends R2-SESSION-600). The sell button sends nothing for a total of 0; the server compares no sum with 0; whether installed goods give a negative total is Unknown (R2-ENGINE-5507, High). A release over the mission strip takes its cell from x; the sign of y decides the two ends (R2-ENGINE-5508, High).
+
+## First-game cross-reference (not evidence for this page)
+
+- Over a held adjacent attack `actor+0x6c` ends its updates as C, C-1 .. 1, r on the blow update, r-1 .. 0, then 0 and C again, the last two Medium; C is the charge byte `+0x134` (AI-1540, High / Medium).
+
+## Escort end, building swing, tick order and map rows (second game)
+
+- An escort (order 8 or 0x11) whose subject has action 0x10 is released on its first selector call: order 0xc, command +0 = own cell, +8 = 0, +0x50 = 1, subject pointer kept (R2-ENGINE-5460, High / Medium).
+- An invisible attacker's swing start sets its id-12 counter to 1 for a Building with an owner and exits first for one without; the building strike has no effect walk (R2-ENGINE-5461, High / Medium).
+- The strike distance has three direct callers, all in the strike; targeting, gate, walk and score use the edge gap, 13 sites a root (R2-ENGINE-5462, High / Medium).
+- Programme 4 rewrites a walking member's +0xa with its own value and sets +8 to 1 each pass; +0x50 goes to 1 at the member's goal or route end; the planner that can follow stores +8 again; the picture of three passes is Medium (R2-ENGINE-5463, High / Medium; amends R2-ENGINE-1986).
+- A new Player goes to the tail of the Player list, so the groups of the Player with the earlier type-5 record run first on every pass (Medium: builder order) (R2-ENGINE-5464, High / Medium; amends R2-ENGINE-1980).
+- The RU unit builder adds type-6 rows to the registry in file order and has the five skips of the EN builder (R2-ENGINE-5465, High; amends R2-ENGINE-1325 and R2-ENGINE-2283).
+- The type-10 pass runs only inside the map build, for non-empty groups of owners with +0x2c set, when map dword 0x84 exceeds 1; a root map takes that route at a host start and no LOAD was found to reach it (R2-ENGINE-5466, High / Medium; amends R2-ENGINE-509 and R2-ENGINE-1816).
+- The RU character list compares file times as the EN one does (R2-ENGINE-2634): equal times stay in find order. App +0x5d8 (RU +0x63c) gets 2 in two routines, each with one direct caller: new campaign and menu LOAD (R2-ENGINE-5467, High / Medium; amends R2-ENGINE-2634).

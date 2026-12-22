@@ -133,7 +133,7 @@ six-families clause amended to five
 
 All six routines use the same builder, because it takes only the name and shows the
 panel itself. Every shipped node (268 EN, 278 RU) contains `npc`, so every shipped dialogue takes
-the portrait layout. — `DLG-RECT-037`
+the portrait layout. — `DLG-RECT-037` (its picture-window row partially retracted)
 
 ### Offer handoff and failed first part
 
@@ -151,7 +151,8 @@ part 1, ignores a failed lookup and still calls base show. No successful parse
 means no text replacement: child 10 retains `"Nothing to say"`. The next pager
 call tries part 2, which can succeed and continue. Command `0x46f` closes only
 when its own next lookup fails. Native visibility and input delivery remain
-Unknown. — DIALOGUE-049, DLG-EMPTY-004 (amended)
+Unknown. The Russian game shows the same English literal. — DIALOGUE-049,
+DLG-EMPTY-004 (amended), TEXT-266
 
 A rejected candidate resumes the same-part scan, rather than advancing the
 part. Its `npc=` test can already have changed portrait flag `+7c`. After the
@@ -207,13 +208,13 @@ are amended. Native clip/table selection, reverse decoding and final frame
 pixels remain Unknown. — DIALOGUE-063, DLG-PANEL-035 (amended)
 
 The rectangles at 640x480. At 800x600 they move by (80,60) and at 1024x768 by (192,144).
-— `DLG-PORTRAIT-036`, `DLG-RECT-037`
+— `DLG-PORTRAIT-036` and `DLG-RECT-037` (their picture-window rectangles partially retracted), `ANIM-438`
 
 ```
 panel drawn     ( 76,124)-(564,356)   488 x 232
 portrait child  (106,178)-(194,292)   the 88 x 108 surface is blitted at (106,178), keyed on colour 0
 black fill      (114,185)-(186,279)   72 x 94, drawn before the surface
-picture window  (114,185)-(186,277)   72 x 92; 72 x 96 to y = 281 when the second portrait word is not -1
+picture window  (114,187)-(186,279)   72 x 92; 72 x 96 from y = 183 when the second portrait word is not -1
 text control    (204,160)-(504,295)   300 x 135 with a portrait
                 (124,160)-(504,295)   380 x 135 without one
 button          (276,296)-(356,322)   80 x 26
@@ -252,8 +253,13 @@ opaque through the window to (8,7); the canvas copied through the same window, k
 `interface\t_border.256` frame 0 (88 x 108) drawn at (0,0). The border's opening has the bounding
 box 72 x 92 at (8,7), with 118 frame pixels inside it, and 286 of the 288 pixels in the four extra
 rows of the 72 x 96 window lie under the frame. The child fills its 72 x 94 region black before it
-blits the surface. Which rows of the 240-row canvas the window frames stays Unknown.
-— `DLG-PORTRAIT-036`, `DLG-FIGURE-020` (its window height amended)
+blits the surface.
+— `DLG-PORTRAIT-036` (its screen rectangles partially retracted), `DLG-FIGURE-020` (its window height amended)
+
+The canvas is top-down for a flat picture and for a composed figure. The copy into the surface turns the rows, and the
+copy to the screen turns them back, frame included. Without `PortraitY1` the pane shows picture rows 8..99 at its rows
+9..100; with it, rows `PortraitY1` to `PortraitY1` + 95 at its rows 5..100, the first four under the frame. At 640x480 the
+frame opening is x 114..185, y 187..278. — `ANIM-438`
 
 The selected portrait suffix reverses the background before its opaque copy,
 copies the canvas through the keyed path, reverses the background back and
@@ -265,9 +271,8 @@ rows. — DIALOGUE-064
 In the selected opaque/keyed primitives, destination y advances while
 physical source rows descend from `H - 1 - sourceTop`. Opaque copy writes
 zero; keyed copy skips 16-bit zero and copies nonzero words unchanged. It
-does not blend. These marker/zero/clip controls do not establish upstream
-canvas contents or final native orientation and exposed rows.
-— DIALOGUE-064, DLG-PORTRAIT-036 (amended)
+does not blend.
+— DIALOGUE-064, DLG-PORTRAIT-036 (partially retracted, screen rectangles only)
 
 The speaker panel build draws the global backdrop picture `[L07539]`
 (`graphics\interface\t_back.bmp`, SPR256-143) opaque, then the speaker picture keyed, both at `(8,7)` with one
@@ -294,7 +299,7 @@ draws the synthesised `fmage\4.256` for it. After a won mission the client's lis
 party's heroes, and the tavern adds the stock units, so no placement remains in it (`UNIT-415`, Medium; a
 town opened by LOAD was not read). The client's actor map was not enumerated in a run; actors that
 do pass exist in `scn:141.alm` and, on the EN root, in `Beast.ALM`, `Cross.ALM` and `Horror.alm`.
-— `DLG-SYNTH-042`, `DLG-SPEAKER-041`
+— `DLG-SYNTH-042` (amended), `DLG-SPEAKER-041`
 
 **Who speaks for `npc21` to `npc24` in the campaign.** Tags naming them occur in 173 EN and 175
 RU event files of the 28 mission directories of the scanned event path: pages per speaker `npc21` 183 / 187, `npc22` 46 / 47, `npc23` 28 / 27, `npc24`
@@ -528,7 +533,7 @@ PageDown, Up and Down while it holds focus. The 300 px width is not a fixed char
 wrapping calls the text measurer (`TEXT-API-007`), whose per-glyph advance is
 `.dat[glyph] + spacing` (`SPR16A-FONT-018`). The visible-line formula above uses the resulting
 `lineCount`, not a fixed pixel-to-character conversion. — `DLG-WRAP-009` (amended, partially
-retracted), `DLG-RECT-037`, `DLG-LINE-038`, `DLG-KEYS-040`
+retracted), `DLG-RECT-037` (partially retracted, picture window only), `DLG-LINE-038`, `DLG-KEYS-040`
 
 ### Fitting and breaks
 
@@ -592,6 +597,10 @@ between words. Integer conversion temporarily selects truncation and restores
 the incoming control word. Supplied nearest-even PC24/PC53/PC64 controls
 confirm this sequence. PC64 can differ by a pixel from per-add double on
 discriminating synthetic widths. — DIALOGUE-061
+
+The program asks for 53-bit precision once at start-up, and the justification does not change it. On the shipped texts
+53-bit and 64-bit give the same positions (Medium). The runtime also requests 64-bit at four places, and system code was
+not read, so 53-bit as the word at the justification is Medium. — TEXT-254
 
 Over the selected corpus's 11415 EN and 9550 RU justified word positions,
 nearest-even PC53/PC64 spilled models agree with per-add double. Retained

@@ -59,7 +59,9 @@ below define only their own keys.
   which fixes the order as `left, top, right, bottom` — and only `left` and `top` are read
   (`REG-NPC-089`). They cut a fixed **72 x 96** source window, `(X1, 144-Y1)`…`(X1+72, 240-Y1)`,
   out of a 160 x 240 16-bit canvas; `PortraitY1` absent (the loader's `-1`) selects a fixed
-  72 x 92 default at `(36, 140)`. `PortraitX2`/`PortraitY2` have no reader in the image.
+  72 x 92 default at `(36, 140)`. `PortraitX2`/`PortraitY2` have no reader in the image. The rows are read from the
+  bottom of a top-down canvas, so `PortraitY1` is the first picture row shown (`ANIM-438`; the bottom-up canvas clause of
+  `REG-NPC-091` is partially retracted).
 
   `npc21`..`npc24` are a four-slot block the image knows by literal number — two routines gate on
   `21 <= n <= 24` and a third subscripts `array + id*4 + 0x54` — and they are exactly the four

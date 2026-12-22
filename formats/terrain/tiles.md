@@ -129,6 +129,10 @@ For a set bit whose file is not found the constructor's fatal arm was read
 TERR-TILE-295.
 — TERR-SLOTADMIT-166, TERR-GFXBOUND-165, TERR-TILE-292, TERR-TILE-295
 
+A file that opens and has at least 54 bytes is not checked: signature, bit depth, size and the results of the reads are
+ignored; a shorter one raises a file exception at the seek. A short file gives an object whose missing palette entries are 0 and whose
+missing pixels are unset memory (Medium: no run). — SESS-284
+
 With animation disabled, the water arm normalizes groups 8–11 to group 8.
 The `R1814` pass instead skips every non-water group before lookup;
 that skip does not establish what the other passes draw.
@@ -271,6 +275,21 @@ The names are the new-map dialog's list entries whose item word equals the base
 word; the tool ids were not matched to menu or toolbar text.
 — TERR-242, TERR-246
 
+Flowers does not survive painting. The class search finds `0x191` in the Grass
+variant row first, so the fixer reads the painted cell as Grass and rewrites it
+as `0x11`, or as a random Grass variant. No border is written between Flowers and
+Grass, and Flowers against Land or Savanna gives Grass borders (Medium: a replay
+of the fixer). The word stays
+only where the fixer does not run, at `x` or `y` below 2 or above size - 2.
+The fixer itself writes `0x191` where Grass closes all four corners of a
+Grass-Savanna tile (Medium: a replay of the fixer). — ALM-389
+
+The editor's view never scrolls onto the border band: its origin stays in
+`8..size - 8 - view`, so the 8 outer columns and the top 8 rows are not drawn there,
+and the view's draw loop marks no border; the minimap was not read for its extent.
+Up to four rows of the bottom band are passed to drawing
+for raised ground (Medium for what is visible). — ALM-387
+
 The fixer works inside `2 <= x <= W-2`, `2 <= y <= H-2`. It visits the 3x3
 neighbourhood of its centre. Each neighbour whose terrain class differs from the
 centre's class is rewritten with a transition word from a pair table indexed by
@@ -313,5 +332,26 @@ The pair table has 23 blocks of 13 entries and 12 zero entries; 288 of 311 entri
 fit one rule of corner occupancy codes, fitted per block and not a held-out test, 11
 differ in one word, and the first entry for a class pair is the one used. On the
 installed maps 97.6 percent of the on-rule first lookups agree in class. — TERR-252
+
+A transition word is a terrain base plus a code that names the corners holding
+that terrain:
+
+| code | corners | code | corners |
+|---|---|---|---|
+| `00` | SE | `10` | SW, SE |
+| `01` | NE, SE | `11` | all |
+| `02` | NE | `12` | NW, NE |
+| `03` | NW, NE, SW | `14` | none |
+| `04` | NW, SW | `17` | NW, NE, SE |
+| `05` | NW, SW, SE | `1c` | NE, SW, SE |
+| `20` | SW | `22` | NW |
+
+Water (base `0x200`) uses `06` for `17` and `37` for `1c`. The other terrain is
+Land, except Savanna under base `0x180` and Rocky under base `0x1c0`. An entry sets
+the corners that touch the centre. Two opposite corners have no tile; the entry
+then holds the centre class plus `0x1000` (Grass and Flowers stand for each other
+here), which makes the fixer run there. A class
+pair with no entry is looked up again against a base terrain, and no pair of
+variant-row classes misses both times. — ALM-389
 
 The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`).

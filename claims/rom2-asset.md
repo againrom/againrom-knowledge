@@ -4098,7 +4098,7 @@ occurring ID in this numeric range was available to resolve in the census.
 |---|---|---|---|---|
 | R2-ASSET-261 | ROM2 installed maps, EN 59 / RU 83: types 1, 2, 3 hold 2WH, WH, WH bytes; type-1 words carry only bit 0x2000 above the tile index; type 2 spans 0..127; type 3 is nonzero in 108,099 EN / 173,349 RU cells, values 1..209. | High | ✔ promoted (branch candidate) | [EXP-2176](../experiments/EXP-2176-rom2-objects-planes-write/RESULTS.md) |
 | R2-ASSET-262 | ROM2 installed type-4 elements of kind 0x21 (EN 10, RU 21) or 0x1000021 (EN 31, RU 149) carry two extra dwords (working label bridge); kind 0x25 is absent, and no type-1 bit marks their assumed footprint cells. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2176](../experiments/EXP-2176-rom2-objects-planes-write/RESULTS.md) |
-| R2-ASSET-263 | ROM2 editor EN L2.07421 (256 instructions): x or y at most 7, or an extent reaching W - 8, H - 8, jumps outside the window; else builds a 0x11f-byte object, kind 0x21 or 0x25, at (cell<<8)+0x80; no cell-plane store seen, tail unread. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2176](../experiments/EXP-2176-rom2-objects-planes-write/RESULTS.md) |
+| R2-ASSET-263 | ROM2 editor EN L2.07421 (256 instructions): x or y at most 7, or an extent reaching W - 8, H - 8, jumps outside the window; else builds a 0x11f-byte object, kind 0x21 or 0x25, at (cell<<8)+0x80; no cell-plane store seen, tail unread. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2176](../experiments/EXP-2176-rom2-objects-planes-write/RESULTS.md) |
 
 ### R2-ASSET-261
 
@@ -4188,6 +4188,8 @@ unedited map; repeat after deleting it.
 
 **Amends.** R2-ASSET-257: its line "kind 0x25 for one orientation" becomes: kind 0x21 when e1 > e0 or the argument kind
 is 0x21, else 0x25.
+
+**Amended.** `R2-ENGINE-5502` reads the EN tool: a click passes extents 2 and 3, and a drag raises each extent below 2 to 2.
 
 ## ROM2 placement records: file census and editor writes
 

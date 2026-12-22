@@ -297,11 +297,12 @@ two mage-only); `toHit`; `damageMin`/`damageMax`; `defence`; `absorbtion`; `spee
 six damage elements; `damageBonus`. Fifteen arms branch on `target->vt+0x30()` — modifier copy when
 the target recomputes, live field when it does not. `itemLore`, `magicLore`, `creatureLore` and
 `castSpell` are **dead arms**.
-The `+10` of step 5 goes to mounted people. 16 of the 215 Humans rows have typeID 0x13 or 0x15, among them the lancers of map 71
-and the hired squads 8 and 9. (`TAVERN-090`; `HERO-SPEED-008` is partially
-retracted: its clause that no human has such a type is withdrawn)
 
 ## Unwritten tails of the stat blocks (first game)
 
 - The initializer of the live block at `+0xa6` and of the base block at `+0x114` stores 22 of 24 bytes. Actor `+0xbc/+0xbd` and
   `+0x12a/+0x12b` keep allocator contents in a new Human (Medium) (SAV-1785, SAV-HUMNEW-505).
+
+The `+10` of step 5 goes to mounted people. 16 of the 215 Humans rows have typeID 0x13 or 0x15, among them the lancers of map 71
+and the hired squads 8 and 9. (`TAVERN-090`; `HERO-SPEED-008` is partially
+retracted: its clause that no human has such a type is withdrawn)

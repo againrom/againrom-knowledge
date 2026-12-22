@@ -116,6 +116,10 @@ order of the whole exchange is Unknown. — R2-SESSION-534
 - Transport kind 4 is Winsock; the other kinds open COM objects. The Multiplayer Church acts only under kind 4, so under
   a COM provider a use does nothing after the kind test (R2-ENGINE-4587; amends R2-ENGINE-2632 and R2-ENGINE-3083).
 
+- The target of the map 53 trap event, cell (13, 22), is open ground by its map data in both roots: outside the edge ring, no block bits, tile class 5, no type-4 element within 8 cells; the unit arrives at its centre unless something else blocks the cell (R2-ENGINE-5433, High / Medium).
+
+- Cheat words in a hosted game: a map from the list has header dword 0x84 above 1 and shuts them. A map named by `-map"` or by a `[Maps]` line is not filtered; with a dword of 0 or 1 the unlock line works for every connection (R2-ENGINE-5434, EN, composed, Medium). The dedicated server also lets a player with the join dwords 0xf6d04773 and 4 pass the gate (R2-ENGINE-5434, R2-ENGINE-306).
+
 ## Process roles and the server key (additions)
 
 EN `allods2.exe`, static reads.
@@ -126,3 +130,4 @@ EN `allods2.exe`, static reads.
   the session and pays experience (Medium that no other route exists). — R2-ENGINE-5220
 - Message 0xe carries the server key at +0xa. The server answers message 0xf with it. The key comes from a global with no
   store found, so the value sent is 0 (Medium). — R2-ENGINE-5231
+

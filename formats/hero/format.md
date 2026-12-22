@@ -133,3 +133,6 @@ server exports from six direct call sites: join, reporter (network mode), the pr
 teardown (network mode, after adding 1 to `player+0x54`), the actor tick, disconnect (when
 `server+0x150 == 0` in network mode) and `R2129`, a function that sets four stats to 10,
 10, 10, 1 (its role is unread). Register-indirect calls were not searched. — HERO-214, HERO-215
+
+The client's hero arm takes class ids 32..63. A raised Ghost has class 69 and does
+not reach it. — HERO-253 (amended)

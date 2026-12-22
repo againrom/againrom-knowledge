@@ -194,6 +194,9 @@ book, and a spell already known is not taught again (`ITEM-353`, repeated-read o
 
 First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` writes the 52-byte payload raw, so slot `+0x10` is saved as the Sack live address for world-made and authored Sacks (`MOVE-338`, High / Medium).
 
+In EN runs of mission 10 the Sack slot held the live address at mission start and after a drop; LOAD kept the Sack ids
+and stored new addresses (MOVE-436).
+
 ## Bytes no constructor stores in a hired Human (first game)
 
 - A first SAVE of a hired Human carries allocator residue in actor `+0x6c`, `+0xbc/+0xbd`, `+0x12a/+0x12b`, Token `+0x08` and

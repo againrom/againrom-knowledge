@@ -118,6 +118,11 @@ The full-tick reporter tests defeat before victory and acts only on
 `Player+3c` is the outcome retained in both document shapes.
 — SAV-FLAG-027
 
+Session entry clears the field for a Player with a hero, also after LOAD; the
+reporter sets it again if the restored `session+b3ac` is 1 (Medium for a LOAD). The cheat
+`#victory` runs the client's win arm only and leaves the field as it was.
+— SAV-1825
+
 The field's own wire instructions: the store reads the byte into `DL`, pushes
 it and calls the archive's one-byte write primitive; the load pushes the field's
 address and calls the one-byte read. `+3d` follows immediately through the same
@@ -156,6 +161,14 @@ On a local LOAD the incoming name resolves to the first Player record (SAV-1796)
 Initial client array state, packet delivery, joins to a multiplayer server and
 normalization of discordant relations remain Unknown.
 — AI-FORMOWNER-314, AI-FORMCMD-315, AI-FORMTRIGGER-316, AI-FORMACTIVE-317
+
+A null `Group+44` has no guard in the two move setters: they read address 0x30
+after the members were stopped. Two Players with equal `+08` leave the trigger
+the last one in list order. — UNIT-499, AI-FORMOWNER-314, AI-FORMTRIGGER-316
+
+LOAD keeps Player records with equal keys, in file order. A trigger's purse
+credit goes to the last with equal `+08`, a command to the first with equal
+`+04`, and the money field is handled record by record. — SAV-1821
 
 Player byte `+3d` is stored and read back. Session entry places the party, and
 adds `Quest Documents`, only on a start with argument 0 and only when the byte is 0.

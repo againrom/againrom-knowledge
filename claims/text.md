@@ -2795,6 +2795,33 @@ Instrument: Capstone linear decode of the EN image, passes N21, N23 and N24; str
 **Unknown.** Which string sets the selector and whether the EN install gives 1. A run of the original with a Russian and a US layout, typing one Cyrillic letter in a text field, settles the layout dependence.
 
 **Amends.** None. It extends `TEXT-IN-005` and `TEXT-LOWER-006`, which left the callers' use open; both are cited in the body.
+
+## The message panel without a first page (EXP-0746)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-266 | A message file with no page 1 opens the panel on the English text `Nothing to say`, in the Russian game too: the literal is in the shared `rom.exe`, font1 draws it, and the letter converter leaves ASCII unchanged. | High | ● active | [EXP-0746](../experiments/EXP-0746-rom1-client-8/) |
+
+### TEXT-266
+
+Listings `evidence/nav/r3-rom1/q6-*.txt`.
+
+- The panel builder `R0695` gives text child 10 a literal. With panel `+0x7c` nonzero it is `L03300` in the rectangle
+  128,36,428,172, otherwise `L03301` in 48,36,428,172. Both hold the same 14 characters, `Nothing to say`.
+- The show slot `R0710` calls the pager `R0711` and ignores its result. When the lookup for page 1 fails, the pager
+  returns 0 at `L23944`, before the one call that would replace the text (`L03673`).
+- The literal is not a line of a text resource and no language test guards it. EN and RU run the same `rom.exe`.
+- The font is `[L03615]`, font1 (`MENU-084`), whose glyphs and advances are the same in both installs.
+- The converter `R0793` changes a byte only with selector `[L06203]` = 1, and then only `0x80..0xaf` and `0xe0..0xef`.
+  The 14 characters are below `0x80`, so the Russian game draws the same glyphs as the English one.
+- The next click asks for page 2. If the file has one, it replaces the literal (`DIALOGUE-049`).
+
+**Confidence.** High: the literal's two references, the failing path, the converter and the draw are read whole.
+
+**Unknown.** Native pixels, as no shipped file takes this path (`DLG-EMPTY-004`).
+
+**Extends.** `DLG-EMPTY-004`, `DIALOGUE-049`.
+
 ## Typed letters and the string comparison's locale branch (EXP-0742)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2999,6 +3026,80 @@ Population: windows `evidence/n1/listings/w-R0766-0.txt` (72 instructions, entry
 **Confidence.** High for the sum (complete bodies) and for the advance values (a data read of both roots).
 
 **Amends.** None. **Extends.** `SPR16A-FONT-018` (the measure follows the draw's advance rule).
+
+## Hero name without a page, word breaks and the tip indent (EXP-0738)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-230 | With no pre-create page a new hero keeps the text joined to `-name` (`-nameX`) or `Unnamed`; the page writes the `npcnames.txt` default (Medium: only it does). A campaign start opens the page (Medium: three calls unread). | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| TEXT-231 | There is no discretionary hyphen in the word wrapper `R0727`: it breaks a line only at byte 0x20, and a word wider than the box stays whole. A lone `~` gives no break. That no other routine wraps words is Medium. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| TEXT-232 | The tip painter is a method of the font, and its paragraph spacing is a field of that font's own table: advance entry 32 of the font the list control holds at `+0x78`. No font number is looked up. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+
+### TEXT-230
+
+Listings `evidence/nav/r1-rom1/q4-*.txt` and `evidence/nav/r6-rom1/q4-*.txt` and `q3-shown-*.txt`. The hero's name is
+`campaign+0x430`.
+
+- New campaign, message `0x425` (`L20532`). `R1382` stores phase 2 and writes the name: at most 31 bytes from 5
+  bytes after the start of the switch `-name`, cut at the first space, so `-nameTest` gives `Test` and `-name Test`
+  stores an empty string (`TEXT-073`); without the switch `Unnamed` (`L11295`, `L11311`). Then `R1553(0, 0, 0)`
+  (`L11305`) applies the same rule again.
+- The arm then opens the page (`L11284`). The only way past it is phase 3 at `L11319`, which posts `0x42f`.
+- The page's own entry `R1475` replaces `Unnamed`, or one of the four default names, by the default name
+  (`TEXT-073`). No other routine that writes a default name was found.
+- `Unnamed` has seven references: the two writers above, the page entry, and four in the page's routine `R1878`.
+- Character page, close with an accept (`L11287`): when bit 2 of `campaign+0x490` is set it posts `0x451`
+  (`L23459`) and opens no page. The character then keeps the name it was stored with.
+
+**Confidence.** High for the two writers and the arm. Medium that only the page writes a default name: the other
+readers of `npcnames.txt` were not listed. Medium that the page always opens: `R0757`, `R1659` and `R0755`,
+called between the store of 2 and the test for 3, were not read; none of the nine stores of `+0x6bc` lies in them
+(`evidence/nav/r1-rom1/q2-fields.txt`).
+
+**Unknown.** Run: EN original started with `-nameTest`; New Game; read the name field on the page and `campaign+0x430`
+after the start.
+
+**Extends.** `HERO-240`, `TEXT-152`. **Amends.** `TEXT-073`: the route from the new-campaign arm.
+
+### TEXT-231
+
+Listings `evidence/nav/r4-rom1/q8-*.txt`.
+
+- `R0727` is the word wrapper; its one direct caller is `R0726`, at `L23460`. It measures the rest of the line
+  with `R0766`. While the width is not below the box it looks for byte 0x20 (`L23461`), moves the text up to and
+  including the space to the current line, and tries again.
+- When there is no further space the whole rest is taken as one word (`L23462`). Nothing cuts a word and nothing
+  adds a hyphen; the kept word is `DIALOGUE-060`'s and `ANIM-260`'s too. Whether the part beyond the box is drawn or
+  clipped was not read (`ANIM-260` names the run).
+- The wrapper and the measurer compare a text byte with no other break mark. The `-` sign is an ordinary glyph with
+  its own width.
+- `~` has no width when single (`TEXT-079`). It underlines the next glyph and is not looked for by the wrapper.
+- Byte 0xAD, a soft hyphen in some code pages, is a Russian letter in the game's code page 866.
+- Its caller `R0726` serves eleven call sites, among them the list controls, the documents and the message line.
+  The hover box splits its text at `#` in a routine of its own, `L11146` (`TEXT-HOVERPAINT-053`, `MENU-128`).
+
+**Confidence.** High for the three bodies and the caller census. Medium that no other routine wraps words: the other
+callers of the measurer were named from the function registry, not read.
+
+**Extends.** `TEXT-079`, `DLG-WRAP-009`, `DIALOGUE-060`, `ANIM-260`.
+
+### TEXT-232
+
+Listings `evidence/nav/r4-rom1/q9-*.txt`.
+
+- The painter `R0764` has one direct caller, `L23463`, in the list control's paint `R0763`. The call loads ECX
+  from the control's `+0x78` (`L23464`), the font. So the font is the receiver, not a number among the arguments.
+- The painter reads the entry through the same object: the table at font `+0x8`, dword 32, byte offset 0x80
+  (`L23465`, `L23466`).
+- It adds that number of pixels to the left of the first line of a paragraph. It is an indent, not a gap between
+  lines.
+- The tip builder `R1974` creates the control with font2 (`[L02677]`), so a tip uses font2's entry: 6 px by
+  `TEXT-139`.
+
+**Confidence.** High for the two bodies and the call. Medium for the 6 px, taken from the cited claim.
+
+**Extends.** `TEXT-139`.
+
 ## The skill-gain line and the class name on the unit card (EXP-0730)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3118,77 +3219,33 @@ Listings `evidence/nav/r3-rom1/q9-*.txt` and `r1-rom1/q2-*.txt`. Getter `R1211`,
 **Confidence.** High for the getter and the controller. Medium for "only": indirect calls of slot `+0x14` were not listed.
 
 **Extends.** `TEXT-HOVERCHAR-050`, `TEXT-098`, `MENU-138`.
-
-
-## Hero name without a page, word breaks and the tip indent (EXP-0738)
+## EXP-0745: x87 precision of justified lines
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TEXT-230 | With no pre-create page a new hero keeps the text joined to `-name` (`-nameX`) or `Unnamed`; the page writes the `npcnames.txt` default (Medium: only it does). A campaign start opens the page (Medium: three calls unread). | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
-| TEXT-231 | There is no discretionary hyphen in the word wrapper `R0727`: it breaks a line only at byte 0x20, and a word wider than the box stays whole. A lone `~` gives no break. That no other routine wraps words is Medium. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
-| TEXT-232 | The tip painter is a method of the font, and its paragraph spacing is a field of that font's own table: advance entry 32 of the font the list control holds at `+0x78`. No font number is looked up. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| TEXT-254 | The program asks for 53-bit x87 precision at start-up; that justified lines are placed with it is Medium (runtime or system code can change the word). On the shipped dialogue texts 53-bit and 64-bit give the same x (Medium). | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
 
-### TEXT-230
+### TEXT-254
 
-Listings `evidence/nav/r1-rom1/q4-*.txt` and `evidence/nav/r6-rom1/q4-*.txt` and `q3-shown-*.txt`. The hero's name is
-`campaign+0x430`.
+Windows and tables `evidence/nav/r2-rom1/q6-*.txt`, `evidence/nav/r4-rom1/q6-coop-2.txt`.
 
-- New campaign, message `0x425` (`L20532`). `R1382` stores phase 2 and writes the name: at most 31 bytes from 5
-  bytes after the start of the switch `-name`, cut at the first space, so `-nameTest` gives `Test` and `-name Test`
-  stores an empty string (`TEXT-073`); without the switch `Unnamed` (`L11295`, `L11311`). Then `R1553(0, 0, 0)`
-  (`L11305`) applies the same rule again.
-- The arm then opens the page (`L11284`). The only way past it is phase 3 at `L11319`, which posts `0x42f`.
-- The page's own entry `R1475` replaces `Unnamed`, or one of the four default names, by the default name
-  (`TEXT-073`). No other routine that writes a default name was found.
-- `Unnamed` has seven references: the two writers above, the page entry, and four in the page's routine `R1878`.
-- Character page, close with an accept (`L11287`): when bit 2 of `campaign+0x490` is set it posts `0x451`
-  (`L23459`) and opens no page. The character then keeps the name it was stored with.
+- The start-up hook `L03697` calls `L03714`, which asks the setter `L03715` for precision value 0x10000 under mask
+  0x30000: 53-bit (`MISSION-107`). The caller census shows one other call of `L03714`, at `L03763`, in an
+  entry with no direct reference (`FAME-027`).
+- The justification `R0765` holds no instruction that changes the control word. It keeps the gap and the running x as
+  doubles and calls `R0279`, which sets truncation for one store and restores the word. The
+  runtime requests 64-bit at four places (`FAME-027`); whether the word is restored on every path was not read here.
+- Under 53-bit each addition is rounded to a double at once. The one-pixel difference of `DIALOGUE-061` needs 64-bit
+  sums, so it does not arise. `DIALOGUE-062` found no difference on 20965 word positions of the shipped texts.
+- The cooperative level of DirectDraw is set with flags 8 (`L20355`) and 0x11 (`L20358`); neither asks it to preserve
+  the FPU word.
+  The installs' own `ddraw.dll` holds no x87 instruction (`evidence/scans/libraries.tsv`). Its strings name the system
+  `\ddraw.dll`, which was not read.
 
-**Confidence.** High for the two writers and the arm. Medium that only the page writes a default name: the other
-readers of `npcnames.txt` were not listed. Medium that the page always opens: `R0757`, `R1659` and `R0755`,
-called between the store of 2 and the test for 3, were not read; none of the nine stores of `+0x6bc` lies in them
-(`evidence/nav/r1-rom1/q2-fields.txt`).
+**Confidence.** High for the request, the placement body and the restored word. Medium that no runtime or
+foreign code changes the word before a dialogue is drawn. Medium for the shipped texts (`DIALOGUE-062`).
 
-**Unknown.** Run: EN original started with `-nameTest`; New Game; read the name field on the page and `campaign+0x430`
-after the start.
+**Unknown.** The word in play. The run: EN original, read the x87 control word at `L03659` in the mission 10 opening
+dialogue.
 
-**Extends.** `HERO-240`, `TEXT-152`. **Amends.** `TEXT-073`: the route from the new-campaign arm.
-
-### TEXT-231
-
-Listings `evidence/nav/r4-rom1/q8-*.txt`.
-
-- `R0727` is the word wrapper; its one direct caller is `R0726`, at `L23460`. It measures the rest of the line
-  with `R0766`. While the width is not below the box it looks for byte 0x20 (`L23461`), moves the text up to and
-  including the space to the current line, and tries again.
-- When there is no further space the whole rest is taken as one word (`L23462`). Nothing cuts a word and nothing
-  adds a hyphen; the kept word is `DIALOGUE-060`'s and `ANIM-260`'s too. Whether the part beyond the box is drawn or
-  clipped was not read (`ANIM-260` names the run).
-- The wrapper and the measurer compare a text byte with no other break mark. The `-` sign is an ordinary glyph with
-  its own width.
-- `~` has no width when single (`TEXT-079`). It underlines the next glyph and is not looked for by the wrapper.
-- Byte 0xAD, a soft hyphen in some code pages, is a Russian letter in the game's code page 866.
-- Its caller `R0726` serves eleven call sites, among them the list controls, the documents and the message line.
-  The hover box splits its text at `#` in a routine of its own, `L11146` (`TEXT-HOVERPAINT-053`, `MENU-128`).
-
-**Confidence.** High for the three bodies and the caller census. Medium that no other routine wraps words: the other
-callers of the measurer were named from the function registry, not read.
-
-**Extends.** `TEXT-079`, `DLG-WRAP-009`, `DIALOGUE-060`, `ANIM-260`.
-
-### TEXT-232
-
-Listings `evidence/nav/r4-rom1/q9-*.txt`.
-
-- The painter `R0764` has one direct caller, `L23463`, in the list control's paint `R0763`. The call loads ECX
-  from the control's `+0x78` (`L23464`), the font. So the font is the receiver, not a number among the arguments.
-- The painter reads the entry through the same object: the table at font `+0x8`, dword 32, byte offset 0x80
-  (`L23465`, `L23466`).
-- It adds that number of pixels to the left of the first line of a paragraph. It is an indent, not a gap between
-  lines.
-- The tip builder `R1974` creates the control with font2 (`[L02677]`), so a tip uses font2's entry: 6 px by
-  `TEXT-139`.
-
-**Confidence.** High for the two bodies and the call. Medium for the 6 px, taken from the cited claim.
-
-**Extends.** `TEXT-139`.
+**Extends.** `DIALOGUE-061`, `DIALOGUE-062`, `MISSION-107`.

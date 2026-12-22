@@ -405,7 +405,7 @@ Potion Medium Mana holds mana=+30 and Potion Big Mana holds mana=+100; Potion Bi
 
 ## Save and restore of mission fields
 
-EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block (R2-SESSION-562, amends R2-SESSION-152; High / Medium / Unknown). Unknown: whether the client sends the preference message between LOAD and the first command.
+EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block (R2-SESSION-562, amends R2-SESSION-152; High / Medium / Unknown). A mission LOAD sends it before the first command, a town LOAD has no direct send (Medium) (R2-ENGINE-5280).
 
 The RU Player +0x34 is a pointer to a separate 0x24-byte object; its byte stores found by the pair scan are L2.06073, L2.11461, L2.11462 and L2.11463 besides the archive, and no return-to-town writer is read (R2-ENGINE-2459, amends R2-SESSION-152; Medium / Unknown).
 
@@ -539,3 +539,13 @@ nothing, and the best cell is not the cast's centre. The caster's -100 holds onl
 the caster before the spray: Max Range plus P / 30, P the caster's sphere skill plus Mind minus 30 clamped to 0..255, so
 row 11 reaches 7 to 15 cells; a scroll cast takes the same reach if it reaches that branch with the scroll's spell object
 (Medium) (R2-ENGINE-4366, amending R2-ENGINE-020 and R2-ENGINE-2915).
+
+Second-game saves set 2 (EN): after a mission LOAD the application's automatic-casting value replaces the saved byte (delivery Medium); after a town LOAD the saved
+byte stays until OK in Game Options, the key cycle or a mission entry (R2-ENGINE-5280, amending R2-SESSION-164, R2-SESSION-562 and
+R2-SESSION-600). Byte `+0x1f` beside it is written by the radio "Formation Mode": Off, Auto, On give 0, 2, 1 (R2-ENGINE-5286).
+
+## Mage support casts, scrolls, sight below zero and the dead hero
+
+- Spells with no area, damage or effect value are drawn like any other: Control Spirit without a corpse on the victim's cell does nothing, Teleport at an own ground unit normally does not move the mage, Summon places a creature near the mage; the mana is spent (R2-ENGINE-5480, High / Medium, amending R2-ENGINE-1248).
+- A computer mage has its own Shield arm: unhurt, Heal and Shield in the book, mana above 10, nobody wounded in the Heal list, no Shield on it; full mana is not needed. An idle Group pass tries it once per 16 ticks, and the post-step of the same pass can replace the prepared cast by a walk (both Medium) (R2-ENGINE-5481, High / Medium).
+- The Heal list never holds a Dragon (movement type 3), so of a wounded allied Dragon and a wounded allied ground unit in range the ground unit is healed. The list's filter drops an invisible ally that no unit of the mage's group has within its command byte `+0x71` (R2-ENGINE-5487, High / Medium).

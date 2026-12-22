@@ -384,7 +384,7 @@ the presses of Accept, Delete and Cancel request Click_Ok, Delete and Undo, Rena
 painter compares no row (R2-ENGINE-3932). The EN builders `L2.16933`, `L2.16934` and `L2.16935` create base buttons
 with the listed commands; child 0xa of view `L2.08707` is disabled while its +0x68 is 0, and which screens and buttons
 the owner's names denote is Unknown (R2-ENGINE-3934). These claims amend R2-ENGINE-246, R2-ENGINE-1304,
-R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220], R2-ENGINE-1852 and R2-ENGINE-2759.
+R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220 and R2-ENGINE-5288], R2-ENGINE-1852 and R2-ENGINE-2759.
 
 ## Shop deal writer calls and the RU strength refusals (additions)
 
@@ -454,6 +454,10 @@ R2-ENGINE-2794; Medium for the value 0).
 - Transport kind 4 is Winsock; the other kinds open COM objects. The Multiplayer Church acts only under kind 4, so under
   a COM provider a use does nothing after the kind test (R2-ENGINE-4587; amends R2-ENGINE-2632 and R2-ENGINE-3083).
 
+Second-game saves set 2 (EN): a stack of 0 to 63 is stored in the flag byte and a larger one as 16 bits; the bound 15 applies only to the effect units of an
+enchanted item, and a count above it would alter the flags (R2-ENGINE-5287). A timed event within 15000 ms of the last write is dropped, with no
+later write of its own; the writer returns unless Session `+0x74` is not 0 and `+0x1a8` is 0 (R2-ENGINE-5285).
+
 ## New character after a game, section B and the server key (additions)
 
 EN `allods2.exe`, static reads.
@@ -471,3 +475,7 @@ EN `allods2.exe`, static reads.
   R2-ENGINE-2170
 - **Server key.** +0x3d8 filters `*.a2c` files only. Displacement 0x3b8 has no non-stack operand in EN and RU `allods2.exe`
   and RU `a2server.exe`; it is the first game's offset. — R2-ENGINE-5231, amending R2-ENGINE-2794 and R2-SESSION-778
+
+## Escort end, building swing, tick order and map rows (second game)
+
+- The RU character list compares file times as the EN one does (R2-ENGINE-2634): equal times stay in find order. App +0x5d8 (RU +0x63c) gets 2 in two routines, each with one direct caller: new campaign and menu LOAD (R2-ENGINE-5467, High / Medium; amends R2-ENGINE-2634).

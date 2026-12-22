@@ -24,13 +24,20 @@ selected caster virtual+14/+18 methods are empty; they establish no activation.
 
 The session publishes global L05906 to+14 and+68; its cleanup reaches member+10.
 The Building damage resolver has the conditional position-key cleanup already
-bounded by `UNIT-STRUCTSTOP-066`. The builder's collection pointer has not been
-proven identical to that global instance in the selected chain. First list
-consumer, actual unlink, native callback/removal order and complete save/load
-lifetime remain Unknown. A class serializer's presence is not a SAV parent.
+bounded by `UNIT-STRUCTSTOP-066`. The builder's collection pointer is that global
+instance (SAV-1429), and the first list consumer is the AI pass below. Actual unlink,
+native callback/removal order and complete save/load lifetime remain Unknown. A class serializer's presence is not a SAV parent.
 The caster's constructor has two rel32 callers and its vtable two stores; no
-routine read ticks it, calls a slot of it or starts a cast from it, and the
-accessor sites in `L02158..L19165` are unread (Medium; SAV-1458).
+routine read ticks it or calls a slot of it (Medium; SAV-1458 (partially retracted)). The AI pass
+`R1139` walks the list, picks a target within the caster's range byte of its
+payload cell X, Y and casts at it from that cell, not from the Building. The
+list is the one reference to a caster found: the Building, the actor built for the
+cast and its effect hold none (Medium; SAV-1860).
+
+The sight gate of a structure reads the tile words at the four corners of each
+cell of the lowest `FullHeight` rows, bottom row included, column by column.
+0xc000 ends a column as seen, 0x8000 marks it explored, and the last column that
+is not black decides. — UNIT-579
 
 [Reference](format.md)
 
@@ -49,7 +56,9 @@ the existing application and clamped +100 effects. A full stat does not prevent
 charge consumption. A Unit receiver takes the same item use and returns an unconsumed item to
 its container too; the potion stays in an inventory only when the receiver's health is at or
 below 0 (ITEM-257). UNIT-STRUCTZERO-080 describes the separate local recharge
-callback; its scheduler period in elapsed play time remains Unknown.
+callback. It runs once per full tick for each Building and adds a charge when the
+server's full-tick counter is a multiple of 60 (the charge is the word that holds hit points on other Buildings): one charge per 960 sub-ticks, all fountains
+at the same moment. The counter is saved, so the phase survives a LOAD (UNIT-558).
 
 The action performs nearby-object lookups rather than using the retained order
 pointer for the effect. Ambiguous neighbors, non-Human receivers, complete
@@ -60,6 +69,10 @@ scheduling and original-runtime completion remain outside these local claims.
 
 Tavern, Shop and Outpost add their own dwords in Serialize; Shop and Outpost have their own tick; Outpost alone returns 1
 from slot `+0x38`. The other slots read are shared with the base class. — UNIT-376
+
+The destructor returns the id, removes the Building from the records of its
+footprint cells when the map object still exists, and ends with the base
+destructor. Shutdown deletes the map object first, so there the cell step is skipped. — UNIT-560
 
 ## Scope and interaction
 
@@ -109,8 +122,8 @@ an unresolved execution boundary (`UNIT-STRUCTCONT-078`).
 
 A separate `+0x14` callback increments HP for selector byte 15 or 16 when the
 session counter is divisible by 60 and `0 <= HP < maximum`. Zero is admitted;
-negative HP is not. Its live scheduling and membership are not established
-(`UNIT-STRUCTZERO-080`). A retained cell reference and mask keep the same lookup
+negative HP is not. The structure walker calls it for every element of the Building list
+at sub-tick phase 12 (`UNIT-STRUCTZERO-080`, `UNIT-558`). A retained cell reference and mask keep the same lookup
 and movement interpretation regardless of HP (`UNIT-STRUCTNEXT-079`). The bounded
 caller search does not establish whether those inputs survive an actual lethal
 application; synchronous/deferred removal and permanent registration remain
@@ -181,10 +194,14 @@ word +0x42 and maximum +0x44. It is 3 for 15/16, 1 for 28/29 and 0 for
 — UNIT-153, UNIT-154, UNIT-155
 
 Once the geometry and visibility gates admit a usable CStructure, it
-contributes hit bits 0x800 and 0x20 independently of Indestructible. Cursor
+contributes hit bits 0x800 and 0x20 independently of Indestructible. Classes 39
+and 40 (King's Grave) never reach that test: their registry rectangle is
+0,0,0,0 and the pointer box cannot intersect it (Medium). The other seven usable classes
+hold non-empty rectangles, and no rectangle is derived from art or footprint
+(`UNIT-523`). Cursor
 interpretation keeps its existing bound; the order builder has one direct caller, and a computed or
 tail-call reference to it was not searched.
-— UNIT-STRUCTHIT-138, TAVERN-047
+— UNIT-STRUCTHIT-138 (amended), TAVERN-047
 
 Non-Shop placement zero can replace current with zero; nonzero placement
 leaves the table value. Shop construction shares setup but has a separate
@@ -221,6 +238,11 @@ not excluded (Medium). — TAVERN-047, AI-485
 
 With a Building victim the swing start runs as for a unit: an invisible attacker's id-15 counter is set to 1 at `L14864` when the Building has an owner, and left when its owner word is 0 (AI-1278, Medium).
 
-When a Building's computed damage reaches its HP, `R0653` releases the entries of the world list `+0x10` whose Position word `+2` matches (`R1146`) before it returns, and the strike `R0563` then stores only HP minus damage at `+0x42` before its conditional notify; no other field store is in either body (`UNIT-258`, High / Medium; the release loop of `SAV-1458` is read whole there).
+When a Building's computed damage reaches its HP, `R0653` releases the entries of the world list `+0x10` whose Position word `+2` matches (`R1146`) before it returns, and the strike `R0563` then stores only HP minus damage at `+0x42` before its conditional notify; no other field store is in either body (`UNIT-258`, High / Medium; the release loop of `SAV-1458` (partially retracted) is read whole there).
 
 The Building constructors have rel32 callers among the sites the census found, which lie under four load-time start routines (`TERR-240`; entries `R0128`, `R1603`, `R0067`, `R0512`); the rel32 sites of three allocating wrappers were not censused, and no play-time route was found; the wrappers occur as image dwords only in `.data` (`UNIT-259`, Medium / Unknown; it extends `TERR-240`).
+
+## Escort end, distances, swing counter and map rows (first game)
+
+- Structure use: order 0x24 tests no class of the target. The use arm ignores the ordered Building and takes the first of the list within 2 of the cell one left of and above the actor; only the fountain lookup measures from the actor. One use can toggle a switch and also draw on a fountain (Medium). Afterwards the command state is 0xc (UNIT-547, High / Medium).
+- Amended by these: AI-STRUCTUSE-306, UNIT-STRUCTUSE-137.

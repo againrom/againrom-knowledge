@@ -200,9 +200,14 @@ store; Delete first removes a positive selection, otherwise edits at the caret.
 The admitted character/insertion bodies contain no digit-only test. Tab uses
 generic focus traversal, reversed with Shift (MENU-091, MENU-093).
 
-Action obtains text through a formatting call, uses `%f` and converts its
-float to an integer without checking parse success. Empty, malformed,
-percent-format, locale and out-of-range results remain Unknown (MENU-092).
+Action copies the text literally, scans it with `%f` and converts the float
+to an integer without checking parse success (MENU-092, its formatting clause
+partially retracted). A sign, digits, one point, digits and an `e` exponent
+count; any other byte, a comma and `%` included, ends the number. Fractions
+are cut. From 2^31 on the low 32 bits count: `3000000000` gives -1294967296,
+`1e19` gives 0. An amount above the purse takes the whole purse; the server
+refuses 0 and below. Text without digits converts an older stack value, which
+is Unknown (MENU-391). The number passes through a 32-bit float.
 For a matched positive gold source with no arithmetic overflow, selection
 below its quantity creates a copy holding the request and leaves the remainder;
 selection at least its quantity creates a copy holding the old quantity and
@@ -446,14 +451,14 @@ mission end, the town and the next mission start (Medium) for a Player with `+0x
 | `#summon [hero ]<name>` | N creatures or one hero | `MENU-106` |
 | `#killall`, `#kill all`, `#kill cheaters`, `#kill <name>` | kill the actors of the targets | `MENU-107` |
 | `#pickup all` | every Sack picked up by the hero | `MENU-108` |
-| `#show map`, `#hide map`, `#victory` | opcode `0xaa` selector 1, 0, 2 | `MENU-109` |
+| `#show map`, `#hide map`, `#victory` | opcode `0xaa` selector 1, 0, 2; the last sets no saved win latch (`SAV-1825`) | `MENU-109` |
 | revealed map and the book strip | none of the six absolute references to `L01661` lies in the selection fold, the book receiver or the spell bar | `AI-1358` |
 | `#event <n>` | event text panel n | `MENU-110` |
 
 Three broadcast notices report a cheater, an ineffective use and a successful use (`MENU-111`). The
 phase-3 host console adds `disconnect <id>` and `curse <id>` (`MENU-112`). No other cheat input was
 found in the searched populations (`MENU-113`); the SAV consequence of each state change is
-`MENU-114`.
+`MENU-114`, for `#victory` with `SAV-1825`: a later SAVE holds the earlier latch.
 
 The frame handler never reads the map key handler's return: it forwards the key, then always
 calls the MFC default, so a return of 0 only lets the root offer the key to its other children
@@ -476,8 +481,29 @@ The builder disables speed exactly for campaign phase 0 or 1. Named writes
 place 0 on transport setup/shutdown and a shared menu tail, and 1 on a
 transport-backed session-construction path. These are bounded interpretations,
 not complete screen or network-role names. Opening Game Options requires
-screen mask 1; whether phase 0/1 can reach that route remains Unknown.
-— MENU-073 (amended), MENU-074 (amended), MENU-147, MENU-148
+screen mask 1 and does not test the phase, so a joined or hosted session opens
+it with speed disabled (Medium: composed, no run). The plus and minus keys
+need phase 2. A town load takes the position from the save. A mission start in
+any other phase than 2 sets position 4. In the paced loop sixteen sub-ticks
+take at least 2000, 1600, 1328, 1136, 992, 800, 656, 560 and 496 ms at
+positions 0..8. — MENU-376
+In phases 0 and 1 the game steps go on behind the open menu; only phase 2 holds
+them (Medium in play), and lateness up to step 0 of a round is not made up.
+— MENU-390
+— MENU-073 (amended), MENU-074 (amended), MENU-147 (amended), MENU-148 (amended)
+
+On screen Game Options is 488x424 at (76,28) on 640x480, (156,88) on 800x600
+and (268,172) on 1024x768. A control's screen rectangle is its dialog rectangle
+plus that origin, and nothing scales: OK is 145,396,285,420 on 640x480. That no
+later step moves a control is Medium. — MENU-400
+
+Losing focus does not release a control. The focus handler clears the active
+flag and three modifier latches; the container keeps its captured control. A
+slider dragged when the player switches away follows the pointer again on the
+return, with no button held, until the next button-up or until the pointer
+leaves an end arrow. The case where the
+system still delivers the outside button-up is not excluded (Medium).
+— MENU-401
 
 The mission menu opens only at state word 1 and builds the Game Options button enabled in every phase. Save is disabled in
 phases 0 and 1; Load exists only in phase 2 and gives its place to Diplomacy elsewhere. The pressed button closes the menu first, which
@@ -489,16 +515,31 @@ change config immediately. Selecting a track changes only the dialog-local
 row; Play separately applies playback selection. OK exports only Acknowledgments
 and clears player flag `+0x68`. Esc discards Acknowledgments and local row
 selection, retaining immediate config and issued player changes. MENU-076's
-row-retention clause is partially retracted. — MENU-075, MENU-076 (amended), MENU-151, MENU-152
+row-retention clause is partially retracted. — MENU-075 (amended), MENU-076 (amended), MENU-151, MENU-152
+
+The Sound Options frame is 488 by 360, centred on the screen; its children have
+fixed offsets from its corner. The track list ends on a whole row, at 158 with
+a font height of 15 (Medium), and its scrollbar is (424,80)-(448,158). The
+settings object lives from program start to exit: it is loaded once at start-up
+and its save routine is called at teardown and before a cutscene; that the
+values reach the registry is not shown. A missing picture bank stops the
+program with an error box at start-up; a missing `dialogs.txt` throws there.
+— MENU-389
+
+After LOAD of a save taken past Continue, the server sends the success message
+again when the win counter is 1 and the hero lives. The client then builds the
+success panel again, except where it leaves the mission at once (Medium). No
+stored Continue bit was found. — MENU-388, SAV-1825
 
 Slider changes send `0x46d`; captured release sends `0x473`. Effects release
 requests `units/sword` at effects attenuation and speech release requests the
 fixed `sfx/mf_merc/select2.wav` at speech attenuation, through the DirectSound
 sample service. Both use pan 0, repeat 0, priority 220 and frequency 0.
 Music has no dialog-local release preview. The read input/base bodies contain
-no direct shared-click request, but associated-control calls and the effects
-change's posted `0x484` receiver remain unread. Complete press/drag requests
-and native audibility are Unknown. — MENU-149, MENU-150
+no direct shared-click request, but associated-control calls remain unread. The
+map view answers the effects change's `0x484` with one ambient scan (ANIM-448).
+Complete press/drag requests and native audibility are Unknown. — MENU-149
+(amended), MENU-150
 
 Speech slider id 8 sets `[L02739]`, default -700, saved as `SoundSpeechPos`;
 effects id 7 sets `[L02733]`. Voices add speech once to distance attenuation;
@@ -535,7 +576,7 @@ map (Medium for the picture on the screen). — MENU-151, MENU-368
 - Whether a phase-3 or networked session delivers the settings keys, the interval of the tick
   message that expires message-line lines, and the receiver's use of the `0x46` records
   (`MENU-057`, `MENU-059`).
-- Complete Game Options poster coverage and phase-0/1 playable-screen reachability;
+- Complete Game Options poster coverage;
   and the consumer of the
   music player flag set at build and cleared only on OK. MENU-073 and MENU-074
   are amended; MENU-076's row-retention clause is partially retracted.
@@ -701,7 +742,6 @@ not read. — MENU-243
 
 The mode word `+0x6bc` is 2 for a new or loaded campaign, 0 from the network menu and for a joined client, 1 for a host that
 plays and 3 for a server. The shop message over a mission passes only 0 and 1. — MENU-256 (Medium for the session names)
-Bit 9 of `+0x3dc` is set when the statistics page `+0x358` opens and cleared when it closes. — MENU-341
 
 ## Name comparison of the console commands (first game)
 
@@ -742,6 +782,8 @@ The name of `#kill <name>` is compared case-sensitively under every system code 
   sequence without a found sender, 9 statistics page, 10 character list, 11 hero creation, 12 hall of fame, 13 logos and
   films, 14 documents. The town has none. `inn_ssi.wav` plays over the credits. `tune=N` is a track
   index; an N outside the list leaves the current index. — MENU-322
+
+Bit 9 of `+0x3dc` is set when the statistics page `+0x358` opens and cleared when it closes. — MENU-341
 
 ## Pre-create page, documents panel and music stop (first game)
 

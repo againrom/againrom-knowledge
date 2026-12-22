@@ -19,6 +19,12 @@ found in the list      +0x04 += new damage; re-format "%d" immediately         A
 not found in the list   append (growable array, capacity doubles, cap 0x400)   ANIM-071
 ```
 
+The key is the number of the last `0x64` the client has handled. The server sends that message after the
+blows of its sub-tick, so a blow carries the number before its own. Both kinds of message pass one queue
+in one loop: when several sub-ticks arrive late and together, blows of one sub-tick merge and blows of
+two do not (Medium for the order in transit). The `timeGetTime` stamp is taken at handling and ends the display
+only (`SESS-261`, `ANIM-071`).
+
 **Damage notifications.** `R0561` is called from melee/general
 strike, Building strike, both area direct-damage applies, and the general
 effect applier's Token-8 branch (`ANIM-BLOW-019`, whose band-operand and

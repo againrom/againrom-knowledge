@@ -2252,7 +2252,7 @@ EN command post-load L2.03452 tests seven pointers; on a lookup miss the branch 
 
 RU Group constructor passes the record to helper L2.00342 with 0 and 0x50 (helper unread; a fill by argument convention, Medium), then stores +8, +9, +0x20 = 0 and +0x45 = 1; EN recount R2.0097 (+0xbbe8 = 0) clears and may set +0x45 (R2-ENGINE-2393; High / Medium / Unknown). Unknown: the body of helper L2.00342, the member fields after the mission-10 map build and the values at the earliest reachable save.
 
-EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block (R2-SESSION-562, amends R2-SESSION-152; High / Medium / Unknown). Unknown: whether the client sends the preference message between LOAD and the first command.
+EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block (R2-SESSION-562, amends R2-SESSION-152; High / Medium / Unknown). A mission LOAD sends it before the first command, a town LOAD has no direct send (Medium) (R2-ENGINE-5280).
 
 RU archive load of [Session+0x7c]+0x10 clears the list, reads a count and appends at the tail each object read with class record L2.11225; that record has no data reference, so no other class names it as base (R2-ENGINE-2394, amends R2-ENGINE-1011; High / Medium / Unknown). Unknown: the map-stage append in play, a list pointer held in a local, and the count and objects of the list after an original load.
 
@@ -2651,7 +2651,7 @@ the presses of Accept, Delete and Cancel request Click_Ok, Delete and Undo, Rena
 painter compares no row (R2-ENGINE-3932). The EN builders `L2.16933`, `L2.16934` and `L2.16935` create base buttons
 with the listed commands; child 0xa of view `L2.08707` is disabled while its +0x68 is 0, and which screens and buttons
 the owner's names denote is Unknown (R2-ENGINE-3934). These claims amend R2-ENGINE-246, R2-ENGINE-1304,
-R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220], R2-ENGINE-1852 and R2-ENGINE-2759.
+R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220 and R2-ENGINE-5288], R2-ENGINE-1852 and R2-ENGINE-2759.
 
 Divergence reads, fresh pass 3 (EN unless named). A save holding order 0x17 under programme 0x13 resumes that route
 after LOAD by the bodies read (R2-ENGINE-4083, Medium). Outpost and Inn slot 2 reaches Building Serialize only: their
@@ -2786,6 +2786,14 @@ Inn writes only the Building fields, and the document serializer names no quest 
 part of the saved Player and units (Medium). What a LOAD does to the entries of the running program is Unknown. A hosted world can
 be written by the type-7 record; its quests are not in the file (R2-ENGINE-5193, High / Medium / Unknown).
 
+Hall fields (EN and RU). Hall +8, the multiplier of the final score, counts deaths: the client adds 1 when a unit whose owner
+has relation bit 0 (hostile, Medium) goes from corpse kind below 2 to 2..4; the killer is not tested. Hall +4 adds the session ticks / 16 of each won
+mission. New Game, startup and the main menu clear both and a LOAD stores the saved pair; Hall +0 takes the argument of its own setter (R2-ENGINE-5432,
+High / Medium; amends R2-ENGINE-775 and R2-ENGINE-1067). Session +0x74, the gate of the cheat words, is stored by init from
+the mode and then by the map build of a fresh start from the map header (dword 0x84 above 1), so after a fresh start the
+header decides it; a campaign LOAD builds no map and keeps init's store (R2-ENGINE-5434, High / Medium; amends
+R2-ENGINE-296 and R2-ENGINE-3708).
+
 ## Field writers, first orders and the tail (additions)
 
 EN `allods2.exe`, static reads; save values are from 25 files the original wrote, in three sets.
@@ -2805,6 +2813,36 @@ EN `allods2.exe`, static reads; save values are from 25 files the original wrote
 The application mode word +0x5d8 is 0 for a joined client, 1 for a host, 2 for the campaign and 3 for a server-only
 process. — R2-ENGINE-5220, correcting the partially retracted R2-ENGINE-1845 and R2-ENGINE-1846
 
+
+## Second-game saves set 3 (additions)
+
+- Global map (EN, RU). No party point was found in the file (Medium). An opening through arm 0x41d, or through 0x42d with a type-2
+  record, sets it from the current record; a 0x42d opening with another record type shows the point the process already held. Between openings the end
+  of a travel changes it. A start point on no node leaves the route search with an unset index (R2-ENGINE-5340, amending R2-SESSION-177,
+  R2-SESSION-185 and R2-ENGINE-433).
+- Area cells (EN, RU). LOAD points every area slot of a cell entry to the loaded area. In game0026 63 cells hold a Darkness slot: 52 and 11 for two
+  areas, none for the third. The cost plane is not saved; LOAD leaves the map build's value, without the factor 4 of a cloud cell, until
+  the cell's first refresh (Medium) (R2-ENGINE-5341, amending R2-ENGINE-759 and R2-ENGINE-2752).
+- Building word (EN, RU). Entry `+0xc` that matches no saved object stays and is used as an object at the cell's first refresh (R2-ENGINE-5342,
+  amending R2-ENGINE-676).
+- Cell key (EN, RU). The refresh works on the cell that entry `+0x3a` names. No path to the outcome detector was found in either client
+  (R2-ENGINE-5343, amending R2-ENGINE-628, R2-ENGINE-673 and R2-ENGINE-2131).
+- Clock (EN, RU). Session `+4` is saved and restored. The scheduler's own counter is 0 after LOAD, and the period is 1000/v ms by Speed, 125 to 31
+  (R2-ENGINE-5344, amending R2-ENGINE-1114 and R2-ENGINE-1182).
+- Session timer (EN, RU). Each turn divides by the saved divisor (Session `+0x28`); the saved frequency (Session `+0x18`) is not read. The result is
+  statistics only (R2-ENGINE-5345, amending R2-ENGINE-760).
+- Load and speed (EN, RU). Load is `+0x8e` plus half the bag value, or 0x7d00 from 0xfa00 up; capacity is 10 x Strength + 1 (R2-ENGINE-5346, amending
+  R2-ENGINE-1830).
+- Held marks (EN, RU). LOAD clears unit `+0x18` and the entry sends the held Effects again, so the marks return at a new phase, Shield 15 of 90 and Bless
+  0 of 5 (Medium) (R2-ENGINE-5347, amending R2-SESSION-274, R2-ENGINE-693 and R2-ENGINE-694).
+- Facings (EN, RU). The party's saved facing 0 comes from the movement block that placement builds (R2-ENGINE-5348, amending R2-SESSION-363, R2-ENGINE-961 and
+  R2-ENGINE-4892).
+- Spell range (EN, RU). The saved range byte stands until the next recompute, skill raise or cast of that spell (R2-ENGINE-5349, amending R2-ENGINE-602 and
+  R2-ENGINE-3086).
+- Save folder (EN, RU). The folder is the registry value INSTALLDIR if it reads and exists, else the start directory (R2-ENGINE-5350, amending
+  R2-ENGINE-2791 and R2-ENGINE-2635).
+- Save page (EN, RU). A name equal to a listed label, byte for byte, overwrites the first such save; another name overwrites the selected row's file, or makes a
+  new one on the Empty Slot row (R2-ENGINE-5351, amending R2-ENGINE-440 and R2-ENGINE-2805).
 
 ## Blocks, clocks and marks across LOAD
 
@@ -2841,32 +2879,36 @@ elsewhere are not typed (R2-ENGINE-5409, High / Medium).
 
 **Timed deliveries.** The start value of a timed inn delivery is not saved (Medium) (R2-ENGINE-5405, High / Medium / Unknown).
 
-## Second-game saves set 3 (additions)
+## Second-game saves set 2 (additions)
 
-- Global map (EN, RU). No party point was found in the file (Medium). An opening through arm 0x41d, or through 0x42d with a type-2
-  record, sets it from the current record; a 0x42d opening with another record type shows the point the process already held. Between openings the end
-  of a travel changes it. A start point on no node leaves the route search with an unset index (R2-ENGINE-5340, amending R2-SESSION-177,
-  R2-SESSION-185 and R2-ENGINE-433).
-- Area cells (EN, RU). LOAD points every area slot of a cell entry to the loaded area. In game0026 63 cells hold a Darkness slot: 52 and 11 for two
-  areas, none for the third. The cost plane is not saved; LOAD leaves the map build's value, without the factor 4 of a cloud cell, until
-  the cell's first refresh (Medium) (R2-ENGINE-5341, amending R2-ENGINE-759 and R2-ENGINE-2752).
-- Building word (EN, RU). Entry `+0xc` that matches no saved object stays and is used as an object at the cell's first refresh (R2-ENGINE-5342,
-  amending R2-ENGINE-676).
-- Cell key (EN, RU). The refresh works on the cell that entry `+0x3a` names. No path to the outcome detector was found in either client
-  (R2-ENGINE-5343, amending R2-ENGINE-628, R2-ENGINE-673 and R2-ENGINE-2131).
-- Clock (EN, RU). Session `+4` is saved and restored. The scheduler's own counter is 0 after LOAD, and the period is 1000/v ms by Speed, 125 to 31
-  (R2-ENGINE-5344, amending R2-ENGINE-1114 and R2-ENGINE-1182).
-- Session timer (EN, RU). Each turn divides by the saved divisor (Session `+0x28`); the saved frequency (Session `+0x18`) is not read. The result is
-  statistics only (R2-ENGINE-5345, amending R2-ENGINE-760).
-- Load and speed (EN, RU). Load is `+0x8e` plus half the bag value, or 0x7d00 from 0xfa00 up; capacity is 10 x Strength + 1 (R2-ENGINE-5346, amending
-  R2-ENGINE-1830).
-- Held marks (EN, RU). LOAD clears unit `+0x18` and the entry sends the held Effects again, so the marks return at a new phase, Shield 15 of 90 and Bless
-  0 of 5 (Medium) (R2-ENGINE-5347, amending R2-SESSION-274, R2-ENGINE-693 and R2-ENGINE-694).
-- Facings (EN, RU). The party's saved facing 0 comes from the movement block that placement builds (R2-ENGINE-5348, amending R2-SESSION-363, R2-ENGINE-961 and
-  R2-ENGINE-4892).
-- Spell range (EN, RU). The saved range byte stands until the next recompute, skill raise or cast of that spell (R2-ENGINE-5349, amending R2-ENGINE-602 and
-  R2-ENGINE-3086).
-- Save folder (EN, RU). The folder is the registry value INSTALLDIR if it reads and exists, else the start directory (R2-ENGINE-5350, amending
-  R2-ENGINE-2791 and R2-ENGINE-2635).
-- Save page (EN, RU). A name equal to a listed label, byte for byte, overwrites the first such save; another name overwrites the selected row's file, or makes a
-  new one on the Empty Slot row (R2-ENGINE-5351, amending R2-ENGINE-440 and R2-ENGINE-2805).
+- Preference block at LOAD (EN). A mission LOAD ends with the application's automatic-casting value in `+0x20`: the mission entry
+  sends it after the archive is read and one session tick drains the queue (delivery Medium). A town LOAD has no direct send
+  (Medium), so the saved byte stays (R2-ENGINE-5280, amending R2-SESSION-164, R2-SESSION-562 and R2-SESSION-600). `+0x1f` is written by the Game Options radio
+  "Formation Mode": Off, Auto, On give 0, 2, 1. The entry sends it before it restores the saved Formation, so the server byte follows the
+  client's older value (R2-ENGINE-5286, amending R2-ENGINE-2022).
+- Campaign saves (EN). Mission entry not made by a LOAD saves `game9999.sav` in the mission; each town screen saves `game9998.sav` in
+  the town before it leaves (R2-ENGINE-5281, amending R2-ENGINE-271).
+- File tail by mode word (EN). Mode 2 has label, REG, pairs, Scenario and nine cells, in a mission and in a town. A multiplayer
+  server's file has only a 256-byte label "Server Multiplayer save file." after the document. Modes 1 and 3 start such a server, mode 0 starts none; whether
+  the save message reaches the server in mode 3 is Unknown (R2-ENGINE-5288).
+- Unit record (EN). `+0x58` is the strike substate, `+0x5c` the strike or cast target, `+0x48` the credited spell; death leaves all three
+  (R2-ENGINE-5282, amending R2-SESSION-341).
+- References (EN). A killed target is kept in the dead list and resolves at LOAD. With no record in the file, unit `+0x40`, `+0x44`, `+0x5c`,
+  `+0x64`, `+0x68` become 0 and the seven command references keep the old address; in play the group target routines store 0 in command `+0x20` (R2-ENGINE-5293, amending R2-ENGINE-2392).
+- Item quantity (EN). The document stores it as a 16-bit word with no limit at 15 (R2-ENGINE-5287).
+- Extra list (EN, RU). Every element must be a VirtualCaster; another class ends in an archive error (R2-ENGINE-5290, amending R2-ENGINE-2394).
+- Session `+0xa4c` (EN, RU). It rises by 1 per 16 session ticks, at tick counter mod 16 = 6 (R2-ENGINE-5291, amending R2-ENGINE-760 and
+  R2-ENGINE-1988).
+- Pointer `+0x6c` (EN, RU). No writer was found after the type-4 pass and the archive read (R2-ENGINE-5284, amending R2-ENGINE-2396).
+- View and clock at a mission LOAD (EN). The view starts at the saved View X/Y, Y lowered to its bound by an open panel's layout; the
+  clock restarts at sub-tick 0 (first frame Medium). Message 0x408 forces a redraw of three child views (R2-ENGINE-5283, amending
+  R2-ENGINE-621, R2-ENGINE-667 and R2-ENGINE-668).
+- Town LOAD and identity (EN). A town file runs the town restore, then the routine that shows the town the scenario DLL names. A refused magic
+  or version is ignored by the caller; the gate after it is the client's join (R2-ENGINE-5292, amending R2-ENGINE-723).
+- Neighbours (EN). The map choice view has 13 children (R2-ENGINE-5289, amending R2-ENGINE-1846 [routine names partially retracted, R2-ENGINE-5220]). The character file's timed writes are dropped
+  within 15 s of the last write and not made up later; the writer returns unless Session `+0x74` is not 0 and `+0x1a8` is 0 (R2-ENGINE-5285, amending R2-ENGINE-3729).
+
+## Preference block in original saves (additions)
+
+All 25 distinct original saves read (none known as RU, R2-SESSION-320) carry the 36-byte block of each Player. For Player 0 byte `+0x1f` is 2; byte `+0x20` is 0xff in the 5 town saves
+before the first mission and 0x19 in the 14 mission saves and the 6 later town saves (R2-ENGINE-5506, High / Medium; amends R2-SESSION-600).

@@ -297,6 +297,11 @@ values in this local cleanup. Claim clear excludes the current footprint.
 The instruction relation is High; callback purity and reconciliation of a
 refused footprint are not established. — MOVE-128, SAV-CROSSNEXT-585
 
+Twelve callees of the step and of the stride start were read: none stores into the
+dynamic or the static route list, and the two calls after a failed footprint
+test only return. A restored dynamic route therefore ends at the first centre; the
+static route stays (Medium for calls below these bodies). — UNIT-557
+
 After cleanup, a current cell record with payload byte `+2c == 0x1a` can
 relocate the actor. Payload `+30/+31` supplies the destination. Both dynamic
 and static footprint checks must pass. The helper releases the stored
@@ -541,6 +546,11 @@ stores to its queued order, current strike target, phase or countdown. Return
 bodies place, append and clear bit8. Complete callback cleanup and all tick
 callers remain Unknown. — MOVE-136
 
+A departed actor has no tick and no mover search; both resume after its return. A
+body healed above 0 before teardown gets the stand order and searches again. A
+torn-down body goes to the dead list and does not in a campaign (Medium); in a
+network game this is Unknown. — UNIT-581
+
 Inside `R0193`, `R0426` precedes normal-actor manager
 `R0427` (High). Inside `R0426`, the manager `+2c` list precedes
 global-effect manager `R0641` (High). Joining these local orders gives
@@ -600,3 +610,6 @@ MOVE-309, MOVE-095).
   placement, so a carried member holds 0 there until its first cell entry (UNIT-428, MOVE-121).
 - After a LOAD, in a process that owns the simulation, an off-centre actor continues its crossing in the first sub-tick's actor walk (SESSION-223,
   SAV-CROSSNEXT-585).
+
+No two placed-unit records of one map in the EN `scenario.res` name the same start cell, and no two units shared one
+at sub-ticks 5 to 7 of missions 10, 60 and 151 (MOVE-437).

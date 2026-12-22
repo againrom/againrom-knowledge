@@ -2574,7 +2574,7 @@ subsequent offset writers and the complete native Castle silhouette.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TERR-224 | Original unit bars select red below trunc(max HP/4), yellow below trunc(max HP/2), else green; four filled RGB rows use intensities 128,255,192,128 before surface packing. | High | ● active (branch candidate) | [EXP-0501](../experiments/EXP-0501-status-bar-colour/) |
+| TERR-224 | Original unit bars select red below trunc(max HP/4), yellow below trunc(max HP/2), else green; four filled RGB rows use intensities 128,255,192,128 before surface packing. | High | ● active (amended, branch candidate) | [EXP-0501](../experiments/EXP-0501-status-bar-colour/) |
 | TERR-225 | Original unit bars overwrite unfilled rows with RGB grey 64,128,96,64, except unselected show-health bars: their unfilled pixels are untouched and their filled pixels blend with the destination. | High | ● active (branch candidate) | [EXP-0501](../experiments/EXP-0501-status-bar-colour/) |
 | TERR-226 | The original unit mana bar has fixed blue filled rows of intensities 128,255,192,128 before surface packing; show-health blending also applies to mana, and nonpositive maximum mana skips its bar. | High | ● active (branch candidate) | [EXP-0501](../experiments/EXP-0501-status-bar-colour/) |
 | TERR-227 | Original unit bars use inner width class.Right-class.Left-8 and signed trunc(width*current/maximum); a zero quotient becomes 1 for nonzero HP and for any mana, with no clamp to the inner width. | High | ● active (branch candidate) | [EXP-0501](../experiments/EXP-0501-status-bar-colour/) |
@@ -2604,6 +2604,8 @@ are checked. EN/RU are one byte-identical executable, not two witnesses.
 
 **Unknown.** Native display format choice and other bar paths are not measured.
 The original process is not launched; caps and the numeric label are excluded.
+
+**Amended.** By `ANIM-447`: the packing masks are those the primary surface reports at mode set; no option or constant chooses them. The masks on a given machine stay Unknown.
 
 ### TERR-225
 
@@ -3635,9 +3637,9 @@ one window. Whether the existing-record exit is reachable in play.
 | TERR-249 | Of 21,810 EN and 16,390 RU palette-centred cells the fixer test did not reproduce, 80 each differ only through the 2x2 transition words; the rest differ at a ring neighbour and stay unexplained. | Medium | ● active | [EXP-0552](../experiments/EXP-0552-editor-unknowns/) |
 | TERR-250 | Five sites store the editor's anchor words L14540/L14541: initialisation, three button-down or drag handlers and the bit-0x2000 arm; the terrain arm stores none (High), so a drag reruns per cell (Medium). | High / Medium | ● active | [EXP-0552](../experiments/EXP-0552-editor-unknowns/) |
 | TERR-251 | The height spread blends h+(anchor-h)*cos(d*3.1415926/2R) in the ring (k-1)^2<d^2<=k^2, truncated to a byte, limits steps to 31; High for the loop, ring, limiter, arithmetic, Medium for the cos and sqrt values. | High / Medium | ● active (amended) | [EXP-0552](../experiments/EXP-0552-editor-unknowns/) |
-| TERR-252 | The pair table's 288 of 311 entries fit a per-block 13-entry rule, 11 differ in one word, 12 are zero; 97.6 percent of 998,330 EN on-rule first lookups agree in class; 34 EN entries (32 RU) never do. | Medium | ● active | [EXP-0552](../experiments/EXP-0552-editor-unknowns/) |
+| TERR-252 | The pair table's 288 of 311 entries fit a per-block 13-entry rule, 11 differ in one word, 12 are zero; 97.6 percent of 998,330 EN on-rule first lookups agree in class; 34 EN entries (32 RU) never do. | Medium | ● active (amended) | [EXP-0552](../experiments/EXP-0552-editor-unknowns/) |
 | TERR-253 | With L14608 set, L14609 sets the footprint of each object of one class in the dragged box to its origin cell's height through L15099; the class test L14492 is unread. | Medium | ● active | [EXP-0552](../experiments/EXP-0552-editor-unknowns/) |
-| TERR-254 | The editor's cos and sqrt wrappers L14602 and L14601 load a finite operand with FLD and apply FCOS and FSQRT; their exit returns ST(0) unchanged when the entry control word is 0x27f, so the spread's values are the FPU's. | High / Medium | ● active | [EXP-0554](../experiments/EXP-0554-editor-script-and-newmap/) |
+| TERR-254 | The editor's cos and sqrt wrappers L14602 and L14601 load a finite operand with FLD and apply FCOS and FSQRT; their exit returns ST(0) unchanged when the entry control word is 0x27f, so the spread's values are the FPU's. | High / Medium | ● active (amended) | [EXP-0554](../experiments/EXP-0554-editor-script-and-newmap/) |
 
 ### TERR-242
 
@@ -4072,6 +4074,8 @@ no agreement are unexplained.
 **Unknown.** Why the pure-class entries and the 11 off-rule words never agree; a replay of the
 fixer on a painted cell would settle it.
 
+**Amended.** `ALM-389` answers part of the Unknown: the 11 off-rule words are the centre class with the recursion flag. It also shows that class 0x191 is returned for no word, so the 29 keys with class Flowers are never looked up; none of the low-agreement entries has or writes 0x191. Why the off-rule words, the pure-class entries and the other low-agreement entries never agree stays Unknown. The state codes are named there by corner.
+
 ### TERR-253
 
 `L14609` (thunk `L15126`) is called after the spread at `L15127` and `L15128`, only when
@@ -4119,6 +4123,8 @@ the `L15252` branch is unread; it is reachable only when the entry control word 
 
 **Unknown.** `L15252` and `L15261`; the control word at the spread's entry.
 
+**Amended.** `ALM-388` reads `L15252` and `L15261`: for code 8 they store and reload the value as a double and change nothing else, so the Medium on that branch is lifted. The control word at entry stays Unknown.
+
 ## Player point selection and corner visibility
 
 | ID | Public functional claim | Confidence | Status | Evidence |
@@ -4153,7 +4159,7 @@ The client point builder stores the resulting low words; the cell setter later k
 | TERR-LIGHT-285 | Structure vt+0x40 R2310 stamps a class's light into view+0xa8 on every light-grid rebuild, for every object-map entry, only when Lighting is on, LightRadius is nonzero and the health word is positive. | High / Medium | ✔ promoted (branch candidate) | [EXP-0635](../experiments/EXP-0635-structure-light/) |
 | TERR-LIGHT-286 | The stamp writes one byte to the (TileWidth+1)x(TileHeight+1) corner vertices of the footprint, moved by LightRadius-1, clipped per vertex to the stamp grid; each call increments the write count and unions a dirty rect. | High | ✔ promoted (branch candidate) | [EXP-0635](../experiments/EXP-0635-structure-light/) |
 | TERR-LIGHT-287 | The stamp byte is 32 when LightPulse is 0, else a triangle wave of the view tick counter +0xa70: period 2*LightPulse ticks, 32-P/2 to 32+P/2, one phase for every structure, no random draw. | High / Medium | ✔ promoted (branch candidate) | [EXP-0635](../experiments/EXP-0635-structure-light/) |
-| TERR-LIGHT-288 | The rebuild runs the structure walk, the projectile walk, a third point stamp, then the merge stamps, each a plain byte store; the ground takes min(stamp, terrain byte); the merge model gives a lit-footprint sprite cell level 0 or 1. | High / Medium | ✔ promoted (branch candidate) | [EXP-0635](../experiments/EXP-0635-structure-light/) |
+| TERR-LIGHT-288 | The rebuild runs the structure walk, the projectile walk, a third point stamp, then the merge stamps, each a plain byte store; the ground takes min(stamp, terrain byte); the merge model gives a lit-footprint sprite cell level 0 or 1. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0635](../experiments/EXP-0635-structure-light/) |
 | TERR-LIGHT-289 | A structure's sprite frame steps its own counter +0x70 once per tick, apart from the light's view counter; the Tower and Campfire periods equal their light periods, Well 3's (12 ticks) does not (8). | High | ✔ promoted (branch candidate) | [EXP-0635](../experiments/EXP-0635-structure-light/) |
 | TERR-LIGHT-290 | Of the nine drawable vtables only the four structure vtables put R2310 at vt+0x40; the four unit vtables return at once and the projectile vtable has its own method, so no unit lights this way. | High | ✔ promoted (branch candidate) | [EXP-0635](../experiments/EXP-0635-structure-light/) |
 
@@ -4205,6 +4211,8 @@ Population: EN and RU `rom.exe` (one image, SHA-256 `942e9b72…`), static listi
 **Confidence.** High that the rebuild runs the `+0x9b8` walk, then the `+0x9d4` walk, then the third point stamp at `L13411`, then the merge, that every stamp is a plain byte store with no compare against the old byte, and for the ground minimum (instructions read). Medium that every projectile stamp follows every structure stamp: no census of the classes entered into `+0x9b8` is recorded. Medium for the sprite levels and the ground gains. The sprite levels are `merge-model.tsv`, a model of `MAGIC-273`'s arithmetic whose only check is its bolt row (`0 0 0 0 2` at ambient 48); its domain (every window cell with a stamped corner is merged) is `MAGIC-273`'s wording, and `R0608`'s cell loop is not read here. The gains take the flat level 46 from the sun model and the minimum from `MAGIC-273`.
 
 **Unknown.** The `view+0x9b8` walk order between two structures that share a vertex, and whether a projectile object ever sits in that walk: a run with a Campfire beside a Tower, Lighting on, recording the shared `+0xa8` vertices over one Tower period settles the first; a run casting a bolt spell over a Tower, recording the same vertices after the rebuild, settles the second. The attribution of the third point stamp stays `MAGIC-269`'s Unknown. The `L10964 & 2` terrain branch (`MAGIC-273`) and native pixels: captured frames of a lit Tower on flat ground at day and at night, with the terrain-mode selector observed, settle them. The sprite levels: a run recording the `+0xb0` byte of a unit beside a lit Tower at day and at night, or a read of `R0608`'s cell loop, settles the model.
+
+**Amended.** By `ANIM-449`: the structure walk runs in ascending bucket `(id >> 4) mod 17`, newest insertion first, so of two structures the one in the higher bucket keeps a shared vertex, and in one bucket the older one. The count 17 is Medium. Whether a projectile sits in that walk stays Unknown.
 
 ### TERR-LIGHT-289
 

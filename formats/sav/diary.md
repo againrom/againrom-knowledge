@@ -155,3 +155,7 @@ SAV-982, SAV-984
 
 The writer counts a victim under its own row byte `+0x0c` and reads no creator. A summoned Unit counts under its Units row; a
 body built from a Humans row counts under that row number up to 63 and not at all above. — UNIT-363
+
+A creature kind with no Diary count shows level 0: name and relation. The first credited kill changes nothing; the second gives
+level 1, which adds Health and Mana. The reveal word gives level 7. Owner index 0 and
+relation bit 8 give 7 only to a type the table does not cover. — UNIT-591

@@ -1340,7 +1340,7 @@ The tray arm therefore differs from the backpack and shelf arms (`SHOP-115`): af
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SHOP-106 | The shop stock-grid painter draws quantity text in font 2 with flag 0 (left) and price text with flag 1 (right), both with ramp `L03616` and shadow 1; the purse cell goes through the quantity run, never the price run. | High | ● active (branch candidate) | [EXP-0456](../experiments/EXP-0456-shop-school/) |
-| SHOP-107 | The shop button panel redraws a pressed-and-hovered button's picture and both captions one pixel lower in the hover colour object `[L09922]`; the final RGB of the two caption colour objects is Unknown. | High / Medium / Unknown | ● active (branch candidate, partially retracted) | [EXP-0456](../experiments/EXP-0456-shop-school/), [EXP-0533](../experiments/EXP-0533-shop-school-presentation/) |
+| SHOP-107 | The shop button panel redraws a pressed-and-hovered button's picture and both captions one pixel lower in the hover colour object `[L09922]`; the final RGB of the two caption colour objects is Unknown. | High / Medium / Unknown | ● active (branch candidate, amended, partially retracted) | [EXP-0456](../experiments/EXP-0456-shop-school/), [EXP-0533](../experiments/EXP-0533-shop-school-presentation/) |
 | SHOP-108 | The mission pack readout (class vtable `L06494`, `campaign+0xe8`) draws its purse figure and its stack counts with font 2, flag 0, shadow 1 and the gold ramp `L03616`, as the shop grid does. | High | ● active (branch candidate) | [EXP-0456](../experiments/EXP-0456-shop-school/) |
 | SHOP-109 | The shop speech is requested by tray slot `+0xa4` (`L09858`) on a scaled 30 percent draw from held-item keys; no tavern routine requests a speech-prefixed file of its own (tavern sound requests are slot objects). | High / Medium | ● active (partially retracted) | [EXP-0456](../experiments/EXP-0456-shop-school/), **[EXP-0574](../experiments/EXP-0574-town-sounds/)** |
 | SHOP-110 | The backpack strip's own paint (vtable `L09923` slot `+0x2c`, `L09924`) blits an arrow only while parent dword +0x148 is nonzero, the art is loaded, and base > 0 (left) or count - base > 5 (right); at a bound no arrow bitmap is blitted. | High / Medium | ● active (branch candidate) | [EXP-0482](../experiments/EXP-0482-shop-strip/) |
@@ -1365,6 +1365,8 @@ The shop button panel `R1027` draws each button's two captions in its unconditio
 
 **Amended.** SHOP-130 and the retraction ledger replace the source-table size clause. The pressed-pass, object-choice and offset clauses stand; final caption RGB remains Unknown.
 
+**Amended.** By `SHOP-248`: the colour before packing is (185,159,73) for the normal object and (255,255,116) for the hover object.
+
 ### SHOP-108
 
 The pack readout `R1772` (vtable `L06494`, one `0x20ac` object built by `L09896` at `L09895` and stored at `campaign+0xe8`) formats the purse from `[[this+0xd0]+0x9b4]+0xc` with `"%d"` and the grouping routine, and draws it at `L09935` with `R0571(x, y, text, 0, L03616, 1)` in font 2. Stack counts above 1 use the same call form (`L09936`). The empty-list readout uses flag `0xa` with the same ramp (`L09937`). `L03616` is the gold ramp whose entry 15 is (185, 159, 73) (`MISSION-MSGLINE-056`, `evidence/ramps.txt`). The coin picture is `[L09760]` and the background `[L04837]` (`SHOP-MONEY-048`).
@@ -1384,6 +1386,8 @@ The tray class (vtable `L09938`, `view+0x70`) fills slot `+0xa4` with `L09858`. 
 **Amended.** The tavern clause's list of 13 tavern request sites omits three: TAVERN-027 adds the `Helper.wav` request sites `L13068`, `L13070` and `L13072`, all slot objects. The clause's conclusion (tavern requests are slot objects, none a speech-prefixed path) and the grades stand.
 
 **Amended.** The clause that `L09858` stores the object at `[this+0x20b0]` and `[this+0x20b4]` is refuted (`SHOP-SOUND-135`, `EXP-0573`). The routine stores `[this+0x20b0]` only (`L16043`). `[this+0x20b4]` is the Put_On sample bound at activation by `R2289` and is read at `L16044`, `L16045` and `L16046`; the request at `L09945` names that bound sample, and the request at `L09944` names the speech object. The routine, the file-name formats, the draw and the grades otherwise stand.
+
+**Amended.** `SHOP-262`: the first two numbers of `s%.2di%.2dp%d` are bits 8..11 and bits 0..4 of the item word `+6`.
 
 ### SHOP-110
 
@@ -1596,7 +1600,7 @@ Every modal coordinate in the paint is offset by the cursor `[L01257]`, `[L01258
 |---|---|---|---|---|
 | SHOP-128 | The merchant hover getter selects main-table entry 62+i from the hit shelf rectangle, independently of the selected shelf; complete-screen selected-shelf label absence remains Unknown. | High / Unknown | ● active (branch candidate) | [EXP-0533](../experiments/EXP-0533-shop-school-presentation/) |
 | SHOP-129 | The campaign builds the L06494 grid separately from the shop backpack; its purse/count text uses x=cell-left+3 and y=mapped-bottom-14, while mission-screen visibility remains unproved. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0533](../experiments/EXP-0533-shop-school-presentation/) |
-| SHOP-130 | Shop and school captions select the same two colour objects; mode 4 builds 16 blocks from 256 four-byte source records, while final caption-pixel RGB remains Unknown. | High / Unknown | ● active (branch candidate) | [EXP-0533](../experiments/EXP-0533-shop-school-presentation/) |
+| SHOP-130 | Shop and school captions select the same two colour objects; mode 4 builds 16 blocks from 256 four-byte source records, while final caption-pixel RGB remains Unknown. | High / Unknown | ● active (branch candidate, amended) | [EXP-0533](../experiments/EXP-0533-shop-school-presentation/) |
 
 ### SHOP-128
 
@@ -1633,6 +1637,8 @@ The font virtual method `R0767` passes the colour-table pointer to glyph sprite 
 **Confidence.** High for the initialized source law, builder arithmetic and shared object/block selection. The zero seeds, complete mode-4 branch and both painters are committed. These exclude a 16-source-record population and independent school colour objects.
 
 **Unknown.** Final caption-pixel RGB, glyph table indices, possible encoded access to later blocks, runtime pixel format and destination blending. Reading the glyph sprite `+0x34` consumer, pixel-format writers and native caption samples would settle these alternatives. The conditional prepack endpoints must not be used as final RGB.
+
+**Amended.** By `SHOP-248`: the caption path uses glyph slot `+0x18`, not `+0x34`; the glyph word selects the block, and a fully inked pixel is (185,159,73) or (255,255,116) before packing.
 
 ## Shop sound requests
 
@@ -1971,7 +1977,7 @@ Listings EXP-0610 `evidence/probe-en/listings/armor-price.txt`, `shield-price.tx
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SHOP-154 | The client orders a shelf by C-runtime `qsort` with keys flag bit 0x2, kind, row group, then price, and no tie-break, so equal-price items take an unstable order; this is consistent with the captured potion order 50, 50, 500, 500. | High / Medium | ● active (branch candidate) | [EXP-0628](../experiments/EXP-0628-town-unknowns/) |
+| SHOP-154 | The client orders a shelf by C-runtime `qsort` with keys flag bit 0x2, kind, row group, then price, and no tie-break, so equal-price items take an unstable order; this is consistent with the captured potion order 50, 50, 500, 500. | High / Medium | ● active (amended, branch candidate) | [EXP-0628](../experiments/EXP-0628-town-unknowns/) |
 | SHOP-155 | The server sorts drawn stock by a suitability bit for kinds 1, 2 and 7, then row, then price; for a second item outside those kinds it zeroes the first item's key and compares an uninitialised local. | High | ● active (branch candidate) | [EXP-0628](../experiments/EXP-0628-town-unknowns/) |
 
 ### SHOP-154
@@ -2004,6 +2010,8 @@ picture.
 
 **Unknown.** The wire order of a stock list; the flag and kind fields of scrolls and books on
 the potion shelf.
+
+**Amended.** `SHOP-260` gives the row group of every row and the order in which a list of 2 to 8 items, all equal, leaves the sort.
 
 ### SHOP-155
 
@@ -2188,6 +2196,7 @@ Listings EXP-0672 `evidence/n5/listings/w-R2071.txt`, `evidence/n1/listings/w-R1
 **Unknown.** The bodies of `R1498`, `L17288`, `L19129`, `L18888` and what raises dword `+8` of the restock object beyond `SHOP-LIFE-014`. Settle with the original: in a town with shelves loaded, enter the inn and leave, enter the shop, and compare the shelves.
 
 **Amends.** `SHOP-LIFE-013`: the generator's own gate is the customer count; the open path adds a test of the first shelf's size in the caller (`L19136..L19137`), which is not the retracted reading of the `+0x04` gate in `SHOP-GEN-005`. **Extends.** `SHOP-OBJ-002`, `SHOP-GEN-005`, `SHOP-LIFE-013`, `SHOP-LIFE-014`, `SHOP-TOWN-022`, `TAVERN-047`, `TAVERN-049`.
+
 ## Shop view word +0x144 events
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2322,6 +2331,7 @@ identity of the two lists is answered: `instance+0x9c` is the template), `SHOP-1
 **Amended.** By `SHOP-203`: a campaign mission holds `+0x6bc` = 2, which the `0x42a` arm refuses, so the mission page
 of the headline does not open there. In phases 0 and 1 the page binds through `R1708`; it shares the town's
 template only when `server+0x14c` is 1.
+
 ## The shop pack grid's hit test call (EXP-0694)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2887,3 +2897,202 @@ searched for text draws; the paints of the view, the grids and the button panel 
 on a shelf rectangle under the popup for one second and look at the overlap.
 
 **Extends.** `SHOP-TIP-045`, `SHOP-125`, `TAVERN-060`.
+
+## Caption pixels, view reuse and the signed purse (EXP-0744)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-248 | ROM1 shop, school and tavern command captions: a fully inked pixel is RGB(185,159,73), or (255,255,116) on hover, before packing; the painters call the plain font slot, so no shadow is drawn. The low-memory table differs. | High / Medium / Unknown | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+| SHOP-249 | ROM1 has one shop view object per process. Each entry loads the shop's own pictures and sounds again and each leave frees them; the figure panel, the backpack back and the coin are borrowed from the interface. | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+| SHOP-250 | ROM1 reads the purse as signed on every gold route read: the shop money cell prints `%d` only above 1, a press on the mission pack's gold asks for 0 at a purse of 0 or less, and the server refuses a drop of 0 or less or above the purse. | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+
+### SHOP-248
+
+Windows `evidence/nav/r1-rom1/q1-*.txt`, `evidence/nav/r3-rom1/q1-school-caption-tail.txt`.
+
+- Font object `[L06186]` has vtable `L11368`; slot `+0x14` is `R1854`. It draws each letter through glyph sprite slot
+  `+0x18` (`L11106`) with the caller's table pointer. That slot is `R1785`, which calls `R1518`. Slot `+0x34`, the one
+  `SHOP-130` left unread, belongs to fonts 1 to 3.
+- `R1518` adds the whole glyph word to the caller's table pointer as a byte offset (`L23881`, `L23882`). The word holds
+  the level in bits 9..12 and the source entry in bits 1..8 (`SPR16A-PIX-011`). So the pointer to block 0 is only the base:
+  a glyph pixel of level L reads block L.
+- The inked words of this font use entry 255, except four words at 254 (`TOWN-535`). Level 15 reads block 15, whose factor is
+  16/16. The colours before packing are therefore the last entries of the two source tables:
+
+| memory | normal, `[L09928]` | hover, `[L09922]` |
+|---|---|---|
+| 24,000,000 bytes or more | (185,159,73) | (255,255,116) |
+| less (`TOWN-538`), table term only | (164,141,64) | (226,226,103) |
+
+- A lower level L gives (L+1)/16 of the colour plus the background row that `L23883`..`L23884` selects by the same level
+  bits. In the low-memory branch a level-15 pixel also gets a small background term (`TOWN-535`).
+- Painters. Shop `R1027` selects at `L23885`..`L23886` and draws at `L23887`; its pressed pass draws in the hover
+  object at `L23888`. School `R1905` selects at `L23889`..`L23890` and draws at `L07784`, `L07785`, `L07786`,
+  `L07787`. Tavern `R1904` selects at `L23891`..`L23892` and `L23893`..`L23894`, and draws at `L23895`. All call
+  slot `+0x14` directly. The wrapper `R0571`, which adds a shadow, is not called for them.
+
+**Confidence.** High: the glyph path is read from the painter to the pixel store, and the source tables are `SHOP-130` and
+`TOWN-535`. Medium that nothing rewrites the two tables (`TOWN-535`). Unknown for the packed value on one display, which the
+16-bit format sets.
+
+**Unknown.** The value on the screen after packing. The run: any town save, open the shop at 640x480 in 16-bit colour, take a
+picture with no button hovered and one with a button hovered, and read the brightest caption pixels.
+
+**Amends.** `SHOP-130`, `SHOP-107`, `TOWN-501`: the final colour. **Extends.** `TOWN-535`, `TOWN-538`, `SPR16A-PIX-011`.
+
+### SHOP-249
+
+Windows and callers `evidence/nav/r2-rom1/q8-*.txt`, `evidence/nav/r3-rom1/q8-anim-free-tail.txt`, `evidence/nav/r1-rom1/q6-shop-*.txt`.
+
+- The object is built once (`TOWN-730`). Its child builder `R1733` makes the four grids, the merchant panel (`+0x74`) and the
+  button panel (`+0x78`). They live as long as the object.
+- Entry `R0705` calls three picture loaders, each from this one place:
+
+| loader | owner | pictures |
+|---|---|---|
+| `L23896` (`L23897`) | merchant panel | frame, main picture, two poses |
+| `R2122` (`L23898`) | button panel | four button pictures and the menu picture |
+| `R1730` (`L23899`) | view | two item sheets, two lists of seven price pictures, three backs |
+
+- Each loader first calls the matching free routine (`L23900`, `L23901`, `L23902`), so a second entry without a leave
+  does not leak. The sounds are bound at `L23903`.
+- Leave `R1700` frees them all: sounds `L23904`, buttons `L23905`, merchant panel `L23906`, rack animation
+  `L23907`, view pictures `L23908`. It then empties the grids.
+- The rack animation pictures are loaded during the visit, on a rack choice (`L23909`), and freed when the rack changes
+  (`L23910`), on leave and in the destructor.
+- Borrowed objects. The figure panel `campaign+0xe0` is taken out of the right column, moved and added to the shop on entry
+  (`L09780`..`L09785`), and returned on leave (`L09788`..`L09789`). The party map view `campaign+0xd0` is only pointed
+  at (`+0x80`). The backpack back `[L04837]` and the coin `[L09760]` have one store each, in the shared interface loader
+  `R1057`; the shop only reads them.
+- The tip popup is a new object on each entry when tips are on (`L09820`..`L09821`), and is deleted on leave.
+
+**Confidence.** High for the load and free pairs: the callers were taken over the whole image. Medium that no other owner keeps
+a shop picture after a leave: a copied pointer has no address to search for.
+
+**Extends.** `SHOP-MONEY-048`, `SHOP-ANIMATION-082`, `SHOP-179`.
+
+### SHOP-250
+
+Windows `evidence/nav/r2-rom1/q10-*.txt`, `evidence/nav/r5-rom1/q10-*.txt`.
+
+- Cell value. The grid painter `R0994` copies the purse, `[[view+0x80]+0x9b4]+0xc`, into the money element's count
+  (`L23911`..`L09759`).
+- Cell text. The number is skipped when the count is 1 or less by a signed test (`L09926`, `jle` at `L23912`). Otherwise it
+  is formatted with `%d` (`L02664`, `L23913`..`L23914`), and `R0807` then groups the digits. So a negative purse and a
+  purse of 0 or 1 show the coin with no number.
+- Press on the mission pack, `L22586` (table `L06494`). The purse is compared with 0, signed (`L23278`, `jle` at
+  `L23915`). Above 0 the request is 1000, or the whole count when `[L00670]` is set. At 0 or less the request is 0
+  (`L23279`) and the take still runs through slot `+0xa0`, `R1264`, which tests neither the request nor the purse.
+- Take, `R1271`. It subtracts the request from the cell's count and tests the rest signed (`L23916`..`L23917`). For a
+  request of 0 and a count above 0 the hand gets an element with count 0 (`L23918`..`L09921`). For a count of 0 or less the
+  hand gets a copy with the cell's own count, and the cell's count becomes 0 (`L23919`..`L23920`). So an element with a
+  count of 0 or less can come into the hand.
+- Double click on the mission pack, `R1243`. It opens the amount dialog only for a purse above 0, signed (`L21753`).
+- Amount dialog. `L23921` subtracts the taken count from the purse without a compare.
+- Drop on the map. `R0239` sends command `0x23` with the held count and the cell (`L23083`) and compares nothing.
+- Server arm of `0x23`. It rejects an amount of 0 or less (`L23794`, `jle`) and accepts only an amount not above
+  `player+0x38` (`L23922`, `jle`), both signed. It then subtracts (`L23923`) and tests the distance.
+
+So with a purse at or above 0x80000000 the shop cell shows no number, the amount dialog does not open, and a positive drop is
+refused.
+
+**Confidence.** High for each compare and the format. Medium that these are all gold routes from the hand: two senders of
+`0x23` were found, `L23083` and `L08004`, and a computed call would not be in that list.
+
+**Extends.** `SHOP-MONEY-048`, `SHOP-108`, `SHOP-225`.
+
+## Row groups, tie order, plain weapons, speech names, negative sums and a release over the held cell (EXP-0753)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-260 | ROM1 shelf sort: for kind 1 the row (code & 0x1f) maps to group 1 for rows 1..6, 2 for 18..19, 3 for 15..17, 5 for 7..12, 6 for 20..22, else 7. In a list of 2 to 8 equal items the first one moves to the end. | High | ✔ promoted | [EXP-0753](../experiments/EXP-0753-both-misc-1/) |
+| SHOP-261 | ROM1: a sold plain weapon goes to shelf index 1 whoever may use it. The routine reads item byte +0x44 and whether the item has effects; it reads no class-use bit, so a mage-only staff without effects lies with the other plain weapons. | High | ✔ promoted | [EXP-0753](../experiments/EXP-0753-both-misc-1/) |
+| SHOP-262 | ROM1 shop speech name `s%.2di%.2dp%d.wav`: the first number is bits 8..11 of the item word +6 (the kind), the second bits 0..4 (the row), the third a draw of 1 to 3. | High | ✔ promoted | [EXP-0753](../experiments/EXP-0753-both-misc-1/) |
+| SHOP-263 | ROM1 sale: the server adds the payout to the signed purse with no compare, clamp or refusal; the sell button tests the total for zero, not for its sign. Whether installed goods can give a negative payout is Unknown. | High | ✔ promoted | [EXP-0753](../experiments/EXP-0753-both-misc-1/) |
+| SHOP-264 | ROM1 shop: a whole item released over the pack cell it came from goes back before the item that moved up. A shelf cell stays empty and takes it back by the stored home index. A stack part merges. Of these two only the pack sends a command. | High / Medium | ✔ promoted | [EXP-0753](../experiments/EXP-0753-both-misc-1/) |
+
+### SHOP-260
+
+Windows `r2-rom1/q8-compare.txt`, `q8-group.txt`, `q8-kind.txt`, `q8-price.txt`, `q8-shortsort.txt`, `q8-swap.txt`.
+
+- `L17106` returns bits 0..4 of the item word `+6`, the row; `L17105` returns bits 8..11, the kind. The group is made in the
+  comparator `R1024` itself. Every item of another kind has group 1. No row gives group 4.
+- The keys, in order: flag bit 2 (set first), kind, group, price; each of the last three ascending. Equal in all four returns 0.
+  The row itself is not a key: rows 1 and 6 with one price are equal.
+- The C runtime sort takes lists of at most 8 elements to `L17108` (the limit is read in `SHOP-154`). It finds the first of the greatest elements and swaps it with
+  the last, then shortens the range by one. A later element replaces the candidate only when it is strictly greater.
+
+For n equal items `a b c .. z` this gives `b c .. z a`: the first arrival goes last and the others keep their order.
+
+**Confidence.** High: the bodies are whole and the permutation follows from them.
+
+**Unknown.** A tie inside a list with unequal items has no fixed rule; it follows from the arrival order of the whole list: `b a1 a2` gives
+`a1 a2 b`, and `a1 a2 b` gives `a2 a1 b`. The order of ties in lists of 9 and more was not worked out here.
+
+**Amends.** `SHOP-154` (the row group and the tie order are now explicit).
+
+### SHOP-261
+
+Windows `r2-rom1/q8-shelf-return.txt`, `q8-plain-test.txt`, `q8-weapon-kind.txt`, `q8-weapon-slots.txt`.
+
+`R1717`, in order:
+
+| test | shelf index |
+|---|---:|
+| `+0x44` is 3, 4 or 5 | 3 |
+| slot `+0x50` (`R0927`) returns 0: `+0x44` is not 3 and the effect list `+0x20` is not empty | 2 |
+| `+0x44` is 2 (weapons, `L10370`) | 1 |
+| `+0x44` is 1 | 0 |
+| anything else, after a log call | 2 |
+
+A staff with an effect goes to index 2 with every other item that has one.
+
+**Confidence.** High: the routine and the test are read whole.
+
+**Extends.** `SHOP-162`.
+
+### SHOP-262
+
+Window `r2-rom1/q8-speech.txt` (`L09858`), with the getters `L17105` and `L17106`. The draw is made only for goods whose name
+takes this form; effect and book files keep their own two names (`SHOP-109`).
+
+**Confidence.** High: the pushes are read against the format string.
+
+**Amends.** `SHOP-109` (its Unknown on the item word bits).
+
+### SHOP-263
+
+Windows `r2-rom1/q9-sale.txt` (`R1572`, whole), `q9-sell-button.txt` (`R1737`), `q9-totals.txt` (`R1028`).
+
+- For each tray element with an owner and a nonzero price the server adds `ftol(0.5 * (count * price) + 0.5)` to Player `+0x38`.
+  The count is an unsigned word, the price a signed dword, the product a signed 32-bit integer.
+- The addend is negative only for a negative price or for a product that passes 2^31 - 1. The sum is stored as it
+  is, also below 0. A sum past 2^31 - 1 also becomes negative: the add is a signed 32-bit one (`L23924`).
+- The button recomputes the totals and sends when the sell total `+0x158` is not 0. A negative total is sent.
+
+**Confidence.** High for the stores and the absence of a compare in the two bodies.
+
+**Unknown.** Whether installed goods can reach such a product: no census of prices and stack sizes was made.
+
+**Extends.** `SHOP-SELL-010`, `SHOP-161`.
+
+### SHOP-264
+
+Windows `r2-rom1/q10-*.txt`, `r3-rom1/q10-*.txt`, `r6-rom1/q10-shelf-take.txt`.
+
+- Release `L09946` asks the hit test `R1734` for the cell index and calls slot `+0xa4` of the grid under the pointer: pack
+  `R0242`, shelf `R0243`, tray `L09858` and then `R0244`.
+- Pack. A whole item left the list when it was picked up, so its old index now names the next item. The insert `R1783` puts the held
+  item in front of that one. Over the last cell the hit test returns -1 and the insert appends, or goes before a last gold element. Both
+  give the old order. A held part joins the first element with the same word `+6`, the same stamp `+0x18` and flag 0x20 clear on both sides.
+- Shelf. The take `R1742` leaves the element of a whole item in the list with count 0 and word `+6` 0 (`L23925`, `L09898`) and stores
+  its index at held `+0x1c` (`L09899`). The insert `L09900` fills that element again (`L23349`), or raises its count for a part
+  (`L23346`), whatever cell was hit.
+- The pack sends command 0x22 with equal source and destination. The shelf sends one only when the source grid code differs from its
+  own, so not here. The tray route sends it.
+- An item with price word 0 over a grid other than the pack, or word `+0x144` equal to 0, takes the return `R1781` instead.
+
+**Confidence.** High for the bodies. Medium for "the same place" on a scrolled shelf: no run was made, and the server's
+answer to the pack command was not followed.
+
+**Extends.** `SHOP-204`, `SHOP-114`, `SHOP-115`, `SHOP-229`, `INV-016`.

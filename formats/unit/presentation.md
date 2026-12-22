@@ -111,3 +111,6 @@ primary words. Complete runtime causation remains Unknown. — SAV-1243
 
 The measured EN/RU code images are identical. Localized definitions, RU save
 populations and runtime heap history remain Unknown. — SAV-1245
+
+In one EN run the health readout of a hero and of a hostile goblin, both with health set by a memory edit before the
+SAVE, took the actor's own value at LOAD; the goblin's prototype value 30 was overwritten (UNIT-385).

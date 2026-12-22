@@ -184,6 +184,10 @@ located arithmetic; native acceptance of such loaded values remains Unknown.
 — SAV-UNITFLD-049, UNIT-CTOR-004, SAV-635, ITEM-LOAD-005, HERO-SIGHT-007 (amended),
 AI-SIGHT-092, SAV-792, SAV-793, SAV-REGENWIDTH-528, SAV-REGENWIRE-532
 
+Capacity `+92` 0 in a Unit survives LOAD and SAVE. The first load change divides by
+it at `L19706` before any store, with no test. The Human derive step stores
+body × 10 + 1, which is never 0. — UNIT-580
+
 A stored load of 181 with own weight 178 and an empty container can survive
 original load/resave; recomputing would destroy that state. Sight is not
 restricted to whole cells. Its named constructor gives `0x0500`; LOAD can retain
@@ -244,6 +248,10 @@ Human row-5 branch covers every zero-extended word 33..65535. These branches
 do not rewrite the selectors. Class Item has a size-checked lookup; Armor,
 Shield and Weapon have an unchecked stride-`0x3c` lookup (see
 [Items](items.md#definition-binding)). — SAV-ACTORBIND-544, SAV-1088
+
+Row 0 is not refused. A row-0 Human points at Humans element 0, which has no name
+and no parameters (Medium). LOAD reads its name and clears byte `+14c`; the dying-time slot
+sees parameter count 0 and returns 8 (Medium for other readers). — SAV-1856
 
 Unit copies lowByte(`+148`) to `+14c`; exact Unit then clears the byte,
 Humanoid preserves it, and Human retains a nonzero byte only with a nonnull
@@ -314,6 +322,13 @@ same archive. The selected Unit/Humanoid/Human serializers contain no later
 direct replacement of rotation-speed byte `+a`; their virtual/embedded calls
 and later Human derive are separate mutation boundaries. — SAV-TURNLOAD-822,
 SAV-MOVRATE-866, MOVE-TURN-044
+
+After the transfer LOAD itself reads one mover field: the saved key `+7c` of an
+actor with `+13c` = 0, replaced by the new pointer on a map hit. The entry
+message then reads `+0`, and `+6/+7` for an actor off the cell centre; the actor
+pass reads `+0/+1` and hands over to the order executor, which changes fields
+by order kind. No routine read clears the block as a whole. That nothing reads
+it earlier, and the order of message and pass, are Medium. — SAV-1819, SAV-TURNLOAD-822
 
 World LOAD rebuilds Player and global actor membership using the same actor
 pointers, excluding actor `+4c` mask `0x08`. The insertion helper `R0032`
@@ -396,6 +411,13 @@ reverting the personal record alone reproduces the fight regardless of the
 group's state, and reverting the group alone does not, regardless of the
 personal record's state. — SAV-1096, SAV-1101
 
+Of the start fields the tail of the group arm for order 1 reads only the post `ord+0x00`, once the
+member has no candidate: a member away from its post, or with a post of 0,0,
+gets a move order to the post. The arm does not repair a zero post. That this walk
+starts the fight is Medium. The record's 16 bytes are two of the Position, nine of the mover block,
+the post, order `+0x14` and `+0x71` and actor `+0x50`; all are 0 where she fought, and which one
+decides was not isolated. — SAV-1843
+
 ### Town document and the next mission start
 
 A document stored in the town holds two kinds of actor. A kept actor passed
@@ -420,6 +442,10 @@ censused there. — SAV-1353
 The mission clock restarts at 0, so a kept actor's stamp delays the faster
 regeneration rate until the clock passes the stamp plus 80 ticks or the actor
 strikes again. — SAV-1354, SAV-1355, SAV-1356, SAV-1357
+
+A turn, a step and the start of a swing store the clock plus their duration at
+`+0x138`; a cast stores the clock alone, the constructor 0, LOAD the saved dword.
+— UNIT-535, SAV-1355
 
 In a world built with mode 2, the campaign builders (`world+0c` = 0), a kept
 actor's Position holds the last mission cell, sub-cell and terrain word at a
@@ -528,6 +554,12 @@ It does not join an authored ALM record or derive actor state. Timer `+6c`,
 signed health `+94` and stage `+13c` remain separately restored fields.
 — SAV-DEATH-051 (tag-scan counts superseded by SAV-DEADLOAD-124; removal from
 the owner graph stands), SAV-DEADLOAD-124, SAV-DEADLOAD-125, SAV-DEADLOAD-126
+
+Health, stage, timer and stamp of a dead body come from its record. The first
+decay pass after LOAD may take 1 health and then sets the stage from the result:
+below -10 gives 2, -20 gives 3, -40 gives 4, -600 gives 5. When health, after that
+pass's own drop, is -10 or more the saved stage stays; a stored health below -10000
+is left alone. Mover and Order keys are repaired only at stage 0. — SAV-1837
 
 In an EN run a monster corpse saved at stage 3 or 4 came back at LOAD with its stored health, stage, timer and run id, decayed on by one health per two full ticks, and the next SAVE wrote the advanced tuple (Medium: one run, deaths by a health poke). — SAV-1695
 
@@ -725,9 +757,29 @@ original files read hold none. — UNIT-375
   progress 0 arms nothing; it makes a cast order of kind 8 or 9 repeat (Medium) (SAV-1786).
 - No live reader of mover `+0x72` was found but the raw copy into the save (Medium); the next transit start reads speed and cost itself
   (UNIT-429, MOVE-240).
-- Actor `+0x138` is stamped by turns, steps, swing starts and cast starts. A cancelled action keeps its stamp, which can lie
-  in the future and then gives regeneration rate 1 (UNIT-430, SAV-1355).
+- Actor `+0x138` is stamped by turns, steps, swing starts and cast starts. A cancelled action keeps its stamp, which after
+  a swing, turn or step can lie in the future and then gives regeneration rate 1; a cast stamps the clock itself
+  (UNIT-430, UNIT-535, SAV-1355).
 - In a process that owns the simulation the first executor call after a LOAD comes from the first sub-tick's actor walk,
   not from a post-load hook (SESSION-223, SAV-TURNLOAD-822).
 - A hired Human's `+0x6c` in the first SAVE is no constructor value: 0x86, 0x64 and 0 in the three seen; allocator residue
   is Medium (SAV-1785, SAV-1353).
+
+### Two victims and an action in progress
+
+The order's queued victim (order `+0c`) and the actor's active victim (`+5c`) are two saved words. In 31 original files 80 of 1,274
+actor records hold two different values: in 58 both words are nonzero (at most 17 name two actors of the file), in 22 only the queued one. The strike install copies the queued word into
+the active one. On LOAD a miss clears the active word; the queued word is repaired only for an actor with stage 0, and a miss keeps it.
+— SAV-1867
+
+| state in the same files | action `+54` | progress order `+9` | phase `+58` | countdown `+6c` | completion `+136` | records |
+|---|---:|---:|---:|---:|---:|---:|
+| walk (progress 3); 18 of 44 have a queued victim | 1 | 3 | 0 | 0 | 1 | 44 |
+| progress 3, action not yet set | 0 | 3 | 0 | 0 | 1 | 1 |
+| strike installed | 3 | 1 | 0 | 0 | 1 | 2 |
+| strike, phase 5 | 3 | 1 | 5 | 1 | 0 | 1 |
+| strike, phase 7 | 3 | 1 | 7 | 1, 2, 6 | 0 | 3 |
+
+LOAD keeps these scalars as stored; that the strike goes on where it stood is Medium. None of the 31 files holds a cast in progress. One
+file without a recorded original mark does (SAV-1263).
+— SAV-1869, SAV-1262

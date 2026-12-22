@@ -497,6 +497,8 @@ double-click time and rectangle, with no game-set value; the value on a given
 machine stays Unknown. `MENU-146` adds that a held button after a double click
 posts no repeat until the next press.
 
+**Amended.** `TOWN-738`: the school field that blocks the press is the word `+0x328`, set while a class change runs. `MENU-412`: the cursor tick has no rate of its own; a repeat needs more than 66 ms.
+
 ### VIDEO-SFX-060
 
 - The request goes through the common SFX boundary (`VIDEO-SFX-013`). It loads

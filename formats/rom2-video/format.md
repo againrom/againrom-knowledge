@@ -42,14 +42,16 @@ being unread). Children are page-relative. Measured in EN; RU is Medium except w
 | Page | Built | Placed size | Children (page-relative) |
 |---|---|---|---|
 | victory | (128,200,512,380) | 296x168, at (172,156) on 640x480 (Medium) | text (40,32,232,80); buttons (40,84,248,108), (40,108,248,132) |
-| first failure | (32,100,608,380) | 488 wide, height from the text, then 64 more below | title (40,48,448,64); text area (40,68,448,h-76), h = 232, the height of the first placement; buttons (61,H-96,427,H-72), (61,H-72,427,H-48) |
+| first failure | (32,100,608,380) | 488 wide, height from the text, then 64 more below | title (40,48,448,64); text area (40,68,448,h-76), h = 232, the height of the first placement, cut to y 68..146 by the text control, step 17 a line; buttons (61,H-96,427,H-72), (61,H-72,427,H-48) |
 
 The failure text wraps at 408 pixels, or at 382 beside a scroll bar when its
-lines are higher than the area. — R2-ENGINE-1300, R2-ENGINE-1301, R2-ENGINE-5379
+lines (15 each) are higher than the control, 78. — R2-ENGINE-1300, R2-ENGINE-1301, R2-ENGINE-5379, R2-ENGINE-5438
+
+The failure page is 232 high for one wrapped text line, 296 for two to four, 360 for five, and 296 with a scroll bar
+from six on (font height 15; arithmetic High, drawn rectangles Medium; EN and RU). — R2-ENGINE-5438
 
 Showing a report remaps the whole screen once through row 3 of table
-`L2.07326` (Medium that this darkens it: the table's writer is unread; the
-amount is Unknown), then the page paints `interface/lm.256` frames 0..8 on
+`L2.07326`, which multiplies each colour channel by 13 / 16, rounded down (High; R2-ENGINE-5438), then the page paints `interface/lm.256` frames 0..8 on
 its rectangle less 8 pixels at the right and bottom: a level-6 shadow pass
 offset by 8, the four 48x48 corners, the 96x48 top and bottom edges every 96
 pixels, the 48x64 side edges every 64 pixels and the 96x64 fill. The
@@ -126,8 +128,14 @@ zero-count read positions the backing stream at base plus cursor before
 returning zero. Nonzero reads clamp to the member's remaining length.
 Movie open passes the source's backing handle to SmackOpen with flags
 0xff000 and argument -1. Codec reads through that handle are not shown to
-use the member clamp. Physical member/archive EOF, aliases and truncation
-behavior remain Unknown. — R2-ENGINE-096
+use the member clamp. — R2-ENGINE-096
+
+The library `smackw32.dll` is one file in EN and RU. It takes the handle's position as the movie's start and reads
+without a gap: the 104-byte header (straight into the descriptor), 4 bytes a frame of sizes, 1 byte a frame of types,
+the tables (header dword +0x34), then each frame by its size dword. It never knows the member's length: once
+its ring buffer exists, its 4,096-byte read-ahead passes the member's end into the next archive bytes, which no frame uses. When the file ends
+inside a frame it sets descriptor +0x3a8; later frames are counted but not decoded and the wait returns at once, so
+the movie ends with the last good picture (the visible effect is Medium, no run). — R2-ENGINE-5440
 
 The outer player removes messages with PeekMessageA. IDs 0x12, 0x10,
 0x201, 0x204, 0x100 and 0x104 return zero after player cleanup; 0x12/0x10
@@ -143,8 +151,9 @@ plans, calls SmackDoFrame and uses presentation receiver slots +0x64/+0x80.
 An unfocused buffer returns one without advancing; a receiver failure
 returns zero. After processing, equality of descriptor DWORD +0x374 with
 DWORD +0xc minus one returns zero. Otherwise SmackNextFrame and pan step
-run. Descriptor-to-header binding, physical EOF, codec errors, hardware
-receiver behavior and media fidelity remain Unknown. — R2-ENGINE-095
+run. Descriptor +0xc is the header's frame count and +0x374 the current frame from 0 (R2-ENGINE-5440), so the player
+ends on the last frame before the library would rewind. Hardware receiver behavior and media
+fidelity remain Unknown. — R2-ENGINE-095, R2-ENGINE-5440
 
 The receiver is a DirectDraw surface: +0x64 locks it and +0x80 unlocks it. With a sound track the next
 frame waits until the played sound, plus 8 ms, reaches the frame's time. Without one it waits for a
@@ -162,17 +171,15 @@ reached through the dispatcher) with its destination at the screen's
 640x480 centring offset plus 60 rows. Its doubling branch is taken only
 when twice the SMK width or twice its height fits the target. The player
 does not take its doubling branch for a 640x360 SMK (High, EN); that the
-blit then draws 1:1 is Medium (the meaning of SmackBlitOpen flags 1 and 2 is
-unread). The destination is (0,60) on 640x480 (High) and is centred on the
+blit then draws 1:1 is High: the library ignores flag 1 and doubles only on flag 2 (R2-ENGINE-5439). The destination is (0,60) on 640x480 (High) and is centred on the
 640x360 target in larger modes: (80,120) on 800x600 and (192,204) on
 1024x768. A 480-high SMK would be placed at the offset itself. The source
 rectangle starts at the companion's startx, starty. Before the first file
 and after the batch the dispatcher calls the fill with colour 0 over
-`L2.07341..L2.00629` and presents (Medium that it covers the screen and
-runs: the early-return flag and the rectangle values are unread), so the
-area around the picture is read as black (Medium). The doubling test and
+`L2.07341..L2.00629`, the whole screen, and presents, so the area around the picture is colour 0: at 1024x768
+192 pixels left and right and 204 above and below (Medium: the clip at that moment was not read; R2-ENGINE-5439). The doubling test and
 the destinations are read in EN only; RU is Medium outside the three equal
-player bodies. — R2-ENGINE-1307
+player bodies. — R2-ENGINE-1307, R2-ENGINE-5439
 
 Sound plays through the movie library with its own DirectSound choice
 (argument 0) and sound switched on. The object at `L2.02992` gets two calls
@@ -200,6 +207,6 @@ the presses of Accept, Delete and Cancel request Click_Ok, Delete and Undo, Rena
 painter compares no row (R2-ENGINE-3932). The EN builders `L2.16933`, `L2.16934` and `L2.16935` create base buttons
 with the listed commands; child 0xa of view `L2.08707` is disabled while its +0x68 is 0, and which screens and buttons
 the owner's names denote is Unknown (R2-ENGINE-3934). These claims amend R2-ENGINE-246, R2-ENGINE-1304,
-R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220], R2-ENGINE-1852 and R2-ENGINE-2759.
+R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, R2-ENGINE-5220 and R2-ENGINE-5288], R2-ENGINE-1852 and R2-ENGINE-2759.
 
 The application mode word +0x5d8 is 0 for a joined client, 1 for a host with its own player, 2 for the campaign and 3 for a server-only process (R2-ENGINE-5220, High / Medium; the mode names in R2-ENGINE-1845, R2-ENGINE-5011 and R2-ENGINE-5016 are partially retracted).

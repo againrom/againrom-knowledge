@@ -250,7 +250,12 @@ Drawable flag word `+0x18c` bit 0 is set in play by one unit-path store: the her
 other than 0, which replaces `typeID` with `gender + 0x21` or `+ 0x23`. No Humans or Units row holds
 an id in `[32,64)`, so a table-driven unit cannot reach the arm. The character-screen previews pass mode 1, the
 three tavern-hire sites pass 0, and 4 of the 464 shipped map placements have mode 1. The modes of the primary-hero
-and `AddHero` sites were not traced; summoned and loaded units are not established (`UNIT-140`).
+and `AddHero` sites were not traced; loaded units are not established (`UNIT-140`, amended).
+
+A body from the Units constructor `R0501` has no mode, so creation leaves bit 0 clear (Medium that no
+later store sets it) and the class table draws it: every `#summon` name that matches a Units row, and the Ghost of Control Spirit. The Ghost
+is sent once, with class 69, stage 0 and no equipment message. It stands in an ordinary unit's place
+from the first frame, with no fade or rise (Medium for the picture) (`UNIT-524`).
 
 ## Unknowns
 
@@ -295,9 +300,15 @@ floor of a unit with an equipped weapon after load is not shown to be maximum ma
 
 First-game Humanoid order bytes at mission start: `+0x40` 0, `+0x44` 0 and `+0x71` 1, from the order constructor, unless a start script issues Wimpy; the Humans streamer writes none of the three, and a save census of 131 Humans agrees (`AI-1381`, High / Medium).
 
+In EN runs all Humans of missions 10, 60 and 151 had the order bytes `+0x40`, `+0x44` and `+0x71` at 0, 0 and 1 at
+sub-ticks 5 to 7 (AI-1534).
+
 First-game regeneration visits only the on-map list. An actor a script took off the map is saved with bit 0x8 of `+0x4c`, comes
 back from LOAD still off the map and does not regenerate until it is placed again. — UNIT-391
 
 A map can equip a placed unit: an owned type-8 element whose 16-bit word is nonzero goes through the unit's equip slot. By the
 code a flagged potion is drunk while the map loads (Medium). Stored saves of unrecorded writers show both outcomes, so the
 runtime outcome is Unknown. — UNIT-392
+
+In one EN run a script number still named its actor after the LOAD, though a memory edit had brought its health below
+0 before the SAVE; a unit whose body was gone was not tested (UNIT-387).

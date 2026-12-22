@@ -24,7 +24,7 @@ is nonzero. Mission start obtains that number with `atoi(mapName)`.
 | `p+0` | 11 × u32 | See ordered list below | Literal saved values |
 | `p+44` | u32 | `world+0x80` | Mission number |
 | `p+48` | u32 | `world+0x84` | Difficulty; LOAD stores a value in 1..3, then the resume or city path replaces it with campaign `+114` + 1 |
-| `p+52` | u32 | `playerList+0x20` | Meaning Unknown |
+| `p+52` | u32 | `playerList+0x20` | Highest Player key assigned, plus 1 (SAV-1868, SAV-HEAD-025) |
 | `p+56` | u32 | Player list count | Followed by that many `objref<Player>` operations |
 
 The eleven-value source order is

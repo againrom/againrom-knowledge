@@ -51,6 +51,12 @@ Player can therefore differ at that local boundary. A later Player key
 registration does not retroactively repair an earlier Group lookup.
 — SAV-GRPLOAD-560, SAV-GRPOWNER-561, SAV-PLAYERIDENT-830
 
+An actor listed in Groups of two Players ends in the later Player's Group and
+belongs to that Player. The earlier Player's `+20` list keeps its node, so the
+world list gets the actor twice. Its slot runs twice in one pass, and at teardown
+the second node reads address 4 (both Medium). Two Groups of one Player give one
+node. — SAV-1855
+
 Group LOAD (`L08194`) appends members after restoring the Group's AI block, so a Group saved at order 4 receives members at order 4 (High). Of the other 14 rel32 sites, `L10367`, `L16260` and `R0432`'s caller were read; the join walk `L10369` and the spawner's keyed Group add to an existing Group whose order was not read (Medium that no other site adds to a Group at order 4).
 — AI-1295
 
@@ -121,6 +127,10 @@ On arrival the walker finds the first equal cursor cell, then advances or
 wraps; a missing value has an unguarded null edge. The `+04` re-anchor latch
 is set whenever Guard admits patrol continuation. — SAV-GRPPATROL-570,
 SAV-PATROLCURSOR-571
+
+A cursor in no ring cell is not noticed on the way: the actor gets a move order to
+the cursor cell on each pass. On that cell the ring search fails and `L01779`
+reads address 0. — SAV-1858
 
 ## SAVE and Unknowns
 
@@ -227,8 +237,10 @@ indirect calls were not followed, and the walk stops at depth 12. — SAV-1337, 
 The owner-transfer, town AddHero and hire bodies store no `+1c` after Group
 construction. In 25 original mission saves 43 of the 45 human-Player Groups
 carry a `+1c` that no map authors (15 zero, 1 small, 27 at least 256). The
-census does not identify the creator of those 43 Groups; that they hold
-allocation residue is an inference, Medium. — SAV-1339
+census does not identify the creator of those 43 Groups. The constructor sets no
+`+1c`, and only two routines found set it on a new Group: the map loader, from
+the map record, and the spawner, from its own key. Any other new Group keeps
+the allocator's bytes (Medium). — SAV-1339, SAV-1824
 
 In those 25 saves every scripted id binds after LOAD to the owner the map
 start binds; 38 of 164 bind to an empty Group. No unauthored Group carries a
@@ -248,6 +260,9 @@ saved in another Player's Group is restored as that Player's actor. —
 PARTY-047
 
 First-game Humanoid order bytes at mission start: `+0x40` 0, `+0x44` 0 and `+0x71` 1, from the order constructor, unless a start script issues Wimpy; the Humans streamer writes none of the three, and a save census of 131 Humans agrees (`AI-1381`, High / Medium).
+
+In EN runs all Humans of missions 10, 60 and 151 had the order bytes `+0x40`, `+0x44` and `+0x71` at 0, 0 and 1 at
+sub-ticks 5 to 7 (AI-1534).
 
 First-game Stand Ground scorer distance: `R0252` takes max(abs dx, abs dy) of the two stored cell words `+2` (`R0167` on word `+2` of each Position object); no footprint term (`AI-1382`, High). That this word is the top-left anchor is the convention of `MOVE-196` (High / Medium), not read in `AI-1382`.
 

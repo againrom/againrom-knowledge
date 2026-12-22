@@ -34,6 +34,12 @@ the constructor's `L05872` call copies target Position into the effect's
 Position; it is not list registration. The target store/repair remains valid.
 — SAV-1010, SAV-1068
 
+By direct calls new objects reach the World effect list only from the cast release `R0003` and from a
+transport that has run out; a LOAD refills the list from the file. A PointEffect
+whose saved target key names no loaded object keeps a null target. No pass removes
+it, and its tick reads through the null without a test (Medium that a LOAD
+reaches this: nothing was run). — SAV-1844
+
 `SpellEffect`'s own+0x3c (caster) is zero-written by every construction,
 including the one `Serialize`'s LOAD performs, and is not part of any
 `Serialize` body in the class family. A `PointEffect` therefore always has a
@@ -845,3 +851,14 @@ amended by it).
 - The owner pointer `+0x44` of an effect on another unit is not cleared when its caster dies; the caster's object stays on the
   dead list. The cast stores 0 when the caster's `+0x3c` is 0. Deleting a hired unit clears no such pointer in the bodies
   read (Medium) (SAV-1787, MAGIC-454).
+
+In one EN run Protection from Fire on a plain creature left its Fire resistance word at 0 before a save and after a
+load; only the modifier word `+0x104` took the 50; damage was not measured (MAGIC-839).
+
+## Mage support casts, scrolls, sight below zero and the dead hero
+
+- A sight byte that wrapped below 0 gives the server stamp a budget for all 19 rings, while the owner's client reads the word as negative and uncovers nothing on level ground (Medium for the outcome in play) (AI-1560, High / Medium).
+
+## Escort end, distances, swing counter and map rows (first game)
+
+- An invisible attacker's swing ends its invisibility at the next effect tick for a Building with an owner and leaves it for one without; the building strike has no effect walk, and that the blow changes nothing is Medium (MAGIC-842, High / Medium).

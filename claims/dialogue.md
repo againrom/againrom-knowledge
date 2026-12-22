@@ -704,7 +704,7 @@ instructions.
 | DLG-SPEAKER-023 | The live-actor predicate is seventeen `Flags` tokens plus two record comparisons and a state gate, and most shipped speakers are on the composed-figure arm. | High / Medium | ● active | [EXP-0166](../experiments/EXP-0166-dialogue-dress/) |
 | DLG-DRESS-024 | A live named speaker is drawn in its spawn outfit; mission 40's `npc25` joins its section, its `Data.bin` template and its map label in three independent directions. | High / Medium / Unknown | ● active (amended, partially retracted) | [EXP-0166](../experiments/EXP-0166-dialogue-dress/), [EXP-0192](../experiments/EXP-0192-mission20-party-boundary/) |
 | DLG-SPEAKER-041 | Among the party's heroes, the stock mercenaries and the placements of `scn:140.alm`, no actor answers `npc62` (Human, Mage, Female, Face 4), so the chapter-140 tavern's dialogue draws the synthesised, unequipped face sheet `fmage\4.256`. | High / Medium / Unknown | ● active (amended) | [EXP-0413](../experiments/EXP-0413-speaker-figures/) |
-| DLG-SYNTH-042 | When no live actor answers `npc21` to `npc24`, the synthesiser builds a Hero drawable whose face is the `Face` key of the `npc.reg` archetype chosen by its sex and class bits; the tokens `Me` and `!Mage` have no arm. | High / Unknown | ● active | [EXP-0413](../experiments/EXP-0413-speaker-figures/) |
+| DLG-SYNTH-042 | When no live actor answers `npc21` to `npc24`, the synthesiser builds a Hero drawable whose face is the `Face` key of the `npc.reg` archetype chosen by its sex and class bits; the tokens `Me` and `!Mage` have no arm. | High / Unknown | ● active (amended) | [EXP-0413](../experiments/EXP-0413-speaker-figures/) |
 | DLG-FACEBYTE-043 | For an npc-arm Humans actor in zero mode, `R0656`'s tail ORs the gender local into bit 7 of `actor+0x4b` after the streamer's face store; a stored face of 0 names sheet 0, which neither root ships, and the load aborts. | High / Medium / Unknown | ● active | [EXP-0413](../experiments/EXP-0413-speaker-figures/) |
 
 ### DLG-NPCTAG-018
@@ -1012,7 +1012,10 @@ and the Confidence paragraph now name it.
 
 **Confidence.** High for the token arms, the archetype mapping, the `Face` keys and the table: one routine read whole, the registry of both roots read whole, each sheet looked up in the installed archive.
 
-**Unknown.** Which arm a dialogue takes for a given party, that is, whether a live hero passes the terms. Whether a dialogue can run with a null primary. Which rows of the canvas the window frames (`DLG-PORTRAIT-036`).
+**Unknown.** Which arm a dialogue takes for a given party, that is, whether a live hero passes the terms. Whether a dialogue can run with a null primary.
+
+**Amended.** By `ANIM-438`: the Unknown on the canvas rows the window frames is answered, rows 8..99 of the figure without
+`PortraitY1`.
 
 ### DLG-FACEBYTE-043
 
@@ -1303,8 +1306,8 @@ EN-only.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | DLG-PANEL-035 | At 640x480 the panel is drawn 488x232 at (76,124): the 580x240 constructor rectangle is snapped and centred, then painted as a nine-piece `lm.256` frame with an 8 px shadow band. | High / Unknown | ✔ promoted (amended) | [EXP-0410](../experiments/EXP-0410-dialogue-layout/), [EXP-0419](../experiments/EXP-0419-dialogue-render/) |
-| DLG-PORTRAIT-036 | The portrait pane is an 88x108 picture surface at panel offset (30,54): a 72x94 black fill, a 72x96 or 72x92 picture window at (8,7), and a border frame whose opening is 72x92. | High / Unknown | ✔ promoted (amended) | [EXP-0410](../experiments/EXP-0410-dialogue-layout/), [EXP-0419](../experiments/EXP-0419-dialogue-render/) |
-| DLG-RECT-037 | All six opening routines (seven call sites) build the identical panel, because the constructor takes only a name; every shipped node takes the portrait layout, so the text rectangle is 300x135 at (204,160). | High | ● active | [EXP-0410](../experiments/EXP-0410-dialogue-layout/) |
+| DLG-PORTRAIT-036 | The portrait pane is an 88x108 picture surface at panel offset (30,54): a 72x94 black fill, a 72x96 or 72x92 picture window at (8,7), and a border frame whose opening is 72x92. | High / Unknown | ✔ promoted (amended, partially retracted) | [EXP-0410](../experiments/EXP-0410-dialogue-layout/), [EXP-0419](../experiments/EXP-0419-dialogue-render/) |
+| DLG-RECT-037 | All six opening routines (seven call sites) build the identical panel, because the constructor takes only a name; every shipped node takes the portrait layout, so the text rectangle is 300x135 at (204,160). | High | ● active (amended, partially retracted) | [EXP-0410](../experiments/EXP-0410-dialogue-layout/) |
 | DLG-LINE-038 | Each wrapped line is drawn from the rectangle's left, 17 px below the previous one, justified by widening the word gaps except on a paragraph's last line and one-word lines; a paragraph's first line is indented 10 px. | High / Medium | ✔ promoted (amended) | [EXP-0410](../experiments/EXP-0410-dialogue-layout/), [EXP-0419](../experiments/EXP-0419-dialogue-render/) |
 | DLG-BUTTON-039 | The button is drawn from lines and a font-1 label with no art and no fill: a two-colour bevel, the label centred at (316,308) in gold ink (brown on hover), and a shadow offset of 2 px (4 while pressed inside). | High / Unknown | ✔ promoted (amended) | [EXP-0410](../experiments/EXP-0410-dialogue-layout/), [EXP-0419](../experiments/EXP-0419-dialogue-render/) |
 | DLG-KEYS-040 | Enter, Escape and a click on the button each raise command `0x46f`, which turns the page or, on the last page, closes the panel; Space has no dialogue action, and the panel has no accept or decline state. | High / Medium / Unknown | ● active (amended) | [EXP-0410](../experiments/EXP-0410-dialogue-layout/) |
@@ -1412,6 +1415,10 @@ skips zero; it descends physical source rows as destination y increases.
 These local facts close the keyed-blend question without identifying final
 native visible canvas rows.
 
+**Amended.** By `ANIM-438`: the screen rectangles of the window are withdrawn. The paint turns the 88x108 surface, so at
+640x480 the window is (114,187)-(186,279) for the -1 case and (114,183)-(186,279) otherwise, and the frame opening is
+rows 187..278. The visible picture rows are 8..99, or `PortraitY1` and the 95 after it.
+
 ### DLG-RECT-037
 
 - `R0695(name)` is the only constructor (`DLG-WIN-001`) and takes the
@@ -1468,6 +1475,9 @@ metrics measured on both roots (`evidence/metrics.tsv`). The stem counts are
 directory counts of both roots' `main.res` over the five folders named, so
 "every node has `npc`" is a census of those nodes and not a statement about a
 node that does not ship.
+
+**Amended.** By `ANIM-438`: on screen the picture window is (114,187)-(186,279) without `PortraitY1` and
+(114,183)-(186,279) with it; the row above gives surface positions before the second copy turns them.
 
 ### DLG-LINE-038
 
@@ -1804,18 +1814,8 @@ closed-screen pixels. Repaint dispatch does not prove repaint completion.
 
 ## Open questions
 
-- Which 96 rows of the 240-row composition the portrait pane frames
-  (`DLG-FIGURE-020`). `R0740` blits a 72 x 96 window of the
-  160 x 240 canvas, or 72 x 92 on the default arm, to `(8,7)` of the 88 x 108
-  surface the panel shows, with source top `0x90 - PortraitY1` or the default
-  `(0x24, 0x8c)-(0x6c, 0xe8)` (`REG-NPC-089`, `DLG-PORTRAIT-036`). Reading
-  those canvas rows as picture rows needs the canvas's row order. `REG-NPC-091` grades the bottom-up reading Medium on the
-  flat arm, from 33/33 renders judged by eye, and does not address the composed
-  arm, whose filler is the sprite blitter rather than a DIB loader. Bottom-up
-  frames the top of the figure; top-down frames the lower legs; the two are up
-  to 122 rows apart. The measurement: whether the loader that fills the canvas
-  from a BMP walks rows forwards or backwards, and whether `R0789`'s
-  colour blit walks them the same way.
+- Closed by `ANIM-438`: which rows of the 240-row composition the portrait pane frames. The canvas is top-down on both arms
+  and the copy reads it upwards: rows 8..99 by default, else `PortraitY1` and the 95 after it.
 - Which arm a given shipped dialogue takes at run time (`DLG-SPEAKER-022`,
   `DLG-DRESS-024`). `DLG-SPEAKER-022` establishes both arms, and
   `DLG-DRESS-024` traces one section to a live placement. The other 28
@@ -2031,7 +2031,7 @@ missing/rejected-part mechanism separately.
 | DIALOGUE-061 | Selected justification stores the gap and accumulator as doubles, adds integer width to the accumulator then gap before each spill, and truncates draw x with a restored control word; native FPU state is Unknown. | High | ✔ promoted | [EXP-0419](../experiments/EXP-0419-dialogue-render/) |
 | DIALOGUE-062 | Over 688 EN and 732 RU selected blocks, original-hooked wrapping yields at most 7 lines; nearest-even PC53/PC64 spilled models agree with per-add double at 20965 justified word coordinates. | Medium | ✔ promoted (amended) | [EXP-0419](../experiments/EXP-0419-dialogue-render/), [EXP-0421](../experiments/EXP-0421-dialogue-input/) |
 | DIALOGUE-063 | At each supplied panel geometry, the selected painter requests 9 shadows before 24 body sprites; forward mode 6 remaps destination pixels through its mask, without adding a sprite-record origin. | High | ✔ promoted | [EXP-0419](../experiments/EXP-0419-dialogue-render/) |
-| DIALOGUE-064 | The selected portrait suffix places its 72x92 default or 72x96 metadata window at (8,7); original copy controls descend physical source rows, copying nonzero words unchanged and skipping zero on the keyed path. | High | ✔ promoted | [EXP-0419](../experiments/EXP-0419-dialogue-render/) |
+| DIALOGUE-064 | The selected portrait suffix places its 72x92 default or 72x96 metadata window at (8,7); original copy controls descend physical source rows, copying nonzero words unchanged and skipping zero on the keyed path. | High | ✔ promoted (amended) | [EXP-0419](../experiments/EXP-0419-dialogue-render/) |
 | DIALOGUE-065 | With supplied RGB565/RGB555 and cursor state, the selected OK painter keeps anchor (316,308), selects hover ink independently, and swaps bevel colors and shadow 2 to 4 only when pressed and inside. | High | ✔ promoted | [EXP-0419](../experiments/EXP-0419-dialogue-render/) |
 
 ### DIALOGUE-060
@@ -2193,6 +2193,9 @@ address order; zeros discriminate opaque copy, keying and blending.
 which rows are visibly exposed through the border. The suffix captures clear,
 copy, border and cleanup services; it does not render their composition
 end to end or prove native pixels.
+
+**Amended.** By `ANIM-438`: the canvas is top-down on both arms, and the frame opening shows picture rows 8..99, or
+`PortraitY1` + 4 to `PortraitY1` + 95. The native pixels stay open.
 
 ### DIALOGUE-065
 

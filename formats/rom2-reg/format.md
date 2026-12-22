@@ -330,3 +330,7 @@ R2-ENGINE-2794; Medium for the value 0).
 
 Second-game saves set 3 (EN, RU): the held marks are no REG keys, and they return after a mission LOAD all the same. LOAD clears unit `+0x18`, so the entry sends
 0x88 for each held Effect and the client starts its mark anew (R2-ENGINE-5347, amending R2-SESSION-274).
+
+Second-game saves set 2 (EN): at a mission LOAD the View X/Y stores come first; opening the book or the inventory after them can only lower Y to its
+bound, and the draw adds the scroll steps (R2-ENGINE-5283, amending R2-ENGINE-667). Only saves of application mode 2 have a REG tail
+(R2-ENGINE-5288).
