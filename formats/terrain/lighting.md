@@ -110,13 +110,15 @@ Relight runs when `(clock&0xf)==0 && ((clock>>4)+0x168)%20==0`, once per 20
 in-game minutes (about 19.8 seconds), or when forced. Its order is sun,
 vertex grid, tables, redraw (`TERR-LIGHT-114`). With the cycle disabled,
 ambient 0x0e/range 0x20 gives L62/R32. ShowTimeFlow defaults to 1 before main,
-persists in the registry and save, and is toggled by N (`TERR-LIGHT-108`).
+persists in the registry and save, and is toggled by Ctrl+N (`TERR-LIGHT-108`, `MENU-057`).
 
 LOAD restores no light. The map message of the start builds the terrain object and forces one
 relight for the saved minute, whatever its distance to the 20-minute mark. That relight uses the
 ShowTimeFlow value held before the LOAD; the saved value is stored after it. At 0 the light is fixed
-and the minute is not used. The first frame uses that light until the next mark or key N (Medium;
-`SAV-1809`).
+and the minute is not used. The first frame uses that light until the next mark or Ctrl+N (Medium;
+`SAV-1809`). In an EN run at dusk the light after LOAD was that of the saved minute 5529, a little ahead of the light of the
+mark 5520 shown before the SAVE. A night save loaded with the option set to 0 in memory before the LOAD showed daylight until
+the next mark, then night (SAV-1809).
 
 In one EN run the light routine ran on LOAD with the Day/Night option held before it; 2.5 s later the option read as in
 the save, and the game speed was that of the save (SAV-1884, High for the logged entries).

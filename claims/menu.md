@@ -4483,7 +4483,7 @@ from `scenario.res`, start that mission and time the screen until it changes; re
 | MENU-317 | The music player is built in random mode 1; that start-up never copies the stored SoundRandom to it is Medium. The mode setter's one caller outside the player is the Random Order checkbox. | High / Medium | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
 | MENU-318 | In both exit panels "Exit to Main Menu" posts 0x41e and "Exit to Windows" posts WM_CLOSE 0x10; both end the session through R1283. The settings save opens its key with read access, so its effect is Unknown. | High / Unknown | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
 | MENU-319 | Readers of the four render option dwords by absolute operand: Shadows 1 routine, Lighting 4, Animation 12, Smoothing 8 plus its key arm. That the list is complete is Medium. | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
-| MENU-320 | Partial answer: the screen builder uses frame-sized or frame-edge rectangles, 640x480 pages centred by four words, literals in the 160 px column, and a literal Drop Gold box at x 100, y H-200. Other builders are not swept. | High / Unknown | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| MENU-320 | Partial answer: the screen builder uses frame-sized or frame-edge rectangles, 640x480 pages centred by four words, literals in the 160 px column, and a literal Drop Gold box at x 100, y H-200. Other builders are not swept. | High / Unknown | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 | MENU-321 | Drop Gold reopens with text "0", the caret and selection of its last use, and focus on the next focusable child (Medium as seen); held gold released on the map is the only other caller of its command sender. | High / Medium | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
 | MENU-322 | The bits of `+0x3dc` are named by routine and child; bit 3 has several setters and bit 8 no sender found (Medium). `inn_ssi.wav` is the credits' track; `tune=N` is a track index, and an N outside the list leaves the current index. | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
 
@@ -4623,6 +4623,9 @@ and record its corner.
 **Extends.** `MENU-081`, `MENU-077`, `TOWN-086`, `TOWN-091`.
 
 **Amended.** `MENU-433` gives the corner of Drop Gold only; the other pages stay open.
+
+**Amended.** Picture of the EN original at 1024x768: the document page fills x 192 to 831 and y 144 to 623, the 640x480
+rectangle of the four centring words.
 
 ### MENU-321
 
@@ -5047,9 +5050,9 @@ and count the steps.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-436 | ROM1 school: the 31st speech latch lies one dword past the size the school object asks for. No store that sets it was found (Medium), so its value at a new game is Unknown; the one writer found stores 0 after the speech. | High / Medium / Unknown | ● active | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md) |
+| MENU-436 | ROM1 school: the 31st speech latch lies one dword past the size the school object asks for; no store that sets it was found (Medium). It read 0 and the speech was skipped in three EN starts under a debugger; a normal start was not read. | High / Medium / Unknown | ● active (amended) | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 | MENU-437 | ROM1 Drop Gold with the 0 deleted and Enter pressed: the converted stack word is 0, the top of the root view, so the request is 0 and nothing drops. It rests on the system rectangle test writing at most two dwords there (Medium). | High / Medium | ● active | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md) |
-| MENU-438 | ROM1, by static reading only, not seen in play: one way was found to send a gold drop for blocked ground. A raised Ghost, first in the map walk, becomes the sole selected unit while gold is in hand (Medium). | High / Medium | ● active | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md) |
+| MENU-438 | ROM1, by static reading only, not seen in play: one way was found to send a gold drop for blocked ground. A raised Ghost, first in the map walk, becomes the sole selected unit while gold is in hand (Medium). | High / Medium | ● active (amended) | [EXP-0757](../experiments/EXP-0757-rom1-client-9/EXP-0757.md), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 
 ### MENU-436
 
@@ -5079,6 +5082,12 @@ swept.
 repeat in three starts of the program.
 
 **Amends.** `TOWN-544`: the initialization of `+0x3e4`. **Extends.** `TOWN-702`, `TOWN-730`.
+
+**Amended.** Runs of the EN original, table `latch.tsv`. In three starts without the debug heap the dword read 0 at the
+main menu, before any campaign. In each of them one paid lesson of the fifth skill by a mage at 52 passed `L24118` and
+did not enter the speech arm `L24139`; the dword stayed 0. In a fourth start, whose heap the debugger had filled, the
+dword read 0xbaadf00d four times before the lesson, the arm was entered and the dword read 0 after it. So the heap's
+content decides. A player's start without a debugger was not read; that it gives 0 too is Medium. No sound was recorded.
 
 ### MENU-437
 
@@ -5142,6 +5151,11 @@ with Control Spirit, a humanoid corpse at a shore; do the input above with 1000 
 hold is cancelled at the second key, raise another Ghost and repeat.
 
 **Amends.** `MENU-321`: the primary may stand on blocked ground. **Extends.** `ITEM-311`, `ITEM-315`, `UNIT-440`.
+
+**Amended.** Run of the EN original, table `golddrop.tsv`. The release over open ground four cells away sent the cell of
+the selected hero, 1000 gold. With his cell made to refuse a sack by a memory write, the server debited the purse and
+the gold was gone once (`ITEM-311`); the pack showed 1000 less. The Ghost's own way was not run; whether a Ghost on
+Water loses it stays Unknown.
 
 ## Runs of the original: graves, a sack of value 0, the damage rectangle and the tips at 800x600 (EXP-0755)
 

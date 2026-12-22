@@ -831,7 +831,7 @@ read tests no inn or school class (SHOP-202).
 - The Sack message sends the frame byte as the truncated decimal logarithm of the value: 0 for 0 to 9, then one more per
   power of ten, at most 5 at the client. Value 0 relies on a masked processor exception (Medium) (SESSION-211).
 - In one EN run a sack whose value had been set to 0 in memory was sent with frame byte 0; values 14 to 1064 gave 1 to
-  3 (SESS-311, High for the bytes).
+  3 (SESS-311, High for the bytes). A document dropped alone made a sack of value -1 with byte 0 (SESS-319, ITEM-320).
 - Health, stage, timer and stamp of a dead body come from its record at LOAD; the first decay pass then sets the stage from
   health when health, after that pass's own drop, is below -10; a stored health below -10000 is left alone (SAV-1837).
 
@@ -912,14 +912,17 @@ First-game structures that cast (type-9 entries with a building id):
   (AI-1578, which amends AI-797).
 - Time. Each entry casts once in every pass that finds a target, one pass per 16 sub-ticks of the world step. The entries go in map-file
   order. Each makes one target draw per pass, with no candidate too; a cast draws once more before the next entry (AI-1579, High / Medium).
+  In EN runs one, two and four entries cast in every pass, 16 sub-ticks apart, in file order, a body with health below 0 included
+  (AI-1579, AI-1580).
 - Candidates. Every actor of the right side within the range byte but the invisible: fliers, summoned units and bodies not yet torn down
   included. The larger axis distance from the entry's cell counts, the range included. They stand in world-list order. Fog, walls and
   height are not tested (AI-1580, High / Medium).
 - Strength. Power is min(payload byte 1, 100). No mana is spent (MAGIC-862, High / Medium). The installed entries by spell and side are MAGIC-863;
-  three EN entries hold Prismatic Spray, whose ownerless cast is predicted to fault (MAGIC-241, Medium).
+  three EN entries hold Prismatic Spray, whose ownerless cast faults at the owner read (MAGIC-241, Medium; seen once on
+  mission 120 with the spell written in memory).
 - End. A hit whose damage less 5 reaches the structure's health releases its casters. Health 0 stored by a script does not. No other end was
   found (Medium) (UNIT-616, High / Medium).
-- LOAD builds no caster and the list is empty after it, so such a structure casts no more (outcome Medium) (UNIT-615, which amends
+- LOAD builds no caster and the list is empty after it, so such a structure casts no more; two EN runs show it (UNIT-615, which amends
   SAV-1439, SAV-1458 (partially retracted) and ALM-362).
 - The pass runs only in the process that owns the server. No script action was found that adds or removes a caster (Medium)
   (AI-1581). The client gets the cast message of ANIM-491.
@@ -934,4 +937,8 @@ First-game structures that cast (type-9 entries with a building id):
   action, before the wind-up. A fighter's weapon spell reaches none of the three cast senders (UNIT-626, High).
 - With gold in hand, clearing the selected flag of the primary unit returns the gold. Shift+digit and key E leave it set, so a raised
   Ghost that precedes the hero in the map walk can become the sole selected unit with the gold still in hand. The release then
-  sends the Ghost's cell; on blocked ground the gold is lost (MENU-438, MENU-321, Medium: read statically, not seen).
+  sends the Ghost's cell; on blocked ground the gold is lost (MENU-438, MENU-321, Medium: read statically, not seen). In an EN run
+  with the hero's own cell made to refuse by a memory write the purse was debited and no sack came (MENU-438).
+- In EN runs a 2x2 troll whose victim could not be reached went back to the unit beside it within 13 sub-ticks when the victim had
+  been written in memory. With no unit in reach it kept the victim and stood, trying again in every pass of 16 sub-ticks (cells barred
+  by memory writes). In one unwritten stretch of 480 sub-ticks it kept an unreached victim with two other units near (UNIT-637, Medium).

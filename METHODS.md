@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 7674. Observation: 143. Static analysis: 6724. Mixed: 807.
+Claims labelled: 7676. Observation: 143. Static analysis: 6725. Mixed: 808.
 
 ## Ledger ai
 
@@ -732,8 +732,8 @@ Claims labelled: 7674. Observation: 143. Static analysis: 6724. Mixed: 807.
 | AI-1534 | static analysis | ✔ promoted |
 | AI-1535 | static analysis | ✔ promoted |
 | AI-1578 | static analysis | ● active |
-| AI-1579 | static analysis | ● active |
-| AI-1580 | static analysis | ● active |
+| AI-1579 | static analysis | ● active (amended) |
+| AI-1580 | static analysis | ● active (amended) |
 | AI-1581 | static analysis | ● active |
 
 ## Ledger alm
@@ -1631,7 +1631,7 @@ Claims labelled: 7674. Observation: 143. Static analysis: 6724. Mixed: 807.
 | ITEM-311 | static analysis | ● active (amended, branch candidate) |
 | ITEM-315 | static analysis | ● active (amended, branch candidate) |
 | ITEM-316 | static analysis | ● active (branch candidate) |
-| ITEM-320 | static analysis | ● active |
+| ITEM-320 | static analysis | ● active (amended) |
 | ITEM-321 | static analysis | ● active |
 | ITEM-323 | static analysis | ● active |
 | ITEM-259 | static analysis | ● active (amended) |
@@ -1996,7 +1996,7 @@ Claims labelled: 7674. Observation: 143. Static analysis: 6724. Mixed: 807.
 | MAGIC-838 | mixed | ✔ promoted |
 | MAGIC-839 | static analysis | ✔ promoted |
 | MAGIC-862 | static analysis | ● active |
-| MAGIC-863 | mixed | ● active |
+| MAGIC-863 | mixed | ● active (amended) |
 
 ## Ledger menu
 
@@ -2207,9 +2207,9 @@ Claims labelled: 7674. Observation: 143. Static analysis: 6724. Mixed: 807.
 | MENU-390 | static analysis | ● active |
 | MENU-391 | static analysis | ● active (amended) |
 | MENU-412 | static analysis | ✔ promoted |
-| MENU-436 | static analysis | ● active |
+| MENU-436 | static analysis | ● active (amended) |
 | MENU-437 | static analysis | ● active |
-| MENU-438 | static analysis | ● active |
+| MENU-438 | static analysis | ● active (amended) |
 | MENU-435 | mixed | ✔ promoted |
 
 ## Ledger mission
@@ -6293,7 +6293,7 @@ Claims labelled: 7674. Observation: 143. Static analysis: 6724. Mixed: 807.
 | SAV-1881 | static analysis | ✔ promoted |
 | SAV-1882 | static analysis | ✔ promoted |
 | SAV-1883 | mixed | ✔ promoted |
-| SAV-1884 | static analysis | ✔ promoted |
+| SAV-1884 | static analysis | ✔ promoted (amended) |
 | SAV-1855 | static analysis | ● active |
 | SAV-1856 | static analysis | ● active |
 | SAV-1857 | static analysis | ● active |
@@ -6402,7 +6402,8 @@ Claims labelled: 7674. Observation: 143. Static analysis: 6724. Mixed: 807.
 | SESS-310 | mixed | ✔ promoted |
 | SESS-295 | static analysis | ● active |
 | SESS-296 | static analysis | ● active |
-| SESS-311 | static analysis | ✔ promoted |
+| SESS-311 | static analysis | ✔ promoted (amended) |
+| SESS-319 | static analysis | ✔ promoted |
 
 ## Ledger shop
 
@@ -6907,7 +6908,7 @@ Claims labelled: 7674. Observation: 143. Static analysis: 6724. Mixed: 807.
 | TERR-224 | static analysis | ● active (amended, branch candidate) |
 | TERR-225 | static analysis | ● active (branch candidate) |
 | TERR-226 | static analysis | ● active (branch candidate) |
-| TERR-227 | static analysis | ● active (branch candidate) |
+| TERR-227 | static analysis | ● active (amended, branch candidate) |
 | TERR-228 | static analysis | ✔ promoted (amended) |
 | TERR-229 | static analysis | ✔ promoted |
 | TERR-230 | static analysis | ✔ promoted (amended) |
@@ -7755,8 +7756,9 @@ Claims labelled: 7674. Observation: 143. Static analysis: 6724. Mixed: 807.
 | UNIT-389 | static analysis | ✔ promoted |
 | UNIT-625 | static analysis | ● active |
 | UNIT-626 | static analysis | ● active |
-| UNIT-615 | static analysis | ● active |
+| UNIT-615 | static analysis | ● active (amended) |
 | UNIT-616 | static analysis | ● active |
+| UNIT-637 | mixed | ✔ promoted |
 
 ## Ledger video
 

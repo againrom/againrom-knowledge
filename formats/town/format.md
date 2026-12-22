@@ -794,8 +794,9 @@ the command is only queued at that moment, so the tier follows the skill before
 the step (`TOWN-702`, Medium). Latch arithmetic aliases several class/tier combinations
 and can address one dword beyond the reset's 30 positions: the mage's master
 speech of the fifth skill. That dword lies behind the requested object size and
-no store that sets it was found (Medium), so its value at a new game is Unknown. Zero there means
-the speech is never heard; any other value means once per process.
+no store that sets it was found (Medium), so the heap decides its value. Zero there means
+the speech is never heard; any other value means once per process. It read 0 in three EN starts under
+a debugger with its heap fill off, and a lesson then skipped the speech; a normal start was not read.
 (`TOWN-544`, `TOWN-502`, `MENU-436`)
 
 In one EN run a speech latch cleared in one campaign was still clear in a second campaign of the same process, with no

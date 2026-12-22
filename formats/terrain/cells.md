@@ -116,7 +116,7 @@ Writing an empty existing+10 returns without recompute. Missing-record creation
 zeroes 52 bytes, captures current Cost/Static before setting Static bit 5, stores
 the Sack, then recomputes. — SAV-SACKENTRY-590
 
-A refused registration is final for loot: the new Sack is deleted with its container and gold, and no neighbouring cell is tried in the routes read (Medium, `ITEM-311`). — ITEM-311
+A refused registration is final for loot: the new Sack is deleted with its container and gold, and no neighbouring cell is tried in the routes read (Medium, `ITEM-311`). One EN drop on the hero's cell with the bit written into it lost 1000 gold this way; a cell that refuses by itself was not used. — ITEM-311
 
 In a run of the EN original four Water cells of map 10 read dynamic bit 0 set (bytes 1, 1, 0x31, 0x31) and three land
 cells read 0 (High / Medium, `ITEM-316`); Water is identified by the `10.alm` class grid and a capture, and other maps

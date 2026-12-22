@@ -2574,10 +2574,10 @@ subsequent offset writers and the complete native Castle silhouette.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TERR-224 | Original unit bars select red below trunc(max HP/4), yellow below trunc(max HP/2), else green; four filled RGB rows use intensities 128,255,192,128 before surface packing. | High | ● active (amended, branch candidate) | [EXP-0501](../experiments/EXP-0501-status-bar-colour/) |
+| TERR-224 | Original unit bars select red below trunc(max HP/4), yellow below trunc(max HP/2), else green; four filled RGB rows use intensities 128,255,192,128 before surface packing. | High | ● active (amended, branch candidate) | [EXP-0501](../experiments/EXP-0501-status-bar-colour/), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 | TERR-225 | Original unit bars overwrite unfilled rows with RGB grey 64,128,96,64, except unselected show-health bars: their unfilled pixels are untouched and their filled pixels blend with the destination. | High | ● active (branch candidate) | [EXP-0501](../experiments/EXP-0501-status-bar-colour/) |
 | TERR-226 | The original unit mana bar has fixed blue filled rows of intensities 128,255,192,128 before surface packing; show-health blending also applies to mana, and nonpositive maximum mana skips its bar. | High | ● active (branch candidate) | [EXP-0501](../experiments/EXP-0501-status-bar-colour/) |
-| TERR-227 | Original unit bars use inner width class.Right-class.Left-8 and signed trunc(width*current/maximum); a zero quotient becomes 1 for nonzero HP and for any mana, with no clamp to the inner width. | High | ● active (branch candidate) | [EXP-0501](../experiments/EXP-0501-status-bar-colour/) |
+| TERR-227 | Original unit bars use inner width class.Right-class.Left-8 and signed trunc(width*current/maximum); a zero quotient becomes 1 for nonzero HP and for any mana, with no clamp to the inner width. | High | ● active (amended, branch candidate) | [EXP-0501](../experiments/EXP-0501-status-bar-colour/), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 
 ### TERR-224
 
@@ -2606,6 +2606,11 @@ are checked. EN/RU are one byte-identical executable, not two witnesses.
 The original process is not launched; caps and the numeric label are excluded.
 
 **Amended.** By `ANIM-447`: the packing masks are those the primary surface reports at mode set; no option or constant chooses them. The masks on a given machine stay Unknown.
+
+**Amended.** Pictures of the EN original at 1024x768, health of selected units written in memory. Eight bars of launch 3
+(`bars.tsv`): yellow at 26, 30, 32 and 39 per cent of the maximum, green at 52, 55, 58 and 66. Two pictures of launch 2,
+not in the table: red after a write to a tenth. These agree with the static rule and do not measure its edges. The bar
+follows the client's copy: in one picture 1.3 s after a write to 5 to 22 per cent all four bars were still green.
 
 ### TERR-225
 
@@ -2685,6 +2690,10 @@ the one-pixel minimum, skipped nonpositive mana maxima and overfull lengths.
 
 **Unknown.** Native admission of nonpositive HP maxima, negative widths,
 negative current values and overflowing products is not established.
+
+**Amended.** Pictures of the EN original, table `bars.tsv`: with an inner width of 24 pixels the filled part was
+trunc(24*health/maximum) in the eight bars of two pictures. The four bars of a third picture still showed the health
+before the write and are not in the table.
 
 ## Cell planes at mission start
 

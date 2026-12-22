@@ -4505,7 +4505,7 @@ and the append routine has no address in a data section.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | ANIM-435 | LOAD and mission start keep the map view object and its tick counter `+0xa70`; it is 0 only when the program starts, so the phase of structure lights runs on. That no block write reaches it is Medium. | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
-| ANIM-436 | A sack's client record is made by message 0x7a under the sack's id; 0x6a deletes it at pick-up, a local sweep at map end (other routes Medium). A gold-only sack gets its 0x7a from a list walk at most 16 sub-ticks later (Medium in play). | High / Medium | ● active (amended) | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
+| ANIM-436 | A sack's client record is made by message 0x7a under the sack's id; 0x6a deletes it at pick-up, a local sweep at map end (other routes Medium). A gold-only sack gets its 0x7a from a list walk at most 16 sub-ticks later (Medium in play). | High / Medium | ● active (amended) | [EXP-0745](../experiments/EXP-0745-rom1-client-7/), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 | ANIM-437 | Picture 7 runs once per drawn record and paint, between the fifth and the seventh cell sweep, on the locked back buffer: ground and earlier passes of this paint. Its rectangle is view `+0xf4`; it copies whole pixels and uses no colour mask. | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
 | ANIM-438 | The dialogue portrait's canvas is top-down on both arms. The pane shows picture rows 8..99, or from `PortraitY1` on, 72 wide; on screen the frame opening is rows 9..100 of the pane. The composed pixels were not observed. | High | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
 | ANIM-439 | The three open slot-15 sounds are a text line from a known player and two diplomacy changes; the three positional picture sounds are area-effect, spell-shot and spray messages. The slot table lives from start-up to exit. | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
@@ -4569,6 +4569,11 @@ second, then drop more gold on it and compare the picture.
 **Extends.** `ITEM-137`, `ITEM-SACK-011`, `ITEM-311`, `SAV-678`, `SAV-1457`.
 
 **Amended.** `ANIM-479` observes one drop; the delay of the message and a second drop onto the sack stay open.
+
+**Amended.** Runs of the EN original, table `sackmsg.tsv`. 5000 gold dropped in map 141, SAVE, LOAD: the sack stood in
+the first picture after the LOAD. The same with the party 8 cells off and the sack on the dark edge of the seen ground:
+it was drawn before the SAVE and after the LOAD. The server entered the Sack arm 40 times and the client arm ran 17
+times at each of the two LOADs.
 
 ### ANIM-437
 

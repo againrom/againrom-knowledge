@@ -678,5 +678,6 @@ In one EN run four Heal casts whose target read 380 at the apply (one cast after
   equal power is equal (MAGIC-862, High / Medium).
 - The installed maps hold 206 EN and 60 RU such entries with 25 and 14 spells. 33 EN and 4 RU entries hold a Defensive spell, which goes to the owner's
   own side, allies and neutrals; the rest go to units the owner holds hostile (MAGIC-863, High / Medium; AI-1578).
-- Three EN entries of `Horror.alm` hold Prismatic Spray. Its cast by an ownerless caster reads address 4 (MAGIC-241, Medium).
+- Three EN entries of `Horror.alm` hold Prismatic Spray. Its cast by an ownerless caster reads address 4 and ends the program (MAGIC-241, Medium;
+  seen once on mission 120 with the spell written in memory).
 - One EN entry of `Cross.ALM` holds Control Spirit. Its cast is predicted to read address 0x20 when it raises a corpse on the target's cell (MAGIC-862, Medium).

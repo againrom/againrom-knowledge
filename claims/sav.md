@@ -20168,7 +20168,7 @@ naming `L08064` were not searched.
 |---|---|---|---|---|
 | SAV-1807 | ROM1 LOAD restores countdown, phase, action, target, cell, Spell and order of a book cast. A cast saved in its wind-up then counts on to its release; one saved earlier starts from its order fields (both composed, Medium). | High / Medium | ✔ promoted (amended) | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
 | SAV-1808 | A late corpse holds no cell occupancy after ROM1 LOAD: teardown empties its slot, LOAD copies saved cells and no direct call inserts it again (Medium beyond those); no cell record names any of 113 dead-list entries in 27 original saves. | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
-| SAV-1809 | ROM1: on LOAD the map message forces a relight for the saved minute with the ShowTimeFlow value held before the LOAD (0: fixed light). The first frame has it, until the next 20-minute mark or key N (Medium: no other relight). | High / Medium | ✔ promoted (amended) | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
+| SAV-1809 | ROM1: on LOAD the map message forces a relight for the saved minute with the ShowTimeFlow value held before the LOAD (0: fixed light). The first frame has it, until the next 20-minute mark or Ctrl+N (Medium: no other relight). | High / Medium | ✔ promoted (amended) | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 | SAV-1810 | After a ROM1 LOAD a script node reaches the last inserted Group with its id: a runtime Group appended to a Player hides that Player's authored Group of the same id, and a later Player's Group hides both (Medium). | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
 | SAV-1811 | Cell 64,65 of two mission-91 saves not written by ROM1 holds dynamic 0x60, static 0, no record and no mover's claim; with no event there no tick routine found changes them (Medium). A claimed cell in original saves looks the same. | High / Medium / Unknown | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
 | SAV-1812 | After a ROM1 LOAD a projectile's cell, screen place and height derive from map point 0,0, not from its saved x,y, until its first driver call and the next view rebuild; picture, frame and heading come from the save. | High / Medium | ✔ promoted (amended) | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
@@ -20248,7 +20248,7 @@ Windows `evidence/nav/r2-rom1/q5-start.txt`, `q5-driver.txt`, `q5-relight.txt`, 
 - The start stores the saved option only after the map message: `GameOptions/ShowTimeFlow` goes into `[L06260]` at `L10648`, behind the
   message loop (`L23161..L12826`), and no relight follows in the start. So the forced relight uses the value held before the LOAD. When
   the two values differ, the first frame does not have the light the saved option asks for.
-- `R0532` has three direct callers: the map message, the tick `L22925` with argument 0 (it relights only on a 20-minute mark), and key N
+- `R0532` has three direct callers: the map message, the tick `L22925` with argument 0 (it relights only on a 20-minute mark), and Ctrl+N
   (`L22926`, argument 1), which toggles the option first. The next of these two ends the light of the LOAD.
 - The forced pass fills the colour globals (`R1813`), the relief plane and the cached sun angle of the new terrain object
   (`R0468`), and the shading tables, and sets `view+0x74` = 1. No light is read from the save.
@@ -20258,7 +20258,7 @@ Windows `evidence/nav/r2-rom1/q5-start.txt`, `q5-driver.txt`, `q5-relight.txt`, 
   `0x402` frame can be drawn before the first `0x401` pass.
 
 **Confidence.** High for the forced call, its place, the clock value and the order of the option store. Medium that nothing else changes the
-light until the mark or key N: the callers are direct calls and the option's accesses are absolute addresses only.
+light until the mark or Ctrl+N: the callers are direct calls and the option's accesses are absolute addresses only.
 
 **Unknown.** The pixels. Run: LOAD a save whose minute is not a multiple of 20 and lies in a light ramp, once with
 the same ShowTimeFlow value before the LOAD and once with the other, and read `L05650`,
@@ -20267,6 +20267,13 @@ the same ShowTimeFlow value before the LOAD and once with the other, and read `L
 **Amends.** `SAV-1246`, `SAV-1312`, `TERR-FOG-279`: the dispatch to `R0514` is read. **Extends.** `TERR-LIGHT-108`, `TERR-LIGHT-114`, `TERR-LIGHT-151`.
 
 **Amended.** `SAV-1884` answers the run line by day; the picture at dusk stays open.
+
+**Amended.** Runs of the EN original, table `light.tsv`. Option on: SAVE at minute 5529 (20:09), last mark 5520; on LOAD
+`R1813` ran with 5529 and the colour bytes at `L10231` went from 24,0,8 to 23,0,11, read 0.36 s after the click;
+`L05650` and `L02293` stayed 24 and 20. The next relight came at the mark 5540. Option 0 before the LOAD of a save
+made at 5682 (22:42) with the option on, twice: the routine ran with option 0 and the picture showed plain daylight
+(words 14 and 32) for about 9 s, until the mark 5700; there it ran with option 1 and the night light came (32 and 8).
+The sub-tick counter of the saves and the option before the LOAD were written in memory.
 
 ### SAV-1810
 
@@ -21775,7 +21782,7 @@ square, SAVE, read both plane bytes of the nine cells.
 | SAV-1881 | EN run: after LOAD a fireball in flight and an explosion stood at map point 0,0 in their client records, then had the right point at a derive seen 0.2 to 1.0 s later, and the right cell one derive after that. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
 | SAV-1882 | EN run: one Heal shower saved with 24 marks and two list entries was gone after LOAD: one entry, 0 marks in the next 60 driver calls. The cast completed. Whether the save held the record that `SAV-1823` needs was not read (Medium). | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
 | SAV-1883 | EN runs: a cast-built SpellTransport saved in flight holds changing leftovers in Token `+0x08` and the low half of `+0x0c`: 0x2a9332c and 0 in one save, 0x2aa5ac0 and 0x10 in another, the same cast from the same LOAD. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
-| SAV-1884 | EN run: on LOAD the light routine `R1813` ran once, with the Day/Night option held before the LOAD; 2.5 s later the option read as in the save. LOAD also restores the game speed of the save. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| SAV-1884 | EN run: on LOAD the light routine `R1813` ran once, with the Day/Night option held before the LOAD; 2.5 s later the option read as in the save. LOAD also restores the game speed of the save. | High / Medium | ✔ promoted (amended) | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 
 ### SAV-1879
 
@@ -21897,6 +21904,9 @@ EN `rom.exe` run by `tools/origrun`; launch 7 at 800x600, mission 31, launch 4 a
 **Unknown.** The option used at the first mark after a LOAD that changes it. The picture of a save made at dusk or by night.
 
 **Amends.** `SAV-1809`.
+
+**Amended.** `SAV-1809`: in two LOADs with the option set to 0 by a memory write, the routine used the option of the
+save at the first mark, and a night save showed daylight until then.
 
 ## Shared actors, row-0 Humans, loaded projectiles, patrol cursors, unlock refill and VirtualCasters (EXP-0752)
 

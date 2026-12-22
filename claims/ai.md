@@ -16060,8 +16060,8 @@ full health. The probes `L23595` and `L16733` were added without a plan commit.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | AI-1578 | First game: a casting structure reads bit 0 of matrix cell [structure owner][unit owner]. A spell row with Defensive 1 keeps units with the bit 0; every other spell keeps units with the bit 1. | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
-| AI-1579 | First game: each casting structure entry casts once in every AI pass that finds a target, one pass per 16 sub-ticks of the world step, with no pause of its own; the pass draws a new random target each time. | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
-| AI-1580 | First game: after the side rule (`AI-1578`) a casting structure leaves out only invisible units of the world list in range (that id 15 is Invisibility: Medium). Health, flight, summoning, fog, walls and height are not tested. | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
+| AI-1579 | First game: each casting structure entry casts once in every AI pass that finds a target, one pass per 16 sub-ticks of the world step, with no pause of its own; the pass draws a new random target each time. | High / Medium | ● active (amended) | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
+| AI-1580 | First game: after the side rule (`AI-1578`) a casting structure leaves out only invisible units of the world list in range (that id 15 is Invisibility: Medium). Health, flight, summoning, fog, walls and height are not tested. | High / Medium | ● active (amended) | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 | AI-1581 | First game: the pass of the casting structures runs only in the process that owns the server; a network client has no call to it. No script action was found that adds or removes such a caster (Medium). | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
 
 ### AI-1578
@@ -16144,6 +16144,14 @@ for the time in seconds and for what is seen: no run was made.
 
 **Extends.** `SAV-1860`, `SESS-199`, `MAGIC-433`, `MAGIC-435`.
 
+**Amended.** Runs of the EN original, missions 120 and 140, probe `L06047`; tables `casts.tsv`, `spans.tsv`,
+`hits.tsv`. The hero's start cell and, for mission 120, the mission number were written in memory; in the third entry of
+mission 140 the health of the party too. The first pass came at counter 6 and every later one 16 sub-ticks after the
+last: 30 passes in a row in mission 120, 16 in mission 140. Every entry with a unit in range cast once in every pass.
+Two and four entries cast in the order of the map file: 663, 664; and 670, 671, 33, 34. The target changed from pass to
+pass and differed between entries of one pass. Lightning took health 10 or 11 sub-ticks after the cast at 3 to 8 cells,
+12 to 44 points. The spacing is seen in play; the "about one cast a second" was not timed at the default speed.
+
 ### AI-1580
 
 Windows `evidence/nav/r2-rom1/q6-list.txt`, `q6-owner.txt`, `q6-setbit.txt`, `q6-pass.txt`, `evidence/nav/r1-rom1/q1-pick.txt`, `evidence/nav/r2-rom1/q4-admit.txt`,
@@ -16186,6 +16194,10 @@ Invisibility (`AI-998`, `AI-815`). Medium for the population of the world list a
 **Unknown.** The order in which the routines of `AI-1470` add units in one session. Its card names the run.
 
 **Extends.** `AI-797`, `SAV-1860`, `AI-998`, `AI-719`, `AI-1470`.
+
+**Amended.** Runs of the EN original, mission 140, table `casts.tsv`: a mage with health -2 was aimed at by two
+structures in one pass, and a mage with health -20 by two of four structures. So a body not yet torn down is drawn in
+play as well. The start cell was written in memory; the health was not.
 
 ### AI-1581
 

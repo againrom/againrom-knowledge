@@ -27,7 +27,7 @@ The Building damage resolver has the conditional position-key cleanup already
 bounded by `UNIT-STRUCTSTOP-066`. The builder's collection pointer is that global
 instance (SAV-1429), and the first list consumer is the AI pass below. Actual unlink,
 native callback/removal order remain Unknown. A LOAD builds no caster and leaves the list
-empty; the type-9 builder runs only on a map start (UNIT-615; outcome in play Medium). A class serializer's presence is not a SAV parent.
+empty; the type-9 builder runs only on a map start (UNIT-615; seen in two EN runs). A class serializer's presence is not a SAV parent.
 The caster's constructor has two rel32 callers and its vtable two stores; no
 routine read ticks it or calls a slot of it (Medium; SAV-1458 (partially retracted)). The AI pass
 `R1139` walks the list, picks a target within the caster's range byte of its

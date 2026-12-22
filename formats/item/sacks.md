@@ -106,7 +106,8 @@ Frames by value: 0 for 0..9, 1 for 10..99, 2 for 100..999, 3 for 1000..9999, 4 f
 Each power of ten starts its own frame. The sender has no test for 0; the value 0 is treated below. — `SESSION-211`
 
 In one EN run a sack whose value had been set to 0 in memory was sent with frame byte 0; values 14 to 1064 gave 1 to 3
-(SESS-311, High for the bytes).
+(SESS-311, High for the bytes). A document, price -1, dropped alone made a sack of value -1; byte 0, the small frame, and the
+same after SAVE and LOAD (SESS-319).
 
 Because `_ftol` truncates toward zero rather than flooring, and `log10(x)` for `x` on
 `[1, ∞)` is non-negative, truncation and flooring agree over that whole range — but "the
@@ -238,7 +239,8 @@ In EN runs of mission 10 the Sack slot held the live address at mission start an
 and stored new addresses (MOVE-436).
 
 In one EN run gold dragged from the pack onto the ground fell in the hero's own cell, with one message 0x7a, and was
-drawn as soon as he left it (ANIM-479, Medium).
+drawn as soon as he left it (ANIM-479, Medium). After SAVE and LOAD a gold sack was drawn in the first picture, also with the
+party 8 cells away and the sack on the dark edge of the seen ground (ANIM-436).
 
 First-game order of a dead hero's items: with the pack's insert index at the constructor's 10000 the shield, weapon and worn
 cells 1..12 follow the carried items; after an equip from pack cell i, or a pickup with index i, they stand in reverse (worn 12..1, weapon, shield)
@@ -256,6 +258,9 @@ ITEM-315
 
 A sent cell that refuses the sack needs a primary that stands on blocked ground. The one way found is a raised Ghost selected
 alone while gold is in hand (Medium: read statically, not seen). — MENU-438
+
+In one EN run bit 0 was written into the plane byte of the hero's cell: 1000 gold released there left the purse and made no
+sack; with the byte put back the same drop made one (ITEM-311, MENU-438). A cell that refuses by itself was not used.
 
 In one EN run the first Drop Gold panel turned a typed 500 into 5000, a reopened one a typed 7 into 07; its corner was
 x 100, y H-200 (MENU-433, High for the pictures).

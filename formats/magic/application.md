@@ -477,7 +477,8 @@ That prediction was not run. A temporary caster built for states `0x0d` and `0x0
 `+0x70` zero from its constructors, and no call site of its builder assigns either (`MAGIC-235`); the selector
 reads the caster's owner byte and its group list with no null test, so the same prediction covers a spell-14
 cast by that caster. The first unguarded read is the owner read inside the helper called at selector entry,
-before the group read and the empty-list test; no try block is in the frames read (`MAGIC-241`). Whether a later tick
+before the group read and the empty-list test; no try block is in the frames read (`MAGIC-241`). One launch with the spell of a
+casting structure written in memory to 14 ended with that fault at the first cast after the write (`MAGIC-241`). Whether a later tick
 assigns an owner is Unknown.
 
 The loop of `R0269` applies each list entry, primary first, through the same application entry as every

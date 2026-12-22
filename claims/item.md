@@ -5264,7 +5264,7 @@ read `+0xf9..+0xfb` and the blow's elemental kind after taking the armour off, t
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-311 | Loot goes only to its one drop cell: a sack there absorbs it, else a new Sack is registered. A cell with dynamic bit 0 refuses it; the Sack is deleted with container and gold (Medium). No other cell is searched in the routes read. | High / Medium | ● active (amended, branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+| ITEM-311 | Loot goes only to its one drop cell: a sack there absorbs it, else a new Sack is registered. A cell with dynamic bit 0 refuses it; the Sack is deleted with container and gold (Medium). No other cell is searched in the routes read. | High / Medium | ● active (amended, branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 
 ### ITEM-311
 
@@ -5319,6 +5319,12 @@ High / Medium): four Water cells read dynamic bit 0 set; no item drop was produc
 refusal on Water stays unobserved. By `MENU-321`: "the clicked cell" of a gold drop is the server's reading of the command's cell; the client's two gold senders never put a clicked ground cell there.
 
 **Amended.** By `MENU-438`: the cell of a gold drop is the hero's (dialog), the primary's, or that of a human within 2 cells of the primary (map release). One way was found to make it a cell with bit 0 (Medium: static, not seen).
+
+**Amended.** Run of the EN original, table `golddrop.tsv`, with bit 0 of the dynamic plane byte of the hero's cell
+written in memory. 1000 gold released there: the purse was debited (`L18954`), `R0938` took its refusal way
+(`L24138`), no sack message was sent and no sack was seen. With the byte put back the same drop made a sack in that
+cell. So the gold of a refused drop is lost; seen once, on a cell made to refuse by the write. A cell that refuses by
+itself (Water, a building) was not used and stays Unknown.
 
 ## A gold drop toward Water and the dynamic byte of Water cells in the original (EXP-0687)
 
@@ -5404,7 +5410,7 @@ over water.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-320 | A Sack with `+0x1c` of 0 or below sends frame byte 0 if the x87 control word has the invalid mask set (not observed): log10 leaves infinity or NaN in st0, _ftol stores the integer indefinite (low byte 0), the client keeps 0. | High / Medium | ● active | [EXP-0691](../experiments/EXP-0691-rom1-magic-move-save/) |
+| ITEM-320 | A Sack with `+0x1c` of 0 or below sends frame byte 0 if the x87 control word has the invalid mask set (not observed): log10 leaves infinity or NaN in st0, _ftol stores the integer indefinite (low byte 0), the client keeps 0. | High / Medium | ● active (amended) | [EXP-0691](../experiments/EXP-0691-rom1-magic-move-save/), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 | ITEM-321 | `backpack/sprites.256` holds six frames, all 32 x 32, whose literal pixels rise with the index (70, 89, 115, 155, 216, 317); frame 5, the clamp maximum, is the largest by that count (Medium that literal pixels are what is drawn). | High / Medium | ● active | [EXP-0691](../experiments/EXP-0691-rom1-magic-move-save/) |
 
 ### ITEM-320
@@ -5469,6 +5475,8 @@ and is not settled here.
 **Amends.** `ITEM-138`: its Unknown on the stored byte for a non-positive `Sack+0x1c` is answered (0). `TOWN-595`:
 its Unknown on the `_ftol` result is answered here and on the frame sizes by `ITEM-321`. **Extends.** `ITEM-136`,
 `ITEM-137`, `MOVE-230`, `FAME-027`, `MISSION-107`, `MAGIC-572`.
+
+**Amended.** `SESS-319`: seen in play for the value -1: byte 0 at `L04910`, no fault.
 
 ### ITEM-321
 

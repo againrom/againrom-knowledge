@@ -1713,7 +1713,7 @@ Windows `evidence/nav/r1-rom1/q12-loader.txt`, `q12-loader-2.txt`, `q12-loader-3
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-211 | A sack of value 0 draws frame 0; values 1, 10, 100, 1000 and 10,000 draw frames 0 to 4, and 100,000 and above frame 5; the sender has no test for 0 and relies on the converted minus infinity (Medium). | High / Medium | ● active (amended) | [EXP-0732](../experiments/EXP-0732-rom1-saves-2/) |
+| SESSION-211 | A sack of value 0 draws frame 0; values 1, 10, 100, 1000 and 10,000 draw frames 0 to 4, and 100,000 and above frame 5; the sender has no test for 0 and relies on the converted minus infinity (Medium). | High / Medium | ● active (amended) | [EXP-0732](../experiments/EXP-0732-rom1-saves-2/), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 | SESSION-212 | Roam (group order 0x11) redraws a direction with no count limit: a rectangle that holds none of the eight cells 20 away from the post loops forever; the generator state is one clock-seeded per-thread word no serializer read here writes. | High / Medium / Unknown | ● active | [EXP-0732](../experiments/EXP-0732-rom1-saves-2/) |
 | SESSION-213 | The entry message gives an actor off its cell centre the centre of its mover's cell `+0x06/+0x07`, not its position; with stage 0 in the message its new drawable starts there with action `+0x84` 0 (Medium); later frames are Unknown. | High / Medium / Unknown | ● active | [EXP-0732](../experiments/EXP-0732-rom1-saves-2/) |
 
@@ -1749,6 +1749,9 @@ in `MAGIC-572` keep it; an unmasked invalid operation would raise an exception i
 
 **Amended.** `SESS-311` gives byte 0 for a value written to 0. The run line stays open: no item of price 0 was dropped
 and the control word was not read.
+
+**Amended.** `SESS-319`: a document dropped alone makes a sack of value -1, which sends byte 0 and draws the small
+frame.
 
 ### SESSION-212
 
@@ -2042,7 +2045,7 @@ not read, and no picture was compared.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESS-311 | EN run, sack value set to 0 by a memory write: the sender `L03104` puts byte 0 into the sack message and nothing fails. Drop Gold confirmed once with 0 sent no sack; an item of price 0 was not tried. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| SESS-311 | EN run, sack value set to 0 by a memory write: the sender `L03104` puts byte 0 into the sack message and nothing fails. Drop Gold confirmed once with 0 sent no sack; an item of price 0 was not tried. | High / Medium | ✔ promoted (amended) | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 
 ### SESS-311
 
@@ -2060,3 +2063,29 @@ EN `rom.exe`, 800x600, run by `tools/origrun`; launch 7. Table `evidence/derived
 **Unknown.** Whether play makes a sack of value 0: no item of price 0 was dropped. The control word at the sender.
 
 **Amends.** `SESSION-211`.
+
+**Amended.** `SESS-319`: play makes a sack of value -1, from a document; its byte is 0. No sack of value 0 was seen. The
+control word was not read.
+
+## Runs of the original: a document on the ground (EXP-0758)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESS-319 | EN run: a quest document dropped alone makes a sack of value -1; the message carries byte 0, the small sack is drawn, and SAVE and LOAD keep value and picture. | High / Medium | ✔ promoted | [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
+
+### SESS-319
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3, mission 31, from a town save the original wrote. Table `evidence/derived/sack.tsv`; probes at
+`L03747` and `L04910`.
+
+- The document was dragged from the pack onto the ground. The pack cell was empty afterwards, and the sender `L03104` ran once: value -1, byte 0. The client arm
+  `L04890` ran once.
+- The value is gold plus the sum of the item prices (`ITEM-SACK-010`); the shop lists the document at price -1 (`SHOP-161`).
+- The small sack stood in the hero's former cell when he walked off, and again after SAVE and LOAD, when the sender read -1 and sent 0.
+- The other four sacks of the map had the values 200, 300 and 400 with byte 2 and 1064 with byte 3.
+
+**Confidence.** High for the values and bytes. Medium that every document behaves so: one item was dropped.
+
+**Unknown.** An item of price exactly 0. The x87 control word at the sender.
+
+**Amends.** `SESS-311`, `SESSION-211`, `ITEM-320`.

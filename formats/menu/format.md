@@ -786,7 +786,7 @@ The name of `#kill <name>` is compared case-sensitively under every system code 
   arm. Medium that the list is complete. — MENU-319
 - At a wide frame the map view, the column, the two lower strips and the chat entry follow the frame; the 640x480 pages
   are centred; the column's widgets are literals, and Drop Gold is a literal box at x 100, y H-200. Rectangles of other
-  builders are Unknown. — MENU-320
+  builders are Unknown. At 1024x768 the document page was seen at x 192 to 831, y 144 to 623. — MENU-320
 - In one EN run the first Drop Gold panel turned a typed 500 into 5000, a reopened one a typed 7 into 07; its corner
   was x 100, y H-200 (MENU-433, High for the pictures).
 - Drop Gold reopens with "0", the old caret and selection, and focus on the next focusable child. The first open has the
@@ -797,6 +797,7 @@ The name of `#kill <name>` is compared case-sensitively under every system code 
   static reading: a raised Ghost of the player on Water, added by Shift+digit or key E and then selected alone by the digit,
   when it precedes the hero in the map walk. The release then sends its cell and the gold is lost (Medium, not seen). A release with a selection count other than 1 deletes the
   held gold and sends no command. — MENU-438
+- In an EN run a release over open ground sent the selected hero's cell; with that cell made to refuse, the gold was lost (MENU-438).
 - Bits of `+0x3dc`: 0 map, 1 shop, 2 inn, 3 and 15 a modal (bit 3 has other setters), 4 world map, 5 school, 6 credits, 7 main menu, 8 a timed
   sequence without a found sender, 9 statistics page, 10 character list, 11 hero creation, 12 hall of fame, 13 logos and
   films, 14 documents. The town has none. `inn_ssi.wav` plays over the credits. `tune=N` is a track

@@ -3724,7 +3724,7 @@ direct calls and aligned pointers to the three senders. That no other routine se
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-615 | First game: after a LOAD of a mission save the caster list is empty. The type-9 builder `R0461` runs only on a map start, so a structure that cast before the SAVE casts no more (outcome Medium: no run). | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
+| UNIT-615 | First game: after a LOAD of a mission save the caster list is empty. The type-9 builder `R0461` runs only on a map start, so a structure that cast before the SAVE casts no more (seen after one LOAD each on missions 120 and 140). | High / Medium | ● active (amended) | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 | UNIT-616 | First game: a hit whose damage less 5 reaches a structure's health releases its casters; health 0 stored by a script does not. No other end and no later writer of the casters' owner was found (both Medium). | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
 
 ### UNIT-615
@@ -3764,6 +3764,13 @@ range; read the head `[L24091]` before and after and log `R1137`.
 **Amends.** `SAV-1439` and `SAV-1458` (their Unknown on the caster after LOAD), `SAV-1458` and `ALM-362` (the nine accessor sites).
 **Extends.** `SAV-1860`, `UNIT-T9LIFE-111`, `SESS-087`, `SAV-1643`.
 
+**Amended.** Runs of the EN original, one LOAD on each of two missions; tables `casterlist.tsv`, `spans.tsv`. Mission
+120: the list held 1 caster before SAVE and after it, and a null head and count 0 after LOAD; no cast came in the 625
+sub-ticks logged after it; two units stood in range for about the first 390 (run notes). Mission 140: 13 casters before
+SAVE, 0 after LOAD, no cast in 66 sub-ticks, four passes, with the party in range of four structures. A bolt in flight
+at the SAVE still hit after the LOAD, and Poison Cloud cells laid before the SAVE went on hurting. The start cells, the
+mission number of 120 and the health in 140 were written in memory.
+
 ### UNIT-616
 
 Windows `evidence/nav/r2-rom1/q7-strike.txt`, `q7-arm.txt`, `evidence/nav/r3-rom1/q7-iter.txt`, `q7-key.txt`, `evidence/nav/r4-rom1/q7-owner.txt`; census `evidence/census/wlist.txt`.
@@ -3796,3 +3803,39 @@ not see computed addresses, and the writers of `Building+0x14` were not searched
 **Unknown.** Whether any routine gives a standing structure another owner. Run: none is known that would do it.
 
 **Extends.** `UNIT-258`, `SAV-1860`, `TRIG-CHECK-053`, `PARTY-039`.
+
+## Runs of the original: a victim no 2x2 unit can reach (EXP-0758)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-637 | EN run, targets and barred cells written in memory: a 2x2 troll left a written victim it could not get to and was back on the unit beside it within 13 sub-ticks; with no unit in reach it kept its victim and stood for 650 sub-ticks. | Medium | ✔ promoted | [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
+
+### UNIT-637
+
+EN `rom.exe`, mission 121, run by `tools/origrun`; launches 2 and 4. Table `evidence/derived/troll.tsv`: troll id 68, order kind byte `+8` and target
+`+0xc` of the record `actor+0x158`, read at every sub-tick.
+
+- A victim others stand around, launch 2. The party held four cells of the bridge. The troll at 34,15 struck the unit at
+  36,15. Its target was written to the unit at 37,15 or 37,16, behind the first row, four times. It was back on the unit
+  at 36,15 after 3, 2, at most 1 and 13 sub-ticks; the longest wait was the rest of a strike.
+- No free cell at all, launch 4. The unit at 37,15 had three water cells on its north side, two units beside it and
+  three cells barred by a memory write. The target written to it was gone after 3 and 1 sub-ticks; the troll went on
+  with the unit next to it.
+- No victim in reach, launch 4. Both cells of the bridge's west end were barred by a memory write, one unit stood at
+  36,15 and the rest out of the fight. The troll walked from 32,15 to 33,15 and stopped there. For 650 sub-ticks its
+  target stayed the unit at 36,15. Its order kind was 5 (pursue) at counter 6 modulo 16 and 11 one sub-tick later, in
+  every pass but one (counter 1110: ten sub-ticks later). It did not go round, back or away.
+- The two cells were then set free. The next pass sent it to 34,15 and it fought on.
+- Not written: launch 4, counters 218 to 700. The troll stood at 32,17 and kept the mage, two or more cells off, as its
+  target, with kind 5 in each of 30 passes and 11 after it in 17; in the other 13 its action was 0x1a. Two other units
+  stood at the west end of the bridge and were not taken. Whether they could be reached was not tested.
+- Kind 11 with the target kept is the refused search of `AI-864`.
+
+**Confidence.** Medium: the troll, the cells and the health were set up by memory writes (start cell, health of party
+and troll, order target, plane bytes), and one map was used. No reachable, distant victim was written as a control. The
+alternatives of the question, dropping the order and walking away, were not seen.
+
+**Unknown.** Which rule decides between keeping an unreached victim and taking another. A victim closed in by units
+alone, with no written cell. A wait longer than 650 sub-ticks.
+
+**Extends.** `AI-864`, `UNIT-625`, `TERR-PASS-073`.

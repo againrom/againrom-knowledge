@@ -9,6 +9,8 @@ H and maximum HP M. For positive M its colour family is red when
 H < floor(M/4), yellow when H < floor(M/2), otherwise green. Equality
 advances to the next family. These comparisons truncate the maximum
 before comparison; M=101 changes colour at H=25 and H=50.
+Pictures of the original show yellow at four shares from 26 to 39 per cent and green at four from 52 to 66; the edges are
+the static rule's.
 — TERR-224
 
 Four filled rows run from Y-2 through Y+1. Their source RGB components
@@ -50,6 +52,7 @@ Fill starts at L+4 inside `[L+4,R-4)`. Length is the signed quotient
 quotient becomes one pixel only when current HP is nonzero; a zero mana
 quotient always becomes one pixel, including current mana zero.
 There is no clamp to W. The pixel writers separately clip to the viewport.
+Eight bars of 24 inner pixels in two pictures have this length.
 — TERR-227
 
 The channel masks are those the primary surface reports when the mode is set, so

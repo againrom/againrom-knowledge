@@ -1716,7 +1716,7 @@ cards. The next free `magic.md` id is `MAGIC-237`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-235 | A temporary caster built by R0914 has owner (+0x14) and group (+0x70) zero from its constructors, no call site of its two wrappers assigns either, and the Prismatic Spray selector reads both without a null test. | High / Medium / Unknown | ● active (amended) | [EXP-0443](../experiments/EXP-0443-footprint-slot/EXP-0443.md) |
+| MAGIC-235 | A temporary caster built by R0914 has owner (+0x14) and group (+0x70) zero from its constructors, no call site of its two wrappers assigns either, and the Prismatic Spray selector reads both without a null test. | High / Medium / Unknown | ● active (amended) | [EXP-0443](../experiments/EXP-0443-footprint-slot/EXP-0443.md), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 
 ### MAGIC-235
 
@@ -1778,6 +1778,9 @@ a state routine of the new object assigns an owner on a later tick. Where the re
 one-instruction reads at the callers named above.
 
 **Amended.** The selector's unguarded reads are located by `MAGIC-241`: the owner read at `L06071` in `R0126`, called at selector entry, comes before the group read named above. The rest of the claim stands.
+
+**Amended.** `MAGIC-241`: one structure's cast, its spell byte written in memory from 13 to 14, ended the program at the
+owner read, once. No script cast was run.
 
 ## Slot-drawn creature casts: aim, execution and retention
 
@@ -1973,7 +1976,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs, sha25
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-241 | A spell 14 cast by a R0914-built caster reads the null owner +0x14 unguarded in R0126, called at selector entry before the group read and the empty-list test; a null primary faults earlier. | Medium / Unknown | ● active (amended) | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
+| MAGIC-241 | A spell 14 cast by a R0914-built caster reads the null owner +0x14 unguarded in R0126, called at selector entry before the group read and the empty-list test; a null primary faults earlier. | Medium / Unknown | ● active (amended) | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 | MAGIC-242 | The Prismatic Spray heading is an 8-way multiple of 0x20 from the signs and a 2:1 magnitude test of the fine centres, each P + (n-1)*128 including the sub-cell; the selector ranks by edge gap and turn cost. | High / Medium | ● active (amended) | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
 | MAGIC-243 | No facing test is found in the three routines read (R0268, R0269, the selector); book and scroll casts are gated upstream by executor row 8 or 9 and a weapon cast by rows 5 and 6, not row 2 (Medium). | High / Medium / Unknown | ● active | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
 
@@ -1998,6 +2001,12 @@ The three frames read (`R0269`, the actor tick `R0037`, the teardown `R0208`) ha
 
 **Amended.** By `MAGIC-863`: a script is not the only source. Three type-9 structure entries of the EN map `Horror.alm` hold spell 14, and their cast
 goes through the same builder `R0914`. The RU root holds none.
+
+**Amended.** One launch of the EN original, mission 120, with the spell byte of the one structure entry written in
+memory from 13 to 14. In the sub-tick of the first cast after the write the program stopped with an access violation at
+`L06072`, a read at the null owner plus 4: the address and the place named here. No ray was made. Seen once. The map
+census of this run found spell 14 in no type-7 script record of the installed EN maps; it stands only in three structure
+records of `Horror.alm`, which was not run.
 
 ### MAGIC-242
 
@@ -8058,7 +8067,7 @@ power to `+0x104`, and the block at `+0xfe` folds onto the live block at `+0xbe`
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MAGIC-862 | First game: a structure's cast costs no mana and has power min(byte 1 of its payload, 100). Damage, duration and resistance follow the common rules (Medium), but Fire Sacrifice and Control Spirit read the caster. | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
-| MAGIC-863 | Installed first-game maps: 206 EN and 60 RU structure records hold 25 and 14 spells. 33 EN and 4 RU records hold a Defensive spell, for the owner's own side and neutrals (`AI-1578`); the rest are for its enemies. | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
+| MAGIC-863 | Installed first-game maps: 206 EN and 60 RU structure records hold 25 and 14 spells. 33 EN and 4 RU records hold a Defensive spell, for the owner's own side and neutrals (`AI-1578`); the rest are for its enemies. | High / Medium | ● active (amended) | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 
 ### MAGIC-862
 
@@ -8141,3 +8150,8 @@ start, which play can change, and it takes the player named Self as the hero's.
 **Unknown.** The Prismatic Spray fault. Run: EN original, `Horror.alm`, bring a unit its owner holds hostile within 8 cells of cell 131,155; read the exception address.
 
 **Amends.** `MAGIC-241`: installed structure entries, not only scripts, can make such a caster. **Extends.** `ALM-361`, `MAGIC-434`, `AI-1578`.
+
+**Amended.** Runs of the EN original, table `casts.tsv`: mission 120, structure at 88,82, spell 13, power 99; mission
+140, structures 663 (spell 3), 664 (spell 2), 670 and 671 (spell 8), 33 and 34 (spell 21), all power 99, aimed at the
+hero's party. The start cells were written in memory. The Prismatic Spray fault was seen once on mission 120 with a
+written spell (`MAGIC-241`); for `Horror.alm` it stays Medium.

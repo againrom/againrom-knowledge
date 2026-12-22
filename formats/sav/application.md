@@ -223,7 +223,9 @@ bit 14 or 15 before the Fog OR. The files do not separate a rebuilt plane from
 a kept one. — SAV-1312, SAV-1308, SAV-1246
 
 In one EN run the light routine ran on LOAD with the Day/Night option held before it; 2.5 s later the option read as in
-the save, and the game speed was that of the save (SAV-1884, High for the logged entries).
+the save, and the game speed was that of the save (SAV-1884, High for the logged entries). At dusk the relight took the saved
+minute, not the last 20-minute mark; a night save loaded with the option set to 0 in memory before it showed
+daylight until the next mark (SAV-1809).
 
 ## Projectiles
 
