@@ -504,6 +504,9 @@ state inside it. The facing field comes from the current direction byte, not
 the wanted one. The first turn message `0x6d` can follow in the actor pass of
 the same sub-tick at the earliest (Medium). — SAV-1797
 
+In one EN run nine SAVE and LOAD pairs went on from the next counter with mover bytes equal to those of the unbroken
+run, for walking, turning, casting and resting heroes; the turn sent no new 0x6d (SAV-1879, High for these pairs).
+
 A party hero dead at stage 2 to 4 gets a new drawable with class byte 0, and its
 class is derived from the slots of its body (Medium for the picture). — UNIT-451
 
@@ -598,6 +601,9 @@ A book cast saved in its wind-up continues: LOAD restores action `+54`, phase `+
 cell `+60/61`, Spell `+64`, countdown `+6c`, done `+136` and the order, and the countdown runs on.
 A cast saved before the wind-up starts from its order fields. In the bodies read, mana is
 charged only in phase 0 (Medium for the first pass after LOAD). — SAV-1807
+
+In one EN run a fireball saved with raised arms was released after LOAD at the counter of the unbroken run; one saved
+before the raise turned and raised at the same counters and ended one sub-tick earlier (SAV-1880, Medium).
 
 An unfinished cast by stage: a book cast keeps its Spell at `+64` through recovery; a scroll or weapon release stores 0
 at `+64` and `+68`. The cut routine `R1380`, called only by two restore sequences, stores 0 at `+64`, `+58`, `+54` and `+50`

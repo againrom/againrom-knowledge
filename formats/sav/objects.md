@@ -86,7 +86,8 @@ reaches the instant dispatcher `R0262`, which calls temporary-caster wrappers
 archive creators of a load call none of the three cast-time effect constructors;
 each has one caller, inside the cast routine, so an effect they build after a
 load comes from a cast (High / Medium). No routine read ticks the type-9
-structure caster (Medium; register-held calls are outside the census). The AI
+structure caster (Medium; register-held calls are outside the census), and LOAD builds
+none (UNIT-615). The AI
 pass walks the caster list and casts from each caster's payload cell; no other
 reference to a caster was found (Medium).
 — SAV-1409, SAV-1427, SAV-1429, SAV-1457, SAV-1458 (partially retracted), SAV-1459, SAV-1860
@@ -466,3 +467,5 @@ When a Building's computed damage reaches its HP, `R0653` releases the entries o
   object is still allocated on the dead list; that no routine clears the pointer is Medium; a caster with `+0x3c` = 0 is never stored (SAV-1787).
 - A cast-built SpellTransport comes from an uncleared small-block pool, and no constructor, cast or tick store reaches
   Token `+0x08` and `+0x0c`. The values of a first SAVE are residue (Medium) and are not fixed (SAV-1789, MAGIC-413).
+- In two saves of the same cast the SpellTransport fields Token `+0x08` and `+0x0c` held different leftover values
+  (SAV-1883, High for the two saves).

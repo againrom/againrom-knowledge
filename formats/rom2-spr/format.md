@@ -287,8 +287,9 @@ R2-ENGINE-448, R2-ENGINE-995
 A structure with LightRadius R above 0 and health above 0 stores one value at the corners of its footprint
 box moved by R - 1 in x and y (not widened): 32, or with LightPulse P a value that rises and falls by P about
 32 over 2P view ticks. Option words: `L2.02187` Lighting, `L2.02191` Animation, `L2.05572` Shadows, each 1
-by default; Animation off also turns Lighting off (R2-ENGINE-5261, High / Medium). The tick counter is not
-reset at a mission start (R2-ENGINE-5250, High / Medium).
+by default; Animation off also turns Lighting off (R2-ENGINE-5261, High / Medium). Five classes ship with a radius, each 1: IDs 12, 13, 15, 16, 53; an EN run
+saw the ground beside two of them up to 14 of 255 grey levels brighter with the option on (R2-ENGINE-5261). The tick counter is not
+reset at a mission start (R2-ENGINE-5250, High / Medium). One EN run saw it grow from mission 10 into mission 20 and stand still under a dialogue (R2-ENGINE-5250).
 
 The terrain draw skips a cell whose four corners are unlit. Otherwise each
 corner takes the lower of its light byte and the terrain's own corner shade,

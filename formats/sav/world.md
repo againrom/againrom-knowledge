@@ -39,8 +39,9 @@ iterator gives 0 for an empty list (SESS-239). LOAD adds a node per reference
 without a test for a duplicate. The caster of a SpellEffect is
 not saved. A standing Building keeps its saved body fields and has no effect
 object created by the load; the factory that picks the SpellEffect constructor
-on LOAD is not identified. Whether a standing Building creates effects after
-the load is Unknown. — SAV-1439, SAV-1011
+on LOAD is not identified. A structure that cast from type-9 entries has no
+caster after the load and casts nothing (outcome Medium: no run; UNIT-615). Whether a
+standing Building creates effects by another route is Unknown. — SAV-1439, SAV-1011
 
 In an EN run reloaded AreaEffects ticked with a null caster after LOAD (Medium: one run). — MAGIC-730, SAV-1011
 

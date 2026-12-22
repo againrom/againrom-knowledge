@@ -3750,6 +3750,8 @@ have 34 call sites, nine of them in routines that were not read: `L02158`, `L021
 **Amended.** By `SAV-1860`: `R1139` reads the two cell bytes at `L23662`, `L23663`, `L23664` and `L23665`. It walks the caster list inline, so the census of the list accessors
 did not show it. The clauses "no reader of those bytes was found", "effect Unknown" and "the cell decides nothing" are replaced.
 
+**Amended.** By `UNIT-615`: the nine accessor sites named under Confidence are read. None reads the caster list.
+
 ### ALM-363
 
 Windows `q4-*` and censuses `q4-*` of the plans `e1-editor`, `e3-editor` and `e4-editor`; `evidence/data/dialog-list.txt`.

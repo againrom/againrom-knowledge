@@ -19106,6 +19106,9 @@ Listings EXP-0672 `evidence/n2/listings/w-R0414-1.txt` (the Building and SpellEf
 
 **Amended.** The iterator returns 0 on an empty container and at the end, and fixes the next node before it returns the payload (`SESS-239`).
 
+**Amended.** By `UNIT-615`: LOAD rebuilds no VirtualCaster, so a Building whose effects came from a type-9 entry creates none after LOAD
+(outcome Medium: no run). Effects a Building may get by another route stay Unknown.
+
 ### SAV-1440
 
 Listings EXP-0672 `evidence/n3/listings/w-L19116.txt` (rand), `evidence/n2/listings/w-R0291.txt` (srand), `evidence/n1/listings/w-R0576.txt`, `evidence/n2/listings/w-R0414-1.txt`; callers `evidence/n3/callers.tsv`, `evidence/n2/callers.tsv`; `evidence/state-keys.tsv`.
@@ -19254,7 +19257,7 @@ Derived tables EXP-0676 `evidence/d6/hire-typeword.tsv` (54 hire names) and `evi
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SAV-1457 | The phase-12 walker `L18977` calls slot `+0x14` of each structure element, then `R0948`; the Building and Shop bodies read create no spell effect; the Outpost body reaches the instant dispatcher `R0262` (cast outcome Unknown). | High / Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
-| SAV-1458 | The VirtualCaster has two constructor callers and two vtable stores; no routine read ticks it or calls a slot; the accessor sites in `L02158..L19165` are unread. | Medium | ● active (amended, partially retracted) | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
+| SAV-1458 | The VirtualCaster has two constructor callers and two vtable stores; no routine read ticks it or calls a slot; the accessor sites in `L02158..L19165` serve other arrays (`UNIT-615`). | Medium | ● active (amended, partially retracted) | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
 | SAV-1459 | The archive creators of a load end at the base constructor `L08020` and call none of the cast-time constructors `R1046`, `R0652`, `R0633`; each has one rel32 caller, inside `R0003`. | High / Medium | ● active | [EXP-0673](../experiments/EXP-0673-rom1-open-unknowns/) |
 
 ### SAV-1457
@@ -19293,6 +19296,9 @@ Census `evidence/p1/callers.tsv`, `evidence/p1/dwordrefs.tsv`, `evidence/p4/call
 
 **Amended.** By `SAV-1860`: the clause "no read routine starts a cast from it" is withdrawn from the headline and the reading. The AI pass `R1139` walks the caster list and casts through
 `R1137` at a target near each caster's payload cell. The routines `L02158..L19165` stay unread.
+
+**Amended.** By `UNIT-615`: the nine accessor sites in `L02158..L19165` are read. They serve arrays of the map reader and of one type-9 record,
+not the caster list. The list is empty after LOAD and `R0461` does not run there (outcome Medium: no run).
 
 ### SAV-1459
 
@@ -20160,12 +20166,12 @@ naming `L08064` were not searched.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-1807 | ROM1 LOAD restores countdown, phase, action, target, cell, Spell and order of a book cast. A cast saved in its wind-up then counts on to its release; one saved earlier starts from its order fields (both composed, Medium). | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
+| SAV-1807 | ROM1 LOAD restores countdown, phase, action, target, cell, Spell and order of a book cast. A cast saved in its wind-up then counts on to its release; one saved earlier starts from its order fields (both composed, Medium). | High / Medium | ✔ promoted (amended) | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
 | SAV-1808 | A late corpse holds no cell occupancy after ROM1 LOAD: teardown empties its slot, LOAD copies saved cells and no direct call inserts it again (Medium beyond those); no cell record names any of 113 dead-list entries in 27 original saves. | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
-| SAV-1809 | ROM1: on LOAD the map message forces a relight for the saved minute with the ShowTimeFlow value held before the LOAD (0: fixed light). The first frame has it, until the next 20-minute mark or key N (Medium: no other relight). | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
+| SAV-1809 | ROM1: on LOAD the map message forces a relight for the saved minute with the ShowTimeFlow value held before the LOAD (0: fixed light). The first frame has it, until the next 20-minute mark or key N (Medium: no other relight). | High / Medium | ✔ promoted (amended) | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
 | SAV-1810 | After a ROM1 LOAD a script node reaches the last inserted Group with its id: a runtime Group appended to a Player hides that Player's authored Group of the same id, and a later Player's Group hides both (Medium). | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
 | SAV-1811 | Cell 64,65 of two mission-91 saves not written by ROM1 holds dynamic 0x60, static 0, no record and no mover's claim; with no event there no tick routine found changes them (Medium). A claimed cell in original saves looks the same. | High / Medium / Unknown | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
-| SAV-1812 | After a ROM1 LOAD a projectile's cell, screen place and height derive from map point 0,0, not from its saved x,y, until its first driver call and the next view rebuild; picture, frame and heading come from the save. | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
+| SAV-1812 | After a ROM1 LOAD a projectile's cell, screen place and height derive from map point 0,0, not from its saved x,y, until its first driver call and the next view rebuild; picture, frame and heading come from the save. | High / Medium | ✔ promoted (amended) | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
 | SAV-1813 | A map-born ROM1 Unit or Human starts from constructor values and its row; the first SAVE also writes 7 bytes no constructor read here sets: `+0x6c`, `+0xbc/bd`, `+0x12a/12b` and Position `+6/7` (Medium: later stores). | High / Medium / Unknown | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
 
 ### SAV-1807
@@ -20193,6 +20199,8 @@ composed from these bodies, not run.
 `+0x58`, `+0x6c`, `+0x64` and mana on each tick.
 
 **Extends.** `MAGIC-377`, `SAV-1262`, `SAV-1771`, `SAV-1773`.
+
+**Amended.** `SAV-1880` answers the run line.
 
 ### SAV-1808
 
@@ -20257,6 +20265,8 @@ the same ShowTimeFlow value before the LOAD and once with the other, and read `L
 `L02293` and terrain `+0x20` at the first frame.
 
 **Amends.** `SAV-1246`, `SAV-1312`, `TERR-FOG-279`: the dispatch to `R0514` is read. **Extends.** `TERR-LIGHT-108`, `TERR-LIGHT-114`, `TERR-LIGHT-151`.
+
+**Amended.** `SAV-1884` answers the run line by day; the picture at dusk stays open.
 
 ### SAV-1810
 
@@ -20337,6 +20347,8 @@ no other writer that names a loaded record, but copies through a register base a
 
 **Amends.** `SAV-1203`: the rebuild precedes the driver in the first pass, and the writers of the cache are listed.
 
+**Amended.** `SAV-1881` observes the fields for a fireball; the picture at the map's corner stays open.
+
 ### SAV-1813
 
 Windows `evidence/nav/r2-rom1/q8-token.txt`, `q8-ctor.txt`, `q8-init.txt`, `q8-defaults.txt`, `q8-mover.txt`, `q8-order.txt`, `q8-position.txt`,
@@ -20375,7 +20387,7 @@ SAVE. Unknown which actor fields the first sub-tick changes: the idle arm of the
 |---|---|---|---|---|
 | SAV-1795 | After a ROM1 mission LOAD the traced direct calls of the archive arm and of session entry move no item between party members; entry skips the placement that adds `Quest Documents` because the LOAD's start argument is nonzero. | High / Medium / Unknown | ✔ promoted | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md) |
 | SAV-1796 | After a local ROM1 LOAD the active client is the first saved Player record: the join sends the constant name `Self`, which the local server replaces with the first record's own name; the typed name is not used (composition Medium). | High / Medium / Unknown | ✔ promoted | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md) |
-| SAV-1797 | After a ROM1 LOAD the entry state sends each actor's stored current facing first; the first turn message 0x6d can follow at the earliest in the actor pass of the same first sub-tick, which the start pumps before play (Medium). | High / Medium / Unknown | ✔ promoted | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md) |
+| SAV-1797 | After a ROM1 LOAD the entry state sends each actor's stored current facing first; the first turn message 0x6d can follow at the earliest in the actor pass of the same first sub-tick, which the start pumps before play (Medium). | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md) |
 | SAV-1798 | A ROM1 town SAV written after a won mission holds tavern word 0 until a tavern exit with a hire, and 15 zero hire flags until a hire in the tavern (Medium); that exit stores the price, and each hired type has flag 1. | High / Medium / Unknown | ✔ promoted | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md) |
 | SAV-1799 | ROM1's city move and Sell run no registered callback found (Medium), only direct calls and class virtual slots; before it writes, SAVE deletes every empty Group of each Player with `+0x28` = 0 from the live game. | High / Medium / Unknown | ✔ promoted | [EXP-0736](../experiments/EXP-0736-rom1-saves-4/EXP-0736.md) |
 
@@ -20469,6 +20481,8 @@ first frames.
 
 **Amends.** `SAV-1118`: one pre-play sub-tick runs on a local LOAD, and the entry state is sent in it.
 
+**Amended.** `SAV-1879` sees no 0x6d for a turn already running at the SAVE; the first frames were not filmed.
+
 ### SAV-1798
 
 Windows `evidence/nav/r1-rom1/q12-reset.txt`, `q12-reset0.txt`, `evidence/nav/r2-rom1/q1-entry.txt`, `q12-end.txt`, `q12-tally.txt`,
@@ -20533,7 +20547,7 @@ compare the three files field by field.
 | SAV-1786 | ROM1 LOAD constructs the Unit and its Order first, then overwrites all 148 order bytes; saved `ord+0x60` = 1 with progress 0 arms nothing, it only makes a cast order of kind 8 or 9 repeat (both Medium) | High / Medium | ● active | [EXP-0734](../experiments/EXP-0734-rom1-saves-3/EXP-0734.md) |
 | SAV-1787 | ROM1 effect owner `+0x44` keeps the raw caster pointer when the caster leaves the live list; only the caster's own list is cleared (Medium); a freed target's saved key maps only if a saved object had that address | High / Medium / Unknown | ● active | [EXP-0734](../experiments/EXP-0734-rom1-saves-3/EXP-0734.md) |
 | SAV-1788 | ROM1 cell-record repair after LOAD leaves a missed key as the saved nonzero number, neither 0 nor a fault; a saved Sack id is marked used again, and new Sacks take ids through the same bitmap | High / Medium | ● active | [EXP-0734](../experiments/EXP-0734-rom1-saves-3/EXP-0734.md) |
-| SAV-1789 | ROM1 cast-built SpellTransport is a 0x50-byte block of the C runtime's uncleared small-block pool; no store found reaches Token `+0x08`/`+0x0c`, so its first SAVE holds residue (Medium, values Unknown) | High / Medium / Unknown | ● active | [EXP-0734](../experiments/EXP-0734-rom1-saves-3/EXP-0734.md) |
+| SAV-1789 | ROM1 cast-built SpellTransport is a 0x50-byte block of the C runtime's uncleared small-block pool; no store found reaches Token `+0x08`/`+0x0c`, so its first SAVE holds residue (Medium, values Unknown) | High / Medium / Unknown | ● active (amended) | [EXP-0734](../experiments/EXP-0734-rom1-saves-3/EXP-0734.md) |
 
 ### SAV-1783
 
@@ -20737,6 +20751,8 @@ within one tick, and read both fields with `savfull -fields`; repeat from the sa
 
 **Amends.** `MAGIC-413` (its Unknown on residue against a later writer). **Extends.** `SAV-1068`, `SAV-1055`.
 
+**Amended.** `SAV-1883` answers the run line.
+
 ## What the first game's save holds: casts, counter, weapon Spell, groups, map name, orders (EXP-0727)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -20933,11 +20949,11 @@ values 10, 12 and 16 fit the exact reader's run; `SAV-1096` does not name the of
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-1819 | At ROM1 LOAD the first mover bytes read are the key `+7c` of stage-0 actors, replaced on a map hit; the entry message reads `+0`, off centre `+6/+7`; the actor pass reads `+0/+1`. No body read resets the block whole (Medium: first, order). | High / Medium | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
+| SAV-1819 | At ROM1 LOAD the first mover bytes read are the key `+7c` of stage-0 actors, replaced on a map hit; the entry message reads `+0`, off centre `+6/+7`; the actor pass reads `+0/+1`. No body read resets the block whole (Medium: first, order). | High / Medium | ✔ promoted (amended) | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
 | SAV-1820 | A cell record that a ROM1 cloud creates takes `+0` from the live cost plane and `+1` from the live static plane before its own bit 0x20; no later store of another value into the two bytes was found (Medium: direct displacements). | High / Medium | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
 | SAV-1821 | ROM1 LOAD keeps two Player records with equal keys. Trigger opcode 23 credits the last in list order with equal `+08`; a command naming `+04` reaches the first; the money serializer addresses neither, it handles each record in turn. | High | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
-| SAV-1822 | ROM1 reads `Objects/Selection` in the mission resume `R0099` and the town resume `R0098`: each id found in the view table gets slot `+14`(1), which sets drawable `+7c`. The LOAD arm empties that table first for screen mask 0 or 1. | High / Medium | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
-| SAV-1823 | After ROM1 LOAD a Heal or Drain shower has no saved seed or particles. A saved projectile record with action 1, a target id found and steps left sets the target's mark pair to 32 again; without it the shower is lost (Medium: list absent). | High / Medium | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
+| SAV-1822 | ROM1 reads `Objects/Selection` in the mission resume `R0099` and the town resume `R0098`: each id found in the view table gets slot `+14`(1), which sets drawable `+7c`. The LOAD arm empties that table first for screen mask 0 or 1. | High / Medium | ✔ promoted (amended) | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
+| SAV-1823 | After ROM1 LOAD a Heal or Drain shower has no saved seed or particles. A saved projectile record with action 1, a target id found and steps left sets the target's mark pair to 32 again; without it the shower is lost (Medium: list absent). | High / Medium | ✔ promoted (amended) | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
 | SAV-1824 | In ROM1 no routine found gives the human Player's runtime Groups a `Group+1c`: of 48 stores at `+1c` in the server code range two take a Group, the map loader and the spawner (Medium: classes). Other Groups keep allocator bytes (Medium). | High / Medium | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
 | SAV-1825 | The client arm of ROM1 opcode 0xaa selector 2 (`#victory`) writes only `campaign+3bc` = 1, before and after Continue; a later SAVE holds the old latch `Player+3c`. Session entry clears it if the Player has a hero (Medium: after LOAD). | High / Medium | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
 
@@ -20972,6 +20988,9 @@ unit, LOAD, copy the 180 bytes before and after the first sub-tick and compare.
 **Amends.** `SAV-TURNLOAD-822`.
 
 **Extends.** `SAV-1118`, `SAV-1406`, `MOVE-TURN-044`.
+
+**Amended.** `SAV-1879` finds the mover bytes equal to those of the unbroken run; the bytes that the first sub-tick
+changes were not listed.
 
 ### SAV-1820
 
@@ -21050,6 +21069,8 @@ the in-game menu is Unknown (`MISSION-LOAD-060`), and with another mask, such as
 
 **Extends.** `MISSION-LOAD-060`.
 
+**Amended.** `SESS-310` observes the selection; the table count before the LOAD was not read.
+
 ### SAV-1823
 
 Windows `evidence/nav/r2-rom1/q9-driver.txt`, `evidence/nav/r1-rom1/q9-arm.txt`, `q9-heal.txt`, `q9-drain.txt`, `evidence/nav/r2-rom1/q9-rebuild.txt`,
@@ -21074,6 +21095,8 @@ the readers of the application half known so far. Medium for the first frame, wh
 40 map ticks.
 
 **Extends.** `MAGIC-737`, `MAGIC-818`, `MAGIC-090`, `SAV-1203`.
+
+**Amended.** `SAV-1882` observes one lost shower; a LOAD with the projectile record under way stays open.
 
 ### SAV-1824
 
@@ -21742,6 +21765,138 @@ outside the displacement census, and the files with marks are unlabelled.
 square, SAVE, read both plane bytes of the nine cells.
 
 **Extends.** `TERR-PASS-148`, `MAGIC-573`, `MAGIC-629`.
+
+## Runs of the original: saves, loads and a second campaign (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1879 | EN run: after LOAD the first sub-tick has the counter that followed the SAVE, and each hero steps as in the unbroken run: all 180 mover bytes are equal over 12 to 49 sub-ticks, for a walk, a turn in place, a cast and a rest. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| SAV-1880 | EN run: a book cast saved with raised arms (action 0xe, phase 7) released after LOAD at the counter of the unbroken run. A cast ordered but not begun turned and raised at the same counters and ended one sub-tick earlier (one pair). | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| SAV-1881 | EN run: after LOAD a fireball in flight and an explosion stood at map point 0,0 in their client records, then had the right point at a derive seen 0.2 to 1.0 s later, and the right cell one derive after that. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| SAV-1882 | EN run: one Heal shower saved with 24 marks and two list entries was gone after LOAD: one entry, 0 marks in the next 60 driver calls. The cast completed. Whether the save held the record that `SAV-1823` needs was not read (Medium). | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| SAV-1883 | EN runs: a cast-built SpellTransport saved in flight holds changing leftovers in Token `+0x08` and the low half of `+0x0c`: 0x2a9332c and 0 in one save, 0x2aa5ac0 and 0x10 in another, the same cast from the same LOAD. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| SAV-1884 | EN run: on LOAD the light routine `R1813` ran once, with the Day/Night option held before the LOAD; 2.5 s later the option read as in the save. LOAD also restores the game speed of the save. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### SAV-1879
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 4, map 141 with four heroes from a save the original wrote,
+speed position 0. Table `evidence/derived/loads.tsv`; probes at the server sub-tick `R0193` and the actor step
+`R0037`.
+
+- Method. The mission menu holds the game. The game was saved in it, ran on, and then the save was loaded. Both runs
+  step the same counters, so each unit's mover (180 bytes at `[actor+0x154]`) is compared at equal counters.
+- Nine pairs, four heroes each: 36 rows, 940 unit steps, no differing mover byte. A tenth pair, `seqA`, has one common
+  sub-tick, also equal; it is not in the table.
+- A walk: the hero goes on over the cell border at the same counter.
+- A turn in place: saved with 4 of 6 turn steps left. After LOAD the rest of the turn runs; no 0x6d is sent for it.
+  The step message 0x6b comes at the same counter, 71438.
+- Action words differ in two rows: an order given before the SAVE had not reached the hero (`+0x54` 0 against 1 for
+  one sub-tick), and the end of one cast, one sub-tick apart.
+
+**Confidence.** High for these pairs. Medium for other states and maps.
+
+**Unknown.** A blocked walk.
+
+**Amends.** `SAV-1819`, `SAV-1797`.
+
+### SAV-1880
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 4, map 141 with four heroes from a save the original wrote,
+speed position 0. Fireball at a ground cell, Heal on a hero.
+
+| saved at | after LOAD |
+|---|---|
+| order stored, mage at rest | turn at 71831, phase 5 at 71838, phase 7 at 71846, all as in the unbroken run; the action ends at 71867 against 71868 |
+| phase 7, 3 sub-ticks in | phase 7 at 72004, action ends at 72020, both as in the unbroken run; the explosion is on screen |
+| phase 7 of a Heal (pair `heal3`) | action ends at 73038, as in the unbroken run |
+
+- Phase 5 lasts 8 sub-ticks, phase 7 about 20 for the fireball. The bolt's client record appears at the end of phase
+  5.
+- One pair of three differs by one sub-tick at the end of the cast. The first pair was saved before the cast began;
+  the source of the last word was not read. A random draw is one candidate.
+
+**Confidence.** High for the two casts saved in phase 7. Medium for the general rule.
+
+**Unknown.** Why the first pair ends one sub-tick apart.
+
+**Amends.** `SAV-1807`.
+
+### SAV-1881
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 4, map 141 with four heroes from a save the original wrote,
+speed position 0. Table `evidence/derived/flight.tsv`; probe at the derive `R0614` for vtable `L02587`.
+
+- Saved in flight at (39.0,38.6). After LOAD the new record's `+0x28` and `+0x2c` read 0 and its cell `+0x34`, `+0x38`
+  0,0 with screen words of the map's upper left corner. Then come (37.7,38.0) and, one derive later, cell 37,37.
+- The remaining steps have the points of the unbroken run, and the explosion stands at the target (32.5,35.5).
+- An explosion saved at (32.5,35.5) was loaded twice (spans `bolt-load` and `bolt2-loaded`). In the first LOAD the
+  probe stopped at the derive of every drawable: three derives at 0,0, the point 1.0 s and the cell 1.3 s after the
+  first. In the second it stopped for this class only: the point after 0.21 s, the cell after 0.23 s.
+- The times are under breakpoints at speed 0 and are not rates of the unobserved game.
+- With the view away from the corner nothing wrong was seen in the one picture taken 0.4 s after a LOAD.
+
+**Confidence.** High for the words, which the listing gives. Medium for the picture at the map's corner: it was not
+photographed.
+
+**Unknown.** The picture with the view at the corner.
+
+**Amends.** `SAV-1812`.
+
+### SAV-1882
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 4, map 141 with four heroes from a save the original wrote,
+speed position 0. Table `evidence/derived/heal.tsv`; client words at `L05331` for the healed hero.
+
+- The shower opens in phase 7: list count `+0x12c` goes from 1 to 2 and the mark count `+0x118` climbs 4, 7, 10, 14,
+  19, 24, 29, 33, stays about 33 and falls to 0.
+- After LOAD: count 1, marks 0. The one entry left is the hero's older lasting effect; its low word starts again near
+  the top.
+- The healed hero had full health, so no health change could be compared.
+
+**Confidence.** High for the lost marks here. Medium for a shower whose spell record is still under way, which
+`SAV-1823` treats apart.
+
+**Unknown.** A LOAD with a projectile record of action 1, a target and steps left. The Drain shower.
+
+**Amends.** `SAV-1823`.
+
+### SAV-1883
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 4, map 141 with four heroes from a save the original wrote,
+speed position 0. Two saves of a fireball in flight, read with `tools/savfull -fields`. Between them the earlier save
+was loaded again and the cast repeated.
+
+- Both saves hold one SpellTransport with the same point, scalars and area effect.
+- Token `+0x08` has the form of a heap address. The value differs between the saves, so nothing in the cast sets it.
+
+**Confidence.** High that the two values differ. Medium for leftovers of the block as the source, which `SAV-1789`
+gives.
+
+**Unknown.** A use of the two fields after LOAD.
+
+**Amends.** `SAV-1789`.
+
+### SAV-1884
+
+EN `rom.exe` run by `tools/origrun`; launch 7 at 800x600, mission 31, launch 4 at 1024x768, map 141. Table
+`evidence/derived/light.tsv`; probe at `L24088`.
+
+| Launch 7 | option at the light routine | minute | option 2.5 s after the click |
+|---|---|---|---|
+| LOAD with the option unticked before it | 0 | 951 | 1 |
+| the same LOAD again | 1 | 951 | 1 |
+
+- The routine ran once in each LOAD. After the second LOAD its next entry came at minute 960, a 20-minute mark, with
+  option 1, the value held before and after. After the first LOAD no mark was reached before the next LOAD.
+- So the light computed on LOAD uses the option held before it, as `SAV-1809` reads.
+- By day the two lights are equal: `L05650` and `L02293` read 14 and 32 after both LOADs. No difference was visible.
+- Launch 4: the option read 0 after Ok and 1 within 0.1 s of the click on Load. The speed set to 8 was back at the saved position 0.
+
+**Confidence.** High for the two entries and the option reads. Medium for the picture at dusk, which was not run.
+
+**Unknown.** The option used at the first mark after a LOAD that changes it. The picture of a save made at dusk or by night.
+
+**Amends.** `SAV-1809`.
 
 ## Shared actors, row-0 Humans, loaded projectiles, patrol cursors, unlock refill and VirtualCasters (EXP-0752)
 

@@ -240,3 +240,6 @@ its bytes and final NUL, and all three stored words. The output size is
 `4 + sum(16 + nameSpan)`. Use zero tails only for the two specified record
 producers; preserve them in ordinary record transfers. — FAME-REC-002,
 FAME-WRITE-007, FAME-STRING-010, FAME-TAILS-013
+
+In one EN run Escape left the Hall of Fame opened from the main menu on screen, in pictures 10 s and 2 s after a
+press; Ok closed it (MENU-427, Medium).

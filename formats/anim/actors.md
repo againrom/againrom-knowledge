@@ -346,6 +346,9 @@ the first position step, not when the order is accepted. It lasts `mover+0xaa` p
 the count `+0xa0` at zero stores 0. Arrival and a stall send no message. The delay from the order is Medium.
 — ANIM-327
 
+In one EN run a walk of two cells took one turn message and two step messages; the draw state stayed 1 over the cell
+border and the phase counter ran on (ANIM-480, Medium).
+
 A dead unit (stage 2 or more) and a unit with `+0x18c` bit 0x80 are drawn in painter phase 3, before all ordinary units, and
 append no hover record. An ordinary unit appends in phase 4 after the structure of its cell; an air unit appends in phase 8
 at any stage. — ANIM-330, AI-768

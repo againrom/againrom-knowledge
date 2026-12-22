@@ -293,6 +293,9 @@ transport only when that fails (`L22626`). The location and the writers stand.
 
 **Evidence.** [EXP-0093](../experiments/EXP-0093-move-rate/), **[EXP-0094](../experiments/EXP-0094-group-rate/)**
 
+**Amended.** The existing row records ● active (amended).
+`MENU-431` gives the pass times at three speed positions.
+
 ### SESS-IDLE-019
 
 **The idle selector has FIVE outcomes, not four, and the fifth is the one a consumer cannot omit: a branch that runs no pacer at all. This amends `SESS-IDLE-007` and `SESS-PACE-018` — and the ledger already held the fact, in a third row.** `R0560`, read whole, branches in this order: **(1)** `campaign+0x6bc == 3` **and** `[L00285] != 0` → `R0455`; **(2)** bit 0 tested at `L03387` clear → the repaint-only path at `L09412`; **(3)** `L03388` `campaign+0x6b8 == 0` → `R0640`; **(4)** the compare of the mode value with 2 at `L03332`, the test against 0x4008 at `L03333` and the branch to `L03335` taken when nonzero at `L03334` → **no pacer arm at all**; **(5)** `campaign+0x40c != 0` → `R0260`, else `R0454`. Both `SESS-IDLE-007` and `SESS-PACE-018` enumerate this selector and both omit (4). And (4) is **not** a re-description of (2): it additionally skips `R0192`, `R0509` on the map view and the `0x402` post that (2) performs (`SESS-PAUSE-020`), so a consumer that folded the panel state into "paused" would still be executing commands. `SESS-SCREEN-003` states this gate in one clause of a row about the **state word** — so the ledger recorded the fact once and lost it in the two rows about the **selector**, which is the shape worth naming: *a fact filed under the wrong topic is, to anyone who greps the right one, not filed at all.* The raw bytes at `L03332` are a 12-byte comparison, short branch and flag test; the short jump-on-non-zero with `rel8 = 0x52` fixes the target at `L03335` with no second disassembly, and `EnumRefs imm:4008` returns **1 hit / 1 owner / 0 in orphan** image-wide
@@ -1562,7 +1565,7 @@ the census.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESS-259 | In ROM1 no direct call found on mission end or LOAD deletes or re-parents an open mission tip: child 0x10 stays in the map view (Medium: virtual calls). Close (0x45a) or a new tip (0x45b) deletes it; two page handlers delete only theirs. | High / Medium | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
+| SESS-259 | In ROM1 no direct call found on mission end or LOAD deletes or re-parents an open mission tip: child 0x10 stays in the map view (Medium: virtual calls). Close (0x45a) or a new tip (0x45b) deletes it; two page handlers delete only theirs. | High / Medium | ✔ promoted (amended) | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
 | SESS-260 | ROM1 message 0x428 is handled by `L08084`, which puts the credits view `campaign+11c` on the root view and starts music; that field is a view pointer, not the LastMission word. Close posts 0x429 when LastMission is nonzero, else 0x421. | High | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
 | SESS-261 | The ROM1 numeral merges on the victim and the number of the last 0x64 the client took from its queue. A late batch keeps that key: 0x64 is in the same queue (Medium: order in transit); `timeGetTime` at handling stamps only its life. | High / Medium | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
 
@@ -1592,6 +1595,8 @@ seen.
 **Amends.** `MENU-137`.
 
 **Extends.** `TRIG-TIPS-087`, `TOWN-480`, `MISSION-LOAD-060`.
+
+**Amended.** `SESS-309` observes the open box over SAVE and LOAD of one process, and `SESS-308` over a mission end.
 
 ### SESS-260
 
@@ -1708,7 +1713,7 @@ Windows `evidence/nav/r1-rom1/q12-loader.txt`, `q12-loader-2.txt`, `q12-loader-3
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-211 | A sack of value 0 draws frame 0; values 1, 10, 100, 1000 and 10,000 draw frames 0 to 4, and 100,000 and above frame 5; the sender has no test for 0 and relies on the converted minus infinity (Medium). | High / Medium | ● active | [EXP-0732](../experiments/EXP-0732-rom1-saves-2/) |
+| SESSION-211 | A sack of value 0 draws frame 0; values 1, 10, 100, 1000 and 10,000 draw frames 0 to 4, and 100,000 and above frame 5; the sender has no test for 0 and relies on the converted minus infinity (Medium). | High / Medium | ● active (amended) | [EXP-0732](../experiments/EXP-0732-rom1-saves-2/) |
 | SESSION-212 | Roam (group order 0x11) redraws a direction with no count limit: a rectangle that holds none of the eight cells 20 away from the post loops forever; the generator state is one clock-seeded per-thread word no serializer read here writes. | High / Medium / Unknown | ● active | [EXP-0732](../experiments/EXP-0732-rom1-saves-2/) |
 | SESSION-213 | The entry message gives an actor off its cell centre the centre of its mover's cell `+0x06/+0x07`, not its position; with stage 0 in the message its new drawable starts there with action `+0x84` 0 (Medium); later frames are Unknown. | High / Medium / Unknown | ● active | [EXP-0732](../experiments/EXP-0732-rom1-saves-2/) |
 
@@ -1741,6 +1746,9 @@ in `MAGIC-572` keep it; an unmasked invalid operation would raise an exception i
 `+0x0d` at `L04910` and the control word.
 
 **Extends.** `ITEM-136`, `ITEM-137`, `ITEM-320`, `MAGIC-572`. New against `ITEM-320` are the powers of ten.
+
+**Amended.** `SESS-311` gives byte 0 for a value written to 0. The run line stays open: no item of price 0 was dropped
+and the control word was not read.
 
 ### SESSION-212
 
@@ -1879,6 +1887,80 @@ base would not show in the searches.
 
 **Extends.** `SAV-SESS-031`.
 
+## Runs of the original: town rooms, menu, mission 10 to its win (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESS-307 | EN run: mission 10 won, Continue pressed, SAVE, then LOAD of that save: the server sends the success message again (`L23779` a second time) and the Mission Completed panel is on screen within 3 s of the LOAD. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| SESS-308 | EN run: from the win of mission 10 to the start of mission 20 the pack strip, the spell book, the open tip box and the selection of the hero all stay as they were. The permanent list `campaign+0x5f8` goes from 0 to 9 entries. | Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| SESS-309 | EN runs: a mission tip left open stays over the mission menu, the End Quest panel, a SAVE and a LOAD of one process, also over another mission. A new process shows none: the client keeps the box, the save does not hold it. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### SESS-307
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3. The hero was made safe by the original's typed commands
+`#Chicken` and `#modify self +god`; the win came from the map's own trigger.
+
+- The last dialogue page closed, `L23779` was entered once and the panel showed Victory! and Continue.
+- Continue: the map again. `L23779` stayed at 1 through 8 s and the SAVE.
+- LOAD: `L23779` was entered again before the first picture, 3 s after the click. The panel was on screen, and still
+  9 s later.
+- Victory! then led to the film and to mission 20.
+
+**Confidence.** High for this order. Medium for other missions and for a dead hero.
+
+**Unknown.** A second Continue after the LOAD.
+
+**Amends.** `MENU-388`.
+
+### SESS-308
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3, no shop, inn or school between the missions.
+
+- At the win the pack strip and the book were open and a tip box stood at the upper left. The first picture of mission
+  20, 3 s after the film, shows all three, the same tip text, and the hero selected.
+- The list at `campaign+0x548+0xb0`, count `+0xb4`: 0 entries in mission 10 and during the film, 9 in mission 20.
+
+**Confidence.** Medium: one passage.
+
+**Unknown.** The same through a town.
+
+### SESS-309
+
+EN `rom.exe` run by `tools/origrun`; launches 3 and 4 at 1024x768, launch 7 at 800x600. Mission 10, first tip, never closed.
+
+- Launch 3: Escape, Save Game, a named save, Escape, Load Game, that save. The box stands at (10,20) of the screen over the mission menu,
+  after the SAVE and after the LOAD, with the same text.
+- Launch 4: LOAD of the same save in a new process. No box 3.5 s and 10 s after the LOAD.
+- Launch 7: End Quest with the box open. It opens a panel with Victory! greyed, Exit to Main Menu, Exit to Windows and Return to Game; the box
+  stays under it. Exit to Main Menu: no box on the main menu.
+- Launch 7: mission 10 again, the box open, then LOAD of a save of mission 31 from the mission menu. The box of mission 10 stands over
+  mission 31.
+- So the box belongs to the client's map view, which LOAD keeps. The save does not hold it.
+
+**Confidence.** High for the pictures. Medium for other tips.
+
+**Amends.** `SESS-259`.
+
+## Runs of the original: saves, loads and a second campaign (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESS-310 | EN run: the selection after a LOAD is the one of the save. With three heroes selected at the end of a mission or at the LOAD, a save with one selected gives count 1 and that hero, from the town menu and from the mission menu. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### SESS-310
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 4, map 141 with four heroes from a save the original wrote,
+speed position 0. Reads of map view `+0x138` and `+0x140`; the mission was ended by the typed `#victory`.
+
+- Three heroes selected, Victory: in the town `+0x140` is 1. LOAD of a mission save from the town: count 1, the mage
+  who was selected at its SAVE.
+- Three heroes selected in the mission, LOAD of the same save from the mission menu: count 1, the same mage.
+- Saves made with another hero selected gave that hero after LOAD.
+
+**Confidence.** High for the counts. Medium for a save with several selected.
+
+**Amends.** `SAV-1822`.
+
 ## The empty-unlock tavern open and the Load dialog paint (EXP-0752)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -1955,3 +2037,26 @@ not read, and no picture was compared.
 **Unknown.** The pixel picture of the darkening levels. Run: EN original at 640 x 480, Load Game with two saves; capture the frame.
 
 **Extends.** `MENU-120`, `MENU-115`, `DLG-BUTTON-039`, `DLG-PANEL-035`. **Amends.** `MENU-121`, `MENU-122` (which builder is the Load dialog's).
+
+## Runs of the original: graves, a sack of value 0, the damage rectangle and the tips at 800x600 (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESS-311 | EN run, sack value set to 0 by a memory write: the sender `L03104` puts byte 0 into the sack message and nothing fails. Drop Gold confirmed once with 0 sent no sack; an item of price 0 was not tried. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### SESS-311
+
+EN `rom.exe`, 800x600, run by `tools/origrun`; launch 7. Table `evidence/derived/sack.tsv`; probes at `L03747` and
+`L04910`.
+
+- Drop Gold with the text 0 and Enter: the sender is not entered and the purse stays.
+- 70 gold dropped: value 70, byte 1. `Sack+0x1c` was then written from 70 to 0, the game saved and that save loaded.
+  The sender read value 0 and got byte 0; the game went on.
+- Other values: 14 gives 1; 200 to 400 give 2; 1064 gives 3.
+- The sack written to 0 still paid 70 when the hero took it.
+
+**Confidence.** High for the bytes. Medium for a sack of value 0 from play.
+
+**Unknown.** Whether play makes a sack of value 0: no item of price 0 was dropped. The control word at the sender.
+
+**Amends.** `SESSION-211`.

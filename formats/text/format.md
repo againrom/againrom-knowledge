@@ -393,3 +393,5 @@ The tip painter takes the indent of a paragraph's first line from entry 32 of th
 
 A new hero keeps the text joined to `-name` (`-nameX`) or `Unnamed` until the pre-create page replaces `Unnamed` by the default name.
 — TEXT-230
+
+In one EN run with `-nameTest` the page kept the name Test and the hero carried it into mission 10 (TEXT-278, Medium).

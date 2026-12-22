@@ -105,6 +105,9 @@ only one. — `ITEM-137`
 Frames by value: 0 for 0..9, 1 for 10..99, 2 for 100..999, 3 for 1000..9999, 4 for 10,000..99,999 and 5 from 100,000.
 Each power of ten starts its own frame. The sender has no test for 0; the value 0 is treated below. — `SESSION-211`
 
+In one EN run a sack whose value had been set to 0 in memory was sent with frame byte 0; values 14 to 1064 gave 1 to 3
+(SESS-311, High for the bytes).
+
 Because `_ftol` truncates toward zero rather than flooring, and `log10(x)` for `x` on
 `[1, ∞)` is non-negative, truncation and flooring agree over that whole range — but "the
 input is non-negative" does not by itself exclude zero, and `Sack+0x1c = 0` is a real point in
@@ -234,6 +237,9 @@ First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` wri
 In EN runs of mission 10 the Sack slot held the live address at mission start and after a drop; LOAD kept the Sack ids
 and stored new addresses (MOVE-436).
 
+In one EN run gold dragged from the pack onto the ground fell in the hero's own cell, with one message 0x7a, and was
+drawn as soon as he left it (ANIM-479, Medium).
+
 First-game order of a dead hero's items: with the pack's insert index at the constructor's 10000 the shield, weapon and worn
 cells 1..12 follow the carried items; after an equip from pack cell i, or a pickup with index i, they stand in reverse (worn 12..1, weapon, shield)
 before the item then at i, since no reset of the index was found (Medium). A sack that already holds gold keeps its amount:
@@ -247,6 +253,9 @@ an actor standing there. — TOWN-681
 The client's gold release sends the selected primary's cell, or that of a hero under the pointer within 2 cells; the Drop
 Gold dialog sends the cell of the player's own drawable. Neither sends a clicked ground cell. — MENU-321, ITEM-311,
 ITEM-315
+
+In one EN run the first Drop Gold panel turned a typed 500 into 5000, a reopened one a typed 7 into 07; its corner was
+x 100, y H-200 (MENU-433, High for the pictures).
 
 The client's sack record is made by message 0x7a under the sack's id; a known id changes only the picture frame. Message
 0x6a, sent once at pick-up, deletes it; the end of the map deletes it locally, with no message. Every sack is announced

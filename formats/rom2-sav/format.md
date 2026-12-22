@@ -2789,7 +2789,8 @@ be written by the type-7 record; its quests are not in the file (R2-ENGINE-5193,
 Hall fields (EN and RU). Hall +8, the multiplier of the final score, counts deaths: the client adds 1 when a unit whose owner
 has relation bit 0 (hostile, Medium) goes from corpse kind below 2 to 2..4; the killer is not tested. Hall +4 adds the session ticks / 16 of each won
 mission. New Game, startup and the main menu clear both and a LOAD stores the saved pair; Hall +0 takes the argument of its own setter (R2-ENGINE-5432,
-High / Medium; amends R2-ENGINE-775 and R2-ENGINE-1067). Session +0x74, the gate of the cheat words, is stored by init from
+High / Medium; amends R2-ENGINE-775 and R2-ENGINE-1067). In an EN run the total grew by 1 per kill, SAVE
+stored it, and a LOAD with corpses ended at the saved total (R2-ENGINE-5522, High / Medium). Session +0x74, the gate of the cheat words, is stored by init from
 the mode and then by the map build of a fresh start from the map header (dword 0x84 above 1), so after a fresh start the
 header decides it; a campaign LOAD builds no map and keeps init's store (R2-ENGINE-5434, High / Medium; amends
 R2-ENGINE-296 and R2-ENGINE-3708).
@@ -2864,6 +2865,7 @@ code the transition after a victory ends all of them, and none of the 11 town sa
 the engine had started. No save read here holds a Blizzard. By the code a loaded Blizzard with countdown c pulses on tick c + 1,
 then on every third tick for the pulses left, at newly drawn places (Medium) (R2-ENGINE-5407, High / Medium / Unknown; amends
 R2-SESSION-161).
+An EN run saved a Blizzard after 7 of its 32 pulses; the one loaded in the same process went on with count 7 and made the other 25; a new process was not run (R2-ENGINE-5526, High / Medium).
 
 **Groups.** Group +0x1c is stored and read back. The constructor does not set it, and no store was found after 12 of its 15 calls,
 those that make the party's Groups among them. Its value in a party Group is leftover memory (Medium) and stays with the object from

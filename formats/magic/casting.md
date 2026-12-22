@@ -669,3 +669,14 @@ In one EN run four Heal casts whose target read 380 at the apply (one cast after
 - A computer mage's draw reads only the mana cost and the Defensive byte. Control Spirit drawn at a victim without a corpse of kind 2 on its cell does nothing, and Teleport drawn at an own ground unit normally fails on the occupied cell; the mana is spent (outcomes Medium) (MAGIC-852, High / Medium).
 - A scroll leaves the pack at use and is destroyed at the wind-up's end. Death during the wind-up clears the action before the return helper runs, so the scroll goes back into the dead caster's pack, also after the rays of Prismatic Spray were applied (outcome in play Medium) (MAGIC-853, High / Medium).
 - The book getter tests no receiver, so a null book reads address 0xC and faults (Medium for the unmapped page). Every live writer of the mage bit read also stores a book; only a failed allocation or a changed save separates them (MAGIC-854, High / Medium).
+
+## Casts of map structures (first game)
+
+- A type-9 structure entry casts through a temporary actor whose skill plus Mind minus 30 is payload byte 1. Power is that number clamped to 100. No mana
+  is tested or charged, no item is used, and the reach is the entry's range byte, not the spell's range column. Damage, duration and the
+  target's resistance follow the common rules (Medium), but Fire Sacrifice and Control Spirit read the caster. A cell trap or script cast of
+  equal power is equal (MAGIC-862, High / Medium).
+- The installed maps hold 206 EN and 60 RU such entries with 25 and 14 spells. 33 EN and 4 RU entries hold a Defensive spell, which goes to the owner's
+  own side, allies and neutrals; the rest go to units the owner holds hostile (MAGIC-863, High / Medium; AI-1578).
+- Three EN entries of `Horror.alm` hold Prismatic Spray. Its cast by an ownerless caster reads address 4 (MAGIC-241, Medium).
+- One EN entry of `Cross.ALM` holds Control Spirit. Its cast is predicted to read address 0x20 when it raises a corpse on the target's cell (MAGIC-862, Medium).

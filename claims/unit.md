@@ -2833,7 +2833,7 @@ classes were set aside by their routine.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-523 | Usable indestructible classes 39 and 40 (King's Grave) store the rectangle 0,0,0,0 and enter the hover list with it; by the documented `IntersectRect` rule the pointer never hits them. The other seven usable classes have a non-empty one. | High / Medium | ● active | [EXP-0746](../experiments/EXP-0746-rom1-client-8/) |
+| UNIT-523 | Usable indestructible classes 39 and 40 (King's Grave) store the rectangle 0,0,0,0 and enter the hover list with it; by the documented `IntersectRect` rule the pointer never hits them. The other seven usable classes have a non-empty one. | High / Medium | ● active (amended) | [EXP-0746](../experiments/EXP-0746-rom1-client-8/) |
 | UNIT-524 | A body from the Units constructor (raised Ghost, `#summon`) draws from the class sprite table: creation leaves drawable `+0x18c` bit 0 clear. A Ghost stands there at once as class 69; the raise arm itself sends no appear effect. | High / Medium | ● active | [EXP-0746](../experiments/EXP-0746-rom1-client-8/) |
 
 ### UNIT-523
@@ -2866,6 +2866,8 @@ documented result of `IntersectRect` for an empty rectangle.
 **Unknown.** Run: EN original, a map with a King's Grave; hold the pointer on it and read the hovered id at view `+0x990`.
 
 **Amends.** `UNIT-STRUCTHIT-138` (classes 39 and 40). **Extends.** `UNIT-153`.
+
+**Amended.** `UNIT-605` answers the run line.
 
 ### UNIT-524
 
@@ -3179,7 +3181,7 @@ pack. Pike worn and no potion confirm this claim; the template bow worn and the 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-499 | Two ROM1 group move setters read byte `+1f` of the record at `[Group+44]+30` with no null test: a null owner faults at address 0x30 after members were stopped. A trigger naming a `+08` two Players share changes the last in list order only. | High / Medium | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
-| UNIT-500 | A hero loaded dead in stage 2 to 4 is drawn from the `Dying` row of its drawn class, at bone frame stage - 2 when that row has bone phases. The class comes from its weapon, shield and armour, not from the save (Medium: message order). | High / Medium | ✔ promoted | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
+| UNIT-500 | A hero loaded dead in stage 2 to 4 is drawn from the `Dying` row of its drawn class, at bone frame stage - 2 when that row has bone phases. The class comes from its weapon, shield and armour, not from the save (Medium: message order). | High / Medium | ✔ promoted (amended) | [EXP-0743](../experiments/EXP-0743-rom1-saves-6/EXP-0743.md) |
 
 ### UNIT-499
 
@@ -3229,12 +3231,15 @@ record `+0x20`, `+0x84`, `+0x15a` and the screen.
 
 **Extends.** `HERO-191`, `HERO-APPEAR-041`.
 
+**Amended.** `UNIT-604` gives the fields for a hired man; the hero's case stays open, because the one hero's death tried
+ended the mission (Medium).
+
 ## Reacquire filter order and the selected flag (EXP-0735)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-439 | In the reacquire pick `R0004` the relation, invisibility and dead-body tests run after the whole nearest pass, so a nearer invisible, non-hostile or dead candidate still keeps out farther valid ones met after it. | High | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
-| UNIT-440 | Drawable `+0x7c` is the selected flag, the voice chooser's first per-object test; the primary is the first flagged object in the walk of map `view+0x9b8`, with no hero preference. Phase 2 is the campaign, 1 a created network game (Medium). | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| UNIT-440 | Drawable `+0x7c` is the selected flag, the voice chooser's first per-object test; the primary is the first flagged object in the walk of map `view+0x9b8`, with no hero preference. Phase 2 is the campaign, 1 a created network game (Medium). | High / Medium | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
 
 ### UNIT-439
 
@@ -3287,6 +3292,8 @@ player names them: the link from the connection page to this button builder foll
 
 **Amends.** `VIDEO-068`, `AI-SELECT-065` (their inferred meaning of `+0x7c`), `MENU-170` (the two captions).
 
+**Amended.** `UNIT-603` observes the return of a held item.
+
 ## Structure use: admission, object used and successor state (EXP-0749)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3317,6 +3324,56 @@ Each lookup takes the earlier Building of the list in its own range, whichever w
 **Builds on.** UNIT-322 (the two lookups, read again here), UNIT-STRUCTUSE-090, AI-446, AI-484, AI-485, AI-487.
 
 **Evidence.** `experiments/EXP-0749-both-ai-1/evidence/native/q08-rom1/`.
+
+## Runs of the original: hired men, the Drop Gold and document panels (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-603 | EN run: the group key that selected a hired man emptied the hero's hand: the held axe went to the front cell of the hero pack, and the release over the hired man's figure did nothing. Other items and other ways to select were not tried. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| UNIT-604 | EN run: a hired clubman saved dead in stage 3 comes back from LOAD with class 10, the class he had alive, stage 3 and the same bones picture. Drawable `+0x84` is 6 before the SAVE and 0 after the LOAD. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### UNIT-603
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 6, mission 31 from a town save the original wrote, two heroes
+and three hired clubmen. Pictures and reads of map view `+0x138`. Items came from the game's own typed `#create`.
+
+- A hired clubman has group key 1. Hero selected; the axe is dragged from pack cell 2 over the map and drawn at the
+  pointer.
+- Key 1: the primary `+0x138` changes from the hero to the clubman, and the axe is gone from the pointer in the next
+  picture.
+- Release over the clubman's figure: his figure and all lines of his sheet are the same.
+- Hero selected again: the axe lies in pack cell 0, the other items after it.
+- The return on a cleared selection flag is the arm `UNIT-440` reads in the setter `L13346`.
+
+**Confidence.** High for the pictures. Medium for other items and other ways to select.
+
+**Extends.** `UNIT-440`.
+
+### UNIT-604
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 6, mission 31 from a town save the original wrote, two heroes
+and three hired clubmen. Table `evidence/derived/corpse.tsv`; probe at the draw `R0553`.
+
+| Moment | class `+0x20` | `+0x74` | `+0x84` | stage, byte `+0x15a` |
+|---|---|---|---|---|
+| alive | 10 | 0 | 0 | 0 |
+| dying | 10 | 6 | 6 | 1 |
+| 0.16 s later | 10 | 0 | 6 | 1 |
+| 0.24 s | 10 | 0 | 6 | 2 |
+| 0.53 s, saved here | 10 | 0 | 6 | 3 |
+| after LOAD | 10 | 0 | 0 | 3 |
+
+- A second clubman, saved in stage 4, came back in stage 4 with class 10.
+- The hired man has `+0x18c` bit 0 clear, so his class is not taken from worn items. This run does not test the derive
+  of `UNIT-500`.
+- In launch 4 the death of one party hero on map 141 opened the Mission Failed panel at once, with Exit to Main Menu
+  and Load Game only, so he could not be saved dead there.
+
+**Confidence.** High for the fields of the two men. Medium that a hero's corpse behaves alike.
+
+**Unknown.** The drawn class of a dead hero after LOAD; a dead hero that is not the player's was not looked for.
+
+**Amends.** `UNIT-500`.
 
 ## Structure sight gate, zero load capacity and departed bodies (EXP-0752)
 
@@ -3467,6 +3524,25 @@ hover one wild creature kind before any kill and after the second credited kill 
 
 **Extends.** `UNIT-145`, `UNIT-146`, `UNIT-147`, `SAV-842`.
 
+## Runs of the original: graves, a sack of value 0, the damage rectangle and the tips at 800x600 (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-605 | EN run, mission 20: the pointer held on the picture of two King's Graves at seven points gives hovered id 0. A well and three ghosts under the pointer give their ids. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### UNIT-605
+
+EN `rom.exe`, 800x600, run by `tools/origrun`; launch 7. The map was shown by the typed `#show map`; the view was
+moved by the minimap.
+
+- Graves, kind 40, at cells 111,51 and 114,52: low word of view `+0x990` is 0 at four points on the first and three on
+  the second. The cell words `+0x994` and `+0x998` follow the pointer, so the routine ran.
+- Ghosts beside them: ids 0x64, 0x65, 0x66. The well, kind 15 at cell 17,114: id 0x42 at two points.
+
+**Confidence.** High for these points. Medium for class 39, which was not tried.
+
+**Amends.** `UNIT-523`.
+
 ## Runs of the original: readout after LOAD, pack clicks, shots, the Lord of mission 151 (EXP-0728)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3568,3 +3644,80 @@ them, for a campaign party, and that the first effect is the scripted Stone Curs
 id.
 
 **Extends.** `UNIT-321`, `SAV-1128`.
+
+## Structures that cast: after LOAD and at the end (EXP-0756)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-615 | First game: after a LOAD of a mission save the caster list is empty. The type-9 builder `R0461` runs only on a map start, so a structure that cast before the SAVE casts no more (outcome Medium: no run). | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
+| UNIT-616 | First game: a hit whose damage less 5 reaches a structure's health releases its casters; health 0 stored by a script does not. No other end and no later writer of the casters' owner was found (both Medium). | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
+
+### UNIT-615
+
+Windows `evidence/nav/r1-rom1/q8-*.txt`, `evidence/nav/r2-rom1/q8-wctor.txt`, `evidence/nav/r5-rom1/q8-gate.txt`; censuses `evidence/nav/r1-rom1/q8-callers.txt`, `q8-append.txt`,
+`q8-list.txt`, `evidence/nav/r2-rom1/q8-listser-c.txt`, `evidence/census/wlist.txt`.
+
+- One builder. `R0461` has one direct caller, `L02208` in the map loader `R0128`, and no dword names it. `R0128` has one, `L07873`, on the arm
+  of `R0512` where `server+0x154` is 0. The other arm calls the document loader `R1305`.
+- What the builder takes. An entry makes a caster when its kind has bit 2, its cell is not 0,0, its back pointer is 0 and a structure has its id. Its
+  range, spell, power, cell and that structure's owner are copied once (`L23657..L12557`).
+- The LOAD click. `R1284` builds a new server and calls `R1305`, which calls the deserialiser `R0414`. The mission entry `R0099(1)`
+  then skips `R0512` (`L13682..L17319`; `SESS-087`). Neither before nor after `R0414` is `R0461` called.
+- `R0414` read whole. It builds the map object from the map file, the world, the Building, SpellEffect and Sack lists, and calls the binder
+  `R0067`. It has no call of the append `L12558` and no access to the list at `L05906+0x10`.
+- The old list is gone. Deleting the server (`R1303`, `R1540`) runs `L17266`, which drains `+0x10` through `L24089`; the mission end runs
+  `L09062`, which does the same. A program just started has the list empty from its constructor `R1615`.
+- The class of the list has a serializer, `L24090`, in its vtable. No direct call names it.
+- The nine accessor sites of `SAV-1458` do not touch this list. `L02158`, `L02159`, `L19187` (map reader `R0478`) and `L19188`, `L19189`, `L19190`,
+  `L19191` (its teardown `R0522`) work on the map reader's arrays `+0x2dc` and `+0x2f0`. `L19192` and `L19165` read the element array `+0x1a` of one type-9 record in a copy routine.
+- Result. A structure that cast before the SAVE stands after the LOAD with its saved health and does nothing. A new start of the map brings the
+  casters back. A restart of a lost mission that loads `game9999.sav` is a LOAD too (`SESS-087`, Medium).
+- Pass, stated alike in the eight cards of this set. It runs in the sub-tick whose counter modulo 16 is 6 and takes the casters in the order of
+  their entries in the map file. Candidates are the units of the world list, in the order they joined it, for which three things hold: the larger
+  of |dx| and |dy| from the entry's cell to the unit's Position cell is at most the range byte; bit 0 of the relation cell in the row of the
+  structure's owner and the column of the unit's owner is 0 for a Defensive spell and 1 for any other; the unit is not invisible. Each caster
+  makes one target draw r (0 to 32767) per pass, with an empty list too, and takes candidate floor(r * n / 32768), counted from 0. With n = 0 it
+  casts nothing and the pass goes on to the next caster. A cast draws once more, for the facing of its temporary actor, before the next caster
+  draws (`AI-1578`, `AI-1579`, `AI-1580`, with their grades). After a LOAD the pass finds no caster: it makes no cast and no draw.
+
+**Confidence.** High for the callers, the two arms, the drains and the nine sites. Medium for the outcome: the append was searched by direct calls,
+dwords and the list census; a computed address is outside them, and no run was made.
+
+**Unknown.** The outcome on screen. Run: EN original, mission 120, enter 9 cells of cell 88,82 until the structure casts, SAVE, LOAD, wait 32 sub-ticks in
+range; read the head `[L24091]` before and after and log `R1137`.
+
+**Amends.** `SAV-1439` and `SAV-1458` (their Unknown on the caster after LOAD), `SAV-1458` and `ALM-362` (the nine accessor sites).
+**Extends.** `SAV-1860`, `UNIT-T9LIFE-111`, `SESS-087`, `SAV-1643`.
+
+### UNIT-616
+
+Windows `evidence/nav/r2-rom1/q7-strike.txt`, `q7-arm.txt`, `evidence/nav/r3-rom1/q7-iter.txt`, `q7-key.txt`, `evidence/nav/r4-rom1/q7-owner.txt`; census `evidence/census/wlist.txt`.
+
+- Damage. When a hit's damage less 5 is above 0 and at least the word `+0x42`, and the word `+0x44` is not 0, `R0653` walks the caster list and
+  deletes each caster whose cell word equals the Building's (`L22088..L24092`). The two words compared are Position cells, not the payload cell. The
+  iterator holds the next node before it returns one, so all casters of the structure go. The damage before the 5 is taken off is byte `+0x13` of the
+  hit plus a draw of 0 to byte `+0x14`; it is 0 when byte `+0x14` is 0 (`L24093..L24094`). A blow and a spell effect both come through this
+  resolver (`UNIT-STRUCTDELIVERY-065`).
+- The pass `R1139` never reads the Building: no health, no owner, no switch. Script action 26 stores `+0x42` and calls nothing
+  (`TRIG-CHECK-053`). So health 0 from a script leaves the casters in the list. A later hit with damage above 5 releases them.
+- Return. Only the builder of the map start appends a caster (`UNIT-615`). A structure whose health rises again after the release gets none back.
+- Owner. The builder copies the pointer `Building+0x14` into caster `+0x14` (`L24095..L24096`). The pass reads that copy. The three routines found
+  with access to the list, `R0461`, `R0653` and `R1139`, store no owner after that. A structure given to another Player would go on casting
+  for the first one.
+- The owner change `R0064` of script actions 19 and 22 takes an actor and changes `actor+0x14`, its list and its Group. It reads no Building and no caster.
+- The relation of the owner is read at each pass, so a change of diplomacy turns the structure at once (`AI-1578`).
+- No other switch was found.
+- Pass, stated alike in the eight cards of this set. It runs in the sub-tick whose counter modulo 16 is 6 and takes the casters in the order of
+  their entries in the map file. Candidates are the units of the world list, in the order they joined it, for which three things hold: the larger
+  of |dx| and |dy| from the entry's cell to the unit's Position cell is at most the range byte; bit 0 of the relation cell in the row of the
+  structure's owner and the column of the unit's owner is 0 for a Defensive spell and 1 for any other; the unit is not invisible. Each caster
+  makes one target draw r (0 to 32767) per pass, with an empty list too, and takes candidate floor(r * n / 32768), counted from 0. With n = 0 it
+  casts nothing and the pass goes on to the next caster. A cast draws once more, for the facing of its temporary actor, before the next caster
+  draws (`AI-1578`, `AI-1579`, `AI-1580`, with their grades). A released caster is no longer in the list and makes no draw.
+
+**Confidence.** High for the release, the copy and what the pass reads. Medium for "only" and for the owner: the census of the list does
+not see computed addresses, and the writers of `Building+0x14` were not searched.
+
+**Unknown.** Whether any routine gives a standing structure another owner. Run: none is known that would do it.
+
+**Extends.** `UNIT-258`, `SAV-1860`, `TRIG-CHECK-053`, `PARTY-039`.

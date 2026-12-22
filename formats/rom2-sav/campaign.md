@@ -1034,6 +1034,7 @@ The win flag of the 0x41d arm (EN application +0x3e4, RU +0x3fc) is set only by 
 load and mission entry. A gate leave (0x42d) and a lost mission (the failure page, 0x41e) do not pass through the 0x41d arm.
 The first button of the in-game abort page also sends 0x41d; in a campaign it is disabled while the flag is 0, so no campaign
 sender was found that reaches the arm with the flag clear (R2-ENGINE-5436, High / Medium; amends R2-ENGINE-422).
+An EN run saw that button dead before a win and live after it (R2-ENGINE-5436).
 
 ## Tail values and writers (additions)
 

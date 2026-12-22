@@ -245,6 +245,9 @@ the same pair and loops the per-sub-tick pass is not read as to whether it runs.
 The slot `+0x14` bodies of the Building and Shop classes read create no spell effect (SAV-1457), and the same phase-12 walker then announces every sack to the players not yet told of it (ANIM-436); the Outpost body reaches the instant dispatcher `R0262`, which calls temporary-caster wrappers (SAV-1388, MAGIC-235), and whether it starts a spell effect is Unknown. The Building, Outpost, Tavern and Shop vtables hold the same `+0x2c` and `+0x34` targets (MAGIC-528), and a Prismatic Spray selector word at `+0x158` lies past a Building from the allocation at `L19151` (MAGIC-529); so do the Stone Curse child's stores at `+0x144` and `+0x150` (MAGIC-530), and ids 1 and 13 reach the Building rule (MAGIC-531). The type-9 structure caster is ticked by no routine read, and the list accessor sites in `L02158..L19165` are unread (SAV-1458 (partially retracted)).
 — SAV-1410, AI-449, SAV-1427, SAV-1409
 
+In one EN run 100 gold dropped by the hero lay in his own cell, hidden behind him, and was seen at once when he walked
+off (ANIM-479, Medium).
+
 The Outpost is the only Building class whose slot `+0x38` returns 1; it has its own tick and four extra saved dwords.
 — UNIT-376
 
@@ -638,10 +641,14 @@ and stored new addresses (MOVE-436).
   completion becomes 1 when the recovery ends. LOAD tests neither byte (SAV-1773).
 - LOAD restores action, phase, target, cell, Spell, countdown and order of a book cast. Saved in its wind-up it counts on to
   its release; saved earlier it starts from its order fields (both Medium) (SAV-1807).
+- In one EN run a fireball saved with raised arms was released after LOAD at the counter of the unbroken run; one
+  saved before the raise turned and raised at the same counters and ended one sub-tick earlier (SAV-1880, Medium).
 - LOAD rebuilds the Player's flat index from the Group lists, and mission entry places actors in that order; a SAVE
   holds no other party order (Medium) (SAV-1777).
 - The Sack message sends the frame byte as the truncated decimal logarithm of the value: 0 for 0 to 9, then one more per
   power of ten, at most 5 at the client. Value 0 relies on a masked processor exception (Medium) (SESSION-211).
+- In one EN run a sack whose value had been set to 0 in memory was sent with frame byte 0; values 14 to 1064 gave 1 to
+  3 (SESS-311, High for the bytes).
 - Roam redraws its direction with no count limit. A playable rectangle that holds none of the eight cells 20 away from
   the post makes the draw loop endless. No serializer read here writes the generator state; LOAD seeds it again when
   it builds a new manager (Medium) (SESSION-212, AI-ROAM-025).
@@ -661,6 +668,8 @@ and stored new addresses (MOVE-436).
 - Bit 9 of `+0x3dc` belongs to the statistics page: its opening sets the bit and its close clears it (MENU-341).
 - The map view hits registered unit and structure rectangles, last registered first, and reads no picture pixel. A
   selection box takes an object when it covers more than half of its rectangle (ANIM-387).
+- In one EN run with a still party the damage rectangle covered the seen part of the view with Animation on and was
+  empty with it off (ANIM-482, Medium).
 - The word wrapper of the message lines breaks a line only at a space; there is no discretionary hyphen (TEXT-231).
 
 ## Escort end, distances, swing counter and map rows (first game)
@@ -706,3 +715,22 @@ A city-hired ROM1 Human's first SAVE has constructor zeros in the mover's motion
   original files. LOAD clears an active word that names no record, and a dead body keeps its saved queued word (SAV-1867, SAV-1837).
 - In 31 original-authored files 6 living actors are inside a strike (action 3, progress 1, phase 0, 5 or 7) and none is inside a cast. LOAD
   keeps these scalars as stored; that the strike goes on where it stood is Medium (SAV-1869).
+
+First-game structures that cast (type-9 entries with a building id):
+
+- Side. The pass reads bit 0 of the relation cell [structure owner][unit owner] at every cast. A spell row with Defensive 1 goes to units
+  with the bit 0 (own, allied, neutral); every other spell goes to units with the bit 1. The hero's units have no rule of their own
+  (AI-1578, which amends AI-797).
+- Time. Each entry casts once in every pass that finds a target, one pass per 16 sub-ticks of the world step. The entries go in map-file
+  order. Each makes one target draw per pass, with no candidate too; a cast draws once more before the next entry (AI-1579, High / Medium).
+- Candidates. Every actor of the right side within the range byte but the invisible: fliers, summoned units and bodies not yet torn down
+  included. The larger axis distance from the entry's cell counts, the range included. They stand in world-list order. Fog, walls and
+  height are not tested (AI-1580, High / Medium).
+- Strength. Power is min(payload byte 1, 100). No mana is spent (MAGIC-862, High / Medium). The installed entries by spell and side are MAGIC-863;
+  three EN entries hold Prismatic Spray, whose ownerless cast is predicted to fault (MAGIC-241, Medium).
+- End. A hit whose damage less 5 reaches the structure's health releases its casters. Health 0 stored by a script does not. No other end was
+  found (Medium) (UNIT-616, High / Medium).
+- LOAD builds no caster and the list is empty after it, so such a structure casts no more (outcome Medium) (UNIT-615, which amends
+  SAV-1439, SAV-1458 (partially retracted) and ALM-362).
+- The pass runs only in the process that owns the server. No script action was found that adds or removes a caster (Medium)
+  (AI-1581). The client gets the cast message of ANIM-491.

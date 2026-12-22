@@ -118,6 +118,9 @@ ShowTimeFlow value held before the LOAD; the saved value is stored after it. At 
 and the minute is not used. The first frame uses that light until the next mark or key N (Medium;
 `SAV-1809`).
 
+In one EN run the light routine ran on LOAD with the Day/Night option held before it; 2.5 s later the option read as in
+the save, and the game speed was that of the save (SAV-1884, High for the logged entries).
+
 `R0468` copies global θ to terrain+0x20. The shadow helper reads
 that cache and returns θ×2/3, with dead bands returning−0.05 for
 −0.05<θ<0 and+0.05 for 0<θ<0.05. Shadow passes convert its tangent to a

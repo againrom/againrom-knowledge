@@ -2144,3 +2144,22 @@ Joined questions of both games, where they touch this page (second game). A map-
 - The RU unit builder adds type-6 rows to the registry in file order and has the five skips of the EN builder (R2-ENGINE-5465, High; amends R2-ENGINE-1325 and R2-ENGINE-2283).
 - The type-10 pass runs only inside the map build, for non-empty groups of owners with +0x2c set, when map dword 0x84 exceeds 1; a root map takes that route at a host start and no LOAD was found to reach it (R2-ENGINE-5466, High / Medium; amends R2-ENGINE-509 and R2-ENGINE-1816).
 - The RU character list compares file times as the EN one does (R2-ENGINE-2634): equal times stay in find order. App +0x5d8 (RU +0x63c) gets 2 in two routines, each with one direct caller: new campaign and menu LOAD (R2-ENGINE-5467, High / Medium; amends R2-ENGINE-2634).
+
+Second-game runs of the original, set 1 (EN), where they touch this page.
+Completing objective 2 of mission 20 starts sound entry 0xe once and adds no message line (R2-ENGINE-5520). A message line lasts its own duration, 30000 ms for event 250 (R2-ENGINE-5521).
+The Hall death total grows by 1 per hostile death; a known corpse seen again adds nothing, and a LOAD ends at the saved total (R2-ENGINE-5522, High / Medium; amends R2-ENGINE-5432).
+The message log keeps 14 entries and drops the oldest (R2-ENGINE-5523, High / Medium); Alt+H, Alt+I and Alt+U gave 6, 10 and 9 lines (R2-ENGINE-5260).
+The tick counter of the view did not restart at a LOAD or at a second mission (R2-ENGINE-5250).
+A held Shield shows after LOAD (R2-ENGINE-5347).
+The first button of the End Quest page is dead before a win and live after it (R2-ENGINE-5436).
+The failure page with two wrapped lines has 296 rows, and the screen behind it is at 13/16 (R2-ENGINE-5438).
+In a run the newest shop purchase stood in front of the earlier ones; the bag's insert index +0x1c gives the place (R2-ENGINE-5524, High / Medium: a sort is not excluded).
+In the inn one click selects a hire seat and a double click hires (R2-ENGINE-5071); the seat card and the mission unit show the same numbers (R2-ENGINE-5076); the hero panel swaps in the rectangle x from left + 0x80, 0x24 rows high, and on Tab (R2-ENGINE-5073); the companion seat is headed by a name, a hire seat by Mercenary (R2-ENGINE-5430).
+Fire Wall and Fire Ball burn trees: an entry of 22 counts on tree cells only, then a burnt trunk, also after a LOAD in the same process (R2-ENGINE-5525, High / Medium; amends R2-ENGINE-5106). A Blizzard makes 32 pulses and goes on with its saved count after a LOAD in the same process (R2-ENGINE-5526, High / Medium; amends R2-ENGINE-5407).
+The Kaarg gate requested one sound as the pointer came on and one as it left; the shut gate of town 1 requested none (R2-ENGINE-5191).
+The group radius draw (-1, 1) came 7 times in the first pass of mission 30 and 4 times in that of mission 20, and later singly; the pairs followed memory writes (R2-ENGINE-5110).
+With a spell chosen, Ctrl and a click aim it at a unit that is not hostile and count as an attack; the release was not seen. A plain click selects the unit (R2-ENGINE-5527, Medium).
+No player input for a patrol was found: six of the eight order buttons and key P give none (R2-ENGINE-5103).
+Structures of five classes light the ground at their footprint when Dynamic lighting is on (R2-ENGINE-5261).
+At 1024x768 the movie picture is (192,204)-(832,564) on black (R2-ENGINE-5439).
+In two missions run the objectives window shows a common caption line, the mission name, the text, objective rows if there are any, and OK (R2-ENGINE-4138).

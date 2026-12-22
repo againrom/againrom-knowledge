@@ -1902,7 +1902,7 @@ The acquired paired DLL SAVE/LOAD body ranges have equal hashes. R2-ENGINE-209 s
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-161 | Both ROM2 AreaEffect serializers keep a six-byte suffix with the pulse count and countdown; ordinary saves reach them (row 14, R2-ENGINE-5407); LOAD resume of a Blizzard is Medium by the code, never seen in a save or a run. | Medium / Unknown | ● active (amended) | [EXP-2049](../experiments/EXP-2049-rom2-blizzard/RESULTS.md), [EXP-2108](../experiments/EXP-2108-rom2-area-spells/RESULTS.md) |
+| R2-SESSION-161 | Both ROM2 AreaEffect serializers keep a six-byte suffix with the pulse count and countdown; ordinary saves reach them (row 14, R2-ENGINE-5407); an EN run resumed a Blizzard at its saved count, LOAD in the same process (R2-ENGINE-5526). | Medium / Unknown | ● active (amended) | [EXP-2049](../experiments/EXP-2049-rom2-blizzard/RESULTS.md), [EXP-2108](../experiments/EXP-2108-rom2-area-spells/RESULTS.md) |
 | R2-SESSION-162 | The selected EN/RU Blizzard loops agree locally; all 46 campaign maps per root parse, but Blizzard caster counts and complete locale parity remain Unknown. | High / Medium / Unknown | ● active | [EXP-2049](../experiments/EXP-2049-rom2-blizzard/RESULTS.md) |
 
 ### R2-SESSION-161
@@ -1946,6 +1946,8 @@ SAVE reachability and LOAD continuation stay Unknown.
 **Amended.** R2-ENGINE-5407 finds 30 unfinished AreaEffect records of row 14 in three saves (3 in an owner save, 27 in two saves of a game the engine started), so saves reach this body. The resume of a Blizzard with its saved pulse count and countdown is Medium by the code; no save with a Blizzard was found.
 
 **Evidence.** [EXP-2049](../experiments/EXP-2049-rom2-blizzard/RESULTS.md); committed derived listings and tables named in that result.
+
+**Amended.** R2-ENGINE-5526: an EN run saved a Blizzard and saw it go on with its saved count after LOAD in the same process; a new process was not run.
 
 ### R2-SESSION-162
 

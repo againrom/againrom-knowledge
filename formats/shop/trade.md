@@ -192,6 +192,9 @@ store that opens the modal was found, so it is not shown (Medium). (`SHOP-224`)
 No message-strip widget was found in the shop. The merchant panel has one child, the tip popup; item and shelf names come from
 the shared hover box. (`SHOP-230`, Medium)
 
+In one EN run the shop hover box, for a shelf and for a goods cell, was drawn over the open tip popup; a pointer
+resting on the popup brought no box for the shelf behind it (SHOP-272, Medium).
+
 The merchant himself is drawn at `(277,112)`, 76x176, from
 `movies\shopanim\Pose2-3\1.bmp` — two immediate offsets
 `(+113, +112)` from the merchant panel's own top-left, not a rect. His Yes and No animations
@@ -368,6 +371,10 @@ retracted: only its clause that no store of 1 is known is withdrawn). The
 selector `R0338`, called on the character panel (Medium), shows `cantput` for a held stamp 5 to 8 while the word
 is 0 and the pointer is inside the panel's rectangle; the order of the selector against the store of 0 within one
 pointer move is unread (`TOWN-613`).
+
+In one EN run a slow drag from shelf to pack put the item back; a single pointer jump, or a bare release over the
+pack, moved pack item 2 to the release cell when shelf index 2 was pressed, and left the shelf alone (SHOP-273, Medium:
+one index tried).
 
 A sold element goes back through the merging insert into the template's shelf first and, when it
 was appended there, into the visit's own copy too; the shelf a move takes from is the visit's copy
@@ -592,6 +599,9 @@ drawn only above 1, at cell left + 10 and cell bottom - 15. (`SHOP-229`)
 
 A move out of the trade table is command `0x22` with source 4. The server takes the item from the Player's table; no shop or no item
 ends the command. The figure panel needs a selection count of 1, which shop entry gives (Medium). (`SHOP-228`)
+
+In one EN run the shop picker stepped two heroes and never the hired squad; the selection count stayed 1 and the
+primary followed the shown hero (SHOP-274, Medium).
 
 A returned or sold item goes to shelf index 3 for item byte `+0x44` of 3 to 5, else to 2 when it has an effect, else to 1 for a
 weapon and 0 for armour. The class-use bits are not read, so a mage-only staff without effects lies with the other plain weapons.

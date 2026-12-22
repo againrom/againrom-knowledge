@@ -214,6 +214,9 @@ missing node takes the exception path without building a panel; native error
 text remains Unknown. (`TOWN-484`, partially retracted: its press outside the
 button)
 
+In one EN run no pointer message arrived after the shop closed until the mouse moved: the town showed no hover, and
+the guards did not step in the 5.4 s in which their words were read; the first 1 px move gave both (TOWN-750, Medium).
+
 ## Roster progress and selected-entry prerequisites
 
 Command37 constructs types 1..15 independently of the eligible shelf. Its
@@ -423,6 +426,10 @@ keeps these absences and the order of `Talk.wav` Medium. The tip popup's sounds 
 No table or immediate in the image holds the address of either message-line post, and no tavern routine calls one directly;
 an address computed at run time is not excluded (Medium). No Sleep action was found in the tavern handlers read (Medium).
 — TAVERN-078, TAVERN-LINES-022
+
+In one EN run a refused purchase, training step and hire entered neither message-line post; pictures 0.7 s (purchase,
+hire) and 10.5 s (training) later showed no text, and the shop panel already showed the negative total (SHOP-275,
+Medium).
 
 ## Group allocation on hire
 

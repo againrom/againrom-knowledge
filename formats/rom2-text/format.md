@@ -375,7 +375,8 @@ sites, of which the sheet, formatter, message line and overlay were opened
 (Medium; RU not censused). — R2-ENGINE-911
 
 The shared hint box shows no unit name (Medium). A hover stores the entity in view +0x9a8, and the side panels draw its
-sheet with the same lines (R2-ENGINE-5259, High / Medium).
+sheet with the same lines (R2-ENGINE-5259, High / Medium). In its picture state the panel shows the hovered unit's full picture and no name; one run saw this for a companion, a hired knight and a hostile animal (R2-ENGINE-5259).
+In the sheet one villager had the single line Peasant, another Elder (R2-ENGINE-5259, R2-ENGINE-912).
 
 Composed (Medium): the 34 placed headmen show line 2111, `Elder` / `Староста`;
 their type label, `unitname.txt` line 1 (`Peasant` / `Крестьянин`), shows only
@@ -584,6 +585,8 @@ Failure texts (EN and RU). A reason with no entry in the mission's list is not r
 at the reason's place as a text pointer. On map 96, reason 5, that word is leftover heap data (R2-ENGINE-5435, High / Medium /
 Unknown; amends R2-ENGINE-629). The failure page wraps its text at 408 pixels, 17 pixels a line, and shows a scroll bar from
 six lines on (R2-ENGINE-5438, High).
+The failure texts of missions 10 and 20 for the hero's death take two lines each in EN (R2-ENGINE-5438). The message log keeps 14 entries and drops the oldest;
+only the first entry ages (R2-ENGINE-5523, High / Medium).
 
 ## Notice text 0x81 and Russian words in a script message (additions)
 

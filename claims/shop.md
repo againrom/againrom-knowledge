@@ -2395,9 +2395,9 @@ list takes that index until the next message `0x76`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SHOP-212 | ROM1 shop: a drag that moves over its target grid never goes directly between shelf and pack, only to the trade table (Medium: a release without such a move is open); view word `+0x144` returns to 1 on a pick-up or accepting move. | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
+| SHOP-212 | ROM1 shop: a drag that moves over its target grid never goes directly between shelf and pack, only to the trade table (Medium: a release without such a move is open); view word `+0x144` returns to 1 on a pick-up or accepting move. | High / Medium | ● active (amended) | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
 | SHOP-213 | ROM1 map shop: `0x83` names only the Player; moves and buys carry the client's selected unit, which becomes the server's customer if the resolver gives it a Shop; the doll's equip arm tests a selection count of 1, not the page (Medium). | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
-| SHOP-214 | ROM1 shop picker and school step the same list, `L11629` with count `L11630`: living units of the local player with flag bit 0; hired mercenaries go to a second list and are not shown (Medium: no visit was observed). | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
+| SHOP-214 | ROM1 shop picker and school step the same list, `L11629` with count `L11630`: living units of the local player with flag bit 0; hired mercenaries go to a second list and are not shown (Medium: no visit was observed). | High / Medium | ● active (amended) | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
 | SHOP-215 | Both stamp-2 elements of pump arm `0x76` go to the pack list `unit+0xc8`; of the 148 uncovered `+0x18` stores 111 have the stack form and two are shown to write a shop element, in bodies with no direct caller (Medium: no other found). | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
 
 ### SHOP-212
@@ -2443,6 +2443,8 @@ item, release it over the pack strip, once slowly and once with a single pointer
 **Amends.** `SHOP-179` ("no later store sets it nonzero", "only" for the two stores of 0, and the eight routines taken to
 act on other classes) and `SHOP-194` ("no store of 1 is known"). **Extends.** `SHOP-204` (it adds `L19864`, `L13925`
 and `L12161`), `SHOP-TRAY-024`, `SHOP-097`, `SHOP-SOUND-135`, `ITEM-PRICETAG-144`, `AI-CURSOR-175`.
+
+**Amended.** `SHOP-273` answers the run line: the open case moves a pack item, not the shelf item.
 
 ### SHOP-213
 
@@ -2502,6 +2504,8 @@ word of a hired man was read, and no visit with a squad was observed.
 arrow through a full cycle and note each figure.
 
 **Extends.** `PARTY-FLAG-003`, `SHOP-PICKER-043`.
+
+**Amended.** `SHOP-274` answers the run line.
 
 ### SHOP-215
 
@@ -2712,9 +2716,9 @@ screen: no run was made.
 | SHOP-225 | ROM1: on a drag from a shop grid the caller, not the pick-up slot `+0xa0`, reads the keyboard latch `[L00670]` and passes 1, or the element count with the latch. The mission pack takes up to 1000 coins without it. | High | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
 | SHOP-226 | ROM1: the tray pick-up `R1264` is slot `+0xa0` of five grid tables plus one direct call. Six game sites call that slot; the shop moves 1 or a whole stack. Only the drop-gold dialog passes a typed amount, for coins (Medium). | High / Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
 | SHOP-227 | ROM1 shop art: plaques, strip and table frames, strip arrows, panel backs, button panel and pressed buttons use slot `+0x38`, which skips word 0x0000; the other draws read use `+0x18`, for `.bmp` a full copy (picture names partly Medium). | High / Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
-| SHOP-228 | ROM1: `R0238` packs source code 4 like any other. The server takes a source-4 item from the Player's trade table: targets 4..8 by the shop transfer, others by `L23243`. Client `+0x140` is 1 after shop entry (Medium). | High / Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
+| SHOP-228 | ROM1: `R0238` packs source code 4 like any other. The server takes a source-4 item from the Player's trade table: targets 4..8 by the shop transfer, others by `L23243`. Client `+0x140` is 1 after shop entry (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
 | SHOP-229 | ROM1: a list insert merges, and a take finds its element, by the same object or by equal word `+6` and dword `+0x18` with flag 0x20 clear on both; a shelf insert uses the home index. The count is drawn only above 1, 10 px in, 15 px up. | High | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
-| SHOP-230 | ROM1: no message-strip widget was found in the shop. The merchant panel's only appended child is the tip popup; the panel's own text is the Yes/No prompt, and names come from the shared hover box (Medium). | Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
+| SHOP-230 | ROM1: no message-strip widget was found in the shop. The merchant panel's only appended child is the tip popup; the panel's own text is the Yes/No prompt, and names come from the shared hover box (Medium). | Medium | ✔ promoted (amended) | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
 
 ### SHOP-224
 
@@ -2847,6 +2851,8 @@ drop from the table onto the figure panel.
 
 **Extends.** `SHOP-101`, `SHOP-TRAY-025`, `AI-CURSOR-202`.
 
+**Amended.** `SHOP-274` answers the run line.
+
 ### SHOP-229
 
 Windows `evidence/nav/r1-rom1/q12-*.txt`, `evidence/nav/r2-rom1/q12-*.txt`, `evidence/nav/r2-rom1/q7-win-R0994.txt`.
@@ -2897,6 +2903,8 @@ searched for text draws; the paints of the view, the grids and the button panel 
 on a shelf rectangle under the popup for one second and look at the overlap.
 
 **Extends.** `SHOP-TIP-045`, `SHOP-125`, `TAVERN-060`.
+
+**Amended.** `SHOP-272` answers the run line: the hover box is on top.
 
 ## Caption pixels, view reuse and the signed purse (EXP-0744)
 
@@ -3000,6 +3008,86 @@ refused.
 `0x23` were found, `L23083` and `L08004`, and a computed call would not be in that list.
 
 **Extends.** `SHOP-MONEY-048`, `SHOP-108`, `SHOP-225`.
+
+## Runs of the original: town rooms, menu, mission 10 to its win (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-272 | EN run: the shop hover box is drawn over the tip popup where the two overlap. A pointer that rests on the popup itself brings no box for the shelf behind it. | Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| SHOP-273 | EN run: a shelf item dragged slowly onto the pack strip goes back to the shelf. One pointer jump, or a release there with no move, moved pack item 2 when shelf index 2 was pressed (Medium: the same-index rule, one index tried). | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| SHOP-274 | EN run: with one hired squad and two heroes the shop picker steps the two heroes only. Client `+0x140` is 1 after entry, after each step and before a drop onto the figure; the primary follows the shown hero. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| SHOP-275 | EN run: one press each on Buy, Train and Hire with too little gold entered neither message-line post, `R0588` or `R1193`. Pictures 0.7 s (Buy, Hire) and 10.5 s (Train) later show no text and no purchase. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### SHOP-272
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launches 1 and 2, first shop visit of the process, tips on.
+
+- Pointer on a goods cell beside the popup, the item box reaching over it: the box covers the popup. The same with a
+  shelf name box.
+- Pointer on the popup, over the place of a shelf rectangle, for 2 s: no box.
+
+**Confidence.** Medium: three pictures of two launches.
+
+**Unknown.** A popup opened while a box is already on screen.
+
+**Amends.** `SHOP-230`.
+
+### SHOP-273
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 2, an original-written town save, hero with five kinds in the
+pack, shelf scrolled by two cells.
+
+| gesture | while held | after the release |
+|---|---|---|
+| ten moves of 40 to 50 px, shelf to pack | shelf item held, pressed index `session+0x3d0` 0, shop view `+0x144` 0 over the pack | item on the shelf, pack unchanged |
+| press, one jump, release | item 2 of the PACK held, pressed index 2, `+0x144` 1 | that item is first in the pack, shelf unchanged |
+| press, release over the pack, no move between | not read | the pack's item 2 is first, shelf unchanged |
+
+- The press stores the shelf index. The first move that arrives over the pack picks up from the pack with that index,
+  as `SHOP-212` reads the shared move handler. So the shelf item never leaves its shelf.
+- No gold moved and nothing went onto the table in the three trials.
+
+**Confidence.** High for "no direct purchase by a drag" in the three trials, which the listings give. Medium for the
+general rule of the index: one index was tried.
+
+**Unknown.** A pressed index past the end of the pack.
+
+**Amends.** `SHOP-212`.
+
+### SHOP-274
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 2, a save with two heroes; then the same save with one squad
+hired for 520 gold.
+
+- Without the squad: three presses of the picker arrow show hero 2, hero 1, hero 2. With the squad: the same.
+- With the squad hired, list `L11629` holds 2 entries in the shop and the second list count `L07284` reads 0
+  there.
+- Launch 4, a party of four after a mission: five presses show entries 0, 1, 2, 3 and 0 of the list.
+- Map view `+0x140` is 1 at entry and after every press. `+0x138` changes to the shown hero's drawable.
+- A weapon of the hero's own pack, laid on the table and dropped on the figure, was worn at once; the old weapon went
+  to the pack.
+
+**Confidence.** High that the picker skips the squad here, as the listing says. Medium beyond this save.
+
+**Amends.** `SHOP-214`, `SHOP-228`.
+
+### SHOP-275
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 2, purse 600.
+
+- Shop: an item of 722 gold on the table. The panel shows Buy -722 and Exit -122. A press on Buy leaves table and
+  purse as they were.
+- School: the first step (570) is taken; with 30 gold left the next press on Train (627) changes nothing. One accepted
+  step also entered neither post.
+- Inn: a squad of 520 with 30 gold: the button still says Hire after the press and the roster is unchanged.
+- `R0588` and `R1193` counted 0 entries from the first shop visit to the inn.
+
+**Confidence.** High for the counts of these presses. Medium for a full absence of text: the first picture
+came about 0.7 s after Buy and Hire and 10.5 s after Train. No picture was taken before the Hire press.
+
+**Unknown.** A sound at the refusal.
+
+**Amends.** `TAVERN-078`, `TOWN-690`.
 
 ## Row groups, tie order, plain weapons, speech names, negative sums and a release over the held cell (EXP-0753)
 

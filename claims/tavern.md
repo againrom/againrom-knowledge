@@ -1085,7 +1085,7 @@ Listings `evidence/listings/pass04/refs.txt` (`callto:R0588`, `callto:R1193`) an
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | TAVERN-077 | ROM1's id bitmap `L06793` is cleared only by world construction and LOAD, not at a campaign mission's start or end; each tavern entry marks 15 stock ids, and no release of them was found (Medium: the actor destructors are unread). | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
-| TAVERN-078 | ROM1's two message-line posts `R0588` and `R1193` occur as no dword at any byte offset of the image and have no direct call in the tavern's routines; no Sleep action was found there (Medium: not all slot bodies were read). | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
+| TAVERN-078 | ROM1's two message-line posts `R0588` and `R1193` occur as no dword at any byte offset of the image and have no direct call in the tavern's routines; no Sleep action was found there (Medium: not all slot bodies were read). | High / Medium | ● active (amended) | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
 
 ### TAVERN-077
 
@@ -1139,6 +1139,8 @@ time is not seen by either census. Medium for "no Sleep action": it rests on the
 cited claims' handlers, and not every slot body was read.
 
 **Extends.** `TAVERN-060`, `TAVERN-LINES-022`, `MISSION-MSGPOST-058`.
+
+**Amended.** `SHOP-275` gives 0 entries of both posts over one refused hire, one refused step and one paid step.
 
 ## Lower-left picture and the npc2 speaker
 
@@ -1202,7 +1204,7 @@ statistics block and the picture with a Ballista on offer.
 |---|---|---|---|---|
 | TAVERN-101 | ROM1: the inn builds stock units of types 1..15 before its talk list. Client stage byte `+0x15a` is 0 and `+0x15b` is the type, so `NPC10_1` answers npc90 and `NPC08_2` npc59, unless another Human non-hero unit matches earlier (Medium). | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 | TAVERN-102 | ROM1 inn: the centre child's painter `R1902` has no direct caller; the child walk of the parent's paint calls it as slot `+0x2c`. The inn repaints on `0x402` only while `campaign+0x3dc` is 4, so an open panel stops that route. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
-| TAVERN-103 | ROM1 inn: the centre picture's clocks, mode, direction and random delay at `L11536..L23368` have 40 references, all in the painter `R1902`; neither enter nor leave resets them, so they last from visit to visit. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
+| TAVERN-103 | ROM1 inn: the centre picture's clocks, mode, direction and random delay at `L11536..L23368` have 40 references, all in the painter `R1902`; neither enter nor leave resets them, so they last from visit to visit. | High / Medium | ✔ promoted (amended) | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 | TAVERN-104 | ROM1 inn: the callees of the party pickers and the centre child's input slots that were read write the selection, the hire flag and totals, the heard list and the button caption; none stores to the picture series or their clocks. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 | TAVERN-105 | ROM1 inn leave `R0786`: the four child cleanup calls delete the pictures of the button panel, the centre child (two calls) and the left panel and empty the centre child's arrays; four `L11541` calls then empty the picture series. | High | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 | TAVERN-106 | ROM1: a won mission unlocks its mercenary types in `R1669` at `L10124`, before the routing. `AutoGetMission` and the town return change only when the next inn opens; the last-mission arm skips the unlock. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
@@ -1287,6 +1289,8 @@ and not observed, and for the absence of a bulk write by a computed address.
 first two seconds; read `L11536..L23368` before and after the enter.
 
 **Amends.** `TOWN-412` (its Unknown on cross-visit retention).
+
+**Amended.** `TAVERN-125` answers the run line.
 
 ### TAVERN-104
 
@@ -1557,3 +1561,27 @@ rows' equipment with the factors of `ITEM-SCALE-017`, and no running value was r
 level 2 or more; read the Speed row and the actor word `+0x8c`.
 
 **Amends.** `HERO-SPEED-008`. **Extends.** `MERC-TYPE-001`, `MERC-LEVEL-005`.
+
+## Runs of the original: town rooms, menu, mission 10 to its win (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TAVERN-125 | EN run: an inn episode left running goes on at once on the next entry. Left while waiting, with a longer absence than the wait, the inn starts an episode within 0.5 s of the entry. The clocks keep their values over the visit to the town. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### TAVERN-125
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 2. Table `evidence/derived/tavern.tsv`, polls of
+`L11536..L23368`.
+
+- First exit 0.4 s into an episode of mode 2, 21 s in the town. At the first poll after the entry the mode is 2 and
+  the clocks step again; the episode ends 1.7 s later and a new wait of 3229 ms is drawn.
+- Second exit during a wait of 3634 ms, 12 s away. At the first poll after the entry the mode is 2: an episode has
+  started. It lasts 1.6 s.
+- Observed waits: 4192, 3229, 4868, 4211, 3634 and 3419 ms. Two episodes of mode 1 ran 6.5 s, forward and back; mode 2
+  ran 1.6 to 2.1 s.
+
+**Confidence.** High for the kept words, as the listing gives. Medium for the times: polls are about 0.15 s apart.
+
+**Unknown.** The full range of the wait.
+
+**Amends.** `TAVERN-103`.

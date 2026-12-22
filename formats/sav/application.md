@@ -68,6 +68,9 @@ stores its argument at `+7c`, so the list is the selection. The mission consumer
 a mission started from the town ignores it. A town document from the install
 holds `[1]`. — SAV-1360, SAV-1822
 
+In one EN run the selection after LOAD was the saved one, from the town and from the mission menu, whatever was
+selected before (SESS-310, Medium).
+
 ## SpellBook state
 
 | Key | Wire kind / bytes | Meaning / runtime source |
@@ -218,6 +221,9 @@ OR reaches is rebuilt from the map file at LOAD (Medium: no census of writers
 of view `+0x80`; the dispatch to `R0514` is read in SAV-1809); on EN `150.alm` it carries no
 bit 14 or 15 before the Fog OR. The files do not separate a rebuilt plane from
 a kept one. — SAV-1312, SAV-1308, SAV-1246
+
+In one EN run the light routine ran on LOAD with the Day/Night option held before it; 2.5 s later the option read as in
+the save, and the game speed was that of the save (SAV-1884, High for the logged entries).
 
 ## Projectiles
 

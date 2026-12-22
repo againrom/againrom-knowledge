@@ -4287,7 +4287,7 @@ press composition with TOWN-066 and TAVERN-027.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | TOWN-714 | ROM1: none of the 42 pictures under `interface/town`, and no frame seen of the 41 sheets under `interface/townbirds` (not all were), shows a crowd. `townmain.bmp` is an empty square with a statue. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
-| TOWN-715 | ROM1: the root view sends pointer messages to its capture child alone. The town's return empties the root's capture and focus and the town takes both again, so neither survives a visit; a panel takes both and gives them back on close. | High / Medium / Unknown | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
+| TOWN-715 | ROM1: the root view sends pointer messages to its capture child alone. The town's return empties the root's capture and focus and the town takes both again, so neither survives a visit; a panel takes both and gives them back on close. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 | TOWN-716 | ROM1: `R0361` sets mask 8 of `campaign+0x3dc` for each panel it adds to the root view, except the one at `+0x3a8`; close clears it. A film and message `0x443` set it too. The shop's idle check for `shop2` waits while it is set. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 | TOWN-717 | ROM1: the inn picture series and school families load through constructor `R1176`. A file that does not open hands "FATAL ERROR: can't load" plus the path to the application's message slot and aborts; no frame is skipped. | High / Medium | ✔ promoted (amended) | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 | TOWN-718 | ROM1: chapter load `R1297` fills the shop's and school's marker missions from Scenario.reg, talk fills the inn's list. All five marker pictures are 640x480, like the map, and are drawn at the map view's origin. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
@@ -4346,6 +4346,8 @@ without moving the mouse; log the messages at `R0390` with the root's `+0x34` an
 
 **Amends.** `TOWN-484` (a press outside the npc35 dialogue does not reach the town). **Extends.** `TOWN-481`, `TOWN-480`,
 `DLG-KEYS-040`, `MENU-INPUT-016`.
+
+**Amended.** `TOWN-750` answers the run line for three exits from the shop.
 
 ### TOWN-716
 
@@ -4433,7 +4435,7 @@ install holds, and for the zero offsets of an entry loaded from a save.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TOWN-690 | ROM1 paid training arm `L09390` sends the purse total (`0x67`), then the actor's state record, with `0x88` or `0x74` possible on that actor's first send to the Player; no text post was found (Medium); a refusal sends nothing. | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
+| TOWN-690 | ROM1 paid training arm `L09390` sends the purse total (`0x67`), then the actor's state record, with `0x88` or `0x74` possible on that actor's first send to the Player; no text post was found (Medium); a refusal sends nothing. | High / Medium | ● active (amended) | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
 
 ### TOWN-690
 
@@ -4463,14 +4465,16 @@ record from the server and every call of `R0588` until the teacher's speech ends
 
 **Extends.** `TOWN-502`, `TOWN-544`, `TAVERN-LINES-022`.
 
+**Amended.** `SHOP-275` gives 0 entries of both posts over one refused hire, one refused step and one paid step.
+
 ## Guards, failures, shine, lifetime, sound and birds of the town rooms (EXP-0744)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | TOWN-726 | ROM1 character generator: a pressed and hovered command button shows its on picture and its caption one pixel lower in the hover colour; the pressed plus and minus buttons only change picture. | High | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
-| TOWN-727 | ROM1 town entry sends the guards no message: it zeroes their step and latch, sets the last frame and repaints. An open gate dialogue stops their steps through bit 0x8 of `campaign+0x3dc`. No unattributed store is on the town view. | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+| TOWN-727 | ROM1 town entry sends the guards no message: it zeroes their step and latch, sets the last frame and repaints. An open gate dialogue stops their steps through bit 0x8 of `campaign+0x3dc`. No unattributed store is on the town view. | High / Medium | ● active (amended) | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
 | TOWN-728 | ROM1 shop and school on failure: a missing picture or sheet reports a fatal error and aborts; a missing tip text throws; a missing sound is silent; a failed allocation throws, if the default handler is in place (Medium). | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
-| TOWN-729 | ROM1 school icon shine is called once per yard paint, so at most once per idle call. Its clocks and counter are process statics that no entry, leave, load or new game resets; after half a second away the first eligible paint shines. | High / Medium / Unknown | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+| TOWN-729 | ROM1 school icon shine is called once per yard paint, so at most once per idle call. Its clocks and counter are process statics that no entry, leave, load or new game resets; after half a second away the first eligible paint shines. | High / Medium / Unknown | ● active (amended) | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
 | TOWN-730 | ROM1 builds one town, one school and one shop view with the main window and deletes them when it closes; no new game, load or visit makes another. Fields an entry does not set last, but a save load sets the speech latches again (Medium). | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
 | TOWN-731 | ROM1 town and tavern sound effects end in one request routine, `R0386`, with only the sound library's own calls below it. It is silent without a device, file, free copy or channel. Town music takes another route. Audibility needs a run. | High / Medium / Unknown | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
 | TOWN-732 | ROM1 town birds: the active bit 0x80 is cleared by each town entry and at the end of a flight; the process latch `L11525` and the next delay are never reset. A missing bird sheet aborts the program with the path in the message. | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
@@ -4530,6 +4534,8 @@ the shop with Escape and do not move the mouse; watch the guards for 2 seconds.
 
 **Amends.** `TOWN-482`: the six owners. **Extends.** `TOWN-481`, `TOWN-484`, `TOWN-715`, `TOWN-716`.
 
+**Amended.** `TOWN-750` answers the run line for one exit from the shop: step and latch stood for 5.4 s.
+
 ### TOWN-728
 
 Windows and callers `evidence/nav/r1-rom1/q3-*.txt`, `evidence/nav/r3-rom1/q3-sheet-16a-tail.txt`; the sound side is `TOWN-731`.
@@ -4582,6 +4588,8 @@ rate.
 10 seconds with the mouse still and for 10 seconds with it moving.
 
 **Amends.** `TOWN-542`: the lifetime of the clocks across visits. **Extends.** `TOWN-541`, `TOWN-678`.
+
+**Amended.** `TOWN-751` answers the run line; the rates are lower bounds under a breakpoint.
 
 ### TOWN-730
 
@@ -4820,8 +4828,8 @@ mission with script-cast actors; no hit in a whole mission supports the negative
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TOWN-702 | ROM1 school: the teacher's skill byte is read before the paid step reaches the client copy (Medium). Only the constructor and a save load were found to set the 30 speech latches to 1; a new game in the same process does not (Medium). | High / Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
-| TOWN-703 | ROM1 school: a picker step to the other class sets a marker; paint uses it once, over 200 ms after the step, with the column at rest, to turn the column. The yard gets one repaint message per idle call; idle rate Unknown. | High / Medium / Unknown | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
+| TOWN-702 | ROM1 school: the teacher's skill byte is read before the paid step reaches the client copy (Medium). Only the constructor and a save load were found to set the 30 speech latches to 1; a new game in the same process does not (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
+| TOWN-703 | ROM1 school: a picker step to the other class sets a marker; paint uses it once, over 200 ms after the step, with the column at rest, to turn the column. The yard gets one repaint message per idle call; idle rate Unknown. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
 | TOWN-704 | ROM1: a shop or school offer is shown once: the entry tail shows the head of the chapter's list and removes it, whatever the answer. Later entries show the next element; only a chapter load or a save load refills the list (Medium). | High / Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
 
 ### TOWN-702
@@ -4853,6 +4861,8 @@ train the same skill and tier; silence supports the claim. Read `school+0x36c..0
 
 **Amends.** `TOWN-543`, `TOWN-544`. **Extends.** `TOWN-502`.
 
+**Amended.** `TOWN-752` observes the latch in this run, with no LOAD between; the sound was not recorded.
+
 ### TOWN-703
 
 Windows `evidence/nav/r1-rom1/q9-*.txt`, `evidence/nav/r2-rom1/q9-*.txt`.
@@ -4883,6 +4893,8 @@ seconds.
 
 **Extends.** `TOWN-499`, `TOWN-500`, `TOWN-678`.
 
+**Amended.** `TOWN-751` answers the run line; the rates are lower bounds under a breakpoint.
+
 ### TOWN-704
 
 Windows `evidence/nav/r2-rom1/q1-win-L23504.txt`, `r2-rom1/q9-win-L22847.txt`, `r2-rom1/q10-*.txt`; the key names
@@ -4901,6 +4913,76 @@ Windows `evidence/nav/r2-rom1/q1-win-L23504.txt`, `r2-rom1/q9-win-L22847.txt`, `
 **Unknown.** Whether the text names a mission the player already took by another route.
 
 **Extends.** `DIALOGUE-048`, `SAV-CAMPAIGN-081`.
+
+## Runs of the original: town rooms, menu, mission 10 to its win (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-750 | EN run: after the shop closes with the mouse still, no pointer message 0x200..0x206 reached the root router `R0390` in 16.7, 10.6 and 5.4 s. The town words, read in the last span only, stood. A 1 px move brought 0x200 and the hover. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| TOWN-751 | EN run, school: idle `R0560` ran 1241 times a second under one breakpoint; the yard paint equals the idle count and the icon shine is one less. With the yard paint alone counted, 1766 a second. The rate without a breakpoint is unread. | High / Medium / Unknown | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### TOWN-750
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 1, an original-written town save. Table
+`evidence/derived/still-exit.tsv`.
+
+- Three exits from the shop, the mouse still after each: the Exit button with the town tip open, Escape twice with the
+  pointer over the gate. Messages 0x200 to 0x206 at `R0390` in the still span: 0, 0 and 0.
+- The town's words `+0xe8`, `+0xec` and `+0xf0` (frame, step, latch) read 7, 0, 0 in the three samples of the third
+  span. They were not read in the first two, which have one picture each.
+- A 1 px move then brought 0x200 to the root and to the town. The latch read 1 within 0.25 s and the gate's hover box
+  was drawn.
+- Escape in the shop returns to the town.
+- One 0x200 with an unchanged point arrived 14 s after an own move in another span. Its sender was not found.
+
+**Confidence.** High for the counts of the three spans and for the words of the third. Medium for every other machine: Windows can send 0x200
+without a move, and one such message was seen.
+
+**Unknown.** The town words after the first two exits. Exits from the school and the inn with the mouse still. The sender of the single 0x200.
+
+**Amends.** `TOWN-715`, `TOWN-727`.
+
+### TOWN-751
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 1. Table `evidence/derived/idle.tsv`.
+
+| counted | pointer | per second |
+|---|---|---|
+| idle, yard paint and shine, three breakpoints | still | 670 each |
+| idle alone | still | 1241 |
+| idle alone | moving | 1034 |
+| yard paint alone | still | 1766 |
+
+- Over one span the yard paint count equals the idle count and the shine count is lower by one.
+- Each breakpoint stop costs time, so every rate is a lower bound for this machine.
+
+**Confidence.** High for the equal counts, which the listings of `TOWN-703` and `TOWN-729` already give. Medium for
+the rates.
+
+**Unknown.** The rate without a debugger. It depends on the machine.
+
+**Amends.** `TOWN-703`, `TOWN-729`.
+
+## Runs of the original: saves, loads and a second campaign (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-752 | EN run: a school speech latch cleared by a paid step was still 0 on the character page of a new campaign of the same process, in its missions and in its town, with no LOAD between; another paid step left it 0. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### TOWN-752
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 4, map 141 with four heroes from a save the original wrote,
+speed position 0. The latches are 30 dwords at school `+0x36c`, the school object at `campaign+0x104`.
+
+- LOAD of a town save: 30 ones. One paid step of the first weapon: latch 0 reads 0, the others 1.
+- Exit to Main Menu, New Game, missions 10 and 20 won by the typed `#victory`, the town: latch 0 still 0 in five
+  reads.
+- No LOAD was made between the first paid step and the last read. A save load sets the latches to 1 (`TOWN-702`).
+- The same step paid there: latch 0 stays 0. Sound was not recorded.
+
+**Confidence.** High for the words. Medium for the silence of the teacher, which follows from `TOWN-702`.
+
+**Amends.** `TOWN-702`.
 
 ## What blocks the school's class buttons (EXP-0753)
 

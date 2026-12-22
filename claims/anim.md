@@ -4205,8 +4205,8 @@ Windows `evidence/nav/r2/q12-*.txt`; dispatch table `q12-table.txt`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-387 | The map view builds one damage rectangle, the whole view in four cases. The pointer hits registered unit and structure rectangles, last first. One routine asks for a minimap rebuild, every 320 ticks or forced (Medium: only it). | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
-| ANIM-388 | Map view plane `+0x98` holds one sack drawable pointer per cell. Children 2 and 3 are the pack strip and the spell book panel (names Medium). The marquee draws once its width and height are both nonzero, at 1 px. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| ANIM-387 | The map view builds one damage rectangle, the whole view in four cases. The pointer hits registered unit and structure rectangles, last first. One routine asks for a minimap rebuild, every 320 ticks or forced (Medium: only it). | High / Medium | ● active (amended) | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| ANIM-388 | Map view plane `+0x98` holds one sack drawable pointer per cell. Children 2 and 3 are the pack strip and the spell book panel (names Medium). The marquee draws once its width and height are both nonzero, at 1 px. | High / Medium | ● active (amended) | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
 
 ### ANIM-387
 
@@ -4250,6 +4250,8 @@ returned constant, data, or parts of other instructions. Medium for the times of
 **Extends.** `MENU-238`, `ANIM-280`, `AI-768`, `MENU-206`, `MENU-057`. **Amends.** `MISSION-087`: the sender of the
 terrain rebuild.
 
+**Amended.** `ANIM-482` answers the run line.
+
 ### ANIM-388
 
 Listings `evidence/nav/r3-rom1/q11-*.txt`.
@@ -4274,6 +4276,8 @@ message.
 **Unknown.** Run: EN original, mission, press on open ground, move 1 px right and 1 px down, capture the screen.
 
 **Extends.** `ANIM-REGISTER-083`, `AI-INPUT-121`. **Amends.** `AI-CURSOR-231`: the class held by the plane.
+
+**Amended.** `ANIM-481` answers the run line.
 
 ## Runs of the original: message order, Teleport and Lightning records (EXP-0728)
 
@@ -4329,11 +4333,68 @@ Table `evidence/derived/lightning.tsv`.
 
 **Extends.** `ANIM-282`, `ANIM-150`.
 
+## Runs of the original: town rooms, menu, mission 10 to its win (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-479 | EN run: 100 gold dragged from the pack to an empty cell three cells away sends one sack message 0x7a, and the sack lies in the HERO cell, not under the pointer. It is hidden behind him and seen at once when he walks off. | Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| ANIM-480 | EN run, mission 10: a hero facing west, ordered two cells east, cost one 0x6d and two 0x6b messages. The turn takes 7 driver calls in state 5, each cell 11 in state 1; the count renews at the border and `+0x94` runs on: no rest call. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| ANIM-481 | EN run: a press on open ground dragged 1 px right and 1 px down draws one white pixel at the press point, under the cursor tip. The release then counts as a click and the hero walks there. | Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### ANIM-479
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3, mission 10. The release was at three cells' distance on open
+ground.
+
+- The sender `L03104` was entered once. The pack's gold cell went from 100 to 0. The release cell stayed empty.
+- The hero walked five cells off: the sack stood in the cell he had left, in sight all the time. No new entry into
+  sight was needed.
+- He walked back onto it: the pack showed 100 again and the sack was gone.
+
+**Confidence.** Medium: one drop.
+
+**Unknown.** A drop while the hero walks.
+
+**Amends.** `ANIM-436`.
+
+### ANIM-480
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3, game speed 4, a hero facing west, ordered two cells east and
+then two cells west. Table `evidence/derived/walk.tsv`.
+
+| driver calls | `+0x74` | `+0xa0` | `+0x94` |
+|---|---|---|---|
+| after 0x6d, 7 calls | 5 | 7 to 1 | 0 to 6 |
+| after the first 0x6b, 11 calls | 1 | 11 to 1 | 7, 30, .. 239 |
+| after the second 0x6b, 11 calls | 1 | 11 to 1 | 263 .. 495 |
+| the next call | 1 | 0 | 519 |
+| from then on | 0 | 0 | 0 |
+
+- The words are those at `L05331`, before the call's own stores, so a new state shows one call after its message.
+- The seven turn calls are those of a half turn, facing 12 to 4. The way back has the same counts with facing 12 in
+  place of 4, also a half turn.
+- From the logged step command to the turn message: 0.63 s east and 0.31 s west, the click's own 0.2 s included.
+
+**Confidence.** High for the order of states, which the listings give. Medium for the delays: two orders.
+
+**Amends.** `ANIM-327`.
+
+### ANIM-481
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3: pictures before and during the hold. The arrow's tip has no
+white pixel in two other pictures of the run.
+
+**Confidence.** Medium: one drag.
+
+**Unknown.** The size at which a release starts to select.
+
+**Amends.** `ANIM-388`.
+
 ## The moving draw state, the damage message, the numeral and the registration phases (EXP-0730)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-327 | In ROM1 drawable `+0x74` becomes 1 on the first 0x401 driver call after message 0x6b of the first position step, not at order acceptance; it returns to 0 on the driver call that finds `+0xa0` zero, with no message sent. | High / Medium | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
+| ANIM-327 | In ROM1 drawable `+0x74` becomes 1 on the first 0x401 driver call after message 0x6b of the first position step, not at order acceptance; it returns to 0 on the driver call that finds `+0xa0` zero, with no message sent. | High / Medium | ● active (amended) | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
 | ANIM-328 | ROM1 client arm 0x73 reads only a victim id and a new health: on a loss it adds a numeral, calls the victim's slot `+0x68` and stores the health. It tests no attacker or class; the arm itself builds no other object for a siege rider's hit. | High / Medium | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
 | ANIM-329 | The ROM1 damage numeral is font 2 text drawn from its left edge, shadow at (+1,+1) then face; the face uses the victim owner's 16-word ramp at `L02665`; TileSize scales only its start offset (16 and 48 px). | High / Medium | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
 | ANIM-330 | ROM1 plane-4 units (stage 2 or more, or `+0x18c` bit 0x80) are drawn in painter phase 3 with no registration record; an ordinary unit appends in phase 4 after its cell's structure, an air unit in phase 8 at any stage. | High | ● active | [EXP-0730](../experiments/EXP-0730-rom1-client-2/EXP-0730.md) |
@@ -4364,6 +4425,8 @@ order a walk two cells east and then two cells west; log `+0x74`, `+0x84` and `+
 the arrival of messages 0x6b and 0x6d at `R0509`.
 
 **Extends.** `ANIM-STATE-002`, `ANIM-MSG-005`, `ANIM-135`.
+
+**Amended.** `ANIM-480` answers the run line.
 
 ### ANIM-328
 
@@ -4440,7 +4503,7 @@ and the append routine has no address in a data section.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | ANIM-435 | LOAD and mission start keep the map view object and its tick counter `+0xa70`; it is 0 only when the program starts, so the phase of structure lights runs on. That no block write reaches it is Medium. | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
-| ANIM-436 | A sack's client record is made by message 0x7a under the sack's id; 0x6a deletes it at pick-up, a local sweep at map end (other routes Medium). A gold-only sack gets its 0x7a from a list walk at most 16 sub-ticks later (Medium in play). | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
+| ANIM-436 | A sack's client record is made by message 0x7a under the sack's id; 0x6a deletes it at pick-up, a local sweep at map end (other routes Medium). A gold-only sack gets its 0x7a from a list walk at most 16 sub-ticks later (Medium in play). | High / Medium | ● active (amended) | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
 | ANIM-437 | Picture 7 runs once per drawn record and paint, between the fifth and the seventh cell sweep, on the locked back buffer: ground and earlier passes of this paint. Its rectangle is view `+0xf4`; it copies whole pixels and uses no colour mask. | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
 | ANIM-438 | The dialogue portrait's canvas is top-down on both arms. The pane shows picture rows 8..99, or from `PortraitY1` on, 72 wide; on screen the frame opening is rows 9..100 of the pane. The composed pixels were not observed. | High | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
 | ANIM-439 | The three open slot-15 sounds are a text line from a known player and two diplomacy changes; the three positional picture sounds are area-effect, spell-shot and spray messages. The slot table lives from start-up to exit. | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
@@ -4502,6 +4565,8 @@ calls are outside the census. Medium for the gold-only sack in play: the walk is
 second, then drop more gold on it and compare the picture.
 
 **Extends.** `ITEM-137`, `ITEM-SACK-011`, `ITEM-311`, `SAV-678`, `SAV-1457`.
+
+**Amended.** `ANIM-479` observes one drop; the delay of the message and a second drop onto the sack stay open.
 
 ### ANIM-437
 
@@ -4621,3 +4686,67 @@ ambient sound arithmetic, and what the conversions return for infinite or not-a-
 original, read the x87 control word at `R0574` in the first mission, before and after a cutscene.
 
 **Extends.** `VIDEO-SFX-088`, `VIDEO-SFX-090`.
+
+## Runs of the original: graves, a sack of value 0, the damage rectangle and the tips at 800x600 (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-482 | EN run, party still: with object animation on, the damage rectangle was the same part of the view, 0,9 to 608,576 of 640x600, in 60 of 60 frames; with it off the rectangle was empty in 60 of 60 while view `+0xdc` was 0. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### ANIM-482
+
+EN `rom.exe`, 800x600, run by `tools/origrun`; launch 7. Table `evidence/derived/damage.tsv`; probe at the entry of
+`R1657`, which finds the rectangle `view+0xf4` of the frame before.
+
+| Animation | view `+0xdc` | rectangle | frames |
+|---|---|---|---|
+| on | 0 | 0,9 to 608,576 | 60 |
+| off | 0 | 0,0 to 0,0 | 60 |
+| off | 1 | 64,9 to 576,576 | 60 |
+
+- Mission 10, hero selected, pointer still, pack closed.
+- In the last span the pointer had been moved shortly before. What set `+0xdc` was not read.
+
+**Confidence.** High for the 180 frames. Medium for other scenes.
+
+**Amends.** `ANIM-387`.
+
+## Structures that cast: what the client is told (EXP-0756)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-491 | First game: a structure's Fire Arrow, Fire Ball or Lightning starts at the centre of the entry's cell with one spell sound; its other spells but 14 send no cast message. No structure animation is sent (Medium). | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
+
+### ANIM-491
+
+Windows `evidence/nav/r2-rom1/q4-admit.txt`, `q5-target.txt`, `q5-cell.txt`, `evidence/nav/r3-rom1/q5-send.txt`, `q5-arm.txt`, `q4-noid.txt`.
+
+- Server. The caster's cell is the entry's cell (payload bytes 2 and 3). It is a cell of the structure's rectangle in the installed maps, in 158 of 206
+  EN and 49 of 60 RU entries not the anchor cell (`ALM-361`). The caster has no client ID (word `+0xe` is 0), so both senders write message 0x8b with that
+  cell instead of an ID (`L05307..L24075`).
+- Which spells. The admission sends for a spell of Delivery 2. For any other Delivery it returns with no message, because the caster's `+0x3c` is 0
+  (`L18656..L03035`). Of the installed structure spells Delivery 2 is 1, 2, 13 and 14. The rest show only what their effect shows: a cloud,
+  a wall, a falling meteor, a mark or a number on the target.
+- Client arm 0x8b, `L05320`. It builds one flying record at x = cell x * 256 + 128 and y = cell y * 256 + 128 with the third coordinate 0
+  (`L24076..L24077`). The ground height comes from the record's cell (`ANIM-177`). The structure's middle, its Position and its height are not read.
+- Fire Arrow and Lightning go to the target unit; Fire Ball goes to the target's cell at the moment of the cast (`MAGIC-288`).
+- Sound. The arm asks once for the sample of slot picture + 500 at the start point (`L13638..L13022`): slots 510, 512 and 534. It plays by
+  the usual volume and place rules (`ANIM-314`).
+- Animation. The message holds a cell, a picture, a target and a segment count, and no structure ID. The arm looks up no structure.
+- `R0646` sends to every connected Player and tests no sight.
+- Spell 14 goes through `R0269` and message 0x8c (`MAGIC-287`); see `MAGIC-863` for its fault.
+- Pass, stated alike in the eight cards of this set. It runs in the sub-tick whose counter modulo 16 is 6 and takes the casters in the order of
+  their entries in the map file. Candidates are the units of the world list, in the order they joined it, for which three things hold: the larger
+  of |dx| and |dy| from the entry's cell to the unit's Position cell is at most the range byte; bit 0 of the relation cell in the row of the
+  structure's owner and the column of the unit's owner is 0 for a Defensive spell and 1 for any other; the unit is not invisible. Each caster
+  makes one target draw r (0 to 32767) per pass, with an empty list too, and takes candidate floor(r * n / 32768), counted from 0. With n = 0 it
+  casts nothing and the pass goes on to the next caster. A cast draws once more, for the facing of its temporary actor, before the next caster
+  draws (`AI-1578`, `AI-1579`, `AI-1580`, with their grades). A caster with no candidate sends no message.
+
+**Confidence.** High for the message, the start point and the sound request. Medium that no structure animation goes with a cast: the builder, the wrapper, the
+admission and the sender were read; the rest of the actor tick was read only at its call sites.
+
+**Unknown.** Whether a player who does not see the cell sees the shot. Run: EN original, mission 120, structure in fog and a unit in range; capture ten frames after
+message 0x8b.
+
+**Extends.** `ANIM-314`, `MAGIC-287`, `MAGIC-288`, `ALM-361`.

@@ -294,7 +294,8 @@ A save can also change records of a loaded map:
 - The game finds the building of a kind-4 entry by the id and not by the cell, and
   only when the cell is not 0,0. The
   low bytes of the cell go into the caster's payload. The AI pass searches for a
-  target around that cell and casts from it. — ALM-362, SAV-1860
+  target around that cell and casts from it. The nine other accessor sites serve arrays of
+  the map reader, not the caster list (UNIT-615). — ALM-362, SAV-1860
 - The writer emits each type-9 entry as `+0x00`, `+0x08`, `+0x0c`, the three words
   at `+0x10` (A and the dword id `+0x12`, so the id is on the wire as B and C), the
   spell and power words at `+0x16`, the element count and every 6-byte element

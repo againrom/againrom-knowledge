@@ -199,6 +199,9 @@ call and the next rebuild. Its picture, frame, heading and height come from the
 save. Pictures 34 and 36 draw nothing at first: their point list is empty
 (Medium for the picture on screen). — SAV-1812
 
+In one EN run a restored fireball and a restored explosion had map point 0,0 after LOAD, the right point 0.2 to 1.0 s
+later under breakpoints, and the right cell one derive after that (SAV-1881, High for the words).
+
 ## Prologue, destructor and cached geometry
 
 The selected prologue resolves the current thread/application and calls its
@@ -634,3 +637,7 @@ source came first (ANIM-324).
 
 In one EN run a Lightning record was made in the sub-tick of the release, drawn in the same one in 39 of 53 records,
 built its path in 13 calls and was removed 13 sub-ticks after the release (ANIM-325).
+
+A cast of a map structure reaches the client only for spells 1, 2 and 13 (message 0x8b) and 14 (0x8c). For 0x8b the record starts at the
+centre of the entry's cell, third coordinate 0, and the arm asks once for the sound of slot picture + 500. The other spells show their effect only.
+The message names no structure, and no structure animation was found with a cast (Medium) (ANIM-491).

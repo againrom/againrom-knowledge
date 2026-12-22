@@ -487,7 +487,8 @@ Cross-reference (R2-ENGINE-2142): `L2.01986`, read as an empty-string test, also
 In the EN `values` scan the only direct-displacement store of 0 to the tick
 counter is in the view constructor, which one call site runs; the tick stores it.
 No direct store resets it at a mission or a LOAD, and the view is built once per process (R2-ENGINE-5250,
-High / Medium). — R2-ENGINE-920, R2-ENGINE-834
+High / Medium). One EN run saw it grow through four LOADs and a second mission (R2-ENGINE-5250).
+In an EN run through two towns, an inn, two shops, the map and a mission every player call came from a known site (R2-ENGINE-5251). — R2-ENGINE-920, R2-ENGINE-834
 
 ## Unknowns
 

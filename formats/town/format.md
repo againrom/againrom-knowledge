@@ -281,6 +281,9 @@ retracted: its press outside the button; see `TOWN-715`) The open dialogue sets
 mask 8 of that dword, so guards, birds and flags stand still until it closes. Town entry sends the guards no
 message: the first step needs a pointer message. (`TOWN-727`, `TOWN-481`)
 
+In one EN run no pointer message arrived after the shop closed until the mouse moved: the town showed no hover, and
+the guards did not step in the 5.4 s in which their words were read; the first 1 px move gave both (TOWN-750, Medium).
+
 ## Clock and independent ambience
 
 Paint admits a single hub when unsigned elapsed time is strictly greater than
@@ -529,6 +532,9 @@ painter, and neither entry nor leave resets it, so the clocks, mode, direction
 and random delay last from visit to visit. After an absence longer than the
 delay the first paint can start an episode (Medium). (`TAVERN-103`)
 
+In one EN run the innkeeper went on with his interrupted episode at the next entry, and after an absence longer than
+the pending wait started a new one at once (TAVERN-125, Medium).
+
 Leave deletes the pictures of the button panel, the centre child and the left
 panel, empties the centre child's arrays, then empties the four series and sets
 each index to -1. It writes no
@@ -614,6 +620,10 @@ records `0x88` and a record `0x74` can follow. No text post was found in the ser
 step sends nothing. The client's purse arm writes a line only when the total rises; the client arm of the state record was
 not read. — TOWN-690
 
+In one EN run a refused purchase, training step and hire entered neither message-line post; pictures 0.7 s (purchase,
+hire) and 10.5 s (training) later showed no text, and the shop panel already showed the negative total (SHOP-275,
+Medium).
+
 ## Tavern initial selection boundaries
 
 An empty collected mercenary list sets the inn's selection to -1. Its direct
@@ -695,6 +705,12 @@ later rows are not drawn, and the popup has no scroll bar. Of the 40 shipped tip
 only RU `town.txt` is cut, 11 rows of 13 (counts Medium).
 — MENU-137, SESS-259, MENU-370
 
+In one EN run at 800x600 the seven tips stood at the stated rectangles, and EN town text took 11 rows (MENU-435, High
+for the places).
+
+In EN runs an open mission tip stayed on screen over a SAVE and a LOAD of one process and over a mission end; a LOAD
+in a new process showed none (SESS-309, Medium).
+
 The town, tavern, school and shop build their popup at every room enter while
 the flag is set. No latch exists, so a closed tip returns at the next enter.
 An enter with the flag clear deletes a leftover popup. The shop replaces
@@ -741,6 +757,9 @@ TOWN-500 is retracted. The clocks and the counter are process statics that no
 visit resets, and the routine runs once per yard paint. Native paint cadence
 remains Unknown. (`TOWN-542`, `TOWN-500`, `TOWN-729`)
 
+In one EN run the school painted its yard once per idle call and called the shine once per paint, 1241 to 1766 times a
+second under one breakpoint each; the unloaded rate was not read (TOWN-751, High for the ratios).
+
 Shop and school select the same two caption colour objects and block 0.
 Each mode-4 object contains 16 blocks of 256 words; source records have
 stride 4. The initialized source law and conditional divisor are established,
@@ -765,6 +784,9 @@ the command is only queued at that moment, so the tier follows the skill before
 the step (`TOWN-702`, Medium). Latch arithmetic aliases several class/tier combinations
 and can address one dword beyond the reset's 30 positions; initialization
 and native consequences remain Unknown. (`TOWN-544`, `TOWN-502`)
+
+In one EN run a speech latch cleared in one campaign was still clear in a second campaign of the same process, with no
+LOAD between (TOWN-752, High for the words).
 
 ## School Exit caption and lit rows
 

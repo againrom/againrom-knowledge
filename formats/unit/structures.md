@@ -26,13 +26,17 @@ The session publishes global L05906 to+14 and+68; its cleanup reaches member+10.
 The Building damage resolver has the conditional position-key cleanup already
 bounded by `UNIT-STRUCTSTOP-066`. The builder's collection pointer is that global
 instance (SAV-1429), and the first list consumer is the AI pass below. Actual unlink,
-native callback/removal order and complete save/load lifetime remain Unknown. A class serializer's presence is not a SAV parent.
+native callback/removal order remain Unknown. A LOAD builds no caster and leaves the list
+empty; the type-9 builder runs only on a map start (UNIT-615; outcome in play Medium). A class serializer's presence is not a SAV parent.
 The caster's constructor has two rel32 callers and its vtable two stores; no
 routine read ticks it or calls a slot of it (Medium; SAV-1458 (partially retracted)). The AI pass
 `R1139` walks the list, picks a target within the caster's range byte of its
 payload cell X, Y and casts at it from that cell, not from the Building. The
 list is the one reference to a caster found: the Building, the actor built for the
-cast and its effect hold none (Medium; SAV-1860).
+cast and its effect hold none (Medium; SAV-1860). A hit whose damage less 5 reaches the
+structure's health releases all its casters; health 0 stored by a script leaves them
+casting. No other end and no later writer of the casters' owner, that of the map start,
+was found (both Medium; UNIT-616).
 
 The sight gate of a structure reads the tile words at the four corners of each
 cell of the lowest `FullHeight` rows, bottom row included, column by column.
@@ -202,6 +206,9 @@ hold non-empty rectangles, and no rectangle is derived from art or footprint
 interpretation keeps its existing bound; the order builder has one direct caller, and a computed or
 tail-call reference to it was not searched.
 — UNIT-STRUCTHIT-138 (amended), TAVERN-047
+
+In one EN run none of seven points on two King's Graves gave a hovered id; a well and three units did (UNIT-605, High
+for these points).
 
 Non-Shop placement zero can replace current with zero; nonzero placement
 leaves the table value. Shop construction shares setup but has a separate

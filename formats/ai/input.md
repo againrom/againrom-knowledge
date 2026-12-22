@@ -27,6 +27,9 @@ of the caller at `L19123` of the shop open wrapper are unsearched (SHOP-173, TAV
 A fountain's charge is spent before any test of the receiver (ITEM-257).
 A potion drunk from the pack is deleted at health above 0 (ITEM-260, ITEM-261); a charges-only effect it carries is applied once and not stored (ITEM-260, MAGIC-502; Medium that a Potion Effect of that mode reaches that branch, and for the mana arm, with no mage test in the arm summary of ITEM-261).
 
+In one EN run 100 gold dropped by the hero lay in his own cell, hidden behind him, and was seen at once when he walked
+off (ANIM-479, Medium).
+
 In a town save made after a won mission the tavern word is 0 until a tavern exit with a hire, and the hire flags are 0 until a hire inside the tavern (Medium). — SAV-1798
 
 An attack order on a Building by a mage whose weapon carries a Spell is not refused by the guard: reach above 1 reads matrix row 0, which has no zero, and the Building's `vt+0x20` is 0. Fire Arrow and Lightning then take max(B+r-5, 0) hit points with r drawn from 0..S; 11 of the 22 Fire Arrow cells of the Humans table with the mage bit can take 0 (the Generator table holds 4 more, 2 with minimum 0) (Medium, `MAGIC-617`). In a run of the EN original, at one Tower with one hero, a main-view click under the attack cursor built the move order `0x16` (High / Medium, `AI-1232`) and two minimap clicks built no order (Medium, `AI-1233`), so no attack order on a Building was received and the weapon Spell did not strike the Tower (Medium, `MAGIC-622`); group and script orders and other Buildings were not tried.
@@ -803,8 +806,13 @@ read tests no inn or school class (SHOP-202).
   (TRIG-216).
 - Drawable `+0x7c` is the selected flag (UNIT-440, AI-SELECT-065). The primary is the first flagged object in the walk of
   the map `view+0x9b8`; no hero comes first by rule (UNIT-440).
+- In one EN run selecting a hired unit by its group key while the hero held a pack item put the item back at the front
+  of the hero pack; the release over the hired figure did nothing (UNIT-603, Medium).
 - Held gold released on the map sends the primary's cell, or that of a hero under the pointer within 2 cells, never the
   pointed ground cell (MENU-321, ITEM-315).
+- In one EN run the first Drop Gold panel turned a typed 500 into 5000, a reopened one a typed 7 into 07; its corner
+  was x 100, y H-200 (MENU-433, High for the pictures).
+- In one EN run at 800x600 the seven tips stood at their stated rectangles (MENU-435, High for the places).
 
 ## Divergence set rom1-saves-2 findings (first game)
 
@@ -818,8 +826,12 @@ read tests no inn or school class (SHOP-202).
   completion becomes 1 when the recovery ends. LOAD tests neither byte (SAV-1773).
 - LOAD restores action, phase, target, cell, Spell, countdown and order of a book cast. Saved in its wind-up it counts on to
   its release; saved earlier it starts from its order fields (both Medium) (SAV-1807).
+- In one EN run a fireball saved with raised arms was released after LOAD at the counter of the unbroken run; one
+  saved before the raise turned and raised at the same counters and ended one sub-tick earlier (SAV-1880, Medium).
 - The Sack message sends the frame byte as the truncated decimal logarithm of the value: 0 for 0 to 9, then one more per
   power of ten, at most 5 at the client. Value 0 relies on a masked processor exception (Medium) (SESSION-211).
+- In one EN run a sack whose value had been set to 0 in memory was sent with frame byte 0; values 14 to 1064 gave 1 to
+  3 (SESS-311, High for the bytes).
 - Health, stage, timer and stamp of a dead body come from its record at LOAD; the first decay pass then sets the stage from
   health when health, after that pass's own drop, is below -10; a stored health below -10000 is left alone (SAV-1837).
 
@@ -836,10 +848,15 @@ read tests no inn or school class (SHOP-202).
 - Bit 9 of `+0x3dc` belongs to the statistics page: its opening sets the bit and its close clears it (MENU-341).
 - The map view hits registered unit and structure rectangles, last registered first, and reads no picture pixel. A
   selection box takes an object when it covers more than half of its rectangle (ANIM-387).
+- In one EN run with a still party the damage rectangle covered the seen part of the view with Animation on and was
+  empty with it off (ANIM-482, Medium).
 - The word wrapper of the message lines breaks a line only at a space; there is no discretionary hyphen (TEXT-231).
 - The marquee is drawn from 1 px on both axes. A box below 10 px at 640 on both axes still acts as a click (ANIM-388).
+- In one EN run a 1 px drag drew one white pixel and its release acted as a move click (ANIM-481, Medium).
 - The pre-create page is painted on every `0x402`, sent once per idle pass on the path without a mission (MENU-342;
   Medium that nothing else slows it; paints per second Unknown).
+- In one EN run the character page was painted whole about 2600 times a second under one breakpoint, a lower
+  bound (MENU-429, Medium).
 
 ## Divergence set rom1-saves-3 findings (first game)
 
@@ -887,3 +904,22 @@ A city-hired ROM1 Human's first SAVE has constructor zeros in the mover's motion
   original files. LOAD clears an active word that names no record, and a dead body keeps its saved queued word (SAV-1867, SAV-1837).
 - In 31 original-authored files 6 living actors are inside a strike (action 3, progress 1, phase 0, 5 or 7) and none is inside a cast. LOAD
   keeps these scalars as stored; that the strike goes on where it stood is Medium (SAV-1869).
+
+First-game structures that cast (type-9 entries with a building id):
+
+- Side. The pass reads bit 0 of the relation cell [structure owner][unit owner] at every cast. A spell row with Defensive 1 goes to units
+  with the bit 0 (own, allied, neutral); every other spell goes to units with the bit 1. The hero's units have no rule of their own
+  (AI-1578, which amends AI-797).
+- Time. Each entry casts once in every pass that finds a target, one pass per 16 sub-ticks of the world step. The entries go in map-file
+  order. Each makes one target draw per pass, with no candidate too; a cast draws once more before the next entry (AI-1579, High / Medium).
+- Candidates. Every actor of the right side within the range byte but the invisible: fliers, summoned units and bodies not yet torn down
+  included. The larger axis distance from the entry's cell counts, the range included. They stand in world-list order. Fog, walls and
+  height are not tested (AI-1580, High / Medium).
+- Strength. Power is min(payload byte 1, 100). No mana is spent (MAGIC-862, High / Medium). The installed entries by spell and side are MAGIC-863;
+  three EN entries hold Prismatic Spray, whose ownerless cast is predicted to fault (MAGIC-241, Medium).
+- End. A hit whose damage less 5 reaches the structure's health releases its casters. Health 0 stored by a script does not. No other end was
+  found (Medium) (UNIT-616, High / Medium).
+- LOAD builds no caster and the list is empty after it, so such a structure casts no more (outcome Medium) (UNIT-615, which amends
+  SAV-1439, SAV-1458 (partially retracted) and ALM-362).
+- The pass runs only in the process that owns the server. No script action was found that adds or removes a caster (Medium)
+  (AI-1581). The client gets the cast message of ANIM-491.

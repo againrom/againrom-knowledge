@@ -139,6 +139,9 @@ A LOAD of a local game runs one sub-tick before play and handles the client mess
 (`SAV-1797`). A mission end keeps the server and each Player with `+0x28` = 0 and a name other than `Self`, and deletes the AI session and the map (`SESS-235`).
 The effect walk of a sub-tick fixes the next node before it ticks the current one (`SESS-239`).
 
+In one EN run nine SAVE and LOAD pairs went on from the next counter with mover bytes equal to those of the unbroken
+run, for walking, turning, casting and resting heroes; the turn sent no new 0x6d (SAV-1879, High for these pairs).
+
 <a id="the-objects"></a>
 
 ## Object ownership

@@ -65,6 +65,9 @@ vertex resolve by map order, not by brightness (ANIM-449).
   is presented by itself while that set is unchanged. — ANIM-387, MENU-238
 - The pointer hits the registered unit and structure rectangles, last registered first, with a 2x2 box. No picture pixel is
   read. A selection box takes an object when it covers more than half of its rectangle. — ANIM-387
+- In one EN run with a still party the damage rectangle covered the seen part of the view with Animation on and was
+  empty with it off (ANIM-482, Medium).
 - Plane `+0x98` holds the sack drawable of each cell, so bit `0x40` of the hover mask means a sack. Child 2 is the pack
   strip, child 3 the spell book panel (names Medium). — ANIM-388, AI-CURSOR-231
 - The marquee is drawn when both its width and its height are nonzero, so from 1 px on both axes. — ANIM-388
+- In one EN run a 1 px drag drew one white pixel and its release acted as a move click (ANIM-481, Medium).

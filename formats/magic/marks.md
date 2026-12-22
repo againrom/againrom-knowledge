@@ -243,3 +243,6 @@ belongs to the effect (`MAGIC-818`).
 After LOAD a shower has no saved particle and no saved countdown. A saved projectile record of picture 20 or 30 with action 1, steps
 left and a target drawable found by its id sets the pair to 32 again on the next driver call, and new particles follow; without such a
 record the shower is gone (`SAV-1823`; Medium that no saved leaf holds the pairs).
+
+In one EN run a Heal shower with 24 marks at the SAVE was gone after LOAD, while the cast itself completed (SAV-1882,
+Medium).

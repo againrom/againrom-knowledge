@@ -109,6 +109,9 @@ the turn bytes alone, the actor pass hands them to the order executor. The step 
 restored as saved in the read bodies, and an uncentred step continues on the next walk call, if
 one is made (Medium) — SAV-1406.
 
+In one EN run nine SAVE and LOAD pairs went on from the next counter with mover bytes equal to those of the unbroken
+run, for walking, turning, casting and resting heroes; the turn sent no new 0x6d (SAV-1879, High for these pairs).
+
 **The turning byte has several producers.** Unit initialization stores the
 180-byte mover allocation at actor+154. Its constructor writes byte+a=16,
 then actor defaults write 8 to the same object. Unit table slot 9 and Human
@@ -164,6 +167,9 @@ reads elapsed time: the rate is per tick, so cells/tick is invariant and cells/s
 game-speed setting. The same loop iteration issues the `0x401` presentation tick that drives
 animation, immediately after the simulation tick; `campaign+0x3dc & 1` clear stops both
 (`SESS-PACE-018`).
+
+In one EN run the median gap between pacer passes was 125 ms at speed position 0, 62 to 63 ms at 4 and 31 to 32 ms at
+8, or 8.1, 16.1 and 32.2 passes a second (MENU-431, Medium).
 
 Worked example, the shipped defaults: `Speed` 16, `SpeedMultiplier` 8, both cells cost 8, level
 ground → `v = 16`, step 16, `ticks = 16` — exactly one full tick, ≈ 992 ms, per cell.

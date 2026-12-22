@@ -531,6 +531,9 @@ again when the win counter is 1 and the hero lives. The client then builds the
 success panel again, except where it leaves the mission at once (Medium). No
 stored Continue bit was found. — MENU-388, SAV-1825
 
+In one EN run the server sent the success message again after a LOAD of a save made after Continue, and the panel was
+on screen within 3 s (SESS-307, Medium).
+
 Slider changes send `0x46d`; captured release sends `0x473`. Effects release
 requests `units/sword` at effects attenuation and speech release requests the
 fixed `sfx/mf_merc/select2.wav` at speech attenuation, through the DirectSound
@@ -550,6 +553,8 @@ destroys the dialog. On the mission opening route the mask returns 9 to 1.
 The read tail refreshes the underlying root without rebuilding the mission
 menu. That menu closed before the options opened, so Esc leads to the mission
 map (Medium for the picture on the screen). — MENU-151, MENU-368
+
+In one EN run Escape in the mission Game Options showed the map, not the mission menu (MENU-430, Medium).
 
 ## Unknowns
 
@@ -606,6 +611,8 @@ above (Medium for the mission map). — MENU-176
 The poll has no screen test; it returns at once while a surface is locked. The town, shop, inn and school openers set `wait` first and the one-frame `default` last, so
 the cursor animates while a screen loads and stands still after it (Medium: a held item's cursor was not read).
 — MENU-344
+
+In one EN run the cursor of a weapon held in the shop had one frame and did not animate (MENU-424, Medium).
 
 While an Esc panel is shown, the panel render calls the cursor forwarder with the
 default cursor after its first present, and the map hover routine R0219
@@ -765,15 +772,22 @@ The name of `#kill <name>` is compared case-sensitively under every system code 
 - The F12 toggle writes only its flag. The first box shows the last completed sample (Medium that no
   other store exists); after an interval without a draw
   each draw samples again until the residue is spent. — MENU-316
+- In one EN run F12 showed a full rate in the first picture after the key and kept it over the mission menu (MENU-432,
+  Medium).
 - The music player starts in random mode. The stored SoundRandom sets the checkbox; no copy to the player at start-up was
   found (Medium), and a click applies it. — MENU-317
 - "Exit to Main Menu" posts `0x41e`, "Exit to Windows" posts `0x10`. Both end the session through `R1283`. The
   settings save opens its registry key with read access; whether it writes is Unknown. — MENU-318
+- In one EN run under the debugger on Windows 11, not as administrator, a changed music volume was not in the settings
+  key after Exit to Windows; the process ended with an access violation, cause unread, and whether the save ran was not
+  read (MENU-426, Medium).
 - Readers of the option dwords by absolute operand: Shadows 1 routine, Lighting 4, Animation 12, Smoothing 8 and its key
   arm. Medium that the list is complete. — MENU-319
 - At a wide frame the map view, the column, the two lower strips and the chat entry follow the frame; the 640x480 pages
   are centred; the column's widgets are literals, and Drop Gold is a literal box at x 100, y H-200. Rectangles of other
   builders are Unknown. — MENU-320
+- In one EN run the first Drop Gold panel turned a typed 500 into 5000, a reopened one a typed 7 into 07; its corner
+  was x 100, y H-200 (MENU-433, High for the pictures).
 - Drop Gold reopens with "0", the old caret and selection, and focus on the next focusable child. The first open has the
   caret before the "0". Held gold released on the map sends the same command. The dialog sends the cell of
   the player's own drawable; the release sends the cell of the selected primary or of a hero under the pointer within 2
@@ -790,11 +804,17 @@ Bit 9 of `+0x3dc` is set when the statistics page `+0x358` opens and cleared whe
 - The pre-create page object is built once at start-up. Each opening reloads its art and resets its fields. While it is
   open the whole page is painted on every `0x402`, sent once per idle pass (Medium that nothing else slows it). Paints per
   second are Unknown. — MENU-342
+- In one EN run the character page was painted whole about 2600 times a second under one breakpoint, a lower
+  bound (MENU-429, Medium).
 - `leftup.bmp` belongs to the statistic panel, `FullStatsL.bmp` to the name panel and to the character page, and one of
   the two `column.bmp` files, by class, to the skill panel (panel names Medium). — MENU-343
 - The documents panel's backward arrow subtracts 21 lines, not below 0. At 0 it goes to the previous document at the
   offset that one was left with. The panel reads no key itself; a hidden button closes it on Enter (Medium in
   play). — MENU-346,
   MENU-DOC-009
+- In one EN run Enter closed the document panel, Escape and the arrow and page keys did nothing (MENU-434, High for
+  these keys).
 - A music fade ends when the player's `+0x14` is nonzero and the buffer volume is below minus its `+0x64`, tested on each due
   service pass. — MENU-345
+- In one EN run with no stored SoundRandom the music player was in random mode while the Random Order box stood empty,
+  and it stopped 0.68 and 0.74 s after Stop called the fade (MENU-425, Medium).

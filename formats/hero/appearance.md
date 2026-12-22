@@ -119,6 +119,9 @@ The picture of such a body is the `Dying` row of that class at bone frame stage 
 hold that many frames; a row without bone phases gives the standing frame (`UNIT-500`, Medium for the message order).
 A map-placed hero-kind human reads 1 or 23 until its first equipment message (`MAGIC-426`).
 
+In one EN run a hired man saved dead in stage 3 kept class, stage and bones picture over a LOAD, and drawable `+0x84`
+went from 6 to 0 (UNIT-604, Medium for a hero).
+
 ## Figure equipment slots (`HERO-APPEAR-047`…`HERO-APPEAR-055`, `HERO-FIGURE-062`)
 
 **Who sends them.** `R0669` sends nothing at all unless `actor->vt+0x30()` — the humanoid
@@ -361,3 +364,6 @@ Not established: what the effect-list keys `0x26`/`0x30` name; which garment
 each of indices 2..6 and 8..11 is.
 
 The speaker test on drawable `+0x7c` reads the selected flag (UNIT-440).
+
+In one EN run selecting a hired unit by its group key while the hero held a pack item put the item back at the front
+of the hero pack; the release over the hired figure did nothing (UNIT-603, Medium).

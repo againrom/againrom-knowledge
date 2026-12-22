@@ -381,6 +381,9 @@ cadence remain Unknown. — MISSION-087
 Message 0x404 is sent every 320 ticks, on the Ctrl+N day/night key and at the
 map load (Medium that no other sender exists). — ANIM-387
 
+In one EN run with a still party the damage rectangle covered the seen part of the view with Animation on and was
+empty with it off (ANIM-482, Medium).
+
 The complete ROM1 EN/RU executables and the consulted MiniMapData.bmp,
 CrystalR.bmp and human.pal payloads are byte-identical. Equal runtime pictures
 also require equal map state and display format, which were not compared.
@@ -412,6 +415,9 @@ one call rebuilds the selection summary at the end. The LOAD arm empties the dra
 screen mask is 0 or 1, and an earlier selection goes with it. The mask at a LOAD from the in-game menu is Unknown, and
 with another mask the arm skips the clear (Medium that the selection is always gone).
 — MISSION-169, SAV-1822
+
+In one EN run the selection after LOAD was the saved one, from the town and from the mission menu, whatever was
+selected before (SESS-310, Medium).
 
 ## Client pump around a world step
 
@@ -464,6 +470,15 @@ view opens the book and closes it again. In a shop the book belongs to the shop'
 When the sub-tick counter modulo 16 is 12 the stepper first walks the live actors and the dead list, then runs the world
 step. The teardown happens in the world step, which moves the body to the dead list in the same pass. The body's first
 walk is therefore 1 to 16 stepper calls later; the teardown itself has run the decay routine once. — MISSION-185
+
+In one EN run a mission won, continued and saved showed the Mission Completed panel again right after the LOAD
+(SESS-307, Medium). Continue itself did not bring it back during 8 s of play.
+
+In one EN run the open pack, the open spell book, the open tip box and the selected hero were carried from mission 10
+into mission 20 (SESS-308, Medium).
+
+In EN runs a mission tip left open stayed in place over the mission menu, the End Quest panel, a SAVE and a
+LOAD of one process, even one of another mission; a new process showed no tip (SESS-309, Medium).
 
 ## Success report after a LOAD
 

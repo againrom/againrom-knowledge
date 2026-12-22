@@ -11506,6 +11506,9 @@ So this routine counts and filters the units on a cell and selects one at random
 **Amended.** By `SAV-1860`: the list entries are the VirtualCasters of the map. The byte `+0` of the record is the spell, not a player index; it selects the row passed to
 `R2078`. That test returns 1 for every input, so `R1138` is not reached. The units listed are those within the radius `+0x3c` of the cell, not only on it.
 
+**Amended.** By `AI-1578`: the parameter compared with the diplomacy bit is 1 for a spell row with Defensive 1 and 0 for every other. The byte read is
+at row = Player of the caster's owner, column = Player of the unit. Units with the bit equal to the parameter are dropped.
+
 ## Guard radius sources and the turn back to the post
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -16051,3 +16054,157 @@ full health. The probes `L23595` and `L16733` were added without a plan commit.
 **Unknown.** The order words of such a unit after an invisible hero leaves.
 
 **Extends.** `AI-1383`.
+
+## Structures that cast: side, cadence, candidates and session kind (EXP-0756)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1578 | First game: a casting structure reads bit 0 of matrix cell [structure owner][unit owner]. A spell row with Defensive 1 keeps units with the bit 0; every other spell keeps units with the bit 1. | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
+| AI-1579 | First game: each casting structure entry casts once in every AI pass that finds a target, one pass per 16 sub-ticks of the world step, with no pause of its own; the pass draws a new random target each time. | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
+| AI-1580 | First game: after the side rule (`AI-1578`) a casting structure leaves out only invisible units of the world list in range (that id 15 is Invisibility: Medium). Health, flight, summoning, fog, walls and height are not tested. | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
+| AI-1581 | First game: the pass of the casting structures runs only in the process that owns the server; a network client has no call to it. No script action was found that adds or removes such a caster (Medium). | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
+
+### AI-1578
+
+Windows `evidence/nav/r1-rom1/q1-pass.txt`, `q1-pick.txt`, `evidence/nav/r2-rom1/q1-rowbyte.txt`, `q1-spelltable.txt`, `q1-matrix.txt`.
+
+- The wanted side. `R1139` takes the Spell object `[server+0xa4+4*spell]` and pushes 1 when its byte `+0xa` is nonzero, else 0
+  (`L17714..L24051`). `L24052..L24053` fills that table for ids 1 to 28. `R0624` sets `+0xa` to 1 exactly when row parameter
+  0x12 equals 1 (`L24054..L20237`). That parameter is the column Defensive (`MAGIC-ATTRGATE-118`).
+- The test. `R0293` reads byte `[AI + 0xa9c4 + 50*a + u]`, where `a` is word `+4` of the caster's owner (caster `+0x14`) and `u` word `+4` of
+  the unit's owner (`L17718..L17719`). It masks bit 0 and drops the unit when the bit equals the pushed value (`L17720..L24055`).
+- The map loader stores relation `k` of player `i` at `[i][k+1]` and 2 on the diagonal (`L19034..L00255`). So the row is the view the
+  structure's owner has of the unit's owner. The mirror cell is not read.
+- Meaning of bit 0: hostile (`AI-DIPLO-004`, `AI-DIPLO-005`). Results by the cell value:
+
+| Unit | Cell | Spell not Defensive | Defensive spell |
+|---|---|---|---|
+| of the structure's own Player | 2 (diagonal) | no | yes |
+| of a Player the owner holds hostile, the hero's own included | 1 | yes | no |
+| neutral | 0 | no | yes |
+| allied | 2 | no | yes |
+
+- The hero's units have no rule of their own. The cell can change in play: script action 10 stores it and a blow sets bit 0 where the low
+  two bits are 0 (`SESS-271`). The next pass reads the new value.
+- Neither owner pointer is tested for null. The structure's owner is the one of the map start (`UNIT-616`).
+- Pass, stated alike in the eight cards of this set. It runs in the sub-tick whose counter modulo 16 is 6 and takes the casters in the order of
+  their entries in the map file. Candidates are the units of the world list, in the order they joined it, for which three things hold: the larger
+  of |dx| and |dy| from the entry's cell to the unit's Position cell is at most the range byte; bit 0 of the relation cell in the row of the
+  structure's owner and the column of the unit's owner is 0 for a Defensive spell and 1 for any other; the unit is not invisible. Each caster
+  makes one target draw r (0 to 32767) per pass, with an empty list too, and takes candidate floor(r * n / 32768), counted from 0. With n = 0 it
+  casts nothing and the pass goes on to the next caster. A cast draws once more, for the facing of its temporary actor, before the next caster
+  draws. The grades of these steps are in `AI-1579` and `AI-1580`.
+
+**Confidence.** High for the side rule: the pushed value, the index order, the mask and the drop are instructions of two routines read whole. A fixed
+bit and an owner-free choice are excluded by them. The other steps of the pass have the grades of `AI-1579` and `AI-1580`.
+
+**Amends.** `AI-797`: its two parameters are named here. The table row is the caster's owner, the column the unit's owner.
+**Extends.** `SAV-1860`, `AI-DIPLO-005`, `SESS-271`, `MAGIC-ATTRGATE-118`.
+
+### AI-1579
+
+Windows `evidence/nav/r1-rom1/q3-step.txt`, `q3-recv.txt`, `q1-pass.txt`, `q1-pick.txt`, `evidence/nav/r2-rom1/q4-build.txt`, `evidence/nav/r3-rom1/q4-ctor.txt`, `q4-tick.txt`,
+`evidence/nav/r4-rom1/q3-pump.txt`, `evidence/nav/r6-rom1/q3-driver.txt`, `q1-*.txt`, `q4-wrapper.txt`, `q4-defctor.txt`; censuses `evidence/nav/r1-rom1/q3-callers.txt`,
+`evidence/census/draws.txt`.
+
+- The world step `R0147` calls the AI driver `R0076` when its counter modulo 16 is 6, before `R0193` raises the counter. The driver calls
+  `R1139` once in every run, at `L06062`, after its walk of the Groups (`SESS-199`); no branch of its body from the entry to that call skips it.
+  `R1139` has no other direct caller. The driver has one more, `L00163` in the thread loop, for which no reference is known (`AI-1380`).
+- `R1139` walks every caster of the list. For each it draws a target and casts, or passes on when there is none. It reads and writes no
+  time, count or state of the caster. Two entries of one structure are two casters and both cast.
+- Order of the casters. The map reader stores each type-9 entry at the end of its array `+0x2f0` (`L24056..L02207`, `L16937`, `L24057`). The
+  builder walks that array from index 0 up (`L24058..L24059`, `L24060`) and links each caster at the tail (`L12557`, `L12558`, `L12559`). The pass
+  starts at the head (`L24061..L24062`, `L24063..L24064`). So the order is that of the entries in the map file.
+- Target draw. `L24065` calls `rand` (`R0179`, 0 to 32767) once per caster and pass. No branch skips it, so an empty list costs a draw too. The index is
+  `rand * n / [AI]` with n the count after both removals (`L17724..L24066`); it counts from 0 from the head (`L24067..L24068`). `[AI]` is
+  0x8000 (`AI-RANGE-102`; Medium that it still holds that value here). With n = 0 the result is null and `L24069` goes on to the next caster.
+- Second draw. `R2078` returns 1 for every spell, so the cast always goes through `R1137` to the unit itself. The constructor of its temporary actor draws the
+  facing, 64 + floor(129 * r / 32768) (`L14121..L14126`, `R0861`). `draws.txt` follows the direct calls under `R1137` and finds no other draw;
+  it does not follow indirect calls. This draw comes before the next caster's target draw.
+- Pass, stated alike in the eight cards of this set. It runs in the sub-tick whose counter modulo 16 is 6 and takes the casters in the order of
+  their entries in the map file. Candidates are the units of the world list, in the order they joined it, for which three things hold: the larger
+  of |dx| and |dy| from the entry's cell to the unit's Position cell is at most the range byte; bit 0 of the relation cell in the row of the
+  structure's owner and the column of the unit's owner is 0 for a Defensive spell and 1 for any other; the unit is not invisible. Each caster
+  makes one target draw r (0 to 32767) per pass, with an empty list too, and takes candidate floor(r * n / 32768), counted from 0. With n = 0 it
+  casts nothing and the pass goes on to the next caster. A cast draws once more, for the facing of its temporary actor, before the next caster
+  draws (`AI-1578`, `AI-1580`).
+- The temporary actors are linked at the tail of their list (`L24070..L06032`) and ticked from its head after the pass. All casters of
+  a pass have drawn before the first of these casts takes effect.
+- The cast is made by a new temporary actor each time. The same step then runs `R0193`, whose first pass `R0426` ticks it, so the
+  admission falls in the sub-tick of the pass and the release one sub-tick later (charge byte `+0x134` is 1). The actor is removed when
+  its byte `+0x136` is set.
+- At the default speed 16 sub-ticks last 992 ms (`SESS-CLOCK-005`, `AI-TICK-008`). The player sees about one cast a second from each entry
+  while a target stands in range, and nothing between two casts. A paused world makes no cast: the step returns when `world+0x2c` is 0.
+
+**Confidence.** High for one pass per 16 sub-ticks on the world step, for the missing pause, for the order of the casters and for one target draw per
+caster and pass. Medium that the thread loop adds no pass (`AI-1380`), for the divisor 0x8000, for "no other draw" in a cast's construction,
+for the time in seconds and for what is seen: no run was made.
+
+**Unknown.** The spacing on screen. Run: EN original, mission 120, stand within 9 cells of cell 88,82; log `L06047` with counter `server+4`.
+
+**Extends.** `SAV-1860`, `SESS-199`, `MAGIC-433`, `MAGIC-435`.
+
+### AI-1580
+
+Windows `evidence/nav/r2-rom1/q6-list.txt`, `q6-owner.txt`, `q6-setbit.txt`, `q6-pass.txt`, `evidence/nav/r1-rom1/q1-pick.txt`, `evidence/nav/r2-rom1/q4-admit.txt`,
+`evidence/nav/r6-rom1/q1-tail.txt`, `q1-tail-2.txt`, `q1-tail-3.txt`, `q1-unlink.txt`, `q1-unlink-2.txt`.
+
+- Population. `L17710` walks the list at `[world+0xa4554]+4`. The world constructor stores its second argument there (`L00239`), and both the
+  map start and the LOAD pass `[L00240]`, the list of actors on the map (`AI-653`, `AI-1470`). Only one test is made: the larger of the
+  two cell distances between the unit's Position cell and the payload cell is at most the range byte (`L24071..L24072`, `ja`). Range 0 is that one cell.
+  The centre is the entry's cell (payload bytes 2 and 3), not the structure's Position. A unit wider than one cell counts by its Position cell only.
+- `R0293` then makes two tests: the side (`AI-1578`) and bit 0x8000 of `actor+0x144`.
+- Order. `L17710` empties the shared list, walks the world list from the head and links each unit in range at the tail (`R0032`, `R0292`, `R0412`).
+  A dropped unit is unlinked and the others keep their order (`R0413`; the count falls by one, `R0303`). Units join the world list at its tail
+  (`AI-1470`), so the order offered to the draw is the order in which the units joined the world list. A unit that leaves the map and returns joins again at the tail.
+- Pass, stated alike in the eight cards of this set. It runs in the sub-tick whose counter modulo 16 is 6 and takes the casters in the order of
+  their entries in the map file. Candidates are the units of the world list, in the order they joined it, for which three things hold: the larger
+  of |dx| and |dy| from the entry's cell to the unit's Position cell is at most the range byte; bit 0 of the relation cell in the row of the
+  structure's owner and the column of the unit's owner is 0 for a Defensive spell and 1 for any other; the unit is not invisible. Each caster
+  makes one target draw r (0 to 32767) per pass, with an empty list too, and takes candidate floor(r * n / 32768), counted from 0. With n = 0 it
+  casts nothing and the pass goes on to the next caster. A cast draws once more, for the facing of its temporary actor, before the next caster
+  draws (`AI-1578`, `AI-1579`).
+- Bit 0x8000. The attach `R0612` sets `1 << id` with the Effect's id byte `+0xc` (`L24073..L05675`), and the arms stamp the spell id
+  (`MAGIC-ATTACH-016`). Spell 15 is Invisibility in both data files. No See-invisible value is read, so an invisible unit is never drawn.
+
+| Candidate | Drawn | Reason |
+|---|---|---|
+| body with health below 1, not yet torn down | yes | no health operand; the actor pass takes it off the list at action 0x10, after health is -10 or less (`L16843..L01926`) |
+| torn-down body, unit a script took off the map | no | not in the list |
+| flier | yes | no read of the domain byte `+0x4a` |
+| summoned unit | yes | the cast body adds it to the same list (`AI-1470`) |
+| unit in fog or out of the owner's sight | yes | no sight map is read |
+| unit on a cell of a structure | yes | only its Position counts |
+| structure | no | it is not in the actor list |
+| unit at full health, for Heal | yes | no health operand |
+
+- No line is walked: neither the pass, the wrapper nor the admission `R0268` reads a wall, a height or the spell's range column.
+
+**Confidence.** High for the tests, read whole, for bit 15 as effect id 15 and for the order kept by the two routines. Medium that effect id 15 is
+Invisibility (`AI-998`, `AI-815`). Medium for the population of the world list and for its join order, which rest on `AI-1470`.
+
+**Unknown.** The order in which the routines of `AI-1470` add units in one session. Its card names the run.
+
+**Extends.** `AI-797`, `SAV-1860`, `AI-998`, `AI-719`, `AI-1470`.
+
+### AI-1581
+
+Windows `evidence/nav/r3-rom1/q9-idle.txt`, `evidence/nav/r2-rom1/q9-host.txt`, `q9-paced.txt`, `q9-server.txt`, `evidence/nav/r4-rom1/q9-first.txt`, `q9-net.txt`; censuses
+`evidence/nav/r1-rom1/q3-callers.txt`, `q8-append.txt`, `evidence/census/wlist.txt`.
+
+- The world step has four callers. Three are the idle arms `R0260`, `R0454` and `R0455`; the idle routine `R0560` enters the first two only
+  when `+0x6b8` is nonzero and the third only in mode 3 with a server object. The fourth, in the mission entry, tests `+0x6b8` first
+  (`L08408..L24074`). `+0x6b8` is 1 in the process that built the server (`SESS-IDLE-007`).
+- The network client's arm `R0640` holds no call of the step. The client learns of a cast from the message the server sends to every
+  connected Player (`R0646`; `ANIM-491`).
+- Script. The one append to the caster list is in the map start's builder (`L12557`), the one removal outside the teardown is in the Building
+  damage resolver (`L19177`). A census of accesses to the container `L05906+0x10` finds no instruction of the action dispatcher
+  `R0262` or of the trigger passes.
+- What a script can do instead. Action 10 changes the relation the pass reads (`AI-1578`). Actions 21 and 24 build one temporary caster for one
+  cast and make no list entry (`TRIG-CAST-033`). Action 26 stores the structure's word `+0x42` and releases no caster (`UNIT-616`).
+
+**Confidence.** High for the callers, for the gates and for the client arm `R0640`, which holds no call. Medium that mode 3 is never a network
+client: its arm tests the server pointer, which `L07321` stores before `+0x6b8` is set, not `+0x6b8`. Medium for "no script action": the census
+has a register model of one linear decode and does not see computed addresses.
+
+**Extends.** `SESS-IDLE-007`, `MENU-256`, `SAV-1860`, `TRIG-CAST-033`.

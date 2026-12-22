@@ -196,6 +196,9 @@ Push buttons, list rows, Esc-panel buttons, school cells and the main menu have 
 button or a cell finds no pressed state, so its second release does nothing. The main menu's release tests no latch, but
 posts nothing when the held pointer left the pressed item; whether it still gets the second release after closing is Unknown. — MENU-340, MENU-195
 
+In one EN run a double click on New Game started one game: the second release did not reach the menu (MENU-428,
+Medium).
+
 The list's double click reads no point. The other character-generation panels
 have no double-click action. — MENU-144, MENU-145, MENU-146
 

@@ -49,6 +49,7 @@ lines (15 each) are higher than the control, 78. — R2-ENGINE-1300, R2-ENGINE-1
 
 The failure page is 232 high for one wrapped text line, 296 for two to four, 360 for five, and 296 with a scroll bar
 from six on (font height 15; arithmetic High, drawn rectangles Medium; EN and RU). — R2-ENGINE-5438
+An EN run measured the two-line page: 296 rows from y 124, title and text rows as computed, the art behind it at 13/16. — R2-ENGINE-5438
 
 Showing a report remaps the whole screen once through row 3 of table
 `L2.07326`, which multiplies each colour channel by 13 / 16, rounded down (High; R2-ENGINE-5438), then the page paints `interface/lm.256` frames 0..8 on
@@ -177,7 +178,8 @@ blit then draws 1:1 is High: the library ignores flag 1 and doubles only on flag
 rectangle starts at the companion's startx, starty. Before the first file
 and after the batch the dispatcher calls the fill with colour 0 over
 `L2.07341..L2.00629`, the whole screen, and presents, so the area around the picture is colour 0: at 1024x768
-192 pixels left and right and 204 above and below (Medium: the clip at that moment was not read; R2-ENGINE-5439). The doubling test and
+192 pixels left and right and 204 above and below (Medium: the clip at that moment was not read; R2-ENGINE-5439). Three frames of an EN run have exactly this
+picture and black around it (R2-ENGINE-5439). The doubling test and
 the destinations are read in EN only; RU is Medium outside the three equal
 player bodies. — R2-ENGINE-1307, R2-ENGINE-5439
 

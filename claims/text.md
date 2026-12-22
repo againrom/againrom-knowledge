@@ -3031,7 +3031,7 @@ Population: windows `evidence/n1/listings/w-R0766-0.txt` (72 instructions, entry
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TEXT-230 | With no pre-create page a new hero keeps the text joined to `-name` (`-nameX`) or `Unnamed`; the page writes the `npcnames.txt` default (Medium: only it does). A campaign start opens the page (Medium: three calls unread). | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| TEXT-230 | With no pre-create page a new hero keeps the text joined to `-name` (`-nameX`) or `Unnamed`; the page writes the `npcnames.txt` default (Medium: only it does). A campaign start opens the page (Medium: three calls unread). | High / Medium | ● active (amended) | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
 | TEXT-231 | There is no discretionary hyphen in the word wrapper `R0727`: it breaks a line only at byte 0x20, and a word wider than the box stays whole. A lone `~` gives no break. That no other routine wraps words is Medium. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
 | TEXT-232 | The tip painter is a method of the font, and its paragraph spacing is a field of that font's own table: advance entry 32 of the font the list control holds at `+0x78`. No font number is looked up. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
 
@@ -3060,6 +3060,8 @@ called between the store of 2 and the test for 3, were not read; none of the nin
 after the start.
 
 **Extends.** `HERO-240`, `TEXT-152`. **Amends.** `TEXT-073`: the route from the new-campaign arm.
+
+**Amended.** `TEXT-278` answers the run line.
 
 ### TEXT-231
 
@@ -3099,6 +3101,21 @@ Listings `evidence/nav/r4-rom1/q9-*.txt`.
 **Confidence.** High for the two bodies and the call. Medium for the 6 px, taken from the cited claim.
 
 **Extends.** `TEXT-139`.
+
+## Runs of the original: town rooms, menu, mission 10 to its win (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-278 | EN run with `-nameTest`: the character page shows Test as the name, `campaign+0x430` holds Test, and the first mission shows the hero as Test. The page did not replace it by a default name. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### TEXT-278
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3, New Game, the opening values accepted. The page replaces
+`Unnamed` and its own default names only, as `TEXT-230` reads `R1475`.
+
+**Confidence.** High for the shown name and the field. Medium for other names.
+
+**Amends.** `TEXT-230`.
 
 ## The skill-gain line and the class name on the unit card (EXP-0730)
 

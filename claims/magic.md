@@ -1973,7 +1973,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs, sha25
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-241 | A spell 14 cast by a R0914-built caster reads the null owner +0x14 unguarded in R0126, called at selector entry before the group read and the empty-list test; a null primary faults earlier. | Medium / Unknown | ● active | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
+| MAGIC-241 | A spell 14 cast by a R0914-built caster reads the null owner +0x14 unguarded in R0126, called at selector entry before the group read and the empty-list test; a null primary faults earlier. | Medium / Unknown | ● active (amended) | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
 | MAGIC-242 | The Prismatic Spray heading is an 8-way multiple of 0x20 from the signs and a 2:1 magnitude test of the fine centres, each P + (n-1)*128 including the sub-cell; the selector ranks by edge gap and turn cost. | High / Medium | ● active (amended) | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
 | MAGIC-243 | No facing test is found in the three routines read (R0268, R0269, the selector); book and scroll casts are gated upstream by executor row 8 or 9 and a weapon cast by rows 5 and 6, not row 2 (Medium). | High / Medium / Unknown | ● active | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
 
@@ -1995,6 +1995,9 @@ The three frames read (`R0269`, the actor tick `R0037`, the teardown `R0208`) ha
 **Unknown.** Whether a script cast of spell 14 is ever built in play. What the process does on that fault.
 
 **Evidence.** [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md), `evidence/listings/rom-selector.txt`, `evidence/listings/rom-spray.txt`, `evidence/listings/rom-caster.txt`, `evidence/listings/tryblocks.txt`
+
+**Amended.** By `MAGIC-863`: a script is not the only source. Three type-9 structure entries of the EN map `Horror.alm` hold spell 14, and their cast
+goes through the same builder `R0914`. The RU root holds none.
 
 ### MAGIC-242
 
@@ -8049,3 +8052,92 @@ power to `+0x104`, and the block at `+0xfe` folds onto the live block at `+0xbe`
 `+0x104`.
 
 **Extends.** `MAGIC-484`.
+
+## Structures that cast: strength, cost and the installed spells (EXP-0756)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-862 | First game: a structure's cast costs no mana and has power min(byte 1 of its payload, 100). Damage, duration and resistance follow the common rules (Medium), but Fire Sacrifice and Control Spirit read the caster. | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
+| MAGIC-863 | Installed first-game maps: 206 EN and 60 RU structure records hold 25 and 14 spells. 33 EN and 4 RU records hold a Defensive spell, for the owner's own side and neutrals (`AI-1578`); the rest are for its enemies. | High / Medium | ● active | [EXP-0756](../experiments/EXP-0756-rom1-casters-1/EXP-0756.md) |
+
+### MAGIC-862
+
+Windows `evidence/nav/r2-rom1/q4-build.txt`, `q4-admit.txt`, `q4-apply.txt`, `q4-scale.txt`, `evidence/nav/r3-rom1/q4-mage.txt`, `q4-ctor.txt`, `q4-tick.txt`,
+`evidence/nav/r4-rom1/q4-defaults.txt`, `evidence/nav/r6-rom1/q4-ctrlspirit.txt`, `q4-place.txt`.
+
+- Payload bytes: 0 spell, 1 power, 2 and 3 the cell. `L24078` passes byte 1 as the power.
+- The builder `R0914` makes an actor with the word `+0x88` (Mind) 30 and the power as the skill word of the spell's school. The apply
+  `R0003` forms skill + Mind - 30 and clamps it to 0..100 (`L05065..L05066`). Bytes 150 and 200 of installed records therefore act as 100.
+- Mana. The admission tests and charges mana only when byte `+0x4c` of the caster has bit 4 (`L17747..L05057`). The constructor stores 0 there
+  (`L04452`) and the builder sets no bit, so nothing is charged. The actor's mana is 0 and its health 30.
+- The spell's range column is not read: the reach is the entry's own range byte.
+- From there the route is that of every cast: `R0625` scales the row by the power and the target's own resistance applies at the hit
+  (`MAGIC-301`, `MAGIC-481`). Before resistance, power 99 gives Lightning 21 to 64 and Fire Ball 30 to 55; power 1 gives Fire Arrow 4 to 8.
+- Compared with other sources. A cell trap and a script cast use the same builder and the same wrappers (`AI-618`), so equal power gives an equal cast.
+  A scroll differs only in the source of the power: the item's effect word `+0x42` (`L24079..L05091`). A mage pays mana.
+- The caster has no owner. Kill credit is not stored for it: the effect gets a caster only when `actor+0x3c` is nonzero (`MAGIC-643`). The Heal arm's
+  relation test is skipped without an owner (`L24080..L24081`).
+- Fire Sacrifice takes its damage from the caster's health and mana (`MAGIC-302`), here 30 and 0. Its amount was not computed.
+- Control Spirit gives the raised actor the caster's owner (`MAGIC-249`). Here that owner is null, and the arm reads `[owner+0x20]` untested
+  (`L24082..L24083`, `L24084..L24085`). It gets there only when a body of stage 2 lies on the target's cell (`L19343..L19349`) and the new
+  actor can be placed on that cell (`R1145`, `L06177..L24086`). Then the cast is predicted to fault at address 0x20 (Medium: no run).
+  Without such a body, or when the place is refused, the arm returns before that read.
+- Pass, stated alike in the eight cards of this set. It runs in the sub-tick whose counter modulo 16 is 6 and takes the casters in the order of
+  their entries in the map file. Candidates are the units of the world list, in the order they joined it, for which three things hold: the larger
+  of |dx| and |dy| from the entry's cell to the unit's Position cell is at most the range byte; bit 0 of the relation cell in the row of the
+  structure's owner and the column of the unit's owner is 0 for a Defensive spell and 1 for any other; the unit is not invisible. Each caster
+  makes one target draw r (0 to 32767) per pass, with an empty list too, and takes candidate floor(r * n / 32768), counted from 0. With n = 0 it
+  casts nothing and the pass goes on to the next caster. A cast draws once more, for the facing of its temporary actor, before the next caster
+  draws (`AI-1578`, `AI-1579`, `AI-1580`, with their grades). The draws the spell makes when it takes effect come after the pass and are those of the common rules.
+
+**Confidence.** High for the power, the clamp and the mana test, read here. Medium for damage, duration and resistance: they rest on `MAGIC-301`,
+`MAGIC-481` and `MAGIC-302`. The apply window ends at `L14398`. The per-spell arms after it were not read, but for a part of Heal and the
+Control Spirit arm to `L07340`.
+
+**Unknown.** Whether the living target on the body's cell refuses the place to the raised actor. Run: EN original, `Cross.ALM`, a body of stage 2 and a
+unit its owner holds hostile on one cell within 3 cells of cell 109,12; read the result of `R1145` at `L24087` and the exception address.
+
+**Extends.** `MAGIC-235`, `AI-843`, `MAGIC-POWER-004`, `MAGIC-301`, `MAGIC-249`, `SAV-1860`.
+
+### MAGIC-863
+
+Census `t9census.py`, `evidence/census/casters.tsv`, `spells.tsv`, `per-map.tsv`, `notes.txt`: 38 EN and 34 RU maps, loose and in `scenario.res`.
+Three EN and two RU records with bit 2 in the kind and cell 0,0 make no caster: one of kind 4 in each root (`ALM-362`), the others of kind 5.
+
+| Spells | Records EN / RU | Kept side |
+|---|---|---|
+| Lightning 13 | 66 / 23 | hostile |
+| Fire Arrow 1 | 37 / 4 | hostile |
+| Fire Ball 2 | 21 / 13 | hostile |
+| Drain Life 11 | 12 / 2 | hostile |
+| Poison Cloud 8 | 8 / 4 | hostile |
+| Acid Stream 9 | 6 / 2 | hostile |
+| 3, 7, 17, 20, 21 | 4, 3, 3, 3, 3 / 1, 1, 2, 2, 2 | hostile |
+| 14, 27, 4, 25 | 3, 2, 1, 1 / 0 | hostile |
+| Heal 6 | 14 / 2 | not hostile |
+| 18, 5, 23, 24, 10, 12, 15, 16, 22 | 4, 3, 3, 3, 2, 1, 1, 1, 1 / 10: 1, 23: 1 | not hostile |
+
+- Campaign maps, equal in both roots. Mission 120: one Lightning, power 99, range 9, cell 88,82. Mission 140: seven Fire Ball (six of power 99, range 10; one
+  of power 30, range 0), two Poison Cloud, two Meteor Storm, one Wall of Fire (range 10), one Acid Stream (range 4), all power 99.
+  Mission 150: eight Lightning, powers 5 to 60, ranges 3 to 5, and two Stone Curse, power 50, range 4. In these three the owner holds Self hostile.
+- Mission 90: two Fire Arrow and one Lightning, power 1, range 6, owned by player 6. That owner holds players 2, 3, 4, 5 and 7 hostile and Self not, so
+  they shoot at those and not at the hero while the relation stays so.
+- An area spell lands on everyone in its cells: the side rules only the unit it is aimed at (`MAGIC-AREATARGET-043`).
+- Prismatic Spray 14 stands in three records of `Horror.alm`, EN only. Its cast by an ownerless caster reads address 4 (`MAGIC-241`), so the first
+  such cast would stop the program (Medium).
+- Control Spirit 25 stands in one record of `Cross.ALM`, EN only. Its cast reads the null owner too when a corpse it can raise lies on the target's
+  cell and the raised actor can be placed there (`MAGIC-862`, Medium).
+- Pass, stated alike in the eight cards of this set. It runs in the sub-tick whose counter modulo 16 is 6 and takes the casters in the order of
+  their entries in the map file. Candidates are the units of the world list, in the order they joined it, for which three things hold: the larger
+  of |dx| and |dy| from the entry's cell to the unit's Position cell is at most the range byte; bit 0 of the relation cell in the row of the
+  structure's owner and the column of the unit's owner is 0 for a Defensive spell and 1 for any other; the unit is not invisible. Each caster
+  makes one target draw r (0 to 32767) per pass, with an empty list too, and takes candidate floor(r * n / 32768), counted from 0. With n = 0 it
+  casts nothing and the pass goes on to the next caster. A cast draws once more, for the facing of its temporary actor, before the next caster
+  draws (`AI-1578`, `AI-1579`, `AI-1580`, with their grades).
+
+**Confidence.** High for the counts, values and rows, read from the files of both roots. Medium for the side in play: it is the map's relation at the
+start, which play can change, and it takes the player named Self as the hero's.
+
+**Unknown.** The Prismatic Spray fault. Run: EN original, `Horror.alm`, bring a unit its owner holds hostile within 8 cells of cell 131,155; read the exception address.
+
+**Amends.** `MAGIC-241`: installed structure entries, not only scripts, can make such a caster. **Extends.** `ALM-361`, `MAGIC-434`, `AI-1578`.

@@ -3629,13 +3629,13 @@ composed. Medium that mode 0 is a joined client and mode 1 a host that plays (`M
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-340 | The `0x203` slot of push buttons, list rows, school cells and the main menu is a stub. The next release does nothing on a button, row or cell. The main menu's release tests no latch; whether a second one reaches it is Unknown. | High / Unknown | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| MENU-340 | The `0x203` slot of push buttons, list rows, school cells and the main menu is a stub. The next release does nothing on a button, row or cell. The main menu's release tests no latch; whether a second one reaches it is Unknown. | High / Unknown | ● active (amended) | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
 | MENU-341 | `campaign+0x6bc` has nine stores: 2 new or loaded campaign, 0 network client, 1 host, 3 server (session names Medium). Bit 9 of `+0x3dc` has one setter, the opening of page `+0x358`, and one masked clear, that page's close. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
-| MENU-342 | The pre-create page object is built once at start-up; each opening refills it. While it is open each `0x402`, one per idle pass, paints it whole (Medium that nothing else slows it). Paints per second are Unknown. | High / Medium / Unknown | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| MENU-342 | The pre-create page object is built once at start-up; each opening refills it. While it is open each `0x402`, one per idle pass, paints it whole (Medium that nothing else slows it). Paints per second are Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
 | MENU-343 | Four chargen pictures have a loader and a paint site each: `leftup` `R1995`/`R0833`, `FullStatsL` `R2013`/`R1992`, and the fighter and mage `column` `R0133`/`R1871`. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
-| MENU-344 | The cursor poll advances any cursor of more than one frame, in town too. The town, shop, inn and school openers set `wait`, then leave the one-frame `default`, so only loading animates (Medium: a held item's cursor is unread). | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
-| MENU-345 | A fade ends the music on two player fields: `+0x14`, the fade flag, is nonzero and the buffer volume is below minus `+0x64`, the fade depth. Each due service pass tests both; a call before its time returns first. | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
-| MENU-346 | The backward arrow stores offset minus 21, or 0 if negative; at 0 it goes to the previous document at its own offset. The panel's key slot takes every key and does nothing; a hidden button closes on Enter (Medium in play). | High / Medium | ● active | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| MENU-344 | The cursor poll advances any cursor of more than one frame, in town too. The town, shop, inn and school openers set `wait`, then leave the one-frame `default`, so only loading animates (Medium: a held item's cursor is unread). | High / Medium | ● active (amended) | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| MENU-345 | A fade ends the music on two player fields: `+0x14`, the fade flag, is nonzero and the buffer volume is below minus `+0x64`, the fade depth. Each due service pass tests both; a call before its time returns first. | High / Medium | ● active (amended) | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| MENU-346 | The backward arrow stores offset minus 21, or 0 if negative; at 0 it goes to the previous document at its own offset. The panel's key slot takes every key and does nothing; a hidden button closes on Enter (Medium in play). | High / Medium | ● active (amended) | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
 
 ### MENU-340
 
@@ -3668,6 +3668,8 @@ Listings `evidence/nav/r1-rom1/q1-*.txt`.
 main menu, double click on "New Game"; count the calls of `R0820` and the `0x425` messages.
 
 **Extends.** `MENU-143`, `MENU-146`, `MENU-116`. **Amends.** `MENU-195`: by the slots, a second press is a no-op.
+
+**Amended.** `MENU-428` answers the run line.
 
 ### MENU-341
 
@@ -3711,6 +3713,8 @@ present and the framework's message loop were not read here.
 pointer still and for 10 s with it moving.
 
 **Extends.** `MENU-236`, `TEXT-073`, `TOWN-519`.
+
+**Amended.** `MENU-429` answers the run line; the rate is a lower bound.
 
 ### MENU-343
 
@@ -3760,6 +3764,8 @@ still; read `L23000` and `L23001`.
 
 **Amends.** `MENU-176`: its Unknown on the town.
 
+**Amended.** `MENU-424` answers the run line.
+
 ### MENU-345
 
 Listings `evidence/nav/r2-rom1/q10-*.txt`.
@@ -3780,6 +3786,8 @@ and `+0x10` are the other pair in the same routine.
 **Unknown.** The real length of a fade. Run: EN original, Sound Options, press Stop; time until the buffer stops.
 
 **Extends.** `MAGIC-286`, `MENU-152`.
+
+**Amended.** `MENU-425` answers the run line.
 
 ### MENU-346
 
@@ -3806,6 +3814,8 @@ note which one closes it.
 
 **Amends.** `MENU-DOC-009`: the backward step and the keys.
 
+**Amended.** `MENU-434` answers the run line.
+
 ## Main menu cutscene item, spark, command labels, room texts, options close, save name, tip place (EXP-0742)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3814,9 +3824,9 @@ note which one closes it.
 | MENU-365 | The pre-create page's paint `R1474` picks the spark's place, a random point in one of five rectangles, and holds its clock: a frame step at the first paint after more than 63 ms, then a pause of 500 to 1004 ms. | High / Medium | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
 | MENU-366 | The detailed page's three command labels use ramp `[L09922]`, top (255,255,116), while hovered and `[L09928]`, top (185,159,73), otherwise; a press moves the label 1 px and does not change the ramp. | High | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
 | MENU-367 | No room title was found in the tavern, shop or school: the text draws in their painters are captions, numbers, cell texts and the unit card, and the 15 room pictures seen show no lettering (Medium). | High / Medium | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
-| MENU-368 | Esc in Game Options returns to the mission map, not to the Esc menu: that menu closed before the options message was posted, and the close tail posts no `0x416`. What the screen shows is Medium. | High / Medium | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
+| MENU-368 | Esc in Game Options returns to the mission map, not to the Esc menu: that menu closed before the options message was posted, and the close tail posts no `0x416`. What the screen shows is Medium. | High / Medium | ● active (amended) | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
 | MENU-369 | The save dialog's name field is the generic edit, vtable `L06349`; its Backspace arm `L06489` removes the byte before the caret and leaves the selection fields as they are. | High | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
-| MENU-370 | Tips keep their 640x480 size and shift by the page origin, (80,60) at 800x600 and (192,144) at 1024x768; the mission tip stays at (10,20). Rows past the list height are not drawn; of 40 shipped tips one is cut (Medium). | High / Medium | ● active | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
+| MENU-370 | Tips keep their 640x480 size and shift by the page origin, (80,60) at 800x600 and (192,144) at 1024x768; the mission tip stays at (10,20). Rows past the list height are not drawn; of 40 shipped tips one is cut (Medium). | High / Medium | ● active (amended) | [EXP-0742](../experiments/EXP-0742-rom1-client-6/) |
 
 ### MENU-364
 
@@ -3931,6 +3941,8 @@ menu is shown.
 
 **Extends.** `MENU-282`: the close of the mission Esc menu, Medium there, is read here. **Amends.** `MENU-151`.
 
+**Amended.** `MENU-430` answers the run line.
+
 ### MENU-369
 
 Listings `evidence/nav/r3-rom1/q11-*.txt`.
@@ -3984,6 +3996,8 @@ to the base window, and `R1224` adds the parents' corners to a child's rectangle
 and count the text rows.
 
 **Amends.** `MENU-137`.
+
+**Amended.** `MENU-435` measures the EN tips at 800x600; the RU run stays open.
 
 ## The paint order of a mission frame (EXP-0703)
 
@@ -4465,12 +4479,12 @@ from `scenario.res`, start that mission and time the screen until it changes; re
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-316 | F12 switched on mid-session shows the last completed sample: the toggle writes only its flag, and the only stores found for the count, elapsed and time fields are the view constructor's and the draw's own sampler (Medium). | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
-| MENU-317 | The music player is built in random mode 1; that start-up never copies the stored SoundRandom to it is Medium. The mode setter's one caller outside the player is the Random Order checkbox. | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
-| MENU-318 | In both exit panels "Exit to Main Menu" posts 0x41e and "Exit to Windows" posts WM_CLOSE 0x10; both end the session through R1283. The settings save opens its key with read access, so its effect is Unknown. | High / Unknown | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| MENU-316 | F12 switched on mid-session shows the last completed sample: the toggle writes only its flag, and the only stores found for the count, elapsed and time fields are the view constructor's and the draw's own sampler (Medium). | High / Medium | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| MENU-317 | The music player is built in random mode 1; that start-up never copies the stored SoundRandom to it is Medium. The mode setter's one caller outside the player is the Random Order checkbox. | High / Medium | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| MENU-318 | In both exit panels "Exit to Main Menu" posts 0x41e and "Exit to Windows" posts WM_CLOSE 0x10; both end the session through R1283. The settings save opens its key with read access, so its effect is Unknown. | High / Unknown | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
 | MENU-319 | Readers of the four render option dwords by absolute operand: Shadows 1 routine, Lighting 4, Animation 12, Smoothing 8 plus its key arm. That the list is complete is Medium. | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
-| MENU-320 | Partial answer: the screen builder uses frame-sized or frame-edge rectangles, 640x480 pages centred by four words, literals in the 160 px column, and a literal Drop Gold box at x 100, y H-200. Other builders are not swept. | High / Unknown | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
-| MENU-321 | Drop Gold reopens with text "0", the caret and selection of its last use, and focus on the next focusable child (Medium as seen); held gold released on the map is the only other caller of its command sender. | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| MENU-320 | Partial answer: the screen builder uses frame-sized or frame-edge rectangles, 640x480 pages centred by four words, literals in the 160 px column, and a literal Drop Gold box at x 100, y H-200. Other builders are not swept. | High / Unknown | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| MENU-321 | Drop Gold reopens with text "0", the caret and selection of its last use, and focus on the next focusable child (Medium as seen); held gold released on the map is the only other caller of its command sender. | High / Medium | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
 | MENU-322 | The bits of `+0x3dc` are named by routine and child; bit 3 has several setters and bit 8 no sender found (Medium). `inn_ssi.wav` is the credits' track; `tune=N` is a track index, and an N outside the list leaves the current index. | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
 
 ### MENU-316
@@ -4493,6 +4507,8 @@ displacement census (`q1-fields.txt`) sees neither block copies nor computed add
 inventory and the Esc panel after 10 s; photograph the box in the first two seconds after each close.
 
 **Extends.** `MENU-083`, `MENU-081`.
+
+**Amended.** `MENU-432` shows a settled rate at once; the age of the sample stays open.
 
 ### MENU-317
 
@@ -4523,6 +4539,9 @@ the registry value, start and read player `+0x20` at the main menu.
 
 **Amends.** `MENU-152`, `VIDEO-093`, `VIDEO-076` (their open point on the stored value at start-up).
 
+**Amended.** `MENU-425` observes mode 1 with the config word 0. No value was stored, so a start with a stored 0 stays
+open.
+
 ### MENU-318
 
 Listings `evidence/nav/r2-rom1/q7-*.txt`.
@@ -4547,6 +4566,8 @@ quit, read the value `HKLM\SOFTWARE\1C\Allods` before and after, once as adminis
 
 **Amends.** `MENU-ITEM-012` (its clause that both exit rows post `0x41e`); `TOWN-186`, `MENU-135`, `VIDEO-093` (they
 take the registry save as effective).
+
+**Amended.** `MENU-426` saw no change of the key in one faulting exit; the run line stays open.
 
 ### MENU-319
 
@@ -4601,6 +4622,8 @@ and record its corner.
 
 **Extends.** `MENU-081`, `MENU-077`, `TOWN-086`, `TOWN-091`.
 
+**Amended.** `MENU-433` gives the corner of Drop Gold only; the other pages stay open.
+
 ### MENU-321
 
 Listings `evidence/nav/r3-rom1/q11-*.txt`. One dialog object, built at start-up (`L23079`, `L23080`).
@@ -4632,6 +4655,9 @@ without moving the mouse, and record text, caret and which control answers a dig
 
 **Amends.** `MENU-088` (first eligible child on a reopen), `MENU-090` (its Unknown on caret and selection), `ITEM-315`
 (its Unknown on the cell a gold drag sends), `ITEM-311` (its "clicked cell" for a gold drop).
+
+**Amended.** `MENU-433` observes text 0 and the first caret as stated. Against the headline, a digit typed after a
+reopening by Enter reached the edit; which child had the focus was not read.
 
 ### MENU-322
 
@@ -4677,11 +4703,182 @@ text uses the tag (`VIDEO-MUSIC-009`).
 **Amends.** `TOWN-373` (its Unknown bits 3, 8, 10, 12, 14, 15), `VIDEO-076` and `MISSION-174` (their
 "second inn").
 
+## Runs of the original: town rooms, menu, mission 10 to its win (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-424 | EN run: while an axe is held in the shop for 3 s, cursor frame count `L23000` is 1 and frame `L23001` is 0 in four reads. The held axe did not animate. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| MENU-425 | EN run, no SoundRandom in the registry: at the main menu the music player has mode `+0x20` 1 while config word `L03126` is 0 and the checkbox is empty. Stop calls the fade with 2000 and 8000; the player stops 0.68 and 0.74 s later. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| MENU-426 | EN run under the debugger, plain user, Windows 11: after a music volume change and Exit to Windows the settings key held its two old values. The process ended by an access violation of unread cause; whether the save ran is unread. | Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| MENU-427 | EN run: Escape in the Hall of Fame opened from the main menu left the page on screen, in pictures 10 s after a first press and 2 s after a second; its Ok button returned to the main menu. | Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| MENU-428 | EN run: a double click on New Game starts one game. The main menu release `R0820` is entered once, the start arm `L20532` once; the second release does not reach the closed menu. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| MENU-429 | EN run: under one breakpoint on `R1474` the character page was painted 2610 times a second with the pointer still and about 2400 with it moving. This is a lower bound; the rate without a breakpoint is unread. | Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| MENU-430 | EN run: Escape in the mission Game Options closes the panel and shows the map; the mission menu does not come back. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| MENU-431 | EN run: a pacer pass `L02626` came every 125 ms at speed position 0, 62 to 63 ms at 4 and 31 to 32 ms at 8 (medians under a breakpoint). A few passes came 1 to 12 ms after the last, then a gap of up to double length. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### MENU-424
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 2, an axe lifted from the pack and held still over the table:
+four reads, one second apart.
+
+**Confidence.** High for this item. Medium for other items.
+
+**Amends.** `MENU-344`.
+
+### MENU-425
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 2, no stored sound settings on this machine. Table
+`evidence/derived/fade.tsv`.
+
+- Main menu: config word `L03126` is 0, player `+0x20` is 1. In the town the Random Order box is empty with the same
+  two values.
+- Stop: `L06448(2000, 8000)` is entered; `+0x14` 1, `+0x60` 2000, `+0x64` 8000. The stop `R1233` follows after
+  0.684 s and, in a second trial, 0.735 s. The music volume `[L22960]` was -700 in the first and -1244 in the
+  second.
+
+**Confidence.** High for the words, which the listings give. Medium for the times: two trials.
+
+**Unknown.** A start with a stored SoundRandom of 0. The first audible track.
+
+**Amends.** `MENU-317`, `MENU-345`.
+
+### MENU-426
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 2. The volume word `L22960` went from -700 to -1244 by two
+clicks.
+
+- `HKLM\SOFTWARE\WOW6432Node\1C\Allods` held CD and INSTALLDIR before the run and after it, nothing else. The user's
+  VirtualStore had no entry for the key. Both listings were read by hand; the raw files of the launch do not hold them.
+- After the click on Exit to Windows the display mode returned. 0.8 s after the button release came an access violation at
+  address 0, on another thread than the log's first; the process ended with code 0xc0000005. No stack and no module
+  were recorded.
+- The process ran under the harness's debugger with a redirected installation path and with a `ddraw.dll` in its
+  directory that names itself "aqrit's ddraw helper".
+- No probe stood on the registry save `R1984`. So the unchanged key does not test the read-only access of
+  `MENU-318`.
+- `MENU-ROUTE-166` records an exit fault of the same code under the debugger, at another address.
+
+**Confidence.** Medium: one exit, one account.
+
+**Unknown.** Whether `R1984` was entered before the fault; the module and stack of the fault; the same exit as
+administrator, without the debugger and without the `ddraw.dll` wrapper.
+
+**Amends.** `MENU-318`. **Extends.** `MENU-ROUTE-166`.
+
+### MENU-427
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3: two presses of Escape, a picture 10 s after
+the first and 2 s after the second. The second
+press came after the pointer had moved over the page. The click on Ok showed the main menu.
+
+**Confidence.** Medium: one opening, no message log.
+
+**Unknown.** The hall shown at the end of the campaign.
+
+### MENU-428
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3: two clicks 0.23 s apart. `R0820` was entered once and
+`L20532` once; the opening film played. A second double click in the same process also entered `L20532` once.
+
+**Confidence.** High for the counts. Medium for faster clicks.
+
+**Amends.** `MENU-340`.
+
+### MENU-429
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3: 26100 entries in 10.0 s with the pointer still; 5179 in 2.16
+s with five moves. A breakpoint stop costs time, so the rate without one is higher.
+
+**Confidence.** Medium: one machine, a lower bound.
+
+**Amends.** `MENU-342`.
+
+### MENU-430
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3, mission 10: Escape, Game Options, Escape, a picture 1.2 s
+later.
+
+**Confidence.** High: the listing gives the route and the picture agrees.
+
+**Amends.** `MENU-368`.
+
+### MENU-431
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3, mission 10, one hero at rest. Table
+`evidence/derived/pacer.tsv`.
+
+- Counts: 121 passes in 15 s at position 0, 161 in 10 s at 4, 483 in 15 s at 8. The slider's arrows step one position
+  a click; the mission starts at 4.
+- About once in 15 to 20 passes one pass follows the last by 1 to 6 ms, once 12 ms, and the next comes after a double
+  gap. Its cause was not read.
+
+**Confidence.** High for the three medians. Medium for the other positions.
+
+**Unknown.** Positions 1 to 3 and 5 to 7.
+
+**Extends.** `SESS-PACE-018`.
+
+## Runs of the original: saves, loads and a second campaign (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-432 | EN run: F12 pressed after 10 s in a mission shows a settled rate, 597.4 fps, in the first picture after the key. The text stays while the mission menu opens and closes. | Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### MENU-432
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 4, map 141 with four heroes from a save the original wrote,
+speed position 0. Mission 10 for F12 after 10 s; launch 3 for the menu: 614.8 before it, 552.4 after it.
+
+- With the load dialog open the text read 152.0 fps.
+- The sampler's words were not read, so the picture does not tell an old sample from a new one.
+
+**Confidence.** Medium: two launches.
+
+**Unknown.** The age of the first shown sample.
+
+**Amends.** `MENU-316`.
+
+## Runs of the original: hired men, the Drop Gold and document panels (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-433 | EN run: Drop Gold stands at x 100, y H-200 and opens with the text 0. At its first use typing 500 gave 5000. Reopened after an Enter, pointer still, it took a typed 7 as 07, against the focus in `MENU-321`; Enter dropped 7. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| MENU-434 | EN run: in the document panel Escape, Page Up, Up and Down do nothing and Enter closes it. The forward arrow shows the next document; the backward arrow at the first page of that one returns to the document before it. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### MENU-433
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 6, mission 31 from a town save the original wrote, two heroes
+and three hired clubmen. Pictures of the panel and of the purse line. Opened by two clicks on the pack's gold cell.
+
+- First use, purse 4580: `0`; after the keys 5, 0, 0 the field reads 5000, the caret before the last 0. Enter closes
+  the panel and the pack shows 0 gold.
+- The server had kept the money: after 3000 more by the typed `#create` the pack shows 7580. So an amount above the
+  purse empties the shown purse only.
+- Reopened: text 0. Backspace, 7, Enter: the purse goes from 7580 to 7573.
+- Reopened again without a pointer move: a typed 7 stands after the 0. Enter drops 7, purse 7566. So a digit reaches
+  the edit although the last panel was closed by Enter.
+
+**Confidence.** High for the pictures and amounts. Medium for the focus: which child has it was not read.
+
+**Amends.** `MENU-321`: against its headline, the reopened panel took a digit in the edit. **Extends.** `MENU-320`.
+
+### MENU-434
+
+EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 6, mission 31 from a town save the original wrote, two heroes
+and three hired clubmen. Panel opened by two clicks on the document item of the pack; two documents at least.
+
+- After the four keys the picture is the one before them.
+- Page Down was not pressed. The backward step inside a document of several pages was not tried.
+
+**Confidence.** High for the five keys. Medium for the arrows in other documents.
+
+**Amends.** `MENU-346`.
+
 ## EXP-0745: success panel after LOAD, Sound Options, mission menu phases, Drop Gold text
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-388 | A resumed mission also clears the Player's sent mark, and the win counter is saved. So after a LOAD at counter 1 with a living hero the server sends the success message again (Medium). No stored Continue bit was found. | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
+| MENU-388 | A resumed mission also clears the Player's sent mark, and the win counter is saved. So after a LOAD at counter 1 with a living hero the server sends the success message again (Medium). No stored Continue bit was found. | High / Medium | ● active (amended) | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
 | MENU-389 | Sound Options is 488 by 360, centred, children at fixed offsets; its list ends on a whole row. The settings object lives as long as the process. A missing picture ends the program; a missing `dialogs.txt` throws at start-up. | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
 | MENU-390 | Behind an open mission menu the idle routine holds the game steps only in phase 2; in phases 0 and 1 they go on (Medium in play), 16 steps in no fewer than 16 intervals. Reach, slider and times are those of `MENU-376` and `MISSION-183`. | High / Medium | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
 | MENU-391 | Drop Gold copies its text literally and scans it with `%f`: digits, point, exponent; a comma, `%` or letter ends the number. Text without digits converts an older stack value (Unknown). At 2^31 and above the low 32 bits are used. | High / Medium / Unknown | ● active | [EXP-0745](../experiments/EXP-0745-rom1-client-7/) |
@@ -4720,6 +4917,8 @@ first second.
 **Amends.** `MISSION-VICTORY-034` (the loaded value does not stand), `MISSION-LATCH-014` (its list of writers).
 **Extends.** `MISSION-VICTORY-036`, `SAV-1825`, which states the cleared mark and the repeated message. New here are the
 resumed route by opcode 4, the archive pair of the counter and the branch of the panel.
+
+**Amended.** `SESS-307` answers the run line.
 
 ### MENU-389
 
@@ -4839,3 +5038,27 @@ So 66 ms is a lower bound of the period and the call rate of the screen decides 
 and count the steps.
 
 **Extends.** `MENU-143`, `VIDEO-SFX-059`.
+
+## Runs of the original: graves, a sack of value 0, the damage rectangle and the tips at 800x600 (EXP-0755)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-435 | EN run at 800x600: the seven tips stand where `MENU-370` puts them. The rows and columns in which most pixels change at Close lie 2 to 10 px inside the stated rectangle, for two character pages, mission, town, inn, school and shop. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+
+### MENU-435
+
+EN `rom.exe`, 800x600, run by `tools/origrun`; launch 7. Table `evidence/derived/tips.tsv`: a picture with the tip and
+one after Close.
+
+- The table takes the rows and columns with more than 60 percent of the largest count of changed pixels, in the stated
+  rectangle and 10 to 15 px around it. They start 2 to 7 px inside the left and top edges and end 6 to 10 px inside the
+  right and bottom ones; 9 and 10 px are the right edges of the school and shop tips.
+- Pixels elsewhere on the screen change too, by animation and the pointer.
+- The Drop Gold panel stands at 100,400 here and at 100,568 at 1024x768: x 100, y H-200.
+- All rows of the EN texts are on screen.
+
+**Confidence.** High for the places at 800x600. Medium for 1024x768: town and inn only were measured, in launch 6.
+
+**Unknown.** The RU town tip, whose last two rows should be missing; no RU run was made.
+
+**Amends.** `MENU-370`.
