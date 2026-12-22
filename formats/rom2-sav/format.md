@@ -2814,6 +2814,7 @@ EN `allods2.exe`, static reads; save values are from 25 files the original wrote
 |---|---|---|
 | Command +0x14 and +0x71 at a campaign's first mission save | +0x14 is stored by the group's first order in the map build: unit byte +0x12c, or the range of a payable chosen spell. +0x71 is 1 or the template row's byte. Town saves can hold +0x14 = 0 (High / Medium) | R2-ENGINE-5221 |
 | Building footprint | LOAD keeps the file's footprint and calls no map pass (High / Medium; amends R2-ENGINE-1221 and R2-ENGINE-2395) | R2-ENGINE-5222 |
+| Inn offer counter +0xd8 | not saved, 0 after LOAD (Medium: no later writer found); Session +4, saved, sets the tick of the first building pass (High / Medium) | R2-ENGINE-5676 |
 | Middle flag byte of the packed unit dword | 1 for a unit given away by action 19; LOAD stores +0x204 = 1 (High / Medium; amends R2-ENGINE-3750) | R2-ENGINE-5223 |
 | Non-Human +0xa0 | the template's value, then +0x9c times owner +0xa5c / 100 at a recompute: 300 becomes 285 (High for the code, Medium for 95 percent in play) | R2-ENGINE-5224 |
 | Non-Human bag insert index | 0x7fff; three player-message arms can store another value (Medium that no other store exists) | R2-ENGINE-5224 |

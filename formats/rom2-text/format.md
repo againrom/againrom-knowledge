@@ -218,7 +218,8 @@ from `0xcc` to `0x8c`. — R2-ENGINE-5373
 `docs/1.txt` is the text of the documents panel. Item `0xe4d`
 (`Quest Documents`), put on a sheet slot, opens that 640x480 page; the text
 wraps in (92,72)-(548,416), 21 lines a page. The picture page
-`interface/docs/1.bmp` has no found add (Medium). — R2-ENGINE-5377
+`interface/docs/1.bmp` has no found add (Medium). The item goes back to the
+strip. — R2-ENGINE-5377, R2-ENGINE-5672
 
 Glyph index of a byte above 0x7f (EN and RU read; glyph shapes Unknown):
 

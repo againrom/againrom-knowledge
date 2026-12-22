@@ -140,8 +140,11 @@ routine also tests byte +0x184, +0x1b8 and the owner gate). —
 R2-ENGINE-646
 
 The stamp runs only for owners whose word in the client player table has
-the value bit 0x8. No type 5 diplomacy entry of the first mission map has that bit,
-so which owners pass is Unknown. — R2-ENGINE-648, R2-ASSET-162
+the value bit 0x8. No type 5 diplomacy entry of the first mission map has that bit;
+the client gets it from the server's relation words. By the relations of the installed maps (EN 59, RU 83)
+no placed static opens fog for map player 1 at the start: his own statics are kind 33
+with scanRange 0 (column Medium), and no owner whose word toward him has 0x10 has a static. — R2-ENGINE-648, R2-ASSET-162,
+R2-ENGINE-5675 (High / Medium)
 
 For the first mission map (`10.alm`, 80×80, identical in EN and RU) and a
 hero at 11/41 with sight 1648 (the unmodified Start_MF template), a stamp
@@ -1121,7 +1124,7 @@ EN 176 distinct kinds in 3,270 elements, RU 178 in 6,081, every kind with a row.
 replace the row's size: the cell setter registers a by b cells from the element's cell (R2-ENGINE-2658); Building +0x42, which a zero word +0x0c clears, otherwise holds row parameter 3
 (R2-ENGINE-2656). — R2-ASSET-317, R2-ASSET-318
 
-**Type 5.** File +0x00 plus one becomes Player byte +0xa44, the colour (R2-ENGINE-963); +0x04 AND 0x2 (value 3) sets Player +0xa60 to 1; +0x08 is
+**Type 5.** File +0x00 plus one becomes Player byte +0xa44, the colour (R2-ENGINE-963); the client keeps the colour it had at the join until a LOAD or Restart (R2-ENGINE-5673, Medium for the order); +0x04 AND 0x2 (value 3) sets Player +0xa60 to 1; +0x08 is
 not read by the Player builder; the name is 32 bytes; the low byte of each of the 16 diplomacy words fills the
 session matrix, whose diagonal is forced to 0x12. No comparison of the player count with a constant was found in
 the type-5 case, the Player builder or the diplomacy routine as read (the type-0 count reader was not read).

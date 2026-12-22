@@ -2541,7 +2541,7 @@ the element vtable; the container of its stamp-2 elements is `unit+0xc8`; its Un
 | SHOP-201 | ROM1: the shop figure paint `L09659` requests Povorot1 at frame 1, step1 at 10, 14, 18, 22 and Povorot2 at 24 through `R1701`, which skips a sample already playing; without a sound device or sample file it is silent. | High / Medium | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
 | SHOP-202 | ROM1 multiplayer map: only a Shop-class building opens a page (Medium). Entry sends command `0x32` with the first party member's id, not a shop id; the server takes the first building near that actor and, if a Shop, sends its shelves. | High / Medium | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
 | SHOP-203 | ROM1: a campaign mission cannot open the shop page (`+0x6bc` = 2 fails the `0x42a` test); a phase 0 or 1 mission page opens through the town page's `R1708`; no route read leads from it to the town without `0x3f` (Medium). | High / Medium | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
-| SHOP-204 | ROM1 shop tray (grid code 4): a move with the button down takes the item off; a release inside the grid's child rectangle puts it on unless view `+0x144` is 0; a double click moves it at once; the first drag move stores 1 at `+0x144`. | High / Medium | ● active | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
+| SHOP-204 | ROM1 shop tray (grid code 4): a move with the button down takes the item off; a release inside the grid's child rectangle puts it on unless view `+0x144` is 0; a double click moves it at once; the first drag move stores 1 at `+0x144`. | High / Medium | ● active (amended, partially retracted) | [EXP-0725](../experiments/EXP-0725-rom1-town-1/EXP-0725.md) |
 
 ### SHOP-200
 
@@ -2708,13 +2708,15 @@ screen: no run was made.
 **Amends.** `SHOP-179`, `SHOP-194`: the grids store 1 (`L22712`, `L22715`) and 0 (`L22728`, `L22729`, `L22734`,
 `L22735`) at `+0x144` through `+0x20ac`.
 
+**Amended.** By `MENU-460`, with an entry in `retracted.md`: `L22586` is the move handler of the mission pack grid; its press is `L10015`, which takes nothing. The clauses on the shop grids stand.
+
 ## Shop view: prompt, quantities, art, table command and merging
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SHOP-224 | ROM1: the merchant panel's Yes/No prompt has the stored rectangle (220,20)-(455,115) and shows while panel `+0x240` bit 7 is set. Either button clears the bit, returns the held item and gives 0. No setter was found: not shown (Medium). | High / Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
 | SHOP-225 | ROM1: on a drag from a shop grid the caller, not the pick-up slot `+0xa0`, reads the keyboard latch `[L00670]` and passes 1, or the element count with the latch. The mission pack takes up to 1000 coins without it. | High | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
-| SHOP-226 | ROM1: the tray pick-up `R1264` is slot `+0xa0` of five grid tables plus one direct call. Six game sites call that slot; the shop moves 1 or a whole stack. Only the drop-gold dialog passes a typed amount, for coins (Medium). | High / Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
+| SHOP-226 | ROM1: the tray pick-up `R1264` is slot `+0xa0` of five grid tables plus one direct call. Six game sites call that slot; the shop moves 1 or a whole stack. Only the drop-gold dialog passes a typed amount, for coins (Medium). | High / Medium | ✔ promoted (amended, partially retracted) | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
 | SHOP-227 | ROM1 shop art: plaques, strip and table frames, strip arrows, panel backs, button panel and pressed buttons use slot `+0x38`, which skips word 0x0000; the other draws read use `+0x18`, for `.bmp` a full copy (picture names partly Medium). | High / Medium | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
 | SHOP-228 | ROM1: `R0238` packs source code 4 like any other. The server takes a source-4 item from the Player's trade table: targets 4..8 by the shop transfer, others by `L23243`. Client `+0x140` is 1 after shop entry (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
 | SHOP-229 | ROM1: a list insert merges, and a take finds its element, by the same object or by equal word `+6` and dword `+0x18` with flag 0x20 clear on both; a shelf insert uses the home index. The count is drawn only above 1, 10 px in, 15 px up. | High | ✔ promoted | [EXP-0737](../experiments/EXP-0737-rom1-town-3/EXP-0737.md) |
@@ -2794,6 +2796,8 @@ receiver class of the seven far sites and calls through a loaded pointer were no
 (`L23297`), gives at most the coin element's count.
 
 **Extends.** `SHOP-225`, `SHOP-TRAY-025`.
+
+**Amended.** By `MENU-460`, with an entry in `retracted.md`: the event of `L23291` is the first drag move over the mission pack, as in the shop grids, not the press. The sites and quantities stand.
 
 ### SHOP-227
 
@@ -2912,7 +2916,7 @@ on a shelf rectangle under the popup for one second and look at the overlap.
 |---|---|---|---|---|
 | SHOP-248 | ROM1 shop, school and tavern command captions: a fully inked pixel is RGB(185,159,73), or (255,255,116) on hover, before packing; the painters call the plain font slot, so no shadow is drawn. The low-memory table differs. | High / Medium / Unknown | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
 | SHOP-249 | ROM1 has one shop view object per process. Each entry loads the shop's own pictures and sounds again and each leave frees them; the figure panel, the backpack back and the coin are borrowed from the interface. | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
-| SHOP-250 | ROM1 reads the purse as signed on every gold route read: the shop money cell prints `%d` only above 1, a press on the mission pack's gold asks for 0 at a purse of 0 or less, and the server refuses a drop of 0 or less or above the purse. | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+| SHOP-250 | ROM1 reads the purse as signed on every gold route read: the shop money cell prints `%d` only above 1, a drag of the mission pack's gold asks for 0 at a purse of 0 or less, and the server refuses a drop of 0 or less or above the purse. | High / Medium | ● active (amended, partially retracted) | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
 
 ### SHOP-248
 
@@ -3008,6 +3012,8 @@ refused.
 `0x23` were found, `L23083` and `L08004`, and a computed call would not be in that list.
 
 **Extends.** `SHOP-MONEY-048`, `SHOP-108`, `SHOP-225`.
+
+**Amended.** By `MENU-460`, with an entry in `retracted.md`: `L22586` runs on the mouse move with the button held, not on the press. The compares stand.
 
 ## Runs of the original: town rooms, menu, mission 10 to its win (EXP-0755)
 
@@ -3226,3 +3232,62 @@ followed, and state set earlier from the session kind is outside the search.
 the three lines.
 
 **Extends.** `SHOP-203`, `ALM-META-058`, `ALM-CORP-060`, `MENU-070`, `MENU-071`.
+
+## Returns to the origin in the shop (EXP-0760)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-308 | ROM1: a shelf item released over the character panel returns to its shelf, with no sound request found (Medium). While held there it shows its own cursor if view word `+0x144` is nonzero, else `cantput`. | High / Medium | ✔ promoted | [EXP-0760](../experiments/EXP-0760-rom1-misc-2/EXP-0760.md) |
+| SHOP-309 | ROM1 shop: a refused release returns the item to its origin on every grid. A refusal by view word `+0x144` requests nofit; for one by a shelf's kind test no request was found (Medium), except Put_On when the origin is the trade table. | High / Medium | ✔ promoted | [EXP-0760](../experiments/EXP-0760-rom1-misc-2/EXP-0760.md) |
+
+### SHOP-308
+
+Windows `evidence/nav/r1-rom1/q2-release.txt`, `r2-rom1/q3-return.txt`, `q3-panel-cursor.txt`, `r5-rom1/q4-*move.txt`,
+`r10-rom1/q4-*-map.txt`.
+
+- Release. The panel's slot `+0x58`, `R0332`, reads the stamp of the held object. 5 to 8 calls `R1781` on the shop view and
+  returns (`L24198`..`L24199`). The view word `+0x144` and the point are not read.
+- Place. `R1781` goes by the origin code, not by the stamp. Origin 5 to 8 calls the shelf's insert, which uses the stored home index
+  (`SHOP-264`). An object with a shelf stamp that was lifted from the trade table has origin 4 and goes back to the table.
+- Sound. Neither routine requests one. The nofit request lies in the grids' release `L09946`, which this route does not enter. A return to the
+  table plays that table's own Put_On (`SHOP-SOUND-135`).
+- Cursor while held (`R0338`): the item's own cursor when the word `+0x144` is nonzero or the stamp is 1, else `cantput` (`L01372`). The
+  pick-up and each move over a shelf store 1; a move over the pack strip, or over a trade table that is full with nothing to merge (`L22734`),
+  stores 0. So a drag straight from the shelf shows the item, and a drag whose last grid stored 0 shows `cantput`. The result of the release is the same.
+- The release sets the default cursor (`L24200`..`L24201`) and clears the hold.
+
+**Confidence.** High for the route, the place and the cursor choice. Medium for "no sound": the shelf insert's silence is `SHOP-SOUND-135`'s, whose
+instrument is a call census.
+
+**Extends.** `SHOP-098`, `SHOP-099`, `SHOP-200`, `TOWN-613`.
+
+### SHOP-309
+
+Windows `evidence/nav/r4-rom1/q4-*.txt`, `r5-rom1/q4-*.txt`, `r2-rom1/q3-return.txt`; tables `q4-vt-*.txt`, `r5-rom1/q4-codes.txt`,
+`r10-rom1/q4-*-map.txt`.
+
+The shelf, strip and table classes send their release to one routine, `L09946` (from `L24202`, `L13927`, `L19866`). It has two refusals.
+
+| Refusal | When | Place | Sound request |
+|---|---|---|---|
+| word | view `+0x144` is 0 (`L24203`) | origin, by `R1781` | the sample at view `+0x90`, nofit, unless it is playing (`L24204`..`L13078`) |
+| kind | the word is 1 and a shelf's own test fails | origin, by `R1781` | none found; Put_On when the origin is the table |
+
+| Grid | Code | The word is 0 | Kind test |
+|---|---|---|---|
+| shelf 1 | 5 | stamp not 5 to 8 at the last move, or no price | class 2 or 6 to 12 passes (`L24205`) |
+| shelf 2 | 6 | the same | class 1 passes (`L24206`) |
+| shelf 3 | 7 | the same | flag `0x20` passes (`L24207`) |
+| shelf 4 | 8 | the same | class 14 passes (`L24208`) |
+| pack strip | 2 | stamp not 1 or 2 at the last move | none |
+| trade table | 4 | full with nothing to merge, or no price | none |
+
+- Origin decides the place: 1 the figure, 2 the pack at the old index, 4 the table, 5 to 8 the shelf's home index. The figure's own arm
+  may refuse too; it then uses the pack (`SHOP-101`).
+- The routine always ends with an empty hand: `R1781` clears the hold on every path, also for an unknown origin code (`L24209`).
+- An object that returns to the table plays Put_On first, and nofit after it on a word refusal (`SHOP-SOUND-135`).
+
+**Confidence.** High for the two arms, the kind tests and the places. Medium that nothing else sounds: the silence of the inserts is
+`SHOP-SOUND-135`'s. The name nofit for the sample at `+0x90` is that claim's too.
+
+**Extends.** `SHOP-204`, `SHOP-212`, `SHOP-099`.

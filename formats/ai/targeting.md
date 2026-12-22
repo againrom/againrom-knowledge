@@ -750,7 +750,11 @@ builds no map and keeps init's store (R2-ENGINE-5434, High in EN; amends R2-ENGI
 - A saved order's dword `+0x60` arms nothing by itself; it makes a cast order of kind 8 or 9 repeat (Medium) (SAV-1786).
 - No live reader of mover `+0x72` was found (Medium); the transit start reads speed and cost itself (UNIT-429, MOVE-240).
 - The regeneration stamp is set by turns, steps, swing starts and cast starts and is not reset by a cancel; a cast stamps the
-  clock alone, the others add a duration (UNIT-430, UNIT-535, AI-561).
+  clock alone, the others add a duration (UNIT-430, UNIT-535, AI-561). That clock is the number of the running sub-tick,
+  raised before the actor pass (UNIT-661).
+- The mission pack takes an item on the first mouse move with the left button held, not on the press (MENU-460). So gold comes into
+  hand only after a mouse move over its cell (MENU-438).
+- A worn item is lifted off the figure the same way, with no distance test, unless the lift refuses (TOWN-774).
 - In a process that owns the simulation the first executor call after a LOAD comes from the first sub-tick's actor walk
   (SESSION-223).
 - The occupy call runs at placement, teleport, script relocation and once per cell entry, not once per step
@@ -815,6 +819,7 @@ The Drop Gold window reads its text as a decimal number with fraction and expone
 A gold drag starts at a purse of 0 or below too, with 0 or the negative sum in the hand; the amount window opens only on a double click (Medium) with a purse above 0, never by Shift (R2-ENGINE-5557).
 On a networked map the death call of a hero sends the sack, if one is made, and then the health; the two lines normally come with that health record (Medium). The return waits for Space, and the sack stays until a pickup (Medium) (R2-ENGINE-5559, High / Medium, amending R2-ENGINE-5075).
 Second game: in the shop a gold drag takes 1, with Shift all, at any purse, and opens no amount window (R2-ENGINE-5586, amending R2-ENGINE-5557). Map-object value v draws row v - 1 of the object registry (R2-ENGINE-5587, amending R2-ENGINE-2291).
+Second game: a drag on the mission strip has no distance test and takes one unit, with Shift all (R2-ENGINE-5670); the hero panel serves one selected human-class unit, hero or not (R2-ENGINE-5671). A double click on the strip (Medium) drinks a potion, starts the aiming of a scroll or uses up a book; no town test was read (R2-ENGINE-5672). The own minimap mark keeps the colour of the join until a LOAD or Restart (R2-ENGINE-5673, Medium for the order and for the field's writers).
 
 ## Queued victim, cast message and gold in hand (first game)
 

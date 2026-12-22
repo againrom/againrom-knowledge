@@ -99,6 +99,8 @@ delivery chronology remain Unknown (MENU-093).
   update and every actor's `vt+0x18` run here. `R0547` measures against it; the actor's
   action deadline `actor+0x138` is in these units. Turn, step and the start of a swing store
   the clock plus a duration there; the three cast senders store the clock alone. — UNIT-535
+  The number is raised before the actor pass, so a cast stores the number of its own sub-tick. The cast record is queued in that
+  pass and leaves at the end of the sub-tick. — UNIT-661
 - `server+0x00` — the **full tick**. Incremented once per **16** sub-ticks. Regeneration
   (`vt+0x14`), corpse decay, the shop restock divisor and the lose watchdog are filtered on it.
 

@@ -71,9 +71,11 @@ The read map-player path takes the first file DWORD as row +0x0c. Its
 server builder stores row +0x0c + 1 at Player byte +0xa44; message 0x96
 sends that byte minus one. A missing EN client owner receives the message
 colour at +0x0c. For map owner ordinals 1..6 of mission 42 the conditional
-client values are 1,1,2,3,4,5 in both maps. A separate read server local can
-replace +0xa44. Complete writer/order coverage remains open (High for
-positive local stores, Medium for the composition). — R2-ENGINE-963
+client values are 1,1,2,3,4,5 in both maps. The join gives a new player the
+number he asks for, else the smallest from 1 to 15 that no player with
++0x2c = 0 holds. A client owner that is present keeps its colour (High for
+the stores read, Medium for the composition and that nothing else writes
+client +0x0c). — R2-ENGINE-963, R2-ENGINE-5673
 
 The client copier stores server WORD +0x0e as DWORD +0x24 and passes server
 BYTE +0x4b to the +0x28 setter. For types below 0x1a that setter removes
@@ -168,6 +170,10 @@ the background. A mark is one colour: entry 164 of row 8 of the owner's
 palette, a structure in its size in cells, a unit as one cell. The scale is
 4, 2, 1 or one half pixel a cell for a larger side up to 48, 80, 144 or
 more. A repaint needs a tick difference of 11 or more. — R2-ENGINE-5375
+
+The local player's mark is light blue (row 0) in a new game and green
+(row 1) after Restart or LOAD of a mission save, because his client owner is
+built again only there (Medium for the order). — R2-ENGINE-5673
 
 ## Town-1 ShopFrame reader
 

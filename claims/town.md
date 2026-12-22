@@ -5024,3 +5024,54 @@ Census `r2-rom1/q8-block.txt` (14 rows); windows `q8-gate.txt` (`R1487`), `q8-pr
 **Unknown.** The length of the block in milliseconds: it depends on the paint rate.
 
 **Amends.** `VIDEO-SFX-059` (its Unknown on the blocking field). **Extends.** `TOWN-478`, `TOWN-703`.
+
+## A worn item lifted off the figure (EXP-0760)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-774 | ROM1 figure: a move with the left button held lifts a worn item unless the lift refuses; no distance test. Released on the panel it is worn again or, if refused, packed; over the pack it goes to the pointed cell, over the map to the ground. | High / Medium | ✔ promoted | [EXP-0760](../experiments/EXP-0760-rom1-misc-2/EXP-0760.md) |
+
+### TOWN-774
+
+Windows `evidence/nav/r1-rom1/q2-*.txt`, `r2-rom1/q2-tail.txt`, `r7-rom1/q2-press.txt`, `r8-rom1/q2-shop-buttons.txt`, `r5-rom1/q4-*.txt`,
+`r10-rom1/q1-column-*.txt`, `q2-panel-msg.txt`, `q4-strip-map.txt`, `r11-rom1/q1-vt-column.txt`.
+
+- Lift. The press slot of the panel (table `L00722`) only returns 1 (`R2027`). The move slot `R2026` needs bit 0 of the flags, an
+  empty hand, one selected object and its flag bit 0; a nonzero byte of the slot map then calls `R0339`. No distance is compared and no
+  press point is read.
+- `R0339` refuses another player's unit (`L11911`), and slots 0 and 1 while the draw state is 3, 7 or 8 (`L24210`..`L24211`,
+  `TOWN-350`). Then the item stays worn and the hand empty.
+- The way to the move slot. The root's `R0390` calls the column's `L21687`, which for `0x200` calls `R0367` when `[L00210]` is set
+  and forwards every message. The panel's `R1205` forwards first and acts itself on `0x402` and above. Neither compares a distance or a time.
+- The lift empties the client's slot, and stores the slot as origin index and 1 as origin code (`L24212`..`L09866`). It sends no command.
+- The piece keeps the stamp it had in the slot, 1 or 2 (`SHOP-097`). Both values take the equip arm on the panel.
+
+| Release over, in a mission | Result |
+|---|---|
+| any point of the panel | worn again in the slot of its class, command `0x22` from code 1 to code 1 (`L24213`..`L17203`) |
+| the same, when `R0240` refuses | into the pack, at the index equal to the slot number (`L24190`) |
+| the pack | in front of the item at the pointed index (`R0242`), command from code 1 to code 2 |
+| the book panel | into the pack at the first visible index (`L24214`) |
+| the map | to the ground, by the rules of `MENU-460` |
+| panels 5 and 6 | the hold is cleared with no insert and no command; the client's slot stays empty |
+
+`R0240` refuses slots 0 and 1 while the unit's draw state is 3, 7 or 8, and any item the unit cannot use. So a strike that begins during the hold
+sends a lifted weapon to the pack.
+
+In the shop the lift is the same routine; `R0339` admits mode bit 2.
+
+| Release over, in the shop | Result |
+|---|---|
+| the borrowed panel | the same equip arm |
+| the pack strip | into the pack; a move over the strip with stamp 1 or 2 has set the view word `+0x144` to 1 (`L22714`) |
+| the trade table | onto the table, unless it is full or the item has no price (`SHOP-212`) |
+| a shelf | the word is 0, so `R1781` returns it by origin 1: worn again, and nofit is requested |
+| the button panel | `R1781` (`L22773`): worn again |
+
+**Confidence.** High for the lift, the two panel arms, and the receivers in a mission. Medium for the shop rows of the strip, the table and the shelf: they join
+these windows with `SHOP-212`, with no run.
+
+**Unknown.** Whether the empty slot after a release over panel 5 or 6 is filled again by a later message. Run: EN original, mission 10; drag the worn helmet
+onto the minimap, release, and read the hero's `+0x15c` slots at once and after the next equipment message.
+
+**Extends.** `TOWN-349`, `TOWN-350`, `TOWN-348`, `SHOP-101`, `SHOP-200`.

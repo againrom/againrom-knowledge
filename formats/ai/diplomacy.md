@@ -470,7 +470,11 @@ as target, had an empty Withdraw list after the filter in 59 of 59 tests, and st
 - A saved order's dword `+0x60` arms nothing by itself; it makes a cast order of kind 8 or 9 repeat (Medium) (SAV-1786).
 - No live reader of mover `+0x72` was found (Medium); the transit start reads speed and cost itself (UNIT-429, MOVE-240).
 - The regeneration stamp is set by turns, steps, swing starts and cast starts and is not reset by a cancel; a cast stamps the
-  clock alone, the others add a duration (UNIT-430, UNIT-535, AI-561).
+  clock alone, the others add a duration (UNIT-430, UNIT-535, AI-561). That clock is the number of the running sub-tick,
+  raised before the actor pass (UNIT-661).
+- The mission pack takes an item on the first mouse move with the left button held, not on the press (MENU-460). So gold comes into
+  hand only after a mouse move over its cell (MENU-438).
+- A worn item is lifted off the figure the same way, with no distance test, unless the lift refuses (TOWN-774).
 - In a process that owns the simulation the first executor call after a LOAD comes from the first sub-tick's actor walk
   (SESSION-223).
 - The occupy call runs at placement, teleport, script relocation and once per cell entry, not once per step

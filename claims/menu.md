@@ -3344,7 +3344,7 @@ later writers of the range dwords were not searched. The unit is the DirectSound
 | MENU-268 | The ROM1 school room's painter draws x 464..479 beside its class widget: `inn\RUOver.bmp` at (464,0) and `HumanBackL.bmp` or `TextBackL.bmp` at (464,238); the tavern's centre child draws `RUOver.bmp` there (`TOWN-605`). | High / Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
 | MENU-269 | No ROM1 instruction found applies cursor slot 25 (`dice`): its global has one store and two loads, neither load passes it to the setter, and the cursor constructor stores no global. | Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
 | MENU-270 | On the ROM1 map view selection bit 0x20 is read inside mask 0x24, at five sites that treat a structure like a foreign primary, and bit 0x8 at one site, which hands a lone primary to the pack strip; no other reader was found (Medium). | High / Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
-| MENU-271 | A ROM1 press on a pack cell takes the item at once unless the take refuses, and its picture becomes the cursor; a foreign primary at a ground sack gives no order; the sheet level is 7 for the own hero, 0 for another player's (Medium). | High / Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
+| MENU-271 | A ROM1 drag from a pack cell takes the item at once unless the take refuses, and its picture becomes the cursor; a foreign primary at a ground sack gives no order; the sheet level is 7 for the own hero, 0 for another player's (Medium). | High / Medium | ● active (amended, partially retracted) | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
 | MENU-272 | The open ROM1 documents panel sets `+0x3dc` bit 0x4000, which holds the simulation, 0x401 and 0x402 in local phase 2; no modal loop runs and closing does not reset the pacer. That music goes on is Medium. | High / Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
 | MENU-273 | The ROM1 pre-create page is a child of the root with origin ((W-640)/2, (H-480)/2), and its tip popup is the page's child with rectangle (232,0)-(640,136) relative to it. | High | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
 
@@ -3439,6 +3439,8 @@ Windows `evidence/nav/r2/q6-press.txt`, `q6-take.txt`, `q6-release.txt`, `q6-dou
 and capture the sheet.
 
 **Extends.** `ITEM-271`, `MENU-093`, `AI-CURSOR-192`, `AI-CURSOR-242`, `AI-SELECT-122`, `UNIT-145`.
+
+**Amended.** By `MENU-460`, with an entry in `retracted.md`: `L22586` is the handler of the mouse move with the button held, not of the button-down. The press takes nothing. "Press" above means that move; the refusals, the quantity and the cursor stand.
 
 ### MENU-272
 
@@ -5138,8 +5140,8 @@ Windows `evidence/nav/r1-rom1/q8-*.txt`. Two senders build command `0x23` (censu
 - Server. `L06500` debits the purse (`L23923..L18954`), then accepts a cell within 2 of the player's first actor
   (`L24132`, `L24133`) and calls `R0472`, which loses the gold on bit 0. Farther away the drop goes to the first actor's
   own cell.
-- Input: a Ghost alone in digit group N, standing on Water within 2 cells of the hero; hero selected; press the pack's gold and
-  hold the button; Shift+N or E; N; release over the map.
+- Input: a Ghost alone in digit group N, standing on Water within 2 cells of the hero; hero selected; press on the pack's gold,
+  hold the button and move the mouse over that cell; Shift+N or E; N; release over the map.
 - No loss on the server: a release with a selection count other than 1 deletes the held gold and sends no command
   (`L24134..L24135`, `L24136..L24137`). The client's purse stays reduced; the server's does not change.
 
@@ -5156,6 +5158,9 @@ hold is cancelled at the second key, raise another Ghost and repeat.
 the selected hero, 1000 gold. With his cell made to refuse a sack by a memory write, the server debited the purse and
 the gold was gone once (`ITEM-311`); the pack showed 1000 less. The Ghost's own way was not run; whether a Ghost on
 Water loses it stays Unknown.
+
+**Amended.** By `MENU-460`: the input line said "press the pack's gold and hold the button". The press takes nothing; the gold comes into
+hand with the first mouse move over its cell while the button is held (`L22586`), so that move must precede the key.
 
 ## Runs of the original: graves, a sack of value 0, the damage rectangle and the tips at 800x600 (EXP-0755)
 
@@ -5180,3 +5185,73 @@ one after Close.
 **Unknown.** The RU town tip, whose last two rows should be missing; no RU run was made.
 
 **Amends.** `MENU-370`.
+
+## Mission pack gestures (EXP-0760)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-460 | ROM1 mission pack: a mouse move with the left button held, not the press, takes the item unless the take refuses; no distance is tested. The release puts it at the cell under the pointer. With no move message nothing is taken (Medium). | High / Medium | ✔ promoted | [EXP-0760](../experiments/EXP-0760-rom1-misc-2/EXP-0760.md) |
+
+### MENU-460
+
+Windows and tables `evidence/nav/r1-rom1/q1-*.txt`, `r2-rom1/q1-*.txt`, `r3-rom1/q1-*.txt`, `r4-rom1/q1-*.txt`, `r5-rom1/q1-*.txt`,
+`r7-rom1/q1-*.txt`, `r9-rom1/q1-*.txt`, `r10-rom1/q1-*.txt`. The pack grid is the class with table `L06494`; the held item is
+`session+0x3cc`.
+
+Messages. The router `R0390` calls one slot per message (`L24177`..`L24178`, table `L24179`).
+
+| Message | Slot | Pack routine | Effect |
+|---|---|---|---|
+| `0x201`, press | `+0x54` | `L10015` | scrolls when the point is on an arrow; takes nothing |
+| `0x400`, repeat | `+0x50` | `L24180` | calls the press slot again |
+| `0x200`, move | `+0x4c` | `L22586` | takes, when bit 0 of the flags is set, the hand is empty and the take does not refuse (`MENU-271`) |
+| `0x202`, release | `+0x58` | `L18866` | puts the held item; with an empty hand nothing |
+| `0x203`, double click | `+0x5c` | `R1243` | takes one unit and uses it (`UNIT-346`); on the gold element it takes nothing and opens the amount dialog (`L22584`..`L21757`, `SHOP-226`) |
+
+- The move handler reads the cell under the point of that move (`L24181`). It compares no distance and reads no cell of the press.
+- The way to it. `L22586` has no direct call and one image dword, `L24182`, slot `+0x4c` of the pack table. The window calls slot `+0x48`
+  of the root (`L24183`), which is `R0390` (`L21688`). The map view's `R0333` starts with a call of `R0390` (`L03068`). The pack's
+  own slot `R1259` acts on `0x401` only and forwards the rest to `R0390`. None of them compares a distance or a time.
+- The press calls `R1751` or `R1752` (`L24184`, `L24185`). Both only shift the visible cells and move the scroll base by 1.
+- The take changes the client's state only: its list and, for gold, its purse (`L24186`..`L23084`). A whole item leaves the list; a part
+  is a copy and the count falls (`R1271`). No command is sent. The release sends it.
+- The main window passes `0x200` on as it comes (`L24187`..`L24183`). The image has 14 pushes of the
+  immediate `0x200`, and that one alone sends it as a message. The other 13 were opened: sizes, masks and library arguments
+  (`r3-rom1/q1-winproc-b.txt`, `r10-rom1/q1-push-*.txt`).
+
+Release of an item taken from the pack:
+
+| Over | Routine | Result |
+|---|---|---|
+| a pack cell | `R0242` | in front of the item at the pointed index; an equal item takes the count instead. Command `0x22`, pack to pack |
+| the cell it came from | the same | a whole item returns before the item that moved up; a part joins its stack. The command is still sent |
+| the left or right margin of the strip | the same | index of the first or of the last visible cell (`L24188`, `L24189`) |
+| past the last item | the same | the end, before a last gold element (`SHOP-236`) |
+| the map | `R0239` | one object selected: to the ground by `0x22` target 3, gold by `0x23`; any other count: no command, and the client deletes it (`MENU-438`) |
+| any point of the character panel | `R0332` | worn or used by its own class, whatever the point (`R0240`). A refusal puts it back at its old index (`L24190`) |
+| the book panel | `L09951` | back into the pack at its old index (`L24191`) |
+| panels 5 and 6, `(0,0)-(160,158)` and `(0,158)-(160,238)` | `L24192`, `L24193` | the hold is cleared (`R0340`): no insert and no command |
+| panel 8, below the character panel | `R1812` | returns 0, and the release slots of the column and of the root are the same routine (`L24194`, `L24195`): the item stays held |
+
+- After a release over panel 5 or 6 the client's pack lacks the item, and the server was told nothing. Message `0x76` builds the pack list
+  again (`SHOP-236`), so the item should be back with the next one (Medium). Gold released there leaves the client's purse reduced as
+  well: neither release routine adds it back (`MENU-321` for the subtraction). What restores the purse was not read.
+- Message `0x76` also ends a hold: when its container code equals the origin code of the held item, the item is deleted and the hold
+  cleared before the rebuild (`L24196`..`L24197`).
+- Pack elements carry stamp 2, from the message (`L19878`) and from both insert slots (`L09885`, `L09886`), so the panel takes its equip
+  arm.
+
+The latch `[L00670]`. Key-down of virtual key `0x10`, Shift, stores 1; its key-up and the loss of focus store 0 (`AI-KEYMOD-059`). The pack
+reads it twice, both in the move handler (`L23274`, `L23280`). At the take it gives the whole count in place of 1, and all coins in place of
+1000. The pack's press, release and double click do not read it, so a change of the key after the take has no effect on the
+amount. Other routines read the latch too (census `q1-latch-refs.txt`).
+
+**Confidence.** High for the message table, the handlers, the receivers and the latch. Medium that a press with a still pointer takes nothing in
+play: the system may deliver a move message with no motion of the hand. Medium for the return of an item lost over panel 5 or 6.
+
+**Unknown.** The release over an open in-mission menu: its routine was not read. Run: EN original, mission 10, pack open. Press and release on cell 0
+with no move and count the hits of `R1264`. Take an item, release it over the minimap, and read the count of the list at the hero's `+0xc8` before
+and after the next message `0x76`. Take an item, press Esc, release over the menu, and read `session+0x3cc`.
+
+**Amends.** `MENU-271`, `SHOP-226`, `SHOP-250`, `SHOP-204`: `L22586` is the move handler, not the press. `MENU-438`: its input line needs a
+mouse move over the gold before the key; a press alone puts nothing in hand. **Extends.** `UNIT-346`, `SHOP-225`, `SHOP-264`.

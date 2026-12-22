@@ -734,12 +734,19 @@ not read. — MENU-243
 
 ## Held item, unit sheet, documents panel and cursor slot 25 (first game)
 
-- A left press on a pack cell takes the item at once, unless the primary is foreign or its draw state refuses an item of
-  the two lowest classes: one unit, or the whole count while a key flag is set. The item's
-  picture becomes the cursor with hot spot (40,40). Button-up restores the default cursor and drops at the hit cell. —
-  MENU-271
+- The first mouse move with the left button held over a pack cell takes the item, unless the primary is foreign or its draw state
+  refuses an item of the two lowest classes: one unit, or the whole count while Shift is held. No distance is tested, and the press takes
+  nothing. The item's picture becomes the cursor with hot spot (40,40). Button-up restores the default cursor and drops at the hit cell. —
+  MENU-271 (partially retracted), MENU-460
+- The release goes to the panel under the pointer. The pack inserts at the pointed cell; the character panel wears or uses the item; the book
+  panel returns it to the pack; the map drops it. The minimap and button panels clear the hold with no command,
+  and gold released there leaves the client's purse reduced. — MENU-460
+- A worn item is lifted by the first move with the button held, unless the lift refuses: a foreign unit, or the two lowest slots in draw
+  state 3, 7 or 8. Released on the panel it is worn again; if the panel refuses, it goes to the pack. — TOWN-774
+- The experience row of the sheet prints the experience total, for hero and mage the sum of the six skill experiences, with no limit, at level 7 and for a drawable with flag bit 0.
+  A hired unit has no such row (Medium). — UNIT-662
 - The unit sheet uses level 7 for the local player's hero and 0 (name and side label) for another player's. The knowledge
-  table acts on classes 0x40 and above only. Medium. — MENU-271
+  table acts on classes 0x40 and above only. Medium. — MENU-271 (partially retracted)
 - While the documents panel is open, bit 0x4000 of `+0x3dc` keeps the idle routine from the simulation, 0x401 and 0x402
   passes in the local phase 2; the network client and phase 3 are not held. The close does not reset the pacer. That music
   goes on is Medium. — MENU-272
@@ -793,7 +800,7 @@ The name of `#kill <name>` is compared case-sensitively under every system code 
   caret before the "0". Held gold released on the map sends the same command. The dialog sends the cell of
   the player's own drawable; the release sends the cell of the selected primary or of a hero under the pointer within 2
   cells, never the pointed ground cell. — MENU-321
-- With gold in hand, clearing the flag of the primary puts the gold back. One way past that guard was found by
+- Gold comes into hand with a mouse move over its cell, not with the press. With gold in hand, clearing the flag of the primary puts the gold back. One way past that guard was found by
   static reading: a raised Ghost of the player on Water, added by Shift+digit or key E and then selected alone by the digit,
   when it precedes the hero in the map walk. The release then sends its cell and the gold is lost (Medium, not seen). A release with a selection count other than 1 deletes the
   held gold and sends no command. — MENU-438

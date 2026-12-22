@@ -312,8 +312,8 @@ composites over it (`SHOP-MONEY-048`). It is the last element of the local
 hero's pack list: pump message `0x76` appends the items first and the money
 element after them, and an item dropped past the end goes in front of it. Other
 units get no money element (`SHOP-236`). Its number is the purse as a signed value, and no number is drawn for 1 or less.
-A press on the mission pack's gold asks for 0 at a purse of 0 or less, and the server refuses a drop of 0 or less or of more
-than the purse, all signed (`SHOP-250`).
+A drag of the mission pack's gold asks for 0 at a purse of 0 or less, and the server refuses a drop of 0 or less or of more
+than the purse, all signed (`SHOP-250`, partially retracted).
 
 ### Shop sounds
 
@@ -570,7 +570,7 @@ book, and a spell already known is not taught again (`ITEM-353`, repeated-read o
 
 The tray is the grid with code 4. A press stores the cell index and takes nothing; the first move with the button down takes
 the item off; a release inside the tray's child rectangle puts it on unless the word `+0x144` is 0; a double click moves it at once. The cell rectangles
-give only the insertion index. (`SHOP-204`)
+give only the insertion index. (`SHOP-204`, partially retracted)
 
 A release over the figure panel ends in that panel. A held stamp 1 or 2 tries to equip, a stamp 5 to 8 returns the item to its
 origin. A release over the button panel also returns it. Message `0x446` comes from the main window's root, which
@@ -595,7 +595,13 @@ figure panel is borrowed from the right column, and the backpack back and the co
 
 A drag from a shop grid takes one unit, or the whole element while the keyboard latch is set; a double click takes one. The mission
 pack does the same, but takes up to 1000 coins without the latch. Only the drop-gold dialog accepts a typed amount.
-(`SHOP-225`, `SHOP-226`)
+(`SHOP-225`; `SHOP-226`, partially retracted)
+
+The shop grids and the mission pack both take on the first move with the button held; the press takes nothing. (`SHOP-204`, partially retracted; `MENU-460`)
+
+A refused release returns the item to its origin on every grid. With the view word `+0x144` at 0 nofit is requested; for a refusal by a shelf's
+kind test no sound request was found (Medium), except Put_On when the item returns to the trade table. A shelf item released over the character panel returns to its shelf with no sound request found
+(Medium). (`SHOP-308`, `SHOP-309`)
 
 An insert merges two elements, and a take finds its element, when item code `+6` and stamp `+0x18` are equal and neither has flag bit 0x20. Effects and price
 are not compared. A shelf insert goes back to its stored home index instead. The shelf display merges nothing. The count is

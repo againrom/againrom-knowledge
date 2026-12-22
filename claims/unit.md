@@ -3910,3 +3910,61 @@ the tick total. Medium for the rate (`HERO-207`, one run in `HERO-283`) and for 
 **Unknown.** A run of a file with such a record. EN original: a stage 1 record written to health -650; read stage, health and id per tick after LOAD.
 
 **Extends.** `HERO-207`, `HERO-283`, `HERO-DECAY-069`, `HERO-DEATH-026`, `UNIT-375`, `SAV-1238`, `AI-1001`.
+
+## The clock of a cast and the experience row (EXP-0760)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-661 | ROM1: the three cast senders run in the actor pass of a server sub-tick, after the sub-tick number is raised; a unit's `actor+0x138` gets the raised number, the one the clock message of that sub-tick carries. | High | ✔ promoted | [EXP-0760](../experiments/EXP-0760-rom1-misc-2/EXP-0760.md) |
+| UNIT-662 | ROM1 sheet: the experience number is the total `actor+0x130`, for hero and mage the sum of the six skill experiences, printed by `R0877` without a limit. A hired unit has no such row (Medium). | High / Medium | ✔ promoted | [EXP-0760](../experiments/EXP-0760-rom1-misc-2/EXP-0760.md) |
+
+### UNIT-661
+
+Windows `evidence/nav/r5-rom1/q8-subtick.txt`, `r8-rom1/q8-*.txt`, `r10-rom1/q8-flush.txt`.
+
+The sub-tick `R0193` runs five steps:
+
+1. add 1 to the sub-tick number, `server+0x04` (`L09324`..`L05394`);
+2. the request drain `R0191`;
+3. the area pass `R0426`;
+4. the actor pass `R0427`, which calls slot `+0x18` of each actor whose action is not `0x10` (`L16843`, `L01868`);
+5. the clock message `R0611` with the number of step 1 (`L09336`), and then the flush of the queues (`L24215`, `UNIT-626`).
+
+- The three cast senders are reached only from the cast admission, in the phase 0 arm of the actor's slot `+0x18` (`UNIT-626`). So a scroll and a
+  mage's weapon spell queue their record in step 4, in the first update of the cast action; step 5 sends it.
+- The sender `R0617` loads `[[L00285]+4]` and stores it at `actor+0x138` (`L24216`..`L23533`). Step 1 of the same sub-tick has already
+  raised it. The full-tick counter `server+0x00` is not read. The store runs only when the caster's slot `+0x2c` returns nonzero
+  (`L24217`..`L24218`). The other two senders store the same number (`UNIT-535`).
+- The elapsed time `R0547`, number minus stamp, is therefore 0 until the next sub-tick begins, and 1 in the next actor pass.
+- A fighter's weapon spell reaches none of the senders and does not write the stamp; his swing wrote it, with a duration (`UNIT-535`).
+
+**Confidence.** High for the order, the store and the caller census (one call per sender, one of the actor pass). The phase 0 clause and
+the queue are `UNIT-626`'s.
+
+**Extends.** `UNIT-535`, `UNIT-626`.
+
+### UNIT-662
+
+Windows `evidence/nav/r4-rom1/q9-sheet-*.txt`, `r5-rom1/q9-gate.txt`, `r6-rom1/q9-*.txt`, `r8-rom1/q9-chargen.txt`, `r10-rom1/q9-unit-award.txt`,
+`r11-rom1/q9-*.txt`; census `r5-rom1/q9-disp-108.txt`.
+
+- Row. `R0877` prints drawable dword `+0x108` with `%d` (`L24219`..`L24220`) beside caption `main[46]`. It compares, clamps and scales nothing.
+- Gate. The weight and experience rows need drawable `+0x18c` bit 0 and sheet level exactly 7 (`L17079`..`L24221`).
+- Source. The one store from the server is `L03711`, bit 4 of the actor state message. The sender `R0059` fills it from `actor+0x130`
+  (`L03730`), the running sum of the six skill experiences, General included (`HERO-XP-077`), for the human classes.
+- Plain unit class. Its award `R1495`, slot `+0x5c` of table `L00001` (`L24222`), adds to the total and stores in no skill slot
+  (`L07826`..`L24223`), so there the total is no sum of skills. The gate above keeps the row off a sheet with a class id outside
+  `0x20`..`0x3f`.
+- Hero and mage. The mage bit is not tested on this path, so both show the same sum. The sheet in character generation holds 0
+  (`L24224`..`L04532`).
+- Hired unit. Bit 0 is set only for a class id from `0x20` to `0x3f` (`L03484`..`L11017`). The tavern builds hired units with other ids (`UNIT-140`),
+  so their sheet has neither row. The award routine refuses kinds outside `0x21`..`0x3f` as well (`L03735`..`L21205`).
+- Skill parts. No row shows the experience of one skill. The five skill rows print the level bytes `+0x14b`..`+0x14f`; General has no row.
+- Limits. None on the number. The award limits what enters a slot: a skill at level 100 or above receives nothing (`L04464`), and one award is cut to one level's
+  worth (`HERO-SKILLGATE-074`).
+
+**Confidence.** High for the row, its gate, the source and the award's refusals. Medium that no other text shows the number: the census holds one more reader of a
+drawable's `+0x108`, the score `L03721` (`FAME-026`), and the base registers of the other rows were not traced. Medium for hired units: `UNIT-140` read the
+tavern's creation sites, not a run.
+
+**Extends.** `HERO-XP-077`, `TEXT-UI-035`, `HERO-254`.

@@ -1968,7 +1968,7 @@ all RU sites unclassified (R2-ENGINE-4643, High / Medium).
 
 Magic reads next to this machine's spell and support claims (EN): the key A handler reads [L2.02137 + 4i] when
 [L2.02150 + 4i] is nonzero, i unbounded; no row 29 comes from the table (High); that no client route sends Slow and that a
-loaded hero's book shows no Slow is Medium, L2.02136 and L2.02150 being unread (R2-ENGINE-4670, High / Medium; amends
+loaded hero's book shows no Slow is Medium; L2.02136 and L2.02150 are read in R2-ENGINE-5674 (R2-ENGINE-4670, High / Medium; amends
 R2-ENGINE-619); the apply head runs the cast award only for a caster with byte +0x4c bit 2 and +0x68 = 0, so a staff
 Stone Curse pays no award at the cast (item at +0x68, Medium) and Earth is credited only through the kill mark
 (R2-ENGINE-4671, High / Medium; amends R2-ENGINE-4500); slot +0x58 of the Unit table stores only +0xa0, the Human table
@@ -2214,3 +2214,12 @@ Inn offers (R2-ENGINE-5644): a group that an Outpost re-created keeps the offer 
 - Second game: a walking client unit moves on every update and lands on the next cell's centre on the last; its projected offsets are those of the last projection, so the centre test passes one update after a frame that showed it there (Medium for the frame order) (R2-ENGINE-5619, High / Medium, amending R2-ENGINE-4398).
 - Second game: no direct branch or stored address in the RU server reaches its own-file loader (that it never runs is Medium); a hero comes in the join record, and a bad one is refused with code 5 (R2-ENGINE-5620, High / Medium, amending R2-SESSION-775 and R2-ENGINE-2631).
 - Second game: the RU server's sack pass tries one SuperScroll sack for game types 1 to 3 below an eighth of half the map width, 1 pass in 21 (even draw: Medium), at a random cell 10 cells inside the map, and the cell can refuse it; type 0 tries a common sack below half the width (R2-ENGINE-5621, High / Medium, amending R2-ENGINE-4447).
+
+On the mission strip a motion with the button down takes the cell under the pointer, one unit or with Shift all, with no distance test. A release on the strip sends 0x22, on the old cell too; a double click (Medium) uses or wears one unit (R2-ENGINE-5670, High / Medium).
+The hero panel of a mission is the shop's class. Motion over a worn item lifts it; a release anywhere on the panel puts it on again. It serves the one selected human-class unit of the player, hero or not (R2-ENGINE-5671, High / Medium).
+A double click (Medium) drinks a potion, returns a scroll to the strip and starts aiming, and uses up a book for a mage without that spell; `Quest Documents` goes back to the strip. No town test was read: the same use routine runs in a town (Medium for lasting effects), and a scroll there only sets the cast mode (R2-ENGINE-5672, High / Medium, amending R2-ENGINE-5377).
+By the order read (Medium) the own minimap mark takes the number of the join in a new game (light blue) and the saved map colour after Restart or LOAD (green); no sweep of stores to the client field was made (R2-ENGINE-5673, High / Medium).
+Key A reads 24 cells, of which EN allows 14 and RU 12 (R2-ENGINE-449), and the chosen row must be in the unit's mask. A known row 28 or 29 has no icon or key, and no player route read casts it (Medium) (R2-ENGINE-5674, amending R2-ENGINE-4670).
+By the maps' own relations no placed static of an installed map opens fog for map player 1 at the start: his own statics are kind 33 with scanRange 0 (column Medium), and no owner that shares sight with him has one (R2-ENGINE-5675, High / Medium, amending R2-ENGINE-648).
+The inn's offer counter is not saved and is 0 after LOAD (Medium: no later writer found); the first building pass runs in the first session tick that finds the saved Session +4 mod 16 equal to 12 (R2-ENGINE-5676, High / Medium).
+The EN program holds the connect settings too, `hatip` and `ishat` without a game type, and its connect window clears `ishat` (R2-ENGINE-5677, amending R2-ENGINE-5582).
