@@ -4696,6 +4696,9 @@ Listings `evidence/nav/p1/q7-container-add-R0929.txt`, `q7-armour-drop-R0981.txt
 
 **Amended.** By `UNIT-362`: an equip from pack cell i, or a pickup with index i, leaves the insert index at i, and no reset was found (Medium), so the pieces added at death can go in reverse before that cell instead of at the tail.
 
+**Amended.** By `ITEM-387`: for a unit the map made the place at death is 10000, so the tail insertion holds for it. A lower place comes only from a player's own command or
+from a loaded save (Medium: a census).
+
 ## A well's potion on the Human and Unit receivers
 
 Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` on both roots) in the windows of `experiments/EXP-0651-rom1-fidelity-batch4/evidence/nav/` and in committed listings of earlier experiments. No original run was made.
@@ -5643,7 +5646,7 @@ empty, and compare the pack before and after.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-341 | EN run: a pack item dragged onto the map made a Sack with a new container at index 10000; a poked monster's death made a Sack at its cell with container index 0. | High / Medium | ● active | [EXP-0710](../experiments/EXP-0710-rom1-runs-stories/) |
+| ITEM-341 | EN run: a pack item dragged onto the map made a Sack with a new container at index 10000; a poked monster's death made a Sack at its cell with container index 0. | High / Medium | ● active (amended) | [EXP-0710](../experiments/EXP-0710-rom1-runs-stories/) |
 | ITEM-342 | EN run: order `0x21` carried word `+0x0e` 0 with the pack strip unscrolled and 1 after one scroll right; the pack index `+0x1c` took that word and the picked item went to position 0, then 1. | High / Medium | ● active | [EXP-0710](../experiments/EXP-0710-rom1-runs-stories/) |
 
 ### ITEM-341
@@ -5671,6 +5674,9 @@ per-field Sack equality across LOAD and resave (only the counts are in the commi
 run that kills an armed Human enemy and decodes the save and its resave field by field.
 
 **Amends.** None. **Consistent with.** `ITEM-DROP-008`, `ITEM-315`. **Extends.** `ITEM-295`, `SAV-671`.
+
+**Amended.** By `ITEM-387`: the place 0 at the death was the value of the loaded save. In that file 59 of 61 units store 0. A unit the map makes has 10000, and no routine
+found stores a 0 by itself. The save loaded descends from a file the engine wrote.
 
 ### ITEM-342
 
@@ -5975,3 +5981,63 @@ Windows `evidence/nav/r4/q19-*.txt`, `r1/q3-spellweapon.txt`; census `r4/c-q19-4
 **Unknown.** Nothing the question asks.
 
 **Extends.** `ITEM-187`, `SAV-1834`, `ITEM-EFFSPLIT-074`.
+
+## The pack of a body and the insert place (EXP-0773)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-386 | ROM1: a torn-down body holds an empty pack; no routine looks in it by decay stage. Readers found (Medium): script checks 12, 16, 17, script item actions, SAVE, the destructor. Only a script was found to put an item in it (Medium). | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+| ITEM-387 | ROM1: the pack of a unit the map made has insert place 10000 up to its death, so death appends. Only client commands 0x21 and 0x22 store another place (Medium: a census); LOAD brings back the saved one. | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+
+### ITEM-386
+
+Windows `evidence/nav/r3-rom1/q13-*.txt`.
+
+- What is left. The teardown `R0208` moves the worn things into the pack `+0x7c`. For an NPC record, or a Player with `+0x5c` on a network map,
+  it deletes that pack and stores a new one (`L04752..L17577`). Else, with an item in it or gold drawn, it gives the pack to the sack and
+  stores a new one (`L24749..L22273`). With neither, the empty pack stays. So the body has a pack and the pack is empty.
+- A weapon whose parameter 15 is 0 is not moved (`ITEM-SUIT-035`). It stays in the weapon word `+0x74` of the body, not in the pack.
+- The decay `R0867` reads and writes no pack at any stage (`UNIT-650`). Stage 5 releases the id only.
+
+| Reader of `+0x7c` | Site | Can it meet a body |
+|---|---|---|
+| check 12, check 17 (item held) | `L24750`, `L24751` | yes, the binder also finds dead units (`TRIG-229`) |
+| check 16 (item and distance) | `L24752` | yes |
+| actions that move, add or take one item | `L24753`, `L24754`, `L24755`, `L24756` | yes |
+| action that drops the whole pack as a sack | `L24757` | yes, and it stores a new pack |
+| action 28 (all items to another unit) | `L12426`, `L24758` | yes, as giver and as receiver |
+| SAVE and LOAD of the unit | `L17058`, `L19450` | yes |
+| return of a network player's hero | `L24759` | yes, below health -53; it makes a pack only if there is none |
+| destructor | `L24760` | yes |
+
+- Control Spirit takes the body's numbers and sets its health (`L06173`); its arm has no read of the pack.
+- The other readers are client commands, the shop, orders and derived numbers of living units.
+
+**Confidence.** High for the teardown and each reader named. Medium that the list is full: it is a displacement census of the listed routines, and a pointer
+passed on in a register would not show.
+
+**Unknown.** Readers of the weapon word `+0x74` of a body, which keeps a weapon whose parameter 15 is 0, were not listed.
+
+**Extends.** `ITEM-DEATH-012`, `ITEM-CORPSE-034`, `TRIG-229`, `ITEM-363`.
+
+### ITEM-387
+
+Windows `evidence/nav/r3-rom1/q16-*.txt`; saves `evidence/saves/pack-index.tsv`.
+
+- The place is the dword `+0x1c` of the pack. The constructor stores 10000 (`L08609`), and every unit gets its pack from it (`L24761`).
+- The map's loot adds with `R0929`, which reads the place and does not write it (`L24762`).
+- Other stores found: order 0x21 (`L17212`), the pick-up of command 0x22 (`L04608`) and its equip arm (`L04609`). All three take the number from a
+  client's message. LOAD reads the dword back (`L24763..L24764`). No constant 0 is stored in a pack.
+- Death inserts at the place. 10000 is above the number of items, so the shield, the weapon and the worn pieces go to the tail (`ITEM-256`).
+- Saves. The authorship table calls 31 files original-authored. They hold 1274 units. 1250 have the place 10000, dead ones among them. The other 24
+  have 0 to 8, one in each of 24 files, and each is a hero of the player (class word 0x21 or 0x22).
+- The place 0 of the run in `ITEM-341`. That run loaded a save (hash `face65bb…`) in which 59 of 61 units have 0 already, 51 creatures among them. So the 0
+  came from the file. No original-authored file has this pattern. That file is the original's resave of the file `02c2fe86…`, by the note kept with both. The older file
+  was written by the engine, which its text marks show, and already stores 0 for the same 59 actors. So the 0 is no value of the original program.
+
+**Confidence.** High for the constructor, the insert, LOAD and the saves. Medium that no other store exists: the census of `+0x1c` stores was read for the
+routines that hold a pack, and a store through another base would be missed.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `ITEM-341` (the 0 is the loaded file's value), `ITEM-256` (its open point for units of the map). **Extends.** `UNIT-362`.

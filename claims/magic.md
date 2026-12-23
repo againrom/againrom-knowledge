@@ -3215,8 +3215,8 @@ The provisional `w64-queued-cast` label is an attack setter, not cast evidence.
 | MAGIC-300 | The seven row-driven harmful ROM1 book ids copy freshly scaled Spell bytes into DirectDamage before delivery; target application reads that payload, not the popup aggregate. | High / Medium | ✔ promoted (branch candidate) | [EXP-0535](../experiments/EXP-0535-cast-damage-source/) |
 | MAGIC-301 | The decoded ROM1 DirectDamage unit path narrows scaled damage to bytes, draws inclusive CRT spread, then applies signed resistance with a 0.75 bias; buildings use a separate minus-five rule. | High / Medium | ✔ promoted (branch candidate) | [EXP-0535](../experiments/EXP-0535-cast-damage-source/) |
 | MAGIC-302 | ROM1 Fire Sacrifice, Poison Cloud and Heal bypass the ordinary row-driven harmful damage rule; their decoded arms use caster HP/mana, periodic magnitude, or a shifted healing interval. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0535](../experiments/EXP-0535-cast-damage-source/) |
-| MAGIC-303 | ROM1 popup duration is Spell+10; status arms recompute Effect+42, while template counters and AreaEffect+4c give separate lifetimes for several offered ids. | High / Medium | ✔ promoted (branch candidate) | [EXP-0535](../experiments/EXP-0535-cast-damage-source/) |
-| MAGIC-304 | The decoded ROM1 ordinary timer decrements counters only at 9600 or below; active ordinary areas decrement by one before pulsing, so a stored duration word alone does not prove elapsed lifetime. | High / Medium | ✔ promoted (branch candidate) | [EXP-0535](../experiments/EXP-0535-cast-damage-source/) |
+| MAGIC-303 | ROM1 popup duration is Spell+10; status arms recompute Effect+42, while template counters and AreaEffect+4c give separate lifetimes for several offered ids. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0535](../experiments/EXP-0535-cast-damage-source/) |
+| MAGIC-304 | The decoded ROM1 ordinary timer decrements counters only at 9600 or below; active ordinary areas decrement by one before pulsing, so a stored duration word alone does not prove elapsed lifetime. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0535](../experiments/EXP-0535-cast-damage-source/) |
 | MAGIC-305 | The two installed ROM1 EN/RU executables and all 28 parsed Spells rows match, including Effects strings; their whole Data.bin payload hashes differ. | High | ✔ promoted (branch candidate) | [EXP-0535](../experiments/EXP-0535-cast-damage-source/) |
 
 ### MAGIC-300
@@ -3446,6 +3446,9 @@ their encoded bases are reconstructable immediates in the listings.
 of the transcendental formulas. A bounded pow decode/control-state witness
 would settle them. Total staged-area lifetime needs its transition helpers.
 
+**Amended.** By `MAGIC-923`: the boundary values are bounded. Only power 1 depends on the power routine's rounding; powers 2..100 do not. The staged
+lifetime is 3n - 2 driver calls for n stages.
+
 ### MAGIC-304
 
 R0674 admits a timer only for mode bits 1 or 2. A mode 4 charge count
@@ -3483,6 +3486,8 @@ for admitted scheduler/attachment joins, not a runtime lifetime measurement.
 area-transition bodies and persistence across SAVE/LOAD. Bounded local
 decodes of the scheduler/stage bodies and an authorized lifecycle witness
 would settle them. No save or runtime population was searched.
+
+**Amended.** By `MAGIC-923`: no counter above 960 stands in 31 original-authored saves, and no ordinary spell arm stores more than 6312 at a power of 100 or less, with resistance not below 0.
 
 ### MAGIC-305
 
@@ -8514,3 +8519,62 @@ Windows `evidence/nav/r2-rom1/q12-*.txt`. The record's cell is `+0x34`, `+0x38`;
 **Unknown.** What the write before the planes hits. Run: EN original, SAVE a mission while a burst is at action phase 7, LOAD, and compare the first nine tile words after one step.
 
 **Extends.** `ANIM-103`, `SAV-1202`, `SAV-1150`, `ANIM-177`.
+
+## A spell's damage on a body and the bound of spell lifetimes (EXP-0773)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-922 | ROM1: a direct-damage effect landing on a torn-down body of a computer's unit still pays a Human caster the experience of the blow: the damage step has no test of the victim's health. The kill is not paid again. In play: Medium. | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+| MAGIC-923 | ROM1 spell lifetimes stay below 9600 up to power 100: at most 6312, 5670, 2835 and 1890 (Stone Curse with Earth resistance not below 0). The stored word depends on the power routine at power 1 only. No Effect counter above 960 in 31 saves. | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+
+### MAGIC-922
+
+Windows `evidence/nav/r1-rom1/q5-*.txt`.
+
+- The point effect applies its payload when its target pointer is not 0 (`R0266`). Teardown, the move to the dead list and decay do not clear the
+  owner word `+0x14` of the body, and none of them ends an effect in flight.
+- `R0564` subtracts the damage from health with no floor (`L18246..L05511`). With damage above 0, a source and a spell id it calls the
+  source's slot `+0x64` (`L21198`). Health before the hit is not read. A weapon blow does test it (`HERO-XPKILL-203`).
+- The award `R0870` needs a victim whose Player is a computer's, and no network flag `+0x5c`. The body keeps its Player, so it passes.
+- The sink `R0810` skips its two refusals for a victim below 0 health (`L17680..L17655`); a body is below 0. It pays recipients of type
+  0x21..0x3f only.
+- No second kill award. That one is paid when the actor leaves the live list (`L17689`). The pass over the dead list only calls the decay step
+  (`R0860`, `R0867`). The credit that the hit writes to `+0x40` and `+0x48` of the body has no reader there.
+
+**Confidence.** High for the instructions. Medium in play: that a projectile keeps the pointer of a target that died before it landed rests on the
+owner-store census of this experiment, which was not read to its end.
+
+**Unknown.** The experience after a second arrow of fire on the same victim. Run: EN original, a mage with Fire Arrow and a second attacker on one
+orc; read `+0x1cc` of the mage before and after a bolt that lands on the body.
+
+**Extends.** `HERO-XPKILL-203`, `MAGIC-473`.
+
+### MAGIC-923
+
+Tables `evidence/lifetimes/formula.tsv`, `effects.tsv`; windows `evidence/nav/r2-rom1/q9-*.txt`.
+
+| Arm | Word at power 100 | First power whose word is above 9600 |
+|---|---:|---:|
+| Row value 30: protections | 5670 | 122 |
+| Row value 15: Shield, Bless, Haste | 2835 | 150 |
+| Stone Curse, resistance 0 | 1890 | 166 |
+| Invisibility | 6312 | 109 |
+
+- Stone Curse is scaled by 100 less the signed Earth resistance, which has no cap below 0 (`MAGIC-303`). So a resistance below 0 lifts its word above 1890.
+- Power routine `L09843`: the processor's `y*log2(x)`, then `2^z` in `L09844`. It keeps the caller's precision bits. The program asks for 53
+  bits at start (`ANIM-440`).
+- Bound. For powers 2..100 the exact product is at least 1.9e-06 of itself away from a whole number, far above any rounding step. Power 0 is
+  exact. So power 1 alone depends on the arithmetic.
+- Power 1. The stored base lies just below 1.025. With 53 bits the words are 491, 245 and, for Stone Curse, 164; with 64 bits Stone Curse gives 163.
+- Where a power above 100 could come from. A caster's power is cut at 100. The shop makes at most 100 (`SHOP-EFFCAST-065`). The 48 castSpell cells of
+  the unit tables hold at most 98 (46 Humans, 2 Units, English and Russian equal).
+- Saves. 98 Effect records in 31 files that the authorship check labels original-authored (`evidence/lifetimes/inputs.txt`). The timed ones are 32
+  potion effects at 960 or 776. The word of a castSpell effect is its power, 1, 5 or 10. No spell effect on an actor was in them.
+- Stage helpers of the three staged spells return a list of cells and signs, not a time. A spell with n stages lives 3n - 2 driver calls: Fire
+  Sacrifice 2 stages, Acid Stream 6, Meteor Storm 32 (`MAGIC-RING-048`).
+
+**Confidence.** High for the arithmetic, the tables and the save census. Medium for the words at power 1: they need the precision setting in play.
+
+**Unknown.** The spell powers that the installed maps give to loot and to traps; they were not counted here.
+
+**Amends.** `MAGIC-303` (its Unknown on the boundary values), `MAGIC-304` (its Unknown on the staged lifetime). **Extends.** `MAGIC-CEIL-013`.

@@ -500,3 +500,5 @@ candidate, copied by the base copy, and still takes the [min, max] price test (R
 ## Shop, square and inn rooms (additions, set 5)
 
 - ROM2 (EN = RU) the 1,024-double table is a bell curve, 1/exp(x^2) for x from -1.6 to 1.6, in the generator of the shop stock. The only search in it serves a fill routine without a caller, so no goods are chosen by it (Medium). (R2-ENGINE-6094, High / Medium)
+- Second game: the braces of a Units weapon text hold only castSpell, in 46 rows; the effect apply skips that tag and these weapons have pair 0, so the creature's damage pair stays that of its row (R2-ENGINE-6173, High, amending R2-ENGINE-5881).
+- Second game: an effect counter above 9600 is not lowered (R2-ENGINE-695, R2-ENGINE-1165). No effect text of the database (at most 1920) holds one; a spell's counter is above it at powers 138 to 215 (Shield), 150 to 227 (Protections) and 166 to 243 (Bless, Curse, Haste, Slow), then the 16-bit word wraps (Medium) (R2-ENGINE-6183, High / Medium).

@@ -6963,6 +6963,8 @@ whose available list holds a kind 2 id and compare the saved ids.
 
 **Amended.** R2-ENGINE-3087 reads the EN reader from `L2.11392` to its return: an ID the lookup does not find is skipped in both loops, a found group member gets `L2.03137(d)` with no null test, and both ID lists are destroyed before the return. The Unknown on the group restore beyond `L2.03137` narrows to the body of `L2.03137`, which is unread.
 
+**Amended.** R2-ENGINE-6149: the numbers a town file holds are those of the party units that stay on the client after a won mission.
+
 ### R2-SESSION-578
 
 1. EN `L2.06955` reads four bytes into a buffer through the stream's virtual +0x3c and compares the first dword with

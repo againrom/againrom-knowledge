@@ -460,6 +460,9 @@ The earlier "parameter 3 is the withdraw knob" wording is corrected. — SESS-PA
 disconnects the player and the server removes a Player whose byte `+0x3d` is set; in any other mode it exports the character
 as message `0xbe`. — SESS-248
 
+The removal takes every unit of the Player's list off the map, hired men and raised Ghosts too, with owner 0 and health -50. None becomes a body. Only the hero
+is written to the character file. The raise gives a Ghost no timer. A body stays, since a torn-down unit leaves the list at the next pass. — UNIT-765
+
 **Customisation.** 161 empty session opcodes, 4 empty order opcodes and 124 empty parameter ids
 are all *absent implementation* and free: no shipped `.alm`, `.res` or save carries a command
 opcode, so adding an arm changes the bytes of nothing the original wrote. The ceilings `0xbe`

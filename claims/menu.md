@@ -6367,3 +6367,94 @@ Windows `evidence/nav/r6-rom1/q11-*.txt`; the options handler `evidence/nav/r8-r
 **Unknown.** Nothing the question asks.
 
 **Extends.** `MENU-123`, `MENU-124`, `MENU-073`.
+
+## Words after a hero's fall and the controls of the outcome pages (EXP-0773)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-564 | ROM1 network map: when a player's primary hero falls no line names the death (Medium). The teardown exports the hero, and a joined client then shows main.txt row 203 "Your character is saved", grey, for 30 seconds. | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+| MENU-565 | ROM1 outcome pages: a loss has Exit at (137,228) and Load at (137,252), 366x24; a win has Victory at (212,240) and Continue at (212,264), 208x24. Esc is Load or Continue, and on the loss page it works with no save. | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+
+### MENU-564
+
+Windows `evidence/nav/r1-rom1/q1-*.txt`.
+
+- Teardown `R0208`: for the actor in `Player+0x34` it adds 1 to `Player+0x54`, sends the actor with `R0059`, in network mode calls
+  the export `L12802` and stores health -50 (`L17186..L22200`). In network mode this arm sends no mission message: message 0xb4 has the
+  test `[L00285]+0xc` equal to 0.
+- `L12802` sends message 0xbe to the owner of the hero when `Player+0x3e` is not 0 (`L24765..L24766`). A join sets that byte.
+- Client `R0509`: the arm `L17925..L24767` writes the character file outside town phase 2 and then posts main.txt row 203 (0xcb), colour
+  grey, 30000 ms (`L24768..L06583`). The row is "Your character is saved" in English.
+- The other exports use the same message, so the line is not a sign of death: it also comes after a join and a disconnect (`HERO-214`).
+- The 45 posts of `MISSION-MSGPOST-058` have no line for a death, and the program's strings about killing are those of `Stats.lst` and of
+  the cheats.
+- The count of deaths stands on the character sheet, beside main.txt row 246.
+
+**Confidence.** High for the teardown, the export and the client arm. Medium for "no line names the death": it joins an older census of posts with a
+search of the program's strings.
+
+**Unknown.** The line on the host's own screen when the host's hero falls, because the join byte of a local player was not followed. Run: two
+machines, a hosted map, let one hero die, read the message line on both.
+
+**Extends.** `HERO-214`, `HERO-215`, `MISSION-MSGPOST-058`.
+
+### MENU-565
+
+Windows `evidence/nav/r1-rom1/q8-*.txt`. Rectangles are for a 640x480 screen; the frame is `MENU-509`'s.
+
+| Page | Page box | Title | First button | Second button |
+|---|---|---|---|---|
+| Loss `L06594` | (76,156)-(564,324) | (116,188)-(308,212) | (137,228)-(503,252), Exit to Main Menu, 0x445 | (137,252)-(503,276), Load Game, 0x446 |
+| Win `R1671` | (172,156)-(468,324) | (212,188)-(404,236) | (212,240)-(420,264), Victory, 0x41d | (212,264)-(420,288), Continue, 0x446 |
+
+- Places. The base constructor `R0758` snaps and centres the box before a page places its controls. The loss page then takes 1/8 to 7/8 of the
+  snapped width and the heights H-96, H-72 and H-48. The win page takes the row strip that `R1177` cuts to x 40..W-48 (`L24769..L24770`); each
+  row starts at the bottom of the one before (`R1168`).
+- Keys. A button's letter is the one behind `~` in its label. Victory and Continue also carry the fixed letters V and C. Tab moves the focus on both
+  pages; Up and Down move it on the win page (`R1178`).
+- Esc sends 0x446 to the page itself (`R0818`). That is Load on the loss page and Continue on the win page. It does not look at the button.
+- Load with no save. The loss page clears the enabled bit of Load when `R1169` finds no `game*.sav` (`L24771..L24772`), so a click does
+  nothing. Esc still closes the page with 0x446, and the close arm posts 0x418 for every result but 0x445 (`L03391..L24773`).
+- 0x418 then opens the load list without a test for a save (`L12823..L24774`). With an empty list its Load button is disabled too
+  (`L24775..L24776`).
+
+**Confidence.** High for the rectangles, the results, the enabled bit and the route of Esc. Medium for the letters in play: the label parse was read,
+the delivery of a letter was not followed for these two pages.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `MISSION-VICTORY-029` (places). **Extends.** `MISSION-DEFEAT-046`, `MENU-509`, `MENU-144`.
+
+## Buttons and question of the Save window (EXP-0773)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-566 | ROM1 Save window: Ok (id 4), Delete (id 6), Cancel (id 5), 97x24, texts from dialogs.txt with tips. Only Delete asks: a box 296 wide with Yes (0x447, default) and No (0x448), 84x24. The box's height follows its text (Medium: rows). | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+
+### MENU-566
+
+Windows `evidence/nav/r3-rom1/q22-*.txt`. Rectangles are for 640x480; the window is `MENU-516`'s, 488x360 at (76,60). A button's constructor `L18595` takes id, rectangle, text, font 1,
+0, message, 0, tip.
+
+| Button | Rectangle in the window | Text, `dialogs.txt` row | Message | Tip row |
+|---|---|---|---|---|
+| 4 | (73,287)-(170,311) | 0 "Ok" | 0x478 | 32 "Commit selection" |
+| 6 | (195,287)-(292,311) | 157 "Delete" | 0x474 | 158 "Delete selected#saved game" |
+| 5 | (317,287)-(414,311) | 1 "Cancel" | 0x479 | 33 "Do nothing" |
+
+- Left and right edges are 3/20 and 7/20, 8/20 and 12/20, 13/20 and 17/20 of the width. Button 4 has the default flag (0x10); it is off while the name is empty
+  (`MENU-472`).
+- Question. Delete on a save builds the message box `R1179` with (1, left 64, top 100, right 380, bottom 594, text, no title, button set 4) (`L24777..L24778`). The Load window makes
+  the same call (`q22-boxcallers.txt`, `L24779`). The text is row 50 of `patch.txt`, the title of the save and row 51.
+- Box size. Width 316 snaps to 296. The text stands at (40,56), 236 wide, 17 pixels per row. For r rows the height is trunc((96 + 17r) / 64) * 64 + 104: 168 for one row,
+  232 for two to five. The box is centred: 296x232 at (172,124).
+- Button set 4 (`L24780..L24781`): Yes, id 4, message 0x447, `main.txt` row 75; No, id 5, message 0x448, row 76. Yes has the default flag. They stand from 1/7 to 3/7 and
+  from 4/7 to 6/7 of the width, 60 to 36 above the lower edge. In a box of 296x232 that is (42,172)-(126,196) and (169,172)-(253,196).
+- Only 0x447 deletes. A title equal to a listed one is written over with no question.
+
+**Confidence.** High for the ids, messages, texts and the arithmetic of the edges. Medium for the height in play: the number of text rows depends on the title and the font, and no frame
+was looked at.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MENU-516`, `MENU-472`, `MENU-052`.

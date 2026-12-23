@@ -741,7 +741,7 @@ the heal arm (`MAGIC-320`); a unit left in state 0xb engages what stands near it
 post and returns to it otherwise; Guard stores 0xb with group order 1, so only the
 patrol or a group of order 0 reaches that evaluator (`AI-525`, Medium). The engage
 rolls the unit's spell slots each time it runs, and a hit stores a cast on the order
-record (`MAGIC-322`; Medium that a human owner's unit casts this way in play); an armed cast cursor stores nothing on the unit (`MAGIC-321`).
+record (`MAGIC-322`; Medium that a human owner's unit casts this way in play); an armed cast cursor stores nothing on the unit (`MAGIC-321`). Every id picked this way takes order row 8 and needs the edge-to-edge gap within the spell's own range `Spell+9`; the pick compares no distance (`AI-1646`).
 
 The group pass of order 4 (Move) stores the move again for a member that has not
 arrived and runs no acquisition before arrival or before the route ends on the
@@ -1101,7 +1101,7 @@ In one EN run the client caster kept `+0x6c` and `+0x85` from the 0x86 message t
 
 In one EN chase run the pursuit pass `R0043` hit with return address `L13304` after a `R0042` hit, and `L00282` hit on 7 sub-ticks 16 apart, after the pursuit hits on the 5 that had them (`AI-1340`, Medium).
 
-In EN runs of the original: a corpse's stored stage, health and run id came back at LOAD and its decay resumed from them (one health per fourth full tick to -10, one per second from -11); a pack drag made a Sack with a new container at index 10000; a pickup order word was 0 or 1 by pack scroll; reloaded AreaEffects ticked with a null caster (Medium: one run each). — SAV-1695, HERO-283, HERO-DECAY-069, ITEM-341, MAGIC-730
+In EN runs of the original: a corpse's stored stage, health and run id came back at LOAD and its decay resumed from them (one health per fourth full tick to -10, one per second from -11); a pack drag made a Sack with a new container at index 10000; the index 0 at a death came from the loaded save, a unit of the map has 10000 (ITEM-387); a pickup order word was 0 or 1 by pack scroll; reloaded AreaEffects ticked with a null caster (Medium: one run each). — SAV-1695, HERO-283, HERO-DECAY-069, ITEM-341 (amended), MAGIC-730
 
 The dead-list word `[[L00285]+0x14]+0xc` that Control Spirit and the phase-12 pass `R0860` both test for zero before walking has one writer found in four zones, `L22079` in the game data load `R0119`, which stores the list built by `R0120` or 0 on the arm that skips the constructor (condition unread); that the stored-to object is the session object's `+0x14` target is not read; whether the word is 0 while a mission runs is Unknown (`UNIT-260`, Medium; it amends `MAGIC-539` and `MAGIC-657`).
 
@@ -1539,3 +1539,16 @@ A wide unit placed on a taken cell holds only the cells before it in row order; 
   in play was found (MISSION-226, High / Medium).
 - The two disc stamps on the 256x256 plane at the start of the sight object have no live path, and no reader of that plane was found (UNIT-760, High / Medium). Sight uses
   the byte map and the line-of-sight planes only.
+
+## Cast distance, bodies, placed Humans and a leaving player (first game)
+
+- A kill counts for a Player only when the killer has a type of 0x21..0x3f and health not below 0: `Player+0x4c` for a victim of that type range, `Player+0x48` for others.
+  `Player+0x54` counts the deaths of the primary hero (HERO-286, High / Medium).
+- A torn-down body keeps an empty pack at every decay stage. Script checks 12, 16 and 17 and the item actions still reach it; a weapon with parameter 15 of 0 stays in its
+  weapon word (ITEM-386, High / Medium).
+- A placed Human gets the stock record and its gear, a derive, then the map's nonzero defence, absorption, protection and skill bytes as stores, and last the map's bag. A weapon
+  put on from the bag derives again and removes the authored words. Armour or a shield adds its block to them and takes the replaced piece's block off; it derives too when
+  the load quotient changes, a piece carries an effect, or the shield takes a two-handed weapon off (UNIT-764).
+- When a player leaves a network session every unit of his list goes off the map with owner 0 and health -50, raised Ghosts too (the raise gives a Ghost no timer), and none becomes a body. A fallen unit leaves
+  the list at the pass after its teardown (UNIT-765, High / Medium).
+- With resistance not below 0, no spell lifetime reaches the 9600 of the Effect timer up to power 100; the longest word is 6312, of Invisibility (MAGIC-923, High / Medium).

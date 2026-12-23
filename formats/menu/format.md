@@ -313,6 +313,10 @@ The Save window is 488×360 at (76,60). Relative to its corner: title (40,32)-(4
 (40,128)-(424,263), scroll bar (424,128)-(448,263), and the buttons Save (73,287)-(170,311), Delete (195,287)-(292,311) and Cancel (317,287)-(414,311).
 (MENU-516; list edge and button rows Medium)
 
+The first button reads "Ok" (id 4, message `0x478`, default), the second "Delete" (id 6, `0x474`), the third "Cancel" (id 5, `0x479`): rows 0, 157 and 1 of
+`dialogs.txt`, with the tips of rows 32, 158 and 33. Delete alone asks, in a message box 296 wide and as high as its text needs: 232 for two to five rows, then at
+(172,124). Its buttons are Yes (id 4, `0x447`, default) at (42,172)-(126,196) and No (id 5, `0x448`) at (169,172)-(253,196). (MENU-566; rows of the text Medium)
+
 **Compositing and modality** are not part of this contract and are specified by the
 claims: the whole screen is darkened once, destructively, at shade level 3
 (`MENU-STOP-015`, `DLG-DIM-013`); the world stops on the `0x4008` idle gate
@@ -903,6 +907,15 @@ Character page:
 - Sounds. Accept, Delete and Cancel sound at the press, Rename at the release. Accept asks for its sound twice and gets it once. What is heard is Unknown. — MENU-554
 - Rows and sheet. Files stand newest first by last write time, New Character last; row 0 is chosen at opening. A played character shows its figure, the unit card, gold, monsters killed, players killed and
   deaths; a new one the figure only; New Character no figure and an empty sheet. A shortened file is Unknown. — MENU-555
+
+
+## Outcome pages and the words after a fall (first game)
+
+- Loss page, box (76,156)-(564,324): title (116,188)-(308,212), Exit to Main Menu (137,228)-(503,252), Load Game (137,252)-(503,276). Win page, box
+  (172,156)-(468,324): title (212,188)-(404,236), Victory (212,240)-(420,264), Continue (212,264)-(420,288). Places are for 640x480, after the snap. Esc sends Load
+  or Continue, on the loss page even while Load Game is disabled. (MENU-565, High / Medium)
+- On a network map no message names the fall of a player's hero (Medium). The server sends his character, and a joined client shows `main.txt` row 203,
+  "Your character is saved", in grey for 30 seconds. (MENU-564)
 
 Game list and connection pages:
 

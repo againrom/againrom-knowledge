@@ -250,6 +250,12 @@ Medium) can first receive a kind-8 book cast whose stop distance is the
 term, and the Mind word gates the re-entry. On the weapon path no sex or skill
 test was found (`AI-678`).
 
+An automatic cast ordered at a unit uses the range of the spell. That is every pick of a computer's mage, and a creature's drawn spell of ids 1, 11, 13, 14, 20, 27
+and 28. The choice compares no distance. The order keeps `Spell+9`; the
+caster walks until the gap between the edges of both footprints, in whole cells plus 1, is not above it, and he faces the target. A creature's drawn point spell
+(ids 2, 3, 7, 8, 12, 17, 19, 21) measures the larger of |dx| and |dy| from his Position cell to the target's instead. Ids 9 and 26 aim at the cell next to the caster;
+ids 4 and 25 store no order. — AI-1646
+
 Unknown: a native observation of the first wind-up distance, the save-load
 restore of `actor+0x12c`, and callee effects during the approach.
 

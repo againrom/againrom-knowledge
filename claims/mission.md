@@ -209,7 +209,7 @@ n=63504 count.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MISSION-DEFEAT-045 | Primary fall, scripted outcome and automatic recovery are separate ordered branches of reporter `R0132`; campaign maps load mode zero and cannot take the recovery branch. | High | ● active | [EXP-0274](../experiments/EXP-0274-defeat-modes/) |
-| MISSION-DEFEAT-046 | The actual failure panel offers Exit to Main Menu and Load Game, and neither choice is an automatic repair command. | High | ● active | [EXP-0274](../experiments/EXP-0274-defeat-modes/) |
+| MISSION-DEFEAT-046 | The actual failure panel offers Exit to Main Menu and Load Game, and neither choice is an automatic repair command. | High | ● active (amended) | [EXP-0274](../experiments/EXP-0274-defeat-modes/) |
 
 ### MISSION-DEFEAT-045
 
@@ -258,6 +258,8 @@ recovery safety and no original runtime witness.
 **Confidence.** High for the raw PE vtable/message tables, the localized text
 identities and the complete close-selector paths. This is static dispatch, not a
 witnessed GUI or a successful load.
+
+**Amended.** By `MENU-565`: Esc closes the page with the result of Load and is not stopped by the disabled Load button.
 
 ## Party entry and the drop cell
 
@@ -1235,7 +1237,7 @@ against and no more.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-VICTORY-029 | The ordinary campaign-success panel is a 384×180 compiled surface at `(128,200)-(512,380)` with two 288×24 buttons, Victory above Continue. | High | ● active | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
+| MISSION-VICTORY-029 | The ordinary campaign-success panel is a 384×180 compiled surface at `(128,200)-(512,380)` with two 288×24 buttons, Victory above Continue. | High | ● active (amended) | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
 | MISSION-VICTORY-030 | Victory and Continue are stored results, not state writers: Victory queues `0x41d` and tears the mission down, and Continue queues `0x446` without touching `campaign+0x3bc`. | High | ● active | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
 | MISSION-VICTORY-031 | The success panel's static input programme starts on Victory, but Escape is not a Continue click. | High / Medium | ● active | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
 | MISSION-VICTORY-032 | At construction, End Quest's first row is disabled exactly when `campaign phase == 2 && copied campaign+0x3bc == 0`. | High / Unknown | ● active | [EXP-0233](../experiments/EXP-0233-victory-continue/) |
@@ -1262,6 +1264,9 @@ resource bytes: two distinct controls refute the one-control/shortcut rival, the
 sole constructor and vtable populations are enumerated, and both resource roots
 are read. Exact rendered pixels remain unwitnessed and are not part of the
 claim.
+
+**Amended.** By `MENU-509` and `MENU-565`: (128,200)-(512,380) is the box the opener asks for. The page snaps it to 296x168 at (172,156) on a 640x480 screen, and the
+buttons stand at (212,240)-(420,264) and (212,264)-(420,288), 208x24. The order, texts and results stand.
 
 ### MISSION-VICTORY-030
 

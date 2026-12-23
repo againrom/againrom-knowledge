@@ -1333,3 +1333,5 @@ An action number whose node was not built is appended to the trigger as subscrip
 ## Shop, square and inn rooms (additions, set 5)
 
 - ROM2 (EN; RU equal but for offsets) a shortened strip shows its last full view at once, no empty cell after the last item while the list fills it (Medium that no path skips the clamp). Place is per unit; a new shelf category starts at 0. (R2-ENGINE-6080, High / Medium)
+- Second game: a body past the last decay stage keeps its object. Script item actions and checks still reach its bag; Summon and the spell 22 arm reuse the first such body and delete what it holds (EN; other readers: Medium) (R2-ENGINE-6181, High / Medium).
+- Second game: the script has no compiled limit for the pass count: a constant is stored as a whole dword and compared signed. Of the script operands censused, only check 19 with p = 999 reaches the count, and no campaign map uses it (R2-ENGINE-6184, High / Medium).

@@ -554,3 +554,4 @@ An attack order given during a strike stores its target in command +0xc; the str
 The cast message of a casting building's temporary unit is sent only for Delivery 2 spells, with the unit's cell: type 0x8b, or 0x8c for row 11 (R2-ENGINE-5701, High / Medium, amending R2-ENGINE-2807).
 
 - Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).
+- Second game: automatic Heal lists the units on the cells the caster's group sees, with health above 0 and not hostile, and takes the least health / maximum in range. Nothing there tests the kind of movement, so a flier can be chosen (that it is healed in play: Medium) (R2-ENGINE-6174, High / Medium).

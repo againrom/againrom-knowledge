@@ -205,6 +205,9 @@ interpolated by wall clock between cursor reads, with a byte target, and no time
 or count bounds it. If no track opens, the timer paces the movie. Read, not
 executed; no sound output was opened. — VIDEO-081
 
+A frame is skipped when the sound is at least half a second of audio past the frame's own target: the second byte target starts at half the track's
+bytes per second and moves with the first. — VIDEO-114
+
 At the final frame the player blits and then closes the movie before it returns.
 The close stops and releases each sound buffer, so queued sound is cut rather
 than drained (read, not executed; no sound output was opened). — VIDEO-082

@@ -58,7 +58,7 @@ at creation  xp[i] = S(skill[i])                          R0899, both build path
 
 ```
 gate    typeID (+0x0e) in [0x21, 0x3f]             player-character mode, not every Human
-        source, if given and its signed health >= 0 (HERO-XPKILL-203):
+        source, if given and its signed health >= 0 (HERO-XPKILL-203; a body passes, MAGIC-922):
           same owner (+0x14)                        -> nothing
           diploMatrix[srcPlayer][myPlayer] & 2       -> nothing   (HERO-XPCELL-202)
 amount  ftol( amount * (mind/30 + 0.25) )           signed; zero is not an early refusal

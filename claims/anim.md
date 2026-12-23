@@ -5025,3 +5025,25 @@ the search.
 **Unknown.** Which units have a height other than 0. The writers of `+0x10` in the movement messages were not read.
 
 **Extends.** `MAGIC-713`, `ANIM-144`, `ANIM-149`, `SAV-1857`, `SAV-1823`.
+
+## When the place of an area effect is worked out (EXP-0773)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-591 | ROM1: the place of a cell's area-effect picture is worked out at every draw from the corner rows, and these are rebuilt before every paint of the view. The effect stores no place, so a changed ground height moves it at once. | High | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+
+### ANIM-591
+
+Windows `evidence/nav/r1-rom1/q20-*.txt`.
+
+- The painter `R0379` calls `R0607` at two sites, `L02991` and `L02995`. Each works out x = column*32 + 16 and y = half the sum of the
+  cell's top and bottom corner rows just before the call. The two are the only calls (rel32 census).
+- The corner rows come from `R1818`, which has one call, `L14410`, in the same painter. No test stands before it, so it runs in every paint.
+- `R0607` subtracts half the picture's size and draws. It stores nothing in the cell or in the effect.
+- The frame is worked out in the same call from the view's counter and the cell, as `ANIM-AREAPHASE-029` states.
+
+**Confidence.** High: the two sites, the single call of the rebuild and the draw routine are read whole.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ANIM-550`, `ANIM-AREAOFFSET-030`.

@@ -1902,3 +1902,9 @@ on evidence already committed.
 |---|---|---|---|---|---|
 | `R2-ENGINE-921` (the first name and the place of `graphics.res` only; the order and the call sites stand) | Verbatim: "a built `cs.res` path" and "`graphics.res` is not among the startup names" | High | [EXP-2365](../experiments/EXP-2365-rom2-net-files/EXP-2365.md), R2-ENGINE-6001 | The name is built of the three strings "grap", "hi" and "cs.res" (EN `L2.21828..L2.05510`, RU `L2.21829..L2.05512`): `graphics.res` is the first startup archive. | **REFUTED** — partially retracted |
 | `R2-ENGINE-1094` (the sentence on `cs.res` only; the census of names stands) | Verbatim: "`cs.res` is absent from that root; the startup list of R2-ENGINE-921 names it." | High | [EXP-2365](../experiments/EXP-2365-rom2-net-files/EXP-2365.md), R2-ENGINE-6001 | The startup list names no `cs.res`. The archive meant is `graphics.res`, which the census read. | **REFUTED** — partially retracted |
+
+## EXP-2370: the run of 19 in the lizard's fourth picture list
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-5834` (the count of the value 19 in list 3 only; the length 47, the other lists, the choice and the step stand) | Verbatim: "19 eleven times" | High | [EXP-2370](../experiments/EXP-2370-left-rows-2/EXP-2370.md), R2-ENGINE-6153 | The value 19 stands ten times in list 3 of both programs (EN `L2.21745`, RU `L2.22267`); 6 + 13 + 10 + 10 + 8 = 47. | **NARROWED** |

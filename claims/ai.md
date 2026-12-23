@@ -16610,3 +16610,59 @@ Windows `evidence/nav/r2-rom1/q9-*.txt`, `q6-castrow.txt`.
 
 **Extends.** `AI-1293`, which composed the same end state from older cards at Medium; the setters, the reset and the acquisition are read here. Also `AI-355`, `AI-356`, `AI-487`, `AI-489`, `AI-530`,
 `MAGIC-311`.
+
+## The distance of an automatic cast and the group digit (EXP-0773)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1646 | ROM1 automatic cast ordered at a unit: the gap from the caster's footprint edge to the target's, plus 1, must fit the spell's own range (Spell+9), and the caster walks until it does. A creature's drawn point spell measures cells instead. | High | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+| AI-1647 | ROM1: Ctrl and a digit first take that digit from every unit, then give it to the selected own units. A unit has one digit, so it leaves its old group. With a foreign primary selection nothing changes. | High | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+
+### AI-1646
+
+Windows `evidence/nav/r3-rom1/q15-*.txt` and `evidence/nav/r4-rom1/q15-*.txt`; arm table `q15-arms.txt`.
+
+- Who. The engage routine `R0009` draws a creature's spell slots, or picks a book spell for a computer's mage (`R0393`). Neither draw compares a distance.
+  With no target given, the candidates are the units on the cells within the caster's sight byte `mover+8` of his own cell, hostile ones only
+  (`L18289..L24726`), and the first of that list is taken.
+- A creature's drawn spell goes through the launcher `R0209`. At a unit (ids 1, 11, 13, 14, 20, 27, 28, and on the caster himself 5, 6, 10, 15, 16, 18, 22, 23,
+  24) it calls `R0018`, which stores order row 8, the target and the bound: the byte `Spell+9` goes to `ord+0x14` last, over the weapon reach (`L00074`,
+  `L05040..L00075`).
+- A computer mage's book pick `R0393` calls `R0018` directly (`L05147`), so every id it picks takes row 8 and this gap, spells of an area too. It picks at
+  random among the ids 1..28 of the book whose cost word `+0xc` is not above his mana `+0x9a` and whose byte `+0xa` is 0 (`L14937..L14938`). With a Mind word
+  above 0x3b a draw first sends part of the cases to a weapon attack with no cast (`L01768..L05143`, `L01735`).
+- Row 8 passes both units and that byte to `R0041` (`L24727..L00742`). It needs the exact facing and the gap `R0036` at most the byte
+  (`L00578..L06106`, unsigned). A cast at oneself skips the test (`L06104`).
+- The gap. On each axis: the distance of the two centres in 1/256 cell, minus half of both footprints, not below 0. The larger axis, whole cells, plus 1 (`AI-813`).
+  A neighbour has the gap 1. It is not measured from cell to cell, so a large target is reached from farther away than its own cell.
+- Out of range or not facing, the caster walks (`R0042`). The walk stops on the same gap and the same byte (`L00580`).
+- At a cell the measure differs. For ids 2, 3, 7, 8, 12, 17, 19 and 21 the launcher stores row 9 with the target's Position cell. The gate `R0086` takes the larger of
+  |dx| and |dy| from the caster's Position cell `+2` to that cell and compares it with the same byte (`L24728..L06111`). Footprints do not count.
+- Ids 9 and 26 also store row 9, with the cell next to the caster in the direction of the victim (`L05161..L05168`), so the distance to the target is not what is
+  tested. Teleport's search around a victim more than 2 cells away does not change that cell (`MAGIC-238`). Ids 4 and 25 store no order (`MAGIC-221`).
+- A structure's cast uses cells too (`AI-1580`). A spell of a weapon uses the weapon's reach instead (`MAGIC-409`).
+
+**Confidence.** High: both draws, the launcher with its six arms, the store, the gates and the measure are read.
+
+**Unknown.** Ten other calls of `R0018` (`q15-routes.txt`) store the same row; how their routines choose a spell is not read here.
+
+**Extends.** `MAGIC-237`, `AI-678`, `AI-813`, `MAGIC-409`, `MAGIC-REACH-178`, `MAGIC-322`, `MAGIC-221`, `MAGIC-238`.
+
+### AI-1647
+
+Windows `evidence/nav/r3-rom1/q17-*.txt`.
+
+- Keys `L09546..L24125`. Digits 0 to 9. Ctrl is tested first: `R1683` stores. Then Alt: `R1681` selects and centres the view. Else `R1682` selects;
+  with Shift it keeps the units selected before.
+- `R1683` returns at once when bit 0x4 of `view+0x144` is set, the mark of a foreign unit as primary selection (`L24729..L24730`).
+- It walks the table of drawables `view+0x9b8` once. Each one whose digit word `+0x80` equals the digit gets -1. Then a selected one (`+0x7c` not 0) whose
+  owner `+0x14` is the own Player gets the digit (`L24731..L24732`).
+- One word for each unit, so a unit cannot be in two groups. The other members of its old group stay there. A former member of the new group that is not
+  selected ends without a digit. With nothing selected the group is emptied.
+- The digit word starts at -1 (`L24733`).
+
+**Confidence.** High: the three routines and the key test are read whole.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SESS-VIEW-031`, `SAV-1437`, `SAV-1487`.

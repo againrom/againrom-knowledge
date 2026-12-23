@@ -104,6 +104,10 @@ The writer emits no group of nine shortcut records and no record that binds an
 item; whether an object listed in `Objects/Selection` or `Objects/Group<n>`
 can be an item is Unknown. — SAV-1437, SAV-1438, SAV-1301
 
+A group digit lives through a won mission, the town and a town save: the clean-up keeps the drawables of the player's own living units and does not write
+their digit `+0x80`, and both LOADs store it from the lists. The next mission finds the unit by its id (Medium: the id is the same). A lost mission, the main
+menu and a LOAD delete every drawable. — SAV-1975
+
 The other leaves of the save arm take current values at SAVE; none is an
 immediate: each is read from a live field or a predicate at SAVE (the fields
 may have been set from the loaded file earlier, AI-720). The writer runs only when campaign

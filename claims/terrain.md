@@ -4384,3 +4384,29 @@ Listings `w02-R1362.txt` and `w03-R0938.txt` of `experiments/EXP-0683-rom1-sav-s
 **Unknown.** Settle with the original: place a 2 by 2 unit beside a held cell and read the four cell records.
 
 **Amends.** `AI-942` (its unread body of `R1362`). **Extends.** `AI-947`, `AI-697`, `MOVE-088`, `TERR-CELLREC-146`, `SAV-CELLFAIL-583`, `SAV-CELLENTRY-582`, `SAV-SACKENTRY-590`.
+
+## Ground height under a unit wider than one cell (EXP-0773)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TERR-327 | ROM1: a unit, alive or a body, is drawn at the ground height of the centre of its TileSize square, mixed from the four corners of the one cell that holds that point. A two-cell unit at rest takes the height of its middle corner. | High | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+
+### TERR-327
+
+Windows `evidence/nav/r1-rom1/q3-*.txt`.
+
+- `R0614` adds 128*size - 128 to the fine position in x and in y. The sizes come from slots `+0x20` and `+0x24` of the drawable's table.
+- For the unit table `L02468` both slots (`R0586`, `L10957`) return the class word `+0xd0`, TileSize.
+- The cell of that centre gives four signed corner bytes, and the height is their mix in steps of 1/32 cell, as `ANIM-550` states. The result is
+  `+0x68`. No other cell under the unit is read: there is no mean and no maximum over the square.
+- At rest the fine position is the middle of the anchor cell. Size 1 mixes the four corners of its cell in equal parts. Size 2 has its centre on the
+  corner that its four cells share, so the weights are 0 and the height is that corner's byte. Size 3 mixes the corners of its middle cell.
+- The painters of a unit, of its shadow and of its bars subtract the same `+0x68`. The body of a dead unit is a frame drawn by the same painters, so it
+  lies on the same height and does not tilt with the slope.
+
+**Confidence.** High: the geometry routine, both size slots and the uses in the painters are named instructions. The mean or the maximum of the square is
+excluded by the four reads.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TERR-221`, `ANIM-177`, `ANIM-550`.

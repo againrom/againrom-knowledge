@@ -522,3 +522,4 @@ relative dwords or EN `Scenario.dll` calls (completeness Medium) (R2-ENGINE-5251
 
 - ROM2 (EN; RU equal but for offsets) shop strips: putting on the deal table requests Put_On, lifting from it Put_Off, every scroll input Scroll, even at the end; lifting from shelf or row, or putting there, none; a refused drop nofit. (R2-ENGINE-6084, High / Medium; amends R2-ENGINE-5165)
 - ROM2 (EN; RU equal but for offsets) shop drag: over hero's row and hero panel a shop item gets the cantput pointer, over the shelf an own item does. A release on keeper or buttons, or outside, returns the item to its source and index. (R2-ENGINE-6085, High / Medium)
+- Second game: the dead cue of a unit comes only with the record that turns its state from 0 to 1. A blow that takes it from above 0 to below -10 in one step brings at most the hurt cue of message 0x73, chosen by the health before the blow (Medium) (EN) (R2-ENGINE-6172, High / Medium, amending R2-ENGINE-5832).

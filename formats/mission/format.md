@@ -306,7 +306,7 @@ The actual failure panel uses vtable `L06593`, handler `L03304`, and these two a
 
 Neither is Restart, Continue or a dead-primary repair command. The neighboring class's
 `R0708 -> 0x41d` is not this panel (`MISSION-PATH-015` (amended), `MISSION-VICTORY-035`
-(amended), `MISSION-DEFEAT-046`). The shown panel sets screen bit 8, which pauses campaign idle stepping
+(amended), `MISSION-DEFEAT-046` (amended)). The button places after the snap and Esc are in `MENU-565`. The shown panel sets screen bit 8, which pauses campaign idle stepping
 even while the run dword stays 1 (`MISSION-STOP-016` (amended), `SESS-DEFEAT-065`). Runtime delay, packet
 backlog and ordinary-UI delivery of a repair command after fall remain Unknown.
 

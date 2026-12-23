@@ -649,6 +649,9 @@ A projectile, burst or transient picture stands on the ground height at its poin
 1/32 cell, each division cut toward zero. An area effect stands once per cell, at the middle between the smaller screen row of the two top corners
 and the larger of the two bottom corners, with no weight for the place inside the cell (ANIM-550).
 
+The place of that picture is worked out at every draw from the corner rows, and these are rebuilt before every paint. The effect stores no place, so a
+changed ground height moves it at once (ANIM-591).
+
 The Meteor piece starts at phase -1. The driver raises the phase and then tests it against 8, so the sound comes on the ninth step, with the first
 impact frame (ANIM-551).
 

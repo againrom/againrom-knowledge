@@ -237,6 +237,12 @@ original dispatch chain; no particular installed placement or native first
 tick was observed reaching it. First-tick override survival, complete actor
 lifetime and later save persistence remain Unknown (`UNIT-PLACEFRONTIER-099`).
 
+Order for a placed Human: the stock record with its ten items, a derive, the map's attributes, a derive, then the map's nonzero defence, absorption,
+protection and skill bytes as stores, and last the bag. An item of a bag entry with a unit id is put on when its word at `+0x28` is not 0, else it goes to the pack; an
+entry with no unit id becomes a sack. A weapon put on derives again and removes the authored words. Armour or a shield adds its block to the
+authored defence, after the block of a replaced piece is taken off it. It derives too, and drops the authored words, when the whole number load / capacity changes, when
+a piece put on or taken off carries an effect, or when the shield takes a two-handed weapon off. (UNIT-764)
+
 ## Client drawable creation
 
 The client builds a unit's drawable in the message dispatcher `R0509`. It allocates `0x1b0`

@@ -1148,7 +1148,7 @@ allocation section in `claims/registry.md` is authoritative.
 |---|---|---|---|---|
 | HERO-213 | Outside phase 2, `R2314` writes the network character file (name format `L17914`): tag `AlCh`, name, flags, the four creation stats; with flag bit 0 clear also 16 Player-scalar bytes, slots and the archive. | High / Medium | ● active (branch candidate, amended) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 | HERO-214 | Connected, with `L17915` accepting, the client rewrites its file from a character packet (match Medium); `L12802` exports from six direct sites: join, reporter, teardown, actor tick, disconnect, `R2129`. | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
-| HERO-215 | When a Player's primary hero is torn down, `R0208` adds 1 to `player+0x54`, calls `R0059` (unread), in network mode exports the character, and then sets health -50. | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
+| HERO-215 | When a Player's primary hero is torn down, `R0208` adds 1 to `player+0x54`, calls `R0059` (unread), in network mode exports the character, and then sets health -50. | High / Medium | ● active (branch candidate, amended) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 | HERO-240 | New Character (last row of the multiplayer character page, close code `0x445`) calls `R1553(0, 0, 0)`: flags 1, class bits from `-female`/`-mage`, name from `-name` or `Unnamed`, stats 25, skill index 1. | High / Medium | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
 | HERO-241 | A new network character is the 140-byte short form with flags 5: name at `+0xc`, class/sex bits at `+0x50`, Body, Reaction, Mind, Spirit at `+0x54..+0x60`, skill index `+0x64`, face `+0x68`; no read field holds a weapon. | High / Medium / Unknown | ● active (amended) | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
 | HERO-242 | Main frame `+0x3b8`, copied into file `+0x6c` and matched by the character list, has three `.text` stores: zero-register stores in the constructor and `R1664`, and client message 14's dword `+0xa`. | High / Medium | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
@@ -1273,6 +1273,9 @@ the teardown leads to was not read.
 **Unknown.** None beyond `HERO-214`'s run.
 
 **Amends.** None.
+
+**Amended.** By `HERO-286`: `+0x54` counts the deaths of the Player's primary hero. All writers found are the constructor (0), this raise, the character file and LOAD. The medium
+premise "only this increment was read" is narrowed: the displacement census of `HERO-286` found no other writer (Medium).
 
 ### HERO-240
 
@@ -2798,3 +2801,36 @@ a health poke; the 4-to-2 change is read as the move to the dead list from the l
 at -10. Settle with a breakpoint on the dead-list insert during an original run.
 
 **Amends.** `HERO-DECAY-069`: its one point per fourth full tick holds from the poke to -10 in this run and not below; from -11 the run reads one per two. **Extends.** `SAV-1695`. **Consistent with.** `HERO-207`, `HERO-ZERO-070`, `AI-1260`.
+
+## The counters of a Player (EXP-0773)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-286 | ROM1 Player counters: +0x48 kills of other types, +0x4c kills of types 0x21..0x3f, +0x54 deaths of the primary hero. One reached raise each (Medium: a census; +0x48 has a second, no way found). Else constructor, character file, LOAD. | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+
+### HERO-286
+
+Windows `evidence/nav/r3-rom1/q21-*.txt`; censuses `q21-disp-48.txt`, `q21-disp-4c.txt`, `q21-disp-54.txt`.
+
+| Writer | `+0x48` monsters | `+0x4c` players' characters | `+0x54` deaths |
+|---|---|---|---|
+| constructor `R0201` | 0 at `L24734` | 0 at `L24735` | 0 at `L24736` |
+| raise by 1 | `L24737` | `L17306` | `L22274` |
+| character file or join, `R1378` | `L24738` | `L07311` | `L23865` |
+| LOAD `R0415` | `L24739` | `L17307` | `L24740` |
+
+- Kills. The death pass `R0427` raises only when the victim's credit `+0x40` names a unit of type 0x21..0x3f with health not below 0 (`L24741..L24742`). The victim's type
+  picks the counter. So a kill by a hired man or a creature is not counted, and a hero of the computer counts as a player's character.
+- Deaths. The teardown adds 1 to the Player whose `+0x34` is the torn-down unit, in every mode.
+- A second raise of `+0x48` stands in `R1495`, the experience slot `+0x5c` of the plain Unit class (`q21-unittable.txt`). The three calls of that slot found for units are in the
+  Human's award bodies, so no way to it was found (Medium).
+- SAVE writes `+0x54` and `+0x4c` as 16-bit words, not above 32767 (`L24743..L24744`), and `+0x48` as a whole dword mixed with a constant (`L24745..L24746`).
+- Neighbours. `+0x50` is the full tick at which the player left (`L16797`), 0 from the constructor. `+0x58` starts at 95 (0x5f) and is the autoheal setting (`MENU-221`). The export takes `+0x38`, `+0x48`, `+0x4c`, `+0x54`
+  (`L24747..L24748`).
+
+**Confidence.** High for each writer named and for the meaning of the three words. Medium that no other writer exists: the censuses list operands with these displacements, and a copy of
+a whole block would not show.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `HERO-215` (`+0x54` counts deaths, now High). **Extends.** `HERO-209`, `HERO-265`, `PARTY-CARRY-005`, `MENU-555`.

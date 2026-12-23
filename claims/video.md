@@ -770,7 +770,7 @@ cast       (R0090, R0091)  0x1f 0x26 0x25 0x1e   none
 | VIDEO-072 | A movie is drawn doubled when twice its width fits the 640 wide output region or twice its height fits the 360 high region; a 480 high movie then takes its own size as the blit region. Display size does not enter. | High / Medium / Unknown | ● active (amended) | [EXP-0447](../experiments/EXP-0447-cutscene-presentation/), [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
 | VIDEO-073 | Frame pacing is the decoder wait: the sound playback position when a track is open and on, else a timer in 10 microsecond units from the header interval. The player adds no floor or ceiling to the interval. | High / Medium / Unknown | ● active (amended) | [EXP-0447](../experiments/EXP-0447-cutscene-presentation/), [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
 | VIDEO-074 | Both roots hold 33 movies each; every header has flags 0 and one 16-bit 22050 Hz audio track with the compression flag set, mono in 15 or 16 movies and stereo in the rest. Intervals: -4000, -6666, -6673, -8333. | High | ● active | [EXP-0447](../experiments/EXP-0447-cutscene-presentation/) |
-| VIDEO-081 | With a track open and on, the frame wait compares a DirectSound byte position, wall-clock interpolated, with a byte target; no time or count bounds it. Without an opened track the timer paces (read, not executed; no sound output opened). | High / Medium / Unknown | ● active | [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
+| VIDEO-081 | With a track open and on, the frame wait compares a DirectSound byte position, wall-clock interpolated, with a byte target; no time or count bounds it. Without an opened track the timer paces (read, not executed; no sound output opened). | High / Medium / Unknown | ● active (amended) | [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
 | VIDEO-082 | At the final frame the player blits, then closes the movie before it returns: SmackClose stops and releases each sound buffer, so queued sound is cut rather than drained (read, not executed; no sound output opened), before the next screen. | High / Medium / Unknown | ● active | [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
 | VIDEO-083 | Read, not executed: a missing sidecar raises an exception from the registry open, a negative count reads no record, and equal start and end frames leave a fade active and a pan running to the end. No shipped sidecar does any. | High / Medium / Unknown | ● active (amended) | [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
 | VIDEO-084 | The fade step scales the current frame's palette, set at open or by SmackNextFrame; the indexed blitter does not clip its source on synthetic memory, 16-bit modes matched in range, and the open compares nothing against the interval. | High / Unknown | ● active (amended) | [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
@@ -825,6 +825,8 @@ Frame step `R2090`, called by the player `R0719` with argument 1, runs in this o
 
 **Amended.** The sound position, its bounds and the result with no audio device are in `VIDEO-081`; what the final-frame return does to queued sound is in `VIDEO-082`.
 
+**Amended.** By `VIDEO-114`: the second target `+0x28` is the first one plus half a second of audio.
+
 ### VIDEO-074
 
 - **Population.** Every `.res` and `.lm` container on each root plus loose `.smk` files (none found): 12 EN and 11 RU archives opened, 33 `.smk` nodes per root, 18 in `VIDEO4.RES` and 15 in `VIDEO8.RES`. No node of another name carries the `SMK2` magic. `rom.exe` also names `video4\rom.smk` (`L12900`, `L12901`); no container node or loose file has that name, and what the call does without it is Unknown. The header fields are those the decoder's open routine reads: `+0x14` flags, `+0x48 + 4 i` audio word of track `i`.
@@ -847,6 +849,8 @@ Frame step `R2090`, called by the player `R0719` with argument 1, runs in this o
 - **Shipped population.** Track 0 of every movie: 66 of 66 end with 12 to 25 frames that hold no track-0 chunk (EN: 14 in 2, 15 in 30, 25 in 1; RU: 12 in 1, 14 in 2, 15 in 29, 25 in 1), so the audio is delivered about one second ahead of the last frame. The unpacked byte total of the chunks, less frames times bytes per second times the interval, lies between -82 and +2 bytes in 66 of 66. The final wait target is one frame of audio below that total, so the shorter-track stall above is not reached by any shipped movie, by this arithmetic.
 
 **Confidence.** **High** for the position formula, the interpolation, the absence of any time or count bound in the ROM loop and `SmackWait`, and the shipped census: whole routines read on the one `rom.exe` and the one `smackw32.dll` both roots hold, census of every `.smk` node on EN and RU. **Medium** for the stalled-position, device-failure and track-open-failure outcomes: read in full, but no sound output was opened, so no DirectSound call ran. **Unknown** the audible timing and the real cursor advance rate, how the timer thread behaves during a held wait (whether it keeps feeding the buffer and reading the cursor while the main thread loops, and whether it survives a lost device), the hook branch of the timer start, the waveOut backend's behaviour (only its readback was read; the ROM never installs it), what substitutes for a `DSOUND.DLL` that does not load (the wait's track-open pointer then keeps its load-time value, which was not read), and whether the stream-error flag `+0x3a8` is ever set on a shipped movie.
+
+**Amended.** By `VIDEO-114`: a frame is skipped when the position is half a second of audio or more past the frame's target.
 
 ### VIDEO-082
 
@@ -1531,3 +1535,30 @@ Windows and lists `evidence/nav/r3-rom1/q2-*.txt` to `r6-rom1/q2-*.txt`, `r7-rom
 `L01503` was not followed.
 
 **Extends.** `MAGIC-738`, whose three unread copies and unread receivers of the pushed address are read here.
+
+## The point where a late movie frame is skipped (EXP-0773)
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| VIDEO-114 | A movie frame is skipped when the sound is at least half a second of audio past the frame's own target: the second target starts at half the track's bytes per second and moves in step with the first. | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+
+### VIDEO-114
+
+Windows of the expanded `smackw32.dll` `evidence/nav/r1-smack/q6-*.txt`. Both roots hold one file.
+
+- Track open `D00054`. B = rate * (2 for 16 bit) * (2 for stereo) bytes per second (`D00076..D00077`). One frame is `+0x1c` = B * 1024 *
+  interval / 100000, in 1/1024 byte (`D00078..D00079`). The first target `+0x20` starts at 0. The second, `+0x28`, starts at B * 512
+  (`D00080..D00081`), which is B / 2 bytes.
+- Each decoded frame adds `+0x1c` to both (`D00082..D00083`). The wrap takes 0xfa00000 from both and adds 0x3e800 to the base `+0x24`
+  (`D00084..D00085`).
+- Sound off and on, and the resynchronising arm, subtract the first target from the second (`D00086..D00087`, `D00088..D00089`). The distance
+  stays B / 2.
+- Test `D00010`: the frame is skipped when (`+0x28` >> 10) + `+0x24` is not above the playback position (`D00090..D00091`).
+- Census of displacement 0x28 over 43,148 decoded instructions: 14 hits, 8 of them on the track record, all named above. The other six are on objects
+  of other routines.
+
+**Confidence.** High for the arithmetic, read whole. Medium in play: no sound output was opened, so no skip was observed.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `VIDEO-073`, `VIDEO-081`.

@@ -22421,3 +22421,31 @@ original-authored (`SAV-1141` says so; `EXP-0750` found no mark of its own).
 **Unknown.** Saves with no recorded authorship were not counted.
 
 **Amends.** `SAV-1954` (its Unknown), `UNIT-697` (its Unknown on a hired man). **Extends.** `UNIT-BIND-131`, `SAV-1141`.
+
+## The group digit over a map change (EXP-0773)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1975 | ROM1: a group digit lives through a won mission, the town and a town save: the clean-up keeps the own living units' drawables and leaves the digit. In the next mission the unit is found by its id and keeps it (Medium: same id). | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+
+### SAV-1975
+
+Windows `evidence/nav/r3-rom1/q18-*.txt`; census `q18-disp-80.txt`.
+
+- Win. `R0809` has one caller, the win arm (`L07290`). It keeps a drawable that is a unit with bit 1 of `+0x18c`, with health above -10 and with the own Player as
+  owner. It clears the stage, the action and `+0xa0` of it and takes it out of the selection (`L24782..L07295`). It does not write the digit
+  `+0x80`. All other drawables go, and their digits with them.
+- Town. SAVE writes the lists `Objects/Group0..9` outside the block for a mission (`SAV-1437`), so a town save has the kept units in them. The town LOAD reads
+  them back and stores the digit (`L24783`), as the mission LOAD does (`L19514`).
+- Next mission. The arm for a unit message looks for the id in the table (`L24784..L24785`) and uses the drawable it finds. A new drawable, with
+  digit -1, comes only when the id is not there.
+- Lost digits. The late stages of a death store -1 (`L02767..L24786`). The full clear `R1301` deletes all: a LOAD, the main menu and a lost mission
+  use it.
+
+**Confidence.** High for the clean-up, both LOADs, the look-up and the stores of the digit. Medium for the next mission: the unit must come back with the id it had, and the id
+of a carried unit is composed from older claims, not read here.
+
+**Unknown.** The digit seen in play after the change. Run: EN original, campaign, mission 10; Ctrl+1 on the hero and a hired man; win; go to the next mission; press 1 and
+read the selection.
+
+**Extends.** `SAV-1437`, `SAV-1360`, `SAV-1487`, `PARTY-CULL-004`.

@@ -32,6 +32,10 @@ is partially retracted: footprint parity changes the weights, and nested
 truncation need not equal a four-corner mean. The named arithmetic stands.
 `dst` is the frame's top-left. — TERR-221
 
+A unit takes `lift` in the same way: the centre of its TileSize square, `TileSize*128 - 128` added to its fine position, picks one cell, and the mix of that
+cell's four corners is the height. No other cell under it counts. A two-cell unit at rest takes the height of its middle corner, and a body lies on the
+same height with no tilt. — TERR-327
+
 So a `TileWidth × TileHeight` building draws `TileWidth × FullHeight` tiles: the bottom
 `TileHeight` rows sit on the footprint, the top `FullHeight − TileHeight` rows hang above the
 back row.

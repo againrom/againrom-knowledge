@@ -4596,3 +4596,70 @@ access at offset 0 has no displacement to search for, so only the users of the o
 **Unknown.** Nothing the question asks.
 
 **Extends.** `TERR-SIGHT-115`. It closes the item on the two stamps in the list of open points of `claims/ai.md`.
+
+## Authored words of a placed Human, and the list of a Player (EXP-0773)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-764 | ROM1 placed Human: stock record and gear, a derive, then the map's nonzero defence, absorption and skills replace them. The bag is last: a worn weapon derives and drops them; armour adds its block less the replaced one's, or derives too. | High | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+| UNIT-765 | ROM1: a leaving player takes every unit of his list off the map; only his hero is written to a file. A fallen unit leaves the list at the pass after its teardown; a raised Ghost joins its caster's list, and the raise gives it no timer. | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+
+### UNIT-764
+
+Windows `evidence/nav/r3-rom1/q14-*.txt` and `evidence/nav/r4-rom1/q14-*.txt`.
+
+1. Constructor `R0656`. It finds the stock record by name, reads the attributes and skills from it (`L03160`) and puts on its up to ten items: item 0
+   as weapon, item 1 as shield, the rest as armour, each through `vt+0x3c` (`L24787..L24788`). It ends with a derive (`L04444`).
+2. Spawner `R0151`. The map's nonzero Body, Reaction, Mind and Spirit replace the words, then it derives again (`L04446`). After that come health and
+   mana when they are not -1, and each nonzero byte of defence, absorption, the protections and the skills. These are stores, not sums, so they
+   replace what the stock record and its gear gave.
+3. The map's bags, `R0461`, after all units stand (`UNIT-PLACEFRONTIER-099`).
+
+The bag entry has a unit id at `+0x3c`.
+
+| Entry | Item's word at `+0x28` | What happens |
+|---|---|---|
+| no unit id | not read | the item goes to a new pack, and the pack with the gold `+0x48` becomes a sack on the entry's cell (`L24789..L24790`, `L17573..L02084`) |
+| unit id | 0 | `R0929` puts the item into the unit's pack (`L04683`); no derive, so the authored words stay |
+| unit id | not 0 | `vt+0x3c` puts it on (`L04684`); the piece it replaces goes to the pack (`L21848`) |
+
+- A weapon put on derives the Human (`L04009`). The derive clears defence, absorption and the protections, counts them again and restores the base
+  skills (`UNIT-321`, `UNIT-352`). The authored values are gone.
+- Armour or a shield adds its block twice: to the modifier block `+0xfe`, which a derive counts from, and to the live block `+0xbe`, the word that stands (`L04732`,
+  `L04734`; shield `L04733`, `L04735`). A piece already in the slot is removed first (`L04719`, `R0851`; shield `L17285`, `R0852`) and its block is
+  subtracted from both, here from the authored value (`L24791`, `L24792`).
+- Three things on this route derive, and then the authored values are dropped as a weapon drops them:
+  - the whole number load / capacity changes when a piece goes on or off (`R0451`, `L08234`);
+  - the piece put on or taken off carries an effect of its own: `R0855` and `R0854` run it, and `R0843` ends in the derive (`L06977`, `ITEM-EFFARM-146`). An
+    effect of a bag entry has spell id 0 (`L24793`, `L19193..L05023`), so it goes there; the ids 8, 0xc and 0x11 have arms of their own when put on;
+  - a shield takes a two-handed weapon off the hand (`L20723..L04713`), and the weapon's removal derives (`L04200`).
+
+**Confidence.** High: each step is a named instruction, and the order of the three stages follows from the one caller.
+
+**Unknown.** Whether a shipped map has a record with these bytes and a weapon in the bag of the same unit; the maps were not counted.
+
+**Extends.** `UNIT-321`, `UNIT-351`, `UNIT-352`, `UNIT-PLACEFRONTIER-099`, `ITEM-ARMFOLD-033`, `ITEM-EFFARM-146`.
+
+### UNIT-765
+
+Windows `evidence/nav/r3-rom1/q23-*.txt`. The claim is about sessions but stands here with the list it describes.
+
+- The list is `Player+0x20`. Two routines unlink from it: the retiring `R2059` (`L19931`) and the hand-over to another Player `R0064`
+  (`L07375`), which appends to the new owner's list.
+- Leaving. The end of the connection exports the hero (`L17931`) and stores the full tick in `Player+0x50` (`L16797`). The pass `R1132` takes a Player with
+  `+0x3d` set at a later full tick. For each unit of the list it frees the cells, unlinks it from the list of units on the map, sets owner 0
+  and health -50 (`L19936..L19937`). Then it empties the groups and deletes the Player with his list (`L24794`, `L24795`).
+- So hired men and Ghosts vanish with him, and none becomes a body: no unit is put on the dead list there. The export writes one unit, the hero
+  `Player+0x34`, with his things (`PARTY-CARRY-005`).
+- A fallen unit. Until the teardown it stays in the list, so a leaving player takes it too. The pass after the teardown unlinks it from its group, from
+  this list and from the map list and puts it on the dead list (`L12370..L01927`). A body therefore stays when its player leaves.
+- Control Spirit. The Ghost gets the caster's Player as owner, goes to the tail of his list and into a new group of its own (`L16998..L16261`). The arm
+  sets no time and gives no effect. The Ghost goes like any unit: by death, or with its player. The body it came from is on the dead list and in no
+  Player's list.
+
+**Confidence.** High for the pass, the retiring, the raise and the export. Medium that the list has no other unlinking: the calls of the unlink routine were
+followed by the register that holds the list.
+
+**Unknown.** Whether the memory of the units taken off is ever freed; no free was met in the pass. Whether the tick of a Ghost ends it: that tick was not read.
+
+**Extends.** `SESS-248`, `MAGIC-219`, `MAGIC-249`, `AI-719`, `PARTY-CARRY-005`.

@@ -134,6 +134,10 @@ teardown (network mode, after adding 1 to `player+0x54`), the actor tick, discon
 `server+0x150 == 0` in network mode) and `R2129`, a function that sets four stats to 10,
 10, 10, 1 (its role is unread). Register-indirect calls were not searched. — HERO-214, HERO-215
 
+The Player's counters: `+0x48` kills of types outside 0x21..0x3f, `+0x4c` kills of types inside, `+0x54` deaths of the primary hero. A kill counts only for a
+killer of type 0x21..0x3f with health not below 0. The constructor writes 0, the character file and LOAD restore all three, and SAVE cuts `+0x4c` and `+0x54` at 32767. That
+no other writer exists is Medium, and a second raise of `+0x48` has no found way. — HERO-286, HERO-215 (amended)
+
 The client's hero arm takes class ids 32..63. A raised Ghost has class 69 and does
 not reach it. — HERO-253 (amended). A figure made by the chat word
 `#summon hero` has class 0x21 to 0x24 and does reach it. — UNIT-741

@@ -598,6 +598,9 @@ still subtracts the damage. A direct-damage Effect passes the pointer as the att
 resolver, and a null pointer takes the null-attacker route; what happens when the owner's memory is
 freed while the Effect lives is Unknown. — MAGIC-454, HERO-205
 
+A direct-damage Effect that lands on a torn-down body of a computer's unit still subtracts and still pays a Human caster the experience of the blow: the damage step reads no
+health. The kill is not paid again. That it occurs in play is Medium. — MAGIC-922
+
 ## Applied lifetime operands
 
 Ordinary protections 5/10/16/22, Shield 18, Bless 23 and Haste 24 recompute
@@ -605,7 +608,11 @@ Effect+42 as low 16(T(pow(1.025,signedPower)*p14*16)); Spell+10 is not
 their lifetime operand. Invisibility 15 uses literal 48*pow(1.05,power),
 capped at 65000 before truncation. Stone 20 additionally scales the word
 by signed Earth resistance and replaces zero by one. Exact native pow
-integer boundaries and entry x87 state remain Unknown. — MAGIC-303
+integer boundaries and entry x87 state: only power 1 depends on them, see below. — MAGIC-303 (amended)
+
+The words at power 100 are 6312 (Invisibility), 5670 (protections), 2835 (Shield, Bless, Haste) and 1890 (Stone Curse at Earth resistance 0; a resistance below 0 lifts it), so with resistance not below 0 none
+reaches the 9600 of the timer. The first powers above it are 109, 122, 150 and 166. For powers 2..100 the exact product is too far from a whole number for
+rounding to matter; at power 1 the program's 53 bits give 491, 245 and 164. No Effect counter above 960 stands in 31 original saves (Medium for play). — MAGIC-923
 
 Stone's scaling is D × (100 − Earth) / 100 by signed integer division, so resistance −100 doubles
 the duration; the 16-bit words are the only ceiling (3780 at book power 100 and resistance −100; the
@@ -618,9 +625,8 @@ Freezing 7, Poison 8 and Light 12 retain inner template counters 320,128,16.
 Their ordinary areas use a separate+4c word:240+trunc(16*power/10) for
 Freezing/Poison,320+trunc(16*power/10) for Light. Wall 3/19 also use the
 240 formula. Distribution 5 clears+4c and selects staged mode 2, including
-Meteor 21 despite its positive popup duration. Total staged lifetime is
-Unknown. The popup duration therefore has different consumers and can
-describe a different word. — MAGIC-303, TEXT-117
+Meteor 21 despite its positive popup duration. The popup duration therefore has different consumers and can
+describe a different word. — MAGIC-303 (amended), TEXT-117
 
 The ordinary Effect timer pulses continuous mode before decrement and
 skips decrement for counters>9600. Initial zero wraps to 65535. An active
@@ -628,7 +634,7 @@ ordinary area subtracts one before its modulo 16 pulse, including the pulse
 at zero; expiry occurs on a later entry at zero. Refresh and late area
 attachment can change remaining duration. Counter arithmetic does not
 establish elapsed native seconds, other removal paths or SAVE/LOAD
-persistence. — MAGIC-304
+persistence. — MAGIC-304 (amended)
 
 These local code and Spells inputs match in the two installed EN/RU roots;
 the whole Data.bin payloads do not. — MAGIC-305

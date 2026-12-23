@@ -628,3 +628,19 @@ alliance still gives 144, 145. A blow sets bit 0 only in a cell that holds neith
   returns take 120 again (UNIT-759, High / Medium; it settles the Unknown of MISSION-113 on the store). No map among the 38 of the English install holds the instant.
 - `L00518` is a fixed mission controller with its own Group index and four picked actors (`L24604`). No call of it was found (Medium), so no path that makes a Group follow it
   in play was found (MISSION-226, High / Medium).
+
+## Cast distance, bodies, placed Humans and a leaving player (first game)
+
+- An automatic cast ordered at a unit (every pick of a computer's mage, and a creature's drawn spell of ids 1, 11, 13, 14, 20, 27, 28) needs the gap between both footprint edges, in whole cells plus 1, within the spell's own range `Spell+9`, and the
+  exact facing. The choice compares no distance. A creature's drawn point spell measures the larger of |dx| and |dy| from the Position cell to the target's;
+  ids 9 and 26 aim at the cell next to the caster (AI-1646).
+- A kill counts for a Player only when the killer has a type of 0x21..0x3f and health not below 0: `Player+0x4c` for a victim of that type range, `Player+0x48` for others.
+  `Player+0x54` counts the deaths of the primary hero (HERO-286, High / Medium).
+- A torn-down body keeps an empty pack at every decay stage. Script checks 12, 16 and 17 and the item actions still reach it; a weapon with parameter 15 of 0 stays in its
+  weapon word (ITEM-386, High / Medium).
+- A placed Human gets the stock record and its gear, a derive, then the map's nonzero defence, absorption, protection and skill bytes as stores, and last the map's bag. A weapon
+  put on from the bag derives again and removes the authored words. Armour or a shield adds its block to them and takes the replaced piece's block off; it derives too when
+  the load quotient changes, a piece carries an effect, or the shield takes a two-handed weapon off (UNIT-764).
+- When a player leaves a network session every unit of his list goes off the map with owner 0 and health -50, raised Ghosts too (the raise gives a Ghost no timer), and none becomes a body. A fallen unit leaves
+  the list at the pass after its teardown (UNIT-765, High / Medium).
+- A direct-damage effect that lands on a torn-down body still pays its caster the experience of the blow; the kill is not paid again (MAGIC-922, High / Medium).

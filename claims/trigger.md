@@ -1751,3 +1751,28 @@ Windows `evidence/nav/q9-*.txt`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `TRIG-BIND-063`.
+
+## The number of script passes in a condition (EXP-0773)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-297 | EN map editor: none of its 22 condition entries names the number of script passes. The count is variable 93 through "Return value of variable", with no limit on the number (Medium: field conversion not read); the one choice is Run Once. | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+
+### TRIG-297
+
+Windows `evidence/nav/r2-rom1/q11-*.txt`; list `evidence/editor/checks.txt`, made from the editor's `Description Checks.ini` (SHA-256
+`87386a9eda9e5b1c62e982be3dea999ac319dca94546df4ae61d0dfeb45699d8`; the Russian install has no such file).
+
+- The editor's condition list is this file (`TRIG-EDITITEM-126`). It has 22 entries. None speaks of passes, repeats or time.
+- The game raises register 93 by 1 at the start of every script pass, before the conditions are read (`L08514..L01869`, `SAV-650`). The first pass
+  of a mission sees 1.
+- Entry 19, "Return value of variable", copies the register whose number is typed (`R2052`). The game does not bound the number, and the editor's
+  entry has type `int` with no range. So number 93 gives the count of passes, and a constant beside it gives the limit.
+- The trigger dialog has the box Run Once (`TRIG-EDITTRIG-117`) and no field for a count.
+- A map with 94 or more conditions loses the count, because condition results use the registers from 0 up (`MISSION-SLOT-008`).
+
+**Confidence.** High for the list, the counter and the copy. Medium that the typed number has no limit: the conversion of the field is not read.
+
+**Unknown.** Whether an installed map uses variable 93.
+
+**Extends.** `SAV-650`, `TRIG-EDITITEM-126`, `MISSION-SLOT-008`.

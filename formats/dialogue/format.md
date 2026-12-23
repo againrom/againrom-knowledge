@@ -111,7 +111,7 @@ vtable `L06593`; slot `+0x48` is `L03304`, forwarding the base result/close mech
 It offers Exit to Main Menu (`0x445`) and Load Game (`0x446`). Base close posts `0x44c`; the
 frontend matches the stored failure-panel pointer `+0x110`, then chooses `0x41e` teardown/menu
 or `0x418` save selection. There is no failure-panel `R0708 -> 0x41d` hop: that method is
-in a neighboring class (`DLG-PATH-002` (amended), `MISSION-DEFEAT-046`). Both outcome panels set bit 8;
+in a neighboring class (`DLG-PATH-002` (amended), `MISSION-DEFEAT-046` (amended), `MENU-565`). Both outcome panels set bit 8;
 the campaign idle gate pauses stepping while shown (`SESS-DEFEAT-065`).
 
 `R0695` is the class's **only** constructor. Rects are `{left, top, right, bottom}`, and the

@@ -247,6 +247,12 @@ cells 1..12 follow the carried items; after an equip from pack cell i, or a pick
 before the item then at i, since no reset of the index was found (Medium). A sack that already holds gold keeps its amount:
 a hero adds none (`UNIT-362`).
 
+A unit the map made has the insert index 10000 up to its death, so its pieces go to the tail. Only a client's order 0x21 or 0x22 stores another one (Medium);
+LOAD brings back the saved one. In 31 original saves 1250 of 1274 units have 10000, the other 24 are heroes of the player. (`ITEM-387`)
+
+A torn-down body keeps an empty pack at every decay stage, and no routine looks in it by the stage. The script checks 12, 16 and 17 and the item actions still
+reach it, SAVE writes it, and only a script was found to put an item in it (Medium). A weapon with parameter 15 of 0 stays in the body's weapon word. (`ITEM-386`, High / Medium)
+
 
 First-game timing: command drops run in the command drain before the actor pass, a death drop runs inside another actor's
 slot call, and the random scatter runs at phase 12 of a multiplayer map. So a sack can reach a cell between two slot calls of
