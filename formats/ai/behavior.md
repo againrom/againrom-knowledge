@@ -1167,3 +1167,12 @@ First-game structures that cast (type-9 entries with a building id):
   The actor removal and SAVE delete an empty Group only for a human Player (TRIG-276, High / Medium).
 - Trace lines. The D flag prints the turn time and unknown instants, the T flag each fired trigger and instant. They go to the players as message 0x91
   (TRIG-275, High / Medium).
+
+## A victim on the pursuer's centre and a cast during an attack (first game)
+
+- The pursuit walk has no step apart for a victim on the pursuer's own centre. The pursuer turns to heading 224 and strikes. (AI-1635, High / Medium)
+- After a cast ordered by hand the member is in state 0xc and runs the standing acquisition. The attack it left is not resumed. (AI-1636, High / Medium)
+
+## Unit after a hand cast and a refused wide placement (first game)
+
+- A wide unit placed on a taken cell stands only in the slots of the cells before it in row order, until its next crossing or its removal. (UNIT-740, High / Medium)

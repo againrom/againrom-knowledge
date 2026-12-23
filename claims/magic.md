@@ -8471,3 +8471,42 @@ Windows `evidence/nav/r4/q18-*.txt`, `r6/q18-*.txt`; census `r4/c-q18-book.txt`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `SAV-SPELLBK-041`, `SAV-SPELL-044`, `MAGIC-BOOK-002`, `ITEM-187`.
+
+## Protection bounds and the burst after a LOAD (EXP-0767)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-908 | ROM1 protection of a Human: derive stores Spirit/2 plus the modifier, held between 0 and min(100, Spirit/2+70). The end of one of two effects takes only its amount off the modifier and derives again, so the other counts in full. | High | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+| MAGIC-909 | ROM1 Fire Ball burst after a LOAD: the cached point is not saved, so the record's cell is (0,0) at the first driver call. If that call is number 4 or 8, the burst marks the map corner instead. A paint after that call restores the cell. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+
+### MAGIC-908
+
+Windows `evidence/nav/r1-rom1/q5-*.txt`. Protections `+0xc4..+0xcc`, modifier words `+0x104..+0x10c`.
+
+- Value: trunc(Spirit/2) for each of the five (`L24489..L03964`), then the fold `R0840` adds the modifier words. Bounds (`L24490..L03966`): above Spirit/2+70 that number is stored, then above 100 it is 100, then below 0 it is 0.
+- The modifier words have no upper bound. Each is set to 0 when an addition leaves it negative (`L17898`, `L17899`).
+- Attach applies the effect (`+0x40`), expiry un-applies it (`L14766`, slot `+0x44`). `R1004` calls the same dispatcher with sign -1 (`L24491..L24492`). Each dispatch ends in the derive.
+- Two effects with different ids both stand in the modifier word. When one ends its amount is subtracted, and a share that the upper bound hid comes into force.
+- A second timed effect with the same id does not add: the old one is un-applied, takes the new amount and time, and is applied again (`L24493..L05206`).
+- Example: Spirit 40, modifiers 50 and 30: the sum 100 is stored as 90, the bound 20+70. After the end of the 30 it is 70, after the end of the 50 instead it is 50.
+- A lowering effect that meets modifier 0 leaves it at 0. Its end then adds the amount, which stays as a gain.
+
+**Confidence.** High: the derive's loop, the bound loop, the attach, the un-apply and the dispatcher's arm are read.
+
+**Extends.** `HERO-RESIST-012`, `MAGIC-476`, `MAGIC-484`, `MAGIC-ATTACH-016`.
+
+### MAGIC-909
+
+Windows `evidence/nav/r2-rom1/q12-*.txt`. The record's cell is `+0x34`, `+0x38`; the cached point `+0x28`, `+0x2c`.
+
+- Tile registration. Driver arm `L03001` serves picture 13 alone and acts on two calls. At action phase 4 each of the 3x3 cells around the record's cell gets an entry with value 0 in the view's table `+0xa7c`, key (y<<8)|x, unless its tile word has bit 0x2000 or the cell neither has an object that can burn nor tile types 8 to 11. At action phase 8 the nine tile words get bit 0x2000, except types 8 to 11 with no object.
+- The cell comes from `R0614`: the cached point shifted right by 8. A fresh burst caches its point when message 0x86 builds it (`L24494`, `L24495`).
+- LOAD: the constructor sets the cached point to 0 (`L13759`), the loop reads the saved leaves, which do not hold it, and calls `R0614` (`L13758`). The cell is (0,0).
+- The driver stores the cached point only at its end (`L13400`, `L13401`). A paint calls `R0614` for each record (`L16518`), so from the second call on the cell is right.
+- A SAVE at action phase 3 loses the registration of the burst's own cells; a SAVE at 7 loses the 0x2000 marks. Both then act on x and y from -1 to 1, which reaches before the start of the planes.
+
+**Confidence.** High for the arm, the LOAD, the constructor and the driver's end. Medium that a paint lies between the first and the second call: the step sends `0x401` before `0x402` (`ANIM-251`), and steps made without a paint would keep cell (0,0).
+
+**Unknown.** What the write before the planes hits. Run: EN original, SAVE a mission while a burst is at action phase 7, LOAD, and compare the first nine tile words after one step.
+
+**Extends.** `ANIM-103`, `SAV-1202`, `SAV-1150`, `ANIM-177`.

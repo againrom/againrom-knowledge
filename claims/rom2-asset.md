@@ -5123,7 +5123,8 @@ Compared files: `world.res` (`data/itemname.bin`, `data/itemname.pkt`, `data/dat
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ASSET-469 | ROM2 Map Editor EN/RU new map: side 16 + size choice (32..240), every type-1 tile the land's item data, every type-2 byte the altitude (0..126), type 3 zero; defaults 64 and 64 and Grass 0x11 are Medium (sort order, track bar messages). | High / Medium | ● active | [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) |
-| R2-ASSET-470 | ROM2 Map Editor EN/RU new map options, both off by default: Randomize alts adds rand / 2730 - 6 (-6..6) to each type-2 byte in 7..120; Randomize tiles replaces each tile by a random word of its row of the table at L2.15415. | High / Medium | ● active | [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) |
+| R2-ASSET-470 | ROM2 Map Editor EN/RU new map options, both off by default: Randomize alts adds rand / 2730 - 6 (-6..6) to each type-2 byte in 7..120; Randomize tiles replaces each tile by a random word of its row of the table at L2.15415. | High / Medium | ● active (amended) | [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) |
+| R2-ASSET-490 | ROM2 Map Editor (EN = RU) Randomize tiles, table L2.15415: a row is a base tile and the other tiles of its row, 2 to 7 words, 0xffff for none. The first row that holds the tile is taken; a seventh word comes once in 32768 draws. | High / Medium | ● active (branch candidate) | [EXP-2362](../experiments/EXP-2362-rom2-client-net/) |
 | R2-ASSET-471 | ROM2 installed maps, EN 59 and RU 83: no type-5 player name, type-7 node name, node text or trigger prefix holds a byte above 0x7f before its first zero byte; every field is nonempty. | High | ● active | [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) |
 | R2-ASSET-472 | ROM2 EN and RU graphics.res font1/font1.dat hold 224 advances, equal by range: glyphs 0x90..0xbf and 0xd0..0xdf all nonzero, 0x60..0x8f 15 zero of 48, 0xc0..0xcf 15 zero of 16, 0x00..0x5f 1 zero. | High | ● active | [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) |
 
@@ -5159,7 +5160,28 @@ The altitude pass runs before the tile pass; both run before the shading call of
 
 **Builds on.** R2-ASSET-469.
 
+**Amended.** R2-ASSET-490 prints the table: 130 rows of a base tile and the other tiles of its row.
+
 **Evidence.** [EXP-2273](../experiments/EXP-2273-rom2-editor-rest/EXP-2273.md) question Q5; passes 07, 10, 12, 14.
+
+### R2-ASSET-490
+
+EN and RU `ROM2 Map Editor.exe`; plans 13 and 14; all 130 rows, equal in both, in `tiles.tsv`.
+
+- **Columns.** Word 0 is the base tile. Words 1 to 6 are the other tiles of its row, by the look of the numbers variants of one ground (Medium: a reading, not code); a free place is 0xffff. Every row has at least two words.
+- **The row.** `L2.05741` takes the low 12 bits of the tile and walks the table word by word: the first row that holds the tile in any column wins. A tile in no row keeps its value.
+- **The draw.** `L2.15442` finds the row by word 0 and counts its words, n; for 7 it uses 6. The index is r x n / 32767 for r in 0..32767; an index on an empty place draws again. So each of the first n words is equally likely, the base tile
+  too. In a row of seven the last word comes only for r = 32767.
+- **Tiles in two rows.** 0x191 stands in row 7 (base 0x11) and is the base of row 72; 0x14 is the base of row 9 and the last word of row 72. As the first row wins, a tile 0x191 is redrawn from the words of 0x11, not from its own.
+- **Reach.** The tiles 0x30 to 0x34 and 0x191 of row 7, for example, all become one of 0x11, 0x30, 0x31, 0x32, 0x33, 0x34.
+
+**Confidence.** High: the table is printed whole from both images and both routines are listed. Medium for the meaning of a row.
+
+**Amends.** R2-ASSET-470: its Medium on the table's contents.
+
+**Builds on.** R2-ASSET-470.
+
+**Evidence.** [EXP-2362](../experiments/EXP-2362-rom2-client-net/EXP-2362.md) question 15; `evidence/native/13`, `14`, `evidence/derived/tiles.tsv`.
 
 ### R2-ASSET-471
 

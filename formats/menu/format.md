@@ -237,9 +237,11 @@ Two surfaces, not one. `VK_ESCAPE` reaches the frame window's `WM_KEYDOWN` handl
 
 | state | meaning | posts | constructor | screen rect | rows |
 |---|---|---|---|---|---|
-| `== 1` | map session on screen | `0x416` | `R0362` | `(100,60)-(440,400)`, 340×340 | 7 of 8 built |
-| `== 0` | town | `0x41f` | `R0363` | `(100,100)-(440,340)`, 340×240 | 5 |
+| `== 1` | map session on screen | `0x416` | `R0362` | `(100,60)-(440,400)` requested, 296×296 at (172,92) drawn | 7 of 8 built |
+| `== 0` | town | `0x41f` | `R0363` | `(100,100)-(440,340)` requested, 296×232 at (172,124) drawn | 5 |
 | other | — | nothing | — | key forwarded to `campaign+0xcc` | — |
+
+The drawn sizes are for a 640×480 screen; every such dialog snaps its request and centres it (MENU-516).
 
 The town arm additionally requires the `campaign+0x3b4` CString to be empty. The
 mission surface is also raised by a 32×32 button on the character-panel sibling at panel-local
@@ -302,6 +304,14 @@ vertical step 64. Two passes: a drop shadow of the right column and bottom row o
 `+8,+8`, then the full nine-patch at the panel rect shrunk by 8 on right and bottom.
 Frames 9..17 are a second nine-patch at 32/48 px, unused by this routine
 (MENU-ART-014).
+
+The tiles cover the frame: the base dialog `R0758` first snaps the panel to W = trunc((W-8)/96)*96+8 and H = trunc((H-104)/64)*64+104. A 340×340 request
+becomes 296×296 and its frame 288×288. The objectives sheet (message `0x420`) and the Save window stand on the same base. The sheet is 488 wide; for r rows that fit its height is
+trunc((108+17r)/64)*64+104. (MENU-516)
+
+The Save window is 488×360 at (76,60). Relative to its corner: title (40,32)-(448,56), name field (40,68)-(448,92), label (40,104)-(448,128), file list
+(40,128)-(424,263), scroll bar (424,128)-(448,263), and the buttons Save (73,287)-(170,311), Delete (195,287)-(292,311) and Cancel (317,287)-(414,311).
+(MENU-516; list edge and button rows Medium)
 
 **Compositing and modality** are not part of this contract and are specified by the
 claims: the whole screen is darkened once, destructively, at shade level 3
@@ -449,7 +459,7 @@ mission end, the town and the next mission start (Medium) for a Player with `+0x
 | `#modify self\|army +god` | modifier protection and damage-kind bytes to 100 | `MENU-105` |
 | `#modify self +spell <id>`, `+spells` | spell id, spells 1 to 28 into the spellbook | `MENU-105` |
 | `#modify self\|army +knowledge` | Diary resend to the client | `MENU-105` |
-| `#summon [hero ]<name>` | N creatures or one hero | `MENU-106` |
+| `#summon [hero ]<name>` | N creatures or one hero; with `hero` a Human in hero mode, class 0x21 to 0x24, with his row's equipment, who belongs to the caller and passes the end-of-mission cull (Medium for the next map) | `MENU-106`, `UNIT-741` |
 | `#killall`, `#kill all`, `#kill cheaters`, `#kill <name>` | kill the actors of the targets | `MENU-107` |
 | `#pickup all` | every Sack picked up by the hero | `MENU-108` |
 | `#show map`, `#hide map`, `#victory` | opcode `0xaa` selector 1, 0, 2; the last sets no saved win latch (`SAV-1825`) | `MENU-109` |
@@ -567,10 +577,6 @@ In one EN run Escape in the mission Game Options showed the map, not the mission
   command-message meanings — needs further `rom.exe`/runtime.
 - The DIB loader's row order (top-down vs flip) is inferred from the 8/8 placement bracket
   ; the screen y here is top-down. Its native row-order behavior remains Unknown.
-- How the Esc menus' nine-patch covers a frame width that is not `96 + 96k`. The tile
-  counts are `(w−96)/96` and `(h−96)/64` with truncating division, which for the
-  332×332 frame these panels have leaves a 44-px band inside the right edge and one
-  inside the bottom edge unaccounted for by any placed tile. `MENU-ART-014` retains the unaccounted-for band as an unresolved draw-boundary prediction.
 - What each entry's raised panel then does. `MENU-ITEM-011` and `MENU-ITEM-012` name the constructor and rect each
   message raises and stops there; the two exit rows of both `0x41c` confirmations are read in MENU-318.
 - Whether a click landing outside an Esc panel changes anything: the panel holds the root's mouse

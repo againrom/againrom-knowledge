@@ -872,3 +872,9 @@ load; only the modifier word `+0x104` took the 50; damage was not measured (MAGI
 The teardown, the retire pass and the walkers of the World effect list do not clear a PointEffect's target when it dies (Medium; writers of the word were not
 counted). The tick applies the payload if the body still has an owner, skips it if not, and ends the effect in
 both cases (MAGIC-901, High / Medium).
+
+## Bounds of a protection and the end of one of two effects (first game)
+
+The derive of a Human stores each of the five protections as trunc(Spirit/2) plus the modifier word, held between 0 and min(100, Spirit/2+70). The modifier word itself has no
+upper bound and is held at 0 from below. The end of an effect takes its own amount off the modifier and derives again, so a second effect then counts in full, also
+the part the bound hid. A second timed effect with the same id replaces the first. (MAGIC-908, High)

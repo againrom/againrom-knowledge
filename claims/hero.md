@@ -2311,6 +2311,8 @@ Listing `pass14/functions.txt` (`R0590`, 150 instructions), `pass10/ranges.txt` 
 
 **Amended.** By `UNIT-524`: the raise arm builds a Units body of class 69, so creation leaves bit 0 clear for it.
 
+**Amended.** By `UNIT-741`: the chat word `#summon hero` builds a Human in mode 1 with class 0x21 to 0x24, so its creation reaches the hero arm. No spell does so in the paths read.
+
 ### HERO-254
 
 Listing `pass14/functions.txt` (`R0877`, 950 instructions), `pass14/strings.txt`, `pass15/ranges.txt` (`L19736..L19737`).

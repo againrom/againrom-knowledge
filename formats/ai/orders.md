@@ -1519,3 +1519,14 @@ First-game structures that cast (type-9 entries with a building id):
   The actor removal and SAVE delete an empty Group only for a human Player (TRIG-276, High / Medium).
 - Trace lines. The D flag prints the turn time and unknown instants, the T flag each fired trigger and instant. They go to the players as message 0x91
   (TRIG-275, High / Medium).
+
+## Walk to a book cast, a shared centre and a cast during an attack (first game)
+
+- A unit that walks to the target of a book cast loads the target's cell at every call and uses it at each centred pass, never in transit. The loaded cell reaches the route only with a full search or a rebuild,
+  so the walk can go on to a cell the target has left. (AI-1634, High / Medium)
+- A flier of domain 3 and a ground unit can stand on one centre, because each tests its own occupancy bit. The distance is then 1 and the heading 224. The pursuer turns to 224
+  and strikes. The pursuit walk has no step apart. (AI-1635, High / Medium)
+- A cast ordered by hand during an attack leaves the queued victim and the running swing. After the cast the unit is in state 0xc: the group pass picks the nearest visible enemy
+  within reach and the old attack is not resumed. (AI-1636, High / Medium)
+
+A wide unit placed on a taken cell holds only the cells before it in row order; its next crossing or its removal clears them. (UNIT-740, High / Medium)

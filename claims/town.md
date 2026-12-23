@@ -5139,3 +5139,30 @@ Windows `evidence/nav/r26-rom1/q23-*.txt`, `r17-rom1/q23-send.txt`.
 **Unknown.** Nothing the question asks.
 
 **Amends.** `SAV-1331` (its clause that the entry builds the route to the latched mission's map object).
+
+## The corridor walk of the world map (EXP-0767)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-802 | ROM1 world-map walk: at each pixel only the first free corridor neighbour is followed, then every call returns 0. A dead walk's pixels stay in the list, so a segment can hold them; the search adds the list's count, both end nodes included. | High | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+
+### TOWN-802
+
+Windows `evidence/nav/r1-rom1/q1-*.txt`. Routines `R1947`, `R1493`, `R1943`, `R1532`.
+
+- `R1532` marks and appends a pixel of index 1, then calls itself (`L24499`). Its result is tested at `L24472`, and 0 leaves for the exit at `L24474`. The one exit sets the
+  result to 0 (`L24475`), so the test always leaves. After the first unmarked corridor neighbour no other neighbour of the earlier pixel is tried.
+- `R1943` walks again from the same start node while the count after the last walk was above 1 (`L24478..L24500`, `L24480`). Marks persist, so the next walk takes the next corridor.
+- A walk whose last point is a node and whose slot is empty stores the segment in both directions, the second mirrored, and empties the list to the start node
+  (`L24501..L24482`). No other path empties it. After a walk that ends without a node the list keeps its pixels and the next walk appends to them.
+- The search adds the segment's element count `+8`, for the pruning test at `L11640..L11641` and for the sum at `L11638..L11639`. The count holds both end nodes. So
+  a chain of h segments costs the sum of the h list counts: the listed corridor pixels, dead-end pixels included, plus 2h.
+- The route builder `R1947` copies every element of each segment (`L24502..L24503`). A node shared by two segments stands twice in the route.
+- Example on the shipped map: from node (180,193) the first walk takes (181,192), (181,191), (182,190) and ends without a node. The second takes the 18 pixels from
+  (181,194) to (184,211) and the node (183,212). The stored list has 1 + 3 + 18 + 1 = 23 points, the number in `UNIT-733`.
+
+**Confidence.** High: the four bodies are read to their ends.
+
+**Unknown.** None. `UNIT-733` walks the shipped map: 2 dead ends, both followed by a walk that finds a node.
+
+**Extends.** `UNIT-733`, `TOWN-141`, `TOWN-116`.

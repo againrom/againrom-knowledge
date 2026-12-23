@@ -957,3 +957,20 @@ Second game, common set 2:
   (TRIG-275, High / Medium).
 
 ROM2 EN shop spell book is the mission's: icons, covers, popup; a left press picks. A double click on ten cells sends 0x1e for a book spell and 0x25, spending a scroll, for a carried one (shop effect Medium). RU sender not read (R2-ENGINE-5837, High / Medium).
+
+- Second game: the network New Character page changes the face by two 32 x 32 arrows of the hero panel at (481, 205) and (599, 205); each release steps one list per class and sex and wraps; before a click, with the record's face 0, the start row's face stands, the list's first (Medium) (R2-ENGINE-5900, High / Medium, amending R2-ENGINE-5226).
+- Second game: the character list's arrows are 80 x 60 at (280, 0) and 80 x 52 at (280, 392); a press moves the selection one row and stops at the ends; RU lights them as EN does (R2-ENGINE-5901, High, amending R2-ENGINE-5861).
+- Second game: in teamplay of the RU server the side of a player is dword +0x22 of the hat's record 0xdd, whose writer is outside the installs; at login the same side is allied both ways and the other hostile (names Medium), and `Red` and `Blue` follow (R2-ENGINE-5902, High / Medium, amending R2-ENGINE-4864, R2-ENGINE-5863).
+- Second game: the pointers `sdefault`, `smove`, `sattack`, `sdefend`, `spatrol` and `scast` are the minimap's; wait shows while a page is opened; no routine was found to set dice (Medium); with an armed spell the sack of the own cell shows pickup where move would show (R2-ENGINE-5908, High / Medium, amending R2-ENGINE-5823).
+- Second game: a dead unit leaves its owner's list for the corpse list at the next actor pass; a raised body is a new unit of the caster's player; a player who leaves takes the units of his list, not his bodies (EN) (R2-ENGINE-5905, High / Medium).
+- Second game: record 0x8c builds picture 30 for a caster that is no unit, with counter -1 and lifetime 13; the chain goes to the listed victims, so with none it draws nothing (Medium); a mark's update without a target runs only its lifetime (R2-ENGINE-5907, High / Medium, amending R2-ENGINE-994).
+- Second game: LOAD resolves script references by the same compiler as the build; a unit number below 10001 finds a body in the corpse list and, by the owner's list, a unit off the map (Medium), a companion name finds no body, and for a unit that is gone the check or action is dropped (R2-ENGINE-5903, High / Medium, amending R2-ENGINE-5801).
+
+## Victim on the pursuer's centre (first game)
+
+The heading of the zero vector is 224 and the distance is 1, so the in-position test passes at every reach of 1 or more once the facing is 224. (AI-1635, High / Medium)
+
+## Unit after a hand cast and a refused wide placement (first game)
+
+- After a cast ordered by hand the unit is in state 0xc; its next target is the pick of the acquisition `R0022`, and the old ordered victim returns only as that pick. (AI-1636, High / Medium)
+- A wide unit placed on a taken cell stands only in the slots of the cells before it in row order, until its next crossing or its removal. (UNIT-740, High / Medium)

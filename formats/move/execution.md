@@ -613,3 +613,9 @@ MOVE-309, MOVE-095).
 
 No two placed-unit records of one map in the EN `scenario.res` name the same start cell, and no two units shared one
 at sub-ticks 5 to 7 of missions 10, 60 and 151 (MOVE-437).
+
+## A wide unit placed on a taken cell (first game)
+
+The occupy walks the n by n cells row by row and ends at the first taken one. The cells before it keep the unit and the occupy undoes nothing; what its callers do on the refusal was not read. The next cell crossing or the removal
+walks the same order, clears each slot without comparing the holder, and ends at the first empty slot. It therefore also clears the slot of the unit that held the taken cell.
+(UNIT-740, High / Medium)

@@ -936,12 +936,19 @@ A card unrolls whole under the pointer, and the last card wins an overlap. The u
 
 The town card's title is `sites.txt[0]` and its row is global slot 261. (`TEXT-327`)
 
+One mission card at left edge V: rolled rectangle (V+4, 0)-(V+154, 40), unrolled part (V+8, 28)-(V+158, 12+16n) with n middle pieces. The title comes from
+`title.txt` without its last two characters. The text is `briefmap.txt` wrapped to 150 pixels, one array of rows in one rectangle, plus a payment row when the sum is not
+0. The town card has n = 2 and the rectangles (520, 0)-(640, 40) and (524, 28)-(631, 44). (`TEXT-338`, High / Medium)
+
 A route's pixel list holds the start node, the corridor pixels and the end node. The walk tries neighbours x-1, x, x+1 and inside each y-1, y, y+1, and
 ends at the first other node pixel. (`UNIT-724`, partially retracted: what follows a branch without a node)
 
 A walk follows one chain and never goes back to an earlier pixel. Where no free neighbour is left it ends without a node. The builder then keeps the list and starts
 the next walk from the same node, so the pixels of the dead end stand in front of the next segment. The shipped map has two such segments of 90. The builder goes to the
 next node when the list holds the node alone. (`UNIT-733`)
+
+A segment is start node, the listed pixels of one or more walks and end node; the search adds the list's count (`TOWN-802`). A node shared by two segments counts twice
+and stands twice in the route.
 
 ## World-map entry at the city and the route
 

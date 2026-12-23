@@ -16542,3 +16542,66 @@ Windows `evidence/nav/r1/q22-*.txt`; tables `r5/q22-table.txt`, `r5/q22-book-tab
 
 **Amends.** `AI-1411`: the index of `L00201` is spell id minus 1, and the table has four more entries, `1 0 1 1`. **Extends.** `AI-CURSOR-229`, `AI-1306`,
 `AI-SPELLITEM-290`.
+
+## Walk to a book cast, one centre and a cast during an attack (EXP-0767)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1634 | ROM1 book cast at a unit out of reach: the walk loads the target's cell at every call and uses it only on a cell centre, never in transit. `R0040` stores nothing; the four other callees store the mover and route fields listed. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+| AI-1635 | ROM1: by the code a flier (domain 3) and a ground unit can come to one centre (composition Medium): each tests its own layer only. A centred pursuer finds distance 1, heading 224, turns and strikes. The pursuit walk has no step apart. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+| AI-1636 | ROM1 cast by hand during an attack: the order writers set pending 0 and leave the queued victim `ord+0xc` and the running swing. After the cast the state is 0xc and the group pass acquires the nearest enemy in reach (sequence Medium). | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+
+### AI-1634
+
+Windows `evidence/nav/r2-rom1/q6-*.txt`. `mover` is `actor+0x154`; the static list is `actor+0x160..+0x170`, the dynamic list `+0x17c..+0x18c`.
+
+| routine | walk state it stores |
+|---|---|
+| `R0053`, search, full form | empties the static list, then fills it with the cells from start to end (`R0437`) |
+| `R0053`, near form | clears and sets the actor's own occupancy bit; `mover+0xa6` := own cell (`R0058`); fills the dynamic list (`R0438`) |
+| `R0055`, choice of the near goal | `mover+0x98` := 1 when the search for the final goal left the dynamic list empty; drops the head of the static list within 3 cells of it |
+| `R0039`, step | position; `+0x72` after a cell change; at a cell centre `+0xaa`, `+0xac`, `+0xa8`, `+0x80`, `+0xa6` := 0 and the dynamic list emptied; on a cell of type 0x1a also `+0x76` := 0 and the new cell |
+| `R0040`, centre test | nothing |
+| `R0056`, turn | `+1` wanted facing, `+0` facing, `+0x9d`, `+0xa0`, `+0xa4` |
+
+- Executor row 8 (`L00108`) tests facing and distance against the target `ord+0x28` and else walks by `R0042` to `R0043` with reach `ord+0x14`.
+- `R0043` loads the target's cell at its head on every call (`L24487..L20808`). In transit it only calls the step, which is not given that cell. On a centre it compares the distance anew.
+- The loaded cell goes to `mover+0x74` and `+0x8c` only with a full search or a rebuild; the near search aims at `mover+0x76` or a cell of the static list. So the walk can go on to a cell the target has left until the next full search.
+
+**Confidence.** High for the stores and the read. Medium that no other callee stores walk state: the relaxers and the two route builders were read by their stores into the actor, not to every branch.
+
+**Extends.** `MAGIC-538` (its open list), `AI-1251`, `AI-415`, `AI-417`.
+
+### AI-1635
+
+Windows `evidence/nav/r2-rom1/q8-*.txt`, `q7-slot.txt`, `q6-walk.txt`.
+
+- Layers. The mover's mask is 0x41, 0x44 or 0x82 for domains 1, 2, 3 (`R0471`). Occupancy is bit 0x40 for domains 1 and 2 and 0x80 for domain 3 (`R0058`). Neither mask holds the other's bit. The cell record keeps the two in slots `+4` and `+8`.
+- Ghost and Bee are domain 2 and share the ground layer, so this needs Bat_Sonic or Dragon (`MOVE-DOM-028`).
+- A pursuer on a centre with the victim in reach does not step (`L00580..L24488`). From a neighbouring cell reach 1 is enough. So one centre comes about when the victim walks in under the pursuer, or both enter one cell in the same steps.
+- Distance `R0036`: a negative gap becomes 0 and 1 is added, so the result is 1, within every reach of 1 or more.
+- Heading `R0051`: the zero vector gives 224.
+- The gate `R0041` passes when the facing is 224; the strike is installed. Otherwise `R0043` takes the turn arm `R0056` toward 224 and the gate is asked again next pass.
+
+**Confidence.** High for the masks, the slots, the distance and the heading. Medium for the whole scene, a composition with no run.
+
+**Unknown.** Whether another arm of the group or unit AI steps apart: only the walk `R0043` and the gate were read. How often play reaches it. Run: EN original, a mission with a Dragon or Bat_Sonic, order one unit with reach 1 to attack it while it crosses; read both positions, the facing byte and the strike phase each tick.
+
+**Extends.** `AI-444`, `MOVE-DOM-024`, `AI-390`.
+
+### AI-1636
+
+Windows `evidence/nav/r2-rom1/q9-*.txt`, `q6-castrow.txt`.
+
+- `R0011` (unit) and `R0012` (cell) store action 0, command state 0xd or 0xe, pending `ord+8` = 0, the target, the Spell, reach from `Spell+9`, `ord+0x60` = 0, `ord+0x50` = 0 and `mover+0x7c` = 0. The group's order byte `+0x20` becomes 0. Neither writes `ord+0xc`, `actor+0x5c`, the
+  progress or the phase. So a swing under way ends on its old victim.
+- The next group pass turns 0xd into pending 8 and 0xe into pending 9 (`L01993`, `L13503`). The executor takes it up at progress 0.
+- Installing the cast calls `R0401`: command state 0xc, pending 0, post := own cell. The cast's victim replaces `actor+0x5c`. `ord+0xc` still holds the old victim, and nothing in state 0xc reads it.
+- Take-up: `R0008` sends state 0xc to `L14697` and so to `R0022`. That routine lists the visible enemies, keeps those within the unit's own reach and picks the nearest, on a tie the smallest turn. It stores pending 6, `ord+0xc` := the pick and the reach. The old victim returns only as such a pick.
+- With no pick a unit of a human owner goes to the heal arm `R0015`; a computer's unit gets pending 0xb.
+- A cast ordered without a Spell in hand stands the unit down to state 0xc at once.
+
+**Confidence.** High for the stores and the dispatch. Medium for the sequence after the release: it joins the pass every 16 ticks (`AI-385`) with the executor and was not observed.
+
+**Extends.** `AI-1293`, which composed the same end state from older cards at Medium; the setters, the reset and the acquisition are read here. Also `AI-355`, `AI-356`, `AI-487`, `AI-489`, `AI-530`,
+`MAGIC-311`.

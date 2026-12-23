@@ -4479,3 +4479,43 @@ the join.
 **Unknown.** The loot and spell records of a map also name units by number (`ALM-T9BIND-334`); they were not searched. A hired man can hold any number (`SAV-1963`).
 
 **Amends.** `UNIT-697` (its Result: the equal numbers exist, no trigger uses one). **Extends.** `UNIT-BIND-131`, `HERO-JOIN-120`.
+
+## Wide placement on a taken cell and a summoned hero (EXP-0767)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-740 | ROM1 wide unit placed on a taken cell: the cells before it in row order keep the unit; the taken cell and all later ones never get it. The occupy undoes nothing. The next cell crossing or removal clears them, up to the first empty slot. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+| UNIT-741 | ROM1 `#summon hero <name>`: the creature of that name, else a Human in hero mode: class 0x21 or 0x22, for a mage 0x23 or 0x24, with his row's equipment. He belongs to the caller's Player and passes the end-of-mission cull. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+
+### UNIT-740
+
+Windows `evidence/nav/r2-rom1/q7-*.txt`.
+
+- `R0050` calls `R0458` for each cell, rows from y, inside a row from x. The first refusal returns 0 (`L07114..L16731`) and no cell is released. The position and the mover's copy of it are already stored.
+- `R0458` refuses when the slot of the unit's layer (`+4` ground, `+8` air) holds anything (`L02040`, `L02041`), its own pointer included.
+- Release loops in the same order: the cell crossing `R0047` (`L07905..L07906`), the removal `R0865`, the relocation `R0049`. Each stops at the first cell whose slot is empty.
+- `R0057` tests for nonzero only. So the loop clears the unit's cells, then also the slot of the unit that held the taken cell, and goes on through further taken cells.
+- If another unit's release has emptied one of the unit's own cells first, the loop stops there and the later cells keep a stale pointer until some release covers them.
+
+**Confidence.** High for the order, the refusal and the releases. Medium for the stale pointer, a composition of read branches with no run.
+
+**Unknown.** What the six callers of `R0050` do on a 0 return was not read here; the "next crossing or removal" clearing holds where the unit stays at that position.
+
+**Extends.** `AI-1298`, `MOVE-156`, `MOVE-088`, `MOVE-089`, `AI-387`.
+
+### UNIT-741
+
+Windows `evidence/nav/r2-rom1/q11-*.txt`.
+
+- The arm `L22387..L22394` sets the hero flag and the count 1 when the text begins with `hero`, cuts five characters and calls `R0066` with the caller's hero.
+- `R0066` first tries the creature constructor `R0501`. Only when it leaves class word 0 it builds a Human by `R0497(name, 1, 0)`. Without `hero` the mode is 0 and the class is the row's `typeID`.
+- Class in mode 1 (`L03163..L03165`): 0x21 plus the sex number, or 0x23 plus it when the unit has mana (`actor+0x4c` bit 2). He also gets the skill object `+0x1e4`.
+- Equipment: the third argument is 0, so the ten equipment cells of his Humans row are worn. A name beginning with `Hero` wears nothing (`ITEM-203`). A name with no row keeps the constructor's defaults and no equipment (`HERO-163`).
+- Owner: the Player of the caller's hero (`L24504..L24505`). He enters that Player's list and a new Group of his own with order Stand Ground. He stands on a free cell within 3 of the caller's hero. `Player+0x34`, the main hero, is not changed.
+- Afterwards: `R0826` keeps classes 0x21 to 0x3f (`L07389..L24506`), and the client gives classes 0x20 to 0x3f the party bit (`L03166..L11017`). So he stays with the party on the next map. A figure built without `hero` is dropped by the same test.
+
+**Confidence.** High for the constructor's arguments, the class, the owner and the two tests. Medium for the next map, a composition with no run.
+
+**Unknown.** What a bare `#summon hero` builds: the name is then empty and whether a table row matches it was not checked. Run: EN original, `#Chicken`, `#summon hero`, then read the new unit's class word and row byte.
+
+**Amends.** `HERO-253` (a creation path that reaches the hero arm). **Extends.** `MENU-106`, `HERO-252`, `PARTY-ENDCULL-026`, `ANIM-106`.

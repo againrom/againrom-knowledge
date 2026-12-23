@@ -26,11 +26,11 @@ standard Windows BMP (out of scope to re-derive).
 | MENU-STATE-007 | `button%d.bmp` is the **hover/highlight** overlay, `button%dp.bmp` the **pressed** overlay. | Medium | ● active | [EXP-0027](../experiments/EXP-0027-menu-hitmask/) |
 | MENU-STRTAB-008 | Which surfaces the one global string index space names, from the sites read this round — the map a consumer needs before it can renumber anything. | Medium | ● active | [EXP-0143](../experiments/EXP-0143-actor-names/) |
 | MENU-DOC-009 | The documents panel, whole: eleven bitmaps, three hit rectangles that equal their bitmaps, 21-line pages, and one entry point. | High / Medium | ● active (amended) | [EXP-0151](../experiments/EXP-0151-mission-documents/) |
-| MENU-ESC-010 | Esc during play raises two different surfaces, one per UI state, and both are panels of one family rather than the main menu. | High | ✔ promoted (partially retracted) | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
+| MENU-ESC-010 | Esc during play raises two different surfaces, one per UI state, and both are panels of one family rather than the main menu. | High | ✔ promoted (partially retracted, amended) | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
 | MENU-ITEM-011 | The mission menu constructs eight entries and shows seven; two of them are exclusive. | High / Medium | ✔ promoted | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
 | MENU-ITEM-012 | The town menu is a different class with five entries, and one of them is a different action with a different word. | High / Unknown | ✔ promoted (amended, partially retracted) | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
 | MENU-KEY-013 | The effective accelerator is the letter after `~` in the label, not the constructor's immediate, and the difference is visible in the shipped English text. | High | ✔ promoted | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
-| MENU-ART-014 | Both Esc menus load no art of their own; the frame is a nine-patch out of one sprite bank, `graphics\interface\lm.256`, plus an 8-px drop shadow. | High / Unknown | ✔ promoted | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
+| MENU-ART-014 | Both Esc menus load no art of their own; the frame is a nine-patch out of one sprite bank, `graphics\interface\lm.256`, plus an 8-px drop shadow. | High / Unknown | ✔ promoted (amended) | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
 | MENU-STOP-015 | Both Esc menus stop the world, and the mechanism is the idle-handler gate, not `MISSION-STOP-016`'s `server+0x2c`. | High | ● active | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
 | MENU-INPUT-016 | Esc opens and Esc closes; the panel takes keyboard focus among its own rows and, as the root's capture object, receives every mouse message while it is up. | High / Unknown | ● active (partially retracted) | [EXP-0162](../experiments/EXP-0162-ingame-menu/) |
 | MENU-CURSOR-046 | The main-menu transition is the one surface transition that ends on `select` rather than `default`. | High / Medium | ● active | [EXP-0214](../experiments/EXP-0214-cursor-surfaces/) |
@@ -121,6 +121,8 @@ Overlays draw **1:1** (no scale): each table entry's `(w,h)` equals the correspo
 
 **Amended.** The owning-panel noun is partially retracted; the button rectangle, tooltip and posted message stand. The correction is in `retracted.md` and `MENU-COMBAT-017`.
 
+**Amended.** By `MENU-516`: (100,60)-(440,400) and (100,100)-(440,340) are the requested rectangles. The base dialog snaps them: at 640x480 the panels are 296x296 at (172,92) and 296x232 at (172,124).
+
 ### MENU-ITEM-011
 
 **The mission menu constructs eight entries and shows seven; two of them are exclusive.** `R0362` builds each row as `R1167(id, R0668(index), font [L03615], 0, message, accelerator, colourPtr)` and stacks it with `R1168(button, 0x1e)`. In screen order, with `text/dialogs.txt` line and posted message: `~Save Game` `0x41a`; then either `~Load Game` `0x418` when `campaign+0x6bc == 2` **or** `Diplomacy` `0x43c` otherwise — the two write the same local and only one `R1168` follows; then `Game ~Options` `0x41b`, `Sou~nd Options` `0x422`, `~Quest Objectives` `0x420`, `~End Quest` `0x41c`, `~Return to Game` `0x446`. Label indices are `0x22 0x23 0x4c 0x24 0x25 0x26 0x27 0x28` on the descriptor `L06197`, which the loader at `L06198`/`L06199` fills from `main\text\dialogs.txt` (path string `L06200`, descriptor object `L06197`), and `R0668(table,i)` resolves as `[L04369][table->+0xc + i]`. Four rows carry a disable: `~Save Game` when `campaign+0x6bc` is 0 or 1; `~Load Game` when `R1169()` is 0, and that routine is a `FindFirstFileA` on `<game dir>\game*.sav`; `Sou~nd Options` when `R1170()` returns 5, its `this+0x9c == 0` arm; `~Quest Objectives` when `campaign+0x6bc != 2`. The **first argument** to `R1167` is a control id, **not** the row: it runs 1,2,3,4,5,6,8 with 7 taken by `Diplomacy`, while the row order is the `R1168` call order above. `0x446` is the family-wide close, not a distinct action: `R0716` turns `0x445`/`0x446` into the standard `0x44c` teardown, and 39 owners in the image post it
@@ -146,6 +148,8 @@ Overlays draw **1:1** (no scale): each table entry's `(w,h)` equals the correspo
 **Both Esc menus load no art of their own; the frame is a nine-patch out of one sprite bank, `graphics\interface\lm.256`, plus an 8-px drop shadow.** The family's art-load slot `vt+0x78` is `R1175`, whose whole body is `RET`. Painting is `R0760` through the global `[L03604]`, which has exactly **one writer and one reader**: `refto:L03604` = 29 hits / 2 owners / 0 orphan, the write at `L06204` (the constructed object stored into `L03604`) in the interface loader `R1057` and 28 reads all inside `R0760`. The store pairs with the construct that precedes it, the path string `L06205` (`graphics\interface\lm.256`) pushed at `L06206` into the `.256` constructor `R0753` (its two neighbours use the `.bmp` constructor `R1176`). Frames 0..8 are the nine-patch and their measured sizes match the placement arithmetic exactly: centre `96×64`, corners `48×48`, top and bottom edges `96×48`, left and right edges `48×64`, against an inset of `0x30` = 48, a horizontal step of `0x60` = 96 and a vertical step of `0x40` = 64. Frames 9..17 are a second nine-patch of the same shape at 32/48 px and are not referenced by `R0760`. The file is 39 943 bytes with the same sha256 on both roots. Two passes: `vt+0x1c` draws frames 3,6,8,7,5 — the right column and bottom row only — over a rect offset `+8,+8`, then `vt+0x18` draws all nine at the panel rect shrunk by 8 on right and bottom. Rows are laid out by `R1168`: `panel+0x70 = panel+0x78`, `panel+0x78 = top + 0x1e`, then `button->SetRect(&panel+0x6c)` and `panel->AddChild(button)`, with `R1177` forcing `panel+0x6c = 0x28` and `panel+0x74 = width − 0x30` and seeding top/bottom from `(0,0,0xf0,0x28)` — so each row is panel-local `(40, 40+30(n−1), width−48, 40+30n)`
 
 **Confidence.** High for the bank's identity, its exclusivity, the frame sizes and the row layout (the enumeration names its instrument and returns one writer with 0 orphan; the frame sizes are read from the `.256` structure on both roots and agree independently with the code's immediates; the row helper is nine instructions read raw) / **Unknown** for how the tiling covers a frame width that is not `96 + 96k`: the counts are `(w−96)/96` and `(h−96)/64` with truncating division (`L06207`: signed division of the extent minus 0x60 by the tile size 0x60), which for this panel's 332×332 frame leaves a 44-px band inside the right edge and one inside the bottom edge that no placed tile accounts for. EXP-0162 states this as a prediction with its refutation rather than as a claim
+
+**Amended.** By `MENU-516`: the 332x332 frame with a 44-pixel band does not occur. The base dialog snaps the panel to 296x296 first, so its frame is 288x288 = 96+2*96 by 96+3*64 and the tiles cover it.
 
 ### MENU-STOP-015
 
@@ -5812,3 +5816,67 @@ Windows `evidence/nav/r11-rom1/q4-*.txt` to `r16-rom1/q4-*.txt`; sizes and rows 
 **Unknown.** Nothing the question asks.
 
 **Amends.** `MENU-506` (its Unknown on the unit card). **Extends.** `MENU-127`, `MENU-ART-014`, `MISSION-DEFEAT-046`, `TOWN-539`.
+
+## Dialog frames, the Save window and the diplomacy lines (EXP-0767)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-516 | ROM1: the Esc panels, the objectives sheet and Save share one dialog base (`R0758`, frame `R0760`) that snaps the size and centres. At 640x480: Esc 296x296, town 296x232, objectives 488 wide, Save 488x360. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+| MENU-517 | ROM1 message 0xb9: the client compares its old row with the new one. Bit 3 set posts texts 142+143, cleared 144+145; bit 0 set 148+149, cleared 146+147. Each line shows 3 s with sound slot 15. The row is the receiver's own. | High | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+
+### MENU-516
+
+Windows `evidence/nav/r1-rom1/q4-*.txt`.
+
+- Classes. Mission Esc panel: table `L06202`. Objectives sheet: `L24496`, built over the message box `R1180`. Save: `L06376`. Each constructor ends in the base `R0758` (table `L03623`); slot `+0x30` is the frame painter `R0760`.
+- Snap `R0707`: W = trunc((W-8)/96)*96+8, H = trunc((H-104)/64)*64+104, then centred on the screen.
+
+| window | requested | drawn at 640x480 |
+|---|---|---|
+| Esc in a mission | (100,60)-(440,400) | 296x296 at (172,92) |
+| Esc in the town | (100,100)-(440,340) | 296x232 at (172,124) |
+| objectives (`0x420`, mission state only) | (32,0)-(608,500) | 488 wide; height from the text |
+| Save | (100,30)-(600,450) | 488x360 at (76,60) |
+
+- Objectives height. The body text starts at y 68 with 17 pixels per row (font pitch + 2). When the text fits, H = trunc((108+17r)/64)*64+104 for r rows. When it does not, the first height 488 stays and a scroll bar stands beside the text. Title: `dialogs.txt` row 68.
+- Save window, relative to its corner, W = 488:
+
+| control | rectangle | id, message |
+|---|---|---|
+| title (`dialogs.txt` 29) | (40,32)-(448,56) | 2 |
+| name field | (40,68)-(448,92) | 1 |
+| label (row 144) | (40,104)-(448,128) | 0 |
+| file list | (40,128)-(424,263) | 3 |
+| scroll bar | (424,128)-(448,263) | 10 |
+| save button | (73,287)-(170,311) | 4, `0x478` |
+| delete button | (195,287)-(292,311) | 6, `0x474` |
+| cancel button | (317,287)-(414,311) | 5, `0x479` |
+
+- The list's lower edge is 128 + 7 rows * 19 + 2 (font height 15 + 4). The buttons stand 24 below it.
+
+**Confidence.** High for the classes, the snap and the arithmetic. Medium for the list's lower edge and the button rows: they use the font height 15 of `FAME-030`.
+
+**Amends.** `MENU-ESC-010` (the drawn size), `MENU-ART-014` (the 44-pixel band). **Extends.** `MENU-127`, `MENU-ITEM-011`, `MENU-ITEM-012`.
+
+### MENU-517
+
+Windows `evidence/nav/r1-rom1/q3-*.txt`.
+
+| bit of the receiver's cell for player X | texts | line |
+|---|---|---|
+| 3 set | 142, name, 143 | Player X is now in alliance with you |
+| 3 cleared | 144, name, 145 | Player X is no more in alliance with you |
+| 0 set | 148, name, 149 | Player X is now in war with you |
+| 0 cleared | 146, name, 147 | Player X is no more in war with you |
+
+- Client arm `L07805..L24497`: for each known player from 16 up whose `+0x30` bit 0 is clear. The two bits are tested apart, so one player can give two lines. Each line goes out for 0xbb8 ms and requests slot 15 at the effects volume, pan 0, priority 100.
+- Sender `R0127`: the row of the receiving Player. Bit 3 of a cell is set when the other side's cell for the receiver has bit 1. So bit 3 tells that X has allied himself with the receiver, not the reverse.
+- Command 0x45 (`L09393`) sends each Player whose cell in the changer's row changed his own row. An alliance given by A shows B the alliance line. Bit 0 of B's row does not follow A's enemy mark, so B gets no war line from it; if the same change drops A's alliance to B, B gets 144 and 145.
+- A blow (`R0126`) sets bit 0 in each of the two cells that holds neither bit 0 nor bit 1 (`L00251`, `L00252`). For each cell it sets it sends that side, if its `Player+0x28` is 0, its row.
+  Where both cells were set, each side reads that the other declared war.
+
+**Confidence.** High: the arm, the row builder and the two senders are read to their ends; the texts are rows 142 to 149 of `main.txt` of both installs.
+
+**Unknown.** Which bits the join senders `L22468` and `L24498` change on the first row. Run: two-player original, join, record the lines.
+
+**Extends.** `UNIT-673`, `SESS-DIPLO-025`, `ANIM-439`.

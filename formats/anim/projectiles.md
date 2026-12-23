@@ -663,3 +663,9 @@ tint in it; the others share `projectiles.pal` without the tint (SPR256-205).
 z moves like x and y, by (aim z - z) / steps left, and lifts the picture by z pixels. The end counts steps and does not test z. The producers read start z at 0,
 except the second record of picture 60, which takes its aim z. Aim z is a drawable's height `+0x10`: the target's, or the caster's in the cast maker (Medium for
 "every producer"). Pictures 0x14 and 0x1e and the bolts leave z alone (ANIM-561, High / Medium).
+
+## The burst of picture 13 after a LOAD
+
+The burst enters its 3x3 cells into the view's table at action phase 4 and marks their tile words at phase 8. The cell comes from the cached point, which a SAVE does not
+carry. At the first driver call after a LOAD the cell is (0,0), so a burst saved at phase 3 or 7 acts on the map corner. A paint after that call restores the cell.
+(MAGIC-909, High / Medium)

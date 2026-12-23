@@ -450,3 +450,5 @@ the option. The equipment pictures of a hero are unread. — R2-ENGINE-5554
 
 The unit draw passes shared palette entry = owner's client +0x0c for a type whose +0x98 is 0, with no test of the unit's
 creation time or the owner's ordinal; the draw call was not trapped (R2-ENGINE-5102, High / Medium; amends R2-ENGINE-955).
+
+- Second game: record 0x8c builds picture 30 for a caster that is no unit, with counter -1 and lifetime 13; the chain goes to the listed victims, so with none it draws nothing (Medium); a mark's update without a target runs only its lifetime (R2-ENGINE-5907, High / Medium, amending R2-ENGINE-994).

@@ -3350,3 +3350,33 @@ Windows `evidence/nav/r1-rom1/q4-*.txt`. Picture sizes `evidence/census/pictures
 **Unknown.** Whether the shipped campaign ever announces four missions at once; the data were not joined here.
 
 **Extends.** `TOWN-607`, `TOWN-122`, `TOWN-118`.
+
+## The scroll title record (EXP-0767)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-338 | ROM1 scroll title record (`R1409`, 0x4c bytes): the rolled rectangle, the unrolled rectangle, middle-piece counts 1 and n, mission, map object, title text and an array of wrapped rows. The town card is the last record. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+
+### TEXT-338
+
+Windows `evidence/nav/r1-rom1/q2-*.txt`. `V` is the card's left edge, from 0 in steps of the head piece's width + 2. The art here is 164 wide with heights 12, 16, 12 (mission) and 120 wide with heights 12, 16, 12 (town).
+
+| offset | content | shipped mission card |
+|---|---|---|
+| `+0x00` | rectangle, rolled | (V+4, 0)-(V+154, 40) |
+| `+0x10` | rectangle, unrolled part | (V+8, 28)-(V+158, 12+16n) |
+| `+0x20` | middle pieces drawn | 1 |
+| `+0x24` | middle pieces when unrolled, n | trunc(rows * font height / 16 + 0.9) + 1 |
+| `+0x28` | mission number | |
+| `+0x2c` | index of the map object, from `R1324`; -1 makes no card | |
+| `+0x30` | title: the row of `title.txt` without its last two characters | |
+| `+0x34` | row array | |
+| `+0x48` | 0 | |
+
+- Rows: the mission's `briefmap.txt` text wrapped by `R0726` to the width of the first rectangle (150 with this art). A nonzero payment adds one row in the format `%s: %d%c` with global text 262, the sum and character 0x0d.
+- Town card, appended after the missions: mission 0, object 0, n = 2, title `sites.txt[0]`, one row, global text 261. Its rectangles are (520, 0)-(640, 40) and (524, 28)-(631, 44).
+- There is no rectangle per text line. The rows are one array and one rectangle holds them.
+
+**Confidence.** High for the fields, the arithmetic and the order. Medium for the numbers with shipped art: they use the picture headers read by an earlier pass over the same files, not a drawn card.
+
+**Extends.** `TEXT-328`, `TEXT-327`, `TOWN-122`.

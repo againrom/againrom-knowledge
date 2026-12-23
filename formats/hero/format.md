@@ -135,7 +135,8 @@ teardown (network mode, after adding 1 to `player+0x54`), the actor tick, discon
 10, 10, 1 (its role is unread). Register-indirect calls were not searched. — HERO-214, HERO-215
 
 The client's hero arm takes class ids 32..63. A raised Ghost has class 69 and does
-not reach it. — HERO-253 (amended)
+not reach it. — HERO-253 (amended). A figure made by the chat word
+`#summon hero` has class 0x21 to 0x24 and does reach it. — UNIT-741
 
 ## Name of the network character file
 

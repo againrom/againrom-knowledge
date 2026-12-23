@@ -607,3 +607,15 @@ First-game structures that cast (type-9 entries with a building id):
   The actor removal and SAVE delete an empty Group only for a human Player (TRIG-276, High / Medium).
 - Trace lines. The D flag prints the turn time and unknown instants, the T flag each fired trigger and instant. They go to the players as message 0x91
   (TRIG-275, High / Medium).
+
+## The line for a changed relation (first game)
+
+Message 0xb9 carries the receiver's own row. The client compares it with the row it held and posts one line of 3 s with sound slot 15 for each changed bit.
+Bit 3 set: "Player X is now in alliance with you" (texts 142, 143); cleared: 144, 145. Bit 0 set: "is now in war with you" (148, 149); cleared: 146, 147.
+Bit 3 follows the alliance that X gives. An enemy mark that X makes changes no war bit of the other side, so that side gets no war line until a blow; a dropped
+alliance still gives 144, 145. A blow sets bit 0 only in a cell that holds neither bit 0 nor bit 1. (MENU-517, High)
+
+## Unit after a hand cast and a refused wide placement (first game)
+
+- After a cast ordered by hand the unit is in state 0xc; its next target is the pick of the acquisition `R0022`, and the old ordered victim returns only as that pick. (AI-1636, High / Medium)
+- A wide unit placed on a taken cell stands only in the slots of the cells before it in row order, until its next crossing or its removal. (UNIT-740, High / Medium)
