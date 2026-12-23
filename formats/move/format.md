@@ -66,3 +66,8 @@ byte order are stated separately in the relevant layouts.
 ## Escort end, distances, swing counter and map rows (first game)
 
 - A near search clears all labels before it writes its own, and the unit takes the first cell of the new route at each cell centre; labels of an earlier search steer nothing (MOVE-440, High / Medium).
+- A unit that another unit's slot links into the world list (the raise of Control Spirit) stands at its tail. It gets its slot in the same pass, or in the next pass when the
+  linking unit was the last of the list (MOVE-470, High / Medium).
+- The walk takes the next unit before it runs a slot, and it unlinks a finished unit after its own slot, so no other unit is skipped or run twice (MOVE-471, High / Medium).
+- At a mission start the party stands behind the map's units, in the order of its Player's list; a hire or a companion added in town only joins that list. After a LOAD the walk goes
+  by Player, Group and member (MOVE-472, High / Medium).

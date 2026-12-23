@@ -22,6 +22,178 @@ table of `data.bin`, not a stored byte layout.
 `allods2.exe` and censuses of the installed ROM2 maps, scripts, text and sprite files. They describe
 what the load reads and which ROM1 grammars still parse, not a new stored byte layout.
 
+## Second-game order inside one step: linking and unlinking during the actor walk, the unit step in both programs, the party in the actor list, the cast on a friend (EXP-2373)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-6230 | ROM2 (EN = RU) actor walk: a unit that another unit's step links goes to the tail and takes its first step in the same tick, unless the linking unit is last of the list when the walk takes it; then it steps next tick. | High | ● active (branch candidate) | [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) |
+| R2-ENGINE-6231 | ROM2 (EN = RU) actor walk: a unit unlinked in its own step skips nobody. Another unit is unlinked there only by a Pointer's script (Medium); if that is the next one, the walk goes on from its freed node and can lose units. | High / Medium | ● active (branch candidate) | [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) |
+| R2-ENGINE-6232 | ROM2 RU: the step of one unit makes the same 62 calls in the same order as EN. 38 of its 42 direct callees are equal; the spell apply has two extra tests in RU, the weapon blow one level lower has one. | High | ● active (branch candidate) | [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) |
+| R2-ENGINE-6233 | ROM2 unit step: effects, then health; at 0 or below only fall or death follows. Else the order with its movement, then one arm: blow, cast, sack or building. Kill award and count come after the step, in the walk, at the victim's place. | High / Medium | ● active (branch candidate) | [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) |
+| R2-ENGINE-6234 | ROM2 actor list at a mission start: the map's units, then the party in the order of its player's own unit list. After LOAD: by player, then group, then member, so the party's player comes first (Medium). | High / Medium | ● active (branch candidate) | [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) |
+| R2-ENGINE-6235 | ROM2 computer mage: a Heal or protection for a friend is chosen in the group pass only (direct calls: Medium) and cast in the caster's step. Heal adds health there; a protection reaches the friend in the next tick's effect pass (Medium). | High / Medium | ● active (branch candidate) | [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) |
+
+### R2-ENGINE-6230
+
+EN addresses. The walk is `L2.04418` over the list at `[L2.00325]+4`.
+
+- **Cursor.** The iterator keeps a node pointer at its +4. `L2.00208` (first) and `L2.00212` (next) go through `L2.00210`: it writes the node's +0, the next node, into the cursor and returns the node's +8, the unit. So the cursor stands on the next node before the unit's slot +0x18 is called (`L2.19721`).
+- **End.** The loop ends when the returned unit is 0 (`L2.19861`); the next call returns 0 when the cursor is 0.
+- **Insert.** `L2.00204` takes a node with +0 = 0 and +4 = the old tail, writes it into the old tail's +0 and into the list's tail.
+
+| Place of the unit whose step links | Cursor during its step | First step of the new unit |
+|---|---|---|
+| in the middle | the next node | same tick, after all others |
+| next to last | the last node | same tick: the last node's +0 is read only when the walk takes the last unit |
+| last when the walk takes it | 0 | next tick |
+
+The place counts at that moment: a unit linked earlier in the same walk stands behind the old last unit.
+
+- **Who links in a step.** The spell apply `L2.01692`: Summon (`L2.05681`) and Control Spirit (`L2.05682`), through `L2.04536`. The unit step calls it in the caster's wind-up arm. A Pointer's script can also put a unit back (`L2.01848`, `L2.20318`).
+- Several units linked by one step follow in the order of their links. A unit linked before the walk, by a cast body or a command, steps in that tick.
+
+**Confidence.** High: the four routines were read whole, and the three places follow from the cursor value alone. The walk, the iterator, the append and the add are equal in RU under the mask.
+
+**Unknown.** None for the walk. A run that shows it: EN original, one mage alone on the player's side casts Summon; log the calls of `L2.00263` with the tick counter.
+
+**Builds on.** R2-ENGINE-782, R2-ENGINE-788, R2-ENGINE-1262, R2-ENGINE-1740, R2-ENGINE-2345, R2-ENGINE-5136, R2-ENGINE-5465.
+
+**Evidence.** [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) question 1; plans `01`, `02`; `evidence/derived/pairs.tsv`, `reach.tsv`.
+
+### R2-ENGINE-6231
+
+EN addresses. The cursor rule is that of R2-ENGINE-6230.
+
+- **Removal.** `L2.04533` finds the node, `L2.08333` joins its neighbours, `L2.08336` writes the old free head into the node's +0 and puts the node at the free head. The node's +8, the unit, stays. The walk's cursor is not touched.
+
+| Unit unlinked during a step | Units that still step in that tick |
+|---|---|
+| the walked unit itself | all behind it; none is skipped |
+| one before it | all behind the walked unit |
+| one behind it, not the next | all behind except the removed one |
+| the next one | see below |
+
+- **The next one.** The cursor stands on the freed node. The walk returns that node's +8, so the removed unit still steps. Then it reads the node's +0, the old free head. At 0 the walk ends, and the units behind lose their step. Otherwise it goes on through the free nodes and whatever units their +8 names.
+- **Script swap (action 18).** `L2.22331` unlinks U and then places V. V's node is taken from the free head, so it is the node of U. With U next, V steps and the walk ends at V, the new tail; every unit between loses this step.
+- **A death unlinks no other unit (Medium: direct calls).** Neither the blow, nor the spell apply, nor the death `L2.01806` reaches a removal from the actor list by direct calls. A unit reaches state 0x10 in its own step (R2-ENGINE-6233), and the walk then unlinks the walked unit itself (`L2.19724`), after the cursor has moved on.
+- **Who can unlink another unit.** The remover has 19 direct call sites. Three name the actor list as receiver: the walk, `L2.04906` and the leave of a player `L2.06937`. The others take another list; three (`L2.15946`, `L2.16226`, `L2.22332`) take a list from their caller, which was not traced (Medium). `L2.06937` has one call site, in the session tick at counter 12 (`L2.14518`), before the walk. From the unit step a chain of direct calls leads to `L2.04906` only: state 15 at a Pointer (`L2.02618`), script runner `L2.07383`, actions 16, 18 and 32.
+- **Campaign.** The 12 Pointers of the campaign maps that carry an action run action 2 (R2-ASSET-123), so no campaign Pointer unlinks a unit in a step.
+
+**Confidence.** High for the list code, the four cases and the swap; the bodies are equal in RU under the mask. Medium that no other unit is unlinked in a step: 462 indirect calls of the 1,116 routines reached were not followed.
+
+**Unknown.** What the free nodes hold when the next unit is removed. Whether a map outside the campaign gives a Pointer action 16, 18 or 32. Run: EN original, a map with a Pointer of action 16 on the unit linked next after the hero; log the calls of `L2.00263` in the tick in which he steps on it.
+
+**Amends.** R2-ENGINE-4870 (its 12 unclassified callers of the remover: none names the actor list as receiver; three take a list from their caller, Medium).
+
+**Builds on.** R2-ASSET-123, R2-ENGINE-518, R2-ENGINE-772, R2-ENGINE-1696, R2-ENGINE-1743, R2-ENGINE-4980, R2-ENGINE-5136, R2-ENGINE-5905.
+
+**Evidence.** [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) question 2; plans `01`, `02`; `evidence/derived/reach.tsv`.
+
+### R2-ENGINE-6232
+
+RU `L2.00028` against EN `L2.00263`, addresses masked: 818 instructions each, 62 calls each, every pair of the same kind and in the same place.
+
+- **The step itself.** Four differing instructions: the weapon's spell pointer is +0x88 in RU and +0x84 in EN (twice), and a new potion object has 0x58 bytes in RU and 0x54 in EN (twice).
+- **Direct callees.** 42 pairs, 38 equal. The other four:
+
+| EN | RU | Difference |
+|---|---|---|
+| `L2.05311` | `L2.02338` | +0x84 against +0x88 |
+| `L2.08896` | `L2.17625` | +0x4e0 against +0x4f0 |
+| `L2.05636`, item builder | `L2.05635` | RU stores 0 at +0x54 of the new item |
+| `L2.01692`, spell apply | `L2.00034` | 175 calls against 177: in Summon and Control Spirit RU also asks the pooled dead unit's slot +0x30 and passes over a unit that answers nonzero (R2-ENGINE-459) |
+
+- **The blow.** `L2.05142` (RU `L2.02313`) is called by the strike `L2.13734`, which is equal. RU has one more test before the damage: an attacker whose slot +0x30 is nonzero and who is no mage, with attack type other than 5, does not hit a target of kind 3 (R2-ENGINE-1605). EN has no such test.
+- **The walk.** `L2.04418` and RU `L2.04426` are equal. The tick around it differs by one pushed argument.
+
+So the order of the calls inside a step is the same. In the bodies compared, two differences change play: which body a Summon or a raise takes, and whether a person's close blow at a flier counts. Deeper bodies were not compared here; one known difference is the corpse ageing `L2.08328` (R2-ENGINE-1765). None of these changes the order.
+
+**Confidence.** High for the step and its direct callees. The bodies below the direct callees were not compared, except the blow. Virtual slots called by the step (+0x30, +0x38, +0x44, +0x74) were not compared.
+
+**Amends.** R2-ENGINE-4980 (its RU order of the actor step, step 5).
+
+**Builds on.** R2-ENGINE-459, R2-ENGINE-518, R2-ENGINE-1605.
+
+**Evidence.** [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) question 3; plan `04`; `evidence/derived/pairs.tsv`, `differences.txt`.
+
+### R2-ENGINE-6233
+
+EN addresses; the RU order is the same (R2-ENGINE-6232). One call of `L2.00263`:
+
+1. **State 0x10** at the entry: return. The walk does not call the step of such a unit either.
+2. **Effects.** Slot +0x38 of each effect in the list +0x20; a finished one is taken out.
+3. **Health +0x94 at 0 or below.** Order +0x50 and state +0x54 become 0. The first time the unit falls: +0x13c = 1, defence halved, +0x6c = slot +0x74 minus 1. Later steps count +0x6c down. When it is 0 or below, a unit of kind +0x4a above 1 gets health -1000, and health at -10 or below gives state 0x10 and the death `L2.01806`. In every case the step ends: no order, movement, blow or cast.
+4. **Order.** `L2.00507`, unless the unit has no data row (+0x3c = 0). A walk in progress (+9 of the command = 3) moves the unit here (`L2.03571`); a new order may start a walk, a blow or a cast and stores the state for the next point.
+5. **One arm by the state.** 1: report of the movement (`L2.00156`). 2: take the sack. 3, 13, 14: blow or cast. 15: building. Any other state: nothing.
+
+- **Blow and cast** share one counter, so one step makes one transition: start; wind-up +0x6c down to 0 and the hit (`L2.13734`) or the apply (`L2.05342`, `L2.01692`) in that step; recovery. A mage's weapon with a spell turns the blow into a cast in the same arm. Another weapon's spell is applied inside the blow, after the damage, when the damage is above 0 and the target is still above 0, or when the spell's byte +8 is 2.
+- **Early ends.** Points 1 and 3 end the step. A refused start or a running wind-up ends only its own arm. The gate of an inactive group (R2-ENGINE-5906) gives state 0x1b, so point 5 does nothing.
+- **Death of the victim.** The blow's body lowers the target's health and stores no state. The victim falls in its own next step: in the same tick when it stands behind the attacker in the list, else in the next tick.
+- **Award and count.** Not in any unit's step. After the victim's step the walk finds state 0x10, unlinks it, and then calls the killer's slots +0x50 and +0x68 and adds 1 to the kills of the killer's player (R2-ENGINE-772). So this happens at the victim's place in the list, in the tick of its death. A killer of class 0x21..0x3f with health of 0 or more gets it. Experience for a blow's damage is offered in the striker's step, inside the blow, through slot +0x6c: only when the damage is above 0, the target had health above 0 before it and has health above -10 after it (R2-ENGINE-480). A blow that takes the target to -10 or lower offers only the kill award, later, in the walk. A spell's damage is offered at other sites (R2-ENGINE-1158), not read here.
+
+**Confidence.** High for the order and the ends: the step, the order routine, the blow and the walk were read whole. Medium for the names award (slot +0x68) and experience for damage (slot +0x6c), whose bodies were not read here.
+
+**Unknown.** The bodies of the killer's slots +0x50, +0x68 and +0x6c were not read here.
+
+**Amends.** R2-ENGINE-4980 (step 5: the arms after the order routine).
+
+**Builds on.** R2-ENGINE-480, R2-ENGINE-518, R2-ENGINE-772, R2-ENGINE-1158, R2-ENGINE-1262, R2-ENGINE-1829, R2-ENGINE-3014, R2-ENGINE-5906.
+
+**Evidence.** [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) question 4; plans `01`, `02`, `06`, `08`.
+
+### R2-ENGINE-6234
+
+EN addresses. The actor list is `[L2.00325]+4`; every add goes to the tail.
+
+- **Mission start.** The map builder `L2.00192` adds the placed type-6 rows in file order (R2-ENGINE-5465, R2-ENGINE-2345). The join `L2.02723` then calls the party placement `L2.01851` when its flag is set and byte +0x41 of the player is 0.
+- **Placement.** It walks the player's unit list +0x24 from the head and adds each unit (`L2.20317`), also one for which no free cell was found. It passes over a unit that already stands on its cell. So a map unit that belongs to the party's player keeps its place among the map's units.
+- **The player's list.** The hero producer `L2.00160`, the companion producer `L2.00174` and the hire producer `L2.00175` each append to +0x24. On the departure path the hires are made before the mission entry (R2-ENGINE-2838). So the order is that of joining until a LOAD. A LOAD fills +0x24 again by group and member, and the next mission start then uses that order (composition of the bullets below). It is never an order of identity.
+- **After a town.** The victory transition `L2.01664` empties the actor list (`L2.22333`). It keeps the player and his unit list, takes out the units that do not stay, and sorts nothing. The next start runs as above; new hires come last.
+- **LOAD.** The player reader `R2.0084` fills +0x24 again: for each group of the list +0x28 in order, each member in order (`L2.22334`..`L2.22335`). Then `L2.04995`..`L2.04996` adds, player by player, each unit of +0x24 that is not off the map. So the map's file order is gone, and units grouped together stand together. No placement runs (R2-ENGINE-3608).
+- **Which player first.** The map player builder reuses the head of the player list for map player 1 when Session +0x74 is 0 and the list holds one player (`L2.14705`..`L2.22336`), and appends the others.
+
+| Other add of a party member | When |
+|---|---|
+| placement from `L2.02701` | victory with a dead hero and Session +0x74 set; the list is emptied after it |
+| placement from `L2.02703` | return of a dead hero |
+| `L2.01848` | leaving a Shop or Inn with Session +0x74 set, the same transition, script actions 17 and 33 |
+| `L2.07384` | script action 18 |
+
+Not read here: the adds at `L2.05680` (routine `L2.01062`), `L2.05677` (Outpost, `L2.08237`) and `L2.05683` (leaving a Shop or Inn, `L2.01850`).
+
+**Confidence.** High for the routines and their order in EN. The builders, the producers, the reader and the LOAD branch are equal in RU; the RU placement tests a second cell slot before it passes over a unit. Medium that the head of the player list is the party's player in every campaign mission: that the list holds only him before the first map was not read.
+
+**Unknown.** Run: EN original, a mission with a hero and two hires; log the units of `L2.00263` in one tick, order the three into one group with L, SAVE, LOAD, and log again.
+
+**Amends.** R2-ENGINE-2176 (its Medium on the order of the world list in play).
+
+**Builds on.** R2-ENGINE-616, R2-ENGINE-1198, R2-ENGINE-2283, R2-ENGINE-2345, R2-ENGINE-2837, R2-ENGINE-2838, R2-ENGINE-3093, R2-ENGINE-3608, R2-ENGINE-5406, R2-ENGINE-5465.
+
+**Evidence.** [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) question 5; plans `03`, `05`, `06`; `evidence/derived/pairs.tsv`.
+
+### R2-ENGINE-6235
+
+EN addresses; the bodies named are equal in RU under the mask, but for the spell apply (R2-ENGINE-6232).
+
+- **Decision.** The group turn `L2.00503` runs when the tick counter modulo 16 is 6, before the commands and the actors. A programme arm calls the idle wrapper `L2.04984`, that the heal routine `L2.05314`, that the support choice `L2.04142`. Each of the last two has one direct call site.
+- **What is chosen.** Heal for the caster when he is hurt, else for the first wounded unit in the order of the routine's list; how badly it is hurt does not count (integer quotient, R2-ENGINE-3818, R2-ENGINE-4865). Else, in the support choice, Shield for the caster, then one drawn unit of the same player: Heal, or at full mana a Defensive spell whose bit it lacks (R2-ENGINE-1244).
+- **Storage.** `L2.06363` stores prepared 8, the target and the spell in the caster's command. Nothing of the friend but two command words, the spell's number and the tick, is written.
+- **Caster's step.** The order routine takes prepared 8 (`L2.05525`): it turns the cast on, or walks when the friend is out of range or not faced. This can be the same tick, since the actors step after the group turn. The apply runs in the caster's step at the end of the wind-up +0x134.
+- **Heal.** Its arm in `L2.01692` adds the health to the target at once (`L2.06848`), if the target's health is above -10 and its word +0x98 is not 0.
+- **Protection.** Spells with an effect build a single-target object and put it into the effect list (`L2.22337`; delivery 1, R2-ENGINE-2004). An ordinary actor's insert is met by the effect pass of the next tick. Its step `L2.03442` gives the effect to the friend, before the actors of that tick. The effect then takes part in the friend's own step.
+
+So the friend's step decides nothing, and its place in the actor list does not change when it is helped.
+
+**Confidence.** High for the bodies and the two single call sites. Medium for "only": from the order routine 672 routines are reached by direct calls and none is the heal routine, the support choice, the idle planner or the cast preparer; 288 indirect calls were not followed. Medium for the exact tick of a protection, by R2-ENGINE-5136.
+
+**Unknown.** Run: EN original, a computer healer beside a wounded friend; log `L2.05314`, `L2.01692` and `L2.03442` with the tick counter.
+
+**Amends.** R2-ENGINE-1420 (its Unknown whether the idle planner runs outside the group pass: no direct call from the order routine).
+
+**Builds on.** R2-ENGINE-926, R2-ENGINE-1244, R2-ENGINE-1262, R2-ENGINE-2004, R2-ENGINE-3818, R2-ENGINE-4544, R2-ENGINE-4980, R2-ENGINE-5136.
+
+**Evidence.** [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) question 6; plans `06`, `07`, `08`; `evidence/derived/reach.tsv`.
+
 ## Second-game left rows set 3: two hands and a shield, signs, death cue, braced weapon, heal list, a target taken away, standing effects, roads, a held scroll, fire light, hidden objects, old bodies, unnamed bytes, long effects, pass count (EXP-2371)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -41613,7 +41785,7 @@ for `L2.02117`; each pair is masked-equal (`generated/derived/compare.tsv`).
 |---|---|---|---|---|
 | R2-ENGINE-1418 | ROM2 flee and back-off cast Teleport at scanRange +1 (back-off: -1) from the hostiles' mean point when it is booked and paid; otherwise the unit walks 3 cells. The spell routines' Invisibility and walk-to-cell arms are unreachable (Medium). | High / Medium | ● active (amended) | [EXP-2181](../experiments/EXP-2181-rom2-heal-withdraw/) |
 | R2-ENGINE-1419 | ROM2 break-off runs once per Group pass per member from the post-step; flee also runs from selector cell 0x16 (cadence Unknown); no flight state is kept in the bodies read; each decision is re-made. | High / Medium / Unknown | ● active (amended) | [EXP-2181](../experiments/EXP-2181-rom2-heal-withdraw/) |
-| R2-ENGINE-1420 | ROM2 Group programmes 1, 2, 3, 5, 18 and 0xff reach a computer mage's heal routine when it lacks a target (programmes 1 and 2 at their post with `L2.00490` nonzero; programme 18 the same with two further gates); programme 19 always. | High / Medium / Unknown | ● active | [EXP-2181](../experiments/EXP-2181-rom2-heal-withdraw/) |
+| R2-ENGINE-1420 | ROM2 Group programmes 1, 2, 3, 5, 18 and 0xff reach a computer mage's heal routine when it lacks a target (programmes 1 and 2 at their post with `L2.00490` nonzero; programme 18 the same with two further gates); programme 19 always. | High / Medium / Unknown | ● active (amended) | [EXP-2181](../experiments/EXP-2181-rom2-heal-withdraw/) |
 | R2-ENGINE-1421 | ROM2 L2.02445 sets +0x40 = HPmax x {0, 2v, 3v}[class] / 100 (v 0, 10 or 30) for owner +0x2c zero units or a passed owner. | High / Medium / Unknown | ● active (amended) | [EXP-2181](../experiments/EXP-2181-rom2-heal-withdraw/) |
 | R2-ENGINE-1422 | No ROM2 heal, support, flee, back-off, post-step or Group arm body read here reads the difficulty word [session]+0xd8; the population is bounded below. | Medium | ● active | [EXP-2181](../experiments/EXP-2181-rom2-heal-withdraw/) |
 
@@ -41751,6 +41923,8 @@ computer mage settles both.
 once per Group pass per member, for a member with no target, or for any member under programme 19.
 
 **Evidence.** EXP-2181 `RESULTS.md` question 2; EXP-2122 `ru-guard-b.txt` (programme 18 gates).
+
+**Amended.** R2-ENGINE-6235: the order routine and the unit step reach neither the idle planner nor the heal routine by direct calls; 462 indirect calls were not followed, so its Unknown is narrowed, not closed.
 
 ### R2-ENGINE-1421
 
@@ -49085,7 +49259,7 @@ byte +8 outside the bodies read (the value 5 is the constructor's constant, Medi
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-2176 | ROM2 group target list +0xa68: sight-marked units appended in world unit list order unless fallback +0xa88 fills it; assignments keep the first strictly least score, so a tie from the sight walk keeps the earlier unit. | High / Medium | ● active | [EXP-2229](../experiments/EXP-2229-rom2-mp-ai/EXP-2229.md) |
+| R2-ENGINE-2176 | ROM2 group target list +0xa68: sight-marked units appended in world unit list order unless fallback +0xa88 fills it; assignments keep the first strictly least score, so a tie from the sight walk keeps the earlier unit. | High / Medium | ● active (amended) | [EXP-2229](../experiments/EXP-2229-rom2-mp-ai/EXP-2229.md) |
 
 ### R2-ENGINE-2176
 
@@ -49132,6 +49306,8 @@ R2-ENGINE-503, R2-ENGINE-123.
 `evidence/native/nav7/scans/ru-ctx-a456c.txt`, `en-ctx-a456c.txt`, `evidence/native/nav8/scans/ru-ctx-a456c-stores.txt`,
 `en-ctx-a456c-stores.txt`, `evidence/native/nav9/scans/ru-ctx-terrain-ctor.txt`, `en-ctx-terrain-ctor.txt`; EXP-2218
 `evidence/native/pass11/listings/ru-assign-L2.02424.txt`; EXP-2212 `evidence/ru-w02-cost-diag-score-assign-sight.txt`.
+
+**Amended.** R2-ENGINE-6234: the order of the world list at a mission start and after LOAD.
 
 ## Teleport withdrawal and the cast router (EXP-2229)
 
@@ -75164,7 +75340,7 @@ unit.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-4870 | ROM2 EN kill walker `L2.04418` removes nothing for a unit not at state 0x10; `L2.04906` (off-map) and `L2.06937` (then health -600) remove a unit from `[L2.00325]+4` with no state or health test; 12 other remover callers not classified. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4870 | ROM2 EN kill walker `L2.04418` removes nothing for a unit not at state 0x10; `L2.04906` (off-map) and `L2.06937` (then health -600) remove a unit from `[L2.00325]+4` with no state or health test; 12 other remover callers not classified. | High / Medium | ● active (amended) | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
 | R2-ENGINE-4871 | ROM2 EN `L2.08245` (vtable `L2.05003` slot `+0x14`): once no member of `this+0x70` is below stage 3 and `+0xb4` runs out, each call ages members below stage 5; a fall below stage 3 after the latch was not read. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
 | R2-ENGINE-4872 | ROM2 EN `map.reg` fields: 20 reads in 8 routines; the scan-ahead keys only in `L2.05175`, refresh and lookup keys in `L2.05544`, `L2.05532`, `L2.06220`, SpeedMultiplier in `L2.06918`, ScanShift in `L2.19133`, `L2.08426`. | High / Medium | ● active (amended) | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
 | R2-ENGINE-4873 | ROM2 EN StaticScanAhead and DynamicScanAhead enter only `L2.05175`, each in `d + max(d/4, S)` stored at `[ebp-0x24]` and in a compare of `[ebp-0x14]` with `d + S`; read as layer limit and counter (Medium). | High / Medium | ● active (amended) | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
@@ -75203,6 +75379,8 @@ EN `allods2.exe` (SHA-256 `0eaa9673...b0c7`). Windows `evidence/nav/p1/q1-bb99.t
 remover without reading the global take the receiver from a register or an argument and were not classified.
 
 **Unknown.** Which game events reach `L2.04906` or `L2.06937` for a unit below 0 health at state 0.
+
+**Amended.** R2-ENGINE-6231: none of the 12 unclassified callers names the actor list as receiver; three take a list from their caller (Medium).
 
 ### R2-ENGINE-4871
 
@@ -78644,6 +78822,8 @@ group turn `L2.00502`, the message dispatcher and the actor step, log the order 
 
 **Amended.** R2-ENGINE-5136: `L2.03435` steps only the units on container +0x2c (cast bodies, R2-ENGINE-1740); ordinary
 units step in `L2.04418`, after the area pass. The place of the command drain before both stands.
+R2-ENGINE-6232: the RU actor step makes the calls of step 5 in the same order as EN.
+R2-ENGINE-6233: step 5 goes on after the command executor with one arm chosen by the state +0x54; the kill award follows outside the step.
 
 ### R2-ENGINE-4981
 

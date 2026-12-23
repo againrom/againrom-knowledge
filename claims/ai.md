@@ -5576,6 +5576,10 @@ retracted; its retained cost/crossing grades stand.
 
 **Evidence.** [EXP-0528](../experiments/EXP-0528-death-lifecycle/EXP-0528.md), [w15-subtick-body.txt](../experiments/EXP-0528-death-lifecycle/evidence/w15-subtick-body.txt), [w16-phase-stepper.txt](../experiments/EXP-0528-death-lifecycle/evidence/w16-phase-stepper.txt), [w26-transient-effect-step.txt](../experiments/EXP-0528-death-lifecycle/evidence/w26-transient-effect-step.txt), [w27-effect-manager.txt](../experiments/EXP-0528-death-lifecycle/evidence/w27-effect-manager.txt), [w14-actor-manager.txt](../experiments/EXP-0528-death-lifecycle/evidence/w14-actor-manager.txt), [w21-client-sweep.txt](../experiments/EXP-0528-death-lifecycle/evidence/w21-client-sweep.txt), [w25-paced-play.txt](../experiments/EXP-0528-death-lifecycle/evidence/w25-paced-play.txt)
 
+**Amended.** `MOVE-470` and `MOVE-471` close the Unknown on insertion and removal during the actor walk; `AI-1658` gives the whole order inside one actor's slot.
+`MOVE-473` raises the joined order (list `+0x2c`, global effects, actor walk) from Medium to High: the three routines are read whole. Full-frame and paint order stay
+Unknown.
+
 ## Missing Player admission and temporary casters
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -16666,3 +16670,48 @@ Windows `evidence/nav/r3-rom1/q17-*.txt`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `SESS-VIEW-031`, `SAV-1437`, `SAV-1487`.
+
+## The order inside one unit's slot (EXP-0775)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1658 | ROM1 actor slot: effects, health test, orders, then one arm: blow or cast. A fallen unit's slot stops before orders; the kill award and the kill count follow its teardown in the walk; the award for a blow is paid in the striker's slot. | High / Medium | ● active | [EXP-0775](../experiments/EXP-0775-unit-walk/) |
+
+### AI-1658
+
+Windows `evidence/nav/r3-rom1/q5-*.txt`, `r4-rom1/q5-*.txt`, `r1-rom1/q1-walk.txt`; tables `r3-rom1/q5-vt-*.txt`, `r6-rom1/q5-actiontable.txt`; census `r3-rom1/q5-c-death.txt`.
+
+Order inside `R0037`, slot `+0x18` of the three actor vtables:
+
+| Step | What | Ends the slot |
+|---|---|---|
+| 1 | action 0x10 (`L05756`) | yes, nothing runs |
+| 2 | attached effects: slot `+0x38` of each, then removal of the finished (`L24796..L24797`) | no |
+| 3 | health 0 or less (`L04385`): order and action are not run; see below | yes |
+| 4 | order executor `R0016` (`L00086`), left out only when `actor+0x3c` is 0 (`R0416`) | no |
+| 5 | one arm by the action word `+0x54`, of 1, 2, 3, 0xd, 0xe, 0xf; any other value goes to the exit | end |
+
+- Pending order and movement are both in step 4. The executor stores 0 in the action word unless it is 2 or 0xf (`L01875..L00540`). With progress running it only
+  continues: a blow, a cast, or the step `R0039` (`L06938`), which moves the unit (`MOVE-GATE-039`). At progress 0 it takes the pending order (`L00548..L00573`)
+  and stores the action. A sleeping group gives action 0x1a and no arm (`L17460..L00089`).
+- Arm 1 (`L01777`) sends the step to the clients. It moves nothing.
+- Blow and cast share arms 3, 0xd, 0xe, so one slot takes one of the two ways and makes no step. A blow may cast the spell of its weapon inside the strike (`L03045`).
+  Phase 0 starts and loads the countdown; a refused cast start leaves with phase 0 (`L04575`, `L04576`). Phase 5 counts down, and at 0 the blow `R0001`
+  (`L00006`) or the cast (`L00007`, `L00008`) happens. Phase 7 is the recovery. Action 3 with a weapon spell may turn into 0xd in the same slot (`L13664`,
+  `L15270`).
+- The blow lowers the victim's health at once (`L04164`); the spell of the weapon follows, then, in the same slot of the striker, the award for the blow (`L03045`,
+  `L04400`), paid when damage is above 0, the victim was alive before and its health is still above -10 (`HERO-XPKILL-203`). The victim's action word is not written.
+  Its fall is handled in its own slot.
+- Death, step 3. First slot at health 0 or less: action 0, mark `+0x13c` = 1, a countdown (`L04556..L04560`). Later slots count down. At its end health -10 or less (a
+  unit with domain byte `+0x4a` above 1 is first set to -1000) gives action 0x10 and the teardown (`L01710`, `L01924`), and the slot ends. Above -10 it waits.
+- Kill award. After that slot the walk itself goes on with the same unit (`L17681..L08149`): out of its Group and its Player's list, out of the world list, onto the
+  dead list, its effects ended; then, for a credited killer of type 0x21 to 0x3f with health not below 0, slot `+0x48` and slot `+0x60` of the killer (`+0x60` is the
+  experience, `R1054`), then + 1 to the killer Player's `+0x48`, or `+0x4c` for a victim of type 0x21 to 0x3f, then the tally `R1484`. So the kill award and the
+  kill count fall at the victim's place in the walk, not in the slot of the killer.
+
+**Confidence.** High for the order, the exits and the award, read as instructions. Medium that no unit moves outside the executor (`MOVE-GATE-039`); Teleport moves its caster in the
+cast (`MAGIC-TELEPORT-370`).
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `AI-474`, `SESS-283`, `MAGIC-464`, `HERO-XPKILL-203`, `HERO-209`, `UNIT-625`, `MOVE-GATE-039`.

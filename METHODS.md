@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 8195. Observation: 143. Static analysis: 7235. Mixed: 817.
+Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 
 ## Ledger ai
 
@@ -752,6 +752,7 @@ Claims labelled: 8195. Observation: 143. Static analysis: 7235. Mixed: 817.
 | AI-1636 | static analysis | ✔ promoted |
 | AI-1646 | static analysis | ✔ promoted |
 | AI-1647 | static analysis | ✔ promoted |
+| AI-1658 | static analysis | ● active |
 
 ## Ledger alm
 
@@ -2440,12 +2441,12 @@ Claims labelled: 8195. Observation: 143. Static analysis: 7235. Mixed: 817.
 | MOVE-PARAM-006 | static analysis | ● active |
 | MOVE-CLAIM-007 | static analysis | ● active |
 | MOVE-WAIT-008 | static analysis | ● active |
-| MOVE-TICK-009 | static analysis | ● active (partially retracted) |
+| MOVE-TICK-009 | static analysis | ● active (amended, partially retracted) |
 | MOVE-STEP-010 | static analysis | ● active (amended, partially retracted) |
 | MOVE-SPEED-011 | static analysis | ● active |
 | MOVE-REFRESH-012 | static analysis | ● active (amended) |
 | MOVE-TICK-013 | static analysis | ● active |
-| MOVE-TICK-014 | static analysis | ● active (contested, partially retracted) |
+| MOVE-TICK-014 | static analysis | ● active (amended, contested, partially retracted) |
 | MOVE-TICK-015 | static analysis | ● active |
 | MOVE-ID-016 | static analysis | ● active |
 | MOVE-TICK-017 | static analysis | ● active |
@@ -2505,7 +2506,7 @@ Claims labelled: 8195. Observation: 143. Static analysis: 7235. Mixed: 817.
 | MOVE-105 | static analysis | ✔ promoted |
 | MOVE-106 | static analysis | ✔ promoted (amended) |
 | MOVE-107 | static analysis | ✔ promoted |
-| MOVE-113 | static analysis | ● active |
+| MOVE-113 | static analysis | ● active (amended) |
 | MOVE-114 | static analysis | ● active (amended) |
 | MOVE-115 | static analysis | ✔ promoted |
 | MOVE-116 | static analysis | ✔ promoted |
@@ -2588,6 +2589,10 @@ Claims labelled: 8195. Observation: 143. Static analysis: 7235. Mixed: 817.
 | MOVE-436 | mixed | ✔ promoted |
 | MOVE-437 | mixed | ✔ promoted |
 | MOVE-438 | static analysis | ✔ promoted |
+| MOVE-470 | static analysis | ● active |
+| MOVE-471 | static analysis | ● active |
+| MOVE-472 | static analysis | ● active |
+| MOVE-473 | static analysis | ● active |
 
 ## Ledger pal
 
@@ -2992,6 +2997,12 @@ Claims labelled: 8195. Observation: 143. Static analysis: 7235. Mixed: 817.
 
 | ID | Method | Status |
 |---|---|---|
+| R2-ENGINE-6230 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6231 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6232 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6233 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6234 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6235 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6170 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6171 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6172 | static analysis | ● active (branch candidate) |
@@ -4326,7 +4337,7 @@ Claims labelled: 8195. Observation: 143. Static analysis: 7235. Mixed: 817.
 | R2-ENGINE-1442 | static analysis | ● active |
 | R2-ENGINE-1418 | static analysis | ● active (amended) |
 | R2-ENGINE-1419 | static analysis | ● active (amended) |
-| R2-ENGINE-1420 | static analysis | ● active |
+| R2-ENGINE-1420 | static analysis | ● active (amended) |
 | R2-ENGINE-1421 | static analysis | ● active (amended) |
 | R2-ENGINE-1422 | static analysis | ● active |
 | R2-ENGINE-1398 | static analysis | ● active (amended, branch candidate) |
@@ -4538,7 +4549,7 @@ Claims labelled: 8195. Observation: 143. Static analysis: 7235. Mixed: 817.
 | R2-ENGINE-2173 | static analysis | ● active |
 | R2-ENGINE-2174 | static analysis | ● active |
 | R2-ENGINE-2175 | static analysis | ● active (amended) |
-| R2-ENGINE-2176 | static analysis | ● active |
+| R2-ENGINE-2176 | static analysis | ● active (amended) |
 | R2-ENGINE-2177 | static analysis | ● active (amended) |
 | R2-ENGINE-2178 | static analysis | ● active |
 | R2-ENGINE-1864 | static analysis | ✔ promoted (amended, branch candidate) |
@@ -5310,7 +5321,7 @@ Claims labelled: 8195. Observation: 143. Static analysis: 7235. Mixed: 817.
 | R2-ENGINE-4891 | static analysis | ● active |
 | R2-ENGINE-4892 | static analysis | ● active (amended) |
 | R2-ENGINE-4893 | static analysis | ● active |
-| R2-ENGINE-4870 | static analysis | ● active |
+| R2-ENGINE-4870 | static analysis | ● active (amended) |
 | R2-ENGINE-4871 | static analysis | ● active |
 | R2-ENGINE-4872 | static analysis | ● active (amended) |
 | R2-ENGINE-4873 | static analysis | ● active (amended) |

@@ -38,12 +38,12 @@ plane that carries occupancy. Each produces its own route list on the actor.
 | MOVE-PARAM-006 | The six `[Path Finding]` scalars — the engine's own names, and the shipped file agrees with the code defaults 7/7. | High | ● active | [EXP-0054](../experiments/EXP-0054-unit-movement/) |
 | MOVE-CLAIM-007 | There IS a reservation: a unit marks the cell it intends to enter, before it enters it. | High / Unknown | ● active | [EXP-0054](../experiments/EXP-0054-unit-movement/) |
 | MOVE-WAIT-008 | When the next cell is occupied the unit waits, facing it — and it neither pushes, swaps, nor steps aside. At step time there is no collision test at all. | High / Medium | ● active | [EXP-0054](../experiments/EXP-0054-unit-movement/) |
-| MOVE-TICK-009 | The per-tick update imposes no priority, so insertion order decides which actor gets a contested cell. | High | ● active (partially retracted) | [EXP-0054](../experiments/EXP-0054-unit-movement/), [EXP-0055](../experiments/EXP-0055-tick-order/), [EXP-0192](../experiments/EXP-0192-mission20-party-boundary/) |
+| MOVE-TICK-009 | The per-tick update imposes no priority, so insertion order decides which actor gets a contested cell. | High | ● active (amended, partially retracted) | [EXP-0054](../experiments/EXP-0054-unit-movement/), [EXP-0055](../experiments/EXP-0055-tick-order/), [EXP-0192](../experiments/EXP-0192-mission20-party-boundary/) |
 | MOVE-STEP-010 | Movement is sub-cell, 1/256 of a cell per axis, and the position is a byte pair per axis. | High | ● active (amended, partially retracted) | [EXP-0054](../experiments/EXP-0054-unit-movement/) |
 | MOVE-SPEED-011 | Speed does not feed the search. | High | ● active | [EXP-0054](../experiments/EXP-0054-unit-movement/) |
 | MOVE-REFRESH-012 | When a route is recomputed — per cell for the dynamic one, per target change for the static one, and nothing is staggered. | High / Medium | ● active (amended) | [EXP-0054](../experiments/EXP-0054-unit-movement/) |
 | MOVE-TICK-013 | The tick loop's container is a pooled doubly-linked list embedded in a 0x20-byte manager at `[L00240]`, its walk is head→tail, and its order is pure insertion history — the only insert operation that exists for it is AddTail. | High | ● active | [EXP-0055](../experiments/EXP-0055-tick-order/) |
-| MOVE-TICK-014 | What fixes the order at map load: the creators' call sequence — campaign party first, then the map's type-6 records in ascending record order — and the list is per-*ticking-thing*, not total. | High / Medium | ● active (contested, partially retracted) | [EXP-0055](../experiments/EXP-0055-tick-order/) |
+| MOVE-TICK-014 | What fixes the order at map load: the creators' call sequence — campaign party first, then the map's type-6 records in ascending record order — and the list is per-*ticking-thing*, not total. | High / Medium | ● active (amended, contested, partially retracted) | [EXP-0055](../experiments/EXP-0055-tick-order/) |
 | MOVE-TICK-015 | How the order changes during play — and death leaves no hole. | High | ● active | [EXP-0055](../experiments/EXP-0055-tick-order/) |
 | MOVE-ID-016 | The runtime id (`actor+0x04`, `SAV-ID-015`'s) is a lowest-free-bit bitmap allocation — creation-ordered only until the first death decays, and never the walk order. | High | ● active | [EXP-0055](../experiments/EXP-0055-tick-order/) |
 | MOVE-TICK-017 | The walk order is NOT preserved across save/load — the saved stream never carries it, and the loader rebuilds it grouped by player. | High / Medium | ● active | [EXP-0055](../experiments/EXP-0055-tick-order/) |
@@ -258,6 +258,8 @@ Committed listings `EXP-0549` `e03-fn-R0402.txt` (`R0402`, whole), `EXP-0386` `c
 
 **Amended.** The teardown typeID range as proof of every list member being Human is partially retracted. Update order and list mechanics stand; PARTY-M20-031 and retracted.md record the correction. EXP-0515 also refutes "map load inserts party then type-6 record order" for the members the join walk places on the new-mission path: the type-6 records are inserted first and those members after the binder (High, `MOVE-114`, [`retracted.md`](retracted.md)). A companion inserted by AddHero between missions stays open (Medium).
 
+**Amended.** `MOVE-472` closes the open case of a companion added by AddHero between missions (Medium): he enters the list with the join walk, behind the type-6 records.
+
 ### MOVE-STEP-010
 
 **Movement is sub-cell, 1/256 of a cell per axis, and the position is a byte pair per axis.** The unit's position object is `actor[4]` = `*(actor+0x10)`: `+0x00` x cell, `+0x01` y cell, `+0x02` the packed cell `(y<<8)\|x`, `+0x04` x fraction, `+0x05` y fraction, **`0x80` = centred**. `R0047` treats `(cell<<8)\|fraction` as one 16-bit value per axis and adds the signed per-axis step `mover+0xb0` / `mover+0xb1` (`TERR-MOVE-056` derives their magnitudes) to it, increments `mover+0xac`, and when the *cell* byte changes calls `R0058` on the ~~new~~ **old** cell (`L06785` loads `word[pos+2]` before `L02039` rewrites it; **corrected by [EXP-0093]**, `claims/retracted.md`) plus `R0050` after the write; when `mover+0xac >= mover+0xaa` it snaps both fractions back to `0x80`. So a cell transit takes `mover+0xaa = ceil(256 / max\|step\|)` ticks and ends exactly at the cell centre, and a unit is *between* cells for most of its life — the packed cell is the near cell, not a rounded one. `R0178` refuses to do anything but continue the transit while either fraction is not `0x80`. The steps are **signed** bytes (`L06786`/`L06787`, sign-extending loads), and one direction-keyed special case (`L06788`/`L06789`, comparisons of `mover+0xae` with 0x1 / 0x5) subtracts 1 from the combined x at `L06790` when both fractions land on 0
@@ -317,6 +319,8 @@ Committed listings `EXP-0549` `e03-fn-R0402.txt` (`R0402`, whole), `EXP-0386` `c
 **Amended.** Building membership remains contested: no Building insert was found over the named insert surface, but untraced wrappers and other tick containers remain open. The record-array to file-order link also remains Medium. The party-first clause is contested by EXP-0514 (`TRIG-MAPORD-105`): the session start `R0512` loads the map, spawns the type-6 records and runs the binder without calling the placement walk `R0065`, whose session-path caller is the join arm of the command executor. Two readings stand: the party is inserted first (this card), or after the map's records, when the join command executes. Neither experiment read when the join command executes relative to the session start, and the walk's caller `L13863` is unclassified. EXP-0515 refutes the party-first clause for the members the join walk places on the new-mission path, High ([`retracted.md`](retracted.md)): the join command is sent after the session start has run the spawner and the binder, and `L13863` is the watchdog arm (`MOVE-114`). A companion that an AddHero command inserted between missions, through the drain caller `R0192` whose callers are not enumerated, would still precede the type-6 records; that case stays contested at Medium. Building membership stays contested; `SAV-1409` reads a second list, walked at the same sub-tick phase, that `R1337` appends to at the Outpost construction sites; whether that list is the one `L18971` walks is Medium. This gives the open Building container a Medium candidate, and `L14620`, the type-4 Shop or Building arm, calls the same append (`ALM-STRUCTREAD-228`).
 
 **Amended (EXP-0624).** The Sack clause is refuted, High (`MOVE-187`, [`retracted.md`](retracted.md)): the insert `R0003` makes at `L16998` adds a Unit named "Ghost" built from `new(0x198)` by `R0501`, not a Sack, so none of the six callers of `R0411` inserts a Sack. That no Sack is a member of the list by another append is Medium (`MOVE-187`). Contradiction C-2 is resolved on the side of `ITEM-SACK-010` and `ITEM-SACK-011` for the `R0003` insert path. The six-caller enumeration stands.
+
+**Amended.** `MOVE-472` closes the case left open for an AddHero command between missions (Medium): it makes no insert into this list, so no member of the party precedes the type-6 records.
 
 ### MOVE-TICK-015
 
@@ -1394,8 +1398,8 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) and C
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MOVE-113 | The mission-end server cull empties the actor registry unconditionally and the stepper does not run before the next binder, so that binder sees the new map's type-6 placements and no previous-map actor, bar out-of-tick inserts. | High / Medium | ● active | [EXP-0515](../experiments/EXP-0515-map-load-registry/) |
-| MOVE-114 | On the new-mission path the members the join walk places enter the registry after the map's type-6 records; a companion an AddHero command inserted between missions would precede them, which stays open. | High / Medium | ● active (amended) | [EXP-0515](../experiments/EXP-0515-map-load-registry/) |
+| MOVE-113 | The mission-end server cull empties the actor registry unconditionally and the stepper does not run before the next binder, so that binder sees the new map's type-6 placements and no previous-map actor, bar out-of-tick inserts. | High / Medium | ● active (amended) | [EXP-0515](../experiments/EXP-0515-map-load-registry/) |
+| MOVE-114 | On the new-mission path the members the join walk places enter the registry after the map's type-6 records; a companion an AddHero command inserts between missions does not precede them (Medium, `MOVE-472`). | High / Medium | ● active (amended) | [EXP-0515](../experiments/EXP-0515-map-load-registry/) |
 
 ### MOVE-113
 
@@ -1407,6 +1411,10 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) and C
 **Confidence.** **High** that the cull empties the registry (`PARTY-ENDCULL-026`; the `w09` read agrees) and that the stepper does not run before the next binder. **Medium** for the cull's order of deletions and the absence of a test before the RemoveAll as read here: `w09` lies past the fourteenth range of the preregistered window budget. **Medium** that nothing else inserts between the cull and the binder: the thread loop's launcher is Unknown (`AI-385`); the callers of `R0192`, of the routines holding `L12785` and `L13886`, and of `R0432` were not enumerated; the grid's stored copy of the registry pointer is not traced.
 
 **Unknown.** Whether a command drained through `R0192`, such as AddHero `0x49`, can execute between the cull and the binder. An actor inserted then would also sit in its owner's flat list. Enumerating the callers of `R0192`, or a save written in town after a hire that shows the hired actor in the registry, settles it.
+
+**Amended.** `MOVE-472` closes the Unknown (Medium): an AddHero command run between the cull and the binder gives the actor an id and a place in the Player's list, and no
+registry node, because the run flag `server+0x2c` is 0. `R0066` has a second direct caller, `L19732` in the chat handler `R0430`, which the executor calls
+(`L13196`). The flag test covers both.
 
 ### MOVE-114
 
@@ -1421,6 +1429,9 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) and C
 **Unknown.** The callers of `R0192`, and so whether a companion hired in town enters the registry before the next map's type-6 records; enumerating them, or a save written in town after a hire, settles it. The order on the SAV restore path, which inserts through `L12539` (`MOVE-TICK-017`).
 
 **Amended.** EXP-0684 (`HERO-255`): `L13863` is a retry of the placement walk inside the watchdog `R1290`, called when `R0070` returns no record for the node, once per three firings that reach the branch after the countdown has reloaded to 2.
+
+**Amended.** `MOVE-472` closes the open alternative (Medium): AddHero `R0066` links into the registry only while the run flag `server+0x2c` is nonzero, and the flag is 0 from the
+mission-end cull to the end of the next map load. The callers of `R0192` are listed in its census. The order on LOAD is there too.
 
 ## Step heading and turn sources
 
@@ -3659,3 +3670,132 @@ footprint is what hits: the hit cell of the square was not logged. Unknown for a
 stop order during the turn.
 
 **Extends.** `MOVE-395`, `MOVE-406`, `MOVE-WAIT-008`.
+
+## One pass of the actor walk: units linked, units unlinked, the party's place (EXP-0775)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-470 | ROM1: a unit linked by the slot of another unit joins at the tail of the world list. It gets its slot in the same pass, or in the next pass when the linking unit was the last. Only a raise was found to link there (Medium). | High / Medium | ● active | [EXP-0775](../experiments/EXP-0775-unit-walk/) |
+| MOVE-471 | ROM1: the walk takes the next unit before it runs a slot, and unlinks a finished unit after its own slot, so no other unit is skipped or run twice. No slot was found that unlinks another unit (Medium). | High / Medium | ● active | [EXP-0775](../experiments/EXP-0775-unit-walk/) |
+| MOVE-472 | ROM1: at a mission start the party stands behind the map's units, in the order of its Player's list `+0x20`. A hire or an AddHero in town only joins that list (run flag 0 there: Medium). A LOAD in a mission orders by Player, Group, member. | High / Medium | ● active | [EXP-0775](../experiments/EXP-0775-unit-walk/) |
+| MOVE-473 | ROM1: in a sub-tick the area pass returns before the actor walk is called, and only one register load stands between the two calls, so nothing there touches a unit's health or place. | High | ● active | [EXP-0775](../experiments/EXP-0775-unit-walk/) |
+
+### MOVE-470
+
+Windows `evidence/nav/r1-rom1/q1-*.txt`; census `q1-c-add.txt`, `q1-c-cast.txt`.
+
+- Walk `R0427`, called once per sub-tick on `[L00240]` (`L01867`). The cursor is a pair on its stack: the list and the next node.
+- Start `R0028`: the head goes into the cursor and `R1334` steps once. A step reads the node, stores its next link `+0` in the cursor and returns its
+  payload `+8` (`L24798..L20044`). So the cursor stands on the next node before the slot is called (`L01868`).
+- After the slot `R0029` tests the cursor (`L24799`). At 0 it returns 0 and the walk ends (`L24800..L24801`); nothing reads the head or the tail again.
+- Insert. `R0411` and `R0032` go through `R0292` to `R0412`: the new node gets next 0 and previous = the old tail (`L24802..L19958`), the old
+  tail's next link gets the new node (`L24803..L19960`), and the tail word gets it (`L19962`).
+
+| Place of the linking unit | Cursor while its slot runs | The new unit |
+|---|---|---|
+| middle | a unit behind it | same pass, after all others |
+| next to last | the last unit, whose next link becomes the new node | same pass, after the last |
+| last | 0, and it stays 0 | next pass |
+
+- A unit linked before the walk of a sub-tick gets its slot in that walk, wherever it was linked from: the command drain and the area pass run earlier in
+  `R0193`, the scripts and the structures' step in `R0147` before that call (`MOVE-473`).
+- The link found inside a slot is the raise of Control Spirit in `R0003`: it takes a body from the dead list (`L24804..L23750`), builds the Ghost, places it and
+  links it at `L16998` (`MAGIC-249`, `MAGIC-251`). The slot reaches `R0003` at `L00008`, through `R0002` (`L00007`, `L03045`) and through `R0269`
+  (`L03043`). No other spell was found to link a unit: the add census has one world-list add in the cast body `R0003`. The AddHero command also summons, but it runs
+  in the command drain, before the walk.
+
+**Confidence.** High for the cursor, its end and the insert, each routine read to its return, and so for the three places. Medium that the raise is the only
+link a slot reaches: the ten adds of `AI-1470` were followed up by direct callers, and computed calls were not.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MOVE-TICK-013`, `AI-474`, `AI-1470`, `MAGIC-251`.
+
+### MOVE-471
+
+Windows `evidence/nav/r1-rom1/q1-walk.txt`, `q2-*.txt`, `r6-rom1/q2-shopvisit.txt`, `r7-rom1/q2-gap.txt`; censuses `r1-rom1/q2-c-*.txt`, `r2-rom1/q2-c-group.txt`,
+`r7-rom1/q2-c-gap.txt`, `q2-d-gap.txt`.
+
+- The unit's own end. The walk calls the slot, then tests action 0x10 (`L17681`) and only then unlinks the unit (`L01926`). The cursor already holds the next
+  node (`MOVE-470`), and the unlink `R0413` rewrites the links of the two neighbours only. So every other unit runs once, in the old order. The finished unit has
+  had its slot.
+- A kill is not an unlink. A blow or a spell lowers the victim's health. Action 0x10 is stored in the victim's own slot (`L01710`) and by the teardown, whose one caller
+  is that slot (`L01924`): the list of writers is that of `SESS-283` (Medium). A victim behind the killer meets its health test in the same pass, a victim before the
+  killer in the next one. It stays in the list, with a slot each pass, until a slot of its own finds the countdown ended and health at -10 or less (`AI-1658`).
+- Other unlinks of the world list, by direct callers:
+
+  | Unlink | Reached from | Time |
+  |---|---|---|
+  | leave routine `R0121` | shop visit `L19938`, script actions `L19939`, `L19940`, `L19941` | command drain; script pass, map load, structures' step |
+  | `R1132` | `L06009`, `L06008` | before the sub-tick |
+  | `R0067` | map load, LOAD | no walk |
+  | RemoveAll `R0033` at `L13878` | mission-end cull `R0826` | no walk |
+
+  Two more calls of the leave routine, `L21365` and `L21366`, lie in small routines with no call and no pointer to them. None of these runs inside the walk. A unit
+  unlinked there has no slot in the walk of that sub-tick, and the others keep theirs.
+- What the walk does not guard. The unlink puts the node on the free list and overwrites its next link (`L24805`) but not its payload (`R2249` stores nothing).
+  If a slot unlinked the unit that comes next, the walk would still run that unit and then follow the free list, so the units behind it would lose the pass. An
+  unlinked unit further behind would lose only its own slot; one before the cursor changes nothing. No path to this was found.
+
+**Confidence.** High for the walk's own unlink, the cursor and the unlink body. Medium that no slot unlinks another unit: the callers are direct ones, and computed calls
+were not followed. Medium for the unguarded case, which is composed from the bodies. Medium that only the unit's own slot ends it: no census of the stores of 0x10 was
+made here.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MOVE-TICK-015`, `MOVE-113`, `AI-470`, `AI-1114`, `SAV-1855`.
+
+### MOVE-472
+
+Windows `evidence/nav/r2-rom1/q3-*.txt`, `r4-rom1/q3-walk2.txt`, `r5-rom1/q3-*.txt`, `r6-rom1/q3-flagload.txt`; census `r2-rom1/q3-c-party.txt`.
+
+- Mission start. `R0099` calls the session start `R0512` (`L06688`), which loads the map and links its type-6 units, and sends the join command after it
+  (`L03843`). The join walk `R0065` then goes through the Player's list `[Player+0x20]` from its head and links each member at the tail (`L23202..L14148`). The
+  hero `Player+0x34` gets another start cell, not another place. A member already on the map is passed over (`L24806`).
+- Behind them come the actors of the mission text's `Humans` key, in the order of its entries (`L17004`, `AI-453`).
+- Among themselves. The order is the order in which they joined `Player+0x20`; every add found is at its tail:
+
+  | Event | Routine | World list |
+  |---|---|---|
+  | new hero | `L07338`, `L22494` | no |
+  | hire in the inn, by type, then by man | `L07344` | no |
+  | AddHero `R0066` | `L24807` | only while the run flag `server+0x2c` is not 0 (`L24808..L17005`); else it takes an id alone (`L17009`) |
+  | joins by script | `L07377` | keeps its place |
+  | fallen hero brought back | `L07337`, then the join walk `L06590` | at the tail |
+  | actor of the `Humans` key | `L22492` | at the tail (`L17004`) |
+
+- The run flag. The constructor stores 0 (`L24809`), the session start 1 after the map load (`L06208`), the end of a mission 0 (`L06209`), a LOAD 1 with a
+  world in the file and 0 without (`L19018`, `L24810`). So an AddHero between missions puts nobody into the world list, and nobody of the party stands before the
+  map's units.
+- After a town. The end of a mission empties the world list and drops the actors whose type word is outside 0x21 to 0x3f from the Player's list; the kept ones stay in
+  their order (`L24811..L24812`). The next join walk uses it.
+- LOAD in a mission. For each Player in list order, each actor of `Player+0x20` from the head, off-map ones left out (`L06795..L08761`). That list was refilled
+  from the Groups in file order, members in Group order (`SAV-1777`). The Player of the party is the first in a campaign (`SAV-1955`), so after a LOAD the party stands
+  before the units of all other Players (Medium).
+- LOAD in a town gives the same refill, so the next mission starts in Group order. A regroup before the SAVE changes it (`SAV-1758`).
+
+**Confidence.** High for the join walk, the two adds of a hire and of AddHero, the flag test and the LOAD loop. Medium that the flag is 0 in town: the writers are those
+of `MISSION-STOP-016`, no census of whole-object copies. Medium for the place of the party after a LOAD, composed with older cards.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `MOVE-114`, `MOVE-TICK-014`, `MOVE-TICK-009`, `MOVE-113`, `TRIG-MAPORD-105`: the open case of a companion added between missions. **Extends.** `MOVE-TICK-017`,
+`SAV-1777`, `PARTY-ORIGIN-010`, `PARTY-ENDCULL-026`, `UNIT-741`.
+
+### MOVE-473
+
+Windows `evidence/nav/r1-rom1/q4-*.txt`, `r5-rom1/q4-stepper.txt`.
+
+- `R0193`, read whole: counter + 1, command drain (`L09146`), area pass `R0426` (`L01866`), load of `[L00240]` into `ecx` (`L13489`), actor walk `R0427`
+  (`L01867`), flush (`L09336`). The order is that of `MOVE-426` and `MAGIC-435`; the empty gap is what this card adds.
+- The area pass has two parts, one after the other: the slots `+0x18` of the list `+0x2c`, then the effect list `R0641` (`L03066`). Its effects can change health
+  before any unit of the walk runs.
+- The list `+0x2c` holds the temporary casters that `R0914` builds and appends (`L06032`, `AI-618`). A caster built during the walk, as by a trap a unit steps on,
+  waits for the area pass of the next sub-tick (`MAGIC-435`).
+- Before the sub-tick, at old counter 6 mod 16 the group and script pass runs, at 12 mod 16 the regeneration, structure and leaving-player passes (`L00848..L14432`).
+
+**Confidence.** High: both routines and the stepper up to the call are read.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MOVE-426`, `MAGIC-435`, `AI-474`, `SESS-283`.

@@ -1035,3 +1035,18 @@ The heading of the zero vector is 224 and the distance is 1, so the in-position 
   the load quotient changes, a piece carries an effect, or the shield takes a two-handed weapon off (UNIT-764).
 - When a player leaves a network session every unit of his list goes off the map with owner 0 and health -50, raised Ghosts too (the raise gives a Ghost no timer), and none becomes a body. A fallen unit leaves
   the list at the pass after its teardown (UNIT-765, High / Medium).
+- A unit that another unit's slot links into the world list (the raise of Control Spirit) stands at its tail. It gets its slot in the same pass, or in the next pass when the
+  linking unit was the last of the list (MOVE-470, High / Medium).
+- The walk takes the next unit before it runs a slot, and it unlinks a finished unit after its own slot, so no other unit is skipped or run twice (MOVE-471, High / Medium).
+- At a mission start the party stands behind the map's units, in the order of its Player's list; a hire or a companion added in town only joins that list. After a LOAD the walk goes
+  by Player, Group and member (MOVE-472, High / Medium).
+- Between the area pass and the actor walk of a sub-tick nothing touches a unit's health or place (MOVE-473, High).
+- One slot of a unit runs its attached effects, tests health, runs the order (a step moves the unit there), then one arm: a blow or a cast. A fallen unit gets no order;
+  the kill award and the kill count follow its teardown in the walk, at the victim's place; the award for a blow is paid in the striker's slot (AI-1658, High / Medium).
+
+- Second game: a unit linked into the actor list while the list is walked goes to the tail. It takes its first step in the same tick, unless the unit whose step links it is the last of the list when the walk takes it; then it steps in the next tick (R2-ENGINE-6230, High).
+- Second game: a unit unlinked in its own step makes the walk skip nobody. Another unit is unlinked in a step only by the script of a Pointer (Medium). If that is the next unit of the list, it still steps, and units behind it can lose the step (R2-ENGINE-6231, High / Medium, amending R2-ENGINE-4870).
+- Second game: the step of one unit makes the same calls in the same order in RU and EN. RU has extra tests in Summon and Control Spirit and one extra test in the weapon blow (R2-ENGINE-6232, High, amending R2-ENGINE-4980).
+- Second game, one step of one unit: its effects; then its health, and at 0 or below only fall or death; else its order with the movement; then one arm by its state: movement report, sack, blow or cast, building. The blow's body lowers the target's health and stores no state, and the victim falls in its own next step. The kill award and the kill count follow the victim's step, in the walk (R2-ENGINE-6233, High / Medium, amending R2-ENGINE-4980).
+- Second game: at a mission start the actor list holds the map's units in file order, then the party in the order of its player's unit list: the order of joining, or after a LOAD the order by group and member. After LOAD the order is by player, then by group, then by member; that the party's player is the first is Medium (R2-ENGINE-6234, High / Medium, amending R2-ENGINE-2176).
+- Second game: a computer mage chooses a Heal or a protection for a friend in the group pass (that no other pass does: Medium) and casts it in his own step. Heal adds the health there. A protection reaches the friend in the effect pass of the next tick (Medium) (R2-ENGINE-6235, High / Medium, amending R2-ENGINE-1420).

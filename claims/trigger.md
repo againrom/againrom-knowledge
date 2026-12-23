@@ -582,6 +582,9 @@ A scan that finds the actor under one condition and not another, such as a prima
 
 **Amended.** EXP-0684 (`HERO-255`) adds the exact guards of the third walk caller `L13863` in the watchdog `R1290` and counts 16 stores with displacement `0x11c`, one of them the singleton constructor's 0 (Medium); the Unknowns on `L13863` and on the writers by displacement are narrowed there.
 
+**Amended.** `MOVE-472` closes the open case of a companion added between missions (Medium): AddHero makes no registry insert while the run flag `server+0x2c` is 0, so the whole party follows the
+type-6 records.
+
 ### TRIG-MAPNAME-106
 
 - The spawner writes `actor+0x80` at one site, `L04513`, on the npc arm (`rec+0x48 & 1` in the Humans band). The value is `R0918`'s output: the text `main\text\npcnames.txt` (`L13867`) with leading lines removed, cut at the next CR. For a fixed `DataBinID` it is line n of npc section n (`L13868`..`L13869`); for `DataBinID` 26 it is line `selector + 21` (`L13870`..`L13871`).

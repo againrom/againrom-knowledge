@@ -1552,3 +1552,11 @@ A wide unit placed on a taken cell holds only the cells before it in row order; 
 - When a player leaves a network session every unit of his list goes off the map with owner 0 and health -50, raised Ghosts too (the raise gives a Ghost no timer), and none becomes a body. A fallen unit leaves
   the list at the pass after its teardown (UNIT-765, High / Medium).
 - With resistance not below 0, no spell lifetime reaches the 9600 of the Effect timer up to power 100; the longest word is 6312, of Invisibility (MAGIC-923, High / Medium).
+- A unit that another unit's slot links into the world list (the raise of Control Spirit) stands at its tail. It gets its slot in the same pass, or in the next pass when the
+  linking unit was the last of the list (MOVE-470, High / Medium).
+- The walk takes the next unit before it runs a slot, and it unlinks a finished unit after its own slot, so no other unit is skipped or run twice (MOVE-471, High / Medium).
+- At a mission start the party stands behind the map's units, in the order of its Player's list; a hire or a companion added in town only joins that list. After a LOAD the walk goes
+  by Player, Group and member (MOVE-472, High / Medium).
+- Between the area pass and the actor walk of a sub-tick nothing touches a unit's health or place (MOVE-473, High).
+- One slot of a unit runs its attached effects, tests health, runs the order (a step moves the unit there), then one arm: a blow or a cast. A fallen unit gets no order;
+  the kill award and the kill count follow its teardown in the walk, at the victim's place; the award for a blow is paid in the striker's slot (AI-1658, High / Medium).
