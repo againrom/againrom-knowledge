@@ -365,5 +365,7 @@ that the byte depends on the layout. — TEXT-140, TEXT-LOWER-006
 - Drop Gold shows `dialogs.txt` rows 48 and 49 in two centred lines at y 20 and y 40, (210,210,210). The purse does not change them. — MENU-504
 - Drop Gold's frame is the nine pieces of `lm.256`. The pack strip is `InvFrame.bmp`, the spell panel `SpellBook.bmp`; wider screens add side
   pictures (Medium that no other frame is drawn). — MENU-506
+- The outcome page has the nine `lm.256` pieces: 296x168 after a win, 488x168 after a loss, centred. The minimap box is `CrystalR.bmp` (160x158). The character pane is
+  `TextBackR.bmp` or, in the tall layout, `HumanBackR.bmp`; the character box of hero creation is `FullStatsL.bmp` (all 160x242, places Medium). — MENU-509
 - The hover box of `MENU-128` draws its text at (160,120,50) with a shadow of (8,8,8), for items, spells and commands alike. `Ball.bmp` is drawn with black
   transparent. — TEXT-326

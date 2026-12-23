@@ -5981,7 +5981,7 @@ the save reader.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-358 | ROM2 Human raw64 +0xd4 holds modifier to-hit at block +0x12/+0x13 and damage base/spread at +0x20/+0x21; the read Unit SAVE/LOAD transfers it before held-item references; complete post-LOAD order is Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2132](../experiments/EXP-2132-rom2-weapon-effect-base/RESULTS.md) |
+| R2-SESSION-358 | ROM2 Human raw64 +0xd4 holds modifier to-hit at block +0x12/+0x13 and damage base/spread at +0x20/+0x21; the read Unit SAVE/LOAD transfers it before held-item references; complete post-LOAD order is Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2132](../experiments/EXP-2132-rom2-weapon-effect-base/RESULTS.md) |
 
 ### R2-SESSION-358
 
@@ -5996,6 +5996,8 @@ Conditional on the ordinary equip route completing and no later writer, saved mo
 **Unknown.** Whether a complete cold LOAD later changes or reapplies these values. Read the reconstruction/postload chain and compare a controlled original-made save before/after cold LOAD, one update, unequip and resave; the exact case is specified in the evidence experiment.
 
 **Evidence.** [EXP-2132](../experiments/EXP-2132-rom2-weapon-effect-base/RESULTS.md), stage01 RU block transfer, stage02 EN block transfer and Unit bodies, stage04 Weapon bodies; R2-ENGINE-208/209/210 retain their existing grades.
+
+**Amended.** R2-ENGINE-5883: for a creature LOAD ends with the bytes as saved; no equip, fold or recode follows (Medium).
 
 ## Saved facing and the Restart save
 

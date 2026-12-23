@@ -1656,3 +1656,44 @@ Windows `evidence/nav/r4/q21-*.txt`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `AI-452`, `AI-1410`, `TRIG-BINDORDER-101`.
+
+## Units that triggers take off the field (EXP-0766)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-287 | ROM1 campaign: triggers of nine maps (60, 70, 80, 90, 120, 131, 140, 141, 150) take 125 units off the field; each stays in the client's drawable map (Medium). All but three units of 60.alm have a trigger that returns them. | High / Medium | ✔ promoted | [EXP-0766](../experiments/EXP-0766-rom1-route-leftovers/) |
+
+### TRIG-287
+
+Tables `evidence/census/offmap.txt` (every node) and `evidence/census/offmap-units.txt` (every unit), `corpus.py`; both install roots, equal. Population: the 28 maps of
+`scenario.res`. Numbers of triggers and actions are positions and ids in the map file.
+
+| Map | Trigger | Units taken off | Returned by trigger |
+|---|---|---|---|
+| 60.alm | 1 | 70, 120 | 3, 2 |
+| 60.alm | 10 | 168, 169, 170 | 16, 17, 18, at the cell of 116, 115, 119 |
+| 60.alm | 16, 17, 18 | 116, 115, 119 (instant 18) | none |
+| 70.alm | 4 | 98, 124 | 3, 2 |
+| 80.alm | 3 | 136 | 4 |
+| 90.alm | 1 | 88, 133 | 2, 3 |
+| 90.alm | 10 | groups 115 (42 to 49) and 116 (50, 56, 60, 66, 67, 68) | 12, 11 |
+| 120.alm | 1 | group 13 (162, 165, 166, 168 to 171) | 0 |
+| 131.alm | 18 | 325, 326, 327, 537 | 10, 10, 10, 21 or 23 |
+| 131.alm | 19 | 324 | 10 |
+| 140.alm | 11 | group 30 (47, 48, 51, 71, 72, 73) | 9 |
+| 141.alm | 2 | 106 | 5 |
+| 150.alm | 26 | 188 and groups 19 (24 units), 1 (20), 20 (4) | 15, 0, 2, 3 |
+| 150.alm | 27 | groups 29 (3), 15 (9), 7 (16), 31 (2) | 5, 7, 9, 10 |
+
+- Nodes with no trigger, without effect: instant 16 for units 115, 116, 119 on 60.alm, 39 on 70, 35 on 80, 59 on 91 and 150 to 155 on 120.
+- No unit of the table belongs to slot 1, and no trigger hands one to another Player. So the owner's client, for which message 0x74 clears the bit at once (`UNIT-712`), is
+  never the human player's own in a single-player game.
+- The members of a group are those of the map file. A member that has died or joined another Group before the trigger is not taken off.
+- The client keeps the drawable with `+0x18c` bit 0x80 set: lower plane (`ANIM-330`), no minimap mark (`ANIM-157`).
+
+**Confidence.** High for the nodes, triggers and units; the node counts equal `TRIG-OFFMAP-041` (29, of them 17 in triggers) and `TRIG-MAPGROUP-043` (3 and 11). Medium for "stays in the
+drawable map": it rests on `UNIT-712`, and no census of removals was made. Whether a trigger's conditions can be met was not judged.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `UNIT-712`, `TRIG-OFFMAP-041`, `TRIG-RETURN-042`, `TRIG-MAPGROUP-043`.

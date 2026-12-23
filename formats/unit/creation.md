@@ -323,5 +323,6 @@ In one EN run a script number still named its actor after the LOAD, though a mem
 
 - The map spawner stores the unit number `+0x08`; no store by another maker is known (Medium). The heap block is not cleared, so a hero, a hired man and a
   summoned creature then hold leftover memory there (Medium). It was 0 in 33 saved records of made heroes. LOAD restores the saved number (UNIT-697, High / Medium).
+  No trigger of a shipped campaign map names the number of a person carried to it (UNIT-735, High / Medium).
 - `#summon` places a creature within -1 to +2 cells of the hero by 6 random tries, then in the 3 by 3 square in order. No free cell: the creature is deleted.
   In mode 1 a Humans row becomes a player character with type 0x21 or 0x23 plus the sex bit (UNIT-698, High / Medium).

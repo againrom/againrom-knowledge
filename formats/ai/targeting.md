@@ -928,6 +928,7 @@ Second game, common set 2:
 - A town file holds the last mission's view options (SAV-1952, SAV-1470, High / Medium).
 - A mission entry sends the autohealing command, which derives every actor of the Player. Until then a hero who lay fallen at the victory keeps the halved defence unless an item, a load step, training or an effect derives him; Medium for no other derive (UNIT-709, High / Medium).
 - The hire writes no Token `+0x08` of a Unit and the LOAD binder reads it as an id; that it holds allocator residue is Medium. The 24 saved units of row 26 agree with the hire constructor except in `+0x50`, read as the action clock (Medium); that they were hired is Medium (SAV-1953, SAV-1954, High / Medium).
+  In three EN saves of mission 150 (original authorship Medium), 13 of the human Player's 15 siege units hold a nonzero number there, two of them 128, which a map unit holds too (SAV-1963, High / Medium).
 - Gold held in the hand stays there through Escape and the F-keys, and the saved purse holds it (MENU-485, High / Medium).
 
 ## Domain byte, wide movers, unit numbers and lost scrolls (first game)
@@ -940,6 +941,8 @@ Second game, common set 2:
   read address 0x10. Actions and claims of the members are cleared, the pending order is kept (AI-1624, High / Medium).
 - The unit number `+0x08`. The map spawner stores one; no store by another maker is known (Medium), so a made hero, a hired man and a summoned creature keep
   leftover memory (Medium): 0 in 33 saved records of made heroes. A person carried to the next map keeps his old number (UNIT-697, High / Medium).
+  No trigger of a shipped campaign map names the number of a person carried to it (UNIT-735, High / Medium).
+- The first minimap paint of a mission marks no object: no cell is in sight before the first map step (MENU-508, High / Medium).
 - A dying body can come back above 0 health without a heal: poison with a protection above 100 adds health and does not reset the dying mark. Speed stays
   halved, and the kept order runs again (UNIT-699, High / Medium).
 - A structure's drawable starts with animation phase 0 at mission start and after LOAD (UNIT-700, High / Medium).

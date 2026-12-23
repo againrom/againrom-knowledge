@@ -368,5 +368,5 @@ The speaker test on drawable `+0x7c` reads the selected flag (UNIT-440).
 In one EN run selecting a hired unit by its group key while the hero held a pack item put the item back at the front
 of the hero pack; the release over the hired figure did nothing (UNIT-603, Medium).
 
-The speaker chooser reads one cell past its list on a draw of 32767. The cell is outside the block for 1, 5, 9, 13 and so on members, else a spare cell that was never
-cleared, and it is used without a test. Its value is Unknown. — UNIT-722
+The speaker chooser reads one cell past its list on a draw of 32767 and uses it without a test (UNIT-722). For lists of up to 41 members the cell lies in the spare bytes
+of the list's own 16-byte heap paragraph. Neither the chooser nor the heap pool writes it; it keeps what an earlier owner left. Its value is Unknown. — UNIT-734

@@ -4138,9 +4138,9 @@ player; watch the program at `L17665`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-721 | ROM1 `#kill <name>` with a name that no Player has does nothing and sends no notice, neither 6 nor 7. When it kills, notice 7 carries the killed Player's number, not that of the Player who typed it. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
-| UNIT-722 | ROM1 speaker chooser: a draw of 32767 reads one past the array: outside the block when the member count equals a block capacity (1, 5, 9, 13 and so on), else a never-cleared spare cell; used as a unit untested. Value Unknown. | High / Unknown | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| UNIT-722 | ROM1 speaker chooser: a draw of 32767 reads one past the array: outside the block when the member count equals a block capacity (1, 5, 9, 13 and so on), else a never-cleared spare cell; used as a unit untested. Value Unknown. | High / Unknown | ✔ promoted (amended) | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
 | UNIT-723 | ROM1 diplomacy bit 2 (value 4) mutes one player's chat: the client drops his text lines and their sound. No other reader of the bit alone was found; the server stores it and sends it back. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
-| UNIT-724 | ROM1 world-map route: the pixel list holds start node, corridor pixels and end node. The walk tries neighbours x-1, x, x+1, inside each y-1, y, y+1. Only a node pixel ends it; a side branch without a node leaves its pixels in the list. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| UNIT-724 | ROM1 world-map route: the pixel list holds start node, corridor pixels and end node. The walk tries neighbours x-1, x, x+1, inside each y-1, y, y+1. Only a node pixel ends it; a side branch without a node leaves its pixels in the list. | High | ✔ promoted (amended, partially retracted) | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
 
 ### UNIT-721
 
@@ -4169,6 +4169,9 @@ Windows `evidence/nav/r2-rom1/q14-*.txt`. Chooser `R2089`, append `L24454`.
 
 **Extends.** `VIDEO-068`.
 
+**Amended.** By `UNIT-734`: a cell past a full block of up to 41 members lies in the spare bytes of the same 16-byte paragraph, not in another
+block. What it holds stays Unknown.
+
 ### UNIT-723
 
 Windows and censuses `evidence/nav/r3-rom1/q26-*.txt`.
@@ -4194,6 +4197,9 @@ Windows `evidence/nav/r1-rom1/q5-*.txt`. Routines `R1531`, `R1943`, `R1532`; map
 **Confidence.** High: the three routines are read to their ends.
 
 **Extends.** `TOWN-116`.
+
+**Amended.** By `UNIT-733`: the walk returns after its first deeper call, so no earlier pixel is looked at again, and a walk can also end
+without a node. The end nodes, the neighbour order, the marks and the kept pixels stand. See `retracted.md`.
 
 ## Structures, hidden units and a fallen hero
 
@@ -4269,7 +4275,7 @@ Windows `evidence/nav/r20-rom1/q19-*.txt`, `r21-rom1/q19-send.txt`; censuses `r2
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-697 | ROM1: the map spawner stores actor `+0x08`; heap and constructor leave it. 33 saved made heroes hold 0. That no other maker stores it, so hired and summoned actors keep leftovers, is Medium. A carried person keeps his number. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| UNIT-697 | ROM1: the map spawner stores actor `+0x08`; heap and constructor leave it. 33 saved made heroes hold 0. That no other maker stores it, so hired and summoned actors keep leftovers, is Medium. A carried person keeps his number. | High / Medium | ✔ promoted (amended) | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
 | UNIT-698 | ROM1: `#summon` places each creature by the hero: 6 random cells from -1 to +2 on each axis, then the 3 by 3 square. With no free cell the creature is deleted without a message (Medium). Mode 1 makes a Humans row a player character. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
 | UNIT-699 | ROM1: poison with a protection above 100 can raise a dying body above 0 without the reset of a heal. The body keeps its dying mark and halved speed; action and state are 0, the pending order stays, and the next tick runs it (Medium). | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
 | UNIT-700 | ROM1: a structure drawable starts with phase `+0x70` 0 at mission start and after LOAD, because the client builds it from a server message each time. Only the step `R1839` writes it later; while `+0x78` is not 0 the phase waits. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
@@ -4296,6 +4302,9 @@ read, and no census of `+0x08` stores was made. Medium for 0 as the usual value:
 **Unknown.** The value in a hired man and in a summoned creature: no record of one was identified. Run: any mission with a hire, SAVE, read the dword.
 
 **Extends.** `MAGIC-413` (the same allocator), `AI-1601`, `TRIG-TARGETID-032`, `UNIT-BIND-131`.
+
+**Amended.** By `UNIT-735`: equal numbers exist on ten campaign maps, and no trigger names one. By `SAV-1963`: 15 siege units of the human Player in
+three saves (original authorship Medium), hired by their type (Medium), hold leftover numbers, 13 of them nonzero.
 
 ### UNIT-698
 
@@ -4376,3 +4385,97 @@ computed here.
 **Unknown.** Whether an item or a cheat can bring a living person's maximum to 0. Run: lower Body to 0 on a living unit, select it, and record the fault address.
 
 **Extends.** `TERR-227` (its Unknown), `UNIT-343`, `UNIT-268`, `HERO-HP-005`.
+
+## The dead end of a world-map route walk and the cell behind the speaker list (EXP-0766)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-733 | ROM1 world-map route: a walk always returns 0, so it follows one chain and never goes back to try another neighbour. A dead end keeps its pixels in the list and the next walk from the node appends to them. | High | ✔ promoted | [EXP-0766](../experiments/EXP-0766-rom1-route-leftovers/) |
+| UNIT-734 | ROM1 speaker chooser: the cell read at a draw of 32767 lies in the spare bytes of the list's own heap paragraph (lists up to 41); chooser and pool never write it. Its value, left by an earlier owner, is Unknown. | High / Unknown | ✔ promoted | [EXP-0766](../experiments/EXP-0766-rom1-route-leftovers/) |
+
+### UNIT-733
+
+Windows `evidence/nav/r1-rom1/q1-*.txt`, `evidence/nav/r2-rom1/q1-build-2.txt`; run on the shipped map `evidence/census/routewalk.txt` (`routewalk.py`).
+
+- Walk `R1532`. All its paths meet at `L24474` and leave with 0 (`L24475`). The paths are: no free neighbour, a node pixel appended, and a deeper call that
+  came back.
+- The call inside the walk is followed by a test of that value and a jump to the same exit (`L24472..L24473`). The code that would go on with the next
+  neighbour (`L24476..L24477`) stands behind the test and never runs.
+- So one walk takes the first free pixel in the scan order at each step. It ends at a node pixel other than the start, or where no free neighbour is left.
+- Builder `R1943` does not read the returned value. It takes the count of the list after the walk (`L24478..L24479`):
+
+| Count and last point | What the builder does |
+|---|---|
+| 1 | goes to the next start node |
+| above 1, last point is a node, its slot is empty | stores the segment and its reverse, resets the list to the start node, walks again from the start node |
+| above 1, last point is no node, or the slot is filled | stores nothing, keeps the list, walks again from the start node |
+
+- "Again" is the test `count > 1` at `L24480..L24481`, with the count taken before the reset. The list is reset only at `L24482`, behind a stored segment.
+- Marks are never cleared between walks or start nodes. The pixels behind a junction of a dead end can be reached only by a later walk that starts elsewhere.
+- A walk that adds nothing to a kept list would repeat without an end. It does not happen on the shipped map.
+- Shipped `PathMap.bmp` (one file in RU and EN): 81 nodes, 173 walks, 90 segments, 2 dead ends. Both dead ends are followed by a walk that finds a node, so 2 stored
+  segments hold a gap: node (180,193) to (183,212), 23 points, 3 of them from the dead end; node (210,170) to (240,163), 64 points, 31 of them from the dead end.
+
+**Confidence.** High: the walk, the builder and its loop are read to their ends. The counts are those of a program that follows the instructions, not of a run of the
+original; `EXP-0194` got the same two gaps with another program.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `UNIT-724` (its clause that the walk goes on with the next neighbour). **Extends.** `TOWN-116`, `TOWN-141`, `TOWN-144`.
+
+### UNIT-734
+
+Windows `evidence/nav/r3-rom1/q2-*.txt`, `evidence/nav/r4-rom1/q2-*.txt`, `evidence/nav/r5-rom1/q2-release.txt`, `evidence/nav/r17-rom1/q2-*.txt`; append `L24454` read in `UNIT-722`.
+
+- The value `UNIT-722` leaves open is the dword at `data + 4 * count`, returned as the speaking unit when `rand()` gives 32767 (1 of 32768 draws). At every other draw
+  the cell is not read.
+- The list block comes from `R0747`, `R0722`, `R0748` and `R1567`. The last rounds the size up to 16 bytes. A size of at most 0x1e0 goes to the small-block
+  pool `R1568`.
+- Capacities 1, 5, 9 and so on up to 41 need 16k + 4 bytes. The paragraph then holds 12 spare bytes, and the cell behind a full block is the first of them. So it
+  does not reach another block. With free capacity the cell lies in the block itself.
+- The append clears and writes only cells below the new count. The pool writes its page header on allocation and on release (`R1568..L24483`, `L08173..L24484`,
+  `L21486..L24485`), its first 0x100 bytes, and no byte of the data.
+- So the cell holds what an earlier owner of the same paragraph wrote at that offset, or 0 when no owner wrote there since the page came from the system.
+
+**Confidence.** High for the place of the cell and for "not written". Unknown for the value: it depends on the allocations before the click.
+
+**Unknown.** The value in play. Run: EN original, mission 1, one selected hero; break at `L24486` at ten voice answers and read the dword at `[ebp-0x4c] + 4 * [ebp-0x48]`.
+
+**Amends.** `UNIT-722` ("outside the block" is outside the requested size, not outside the paragraph). **Extends.** `VIDEO-068`, `SAV-HUMALLOC-504`.
+
+## Numbers of carried persons on the campaign maps (EXP-0766)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-735 | ROM1 campaign maps: no trigger names a unit number that a person carried in could hold (6, 151, 245, 443; or 0). Only 120.alm has such nodes, two for unit 151, and no trigger uses them. Who is carried is Medium. | High / Medium | ✔ promoted | [EXP-0766](../experiments/EXP-0766-rom1-route-leftovers/) |
+
+### UNIT-735
+
+Table `evidence/census/carried-numbers.txt` (`corpus.py numbers`), both install roots. Population: the 28 maps of `scenario.res`, 2,333 unit records, all action and
+condition nodes (1,465 in RU, 1,467 in EN), 415 and 417 triggers. The loose `.alm` files of the install directories are not campaign maps and were not read.
+
+- Persons who can be carried, by `HERO-JOIN-120`: the person of 40.alm (number 6, Brian), of 70.alm (151), of 100.alm (245), of 140.alm (443), and the town companion of mission
+  30, who has no map number. Numbers of a primary hero and of the town companion were 0 in every save read (`UNIT-697`).
+- Map records with the same number on another map:
+
+| Number | Later maps, owner slot of the map unit | Earlier maps |
+|---|---|---|
+| 6 | 80 (4), 101 (2), 110 (2) | 20 (2), 31 (3) |
+| 151 | 90 (4), 100 (6), 120 (5), 131 (4), 140 (2), 150 (3), 151 (3) | 60 (3) |
+| 245 | 131 (4), 151 (3) | 50 (2) |
+| 443 | none | none |
+
+- Nodes that name one of them outside the person's own map: 120.alm action 3 (instant 16) and action 9 (instant 17), both unit 151. No trigger holds either action.
+- Every number below 10001 that a node names exists on its map, no map has a unit 0, no map has one number twice, and no node names unit 0. The EN 100.alm has two
+  conditions and two triggers more than the RU one; among the nodes that name one of these numbers the only difference is EN condition 44, for unit 245, which no trigger
+  uses.
+- A script group reference holds a Group number, not a unit number. `SAV-1340` covers it.
+- If a script did name one, the map unit would win. The binder reads each Player's list after the world list, in Player order, and the last entry stays
+  (`UNIT-BIND-131`). The carried person is in Player 1's list; every map unit above has an owner slot of 2 or more.
+
+**Confidence.** High for the counts. Medium for the list of carried persons, taken from `HERO-JOIN-120`, and for the numbers 151, 245 and 443: only 6 was seen in a save after
+the join.
+
+**Unknown.** The loot and spell records of a map also name units by number (`ALM-T9BIND-334`); they were not searched. A hired man can hold any number (`SAV-1963`).
+
+**Amends.** `UNIT-697` (its Result: the equal numbers exist, no trigger uses one). **Extends.** `UNIT-BIND-131`, `HERO-JOIN-120`.

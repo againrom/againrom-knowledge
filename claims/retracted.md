@@ -1888,3 +1888,10 @@ on evidence already committed.
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
 | `R2-ENGINE-5082` (the +0x50 value of a joined companion only; +0x54, the list, the group and every other item stand) | Verbatim: "so the companion joins with order 0 and state 0" | Medium | [EXP-2360](../experiments/EXP-2360-rom2-saves-1/EXP-2360.md), R2-ENGINE-5854 | `L2.04401` runs after the store of 0 and stores 0xb; the producer then calls the stand-down (`L2.17526`), which stores 12. | **REFUTED** — partially retracted |
+
+## EXP-0766: the world-map route walk and the first minimap paint
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `UNIT-724` (what follows a branch without a node, and what ends a walk; the end nodes, the neighbour order, the marks and the kept pixels stand) | Verbatim: "Only a node pixel ends it" and "When a branch meets no node, the loop goes on with the next neighbour of the earlier pixel." | High | [EXP-0766](../experiments/EXP-0766-rom1-route-leftovers/EXP-0766.md), UNIT-733 | `R1532` returns 0 on every path and its own call site leaves on 0 (`L24472..L24473`). A walk without a free neighbour ends there; the builder starts a new walk from the node with the kept list. | **REFUTED** — partially retracted |
+| `MENU-505` (the content of the first paint only; the sends, the gates and the order stand) | Verbatim: "paints terrain and marks of objects received by then (which ones: not checked)" | High / Medium | [EXP-0766](../experiments/EXP-0766-rom1-route-leftovers/EXP-0766.md), MENU-508 | A mark needs bit 14 at its cell, which only the map step sets, and the first step follows the paint (Medium). A new mission has no seen cell, so the background covers the terrain. | **REFUTED** — partially retracted |

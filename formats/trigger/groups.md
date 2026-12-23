@@ -246,3 +246,6 @@ and stored new addresses (MOVE-436).
 ## The client's mark of a unit taken off the map
 
 Taking a unit off the map sends message 0x74 with 1 to all and then with 0 to its owner; the return sends 0 to all. The client keeps it as bit 0x80 of the drawable's `+0x18c`. (UNIT-712, High / Medium)
+
+Triggers of nine campaign maps take 125 units off the field: 60, 70, 80, 90, 120, 131, 140, 141 and 150. All have a trigger that returns them, except units 115, 116 and 119 of
+60.alm, which instant 18 replaces by 169, 168 and 170. (TRIG-287, High / Medium)

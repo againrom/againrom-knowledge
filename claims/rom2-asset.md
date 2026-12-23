@@ -4564,7 +4564,7 @@ is taken from R2-ENGINE-319, and no census of every writer of byte +0x4a was mad
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-343 | Of 180 ROM2 Units rows (EN equals RU) 165 carry attackKind -1 and 15 kind 3; the R2-ENGINE-1607 decode, at Medium, gives the row's min and max for 167 rows, other digits for 12 (Spider.5 45..2010 if flag clear), none for F_Skeleton.5. | High / Medium | ● active | [EXP-2193](../experiments/EXP-2193-rom2-combat-stats/RESULTS.md) |
+| R2-ASSET-343 | Of 180 ROM2 Units rows (EN equals RU) 165 carry attackKind -1 and 15 kind 3; the R2-ENGINE-1607 decode, at Medium, gives the row's min and max for 167 rows, other digits for 12 (Spider.5 45..2010 if flag clear), none for F_Skeleton.5. | High / Medium | ● active (amended) | [EXP-2193](../experiments/EXP-2193-rom2-combat-stats/RESULTS.md) |
 
 ### R2-ASSET-343
 
@@ -4606,6 +4606,9 @@ F_Skeleton.5 stores a max below its min in the table; the reader's byte store of
 
 **Evidence.** [EXP-2193](../experiments/EXP-2193-rom2-combat-stats/RESULTS.md) question 1; programs
 `evidence/units_columns.py` over the grammar of `evidence/data.py` and `evidence/card_damage.py`.
+
+**Amended.** R2-ENGINE-5881, R2-ENGINE-5887: the digits are the row's pair. The blow of a row with a weapon of attack type below 10 adds the weapon's bytes to the coded pair, and
+the sheet shows that sum (with the second and elemental parts) only to the creature's owner (Medium).
 
 ## ROM2 map loot, group and shop records
 

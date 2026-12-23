@@ -22222,7 +22222,7 @@ body runs no order pass that was found.
 | SAV-1951 | ROM1: a mission SAVE neither runs nor writes the waiting command records. They run in the continued game at its next drain; after a LOAD of that file they are gone (Medium for the block copies). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 | SAV-1952 | ROM1: a town SAVE reads the last mission's map view. The object at campaign `+0xd0` is built once per process, and no mission-end or town routine read resets its cell; shop and inn entry close the book (Medium for other closers). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 | SAV-1953 | ROM1 saves: 24 Units row 26 records with live pointers hold the hire constructor's weapon row, item word, insert index and `+0x4c`; only `+0x50` differs, 0xc in 21 and 3 in 3. That they were hired and by the original is Medium. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
-| SAV-1954 | ROM1: hiring a Unit writes Token `+0x04`, `+0x14`, stage, facing, order. Token `+0x08`, Position `+6/7`, `+0x6c`, `+0xbc`, `+0x12a`, Weapon Token `+0x0e` are not written and are read as allocator residue (Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| SAV-1954 | ROM1: hiring a Unit writes Token `+0x04`, `+0x14`, stage, facing, order. Token `+0x08`, Position `+6/7`, `+0x6c`, `+0xbc`, `+0x12a`, Weapon Token `+0x0e` are not written and are read as allocator residue (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 | SAV-1955 | ROM1: at a mission entry and after a LOAD the walk that sends message 0x96 runs after the map's or file's Players are in the list, so the client gets one for every Player except the one that enters (path into the loop: Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 
 ### SAV-1951
@@ -22321,6 +22321,9 @@ block copies and longer chains are outside.
 
 **Extends.** `SAV-1785` (Human) and `SAV-1813` (placed actors) to a hired Unit.
 
+**Amended.** By `SAV-1963`: three saves of mission 150 (original authorship Medium) hold such a case. Two units of the human Player and a map unit share the number 128; the map unit wins
+after a LOAD, and no script names it.
+
 ### SAV-1955
 
 Windows `evidence/nav/r12-rom1/q7-*.txt`, `q9-factory.txt`.
@@ -22391,3 +22394,30 @@ Windows `evidence/nav/r4/q16-*.txt`, `r5/q16-*.txt`, `r1/q2-token.txt`, `r1/q2-c
 **Unknown.** Nothing the question asks.
 
 **Extends.** `SAV-1068`, `SAV-1844`, `MAGIC-413`, `MAGIC-CLOUDOWNER-155`.
+
+## One actor number held twice in a saved game (EXP-0766)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1963 | ROM1 saves: of 34 files only the three EN mission-150 saves of `SAV-1141` (original: Medium) give one nonzero number to several actors: 128, two siege units of the human Player and a map unit. None of the 31 with recorded authorship does. | High / Medium | ✔ promoted | [EXP-0766](../experiments/EXP-0766-rom1-route-leftovers/) |
+
+### SAV-1963
+
+Table `evidence/census/doublets.tsv` (`doublets.py` over the exact reader `tools/savfull -fields`), one row per file, named by SHA-256.
+
+- Population: the 31 files that `EXP-0321` records as original-authored, which include all 26 distinct saves of the two installs (27 files), and the three EN files of
+  `SAV-1141`. Each archived actor is counted once, so one actor in two lists is no doublet. Together 1,844 actor records.
+- 31 files with recorded authorship: no nonzero number twice. The number 0 is held by one actor in 22 files and by two in 9.
+- Three EN files that `SAV-1141` records as the original's (Medium: no mark of their own), one battle of mission 150 (`0de5da52950f`, `62a3135caf6c`, `f2ad5f932476`), 190 actors each: number 128 is held by runtime ids 51 and 321 (type 0x1a, first Player) and by runtime id
+  305 (type 0x50, the Player the map unit belongs to). 44 actors hold 0.
+- The first Player has 15 actors of class Unit there, types 0x1a and 0x1b. Their numbers are 0 twice, 128 twice, 23, 41 and nine others, among them 0x50206f74 and 0x65637265, whose bytes are
+  letters. No map writes such numbers. This is the residue `SAV-1954` predicts.
+- After a LOAD of these files the number 128 binds to the map unit: its Player follows the first Player in the file, and the last entry stays (`UNIT-BIND-131`). The
+  triggers and nodes of 150.alm name the units 13, 188 and 239 only, so no script of the map names 128.
+
+**Confidence.** High for the counts and the values. Medium that the 15 Units were hired (their type and owner fit a hire; no record says so), and that the three files are
+original-authored (`SAV-1141` says so; `EXP-0750` found no mark of its own).
+
+**Unknown.** Saves with no recorded authorship were not counted.
+
+**Amends.** `SAV-1954` (its Unknown), `UNIT-697` (its Unknown on a hired man). **Extends.** `UNIT-BIND-131`, `SAV-1141`.

@@ -43,6 +43,8 @@ result = max(sum, 0) ; the melee strike subtracts it from target+0x94
 side effect: target+0x40 = the attacker, target+0x48 = A.elemKind when the attacker is a mage
 ```
 
+The damage bytes `+0xb4` and `+0xb5` are the numbers themselves: no reader found tests bit 7 of the base or scales by 15, unlike the second game (R2-ENGINE-5886, High; Medium for the whole program).
+
 `target.defence` and `target.absorption` are signed 16-bit words. A script store of 32768 to 65535 reads negative; a negative absorption raises the physical damage before the floor at 0 (`AI-999`).
 
 With a null attacker the resolver skips Bless and Curse, the auto-hit bit, the flat absorption

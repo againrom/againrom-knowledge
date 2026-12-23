@@ -5425,8 +5425,8 @@ Windows `evidence/nav/r1-rom1/q17-*.txt`.
 | MENU-502 | ROM1 slider: a press between the two end caps always maps the pointer to a value first. Only when the point then lies in the new knob rectangle does a drag start; there is no earlier test for the knob. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
 | MENU-503 | ROM1 options labels at full strength: radio rows (210,210,210), the selected row of a focused group (185,159,73); checkbox rows (185,159,73) with focus, else (210,210,210); tip checkbox (150,90,0) under the pointer, else (185,159,73). | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
 | MENU-504 | ROM1 Drop Gold dialog: two lines, `dialogs.txt` rows 48 and 49 (EN "How much gold do" / "you want to drop ?"), centred at x 20..276, y 20 and y 40, colour (210,210,210). They hold no number: the purse does not change them. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
-| MENU-505 | ROM1 minimap: the full root paint ending mission start, before the first idle pass, paints terrain and marks of objects received by then (which ones: not checked). It does not wait for the opening message (Medium in play). | High / Medium | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
-| MENU-506 | ROM1 frames: Drop Gold uses nine `lm.256` pieces, centre as fill. Pack strip `InvFrame.bmp`, spell panel `SpellBook.bmp`; no code-drawn border seen in the panel or the part of the strip painter read. Wider screens add side pictures. | High / Medium | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| MENU-505 | ROM1 minimap: the full root paint ending mission start, before the first idle pass, paints terrain and marks of objects received by then (which ones: not checked). It does not wait for the opening message (Medium in play). | High / Medium | ✔ promoted (amended, partially retracted) | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| MENU-506 | ROM1 frames: Drop Gold uses nine `lm.256` pieces, centre as fill. Pack strip `InvFrame.bmp`, spell panel `SpellBook.bmp`; no code-drawn border seen in the panel or the part of the strip painter read. Wider screens add side pictures. | High / Medium | ✔ promoted (amended) | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
 | MENU-507 | ROM1 music lists: hero creation, the main menu and the town compare the first name of the list and keep a running track; the campaign map, shop, tavern, school and credits always replace the list and start a new track. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
 
 ### MENU-496
@@ -5583,6 +5583,9 @@ Windows `evidence/nav/r3-rom1/q22-*.txt`, `evidence/nav/r4-rom1/q22-*.txt`.
 
 **Extends.** `MISSION-087`, `MISSION-083`.
 
+**Amended.** By `MENU-508`: the first paint draws no mark, and on a new mission no terrain, because no cell is in sight or seen yet (Medium).
+The sends, the gates and the order stand. See `retracted.md`.
+
 ### MENU-506
 
 Windows `evidence/nav/r3-rom1/q25-*.txt`, `evidence/nav/r4-rom1/q25-sack.txt`; sizes `evidence/census/pictures-and-rows.txt`.
@@ -5602,6 +5605,8 @@ Windows `evidence/nav/r3-rom1/q25-*.txt`, `evidence/nav/r4-rom1/q25-sack.txt`; s
 **Unknown.** Whether the unit card `R0877` draws a picture of its own; its window holds only the first lines. The pack-strip painter after `L24410` was not read.
 
 **Extends.** `MENU-128`, `MENU-139`, `MENU-070`, `MAGIC-ICON-025`.
+
+**Amended.** By `MENU-509`: the unit card `R0877` is read to its end and draws no picture.
 
 ### MENU-507
 
@@ -5746,3 +5751,64 @@ absence rests on the routines of the page's class.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `FAME-030`, `MENU-322`.
+
+## Marks of the first minimap paint and the frames of three boxes (EXP-0766)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-508 | ROM1 minimap: the first paint of a mission marks no object (Medium: no cell in sight before the first map step; other sight-bit writers, computed stamp calls not excluded). New mission: empty background; LOAD: seen cells at half strength. | High / Medium | ✔ promoted | [EXP-0766](../experiments/EXP-0766-rom1-route-leftovers/) |
+| MENU-509 | ROM1 boxes: the outcome page has the nine `lm.256` pieces, 296x168 after a win and 488x168 after a loss, centred. The minimap box and the character box have no pieces; each is one picture. | High / Medium | ✔ promoted | [EXP-0766](../experiments/EXP-0766-rom1-route-leftovers/) |
+
+### MENU-508
+
+Windows `evidence/nav/r5-rom1/q3-*.txt`, `r6-rom1/q3-*.txt`, `r7-rom1/q3-*.txt`, `r8-rom1/q3-*.txt`, `r9-rom1/q3-*.txt`, `r10-rom1/q3-*.txt`, `r16-rom1/q3-*.txt`.
+
+- Objects. The start `R0099` sends message 4, runs one server step and reads messages until the first 0x64 (`L24465..L03785`, exit test `L02770..L02948`). The
+  server handles the entry inside that step and sends 0x64 at its end (`R0193`). The entry sends every actor of the world list, every dead one below stage 5 and
+  every structure (`L03114`), with no test of sight. So the client holds all of them at the first paint.
+- Gates of a mark. A unit (`R1308`): stage `+0x15a` at most 1, `+0x18c` bit 0x80 clear, and both bits 0xc000 in the OR of the four corner words of its cell. A
+  structure (`R1307`): the corner test alone.
+- Sight. Bit 14 of a corner word is set by the stamp `L02578`. The followed routes are drawable slots `+0x44`, `+0x48` and `+0x3c`, called from the map step
+  `R0334` and the clear `R0374` inside it; the other indirect calls at these displacements were not each traced to a receiver class. The map step has one caller, the arm of message 0x401 (`L02477`), which the idle pass sends. The new-body arm of the message reader calls
+  none of these slots.
+- So at the first paint bit 14 is clear on every cell and no mark passes (Medium).
+- Ground. The map load sets the fog flag `view+0xdc` (`L24466`). On a new mission the words hold neither bit (`TERR-FOG-145`), and `MISSION-084` keeps the background
+  `CrystalR.bmp` there. A LOAD puts back bit 15 only (`L07966`, value 0x8000 or 0), so seen cells are averaged with the background.
+- The white view outline is drawn in both cases.
+- Next paint. The minimap paints again when the step counter has moved by 11 (`MISSION-087`) or after message 0x408.
+
+**Confidence.** High for the gates, the message order, the entry's sends and the LOAD's bit. Medium for "no cell is in sight": a second writer of the bit is not
+excluded (`ANIM-TICK-011`), the callers of the stamp are followed only as direct calls and table slots, and a computed route was not excluded.
+
+**Unknown.** The first frame on the screen. Run: EN original, mission 1, stop at the return of `R0310` after the start, save the frame and read the corner word of the
+hero's cell.
+
+**Amends.** `MENU-505` (its clause on terrain and marks). **Extends.** `MISSION-084`, `MISSION-085`, `MISSION-087`, `TERR-FOG-235`, `ANIM-259`.
+
+### MENU-509
+
+Windows `evidence/nav/r11-rom1/q4-*.txt` to `r16-rom1/q4-*.txt`; sizes and rows `evidence/census/pictures-and-rows.txt`.
+
+| Box | What is drawn | Rectangle at 640x480 |
+|---|---|---|
+| Outcome page after a win, table `L24467` | pieces 0..8, title row 140 "Mission Completed" | (172,156)-(468,324) |
+| Outcome page after a loss, table `L06593` | pieces 0..8, title row 141 "Mission Failed" | (76,156)-(564,324) |
+| Minimap | `CrystalR.bmp`, 160x158 | the widget, (480,0)-(640,158) |
+| Character pane of the mission | `TextBackR.bmp`, 160x242; `HumanBackR.bmp`, 160x242, in the tall layout | the pane's origin, (480,238) |
+| Character box of the detailed page of hero creation | `chrgen\FullStatsL.bmp`, 160x242 | (0,238) |
+
+- Pages. The openers pass (128,200)-(512,380) for a win (`L24468..L24469`) and (32,200)-(608,380) for a loss (`L24470..L24471`). The snap `R0707` makes the width
+  96k + 8 and the height 64k + 104 and centres the page: 384x180 becomes 296x168, 576x180 becomes 488x168.
+- Pieces of a page. The body is 8 less on the right and the bottom, 288x160 or 480x160. Corners 1, 3, 6, 8 are 48x48, the upper and lower edges 2 and 7 repeat 2 or 4
+  times at 96x48, the sides 4 and 5 stand once at 48x64, the fill 0 stands 2 or 4 times at 96x64 (sizes `MENU-129`). The shadow is 8 pixels right and down.
+- Owners of the pieces. `lm.256` (`L03604`) is read by two painters only: `R0760`, in 28 dialog tables, and the tip panel `R1975`, in one. Neither the minimap nor a
+  character box is among them.
+- Unit card. `R0877` is read to its end. It draws texts (41 calls of `R0571`) and no picture.
+- The minimap's view outline is a one-pixel line drawn by code (`MISSION-086`).
+
+**Confidence.** High for the pictures, the two pages and the painters' owners. Medium for the places of the character boxes: they take their parents' origins as (0,0)
+(`TOWN-232`, `TOWN-346`).
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `MENU-506` (its Unknown on the unit card). **Extends.** `MENU-127`, `MENU-ART-014`, `MISSION-DEFEAT-046`, `TOWN-539`.

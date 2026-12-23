@@ -489,8 +489,11 @@ not stand. With an outcome counter of 1, a lose counter other than 1 and a livin
 
 ## First minimap paint and the terrain light (first game)
 
-The mission start paints the whole root at its end, before the first idle pass. That paint draws the minimap's terrain, fog and the marks of the
-objects received by then. It does not wait for the opening message (Medium in play). — `MENU-505`
+The mission start paints the whole root at its end, before the first idle pass. It does not wait for the opening message (Medium in play). — `MENU-505`
+(partially retracted: its marks and terrain in that paint)
+
+That paint marks no object on the minimap, although the client holds all of them: no cell is in sight before the first map step (Medium). A new mission shows the
+minimap's empty background, a LOAD the seen cells at half strength. — `MENU-508`
 
 Minimap terrain is darkened per cell by 96 minus a quarter, cut toward zero, of the sum of the four corner light bytes. At half a pixel per cell the first cell of each
 2x2 block gives the light. — `ANIM-573`

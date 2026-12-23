@@ -22,6 +22,240 @@ table of `data.bin`, not a stored byte layout.
 `allods2.exe` and censuses of the installed ROM2 maps, scripts, text and sprite files. They describe
 what the load reads and which ROM1 grammars still parse, not a new stored byte layout.
 
+## Damage pair of a creature: coded bytes, worn weapon, SAVE and LOAD, panel, and the first game's readers (EXP-2361)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-5880 | ROM2: a creature's damage pair stays coded in unit bytes +0xb4/+0xb5; the blow's resolver decodes it at each blow into two locals and stores nothing back. No other server decoder was found (Medium). | High / Medium | ● active | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md) |
+| R2-ENGINE-5881 | ROM2: a Units row's weapon of attack type below 10 is added once, by the template loader's end, as raw bytes modulo 256 onto the already coded pair (effects of the 46 rows' braced weapons not computed); no recode: a point counts 15 there. | High | ● active | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md) |
+| R2-ENGINE-5882 | ROM2: a creature that takes off or loses its weapon keeps the weapon's damage in the pair +0xb4/+0xb5; only the modifier bytes +0xf4/+0xf5 fall. No row value returns; that nothing else lowers it is Medium. | High / Medium | ● active | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md) |
+| R2-ENGINE-5883 | ROM2: SAVE and LOAD of a unit are one routine that moves the 24-byte block +0xa6 raw: the file holds the coded pair with the weapon's bytes already in it, and LOAD puts the same bytes back without equip, fold or recode. | High / Medium | ● active | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md) |
+| R2-ENGINE-5884 | ROM2 mission 77: by the code each A_Skeleton.5 holds the damage bytes 148, 20 (0x94, 0x14) after the map build, a blow of 300 to 600 before armour; a prediction: none of the 25 saves read holds such a unit (Medium). | Medium | ● active | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md) |
+| R2-ENGINE-5885 | ROM2 creature record: only the physical pair +0xb4/+0xb5 is scaled; armour, absorption, to-hit and health are plain signed words, the second pair raw bytes, the elemental pair negated bytes. No other code was found. | High / Medium | ● active | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md) |
+| R2-ENGINE-5886 | First game: no routine found that reads a unit's damage bytes +0xb4/+0xb5 tests bit 7 or scales by 15; the row loader stores the low bytes raw and the resolver uses them as they are. EN and RU rom.exe are one file. | High / Medium | ● active | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md) |
+| R2-ENGINE-5887 | ROM2: the server sends a creature's damage in two bytes: coded pair plus second and elemental parts, and only to its owner (Medium that no other sender exists); for others' creatures the panel decodes the client's row pair, no weapon. | High / Medium | ● active | [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md) |
+
+### R2-ENGINE-5880
+
+RU `allods2.exe`; EN addresses in brackets. A creature is a unit whose slot +0x30 returns 0.
+
+- The strike `L2.02313` [`L2.05142`] passes the attacker's block unit +0xa6 (`L2.21760` [`L2.21761`]) to the resolver `L2.00101` [`L2.04116`].
+- The resolver loads block +0xe and +0xf (unit +0xb4 base, +0xb5 spread) zero-extended into `[ebp-0x20]` and `[ebp-0x24]`. When the base has bit 7 and the attacker's
+  slot +0x30 returns 0 (`L2.21762..L2.21763`), base = (base & 0x7f) x 15 and spread = spread x 15 (`L2.21764..L2.21765`). The draw, Bless and Curse work on the locals.
+- The test does not read unit flag 0x10. So a kind-3 row, stored raw by R2-ENGINE-483, is decoded too when its minimum is 128 or more. Of the installed rows only
+  Spider.5 is such: raw 131, 131 strikes 45 to 2010.
+- Readers of the bytes +0xb4 and +0xb5 by displacement: the resolver (through the block), the client copy `R2.0076`, the state sender `L2.00060`, the person recompute
+  `L2.00052`, the constructor `L2.01274`, which stores 1, 1 before its copy, and `L2.21766` [`L2.21767`], which rates one unit against another with the coded bytes as they are
+  and has no direct caller and no pointer to it. The client's sheet decodes its own copy (R2-ENGINE-1607).
+
+**Confidence.** High for the place, the formula and the locals in both editions: EN is equal under the mask from the resolver's start past the decode. Medium that no other server
+routine decodes: a displacement census does not show a read through a pointer to the block other than those listed at +0xa6.
+
+**Amends.** R2-ENGINE-483 (moment of the decode; the row's kind 3 is not exempt).
+
+**Builds on.** R2-ENGINE-478, R2-ENGINE-1607, R2-ASSET-343.
+
+**Evidence.** [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md); `evidence/native/02/code-L2.00101.txt`, `10/code-L2.02313.txt`, `11/code-L2.05142.txt`, `03/code-L2.21766.txt`, `01/dispframes-b4.txt`, `dispframes-b5.txt`, `02/addresses-a6.txt`; `derived/pairs-ru-en.tsv`, `bittest-rom2-ru-allods2.tsv`.
+
+### R2-ENGINE-5881
+
+RU `allods2.exe`; EN addresses in brackets.
+
+1. The Units loader `R2.0087` [`R2.0086`] calls the row reader first (`L2.17165`); it stores the coded pair (R2-ENGINE-483).
+2. Each item string is built and equipped (R2-ENGINE-5400). The weapon equip `L2.01314` [`L2.05653`] adds the weapon's base and spread bytes to the modifier bytes +0xf4 and
+   +0xf5. With attack type 11 or 12 it stores the magic part instead (+0xf9..+0xfb). It then calls unit slot +0x58. For a person that is the recompute; for a creature it is
+   `L2.04100` [`L2.04134`], which sets only +0xa0 (mana).
+3. At its end (`L2.21768..L2.21769`) the loader calls the fold `L2.00102` [`L2.01058`] on +0xd4. The fold adds the modifier block to the live fields through `L2.02321`
+   [`L2.05665`]: the to-hit word, and the damage bytes with byte additions.
+
+The fold has two callers: this loader and the person recompute (`L2.08642`). So a creature's weapon enters the pair at the build of its template and never later: a weapon equipped
+afterwards changes +0xf4 and +0xf5 only.
+
+**No exact code.** There is no test of the sum. With a raw base under 128 the weapon counts 1 per point. With a coded base it counts 15 per point, base and spread alike. A raw
+base that the weapon lifts to 128 would be read as coded; a sum past 255 would wrap. By the weapons' own two bytes neither happens in any of the 97 installed rows with a weapon;
+46 of them name a weapon with a text in braces, whose effects were not computed, so for those rows neither the stored pair nor this statement covers what an effect adds.
+
+| Row | Row min..max | Coded pair | Weapon | Stored pair | Blow |
+|---|---|---|---|---|---|
+| Goblin_Pike.5 | 131..262 | 136, 8 | 9, 9 | 145, 17 | 255..510 |
+| Orc_Sword.5 | 262..517 | 145, 17 | 9, 9 | 154, 26 | 390..780 |
+| Orc_Bow.5, A_Skeleton.5 | 197..393 | 141, 13 | 7, 7 | 148, 20 | 300..600 |
+
+The blow column is before armour. 46 of the 97 rows name a weapon with a text in braces; its effects are not computed.
+
+**Confidence.** High. The bodies are read whole in RU; EN is equal under the mask but for item sizes and item field offsets. In 25 original saves 7 dragon records (Dragon, Dragon.4)
+hold 1, 7, 1 in +0xb9..+0xbb and in +0xf9..+0xfb, the values computed for their Flame Thrower: the fold ran, once. No saved record has a weapon with a nonzero physical pair,
+so no original run confirms the table.
+
+**Amends.** R2-ASSET-343 (its digits are the row's pair, not the blow of a row with a weapon).
+
+**Builds on.** R2-ENGINE-483, R2-ENGINE-947, R2-ENGINE-948, R2-ENGINE-5400.
+
+**Evidence.** [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md); `evidence/native/01/`, `02/run-R2.0087.txt`, `code-L2.02341.txt`, `06/`, `07/`; `derived/unit-pairs.tsv`, `save-pairs.tsv`, `pairs-ru-en.tsv`.
+
+### R2-ENGINE-5882
+
+RU `allods2.exe`; EN addresses in brackets.
+
+- **Removal.** Unit slot +0x48 `L2.08638` [`L2.01778`] calls the weapon's slot +0x3c `L2.05656` [`L2.05322`]. It subtracts the weapon's own two bytes from +0xf4 and +0xf5, sets the
+  attack type +0xb6 and the magic bytes +0xf9..+0xfb to 0, stores 8 and 4 in +0x134 and +0x135 and calls slot +0x58, which for a creature sets mana only (R2-ENGINE-5881). No
+  instruction writes +0xb4, +0xb5 or the live magic part +0xb9..+0xbb. No copy of the row's pair is kept and the row is not read again.
+- **Exchange.** The equip calls slot +0x48 for the old weapon first (`L2.21770`). The new weapon's damage goes to +0xf4 and +0xf5 only. So the pair stays that of the template's weapon.
+- **Death.** `L2.01807` [`L2.01806`] puts the shield, and the weapon when its parameter 15 is not 0, into the bag through the same slot +0x48. The dead unit's pair keeps the sum.
+- **Copy of a template.** `L2.00106` [`L2.05385`] copies the live block +0xa6 and the modifier block +0xd4 from the source unit and clones its weapon without an equip. The copy holds the
+  source's sum.
+
+A person is different: his recompute builds the live pair anew (R2-ENGINE-948).
+
+**Confidence.** High for the removal, the exchange and the death arm in both editions. Medium for the copy in EN: its body differs from RU in 67 of 506 lines and was not read. Medium that no
+other routine lowers a creature's pair: the writers are taken from the displacement census of both bytes and the callers of the block helpers.
+
+**Unknown.** Whether an ordinary game ever takes the weapon from a living creature was not read.
+
+**Builds on.** R2-ENGINE-947, R2-ENGINE-948, R2-ENGINE-1260.
+
+**Evidence.** [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md); `evidence/native/08/code-L2.05656.txt`, `01/code-L2.08638.txt`, `code-L2.01314.txt`, `05/code-L2.01807.txt`, `dispframes-48.txt`, `03/code-L2.21771.txt`, `04/code-L2.21772.txt`, `08/code-L2.21773.txt`; `derived/pairs-ru-en.tsv`.
+
+### R2-ENGINE-5883
+
+RU `allods2.exe`; EN addresses in brackets. The routine of both sides is the Unit transfer `L2.01161` [`L2.01090`], unit slot +0x8.
+
+| Unit block | Length | Helper | Call |
+|---|---:|---|---|
+| +0xa6, live attack block; the pair is its bytes 14 and 15 | 24 | `L2.04276` [`L2.07732`] | `L2.21774` |
+| +0xbe, live defence block | 22 | `L2.04277` [`L2.03200`] | `L2.21775` |
+| +0xd4, modifier block; the weapon's own two bytes at +0x20 and +0x21 | 64 | `L2.04278` [`L2.01094`] | `L2.21776` |
+
+- Each helper asks the archive for its direction and writes or reads the bytes as they are.
+- The held weapon +0x74 follows as an object reference (`L2.21777`). The LOAD arm calls neither the weapon's equip nor the fold `L2.00102`, whose two callers are the Units loader
+  and the person recompute (R2-ENGINE-5881).
+- After LOAD the unit's slot +0x24 `L2.03189` [`L2.03450`] turns saved keys into pointers. It writes no damage byte.
+
+So a creature with a weapon has the coded sum in the live pair and the weapon's part alone at +0xf4 and +0xf5, before and after.
+
+**Observed.** 25 original saves, 686 Unit records: the pair of every record equals the pair computed from its Units row. None of the records has bit 7 set, so there the coded
+pair and the raw row numbers are the same: the saves do not test the coding, or a recode at SAVE or LOAD. None of them holds a weapon with a nonzero physical pair, so the sum in
+the live pair is not seen either. 7 dragon records show the magic part of their weapon once, not twice.
+
+**Confidence.** High for the transfer in both editions (equal under the mask, whole). Medium that nothing after LOAD changes a creature's pair: callers were taken by direct call and by table
+slot, and no save after a LOAD is known in the population.
+
+**Amends.** R2-SESSION-358 (for a creature: what follows LOAD).
+
+**Builds on.** R2-ENGINE-3571, R2-ENGINE-5881, R2-SESSION-320, R2-SESSION-348.
+
+**Evidence.** [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md); `evidence/native/03/code-L2.01161.txt`, `code-L2.04276.txt`, `code-L2.04277.txt`, `01/code-L2.04278.txt`, `04/code-L2.14454.txt`, `code-L2.03189.txt`; `derived/save-pairs.tsv`, `save-summary.tsv`, `pairs-ru-en.tsv`.
+
+### R2-ENGINE-5884
+
+`77.alm` has two such records, numbers 124 and 125 with unit ids 180 and 181, flags 0, health and maximum -1. It is one creature row, Units row 154, equal in EN and RU.
+
+| Step | Base | Spread |
+|---|---:|---:|
+| Row: minimum 197, maximum 393, kind -1 | 197 | 196 |
+| Coded by R2-ENGINE-483: 197 / 15 = 13 with bit 7; 196 / 15 = 13 | 141 (0x8d) | 13 (0x0d) |
+| Uncommon Magic Wood Short Bow: 18 and 36 - 18, times 0.24 (Uncommon) and 1.6021 (Magic Wood), plus 0.5, cut | 7 | 7 |
+| Sum in +0xb4, +0xb5 | 148 (0x94) | 20 (0x14) |
+
+The bytes +0xf4 and +0xf5 hold 7, 7. The map builder `L2.00115` [`L2.00192`] does not write the pair; the difficulty changes health, to-hit and defence only (R2-ENGINE-1002).
+
+**What would refute it.** One original save made in mission 77 with unit 180 or 181 in it. 141, 13 there means that the weapon is not in the pair; 142, 14 or a like pair means that it was
+decoded, added and coded again.
+
+**Confidence.** Medium: every step is read in RU (High) and the bodies are equal under the mask in EN but for item sizes and field offsets, but the number itself is not observed.
+
+**Builds on.** R2-ENGINE-5881, R2-ENGINE-483, R2-ENGINE-1002.
+
+**Evidence.** [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md); `evidence/derived/mission77.tsv`, `unit-pairs.tsv`; `evidence/native/06/`, `07/`.
+
+### R2-ENGINE-5885
+
+Row reader RU `L2.02341`, EN `L2.02669`. Words come through `L2.01278`, bytes through `L2.01279`: a value of -1 leaves the field, any other is stored as it is.
+
+| Number | Field | Code | Read or not found |
+|---|---|---|---|
+| Armour (defence) | word +0xbe | none | read |
+| Absorption | word +0xc0 | none; the client gets its low byte only (`L2.11784`, `L2.21778`) | read |
+| To-hit | word +0xa6, copied to +0xa8 | none | read |
+| Health, maximum | words +0x94, +0x96 | none | read |
+| Physical pair | bytes +0xb4, +0xb5 | 15 per step with bit 7 of the base (R2-ENGINE-483) | read |
+| Second pair (kind 1) | bytes +0xb7, +0xb8 | none: low bytes, no bit and no scale, so 256 and more is cut | read |
+| Elemental pair (kind 2) | bytes +0xb9, +0xba | the negated low bytes, read back as unsigned (R2-ENGINE-4564) | read |
+| Element | byte +0xbb | kind + 1, 0 for none; the row reader does not store it, the weapon does | read |
+
+No installed row has kind 1 or 2. The resolver takes the second and the elemental pair without a bit test, so bit 7 there is part of the number.
+
+**Confidence.** High for the stores and for the resolver's loads. Medium for "no other code": every reader of the words was not opened.
+
+**Builds on.** R2-ENGINE-478, R2-ENGINE-777, R2-ENGINE-1152, R2-ENGINE-4564.
+
+**Evidence.** [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md); `evidence/native/02/code-L2.02341.txt`, `code-L2.00101.txt`, `08/code-L2.01278.txt`, `code-L2.01279.txt`, `L2.04504`, `03/code-R2.0076.txt`; `derived/pairs-ru-en.tsv`.
+
+### R2-ENGINE-5886
+
+`rom.exe`, SHA-256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14348f874ec7b7d367d03` in both installs.
+
+**Population.** All instructions of the code section by a linear decode.
+
+- One-byte operands at displacement 0xb4 or 0xb5 off a register: 23, of them 14 reads.
+- One-byte reads at 0xe or 0xf off a register, the same bytes seen from the block +0xa6: 66. They include unrelated records.
+
+Not in the population: word or dword loads that cover these bytes, operands with an index register, and operands based on ebp or esp.
+
+After each read 24 instructions were searched, up to a return, for a signed one-byte load, `js` or `jns`, a test, mask, compare or shift with 7, 0x7f or 0x80, and a product with 15. The read
+itself was tested too.
+
+**Result.** None of the 14 reads has such an instruction after it. Of the 66 three have a signed load: `L2.21779` compares a letter with `#`; `L2.21780` and `L2.21781` lie in the C
+library's number code (Medium). None is in a routine that takes a unit's block.
+
+**The readers, read.**
+
+| Address | Routine |
+|---|---|
+| `L2.21782` | the resolver: base `L2.21783` zero-extended, then the draw from the spread (HERO-DAMAGE-022) |
+| `L2.21784`, `L2.21785` | rating of one unit against another, zero-extended |
+| `L2.21786`, `L2.21787` | sender to the client: sum with the second and the elemental part |
+| `L2.21788`, `L2.21789` | copies to the client's records |
+| `L2.21790`, `L2.21791`, `L2.21792` | constructor and recompute |
+
+`L2.21793` tests bit 0 of byte +0xb4 of another record. The row loader stores minimum and spread as low bytes (`L2.21794..L2.21795`), so 131 is stored and used as 131, and a number above
+255 is cut. **Control.** The same search in RU `allods2.exe` marks the resolver's test at `L2.21796` and its products.
+
+**Confidence.** High for the resolver, the loader and the 14 reads. Medium for the whole program: a wider or indexed load, a read through another pointer, or a test further than
+24 instructions away, is not covered.
+
+**Builds on.** HERO-DAMAGE-022, R2-ENGINE-5880.
+
+**Evidence.** [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md); `evidence/native/09/`; `derived/bittest-ru-rom.tsv`, `bittest-en-rom.tsv`, `bittest-rom2-ru-allods2.tsv`, `bittest-count.tsv`.
+
+### R2-ENGINE-5887
+
+RU `allods2.exe`; EN addresses in brackets.
+
+- **Message.** The state sender `L2.00060` [`L2.01056`] with mask bit 0x20000 (`L2.21797..L2.21798`) sends +0xb4 + +0xb9 + +0xb7 and +0xb5 + +0xba + +0xb8, the low byte of each sum.
+  The first terms are the coded bytes with the weapon in them; nothing is decoded.
+- **To whom.** For a unit whose slot +0x30 returns 0 the mask loses the bit when the receiving player is not the owner (mask 0xc08000fb). It is also lost for an id below 0x6000 when
+  word +0x14c is above 0x14 (mask 0x800000fb).
+- **Client's own copy.** The client builds a creature from the Units row with the reader `L2.02341` alone, no items and no fold (`L2.05928..L2.17190`, `L2.05929..L2.17172`), and `R2.0076`
+  [`R2.0075`] copies +0xb4 and +0xb5 to client +0x154 and +0x155. The bytes have two more writers: the message arm (`L2.21799`, `L2.21800`) and the copy of one client record into another (`L2.21801`).
+- **Panel.** The sheet `L2.02952` [`L2.01119`] decodes these two client bytes (`L2.21802..L2.21803`, R2-ENGINE-1607). It adds no weapon. The damage group is drawn only at grade 3
+  or more (R2-ENGINE-1268); the object identity and flag premises of R2-ENGINE-1607 stay Medium.
+
+So the panel shows the row's numbers for a creature of another player: A_Skeleton.5 reads 195..390 and strikes 300..600 before armour. For the receiver's own creature the message replaces
+them with the sum. A nonzero second or elemental part added to a coded base is multiplied by 15 on the panel, but not in the blow; no installed row was found that has both.
+
+**Confidence.** High for the sender, the mask, the copy and the decode in RU, and in EN for the sender, the row reader and the sheet (equal under the mask). Medium for the client build in EN: its two arms were not read. Medium
+that a creature of another player never gets the bytes: other senders of the client's bytes were taken from the displacement census of +0x154 and +0x155.
+
+**Unknown.** The numbers on the screen. Run: EN original, mission 77, open the panel on an A_Skeleton.5 with a viewer that reaches grade 3 (the Damage row is shown): 195 and 390
+confirm, 300 and 600 refute.
+
+**Amends.** R2-ENGINE-1607 (the source of the two client bytes), R2-ASSET-343 (which creatures the digits are for).
+
+**Builds on.** R2-ENGINE-5880, R2-ENGINE-5881, R2-ENGINE-5884.
+
+**Evidence.** [EXP-2361](../experiments/EXP-2361-rom2-damage-pair/EXP-2361.md); `evidence/native/04/code-L2.00060.txt`, `05/code-L2.21804.txt`, `code-L2.21805.txt`, `03/code-L2.21806.txt`, `code-L2.05928.txt`, `code-L2.05929.txt`, `code-R2.0076.txt`, `dispframes-154.txt`, `dispframes-155.txt`, `08/code-L2.21807.txt`, `10/code-L2.21808.txt`; `derived/pairs-ru-en.tsv`.
+
 ## Second-game saves, session and network pages set 1: order word and Player pair of a new campaign, guard fields after the map build, Building and position leftovers, new hero, state after a victory, failed allocation, repeated enchant, leaving a map, character page, map rows, rename, list pictures, map mark, runes, Inn owners (EXP-2360)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -16724,7 +16958,7 @@ type +0xb6. Reading the reader to its end and its EN counterpart would
 settle these.
 
 **Amended.** R2-ENGINE-4564 reads the EN reader (first 256 instructions, masked equal to RU): kind 1 stores min and
-spread at +0xb7, +0xb8; kind 2 stores their negations at +0xb9, +0xba, which the resolver reads unsigned.
+spread at +0xb7, +0xb8; kind 2 stores their negations at +0xb9, +0xba, which the resolver reads unsigned. R2-ENGINE-5880: the pair is decoded at each blow into locals, and a kind-3 row of 128 or more is decoded too; EN reads the same. R2-ENGINE-5881: a weapon's bytes are added to the coded pair.
 
 **Evidence.** [EXP-2060](../experiments/EXP-2060-rom2-physical-combat/)
 
@@ -41660,7 +41894,7 @@ recompute is the no-op `L2.15844`.
 |---|---|---|---|---|
 | R2-ENGINE-1605 | RU unit strike L2.02313 refuses a blow for a missing party or owner, health <= 0, range +0x12c below the distance, and a non-mage Human-kind attacker of attack type not 5 against movementType 3; the EN strike body has no such test. | High / Medium | ● active (amended) | [EXP-2193](../experiments/EXP-2193-rom2-combat-stats/RESULTS.md) |
 | R2-ENGINE-1606 | RU L2.02444 has one direct call site, in the template loader tail (L2.02455); it sets a Human's thresholds to book HPmax and HPmax/4, ranged non-kind-3 HPmax/2 and 0, else 0 and 0, and stores nothing for a Unit. | High / Medium | ● active (amended) | [EXP-2193](../experiments/EXP-2193-rom2-combat-stats/RESULTS.md) |
-| R2-ENGINE-1607 | The EN sheet draws Damage as client bytes +0x154 and +0x155 (min, min + spread; bit 0x80 with flags +0x1b8 & 0x11 clear gives 15 x the low 7 bits and 15 x the second) and Attack as signed word +0x152. | High / Medium | ● active | [EXP-2193](../experiments/EXP-2193-rom2-combat-stats/RESULTS.md) |
+| R2-ENGINE-1607 | The EN sheet draws Damage as client bytes +0x154 and +0x155 (min, min + spread; bit 0x80 with flags +0x1b8 & 0x11 clear gives 15 x the low 7 bits and 15 x the second) and Attack as signed word +0x152. | High / Medium | ● active (amended) | [EXP-2193](../experiments/EXP-2193-rom2-combat-stats/RESULTS.md) |
 
 ### R2-ENGINE-1605
 
@@ -41794,6 +42028,9 @@ SPELLCASTER caption for creature kinds that cast is not settled here. A run sett
 creature (row 209) and a Troll.5 creature (row 93) with both groups open and compare the digits with the table.
 
 **Evidence.** [EXP-2193](../experiments/EXP-2193-rom2-combat-stats/RESULTS.md) question 1.
+
+**Amended.** R2-ENGINE-5887: for a creature the two client bytes come from the client's own row copy, without the weapon; for the player's own creature the server's message
+replaces them with the low byte of the sum of the three damage parts (Medium that another player's creature never gets them). Persons are not covered.
 
 ## ROM2 script compiler: source slots to compiled operand positions
 

@@ -209,4 +209,7 @@ A mission SAVE neither runs nor writes the command records that wait for the nex
 
 The hire writes no Token `+0x08`, Position `+6/7`, actor `+0x6c`, `+0xbc` or `+0x12a` of a Unit, and no Token `+0x0e` of its Weapon. That the bytes in a file are allocator residue is Medium. After LOAD the binder reads Token `+0x08` as an id. (SAV-1954, High / Medium)
 
+Of 34 saves, only three EN saves of mission 150 (one battle; original authorship Medium, `SAV-1141`) give one nonzero number to several actors: 128, held by two siege units of the human
+Player and by a map unit; none of the 31 with recorded authorship does. The map unit wins after a LOAD, and no script of the map names 128. (SAV-1963, High / Medium)
+
 24 saved hired Units of row 26 hold the constructor's weapon row 0x1a, item word 0xf11a, insert index 10000 and actor `+0x4c` = 0. Only `+0x50` differs from its start value 0x0b; it is read as the action clock of a running mission, not a value of the hire (Medium). That these units were hired is Medium. (SAV-1953, High / Medium)
