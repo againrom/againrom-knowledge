@@ -42,7 +42,7 @@ under `ALM-TERR-015` no longer applies.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| REG-099 | The raw YA1 loader `R1389` reads header, records and pool without recognizing, filtering or validating key names. | High / Unknown | ✔ promoted | [EXP-0337](../experiments/EXP-0337-application-store/) |
+| REG-099 | The raw YA1 loader `R1389` reads header, records and pool without recognizing, filtering or validating key names. | High / Unknown | ✔ promoted (amended) | [EXP-0337](../experiments/EXP-0337-application-store/) |
 | REG-100 | Sorted and unsorted name lookups have different case rules: the linear route folds ASCII case over 15 bytes under no locale, the sorted route compares bytes through NUL. | High / Unknown | ✔ promoted | [EXP-0337](../experiments/EXP-0337-application-store/) |
 | REG-101 | Name matching enforces neither node kinds nor duplicate uniqueness, and the integer getter `R0452` accepts any hit with `kind & 0x0e == 2`. | High | ✔ promoted | [EXP-0337](../experiments/EXP-0337-application-store/) |
 | REG-102 | The raw registry writer `R1390` preserves the tested unrelated entries, while its sort can change later lookup behavior. | High | ✔ promoted | [EXP-0337](../experiments/EXP-0337-application-store/) |
@@ -63,12 +63,15 @@ under `ALM-TERR-015` no longer applies.
 - Evidence: `registry_load`; V001..V028 and the boundary vectors.
 
 **Confidence.** High for this complete raw body and conditional boundary,
-corroborated by matching EN/RU images and original-instruction vectors.
+corroborated by original-instruction vectors.
 The EN and RU `rom.exe` are one image (SHA-256 `942e9b72…`), so their agreement
 on this code read is not independent corroboration.
 
 **Unknown.** OS allocation/stream failures, arbitrary malformed extents and
 application LOAD acceptance.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the complete raw body and the instruction vectors.
 
 ### REG-100
 

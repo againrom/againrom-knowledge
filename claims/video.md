@@ -694,10 +694,10 @@ list owners' behaviour, which this experiment did not read.
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| VIDEO-067 | Ten builder tails and the selection tail call the speaker chooser, then one voice reader: move, attack, swarm, patrol, town `vt+0x6c`; guard, stand ground, defend `+0x70`; retreat `+0x74`; pickup `+0x7c`; selection `+0x78`; cast none. | High / Medium / Unknown | ● active | [EXP-0445](../experiments/EXP-0445-command-voices/) |
+| VIDEO-067 | Ten builder tails and the selection tail call the speaker chooser, then one voice reader: move, attack, swarm, patrol, town `vt+0x6c`; guard, stand ground, defend `+0x70`; retreat `+0x74`; pickup `+0x7c`; selection `+0x78`; cast none. | High / Medium / Unknown | ● active (amended) | [EXP-0445](../experiments/EXP-0445-command-voices/) |
 | VIDEO-068 | The speaker is one random member of the highest non-empty tier: hero-shaped (`+0x18c` bit 0x1), else armed human, else unarmed human; a member needs `+0x7c` set and health `+0xfc` above 0; no owner, distance or visibility field is read. | High / Medium / Unknown | ● active (amended) | [EXP-0445](../experiments/EXP-0445-command-voices/) |
-| VIDEO-069 | The selection reply is `vt+0x78` (`select1` or `select2`, 2000 ms), played by the chooser speaker when Shift is up and the summary bits allow it; it shares the stamp `+0x190` with every other voice. | High / Medium / Unknown | ● active | [EXP-0445](../experiments/EXP-0445-command-voices/) |
-| VIDEO-070 | Guard, Stand Ground and the defend order play the speaker bank's `defend` slot (`+0x1c`), Retreat plays `retreat` (`+0x18`) and a pickup order plays `idle` (`+0x20`), each behind the shared 3000 ms stamp. | High / Medium | ● active | [EXP-0445](../experiments/EXP-0445-command-voices/) |
+| VIDEO-069 | The selection reply is `vt+0x78` (`select1` or `select2`, 2000 ms), played by the chooser speaker when Shift is up and the summary bits allow it; it shares the stamp `+0x190` with every other voice. | High / Medium / Unknown | ● active (amended) | [EXP-0445](../experiments/EXP-0445-command-voices/) |
+| VIDEO-070 | Guard, Stand Ground and the defend order play the speaker bank's `defend` slot (`+0x1c`), Retreat plays `retreat` (`+0x18`) and a pickup order plays `idle` (`+0x20`), each behind the shared 3000 ms stamp. | High / Medium | ● active (amended) | [EXP-0445](../experiments/EXP-0445-command-voices/) |
 
 ### VIDEO-067
 
@@ -724,7 +724,10 @@ cast       (R0090, R0091)  0x1f 0x26 0x25 0x1e   none
 - **Executed.** Each tail, started at its order push and stopped before its epilogue, with one selected unit in each of the hero, hero-shaped mage, mercenary and peasant banks: one command-service call, then the slot of the table. Acknowledgement 0 removes every reply and keeps the command; a clock of 2500 ms (stamp 0) removes every reply; `+0x74 = 1` removes move and swarm only.
 - **Reader census.** `evidence/vcalls-census.txt` lists the 340 indirect calls whose displacement is `0x6c`, `0x70`, `0x74`, `0x78` or `0x7c`. 224 follow a call to `R0347` (222 of them `vt+0x7c` of the object it returns). 11 are the tails above. 94 have a `PUSH` within the six preceding instructions; the five routines take no stack argument (`RET` without a count). The remaining 11 (`evidence/vcalls-classification.txt`) include four user-interface routines that compare or store the returned value (`L12849`, `L12850`, `L12851`, `L12852`), the routine `L12853` that stores the result, and `L12854`, whose receiver is a child-control lookup.
 
-**Confidence.** **High** for the eleven chooser callers, their orders, readers and slots: decoded whole and executed on both roots with a sentinel per slot. **Medium** that no other path reaches the five slots on a unit: the census sorts the other sites by window and by use of the result, not by receiver proof. **Unknown** the receivers of `L12855` and of the four sites in `0x00573..0x00583` (`L12856`, `L12857`, `L12858`, `L12859`), which were not read.
+**Confidence.** **High** for the eleven chooser callers, their orders, readers and slots: decoded whole and executed with a sentinel per slot. **Medium** that no other path reaches the five slots on a unit: the census sorts the other sites by window and by use of the result, not by receiver proof. **Unknown** the receivers of `L12855` and of the four sites in `0x00573..0x00583` (`L12856`, `L12857`, `L12858`, `L12859`), which were not read.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the decoded callers and their execution.
 
 ### VIDEO-068
 
@@ -740,9 +743,12 @@ cast       (R0090, R0091)  0x1f 0x26 0x25 0x1e   none
 - **Executed.** Hero before or after an armed and an unarmed human: the hero for every draw. Armed before or after unarmed: the armed one. A monster alone (neither bit): no speaker and no `rand()` call. A mage bit with bit 0x10 and no hero bit: tier B or C by `+0x15c`. Three heroes: draws 0, 10922 | 10923, 21845 | 21846 and 32766 give members 0, 0 | 1, 1 | 2 and 2. Health 0 and -10 excluded, 1 included. `+0x7c = 0` excluded. Empty map, Acknowledgement 0 and session mode 1: no speaker.
 - **Ownership.** The chooser does not test it. Upstream, the command panel is disabled for a selection whose primary object another player owns (summary bit `0x4`, `AI-PANEL-061`) and the hover cursor gives select or default when that bit is set (`AI-CURSOR-226`); a click selection can hold a foreign unit (`AI-SELECT-122`).
 
-**Confidence.** **High** for the gates, per-member tests, tier order and index formula: the routine is read whole and executed on both roots over 20 discriminating cases, including both list orders. **Medium** for the meaning of the bits and the flag: `+0x18c` bit 0x1 is the hero-shaped drawable (`HERO-APPEAR-041`), bit 0x10 follows a wire class below 0x1a (`ANIM-096`), and `+0x7c` as "selected" is inferred (`AI-SELECT-065`). **Unknown** the content of the list slot one past the last element, which a draw of 32767 (1 in 32768) selects; the executed stub returns 0 there. **Unknown** whether any order can be issued from a foreign selection, and whether a structure can be a member that reaches the chooser.
+**Confidence.** **High** for the gates, per-member tests, tier order and index formula: the routine is read whole and executed over 20 discriminating cases, including both list orders. **Medium** for the meaning of the bits and the flag: `+0x18c` bit 0x1 is the hero-shaped drawable (`HERO-APPEAR-041`), bit 0x10 follows a wire class below 0x1a (`ANIM-096`), and `+0x7c` as "selected" is inferred (`AI-SELECT-065`). **Unknown** the content of the list slot one past the last element, which a draw of 32767 (1 in 32768) selects; the executed stub returns 0 there. **Unknown** whether any order can be issued from a foreign selection, and whether a structure can be a member that reaches the chooser.
 
 **Amended.** By `UNIT-440`: `+0x7c` is the selected flag, High: the selection routine `R0212` clears, sets and toggles it, and the selection count, the primary and the orders follow it.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the routine read whole and the 20 executed cases.
 
 ### VIDEO-069
 
@@ -751,7 +757,10 @@ cast       (R0090, R0091)  0x1f 0x26 0x25 0x1e   none
 - **Executed.** All 16 combinations of Shift 0 or 1, count 0 or 1 and flags 0, 1, 4 and 5: only Shift 0, count 1, flags 1 plays (`select1` for a hero at draw 0).
 - **Sharing.** The reader is `R0579` (`ANIM-119`): it uses the chooser's speaker and the stamp `unit+0x190` of every other voice, and its threshold is 2000 ms. Executed on one unit: a move reply at 5000 ms then a selection reply at 6999 ms is silent, and at 7000 ms plays; a selection reply at 5000 ms then a move reply at 7999 ms is silent, and at 8000 ms plays; a move reply then a retreat reply is silent at 2999 ms and plays at 3000 ms.
 
-**Confidence.** **High** for the gate matrix and the shared stamp: the original tail and readers executed on both roots. **Medium** for the bit meanings (`+0x144` bit 0x1 follows the class-name test "CUnit", bit 0x4 is ownership of the primary object; `AI-PANEL-061`, which does not establish the other bits) and for the absence of other callers (the eleven-caller census of `VIDEO-067`). **Unknown** which input branches of the routine reach the tail: it was executed from its first gate.
+**Confidence.** **High** for the gate matrix and the shared stamp: the original tail and readers executed. **Medium** for the bit meanings (`+0x144` bit 0x1 follows the class-name test "CUnit", bit 0x4 is ownership of the primary object; `AI-PANEL-061`, which does not establish the other bits) and for the absence of other callers (the eleven-caller census of `VIDEO-067`). **Unknown** which input branches of the routine reach the tail: it was executed from its first gate.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the executed tail and readers.
 
 ### VIDEO-070
 
@@ -760,7 +769,10 @@ cast       (R0090, R0091)  0x1f 0x26 0x25 0x1e   none
 - **Stamp.** The three share the 3000 ms stamp with every other voice, so after a reply of any gesture that unit's next command, defend, retreat or idle reply is refused for 3000 ms and its next selection reply for 2000 ms.
 - **Other stance changes.** A stance or retreat set by anything other than these builders reaches none of the five slots on a unit within the census of `VIDEO-067`.
 
-**Confidence.** **High** for the slot of each gesture and the bank rule: decoded and executed on both roots. **Medium** for the last bullet, which depends on the census.
+**Confidence.** **High** for the slot of each gesture and the bank rule: decoded and executed. **Medium** for the last bullet, which depends on the census.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the decoded and executed bodies.
 
 ## Cutscene presentation
 

@@ -25,7 +25,7 @@ does. The refuted clauses are in [`retracted.md`](retracted.md).
 | TEXT-FIT-004 | The shipped RU text and the shipped atlases fit the converter exactly, in both directions, and neither fits without it. | High | ● active (superseded) | [EXP-0097](../experiments/EXP-0097-ru-text/), remeasured [EXP-0103](../experiments/EXP-0103-ru-text-domain/) |
 | TEXT-IN-005 | A second converter runs the other way, and it is the input path: `R1517` maps CP1251's Cyrillic onto the engine's own CP866. | High / Medium | ● active | [EXP-0097](../experiments/EXP-0097-ru-text/) |
 | TEXT-LOWER-006 | The case fold is language-conditional too: `R1173` is a CP866-aware `tolower`. | High / Unknown | ● active | [EXP-0097](../experiments/EXP-0097-ru-text/) |
-| TEXT-DOM-010 | The drawn-byte converter is NOT one-to-one, and on the Russian selector the failure is exactly 64 collision pairs. | High | ● active | [EXP-0103](../experiments/EXP-0103-ru-text-domain/) |
+| TEXT-DOM-010 | The drawn-byte converter is NOT one-to-one, and on the Russian selector the failure is exactly 64 collision pairs. | High | ● active (amended) | [EXP-0103](../experiments/EXP-0103-ru-text-domain/) |
 | TEXT-ALIAS-011 | A colliding byte is not an error: it silently draws the other byte's glyph, in bounds, with no clamp and no substitute. | High / Medium | ● active | [EXP-0103](../experiments/EXP-0103-ru-text-domain/) |
 | TEXT-SEL0-012 | The non-injectivity belongs to selector 1 alone; on every other selector the pass is the identity on all 256 values. | High | ● active | [EXP-0103](../experiments/EXP-0103-ru-text-domain/) |
 | TEXT-FIT2-013 | The shipped Russian text lies entirely inside the source set, measured on a corpus 46× larger than the one previously reported — and the previous population was selected by a filter that leans toward the answer. | High / Medium | ● active | [EXP-0103](../experiments/EXP-0103-ru-text-domain/) |
@@ -197,13 +197,16 @@ name a domain**: two are natural, the source set `0x00..0xAF` u `0xE0..0xEF` and
 `0x00..0x7F` u `0xB0..0xDF` u `0xF0..0xFF`, and only the shipped text picks between them
 (`TEXT-FIT2-013`)
 
-**Confidence.** **High.** Every branch is a quoted instruction from one 42-byte routine read end to
-end and verified byte-for-byte against both installs, and the map was then enumerated over the
+**Confidence.** **High.** Every branch is a quoted instruction from one 42-byte routine read end to end and
+verified byte-for-byte against the image, and the map was then enumerated over the
 **whole** 0..255 range rather than sampled, for both selector values. This **refutes**
 `TEXT-CONV-001`'s clause "the map is injective on `0x80..0xFF`", which carried High; that clause's
 own stated reason — "the two moved blocks land on `0xB0..0xDF` and `0xF0..0xFF`, which no unmoved
 byte occupies" — names its counterexample, since those two ranges *are* the unmoved bytes occupying
 them. See [`retracted.md`](retracted.md)
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the routine read whole and the enumeration of all 256 inputs.
 
 ### TEXT-ALIAS-011
 
@@ -965,10 +968,10 @@ accessor address remains outside the negative
 | TEXT-UI-038 | The item-description formatter uses ten executable-authored format literals around its selected `stats.txt` labels and values. | High | ● active | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
 | TEXT-UI-039 | The shop hover consumer maps four stock rectangles to global slots 62..65 and the shopkeeper rectangle to slot 61. | High | ● active | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
 | TEXT-UI-040 | The shop identify modal draws slots 79 and 80 as two raw lines, so the `%d` in slot 80 is literal on this consumer. | High | ● active | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
-| TEXT-UI-041 | The shop control consumer chooses slots 72, 70, 71, and 73 for Undo, Buy, Sell, and Exit. | High | ● active | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
+| TEXT-UI-041 | The shop control consumer chooses slots 72, 70, 71, and 73 for Undo, Buy, Sell, and Exit. | High | ● active (amended) | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
 | TEXT-UI-042 | The client opcode `0xbe` save-acknowledgement arm selects global slot 203 for a town notice. | High / Medium | ● active | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
-| TEXT-UI-043 | Mission outcome panels select global slots 140 and 141: success is `Mission Completed` / `Миссия выполнена`, failure is `Mission Failed` / `Миссия провалена`. | High | ● active | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
-| TEXT-UI-044 | The mission Esc menu initializes its visible controls from local `dialogs.txt` slots 34, 35 or 76, 36, 37, 38, 39, and 40. | High | ● active | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
+| TEXT-UI-043 | Mission outcome panels select global slots 140 and 141: success is `Mission Completed` / `Миссия выполнена`, failure is `Mission Failed` / `Миссия провалена`. | High | ● active (amended) | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
+| TEXT-UI-044 | The mission Esc menu initializes its visible controls from local `dialogs.txt` slots 34, 35 or 76, 36, 37, 38, 39, and 40. | High | ● active (amended) | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
 | TEXT-UI-045 | The town Esc menu uses local `dialogs.txt` slots 34, 35, 37, 77, and 40. | High | ● active | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
 | TEXT-UI-046 | The world map uses three localized index forms. | High / Medium | ● active (partially retracted) | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
 | TEXT-UI-047 | The selection status uses two fixed lines for root-specific grammar. | High | ● active | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
@@ -1056,8 +1059,11 @@ made that another, unlocated consumer cannot format the same line
 Undo/Отмена, Buy/Купить, Sell/Продать, Exit/Выход. Existing presentation evidence determines where a
 separate or composed number is drawn; this row fixes the table selection
 
-**Confidence.** **High.** All eight calls belong to one enumerated global-accessor owner and use
-four fixed arguments reproduced from both roots
+**Confidence.** **High.** All eight calls belong to one enumerated global-accessor owner and use four
+fixed arguments
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the enumerated accessor calls and their fixed arguments; each root's own strings name the slots.
 
 ### TEXT-UI-042
 
@@ -1074,8 +1080,11 @@ save-data handling rather than a named symbol
 The message-handler arms construct the two panels from those fixed positions; neither phrase is
 mission-script dialogue
 
-**Confidence.** **High.** Both construction arms and fixed array reads are retained, and both roots
-reproduce the selected bytes
+**Confidence.** **High.** Both construction arms and fixed array reads are retained, and the string files of both roots
+hold the quoted texts at those positions
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the two construction arms and the array reads; each root's own strings name the slots.
 
 ### TEXT-UI-044
 
@@ -1083,8 +1092,11 @@ The first branch offers Save Game and Load Game; the alternate mode offers Diplo
 The remaining entries are Game Options, Sound Options, Quest Objectives, End Quest, and Return to
 Game. Russian uses the same local positions, and the embedded tilde remains hotkey markup
 
-**Confidence.** **High.** `R0362` was retained through all eight constructors and each
-receiver is the dialogs table object; both roots preserve the index sequence
+**Confidence.** **High.** `R0362` was retained through all eight constructors and each receiver is the
+dialogs table object
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the eight constructor calls of `R0362`.
 
 ### TEXT-UI-045
 
@@ -2297,7 +2309,7 @@ data stands as corroboration: the string tables are separate files in each root.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TEXT-108 | On the Russian selector a typed `CP1251` byte reaches record `byte − 0x30` over `0xC0..0xEF` and `byte − 0x20` over `0xF0..0xFF`; the offset is not one constant, and font3's 64 records hold none of the 64 bytes. | High | ● active | [EXP-0488](../experiments/EXP-0488-chargen-atlas/) |
+| TEXT-108 | On the Russian selector a typed `CP1251` byte reaches record `byte − 0x30` over `0xC0..0xEF` and `byte − 0x20` over `0xF0..0xFF`; the offset is not one constant, and font3's 64 records hold none of the 64 bytes. | High | ● active (amended) | [EXP-0488](../experiments/EXP-0488-chargen-atlas/) |
 | TEXT-109 | The records the Russian rule reaches draw the typed letter in font1 and font2 (17 of 18 homoglyph pairs pixel-identical, against 4 of 18 at `byte − 0x20`); font4 and font5 follow the same arrangement on advance evidence only. | High / Medium | ● active | [EXP-0488](../experiments/EXP-0488-chargen-atlas/) |
 | TEXT-110 | On the English selector a typed byte reaches record `byte − 0x20`; of the 64 `CP1251` bytes `0xC0..0xFF`, 16 draw their own letter, 32 another Cyrillic letter, 16 reach records 192..207 (blank except `ß`). | High / Medium | ● active | [EXP-0488](../experiments/EXP-0488-chargen-atlas/) |
 
@@ -2309,9 +2321,12 @@ data stands as corroboration: the string tables are separate files in each root.
 - Fonts 1, 2, 4 and 5 have 224 records (`font3.16` has 64: trailer `0x40`, 1073 bytes), so all 64 typed Cyrillic bytes reach a record inside those four tables. In font3 all 64 reach records 144..223, outside its table, with no clamp (`TEXT-INDEX-003`).
 - Over the 18 Latin and Cyrillic homoglyph pairs of `SPR16A-FONT-020`, the best single constant `k` in `record = t − k` over `k = 0..255`, counting records 96..223, is `0x30` with 13 of 18 pixel-identical in font1 and font2. The converters as read give 17 of 18 (`TEXT-109`).
 
-**Confidence.** **High** for the arithmetic: both converters are read whole on both roots and the table is enumerated over all 256 typed values.
+**Confidence.** **High** for the arithmetic: both converters are read whole and the table is enumerated over all 256 typed values.
 
 **Unknown.** The code page of the byte the keyboard layer hands to the input conversion. The image names none. The two input ranges equal the Cyrillic positions of `CP1251`, and the stored result equals the positions of `CP866`, so `CP1251` is a naming convention for the measured ranges. Whether a given Windows installation delivers `CP1251` bytes to the field was not observed.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the two converters read whole and the enumeration of all 256 values.
 
 ### TEXT-109
 

@@ -5348,7 +5348,7 @@ because it was left as a falsifiable running-original prediction, not observed.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-CELLLOAD-108 | World-half load has a deserialize order and a later, different post-load dependency order; the archived sequence alone is not the dependency order. | High | ● active | [EXP-0236](../experiments/EXP-0236-sav-cell-record-rebind/) |
+| SAV-CELLLOAD-108 | World-half load has a deserialize order and a later, different post-load dependency order; the archived sequence alone is not the dependency order. | High | ● active (amended) | [EXP-0236](../experiments/EXP-0236-sav-cell-record-rebind/) |
 
 ### SAV-CELLLOAD-108
 
@@ -5363,9 +5363,12 @@ because it was left as a falsifiable running-original prediction, not observed.
   repaired. SpellEffect post-load follows the cell pass.
 
 **Confidence.** High. The 17 anchors lie in one complete 2,379-byte function
-range with zero orphan or undisassembled bytes. Raw bytes from both identical
-executable roots and the repaired listing agree, and the one-order rival
+range with zero orphan or undisassembled bytes. Raw bytes of the executable
+and the repaired listing agree, and the one-order rival
 predicts calls in an order the instruction stream excludes.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the anchors inside one complete function range and the refuted one-order rival.
 
 ## World-half cell table load
 
@@ -5956,7 +5959,7 @@ reach or turn a zero into a format law.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-CONTSER-188 | All fifteen non-`Token` bodies in the static 35-descriptor population have exact framing. | High | ● active | [EXP-0247](../experiments/EXP-0247-sav-nontoken-serializers/) |
+| SAV-CONTSER-188 | All fifteen non-`Token` bodies in the static 35-descriptor population have exact framing. | High | ● active (amended) | [EXP-0247](../experiments/EXP-0247-sav-nontoken-serializers/) |
 | SAV-CONTSER-189 | A load-created base `TableLine` is `CString`, then archive `Count(n)`, then `n` raw u32 values. | High / Unknown | ● active | [EXP-0247](../experiments/EXP-0247-sav-nontoken-serializers/) |
 | SAV-CONTSER-190 | The remaining runtime arrays use element counts: `CStringArray = Count(n) + n CString`; `CByteArray = Count(n) + n raw bytes`. | High | ● active | [EXP-0247](../experiments/EXP-0247-sav-nontoken-serializers/) |
 | SAV-CONTSER-191 | The two schema-0 string maps serialize current map enumeration, not sorted keys. | High / Unknown | ● active | [EXP-0247](../experiments/EXP-0247-sav-nontoken-serializers/) |
@@ -5975,11 +5978,14 @@ reach or turn a zero into a format law.
 - No non-`Token` body-framing Unknown remains inside the `.data`/`.rdata`
   descriptor scan.
 
-**Confidence.** High within the stated scan: EN and RU independently give 28
+**Confidence.** High within the stated scan: it gives 28
 schema-1 plus seven schema-0 rows with non-null creators and 82 schema-`0xffff`
 rows with null creators, and every one of the fifteen selected base-create
 routes reaches a complete slot-2 body. A descriptor built at run time, outside
 the two sections or with another shape stays outside the population.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the descriptor scan of the image and the fifteen complete slot-2 bodies.
 
 ### SAV-CONTSER-189
 
@@ -6073,7 +6079,7 @@ enclosing serializer decides it.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SAV-PRODROOT-204 | Within the materialised Ghidra direct-call-reference population, the located SAV document store reaches physical writer `R0804`. | High / Unknown | ● active | [EXP-0248](../experiments/EXP-0248-sav-producer-reach/) |
-| SAV-PRODPOP-205 | Twenty of the static 35 stream-creatable descriptors have no corpus witness; the initialised image holds no second static population under the stated filter. | High / Unknown | ● active | [EXP-0248](../experiments/EXP-0248-sav-producer-reach/) |
+| SAV-PRODPOP-205 | Twenty of the static 35 stream-creatable descriptors have no corpus witness; the initialised image holds no second static population under the stated filter. | High / Unknown | ● active (amended) | [EXP-0248](../experiments/EXP-0248-sav-producer-reach/) |
 | SAV-PRODGEN-206 | Three zero-witness classes, `Outpost`, `Shop` and `AreaEffect`, have native generic SAV producer paths. | High / Medium | ● active | [EXP-0248](../experiments/EXP-0248-sav-producer-reach/) |
 | SAV-PRODDIRECT-207 | Six zero-witness bodies have proved direct SAV reach without their own class descriptor, so direct body reach does not imply a native generic route or a class record. | High / Medium | ● active | [EXP-0248](../experiments/EXP-0248-sav-producer-reach/) |
 | SAV-LOADRESAVE-208 | Six zero-witness identities have a static typed-loader-return -> insertion/retention -> generic-writer route, conditional on the reader returning that identity. | High / Unknown | ● active | [EXP-0248](../experiments/EXP-0248-sav-producer-reach/) |
@@ -6114,11 +6120,14 @@ separately implemented writer or other implementation that uses neither root.
   descriptor stays outside the census.
 
 **Confidence.** High for the bounded executable and corpus populations:
-independent EN/RU rows, the every-byte scan, the retained reject, positive
+the descriptor rows, the every-byte scan, the retained reject, positive
 corpus controls plus byte-identical regeneration agree.
 
 **Unknown.** Anything beyond the stated static filter, because the producer
 consumes a computed descriptor pointer.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the every-byte scan, the retained reject and the corpus controls.
 
 ### SAV-PRODGEN-206
 
@@ -10308,7 +10317,7 @@ exception effects are not measured.
 | SAV-947 | The selected late world LOAD callbacks include record repair and a manager self-pointer store; no-world LOAD bypasses this suffix. | High / Unknown | ✔ promoted | [EXP-0341](../experiments/EXP-0341-human-load-first-use/) |
 | SAV-948 | Resume setup has a conditional opcode 4 route to actor projection before ordinary actor subticks. | High / Unknown | ✔ promoted | [EXP-0341](../experiments/EXP-0341-human-load-first-use/) |
 | SAV-949 | The first computed Human use after LOAD remains a path-conditioned frontier over a bounded static selection. | Medium / Unknown | ✔ promoted | [EXP-0341](../experiments/EXP-0341-human-load-first-use/) |
-| SAV-LOADREG-878 | World LOAD registers the actor value rebuilt from Player groups through an append helper, not the creator's ID-assignment helper. | High | ✔ promoted | [EXP-0330](../experiments/EXP-0330-first-mover-event/) |
+| SAV-LOADREG-878 | World LOAD registers the actor value rebuilt from Player groups through an append helper, not the creator's ID-assignment helper. | High | ✔ promoted (amended) | [EXP-0330](../experiments/EXP-0330-first-mover-event/) |
 | SAV-LOADHOOK-879 | The selected world post-load actor callback uses `+24`, separately from the derive slot `+50`. | High | ✔ promoted | [EXP-0330](../experiments/EXP-0330-first-mover-event/) |
 | SAV-FIRSTMOVE-880 | The selected LOAD-to-tick chain does not establish an unconditional first mover event. | High / Unknown | ✔ promoted | [EXP-0330](../experiments/EXP-0330-first-mover-event/) |
 
@@ -10422,14 +10431,17 @@ first computation or explicit bypass is missing.
 - Evidence: world/Player bodies, insertion/iterator bodies and raw reference
   inventory.
 
-**Confidence.** High for the selected receiver/list operations and the direct
-distinction, confirmed in both matching images. No claim of arbitrary alias
+**Confidence.** High for the selected receiver/list operations and the direct distinction,
+read in the named bodies. No claim of arbitrary alias
 safety, whole-LOAD byte preservation or global absence of an ID/derive writer
 follows.
 
 **Unknown.** Node allocation/initialization helpers remain transitive
 boundaries. Actor creation and group archive callbacks are not fully closed
 here.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the world, Player, insertion and iterator bodies.
 
 ### SAV-LOADHOOK-879
 
@@ -11382,7 +11394,7 @@ traced and is not claimed to be unrelated.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SAV-1037 | Over 129 save paths / 76 SHA-distinct, more than double `SAV-CLASSSER-177`'s corpus, `SpellTransport`, `PointEffect` and `Effect_DirectDamage` keep one witness digest each; `AreaEffect` gains one. | Medium | ● active (amended) | [EXP-0378](../experiments/EXP-0378-transport-scheduling/) |
-| SAV-1042 | At LOAD, `SpellTransport`'s `+0x44`/`+0x48` are bound to fresh `CArchive::ReadObject` references; its post-load hook rebinds Position and dispatches each child's hook, writing neither field. | High / Unknown | ● active | [EXP-0380](../experiments/EXP-0380-transport-rebind/) |
+| SAV-1042 | At LOAD, `SpellTransport`'s `+0x44`/`+0x48` are bound to fresh `CArchive::ReadObject` references; its post-load hook rebinds Position and dispatches each child's hook, writing neither field. | High / Unknown | ● active (amended) | [EXP-0380](../experiments/EXP-0380-transport-rebind/) |
 | SAV-1043 | Alternative 4, that no writer path emits a `SpellTransport` record, fails for the searched population: re-running `SAV-1037`'s census over its 129 paths / 76 digests reproduces its witness count. | High / Medium / Unknown | ● active (amended) | [EXP-0380](../experiments/EXP-0380-transport-rebind/) |
 | SAV-1047 | `CArchive::WriteObject` writes `u16 0` for null, a compact back-reference for a known pointer, and on first occurrence the class then the object's vtable `+0x8`; objects and classes share one index space. | High / Unknown | ● active | [EXP-0381](../experiments/EXP-0381-transport-store/) |
 | SAV-1048 | `SpellTransport::Serialize`'s STORE arm calls `CArchive::WriteObject` on `+0x44` and `+0x48` with no null guard; the base `Serialize` call runs once before the branch, and the class chain passes the container check. | High / Unknown | ● active | [EXP-0381](../experiments/EXP-0381-transport-store/) |
@@ -11503,9 +11515,9 @@ figures and the witness counts are unchanged.
   `evidence/readobject-wrapper-L08906-body.txt`. Also cites
   `SAV-CASTCONT-1006`, `SAV-774`, `SAV-TOKENLOAD-093`, `MAGIC-202`.
 
-**Confidence.** High for both facts, each read as a complete instruction
-sequence and cross-checked EN/RU (`R1602`, `R1115`, `R1124`,
-`L08906` all byte-identical between images). This adds to
+**Confidence.** High for both facts, each read as a
+complete instruction sequence
+(`R1602`, `R1115`, `R1124`, `L08906`). This adds to
 `SAV-CASTCONT-1006` and does not correct it: that claim's wording ("performs
 Position/child repair calls") already reads as dispatch. New is that the hook
 writes neither field, which bears on that claim's declared "transitive repair …
@@ -11513,6 +11525,9 @@ Unknown". No retraction is owed.
 
 **Unknown.** What either child's own `+0x24` slot does with the dispatch. The
 experiment stops at the moment of binding, per its stopping rule.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the four complete instruction sequences.
 
 ### SAV-1043
 

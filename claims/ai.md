@@ -2420,7 +2420,7 @@ Fourteen instructions, read whole: `R0228()` returns a block whose `+0x14` holds
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-KEYMOD-059 | The three globals that gate the cursors are modifier-key latches: `[L00627]` vkey `0x11`, `[L00670]` vkey `0x10`, `[L00632]` vkey `0x12` — the last of them the system key, established from inside the image. | High | ● active | [EXP-0110](../experiments/EXP-0110-order-gates/) |
+| AI-KEYMOD-059 | The three globals that gate the cursors are modifier-key latches: `[L00627]` vkey `0x11`, `[L00670]` vkey `0x10`, `[L00632]` vkey `0x12` — the last of them the system key, established from inside the image. | High | ● active (amended) | [EXP-0110](../experiments/EXP-0110-order-gates/) |
 | AI-PANEL-060 | The routine `AI-PANEL-053` calls the selection capability mask never looks at the selection: it is twenty instructions over one view-side flags word, and the only mode any selection can be refused is CAST. | High | ● active | [EXP-0110](../experiments/EXP-0110-order-gates/) |
 | AI-PANEL-061 | `view+0x144` is a selection-derived flags word rebuilt on every selection change, and only two of its six bits reach the panel — one of them ownership. | High / Medium | ● active (partially retracted) | [EXP-0110](../experiments/EXP-0110-order-gates/) |
 | AI-MINIMAP-062 | There is a second click surface, it is the SMALL-cursor one, and its gates are not the map click's. | High | ● active (amended) | [EXP-0110](../experiments/EXP-0110-order-gates/) |
@@ -2434,7 +2434,10 @@ Fourteen instructions, read whole: `R0228()` returns a block whose `+0x14` holds
 
 **Set on key-down, cleared on key-up of the same key, cleared wholesale on focus loss** — a key-held latch by construction, with no second model fitting it. That `0x12` is the **system** key needs no outside fact: `R0232`, the WM_SYSKEYDOWN handler, sets `[L00632]` on two independent routes — `nChar == 0x12` (`L00678`) and the three hotkey arms guarded by `nFlags & 0x2000` (`L00679`, `L00680`) — which agree only if `0x12` is the key that bit reports. **Consumer reading:** `[L00627]` is the modifier that turns the hover into an attack cursor, `[L00632]` the one that forces the move cursor (`AI-CURSOR-052`), and `[L00670]` the one that makes a marquee *add* to the selection instead of replacing it (`L00681`, a set-byte-on-zero, `R0212`). Two more writers `EXP-0109` did not name, both clearing `[L00632]`: `L00682` (`R0221`) and `L00683` (`R0222`)
 
-**Confidence.** High for the **mechanism** and the vkeys — the jump table and the message map are PE reads on both roots with byte-identical bodies, every store and clear is a cited instruction, and `refto:` gives the three globals 19 / 17 / 11 references over 5 / 10 / 8 owners, 0 orphan, so no writer is unaccounted for. **Naming vkey `0x10`/`0x11`/`0x12` Shift/Ctrl/Alt, and `0x100`/`0x101`/`0x104`/`0x008` WM_KEYDOWN/KEYUP/SYSKEYDOWN/KILLFOCUS, is the Windows platform contract, not a reading of ours** — it is labelled, it never raises a grade, and every clause above survives its withdrawal because the mechanism does not depend on it. Owner testimony is the falsifier for the naming and the prediction is what this experiment ships in its place
+**Confidence.** High for the **mechanism** and the vkeys — the jump table and the message map are PE reads, every store and clear is a cited instruction, and `refto:` gives the three globals 19 / 17 / 11 references over 5 / 10 / 8 owners, 0 orphan, so no writer is unaccounted for. **Naming vkey `0x10`/`0x11`/`0x12` Shift/Ctrl/Alt, and `0x100`/`0x101`/`0x104`/`0x008` WM_KEYDOWN/KEYUP/SYSKEYDOWN/KILLFOCUS, is the Windows platform contract, not a reading of ours** — it is labelled, it never raises a grade, and every clause above survives its withdrawal because the mechanism does not depend on it. Owner testimony is the falsifier for the naming and the prediction is what this experiment ships in its place
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the two PE tables, the cited stores and the reference counts.
 
 ### AI-PANEL-060
 
@@ -4599,13 +4602,16 @@ Loop (`L00610`..`L00611`): a slot id of 0 at `[esi+edi]` is skipped before `rand
 
 Cast admission: `R0268` refuses only a caster with the mage bit, no item in `caster+0x68`, and cost above `caster+0x9a` (`L01998`..`L01999`; `MAGIC-CAST-003`). A non-mage creature is never refused or charged on that test. The body of `R0268` has no range, facing or ownership test (`MAGIC-239`, which lists the callees and callers not read). Within the selector, the predicate that admits a non-mage creature to cast from its slots is the draw: a nonzero slot id, a draw below its threshold and a non-null spell row.
 
-**Confidence.** High for the gate, the loop, the zero and threshold cases and the body of `R0268` (complete-body reads, instruction assertions on both roots). Medium for the meaning of `Player+0x28 == 0`, which this ledger reads as a human participant: `UNIT-OWNER-009` is partly retracted and no reader of the field was enumerated here.
+**Confidence.** High for the gate, the loop, the zero and threshold cases and the body of `R0268` (complete-body reads and instruction assertions). Medium for the meaning of `Player+0x28 == 0`, which this ledger reads as a human participant: `UNIT-OWNER-009` is partly retracted and no reader of the field was enumerated here.
 
 **Unknown.** Whether an owner-0 creature reaches the selector through the callers: the gates in `R0076` (`[this+0xb388]`, `[group+0x3c]+0x45`), the `R0075` cadence and `L01988` were not resolved. The reach byte `actor+0x12c` of Dragon and Daemon classes was not read, so whether any shipped mage-bit creature meets the reach test is open. Whether a shipped creature class carries an all-zero slot block was not counted here.
 
 **Amended.** By `AI-1310`: the walk in `L21782..L21783` of `R0076` before the group walker tests no side, owner or Player field; per group only `[this+0xb388]` or `[group+0x3c]+0x45` (Medium). The other Unknowns stand.
 
 **Evidence.** [EXP-0444](../experiments/EXP-0444-creature-books/EXP-0444.md), `evidence/asserts-en.txt`, `evidence/listing.txt`
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the complete body reads.
 
 ### AI-378
 

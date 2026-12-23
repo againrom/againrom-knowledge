@@ -1224,7 +1224,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) with 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MOVE-093 | The step routine at L07128..L07129, with no direct reference found, releases the old footprint, sets the claim at the old cell, rewrites the position, then occupies, with no arrival compare and no test of the occupy return. | High / Medium / Unknown | ● active | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
+| MOVE-093 | The step routine at L07128..L07129, with no direct reference found, releases the old footprint, sets the claim at the old cell, rewrites the position, then occupies, with no arrival compare and no test of the occupy return. | High / Medium / Unknown | ● active (amended) | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
 | MOVE-094 | In the live step a transit from the centre crosses on tick ceil(128/s) on a positive axis and floor(128/s)+1 on a negative one, start tick 1; the step calls release and occupy on that tick only, whatever the slots hold. | High / Medium | ● active | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
 | MOVE-095 | A removal whose release ends early on an empty slot returns before the claim clear: the transit's claim bits and the later cells' slots stay as they were; no store of the claim bits follows in the teardown body or R0866. | Medium / Unknown | ● active (amended) | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
 | MOVE-096 | A unit with health at or below 0 is not stepped; its slot, claim bits and +0xa6 stay frozen through the death countdown, and the teardown releases at the stored cell and clears the claim when +0xa6 is not the current packed cell. | High / Medium / Unknown | ● active | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
@@ -1243,11 +1243,14 @@ The stride `+0x72` is recomputed at the crossing (`L07155`..`L07156`). A branch 
 
 The order matches the live step of `MOVE-088` (release `L07020`, claim `L02037`, position, occupy `L02042`). References: `evidence/listings/orphanrefs.txt` finds no `E8`, `E9` or `0F 8x` rel32 into the range from outside it and one dword in the whole file with a value in the range (file offset `0x174d83`, inside a `CALL` operand). `xref.txt` and the displacement scan `scan.txt` (value 0x72) find no other reader of record `+0x72` in `L06029..L07160`; stores to it are at `L07161`, `L07156`, `L07162`, `L07163`, `L07164`.
 
-**Confidence.** High for the order and the untested occupy return, each asserted instruction on both roots (`asserts-en.txt`, `asserts-ru.txt`). Medium for "unreferenced": the population is direct relative transfers and literal dwords over the file; a computed jump into the range was not excluded.
+**Confidence.** High for the order and the untested occupy return, each an asserted instruction (`asserts-en.txt`, `asserts-ru.txt`). Medium for "unreferenced": the population is direct relative transfers and literal dwords over the file; a computed jump into the range was not excluded.
 
 **Unknown.** Whether the range is ever executed. Whether a pre-release build called it.
 
 **Evidence.** [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md), `evidence/listings/rom-step.txt`, `evidence/listings/orphanrefs.txt`, `evidence/listings/xref.txt`
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the asserted instructions.
 
 ### MOVE-094
 
@@ -2523,7 +2526,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs; EN an
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MOVE-199 | In the walk's step, mover word `+0xac` is set to 0 at a transit start once facing is reached (`L17632`), +1 per step call (`L17633`) and 0 when the step ends centred (`L17634`); the census found no order or stop writer (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0646](../experiments/EXP-0646-rom1-flee-step/) |
+| MOVE-199 | In the walk's step, mover word `+0xac` is set to 0 at a transit start once facing is reached (`L17632`), +1 per step call (`L17633`) and 0 when the step ends centred (`L17634`); the census found no order or stop writer (Medium). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0646](../experiments/EXP-0646-rom1-flee-step/) |
 | MOVE-200 | A diagonal step adds `trunc(0.707 v)` per axis (double `L06908`, truncating `R0279`) for `ceil(256 / trunc(0.707 v))` calls, a straight one `v` for `ceil(256 / v)`: at v = 16, 24 calls against 16. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0646](../experiments/EXP-0646-rom1-flee-step/) |
 | MOVE-201 | After LOAD the flee picker reads Position as restored, the saved `cell * 256 + sub` plus the steps walked since; when both runs run the same ticks first, it reads what the unsaved run reads. The tick count after LOAD is Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0646](../experiments/EXP-0646-rom1-flee-step/) |
 
@@ -2537,9 +2540,12 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs; EN an
 - Walk `R0178` calls `R0039` and returns while either sub byte differs from 0x80 (`L17640..L06898`, `EXP-0386` listing `walk-arm-R0178-body.txt`), so a unit whose order runs through the walk arm `R0178` finishes the uncentred step before a new transit start resets the count; other order consumers were not read.
 - Census (`evidence/table/census-ac.tsv`): a raw byte scan of the executable sections for the 32-bit displacements `0xa5..0xad`, each hit decoded at every candidate start (107 write decodes overlapping `+0xac..+0xad`, 50 LEA decodes of those displacements). Word writes: the three above, `L17638`, and four in `004f6xxx` whose base `[ebp-0x124]` is an actor. Byte writes: 31 ESP-based and one absolute (`L17641`). Dword writes: 16 alternative decodes sharing a hit with a word decode; 43 register-based, three EBP-as-register and one ESP-based in `0040..004e`; two ESP-based in `0053e`; absolute `L17642`; `L17643`. LEAs: the Humans streamer `L17644` (actor fields, `w08`), EBP-based `L17645`, six in `0058` and 42 in `0040..004e`. Bulk forms (`evidence/en/bulk.tsv`): the constructor, the serializer, four `new(0xb4)` sites, three 0xb4-byte messages (`MISSION-098`), and six other forms (`L17646`, `L17254`, `L09677` and three misaligned decodes in `004eexxx`/`004efxxx`).
 
-**Confidence.** High for the stores and the compare in the read bodies on both roots. Medium for "no writer in an order or stop routine was found": the census is a byte scan whose completeness is bounded by its method; a write through a pointer computed elsewhere, a copy without a size literal, writes wider than 8 bytes at a displacement below `0xa5`, and the owners of the `0040..004e`, `0053e`, `L17642`, `L17643`, `L17641`, `L17645` rows and the LEAs in `0058` were not read; the order consumers other than the walk arm `R0178` and the turn `R0056` were not read.
+**Confidence.** High for the stores and the compare in the read bodies. Medium for "no writer in an order or stop routine was found": the census is a byte scan whose completeness is bounded by its method; a write through a pointer computed elsewhere, a copy without a size literal, writes wider than 8 bytes at a displacement below `0xa5`, and the owners of the `0040..004e`, `0053e`, `L17642`, `L17643`, `L17641`, `L17645` rows and the LEAs in `0058` were not read; the order consumers other than the walk arm `R0178` and the turn `R0056` were not read.
 
 **Unknown.** A debugger watch on mover `+0xac` while a unit is ordered away and stopped between cells would show every runtime writer.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the read bodies.
 
 ### MOVE-200
 

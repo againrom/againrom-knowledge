@@ -1100,10 +1100,10 @@ The affected former wording below is partially retracted. See the
 | TERR-STRUCT-106 | Drawable lift uses footprint-centre signed interpolation; the unconditional structure cell-centre and four-corner-mean consequence is partially retracted by TERR-221. | High / Medium | ● active (partially retracted) | [EXP-0092](../experiments/EXP-0092-structure-art/) |
 | TERR-STRUCT-107 | (rom.exe) | High | ● active | [EXP-0092](../experiments/EXP-0092-structure-art/) |
 | TERR-LIGHT-108 | the global at `L06260` is the `ShowTimeFlow` game option — a shipped, persisted, on-by-default user setting, not a debug switch. | High / Medium | ● active | [EXP-0116](../experiments/EXP-0116-daylight-cycle/) |
-| TERR-LIGHT-109 | The sun angle's span is ±0.78539815, not ±π/2 — `TERR-LIGHT-030` and `TERR-LIGHT-014` are both wrong about it by a factor of two (see retracted.md). | High | ● active | [EXP-0116](../experiments/EXP-0116-daylight-cycle/) |
-| TERR-LIGHT-110 | Five stores write the sun angle, and TWO of them compute it — the night band sweeps as well as the day band, which no prior row records. | High / Unknown | ● active | [EXP-0116](../experiments/EXP-0116-daylight-cycle/) |
+| TERR-LIGHT-109 | The sun angle's span is ±0.78539815, not ±π/2 — `TERR-LIGHT-030` and `TERR-LIGHT-014` are both wrong about it by a factor of two (see retracted.md). | High | ● active (amended) | [EXP-0116](../experiments/EXP-0116-daylight-cycle/) |
+| TERR-LIGHT-110 | Five stores write the sun angle, and TWO of them compute it — the night band sweeps as well as the day band, which no prior row records. | High / Unknown | ● active (amended) | [EXP-0116](../experiments/EXP-0116-daylight-cycle/) |
 | TERR-LIGHT-111 | The sun angle reaches the rest of the engine through ONE cache, on the terrain object, written by its only reader. | High | ● active | [EXP-0116](../experiments/EXP-0116-daylight-cycle/) |
-| TERR-LIGHT-112 | `R1820` is the shear function: a dead band around zero, then a two-thirds scale. | High / Unknown | ● active | [EXP-0116](../experiments/EXP-0116-daylight-cycle/) |
+| TERR-LIGHT-112 | `R1820` is the shear function: a dead band around zero, then a two-thirds scale. | High / Unknown | ● active (amended) | [EXP-0116](../experiments/EXP-0116-daylight-cycle/) |
 | TERR-LIGHT-113 | Every shadow pass in the image derives its shear from the sun angle — and the unit body computes it and throws it away. | High | ● active | [EXP-0116](../experiments/EXP-0116-daylight-cycle/) |
 | TERR-LIGHT-114 | The relight cadence: one caller, once per 20 in-game minutes, or forced — and `TERR-LIGHT-022`'s condition is confirmed with its clock now named. | High | ● active | [EXP-0116](../experiments/EXP-0116-daylight-cycle/) |
 | TERR-SIGHT-115 | The sight object at `world+0x58ee8` holds FOUR grids, not three, and its init builds three tables of which only two serve line of sight. | High | ● active | [EXP-0117](../experiments/EXP-0117-sight-region/) |
@@ -1137,7 +1137,7 @@ The affected former wording below is partially retracted. See the
 | TERR-LIGHT-143 | Nothing stops the shadow map being applied twice, so two overlapping silhouettes COMPOUND: the intersection is `((16-L)/16)²` of the ground, not `(16-L)/16`. | High / Medium | ● active | [EXP-0130](../experiments/EXP-0130-shadow-bounds/) |
 | TERR-SPR-144 | `[L06416]` is the engine's shadow switch, and it reaches nothing else: seven reads image-wide, all seven inside the map-view painter, each one guarding a shadow dispatch. | High / Medium | ● active | [EXP-0130](../experiments/EXP-0130-shadow-bounds/) |
 | TERR-FOG-145 | Tile bit 15 survives a save and a load, and its second writer is the save-load path. | High / Medium | ● active | [EXP-0150](../experiments/EXP-0150-save-fog-record/) |
-| TERR-CELLREC-146 | What keys the cell record's four occupant slots, and what each of the six area-layer slots holds. | High / Medium | ● active | [EXP-0174](../experiments/EXP-0174-area-movement/) |
+| TERR-CELLREC-146 | What keys the cell record's four occupant slots, and what each of the six area-layer slots holds. | High / Medium | ● active (amended) | [EXP-0174](../experiments/EXP-0174-area-movement/) |
 | TERR-FOOTPRINT-147 | Successful entry stores an actor's pointer in every cell record of its `n × n` footprint; refusal stops iteration without local rollback. | High | ● active (amended, partially retracted) | [EXP-0174](../experiments/EXP-0174-area-movement/) |
 | TERR-PASS-148 | Bit 4's origin, located: the area module writes it, one serializer reads it, and no mover mask contains it. | High / Medium | ● active (amended) | [EXP-0174](../experiments/EXP-0174-area-movement/) |
 | TERR-LIGHT-149 | The `TERR-LIGHT-015`/`TERR-LIGHT-023` Unknown, answered field by field: over the searched population no reachable read observes the stored value of any of the four light-side scalars — payload `+0x08`, `+0x0c`, `+0x10`, `+0x14` — while ... | Medium | ● active | [EXP-0298](../experiments/EXP-0298-map-scalar-consumers/) |
@@ -1246,21 +1246,27 @@ The affected former wording below is partially retracted. See the
 
 **The sun angle's span is ±0.78539815, not ±π/2 — `TERR-LIGHT-030` and `TERR-LIGHT-014` are both wrong about it by a factor of two (see retracted.md).** The two doubles are read from the PE through its own section table on **both** roots: `[L07946]` = `4a d8 12 4d fb 21 e9 bf` = **−0.78539815** (not −π/2) and `[L07945]` = `18 39 35 9d 46 df 61 bf` = **−0.0021816615277777777** (negative). `L10655` (a reverse subtraction of `[L07946]`) computes `src − ST0`, so θ = `−0.78539815 + m·0.0021816615`, and `720 × 0.0021816615 = 1.5707963 = π/2` — **the total sweep is π/2, running −π/4 → +π/4**, not π running −π/2 → +π/2. `TERR-LIGHT-014`'s "`+π/2 (_L07947) … −π/2 (_L07946)`" is the same error: `[L07947]` = **+0.78539815**, the same truncated-π quarter with the sign flipped. Consequence for every consumer of `TERR-LIGHT-013`/`-028`: `stepH = 32/cos\|θ\|` never exceeds `32/cos(0.7854) = 45.25` and the lateral `tan\|θ\|` never exceeds `1.0`, where the retracted span allowed both to diverge
 
-**Confidence.** High (both constants dumped as raw bytes from the PE on both roots, and the operand order of the `FSUBR` is the instruction's own)
+**Confidence.** High (both constants dumped as raw bytes from the PE, and the operand order of the `FSUBR` is the instruction's own)
 
 **Original status.** ● active (corrects `TERR-LIGHT-030`, `TERR-LIGHT-014`)
 
 **Evidence.** [EXP-0116](../experiments/EXP-0116-daylight-cycle/)
 
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the two raw constants and the instruction's operand order.
+
 ### TERR-LIGHT-110
 
 **Five stores write the sun angle, and TWO of them compute it — the night band sweeps as well as the day band, which no prior row records.** `EnumRefs refto:L07948` = **6 hits / 2 owners / 0 orphan**: five writes in `R1813`, one read. The five arms, selected by `hour = (t/60) % 24` where `t` is the routine's argument: **cycle off** `L10656` → literal `+0.78539815`; **day, hour 6…17** `L10657` → computed, `m = (t+0x168) % 0x2d0`, θ = `−0.78539815 + m·0.0021816615`; **dawn, hour 2…5** `L10658`/`L10659` → literal `−0.78539815` (high dword `0xbfe921fb`; both sub-arms converge on `L10660`); **dusk, hour 18…21** `L10661`/`L10662` → literal `+0.78539815` (high dword `0x3fe921fb`; the 18…19 arm reaches it by the jump at `L10663` and the 20…21 arm falls through); **night, hour 22,23,0,1** `L10664` → **computed**, `m = (t+0x78) % 0xf0` (`L10665` forms `t + 0x78`, `L10666` loads the divisor `0xf0`), θ = `+0.78539815 − m·0.0065449845833333332` (`L10667` multiplies by `[L10668]`, `L10669` reverse-subtracts `[L07947]`) — a 240-minute sweep back from `+π/4` to `−π/4`, the same arc traversed three times faster while it is dark. Re-executed over a whole in-game day: **960 of 1440 full ticks carry a computed angle**, 480 a literal one. What this row does **not** establish: the tint and intensity schedule of the dawn and dusk arms, which compute through magic-division sequences this round did not read — `TERR-LIGHT-014` still owns those, at Medium
 
-**Confidence.** High for the arm structure and both computed expressions (one routine read whole, every immediate re-read from the PE on both roots, and the band boundaries are the routine's own `CMP`s) / **Unknown** for the dawn/dusk tint arithmetic, explicitly not re-derived
+**Confidence.** High for the arm structure and both computed expressions (one routine read whole, every immediate re-read from the PE, and the band boundaries are the routine's own `CMP`s) / **Unknown** for the dawn/dusk tint arithmetic, explicitly not re-derived
 
 **Original status.** ● active
 
 **Evidence.** [EXP-0116](../experiments/EXP-0116-daylight-cycle/)
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the routine read whole.
 
 ### TERR-LIGHT-111
 
@@ -1276,11 +1282,14 @@ The affected former wording below is partially retracted. See the
 
 **`R1820` is the shear function: a dead band around zero, then a two-thirds scale.** Its whole input is `R1820` (a load of the double at `+0x20`) — `TERR-LIGHT-111`'s cache. Read arm by arm with the four constants dumped from the PE on both roots (`[L05652]` = **0**, `[L10674]` = **−0.05**, `[L10675]` = **+0.05**, `[L10676]` = **0.66666666666666663**): `−0.05 < θ < 0` returns **−0.05**; `0 < θ < +0.05` returns **+0.05**; otherwise it returns **θ · 2/3** (`L10677` (a multiplication by `[L10676]`)). The comparisons are a floating-point compare followed by a status-word read and a test of bit `0x1` (C0, i.e. `<`) or of bits `0x41` (C0 or C3, i.e. `≤`), so the band is open at both ends and `θ = 0` takes the scale arm and returns 0. Re-executed over the day band, the dead band is entered on **22 + 22 of 720** full ticks — it does not swallow the sweep. **Why the band exists is inferred from its shape and from nothing in the image**
 
-**Confidence.** High for the arithmetic (one routine read whole, all four constants re-read from the PE on both roots, both `TEST` masks distinguished) / **Unknown** for its purpose
+**Confidence.** High for the arithmetic (one routine read whole, all four constants re-read from the PE, both `TEST` masks distinguished) / **Unknown** for its purpose
 
 **Original status.** ● active
 
 **Evidence.** [EXP-0116](../experiments/EXP-0116-daylight-cycle/)
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the routine read whole.
 
 ### TERR-LIGHT-113
 
@@ -1624,11 +1633,14 @@ The affected former wording below is partially retracted. See the
 
 **What keys the cell record's four occupant slots, and what each of the six area-layer slots holds.** The four-slot payload layout is **not new**: `formats/terrain/format.md` has carried it since EXP-0070, down to `+0x10` being written by `R0938`/`R0447` with no plane arm reading it, and EXP-0085 sourced the six-slot cost loop; that spec's own open item is *"what each of the six holds is still open"*, and its `+0x4`/`+0x8` are labelled *ground occupant* / *air occupant* with nothing said about what decides which. This row answers both and identifies `+0x10`. **The six layer slots are `payload+0x14 + 4*idx` with `idx = R1074(spellId)`**, giving spell 3 to `+0x14`, 7 to `+0x18`, 8 to `+0x1c`, **19 to `+0x20`**, 12 to `+0x24` and 17 to `+0x28` (`MAGIC-WALLBLOCK-045`; `tools/areamove` derives the mapping from the image's own byte and jump tables). The record's payload is 52 bytes, copied into the scratch at `map+0x5402c` by a repeated dword copy of `0xd` dwords from `node+0xc` in all 28 routines that touch it (`EnumRefs disp:5402c`, 28 hits / 28 owners / 0 orphan). Layout as the instructions use it: `+0x00` the cost byte saved when the record was created, `+0x01` the static block byte saved then, `+0x02` the count of occupied area-layer slots, `+0x04` an actor whose movement domain is 1 or 2, `+0x08` an actor whose movement domain is 3, `+0x0c` a structure, `+0x10` a sack, `+0x14`…`+0x28` the six area-layer slots (`MAGIC-MAPLAYER-040`), `+0x2c`…`+0x2f` four bytes read by `R0458`'s trigger arm. The domain selects the slot through the same getter in both directions: `R1851` loads the vtable and jumps through the slot at `+0x20`, a tail jump to `MOVE-DOM-024`'s domain getter; `R0458` calls it at `L10901` and branches at `L10902` when not above (domain 0 or below cannot occupy), compares the byte at frame local `-0x30` with `0x2` at `L10903` (domains 1 and 2 take `+0x4`, stored at `L07121`) and with `0x3` at `L10904` (domain 3 takes `+0x8`, stored at `L07122`); the removal `R0057` calls `vt+0x20` at `L07106` and clears `+0x8` at `L07112` and `+0x4` at `L07113`. **Both actor slots hold at most one actor** — `L02040` (a comparison of the dword at `+0x4` with zero) and `L02041` (a comparison of the dword at `+0x8` with zero) return 0 without storing when taken. Slot `+0xc` is written only by `R1357` (`L10905` tests, `L07898` stores). Slot `+0x10` is written only by `R0938` (`L07983` tests, `L07984` stores), whose one caller `R0942` is the sack registration `ITEM-SACK-010` already identifies. Accessors, by the displacement each returns: `+0x4` — `R0035`, `R1071`, `R1826`; `+0x8` — `R1072`; `+0xc` — `R1073`; `+0x10` — `R0955`, `R0446`, `R0143`. What each slot does to the planes is `R0453`'s: `+0x4` sets dynamic bit 6, `+0x8` dynamic bit 7, `+0xc` sets or clears bits 0 and 2 per the structure's own mask, `+0x10` is never read there and has **no** effect on either plane
 
-**Confidence.** High (the domain branch is the same three-way test in the add and the remove, read off two full listings; the slot-to-accessor mapping is the returned displacement in each listing; the layer mapping is read out of the shipped image's own two tables; `tools/areamove` re-asserts the branch, both slot stores and both accessor returns as literal byte strings, 0 mismatches on both roots) / Medium for the **name** *sack* on `+0x10`, which rests on `ITEM-SACK-010`'s independent identification of `R0938`'s caller rather than on anything in this round
+**Confidence.** High (the domain branch is the same three-way test in the add and the remove, read off two full listings; the slot-to-accessor mapping is the returned displacement in each listing; the layer mapping is read out of the shipped image's own two tables; `tools/areamove` re-asserts the branch, both slot stores and both accessor returns as literal byte strings, 0 mismatches) / Medium for the **name** *sack* on `+0x10`, which rests on `ITEM-SACK-010`'s independent identification of `R0938`'s caller rather than on anything in this round
 
 **Original status.** ● active
 
 **Evidence.** [EXP-0174](../experiments/EXP-0174-area-movement/)
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the two full listings and the two tables of the image.
 
 ### TERR-FOOTPRINT-147
 
@@ -1958,11 +1970,14 @@ The runtime class is itself fixed at creation by `units.reg` `Z` (`R0509`, `REG-
 
 None of the other candidates reaches the slot. The hero pair has no flat arm (`TERR-192`). The `+0x18c` bit picks the pair, not the arm. Within `R0553` the class record feeds the frame arms, the anchor (`+0x2c`..`+0x38`) and the mirror flag (`+0x108`), and none of those reads reaches a test of the slot. The frame size feeds the anchor and `T` only. The animation state (`[ESI+0x74]`) yields the frame and mirror. The sun enters through `tan(theta)` before the slot is written, and `[L04367]` gates only the second silhouette's presence.
 
-**Confidence.** High that the drawable's runtime class is the only selector inside `R0553` (the `Z` field selects it upstream, at creation): one writer, three readers, `R0214` and `R0216` read whole, the record read from the PE on both roots. Medium for the class population: the `Z`/class identity is `REG-UNITS-061`'s (34 classes on its framing) and no map-authored or scripted creation path other than `R0509` was enumerated here. The no-derived-class clause rests on the raw scan, which would miss a base pointer assembled at run time.
+**Confidence.** High that the drawable's runtime class is the only selector inside `R0553` (the `Z` field selects it upstream, at creation): one writer, three readers, `R0214` and `R0216` read whole, the record read from the PE. Medium for the class population: the `Z`/class identity is `REG-UNITS-061`'s (34 classes on its framing) and no map-authored or scripted creation path other than `R0509` was enumerated here. The no-derived-class clause rests on the raw scan, which would miss a base pointer assembled at run time.
 
 **Unknown.** No runtime observation of either arm.
 
 **Amended.** The creation population of `CAirUnit` is closed by `UNIT-141`: one constructor site, guarded by the hero-id range and the class record's `Z`. The `Medium` for the class population stands for the stale-global edge that claim names. The `L07474` raw scan clause is unchanged.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the writer and reader enumeration and the bodies read whole.
 
 ### TERR-194
 

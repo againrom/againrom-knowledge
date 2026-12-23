@@ -987,7 +987,7 @@ caller pointer gate and all other supported clauses retain their evidence and gr
 
 **A type-8 element's type-9 link is 1-based, zero means none, and the linked operation is the same for ground and actor stock.** The loader and consumer each subtract 1 before indexing `map+0x2f0`; the loader writes element ordinal and owning type-8 pointer back into runtime type9 `+0/+4`. Consumption requires type9 x/y zero and that backlink nonzero. The complete Effect list is built before the owner-zero branch, so both destinations receive the same enchanted object. This excludes 0-based and embedded-id models through two asserted decrement sites; the destination statement comes from the read consumer body
 
-**Confidence.** High for 1-based arithmetic (both decrement byte ranges are asserted on both executables) / **Medium** for backlink, complete construction and shared destination, whose semantic listing is not committed
+**Confidence.** High for 1-based arithmetic (both decrement byte ranges are asserted in the executable) / **Medium** for backlink, complete construction and shared destination, whose semantic listing is not committed
 
 **Original status.** ● active
 
@@ -996,6 +996,9 @@ caller pointer gate and all other supported clauses retain their evidence and gr
 **Amended.** `ALM-T9TAG-312` commits the case-8 loop (`w18`): for each linked element the loader stores the element ordinal at `T9(link-1)+0x00` (`L15874`) and the type-8 object at `+0x04` (`L02231`). The backlink write, which this card grades Medium for want of a committed listing, is now read in a committed listing; the grade here is not changed.
 
 **Amended.** ALM-LINK-322 adds the complete accessor arithmetic for nonzero type8 links. It does not validate a link against type9 count in the selected reader/consumer/accessor bodies (Medium; zero section scans). The one-based convention and established effect construction stand.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the two decrement sites, one in the loader and one in the consumer.
 
 ### ALM-EFFPOP-073
 
@@ -2476,7 +2479,7 @@ routine `L15875` remains unread.
   result is 0 (`L14629`), which is the `Target_Structure` resolution of `ALM-TRIG-046`.
 
 **Confidence.** **High** for the loader reads, the record constructors and the walker stores,
-which are named instructions in ranges read in both roots; the walker's in-memory record is
+which are named instructions in the ranges read; the walker's in-memory record is
 `ALM-CLS-037` / **Medium** for the readers of `obj+0x08`: the binder chain is read, but that
 `[[this+0x24]]` is the list `R1337` fills, and what the map helper `L14625` does with the key
 address, rest on routines not read.
@@ -2485,6 +2488,9 @@ address, rest on routines not read.
 `L14621` and `L14622`; any reader of `obj+0x08` outside the binder.
 
 **Amended.** EXP-0684 (`ALM-345`): in `rom.exe` the routine at `R1337`, by its own instructions, stores `obj+4` only; the callees stay unread.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the named instructions of the ranges read.
 
 ### ALM-HDRTEXT-229
 

@@ -9396,7 +9396,7 @@ Input: the 46 `scenario.res` maps of each root (`evidence/map-census.tsv`, `evid
 | R2-ENGINE-047 | ROM2 instant 2 emits packet 0xb6; actual RU/EN receiver tables forward its event ID to UI 433, which separates ordinary events from 250/253/254/255. | High | ● active | [EXP-2008](../experiments/EXP-2008-rom2-script/) |
 | R2-ENGINE-048 | The corresponding scenario.dll code clears slots 752..767 on EnterLocation; the verified LeaveLocation mission10 arm marks completion and adds location20. | High | ● active | [EXP-2008](../experiments/EXP-2008-rom2-script/) |
 | R2-ENGINE-053 | ROM2 check 25 tests a terrain cell's indexed effect-layer pointer after a low-u16 X+256Y lookup; the arm has no explicit layer bound. | High / Medium | ● active | [EXP-2008](../experiments/EXP-2008-rom2-script/) |
-| R2-ENGINE-054 | ROM2 check 26 tests the resolved unit's active-effect DWORD at+0x144 using scalar 0 as an x86 shift count; registration/expiry set and clear those bits. | High | ● active | [EXP-2008](../experiments/EXP-2008-rom2-script/) |
+| R2-ENGINE-054 | ROM2 check 26 tests the resolved unit's active-effect DWORD at+0x144 using scalar 0 as an x86 shift count; registration/expiry set and clear those bits. | High | ● active (amended) | [EXP-2008](../experiments/EXP-2008-rom2-script/) |
 | R2-ENGINE-055 | ROM2 check 27 compares unit tile X/Y with compiled scalars 1/2 and requires fractional bytes 128/128; literal catalog X/Y instead pack into scalars 0/1. | High | ● active | [EXP-2008](../experiments/EXP-2008-rom2-script/) |
 | R2-ENGINE-056 | ROM2 instant 38 makes one matching inventory extraction call per unit in the terrain-provided list, destroys a returned item and refreshes that unit. | High / Medium | ● active | [EXP-2008](../experiments/EXP-2008-rom2-script/) |
 | R2-ENGINE-057 | ROM2 instant 39 clears a group's forced-activity DWORD; actor-proximity marking and ordinary group/unit ticks determine its later activity. | High / Medium | ● active (amended) | [EXP-2008](../experiments/EXP-2008-rom2-script/) |
@@ -9516,9 +9516,12 @@ RU L2.00478/EN L2.00479 use the resolved unit pointer at IR+0x5c and dense scala
 
 Registration RU L2.00480/EN L2.00481 appends a timed effect to unit+0x20, reads its u16 ID at effect+0xc and ORs the corresponding bit into unit+0x144. Expiry RU L2.00482/EN L2.00483 decrements the duration word+0x42 and, when expiry removes that effect, clears the bit. Selected registration/expiry instruction sites show the same field and mask dataflow, not only a shared displacement.
 
-**Confidence.** High for the actual unit effect bit test and positive registration/expiry links independently read in both clients. This excludes interpreting+0x144 as a campaign variable or GUI selection flag.
+**Confidence.** High for the actual unit effect bit test and positive registration/expiry links read in both clients. This excludes interpreting+0x144 as a campaign variable or GUI selection flag.
 
 **Unknown.** Whole effect timing, duplicate-effect ownership, arbitrary IDs, every removal path and other mechanics represented by the bitset remain frontier.
+
+**Amended.** EXP-0776: EN and RU `allods2.exe` are builds of one program, so equal bodies are no second
+witness of what the code means. High rests on the field and mask data flow of the read bodies.
 
 ### R2-ENGINE-055
 
@@ -13110,7 +13113,7 @@ adds each parent's left and top along +0x30. Room stack app+0xcc is built
 at `L2.00907` with rectangle (0,0,width,height) and no parent.
 
 **Confidence.** High for the construction, rectangles, keys and frame
-pieces; EN and RU bodies agree. Medium that the panel appears at view
+pieces, read in the EN and RU bodies. Medium that the panel appears at view
 origin plus (328,0): the live parent chain of the square is inferred from
 these construction paths.
 
@@ -13120,6 +13123,9 @@ authorized capture would settle them.
 **Amended.** R2-ENGINE-314 answers the text wrapping from the text
 control bodies; live pixels stay Unknown. R2-ENGINE-312 and R2-ENGINE-313
 extend the panel class to every tip surface.
+
+**Amended.** EXP-0776: EN and RU `allods2.exe` are builds of one program, so equal bodies are no second
+witness of what the code means. High rests on the constructor and builder bodies.
 
 ### R2-ENGINE-275
 

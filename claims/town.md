@@ -658,7 +658,7 @@ All three call `R1293` gated on the global at `L03631`, then `R1261` with a lite
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | TOWN-036 | The world-map background is one stored picture, loaded once by one unconditional call, and never reloaded while campaign progress changes. | High | ● active (amended) | [EXP-0184](../experiments/EXP-0184-world-map/), [EXP-0188](../experiments/EXP-0188-pathmap/) |
-| TOWN-037 | `R1933`'s other 11 loads are the same pattern — one literal, one reference, no branch — and split by archive on the `main\` prefix alone. | High | ● active | [EXP-0184](../experiments/EXP-0184-world-map/) |
+| TOWN-037 | `R1933`'s other 11 loads are the same pattern — one literal, one reference, no branch — and split by archive on the `main\` prefix alone. | High | ● active (amended) | [EXP-0184](../experiments/EXP-0184-world-map/) |
 | TOWN-038 | A dedicated routine builds two parallel per-MapObject arrays from the registry — one absolute rectangle for hit-testing, one raw point for anchoring and route endpoints — and it is the sole reader of both `MapRect` and `MapPoint`. | High | ● active (amended) | [EXP-0184](../experiments/EXP-0184-world-map/), [EXP-0188](../experiments/EXP-0188-pathmap/) |
 | TOWN-039 | A region is a rectangle; hit-testing is a linear `PtInRect` scan of the rect array `TOWN-038` built, and the winning index feeds a table lookup, not a direct dispatch. | High / Medium | ● active | [EXP-0184](../experiments/EXP-0184-world-map/) |
 | TOWN-040 | The map-rectangle return gate has two fully traced sources: a static `Picture == "nothing"` bit and the selected-mission marker cache. It is not an availability test over two offer lists. | High | ● active (amended, partially retracted, superseded) | [EXP-0184](../experiments/EXP-0184-world-map/), [EXP-0188](../experiments/EXP-0188-pathmap/) |
@@ -682,7 +682,10 @@ An `imm:` sweep of all 11 remaining literal addresses (Flag1/Flag/Cross `sprites
 
 So the selector observed in code (a `main\` prefix on the load string) and the selector observed in the archive (which container actually holds the path) agree: `main\` routes a load to `main.res`, its absence to `graphics.res`, and `graphics.res`'s own internal paths omit the segment that names it
 
-**Confidence.** High (both the code-side selector and the archive-side resolution are read directly — an exhaustive `imm:` sweep for the code half, a full-archive listing for the data half, reproduced on both preserved roots)
+**Confidence.** High (both the code-side selector and the archive-side resolution are read directly — an exhaustive `imm:` sweep for the code half, a full-archive listing of each root for the data half)
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the immediate sweep of the image and the archive listings.
 
 ### TOWN-038
 
@@ -1226,7 +1229,7 @@ The two icon rectangle runs are likewise `.text` immediates written by the const
 | TOWN-160 | the global at `L11571` is a contiguous run of thirteen `{x,y}` dword pairs (screen-coordinate-range values, `0x68`..`0x250`), immediately followed at `L11677` by the ASCII string `main\text\tips\town.txt`… | High / Unknown | ● active | [EXP-0196](../experiments/EXP-0196-town-paint/) |
 | TOWN-161 | The three door labels are gated on one shared field, `+0xb4`, tested for exact equality against `1` (shop), `4` (school) and `2` (tavern), each blitted opaque at its own fixed destination; `+0xb4` is initialised to `-1` at enter… | High / Unknown | ● active (partially retracted) | [EXP-0196](../experiments/EXP-0196-town-paint/) |
 | TOWN-162 | All four of `TOWN-005`'s "class-keyed" sprite fields draw every paint call, gated only by their own null-check, never by a class-selector field, alongside at least five further sprite fields of the same shape… | High | ● active | [EXP-0196](../experiments/EXP-0196-town-paint/) |
-| TOWN-163 | Exactly five sampled mask-byte values produce a click action; every other sampled value, and every value outside `0x80..0xc0`, produces no message at all, and the complete byte value → posted-message table is: `0x80`→`0x42b`… | High | ● active | [EXP-0196](../experiments/EXP-0196-town-paint/) |
+| TOWN-163 | Exactly five sampled mask-byte values produce a click action; every other sampled value, and every value outside `0x80..0xc0`, produces no message at all, and the complete byte value → posted-message table is: `0x80`→`0x42b`… | High | ● active (amended) | [EXP-0196](../experiments/EXP-0196-town-paint/) |
 | TOWN-164 | Of the five cases, only the `0x42d` case (mask `0xa0`) is gated, on a mission-validity check that redirects to an error dialog instead of posting; four of the five cases, all but `0x41f` (mask `0xb0`)… | High | ● active | [EXP-0196](../experiments/EXP-0196-town-paint/) |
 | TOWN-165 | Town's own tip-popup call is read directly, not by structural analogy: filename operand `main\text\tips\town.txt` at `L11677`, rect `(328,0,640,200)`, popup-class id `0x467`, gated on `[L03631] != 0` at enter… | High | ● active | [EXP-0196](../experiments/EXP-0196-town-paint/) |
 
@@ -1300,7 +1303,10 @@ A jump table at `L11717` sends case `5` to a "return -1" tail (`L11718`) and cas
 
 Both lookup tables and both jump tables were read raw byte-for-byte, on both preserved roots, byte-identical (`evidence/hexdump-tables.txt`)
 
-**Confidence.** High (every table byte and every case body read directly, on both roots)
+**Confidence.** High (every table byte and every case body read directly)
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the tables and the case bodies.
 
 ### TOWN-164
 

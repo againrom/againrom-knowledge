@@ -181,7 +181,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | AI-RETAL-056 | static analysis | ● active (amended) |
 | AI-ARBITER-057 | static analysis | ● active |
 | AI-RAND-058 | static analysis | ● active (amended, superseded) |
-| AI-KEYMOD-059 | static analysis | ● active |
+| AI-KEYMOD-059 | static analysis | ● active (amended) |
 | AI-PANEL-060 | static analysis | ● active |
 | AI-PANEL-061 | static analysis | ● active (partially retracted) |
 | AI-MINIMAP-062 | static analysis | ● active (amended) |
@@ -1369,7 +1369,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | HERO-START-039 | static analysis | ● active (amended, partially retracted) |
 | HERO-APPEAR-040 | static analysis | ● active |
 | HERO-APPEAR-041 | static analysis | ● active |
-| HERO-APPEAR-042 | static analysis | ● active |
+| HERO-APPEAR-042 | static analysis | ● active (amended) |
 | HERO-APPEAR-043 | static analysis | ● active |
 | HERO-APPEAR-044 | static analysis | ● active (amended) |
 | HERO-APPEAR-045 | static analysis | ● active |
@@ -1385,16 +1385,16 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | HERO-APPEAR-055 | static analysis | ● active |
 | HERO-APPEAR-056 | static analysis | ● active (partially retracted) |
 | HERO-FIGURE-057 | static analysis | ● active |
-| HERO-FIGURE-058 | static analysis | ● active |
-| HERO-FIGURE-059 | static analysis | ● active |
-| HERO-FIGURE-060 | static analysis | ● active |
+| HERO-FIGURE-058 | static analysis | ● active (amended) |
+| HERO-FIGURE-059 | static analysis | ● active (amended) |
+| HERO-FIGURE-060 | static analysis | ● active (amended) |
 | HERO-FIGURE-061 | static analysis | ● active (amended) |
-| HERO-FIGURE-062 | static analysis | ● active |
+| HERO-FIGURE-062 | static analysis | ● active (amended) |
 | HERO-FIGURE-063 | static analysis | ● active (amended) |
 | HERO-FIGURE-064 | static analysis | ● active |
 | HERO-DWELL-065 | static analysis | ● active (amended, superseded) |
 | HERO-FINISH-066 | static analysis | ● active |
-| HERO-DYETICK-067 | static analysis | ● active |
+| HERO-DYETICK-067 | static analysis | ● active (amended) |
 | HERO-REVIVE-068 | static analysis | ● active |
 | HERO-DECAY-069 | static analysis | ● active (amended) |
 | HERO-ZERO-070 | static analysis | ● active |
@@ -1593,7 +1593,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | ITEM-STARPIX-098 | mixed | ● active |
 | ITEM-STARPHASE-099 | static analysis | ● active |
 | ITEM-STARCOMP-100 | static analysis | ● active |
-| ITEM-WHOLE-128 | static analysis | ● active |
+| ITEM-WHOLE-128 | static analysis | ● active (amended) |
 | ITEM-MERGE-129 | static analysis | ● active |
 | ITEM-GROUNDMOVE-130 | static analysis | ● active |
 | ITEM-EQUIPMOVE-131 | mixed | ● active |
@@ -1702,8 +1702,8 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | MAGIC-CONSUME-144 | static analysis | ✔ promoted |
 | MAGIC-SPRAY-134 | static analysis | ● active |
 | MAGIC-SPRAY-135 | static analysis | ● active (amended) |
-| MAGIC-SPRAY-136 | static analysis | ● active |
-| MAGIC-SPRAY-137 | mixed | ● active |
+| MAGIC-SPRAY-136 | static analysis | ● active (amended) |
+| MAGIC-SPRAY-137 | mixed | ● active (amended) |
 | MAGIC-SPELL-001 | static analysis | ● active |
 | MAGIC-BOOK-002 | static analysis | ● active |
 | MAGIC-CAST-003 | static analysis | ● active (partially retracted) |
@@ -1759,7 +1759,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | MAGIC-BOLTSTILL-072 | static analysis | ✔ promoted (amended) |
 | MAGIC-TRAIL-073 | static analysis | ✔ promoted |
 | MAGIC-BOLTEND-074 | static analysis | ✔ promoted |
-| MAGIC-AREADRAW-049 | static analysis | ● active |
+| MAGIC-AREADRAW-049 | static analysis | ● active (amended) |
 | MAGIC-OVERLAY-050 | static analysis | ● active |
 | MAGIC-OVERLAYART-051 | static analysis | ● active |
 | MAGIC-CLOUDLIFE-052 | static analysis | ● active |
@@ -1769,7 +1769,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | MAGIC-LIGHTLEVEL-056 | static analysis | ● active |
 | MAGIC-UNITLIGHT-057 | static analysis | ● active (amended, partially retracted) |
 | MAGIC-WALLFIRE-058 | static analysis | ● active |
-| MAGIC-MARK-059 | static analysis | ✔ promoted |
+| MAGIC-MARK-059 | static analysis | ✔ promoted (amended) |
 | MAGIC-MARK-060 | static analysis | ✔ promoted |
 | MAGIC-MARK-061 | static analysis | ✔ promoted |
 | MAGIC-PROT-062 | static analysis | ✔ promoted |
@@ -1782,9 +1782,9 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | MAGIC-MASKREAD-081 | static analysis | ● active |
 | MAGIC-AIBIT-082 | static analysis | ● active |
 | MAGIC-EFFLOOK-083 | static analysis | ● active |
-| MAGIC-STONEDRAW-084 | static analysis | ● active |
+| MAGIC-STONEDRAW-084 | static analysis | ● active (amended) |
 | MAGIC-INVISOWN-085 | static analysis | ● active (amended, partially retracted) |
-| MAGIC-089 | static analysis | ✔ promoted |
+| MAGIC-089 | static analysis | ✔ promoted (amended) |
 | MAGIC-090 | mixed | ✔ promoted (partially retracted) |
 | MAGIC-091 | mixed | ✔ promoted |
 | MAGIC-092 | mixed | ● active (amended, partially retracted) |
@@ -1814,8 +1814,8 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | MAGIC-188 | static analysis | ● active |
 | MAGIC-189 | static analysis | ● active |
 | MAGIC-190 | static analysis | ● active |
-| MAGIC-197 | static analysis | ● active |
-| MAGIC-202 | static analysis | ● active |
+| MAGIC-197 | static analysis | ● active (amended) |
+| MAGIC-202 | static analysis | ● active (amended) |
 | MAGIC-209 | static analysis | ● active |
 | MAGIC-213 | static analysis | ● active |
 | MAGIC-214 | static analysis | ● active |
@@ -2079,7 +2079,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | MENU-ITEM-012 | static analysis | ✔ promoted (amended, partially retracted) |
 | MENU-KEY-013 | static analysis | ✔ promoted |
 | MENU-ART-014 | static analysis | ✔ promoted (amended) |
-| MENU-STOP-015 | static analysis | ● active |
+| MENU-STOP-015 | static analysis | ● active (amended) |
 | MENU-INPUT-016 | static analysis | ● active (partially retracted) |
 | MENU-CURSOR-046 | static analysis | ● active |
 | MENU-051 | static analysis | ● active (amended) |
@@ -2097,7 +2097,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | MENU-063 | static analysis | ● active (amended) |
 | MENU-064 | static analysis | ● active |
 | MENU-065 | static analysis | ● active |
-| MENU-066 | static analysis | ● active |
+| MENU-066 | static analysis | ● active (amended) |
 | MENU-067 | static analysis | ● active |
 | MENU-068 | static analysis | ● active (amended) |
 | MENU-069 | static analysis | ● active |
@@ -2495,7 +2495,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | MOVE-088 | static analysis | ● active (amended) |
 | MOVE-089 | static analysis | ● active |
 | MOVE-090 | static analysis | ● active |
-| MOVE-093 | static analysis | ● active |
+| MOVE-093 | static analysis | ● active (amended) |
 | MOVE-094 | static analysis | ● active |
 | MOVE-095 | static analysis | ● active (amended) |
 | MOVE-096 | static analysis | ● active |
@@ -2553,7 +2553,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | MOVE-196 | static analysis | ✔ promoted (branch candidate) |
 | MOVE-197 | static analysis | ✔ promoted (branch candidate) |
 | MOVE-205 | static analysis | ● active |
-| MOVE-199 | static analysis | ✔ promoted (branch candidate) |
+| MOVE-199 | static analysis | ✔ promoted (amended, branch candidate) |
 | MOVE-200 | static analysis | ✔ promoted (branch candidate, amended) |
 | MOVE-201 | static analysis | ✔ promoted (branch candidate) |
 | MOVE-240 | static analysis | ✔ promoted (amended) |
@@ -2670,7 +2670,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 
 | ID | Method | Status |
 |---|---|---|
-| REG-099 | static analysis | ✔ promoted |
+| REG-099 | static analysis | ✔ promoted (amended) |
 | REG-100 | static analysis | ✔ promoted |
 | REG-101 | static analysis | ✔ promoted |
 | REG-102 | static analysis | ✔ promoted |
@@ -3423,7 +3423,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | R2-ENGINE-047 | static analysis | ● active |
 | R2-ENGINE-048 | static analysis | ● active |
 | R2-ENGINE-053 | static analysis | ● active |
-| R2-ENGINE-054 | static analysis | ● active |
+| R2-ENGINE-054 | static analysis | ● active (amended) |
 | R2-ENGINE-055 | static analysis | ● active |
 | R2-ENGINE-056 | static analysis | ● active |
 | R2-ENGINE-057 | static analysis | ● active (amended) |
@@ -6211,7 +6211,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | SAV-CAMPAIGN-086 | static analysis | ● active (amended, superseded) |
 | SAV-CAMPAIGN-087 | mixed | ● active |
 | SAV-CAMPAIGN-088 | static analysis | ● active |
-| SAV-CELLLOAD-108 | static analysis | ● active |
+| SAV-CELLLOAD-108 | static analysis | ● active (amended) |
 | SAV-CELLLOAD-109 | static analysis | ● active |
 | SAV-CELLLOAD-110 | static analysis | ● active |
 | SAV-CELLLOAD-111 | static analysis | ● active |
@@ -6241,7 +6241,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | SAV-CLASSSER-175 | static analysis | ● active |
 | SAV-CLASSSER-176 | static analysis | ● active |
 | SAV-CLASSSER-177 | mixed | ● active |
-| SAV-CONTSER-188 | mixed | ● active |
+| SAV-CONTSER-188 | mixed | ● active (amended) |
 | SAV-CONTSER-189 | static analysis | ● active |
 | SAV-CONTSER-190 | mixed | ● active |
 | SAV-CONTSER-191 | mixed | ● active |
@@ -6249,7 +6249,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | SAV-CONTSER-193 | static analysis | ● active |
 | SAV-CONTSER-194 | mixed | ● active |
 | SAV-PRODROOT-204 | static analysis | ● active |
-| SAV-PRODPOP-205 | static analysis | ● active |
+| SAV-PRODPOP-205 | static analysis | ● active (amended) |
 | SAV-PRODGEN-206 | static analysis | ● active |
 | SAV-PRODDIRECT-207 | mixed | ● active |
 | SAV-LOADRESAVE-208 | mixed | ● active |
@@ -6378,7 +6378,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | SAV-947 | static analysis | ✔ promoted |
 | SAV-948 | static analysis | ✔ promoted |
 | SAV-949 | mixed | ✔ promoted |
-| SAV-LOADREG-878 | static analysis | ✔ promoted |
+| SAV-LOADREG-878 | static analysis | ✔ promoted (amended) |
 | SAV-LOADHOOK-879 | static analysis | ✔ promoted |
 | SAV-FIRSTMOVE-880 | static analysis | ✔ promoted |
 | SAV-CASTCONT-1006 | static analysis | ● active |
@@ -6397,7 +6397,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | SAV-1033 | static analysis | ● active |
 | SAV-1034 | static analysis | ● active |
 | SAV-1037 | mixed | ● active (amended) |
-| SAV-1042 | static analysis | ● active |
+| SAV-1042 | static analysis | ● active (amended) |
 | SAV-1043 | static analysis | ● active (amended) |
 | SAV-1047 | static analysis | ● active |
 | SAV-1048 | static analysis | ● active |
@@ -6780,7 +6780,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | SESS-DIPLO-025 | static analysis | ● active (amended) |
 | SESS-TICK-026 | static analysis | ● active |
 | SESS-TICK-027 | static analysis | ● active |
-| SESS-VIEW-028 | static analysis | ● active |
+| SESS-VIEW-028 | static analysis | ● active (amended) |
 | SESS-VIEW-029 | static analysis | ● active |
 | SESS-VIEW-030 | static analysis | ● active |
 | SESS-VIEW-031 | static analysis | ● active (amended) |
@@ -7294,10 +7294,10 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | TERR-STRUCT-106 | static analysis | ● active (partially retracted) |
 | TERR-STRUCT-107 | static analysis | ● active |
 | TERR-LIGHT-108 | static analysis | ● active |
-| TERR-LIGHT-109 | static analysis | ● active |
-| TERR-LIGHT-110 | static analysis | ● active |
+| TERR-LIGHT-109 | static analysis | ● active (amended) |
+| TERR-LIGHT-110 | static analysis | ● active (amended) |
 | TERR-LIGHT-111 | static analysis | ● active |
-| TERR-LIGHT-112 | static analysis | ● active |
+| TERR-LIGHT-112 | static analysis | ● active (amended) |
 | TERR-LIGHT-113 | static analysis | ● active |
 | TERR-LIGHT-114 | static analysis | ● active |
 | TERR-SIGHT-115 | static analysis | ● active |
@@ -7331,7 +7331,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | TERR-LIGHT-143 | static analysis | ● active |
 | TERR-SPR-144 | static analysis | ● active |
 | TERR-FOG-145 | static analysis | ● active |
-| TERR-CELLREC-146 | static analysis | ● active |
+| TERR-CELLREC-146 | static analysis | ● active (amended) |
 | TERR-FOOTPRINT-147 | static analysis | ● active (amended, partially retracted) |
 | TERR-PASS-148 | static analysis | ● active (amended) |
 | TERR-LIGHT-149 | static analysis | ● active |
@@ -7441,7 +7441,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | TEXT-FIT-004 | mixed | ● active (superseded) |
 | TEXT-IN-005 | static analysis | ● active |
 | TEXT-LOWER-006 | static analysis | ● active |
-| TEXT-DOM-010 | static analysis | ● active |
+| TEXT-DOM-010 | static analysis | ● active (amended) |
 | TEXT-ALIAS-011 | static analysis | ● active |
 | TEXT-SEL0-012 | static analysis | ● active |
 | TEXT-FIT2-013 | mixed | ● active |
@@ -7478,10 +7478,10 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | TEXT-UI-038 | static analysis | ● active |
 | TEXT-UI-039 | static analysis | ● active |
 | TEXT-UI-040 | static analysis | ● active |
-| TEXT-UI-041 | static analysis | ● active |
+| TEXT-UI-041 | static analysis | ● active (amended) |
 | TEXT-UI-042 | static analysis | ● active |
-| TEXT-UI-043 | mixed | ● active |
-| TEXT-UI-044 | static analysis | ● active |
+| TEXT-UI-043 | mixed | ● active (amended) |
+| TEXT-UI-044 | static analysis | ● active (amended) |
 | TEXT-UI-045 | static analysis | ● active |
 | TEXT-UI-046 | mixed | ● active (partially retracted) |
 | TEXT-UI-047 | mixed | ● active |
@@ -7530,7 +7530,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | TEXT-095 | static analysis | ● active |
 | TEXT-099 | static analysis | ● active |
 | TEXT-100 | static analysis | ● active |
-| TEXT-108 | static analysis | ● active |
+| TEXT-108 | static analysis | ● active (amended) |
 | TEXT-109 | mixed | ● active |
 | TEXT-110 | mixed | ● active |
 | TEXT-111 | static analysis | ✔ promoted (branch candidate) |
@@ -7652,7 +7652,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | TOWN-025 | static analysis | ● active |
 | TOWN-026 | mixed | ● active |
 | TOWN-036 | static analysis | ● active (amended) |
-| TOWN-037 | static analysis | ● active |
+| TOWN-037 | static analysis | ● active (amended) |
 | TOWN-038 | static analysis | ● active (amended) |
 | TOWN-039 | static analysis | ● active |
 | TOWN-040 | static analysis | ● active (amended, partially retracted, superseded) |
@@ -7719,7 +7719,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | TOWN-160 | static analysis | ● active |
 | TOWN-161 | static analysis | ● active (partially retracted) |
 | TOWN-162 | static analysis | ● active |
-| TOWN-163 | static analysis | ● active |
+| TOWN-163 | static analysis | ● active (amended) |
 | TOWN-164 | static analysis | ● active |
 | TOWN-165 | static analysis | ● active |
 | TOWN-181 | static analysis | ● active |
@@ -8084,7 +8084,7 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | UNIT-AREAPOP-075 | mixed | ● active |
 | UNIT-STRUCTORDER-062 | static analysis | ● active |
 | UNIT-STRUCTREACH-063 | static analysis | ● active |
-| UNIT-STRUCTDAMAGE-064 | static analysis | ● active |
+| UNIT-STRUCTDAMAGE-064 | static analysis | ● active (amended) |
 | UNIT-STRUCTDELIVERY-065 | static analysis | ● active |
 | UNIT-STRUCTSTOP-066 | static analysis | ● active |
 | UNIT-M10CELL-054 | static analysis | ● active |
@@ -8336,10 +8336,10 @@ Claims labelled: 8206. Observation: 143. Static analysis: 7246. Mixed: 817.
 | VIDEO-MUSIC-064 | static analysis | ● active |
 | VIDEO-MUSIC-065 | static analysis | ● active |
 | VIDEO-MUSIC-066 | static analysis | ● active |
-| VIDEO-067 | static analysis | ● active |
+| VIDEO-067 | static analysis | ● active (amended) |
 | VIDEO-068 | static analysis | ● active (amended) |
-| VIDEO-069 | static analysis | ● active |
-| VIDEO-070 | static analysis | ● active |
+| VIDEO-069 | static analysis | ● active (amended) |
+| VIDEO-070 | static analysis | ● active (amended) |
 | VIDEO-071 | static analysis | ● active (amended, partially retracted) |
 | VIDEO-072 | static analysis | ● active (amended) |
 | VIDEO-073 | static analysis | ● active (amended) |

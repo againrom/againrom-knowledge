@@ -2747,7 +2747,7 @@ occlusion.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-WHOLE-128 | A whole extraction and a non-merging insertion move the existing Item pointer; they are not a copy. | High / Medium / Unknown | ● active | [EXP-0285](../experiments/EXP-0285-whole-item-transfer/) |
+| ITEM-WHOLE-128 | A whole extraction and a non-merging insertion move the existing Item pointer; they are not a copy. | High / Medium / Unknown | ● active (amended) | [EXP-0285](../experiments/EXP-0285-whole-item-transfer/) |
 | ITEM-MERGE-129 | A container merge retains the destination Item, not the incoming Item. | High / Medium | ● active | [EXP-0285](../experiments/EXP-0285-whole-item-transfer/) |
 | ITEM-GROUNDMOVE-130 | New-Sack adoption, existing-Sack draining and pickup have different identity and flag outcomes. | High / Medium / Unknown | ● active | [EXP-0285](../experiments/EXP-0285-whole-item-transfer/) |
 | ITEM-EQUIPMOVE-131 | Armor, Shield and Weapon equip move the existing Item pointer, but equipment pointer movement does not imply that all nested state is preserved. | High / Medium / Unknown | ● active | [EXP-0285](../experiments/EXP-0285-whole-item-transfer/) |
@@ -2768,10 +2768,13 @@ occlusion.
   for command, equipment, sender or actor callbacks.
 
 **Confidence.** High for the branch, the pointer flow and the node/count
-stores, verified against both original PE images. Medium for the bounded
+stores, verified against the PE image. Medium for the bounded
 no-store result.
 
 **Unknown.** Transitive callbacks, and aliased or malformed graphs.
+
+**Amended.** EXP-0776: EN and RU `rom.exe` are one file, so a read on the second root is no second
+witness. High rests on the read take, add and list bodies.
 
 ### ITEM-MERGE-129
 
