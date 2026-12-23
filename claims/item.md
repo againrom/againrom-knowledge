@@ -1875,7 +1875,7 @@ observed the result.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-DOC-053 | One item raises the documents panel and has a name and a picture; no shipped map, script instant 12 or image immediate places it, within the families searched. | High / Medium | ● active | [EXP-0151](../experiments/EXP-0151-mission-documents/) |
+| ITEM-DOC-053 | One item raises the documents panel and has a name and a picture; no shipped map, script instant 12 or image immediate places it, within the families searched. | High / Medium | ● active (amended) | [EXP-0151](../experiments/EXP-0151-mission-documents/) |
 | ITEM-DOC-054 | The measured start-path censuses do not decide whether mission 10 starts with the document access item. | High / Unknown | ✔ promoted (amended) | [EXP-0154](../experiments/EXP-0154-campaign-start/), [EXP-0221](../experiments/EXP-0221-valuable-documents/) |
 | ITEM-DOC-069 | Player-hero construction calls a gated `Quest Documents` producer before assigning the hero's runtime id. | High / Unknown | ✔ promoted | [EXP-0221](../experiments/EXP-0221-valuable-documents/) |
 
@@ -1909,6 +1909,8 @@ instant 12, and image immediates. Three were not: shop stock generation,
 character generation, and any `Data.bin`-driven starting equipment. The absence
 is scoped to what was searched, and the discriminator is a running original in
 which the panel opens at all.
+
+**Amended.** By `SHOP-346`: the routine's store into `[actor+0x15c + slot*4]` is not reached for this item; the item is refused and returns to the pack.
 
 ### ITEM-DOC-054
 
@@ -5950,3 +5952,26 @@ of the bit for a hired man was not read here.
 hero's feet.
 
 **Extends.** `UNIT-603`, `UNIT-440`.
+
+## Item byte 0x47 and a staff without its Spell (EXP-0763)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-374 | ROM1: only the item serializer reads and writes byte Item `+0x47`; no rule uses it (Medium). A staff with a castSpell effect and an empty Spell reference `+0x80` strikes as a plain weapon: the attack tests the reference, not the effect. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+
+### ITEM-374
+
+Windows `evidence/nav/r4/q19-*.txt`, `r1/q3-spellweapon.txt`; census `r4/c-q19-47.txt`.
+
+- Byte `+0x47`. The census finds one operand in a function: the load for SAVE at `L24385`. LOAD passes the field's address in the same routine `R0949`. The other
+  hits are bytes of data decoded as code. No constructor stores it, so a new item saves leftover memory (`ITEM-EFFSPLIT-074`).
+- Attack. The start and the release of a blow ask `R0408`, which returns whether weapon `+0x80` is not 0. The release needs a mage as well
+  (`L13484..L05242`). With 0 the blow goes to the physical strike `R0001`.
+- The effect search `R0858` has three callers: the character record, the cast release and the build of the weapon's Spell at equip. The attack is not one.
+- So such a staff gives no spell until it is taken off and put on again (`ITEM-187`).
+
+**Confidence.** High for the attack's test. Medium for the byte: a word or dword access at a lower offset or a computed address is outside the census.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ITEM-187`, `SAV-1834`, `ITEM-EFFSPLIT-074`.

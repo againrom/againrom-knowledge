@@ -428,7 +428,7 @@ In EN plane two, which the pick-up ring test reads, bit 0x40 marks a cell whose 
   none of its four direct EN calls is a type 9..12 arm; the RU calls and indirect calls are unread (Medium)
   (R2-ENGINE-3767; amends R2-ENGINE-1680 and R2-ENGINE-3530).
 - The book getter indexes the book by spell id; order 8 (Defend) asks it for id 0x18 and casts when the cost is at most
-  the defender's mana; a following or escorting unit is Unknown (R2-ENGINE-3768).
+  the defender's mana; a mage following at 2 cells up to its distance reaches the idle heal choice (R2-ENGINE-5796); an escort is Unknown (R2-ENGINE-3768).
 - The EN actor-step arm calls the strike check for a state-3 target with no class test in the arm: the attacker's
   Invisibility counter is set only when the target `+0x14` is nonzero and the attacker passes its tests and the id-12 mask,
   and an ownerless Building exits first; whether an attack order on a Building reaches state 3 is Medium
@@ -482,3 +482,8 @@ With bits 28 and 29 set, a clone that draws no enchantment (rand(100) at most 50
 candidate, copied by the base copy, and still takes the [min, max] price test (R2-ENGINE-4136).
 
 - Second game: a cell refuses a sack when bit 0 of plane two is set: blocking building cells, statics, impassable tiles and water, the map's border and a Wall of Earth (Medium: no other setter was found); a unit does not refuse it (R2-ENGINE-5769, High / Medium, amending R2-ENGINE-2910).
+
+- Second game: no Units row has a spell mask with maximum mana 0; Urd alone has mana without a mask, and stands once per root on map 110 (R2-ENGINE-5795, High).
+- Second game: a mage following (order 0x11) at 2 cells up to its distance, and a player's idle mage, with or without a staff, reach the same idle heal choice when no enemy is a candidate: himself first, then the ally with the least share of health below 1.0 (R2-ENGINE-5796, High / Medium, amending R2-ENGINE-3768).
+- Second game: the shipped data gives an item at most 6 effect units, so the four bits of the record are never exceeded (Medium: sources taken to be complete) (R2-ENGINE-5805, High / Medium, amending R2-ENGINE-5287).
+- Second game: the row accessor tests no bound; the Inn's two item bags hold no row of MagicItems, so its class filter meets no potion, scroll or book (R2-ENGINE-5808, High, amending R2-ENGINE-4468).

@@ -970,7 +970,7 @@ accessor address remains outside the negative
 | TEXT-UI-043 | Mission outcome panels select global slots 140 and 141: success is `Mission Completed` / `Миссия выполнена`, failure is `Mission Failed` / `Миссия провалена`. | High | ● active | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
 | TEXT-UI-044 | The mission Esc menu initializes its visible controls from local `dialogs.txt` slots 34, 35 or 76, 36, 37, 38, 39, and 40. | High | ● active | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
 | TEXT-UI-045 | The town Esc menu uses local `dialogs.txt` slots 34, 35, 37, 77, and 40. | High | ● active | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
-| TEXT-UI-046 | The world map uses three localized index forms. | High / Medium | ● active | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
+| TEXT-UI-046 | The world map uses three localized index forms. | High / Medium | ● active (partially retracted) | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
 | TEXT-UI-047 | The selection status uses two fixed lines for root-specific grammar. | High | ● active | [EXP-0228](../experiments/EXP-0228-ui-text-indices/) |
 
 ### TEXT-UI-034
@@ -1105,6 +1105,8 @@ town/Вернуться в город; the sites table has 19 localized position
 **Confidence.** **High** for the indices, format operands, order, gate, and corpus / **Medium** for
 the visible spacing of the return composition, because this experiment did not decode the string
 helper's separator behaviour
+
+**Amended.** By `TEXT-327`: the word "concatenates" is withdrawn. `sites.txt[0]` is the title of the town card and slot 261 its row; they are drawn apart.
 
 ### TEXT-UI-047
 
@@ -3294,3 +3296,57 @@ Windows `evidence/nav/r1-rom1/q1-*.txt`, `r2-rom1/q1-tableload2.txt`, `r3-rom1/q
 **Confidence.** High: the arm is read whole, the table load is read, and six files agree.
 
 **Extends.** `SAV-1360`.
+
+## Hover colour and world-map cards (EXP-0765)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-326 | ROM1 hover hints of items, spells and commands share one box and one colour, (160,120,50) at full strength down to (10,8,3), with a shadow of (8,8,8) one pixel right and down. The corner picture `Ball.bmp` is drawn with black transparent. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| TEXT-327 | ROM1 world-map town card: "Plagat"/"Плагат" (`sites.txt[0]`) is the card's title, and "Return to town"/"Вернуться в город" (global slot 261) is its row. They are two texts drawn apart, not one string. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| TEXT-328 | ROM1 world-map scrolls: cards stand from x 4 in steps of 166; the town card is last, at x 520..640, over the fourth. A card unrolls whole under the pointer. No limit and no second row: a fifth card starts at x 668, off a 640 screen. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+
+### TEXT-326
+
+Windows `evidence/nav/r1-rom1/q2-*.txt`; ramps `evidence/census/ramps.tsv`; picture `evidence/census/pictures-and-rows.txt`.
+
+- `R0371` is the only painter. Its two direct callers are `R0345` (`L24444`) and `L11147` (`L24445`). Both text draws use ramp `L13390`, whatever widget
+  gave the text.
+- Shade k of `L13390` is trunc(k * (160,120,50) / 15), k = 0..15: 14 is (149,112,46). The shadow ramp `L03613` holds (8,8,8) in all 16 entries.
+- `Ball.bmp` is 4x4, 24 bits. The blit skips a source word of 0 (slot `+0x38`, `R1426`, `R0798`). Three of its pixels are (0,0,0). Pixel (6,4,2) also becomes
+  word 0 on a 5-5-5 surface, not on a 5-6-5 surface.
+
+**Confidence.** High: painter, ramp builder and blit read to their ends; ramps computed from the program's constants; the picture read in both roots.
+
+**Extends.** `MENU-128`.
+
+### TEXT-327
+
+Windows `evidence/nav/r1-rom1/q4-builder-*.txt`, `q6-painter.txt`.
+
+- The builder `R1409` stores row 0 of `sites.txt` in the title `+0x30` and slot 261 in the row array.
+- The painter `R1950` draws the title in the font `[L06186]`, (65,47,20), at the middle of the first middle piece, 2 pixels low.
+- It draws the row in the second font `[L02677]` with ramp `L20679`, centred in the second rectangle, only when the card is unrolled (`+0x20` above 1).
+
+**Confidence.** High: builder and painter read to their ends.
+
+**Amends.** `TEXT-UI-046` (the word "concatenates").
+
+**Extends.** `TOWN-607`.
+
+### TEXT-328
+
+Windows `evidence/nav/r1-rom1/q4-*.txt`. Picture sizes `evidence/census/pictures-and-rows.txt`.
+
+- Mission card i: left 4 + 166 * i, top 0. At rest it shows the top piece, one middle piece and the bottom piece (`Scroll01/02/03`, 164 wide, 12, 16 and 12 high).
+- Middle pieces when unrolled: trunc(rows * fontHeight / 16 + 0.9) + 1. The first piece is behind the title, the others behind the text.
+- Rows: the wrapped `briefmap.txt`, then the payment row when the payment is not 0. That row ends in a CR.
+- `+0x28` is the mission number; 0 marks the town card. It uses `ScrollP1/P3/P2` (120 wide), starts at 640 - 120 and is drawn last.
+- Pointer: `R1946` sets the drawn piece count to the full count for the card under the pointer. With an overlap the last card wins. There is no unroll
+  animation in the count.
+- The cards are the announced missions (`R1416`, `R1408`: entries with `+0x18` nonzero).
+
+**Confidence.** High: builder, hover and painter read to their ends.
+
+**Unknown.** Whether the shipped campaign ever announces four missions at once; the data were not joined here.
+
+**Extends.** `TOWN-607`, `TOWN-122`, `TOWN-118`.

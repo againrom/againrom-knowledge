@@ -61,3 +61,6 @@ its object to unread R1046 or R0652, with no listed path to attachment
 R0612. That join rests on the 13 nonzero saved types equalling 2*row+8.
 Callback changes and actual native LOAD remain open. EN/RU code listings are
 one image; the distinction is Medium, not an object-removal rule. — MAGIC-438
+
+Every spell that attaches an Effect to a unit stores type 2 x id + 8 in it: 5, 10, 15, 16, 18, 20, 22, 23, 24, 27, 28, and the clouds 7, 8, 12, 17. Kind `+0x3c` is
+parsed from the row's effect name; it is 0 for 15, 23 and 27 (Medium for spell 20 and the clouds). Fire Sacrifice builds an Effect of kind 0x15 that nobody gets. — MAGIC-899 (High / Medium)

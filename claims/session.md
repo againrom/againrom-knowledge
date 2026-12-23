@@ -1190,7 +1190,7 @@ store to `+0x60` through a computed address or by another routine is outside thi
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-149 | Each mission entry, single-player included, reaches the walk `R0081` (call at `L07241`), which sends `0x96` for every other element of `[L00380]`; how many elements a single-player session holds is Unknown | High / Medium | ● active | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
+| SESSION-149 | Each mission entry, single-player included, reaches the walk `R0081` (call at `L07241`), which sends `0x96` for every other element of `[L00380]`; how many elements a single-player session holds is Unknown | High / Medium | ● active (amended) | [EXP-0715](../experiments/EXP-0715-div-research-1/EXP-0715.md) |
 
 ### SESSION-149
 
@@ -1215,6 +1215,8 @@ nothing.
 
 **Unknown.** The elements of `[L00380]` in a single-player session. Settle with a breakpoint on `R0217` from
 `L22344` at a campaign start, logging the record's `+0xa` and `+0xd`.
+
+**Amended.** By `SAV-1955`: the map's Players are in the list before the walk, so a single-player entry sends one 0x96 for each Player of records 2 to n (Medium for the path into the loop).
 
 ## Chat lines, screenshot, saving place and typed letters (EXP-0739)
 

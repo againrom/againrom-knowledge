@@ -1133,3 +1133,34 @@ First-game structures that cast (type-9 entries with a building id):
   invisible ones. The edge gap of two footprints is not read. Fliers are not in the list (AI-1610, AI-1561, High / Medium).
 - The starting hero is torn down by the same rule: 8 sub-ticks after the death sub-tick for a fighter, 12 for a mage, at health -10 or less. The full
   tick's reporter can set his health to -50 and send the loss message before that (UNIT-674, UNIT-214, High / Medium).
+
+## Commands and defence around a SAVE and a mission entry (first game)
+
+- A SAVE writes no waiting command. The option values stand in the file at once, the actors' orders only after the next sub-tick. After a LOAD the three party commands come from the values the process already holds, not from the file: formation and retreat from the view, autohealing from the global `[L06258]` (SAV-1951, MENU-484, High / Medium).
+- A town file holds the last mission's view options (SAV-1952, SAV-1470, High / Medium).
+- A mission entry sends the autohealing command, which derives every actor of the Player. Until then a hero who lay fallen at the victory keeps the halved defence unless an item, a load step, training or an effect derives him; Medium for no other derive (UNIT-709, High / Medium).
+- The hire writes no Token `+0x08` of a Unit and the LOAD binder reads it as an id; that it holds allocator residue is Medium. The 24 saved units of row 26 agree with the hire constructor except in `+0x50`, read as the action clock (Medium); that they were hired is Medium (SAV-1953, SAV-1954, High / Medium).
+- Gold held in the hand stays there through Escape and the F-keys, and the saved purse holds it (MENU-485, High / Medium).
+
+## Domain byte, wide movers, unit numbers and lost scrolls (first game)
+
+- The domain byte `+0x4a`. The constructor, the table row and LOAD set it. No writer in play was found, and no routine moves an actor between the ground and
+  the air slot (AI-1622, High / Medium).
+- A wide mover (side 2 and more). The near search tests the whole square at each neighbour and gives a blocked cell no label. The mover gets another step, or no
+  route (Medium for the composed walk); then it stands, turns and searches again on the next pass (AI-1623, High / Medium).
+- Script command 17, Roam. Its centre is the present cell of the first member in the list, with no test of health or map. A Group without members makes the arm
+  read address 0x10. Actions and claims of the members are cleared, the pending order is kept (AI-1624, High / Medium).
+- The unit number `+0x08`. The map spawner stores one; no store by another maker is known (Medium), so a made hero, a hired man and a summoned creature keep
+  leftover memory (Medium): 0 in 33 saved records of made heroes. A person carried to the next map keeps his old number (UNIT-697, High / Medium).
+- A dying body can come back above 0 health without a heal: poison with a protection above 100 adds health and does not reset the dying mark. Speed stays
+  halved, and the kept order runs again (UNIT-699, High / Medium).
+- A structure's drawable starts with animation phase 0 at mission start and after LOAD (UNIT-700, High / Medium).
+- A scroll used in the wind-up of a mage's staff blow is lost when no further command or death comes before the release: the release puts the staff in `+0x68`. The scroll's Spell is cast after the blow and takes mana
+  (MAGIC-896, High / Medium).
+- Too little mana. The client sends the cast order all the same. The server refuses it before any message, so the player gets no sign (MAGIC-897, High / Medium).
+- An effect in flight keeps its target pointer when the target dies (Medium; writers of the word were not counted). It is applied once to a body that still has an owner, and ends in any case
+  (MAGIC-901, High / Medium).
+- A Group deleted in play leaves its pointer in the script nodes (Medium; writers of the pointer were not counted); a node's order then uses freed memory.
+  The actor removal and SAVE delete an empty Group only for a human Player (TRIG-276, High / Medium).
+- Trace lines. The D flag prints the turn time and unknown instants, the T flag each fired trigger and instant. They go to the players as message 0x91
+  (TRIG-275, High / Medium).

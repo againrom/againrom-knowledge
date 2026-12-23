@@ -1127,7 +1127,7 @@ Unit class 0x18 is typeID 24 of 15 Humans rows. The order 0x18 planner counts su
   none of its four direct EN calls is a type 9..12 arm; the RU calls and indirect calls are unread (Medium)
   (R2-ENGINE-3767; amends R2-ENGINE-1680 and R2-ENGINE-3530).
 - The book getter indexes the book by spell id; order 8 (Defend) asks it for id 0x18 and casts when the cost is at most
-  the defender's mana; a following or escorting unit is Unknown (R2-ENGINE-3768).
+  the defender's mana; a mage following at 2 cells up to its distance reaches the idle heal choice (R2-ENGINE-5796); an escort is Unknown (R2-ENGINE-3768).
 - The EN actor-step arm calls the strike check for a state-3 target with no class test in the arm: the attacker's
   Invisibility counter is set only when the target `+0x14` is nonzero and the attacker passes its tests and the id-12 mask,
   and an ownerless Building exits first; whether an attack order on a Building reaches state 3 is Medium
@@ -1320,3 +1320,8 @@ Unknown; amends R2-ENGINE-629).
 An action number whose node was not built is appended to the trigger as subscript 0, the first built action (R2-ENGINE-5702, High).
 
 - Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).
+
+- Second game: a mage following (order 0x11) at 2 cells up to its distance, and a player's idle mage, with or without a staff, reach the same idle heal choice when no enemy is a candidate: himself first, then the ally with the least share of health below 1.0 (R2-ENGINE-5796, High / Medium, amending R2-ENGINE-3768).
+- Second game: a script reference 10002 or 10003 is resolved once, at the map build. When the companion is absent, a check that names him is not made and its triggers read register 0, and an action is dropped and its trigger runs action 0 (Medium) (R2-ENGINE-5801, High / Medium, amending R2-ENGINE-107).
+- Second game: the installed maps place four units at health 0, all of kind 1: unit 7 on map 101, units 46 and 47 on map 30 and unit 44 on map 50; checks 5 and 6 name unit 7 only (Medium: the two persons' kind) (R2-ENGINE-5806, High / Medium, amending R2-ENGINE-5703).
+- Second game: the action-25 cells of maps 93 to 96 lie under Teleport Pads whose blocking mask is 0, so the event writer accepts them (Medium: by reading) (R2-ENGINE-5807, High / Medium, amending R2-ENGINE-4852).

@@ -36,7 +36,7 @@ SAV-CLASSSER-172, SAV-CONTSER-188
 Sack's gold scalar is current `+3c`, the same source its pickup body reads.
 Its named serializer calls Token serialization, writes/reads four gold bytes
 and serializes the existing container. This direct join does not establish a
-native post-LOAD pickup or a queue-time SAVE result (MENU-095).
+native post-LOAD pickup or a queue-time SAVE result (MENU-095; for the latter see SAV-1951).
 
 These sequences are the schema-1 `.data` Token lineage. PointEffect LOAD
 immediately remaps its trailing raw `+44` key: hit installs the pointer;
@@ -148,8 +148,9 @@ A cast-built SpellTransport is allocated through `R1147`, `R0747` and
 PointEffect's Token `+08` and both Positions' `+06/+07` have no store on the
 cast path read. The original's `game0018.sav` saved a pending cast with these
 fields nonzero (transport `+0c`=0x47, `+08`=0xa; PointEffect `+08`=0xa), so
-a zeroing allocator with no later writer is excluded. Whether allocator
-residue or a tick writer supplies them is Unknown. — MAGIC-413, SAV-1068
+a zeroing allocator with no later writer is excluded. The heap call has flags 0 and
+no tick writer was found, so allocator residue supplies them (Medium).
+— MAGIC-413, SAV-1068, SAV-1940
 
 Direct delivery-2 admission supplies the caster's Position `+10` to
 SpellTransport's Position-copy constructor chain. Its inspected tick body
@@ -469,3 +470,19 @@ When a Building's computed damage reaches its HP, `R0653` releases the entries o
   Token `+0x08` and `+0x0c`. The values of a first SAVE are residue (Medium) and are not fixed (SAV-1789, MAGIC-413).
 - In two saves of the same cast the SpellTransport fields Token `+0x08` and `+0x0c` held different leftover values
   (SAV-1883, High for the two saves).
+
+## Who sets the saved fields of areas and transports (first game)
+
+| Field | AreaEffect | SpellTransport |
+|---|---|---|
+| `+0x08` | 0; 1 with a time; 2 for distribution 5 | nobody |
+| `+0x0c` | spell id | nobody |
+| `+0x0e` | 2 x id + 9 | 0 |
+| `+0x44` | payload | carried effect |
+| `+0x48` | paint mark: 0, then 1 by the first paint | a reference, 0 |
+| `+0x49`, `+0x4a`, `+0x4b` | radius; direction / 32; stage from 0 | not saved |
+| `+0x4c` | 16 x time + 16 x power / 10, or 0 for distribution 5 | distance / speed; 10 for spells 13 and 14 |
+
+"nobody" is Medium. — SAV-1940 (High / Medium)
+
+Each Spellbook slot holds a Spell of its own in play (Medium). A LOAD shares one only when the file names it twice. — MAGIC-902 (High / Medium)

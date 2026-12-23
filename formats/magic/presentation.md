@@ -17,7 +17,8 @@ y = yBase + 6 + 38 * (slot / 12)      slot = 0 .. 23, cell 36 x 36
 ```
 
 and every cell whose known-spell bit is **clear** has `SpellBack.bmp` (36x36) pasted over it. The
-selected slot gets a 36x36 outline; four hot-key slots get a numeral. The
+selected slot, when its spell is known, is blended whole: 12/16 of each channel plus 63, with no outline (`SPR256-203`,
+which corrects the word "outline" of `MAGIC-ICON-025`, partially retracted). Four hot-key slots get a numeral, drawn after the blend. The
 book's slot-to-spell mapping is a fixed 24-entry table:
 
 ```

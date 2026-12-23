@@ -347,7 +347,7 @@ So a caster that the Darkness tail reaches as a unit (Medium) loses the cell of 
 | AI-884 | The turn routine `R0056` stores `mover+1`, `mover+0`, `+0xa4`, `+0xa0` and `+0x9d`; its callee `R0249` stores only `mover+0`; in `R0056..L18254` no order, route or position field is stored (`AI-395` lists two stores past it). | High / Medium | ● active | [EXP-0657](../experiments/EXP-0657-rom1-routes/) |
 | AI-885 | `mover+0x78` rises on every centred call of `R0043` past the stop test, an endpoint-match return included; the one clear read is the near search at `L01906` (list empty or counter above `ctx+0x585c0`, and `mover+0` = `mover+1`). | High / Medium | ● active | [EXP-0657](../experiments/EXP-0657-rom1-routes/) |
 | AI-886 | The engage routine `R0009` stores `ord+8` = 5, `ord+0xc` and `ord+0x14`, or calls `R0209` or `R0022`; `R0113` stores `ord+0x60` = 1; in their own instructions neither stores a route field or `ord+0x0a`. | High / Medium | ● active | [EXP-0657](../experiments/EXP-0657-rom1-routes/) |
-| AI-887 | The footprint at a candidate cell is tested over every cell by `R1055`, `R0048` (also from the stepper `R0039`) and the occupy `R0050`; not found in the dynamic search window or four relaxers; the static search head is unread. | High / Medium | ● active | [EXP-0657](../experiments/EXP-0657-rom1-routes/) |
+| AI-887 | The footprint at a candidate cell is tested over every cell by `R1055`, `R0048` (also from the stepper `R0039`) and the occupy `R0050`; not found in the dynamic search window or four relaxers; the static search head is unread. | High / Medium | ● active (partially retracted) | [EXP-0657](../experiments/EXP-0657-rom1-routes/) |
 | AI-888 | The claim routine `R0257` ORs 0x40 (class 1 or 2) or 0x80 (class 3) over the footprint at the next cell; `R0046` clears it except inside the unit's current footprint; its seven call sites are read. | High / Medium | ● active | [EXP-0657](../experiments/EXP-0657-rom1-routes/) |
 | AI-889 | Of 33 direct call sites of six setter-class routines and four callers of setters, 25 are reached from the command-queue drain (5 also from the AI pass), 2 from the AI pass only, 3 from the actor slot only and 3 from no root. | Medium / Unknown | ● active | [EXP-0657](../experiments/EXP-0657-rom1-routes/) |
 | AI-890 | In phases 5 and 7 the arm at `L00005` counts `actor+0x6c` down and returns to phase 0 only at phase 7's zero (two cancels also store 0, `AI-632`); a stop writes neither and freezes both until the action word is 3, 0xd or 0xe again. | Medium | ● active | [EXP-0657](../experiments/EXP-0657-rom1-routes/) |
@@ -460,6 +460,8 @@ Listings `g-R1055-multi.txt` (62, `R1055..L18295`), `g-L18295-multi.txt`, `g-R00
 **Confidence.** High for the instructions. Medium for the population statements: the population read is the dynamic-search window `L18122..L18297`, the four relaxers (two from `EXP-0655`), the near search `R0055` (146 instructions; two calls, `R0053` and `R1355`), the stepper `R0039` and the walk; the head of `R0053` (`R0053..L18122`, the static form) is not read. The census is direct `call rel32` only, callers of `R1055` are unread, no scan of the image for other square loops was run, and `R0458`'s stores are `AI-387`'s.
 
 **Unknown.** A native run of a size-2 unit routed beside a held cell: record which cells it enters against the plane byte, to see whether the occupy refusal or the search label decides.
+
+**Amended.** Partially retracted by EXP-0763 (`AI-1623`). The search does test the whole footprint for a mover of side 2 or more: the relaxers `R1327` and `R1328` test every cell of the square. The clause holds for `R1329` and `R1330`, which the side-1 search uses. The three square tests stand.
 
 ### AI-888
 
@@ -15634,7 +15636,7 @@ member. Repeat after a LOAD of a save taken inside the wind-up.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1411 | Table `L01567` holds 1 for book cells 0-2, 9, 10, 13-15, 20-22, table `L00201` 1 for cells 0, 3-5, 9, 10, 12-15, 17, 19, 21-23, else 0; class record `L00620` names `CUnit`. | High | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+| AI-1411 | Table `L01567` holds 1 for book cells 0-2, 9, 10, 13-15, 20-22, table `L00201` 1 for cells 0, 3-5, 9, 10, 12-15, 17, 19, 21-23, else 0; class record `L00620` names `CUnit`. | High | ● active (amended) | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
 
 ### AI-1411
 
@@ -15650,6 +15652,8 @@ Dwords `evidence/nav/p1/q9-l01567.txt`, `q9-l00201.txt`, `q9-class-L00620.txt`; 
 **Confidence.** High: the values are dwords of the image and the strings decode from the dwords read.
 
 **Amends.** None. **Extends.** `AI-CURSOR-229`, `AI-1306`.
+
+**Amended.** By `AI-1625`: table `L00201` is indexed by spell id minus 1, not by book cell. It has 28 entries; the last four are `1 0 1 1`. The 24 values stand.
 
 ## Support casts, wrapped sight and the dead hero in the client (EXP-0751)
 
@@ -16446,3 +16450,95 @@ program were not read.
 **Unknown.** The meaning of bit 4 of the mask.
 
 **Extends.** `AI-KEYMOD-059`.
+
+## Flight byte, a wide mover at a blocked corner, Roam, the armed scroll (EXP-0763)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1622 | ROM1: an actor's domain byte `+0x4a` gets its value in the constructor and at LOAD. No routine found writes it in play, and none moves an actor between the ground and the air slot of a cell record (Medium). | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| AI-1623 | ROM1: a 2 by 2 mover blocked only at its far corner does not get the same step again: the near search labels no blocked square. It returns another step, or no route (Medium for the composed walk); then it searches again next pass. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| AI-1624 | ROM1: script command 17 (Roam) takes the cell of the first member of the list with no test of health or map. A Group without members makes it read address 0x10. It resets each member's action and claim and keeps the pending order. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| AI-1625 | ROM1: arming a scroll stores its pack place at controller `+0x78` and spell id minus 1 at `+0x74`. This is not the book cell; they agree for spells 1 to 5, 12 and 21 only. Table `L00201` is read by this number and has 28 entries. | High | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+
+### AI-1622
+
+Windows `evidence/nav/r1/q1-*.txt`; censuses `r1/q1-streamers.txt`, `r1/q1-4a.txt`, `r1/q1-slots.txt`.
+
+- Constructor. `R0185` stores 1 (`L00820`).
+- Table rows. The Units streamer `R0180` and the Humans streamer `R0657` read the byte from the row (`L10354`, `L10355`). Their callers are
+  constructors, and `R0690`, which fills the client's own prototype table.
+- LOAD. `R0210` reads the byte back by the field's address (`L10359`, window `r6/q1-unit-ser.txt`).
+- Census. `disp 0x4a` finds no other byte store on an actor. The other hits are word fields of an Item, the area effect's own `+0x4a`, or code that
+  belongs to no function.
+- Slots. `R0458` (occupy) and `R0057` (release) choose the slot by the byte of the moment. All their callers place, move or remove an actor. None
+  releases by one value and occupies by the other.
+
+**Confidence.** High for the stores listed. Medium for the absence: a write through a computed address or a block copy is outside the census.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `AI-1260` (its Medium on a change of `vt+0x20`), `AI-812`, `AI-1292`.
+
+### AI-1623
+
+Windows `evidence/nav/r3/q5-*.txt`.
+
+- Relaxers. For a side other than 1 the dynamic search takes the branch at `L24366` to `R1327` and `R1328`. For each neighbour they test every
+  cell of the `n x n` square at that neighbour in plane `+0x20000` against mover byte `+5` (`L24367..L24368`). One hit skips the neighbour, so its
+  label stays 0xffff.
+- Extraction. `R0438` takes the neighbour with the lowest label and passes over 0xffff. The blocked cell cannot be the next step.
+- A route found. `R0054` claims the first cell, turns the unit and starts the step.
+- No route. The list count `+0x184` is 0. `R0054` then calls `R0249`, which only turns the unit (`L16398..L06979`).
+- The next pass. `R0178` tests the count (`L24369`) and searches again when it is 0. The code read keeps no wait counter for this case. The side-1
+  verdict `R0402` returns 0 for a wide mover.
+
+**Confidence.** High for the relaxers, the extraction and the turn. Medium for the composed walk: the choice of the nearest labelled cell when the goal
+has no label was read in the function index, not in a window.
+
+**Unknown.** Nothing the question asks. A run would show the path: map 80, a Troll or another size-2 unit, a standing unit at the far corner of its next
+cell; read `+0x184` and the cell word on each pass.
+
+**Amends.** `AI-887`: the clause that no footprint test is in the four relaxers holds for `R1329` and `R1330` only. **Extends.** `MOVE-395`, `MOVE-438`, `AI-848`, `AI-888`.
+
+`AI-848` already states the footprint test of the two relaxers. Its "called before the relaxer loop" for `R1329` and `R1330` holds for side 1; for another
+side `L24366` jumps past both calls.
+
+### AI-1624
+
+Windows `evidence/nav/r5/q11-arm2.txt` (`L07892..L24370`), `r4/q20-clear.txt`.
+
+- The arm calls `R0171` for the node's Group, stores group order 0x11 (`L00432`), then reads the list head. The cell of its `+0x10` goes to
+  Group-AI `+0xa` (`L24371`) and 0 to the counter `+0x15` (`L24372`).
+- First member. Nothing tests health, action or the off-map bit. A dying member stays in the list until its teardown (`TRIG-REAP-017`), so its cell
+  counts. A member off the map gives its last position.
+- Empty Group. The count test at `L24373` sets the pointer to 0, and `L15945` then reads `[0 + 0x10]`.
+- Members. `R0171` does the same for each one: the wanted facing becomes the present one, a reserved next cell is given back (`R0045`), the
+  route count mover `+0x7c`, order `+0x60`, `+0x50`, `+0x38` and action `+0x54` become 0, and order `+0x14` takes the reach.
+- Not written there: state `+0x50`, victim `+0x5c`, order pending `+8`, progress `+9` and order target `+0xc`. A running order goes on until the group
+  pass gives a new one.
+
+**Confidence.** High for the two bodies. Medium for "goes on": the group pass under order 0x11 is `AI-ROAM-025`'s. No shipped map uses the command
+(`AI-710`).
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `AI-710`, `AI-ROAM-025`, `AI-GROUPCMD-020`.
+
+### AI-1625
+
+Windows `evidence/nav/r1/q22-*.txt`; tables `r5/q22-table.txt`, `r5/q22-book-table.txt`, `r1/q22-cells.txt`.
+
+- `L13143(place)` stores the argument at `+0x78` (`L24374`). It asks the item record for the value of tag 0x29 (`R0997`), takes 1 off and stores
+  the rest at `+0x74` (`L24375..L24376`). The value of that tag is the spell id.
+- One call site, `L24377`. The disarm `L00204` stores -1.
+- `R0094` returns `[L00201 + 4 * (+0x74)]` when `+0x74` is not negative, else `[L00200 + 4 * cell]`.
+- The table by spell id 1..28: `1 0 0 1 1 1 0 0 0 1 1 0 1 1 1 1 0 1 0 1 0 1 1 1 1 0 1 1`.
+- The book table goes by book cell. Table `L00199` maps the 24 cells to ids. Through it both tables agree for each id in the book except 25
+  (Control Spirit): 0 for the book, 1 for a scroll.
+
+**Confidence.** High: the store, the lookup and the tables are read.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `AI-1411`: the index of `L00201` is spell id minus 1, and the table has four more entries, `1 0 1 1`. **Extends.** `AI-CURSOR-229`, `AI-1306`,
+`AI-SPELLITEM-290`.

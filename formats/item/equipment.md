@@ -128,7 +128,8 @@ store 0. The original's resave keeps a worn `castSpell` Weapon's null reference 
 writes `weapon+0x80` is Medium. Its holder then attacks without a cast: a mage with reach above 1
 posts a physical ranged attack, and the unit shot would take the class Projectile, 10 for the
 Human Mage row (Medium; Ferion's class is not read from the save).
-— ITEM-187, MAGIC-379
+The attack tests the reference and never looks for the `castSpell` effect.
+— ITEM-187, MAGIC-379, ITEM-374
 
 On a fighter's melee blow, when the strike's gates pass (`R0247` unread), the weapon's Spell is
 applied after the health subtraction when the
@@ -370,3 +371,9 @@ In an EN run a pickup put the item at the pack index the order carried (0 unscro
 The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
 received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
 book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).
+
+## Suitability bits of a shield and a weapon, and the quest documents
+
+The Shield, Weapon and Armour descriptors take the fighter bit 0x2 and the mage bit 0x4 from bits 0 and 1 of parameter 15. (SHOP-344, High)
+
+The figure's drop routine opens the page of the quest documents and refuses them in the same call, since an item that opens it has neither bit. It never puts them into an equipment slot; other routes to the slot were not censused. They return to the pack at their own index. (SHOP-346, High / Medium)

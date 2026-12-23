@@ -243,3 +243,7 @@ FAME-WRITE-007, FAME-STRING-010, FAME-TAILS-013
 
 In one EN run Escape left the Hall of Fame opened from the main menu on screen, in pictures 10 s and 2 s after a
 press; Ok closed it (MENU-427, Medium).
+
+## Pictures in the credits
+
+The Nival and Buka pictures roll with the text at the lines that hold these words, centred on x 320 of the page. The line "Monolith" is skipped and has no picture; that no picture stands there is Medium. (MENU-489, High / Medium)

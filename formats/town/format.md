@@ -929,3 +929,18 @@ sample or a channel of lower priority. The crowd loops at priority 0x80. What is
 
 The school ignores presses in the class panel while the word `+0x328` is nonzero. The painter sets it when a requested class change
 starts, more than 200 ms after the stamp `+0x340`, and clears it when the figure and column animations have ended. (`TOWN-738`)
+
+World-map scrolls stand from x 4 in steps of 166. The town card is drawn last at x 520..640 and covers part of the fourth; a fifth stands at x 668.
+A card unrolls whole under the pointer, and the last card wins an overlap. The unrolled height is trunc(rows * fontHeight / 16 + 0.9) + 1 middle pieces of 16 pixels.
+(`TEXT-328`)
+
+The town card's title is `sites.txt[0]` and its row is global slot 261. (`TEXT-327`)
+
+A route's pixel list holds the start node, the corridor pixels and the end node. The walk tries neighbours x-1, x, x+1 and inside each y-1, y, y+1, and
+ends at the first other node pixel. Pixels of a side branch without a node stay in the list. (`UNIT-724`)
+
+## World-map entry at the city and the route
+
+At MapPoint 0 the entry lists the latched missions as scroll entries and builds no route. A click or the mission's end builds one. It is walked at once and drawn with a mark at every eighth point. (TOWN-788, High / Medium)
+
+On the way to the city the client sends record 0x3f with two dwords. The server uses the second for the new shop stock and does not read the first. (TOWN-788, High)

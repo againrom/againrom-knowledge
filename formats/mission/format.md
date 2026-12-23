@@ -486,3 +486,11 @@ A resumed mission runs the ordinary mission entry, which stores Player `+0x3c` =
 not stand. With an outcome counter of 1, a lose counter other than 1 and a living hero the server reports success again
 (Medium). — `MISSION-VICTORY-034` (amended), `MISSION-LATCH-014` (amended), `MENU-388`,
 `SAV-1825`
+
+## First minimap paint and the terrain light (first game)
+
+The mission start paints the whole root at its end, before the first idle pass. That paint draws the minimap's terrain, fog and the marks of the
+objects received by then. It does not wait for the opening message (Medium in play). — `MENU-505`
+
+Minimap terrain is darkened per cell by 96 minus a quarter, cut toward zero, of the sum of the four corner light bytes. At half a pixel per cell the first cell of each
+2x2 block gives the light. — `ANIM-573`

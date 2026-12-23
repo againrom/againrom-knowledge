@@ -508,3 +508,7 @@ relative dwords or EN `Scenario.dll` calls (completeness Medium) (R2-ENGINE-5251
 - Session +0x74: the creator is called with 2 at both campaign starts, 0 at host start and restart, and app +0x5d8 at one more site; init's store +0x74 = (mode < 2) and the map build's (type-0 dword 0x84 > 1) are older claims' (Medium); the callers of L2.00283 are unread (R2-ENGINE-3708).
 
 - After Animate Dead places its unit the EN arm sets +0x1a0 = 1, then calls L2.04536 (id), sets the owner, lists, Group, recount and a send call L2.01056 with mask 0xa31fffff (bodies unread); the corpse's health -10001 and mask-1 send are older claims' (RU), not read in EN (R2-ENGINE-3710).
+
+- Second game: the speaker bits 0x1 and 0x10 of a client unit are set once, from its class word, when the client makes the unit (R2-ENGINE-5830, High / Medium, amending R2-ENGINE-868).
+- Second game: the backpack and book icons of the portrait panel act on the left button's release; a selection box being dragged then ends as a map click (R2-ENGINE-5831, High / Medium, amending R2-ENGINE-869).
+- Second game: the hurt cues follow weapon blows, spell and area damage, effect type 6 and key U; key U takes 1 health from the player's hero (R2-ENGINE-5832, High / Medium, amending R2-ENGINE-863, R2-ENGINE-3814, R2-ENGINE-4448).

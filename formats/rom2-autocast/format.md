@@ -411,7 +411,7 @@ The RU Player +0x34 is a pointer to a separate 0x24-byte object; its byte stores
 
 ## Placement defence and absorption (additions)
 
-A placed creature's defence `+0xbe` and absorption `+0xc0` at placement come from its Units row; the EN builder reads no map record word for either field (the record replaces only the health pair `0x24`/`0x26`, R2-ENGINE-2153; words `0x0a` and `0x20` have no reader found, R2-ENGINE-2501, R2-ENGINE-1801; Medium). The EN stat reader stores each through the word cursor reader, which skips the store only when the row dword is -1 and otherwise keeps its low word, so a row value of 0 is stored. The Units-arm difficulty branch (Session `+0xd8` not 1 or 2, Session `+0x74` 0) then adds 50 to the defence word in 16 bits with no clamp and writes no absorption. High for the EN listings, Medium for later writers before play (later writers of `+0xbe` and `+0xc0` are the protection fold, R2-ENGINE-2234, equip, R2-ENGINE-2719 and R2-ENGINE-405, the Human recompute, R2-ENGINE-321, and action 34, R2-ENGINE-1450 and R2-ENGINE-2212); the value that stands when the row holds -1 is Unknown (R2-ENGINE-2917).
+A placed creature's defence `+0xbe` and absorption `+0xc0` at placement come from its Units row; the EN builder reads no map record word for either field (the record replaces only the health pair `0x24`/`0x26`, R2-ENGINE-2153; words `0x0a` and `0x20` have no reader found, R2-ENGINE-2501, R2-ENGINE-1801; Medium). The EN stat reader stores each through the word cursor reader, which skips the store only when the row dword is -1 and otherwise keeps its low word, so a row value of 0 is stored. The Units-arm difficulty branch (Session `+0xd8` not 1 or 2, Session `+0x74` 0) then adds 50 to the defence word in 16 bits with no clamp and writes no absorption. High for the EN listings, Medium for later writers before play (later writers of `+0xbe` and `+0xc0` are the protection fold, R2-ENGINE-2234, equip, R2-ENGINE-2719 and R2-ENGINE-405, the Human recompute, R2-ENGINE-321, and action 34, R2-ENGINE-1450 and R2-ENGINE-2212); a row value of -1 leaves the constructor's 0 (R2-ENGINE-5792, amending R2-ENGINE-2917).
 
 ## Attack countdown width (additions)
 
@@ -478,7 +478,7 @@ R2-ENGINE-3112).
   none of its four direct EN calls is a type 9..12 arm; the RU calls and indirect calls are unread (Medium)
   (R2-ENGINE-3767; amends R2-ENGINE-1680 and R2-ENGINE-3530).
 - The book getter indexes the book by spell id; order 8 (Defend) asks it for id 0x18 and casts when the cost is at most
-  the defender's mana; a following or escorting unit is Unknown (R2-ENGINE-3768).
+  the defender's mana; a mage following at 2 cells up to its distance reaches the idle heal choice (R2-ENGINE-5796); an escort is Unknown (R2-ENGINE-3768).
 - The EN actor-step arm calls the strike check for a state-3 target with no class test in the arm: the attacker's
   Invisibility counter is set only when the target `+0x14` is nonzero and the attacker passes its tests and the id-12 mask,
   and an ownerless Building exits first; whether an attack order on a Building reaches state 3 is Medium

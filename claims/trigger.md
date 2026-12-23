@@ -1589,3 +1589,70 @@ Windows `evidence/nav/r2-rom1/q5-*.txt`.
 **Unknown.** Whether a shipped map has a trigger of that case; the maps were not searched.
 
 **Extends.** `TRIG-FIRE-007`, `ALM-TRIGREAD-233`.
+
+## Trace lines, a deleted Group in a node, names that resolve to nothing (EXP-0763)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-275 | ROM1: the D flag prints the time of each turn and the line for an unknown instant; the T flag prints each trigger that fires and each instant. All four lines go to the players as message 0x91. No file and no debug output was found. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| TRIG-276 | ROM1: a node keeps a deleted Group's pointer; the deleting routines read neither clear nor renew it before LOAD (Medium; writers not counted). Its order uses freed memory (Medium). Removal and SAVE leave a computer's empty Group. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| TRIG-277 | ROM1: a name that resolves to nothing does not stop the trigger binder. It goes on to the other names of the record and stores the activity mark of each Group it finds. Then the record is left out with a message; the marks stay. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+
+### TRIG-275
+
+Windows and strings `evidence/nav/r4/q8-*.txt`; census `r4/c-q8-send.txt`.
+
+| Line | Flag | When |
+|---|---|---|
+| `Stats: last turn - %d, average: %d.` | `+0`, D | at the end of each world tick (`L08493`); the average is the sum by the pass count `+0xa4c` |
+| `Script: Trigger %d ( %d ifs, %d instants ).` | `+4`, T | when a trigger fires, before its instants (`L08495`) |
+| `Script: Instant %d ( type: %d ).` | `+4`, T | at the start of each instant (`L08496`) |
+| `Script: Bad instant %d.` | `+0`, D | for an instant type with no arm (`L08494`) |
+
+- Each line goes to `R0443` with a null Player. It fills record 0x91 and gives it to the sender `R0217`.
+- The client draws the text on the map screen for 10000 ms (`TEXT-206`).
+- The bad-instant line follows the D flag, not the script flag.
+
+**Confidence.** High for the four texts, tests and calls. Medium for "no file": the sender's body was not searched for a log.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SAV-647`, `AI-1322`, `TRIG-216`.
+
+### TRIG-276
+
+Windows `evidence/nav/r4/q11-*.txt`, `r5/q11-arm2.txt`; census `r4/c-q11-delete.txt`.
+
+- Deletion. `R1582` unlinks the Group and frees it through `R2060`. The destructor `R2061` frees the members, the AI block and the lists. It does not
+  reach the script tables.
+- Who deletes in play: the prune of a player command `R0196`, the actor removal `R2059`, SAVE `R0804` and the join `R0065`. The removal and SAVE do it only for a
+  Player with `+0x28` 0, a human one (`L12374`). The actor removal and SAVE leave a computer Player's empty Group. The binder (`L16013`) and `R2284`
+  (`L16014`) also call the deletion; neither was read here (`AI-1111`, `AI-1402`).
+- Use. The Group command arms load node `+0x34` and pass it on or read Group `+0x3c` and `+0xc` at once. None tests it for null or for being alive
+  (`R0156..L24370`).
+- Rebinding. The binder `R0067` fills the pointers at mission start and at LOAD (`SAV-1810`). After a LOAD the id finds another Group with the same number, or
+  none; then the record is left out with a message.
+
+**Confidence.** High for the deletion and the arms. Medium for the outcome: what the freed block holds depends on the heap, and no reader outside the arms was followed.
+
+**Unknown.** Whether a shipped map orders a Group of a human Player that can become empty.
+
+**Extends.** `AI-366`, `SAV-1251`, `SAV-GRPCMD-578`, `SAV-1810`, `TRIG-REAP-017`.
+
+### TRIG-277
+
+Windows `evidence/nav/r4/q21-*.txt`.
+
+- First pass. `[ebp-0x11c]` is set to 1 for each record. Each name of kind 2, 3, 4 or 9 that resolves to 0 sets it to 0 and the loop over the ten
+  names goes on.
+- Marks. After each Group or unit name the pass stores 1 at Group-AI `+0x48` of the first resolved reference, or of the second when the first is empty
+  (`AI-1410`). The local is not read there.
+- End. Only `L13793` reads it. With 1 the record gets its number and opcode. Otherwise a message is built (`L24451`) and the subscript is not raised,
+  so the next record writes over the same place.
+- Second pass (conditions). It works in the same way with its own local. A condition left out gets register 0.
+
+**Confidence.** High for the first pass. Medium for the second: it was read in the function index, not in a window.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `AI-452`, `AI-1410`, `TRIG-BINDORDER-101`.

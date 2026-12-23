@@ -1,5 +1,18 @@
 # Overturn history
 
+## EXP-0765: the selected spell cell and the town card
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `MAGIC-ICON-025` (the word "outline" only; the known-bit test, the numerals, the side pictures and the text tables stand) | Verbatim: "receives a 36x36 outline" | Medium | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md), SPR256-203 | `R1060` runs over every pixel of the filled 36x36 rectangle: 12/16 of each channel plus 63. | **REFUTED** — partially retracted |
+| `TEXT-UI-046` (the word "concatenates" only; the indices, the gate and the row texts stand) | Verbatim: "the return entry concatenates local `sites.txt[0]` then global slot 261" | High | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md), TEXT-327 | The builder `R1409` stores the first as the card's title and the second as its row; the painter `R1950` draws them apart. | **REFUTED** — partially retracted |
+
+## EXP-2358: party references in the campaign scripts of the second game
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ASSET-160` (the clause on 10001 to 10010 only; the identities of the Humans and Units rows, the clause on 10220 to 10229 and the one 22 stand) | Verbatim: "the 46-map scripts of each root hold no 10001..10010" | High | [EXP-2358](../experiments/EXP-2358-rom2-orders-1/), R2-ENGINE-5801 | The type-7 nodes of the 46 maps of each root hold 347 type-4 slots with such a value: 10001 158 times, 10002 103 times, 10003 86 times. | **REFUTED** |
+
 ## EXP-0749: the escort of a dead subject
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
@@ -1857,3 +1870,21 @@ on evidence already committed.
 | `UNIT-VISBIT-044` (the words "marks the client's own player" and "exactly one entry" only; the stores and test sites stand) | Verbatim: "Bit 3 of the `CWordArray` row at `CPlayer+0x34` marks the client's own player, and it is set on exactly one entry." | Medium | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md), UNIT-673 | Message 0xb9 (`R0127`) sets bit 3 for every player whose relation toward the recipient has the ally bit; the client copies the row. Several entries can hold the bit. | **REFUTED** — partially retracted |
 | `TERR-FOG-089` (the two opcode numbers only; the three writers, the arms and the copy stand) | Verbatim: "**Opcode 33** (`0x21`; arm entry `L07808`"; "**Opcode 45** (`0x2d`; arm entry `L07805`" | High | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md), UNIT-673 | A byte table at `L02523` stands before the jump table `L02524`. The entries 30 and 42 belong to messages 0x97 and 0xb9. | **REFUTED** — partially retracted |
 | `MAGIC-INVISOWN-085` (the ownership reading only; the instruction chain stands) | Verbatim: "an `invisibility` element hides the unit from every client except its owner's" | High | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md), UNIT-673 | The bit is also set for each player who holds the local one as an ally, so his invisible units pass the gate too. | **REFUTED** — partially retracted |
+
+## EXP-0764: the world-map entry and the route
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `SAV-1331` (the route clause only; the writer, the reader, the gate and the census stand) | Verbatim: "and builds the route to that mission's map object (`L16630`)" | High | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md), TOWN-788 | `L16630` calls `R1324` for the map object of a scroll entry. The route builder `R1947` has two direct callers, the click `R1945` and the mission-end arm of `R0701`. | **REFUTED** — partially retracted |
+
+## EXP-0763: the footprint test in the near search
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `AI-887` (the clause on the dynamic search and the relaxers only; the three square tests stand) | Verbatim: "not found in the dynamic search window or four relaxers" and "The four relaxers test one plane byte per neighbour" | Medium for the population, High for the instructions | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md), `AI-1623` | For a mover whose side is not 1 the dynamic search calls `R1327` and `R1328`, and both test every cell of the square at a neighbour (`L24367..L24368`). One byte per neighbour is true for `R1329` and `R1330` only | **PARTIALLY RETRACTED** |
+
+## EXP-2360: a companion does not join with state word 0
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-5082` (the +0x50 value of a joined companion only; +0x54, the list, the group and every other item stand) | Verbatim: "so the companion joins with order 0 and state 0" | Medium | [EXP-2360](../experiments/EXP-2360-rom2-saves-1/EXP-2360.md), R2-ENGINE-5854 | `L2.04401` runs after the store of 0 and stores 0xb; the producer then calls the stand-down (`L2.17526`), which stores 12. | **REFUTED** — partially retracted |

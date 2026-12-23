@@ -2251,7 +2251,7 @@ EN terrain entry map: an absent key is linked at its bucket's head, a present ke
 
 EN command post-load L2.03452 tests seven pointers; on a lookup miss the branch keeps the saved dword, so this routine leaves a saved target with no registry entry as a stale value, neither nulled nor replaced (R2-ENGINE-2392, amends R2-ENGINE-937; High / Medium / Unknown). Unknown: which death or removal step clears command +0xc before a save can run.
 
-RU Group constructor passes the record to helper L2.00342 with 0 and 0x50 (helper unread; a fill by argument convention, Medium), then stores +8, +9, +0x20 = 0 and +0x45 = 1; EN recount R2.0097 (+0xbbe8 = 0) clears and may set +0x45 (R2-ENGINE-2393; High / Medium / Unknown). Unknown: the body of helper L2.00342, the member fields after the mission-10 map build and the values at the earliest reachable save.
+RU Group constructor passes the record to helper L2.00342 with 0 and 0x50 (helper unread; a fill by argument convention, Medium), then stores +8, +9, +0x20 = 0 and +0x45 = 1; EN recount R2.0097 (+0xbbe8 = 0) clears and may set +0x45 (R2-ENGINE-2393; High / Medium / Unknown). The values after the mission-10 map build are in R2-ENGINE-5851. Unknown: the body of helper L2.00342.
 
 EN Player preference mask [+0x34]+0x20: one store through that load in the sweep, L2.08856, writing message byte +0xe; the RU constructor gives 0xff and the archive read replaces the 0x24-byte block (R2-SESSION-562, amends R2-SESSION-152; High / Medium / Unknown). A mission LOAD sends it before the first command, a town LOAD has no direct send (Medium) (R2-ENGINE-5280).
 
@@ -2292,7 +2292,7 @@ not read in either. Questions 1, 2, 4 to 9, 11 and 14 of the town-save survey st
 
 | Subject | Result | Claim |
 |---|---|---|
-| RU new Unit base fields, Position, movement block, +0x6c | base +4, +0x14, +0x18, +0x1c are 0; Position is built from (0, a global); no read constructor stores +0x6c, so its first value is Unknown (Medium) | R2-ENGINE-2435 |
+| RU new Unit base fields, Position, movement block, +0x6c | base +4, +0x14, +0x18, +0x1c are 0; Position is built from (0, a global); no read constructor stores +0x6c, so its first value is leftover memory (Medium, R2-ENGINE-5853) | R2-ENGINE-2435 |
 | RU recruit command bytes | order 0xc, command word +0 from the Position, command +0x50, +8 and +0x38 = 0, group record byte +0x20 = 3 (Medium) | R2-ENGINE-2436 |
 | RU Item and Effect constructors | the Item constructor stores no byte +0x47; the Effect constructor stores dword +0x44 = 0, which spans its +0x47; the seven call sites of the key allocator lie outside these constructors (Medium); the 183 dword +0x44 scan rows are not classified by object and the Item load arm that fills +0x47 by address is located | R2-ENGINE-2437, R2-ENGINE-2458 |
 | RU own name of a recruit | template load replaces +0x80 only for a template name starting with "Hero" (Medium); the hire creator's send passes mask -1, so bit 31 is set and the name is sent when +0x80 is nonempty; the first update after a cold LOAD is Unknown | R2-ENGINE-2438, R2-ENGINE-2460 |
@@ -2317,7 +2317,7 @@ When the cell refuses the new sack of a death or action-20 drop, EN destroys the
 
 ## Placement defence and absorption (additions)
 
-A placed creature's defence `+0xbe` and absorption `+0xc0` at placement come from its Units row; the EN builder reads no map record word for either field (the record replaces only the health pair `0x24`/`0x26`, R2-ENGINE-2153; words `0x0a` and `0x20` have no reader found, R2-ENGINE-2501, R2-ENGINE-1801; Medium). The EN stat reader stores each through the word cursor reader, which skips the store only when the row dword is -1 and otherwise keeps its low word, so a row value of 0 is stored. The Units-arm difficulty branch (Session `+0xd8` not 1 or 2, Session `+0x74` 0) then adds 50 to the defence word in 16 bits with no clamp and writes no absorption. High for the EN listings, Medium for later writers before play (later writers of `+0xbe` and `+0xc0` are the protection fold, R2-ENGINE-2234, equip, R2-ENGINE-2719 and R2-ENGINE-405, the Human recompute, R2-ENGINE-321, and action 34, R2-ENGINE-1450 and R2-ENGINE-2212); the value that stands when the row holds -1 is Unknown (R2-ENGINE-2917).
+A placed creature's defence `+0xbe` and absorption `+0xc0` at placement come from its Units row; the EN builder reads no map record word for either field (the record replaces only the health pair `0x24`/`0x26`, R2-ENGINE-2153; words `0x0a` and `0x20` have no reader found, R2-ENGINE-2501, R2-ENGINE-1801; Medium). The EN stat reader stores each through the word cursor reader, which skips the store only when the row dword is -1 and otherwise keeps its low word, so a row value of 0 is stored. The Units-arm difficulty branch (Session `+0xd8` not 1 or 2, Session `+0x74` 0) then adds 50 to the defence word in 16 bits with no clamp and writes no absorption. High for the EN listings, Medium for later writers before play (later writers of `+0xbe` and `+0xc0` are the protection fold, R2-ENGINE-2234, equip, R2-ENGINE-2719 and R2-ENGINE-405, the Human recompute, R2-ENGINE-321, and action 34, R2-ENGINE-1450 and R2-ENGINE-2212); a row value of -1 leaves the constructor's 0 (R2-ENGINE-5792, amending R2-ENGINE-2917).
 
 ## Attack countdown width (additions)
 
@@ -2571,7 +2571,7 @@ Unit class 0x18 is typeID 24 of 15 Humans rows. The order 0x18 planner counts su
   none of its four direct EN calls is a type 9..12 arm; the RU calls and indirect calls are unread (Medium)
   (R2-ENGINE-3767; amends R2-ENGINE-1680 and R2-ENGINE-3530).
 - The book getter indexes the book by spell id; order 8 (Defend) asks it for id 0x18 and casts when the cost is at most
-  the defender's mana; a following or escorting unit is Unknown (R2-ENGINE-3768).
+  the defender's mana; a mage following at 2 cells up to its distance reaches the idle heal choice (R2-ENGINE-5796); an escort is Unknown (R2-ENGINE-3768).
 - The EN actor-step arm calls the strike check for a state-3 target with no class test in the arm: the attacker's
   Invisibility counter is set only when the target `+0x14` is nonzero and the attacker passes its tests and the id-12 mask,
   and an ownerless Building exits first; whether an attack order on a Building reaches state 3 is Medium
@@ -2683,8 +2683,8 @@ stores, are not classified (R2-ENGINE-4101). When the decremented countdown is 0
 null first child hands its second child to the effect list with no null test, and the point apply calls its payload
 and target with no null test (R2-ENGINE-4102, Medium for play; whether a loaded nested reference can be null is
 Unknown, `L2.03455` unread; amends R2-ENGINE-660). Unit +0x50 = 12 has one immediate store, in `L2.02686`, reached
-from the stand-down, the programme-3 setter and the call site `L2.13067`; which route wrote the 12 of the new game's
-hero in a given save is Unknown; Player +0x10 comes from the join (R2-ENGINE-4103). A dying EN hero's sack takes the
+from the stand-down, the programme-3 setter and the call site `L2.13067`; the party placement at the mission entry writes the 12 of the new game's
+hero (R2-ENGINE-5850); Player +0x10 comes from the join (R2-ENGINE-4103). A dying EN hero's sack takes the
 carried items, +0x78 and +0x74 when present, Human slots 1 to 12 and the rolled item when the roll applies, in that
 order, and a sack of 1024 or more items takes no bag (R2-ENGINE-4104; Medium; the RU order carried to EN by masked
 equality). A won mission's transition runs the shop's deal leave `L2.00830`, which removes the hero's deal from the
@@ -2947,3 +2947,11 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 - Second game: a weapon spell of a fighter's strike sends no cast record and has no cast sound; as a spell only an area picture sounds (513 for Fire Ball; Medium) (R2-ENGINE-5774, High / Medium, amending R2-ENGINE-901).
 - Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).
 - Second game: the damage of every area spell with damage (Fire Ball, Wall of Fire, Blizzard, Acid Stream) reaches the blow resolver and its hook with the caster; the area routine then calls the hook a second time (R2-ENGINE-5777, High / Medium, amending R2-ENGINE-2534).
+- Second game: a message without a part 1 for the hero opens with "Nothing to say"; Ok goes on to part 2 when there is one (R2-ENGINE-5833, High / Medium, amending R2-ENGINE-2759).
+- Second game: town 1 and mission 10 are no nodes of the great map's road graph; the travel between them runs on the picture of the allod (R2-ENGINE-5843, High / Medium, amending R2-ENGINE-433).
+
+- Second game: the new campaign's hero holds 11 in +0x50 from his constructor until the entry into mission 10, where the party placement `L2.01851` leads to the store of 12 in `L2.02686`; Player +0x10 and +0x14 are the 64-bit performance counter read when the character is made (Medium) (R2-ENGINE-5850, High / Medium, amending R2-ENGINE-4103, R2-SESSION-599).
+- Second game: after the map build a computer group's record holds the mean cell of all members in words +0 and +0x28 and the spread in bytes +0x2d and +0x38 (20 when it is below the AI limit, else as computed), +0x30 = 0; the admission's recount sets +0x45; the first group turn comes after the automatic save of the entry (R2-ENGINE-5851, High / Medium, amending R2-ENGINE-2393, R2-SESSION-343).
+- Second game: a Building's word +0x0c is leftover memory: its read constructors and the map loader do not store it, SAVE writes it and LOAD reads it back; bytes 6 and 7 of the 12-byte position are leftover too and bytes 8 to 11 are the address of the map object of the process that wrote the file; no reader reached from a Building was found (Medium) (R2-ENGINE-5852, High / Medium, amending R2-ENGINE-4087, R2-ENGINE-674).
+- Second game: a new campaign's hero before his first town save: position bytes 6 and 7 and unit byte +0x6c hold leftover memory, position dword 8 is 0, command +0x18 is 0, command +0xb4 to +0xb7 is a pointer to a list and the block ends there, word +0xa0 equals +0x9c (R2-ENGINE-5853, High / Medium, amending R2-ENGINE-2435).
+- Second game: after a victory the kept party members hold 0 in +0x50, a companion newly made in a town 12, and only a hero who has entered no mission 11 (that no read routine stores 11 in a kept member after a victory is Medium); the next mission's placement stores 12 in all; the stamp +0x138 is kept while the session clock starts at 0 (R2-ENGINE-5854, High / Medium, amending R2-ENGINE-5082 [+0x50 of a companion partially retracted]).

@@ -253,3 +253,8 @@ The Building constructors have rel32 callers among the sites the census found, w
 
 - Structure use: order 0x24 tests no class of the target. The use arm ignores the ordered Building and takes the first of the list within 2 of the cell one left of and above the actor; only the fountain lookup measures from the actor. One use can toggle a switch and also draw on a fountain (Medium). Afterwards the command state is 0xc (UNIT-547, High / Medium).
 - Amended by these: AI-STRUCTUSE-306, UNIT-STRUCTUSE-137.
+
+## Animation phase of a structure (first game)
+
+The client builds each structure from a server message, at mission start and after LOAD. Its phase starts at 0. The step adds 1 modulo the class's timeline
+length while `+0x78` is 0 (UNIT-700, High / Medium).

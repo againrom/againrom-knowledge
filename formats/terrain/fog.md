@@ -286,3 +286,7 @@ claimed. Arming, scheduling and unread downstream predicates remain open.
 The trigger and the stamp test bit 3 of the local player's word for the owner of the unit, then the unit's sight word. They do not compare the owner with the
 local player. The server sets the bit for each player who holds the local one as an ally: his units open the ground here, and the local player's own alliance
 with him does not (UNIT-673, High / Medium).
+
+The shroud is drawn in 32 columns per cell. Column k takes left + k/32 of the difference for its top and its bottom value, so the value of the right corner is
+never reached. Down the column the first pixel takes the top value plus half a level, and the level is the whole part. The ground light uses the same columns.
+— ANIM-574

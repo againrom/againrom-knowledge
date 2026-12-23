@@ -1041,7 +1041,7 @@ and actual display remain unwitnessed.
 | MENU-092 | Drop Gold action formats the edit text, parses through %f and converts the float to an integer without checking parse success; malformed, locale-dependent and out-of-range results remain Unknown. | High / Unknown | ✔ promoted (amended, partially retracted, branch candidate) | [EXP-0477](../experiments/EXP-0477-inventory-gold/) |
 | MENU-093 | On the measured successful gold-selection path, modal action changes client object/purse state and queues 0x23; cancel bypasses that transaction, and a focused cancel button consumes Enter as cancel. | High / Unknown | ✔ promoted (branch candidate) | [EXP-0477](../experiments/EXP-0477-inventory-gold/) |
 | MENU-094 | Server 0x23 independently requires a Player, first actor and positive affordable amount, debits Player+38 before Sack creation/merge, and ignores that wrapper's zero return; pickup credits Sack+3c to the looter's Player. | High / Unknown | ✔ promoted (branch candidate) | [EXP-0477](../experiments/EXP-0477-inventory-gold/) |
-| MENU-095 | The named Player and Sack serializers persist current server gold at +38 and +3c; LOAD restores the same scalar sources later used by gold and pickup consumers, but native round-trip and queue-time SAVE results remain Unknown. | High / Unknown | ✔ promoted (branch candidate) | [EXP-0477](../experiments/EXP-0477-inventory-gold/) |
+| MENU-095 | The named Player and Sack serializers persist current server gold at +38 and +3c; LOAD restores the same scalar sources later used by gold and pickup consumers, but native round-trip and queue-time SAVE results remain Unknown. | High / Unknown | ✔ promoted (amended, branch candidate) | [EXP-0477](../experiments/EXP-0477-inventory-gold/) |
 
 ### MENU-090
 
@@ -1188,6 +1188,8 @@ archive/call-graph absence claim.
 consumer join. Unknown for native SAVE/LOAD/pickup continuation and for the
 state a SAVE observes between client debit and command execution.
 
+**Amended.** By `SAV-1951`: a SAVE between the client debit and command 0x23 does not run or write the command, so the file holds the whole server purse; the command runs in the continued game.
+
 ## Typed chat commands, the privilege byte and host-console input
 
 Population: the `rom.exe` image (one image for the EN and RU installs), the chat opcode `0x91` arm of `R0061`, the typed-command parser `R0430` and its 24-literal block at `L13195`. All command words are ASCII bytes in the image, so EN and RU accept the same words. Instrument: `tools/ghidra` `DisasmFn`, `DisasmRange` and `EnumRefs`; listings in `experiments/EXP-0492-cheat-commands/evidence/listings/`. Nothing was run.
@@ -1206,7 +1208,7 @@ Population: the `rom.exe` image (one image for the EN and RU installs), the chat
 | MENU-108 | `#pickup all` moves every Sack on the server's list into the caller's hero through the ordinary pickup routine, crediting its gold and inventory, under the privilege byte. | High | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-109 | `#show map`, `#hide map` and `#victory` send opcode `0xaa` with selector 1, 0 and 2 to the caller; the client reveals the whole map and sets a runtime flag, clears the flag, or runs the mission-win arm; no server state is written. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-110 | `#event <n>` has no privilege test and sends packet `0xb6` with n to the caller, which opens the mission event text panel n; it sends no notice. | High / Unknown | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
-| MENU-111 | Three broadcast notices (`0x92` subtypes 5, 6 and 7) tell every client that a Player became a cheater, used a command ineffectively, or used a command successfully. | High | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
+| MENU-111 | Three broadcast notices (`0x92` subtypes 5, 6 and 7) tell every client that a Player became a cheater, used a command ineffectively, or used a command successfully. | High | ✔ promoted (amended, branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-112 | The phase-3 host console panel accepts two further `#` commands with no privilege test: `disconnect <id>` and `curse <id>`. | High / Unknown | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-113 | Outside the parser and the Alt console, no further cheat-like key or text input was found in four bounded populations; 28 command-line switch literals are named and only `-trace` was read. | Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-114 | Each command's state change reaches the SAV only through the ordinary records it edits; the three non-saved effects are the privilege byte, the map reveal flag and the `+knowledge` Diary resend. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
@@ -1339,6 +1341,8 @@ The client arm is `L10592` (byte table `L02523`, dword table `L02524`, `rom-tabl
 - Subtype 7 (225, 226): the Player used cheats successfully. Sent by the arms that end in notice 7.
 
 **Confidence.** High for the send sites and the subtype arms.
+
+**Amended.** By `UNIT-721`: after `#kill <name>` notice 7 carries the number of the killed Player, not of the Player who typed the command.
 
 ### MENU-112
 
@@ -5407,3 +5411,338 @@ Windows `evidence/nav/r1-rom1/q17-*.txt`.
 **Confidence.** High: the test, the binder and the paint are read, and the row is read in both roots.
 
 **Extends.** `PARTY-072`, `MENU-270`.
+
+## Focus, options dialogs, music fade, minimap paint and frames (EXP-0765)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-496 | ROM1 without focus: the idle routine's paced and repaint-only paths stop sending map paint `0x402`; the pointer is not followed; both resume on focus. No sound is stopped. That DirectSound mutes the buffers meanwhile is Medium. | High / Medium | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| MENU-497 | ROM1: the drawn pointer takes its position from `GetCursorPos` in the poll `R0370`, not from mouse-move messages, and a move alone is copied to the visible surface at once, without a map paint. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| MENU-498 | ROM1 dialog `L06385` is "Serial Settings", the serial-port page of a network game. Message `0x454` opens it, after OK in Select Connection with connection kind 0. A single-player route was not found. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| MENU-499 | ROM1 music player word `+0x10` means "a track is open", not "a track plays": a successful open sets 1; a new open, a failed read and the constructor set 0. Stop and play never write it. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| MENU-500 | ROM1 music fade: each due service pass lowers the volume by one computed step until below -8000. At 2000 ms, period 100 ms: 20 steps, 2 s when on time, from start volumes 0, -700 and -1244; a late service catches up faster (Medium). | High / Medium | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| MENU-501 | ROM1 options dialogs: Up and Down inside a radio group move its row and stop at its ends, the focus stays. Checkbox groups of one row pass arrows on; the dialog then follows fixed neighbour links. Tab walks the controls in the order added. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| MENU-502 | ROM1 slider: a press between the two end caps always maps the pointer to a value first. Only when the point then lies in the new knob rectangle does a drag start; there is no earlier test for the knob. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| MENU-503 | ROM1 options labels at full strength: radio rows (210,210,210), the selected row of a focused group (185,159,73); checkbox rows (185,159,73) with focus, else (210,210,210); tip checkbox (150,90,0) under the pointer, else (185,159,73). | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| MENU-504 | ROM1 Drop Gold dialog: two lines, `dialogs.txt` rows 48 and 49 (EN "How much gold do" / "you want to drop ?"), centred at x 20..276, y 20 and y 40, colour (210,210,210). They hold no number: the purse does not change them. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| MENU-505 | ROM1 minimap: the full root paint ending mission start, before the first idle pass, paints terrain and marks of objects received by then (which ones: not checked). It does not wait for the opening message (Medium in play). | High / Medium | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| MENU-506 | ROM1 frames: Drop Gold uses nine `lm.256` pieces, centre as fill. Pack strip `InvFrame.bmp`, spell panel `SpellBook.bmp`; no code-drawn border seen in the panel or the part of the strip painter read. Wider screens add side pictures. | High / Medium | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| MENU-507 | ROM1 music lists: hero creation, the main menu and the town compare the first name of the list and keep a running track; the campaign map, shop, tavern, school and credits always replace the list and start a new track. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+
+### MENU-496
+
+Windows `evidence/nav/r1-rom1/q3-*.txt`.
+
+- Loss `R0230` clears the active flag `frame+0xbc` and the key latches. Gain `R0221` sets the flag.
+- The repaint-only path `L09412` and the paced arm `R0454` of the idle routine `R0560` send `0x402` only with `+0xbc` nonzero. The arms `R0260`,
+  `R0455` and `R0640` were not read in this experiment. The same test guards the pointer poll's placement (`MENU-497`). The idle routine still runs the
+  receive and server step `R0509`, the poll `R0370` and message `0x462`, so the world does not pause.
+- Neither handler calls a stop of a sample or of the music.
+- The sample buffers are created with flags `0xea` or `0xe6`, the music buffer with `0xe2`. None holds `0x4000` (sticky focus) or `0x8000` (global
+  focus). The cooperative level is 3.
+
+**Confidence.** High for the handlers, the idle test and the flags. Medium for the sound: that DirectSound silences such buffers while another window has the focus,
+with the play position running on, follows from the flags and was not observed.
+
+**Unknown.** What is heard. Run: EN original, main menu, let a track play, switch to another window for 10 s and back; record the sound and the buffer's play position.
+
+**Extends.** `MENU-401`.
+
+### MENU-497
+
+Windows `evidence/nav/r1-rom1/q7-*.txt`.
+
+- `L11141` writes the position `+0x10`/`+0x14`. Its only direct caller is `L19574` in the poll `R0370`.
+- The poll places the pointer only when the surface lock depth is 0, the right button is up and `frame+0xbc` is nonzero.
+- A changed position restores the old rectangle (`R0322`, `R0325`) and draws the new one (`R0323`, `R0324`) on the primary surface in the same call.
+- The move handler `R2192` restarts the hover delay and moves nothing.
+
+**Confidence.** High: the bodies are read to their ends and the caller census is bounded to direct calls.
+
+### MENU-498
+
+Windows `evidence/nav/r1-rom1/q12-*.txt`, `evidence/nav/r4-rom1/q12-*.txt`. Text rows of `dialogs.txt` in `evidence/census/pictures-and-rows.txt`.
+
+- Class table `L06386`, slot `+0x78`. The constructor `L17953` has one direct call, `L24392` in the arm of `0x454`.
+- Title row 148 (EN "Serial Settings", RU "Параметры соединения"). Labels 106..110: port, baud rate, parity, flow control, stop bits. Hints 111..115. The OK hint is
+  row 128 (join) or 129 (host).
+- `0x454` is posted by the OK arm of Select Connection for kind 0 (`L24393`), by the network panel at `L24394` and by the arm of `0x45c` at `L24395`
+  when `[L06743]` is 0. Kind 1 posts `0x455`, kind 2 `0x452`.
+- The five fields are drop lists built by `L11133`. Its tables `L06366` and `L06365` are the value box and the list, so their hints show in this dialog only.
+- `L06367` is the base of the checkbox and radio groups `L06340` and `L13387`; both give it a hint text. `L06368` is the panel base with the empty text cell.
+  `L06363` and `L06364` have constructors without a direct call.
+
+**Confidence.** High for the dialog, its rows, its callers and the tables.
+
+**Unknown.** A computed call of the two constructors without a direct call.
+
+**Extends.** `MENU-069`, `TEXT-105`.
+
+### MENU-499
+
+Windows `evidence/nav/r2-rom1/q15-*.txt`; census `evidence/census/q15-field10-L24396-L24397.txt`.
+
+- 1 is stored at `L24398`, the end of a successful open in `L24282`.
+- 0 is stored at `L24399` (start of an open), `L24400` and `L24401` (failed reads, with message `0x485`), `L24402` (failed refill) and `L24403` (constructor).
+- The stop `R1233` and the play `R2086` test the word and do not write it. It therefore stays 1 while a loaded list is silent.
+
+**Confidence.** High within the census of the displacement over `L24396..L24397`; the other hits belong to other classes.
+
+**Extends.** `MENU-345`, `MENU-474`.
+
+### MENU-500
+
+Windows `evidence/nav/r2-rom1/q17-*.txt`.
+
+- `L06448(duration, depth)` stores the depth in `+0x64`, the buffer volume in `+0x74` and in `+0x60` the smallest of three times: the argument, the unplayed length of
+  the stream and the filled part of the buffer.
+- Period `+0x5c` = min(100, trunc(bufferBytes / bytesPerSecond) * 1000 / 16) ms, the first division whole. The shipped 22050 Hz stereo tracks give 100 ms with
+  either buffer size (`0x56000`, `0xac000`).
+- The step for volume V with start volume v0 and depth d is trunc(floor(d * period / `+0x60`) * (d + v0) / d * (0.3 * (d/4 + V)^4 / (d/2)^4 + 0.9)). The new
+  volume is V - step.
+- For d = 8000 the last factor is 0.919 at 0, 0.9 at -2000 and 2.4 at -8000: the volume falls evenly in decibels, then faster.
+- A due pass raises the due time `+0x8` by one period from the old due time, not from now (`L24404..L24405`).
+- Computed steps to the stop: 20 from 0, from -700 and from -1244.
+
+**Confidence.** High for the formula, the period and the due time. Medium for the time in play: `MENU-425` measured 0.68 and 0.74 s with `+0x60` = 2000, about 35 ms
+per step. A due time that lies behind the clock explains it; the backlog itself was not read.
+
+**Unknown.** The backlog at a fade. Run: EN original, main menu, Sound Options, Stop; log `+0x8`, `timeGetTime` and the volume at every entry of `L13584`.
+
+**Extends.** `MENU-476`, `MENU-425`, `MENU-345`.
+
+### MENU-501
+
+Windows `evidence/nav/r2-rom1/q20-*.txt`. Game Options builder `R1217`.
+
+- Radio group `L24406`: Down and Up change the row `+0x80` within the first and last row and report the key as used. Space (`L24407`) commits and posts `0x46d`. The slot handles no other key of the four arrows.
+- Checkbox group `L24408`: with one row Up and Down are reported unused. The dialog `R0818` turns Esc into `0x446` and hands the rest to `R0717`.
+- Tab (`R0787`) takes the next child with flags 1 (enabled) and 2 (takes the focus), or the previous one while Shift is held, and wraps.
+- Left, Up, Right and Down use the links `+0x50`, `+0x48`, `+0x54` and `+0x4c`. A missing link keeps the focus. The arrow arms test only
+  that the link exists, not whether its control is enabled.
+- Game Options, order of the controls: 2, 0xc, 3, 0x1f, 0x20, 0x21, 4, 5, 0xe, 0xd, 7, 9, 0xa (OK), 0xb (Cancel). Labels are skipped.
+- Vertical chain by links: 2, 0xc, 3, 0x1f, 0x20, 0x21; and 4, 5, 0xd, 9. Horizontal: 2 and 4; 7 and 9; OK and Cancel; 0xe has 5 on its left, and 0xc, 3 and 5 each
+  have 0xe on their right.
+
+**Confidence.** High: the key slots and the builder are read to their ends.
+
+**Extends.** `MENU-123`, `MENU-124`.
+
+### MENU-502
+
+Windows `evidence/nav/r3-rom1/q23-*.txt`. Rectangle L, T, R, B; W and H its width and height; N the maximum.
+
+- Step down zone (L, T, L+H-4, B); step up zone (R-H+4, T, R, B). The step is max(trunc(N/16), 1).
+- Between them: position = trunc(N * (x - L - H - 2) / (W - 2H - 4)), limited to 0..N.
+- Knob: K = L + H - 4 + trunc(position * (W - 2H - 4) / N), rectangle (K, T, K+16, B). `0x46d` is posted.
+- With N = 8, W = 192 and H = 24 the positions are 17.5 pixels apart and the knob is 16 wide, so some presses move the knob and start no drag.
+
+**Confidence.** High: the four routines are read to their ends.
+
+**Extends.** `MENU-118`, `MENU-304`.
+
+### MENU-503
+
+Windows `evidence/nav/r3-rom1/q24-*.txt`; ramps `evidence/census/ramps.tsv`.
+
+- The cells `[L06235]`, `[L23880]` and `[L13372]` hold the ramps `L03668`, `L03614` (white) and `L03616`.
+- Radio painter `R2150`: no pointer colour; the pointer is read and not used. Checkbox painter `R2153`: neither the pointer nor the check mark changes
+  the colour. Tip checkbox painter `R2155`: the pointer row uses `L03617`.
+- A disabled control is drawn as usual. Then `R0732` darkens its rectangle, one pixel larger on each side, to 13/16 of each channel.
+
+**Confidence.** High: painters read to their ends, ramps computed from the program's constants.
+
+**Extends.** `MENU-123`, `MENU-124`, `MENU-125`.
+
+### MENU-504
+
+Windows `evidence/nav/r3-rom1/q21-*.txt`. Builder `R1222`; dialog 296 by 168.
+
+- RU rows: "Сколько монет вы" / "хотите выбросить ?".
+- Label rectangles (20,20,276,40) and (20,40,276,60), font `[L03615]`, ramp `L03668`, flags 2: centred across, top aligned, with the 1 pixel shadow.
+- The edit field is at (30,65,266,85). The builder and the open routine format no purse value into a text.
+
+**Confidence.** High: builder and label painter read to their ends, rows read in both roots.
+
+**Extends.** `MENU-391`.
+
+### MENU-505
+
+Windows `evidence/nav/r3-rom1/q22-*.txt`, `evidence/nav/r4-rom1/q22-*.txt`.
+
+- The map load `R0514` gives the view to the minimap (`0x403`) and asks for the terrain picture (`0x404`), which `R2203` builds.
+- At its end the mission start `R0099` sends `0x408`, which sets the minimap's last paint count to -100, and then paints the root (`L24409`). The paint
+  `R0310` passes its three gates and draws terrain, fog and marks in one call.
+- Marks exist for the objects whose messages have been received by then.
+- An opening message arrives later, as a posted `0x433` from a script pass. While its panel is open the view mask is not 1, so `0x402` does not repaint the
+  minimap.
+
+**Confidence.** High for the sends, the gates and the order in `R0099`. Medium for what the screen shows, which no run recorded.
+
+**Unknown.** The marks of the first paint. Run: EN original, mission 1, stop at the return of `R0310` and compare the list with the frame.
+
+**Extends.** `MISSION-087`, `MISSION-083`.
+
+### MENU-506
+
+Windows `evidence/nav/r3-rom1/q25-*.txt`, `evidence/nav/r4-rom1/q25-sack.txt`; sizes `evidence/census/pictures-and-rows.txt`.
+
+- Dialog frame `R0760`: frames 0..8 of `lm.256`, with a shadow 8 pixels right and down at level 6. Drop Gold (table `L01485`) uses it.
+- Pack strip `R1772`: `InvFrame.bmp` (480x90, black transparent): its columns 0..271, then columns 192..271 repeated for each 80 pixels above 640, then columns
+  272..479. Above 600 lines `inv1024l.bmp` (32x90) and `inv1024r.bmp` (48x90) stand at the ends.
+- Spell panel `R1059`: `SpellBook.bmp` (480x85), `SpellBack.bmp` (36x36) over each unknown spell, `spb800l/r.bmp` (80 and 96 wide) for 481..600 lines and
+  `spb1024l/r.bmp` (192 and 208) above.
+- Hover panel `R0349`: `TextBackR.bmp` (160x242), copied opaque before the object is looked up, so for structures and units alike. For a unit `R0877` then
+  draws the card over it.
+- Hero creation: `Inn\ButtonsArea.bmp` (160x238) at (480,0) behind the page buttons.
+- The hover box of an item is the one drawn by code (`MENU-128`, `TEXT-326`).
+
+**Confidence.** High for the painters named and the sizes. Medium that they are all the frames of these screens.
+
+**Unknown.** Whether the unit card `R0877` draws a picture of its own; its window holds only the first lines. The pack-strip painter after `L24410` was not read.
+
+**Extends.** `MENU-128`, `MENU-139`, `MENU-070`, `MAGIC-ICON-025`.
+
+### MENU-507
+
+Windows and censuses `evidence/nav/r1-rom1/q13-*.txt`. The compare is `R0751`, the replace `R2050`.
+
+| Screen | Routine | Rule |
+|---|---|---|
+| hero creation | `R0909` | compare |
+| main menu | `R0816` | compare |
+| town | `R1320` | compare |
+| campaign map | `R1317` | replace |
+| shop | `R1315` | replace |
+| tavern | `R1318` | replace |
+| school | `R1319` | replace |
+| credits | `L08084` | replace |
+
+**Confidence.** High: the eight routines are read to their ends.
+
+**Extends.** `VIDEO-MUSIC-066`, `MENU-474`.
+
+## Options, the held gold, New Game of the demo and the credits
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-484 | ROM1: a SAVE right after OK in Game Options writes the new values, not the commands' effect. A LOAD posts formation and retreat again from the view, autohealing from global `[L06258]`, before it reads the file's options. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| MENU-485 | ROM1: gold held in the hand stays in the hand through Escape and F1 to F3, and the saved purse still holds it whole. No LOAD step was found that empties the hand (Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| MENU-486 | ROM1 demo: the 0x425 arm (release New Game, `MENU-168`; demo menu not read) shows no character page. It makes fighter "Danath" (40, 36, 25, 17) and starts mission 41; its map adds one companion, NPC row 22 (Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| MENU-487 | ROM1: the file of a new network character is `game%04d.chr`: the prefix `game` and the slot number in decimal, padded with zeros to four digits. A new character takes the lowest number from 0 that no listed file has. | High | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| MENU-488 | ROM1 generator's first page: besides Enter, Escape and the name's letters its key slot acts on Backspace, Tab and the four arrows. Tab and the arrows only move the focus; no key changes the lit portrait or the difficulty. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| MENU-489 | ROM1 credits: the pictures of Nival and Buka roll with the text. Each stands at the line whose text is that word, centred on the page's middle; the line "Monolith" is left blank (Medium). Speed, pitch and end are those of FAME-030. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+
+### MENU-484
+
+Windows `evidence/nav/r3-rom1/q11-*.txt`, `r4-rom1/q11-optptr.txt`, `r5-rom1/q11-*.txt`, `r2-rom1/q1-*.txt`.
+
+- OK (`R1226`) stores the values through pointer cells straight into the view (`+0xa98` formation, `+0xa9c` retreat, `+0xaa0`, `+0xaa4`) and into `[L06258]`
+  (autohealing). Then it posts three 0x46 records (`L24411`, `L16845`, `L21862`).
+- The records wait for the next drain. SAVE does not drain them (`SAV-1951`). So the file's `GameOptions` leaves hold the new values, and the actors in it still
+  hold the old orders. In the running game the commands act at the next sub-tick.
+- After a LOAD the entry `R0099` posts retreat (`L14417`, view `+0xa9c`) and formation (`L14418`, view `+0xa98`) from the view and autohealing (`L14419`)
+  from the global `[L06258]` (`L21864`), which the save does not hold. The file's options are read later in the same routine (from `L08119`).
+- So the commands carry the values held before the LOAD: the player's new setting in the same session; in a fresh process formation 1 and retreat 0 from the view's
+  constructor (`L16846`). The start value of `[L06258]` was not read. The file's values reach the view but no command.
+
+**Confidence.** High for the stores, the posts and the order in `R0099`. Medium for the constructor's values as what a fresh process sends: a start-up read of stored
+settings was not looked for.
+
+**Unknown.** Run: EN original, set Retreat to a new value in Game Options, press OK and quick-save while paused; restart the program, LOAD, and compare the units' retreat threshold with the option.
+
+**Extends.** `MENU-074`, `SAV-1951`, `AI-720`, `SAV-1470`.
+
+### MENU-485
+
+Windows `evidence/nav/r19-rom1/q12-*.txt`; censuses `r18-rom1/q12-hold.txt`, `q12-3cc.txt`.
+
+- The hand is `[session+0x3cc]`. Stores in the image: the constructor's 0 (`L09859`), the three routines that take an item (`L01228`, `L09861`, `L09862`)
+  and the clear `R0340` (17 call sites). None of the 17 stands in the key handler `R0231`, in the panel opener `R0361` or on the SAVE and LOAD routes.
+- Escape posts 0x416, F1 0x434, F2 0x41a and F3 0x418. The handler reads neither the hand nor the mouse button.
+- `R0361` shows the panel and changes the pointer picture. The hand stays, and the client purse stays reduced by the held amount.
+- The server's purse falls only when command 0x23 runs (`MENU-321`), and the release sends it. SAVE writes the server's purse, so the file holds the whole sum.
+- After the panel closes, a release over the pack adds the gold to the client purse again (`R0242`) and a release over the map drops it (`R0239`).
+- The map's release arm asks that campaign `+0x3dc` is exactly 1, so a release over an open panel reaches no drop.
+
+**Confidence.** High for the stores, the clears and the key arms. Medium for LOAD: the census sees direct calls and direct stores, and no run showed the hand after one.
+
+**Unknown.** Run: EN original, purse 500, drag the gold out of the pack, press Escape with the button down, SAVE, LOAD the file, and read the purse and the pointer.
+
+**Extends.** `MENU-321`, `SAV-1951`, `MENU-307`.
+
+### MENU-486
+
+Demo `rom.exe` SHA-256 `0efdb795...e019` (`evidence/identity/demo/`); windows `evidence/nav/d1-demo/q13-*.txt`, `d2-demo/q13-*.txt`; data: the demo's `scenario.res`.
+
+- The arm for message 0x425 is `L24412`: byte 15 (0x425 - 0x416) of the table `L24413` is 12, and entry 12 of the table `L24414` is that address. The dispatch
+  instructions that hold the base 0x416 are in no committed window.
+- The release's arm for the same message opens the hero page (`R0909`); the demo's arm has no such call.
+- It makes 40 the current main mission (`L24415`), accepts mission 41 (`L24416`, `L24417`) and puts the party on that mission's map point.
+- `L24418` prepares the character. The program's switches `-female`, `-mage` and `-name` are read there; without them the class word is 0.
+- `L24419` stores 40, 36, 25, 17 and skill 1 in `+0x90..+0xa0` and builds the template `PC_Danath` for class word 0. The name text is `Danath` (`L24420`).
+- It posts 0x42f, the message that starts the mission.
+- The archive holds three maps: 41, 51 and 91. In 41.alm one type-6 record has owner 1; its person row is 22. The two other maps have none.
+- `graphics.res` of the demo has no picture of the pre-create or generator pages, though the program still names them.
+
+**Confidence.** High for the arm, the values and the archive. Medium for the companion as a member of the party: the demo's spawner was not read; the demo's own
+`game9999.sav` holds a second hero under the same owner. Medium that this arm is the path of the demo's New Game button.
+
+**Unknown.** Which control of the demo posts 0x425. Two posters exist: the two-button dialog `L24421` (push at `L24422`) and an arm of the main dispatcher
+(push at `L24423`). A run of the demo shows it.
+
+**Extends.** `REG-118`, `HERO-STAT-001`.
+
+### MENU-487
+
+Windows `evidence/nav/r14-rom1/q17-*.txt`, `r15-rom1/q17-*.txt`, `r16-rom1/q17-fnhead.txt`.
+
+- The text at `L17914` is `game%04d.chr`. `R2315` formats it; its callers are `L24424`, `L24425`, `L24426` and `L24427` (the writer).
+- The number is the element `[+0x10c]` of the list at `+0xe8` of the character object.
+- `L19225` returns the smallest number, starting at 0, that is in neither of the lists `+0xe8` and `+0xfc`. `R1553` stores it for a new character.
+- So the first file in an empty directory is `game0000.chr`. A campaign save has the same prefix and another extension.
+
+**Confidence.** High: the text, the builder and the choice of the number are read.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `HERO-213` (names the fixed prefix it left out).
+
+### MENU-488
+
+Windows `evidence/nav/r24-rom1/q21-*.txt`, `r23-rom1/q21-*.txt`, `r25-rom1/q21-child.txt`, census `r25-rom1/q21-1d4.txt`.
+
+- Key slot `R2168`: 0xd runs the OK routine `R2116`, 0x1b the Back routine `R2117`, and every other code goes to the shared page router `R0717`.
+- The router knows 9 (Tab, backwards with Shift) and 0x25 to 0x28. Tab gives the focus to the next focusable child. An arrow gives it to the neighbour named by the focused
+  child's links `+0x48..+0x54`, if there is one.
+- The page builds one child, the name field (`R0597`). So these keys have nowhere to go (Medium: the field's links are not read).
+- The name field's key slot `R1874` acts on 8 (Backspace) alone. Its character slot `R1480` adds a character while the text is shorter than 10.
+- The chosen difficulty `+0x1d4` and portrait `+0x1d8` have ten stores in the page's code: two in the open routine `R1475` and eight in the mouse routine
+  `R1878`. No key route reaches them.
+
+**Confidence.** High for the arms and the stores. Medium for "nowhere to go".
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TEXT-CHARGEN-028`, `VIDEO-SFX-058`.
+
+### MENU-489
+
+Windows `evidence/nav/r25-rom1/q22-*.txt`, `r29-rom1/q22-word2.txt`.
+
+- `FAME-030` gives the rest: one pixel per draw at least 23 ms after the last, a start at y 480, a line pitch of 15 (Medium there) and an end when the first visible line index
+  reaches the line count.
+- The loader `R1551` keeps the last line equal to `Nival` in `+0x88`, to `Buka` in `+0x8c` and to `Monolith` in `+0x90`.
+- A picture's top is the page's top plus the offset plus its line index times the pitch, as for the text line. Its x is the page's left plus 320 minus half its width
+  (`L24428..L24429`, `L24430..L24431`). It is drawn while a part of it is between 0 and 480.
+- The text loop skips these three words.
+- The third picture `+0x70` is set to 0 by the constructor and has no loader. EN has a line `Monolith` (index 157), so nothing stands there; RU has none.
+- Line indices, from 0: EN Nival 0 and Buka 127 of 207; RU Nival 8 and Buka 141 of 166.
+- The own end, any key (`L03802`) and a mouse press (`L03803`) all send 0x445, so the page closes in the same way.
+
+**Confidence.** High for the arithmetic and the skipped words. Medium for the line indices, read from the installed text by a private reader, and for the third picture: its
+absence rests on the routines of the page's class.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `FAME-030`, `MENU-322`.

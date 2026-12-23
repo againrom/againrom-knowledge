@@ -355,3 +355,9 @@ pair with no entry is looked up again against a base terrain, and no pair of
 variant-row classes misses both times. — ALM-389
 
 The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`).
+
+## Whole-map altitude randomizer and the variant rows of the EN editor
+
+Each cell except an 8-cell border gets `rand()/2730 - 6` when the sum stays in 1..126, column by column. After each store only the vertical step limit of 31 is applied. (ALM-409, High)
+
+Of the 130 variant rows 108 are pairs, repeated at nine bases, nine are full-tile rows and 13 are water rows. (ALM-409, High)

@@ -318,3 +318,10 @@ Units of classes 0x47 and 0x48 get their spells from constants in the code. Clas
 
 In one EN run a script number still named its actor after the LOAD, though a memory edit had brought its health below
 0 before the SAVE; a unit whose body was gone was not tested (UNIT-387).
+
+## Numbers and placement of made actors (first game)
+
+- The map spawner stores the unit number `+0x08`; no store by another maker is known (Medium). The heap block is not cleared, so a hero, a hired man and a
+  summoned creature then hold leftover memory there (Medium). It was 0 in 33 saved records of made heroes. LOAD restores the saved number (UNIT-697, High / Medium).
+- `#summon` places a creature within -1 to +2 cells of the hero by 6 random tries, then in the 3 by 3 square in order. No free cell: the creature is deleted.
+  In mode 1 a Humans row becomes a player character with type 0x21 or 0x23 plus the sex bit (UNIT-698, High / Medium).

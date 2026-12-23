@@ -166,9 +166,19 @@ labels agree: `V = 11` is `"Add item35 …"`, `V = 13` is `"Add item Tooth(37) �
 resolve is dropped whole at build time and logged (`TRIG-BIND-010`; its slot-0 clause is
 partially retracted for a condition above `0x10002`, see Numbering).
 
+After a name that resolves to nothing the loop goes on to the other names, and each Group found still gets its activity mark. The record is left out at the end,
+with a message. — TRIG-277 (High / Medium)
+
+The Group destructor and the deleting routines read here do not clear a bound Group pointer when the Group is deleted in play; writers of node `+0x34` were not
+counted (Medium). The arms use the pointer without a test. The actor removal and SAVE delete an empty Group only for a human Player.
+— TRIG-276 (High / Medium)
+
 ## Trace switches
 
 Two dwords at the start of the 400-byte block at server `+0x118` switch turn tracing (0) and script tracing
 (1). The constructor clears all 100 dwords. The debug console flips them with Alt+D and Alt+T, and a LOAD
 copies the saved 400 bytes over them without a test. No read of dwords 2 to 99 was found (Medium).
 — TRIG-216
+
+Dword 0 prints the time of each turn and the line for an unknown instant type. Dword 1 prints a line for each fired trigger and each instant. All go to the players as
+message 0x91. — TRIG-275 (High / Medium)

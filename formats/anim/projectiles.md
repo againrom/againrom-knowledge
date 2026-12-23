@@ -654,3 +654,12 @@ impact frame (ANIM-551).
 
 When record word `+0x28` is nonzero, the default draw shows the boundary sheet if the picture has one, without a read of Smoothing. With the word zero it draws the base
 sheet alone. Pictures 34, 36, 51 and 60 and area effects draw the base sheet only (SPR256-191).
+
+A flying record is drawn at shade row 0 whatever cell it is over. Row 0 is twice the palette colour, limited to 255. Sheets with their own palette use the global
+tint in it; the others share `projectiles.pal` without the tint (SPR256-205).
+
+## Altitude of a record
+
+z moves like x and y, by (aim z - z) / steps left, and lifts the picture by z pixels. The end counts steps and does not test z. The producers read start z at 0,
+except the second record of picture 60, which takes its aim z. Aim z is a drawable's height `+0x10`: the target's, or the caster's in the cast maker (Medium for
+"every producer"). Pictures 0x14 and 0x1e and the bolts leave z alone (ANIM-561, High / Medium).

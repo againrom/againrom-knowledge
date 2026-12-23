@@ -71,7 +71,7 @@ current account.
 | MAGIC-STAFF-022 | The character generator hands a caster a staff and only a staff, and that is a fact about distribution — nothing in the image refuses an item on account of class. | High | ● active | [EXP-0137](../experiments/EXP-0137-staff-autocast/) |
 | MAGIC-SPELLHOP-023 | `MAGIC-ITEM-007`'s open hop is dead code, and the question it framed has a false premise: nothing in the image resolves a weapon's spell by NAME. | High | ● active | [EXP-0137](../experiments/EXP-0137-staff-autocast/) |
 | MAGIC-ICON-024 | A spell's icon is a POSITION in one pre-composited strip, not an indexed cell — and four of the twenty-eight spells have none. | High | ● active | [EXP-0139](../experiments/EXP-0139-spell-pictures/) |
-| MAGIC-ICON-025 | The panel's other per-slot decisions, and the two shipped text tables cut 24 and 28. | Medium | ● active | [EXP-0139](../experiments/EXP-0139-spell-pictures/) |
+| MAGIC-ICON-025 | The panel's other per-slot decisions, and the two shipped text tables cut 24 and 28. | Medium | ● active (partially retracted) | [EXP-0139](../experiments/EXP-0139-spell-pictures/) |
 | MAGIC-PIC-026 | The picture a cast puts on the map is COMPUTED, not looked up: `2*spellId + 8`, or `+9` for the burst variant — and seven spells compute an id no art defines. | High / Medium | ● active | [EXP-0139](../experiments/EXP-0139-spell-pictures/) |
 | MAGIC-PIC-027 | The wire, and the parity fork: an EVEN picture id puts nothing on the map. | High / Unknown | ● active (amended, superseded) | [EXP-0139](../experiments/EXP-0139-spell-pictures/) |
 
@@ -475,6 +475,8 @@ current account.
 **Original status.** ● active
 
 **Evidence.** [EXP-0139](../experiments/EXP-0139-spell-pictures/)
+
+**Amended.** By `SPR256-203`: the word "outline" is withdrawn. The call blends the whole 36x36 cell (12/16 of each channel plus 63).
 
 ### MAGIC-PIC-026
 
@@ -8307,3 +8309,165 @@ not read, and a wrong item at the same index of the last pack would be used only
 **Unknown.** The run: EN, three units selected, a scroll chosen in the pack before the group is made; look which pack loses it.
 
 **Extends.** `MAGIC-TELEPORT-365`.
+
+## Scroll lost in a staff blow, silent mana refusal, shape column, effect kinds, marks, dead targets, book slots (EXP-0763)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-896 | ROM1: a scroll read in a staff blow's wind-up is lost if the release comes with no further command or death (Medium). The staff takes `+0x68`; the scroll is not destroyed or given back. Its Spell installs later: mana paid, or refused. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| MAGIC-897 | ROM1: the client sends a cast order without a look at the caster's mana, at a unit and at a cell. The server refuses at the start of the cast, and no message goes out (Medium): the player sees a caster who stands ready and hears nothing. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| MAGIC-898 | ROM1: the area paint tests `Distribution system` for 4 only: 4 is the wall, any other value the diamond. A row with 5 never comes there. With an id other than 4, 9 or 21 its staged step uses an unset cell list once and ends. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| MAGIC-899 | ROM1: 15 spells attach a unit Effect: 5, 10, 15, 16, 18, 20, 22, 23, 24, 27, 28, by cloud 7, 8, 12, 17. Type 2 x id + 8. Kind `+0x3c` is from the row's effect name, 0 for 15, 23, 27 (Medium for spell 20 and the clouds). | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| MAGIC-900 | ROM1: only Wall of Fire makes a lasting area whose cells are marked. Fire Ball marks its square by the blast. The staged spells Acid Stream, Meteor Storm and Fire Sacrifice reach neither routine and leave no mark (Medium). | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| MAGIC-901 | ROM1: the teardown, retire pass and World effect list walkers do not clear a PointEffect's target `+0x44` at its death (Medium; writers not counted). The next tick applies the effect if the body has an owner, and ends it. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| MAGIC-902 | ROM1: every route that fills a Spellbook slot in play makes its own Spell object (Medium). A LOAD shares an object only if the file names one twice. No route puts a weapon's or another book's Spell there (Medium). | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+
+### MAGIC-896
+
+Windows `evidence/nav/r1/q3-*.txt`.
+
+- Arming. The scroll order stores the scroll in `+0x68` (`L00039`) and its Spell in `+0x44` (`L00040`). The setter `R0011` moves the Spell to order
+  `+0x30`, state 0xd, and stores action 0.
+- The blow goes on. At progress 1 the executor `R0016` stores action 3 again on every pass (`L00092`). It runs before the strike part of the
+  actor tick (`L00086`).
+- Release. With action 3, a mage and a weapon Spell, the tick stores the weapon's Spell in `+0x64` and the weapon in `+0x68`
+  (`L00047`, `L00048`). The scroll's address was only there.
+- Tail. After the cast the tick destroys the item of `+0x68` only when its kind is 0xe. The weapon's is not. Both words become 0.
+- Later. When the blow ends, the executor installs the Spell from order `+0x30` into `+0x64` (`L15275`) and stores no `+0x68`.
+- Mana. The admission `R0268` skips the mana when `+0x68` is not 0 or the caster is no mage (`L18586`, `L05053`). Here `+0x68` is 0. The mage
+  pays the scroll's Spell, or is refused when his mana is short.
+- Before the release. `+0x68` holds the scroll and `+0x64` the weapon's Spell from the swing start (`L00045`, `L00046`). A further command or the death
+  arm calls `R0014` (`AI-490`), and the action guard does not hold it off. With equal spell ids it deletes the Spell at `+0x64`, which is the weapon's, and
+  returns the scroll to the pack (`MAGIC-405`, `AI-1273`). This case was not run.
+
+**Confidence.** High for each store and test. Medium for the sequence and for "no pointer is left": the parts were joined by reading, and other holders of the item were
+not searched beyond the pack removal of the arm.
+
+**Unknown.** Run: a mage with a staff, a scroll used between the start and the release of a blow; read `+0x68`, order `+0x30`, the pack and the mana until the second cast.
+
+**Extends.** `MAGIC-540`, `AI-1274`, `AI-357`, `AI-490`.
+
+### MAGIC-897
+
+Windows `evidence/nav/r1/q4-*.txt`; census `r1/q4-mana.txt`.
+
+- Click. The map click `L24386..L24387` tests the object's class, the spell's kind of target and the armed state.
+- Orders. The two senders `R0090` (cell) and `R0091` (unit) test the class and the book. Neither reads the mana words `+0x13c` and `+0x13e`
+  of the drawable.
+- Those two words are read by the bars, the unit card and copies only.
+- The book. The choice of a cell in the open book tests only the mask of known spells.
+- Server. `R0268` returns 0 when the cost is above the mana (`L05054..L01999`). It does this before any send. The order stays and
+  is tried again (`MAGIC-340`).
+
+**Confidence.** High for the senders and the refusal. Medium for the silence: it rests on the admission body and on `UNIT-626` (cast messages follow an
+admitted cast); a sound of the client's own was not searched past the senders.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MAGIC-340`, `MAGIC-311`, `MAGIC-253`.
+
+### MAGIC-898
+
+Windows `evidence/nav/r3/q6-*.txt`.
+
+- `R1086` compares the row's value with 4 (`L24388`). Equal calls `R1066`, all else `R1067`.
+- Distribution 5. The cast arm stores mode 2 and time 0 (`L05400`, `L05401`). The tick `R0629` tests mode bit 1 first and calls the staged step
+  `R0639`.
+- The staged step has programs for ids 9, 4 and 0x15 only. Another id jumps to `L24389` with a stage count of 0. The cell list on the stack,
+  its count included, was not written.
+- It then applies the payload to as many cells as the leftover count says, raises the stage to 1 and ends the effect, because 1 is not below 0.
+- Shipped rows with 5 are 4, 9 and 21, so no shipped spell meets this.
+
+**Confidence.** High for the branches. Medium for the effect of the unset list: its values depend on the stack.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MAGIC-AREACELL-039`, `MAGIC-AREATICK-036`, `MAGIC-RING-048`.
+
+### MAGIC-899
+
+Windows `evidence/nav/r4/q9-*.txt`; column texts from `EXP-0067` `evidence/catalogue.txt`.
+
+- Two builders. `R1047` parses the row's Effects text and copies kind, flags and value from it. `R1049` sets kind 0. The cast then stores id `+0xc` and
+  type `+0xe`.
+- The attachment. `R0612` makes a copy with `R1001`. It copies type, kind, value, time and id.
+
+| Spell | Type `+0xe` | Kind from |
+|---|---|---|
+| 5, 10, 16, 22 Protection | 18, 28, 40, 52 | protectionFire, Water, Air, Earth |
+| 18 Shield | 44 | absorbtion |
+| 20 Stone Curse | 48 | absorbtion, the first of two names (Medium) |
+| 24 Haste, 28 Slow | 56, 64 | speed |
+| 15 Invisibility | 38 | 0 |
+| 23 Bless, 27 Curse | 54, 62 | 0 |
+| 7 Freezing Cloud | 22 | speed |
+| 8 Poison Cloud | 24 | health |
+| 12 Light, 17 Darkness | 32, 42 | scanRange |
+
+- The kind numbers of the names are `ITEM-EFFKEY-147`'s.
+- Fire Sacrifice builds an Effect of kind 0x15, value 100, time 32. No later instruction of the cast uses it, so nobody gets it.
+- Wall of Earth builds an Effect of kind 0 for its area, with no id and no type word stored by its arm.
+- The object that carries the Effect to the unit is another one: its type word is 2 x id + 9.
+
+**Confidence.** High for the builders, the stores and the copy. Medium for the kind of spell 20 and for the clouds: the text splitter and the cloud's hit were not read here.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MAGIC-438` (its Medium on the retained fields), `SAV-1679`, `MAGIC-EFFECT-015`.
+
+### MAGIC-900
+
+Windows `evidence/nav/r4/q10-*.txt`, `r3/q6-staged.txt`, `r3/q6-tick.txt`; rows from `EXP-0176` and `EXP-0175`.
+
+- Two markers. The routine `R1080` has two callers. The blast `R0630` calls it for each cell of its square when the payload is a DirectDamage with byte
+  `+0x5c` not 0. The cell painter `R1079` of a lasting area calls it when its last argument is not 0.
+- Payloads. The rows with a damage pair make a DirectDamage: 1, 2, 3, 9, 13, 14, 21, and 4 by its own arm. Among these only 3 has a lasting area
+  (time 15). The clouds 7, 8, 12, 17 and the wall 19 carry a plain Effect.
+- Fire Ball has time 0 and mode 0. Its tick calls the blast once.
+- Staged. 4, 9 and 21 have mode 2. Their tick is `R0639` alone. It hits the units of its cells and calls neither `R1079` nor `R0630`.
+
+**Confidence.** High for the condition and the tick branches. Medium for the painter's argument (`SAV-1838` gives its rule) and for "no mark": a mark by the client's own picture of these spells is `SAV-1203`'s subject and
+was not read here.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SAV-1838`, `MAGIC-573`, `MAGIC-490`.
+
+### MAGIC-901
+
+Windows `evidence/nav/r3/q12-*.txt`, `r5/q12-vt-b.txt`; census `r4/c-q12-list.txt`.
+
+- Teardown `R0208` and the retire pass `R0427` end the attachments of the body and unlink it. They do not walk the World effect list.
+- That list is walked by `R0641` (tick), `R1126` (after LOAD) and mission entry `R0131`. The tick pass clears the caster `+0x3c` of an effect when
+  the caster has no owner. It does not look at the target.
+- The tick `R0266` reads the target's table with no test (`L05860`). Slot `+0x2c` of both actor tables returns 1. The owner test follows
+  (`L05864`): with an owner the payload is applied, without one it is not.
+- Then `+0x40` becomes 1 (`L16491`), and the list pass deletes the effect.
+- A DirectDamage lowers the body's health further. An Effect is attached to a body whose tick no longer runs.
+- Deletion. Actor objects are deleted at the end of the mission and when a script table is built (`AI-1291`). Then the pointer would hang.
+
+**Confidence.** High for the tick and the pass. Medium for the absence of a clearing routine and for the deletion case: the search went by the callers of the list routines.
+
+**Unknown.** Whether an effect can wait across a deletion. It lives one sub-tick after its transport ends, so the case is narrow.
+
+**Extends.** `SAV-1844`, `MAGIC-728`, `MAGIC-TARGETID-182`.
+
+### MAGIC-902
+
+Windows `evidence/nav/r4/q18-*.txt`, `r6/q18-*.txt`; census `r4/c-q18-book.txt`.
+
+- The slot store is `R0464`. It deletes the old Spell of the slot and stores the new pointer. It has 33 direct calls, in the hero maker `R0914`, the chat commands
+  `R0430`, the map loot builder `R0461`, `R1634`, the Units and Humans streamers `R0184` and `R0656`, and the effect applier
+  `R0843` (use of a book).
+- In the 8 pairs read, each call follows an allocation of 0x14 bytes and the constructor `R0463`; for the other 25, all in `R0184`, the census shows only
+  that constructor and store calls alternate. That constructor has 40 calls: these 33, and 7 for a scroll, a weapon,
+  the panels and a table.
+- LOAD. `R1584` reads each slot through the archive reference `L08325` and stores it in the array itself.
+- A weapon's Spell comes from its own constructor call (`L24390`, `L24391`) or from the file (`L16113`).
+
+**Confidence.** High for the pairs of calls read in the windows. Medium for the whole: of the 26 pairs of `R0184` one was read and the others counted, and a store past
+`R0464` is outside the census.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SAV-SPELLBK-041`, `SAV-SPELL-044`, `MAGIC-BOOK-002`, `ITEM-187`.

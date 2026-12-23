@@ -228,7 +228,7 @@ and client reconciliation remain Unknown (MENU-094).
 The Player/Sack serializer bodies write current server `+38/+3c`; Player gold
 uses a reversible XOR and Sack gold a direct four-byte scalar. LOAD restores
 those scalar sources for later consumers. Native round-trip, post-LOAD pickup
-and SAVE-before-queue-execution remain Unknown (MENU-095).
+and SAVE-before-queue-execution remained Unknown there (MENU-095); such a SAVE holds the whole purse (SAV-1951).
 
 ## The in-play Esc menus (`MENU-ESC-010` (partially retracted)…`MENU-INPUT-016` (partially retracted))
 
@@ -456,7 +456,11 @@ mission end, the town and the next mission start (Medium) for a Player with `+0x
 | revealed map and the book strip | none of the six absolute references to `L01661` lies in the selection fold, the book receiver or the spell bar | `AI-1358` |
 | `#event <n>` | event text panel n | `MENU-110` |
 
-Three broadcast notices report a cheater, an ineffective use and a successful use (`MENU-111`). The
+`#summon` tries 6 random cells from -1 to +2 around the hero on each axis, then the 3 by 3 square in order. With no free cell the creature is
+deleted without a message (Medium), and the next one follows (`UNIT-698`, High / Medium).
+
+Three broadcast notices report a cheater, an ineffective use and a successful use (`MENU-111`). After
+`#kill <name>` the third names the killed Player; a name no Player has gives no notice (`UNIT-721`). The
 phase-3 host console adds `disconnect <id>` and `curse <id>` (`MENU-112`). No other cheat input was
 found in the searched populations (`MENU-113`); the SAV consequence of each state change is
 `MENU-114`, for `#victory` with `SAV-1825`: a later SAVE holds the earlier latch.
@@ -843,3 +847,37 @@ Bit 9 of `+0x3dc` is set when the statistics page `+0x358` opens and cleared whe
 - Opening the Load dialog, the cutscene list or the hall of fame does not stop the music. — MENU-475
 - The fade takes a duration argument of 2000 ms, cut to the stream time left, which sets its slope; the music stops when the volume is below -80 dB. Its two callers are the Sound Options Stop and the
   fixed-track routine. — MENU-476
+
+- The player word `+0x10` means "a track is open". Stop and play do not write it. — MENU-499
+- Each due pass of the fade lowers the volume by one computed step. With 2000 ms and the 100 ms period of the shipped tracks that takes 20 steps from start
+  volumes 0, -700 and -1244; a much quieter start takes fewer. The due time advances from its old value, so a late service takes the steps faster (Medium in
+  play). — MENU-500
+- Hero creation, the main menu and the town compare the first name of the list and keep a running track. The campaign map, shop, tavern, school and
+  credits always replace the list. — MENU-507
+
+## Focus, pointer and graphics options (first game)
+
+- Without the focus the program stops the paced and repaint-only map paint and stops following the pointer; the world goes on. Neither handler stops a sound. That the
+  system mutes the buffers meanwhile is Medium. — MENU-496
+- The drawn pointer takes its position from a poll of the system pointer. A move alone is copied to the visible surface at once, without a map
+  paint. — MENU-497
+- Shadows off removes the shadows of units, buildings, trees and sacks. Lighting off removes the cell light and the glow over water. Animation off holds
+  water, scenery and buildings at the first frame and stores Lighting off. Smoothing off removes the overlay sheets found, not the ghost's (Medium that the list is
+  complete). — ANIM-575
+
+## Serial Settings (first game)
+
+The dialog of message `0x454` is "Serial Settings": port, baud rate, parity, flow control and stop bits. It follows OK in Select Connection
+for the serial kind and belongs to the network game; no single-player route was found. — MENU-498
+
+## Waiting options, held gold, the first generator page and the demo (first game)
+
+After OK in Game Options the new values are in the view at once and their commands wait. A SAVE at that moment writes the values and not the effect of the commands. (MENU-484, High / Medium)
+
+A SAVE between the client debit of a gold drop and its command holds the whole purse. (SAV-1951, MENU-095, High / Medium)
+
+Gold in the hand stays there through Escape and F1 to F3, and the saved purse holds it whole. (MENU-485, High / Medium)
+
+On the first generator page Tab and the arrows move only the focus and Backspace deletes a letter. No key changes the portrait or the difficulty. (MENU-488, High / Medium)
+
+The demo's arm for message 0x425, New Game in the release (MENU-168), shows no character page. It builds the male fighter "Danath" with 40, 36, 25 and 17 and starts mission 41. The demo's main menu was not read; that this arm is its New Game button is Medium. (MENU-486, High / Medium)

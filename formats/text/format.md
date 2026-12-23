@@ -269,7 +269,10 @@ entry, or that every descriptive string is persistently drawn next to its contro
 — `TEXT-CHARGEN-027`, `TEXT-CHARGEN-028`, `TEXT-CHARGEN-029`,
 `TEXT-UI-032`, `TEXT-UI-033`, `TEXT-UI-034`, `TEXT-UI-035`, `TEXT-UI-036`, `TEXT-UI-037`,
 `TEXT-UI-038`, `TEXT-UI-039`, `TEXT-UI-040`, `TEXT-UI-041`, `TEXT-UI-042`, `TEXT-UI-043`,
-`TEXT-UI-044`, `TEXT-UI-045`, `TEXT-UI-046`, `TEXT-UI-047`
+`TEXT-UI-044`, `TEXT-UI-045`, `TEXT-UI-046` (partially retracted, see the next paragraph), `TEXT-UI-047`
+
+On the world-map town card `sites.txt[0]` ("Plagat", "Плагат") is the title and global slot 261 ("Return to town", "Вернуться в город") the
+row below it. They are two texts drawn apart; the word "concatenates" of `TEXT-UI-046` is withdrawn (`TEXT-327`).
 
 A creature's card uses slot 28 for both skill headings where a hero's or a Human's uses 27 and
 28; the left heading's hover text is slot 188 for a creature and 168 for a hero or a Human. — `TEXT-UI-035`,
@@ -398,3 +401,6 @@ In one EN run with `-nameTest` the page kept the name Test and the hero carried 
 
 The file `game9999.sav`, written when a new mission starts, takes its title from row 55 of `patch\patch.txt`: EN "Restart last mission",
 RU "Начать миссию сначала". — TEXT-314
+
+Hover hints of items, spells and commands share one colour: (160,120,50) at full strength, 15 shades in even steps, with a shadow of (8,8,8) one
+pixel right and down. — TEXT-326

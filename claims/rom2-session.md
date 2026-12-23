@@ -5649,7 +5649,7 @@ census compares only the files named.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-343 | Five original ROM2 mission-10 saves store mode 18 in all 60 nonhero group records, +0x2d = +0x38 + 3..5 when +0x30 = 1 (33), and cmd +0x16 = 65500 in all 150 unit records; game0006 group 6 reads as in pursuit. | High / Medium | ✔ promoted (branch candidate) | [EXP-2118](../experiments/EXP-2118-rom2-aggro/RESULTS.md) |
+| R2-SESSION-343 | Five original ROM2 mission-10 saves store mode 18 in all 60 nonhero group records, +0x2d = +0x38 + 3..5 when +0x30 = 1 (33), and cmd +0x16 = 65500 in all 150 unit records; game0006 group 6 reads as in pursuit. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-2118](../experiments/EXP-2118-rom2-aggro/RESULTS.md) |
 
 ### R2-SESSION-343
 
@@ -5698,6 +5698,8 @@ after a lost pursuit, and the seconds per head-second step are not
 measured.
 
 **Evidence.** [EXP-2118](../experiments/EXP-2118-rom2-aggro/RESULTS.md)
+
+**Amended.** R2-ENGINE-5851: the writer of +0x28 in groups with +0x30 = 0 is the compile's mean of fine positions, which gives the one cell more.
 
 ## Mission-10 structure keys in original, other-program and resaved files
 
@@ -6440,7 +6442,7 @@ wait more than e1 + 1 container passes, and compare with the same run without th
 | R2-SESSION-514 | ROM2 EN `.a2c` A after the name: +0x2c bits 6-7 pick the Start unit row (client, template; server Medium), +0x2d unit byte +0x4b, +0x2e +0x23c; +0x2f, +0x30 client fields only; +0x31..+0x33 Unknown; +8 list key. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
 | R2-SESSION-515 | ROM2 EN `.a2c` C is nine entries (u16 kind, u16 value, u32 n, n bytes) written from and read into list object +0x8c, R2-ENGINE-768's hotkey entries (Medium); the server ignores C; both files hold 9 entries with n 0. | High / Medium | ✔ promoted (branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
 | R2-SESSION-516 | ROM2 EN `.a2c` D is 12 worn-item records (unit +0x74, +0x78, slots 3..12) that both loaders pass to unit slot +0x44; F is the bag list +0x7c, loaded by the server only; a record is u16 item word, u8 flags, count or effects. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
-| R2-SESSION-517 | ROM2 EN `.a2c` E: +0..+0xc Player +0xa48, +0xa4c, +0xa58, +0xa54; +0x10 Player +0x3c; +0x14..+0x17 unit words +0x84..+0x8a (writer less bonus bytes); +0x18 spell mask; +0x1c unit +0x1c4 byte; +0x20..+0x30 skill experience; writer = inverse. | High / Medium | ✔ promoted (branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
+| R2-SESSION-517 | ROM2 EN `.a2c` E: +0..+0xc Player +0xa48, +0xa4c, +0xa58, +0xa54; +0x10 Player +0x3c; +0x14..+0x17 unit words +0x84..+0x8a (writer less bonus bytes); +0x18 spell mask; +0x1c unit +0x1c4 byte; +0x20..+0x30 skill experience; writer = inverse. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
 
 ### R2-SESSION-512
 
@@ -6659,6 +6661,8 @@ and R2-ENGINE-772: the file dwords stored at `L2.04249..L2.04250` are E +0, +0xc
 `en-full-write-L2.07266.txt`; `evidence/nav/nav2/listings/en-spellmask-L2.04288.txt`; `evidence/generated/data/en-a2c.tsv`;
 committed `out/code/listings/en-charfile-client.txt`, `en-charfile-server.txt` (EXP-2052),
 `evidence/generated/listings/en-chr-writer-L2.08323.txt` (EXP-2209).
+
+**Amended.** R2-ENGINE-5858: the page's labels name section E +0, +4 and +0xc: monsters killed, players killed, deaths.
 
 ## ROM2 session messages after the record header (EXP-2222)
 
@@ -6986,7 +6990,7 @@ whose available list holds a kind 2 id and compare the saved ids.
 | R2-SESSION-596 | ROM2 automatic-casting sender EN L2.03117 / RU L2.01562 has three direct call sites per root; EN receive arm L2.08856 stores the byte at [Player +0x34] +0x20; the last writer on each route stays Unknown. | Medium / Unknown | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 3 |
 | R2-SESSION-597 | ROM2 EN Hall rows: of adders L2.11410 (id, 1) and L2.11411 (id, 0) only L2.11410 is called, once at L2.11412 with id 1; appends L2.11413 and L2.11414 not censused for callers; array archive L2.11415 refills the rows. | Medium | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 4 |
 | R2-SESSION-598 | ROM2 EN client cells: kind 1 holds a spell panel slot; kind 2 holds word +6, byte +0xa and bytes at pointer +0xc of an object from the list at panel +0x84, stored by L2.08769 (class and panel unread); a LOAD or section C refills them. | Medium | ● active (amended, branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 5 |
-| R2-SESSION-599 | ROM2 EN Player +0x10 and +0x14 are 0 from the constructor; join L2.00197 stores its first two arguments there, message dwords +0xa and +0xe at the one call L2.04452. | Medium | ● active (branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 6 |
+| R2-SESSION-599 | ROM2 EN Player +0x10 and +0x14 are 0 from the constructor; join L2.00197 stores its first two arguments there, message dwords +0xa and +0xe at the one call L2.04452. | Medium | ● active (branch candidate, amended) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 6 |
 | R2-SESSION-600 | ROM2 EN automatic-casting byte +0x20: R2.0026 with +0x5d8 not 3 sends type 0x04, then [L2.01503]; no direct site in town routines L2.02974, L2.00860, L2.00266; their callees, new game, return to town unread, so town value Unknown. | Medium | ● active (amended, branch candidate) | [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 3 |
 
 ### R2-SESSION-595
@@ -7150,6 +7154,8 @@ R2-ENGINE-773 measures its join as different.
 **Builds on.** R2-ENGINE-137, R2-ENGINE-306, R2-ENGINE-675, R2-ENGINE-772, R2-ENGINE-773, R2-ENGINE-1842, R2-ENGINE-2071, R2-ENGINE-2072, R2-ENGINE-2157, R2-ENGINE-2070, R2-ENGINE-2073, R2-SESSION-131 (not re-read).
 
 **Evidence.** [EXP-2240](../experiments/EXP-2240-rom2-save-town-rest/EXP-2240.md) question 6.
+
+**Amended.** R2-ENGINE-5850: the campaign start sends the 64-bit performance counter read by the character creation `L2.07250`.
 
 ### R2-SESSION-600
 

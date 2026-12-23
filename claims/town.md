@@ -5075,3 +5075,67 @@ these windows with `SHOP-212`, with no run.
 onto the minimap, release, and read the hero's `+0x15c` slots at once and after the next equipment message.
 
 **Extends.** `TOWN-349`, `TOWN-350`, `TOWN-348`, `SHOP-101`, `SHOP-200`.
+
+## Inn lists, the generator's sheet and the world-map gate
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-786 | ROM1: the inn shows a cell for every InnNPC value. For one without an InnMission value the click reads the word behind the array with no test. LOAD takes both lists by their own counts and accepts unequal ones. | High / Medium / Unknown | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| TOWN-787 | ROM1 generator, last page: the sheet's second row is the record string `+0xf0`, empty for a new campaign hero, so y 266 stays blank (absolute y: Medium). Page 1's accept writes the zero. Body follows at y 282 (Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| TOWN-788 | ROM1 world map: at MapPoint 0 the gate only lists latched missions, main one first, as scroll entries and builds no route. A click or the mission's end builds one; it is walked at once and drawn as a mark every eighth point. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+
+### TOWN-786
+
+Windows `evidence/nav/r27-rom1/q14-*.txt`; the demo's reader is `REG-118`.
+
+- The inn's enter routine `R1412` builds the talk cells from the InnNPC list alone.
+- The click `R0702` reads InnMission and InnNPC at the same index and compares the index with no size (`REG-118`).
+- When the word read is 0 the inn speaks the line of the current main mission and offers nothing. Any other number n goes into the file name `npc_%02dm_%d` and into the
+  list of heard missions. Without that file the window says "Nothing to say" (`R0695`).
+- When the inn closes, each heard number is accepted (`R0785`). A number not divisible by 10 with no such child mission changes nothing (`R0756`). One divisible
+  by 10 and above the current main mission would load that mission's record (`R0755`).
+- LOAD `R0434` reads a count and the words for each list (`L24446`, `L24447`) and compares nothing.
+- The case is shipped in the demo only; its cell builder and LOAD were not read, its click reader is `REG-118`: the demo's Mission40 has InnNPC 22, 90, 84 and InnMission 40, 41 (`REG-INNSTAGE-117`), and the demo's `game9999.sav`
+  (SHA-256 `4e586b68a9997d7c...`) holds the same two lists. EN and RU have equal lengths in every mission.
+
+**Confidence.** High for the readers, the missing tests and the two counted reads. Medium that the demo shows the cell and loads the lists as the release does. Unknown for the word behind the array.
+
+**Unknown.** The value read. Run: the demo, LOAD its `game9999.sav`, finish mission 41, enter the inn and click the third person; read the word at InnMission data + 4 and the text shown.
+
+**Extends.** `REG-118`, `REG-INNSTAGE-117`, `REG-SCN-064`.
+
+### TOWN-787
+
+Windows `evidence/nav/r29-rom1/q20-second.txt`, `q20-list.txt`, `r22-rom1/q20-*.txt`; census `r21-rom1/q20-f0.txt`.
+
+- The sheet `R0877` draws `+0xe4` at C[1] + 0x12 and `+0xf0` at C[1] + 0x1c (`TOWN-539`).
+- On the accept of the first page `R0709` copies at most 12 bytes of the typed name to `+0xe4` of the drawable `[view+0x3f54]` and stores 0 in the first byte of `+0xf0` (`L23962`).
+- The image has two more writers of the string: the constructor, also 0 (`L24448`), and the read of a stored character file (`L24449`). The copy constructor (`L24450`) copies it. No template or registry
+  text goes there.
+- The template builder `R0591` stores no name.
+- After it come the four statistics with their numbers, at C[1] + 0x2c, 0x36, 0x40 and 0x4a: Body, Reaction, Mind, Spirit by the order of the record. With the top at 238 the first is y 282.
+  Health and mana stand in the right half at the same heights.
+
+**Confidence.** High for the writers and the offsets. Medium for the absolute y (the premises of `TOWN-539`) and for the four captions, which were not looked up in the text table.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TOWN-539`, `TOWN-540`.
+
+### TOWN-788
+
+Windows `evidence/nav/r26-rom1/q23-*.txt`, `r17-rom1/q23-send.txt`.
+
+- `R1416` returns the main mission when its latch `+0x18` is not 0. Otherwise `R1408` returns the next latched child mission, or -1.
+- The entry `R1409` calls it only when the party stands on MapPoint 0. It loops until -1 and makes one scroll entry per mission: title, text and map object (`R1324` at `L16630`).
+- The route builder `R1947` has two direct callers: the click on an entry (`R1945`) and the mission-end arm of `R0701`. The entry routine is not one of them.
+- The painter `R1530` draws a mark at every eighth point of the route up to the progress `+0x120`, adds 8 to the progress per frame, and at the end puts the party on the target and posts 0x467.
+  So the road grows with the walk, and no route is kept for later.
+- `R1670` sends one record of opcode 0x3f with the player's number at `+5`, 0 at `+7` and its two arguments at `+0x0a` and `+0x0e`, and nothing else. The server's arm `L09391` works only when
+  `server+0x0c` is 0. It passes the second dword to the shop object `L09667` (`R0494`), then makes new stock (`R1710`). It does not read the first.
+
+**Confidence.** High for the gate, the callers, the record and its arm. Medium for the look of the marks: the pictures were not opened.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `SAV-1331` (its clause that the entry builds the route to the latched mission's map object).

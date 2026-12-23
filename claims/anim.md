@@ -4946,3 +4946,82 @@ Windows `evidence/nav/r1-rom1/q7-*.txt`.
 **Confidence.** High: the start value, the increment, the store and the test are in one chain of named instructions.
 
 **Extends.** `ANIM-046`.
+
+## Minimap light, shroud columns and graphics options (EXP-0765)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-573 | ROM1 minimap terrain is darkened per cell by 96 minus a quarter of the sum of the cell's four corner light bytes, the same at every scale. At half a pixel per cell only the first cell of each 2x2 block counts. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| ANIM-574 | ROM1 shroud and ground light are drawn in 32 columns per cell. Column k holds left + k/32 of the difference, so the right corner's value is never reached; down a column the first pixel takes the top value. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| ANIM-575 | ROM1 options off, at guards found (Medium that complete): Shadows drops unit, building, tree, sack shadows; Lighting cell light, water glow; Animation holds water, scenery, buildings on frame 0; Smoothing drops overlays found, not ghost's. | High / Medium | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+
+### ANIM-573
+
+Windows `evidence/nav/r1-rom1/q9-*.txt`. Builder `R2203`, sum at `L24379..L24380`.
+
+- Bytes of the static light plane: (c,r), (c+1,r), (c,r+1), (c+1,r+1). The quotient is cut toward zero.
+- Scales of 4, 2 and 1 pixel per cell read every cell. The half scale steps two cells and reads the four corners of the block's first cell, not of the block.
+
+**Confidence.** High: the builder is read to its end.
+
+**Extends.** `MISSION-083`.
+
+### ANIM-574
+
+Windows `evidence/nav/r1-rom1/q10-*.txt`. Shroud `R1509`, light `R1507`.
+
+- Shroud: for each edge the value starts at left * `0x20000` and grows by (right - left) * `0x1000` per column, k = 0..31.
+- Down the column the step is (bottom - top) / H, cut toward zero, with H the column height before clipping. The first pixel is the top value plus half a level, and the
+  level is the whole part.
+- The four corner levels are the arguments in the order top left, top right, bottom left, bottom right.
+- Light: start left * `0x200`, step (right - left) * 16, then plus `0x100`, whole level by the mask `0xfffffe00`. The source row advances by `0x200000` / H.
+
+**Confidence.** High: both loops are read to their ends.
+
+**Extends.** `ANIM-549`.
+
+### ANIM-575
+
+Windows `evidence/nav/r2-rom1/q18-*.txt`.
+
+- Shadows `[L06416]`, seven tests in the painter `R0379`: structures (`L10889`), sacks and ground objects (`L10891`, `L10892`), units (`L10893`), static
+  objects (`L10833`) and their overlay (`L10894`), flyers (`L10895`). The bodies stay.
+- Lighting `[L06417]`: no redraw of lit cells (`L24381`), no glow sprite over water (`L13429`), no light bytes (`R1095`), no structure light (`R2310`).
+- Animation `[L05659]`: water classes 8..11 take phase 0, static objects and structures frame 0. Units and projectiles go on stepping.
+- Smoothing `[L04367]`: no `b` sheet for structures, bridges, sacks, static objects and units. Class `0x45` (Ghost) keeps its overlay.
+- The Game Options commit stores Lighting 0 when Animation is 0 (`L06432`).
+
+**Confidence.** High for each guarded branch. Medium that the list of effects is complete: it rests on the absolute-operand census of `MENU-319`.
+
+**Unknown.** Native pixels.
+
+**Extends.** `MENU-319`, `TOWN-GRAPHICS-459`, `TERR-SPR-144`, `TERR-ANIM-009`, `TERR-LIGHT-285`.
+
+## Altitude of a projectile record (EXP-0763)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-561 | ROM1: z moves by (aim z - z) / steps left and lifts the picture. The end does not test z. The producers read start z at 0, except picture 60's second record. Aim z is the target's or caster's height (Medium for "every producer"). | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+
+### ANIM-561
+
+Windows `evidence/nav/r3/q13-*.txt`, `r3/q14-ctor.txt`, `r6/q13-draw.txt`.
+
+- Step. The driver `R0558` divides the three differences by the steps left `+0xa0` and adds the parts in the travel arm (`L24382..L05579`) and in the arm
+  of picture 0x33.
+- Aim. When the target id is found, the driver copies the target's `+0x58`, `+0x5c` and `+0x10` into aim x, y and z (`L16519..L02826`).
+- Arrival. The record ends when `+0xa0` is 0 (`L02817`). No compare of positions is made.
+- Snap. Pictures 0x14 and 0x1e and the bolt pictures take aim x and y. They leave z alone.
+- Picture. The draw `R0556` uses screen y minus half the picture minus z minus the ground height `+0x68` (`L02846..L02851`). The bolt builder `R1089` does
+  the same. The dirty rectangle of the driver's start uses
+  `+0x50`, `+0x54` and `+0x68` and no z.
+- Producers. The three message arms store 0 in z and copy it to aim z (`L24383`, `L24077`, `L24384`). The shot and the cast maker store no z, so the constructor's 0
+  stands. The cast maker takes aim z from the caster or the target. The second record of picture 60 takes z from its own aim z.
+- So z is not 0 only when a drawable's height `+0x10` is not 0.
+
+**Confidence.** High for the step, the aim, the end, the draw and the producers in the windows. Medium for "every producer": a record made through a pointer is outside
+the search.
+
+**Unknown.** Which units have a height other than 0. The writers of `+0x10` in the movement messages were not read.
+
+**Extends.** `MAGIC-713`, `ANIM-144`, `ANIM-149`, `SAV-1857`, `SAV-1823`.

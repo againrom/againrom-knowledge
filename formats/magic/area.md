@@ -149,3 +149,6 @@ On the scheduler-tick path the world step runs on the dword at `L00285`, the obj
 
 In one EN run a second Poison Cloud on the same cells replaced the first in its slot, the count stayed 1, and the cell
 ended with the second cloud (MAGIC-838).
+
+The paint of an area tests `Distribution system` for 4 only: 4 is the wall, any other value the diamond. A row with 5 takes the staged step instead. For an id
+other than 4, 9 or 21 that step uses an unset cell list once and ends; no shipped row does this (MAGIC-898, High / Medium).

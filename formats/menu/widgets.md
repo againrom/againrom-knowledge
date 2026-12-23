@@ -353,3 +353,17 @@ lists), and thunk callers and dynamically resolved entries were not enumerated.
 The program's selector converts bytes of 0x80 and above through a string-set
 word and folds every byte to lower case before the accelerator compare. Medium
 that the byte depends on the layout. — TEXT-140, TEXT-LOWER-006
+
+## Keys, slider, colours and frames of the options dialogs (first game)
+
+- Up and Down inside a radio group move its row and stop at its ends; the focus stays. A checkbox group of one row passes the arrows on, and the dialog moves the focus
+  along fixed neighbour links. Tab walks the enabled controls in the order they were added, backward with Shift. — MENU-501
+- A press on the slider between its end zones first maps the pointer to a value and moves the knob. A drag starts only when the point then lies in
+  the knob. — MENU-502
+- Label colours at full strength: radio rows (210,210,210), the selected row of a focused group (185,159,73); checkbox rows (185,159,73) with the focus,
+  else (210,210,210); tip checkbox (150,90,0) under the pointer, else (185,159,73). A disabled control is darkened to 13/16. — MENU-503
+- Drop Gold shows `dialogs.txt` rows 48 and 49 in two centred lines at y 20 and y 40, (210,210,210). The purse does not change them. — MENU-504
+- Drop Gold's frame is the nine pieces of `lm.256`. The pack strip is `InvFrame.bmp`, the spell panel `SpellBook.bmp`; wider screens add side
+  pictures (Medium that no other frame is drawn). — MENU-506
+- The hover box of `MENU-128` draws its text at (160,120,50) with a shadow of (8,8,8), for items, spells and commands alike. `Ball.bmp` is drawn with black
+  transparent. — TEXT-326

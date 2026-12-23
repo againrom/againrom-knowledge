@@ -644,3 +644,9 @@ sub-ticks 5 to 7 (AI-1534).
 
 - The unit builder adds rows in list order and skips a null row, an unknown owner, a computer owner while session `+0x11c` is set, a built word `+0xe` of 0 and a refused placement (AI-1542, High / Medium).
 - The map loader reads record types 0 to 9 and seeks past any other type, so a type-10 record has no effect in the first game (AI-1543, High / Medium).
+
+## Player list of a running map and units of player 1 (first game)
+
+In a campaign mission the human's Player takes record 1 and `Player+0x28` = 0; records 2 to n make new Players with 1. All 28 campaign maps of each root author 0 for record 1 and 1 for the others. (ALM-408, High)
+
+On a hosted map every record makes its own Player and a joined human gets another one. The 16 installed loose maps hold no type-6 record of owner 1. By the code such a unit goes to the first Player in the list with ordinal 1. (ALM-410, High / Medium)

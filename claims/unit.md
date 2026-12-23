@@ -4132,3 +4132,247 @@ Windows `evidence/nav/r2-rom1/q22-*.txt`.
 player; watch the program at `L17665`.
 
 **Extends.** `MAGIC-ATTRGATE-118`.
+
+## Kill notice, speaker array, chat mute and world-map route (EXP-0765)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-721 | ROM1 `#kill <name>` with a name that no Player has does nothing and sends no notice, neither 6 nor 7. When it kills, notice 7 carries the killed Player's number, not that of the Player who typed it. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| UNIT-722 | ROM1 speaker chooser: a draw of 32767 reads one past the array: outside the block when the member count equals a block capacity (1, 5, 9, 13 and so on), else a never-cleared spare cell; used as a unit untested. Value Unknown. | High / Unknown | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| UNIT-723 | ROM1 diplomacy bit 2 (value 4) mutes one player's chat: the client drops his text lines and their sound. No other reader of the bit alone was found; the server stores it and sends it back. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| UNIT-724 | ROM1 world-map route: the pixel list holds start node, corridor pixels and end node. The walk tries neighbours x-1, x, x+1, inside each y-1, y, y+1. Only a node pixel ends it; a side branch without a node leaves its pixels in the list. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+
+### UNIT-721
+
+Windows `evidence/nav/r1-rom1/q8-*.txt`.
+
+- The search `L13236` returns 0 and `L24452` jumps to the common exit.
+- Success: `L06591` kills the actors, then `R1343(7, word at found Player +4, 0)` at `L24453`.
+
+**Confidence.** High: the arm is read to its exit.
+
+**Amends.** `MENU-111` (whom notice 7 names after `#kill <name>`).
+
+**Extends.** `MENU-107`.
+
+### UNIT-722
+
+Windows `evidence/nav/r2-rom1/q14-*.txt`. Chooser `R2089`, append `L24454`.
+
+- The three lists are arrays on the stack with size, capacity and growth 0.
+- Append: the first element makes a block of 1 cell. A full block grows by size/8 cells, at least 4 and at most 1024. The capacities are 1, 5, 9, 13 and so on.
+- The new block is not cleared. Only the cells up to the new size are.
+
+**Confidence.** High for the allocation and the missing test. The value in the cell is Unknown: it is what the heap held.
+
+**Unknown.** Whether the read harms a run. Run: EN original, one selected hero, force the draw to 32767 at the call of `rand`, watch the returned pointer.
+
+**Extends.** `VIDEO-068`.
+
+### UNIT-723
+
+Windows and censuses `evidence/nav/r3-rom1/q26-*.txt`.
+
+- The text arm of message `0x91` tests the bit in the local row at the sender's number (`L24455`). Set: no line and no sound of slot 15; message `0x45f` still goes
+  to the frame. A sender of 0 or an unknown one is not tested.
+- The diplomacy panel shows it as the silence column, for the local Player too. `L24234` sends it with request `0x45`; the server arm stores the word & 7.
+- Of the server's matrix readers found, none tests 4 alone: they test 1, 2, 3 or 7. In the client's row the census finds tests of 1, 8 and one of 4.
+
+**Confidence.** High within the two censuses by displacement.
+
+**Extends.** `ANIM-439`.
+
+### UNIT-724
+
+Windows `evidence/nav/r1-rom1/q5-*.txt`. Routines `R1531`, `R1943`, `R1532`; map `PathMap.bmp`, index 1 corridor, index 2 node.
+
+- Both end nodes are in the list. The entry for the opposite direction holds the same list reversed.
+- `R1532` calls itself for each unmarked pixel of index 1, marks the pixel at once and appends it. No code removes a mark or an appended pixel. When a branch meets
+  no node, the loop goes on with the next neighbour of the earlier pixel.
+- The first pixel of index 2 other than the start is appended and ends the walk. No other pixel splits a corridor.
+
+**Confidence.** High: the three routines are read to their ends.
+
+**Extends.** `TOWN-116`.
+
+## Structures, hidden units and a fallen hero
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-709 | ROM1: a hero lying fallen at the victory keeps halved defence `+0xbe` into town and SAVE unless an item, load step, training or effect derives him (Medium for no other derive). The next mission entry derives him (Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| UNIT-711 | ROM1: a mission start gives the map's structures their runtime ids in file order and inserts them in the client's object map in the same order. In one bucket the later file record is therefore visited first. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| UNIT-712 | ROM1: message 0x74 sets drawable `+0x18c` bit 0x80 for an actor taken off the map and clears it on return; the owner's client is cleared at once. Scripts do this by instants 16, 18, 32; entering a structure does it too. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+
+### UNIT-709
+
+Windows `evidence/nav/r12-rom1/q9-cull.txt`, `r17-rom1/q8-*.txt`, `r28-rom1/q8-*.txt`.
+
+- The first fall halves `+0xbe` toward zero (`AI-1000`).
+- The mission-end cull `R0826` treats a kept actor at `L07391..L07392`: health and mana to their maxima, stage `+0x13c` = 0, the reset `R1380`, and
+  zero in `+0x5c`, `+0x64`, `+0x44`, `+0x68` and `+0x40`. It reads no stage first. It neither doubles `+0xbe` nor calls slot `+0x50`, and `R1380` writes no defence field.
+- The doubling belongs to the revive `R0672` alone, and the cull clears the stage without it.
+- In the town the derive `R0280` runs for him only through the sites of `UNIT-351`: a weapon attached or removed, a change of the load step (`R0451`),
+  training, an effect. Without one of these the town SAVE holds the halved value.
+- The next entry `R0099` posts three 0x46 records. The third (`L14419`, sender `R1192`, subcommand 3 at `L24456`) makes the server set the Player's
+  autohealing number and call slot `+0x50` of every actor in his list `+0x20` (`L08635..L14421`). The derive clears and rebuilds `+0xbe`, so the full
+  value is back. A LOAD of the town file ends at the same entry before the next mission.
+
+**Confidence.** High for the cull arm, the reset and the subcommand. Medium for the time of the third record against the first server tick of the mission, and for
+the absence of another derive in the town (a caller census of slot `+0x50`, `UNIT-351`).
+
+**Unknown.** A saved witness. Run: EN original, mission 20, let a companion fall to a health between -1 and -9, win the mission, save in the town and compare his
+`+0xbe` with the value of a save made before the fall.
+
+**Extends.** `AI-1000`, `UNIT-351`, `PARTY-ENDCULL-026`.
+
+### UNIT-711
+
+Windows `evidence/nav/r29-rom1/q18-*.txt`.
+
+- `R0489` walks the type-4 records from the first to the last. Each Building goes through `R1337`: it is added at the tail of the server's list (`L18981`, `L18982`) and gets the lowest free id
+  (`R0936`). In a new session these ids follow one another (`SAV-ID-015`: 2 to 19 after the hero's 1).
+- At the entry `L03114` announces the player's own actor, then the actors on the map, then those on the dead list, and last the structures. It walks the structure list from its head (`L14621`, `L14622`).
+- The client puts a new structure at the head of its bucket (`L23726..L16313`). The buckets are visited in ascending order, each from its head (`ANIM-449`).
+- So of two structures in one bucket the one that stands earlier in the file is visited last, and its light stays on a shared vertex.
+- After a LOAD the order is that of the restored list; it was not read here.
+
+**Confidence.** High for the loader, the list and the announcement. Medium that ids rise without a gap in a later mission of one session: ids freed earlier are used again.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ANIM-449`, `SAV-ID-015`, `TERR-LIGHT-288`.
+
+### UNIT-712
+
+Windows `evidence/nav/r20-rom1/q19-*.txt`, `r21-rom1/q19-send.txt`; censuses `r22-rom1/q19-2f6.txt`, `q19-4c.txt`; hydra bodies of `R0121`, `R0122`, `R0123` agree with `TRIG-OFFMAP-041`.
+
+- Client arm `L24457`: a nonzero dword at record `+0x0e` sets the bit (`L03220`), 0 clears it (`L03221`).
+- The sender is `R0623`. It is called with 0x74 in four places:
+
+| Site | Value | Receiver |
+|---|---|---|
+| `R0121`, off the map | 1, then 0 | all, then the actor's owner |
+| `R0122`, `R0123`, on the map again | 0 | all |
+| `R0059`, full announcement, when `+0x4c` bit 3 is set (`L24458`) | 1 | the Player addressed |
+
+- `R0121` is called by a unit that enters a structure (`R2071`), by the instant dispatcher `R0262` (instants 16 and 18) and by `R2073` (instant 32, a whole group).
+- So the state is "off the map", not invisible and not dead. In the campaign it is every unit or group that a script removes: `TRIG-OFFMAP-041` and `TRIG-MAPGROUP-043` list the uses.
+- The bit only moves the drawable to the lower plane (`ANIM-330`) and off the minimap (`ANIM-157`).
+
+**Confidence.** High for the arm, the four sites and the callers. Medium for "every unit": the counts by mission are those of the two trigger claims and were not made again.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ANIM-157`, `ANIM-330`, `UNIT-248`, `TRIG-OFFMAP-041`, `TRIG-MAPGROUP-043`.
+
+## Unit number of a made actor, #summon placement, a body raised by poison, two drawable fields (EXP-0763)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-697 | ROM1: the map spawner stores actor `+0x08`; heap and constructor leave it. 33 saved made heroes hold 0. That no other maker stores it, so hired and summoned actors keep leftovers, is Medium. A carried person keeps his number. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| UNIT-698 | ROM1: `#summon` places each creature by the hero: 6 random cells from -1 to +2 on each axis, then the 3 by 3 square. With no free cell the creature is deleted without a message (Medium). Mode 1 makes a Humans row a player character. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| UNIT-699 | ROM1: poison with a protection above 100 can raise a dying body above 0 without the reset of a heal. The body keeps its dying mark and halved speed; action and state are 0, the pending order stays, and the next tick runs it (Medium). | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| UNIT-700 | ROM1: a structure drawable starts with phase `+0x70` 0 at mission start and after LOAD, because the client builds it from a server message each time. Only the step `R1839` writes it later; while `+0x78` is not 0 the phase waits. | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| UNIT-701 | ROM1: a unit drawable's health maximum has no guard. Its creation message stores the actor's own value or the class row's. With 0 the bar pass divides by zero; below 0 the bar length is negative. No shipped case is known (Medium). | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+
+### UNIT-697
+
+Windows `evidence/nav/r1/q2-*.txt`, `r2/q2-*.txt`, `r3/q2-token-ser.txt`; table `evidence/census/actor-number.tsv`.
+
+- Constructor. The Token constructor `R0923` and its clear `R1624` store `+4`, `+0x14`, `+0x18` and `+0x1c`. They leave `+0x08`. The actor constructors
+  add no store of it.
+- Heap. `R1147` goes through `R0747`, `R0722` and `R0748` to the heap import with flags 0 (`L20387`). The block is not zeroed.
+- Makers. The spawner stores the record's number (`L06792`, window `r6/q2-spawn.txt`). The `#summon` body `R0066` was read (`r3/q7-summon.txt`). The
+  hero, join, hire and Ghost makers were not read in a window of this experiment.
+- LOAD. The Token serializer `R0950` writes and reads the dword (`L09179`), so a save keeps it.
+- Saves. 26 original-authored files (authorship by SHA-256, `EXP-0321`), 71 records of actors a human Player owns. Danath 22, Fergard 2, Naira 2 and
+  Reniesta 7 records hold 0. Brian holds 6 (3 records), Witch 21 (4), Sarindar 136 and his three escorts 137 to 139 (7 each), three men of type 3
+  hold 64 to 66.
+- Result. A carried person can have the same number as a unit of the next map. This is one source of the equal numbers that `UNIT-BIND-131` resolves.
+
+**Confidence.** High for the constructor, the allocator, the spawner's store and the saved values. Medium for "only the spawner": the makers above were not
+read, and no census of `+0x08` stores was made. Medium for 0 as the usual value: it is what the heap gave in these saves, not a rule of the code.
+
+**Unknown.** The value in a hired man and in a summoned creature: no record of one was identified. Run: any mission with a hire, SAVE, read the dword.
+
+**Extends.** `MAGIC-413` (the same allocator), `AI-1601`, `TRIG-TARGETID-032`, `UNIT-BIND-131`.
+
+### UNIT-698
+
+Windows `evidence/nav/r3/q7-*.txt`.
+
+- Class. `R0066` builds a Units row by name. With type word 0 it builds a Humans row by name with the mode. If this fails too, it returns nothing.
+- Placing. In a mission it calls `R1145` with the cell of the passed actor and size 3.
+- Tries. The limit is 3 * 3 / 2 + 1 = 5 and the loop runs while the counter is not above it: 6 tries. Each cell is centre - 1 + a random 0..3 on both
+  axes (`R0861` includes its argument). `R1287` tests whether the creature fits.
+- Fallback. All cells from -1 to +1 on both axes, x outside, y inside. The first that fits is taken.
+- No cell. `R1145` returns 0 and `R0066` deletes the creature. It sends nothing; the command goes on with the next one.
+- Mode 1. It matters only for a Humans row. The type word becomes 0x21 plus the sex bit, or 0x23 plus the sex bit for a mage (`L03163..L24459`),
+  and a 0x30-byte object goes to `+0x1e4`. Mode 0 keeps the row's type and stores the sex in bit 7 of `+0x4b`.
+- The owner is the owner of the passed actor. A new Group with this one member is made.
+
+**Confidence.** High for the placement and the mode. Medium for "without a message": the callees of the delete were not read for a send.
+
+**Unknown.** What the object at `+0x1e4` is for.
+
+**Extends.** `MENU-106` (its Unknown), `UNIT-282`, `HERO-252`.
+
+### UNIT-699
+
+Windows `evidence/nav/r4/q17-*.txt`, `r5/q17-resolve2.txt`; census `r4/c-q17-reset.txt`.
+
+- The path. The applier `R0565` handles id 8 itself. It takes minus the magnitude times (100 - protection) / 100 and subtracts it from the health
+  (`L24460..L16826`). A protection above 100 turns the sign. There is no cap at the maximum.
+- No reset. The reset `R0672` has two callers: the health add `R0671`, which only the Heal and Drain arms of the cast use, and `R0825`. The
+  applier calls neither.
+- Direct damage cannot do it. The resolver sets each protected term below 0 to 0 and the sum to 0 at least (`R0265`), so `R0564` never adds health.
+- Afterwards. The dying tick has stored 0 in state `+0x50` and action `+0x54`. The stage `+0x13c` stays 1, `+0xbe` stays halved, and the countdown
+  `+0x6c` keeps its rest. The order object was not touched.
+- The next tick tests only health above 0 (`L04385`) and runs the executor. If health falls to 0 again, the stage is already 1: no second
+  start of the dying state, and the old countdown goes on.
+
+**Confidence.** High for the applier, the resolver and the callers. Medium for the later state: it is composed from two routines and was not run, and the other
+readers of the stage byte were only listed.
+
+**Unknown.** Whether shipped equipment brings a protection above 100. Run: a unit with protection from Water above 100 at health -3 in a Poison Cloud; read `+0x94`,
+`+0x13c`, `+0x54` and `+0xbe` on each tick.
+
+**Extends.** `UNIT-581`, `ANIM-074`, `MAGIC-464`.
+
+### UNIT-700
+
+Windows `evidence/nav/r4/q23-*.txt`, `r5/q23-*.txt`, `r3/q14-ctor.txt`; censuses `r4/c-q23-70.txt`, `r4/c-q23-made.txt`.
+
+- Constructors. `R1842` calls `L03225`, and that one calls the base `R1652`, which stores 0 (`L17354`).
+- Creation. The three construction sites (`L22581`, `L24461`, `L16310`) are in one arm of the message dispatcher `R0509`. The arm fills number, health,
+  maximum, position, owner and class. It does not touch `+0x70`.
+- LOAD. The client file holds no structure phase. The structures come through the same messages.
+- The step. `R1839` stores (phase + 1) mod the class's timeline length when that length is not 0 and `+0x78` is 0 (`L24462`).
+- Other stores of `+0x70` in client drawable code belong to units, projectiles, the copy constructor and two ten-value setters. No call of them for a
+  structure was found.
+
+**Confidence.** High for the constructors, the creation arm and the step. Medium for "only": the census lists stores by offset, and the class of
+each object was judged from its routine.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TERR-STRUCT-102`, `UNIT-560`.
+
+### UNIT-701
+
+Windows `evidence/nav/r4/q24-*.txt`, `r5/q24-*.txt`; censuses `r4/c-q24-100.txt`, `r4/c-q24-96.txt`.
+
+- Bar pass. `R1106` divides (width x health) by the signed word `+0x100` with no test (`L24463`). The mana row below it is tested.
+- Order at creation. The base constructor stores 0. For a class of 0x40 and above `R0590` stores the prototype's maximum. On difficulty 1 it multiplies
+  by 0.66, on the third step by 1.5, and cuts to a whole number. Then message bit 0x1000 stores the actor's `+0x96` (`L22562`). All of it
+  happens in one arm, before the unit can be drawn.
+- Who sends the bit. The sender clears it for a monster of another Player, except types 0x1a, 0x1b and 0x45. A Human keeps it for every receiver.
+- Server value. `R0280` computes the maximum of a person from Body and stores it with no lower limit. Body 0 gives 0 and skips the rest (`L03889`).
+- A structure is guarded: a class maximum of 0 becomes 1000 (`L06412`).
+
+**Confidence.** High for the division, the stores and the order. Medium that no shipped unit gets there: the rows and the equipment sums were not
+computed here.
+
+**Unknown.** Whether an item or a cheat can bring a living person's maximum to 0. Run: lower Body to 0 on a living unit, select it, and record the fault address.
+
+**Extends.** `TERR-227` (its Unknown), `UNIT-343`, `UNIT-268`, `HERO-HP-005`.

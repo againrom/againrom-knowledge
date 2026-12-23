@@ -2447,7 +2447,7 @@ names and SHA-256 only.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-160 | Both ROM2 world.res (one SHA-256) give identity 22 only to Humans Fighter_Hero (raw 10220) and hold no 10221..10229 row; the 46-map scripts of each root hold no 10001..10010 or 10220..10229 parameter and one 22 (map 96). | High | ● active (branch candidate) | [EXP-2080](../experiments/EXP-2080-rom2-iglez-join/) |
+| R2-ASSET-160 | Both ROM2 world.res (one SHA-256) give identity 22 only to Humans Fighter_Hero (raw 10220) and hold no 10221..10229 row; the 46-map scripts of each root hold no 10220..10229 parameter and one 22 (map 96); 10001..10010 is withdrawn. | High | ● active (partially retracted, branch candidate) | [EXP-2080](../experiments/EXP-2080-rom2-iglez-join/) |
 
 ### R2-ASSET-160
 
@@ -2484,6 +2484,8 @@ results are equal.
 **Confidence.** High for the counts, values and names in both roots. The
 search covers parameter values only. A reference built at run time, or
 through a unit record's template, is outside it.
+
+**Amended.** R2-ENGINE-5801 corrects the clause on 10001 to 10010: the 46 map scripts of each root hold 347 type-4 slots with such a value (10001 158, 10002 103, 10003 86). The counts of the Humans and Units rows stand. The body's sentence "One parameter per root matches" holds for 10220..10229 and 22 only.
 
 ## First mission map planes and fog fields
 

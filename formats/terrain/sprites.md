@@ -52,6 +52,8 @@ Fill starts at L+4 inside `[L+4,R-4)`. Length is the signed quotient
 quotient becomes one pixel only when current HP is nonzero; a zero mana
 quotient always becomes one pixel, including current mana zero.
 There is no clamp to W. The pixel writers separately clip to the viewport.
+The HP maximum has no guard: 0 divides by zero, a value below 0 gives a negative length. The creation
+message stores the maximum before the unit can be drawn (UNIT-701, High / Medium).
 Eight bars of 24 inner pixels in two pictures have this length.
 — TERR-227
 

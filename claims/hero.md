@@ -1218,6 +1218,8 @@ character's file ends after row 8. `HERO-241` gives the short form's fields: the
 gives the file offsets of rows 9 to 14: money and the three Player scalars at `+0x8c`, repeated
 at the payload start. `ITEM-281` gives row 13's records: item entries of 5 + L bytes.
 
+**Amended.** By `MENU-487`: the fixed prefix of the file name is `game`; the format is `game%04d.chr`.
+
 ### HERO-214
 
 - Client: in `R0509` (`L17925..L02957`) the character packet (`+0xa` count, data at

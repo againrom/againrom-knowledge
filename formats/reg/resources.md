@@ -158,3 +158,7 @@ The install ships parallel game-authored vocabulary as plain text at its root:
 A mission record stores `AddHero` as a `u16` array. Town activation walks the current record's array, sends one command `0x49` per value, and then clears the array. The array is not a mission-completion action.
 
 The shipped value `[Mission30] AddHero = 22` selects `npc22`. Its `Mage,!MySex` flags select Humans row 28 (`PC_Fergard`) when the existing primary character is female and row 29 (`PC_Reniesta`) when the existing primary character is male. The displayed name is the corresponding localized entry in `text/npcnames.txt`. The special `npc21..24` branch replaces the stored `DataBinID` with `26 + selector`.
+
+## An inn person without a mission value
+
+The inn shows a cell for each InnNPC value. With fewer InnMission values the click reads the word behind the array. LOAD reads both lists by their own counts and accepts unequal ones. (TOWN-786, High / Medium / Unknown)

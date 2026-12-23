@@ -1541,7 +1541,7 @@ unapplied through a SAVE and a LOAD. Other Effect keys, shield and second hand s
   none of its four direct EN calls is a type 9..12 arm; the RU calls and indirect calls are unread (Medium)
   (R2-ENGINE-3767; amends R2-ENGINE-1680 and R2-ENGINE-3530).
 - The book getter indexes the book by spell id; order 8 (Defend) asks it for id 0x18 and casts when the cost is at most
-  the defender's mana; a following or escorting unit is Unknown (R2-ENGINE-3768).
+  the defender's mana; a mage following at 2 cells up to its distance reaches the idle heal choice (R2-ENGINE-5796); an escort is Unknown (R2-ENGINE-3768).
 - The EN actor-step arm calls the strike check for a state-3 target with no class test in the arm: the attacker's
   Invisibility counter is set only when the target `+0x14` is nonzero and the attacker passes its tests and the id-12 mask,
   and an ownerless Building exits first; whether an attack order on a Building reaches state 3 is Medium
@@ -1643,7 +1643,7 @@ At each Inn step with the unit within four cells of the Inn that holds the entry
 
 Unit commands find a unit only in the unit list of the player named by message word `+5`, the list the handover moves it into: after arrival, when the returned building's owner is not the taker's player, only the new owner's commands reach the unit (R2-ENGINE-4532, Medium; amending R2-ENGINE-1198).
 
-When the returned building's owner pointer is 0, the routine stores 0 as the unit's owner and reads through it four instructions after the store (`L2.19083`, read at `L2.19084`), with no test before; what follows is Unknown (R2-ENGINE-4533).
+When the returned building's owner pointer is 0, the routine stores 0 as the unit's owner and reads through it four instructions after the store (`L2.19083`, read at `L2.19084`), with no test before; what follows is Unknown (R2-ENGINE-4533). No installed map holds an Inn with owner word 0 or above the map's player count; whether every lower number has a Player was not read (R2-ASSET-237, R2-ENGINE-5864).
 
 In RU the kill tail queues event 4 for a victim with `+0x148 = 0`, which fails a state-0 escort (state 2) when the death reaches that tail (Medium); the EN kill routine is not read; the EN slot `L2.19085` is equal. The arrival check reads no unit field other than `+0x10` and `+0x14`; the unit lookup tests no state, but the kill walker (R2-ENGINE-831, R2-ENGINE-1696) unlinks a unit of state 0x10 from the owner's unit list and the session unit list and moves it to the corpse list, so after the walker has run the lookup no longer finds it; the arrival check reaches the dead unit only through the cached pointer set earlier. Whether a unit that dies inside the radius gets the handover and event 6 depends on that cache and on the order of the kill walker and the Inn step (Unknown) and the corpse object's lifetime (Medium) (R2-ENGINE-4534).
 
@@ -1694,9 +1694,9 @@ Modal bit. Application +0x404 bit 8 is read as "modal box open". In a campaign e
 
 Hero strip. Buy and sell send list 2 again. A purchase goes to the bag's tail or into an equal stack, earlier entries keep their order, and the gold entry stays last (Medium) (R2-ENGINE-5081, High / Medium).
 
-Campaign mode. Application mode 2 is stored only by New Game and Load. A companion that joins in an inn enters the owner's list and a new group with order and state 0 and no cell; the party placement gives the cell at mission entry (Medium) (R2-ENGINE-5082, High / Medium).
+Campaign mode. Application mode 2 is stored only by New Game and Load. A companion that joins in an inn enters the owner's list and a new group with order and state 0 and no cell; the party placement gives the cell at mission entry (Medium) (R2-ENGINE-5082 [+0x50 of a companion partially retracted, R2-ENGINE-5854], High / Medium).
 
-Second-game town set 2: inn actors and page state, seat clicks, dialogue box, hero panel toggle, delivery time, hero death and return, hire seat, shop cancel and leave, inn registry order, offer clean-up, the modal bit, the hero strip list and campaign mode (R2-ENGINE-5070, R2-ENGINE-5071, R2-ENGINE-5072, R2-ENGINE-5073, R2-ENGINE-5074, R2-ENGINE-5075, R2-ENGINE-5076, R2-ENGINE-5077, R2-ENGINE-5078, R2-ENGINE-5079, R2-ENGINE-5080, R2-ENGINE-5081, R2-ENGINE-5082; grades on those claims; they amend R2-ENGINE-246, R2-ENGINE-247, R2-ENGINE-496, R2-ENGINE-1354, R2-ENGINE-2339, R2-ENGINE-2340, R2-ENGINE-2675, R2-ENGINE-3851, R2-ENGINE-497, R2-ENGINE-521, R2-ENGINE-1359, R2-ENGINE-1866, R2-ENGINE-2365, R2-ENGINE-2366, R2-ENGINE-2671, R2-ENGINE-4105, R2-ENGINE-4853, R2-ENGINE-4882).
+Second-game town set 2: inn actors and page state, seat clicks, dialogue box, hero panel toggle, delivery time, hero death and return, hire seat, shop cancel and leave, inn registry order, offer clean-up, the modal bit, the hero strip list and campaign mode (R2-ENGINE-5070, R2-ENGINE-5071, R2-ENGINE-5072, R2-ENGINE-5073, R2-ENGINE-5074, R2-ENGINE-5075, R2-ENGINE-5076, R2-ENGINE-5077, R2-ENGINE-5078, R2-ENGINE-5079, R2-ENGINE-5080, R2-ENGINE-5081, R2-ENGINE-5082 [+0x50 of a companion partially retracted, R2-ENGINE-5854]; grades on those claims; they amend R2-ENGINE-246, R2-ENGINE-247, R2-ENGINE-496, R2-ENGINE-1354, R2-ENGINE-2339, R2-ENGINE-2340, R2-ENGINE-2675, R2-ENGINE-3851, R2-ENGINE-497, R2-ENGINE-521, R2-ENGINE-1359, R2-ENGINE-1866, R2-ENGINE-2365, R2-ENGINE-2366, R2-ENGINE-2671, R2-ENGINE-4105, R2-ENGINE-4853, R2-ENGINE-4882).
 
 ## Town talk, shop doll, inn seats, clocks and mode words (additions)
 
@@ -1919,3 +1919,14 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 - Second game: no step of a LOAD was found to write the inn's offer counter after the constructor's 0 (Medium) (R2-ENGINE-5772, High / Medium, amending R2-ENGINE-5676).
 - Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).
 - Second game: the damage of every area spell with damage (Fire Ball, Wall of Fire, Blizzard, Acid Stream) reaches the blow resolver and its hook with the caster; the area routine then calls the hook a second time (R2-ENGINE-5777, High / Medium, amending R2-ENGINE-2534).
+- Second game: a message without a part 1 for the hero opens with "Nothing to say"; Ok goes on to part 2 when there is one (R2-ENGINE-5833, High / Medium, amending R2-ENGINE-2759).
+- Second game: the four picture lists of the square's lizard and the draw among them (R2-ENGINE-5834, High, amending R2-ENGINE-256).
+- Second game: the item under the pointer on the inn's left portrait is found by a pixel map of slot numbers, not by rectangles (R2-ENGINE-5835, High / Medium, amending R2-ENGINE-5070).
+- Second game: the Druids' shop centre has five rectangles and lights the fourth shelf by another picture at the same place (R2-ENGINE-5836, High, amending R2-ENGINE-259).
+- Second game (EN): after a conversation the inn is repainted and its page's enter is not called, so the seats stay until the next entry; Medium: repaint callees not listed (R2-ENGINE-5838, High / Medium, amending R2-ENGINE-967).
+- Second game: the map's quest panel draws `subobj.256`: an empty box, a check, a cross for states 0, 1, 2, depiction Medium (R2-ENGINE-5839, High / Medium, amending R2-ENGINE-4523).
+- Second game: a duration of n + 0.25 s prints n.3 and n + 0.75 s prints n.8 (R2-ENGINE-5842, High, amending R2-ENGINE-5314).
+
+- Second game: after a victory the kept party members hold 0 in +0x50, a companion newly made in a town 12, and only a hero who has entered no mission 11 (that no read routine stores 11 in a kept member after a victory is Medium); the next mission's placement stores 12 in all; the stamp +0x138 is kept while the session clock starts at 0 (R2-ENGINE-5854, High / Medium, amending R2-ENGINE-5082 [+0x50 of a companion partially retracted]).
+- Second game: a shop enchant whose later pick repeats an effect tag of the item replaces that effect's value; nothing is added and no second entry is made (R2-ENGINE-5856, High, amending R2-ENGINE-711, R2-ENGINE-5020).
+- Second game: no installed map holds an Inn whose owner word is 0 (EN 50, RU 132 Inns, owners 2 to 15); the loader would build one, if no Player has the number 0 (not read), with a null owner and a warning text (R2-ENGINE-5864, High, amending R2-ENGINE-4533).

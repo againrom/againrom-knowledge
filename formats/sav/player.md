@@ -58,7 +58,7 @@ The measured Drop Gold path changes a client Player purse and queues a command
 before server admission. SAVE's named Player body instead reads current server
 `+38`; LOAD restores the same field later used by gold debit/credit. Its separate
 Sack body writes/reads current `+3c`. Native SAVE/LOAD/pickup continuation and
-SAVE-before-queue-execution remain Unknown (MENU-095).
+SAVE-before-queue-execution remained Unknown there (MENU-095); such a SAVE holds the whole purse (SAV-1951).
 
 ## Identity and ownership
 

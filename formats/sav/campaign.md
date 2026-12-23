@@ -89,8 +89,9 @@ the writer and reader is partially retracted; SAV-1331 below reads them. — SAV
 
 SAVE writes `+120=1` exactly when the live world-map position equals MapPoint
 zero. LOAD places any nonzero value on MapPoint zero and zero on the selected
-mission's map object. World-map entry runs the latched-mission gate and its
-route only from MapPoint zero. Over 76 documents the flag is 1 on all 26
+mission's map object. World-map entry runs the latched-mission gate only
+from MapPoint zero; it lists the missions and builds no route (TOWN-788; the route clause of
+SAV-1331 is partially retracted). Over 76 documents the flag is 1 on all 26
 town-route documents (`InBattle` 0) and 0 on all 50 mission-route documents.
 Of the 76, 36 are attested by manifest (28 class A, 8 class B; 7 town, 29
 mission) and 40 are unattested (30 class C, 10 class D) and may include

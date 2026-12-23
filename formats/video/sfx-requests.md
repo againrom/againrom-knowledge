@@ -428,3 +428,6 @@ reaches the map view (that the root window hands it on is Medium). — ANIM-439,
 
 In `s%.2di%.2dp%d.wav` the first number is the kind (bits 8..11 of the item word `+6`), the second the row (bits 0..4), the third a
 draw of 1 to 3. — SHOP-262; it amends SHOP-109, whose partially retracted clause is another one
+
+Bit 2 of the diplomacy word mutes one player's chat: the client drops his text line and its slot-15 sound. No reader of the bit alone was found on the server. —
+UNIT-723

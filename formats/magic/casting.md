@@ -685,3 +685,9 @@ In one EN run four Heal casts whose target read 380 at the apply (one cast after
 - Three EN entries of `Horror.alm` hold Prismatic Spray. Its cast by an ownerless caster reads address 4 and ends the program (MAGIC-241, Medium;
   seen once on mission 120 with the spell written in memory).
 - One EN entry of `Cross.ALM` holds Control Spirit. Its cast is predicted to read address 0x20 when it raises a corpse on the target's cell (MAGIC-862, Medium).
+
+## Mana refusal and a scroll in a staff blow (first game)
+
+- The client sends a cast order without a look at the caster's mana. The server's refusal sends nothing, and the order is tried again (MAGIC-897, High / Medium).
+- A scroll used between the start and the release of a staff blow is lost when no further command or death comes before the release. The release overwrites `+0x68` with the staff. The scroll's Spell is cast later and
+  the mage pays its mana, since `+0x68` is then 0 (MAGIC-896, High / Medium).

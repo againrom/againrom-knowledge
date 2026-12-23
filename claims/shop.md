@@ -3349,3 +3349,63 @@ Windows `evidence/nav/r2-rom1/q16-*.txt`.
 **Unknown.** Nothing the question asks.
 
 **Amends.** `TAVERN-LIMIT-040`: its Unknown on a disabled page state, for the price only.
+
+## Suitability bits and the figure's refusals
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-344 | ROM1: the client descriptor of a Shield and of a Weapon takes its fighter bit 0x2 and mage bit 0x4 from bits 0 and 1 of Data.bin parameter 15 `sutableFor`, by the same code as Armour. No other column enters. | High | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| SHOP-345 | ROM1: from a mission's end to the town shop no store resets the draw state `+0x74`. A hero left at 3, 7 or 8 (blow, shot, cast) takes no weapon or shield there until the next mission or a LOAD (path: Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| SHOP-346 | ROM1: the figure's drop routine never puts the quest documents into an equipment slot. It posts the page request 0x463 and then refuses the item, so it returns to the pack at its own index and the figure does not change (page close Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+
+### SHOP-344
+
+Windows `evidence/nav/r10-rom1/q5-*.txt`.
+
+- Shield arm `R1032`: it stores 0 in the descriptor's flag byte, reads parameter 0xf through `R0476` (`L24436`), then sets 0x2 for bit 0 (`L24437`) and
+  0x4 for bit 1 (`L24438`).
+- Weapon arm `R1033`: the same steps at `L24439`, `L16545` and `L24440`. The Armour arm `R0984` does the same (`ITEM-SUIT-035`).
+- The byte is the element's `+0x08`, which the usability test reads (`ITEM-WEAR-055`).
+- Every shipped Shield holds 1 in that column, so every one is for a fighter only.
+
+**Confidence.** High: the three arms are read from the clear of the byte to the last bit.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ITEM-WEAR-055`, `ITEM-220`.
+
+### SHOP-345
+
+Windows `evidence/nav/r12-rom1/q6-*.txt`, `r13-rom1/q6-copy.txt`; census `r11-rom1/q6-74.txt`.
+
+- For a drawable the stores of `+0x74` are the constructor's 0 (`L24029`) and two in the driver `R0548`: 0 at `L02484` when `+0xa0` is 0, and a copy of the
+  action byte `+0x84` at `L02480`.
+- The mission-end client cull `R0809` clears `+0x15a`, `+0x84` and `+0xa0` of a kept unit (`L07294..L24441`). It leaves `+0x74`.
+- The driver runs from the 0x401 tick, which needs bit 0 of campaign `+0x3dc`. That bit is clear in the town.
+- So the town keeps the state of the last driver call of the mission. The figure's gate `R0240` refuses slots 0 and 1 while it is 3, 7 or 8.
+- The first driver call of the next mission stores 0. A LOAD of the town file builds a new drawable with 0.
+
+**Confidence.** High for the stores, the cull and the gate. Medium for the path: that the last driver call before the end can leave 3, 7 or 8 is composed, not seen.
+
+**Unknown.** Run: EN original, win a mission with the blow of the selected hero, enter the shop at once and drag a weapon to his figure; repeat after SAVE and LOAD in the town.
+
+**Extends.** `SHOP-101`, `PARTY-CULL-004`.
+
+### SHOP-346
+
+Windows `evidence/nav/r18-rom1/q10-*.txt`.
+
+- `R0240` posts 0x463 for the item in hand only when its descriptor byte `+0x08` has both bits 0x6 clear, the class is 14 and the row's low five bits are 0x1c.
+- The next test is the usability test `R0882`. It returns 1 only when the bit 0x2 (fighter) or 0x4 (mage) of the same byte fits the hero. With both clear it returns 0 for
+  every hero.
+- So each item that opens the page is refused in the same call. The refusal hands it to the pack grid's slot `+0xa4` (`R0242`) with the origin index
+  `[session+0x3d0]`, which inserts it and empties the hand (`R0340`). The store into `[member+0x15c + slot*4]` is not reached, and no command goes to the server.
+- A double click in the pack takes the item in hand and calls the same routine (`UNIT-346`), with the same end.
+- The page opens later, when the posted message is handled. After it closes the pack still shows the item and the figure is unchanged.
+- An item of row 28 whose descriptor has a magic row gets bits 0x7 (`L04850`) and does not open the page. Only one with `+0x1c` = -1 gets 1 (`L04854`).
+
+**Confidence.** High for the gate, the test and the refusal. Medium for the picture after the close: the close of the page was not read for a repaint. Other routes to the slot were not censused.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `ITEM-DOC-053` (the routine's store into the slot does not serve this item).

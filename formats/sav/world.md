@@ -88,6 +88,8 @@ Dynamic bit 0x10 on a cell inside the border is the mark of a damaging area or
 blast. It is saved and restored, has no timer and closes no cell. The border
 rows `1f/1f` hold the same bit and are no mark. — SAV-1838
 
+Of the shipped spells only Wall of Fire (area) and Fire Ball (blast) set it. — MAGIC-900 (High / Medium)
+
 At mission start the array is consistent with the placed objects. In 9
 distinct restart-slot files (5 maps; 5 original-authored by class, 1 resave of
 project input, 3 unclassified), saved at sub-tick 1, full tick 0, every row

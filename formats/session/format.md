@@ -465,3 +465,9 @@ are all *absent implementation* and free: no shipped `.alm`, `.res` or save carr
 opcode, so adding an arm changes the bytes of nothing the original wrote. The ceilings `0xbe`
 and `0x26` are compiled constants over bytes that already hold `0..0xff`. What is **not** free is
 the command's own layout — it is the multiplayer wire.
+
+## Player announcements at a mission entry (first game)
+
+The map load appends the Players of the type-5 records before the client's record 0x04 is posted. The walk that sends 0x96 follows that record, so the client gets one message for each Player except the one that enters. A LOAD has the same order. That every entry reaches the loop of the walk is Medium. (SAV-1955, SESSION-149, High / Medium)
+
+On a hosted map a joined human gets a new Player with control 0 and a number from 0x10; the map's player 1 stays a separate Player. (ALM-410, High / Medium)

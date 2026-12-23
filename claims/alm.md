@@ -3929,3 +3929,72 @@ Windows `q10-*` of the plan `e2-editor`; the rest is cited.
 trigger being the only goal record: other writers were not searched for. Cited parts carry their own grades.
 
 **Extends.** `ALM-EDITSTRUCT-303`, `ALM-EDITNODE-280`, `TRIG-EDITDEF-118`.
+
+## Players of a map and the editor's altitude randomizer
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ALM-408 | ROM1: at a campaign mission start the Player list is the human's Player with `+0x28` = 0, then one new Player per type-5 record 2..n with `+0x28` = 1. In all 28 campaign maps of each root record 1 authors 0 and the others 1. | High | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| ALM-409 | EN editor: the altitude randomizer adds rand/2730 - 6 (-6 to 6) to each cell except an 8-cell border, column by column. A result outside 1..126 leaves the cell. After each change only the vertical step limit of 31 is applied. | High | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| ALM-410 | ROM1 hosted map: a joined human gets a new Player with control 0 and the first free number from 0x10. Map player 1 stays a separate Player of control 1. The shipped multiplayer maps place no unit for player 1. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+
+### ALM-408
+
+Windows `evidence/nav/r12-rom1/q7-fill.txt`, `q9-*.txt`; census `players.py`, `evidence/census/players.tsv`.
+
+- The roster transfer `R0423` reuses the only Player for record 1 when `server+0x0c` is 0. For each later record it builds a Player and appends it.
+- Both arms copy the record's dword `+0x04` to `Player+0x28`.
+- Census of the installed maps: in each root the 28 maps of `scenario.res` author 0 for record 1 and 1 for every other record. Their number is 2 to 8 others. The
+  loose multiplayer maps author 1 for every record; one file has no type-5 record.
+- Message 0xb9: the client arm `L07805` does write the row at `[view+0x9b4]+0x34`. It copies the whole received row over the array object's words
+  (`q9-b9arm.txt`). `UNIT-673` states this; it is read again here.
+
+**Confidence.** High: both arms are read, and the census covers every installed map of the two roots.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ALM-139`, `SESS-072`, `SAV-1955`.
+
+### ALM-409
+
+`Map Editor.exe` SHA-256 `697f7b2c...cb9e`; windows `evidence/nav/e2-editor/q15-*.txt`; rows `evidence/census/tile-rows.tsv`.
+
+- Menu command 0x8051, handler `L24378`. For a map of W by H cells x runs from 8 to W minus 9 in the outer loop, y from 8 to H minus 9 in the inner one.
+- Every cell takes one `rand()` (`TERR-248`), also a cell that is then left as it was. The quotient of 0..32767 by 0xaaa is 0..12. The value 6 needs a draw of 32760 or more, 8 of
+  32768 values; every other step has 2730.
+- The sum is stored when it is above 0 and below 0x7f.
+- After a store the routine calls the spread `L14599` with radius 1 and its fall-off switched off (`[L14600]` = 0). What remains is the step limit in the cell's column, up to five
+  cells up and five down: a height more than 30 below the cell under it becomes that cell minus 31, and one more than 30 above the cell over it becomes that cell plus 31.
+  There is no average and no limit along a row.
+- At the end the two shade planes are computed again (`L14494`, `L14495`).
+- Undo: the height plane is copied first.
+- The tile command (0x802b, `L14582`) draws from the 130 rows of seven words at `L14568`; an unused place is 0xffff. The rows hold 365 words, 361 of them different.
+  - 108 rows are pairs. For each base b of 0, 0x40, 0x80, 0xc0, 0x100, 0x140, 0x180, 0x1c0 and 0x300: b+0 and b+0x1b, 1 and 0x24, 2 and 0x18, 3 and 0x27, 4 and 0x21, 5 and 0x2c, 0x10 and 0x15,
+    0x12 and 0x13, 0x17 and 0x23, 0x1c and 0x25, 0x20 and 0x2b, 0x22 and 0x28.
+  - 22 rows are longer: nine full-tile rows headed 0x11, 0x14, 0x51, 0x91, 0xd1, 0x111, 0x191, 0x1d1 and 0x311, and 13 water rows headed 0x200 to 0x237. The table file lists each word.
+
+**Confidence.** High: the handler, the spread and the table are read whole.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TERR-245`, `TERR-246`, `TERR-248`.
+
+### ALM-410
+
+Windows `evidence/nav/r14-rom1/q16-*.txt`, `r15-rom1/q16-*.txt`, `r16-rom1/q16-*.txt`; census `evidence/census/players.tsv`.
+
+- The participant factory `R0913` looks for the Player named "Self" only when `server+0x0c` is 0. On a hosted map it always builds a new one: constructor `R0201` with ordinal `+0x08` = 1, then
+  `+0x28` = 0.
+- The append `R0424` gives a Player with `+0x28` = 0 whose name is not "Self" the first free number `+0x04` from 0x10. A map Player gets one from 1.
+- The roster transfer reuses a Player for record 1 only when `server+0x0c` is 0 (`SESS-072`). On a hosted map every record makes a new Player with the control word of the record: 1 on the
+  multiplayer maps.
+- At entry (`R0131`) the human copies the relation words 2 to 15 of the Player "Self", and "Self" gets 2 toward him.
+- Units: the spawner asks `R0425` for the first Player in the list whose `+0x08` equals the record's owner. The 16 installed loose maps of the two roots hold 7,419 type-6 records and none with owner 1.
+- By the code, an edited map with an owner-1 unit gives it to the first Player with ordinal 1. On a dedicated server that is map player 1. With a playing host the host joined before the map was loaded, so
+  it is the host's Player (Medium).
+
+**Confidence.** High for the factory, the numbers, the owner search and the census. Medium for the playing host: the order of its join and the map load is composed from two routines.
+
+**Unknown.** Run: EN original, host an edited map with one unit of owner 1, once as a playing host and once as a dedicated server, and read the unit's Player.
+
+**Extends.** `SESS-072`, `UNIT-OWNER-009`, `HERO-244`.

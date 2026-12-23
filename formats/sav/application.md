@@ -278,6 +278,9 @@ the owned-child count +0xd0 zero, so its destructor's child-dispatch loop
 does not run before a later writer changes that count. Native frame order
 and subsequent writers remain Unknown. — SAV-1202, SAV-1291, ANIM-177
 
+A missing leaf keeps the constructed value. That is 0 for 14 of the 16 leaves; picture `+0x20` and target id `+0x86` keep leftover memory.
+A leaf of the wrong type raises an exception. — SAV-1939 (High)
+
 A Teleport cast stores two picture-60 `Prj` records whose actionphase and
 actionsegments advance with the head sub-tick while x/y stay fixed. The save
 holds no client drawable state of the caster and no Teleport effect record
@@ -395,3 +398,9 @@ raw residue, runtime serializers and multiplayer shapes remain unspecified.
 
 On a mission LOAD the program joins under the name `Self` and then overwrites it in the frame with the save's `Character`/`Name`, or
 "No name" when the key is missing. — UNIT-686
+
+## View fields of a town file (first game)
+
+One map-view object serves the whole process. A town SAVE therefore writes the cell, the four display options and the pack state that the last mission left. Entering the shop or the inn closes the book. (SAV-1952, SAV-1470, High / Medium)
+
+A LOAD posts the formation and retreat commands from the view's fields, and the autohealing command from the global `[L06258]`, which the save does not hold, before it reads the file's `GameOptions`. After a LOAD the three party commands come from the values the process already holds, not from the file. The file's values reach the view, not the commands. (MENU-484, High / Medium)

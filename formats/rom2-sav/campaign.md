@@ -149,8 +149,8 @@ no catalog record. — R2-ENGINE-217
 The three named callees do not interpret these packed options. D2.00011
 reads record ID. D2.00035/00036 allocate/release storage blocks for list
 nodes through selected heap paths. EnterInn calls only the ID getter.
-Allocation callbacks, small-block internals and aliasing remain Unknown.
-— R2-ENGINE-218
+A failed allocation of a list node raises an exception (handler set-up Medium; R2-ENGINE-5855).
+Small-block internals and aliasing remain Unknown. — R2-ENGINE-218
 
 The published action populations for maps 10/20/30 contain0/1/0 instant35
 nodes; the map20 node conditionally writes 772=1. Their 4/6/8 instant36
@@ -364,8 +364,8 @@ town 3's (Medium for the client side). — R2-ENGINE-750
 
 Kind-3 TALK walks the catalog and appends each type-1 record with ID equal
 to the topic that availability lacks; each of the 39 kind-3 topics matches
-one rebuilt record. The find compare and node allocator are unread
-(Medium). — R2-ENGINE-751
+one rebuilt record. The find compare is unread
+(Medium); the node allocator throws when no memory is left (handler set-up Medium; R2-ENGINE-5855). — R2-ENGINE-751
 
 TALK stores bank slots only for topic 10 (769), topic 30 (hire 2), topic
 79 (hire 5, 774 = 2), topic 78 (770 = 2) and hire words (512..531 toggle).
@@ -1010,8 +1010,8 @@ stores, are not classified (R2-ENGINE-4101). When the decremented countdown is 0
 null first child hands its second child to the effect list with no null test, and the point apply calls its payload
 and target with no null test (R2-ENGINE-4102, Medium for play; whether a loaded nested reference can be null is
 Unknown, `L2.03455` unread; amends R2-ENGINE-660). Unit +0x50 = 12 has one immediate store, in `L2.02686`, reached
-from the stand-down, the programme-3 setter and the call site `L2.13067`; which route wrote the 12 of the new game's
-hero in a given save is Unknown; Player +0x10 comes from the join (R2-ENGINE-4103). A dying EN hero's sack takes the
+from the stand-down, the programme-3 setter and the call site `L2.13067`; the party placement at the mission entry writes the 12 of the new game's
+hero (R2-ENGINE-5850); Player +0x10 comes from the join (R2-ENGINE-4103). A dying EN hero's sack takes the
 carried items, +0x78 and +0x74 when present, Human slots 1 to 12 and the rolled item when the roll applies, in that
 order, and a sack of 1024 or more items takes no bag (R2-ENGINE-4104; Medium; the RU order carried to EN by masked
 equality). A won mission's transition runs the shop's deal leave `L2.00830`, which removes the hero's deal from the
@@ -1059,3 +1059,9 @@ R2-ENGINE-660
 - Second game: no durability was found in items (Medium: byte +0x47 has no known use, copied pointers and worn armour were not followed): no field read is lowered in a fight or by a death (R2-ENGINE-5770, High / Medium, amending R2-ENGINE-5075, R2-ENGINE-2340, R2-ENGINE-1867).
 - Second game: a network hero whose body was raised by a spell can still return (Medium: his object is never reused): the raise builds another unit and leaves the hero's health at -10001 (R2-ENGINE-5771, High / Medium).
 - Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).
+- Second game (EN): after a conversation the inn is repainted and its page's enter is not called, so the seats stay until the next entry; Medium: repaint callees not listed (R2-ENGINE-5838, High / Medium, amending R2-ENGINE-967).
+- Second game: the mask of seen cut scenes is kept in the registry for the whole machine, not in a save (R2-ENGINE-5841, High / Medium, amending R2-ENGINE-423).
+- Second game: town 1 and mission 10 are no nodes of the great map's road graph; the travel between them runs on the picture of the allod (R2-ENGINE-5843, High / Medium, amending R2-ENGINE-433).
+
+- Second game: the new campaign's hero holds 11 in +0x50 from his constructor until the entry into mission 10, where the party placement `L2.01851` leads to the store of 12 in `L2.02686`; Player +0x10 and +0x14 are the 64-bit performance counter read when the character is made (Medium) (R2-ENGINE-5850, High / Medium, amending R2-ENGINE-4103, R2-SESSION-599).
+- Second game: in the EN `Scenario.dll` a list node that cannot be allocated ends in a C++ exception from the new handler, not in a null (handler set-up Medium); the list code tests no null and no catch was found in the DLL (Medium) (R2-ENGINE-5855, High / Medium, amending R2-ENGINE-218, R2-ENGINE-751).

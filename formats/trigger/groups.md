@@ -242,3 +242,7 @@ First-game Sack cell-record slot at SAVE: the cell-record serializer `R1521` wri
 
 In EN runs of mission 10 the Sack slot held the live address at mission start and after a drop; LOAD kept the Sack ids
 and stored new addresses (MOVE-436).
+
+## The client's mark of a unit taken off the map
+
+Taking a unit off the map sends message 0x74 with 1 to all and then with 0 to its owner; the return sends 0 to all. The client keeps it as bit 0x80 of the drawable's `+0x18c`. (UNIT-712, High / Medium)

@@ -571,7 +571,7 @@ as target, had an empty Withdraw list after the filter in 59 of 59 tests, and st
 - The use and fountain arms take the first Building in list order within two cells, by max(abs dx, abs dy), of the
   actor's cell, shifted by (-1, -1) for the use arm (UNIT-322).
 
-Second-game cross-reference, not evidence for this page: a dead hero gets a new empty bag after the old one is dropped as a sack in the death call, or lost where the cell refuses the sack (EN, R2-ENGINE-5075, High), and a companion that joins in an inn has no cell until the party placement at mission entry (EN, R2-ENGINE-5082, Medium).
+Second-game cross-reference, not evidence for this page: a dead hero gets a new empty bag after the old one is dropped as a sack in the death call, or lost where the cell refuses the sack (EN, R2-ENGINE-5075, High), and a companion that joins in an inn has no cell until the party placement at mission entry (EN, R2-ENGINE-5082 [+0x50 of a companion partially retracted, R2-ENGINE-5854], Medium).
 
 ## Divergence set rom1-ai-4 findings (first game)
 
@@ -900,3 +900,57 @@ Second game, common set 2:
 - Second game: a weapon spell of a fighter's strike sends no cast record and has no cast sound; as a spell only an area picture sounds (513 for Fire Ball; Medium) (R2-ENGINE-5774, High / Medium, amending R2-ENGINE-901).
 - Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).
 - Second game: the client drops a strike record while the unit's picture still runs; nothing is queued (R2-ENGINE-5776, High / Medium).
+- Second game: a local route search with no target, aimed at a cell closed by terrain, gives a route to the cheapest reached cell of the nearest ring of 1 to 7 cells round it, or none (R2-ENGINE-5791, High).
+- Second game: for a unit larger than one cell the local search skips a neighbour when one cell of its square is closed in plane two, without a surcharge; a goal square held against the unit's mask stays unreached: a stand-in cell or no route (R2-ENGINE-5794, High / Medium).
+- Second game: on the RU server a creature's blow gets no x4 of Bless in game types 1 and 2 (the x4 of a Bless caster's spell has no such test); Protections, Shield, Haste and Slow last power x 16 ticks there, and Teleport, Stone Curse and Invisibility spare a team's marked player in type 2 (R2-ENGINE-5799, High / Medium, amending R2-ENGINE-4263).
+- Second game: when one press sends the book's record and then the scroll's, the unit casts once, from the scroll, without mana (Medium: both in one tick) (R2-ENGINE-5803, High / Medium, amending R2-ENGINE-4860).
+- Second game: the shipped data gives an item at most 6 effect units, so the four bits of the record are never exceeded (Medium: sources taken to be complete) (R2-ENGINE-5805, High / Medium, amending R2-ENGINE-5287).
+- Second game: the random sack of a network game holds 0 to 3 items of price 10 to 500 where the draw allows: weapon 40, armour 25, shield 15, scroll or book 20 per cent (Medium); only an empty one, 1 in 4, gets gold, 100 to 500; EN, the RU draws alike, its item constructor unread (R2-ENGINE-5809, High / Medium, amending R2-ENGINE-4446).
+- Second game: the size-1 local search reads no word outside the band it clears; the ring search for a stand-in can meet words of an older search when the way is shorter than 24 cells (Medium) (R2-ENGINE-5797, High / Medium).
+- Second game: a walk goal past the east or south edge is neither refused nor clamped: the route leads to the nearest reached cell or is empty, and the unit ends in order 0xc (Medium) (R2-ENGINE-5798, High / Medium).
+
+- Second game: in the shop Shift is read at the first motion with the left button down, not at the press or the release: then the whole stack is taken, else one unit; a double click takes 1 (R2-ENGINE-5820, High).
+- Second game: the mission pointer is chosen by screen edge, order mode, armed spell, Ctrl and Alt and the thing under it; orders 3, 7 and 8 act at once and set none (R2-ENGINE-5823, High / Medium, amending R2-ENGINE-1190, R2-ENGINE-1191, R2-ENGINE-4884).
+
+- Second game: the new campaign's hero holds 11 in +0x50 from his constructor until the entry into mission 10, where the party placement `L21260` leads to the store of 12 in `L24464`; Player +0x10 and +0x14 are the 64-bit performance counter read when the character is made (Medium) (R2-ENGINE-5850, High / Medium, amending R2-ENGINE-4103, R2-SESSION-599).
+- Second game: after the map build a computer group's record holds the mean cell of all members in words +0 and +0x28 and the spread in bytes +0x2d and +0x38 (20 when it is below the AI limit, else as computed), +0x30 = 0; the admission's recount sets +0x45; the first group turn comes after the automatic save of the entry (R2-ENGINE-5851, High / Medium, amending R2-ENGINE-2393, R2-SESSION-343).
+- Second game: a Building's word +0x0c is leftover memory: its read constructors and the map loader do not store it, SAVE writes it and LOAD reads it back; bytes 6 and 7 of the 12-byte position are leftover too and bytes 8 to 11 are the address of the map object of the process that wrote the file; no reader reached from a Building was found (Medium) (R2-ENGINE-5852, High / Medium, amending R2-ENGINE-4087, R2-ENGINE-674).
+- Second game: a new campaign's hero before his first town save: position bytes 6 and 7 and unit byte +0x6c hold leftover memory, position dword 8 is 0, command +0x18 is 0, command +0xb4 to +0xb7 is a pointer to a list and the block ends there, word +0xa0 equals +0x9c (R2-ENGINE-5853, High / Medium, amending R2-ENGINE-2435).
+- Second game: after a victory the kept party members hold 0 in +0x50, a companion newly made in a town 12, and only a hero who has entered no mission 11 (that no read routine stores 11 in a kept member after a victory is Medium); the next mission's placement stores 12 in all; the stamp +0x138 is kept while the session clock starts at 0 (R2-ENGINE-5854, High / Medium, amending R2-ENGINE-5082 [+0x50 of a companion partially retracted]).
+- Second game: the multiplayer character page prints section E +0x10 as gold, +0 as Monsters Killed, +4 as Players Killed and +0xc as Died; nothing for the New Character row (R2-ENGINE-5858, High / Medium, amending R2-SESSION-517).
+- Second game: Rename on the multiplayer character page edits the text after the bar in the row itself; the limit is the width (under 198 points), Enter stores, Escape drops, and an ending `:N` with N from 1 to 16 is cut and stored as a number (R2-ENGINE-5860, High / Medium, amending R2-ENGINE-3932).
+- Second game: in the multiplayer character list the top and bottom pictures of the column do not move with the rows; they light only under the pointer when there is a row above or below; New Character is drawn in the common ink; when the pictures light is read in EN only (R2-ENGINE-5861, High).
+- Second game: in teamplay of the RU server each team has a rune (Quest RuneF, Quest RuneA) that the server lays on the team's start cell; the enemy's one is no item for its carrier but a mark in the session: it refuses him the five scroll kinds, Teleport, Stone Curse and Invisibility, and scores `flagscore` for his team when he comes within 2 cells of his own start cell; the shipped `srv.cfg` leave `flagscore` unset, so 0 (Medium) (R2-ENGINE-5863, High / Medium, amending R2-ENGINE-5615, R2-ENGINE-4566).
+
+## Commands and defence around a SAVE and a mission entry (first game)
+
+- A SAVE writes no waiting command. The option values stand in the file at once, the actors' orders only after the next sub-tick. After a LOAD the three party commands come from the values the process already holds, not from the file: formation and retreat from the view, autohealing from the global `[L06258]` (SAV-1951, MENU-484, High / Medium).
+- A town file holds the last mission's view options (SAV-1952, SAV-1470, High / Medium).
+- A mission entry sends the autohealing command, which derives every actor of the Player. Until then a hero who lay fallen at the victory keeps the halved defence unless an item, a load step, training or an effect derives him; Medium for no other derive (UNIT-709, High / Medium).
+- The hire writes no Token `+0x08` of a Unit and the LOAD binder reads it as an id; that it holds allocator residue is Medium. The 24 saved units of row 26 agree with the hire constructor except in `+0x50`, read as the action clock (Medium); that they were hired is Medium (SAV-1953, SAV-1954, High / Medium).
+- Gold held in the hand stays there through Escape and the F-keys, and the saved purse holds it (MENU-485, High / Medium).
+
+## Domain byte, wide movers, unit numbers and lost scrolls (first game)
+
+- The domain byte `+0x4a`. The constructor, the table row and LOAD set it. No writer in play was found, and no routine moves an actor between the ground and
+  the air slot (AI-1622, High / Medium).
+- A wide mover (side 2 and more). The near search tests the whole square at each neighbour and gives a blocked cell no label. The mover gets another step, or no
+  route (Medium for the composed walk); then it stands, turns and searches again on the next pass (AI-1623, High / Medium).
+- Script command 17, Roam. Its centre is the present cell of the first member in the list, with no test of health or map. A Group without members makes the arm
+  read address 0x10. Actions and claims of the members are cleared, the pending order is kept (AI-1624, High / Medium).
+- The unit number `+0x08`. The map spawner stores one; no store by another maker is known (Medium), so a made hero, a hired man and a summoned creature keep
+  leftover memory (Medium): 0 in 33 saved records of made heroes. A person carried to the next map keeps his old number (UNIT-697, High / Medium).
+- A dying body can come back above 0 health without a heal: poison with a protection above 100 adds health and does not reset the dying mark. Speed stays
+  halved, and the kept order runs again (UNIT-699, High / Medium).
+- A structure's drawable starts with animation phase 0 at mission start and after LOAD (UNIT-700, High / Medium).
+- A scroll used in the wind-up of a mage's staff blow is lost when no further command or death comes before the release: the release puts the staff in `+0x68`. The scroll's Spell is cast after the blow and takes mana
+  (MAGIC-896, High / Medium).
+- Too little mana. The client sends the cast order all the same. The server refuses it before any message, so the player gets no sign (MAGIC-897, High / Medium).
+- An effect in flight keeps its target pointer when the target dies (Medium; writers of the word were not counted). It is applied once to a body that still has an owner, and ends in any case
+  (MAGIC-901, High / Medium).
+- A Group deleted in play leaves its pointer in the script nodes (Medium; writers of the pointer were not counted); a node's order then uses freed memory.
+  The actor removal and SAVE delete an empty Group only for a human Player (TRIG-276, High / Medium).
+- Trace lines. The D flag prints the turn time and unknown instants, the T flag each fired trigger and instant. They go to the players as message 0x91
+  (TRIG-275, High / Medium).
+
+ROM2 EN shop spell book is the mission's: icons, covers, popup; a left press picks. A double click on ten cells sends 0x1e for a book spell and 0x25, spending a scroll, for a carried one (shop effect Medium). RU sender not read (R2-ENGINE-5837, High / Medium).

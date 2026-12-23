@@ -1208,7 +1208,7 @@ Type 0 carries two byte fields beside its dwords: 64 bytes at payload
 +0x44..+0x83, loaded to map+0x98, and the closing 512 bytes at
 +0x94..+0x293, loaded to map+0xe8 (offsets at version 1600). Neither is
 compared on load. Their content, encoding and any shorter limit are Unknown;
-the EN map list keeps them as an entry's strings +4 and +8, which are probably its displayed name and description
+the EN map list keeps them as an entry's strings +4 and +8, which are its displayed name (R2-ENGINE-5859) and probably its description
 (Medium; R2-ENGINE-2143). — R2-ENGINE-2111, R2-ASSET-024
 
 The client's map build copies the 64-byte field from map+0x98 into a Session
@@ -1413,7 +1413,7 @@ Map objects are drawn from the view plus a margin with no map test: at most cell
 
 ## Placement defence and absorption (additions)
 
-A placed creature's defence `+0xbe` and absorption `+0xc0` at placement come from its Units row; the EN builder reads no map record word for either field (the record replaces only the health pair `0x24`/`0x26`, R2-ENGINE-2153; words `0x0a` and `0x20` have no reader found, R2-ENGINE-2501, R2-ENGINE-1801; Medium). The EN stat reader stores each through the word cursor reader, which skips the store only when the row dword is -1 and otherwise keeps its low word, so a row value of 0 is stored. The Units-arm difficulty branch (Session `+0xd8` not 1 or 2, Session `+0x74` 0) then adds 50 to the defence word in 16 bits with no clamp and writes no absorption. High for the EN listings, Medium for later writers before play (later writers of `+0xbe` and `+0xc0` are the protection fold, R2-ENGINE-2234, equip, R2-ENGINE-2719 and R2-ENGINE-405, the Human recompute, R2-ENGINE-321, and action 34, R2-ENGINE-1450 and R2-ENGINE-2212); the value that stands when the row holds -1 is Unknown (R2-ENGINE-2917).
+A placed creature's defence `+0xbe` and absorption `+0xc0` at placement come from its Units row; the EN builder reads no map record word for either field (the record replaces only the health pair `0x24`/`0x26`, R2-ENGINE-2153; words `0x0a` and `0x20` have no reader found, R2-ENGINE-2501, R2-ENGINE-1801; Medium). The EN stat reader stores each through the word cursor reader, which skips the store only when the row dword is -1 and otherwise keeps its low word, so a row value of 0 is stored. The Units-arm difficulty branch (Session `+0xd8` not 1 or 2, Session `+0x74` 0) then adds 50 to the defence word in 16 bits with no clamp and writes no absorption. High for the EN listings, Medium for later writers before play (later writers of `+0xbe` and `+0xc0` are the protection fold, R2-ENGINE-2234, equip, R2-ENGINE-2719 and R2-ENGINE-405, the Human recompute, R2-ENGINE-321, and action 34, R2-ENGINE-1450 and R2-ENGINE-2212); a row value of -1 leaves the constructor's 0 (R2-ENGINE-5792, amending R2-ENGINE-2917).
 
 ## Ranged delay against an ownerless building (additions)
 
@@ -1507,7 +1507,7 @@ R2-ENGINE-3112).
   none of its four direct EN calls is a type 9..12 arm; the RU calls and indirect calls are unread (Medium)
   (R2-ENGINE-3767; amends R2-ENGINE-1680 and R2-ENGINE-3530).
 - The book getter indexes the book by spell id; order 8 (Defend) asks it for id 0x18 and casts when the cost is at most
-  the defender's mana; a following or escorting unit is Unknown (R2-ENGINE-3768).
+  the defender's mana; a mage following at 2 cells up to its distance reaches the idle heal choice (R2-ENGINE-5796); an escort is Unknown (R2-ENGINE-3768).
 - The EN actor-step arm calls the strike check for a state-3 target with no class test in the arm: the attacker's
   Invisibility counter is set only when the target `+0x14` is nonzero and the attacker passes its tests and the id-12 mask,
   and an ownerless Building exits first; whether an attack order on a Building reaches state 3 is Medium
@@ -1746,7 +1746,7 @@ At each Inn step with the unit within four cells of the Inn that holds the entry
 
 Unit commands find a unit only in the unit list of the player named by message word `+5`, the list the handover moves it into: after arrival, when the returned building's owner is not the taker's player, only the new owner's commands reach the unit (R2-ENGINE-4532, Medium; amending R2-ENGINE-1198).
 
-When the returned building's owner pointer is 0, the routine stores 0 as the unit's owner and reads through it four instructions after the store (`L2.19083`, read at `L2.19084`), with no test before; what follows is Unknown (R2-ENGINE-4533).
+When the returned building's owner pointer is 0, the routine stores 0 as the unit's owner and reads through it four instructions after the store (`L2.19083`, read at `L2.19084`), with no test before; what follows is Unknown (R2-ENGINE-4533). No installed map holds an Inn with owner word 0 or above the map's player count; whether every lower number has a Player was not read (R2-ASSET-237, R2-ENGINE-5864).
 
 In RU the kill tail queues event 4 for a victim with `+0x148 = 0`, which fails a state-0 escort (state 2) when the death reaches that tail (Medium); the EN kill routine is not read; the EN slot `L2.19085` is equal. The arrival check reads no unit field other than `+0x10` and `+0x14`; the unit lookup tests no state, but the kill walker (R2-ENGINE-831, R2-ENGINE-1696) unlinks a unit of state 0x10 from the owner's unit list and the session unit list and moves it to the corpse list, so after the walker has run the lookup no longer finds it; the arrival check reaches the dead unit only through the cached pointer set earlier. Whether a unit that dies inside the radius gets the handover and event 6 depends on that cache and on the order of the kill walker and the Inn step (Unknown) and the corpse object's lifetime (Medium) (R2-ENGINE-4534).
 
@@ -1809,3 +1809,19 @@ Script action 24, the cast at a unit, passes its power to the caster's sphere sk
 - Second game: `allods2.exe` sends no countdown, in its server-only mode neither (R2-ENGINE-5767, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4582).
 - Second game: no durability was found in items (Medium: byte +0x47 has no known use, copied pointers and worn armour were not followed): no field read is lowered in a fight or by a death (R2-ENGINE-5770, High / Medium, amending R2-ENGINE-5075, R2-ENGINE-2340, R2-ENGINE-1867).
 - Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).
+- Second game: a new unit's defence and absorption are 0 before the template; a Units value of -1 leaves the 0 (R2-ENGINE-5792, High, amending R2-ENGINE-2917).
+- Second game: a mage following (order 0x11) at 2 cells up to its distance, and a player's idle mage, with or without a staff, reach the same idle heal choice when no enemy is a candidate: himself first, then the ally with the least share of health below 1.0 (R2-ENGINE-5796, High / Medium, amending R2-ENGINE-3768).
+- Second game: a script reference 10002 or 10003 is resolved once, at the map build. When the companion is absent, a check that names him is not made and its triggers read register 0, and an action is dropped and its trigger runs action 0 (Medium) (R2-ENGINE-5801, High / Medium, amending R2-ENGINE-107).
+- Second game: the installed maps place four units at health 0, all of kind 1: unit 7 on map 101, units 46 and 47 on map 30 and unit 44 on map 50; checks 5 and 6 name unit 7 only (Medium: the two persons' kind) (R2-ENGINE-5806, High / Medium, amending R2-ENGINE-5703).
+- Second game: the action-25 cells of maps 93 to 96 lie under Teleport Pads whose blocking mask is 0, so the event writer accepts them (Medium: by reading) (R2-ENGINE-5807, High / Medium, amending R2-ENGINE-4852).
+- Second game: no named word of the map records of type 9, 10, 11 and 12 names a player (R2-ENGINE-5810, Medium, amending R2-ENGINE-3530).
+
+- Second game: a road sign's panel shows the same name for kinds 70 to 75, health 1000 of 1000 and `infowindow/pointer.bmp` (R2-ENGINE-5827, High / Medium, amending R2-ENGINE-853, R2-ENGINE-5135).
+- Second game: the map's quest panel draws `subobj.256`: an empty box, a check, a cross for states 0, 1, 2, depiction Medium (R2-ENGINE-5839, High / Medium, amending R2-ENGINE-4523).
+
+- Second game: a Building's word +0x0c is leftover memory: its read constructors and the map loader do not store it, SAVE writes it and LOAD reads it back; bytes 6 and 7 of the 12-byte position are leftover too and bytes 8 to 11 are the address of the map object of the process that wrote the file; no reader reached from a Building was found (Medium) (R2-ENGINE-5852, High / Medium, amending R2-ENGINE-4087, R2-ENGINE-674).
+- Second game: a new campaign's hero before his first town save: position bytes 6 and 7 and unit byte +0x6c hold leftover memory, position dword 8 is 0, command +0x18 is 0, command +0xb4 to +0xb7 is a pointer to a list and the block ends there, word +0xa0 equals +0x9c (R2-ENGINE-5853, High / Medium, amending R2-ENGINE-2435).
+- Second game: Change Map in the menu of a multiplayer game shows a host the map choice with the first row selected and a joined client the window "Create or Join Game" (its list, where the connection kind has one, with the first row selected); Exit to Main Menu shows both the main menu (EN) (R2-ENGINE-5857, High / Medium, amending R2-ENGINE-5289).
+- Second game: a row of the map choice shows the map name, width and height less 16 and one of four level words (Easy, Medium, Hard, Horror!), in the dark table when the level is outside the character's bounds; the string also holds the player number, which is not drawn (R2-ENGINE-5859, High / Medium, amending R2-ENGINE-2143, R2-ENGINE-2635).
+- Second game: the map choice list marks the chosen map with `graphics\interface\server.bmp`, 20 x 18, at the start of the row; it is the same for host and joiner, and only a host's click moves it (R2-ENGINE-5862, High / Medium, amending R2-ENGINE-5289).
+- Second game: no installed map holds an Inn whose owner word is 0 (EN 50, RU 132 Inns, owners 2 to 15); the loader would build one, if no Player has the number 0 (not read), with a null owner and a warning text (R2-ENGINE-5864, High, amending R2-ENGINE-4533).

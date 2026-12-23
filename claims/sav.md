@@ -17281,7 +17281,7 @@ measured one.
 |---|---|---|---|---|
 | SAV-1329 | At mission end `R1411` calls `R0755(+0x110)` for every `+0x110` other than -1, ignores its result and returns 1; the caller then travels to a mission map object and skips completion and the city. | High / Medium | ✔ promoted (amended) | [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
 | SAV-1330 | `R1297` has one direct caller, `R0755`'s higher-request arm; no other `+0x110`/`+0x11c` store in cluster `L16600..L07482` or the windows read (21 hits outside unclassified); the saved `+0x110` decides after LOAD. Medium. | High / Medium | ✔ promoted | [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
-| SAV-1331 | SAVE writes `+0x120` = 1 when the world-map position equals MapPoint 0, else 0; LOAD puts any nonzero value at MapPoint 0, where world-map entry runs the latched-mission arm. 76 documents agree (36 attested: 7 town, 29 mission). | High | ✔ promoted | [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
+| SAV-1331 | SAVE writes `+0x120` = 1 when the world-map position equals MapPoint 0, else 0; LOAD puts any nonzero value at MapPoint 0, where world-map entry runs the latched-mission arm. 76 documents agree (36 attested: 7 town, 29 mission). | High | ✔ promoted (partially retracted) | [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
 | SAV-1332 | A new campaign leaves selected mission 10, AutoGetMission 20, LastMission 0, time 0, the counter as received in mission 10, no marker, no hire flag, on mission 10's map object; none of 76 documents is a town save before main 30 (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
 | SAV-1333 | Markers keep append order: `R1325` adds a mission once at the end, SAVE and LOAD go by index, hover takes the first match; 7 of 76 documents hold markers, all ascending and all unattested (class D). | High / Medium | ✔ promoted | [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
 | SAV-1334 | No tail scalar is a mercenary flag: `+0x128` is a counter (0..759 in 76 documents); the per-type hire flags at `+0x88` are set by hire and cleared by dismiss, reset and mission end, and 17 documents hold one set. | High / Medium | ✔ promoted | [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
@@ -17411,6 +17411,8 @@ arms and the world-map test are read to their stores. The census is consistent
 confirmation with no exception in either route; its town count rests on 7
 attested documents, and the route is read from the document itself, not from
 `+0x120`.
+
+**Amended.** Partially retracted by `TOWN-788`: the clause that the entry builds the route is false. At MapPoint 0 the entry `R1409` lists the latched missions as scroll entries and builds no route; `L16630` is the call that looks up the mission's map object. The rest stands.
 
 ### SAV-1332
 
@@ -19156,7 +19158,7 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-1470 | The SAV writer R0084 stores Name, six GameOptions, View X/Y, both IsOpen; none is an immediate; each is read from a live field or a predicate at SAVE (the fields may have been set from the loaded file earlier, AI-720). | High / Medium | ● active | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/) |
+| SAV-1470 | The SAV writer R0084 stores Name, six GameOptions, View X/Y, both IsOpen; none is an immediate; each is read from a live field or a predicate at SAVE (the fields may have been set from the loaded file earlier, AI-720). | High / Medium | ● active (amended) | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/) |
 | SAV-1471 | Mission completion drains the record's EnableMercenary in index order through R1797, which writes each at the tail with no duplicate test; a town save after the return holds the old list plus those types. | High / Medium | ● active (amended) | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/) |
 | SAV-1472 | A character whose container is empty is saved with container presence 1 and count 0 (the constructor container); LOAD restores into the existing container and keeps no trace of presence 0 against an empty one. | High / Medium | ● active | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/) |
 | SAV-1473 | A new marker entry holds the mission, the path [L19403]+Picture+.256, a new picture object at +8 and zeros at +0xc and +0x10; the authored PictureOffset is read into a local and dropped. | High / Medium | ● active (amended) | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/) |
@@ -19181,6 +19183,8 @@ Listings EXP-0672 `evidence/n1/listings/w-R0084-0.txt` (sites `L19404..L19405`) 
 **Unknown.** What the view fields hold when the save is written in a town (the last mission's view or a fresh one). Settle with the original: in a mission set Ctrl+W, Ctrl+F, Ctrl+H, Ctrl+L to non-default states and scroll the map, finish the mission, save in the town, and compare the eleven leaves of the file with those states.
 
 **Amends.** None. **Extends.** `SAV-1437`, `SAV-915`, `SAV-1301`, `AI-QUICKSAVE-281`, `AI-SPELLIDENT-286`, `AI-CURSOR-234`, `TOWN-354`, `MENU-057`, `MENU-058`, `MENU-148`, `AI-720`, `TERR-LIGHT-108`, `TEXT-073`, `AI-CURSOR-231`, `MISSION-VIEW-020`, `SESS-VIEW-029`.
+
+**Amended.** By `SAV-1952`: the object at campaign `+0xd0` is one map view for the whole process, so a town file holds the last mission's view fields.
 
 ### SAV-1471
 
@@ -22210,3 +22214,180 @@ those `EXP-0321` names original-authored, by SHA-256.
 body runs no order pass that was found.
 
 **Amends.** `SAV-1867`: the two statements on the active word. **Extends.** `SAV-1837`.
+
+## Commands, town fields and hired actors in a save
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1951 | ROM1: a mission SAVE neither runs nor writes the waiting command records. They run in the continued game at its next drain; after a LOAD of that file they are gone (Medium for the block copies). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| SAV-1952 | ROM1: a town SAVE reads the last mission's map view. The object at campaign `+0xd0` is built once per process, and no mission-end or town routine read resets its cell; shop and inn entry close the book (Medium for other closers). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| SAV-1953 | ROM1 saves: 24 Units row 26 records with live pointers hold the hire constructor's weapon row, item word, insert index and `+0x4c`; only `+0x50` differs, 0xc in 21 and 3 in 3. That they were hired and by the original is Medium. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| SAV-1954 | ROM1: hiring a Unit writes Token `+0x04`, `+0x14`, stage, facing, order. Token `+0x08`, Position `+6/7`, `+0x6c`, `+0xbc`, `+0x12a`, Weapon Token `+0x0e` are not written and are read as allocator residue (Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+| SAV-1955 | ROM1: at a mission entry and after a LOAD the walk that sends message 0x96 runs after the map's or file's Players are in the list, so the client gets one for every Player except the one that enters (path into the loop: Medium). | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
+
+### SAV-1951
+
+Windows `evidence/nav/r1-rom1/q1-*.txt`, `r2-rom1/q1-*.txt`, `r3-rom1/q1-*.txt`.
+
+- A command record goes through `R0217` into the connection buffers of the client driver `L00625` and from there to the server driver `L00522`.
+- The drain `R0191` has two direct callers, `R0192` and `R0193`. Neither lies on the SAVE route.
+- SAVE is `R0084`. It tests campaign `+0x6bc` = 2 and calls the world writer `R0804` at `L08401` before anything else. Its callers are the quick
+  save (`L03821`) and the dialog close (`L03820`). `R0084`, `R0804` and `R0414` hold no operand that names the queue object.
+- So the file holds the world before the command. Gold on its way to the ground is still in the saved purse: the server's `Player+0x38` falls only when
+  command 0x23 runs, while the client purse fell when the gold was taken (`MENU-321`).
+- In the running game the dialog's close clears bit 3 of campaign `+0x3dc` (`L24432`) and restarts the clocks; the next sub-tick drains the records.
+- LOAD `R1284` builds a new server object (`R1304`), and `R0912` calls `L03089` on both drivers. It frees the old connection entry
+  (`L12801`) and builds a new one of 0x1054 bytes (`L24433`). Records that waited before the LOAD are lost with the old entry.
+
+**Confidence.** High for the order on the SAVE route, the two drain callers and the new entries on LOAD. Medium that no part of the queue reaches the file: the
+search for the queue object sees direct operands, not a block copy.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `MENU-095` (its Unknown on the state a SAVE sees between the client debit and the command).
+
+### SAV-1952
+
+Windows `evidence/nav/r7-rom1/q2-*.txt`, censuses `evidence/nav/r6-rom1/q2-*.txt`.
+
+- Campaign `+0xd0` has two stores in the image: `L24434` in the constructor `R0341` and `L09483` in the start-up `R0315`.
+- The mission-end routine `R1660` rebuilds the child lists of `+0xcc` and `+0xd4` and clears bit 0 of `+0x3dc`. It does not touch the view's fields.
+- The view cell `+0x5c`/`+0x60` is written by the constructor (8 and 8, `L09510`, `L09511`), by `R1280`, by the painter `R0379`, by the clamp
+  `R0387` and by LOAD. None of them is on the way from the mission's end to the town SAVE.
+- So `View/X`, `View/Y`, `Wimpy`, `ShowHP`, `FlyingHP` and `Formation` of a town file are those of the last mission, or later changes made in the town's options.
+- `Inventory/IsOpen` is the predicate on the view's child 2 (`R0380`): the pack stays as the mission left it.
+- `SpellBook/IsOpen` is child 3 (`R0317`). The openers of the shop (`L20640`) and the inn (`L20641`) call `R0335`, which closes the book.
+
+**Confidence.** High for the two stores, the writers of the cell and the two closes. Medium for the whole town: other screens' children were not all read for a
+call that hides child 2 or 3.
+
+**Unknown.** The leaves of a real town file. Run: EN original, mission 10, scroll the map, open the pack and the book, press Ctrl+H, finish the mission, save in
+the town without entering a building, and read the `View`, `GameOptions`, `Inventory` and `SpellBook` leaves.
+
+**Amends.** `SAV-1470` (closes its Unknown and its Medium on which object `+0xd0` is in a town).
+
+### SAV-1953
+
+Windows `evidence/nav/r8-rom1/q3-*.txt`; decoded with `go run ./tools/savfull -fields`.
+
+- The 24 records stand eight each in three files of map 150, SHA-256 `0de5da52950f124c...`, `62a3135caf6cbd5a...`, `f2ad5f932476c8c5...`. All belong to the
+  human's Player, next to seven records of Units row 27.
+
+| Field | Constructor | 24 records |
+|---|---|---|
+| held Weapon, row | 0x1a (`R0665`) | 0x1a |
+| Weapon item word `+0x40` ("display backing" read as this word) | 0xf11a | 0xf11a |
+| Weapon `+0x42`, `+0x44`, `+0x45`, `+0x46`, `+0x50` | 1, 2, 0, 0x0f, 0x14 | equal |
+| pack count, insert index `+0x1c`, `+0x20` | 0, 10000, 0 (`R0403`) | equal |
+| actor `+0x4c` | 0 (`L04452`); `R0184` ors bits only for some rows | 0 |
+| actor `+0x49`, `+0x4a`, `+0x4b` | row and constructor | 2, 1, 1 |
+| actor `+0x50` | 0x0b (`R0160`) | 0x0c in 21; 3 in 3, one per file, with action `+0x54` = 3 |
+
+- Four row 26 records of other files whose saved pointers are zero hold `+0x50` = 0x0b. So `+0x50` is read as the action clock of a running mission, not a value of the hire (Medium).
+- Token `+0x08` of these actors holds the same ASCII-like words in all three files. The map spawner stores the authored id there and the hire stores
+  nothing (`SAV-1954`), so they are hires and not placements.
+
+**Confidence.** High for the constructor stores and the decoded values. Medium for the hire, which rests on Token `+0x08`, and for the author of the files: they hold
+live process pointers and no engine mark, but no manifest attests them as saves of the original. Medium that "display backing" is the item word. The decoded values are not committed; `savfull -fields` on the three SHA-256 reproduces them.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SAV-1785`.
+
+### SAV-1954
+
+Windows `evidence/nav/r8-rom1/q3-*.txt`, `q4-*.txt`, `r9-rom1/q4-*.txt`; two-step search `chain.py`, `evidence/nav/chain1/`.
+
+| Bytes | Hire `R1142` | Found read after LOAD |
+|---|---|---|
+| Token `+0x08` | not written | yes: the binder `R0067` keys its actor map with it |
+| Position `+6/7` | not written (`L07102`) | none found |
+| actor `+0x6c`, `+0xbc/bd`, `+0x12a/12b` | not written | none found outside the serializer |
+| stage `+0x13c`, `+0x138` | 0 | yes: `R1482`, the actor tick |
+| mover `+0/+1` | 0x40 plus a random number below 0x80 | yes: entry message and actor pass (`SAV-1819`) |
+| order, 148 bytes | 0, then `+0x71` = 1 | yes: the order code reads `+0x72` and later |
+| Weapon Token `+0x04`, `+0x08` | 0 (`R1624`, `L09175`) | none found |
+| Weapon Token `+0x0e`, Weapon `+0x47` | not written | none found |
+
+- Actor `+0x14c` gets the hire type plus 1; it is not serialized.
+- After a LOAD the binder fills one id-to-actor map from the world list (`L09075`), the dead list (`L09077`) and each Player's list (`L09079`). The last
+  entry with an id wins. A hired Unit's residue can therefore take the place of an authored id. No file with such a case was looked for.
+
+**Confidence.** High for the stores and the reads named. Medium that the unwritten bytes have no other store before the first SAVE, so that they are residue
+(`SAV-1785`, `SAV-1813`: a Unit is 0x198 bytes, not cleared), and for "none found": the search follows a field through one register step and a displacement census;
+block copies and longer chains are outside.
+
+**Unknown.** Whether a file exists in which the residue equals an authored id.
+
+**Extends.** `SAV-1785` (Human) and `SAV-1813` (placed actors) to a hired Unit.
+
+### SAV-1955
+
+Windows `evidence/nav/r12-rom1/q7-*.txt`, `q9-factory.txt`.
+
+- The entry `R0099` calls the map load `R0512` at `L06688`. That reaches `R0128` (`L07873`) and the roster transfer `R0423` (`L09654`), which
+  appends the Players of the type-5 records.
+- Only then, at `L03843`, it calls `R0545`, which posts opcode 0x04. The server's arm `L06672` runs `R0131`, and the walk `R0081` starts at `L07241`.
+- On LOAD the list is restored inside `R1305`, also before the record 0x04.
+- In a campaign mission the human's Player stands first, so the messages name the Players of records 2 to n, one each, with the flag of a nonzero `+0x28`
+  (`ALM-408`: set for all of them).
+
+**Confidence.** High for the order of the calls and the two callers of the walk. Medium that every entry reaches the loop: the branches of `R0131` before it were
+not enumerated (`SESSION-149`).
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `SESSION-149` (its Unknown: the elements of the list in a single-player session).
+
+## Projectile defaults, who sets the saved fields of an area and of a transport (EXP-0763)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1939 | ROM1: the projectile constructor stores 0 in 14 of the 16 saved leaves. It never stores picture `+0x20` and target id `+0x86`. A LOAD without a leaf keeps the made value: 0, or leftover memory for these two. A wrong type raises an error. | High | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+| SAV-1940 | ROM1: of a cast-built AreaEffect's saved fields the constructor sets radius, stage, paint mark; the cast arm mode, id, type, direction, time. A SpellTransport gets payload and countdown; nobody sets its `+0x08` and `+0x0c` (Medium). | High / Medium | ✔ promoted | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md) |
+
+### SAV-1939
+
+Windows `evidence/nav/r3/q14-*.txt`.
+
+- Constructor. `R0609` calls the base `R1652` and adds the trail and its table. The base stores 0 in x, y, z, dir, phase, lastaction, action, actiondir,
+  actionx, actiony, actionz, actionphase, actionsegments and actionspell.
+- The two others, picture and actiontarget, have no store in the two bodies. The block comes from `R0747`, which does not clear it (`MAGIC-413`).
+- LOAD. For each leaf the arm pushes the present field value as the default and calls `R0452`. A leaf that is not found returns this default (`L13018`, `L06696`).
+- A leaf found with another value type raises an exception (`L24435`).
+- The bytes `+0x84` and `+0x85` go through a signed widening and are stored as bytes.
+
+**Confidence.** High: both constructors, the read arm to the last leaf and the getter are read.
+
+**Unknown.** What a leftover picture number does: it depends on the memory.
+
+**Extends.** `SAV-1202`, `SAV-1291`, `ANIM-144`, `SAV-PROJLOAD-429`.
+
+### SAV-1940
+
+Windows `evidence/nav/r4/q16-*.txt`, `r5/q16-*.txt`, `r1/q2-token.txt`, `r1/q2-clear.txt`, `r3/q6-*.txt`.
+
+| Field | AreaEffect | SpellTransport |
+|---|---|---|
+| `+0x04`, `+0x14`, `+0x18`, `+0x1c` | 0, Token constructor | the same |
+| `+0x08` | 0, constructor; arm: 1 with a time, 2 for distribution 5 | nobody |
+| `+0x0c` | spell id, arm | nobody |
+| `+0x0e` | 2 x id + 9, arm | 0, base constructor |
+| `+0x10` position | the aimed cell | the caster's cell |
+| `+0x40` end mark | 0, base constructor; a tick stores 1 | the same |
+| `+0x41` | 1, base constructor | the same |
+| `+0x44` | payload, constructor | carried effect, constructor |
+| `+0x48` | paint mark: 0, constructor; 1 by the first paint | a reference: 0, constructor |
+| `+0x49` | radius, constructor | not saved |
+| `+0x4a` | direction caster to cell / 32, arm | not saved |
+| `+0x4b` | stage 0, constructor; the staged step adds 1 | not saved |
+| `+0x4c` | arm: 16 x time, plus 16 x power / 10 when not 0; 0 for distribution 5; ticks lower it | distance / speed, constructor; arm: 10 for spells 13 and 14; ticks lower it |
+
+- "Nobody" means leftover heap memory (`MAGIC-413`).
+- The caster `+0x3c` is set by the arm for an area and is not in the file (`SAV-1055`).
+
+**Confidence.** High for the constructors and the arm. Medium for "nobody": the append to the World list and the first ticks were read for these offsets only.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SAV-1068`, `SAV-1844`, `MAGIC-413`, `MAGIC-CLOUDOWNER-155`.

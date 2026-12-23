@@ -624,3 +624,4 @@ The client reads `scenario\npc.reg` at one site, for four multiplayer face keys.
 (Medium: a file name built from parts was not searched). The server program holds the name too and was not read (R2-ENGINE-5503, High / Medium).
 
 - Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).
+- Second game: the spell book's popup has up to five lines: name, description and mana cost, Damage, Range, Duration, one special line; a spell known by a scroll alone has none (R2-ENGINE-5821, High / Medium, amending R2-ENGINE-444).

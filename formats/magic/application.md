@@ -866,3 +866,9 @@ load; only the modifier word `+0x104` took the 50; damage was not measured (MAGI
 ## Escort end, distances, swing counter and map rows (first game)
 
 - An invisible attacker's swing ends its invisibility at the next effect tick for a Building with an owner and leaves it for one without; the building strike has no effect walk, and that the blow changes nothing is Medium (MAGIC-842, High / Medium).
+
+## A target that dies before the effect (first game)
+
+The teardown, the retire pass and the walkers of the World effect list do not clear a PointEffect's target when it dies (Medium; writers of the word were not
+counted). The tick applies the payload if the body still has an owner, skips it if not, and ends the effect in
+both cases (MAGIC-901, High / Medium).

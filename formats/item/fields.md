@@ -73,7 +73,7 @@ The four detach-one virtuals invoke their concrete copy constructor. Copy walks 
 list in order and allocates a fresh Effect for every node. Weapon copy also reconstructs a fresh
 owned Spell from the source Spell id. One exception matters to persistence: base Item copy omits
 serialized byte `+0x47` without first running the default Item constructor, so a clone/split leaves
-that byte indeterminate (`ITEM-EFFSPLIT-074`).
+that byte indeterminate (`ITEM-EFFSPLIT-074`). No constructor stores it either, and only the serializer reads or writes it (`ITEM-374`, High / Medium).
 
 
 ## Magic-item value

@@ -629,3 +629,7 @@ merges into the stack. The pack route sends the move command with equal source a
 ## When the table is cleared
 
 The clear runs for the Undo button (command 0x35) and for leaving the shop (command 0x36). No direct call on entry exists (SHOP-321, High / Medium).
+
+## A figure that refuses weapon and shield after a mission
+
+No store between the mission's end and the shop clears the draw state `+0x74`. A hero whose last drawn state was 3, 7 or 8 is refused slots 0 and 1 until the next mission or a LOAD. (SHOP-345, High / Medium)

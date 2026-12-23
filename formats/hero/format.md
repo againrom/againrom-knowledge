@@ -136,3 +136,7 @@ teardown (network mode, after adding 1 to `player+0x54`), the actor tick, discon
 
 The client's hero arm takes class ids 32..63. A raised Ghost has class 69 and does
 not reach it. — HERO-253 (amended)
+
+## Name of the network character file
+
+The name is `game%04d.chr`. A new character takes the lowest number from 0 that no listed file has. (MENU-487, HERO-213, High)

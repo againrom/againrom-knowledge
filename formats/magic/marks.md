@@ -246,3 +246,8 @@ record the shower is gone (`SAV-1823`; Medium that no saved leaf holds the pairs
 
 In one EN run a Heal shower with 24 marks at the SAVE was gone after LOAD, while the cast itself completed (SAV-1882,
 Medium).
+
+## Cell marks by spell (first game)
+
+Wall of Fire is the only lasting area that marks its cells. Fire Ball marks its square by the blast. Acid Stream, Meteor Storm and Fire Sacrifice reach neither
+marking routine (MAGIC-900, High / Medium).

@@ -314,3 +314,7 @@ With a Building victim the swing start runs as for a unit: an invisible attacker
 The teardown runs at stage 1. With health -10 or less it comes 8 sub-ticks after the death sub-tick for a fighter (`dyingTime` -1, so 8) and 12 for a mage
 (`dyingTime` 12). Above -10 it waits. The full tick's defeat reporter sets the Player's units to -50 and can send the loss message before the teardown does
 (UNIT-674, High / Medium).
+
+## Defence of a hero who lies fallen at the victory
+
+The mission-end cull restores health, mana and the stage of a kept hero but neither doubles nor derives his defence. The value halved by the fall stays in the town and its SAVE until an item, a load step, training or an effect derives him; that no other step derives him is Medium. The next mission entry sends the autohealing command, which derives every actor of the Player. (UNIT-709, High / Medium)

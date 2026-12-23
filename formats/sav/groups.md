@@ -269,3 +269,6 @@ First-game Stand Ground scorer distance: `R0252` takes max(abs dx, abs dy) of th
 A party hero's start record: post = own cell, order `+0x08` and `+0x09` 0, `+0x14` = its reach, `+0x71` 1, the other order bytes 0, an
 empty patrol list; mover `+0x08`, `+0x09` 5 and 255, mover `+0x72`, `+0x82`, `+0x83` 0; `actor+0x50` 12; Group order 3 (High on six
 labelled original start saves). — SAV-1761
+
+A node of a trigger table keeps its Group pointer when a human Player's empty Group is deleted (Medium). The next LOAD looks the Group up again by its id. — TRIG-276
+(High / Medium)

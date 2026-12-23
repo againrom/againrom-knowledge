@@ -315,3 +315,8 @@ Use each frame's own dimensions. Installed maxima are not format limits.
 The authoring origin of appended residual sections and the two anomalous
 cursor files is not a general writer contract. — SPR256-STRUCT-001,
 SPR256-TRLR-021, SPR256-RLE-020, SPR256-RLE-022, SPR256-EXC-020
+
+The wooden bridge painters draw the `b` sheet under Smoothing at the place, frame and shade row of the base, with the base sheet's colour table and no mirror.
+— SPR256-204
+
+Flying projectiles take shade row 0, which is twice the palette colour, limited to 255. — SPR256-205
