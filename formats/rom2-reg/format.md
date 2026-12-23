@@ -352,3 +352,11 @@ A cell effect of ID 51 finds no picture type and plays no sound in the creation 
 
 - Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).
 - Second game: the client drops a strike record while the unit's picture still runs; nothing is queued (R2-ENGINE-5776, High / Medium).
+- Second game (EN): a missing needed .res, a bad .reg head or a number or list key of another type raises an exception that ends the program (its message: Medium); a missing key gives its default. In map.reg, ai.reg and scripts a bad head is caught (R2-ENGINE-6002, High / Medium, amending R2-ENGINE-921 (partially retracted)).
+
+- Second game: the loader of Items.reg, Shapes.reg, Materials.reg, Buildings.reg and Spells.reg has no caller and the writer of `Data_updated.lst` jumps to its end, so no value comes from these files (R2-ENGINE-6124, High).
+- Second game: at server start `BaseDir` of section `Allods Server` is read from win.ini; the `.ini` reader object is built with empty names, its eight read routines and the reader of `c:\structures.ini` have no caller (R2-ENGINE-6125, High / Medium).
+
+- Second game: entry 0 of a unit type's `Sound` plays when the counter reaches `AttackDelay`, at the blow or shot. The volume loss is (exp(cells / 8) - 1) x 100 with the distance in both directions; (10000 - loss) / 100 is the slot priority (R2-ENGINE-6024, High / Medium, amending R2-ENGINE-446, R2-ENGINE-720).
+- Second game: projectile 7, the shot of Sonic Bat and Succubus, is a lens: it enlarges what is drawn within 19 pixels, about 5 times at the middle, and copies whole pixels. Flying units are drawn after it (Medium); no spell uses it (R2-ENGINE-6031, High / Medium).
+- Second game: the script tables by player, group and unit number serve only `World\Mission\scr_*.reg`, whose loader has no caller (Medium). A map's script resolves by the map's own IDs, so more than 256 groups or units meets no limit there (R2-ENGINE-6035, High / Medium, amending R2-ENGINE-2113).

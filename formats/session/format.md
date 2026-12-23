@@ -471,3 +471,30 @@ the command's own layout — it is the multiplayer wire.
 The map load appends the Players of the type-5 records before the client's record 0x04 is posted. The walk that sends 0x96 follows that record, so the client gets one message for each Player except the one that enters. A LOAD has the same order. That every entry reaches the loop of the walk is Medium. (SAV-1955, SESSION-149, High / Medium)
 
 On a hosted map a joined human gets a new Player with control 0 and a number from 0x10; the map's player 1 stays a separate Player. (ALM-410, High / Medium)
+
+## Program start, missing files and written pictures (first game)
+
+- Three logo movies play in turn, then the intro. A left or right press or a key ends the current one and skips the rest and the
+  intro. No timer is set. — SESS-337
+- A display that cannot be started ends the program without a retry, after "Error initializing video" (preceded by "Unable to set video
+  mode" when the mode call inside that step failed) or, at the second mode call, "Unable to set video mode" alone. A lost primary
+  surface is asked for again without end. — SESS-338
+- A missing picture gives a fatal box and the abort. A missing text or font throws: in a window message a library box appears and
+  play goes on, in the idle step the program ends. A missing registry file ends the program (Medium), except in the loaders that handle its
+  type. A missing sound, movie or mission script gives no report at the open; a missing map leads to the error panel. — SESS-339
+- The figure picture is kept in `%TEMP%\allods<N>.$$$`, a private form, deleted at a normal exit. — SESS-340
+- The checked bitmap reader and the `.ppm` reader have no picture that reaches them (Medium). — SESS-341, SESS-342
+
+## Receivers of a chat line (first game)
+
+The client compares the text before the first colon with the players' names, whole and with case. With a match it sends the text behind the colon and the player's number, and the server sends it to
+that player and to the sender. Otherwise the whole line goes to all, except "#" commands and ":" team lines. A line that begins with ":" goes to the players toward whom the sender's relation byte has bit 2, colon kept. A match with
+entry 0 of the player list counts as none. The receivers' screens were not seen. (SESS-349, High / Medium)
+
+## Program end and sound start (first game)
+
+A normal end deletes every file `allods*.$$$` in the Windows temporary folder, also those of another running copy (Medium). A refused delete is passed over. The files
+are the figure pictures of the inn page and the character page. A fatal error does not reach the delete. (SESS-332, High / Medium)
+
+When the sound device does not open, a box "Error Initializing Sound:" with a reason appears, possibly again on a later start arm (Medium), and the game goes on silent. Later failures of the music
+buffer, a file, a sample, a channel or the play call show nothing. (SESS-333, High / Medium / Unknown)

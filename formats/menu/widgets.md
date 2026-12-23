@@ -369,3 +369,17 @@ that the byte depends on the layout. — TEXT-140, TEXT-LOWER-006
   `TextBackR.bmp` or, in the tall layout, `HumanBackR.bmp`; the character box of hero creation is `FullStatsL.bmp` (all 160x242, places Medium). — MENU-509
 - The hover box of `MENU-128` draws its text at (160,120,50) with a shadow of (8,8,8), for items, spells and commands alike. `Ball.bmp` is drawn with black
   transparent. — TEXT-326
+
+## Selection frame, panels, book and lists under a held button (first game)
+
+- While a selection frame is drawn the pointer stays in the map view, above the spell book if it is open, else above the pack if that is open. The release, both toggles and
+  any panel over the screen restore the older limit. — MENU-542
+- The left button held on the text of a help panel moves it one line per repeat of the cursor poll, down in the lower half and up in the upper. It needs a text long enough for
+  a scroll bar. Tips and the event dialogue were not found to scroll this way (Medium); the real rate is Unknown. — MENU-545
+- In the diplomacy window Enemy and alliance of one row exclude each other; silence stands alone (MENU-546, High; it settles the Unknown of AI-1611). Above 8 rows the list
+  scrolls (number Medium). The boxes of the first row below the visible ones are not drawn but take clicks (MENU-546, High / Medium).
+
+## Dragging over radio groups and check boxes (first game)
+
+A move with the left button down over a radio group acts as a press: it selects the row under the pointer and sends `0x46d`, again at every move, wherever
+the press was. A check box ignores the button flag of a move, so a drag changes no bit. Game Options stores the result only with OK. — MENU-534

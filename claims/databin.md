@@ -9,7 +9,7 @@ file: [registry.md](registry.md).
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| DAT-LOC-001 | The placeable-definition database at `L02110` loads from `World\Data\Data.bin`, shipped as the archive node `world.res:data/data.bin` (88 327 B). | High | ● active | [EXP-0049](../experiments/EXP-0049-placeable-db/) |
+| DAT-LOC-001 | The placeable-definition database at `L02110` loads from `World\Data\Data.bin`, shipped as the archive node `world.res:data/data.bin` (88 327 B). | High | ● active (amended) | [EXP-0049](../experiments/EXP-0049-placeable-db/) |
 | DAT-OBJ-002 | The database holds eleven by-value collections; every entry begins `{vptr, CString name, CDWordArray params}` and its size depends on the element class. | High | ● active (amended, partially retracted) | [EXP-0049](../experiments/EXP-0049-placeable-db/), [EXP-0606](../experiments/EXP-0606-weapon-row/) |
 | DAT-GRAM-003 | `Data.bin` is eight serialized groups of column titles and entries, and this grammar tiles the shipped file with 0 residue. | High | ● active | [EXP-0049](../experiments/EXP-0049-placeable-db/) |
 
@@ -34,6 +34,8 @@ file: [registry.md](registry.md).
 `EnumRefs refto:L02110` on the repaired function table returns 45 hits in 25
 owners, 0 in orphan or undisassembled code; the two `World\Data\` callers are
 the only owners that reach `R0679`.
+
+**Amended.** By `DAT-LIST-035`: a `rem` line is skipped but takes a row number, and `goto` sets the next row number to 26. `rem` is a word of Spells, Units and Humans only, `goto` of Units only.
 
 ### DAT-OBJ-002
 
@@ -443,3 +445,108 @@ consistent with the rule; it is not a second witness.
 
 **Unknown.** The text the original authors had in those cells. The shipped
 Data.bin keeps only the stored values.
+
+## The `.csv` route: damaged files, cell words, lists and name lookups (EXP-0770)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DAT-LOAD-032 | ROM1 reads no version in Data.bin. A library archive error, as from a short file (Medium), logs "Invalid or outdated ...Data.bin" and stops the load with no `.csv` fallback. One missing `.csv` stops the text load and no Data.bin is written. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| DAT-CELLTEXT-033 | ROM1 reads `.csv` cells of Materials and Shapes with `atof`, an empty one as 0.0. Elsewhere an empty cell is -1 and text goes through `atoi`, save for word columns of Weapons, Armors, Shields, Units, Humans, Buildings and Spells. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| DAT-PARENT-034 | ROM1's loader of named records with a "Parent" has no direct caller or stored address (Medium: computed calls). It copies no field from the parent: it stores the parent's row number, and finds only an earlier parent. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| DAT-LIST-035 | In ROM1's `.csv` tables only Units and Humans have an equipment list, of 2 and 10 entries; entries past that are dropped. The titles are the file's first line and the loader never compares them, so another column order changes the values. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| DAT-NAMEROW-036 | ROM1's lookups `L24508` (Humans) and `L24509` (Units) return the last row of that exact name, or 0. `.ini` outposts use the row; groups test it for 0, then search upward: Humans from row 1, Units rows 26, 27, then 63 up. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+
+### DAT-LOAD-032
+
+Windows `evidence/nav/r12-rom1/q9-*.txt`, `r13-rom1/q9-*.txt`, `r14-rom1/q9-*.txt`, `r19-rom1/q9-trymap.txt`; handler types `evidence/census/exetables.txt`.
+
+- Version. The reader `R0681` reads its eight groups by their counts. It compares no signature, version or size. A file of another version that still parses is used as it is.
+- Archive error. `R0680` catches `CArchiveException*` at `L24510`, builds "Invalid or outdated " with the path and "Data.bin", and returns 2. `R0679` returns 2. The loaded-once word +0xf0 stays 0. Groups read before the error stay in memory.
+- Another exception, such as one of memory, is not caught there.
+- No Data.bin at all: result 1, the texts "StaticData files not found" and "Parsing .csv files", then `R0682`.
+- A missing `.csv`. Each of the eleven opens tests its result (`L24511`). The first miss logs "Error - file <name> not found" and returns 1 at once. Tables already read stay in memory. "Error loading .csv files" follows, the word stays 0 and
+  `R0683`, the writer of Data.bin, is not called.
+- After it. The main menu opener `R0816` ignores the result. The start of a game calls the loader again (`L24512`), gets the same result and gives up: `R1304` clears the frame's word +0x6b8.
+- Where the texts go. `R1347` posts message 0x471 to the window in `L06446`, the message line.
+
+**Confidence.** High for the results, the texts and the type of the handler. Medium that a short file raises that type: the library's archive reader was not read whole.
+
+**Unknown.** What is visible. Run: a copy of the EN install with a loose `World\Data\Data.bin` cut to half; start, New Game; read the screen after the start of the mission.
+
+**Extends.** `DAT-LOC-001`.
+
+### DAT-CELLTEXT-033
+
+Windows `evidence/nav/r15-rom1/q10-*.txt`, `r16-rom1/q10-*.txt`, `r17-rom1/q10-strcmp.txt`, `r20-rom1/q10-*.txt`, `r26-rom1/q10-*.txt`, `r28-rom1/q10-mireader.txt`; classes, letters and words `evidence/census/exetables.txt`. Column n is title n of the table; the name is title 0.
+
+| table, column | accepted | other nonempty text |
+|---|---|---|
+| Weapons 1 `Shape`, 2 `Material` (also Armors, Shields) | none | 0, whatever the text (`DAT-CSVCELL-028`) |
+| Weapons 6 (also Armors, Shields) | the words of `DAT-CSVCELL-028`, exact | 0 |
+| Units 14 `attackKind` | "Poison" 1, "Cold" 2, "AP" 3, exact | the cell keeps the value it had |
+| Units 49, 51, 53 `Spell 1..3` | the name of a Spells row, exact: its row number, the last such row winning | 0 |
+| Humans 26 `knownSpells` | a mask, below | 0 when shorter than 20 characters |
+| Buildings 5 `Passability`, 6 `BuildingPresent` | a mask, below | |
+| Spells 3 `Sphere` | first letter F 1, W 2, A 3, G 4, I 5, capitals only | 0 |
+| Spells 5 `Spell Target` | "Unit" 1, any letter case | 2 |
+| Spells 6 `Delivery System` | "Spell Effect" 2, any letter case | 1 |
+| Spells 9 `Distribution system` | "Point" 1, exact; else a part "Round" 3, "Long" 4, "Phase" 5, exact case, not at the start of the text | 2 |
+| Spells 14 `Apply on Unit Method` | "Hang On Unit" 2, any letter case | 1 |
+
+- Empty. For every table but Materials and Shapes the line reader `R0688` stores -1 without calling the cell reader, because the row readers pass 0 as its third argument. The arms for empty text inside
+  the cell readers are not used on that route.
+- Materials and Shapes. Their row reader `L24513` passes the row's array of doubles (+0x20) there (`L24514`, `L24515`). Every cell after the name then goes through `L16857` (`L16855..L24516`), empty text
+  included, which calls `R2339` (`atof`) and stores a double: an empty cell is 0.0 and "1.5" stays 1.5.
+- `knownSpells`. The length test comes first. Then spaces are removed. Characters 1 to 31 count; character k sets bit k when it is a capital letter A to Z. Bit 0 is never set. A digit 1 sets nothing.
+- Buildings masks. Characters 0 to 31 count; character i sets bit i when it is "1". Spaces are not removed and take a place.
+- Spaces. Only `knownSpells` is trimmed; no other cell and no name is. "Poison " is not "Poison". `atoi` itself skips leading spaces and gives 0 for a word.
+- Classes. `R0682` sizes each table through one routine, which ties it to its row class: Units `L24517`, Humans `L24518`, Buildings `L24519`, Spells `L24520`, Weapons, Armors and Shields `R2308`; Materials, Shapes and Magic use the plain reader `L16857`, and Magic Items reach it through `L24521`.
+
+**Confidence.** High for the words, the masks and the classes. Medium for the titles of the columns: they are those of the shipped Data.bin, and no `.csv` ships.
+
+**Extends.** `DAT-CSVCELL-028`, whose link to the Weapons table is read here, `DAT-SCHEMA-004`, and `MAGIC-SHAPE-008`, whose words were Unknown.
+
+### DAT-PARENT-034
+
+Windows `evidence/nav/r16-rom1/q11-*.txt`, `r21-rom1/q11-differs.txt`, `r23-rom1/q11-names.txt`; call lists `r16-rom1/q11-callers.txt`.
+
+- Reach. `L24522` is called at `L24523`, in `L24524`. `L24524` and `L24525` have no call and no pointer in the image. The game reads the Humans table through `DAT-LOC-001`'s route.
+- Parent. The text of the key "Parent" is looked up by name in the Humans table (`L24508` on `L02111`); the row number, or 0 when none matches, goes into the first number of the record. No parent field is read here.
+- Order. `L24524` makes all rows first and names each when it reads it. A parent that stands later has no name yet, so the result is 0.
+- "nothing", or an absent key: the number is left as the row constructor set it. The word is compared exactly.
+- Weapon and Shield. "nothing" or an absent key adds an empty text to the equipment list. Armor is a list of texts; it is added when it holds any.
+
+**Confidence.** High for the body. Medium that it is not reached: a computed call is not excluded.
+
+### DAT-LIST-035
+
+Windows `evidence/nav/r14-rom1/q17-*.txt`, `q9-load-*.txt`, `r12-rom1/q9-spells.txt`, `r20-rom1/q17-*.txt`, `r24-rom1/q17-strrchr.txt`, `r25-rom1/q17-strrchr2.txt`, `r26-rom1/q10-rows-b.txt`, `r28-rom1/q17-magicitems.txt`.
+
+- Limit. `L24526`, Units, passes 2 and `L24527`, Humans, passes 10 to the splitter `R0687`. Each has one call (`L24528`, `L24529`).
+- Text. The list is what follows the last `;` of the line. With no `;` in the line it is the whole line.
+- Split. At commas. An entry with `{` ends at the next `}`, commas inside included, and the character after `}` is dropped. Spaces before an entry are removed, spaces after it are kept.
+- Spells (`L24530`) and Magic Items (`L24531`) keep what follows the last `;` as one text. They do not split it.
+- An empty entry is stored as an empty text and takes a place. Entries the line does not give are empty.
+- Titles. `L24511` reads the first line of each file. Row 0 splits it at `;` (`L24532`) and that array goes into Data.bin. The loader stores cells by position.
+- Shared titles. Armors, Weapons and Shields share one line and the last read, Shields, wins; Materials and Shapes share one, and Shapes wins.
+- Rows. A line shorter than 2 characters or starting with `;` is skipped and takes no row number. In Spells, Units and Humans a line starting with `rem` is skipped but takes a row number, so that row stays empty. In Units a line
+  starting with `goto` sets the next row number to 26. Both words are compared in exact case; no other table tests them.
+
+**Confidence.** High for the bodies. Medium for the use: no `.csv` ships.
+
+**Amends.** `DAT-LOC-001`: a `rem` line is not simply skipped, and `rem` and `goto` are not words of every table.
+
+### DAT-NAMEROW-036
+
+Windows `evidence/nav/r15-rom1/q18-*.txt`, `r16-rom1/q18-*.txt`, `r17-rom1/q18-*.txt`, `r23-rom1/q18-*.txt`.
+
+- Comparison. `R0750` compares every byte: letter case and spaces count.
+- Outposts, `R0474`. The name is looked up in Units, then in Humans; the row goes to the outpost's production (`L17038`). With 0 from both, the line "Invalid outpost production!" is written and the outpost is still made, without production.
+- Groups, `R0062`. A Units row other than 0 makes a unit (`R0501`), 0 makes a human (`R0497`). Neither gets the row number; each searches again by name, upward.
+- That second search. Units: rows 26, 27, then from 63 up (`R0184`); a name that stands only elsewhere gives the line "Invalid unit <name> created". Humans: from row 1 up (`R0656`); no row, no line.
+- `L24522` also calls `L24508`, but is not reached (`DAT-PARENT-034`).
+- Neither lookup serves item names or starting equipment.
+
+**Confidence.** High for the lookups and their callers. Medium for what a unit without a row is in play: not followed.
+
+**Unknown.** That unit. Run: a copy of the EN install with a mission `.ini` whose group names a unit "Nobody", that mission from New Game; read the message line and the map.

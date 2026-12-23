@@ -439,3 +439,11 @@ the existing stream. Exact clock value and intervening draws at the first shelf 
 
 Armour and Shield add the power of a kind 0x29 effect to the points as a signed number. A Weapon adds a term from 0 up to that of power 0, for -1 to -29.
 Nothing is skipped or clamped from below. At -30 and lower the term is Unknown (SHOP-320, High / Medium).
+
+## The sort before the draw and the unused curve (first game)
+
+The candidates of armour, weapons and magic are sorted by price alone before the draw; books and wands are not. The draw takes a uniform index, so this
+order changes no chance and not the shelf. The drawn stock gets its own sort. Neither sort keeps the order of equal items. (SHOP-357, High / Medium)
+
+Each stock run fills 1024 doubles with exp(-x*x) for x from -1.6 to 1.6. Their only reader has no caller, so the curve changes no goods, chances or prices
+(Medium). (SHOP-358, High / Medium)

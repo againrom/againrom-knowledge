@@ -18,8 +18,9 @@ The client requests keys with the prefix `music\`; the mission list uses
 upper-case `B00`..`B16`. Key lookup is therefore inferred to ignore case.
 — R2-ENGINE-335
 
-In the EN root no `music.res` name also occurs in another startup archive
-present or in `graphics.res`; `cs.res` is absent there. — R2-ENGINE-1094
+In the EN root no `music.res` name also occurs in another startup archive.
+The startup archives include `graphics.res`; a `cs.res` is not among them, and the clause of
+R2-ENGINE-1094 that names it is retracted. — R2-ENGINE-1094, R2-ENGINE-6001
 In one EN run the source object at player +0x80 held offset and size equal
 to the `music.res` entry of `menu.wav` and of `b08.wav`; the field meaning is
 Medium. — R2-ENGINE-1095
@@ -512,3 +513,12 @@ relative dwords or EN `Scenario.dll` calls (completeness Medium) (R2-ENGINE-5251
 - Second game: the speaker bits 0x1 and 0x10 of a client unit are set once, from its class word, when the client makes the unit (R2-ENGINE-5830, High / Medium, amending R2-ENGINE-868).
 - Second game: the backpack and book icons of the portrait panel act on the left button's release; a selection box being dragged then ends as a map click (R2-ENGINE-5831, High / Medium, amending R2-ENGINE-869).
 - Second game: the hurt cues follow weapon blows, spell and area damage, effect type 6 and key U; key U takes 1 health from the player's hero (R2-ENGINE-5832, High / Medium, amending R2-ENGINE-863, R2-ENGINE-3814, R2-ENGINE-4448).
+- Second game (EN): `srv_send.txt` is not read: its reader has no direct call or stored address (a computed call: Medium). The server-only game reports to the `reporttowww` addresses at map start and end, join, loss, removal, every 300 s, and waits (R2-ENGINE-5998, High / Medium, amending R2-ENGINE-2142).
+- Second game: `update.lst` in the start folder lists paths; each is marked in its archive and then opened from the disk only. Neither install ships it. Each archive holds only paths under its own name, so no two start archives compete for a path (R2-ENGINE-6001, High / Medium, amending R2-ENGINE-921 (partially retracted), R2-ENGINE-1094 (partially retracted)).
+
+- Second game: entry 0 of a unit type's `Sound` plays when the counter reaches `AttackDelay`, at the blow or shot. The volume loss is (exp(cells / 8) - 1) x 100 with the distance in both directions; (10000 - loss) / 100 is the slot priority (R2-ENGINE-6024, High / Medium, amending R2-ENGINE-446, R2-ENGINE-720).
+
+## Shop, square and inn rooms (additions, set 5)
+
+- ROM2 (EN; RU equal but for offsets) shop strips: putting on the deal table requests Put_On, lifting from it Put_Off, every scroll input Scroll, even at the end; lifting from shelf or row, or putting there, none; a refused drop nofit. (R2-ENGINE-6084, High / Medium; amends R2-ENGINE-5165)
+- ROM2 (EN; RU equal but for offsets) shop drag: over hero's row and hero panel a shop item gets the cantput pointer, over the shelf an own item does. A release on keeper or buttons, or outside, returns the item to its source and index. (R2-ENGINE-6085, High / Medium)

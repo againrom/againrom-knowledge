@@ -5249,3 +5249,65 @@ The kinds with no arm include Church (11), Inn 1 (43), Inn 2 (44), Teleport Pad 
 **Confidence.** RU columns count elements in the RU maps and class them by the EN arm: the RU client `allods2.exe` was not read, and the RU state-15 arm was read only for Shop, Inn, Pointer and kinds 15, 16, 76, 77 (R2-ENGINE-518, 1695), not kind 66. High for the counts, which `evidence/census.py` reproduces from the committed tables, and for the kind lists of the split. Medium that the 0xc4, 0xec and 0x70 objects carry the Shop, Inn and Pointer class records that the state-15 arm tests: R2-ENGINE-512 reads the constructors, not the class records. Medium that a kind with no state-15 arm has no entry action: other paths, such as a cell trigger for the Teleport Pad, were not searched.
 
 **Evidence.** [EXP-2214](../experiments/EXP-2214-rom2-mp-return-buildings/RESULTS.md) question 4: `evidence/census.py`, `evidence/derived/root-building-census.tsv`, `evidence/derived/root-building-summary.tsv`.
+
+## Text tables behind data.bin (EXP-2365)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ASSET-494 | ROM2 EN: the table turned into running sums is the item effect table (Magic), columns 4..27, only when read as text; the installed data.bin never falls there, so holds the sums already (Medium). Weights by item kind; a negative cell is 0. | High / Medium | ● active | [EXP-2365](../experiments/EXP-2365-rom2-net-files/EXP-2365.md) |
+| R2-ASSET-495 | ROM2 EN: eleven text tables in `World\Data\` are read only when data.bin is neither loose there nor in world.res; all eleven must exist, then a loose Data.bin is written. The .reg route has no direct caller or stored address (Medium). | High / Medium | ● active | [EXP-2365](../experiments/EXP-2365-rom2-net-files/EXP-2365.md) |
+
+### R2-ASSET-494
+
+EN `allods2.exe` (of RU only the routine `L2.21830` is compared, equal); plan `13`; `evidence/derived/sums.tsv`.
+
+- **Where.** `L2.21830` has one call, `L2.21831`, right after the reader of `Magic.txt` in the text parser `L2.14769`. Its table is `L2.00811` + 0x78 = `L2.03915`: 49 rows of
+  28 numbers, row 1 "price", row 49 "damageBonus". The binary route does not call it.
+- **What.** For columns 4 to 27 each cell becomes the larger of itself and 0, plus the cell above. Row 0 is made of zeros first. So a negative cell counts as 0, as an empty
+  cell does (read as -1): the effect cannot occur for that item kind.
+- **Installed data.** `world.res:data/data.bin` is the same in both installs: in 49 rows no cell of columns 4 to 27 is below the cell above it and none is negative. The other
+  `world_srv.res:data/data.bin` of the RU install shows the same: 49 rows, no fall, no negative cell. So the sums were evidently made before the file was written (Medium). The
+  numbers are drawn from as they are (R2-ENGINE-711: the first row whose sum exceeds the drawn number).
+- If the cells are sums, a single weight is the cell less the cell of the row above.
+
+**Confidence.** High for the call, the table and the arithmetic. High that the installed numbers never fall. Medium that they are sums made by this routine: a table that rises
+by nature would look the same.
+
+**Unknown.** None for the question.
+
+**Builds on.** R2-ENGINE-711, R2-ENGINE-3111, R2-ENGINE-4731.
+
+**Evidence.** [EXP-2365](../experiments/EXP-2365-rom2-net-files/EXP-2365.md); plans, windows and derived tables under `experiments/EXP-2365-rom2-net-files/evidence/`.
+
+### R2-ASSET-495
+
+EN `allods2.exe`; plans `13`, `14`, `19`; `evidence/derived/files.tsv`, `columns.tsv`.
+
+- **Condition.** Start-up calls `L2.15043` with `World\Data\`. `L2.04071` tries the loose `World\Data\Data.bin`, then the entry of world.res. A loose Data.bin wins over the
+  archive. Only when both fail, or world.res cannot be mounted there, does it return 1 and the text parser `L2.14769` runs. An exception inside the reading returns 2: no
+  parser, a failed start (R2-ENGINE-5999).
+- **Files.** Spells, Armors, Materials, Shapes, Magic, Weapons, Shields, Magic Items, Units, Humans, Buildings, each `.txt`. They are plain files, not archive entries. The
+  first one missing stops the parser with a log line and an error result. After success `Data.bin` is written to the same folder, so the next start uses that and not the text.
+  Neither install has any of the eleven tables; `main.res` holds a `text/spells.txt`, which is another path.
+- **Lines.** Fields are parted by tabs, quotation marks are dropped. The first line holds the column names. A line that begins with a tab is skipped. In Spells, Units and
+  Humans a line with "rem" passes over one row; in Units "goto" moves to row 26, and Units starts at row 64.
+- **Numbers of columns** (after the name): Shapes and Materials 9, Weapons, Armors and Shields 17, Magic Items 2, Units 62, Humans 26, Magic 28, Buildings 6, Spells 22. Four
+  tables have text after the last tab: Units two and Humans ten item names parted by commas, an effect list in braces kept with its name; Magic Items and Spells one text.
+- **Empty cell.** -1. A word where a number is expected reads as 0.
+- **Words.** Weapons, Armors, Shields column 6: blade 1, axe 2, crush 3, pike 4, shoot 5, fire 11, water 12, air 13, earth 14, astral 15, another word 0. Units: column 14
+  Poison 1, Cold 2, AP 3; columns 0x31, 0x33, 0x35 the name of a spell; column 0x39 a string of more than 19 characters in which each letter sets a bit. Humans column 0x1a the
+  same letters. Buildings columns 5 and 6 a string of 0 and 1, one bit each, at most 32. Spells: 3 the first letter of the sphere (F, W, A, G, I), 5, 6, 14 and 9 fixed phrases.
+- **The .reg route.** `L2.21832` (Items.reg, Shapes.reg, Materials.reg, Buildings.reg, Spells.reg) and `L2.21833`, whose reader knows a `Parent` key, have no direct call and no
+  stored address. So no way from the start of the program to them was found.
+
+**Confidence.** High for the route, the file names, the converters and the missing callers. Medium: which table each converter belongs to for the armour kinds (read through the
+constructor of the row class), the number of braces, and that no computed call reaches the .reg route. RU was not compared for the parser and the .reg readers.
+
+**Unknown.** Whether a text set made by hand is accepted whole. Run: EN copy with world.res lacking data/data.bin and eleven files in World\Data; start, look for the written
+Data.bin.
+
+**Amends.** R2-ENGINE-4731: the return after the binary transfer is 0; the handler that returns 1 belongs to the mount of world.res; an exception in the transfer returns 2.
+
+**Builds on.** R2-ASSET-026, R2-ENGINE-3111, R2-ENGINE-4731.
+
+**Evidence.** [EXP-2365](../experiments/EXP-2365-rom2-net-files/EXP-2365.md); plans, windows and derived tables under `experiments/EXP-2365-rom2-net-files/evidence/`.

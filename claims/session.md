@@ -287,8 +287,6 @@ transport only when that fails (`L22626`). The location and the writers stand.
 
 **Status.** ● active (amended)
 
-**Amended.** The existing row records ● active (amended).
-
 **Amended.** EXP-0684 (`SESSION-125`): the three `0x401` sends (`L09415`, `L02627`, `L09416`) are direct virtual calls `[obj+0x48]`, not posts.
 
 **Evidence.** [EXP-0093](../experiments/EXP-0093-move-rate/), **[EXP-0094](../experiments/EXP-0094-group-rate/)**
@@ -2095,3 +2093,221 @@ EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3, mission 31, from a tow
 **Unknown.** An item of price exactly 0. The x87 control word at the sender.
 
 **Amends.** `SESS-311`, `SESSION-211`, `ITEM-320`.
+
+## Start of the program, missing files and written pictures (EXP-0770)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESS-337 | ROM1's three start logos are movies played one after another; a left or right press, key, close or quit message ends the current one and skips the remaining logos and the intro. No timer is set; a middle press does nothing. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| SESS-338 | If ROM1 cannot start its display it aborts without a retry after "Error initializing video" (first "Unable to set video mode" if its mode call failed), or after the latter alone at the second mode call. A lost primary is retried endlessly. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| SESS-339 | A name `R0535` cannot open gives, by caller, a named fatal box and abort (pictures), a library box while play goes on (messages; empty, Medium), an uncaught exception and abort, or no report there (sound, movie, script, map). | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| SESS-340 | ROM1's figure painter writes a picture only as a cache for its own reader: `%TEMP%\allods<N>.$$$`, when a named repaint meets changed equipment. It is not a valid BMP, is overwritten each time and is deleted at a normal exit. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| SESS-341 | No picture of ROM1 was found that reaches the reader with the text "Invalid bitmap file": its class is made for the screenshot, which only writes, and in a factory without a caller. The reader tests two reads and no later one. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| SESS-342 | ROM1's `.ppm` reader is not reached: its two callers are a routine without a caller and the texture code of a display class not made (Medium). A name with `.pcx` is kind 3, `.ppm` kind 1, `.bmp` or `.dib` kind 2. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+
+### SESS-337
+
+Windows `evidence/nav/r1-rom1/q1-*.txt` and `r2-rom1/q1-*.txt`.
+
+- Order. The start-up tail `L24606..L24607` calls `R2035` and, only on a nonzero result, `R1658` with argument 0, the intro. Then it posts message 0x421.
+- Condition. The tail plays movies when the dword `L03937` is not 0 and the command line holds none of `-startserver`, `-internetserver` and `-aslfile`. With `L03937` at 0 it runs
+  `R2036` and posts 0x464 instead.
+- Logos. `R2035` needs the byte `L12933`, 1 at first. It plays `video4\logos\1c.smk`, `buka.smk` and `nival.smk`, each only when the one before returned nonzero.
+- What ends one. The movie loop `R0719` returns 0 for the messages 0x10, 0x12, 0x100, 0x104, 0x201 and 0x204: close, quit, key down, system key down, left press, right press.
+  0x207, the middle press, is not in the list. At its own end the movie returns 1.
+- Wait. No logo has a minimum or maximum time. The length is that of the movie file. Messages queued before the loop starts are taken before the first frame, so an early key can end a logo at once.
+- Unused picture logos. The control of vtable `L24608` shows `.bmp` pictures from the table `L24609` for 4000, 4000, 6000 and 30000 ms (`L24610`, message 0x438). A left press or a key ends only
+  the picture shown. The only pushes of 0x438 are in the control's own three bodies, so no starter was found.
+
+**Confidence.** High for the order, the list of messages and the absence of a timer: whole bodies. Medium that the picture control is never started: a post through a computed message number is not excluded.
+
+**Unknown.** The length of each logo on screen. Run: the EN original, normal start, no input, one capture every 0.2 s for 60 s; read the first and last capture of each logo.
+
+**Extends.** `MENU-ROUTE-164`, whose Unknown asks whether Esc also skips the logos: it does, and the intro with them.
+
+### SESS-338
+
+Windows `evidence/nav/r3-rom1/q2-*.txt` to `r7-rom1/q2-*.txt`, `r5-rom1/q6-*.txt`.
+
+- First step. `R1691` makes the DirectDraw object, the level and the primary surface. On any failure the caller shows the text at `L24611`, "Error initializing video", and calls `R0754` (`L24612..L24613`).
+- Mode call inside it. When `R1692` fails there, "Unable to set video mode" (`L24614`) is shown first, then the box above. Two boxes, one after another.
+- Second step. Without `-window`, `R1692` runs again at `L23360`. A failure shows only "Unable to set video mode" and then aborts. "Error initializing video" does not appear.
+- Window. Both texts go through `R0517` to the application's message-box slot (+0x94). No routine on these paths restores the desktop mode before the box.
+- End. `R0754` goes to the C runtime's abort `L16707`: a runtime message box, then exit code 3.
+- In play. The present routine `R0351` tests the primary surface `L01451`, and no other, for loss. While it is lost it repeats the exclusive level 0x11, the mode call and the restore call, and reads none of the first two results.
+  There is no count, no wait and no message. The routine does nothing while the frame's active word (+0xbc) is 0. It has no test of `-window`.
+- The error texts of the second display class, among them "Can only load %i textures", are not reached (`VIDEO-113`).
+
+**Confidence.** High for the routes and the texts, read in whole bodies. Medium for what the player sees: whether a box is visible over an exclusive screen was not run.
+
+**Unknown.** The visible boxes. Run: the EN original on a system that offers no 640x480x16 mode, normal start; capture the boxes, their order and the desktop mode behind them.
+
+### SESS-339
+
+Windows `evidence/nav/r17-rom1/q12-*.txt`, `r18-rom1/q12-*.txt`, `r19-rom1/q12-*.txt`, `r21-rom1/q12-*.txt`, `r22-rom1/q12-*.txt`, `r24-rom1/q12-*.txt`, `r25-rom1/q12-*.txt`; types and resources `evidence/census/exetables.txt`.
+
+- Population: the call sites of `R0535` and the registry opener. Other files report otherwise, for example a missing `.csv` (`DAT-LOAD-032`).
+- Opener. `R0535` returns 0 for a missing name and shows nothing. The caller decides. Its call sites are listed in `r18-rom1/q12-afxcallers.txt`.
+- Fatal box. The picture loaders `R1511`, `R0753`, `R1176`, `L20570` and `R1152` show "FATAL ERROR: can't load " with the name and call `R0754`, the abort.
+- No report at the open. The sound loader `L22792`, the movie opener `R2096` and the mission script loader `R1471` test the result and return. The scenario map loader `R0514` sends `0x446` to slot `+0x48` of `[frame+0xcc]` and returns; the
+  load then fails with `0x1004` (`SESSION-122`) and the error panel is shown (`MISSION-068`).
+- Exception. Readers that do not test the result fail at the first seek or read: `L23869` and `R0533` throw a file exception, cause 6. These are the fonts (`R1789`, `R1790`), `itemname.bin` (`R0988`), the text
+  lines (`R0661`), the start tables (`R0616`), the unit and projectile palettes, the save views and the text panels. The constructor `L24615` throws cause 5; its two callers are the music
+  (`L24282`) and `R0918`. A seek past the end throws cause 9. The slots `L24616` and `L24617` throw cause 5 for operations the class does not offer.
+- Where a file exception goes. Inside a window message, the library's wrapper `L12198` catches it (handler `L16165`, type `CException*`), `L12199` reports it with an OK box and the game goes on; what the message had not yet
+  done stays undone. The messages 1 and 0xf, create and paint, take another library route (`L24618`), not read. In the idle step the catch-all `L23212` puts the desktop back and throws again, which ends the
+  program (Medium: the frames above it are the entry's). The frames above the loaders of the start-up were not surveyed.
+- Text of that box. `L24619` reads string 0xf1a0 plus the cause. `rom.exe` has no string table: its resource types are 1, 3, 5, 12 and 14. The text is then empty.
+- Registry files. `R1452`, the opener of `.reg` files and movie sidecars, writes " Could`t create registry file :" and one of the fixed texts of `L24620` into an exception of the class `CRegException`.
+  That type is not a `CException*`, so the wrapper lets it pass. Its ten handlers sit in `R1470`, `L24524`, `R0124`, `R1471`, `R0274` and `R0116`; each cleans up and shows nothing; that of `R1471` prints "SCRIPT: Cannot load script" to the standard output. Everywhere else the entry
+  filter `L22304` calls the runtime's terminate, the abort (Medium: no other catch-all was surveyed). So none of the fixed texts of `L24620` is shown by a routine read here.
+- `L24621` has no call and no pointer in the image.
+
+**Confidence.** High for the tests, the throws and the handler types. Medium for the visible result: the empty text rests on the missing string table and on library behaviour, and nothing was run.
+
+**Unknown.** The look of the box. Run: a copy of the EN install without the loose or packed `main\text` file of one tavern person; open the tavern, speak to the person, read the box; then the same with `graphics\units\units.reg`
+damaged and a normal start.
+
+**Extends.** `MENU-306`, `TOWN-728` and `VIDEO-083`, which leaves open what lies above the callers of a missing sidecar: nothing that handles its type.
+
+### SESS-340
+
+Windows `evidence/nav/r8-rom1/q14-*.txt`, `r10-rom1/q14-*.txt`, `r11-rom1/q14-*.txt`.
+
+- Name. The format at `L24622` takes the directory from GetTempPathA and N, the word at the unit's +4.
+- Condition. `R0745` calls the writer `L24623` at `L24624` when its first argument, a name, is not 0. Two callers pass a name: `R0892` and `R0389`. Both need the unit's word +0x18c to hold bit 0x1 or 0x10
+  and bit 0x8, "changed". They clear bit 0x8 after the write. The dialogue caller `L03437` passes no name.
+- Overwrite. The file is opened with mode 0x1001, create and write, which cuts an existing file to 0 bytes.
+- Contents. 54 header bytes, of which only the width and the height are set; the others are what the stack held. Then width times height pixels of 3 bytes, the top row first. Then width times height bytes.
+- The last block is the hit map of `HERO-FIGURE-058`: one equipment slot number per pixel.
+- Reader. `L20570` loads the file back when the shown unit changes and bit 0x8 is clear. A missing file gives "FATAL ERROR: can't load" and the abort.
+- Exit. The teardown at `L24625` finds `allods*.$$$` in the temporary directory and deletes each.
+
+**Confidence.** High for the name, the condition, the layout and the reader. Medium for deletion on every exit: an abort does not reach the teardown.
+
+**Extends.** `HERO-FIGURE-058`.
+
+### SESS-341
+
+Windows `evidence/nav/r8-rom1/q15-*.txt`, `r9-rom1/q15-*.txt`.
+
+- Reach. The reader `L24626` is called only by the class's Serialize slot `L24627`. Objects of the class (vtable `L24628`) are built at `L24629`, in the screenshot `R1200`, and at `L24630`, in the factory
+  `L24631`. The screenshot calls the writer `L24632`. The factory has no caller and no pointer.
+- Tests. The first read must give 14 bytes, else the text at `L24633`. The next two must be "BM", else "Invalid bitmap file" (`L24634`). The reader then returns 0. A read exception gives the text at `L24635` (`L24636`).
+- The later reads, of the information header, the palette and the pixels, are not tested. A file cut after its header would keep what the buffer held.
+- The game's `.bmp` pictures go through `R1176` and `R1152` instead, which test no signature.
+
+**Confidence.** High for the tests and the call sites. Medium that the reader is not reached: an indirect call through a computed pointer is not excluded.
+
+### SESS-342
+
+Windows `evidence/nav/r7-rom1/q16-*.txt`.
+
+- Kind. `L24637` looks for the parts anywhere in the name, in the order `.pcx`, `.ppm`, `.bmp`, `.dib`; the first hit decides. The comparison is exact in letter case.
+- No part found: it throws "Unknown file type in CPixMap::Load.".
+- Only kind 1 is read (`L24638`). The bodies for kinds 2 and 3 return 1 and load nothing.
+- Callers. `L24639`, in `L24640`, has no caller. `L24641`, in `L24642`, is called from `L24643` and `L24644`, the texture code of the class of `VIDEO-113`.
+- So no file is asked for, and no missing `.ppm` file can be seen by the player.
+
+**Confidence.** High for the reader. Medium for the reach: it rests on `VIDEO-113`.
+
+## Receivers of a chat line (EXP-0772)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESS-349 | ROM1 chat: "Name: text" goes only to that player and sender, name cut, if the text before the first colon is a player name, case included. Otherwise the whole line goes to all, except "#" commands and ":" team lines (receivers Medium). | High / Medium | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
+
+### SESS-349
+
+Windows `evidence/nav/r24/{colon,paint,producer}.txt`, `r25/{stricmp,arm,c-chat}.txt`, `r26/chatclose.txt`.
+
+- Comparison. `L24645` takes the text before the first ":" of the first row, trims both ends and compares it whole with the name `+0x10` of every entry of `view+0x9a4`. The compare
+  `R0751` keeps case.
+- Drawing. With a match the part before the colon has the colour ramp of that player and the index stands in `+0x90`. Without one the line has the ordinary colour and the index is -1.
+- Sending. The close arm `L24646` turns -1 into 0 and calls `R2123(text, index)`. With an index other than 0 the text behind the colon is sent, its leading blank kept, and the player's
+  number goes to message field `+0xa`. With 0 the whole text is sent, name included, and `+0xa` is 0.
+- A match with entry 0 counts as none.
+- Server arm `L09396`, in this order:
+
+| Line | Receivers |
+|---|---|
+| begins with "#" | none; the command parser (`MENU-099`) |
+| begins with ":", and `[L00004]` is not 0 | every player toward whom the sender's relation byte has bit 2; the text keeps its colon |
+| field `+0xa` above 0 | two sends, to the sender and to that player |
+| any other | one send with receiver number 0 |
+
+**Confidence.** High for the comparison, the cut and the four arms. Medium for who sees the line: receiver number 0 as "all" and the clients' own handling were not followed here.
+Read past the preregistered window limit (plans r26 to r30, `AMENDMENT.md`): the chat close arm that turns -1 into 0 and calls `R2123` (r26).
+
+**Unknown.** The line on the receivers' screens. Run: three EN originals in one game, players A, B and C; A sends "B: one", "b: two" and ":three"; read the message rows of all three.
+
+**Amends.** `MENU-099` (its ":" arm).
+
+**Extends.** `TEXT-206`.
+
+## Program end, sound start and the unused title (EXP-0769)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESS-331 | ROM1 "No Name": the program copies the text to `L24647` once at start and nothing found reads it. No save gets this label (Medium for a computed pointer). | High / Medium | ● active | [EXP-0769](../experiments/EXP-0769-rom1-menus-town/) |
+| SESS-332 | ROM1's normal end deletes every `allods*.$$$` in the temporary folder, another running copy's too (Medium); a refused delete is passed over. It writes the fame file and tries to save its option values (the effect Unknown, `MENU-318`). | High / Medium | ● active | [EXP-0769](../experiments/EXP-0769-rom1-menus-town/) |
+| SESS-333 | ROM1: if the sound device does not open, a box "Error Initializing Sound:" with a reason appears, possibly again on a later start arm (Medium), and the game goes on silent. Later failures (music, file, sample, play) show nothing. | High / Medium / Unknown | ● active | [EXP-0769](../experiments/EXP-0769-rom1-menus-town/) |
+
+### SESS-331
+
+Windows and censuses `evidence/nav/r1-rom1/q5-*.txt`.
+
+- `L24648` copies "No Name" (`L24649`) to `L24647` and stores 1 at `L24650`. Its one caller is the static initialiser `L24651`.
+- The text is in the image once. The census of absolute operands and immediates over `L24647`..`L23357` finds these two stores and no other
+  use; the dword census finds no pointer to it.
+- The Save dialog cannot save an empty title: its button is disabled while the line is empty (`MENU-472`).
+
+**Confidence.** High for the direct references. Medium that no code reaches the buffer through a computed pointer.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MENU-472`.
+
+### SESS-332
+
+Windows `evidence/nav/r2-rom1/q6-*.txt`, `r3-rom1/q6-*.txt`, `r4-rom1/q6-*.txt`.
+
+- Delete. The exit slot `R2342` asks for the temporary folder, forms `%sallods*.$$$` and calls DeleteFileA for each file found. It makes no
+  test of owner, date or number and ignores the result, so a file that cannot be deleted stays and the loop goes on.
+- The files. The inn page `R0892` and the character page `R0389` name `allods%d.$$$` with the unit's number word. The unit routine
+  `R0745` composes the figure there and its tail `L24624` writes it through `L24623`, which creates, writes and closes the file. The
+  page then loads it by name. The names do not differ between two copies.
+- A page that finds its file missing gives the fatal message of `L20570` and aborts.
+- Written at the end: `famehall.dat` and the option values at the destruction of the window (`R0805`; `MISSION-170`, `MENU-318`), and the
+  framework's own values by `L24652` when its lists are set.
+- Way. The delete runs when the message loop ends (`L24653`) and when the start fails (`L22607`). A fatal error through `R0754` ends in
+  `_abort` and does not reach it; an end from outside does not either. Files left by such an end are deleted at the next normal end.
+
+**Confidence.** High for the pattern, the loop and the maker. Medium for two copies: a file is open only while it is written, so the other copy's files should go; no run was made. Whether a second copy can start was not read.
+
+**Unknown.** Whether the registry values arrive: the key is opened for reading only (`MENU-318`). Run: start two EN copies, open the character
+page in both, quit one, and list the folder; then change the hero's items in the other and open the page again.
+
+**Extends.** `MISSION-170`, `MENU-318`.
+
+### SESS-333
+
+Windows `evidence/nav/r2-rom1/q7-*.txt`, `r3-rom1/q7-*.txt`, `r4-rom1/q7-*.txt`.
+
+- Start `R2048` calls `R0576`: create the device, set the cooperative level 3, make the primary buffer, then set the format, 22050 Hz
+  16-bit stereo first, then 8-bit, then mono, then 11025 Hz. Any failure that is not cured returns its code and leaves no device.
+- On a code the start shows a MessageBoxA with `Error Initializing Sound: \n %s` and a line of its own table `L24654`. Code 0x88780078 gives
+  "No sound driver is available for use."; an unlisted code gives "Unknown Error.". The result is not read and the start goes on.
+- Without a device every request returns at once (`TOWN-731`). A refused music buffer leaves its pointer 0 (`R2108`). A missing file or a refused
+  sample buffer leaves the sample empty (`L22792`). The results of volume and play are ignored (`R0386`, `R1919`). None of them shows
+  or writes a text.
+- `R2048` has three calls: the program start (`L13607`), the frame's arm 0x438 with argument 2, sent by the logo page (`L23064`), and the arm
+  0x435 (`L23065`). Each would show the box again.
+- `L24655`, `L24656` and `L24657` carry the same kind of text for the picture device. All their callers lie in `L16184`..`L24658`.
+
+**Confidence.** High for the box, its text and the silent paths. Medium for a second box: which starts pass the logo page was not read.
+
+**Unknown.** How the box looks over a full-screen window. Run: EN original on a machine with no sound device, start the game, note the box and
+whether a second one comes after the logos.
+
+**Amends.** `TOWN-731` (its "reported once at program start"). **Extends.** `MENU-176`.

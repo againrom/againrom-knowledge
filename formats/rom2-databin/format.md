@@ -491,3 +491,12 @@ candidate, copied by the base copy, and still takes the [min, max] price test (R
 - Second game: a creature's weapon of attack type below 10 from its Units row is added once, at the end of the template loader, as raw bytes modulo 256 onto the coded pair, and the sum is not coded again: each weapon point counts 15 for a coded pair. A_Skeleton.5 with its bow strikes 300 to 600 before armour, not 195 to 390 (R2-ENGINE-5881, High, amending R2-ASSET-343).
 - Second game: of a creature's record only the physical pair is scaled. Defence +0xbe, absorption +0xc0, to-hit +0xa6 and health +0x94, +0x96 are plain signed words; the second pair +0xb7, +0xb8 raw bytes; the elemental pair +0xb9, +0xba negated bytes read as unsigned. No other code was found (Medium) (R2-ENGINE-5885, High / Medium).
 - Second game: the server sends a creature's damage only to its owner, as two bytes: the coded pair plus the second and elemental parts. For another player's creature the panel decodes the client's own copy of the row pair, without the weapon: A_Skeleton.5 reads 195 to 390 (other senders: Medium) (R2-ENGINE-5887, High / Medium, amending R2-ENGINE-1607, R2-ASSET-343).
+- Second game (EN): an effect "a-b" splits at the first dash; stored are a and b-a, one byte each. For the key `damage` only a is added; the five elemental keys use both. "10-5" gives an element 10..261 (Medium); no dash gives nothing (R2-ENGINE-6000, High / Medium).
+- Second game (EN): the table turned into running sums is the item effect table (Magic), columns 4..27, only when read as text; the installed data.bin never falls there, so holds the sums already (Medium). Weights by item kind; a negative cell is 0 (R2-ASSET-494, High / Medium).
+- Second game (EN): eleven text tables in `World\Data\` are read only when data.bin is neither loose there nor in world.res; all eleven must exist, then a loose Data.bin is written. The .reg route has no direct caller or stored address (Medium) (R2-ASSET-495, High / Medium, amending R2-ENGINE-4731).
+
+- Second game: the loader of Items.reg, Shapes.reg, Materials.reg, Buildings.reg and Spells.reg has no caller and the writer of `Data_updated.lst` jumps to its end, so no value comes from these files (R2-ENGINE-6124, High).
+
+## Shop, square and inn rooms (additions, set 5)
+
+- ROM2 (EN = RU) the 1,024-double table is a bell curve, 1/exp(x^2) for x from -1.6 to 1.6, in the generator of the shop stock. The only search in it serves a fill routine without a caller, so no goods are chosen by it (Medium). (R2-ENGINE-6094, High / Medium)

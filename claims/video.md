@@ -1433,3 +1433,101 @@ Instrument: Capstone linear decode of `R0484..L20546` (four windows, passes N12 
 **Amended.** The routine that holds the call `L20545` is the map view's message routine `R0333`, arm 0x484, not `R0374`
 (`MISSION-171`, `claims/retracted.md`). The owner runs from the frame routine, reached by the
 paint arm 0x402 and by the own-paint slot, which answers the caller part of the Unknown in part. The draw forms and their order stand.
+
+## Display driver, mode, window and the unused display class (EXP-0770)
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| VIDEO-108 | ROM1 takes the default display driver and one mode, W by H by 16, with no fallback and no list (Medium). The size comes from `-800`, then `-1024`, then `-640`, then the registry text RESOLUTION, else 640x480. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| VIDEO-109 | The switches `-systemmemory` and `-emulation` change nothing in ROM1: each is searched for at one place, in the start of a display class that no direct write selects (Medium). | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| VIDEO-110 | Under `-window` ROM1's window keeps the full-screen form: a popup without caption or frame at 0,0 with the chosen size, not a fixed 640x480. Picture and pointer use screen coordinates and do not follow a moved window (Medium). | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| VIDEO-111 | At start ROM1 sets exclusive level and mode once, twice if the red mask is empty in its low 16 bits; under `-window` once, only in that case. It never resizes in play. A call restores the mode only on the crash route (exit: Medium). | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| VIDEO-112 | On a 256-colour desktop ROM1 leaves no palette entries to the system: an 8-bit surface has an empty red mask (Medium: the system's), so it sets its 16-bit mode, `-window` too. No reached routine keeping them was found (Medium). | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| VIDEO-113 | ROM1's texture cache is not used: it is part of a second display class made only when bit 1 of `L10964` is set, and no direct write sets that bit under any start option (Medium: computed pointers). | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+
+### VIDEO-108
+
+Windows `evidence/nav/r3-rom1/q2-*.txt`, `r4-rom1/q5-window.txt`, `r4-rom1/q6-*.txt`, `r5-rom1/q3-*.txt`, `r6-rom1/q3-*.txt`.
+
+- Driver. DirectDrawCreate gets a null identifier (`R1691`). No enumeration of drivers or modes is on this path.
+- Size. The window constructor `R0341` stores the width at `L00618` and the height at `L01259`; each word has this one store. The depth word `L23357` is 16.
+- The three switches are searched in the command line in the order given; the first found decides. Else the registry text at `L09492` is searched for `-800` and `-1024`.
+- When the mode is set. First when the primary surface's red mask has no bit in its low 16 bits (`R1242`), then once more for every start without `-window` (`L23360`).
+- No other size, depth or driver is tried when the mode fails: the program ends (`SESS-338`).
+- The driver and mode lists found in the image belong to the class of `VIDEO-113`.
+
+**Confidence.** High for the calls and the order. Medium that no list is reached: `VIDEO-113`.
+
+**Extends.** `SPR256-144`.
+
+### VIDEO-109
+
+Windows and references `evidence/nav/r5-rom1/q4-*.txt`, `r6-rom1/q4-*.txt`.
+
+- References. The text `-systemmemory` (`L24707`) is used at `L24708` and `-emulation` (`L24709`) at `L24710`. Both are in `L24711`, the start of the class of `VIDEO-113`.
+- Meaning there. `-systemmemory` sets the class's dword +0x12b4, which adds the system-memory flag 0x800 to each surface (`L24712`). `-emulation` picks the emulated device.
+- Beside the size switches of `VIDEO-108`, the live path reads `-window` and `-safevideo`, which sets `L18118`, read only by the copy routine `R0353`.
+
+**Confidence.** High for the references. Medium for "nothing": it rests on `VIDEO-113`.
+
+**Extends.** `MENU-113` and `VIDEO-077`.
+
+### VIDEO-110
+
+Windows `evidence/nav/r4-rom1/q5-*.txt`, `r5-rom1/q5-*.txt`, `r6-rom1/q5-*.txt`.
+
+- Window. `R0341` makes it with style 0x80000000, the rectangle 0, 0, W, H and the name "Allods". The same call serves both modes. W and H are those of `VIDEO-108`.
+- Client area. With no frame it equals the window.
+- Move and size. The game's own calls that move or size a window are in the class of `VIDEO-113` only. The popup has no caption to drag.
+- Picture. The present routine copies to the primary surface at the rectangle's own coordinates, without adding a window position.
+- Pointer. The position is the screen position (`MENU-497`); no conversion to the window was found.
+- Clip. `R2110` confines the pointer to a rectangle and `R0111` puts the saved one back.
+
+**Confidence.** High for the window, the picture and the clip. Medium that nothing moves the window: another program can. Medium for the picture and pointer of a moved window: read from the coordinates, not run.
+
+**Unknown.** What raises the window was not read.
+
+### VIDEO-111
+
+Windows `evidence/nav/r3-rom1/q2-*.txt`, `r4-rom1/q6-*.txt`, `r5-rom1/q6-*.txt`, `r6-rom1/q6-*.txt`, `r26-rom1/q6-*.txt`.
+
+- Start: normal level (8), primary surface. If the red mask is empty in its low 16 bits: free the primary, exclusive level 0x11, mode, primary.
+- Then, without `-window`: free the primary, level 0x11, mode, primary once more (`R1692` at `L23360`).
+- So with `-window` on a 16-bit desktop neither the exclusive level nor the mode is set at start. `R1691` itself does not look at the switch (`L23714..L24713`).
+- Play. No size change was found: the size words have one store each, at start. A lost primary surface leads to the same level and mode again, under `-window` too (`SESS-338`).
+- Crash. `R1694` frees the primary, takes level 8, restores the desktop mode and makes the primary again. Its one caller is `L23212`, the catch-all of the idle step, which then throws again.
+- Normal exit. `L24714` calls `L24715`, which releases the DirectDraw object. The game makes no restore call there; that the system then restores the mode is Medium.
+- Focus. A change of focus sets only the frame's active word (+0xbc). The next draw after it comes back restores lost surfaces (`SESS-338`).
+- The abort routes of `SESS-338` and `SESS-339` outside the idle step call no restore.
+
+**Confidence.** High for the calls and their order. Medium for the desktop after a normal exit: the system restores the mode when the object goes, which is library behaviour and was not run.
+
+**Unknown.** The desktop after an abort box. Run: that of `SESS-338`.
+
+### VIDEO-112
+
+Windows `evidence/nav/r6-rom1/q7-*.txt`, `r7-rom1/q7-gdi.txt`, `r6-rom1/q3-*.txt`.
+
+- `R1242` returns the low 16 bits of the primary's red mask. 0 leads to the mode call with 16 bits a pixel.
+- GetSystemPaletteEntries is called at `L24716`, in a routine without a caller, and at `L24717` and `L24718`, in the class of `VIDEO-113`.
+
+**Confidence.** High for the test and the call sites. Medium for the zero mask of an 8-bit surface, which is the system's, and for the reach.
+
+**Unknown.** The run. EN original on an 8-bit desktop with `-window`: read the desktop depth after the start.
+
+### VIDEO-113
+
+Windows and lists `evidence/nav/r3-rom1/q2-*.txt` to `r6-rom1/q2-*.txt`, `r7-rom1/q8-*.txt`, `evidence/census/inbound-display-owner.tsv`.
+
+- The class. 0x12fc bytes, constructor `R0304`, made at `L24719` in `R1691`. It holds the driver and mode lists, the emulation choice, the texture cache, the palettes, its own error texts and its own window sizing.
+- The bit. Two direct writes: 0 at `L10967` and OR 1 at `L10970`. The second sits inside the arm that already needs the bit.
+- Block copies. The three copies that start at `L01509` (`L24720`, `L24721`, `L24722`) move 0x1b dwords and end at `L24723`, below the word.
+- Pushed address. The 12 pushes of `L01509` go to no routine of the game: ten to the surface method +0x64 (lock) and two to the object method +0x18 (new surface). The five outside the class's arms first store the size 0x6c,
+  which ends below the word (`evidence/nav/r27-rom1/q8-push-*.txt`).
+- Inbound calls. 20 direct calls lead from outside into `L01319..L24724`. Each lies behind a test of the bit. `L24725` is gated through the callers of `R0355` (`r26-rom1/q5-cf30.txt`).
+- The text "Can only load %i textures" is therefore never shown. Its test compares the count with 14 and prints 15.
+
+**Confidence.** High for the writes, the copies and the calls. Medium for "never": a write through a computed pointer, or by a system method beyond the size it is given at a pushed `L01509` (`MAGIC-738`), is not excluded; the one push of
+`L01503` was not followed.
+
+**Extends.** `MAGIC-738`, whose three unread copies and unread receivers of the pushed address are read here.

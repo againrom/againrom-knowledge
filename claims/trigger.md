@@ -1133,7 +1133,7 @@ remain unwitnessed; row resolution does not establish them.
 | TRIG-CHECKCOUNT-132 | Check 20 counts owner-matching payloads with a positive signed word. | High / Unknown | ● active | [EXP-0566](../experiments/EXP-0566-script-arms/) |
 | TRIG-CELLRESULT-133 | Check 22 reports a found object even when relocation is refused. | High / Medium | ● active | [EXP-0566](../experiments/EXP-0566-script-arms/) |
 | TRIG-ARMCENSUS-134 | The installed script census covers 38 EN and 34 RU maps. | High | ● active | [EXP-0566](../experiments/EXP-0566-script-arms/) |
-| TRIG-ACTIONWRITE-135 | Actions 1 and 31 update counters or a virtually selected payload. | High / Medium / Unknown | ● active | [EXP-0566](../experiments/EXP-0566-script-arms/) |
+| TRIG-ACTIONWRITE-135 | Actions 1 and 31 update counters or a virtually selected payload. | High / Medium / Unknown | ● active (amended) | [EXP-0566](../experiments/EXP-0566-script-arms/) |
 | TRIG-GROUPBOUNDS-136 | Group dispatch retains byte parameters and an unchecked empty-17 path. | High / Medium | ● active | [EXP-0566](../experiments/EXP-0566-script-arms/) |
 
 ### TRIG-ARMCOVER-129
@@ -1203,6 +1203,8 @@ Action 31 calls R0169. It walks the same global-root list as TRIG-CHECKCOUNT-132
 **Confidence.** High for the complete 97-byte body's local traversal, gate and store, and for action 1's inline increments, in the equal EN/RU image. Medium for action 31's composed effect because its virtual call was not resolved. Unknown for the payload class, virtual predicate and +0x80/+0x88 semantic identities. The +0x88 address alone does not identify actor Mind.
 
 **Unknown.** The call at L15944 and the list-producing/constructor population must establish the virtual targets and typed fields. Null root/list pointers and cyclic lists have no local handling. No statement that the virtual call sends nothing is made.
+
+**Amended.** By `UNIT-759`: the payloads of action 31 are the structures of `[L00285]+0x14`; the call is the Outpost question of `UNIT-376`, `+0x80` is the Group number and `+0x88` the countdown to its return (Medium that no other class answers 1).
 
 ### TRIG-GROUPBOUNDS-136
 
@@ -1697,3 +1699,55 @@ drawable map": it rests on `UNIT-712`, and no census of removals was made. Wheth
 **Unknown.** Nothing the question asks.
 
 **Extends.** `UNIT-712`, `TRIG-OFFMAP-041`, `TRIG-RETURN-042`, `TRIG-MAPGROUP-043`.
+
+## A second script loader with no call found (EXP-0771)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-291 | ROM1 has a loader of mission variables from `World\Mission\scr_<name>.reg` (`R1471`). No direct call or stored pointer to it was found (Medium: computed addresses) and neither install holds such a file; no start was found that runs it. | High / Medium | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
+| TRIG-292 | ROM1 `L24684` numbers Players, Groups and Units from 1 in list order and files them in three hash tables. A script line names each by one byte per part. Only the uncalled loader `R1471` uses them (Medium). | High / Medium | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
+
+### TRIG-291
+
+Windows `evidence/nav/q7-*.txt`; file names `evidence/scan/scr-names-ru.tsv`, `scr-names-en.tsv`.
+
+- Callers. `R1471` has no direct call and its address stands in no dword of the image. `L24685` has one direct call, inside `R1471` (`L24686`).
+- What it would do. It builds the three tables of `TRIG-292`, takes the map name up to the first dot and opens `World\Mission\scr_<name>.reg`. It reads the lines of the
+  checks, the instants and the patterns, then the variables last, and frees the tables.
+- The variables. `L24685` reads the integer arrays Variable and Value. When one is missing or their lengths differ, it stores nothing. Otherwise each value goes to
+  `[this+0xbd34+4*Variable]`. The number is not compared with 100, so a larger one would write past the slots of `TRIG-STORE-002`.
+- Files. In the top-directory files of both installs (.res, .alm, .lm, .exe, .ini, .reg) the four letters occur twice, in picture data of `graphics.res`; `rom.exe` holds the format
+  string once.
+- So (Medium, as the reach above) the presets of a start are those of the map's own nodes (`TRIG-COND-003`, `SAV-651`). A LOAD restores the slots from the save.
+
+**Confidence.** High for the body, the missing bound and the file search. Medium that nothing reaches it: calls are the decoded direct ones and pointers are whole dwords; a computed
+address was not excluded.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TRIG-COND-003`, `TRIG-STORE-002`, `SAV-651`, `RES-DIR-037`.
+
+### TRIG-292
+
+Windows `evidence/nav/q9-*.txt`.
+
+| Table | Entry | Key |
+|---|---|---|
+| `+0xbcec` | Player | player |
+| `+0xbcd0` | Group | player x 256 + group |
+| `+0xbcb4` | Unit | player x 65536 + group x 256 + unit |
+
+- Numbers. Each part counts from 1 in list order: Players in the list `+0xbd1c`, Groups in `Player+0x24`, Units in their Group.
+- Width. The builder adds the counts without a bound. A Group with more than 255 units carries into the group part and shares keys with the next Group.
+- Lookup. The bucket is the key divided by 16, modulo the bucket count; the key is compared whole. A missing entry returns 0.
+- Users. The direct calls of the lookups are in the line readers of the checks (`R0396`) and of the instants (`R0397`), and in the builder. The line readers are called from
+  `R1471`, which has no call found (`TRIG-291`).
+- A missing subject. A check with a missing unit, Group or Player prints "SCRIPT: Cannot retrieve ..." and is dropped. An instant is dropped without a line when its first subject is
+  missing and prints the line for its second.
+- A map's own script does not use these numbers: the map loader binds its nodes by the ids in the map (`TRIG-BIND-063`).
+
+**Confidence.** High for the keys, the count, the missing bound and the lookup. Medium that nothing live uses the tables (direct calls and whole dwords only).
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TRIG-BIND-063`.

@@ -3409,3 +3409,81 @@ Windows `evidence/nav/r18-rom1/q10-*.txt`.
 **Unknown.** Nothing the question asks.
 
 **Amends.** `ITEM-DOC-053` (the routine's store into the slot does not serve this item).
+
+## Shop double click, right button and the order of the stock (EXP-0769)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-356 | ROM1 shop: a double click on tray, shelf or shown pack moves one piece at once. It equals neither one nor two presses; those take nothing. The right button does nothing on all three. | High / Medium | ● active | [EXP-0769](../experiments/EXP-0769-rom1-menus-town/) |
+| SHOP-357 | ROM1: the price-only sort orders the list of candidates before the draw, never a shelf. It runs for armour, weapons and magic, not for books. The drawn stock is sorted by `SHOP-155`; equal items keep no order. | High / Medium | ● active | [EXP-0769](../experiments/EXP-0769-rom1-menus-town/) |
+| SHOP-358 | ROM1 stock generator: the 1024 doubles are exp(-x*x) for x from -1.6 to 1.6, made anew for each stock. Their only reader has no caller, so the table changes no goods, chances or prices (Medium). | High / Medium | ● active | [EXP-0769](../experiments/EXP-0769-rom1-menus-town/) |
+
+### SHOP-356
+
+Windows `evidence/nav/r6-rom1/q10-*.txt`, `evidence/nav/r8-rom1/q10-*.txt`. Tables: tray `L09938`, shelf `L09867`, pack `L09923`.
+
+- Right button. Slots `+0x60`, `+0x64` and `+0x68` (press, release, double click) of the three tables are `L13928`, `L24659` and `L24660`. Each
+  returns 1 and does nothing.
+- One press stores the index of the cell (`R1753`). Two slow presses store it twice. The item is taken by a move with the button down
+  (`SHOP-204`).
+- Double click. The second press arrives as 0x203 and goes to slot `+0x5c`, `L09947` for all three (the tray through `L24661`). It never reaches
+  the press slot. On an item it takes one piece, also with Shift down, and puts it:
+
+  | from | to |
+  |---|---|
+  | tray | back to its origin: the figure, the pack or its shelf |
+  | shelf | the tray |
+  | pack | the figure, by the carried-item action (`MENU-145`) |
+
+- Full tray. From a shelf the piece is taken first and the room is tested after (`L01290`). With no room the slot ends with the piece in
+  the hand, and the release of the same click returns it to the shelf.
+- On an empty cell or a scroll arrow the double click does nothing. A quick second click on an arrow is thus not a second scroll step.
+
+**Confidence.** High for the slots and the arms. Medium for the piece that comes back from a full tray: the release was read, not run.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SHOP-204`, `SHOP-SOUND-135`, `MENU-145`, `SHOP-226`.
+
+### SHOP-357
+
+Windows and callers `evidence/nav/r6-rom1/q12-*.txt`, `evidence/nav/r7-rom1/q12-*.txt`.
+
+- `L24662` compares the price `+0x1c` alone and is passed only by `R2183`. The one caller of `R2183` is the end of the walk `R1713`
+  (`L24663`).
+- Shelves. The walk is called for armour (mode 1), weapons (mode 2) and magic (mode 6: twice, so the whole list is sorted again after the
+  weapons are added). The book and wand builder `R1036` does not call it.
+- Order in time. Walk, price sort, draw `R1711`, then the sort of the drawn list `R2182` (`L17112`) with the keys of `SHOP-155`: suitability
+  bit, row, price.
+- Effect. The draw takes a uniform index. The price order decides which item a given random number names. It changes neither the chance of
+  an item nor the order on the shelf.
+- Equal prices. The comparator returns 0. `L17107` is the C library sort: up to eight elements by moving the first greatest to the end,
+  more by parting around the middle one. It keeps no order of equals, but the same input gives the same result.
+- The other caller of `R2182`, `L17111`, lies in `R1779`, which has no caller (`SHOP-358`).
+
+**Confidence.** High for the callers, the modes and the order in time. Medium that no computed call reaches the comparator.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SHOP-155`, `SHOP-118`, `SHOP-154`.
+
+### SHOP-358
+
+Windows and callers `evidence/nav/r6-rom1/q13-*.txt`, `evidence/nav/r7-rom1/q13-*.txt`, `evidence/nav/r8-rom1/q13-readers.txt`.
+
+- Fill `L24664`. It sizes the array to 0x400 and stores for each index i the value of `L24665` at 3.2 / 1024 * i - 1.6. `L24665` returns 1 divided
+  by the C library exp of the square. It then stores the value at 1.6, exp(-2.56), at `+0x18`. The routine has no branch but the loop, so the
+  size and the constants are the same on every path.
+- Callers: two constructors. `L24666` is called once, by the stock generator `R1500` (`L24667`). `R1712` has no caller.
+- Readers. The element accessor `L24668` is called by the fill and by the search `R2343` only. That search is called by `R1779` only, and
+  `R1779` has no call and no pointer in the image (`SHOP-146`).
+- The live walk `R1713` uses the count 1024 for the step `+0x48`; its reader is again `R2343`.
+- The live draw `R1711` takes a uniform index and reads neither the table nor `+0x18`. The bell curve belongs to a draw around a wanted price that
+  the program does not use.
+
+**Confidence.** High for the values, the callers and the direct readers. Medium for "changes nothing": a computed call to `R1779` is outside the
+census.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SHOP-146`, `SHOP-118`.

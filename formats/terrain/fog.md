@@ -290,3 +290,8 @@ with him does not (UNIT-673, High / Medium).
 The shroud is drawn in 32 columns per cell. Column k takes left + k/32 of the difference for its top and its bottom value, so the value of the right corner is
 never reached. Down the column the first pixel takes the top value plus half a level, and the level is the whole part. The ground light uses the same columns.
 — ANIM-574
+
+## The plane of the sight object with no live fill found (first game)
+
+- The two disc stamps on the 256x256 plane at the start of the sight object have no live path, and no reader of that plane was found (UNIT-760, High / Medium). Sight uses
+  the byte map and the line-of-sight planes only.

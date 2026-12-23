@@ -216,3 +216,5 @@ R2-ENGINE-1306, R2-ENGINE-1844, R2-ENGINE-1845 [mode names partially retracted, 
 The application mode word +0x5d8 is 0 for a joined client, 1 for a host with its own player, 2 for the campaign and 3 for a server-only process (R2-ENGINE-5220, High / Medium; the mode names in R2-ENGINE-1845, R2-ENGINE-5011 and R2-ENGINE-5016 are partially retracted).
 
 - Second game: a message without a part 1 for the hero opens with "Nothing to say"; Ok goes on to part 2 when there is one (R2-ENGINE-5833, High / Medium, amending R2-ENGINE-2759).
+- Second game: a page of six pictures of `graphics\interface\logo` opens on window message 0x427 only, which no instruction holds, so it is not shown (Medium) (R2-ENGINE-6116, High / Medium).
+- Second game: a film on a screen of another format than 555 or 565 shows "Unsupported pixel format." once for each file and goes on with mask 0 (at 8 bits mask 0 and no box); only `-window` on a 24- or 32-bit desktop leads there (Medium) (R2-ENGINE-6117, High / Medium).

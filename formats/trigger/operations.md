@@ -251,3 +251,8 @@ type-9 value below 10000 that no object carries. — TRIG-241
 
 See [map presence and group operations](groups.md) for placement/removal,
 cell record operations, member commands, ownership moves and population checks.
+
+## A script loader without a caller (first game)
+
+- A loader of `World\Mission\scr_<name>.reg` with its own numbers for Players, Groups and Units exists, but no call of it was found (Medium) and neither install holds such a file;
+  no start was found that runs it. A map's own nodes are the script of a start (TRIG-291, TRIG-292, High / Medium).

@@ -1326,3 +1326,10 @@ An action number whose node was not built is appended to the trigger as subscrip
 - Second game: the installed maps place four units at health 0, all of kind 1: unit 7 on map 101, units 46 and 47 on map 30 and unit 44 on map 50; checks 5 and 6 name unit 7 only (Medium: the two persons' kind) (R2-ENGINE-5806, High / Medium, amending R2-ENGINE-5703).
 - Second game: the action-25 cells of maps 93 to 96 lie under Teleport Pads whose blocking mask is 0, so the event writer accepts them (Medium: by reading) (R2-ENGINE-5807, High / Medium, amending R2-ENGINE-4852).
 - Second game: LOAD resolves script references by the same compiler as the build; a unit number below 10001 finds a body in the corpse list and, by the owner's list, a unit off the map (Medium), a companion name finds no body, and for a unit that is gone the check or action is dropped (R2-ENGINE-5903, High / Medium, amending R2-ENGINE-5801).
+- Second game: the ten area entries at Session +0xc554 are never filled or tested, and no map record leads to them (Medium); in the test itself both the box edge and the exact radius are outside (R2-ENGINE-6034, High / Medium).
+- Second game: the script tables by player, group and unit number serve only `World\Mission\scr_*.reg`, whose loader has no caller (Medium). A map's script resolves by the map's own IDs, so more than 256 groups or units meets no limit there (R2-ENGINE-6035, High / Medium, amending R2-ENGINE-2113).
+- Second game: the routine listing script actions of operation 0x25 as words has no caller (Medium), so no list gets them; the runner reports a bad instant and goes on (R2-ENGINE-6036, High / Medium).
+
+## Shop, square and inn rooms (additions, set 5)
+
+- ROM2 (EN; RU equal but for offsets) a shortened strip shows its last full view at once, no empty cell after the last item while the list fills it (Medium that no path skips the clamp). Place is per unit; a new shelf category starts at 0. (R2-ENGINE-6080, High / Medium)

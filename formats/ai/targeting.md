@@ -965,6 +965,7 @@ ROM2 EN shop spell book is the mission's: icons, covers, popup; a left press pic
 - Second game: a dead unit leaves its owner's list for the corpse list at the next actor pass; a raised body is a new unit of the caster's player; a player who leaves takes the units of his list, not his bodies (EN) (R2-ENGINE-5905, High / Medium).
 - Second game: record 0x8c builds picture 30 for a caster that is no unit, with counter -1 and lifetime 13; the chain goes to the listed victims, so with none it draws nothing (Medium); a mark's update without a target runs only its lifetime (R2-ENGINE-5907, High / Medium, amending R2-ENGINE-994).
 - Second game: LOAD resolves script references by the same compiler as the build; a unit number below 10001 finds a body in the corpse list and, by the owner's list, a unit off the map (Medium), a companion name finds no body, and for a unit that is gone the check or action is dropped (R2-ENGINE-5903, High / Medium, amending R2-ENGINE-5801).
+- Second game: the network character list shows 14 rows of 16 pixels; a held arrow does not repeat, a double click is one more press, a press on an empty place changes nothing (R2-ENGINE-6058, High, amending R2-ENGINE-5901).
 
 ## Victim on the pursuer's centre (first game)
 
@@ -974,3 +975,33 @@ The heading of the zero vector is 224 and the distance is 1, so the in-position 
 
 - After a cast ordered by hand the unit is in state 0xc; its next target is the pick of the acquisition `R0022`, and the old ordered victim returns only as that pick. (AI-1636, High / Medium)
 - A wide unit placed on a taken cell stands only in the slots of the cells before it in row order, until its next crossing or its removal. (UNIT-740, High / Medium)
+- Second game: message 0x3b asks the server for 4096 bytes of the map file from an offset and record 0xc0 answers; message 0x3e would add the return of LeaveLocation to the player's gold, but that return is always 0, so it is never sent (R2-ENGINE-143); message 5 has no sender found (EN) (R2-ENGINE-6115, High / Medium).
+
+- Second game: health bars stand over selected units and, dimmed, over every visible unit while Ctrl+H is on; over a structure only when it is selected. Red is below max / 4, yellow below max / 2, the exact share takes the better colour; mana is a second bar 4 rows lower (R2-ENGINE-6020, High / Medium).
+- Second game: the number at a unit is its lowest group and shows wherever the health bar shows. Ctrl+digit gives the selected own units that one number and takes it from all others; Ctrl+Shift+digit adds it to their older numbers (R2-ENGINE-6021, High / Medium).
+- Second game: the selection frame is a white rectangle one pixel thick with its inside unchanged; nothing is drawn at zero width or height, and it cannot reach the panels (R2-ENGINE-6022, High).
+- Second game: a sack stands with its middle on the middle of its cell, 4 pixels up, raised by the ground height. Its shadow leans by 2/3 of the map's angle (type-0 float +8: Medium), the same for units and buildings, for the whole mission (Medium) (R2-ENGINE-6023, High / Medium).
+- Second game: the minimap's right button only centres the view, also while aiming. A held button repeats its press at every motion, so a held left button gives orders again; the scale is 4, 2, 1 or 1/2 pixels a cell for a longer side up to 48, 80, 144 or more (R2-ENGINE-6027, High / Medium).
+- Second game: the order buttons read Attack, Move, Guard, Defend, Cast, Swarm, Stand Ground, Retreat. A button the selected units cannot use has no caption; shop, inn, a modal box and an item in the hand hide all (R2-ENGINE-6028, High / Medium, amending R2-ENGINE-5103).
+- Second game: in the spell book a held left button moves the pick over the known spells and a held right button clears it at each motion (R2-ENGINE-6029, High).
+- Second game: a left press on the map in play (view +0x80 set) confines the pointer to the map view, down to the top of an open spell book or pack; the release frees it, as does opening a shop, inn, documents or modal box. Nothing is done at the loss of the focus (Medium) (R2-ENGINE-6030, High / Medium).
+
+## Outpost countdown by script, panels under the mouse and unused routines (first game)
+
+- Script instant 31 sets the countdown of each Outpost of a named Group. The Group returns that many phase-12 steps plus one after its last member's teardown, once; later
+  returns take 120 again (UNIT-759, High / Medium; it settles the Unknown of MISSION-113 on the store). No map among the 38 of the English install holds the instant.
+- `L00518` is a fixed mission controller with its own Group index and four picked actors (`L24604`). No call of it was found (Medium), so no path that makes a Group follow it
+  in play was found (MISSION-226, High / Medium).
+
+## Second-game menu controls and shop refusals (additions)
+
+- ROM2 text field (EN; RU also drops ~): a typed character or Delete removes the selected text first, Backspace takes only the character left of the caret. The caret turns over after more than 500 ms; press, motion or key restarts the time (R2-ENGINE-5964, High / Medium).
+- ROM2 (EN, RU) server, shop request with no shop found or by a hero who is no customer: buy, sell and shelf moves change nothing and get no answer. An item moved from pack or body to the table is lost: unlinked first, then not inserted (R2-ENGINE-5971, High / Medium).
+- ROM2 (EN) item record bit 0x40 means "just picked up": the client posts a "Picked up" line for it, with the count for a stack, and clears it. Items from a sack and quest rewards set it; place and look do not change (Medium: sweep) (R2-ENGINE-5972, High / Medium).
+
+## Shop, square and inn rooms (additions, set 5)
+
+- ROM2 (EN; RU equal but for offsets) a shortened strip shows its last full view at once, no empty cell after the last item while the list fills it (Medium that no path skips the clamp). Place is per unit; a new shelf category starts at 0. (R2-ENGINE-6080, High / Medium)
+- ROM2 (EN; RU equal but for offsets) shop captions: rows 0x38 and 0x39 over the shelf's arrows, 0x36 and 0x37 over the row's, 0x3c, 0x3a and 0x3b over empty cells of shelf, row and deal table; same in three towns, also where nothing scrolls. (R2-ENGINE-6083, High)
+- ROM2 (EN; RU equal but for offsets) shop drag: over hero's row and hero panel a shop item gets the cantput pointer, over the shelf an own item does. A release on keeper or buttons, or outside, returns the item to its source and index. (R2-ENGINE-6085, High / Medium)
+- ROM2 (EN; RU equal but for offsets) the strip routine that takes a unit by item code uses the first stack with the code and leaves no empty stack; no call of it was found (Medium). Quick keys search the pack by the key's binding instead. (R2-ENGINE-6087, High / Medium)

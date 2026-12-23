@@ -393,7 +393,7 @@ for its check-22 completed-movement implication.
 | Check 22 | Source key is 16-bit shifted addition of p0/p1; destination p2/p3 are bytes. Result 1 means a found object, including relocation refusal (`TRIG-CELLRESULT-133`). |
 | Action 1 | Increments two session dwords; their game meaning remains Unknown (`TRIG-ACTIONWRITE-135`). |
 | Action 27 | Unit pointer +0x30 and byte p0/p1 feed relocation; owner-gated order writes follow without checking its result (`AI-SCRIPTGUARD-625`, `AI-STANCE-098`). |
-| Action 31 | Virtual predicate plus dword payload +0x80 == p0 gates dword +0x88 := p1. Field identities remain Unknown; the former Mind-word classification is partially retracted (`TRIG-ACTIONWRITE-135`, `AI-341`). |
+| Action 31 | Each Outpost whose Group number +0x80 equals p0 gets dword p1 as its countdown +0x88 (`TRIG-ACTIONWRITE-135`, `UNIT-759`). The former Mind-word classification is partially retracted (`AI-341`). |
 | Action 6 | Dword p0 selects a subcommand; coordinate/range arguments are bytes. The empty-group path of subcommand 17 has no null guard (`TRIG-GROUPBOUNDS-136`, `TRIG-GROUP-005`). Subcommand 3 retains a Medium transitive setter-exclusion clause (`AI-370`). |
 
 Compiled scalar p0 starts at +0x08 and follows the builder's packing rule;

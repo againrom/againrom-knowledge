@@ -112,8 +112,8 @@ texts are Medium (MENU-169, MENU-170, MENU-172).
 Back and Cancel (MENU-171): the character page's Cancel posts `0x421`, or `WM_CLOSE` when
 `frame+0x3b4` holds a string; Select Connection's Cancel returns to the character page, or to
 the main menu (`0x421`) in phase 3; the map dialog's Cancel posts `0x45c`; any other close of
-the start page posts `0x421`. Esc on these screens is Unknown. The captions of `0x44e` and
-`0x44f` are Unknown (MENU-170). The character send compares an elapsed value with 15000; the
+the start page posts `0x421`. Escape is in the section on the network pages (MENU-550, MENU-557); on the
+creation pages it is Unknown. `0x44e` is "Create" and `0x44f` "Join" (MENU-556). The character send compares an elapsed value with 15000; the
 unit is Medium (MENU-170).
 
 ## The in-mission command panel (`MENU-COMBAT-018`, `MENU-COMBAT-019`)
@@ -887,3 +887,48 @@ Gold in the hand stays there through Escape and F1 to F3, and the saved purse ho
 On the first generator page Tab and the arrows move only the focus and Backspace deletes a letter. No key changes the portrait or the difficulty. (MENU-488, High / Medium)
 
 The demo's arm for message 0x425, New Game in the release (MENU-168), shows no character page. It builds the male fighter "Danath" with 40, 36, 25 and 17 and starts mission 41. The demo's main menu was not read; that this arm is its New Game button is Medium. (MENU-486, High / Medium)
+
+## Network character page, connection pages and chat line (first game)
+
+Character page:
+
+- Keys. Enter accepts, or stores the name when the name field is open. Up and Down step one row, stop at the ends and work under an open field. Escape only closes the field. Tab does
+  nothing (Medium). — MENU-550
+- Mouse. A press chooses the row. A double click is one more press. An arrow steps one row per press and does not repeat. 14 rows show (Medium). An open field blocks the list. An arrow
+  picture shows only under the pointer and only while a row exists in that direction. — MENU-551
+- Rename. Only the button opens the field; it starts with the present name. Enter writes 32 bytes at 0x0c of the same `.chr` file. An empty name is accepted. The limit is the pixel width: 11 to
+  49 characters (Medium). The file after a real rename was not seen. — MENU-552
+- Buttons. Accept, Delete, Rename, Cancel; they act at the release over the pressed button and do nothing while the field is open. Delete removes the file without a question. On New Character
+  Delete and Rename do nothing. — MENU-553
+- Sounds. Accept, Delete and Cancel sound at the press, Rename at the release. Accept asks for its sound twice and gets it once. What is heard is Unknown. — MENU-554
+- Rows and sheet. Files stand newest first by last write time, New Character last; row 0 is chosen at opening. A played character shows its figure, the unit card, gold, monsters killed, players killed and
+  deaths; a new one the figure only; New Character no figure and an empty sheet. A shortened file is Unknown. — MENU-555
+
+Game list and connection pages:
+
+- Rows of the game list hold the session name, in byte order. No server start read adds dashes to a name, so a game on the own computer has no place of its own (Medium). The second list holds the players of the chosen game. After a new
+  search the same name stays chosen, else row 0. With nothing found the list is empty and Join is disabled. — MENU-556
+- Escape stops a running search on the game list (Medium) and leaves the page open. On the serial, address and phone pages it returns to Select Connection; there and in the map dialog it is Cancel.
+  — MENU-557
+- Connection kind, address and serial settings are kept in memory at Ok, before the connection is tried. The registry write follows at exit or before a cutscene; whether it takes effect is
+  Unknown. The kind is stored as a row number, and an address longer than 19 characters is not read back (Medium). — MENU-558
+
+Chat line:
+
+- It opens empty; unsent text is lost. Up brings back the last message sent with all its rows. Enter on an empty line clears that memory. — MENU-559
+- "Name: text" goes to one player. — SESS-349
+
+## Selection frame, panels, book and lists under a held button (first game)
+
+- With the left button held, each mouse move over the command panel is a press. Attack, Move, Defend, Cast, Swarm and Patrol arm once per entry. Guard, Stand Ground
+  and Retreat order again at every move, since the order's answer clears the current cell. A right release cancels the armed mode, or the selection when none is armed. A
+  right press does nothing (MENU-543, High / Medium).
+- With the left button held, each available cell of the spell book that the pointer crosses becomes the choice; with the right button held the choice is cleared. Only the
+  moves go on to the map view, which pans on a held right button (the pan from a drag that begins on the book is Medium) (MENU-544, High / Medium).
+
+## Main menu sound and the unused title (first game)
+
+The main menu requests `Ok.wav` on the left press over any of the eight regions, disabled ones too. An accepted release closes the menu and stops the
+sound. (MENU-532, High / Medium)
+
+The text "No Name" is copied once at start and no reader was found. No save gets it (Medium for a computed pointer). (SESS-331, High / Medium)

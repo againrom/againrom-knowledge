@@ -3071,7 +3071,7 @@ The dispatcher clears `grpAI+0x20`, walks the referenced group, and calls `R0309
 |---|---|---|---|---|
 | AI-MINIMAP-156 | `R0310`, the minimap's own paint routine (`TOWN-091`, `AI-MINIMAP-062`), is read here to its own terminator, `RET` at `L01160`… | High | ● active (amended, partially retracted) | [EXP-0211](../experiments/EXP-0211-column-controls/) |
 | AI-MINIMAP-157 | Widget 5 of the right-column container (`TOWN-086`, `TOWN-091`) and the minimap object of `AI-MINIMAP-062`/`AI-MINIMAP-124`/`SESS-VIEW-031` are the same object. | High | ● active | [EXP-0211](../experiments/EXP-0211-column-controls/) |
-| AI-PANEL-158 | The command panel's own mouse-hit-test routine, `R0101`, is a distinct routine from `R0097`, the order-arming routine `AI-PANEL-053` calls "the command-panel handler." | High / Unknown | ● active | [EXP-0211](../experiments/EXP-0211-column-controls/) |
+| AI-PANEL-158 | The command panel's own mouse-hit-test routine, `R0101`, is a distinct routine from `R0097`, the order-arming routine `AI-PANEL-053` calls "the command-panel handler." | High / Unknown | ● active (amended) | [EXP-0211](../experiments/EXP-0211-column-controls/) |
 
 ### AI-MINIMAP-156
 
@@ -3098,6 +3098,8 @@ A fresh 24-slot dump of the command panel's vtable at `L01177` reads `[0x54] -> 
 **Confidence.** High for the two routines' distinctness and for `R0101`'s own read (both terminators reached, all cited addresses re-measured). Unknown for the `0x40c`-to-`R0097` call path
 The EN and RU `rom.exe` are one image (SHA-256 `942e9b72…`), so their agreement
 on this code read is not independent corroboration.
+
+**Amended.** By `MENU-543`: 0x40c reaches `R0097` with the cell plus 1 through the map view's arm `L01237..L24507`, so the path the card leaves Unknown is read (High).
 
 ## Cursor manager, SetCursor and slot consumers
 
@@ -3724,10 +3726,11 @@ This narrows `AI-THREAT-044`'s open item 17 ("what fills the threat cache") to a
    step grid at `fog+0x22000` and the per-cell cost grid at `fog+0x28000` — both are read by it and
    neither was traced to a writer.~~ — *closed by [EXP-0117]*: one writer, `R0273`, run once
    from the sight object's init at world construction, from geometry and `ScanShift` alone
-   (`AI-LOS-087`…`AI-LOS-091`). **Open in its place, and smaller:** `R0409` and
+   (`AI-LOS-087`…`AI-LOS-091`). ~~**Open in its place, and smaller:** `R0409` and
    `R0410` — the two routines that consume the *other* grid the same init builds — were
    placed but not read, so what the per-player `u16` mask they OR into `fog+0x00000` is used for is
-   unknown; ~~and the flat-ground region measured here (145 cells at sight 6) does not equal the 127
+   unknown~~ *closed by [EXP-0771]*: both are read, no live path reaches them and no reader of that plane was
+   found (`UNIT-760`, Medium); ~~and the flat-ground region measured here (145 cells at sight 6) does not equal the 127
    `TERR-FOG-080` publishes for the structurally parallel client implementation at the same `k`,
    which is either a real divergence between the two or a defect in one of the two readings.~~ —
    *adjudicated by [EXP-0120]*: 145 is right and the two are one algorithm; 127 is
@@ -16365,7 +16368,7 @@ Censuses `evidence/census/q5-ordc.txt`, `q5-loads0c.txt`, `q5-loads5c.txt`, `q5-
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | AI-1610 | ROM1: the two scans that pick a Heal target gather units by covered cell in the square of the spell's Max Range around the caster's own cell, then filter them. They read no edge gap. Fliers are not in the list (`AI-1561`). | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
-| AI-1611 | ROM1: the diplomacy window writes relation bits 0, 1 and 2, from the Enemy, alliance and silence boxes of a row (box link Medium). It keeps bit 3 and sets the own entry to 0xa. The server takes bits 0..2 only. | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| AI-1611 | ROM1: the diplomacy window writes relation bits 0, 1 and 2, from the Enemy, alliance and silence boxes of a row (box link Medium). It keeps bit 3 and sets the own entry to 0xa. The server takes bits 0..2 only. | High / Medium | ✔ promoted (amended) | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
 | AI-1612 | ROM1: the diplomacy panel lists every Player of the client list except empty slots and Players with bit 0 of `+0x30` (computer). No compare with the local Player: he has a row too, and the apply step resets his entry. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
 | AI-1613 | ROM1: the letters A, C, D, G, M, R, S and T of the mission key-down routine open their order without a test of the Ctrl latch. The arm needs a selected object and no structure or bit 2 in the selection mask. | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
 
@@ -16411,6 +16414,8 @@ class was not read.
 **Unknown.** Whether ticking one box clears another in the same row.
 
 **Extends.** `SESS-DIPLO-024` (its Unknown on the sender: this window fills the command).
+
+**Amended.** By `MENU-546`: ticking Enemy clears alliance in the same row and the reverse; silence stands alone (High). The click on a box is read there too.
 
 ### AI-1612
 

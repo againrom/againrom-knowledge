@@ -4519,3 +4519,80 @@ Windows `evidence/nav/r2-rom1/q11-*.txt`.
 **Unknown.** What a bare `#summon hero` builds: the name is then empty and whether a table row matches it was not checked. Run: EN original, `#Chicken`, `#summon hero`, then read the new unit's class word and row byte.
 
 **Amends.** `HERO-253` (a creation path that reaches the hero arm). **Extends.** `MENU-106`, `HERO-252`, `PARTY-ENDCULL-026`, `ANIM-106`.
+
+## The coordinate check, the Outpost question and the unused sight stamps (EXP-0771)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-758 | ROM1 map-object check `L24687` has no call found, so no path that shows its report was found (Medium: indirect calls). The report is a message with number, X, Y, player and picture; that it is a modal box is Medium. | High / Medium | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
+| UNIT-759 | ROM1: "Outpost" (slot `+0x38`) is asked in one place found (Medium), instant 31: each Outpost of group p0 gets the countdown p1 for its Group's next return. No map among the 38 of the English install holds this instant. | High / Medium | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
+| UNIT-760 | ROM1: the stamps `R0409`, `R0410` put a Player's mask on a disc of the 256x256 grid at the start of the sight object. No live path reaches them, and no reader of that grid was found (both Medium). | High / Medium | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
+
+### UNIT-758
+
+Windows `evidence/nav/q2-*.txt`; indirect calls `evidence/scan/slot-0c.tsv`.
+
+- Gate. Bit 0 of `campaign+0x3dc` must be set: a mission runs. It is no debug switch.
+- Limits, in 1/256 cells, W and H the map's sides from `[object+0xe0]+0x84/+0x88`:
+
+| Field | Reported when |
+|---|---|
+| X `+0x08`, Y `+0x0c` | below 0x700, or at least (W-7) x 256, (H-7) x 256 |
+| picture `+0x20` | below 0 or above 0x100 |
+| offsets `+0x88`, `+0x8c` | below -0x100, or at least (W-8) x 256, (H-8) x 256 |
+
+- One body stands in all nine tables, so the limits are the same for every class. The tables hold it at `L24688`, `L24689`, `L24690`, `L24691`, `L24692`, `L24693`,
+  `L24694`, `L24695` and `L24696`.
+- Report. A line in English at `L24697` with an oath, "Invalid GameObject", the number, X and Y in cells, the player and the picture. It goes to `R0517`, the program object's
+  message slot `+0x94`. Then the routine returns, and nothing stops the mission.
+- Calls. No direct call exists. 51 indirect calls use slot `+0x0c`. Seven push no argument within the 12 instructions before: five act on the object at `campaign+0x548`, two lie in library
+  code. The others pass arguments, which this check does not take.
+
+**Confidence.** High for the limits, the nine tables and the absence of a direct call. Medium that no path calls it (receivers by context, not by data flow) and that the report is a
+modal box (the slot's body was not read).
+
+**Unknown.** Nothing the question asks.
+
+### UNIT-759
+
+Windows `evidence/nav/q10-*.txt`; indirect calls `evidence/scan/slot-38.tsv`.
+
+- The arm. Entry 31 of the instant table `L00566` is `L24698`, which calls `R0169`. This is its only direct call.
+- The walk. It goes through the list at `[[L00285]+0x14]`, the container whose members get the structure pass (`SAV-1429`, `MISSION-113`). A member that answers 1 is an Outpost
+  (`UNIT-376`). When its Group number `+0x80` equals p0, the dword p1 goes to `+0x88`. There is no owner test, no stop at the first hit and no bound on p1.
+- Effect. `+0x88` is the countdown to the return of the Group (`MISSION-113`). It does not move while the Group has a member. So the value waits, and for p1 of 0 or more the next
+  return comes p1 + 1 passes after the Group is empty (a negative p1 returns at the first empty pass); at a running countdown it replaces the rest. The return reloads `+0x88` from
+  `+0x84` (120). So the instant changes one return.
+- Other calls through `+0x38`. 122 indirect calls use the slot, ten of them without an argument. Of the other nine, seven act on file, stream, music and resource
+  objects, one on a control (`L24699`) and one on a drawable of the client's map view (`L24700`). The
+  slot of an actor (item equip) takes arguments. No draw, damage or save routine was found to ask a building.
+- Who meets it. Map load makes Outposts only when `[L00285]+0x0c` is not 0 (`MISSION-112`). Instant 31 occurs in none of the 38 maps of the English install (`EXP-0080`,
+  `evidence/vocab.txt`); the Russian maps were not counted.
+
+**Confidence.** High for the arm, the walk and the store. Medium for the one place: receivers of the other calls were judged by their context. High for the delay as arithmetic of
+`L12568`; no run observed it.
+
+**Unknown.** Nothing the question asks. Run that shows it: a map with a trigger that fires instant 31 with (group, 10), hosted; kill the Group and count the passes to its return.
+
+**Amends.** `TRIG-ACTIONWRITE-135` (its Unknown on the payload class and the call's target), `MISSION-113` (its Unknown on instant 31). **Extends.** `UNIT-376`, `MISSION-112`.
+
+### UNIT-760
+
+Windows `evidence/nav/q11-*.txt`. The subject is sight; the claim stands in this ledger because of the reserved range.
+
+- Reach. `L24701` is called at `L24702`, inside `L24703`. `L24703`, `L24704` (which holds a copy of the same loop) and `L24705` have no direct call, and their addresses
+  stand in no dword of the image. The four routines below them are called directly only from there: `L24706`, `L21041`, `R0409`, `R0410`.
+- What it would write. The grid is the 256x256 plane of words at the start of the sight object (`+0x00000`, `TERR-SIGHT-115`), cleared first (128 KiB). For each actor the word
+  `[Player]+0x2c` is OR-ed into every cell whose squared distance is below (radius+1) squared. The radius is the byte `+0x08` of `[actor+0x154]`, the centre the word `+0x02` of
+  `[actor+0x10]`.
+- `L24706` takes the plain stamp when the radius is below 8 or the disc lies inside the grid, and the clipped stamp otherwise.
+- The flag. `actor+0x54` becomes 1 when `R0040` returns 0, that is when the actor does not stand at the centre of a cell. `+0x54` is the action word of the live order machine
+  (`AI-982`), not a sight flag.
+- Readers. The live users of the sight object are `R0114`, `R0172` and `R0110`. They use its byte map and its line-of-sight planes, not this plane.
+
+**Confidence.** High for the bodies and for the absence of direct calls and whole-dword pointers. Medium for "no live path" (a computed address was not excluded) and for "no reader": an
+access at offset 0 has no displacement to search for, so only the users of the object were followed.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TERR-SIGHT-115`. It closes the item on the two stamps in the list of open points of `claims/ai.md`.

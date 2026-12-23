@@ -621,7 +621,7 @@ A map's building caster is made only for an entry whose cell is not 0,0. It take
 In one EN run the server sends came before the dequeues in 1 525 of 1 543 sub-ticks, and in 184 of 185 with the driver
 logged the unit drivers came last; a new action's first driver phase was 0 in 40 of 40 changes (ANIM-323).
 
-The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`). While bit 1 is clear, the paint copies the prepared ground into the locked back surface inside its clip before any actor or projectile is drawn (`ANIM-437`).
+The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. The three block copies at `L01509` end below the word and the 12 pushes of that address go to system methods, so no direct write selects the class behind the bit (`VIDEO-113`). That class alone holds the driver and mode lists (`VIDEO-108`), the use of `-systemmemory` and `-emulation` (`VIDEO-109`), the window sizing (`VIDEO-110`), the reserved palette entries (`VIDEO-112`), the texture error texts (`SESS-338`) and the last caller of the `.ppm` reader (`SESS-342`). The live path sets its size at start only (`VIDEO-111`). Writes through a computed pointer or by the system are not excluded, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`). While bit 1 is clear, the paint copies the prepared ground into the locked back surface inside its clip before any actor or projectile is drawn (`ANIM-437`).
 
 The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
 received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
@@ -810,6 +810,8 @@ read tests no inn or school class (SHOP-202). The pointer and the readout over a
   (TRIG-216).
 - Drawable `+0x7c` is the selected flag (UNIT-440, AI-SELECT-065). The primary is the first flagged object in the walk of
   the map `view+0x9b8`; no hero comes first by rule (UNIT-440).
+- A network game starts from the game list: "Create" sends 0x44e and "Join" 0x44f; Join is disabled while no game is found
+  (MENU-556, High).
 - The entry of a new mission sets no selected flag. After a new game the hero is unselected; in a later mission he keeps the flag the end of the
   last map gave him, unless something in between changed it (Medium) (UNIT-685).
 - With no list the mission pack strip draws `main.txt` row 51, "No hero selected": at no selection, at two or more units, and at a single
@@ -1039,3 +1041,18 @@ An alliance tick gives the other player the line of texts 142 and 143 with sound
 
 - After a cast ordered by hand the unit is in state 0xc; its next target is the pick of the acquisition `R0022`, and the old ordered victim returns only as that pick. (AI-1636, High / Medium)
 - A wide unit placed on a taken cell stands only in the slots of the cells before it in row order, until its next crossing or its removal. (UNIT-740, High / Medium)
+- Second game: projectile 7, the shot of Sonic Bat and Succubus, is a lens: it enlarges what is drawn within 19 pixels, about 5 times at the middle, and copies whole pixels. Flying units are drawn after it (Medium); no spell uses it (R2-ENGINE-6031, High / Medium).
+
+## Outpost countdown by script, panels under the mouse and unused routines (first game)
+
+- While a selection frame is drawn the pointer stays in the map view, above the spell book if it is open, else above the pack if that is open. The release, both toggles and
+  any panel over the screen restore the older limit (MENU-542, High / Medium / Unknown).
+- With the left button held, each mouse move over the command panel is a press. Attack, Move, Defend, Cast, Swarm and Patrol arm once per entry. Guard, Stand Ground
+  and Retreat order again at every move, since the order's answer clears the current cell. A right release cancels the armed mode, or the selection when none is armed. A
+  right press does nothing (MENU-543, High / Medium). The path from a cell to the order routine is read (AI-PANEL-158).
+- With the left button held, each available cell of the spell book that the pointer crosses becomes the choice; with the right button held the choice is cleared. Only the
+  moves go on to the map view, which pans on a held right button (the pan from a drag that begins on the book is Medium) (MENU-544, High / Medium).
+- Script instant 31 sets the countdown of each Outpost of a named Group. The Group returns that many phase-12 steps plus one after its last member's teardown, once; later
+  returns take 120 again (UNIT-759, High / Medium; it settles the Unknown of MISSION-113 on the store). No map among the 38 of the English install holds the instant.
+- `L00518` is a fixed mission controller with its own Group index and four picked actors (`L24604`). No call of it was found (Medium), so no path that makes a Group follow it
+  in play was found (MISSION-226, High / Medium).

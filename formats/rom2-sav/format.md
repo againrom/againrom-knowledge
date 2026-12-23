@@ -314,7 +314,7 @@ The constructor stores 0; a stack-frame Player holds 9999 and is reset to 0 befo
 number (Medium; the store is not read). — R2-ENGINE-2071
 
 Each join with Session +0x74 set builds its own Player; a freed number is free again once its Player is no longer
-listed (when that happens is Unknown); +0xa44 is stored apart from +4. What `MaxPlayers` bounds is Unknown. — R2-ENGINE-2072
+listed, which ends at the removal pass; +0xa44 is stored apart from +4. `MaxPlayers` bounds the connections of the session. — R2-ENGINE-2072, R2-ENGINE-5993
 
 No map or cfg field is copied to +4 in the bodies read; the largest number in a save is Unknown. — R2-ENGINE-2074
 
@@ -381,7 +381,7 @@ protocol list and a join, host or local popup to a map choice, which sets the ma
 mission start takes. On an eligible EN result tick, a return request is consumed before party placement starts at the recorded cell, a map drop, or the coordinate fallback. The actual cell is Unknown. The EN client sends the return request from the Space key arm when its branch conditions hold (Medium in multiplayer; the one found sender; the delay before the return is Unknown).
 — R2-ENGINE-1844, R2-ENGINE-1846 [routine names partially retracted, R2-ENGINE-5220], R2-ENGINE-1843, R2-ENGINE-1865, R2-ENGINE-1908
 
-Cross-reference (R2-ENGINE-2143): besides app +0x5d0, the EN multiplayer map list keeps each map's type-0 64-byte field as the entry's string +4, or the file name when that field fails a character test; what the receiving window shows is Unknown (Medium that it is the displayed name).
+Cross-reference (R2-ENGINE-2143): besides app +0x5d0, the EN multiplayer map list keeps each map's type-0 64-byte field as the entry's string +4, or the file name when that field fails a character test; the map choice shows it as the name (R2-ENGINE-5859) and the 512-byte field as a hint (R2-ENGINE-6111).
 
 Pointer +0x6c is 24 in the five EN saves. No reader of a Building's base
 byte +0x0d and no constructor store to its word +0x0c was found in the read
@@ -2960,3 +2960,15 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 - Second game: a creature that takes off, changes or loses its weapon keeps the first weapon's damage in +0xb4 and +0xb5; only the modifier bytes +0xf4 and +0xf5 change, and the pair is not rebuilt from them (a creature never runs the fold again). No other writer that lowers the pair was found (Medium) (R2-ENGINE-5882, High / Medium).
 - Second game: the Unit record holds the 24-byte live attack block +0xa6 raw, so its bytes 14 and 15 are the coded damage pair with the weapon's bytes already in it; the weapon's part alone stands in bytes 0x20 and 0x21 of the 64-byte block +0xd4. LOAD puts the same bytes back; for a creature nothing later changes them (Medium) (R2-ENGINE-5883, High / Medium, amending R2-SESSION-358).
 - Second game: mission 77, units 180 and 181 (A_Skeleton.5): the damage bytes after the map build are 148, 20 by the code; not checked in a save (R2-ENGINE-5884, Medium).
+- Second game (EN): MaxPlayers (1..16) bounds the connections of a session, 2 for serial and modem. A joiner without a disc needs discs in the game by the human players already listed: 1 for up to 2, 2 for 3..5, 3 for 6..9, 4 for 10 and more (R2-ENGINE-5993, High / Medium, amending R2-ENGINE-2072).
+
+- Second game: a save does not hold the compiled script (Medium: direct references); LOAD builds it from the map file, and the saved registers and latches return by number (the registers a 65538 check seeds are stored again from the file, R2-ENGINE-760), so with a changed map a latch may block another trigger (R2-ENGINE-6126, High / Medium).
+
+- Second game: the number at a unit is its lowest group and shows wherever the health bar shows. Ctrl+digit gives the selected own units that one number and takes it from all others; Ctrl+Shift+digit adds it to their older numbers (R2-ENGINE-6021, High / Medium).
+- Second game: client cell bit 0x2000 comes in message 0x9b at the join, also after LOAD, as runs over columns 8 to W - 9 and rows 8 to H - 9; the border is not changed (R2-ENGINE-6026, High / Medium).
+- Second game: the script tables by player, group and unit number serve only `World\Mission\scr_*.reg`, whose loader has no caller (Medium). A map's script resolves by the map's own IDs, so more than 256 groups or units meets no limit there (R2-ENGINE-6035, High / Medium, amending R2-ENGINE-2113).
+
+## Shop, square and inn rooms (additions, set 5)
+
+- ROM2 (EN; RU equal but for offsets) a shortened strip shows its last full view at once, no empty cell after the last item while the list fills it (Medium that no path skips the clamp). Place is per unit; a new shelf category starts at 0. (R2-ENGINE-6080, High / Medium)
+- ROM2 (EN = RU) the 1,024-double table is a bell curve, 1/exp(x^2) for x from -1.6 to 1.6, in the generator of the shop stock. The only search in it serves a fill routine without a caller, so no goods are chosen by it (Medium). (R2-ENGINE-6094, High / Medium)

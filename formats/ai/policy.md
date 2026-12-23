@@ -783,3 +783,10 @@ The unit stands in the slots of the cells before the taken one in row order. A s
 ## Unit after a hand cast and a refused wide placement (first game)
 
 - After a cast ordered by hand the unit is in state 0xc; its next target is the pick of the acquisition `R0022`, and the old ordered victim returns only as that pick. (AI-1636, High / Medium)
+
+## Outpost countdown by script, panels under the mouse and unused routines (first game)
+
+- Script instant 31 sets the countdown of each Outpost of a named Group. The Group returns that many phase-12 steps plus one after its last member's teardown, once; later
+  returns take 120 again (UNIT-759, High / Medium; it settles the Unknown of MISSION-113 on the store). No map among the 38 of the English install holds the instant.
+- `L00518` is a fixed mission controller with its own Group index and four picked actors (`L24604`). No call of it was found (Medium), so no path that makes a Group follow it
+  in play was found (MISSION-226, High / Medium).

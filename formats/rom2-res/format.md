@@ -93,14 +93,14 @@ calling CreateFileA using read/OPEN_EXISTING for flags 0. Full mount
 precedence, locale behavior and RU's concrete disk opener remain Medium
 or Unknown. — R2-ENGINE-870
 
-Both clients mount ten names at startup through one routine, in order: a
-built `cs.res` path, `main.res`, `patch.res`, `world.res`, `music.res`,
+Both clients mount ten names at startup through one routine, in order:
+`graphics.res` (a name built of three pieces), `main.res`, `patch.res`, `world.res`, `music.res`,
 `video.res`, `sfx.res`, `movies.res`, `scenario.res`, `speech.res`; then
 they read `update.lst`. An exception-handler block after the `music.res`
-mount clears the music-available word; that a failed mount reaches it is
-Medium (mount body not interpreted).
-`graphics.res` is not among them. Which archive wins when two hold one
-name is Unknown. — R2-ENGINE-921 In the EN root no `music.res` name occurs in
+mount clears the music-available word when the mount fails.
+The ten archives are rooted at their own names, so no two hold one path;
+`update.lst` sends a marked path to the disk. The clauses of R2-ENGINE-921 and
+R2-ENGINE-1094 on `cs.res` are retracted. — R2-ENGINE-921, R2-ENGINE-6001, R2-ENGINE-6002 In the EN root no `music.res` name occurs in
 another startup archive present or in `graphics.res`. — R2-ENGINE-1094
 
 Each root's 491 itemname-record projection through the shop speech
@@ -109,3 +109,6 @@ formula forms 852 distinct normalized relative names, 283 present and
 shop stems and ordinary item parts 1..3. It is not the admitted/mutated
 stock population and proves neither universal native coverage nor 569
 actual failed requests. — R2-ASSET-212
+
+- Second game: `update.lst` in the start folder lists paths; each is marked in its archive and then opened from the disk only. Neither install ships it. Each archive holds only paths under its own name, so no two start archives compete for a path (R2-ENGINE-6001, High / Medium, amending R2-ENGINE-921 (partially retracted), R2-ENGINE-1094 (partially retracted)).
+- Second game (EN): a missing needed .res, a bad .reg head or a number or list key of another type raises an exception that ends the program (its message: Medium); a missing key gives its default. In map.reg, ai.reg and scripts a bad head is caught (R2-ENGINE-6002, High / Medium, amending R2-ENGINE-921 (partially retracted)).

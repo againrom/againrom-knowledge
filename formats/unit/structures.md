@@ -258,3 +258,8 @@ The Building constructors have rel32 callers among the sites the census found, w
 
 The client builds each structure from a server message, at mission start and after LOAD. Its phase starts at 0. The step adds 1 modulo the class's timeline
 length while `+0x78` is 0 (UNIT-700, High / Medium).
+
+## The Outpost question (first game)
+
+- Script instant 31 sets the countdown of each Outpost of a named Group. The Group returns that many phase-12 steps plus one after its last member's teardown, once; later
+  returns take 120 again (UNIT-759, High / Medium; it settles the Unknown of MISSION-113 on the store). No map among the 38 of the English install holds the instant.

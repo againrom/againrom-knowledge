@@ -230,7 +230,7 @@ priming requests nothing because the sound fields are still null.
 | enter | `School\Enter.wav` | once per enter |
 | class-panel press | the icon's `ChrGen\Skill` sample | press only; hover is silent |
 | figure turn | `School\Rotate.wav` | direction-latch change; old object replaced |
-| press of the leave button | `SFX\Out.wav` | release and refusals request nothing in the bodies read; the presentation and input callees around them are unread |
+| press of the leave button | `SFX\Out.wav` | release, refusals and Escape request nothing |
 | yard, 1.5 s after a fight ends | `Command1` | once |
 | yard, after 3500..4499 ms | `Command2` and looping `Fight1` or `Fight2` | rotation column decides the fight |
 | yard, after 40000..79999 ms of fight | `Command3` | both fights stopped first |
@@ -926,6 +926,7 @@ map 4, school 5. `inn_ssi.wav` belongs to the credits screen (bit 6), not to the
 
 Every town and tavern sound effect ends in one request routine. The music does not pass it. The routine is silent without a sound device, a loaded file, a free copy of the
 sample or a channel of lower priority. The crowd loops at priority 0x80. What is heard remains Unknown. (`TOWN-731`)
+A device that does not open is reported in a box; the start routine has three calls, so the box can come again (Medium). (`SESS-333`)
 
 The school ignores presses in the class panel while the word `+0x328` is nonzero. The painter sets it when a requested class change
 starts, more than 200 ms after the stamp `+0x340`, and clears it when the figure and column animations have ended. (`TOWN-738`)
@@ -955,3 +956,19 @@ and stands twice in the route.
 At MapPoint 0 the entry lists the latched missions as scroll entries and builds no route. A click or the mission's end builds one. It is walked at once and drawn with a mark at every eighth point. (TOWN-788, High / Medium)
 
 On the way to the city the client sends record 0x3f with two dwords. The server uses the second for the new shop stock and does not read the first. (TOWN-788, High)
+
+## World-map right button and sounds, keys in the school and the town (first game)
+
+A right press inside one 10x20 zone of the world map empties the region hover text until the right button is released. Nothing is drawn and no list is
+shown. No write of the zone's place was
+found; where it lies is Unknown. (TOWN-814, High / Unknown)
+
+`ScrollUp.wav` is requested when the pointer opens a mission card and `ScrollDn.wav` when it leaves the card. While a route is walked `Point2.wav` and
+`Point1.wav` follow each other. A sample that still sounds is not restarted; leaving the map stops all four. (TOWN-815, High / Medium)
+
+Escape leaves the school at once and without a question. An unpaid choice is forgotten and costs nothing; bought training stays (Medium). No other key
+acts in the school view. Space can turn the open tip's check box (Medium). (TOWN-816, High / Medium)
+
+The town picture takes Enter without an action. Tab and arrows only move the focus between a hidden button and the tip window. No building opens by a key.
+The tip window passes no key-down to its children, so Enter does not press its Close; a typed Space still turns its check box while the box has
+the focus (Medium). (TOWN-817, TOWN-207, MENU-124, High / Medium)

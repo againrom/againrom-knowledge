@@ -6,6 +6,7 @@
 groups. A loose `World\Data\Data.bin` takes precedence. If both sources are
 absent, the original loads eleven semicolon-separated CSV tables from that
 directory and writes Data.bin, including their column titles. — DAT-LOC-001
+(the clause on `rem` and `goto` rows is corrected by DAT-LIST-035)
 
 All integer fields are little-endian. Arrays are counted; groups C–H reserve
 collection index 0 and omit that entry from the stream. — DAT-GRAM-003
@@ -213,3 +214,37 @@ displayed as 1000/1000; that substitute belongs to the client projection.
 The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
 received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
 book, and a spell already known is not taught again (`ITEM-353`, repeated-read outcome Medium).
+
+## The CSV route in the original program
+
+- Version. Data.bin carries no version and none is tested. A library archive error, as from a short file, ends the load without a
+  CSV fallback; tables read before it stay in memory and the start of a game gives up. — DAT-LOAD-032
+- Absent table. The CSV load stops at the first of the eleven files that is missing. No Data.bin is written then. — DAT-LOAD-032
+- Titles. The first line of a file gives the titles. They are stored and the loader never compares them; cells count by position. Armors, Weapons
+  and Shields share one title line, Materials and Shapes another; the last file read gives it. — DAT-LIST-035
+- Rows. A line under 2 characters or starting with `;` takes no row number. In Spells, Units and Humans a `rem` line takes one and stays
+  empty; in Units a `goto` line sets the next row number to 26. — DAT-LIST-035
+- Equipment list. The text after the last `;` of a line, split at commas; `{...}` keeps its commas. Units keep 2 entries, Humans 10.
+  — DAT-LIST-035
+- Materials and Shapes. Their cells are read as real numbers; an empty one is 0.0. — DAT-CELLTEXT-033
+- Other tables. An empty cell is -1. The word columns of Units, Humans, Buildings and Spells are listed below, those of Weapons, Armors
+  and Shields are DAT-CSVCELL-028; other text is read as a decimal integer, 0 for a word. Only `knownSpells` is trimmed.
+  — DAT-CELLTEXT-033
+
+| table, title | word and value | other text |
+|---|---|---|
+| Units `attackKind` | Poison 1, Cold 2, AP 3 | the cell keeps its value |
+| Units `Spell 1..3` | name of a Spells row: its row number | 0 |
+| Humans `knownSpells` | 20 characters or more; character k of 1..31 sets bit k when it is a capital letter | 0 when shorter |
+| Buildings `Passability`, `BuildingPresent` | character i of 0..31 sets bit i when it is `1` | |
+| Spells `Sphere` | first letter F 1, W 2, A 3, G 4, I 5 | 0 |
+| Spells `Spell Target` | Unit 1 | 2 |
+| Spells `Delivery System` | Spell Effect 2 | 1 |
+| Spells `Distribution system` | Point 1; containing Round 3, Long 4, Phase 5, not at the start | 2 |
+| Spells `Apply on Unit Method` | Hang On Unit 2 | 1 |
+
+The table is DAT-CELLTEXT-033. Letter case counts except in `Spell Target`, `Delivery System` and `Apply on Unit Method`.
+
+- Name lookups in Units and Humans compare exactly and return the last row of a name, or 0. The two constructors search upward
+  instead and take the first; Units skip rows 1 to 25 and 28 to 62. — DAT-NAMEROW-036
+- The loader of records with a `Parent` key has no direct caller or stored address (Medium: computed calls). It would store the parent's row number and copy no field. — DAT-PARENT-034

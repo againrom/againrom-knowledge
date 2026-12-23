@@ -326,3 +326,9 @@ In one EN run a script number still named its actor after the LOAD, though a mem
   No trigger of a shipped campaign map names the number of a person carried to it (UNIT-735, High / Medium).
 - `#summon` places a creature within -1 to +2 cells of the hero by 6 random tries, then in the 3 by 3 square in order. No free cell: the creature is deleted.
   In mode 1 a Humans row becomes a player character with type 0x21 or 0x23 plus the sex bit (UNIT-698, High / Medium).
+
+## The unused check of a map object (first game)
+
+The map objects of the client carry a check of position, offsets and picture number. X and Y must lie from 7 cells inside the near edge to 7 cells before the far edge, the picture
+number in 0..256, the offsets from -1 cell to 8 cells before the far edge. Its nine tables share one body. No call of it was found, so no path that shows its report was found
+(UNIT-758, High / Medium).

@@ -131,3 +131,7 @@ are independent of cursor and measured text (R2-ENGINE-389, High).
 The detail panel's parent is the skills child at x 160 of the page, so the panel stands at
 (160,280)-(472,480) of the 640x480 page and its drawn frame ends at (464,472)
 (R2-ENGINE-5370, High). The parent of the pre-create panel is unread.
+
+## Shop, square and inn rooms (additions, set 5)
+
+- ROM2 (EN; RU equal under the mask) town square: captions are off while the square's word +0x204 is 0. The three entries set it to 1 near their end; the constructor and the leave clear it. School row 0xea has one more text line in RU. (R2-ENGINE-6091, High)

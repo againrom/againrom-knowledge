@@ -247,3 +247,8 @@ press; Ok closed it (MENU-427, Medium).
 ## Pictures in the credits
 
 The Nival and Buka pictures roll with the text at the lines that hold these words, centred on x 320 of the page. The line "Monolith" is skipped and has no picture; that no picture stands there is Medium. (MENU-489, High / Medium)
+
+## The Ok button of the hall (first game)
+
+The page shows no button picture while the pointer is elsewhere, `Ok_l_off.bmp` under the pointer and `Ok_l_on.bmp` with the left button down there. A press
+there requests `Ok.wav`. A release there closes the page, wherever the press was; the close stops the sound. (MENU-533, High / Medium)

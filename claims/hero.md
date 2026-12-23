@@ -1156,7 +1156,7 @@ allocation section in `claims/registry.md` is authoritative.
 | HERO-244 | A short form joins via `0x48` and `R0823`: class bits and face pick the template, stats stay unless over budget (then 25), the skill index gets 10 and its weapon on a hosted map (Medium); name via `Player+0x18`; no field sets money. | High / Medium | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
 | HERO-245 | Empty short-form fields: a stat of 0 stays 0 (`T(0) = 0`), skill index 0 trains General and gives a fighter no weapon (Medium), a class/face byte of 0 gives the suffix `.f5`; a skill index above 5 is stored outside the six slots. | High / Medium / Unknown | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
 | HERO-246 | A long form joins through `0xbe` and `R1378`: the archive gives the hero, 16 payload bytes give `Player+0x38` (money), `+0x48`, `+0x4c`, `+0x54`; a zero import result refuses or builds stats 25, skill index 1, class/face byte 1. | High / Medium | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
-| HERO-247 | Long form: money (`Player+0x38`) and three Player scalars at file `+0x8c`, repeated at the payload start; worn-item entries after twelve slot dwords at `+0x140`; no named field holds experience or carried items (Medium). | High / Medium / Unknown | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
+| HERO-247 | Long form: money (`Player+0x38`) and three Player scalars at file `+0x8c`, repeated at the payload start; worn-item entries after twelve slot dwords at `+0x140`; no named field holds experience or carried items (Medium). | High / Medium / Unknown | ● active (amended) | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
 
 ### HERO-213
 
@@ -1583,6 +1583,8 @@ the EN original that hosts a map, joins, gains gold and experience, leaves, and 
 decompressed archive's experience with the character page.
 
 **Amends.** `HERO-213`: file offsets of rows 9 to 14; the 16 Player bytes are stored twice.
+
+**Amended.** `MENU-555`: the character page shows file `+0x90`, `+0x94` and `+0x98` as monsters killed, players killed and deaths.
 
 ## Route observation: hero creation
 

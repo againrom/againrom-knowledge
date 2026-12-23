@@ -233,3 +233,13 @@ A New Character's A +0x2d is the chosen face, stored through `L2.03694`; E +0x18
 - Second game: a message without a part 1 for the hero opens with "Nothing to say"; Ok goes on to part 2 when there is one (R2-ENGINE-5833, High / Medium, amending R2-ENGINE-2759).
 - Second game: the network New Character page changes the face by two 32 x 32 arrows of the hero panel at (481, 205) and (599, 205); each release steps one list per class and sex and wraps; before a click, with the record's face 0, the start row's face stands, the list's first (Medium) (R2-ENGINE-5900, High / Medium, amending R2-ENGINE-5226).
 - Second game: the character list's arrows are 80 x 60 at (280, 0) and 80 x 52 at (280, 392); a press moves the selection one row and stops at the ends; RU lights them as EN does (R2-ENGINE-5901, High, amending R2-ENGINE-5861).
+- Second game: on the New Character detail page Enter is Accept and tests no points left; Escape does nothing and no attribute or skill moves by a key (R2-ENGINE-6054, High).
+- Second game: plus and minus of the generator act on the press and repeat while held; a skill acts on the press; Accept, Reset and Back sound on the press and act on the release (R2-ENGINE-6055, High).
+- Second game: the hero sheet's hints are rows 155 to 180, 188 and 192 of `text/main.txt` by place, the same on every page (R2-ENGINE-6056, High).
+- Second game: the name field plays `Letter1.wav` for every accepted character and Backspace; `Letter2.wav` and `Letter3.wav` are never chosen (R2-ENGINE-6057, High).
+- Second game: the network character list shows 14 rows of 16 pixels; a held arrow does not repeat, a double click is one more press, a press on an empty place changes nothing (R2-ENGINE-6058, High, amending R2-ENGINE-5901).
+
+## Shop, square and inn rooms (additions, set 5)
+
+- ROM2 (EN; RU equal but for offsets) shop: a press or a held button moves the shelf by two cells and the hero's row by one; Page Up and Page Down move only the shelf, by six. Near an end the step moves what is left. (R2-ENGINE-6081, High / Medium)
+- ROM2 (EN; RU equal but for offsets) shop strips: putting on the deal table requests Put_On, lifting from it Put_Off, every scroll input Scroll, even at the end; lifting from shelf or row, or putting there, none; a refused drop nofit. (R2-ENGINE-6084, High / Medium)

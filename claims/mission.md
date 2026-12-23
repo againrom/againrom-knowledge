@@ -2158,7 +2158,7 @@ Listings: `experiments/EXP-0683-rom1-sav-sim/evidence/n10` (`w01`..`w06`, `calle
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MISSION-112 | With [L00285]+0x0c nonzero, map load gives each nonempty group of each Player with +0x28 nonzero one Outpost at the truncated mean member cell: one entry per member (class byte, kind, 1, larger extent), countdown 120. | High / Medium | ● active | [EXP-0692](../experiments/EXP-0692-rom1-mage-outpost/) |
-| MISSION-113 | A computer group's Outpost rebuilds it at the 121st phase-12 step after its last member's teardown: one new actor per entry, seated by R1145 around the Outpost cell at radius = the entry's low byte; a failed seat drops it. | High / Medium | ● active | [EXP-0692](../experiments/EXP-0692-rom1-mage-outpost/) |
+| MISSION-113 | A computer group's Outpost rebuilds it at the 121st phase-12 step after its last member's teardown: one new actor per entry, seated by R1145 around the Outpost cell at radius = the entry's low byte; a failed seat drops it. | High / Medium | ● active (amended) | [EXP-0692](../experiments/EXP-0692-rom1-mage-outpost/) |
 
 ### MISSION-112
 
@@ -2253,6 +2253,8 @@ the Outpost cell of a one-member group and confirm the member stays away.
 
 **Extends.** `SAV-1388`, `SAV-1410`, `MISSION-SEAT-012` (the seat rule), `MOVE-121` (the occupy result): the delay in phase-12 steps from the last teardown, who returns, and the seat rule
 and its failure.
+
+**Amended.** By `UNIT-759`: script action 31 stores its second number into the countdown `+0x88` of each Outpost of the named Group (High); the run named above still stands for the timing.
 
 ## The footprint test of the occupy and the claim routines' call sites (EXP-0683)
 
@@ -2834,3 +2836,62 @@ target index is then an uninitialised local, and a leftover that is a valid inde
 save with `AutoGetMission` 0, 25 and 35 in turn; finish the mission and read the party's cell, `+0x118` and the map opened.
 
 **Extends.** `SAV-1329`, `SAV-1094`, `SAV-1331`, `SAV-891`, `TOWN-119`, `REG-SCN-059`, `REG-SCN-065`.
+
+## The key reader of a mission `.ini` (EXP-0770)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-222 | In a ROM1 mission `.ini` a key matches any line that begins with it, in exact case, and the first such line wins. A missing key, or a line with no "=", gives empty text, which as a number is 0; a word where a number is expected is 0 too. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+
+### MISSION-222
+
+Windows `evidence/nav/r16-rom1/q13-*.txt`, `r17-rom1/q13-*.txt`, `r18-rom1/q13-*.txt`.
+
+- Search. `L24599` and `R0168` take the first line of the section in which the key is found at place 0. `Groups2=3` above `Groups=1` therefore answers for `Groups`. A space before the key hides the line.
+- Value. `L24600` takes what follows the first "=" and removes spaces before it. Spaces after it stay, so "Yes " is not "Yes".
+- Numbers. `L24601` uses `atoi`.
+- Keys read by `R0429`. `HumanFriend` must be exactly "Yes". An empty or missing `Groups` loads the section itself as one group; `Groups=abc` or `Groups=0` loads none.
+- Sections. A line starting with `[` opens one. The name is the line without its first and last character, so a space after `]` spoils it. A second section of the same name replaces the first. Section names are compared exactly.
+- Lines. Under 2 characters, or starting with `;` after the first section, are skipped. Everything before the first `[` is ignored.
+- An absent file, or one without a section, changes nothing; the result is not read (`L24602`).
+
+**Confidence.** High for the keys and the values: whole bodies, and the constants for the empty results have no other reference in the image. Medium that section names are compared exactly: the library's map
+(`L24603`) was not read to its comparison.
+
+**Extends.** `TRIG-INI-012`.
+
+## A hard-coded mission controller with no call found (EXP-0771)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-226 | ROM1 `L24604` files Groups by number (the last one wins, 0 is left out) and picks four human-owned actors. Its one direct call is in `L00518`, a fixed controller for session word `+0x80` 5 and 6, and no call of that was found (Medium). | High / Medium | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
+
+### MISSION-226
+
+Windows `evidence/nav/q8-*.txt`; field census `q8-disp.txt`; jump tables `q8-tables.txt`.
+
+- Reach. The one direct call of `L24604` is `L24605`, inside `L00518`. `L00518` has no direct call and its address stands in no dword of the image. So no path from map
+  load, LOAD or play to either was found (Medium).
+- The indexed object is a Group: the lists `+0x24` of the Players at `+0xbd1c`. The index is the word `[Group+0x3c]+0x3c`. The array `+0xbd0c` holds one Group per index. Two Groups
+  of one index: the later one in list order stays. A Group of index 0 is not stored.
+- Four pointers, over actors whose owner has `+0x28` = 0 (a human, `AI-633`):
+
+| Field | Actor | Several |
+|---|---|---|
+| `+0xbd24` | `+0x140` is not 0 (a spell book, `UNIT-SPELL-007`) | the last |
+| `+0xbd28` | equal to its owner's `+0x34` | one per owner, the last |
+| `+0xbd2c` | extent (slot `+0x1c`) above 1 | the first |
+| `+0xbd30` | extent above 1, after the first | the last |
+
+- With no such actor a pointer keeps its earlier value; the constructor `R1289` sets 0. The field census (`q8-disp.txt`) found no read of the four fields outside `L00518`,
+  `L24604` and the constructors.
+- What the controller would do. It runs only when `[L00285]+0x11c` is 0 and `[L00285]+0x80` is 5 or 6. A step counter at `+0xbcb0` walks a table of 10 entries (`L00520`) or its
+  second table (`L15053`). A step waits until fixed Groups are empty and sends a fixed line of text. It raises the lose counter `+0xb3b4` when the actor of `+0xbd24` or `+0xbd28` is
+  dying (`+0x54` = 0x10) and the win counter `+0xb3ac` at the end.
+
+**Confidence.** High for the two bodies and the field census. Medium for "nothing calls": direct calls and whole dwords were searched, a computed address was not excluded. Medium that
+`+0x80` is the mission's number: its writers were not read here.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `AI-ORDER-031`, `AI-1363`, `MISSION-LATCH-014`, `SAV-658`.

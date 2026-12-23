@@ -633,3 +633,9 @@ The clear runs for the Undo button (command 0x35) and for leaving the shop (comm
 ## A figure that refuses weapon and shield after a mission
 
 No store between the mission's end and the shop clears the draw state `+0x74`. A hero whose last drawn state was 3, 7 or 8 is refused slots 0 and 1 until the next mission or a LOAD. (SHOP-345, High / Medium)
+
+## Double click and right button on the three grids (first game)
+
+A double click moves one piece at once: tray to its origin, shelf to the tray, pack to the figure. It equals neither one nor two presses; a press takes
+nothing. With a full tray the piece from a shelf goes back at the release (Medium). The right button does nothing on tray, shelf and pack. (SHOP-356,
+High / Medium)

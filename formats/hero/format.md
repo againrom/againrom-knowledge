@@ -61,7 +61,7 @@ evidence (Medium). — HERO-213
 | 6 | store `+0x74` | 4 | file `+0x50`; class/sex: bit 7 female, bit 6 mage |
 | 7 | store `+0x90` | 28 | file `+0x54`: Body, Reaction, Mind, Spirit, skill index, face, main frame `+0x3b8` (HERO-241) |
 | 8 | store `+0xac` | 28 | file `+0x70`; the draft path stores nothing into these object bytes (no store found in the two zones searched); value Unknown (HERO-241) |
-| 9 | store `+0x78` | 56 | file `+0x8c`: money (`Player+0x38`), then `Player+0x48`, `+0x4c`, `+0x54` at `+0x90..+0x98`, copied from the payload's first 16 bytes; `+0xa4..+0xbf` repeat the creation fields (HERO-247). The null-argument write stores 100, 0, 0, 0 in the object; a new character's file stops before this row (HERO-241) |
+| 9 | store `+0x78` | 56 | file `+0x8c`: money (`Player+0x38`), then `Player+0x48`, `+0x4c`, `+0x54` at `+0x90..+0x98`, copied from the payload's first 16 bytes; `+0xa4..+0xbf` repeat the creation fields (HERO-247). The character page shows the last three as monsters killed, players killed and deaths (MENU-555). The null-argument write stores 100, 0, 0, 0 in the object; a new character's file stops before this row (HERO-241) |
 | 10 | six blocks of the client primary drawable | 16, 32, 16, 16, 4, 4 | file `+0xc4`; meanings unread (HERO-247) |
 | 11 | store `+0xac` | 32 | file `+0x11c` |
 | 12 | store `+0x8c` | 4 | file `+0x13c`; four bytes packed from the frame |

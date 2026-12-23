@@ -309,3 +309,18 @@ permutation. This is not a switch to fixed-source playback.
 
 `inn_ssi.wav` is requested by the credits screen, not by a second inn (VIDEO-076). The registry save of SoundRandom opens
 its key with read access, so its effect is Unknown (VIDEO-093).
+
+## Display start of the first game
+
+- Driver and mode. The default driver and one mode, W by H by 16 bits. The size comes from `-800`, `-1024`, `-640` in that order,
+  then the stored resolution text, else 640x480. Nothing else is tried when the mode fails. — VIDEO-108
+- Order. Normal level, primary surface; with an empty low half of the red mask exclusive level and mode; without `-window` exclusive
+  level and mode once more. With `-window` on a 16-bit desktop neither is set at start. The size does not change in play; a lost
+  primary surface leads to the same level and mode again. A normal exit frees the display object, and the system then restores the
+  desktop mode (Medium); the program does so by a call only on the crash route of the idle step. — VIDEO-111
+- Window. `-window` keeps the same popup at 0,0 with the chosen size and no caption. Picture and pointer use screen coordinates.
+  What raises the window is Unknown.
+  — VIDEO-110
+- An 8-bit desktop is switched to 16 bits, so no palette entries are left to the system (Medium). — VIDEO-112
+- `-systemmemory` and `-emulation` have no effect (Medium). — VIDEO-109
+- The texture cache, the driver list and the mode list belong to a display class that no direct write selects (Medium). — VIDEO-113

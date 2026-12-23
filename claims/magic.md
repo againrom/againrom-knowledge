@@ -53,7 +53,7 @@ current account.
 | MAGIC-DMG-005 | A damage spell becomes an `Effect_DirectDamage` whose elemental kind is its own school, and the second damage byte is a spread. | High | ● active | [EXP-0065](../experiments/EXP-0065-magic/) |
 | MAGIC-RESIST-006 | A resistance is a straight percentage, it applies only to the elemental component, and a spell never rolls to hit. | High / Unknown | ● active (amended) | [EXP-0065](../experiments/EXP-0065-magic/) |
 | MAGIC-ITEM-007 | `castSpell` is a dead arm of the effect dispatch because a castSpell effect is never applied — it is read as data. | High | ● active (amended, partially retracted) | [EXP-0065](../experiments/EXP-0065-magic/), [EXP-0191](../experiments/EXP-0191-itemcast-training/) |
-| MAGIC-SHAPE-008 | Two `Data.bin` columns decide a spell's shape, and they are read at four sites in the apply's tail. | High / Unknown | ● active (partially retracted) | [EXP-0065](../experiments/EXP-0065-magic/) |
+| MAGIC-SHAPE-008 | Two `Data.bin` columns decide a spell's shape, and they are read at four sites in the apply's tail. | High / Unknown | ● active (amended, partially retracted) | [EXP-0065](../experiments/EXP-0065-magic/) |
 | MAGIC-EFFMODE-009 | The four gate bits of `effect+0x3d` are the game's own five duration words. | High | ● active | [EXP-0065](../experiments/EXP-0065-magic/) |
 | MAGIC-MIND-010 | Everything Mind does to magic: the power term, the Prismatic victim cap through the one unclamped helper, the AI's decision to cast at all, and one spell arm that reads the *target's* Mind. Nothing else. | High / Unknown | ● active | [EXP-0066](../experiments/EXP-0066-mind-spirit/) |
 | MAGIC-SPIRIT-011 | Spirit reaches magic through exactly two derived fields and one spell arm — and never directly. | High / Unknown | ● active | [EXP-0066](../experiments/EXP-0066-mind-spirit/) |
@@ -278,6 +278,8 @@ current account.
 **Evidence.** [EXP-0065](../experiments/EXP-0065-magic/)
 
 **Amended.** The table ledger carried the status "● partially retracted". `retracted.md` records a correction against this claim.
+
+The words were Unknown. `DAT-CELLTEXT-033` gives the word for each value.
 
 ### MAGIC-EFFMODE-009
 
@@ -7691,7 +7693,7 @@ the northern unit's sprite covers.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-738 | No direct writer of `L10964` sets bit 1: its 12 image dwords are in `.text` and the two writes store 0 and OR 1; three base loads of `L01509` and API pushes stay unread; the bolt's native framebuffer words stay Unknown. | Medium / Unknown | ● active | [EXP-0712](../experiments/EXP-0712-rom1-magic-6/EXP-0712.md) |
+| MAGIC-738 | No direct writer of `L10964` sets bit 1: its 12 image dwords are in `.text` and the two writes store 0 and OR 1; three base loads of `L01509` and API pushes stay unread; the bolt's native framebuffer words stay Unknown. | Medium / Unknown | ● active (amended) | [EXP-0712](../experiments/EXP-0712-rom1-magic-6/EXP-0712.md) |
 
 ### MAGIC-738
 
@@ -7726,6 +7728,8 @@ bolt draw at a known point, under both Lighting states.
 
 **Amends.** None. **Extends.** `TERR-FAMILY-187` (no data-section pointer; the base-pointer immediates near the
 word), `MAGIC-273`. Root: EN `rom.exe`; the RU image has the same SHA-256.
+
+**Amended.** By `VIDEO-113`: the three copies at `L01509` move 0x1b dwords and end below `L10964`, and the 12 pushes of that address go to system methods only, not to a routine of the game. Neither is a write of the word (Medium: what the system writes).
 
 ## Teleport's sender choice (EXP-0721)
 

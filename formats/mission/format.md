@@ -497,3 +497,14 @@ minimap's empty background, a LOAD the seen cells at half strength. — `MENU-50
 
 Minimap terrain is darkened per cell by 96 minus a quarter, cut toward zero, of the sum of the four corner light bytes. At half a pixel per cell the first cell of each
 2x2 block gives the light. — `ANIM-573`
+
+## Keys of a mission `.ini` file (first game)
+
+A key matches the first line of its section that begins with it, in exact letter case; `Groups2=3` above `Groups=1` answers for
+`Groups`. The value is the text after the first `=` without its leading spaces. A missing key or a line without `=` gives empty
+text, and as a number 0. A later section of the same name replaces the earlier one. — MISSION-222
+
+## A fixed controller without a caller (first game)
+
+- `L00518` is a fixed mission controller with its own Group index and four picked actors (`L24604`). No call of it was found (Medium), so no path that makes a Group follow it
+  in play was found (MISSION-226, High / Medium).

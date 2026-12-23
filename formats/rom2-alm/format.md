@@ -1208,8 +1208,8 @@ Type 0 carries two byte fields beside its dwords: 64 bytes at payload
 +0x44..+0x83, loaded to map+0x98, and the closing 512 bytes at
 +0x94..+0x293, loaded to map+0xe8 (offsets at version 1600). Neither is
 compared on load. Their content, encoding and any shorter limit are Unknown;
-the EN map list keeps them as an entry's strings +4 and +8, which are its displayed name (R2-ENGINE-5859) and probably its description
-(Medium; R2-ENGINE-2143). — R2-ENGINE-2111, R2-ASSET-024
+the EN map list keeps them as an entry's strings +4 and +8, which are its displayed name (R2-ENGINE-5859) and its description, shown as a hint
+(R2-ENGINE-2143, R2-ENGINE-6111). — R2-ENGINE-2111, R2-ASSET-024
 
 The client's map build copies the 64-byte field from map+0x98 into a Session
 string at Session+0x1c8 and then frees the map object. No instruction of six
@@ -1240,8 +1240,8 @@ The EN multiplayer map list reads type 0 straight from each map file. The
 character passes a character test whose body is not read. The 512-byte field,
 with each newline turned into `#`, is kept as string +8; an empty one takes
 the name. An entry is kept and posted with message 0x461 only when the dword after
-the 64-byte field (map+0xd8 in the loader) is above 1; what the receiving window
-shows is Unknown (Medium that these are the displayed name and description). The
+the 64-byte field (map+0xd8 in the loader) is above 1; the map choice
+shows them as the name and, in a hint, as the description (R2-ENGINE-5859, R2-ENGINE-6111). The
 client map loader reads both fields into locals that no instruction of its windows
 up to `L2.09857` names again (Medium for the tail). — R2-ENGINE-2143
 
@@ -1827,3 +1827,20 @@ Script action 24, the cast at a unit, passes its power to the caster's sphere sk
 - Second game: no installed map holds an Inn whose owner word is 0 (EN 50, RU 132 Inns, owners 2 to 15); the loader would build one, if no Player has the number 0 (not read), with a null owner and a warning text (R2-ENGINE-5864, High, amending R2-ENGINE-4533).
 - Second game: LOAD resolves script references by the same compiler as the build; a unit number below 10001 finds a body in the corpse list and, by the owner's list, a unit off the map (Medium), a companion name finds no body, and for a unit that is gone the check or action is dropped (R2-ENGINE-5903, High / Medium, amending R2-ENGINE-5801).
 - Second game: the map editor's Randomize tiles table has 130 rows, each a base tile and the other tiles of its row; the first row that holds the tile is taken, and a seventh word comes once in 32768 draws (R2-ASSET-490, High / Medium, amending R2-ASSET-470).
+- Second game (EN): list of games: the window stays alive during the search; each game once by its identifier; a name equal to "-computer-" first, then byte order. A hosted game carries the hero's name, so the own game is normally not first (Medium) (R2-ENGINE-5990, High / Medium, amending R2-ENGINE-5857).
+- Second game (EN): `srv_send.txt` is not read: its reader has no direct call or stored address (a computed call: Medium). The server-only game reports to the `reporttowww` addresses at map start and end, join, loss, removal, every 300 s, and waits (R2-ENGINE-5998, High / Medium, amending R2-ENGINE-2142).
+
+- Second game: the hint of a map row shows the 512-byte description of the map file over the name column, "Map size" over the size and the level's explanation over the level, after 500 ms and for up to 25.5 s (R2-ENGINE-6111, High, amending R2-ENGINE-2143).
+- Second game: a save does not hold the compiled script (Medium: direct references); LOAD builds it from the map file, and the saved registers and latches return by number (the registers a 65538 check seeds are stored again from the file, R2-ENGINE-760), so with a changed map a latch may block another trigger (R2-ENGINE-6126, High / Medium).
+- Second game: the six-byte entries of a type-9 element bound to a sack's item are extra effects of the item: u16 tag (41 is stored as 49) and u32 value; before them the element's mode gives an effect of tag mode + 43 and its spell word a castspell or, on a book, teachspell effect. The list is not saved or sent (Medium), the effects stay on the item (R2-ENGINE-6127, High / Medium, amending R2-ENGINE-1327).
+
+- Second game: health bars stand over selected units and, dimmed, over every visible unit while Ctrl+H is on; over a structure only when it is selected. Red is below max / 4, yellow below max / 2, the exact share takes the better colour; mana is a second bar 4 rows lower (R2-ENGINE-6020, High / Medium).
+- Second game: a sack stands with its middle on the middle of its cell, 4 pixels up, raised by the ground height. Its shadow leans by 2/3 of the map's angle (type-0 float +8: Medium), the same for units and buildings, for the whole mission (Medium) (R2-ENGINE-6023, High / Medium).
+- Second game: client cell bit 0x2000 comes in message 0x9b at the join, also after LOAD, as runs over columns 8 to W - 9 and rows 8 to H - 9; the border is not changed (R2-ENGINE-6026, High / Medium).
+- Second game: the ten area entries at Session +0xc554 are never filled or tested, and no map record leads to them (Medium); in the test itself both the box edge and the exact radius are outside (R2-ENGINE-6034, High / Medium).
+- Second game: the routine listing script actions of operation 0x25 as words has no caller (Medium), so no list gets them; the runner reports a bad instant and goes on (R2-ENGINE-6036, High / Medium).
+
+## Shop, square and inn rooms (additions, set 5)
+
+- ROM2 (EN; RU equal but for offsets) a shortened strip shows its last full view at once, no empty cell after the last item while the list fills it (Medium that no path skips the clamp). Place is per unit; a new shelf category starts at 0. (R2-ENGINE-6080, High / Medium)
+- ROM2 (EN = RU) the 1,024-double table is a bell curve, 1/exp(x^2) for x from -1.6 to 1.6, in the generator of the shop stock. The only search in it serves a fill routine without a caller, so no goods are chosen by it (Medium). (R2-ENGINE-6094, High / Medium)

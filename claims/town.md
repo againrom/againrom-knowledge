@@ -1335,7 +1335,7 @@ Town's own tip-popup call is read directly, not by structural analogy: filename 
 | TOWN-187 | The character generator's two own tip-popup call sites are read directly: a class-conditional (not gender-conditional) first popup at the lower-left of the screen… | High | ● active | [EXP-0197](../experiments/EXP-0197-room-buttons-and-tips/) |
 | TOWN-188 | the global at `L03631` is referenced by one fixed absolute address from every tip call site read across this repository, in at least six structurally unrelated screens… | High / Medium | ● active (partially retracted) | [EXP-0197](../experiments/EXP-0197-room-buttons-and-tips/) |
 | TOWN-206 | Both caption ids `TOWN-185` left unread name plain lines of `text/main.txt`, and both are now read on both preserved roots: id `0x7f` is "Close"/"Закрыть", id `0x80` is "Show tips next time"/"Показывать далее". | High / Medium | ● active | [EXP-0198](../experiments/EXP-0198-tip-popup-presentation/) |
-| TOWN-207 | Control `0xe`, captioned "Close" (`TOWN-206`), is the popup's own close control, established by an executable binding and not by caption text alone… | High / Medium | ● active | [EXP-0198](../experiments/EXP-0198-tip-popup-presentation/) |
+| TOWN-207 | Control `0xe`, captioned "Close" (`TOWN-206`), is the popup's own close control, established by an executable binding and not by caption text alone… | High / Medium | ● active (amended) | [EXP-0198](../experiments/EXP-0198-tip-popup-presentation/) |
 | TOWN-208 | The popup's own `vt+0x2c` (`TOWN-062`'s address for the tavern's shared "no own content" epilogue) is a generic three-step composite — compute a rect, dispatch through the instance's own `vt+0x30`, then walk children — and for the popup… | High | ● active | [EXP-0198](../experiments/EXP-0198-tip-popup-presentation/) |
 | TOWN-209 | The popup's own `vt+0x30` (`R1975`) draws a tiled panel/border through a single fixed global object, using integer tile ids `9`..`0x11` and no archive path literal of its own. | High / Medium | ● active (amended, superseded) | [EXP-0198](../experiments/EXP-0198-tip-popup-presentation/), [EXP-0217](../experiments/EXP-0217-cursor-composition-order/) |
 | TOWN-210 | The global object the popup's own border draw reads, `[L03604]` (`TOWN-209`), has exactly one write site system-wide and is constructed from the archive node `graphics\interface\lm.256`. | High | ● active | [EXP-0198](../experiments/EXP-0198-tip-popup-presentation/) |
@@ -1446,6 +1446,8 @@ Control `0xe`'s own vtable also overrides `+0x74` (the `msg==0x102`, `WM_CHAR`-f
 **Not established**: the exact mouse-click message/binding for `0xe` (only its keyboard path was traced to a close-shaped dispatch), and the concrete effect of `R1990`'s own indirect call through `[L03535]` (destroy vs. hide vs. post-message) beyond its own four-argument shape
 
 **Confidence.** High that `0xe`, not `0xd`, is the close control (three convergent, independently-read instruments: caption text, the accelerator-character override, and the Enter-key-gated owner-dispatch override, none present on `0xd`); Medium for the exact closing mechanism (the dispatch shape is read, its final effect is not) and for a mouse click specifically (not traced; only the keyboard path was read)
+
+**Amended.** By `TOWN-817`: the Enter binding of the Close button is not reached. The window's own message slot `R1478` returns 0 for every key-down and asks no child, so Enter does not close the tip. The mouse route stands (`TOWN-480`).
 
 ### TOWN-208
 
@@ -3383,7 +3385,7 @@ A clear latch jumps to `L14368`, which still calls `L13110` at `L12289` with the
 | TOWN-548 | Every press of the base button class and of the `L13371` table requests `click01.wav` without a status check at priority 220; two more tables reuse the press slot (Medium); no release read requests a sound. | High / Medium | ● active (branch candidate) | [EXP-0574](../experiments/EXP-0574-town-sounds/) |
 | TOWN-549 | Town square sounds follow the pointer, not the click: hovering shop, tavern, school and statue leads to `Shop/enter`, `Point`, `School/Point` and `Stars`; the click slot requests none. | High / Medium | ● active (branch candidate) | [EXP-0574](../experiments/EXP-0574-town-sounds/) |
 | TOWN-550 | `Flag.wav` and `Flugel.wav` start from random draws in the square's timed hub step, not from input; the entry loader primes their animations while the sound fields are still null. | High / Medium | ● active (branch candidate) | [EXP-0574](../experiments/EXP-0574-town-sounds/) |
-| TOWN-551 | The school requests `Enter` on enter, a skill sample on a class-panel click, `Rotate` on a figure turn and `Out.wav` on the leave press; leaving and refusals request none in the bodies read (`R1957`, `R1954`, `R1932` unread). | High / Medium | ● active (branch candidate) | [EXP-0574](../experiments/EXP-0574-town-sounds/) |
+| TOWN-551 | The school requests `Enter` on enter, a skill sample on a class-panel click, `Rotate` on a figure turn and `Out.wav` on the leave press; leaving and refusals request none in the bodies read (`R1957`, `R1954`, `R1932` unread). | High / Medium | ● active (amended, branch candidate) | [EXP-0574](../experiments/EXP-0574-town-sounds/) |
 | TOWN-552 | The school yard requests `Command1`, then `Command2` with a looping `Fight1` or `Fight2`, then stops the fight and requests `Command3`, on timers drawn as 3500..4499 ms and 40000..79999 ms. | High / Unknown | ● active (branch candidate, amended) | [EXP-0574](../experiments/EXP-0574-town-sounds/) |
 | TOWN-553 | All 78 town, tavern and school sound paths read here exist in both roots' `sfx.res` or `speech.res` and none in `patch.res`; 48 effect files are byte-equal EN/RU, the 30 teacher voices differ. | High | ● active (branch candidate) | [EXP-0574](../experiments/EXP-0574-town-sounds/) |
 | TOWN-554 | Among the sites of TOWN-547 to 552, TAVERN-027, 028 and DIALOGUE-080, effects request only an idle sample at priority 128; `click01`, `Rotate`/`teach` and teacher speech skip that check, the last two after deleting the old object. | High / Unknown | ● active (branch candidate) | [EXP-0574](../experiments/EXP-0574-town-sounds/) |
@@ -3463,6 +3465,9 @@ School enter `R0706` requests `SFX\Town\School\Enter.wav` (`+0xc0`) at `L13100` 
 **Confidence.** High for every request site, the loader bindings and the gate: committed listings and committed string listings. Medium for "a skill sample only on a class-panel click", "leaving is silent" and "refusals are silent": the release `R1548` calls `R1957` and `R1932` before and after its refusal tests, and the class-panel press calls `R1954` (`L16077`, `L16078`, `L16079`). `R1957` and `R1954` lie between windows c10 and c11, and `R1932` outside both; none was read (TOWN-502 records `R1957` as called and unread).
 
 **Unknown.** Native press delivery and audibility; the bodies of `R1957`, `R1954` and `R1932`.
+
+**Amended.** By `TOWN-816`: `R1954`, `R1932` and `R1957` up to its jump at `L24669` were read, and so was its tail `L12281`..`L24670`, which calls only
+`R0567`, twice. None of them calls the sound request `R0386` directly; Escape leaves by `L12147`, which requests nothing.
 
 ### TOWN-552
 
@@ -4488,7 +4493,7 @@ record from the server and every call of `R0588` until the teacher's speech ends
 | TOWN-728 | ROM1 shop and school on failure: a missing picture or sheet reports a fatal error and aborts; a missing tip text throws; a missing sound is silent; a failed allocation throws, if the default handler is in place (Medium). | High / Medium | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
 | TOWN-729 | ROM1 school icon shine is called once per yard paint, so at most once per idle call. Its clocks and counter are process statics that no entry, leave, load or new game resets; after half a second away the first eligible paint shines. | High / Medium / Unknown | ● active (amended) | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
 | TOWN-730 | ROM1 builds one town, one school and one shop view with the main window and deletes them when it closes; no new game, load or visit makes another. Fields an entry does not set last, but a save load sets the speech latches again (Medium). | High / Medium | ● active (amended) | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
-| TOWN-731 | ROM1 town and tavern sound effects end in one request routine, `R0386`, with only the sound library's own calls below it. It is silent without a device, file, free copy or channel. Town music takes another route. Audibility needs a run. | High / Medium / Unknown | ● active | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
+| TOWN-731 | ROM1 town and tavern sound effects end in one request routine, `R0386`, with only the sound library's own calls below it. It is silent without a device, file, free copy or channel. Town music takes another route. Audibility needs a run. | High / Medium / Unknown | ● active (amended) | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
 | TOWN-732 | ROM1 town birds: the active bit 0x80 is cleared by each town entry and at the end of a flight; the process latch `L11525` and the next delay are never reset. A missing bird sheet aborts the program with the path in the message. | High / Medium | ● active (amended) | [EXP-0744](../experiments/EXP-0744-rom1-town-5/EXP-0744.md) |
 
 ### TOWN-726
@@ -4672,6 +4677,8 @@ Unknown for what is heard.
 the system output and match it with a log of `R0386` and its return path.
 
 **Extends.** `TOWN-420`, `TOWN-495`, `TOWN-504`, `SHOP-201`.
+
+**Amended.** By `SESS-333`: the start routine `R2048` has three calls, not one. The two others are arms of the frame, for the logo page and for message 0x435, and each would show the message again.
 
 ### TOWN-732
 
@@ -5166,3 +5173,107 @@ Windows `evidence/nav/r1-rom1/q1-*.txt`. Routines `R1947`, `R1493`, `R1943`, `R1
 **Unknown.** None. `UNIT-733` walks the shipped map: 2 dead ends, both followed by a walk that finds a node.
 
 **Extends.** `UNIT-733`, `TOWN-141`, `TOWN-116`.
+
+## World map input and sounds, school and town keys (EXP-0769)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-814 | ROM1 world map: a right press in one 10x20 zone only empties the region hover text until the right button is released. Nothing is drawn and no unit list is shown. No write of the zone's place was found. | High / Unknown | ● active | [EXP-0769](../experiments/EXP-0769-rom1-menus-town/) |
+| TOWN-815 | ROM1 world map: `ScrollUp.wav` sounds when the pointer opens a mission card, `ScrollDn.wav` when it leaves one. `Point2.wav` and `Point1.wav` alternate while a route is walked. No request read restarts a sample or lays it over itself. | High / Medium | ● active | [EXP-0769](../experiments/EXP-0769-rom1-menus-town/) |
+| TOWN-816 | ROM1 school: Escape leaves for the town at once, without a question. An unpaid choice is forgotten, free of charge; bought training stays (Medium). No other key acts in the school view; Space can turn the open tip's check box (Medium). | High / Medium | ● active | [EXP-0769](../experiments/EXP-0769-rom1-menus-town/) |
+| TOWN-817 | ROM1 town picture: Enter does nothing, the tip window refuses every key-down, Tab and arrows only move focus. Space still turns its check box while the box has the focus (delivery Medium). No key opens a building; Escape opens the menu. | High / Medium | ● active | [EXP-0769](../experiments/EXP-0769-rom1-menus-town/) |
+
+### TOWN-814
+
+Windows `evidence/nav/r1-rom1/q1-*.txt`. The view is the class with slots `+0x60` `L24671` (right press) and `+0x64` `L24672`
+(right release).
+
+- Press. The point minus the view origin is tested against a rectangle at view `+0xf0`/`+0xf4`, 10 wide and 20 high (`+0xe8`, `+0xec`, set by
+  `L13702`). Outside it nothing changes. The slot returns 1 on both paths (`L24673`).
+- Inside, the slot stores the rectangle 100, 100, 350, 20 * (max(n, 2) + 6) at `+0x108`..`+0x114` (`L24674`..`L24675`). `n` is `[L11630]`,
+  the count of the local player's own living heroes (`SHOP-214`).
+- Release. `L24672` empties that rectangle wherever the pointer is.
+- The only reader found in the class is `R1863`, the text slot of the view. While the rectangle is not empty it gives no region text.
+- The paint `R1530` reads neither the rectangle nor the hero list; for its two record painters `R1950` and `L24676` the displacement and
+  absolute-operand censuses show no such read. Their bodies, windows `evidence/nav/r9-rom1/q1-record-painter-*.txt`, hold no such access either;
+  their virtual and library callees were not read.
+- Place of the zone. The displacement census `q1-disp-f0` finds no store at `+0xf0` or `+0xf4` in the class. The view is one heap object of 0x18c
+  bytes, built once (`L24677`). The two values are what the heap held.
+
+**Confidence.** High for the two slots, the one reader and the paint `R1530`, read to their returns; the absence of another reader or writer is bounded to
+direct displacements in the class's code. Unknown for the place of the zone.
+
+**Unknown.** Where the zone lies in a real run. Run: EN original, campaign, open the world map; read the dwords at view `+0xf0` and `+0xf4`
+(view = `[campaign+0xf4]`), then hold the right button at that point over a region and see that the region text goes away.
+
+**Extends.** `SHOP-214`.
+
+### TOWN-815
+
+Windows `evidence/nav/r1-rom1/q2-*.txt`. Holders: `+0x174` ScrollUp, `+0x178` ScrollDn, `+0x17c` Point1, `+0x180` Point2, bound by `L24678`.
+
+- Cards. `R1946` runs on every pointer move and on a left press. A card under the pointer that is closed (`+0x20` = 1) opens and ScrollUp is
+  requested. A card that is not under the pointer and not closed closes and ScrollDn is requested. Resting on a card or moving inside it requests
+  nothing.
+- Once a card has been chosen (`+0x48`) the hit test ends at once, so the cards ask for no more sounds.
+- Route. The paint `R1530` acts while the progress `+0x120` is below the point count minus 1. It adds 8 to the progress. When the sample
+  of index `+0x184` is not sounding, it flips the index and requests the other one. The entry stores 0 there, so Point2 comes first, then
+  Point1, and so on, one after the other. How many are heard depends on the length of the walk.
+- Every request read is made only when `R1476` finds that this sample is not sounding. Two different samples can sound together.
+- Arguments: effects volume `[L02733]`, pan 0, no loop, priority 0x80.
+- A click or key that ends the walk (`R1948`) moves the progress to the end; the sound is not cut by it. Leaving the map (`L13698`,
+  `L24679`) stops and frees all four samples, so a sound still running then is cut.
+
+**Confidence.** High for the events, the order and the tests in the bodies read; no census of the four holders was made. Medium that the last sound is cut in play: no run was made.
+
+**Unknown.** What is heard. Run: EN original, town save with an open mission, effects at full volume, music off; move on and off a card, then
+click it, and record the system output.
+
+**Extends.** `TOWN-788`, `MENU-473`.
+
+### TOWN-816
+
+Windows `evidence/nav/r5-rom1/q8-*.txt`.
+
+- Way. The frame `R0231` takes Escape itself only for the mission alone and for the town (`MENU-473`), so in the school it reaches the view.
+  The key slot `R2344` acts on 0x1b only: `L12147` sends 0x445, which runs the leave `R1915`, and posts 0x42e, the return to the town.
+  It reads no selection and shows no box.
+- Chosen, not paid. The choice is the view's own row `+0x34c` with the price `+0x354`. Choosing sends only the price request. The next entry
+  `R0706` clears the rows and the price.
+- Bought. The Train button's release has already sent the request 0x3d with the row and the unit (`R1932`). Escape sends nothing after it.
+- Other keys. The slot returns 0 for every other code. The panel 0x3fd has the stub `R1248` as its key slot. The tip window refuses every key-down
+  (`TOWN-817`), so with the tip open Escape still leaves the school and Enter does not press Close; a typed Space turns the tip's check box while
+  the box has the focus (Medium).
+- Leaving by Escape requests no sound; `Out.wav` belongs to the press on the Leave button (`TOWN-551`).
+
+**Confidence.** High for the key slot, the leave and the entry. Medium that bought training stays in every case: the server's arm rests on
+older claims (`TOWN-563`, `TOWN-379`) and no run was made.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TOWN-477`, `TOWN-551`, `MENU-473`.
+
+### TOWN-817
+
+Windows `evidence/nav/r5-rom1/q9-*.txt`; key table `evidence/nav/r8-rom1/q9-keymap.txt`.
+
+- Enter. The message slot `L12144` returns 1 for key 0x0d before any child sees it (`L24680`..`L24681`). The hidden zero-size button built by
+  `R1942`, whose command is 0x445, is therefore never pressed by Enter.
+- Escape. With no page open the frame posts 0x41f, the town menu, unless a server name is set (`MENU-473`). In the latter case the view gets
+  the key and its key slot `L24682` returns 1 with no action.
+- Tab and arrows go to the base handler `R0717`. Tab moves the focus to the next child, with Shift or without; an arrow follows a neighbour
+  link of the focused child, and the builder sets none. The children are the hidden button and the tip window. Whether a child's picture changes with the focus was not read.
+- Tip window. Its message slot `R1478` returns 0 for message 0x100 without asking its children. So Enter does not press Close, in all four rooms that build this class (`TOWN-480`).
+  A typed character is not refused: the slot forwards `0x102` to the children, and the check box's character slot `L24683` turns the box on Space
+  while it has the focus, which a pointer move over it gives (`L12186`; `MENU-124`, `MENU-179`). Close is pressed by the mouse only: neither
+  shipped caption holds a `~` accelerator. Windows `evidence/nav/r9-rom1/q9-check-char*.txt`, `q9-popup-forward.txt`.
+- The four doors, the gate and the statue act on the mouse only: the view's key and letter slots hold no other arm.
+- A typed character also reaches the hidden button's character slot `R0780`, which matches only a caption accelerator; its caption is the empty
+  string `L03668` (Medium). Window `evidence/nav/r9-rom1/q9-button-char.txt`.
+
+**Confidence.** High for the two message slots, the view's key slot and the check box's character slot. Medium that the character of a pressed Space reaches
+the focused box: no run was made. Medium that no neighbour link is set: the builder was read, not every store.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `TOWN-207` (its Enter route: the binding exists, but the window passes no key to it). **Extends.** `MENU-473`, `TOWN-480`, `MENU-124`, `MENU-179`.
