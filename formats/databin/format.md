@@ -226,6 +226,8 @@ book, and a spell already known is not taught again (`ITEM-353`, repeated-read o
   empty; in Units a `goto` line sets the next row number to 26. — DAT-LIST-035
 - Equipment list. The text after the last `;` of a line, split at commas; `{...}` keeps its commas. Units keep 2 entries, Humans 10.
   — DAT-LIST-035
+- Length of a row. The number list of a row in Data.bin has the length the file gives. The number accessor reads a number by its place without a test, so a longer row works and a shorter one gives the memory behind the list (effect Medium). The
+  fields behind the list have a fixed form for each row class. — DAT-ROWLEN-050
 - Materials and Shapes. Their cells are read as real numbers; an empty one is 0.0. — DAT-CELLTEXT-033
 - Other tables. An empty cell is -1. The word columns of Units, Humans, Buildings and Spells are listed below, those of Weapons, Armors
   and Shields are DAT-CSVCELL-028; other text is read as a decimal integer, 0 for a word. Only `knownSpells` is trimmed.
@@ -248,3 +250,4 @@ The table is DAT-CELLTEXT-033. Letter case counts except in `Spell Target`, `Del
 - Name lookups in Units and Humans compare exactly and return the last row of a name, or 0. The two constructors search upward
   instead and take the first; Units skip rows 1 to 25 and 28 to 62. — DAT-NAMEROW-036
 - The loader of records with a `Parent` key has no direct caller or stored address (Medium: computed calls). It would store the parent's row number and copy no field. — DAT-PARENT-034
+- First game: thirteen whole routines that were tested are reached by no call from live code and no stored address, among them a writer of `.ini` texts, a table writer and reader and a change of the display driver (DAT-044, High / Medium).

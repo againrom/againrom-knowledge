@@ -1349,6 +1349,7 @@ The complete synthetic-read transfer, prior evidence and High grade are retained
 Failed allocation, lower-read completion and native load or ingest completion remain
 outside that conditional transfer.
 
+**Amended.** `TERR-337`: the record's own size is not read. A shorter record gives the missing cells the bytes of the next record, and the next header is read where the tile read stopped.
 
 ## ALM claims (continued)
 
@@ -3211,7 +3212,7 @@ writes.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ALM-LOAD-320 | ROM1 payload counts use signed loops; grid requests use 32-bit arithmetic. | High / Medium | ● active | [EXP-0568](../experiments/EXP-0568-map-load-bounds/) |
+| ALM-LOAD-320 | ROM1 payload counts use signed loops; grid requests use 32-bit arithmetic. | High / Medium | ● active (amended) | [EXP-0568](../experiments/EXP-0568-map-load-bounds/) |
 | ALM-LINK-321 | The ROM1 unit-to-loot gate admits negative decremented indices other than -1. | High | ● active | [EXP-0568](../experiments/EXP-0568-map-load-bounds/) |
 | ALM-LINK-322 | ROM1 type8 links subtract one and form a type9 pointer-slot address locally. | High / Medium | ● active | [EXP-0568](../experiments/EXP-0568-map-load-bounds/) |
 | ALM-OUTCOME-323 | ROM1 mission load tests the altitude pointer, not the reader status, before world build. | High / Medium | ● active | [EXP-0568](../experiments/EXP-0568-map-load-bounds/) |
@@ -3231,6 +3232,8 @@ Type4 requests 20 bytes plus eight for full kind32 == 33. Type5 requests 76 byte
 **Confidence.** High for the listed instructions, widths, signed comparisons and allocation arguments in the complete bodies. Medium for missing size, overflow, read-result and maximum-count validation: the searched population is those bodies, with zero section scans. The called stream, allocation, growth and initialization routines can add behavior.
 
 **Unknown.** Short-read effects, failed allocations, arbitrary map completion and exception handling. Complete the address-listed unread callees in the experiment before extending the local bounds to the whole loader.
+
+**Amended.** `TERR-337`: reads are clipped to the archive member and no count is looked at, so a short read at the end leaves uncleared memory in the cells.
 
 ### ALM-LINK-321
 

@@ -50,3 +50,5 @@ In a multiplayer map only a building of the Shop class opens a page (Medium). Th
 party member in the view's list. The server takes the first building within distance 2 of that
 actor's position less one cell on each axis. If it is a Shop, it answers with message `0x76` per list: the table, then shelves
 1 to 4 as codes 5 to 8. Otherwise there is no list. — SHOP-202
+
+- First game: a nod or a refusal of the merchant waits until a running idle movement ends: up to 28 steps of at least 100 ms each (2.8 s, longer when the program is slow). A nod asked during a refusal goes on from the same picture number, and the refusal then plays whole again. Leaving the shop drops all (SHOP-364, High / Medium).

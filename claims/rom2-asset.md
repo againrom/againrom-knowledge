@@ -231,6 +231,94 @@ Classifying `allods2.exe`'s Data.bin-reading population against `a2server.exe`'s
 
 **Confidence.** High for the dispatcher and the 7 substantive group-level Serialize call sites (all but the 11-instruction wrapper): two independent methods sharing no code — a function census keyed on mnemonic-sequence hash, instruction count plus byte length, and a raw relocation-tolerant byte search of the target's whole file image — both return 0 matches in `a2server.exe`, while the self-collision census shows every one of these addresses is unique even inside `allods2.exe`'s own function population. The byte-level method rules out the alternative the strict tier alone could not exclude: that a genuinely shared, byte-identical function is merely relocated differently between the two binaries and so hashes differently — a relocation-tolerant search would find that function anyway, and does not. Medium remains for the classification's treatment of the wrapper and the SetSize shapes specifically: both are now measured, not merely argued, as generic/multiply-instantiated within `allods2.exe` itself (self-collision 102, 11, 5; the byte method further resolves the two mnemHash buckets into 2 true byte-identical pairs (B~G, E~F) plus 4 byte-unique singles (A, C, D, H), all eight individually 0 in `a2server.exe`), so they are excluded from the positive count for a demonstrated reason rather than a structural assumption alone — but no non-Data.bin negative-control population was run, and the SetSize byte-pairing is not traced past this experiment's own 18 named addresses, so this pass does not independently establish which other MFC template instantiations, if any, they collide with beyond what is named here
 
+## Second-game unread routines, second choice: files and their names (EXP-2378)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ASSET-554 | ROM2 (EN = RU) text tables: a short row leaves 0, an empty cell -1 (Shapes, Materials: 0; their short row unread), extra columns and members drop. Keywords count in small letters only. A row over 2,560 bytes overruns (Medium). | High / Medium | ● active (branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
+| R2-ASSET-555 | ROM2 (EN = RU): the .reg string reader `L2.22409` cuts a text at 2,048 bytes and then leaves no end mark; lists have no limit; a list of numbers read as bytes keeps the low byte of each. In play it reads one text (Medium). | High / Medium | ● active (branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
+| R2-ASSET-556 | ROM2 (EN = RU) paths in an archive: both slashes part a path, only 15 characters of a name count, a doubled slash misses, a slash at the end is ignored. A folder's name opens as a false file, a root marked as sorted excepted. | High / Medium | ● active (branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
+
+### R2-ASSET-554
+
+The parser of the eleven tables runs only without a data.bin (R2-ASSET-495). EN `allods2.exe`.
+
+| In the row | Stored |
+|---|---|
+| fewer columns than the table has | the row's array has the table's length and is cleared first (`L2.15070`, `L2.08406`); the missing columns stay 0. Shapes and Materials write into the row itself, which was not followed |
+| empty cell | -1 (`L2.22410`, `L2.22411`) |
+| empty cell of Shapes and Materials, which hold real numbers | 0: the test for an empty cell stands only in the way of whole numbers |
+| more columns | the loop ends at the table's number (`L2.22411`) |
+| Weapons, Armors, Shields column 6 | compared byte for byte with ten words in small letters (`L2.22412`, `L2.04058`); "Blade" gives 0 |
+| the same tables, columns 1 and 2 | 0 for any text in the cell |
+| list after the last tab, too few members | the rest are empty texts (`L2.22413`) |
+| the same, too many members | dropped |
+| "{" without "}" | that member is empty; the rest is taken from one character further on |
+| letter string of Units column 0x39 and Humans column 0x1a, 19 characters or less | 0 for any text |
+| the same, 20 or more | blanks are taken out; character n (from 1) sets bit n when it is a letter; characters after the 31st are ignored; bit 0 is never set (`L2.22414`) |
+| bit string of Buildings columns 5 and 6 | character n (from 0) sets bit n when it is "1"; at most 32 (`L2.22415`) |
+
+- **So short and empty differ.** A row that ends early gives 0; a row with the tabs but no text gives -1.
+- **Length of a row.** The row is copied without its quotation marks into the fixed text at `L2.22416` with no test of its length. The next object the program uses lies at `L2.22417` (a message object, R2-SESSION-939), 2,560 bytes further. The list routine uses the same text.
+- **Missing file.** `L2.22418` writes "Error - file <name> not found" to the log and stops the parser.
+
+**Confidence.** High for the converters and the clearing. Medium for the 2,560 bytes: no other object between the two addresses was found among the operands of the listed code. Medium for the tables of `L2.22412` (R2-ASSET-495).
+
+**Unknown.** Run of R2-ASSET-495, with one short row and one keyword in capitals.
+
+**Amends.** R2-ASSET-495: a missing cell at the end of a row is 0, not -1; the keyword test is exact.
+
+**Builds on.** R2-ASSET-495.
+
+**Evidence.** [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) question 4; `evidence/reads.tsv` 401 to 404; `evidence/twins.tsv`.
+
+### R2-ASSET-555
+
+EN `allods2.exe`.
+
+- **Text** (`L2.22409`). `L2.03130` copies the value into a buffer whose size the caller gives; `L2.22409` gives 2,048 bytes on the stack. The sizes of the other callers of `L2.03130` were not read. A value of 2,048 bytes or more fills them without a zero, and the text made from them goes on into the bytes that follow.
+- **Another kind read as text.** A whole number becomes its decimal digits. A real number is first written as such and then overwritten by the digits of its low 32 bits taken as a whole number. A list of numbers is appended to the 2,048 bytes, which are not cleared before, so rubbish can stand before it; it stops before the number that no longer fits. A list of texts is copied up to 2,046 bytes and ends in two zeros. A missing key gives the default, cut at 2,048 in the same way.
+- **List of bytes** (`L2.22419`). The list takes as many places as the file has numbers; each keeps the low 8 bits, so 256 becomes 0. One whole number is a list of one. Any other kind raises an exception. No routine here compares the length with the one wanted, and the element routines (`L2.22420`, `L2.22421`, `L2.22422`) test no index.
+- **List of pairs** (`L2.22423`) and **rectangle** (`L2.22424`). The first wants a list of real numbers. The second wants exactly four whole numbers, x, y, width, height, else it raises an exception with a text about the size. Neither has a direct caller.
+- **Names of a group as one text** (`L2.22425`). They are put one after another with a zero between. When they do not fit, the last is cut, and one zero is written behind the end of the buffer.
+- **Who uses them.** The text: the start-up, for the key Path (`R2.0058`), and a reader without a caller (R2-ENGINE-6124). The list of bytes and the joined names: only the text script loader, which nothing calls (R2-ENGINE-6035).
+
+**Confidence.** High for the bodies. Medium for the use in play: a computed call is not excluded.
+
+**Unknown.** None.
+
+**Builds on.** R2-ENGINE-6002, R2-ENGINE-6035, R2-ENGINE-6124.
+
+**Evidence.** [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) question 2; `evidence/reads.tsv` 201 to 207; `evidence/twins.tsv`.
+
+### R2-ASSET-556
+
+EN `allods2.exe`, look-up `L2.21878`, `L2.22426`, `L2.03131`, `L2.22427`, `L2.04828`.
+
+| Path | Result |
+|---|---|
+| `\` or `/` as separator | the same |
+| capitals | an ordinary opening turns the path into small letters first (`L2.03657`, R2-ENGINE-870). Inside the look-up the first part, the archive's own name, is compared byte for byte; a group without the sorted mark folds capitals, a sorted one does not |
+| a name longer than 15 characters | only the first 15 count, so any longer ending finds the same entry |
+| doubled separator inside | the empty name is looked up and not found |
+| separator at the end | ignored, after a file too |
+| first part shorter than the archive's name, or empty | accepted: only the characters given are compared. A path that begins with a separator is searched in every archive in turn |
+| first part longer than the archive's name | the character after the name is skipped as if it were the separator |
+| a folder | found. Its number of the first child is taken as the position of the file and its number of children as the length |
+| a folder with the sorted mark 0x10 or the deleted mark 0x40000000 | not found |
+| an entry marked by update.lst | R2-ENGINE-6001 |
+
+- **In the installs** (ten archives EN, eleven RU). Only roots have the sorted mark: main, patch, scenario, speech and video in EN, scenario in RU. No folder below a root has it, so each of the 766 folders of EN opens as a false file of a few bytes. No name has a capital. No group holds a name twice. 791 EN entries fill all 15 characters, 753 of them in speech.res.
+- `L2.22428`, a look-up that raises an exception for a missing entry, has no caller. `L2.22429` orders the values when a store is packed.
+
+**Confidence.** High for the look-up and the census. Medium that no path of the program begins with a separator or names a folder: the paths it builds were not listed.
+
+**Unknown.** None for the look-up.
+
+**Builds on.** R2-ASSET-001, R2-ENGINE-870, R2-ENGINE-6001.
+
+**Evidence.** [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) question 3; `evidence/reads.tsv` 301 to 307; `evidence/groups.tsv`; `evidence/twins.tsv`.
+
 ## ROM2 map records: unit, structure and sack field values and definition tables
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -5255,7 +5343,7 @@ The kinds with no arm include Church (11), Inn 1 (43), Inn 2 (44), Teleport Pad 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-ASSET-494 | ROM2 EN: the table turned into running sums is the item effect table (Magic), columns 4..27, only when read as text; the installed data.bin never falls there, so holds the sums already (Medium). Weights by item kind; a negative cell is 0. | High / Medium | ● active | [EXP-2365](../experiments/EXP-2365-rom2-net-files/EXP-2365.md) |
-| R2-ASSET-495 | ROM2 EN: eleven text tables in `World\Data\` are read only when data.bin is neither loose there nor in world.res; all eleven must exist, then a loose Data.bin is written. The .reg route has no direct caller or stored address (Medium). | High / Medium | ● active | [EXP-2365](../experiments/EXP-2365-rom2-net-files/EXP-2365.md) |
+| R2-ASSET-495 | ROM2 EN: eleven text tables in `World\Data\` are read only when data.bin is neither loose there nor in world.res; all eleven must exist, then a loose Data.bin is written. The .reg route has no direct caller or stored address (Medium). | High / Medium | ● active (amended) | [EXP-2365](../experiments/EXP-2365-rom2-net-files/EXP-2365.md) |
 
 ### R2-ASSET-494
 
@@ -5311,3 +5399,6 @@ Data.bin.
 **Builds on.** R2-ASSET-026, R2-ENGINE-3111, R2-ENGINE-4731.
 
 **Evidence.** [EXP-2365](../experiments/EXP-2365-rom2-net-files/EXP-2365.md); plans, windows and derived tables under `experiments/EXP-2365-rom2-net-files/evidence/`.
+
+**Amended.** R2-ASSET-554: a column missing at the end of a row is 0 (Shapes and Materials were not followed), an empty cell is -1, an empty cell of Shapes and Materials is 0. The keywords are compared exactly, in small letters. The bodies equal their RU twins.
+

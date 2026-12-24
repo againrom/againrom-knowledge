@@ -28,6 +28,12 @@ at drawable `+0x106` for the sheet's weight row. Both nonowner reductions
 clear it, except for an actor whose slot `+0x30` is nonzero and whose class
 word lies in `0x21..0x3f`. — HERO-260
 
+The record holds the unit number, 1 to 4 mask bytes and the fields of the set bits, 73 bytes at most. Kind `0x6e`, `0x6f`, `0x70` or
+`0x6c` tells the number of mask bytes. Field lengths for bit 0 to 31: 2 2 4 1 1 4 1 0, 2 2 2 1 4 2 2 2, 1 1 1 1 1 1 4 0,
+1 1 1 1 1 4 3 12. For another player's unit the mask is cut to `0x507b`, for a unit whose slot
+`+0x30` returns nonzero (a person, Medium: HERO-260) to `0x50fb`; classes `0x21..0x3f` of these are not cut. Without a named receiver the
+record goes to the owner and to every other Player with byte `+0x3f` set. The reader sums the lengths by the same table. — UNIT-802
+
 The repeated-stage consequence requires an ordinary state sync actually
 received for the existing drawable, old stage 1, and current stage still 1.
 Without bit `0x8` the message leaves that stage intact. With bit `0x8` the

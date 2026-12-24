@@ -499,3 +499,5 @@ At a cast release the stored target `actor+0x5c` is passed as is; the prelude of
 Of the shipped weapon spells, Fire Arrow, Lightning and Stone Curse read the target's virtual predicates `vt+0x2c` and `vt+0x34`, its owner and, for Stone Curse, the word `+0xca` at application, and, in the bodies read, no distance or sight; Prismatic Spray's selector ranks by distance and gates by visibility; the transport flight of Fire Arrow and Lightning is unread (MAGIC-645, Medium).
 
 The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`).
+
+- First game: a burst's fifth driver call (phase 4) marks cells of its 3x3 block in a view table wall_of_fire also fills. An entry lives 22 passes of 0x401, a repeat restarts it; it draws a flame and light (no other remover found: Medium) (MAGIC-948, High / Medium, amending SAV-1151 and MAGIC-WALLFIRE-058).

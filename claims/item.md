@@ -26,7 +26,7 @@ The vocabulary is the engine's own.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | ITEM-USE-112 | Carried consumables enter the shared character-panel action from two physical inventory paths, not inventory right-click. | High / Unknown | ✔ promoted | [EXP-0275](../experiments/EXP-0275-consumable-use/) |
-| ITEM-USE-113 | Potion use commits through `Item::Equip`; cast consumables reserve one carried object before release. | High / Unknown | ✔ promoted | [EXP-0275](../experiments/EXP-0275-consumable-use/) |
+| ITEM-USE-113 | Potion use commits through `Item::Equip`; cast consumables reserve one carried object before release. | High / Unknown | ✔ promoted (amended) | [EXP-0275](../experiments/EXP-0275-consumable-use/) |
 | ITEM-USE-114 | A cast item's reservation, cast-start and destruction are different boundaries; effect success is not the refund predicate. | High / Unknown | ✔ promoted | [EXP-0275](../experiments/EXP-0275-consumable-use/) |
 | ITEM-VALUE-115 | Book's general value reader takes its first Effect, not its last; `Item+40` is not the shelf spell id. | High | ✔ promoted | [EXP-0275](../experiments/EXP-0275-consumable-use/) |
 
@@ -79,6 +79,8 @@ connection and the gates.
 branches.
 
 **Unknown.** Whether the malformed command is reachable in ordinary play.
+
+**Amended.** `ITEM-394`: a scroll whose spell effect is not the first is armed by the client and reaches the exit without a restore, so the malformed command is reachable by such an item.
 
 ### ITEM-USE-114
 
@@ -5706,6 +5708,7 @@ actor with no present container, and more than one scroll step. Settle with an o
 steps and selects through the unit bar.
 
 **Amends.** `ITEM-246`: with two Humans selected the click on a Sack read opcode 22, not `0x21`, in this run. **Extends.** `ITEM-248`, `ITEM-271`.
+
 ## Order and arithmetic of worn protections at a hit (EXP-0711)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -5742,6 +5745,7 @@ and covers Human units built from a Humans row only.
 
 **Extends.** `ITEM-EFFKEY-147`, `MAGIC-484`, `ITEM-255`. **Amends.** None. Root: EN `rom.exe`; the RU image has the
 same SHA-256.
+
 ## Reading a spell book: client gate, readers and a repeated read (EXP-0712)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -5826,6 +5830,7 @@ and its modifier byte.
 **Amends.** `ITEM-261` (the kind-9 arm is read: no mage test, cap at `+0x9c`; its Mediums for the forwarders, the Effect class and the recompute stand).
 **Extends.** `ITEM-260`, `MAGIC-502`, `MAGIC-316` (store `L14722` is the kind-9 store, the capped one).
 Root: EN `rom.exe`; the RU image has the same SHA-256.
+
 ## Pickup name lookup on a missing code (EXP-0713)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -6050,3 +6055,121 @@ routines that hold a pack, and a store through another base would be missed.
 **Unknown.** Nothing the question asks.
 
 **Amends.** `ITEM-341` (the 0 is the loaded file's value), `ITEM-256` (its open point for units of the map). **Extends.** `UNIT-362`.
+
+## A scroll without a spell in its first effect (EXP-0779)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-394 | ROM1: a scroll with no spell effect goes by command 0x22 and is used up, for warrior and mage alike. One whose spell is not its first effect arms a cast; the server then drops the scroll and nothing is cast (in play: Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+
+### ITEM-394
+
+Windows `q4-*` of `evidence/windows.tsv`.
+
+- **What the client knows.** The item record is written by `R0995`: with a price in `+0x1c` it sets the flags 7 (usable, for a mage, for a warrior); prefix 5, the book, loses the warrior bit. `R0998` then writes one tag pair per effect
+  and sets flag 0x10 for **any** effect of kind 0x29, wherever it stands. The class test `R0882` reads the two class bits only, so a scroll passes for both.
+- **Use.** The panel routine `R0240` is reached by a double click in the pack and by a drop on the figure. Its gates are owner, one selected unit, action states for slots 0 and 1, and the class test.
+
+  | Effects of the scroll | Client | Command | Server | Result |
+  |---|---|---|---|---|
+  | none | flag 0x10 clear | 0x22 | `L18860`: slot `+0x38`, `R0935` | nothing happens, the scroll is deleted |
+  | some, no kind 0x29 | flag 0x10 clear | 0x22 | the same | each effect of mode 0 becomes a single use (8) and is attached to the user; the scroll is deleted |
+  | kind 0x29, but not the first | flag 0x10 set, spell of the **last** such effect armed (`R0997`) | 0x25 or 0x26 at the click on the map | `L18700..L18701`: the first effect is not 0x29 | nothing is cast, no order starts, the unit of the scroll is gone |
+  | kind 0x29 first | the same | the same | the cast | the usual scroll cast |
+
+- **The lost unit.** The server takes one unit out of the pack (`R0095`) before it looks at the effects. The refusing jump goes to the exit `L08617`, which gives nothing back (`ITEM-329`), so the item object is neither in the pack nor
+  deleted.
+- **Health.** `R0935` returns the item to the pack when the user's health is not positive.
+- **A price of -1** gives the flags 1 alone; both class bits are clear, the class test refuses, and the item goes back to its place.
+
+**Confidence.** High for the record, the panel routine, the two server arms and the class bits. Medium for the outcome in play of the third row: no run met such a scroll.
+
+**Unknown.** The third row in play. Run: a hand-built save with a scroll that holds a statistic effect and then kind 0x29; use it, click a target, and look at the pack.
+
+**Amends.** `MAGIC-917`, `ITEM-USE-113`. **Extends.** `ITEM-259`, `ITEM-329`, `AI-617`, `ITEM-USE-112`, `AI-1625`.
+
+## Item lists on the network (EXP-0780)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-398 | ROM1: an item list goes to a client as 7 bytes or more per item in a field of 16384 bytes. Neither writer nor reader compares the length with the field, so a longer list writes over the memory behind it. If play reaches it is Unknown. | High / Unknown | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+
+### ITEM-398
+
+Windows `q10-*` of `evidence/windows.tsv`.
+
+- **Record** of kind 0x76 (pack, shop table, shop stock): a count word, a length word, then the items. The same kind carries the twelve equipment slots (`HERO-APPEAR-048`). The object has 0x4000 bytes for them.
+- **Writer** (`R2232`, `R0883`). Each item adds 7 bytes at the running length, plus what the item's own routine adds. The length is a word and is not tested.
+- **Size.** 2340 plain items fill 16380 bytes; the 2341st passes the end. The pointer to the list of Players stands 25 bytes behind the field.
+- **Reader** (`L24871`). It reads 9 bytes after the kind byte and then, when the count word is not 0, the length that the record names, up to 65535.
+- **Zero.** With a count word of 0 the reader takes no item bytes, whatever the length word says. The word and byte lists read nothing for a count of 0 or below.
+- **Word lists** (relation row, diary levels, cast targets and five more) have a 32-bit count and room for 65536 words. Reader and writer do not test it. The two senders read send 17 words and one word per Player.
+- **Byte lists** of the same form (object `L24872`) have no user but their constructor and destructor.
+- **Copies.** The copy routines of the three forms take the length from the new object before it is filled in.
+
+**Confidence.** High for the missing tests and the sizes.
+
+**Unknown.** Whether a pack can reach 2340 separate items. Run: none is proposed; equal items stack, so the case needs a made save.
+
+**Extends.** `ITEM-155`, `ITEM-STARFLAG-096`, `ANIM-610`.
+
+## Unread routines of the world, second part (EXP-0782)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-404 | ROM1: the information record of an item has no limit of lines. Count and byte length are single bytes and wrap at 256; the writers add a line without a test. No census of items was made; 256 bytes need about 120 effects. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+| ITEM-405 | ROM1: a second kind of item container, an array, exists in the program but nothing makes one (Medium). Its merge adds two 16-bit counts without a limit. Play uses the list container only. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+| ITEM-406 | ROM1: a piece taken from a stack of armour or shields, or a copy of an armour, shield or plain item, has all its source's properties and own effect copies; a piece gets count 1. A weapon's spell object is made anew (`ITEM-187`). | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+
+### ITEM-404
+
+Windows `q4-*`; census `q4-append-callers`.
+
+- **Record.** Seven bytes: code word, count word, flags at `+4`, number of lines at `+5`, bytes of lines at `+6` (`R2232`). Then the lines, a kind and its value: 2 bytes from `R1030`, 5 from `R1017`. The
+  whole message holds many items; its length is a word.
+- **No test.** Each writer puts its bytes at the end of the message and adds 1 to the number and its size to the length. None compares either with a limit. The 256th line, or the 256th byte, starts the byte at 0
+  again. The bytes themselves are all sent.
+- **Client.** The item object keeps both bytes at `+9` and `+0xa`. It takes a block of `+0xa` bytes and copies that many (`R0986`). The text builder `R0964` runs `+9` times over the block. After a wrap of the
+  length alone it would read past the block. After a wrap of the number lines would be missing.
+- **Two dead writers.** `L24873` (3 bytes) and `L24874` (4 bytes) have no caller. A line with a 16-bit value is never sent.
+- **Reach.** An item sends its base values, one line for each effect, and two for some kinds (`ITEM-152`, `ITEM-155`). 256 bytes need about 120 effects.
+
+**Confidence.** High for the writers, the copy and the loop. Medium for the reach: no census of the longest item was made, and the arm that takes the seven bytes from the message into the client's item was not read.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ITEM-152`, `ITEM-155`, `TEXT-090`.
+
+### ITEM-405
+
+Windows `q5-*`; census `q5-list-callers`.
+
+- **Class.** An object with an array at `+4`, table of slots `L24875`. The constructor `L24876`, the add `L24877`, the take `L24878` and the remove `L24879` have no direct call and no address in any
+  section. The clear `L24880` is called only by the destructor, and that only by the class's own deleting slot.
+- **What it would do.** Add merges with the first entry of equal code when the item says it can stack, and adds the counts as 16-bit numbers with no test. Take of a part splits one piece off and sets both counts.
+  Take of all empties the place.
+- **Live container.** The pack is the list of `ITEM-STACK-003`.
+
+**Confidence.** High for the bodies and the census. Medium for "not made": a call through a computed address is outside the census.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ITEM-STACK-003`.
+
+### ITEM-406
+
+Windows `q6-*`; census `q6-copy-callers`.
+
+- **Taking one.** Armour `L24881` and shield `L24882` lower the source's 16-bit count by 1, without a test for 0, make a new object by the copy constructor and set its count to 1. The slot `+0x44` of each
+  class makes a full copy with the count as it is.
+- **Copied.** All item fields: code, count, slot, the bytes and words from `+0x3c` to `+0x4c`, price and weight. The fields of the common head, with owner and with an own copy of the position record. Each effect as a
+  new object with kind, mode, both values and time. The defence block of armour (`+0x50`, 22 bytes from `+0x52`) and of a shield (22 bytes from `+0x50`).
+- **Not copied.** The head's word `+4`, the running number: the copy constructor does not write it.
+- **Weapon.** The weapon's copy follows `ITEM-187`: its spell object is made from the number of the source's spell. `R2132` and `R2069` take one weapon or plain item in the same way (count less 1, class copy
+  constructor, count 1). `L08717` calls the item copy, copies byte `+0x50` and 46 bytes from `+0x52`, and builds the spell from the source spell's number.
+
+**Confidence.** High for the fields and the count. Medium for the running number: its later store was not looked for.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ITEM-STACK-003`, `ITEM-187`, `ITEM-EFFSPLIT-074`.

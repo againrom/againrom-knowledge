@@ -517,3 +517,5 @@ claims there are Medium over the selected whole bodies, with zero section scans.
 — ALM-LOAD-320, ALM-OUTCOME-323
 
 With a Building victim the swing start runs as for a unit: an invisible attacker's id-15 counter is set to 1 at `L14864` when the Building has an owner, and left when its owner word is 0 (AI-1278, Medium).
+
+- First game: the tile record's own size is ignored, the object record takes the height record's size, and the next header is read where the last read stopped. Missing tiles hold the bytes of the next record (TERR-337, High / Medium, amending ALM-TILEMAIN-121 and ALM-LOAD-320).

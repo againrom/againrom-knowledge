@@ -199,8 +199,10 @@ The span clears are the fog. A corner of a cell has level 0 (seen), 4, 8 or 16
 is interpolated linearly over the cell and rounded to one of 17 rows, each
 channel times (16 - level)/16, with no dither (High). — R2-ENGINE-5741
 
-The timed list is the damage numbers: font2 in the owner's colour, 1000 ms at a
-fixed offset from the unit, with no rise (High). — R2-ENGINE-5745
+The timed list is the damage numbers: font2 in the owner's colour, 1000 ms
+(High). They start above the unit, rise 2 pixels a tick and drift 1 pixel
+sideways (High; the way in all Medium). — R2-ENGINE-5745
+(partially retracted: it held that the number does not rise), R2-ENGINE-6351
 
 ## Mission View and Selection consumers
 
@@ -363,3 +365,7 @@ A cell effect of ID 51 finds no picture type and plays no sound in the creation 
 - Second game: in 25 EN saves of the original the root block of the named-value store is in name order and flagged, no other parent is flagged, and the header dword +0xc is 0x11; `GameOptions` is out of name order in all 25 (R2-ENGINE-5930, High / Medium).
 - Second game: in a run of the EN original Teleport is heard from the cell of arrival, for book and scroll; pan and loudness use the view at the moment the sound starts (R2-ENGINE-5931, High / Medium, amending R2-ENGINE-5711).
 - Second game: in a run of the EN original the dword `L2.11694` that picks the arm of the name compare is 0 in the menu and in a mission (R2-ENGINE-5942, High).
+- Second game: `dbg_grp.txt`, a registry file written as text and the error and warning boxes of the token module have no way in (Medium: direct references); "Unknown item takeoff" can only reach the log of the server-only program (EN = RU) (R2-ENGINE-6320, High / Medium).
+
+- Second game (EN; RU box unread): a missing or foreign .reg file has its own text, but the box shows only "abnormal program termination" (Medium: no catcher above). A .reg file cut after its signature is not tested; the rest is what memory held (R2-ENGINE-6378, High / Medium, amending R2-ENGINE-6002).
+- Second game (EN = RU): the .reg string reader `L2.22409` cuts a text at 2,048 bytes and then leaves no end mark; lists have no limit; a list of numbers read as bytes keeps the low byte of each. In play it reads one text (Medium) (R2-ASSET-555, High / Medium).

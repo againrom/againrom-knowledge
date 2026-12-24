@@ -515,3 +515,6 @@ later entry of that stay archers, clubmen. — TAVERN-149 (Medium)
 
 EN run: a town SAVE made before the inn, after a mission won with three hired men, loads with the men gone and on offer again. Entering and leaving the inn
 changes no gold. — TAVERN-150 (High / Medium)
+
+- First game: with no earlier inn visit, LOAD or companion the stock after mission 10 has ids 2 to 16 (from the code, no file shows a stock; the inn after mission 10 and the numbers: Medium). A Building frees its id, an undecayed actor does not (TAVERN-153, High / Medium, amending TAVERN-077 and TAVERN-ORDER-038).
+- First game: no found code sends or posts 0x200. The one game `SetCursorPos`, `L25035`, runs only after a received 0x200, and no found call on the town's idle path moves a window or the pointer. A late one is Windows' own (Medium) (TOWN-826, High / Medium, amending TOWN-750).

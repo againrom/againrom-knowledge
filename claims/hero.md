@@ -1178,7 +1178,7 @@ allocation section in `claims/registry.md` is authoritative.
 | HERO-215 | When a Player's primary hero is torn down, `R0208` adds 1 to `player+0x54`, calls `R0059` (unread), in network mode exports the character, and then sets health -50. | High / Medium | ● active (branch candidate, amended) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 | HERO-240 | New Character (last row of the multiplayer character page, close code `0x445`) calls `R1553(0, 0, 0)`: flags 1, class bits from `-female`/`-mage`, name from `-name` or `Unnamed`, stats 25, skill index 1. | High / Medium | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
 | HERO-241 | A new network character is the 140-byte short form with flags 5: name at `+0xc`, class/sex bits at `+0x50`, Body, Reaction, Mind, Spirit at `+0x54..+0x60`, skill index `+0x64`, face `+0x68`; no read field holds a weapon. | High / Medium / Unknown | ● active (amended) | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
-| HERO-242 | Main frame `+0x3b8`, copied into file `+0x6c` and matched by the character list, has three `.text` stores: zero-register stores in the constructor and `R1664`, and client message 14's dword `+0xa`. | High / Medium | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
+| HERO-242 | Main frame `+0x3b8`, copied into file `+0x6c` and matched by the character list, has three `.text` stores: zero-register stores in the constructor and `R1664`, and client message 14's dword `+0xa`. | High / Medium | ● active (amended) | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
 | HERO-243 | On join `R0821` sends `0x48` when flags bit 0 is set or the phase `+0x6bc` is 2; otherwise `0xbe` with the stored payload when its count `+0x118` is nonzero, and no character message when the count is 0. | High | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
 | HERO-244 | A short form joins via `0x48` and `R0823`: class bits and face pick the template, stats stay unless over budget (then 25), the skill index gets 10 and its weapon on a hosted map (Medium); name via `Player+0x18`; no field sets money. | High / Medium | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
 | HERO-245 | Empty short-form fields: a stat of 0 stays 0 (`T(0) = 0`), skill index 0 trains General and gives a fighter no weapon (Medium), a class/face byte of 0 gives the suffix `.f5`; a skill index above 5 is stored outside the six slots. | High / Medium / Unknown | ● active | [EXP-0674](../experiments/EXP-0674-rom1-mp-character/) |
@@ -1429,6 +1429,8 @@ about the wait switch stays.
 **Unknown.** The value a server sends in message 14. A run of the EN original that opens the
 multiplayer page with and without a connection and keeps both new `game*.chr` files settles
 the value at `+0x6c` in each case.
+
+**Amended.** `SESSION-386`: the sender is the server's arm of the login, client command 0x0c. The value is the number after "-serverid", 28 if none or 0; an accepted client never gets 0.
 
 ### HERO-243
 

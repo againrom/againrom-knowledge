@@ -229,6 +229,10 @@ more; `-` when the stat is 15 or less. The `pnlon` and `mnlon` files are
 loaded but never drawn (`MENU-138`). Accept, Reset and Back are
 `Inn\button{1,2,3}{on,off}.bmp` at x 484..624. `on` draws only while the
 button is pressed and hovered. The buttons have no disabled state (`MENU-139`).
+A release inside the button area beside the pressed button keeps the press
+stored, and the button looks pressed when next pointed at (Medium). Leaving the
+area clears it (`MENU-590`). Leaving the pre-create page or the detailed page
+stops the page's own sounds in mid-play (`TOWN-836`).
 
 ## Stat panel numbers (`TOWN-534`…`TOWN-536`, `TOWN-538`…`TOWN-540`)
 
@@ -310,3 +314,7 @@ pointer. A move outside the panel does not reach it, so the last bit stays (Medi
 ## Second row of the character sheet for a new hero
 
 The second row is the string `+0xf0` of the record. The accept of the first page stores an empty one, so the row stays blank and the next text is the first statistic, 18 pixels lower. (TOWN-787, High / Medium)
+
+## Readings of routines without a claim (first game)
+
+- First game: a join without the CD mark needs 1, 2, 3 or 4 marked players for 0 to 2, 3 to 5, 6 to 9 or 10 and more human players in the game, else it is refused with "too few CDs". The player panel and the text file print the number of human players; a computer player is never counted (SESSION-387, High / Medium).

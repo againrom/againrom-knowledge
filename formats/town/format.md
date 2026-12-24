@@ -399,7 +399,8 @@ eligible paint while its frame gate holds and passes only when no buffer of the
 sample plays, so Horse2 can start again inside one frame dwell. (`TOWN-494`)
 No town-range code other than sound cleanup (called from entry reload, leave
 and destruction) stops these buffers; the shared channel allocator can stop a
-lower-priority playing sound. (`TOWN-495`) The horse volume is the effects
+lower-priority playing sound. (`TOWN-495`) The leaves of the training page and of the shop stop
+their own sounds in the same way. (`TOWN-836`) The horse volume is the effects
 volume of the sound configuration, written by its initializer, the registry
 load and the options slider. A priority-128 request takes an idle channel or
 stops a strictly lower-priority sound and is otherwise dropped. (`TOWN-504`)
@@ -979,3 +980,5 @@ acts in the school view. Space can turn the open tip's check box (Medium). (TOWN
 The town picture takes Enter without an action. Tab and arrows only move the focus between a hidden button and the tip window. No building opens by a key.
 The tip window passes no key-down to its children, so Enter does not press its Close; a typed Space still turns its check box while the box has
 the focus (Medium). (TOWN-817, TOWN-207, MENU-124, High / Medium)
+
+- First game: no found code sends or posts 0x200. The one game `SetCursorPos`, `L25035`, runs only after a received 0x200, and no found call on the town's idle path moves a window or the pointer. A late one is Windows' own (Medium) (TOWN-826, High / Medium, amending TOWN-750).

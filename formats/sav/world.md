@@ -330,10 +330,17 @@ After a complete mission LOAD on a fresh process, a firing check or pattern
 reads this array in a state built from (1) the wholesale wire restore above,
 run only while the global session pointer is still null, then (2) one slot
 written at the binder's own advancing cursor for every check in the map's own
-compiled data that uses opcode `0x10002`. An in-session reLOAD with the
-pointer already set skips step (1). Which slot(s) a specific map's own
+compiled data that uses opcode `0x10002`. A LOAD from the menu deletes the
+old session first, so step (1) runs on a LOAD over a running mission too
+(SAV-2007, Medium). Which slot(s) a specific map's own
 triggers read, and whether that map's check data invokes the `0x10002` arm at
 all, are per-map facts this composition does not supply. — SAV-1106
+(partially retracted: the skip of the restore on a LOAD from the menu)
+
+The session's archive routine reads fixed fields only. The script lists, tables
+and arrays are not in the save; the binder builds them from the map in the new
+session. No caller of the eleven container readers was found (Medium).
+— SAV-2006
 
 ## Reconstruction inputs
 
@@ -443,3 +450,5 @@ and stored new addresses (MOVE-436).
 ## An effect laid and not yet run
 
 - First game: a SAVE between the laying of an effect and its first run writes it as a PointEffect of the world list, with the child Effect and the target's old key and without the caster. The first effect pass after LOAD applies it (SAV-1989, High / Medium: no original file shows that interval).
+- First game: saved arrays and lists come back in their old order. In a saved keyed table each chain comes back reversed (Medium that all 12 tables do so). A count is a word; 0xffff is followed by the count as a dword (SAV-2012, High / Medium).
+- First game: a SAVE keeps the block bytes and the cell records, each with at most one entry for a cell. The world object's five other cell containers are not saved: four were found unused (Medium), the fifth is the scratch list of the search for a cast's cell (SAV-2013, High / Medium).

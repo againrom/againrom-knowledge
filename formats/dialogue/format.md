@@ -719,3 +719,5 @@ last glyph included, and adds half the glyph sprite's height per space; a lone
 `~` adds nothing and `~~` one glyph. Digits and commas therefore measure their
 advance sum plus 2 per byte: in font 1 a comma measures 4 and a digit 8 (the
 digit 2 measures 9 and 4 measures 10), so "1,000" measures 36. — TEXT-180
+
+- First game: a party member keeps the id of his making; no mission entry gives a new one. With ids below 272 Brian speaks before Danath, and Fergard before Rood Glaen, as the lower bucket (numbers: Medium) (SESSION-369, High / Medium, amending DLG-ORDER-085).

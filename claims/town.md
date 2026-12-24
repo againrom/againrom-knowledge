@@ -4985,6 +4985,8 @@ without a move, and one such message was seen.
 **Amended.** `EXP-0768`, EN run (`readings-b.tsv`, Q19): a still pointer on the shop got message 0x200 at 0.0, 0.06 and 5.2 s of 30 s, and at 0.0 and 11.3 s of
 45 s. The frame word `town+0x1e0` stood at 0 for the 45 s, so the shopkeeper's picture did not start. The sender of the late messages was not read.
 
+**Amended.** `TOWN-826`: no send or post of 0x200 was found, and no window call met by direct calls on the town's idle path moves a window or the pointer. The late message is taken for Windows' own (Medium).
+
 ### TOWN-751
 
 EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 1. Table `evidence/derived/idle.tsv`.
@@ -5313,3 +5315,85 @@ Launch 6, Plagat after mission 20. Rows Q18 of `evidence/runs/readings-a.tsv`.
 - The town's tip was open the whole time and was never touched by the rooms.
 
 **Confidence.** Medium: one run.
+
+## Pointer messages while the pointer rests (EXP-0779)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-826 | ROM1: no found code sends or posts 0x200. The one game `SetCursorPos`, `L25035`, runs only after a received 0x200, and no found call on the town's idle path moves a window or the pointer. A late one is Windows' own (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+
+### TOWN-826
+
+Windows `q9-*` of `evidence/windows.tsv`. `evidence/window-calls.tsv`: every reference to the import slots of the window calls, every push of 0x200, and the calls met in three closures of direct calls.
+
+- **0x200 in the image.** Of 14 pushes of the value one is a message: `L25036`, where the main window's handler hands a received 0x200 to the root router by a virtual call. No Send or Post follows such a push. A held button is
+  repeated as 0x400 (`L25037`).
+- **Moving the pointer.** `SetCursorPos` stands at `L25035` and in one import thunk without a direct caller. The handler calls it when the root router returns a value other than 0 for 0x200, with the last stored point `L01257/L01258`. Windows can
+  answer that with a new 0x200. A rest without a first message never gets there.
+- **The idle path.** Out of a mission `R0560` sends 0x402 and 0x462 to the root and runs the pointer's poll `R0370`. The poll calls `GetCursorPos` and posts only the 0x400. The direct calls from this pass (2,244 routines) and from the 98 routines of the town's code zone (1,177) meet `PostMessage`,
+  `ClipCursor`, and `GetCursorPos`; no `SetWindowPos`, `MoveWindow`, `ShowWindow`, `SetCapture` or `SetCursorPos`.
+- **The clip.** The `ClipCursor` met is `L24575`: it puts back the saved rectangle `+0x6c0`. The opener of a panel over the screen (`R0361`) calls it only while the selection frame of the map view is up (`L00210`), a frame that the town
+  does not draw (Medium, `MENU-542`). The close `R0709` meets it only where it opens a further panel.
+- **WM_SETCURSOR** is answered by `L25038`, which calls `SetCursor(0)`. The game's own pointer is drawn by its own code, so the system's pointer shape does not change with it.
+
+**Confidence.** High for the two censuses. Medium that no sender exists: a message number held in a variable, a call through a virtual slot and a call inside the display driver are outside them. Medium that the late messages of `TOWN-750` come from Windows.
+
+**Unknown.** Whether Windows answers `ClipCursor` or `SetCursor` with a 0x200 was not tested. What made Windows send them. Run: EN original in town, pointer at rest for 60 s; log each 0x200 with its time, the foreground window and `GetMessageExtraInfo`.
+
+**Amends.** `TOWN-750`. **Extends.** `TOWN-401`.
+
+## The selected unit round a Shop page of a map (EXP-0779)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-827 | ROM1: flag 0x20 marks the first unit the client got, its own hero, for the whole map, whoever enters the Shop. The page selects him alone while he lives, and after it only the unit shown last stays selected (clicks under the page: Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+
+### TOWN-827
+
+Windows `q11-*` of `evidence/windows.tsv`.
+
+- **Set.** `L03216` in the arm of the unit messages sets bit 0x20 of `+0x18c` on the drawable that is inserted while the view's count is 1, and stores it at `view+0x3f54`. The entry to a mission sends the Player's hero first (`L25039..L03739`), so
+  the bit is his. The character file reader also writes it into its own drawable (`L02788`).
+- **Cleared.** No store that clears the bit was found. It ends with the drawable.
+- **Two units at one Shop.** Neither gets the bit for entering. The message 0x83 names the Player only (`SHOP-213`), and the page opens once for him.
+- **Opening.** The page builds the list of the Player's living heroes (`R1373`), takes the index of the first with the bit (`L08099`), sends 0x405 to the map view, which clears the selection (`L23336`), and sets the selected flag of that
+  hero. The two arrows of the picker do the same for the neighbour in the list (`R1765`, `R1766`).
+- **Closing.** `R0709` removes the page, sends the leave 0x36 (`L24315`) and recounts the selection (`R0082`). It selects nothing. So on the map one unit is selected: the hero, or the unit the picker showed last. The selection from before the page is lost.
+- **Case left open.** With the marked hero dead the index is -1, and the page would take the list element before the first.
+
+**Confidence.** High for the writers, the opening and the closing. Medium that no other route changes the selection while the page is open: a click on the map under the page was not followed.
+
+**Unknown.** The page when the marked hero is dead and another hero of the Player enters. Run: a hosted map with a Shop, two heroes, the first dead; step on the Shop with the second.
+
+**Amends.** `SHOP-213`. **Extends.** `SHOP-202`, `SHOP-PICKER-043`, `DLG-ROLE-084`.
+
+## Sounds at the leave of a screen (EXP-0783)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-836 | ROM1: leaving the pre-create, detailed character, training or shop page stops and frees its sounds, even in mid-play. On the detailed page Accept and Back sound at the press and leave at the release, so a fast click cuts the sound (Medium). | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+
+### TOWN-836
+
+Windows `q12-*` of `evidence/windows.tsv` (plans r31 to r34).
+
+| Screen | Leave slot | Frees the sounds with | Sounds |
+|---|---|---|---|
+| Pre-create page | `R2169` | `R2349` | `SFX\ChrGen` Level1 to 3, Char, Ok; `SFX\` Letter1 to 3 |
+| Detailed character page | `L13551` | `R2350` | `SFX\` Click_Ok, Sbros, Back; `SFX\ChrGen\+_-` |
+| Training page | `R1915` | `R2351` | the 18 of `TOWN-551` |
+| Shop | `R1700` | `L25040`, and `L16081` for its grids | the 14 of `SHOP-SOUND-134`, and the grids' own |
+
+- One sound. The routine asks for a copy that plays (`R1476`). If there is one, it stops it and sets it back to its start (`R2045`, `R2046`). It then deletes the sound object, whose destructor `R2105` asks each copy again and stops those that still
+  play. So no copy plays on.
+- The same routines run at the entry, before the sounds are bound anew, and in the destructors. `L25041`, called beside them in the shop, frees five pictures and no sound.
+- The buttons of the detailed page ask for the page's own sounds at the press (`R2113`: `+0x88`, `+0x8c`, `+0x90`). Accept and Back leave at the release; Reset stays on the page (`MENU-139`). The sound of Accept or Back is therefore cut when the button is held for less time than the
+  sound lasts. The training page does the same with `Out.wav` (`TOWN-551`).
+- The end of the program frees the sound device itself (`L25042`, called at `L25043`), after which no request plays.
+- The town square does the same with its own sounds (`TOWN-495`).
+
+**Confidence.** High for the leave slots, the stop and the destructor, each read to its end. Medium for the cut being heard: no run, and the time between release and leave was not measured.
+
+**Unknown.** The sounds that a screen asks from a shared object and that play on into the next screen were not listed. Whether the four sounds of the network character page (`MENU-554`) are cut on leaving was not read.
+
+**Extends.** `TOWN-495`, `TOWN-551`, `SHOP-249`, `VIDEO-SFX-100`.

@@ -372,3 +372,4 @@ The speaker chooser reads one cell past its list on a draw of 32767 and uses it 
 of the list's own 16-byte heap paragraph. Neither the chooser nor the heap pool writes it; it keeps what an earlier owner left. Its value is Unknown. — UNIT-734
 
 - First game: an equipment command does not stop a running strike or cast. Its release can fall in the unit walk of the same step, after the command and before the client changes the class; the picture of the shot already has the new class on the local path (Medium: delivery). A person placed by the map gets both messages at the entry (Medium) (ANIM-602, High / Medium / Unknown, amending MISSION-108 and MAGIC-426).
+- First game: a hero loaded dead in stage 2 to 4 takes his class from slots 0 and 1; armour only picks the sheet folder. The death took all three off, so a fighter shows bones and a mage's body is not drawn (Medium) (UNIT-794, High / Medium, amending UNIT-500).

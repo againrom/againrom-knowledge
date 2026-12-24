@@ -406,3 +406,5 @@ All 38 EN and 34 RU installed maps satisfy steps 1 to 3. — ALM-SAVE-238
 The loaded `+0x08`..`+0x14`, name, `+0x70`, `+0x74` and the 512-byte block at
 `+0x78` are stored where the writer reads them, so a save without an edit to
 these fields writes them back unchanged. — ALM-SAVE-240
+
+- First game: the tile record's own size is ignored, the object record takes the height record's size, and the next header is read where the last read stopped. Missing tiles hold the bytes of the next record (TERR-337, High / Medium, amending ALM-TILEMAIN-121 and ALM-LOAD-320).

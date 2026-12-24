@@ -655,7 +655,7 @@ Evidence is `rom.exe` static analysis and the installed Data.bin Units collectio
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-LOAD-159 | The ROM1 unit walker skips a missing owner, zero actor id or failed placement result. | High / Medium | ● active | [EXP-0568](../experiments/EXP-0568-map-load-bounds/) |
+| UNIT-LOAD-159 | The ROM1 unit walker skips a missing owner, zero actor id or failed placement result. | High / Medium | ● active (amended) | [EXP-0568](../experiments/EXP-0568-map-load-bounds/) |
 
 ### UNIT-LOAD-159
 
@@ -668,6 +668,8 @@ Coordinates are shifted arithmetically by 8; R1145 keeps low8 x/y/r. The radius0
 **Confidence.** High for these local tests, branches, key narrowing and lookup miss returns in complete bodies. Medium for absence of a class/group/coordinate bound in the selected walker and lookups, and for completed skipped/fallback mission outcomes. Zero section scans; callees, computed offsets, copied pointers and indirect calls bound the negative.
 
 **Unknown.** Arbitrary invalid class/NPC/definition admission, row0 content, group allocation, R1287's out-of-map rule, message receiver and actual running mission. No global clamp or universal refusal is established.
+
+**Amended.** `UNIT-795`: row 0 is an empty row. A creature that misses is reported and skipped; a person that misses makes the constructor or the id lookup read through a null pointer.
 
 ## Difficulty-derived values across LOAD
 
@@ -3248,6 +3250,8 @@ record `+0x20`, `+0x84`, `+0x15a` and the screen.
 **Amended.** `UNIT-604` gives the fields for a hired man; the hero's case stays open, because the one hero's death tried
 ended the mission (Medium).
 
+**Amended.** `UNIT-794`: the armour picks the folder of the sheet, not the class; the death empties all slots, so a loaded fighter is class 1 and a loaded mage class 23, whose sheet is shorter than the bone frames.
+
 ## Reacquire filter order and the selected flag (EXP-0735)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -4793,3 +4797,112 @@ Windows `q6-*` of `evidence/windows.tsv`; `evidence/census/skills.tsv`; `evidenc
 **Unknown.** An original file of a fresh mission 110. Run: EN original, start mission 110, SAVE at once, read `+0xb2` of units 7, 9, 16 and 47 to 54. The value 3 is expected.
 
 **Amends.** `UNIT-352`: its store has an original witness. **Extends.** `UNIT-392`, `SAV-1254`, `UNIT-749`.
+
+## The body of a hero after a LOAD (EXP-0779)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-794 | ROM1: a hero loaded dead in stage 2 to 4 takes his class from slots 0 and 1; armour only picks the sheet folder. The death took all three off, so a fighter shows bones and a mage's body is not drawn (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+
+### UNIT-794
+
+Windows `q6-*` of `evidence/windows.tsv`. `evidence/corpse.tsv`: the bone frames of all 17 hero names against the installed sheets, EN and RU alike.
+
+- **What he wears.** The teardown `R0208` moves the shield, the weapon (when its parameter 15 is not 0, so every weapon of a hero) and, through slot `+0x44` (`R0981`), all twelve armour slots into the sack. A hero in stage 2 to 4
+  therefore wears nothing, in the save and after the LOAD.
+- **Class.** `R0551` builds the name from slot 0, slot 1 and the mage bit. The armour slot `+0x178` gives no part of the name: for a fighter its picture code selects the folder of the sheet, and without armour the folder is `heroes_l`. With
+  empty slots the class is 1, `unarmed`, or 23, `mage`. Before the SAVE a mage's body had class 24, `mage_st`, which action 6 forces (`HERO-191`); action is 0 after a LOAD.
+- **Picture.** The bone arm `L24026` takes the row that the class names as `Dying` and computes a frame there. For a hero the draws `R0553` and `R0552` then compare the frame with the count of his own sheet and leave without drawing when it is
+  not below (`L25045`, `L25046`).
+
+  | Class after LOAD | `Dying` row | Bone frames | Own sheet | Drawn |
+  |---|---|---|---|---|
+  | 1, fighter, empty hands | 1 | 114 to 128 | 129 | yes, his bones |
+  | 23, mage, empty hands | 24 | 192 to 215 | 144 | nothing |
+  | 24, mage, before the SAVE | 24 | 192 to 215 | 216 | yes |
+  | 3, 4, 5, 7, 8, 9, 12, 13, if a weapon stayed | 4 | 184 to 207 | 136 or 152 | nothing |
+  | 2, 10, 11, 14, 15, if a weapon or shield stayed | 1 | 114 to 128 | 152 or 168 | a frame of the wrong block |
+
+- **A class without bone phases.** Then the arm falls to `L25047`: the standing frame of the unit's own class. In the installed table five of 34 classes are so, 69 to 73, all monsters and none a hero.
+
+**Confidence.** High for the teardown, the derive, the bound and the table. Medium for the picture on the screen: no run was made.
+
+**Unknown.** The picture. Run: EN original, a party with a mage companion dead in stage 3, SAVE, LOAD, and look at his cell.
+
+**Amends.** `UNIT-500`. **Extends.** `HERO-191`, `HERO-190`, `UNIT-451`, `UNIT-604`, `HERO-APPEAR-046`.
+
+## A placed unit that no definition answers (EXP-0779)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-795 | ROM1: row 0 is an empty row that no file fills. A creature with an unknown class is logged and skipped. A person with an unknown class or definition id makes the loader read a null array, which ends the program (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+
+### UNIT-795
+
+Windows `q7-*` of `evidence/windows.tsv`. `evidence/rows.tsv`: the installed rows and all lookups of the shipped maps.
+
+- **Row 0.** The loader of `Data.bin` sizes the table to the file's count and reads from row 1 on. Row 0 is zeroed memory: an empty name and a parameter array with a null pointer. The file also has such rows: 62 of the 118 Units rows and
+  the Humans rows 2, 6, 16, 22 and 25 of 215.
+- **Creature, class word from 0x1a up.** `R0495` passes over rows with an empty name and returns 0 on a miss. The constructor gets the empty name of row 0, and `R0185` loads no row for an empty name, so the type word
+  `+0x0e` stays 0. The spawner tests it (`L12640`), reports "WARNING! : Invalid unit %d during loading." with a number of the placement, deletes the object and goes on. The unit is not admitted and not drawn.
+- **Person, class word below 0x1a, looked up by class.** The miss gives the same empty name, but `R0656` compares it with the names from row 1 on (`L25048`), and row 2 is equal. It then copies the parameters of row 2 (`R0657`) through a null pointer:
+  a read at address 0.
+- **Person with a definition id.** `R0498` compares parameter 0x18 of every row from the last down to 1 and tests no name. An id that no row above 25 holds makes it read address 0x60 in row 25. The return value 0 cannot be reached in the
+  installed table.
+- **Shipped maps.** Of 2,333 placed units in the campaign maps of each install 448 are looked up by id and 1,870 by class, with no miss. The lowest row that an id reaches is 50, above every empty row, as this reading demands.
+
+**Confidence.** High for the row, the three lookups and the creature's arm. Medium that the read at a low address ends the program: the platform's rule and `AI-1403`, no run.
+
+**Unknown.** The end of the program. Run: a copy of a map with one person's class set to 6 and his id to 0; start it and see whether the mission opens.
+
+**Amends.** `UNIT-LOAD-159`. **Extends.** `DAT-GRAM-003`, `ALM-CLS-038`, `DAT-SCHEMA-004`.
+
+## State record of a unit (EXP-0780)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-802 | ROM1 state record: unit number, mask, fields, 73 bytes at most. For another player's unit the mask is cut to 0x507b, with slot +0x30 nonzero (a person, Medium: HERO-260) to 0x50fb; classes 0x21 to 0x3f of these are not cut. | High / Medium | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+
+### UNIT-802
+
+Windows `q14-*` of `evidence/windows.tsv`.
+
+- **Kinds.** 0x6e, 0x6f, 0x70 and 0x6c for a mask below 0x100, 0x10000, 0x1000000 and above.
+- **Field lengths**, bit 0 to 31: 2 2 4 1 1 4 1 0, 2 2 2 1 4 2 2 2, 1 1 1 1 1 1 4 0, 1 1 1 1 1 4 3 12. The sum is 66.
+- **Fields** (`R0059`). 0 health; 1 mana, only with a maximum above 0; 2 the experience word `+0x130`; 3 stage; 4 facing; 5 cell x and y; 6 owner; 8 `+0xa6`; 9 damage; 10 defence; 11 absorption, low byte; 12 maximum health and mana;
+  13 `+0xa4`; 14 the class byte and `+0x4b`; 15 the load word; 16 to 20 the five resistances; 21 `+0x8c`; 22 the spell mask; 24 to 28 `+0xaa` to `+0xb2`; 29 the four words from `+0x84`; 30 three bytes of the table at `+0x14c`,
+  not in a campaign; 31 the name, 11 characters and an end mark. Bits 7 and 23 send records of their own.
+- **Moving unit.** Bit 5 gives the cell of the mover when the unit is between cells.
+- **Other players' units.** The cut keeps health, mana, stage, facing, cell, owner, maximum health and mana and class. Defence, resistances, load, spells and name are not sent. A creature keeps the maxima only in classes 0x1a, 0x1b and 0x45.
+- **Cut.** 0x507b for a unit whose slot `+0x30` returns 0; 0x50fb for a unit whose slot `+0x30` returns nonzero, except the classes 0x21 to 0x3f of these.
+- **Receivers.** Without a named receiver the record goes to the unit's owner and to every other Player with byte `+0x3f` set, cut for each one.
+- **Reader** (`L19400`). It reads the unit number and the mask by the kind, sums the field lengths of the set bits by the same table and reads that many bytes.
+
+**Confidence.** High for the builder, the reader and the table. Medium that slot `+0x30` means a person (`HERO-260`).
+
+**Unknown.** Nothing the question asks. The meaning of the fields given only by offset was not sought.
+
+**Extends.** `ANIM-129`, `HERO-260`, `FAME-023`.
+
+## Unread routines of the world, second part (EXP-0782)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-814 | ROM1: taking off an armour or shield is the exact inverse of putting it on for its modifier block, also when a byte wraps: 14 fields, plain adds and subtracts, no clamp. A second pair, not exact, is never called. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+
+### UNIT-814
+
+Windows `q7-*`; census `q7-block-callers`.
+
+- **The live pair.** `R0845` adds and `R0847` subtracts the same 14 fields: the words `+0` and `+2`, six words from `+4` and six bytes from `+0x10`. Both work in the field's own width. A byte that passes 255 or 0
+  wraps, and the subtraction wraps it back.
+- **Callers.** Armour and shield, on and off, each into two copies of the live block, and one more adder through `R0875`. The step that puts an item on and the step that takes it off pass the same block of the item. `R0847` is called from `L24791`, `L24792`,
+  `L21813` and `L21814` (census `q7-sub-callers`).
+- **The second pair.** `L25049` and `L25050` work on a block of 24 bytes and have no caller. It is not exact: `+0x15` is copied at the add and set to 0 at the subtract when `+0x13` + `+0x14` is not 0.
+- **Between.** `R0846` adds a part of the fields and has a live caller, `R0840`. `L25051` copies a 24-byte block and is called from `L17042`.
+
+**Confidence.** High for the arithmetic and the callers. Medium for a whole change of equipment: a write to the live block between the two steps by another routine is not a matter of this pair. Medium that the item's own block is not written while it is worn.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `HERO-FOLD-033`, `HERO-EQUIP-017`.

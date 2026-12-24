@@ -374,7 +374,7 @@ lifetimes.
 | VIDEO-SFX-053 | The recovered Sound Options Acknowledgments checkbox imports the stored Acknowledgement value. | High / Medium | ✔ promoted | [EXP-0364](../experiments/EXP-0364-acknowledgment/) |
 | VIDEO-SFX-054 | In the recovered selected-unit response path, a zero Acknowledgement value rejects the response chooser before candidate collection; nonzero values pass that gate. | High / Medium / Unknown | ✔ promoted | [EXP-0364](../experiments/EXP-0364-acknowledgment/) |
 | VIDEO-MUSIC-056 | With a playback buffer present, the recovered Random Order setter selects ordinary mode and initializes the candidate permutation0..n-1. | High / Medium / Unknown | ✔ promoted | [EXP-0366](../experiments/EXP-0366-option-consumers/), derived instructions, controlled measurements and two branch mutations |
-| VIDEO-OPTIONS-057 | The recovered Sound Options list walks the player current candidate bank and looks up normalized names after their six-character resource prefix in the dictionary loaded from main/text/tunes.txt. | High / Medium / Unknown | ✔ promoted | [EXP-0366](../experiments/EXP-0366-option-consumers/), derived instructions, controlled measurements and two branch mutations |
+| VIDEO-OPTIONS-057 | The recovered Sound Options list walks the player current candidate bank and looks up normalized names after their six-character resource prefix in the dictionary loaded from main/text/tunes.txt. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0366](../experiments/EXP-0366-option-consumers/), derived instructions, controlled measurements and two branch mutations |
 
 ### VIDEO-SFX-053
 
@@ -422,6 +422,8 @@ These controls operate separately from channel volume.
 arms; Medium for the title dictionary and dialog interpretation. CString
 normalization is a named substitute; Unicode, missing-title behavior, native
 list population, fade audibility and registry lifetime remain Unknown.
+
+**Amended.** `TEXT-344`: a missing title gives an empty row that can be chosen and played.
 
 ## Character-generator sounds
 
@@ -1459,7 +1461,7 @@ paint arm 0x402 and by the own-paint slot, which answers the caller part of the 
 | VIDEO-110 | Under `-window` ROM1's window keeps the full-screen form: a popup without caption or frame at 0,0 with the chosen size, not a fixed 640x480. Picture and pointer use screen coordinates and do not follow a moved window (Medium). | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
 | VIDEO-111 | At start ROM1 sets exclusive level and mode once, twice if the red mask is empty in its low 16 bits; under `-window` once, only in that case. It never resizes in play. A call restores the mode only on the crash route (exit: Medium). | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
 | VIDEO-112 | On a 256-colour desktop ROM1 leaves no palette entries to the system: an 8-bit surface has an empty red mask (Medium: the system's), so it sets its 16-bit mode, `-window` too. No reached routine keeping them was found (Medium). | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
-| VIDEO-113 | ROM1's texture cache is not used: it is part of a second display class made only when bit 1 of `L10964` is set, and no direct write sets that bit under any start option (Medium: computed pointers). | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| VIDEO-113 | ROM1's texture cache is not used: it is part of a second display class made only when bit 1 of `L10964` is set, and no direct write sets that bit under any start option (Medium: computed pointers). | High / Medium | ✔ promoted (amended) | [EXP-0770](../experiments/EXP-0770-start-files/) |
 
 ### VIDEO-108
 
@@ -1548,6 +1550,8 @@ Windows and lists `evidence/nav/r3-rom1/q2-*.txt` to `r6-rom1/q2-*.txt`, `r7-rom
 
 **Extends.** `MAGIC-738`, whose three unread copies and unread receivers of the pushed address are read here.
 
+**Amended.** By `VIDEO-125`: inside that class the textures have a switch of their own, `+0xae4`, which is 0 from the constructor on. By `VIDEO-124`: its change of driver has no caller.
+
 ## The point where a late movie frame is skipped (EXP-0773)
 
 | ID | Public functional claim | Confidence | Status | Evidence |
@@ -1574,3 +1578,62 @@ Windows of the expanded `smackw32.dll` `evidence/nav/r1-smack/q6-*.txt`. Both ro
 **Unknown.** Nothing the question asks.
 
 **Extends.** `VIDEO-073`, `VIDEO-081`.
+
+## Second display class: drivers, modes and pictures (EXP-0783)
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| VIDEO-124 | ROM1's list of 3D drivers and modes, the switches `-emulation` and `-systemmemory` and their failure texts belong to the unused display class. Its change of driver has no caller; no key or option leads there (Medium). | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+| VIDEO-125 | ROM1 names a picture `Checker.ppm`, but never opens one: the texture flag of the unused display class is set to 0 in the constructor and nothing sets it again. A player's file of that name is not read (Medium: direct stores only). | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+| VIDEO-126 | ROM1's three draws of an 8-bit picture through its palette are slots of the indexed picture class, whose pictures serve as masks and tiles. The one holder found that draws such a picture is the logo page that nothing starts (Medium). | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+
+### VIDEO-124
+
+Windows `q7-*` of `evidence/windows.tsv` (plans r21, r23, r25, r44, r45).
+
+- Way in. The class starts at `L01319`, called only from `L24711`, called only behind the bit of `VIDEO-113`. The mode change `L01321` has two callers: `L01320`, which `L25052` calls behind the same bit (`L25053`), and the change of driver. The change
+  of driver `L24850` and the size change `L25054` have no direct call and no stored address.
+- What a start would do. `L25055` picks a driver and a mode together. It takes the first driver whose depth mask fits and then prefers one whose dword `+0x12c` is set, a hardware driver (the name Medium; `L25056`, record of 0x13c bytes). It stays in a
+  window when the driver can draw at the depth of the desktop; otherwise it takes a mode of the list, with 640x480x16 before every other (`L25057`).
+- Depths. `L25058` maps 1, 2, 4, 8, 16, 24 and 32 bits to one mask bit each. Any other depth gives -100, whose bits fit every driver and mode.
+- Failure. Each step raises a text. Six handlers (`L25059`, `L25060`, `L25061`, `L25062`, `L25063`, `L25064`) show it in a message box without a title of its own and with the error sign, and then free the
+  devices. Their only references are the tables of the exception frames, so they are not routines of their own.
+- The switches are searched in the command line by `L24711` alone: `-systemmemory` first, and `-emulation` only when it is absent.
+
+**Confidence.** High for the callers and the choice. Medium that no option leads there: it is the premise of `VIDEO-113`, a set bit through a computed pointer.
+
+**Unknown.** The wording of the failure texts was not read.
+
+**Extends.** `VIDEO-113`, `VIDEO-108`.
+
+### VIDEO-125
+
+Windows `q8-*` of `evidence/windows.tsv` (plans r22 to r26).
+
+- The name is the default text of a texture record. Nine routines push it (`L25065`), all in the class of `VIDEO-113`. It is written into the record field `+0x18`.
+- The reader. `L24643` and `L24644` give this field to `L24642`, which loads the file by that very name (`L24637`, `L24638`: the C library's open, no archive). So with textures on, a player's file would be read.
+- The test. The builders `L25066`, `L10966`, `L25054` and `L25067` ask the dword `+0xae4` first. The census of that displacement has five rows: one store, 0 in the constructor (`L25068`, `L25069`), and four reads.
+  With 0 the terrain's textures get no picture and the cache stays empty.
+- `L24644`, the reload after a lost surface, runs only for a record of the cache, and none is made.
+- Kinds by name. `L25070` looks for `.pcx`, `.ppm`, `.bmp` and `.dib` in the name. Only `.ppm` (P6 or P3) has a reader; the others return with no picture (`SESS-342`).
+- What needs the 3D device in this class: the texture formats (`L25071`), the drawing states (`R2352`), the depth buffer (`L25072`) and the textures. The terrain loader `R0516` makes its surfaces with
+  `L25073` and one palette with `L25074`; these two ask DirectDraw only, and lie behind the same bit.
+
+**Confidence.** High for the test, the one store and the reader. Medium for "not read": a store by a block copy or a computed pointer is not in the census.
+
+**Extends.** `VIDEO-113`, `TERR-FAMILY-187`, `SESS-342`.
+
+### VIDEO-126
+
+Windows `q15-*` of `evidence/windows.tsv` (plans r38 to r41).
+
+- The table `L09601` holds them: `+0x18` a whole picture (`L25075`), `+0x34` a part (`L25076`), both through `L25077`; `+0x38` a part added to the picture below (`L25078`, `L25079`). None has a direct call.
+- Pictures of this class are loaded at 14 places (`R1152`): five masks of character and training pages, the main menu's and the town's mask, the path map, four loads of terrain tiles, `testiva.bmp` and the logo page. Their holders read single bytes or give the
+  bytes to a light table; none of them was found to call one of the three slots, except the last.
+- The logo page `L24610` loads a picture of the table `L24609` and `L25080` draws it with slot `+0x18`. No starter of that page was found (`SESS-337`).
+- `graphics\interface\testiva.bmp` is loaded with the interface pictures into `L22335`. That word has two references, the store and the release: the picture is loaded at each start and never shown.
+- Routines without a direct call and without a stored address: `L25081` and `L25082`, which step through a list of named pictures; `L25083`, which gives a picture to a system window; `L24851`, which draws a stepped frame of one-pixel edges and calls only itself.
+
+**Confidence.** High for the references and the table. Medium for "nothing else draws one": the holders were searched by their field and the call that follows it, not by a run.
+
+**Extends.** `SESS-337`, `MENU-MASK-003`, `SESS-341`.

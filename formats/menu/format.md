@@ -772,6 +772,9 @@ not read. — MENU-243
 The mode word `+0x6bc` is 2 for a new or loaded campaign, 0 from the network menu and for a joined client, 1 for a host that
 plays and 3 for a server. The shop message over a mission passes only 0 and 1. — MENU-256 (Medium for the session names)
 
+In the modes 0 and 1 the row Save Game is greyed. A save asked for in a mode other than 2 writes no local file: it sends the file name to the server, which writes a save of that name on its own disk. No way there was found for a
+client (Medium). — SESSION-391
+
 ## Name comparison of the console commands (first game)
 
 The name of `#kill <name>` is compared case-sensitively under every system code page. — MENU-107, TEXT-242
@@ -839,6 +842,8 @@ Bit 9 of `+0x3dc` is set when the statistics page `+0x358` opens and cleared whe
   offset that one was left with. The panel reads no key itself; a hidden button closes it on Enter (Medium in
   play). — MENU-346,
   MENU-DOC-009
+- The documents panel opens at the first document and its first line each time. The left arrow is never lit at the first document nor the right one at the last, though they still turn pages there. A release on an arrow or on OK acts
+  wherever the press was. — MENU-591
 - In one EN run Enter closed the document panel, Escape and the arrow and page keys did nothing (MENU-434, High for
   these keys).
 - A music fade ends when the player's `+0x14` is nonzero and the buffer volume is below minus its `+0x64`, tested on each due
@@ -914,10 +919,13 @@ Character page:
   nothing (Medium). — MENU-550
 - Mouse. A press chooses the row. A double click is one more press. An arrow steps one row per press and does not repeat. 14 rows show (Medium). An open field blocks the list. An arrow
   picture shows only under the pointer and only while a row exists in that direction. — MENU-551
+- Pointer moves. A row under the pointer gets the select pointer and the hover colour. With a name field open the list's row colour, pointer picture and arrow picture do not follow the pointer. An arrow entered with the button held shows its pressed picture and steps nothing. — MENU-589
 - Rename. Only the button opens the field; it starts with the present name. Enter writes 32 bytes at 0x0c of the same `.chr` file. An empty name is accepted. The limit is the pixel width: 11 to
   49 characters (Medium). The file after a real rename was not seen. — MENU-552
 - Buttons. Accept, Delete, Rename, Cancel; they act at the release over the pressed button and do nothing while the field is open. Delete removes the file without a question. On New Character
   Delete and Rename do nothing. — MENU-553
+- Held button. A pressed button acts only on a release over it. Leaving the button area forgets the press. A release beside the button, inside the area, does not: the button looks pressed when next pointed at (Medium). The detailed
+  page of hero creation does the same. — MENU-590
 - Sounds. Accept, Delete and Cancel sound at the press, Rename at the release. Accept asks for its sound twice and gets it once. What is heard is Unknown. — MENU-554
 - Rows and sheet. Files stand newest first by last write time, New Character last; row 0 is chosen at opening. A played character shows its figure, the unit card, gold, monsters killed, players killed and
   deaths; a new one the figure only; New Character no figure and an empty sheet. A shortened file is Unknown. — MENU-555
@@ -928,6 +936,7 @@ Character page:
 - Loss page, box (76,156)-(564,324): title (116,188)-(308,212), Exit to Main Menu (137,228)-(503,252), Load Game (137,252)-(503,276). Win page, box
   (172,156)-(468,324): title (212,188)-(404,236), Victory (212,240)-(420,264), Continue (212,264)-(420,288). Places are for 640x480, after the snap. Esc sends Load
   or Continue, on the loss page even while Load Game is disabled. (MENU-565, High / Medium)
+- On the loss page Down takes the focus from Exit to Main Menu and leaves no button with it until Tab or a pointer move over a button. No arrow key reaches Load Game. (MENU-588, High)
 - On a network map no message names the fall of a player's hero (Medium). The server sends his character, and a joined client shows `main.txt` row 203,
   "Your character is saved", in grey for 30 seconds. (MENU-564)
 
@@ -959,3 +968,11 @@ The main menu requests `Ok.wav` on the left press over any of the eight regions,
 sound. (MENU-532, High / Medium)
 
 The text "No Name" is copied once at start and no reader was found. No save gets it (Medium for a computed pointer). (SESS-331, High / Medium)
+
+- First game: a drop list of the serial page opens by its arrow button or by Down with the focus. Up, Down, Page Up, Page Down or a press moves the row; only Enter or a mouse release on the list takes it. A press outside keeps the old value, and Escape leaves the page (MENU-580, High).
+- First game: on the phone page Dial puts a new number first in the list before dialling, and a known one keeps its place. Delete drops the chosen row without a question, even with the focus on a button. A stored number over 63 characters would come back as the one before it (Medium) (MENU-581, High / Medium).
+- First game: the Load and Save dialogs list the saves by the last write time of the file, newest first. Files of one time have no order of their own, and a file without the save tag gets no row (MENU-582, High).
+- First game: a press in a text line sets the caret and drops the selection, and a drag selects. A typed letter deletes the selection first, even if it then finds no room. A drag back over its start leaves letters selected (MENU-583, High).
+- First game: the music buffer holds 8 s, or 4 s with under 24,000,000 bytes of physical memory (times Medium), and the pointer poll refills it by halves. Concluded from this: a pause under about half of it is not heard, one of the whole buffer or more repeats old sound, and between the two it depends on the play position. Tracks join with no silence added (MENU-584, High / Medium).
+- First game: the map search of the map dialog runs in a thread of its own while the list can be used. Ok, Cancel and the start by message 0x45e tell the thread to stop and wait for it without a limit; it asks once per file (MENU-585, High / Medium).
+- First game: during the search for games the page answers, one waiting message per pass of about 10 ms. Cancel ends the search and leaves at once; Escape only ends it. A program close ends it too, but its quit message is lost (SESSION-381, High / Medium).

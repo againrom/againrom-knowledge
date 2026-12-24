@@ -148,3 +148,5 @@ amended by it).
 
 In EN runs two double clicks across the edge of two pack cells took the index under the second point, and one was
 followed by the item's use; a worn piece went to the first visible slot of a scrolled pack (UNIT-386).
+
+- First game: a scroll with no spell effect goes by command 0x22 and is used up, for warrior and mage alike. One whose spell is not its first effect arms a cast; the server then drops the scroll and nothing is cast (in play: Medium) (ITEM-394, High / Medium, amending MAGIC-917 and ITEM-USE-113).

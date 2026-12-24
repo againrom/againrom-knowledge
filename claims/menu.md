@@ -1863,7 +1863,7 @@ instruction probes and malformed-stream native thresholds.
 | MENU-136 | `TipsMode` gates every tip construction, every tip step and the pre-create cycle; it does not gate the `shop2` retext or the detailed-page skill cycle, and clearing it deletes no open popup. | High | ✔ promoted (branch candidate) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
 | MENU-137 | Seven call sites construct the tip popup class `L06362` through `R1261`, each with a literal rectangle; its two other constructors have no caller; Close posts `0x45a`, which the mission arm or the owner turns into deletion. | High / Medium / Unknown | ✔ promoted (branch candidate, amended) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
 | MENU-138 | The detailed-page stat `+` and `-` buttons draw rest, hover, pressed or disabled art; `+` is disabled when the pool is below the cost or the stat is 45 or more, `-` when the stat is 15 or less; `pnlon` and `mnlon` are never drawn. | High | ✔ promoted (branch candidate) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
-| MENU-139 | Detailed-page Accept, Reset and Back are three art buttons `Inn\button{1,2,3}{on,off}.bmp` at x 484..624 with `main.txt` labels; `on` shows only while pressed and hovered; they have no disabled state. | High | ✔ promoted (branch candidate) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
+| MENU-139 | Detailed-page Accept, Reset and Back are three art buttons `Inn\button{1,2,3}{on,off}.bmp` at x 484..624 with `main.txt` labels; `on` shows only while pressed and hovered; they have no disabled state. | High | ✔ promoted (amended, branch candidate) | [EXP-0506](../experiments/EXP-0506-tips-state-machine/) |
 
 ### MENU-135
 
@@ -1978,6 +1978,8 @@ Input:
 - Move `L13518` stores the hover.
 
 **Confidence.** High: draw and input slots read at instruction level.
+
+**Amended.** By `MENU-590`: a release beside the pressed button keeps the press stored; leaving the button area clears it.
 
 ## Double-click source and four double-click slots
 
@@ -5910,11 +5912,11 @@ Windows `evidence/nav/r1-rom1/q3-*.txt`.
 | MENU-550 | ROM1 network character page: Enter accepts, or stores the name when a name field is open; Up and Down step one row, stop at the ends and are not blocked by the field; Escape only closes the field; Tab does nothing (Medium). | High / Medium | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 | MENU-551 | ROM1 network character list: a press chooses the row under the pointer; a double click is one more press and opens nothing; an arrow moves the choice by one per press, without repeat; 14 rows show (Medium); an open field blocks all this. | High / Medium | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 | MENU-552 | ROM1 character rename: only the Rename button opens the field. Enter writes the text into bytes 0x0c..0x2b of the same `.chr` file; Escape writes nothing; an empty name is accepted; the limit is pixel width, 11 to 49 characters (Medium). | High / Medium | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
-| MENU-553 | ROM1 character page buttons: Accept, Delete, Rename, Cancel. Delete removes the file at once, without a question. On New Character Delete and Rename do nothing and Accept starts a creation. A release outside the pressed button does nothing. | High | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
+| MENU-553 | ROM1 character page buttons: Accept, Delete, Rename, Cancel. Delete removes the file at once, without a question. On New Character Delete and Rename do nothing and Accept starts a creation. A release outside the pressed button does nothing. | High | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 | MENU-554 | ROM1 character page sounds: Accept, Delete and Cancel sound at the press, Rename only at the release. The press on Accept asks for `Click_Ok.wav` twice in a row; the second request is refused while the first plays, so one sound is started. | High | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 | MENU-555 | ROM1 character page: files list newest first by write time; row 0 opens chosen. A stored character shows its figure and, once played, the unit card, gold, monsters killed, players killed and deaths; New Character no figure, an empty sheet. | High / Medium | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 | MENU-556 | ROM1 game list: rows hold the session name only, in byte order. A name "-COMPUTER-" would stand first, but no server start read adds the dashes (Medium). The second list holds the chosen game's players; the chosen name survives a search. | High / Medium | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
-| MENU-557 | ROM1 Escape: in the game list it only stops a running search (Medium). The serial, address and phone pages return to Select Connection, which, like the map dialog, takes it as Cancel. The page with two fields has no caller found. | High / Medium | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
+| MENU-557 | ROM1 Escape: in the game list it only stops a running search (Medium). The serial, address and phone pages return to Select Connection, which, like the map dialog, takes it as Cancel. The page with two fields has no caller found. | High / Medium | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 | MENU-558 | ROM1 remembers connection kind, address and serial settings in memory at each page's Ok, before the connection is tried, and asks the registry to store them at exit or a cutscene. Whether Windows accepts that write is Unknown. | High / Medium / Unknown | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 | MENU-559 | ROM1 chat line: unsent text is lost when the line closes, and the line opens empty. Up brings back all rows of the last message sent, one message only. Enter on an empty line clears that memory. | High | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 
@@ -6017,6 +6019,8 @@ Windows `evidence/nav/r3/{btn*,ok*,msg,cancel,pagehover,teardown,router}.txt`, `
 Read past the preregistered window limit (plans r26 to r30, `AMENDMENT.md`): the import name `DeleteFileA` (r26).
 
 **Extends.** `HERO-240`, `MENU-168`.
+
+**Amended.** By `MENU-590`: a release elsewhere inside the button area does nothing but keeps the press stored, so the button shows its pressed picture when next pointed at (Medium).
 
 ### MENU-554
 
@@ -6122,6 +6126,10 @@ Read past the preregistered window limit (plans r26 to r30, `AMENDMENT.md`): the
 **Unknown.** Escape on the creation pages was not a question here.
 
 **Amends.** `MENU-171` (its Unknown on Escape).
+
+**Amended.** `SESSION-381`: `L24552` was read. It sets the event `+0x194` of the search, so "it only stops a running search" is High.
+
+**Amended.** By EXP-0783: the message slot of the two-field page, `L24889`, would on 0x445 copy its children 2 and 3 into the buffer its field `+0x78` points to, at 0 and at 0x100, post 0x425 (New Game) and then 0x421; on 0x446 it would post 0x421 and copy nothing. Its only reference is the page's own table, so it runs as little as the page (Medium, as before). Which texts the two fields hold was not identified.
 
 ### MENU-558
 
@@ -6387,7 +6395,7 @@ Windows `evidence/nav/r6-rom1/q11-*.txt`; the options handler `evidence/nav/r8-r
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MENU-564 | ROM1 network map: when a player's primary hero falls no line names the death (Medium). The teardown exports the hero, and a joined client then shows main.txt row 203 "Your character is saved", grey, for 30 seconds. | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
-| MENU-565 | ROM1 outcome pages: a loss has Exit at (137,228) and Load at (137,252), 366x24; a win has Victory at (212,240) and Continue at (212,264), 208x24. Esc is Load or Continue, and on the loss page it works with no save. | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+| MENU-565 | ROM1 outcome pages: a loss has Exit at (137,228) and Load at (137,252), 366x24; a win has Victory at (212,240) and Continue at (212,264), 208x24. Esc is Load or Continue, and on the loss page it works with no save. | High / Medium | ✔ promoted (amended) | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
 
 ### MENU-564
 
@@ -6438,6 +6446,8 @@ the delivery of a letter was not followed for these two pages.
 **Unknown.** Nothing the question asks.
 
 **Amends.** `MISSION-VICTORY-029` (places). **Extends.** `MISSION-DEFEAT-046`, `MENU-509`, `MENU-144`.
+
+**Amended.** By `MENU-588`: on the loss page Down takes the focus off Exit and leaves no button with it until Tab or a pointer move over a button; the arrows never reach Load Game.
 
 ## Buttons and question of the Save window (EXP-0773)
 
@@ -6520,3 +6530,285 @@ Launch 6, a fighter and a mage. Row Q23 of `evidence/runs/readings-a.tsv`.
 **Confidence.** Medium: pictures of two of the four heroes. `MENU-215` reads that the sheet painter is not a child of this stage.
 
 **Extends.** `MENU-215`.
+
+## Drop lists, remembered numbers, order of the saves, text line, music buffer, map search (EXP-0781)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-580 | ROM1 Serial Settings drop lists: the arrow button or Down opens one, Up, Down, Page Up, Page Down or a press moves the row, and only Enter or a mouse release on it takes it. A press beside it keeps the old value; Escape leaves the page. | High | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+| MENU-581 | ROM1 phone page: Dial puts a new number first before dialling; a known one keeps its place. Delete drops the chosen row unasked, even with focus on a button. A stored number over 63 characters would come back as the one before it (Medium). | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+| MENU-582 | ROM1 Load and Save dialogs list the saves by the time the file was last written, newest first. Files of one time have no order of their own; a file without the save tag gets no row, and the reading sets no limit of rows. | High | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+| MENU-583 | ROM1 text line: a press puts the caret before the letter under the pointer and drops the selection; a drag selects. A typed letter first deletes the selection, even if it finds no room. A drag back over its start leaves letters selected. | High | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+| MENU-584 | ROM1 music buffer: 8 s, or 4 s under 24,000,000 bytes of physical memory (times Medium), refilled by halves. Concluded: a pause under about half is not heard, one of the whole or more repeats old sound, else the position decides. | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+| MENU-585 | ROM1 map dialog: its map search runs in a thread of its own, and the list can be used meanwhile. Ok, Cancel and the start by message 0x45e each tell the thread to stop and wait for it without a limit; it asks once per file. | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+
+### MENU-580
+
+Windows `q1-*` of `evidence/windows.tsv`. Class table `L11134`, built by `L11133` from a value field, a list and an arrow button; five of them stand on the page (`MENU-498`).
+
+- **Open.** The arrow button sends its message at the release on it (`L16066`). The key slot `L24890` takes Down (0x28) alone, and only while the control has the focus. Both
+  call `L24891`, which takes the pointer, shows the list under the field and gives it the focus. A second click on the arrow closes the list as a press beside it does.
+- **Move.** Keys 0x21, 0x22, 0x26 and 0x28 step the row (`R0731`). A press on a row, and a movement with the button down, set it (`L13920`, `L13919`). The field does not
+  follow: it still shows the old value.
+- **Take.** Enter (`L24892`) and the release over the list (`L12177`, message 0x472) call `L11239`, the one routine of the open list that writes the row's text into the field.
+- **Leave.** A press outside the control closes the list by `L11237` and is then handed to the page at the same point, so the button or list under it acts at once. The field keeps
+  the old value, but the list keeps the moved row.
+- **Escape.** The list and the control answer 0 for it, so the page takes it as its Cancel (`MENU-557`). An open list is no protection: the whole page is left.
+- **Ok.** `L21227` reads the text of each field and compares it with the captions. The list's row number is not read, so a moved row that was not taken has no effect.
+- **Enter on a closed control.** The list's key slot tests neither the focus nor whether the list is open. While the control has the focus, Enter therefore writes the list's row into
+  the field and never reaches the page's Ok button. After a list left by a press outside this puts the moved row into the field after all. If the pointer has been on the arrow button,
+  that button is asked first and posts its message to the main window instead.
+- The value field itself has its enable flag cleared by the constructor; it takes neither press nor key.
+
+**Confidence.** High: each slot, the message router and the Ok routine were read whole.
+
+**Unknown.** What the main window does with the arrow button's message 0x456.
+
+**Extends.** `MENU-498`, `TEXT-105`, `MENU-557`.
+
+### MENU-581
+
+Windows `q2-*` of `evidence/windows.tsv`. Class table `L06384`; the list has the key slot `L24893` (table `L24894`). Captions of `dialogs.txt`: 120 "Dial", 121 "Answer".
+
+- **Entry.** The page fills the list from the phone book `frame+0x368`, chooses row 0 and puts the first number into the text line. A choice of a row copies it into the line; a double
+  click also dials.
+- **Dial** (0x47c, `L24895`). The text becomes the last number. It is compared with each stored number byte by byte. With no equal one it is inserted at index 0; an equal one is
+  left where it stands. Only then is the connection prepared, so a number that fails is remembered too. "Answer" (0x47d) stores nothing.
+- **Delete** (0x2e). The slot removes the chosen row from the list and from the phone book in memory. It asks nothing and tests no focus. The text line takes the key first while it has
+  the focus. A button answers 0 for it, and the router then asks the children in order, the list among the first. So Delete with the focus on a button drops the chosen number,
+  which is row 0 after the page opens.
+- After it the same row number is chosen, or the last row. The text line keeps the removed number, and Dial would store it again.
+- **Limits.** The list grows without a limit in the routines read. The store writes the count `phonebooksize` and the values `phone0`, `phone1` and so on; values past the count stay
+  in the registry and are not read.
+- **Reading back** (`L24896`). Each value is asked for with a buffer of 64 bytes and the answer is not tested. A longer one is refused by the query, and the buffer still holds the
+  number before it, which is added a second time. The first entry would add what the stack held.
+- The five values go out in the order `lastprotocol`, phone book, `comportsettings`, `lastip`, `Using VxD` (`R1984`).
+
+**Confidence.** High for the page and the key. Medium for the return of a long number: it rests on the rule of the registry call, that a refused query writes nothing.
+
+**Unknown.** Whether the registry takes the values: the key is opened with read access (`MENU-558`).
+
+**Extends.** `MENU-558`, `MENU-557`, `TOWN-548`.
+
+### MENU-582
+
+Windows `q3-*` of `evidence/windows.tsv`.
+
+- **Order.** The scan `L14116` collects the find record of each `game*.sav` and sorts the records with the C library sort and the comparison `L24897`. That compares the last write
+  time (offset 0x14 of the record), the second record first, so the later file goes to the front. Neither the name nor the title nor the time of making takes part.
+- So a file that is copied or touched outside the game moves; a file that is saved again goes to row 0 of the Load dialog and row 1 of the Save dialog, behind the empty slot (`MENU-472`).
+- **One time.** The comparison returns 0 and the sort keeps no order of equals (`SHOP-357`). The same folder gives the same rows again.
+- **Which files.** Each file is opened and its first eight bytes are read. When the first four are not the tag 0x26677341, nothing is added; no text says so. The title is 256 bytes from
+  the place that the second word names.
+- **Limit.** The record array grows by an eighth of its size, at least 4 and at most 1024 records at a time, and no count is tested in the scan or in the two row loops.
+- The comparison `L24898` sorts the four-digit numbers of the names for the search of a free one, not the rows.
+
+**Confidence.** High for the comparison, the scan and both row loops.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MENU-472`, `SESS-087`, `MENU-144`.
+
+### MENU-583
+
+Windows `q4-*` of `evidence/windows.tsv`. Class table `L06349`: Save, Drop Gold, the phone and address pages.
+
+- **Press** (`L24899`). `L24900` counts the letters whose right edge, plus 4 pixels, lies left of the pointer. The count goes to the caret `+0x70` and to both ends of the selection
+  `+0x68` and `+0x6c`.
+- **Drag** (`L24901`). Each movement with the left button down moves the caret by the same measure and stretches the selection between the old and the new caret. There is no stored
+  start point. When the pointer turns back, the near end follows only while it stays inside the selection. A drag that comes back over its start keeps what lay between the start
+  and the last position before it: one letter with a slow pointer, all of the first stretch with one jump.
+- **Release.** It does nothing. A movement without the button only gives the focus (`MENU-321`).
+- **Typing** (`R1267`). With a selection its text is cut out first (`L24902`) and the caret goes to its start. Then the letter is inserted if the new text plus 8 pixels is
+  narrower than the line. If not, the letter is dropped and the cut stays.
+- **Delete.** With a selection it cuts it; without one it removes the letter behind the caret. Backspace removes one letter before the caret, with a selection too (`MENU-369`).
+- **Empty line.** The count starts with one letter, so a press more than 4 pixels right of the line's left edge puts the caret at 1 in an empty text. Text typed then goes in at the end
+  and the caret stays one too far, and the first Backspace removes nothing (`MENU-321` for the clamped slices).
+- The key table holds codes from 8 to 0x2e. No key of it copies or pastes.
+
+**Confidence.** High: the four routines and the key slot were read whole.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MENU-091`, `MENU-321`, `MENU-369`, `MENU-126`.
+
+### MENU-584
+
+Windows `q11-*` of `evidence/windows.tsv`.
+
+- **Size.** `L24903` asks the low-memory word `[L03346]` and takes 0xac000 or 0x56000 bytes. At 88,200 bytes a second, the shipped format, that is 7.99 or 3.99 s. The word is set when physical memory is under 24,000,000 bytes (`TOWN-538`).
+- **Who fills it.** The service `L13584` stands in the word `+0xc4` of the main window; the pointer poll `R0370` calls it at its end. No thread and no timer does. The poll leaves early while a surface is
+  locked. The idle loop, the loading loops and the waits call the poll (`MENU-412`), so the music depends on their passes.
+- **Halves.** When the play position enters one half, the next pass fills the other with new sound. A pass comes due every 100 ms.
+- **Late.** After a pass that refilled, the buffer holds between one half and the whole of new sound. So a pause of less than about 3.9 s (1.9 s) is never heard, and one of 8 s (4 s) or more always is. Between the two the play position decides. What is then heard is the half
+  played before, not silence. This is concluded from the halves and was not heard.
+- **After the pause.** The service knows only which half it filled last. If the position is again in the half whose refill was missed, it waits for the next half, so old sound can go on for up to a whole buffer. No piece of the track
+  is skipped: the new sound goes on where the file was left.
+- **End of a track.** The refill reads the rest of the file, opens the next entry of the list and fills the same half on from there (`L24286`, `MENU-474`). The next track follows at once, without silence.
+- The due time grows by one period for each pass (`MENU-500`), so after a pause the passes follow each other without a wait until it has caught up.
+
+**Confidence.** High for the size, the hook and the halves. Medium for the times: they rest on the format of the shipped files. Medium that nothing else fills the buffer: a computed call is not excluded.
+
+**Unknown.** Which loads take that long on today's machines.
+
+**Extends.** `MENU-474`, `MENU-499`, `MENU-500`, `MENU-412`, `TOWN-538`.
+
+### MENU-585
+
+Windows `q14-*` of `evidence/windows.tsv`. Class table `L06390`, message slot `R0526`.
+
+- **Start.** The page makes the event `+0xe8` and starts the thread as the last thing of its building (`L24904..L24905`). The thread goes through the `.alm` files of the map folder and posts each accepted map as message 0x461; the
+  page adds its row at the end (`ALM-MAPLIST-310`), so a chosen row keeps its number.
+- **End by itself.** With no further file the thread leaves; nothing tells the player that the list is complete.
+- **Ok** (0x445, only with the button enabled), **Cancel** (0x446, Escape too: `MENU-557`) and **0x45e** in phase 0 call `L24906`. It sets the event, waits for the thread with no time limit, and closes the event. Only then does the page go
+  on.
+- **Length of the wait.** The thread tests the event after each file, before the next is opened. The program therefore stands still for the reading of one map's head at most; a folder that does not answer, as on a lost network
+  drive, holds it as long.
+- **A choice** of a row does not stop the search. Outside phase 0 it sends the map's name to the others as record 0xae.
+
+**Confidence.** High for the event, the wait and the arms. Medium for "one map's head": the reader is `ALM-MAPLIST-310`'s.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ALM-MAPLIST-310`, `MENU-171`, `MENU-557`.
+
+## Unread window routines: diplomacy, links between controls, character pages, documents (EXP-0783)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-586 | ROM1 diplomacy window: when a player joins or leaves, or a relation message comes, while it is open, its list is built anew from the stored relations. Ticks not yet confirmed by Ok are lost; the list starts at row 0, no row chosen. | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+| MENU-587 | ROM1 Load and Save: Right goes from Ok to Cancel and Left to Delete, against the screen order; the list's downward link is Cancel (whether the list passes Down on was not read). Other dialogs link only where four routines write (Medium). | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+| MENU-588 | ROM1 page after a lost mission: Down on Exit to Main Menu takes the focus from the button and gives it to the page itself, so no button has it until Tab or a pointer move over a button. No arrow key leads to Load Game. | High | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+| MENU-589 | ROM1 network character list: a row under the pointer gets the select pointer and hover colour. With a name field open its row colour, pointer picture and arrow picture do not follow the pointer. A held arrow looks pressed, steps nothing. | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+| MENU-590 | ROM1 character pages (detailed, network): a pressed button acts only on release there. Leaving the button area forgets the press; a release beside the button inside the area does not, and it looks pressed when next pointed at (Medium). | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+| MENU-591 | ROM1 documents panel: it always opens at the first document, line 0. The left arrow is never lit at the first document, nor the right one at the last, even where they turn pages. A release on an arrow or OK acts without a press there. | High | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+
+### MENU-586
+
+Windows `q1-*` of `evidence/windows.tsv` (plans r1 to r6).
+
+- Opening. The frame's arm builds the rows (`L24228`), makes the window (`R2345`: title row 0x4f, rectangle (30,0)-(610,480)) and keeps it at campaign `+0x130`
+  (`L24907..L24908`). The build slot `L24909` makes the list `R1190`, child 2, over the row array, and its scroll bar (`L24589`).
+- Three arms of the client's message routine rebuild the rows with `L24228` and, when `+0x130` is set, call the window's slot `+0x44` and its paint: a player's
+  announcement (`L24910..L24911`), a relation row (`L24912..L24913`) and a player's leaving, after his slot of the player list is set to 0
+  (`L24914..L24915`).
+- Slot `+0x44` is `L24916`. It takes the rectangle of the old list, removes and frees that list (`L24917`) and makes a new one over the new rows. Nothing is read
+  back from the old boxes. The new boxes show bits 0, 1 and 2 of the stored word (`L24918` copies the name and the three flags).
+- The new list has first row 0 and chosen row -1 (`L24919..L24920`), and the window's fields for focus and capture are cleared (`L24921..L24922`).
+- Ok. The message slot `L24923` acts on 0x445 only: `L24924` copies the three boxes of each row into the row's dwords `+4`, `+8` and `+0xc`. The close arm then writes the
+  relations (`AI-1611`). Every other close copies nothing.
+- The close arm pairs the k-th row with the k-th listed player without a compare of the counts (`L24925..L24926`). The three rebuilds keep both in step.
+- More than the visible rows. The new list takes the width of the old one, which the bar had already narrowed by 26. The old bar is not removed: only child 2 goes. The new list narrows
+  by 26 again and adds a second bar beside the first (`L24927..L24928`).
+
+**Confidence.** High for the three arms, the loss of the ticks, the first row and the copy at Ok: each body is read to its end. Medium for the second bar on the screen: the geometry is read, no frame was looked at.
+
+**Unknown.** The look with nine or more rows. Run: EN original, a hosted game with nine listed players, F3, tick a box, let one player leave; note the ticks and the bars.
+
+**Extends.** `AI-1611`, `AI-1612`, `MENU-546`.
+
+### MENU-587
+
+Windows `q3-*` of `evidence/windows.tsv` (plans r7 to r11); the census `callers` of the four routines that write a pair of neighbours.
+
+The routines: `L24929` (left and right), `L24930` (right and left), `L24931` (up and down), `R1234` (down and up). Each writes both controls. The dialog's key routine `R0717` reads them: Left `+0x50`,
+Right `+0x54`, Up `+0x48`, Down `+0x4c`.
+
+| Dialog | Links |
+|---|---|
+| Load `R1220` | Ok (4): Left Delete (6), Right Cancel (5), Up the list. Cancel: Left Ok, Up the list. Delete: Right Ok. The list: Down Cancel |
+| Save `R1221` | the same, and the name field above the list: field Down list, list Up field |
+| Question and message boxes `R1181` | two buttons: 4 Right 5; three buttons: 4 Right 5 Right 6, and back. The ends have no neighbour. Up from each button goes to the text or field, and Down from there to button 4 |
+| Sound Options `L06329` | Button 4 Right button 5, and back. Up from each goes to check box 0x28, Down from each to control 1. Up from control 1 and Down from check box 0x28 both lead to button 4. The three volume bars 6, 7, 8 are a column; bar 8 has control 1 on its left |
+| Game list `L06382` | a row 0x11, 0xf, 0xe, 0x10 |
+| Serial Settings `L06385` | a column 0xa, 0xb, 0xc, 0xd |
+| Host page `L06389` | button 0x15 has 0x14 on its left; one more pair joins a list and the control under it |
+
+- On screen the three buttons of Load and Save stand Ok, Delete, Cancel from left to right (`MENU-566`). Right from Ok therefore jumps over Delete, and Left from Ok goes to the button on its right.
+- A pair is written in both directions, so a later pair overwrites one side of an earlier one. That is why the list's downward link ends at Cancel, not at Ok.
+- Game Options: `MENU-501`. The page after a lost mission: `MENU-588`. No other builder calls one of the four routines.
+- The two routines that give the number of the next and of the previous child, `L24932` and `L24933`, have no direct call and no stored address. No key uses them; Tab has its own search (`R0787`).
+
+**Confidence.** High for the pairs and for the order of the writes. Medium that no other dialog has links: a store into the four fields outside the four routines was not searched. The list and the
+name field take the arrows first (`MENU-120`); when they pass one on was not read.
+
+**Extends.** `MENU-501`, `MENU-566`.
+
+### MENU-588
+
+Windows `q3-cut*`, `q3-focus`, `q3-hand`, `q3-tab`, `q3-detach` and `q3-leave` of `evidence/windows.tsv` (plans r9 to r12); `q3-over` and `q3-overslot` (plan r45).
+
+- The builder `L06594` makes the text (child 1), Exit (child 2) and Load Game (child 3). It then links one pair with `L24931`, and the receiver is the page, not child 3 (`L24934..L24935`): the page's
+  upper neighbour is Exit and Exit's lower neighbour is the page.
+- Down with the focus on Exit calls `R1885` with the page as target. Exit gives the focus back: the page's field `+0x38` takes the saved former holder `+0x44`, which is 0. The page then takes the focus of its own
+  parent, where it already is the holder (`R0777`).
+- With `+0x38` at 0 the four arrows do nothing (`R0717` tests it first). Tab and Shift with Tab search from the first child and give Exit the focus again (`L24936..L24937`).
+- Exit has no other neighbour and Load Game has none, so only Tab, the letter or the pointer reaches Load Game.
+- A button's move slot `R0771` (`+0x4c` of the table `L03644`) hands the focus to an enabled button that does not hold it (`R1885`).
+- Closing. The parent's two focus fields both name the page after such a Down. `R1228` and `R0384` clear both, so no freed page stays in them.
+
+**Confidence.** High: the builder, the hand-over, the focus setter and the removal are read to their ends. The alternative, a link between the two buttons, would need child 3 as the receiver.
+
+**Extends.** `MENU-565`, `MENU-501`.
+
+### MENU-589
+
+Windows `q4-*` of `evidence/windows.tsv` (plans r13 and r14).
+
+- Only the list's move slot tests `+0xd8`. The page slot `L24938` and the button area's move slot `L24939` do not, so the button hover and the pointer over the sheet still follow.
+- Move slot of the list, `L24940`. With the field flag `+0xd8` set it returns at once: row colour, pointer and arrow picture stay as they were. Otherwise it stores the row under the point in `+0xd4`, or
+  -1 (`L24941`), sets the pointer `select` over a row and `default` elsewhere (`R0320`), and chooses the arrow pictures.
+- Rows. The search starts at the first shown row `+0xa0` and ends at the number of whole rows of the list's height, or at the last row.
+- Arrows, `L24942`. An arrow has a picture only while a row stands in its direction and the point is in its rectangle: `shine.bmp` with the button up, `shine_on.bmp` with it down. The button state is the message's own
+  bit 0, not a remembered press. So a move onto an arrow with the button held shows the pressed picture; the step is made by the press slot only (`MENU-551`).
+- Release slot `L24943`: it only takes the button-up picture; with the field open it does nothing.
+- Page slot `L24938`, called after the child under the point. Over the left part (the character's sheet) it sets the pointer `default`. Outside the button area it clears that area's two marks (`MENU-590`).
+  It does not touch the list's row `+0xd4`. A pointer that jumps from a row out of the list in one move leaves the row in the hover colour until the next move in the list.
+- The five pictures are loaded when the page is entered (`L24944`) and freed when it is left (`L24945`).
+- The open field is closed by `L24946`, on Enter, on Escape and with the page: it clears the flag, removes the field from the list and clears the list's focus and capture.
+- A chosen row is handed over by `L24947`, which stores the character as the page's selected unit and draws his values anew.
+
+**Confidence.** High for the slots, read to their ends. Medium for the row left in the hover colour on the screen: it rests on moves that skip the edge of the list, which no run showed.
+
+**Extends.** `MENU-551`, `MENU-550`.
+
+### MENU-590
+
+Windows `q5-*` of `evidence/windows.tsv` (plans r15 to r17). The two areas have the same slots: press, move, release, and a page slot for a move outside.
+
+| | Detailed page | Network page |
+|---|---|---|
+| Move | `R2346` to `L13518` | `L24948` to `L24939` |
+| Point test | `L24949`, three rectangles | `L24950`, four rectangles |
+| Pressed and pointed button | `+0xc0`, `+0xc4` | `+0xd8`, `+0xdc` |
+| Page slot that clears both | `R2338` with `L24951` | `L24938` with `L24543` |
+| Pictures loaded, freed | `R2014`, `L24952` | `L24953`, `L24954` |
+
+- Move with the button up: the pointed button is the one under the point, or none. Move with the button held: it is the pressed one while the point is in it, otherwise none. Another button entered with the
+  button held shows nothing.
+- Release `R2166` and `R2115`: they act only when the point is in the pressed button, and only then clear the press.
+- Press, move off inside the area, come back, release: it acts. Press, leave the area, come back, release: nothing, for the page slot cleared the press.
+- Release on another button or in a gap of the area: nothing acts and the press stays stored. A later move with no button held onto that button makes both numbers equal, which is the condition for the
+  pressed picture (`MENU-139`). It stays so until the next press or until the pointer leaves the area.
+- Rectangles of the network page (`L24955`), screen pixels: Accept (494,15)-(614,67), Delete (483,67)-(623,113), Rename (483,114)-(623,160), Cancel (494,160)-(614,212).
+
+**Confidence.** High for the slots and the conditions, read to their ends on both pages. Medium for the pressed look after a release beside the button: the paint condition is an older claim's, and no frame was looked at.
+
+**Extends.** `MENU-139`, `MENU-553`, `MENU-554`.
+
+### MENU-591
+
+Windows `q6-*` of `evidence/windows.tsv` (plans r17 to r19).
+
+- Opening `R2347`: it loads the pictures, builds every document (`L23119`, `R1292`, which stores line 0), sets the document index `+0xb8` to 0 and takes the unlit pictures. Closing `L24956` frees the
+  pictures (`L24957`) and the documents' contents (`L24958`) and forgets the list. So nothing of the last place is kept.
+- After each move, press and step `R2348` puts picture 0, the unlit one, at the left arrow when the index is 0, and at the right arrow when it is the last. It looks at the index only. A text of more than 21 lines
+  at the first place still turns back, and one at the last place still turns on (`MENU-346`), with an unlit arrow. With one document both arrows are always unlit.
+- The slots of the table `L02275`: `+0x4c`, move, is `L24959`; `+0x54`, press, is `L24960`; `+0x58`, release, is `L23008`. The move draws the panel again on every move over a region, the press does not
+  draw.
+- The state of the button comes with each message. A move with the button held gives the region under the point its pressed picture, wherever the press was.
+- The release tests only where the point is. Pressing beside an arrow, moving onto it and releasing turns the page; the same on OK closes the panel.
+
+**Confidence.** High: the slots, the opening and the closing are read to their ends.
+
+**Extends.** `MENU-DOC-009`, `MENU-178`, `MENU-346`.

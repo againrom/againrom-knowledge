@@ -1782,3 +1782,34 @@ Windows `evidence/nav/r2-rom1/q11-*.txt`; list `evidence/editor/checks.txt`, mad
 **Unknown.** Whether an installed map uses variable 93.
 
 **Extends.** `SAV-650`, `TRIG-EDITITEM-126`, `MISSION-SLOT-008`.
+
+## Unread routines of the world, second part (EXP-0782)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-309 | ROM1: when a map gives one number to two units, players, groups or structures, its script uses the last one entered (Medium which structure is last: the order of their list was not read). Items have no number. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+
+### TRIG-309
+
+Windows `q13-*`.
+
+- **Rule.** The binder `R0067` makes one table for each kind. Each store goes through a routine that finds the key or makes it, and then writes the object. So a second object with the number replaces the first.
+
+  | Kind | Key | Order of entry |
+  |---|---|---|
+  | structure | `+8` | the list of structures from its head |
+  | unit | `+8` | the units on the map, the list of the dead, then the own list of each player (`UNIT-BIND-131`) |
+  | player | `+8` | the list of players from its head |
+  | group | `+0x1c` | the groups of each player in turn (`AI-366`) |
+
+- **Items.** No table of items is made. The script names an item by its code.
+- **A number with nothing.** The lookup gives no object and one line goes to the log: "Can't resolve unit", "player", "building" and the like with the number.
+- **The spells of structures.** `R0461`, which gives units and structures the spells and loot of the map, makes its own two tables: the units on the map, and the structures. The last one entered wins there too, but the
+  dead and the units off the map are not in it.
+- **The byte-key tables.** `L25044` serves two more tables of the binder. They count the living and the other units of a group by kind for an outpost's stock; no script number is in them.
+
+**Confidence.** High for the stores and the order of the three passes. Medium for the order inside the list of structures: its writer was not read.
+
+**Unknown.** Whether a shipped map has such a pair of structures or players.
+
+**Extends.** `UNIT-BIND-131`, `AI-366`.

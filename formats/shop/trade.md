@@ -639,3 +639,5 @@ No store between the mission's end and the shop clears the draw state `+0x74`. A
 A double click moves one piece at once: tray to its origin, shelf to the tray, pack to the figure. It equals neither one nor two presses; a press takes
 nothing. With a full tray the piece from a shelf goes back at the release (Medium). The right button does nothing on tray, shelf and pack. (SHOP-356,
 High / Medium)
+
+- First game: flag 0x20 marks the first unit the client got, its own hero, for the whole map, whoever enters the Shop. The page selects him alone while he lives, and after it only the unit shown last stays selected (clicks under the page: Medium) (TOWN-827, High / Medium, amending SHOP-213).

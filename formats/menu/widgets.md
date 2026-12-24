@@ -358,6 +358,8 @@ that the byte depends on the layout. — TEXT-140, TEXT-LOWER-006
 
 - Up and Down inside a radio group move its row and stop at its ends; the focus stays. A checkbox group of one row passes the arrows on, and the dialog moves the focus
   along fixed neighbour links. Tab walks the enabled controls in the order they were added, backward with Shift. — MENU-501
+- Links of the other dialogs. Load and Save: Right from Ok to Cancel, Left from Ok to Delete, Up to the list. The list's downward link is Cancel (whether the list passes Down on was not read). Question boxes: left to right, no way round the ends. No link was found in a
+  dialog that is not named in the claim (Medium). — MENU-587
 - A press on the slider between its end zones first maps the pointer to a value and moves the knob. A drag starts only when the point then lies in
   the knob. — MENU-502
 - Label colours at full strength: radio rows (210,210,210), the selected row of a focused group (185,159,73); checkbox rows (185,159,73) with the focus,
@@ -378,6 +380,8 @@ that the byte depends on the layout. — TEXT-140, TEXT-LOWER-006
   a scroll bar. Tips and the event dialogue were not found to scroll this way (Medium); the real rate is Unknown. — MENU-545
 - In the diplomacy window Enemy and alliance of one row exclude each other; silence stands alone (MENU-546, High; it settles the Unknown of AI-1611). Above 8 rows the list
   scrolls (number Medium). The boxes of the first row below the visible ones are not drawn but take clicks (MENU-546, High / Medium).
+- A player who joins or leaves, or a relation message, makes the open diplomacy window build its list anew from the stored relations. Ticks not yet confirmed by Ok are lost, and the list starts at
+  its first row. Cancel and Escape copy nothing. (MENU-586, High; a second scroll bar with more than 8 rows: Medium)
 
 ## Dragging over radio groups and check boxes (first game)
 

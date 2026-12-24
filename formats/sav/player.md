@@ -240,3 +240,7 @@ unsearched); the default setting 1 gives 50 (SAV-1675, High / Medium; SAV-726). 
 map-placed unit's floor `+0xa0` is its maximum mana; the loader's loot setup can derive again with the owner set, so
 the floor of a unit with an equipped weapon after load is not shown to be maximum mana (UNIT-239, Medium).
 — SAV-1675, SAV-726, UNIT-239
+
+## Readings of routines without a claim (first game)
+
+- First game: when a line of the own TCP/IP mode ends, the units of the player stay 300 full ticks (Medium: the flag `+0x3d` is set), about 298 s at the default speed; a return under the same name with the same character stops the time. In the other modes they go at the next pass (SESSION-388, High / Medium, amending SAV-1359).

@@ -2497,7 +2497,7 @@ native audibility. Request tracing on press, Enter and Escape settles it.
 |---|---|---|---|---|
 | DLG-ROLE-083 | Tags naming `npc21` to `npc24` occur in 173 EN and 175 RU event files of all 28 missions that carry such a tag in the scanned path; pages per speaker, EN / RU: `npc21` 183 / 187, `npc22` 46 / 47, `npc23` 28 / 27, `npc24` 5 / 5. | High | ● active | [EXP-0618](../experiments/EXP-0618-speaker-roles/) |
 | DLG-ROLE-084 | With every companion joined and alive, `npc21` is the primary (Medium), `npc22` the mission-30 companion, `npc23` Naira or else Brian and Danath, `npc24` the mission-100 companion, joined by Brian or Rood Glaen for a male primary. | High / Medium | ● active | [EXP-0618](../experiments/EXP-0618-speaker-roles/) |
-| DLG-ORDER-085 | The live-actor walk returns the first passer in the client map's order: bucket `(runtime id >> 4) mod 17` ascending, newest insertion first within a bucket; which of two passing heroes speaks is Unknown. | High / Medium / Unknown | ● active | [EXP-0618](../experiments/EXP-0618-speaker-roles/) |
+| DLG-ORDER-085 | The live-actor walk returns the first passer in the client map's order: bucket `(runtime id >> 4) mod 17` ascending, newest insertion first within a bucket; which of two passing heroes speaks is Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-0618](../experiments/EXP-0618-speaker-roles/) |
 | DLG-TAGARM-086 | When a live companion answers, the `iamfemale`/`iammale` pages `m130/event01` 2, `m130/event03` 7 and `m130/event06` 2 match no tag, so those three dialogues end early on both roots (arm order of `DLG-TAGARM-027`, Medium). | High / Medium | ● active | [EXP-0618](../experiments/EXP-0618-speaker-roles/) |
 | DLG-PARTY-087 | Hero-band actors answer `npc21` to `npc24`; the class setter, called only from `L03117`, gives a mercenary no bit 0 and no other writer was classified (Medium); an absent or dead companion passes its pages on. | High / Medium / Unknown | ● active | [EXP-0618](../experiments/EXP-0618-speaker-roles/) |
 | DLG-NAME-088 | The dialogue panel prints no speaker name (Medium): its children are the portrait, text control and button, and no instance name opens the body of any of the 274 EN and 281 RU `npc21` to `npc24` tags. | High / Medium | ● active | [EXP-0618](../experiments/EXP-0618-speaker-roles/) |
@@ -2605,6 +2605,8 @@ only the free (`L16894`) and an allocation that rewrites `+0x9c0` with its own v
 **Unknown.** Which hero speaks in each two-passer case. A save made during the mission gives
 both runtime ids; a run of `m70/event02` with a female primary shows Brian (face 1) or Danath
 (face 5).
+
+**Amended.** `SESSION-369`: the ids are given at the making and kept. While they stay below 272, Brian speaks before Danath and Fergard before Rood Glaen (Medium).
 
 ### DLG-TAGARM-086
 

@@ -597,7 +597,7 @@ The words were Unknown. `DAT-CELLTEXT-033` gives the word for each value.
 | MAGIC-LIGHTDRAW-055 | (rom.exe) `light` and `darkness` create no sprite. They write the terrain brightness plane directly, four vertices per covered cell, and the removal recomputes those vertices. | High | ● active | [EXP-0176](../experiments/EXP-0176-area-draw/) |
 | MAGIC-LIGHTLEVEL-056 | (rom.exe) A higher brightness byte is darker: `light`'s 0 is the brightest row of the shading table and `darkness`'s 0x50 is a half-brightness row. | High / Medium | ● active | [EXP-0176](../experiments/EXP-0176-area-draw/) |
 | MAGIC-UNITLIGHT-057 | (rom.exe) The same per-cell mask drives a second, per-frame lighting input: the light level units are drawn at. | High | ● active (amended, partially retracted) | [EXP-0176](../experiments/EXP-0176-area-draw/), [EXP-0503](../experiments/EXP-0503-spell-light/EXP-0503.md) |
-| MAGIC-WALLFIRE-058 | (rom.exe) `wall_of_fire` is the singular overlay spell, in four separate ways. | High | ● active | [EXP-0176](../experiments/EXP-0176-area-draw/) |
+| MAGIC-WALLFIRE-058 | (rom.exe) `wall_of_fire` is the singular overlay spell, in four separate ways. | High | ● active (amended) | [EXP-0176](../experiments/EXP-0176-area-draw/) |
 | MAGIC-MARK-059 | (rom.exe) A lasting effect draws on its actor through an array of 8-byte mark records the client unit owns, and the unit draw walks that array twice, once before its own sprite and once after. | High | ✔ promoted (amended) | [EXP-0177](../experiments/EXP-0177-effect-marks/) |
 | MAGIC-MARK-060 | (rom.exe) The mark set is not stored: it is re-derived every rebuild from a list of kind-and-countdown pairs the simulation opens and closes with two dedicated messages. | High / Medium | ✔ promoted | [EXP-0177](../experiments/EXP-0177-effect-marks/) |
 | MAGIC-MARK-061 | (rom.exe) Ten spells put a mark on an actor and eighteen put none; the split is a 45-byte table in `.text`, not a data column. | High | ✔ promoted | [EXP-0177](../experiments/EXP-0177-effect-marks/) |
@@ -1068,6 +1068,8 @@ witness. High rests on the bodies read end to end and the byte census of the sen
 **Original status.** ● active
 
 **Evidence.** [EXP-0176](../experiments/EXP-0176-area-draw/)
+
+**Amended.** `MAGIC-948`: the view table `+0xa7c` that this arm fills is the one the Fire Ball burst marks: each entry, a wall of fire's included, ages out after 22 passes of 0x401 and is read by two paints (pictures 15 and 8) and the light pass.
 
 ### MAGIC-MARK-059
 
@@ -5890,6 +5892,8 @@ Composed from published claims and the tick lines `MAGIC-540` cites; no window o
 
 **Amended.** By `MAGIC-660`: the Unknown on whether the target object is freed while the caster holds its pointer is narrowed: the death and departure routines cited free nothing; the deleting wrapper `R1388` deletes the object through slot `+4` with flag 1 and calls the free, which reaches `HeapFree` or an unread branch.
 
+**Amended.** `MAGIC-949`: no found death, teardown or departure routine frees the object (Medium, `AI-1599`, `SAV-1787`); a hand cast at it installs and its order ends at the install (no run: Medium).
+
 ## A kind-8 cast whose target dies, departs or is deleted (EXP-0699)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -8729,7 +8733,7 @@ Windows `evidence/nav/r1-rom1/q1-attach.txt`, `q1-ptick.txt`, `q1-walk.txt`, `q1
 |---|---|---|---|---|
 | MAGIC-916 | ROM1: Raise Spirit on a body with health maximum 1 makes a Ghost of maximum 0; the heal search of a mage near it divides by that maximum at `L00068` and the program ends. The 1 was a write (Medium). | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 | MAGIC-914 | EN run: a Teleport asks for one sound through `L13062`, at the mage's cell after the apply, within 120 ms: three book casts on screen, one off it, four of a written scroll. Off screen, volume -10544, nothing heard. | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
-| MAGIC-917 | EN run: a warrior's double click on a scroll that carries no effect (two, made by the typed command) uses it up: the scroll goes to body slot 0x0e by command 0x22, leaves the pack, and nothing is cast. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| MAGIC-917 | EN run: a warrior's double click on a scroll that carries no effect (two, made by the typed command) uses it up: the scroll goes to body slot 0x0e by command 0x22, leaves the pack, and nothing is cast. | Medium | ✔ promoted (amended) | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 
 ### MAGIC-916
 
@@ -8783,6 +8787,8 @@ wrote after loading a save of another program; party values are not facts of the
 
 **Extends.** `ITEM-259`.
 
+**Amended.** `ITEM-394`: by the code a mage does the same (no mage run), by the class bits of the item record; a scroll with other effects and no spell attaches them to the user and is deleted.
+
 ## The effects of a dying unit (EXP-0778)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -8809,3 +8815,97 @@ Windows `q2-*`, `q1-timer`, `q1-attach` of `evidence/windows.tsv`; `evidence/sav
 **Unknown.** A file with a fallen unit that still has a running effect. Run: EN original, let poison bring a unit to between -1 and -9, SAVE at once.
 
 **Amends.** `MAGIC-464`: the body of the teardown visit, which it did not read. `MAGIC-399`: its Medium on the completion of the forced call. **Extends.** `MAGIC-304`, `SAV-1787`, `MAGIC-872`.
+
+## The burning ground of a Fire Ball burst (EXP-0779)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-948 | ROM1: a burst's fifth driver call (phase 4) marks cells of its 3x3 block in a view table wall_of_fire also fills. An entry lives 22 passes of 0x401, a repeat restarts it; it draws a flame and light (no other remover found: Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+
+### MAGIC-948
+
+Windows `q1-*` of `evidence/windows.tsv`.
+
+- **Who marks.** The driver arm `L03001` registers, at action phase 4, the nine cells round the record's cell `+0x34/+0x38` in the map view's table `+0xa7c`. The key is y * 256 + x, the value 0
+  (`L24883`). It passes over a cell whose tile word has bit 0x2000 and takes a cell only when an object with a class other than -1 stands there or the tile type is 8 to 11. At phase 8
+  it sets bit 0x2000 in the nine tile words, except on a tile of type 8 to 11 without an object. The add arm of wall_of_fire (`L05663`, `MAGIC-WALLFIRE-058`) enters its cells in the same table with the
+  same value 0, so the life, the paints and the light below apply to them too.
+- **Life.** `L09258` runs once in each 0x401 pass (called at `L24884`), before the sweep of the projectile records. It adds 1 to each value and removes an entry that reaches 0x16. An entry marked after that
+  call in pass N is therefore gone in pass N + 22. A second mark on the same cell sets the value to 0 again.
+- **Picture.** On a cell with an object the paint `L24885..L10878` draws picture 15, frame value / 2. On a tile of type 8 to 11 the paint `L13429..L24249` draws picture 8, frame value / 2, while the value is
+  below 0x12. The light pass `L24886..L24887` adds a light chosen by value / 2.
+- **After LOAD.** The table is not in the save (Medium, `SAV-1151`), so it is empty after a LOAD, and a flame seen before the SAVE does not come back.
+- **Targets wider than one cell.** The area is 3x3 for every target. No word of the client's record holds a side of the footprint. The server's target slot `+0x1c` byte only moves the aimed point
+  (`MAGIC-289`): size 2 gives the anchor cell, size 3 the centre cell.
+
+**Confidence.** High for the marks, the life and the draws. Medium that no other routine removes an entry: the sites that address `+0xa7c` are those of `SAV-1151`, by displacement and by added
+immediate; a block copy or an address formed in two steps is outside. The census of this experiment took memory displacements only and does not see the added-immediate form.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `SAV-1151`, `MAGIC-WALLFIRE-058`. **Extends.** `ANIM-103`, `ANIM-123`, `MAGIC-289`, `MAGIC-245`.
+
+## A cast whose target died or left the map before the install (EXP-0779)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-949 | ROM1: a hand cast at a unit that dies, is torn down or leaves the map before the install goes on: the caster walks to its last cell, the cast installs and the order ends there. No found release path returns the mana (no run: Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+
+### MAGIC-949
+
+Windows `q2-*` of `evidence/windows.tsv`.
+
+- **Order.** The setter `R0011` stores the target's pointer in `ord+0x28`, the Spell in `ord+0x30` and state 0xd. The group pass (`L01993`, `R0018`) turns this into pending 8 and tests
+  the pointer only against 0. The head test on action 0x10 in `R0008` covers states 3, 8 and 0x11, not 0xd.
+- **Walk and install.** Row 8 of the executor (`L00108`) asks the facing and gap gate `R0041` and else approaches (`R0042`, `R0043`). Both read the target's Position. In the bodies read, no test of health, stage, the off-map
+  bit 8 of `+0x4c` or owner stands on the way (the facing and gap routines under the gate were not read here). The install (`L06105..L06125`) stores action 0xd, `actor+0x5c` and `+0x64`, and as `ord+0x60` is 0 it calls `R0401`: state 0xc, pending 0.
+
+  | The target | its Position | the caster | what is struck |
+  |---|---|---|---|
+  | dies before the arrival | kept | walks to it | the body: damage is subtracted, an effect is attached |
+  | is torn down (action 0x10) | the cell is kept, the fine bytes go to the centre | walks to that cell | as above; the object stays in the dead list, its id goes at stage 5 |
+  | leaves the map (`R0121`) | the last one | walks to the last cell | the object, wherever it is; an area spell takes who stands on the cell |
+
+- **End.** In all three cases the order ends at the install, on the arrival, and the caster takes a Stand Ground on his own cell. A refused route ends the attempt for that pass (`mover+0x98`): the
+  executor's tail calls `R0004`, which may store another pending order and victim (`AI-1671`); the next group pass sets pending 8 again.
+- **Mana.** It is taken when the action starts (`R0268`, not for an item). No found release path gives it back; other writers of mana were not closed (`MAGIC-406`).
+- **Exceptions at the strike** are the older ones: Heal, Drain Life and Control Spirit refuse a body (`MAGIC-872`).
+
+**Confidence.** High for the setter, the pass, the gate, the install and the reset. Medium for the composed table: no run was made. No found routine frees the object on the death, the teardown or the departure.
+The deletions found are the mission-end discard and the group conversion (`AI-1291`), the destruction of the dead list, the Group destructor and the removal of a hired unit (`SAV-1387`, `SAV-1787`, `UNIT-650`) (Medium: others were
+not excluded).
+
+**Unknown.** The picture on the screen for the third row. Run: a book Fire Arrow at a unit that leaves the map while the caster walks; read `ord+0x28`, `ord+0x08` and the caster's cell to the end.
+
+**Amends.** `MAGIC-541`. **Extends.** `MAGIC-406`, `MAGIC-428`, `MAGIC-540`, `AI-1291`, `AI-1599`, `MAGIC-872`.
+
+## Unread routines of the world, second part (EXP-0782)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-962 | ROM1: in the strip mask spells 11, 17, 27 and 28 have no bit; each other spell has one bit of its own, 24 in all. A second builder of the same mask from a book, L24888, has no caller. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+
+### MAGIC-962
+
+Windows `q12-mask`, `q12-table`; census `q12-mask-callers`.
+
+- **Table.** 32 dwords at `L19884`, by spell number:
+
+  | Spells | Bits |
+  |---|---|
+  | 1 to 5 | 0 to 4 |
+  | 6 to 10 | 12 to 16 |
+  | 12 to 16 | 11, 10, 9, 8, 7 |
+  | 18 to 22 | 23, 22, 21, 20, 19 |
+  | 23, 24 | 5, 6 |
+  | 25, 26 | 17, 18 |
+  | 0, 11, 17, 27, 28 and above | none |
+
+- **Who builds it.** The live builder is the client's book update (`AI-1358`). `L24888` would build the same mask from a book on the server's side. It has no direct call and its address is in no section.
+- **Who reads it.** The strip, through the selected units (`AI-1358`, `MENU-064`). A spell without a bit has no cell in the strip.
+
+**Confidence.** High for the table and the census. Medium for "no caller": a computed call is outside.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `AI-1358`: the table it left unread. **Extends.** `MAGIC-ICON-024` (four of 28 spells without an icon).

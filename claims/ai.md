@@ -35,7 +35,7 @@ the primary does not.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | AI-1046 | After LOAD a Retreat unit's first policy call needs `+0xb388` or its Group's AI `+0x45` nonzero and group order 0; no actor `+0x3c`, `+0x4c` or progress test is on the read path. | High / Medium | ● active | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
-| AI-1047 | On the LOAD arm's new-session path `+0xb388` ends 0: base constructor `R0124` stores 0 there; the arm skips the build unless `[L00004]` is 0. | High / Medium | ● active | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
+| AI-1047 | On the LOAD arm's new-session path `+0xb388` ends 0: base constructor `R0124` stores 0 there; the arm skips the build unless `[L00004]` is 0. | High / Medium | ● active (amended) | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
 | AI-1048 | On the counter route `R0147`, the only in-play caller found (`AI-639`), the first policy after LOAD is the AI slot at pre-increment counter 6 mod 16; the thread loop `R0075` has no modulo (`AI-904`) and is not excluded. | Medium | ● active (amended) | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
 | AI-1049 | In zone `L02478..L00612` three value-1 stores set `mover+0x98`, as `MAGIC-ACTGATE-079` states image-wide (Medium); no found call site lies in the progress 1 or 2 arms, so the tail sees the entry value. | High / Medium | ● active | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
 | AI-1050 | Among callers found by rel32 and jump sweep, under Retreat the tail's failure reaches a restored strike or cast only with a nonzero saved `mover+0x98`; else it follows a refused pending route in an entered-zero pass. | Medium / Unknown | ● active | [EXP-0669](../experiments/EXP-0669-rom1-retreat-load/) |
@@ -71,6 +71,8 @@ Window listings `experiments/EXP-0669-rom1-retreat-load/evidence/p1/listings/p-R
 **Confidence.** High for the register trace, the comparison and the jump. Medium that a cold LOAD takes the build: the enclosing routine of `L07318` is `R0967` (`PARTY-SESSION-008`); the enclosing routines of `L16383` and `L18252` and every caller of the three are not read, so "the process held no session" rests on `AI-871`'s store census and not on a trace; a LOAD that finds a live session skips `R0077` and keeps its `+0xb388`, which `AI-378`'s console toggle can leave nonzero.
 
 **Unknown.** A run logging `[L00004]` at `L08640` for a LOAD in a fresh process and for a LOAD over a running mission (the same Unknown as `SAV-1106`).
+
+**Amended.** By `SAV-2007`: the LOAD arm deletes the old session, and the new server's constructor stores 0 in `[L00004]`, so a LOAD from the menu always takes the build. This answers the Unknown for that route.
 
 ### AI-1048
 
@@ -14661,7 +14663,7 @@ the target's and record the x87 control and status words, the single at `[esp+0x
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1358 | A book update zeroes a drawable's strip mask `+0x18` and refills it only when its owner is the local player, so a foreign unit that has had one adds no spell to the strip (Medium); the six reveal-flag references lie outside that path. | High / Medium | ● active | [EXP-0712](../experiments/EXP-0712-rom1-magic-6/EXP-0712.md) |
+| AI-1358 | A book update zeroes a drawable's strip mask `+0x18` and refills it only when its owner is the local player, so a foreign unit that has had one adds no spell to the strip (Medium); the six reveal-flag references lie outside that path. | High / Medium | ● active (amended) | [EXP-0712](../experiments/EXP-0712-rom1-magic-6/EXP-0712.md) |
 
 ### AI-1358
 
@@ -14702,6 +14704,8 @@ strip each time and record the cells drawn; repeat after `#show map`.
 **Amends.** None. **Extends.** `AI-SPELLPOP-287` (the foreign object's `+0x18` is 0 after a book update),
 `UNIT-231`, `TAVERN-035`, `UNIT-146` (the client's visibility level reads `L01661`; the census here finds no read
 in the strip path). Root: EN `rom.exe`; the RU image has the same SHA-256.
+
+**Amended.** `MAGIC-962` reads the table `L19884`: 24 spells have a bit of their own, spells 11, 17, 27 and 28 have none.
 
 ## Server-thread launcher entry forms and the group-pass cadence (EXP-0714)
 
@@ -16574,7 +16578,7 @@ Windows `evidence/nav/r1/q22-*.txt`; tables `r5/q22-table.txt`, `r5/q22-book-tab
 |---|---|---|---|---|
 | AI-1634 | ROM1 book cast at a unit out of reach: the walk loads the target's cell at every call and uses it only on a cell centre, never in transit. `R0040` stores nothing; the four other callees store the mover and route fields listed. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
 | AI-1635 | ROM1: by the code a flier (domain 3) and a ground unit can come to one centre (composition Medium): each tests its own layer only. A centred pursuer finds distance 1, heading 224, turns and strikes. The pursuit walk has no step apart. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
-| AI-1636 | ROM1 cast by hand during an attack: the order writers set pending 0 and leave the queued victim `ord+0xc` and the running swing. After the cast the state is 0xc and the group pass acquires the nearest enemy in reach (sequence Medium). | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+| AI-1636 | ROM1 cast by hand during an attack: the order writers set pending 0 and leave the queued victim `ord+0xc` and the running swing. After the cast the state is 0xc and the group pass acquires the nearest enemy in reach (sequence Medium). | High / Medium | ✔ promoted (amended) | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
 
 ### AI-1634
 
@@ -16630,6 +16634,8 @@ Windows `evidence/nav/r2-rom1/q9-*.txt`, `q6-castrow.txt`.
 
 **Extends.** `AI-1293`, which composed the same end state from older cards at Medium; the setters, the reset and the acquisition are read here. Also `AI-355`, `AI-356`, `AI-487`, `AI-489`, `AI-530`,
 `MAGIC-311`.
+
+**Amended.** `AI-1670`: the install of a cell cast holds the reset inline and does not call `R0401`; the state is the same. The old victim is taken up only as the nearest in reach.
 
 ## The distance of an automatic cast and the group digit (EXP-0773)
 
@@ -16892,3 +16898,71 @@ Group was not read for a Group under a scripted Move.
 **Unknown.** The party's join into a head Group under order 4. A file made by hand can hold the case.
 
 **Amends.** `AI-1473`: its Unknown, whether play reaches the case. **Extends.** `AI-MOVE-023`, `AI-659`, `AI-1643` (its Unknown: which play gives such a Move).
+
+## A hand cast over an ordered attack; the refused-route word (EXP-0779)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1670 | ROM1: a hand cast over an ordered attack ends in state 0xc with pending 0 for both aims; a cell aim resets by its own copy of the code. The old victim is attacked again only if he is the nearest visible enemy in reach. | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+| AI-1671 | ROM1: `mover+0x98` is 0 at every SAVE: the executor tail clears it in the pass that set it. 31 original files hold 0 in all 1,274 mover records. SAVE and LOAD copy the word; no routine of theirs tests it. | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+
+### AI-1670
+
+Windows `q8-*` of `evidence/windows.tsv`. and `q2-*`.
+
+- **Unit aim.** The install of row 8 calls the reset `R0401` (`L06125`): state 0xc, pending 0, post on the caster's own cell, `ord+0x50` = 1. `actor+0x5c` becomes the target of the cast.
+- **Cell aim.** Row 9 (`R0013`) holds the same stores inline and calls nothing: `R0401` has one direct caller. It writes the cell to `actor+0x60/61` and leaves `actor+0x5c`, so the old victim's pointer stays there.
+- **Both** leave `ord+0xc` alone and end in the same state after the release.
+- **Taking up.** The group pass of state 0xc asks `R0022` for a victim among the visible enemies: the smallest gap (`R0036`) within the reach byte `actor+0x12c`, on equal gaps the smaller turn; a flier counts one further for a walker. It then stores
+  pending 6. No old victim is looked at. Enemies whose health word is below 1 stand in a second list (`L18091..L18092`), searched only when the first one gives no victim in reach.
+
+  | The old victim | What follows |
+  |---|---|
+  | a visible enemy, in reach and the nearest | attacked again, as a new choice |
+  | in reach, another enemy is nearer | the other is attacked |
+  | out of reach | not taken up. A player's unit goes on to its Heal choice or stays idle (`R0015`); a computer's takes state 0xb |
+
+**Confidence.** High for the two installs, the caller count and the choice. Medium for the sequence of passes, as in `AI-1636`: no run was made.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `AI-1636`. **Extends.** `AI-1293`, `AI-1261`.
+
+### AI-1671
+
+Windows `q5-reacquire`, `q2-exec-tail`; census `q5-disp98`; `evidence/saves/mover98.tsv`.
+
+- **Setters.** Three stores of 1: `L01720`, `L00161` and `L00162`, each after a refused search for a route.
+- **Reader.** The tail of the executor (`L14272`) is the only reader found. It clears the word (`L05750`), sets the order's pending byte `ord+0x08` to 0 and calls `R0004`, which may choose another victim. The search and the tail run in
+  one call, so the word is 0 between passes.
+- **Effects besides the order's end.** None was found: the draw reads no mover word of this offset, and the LOAD bodies copy the mover's 180 bytes and test none of them.
+- **Files.** 1,274 mover records in 31 original-authored files, read by `tools/savfull -chase`: 0 in all.
+
+**Confidence.** High for the setters, the reader and the files. Medium that no other reader exists: 227 operands carry the displacement 0x98, most on other objects, and were told apart by the base register.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `AI-ROUTE-045`, `AI-1049`, `AI-1050`, `MAGIC-ACTGATE-079`.
+
+## Units in one order record (EXP-0780)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1676 | ROM1: an order record holds at most 253 units (AI-FANOUT-064), and the sender read puts out one record, so marked units after the first 253 in the selection table's walk get no order (Medium: one of 12 senders read whole). | High / Medium | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+
+### AI-1676
+
+Windows `q9-*` of `evidence/windows.tsv`.
+
+- The cap, the silent drop and the hash order are `AI-FANOUT-064`'s. New here: the length of the record, that the reader compares the count with nothing, and the 12 callers.
+- **Record.** One count byte, then one word per unit; the length sent is 10 bytes plus 2 per unit (`L24836`). The reader reads 9 bytes plus 2 per unit and compares with nothing (`L24837`).
+- **Append** (`R0092`). With 253 units or more in the record it returns and leaves the unit out. The sender gets no answer.
+- **Sender** (`R0215`, order 0x16). It walks the table of selected units, appends each one whose field `+0x7c` is not 0, and sends once after the walk. It does not count.
+- **Others.** Exactly 12 routines call the append, all of the same family of the map view.
+- **Which units stay.** The first 253 in the order of the selection's hash table, not in screen order.
+
+**Confidence.** High for the append, its bound and the sender read. Medium that the 11 others also send once: they were not read whole.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `AI-FANOUT-064`, `AI-SELECT-065`, `ANIM-610`.

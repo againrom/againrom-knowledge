@@ -1,5 +1,17 @@
 # Overturn history
 
+## EXP-2375: the peasants of mission 96
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-5940` (the words that the script curses the three peasants only; their cells, state 27, their colours and the setup stand) | Verbatim: "the three peasants the script lays Stone Curse on" | Medium | [EXP-2375](../experiments/EXP-2375-last-reads-4/EXP-2375.md), R2-ENGINE-6295 | The three nodes of action 24 cast Stone Curse at units 20, 21 and 22, which stand at (21, 65), (22, 70) and (22, 73) as types 71, 105 and 68. The peasants at (13, 14), (108, 98) and (132, 133) are units 50, 27 and 51. State 27 was read as the curse; it has five other writers (R2-ENGINE-454). | **REFUTED** — partially retracted |
+
+## EXP-2377: the damage number of the second game rises
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-5745` (the clauses on a fixed offset and on no rise only; the font, the colour, the start place, the 1000 ms and the sum of one tick stand) | Verbatim: "1000 ms at a fixed offset from the unit" and "It does not rise." | High | [EXP-2377](../experiments/EXP-2377-unread-client-2/EXP-2377.md), R2-ENGINE-6351 | `L2.22407` runs at each tick of the mission view, and `L2.22408` moves each number 2 pixels up and 1 pixel sideways. The earlier read covered the constructor and the paint, not this step. | **REFUTED** — partially retracted |
+
 ## EXP-0765: the selected spell cell and the town card
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
@@ -1914,3 +1926,9 @@ on evidence already committed.
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
 | `R2-ENGINE-6144` (the place of the button and the unit under the flag only; the panel, its rows, the keys and the window stand) | Verbatim: "In arena games F2 or the panel's button opens the full list window." and "Key F2 or the button on the panel posts it." and "In teamplay a flag picture is drawn over the unit whose number is a carrier word (`L2.22310`)." | High, the button's name Medium | [EXP-2374](../experiments/EXP-2374-last-reads-2/EXP-2374.md), R2-ENGINE-6259 | The panel's constructor makes no child. Message 0x420 is pushed at `L2.22368` and `L2.22369`, both in the in-game menu `L2.12751`, and at `L2.22370` (F2). The button is control 5 of that menu. The painter compares the carrier word with the number of the unit's owner (`L2.22371`, `L2.22372`), so every shown unit of that player has the flag. | **REFUTED** — partially retracted |
+
+## EXP-0780: a LOAD over a running mission
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `SAV-1106` (the skip on a LOAD from the menu only; the restore, the binder's writes and their order stand) | Verbatim: "an in-session reLOAD skips the restore" and "An in-session resave-and-reLOAD, such as the route Q2a/Q2b's owner run used for control, takes the skip." | Medium | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md), SAV-2007 | A LOAD from the menu deletes the old session (`R1540`), and the new server's constructor stores 0 in the session pointer, so the document reader builds a session and restores the registers (Medium: `R0119`, between constructor and reader, was not read). | **REFUTED** — partially retracted |

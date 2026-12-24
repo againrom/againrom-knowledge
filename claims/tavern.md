@@ -963,7 +963,7 @@ would settle these, but no original program ran in this experiment.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TAVERN-ORDER-038 | Stock IDs come from the lowest free bit; cells follow bucket order, including ID-to-bucket wrap. | Medium | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
+| TAVERN-ORDER-038 | Stock IDs come from the lowest free bit; cells follow bucket order, including ID-to-bucket wrap. | Medium | ● active (amended) | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 | TAVERN-STAY-039 | Read hire and talk handlers retain cell order; activation rebuilds lists and clears heard missions. | Medium | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 | TAVERN-LIMIT-040 | Named hire bodies test price and unlock state; a global party-size ceiling remains unproved. | Medium | ● active (amended) | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
 | TAVERN-ACCEPT-041 | Exit removes the heard offer pair; before exit the same pair can be selected again. | Medium | ● active | [EXP-0641](../experiments/EXP-0641-tavern-unknowns/) |
@@ -983,6 +983,8 @@ With an explicit synthetic 17-bucket premise, IDs 266..280 place types 7..15 in 
 **Confidence.** Medium for the composed allocation/publication rule. Named arithmetic and stores are read; constructor, publication, pump and container-lifetime alternatives are not closed. There is no census excluding other allocators or map writers.
 
 **Unknown.** Exact stock IDs and native chronology after new campaign, mission return or town LOAD. Evidence: order listings, presence roster tail, closure activation and order-model.tsv in the linked experiment.
+
+**Amended.** `TAVERN-153`: with no earlier inn visit or LOAD, the marks at the first entry after mission 10 are 0, the party and the placed or spawned units not at decay stage 5, so the stock takes 2 to 16, or 3 to 17 with a companion who holds 2 (Medium).
 
 ### TAVERN-STAY-039
 
@@ -1086,7 +1088,7 @@ Listings `evidence/listings/pass04/refs.txt` (`callto:R0588`, `callto:R1193`) an
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TAVERN-077 | ROM1's id bitmap `L06793` is cleared only by world construction and LOAD, not at a campaign mission's start or end; each tavern entry marks 15 stock ids, and no release of them was found (Medium: the actor destructors are unread). | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
+| TAVERN-077 | ROM1's id bitmap `L06793` is cleared only by world construction and LOAD, not at a campaign mission's start or end; each tavern entry marks 15 stock ids, and no release of them was found (Medium: the actor destructors are unread). | High / Medium | ● active (amended) | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
 | TAVERN-078 | ROM1's two message-line posts `R0588` and `R1193` occur as no dword at any byte offset of the image and have no direct call in the tavern's routines; no Sleep action was found there (Medium: not all slot bodies were read). | High / Medium | ● active (amended) | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
 
 ### TAVERN-077
@@ -1123,6 +1125,8 @@ enter again and dump; play mission 1 to its end, enter and dump.
 
 **Extends.** `TAVERN-ORDER-038`, `SAV-1368`, `MOVE-ID-016`, `PARTY-043`, `TOWN-680` (the "old units" whose ids the rebuild
 frees are the actors of the Player's list with `+0x14c` nonzero, not the stock slots).
+
+**Amended.** `TAVERN-153`: no direct release call stands in the actor's destructor (four direct calls in the image; a call through a pointer was not searched); with no earlier inn visit, LOAD or companion the first stock after mission 10 takes ids 2 to 16 (Medium).
 
 ### TAVERN-078
 
@@ -1621,3 +1625,31 @@ Launch 8, game with three hired clubmen, mission 20 won, Plagat. Rows Q22 of `ev
 **Unknown.** The fifteen flags of the tavern record were not read in the run.
 
 **Extends.** `SAV-1136`.
+
+## The runtime ids of the stock (EXP-0779)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TAVERN-153 | ROM1: with no earlier inn visit, LOAD or companion the stock after mission 10 has ids 2 to 16 (from the code, no file shows a stock; the inn after mission 10 and the numbers: Medium). A Building frees its id, an undecayed actor does not. | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+
+### TAVERN-153
+
+Windows `q3-*` of `evidence/windows.tsv`. `evidence/ids/saves.tsv`: the runtime ids in the 31 files that `EXP-0321` names original-authored.
+
+- **Who frees an id.** Four direct calls of the release `R0868` exist: decay stage 5 (`L06794`), the Building's destructor (`L17022`), the Sack's destructor (`L17021`) and the roster rebuild for hired men
+  (`L17020`). The actor's destructor makes none. The allocator `R0936` gives the lowest clear bit.
+- **Mission end.** The cull (`L25028` on, `L09062`) deletes every Building, so its id is free again, and every living actor outside the type words 0x21 to 0x3f, whose id stays marked. The kept party members keep object and id.
+- **Order in a mission.** Buildings take their ids first, then the placed units, then what is spawned. A new game gives the hero 1. In mission 10 Buildings hold 2 to 19, units 20 to 54, sacks 55 to 58
+  (seventeen files and both installs' map records: 18 and 35).
+- **After mission 10.** Marked are 0, the party and those of 20 to 54 that did not decay. Two files of mission 20 show it: Buildings on 2 to 19, 33, 40, 55 to 64 and on 2 to 19, 37, 39 to 41, 55 to 62; units from 63 or 65 up.
+- **First stock.** Fifteen actors, one of each type 1 to 15 in that order, take 2 to 16; with a companion who took 2 they take 3 to 17. The screen walk goes by bucket (id / 16) mod 17, newest first in a bucket: types 14 to 1 and then
+  type 15; with ids 3 to 17: types 13 to 1, then 15 and 14.
+- **Later visits.** The exit deletes the stock objects without a release (`L22828`), so each visit leaves 15 more bits marked. Bits freed by Buildings lie below them. After the second mission the first stock takes the 15
+  lowest clear ids again; which they are depends on the visits, the decayed bodies and the companions of that play.
+- **LOAD.** It takes the marks of the file's objects only (`SAV-1370`), so a LOAD in town makes the next stock start at the lowest number the party does not hold.
+
+**Confidence.** High for the callers, the rule and the ids in the files. Medium that the first visit comes after mission 10 (`TOWN-ROUTE-555`, one EN run) and for the numbers 2 to 16, which no file shows with a stock.
+
+**Unknown.** The ids in one named play after two missions. Run: EN original, new game, mission 10 and mission 20 without a LOAD; read `L06793` and `+0x04` of the 15 stock actors at each inn entry.
+
+**Amends.** `TAVERN-077`, `TAVERN-ORDER-038`. **Extends.** `SAV-1370`, `TAVERN-ORDER-015`.

@@ -4425,3 +4425,35 @@ excluded by the four reads.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `TERR-221`, `ANIM-177`, `ANIM-550`.
+
+## Grid records shorter or longer than the map (EXP-0779)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TERR-337 | ROM1: the tile record's own size is ignored, the object record takes the height record's size, and the next header is read where the last read stopped. Missing tiles hold the bytes of the next record. | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+
+### TERR-337
+
+Windows `q10-*` of `evidence/windows.tsv`.
+
+- **Three readers.** All allocate with a call that does not clear, then read once, and look at no result.
+
+  | Record | Bytes asked | Its own size |
+  |---|---|---|
+  | type 1, tiles | 2 * width * height of the metadata (`L02283`) | not read |
+  | type 2, heights | its own size (`L25029`) | used for block and read |
+  | type 3, objects | the size of the last type-2 record (`L02156`) | not read |
+
+- **Next header.** The loop (`L25030`) reads 20 bytes at the place where the stream stands (at version 1000 no record header is read, `ALM-LOAD-320`). No record arm goes to a stored offset (arms of types 1 to 3 read here;
+  types 0 and 4 to 9 as `ALM-LOAD-320` reads them); only a type above 9 skips its size from there (`L23591`). So the size of a type-1 or type-3 record never helps to find the
+  next one.
+- **Too short.** For tiles the read runs on into the next record: the missing cells hold its 20 header bytes and then its data, and the next header is taken from inside that record. The same holds for objects against the heights' size.
+- **Too long.** The cells are right, but the rest of the record is read as the next header.
+- **Heights of a wrong size** do not shift the stream. A short block leaves the cells past its end to whatever lies behind it in memory when the world is built (Medium). Extra bytes are read and not used.
+- **End of the file.** The stream clips a read to the bytes left of its archive member and returns a smaller count (`R0533`). The cells not filled keep what the memory block held.
+
+**Confidence.** High for the three arms, the loop, the skip and the clip. Medium for the world build's reads past a short block: `ALM-GRID-325` gives its index law; the sizes were not followed there.
+
+**Unknown.** What one broken file does in play: the count of records in the file header still bounds the loop, but the type taken from data picks the next arm.
+
+**Amends.** `ALM-TILEMAIN-121`, `ALM-LOAD-320`. **Extends.** `ALM-GRID-325`.

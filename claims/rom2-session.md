@@ -20,6 +20,304 @@ routines of `allods2.exe` statically; see `experiments/EXP-2005-rom2-save-format
 `experiments/EXP-2005-rom2-save-format/evidence/operands.tsv`; the decompiled bodies are not
 committed and are reproducible only by running `tools/ghidra/DecompAddrs.java` at the cited addresses.
 
+## Second-game packets, connection lists, delay, end of a connection, lengths, item lists and numbers (EXP-2376)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-922 | ROM2 (EN = RU): `allods2.exe` never packs a network packet and never opens Packer1.dat or Packer2.dat (Medium: direct references): the setter of the packing mode and the writer of the files have no way in. Neither install holds the files. | High / Medium | ● active | [EXP-2376](../experiments/EXP-2376-unread-world-2/EXP-2376.md) |
+| R2-SESSION-923 | ROM2 EN connection lists: a DirectPlay provider counts by its identifier (modem, IPX, TCP/IP, serial); any other is left out without a word. Names are copied with no length test. Without a modem two buttons are grey, Cancel stays. | High / Medium | ● active | [EXP-2376](../experiments/EXP-2376-unread-world-2/EXP-2376.md) |
+| R2-SESSION-924 | ROM2 EN `#show latency` answers with the asker's own delay (twice the median of 128 samples, 50 to 2000 ms, or the fixed value) and packets sent again per new packet in percent. Over Winsock both have no counter: the loss is always 0. | High / Medium | ● active | [EXP-2376](../experiments/EXP-2376-unread-world-2/EXP-2376.md) |
+| R2-SESSION-925 | ROM2 EN: dropping a DirectPlay client without guaranteed delivery, the server first resends what waits, up to the sender's limits; the host stands still meanwhile (Medium). A Winsock client is closed at once. Undecoded packets are lost. | High / Medium | ● active | [EXP-2376](../experiments/EXP-2376-unread-world-2/EXP-2376.md) |
+| R2-SESSION-926 | ROM2 (EN = RU) reader of network messages: five record forms carry their own length and none is tested against the record. The game's adder takes at most 253 units into one order; the rest get none (Medium: senders). | High / Medium | ● active | [EXP-2376](../experiments/EXP-2376-unread-world-2/EXP-2376.md) |
+| R2-SESSION-927 | ROM2 (EN = RU) item in a bag message: 3 bytes, 5 from quantity 64; with effects 7 plus 2 or 4 per effect, except types 3 and 4 and quantity 0. No test of the 0x8000-byte buffer: 10,922 plain stacks fill it. A second form is unused (Medium). | High / Medium | ● active | [EXP-2376](../experiments/EXP-2376-unread-world-2/EXP-2376.md) |
+| R2-SESSION-928 | ROM2 (EN = RU): a message names its sender by the player number, or before the join by 0x4000 plus the low 14 bits of the connection number. Those bits are the client's place in the transport table, so no two clients share it (Medium). | High / Medium | ● active | [EXP-2376](../experiments/EXP-2376-unread-world-2/EXP-2376.md) |
+
+### R2-SESSION-922
+
+EN `allods2.exe`; each routine named here has one RU body that is equal under the mask, but for the constructor of the connection record.
+
+- **Mode.** Dword +0x18ac of the driver object is the packing mode. The constructor `L2.22695` stores 0. The one routine that stores another value is `L2.22696` (RU `L2.09455`): 1 clears two count tables of 256 dwords, 2 opens the two files, reads 0x400 bytes of each and builds a code tree from them (`L2.22697`; the larger count first). A short or missing file gives the box "CHLDriver::InitCompressors()... Unable to read statsitics files."
+- **Files.** One file is 256 dwords, one count per byte value. `L2.22698` (RU `L2.22699`) writes both, only in mode 1. `L2.22700` (RU `L2.22701`) returns packed size x 100 / plain size, 100 when nothing was counted.
+- **No way in.** `L2.22696`, `L2.22698` and `L2.22700` have no direct call or jump and no stored address, in EN and in RU.
+- **Effect on a packet.** In mode 0 a new connection gets kind byte +0x298 = 0 (`L2.12184`). The sender `L2.07021` then takes a packed size of 0x8f, which is never below the plain size, so the packet goes out plain with kind byte 0. The receiver `L2.12672` unpacks only when the packet's kind byte +4 is not 0.
+- An absent file has therefore no effect in play.
+
+**Confidence.** High for the bodies, the reference census and the absence of the files (EN 122 files and 10 archives, RU 373 files and 11 archives). Medium: that the mode is never set, since a computed call is not seen; for RU also the first value of the kind byte, whose constructor was not compared.
+
+**Unknown.** What a packet with a kind byte other than 0, sent by another program, does with the empty code tree. RU `a2server.exe` was not read.
+
+**Amends.** R2-SESSION-532: the encoder it describes is not used by the client's own sender (Medium). The decoder runs only for a received packet whose kind byte is not 0; no sender of such a packet was found in `allods2.exe` (Medium), and RU `a2server.exe` was not read. The table loader `L2.09455` reads the two files and has no direct caller. The XOR layer stands.
+
+**Evidence.** [EXP-2376](../experiments/EXP-2376-unread-world-2/EXP-2376.md) question 1; `evidence/reads.tsv` 101 to 134, `evidence/refs.tsv`, `evidence/twins.tsv`, `evidence/names.tsv`.
+
+### R2-SESSION-923
+
+EN `allods2.exe`. The RU bodies of the port list, the record adders, the player list and the window are equal but for field offsets; the provider callback's caller and `L2.22702` were not compared.
+
+- **Kinds.** `L2.22703` compares the provider's identifier with four constants: `L2.22704` gives kind 1 (modem), `L2.22705` 3 (TCP/IP), `L2.22706` 2 (IPX), `L2.22707` 0 (serial). Another provider gives no row. `L2.21863` puts "TCP/IP" of kind 4 (Winsock) first.
+- **Window.** `L2.22492` takes kind 4 out, and in the server-only mode (application +0x5d8 = 3) also kinds 0 and 1.
+- **Names.** The callback copies a provider's name into a record of 0x104 bytes whose kind stands at +0x100, a modem's name into one of 0x214 bytes (`L2.22708`), a player's name into one of 0x100 bytes (`L2.22709`). None of the three copies tests the length.
+- **Modems.** `L2.22710` asks DirectPlay's lobby object for the address parts of the modem provider and keeps those with the modem identifier `L2.22711`. Every failure is written to the log or passed over; the list stays empty and no box appears.
+- **Ports.** Kind 0 always lists COM1, COM2, COM3 and COM4 (`L2.17066`), without a test that the port is there.
+- **Modem window.** `L2.16934`: with no modem, or with the disc flag `[L2.08018]` = 0, the buttons with messages 0x47d and 0x47e are disabled. Cancel (0x446) stays.
+- **Players of a found game** (`L2.21840`): only players, no groups. A player without a name ends the listing, so later players are missing from it.
+
+**Confidence.** High for the bodies. Medium: that a name longer than the record overruns it in play, since DirectPlay may limit names itself.
+
+**Unknown.** What the two buttons are called on the screen; the longest name DirectPlay passes.
+
+**Evidence.** [EXP-2376](../experiments/EXP-2376-unread-world-2/EXP-2376.md) question 2; `evidence/reads.tsv` 201 to 224, `evidence/twins.tsv`.
+
+### R2-SESSION-924
+
+EN `allods2.exe`. The RU loss routine and the setter are equal but for offsets; the RU sender `L2.13446` differs and was not read.
+
+- **Line.** "%s: latency %dms, packet loss %d.%03d%%", sent to the asker about his own connection only. The record is found by his player number (`L2.08897`). Without a record there is no line.
+- **Delay.** `L2.22712` returns the fixed value +0x260 when it is not 0, else twice the mean value +0x204, or -1 when the transport has no such client. `L2.22486` stores samples in a ring of 128. When the ring is full it is sorted and sample 64 becomes the mean value. After every sample the value is held within 25 and 1000. So 0 stands before the first sample, 50 ms until 128 have come, and never more than 2000 ms.
+- **Samples** come from one place, the call at `L2.22713` in the DirectPlay receive handler `L2.12655` (read 322): the time from the first sending of a packet to its acknowledgement. A packet sent again keeps its first time.
+- **Loss.** `L2.22714`: packets sent again (+0x268) x 100000 / new packets (+0x264), printed as a percentage with three decimals. It can pass 100. When +0x264 is above 1000 both counters are divided by 10 at the question, so older packets weigh less. With +0x268 = 0 the answer is 0 before any division.
+- **Counters** are written only in the DirectPlay sender `L2.13446`. A Winsock client shows a loss of 0 and the start value of the delay.
+- **`#set latency N`** takes 0 (measured value) or 50 to 10000; another number is refused with reply code 6. The number goes to +0x260 of the asker's record and is the wait before a packet is sent again.
+
+**Confidence.** High for the bodies. Medium: on a provider with guaranteed delivery only +0x268 grows, so the division is by 0 and the printed number has no meaning; the state of the floating point unit was not read.
+
+**Unknown.** The number shown in that case.
+
+**Evidence.** [EXP-2376](../experiments/EXP-2376-unread-world-2/EXP-2376.md) question 3; `evidence/reads.tsv` 301 to 322, `evidence/twins.tsv`.
+
+### R2-SESSION-925
+
+EN `allods2.exe`; the RU transport routines differ and were not read, so the claim is for EN.
+
+- **DirectPlay, dropped by the server.** `L2.12166` calls `L2.12196` first, unless the provider guarantees delivery. It repeats the sender `L2.13446` and Sleep(10) until the client's list of unacknowledged packets is empty or the sender gives up. The sender gives up at 65,536 waiting bytes or when a packet is older than the limit +0x7f4. The limit +0x7f4 is that of R2-ENGINE-5992: 15 s from `-timeout`, at least 16000 ms for modem and TCP/IP, switched off by `-waitforever`; with it off the loop has no time limit (Medium). The loop runs under the transport's lock.
+- **After that** `L2.13457` destroys the client's player, puts the connection record on the list of ended connections (`L2.12165`) and gives the packets of both waiting lists back to the pool. What was not acknowledged by then is lost.
+- **Winsock.** `L2.12195` closes the socket, waits without a time limit for the client's receive thread and puts the record on the same list. Nothing is sent first.
+- **Received packets.** The ended list is worked off in `L2.12185`, called from the upkeep `L2.08899` at the end of an idle step (`L2.01222`). It deletes the record, and the destructor `L2.22715` gives received packets back to the pool. The messages are decoded earlier, in the timed tick. So a message that comes after the last tick before the end is never carried out.
+- **Close of the whole transport** (`L2.21286`) goes through the same routines for every client.
+
+**Confidence.** High for the bodies. Medium: that the host stands still, which rests on the thread that calls the drop; the loop itself is on the calling thread.
+
+**Unknown.** How long the wait is in play for a client whose link is gone.
+
+**Amends.** R2-ENGINE-5992: its "No pause found" does not cover the drop path, where this loop stands.
+
+**Evidence.** [EXP-2376](../experiments/EXP-2376-unread-world-2/EXP-2376.md) question 4; `evidence/reads.tsv` 401 to 425, 315, `evidence/twins.tsv`.
+
+### R2-SESSION-926
+
+EN `allods2.exe`; the readers, writers, copiers and the adder have equal RU bodies. The choice of the record by the kind (`L2.15719`) differs in RU, so the kinds are given for EN.
+
+| Record | Reader | Length | Data from | Room for data |
+|---|---|---|---|---|
+| order (0x12 to 0x1f and others) | `L2.22716` | count byte +0x12, words | +0x13 | not tested |
+| map part, kind 0xc0 | `L2.22717` | dword +0x32, bytes | +0x36 | 0x10000 |
+| character file | `L2.21330` | dword +0xa, bytes | +0xe | 0x10000 |
+| word list (0x45, 0xb9 and others) | `L2.22718` | dword +0xa, words | +0xe | 0x20000 bytes |
+| item list, kind 0x76 | `L2.22719` | word +0x11, bytes | +0x13 | 0x8000 |
+
+- **No test.** The three readers with a dword compare it with 0 only. The other two compare nothing. The bytes are copied into one static record of the kind. The room is the size that the record's own copy routine asks for, less the head.
+- **Consequence.** A sender that gives a larger length makes the receiver write past the record. The game's own senders were not found to do so.
+- **Unit record** (`L2.22720`): a mask of 1 to 4 bytes comes first and the length is the sum of the marked fields (`L2.22721`), so it is bounded by the mask.
+- **Orders.** `L2.03037` adds a number only while the count byte is below 0xfd; the receiver does not test the count. It has 20 call sites, `L2.22722` to `L2.22723`, in 15 senders (read 537 to 551). Eleven of these, and the first arm of `L2.03979` and `L2.04324`, add the chosen units in a loop and send one message after it, so units past 253 get no order, and these bodies show no message about it. `L2.04829` adds one unit and stops. `L2.02151` and the other arms of `L2.03979` and `L2.04324` clear the count and send a message for each unit, so nobody is left out there.
+
+**Confidence.** High for the bodies, the room, the adder and its senders. Medium: that the rest get none in play, since a routine that divides a selection before the sender was not looked for; that the static record is as large as the copy routine says; what follows it in memory was not laid out for each kind.
+
+**Unknown.** Whether a selection can hold more than 253 units in play.
+
+**Builds on.** R2-ENGINE-6122.
+
+**Evidence.** [EXP-2376](../experiments/EXP-2376-unread-world-2/EXP-2376.md) question 5; `evidence/reads.tsv` 501 to 552, `evidence/twins.tsv`.
+
+### R2-SESSION-927
+
+EN `allods2.exe`; the writer `L2.04797`, the bag sender `L2.00497` and the shop table `L2.07669` have equal RU bodies. The shelf sender `L2.04796` differs in RU.
+
+- **Size.** An item without effects, of type 3 or 4 (byte +0x44), or of quantity 0, takes the item number (2), the flag byte (1) and, from a quantity of 64, 2 bytes more (R2-ENGINE-5287). Any other item takes 7 and, for each effect other than key 1, 2 bytes, or 4 for the keys 0x29, 0x2c, 0x2d, 0x2e, 0x2f and 0x30; it carries no quantity. A row of the shop table takes 1 more.
+- **Room.** The bytes used stand in word +0x11 of the list record, the count in word +0xd. The writer adds to the word and compares it with nothing. The data area has 0x8000 bytes: 32768 / 3 = 10,922 plain stacks.
+- **Too many items.** The bag sender splits nothing and cuts nothing. A bag past the room writes behind the record.
+- **Character file.** It is written through the same serializer (R2-SESSION-671). Its writer's buffer and what happens to a bag past it were not read here.
+- **Second form.** `L2.22724` with `L2.22725` starts another form with a head of 7 bytes; `L2.20644` and `L2.20642` add price and effects, `L2.22726`, `L2.22727`, `L2.22728` and `L2.22729` add pieces. `L2.22724`, `L2.22728` and `L2.22729` have no direct call and no stored address in either program. `L2.20644` stands only in slot +0x54 of the item's method table `L2.04818`.
+
+**Confidence.** High for the sizes, the missing test and the census. Medium: that the second form is never used, since a computed call is not seen and callers of slot +0x54 were not counted.
+
+**Unknown.** Whether a bag can grow to that size in play; the buffer of the character file.
+
+**Builds on.** R2-ENGINE-5287.
+
+**Evidence.** [EXP-2376](../experiments/EXP-2376-unread-world-2/EXP-2376.md) question 6; `evidence/reads.tsv` 601 to 618, `evidence/refs.tsv`, `evidence/twins.tsv`.
+
+### R2-SESSION-928
+
+EN `allods2.exe`; `L2.22730`, `L2.08897`, `L2.22731` and the registration `R2.0082` have equal RU bodies.
+
+- **Sender word +5.** On a server the word is the connection's word +0x108, the player number, when it is not 0; else (connection number +0x10c & 0x3fff) | 0x4000 (`L2.22732` to `L2.22733`). On a client it is 0.
+- **Search.** `L2.08897` finds a connection by the player number, `L2.22730` by the low 14 bits of the connection number. Both return the first match.
+- **Connection number.** The transport gives it with the record: the place in its table in the low word, a counter in the high word. `L2.12182` takes the low word as the place and compares the whole number, so an answer to a client that is gone does not reach the next one at his place.
+- **Player number.** The registration `R2.0082` gives the lowest number below 32 that no listed player holds, from 1 or from 16, and with none free a counter's value (R2-ENGINE-2070). Two listed players therefore do not get one number from it (Medium: other writers of the player's word and of connection word +0x108 were not censused here).
+- `L2.22731` returns the largest player number and sizes the relation message. `L2.22734` has no direct call.
+
+**Confidence.** High for the bodies. Medium: that the low word is always the place in the table, which rests on the lookup and on the two places that pass the number on, not on a read of its first store.
+
+**Unknown.** The first store of the connection number.
+
+**Builds on.** R2-ENGINE-2070.
+
+**Evidence.** [EXP-2376](../experiments/EXP-2376-unread-world-2/EXP-2376.md) question 13; `evidence/reads.tsv` 1301 to 1313, `evidence/twins.tsv`; read past the first window ceiling, see `PREREG.md`, Amendment 1.
+
+## The group records of mission 10 in the original's save of the entry (EXP-2375)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-916 | ROM2 mission 10, one original save of the entry (`game9999.sav`, set 1): 13 groups. The hero's has programme 3, the 12 others 18, each with its mean cell as goal and its spread as radius (20 if below the AI limit). +0x45 is 1 in 9 of 13. | High / Medium | ● active (branch candidate) | [EXP-2375](../experiments/EXP-2375-last-reads-4/EXP-2375.md) |
+
+### R2-SESSION-916
+
+File `d4ec80cb04d9200e1e1df6822d2863d19cd5ac9a5fdfe434eb8af062a4d32904` (`game9999.sav`, set 1), made by the original: command word +0x16 is 65500 in 30 of its 30 blocks (R2-SESSION-339). Table `evidence/saves/groups.tsv`; the record is the Group programme record of 80 bytes.
+
+| Player / group | Units | +0x20 | +0 = +0x28, cell | +0x2a, +0x2b, +0x2c | +0x2d = +0x38 | +0x45 | +0x48 |
+|---|---:|---:|---|---|---:|---:|---:|
+| 0 / 0, the hero | 1 | 3 | 0 | 0, 0, 0 | 0 | 1 | 1 |
+| 2 / 0 | 4 | 18 | 19, 65 | 5, 5, 10 | 10 | 1 | 0 |
+| 2 / 1 | 3 | 18 | 13, 24 | 3, 8, 11 | 11 | 1 | 0 |
+| 2 / 2 | 3 | 18 | 20, 16 | 7, 8, 15 | 15 | 0 | 0 |
+| 2 / 3 | 3 | 18 | 29, 40 | 3, 4, 7 | 20 | 1 | 0 |
+| 2 / 4 | 3 | 18 | 37, 36 | 2, 4, 6 | 20 | 0 | 0 |
+| 2 / 5 | 4 | 18 | 42, 15 | 3, 4, 7 | 20 | 1 | 1 |
+| 4 / 0 | 1 | 18 | 46, 11 | 0, 6, 6 | 20 | 1 | 1 |
+| 4 / 1 | 4 | 18 | 47, 11 | 2, 8, 10 | 10 | 1 | 1 |
+| 5 / 0 | 1 | 18 | 66, 23 | 0, 4, 4 | 20 | 0 | 0 |
+| 6 / 0 | 1 | 18 | 38, 68 | 0, 5, 5 | 20 | 0 | 0 |
+| 7 / 0 | 1 | 18 | 64, 36 | 0, 7, 7 | 20 | 1 | 1 |
+| 7 / 1 | 1 | 18 | 67, 68 | 0, 12, 12 | 12 | 1 | 1 |
+
+The player and group are places in the file, from 0. Dword +0x24 is the mean fine position; +0x4c is a pointer; +0x30 and every other word are 0 in all 13.
+
+**Who wrote each** (R2-ENGINE-5850, R2-ENGINE-5851):
+
+| Words | Writer |
+|---|---|
+| all zeros; +0x45 = 1 at first | the record's constructor `L2.00501` |
+| +0x20 = 18; +0x2d and +0x38 = 20 | Guard B `L2.05047` in the map build |
+| +0x24, +0x28, +0x2a, +0x2b, +0x2c | the mean routine `L2.08416` |
+| +0; +0x2d and +0x38 when not 20 | `L2.08413`, copies of +0x28 and +0x2c |
+| +0x48 | the script compile, eight sites from `L2.21644` to `L2.21645` |
+| +0x45 in the 12 | the recount `R2.0097` in the admission |
+| +0x20 = 3 of the hero's | the party placement, `L2.04087` |
+
+- **The AI limit** (+0xa8b8) lies in 8..10 here: a spread of 7 became 20 and one of 10 stayed.
+- **+0x45 = 1 with +0x48 = 0** stands in three groups, 2 / 0, 2 / 1 and 2 / 3: an active area or a wounded member set it.
+
+**Confidence.** High for the values in this one file. Medium for the writers: from the bodies, none was watched. Which of the eight sites marked which group, the hero's among them, was not traced.
+
+**Extends.** R2-SESSION-343, R2-ENGINE-5851.
+
+**Evidence.** [EXP-2375](../experiments/EXP-2375-last-reads-4/EXP-2375.md) question 11.
+
+## Second-game unread routines, second choice: saves, messages and packets (EXP-2378)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-938 | ROM2 (EN = RU) save: the unpacker stops only by the packed length. No run is held to the room its own head word gives, none to the end of the block, so a damaged save can write past its buffer (what follows: Unknown). | High / Medium | ● active (branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
+| R2-SESSION-939 | ROM2 EN messages: 15 of 23 classes have a fixed length, 1 to 159 bytes with the number; the line carries no length. A copy made by the class loses the body in five classes; no copy was found in play (Medium). | High / Medium | ● active (branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
+| R2-SESSION-940 | ROM2 (EN; RU in part): one packet can close at most 29 batches, so its one-byte count of end marks cannot wrap; no limit on the waiting list was found (Medium). Bytes and marks are taken strictly in the order of the list. | High / Medium | ● active (branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
+| R2-SESSION-941 | ROM2 (EN = RU) LOAD: at all 19 places read, the object behind a reference must be of the place's class or built on it, else archive error 6; a number past the list gives 5. An empty reference passes everywhere; a unit list then faults. | High / Medium | ● active (branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
+
+### R2-SESSION-938
+
+EN `allods2.exe`. The routine with word runs, `L2.02973`, has one caller, the reader of a save `L2.00289`: it unpacks the document. The blocks of kills and explored cells use the byte runs of R2-ENGINE-1270 and R2-ENGINE-1271.
+
+- **Room.** The first four bytes of the block give the number of words; twice that is taken from memory.
+- **Runs.** A byte with bit 0x80 (`L2.16754`): its low 7 bits are a count, the next word is written that often. A byte without it (`L2.22735`): that many words are copied. So a run holds at most 127 words. A count of 0 writes nothing and is passed over.
+- **End.** The loop goes on while the bytes used are below the packed length of the file. It compares nothing with the room and does not look into a run before it starts it. A run that begins inside the block and ends outside is read to its end, up to 254 bytes past the block.
+- **Too few words.** The rest of the room is not cleared. The caller takes the head word as the length and gives the whole to the document reader.
+- **A file cut short.** `L2.00289` reads the block and does not test how many bytes came. The missing bytes are what the memory held.
+- **The writer of byte runs.** `L2.03621` takes as many bytes as the input has. Its output is 4 bytes of length plus one byte before each literal run of at most 126 (`L2.22736`). Input without repeats is therefore written past the end of the buffer: 25 bytes for the 2,560 kill counts. A row with many equal neighbours, such as zeros, is shorter and fits.
+
+**Confidence.** High for the loops and the missing tests. Medium for the 25 bytes: they are reckoned from the run length, and such counts need more than play is likely to give.
+
+**Unknown.** What the program does after an overrun. Run: EN original, a copy of an original save whose first run byte is raised by 1, load it; note whether it closes, shows a box or goes on.
+
+**Amends.** R2-ENGINE-723: the unpacker it did not follow makes no test either.
+
+**Builds on.** R2-SESSION-017, R2-ENGINE-723, R2-ENGINE-1270, R2-ENGINE-1271.
+
+**Evidence.** [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) question 5; `evidence/reads.tsv` 501 to 504; `evidence/twins.tsv`.
+
+### R2-SESSION-939
+
+EN `allods2.exe`. `evidence/messages.tsv` holds all classes with maker, length, copy, writer, reader and numbers.
+
+| Length | Numbers found with it |
+|---:|---|
+| 1 | 0x05, 0x4a, 0x4b, 0x4c |
+| 3 | 0x32 to 0x36, 0x38, 0x6a |
+| 4 | 0x88 |
+| 5 | 0x0e, 0x64, 0xb3, 0xc1; 0x6b; 0x72; 0x82; one more class, its number comes from an argument |
+| 8 | 0x86, 0x8b |
+| 9 | 0x04, 0x23, 0x39, 0x3a, 0x3b, 0x3e, 0x3f, 0x46, 0x48, 0xab, 0xb6; 0x7a |
+| 11 | 0x22 |
+| 19 | 0x87 |
+| 45 | 0x02 |
+| 159 | a class of three word lists; its maker `L2.22003` has no caller |
+
+- **Sending and reading.** The base writes number and body in one piece of the class's length (`L2.02901`). The reader takes length less one after the number (`L2.20269`). Nothing on the line says how long a message is, so both sides must hold the same class for a number.
+- **One object per class.** Every class but the 159-byte one has one object that lives as long as the program; the senders fill it again for each message. A maker clears only some fields, and the program-long object is made once: a field that a sender leaves alone goes out with the value of the message before.
+- **Copies.** Slot +4 makes a copy. Ten fixed classes copy themselves with the whole body. The classes of 0x02, 0x22, the 3-byte and the 159-byte class and the one of the object orders (`L2.03033`) have the base's copy: a 1-byte message with the number and no body. The listings of `L2.22737..L2.11777` hold ten calls through a slot +4: one on the connection itself, nine in the unit routines. None takes a message.
+- **The masked unit message.** Its number gives the width of its mask: 0x6e one byte, 0x6f two, 0x70 three, 0x6c four (`L2.22720`). The body length is the sum of the parts named by the bits, from the table at `L2.22738`: 2, 2, 5, 4, 3, 2, 1, 2, 4, 4, 4, 4, 4, 2, 2, 1, 2, 2, 2, 1, 5 for bits 0 to 20, then 5 for bit 24, 16 for bit 25, 8 for bit 29, 24 for bit 31, 0 for the other seven.
+
+**Confidence.** High for the classes, lengths, copies and the mask. Medium for the numbers: they are the constants stored through a local pointer; a number passed as an argument is not listed. Medium that no message is copied in play. RU: the bodies are equal but for the class of texts (0x07, 0x0f, 0x91 and others), which was not compared further.
+
+**Unknown.** Which field goes out unset. It needs each sender read against its class.
+
+**Builds on.** R2-ENGINE-6122, R2-SESSION-530.
+
+**Evidence.** [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) question 6; `evidence/reads.tsv` 601 to 611; `evidence/messages.tsv`; `evidence/twins.tsv`.
+
+### R2-SESSION-940
+
+EN `allods2.exe`.
+
+- **The count.** Header byte +7 of a packet, record byte +0xf. It rises by 1 after a message 0x64 is written (`L2.00871`, `L2.21999`, `L2.22739`; the sender at `L2.22740` marks in the same way. The RU twin of `L2.00871` differs and was not read) and falls by 1 when one is used (`L2.22000`, `L2.22741`).
+- **Why it cannot wrap.** Message 0x64 belongs to one class only and has 5 bytes (R2-SESSION-939). A packet has room for 142 (`L2.21997`, R2-ENGINE-6122). So 28 whole marks fit, and one more may end in the packet that began in the one before. 255 would be needed.
+- **A mark parted between two packets** counts for the second, where its last byte lies.
+- **The waiting list.** The sum over all waiting packets is a 32-bit number (`L2.16377`). No routine read here refuses a packet because many wait.
+- **Order of use.** `L2.16378` takes bytes from the first packet of the list until its rest is used (`L2.22742`: bytes held less bytes read), frees it and goes on with the next. A mark is taken from the first packet whose count is not 0. No number of a packet is compared.
+
+**Confidence.** High for the bound and the order: the bound follows from the length of the class and the room of the packet, both read as constants. Medium that nothing limits the waiting list.
+
+**Unknown.** None for the count. The lossy line is the Unknown of R2-ENGINE-6122.
+
+**Builds on.** R2-ENGINE-6122, R2-SESSION-939.
+
+**Evidence.** [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) question 7; `evidence/reads.tsv` 701 to 704; `evidence/twins.tsv`.
+
+### R2-SESSION-941
+
+EN `allods2.exe`. One read `L2.03455` does the test. `evidence/classrefs.tsv` lists its calls: 28 classes of the game have a reader of their own, ten of them are used.
+
+| Class the place asks for | Readers' calls | Also accepted there |
+|---|---:|---|
+| Unit | 2 | Humanoid, Human |
+| Building | 1 | Shop, Inn, Outpost, Pointer |
+| Item | 5 | Armor, Shield, Weapon |
+| SpellEffect | 2 | PointEffect, AreaEffect, SpellTransport |
+| Effect | 3 | Effect_DirectDamage |
+| Spell | 2 | none |
+| Player, Sack, AreaEffect, VirtualCaster | 1 each | none |
+
+- **The test is not finer than the class.** The two hand places of a unit (`L2.22743`, `L2.22744`) ask for an Item. A save with an armour in the weapon's place passes.
+- **Other errors.** 7 when the class's version in the file is not the program's (1 for all of these).
+- **An empty reference** has the number 0 and gives the empty pointer without an error, whatever the class. The eight lists that take single objects add it without a test. The unit list of a group (`L2.04535`) reads the unit's field +0x70 at once: LOAD faults there. The other lists fault, if at all, when something walks them.
+- **Numbers instead of references.** Links such as target and owner are kept as numbers and turned back after LOAD by a table. A number that the table lacks becomes 0 in `L2.03458`, `L2.15219` and `L2.15220`. In `L2.03186`, the field +8 of an object's place record, it stays as it was: a number of the saving run used as an address.
+
+**Confidence.** High for the test, the classes, the errors and the empty reference. RU has the same ten classes with the same number of calls; its class test is read by R2-ENGINE-5290. Medium for what a place with an empty pointer or an old number leads to: the users were not followed.
+
+**Unknown.** What the player sees after archive errors 5, 6 and 7: the run of R2-ENGINE-5290.
+
+**Builds on.** R2-ENGINE-207, R2-ENGINE-5290.
+
+**Evidence.** [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) question 9; `evidence/reads.tsv` 901 to 904; `evidence/classrefs.tsv`; `evidence/twins.tsv`.
+
 ## Place and order of the REG section in original saves (EXP-2372)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -6733,7 +7031,7 @@ committed `out/code/listings/en-charfile-client.txt`, `en-charfile-server.txt` (
 |---|---|---|---|---|
 | R2-SESSION-530 | ROM2 client receivers dispatch on message byte +9 minus 3 through a byte table and an arm table (RU L2.00461 read here, EN L2.00466 at R2-ENGINE-1910); servers compare byte +4 first; the header selects nothing in the receive path read. | High / Medium | ● active (branch candidate) | [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 1 |
 | R2-SESSION-531 | ROM2 header bytes: +4 comes from sender state +0x298, +5 receives the L2.09382 result word (both zeroed on the raw fallback), +7 is copied slot to wire to record; +2 and +3 are not accessed in the windows read. | High / Medium | ● active (branch candidate) | [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 2 |
-| R2-SESSION-532 | ROM2 RU codec: the payload is XORed by R2.0145 (receive thread, and send when +0x4f0 is 4); selector 1 or 2 picks a model object for a bit-walk decoder L2.09383; the encode entry L2.09382 calls the compressor L2.09384. | Medium | ● active (branch candidate) | [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 3 |
+| R2-SESSION-532 | ROM2 RU codec: the payload is XORed by R2.0145 (receive thread, and send when +0x4f0 is 4); selector 1 or 2 picks a model object for a bit-walk decoder L2.09383; the encode entry L2.09382 calls the compressor L2.09384. | Medium | ● active (amended) | [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 3 |
 | R2-SESSION-533 | ROM2 builders EN L2.01047 and RU L2.02566 fill a global message (+9, +7, +0xa, +0xe); RU calls bus send L2.00459, EN calls L2.00871; rel32 E8 and E9 scans find 18 sites per root, at most 12 prologues. | High / Medium | ● active (branch candidate) | [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 4 |
 | R2-SESSION-534 | ROM2 connection to map entry, EN: routines L2.03115 (type 4) and L2.09385 (type 0x39) each call L2.00871; the join L2.02723 sends type 6 before its hero test; callers and order of the exchange are Unknown. | Medium / Unknown | ● active (branch candidate) | [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 5 |
 
@@ -6865,6 +7163,8 @@ listings here do not settle it; the difference stays Unknown.
 
 **Unknown.** The model's starting data and the exact code assignment; `L2.09436`. Run: encode a recorded record
 with `R2.0147` in the original and compare its coded bytes with a re-implementation.
+
+**Amended.** R2-SESSION-922: the client's own sender never packs (Medium); it decodes only a packet whose kind byte is not 0; the table loader `L2.09455` reads `Packer1.dat` and `Packer2.dat`, 256 counts each, and has no direct caller.
 
 **Evidence.** [EXP-2222](../experiments/EXP-2222-rom2-session-messages/EXP-2222.md) question 3.
 

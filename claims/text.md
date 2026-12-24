@@ -2281,7 +2281,7 @@ book card has lines beyond the fragment.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | TEXT-099 | Game Options reads 28 `dialogs.txt` rows and `patch.txt` rows 52 to 54, and Sound Options reads 20 `dialogs.txt` rows; every cited row exists on both roots. | High / Medium | ● active | [EXP-0457](../experiments/EXP-0457-settings/) |
-| TEXT-100 | `tunes.txt` has 21 lowercase `name.wav` keys with titles, identical on both roots; `cutscene.txt` and `cutpaths.txt` have 14 rows each, and the `cutpaths.txt` rows are identical on both roots. | High / Medium | ● active | [EXP-0457](../experiments/EXP-0457-settings/) |
+| TEXT-100 | `tunes.txt` has 21 lowercase `name.wav` keys with titles, identical on both roots; `cutscene.txt` and `cutpaths.txt` have 14 rows each, and the `cutpaths.txt` rows are identical on both roots. | High / Medium | ● active (amended) | [EXP-0457](../experiments/EXP-0457-settings/) |
 
 ### TEXT-099
 
@@ -2303,6 +2303,8 @@ data stands as corroboration: the string tables are separate files in each root.
 **Confidence.** **High** for the row counts, key identity and the load calls. **Medium** that the key lookup is case-folded, which rests on the identity of the lowercase routine and was not traced.
 
 **Unknown.** Behaviour for a candidate with no dictionary row; whether the lookup compares case-sensitively.
+
+**Amended.** `TEXT-344`: a candidate without a row gets an empty line in the list. The name asked for is in small letters and the key is kept as written, so a key with a capital letter is not found (Medium: the comparison of the look-up is the library's).
 
 
 ## Typed byte to font record
@@ -3395,3 +3397,27 @@ Windows `evidence/nav/r1-rom1/q2-*.txt`. `V` is the card's left edge, from 0 in 
 **Confidence.** High for the fields, the arithmetic and the order. Medium for the numbers with shipped art: they use the picture headers read by an earlier pass over the same files, not a drawn card.
 
 **Extends.** `TEXT-328`, `TEXT-327`, `TOWN-122`.
+
+## Titles of the music tracks (EXP-0781)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-344 | ROM1 Sound Options: a music file without a row in `tunes.txt` gets an empty line that can be chosen and played. Keys must be in small letters (Medium), the title starts after the first "=", and the last of two equal keys counts. | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+
+### TEXT-344
+
+Windows `q8-*` of `evidence/windows.tsv`; the rows of `tunes.txt` in both installs.
+
+- **Table.** At the start of the program `main\text\tunes.txt` is read line by line (`L25031`) and `L25032` cuts each line at the first "=": the key before it, the title behind it. A later line with
+  the same key replaces the title. The key is kept as it is written.
+- **No "=".** The search gives -1. The left part of length -1 is the empty text, and the tail from 0 is the whole line. So the line is stored under the empty key and shown nowhere.
+- **Row.** The builder (`L25033..L25034`) takes each name of the player's music list, makes it small, drops six characters (`music\`) and looks it up. It does not test the result: with no entry the text stays empty
+  and an empty row is added. The row numbers therefore stay equal to the track numbers, and Play on the empty row plays its file (`VIDEO-OPTIONS-057`).
+- A key with a capital letter is never found, because the name asked for has none.
+- Both installs hold 21 keys, all small, each with a title: an empty row needs a changed file.
+
+**Confidence.** High for the cutter, the row loop, the left and tail routines and the store. Medium that the look-up compares bytes, and so for the small letters: its comparison is the library's.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `VIDEO-OPTIONS-057`, `TEXT-100`, `TEXT-STRTAB-023`.

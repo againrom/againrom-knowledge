@@ -13180,7 +13180,7 @@ witch in game0003 (`AI-336` tests static 0x20); no round document could show it.
 | SAV-1103 | Ingest blocks water by a hardcoded terrain-class-8 test, not the registry `Pass*` values, but LOAD writes saved block rows raw over both planes, so a saved row on a water cell could override that block. | High / Medium / Unknown | ● active | [EXP-0398](../experiments/EXP-0398-generated-mission-load-state/) |
 | SAV-1104 | A mission-10 document's `AutoGetMission = 0` takes the `!= -1` fork and calls the routing loader with request 0, the documented no-op; what `R1411` does with that zero return is unread. | Medium | ● active (amended) | [EXP-0398](../experiments/EXP-0398-generated-mission-load-state/), [EXP-0602](../experiments/EXP-0602-campaign-tail/) |
 | SAV-1105 | On a normal mission LOAD the Player/client list is filled by a pure archive copy-in with no selection step in the traced LOAD bodies; what picks the restored Player for the first mission command is Unknown. | Medium | ● active (amended) | [EXP-0398](../experiments/EXP-0398-generated-mission-load-state/) |
-| SAV-1106 | On a fresh-process mission LOAD the 100-slot register array is restored wholesale, then the binder writes one slot per opcode-`0x10002` check; an in-session reLOAD skips the restore. | Medium / Unknown | ● active | [EXP-0398](../experiments/EXP-0398-generated-mission-load-state/) |
+| SAV-1106 | On a fresh-process mission LOAD the 100-slot register array is restored wholesale, then the binder writes one slot per opcode-`0x10002` check. A LOAD from the menu over a running mission restores it too (SAV-2007, Medium). | Medium / Unknown | ● active (amended, partially retracted) | [EXP-0398](../experiments/EXP-0398-generated-mission-load-state/) |
 | SAV-1107 | `Group+0x20` is a word list of the shared class `SAV-EMBED-039` names; a direct-call census of its mutation entry points finds no site targeting it, 0 of 567 corpus Group records carry a nonzero count, and element meaning is Unknown. | High / Medium / Unknown | ● active | [EXP-0398](../experiments/EXP-0398-generated-mission-load-state/) |
 
 ### SAV-1099
@@ -13410,8 +13410,8 @@ the result of any search, is untested by any claim in hand.
   derived, by a two-instruction thunk (`R1485`) called from `L07741`.
 - `SAV-711`: document LOAD reaches the session `Serialize` restore at
   `L07069` only while `[L00004]` is null; `L08640`/`L08641` skip
-  construction and restore otherwise. An in-session resave-and-reLOAD, such as
-  the route Q2a/Q2b's owner run used for control, takes the skip.
+  construction and restore otherwise. A LOAD from the menu
+  does not take the skip (`SAV-2007`, Medium).
 - `SAV-711` also: after the Sack read (`L07781`), LOAD reaches the
   authored-check binder `R0067`'s opcode-`0x10002` arm at `L01841`.
   Once per such check it writes one compiled map constant into the slot at the
@@ -13442,6 +13442,8 @@ T05's check data uses opcode `0x10002`: no claim traces T05's compiled slot
 index or opcode. `SAV-711`'s stated scope also remains Unknown: complete LOAD
 execution, arbitrary indices, all callbacks, and whether any shipped map's
 build actually contains a rejection.
+
+**Amended.** By `SAV-2007`: a LOAD from the menu deletes the old session and builds a new one, so the restore runs on a LOAD over a running mission too (Medium). Withdrawn for that route: the headline clause 'an in-session reLOAD skips the restore' and the sentence that the Q2a/Q2b control route takes the skip. The order of restore and binder stands.
 
 ### SAV-1107
 
@@ -14428,7 +14430,7 @@ Medium: five saves; the money mechanism is a hypothesis.
 | SAV-1147 | A unit shot starts with actionphase 0, so its built segment count is actionphase plus actionsegments; a record built by client arm 0x86 or 0x8b starts at -1, so that count is actionphase plus actionsegments plus 1. | High | ● active | [EXP-0430](../experiments/EXP-0430-physical-projectiles/) |
 | SAV-1149 | In `game0024` the catapult shot starts a SpellTransport countdown of 1448/384 = 3 ticks before the Fire_Ball blast; the observed 4-tick gap to the burst record is that countdown plus one tick whose cause was not read. | Medium / Unknown | ● active (amended) | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
 | SAV-1150 | A SAV does not carry tile-word bit 0x2000: the Fog store writes bit 15 only and no other tile-plane store was found; the clear at `L02344` is the view-plane parser's loop, so that a load starts unmarked is Medium. | High / Medium | ● active (amended) | [EXP-0432](../experiments/EXP-0432-projectile-pictures/), [EXP-0539](../experiments/EXP-0539-fog-after-load/) |
-| SAV-1151 | No instruction of the SAV store or load routines addresses the view hash at +0xa7c; 13 instructions in 8 other routines do (the driver and view code), so the hash is not saved. | Medium | ● active | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
+| SAV-1151 | No instruction of the SAV store or load routines addresses the view hash at +0xa7c; 13 instructions in 8 other routines do (the driver and view code), so the hash is not saved. | Medium | ● active (amended) | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
 | SAV-1152 | Of the 121 `.sav` files under the saves root, 80 have a Projectiles store and 5 of those hold a record (6 records, pictures 1, 2, 5, 10, 13); none holds picture 14 or more. | Medium | ● active | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
 | SAV-1153 | A unit shot's first driver call is on its creation tick, and the three saved shots fit creation = swing start (inferred) + ShootDelay if the swing message is delivered in the start tick's own timer step. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
 | SAV-1154 | The code chain puts the Fire_Ball burst record 3 ticks after the rider tick if the transport is last in the effect list at its fire tick, else 2; the saved catapult case shows 4, so one to two ticks stay unexplained. | Medium / Unknown | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
@@ -14566,6 +14568,8 @@ Medium: five saves; the money mechanism is a hypothesis.
 **Confidence.** Medium: absence of a serializer reference by displacement. The scan sees memory operands and `add reg, imm`; a block copy of a containing object, or a displacement formed from two additions, is not seen.
 
 **Unknown.** The hash's consumer and what a loaded game does with it. A save held after the burst's call 4 and before call 8 would hold its content if it were serialized.
+
+**Amended.** `MAGIC-948`: the hash is the table of burning cells: an entry lives 22 passes of 0x401, draws a flame and gives light. After a LOAD it is empty.
 
 ### SAV-1152
 
@@ -17858,7 +17862,7 @@ fields. Low for 22 to 21: the grant's later steps were not read.
 | SAV-1356 | At the next mission start the join walk's placement reads the carried Mover's word `+0x80` against the actor's cell layer before the walk replaces Mover `+0x154` and Order `+0x158` with new objects. | High / Medium | ✔ promoted | [EXP-0611](../experiments/EXP-0611-town-store-fields/) |
 | SAV-1357 | No routine read on the town paths touches an actor's word lists `+0x15c`/`+0x178` or Diary `+0x1e4`; their first reader at the next mission start is not established. | Medium / Unknown | ✔ promoted | [EXP-0611](../experiments/EXP-0611-town-store-fields/) |
 | SAV-1358 | A town document holds Player `+0x3d` = 0 from the cull and `+0x3c` as the mission's reporter left it; at the next mission the join reads `+0x3d` first and stores `+0x3c` = 0 before the reporter reads it. | High / Medium | ✔ promoted | [EXP-0611](../experiments/EXP-0611-town-store-fields/) |
-| SAV-1359 | A town document carries Player `+0x44`, `+0x50` and the settings block; the next mission's Player build overwrites `+0x44`, `+0x50` is a disconnect stamp read only when positive, and no writer of the block's other 31 bytes was found. | High / Medium | ✔ promoted | [EXP-0611](../experiments/EXP-0611-town-store-fields/) |
+| SAV-1359 | A town document carries Player `+0x44`, `+0x50` and the settings block; the next mission's Player build overwrites `+0x44`, `+0x50` is a disconnect stamp read only when positive, and no writer of the block's other 31 bytes was found. | High / Medium | ✔ promoted (amended) | [EXP-0611](../experiments/EXP-0611-town-store-fields/) |
 | SAV-1360 | The only writer of `Objects/Selection`, `R0084`, lists the ids of view-map objects with `+0x7c` nonzero; the town consumer reads it at LOAD and calls each listed object's `vt+0x14` with 1; the city-to-mission start does not read it. | High / Medium | ✔ promoted (amended) | [EXP-0611](../experiments/EXP-0611-town-store-fields/) |
 
 ### SAV-1353
@@ -18019,6 +18023,8 @@ scan follows a register only for eight instructions.
 
 **Unknown.** Readers of `+0x44` before `L02129` inside `R0099`; the block's first reader
 at the next mission.
+
+**Amended.** `SESSION-388`: in connection mode 4 `L24961` stores the full tick plus 300 in `+0x50`, so for a closed line in that mode the value is the time from which he is removed, not the time the line ended.
 
 ### SAV-1360
 
@@ -22594,3 +22600,136 @@ after loading a save of another program; party values are not facts of the origi
 **Unknown.** What a script condition reads from the dead unit's object.
 
 **Extends.** `UNIT-387`, `SAV-1705`.
+
+## Classes, containers and the session at a LOAD (EXP-0780)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2005 | ROM1 LOAD: worn slots, the two item fields and the pack ask only for class Item, so the reference read lets any item class into any slot. A reference may be the named class or one derived from it; 18 of 28 typed readers have no direct call. | High | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| SAV-2006 | ROM1: script lists and tables are not read from a save. The session's archive routine moves fixed fields only, and the eleven container readers have no direct call; no indirect one was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| SAV-2007 | ROM1: a LOAD from the menu deletes the running server with its session, then builds both anew. So the saved script registers are read on a LOAD over a running mission too, not only in a fresh process (Medium: one start routine). | High / Medium | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+
+### SAV-2005
+
+Windows `q12-*` of `evidence/windows.tsv`. The class test itself is `SAV-774`.
+
+| Place | Class asked for |
+|---|---|
+| unit fields `+0x74` and `+0x78`; the slots from `+0x198` of a person; the pack list | Item |
+| person `+0x1e4` | Diary |
+| a weapon's spell; the spell list | Spell |
+| effect list; the reference of an effect record | Effect |
+| spell effects on the map | SpellEffect |
+| the area of a spell effect | AreaEffect |
+| unit lists and two single references | Unit |
+| Players, structures, sacks | Player, Building, Sack |
+
+- **Derived classes.** Armor, Shield and Weapon come from Item; PointEffect and SpellTransport from SpellEffect; Effect_DirectDamage from Effect. The narrow readers for Armor, Shield and Weapon exist, but have no direct call.
+- **No direct call:** the readers for Token, VirtualCaster, Humanoid, Human, PointEffect, SpellTransport, Spellbook, Effect_DirectDamage, three shop records, Armor, Shield, Weapon, a table line, Outpost, Tavern and Shop.
+- **An object of a wrong class** ends the read with archive error 6 (`SAV-774`). The reference read makes no test that a shield stands in the shield's slot; routines that run after the read were not searched.
+
+**Confidence.** High for the classes and the callers. The callers are direct calls; the addresses of these readers were not searched as data.
+
+**Unknown.** What play does with an item in a foreign slot after such a LOAD.
+
+**Extends.** `SAV-774`, `SAV-775`.
+
+### SAV-2006
+
+Windows `q13-*` of `evidence/windows.tsv`.
+
+- **Session.** `R0270` reads in this order: the 100 script registers, the 1000-byte fired marks, a block of 48 bytes, one of 400, one of 2508, two bytes and four dwords. It touches no list.
+- **Containers.** The readers stand only in the tables of eleven container classes. Two hash tables and an array belong to the session (`+0xbcd0`, `+0xbcec`, `+0xbd08`). An array of
+  72-byte records and the trigger list hang on pointers of the session, and two list classes sit in each trigger entry. The third hash table's owner was not named. The byte list, the byte array and the last number list are used only as
+  local lists, one of them in a unit's spell choice.
+- **If one ran.** The three hash tables replace the value of an equal key and keep all other old entries. The three arrays take the count of the file and overwrite. The five lists add behind the old entries. None empties itself first.
+- **Where the lists come from.** The map: the binder builds them after the session is read (`SAV-1106`, `SAV-711`), into containers that the session's constructor has just made (`SAV-2007`). So no old content is met.
+
+**Confidence.** High for the session's routine and the eleven readers, all read whole. Medium that nothing calls them: the search covers direct calls and the places that store the class tables, not every call through a table.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SAV-650`, `SAV-1106`, `AI-654`.
+
+### SAV-2007
+
+Windows `q13-*` of `evidence/windows.tsv`.
+
+- **Delete.** The LOAD arm calls `R1303`. When a server exists, `R1540` waits for the end of its thread, deletes the session and stores 0 in its pointer `L00004` (window `q13-R1540`); then the server is freed.
+- **Build.** `R1284` calls `R1304`, whose constructor `R0967` stores 0 in the same pointer without a test. The document reader runs after it.
+- **Read.** The document reader builds the session and calls its archive routine when the pointer is 0. Two places store a value other than 0: this one and the map loader `R0128`, whose one caller is the mission start `R0512`. Neither runs
+  before the test on this path.
+- **Other route.** `R0512` itself also calls the document reader once; that route was not followed.
+
+**Confidence.** High for the delete, the constructor and the store census. Medium for the start routine `R0119` between constructor and reader: its body was not read, and it could reach the map loader only through a deeper call.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `SAV-1106`: its clause that a LOAD inside a session skips the restore is withdrawn for the menu route. `AI-1047`: its Medium and its Unknown on a live session. **Extends.** `SESS-087`, `SAV-711`, `SAV-LOAD-057`.
+
+## Unread routines of the world, second part (EXP-0782)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2011 | ROM1: a LOAD makes each of the 28 game classes from its name: exact text, exact schema. An unknown name, another schema or a wrong class ends the whole LOAD (Medium for every case); no object is skipped. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+| SAV-2012 | ROM1: saved arrays and lists come back in their old order. A saved keyed table comes back with every chain reversed (Medium that all 12 tables do so). The count is a word; 0xffff is followed by a 32-bit count. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+| SAV-2013 | ROM1: a SAVE keeps the block bytes and cell records, one per cell at most. Its five other cell containers are not saved: four were found unused (Medium), the fifth is the scratch list of the search for a cast's cell. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+
+### SAV-2011
+
+Tables `evidence/census/classes.tsv`; windows `q1-*`.
+
+- **Names.** `L24962` registers 35 class descriptors: 28 game classes of schema 1 and the 7 library classes of schema 0 of `SAV-SERPOP-047`. The game classes are TableLine, Token, VirtualCaster, Unit, Humanoid,
+  Diary, Human, Player, SpellEffect, PointEffect, AreaEffect, SpellTransport, Spell, Spellbook, Effect, Effect_DirectDamage, Building, Outpost, Tavern, Shop, CMultiShopShelf, CMultiShopInstance,
+  CMultiShopTemplate, Item, Armor, Shield, Weapon and Sack.
+- **Makers.** Each of the 28 has a maker. It asks for exactly the size in the descriptor and runs the class's constructor without arguments.
+- **Reading a class.** `L08656` takes tag 0xffff as a new class. `L08666` reads the schema word, the length word and the name. A length of 0x40 or more gives no class. The name is compared with
+  `lstrcmpA`, which knows upper and lower case.
+- **Failures.** No class of that name: archive exception 6. Another schema: exception 7, unless the class has the versionable mark. A number of a class or object not yet read: exception 5. An object that is
+  not of the class the field wants: exception 6. No maker or no memory: the memory exception.
+- **Effect.** The exception reaches the handler of the LOAD routine `R1305`, which returns 1 (`SAV-1643`). Nothing after the bad object is read.
+
+**Confidence.** High for the descriptors, the makers and the failures. Medium for the end of the LOAD in every case: the frames between the exception and `R1305` were not all searched for a handler.
+
+**Unknown.** What the player sees after the failed LOAD.
+
+**Extends.** `SAV-SERPOP-047`, `SAV-1643`.
+
+### SAV-2012
+
+Table `evidence/census/containers.tsv`: the 61 serializers of `L13163..L13600` that call both count routines. Windows `q9-*`.
+
+| Kind | Number | SAVE writes | LOAD puts back |
+|---|---|---|---|
+| array | 28 | count, then one block | by position |
+| list | 21 | count, then head to tail | each at the tail |
+| table by key | 12 | count, then bucket by bucket, each chain from its head | each by its key; a new key goes to the head of its chain |
+
+- **Table.** The bucket is made from the key, so a key keeps its bucket when the table keeps its size. Two keys of one bucket change places at each LOAD. A second equal key overwrites the value of the first.
+- **Count.** `L08324` writes one word below 0xffff. From 0xffff on it writes 0xffff and then the count as a dword. `L08596` is the exact inverse. No list is cut at 65,535 elements.
+- **Not a reversed list.** `L24963` adds at the head and `L16565` before a given node. Their one user is the live pack's insert (`L24964` in `R0930`), which keeps its order. A pack is saved head to tail like the rest.
+
+**Confidence.** High for the count and for the serializers read whole, one of each shape. High for the others of equal code: the sweep compares instruction for instruction. Medium for the 12 tables as one kind: the
+sweep finds the lookup by division, and two of the shapes were read to the store at the chain's head.
+
+**Unknown.** Which player-visible walk goes over one of the 12 tables in chain order.
+
+**Extends.** `AI-363`, `SAV-GRPORD-058`, `SAV-1131`.
+
+### SAV-2013
+
+Windows `q10-*`; census `q10-members`, `q10-serializers`, `q10-orphan-callers`.
+
+- **Saved.** `R1360` writes the block bytes in rising cell order, then calls the serializer `R1521` of the cell record table at world `+0x540b4`, then the world's key (`SAV-BLOCK-011`, `SAV-CELLREC-017`).
+  A cell occurs once in the block bytes because one loop visits each cell once. It occurs once in the table because the cell is the key.
+- **Order after a LOAD.** The block bytes go to their cells, so order has no effect. In the record table the records of one chain change places (`SAV-2012`). Lookup by cell does not depend on it.
+- **Not saved.** The world object also holds two tables from cell to dword (`+0x54060`, `+0x5407c`), a list of words (`+0x54098`), a list of dwords (`+0xa451c`) and a list of words (`+0xa4538`). Their
+  serializers `L24965` and `L24966` have no direct call, only their table entry. In the whole program the first four are named only where the world is built or torn down and in two pieces of code at
+  `L08733` and `L08735`, which empty the word list and which nothing calls. The last is the scratch list of the search for a cast's cell (`R0142`).
+- **The list in the block writer.** `L24967` belongs to the local list with which `R1360` collects the block entries. Its body is repeated in `R1360`; the routine itself is not called there.
+
+**Confidence.** High for the two saved tables and for one entry per cell. Medium that the four containers stay empty: a use through a computed address is outside the census.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SAV-BLOCK-011`, `SAV-CELLREC-017`, `SAV-CELLLOAD-109`.

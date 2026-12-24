@@ -487,6 +487,7 @@ On a hosted map a joined human gets a new Player with control 0 and a number fro
   type. A missing sound, movie or mission script gives no report at the open; a missing map leads to the error panel. — SESS-339
 - The figure picture is kept in `%TEMP%\allods<N>.$$$`, a private form, deleted at a normal exit. — SESS-340
 - The checked bitmap reader and the `.ppm` reader have no picture that reaches them (Medium). — SESS-341, SESS-342
+- A save by a network client would be a message 0x07 with the file name; the server writes the file on its own disk and sends no answer. The greyed menu row keeps a client from it (Medium). — SESSION-391
 
 ## Receivers of a chat line (first game)
 
@@ -504,3 +505,34 @@ buffer, a file, a sample, a channel or the play call show nothing. (SESS-333, Hi
 
 - First game: the steps of a host stop neither for the pause key nor for an open window, with or without other players (SESSION-363, High).
 - First game: a joining player gives every other machine one white line for 5 seconds: "New player <name> has joined the game", or "Player <name> returned to the game" for a known name. The arm plays no sound (SESSION-364, High / Medium).
+- First game: only a server started with `-internetserver` has a list of logins, `passbase.txt`, with four lines per record and an exact match. Any other server refuses a login record. A missing file refuses everybody. The refused player reads "Incorrect login name or password." and his game ends (SESSION-379, High / Medium).
+- First game: the line "Turn %d. %d players online" is never shown. It belongs to the loop of a separate world thread whose launcher has no caller and no stored address (SESSION-380, High / Medium).
+- First game: during the search for games the page answers, one waiting message per pass of about 10 ms. Cancel ends the search and leaves at once; Escape only ends it. A program close ends it too, but its quit message is lost (SESSION-381, High / Medium).
+- First game: each record class has one static object, for server and client and for sending and reading; some server arms build a record of their own. Its bytes are copied at once, so a later record cannot change a sent one. The receiver field keeps the old number when a sender does not set it (SESSION-385, High / Medium).
+- First game: a server started with "-internetserver" checks a login, name and password, against `passbase.txt`; without the file, and on other servers, the login is refused with code 0. An accepted login gets command 14 with the server number, the one after "-serverid" or 28, and command 100 with server `+4`. The number ties a character to a server (SESSION-386, SESSION-379, High / Medium, amending HERO-242).
+- First game: a join without the CD mark needs 1, 2, 3 or 4 marked players for 0 to 2, 3 to 5, 6 to 9 or 10 and more human players in the game, else it is refused with "too few CDs". The player panel and the text file print the number of human players; a computer player is never counted (SESSION-387, High / Medium).
+- First game: when a line of the own TCP/IP mode ends, the units of the player stay 300 full ticks (Medium: the flag `+0x3d` is set), about 298 s at the default speed; a return under the same name with the same character stops the time. In the other modes they go at the next pass (SESSION-388, High / Medium, amending SAV-1359).
+
+## Network connection (first game)
+
+- Connection list as the driver builds it (which rows the page leaves out: MENU-558): own TCP/IP first, then the DirectPlay kinds. Serial has fixed rows COM1 to COM4, modem the DirectPlay modems, own TCP/IP the adapters printed by `ipconfig`, else one row "Default adapter" 0.0.0.0. (SESSION-374, High)
+- Own TCP/IP uses the ports 16415 and 16671 on the wire: 8000 and 8001 are stored without byte swap. No page changes them. A joining player may type a host name. (SESSION-375, High)
+- The player name goes in the join record, kind 0x02. (SESSION-375, High)
+- Limit: 2 connections on serial and modem, 16 otherwise (ANIM-607, High; Medium that the host is not counted). One too many over TCP is closed at once.
+- The 39 network warnings are built and dropped. The failure texts found are page boxes at a failed setup, search, connect, join or start: rows of `main.txt` (152, 154, 193 to 202), box 124
+  "Game not started." after a search of kinds 0 and 1 that finds nothing (MENU-556), and rows of `patch.txt` (Medium). The list is of the routes read. (SESSION-376)
+- Loss of a client over own TCP/IP: the host closes him at its next pump, exports the character if it keeps files, and removes the Player (Medium). The others play on. The client's side at the loss of the host is Unknown. (SESSION-377)
+
+## Network packets and records (first game)
+
+- A packet has 8 bytes of head and at most 2024 bytes of data. A record of any size is cut over packets. The receiver reads only when record 0x64, the end of a step, is in the packets that wait. (SESSION-378, High)
+- Packets go uncoded; `Packer1.dat` and `Packer2.dat` are neither needed nor written (Medium: no caller of the mode setter was found). (SESSION-373) The unused coder gives a block of up to 2024 bytes back exact; codes above 32 bits are Unknown.
+  (ANIM-608)
+- Over DirectPlay without guaranteed delivery a packet is resent until confirmed. A peer whose oldest packet waits over 3 s, on a modem 10 s, is dropped. (ANIM-607, High)
+- No record carries its total length: the kind byte fixes it, 1 to 45 bytes, or names a record that counts its own list. An unknown kind is taken as one byte, and the next bytes are read as the next record. The table of kinds is in the
+  claim. (ANIM-610, High)
+- Text record: one length byte. 255 characters arrive whole; of 256 + k characters the first k + 1 arrive without an end mark. The longest typed chat line is Unknown. (ANIM-609)
+- Order record: 253 units at most; marked units past the first 253 in the selection table's walk get no order and no message appears (Medium that every sender sends one record).
+  (AI-FANOUT-064, AI-1676)
+- Item list record: 7 bytes or more per item in a field of 16384 bytes, with no test of the length on either side. With a count word of 0 the reader takes no item bytes. That play reaches the end is Unknown. (ITEM-398)
+- State record of a unit: [state projector](../anim/state-projector.md). (UNIT-802)

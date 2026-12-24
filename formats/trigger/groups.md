@@ -249,3 +249,7 @@ Taking a unit off the map sends message 0x74 with 1 to all and then with 0 to it
 
 Triggers of nine campaign maps take 125 units off the field: 60, 70, 80, 90, 120, 131, 140, 141 and 150. All have a trigger that returns them, except units 115, 116 and 119 of
 60.alm, which instant 18 replaces by 169, 168 and 170. (TRIG-287, High / Medium)
+
+## Readings of routines without a claim (first game)
+
+- First game: when a map gives one number to two units, players, groups or structures, its script uses the last one entered (Medium which structure is last: the order of their list was not read). Units are entered from the map, then the dead, then each player's own list. Items have no number (TRIG-309, High / Medium).

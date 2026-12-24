@@ -511,3 +511,4 @@ text, and as a number 0. A later section of the same name replaces the earlier o
   in play was found (MISSION-226, High / Medium).
 - First game: with an automatic mission at or below the won main one the world map opens and nothing moves on: no scroll, no arrival, and no key or click helps. A road to another place may be drawn (Medium) (MISSION-240, High / Medium / Unknown, amending MISSION-186).
 - First game: over a mission only a network map opens the Shop page, and no page opens in the campaign. A script message is drawn above the page, is not queued, is dropped while a panel is up, and does not stop the steps there (MISSION-241, High / Medium).
+- First game: `Stats.lst` is never written. The writer has no direct caller, and no byte offset of the image holds its address (MISSION-244, High / Medium).

@@ -355,3 +355,7 @@ compares the clock `+0x94` with that record's `+0x100` before calling the cue sl
 AttackDelay of the drawn class (MAGIC-693, High / Medium). None of the 51 rel32 calls of the serializer `R0059` lies
 in the map loader and type-6 spawner zone; that a placed hero's first equipment message is sent by another caller is Medium (calls through a register or a vtable slot and other senders are outside the census; MAGIC-426 counts 27 sites as -1 or a register mask against 43 here), and its
 order against his first attack or cast is Unknown (HERO-271, High for the census; MAGIC-426). — MAGIC-693, HERO-271
+
+## Readings of routines without a claim (first game)
+
+- First game: in the strip mask spells 11, 17, 27 and 28 have no bit; each of the other 24 spells has one of its own (MAGIC-962, High / Medium, amending AI-1358).

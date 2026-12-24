@@ -34,6 +34,9 @@ sorted children only when their case-sensitive ordering is correct. Preserve
 unknown fields when rewriting. The raw writer's sorting is not a general
 recursive normalization guarantee. — REG-099, REG-100, REG-102
 
+ROM1 reads a text of a global map picture or a unit material into 2048 bytes and adds no zero. A text of 2048 bytes or more gets no zero and goes on with the stack bytes behind the buffer up to the first zero. The
+program's converter from a text file to a registry, which refuses some duplicated or misplaced keys, has no caller (Medium). — DAT-REGTEXT-051
+
 ## Typed consumer boundaries
 
 Header `+0x14` maps to registry `+0x30`, the pool-waste counter. Kind 8 has

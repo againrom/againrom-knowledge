@@ -550,3 +550,92 @@ Windows `evidence/nav/r15-rom1/q18-*.txt`, `r16-rom1/q18-*.txt`, `r17-rom1/q18-*
 **Confidence.** High for the lookups and their callers. Medium for what a unit without a row is in play: not followed.
 
 **Unknown.** That unit. Run: a copy of the EN install with a mission `.ini` whose group names a unit "Nobody", that mission from New Game; read the message line and the map.
+
+## Routines that nothing calls (EXP-0781)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DAT-044 | Thirteen whole routines of ROM1 that were tested are reached by no call from live code and no stored address: among them a writer of .ini texts, a table writer and reader and a change of the display driver. Computed calls are Medium. | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+
+### DAT-044
+
+Census `q13-*` of `evidence/windows.tsv`: direct calls and branches in the decoded code, and dwords at every byte offset of every section.
+
+| Routine | What it would do |
+|---|---|
+| `L24842` | write a loaded table as an `.ini` text, with the message "could`t open ini file." |
+| `L24843`, `L24844` | write and read a square table of dwords |
+| `L24845` | load the pictures of every unit without a mark |
+| `L24846` | spread a line of text to a width |
+| `L24847` | test a text for a name with and without a prefix |
+| `L24848` | make the text "All right" |
+| `L24849` | open a message box with a given text |
+| `L24850` | change the display driver and mode, with the message "Failed in ChangeDriver." |
+| `L24851` | draw a frame of shaded edges; it is called only by itself |
+| `L24852` | send record 0x05 |
+| `L24853`, `L24854` | text helpers, called only from the body of the `Data_updated.lst` export, which no entry reaches (`ITEM-232`) |
+
+The descriptions of `L24847`, `L24848`, `L24851`, `L24850`, `L24852`, `L24853` and `L24854` are finding aids from the registry listings; no committed window holds these bodies. The claim rests on them only for the census.
+
+- So the `.ini` writer `L24842` does not run, and its copy of "could`t open ini file." is not shown by it. A second copy of the same text is used in `R1398`, whose reach this census did not test.
+  "Failed in ChangeDriver." is not shown by `L24850`.
+- Two routines asked for beside these are live: `L24855` has seven direct calls, `L24856` one.
+
+**Confidence.** High for the census. Medium that no computed call reaches one of them.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ITEM-232`.
+
+## Rows of another length (EXP-0783)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DAT-ROWLEN-050 | ROM1 takes the length of a `Data.bin` row's number list from the file, and its number accessor does not test it. A longer row works; a shorter one gives memory behind the list, a row without numbers address 0 plus the place (effect Medium). | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+| DAT-REGTEXT-051 | ROM1 reads a registry text into a 2048-byte buffer: one of 2048 bytes or more gets no zero and goes on with stack bytes. The text-to-registry converter, which refuses some duplicated or misplaced keys, is not called (Medium). | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+
+### DAT-ROWLEN-050
+
+Windows `q13-*` of `evidence/windows.tsv` (plans r34 to r37).
+
+- Every row class writes the same head with `L08399`: the name, then the list by its own slot `+8` (`L08400`: a 16-bit count and that many dwords). At a read the list gets exactly that length (`L24857`); at 0 its pointer is 0.
+- What follows the head has a fixed form for each class. No count stands in the file:
+
+| Rows | Routine | After the head |
+|---|---|---|
+| Shapes, Materials | `R0689` | no list at all: the name and 72 bytes |
+| Magic | `L08399` | nothing |
+| Armors, Shields, Weapons | `L16688` | 10 bytes and a list of texts |
+| Magic Items | `L24858` | 1 byte and a text |
+| Units | `L24859` | two texts |
+| Humans | `L24860` | ten texts |
+| Buildings | `L24861` | nothing |
+| Spells | `L24862` | a text |
+
+- Reading a number. `R0476` with `L09150` returns base plus 4 times the place. It takes no length and makes no compare.
+- So a table with one column more loads; a read by place does not reach the new column. A row with fewer numbers than the program asks for gives whatever lies behind the list. A row that ends inside a text field moves everything after it, and the load ends as in `DAT-LOAD-032` or
+  takes wrong values.
+- A row class can be made by the library from its name (`L24863`: 28 bytes, the base class). `L24864`, the read of such a reference, has no direct call and no stored address.
+
+**Confidence.** High for the bodies, the table and the missing test. The rows of each class come from `DAT-GRAM-003`, `DAT-OBJ-002` and `DAT-LIST-035`. Medium for the effect: a reader that asks for the length itself first was not searched among the 190 calls of `ITEM-231`.
+
+**Extends.** `DAT-GRAM-003`, `DAT-LOAD-032`, `DAT-LIST-035`.
+
+### DAT-REGTEXT-051
+
+Windows `q14-*` of `evidence/windows.tsv` (plans r37, r38, r39, r43).
+
+- The reader `L24855` gives `R1396` a buffer of 0x800 bytes on the stack and makes the string from it up to the first zero. `R1396` copies the smaller of the field's stored size and the buffer (`L24865..L24866`, `L24308`) with the C library's bounded copy. That copy
+  fills the rest with zeros when the text is shorter and writes no zero when it is not.
+- Users found alive: `Picture` of `Scenario\GlobalMap.reg`, read by `R1529` and `R1325`, and `Path` of `Material0` to `Material15` in `graphics\units\material.reg` (default `heroes`, `L24867..L24868`). The other user, the record with a parent `L24522`, has no caller
+  (`DAT-PARENT-034`).
+- The other 17 callers of `R1396` were counted, not read; the copy adds no zero for any of them when the text fills the given size.
+- An absent field gives the default, cut to the buffer in the same way.
+- The converter from a text file to a registry, `R1398`, has no direct call and no stored address. Its three refusals are texts thrown by `L24869`: a key given twice whose value is not a string, the parts of a multi-string key of different types, and the parts of such a key not standing together. The converter's body was not read: what it does with another bad line is Unknown.
+- `L24870` writes the names of a registry's first level into one buffer, each ended by a zero, and drops what does not fit. Its one caller is the second script loader `R1471` (`TRIG-292`).
+
+**Confidence.** High for the copy, the size and the census. Medium that the converter never runs: a computed call was not excluded. No shipped text was measured against 2048.
+
+**Unknown.** What a player sees with such a text. Run: a copy of the EN install with a `Picture` of 3000 characters in a loose `Scenario\GlobalMap.reg`; start, open the global map; note the text of the box that names the missing picture.
+
+**Extends.** `REG-TEXT-036`, `REG-REC-032`, `RES-CODE-020`.

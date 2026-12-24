@@ -64,6 +64,11 @@ budget. Actual production by other paths remains Unknown.
 both located writers' call graphs is partially retracted; the writers and the
 class bound stand), ITEM-EFFGRAM-070, SHOP-EFFALT-071, SHOP-MAGIC-007
 
+The worn slots, the two item fields of a unit and the pack ask only for class
+Item. An Armor, Shield or Weapon record therefore passes the reference read in any
+of them. That read makes no test of the slot; routines that run after it were not
+searched. — SAV-2005
+
 Those two located Item producers use the default constructor, and their own
 writer bodies store no nonzero value in Effect's trailing `+0c` byte. The live
 attached-spell identity stamp uses different call sites. Whether an Item

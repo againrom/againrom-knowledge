@@ -2048,7 +2048,7 @@ read of the maps.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-100 | Below latch 2 the reporter exports the character when network mode, a primary with stage 0 and `R0547() >> 4 == 0x14` hold, before its loss and win arms; those arms test counters whose writers were not searched. | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
+| MISSION-100 | Below latch 2 the reporter exports the character when network mode, a primary with stage 0 and `R0547() >> 4 == 0x14` hold, before its loss and win arms; those arms test counters whose writers were not searched. | High / Medium | ● active (amended, branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 
 ### MISSION-100
 
@@ -2088,6 +2088,8 @@ the end, settles it.
 
 **Amends.** `MISSION-DEFEAT-045` reads the reporter's gates; this card adds the export call
 between the latch-2 arm and the counter arms.
+
+**Amended.** `MISSION-244`: no direct call and no dword at any byte offset names `R2318`, so the statistics file is not written (Medium for a computed call). Its body was read whole.
 
 ## The payment of a finished mission as a session command (EXP-0667)
 
@@ -2954,3 +2956,28 @@ A line of text of the map view, unlike the panel, lies below the page: the view 
 **Unknown.** The picture. Run: a hosted map with a Shop and a script message; stand in the Shop when it comes.
 
 **Extends.** `DLG-LIFE-005`, `DLG-MISSION-026`, `DLG-STOP-012`, `SESS-IDLE-019`, `SHOP-202`, `SHOP-203`, `MENU-322`, `MENU-239`.
+
+## The statistics file (first game) (EXP-0781)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-244 | ROM1 `Stats.lst` is never written: no direct call and no byte offset of the image holds the writer's address (High; a computed call is Medium). It would list the session once the server's counter `+0x00` (`SESS-086`) reaches 1800. | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+
+### MISSION-244
+
+Windows `q6-*` of `evidence/windows.tsv`.
+
+- **Reach.** `R2318` has no direct call or branch in the decoded code. No dword at any byte offset of any section equals its address. The same census finds the helpers of the routine only inside
+  it. This closes the open end of `MISSION-100`.
+- **Condition.** It returns while the server's counter `+0x00` is below 1800 (0x708); `MISSION-100` reads it as seconds (Medium).
+- **Content it would have.** The file is opened for writing in the current folder. It holds the title "Session statistic.", the map name, the time, the number of players, the living monsters, a table of dead
+  monsters by kind with a total, and for each player his kills and, with a hero, five lines: max HP, to Hit, AC, Kills, Rating.
+- **Tables.** "Best Rating" sorts by the hero's dword `+0x1c`, printed as Rating, "Most Violent" by kills, "Most Expirienced" (spelled so) by the sum of the hero's six dwords from `+0x1cc`. Each goes from the greatest down, at
+  most ten rows, and ends at the first zero. They are left out with fewer than two names collected.
+- A player who bears the mark `+0x28` is not collected; records of one name are added together.
+
+**Confidence.** High for the census and the body. Medium that no computed call reaches the writer.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MISSION-100`, `AI-1179`, `SESS-086`.

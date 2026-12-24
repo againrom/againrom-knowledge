@@ -327,6 +327,9 @@ unregistered derived object advertising TableLine's descriptor, remain outside
 these programmes. — SAV-CLASS-033, SAV-SERPOP-047, SAV-READPOP-255,
 SAV-CONTSER-189
 
+44 list classes of the player's side have a stream routine that no save, load
+or character file was found to reach (Medium). — SESSION-392
+
 A base programme can execute within a derived body without its own class tag.
 An embedded programme can likewise execute without a descriptor. Absence of a
 class name from a save does not make that programme unreachable.
@@ -486,3 +489,8 @@ When a Building's computed damage reaches its HP, `R0653` releases the entries o
 "nobody" is Medium. — SAV-1940 (High / Medium)
 
 Each Spellbook slot holds a Spell of its own in play (Medium). A LOAD shares one only when the file names it twice. — MAGIC-902 (High / Medium)
+
+## Readings of routines without a claim (first game)
+
+- First game: a LOAD makes each of the 28 game classes from its name, by exact text and exact schema. An unknown name, another schema or a wrong class ends the whole LOAD (Medium for the whole LOAD in every case); no object is skipped (SAV-2011, High / Medium).
+- First game: saved arrays and lists come back in their old order. In a saved keyed table each chain comes back reversed (Medium that all 12 tables do so). A count is a word; 0xffff is followed by the count as a dword (SAV-2012, High / Medium).

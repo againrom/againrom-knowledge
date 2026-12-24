@@ -621,7 +621,7 @@ A map's building caster is made only for an entry whose cell is not 0,0. It take
 In one EN run the server sends came before the dequeues in 1 525 of 1 543 sub-ticks, and in 184 of 185 with the driver
 logged the unit drivers came last; a new action's first driver phase was 0 in 40 of 40 changes (ANIM-323).
 
-The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. The three block copies at `L01509` end below the word and the 12 pushes of that address go to system methods, so no direct write selects the class behind the bit (`VIDEO-113`). That class alone holds the driver and mode lists (`VIDEO-108`), the use of `-systemmemory` and `-emulation` (`VIDEO-109`), the window sizing (`VIDEO-110`), the reserved palette entries (`VIDEO-112`), the texture error texts (`SESS-338`) and the last caller of the `.ppm` reader (`SESS-342`). The live path sets its size at start only (`VIDEO-111`). Writes through a computed pointer or by the system are not excluded, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`). While bit 1 is clear, the paint copies the prepared ground into the locked back surface inside its clip before any actor or projectile is drawn (`ANIM-437`).
+The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. The three block copies at `L01509` end below the word and the 12 pushes of that address go to system methods, so no direct write selects the class behind the bit (`VIDEO-113`). That class alone holds the driver and mode lists (`VIDEO-108`), the use of `-systemmemory` and `-emulation` (`VIDEO-109`), the window sizing (`VIDEO-110`), the reserved palette entries (`VIDEO-112`), the texture error texts (`SESS-338`) and the last caller of the `.ppm` reader (`SESS-342`). The live path sets its size at start only (`VIDEO-111`). Writes through a computed pointer or by the system are not excluded, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`). While bit 1 is clear, the paint copies the prepared ground into the locked back surface inside its clip before any actor or projectile is drawn (`ANIM-437`). The choice of a 3D driver and the texture name `Checker.ppm` belong to that class; its textures are switched off by its own flag (VIDEO-124, VIDEO-125, Medium).
 
 The client gate `R0240` (one route) lets a unit read a spell book only when it is a unit of the local player whose client flag word has the mage bit `0x2` and whose
 received known-spell mask `+0x1c` lacks the book's spell; the read is command `0x22`, the server's item use deletes the
@@ -659,6 +659,7 @@ First-game server-thread launcher: `R0456` has no rel8 entry and no fall-through
 - Every route found that runs the group tail is the counter route `R0147`; the nine stores of the session mode
   `+0x6bc` are listed, and the value is 2 in a new or loaded campaign, 0 for a network client,
   1 for a host that plays and 3 for a server (AI-1365, MENU-256; Medium for the session names).
+  A save asked for in a mode other than 2 writes no local file: it goes to the server as message 0x07 with the file name (SESSION-391).
   By this value the mission menu disables Save in phases 0 and 1 and offers Load only in phase 2; its Game Options button
   works in every phase (MISSION-183). A mission start outside phase 2 sets speed position 4. (MENU-376)
   In phases 0 and 1 the game steps go on behind the open menu (MENU-390, Medium in play).
@@ -812,6 +813,12 @@ read tests no inn or school class (SHOP-202). The pointer and the readout over a
   the map `view+0x9b8`; no hero comes first by rule (UNIT-440).
 - A network game starts from the game list: "Create" sends 0x44e and "Join" 0x44f; Join is disabled while no game is found
   (MENU-556, High).
+- The connection list the driver builds holds own TCP/IP first, then the DirectPlay kinds; which rows the page leaves out is in MENU-558 (SESSION-374, High). The limit is 2 connections on serial and modem, 16 otherwise
+  (ANIM-607, High / Medium).
+- Own TCP/IP uses the ports 16415 and 16671 on the wire; no page changes them, and a joining player may type a host name (SESSION-375, High). The failure
+  texts found are page boxes at a failed setup, search, connect, join or start (SESSION-376, High / Medium).
+- An order record holds at most 253 units; marked units past the first 253 in the selection table's walk get no order and no message appears
+  (AI-FANOUT-064, AI-1676, High / Medium).
 - The entry of a new mission sets no selected flag. After a new game the hero is unselected; in a later mission he keeps the flag the end of the
   last map gave him, unless something in between changed it (Medium) (UNIT-685).
 - With no list the mission pack strip draws `main.txt` row 51, "No hero selected": at no selection, at two or more units, and at a single
@@ -1092,6 +1099,7 @@ An alliance tick gives the other player the line of texts 142 and 143 with sound
   the load quotient changes, a piece carries an effect, or the shield takes a two-handed weapon off (UNIT-764).
 - When a player leaves a network session every unit of his list goes off the map with owner 0 and health -50, raised Ghosts too (the raise gives a Ghost no timer), and none becomes a body. A fallen unit leaves
   the list at the pass after its teardown (UNIT-765, High / Medium).
+- A client lost over own TCP/IP is removed the same way: the host closes him at its next pump, then removes the Player (SESSION-377, High / Medium).
 - A group digit lives through a won mission, the town and a town save; a lost mission, the main menu and a LOAD delete the drawables with their digits (SAV-1975, High / Medium).
 - A unit that another unit's slot links into the world list (the raise of Control Spirit) stands at its tail. It gets its slot in the same pass, or in the next pass when the
   linking unit was the last of the list (MOVE-470, High / Medium).
@@ -1118,3 +1126,19 @@ An alliance tick gives the other player the line of texts 142 and 143 with sound
 - First game: over a mission only a network map opens the Shop page, and no page opens in the campaign. A script message is drawn above the page, is not queued, is dropped while a panel is up, and does not stop the steps there (MISSION-241, High / Medium).
 - First game: the steps of a host stop neither for the pause key nor for an open window, with or without other players (SESSION-363, High).
 - First game: a joining player gives every other machine one white line for 5 seconds: "New player <name> has joined the game", or "Player <name> returned to the game" for a known name. The arm plays no sound (SESSION-364, High / Medium).
+- Second game: a party member whom a script took off the map returns to town with the rest and keeps bit 0x08 of byte +0x4c in the town save. Neither the victory routine nor the party placement of the next mission clears it (no such town save was found: Medium) (R2-ENGINE-6297, High / Medium, amending R2-ENGINE-1920).
+- First game: a hand cast at a unit that dies, is torn down or leaves the map before the install goes on: the caster walks to its last cell, the cast installs and the order ends there. No found release path returns the mana (no run: Medium) (MAGIC-949, High / Medium, amending MAGIC-541).
+- First game: a scroll with no spell effect goes by command 0x22 and is used up, for warrior and mage alike. One whose spell is not its first effect arms a cast; the server then drops the scroll and nothing is cast (in play: Medium) (ITEM-394, High / Medium, amending MAGIC-917 and ITEM-USE-113).
+- First game: a hand cast over an ordered attack ends in state 0xc with pending 0 for both aims; a cell aim resets by its own copy of the code. The old victim is attacked again only if he is the nearest visible enemy in reach (AI-1670, High / Medium, amending AI-1636).
+- First game: `mover+0x98` is 0 at every SAVE: the executor tail clears it in the pass that set it. 31 original files hold 0 in all 1,274 mover records. SAVE and LOAD copy the word; no routine of theirs tests it (AI-1671, High / Medium).
+- First game: flag 0x20 marks the first unit the client got, its own hero, for the whole map, whoever enters the Shop. The page selects him alone while he lives, and after it only the unit shown last stays selected (clicks under the page: Medium) (TOWN-827, High / Medium, amending SHOP-213).
+- First game: a party member keeps the id of his making; no mission entry gives a new one. With ids below 272 Brian speaks before Danath, and Fergard before Rood Glaen, as the lower bucket (numbers: Medium) (SESSION-369, High / Medium, amending DLG-ORDER-085).
+- First game: the damage number comes with message 0x73. The receiving machine makes it when it drains the packets of that server step; nothing waits for a tick of its own. It lives 1,000 ms of real time, through any pause (SESSION-370, High / Medium, amending ANIM-NUM-020).
+- First game: no found code sends or posts 0x200. The one game `SetCursorPos`, `L25035`, runs only after a received 0x200, and no found call on the town's idle path moves a window or the pointer. A late one is Windows' own (Medium) (TOWN-826, High / Medium, amending TOWN-750).
+- First game: a press in a text line sets the caret and drops the selection, and a drag selects. A typed letter deletes the selection first, even if it then finds no room. A drag back over its start leaves letters selected (MENU-583, High).
+- First game: the line "Turn %d. %d players online" is never shown. It belongs to the loop of a separate world thread whose launcher has no caller and no stored address (SESSION-380, High / Medium).
+- First game: during the search for games the page answers, one waiting message per pass of about 10 ms. Cancel ends the search and leaves at once; Escape only ends it. A program close ends it too, but its quit message is lost (SESSION-381, High / Medium).
+- First game: `Stats.lst` is never written. The writer has no direct caller, and no byte offset of the image holds its address (MISSION-244, High / Medium).
+- First game: in the strip mask spells 11, 17, 27 and 28 have no bit; each of the other 24 spells has one of its own (MAGIC-962, High / Medium, amending AI-1358).
+
+ROM1: a join without the CD mark needs 1, 2, 3 or 4 marked players for 0 to 2, 3 to 5, 6 to 9 or 10 and more human players; else "too few CDs". The panel and the text file print the human count; a computer player is never counted (SESSION-387, High / Medium). ROM1: when a line of the own TCP/IP mode ends, the units stay 300 full ticks more (Medium: the flag +0x3d is set), about 5 min. A return under the same name with the same character stops the time. In other modes they go at the next pass (SESSION-388, High / Medium).

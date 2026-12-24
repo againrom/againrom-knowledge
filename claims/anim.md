@@ -766,6 +766,8 @@ than the 1000 ms life stated two sentences later in this same row —
 `claims/retracted.md`; the closing ratio is scoped by `ANIM-073` —
 `claims/retracted.md`.
 
+**Amended.** `SESSION-370`: on a second machine the record is made when the packets of the server step are drained, with that machine's clock; no pause stops the 1,000 ms.
+
 ### ANIM-NUM-021
 
 Between resolving the victim and constructing the numeral the `0x73` arm picks
@@ -5131,3 +5133,96 @@ Windows `q4-*` of `evidence/windows.tsv`.
 **Unknown.** The socket path: the delay between 4 and 5 there. Run: two machines, a bow-armed hero on the second, put on a sword during the wind-up; log the message and the class at the shot.
 
 **Amends.** `MISSION-108`: which server production can fall between. `MAGIC-426`: the first message of a person placed by the map. **Extends.** `HERO-189`, `ANIM-113`, `ANIM-121`, `MAGIC-938`.
+
+## Network records, coder and confirmation (EXP-0780)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-607 | ROM1: the host takes 2 connections on serial and modem, 16 otherwise. Over DirectPlay without guaranteed delivery each packet is resent until confirmed; a peer whose oldest packet waits over 3 s (modem 10 s) is dropped. No count limit. | High / Medium | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| ANIM-608 | ROM1's byte coder, which play does not use (SESSION-373, Medium), gives every byte value a code. With equal tables on both sides a block of up to 2024 bytes comes back exact; codes longer than 32 bits were not examined. | High / Unknown | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| ANIM-609 | ROM1: a text record holds its length in one byte. 255 characters arrive whole. Of 256 + k characters the first k + 1 arrive, with no end mark, before old bytes of the buffer. If the chat line admits so many is Unknown. | High / Unknown | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| ANIM-610 | ROM1: no network record carries its total length. The kind byte fixes it, 1 to 45 bytes, or names a record that counts its own list. An unknown kind is taken as one byte, and the bytes after it are read as the next record. | High | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+
+### ANIM-607
+
+Windows `q11-*` of `evidence/windows.tsv`. A network answer in this ledger because the session range is used up.
+
+- **Limit.** The opener `L24838` gets 2 from the serial and modem pages and 16 from the three other callers. When DirectPlay's driver allows fewer, the count kept beside it is lowered (`L02814`).
+- **One too many over TCP.** The accept thread `L13593` closes the new socket at once. The joining player waits 15 s and gets "Server does not respond." (`SESSION-376`).
+- **Confirmation.** It is used when the driver does not promise delivery. Each packet has a number. The sender keeps it until 8 bytes of confirmation come and sends it again after the driver's delay (1000 ms for a modem).
+- **Drop.** The test is the age of the oldest unconfirmed packet: 3000 ms, for a modem at least 10000 ms. The number of unconfirmed packets has no limit.
+- **Order.** A packet that comes too early waits in a list until the missing one arrives.
+- **Busy driver.** A send that DirectPlay answers with "busy" is tried again every 10 ms without end.
+- **Other drivers** and own TCP/IP send each packet once.
+
+**Confidence.** High for the limits, the resend and the drop. Medium that the 2 and 16 count clients only and not the host himself: the count's first use was not read.
+
+**Unknown.** Which DirectPlay drivers of a current Windows promise delivery.
+
+**Extends.** `ANIM-121`, `MENU-556`.
+
+### ANIM-608
+
+Windows `q2-*` of `evidence/windows.tsv`. A network answer in this ledger because the session range is used up.
+
+- **Tables.** 256 counts, each raised by 1, so no byte is without a code.
+- **Tree.** The bytes are sorted by falling count and put one by one into a binary tree, each time at the lighter side (`L24839`). This is not the usual optimal construction, so a coder built the usual way makes other codes.
+- **Bits.** The first child is 1, the second 0; the first step goes to the lowest bit (`L24840`).
+- **Block.** Bits fill 32-bit words from the lowest bit; the byte length is rounded up. The packet head carries the exact count of coded bits, and the decoder stops there, so the padding bits give no extra byte. It writes at most 2024 bytes.
+- **Too much data.** A decoded count above 2024 makes the receiver drop the packet.
+- The sender takes the coded form only when it is shorter than the plain one (`L02449`).
+
+**Confidence.** High for the tables, the tree, the bit order and the round trip at codes of up to 32 bits: coder and decoder walk the same tree. The files that would hold the counts are not in the installs, so no real table was tried.
+
+**Unknown.** Codes longer than 32 bits. They need very uneven counts.
+
+**Extends.** `SESSION-373`.
+
+### ANIM-609
+
+Windows `q8-*` of `evidence/windows.tsv`. A network answer in this ledger because the session range is used up.
+
+- **Sender** (`L24841`). It stores the text's length modulo 256 and sends that many bytes plus 7: kind, number (4 bytes), length byte, text, end mark.
+- **Reader** (`L02440`). It reads 5 bytes, then length plus 1. It writes no end mark of its own.
+- **Result.** With 255 characters the end mark is the last byte sent. With 256 the length byte is 0 and one character arrives. The rest of the string is what the receiver's one text buffer held before.
+- **The stream stays in step**: sender and reader agree on the count, so the next record is read right.
+- **Users.** The kinds are 0x06, 0x07, 0x08, 0x0c, 0x49, 0x91 (chat and notices), 0x96 (player), 0xae. The fillers read copy the text without a bound into 1024 bytes of space.
+
+**Confidence.** High for both routines and the lengths.
+
+**Unknown.** The longest line the chat entry takes. Run: EN original as host with one client; type 300 characters into the chat line, Enter; read the line on the client.
+
+**Extends.** `SESS-349`, `MENU-099`, `MENU-087`.
+
+### ANIM-610
+
+Windows `q15-*` of `evidence/windows.tsv`. A network answer in this ledger because the session range is used up. Lengths include the kind byte.
+
+| Length | Kinds |
+|---|---|
+| 1 | 0x03, 0x05, 0x09, 0x0a, 0x4a, 0x83, 0xaf, 0xb7, 0xb8, 0xbf, 0xc0 |
+| 3 | 0x32, 0x33, 0x34, 0x35, 0x36 |
+| 4 | 0x88, 0x89 |
+| 5 | 0x0e, 0x64, 0x6b, 0x6d, 0x71, 0x73 |
+| 8 | 0x86, 0x8b |
+| 9 | 0x04, 0x0b, 0x23, 0x37, 0x3d, 0x3e, 0x3f, 0x40, 0x46, 0x48, 0x65, 0x67, 0x6a, 0x72, 0x74, 0x7a, 0x84, 0x92, 0x97, 0xaa, 0xab, 0xac, 0xad, 0xb4, 0xb5, 0xb6 |
+| 10 | 0x22 |
+| 11 | 0x82 |
+| 19 | 0x87 |
+| 27 | 0x9c |
+| 45 | 0x02 |
+| 10 + 2 per unit | 0x14, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x21, 0x24, 0x25, 0x26 |
+| 7 + text length | 0x06, 0x07, 0x08, 0x0c, 0x49, 0x91, 0x96, 0xae |
+| 5 + 2 per word | 0x38, 0x45, 0x8a, 0x8c, 0x9b, 0xb9, 0xba, 0xbe |
+| 10 + byte length | 0x76, 0x77, 0x78 |
+| 3 + mask bytes + fields | 0x6c, 0x6e, 0x6f, 0x70 (`UNIT-802`) |
+
+- **Choice.** `L02428` takes the kind byte, picks one of 21 record objects and lets it read the rest. Kinds 0x02 to 0xc0 have a table entry.
+- **Unknown kind.** The routine builds the line "Drv: unknown cmd type!" and hands out the one-byte record. Nothing is skipped, so the bytes that follow are read as kinds of their own.
+- **Unused forms.** A record of 159 bytes and a record with a byte count have readers but no kind.
+
+**Confidence.** High. The table is computed from the routine's jump table, the constructors and the length routine of each class.
+
+**Unknown.** Nothing the question asks. Where the line "Drv: unknown cmd type!" goes was not read.
+
+**Extends.** `SESS-248`, `ANIM-129`.

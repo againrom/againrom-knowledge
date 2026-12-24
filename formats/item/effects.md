@@ -390,3 +390,10 @@ By `ITEM-260` and `MAGIC-502` a charges-only Effect is applied once through Effe
 charges-only potion acts once, a repeated charges-only stat spell adds again, and a mana potion (kind 9) adds to
 `+0x9a` capped at `+0x9c` with no class test in the arm (the route from item use and the recompute are Medium) (`ITEM-354`, with `ITEM-261`
 amended by it).
+
+## Readings of routines without a claim (first game)
+
+- First game: the information record of an item has no limit of lines. The number of lines and their length are single bytes that wrap at 256; no writer tests them. No census of items was made; about 120 effects would be needed (Medium) (ITEM-404, High / Medium).
+- First game: a second kind of item container, an array whose merge adds 16-bit counts without a limit, is in the program, but nothing was found that makes one (Medium) (ITEM-405, High / Medium).
+- First game: one piece taken from a stack of armour or shields, or a copy of an armour, shield or plain item, has every property of its source and its own copies of the effects. Only the count of a taken piece is set to 1. A weapon's spell object is made again from the spell number (ITEM-187) (ITEM-406, High / Medium).
+- First game: for the modifier block, taking off an armour or shield is the exact inverse of putting it on, also when a byte wraps: 14 fields, plain adds and subtracts, no clamp (UNIT-814, High / Medium).

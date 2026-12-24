@@ -145,3 +145,7 @@ not reach it. — HERO-253 (amended). A figure made by the chat word
 ## Name of the network character file
 
 The name is `game%04d.chr`. A new character takes the lowest number from 0 that no listed file has. (MENU-487, HERO-213, High)
+
+## Readings of routines without a claim (first game)
+
+- First game: a server started with "-internetserver" checks a login, name and password, against `passbase.txt`; without the file, and on other servers, the login is refused with code 0. An accepted login gets command 14 with the server number, the one after "-serverid" or 28, and command 100 with server `+4`. The number ties a character to a server (SESSION-386, SESSION-379, High / Medium, amending HERO-242).

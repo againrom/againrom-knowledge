@@ -674,3 +674,4 @@ carry. At the first driver call after a LOAD the cell is (0,0), so a burst saved
 (MAGIC-909, High / Medium)
 
 - First game: the burst record of a catapult shot over 1448 units exists four steps after the release. The transport is first visited one step after the release, fires on the third and its inner effect, behind the last node, runs on the fourth (Medium) (SAV-1154 and SAV-1149, amended by the order of MAGIC-435).
+- First game: a burst's fifth driver call (phase 4) marks cells of its 3x3 block in a view table wall_of_fire also fills. An entry lives 22 passes of 0x401, a repeat restarts it; it draws a flame and light (no other remover found: Medium) (MAGIC-948, High / Medium, amending SAV-1151 and MAGIC-WALLFIRE-058).

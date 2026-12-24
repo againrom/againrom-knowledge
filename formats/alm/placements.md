@@ -650,3 +650,6 @@ sub-ticks 5 to 7 (AI-1534).
 In a campaign mission the human's Player takes record 1 and `Player+0x28` = 0; records 2 to n make new Players with 1. All 28 campaign maps of each root author 0 for record 1 and 1 for the others. (ALM-408, High)
 
 On a hosted map every record makes its own Player and a joined human gets another one. The 16 installed loose maps hold no type-6 record of owner 1. By the code such a unit goes to the first Player in the list with ordinal 1. (ALM-410, High / Medium)
+
+- First game: row 0 is an empty row that no file fills. A creature with an unknown class is logged and skipped. A person with an unknown class or definition id makes the loader read a null array, which ends the program (Medium) (UNIT-795, High / Medium, amending UNIT-LOAD-159).
+- First game: the tile record's own size is ignored, the object record takes the height record's size, and the next header is read where the last read stopped. Missing tiles hold the bytes of the next record (TERR-337, High / Medium, amending ALM-TILEMAIN-121 and ALM-LOAD-320).

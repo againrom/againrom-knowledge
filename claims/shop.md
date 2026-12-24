@@ -2396,7 +2396,7 @@ list takes that index until the next message `0x76`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SHOP-212 | ROM1 shop: a drag that moves over its target grid never goes directly between shelf and pack, only to the trade table (Medium: a release without such a move is open); view word `+0x144` returns to 1 on a pick-up or accepting move. | High / Medium | ● active (amended) | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
-| SHOP-213 | ROM1 map shop: `0x83` names only the Player; moves and buys carry the client's selected unit, which becomes the server's customer if the resolver gives it a Shop; the doll's equip arm tests a selection count of 1, not the page (Medium). | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
+| SHOP-213 | ROM1 map shop: `0x83` names only the Player; moves and buys carry the client's selected unit, which becomes the server's customer if the resolver gives it a Shop; the doll's equip arm tests a selection count of 1, not the page (Medium). | High / Medium | ● active (amended) | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
 | SHOP-214 | ROM1 shop picker and school step the same list, `L11629` with count `L11630`: living units of the local player with flag bit 0; hired mercenaries go to a second list and are not shown (Medium: no visit was observed). | High / Medium | ● active (amended) | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
 | SHOP-215 | Both stamp-2 elements of pump arm `0x76` go to the pack list `unit+0xc8`; of the 148 uncovered `+0x18` stores 111 have the stack form and two are shown to write a shop element, in bodies with no direct caller (Medium: no other found). | High / Medium | ● active | [EXP-0731](../experiments/EXP-0731-rom1-town-2/) |
 
@@ -2483,6 +2483,8 @@ sword, then drag a pack item onto the character panel; read both packs and both 
 
 **Extends.** `SHOP-101` (it states the count gate and source code 4), `SHOP-202`, `SHOP-203`, `SHOP-178`, `SHOP-TRAY-026`,
 `SHOP-173`, `TOWN-348`, `TOWN-352`, `SHOP-PICKER-043`.
+
+**Amended.** `TOWN-827`: flag 0x20 belongs to the Player's first inserted unit, his hero, whoever enters. The page selects him alone, and the closing leaves only the unit shown last selected.
 
 ### SHOP-214
 
@@ -3487,3 +3489,31 @@ census.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `SHOP-146`, `SHOP-118`.
+
+## Movements of the merchant that meet (EXP-0781)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-364 | ROM1 merchant: a nod or a refusal waits until a running idle movement ends: up to 28 steps of at least 100 ms (2.8 s or more). A nod asked during a refusal goes on from its picture number, then the refusal plays whole. Leaving drops all. | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+
+### SHOP-364
+
+Windows `q7-*` of `evidence/windows.tsv`. Names as in `SHOP-ANIMATION-083`: idle bit 0x10, nod 0x20 (a sale, a purchase that can be paid, a choice of a shelf), refusal 0x40.
+
+- **Step.** One step is made when 100 ms have passed (`L25027`). The bits are asked in the order idle, nod, refusal, for the step and for the drawing. All three use the one index `+0x254`.
+- **During the idle movement.** The press loads the twelve pictures, sets its bit and asks for the voice at once. The idle runs to its end first, at most 28 steps of at least 100 ms each: 2.8 s, longer when the program is slow. Its last step sets the index to 0, so the nod or the
+  refusal then plays from its first picture, 1.2 s or more.
+- **Refusal, then nod.** The nod is asked first and takes over at the present index: it shows the rest of its own twelve pictures. At its end the index goes to 0 with the refusal bit still set, so the
+  refusal starts again from its first picture.
+- **Nod, then refusal.** The nod ends, then the refusal plays whole.
+- **The same again.** A second refusal during the first loads its pictures again and changes neither the index nor the bit: one movement.
+- **Leaving** (`R1700`). All bits are cleared and the pictures freed. Nothing of the movement is shown at the next visit. The index is not reset, and the shop object lives as long as the main screen,
+  so the next idle movement begins behind the picture at which the player left.
+- **A fault that needs haste.** If the player leaves in the idle movement at index 12 or later, returns, and presses a shelf, buys or sells before the next idle has begun, the nod is drawn from a slot
+  behind its twelve; that slot is empty, and the draw has no test for it. The next idle begins at the latest 9 s after the end of the last full movement, so this window is short.
+
+**Confidence.** High for the steps, the order and the leaving. Medium for the fault: it is read from the slots, not seen.
+
+**Unknown.** What the fault shows. Run: EN original, any town, enter the shop, wait for the merchant to move by himself, leave in the second half of that movement, enter at once and press another shelf; watch for a stop of the program.
+
+**Extends.** `SHOP-ANIMATION-082`, `SHOP-ANIMATION-083`, `SHOP-ANIMATION-084`.

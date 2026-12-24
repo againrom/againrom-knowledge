@@ -706,3 +706,6 @@ whose effect was written. Off the screen it was asked at volume -10544 and nothi
 
 EN run: a warrior's double click on a scroll that carries no effect uses it up: the scroll goes to body slot 0x0e by command 0x22, leaves the pack, and nothing
 is cast. — MAGIC-917 (Medium)
+
+- First game: a hand cast at a unit that dies, is torn down or leaves the map before the install goes on: the caster walks to its last cell, the cast installs and the order ends there. No found release path returns the mana (no run: Medium) (MAGIC-949, High / Medium, amending MAGIC-541).
+- First game: a scroll with no spell effect goes by command 0x22 and is used up, for warrior and mage alike. One whose spell is not its first effect arms a cast; the server then drops the scroll and nothing is cast (in play: Medium) (ITEM-394, High / Medium, amending MAGIC-917 and ITEM-USE-113).

@@ -2367,3 +2367,394 @@ Windows `q11-*` of `evidence/windows.tsv`; rows of `main.txt` of both installs.
 **Unknown.** The line while a page covers the map: it is in the list and runs out behind it.
 
 **Extends.** `MISSION-MSGPOST-058`, `PAL-JOIN-023`, `MENU-517`, `HERO-214`, `ANIM-439`.
+
+## Ids of the party at a mission's entry; the damage number on a second machine (EXP-0779)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-369 | ROM1: a party member keeps the id of his making; no mission entry gives a new one. With ids below 272 Brian speaks before Danath, and Fergard before Rood Glaen, as the lower bucket (numbers: Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+| SESSION-370 | ROM1: the damage number comes with message 0x73. The receiving machine makes it when it drains the packets of that server step; nothing waits for a tick of its own. It lives 1,000 ms of real time, through any pause. | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+
+### SESSION-369
+
+Windows `q12-*`, `q3-*` of `evidence/windows.tsv`; `evidence/ids/companions.tsv`, `evidence/ids/saves.tsv`.
+
+- **When an id is given.** The hero gets the lowest clear id when he is made, 1 in a new game. A companion gets his from the AddHero in town (`L17009`), or, as a unit of a map, from the spawner. The join walk of the next mission puts them on
+  the map without a new id, and the mission's end keeps them (`TAVERN-153`).
+- **Order in the client's map.** The entry sends the hero, then the world list (`L03114`): map units, then the party in the order in which it joined (`MOVE-472`). Within one bucket, (id / 16) mod 17, the one inserted last is met first; between buckets
+  the lower (`DLG-ORDER-085`).
+- **The three cases of `DLG-ROLE-084`.** All four men are units of maps, so their ids lie behind the Buildings and units placed before them. Least ids, with a party of 1 and 2 and no other mark, without and with one inn visit before:
+
+  | Man | Map, place in it | Id | Bucket |
+  |---|---|---|---|
+  | Brian | 40, unit 1 of 47 behind 11 Buildings | 14, 29 | 0, 1 |
+  | Danath or Naira | 70, unit 106 of 109 behind 26 Buildings | 134, 149 | 8, 9 |
+  | the companion of 100 | 100, unit 113 of 113 behind 43 Buildings | 158, 173 | 9, 10 |
+  | Rood Glaen | 140, unit 125 of 171 behind 74 Buildings | 201, 216 | 12, 13 |
+
+  | Pages | Two men | Speaks |
+  |---|---|---|
+  | `npc23`, female hero, from mission 70 | Brian, Danath | Brian |
+  | `npc24`, male mage, from mission 100 | Brian, Danath | Brian |
+  | `npc24`, male fighter, from mission 150 | Fergard, Rood Glaen | Fergard |
+
+- **What can turn it.** Marks left by earlier missions and inn visits raise the ids. Three original files of mission 40 give Buildings 68 to 78, so Brian there has 79, bucket 4. From id 272 on the buckets begin again at 0, and then the later man can
+  speak.
+
+**Confidence.** High for the giving of ids, the sending order and the walk. Medium for the ids in the table and so for the speakers: they hold while the ids stay below 272, which no file of mission 70 or later shows.
+
+**Unknown.** The ids in a long unbroken play. Run: EN original, female hero, a SAVE in mission 70 or 80 with Brian and Danath; read both ids, then open a page of `npc23`.
+
+**Amends.** `DLG-ORDER-085`. **Extends.** `MOVE-472`, `MOVE-ID-016`, `DLG-ROLE-084`, `HERO-JOIN-120`.
+
+### SESSION-370
+
+Windows `q13-*` of `evidence/windows.tsv`.
+
+- **Message.** Five direct calls of `R0561` post it: strikes, effects and direct damage. The body calls `R0562` with no named receiver, which walks the Players and sends the record to each participant and to the owner. The record holds the unit's id and its health
+  word `+0x94`; the number shown is the old health of the client less the new one.
+- **Reception.** A machine without the world runs `R0640`: while packets wait it calls the drain `R0509` with 0x64, then sends 0x401. The drain handles messages one by one and stops after the one with the tag 0x64, which ends a server step. So
+  the blow of step S is shown when the packets of S are drained. When several steps are waiting they run one behind the other in one pass, without a wait between them.
+- **Making.** The arm (`L02661`) needs the unit in the view, the display switch `view+0xaa4`, and a new health below the old one. It makes the record with the present time and adds it, or adds the damage to a record of the same unit that is still in the same
+  place of its life (`ANIM-NUM-020`).
+- **Life.** The draw compares the real clock with the birth time and ends the record past 1,000 ms (`L02675`). The drift goes on by the 0x401 pass. While a machine gets no packets, or a campaign is paused, the number stands still, but its time runs out as usual.
+- **Pause.** The pause key works in the campaign only, and a host's steps do not stop (`SESSION-363`), so in a network game there is no pause that could hold it.
+
+**Confidence.** High for the message, the drain and the clock. Medium for the order on the line: the transport below the queue was not read. Medium for the unit's first value of health, when a blow comes before the unit was drawn.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `ANIM-NUM-020`. **Extends.** `ANIM-124`, `ANIM-BLOW-019`, `ANIM-075`, `SESSION-363`.
+
+## Logins, turn line and search for games (EXP-0781)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-379 | ROM1: only a server started with -internetserver has a list of logins, `passbase.txt`: four lines a record, exact match. Any other server refuses a login record, and so does a missing file. "Incorrect login name or password." ends the game. | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+| SESSION-380 | ROM1 never shows "Turn %d. %d players online": the line belongs to the turn loop of a separate world thread, and the routine that would start that thread has no caller and no stored address. A computed call is Medium. | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+| SESSION-381 | ROM1 search for games: the page still answers, one waiting message per pass of about 10 ms. Cancel ends the search and leaves at once. A program close ends it too, but its quit message is lost, so the process may stay (Medium). | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+
+### SESSION-379
+
+Windows `q5-*` of `evidence/windows.tsv`; boxes from `patch.txt` rows 0 to 3 of both installs.
+
+- **Start.** The main menu finds `-internetserver` on the command line and posts 0x440; `R1665` starts the server on connection kind 4 and only there names the file (`L24968`). `-startserver` posts
+  0x422, the Server button's message, and names none.
+- **Record** (`L24969`). Four lines: login, password, and two lines that are read and dropped. Login and password are joined with a byte 1. Reading goes on to the end of the file, so a trailing empty line is
+  a record with an empty login and an empty password.
+- **Check** (`L24970`). The client's record 0x0c holds login, byte 1 and password. It must equal a stored record byte for byte, so capitals matter.
+  The arm of record 0x0c runs this on every server. With no file named the check returns 0, so every login record is refused.
+- **Accepted.** The login is kept on the connection. The arm of record 0x02, a player's entry with a character, is skipped on a connection without one
+  (`L24971`, outside the committed windows). Why a connection of another server kind passes that test is not in the evidence.
+- **Refused.** The server sends message 0x0b and closes the connection. The client's wait ends with zero (`SESSION-122`), a box shows row 1 of `patch.txt`, and the program is told to close. No answer in 15 seconds
+  gives row 0 "Server is not responding.", no connection row 3.
+- **Who sends it.** Record 0x0c has one sender, `L24972`, with one caller, `R1664`. That is the client started with `-aslfile`: a file of three lines, login, password and address (`MENU-283`).
+- **Read again.** At each login the server asks for the file's time and reads the file again when it is later than the known one. An older file put in its place is not read.
+- **No file.** At the start the name is dropped and the list stays empty: every login is refused. If the file is gone at a later login, the name is dropped too, and the file is not looked for again even when it
+  comes back; the server must be started again.
+- Neither install folder holds a file whose name begins with `pass`.
+
+**Confidence.** High for the reader, the check, the switch and the boxes. Medium that no computed call sends record 0x0c, and for the search of the installs, which went two folders deep and not into the archives.
+
+**Unknown.** What the two dropped lines were for.
+
+**Extends.** `MENU-283`, `SESS-101`, `MENU-172`, `SESSION-122`, `SESS-CMD-016`.
+
+### SESSION-380
+
+Windows `q9-*` of `evidence/windows.tsv`.
+
+- **Chain.** `L24973` makes the text and posts it as message 0x471, the grey line of `ITEM-250`. Its one caller is `L24974` in the loop `R0075`. That loop has one caller, the thread body `R0261`, and the
+  body is named once, by the launcher `R0456`. No call, branch or dword at any byte offset names the launcher (`AI-1179`, read again).
+- **Switch.** The loop would print only with the word `+0x158` of the world object not 0. The mission start `R0099` sets it to 1 in phase 3, the server without a player (`L24975`), and the constructor to 0. So the setting is live and its
+  reader is not.
+- **What the server screen shows instead.** The turns of the server run by the idle route (`AI-1365`); none of its lines is this one.
+
+**Confidence.** High for the callers and the censuses. Medium that no computed call starts the thread.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `AI-1179`, `AI-1365`, `ITEM-250`, `MENU-559`, `SESS-247`.
+
+### SESSION-381
+
+Windows `q10-*` of `evidence/windows.tsv`. Page "Create or Join Game", table `L24551`.
+
+- **Loop** (`L24557`). The search runs inside the message handler of the page. Each pass asks the network library for the games, waits up to 10 ms on the event of the search and calls the pump `L24976`. It ends with the time of
+  `MENU-556`, the event, an error or a zero from the pump. For kind 4 it does nothing.
+- **Pump.** It takes one message and dispatches it, so presses, keys and paints work during the search. It also runs the pointer poll, so the music goes on.
+- **Cancel** (0x446) is dispatched like any other: the page closes the connection and posts its next page. The pump then returns 0; the search makes a last call that stops the library's own and ends.
+- **Escape** (0x47b) sets the event (`L24552`): the search ends and the page stays.
+- **"Games"** (0x450) during a search starts a second one inside the first; the list is emptied and the first goes on after it for the rest of its time.
+- **Closing the program.** The pump removes the quit message 0x12, returns 0 and does not post it again. The search ends, but the main loop never sees the message.
+- **Address page** (`L24977`). Ok prepares the connection with the typed text. On success it posts 0x452. On failure the page stays as it is: the program makes a warning text and throws it away
+  (`L24978`, outside the committed windows), so the player reads nothing.
+
+**Confidence.** High for the loop, the pump and the arms. Medium for the end of the program: what the page and the search do after the main window is gone was not followed.
+
+**Unknown.** The end of the program. Run: EN original, Multiplayer, a modem or serial connection (a search of 60 s), Alt+F4 during "Connecting..."; look for the process after a minute.
+
+**Extends.** `MENU-556`, `MENU-557`, `MISSION-069`.
+
+## Network connection, ports, losses and packets (EXP-0780)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-373 | ROM1: network coding has three modes and starts in the plain one. No caller of the setter was found (Medium), so packets go uncoded and Packer1.dat and Packer2.dat are neither needed nor written. | High / Medium | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| SESSION-374 | ROM1 connection list: own TCP/IP comes first, then the DirectPlay kinds. Serial has fixed rows COM1 to COM4, modem the DirectPlay modems, own TCP/IP the adapters printed by ipconfig, else one row "Default adapter" 0.0.0.0. | High | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| SESSION-375 | ROM1 own TCP/IP listens on port 16415, with a second port 16671: 8000 and 8001 are stored without byte swap. No page changes a port. A joining player may type a host name. His player name goes in the join record. | High | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| SESSION-376 | ROM1: the 39 network warnings are dropped unseen. The failure texts found are page boxes at a failed setup, search, connect, join or start: main.txt rows 152, 154, 193 to 202, box 124 (MENU-556), and patch.txt rows (Medium: the table). | High / Medium | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| SESSION-377 | ROM1 own TCP/IP: the host closes a lost client at its next pump, writes his character file if it keeps files, and removes his Player (Medium: the login flag). The others play on. What a client sees when the host is gone is Unknown. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| SESSION-378 | ROM1: a network record is never refused for its size. The sender cuts it over packets of up to 2024 data bytes. The receiver starts to read only when the end of a whole step, record 0x64, is in the packets that wait. | High | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+
+### SESSION-373
+
+Windows `q1-*` of `evidence/windows.tsv`.
+
+- **Modes.** The driver object holds the mode at `+0x18ac`: 0 plain, 1 count the bytes sent, 2 code them. Both constructors (`L24979`, `L24980`) store 0.
+- **Setter.** `L24981` is the only store of another value that the displacement census finds. It has no rel32 call or jump site and no aligned dword holds its address.
+- **Files.** Mode 1 would write the two files, 1024 bytes each (`L24982`); mode 2 would read them. The writer has no caller either. Neither install holds a file with such a name.
+- **Effect.** Each new connection copies the plain setting, so the sender `L02449` puts 0 into the packet's marker byte. The receiver `L03093` decodes a packet only when that byte is not 0.
+- **A short file** would raise a stream error, and the program would show a box "ERROR" with the text "InitCompressors()." and "Unable to read statsitics files".
+
+**Confidence.** High for the modes, the constructors and what each mode does. Medium that the setter never runs: the search covers direct calls and stored addresses, not a computed call.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SESS-248`.
+
+### SESSION-374
+
+Windows `q3-*` of `evidence/windows.tsv`.
+
+- **Kinds.** `L23113` puts the own row "TCP/IP", kind 4, first. DirectPlay's kinds follow in DirectPlay's order: serial 0, modem 1, IPX 2, TCP/IP 3. Without the DirectPlay object the list is the first row alone.
+  This is the list the driver builds; which rows the Select Connection page leaves out is in `MENU-558`.
+- **Rows of a kind** (`L24983`). Kind 0: COM1 to COM4, always all four, no test that a port exists. Kind 1: the modem names DirectPlay's lobby gives. Kind 4: adapters. Other kinds have no rows.
+- **Adapters** (`L24984`). The program runs `WinIpCfg.exe` of the Windows folder on Windows 95 and 98 and `IPConfig.exe` of the system folder on other systems, with `/ALL /BATCH` and the file name `IPINFO.$$$$$$`. It waits for the
+  end and reads the file line by line. A line with "Description" opens a row; the first line with "IP Address" after it fills the address. Then it deletes the file.
+- **No file or no row** gives the one row "Default adapter" with address 0.0.0.0.
+- **Choice** (`L24985`). It closes an open connection, then starts Winsock 1.1 for kind 4 or makes the DirectPlay object for the others.
+- **Pages** (`L24986`). Kinds 0 and 1 open their own pages, kind 3 the address page; kind 2 prepares at once.
+
+**Confidence.** High. The list, the four sources and the page's choice were read whole.
+
+**Unknown.** The rows on a current Windows, whose `ipconfig` may not write the file. Run: EN original on Windows 11, "Multiplayer", row "TCP/IP", Ok; read the list of adapters.
+
+**Extends.** `SESS-248`, `MENU-558`, `MENU-556`.
+
+### SESSION-375
+
+Windows `q4-*` of `evidence/windows.tsv`.
+
+- **Port.** `L24987` stores the word 0x1f40 into the socket address as it is. The network reads the two bytes in the other order, so the port on the wire is 0x401f = 16415. Host and client use the same routine and meet.
+- **Second port.** The host also opens 0x1f41, on the wire 0x411f = 16671. It answers each connection there with 8 bytes, the count of clients and the constant 0x56ce2ab5, and closes it (`L13596`).
+- **Address.** A dotted address is taken as such. A name is looked up only for the host that a joining player types; the own adapter's address must be dotted. A name that is not found makes the connect fail.
+- **Name.** The own TCP/IP code sends no player name. DirectPlay gets the given name, or the computer's name when it is empty (`L24988`). In both kinds the join record, kind 2 of 45 bytes, carries the application's player name from
+  byte `+0x16` (`R0644`).
+
+**Confidence.** High. Both ports are constants, and the one address routine serves both sides.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SESS-248`, `MENU-558`.
+
+### SESSION-376
+
+Windows `q5-*` of `evidence/windows.tsv`; rows of `main.txt` and `patch.txt` of both installs.
+
+- **Dropped.** `L24978` puts "WARNING!" before a text and returns. It shows nothing, writes nothing and has 39 direct calls, all in the network code. Four more reporters have no direct call, and `L24989` returns "Unrecognized
+  error value." for every number.
+- **Setup of a kind fails** (`L24986`): row 152, "DirectPlay3 not detected. Please install DirectX 5.0."
+- **Search finds nothing** (kinds 0 and 1): box 124, "Game not started." (`MENU-556`). The box "ERROR" of `SESSION-373` sits behind the setter that no caller was found for. The list is of the routes read.
+- **Connect fails** (`R0912`): row 154, "Unknown Error."
+- **Join refused or not answered.** The code word at `L06740` picks the text by its low byte. Up to 10 it is row 192 + code of `main.txt`: 193 empty name, 194 forbidden name, 195 name in use, 196 no map file, 197 no map message in
+  15 s, 198 too few CDs, 199 no player list, 200 no confirmation of the login, 201 server does not respond, 202 no CD. Above 10 it is that row of `patch.txt`: 11 the character file is missing, 12 the previous character is still in the
+  game. No answer in 15000 ms gives 201.
+- **Direct start** (`R1664`): row 3 of `patch.txt` without a connection, row 0 without an answer in 15 s, row 1 on a refusal; then the program ends.
+- **Row 153**, "Connection lost or server down. Close?", is in both files. No use of it by a constant index was found.
+
+**Confidence.** High for the dropped texts, the routes and the `main.txt` rows: the codes set by the wait loop (7 and 9) name the rows that fit. Medium that the second table is `patch.txt` (`TEXT-085`, `MENU-280`).
+
+**Unknown.** Whether another route shows row 153.
+
+**Extends.** `MENU-556`, `MENU-STRTAB-008`, `SESSION-122`, `TEXT-085`, `MENU-280`.
+
+### SESSION-377
+
+Windows `q6-*` of `evidence/windows.tsv`.
+
+- **Noticing.** The receive thread `L13592` ends when the socket is closed or fails, and marks the socket. The next pump `L02449` then takes the connection down and lowers the count of clients. A failed send does the same. No timer runs,
+  so a machine that vanishes without closing is noticed when Windows gives the socket up.
+- **Drain.** The next idle pass (`L24990`, `L24961`) finds the Player by the connection's number and clears his bytes `+0x3e` and `+0x3f`. With `server+0x150` 0 and `server+0x0c` not 0 it exports the character. It stamps
+  `Player+0x50` with the server's clock, plus 300 in kind 4. Row 12 of `patch.txt` tells such a player to wait 5 minutes, which fits the 300 (Medium).
+- **Removal.** The leaving-player pass `R1132` removes a Player whose byte `+0x3d` is set (`SESS-248`).
+- **Lost data.** Packets that wait for him are freed.
+- **Others.** Each client has its own connection record; nothing in the loss path touches another one. In modem mode the host opens its session anew after a loss (`L24991`).
+
+**Confidence.** High for the noticing, the drain and the other clients. Medium for the removal in every case: who sets `+0x3d` for the player was read by older claims only.
+
+**Unknown.** The client's side. No text and no user of its count was found in the routines read. Run: two EN originals on one LAN, own TCP/IP, any network map, both heroes on the map; end the host's process; read the client's screen for two minutes.
+
+**Extends.** `SESS-248`, `HERO-214`, `UNIT-765`.
+
+### SESSION-378
+
+Windows `q7-*` of `evidence/windows.tsv`.
+
+- **Packet.** 8 bytes of head (length, sequence, marker, the bit count of a coded packet, 0 when plain, and the count of step ends) and at most 0x7e8 = 2024 bytes of data.
+- **Sending** (`L02447`). A record fills the rest of the current packet, the packet goes out, and the remainder starts the next one. So one record can lie in two or more packets, and one packet can hold many records.
+- **Step end.** Record 0x64 raises the packet's count of step ends (`R0217`).
+- **Receiving** (`L02424`). A record is read only while the packets that wait hold a step end. Reading record 0x64 lowers the count. So the records of a step are handled together, and a cut record is whole before it is read.
+- **Reading over a cut** (`L02429`). The reader goes from packet to packet and frees the empty ones. If the data ended inside a record it would return 0, and no record reader tests that.
+- **Bad length.** A packet with length 0 or above 2024 is skipped by the socket reader (`L13592`).
+
+**Confidence.** High. Sender, reader and the two uses of the count were read whole.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SESS-248`, `ANIM-121`.
+
+## Unread routines of the world, second part (EXP-0782)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-385 | ROM1: each of the 21 record classes has one static object, used by server and client, for sending and reading; some server arms send a record of their own. A sent record's bytes are copied at once; an unset receiver keeps the old one. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+| SESSION-386 | ROM1: commands 14 and 100 answer a login that passbase.txt holds: the server number, then server +4. The number is the one after -serverid, 28 if none or 0, on an -internetserver server. Other servers refuse (`SESSION-379`). | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+| SESSION-387 | ROM1: a join without the CD mark needs 1, 2, 3 or 4 marked players for 0 to 2, 3 to 5, 6 to 9 or 10 and more human players; else "too few CDs". The panel and the text file print the human count; a computer player is never counted. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+| SESSION-388 | ROM1: when a line of the own TCP/IP mode ends, the units stay 300 full ticks more (Medium: the flag +0x3d is set), about 5 min. A return under the same name with the same character stops the time. In other modes they go at the next pass. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+
+### SESSION-385
+
+Tables `evidence/census/records.tsv`, `shared.tsv`; windows `q2-*`.
+
+- **Objects.** At program start 24 objects are made: the server driver `L00522`, the client driver `L00625`, one connection and 21 record objects, one of each record class. The reader `L02428` gives 20 of
+  them to the commands 2 to 0xc0. The object `L24872` has no user.
+- **Sending.** A sender writes the command at `+9`, its fields and the receiver at `+7` into the shared object. `R0217` calls the record's slot `+8`, which copies the bytes into the buffer of the connection
+  (`L02446`, `L02447`). Receiver 0 means every connection.
+- **Own records.** `L21133` (command 6, constructor `L21129`), `L24992` and `L24993` (vtable `L02439`, on the stack) and `L24994` (vtable `L02445`, command 0xab, allocated) build records of their own. The first two are sent.
+  `L24995`, after `L24993`, sends the received record, not the one built there. No send of `L24994`'s is in its window. They were not read further, and the list is not shown to be complete.
+- **Reading.** The next message is read into the same object. The reader stores the command, the sender's number at `+5` and the record's own bytes. It does not touch `+7`.
+- **What is left.** The senders of the static objects that were read write all their fields. One path leaves the receiver: the clock record 0x64 of `R1675` for no given player, when no connection has the number 0. It then goes to the
+  receiver of the last record of this class.
+- **While a command is carried out.** The server's dispatcher goes on reading its message after calls that can send. The sweep finds two such reads, both in command 0x0c on the arm that did not refuse; that arm
+  uses another object first. No command read from an overwritten object was found.
+
+**Confidence.** High for the objects, the copy and the reader. Medium for "no overwritten command": the sweep covers the server's dispatcher itself, not its callees or the client.
+
+**Unknown.** Whether the server's loop and the client's loop of one program can run at the same moment. Each would then write into the other's records.
+
+**Extends.** `SESS-CMD-016`.
+
+### SESSION-386
+
+Windows `q3-*`; census `q3-pair-callers`.
+
+- **Login.** The network start `R1664` of the client sends command 0x0c with a name, the character 1 and a password (`L24972`). It is the only sender found; the join from the menu does not ask.
+- **Check.** The server's arm `L09385` compares the whole text with its list (`L24970`), capitals included. The list comes from `passbase.txt`, four lines for each record: name, password and two lines that
+  are read and dropped (`L24969`). A changed file is read again.
+- **Who has the list.** Only the server start `R1665` names the file. It is the arm of message 0x440, which the start-up posts for the option "-internetserver". A server started from the menu has no list. Without
+  the list, or without the file, each login is refused.
+- **Refused.** Code 0, "Incorrect password".
+- **Accepted.** `L24996`, called only here, sends command 14 with `[L24997]` and command 100 with server `+4`. The name is kept on the connection; the join, command 2, needs it.
+- **The number.** `[L24997]` is stored only at the option "-internetserver" in `R0816`: 28, or the number after "-serverid", or 28 again when that number is 0. So an accepted client never gets 0.
+- **Client.** Command 14 goes to main frame `+0x3b8` (`HERO-242`). The client waits for it at most 15 s. After a refusal, after the time and without a connection it shows a message box, another text for each, and closes. The number
+  goes into a new character's file at `+0x6c`, and the list of characters shows only files with the same number (`HERO-240`, `MENU-168`). So a character is offered only on servers with the number it was made on.
+
+**Confidence.** High for the login, the list, the values and the default. Medium for "only sender" and "only place": direct calls and direct addresses were searched. Medium that a menu server refuses: the client's login does not
+come from its own menu, and the case was not run.
+
+**Unknown.** What server `+4` counts was not read here. What the client does with command 100 was not read here.
+
+**Amends.** `HERO-242`: its Unknown, the value of message 14 and its sender. **Extends.** `SESS-CMD-016` (command 0x0c), `HERO-240`, `MENU-168`, `SESSION-379`.
+
+### SESSION-387
+
+Windows `q8-*`; census `q8-count-callers`.
+
+- **Counters.** `L24998` counts Players with `+0x28` = 0, which are the human ones. `L24999` counts Players whose byte `+0x45` is not 0. That byte is the mark the joining client sent, its own CD flag (`TAVERN-089`).
+- **Join, mark not 0.** The mark must equal the server's own. Another value gets refusal 8, "Demo & Release are incompatible". No count is made.
+- **Join, mark 0, new name.** Present are the marked Players, plus one when server `+8` is 0. Needed, by the number of human players already in the game:
+
+  | Human players | 0 to 2 | 3 to 5 | 6 to 9 | 10 and more |
+  |---|---|---|---|---|
+  | Needed | 1 | 2 | 3 | 4 |
+
+  Too few gives refusal 6, "too few CDs". A returning name is not counted.
+- **In play.** Every start-up path of this program sets the flag to 1, except a failed check (`TAVERN-089`), so a client of this program is rarely counted.
+- **Screen.** The panel `R1277` prints in its last line the number of human Players. Its rows come from the connections; a connection without a Player has no row (`L25000`, `L00171`).
+- **Text file.** A server started with "-internetserver" has one, named on the command line with the ending .srv, else `default.srv`. `L09058` writes into it the map's text and the number of human Players. It counts the Players of the session, so a player whose line is lost still counts until his Player is removed (`SESSION-388`).
+
+**Confidence.** High for the counters, the table and the callers. Medium that server `+8` is always 0: one store was found, in the constructor.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `HERO-CHARGEN-084` (refusals 6 and 8), `PAL-JOIN-023`, `TAVERN-089`.
+
+### SESSION-388
+
+Windows `q14-*`; censuses `q14-callers`, `q14-stamps`, `q14-queue-callers`.
+
+- **Start.** A closed connection goes into the queue of the server's driver (`L25001`). The four callers of the queue are the driver's own close, the close of a socket in mode 4 (`L23222`), and two of the DirectPlay modes.
+  The drain `L24990` calls `L24961` once for each connection that is still in the driver's list. It finds the connection's Player. `L09306` clears the bytes `+0x3f` and `+0x3e`, can write the character file
+  (`SESS-248`), and stores the full tick in Player `+0x50`. In connection mode 4, own TCP/IP, `L24961` then stores the full tick plus 300 there (`L25002..L25003`).
+- **End.** `R1132` removes a Player with byte `+0x3d` set when `+0x50` is above 0 and below the full tick. Its units leave the map and the Player goes (`SESS-102`, `SESS-248`). So they stay 300 full ticks in mode 4
+  and one or two in the DirectPlay modes.
+- **Length.** The number counts full ticks, so it follows the game speed. 180 full ticks are about 178.6 s at the default speed (`SHOP-LIFE-014`), so 300 are about 298 s.
+- **Return.** A join under the Player's name takes him back when its two character dwords equal Player `+0x10` and `+0x14`, or server `+0x0c` is 0; it stores 0 in `+0x50` (`L16800`), and the Player and the units stay.
+  Otherwise it is refused with code 3, "This name already used. Try different." (`L25004`). A join of the same login under another name is refused with code 0xc, "Only one character allowed." (`L25005`),
+  whose text for the player is row 12 of `patch.txt` (Medium for the row).
+- **The saving place.** It closes the line, drains the queue and only then stores the full tick without the 300 (`L25006..L18017`). So that player goes at the next pass, as `SESS-248` says.
+- **A dismissed player.** `L25007` calls `L09306` and does not close the line itself, so he goes at the next pass. A line that ends before that pass gives him the 300.
+- **Meanwhile.** No read routine stops the units' orders. They stay in the world's list and are fought as before (Medium).
+
+**Confidence.** High for the route, the stores, the test, the 300 and the return. Medium for the state of the units while they wait and for the seconds. Medium that `+0x3d` is set for every such player; no writer was read here.
+
+**Unknown.** How long the socket code waits before it closes a silent line.
+
+**Amends.** `SAV-1359`: in connection mode 4 `+0x50` holds the time from which the Player is removed, not the time the line ended. **Extends.** `SESS-102`, `SESS-248`, `SESSION-377` (the same stamp of 300 and row 12 of `patch.txt`; the two agree).
+
+## A client's request to save (EXP-0783)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-391 | ROM1: a client of a server that saves writes no file. It sends message 0x07 with the file name, and the server writes a save of that name on its own disk. No way there was found for a client: Save Game is greyed, F2 needs mode 2 (Medium). | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+| SESSION-392 | ROM1: 44 list classes of the player's side carry a stream routine for files. No instruction calls one by address and no caller of a list's stream slot was found to hold such a list, so no save, load or character file uses them (Medium). | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+
+### SESSION-391
+
+Windows `q9-*` of `evidence/windows.tsv` (plans r27, r28); `q9-entry` (plan r45).
+
+- The branch. The save routine `R0084` tests the mode `+0x6bc` first (`L16219`). Only 2, the campaign, goes on to write. Every other mode sends the text at `+0x234`, the file name chosen in the Save window, with `L25008` and returns
+  (`L19407..L25009`). No client value, title or view is stored.
+- The message: kind 7 at `+9`, the number of the client's player at `+5`, 0 at `+7`, the name from `+0xf` up to its zero byte.
+- The entry of the dispatcher `R0061` sends a message whose byte `+4` is 0 to the kind table (`L06673`) with no sender test (`L09584..L09585`). The sender `L25008` does not write that byte; the transport was not read for a write of it.
+- The server. The table of its dispatcher (`L00564`, `L03265`) leads kind 7 to `L09382`. It hands the name to the save writer `R0804` unchanged. It tests neither the sender nor the name, and it sends no answer.
+- That writer creates the file, or replaces one of the same name. It stores the world as a campaign save has it; when the server's field `+0xc` is not 0 it adds 256 bytes with "Server Multiplayer save file." and it lacks the client's
+  part that `R0084` adds after it. The client's window picks a free number from the client's own files (`MENU-472`), so the name may already be in use on the server.
+- Ways to the branch. The mission menu greys Save Game in the modes 0 and 1 (`L25010..L25011`), and F2 asks for mode 2 (`SAV-972`). The save by message 0x442 has one sender, behind a test for mode 2 (`L03825`, `FAME-032`). The arm that opens the
+  window tests the panel word only (`L25012..L25013`). So the greyed row is what stops a client.
+- Kind 5. `L24852` would send it with the player's number only; the server's arm `L09381` sets one byte of that player, `+0x3f`, to 0. The sender has no direct call and no stored address.
+
+**Confidence.** High for the branch, the message and the server's arm, each read to its end. Medium that no client sends it: the modes rest on `MENU-256`, and a row enabled again by other code was not searched.
+
+**Unknown.** A server without a player of its own is in mode 3, where the row is not greyed; whether that program ever shows a mission menu was not read.
+
+**Extends.** `SAV-972`, `MENU-ITEM-011`, `MENU-256`.
+
+### SESSION-392
+
+Windows and censuses `q10-*`, `q11-*` of `evidence/windows.tsv` (plans r29, r30, r42).
+
+- Population. 13 routines at L25014 to L25015 and 31 at L25016 to L25017. Each has one reference in the image: slot `+8` of the table of its own list class, 44 tables from `L25018` to `L07609`. None has a direct call.
+- Who owns such a list. The stores of the 44 tables lie in 110 routines and in six places outside a named routine. All but one are code of the player's side: the map view, a drawable, the town pages, the campaign record, the global map,
+  the archive opener and the unused display class. The exception, `L25019`, makes a list inside a loaded map (`R0523`, `R0504`, `R0524`, `R0478`). The owners are counted and named from the registry and their tables; they were not read.
+- Who makes a stream. The library's archive object has six makers in the game: writer and reader of a save (`L25020`, `L21113`), of a character (`L25021`, `L25022`) and of `Data.bin` (`L25023`, `L25024`). Two more lie in the library's
+  document code.
+- Who calls slot `+8` with a stream. In the listings of the registry ten routines with a stream do (the list of the ten is not in the evidence): the world's planes `R1360`, units, groups, items, the rows of `Data.bin`. Their receivers are fields of classes of the server's side or the
+  global tables at `L03294` to `L03291`. None of the 110 routines makes one of them.
+- The campaign record and the view are saved value by value (`SAV-1783`, `SAV-FOG-061`), not through the lists' own routine.
+- The body, as in `L25014` and `L25025`: a count, then the elements, either way by one bit of the stream. Bodies were read in `L25014`, `L25025` and `L25026` only. The other 41 are taken from their slot.
+
+**Confidence.** High for the references and for the table stores: censuses over the image. Medium for "not used": the calls of slot `+8` were taken from the listings by the presence of a stream, and a call through a computed table was not excluded.
+
+**Extends.** `SAV-CLASS-033`, `SAV-CONTSER-188`.

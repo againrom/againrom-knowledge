@@ -404,3 +404,5 @@ RU "Начать миссию сначала". — TEXT-314
 
 Hover hints of items, spells and commands share one colour: (160,120,50) at full strength, 15 shades in even steps, with a shadow of (8,8,8) one
 pixel right and down. — TEXT-326
+
+- First game: in Sound Options a music file without a row in `tunes.txt` gets an empty line that can be chosen and played. Keys must be in small letters (Medium), the title starts after the first "=", and the last of two equal keys counts (TEXT-344, High / Medium).

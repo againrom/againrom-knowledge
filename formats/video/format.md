@@ -327,3 +327,7 @@ its key with read access, so its effect is Unknown (VIDEO-093).
 - An 8-bit desktop is switched to 16 bits, so no palette entries are left to the system (Medium). — VIDEO-112
 - `-systemmemory` and `-emulation` have no effect (Medium). — VIDEO-109
 - The texture cache, the driver list and the mode list belong to a display class that no direct write selects (Medium). — VIDEO-113
+- First game: in Sound Options a music file without a row in `tunes.txt` gets an empty line that can be chosen and played. Keys must be in small letters (Medium), the title starts after the first "=", and the last of two equal keys counts (TEXT-344, High / Medium).
+- The choice of a 3D driver, the change of driver or window size and their failure texts are part of that class. The change has no caller. — VIDEO-124
+- `Checker.ppm` is the default texture name of that class. Its texture flag is 0 from the constructor on, so no file of that name is opened (Medium). — VIDEO-125
+- The three draws of an 8-bit picture through its palette are slots of the indexed picture class; no caller of them was found but the picture logo page, which nothing starts (Medium). `testiva.bmp` is loaded and never shown. — VIDEO-126

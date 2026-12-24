@@ -82,3 +82,5 @@ and not the glyphs. — ANIM-329
 The ramp is one hue: palette entry 164 (0-based) of the owner's palette in `human.pal`. Words 2j and 2j+1 are that entry
 times (j+1)/8, so word 15, the full level, is the entry itself. Outside hours 6 to 17 the sky tint is added to the entry
 first. Levels 2j and 2j+1 give the same colour. — ANIM-501
+
+- First game: the damage number comes with message 0x73. The receiving machine makes it when it drains the packets of that server step; nothing waits for a tick of its own. It lives 1,000 ms of real time, through any pause (SESSION-370, High / Medium, amending ANIM-NUM-020).

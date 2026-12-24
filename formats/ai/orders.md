@@ -188,7 +188,7 @@ Effect bit `actor+0x144 & 0x100000` installs progress `4` only from progress zer
 trigger passes, before that group gate. The LOAD arm builds the world on the same list, adds every restored
 actor whose `+0x4c` bit 8 is clear, and builds a session whose constructor leaves `+0xb388` at 0; the session
 Serialize does not carry the word (`AI-653`, `AI-654`; Medium that every LOAD builds a new session).
-The constructors store 0 in `+0xb388`; the LOAD arm skips the build when `[L00004]` is nonzero (`AI-1047`, High / Medium).
+The constructors store 0 in `+0xb388`; the LOAD arm skips the build when `[L00004]` is nonzero (`AI-1047`, High / Medium). A LOAD from the menu deletes the old session first, so it always builds a new one (`SAV-2007`, High / Medium).
 
 After a LOAD of a unit under explicit Retreat, on the counter route `R0147` (the only in-play caller of the AI pass found, `AI-639`) the AI slot of the first sub-tick whose pre-increment counter is 6 modulo 16 makes the first policy call, after 0 to 15 executor passes; the thread loop `R0075` has no modulo (`AI-904`) and is not excluded. The group needs `+0xb388` or its saved AI `+0x45` nonzero and group order 0 (`AI-1046`, `AI-1048`; Medium). Human actors get `+0x3c` back on LOAD (`SAV-1421`).
 
@@ -1169,6 +1169,7 @@ and stored new addresses (MOVE-436).
 - Every route found that runs the group tail is the counter route `R0147`; the nine stores of the session mode
   `+0x6bc` are listed, and the value is 2 in a new or loaded campaign, 0 for a network client,
   1 for a host that plays and 3 for a server (AI-1365, MENU-256; Medium for the session names).
+  A save asked for in a mode other than 2 writes no local file: it goes to the server as message 0x07 with the file name (SESSION-391).
   By this value the mission menu disables Save in phases 0 and 1 and offers Load only in phase 2; its Game Options button
   works in every phase (MISSION-183). A mission start outside phase 2 sets speed position 4. (MENU-376)
   In phases 0 and 1 the game steps go on behind the open menu (MENU-390, Medium in play).
@@ -1571,6 +1572,9 @@ A wide unit placed on a taken cell holds only the cells before it in row order; 
   the load quotient changes, a piece carries an effect, or the shield takes a two-handed weapon off (UNIT-764).
 - When a player leaves a network session every unit of his list goes off the map with owner 0 and health -50, raised Ghosts too (the raise gives a Ghost no timer), and none becomes a body. A fallen unit leaves
   the list at the pass after its teardown (UNIT-765, High / Medium).
+- A client lost over own TCP/IP is removed the same way: the host closes him at its next pump, then removes the Player (SESSION-377, High / Medium).
+- A LOAD from the menu deletes the old session and builds a new one, also over a running mission (SAV-2007, AI-1047, High / Medium). The script lists are
+  not in the save; the binder builds them from the map (SAV-2006, High / Medium).
 - With resistance not below 0, no spell lifetime reaches the 9600 of the Effect timer up to power 100; the longest word is 6312, of Invisibility (MAGIC-923, High / Medium).
 - A unit that another unit's slot links into the world list (the raise of Control Spirit) stands at its tail. It gets its slot in the same pass, or in the next pass when the
   linking unit was the last of the list (MOVE-470, High / Medium).
@@ -1596,3 +1600,15 @@ A wide unit placed on a taken cell holds only the cells before it in row order; 
 - First game: after a LOAD in mid-step the unit is drawn still at the centre of the cell the step ends in until its next step starts there. No message found corrects the rest of the step (Medium) (ANIM-601, High / Medium, amending SESSION-213).
 - First game: an equipment command does not stop a running strike or cast. Its release can fall in the unit walk of the same step, after the command and before the client changes the class; the picture of the shot already has the new class on the local path (Medium: delivery). A person placed by the map gets both messages at the entry (Medium) (ANIM-602, High / Medium / Unknown, amending MISSION-108 and MAGIC-426).
 - First game: the steps of a host stop neither for the pause key nor for an open window, with or without other players (SESSION-363, High).
+- Second game: a party member whom a script took off the map returns to town with the rest and keeps bit 0x08 of byte +0x4c in the town save. Neither the victory routine nor the party placement of the next mission clears it (no such town save was found: Medium) (R2-ENGINE-6297, High / Medium, amending R2-ENGINE-1920).
+- First game: a hand cast at a unit that dies, is torn down or leaves the map before the install goes on: the caster walks to its last cell, the cast installs and the order ends there. No found release path returns the mana (no run: Medium) (MAGIC-949, High / Medium, amending MAGIC-541).
+- First game: a scroll with no spell effect goes by command 0x22 and is used up, for warrior and mage alike. One whose spell is not its first effect arms a cast; the server then drops the scroll and nothing is cast (in play: Medium) (ITEM-394, High / Medium, amending MAGIC-917 and ITEM-USE-113).
+- First game: a hand cast over an ordered attack ends in state 0xc with pending 0 for both aims; a cell aim resets by its own copy of the code. The old victim is attacked again only if he is the nearest visible enemy in reach (AI-1670, High / Medium, amending AI-1636).
+- First game: `mover+0x98` is 0 at every SAVE: the executor tail clears it in the pass that set it. 31 original files hold 0 in all 1,274 mover records. SAVE and LOAD copy the word; no routine of theirs tests it (AI-1671, High / Medium).
+- First game: a party member keeps the id of his making; no mission entry gives a new one. With ids below 272 Brian speaks before Danath, and Fergard before Rood Glaen, as the lower bucket (numbers: Medium) (SESSION-369, High / Medium, amending DLG-ORDER-085).
+- First game: the damage number comes with message 0x73. The receiving machine makes it when it drains the packets of that server step; nothing waits for a tick of its own. It lives 1,000 ms of real time, through any pause (SESSION-370, High / Medium, amending ANIM-NUM-020).
+- First game: a press in a text line sets the caret and drops the selection, and a drag selects. A typed letter deletes the selection first, even if it then finds no room. A drag back over its start leaves letters selected (MENU-583, High).
+- First game: the line "Turn %d. %d players online" is never shown. It belongs to the loop of a separate world thread whose launcher has no caller and no stored address (SESSION-380, High / Medium).
+- First game: `Stats.lst` is never written. The writer has no direct caller, and no byte offset of the image holds its address (MISSION-244, High / Medium).
+
+ROM1: a join without the CD mark needs 1, 2, 3 or 4 marked players for 0 to 2, 3 to 5, 6 to 9 or 10 and more human players; else "too few CDs". The panel and the text file print the human count; a computer player is never counted (SESSION-387, High / Medium). ROM1: when a line of the own TCP/IP mode ends, the units stay 300 full ticks more (Medium: the flag +0x3d is set), about 5 min. A return under the same name with the same character stops the time. In other modes they go at the next pass (SESSION-388, High / Medium).
