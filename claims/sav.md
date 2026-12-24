@@ -17896,6 +17896,8 @@ this reading; a STORE made after a hire, decoded, would show it.
 
 **Amended.** `SAV-1785` decodes a STORE made after three hires: actor `+0x6c` holds 0x86, 0x64 and 0, so a town-built actor's byte is not a constructor value; that it is the allocation's prior content is Medium.
 
+**Amended.** `SAV-1990` names the words of the carried Mover and Order that hold a running action; `SAV-1991` those that hold old target addresses.
+
 ### SAV-1354
 
 - `+0x136`. Readers in the census: the list walk `R0426` (from the sub-step `R0193`),
@@ -22464,3 +22466,105 @@ of a carried unit is composed from older claims, not read here.
 read the selection.
 
 **Extends.** `SAV-1437`, `SAV-1360`, `SAV-1487`, `PARTY-CULL-004`.
+
+## A laid effect in a save; a running action and its targets over the mission's end (EXP-0777)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1989 | ROM1: a SAVE between the laying and the first run writes a PointEffect in the world effect list: child Effect and the target's old key, no caster. The first effect pass after LOAD applies it (no original file shows it: Medium). | High / Medium | ● active (branch candidate) | [EXP-0777](../experiments/EXP-0777-two-steps/) |
+| SAV-1990 | ROM1: the mission-end cull stores no Order or Mover byte of a kept member, so a town SAVE carries a strike, cast or step under way (order +9; strike and cast unwitnessed: Medium). It clears the actor's own action words. | High / Medium | ● active (branch candidate) | [EXP-0777](../experiments/EXP-0777-two-steps/) |
+| SAV-1991 | ROM1: the mission-end cull leaves a member's pending order and queued target words in his Order as old addresses, also of deleted objects; it clears only the target words of the actor. LOAD keeps a number it cannot find. | High | ● active (branch candidate) | [EXP-0777](../experiments/EXP-0777-two-steps/) |
+
+### SAV-1989
+
+Windows `evidence/nav/r2-rom1/q5-*.txt`, `r1-rom1/q1-ptick.txt`; census `evidence/saves/effects.tsv` (`savq.py rom1`).
+
+**What the file holds.** The list writer `R1109` stores a count and each object. The record of a PointEffect (`L08388`):
+
+| Part | Content |
+|---|---|
+| Token base (`R0950`) | the object's common words, spell id at `+0xc` |
+| bytes `+0x40`, `+0x41` | 0 (not run yet) and the flag |
+| `+0x48` | the child Effect as an object: amount, time, kind |
+| `+0x44` | the target's address as a u32 key |
+
+The caster `+0x3c` is not written. The target's record shows nothing: his list `+0x20` has no such Effect and his mask `+0x144` lacks the bit.
+
+**What LOAD makes of it.** The list is filled again in file order (`R0647`). The key is looked up (`R1108`); a miss gives target 0. The caster is 0. The post-load
+`L05904` only hands the call to the child. The first effect pass applies the effect, as `MAGIC-938` describes; without a caster the part that credits the
+caster is skipped (`L05994`).
+
+**Original files.** 31 files that `EXP-0321` names original-authored, by SHA-256. One holds a world effect: `1e2eb21f4708...`, a carrier in flight (count 4) whose inner
+PointEffect has id 1, byte `+0x40` = 0 and a target key that names a Unit of the file; the child is an Effect_DirectDamage. No file holds a bare
+PointEffect or one with a lasting effect.
+
+**Confidence.** High for the writer, the reader and the record of the one file. Medium for the exact interval of the question: no original file was taken in it.
+
+**Unknown.** A witness. Run: EN original, any mission, a mage casts Protection from Fire on a member with the game at its slowest speed; SAVE in the step after
+the release; read the world effect list and the member's `+0x144`.
+
+**Extends.** `MAGIC-938`, `SAV-CLASSSER-174`.
+
+### SAV-1990
+
+Windows `evidence/nav/r2-rom1/q6-*.txt`, `r4-rom1/q6-*.txt`, `r5-rom1/q6-cullcall.txt`, `r8-rom1/q6-*.txt`; table `evidence/saves/town.tsv` (`savq.py rom1`).
+
+**Cleared, by routine.** The cull `R0826` is called at `L07384`. For each kept member it calls the cancel `R1380`.
+
+| Actor word | Value | Store |
+|---|---|---|
+| `+0x50`, `+0x54`, `+0x58`, `+0x64` | 0 | `R1380` (`L16093`..`L13764`) |
+| `+0x136` | 1 | `R1380` (`L13783`) |
+| `+0x5c`, `+0x64`, `+0x44`, `+0x68`, `+0x40` | 0 | `R0826` (`L16209`..`L07392`) |
+| `+0x13c` | 0 | `R0826` (`L08259`) |
+| `+0x94`, `+0x9a` | the maxima `+0x96`, `+0x9c` | `R0826` (`L24816`, `L14726`) |
+
+A scroll whose reading has begun is deleted with its Spell by `R1380`; a scroll still waiting goes back to the pack (`R0014`). The effects of the members get time 1 and
+end; the world effect list is deleted with what waits in it (`L09062`).
+
+**Carried.** All of Order `+0x158` (0x94 bytes, `R0199`) and Mover `+0x154` (180 bytes, `R1348`) go raw into the file.
+
+| Word that keeps the action | Meaning |
+|---|---|
+| Order `+8` | pending kind |
+| Order `+9` | progress: 1 strike or weapon cast, 2 book or scroll cast, 3 step |
+| Order `+0x14`, `+0x15`, `+0x5c`, `+0x60` | phase and counters |
+| Mover `+6`, `+0x74`, `+0x80`, `+0xa6`..`+0xac` | next cell, goal, claimed cell, step offsets and count |
+| actor `+0x6c` | countdown of the wind-up |
+
+One exception: the hero who stands in a map shop at the end is taken out of its customer list (`R1723`). When the world's `+0x0c` is
+nonzero he is also put on the map (`R0123`, `L24817`..`L13876`), which writes Mover `+0x72` and `+0x82`..`+0x85`; in a mode-2 world `+0x0c` is 0 and it is
+not called (`SAV-1393`).
+
+**Original town files.** Two of the 31 original-authored files. `b4e5ceb73018...`, a kept Human: Order `+8` = 1, `+9` = 3; Position off the centre
+of its cell; Mover `+0x80` = `+0xa6` = 0x8169, `+0xa8` = 0x19, `+0xaa` = 0x10, `+0xac` = 3; actor `+0x50`, `+0x54`, `+0x5c`, `+0x64` = 0, `+0x136` = 1. The mission ended
+in the middle of his step. `89cfca4c14e2...`: two Humans stood, all these words 0.
+
+The next mission start replaces both blocks of each member the join walk places (`SAV-1356`), so for those the carried progress does not run on; an actor it does
+not place keeps both (Medium there).
+
+**Confidence.** High for the stores, for the raw blocks and for the step. Medium for a strike and a cast: the same code, no original file.
+
+**Unknown.** Run: EN original, end a mission by a script while the hero is in a cast's wind-up; SAVE in the town; read Order `+9`, `+0x30` and actor `+0x6c`.
+
+**Amends.** `SAV-1353`: which words of the carried Mover and Order hold a running action. **Extends.** `PARTY-ENDCULL-026`, `SAV-1356`, `SAV-1903`.
+
+### SAV-1991
+
+Windows `evidence/nav/r2-rom1/q6-cull-*.txt`, `q6-cut.txt`, `q7-*.txt`; table `evidence/saves/town.tsv`.
+
+| Word | After the cull | In the town SAVE |
+|---|---|---|
+| Order `+8` pending kind, `+0xa` goal cell | kept | raw |
+| Order `+0xc`, `+0x10`, `+0x18`, `+0x20`, `+0x28` targets, `+0x68` structure | kept | raw address |
+| Order `+0x30` Spell | kept | raw address: of a living Spell for a book cast, of a deleted one for a scroll whose reading had begun |
+| actor `+0x5c`, `+0x64`, `+0x44`, `+0x68`, `+0x40` | 0 | 0 |
+
+- The cull deletes each actor that is not kept (`R1388`) and does not look for the orders that name him. The address stays and names nothing.
+- At LOAD `R0170` looks up each of these Order words. A hit gives the new object; a miss leaves the old number (`SAV-1903`). The town runs no unit slot: the cull
+  stores 0 in the world's run flag `+0x2c`, and the stepper `R0147` returns at once.
+- **Original town file** `b4e5ceb73018...`: the kept Human has pending kind 1 and Order `+0xc` = 0x02c90cf0, which names no record of the file. His actor `+0x5c` is 0.
+
+**Confidence.** High: the cull and its cancel are read whole and store none of these Order words, and the one original file agrees.
+
+**Extends.** `SAV-1990`, `SAV-1903`, `SAV-1356`.

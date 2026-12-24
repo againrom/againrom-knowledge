@@ -5157,7 +5157,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs; EN an
 |---|---|---|---|---|
 | MAGIC-433 | A Lightning trap admitted on c sends 0x8b on c+1, releases on c+2 into a SpellTransport of count 10 and damages the walker on c+12 when the transport is the last effect, c+11 only if the unread iterator fixes the successor first. | Medium | ✔ promoted (branch candidate, amended) | [EXP-0639](../experiments/EXP-0639-rom1-trap-order/) |
 | MAGIC-434 | The installed maps' cell traps (438 EN, 154 RU records) use 25 EN and 21 RU payload values (26 relocates), never 14; a trap spell whose row is not delivery 2 (ids not read) sends no cast message and its effect is first visited on c+2. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0639](../experiments/EXP-0639-rom1-trap-order/) |
-| MAGIC-435 | Each sub-tick runs the receiver list and the effect walk before the ordinary actor pass, so an effect an ordinary actor appends on tick R is first visited on R+1, and one a temporary caster appends on R is visited on R. | High / Medium | ✔ promoted (branch candidate) | [EXP-0639](../experiments/EXP-0639-rom1-trap-order/) |
+| MAGIC-435 | Each sub-tick runs the receiver list and the effect walk before the ordinary actor pass, so an effect an ordinary actor appends on tick R is first visited on R+1, and one a temporary caster appends on R is visited on R. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0639](../experiments/EXP-0639-rom1-trap-order/) |
 
 ### MAGIC-433
 
@@ -5203,6 +5203,8 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs; EN an
 **Confidence.** High for the call order inside `w01` and `w02`. Medium for the composed statement, which joins them as `AI-474` does and depends on the list identity of `MAGIC-433`; Medium for the `SAV-1154` consequence, which also takes that card's transport count and rider dating.
 
 **Unknown.** A per-sub-tick dump of the effect list across a catapult shot would confirm the R+1 first visit.
+
+**Amended.** `MAGIC-938`: the list the cast appends to is the list the pass walks, so the composed statement of the headline is High. The Medium on the `SAV-1154` consequence stands.
 
 ## Bounded saved status notification fields
 
@@ -7159,7 +7161,7 @@ read `R0268` whole with the same branches; this claim adds the scroll skip and t
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-702 | On the scheduler path a Fire Sacrifice area object applied in step c's actor pass is first driven in step c+1's area pass, before that step's actor pass; the same world object at both is Medium (PARTY-SESSION-008); health write Medium. | High / Medium | ● active | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
+| MAGIC-702 | On the scheduler path a Fire Sacrifice area object applied in step c's actor pass is first driven in step c+1's area pass, before that step's actor pass; the same world object at both is Medium (PARTY-SESSION-008); health write Medium. | High / Medium | ● active (amended) | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
 | MAGIC-703 | Draw `R0556`'s trail loop stamps frame i of sheet `[L02869+4k]`: k 0 for code 10, 1 for code 12, else the draw's third argument; `R1089` pushes tag i mod 7 per victim for code 0x24, 0x22 for code 0x22. | High / Medium | ● active | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
 | MAGIC-704 | The screen point the projectile draw R0556 reads is +0x50/+0x54, which R0614 stores as sar(cache x, 3) − 32·view x (ANIM-TELEPORT-167, ANIM-177): 8 fine units per map pixel; which call precedes the first drawn frame is not read. | High / Medium | ● active (amended) | [EXP-0707](../experiments/EXP-0707-rom1-magic-4/) |
 
@@ -7197,6 +7199,8 @@ health write in step c+1: the DirectDamage slot identity is `UNIT-AREADIRECT-072
 step whose actor pass applies the cast and on the step the unit's health word changes.
 
 **Amends.** `AI-922`, `MAGIC-187`: their Medium on the identity of the registration list and the list the area pass walks is answered for the four scheduler-tick sites, at Medium for the cross-step object. **Extends.** `MAGIC-463`, `AI-870`, `MAGIC-197`, `SAV-1427`, `PARTY-SESSION-008`.
+
+**Amended.** `MAGIC-938`: three instructions store the dword `L00285`, the start, its starter and the shutdown, so the world object of two steps of one mission is the same: High.
 
 ### MAGIC-703
 
@@ -8614,3 +8618,85 @@ Tables `evidence/lifetimes/formula.tsv`, `effects.tsv`; windows `evidence/nav/r2
 **Unknown.** The spell powers that the installed maps give to loot and to traps; they were not counted here.
 
 **Amends.** `MAGIC-303` (its Unknown on the boundary values), `MAGIC-304` (its Unknown on the staged lifetime). **Extends.** `MAGIC-CEIL-013`.
+
+## A laid effect: its first run, its change, two of one spell (EXP-0777)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-938 | ROM1: a lasting effect that a unit lays on a unit in step R first runs in the effect pass of step R+1, before any unit of that step, and the target's property changes in that same call. | High | ● active (branch candidate) | [EXP-0777](../experiments/EXP-0777-two-steps/) |
+| MAGIC-939 | ROM1: a point, scroll or weapon spell released in step R changes its target in R+1; a projectile after its flight; a cloud at its first pulse, R+2 or later; a worn item or a potion in the step of its own command (Medium). | High / Medium | ● active (branch candidate) | [EXP-0777](../experiments/EXP-0777-two-steps/) |
+| MAGIC-940 | ROM1: two effects of one spell laid on one unit in one step both wait. In the next effect pass the first attaches its copy; the second gives that record its time and, unless the second is continuous, its amount, and links nothing. | High | ● active (branch candidate) | [EXP-0777](../experiments/EXP-0777-two-steps/) |
+
+### MAGIC-938
+
+Windows `evidence/nav/r1-rom1/q1-*.txt`, `r4-rom1/q1-*.txt`, `r5-rom1/q1-step4.txt`; censuses `r1-rom1/q1-c-*.txt`, `r6-rom1/q1-world.txt`, `r7-rom1/q1-start.txt`.
+
+- **The laying.** In the caster's slot the release `R0003` builds a PointEffect (`R1046`: child Effect `+0x48`, target `+0x44`, caster `+0x3c`) and appends
+  it at `L05395`. Nothing of the target is written: no mask bit, no record in his list `+0x20`.
+- **One list.** The four appends of the program outside LOAD (`L05395`, `L03053`, `L03083`, `L03084`) take `[[[L00285]+0x14]+4]+4`. The area pass
+  `R0426` walks `[[this+0x14]+4]+4` through `R0641`. All four calls of the stepper `R0147` load `this` from `L00285`.
+- **One object.** Three instructions store the dword `L00285`: the start `L07321`, the shutdown `L07323`, and `L07322` in the starter `R0119`, which
+  stores its own object. A step calls none of them.
+- **The first run.** Sub-tick `R0193`: command drain, area pass, actor walk, flush (`MOVE-473`). An append in the actor walk of R meets the area pass of R+1.
+- **The change.** The PointEffect's step `R0266` calls the child's slot `+0x3c`, the attach `R0612`, when the target has an owner. The attach copies the
+  Effect, links the copy in the target's list, sets bit id of `+0x144` and calls the copy's slot `+0x40` (`R0565`), which starts the property (slot `+0x48`,
+  `SAV-1774`). Then the PointEffect's byte `+0x40` becomes 1 and the pass deletes it in the same visit.
+- So every slot of R still reads the old value, and every slot of R+1 the new one. The target's own slot of R+1 then takes the first count off the timer (`R0673`).
+- A caster on the receiver list `+0x2c` runs before the effect list in the same pass. What he lays on R runs and changes the target on R.
+
+**Confidence.** High for the scheduler's stepper path `R0147`. The other caller of the sub-tick, `R0075` (`L01864`), was not traced to `[L00285]`
+(`MAGIC-702`, Medium). A run in the same step is ruled out: the pass has returned before the walk begins, and there is one list. A later step is ruled out: the walk
+visits the whole list each step. The census sees direct addresses only; a store through a computed pointer would not show.
+
+**Amends.** `MAGIC-435`: its premise, that the cast appends to the list the pass walks. `MAGIC-702`: its Medium on one object over two steps.
+**Extends.** `MAGIC-433`, `MAGIC-187`, `MAGIC-ATTACH-016`, `MOVE-473`.
+
+### MAGIC-939
+
+Windows `evidence/nav/r1-rom1/q2-*.txt`, `r2-rom1/q2-*.txt`. R is the step whose unit slot releases the spell. Pass means the effect pass, before the units.
+
+| Source | First run of its object | Change of the target |
+|---|---|---|
+| Point spell from the book | pass of R+1 | the same call |
+| Scroll | pass of R+1 | the same call |
+| Spell of a weapon, with the blow | pass of R+1 | the same call |
+| Projectile, count c, n = max(1, c) | carrier R+1; the inner effect R+n, or R+n+1 when the carrier is the last of the list | the inner effect's first run |
+| Area, one blow | pass of R+1 | the same call |
+| Area, staged | pass of R+1 | first stage R+1, then every third run |
+| Area, cloud, count V | pass of R+1, which only paints | R + 2 + ((V - 1) mod 16), then every 16 |
+| Potion, command in step C | no world object | command drain of C |
+| Worn item, command in step C | no world object | command drain of C |
+
+- **Scroll.** Its arm of the slot calls the releases of the book (`L00007`, `L00008`), then deletes the item and its Spell.
+- **Weapon.** The blow `R0246` calls the release `R0002` at `L03045`.
+- **Projectile.** The carrier (`R0633`) holds count `+0x4c` = distance / speed; for ids 13 and 14 the count is 10 (`L03086`). Its step `R0634` counts down and
+  appends the inner effect at the tail. The installed carriers are spells 1, 2, 13 and 14 (`MAGIC-DELIVERY-170`): all damage, none lays a lasting effect.
+- **Cloud.** The first run of `R0629` paints (`R1086`) and sets byte `+0x48`; later runs count down and act when the count is a multiple of 16.
+- **Area targets.** `R0267` calls the child's attach on the occupant at once, so an occupant's property changes in the pulse itself.
+- **Potion.** `R0935` calls each child's attach on the drinker. **Worn item.** `R0855` calls each child's slot `+0x40`, without an attach.
+- A potion with a duration loses its first count in the drinker's slot of the same step C.
+- Prismatic Spray is laid at the admission of the cast, not at its release (`MAGIC-487`).
+
+**Confidence.** High for each row's code and for the steps of the spell rows. Medium that every worn item and potion in play goes through the command drain: that is
+`ITEM-USE-113` with `MOVE-473`; the callers were not counted.
+
+**Extends.** `MAGIC-938`, `SESS-239`, `MAGIC-CLOUDCLOCK-154`, `MAGIC-AREAPULSE-037`, `ITEM-EFFDISP-075`.
+
+### MAGIC-940
+
+Windows `evidence/nav/r1-rom1/q1-attach.txt`, `q1-ptick.txt`, `q1-walk.txt`, `q1-tail.txt`.
+
+- **At the laying** nothing is compared. The release does not read the world list or the target's list, and the mask bit of `+0x144` is still clear.
+- **In the pass of R+1**, in the order of the laying:
+  1. The first PointEffect attaches a copy: record linked, bit set, property started.
+  2. The second finds a record with its id (byte `+0xc`, `L24813`). With the continuous bit in the second effect's byte `+0x3d`
+     (`L24814`..`L24815`) only its time `+0x42` is copied (`L05846`) and the record keeps the first's amount. Else the record is ended (slot `+0x44`, `L05205`), takes the second's amount `+0x40` and time `+0x42`, and starts again (slot `+0x40`,
+     `L05206`).
+- Each PointEffect is deleted right after its own run. One record remains, made by the first. It holds the second's time and,
+  unless the second is continuous, the second's amount, also when they are smaller.
+- Unless the second is continuous, the first's amount lives only between the two visits. No unit slot runs there, so no unit of R+1 reads it.
+- **Opposites.** Bless (0x17) and Curse (0x1b): the second ends and unlinks the first's record, clears its bit and links nothing. Neither remains.
+
+**Confidence.** High: the attach is read whole, and the order of the visits is that of the list (`MAGIC-187`, `MAGIC-938`).
+
+**Extends.** `MAGIC-ATTACH-016`, `MAGIC-CONSUME-143`, `MAGIC-938`.

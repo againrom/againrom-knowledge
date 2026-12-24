@@ -439,3 +439,7 @@ and stored new addresses (MOVE-436).
 - A mid-crossing actor is first scheduled by the actor walk of the first sub-tick after the LOAD, in
   a process that owns the simulation (SESSION-223,
   SAV-CROSSNEXT-585).
+
+## An effect laid and not yet run
+
+- First game: a SAVE between the laying of an effect and its first run writes it as a PointEffect of the world list, with the child Effect and the target's old key and without the caster. The first effect pass after LOAD applies it (SAV-1989, High / Medium: no original file shows that interval).

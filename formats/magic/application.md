@@ -884,3 +884,9 @@ both cases (MAGIC-901, High / Medium).
 The derive of a Human stores each of the five protections as trunc(Spirit/2) plus the modifier word, held between 0 and min(100, Spirit/2+70). The modifier word itself has no
 upper bound and is held at 0 from below. The end of an effect takes its own amount off the modifier and derives again, so a second effect then counts in full, also
 the part the bound hid. A second timed effect with the same id replaces the first. (MAGIC-908, High)
+
+## First run of a laid effect
+
+- First game: a lasting effect laid on a unit in step R first runs in the effect pass of step R+1, before any unit of that step, and the target's property changes in that same call (MAGIC-938, High, amending MAGIC-435 and MAGIC-702).
+- First game: a point, scroll or weapon spell released in step R changes its target in R+1, a projectile after its flight, a cloud at its first pulse, R+2 or later. A worn item or a potion acts in the step of its own command (Medium) (MAGIC-939, High / Medium).
+- First game: two effects of one spell laid on one unit in one step both wait. In the next effect pass the first attaches its copy; the second gives that record its time and, unless the second is continuous, its amount, and links nothing (MAGIC-940, High).

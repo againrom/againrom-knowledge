@@ -798,3 +798,8 @@ primary hero is set to -50 first. A stage 4 record at -601 to -10000 goes to sta
 LOAD keeps these scalars as stored; that the strike goes on where it stood is Medium. None of the 31 files holds a cast in progress. One
 file without a recorded original mark does (SAV-1263).
 — SAV-1869, SAV-1262
+
+## A running action over the mission's end
+
+- First game: the mission's end stores no Order or Mover byte of a kept member. A town SAVE carries his strike, cast or step under way in Order `+9`; the actor's own action words are cleared (SAV-1990, High / Medium, amending SAV-1353).
+- First game: the pending order and the queued target words of a kept member stay in his Order as old addresses, also of deleted objects. Only the actor's own target words become 0 (SAV-1991, High).

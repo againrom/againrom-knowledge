@@ -623,3 +623,4 @@ walks the same order, clears each slot without comparing the holder, and ends at
 - Between the area pass and the actor walk of a sub-tick nothing touches a unit's health or place (MOVE-473, High).
 - One slot of a unit runs its attached effects, tests health, runs the order (a step moves the unit there), then one arm: a blow or a cast. A fallen unit gets no order;
   the kill award and the kill count follow its teardown in the walk, at the victim's place; the award for a blow is paid in the striker's slot (AI-1658, High / Medium).
+- First game: a lasting effect laid on a unit in step R first runs in the effect pass of step R+1, before any unit of that step, and the target's property changes in that same call (MAGIC-938, High, amending MAGIC-435 and MAGIC-702).

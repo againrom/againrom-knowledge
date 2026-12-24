@@ -22,6 +22,141 @@ table of `data.bin`, not a stored byte layout.
 `allods2.exe` and censuses of the installed ROM2 maps, scripts, text and sprite files. They describe
 what the load reads and which ROM1 grammars still parse, not a new stored byte layout.
 
+## Second-game laid effects, two of one spell, and a member's running action over the mission's end (EXP-0777)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-6250 | ROM2: a lasting effect that a unit lays on a unit in tick R first runs in the effect pass of tick R+1, before any unit of that tick, and changes the target in that same call. The RU and EN bodies agree. | High | ● active (branch candidate) | [EXP-0777](../experiments/EXP-0777-two-steps/) |
+| R2-ENGINE-6251 | ROM2: a point spell released in tick R changes its target in R+1, a projectile after its flight, a cloud at its first pulse, R+2 or later; a potion or a worn item starts its effect in the item routine itself (its tick: Medium). | High / Medium | ● active (branch candidate) | [EXP-0777](../experiments/EXP-0777-two-steps/) |
+| R2-ENGINE-6252 | ROM2: of two effects of one spell laid on one unit in one tick, both wait in the list. In the next pass the first attaches its copy; the second raises that record to the larger amount and the larger time and links nothing. | High | ● active (branch candidate) | [EXP-0777](../experiments/EXP-0777-two-steps/) |
+| R2-ENGINE-6253 | ROM2: the victory routine stores no command or movement byte of a kept member, so the town save carries his cast or step under way (command +9); it clears the unit's own action words. Three original town files show it. | High / Medium | ● active (branch candidate) | [EXP-0777](../experiments/EXP-0777-two-steps/) |
+| R2-ENGINE-6254 | ROM2: the victory routine leaves a member's pending command and queued target words as old addresses; in five original town files the targets of kept members name no record of the file. The unit's own target words are 0. | High | ● active (branch candidate) | [EXP-0777](../experiments/EXP-0777-two-steps/) |
+
+### R2-ENGINE-6250
+
+EN `allods2.exe`: windows `evidence/nav/r3-rom2en/q3-*.txt`, `r5-rom2en/`; censuses `r4-rom2en/`, `r6-rom2en/q3-session.txt`. RU by `evidence/derived/pairs.tsv`.
+
+- **The laying.** The apply `L2.01692` builds a PointEffect and appends it at `L2.22337`. It writes nothing on the target.
+- **One list.** The four appends of the program (`L2.22337`, `L2.22338`, `L2.22339`, `L2.17520`) call `L2.03438` with `[[[L2.00805]+0x7c]+4]+4`. The pass `L2.03435` walks
+  `[[this+0x7c]+4]+4` through `L2.03436`. All four calls of the tick `L2.03120` load `this` from `L2.00805`; the tick hands it on at `L2.05997`.
+- **One object.** Three instructions store the dword `L2.00805`: `L2.12274`, `L2.12318` (0) and `L2.00331` in the starter `L2.00221`. The tick calls none of them.
+- **Order.** `L2.04407`: count, input, pass `L2.03435`, units `L2.04418`, send.
+- **The change.** The PointEffect's step `L2.03442` calls the child's slot `+0x3c`, the attach `L2.00481`, which starts the copy at once (`L2.16046`) and sets the
+  target's bit in `+0x144`; for id 6 the attach makes no start call. Then the step sets byte `+0x40` = 1 and the pass drops the object.
+- A caster of the extra list `+0x2c` runs before the effect list, so his effect runs and changes the target in tick R.
+
+**RU and EN.** 18 of 21 pairs are equal under the mask. The three that differ: the sub-tick and the victory routine by one pushed argument each, the apply
+`L2.00034` by an extra test in two of its arms, Summon and Control Spirit (`L2.22340`, `L2.04543`; R2-ENGINE-6232, R2-ENGINE-459). Neither lays a lasting effect. The tail that builds and appends is equal.
+
+**Confidence.** High. One list and the order of the calls rule out the same tick and a later one. The census of stores sees direct addresses only.
+
+**Amends.** R2-ENGINE-6235 (its Medium on the tick of a protection), R2-ENGINE-5136 (its Medium on the list), R2-ENGINE-1262 and R2-ENGINE-1568 (the step of the effect
+object was Unknown there). **Extends.** R2-ENGINE-986.
+
+### R2-ENGINE-6251
+
+EN windows `evidence/nav/r3-rom2en/q3-tail.txt`, `q3-transport.txt`, `r6-rom2en/q3-*.txt`; the RU pairs are equal under the mask, but for the apply (R2-ENGINE-6250).
+
+| Source | First run of its object | Change of the target |
+|---|---|---|
+| Point spell, from book, scroll or staff | pass of R+1 | the same call |
+| Projectile, count c, n = max(1, c) | carrier R+1; the inner effect R+n, or R+n+1 when the carrier is the last of the list | the inner effect's first run |
+| Area, one blow (mode 0) | pass of R+1 | the same call |
+| Area, cloud (mode 1), count V | pass of R+1, which only builds the shape | R + 2 + ((V - 1) mod 16), then every 16 |
+| Potion | no object in the list | in the item routine |
+| Worn item | no object in the list | in the equip routine |
+
+- **Projectile.** The step `L2.03437` counts `+0x50` down and appends the inner effect at the tail of the list that is being walked. Ids 0xa and 0xb get count 10.
+- **Cloud.** `L2.03444`: with byte `+0x4c` = 0 the run builds the shape (`L2.04739`); later runs count `+0x50` down and act when it is a multiple of 16; at 0 the area ends.
+- **Potion.** `L2.06444` calls the attach (slot `+0x3c`) of each child on the drinker. **Worn item.** `L2.05655` calls slot `+0x40` of each child.
+- Prismatic Spray is applied at the cast try, not at the release (R2-ENGINE-2236).
+
+**Confidence.** High for the steps of the spell rows and for the two item routines. Medium that a staff and a scroll release through the same apply (R2-ENGINE-1569) and that in
+play the item routines run in the input part of a tick, before its pass: their callers were not read.
+
+**Unknown.** The callers of the item routines. Run: EN original, drink a potion with a duration; log `L2.06444`, `L2.00235` and the tick counter.
+
+**Extends.** R2-ENGINE-6250, R2-ENGINE-1568, R2-ENGINE-2010, R2-ENGINE-2260, R2-ENGINE-947.
+
+### R2-ENGINE-6252
+
+EN `evidence/nav/r3-rom2en/q3-attach.txt`, `q3-attach2.txt`, `q3-ptick.txt`; RU equal under the mask (`evidence/derived/pairs.tsv`).
+
+- **At the laying** nothing is compared; the target's list and mask are not written.
+- **In the pass of R+1**, in the order of the laying: the first PointEffect links its copy and starts it. The second finds the record with its id (word `+0xc`), ends it (slot `+0x44`,
+  `L2.22341`), stores the larger of the two amounts `+0x40`, compared signed (`L2.22342`..`L2.22343`), and the larger of the two times `+0x42` (`L2.22344`), and starts it again
+  (slot `+0x40`, `L2.22345`; not for id 6).
+- Each PointEffect is dropped after its own run. No unit runs between the two visits, so no unit reads the first's amount alone.
+- **Opposites.** Ids 0x14 and 0x1c (Bless and Curse, R2-ENGINE-986): the second ends and unlinks the first's record and links nothing. Neither remains.
+- This branch does not test byte `+0x3d` of either effect. The first program instead gives the record the second's time and, unless the second is continuous, its
+  amount, larger or not (`MAGIC-940`).
+
+**Confidence.** High: the attach is read whole in EN, and the RU body is equal.
+
+**Extends.** R2-ENGINE-986, R2-ENGINE-6250.
+
+### R2-ENGINE-6253
+
+EN windows `evidence/nav/r3-rom2en/q8-*.txt`; RU equal under the mask, but for one pushed argument (`evidence/derived/pairs.tsv`). Table `evidence/saves/town2.tsv` (`savq.py rom2`).
+
+**Cleared.** The victory routine `L2.01664` calls the reset `L2.01668` for each kept unit.
+
+| Unit word | Value | Store |
+|---|---|---|
+| `+0x50`, `+0x54`, `+0x58`, `+0x64` | 0 | `L2.01668` (`L2.22346`..`L2.20246`) |
+| `+0x136` | 1 | `L2.01668` (`L2.22347`) |
+| `+0x5c`, `+0x64`, `+0x44`, `+0x68`, `+0x40` | 0 | `L2.01664` (`L2.22348`..`L2.22349`) |
+| `+0x13c` | 0 | `L2.01664` (`L2.12901`) |
+| health `+0x94`, mana `+0x9a` | the maxima | `L2.01664` (`L2.22350`, `L2.22351`) |
+
+A scroll that is being read is deleted with its spell (`L2.01668`). The members' effects get time 1 and end; the world lists are emptied (`L2.01837`).
+
+**Carried.** The command block `+0x1c4` (0xb8 bytes, `L2.03448`) and the movement block `+0x1c0` (`L2.05787`) go raw into the file.
+
+**Original town files.** 11 of the 25 files of sets 1 to 3. All 25 carry the mark of R2-SESSION-339: command word `+0x16` is 65500 in every block, 0 in files another program wrote
+(`evidence/saves/marks2.tsv`).
+
+| File | Kept members | Command `+8`, `+9` | Movement `+0xa8`, `+0xaa`, `+0xac` |
+|---|---|---|---|
+| `58d989ebb03a...`, `d6ef32da95ea...` | 1 each | 1, 2: a cast begun (R2-ENGINE-543) | 0, 0, 0 |
+| `6c96651438bc...` | 3 | 1, 3: a step | 0x14, 0x13, 8; 0x10, 0x18, 0xf; 0xd, 0x1d, 4 |
+| `58006de4c90d...`, `88ed15be2d20...`, `d8c148d984c8...` | 6 | 0, 0 | 0, 0, 0 |
+
+In all these records unit `+0x50`, `+0x54` and `+0x58` are 0. The other 8 members of the 11 files hold `+0x50` = 11 or 12 and
+no running action.
+
+**Confidence.** High for the stores, the raw blocks, a cast and a step. Medium for a strike: the same code, no file. Medium for the arms that put a hero back on the map before the
+clearing (`L2.01848`, and for a dying hero `L2.00160`): their callees were not read.
+
+**Unknown.** What those two arms write in the movement block. Run: EN original, win a mission with the hero in a map shop; SAVE in the town.
+
+**Extends.** R2-ENGINE-412, R2-ENGINE-5404, `SAV-1990`.
+
+### R2-ENGINE-6254
+
+EN windows `evidence/nav/r3-rom2en/q8-*.txt`; table `evidence/saves/town2.tsv`.
+
+- Neither `L2.01664` nor `L2.01668` stores a word of the command block: pending `+8`, targets `+0xc`, `+0x10`, `+0x18`, `+0x20`, `+0x28`, spell `+0x30`, structure `+0x68`.
+- They store 0 in the unit's `+0x5c`, `+0x64`, `+0x44`, `+0x68` and `+0x40`.
+- **LOAD.** `L2.03452`, read whole: each of the seven command pointers is looked up; a miss keeps the saved dword. RU `L2.03195` is equal under the mask.
+
+**Original town files**, 11 kept members in six files (the mark is that of R2-ENGINE-6253):
+
+| Command word | Not 0 | Names |
+|---|---:|---|
+| `+0xc` | 9 | no record of the file, in five files |
+| `+0x20` | 7 | no record of the file, in three files |
+| `+0x28` | 7 | the member himself |
+| `+0x30` | 7 | a spell of his own book |
+
+So the enemy or object of the last order is gone and its address stays; the spell of a cast still points to a living spell of the book.
+
+**Confidence.** High: the two bodies store none of these words, and the files agree.
+
+**Unknown.** A command `+0x30` left by a scroll whose reading had begun: no file holds one.
+
+**Amends.** R2-ENGINE-2392 (a target removed by the victory routine stays as the old value in the town save; the in-mission case is unchanged). **Extends.** R2-ENGINE-5293, `SAV-1991`.
+
 ## Second-game order inside one step: linking and unlinking during the actor walk, the unit step in both programs, the party in the actor list, the cast on a friend (EXP-2373)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -31,7 +166,7 @@ what the load reads and which ROM1 grammars still parse, not a new stored byte l
 | R2-ENGINE-6232 | ROM2 RU: the step of one unit makes the same 62 calls in the same order as EN. 38 of its 42 direct callees are equal; the spell apply has two extra tests in RU, the weapon blow one level lower has one. | High | ● active (branch candidate) | [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) |
 | R2-ENGINE-6233 | ROM2 unit step: effects, then health; at 0 or below only fall or death follows. Else the order with its movement, then one arm: blow, cast, sack or building. Kill award and count come after the step, in the walk, at the victim's place. | High / Medium | ● active (branch candidate) | [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) |
 | R2-ENGINE-6234 | ROM2 actor list at a mission start: the map's units, then the party in the order of its player's own unit list. After LOAD: by player, then group, then member, so the party's player comes first (Medium). | High / Medium | ● active (branch candidate) | [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) |
-| R2-ENGINE-6235 | ROM2 computer mage: a Heal or protection for a friend is chosen in the group pass only (direct calls: Medium) and cast in the caster's step. Heal adds health there; a protection reaches the friend in the next tick's effect pass (Medium). | High / Medium | ● active (branch candidate) | [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) |
+| R2-ENGINE-6235 | ROM2 computer mage: a Heal or protection for a friend is chosen in the group pass only (direct calls: Medium) and cast in the caster's step. Heal adds health there; a protection reaches the friend in the next tick's effect pass (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) |
 
 ### R2-ENGINE-6230
 
@@ -193,6 +328,8 @@ So the friend's step decides nothing, and its place in the actor list does not c
 **Builds on.** R2-ENGINE-926, R2-ENGINE-1244, R2-ENGINE-1262, R2-ENGINE-2004, R2-ENGINE-3818, R2-ENGINE-4544, R2-ENGINE-4980, R2-ENGINE-5136.
 
 **Evidence.** [EXP-2373](../experiments/EXP-2373-unit-walk-2/EXP-2373.md) question 6; plans `06`, `07`, `08`; `evidence/derived/reach.tsv`.
+
+**Amended.** R2-ENGINE-6250: a protection reaches the friend in the effect pass of the next tick is High; the list and the order are read in both programs.
 
 ## Second-game left rows set 3: two hands and a shield, signs, death cue, braced weapon, heal list, a target taken away, standing effects, roads, a held scroll, fire light, hidden objects, old bodies, unnamed bytes, long effects, pass count (EXP-2371)
 
@@ -3618,6 +3755,8 @@ member to attack a unit, save during the death frames and again after the body l
 **Evidence.** [EXP-2238](../experiments/EXP-2238-rom2-save-mission/EXP-2238.md) question 5.
 
 **Amended.** R2-ENGINE-5293: the death, settlement and player-removal routines read clear no other unit's command reference (Medium: other removers were not read).
+
+**Amended.** R2-ENGINE-6254: five original town files hold command targets that name no record of the file, so a town SAVE after a victory does hold a command target with no record (High). `L2.11247` and the clearing of `+0xc` on an in-mission death or removal are not read by these files and keep their grades (R2-ENGINE-5293).
 
 ### R2-ENGINE-2393
 
@@ -39170,6 +39309,8 @@ of +0xbbec, narrowed: L2.05851 and L2.00516 do not address it.
 
 **Amended.** R2-ENGINE-2950 reads the EN body at the same vtable slot (+8), `L2.13848`: it is referenced only by its vtable and passes each node's record to `L2.13849`; the RU body `L2.07190` stays unread and no RU/EN equality is claimed; the "no reader" Medium narrows to that slot.
 
+**Amended.** R2-ENGINE-6250: the effect object of a point spell first runs in the effect pass of the tick after the apply.
+
 ### R2-ENGINE-1263
 
 In the actor step's cast arms (R2-ENGINE-1262) the wind-up count c is byte
@@ -43248,7 +43389,7 @@ How long 65535 unit updates are in seconds depends on the unit update period, wh
 | R2-ENGINE-1565 | A ROM2 cast through the unit sender RU L2.02155 stores Session +4 in +0x138: K 1 for 5 or 6 passes, then 3 (Medium schedule, tick order unread); a move or strike also stamps (R2-ENGINE-1206), so K stays 1 while it continues. | High / Medium | ✔ promoted (branch candidate) | [EXP-2190](../experiments/EXP-2190-rom2-building-casters/RESULTS.md) |
 | R2-ENGINE-1566 | A ROM2 mage restores max*(M+100)*K/D hundredths per 16-tick pass, M the +0xe2 value (scaled sum), D its Units MP regeneration (114 of 180 EN rows hold 0, effect Unknown; 2 % and 3 % are for D 50); interval and K as R2-ENGINE-1204. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-2190](../experiments/EXP-2190-rom2-building-casters/RESULTS.md) |
 | R2-ENGINE-1567 | ROM2 cast routine sends a delay of floor(distance / Effect Speed) in the 0x86 message for Delivery 2 spells (5 for rows 10 and 11, receivers unread, Medium), else 0; Euclidean distance of two position words; no server timer reads it. | High / Medium | ✔ promoted (branch candidate) | [EXP-2190](../experiments/EXP-2190-rom2-building-casters/RESULTS.md) |
-| R2-ENGINE-1568 | ROM2 Delivery 2 projectile ctor RU L2.02075 stores floor(distance / Effect Speed) steps; the effect object enters the effect list max(1, floor(d/speed)) steps after the apply (Medium cadence); its own step is Unknown. | High / Medium | ✔ promoted (branch candidate) | [EXP-2190](../experiments/EXP-2190-rom2-building-casters/RESULTS.md) |
+| R2-ENGINE-1568 | ROM2 Delivery 2 projectile ctor RU L2.02075 stores floor(distance / Effect Speed) steps; the effect object enters the effect list max(1, floor(d/speed)) steps after the apply (Medium cadence); its own step is Unknown. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2190](../experiments/EXP-2190-rom2-building-casters/RESULTS.md) |
 | R2-ENGINE-1569 | ROM2 steps from a cast try until the effect object enters the effect list (Medium): wind-up +0x134, plus max(1, floor(d/speed)) for Delivery 2, same for staff, scroll and book; the walk to range is Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2190](../experiments/EXP-2190-rom2-building-casters/RESULTS.md) |
 
 ### R2-ENGINE-1560
@@ -43471,6 +43612,8 @@ second position (`[+0x48]+0x10`, the effect object's position, taken as the targ
 **Unknown.** The first listed step after the effect object enters the list. The run of the original: Fire Arrow at 1 and 7 cells, count steps from cast to damage.
 
 **Evidence.** [EXP-2190](../experiments/EXP-2190-rom2-building-casters/RESULTS.md) question 3.
+
+**Amended.** R2-ENGINE-6250 and R2-ENGINE-6251: the carrier first runs in the pass of the tick after the apply; the inner effect runs in the pass that appends it, or in the next one when the carrier is the last of the list.
 
 ### R2-ENGINE-1569
 
@@ -79193,7 +79336,7 @@ hits of `L2.06310` and of `L2.15715` from it over 1000 ticks and read dword 0 of
 | R2-ENGINE-5133 | ROM2 (EN, RU): map build fills plane one and copies it to plane two; LOAD overwrites both only at the cells of the saved key list. The route mask is 0x41, 0x44 or 0x82 by kind, not by size; larger workers test the whole square. | High / Medium | ✔ promoted (branch candidate) | [EXP-2338](../experiments/EXP-2338-rom2-ai-5/EXP-2338.md) |
 | R2-ENGINE-5134 | ROM2 walk, RU and EN bodies masked-equal: each cell centre empties the local list, so a cell takes one repath; the count to the refresh at 33 restarts, the static route is rebuilt after 17 (limits 32 and 16, Medium). Values at a wall: run. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-2338](../experiments/EXP-2338-rom2-ai-5/EXP-2338.md) |
 | R2-ENGINE-5135 | ROM2 Pointer: server slots are those of Building (+0x1c returns 1, +0x34 returns 1); the client admits it as a CStructure whose structures row has Usable set, which all six Pointer rows 70..75 have (row number as ID Medium). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2338](../experiments/EXP-2338-rom2-ai-5/EXP-2338.md) |
-| R2-ENGINE-5136 | ROM2 tick (EN, RU): extra actors run first, then the area pass, then ordinary actors. An ordinary actor's area is first updated on the next tick (Medium: its insert goes to this list), an extra actor's on the same tick. | High / Medium | ✔ promoted (branch candidate) | [EXP-2338](../experiments/EXP-2338-rom2-ai-5/EXP-2338.md) |
+| R2-ENGINE-5136 | ROM2 tick (EN, RU): extra actors run first, then the area pass, then ordinary actors. An ordinary actor's area is first updated on the next tick (Medium: its insert goes to this list), an extra actor's on the same tick. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2338](../experiments/EXP-2338-rom2-ai-5/EXP-2338.md) |
 | R2-ENGINE-5137 | ROM2 escort arrival (RU, EN): the building found keeps its owner and gives it to the unit; arrival can only finish the quest. The unit's death or the Inn page's request 0xaaaaaaaa can fail it; a death queued before the Inn step wins. | High / Medium | ✔ promoted (branch candidate) | [EXP-2338](../experiments/EXP-2338-rom2-ai-5/EXP-2338.md) |
 | R2-ENGINE-5138 | ROM2 0x433 case (EN, RU): IDs 255, 254, 253 and 250 are tested before the busy bit, so a notice is handled on arrival; an ordinary ID arriving under busy bit 8 is queued and shown at a later close, after the notice. | High / Medium | ✔ promoted (branch candidate) | [EXP-2338](../experiments/EXP-2338-rom2-ai-5/EXP-2338.md) |
 | R2-ENGINE-5139 | ROM2 (EN, RU): at kind 5 the server sends the body's health -10001 (Medium: mask 1 carries it) with its ID still set, then clears +4. The client hides the body by that health (stage 5, no draw), not by the release of the ID. | High / Medium | ✔ promoted (branch candidate) | [EXP-2338](../experiments/EXP-2338-rom2-ai-5/EXP-2338.md) |
@@ -79415,6 +79558,8 @@ area's first slot +0x18 call.
 R2-ENGINE-1740, R2-ENGINE-1789.
 
 **Evidence.** [EXP-2338](../experiments/EXP-2338-rom2-ai-5/EXP-2338.md); directory `EXP-2338-rom2-ai-5`.
+
+**Amended.** R2-ENGINE-6250: the insert of an ordinary actor goes to the list the pass walks: High.
 
 ### R2-ENGINE-5137
 
