@@ -22,6 +22,39 @@ table of `data.bin`, not a stored byte layout.
 `allods2.exe` and censuses of the installed ROM2 maps, scripts, text and sprite files. They describe
 what the load reads and which ROM1 grammars still parse, not a new stored byte layout.
 
+## Second-game runs set 3: the way from a lost mission to the save page (EXP-2372)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ENGINE-6200 | ROM2 EN: while the failure report stands (+0x404 = 9) F2 and message 0x41a open no save page; Escape or Load Game opens the load page, its Cancel leads to the main menu. A lost mission is offered no save (Medium: F2, a click, Escape tried). | High / Medium | ● active (branch candidate) | [EXP-2372](../experiments/EXP-2372-rom2-runs-3/EXP-2372.md) |
+
+### R2-ENGINE-6200
+
+While the failure report stands (+0x404 = 9) F2 and message 0x41a do not open the save page. Escape or Load Game opens the load page; Cancel there leads to the main menu. So a lost mission is offered no save (Medium: only F2, one click and Escape were tried, and no script event behind the report is assumed).
+
+EN `allods2.exe`; application word +0x404 is a set of bits, 1 for a mission, 8 for a dialog (R2-ENGINE-5022).
+
+- **The report.** The failure arm `L2.03289` acts only while application +0x3e8 is 0 and the mode +0x5d8 is 2. It stores +0x3e8 = 1 and shows the page through `L2.03080`, which sets bit 8 (`L2.20096`). So +0x404 is 9 in a mission.
+- **While it stands.** The save arm `L2.02036` and the F2 arm `L2.19917` need +0x404 equal to 1 or 0, the Pause arm at `L2.22352` needs 1, and the Esc arm (`L2.08777`, R2-ENGINE-1181) posts the game menu only at 1 (0x416) or 0 (0x41f). None of them opens the save page at 9.
+- **Its two ends.** The close arm `L2.22353` clears bit 8. Result 0x445 posts 0x41e; every other posts 0x418, the load page (`L2.22354`). Escape gives 0x446 (`L2.22355`), so it leads to the load page too.
+- **The load page's end** (`L2.22356`) clears bit 8. Ok posts 0x419. Otherwise it posts 0x421 with no session object, 0x41e when application +0x43c is 0xff, and nothing in every other case.
+- **+0x43c** is the number of the last script event (`L2.22357`), or -1 from the town load (`L2.22358`) and the mission entry (`L2.22359`). The sweep of 587,436 decoded instructions holds these three stores and no other.
+- **A defeat stores 0xff there.** The arm of the server's defeat record 0xb4 (`L2.03245`) posts 0x433 with the number 0xff and the reason (`L2.22360`, `L2.22361`). So Cancel after a defeat posts 0x41e, the main menu.
+  The other sender of 0x433 (`L2.22362`) passes the number of a script event.
+- **One run** (launch 1: mission 10, the hero's health word +0x94 written from 29 to -40; 4 ms before it his Body word +0x84 was written to -40 by mistake). The report has two buttons, Exit to Main Menu and Load Game. F2 reached `L2.19917` with +0x404 = 9 and opened nothing; a click where Save lies in the game menu did nothing.
+  Escape opened the load page with +0x43c = 0xff. Cancel led to the main menu: +0x404 = 0x80, +0x3e8 still 1, and F2 did nothing there. The save arm was not reached. After a LOAD of `set1/game0006` (written by the GOG original) +0x3e8 was 0 and the save page opened as usual.
+- **+0x3e8** has three stores: 1 at `L2.22363`, 0 at `L2.22364` and `L2.22365`.
+
+**Confidence.** High for the arms, their tests, the stores in the swept instructions and the way to the main menu, which the run shows and the listings state. Medium that no other way to a save exists after a defeat: the run tried F2, one click and Escape; other keys were neither tried nor read, and a script event arriving behind the report is not excluded.
+
+**Unknown.** Whether a script event that arrives while the report stands puts its own number into +0x43c; Cancel would then post nothing.
+
+**Builds on.** R2-ENGINE-5022, R2-ENGINE-4878, R2-ENGINE-1304, R2-ENGINE-1181, R2-ENGINE-439, R2-ENGINE-629.
+
+**Amends.** R2-ENGINE-4879: after a defeat +0x404 is 9 while the report stands, and 0x80 after Cancel of the load page.
+
+**Evidence.** [EXP-2372](../experiments/EXP-2372-rom2-runs-3/EXP-2372.md) question 1; plans `01`, `02`, `03`; `evidence/native/01` to `03`; `evidence/runs/launch-01.tsv`.
+
 ## Second-game laid effects, two of one spell, and a member's running action over the mission's end (EXP-0777)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -394,6 +427,8 @@ So the friend's step decides nothing, and its place in the actor list does not c
 **Amends.** R2-ENGINE-5832: the dead cue comes only with the step from state 0 to 1.
 
 **Builds on.** R2-SESSION-195, R2-ENGINE-721, R2-ENGINE-804, R2-ENGINE-863, R2-ENGINE-3814.
+
+**Amended.** One run (EN, mission 10, launch 2 of [EXP-2372](../experiments/EXP-2372-rom2-runs-3/EXP-2372.md)) agrees. The hero's staff brought two squirrels from 11 to -5 and from 5 to -3: the dead cue came with the state change and its sound started 3 ms later. A Troll.4 killed two in one blow, 20 to -99 and 20 to -64: only the cue with n = 1 and its sound, no dead cue. The squirrels were made by the chat code `#summon` and belonged to the hero's player. The two kinds of kill differ in attacker and in size of blow together, so the run agrees with the arms and does not itself separate depth from them; a one-blow kill by the hero was not made. 'Sound started' is the start call at `L2.02166`; the recording was not analysed, so what is heard stays Unknown.
 
 **Evidence.** [EXP-2371](../experiments/EXP-2371-left-rows-3/EXP-2371.md) question 4; plan `02`.
 
@@ -37836,7 +37871,7 @@ So a per-cell field is rebuilt at LOAD only if LOAD reaches the positioning rout
 | R2-ENGINE-1166 | ROM2 Effect slots use ID specials or 50 tag arms; clamps and packed overwrites limit reversibility. | High / Medium | ✔ promoted | [EXP-2157](../experiments/EXP-2157-rom2-effect-meet/) |
 | R2-ENGINE-1167 | ROM2 renewal keeps the less negative magnitude; speed-arm examples are conditional on recomputation. | High / Medium | ✔ promoted | [EXP-2157](../experiments/EXP-2157-rom2-effect-meet/) |
 | R2-ENGINE-1168 | ROM2 different Effect IDs can coexist; IDs20/28 cancel, while the read ID14/15 slots use opposite predicates. | High / Medium | ✔ promoted (amended) | [EXP-2157](../experiments/EXP-2157-rom2-effect-meet/) |
-| R2-ENGINE-1169 | ROM2 parsed timed item Effects retaining ID0 merge by that ID even when their tags differ (Medium). | High / Medium / Unknown | ✔ promoted | [EXP-2157](../experiments/EXP-2157-rom2-effect-meet/) |
+| R2-ENGINE-1169 | ROM2 parsed timed item Effects retaining ID0 merge by that ID even when their tags differ (Medium). | High / Medium / Unknown | ✔ promoted (amended) | [EXP-2157](../experiments/EXP-2157-rom2-effect-meet/) |
 | R2-ENGINE-1170 | ROM2 item-child start/end call slots40/44 directly; complete item/spell contribution independence is Unknown. | High / Medium / Unknown | ✔ promoted | [EXP-2157](../experiments/EXP-2157-rom2-effect-meet/) |
 | R2-ENGINE-1171 | ROM2 read bodies write Effect words40/42 during construction, renewal and ticking; other-writer census is Unknown. | High / Unknown | ✔ promoted | [EXP-2157](../experiments/EXP-2157-rom2-effect-meet/) |
 
@@ -38013,6 +38048,11 @@ Conditional on a parsed timed child reaching attach with ID0, two such children 
 **Unknown.** Which installed potion rows are timed, exact IDs at delivery and whether every producer retains constructor ID0. Read the data, full constructor/parser chain and producer-to-use call path before claiming a shipped-potion rule.
 
 **Amends.** R2-ENGINE-403's limited Effect flag/tag boundary is narrowed to these read stores and the conditional collision. Its class/factory/value-helper Unknowns are not upgraded.
+
+**Amended.** One run (EN, launch 2 of [EXP-2372](../experiments/EXP-2372-rom2-runs-3/EXP-2372.md)) shows the merge with shipped potions. All four reach attach from `L2.22366` with ID 0 and source 0, flags 1: Health Regeneration tag 8, 100, 960 steps; Fighter Bonus tag 8, 250, 1920; Mana Regeneration tag 0x0b, 100, 960; Mage Bonus tag 0x0b, 250, 1920.
+Alone, the first raises the unit's word +0xde by 100 and the third raises +0xe2 by 100. With Health Regeneration running, Mana Regeneration changed neither word, and Mage Bonus (its tip says mana regeneration +250%) raised +0xde to 250 and left +0xe2 at 0; the record kept tag 8. With Fighter Bonus running (817 steps left), Health Regeneration left one record of value 250 and 960 steps.
+With Mana Regeneration drunk first and Health Regeneration second (Mage Bonus was not tried in this order) the record kept tag 0x0b, +0xde stayed 0 and the time went from 686 back to 960.
+The Body and Mind potions are not timed: flags 8, value 1, duration 0. Each raised its characteristic by 1 (Body 19 to 20, Mind 43 to 44), so the Body and Mind example above does not occur with them. The potions were made by chat codes. Health on each tick is not recorded in the tables, so that part of question 10 stays Unknown. One run: the values are Medium. For these six potions the run answers the Unknown above; the other rows stay Unknown. Rows: `evidence/runs/launch-02-potions.tsv` of that experiment.
 
 **Evidence.** EXP-2157 RESULTS section7; generated *-blank, *-parser-1/2, *-item-use and attach listings.
 
@@ -50231,7 +50271,7 @@ hero, a recruit and a summoned creature; record the caller and argument 2.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ENGINE-2480 | RU and EN store saver walk (RU L2.11561, EN L2.11565) sorts and flags the root (when its count is nonzero) and follows only the record at index first+count; sorts a parent only if reached that way and (flags & 0x40000001) == 1. | High / Medium | ● active | [EXP-2242](../experiments/EXP-2242-rom2-store-outpost/EXP-2242.md) |
+| R2-ENGINE-2480 | RU and EN store saver walk (RU L2.11561, EN L2.11565) sorts and flags the root (when its count is nonzero) and follows only the record at index first+count; sorts a parent only if reached that way and (flags & 0x40000001) == 1. | High / Medium | ● active (amended) | [EXP-2242](../experiments/EXP-2242-rom2-store-outpost/EXP-2242.md) |
 | R2-ENGINE-2481 | RU and EN store records: bit 0 is stored as 1 by the section creator, root constructor and text parser's inline root, by none of ten adders; bit 30 only by delete within the routines scanned; relocation writes leaves first. | High / Medium | ● active | [EXP-2242](../experiments/EXP-2242-rom2-store-outpost/EXP-2242.md) |
 | R2-ENGINE-2482 | RU and EN store sort: the comparator returns the byte compare of the two 16-byte names, -1 below, +1 above, 0 equal; the library sort orders ascending; not stable by the partition's swaps (swap body unread, Medium); EN equals RU. | High / Medium | ● active | [EXP-2242](../experiments/EXP-2242-rom2-store-outpost/EXP-2242.md) |
 | R2-ENGINE-2483 | RU and EN 15-character name compare: the arm for a nonzero [L2.11455]+8 compares byte pairs through a helper (body unread; folds case Medium); two writers per root by one scan; initial value, callers unread; 16-byte names cut or run on. | High / Medium / Unknown | ● active | [EXP-2242](../experiments/EXP-2242-rom2-store-outpost/EXP-2242.md) |
@@ -50258,6 +50298,8 @@ Consequences. The root is sorted and flagged whenever its count is nonzero; the 
 **Builds on.** R2-ENGINE-2462, R2-SESSION-021.
 
 **Evidence.** [EXP-2242](../experiments/EXP-2242-rom2-store-outpost/EXP-2242.md) question 1; `experiments/EXP-2242-rom2-store-outpost/evidence/native/02`, `evidence/derived/ru-en-pairs.tsv`.
+
+**Amended.** R2-SESSION-900 reads the parents of 25 original saves: the header flags are 0x11, the root is in name order and flagged; no section is flagged, and some (`GameOptions`, `Fog`, `Prj16`) are out of name order.
 
 ### R2-ENGINE-2481
 
@@ -75498,7 +75540,7 @@ unit.
 | R2-ENGINE-4876 | ROM2 EN footprint clear `L2.03585` and set `L2.03584` are called only from `L2.03569`, which has 14 direct call sites in 9 routines and no pointer-table reference. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
 | R2-ENGINE-4877 | ROM2 EN application object `+0x598` (the save driver's pair object) is reached by 25 `add reg, 0x598` sites, 23 in 14 routines and 2 outside any inventory function; the methods called are named by address, their row semantics unread. | Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
 | R2-ENGINE-4878 | ROM2 EN save page command 0x41a opens the page only when application `+0x404` is 0 or 1 and otherwise does nothing; F2 posts it only then and with `+0x5d8` = 2; the menu child with command 0x41a gets slot `+0x1c`(1, 0) in modes 0 and 1. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
-| R2-ENGINE-4879 | ROM2 EN the save page arm and the F2 arm test no mission outcome: only application `+0x404` (0 or 1) and, for F2, `+0x5d8` = 2. | Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
+| R2-ENGINE-4879 | ROM2 EN the save page arm and the F2 arm test no mission outcome: only application `+0x404` (0 or 1) and, for F2, `+0x5d8` = 2. | Medium | ● active (amended) | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
 | R2-ENGINE-4880 | ROM2 EN Player numbers past 31 come, in the registration body read, only from the counter for a Player with `+0x2c` = 0; the map builder stores `+0x2c` = 1 before registering, the join routine `L2.00195` stores 0. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
 | R2-ENGINE-4881 | ROM2 RU death-drop chain `L2.01811`, `L2.05620`, `L2.05621` equals EN `L2.01810`, `L2.08463`, `L2.09685` under operand masking, 20 of 20, 28 of 28 and 145 of 145 positions; the wrapper returns at once when the sack add returns 0. | High / Medium | ● active | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
 | R2-ENGINE-4882 | ROM2 EN message 0x412 (hero panel `+0x70` toggle) is sent by two routines of the panel class: `L2.19859` on message 9 with `+0x404` bits 0x200 and 0x400 clear, and `L2.05166` on a pointer event inside a rectangle. | High / Medium | ● active (amended) | [EXP-0718](../experiments/EXP-0718-div-research-4/EXP-0718.md) |
@@ -75716,6 +75758,8 @@ when `+0x404` is then 0 or 1.
 **Confidence.** Medium: the value of `+0x404` after Continue was not read, nor the panel's own menu.
 
 **Unknown.** `+0x404` after Continue on the victory panel; what LOAD of such a save shows.
+
+**Amended.** R2-ENGINE-6200: while the failure report stands +0x404 is 9 and neither arm opens the page; Cancel of the load page behind it leads to the main menu, 0x80.
 
 ### R2-ENGINE-4880
 
@@ -84012,6 +84056,8 @@ are written through the object's pointer. Medium for the play in which the windo
 **Builds on.** R2-ENGINE-4488.
 
 **Evidence.** [EXP-2351](../experiments/EXP-2351-rom2-client-5/EXP-2351.md) question 3; `evidence/native/03`, `12`, `14`.
+
+**Amended.** One run of the RU program (set H2 of [EXP-2372](../experiments/EXP-2372-rom2-runs-3/EXP-2372.md)): the shipped main menu opens the window by its globe (button 5, which posts 0x487 by R2-ENGINE-437; the message was not probed). Seen on frames that are not in the repository. The EN menu was not tried. It holds an address, three game types, a choice of page or hat, login, password and a box to keep them. The game types are grey with the page chosen and live with the hat. It has no field for the address of one server. It was closed by Cancel; what 0x488 does stays Unknown.
 
 **Amended.** R2-ENGINE-5677: the EN program has the object too, at the same place, with `hatip` and `ishat` alone. The other fields
 are in RU only.

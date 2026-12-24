@@ -906,6 +906,13 @@ any mode. Delete asks for confirmation and removes the file. The main menu
 disables Load Game when no `game*.sav` exists in that directory.
 — R2-SESSION-179, R2-ENGINE-440, R2-ENGINE-437
 
+In EN F2 and message 0x41a do not open the save page while the failure report
+of a mission stands. Load Game and Escape lead to the load page. Cancel
+there leads to the main menu, because a defeat stores 255 as the number of the
+last event. So a lost mission is offered no save (Medium: one run tried F2, one
+click and Escape).
+— R2-ENGINE-6200
+
 Over the immediate stores of the displacement in the EN and RU `.text` (22
 forms), the mode word is stored 2 at two sites only (the new campaign and a
 load path); the other immediate stores are 0, 1 and 3. That the label is
@@ -937,6 +944,13 @@ encoder, the REG writer) are unread, so their effects are Medium.
 The dead list is written by an unread virtual slot (Medium), and the Player
 list writer is unread (Medium). Field meanings of the head members and the
 trailer remain Unknown. — R2-SESSION-284
+
+In 25 original saves the REG store starts 256 bytes after `blobEnd`. Its root
+is in name order with header flags 0x11; no section is sorted, and
+`GameOptions` keeps the order Wimpy, ShowHP, FlyingHP, Formation, Speed,
+ShowTimeFlow. A town save holds 22 records, a mission save 28, or 45 in one
+file with a `Prj16`. The place of `Objects/Group0..9` was not seen.
+— R2-SESSION-900
 
 The REG store of a town SAVE holds `CurrentState/InBattle` (application
 `+0x404` bit 0; 0 in the four town files, the writers of the bit are
@@ -2145,6 +2159,12 @@ A parsed timed item child retaining constructor ID0 meets another ID0 even
 with a different tag; renewal uses the old tag. This source composition is
 Medium: blank and item-use bodies are complete, parser prefixes and helpers
 are incomplete, and shipped timed-potion rows were not read. — R2-ENGINE-1169
+
+One EN run shows it with shipped potions: Health Regeneration and Fighter Bonus
+(tag 8, values 100 and 250) and Mana Regeneration and Mage Bonus (tag 0x0b,
+same values) share one record. The running one keeps its tag, so Mage Bonus
+drunk over Health Regeneration raises health regeneration to 250 and mana
+regeneration not at all. Body and Mind are not timed, flags 8. — R2-ENGINE-1169
 
 Item child-start/end call slots40/44 directly. Additive item/spell modifier
 algebra is conditional; complete recomputation and independence are Unknown.

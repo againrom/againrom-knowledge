@@ -20,6 +20,31 @@ routines of `allods2.exe` statically; see `experiments/EXP-2005-rom2-save-format
 `experiments/EXP-2005-rom2-save-format/evidence/operands.tsv`; the decompiled bodies are not
 committed and are reproducible only by running `tools/ghidra/DecompAddrs.java` at the cited addresses.
 
+## Place and order of the REG section in original saves (EXP-2372)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-900 | ROM2: in 25 original saves the REG section starts right after the 256-byte label. Root children stand in name order; no section is flagged as sorted, three are out of it. A town save holds 22 records, a mission save 28, one of them 45. | High / Medium | ● active (branch candidate) | [EXP-2372](../experiments/EXP-2372-rom2-runs-3/EXP-2372.md) |
+
+### R2-SESSION-900
+
+Population: the 25 files of the sets 1 to 3 of `experiments/EXP-2341-rom2-saves-1/evidence/data/save-inputs.tsv`, written by the GOG original: 11 of towns, 14 of missions.
+
+- **Place.** In all 25 the magic 0x31415926 stands once, 256 bytes after `blobEnd`. So the order is header, encoded document, label, REG section, then 4,540 to 4,708 bytes for the pairs, the Scenario record and the nine blocks (R2-SESSION-283).
+- **Root, town:** `Character`, `CurrentState`, `GameOptions`, `Inventory`, `Objects`, `SpellBook`, `View`; 22 records.
+- **Root, mission:** the same with `Fog` after `CurrentState` and `Projectiles` after `Objects`; 28 records. One file, set1/game0006, holds 45: a `Prj16` with 16 entries stands between `Objects` and `Projectiles`.
+- **Entries as stored:** `Character` Name; `CurrentState` InBattle; `Fog` FirstState, Data; `GameOptions` Wimpy, ShowHP, FlyingHP, Formation, Speed, ShowTimeFlow; `Inventory` IsOpen; `Objects` Selection; `Projectiles` FreeIndex, IDs; `SpellBook` IsOpen, Pressed, Shortcuts; `View` X, Y.
+- **Sorting.** The header flags are 0x11 in all 25: the root is marked as sorted. No section carries bit 0x10. `GameOptions` in all 25, `Fog` in the 14 and `Prj16` are out of name order. The other sections agree with name order by their few names.
+- This is what the walk of R2-ENGINE-2480 gives: it sorts the root and then looks at one record, the first child of the first section, here the leaf `Character/Name`.
+
+**Confidence.** High for the 25 files. Medium that every original save has this order: it rests on R2-ENGINE-2480 and on key sets seen here. No file holds an `Objects/Group0..9`, so their place is not seen.
+
+**Unknown.** The place of `Group0..9`. Run: number a unit, save, read the file.
+
+**Builds on.** R2-ENGINE-2480, R2-ENGINE-2462, R2-SESSION-283, R2-SESSION-285.
+
+**Evidence.** [EXP-2372](../experiments/EXP-2372-rom2-runs-3/EXP-2372.md) question 21; `regorder.py`; `evidence/data/regplace.tsv`, `evidence/data/regentries.tsv`.
+
 ## Mission save fields and their restore (EXP-2238)
 
 | ID | Claim | Confidence | Status | Evidence |
