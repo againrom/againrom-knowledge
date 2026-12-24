@@ -282,3 +282,7 @@ play). — `ANIM-436`
 
 Command 0x23 needs the Player, a first unit in his list and an amount above 0 and within the purse. It tests nothing else of the unit. The sack goes to the
 wanted cell when that is within 2 cells of the unit on both axes, else to the unit's own cell (ITEM-362, High).
+
+## Ten named questions about the first game
+
+- First game: a sack on the centre of cell (cx, cy) has its 32 x 32 picture at x = 32(cx - view), y = 32(cy - view) - ground height - 4. The shadow has the same y and its x is less by trunc(16 tan a), a the reduced angle of the light: left for a positive angle, right for a negative one (the centre as its place: Medium) (ITEM-410, High / Medium).

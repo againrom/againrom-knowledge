@@ -6173,3 +6173,25 @@ Windows `q6-*`; census `q6-copy-callers`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `ITEM-STACK-003`, `ITEM-187`, `ITEM-EFFSPLIT-074`.
+
+## Ten named questions about the first game (EXP-0784)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-410 | ROM1: a sack of size 32 x 32 on the centre of cell (cx, cy) is drawn at x = 32(cx - view), y = 32(cy - view) - ground height - 4. Its shadow: same y, x less by trunc(16 tan a): left for a light angle above 0, right below 0 (centre: Medium). | High / Medium | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
+
+### ITEM-410
+
+Windows `q4-*` of `evidence/windows.tsv`. Class of `R1014`: table `L10100`, picture slot `+0x28` = `R1795`, shadow slot `+0x2c` = `R1796`.
+
+- **Place.** `R0614` makes px = (X >> 3) - 32 vx and py = (Y >> 3) - 32 vy from the point X, Y in 1/256 cell and the first cell of the view (vx, vy). The ground height g is the bilinear mix of the four signed corner bytes at the point (`ANIM-550`).
+- **Picture.** x = px - trunc(w / 2). y = py - g - trunc(h / 2) - 4. The 4 is the only constant. w and h come from slots `+0x20` and `+0x24` of the sheet `[L10109]`; every frame is 32 x 32 (`ITEM-321`).
+- **Centre of a cell.** With X = 256 cx + 128: x = 32(cx - vx) + 16 - trunc(w / 2), y = 32(cy - vy) + 16 - g - trunc(h / 2) - 4.
+- **Second sheet.** With `[L04367]` not 0 the smoothing sheet `[L12102]` is drawn at the same place.
+- **Shadow.** The same y. x is that of the picture minus trunc(trunc(h / 2) * tan a). a is the light's angle after `R1820`: -0.05 for an angle between -0.05 and 0, +0.05 for one between 0 and +0.05, else two thirds of the angle (`TERR-LIGHT-112`). A positive angle moves the shadow to the left, a negative one to the right. The rows are sheared by
+  trunc(65536 tan a) in 1/65536 pixel. The routine draws both sheets, the first at level `[L04368]` and the second at `[L04335]`, and tests no option; the Shadows option gates the call (`ANIM-575`). The last argument is 0.
+- **Frame.** The number of the message, at most 5.
+
+**Confidence.** High for both slots and the place routine. Medium that a sack stands on the centre: the client takes the point from message 0x7a as it is, and the writer of the server's point was not read.
+
+**Extends.** `ITEM-321`, `ANIM-550`, `TERR-LIGHT-112`.

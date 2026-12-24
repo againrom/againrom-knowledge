@@ -1787,7 +1787,7 @@ Windows `evidence/nav/r2-rom1/q11-*.txt`; list `evidence/editor/checks.txt`, mad
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TRIG-309 | ROM1: when a map gives one number to two units, players, groups or structures, its script uses the last one entered (Medium which structure is last: the order of their list was not read). Items have no number. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+| TRIG-309 | ROM1: when a map gives one number to two units, players, groups or structures, its script uses the last one entered (Medium which structure is last: the order of their list was not read). Items have no number. | High / Medium | ● active (branch candidate, amended) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
 
 ### TRIG-309
 
@@ -1813,3 +1813,29 @@ Windows `q13-*`.
 **Unknown.** Whether a shipped map has such a pair of structures or players.
 
 **Extends.** `UNIT-BIND-131`, `AI-366`.
+
+**Amended.** `TRIG-315` reads the writer of the list of structures: new ones go to its end in the order of the type-4 records, so at the load of the map the last record of the file wins. High for the order.
+
+## Ten named questions about the first game (EXP-0784)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-315 | ROM1, map load: the script binder walks structures in the order of the type-4 records; of two with one number the last wins. Those of an .ini and outposts are appended after the walk, outside its table. Order after a LOAD: not read. | High / Medium | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
+
+### TRIG-315
+
+Windows `q1-*` of `evidence/windows.tsv`.
+
+- **File to array.** The map reader `R0478` reads each type-4 record and puts it at the end of the array at map `+0x304` (`L25091`).
+- **Array to list.** The map load `R0128` calls `R0489` (site `L09682`). It goes through that array from index 0 upwards, makes a Shop or a Building for each record, stores the record's number at `+8`
+  (`L14613`) and gives it to the list `[world+0x24]` through `R1337`. The insert `L18982` links the new node behind the old last one; only an empty list takes it as its head.
+- **Binder.** `R0067` is called later in the same load (`L00959`). It takes the head of that list, steps by the link to the next, finds or makes the key `+8` in its table and writes the object over what stood there.
+- **Result.** The walk is the order of the records. At the load of the map, of several records with one number the last wins. Shops and Buildings share the list and the rule.
+- **Later entries.** They are appended after the walk (`L25092` to `L25093`) and do not enter that table at a map load. The outposts the binder makes itself (`L17016`), those of a multiplayer map (`R1603`) and structures of a mission `.ini` (`L17018`) go to the same end after the records of the map.
+- **LOAD.** The restore of a SAVE calls the binder too (`L01841`), over the list the SAVE gives back. The order of the restored list was not read, so which of two equal numbers wins after a LOAD is Unknown; structures added after the map load can be among them.
+
+**Confidence.** High for the order, the end and the overwrite. Medium that nothing takes a structure out of the list between the two calls: the routines between them were read for calls on this list only.
+
+**Unknown.** Whether a shipped map holds two structures with one number.
+
+**Amends.** `TRIG-309`: the order inside the list of structures.

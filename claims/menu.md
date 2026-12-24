@@ -6812,3 +6812,80 @@ Windows `q6-*` of `evidence/windows.tsv` (plans r17 to r19).
 **Confidence.** High: the slots, the opening and the closing are read to their ends.
 
 **Extends.** `MENU-DOC-009`, `MENU-178`, `MENU-346`.
+
+## Ten named questions about the first game (EXP-0784)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-592 | ROM1, item held, one unit selected: a release after a press on the pack strip changes no selection. After a press on the map a click selects nobody; only a frame over an own unit does. The unit under the pointer is never tested for it. | High / Medium | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
+| MENU-593 | ROM1 statistic panel, right column (x 0x4a to 0x9e, y 0x7a to 0xab): from level 6 the hover text of row r is main.txt slot 176 + r (r 0 to 4), for every unit type. At level 7 the left column answers first for x below 0x50. | High | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
+| MENU-594 | ROM1 documents panel is silent: opening, turning a page or a document, OK and closing ask for no sound, and neither do the methods of the document records (Medium for the system calls and the repaint of the screen). | High / Medium | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
+
+### MENU-592
+
+Windows `q2-*` of `evidence/windows.tsv`. View table `L03067`: press `L22931`, release `R0239`, double click `L25084` (goes to the press).
+
+- **Press on the map** starts the frame and confines the pointer. It changes no selection and tests no unit. It is the only place that sets the word `[L00210]`.
+- **(a) Button down on the strip.** The word is 0, so the release does not call the click dispatcher `R0211`. No call that changes a selection is on that path. It sends the item (command 0x22, or 0x23 for gold) and
+  empties the pointer.
+- **(b) Button down on the map.** The release ends the frame, sets the cursor anew (`R0219`) and calls `R0211`.
+  - Frame no wider and no higher than `[L00618] * 10 / 640` pixels: a click. The rectangle is first normalised (`L25085`, `R2311` exchanges the edges where they are the wrong way round), and both sides are then right - left and bottom - top. So the direction of the drag does not matter.
+    With a unit selected the dispatcher only compares the cursor in use with its order cursors, and six of them lead to the selecting routine `R0212`.
+    With an item held the cursor is the item's own picture, or the sack cursor `[L01212]` over an own hero within 2 cells. Neither is an arm. So nobody is selected.
+  - Larger frame: `R0212`. Without Shift it needs an own unit (owner = `view+0x9b4`, no structure) more than half covered; with none it returns and changes nothing. With one it clears the flag of every object and sets it on the covered own units.
+    Clearing the holder gives the item back to the pack (`L13346`), so the release then has nothing to drop.
+  - With Shift nothing is cleared and each covered own unit changes its flag. If the count is then not 1 and the item is still held, the release sends no command and only empties the pointer.
+  - After either frame the selection is counted (`R0082`). With the Ctrl latch `[L00632]`, one unit selected and a group number at its `+0x80`, the whole group is selected (`R1682`).
+- **The unit under the pointer** (`view+0x98c`) is tested for the drop only: bit 0 of `+0x18c` and at most 2 cells from the holder on both axes give its cell as the target.
+
+**Confidence.** High for the three routines and their conditions. Medium that a held item always has a cursor object of its own: each such object makes its picture anew, and no route that gives it one of the shared cursors was found.
+
+**Unknown.** The run behind `MENU-524` selected a hired man by such a click; nothing in these routines gives that. Run: EN, one hero selected, a scroll held; press and release on a hired man without moving the
+pointer, once with the hero more than 2 cells away; read the frame word, the cursor `[L00619]` and the selected flags before and after.
+
+**Extends.** `ITEM-366`, `MENU-524`, `UNIT-440`, `MENU-542`.
+
+### MENU-593
+
+Window `q3-*` of `evidence/windows.tsv`: `R0916`, read whole. Texts by `tools/uitext`. x and y from the corner of the panel.
+
+The routine gives nothing right of x 0x9e. The level is 7 for a unit without owner, for one whose owner has bit 8 of his row, or with `[L01661]` set; else it comes from the table of the known monsters.
+
+| y | x | Level | Slot | Unit types |
+|---|---|---|---|---|
+| 0x70..0x79 | from 0x4a | 6, 7 | 169 | all |
+| 0x7a..0xab | 0x4a..0x9e | 6 | 176 + row | all |
+| 0x7a..0xab | 0x50..0x9e | 7 | 176 + row | all |
+| 0x7a..0xab | 0x4a..0x4f | 7 | 171 + row; 176 + row for types 0x17, 0x18 | as said |
+| 0xae..0xb7 | 0x10..0x8f | | 165 | own hero |
+| 0xba..0xc3 | 0x10..0x8f | | 170 | own hero |
+| 0xae..0xb7 | 0x10..0x8f | | list of the spells, names from slot 192 | no hero, spell mask `+0x1c` not 0 |
+| 0xc8..0xdb | 0x29..0x77 | 2 and more | 166 + (y - 0xc8) / 10 (slots 166 and 167) | all; tested before the rows |
+
+- Row = (y - 0x7a) / 10, five rows of 10 pixels.
+- Slots 176 to 180 are the texts of the five magic spheres. The captions drawn in these rows are slots 41 to 45 under the heading for resistance. The hover text names the sphere, not the resistance.
+- Own hero: bit 0 of `+0x18c` and owner = `view+0x9b4`.
+- Between the listed bands the routine gives nothing.
+
+**Confidence.** High: one routine, read to its end.
+
+**Extends.** `TEXT-209` (a claim of the text ledger, whose number range was not open).
+
+### MENU-594
+
+Windows `q8-*` of `evidence/windows.tsv`; census `q8-play`, all calls of the sound start `R0386`.
+
+- **Opening.** Message 0x463 (`L22650`), `R1165`, then the panel's slot `+0x80` = `R2347`. It loads eleven pictures and the documents.
+- **Turning.** Move `L24959`, press `L24960`, release `L23008`; forward `R1163`, back `R1164`.
+- **Closing.** `L25086` sends 0x445 to the panel; `R0716` calls the slot `+0x84` = `L24956` and posts 0x44c; its arm in `R0709` (`L25087`) clears bit 0x4000, sends 0x408 to the right column and paints. The three
+  widgets that take 0x408 store one word each (`MENU-180`).
+- **Records.** Load `R1292`, free `L23121`, line forward `R1161`, line back `R1162`, paint `R2322`.
+- **Key.** The hidden button (`R0713`) posts 0x445 on Enter.
+
+None of these holds a call of `R0386` or reads the list of sounds `[L01636]`. A closure over the direct calls and jumps from all slots of the panel's table reaches 274 routines, and none of the 19 routines that name that list is among them.
+
+The senders of 0x463 found are the use of an item on the figure (`R0240`) and two builders of controls. None of them starts a sound itself.
+
+**Confidence.** High for the routines named. Medium for the rest: calls through a table inside the pictures, the paint of the other widgets and the library were followed by the registry's listings only.
+
+**Extends.** `MENU-591`, `MENU-DOC-009`, `MENU-180`.

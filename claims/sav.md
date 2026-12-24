@@ -22733,3 +22733,54 @@ Windows `q10-*`; census `q10-members`, `q10-serializers`, `q10-orphan-callers`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `SAV-BLOCK-011`, `SAV-CELLREC-017`, `SAV-CELLLOAD-109`.
+
+## Ten named questions about the first game (EXP-0784)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2017 | ROM1, five original start files: 29 record fields have no origin found: 15 no store in the constructors read, 14 in player 1's Groups. Many Unit and Human fields only repeat per map record and row (Medium). No cost or height plane. | High / Medium | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
+
+### SAV-2017
+
+Population: the 5 original-authored files of `SAV-1248`'s start class (SHA-256 and counts in `evidence/start/files.tsv`), on maps 20, 10 (two files), 41 and 30. Records: 136 Units, 71 Humans of the map, 8 Humans brought in,
+118 Buildings, 19 Sacks, 27 Players, 82 Groups, 35 Diaries. `startfields.py` reads each field and compares it with the EN install's map and `Data.bin`; `evidence/start/fields.tsv` has one row per field (runs of equal constant
+bytes joined) with the count, the distinct values, the source, the rule and the records that match. No byte of a file is copied. `Data.bin` columns are numbered from 0 after the name.
+
+**What the rules give.**
+
+- **Unit.** 136 of 136 records stand on the cell of the type-6 record with their number (`+08`) and match it. 23 fields equal a Units column, or the constructor's value where the cell is -1. `+a6`, `+b4`, `+b5` and `+be` are the column
+  plus the modifier of the worn weapon; `+a4` is 256 times the sight column. The other varying fields have one value for each pair of map record and row (11 pairs, all repeated).
+- **Human of the map.** The same with the Humans columns. Mover `+0a` equals the column on 68 of 71; on three records of one row it is 22 for 21, and so is the speed `+8c`. The derived fields have one value for each pair: 16 pairs repeat
+  (64 records), 7 records are single and test nothing.
+- **Building.** All 118 match the type-4 record in file order: cell, kind (`+0e`, `+40`), number, owner. `+44` is column 3; `+42` is the same, or 0 where the placement word is 0. `+48`, `+60`, `+61`, `+64`, `+68` are columns 2, 0, 1, 4, 5; kind 0x21 has its size from the map.
+- **Sack.** Cell, gold `+3c` and number of items equal the type-8 record on 19 of 19. The value `+1c` is the sum of the items' values plus the gold.
+- **Player.** `+04` and `+08` are the place of the type-5 record, `+44` its colour + 1, `+28` its control word; the name is the record's, except for the human. All else is constant for the computer's Players: `+58` 95, and 32 bytes at `*(+30)` that are 0 but for a last byte 2.
+- **Group of the map.** 75 of 75 hold exactly the type-6 records of their owner and group number (`+1c`). The cell and the fine point in the AI block are the centre of the members, `+2b` their greatest sight, `+2d` and `+38` the greater of `+2c` and 8.
+- **Diary.** 119 pairs (0, 1024). Only 3 of the 35 differ, in 12 elements.
+
+**Fields with another origin.** The facing (mover `+00`, `+01`) is a random draw (`SAV-1213`). Runtime numbers are given at the build (`SAV-ID-015`). Record keys, owner keys, the terrain key and the list pointer in the order block are live addresses.
+
+**Brought in.** 8 Humans of player 1 match no map record. 85 of their fields, and `+10`, `+38` (money), `+48` and the name of the human Player, vary from file to file and come from the character, not from this mission's map.
+
+**Fields with no origin found (29).**
+
+| Record | Field | Nonzero |
+|---|---|---:|
+| Unit | position `+06`; `+bc`; `+bd`; `+12a`; `+12b`; `+6c` | 21, 61, 33, 11, 11, 57 of 136 |
+| Human of the map | position `+06`; `+6c` | 16, 4 of 71 |
+| Building | position `+06`; Token `+0c`; `+46` | 16, 82, 14 of 118 |
+| Sack | position `+06`; Token `+08`, `+0c`, `+0e` | 1, 7, 5, 3 of 19 |
+| Group of player 1 | `+1c`; AI `+0a`, `+0b`, `+24`..`+2c`, `+44`, `+48` | 5; 4, 4, up to 4, 3, 6 of 7 |
+
+The first four rows are 15 fields. No constructor window (`q10-*`, plan r8) has a store to them: `R0185`, `R0160`, `R0184` and `R0180` for the actor, `R1577` (22 of the 24 saved bytes) for `+bc`, `+bd`, `+12a`, `+12b`, `R0923`, `R1009` and
+`R1624` for the Token, `L07102` for the position, `R0693` and `R0486` for the Building, `R2063`, `R1008` and `R0941` for the Sack. So, as far as those constructors go, the file keeps what the memory held (Medium). The exception is `+6c` 7 on four Humans: all four are placed
+dead (health 0, flags bit 2), where `+6c` is a countdown. The 14 of player 1's Groups are `SAV-1219`'s: values left from before this mission start, whose writer is not known.
+
+**Cost and height planes.** No start file holds either plane; only the block rows and cell records are saved. There is nothing to compare, and `TERR-239`'s Medium stands.
+
+**Confidence.** High for the counts and for each rule with a match count. Medium for "one value per map record and row": which formula gives the value was not tested here. Medium that no store sets the 15 fields: the constructors named were read,
+not every routine that runs before the first save.
+
+**Unknown.** The writer of the 14 fields of player 1's Groups. The meaning of Player `+10`.
+
+**Extends.** `SAV-1248`, `SAV-1249`, `SAV-1213`, `SAV-1219`, `SAV-HUMGAPS-449`, `SAV-TOKENLOAD-095`, `SAV-GRPNEW-576`, `UNIT-CTOR-004`, `TERR-239`.

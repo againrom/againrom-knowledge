@@ -406,3 +406,7 @@ Hover hints of items, spells and commands share one colour: (160,120,50) at full
 pixel right and down. — TEXT-326
 
 - First game: in Sound Options a music file without a row in `tunes.txt` gets an empty line that can be chosen and played. Keys must be in small letters (Medium), the title starts after the first "=", and the last of two equal keys counts (TEXT-344, High / Medium).
+
+## Ten named questions about the first game
+
+- First game, statistic panel: on the five rows of the right column (x 0x4a to 0x9e, y 0x7a to 0xab) the hover text is slot 176 + row from level 6 on, for every unit type; at level 7 the left column answers first for x below 0x50 (MENU-593, High, amending TEXT-209).

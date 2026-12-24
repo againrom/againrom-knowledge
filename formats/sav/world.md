@@ -452,3 +452,7 @@ and stored new addresses (MOVE-436).
 - First game: a SAVE between the laying of an effect and its first run writes it as a PointEffect of the world list, with the child Effect and the target's old key and without the caster. The first effect pass after LOAD applies it (SAV-1989, High / Medium: no original file shows that interval).
 - First game: saved arrays and lists come back in their old order. In a saved keyed table each chain comes back reversed (Medium that all 12 tables do so). A count is a word; 0xffff is followed by the count as a dword (SAV-2012, High / Medium).
 - First game: a SAVE keeps the block bytes and the cell records, each with at most one entry for a cell. The world object's five other cell containers are not saved: four were found unused (Medium), the fifth is the scratch list of the search for a cast's cell (SAV-2013, High / Medium).
+
+## Ten named questions about the first game
+
+- First game, start files of missions 10, 20, 30 and 41 as the original writes them: 29 fields have no origin found; many Unit and Human fields are tied to the map and `Data.bin` only by repeating for one map record and row (Medium). Free for a writer, for no constructor read stores them (Medium): position `+06` of every object; Unit `+bc`, `+bd`, `+12a`, `+12b`, `+6c`; Building Token `+0c` and `+46`; Sack Token `+08`, `+0c`, `+0e`. In the Groups of player 1, `+1c` and AI `+0a`, `+0b`, `+24`..`+2c`, `+44`, `+48` are left from before (writer Unknown). The cost and height planes are not in the file (SAV-2017, High / Medium).

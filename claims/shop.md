@@ -3517,3 +3517,74 @@ Windows `q7-*` of `evidence/windows.tsv`. Names as in `SHOP-ANIMATION-083`: idle
 **Unknown.** What the fault shows. Run: EN original, any town, enter the shop, wait for the merchant to move by himself, leave in the second half of that movement, enter at once and press another shelf; watch for a stop of the program.
 
 **Extends.** `SHOP-ANIMATION-082`, `SHOP-ANIMATION-083`, `SHOP-ANIMATION-084`.
+
+## Ten named questions about the first game (EXP-0784)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-376 | ROM1 Map Shop page with no living marked hero: the index -1 is kept as a word and read back as 65535. The page uses list element 65535, not the one before the first, and tests nothing. With no answer to 0x32 shelves and table stay empty. | High / Medium | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
+| SHOP-377 | ROM1: a take of n pieces cuts the shared piece at once, so all open instances have the lower count; the others are sent that shelf, the taker nothing. A request above the count takes the rest. A return that merges is told to the others. | High | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
+
+### SHOP-376
+
+Windows `q6-*` of `evidence/windows.tsv`. Opening: `R1315`, then the page's slot `+0x80`, `R0705`, then request 0x32 (`R2034`), then the first paint.
+
+**The index.** `L08099` gives -1 when no member of the list has bit 0x20. `R0705` stores it as a word at page `+0x130`.
+
+| Use, in order | Tests |
+|---|---|
+| Element 0 of the list gives the pack shown first and its scroll place | none, not even for an empty list |
+| `L11022`, `L25088`: element (word, zero-extended) of the list | none: the address is base + 0xffff * 4 |
+| That element `+0xc8` goes to the figure (`L22415`) | none |
+| Slot `+0x14` of that element with 1 (select) | none |
+| Bit 8 set in its `+0x18c` | none |
+
+- So the program reads a pointer 262,140 bytes behind the start of the list and calls through it. No test for -1 and no test against the count stands between the search and the first paint.
+- What that memory holds is not fixed by the code. A stop of the program is likely (Medium).
+
+**No answer.** The opening empties the four shelves (`L25089`) and the trade table (`L25090`) before it asks. The strip shows the pack of the chosen hero from the client's own list. Shelves, table and prices come only with message 0x413
+(`R1764`). Nothing waits and no text is shown.
+
+- **Shelf buttons** choose a shelf without goods. **Row:** no piece to take.
+- **Buy** (`R1736`) does nothing with the sum 0. **Sell** (`R1737`) does nothing with the sum 0.
+- **Undo** (`R1738`) finds nothing to give back and sends 0x35. **Exit** does the same and closes the page.
+- No button tests whether an answer came.
+- A piece can be laid from the strip on the table; the server then answers command 0x22 for a shop it cannot find with nothing (`SHOP-228`).
+
+**Confidence.** High for the order, the store as a word, the missing tests and the four buttons. Medium for what follows from the foreign element.
+
+**Unknown.** The outcome in play. Run: a hosted map with a Shop, two heroes of one player, the marked one dead; step on the Shop with the other; note whether the page opens, whose pack it shows, or the text of the error.
+
+**Amends.** `TOWN-827`: its open case named the element before the first. **Extends.** `SHOP-202`, `SHOP-213`, `SHOP-PICKER-043`.
+
+### SHOP-377
+
+Windows `q7-*` of `evidence/windows.tsv`. Transfer `R1719`; codes 4 = table, 5 to 8 = shelves.
+
+**From the shelf to the table**, in this order:
+
+1. `R1718` takes the piece at the index of the customer's own shelf list. An index past the end gives nothing. n above the count becomes the count.
+2. The count word `+0x42` of the piece goes down by n - 1, then the split slot `+0x40` takes one more and makes a copy; the copy gets the count n. The piece is one object for the template and all open instances, so the lower count holds for all of
+   them from this moment. Its place in the lists stays, also with the count 0. The reference count `+0x4c` is not changed.
+3. `R2319` goes through the template's customers and sends this one shelf (message 0x76) to every one but the taker. This is before the piece reaches the table.
+4. `L08230` puts the copy into the taker's table `+0x78`: a stack with an equal one there, else at the wanted place. The weight sum of that table rises.
+
+The taker gets no message for a good take: his page moved the piece itself.
+
+**Nothing taken.** With no piece, or a piece with the count 0, the taker alone gets the source list again (`L18888`) and the command ends. So the second of two customers who want the last piece gets his shelf with the count 0. The copy with the count 0 is not
+released on that path.
+
+**From the table to the shelf.** The table is cut by the same rule (`R0095`). `R1717` picks the shelf from the item's class, not from the code, and tries the template's shelf first.
+
+- An equal piece there: its count rises by n, the returned object is freed, and all four shelves go to every other customer. This is the usual way back, since the shared piece never left the list.
+- For a piece that does not stack, only an equal one with the count 0 takes it.
+- No equal piece: it is added to the end of the template's shelf and of the customer's own; nobody else is told, and the others do not have it in their lists.
+- The sender gets no message in either case.
+
+**The list sent** has every piece of the customer's own shelf, those with the count 0 too, with the count in each record.
+
+**Confidence.** High: the transfer and its callees are read to their ends; the split slot is read for all four item classes.
+
+**Unknown.** How the page draws a piece with the count 0.
+
+**Extends.** `SHOP-162`, `SHOP-164`, `SHOP-195`, `SHOP-228`.

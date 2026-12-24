@@ -494,3 +494,7 @@ Each Spellbook slot holds a Spell of its own in play (Medium). A LOAD shares one
 
 - First game: a LOAD makes each of the 28 game classes from its name, by exact text and exact schema. An unknown name, another schema or a wrong class ends the whole LOAD (Medium for the whole LOAD in every case); no object is skipped (SAV-2011, High / Medium).
 - First game: saved arrays and lists come back in their old order. In a saved keyed table each chain comes back reversed (Medium that all 12 tables do so). A count is a word; 0xffff is followed by the count as a dword (SAV-2012, High / Medium).
+
+## Ten named questions about the first game
+
+- First game, start files of missions 10, 20, 30 and 41 as the original writes them: 29 fields have no origin found; many Unit and Human fields are tied to the map and `Data.bin` only by repeating for one map record and row (Medium). Free for a writer, for no constructor read stores them (Medium): position `+06` of every object; Unit `+bc`, `+bd`, `+12a`, `+12b`, `+6c`; Building Token `+0c` and `+46`; Sack Token `+08`, `+0c`, `+0e`. In the Groups of player 1, `+1c` and AI `+0a`, `+0b`, `+24`..`+2c`, `+44`, `+48` are left from before (writer Unknown). The cost and height planes are not in the file (SAV-2017, High / Medium).

@@ -2414,7 +2414,7 @@ Corrects the entry numbering and the length in `HERO-APPEAR-052` and the first o
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | ANIM-129 | The 51 direct projector sites do not all emit state sync: the ordinary send requires the effective mask, masked with 0xff7fff7f, to be nonzero, while 0x80 and 0x800000 have separate sends. | High / Medium | ✔ promoted | [EXP-0475](../experiments/EXP-0475-hurt-projector-triggers/) |
-| ANIM-130 | Token 6 sends dirty after restoration: health remaining nonpositive keeps stage, crossing zero adds mask 0x428 and stage 0; token 11's caster instead sends literal mask 1, omitting that stage reset. | High / Medium | ✔ promoted | [EXP-0475](../experiments/EXP-0475-hurt-projector-triggers/) |
+| ANIM-130 | Token 6 sends dirty after restoration: health remaining nonpositive keeps stage, crossing zero adds mask 0x428 and stage 0; token 11's caster instead sends literal mask 1, omitting that stage reset. | High / Medium | ✔ promoted (amended) | [EXP-0475](../experiments/EXP-0475-hurt-projector-triggers/) |
 | ANIM-131 | Four attachment projector sites send callback-produced dirty masks; a zero effective ordinary mask emits no state sync, and stage-1 native callback reachability remains unresolved. | High / Medium / Unknown | ✔ promoted | [EXP-0475](../experiments/EXP-0475-hurt-projector-triggers/) |
 | ANIM-132 | The finite direct-site table separates command, projection, placement, award, stock and shop predicates from client stage; full-mask stage-zero and decay sends move old stage 1 away rather than repeat it. | High / Medium | ✔ promoted | [EXP-0475](../experiments/EXP-0475-hurt-projector-triggers/) |
 | ANIM-133 | The three intervening client calls do not clear corpse stage at native bindings: campaign-record scalar getter, scalar price helper and a 12-byte copy into drawable+0xe4..0xef. | High / Medium | ✔ promoted | [EXP-0475](../experiments/EXP-0475-hurt-projector-triggers/) |
@@ -2487,6 +2487,8 @@ callback side effect or message order.
 
 **Unknown.** Native occurrence and frequency, upstream target-kind and caster admission at stage 1,
 and indirect callback/alias effects outside the selected closure.
+
+**Amended.** `MAGIC-968` answers the admission of the caster: his health is above 0 when token 11 works, so its literal mask 1 leaves no stage reset out, unless the caster drains himself. Stage 1 with health above 0 needs another raise of the health.
 
 ### ANIM-131
 
@@ -5226,3 +5228,24 @@ Windows `q15-*` of `evidence/windows.tsv`. A network answer in this ledger becau
 **Unknown.** Nothing the question asks. Where the line "Drv: unknown cmd type!" goes was not read.
 
 **Extends.** `SESS-248`, `ANIM-129`.
+
+## Ten named questions about the first game (EXP-0784)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-631 | ROM1: a burst (projectile record with picture 13) passes no sight or fog test, for nobody: the server sends message 0x86 to every connected player, the client stores it as a record of the local player, and the draw reads no visibility word. | High / Medium | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
+
+### ANIM-631
+
+Windows `q5-*` of `evidence/windows.tsv`.
+
+- **Draw.** Slot `R0556` of the table `L02587` picks an arm by the picture. Picture 13 has the common arm `L13612`. The routine, read whole, tests no fog bit, no unit and no owner. The walk of the painter has no condition either (`ANIM-525`).
+- **Sender.** `R0635` builds message 0x86 for an area effect; `R0646` sends it to each player whose byte `+0x3f` is not 0. No cell of the plane of sight is read.
+- **Client.** The arm `L03098` tests bit 0 of the picture number, the count of the pictures and that the table has the entry. It writes `view+0x9b4`, the local player, as the record's owner and 1 at `+0x84`, and adds the record to `view+0x9d4`.
+- **What a player sees.** The shroud is drawn last and covers the picture cell by cell (`ANIM-525`).
+
+**Confidence.** High for the three routines. Medium for the frame a player sees. Other senders of 0x86 and other makers of a record with picture 13 were not searched (Medium).
+
+**Unknown.** The meaning of the player's byte `+0x3f` was not read here; "connected" is Medium.
+
+**Extends.** `ANIM-525`, `ANIM-491`.

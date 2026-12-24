@@ -8909,3 +8909,34 @@ Windows `q12-mask`, `q12-table`; census `q12-mask-callers`.
 **Unknown.** Nothing the question asks.
 
 **Amends.** `AI-1358`: the table it left unread. **Extends.** `MAGIC-ICON-024` (four of 28 spells without an icon).
+
+## Ten named questions about the first game (EXP-0784)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-968 | ROM1 Drain Life: the caster has health above 0, tested in the same slot; release and effect are one call. He can be at stage 1 after a raise without the revive (one found: an item or effect, Medium); he stays there, sound event 2. | High / Medium | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
+
+### MAGIC-968
+
+Windows `q9-*` of `evidence/windows.tsv`; censuses of the callers of `R0002`, `R0269`, `R0672` and of the stores to `+0x13c`.
+
+**No time between release and effect.** The arm of effect token 11 (`L03256`) is part of the cast routine `R0003`. It lowers the target's health and raises the caster's in that call. No shot flies.
+
+**Tests on the caster.**
+
+- The actor tick `R0037` reads his health after the effects on him and before his order (`L04385`). At 0 or less it clears the order and action, sets stage 1 the first time and leaves. The cast (`L00007`, `L00008`) stands behind it.
+- The spell of a weapon comes through the blow `R0246`, which leaves when the striker's health is 0 or less (`L04392`). The third caller, `R0269`, serves Prismatic Spray only.
+- The arm itself and `R0003` test neither his health nor his stage.
+
+**Stage 1 at the cast.** The stage is not tested anywhere on the way. It is 0 for a living caster: the heal of effect tokens 6 and 11 goes through `R0671`, whose helper `R0672` sets it to 0. One way round it was found: the effect kinds 6 (health) and 7
+(healthMax) add to the health in `R0843` without that helper. An armour put on by command 0x22 applies its effects with no health test (`R0848`, `R0855`). So a dying body that gets a piece with a high enough healthMax stands up with stage 1 kept, and can cast.
+
+**What is stored.** Health = min(health + amount, maximum), amount = min(roll, target's health + 10). The helper runs only if the health was 0 or less before, which the tests exclude for a caster who is not his own target. The stage stays as it was.
+
+**Client.** The caster's message has the literal mask 1: health, no stage. Stage 0 stays 0: no sound. Stage 1 stays 1: event 2, the "hard" voice, with its 1500 ms gate (`ANIM-126`), and action 6 for 4 ticks (`ANIM-095`).
+
+**Confidence.** High for the tests, the one call and the stores. Medium for the way to stage 1: it is read in the server only; whether the page of the client lets a dying hero put a piece on was not read. The first game's data has two texts of the kind healthMax per root.
+
+**Unknown.** Other writers of the health, script and regeneration among them, were not listed. Run: EN, a mage with 3 health below 0 in stage 1 and an armour with healthMax 20 in his pack; put it on him, read `+0x94` and `+0x13c`, then cast Drain Life and listen.
+
+**Amends.** `ANIM-130`: the reset its literal mask 1 leaves out cannot happen for a caster who drains another. **Extends.** `AI-826`, `AI-666`, `AI-1658`, `ANIM-126`.

@@ -640,4 +640,9 @@ A double click moves one piece at once: tray to its origin, shelf to the tray, p
 nothing. With a full tray the piece from a shelf goes back at the release (Medium). The right button does nothing on tray, shelf and pack. (SHOP-356,
 High / Medium)
 
-- First game: flag 0x20 marks the first unit the client got, its own hero, for the whole map, whoever enters the Shop. The page selects him alone while he lives, and after it only the unit shown last stays selected (clicks under the page: Medium) (TOWN-827, High / Medium, amending SHOP-213).
+- First game: flag 0x20 marks the first unit the client got, its own hero, for the whole map, whoever enters the Shop. The page selects him alone while he lives, and after it only the unit shown last stays selected (clicks under the page: Medium) (TOWN-827, High / Medium, partially retracted: only its clause on the page without him, see SHOP-376; amending SHOP-213).
+
+## Ten named questions about the first game
+
+- First game, Map Shop page: with no living marked hero the index -1 is kept as a word and read back as 65535; the page calls through that far list element with no test (outcome: Medium). Without an answer to request 0x32 the shelves and the table stay empty, Buy and Sell do nothing, Undo and Exit work (SHOP-376, High / Medium, amending TOWN-827, partially retracted on that element).
+- First game: a take from a shelf lowers the count of the shared piece at once for every open instance. The other customers are sent that shelf before the piece reaches the table; the taker is sent nothing. A request above the count takes the rest; from an empty piece he gets his shelf again. A return is told to the others only when it merges (SHOP-377, High).

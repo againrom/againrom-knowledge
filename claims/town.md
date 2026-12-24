@@ -5346,7 +5346,7 @@ Windows `q9-*` of `evidence/windows.tsv`. `evidence/window-calls.tsv`: every ref
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TOWN-827 | ROM1: flag 0x20 marks the first unit the client got, its own hero, for the whole map, whoever enters the Shop. The page selects him alone while he lives, and after it only the unit shown last stays selected (clicks under the page: Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+| TOWN-827 | ROM1: flag 0x20 marks the first unit the client got, its own hero, for the whole map, whoever enters the Shop. The page selects him alone while he lives, and after it only the unit shown last stays selected (clicks under the page: Medium). | High / Medium | ✔ promoted (branch candidate, amended, partially retracted) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
 
 ### TOWN-827
 
@@ -5366,6 +5366,8 @@ Windows `q11-*` of `evidence/windows.tsv`.
 **Unknown.** The page when the marked hero is dead and another hero of the Player enters. Run: a hosted map with a Shop, two heroes, the first dead; step on the Shop with the second.
 
 **Amends.** `SHOP-213`. **Extends.** `SHOP-202`, `SHOP-PICKER-043`, `DLG-ROLE-084`.
+
+**Amended.** `SHOP-376` refutes the clause "the list element before the first" of the case left open: the index is kept as a word and read back as 65535, with no test. `retracted.md` holds the entry.
 
 ## Sounds at the leave of a screen (EXP-0783)
 

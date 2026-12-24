@@ -2888,7 +2888,7 @@ and "connection" come from the function registry and older cards. Medium that no
 | TEXT-206 | The client dispatcher `R0509` draws the text of record 0x91 as a map message line for 10000 ms, a console reply (sender 0) in ramp `L03668`. The server sends it to each connection whose word `+8` is nonzero (a player id: Medium). | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
 | TEXT-207 | No `.txt` document of the RU (435) or EN (424) archives has a bare CR or a bare LF. 258 RU and 273 EN documents end in CRLF, one to seven of them, and the splitter `R0792` makes no line of that ending. | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
 | TEXT-208 | A part tag `tune=N` with N >= 0 sends no message: `R2331` starts a fade and fixes music track N for each later track change, until the next music-list replace or the sound dialog clears the mode. No shipped part has it. | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
-| TEXT-209 | With no bit of 0x11 in `+0x18c` (a creature) both card headings are `main.txt` slot 28, the left one from level 7; with one (hero, Human) the left is slot 27. Hover from level 6: left 188 or 168, right 169. | High / Medium | ● active | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
+| TEXT-209 | With no bit of 0x11 in `+0x18c` (a creature) both card headings are `main.txt` slot 28, the left one from level 7; with one (hero, Human) the left is slot 27. Hover from level 6: left 188 or 168, right 169. | High / Medium | ● active (amended) | [EXP-0733](../experiments/EXP-0733-rom1-client-3/) |
 
 ### TEXT-206
 
@@ -2986,6 +2986,8 @@ bytes are each install's own.
 shifts y by the column's geometry and a constant of 2, which was not checked against a run.
 
 **Extends.** `TEXT-UI-035`, `TEXT-HOVERCHAR-050`, `UNIT-147`.
+
+**Amended.** `MENU-593` adds the right column: slot 176 + row from level 6 for every type; at level 7 the row "x below 0x50" of the left column wins over it.
 
 ## Wrapper width and the string measure (EXP-0702)
 

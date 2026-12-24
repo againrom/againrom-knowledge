@@ -272,3 +272,7 @@ labelled original start saves). — SAV-1761
 
 A node of a trigger table keeps its Group pointer when a human Player's empty Group is deleted (Medium). The next LOAD looks the Group up again by its id. — TRIG-276
 (High / Medium)
+
+## Ten named questions about the first game
+
+- First game, start files of missions 10, 20, 30 and 41 as the original writes them: 29 fields have no origin found; many Unit and Human fields are tied to the map and `Data.bin` only by repeating for one map record and row (Medium). Free for a writer, for no constructor read stores them (Medium): position `+06` of every object; Unit `+bc`, `+bd`, `+12a`, `+12b`, `+6c`; Building Token `+0c` and `+46`; Sack Token `+08`, `+0c`, `+0e`. In the Groups of player 1, `+1c` and AI `+0a`, `+0b`, `+24`..`+2c`, `+44`, `+48` are left from before (writer Unknown). The cost and height planes are not in the file (SAV-2017, High / Medium).

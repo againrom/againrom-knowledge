@@ -1932,3 +1932,15 @@ on evidence already committed.
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
 | `SAV-1106` (the skip on a LOAD from the menu only; the restore, the binder's writes and their order stand) | Verbatim: "an in-session reLOAD skips the restore" and "An in-session resave-and-reLOAD, such as the route Q2a/Q2b's owner run used for control, takes the skip." | Medium | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md), SAV-2007 | A LOAD from the menu deletes the old session (`R1540`), and the new server's constructor stores 0 in the session pointer, so the document reader builds a session and restores the registers (Medium: `R0119`, between constructor and reader, was not read). | **REFUTED** — partially retracted |
+
+## EXP-0784: the Shop page without its marked hero
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `TOWN-827` (the clause on the element only; the flag, the selection and the closing stand) | Verbatim: "the page would take the list element before the first" | Medium | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/EXP-0784.md), SHOP-376 | The index -1 is stored as a word (page `+0x130`) and read back zero-extended by `L11022` and `L25088`, which test nothing: the page takes element 65535. | **REFUTED** — partially retracted |
+
+## EXP-2380: the shop page selects the hero it shows
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-6296` (the selection only; the message, the screen test, the request and the server's part stand) | Verbatim: "No store of the selection was found, not all arms read: kept, Medium." and "so that the same units stay selected is Medium" | Medium | [EXP-2380](../experiments/EXP-2380-last-rows-rom2/EXP-2380.md), R2-ENGINE-6442 | EN: the page's openings (`L2.00767`, `L2.01200`, `L2.00954`) and its steps through the heroes (`L2.21377`, `L2.22146`) send message 0x405, which deselects all units, and then select the hero shown. | **REFUTED** — partially retracted |

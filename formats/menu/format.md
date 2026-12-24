@@ -976,3 +976,9 @@ The text "No Name" is copied once at start and no reader was found. No save gets
 - First game: the music buffer holds 8 s, or 4 s with under 24,000,000 bytes of physical memory (times Medium), and the pointer poll refills it by halves. Concluded from this: a pause under about half of it is not heard, one of the whole buffer or more repeats old sound, and between the two it depends on the play position. Tracks join with no silence added (MENU-584, High / Medium).
 - First game: the map search of the map dialog runs in a thread of its own while the list can be used. Ok, Cancel and the start by message 0x45e tell the thread to stop and wait for it without a limit; it asks once per file (MENU-585, High / Medium).
 - First game: during the search for games the page answers, one waiting message per pass of about 10 ms. Cancel ends the search and leaves at once; Escape only ends it. A program close ends it too, but its quit message is lost (SESSION-381, High / Medium).
+
+## Ten named questions about the first game
+
+- First game, item held, one unit selected: a release after a press on the pack strip changes no selection. After a press on the map a click selects nobody; only a frame that covers more than half of an own unit does. The unit under the pointer is tested for the drop cell alone (MENU-592, High / Medium).
+- First game, statistic panel: on the five rows of the right column (x 0x4a to 0x9e, y 0x7a to 0xab) the hover text is slot 176 + row from level 6 on, for every unit type; at level 7 the left column answers first for x below 0x50 (MENU-593, High, amending TEXT-209).
+- First game: the documents panel asks for no sound: not on opening, on turning a page or a document, on OK or on closing (calls inside the system library: Medium) (MENU-594, High / Medium).

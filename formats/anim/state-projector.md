@@ -179,3 +179,7 @@ frequency remain Unknown. Native playback/device audibility is outside this
 static population. — ANIM-129, ANIM-131, ANIM-132, ANIM-133
 
 - First game: after a LOAD in mid-step the unit is drawn still at the centre of the cell the step ends in until its next step starts there. No message found corrects the rest of the step (Medium) (ANIM-601, High / Medium, amending SESSION-213).
+
+## Ten named questions about the first game
+
+- First game: Drain Life works in the same call as its release, and in the same slot the caster's health was above 0. He can be at stage 1 then if something raised his dying body without the revive; one such way was found, an item or effect adding health (Medium). The stage stays 1 and the client calls sound event 2 (MAGIC-968, High / Medium, amending ANIM-130).
