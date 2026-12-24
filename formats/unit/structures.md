@@ -264,8 +264,13 @@ length while `+0x78` is 0 (UNIT-700, High / Medium).
 - Script instant 31 sets the countdown of each Outpost of a named Group. The Group returns that many phase-12 steps plus one after its last member's teardown, once; later
   returns take 120 again (UNIT-759, High / Medium; it settles the Unknown of MISSION-113 on the store). No map among the 38 of the English install holds the instant.
 
+- First game: an outpost's stock has no upper limit. Entries are added at the end only and none is taken out, so each return builds every entry again; when no cell is found for a unit, the rest of its entry is left out (MISSION-266, High / Medium).
+
 - First game: a scroll with no spell effect goes by command 0x22 and is used up, for warrior and mage alike. One whose spell is not its first effect arms a cast; the server then drops the scroll and nothing is cast (in play: Medium) (ITEM-394, High / Medium, amending MAGIC-917 and ITEM-USE-113).
 
 ## Readings of routines without a claim (first game)
 
 - First game: when a line of the own TCP/IP mode ends, the units of the player stay 300 full ticks (Medium: the flag `+0x3d` is set), about 298 s at the default speed; a return under the same name with the same character stops the time. In the other modes they go at the next pass (SESSION-388, High / Medium, amending SAV-1359).
+- First game: ending one of the lists, arrays or tables read frees only its places; the caller must delete what they point to. Two kinds delete their elements: the spell book its spells, the Data.bin row arrays their rows. (UNIT-851, High)
+
+- First game: a map shop or an outpost at health 0 works on: entering, buying and sending out units test no health. A map inn has no use at any health. A map object is deleted only with the whole world (Medium: no other way found) (UNIT-881, High / Medium).

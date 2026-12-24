@@ -68,3 +68,7 @@ separate flag predicates after lookup. — REG-104, REG-108, REG-109
 
 Runtime member offsets identify original in-memory fields. Wire offsets and
 byte order are stated separately in the relevant layouts.
+
+## Readings of routines without a claim (first game)
+
+- First game: a missing registry file and a wrong first number each end in an exception. A registry cut short is not noticed. Each opening makes a new object (DAT-103, High / Medium).

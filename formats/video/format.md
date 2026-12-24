@@ -331,3 +331,10 @@ its key with read access, so its effect is Unknown (VIDEO-093).
 - The choice of a 3D driver, the change of driver or window size and their failure texts are part of that class. The change has no caller. — VIDEO-124
 - `Checker.ppm` is the default texture name of that class. Its texture flag is 0 from the constructor on, so no file of that name is opened (Medium). — VIDEO-125
 - The three draws of an 8-bit picture through its palette are slots of the indexed picture class; no caller of them was found but the picture logo page, which nothing starts (Medium). `testiva.bmp` is loaded and never shown. — VIDEO-126
+
+## Readings of routines without a claim (first game)
+
+- First game: by direct calls, the containers of the second display class, unused (Medium, VIDEO-113), are called only by that class; no call from terrain, menus or live drawing was found. It makes an Arial font of height 0x50, but nothing was found that writes with it (VIDEO-135, High / Medium).
+- First game: a film that is missing, cannot be opened or gets no drawing buffer is skipped without a word, and the game goes on as if it had ended. The buffer has the size of the film (VIDEO-136, High / Medium).
+- First game: of 24 catch blocks in the routines L09260..L25614, 19 belong to the second display class, unused (Medium). In the live code outside the start there is one, in the frame step, and it hands the error on (VIDEO-170, High / Medium).
+- First game: the lists of side missions, documents, markers and window pictures have no largest number of entries. They grow by an eighth, 4 to 1024 places at a time. If memory is refused an error is thrown and the old entries stay (Medium: the handler at run time); that it ends the game is Medium (SESSION-440, High / Medium).

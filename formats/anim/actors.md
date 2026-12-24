@@ -352,3 +352,7 @@ border and the phase counter ran on (ANIM-480, Medium).
 A dead unit (stage 2 or more) and a unit with `+0x18c` bit 0x80 are drawn in painter phase 3, before all ordinary units, and
 append no hover record. An ordinary unit appends in phase 4 after the structure of its cell; an air unit appends in phase 8
 at any stage. — ANIM-330, AI-768
+
+## Readings of routines without a claim (first game)
+
+- First game, network: the server answers 0x08 and 0x09 with a text (0x09 also asks it to end) and 0x1c with a move order, but nothing was found that sends them. Eight more kinds are known to the reader alone. No kind is made without a reader (all Medium) (SESSION-445, High / Medium).

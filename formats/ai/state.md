@@ -862,6 +862,14 @@ In EN runs of the original:
 
 - Script instant 31 sets the countdown of each Outpost of a named Group. The Group returns that many phase-12 steps plus one after its last member's teardown, once; later
   returns take 120 again (UNIT-759, High / Medium; it settles the Unknown of MISSION-113 on the store). No map among the 38 of the English install holds the instant.
+- First game: a random sack of a multiplayer map that falls on a refused cell is deleted and not laid elsewhere; the cells are drawn from 10 to the map's size less 10 (ITEM-423, High / Medium).
+- First game: an outpost's stock has no upper limit. Entries are added at the end only and none is taken out, so each return builds every entry again (MISSION-266, High / Medium).
+- First game: on a multiplayer map a unit whose Player's line ends inside a shop is put back on the map by the shop's next pass; everything on the shop's table is deleted, the Player's own things too (SHOP-392, High / Medium).
+- First game: the mission end deletes the script object with its registers, marks, counters, lists and tables, and the map loader makes a new one whose registers, marks, counters and lists start empty (TRIG-328, High).
+- First game: at a mission end emptying the world's list of living units deletes no unit. A deleted Player's units are deleted as members of his groups (Medium: every unit is in one), a kept Player's units outside type words 0x21 to 0x3f one by one; dead units, sacks, effects, structures and casters are deleted with their lists (UNIT-841, High / Medium).
+
+- First game: thirteen more routines are not reached in play (Medium). One of them is the stamp of every unit's sight on a grid; the direction routine `L25325` has no caller either (MOVE-511, High / Medium).
+- First game: 21 write and read routines of lists, arrays and tables are not reached by a save or a load (Medium). Groups, players, effects and structures are saved by other routines, one element after another (SAV-2043, High / Medium).
 - `L00518` is a fixed mission controller with its own Group index and four picked actors (`L24604`). No call of it was found (Medium), so no path that makes a Group follow it
   in play was found (MISSION-226, High / Medium).
 
@@ -923,3 +931,49 @@ ROM1: a join without the CD mark needs 1, 2, 3 or 4 marked players for 0 to 2, 3
 - First game, item held, one unit selected: a release after a press on the pack strip changes no selection. After a press on the map a click selects nobody; only a frame that covers more than half of an own unit does. The unit under the pointer is tested for the drop cell alone (MENU-592, High / Medium).
 - First game: a burst (picture 13) is drawn with no test of sight or fog, on nobody's behalf. Message 0x86 goes to every connected player, and each client keeps it as a record of its own local player (other senders and other makers of such a record were not searched: Medium) (ANIM-631, High / Medium).
 - First game: Drain Life works in the same call as its release, and in the same slot the caster's health was above 0. He can be at stage 1 then if something raised his dying body without the revive; one such way was found, an item or effect adding health (Medium). The stage stays 1 and the client calls sound event 2 (MAGIC-968, High / Medium, amending ANIM-130).
+- First game: the mission pack strip has (screen width - 160)/80 - 1 cells, a whole-number division, in one row: 5, 7 or 9 at 640, 800 or 1024. The Shop has 5 pack cells, 5 table cells and a shelf of 2 by 3 at every size. A unit's pack keeps its scroll place on the unit, not in the grid (INV-026, High / Medium).
+- First game: the server answers a join only on a line with a login mark. Own TCP/IP lines get it from an accepted login, all others when they open. A join whose "CD" word is above 0 and differs from the server's is refused; so is one with a taken name and other numbers, unless server `+0xc` is 0. The shop commands 0x32 to 0x36 carry one word, the unit; it must be the sender's own and stand at a Shop (SESSION-407, High / Medium, amending SESSION-379).
+
+- Second game (EN; RU but the weapon) map things go with what they carry (items: Medium). A sack frees its number at once; a unit of kind +0x4a above 1 when settled as fallen, kind 0 or 1 when his body is dust. The lowest free number is next (R2-ENGINE-6527, High / Medium).
+ROM1: ending one of the lists, arrays or tables read here frees only its places; the caller must delete what they point to. Two kinds delete their elements: the spell book its spells, the Data.bin row arrays their rows (UNIT-851, High).
+
+ROM1: numbers of units, groups, players and structures in a script become pointers once, when the map or a save is loaded. The tables for it are locals and are gone after the load; later no number is looked up (Medium) (TRIG-340, High / Medium).
+
+- First game, network: shots, blows, steps, damage, effect marks, areas, sacks and buildings go to every player, wherever they happen (Medium: the callers were not read). No sender tests sight; hiding is left to the player's own machine (SESSION-425, High / Medium).
+
+- First game: a row of section `Outposts` in a mission's `<n>.ini` is `name;count;x;y;radius`. An absent number is 0, an empty one -1, a word 0. Every row makes one outpost of the computer Player `Outposts`; its first units come at the 121st step (MISSION-286, High).
+- First game: a new client's line number is a free place (low word) plus a serial number (high word) that starts at 0x3bef and grows by 1 with each join. A lost client's place is used again, his number is not. The new line starts with empty queues (SESSION-430, High).
+- First game: a line that fails twice is closed once; its player ends once and its object is freed once (Medium for two threads at one moment) (SESSION-433, High / Medium).
+- First game: a Shop that nobody sets has a value limit of 10,000,000. The filler reads a copy of the limit that a LOAD does not restore, so a loaded Shop of a network map fills its shelves with the limit 10,000,000 (Medium: whether play can load such a map is Unknown) (SHOP-412, High / Medium).
+- First game: the arrays by number of the uncalled script loader and of the uncalled group filing grow to any number; the places between are zero and no large number is refused (TRIG-348, High / Medium).
+- First game: the rows of a group section in a mission's `<n>.ini` are `name;count;x;y;radius` too. An `x` of -1 (empty) takes the place of the first row whose `x` is not 0, an absent `x` is 0; an unknown name makes no unit (MISSION-287, High).
+- First game: for each line the server counts the bytes sent: this tick, last tick, sum, maximum and number of ticks. Nothing acts on the counters (Medium) (SESSION-431, High / Medium).
+- First game: the script's number tables are not in a save. A LOAD fills them from the numbers of the loaded units, groups, players and structures; the last of equal numbers counts. A unit made in play is given no number (Medium) (SAV-2053, High / Medium).
+
+- First game: the 8 by 8 cell block table that wakes computer groups has one spare block on each side. Marks of a human's unit in the playable rectangle never leave it, on a 256-cell map too, and marks in the spare blocks wake no unit inside it (Medium that no unit stands outside the rectangle) (AI-1743, High / Medium).
+- First game: a computer group is awake when one of its units stands in a block marked around a human's unit: blocks of 8 by 8 cells, up to 2 away in each direction without the four corners (AI-ACTIVITY-324, High / Unknown, amended by AI-1743).
+- First game: kills by kind are not kept for the unused `Stats.lst`. Each player's number of killed monsters is kept, saved and shown on the character page (MISSION-307, High).
+- First game: 65,535 numbers exist for units, structures and other things, given lowest first. An order finds a target or a unit only by a number up to 32,767. With no number free the search leaves its table (whether play reaches either is Unknown) (MOVE-541, High / Unknown).
+- First game, map shop: each customer has his own list of the goods, copied at entry, so another's purchase shifts none of his rows. Taking a good that is gone only sends him the shelf again; a take is cut to the pieces left. Empty goods leave the shelf at the end of a visit (SHOP-432, High).
+- First game: a map shop or an outpost at health 0 works on: entering, buying and sending out units test no health. A map inn has no use at any health. A map object is deleted only with the whole world (Medium: no other way found) (UNIT-881, High / Medium).
+
+- Second game EN: an armour that a save puts in a person's weapon place is used as a weapon: a strike reads its spell 24 bytes past its end. At his death it can go into the sack and stay in his hand, and the body's end destroys it (Medium) (R2-ENGINE-6766, High / Medium).
+
+## Unread routines of the client, fourth part (first game)
+
+- First game dialogs of the tables L25232 to L12929 are made anew at each opening and deleted at the closing, so an unconfirmed entry is lost. Two objects stay: the Drop Gold box and the server console. No third was found (Medium) (MENU-614, High / Medium).
+
+## Unread routines of the client, sixth part (first game)
+
+- First game: of bodies in one draw plane on one cell one is drawn, the last written: the higher group (id/16 modulo 17), in a group the older. A stage-1 body is in the living units' plane, not in that of later corpses (in play: Medium) (ANIM-670, High / Medium).
+- First game: a held mouse button repeats in 7 of 96 window classes: characteristics panel, pack, two item strips of the shop, spell book, text box, scroll bar. The panel acts on the button now under the pointer (MENU-635, High / Medium).
+
+ROM1: whether a line needs a login is a mark set when the line is opened: 0 on connection kind 4 (`-internetserver`), -1 on every other kind. Only 0 blocks an entry, so on other servers a client enters without a login (SESSION-432, High).
+
+## Readings of routines without a claim (first game)
+
+- First game, own TCP/IP: a program that connects and stays silent holds one of the places as long as its line stands; no timer was found. It gets no message meant for all players (Medium). A player who stops reading may hold the host (Medium: the thread of the send was not read) (SESSION-448, High / Medium).
+
+## Readings of routines without a claim (first game)
+
+- First game: the shelf frees its pieces with itself; the trade table frees its list but not the pieces in it; the strip of the pack has no list of its own. The Shop's Exit button and Esc give the table's entries back before the leave (Medium); other ways out were not followed (SHOP-423, High / Medium).

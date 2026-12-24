@@ -373,3 +373,9 @@ of the list's own 16-byte heap paragraph. Neither the chooser nor the heap pool 
 
 - First game: an equipment command does not stop a running strike or cast. Its release can fall in the unit walk of the same step, after the command and before the client changes the class; the picture of the shot already has the new class on the local path (Medium: delivery). A person placed by the map gets both messages at the entry (Medium) (ANIM-602, High / Medium / Unknown, amending MISSION-108 and MAGIC-426).
 - First game: a hero loaded dead in stage 2 to 4 takes his class from slots 0 and 1; armour only picks the sheet folder. The death took all three off, so a fighter shows bones and a mage's body is not drawn (Medium) (UNIT-794, High / Medium, amending UNIT-500).
+- First game: the wave files of the eight hero voices are read at the first request and kept to the end of the program. A missing one is silent and is looked for again at each request (HERO-319, High).
+
+## Unread routines of the client, sixth part (first game)
+
+- First game: the figure picture read back from the temporary folder equals the painted one in colours and pointer areas. The reader checks neither owner nor size; the unit number in the name is the only tie (SESSION-437, High / Medium).
+- First game: only loading a character file and making a character set a unit drawable's look through class slot +0x54, always to 1 ("only": Medium). The arm L17160 belongs to sacks, L17162 is a destructor (HERO-329, High / Medium).

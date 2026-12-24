@@ -1791,7 +1791,7 @@ shown, a visible numeral is not. The five-site direct-call census stands.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-REGISTER-083 | (rom.exe) Registration selectors 0,1,2,3,4 map to view fields +0x98,+0x94,+0x8c,+0x90,+0x9c respectively. | High | ✔ promoted | [EXP-0333](../experiments/EXP-0333-drawable-cell-passes/) |
+| ANIM-REGISTER-083 | (rom.exe) Registration selectors 0,1,2,3,4 map to view fields +0x98,+0x94,+0x8c,+0x90,+0x9c respectively. | High | ✔ promoted (amended) | [EXP-0333](../experiments/EXP-0333-drawable-cell-passes/) |
 | ANIM-CATEGORY-084 | (rom.exe) The category join uses actual runtime-class tables, not the informal word unit. | High / Unknown | ✔ promoted | [EXP-0333](../experiments/EXP-0333-drawable-cell-passes/) |
 | ANIM-CELL-085 | (rom.exe) Ordinary and alternate CUnit populations participate in different per-cell compositions. | High | ✔ promoted | [EXP-0333](../experiments/EXP-0333-drawable-cell-passes/) |
 | ANIM-AIRPASS-086 | (rom.exe) The separated late shadow and body sweeps read selector3 storage (+0x90), reached by CAirUnit registration. | High / Medium | ✔ promoted | [EXP-0333](../experiments/EXP-0333-drawable-cell-passes/) |
@@ -1813,6 +1813,8 @@ order, competing last writer and stale-entry lifetime remain Unknown.
 **Confidence.** High for the complete switch, store/clip instructions and
 conditional instruction vectors. No native lifetime or malformed-memory safety
 claim.
+
+**Amended.** `ANIM-670` answers the Unknown on the last writer: the pointer written last in the order of the rebuild stays, and the others are not drawn.
 
 ### ANIM-CATEGORY-084
 
@@ -5249,3 +5251,101 @@ Windows `q5-*` of `evidence/windows.tsv`.
 **Unknown.** The meaning of the player's byte `+0x3f` was not read here; "connected" is Medium.
 
 **Extends.** `ANIM-525`, `ANIM-491`.
+
+## Unread routines of the client, third part (EXP-0785)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-635 | ROM1 damage numerals: no limit of number. They are drawn oldest first; each leaves 1000 ms of wall clock after its start, at a paint, even while the world stands. A map change or a LOAD drops all. One of a deleted unit runs on (Medium). | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+
+### ANIM-635
+
+Windows `q2-*` of `evidence/windows.tsv` (plan r2).
+
+- **Adding.** `R0568` adds to a live record of the same victim or puts a new record of 0x24 bytes at the end of the list `+0x3f3c`. The list grows by an eighth of its length, at least 4 and at most 0x400 records at a time. No
+  compare bounds the count.
+- **Order.** The paint (`L02674`) calls `R0570`, which goes from index 0 up. A later numeral is drawn over an earlier one. A removal closes the gap and keeps the order.
+- **End.** The same walk removes a record when more than 1000 ms by `timeGetTime` have gone since its start (`L14584`). The movement is another routine, `R0569`, called from the 0x401 pass (`L02671`).
+- **World stopped.** Without 0x401 passes a numeral stands in the air and still vanishes after its second, as long as the paint runs.
+- **Map change and LOAD.** Both resets of the map view set the count to 0 (`L25096`, reached from `L25097` and `L25098`). None goes on to the next map.
+- **Deleted victim.** The record keeps a pointer to its unit. No routine that removes the records of one unit was found.
+
+**Confidence.** High for the growth, the order, the second and the two resets. Medium that a numeral of a deleted unit runs on: the sites of the list were searched by displacement and by immediate.
+
+**Unknown.** What a record does whose unit was deleted within its second.
+
+**Extends.** `ANIM-071`.
+
+## Unread routines of the client, fourth part (EXP-0788)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-650 | ROM1 picture kinds share one drawing table with empty slots: 16-colour sprites lack three draws, bitmaps lack two, sprites lack the row flip. The four flip calls found are for 64K bitmaps. Whether a draw call meets an empty slot: Unknown. | High / Unknown | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+| ANIM-651 | ROM1: deleting a picture frees its frame table, pixel buffer (with a palette held in it) and shade table. A copy of a 256-colour sprite keeps a palette address in the source buffer. Whether each screen deletes its pictures: not read. | High / Unknown | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+
+### ANIM-650
+
+Windows `q3-*` of `evidence/windows.tsv` (plan r3). Class tables `L25099`, `L10048`, `L04339`, `L07521`, `L11667`, `L09601`.
+
+| Slot | Base | 16-colour sprite | 256-colour and alpha sprite | 64K bitmap | 256-colour bitmap |
+|---|---|---|---|---|---|
+| `+0x14` | nothing | nothing | draws | nothing | nothing |
+| `+0x18` | nothing | nothing | draws | draws | draws |
+| `+0x1c` | nothing | nothing | draws | nothing | nothing |
+| `+0x2c` row flip | nothing | nothing | nothing | flips | flips |
+| `+0x30` bytes for a pixel | 2 | 2 | 2 | 2 | 1 |
+| `+0x34` | no entry | draws | draws | draws | draws |
+| `+0x38` | no entry | no entry | draws | draws | draws |
+| `+0x3c` | no entry | no entry | draws | draws | no entry |
+
+- An empty slot is a bare return. A request there shows nothing and raises nothing.
+- The row flip is asked at `L23737`, `L23740`, `L23741` and `L23739`, each time for a picture made as a 64K bitmap.
+- A 16-colour sprite can be drawn through `+0x34` only. The table of this class ends there; the next words belong to another table.
+
+**Confidence.** High for the tables and the bodies.
+
+**Unknown.** Whether one of the calls of `+0x14` (about 40 places) or of `+0x18` (about 130) reaches an empty slot. The class of the picture at each place was not read. Run: EN original under a debugger, breakpoints on `R2353`,
+`R1857` and `L25100`; pass through all menus, one mission and the town; note the callers.
+
+**Extends.** `TEXT-065`.
+
+### ANIM-651
+
+Windows `q4-*` of `evidence/windows.tsv` (plan r4).
+
+- **One body.** The destructors of the base, the 16-colour, the 256-colour, the alpha sprite and both bitmaps all end in `R1690`. It frees the frame table `+0xc`, the pixels `+0x10` and the shade table `+0x1c`.
+- **Loaders.** The readers `R0753`, `R1176`, `R1152` and the maker of an empty bitmap `R0744` store memory of their own in these three fields only.
+- **Copies.** `L08013` allocates new frame, pixel and shade buffers. It copies the palette word `+0x20` as it is, so the copy's palette address points into the source's buffer. Its one caller is `R1829`.
+- **Palette.** The field `+0x20` is an address and is never freed by itself. The readers `R0753` and `R1152` point it into the picture's own pixel buffer, so that palette goes with the pixels; `R1176` and `R0744` store 0.
+  A palette of another owner is not freed here.
+- **Windows bitmaps.** The four small wrappers at `L25101` to `L25102` give their Windows object back when they end.
+
+**Confidence.** High: one body, its callers in the image and the stores of the loaders.
+
+**Unknown.** Whether every screen deletes every picture it opened. Run: EN original, note the memory of the process; open and close the hall of fame and the credits 20 times each; compare.
+
+**Extends.** `UNIT-831`, `TOWN-842`.
+
+## Unread routines of the client, sixth part (EXP-0792)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-670 | ROM1: of bodies in one draw plane on one cell one is drawn, the last written: the higher group (id/16 modulo 17), in a group the older. A stage-1 body is in the living units' plane, not in that of later corpses (in play: Medium). | High / Medium | ● active (branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/) |
+
+### ANIM-670
+
+Windows `q7-*` of `evidence/windows.tsv` (plan r7).
+
+- **One place.** Each plane has one pointer per cell: units of stage below 2 without bit `+0x18c` 0x80 (the living, and a body of stage 1), units of stage 2 or more or with that bit (`ANIM-330`), flyers, sacks and structures. The writer `R0613` stores without a look at the former value.
+- **Order.** The rebuild `R1657` goes through the table of things at each new picture: groups 0 to 16, each chain from its head (`L17338..L25103`). A new thing becomes the head (`ANIM-449`), so the oldest of a chain writes last.
+- **Drawing.** The painter `R0379` takes units, corpses, sacks and structures from these planes alone (`L25104..L25105`, `L25106..L25107`). A thing whose pointer was replaced gets neither body nor shadow.
+- **No lasting harm.** The planes are cleared and filled again for each picture. When the drawn one goes, the other appears.
+- **Living and dead.** A body of stage 2 or more stands in another plane than a living unit and hides nothing by this rule. A body of stage 1 shares the living units' plane. A body of stage 1 and one of stage 2 on one cell are both drawn.
+
+**Confidence.** High for the store, the order and the painter. Medium for corpses on one cell as a case of play: the server lets a cell go after the dying time (`HERO-DEATH-026`), and nothing was run. Medium for the group number 17 (`ANIM-449`).
+
+**Unknown.** The sight. Run: EN original, kill two enemies one after the other on the same cell, wait until both bodies have left the first stage of death, look at the ground, then wait until one of them is gone.
+
+**Amends.** `ANIM-REGISTER-083`: its Unknown on the last writer.
+
+**Extends.** `ANIM-449`, `ANIM-330`.

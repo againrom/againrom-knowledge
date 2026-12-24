@@ -2171,7 +2171,7 @@ framing of the head stands.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | REG-DESC-096 | `units.reg` `DescText` is identical on both roots and pure ASCII, and its 31-byte shipped maximum fills the `0x20` field it is read into: a limit as well as dead data. | High / Medium | ● active | [EXP-0143](../experiments/EXP-0143-actor-names/) |
-| REG-SCN-097 | `AddTextDocument` and `AddPictureDocument` are one append onto one campaign-lifetime collection, and the two readers differ in three bytes. | High / Medium | ● active | [EXP-0151](../experiments/EXP-0151-mission-documents/) |
+| REG-SCN-097 | `AddTextDocument` and `AddPictureDocument` are one append onto one campaign-lifetime collection, and the two readers differ in three bytes. | High / Medium | ● active (amended) | [EXP-0151](../experiments/EXP-0151-mission-documents/) |
 | REG-SCN-098 | `[Mission30] AddHero = 22` is consumed on the first town activation after mission 30 becomes current. | High | ● active | [EXP-0153](../experiments/EXP-0153-addhero-consumer/) |
 
 ### REG-DESC-096
@@ -2233,6 +2233,8 @@ discriminated by each routine's reject polarity agreeing with its own literal,
 so a swapped reading contradicts itself. Medium for "only grows": the monotonic
 guard is one compare read in a decompiled caller, and the campaign's own
 mission sequence was not driven.
+
+**Amended.** By `MISSION-261`: the collection is not emptied when a new campaign begins, so it lasts as long as the program runs, or until a LOAD replaces it.
 
 ### REG-SCN-098
 

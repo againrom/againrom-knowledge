@@ -500,4 +500,9 @@ Of the shipped weapon spells, Fire Arrow, Lightning and Stone Curse read the tar
 
 The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`).
 
-- First game: a burst's fifth driver call (phase 4) marks cells of its 3x3 block in a view table wall_of_fire also fills. An entry lives 22 passes of 0x401, a repeat restarts it; it draws a flame and light (no other remover found: Medium) (MAGIC-948, High / Medium, amending SAV-1151 and MAGIC-WALLFIRE-058).
+- First game: a burst's fifth driver call (phase 4) marks cells of its 3x3 block in a view table wall_of_fire also fills. An entry lives 22 passes of 0x401, a repeat restarts it; it draws a flame and light (no other remover found: Medium); an entry outlives a map change and a LOAD in the same run (MAGIC-972) (MAGIC-948, High / Medium, amending SAV-1151 and MAGIC-WALLFIRE-058).
+- First game: a lightning bolt whose shot and target have the same display point has an empty path and is not drawn (Medium in play). Under 6 units it has 2 to 5 pictures, one a part; a longer one has about one per 6 units and up to one more per part (MAGIC-997, High / Medium).
+
+## Unread routines of the client, third part (first game)
+
+- First game: no reset of the map view empties its table of burning cells. Entries left when a map ends keep their cells and run out the rest of their 22 passes on the next map or after a LOAD in the same run (picture and light only, and no other emptying: Medium; the sight: not run) (MAGIC-972, High / Medium).

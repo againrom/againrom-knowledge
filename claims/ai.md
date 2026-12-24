@@ -1371,6 +1371,8 @@ DriverR0076 callsL00164 on world+92ef4 before Group dispatch when its receiver+b
 
 **Amended.** `AI-653` reads the supplied list's lifecycle: it is the global on-map list `[L00240]`, which the LOAD arm passes to the world constructor and refills from restored actors. `AI-654` reads the AI slot order and how the constructor and the session Serialize treat `+0xb388`. Native post-LOAD scheduling stays Unknown.
 
+**Amended.** `AI-1743` reads the border: the table has a spare block on each side. No unit in the playable rectangle marks a block outside the table.
+
 ## Formation owner selection
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -16966,3 +16968,26 @@ Windows `q9-*` of `evidence/windows.tsv`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `AI-FANOUT-064`, `AI-SELECT-065`, `ANIM-610`.
+
+## Unread routines at L13259 to L15278 (EXP-0795)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1743 | ROM1: the block table that wakes computer groups has one spare block on each side. A human's unit in the playable rectangle never writes outside it, on a 256-cell map too, and a mark in the spare blocks wakes no unit inside that rectangle. | High / Medium | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+
+### AI-1743
+
+Windows `q1-*` of `evidence/windows.tsv`; census `q1-callers`.
+
+- **Table.** 34 by 34 dwords at `+0x400..+0x1610` of the activity object: 32 blocks each way and one spare on every side. `L00164` clears it in each pass, lets `L00165` mark it for every unit, then reads it for the units of computer players.
+- **Mark.** For a unit whose Player's `+0x28` is 0, `L00165` shifts both position bytes right by 3 and adds 1 to the block and to those up to 2 away in each direction, the four corners left out: 21 blocks. It tests no bound.
+- **Reach.** The playable rectangle is (8, 8, W - 9, H - 9) (`TERR-SIGHT-116`). On a map of 256 the coordinates run from 8 to 247, so the blocks from 1 to 30. With 2 blocks on each side the writes run over table rows and columns 0 to 33: exactly the table.
+- **Edge.** The second pass reads the block of a unit itself, never a neighbour. A unit in the rectangle stands in blocks 1 to 30, so what the spare blocks hold is never read. Nothing wraps to the other side.
+- **Outside the rectangle.** A unit in the outer 8 cells would write one row further. Below, the write falls into the end of an older table at `+0..+0x400`, 16 by 16, which only `L25095` uses, and that has no caller. In block 31 the write falls behind the table:
+  with a small second coordinate it adds 1 to the pointer to the unit list at `+0x1610` or to the counters after it.
+
+**Confidence.** High for the arithmetic, the reads and the missing caller. Medium that no unit, of a human or of a computer, ever stands in the outer 8 cells: the ways to set a unit there were not searched.
+
+**Unknown.** None that the question asks.
+
+**Extends.** `AI-ACTIVITY-324`, `AI-653`, `TERR-SIGHT-116`.

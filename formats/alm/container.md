@@ -415,7 +415,7 @@ partially retracted; database lookup retained).
 
 The first three rows of campaign maps 131 and 150 contain type 3 residue,
 including 64 codes whose `c-1` exceeds the 82-entry object array. Bounds-check
-all object codes; an in-range code in those rows does not establish a valid authored placement. — ALM-CLS-051
+all object codes; an in-range code in those rows does not establish a valid authored placement. Four read sites test no bound of a code (UNIT-848). — ALM-CLS-051
 
 The preserved RU loose `Horror.alm` declares four records and has no type 4 or
 type 6 payload despite nonzero metadata counts. Decode no placements from
@@ -519,3 +519,7 @@ claims there are Medium over the selected whole bodies, with zero section scans.
 With a Building victim the swing start runs as for a unit: an invisible attacker's id-15 counter is set to 1 at `L14864` when the Building has an owner, and left when its owner word is 0 (AI-1278, Medium).
 
 - First game: the tile record's own size is ignored, the object record takes the height record's size, and the next header is read where the last read stopped. Missing tiles hold the bytes of the next record (TERR-337, High / Medium, amending ALM-TILEMAIN-121 and ALM-LOAD-320).
+
+## Unread routines of the client, fourth part (first game)
+
+- First game: no size limit found for picture, record, palette and shot lists (Medium). A structure, or a unit of a type outside 0x20..0x3f, without a record is not made, told only under -trace. A map object code is read with no bound test (UNIT-848, High / Medium).

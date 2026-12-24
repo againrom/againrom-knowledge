@@ -3588,3 +3588,242 @@ released on that path.
 **Unknown.** How the page draws a piece with the count 0.
 
 **Extends.** `SHOP-162`, `SHOP-164`, `SHOP-195`, `SHOP-228`.
+
+## Unread routines at L02478 to L15278 (EXP-0787)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-392 | ROM1, multiplayer map: when a customer's line or the mission ends while he is in a shop, all on his table is deleted, his own things too; only a command of his own clears it back (Undo, 0x35, or leave, 0x36). A shop holds 250 customers. | High / Medium | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
+
+### SHOP-392
+
+Windows `q6-*` of `evidence/windows.tsv`; census `q6-callers`.
+
+- **Own commands.** The clear `L08236` puts his things back to the pack and the shop's to the shelf. Two commands call it: 0x35, the Undo button (`L24311`), and 0x36, leave (`SHOP-321`). The leave then ends the visit (`R2072`, `R1723`).
+- **Lost line.** The end of a connection clears the Player's byte `+0x3f` (`L24961`, `L09306`). The Shop's pass `R1725`, at phase 12 of each 16 sub-ticks and on multiplayer maps only, ends the visit of a customer whose byte is 0. It does not clear the
+  table. A return under the same name later (`SESSION-388`) finds the unit and the pack without these things.
+- **Deletion.** `R1723` deletes the customer's record. Its destructor `R1499` gives back the marks on the shelf pieces and destroys the table with every item in it (`L25644`, `L25645`).
+- **Mission end.** `R0826` ends the visit of every human hero who is still in a shop of the map by the same routine and without the clear.
+- **Several at once.** After a removal the pass steps on by one place, so the customer behind the removed one waits for the next pass.
+- **Limit.** `R1708` refuses when 250 customers are inside and returns 0. Its caller `R2071` does not look at the answer and still takes the unit off the map.
+- **Twice inside.** The entry does not look for an earlier record of the same Player, so a second enter command without a leave makes a second record; the end of a visit removes the first one found (`L22744`).
+
+**Confidence.** High for the two removals, the destructor and the limit. Medium for the play around them: whether the program's own client can end a mission from inside a shop or send two enter commands was not read.
+
+**Unknown.** What the shelf holds of the shop's own goods that lay on the lost table. A run settles it: a multiplayer map with a shop, two machines; one puts a shop's piece and one of his own on the table and cuts his line; the other enters 20 s later and reads
+the shelf.
+
+**Extends.** `SHOP-321`, `SESSION-388`.
+
+## Unread routines of the client and the network (EXP-0786)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-387 | ROM1 Shop and Inn buttons: held, only the pressed one can be lit; in the panel, off it, all are dark; back on it, lit again. Entering another area (Inn: any place outside the panel) forgets the press; a release there does nothing (Medium). | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
+
+### SHOP-387
+
+Windows `q3-*`; census `q3-forget-callers`. This card holds the Inn's three buttons too.
+
+- **Two fields.** The Shop's panel holds the pressed button at `+0xf8` and the lit one at `+0xfc`; the Inn's at `+0xc0` and `+0xc4`. -1 means none.
+- **Move inside the panel** (`L25646`, `L10200`). Button up: the one under the pointer is lit. Button down: it is lit only when it is the pressed one. Any other place: none.
+- **Release** (`R1757`, `R0703`). The command runs only over the pressed button. Then the press is cleared. A release over another button or between them runs nothing.
+- **Leaving the Inn's panel.** Each move of the pointer outside the panel sets both fields to -1 (`L25647`).
+- **Leaving the Shop's panel.** The page keeps the number of the last entered area at `+0x104`. The first move over a grid (`L16054`), over the portraits (`L25648`) or over the figure (`L09851`) changes the number and sets both fields to -1.
+  A move over a part of the page that belongs to none of these leaves them.
+
+**Confidence.** High for the rules inside the panels and for the callers of the reset. Medium for a release outside: no routine of the panel runs then, which rests on the router `R0642` giving a message to the first child under the pointer.
+
+**Unknown.** Whether the Shop page has a part that none of its areas covers. There the press would stay, and a release over the same button without a new press would run it.
+
+**Extends.** `SHOP-SCREEN-035`, `SHOP-SOUND-136`, `TAVERN-BUTTON-020`.
+
+## Unread routines at L02478 to L15278, second part (EXP-0789)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-402 | ROM1: a shelf whose price window passes no goods gets none from the draw; the filler reads nothing outside the empty list. The books shelf still gets the six fixed potions. With one candidate, only that one is drawn. | High | ● active (branch candidate) | [EXP-0789](../experiments/EXP-0789-unread-g/) |
+| SHOP-403 | ROM1 sends each shop shelf as one record, an empty one too. The record has room for 16384 bytes, at most 2340 goods; neither side tests the length, and more goods would write over the server's data behind it (Medium that play gets there). | High / Medium | ● active (branch candidate) | [EXP-0789](../experiments/EXP-0789-unread-g/) |
+
+### SHOP-402
+
+Windows `q4-*`; census `q4-callers`.
+
+- **Order.** The filler `R1500` clears the four shelves (`R1501`), then makes the candidates of a shelf, draws, and goes to the next. The lower bound of the price is 0 for all four, the upper bound is the shop's number `+0x90`. The draws are 100
+  weapons, 100 shields and armours, 20 magic pieces, and 1 to 8 books and scrolls. It returns before all this when the shop's word `+4` is above 0.
+- **No candidate.** The draw `R1711` returns 0 at once. The caller does not look at the result. The shelf was cleared, so it is empty, except the books shelf.
+- **One candidate.** The place is a random number from 0 to the last place, both included (`R0861`). With one candidate it is always 0. Goods that stack then stand in one entry.
+- **Turned bounds.** With a lower bound of 0 the bounds can be turned round only by an upper bound below 0. No price lies in such a window, so the draws give nothing.
+- **Magic shelf.** A drawn piece that gets no enchantment (`R1031` returns 0) is deleted and drawn again. After ten times the wanted number of failures the draw stops, so the shelf can hold fewer than 20 pieces or none.
+- **Copies.** A shelf gets copies (slot `+0x40`). The candidates are deleted before the next shelf and at the end (`L25649`).
+- **Fixed potions.** The six potions (`SHOP-GEN-005`) are added after the draws with no price test. They are added to the books and scrolls shelf and stand there even when all four draws give nothing.
+- **Kinds never asked for.** The walk `R1713` also knows the names Potion, Scroll and Book (`L25650`). Its live callers ask only for weapons and for shields and armours. The one more caller, `R1712`, has no call.
+
+**Confidence.** High. All bodies are read to their end.
+**Unknown.** Which upper bound of a shipped shop leaves a shelf without a candidate was not computed.
+**Extends.** `SHOP-GEN-005`, `SHOP-118`, `SHOP-173`, `SHOP-357`, `SHOP-358`.
+
+### SHOP-403
+
+Windows `q11-*`; censuses `q11-callers`, `q11-after`.
+
+- **Records.** `L18888` sends the table of the customer (`L09163`) and then the shelves (`L18909`): with -1 all four, codes 5 to 8, with a number above 0 that shelf alone. `L09164` makes one record for each shelf.
+- **Layout.** The shared static object at `L25630`: receiver `+7`, command 0x76 at `+9`, shop key `+0xa`, code `+0xc`, number of goods `+0xd` (word), length `+0xf` (word), goods from `+0x13`.
+- **A good.** 7 bytes: item code (word), count (word), a flag byte, the number of attributes, the length of the attributes; then the attributes. In the flag byte 0x80 says that the good has an owner and 0x40 that it was just picked up.
+- **Empty shelf.** It is sent with the number 0. The reader takes no goods then, so the client's shelf becomes empty.
+- **Room.** The class is 0x4013 bytes long (`L25651`). 16384 bytes hold 2340 goods without attributes, fewer with them. The adding routine `R2232` compares nothing. Goods past the end are written behind the object: from `L25652` on, where the
+  server's pointers `L00380` (players) and `L00240` (world) stand.
+- **Receiver.** `L24871` reads as many bytes as the length word says, with no compare.
+
+**Confidence.** High for the layout, the room and the missing tests. Medium for the effect: the filler gives a shelf at most 100 draws (`SHOP-402`), and goods sold by players raise that number without a found limit; no run reached the end.
+**Unknown.** Whether a shelf of about 2340 different goods can be made in play. Run: on a multiplayer map, sell goods that do not stack to one shop, open the shop after each hundred, and read the word at `L25653` and the dword at `L00380`.
+**Extends.** `SHOP-164`, `SHOP-202`, `ITEM-398`.
+
+## Unread routines of windows, Shop, network and archives (EXP-0790)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-407 | ROM1 Shop, another shelf: the old shelf's picture ends at the next step, depart sounds anew, the new shelf's eleven pictures are read, its list opens at the top. Table and server are not touched. The same shelf again does nothing. | High | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
+| SHOP-408 | ROM1 Shop Undo: pack goods go to the end of the pack in the order of the table, or join an equal stack. Shelf goods go by their old place number into the shown shelf, even if from another; the server's lists then correct it (Medium). | High / Medium | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
+
+### SHOP-407
+
+Windows `q9-*`; callers `q9-who`.
+
+`R1523` does this in order:
+
+1. The number asked for equals the shown one (page `+0x132`): return 0, nothing else.
+2. A `depart` sound that still plays is stopped (`L25654`) and asked for again (`R1701`).
+3. The counter of the old shelf's picture is set to 9. The next call of `L09662` makes it 10, clears the shelf's bit and frees its eleven pictures. When no shelf was shown (0x64, the entry), all pictures and all bits are cleared at once.
+4. The bit of the new shelf is set, its eleven pictures are read from the archive (`R1527`) and its counter starts at 0. A picture of the same shelf that is still held is freed first.
+5. The shown number is stored and the first shown place of the shelf grid is set to 0.
+
+After it the press `R1526` starts the nod of the merchant, binds the grid to the list of the new shelf (`R0343`) and paints.
+
+- **Not touched.** The trade table, the pack, the four lists of goods and the sums. No request goes to the server.
+- **Kept to the leave.** The page's own pictures (`L25655`) and the three of the merchant panel (`L25656`) are freed by the leave `R1700` and before a new load only.
+
+**Confidence.** High. The routine, the counter and the callers were read.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SHOP-SOUND-137`, `SHOP-249`, `SHOP-124`.
+
+### SHOP-408
+
+Windows `q10-*`.
+
+- **Loop.** `R1738` takes the first entry of the table with its whole count until the table is empty. An entry with the mark 2 is dropped on the pack, any other on the shelf grid, both with the place -1.
+- **Pack.** `R1783` adds the count to the first equal entry. Without one the entry goes to the end, before a last gold entry. So an item that lay in the middle does not return to its place.
+- **Shelf.** `L09900` uses the place number the piece carries (`+0x1c`) in the list the grid shows (`+0x84`). It does not compare the shelf the piece carries with the shown one. If that place holds goods, their count rises, whatever they are; if it is an emptied place, the piece fills it.
+- **Commands.** Each drop sends the move 0x22 with the place it got, so the server's pack has the same order. Then 0x35 follows.
+- **Server.** It sorts a returned piece by its class, not by the shelf (`SHOP-377`). The arm of 0x35 always sends the table and all four shelves to the player (`L18888`, `L18909`), also when nothing was left to clear.
+- **Correction.** The client replaces each list whole and sorts it (`L09880`). Goods of equal price can change places (`SHOP-154`). The place shown first is kept.
+
+**Confidence.** High for the routines. Medium for the correction as the player sees it: how long the wrong shelf stands on the screen was not measured.
+
+**Unknown.** Whether the wrong count is seen. Run: EN original, single player, the town Shop; put a piece from the first shelf on the table, choose another shelf, press Undo and look at the counts of that shelf frame by frame.
+
+**Extends.** `SHOP-321`, `SHOP-264`, `SHOP-114`, `SHOP-377`.
+
+## Unread routines at L06645 to L15278, and the rows of a mission text file (EXP-0791)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-412 | ROM1: a Shop nobody sets has a value limit of 10,000,000. The filler reads a copy that a LOAD does not restore, so a loaded network-map Shop would fill with 10,000,000 (Medium: whether play can load such a map is Unknown). | High / Medium | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
+
+### SHOP-412
+
+Windows `q12-*`; censuses `q12-callers`, `q12-limit`; class record `q12-class`.
+
+- **Two numbers.** The Shop holds the limit at `+0x70`, its goods object (Shop `+0x6c`) a copy at `+0x90`. The filler `R1500` reads only the copy, four times.
+- **Start.** The three constructors of a Shop (`L25657`, `L14465`, `R0490`) write 10,000,000 at `+0x70` and then make the goods object with `L25658`, which copies that number.
+- **Setter.** `R0494` writes both. Its two callers are the maker of a map's buildings (`L07842`, 1000 times the map's number, `SHOP-CAP-004`) and the command 0x3f for the town's Shop (`L09668`).
+- **LOAD.** The Shop is made anew from its class record (`R1702`), so both numbers are 10,000,000. The save routine `R1726` then reads one number into `+0x70` and does not call the setter. The maker of the buildings runs only at the start
+  from a map (`R0128`); a LOAD takes the other branch (`L14101`).
+- **What it touches.** The Shops of a network map. In the campaign every request goes to the one town Shop (`R1707`), and no shop page opens over a mission (`MISSION-241`).
+- **1000.** The goods object made by class name alone (`R2292`) starts with 1000 and has no Shop. No save holds such an object (`SHOP-SAVE-015`).
+- **The customer's object** has four shelves of the same shape but no limit: it holds the customer, his table and a link to the goods object. When he goes it is deleted; what lies on the table is in `SHOP-392`.
+
+**Confidence.** High for the instructions and the callers of the setter. Medium for the effect on the shelves: no LOAD of a network map was seen to be possible in play.
+**Unknown.** Whether a player can load a save on a network map. A run settles it: a hosted map with a cheap Shop, SAVE, LOAD, enter the Shop and read the dearest good.
+**Extends.** `SHOP-OBJ-002`, `SHOP-CAP-004`, `SHOP-SAVE-015`.
+
+## Unread routines of the town windows, the lists and the menu (EXP-0793)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-422 | ROM1 Shop shelf: an arrow is drawn only if the list goes on that way; at a bound the background shows. With the pointer on it: ShopArrow1 up, ShopArrow2 down; else ShopArrow3 up, ShopArrow4 down. The choice is made at each paint. | High | ● active (branch candidate) | [EXP-0793](../experiments/EXP-0793-unread-k/) |
+| SHOP-423 | ROM1 Shop grids: the shelf frees the pieces in its four lists together with itself. The trade table has a list of its own but frees only the list, not the pieces. The pack strip has neither a list nor a scroll place of its own. | High / Medium | ● active (branch candidate) | [EXP-0793](../experiments/EXP-0793-unread-k/) |
+
+### SHOP-422
+
+Windows `q3-*` of `evidence/windows.tsv`.
+
+- **Paint.** Slot `+0x2c` of the shelf's table `L09867` is `L25659`. It draws nothing if the Shop's word `+0x148` is 0 or the background `+0x20fc` is not loaded. It draws `ShopInv.bmp`, the cells (`R0994`), then the arrows.
+- **Upper arrow.** Only when the first shown index `[+0x90]` is above 0. Place: Shop left + 0x2e, Shop top.
+- **Lower arrow.** Only when the number of entries less the first shown index is above rows times columns (`+0x88`, `+0x8c`). Place: Shop left + 0x2e, Shop top + 0x10f. With 7 entries in the 2 by 3 shelf it is drawn at the first row and not after one step.
+- **Picture.** The last known pointer `[L01257]`, `[L01258]` is tested against the arrow's rectangle, moved by the Shop's place.
+
+| Arrow | Pointer on it | Pointer elsewhere |
+|---|---|---|
+| upper | `ShopArrow1.bmp`, `+0x20ec`, `L25660` | `ShopArrow3.bmp`, `+0x20f0`, `L25661` |
+| lower | `ShopArrow2.bmp`, `+0x20f4`, `L25662` | `ShopArrow4.bmp`, `+0x20f8`, `L25663` |
+
+- The numbers run the other way than on the pack strip, where `InvArrow1` and `InvArrow2` are the pictures without the pointer (`SHOP-110`).
+- The two routines for "elsewhere" test the picture of "on it" (`+0x20ec`, `+0x20f4`) before they draw their own.
+- **Load and free.** `L25664` first frees what is held (`L25665`), then reads the five files. The constructor `L25666` sets the five fields to 0. A missing file does not leave a gap: the maker `R1176` gives the fatal message and calls the abort.
+
+**Confidence.** High: the paint, the four draws, the loader and the picture maker were read to their ends.
+
+**Unknown.** Which event paints the shelf again when the pointer comes onto an arrow without a press.
+
+**Extends.** `SHOP-SCREEN-032`, `SHOP-SCREEN-033`, `SHOP-110`.
+
+### SHOP-423
+
+Windows `q4-*`, `q3-make`, `q3-dtor`.
+
+| Grid | Table | Constructors | Destructor | Own list | What the destructor does with the pieces |
+|---|---|---|---|---|---|
+| shelf | `L09867` | `L25666` | `L25667` | four, from `+0x2100`, 0x14 bytes each | calls the deleting slot of every piece in every list |
+| trade table | `L09938` | `L25668`, `L25669` | `L25670` | one, `+0x20f4` | sets the count to 0 and frees the block of pointers |
+| pack strip | `L09923` | `L25671`, `L25672` | `L25673` | none | nothing; it forgets the scroll place `+0x90` |
+| mission pack grid | `L06494` | `L25674` and one without a place | `L25675` | none | nothing |
+
+- All four stand on the plain cell grid (`L25676`, destructor `L25677`), which frees one picture per cell, rows times columns.
+- The common Shop grid (`L25678`, destructor `L25679`) makes one dword for the scroll place, starts it at 0 and frees it. The strip's constructor frees that dword and puts 0 there; the shown unit's own place is bound later (`INV-026`).
+- The trade table takes one column less than its width divided by 80, the shelf takes the whole quotient.
+- `ShopTable.bmp` is read by `L25680`, after the old one is freed (`L25681`), and drawn by `R1748` under the cells.
+- A piece frees its own block at `+0xc` (`L25682`).
+- **For the player.** The Shop's Exit button and Esc give the table's entries back on the client (`R1738`, `SHOP-SOUND-135`) before the leave, and the Shop's object is made once per run (`SHOP-249`). So after this way out the table's destructor meets an empty list (Medium). Other ways out, such as closing the program inside the Shop, were not followed.
+
+**Confidence.** High for the constructors, the destructors and the lists. Medium for the last point: it is taken from the claims it names.
+
+**Unknown.** How many different things the table takes was not read here; it shows five places (`SHOP-TRAY-024`).
+
+**Extends.** `SHOP-249`, `SHOP-TRAY-024`, `INV-026`.
+
+## Unread routines at L13259 to L15278 (EXP-0795)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-432 | ROM1 map shop: each customer has his own lists, copied at entry; another's purchase shifts none of his rows. A command for a gone good takes nothing and sends him the shelf again; a take is cut to the pieces left. | High | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+
+### SHOP-432
+
+Windows `q7-*` of `evidence/windows.tsv`; text `q7-text`.
+
+- **Entry.** `R1708` makes the customer's record. `R1498` copies into its four lists the pointers to the shop's goods, without those whose count `+0x42` is 0 (`L20926`), and adds 1 to the byte `+0x4c` of each good. All customers share the goods themselves.
+- **A move.** `R1719` takes the shelf and the place from the command and looks them up in the customer's own list. `R1718` refuses a place outside the list, cuts the number to the count left and splits that many off.
+- **The last piece.** The good keeps its place with the count 0. The other customers get the changed shelf (`R2319`). A command for that place gets a piece with the count 0; `R1719` then only sends the shelf to the one who asked (`L18888`).
+- **Clean-up.** At the end of a visit `R1723` takes the record off the list of customers (`L25683`). `R1499` and `R1722` lower the marks of its goods. Then a good with the count 0 and the mark 0 leaves the shop's shelf by `L25684` and `L25685`,
+  and the rows behind move up. That is the shop's own shelf; the lists of the others stay as they are.
+- `SHOP-377` states the count-0 place and the answer to the taker. New here: the copy at entry and the clean-up at the end of a visit. A customer's own return can add a row to his list (`SHOP-377`).
+- A command from a unit without a record logs "Invalid shop transaction - no such customer".
+
+**Confidence.** High: the lists, the take and the clean-up were read whole.
+
+**Unknown.** How the client draws a good with the count 0 was not read.
+
+**Extends.** `SHOP-377`, `SHOP-392`, `SHOP-213`, `SHOP-OBJ-002`, `SHOP-LIFE-013`.

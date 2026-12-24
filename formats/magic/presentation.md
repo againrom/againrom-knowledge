@@ -359,3 +359,7 @@ order against his first attack or cast is Unknown (HERO-271, High for the census
 ## Readings of routines without a claim (first game)
 
 - First game: in the strip mask spells 11, 17, 27 and 28 have no bit; each of the other 24 spells has one of its own (MAGIC-962, High / Medium, amending AI-1358).
+
+## Unread routines of the client, sixth part (first game)
+
+- First game: only loading a character file and making a character set a unit drawable's look through class slot +0x54, always to 1 ("only": Medium). The arm L17160 belongs to sacks, L17162 is a destructor (HERO-329, High / Medium).

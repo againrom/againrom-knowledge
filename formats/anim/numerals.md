@@ -84,3 +84,7 @@ times (j+1)/8, so word 15, the full level, is the entry itself. Outside hours 6 
 first. Levels 2j and 2j+1 give the same colour. — ANIM-501
 
 - First game: the damage number comes with message 0x73. The receiving machine makes it when it drains the packets of that server step; nothing waits for a tick of its own. It lives 1,000 ms of real time, through any pause (SESSION-370, High / Medium, amending ANIM-NUM-020).
+
+## Unread routines of the client, third part (first game)
+
+- First game damage numerals: no limit of number. They are drawn oldest first; each leaves 1000 ms of wall clock after its start, at a paint, even while the world stands. A map change or a LOAD drops all. One of a deleted unit runs on (Medium) (ANIM-635, High / Medium).

@@ -32,6 +32,10 @@ Dynamic bit 0 test has one caller chain, none in the save loader; a saved cell r
 cell gets its payload slot restored from the saved key with no bit test, and what the Sack list loader does with the
 node is not read (Medium). — SAV-1663
 
+Random sacks lie on multiplayer maps only (first game). The start lays W * H / 800 of them, at least 10. Later, once in 16 sub-ticks,
+one more is laid in 2 of 21 draws while fewer than W * H / 400 sacks lie. A sack holds 0 to 3 items, or 100 to 500 gold when it has
+none. The cell is drawn from 10 to the size less 10; a sack drawn on a refused cell is lost. — ITEM-423
+
 In runs of the EN original two gold drags from the pack, with the pointer placed on a Water cell (two cells away in L1,
 one in L2, read from captures; the cell the client sent was not read), put the whole purse into a Sack on the
 dropper's own cell; the registration succeeded and the refusal arm did not run (High / Medium). They did not hold

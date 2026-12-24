@@ -53,3 +53,13 @@ EN run: a unit a script took off the map leaves nothing in its cell: no figure, 
 goes out as a move and the hero walks onto the cell. — UNIT-750 (Medium)
 
 - First game: a script stores defence or absorption in the live word only. A person loses it at his next derive, as at a protection's start and end; a creature keeps it through a derive. A SAVE writes the live word and LOAD restores it (UNIT-786, High / Medium).
+
+## Unread routines of the client, third part (first game)
+
+- First game reads unit records at the start (and again in two message arms, sender unread), records of map objects, structures and shots at each mission. Pictures load at first use, also in mid-mission, and go at its end only (Medium); a missing file then ends the program (UNIT-831, High / Medium).
+- First game: 29 calls of the game ask for the class of an object: a Shop, a Sack, a laid area, a damage effect or Armor, and on the client a unit, a structure or a flier. No rule was found that asks for a hero, a humanoid or a player by class (Medium) (UNIT-876, High / Medium).
+
+## Unread routines of the client, fourth part (first game)
+
+- First game: a thing deleted from the map frees its own lists and children; a dressed unit also its worn-item records and its own two picture sheets, a shot its trail list. Pictures of the kind stay. No own memory left behind was found (Medium) (UNIT-847, High / Medium).
+- First game: no size limit found for picture, record, palette and shot lists (Medium). A structure, or a unit of a type outside 0x20..0x3f, without a record is not made, told only under -trace. A map object code is read with no bound test (UNIT-848, High / Medium).

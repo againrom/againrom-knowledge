@@ -452,3 +452,7 @@ padding. — SAV-CAMPPROG-071, SAV-599, SAV-600, SAV-602
   a later addition of the same value and sort (SAV-1783).
 - The world map draws a saved marker at the window origin plus the entry's two trailing dwords, not at the mission's map
   point. A path that does not load ends the process with a fatal message; the process end is Medium (SAV-1784, SAV-1473).
+
+## Readings of routines without a claim (first game)
+
+- First game: a new campaign begun in the same run of the program keeps the documents of the one before; sub-missions, offers and map markers are emptied. A LOAD replaces the documents with those of the file. The page the player then sees was not run (MISSION-261, High / Medium).

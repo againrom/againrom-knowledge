@@ -2665,7 +2665,7 @@ school and the map from the town and click the rectangle of C.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MISSION-180 | At a mission end with a queued request the road ends at the main mission's map object; slot `+0xc` (`R0678`) returns that number. The map opened on arrival is the selected mission's, `+0x118`, which differs after a side mission. | High | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
-| MISSION-181 | With the hall of fame open an Escape key-down posts nothing: the main frame's arm forwards it to the root, and neither the hall and its button nor the main menu, map view or right column acts on it (child list Medium). | High / Medium | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+| MISSION-181 | With the hall of fame open an Escape key-down posts nothing: the main frame's arm forwards it to the root, and neither the hall and its button nor the main menu, map view or right column acts on it (child list Medium). | High / Medium | ✔ promoted (partially retracted) | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
 | MISSION-182 | The pack and spellbook keep their open or closed state between missions: no mission start or end was found to change it (Medium). A fresh process has both closed, entering a shop or inn closes the book, a mission LOAD sets both. | High / Medium | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
 | MISSION-183 | The mission menu's Game Options button is built enabled in every phase; the arm it reaches asks only for state word 1, which the menu's own close restores. The 19 control rectangles read again equal `MENU-073` (Medium). | High / Medium | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
 | MISSION-184 | In mode 0 every teardown of an actor of type `0x21..0x3f` whose Player has `+0x28` = 0, companion or primary, sends the loss message with no latch test; the client's latch `frame+0x3c0` lets one failure panel open per mission. | High | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
@@ -2701,8 +2701,8 @@ Windows `evidence/nav/r4-rom1/q3-*.txt`, `evidence/nav/r9-rom1/q3-hall-close.txt
 - Frame. The key-down routine `R0231` has an Escape arm at `L03621`. State word `campaign+0x3dc` = 1 posts `0x416`; word
   0 with an empty `+0x3b4` posts `0x41f`; every other word goes to `L03620`, which calls the root's event slot `+0x48` with
   `0x100` and posts nothing.
-- State. The hall opens in `L12044`, whose one caller is the `0x427` arm `L23101`. It adds the hall (`+0x120`) to the root and
-  sets bit `0x100`, so the word is neither 0 nor 1. The close arm `L23102` clears the bit.
+- State. The hall is `+0x108`: `L06738` opens it on message 0x429 and sets bit `0x1000`; its close arm `L25281` posts 0x421. With
+  that bit the word is neither 0 nor 1.
 - Root children. `R1660` puts the map view and the right column in the root; the main menu opener `R0816` calls it and adds
   the main menu `+0xf8`. The hall is added last.
 - What each does with the key. Hall: key slot `R0813` runs the base handler `R0717`, whose Escape entry is the default
@@ -2716,6 +2716,8 @@ Windows `evidence/nav/r4-rom1/q3-*.txt`, `evidence/nav/r9-rom1/q3-hall-close.txt
 which rests on the two routines read and not on a census of every add to the root.
 
 **Extends.** `FAME-031` (its Medium on other root children), `FAME-032`.
+
+**Amended.** By `MENU-624`: `L12044`, `+0x120`, bit `0x100` and message 0x427 belong to the page of picture logos. Naming them, and the arm `L23102`, as the hall of fame is retracted ([`retracted.md`](retracted.md)). The headline stands.
 
 ### MISSION-182
 
@@ -2981,3 +2983,223 @@ Windows `q6-*` of `evidence/windows.tsv`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `MISSION-100`, `AI-1179`, `SESS-086`.
+
+## Unread routines at L02478 to L15278 (EXP-0787)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-266 | ROM1: an outpost's stock has no upper limit. Entries are added at the end only, so none is ever empty in between, and nothing takes one out: each return of the group builds every entry again. | High / Medium | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
+
+### MISSION-266
+
+Windows `q8-*` of `evidence/windows.tsv`; census `q8-callers`.
+
+- **Entry.** Four words at Outpost `+0x6c`: type, two more words and a number of units. `L17038` adds one at the place equal to the present count; its five callers are the map loader's building routine, the script binder and the reader of the mission `.ini`.
+- **Growth.** `L17269` grows the array to place + 1 (`L25282`), keeps the old entries and clears new ones (`L25283`). It tests no limit. `L17269` could leave empty entries behind a skipped place, but its one caller never skips.
+- **Removal.** Only the destructor `L25284` frees the array. The fill `R0432` reads entries and changes none.
+- **An empty entry** would do no harm: the fill makes as many units as the entry's number, here none.
+- **Seats.** When no cell is found for a unit, the rest of that entry is left out and the next entry goes on.
+- `L25285` is a class slot of the Outpost that returns 1.
+
+**Confidence.** High for adding, growing and freeing. Medium that nothing else writes an entry: the callers of the address routine `L25286` were read, stores through a kept address were not searched.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MISSION-113`.
+
+## Unread routines of the client and the network (EXP-0786)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-261 | ROM1: a new campaign begun in the same run of the program keeps the documents of the one before. Sub-missions, offers and map markers are emptied; the top ten stays. A LOAD replaces the documents with those of the file. | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
+
+### MISSION-261
+
+Windows `q4-*`; censuses `q4-doc-size-callers`, `q4-doc-count`, `q4-doc-frame`.
+
+| List of the campaign record | New campaign, `R0757` | LOAD, `R0434` |
+|---|---|---|
+| sub-missions, `+0x48` (`REG-SCN-065`) | emptied | from the file |
+| six lists of mission and person numbers, `+0x98`, `+0xac`, `+0xc0`, `+0xd4`, `+0xe8`, `+0xfc` | emptied | from the file |
+| map markers, `+0x158` | emptied | emptied, then from the file |
+| documents, `+0x144`, count `+0x14c` | **not touched** | set to the file's count, each number and kind overwritten |
+| top ten, `+0x130` | not touched | not touched |
+
+- **Documents.** The uses of `+0x148` and `+0x14c` in the record's routines are the constructor, the two adders `R1403` and `R1404`, the save writer, the load and the readers of the documents page. None empties the list between two campaigns. Its size routine `L25287`
+  is called by the destructor alone.
+- **What the player sees.** Mission 10 adds texts 1 to 3; an entry already there is not added twice (`REG-SCN-097`). So after a first campaign that passed missions 50 and 60 the new one shows text 4 and picture 1 from its start, and a SAVE stores them.
+- **Without a restart only.** The list is made empty when the program starts.
+
+**Confidence.** High that the reset does not empty the list and that LOAD replaces it. Medium for the page the player sees: it follows from the readers and was not run.
+
+**Unknown.** The run that settles it: EN original, load a town save after mission 60, open the documents page, leave to the main menu, begin a new campaign, open the page and count the documents (expected 5, not 3).
+
+**Amends.** `REG-SCN-097`: the collection outlives a campaign. **Extends.** `SAV-CAMPAIGN-085`, `SAV-1159`, `SAV-1783`, `TOWN-MARKER-508`.
+
+## Unread routines of windows, Shop, network and archives (EXP-0790)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-281 | ROM1 reads the lists of objects, structures and shots anew at each mission start and frees them at its end. The unit list (Medium) and the character table are read once per run. Unit pictures load when first drawn, go at the mission's end. | High / Medium | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
+
+### MISSION-281
+
+Windows `q6-*`; callers `q6-loadby`.
+
+| Data | Read | Freed |
+|---|---|---|
+| `graphics\units\units.reg` | `R0395` in the start step `R2048` | `R1367`, when the main window is destroyed (`R0805`) |
+| the pictures of a unit class | `R1825`, called by the two drawing routines `R0552` and `R0553` | `L25288`, for every class, at the end of a mission |
+| `graphics\objects\objects.reg` | `R1395` in the mission start `R0099` | `L25289` at the end of a mission |
+| structures, projectiles | `R1400`, `R0606`, there too | `L25290`, `R1366`, there too |
+| `scenario\npc.reg` | `R0499` at the program start; a later call returns when the table has entries | the exit slot `R2342` |
+
+- The end of a mission is `R1302`. The messages 0x419 and 0x41e and the closing of the window reach it through `R1283`, the arms of 0x41d, 0x45c and 0x45d call it themselves.
+- So a changed file of objects, structures or shots counts from the next mission or LOAD; a changed list of units or characters from the next start of the program.
+- At the closing `R1322` also frees the object `L02998` (`L25291`) and leaves its address in place. Its one user `R0556` draws a flying spell with it, and the mission is over by then.
+- **Second read.** The end of a mission leaves the lists of objects and structures empty, so the next read starts at 0. The unit loader does not empty its list: it appends (`L25292..L25293`). If the start step ran a second time in one run, the list would hold every class twice. Its two other callers are the messages 0x435 and 0x438 with 2; no sender was found for the first by a search of the file for the number, and the second belongs to the page of `MENU-624`.
+
+**Confidence.** High for the routines and their callers. Medium for the unit list being read once: a message number that is worked out would not be found.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MISSION-068`, `MISSION-LOAD-060`.
+
+## Unread routines at L06645 to L15278, and the rows of a mission text file (EXP-0791)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-286 | ROM1: a row of section `Outposts` in a mission's `<n>.ini` is `name;count;x;y;radius`: a text and four whole numbers. An absent number is 0, an empty one -1, a word 0. Every row makes one outpost, even with an unknown name. | High | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
+| MISSION-287 | ROM1: the rows of a group section in a mission's `<n>.ini` are `name;count;x;y;radius` too. An `x` of -1 (empty) takes the place of the first row whose `x` is not 0; an absent `x` is 0. An unknown name makes no unit; the next rows go on. | High | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
+
+### MISSION-286
+
+Windows `q1-*` of `evidence/windows.tsv`; census `q1-callers`; text `q1-text`.
+
+| Column | Type | Effect |
+|---|---|---|
+| 1 `name` | text up to the first `;`, spaces kept | row of the Units table, else of the Humans table; exact text, the last row of that name (`DAT-NAMEROW-036`) |
+| 2 `count` | whole number, low word, signed | units of this kind built at each return; 0 or less builds none |
+| 3 `x` | whole number, low byte | cell of the outpost, first axis |
+| 4 `y` | whole number, low byte | cell of the outpost, second axis |
+| 5 `radius` | whole number, low byte | how far from the cell the units may be set |
+
+- **Reader.** `R0474`, called once, at the start of a mission from its map (`L19043`), when the server's word `+0x124` is 0. A LOAD takes the other branch and does not read the section. The section name is exactly `Outposts`.
+- **Which lines are rows.** `R0475` leaves out only a line in which `=` stands before a `{`. Every other line of the section is a row, a `key=value` line without `{` too: in `Outposts` such a line is a row whose name is its
+  text up to the first `;`, so it makes one outpost with nothing to build and the text "Invalid outpost production!" goes out.
+- **Parser.** `R0688` puts a `;` at the end of the line, sets the array to four zeros (`L24857`) and takes the text up to each `;`. The first part is the name. Each of the next four goes through `L16857`: an empty part gives -1,
+  any other the library's decimal reading (`L19726`), so a word gives 0. Parts after the fifth are dropped.
+- **Missing.** Columns that are not there keep 0. A line without any `;` is a name with four zeros. Nothing is reported.
+- **A final `;`.** A row that ends in `;` has one more part, an empty one: `name;2;10;20;` has radius -1, read as 255, not 0.
+- **Effect of a missing or empty place.** No place is refused. An absent `x` or `y` is cell 0 and an empty one 255; the cells a unit may take are cut to 8 .. size - 9 (`MISSION-113`), so the units come at that edge of the map. An
+  empty radius is 255.
+- **Unknown name.** The text "Invalid outpost production!" goes out and the outpost is made with nothing to build.
+- **Owner.** The Player named `Outposts`; when there is none it is made, with control word `+0x28` = 1, the computer.
+- **First build.** The outpost gets a number of its own for its group (`+0x80`), no instant (`+0x8c` = -1) and the countdown 120. So the first units come at the 121st step of the outposts after the start, in a new group, and again
+  after the last one is gone (`MISSION-113`). When a unit finds no cell, the rest of that row is not built this time.
+- An absent section, or one without rows, does nothing.
+
+**Confidence.** High: the reader, the parser, the array and the build are read to their ends, with the callers. Neither install holds such a file (`TRIG-INI-012`), so no row of the authors was seen.
+**Extends.** `TRIG-INI-012`, `MISSION-113`, `MISSION-222`, `DAT-NAMEROW-036`.
+
+### MISSION-287
+
+Windows `q2-*` and the parser in `q1-line`, `q1-array`; censuses `q2-callers`, `q2-second-caller`.
+
+- **Which sections.** `R1575` runs at the start of a mission from its map when the server's word `+0x11c` is 0, not at a LOAD. It reads `Players=` in section `Mission`, names split at `;`, and takes `Monsters` when the key is absent.
+  Each named player that has a section is found or made (`R0429`). With `Groups=N` the groups stand in sections `<Player>.Group1` to `<Player>.GroupN`. Without it the player's own section is one group with number 0.
+  The one other caller of `R1575`, `L25294`, has no direct call and no stored address.
+- **Rows.** `R0062` uses the parser of `MISSION-286`: a name and four whole numbers; absent 0, empty -1, a word 0. A line in which `=` stands before a `{` is not a row. Every other line
+  is, a key line such as `Patrol=...` or `StandGround=Yes` too: without `;` its name is the whole line and its numbers are 0, so it makes no unit. The keys are still read by their names (`MISSION-222`). A section that holds only
+  key lines counts as having rows.
+
+| Column | Effect |
+|---|---|
+| 1 `name` | a row of the Units table makes a unit; any other name goes to the maker of humans; exact text |
+| 2 `count` | that many units, the whole number is used; 0 or less makes none |
+| 3 `x`, 4 `y`, 5 `radius` | low bytes: the cell and how far from it a unit may be set |
+
+- **Default place.** The first row gives its `x`, `y` and `radius` to the group as default. While the default `x` is 0 the next row gives it again. A row whose `x` is -1, empty or written so, takes all three from the default; the test looks
+  at `x` alone. The values 0, 0 and 8 that stand there before are overwritten by the first row and are never used.
+- **Consequences.** An empty `x` in the first row makes the default 255, the far edge. An absent `x` is 0 and is not the default: the units come at the near edge with that row's own radius, 0 when absent.
+- **Unknown name.** The unit made from it has type word 0 and is deleted at once. The loop goes on with the same row and then with the next.
+- **No free cell.** That unit is deleted and the next of the count is tried.
+- **Each unit made** goes through `R1634`, joins the Player and the group. A unit with a book gets spell 13.
+- **After the rows.** `Patrol=<section>` loads a path (`AI-PATROL-013`). Without it `StandGround=Yes` holds the group; any other text, or none, gives it a post where it stands. These orders are given when there are rows, even if no unit came out.
+- A section without rows, or an absent one, leaves an empty group without orders.
+
+**Confidence.** High: the reader is read to its end. Neither install holds such a file (`TRIG-INI-012`).
+**Extends.** `MISSION-222`, `AI-PATROL-013`, `TRIG-INI-012`, `DAT-NAMEROW-036`.
+
+## Unread routines of the town windows, the lists and the menu (EXP-0793)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-296 | ROM1: a side mission's record gives -1 as its number, and no caller that asks one was found (Medium). The seven places found ask the campaign record and get the main mission, also while a side mission is selected. | High / Medium | ● active (branch candidate) | [EXP-0793](../experiments/EXP-0793-unread-k/) |
+
+### MISSION-296
+
+Windows `q7-*`.
+
+| Slot | Campaign record `L10123` | Side mission `L07494` | Base class `L14979` |
+|---|---|---|---|
+| `+0x4`, payment | `R1418` | `R1419` | `L25295`: the dword `+0xc` |
+| `+0x8` | `L25296`: -1 | -1 | -1 |
+| `+0xc`, number | `R0678`: main mission `+0x4` | `L23098`: slot `+0x8` of the campaign record, so -1 | not present |
+
+- **Seven places** call slot `+0xc` on the campaign record:
+  - `L02787`, the drawable's state-sync arm (`ANIM-133`);
+  - `L25297`, the roster message 0x37;
+  - `L25298`, the message with the hired men;
+  - `L19908`, the road on the world map (`MISSION-180`);
+  - `L23385`, a talk in the Inn when the listed mission is 0 (`TAVERN-113`);
+  - `L23099`, the next main mission: the number plus 10;
+  - `L25299`, the end of a mission.
+- **Side missions are told apart otherwise.** `R1669` compares the selected mission `+0x118` with the main number. If they differ it searches the side missions by their own field `+0x4`. The payment routine `R1420` searches the same way and returns 0 for a number in neither.
+- **Consequence.** The roster message and the hire message carry the main mission's number, not that of a selected side mission.
+
+**Confidence.** High for the slots and the seven calls. Medium for "no caller" and for seven as the whole number: the places were found in the registry's listings by the record's address `campaign+0x548` and in the record's own routines, and `L02787` from `ANIM-133`; a call through a copied pointer elsewhere was not searched.
+
+**Extends.** `MISSION-180`, `REG-SCN-067`, `TAVERN-113`, `ANIM-133`.
+
+## Unread routines at L13259 to L15278 (EXP-0795)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-306 | ROM1 mission text file: one rule makes the rows of `Outposts`, `Items`, `Humans` and unit sections: a line is dropped only when `=` stands before `{`. `StandGround=Y` is a row too. In `Items` braces hold effects. Rows are freed after use. | High | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+| MISSION-307 | ROM1 keeps no table of kills by kind for the unused statistics file: its writer would count the dead list at that moment. Each player's number of killed monsters is kept in play, goes into the save and is shown on the character page. | High | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+
+### MISSION-306
+
+Windows `q5-*` of `evidence/windows.tsv`; census `q5-callers`.
+
+- **Rule.** `R0475` looks in each line for the first `=` and the first `{`. A line without `=` becomes a row. With `=`, it is passed over only when the place of `=` is not behind that of `{`. A missing `{` has the place -1, so a line with `=` and
+  no `{` becomes a row too.
+- **Which sections.** Four callers: `Outposts` (`R0474`), `Items` (`R0946`), a section of units (`R0062`) and `Humans` (`R0065`, which sets the party on the map).
+- **`{` part.** The rule only lets such a line through: `R0475` cuts nothing off, so an effect with `=` inside the braces does not cost the row. In `Items` the item maker `R0947` splits the text at `{` and takes what follows as the item's effects, which hold `=` themselves. What the other readers do with a `{` in a name was not read.
+- **Scope.** What a row of a particular section holds belongs to the card of that section; this card owns the line rule for all four callers, the effects in braces and the release of the rows.
+- **Rows and memory.** A row is an object of 28 bytes (`L25300`), filled by `L25301`. Each caller deletes the row after it has used it, through slot `+4` (`L25302`, `L25303`), which ends the name and the list of numbers (`L25304`, `L25305`, `L25306`; `L25307` does
+  nothing). `L25308` and `L25309` are the same for the base class and for rows with real numbers.
+
+**Confidence.** High: the rule, the four callers and the ends were read whole.
+
+**Unknown.** A `{` part outside `Items`.
+
+**Extends.** `TRIG-INI-012`, `ITEM-SPAWN-013`, `DAT-NAMEROW-036`.
+
+### MISSION-307
+
+Windows `q12-*` of `evidence/windows.tsv`; census `q12-callers`.
+
+- **By kind.** The writer `R2318` clears an array on its stack, walks the server's list `+0x0c`, the dead list (`AI-1658`), and adds 1 at the kind byte `+0x0c` of each unit. It prints the kinds 65 to 99 with a count above 0. A unit that has left the list is not
+  counted.
+- **By player.** For each player it takes the dword `+0x48`. `L25310` adds it to a row under his name. The array of rows stands in the server at `+0x30`; `L25311` adds a row, `L25312` gives the room and `L25313` clears it.
+- **Never filled.** Only the writer adds rows, and nothing calls the writer (`MISSION-244`). The array is empty in every session; `L25314` and `L25315` end it with the server. `L25316`, the form for an archive, is a slot of the class and has no direct call.
+- **What is kept.** `Player+0x48` grows by 1 with each monster killed (`AI-1658`). `R0415` writes it into the save and reads it back. The character page shows it as monsters killed (`MENU-555`). The Diary keeps the counts by kind that the
+  player sees (`UNIT-147`).
+
+**Confidence.** High: the writer's count, the users of the array and the two archive lines were read.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MISSION-244`, `AI-1658`, `UNIT-147`, `HERO-247`, `MENU-555`.

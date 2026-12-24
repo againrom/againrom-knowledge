@@ -1009,6 +1009,14 @@ The heading of the zero vector is 224 and the distance is 1, so the in-position 
 
 - Script instant 31 sets the countdown of each Outpost of a named Group. The Group returns that many phase-12 steps plus one after its last member's teardown, once; later
   returns take 120 again (UNIT-759, High / Medium; it settles the Unknown of MISSION-113 on the store). No map among the 38 of the English install holds the instant.
+- First game: a random sack of a multiplayer map that falls on a refused cell is deleted and not laid elsewhere; the cells are drawn from 10 to the map's size less 10 (ITEM-423, High / Medium).
+- First game: an outpost's stock has no upper limit. Entries are added at the end only and none is taken out, so each return builds every entry again (MISSION-266, High / Medium).
+- First game: on a multiplayer map a unit whose Player's line ends inside a shop is put back on the map by the shop's next pass; everything on the shop's table is deleted, the Player's own things too (SHOP-392, High / Medium).
+- First game: the mission end deletes the script object with its registers, marks, counters, lists and tables, and the map loader makes a new one whose registers, marks, counters and lists start empty (TRIG-328, High).
+- First game: at a mission end emptying the world's list of living units deletes no unit. A deleted Player's units are deleted as members of his groups (Medium: every unit is in one), a kept Player's units outside type words 0x21 to 0x3f one by one; dead units, sacks, effects, structures and casters are deleted with their lists (UNIT-841, High / Medium).
+
+- First game: thirteen more routines are not reached in play (Medium). One of them is the stamp of every unit's sight on a grid; the direction routine `L25325` has no caller either (MOVE-511, High / Medium).
+- First game: 21 write and read routines of lists, arrays and tables are not reached by a save or a load (Medium). Groups, players, effects and structures are saved by other routines, one element after another (SAV-2043, High / Medium).
 - `L00518` is a fixed mission controller with its own Group index and four picked actors (`L24604`). No call of it was found (Medium), so no path that makes a Group follow it
   in play was found (MISSION-226, High / Medium).
 
@@ -1149,3 +1157,86 @@ ROM1: a join without the CD mark needs 1, 2, 3 or 4 marked players for 0 to 2, 3
 - First game, item held, one unit selected: a release after a press on the pack strip changes no selection. After a press on the map a click selects nobody; only a frame that covers more than half of an own unit does. The unit under the pointer is tested for the drop cell alone (MENU-592, High / Medium).
 - First game: a burst (picture 13) is drawn with no test of sight or fog, on nobody's behalf. Message 0x86 goes to every connected player, and each client keeps it as a record of its own local player (other senders and other makers of such a record were not searched: Medium) (ANIM-631, High / Medium).
 - First game: Drain Life works in the same call as its release, and in the same slot the caster's health was above 0. He can be at stage 1 then if something raised his dying body without the revive; one such way was found, an item or effect adding health (Medium). The stage stays 1 and the client calls sound event 2 (MAGIC-968, High / Medium, amending ANIM-130).
+- Second game: the right button does nothing on the Inn, the shop buttons, texts, main menu and documents page (Medium where controls overlap). On the pack and goods strips press and release are swallowed. Released on the order panel it sends 0x405 (cancels an armed pointer order, else deselects all), on the hero panel only while application +0x404 is 1. On the spell book press and release drop the picked spell (EN; RU bodies compared) (R2-ENGINE-6491, High / Medium).
+
+- Second game (EN = RU) script numbers: of equal ones the last stored wins (units, players, buildings, checks, actions). Missing units, players, groups, buildings are logged. A trigger's unknown check reads register 0, unknown action runs action 0 (R2-ENGINE-6521, High / Medium).
+- Second game (EN; RU but the weapon) map things go with what they carry (items: Medium). A sack frees its number at once; a unit of kind +0x4a above 1 when settled as fallen, kind 0 or 1 when his body is dust. The lowest free number is next (R2-ENGINE-6527, High / Medium).
+- Second game EN, DirectPlay without guaranteed delivery: the game numbers packets, keeps each until its number returns, resends after a set wait or twice the mean delay, reorders early ones. Over 64 KB waiting or too old a packet drops the client (R2-SESSION-979, High / Medium).
+- Second game EN, second network game in a run: a host gets new client records and tables, a joiner only new packet numbers and delay. Connection numbers go on. A joiner's unanswered DirectPlay packets are not cleared and meet the new host (Medium) (R2-SESSION-980, High / Medium).
+ROM1: ending one of the lists, arrays or tables read here frees only its places; the caller must delete what they point to. Two kinds delete their elements: the spell book its spells, the Data.bin row arrays their rows (UNIT-851, High).
+
+ROM1: numbers of units, groups, players and structures in a script become pointers once, when the map or a save is loaded. The tables for it are locals and are gone after the load; later no number is looked up (Medium) (TRIG-340, High / Medium).
+
+- Second game: lines are cut at the clip rectangle point by point; the shaded line darkens what lies under it; the light added to a dimmed bar cannot pass a channel's maximum (EN) (R2-ENGINE-6464, High / Medium).
+- Second game: a right click on the map deselects all or cancels an armed order; with the button held each motion scrolls by an eighth of its pixels in cells, and motions under 8 pixels are lost and leave it a click (EN) (R2-ENGINE-6468, High / Medium, amending R2-ENGINE-5372).
+
+- First game, network: shots, blows, steps, damage, effect marks, areas, sacks and buildings go to every player, wherever they happen (Medium: the callers were not read). No sender tests sight; hiding is left to the player's own machine (SESSION-425, High / Medium).
+
+- Second game: at each end of a map the client empties units, damage numbers and area cells, drops waiting messages and stops all sounds. The burning cells are not emptied, so a tree's fire light can go on at the same cell of the next map (Medium); the message log is emptied only when the next map is entered (EN) (R2-ENGINE-6612, High / Medium).
+- Second game: a layout that sets text to both margins and cuts it at its box, and a book of pictures, have no way in (Medium) (EN) (R2-ENGINE-6617, High / Medium).
+- Second game: the generator's detail page and the network character list read their pictures and sounds anew at each opening; a missing picture ends the program with a message (Medium) (R2-ENGINE-6620, High / Medium).
+
+- Second game: EN: each opening of the generator page shows the first figure and keeps the difficulty. A default name is replaced by a random one, an empty one stays. In a network game a return from the sheet loses the typed name, not the clan line; a clan line without ":" leaves the old player number. The RU routines differ and were not read (R2-ENGINE-6552, High / Medium).
+- Second game: the spell book keeps its picked spell into the next mission and the next game of the same run; the right button clears it and a LOAD sets the saved one. The pack strip's first cell is kept per unit; the documents page opens at its first page (R2-ENGINE-6553, High / Medium).
+- Second game: `-latency` (50 to 10000 ms) is told to the server at a join; `-timeout` (1 to 120 s, else 15) limits the waits for the join, a mission's entry and the upload. Without the word a DirectPlay link's limit for a record without an answer is 3 s, raised to 16 s on modem and TCP/IP (R2-ENGINE-6555, High / Medium).
+- Second game: a second game in the same run finds the rule tables and the server settings of the first, and after a LOAD may find old quest entries of the server (Medium). The world's lists are emptied at the end of a session; the loading of a new map deletes all quest entries (R2-ENGINE-6558, High / Medium).
+- Second game: seven client routines have no caller in EN (Medium; RU bodies equal): a box with a free text, a colour rule that rounds instead of cutting, the removal of an aimed scroll from the pack at the client, and four helpers. None holds a text, picture or sound that a player misses (R2-ENGINE-6560, High / Medium).
+
+- Second game EN: a LOAD runs each class's usual maker, then its reader. The Unit apart (not compared), the reader fills what the maker leaves unset. A spell's caster is set to 0 and never saved, so a spell in flight comes back without one (R2-ENGINE-6642, High / Medium).
+- Second game EN: a unit a script puts back (actions 17, 33) is told in full to each human player who does not know it, at once if he sees it, else later. One who knew it gets a short notice, even if it changed while away (Medium) (R2-ENGINE-6643, High / Medium).
+- Second game EN: a move of goods by the deal table past the end is nothing, above the stack gives the stack. A count of 0 leaves the stack whole and still yields a piece with number 0; the shop's moves refuse it, the pack's do not (Medium: play) (R2-ENGINE-6644, High / Medium).
+- Second game EN: a spell destroyed in flight takes the carried spell with it, unacted. An area's hit puts caster and spell on a unit, with exceptions: spells 14, 15, 17, a caster with no owner or data row, a unit failing a test not read (R2-ENGINE-6645, High / Medium).
+- Second game EN Winsock host: an ended line keeps its place until the host's next pass finds nothing left to send to it; then the place is free for a new client. The new one has another number, so old packets never count as his (R2-SESSION-1015, High / Medium).
+- Second game EN: another player's unit, unless of a hero's class number, has its clothes sent by 0x9c only while he does not know it; a later change is not told him (Medium). Marks 0xffb of the full state leave out worn slot 3 (+0x214) (R2-SESSION-1018, High / Medium).
+
+- Second game (EN; RU blitters equal, RU unit shadow not read): a unit drawn mirrored has its shadow mirrored too, leaning to the same side. An air unit's (Medium: class) has no lean, only a side shift. Sack and structure shadows are not mirrored (R2-ENGINE-6700, High / Medium).
+
+- Second game (EN; RU bodies equal): when part of the window is uncovered, its paint message copies just that rectangle from the last finished picture and draws the pointer; nothing is drawn anew. Without focus (Medium) it copies nothing (R2-ENGINE-6705, High / Medium).
+
+- First game: a row of section `Outposts` in a mission's `<n>.ini` is `name;count;x;y;radius`. An absent number is 0, an empty one -1, a word 0. Every row makes one outpost of the computer Player `Outposts`; its first units come at the 121st step (MISSION-286, High).
+- First game: at a LOAD the list of sacks and the lists of effects are emptied, then filled by the count in the save. An empty reference takes a place too (SAV-2054, High).
+- First game: a new client's line number is a free place (low word) plus a serial number (high word) that starts at 0x3bef and grows by 1 with each join. A lost client's place is used again, his number is not. The new line starts with empty queues (SESSION-430, High).
+- First game: a line that fails twice is closed once; its player ends once and its object is freed once (Medium for two threads at one moment) (SESSION-433, High / Medium).
+- First game: a Shop that nobody sets has a value limit of 10,000,000. The filler reads a copy of the limit that a LOAD does not restore, so a loaded Shop of a network map fills its shelves with the limit 10,000,000 (Medium: whether play can load such a map is Unknown) (SHOP-412, High / Medium).
+- First game: the arrays by number of the uncalled script loader and of the uncalled group filing grow to any number; the places between are zero and no large number is refused (TRIG-348, High / Medium).
+- First game: the rows of a group section in a mission's `<n>.ini` are `name;count;x;y;radius` too. An `x` of -1 (empty) takes the place of the first row whose `x` is not 0, an absent `x` is 0; an unknown name makes no unit (MISSION-287, High).
+- First game: for each line the server counts the bytes sent: this tick, last tick, sum, maximum and number of ticks. Nothing acts on the counters (Medium) (SESSION-431, High / Medium).
+- First game: the script's number tables are not in a save. A LOAD fills them from the numbers of the loaded units, groups, players and structures; the last of equal numbers counts. A unit made in play is given no number (Medium) (SAV-2053, High / Medium).
+
+- First game, own TCP/IP: a program that connects and stays silent holds one of the places as long as its line stands; no timer was found. It gets no message meant for all players (Medium). A player who stops reading may hold the host (Medium: the thread of the send was not read) (SESSION-448, High / Medium).
+
+- First game: the 8 by 8 cell block table that wakes computer groups has one spare block on each side. Marks of a human's unit in the playable rectangle never leave it, on a 256-cell map too, and marks in the spare blocks wake no unit inside it (Medium that no unit stands outside the rectangle) (AI-1743, High / Medium).
+- First game: kills by kind are not kept for the unused `Stats.lst`. Each player's number of killed monsters is kept, saved and shown on the character page (MISSION-307, High).
+- First game, map shop: each customer has his own list of the goods, copied at entry, so another's purchase shifts none of his rows. Taking a good that is gone only sends him the shelf again; a take is cut to the pieces left. Empty goods leave the shelf at the end of a visit (SHOP-432, High).
+- First game: a map shop or an outpost at health 0 works on: entering, buying and sending out units test no health. A map inn has no use at any health. A map object is deleted only with the whole world (Medium: no other way found) (UNIT-881, High / Medium).
+
+- Second game (EN = RU) end of an effect, a group or a player: the thing is ended whether its list holds it or not, and only the first entry that names it goes. An effect held twice leaves a dead address in the unit's list (R2-ENGINE-6580, High / Medium).
+- Second game (EN = RU) script checks 9, 11 and 13 to 17 with nothing to measure: 15 and 16 give 255; 9, 14 and 17 give 0; 11 and 13 write nothing. None of the seven asks whether its unit lives: the place and pack of the body count (R2-ENGINE-6581, High / Medium).
+- Second game (EN = RU) script gifts and takings: a gift goes into the pack of a unit, living or dead. Actions 13 and 38 take one piece; 38 takes one from each carrier in the world's unit list (Medium: the list). A wrong item number does nothing (R2-ENGINE-6582, High / Medium).
+- Second game (EN) copy of an item: all four item classes copy price, number, marks, shelf tag and each effect as an object of its own. A weapon's spell is made anew from its spell number alone. A split takes one piece and tests nothing (R2-ENGINE-6583, High).
+- Second game (EN = RU) network-game shop: each shop step ends the deal of every customer whose player has byte +0x43 = 0 (read as gone: Medium). The customer behind one taken out is passed over until the next step (R2-ENGINE-6584, High / Medium).
+- Second game (EN) computer's gatherers of units, around one unit and around a list, have no way in (Medium: no call or stored address found). The one around a unit, read here, would hold a large unit once for each of its cells (R2-ENGINE-6585, High / Medium).
+- Second game (EN = RU) empty steps of sacks, items and effect records. In the kill route read, in a network game, only a humanoid killer is paid the gold; a plain creature's routine for it is empty (Medium: other ways of gold not looked for) (R2-ENGINE-6587, High / Medium).
+- Second game (EN) shelf message: shelves and deal table go to the one player who owns the customer's unit. Without a player the program logs an error and sends the list to everyone in the game. An empty place is sent as a blank item (R2-ENGINE-6589, High / Medium).
+
+- Second game: one sound stands for all water-kind cells near the view and one for all burning cells; the nearest cell gives the loudness, all cells weighted by their loudness the side. They change when the view moves or the animal timer is due, which with no animal near is at every scan, and stop with no such cell near (EN) (R2-ENGINE-6670, High / Medium, amending R2-ENGINE-2803).
+- Second game: motion over plus and minus changes only the picture; the press and its repeat change the value. A question over the character list stops motion, press and release there (EN) (R2-ENGINE-6675, High).
+- Second game: ten list readers of the client test no bound; a wrong number reads the memory beside the list (EN) (R2-ENGINE-6680, High).
+
+- Second game EN: a person whom an Outpost brings back gets the pattern's values and things, but not the attack kind +0xb6. A weapon taken off at death leaves it 0: no weapon skill grows (Medium: nothing sets it again; such a person in play) (R2-ENGINE-6761, High / Medium).
+- Second game EN: no routine at L13163..L25848 asks a map object whether it is an item (+0x28) or uses a unit's slot +0x60, so no rule rests on them (Medium: calls of the form register plus offset, receivers placed by routine) (R2-ENGINE-6764, High / Medium).
+- Second game EN: LOAD makes a new server state before it compiles the script, so drop places (action 65538) are not added twice (Medium: a save holds none). A won mission empties the list. Its holder is the map loader (R2-ENGINE-6765, High / Medium).
+- Second game EN: an armour that a save puts in a person's weapon place is used as a weapon: a strike reads its spell 24 bytes past its end. At his death it can go into the sack and stay in his hand, and the body's end destroys it (Medium) (R2-ENGINE-6766, High / Medium).
+- Second game EN Winsock server: a join that comes before an accepted login is passed over without an answer or a log line. The connection keeps the login name at +0x2a0; games over DirectPlay hold -1 there and need no login (R2-SESSION-1045, High / Medium).
+
+- Second game: the parts of a shop answer a number: 2 the hero's row, 4 the deal table, 5 to 8 the shelves, 100 the keeper, 101 the buttons; the order that moves an item carries the numbers of both places and is not sent when an item is put back on the shelf it came from; 100 and 101 move no goods; when the pointer comes to the keeper the lit button is taken back (R2-ENGINE-6734, High / Medium).
+- Second game: a network connection has no packet records in store at its start, makes one whenever the store is empty and puts it back after use; the store is freed only with the connection object at the end of the program, so it never shrinks; a record holds 142 bytes of data and a longer message is parted (R2-SESSION-1037, High / Medium).
+
+## Unread routines of the client, fourth part (first game)
+
+- First game dialogs of the tables L25232 to L12929 are made anew at each opening and deleted at the closing, so an unconfirmed entry is lost. Two objects stay: the Drop Gold box and the server console. No third was found (Medium) (MENU-614, High / Medium).
+
+## Unread routines of the client, sixth part (first game)
+
+- First game: of bodies in one draw plane on one cell one is drawn, the last written: the higher group (id/16 modulo 17), in a group the older. A stage-1 body is in the living units' plane, not in that of later corpses (in play: Medium) (ANIM-670, High / Medium).
+- First game: a held mouse button repeats in 7 of 96 window classes: characteristics panel, pack, two item strips of the shop, spell book, text box, scroll bar. The panel acts on the button now under the pointer (MENU-635, High / Medium).

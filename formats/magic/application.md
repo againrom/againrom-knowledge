@@ -896,3 +896,4 @@ the part the bound hid. A second timed effect with the same id replaces the firs
 ## Ten named questions about the first game
 
 - First game: Drain Life works in the same call as its release, and in the same slot the caster's health was above 0. He can be at stage 1 then if something raised his dying body without the revive; one such way was found, an item or effect adding health (Medium). The stage stays 1 and the client calls sound event 2 (MAGIC-968, High / Medium, amending ANIM-130).
+- First game: a bare SpellEffect would do nothing and never end by itself; a bare Token has no end byte, and the pass reads past its object (what then happens is Unknown). Play makes neither (Medium); only the makers by class name do, which a LOAD uses. (MAGIC-992, High / Medium)

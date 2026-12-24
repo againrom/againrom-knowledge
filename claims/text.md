@@ -3257,6 +3257,7 @@ Listings `evidence/nav/r3-rom1/q9-*.txt` and `r1-rom1/q2-*.txt`. Getter `R1211`,
 **Confidence.** High for the getter and the controller. Medium for "only": indirect calls of slot `+0x14` were not listed.
 
 **Extends.** `TEXT-HOVERCHAR-050`, `TEXT-098`, `MENU-138`.
+
 ## EXP-0745: x87 precision of justified lines
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3423,3 +3424,144 @@ Windows `q8-*` of `evidence/windows.tsv`; the rows of `tunes.txt` in both instal
 **Unknown.** Nothing the question asks.
 
 **Extends.** `VIDEO-OPTIONS-057`, `TEXT-100`, `TEXT-STRTAB-023`.
+
+## Unread routines of the client, third part (EXP-0785)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-356 | ROM1 reads its 15 global text tables once, at the program's start, and drops them at its end. The credits, the one other table of this reader, are read at each opening. A change in the 15 files needs a restart; one in credits.txt does not. | High | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+| TEXT-357 | ROM1: a dialog with the text "Static text" and 15 more routines of 0x400000 to L25697, mostly second constructors of live windows and records, have no call and no stored address; no way for a player to reach them was found (Medium). | Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+
+### TEXT-356
+
+Windows `q4-*` of `evidence/windows.tsv` (plan r4).
+
+- **The 15 tables.** They are global objects, made empty by `L25698` before the program's start (constructors at `L25699` to `L25492`). The start routine reads them in one row of calls of `R0661` (`L11117` to `L11118`).
+- **Credits.** The sixteenth call of the reader is `L11119`, in the opening of the credits (`R1551`). Closing them drops the table (`L25238`). Other text files have other readers: `title.txt` and `briefmap.txt` are read at each opening of the global map (`TOWN-842`).
+- **Drop.** `R2342`, at the end of the program, drops the 15 through `L25490`. No other routine calls the reader or the drop on them.
+- **So** neither a new game, a LOAD, a language of a dialog nor a return to the main menu reads a text file of these tables again.
+
+**Confidence.** High: the reader and the drop have only these callers in a census of direct calls and stored addresses, and each call names its table.
+
+**Extends.** `TEXT-STRTAB-023`.
+
+### TEXT-357
+
+Windows `q13-*` of `evidence/windows.tsv` (plan r13); census `q13-callers-L25700`.
+
+| Routines | What they are | The one in use |
+|---|---|---|
+| `L25700` | dialog of the class `L06363` with one line, "Static text" | none; the class is made nowhere else |
+| `L25701`, `L25702`, `L25703` | default constructors of three panels of the detailed page | `R2001`, `R2002`, `R2003` |
+| `L25704`, `L25705` | default constructors of two panels of the network page | `L21329`, `L21330` |
+| `L25706` | default constructor of the credits | `L08082` |
+| `L25707` | second constructor of the global map | `L25708` |
+| `L25709`, `L25710`, `L25711`, `L25712` | empty constructors of the picture records of map objects, units, shots, structures | the constructors used by their readers |
+| `L25713`, `L25714` | copy constructors of two groups of such records | the plain ones, `L25715`, `L13647` |
+| `L25716` | turns two flag bits into 16, 4 or 8 | none |
+| `L25717` | redraw of the server console on a flag | none |
+
+- `L25718`, which adds the line, is called by `L25700` alone; the class table holds it as the build slot.
+- No player meets the text "Static text" or a window of these routines by a way found here.
+
+**Confidence.** Medium. The census sees direct calls, jumps and stored addresses in aligned dwords; an unaligned immediate or an address computed at run time is outside.
+
+## Unread routines of the client and the network (EXP-0786)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-361 | ROM1 plain dialog texts stand at the upper edge of their rectangle: 21 calls place them at its left edge and 24 centred. Right and bottom are possible and never used. A text wider than its rectangle is neither cut nor wrapped (Medium). | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
+
+### TEXT-361
+
+Table `evidence/census/texts.tsv` (45 calls of the two constructors `L18594` and `L25719`); windows `q15-*`. The class is `L25720`.
+
+- **Flags.** The last argument is the flag word `+0x68`. The paint `L25721` chooses the point: 1 right edge, 2 middle, else left edge; 4 lower edge, 8 middle of the height, else upper edge. 1 goes before 2 and 4 before 8.
+- **The same word goes to the font**, which moves the text by its width or half of it (`TEXT-078`). So 2 centres the text on the middle and 1 ends it at the right edge.
+- **In use.** 21 calls pass 0 and 24 pass 2.
+- **Width.** The paint passes a point, no rectangle. A long text runs over the left edge, the right edge or both.
+- **Shadow.** `R0571` draws the text twice: first one point right and down in the shadow colour, then in place.
+
+**Confidence.** High for the point, the flags and the 45 calls. Medium for "not cut": the font's draw routine was not read again here; it could stop at the edge of the screen.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TEXT-078`, `DLG-LINE-038`.
+
+## Unread routines of the client, fourth part (EXP-0788)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-371 | ROM1's class names ("CUnit") and picture descriptions ("Spirtes(16 colors)") serve kind tests and debug text only. No key, switch or file was found that shows them, and no file can make such an object (Medium). | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+
+### TEXT-371
+
+Windows `q5-*` of `evidence/windows.tsv` (plan r5).
+
+- **Records.** Eight records at `L25722` (cursor, palette, pictures) and nine at `L10352` (map things) hold name, size, schema 0xffff, create routine 0 and the base record. With this schema and without a create routine the library cannot
+  make such an object from a file. So a save cannot hold one of them as an object with a class name (Medium).
+- **Use of the names.** The accessors stand in slot `+0` of the class tables. The program asks for the record to test a kind, for example at `L23089`.
+- **Descriptions.** The routines that write "Spirtes(16 colors) Amount:" and its relatives stand only in slot `+0x10` of the class tables. The one library call of that slot found is `L25723`, inside `L25724`. Its one call stands in
+  `L25725`, which nobody calls. The text would go to the debugger output, not to the screen or a file.
+
+**Confidence.** High for the records and the bodies. Medium for the absence of a route: the census sees direct calls and aligned addresses, not a call through a computed address.
+
+**Unknown.** None for a player.
+
+**Extends.** `TEXT-357`.
+
+## Unread routines of the client, sixth part (EXP-0792)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-391 | ROM1 hero name field: every accepted letter and every Backspace plays one sound, Letter1, unless it still sounds. Letter2 and Letter3 are loaded and never chosen ("never": Medium). | High / Medium | ● active (branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/) |
+
+### TEXT-391
+
+Windows and census `q13-*` of `evidence/windows.tsv` (plan r13).
+
+- **Choice.** `R2118` takes the sound at page `+0x1ac` + 4 x `+0x1b8`. The one store to `+0x1b8` of this page is the 0 of its constructor (`L25726`). So the first of the three is taken always.
+- **Loaded.** `R2000` binds `SFX\Letter1.wav`, `Letter2.wav` and `Letter3.wav` by name.
+- **While it plays.** `R1476` looks for a playing copy. If there is one, the start is left out. Quick typing therefore has fewer sounds than letters.
+- **Letters.** `R1480` lets a letter in while the name is shorter than 10. The sound stands before the letter is added. At 10 letters there is neither letter nor sound.
+- **Silent keys.** Characters below 0x20 give no sound. They still show the caret and set its clock again (`R1872`).
+- **Backspace.** `R1873` removes the last letter and calls the same sound, without a test for an empty name.
+- **OK.** The page's OK plays `SFX\ChrGen\Ok.wav` only when the name is not empty (`R2116`); the page is left in that case only.
+
+**Confidence.** High for the choice, the playing test and the keys. Medium for "never": the census holds stores with this offset, not block copies.
+
+**Unknown.** None for a player.
+
+**Extends.** `TEXT-075`, `TOWN-836`.
+
+## Unread routines at L13259 to L15278 (EXP-0795)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-406 | ROM1's compare R0911 ignores the case of A to Z, not of Russian letters (Medium: no locale is set): names Self and Computer, `Gold`, table words, a map name. The hot-key lower case is another routine and folds CP866 on RU. | High / Medium | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+
+### TEXT-406
+
+Windows `q6-*` of `evidence/windows.tsv`; censuses `q6-callers`, `q6-locale`, `q6-setter`; texts `q6-gold`, `q6-name1`, `q6-name2`.
+
+- **Compare.** `L25727` hands its two texts to `R0911`. While the flag at `L23428` is 0, that routine folds the bytes 0x41 to 0x5a and no others, so two spellings of a Russian word differ. With the flag set it would ask the runtime's table for each byte.
+- **The flag.** It is one place of the runtime's table of locales at `L25728`. The routines that store there have no caller outside the runtime's own locale routine, and that has none.
+- **Callers of this compare.**
+
+| Place | Compared with |
+|---|---|
+| `R0910`, a join | the two names of the table at `L04520`, `Self` and `Computer`; a match refuses the join |
+| `R0430`, a typed command | `Gold` |
+| `L24520`, three compares | the words of a column of the text tables |
+| `R0526` | the name of a map in the host's list, to put the mark back on it |
+| `L25729` | the runtime's own patterns for a time |
+
+- **Not this compare.** `R1173` folds CP866 capitals on RU (`TEXT-LOWER-006`), so letter case of Russian is ignored for hot-key letters. File names in archives have their own folds (`RES-CASE-036`, `RES-LOOKUP-023`). The library's and runtime's
+  other case routines (string class, `lstrcmpiA`, `CharUpperA`) were not censused.
+- `R1391` is the same for a given number of letters; `R0505` uses it for names in the archives (`RES-LOOKUP-023`).
+
+**Confidence.** High for the compare and its callers. Medium that the flag stays 0: a computed call of the locale routine is outside the census.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `HERO-CHARGEN-084` (its exact test of the forbidden names ignores Latin case), `DAT-CELLTEXT-033`, `RES-LOOKUP-023`, `RES-CASE-036`, `TEXT-LOWER-006`, `UNIT-344`.

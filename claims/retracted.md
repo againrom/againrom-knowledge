@@ -1,5 +1,12 @@
 # Overturn history
 
+## EXP-2388: the client's row of the map list
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-5997` (whose level is tested only; the kept connections, the messages and the closed windows stand) | Verbatim: "if the hero fits the new map" | Medium | [EXP-2388](../experiments/EXP-2388-unread-2j/EXP-2388.md), R2-ENGINE-6672 | The client tests the level of the row chosen in its own list, which need not be the host's map. | **REFUTED** — partially retracted |
+| `R2-ENGINE-6112` (the move of the client's row only; the route of the talk, the width, the history and record 0xae stand) | Verbatim: "A host's map click moves the clients' row." | High | [EXP-2388](../experiments/EXP-2388-unread-2j/EXP-2388.md), R2-ENGINE-6672 | The client searches its own list only when the host's row number is at least 0 and below its own count; otherwise, or without a hit, it keeps its row. | **REFUTED** — partially retracted |
+
 ## EXP-2375: the peasants of mission 96
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
@@ -1944,3 +1951,24 @@ on evidence already committed.
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
 | `R2-ENGINE-6296` (the selection only; the message, the screen test, the request and the server's part stand) | Verbatim: "No store of the selection was found, not all arms read: kept, Medium." and "so that the same units stay selected is Medium" | Medium | [EXP-2380](../experiments/EXP-2380-last-rows-rom2/EXP-2380.md), R2-ENGINE-6442 | EN: the page's openings (`L2.00767`, `L2.01200`, `L2.00954`) and its steps through the heroes (`L2.21377`, `L2.22146`) send message 0x405, which deselects all units, and then select the hero shown. | **REFUTED** — partially retracted |
+
+## EXP-0787: the bounds of the random sacks
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `ITEM-SPAWN-013` (the bounds of four draws only; the number of sacks at the start, the limit for the top-up and the callers stand) | Verbatim: "at cells `10 + rand()%(dim−20)`", "`rand()%3` items", "`100 + rand()%400` gold" and "on a `rand()%20 < 2` roll" | High | [EXP-0787](../experiments/EXP-0787-unread-e/EXP-0787.md), ITEM-423, MAGIC-284 | `R0861(n)` gives 0 to n with n included. A sack holds 0 to 3 items or 100 to 500 gold, the cells run from 10 to size - 10, and the top-up is laid in 2 of 21 parts. | **REFUTED** — partially retracted |
+
+## EXP-0790: the folders of the archives and the hall of fame's routine
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `RES-DIR-037` (the clauses on one folder only; `dir[0]`, the registered folders and their order stand) | Verbatim: "`AddArchive` uses `dir[0]` alone, so an archive not beside the CWD never opens" and "with no loop" | High | [EXP-0790](../experiments/EXP-0790-unread-h/EXP-0790.md), DAT-081 | The opener `R1464` loops over the registered folders: `L07686` is the head of the loop, the catch `L25132` goes on with the next folder (`L25133..L25134`), and only after the last one `L25135` throws "file not found". | **REFUTED** — partially retracted |
+| `RES-SET-032` (the clause on failed opens only; the set, the order and the call sites stand) | Verbatim: "A failed open throws and is swallowed by the startup's catch funclets" and "so a missing archive is simply absent from the list" | High | [EXP-0790](../experiments/EXP-0790-unread-h/EXP-0790.md), DAT-081 | The start has four guarded parts: the search for the CD, the music, the two video archives together and the speech. `graphics.res`, `main.res`, `patch.res`, `sfx.res`, `movies.res` and `scenario.res` are opened outside them, and the error leaves the start. | **REFUTED** — partially retracted |
+| `RES-COLL-038` (the clause on three names only; the counts over the eight archives stand) | Verbatim: "Three of the ten registered names are never live" and "`RES-DIR-037`'s `dir[0]`-only rule means their opens throw and are swallowed" | Medium | [EXP-0790](../experiments/EXP-0790-unread-h/EXP-0790.md), DAT-081 | The opener tries every registered folder, so `music.res`, `video4.res` and `video8.res` open when the folder `Allods` under the registry value `CD` holds them. | **REFUTED** — partially retracted |
+| `MISSION-181` (the bullet on the state word only; the frame's arm, the root's children, the key slots and the headline stand) | Verbatim: "The hall opens in `L12044`, whose one caller is the `0x427` arm `L23101`. It adds the hall (`+0x120`) to the root and sets bit `0x100`" and "The close arm `L23102` clears the bit." | High | [EXP-0790](../experiments/EXP-0790-unread-h/EXP-0790.md), MENU-624 | These belong to the page of picture logos. The hall of fame is `+0x108`: `L06738` opens it on message 0x429 and sets bit `0x1000`; its close arm `L25281` posts 0x421. The state word is neither 0 nor 1 with that bit either. | **REFUTED** — partially retracted |
+
+## EXP-0792: the walk of a pointer message over the child windows
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `TOWN-715` (the clause on the walk for pointer messages only; the capture, the show and hide, the return to the town and the panel stand) | Verbatim: "With no capture the walk `R0642` offers them in list order to each child whose rectangle holds the point, until one returns nonzero." | High | [EXP-0792](../experiments/EXP-0792-unread-j/EXP-0792.md), MENU-636 | For messages 0x200 to 0x206 and 0x400 the walk calls the first child whose rectangle holds the point and leaves the loop after that call, also after a zero result (`L06297..L25258`). The view's own slot follows. | **REFUTED** — partially retracted |

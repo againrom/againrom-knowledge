@@ -135,3 +135,6 @@ The detail panel's parent is the skills child at x 160 of the page, so the panel
 ## Shop, square and inn rooms (additions, set 5)
 
 - ROM2 (EN; RU equal under the mask) town square: captions are off while the square's word +0x204 is 0. The three entries set it to 1 near their end; the constructor and the leave clear it. School row 0xea has one more text line in RU. (R2-ENGINE-6091, High)
+- Second game: the ground under a hint is kept in a picture of 640 x 117 pixels, 8 lines. No test limits a hint; a ninth line, or a hint over 640 wide, writes outside the picture (damage Medium). The 50 shipped map texts stay far below (EN) (R2-ENGINE-6621, High / Medium, amending R2-ENGINE-385).
+
+- Second game: motion over plus and minus changes only the picture; the press and its repeat change the value. A question over the character list stops motion, press and release there (EN) (R2-ENGINE-6675, High).

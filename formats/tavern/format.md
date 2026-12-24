@@ -452,6 +452,10 @@ Entry sends rebuild before activation; exit sends hire before closing. A
 same-visit undo control and its runtime delivery remain Unknown. The command
 refund alone does not establish that UI operation. — PARTY-043
 
+The server hires by the row numbers of the message (first game). It does not look at the list of men it offered, the offer of the
+mission or the purse. A row past the price table is read from the memory behind it (effect Medium). Its list has 16 places: 0 empty,
+1 and 2 the engines, 3 to 15 the men. — TAVERN-166
+
 ## Allocation and one-stay boundaries
 
 Stock refresh constructs types 1..15 in ascending type order and explicitly
@@ -518,3 +522,12 @@ changes no gold. — TAVERN-150 (High / Medium)
 
 - First game: with no earlier inn visit, LOAD or companion the stock after mission 10 has ids 2 to 16 (from the code, no file shows a stock; the inn after mission 10 and the numbers: Medium). A Building frees its id, an undecayed actor does not (TAVERN-153, High / Medium, amending TAVERN-077 and TAVERN-ORDER-038).
 - First game: no found code sends or posts 0x200. The one game `SetCursorPos`, `L25035`, runs only after a received 0x200, and no found call on the town's idle path moves a window or the pointer. A late one is Windows' own (Medium) (TOWN-826, High / Medium, amending TOWN-750).
+
+- First game, buttons of the Shop and the Inn: with the button held only the pressed one can be lit. In the panel, off it, all are dark; back on it, lit again. Entering another area of the page (for the Inn, any place outside the panel) forgets the press; a release there does nothing (Medium) (SHOP-387, High / Medium).
+- First game, Inn figure window: the picture goes into a fixed table of 160 by 240 cells and its size is not tested. A file of more than 38,400 pixels is written past the table's end (effect Medium), one with fewer leaves old cells. All 167 shipped pictures are 160 by 240 (TAVERN-196, High / Medium).
+- First game, Inn: its windows are made once per run; at each entry pictures, sounds and lists are made anew and the first cell is chosen. The last figure picture stays with its name (Medium) (TAVERN-197, High / Medium).
+- First game: a side mission's record gives -1 as its number. The roster message, the hire message, the road on the world map, the talk in the Inn, the next main mission, the end of a mission and one arm of the drawable's state sync ask the campaign record, so they get the main mission's number also while a side mission is selected; no caller that asks a side mission was found (Medium) (MISSION-296, High / Medium).
+
+## Unread routines of the client, sixth part (first game)
+
+- First game: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map should scroll under the pack while the right button is held (Medium) (MENU-636, High / Medium).

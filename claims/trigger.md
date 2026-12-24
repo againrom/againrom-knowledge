@@ -1839,3 +1839,109 @@ Windows `q1-*` of `evidence/windows.tsv`.
 **Unknown.** Whether a shipped map holds two structures with one number.
 
 **Amends.** `TRIG-309`: the order inside the list of structures.
+
+## Unread routines at L02478 to L15278 (EXP-0787)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-328 | ROM1: no register, mark, counter, list or table of a mission's script reaches the next mission. The mission end deletes the whole script object, and the map loader makes a new one whose registers, marks, counters and lists start empty. | High | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
+
+### TRIG-328
+
+Windows `q7-*` of `evidence/windows.tsv`; census `q7-callers`.
+
+- **End.** Both ends of play, `R0826` and `R1540`, delete the object at `[L00004]` (`L18968`, destructor `R0298`) and store 0 in the pointer. No other routine calls `L18968`.
+- **Destructor.** It deletes the list of checks (`L25736`), the array of instants (`L25737`) and the list of triggers (`L25738`, with the two lists each trigger has) through their slot `+4`. Then it frees the tables of units, groups and players
+  (`L25739`, `L25740`, `L25741`), the array of groups (`L25742`) and two lists of units, these without the units.
+- **Start.** The map loader `R0128` builds a new object (`R0077`). `R1289` clears the 100 registers, the 1000 marks and the outcome counters and makes three empty lists.
+- **What does carry over** lies outside the script: the kept party (`PARTY-ENDCULL-026`) and the campaign's own state.
+- `L25743` has no caller.
+
+**Confidence.** High: one pointer, two places that delete the object, two that make one (the other is the reader of a save), all read to their ends.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TRIG-STORE-002`, `MISSION-LATCH-014`, `SAV-2007`.
+
+## Unread routines at L02478 to L15278, second part (EXP-0789)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-338 | ROM1: in the text file of a mission (`<n>.ini`) the later of two sections of one name replaces the earlier whole, and the first of two equal keys counts. Sections stay for later missions of the session until one of the same name comes. | High | ● active (branch candidate) | [EXP-0789](../experiments/EXP-0789-unread-g/) |
+| TRIG-339 | ROM1: a map condition or action becomes a fixed record without a name, with ten typed parameters; one naming a missing unit, group, player or building is not built. A trigger whose first condition number is 0 is dropped. | High / Medium | ● active (branch candidate) | [EXP-0789](../experiments/EXP-0789-unread-g/) |
+| TRIG-340 | ROM1: numbers of units, groups, players and structures in a script become pointers once, when the map or a save is loaded. The tables for it are locals and are gone after the load; later no number is looked up (Medium). | High / Medium | ● active (branch candidate) | [EXP-0789](../experiments/EXP-0789-unread-g/) |
+
+### TRIG-338
+
+Windows `q6-*`; census `q6-callers`. The game ships no such file (`TRIG-INI-012`); this says what a file added by hand does.
+The two rules repeat `MISSION-222`; new here is the lifetime of the sections.
+
+- **Lines.** The reader `R0966` skips lines shorter than 2 characters and, inside a section, lines that begin with `;`. A line that begins with `[` opens a section; its name is the line without the first and the last character. All lines before the
+  first section are skipped. Every other line is added to the section as it is.
+- **Two sections of one name.** The store `L09069` puts the new section in the place of the old one under the name. The entries are not joined. The old one stays in memory with no pointer to it.
+- **Two equal keys.** The lookup of one value (`R0168`) goes through the entries from the first and returns the first one that begins with the key text. A longer key with the same beginning
+  matches too, so its line must not stand before the shorter one.
+- **Lists of entries.** `R0475` makes a list of the section's lines for units and items. It leaves out a line whose first `=` stands before its first `{`, and a line that has `=` and no `{`. A line without `=` is an entry.
+- **Lifetime.** The table is emptied only by `L25744`, which the end of a session calls (`L25745` in `R1540`). The end of a mission `R0826` does not. The next mission reads its own file into the same table. So a section of an earlier mission
+  still works in a later one that has no section of this name.
+- **Missing file.** The reader returns 0 before it touches the table, so the old sections stay.
+
+**Confidence.** High. All bodies and both ends are read, and the table's clear has one call in play.
+**Extends.** `MISSION-222`, `TRIG-INI-012`, `PARTY-SESSION-008`.
+
+### TRIG-339
+
+Windows `q8-*`. The maker is `R0067`.
+
+- **Condition.** An 80-byte record: the register number at `+0`, the kind at `+4`, up to ten numbers from `+8`, two units (`+0x30`, `+0x3c`), two groups (`+0x34`, `+0x3c`), two players (`+0x38`, `+0x3c`), an item word at `+0x40`, a structure at `+0x44`
+  and a counter at `+0x4c`. The counter goes up by one for each trigger comparison that uses the condition. The second unit, group and player share one place: a condition can hold only one of them.
+- **Special kinds.** 0x10002 presets a register, 0x10003 belongs to an outpost.
+- **Action.** A 72-byte record in an array sized to the number of actions. It takes the same ten typed parameters.
+- **Trigger.** A 24-byte record with two lists: up to three comparisons and up to four actions. A comparison is taken when both of its condition numbers are not 0. An action number above 5000 is only reported; 0 is skipped. The once flag comes from
+  `+0xb4` of the file record.
+- **Dropped.** A trigger whose first condition number is 0 is not made at all, so its actions never run.
+- **Not built.** A condition or action whose unit, group, player or building is not found is reported and takes no place; a condition of kind 0x10002 or
+  above is not appended (`TRIG-BIND-010`, `TRIG-BINDORDER-101`). The dropped trigger repeats `TRIG-BIND-010`.
+- **Names.** The names that the editor stores with the records are not copied.
+- **Order.** Records are added at the tail, so they stand in the order of the file (`TRIG-BINDORDER-101`).
+- **Limits.** Conditions and triggers are lists and have no upper limit of their own. The registers (100) and the fired marks (1000) do, and the maker does not test them.
+
+**Confidence.** High for the layout, the limits of three and four and the dropped trigger. Medium for "names are not kept": the maker copies none, and later readers of the file object were not searched here (`TERR-373`: it is freed right after).
+**Extends.** `TRIG-BIND-010`, `TRIG-REC-011`, `TRIG-STORE-002`, `TRIG-BINDORDER-101`.
+
+### TRIG-340
+
+Windows `q12-*`; census `q12-callers`; table `evidence/census/shapes.tsv` (groups `q12-*`).
+
+- **Tables.** The maker of the script `R0067` builds six tables by number on its stack: units, groups, players, structures, actions and conditions. It has two more for the outposts. All are ended before it returns.
+- **Lookups.** A unit is found by `R0507`, a group by `L00177`, a player by `R0421`. Their twelve calls all stand in `R0067`.
+- **Second user.** `R0461`, which gives the map's spells and loot, builds two such tables (units, structures) and ends them before it returns.
+- **When.** `R0067` has two callers: the mission loader `R0128` and the reader of a save `R0414`. So a LOAD makes the pointers again from the units the save holds: those on the map, the list of the dead and
+  the players' own lists (`TRIG-309`).
+- **What follows.** A unit that enters the world later in the session is not reached by its number through these records: they hold the pointers found at
+  the load (Medium). A number that finds nothing leaves no record holding 0: the condition or action is not built (`TRIG-BIND-010`).
+- **Ends.** The seven destructors and the seven clears of these tables have one shape each and free nothing but the nodes (`UNIT-851`).
+
+**Confidence.** High for the tables, their lifetime and the callers. Medium for "later no number is looked up": the actions were not all read for a search of their own.
+**Extends.** `TRIG-309`, `TRIG-339`.
+
+## Unread routines at L06645 to L15278, and the rows of a mission text file (EXP-0791)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-348 | ROM1: the arrays by number of the uncalled script loader and the uncalled group filing (Medium) grow to any number given. The places between are filled with zeros and no large number is refused; number 0 is passed over. | High / Medium | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
+
+### TRIG-348
+
+Windows `q14-*`; censuses `q14-callers`, `q14-refs`, `q14-refs-b`.
+
+- **Script lines.** `R0397` stores the record of an instant line, 72 bytes, at its number through `L25746`. When the number is at or past the end the array is made number + 1 long and the new places are zeroed. The loader `R1471` takes
+  the number from the digits after the kind letter (`I`) of the section name and passes over 0. The lines of kind `C`, the conditions, go to `R0396`, which adds them one after another without a number.
+- **Groups.** `L24604` files a Group by its number through `L25747`: places of 4 bytes, the same growth, zeros between, number 0 passed over.
+- **Size.** Both take room for an eighth more than they hold, between 4 and 1024 places, or for the number itself when it is larger. There is no upper test. A number too large for memory ends in the library's allocator, which was not read.
+- **Negative group number.** It passes the test for growth and is stored before the array. The numbers of map groups are not negative in any file known here, and none was looked for.
+- **Reach.** Neither `R1471` nor `L00518`, the only caller of `L24604`, has a direct call or stands as an address in the image. So no map can bring this about.
+
+**Confidence.** High for the arrays. Medium that both are never run: a computed call is outside the census.
+**Unknown.** What the dispatcher of the instants does with an empty place. No run can show it while the loader has no caller.
+**Extends.** `TRIG-291`, `TRIG-292`, `MISSION-226`.

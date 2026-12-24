@@ -982,3 +982,36 @@ The text "No Name" is copied once at start and no reader was found. No save gets
 - First game, item held, one unit selected: a release after a press on the pack strip changes no selection. After a press on the map a click selects nobody; only a frame that covers more than half of an own unit does. The unit under the pointer is tested for the drop cell alone (MENU-592, High / Medium).
 - First game, statistic panel: on the five rows of the right column (x 0x4a to 0x9e, y 0x7a to 0xab) the hover text is slot 176 + row from level 6 on, for every unit type; at level 7 the left column answers first for x below 0x50 (MENU-593, High, amending TEXT-209).
 - First game: the documents panel asks for no sound: not on opening, on turning a page or a document, on OK or on closing (calls inside the system library: Medium) (MENU-594, High / Medium).
+- First game: the end pieces and the knob of a scroll bar get their places from a message posted at the making. Before a value is set the knob stands at the start: the top of a vertical bar, the left of a horizontal one (MENU-606, High, amending MENU-078).
+- First game: the main menu reads its 18 pictures and its sound from the archives each time it opens and frees them each time it closes. A missing picture ends the program, a missing sound is silent (Medium) (MENU-607, High / Medium).
+
+- First game: message 0x427 opens the page of picture logos, and no found instruction sends it (Medium). It would show Buka, Nival, Allods and Intro, then the main menu; no route read shows `Web.bmp` or the four splash pictures. The hall of fame is another page: message 0x429, bit 0x1000 of the state word (MENU-624, High / Medium, amending SESS-337; MISSION-181 is partially retracted).
+- First game: a window that is freed frees its inner windows first to last and does not tell its parent; the caller takes it out before. The 84 class tables found to reach the common teardown end there. No route to a freed window was seen (Medium) (MENU-625, High / Medium).
+- First game: in a mission a right press, release or double click on the pack strip does nothing and does not reach the map under it. The buttons and the roster of the Inn and the documents page have no hover text of their own (MENU-626, High).
+
+## Unread routines of the client, third part (first game)
+
+- First game detailed and network character pages are built once per run. Each opening loads pictures and sounds, reads hero or files anew and resets marks and row. Not reset: a button held while Enter closes the page (look: Medium) (MENU-599, High / Medium).
+- First game detailed character page: Enter is Play, also with a tip open, and Escape does nothing (panels' own keys unread: Medium). Message 0x402 here, on the network page, credits and hall of fame is the draw step (MENU-600, High / Medium).
+- First game message boxes and the objectives sheet: each button closes with its own code, which stays in the box for the caller (two callers read); Escape gives the code of Cancel, in a Yes/No box too. The sheet cannot open over itself or over another panel (MENU-601, High / Medium).
+- First game Save and Load: the list answers Up and Down also at its ends, so no arrow leaves it; Tab does. In Save, Down on the last row writes its title over a typed one. The name field keeps editing keys; Up, Down, Tab and Enter pass on (MENU-602, High / Medium).
+- First game map list of the host page: a map the search finds goes to the end; choice and view stay. With no choice the first row becomes chosen, without the message of a choice. Of the page's two lists only the chat list follows its last line (MENU-603, High / Medium).
+- First game, Serial Settings: a drop field with the focus differs only in the colour of its text; its arrow has a second picture while pressed; the first row added is the value shown (MENU-644, High).
+
+- First game, main menu: the picture and the lit button are painted only while the screen word is exactly 0x80. The press and release slots do not test the word (MENU-639, High).
+- First game, documents page: made once per run. Each opening reads the picture or text of every document of the list again, closing frees them; a missing picture ends the program at the opening, whichever document is shown (MENU-640, High).
+- First game: Alt+F4 in a mission closes without a question (Medium) and no save was found on that way (Medium); the mission is ended first. When the system ends its session, only the last step of the program runs: no end of the mission and no `famehall.dat` (Medium: what the system sends afterwards was not read) (SESSION-441, High / Medium).
+- First game, Inn: its windows are made once per run; at each entry pictures, sounds and lists are made anew and the first cell is chosen. The last figure picture stays with its name (Medium) (TAVERN-197, High / Medium).
+
+## Unread routines of the client, fourth part (first game)
+
+- First game dialogs of the tables L25232 to L12929 are made anew at each opening and deleted at the closing, so an unconfirmed entry is lost. Two objects stay: the Drop Gold box and the server console. No third was found (Medium) (MENU-614, High / Medium).
+- First game dialog controls each hand over 4 bytes: a number, a text address or a row list. A list's row test lets a number equal to or above the row count read one past the end; a damaged stored serial setting reaches it (effect: Unknown) (MENU-615, High / Medium / Unknown).
+- First game credits and hall of fame read pictures and text anew at each opening and free them at the closing. A missing picture ends the program with a box; a missing Ok.wav is silent; a missing credits.txt raises a file error (its look: Medium) (MENU-616, High / Medium).
+- First game Sound Options marks the first title at every opening, not the track that plays. Play then starts that title unless the player is on it. With an empty track list Play, Stop, Random Order and the music slider are off (MENU-617, High / Medium).
+
+## Unread routines of the client, sixth part (first game)
+
+- First game Sound Options: after Esc the player goes on posting title and time; no arm that was read uses them, and the page's own is empty, so no time is shown. A seen effect of Esc against OK: none found (Medium) (MENU-634, High / Medium).
+- First game: a held mouse button repeats in 7 of 96 window classes: characteristics panel, pack, two item strips of the shop, spell book, text box, scroll bar. The panel acts on the button now under the pointer (MENU-635, High / Medium).
+- First game: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map should scroll under the pack while the right button is held (Medium) (MENU-636, High / Medium).

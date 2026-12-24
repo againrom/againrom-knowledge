@@ -713,7 +713,7 @@ Volumes and Random Order are applied at the control event, and Esc has no rollba
 
 **Unknown.** Whether Esc leaving player `+0x68` at 1 changes player behaviour. Complete indirect save timing after a slider move; VIDEO-093 traces the named later saves.
 
-**Amended.** The row-selection retention clause is REFUTED in retracted.md: id 3 changes only dialog+0x6c, which dies on close. MENU-151 corrects that clause. MENU-149 and MENU-150 extend event/request coverage; VIDEO-093 bounds deferred registry saving.
+**Amended.** The row-selection retention clause is REFUTED in retracted.md: id 3 changes only dialog+0x6c, which dies on close. MENU-151 corrects that clause. MENU-149 and MENU-150 extend event/request coverage; VIDEO-093 bounds deferred registry saving. `MENU-634` answers the Unknown on player `+0x68` after Esc: title and time are posted on, and no arm that was read uses them.
 
 ### MENU-077
 
@@ -737,7 +737,7 @@ The help panel is the Pause panel's class (`MENU-052`). Rectangles are panel-loc
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-078 | In help, the arrow and page keys scroll the text only while the text control holds focus, which it does on opening; with the OK button focused they do nothing. Enter closes from either focus; no wheel route found. | High / Medium | ● active | [EXP-0465](../experiments/EXP-0465-keyboard-help-remainder/) |
+| MENU-078 | In help, the arrow and page keys scroll the text only while the text control holds focus, which it does on opening; with the OK button focused they do nothing. Enter closes from either focus; no wheel route found. | High / Medium | ● active (amended) | [EXP-0465](../experiments/EXP-0465-keyboard-help-remainder/) |
 | MENU-079 | Help's text control is 382x211 at (40,56) with 12 lines; its scroll bar is 24x211 at (422,56), positions 0..lines minus 12 (range argument lines minus 11); the OK button is 96x24 at (196,300); text is grey ramp entry 15 with a 1 px shadow. | High / Medium | ● active | [EXP-0465](../experiments/EXP-0465-keyboard-help-remainder/) |
 | MENU-080 | The Drop Gold modal and the save and load chooser panels set bit 3 of `campaign+0x3dc` and so block F1; the chat entry and the spellbook popup were found to leave it at 1 (Medium), so F1 should open help over them. | High / Medium | ● active | [EXP-0465](../experiments/EXP-0465-keyboard-help-remainder/) |
 | MENU-081 | The F12 readout is a 90x24 box at (width-120, 0) with `%3.1f fps` right-aligned at width-38 in font 1; the value is draw calls x 1000.0 over elapsed `timeGetTime` ms, recomputed above 1000 ms. | High / Medium | ● active (amended) | [EXP-0465](../experiments/EXP-0465-keyboard-help-remainder/), [EXP-0472](../experiments/EXP-0472-fps-readout/) |
@@ -759,6 +759,8 @@ The help panel is the Pause panel's class (`MENU-052`). Rectangles are panel-loc
 **Confidence.** High for the key arms, the focus gate, the Enter route and the scroll bar's message codes (each routine read whole). Medium for the initial focus (the Tab selection and the flag values are read; no run observed the focus), for the step sizes (instruction reads of the four step routines) and for the drag formula (arithmetic read from the listing). The wheel result is Medium: no route found over the game message maps, the frame procedure and the dispatcher's message set, with the two library send sites untraced.
 
 **Unknown.** What a native run draws for the thumb before the first scroll command: the bar's position and range fields are 0 until the first set-position (`MENU-079`). Whether a window message outside the dispatcher's set reaches the scroll bar, and whether `R1240` is reachable from a game window.
+
+**Amended.** By `MENU-606`: before the first scroll command the knob stands at the top, because the paint uses offset 0 for a range below 2.
 
 ### MENU-079
 
@@ -6184,7 +6186,7 @@ Read past the preregistered window limit (plans r26 to r30, `AMENDMENT.md`): the
 | MENU-543 | ROM1 command panel: a mouse move with the left button down is a press. Attack, Move, Defend, Cast, Swarm and Patrol arm once per entry; over Guard, Stand Ground, Retreat each move orders again. Right up cancels, right down is idle. | High / Medium | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
 | MENU-544 | ROM1 spell book: a move with the left button down picks each available cell it crosses, one with the right button down clears the choice. A double click is a press. Of these events only moves go on to the map view. | High / Medium | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
 | MENU-545 | ROM1 help text: a held left button moves it a line per repeat, up in the upper half, down in the lower. Only the two help builders call its enabler, when a scroll bar is needed; tips do not (Medium: writers of `+0x90`). Real rate: Unknown. | High / Medium / Unknown | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
-| MENU-546 | ROM1 diplomacy: above 8 rows (font line: Medium) it scrolls. A row click only selects. Hidden rows' boxes are not drawn, but the first row below still takes clicks (same Medium font line). Enemy and alliance exclude. No key acts (Medium). | High / Medium | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
+| MENU-546 | ROM1 diplomacy: above 8 rows (font line: Medium) it scrolls. A row click only selects. Hidden rows' boxes are not drawn, but the first row below still takes clicks (same Medium font line). Enemy and alliance exclude. No key acts (Medium). | High / Medium | ● active (amended) | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
 
 ### MENU-542
 
@@ -6323,6 +6325,8 @@ for the keys: a direct setter of a box's focus flag was not excluded.
 row's Enemy box, scroll down and look at the box of row 9.
 
 **Amends.** `AI-1611` (its Unknown on one box clearing another). **Extends.** `AI-1612`, `MENU-079`, `MENU-501`.
+
+**Amended.** By `MENU-645`: a line button of the bar moves the first shown row together with the selection, and stops at the count less the rows shown. The knob and the page buttons do the same.
 
 ## Main menu sound, the hall button and dragging over controls (EXP-0769)
 
@@ -6677,7 +6681,7 @@ Windows `q14-*` of `evidence/windows.tsv`. Class table `L06390`, message slot `R
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MENU-586 | ROM1 diplomacy window: when a player joins or leaves, or a relation message comes, while it is open, its list is built anew from the stored relations. Ticks not yet confirmed by Ok are lost; the list starts at row 0, no row chosen. | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
-| MENU-587 | ROM1 Load and Save: Right goes from Ok to Cancel and Left to Delete, against the screen order; the list's downward link is Cancel (whether the list passes Down on was not read). Other dialogs link only where four routines write (Medium). | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+| MENU-587 | ROM1 Load and Save: Right goes from Ok to Cancel and Left to Delete, against the screen order; the list's downward link goes to Cancel, and no arrow follows that link (MENU-602). Other dialogs link only where four routines write (Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
 | MENU-588 | ROM1 page after a lost mission: Down on Exit to Main Menu takes the focus from the button and gives it to the page itself, so no button has it until Tab or a pointer move over a button. No arrow key leads to Load Game. | High | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
 | MENU-589 | ROM1 network character list: a row under the pointer gets the select pointer and hover colour. With a name field open its row colour, pointer picture and arrow picture do not follow the pointer. A held arrow looks pressed, steps nothing. | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
 | MENU-590 | ROM1 character pages (detailed, network): a pressed button acts only on release there. Leaving the button area forgets the press; a release beside the button inside the area does not, and it looks pressed when next pointed at (Medium). | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
@@ -6730,9 +6734,11 @@ Right `+0x54`, Up `+0x48`, Down `+0x4c`.
 - The two routines that give the number of the next and of the previous child, `L24932` and `L24933`, have no direct call and no stored address. No key uses them; Tab has its own search (`R0787`).
 
 **Confidence.** High for the pairs and for the order of the writes. Medium that no other dialog has links: a store into the four fields outside the four routines was not searched. The list and the
-name field take the arrows first (`MENU-120`); when they pass one on was not read.
+name field take the arrows first (`MENU-120`); when they pass one on: `MENU-602`.
 
 **Extends.** `MENU-501`, `MENU-566`.
+
+**Amended.** `MENU-602`: the list answers Up and Down at its ends too, so its links to Cancel and to the name field are never followed from the list; only Tab leaves it.
 
 ### MENU-588
 
@@ -6889,3 +6895,496 @@ The senders of 0x463 found are the use of an item on the figure (`R0240`) and tw
 **Confidence.** High for the routines named. Medium for the rest: calls through a table inside the pictures, the paint of the other widgets and the library were followed by the registry's listings only.
 
 **Extends.** `MENU-591`, `MENU-DOC-009`, `MENU-180`.
+
+## Unread routines of the client, third part (EXP-0785)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-599 | ROM1 detailed and network character pages are built once per run. Each opening loads pictures and sounds, reads hero or files anew and resets marks and row. Not reset: a button held while Enter closes the page (look: Medium). | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+| MENU-600 | ROM1 detailed character page: Enter is Play, also with a tip open, and Escape does nothing (panels' own keys unread: Medium). Message 0x402 here, on the network page, credits and hall of fame is the draw step. | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+| MENU-601 | ROM1 message boxes, objectives sheet: each button closes with its own code, which stays in the box for the caller (two callers read); Escape gives the code of Cancel, in a Yes/No box too. The sheet cannot open over itself or another panel. | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+| MENU-602 | ROM1 Save and Load: the list answers Up and Down also at its ends, so no arrow leaves it; Tab does. In Save, Down on the last row writes its title over a typed one. The name field keeps editing keys; Up, Down, Tab and Enter pass on. | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+| MENU-603 | ROM1 map list of the host page: a map the search finds goes to the end; choice and view stay. With no choice the first row becomes chosen, without the message of a choice. Of the page's two lists only the chat list follows its last line. | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+
+### MENU-599
+
+Windows `q6-*` of `evidence/windows.tsv` (plan r6).
+
+- **Built once.** Both pages are made with the root view, one call each (`L06735`, `L21340`), and their panels with them.
+- **Detailed page, opening `R1870`.** It takes the hero again, reads his four statistics, the face lists and all pictures and sounds, sets the points left to 0, clears the five skill marks and sets the mark of the hero's skill. A new tip box
+  is made if tips are on.
+- **Network page, opening `L14910`.** It reads the list of files again, sets the chosen row to none, the first shown row to 0 and the name field to closed (`L24544`), then loads sounds and pictures.
+- **Closing** `L13551` and `L19205` frees pictures, sounds and the tip box, and closes the name field.
+- **Left over.** The number of the pressed button (`+0xc0` of the detailed page's button area, `+0xd8` of the other) is set to none by the constructor, by a release in the button and by leaving the area (`MENU-590`). No opening or closing
+  writes it. If the page closes by Enter while the mouse button is held on one of its buttons, the number stays.
+- **Effect.** At the next opening that button has its pressed picture as soon as the pointer is on it, with no mouse button held (Medium), until the next press or until the pointer leaves the area.
+
+**Confidence.** High for the calls, the resets and the writers of the two fields. Medium for the look: no frame was looked at.
+
+**Unknown.** Run: EN original, new game, detailed page; hold the left button on Reset, press Enter, come back to the page in the same run, move the pointer over Reset and read its picture.
+
+**Extends.** `MENU-590`.
+
+### MENU-600
+
+Windows `q7-*` of `evidence/windows.tsv` (plan r7).
+
+| Page | Key slot | Accept | Escape | Draw message 0x402 |
+|---|---|---|---|---|
+| detailed `R1314` | `R2354` | Enter: 0x445, as the first button | nothing | draws, then passes it to the children |
+| network `L21318` | base routine; the list has `L24534` | Enter: 0x445 (`MENU-550`) | nothing, or closes the name field | draws and ends there |
+| credits | `L03802` | any key (`FAME-031`) | as any key | draws, then passes it on |
+| hall of fame | base routine, a hidden button | Enter (`FAME-031`) | nothing | draws, then passes it on |
+
+- The detailed page's three buttons send 0x445 (Play), reset the statistics, or send 0x446 (Cancel). Cancel has no key.
+- The tip box answers 0 to a key press, to 0x445 and to 0x446 (`R1478`). So Enter with a tip open does not close the tip; it goes on to the page and starts the game.
+- 0x402 is sent once in a frame to the root view (`L21684`). It calls the draw slot `+0x34`.
+- Every other code goes to `R0716`, where 0x445 and 0x446 close an open page.
+
+**Confidence.** High for the slots, the arms and the button codes. Medium that no panel of the detailed page takes Enter or Escape first: the key slots of its panels were not read one by one.
+
+**Extends.** `MENU-550`, `FAME-031`.
+
+### MENU-601
+
+Windows `q8-*` of `evidence/windows.tsv` (plan r8).
+
+- **Family.** The plain box `R1179`, the objectives sheet `R2355`, the diplomacy window and four more classes share the message slot `L25221`.
+- **Closing.** Any code from 0x445 to 0x44b closes the box. The slot passes 0x446 to the base for the closing, then stores the code itself in `+0x60` and calls the class's own slot `+0x8c` with it.
+- **Codes.** Ok 0x445, Cancel 0x446, Yes 0x447, No 0x448; the three-button box of kind 2 has 0x449 and 0x44a.
+- **The caller.** The base posts 0x44c with the box. That message is read later, so the frame's close routine `R0709` finds the final code in `+0x60`, compares it and deletes the box. A question from Load or Save runs a message loop of its
+  own (`R0736`) and reads the same field.
+- **Escape.** The key slot `R0818` sends 0x446 for Escape. In a box with only Yes and No this is neither; the callers read here compare with Yes alone, so it counts as No.
+- **Sheet.** Message 0x420 builds it only when the state word `[frame+0x3dc]` is exactly 1. Opening any such panel sets bit 8 there (`R0361`). A second 0x420, or one with another panel open, is dropped without a sign.
+
+**Confidence.** High for the slot, the codes, the state test and the two callers named. Medium that every caller treats Escape as No: the other callers of the plain box were not read.
+
+**Extends.** `MENU-516`.
+
+### MENU-602
+
+Windows `q9-*` of `evidence/windows.tsv` (plan r9).
+
+| Focus | Keys it takes | Keys it passes on |
+|---|---|---|
+| name field `R1260` | Backspace, Delete, Home, End, Left, Right; Left at the start and Right at the end pass on | Up, Down, Tab, Enter, Escape |
+| list `R0731` | Up, Down, Page Up, Page Down, always answered | Left, Right, Tab, Enter, Escape, Home, End |
+| button | Enter | the rest |
+
+- **Down in the name field** gives the focus to the list. **Up on the top row of the list** does nothing and does not go back to the field; Shift+Tab does. The links of the list to its neighbours (`MENU-587`) are never followed by its Up and Down.
+- **Every step reports.** The list's setter `R2143` cuts the row to the last one and always sends 0x46d. Down on the last row therefore sends it again, and the Save dialog copies that row's title into the name field: a typed title is lost. Up on the
+  top row does not call the setter.
+- **Enter.** A key that the focused control refuses goes to the other controls in the order they were added. The Ok button takes Enter without having the focus. In Save, Delete and Cancel are of a class (`L25222`, key slot `L25223`) that takes
+  Enter only with the focus. So Enter in the name field or in the list is Ok, and nothing when the title is empty and Ok is off.
+- **Load** uses the plain class for all three. With no save in the list Ok is off, the next control, Delete, takes Enter, finds no chosen row and does nothing. After the last save was deleted there, Delete is off too and Enter is Cancel.
+
+**Confidence.** High for the key arms, the setter and the two button classes. Medium for the order of the controls as the order of the answer: it is the order of the child walk, compared with the builders.
+
+**Amends.** `MENU-587`: whether the list passes Down on. **Extends.** `MENU-120`, `MENU-472`.
+
+### MENU-603
+
+Windows `q10-*` of `evidence/windows.tsv` (plan r10).
+
+- **New row.** Message 0x461 goes to `R2271`. It puts the entry at the end of the array, adds the row's text to the list, gives the bar the chosen row and the new count, and paints the list. It writes neither the first shown row `+0x84` nor
+  the chosen row `+0x88`, unless the chosen row is below 0.
+- **Bar.** Its knob stands for the chosen row among all rows. It moves towards the start as rows are added.
+- **No choice yet.** The chosen row goes up by one, from none to row 0. The list's setter is not called, so no 0x46d is sent.
+- **Chat list.** The conditional step `L25224` has one call, in the arm 0x45f, which adds a chat line. When the chosen line was the last one before the new line, the list goes on by one screen and is cut to the new last line. When the player has chosen an
+  older line, the view stays.
+
+**Confidence.** High for the two arms and the fields they write. Medium for the knob's look, which was not read in its paint.
+
+**Extends.** `ALM-MAPLIST-310`, `MENU-585`.
+
+## Unread routines of the client and the network (EXP-0786)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-604 | ROM1: a window gets its place from four numbers at 209 places in the code and from a ready rectangle at 56, all of these in the builders of dialogs and of the generation screen. The third constructor, without a place, is never run (Medium). | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
+| MENU-605 | ROM1 list boxes: new content replaces only the rows. The first shown row and the choice keep their numbers, also when the new list is shorter; a missing row is not drawn. In the diplomacy list a press below its rows changes nothing. | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
+| MENU-606 | ROM1 scroll bars and sliders: end pieces and knob get their places from a message posted at the making, not at once. With no value set the knob stands at the start of the bar: the top of a vertical one, the left of a horizontal one. | High | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
+| MENU-607 | ROM1 main menu: its 18 pictures and its sound are read from the archives each time it opens and freed each time it closes; nothing stays during a game. A missing picture ends the program, a missing sound is silent (Medium). | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
+
+### MENU-604
+
+Table `evidence/census/windows.tsv` (whole image, 167 constructors); windows `q1-*`.
+
+- **Base.** The window base class has three constructors: `R0773` takes a number, four coordinates and a text, `R1218` a number and a rectangle, `R1219` nothing. All three set the flag word `+0x18` to 1 and clear
+  the same fields. The last gives the number -1 and leaves the rectangle as the memory held it.
+
+| Kind | Constructors | Called outside constructors | Call sites |
+|---|---|---|---|
+| four numbers | 84 | 73 | 209 |
+| rectangle | 35 | 12 | 56 |
+| no place | 48 | 0 | 0 |
+
+- **Rectangle.** The 56 sites stand in the builders of dialogs and in the generation screen `R1166`: the class `L03644` (34 sites), list boxes, texts, an edit box and the small pages inside a dialog.
+- **No other way.** No word of `.rdata` or `.data` holds the address of one of the 167.
+- **Later change.** The slot that sets a rectangle can move a window after it is made. The sweep counts the first place only.
+
+**Confidence.** High for the counts of direct calls. Medium for "never run": a call through a computed address is outside the sweep.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MENU-320`, `MENU-119`.
+
+### MENU-605
+
+Windows `q5-*`.
+
+- **Replacement.** The slot `+0x44` of the list class `L13377`, `L25225`, empties the array at `+0x64` and copies the new one. It does not touch the first row `+0x84` or the choice `+0x88`.
+- **Drawing.** `R2147` asks the slot `+0x78` before it draws a row. `L25226` passes a row from 0 to count - 1. So a choice past the end of a shorter list shows nothing marked.
+- **Use of the old number.** A double click sends the stored choice (`MENU-144`), with no test in the list.
+- **Press on an empty part.** In the common list a press below the last row but inside the visible rows chooses the last row, and in an empty list -1; in the thin strip under the last visible row the stored value is the unwritten one of `MENU-144`. The diplomacy list, `L24590`, does the same inside its visible rows. Below them, in the
+  rest of its box, it keeps the old choice, and still repaints and sends the message 0x46d.
+
+**Confidence.** High for the routines. Medium that a dialog replaces the content of a list already shown: the slot is reached through the walk over all children `L25227`, whose use in an open dialog was not read.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MENU-144`, `MENU-119`.
+
+### MENU-606
+
+Windows `q6-*`. The class is `L06344`.
+
+- **Making.** The constructor `R1185` sets value `+0xc4` and range `+0xc8` to 0 and posts the message 0x46e. Nothing is placed yet.
+- **Message.** `L25228` answers 0x46e with `L22936`: end pieces at `+0x74` and `+0x84`, then the knob by `R2141`. Every other message goes on to the common router.
+- **Vertical.** The paint `R2140` works out the knob each time. With a range below 2 its offset is 0: the knob touches the upper end piece. So a range of 0 or 1 looks the same.
+- **Horizontal.** With range 0 `R2141` puts the knob at left + height - 4, beside the left end piece. With another range that is the start, and value * (width - 2 * height - 4) / range is added.
+- **Setting a value.** `R1241` takes the value only when it is from 0 to range - 1.
+- **Fast second press.** The double-click slot `L25229` runs press and then release, so a fast second click counts as one more press.
+
+**Confidence.** High. The making, the message, both placements and the vertical paint were read.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `MENU-078`: its first Unknown, the knob before the first scroll command. **Extends.** `MENU-079`, `MENU-119`, `MENU-304`.
+
+### MENU-607
+
+Windows `q8-*`; census `q8-callers`.
+
+- **Opening.** `L25230` calls `R1151`: first `L25231` frees what is held, then `MenuMask.bmp`, `menu_.bmp` and eight pairs of button pictures are read. `R2356` then takes `SFX\ChrGen\Ok.wav`. The hit fields are cleared, the screen is made black and
+  the menu is shown.
+- **Closing.** `L23049` frees the pictures, stops and frees the sound and posts 0x44c. These two routines and the destructor are the only callers.
+- **Return from a game** is a new opening, so changed files are seen at once.
+- **Missing picture.** The makers `R1176` and `R1152` show "FATAL ERROR: can't load " with the path and call `R0754`, which ends the program. **Missing sound.** The request does nothing (`TOWN-728`).
+
+**Confidence.** High for the loads, the frees and the callers. Medium for the silent sound: it is the rule of the common request (`TOWN-728`), not read again here.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MENU-532`, `MENU-ASSET-001`, `TOWN-728`.
+
+## Unread routines of the client, fourth part (EXP-0788)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-614 | ROM1 dialogs of the tables L25232 to L12929 are made anew at each opening and deleted at the closing, so an unconfirmed entry is lost. Two objects stay: the Drop Gold box and the server console. No third was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+| MENU-615 | ROM1 dialog controls each hand over 4 bytes: a number, a text address or a row list. A list's row test lets a number equal to or above the row count read one past the end; a damaged stored serial setting reaches it (effect: Unknown). | High / Medium / Unknown | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+| MENU-616 | ROM1 credits and hall of fame read pictures and text anew at each opening and free them at the closing. A missing picture ends the program with a box; a missing Ok.wav is silent; a missing credits.txt raises a file error (its look: Medium). | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+| MENU-617 | ROM1 Sound Options marks the first title at every opening, not the track that plays. Play then starts that title unless the player is on it. With an empty track list Play, Stop, Random Order and the music slider are off. | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+
+### MENU-614
+
+Windows `q6-*` of `evidence/windows.tsv` (plan r6).
+
+- **Opening.** The arms of the frame's message routine `R0701` allocate and build the dialog, then hand it to `R0361`. Read: Load, Save, the mission menu, the exits, Sound Options, Game Options, diplomacy, objectives, the
+  connection pages, mission failed, mission completed, the cutscene list. The message box is built by `R1179`.
+- **Closing.** Message 0x44c runs `R0709`. Its arms call the destructor of the open dialog. All destructors of these tables end in the base `L25233`.
+- **Names in Load and Save.** The two text buffers of the frame are emptied before each opening, so a typed name does not come back.
+- **The two that stay.** The Drop Gold box (table `L01485`) is built once with the main view at `L23079` and keeps its last cursor (`MENU-321`). The console of a server (table `L06670`) is built at the mission start (`L13239`).
+- **Settings.** A dialog that applies a change at once, as Sound Options does (`MENU-076`), keeps it: the deletion loses only what was held in the dialog.
+- **Without a caller.** The tables `L06363` and `L06364` have constructors that nobody calls (`MENU-498`).
+
+**Confidence.** High for the arms, the closing routine and the two exceptions. Medium for the absence of a third: the arms were read by their allocation and their constructor.
+
+**Unknown.** None.
+
+**Extends.** `DLG-LIFE-005`, `DLG-MODAL-017`, `MENU-321`.
+
+### MENU-615
+
+Windows `q7-*` of `evidence/windows.tsv` (plan r7).
+
+- **Walk.** `R1696` adds the lengths of all controls, `L09644` reads them into one buffer, `L25227` sets them from one buffer. The slots are `+0x3c`, `+0x40` and `+0x44`. Each control with a value says 4 bytes.
+
+| Control | Read | Set |
+|---|---|---|
+| check box | the number at `+0x80` | the same |
+| radio group | the chosen button | the number, kept twice |
+| text line | copies the text to the address in the buffer | takes the text from the address |
+| lists | copies all rows into the caller's array | replaces all rows |
+
+- **Row test.** `L25234` gives row min(number, count). The last row has the number count - 1, so count and all above it read the entry after the last. A negative number is not caught either.
+- **Callers.** Delete in Load and in Save and the game list test the number first. The connection list uses its own limit, count - 1 (`MENU-558`). The drop list `L25235` does not test.
+- **Serial Settings.** The page sets its drop lists from the stored `comportsettings`: port - 1, parity, flow control and stop bits without a test; a baud rate that is not in the list gives the first row. By `MENU-558` the
+  start-up read tests neither the type of a stored value nor the answer of the query; no range test of these numbers is known (Medium). So a port 0, a port above 4 or another damaged number reads outside the rows.
+
+**Confidence.** High for the walk, the lengths, the row test and the five calls of it. Medium that a damaged value arrives unchanged: it rests on `MENU-558`.
+
+**Unknown.** What the player sees then: a wrong text or a fault. Run: EN original on a test machine, registry value `comportsettings` with the first number 9; open a network game, Select Connection, serial; read the port field.
+
+**Extends.** `MENU-498`, `MENU-558`, `MENU-580`.
+
+### MENU-616
+
+Windows `q10-*` of `evidence/windows.tsv` (plan r10).
+
+| Part | Opened | Freed | Missing file |
+|---|---|---|---|
+| hall: `hall.bmp`, two pictures of Ok | `L25236`, at each opening, after a release of the old ones | `L25237`, at the closing and in the destructor | fatal box "can't load", then abort |
+| hall: `Ok.wav` | bound by name at each opening, read at the first press | `R2341`, which also stops it | silence |
+| hall: rows of the table | filled from the memory of the frame, no file | at the closing | none |
+| credits: pictures of Nival and Buka | `R1551`, at each opening | `L25238`, at the closing | the same fatal box |
+| credits: `credits.txt` | the same routine | its lines leave the common table | a file error |
+
+- Nothing of either page is kept for the next opening. Both release routines set the pointers to 0, so the second release in the destructor does nothing.
+- `R0661` does not test whether the text file was found; the first read raises the error. By `SESS-339` the library then shows a box without a text, and the game goes on.
+
+**Confidence.** High for the opening, the release and the untested read. High for the fatal box (`SESS-339`). Medium for what is seen after the file error: nothing was run.
+
+**Unknown.** The state of the credits page after the box. Run: a copy of the EN install without `main\text\credits.txt`; open the credits; read the box; press Escape.
+
+**Extends.** `MENU-489`, `MENU-533`, `SESS-339`.
+
+### MENU-617
+
+Windows `q14-*` of `evidence/windows.tsv` (plan r14).
+
+- **Opening.** `L06329` stores 0 as the chosen row (`+0x6c`), gives it to the list and adds the titles of the track list in their own order. The number of the playing track is not asked.
+- **Play.** The arm of message 0x476 compares the chosen row with the track the player stands on. Equal: the stream is started without a new opening of the file. Different: the player stops and opens the chosen track.
+  So Play straight after the opening changes to the first title when another one plays.
+- **After Random Order.** The setter `R1230` fills the order table anew but leaves the place in it. The compared number can then differ from the track that sounds (Medium), and Play can go on with it under another chosen title.
+- **Track not in the list.** The test reads the order table at the player's place. The rows come from the same track list, so the page has no arm for a track without a row.
+- **Empty list.** No row is added. The four controls are off and show the hint of line 75 (`MENU-075`).
+
+**Confidence.** High for the builder, the Play arm and the setter. Medium for the case after Random Order: it joins two routines and was not run.
+
+**Unknown.** The sight and sound after Random Order. Run: EN original, a mission with music; Sound Options, note the title that sounds; tick Random Order, press Play with the first row chosen; note whether the music changes.
+
+**Extends.** `MENU-075`, `MENU-076`, `MENU-152`, `MENU-474`.
+
+## Unread routines of windows, Shop, network and archives (EXP-0790)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-624 | ROM1 page of picture logos: message 0x427 opens it, and no found instruction sends it (Medium). It would show Buka, Nival, Allods and Intro, then the main menu; no route read shows Web.bmp or the four splash pictures. | High / Medium | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
+| MENU-625 | ROM1 windows: the 84 class tables found to reach the common teardown free the inner windows first to last. It does not tell the parent, so the caller must take the window out first; the routes read do. No route to a freed one seen (Medium). | High / Medium | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
+| MENU-626 | ROM1 in a mission: a right press, release or double click on the pack strip does nothing and does not reach the map under it. The buttons and the roster of the Inn and the documents page have no hover text of their own. | High | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
+
+### MENU-624
+
+Windows `q1-*`; census `q1-send`. The class table is `L24608`, the field `campaign+0x120`.
+
+- **Start.** The arm of 0x427 (`L25239`) opens the page (`L12044`) and shows picture 1 for 4000 ms. Pictures 0 and 5 to 9 are in the table and on no route read.
+- **End of a picture.** The time limit, a left press (`L25240`) and a key down (`L25241`) each post 0x438 with the number of the picture. The page's button sends 0x445.
+- **What follows** (the arm `L25242`, table `L25243`):
+
+| Picture that ended | Next |
+|---|---|
+| 0 `SSS256.bmp`, 1 | the next picture, 4000 ms |
+| 2 `Nival256.bmp` | picture 3 for 6000 ms, and `R2048` loads the game's data and sound meanwhile |
+| 3 `Allods.bmp` | picture 4 for 30000 ms |
+| 4 `Intro.bmp` | the page closes, message 0x421: the main menu |
+| 5 `Web.bmp` | the page closes, message 0x10: the program ends |
+| 6 to 9 `splash1.bmp` to `splash4.bmp` | the page closes, message 0x425: the creation of a hero |
+
+- **Freeing.** The leave slot `L25244` and the destructor `L25245` free the picture shown. The message 0x43a loads the next one without freeing the one before: that memory is lost.
+- **No sender.** No instruction of the program holds the number 0x427 as an immediate value.
+
+**Confidence.** High for the page and the order. Medium for "no sender": a number that is worked out or read from a table would not be found.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `SESS-337` (the starter of the page), `MISSION-181` (partially retracted: the routine, the field and the bit of the hall of fame). **Extends.** `VIDEO-126`, `MENU-322`.
+
+### MENU-625
+
+Windows `q2-*`; table `evidence/census/teardown.tsv` (84 class tables, 167 routines). A table is in the sweep only if its slot `+4` reaches `L25246` in at most four direct calls or jumps. 148 other tables with the same first word do not and were not read.
+
+- **Teardown.** `L25246` takes the first inner window out of the list and frees it through its slot `+4`, until the list is empty. Then it frees the window's text and the list. The destructors of the classes free their own objects before it.
+- **Parent.** `L25246` does not read the parent field `+0x30`. The parent's list, focus `+0x38` and capture `+0x34` would keep the address.
+- **Removal.** `R0384` takes a window out of the list and clears focus and capture that name it. It leaves the saved capture `+0x40` and the saved focus `+0x44`.
+- **Saved focus** left behind is not used: the next window that takes the focus writes the current holder, 0, over it (`R0777`).
+- **Three ways to free inner windows of a living parent.** `L25247` frees them all and clears all four fields; its one caller is the connection window `L22605`. `L24917` clears the capture only; its one caller, the rebuild of the diplomacy list `L24916`, clears the four
+  fields itself. `L25248` frees one by its number and has no caller; `L20629`, which only takes out, has none either.
+
+**Confidence.** High for the teardown, the sweep and the removal routines. High is for the 84 tables of that sweep, not for a census of all window classes. Medium for "no freed window is reached": the 34 routines that call the removal were counted, not read.
+
+**Unknown.** The saved capture: if window A holds the capture, B takes it over, A is removed and freed, and B then gives it back, the parent gets the address of A. No route with this order was found or searched for.
+
+**Extends.** `TOWN-715`, `MENU-401`, `MENU-586`, `MENU-588`.
+
+### MENU-626
+
+Windows `q3-*`: eleven class tables and the routines with a fixed answer. The event slots are those of `TOWN-211`.
+
+| Slot | What asks it | Fixed answers |
+|---|---|---|
+| `+0x60`, `+0x64`, `+0x68` | right press, release, double click | the mission pack strip `L06494` answers 1, "taken" (`L25249`, `L25250`, `L25251`). The common answer of other windows is 0 (`L12104`), and the event goes on |
+| `+0x14` | the hover text | none for the Inn's buttons `L08008`, the Inn's roster `L10203`, the documents page `L02275` and the plain grid `L17209`. Other windows give the text at `+0x3c` (`L06345`) |
+| `+0x30` | a paint under the inner windows, asked by `R1311` | nothing for the documents page, the school page `L03653` and the common window; the Shop page fills a rectangle here |
+| `+0x4c` | pointer move | the school's button panel works out its lit button and answers 0 (`L25252`), so the move goes on |
+| `+0x78` | the area number of a Shop panel | 100 for the merchant, 101 for the buttons; a move stores it at page `+0x104` and repaints on a change |
+| `+0xb4`, `+0xb8` | load and free a grid's own pictures | nothing for the Shop's figure strip `L09925` and pack `L09923` |
+| `+0x88`, `+0x8c`, `+0xa8` | cell under a point, arrow under a point, list code | -1 in the plain grid, from which the others come. The mission strip keeps the -1 of `+0x8c` |
+
+- A click on a grid of the Shop is taken in the same way (`SHOP-356`).
+
+**Confidence.** High. The tables and the routines were read.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SHOP-356`, `TOWN-211`, `MENU-195`, `MENU-069`.
+
+## Unread routines of the client, sixth part (EXP-0792)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-634 | ROM1 Sound Options: after Esc the player goes on posting title and time; no arm that was read uses them, and the page's own is empty, so no time is shown. A seen effect of Esc against OK: none found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/) |
+| MENU-635 | ROM1: a held mouse button repeats in 7 of 96 window classes: characteristics panel, pack, two item strips of the shop, spell book, text box, scroll bar. The panel acts on the button now under the pointer. | High / Medium | ● active (branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/) |
+| MENU-636 | ROM1: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map should scroll under the pack while the right button is held (Medium). | High / Medium | ● active (branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/) |
+
+### MENU-634
+
+Windows `q1-*` of `evidence/windows.tsv` (plan r1).
+
+- **Switch.** The last step of the builder `L25253` sets player `+0x68` to 1. Only the OK arm (0x475, `L25254`) sets it back to 0. The setter `L25255` has these two callers.
+- **Post.** While it is 1, the player's service `L13584` posts message 0x466 to the main window at each due pass, at most 100 ms apart. The parameters are the entry of the track list and the played seconds (`L25256`).
+- **Way.** The frame `R0701` has no arm for 0x466 and hands it to the root view.
+- **On the page.** The byte table of the page's message routine `L03131` leads 0x466 to `L25257`. This arm returns 1 and does nothing.
+- **After Esc.** The map view and seven other message routines whose tables cover the number give 0x466 the same arm as an unused neighbour number.
+
+**Confidence.** High for the switch, the post and the empty arm. Medium for "no effect": a handler reached through a computed number was not excluded, and nothing was run.
+
+**Unknown.** None for a player beyond this.
+
+**Amends.** `MENU-076`: its Unknown on player `+0x68` after Esc.
+
+**Extends.** `MENU-617`.
+
+### MENU-635
+
+Windows and tables `q3-*` of `evidence/windows.tsv` (plan r3). The population is the 96 tables whose slot `+0x10` is `L06492`. The time between repeats is that of `MENU-412`.
+
+| Table | Class | Slot `+0x50` |
+|---|---|---|
+| `L06316` | characteristics panel | `R2357` |
+| `L06494` | pack | `L24180` |
+| `L09867` | item strip of the shop | `R1749` |
+| `L09923` | pack strip of the shop (`MENU-145`) | `L13926` |
+| `L16050` | spell book | `L24583` |
+| `L06234` | text box | `L24587` |
+| `L06344` | scroll bar | `L14371` |
+
+- The other 89 tables hold the empty routine `R1888`.
+- **Characteristics panel.** A repeat with the left button down is a full press (`R2164`) at the present place of the pointer. It asks again which button lies there. Button 1 raises (`R0830`), button 2 lowers (`R0831`).
+- So a held button walks the value until the pool cannot pay, or until 45 or 15. A pointer moved to another button while held changes that one.
+- Each step stops the click sound and starts it again.
+- A double click (`R2193`) also counts as a press.
+- The repeats of the pack, the spell book, the text box, the scroll bar and the pack strip were known (`MENU-460`, `MENU-544`, `MENU-545`, `MENU-304`, `MENU-145`). New are the census of the 96 tables and the panel.
+
+**Confidence.** High for the tables (`evidence/tables-L06492.tsv`) and the panel. Medium for the name of the class `L09867`.
+
+**Unknown.** None.
+
+**Extends.** `MENU-412`, `MENU-145`, `MENU-304`, `MENU-460`, `MENU-544`, `MENU-545`, `MENU-138`, `HERO-BUY-003`.
+
+### MENU-636
+
+Windows and tables `q12-*` of `evidence/windows.tsv` (plan r12).
+
+- **Walk.** `R0642` passes over a child without the point. After the first call it leaves the loop for messages 0x200 to 0x206 and 0x400, whatever the answer is (`L06297..L25258`). Other messages go on until an answer that is not 0.
+- **Owner.** `R0390` calls the own slot of the asked view when the answer is 0. A window that lies below in the same list gets nothing.
+- **Over the map.** The pack and the spell book are children of the map view. Their press, release, double click and right button slots all answer 1, so none of these reaches the map.
+- **Move.** The move slots of the pack (`L22586`) and of the book (`L24582`, `MENU-544`) end with 0. The map's own move slot `R1680` then runs. It acts only with the right button held: it moves the view by an eighth of the way from the stored pointer place.
+- The shared empty routines, such as `L25259`, answer 0. In a view with such a slot the event therefore ends with the owner of the view, not with a window below it.
+
+**Confidence.** High for the walk, the router and the slots. Medium for the scrolling as a sight: nothing was run.
+
+**Unknown.** The sight. Run: EN original, a mission with the pack open; hold the right button and move over the pack; look whether the map moves.
+
+**Amends.** `TOWN-715`: the walk does not go on after an answer of 0 to a pointer message.
+
+**Extends.** `MENU-544`, `SHOP-200`, `SESS-VIEW-031`.
+
+## Unread routines of messages, connections and tables (EXP-0794)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-644 | ROM1 Serial Settings: the focused drop field shows it only by the colour of its text. Its arrow has a second picture while pressed. The first row added is the value shown. A press on the field itself does nothing. | High | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
+| MENU-645 | ROM1: every command of the diplomacy scroll bar (knob, line, page) sets the first shown row and the chosen row to the same number, held between 0 and the count less the rows shown. | High | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
+
+### MENU-644
+
+Windows `q6-*`; class tables `L11228` (arrow), `L11134` (field), `L06366` (value).
+
+- **Value.** `L25260` draws a frame of four lines, two dark (8, 8, 8) and two light (0x5e, 0x73, 0x65), and the text in the middle of the height. The text has one colour table with the focus and another without it. Nothing else differs.
+- **Arrow.** `L25261` draws the picture `+0x7c`, or the next one when the button's mark `+0x68` is set. `L25262` hands the moving pointer to the common button, which sets the mark.
+- **Pointer.** `L25263` lets the arrow take the pointer for the whole field, and gives it back only when no list is open.
+- **Rows.** `L25264` adds a row to the list; the first one also becomes the value. `L25265` gives a text to the value.
+- **Press.** `L25266` swallows a press on the field beside the arrow. `L25267` lets the page draw the ground behind the field. `L25268` is the field's message routine.
+
+**Confidence.** High: the paint routines were read to their ends.
+
+**Unknown.** The two text colours as numbers; they stand in the palettes of the font. The look of the open list, and whether the arrow keeps its pressed picture while the list is open, are not stated here.
+
+**Extends.** `MENU-580`.
+
+### MENU-645
+
+Windows `q11-*`; class table `L24588`.
+
+- **Knob.** The bar's message 0x468 calls the slot `+0x80`, `L25269`. It holds the number between 0 and the count less the rows shown, and writes it as the first row `+0x84` and as the chosen row `+0x88`. Then it places the boxes, paints, moves the bar and sends message 0x46d.
+- **Buttons.** `R0783` and `R0784` pass the chosen row less or plus one (up only when it is above 0). `R0781` passes the first row, or, when the chosen row already is the first, the first row less the rows shown. `R0782` passes the last row shown, or, when
+  that row is chosen, the first row plus twice the rows shown less one. Each goes to `L25269`.
+- **Rows.** `L25270` tests whether a row is shown and `L25271` paints one. `L25272` frees the boxes with the list.
+- **Relations.** None of these routines changes a relation.
+
+**Confidence.** High for the routines.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `MENU-546`: a line button also moves the first shown row, and stops at the count less the rows shown. **Extends.** `MENU-586`, `MENU-605`.
+
+## Unread routines of the town windows, the lists and the menu (EXP-0793)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-639 | ROM1 main menu: picture and lit button are painted only while the screen word is exactly 0x80; press and release do not test it. Outside its 640x480 rectangle the paint would keep the last lit button. | High | ● active (branch candidate) | [EXP-0793](../experiments/EXP-0793-unread-k/) |
+| MENU-640 | ROM1 documents page: one object per run, made with the campaign's root window and freed with the main window. Each opening reads every document's picture or text again; closing frees them and forgets the list. | High | ● active (branch candidate) | [EXP-0793](../experiments/EXP-0793-unread-k/) |
+
+### MENU-639
+
+Windows `q5-*`, `q11-children`.
+
+- **Paint.** Slot `+0x2c` of the table `L22964` is `L25273`. It compares `campaign+0x3dc` with 0x80 (`L25274`). If any other bit is set too, it draws nothing. Otherwise it draws the background `+0xb8` at the menu's place and then the picture `+0xc4`, if there is one, at `+0xc8`, `+0xcc`.
+- **Which picture.** `R1148` looks at the mask under the pointer. No button held: the pointed button's normal picture. A button held: the pressed picture, and only while the pointer is on the button that took the press. A button whose bit is set in `+0xe4` gets none.
+- **Outside.** The first test of `R1148` is the menu's rectangle. Outside it the routine returns before it clears `+0xc4`, so the picture stays until the pointer is inside again. The menu is 640 by 480 (`MENU-ASSET-001`); at that size the pointer has no outside.
+- **No test of the word.** The move slot `R2330`, the press slot `R2119` and the release slot `R0820` do not read `+0x3dc`. The release posts the message of the button and closes the menu.
+- **Repaint.** Message 0x402 calls slot `+0x34` (`R0366`), which paints the menu and its inner windows, and then goes the common way (`L25275`). Slot `+0x30` is empty.
+- **Life.** The constructors `L25276` and `L25277` differ in the place only. The destructor `L25278` frees the pictures, the sound and four lists.
+
+**Confidence.** High: the slots were read to their ends. That the menu gets a press while another window covers it is not said here.
+
+**Unknown.** Whether a screen wider than 640 can show the main menu.
+
+**Extends.** `MENU-GEOM-005`, `MENU-607`, `MENU-532`.
+
+### MENU-640
+
+Windows `q8-*`.
+
+- **Made.** The root's constructor makes it at `L06187` (`R2358`) and stores it at root `+0x3a4`. The constructor without a place, `L02280`, has no caller by address.
+- **Opening** `R2347`: it takes the campaign record's address, reads the panel's pictures (`R1156`) and calls `L23119`. That one first frees every document's content (`L24958`) and then reads each document of the list (`R1292`): kind 0 `graphics\interface\Docs\<n>.bmp`, else `main\text\Docs\<n>.txt`, broken into lines anew.
+- **Closing** `L24956`: pictures and contents are freed, the record's address is set to 0.
+- **Consequence.** A file changed between two openings is seen at the next one. All documents are read at each opening, not only the shown one, and a missing picture file ends the program even if the player does not turn to it (`R1176`).
+- **Which documents.** The list belongs to the campaign record, not to the page. Documents of an earlier campaign of the same run therefore stand in it (`MISSION-261`).
+- **End.** The destructor `L25279` runs the two frees of the closing and frees the three lists. Message 0x402 repaints (`L25280`).
+
+**Confidence.** High for the object, the opening and the closing. The list's life is `MISSION-261`.
+
+**Extends.** `MENU-591`, `MENU-DOC-009`, `MISSION-261`.

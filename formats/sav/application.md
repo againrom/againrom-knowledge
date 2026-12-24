@@ -408,3 +408,7 @@ On a mission LOAD the program joins under the name `Self` and then overwrites it
 One map-view object serves the whole process. A town SAVE therefore writes the cell, the four display options and the pack state that the last mission left. Entering the shop or the inn closes the book. (SAV-1952, SAV-1470, High / Medium)
 
 A LOAD posts the formation and retreat commands from the view's fields, and the autohealing command from the global `[L06258]`, which the save does not hold, before it reads the file's `GameOptions`. After a LOAD the three party commands come from the values the process already holds, not from the file. The file's values reach the view, not the commands. (MENU-484, High / Medium)
+
+## Readings of routines without a claim (first game)
+
+- First game: a damaged `Data.bin` is closed, and the next start reads it again over the tables. A save is closed before its world is built, so a failed build leaves no save file open (DAT-104, High / Medium).

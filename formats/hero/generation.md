@@ -318,3 +318,16 @@ The second row is the string `+0xf0` of the record. The accept of the first page
 ## Readings of routines without a claim (first game)
 
 - First game: a join without the CD mark needs 1, 2, 3 or 4 marked players for 0 to 2, 3 to 5, 6 to 9 or 10 and more human players in the game, else it is refused with "too few CDs". The player panel and the text file print the number of human players; a computer player is never counted (SESSION-387, High / Medium).
+
+## Unread routines of the client, third part (first game)
+
+- First game detailed and network character pages are built once per run. Each opening loads pictures and sounds, reads hero or files anew and resets marks and row. Not reset: a button held while Enter closes the page (look: Medium) (MENU-599, High / Medium).
+- First game detailed character page: Enter is Play, also with a tip open, and Escape does nothing (panels' own keys unread: Medium). Message 0x402 here, on the network page, credits and hall of fame is the draw step (MENU-600, High / Medium).
+
+## Unread routines of the client, fourth part (first game)
+
+- First game page before the character generator: the choice changes on the press, not on the release, and also when the held button is dragged over a picture. Off all pictures the pointer mark goes and the choice stays (TOWN-858, High / Medium).
+
+## Unread routines of the client, sixth part (first game)
+
+- First game hero name field: every accepted letter and every Backspace plays one sound, Letter1, unless it still sounds. Letter2 and Letter3 are loaded and never chosen ("never": Medium) (TEXT-391, High / Medium).

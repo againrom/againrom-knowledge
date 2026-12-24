@@ -72,3 +72,24 @@ Listings `w01-R1734.txt` (`evidence/n28/`), `w01-L18872.txt` and `w02-L18871.txt
 **Unknown.** Settle with the original: drag item 1 onto cell 3 and then item 5 onto cell 1 in the shop pack and record the order.
 
 **Amends.** `ITEM-271` (its Medium for the shop's pack grid). **Extends.** `ITEM-269`, `SHOP-TRAY-024` (the strip of five places both sides share); `SHOP-SCREEN-031` already says the hit test walks the array.
+
+## Unread routines of the client and the network (EXP-0786)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| INV-026 | ROM1: the mission pack strip has (screen width - 160)/80 - 1 whole cells in one row: 5, 7 or 9 at 640, 800 or 1024. The Shop has 5 pack and 5 table cells and a 2 by 3 shelf. A unit's pack keeps its scroll place on the unit, not in the grid. | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
+
+### INV-026
+
+Windows `q2-*`.
+
+- **Strip.** The main screen `R0315` gives the strip the lower 90 lines and the width less the 160 of the side column. `L09896` divides both sides by 80 and takes one off the columns: 480, 640 and 864 give 5, 7 and 9 cells, one row.
+- **Shop.** `R1733` gives fixed rectangles: table (0,303)-(480,390), pack (0,390)-(480,480), shelf (0,0)-(164,303). The same division gives 5 by 1 and 5 by 1; the shelf takes off nothing and has 2 by 3.
+- **Another unit.** `L09915` takes the unit's list `+0xc8` and a pointer to its scroll place `+0xdc`. A unit shown again starts where it was left. The table of the cells' marks is cleared, then `R1272` brings the place into 0..count - cells.
+- **Another list.** In the Shop's grids the slot `+0x90`, `L22415`, stores the list alone. Scroll place and marks stay.
+
+**Confidence.** High for the sizes and the slots. Medium that the strip's own slot `+0x90`, `L25204`, is not reached: its call sites were read for the grid's type code 2 only.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ITEM-246`, `MENU-478`, `SHOP-110`, `SHOP-129`.

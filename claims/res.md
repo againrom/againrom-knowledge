@@ -633,13 +633,13 @@ the dereference now has a discriminating witness.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| RES-SET-032 | In `rom.exe`, the archives the engine opens come only from its 11 `AddArchive` call sites: ten literals at startup and `World.res` on demand. | High | ● active | [EXP-0052](../experiments/EXP-0052-res-resolution/) |
+| RES-SET-032 | In `rom.exe`, the archives the engine opens come only from its 11 `AddArchive` call sites: ten literals at startup and `World.res` on demand. | High | ● active (partially retracted) | [EXP-0052](../experiments/EXP-0052-res-resolution/) |
 | RES-ORDER-033 | In `rom.exe`, a path resolves through the archives, then the directories, each in ascending registration order with the first hit winning; there is no priority field and no sort. | High | ● active | [EXP-0052](../experiments/EXP-0052-res-resolution/) |
 | RES-IDENT-034 | In `rom.exe`, an archive's identity name is a mandatory, case-sensitive leading path segment, so the archive list is a dispatch rather than a priority. | High | ● active | [EXP-0052](../experiments/EXP-0052-res-resolution/) |
 | RES-MASK-035 | In `rom.exe`, `update.lst` is the archive layer's only config-driven input and only override; it masks entries to loose files and adds no archive. | High | ● active | [EXP-0052](../experiments/EXP-0052-res-resolution/) |
 | RES-CASE-036 | In `rom.exe`, `R1466` lower-cases every path entering the archive manager; the fold is always on and required. | High | ● active | [EXP-0052](../experiments/EXP-0052-res-resolution/) |
-| RES-DIR-037 | In `rom.exe`, `dir[0]` is the working directory captured before `main`, and `AddArchive` uses `dir[0]` alone, so an archive not beside the CWD never opens. | High / Medium | ● active | [EXP-0052](../experiments/EXP-0052-res-resolution/) |
-| RES-COLL-038 | Over the EN and RU corpora, the 8 live archives show 0 identity collisions, 0 cross-archive path collisions and 0 within-archive case-insensitive duplicates. | Medium | ● active | [EXP-0052](../experiments/EXP-0052-res-resolution/) |
+| RES-DIR-037 | In `rom.exe`, `dir[0]` is the working directory captured before `main`; `AddArchive` tries it first and then each other registered folder in turn. | High / Medium | ● active (partially retracted) | [EXP-0052](../experiments/EXP-0052-res-resolution/) |
+| RES-COLL-038 | Over the EN and RU corpora, the 8 live archives show 0 identity collisions, 0 cross-archive path collisions and 0 within-archive case-insensitive duplicates. | Medium | ● active (partially retracted) | [EXP-0052](../experiments/EXP-0052-res-resolution/) |
 | RES-ACCEPT-031 | A consumer accepts exactly what the engine accepts: assert the magic, read exactly `@0x14` records at `@0x10` when `@0x0C` bit 31 is clear, and never derive the count from region length. | High / Medium / Unknown | ● active (amended) | [EXP-0051](../experiments/EXP-0051-res-ru/), [EXP-0348](../experiments/EXP-0348-container-field-operations/) |
 
 ### RES-SET-032
@@ -655,14 +655,14 @@ the dereference now has a discriminating witness.
 - The eleventh, `World.res` `@L07637` (`R0680`), is added on demand at
   world load and only after a direct open of `Data.bin` has failed, so the list
   grows after startup and that archive lands last.
-- Each is opened as `dir[0] + "\" + tolower(name)`, with `.res` appended only
+- Each is opened as a folder of the list, `dir[0]` first, `+ "\" + tolower(name)`, with `.res` appended only
   when the given name has no `.` (`@L07638`; all ten already do).
 - No directory scan and no config file contributes an archive: the image's 8
   `FindFirstFileA` sites include none in `L07621..L07402`, and `update.lst`
   (the sole config input) only masks (`RES-MASK-035`).
-- A failed open throws and is swallowed by the startup's catch funclets
-  `R1468`/`R0878`/`R1469`, which set the "no CD" flag
-  `L03937` and resume, so a missing archive is simply absent from the list.
+- When no folder has the archive, the open throws. The start catches that for
+  the music (`R0879`), the two video archives (`R0878`) and the speech
+  (`R1469`) only; for the other six names it leaves the start (`DAT-081`).
 - The `-4x`/`-8x` command-line test at `L07639..L07640` selects only the
   string copied to `L07641`. Both video archives register on either branch;
   the paths converge at `L07640`.
@@ -673,6 +673,8 @@ sees orphan code. It finds 0 orphan hits on the open and the registrar, and the
 2 orphan hits on the singleton are named in `RES-DIR-037`; it is blind only to
 bytes never disassembled. The bound rests on the tail open's single call site,
 which is what makes this a set rather than a sample.
+
+**Amended.** By `DAT-081`: the start does not swallow every failed open. The catches cover the search for the CD (`R1468`), the music (`R0879`), the two video archives together (`R0878`) and the speech (`R1469`). A failure of `graphics.res`, `main.res`, `patch.res`, `sfx.res`, `movies.res` or `scenario.res` leaves the start routine. The clause that a failed open is swallowed and the archive is simply absent is retracted for those six ([`retracted.md`](retracted.md)). The set and the order of the calls stand.
 
 ### RES-ORDER-033
 
@@ -823,19 +825,20 @@ The fold's existence and gate do not rest on the count.
   3. the `CD` registry value + `Allods` (`@L07683`, conditional).
 - Two further `AddDirectory` sites exist outside startup:
   `R1470 @L07684` and `R1471 @L07685`.
-- `AddArchive` uses `dir[0]` alone (index 0), then an inlined `GetAt`
-  bounds assert `@L07686` and the element load `@L07687`, with no
-  loop. An archive not sitting beside the CWD therefore never opens, whatever
-  other directories are registered.
+- `AddArchive` tries `dir[0]` first (index 0), then each other registered
+  folder in turn: `L07686` is the head of the loop, `L07687` loads the
+  element (`DAT-081`).
 - At `@L07688..@L07689` the CD volume label is compared against
   `"ALLODS"`, and the result is followed by an unconditional `JMP`, so it is not
   branched on.
 
-**Confidence.** High for the code: each site and the `dir[0]` indexing are read
+**Confidence.** High for the code: each site and the loop over the folders are read
 at instruction level, and both orphan hits that `EnumRefs refto:L07608` returned
 are named here rather than dropped. Medium for which directories a given launch
 actually holds: the CWD and the two registry values are properties of the
 environment, not of the image, and were not observed at runtime.
+
+**Amended.** By `DAT-081`: the archive opener does loop. `L07686` is the head of the loop over the folders; the catch `L25132` continues with the next one (`L25133..L25134`). An archive in the installed folder, the temporary folder or the CD folder opens too. The clauses "`dir[0]` alone", "no loop" and "never opens" are retracted ([`retracted.md`](retracted.md)). The order of the folders stands.
 
 ### RES-COLL-038
 
@@ -847,9 +850,8 @@ environment, not of the image, and were not observed at runtime.
   distinct internal paths, RU 3976); 0 within-archive case-insensitive duplicate
   paths. No entry name in either release is reachable through two archives, and
   none is ambiguous inside one.
-- Three of the ten registered names are never live: `music.res`, `video4.res`
-  and `video8.res` ship under `Allods\` only, and `RES-DIR-037`'s
-  `dir[0]`-only rule means their opens throw and are swallowed.
+- `music.res`, `video4.res` and `video8.res` ship under `Allods\` only and are
+  not among the eight. They open when a registered folder holds them (`DAT-081`).
 - `patch.res` is not an override archive. It holds exactly one entry,
   `patch.txt` (EN 1418 B, RU 1480 B), addressed as `patch\patch.txt`, and is
   registered after `graphics` and `main` in any case.
@@ -860,10 +862,9 @@ environment, not of the image, and were not observed at runtime.
 
 **Confidence.** Medium, capped there deliberately. A census over 23 containers
 can show that no collision occurs, never that one is impossible; what forbids
-collisions is `RES-IDENT-034`, a separate claim graded High. The
-"3 of 10 never live" clause is a property of the shipped layout plus a normal
-launch, not of the image: a launch whose CWD were `Allods\` would open those
-three and none of the others.
+collisions is `RES-IDENT-034`, a separate claim graded High.
+
+**Amended.** By `DAT-081`: the opener tries every registered folder, so "Three of the ten registered names are never live" is retracted ([`retracted.md`](retracted.md)). `music.res`, `video4.res` and `video8.res` open when the folder `Allods` under the registry value `CD` holds them. The counts of the eight archives stand; the other three were not in them.
 
 ### RES-ACCEPT-031
 

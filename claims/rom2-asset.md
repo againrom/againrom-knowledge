@@ -231,11 +231,230 @@ Classifying `allods2.exe`'s Data.bin-reading population against `a2server.exe`'s
 
 **Confidence.** High for the dispatcher and the 7 substantive group-level Serialize call sites (all but the 11-instruction wrapper): two independent methods sharing no code — a function census keyed on mnemonic-sequence hash, instruction count plus byte length, and a raw relocation-tolerant byte search of the target's whole file image — both return 0 matches in `a2server.exe`, while the self-collision census shows every one of these addresses is unique even inside `allods2.exe`'s own function population. The byte-level method rules out the alternative the strict tier alone could not exclude: that a genuinely shared, byte-identical function is merely relocated differently between the two binaries and so hashes differently — a relocation-tolerant search would find that function anyway, and does not. Medium remains for the classification's treatment of the wrapper and the SetSize shapes specifically: both are now measured, not merely argued, as generic/multiply-instantiated within `allods2.exe` itself (self-collision 102, 11, 5; the byte method further resolves the two mnemHash buckets into 2 true byte-identical pairs (B~G, E~F) plus 4 byte-unique singles (A, C, D, H), all eight individually 0 in `a2server.exe`), so they are excluded from the positive count for a demonstrated reason rather than a structural assumption alone — but no non-Data.bin negative-control population was run, and the SetSize byte-pairing is not traced past this experiment's own 18 named addresses, so this pass does not independently establish which other MFC template instantiations, if any, they collide with beyond what is named here
 
+## Second-game unread routines: short lines of the text tables (EXP-2391)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ASSET-626 | ROM2 (EN = RU) Shapes.txt and Materials.txt: a missing column is 0. Lines under 12 characters are passed over. Room is made for 7 shapes and 16 materials and never grows: one line more is written past the table's end. | High / Medium | ● active (branch candidate) | [EXP-2391](../experiments/EXP-2391-unread-2m/EXP-2391.md) |
+| R2-ASSET-627 | ROM2 (EN = RU) text tables: the text of Spells, Magic Items, Units and Humans is what follows the line's last tab. A line ending in a number gives that number as the text; a line without a tab gives the whole line, name included. | High | ● active (branch candidate) | [EXP-2391](../experiments/EXP-2391-unread-2m/EXP-2391.md) |
+
+### R2-ASSET-626
+
+EN `allods2.exe`. The text tables are read only without a data.bin (R2-ASSET-495). The eleven tables have eight routines for their heading line (`L2.22777`, `L2.22778`, `L2.21333`, `L2.22779`, `L2.22780`, `L2.22781`, `L2.22782`, `L2.22783`, all over `L2.22784`): Materials and Shapes share `L2.22778`; Weapons, Armors and Shields share `L2.22777`.
+
+- **A short line.** The row reader `L2.22785` hands the row's own nine real numbers to the parser `L2.22411`. The parser writes one number for each tab it meets and stops at the end of the line. A column that the line does not have is not written. The rows were cleared when the table was made (`L2.22786`), so it stays 0. An empty cell is 0 too (`L2.22410`).
+- **A line without a tab.** The parser puts a tab behind every line, so such a line of 12 characters or more is a row with a name and nine zeros.
+- **Lines passed over.** In these two tables a line of fewer than 12 characters, or one that begins with a tab (`L2.22787`, `L2.22788`). In the other nine the limit is 2 characters.
+- **First row.** Shapes and Materials fill from row 0, Units from row 64, the other eight from row 1.
+- **Room.** The nine other tables ask before each line whether the row exists and make the table longer. The loops of Materials (`L2.22789`) and Shapes (`L2.22790`) do not. They get 16 and 7 rows of 0x68 bytes once, and the place of a row is computed without a test (`L2.22791`). The 17th material or the 8th shape is written behind the block.
+
+**Confidence.** High for the parser, the cleared rows, the two limits and the missing growth. Medium for what the write behind the block destroys: the memory there was not laid out.
+
+**Unknown.** The run of R2-ASSET-495 with an eighth line in Shapes.txt.
+
+**Amends.** R2-ASSET-554: the short row of Shapes and Materials is read.
+
+**Builds on.** R2-ASSET-495, R2-ASSET-578.
+
+**Evidence.** [EXP-2391](../experiments/EXP-2391-unread-2m/EXP-2391.md) question 1; `evidence/reads.tsv` 101 to 109; `evidence/twins.tsv`.
+
+### R2-ASSET-627
+
+EN `allods2.exe`. The tables of R2-ASSET-495, read only without a data.bin.
+
+| Table | Row reader | Number columns | Text after the last tab |
+|---|---|---:|---|
+| Weapons, Armors, Shields | `L2.22792` | 17 | none |
+| Shapes, Materials | `L2.22785` | 9 | none |
+| Magic | `L2.22793` | 28 | none |
+| Buildings | `L2.22794` | 6 | none |
+| Units | `L2.22795` | 62 | 2 names |
+| Humans | `L2.22796` | 26 | 10 names |
+| Spells | `L2.22797` | 22 | one text |
+| Magic Items | `L2.22798` | 2 | one text |
+
+- **Two passes.** The numbers are read first, from the left. Then the last tab of the untouched line is looked for and the rest of the line taken, with no look at the number of columns.
+- **One column too few.** The text itself then stands in the last number column. It is read as a number there, so a word gives 0 and an empty cell -1, and it is kept as the text as well.
+- **The line ends after a number.** That number is the text: a unit's first item name is "12".
+- **No tab.** The search gives -1 and the rest begins at character 0: the text is the whole line. All number columns are 0 (R2-ASSET-554).
+- **More columns than numbers.** The columns between the last number and the last tab are lost.
+- **Lists.** Units and Humans part the text at commas and braces (`L2.22413`); names beyond 2 or 10 are dropped (R2-ASSET-554).
+
+**Confidence.** High: the four readers and the two passes were read whole; the RU bodies are equal.
+
+**Unknown.** None in the bodies.
+
+**Builds on.** R2-ASSET-495, R2-ASSET-554.
+
+**Evidence.** [EXP-2391](../experiments/EXP-2391-unread-2m/EXP-2391.md) question 2; `evidence/reads.tsv` 101 to 106, 201; `evidence/twins.tsv`.
+
+## Second-game rule texts: rows, titles and room (EXP-2390)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ASSET-620 | ROM2 (EN = RU) rule texts: a row is numbered by its place among the lines not passed over. Materials and Shapes hold 16 and 7 rows; a longer file runs past them. Column titles are saved in data.bin; only those of Humans are asked for. | High / Medium | ● active (branch candidate) | [EXP-2390](../experiments/EXP-2390-unread-2l/EXP-2390.md) |
+
+### R2-ASSET-620
+
+EN `allods2.exe`. The parser of the eleven tables `L2.14769` runs only without a data.bin (R2-ASSET-495).
+
+| Table | First row | Rows at first | Grows | Lines passed over |
+|---|---:|---:|---|---|
+| Materials | 0 | 16 | no | see R2-ASSET-626 |
+| Shapes | 0 | 7 | no | the same |
+| Spells | 1 | 35 | yes | shorter than 2, or begun with a tab |
+| Armors | 1 | 15 | yes | the same |
+| Magic | 1 | 24 | yes | the same |
+| Weapons | 1 | 20 | yes | the same |
+| Shields | 1 | 4 | yes | the same |
+| Magic Items | 1 | 10 | yes | the same |
+| Buildings | 1 | 20 | yes | the same |
+| Humans | 1 | 5 | yes | the same |
+| Units | 64 | 64 | yes | the same |
+
+- **The number is the place among the lines that count.** The name in the first column is stored with the row but gives no number. A counted line left out or put in moves all rows behind it, and with them every reference by number. In Spells, Units and Humans a line that begins with "rem" keeps its place empty; in the other tables "rem" is an ordinary name.
+- **Too many rows.** Materials and Shapes set their length once and ask for no more. The limit of 12 characters for their lines and the write past the end, for a 17th material row or an 8th shape row: see R2-ASSET-626.
+- **Too few rows.** The rows behind the last line stay as they were made, without a name.
+- **Column titles.** The first line of each file goes into one of eight lists of titles; Armors, Weapons and Shields share one, Materials and Shapes another, so the last file read counts. The lists are written to data.bin and read from it. The instructions that name them lie in the start, the parser, the data.bin reader and the .reg route; only the list of Humans has another user, `L2.22013` (R2-ENGINE-6124). So other titles in the ten remaining files change nothing in play.
+- **Other names.** No name for the rules is read from a second file here. When a file is missing the parser stops and there are no rules at all.
+
+**Confidence.** High for the parser and the users of the lists. Medium for what a surplus row does: the memory behind the array was not laid out. RU: the parser and its helpers have equal masked bodies.
+
+**Unknown.** None by reading.
+
+**Amends.** R2-ASSET-495: a row takes its number from its place among the lines not passed over; Materials and Shapes take 16 and 7 rows at most.
+
+**Builds on.** R2-ASSET-495, R2-ASSET-554, R2-ASSET-626, R2-ENGINE-6124.
+
+**Evidence.** [EXP-2390](../experiments/EXP-2390-unread-2l/EXP-2390.md); reads 701 to 724; `evidence/twins.tsv`.
+
+## Second-game rows that a data table lacks (EXP-2383)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ASSET-578 | ROM2 (EN; RU in part) data tables read from Data.bin: row 0 of weapons, armour and shields is empty. Getters test no bound: a weapon or building number past the end makes nothing, a spell's or armour's is read past it. | High / Medium | ● active (branch candidate) | [EXP-2383](../experiments/EXP-2383-unread-2e/EXP-2383.md) |
+
+### R2-ASSET-578
+
+EN `allods2.exe`. The routines have equal RU bodies but for `L2.03904` (weapon) and `L2.01351` (armour), whose RU twins were not read.
+
+- **A new row.** Setting the length of a table (`L2.22799` and its seven sisters) clears the new rows and runs a maker for each: `L2.22786`, `L2.22800`, `L2.22801`, `L2.22802`, `L2.22803`, `L2.22804` over the row makers `L2.22805`, `L2.06012`, `L2.06013`, `L2.22806`, `L2.22807`, `L2.22808`. A new row has an empty name at +4 and an array of values at +8 with no block and count 0. An item row also has seven words of 0 at +0x1c and an empty list at +0x2c. No default value of a class is written.
+- **Row 0.** The reader of data.bin `L2.03916` fills shapes, materials and item effects from row 0, and the other kinds, weapons, armour and shields among them, from row 1. Row 0 of those stays as made. The text parser `L2.14769`, which fills the tables when no Data.bin is read, was not read for row 0.
+- **Reading a row.** The getters `L2.22809`, `L2.22791`, `L2.22810` compute an address and compare nothing (R2-ENGINE-1514); the counts are `L2.22811` and `L2.22812`. The search by name (`L2.22813`, `L2.22814`) goes from the last row down to 1 and gives 0 when nothing fits, so a miss names the empty row.
+
+| Maker | A number the table lacks |
+|---|---|
+| weapon `L2.03904` | log line "Invalid weapon N - no such ID", no row is taken; a material above 15 is refused too |
+| armour `L2.01351` | the row number is not tested; only the slot value 4 must be at most 12, else "Invalid armor part ... created - discarded." |
+| spell `L2.07100` | only 0 is refused ("Invalind spell #... - no such ID"); a number past the end is read past the table |
+| building `L2.03611` | 0 and numbers past the count: returns without a row and without a line |
+
+- **The end.** The tables' object is ended only with the program: `L2.22815` has one caller, at `L2.22816` in the end routine `L2.22817` that the program registers for the tables (Medium: the registration was not read). It ends eleven arrays in reverse order (`L2.22818`, `L2.22819`, `L2.22820`, `L2.22821`, `L2.22822`, `L2.22823`, `L2.22824`, `L2.22825`), each row through its own end (`L2.22826`, `L2.22827`, `L2.22828`, `L2.22829`, `L2.22830`, `L2.22831`, `L2.22832`).
+- **Deleting forms and row ends** (free name, values and list, nothing else): `L2.22833`, `L2.22834`, `L2.22835`, `L2.22836`, `L2.22837`, `L2.22838`, `L2.22839`, `L2.22840`, `L2.22841`, `L2.22842`, `L2.02763`, `L2.22843`, `L2.22844`, `L2.22845`, `L2.22846`, `L2.22847`, `L2.22848`, `L2.22849`, `L2.22850`, `L2.22851`, `L2.22852`, `L2.22853`, `L2.22854`, `L2.22855`, `L2.22856`, `L2.22857`. `L2.22858` calls a row's reader with a text.
+
+**Confidence.** High for the bodies, the empty row 0 and the four tests. Medium that a read of a value of an empty row faults: the block's address is 0, but the value reader `L2.02667` was read only to its call of `L2.04051`. That the installed files name existing rows only is R2-ASSET-298 and R2-ASSET-316, so play does not reach these cases there.
+
+**Unknown.** What the game shows for a spell number past the table. Run: EN original, a map copy whose placed unit carries such a spell number, load it; note a fault, a wrong name or nothing.
+
+**Builds on.** R2-ENGINE-1514, R2-ASSET-298, R2-ASSET-316, R2-ASSET-495.
+
+**Evidence.** [EXP-2383](../experiments/EXP-2383-unread-2e/EXP-2383.md) question 1; `evidence/reads.tsv` 101 to 115; `evidence/twins.tsv`.
+
+## Second-game sounds without a sample (EXP-2384)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ASSET-584 | ROM2 sfx.res (EN, RU): Din1, Din2, Ddruid5, Ddruid6 and dout hold no sample, so the Druids' shop greeting and keeper give no sound (Medium as heard). Kaarg's Kin2 is not in the archive. | High / Medium | ● active (branch candidate) | [EXP-2384](../experiments/EXP-2384-unread-2f/EXP-2384.md) |
+
+### R2-ASSET-584
+
+`sfx.res` of the EN and the RU install; `names.py` reads every `.wav` entry's data chunk.
+
+| Entry | Size | Samples | Asked for |
+|---|---|---|---|
+| `town_druid\shop\din2.wav` | 44 | 0 | opening of the Druids' shop |
+| `town_druid\shop\ddruid5.wav`, `ddruid6.wav` | 44 | 0 | the keeper's idle move; `Ddruid6` also at a buy and a sale |
+| `town_druid\inn\din1.wav` | 44 | 0 | opening of the Druids' Inn |
+| `town_druid\dout.wav` | 44 | 0 | not traced here |
+
+- **Population.** 445 sounds in EN, 555 in RU. These five are the only ones without a sample in either file, and they are the same bytes in both.
+- **The shop's 17 files.** The Druids' loader `L2.22859` and Kaarg's `L2.22860` read 17 each. Five are shared with town 1: `buy`, `sell`, `nofit`, `Undo`, `Out`. The archive holds all but `Kin2`, the greeting of Kaarg's shop.
+- **The loader** `L2.03661` takes the data chunk as it is; an empty one gives an empty sound.
+- **Clocks.** The random voices and the random tools of both shops run on two clocks of 2000 + R(2000) ms each (`L2.22861`, `L2.00956`). A sound that still plays is not started again.
+- **Freed** at the close, 17 by 17 (`L2.22498`, `L2.22499`).
+
+So in the Druids' shop a player hears the forest loop, the birds, the tools, the change of category, and the common sounds of the deal, but no greeting and no keeper (Medium).
+
+**The other routines of the question**, one of each body read that is equal once numbers of 0x400000 or more, call targets included, are masked: the text of the shop's folder `L2.22862`.
+
+**Confidence.** High for the archive entries, the lists and the clocks. Medium for "silent" as heard: no run; the buffer of an empty sound was not followed into DirectSound.
+
+**Unknown.** Whether an empty buffer gives an error line or a click. Run: EN original, any save in the Druids' town, enter the shop and wait for the keeper's move, sound recorded.
+
+**Amends.** R2-ENGINE-6090 and R2-ENGINE-5194: these request sounds that hold no sample.
+
+**Builds on.** R2-ASSET-073, R2-ENGINE-5194, R2-ENGINE-6090.
+
+**Evidence.** [EXP-2384](../experiments/EXP-2384-unread-2f/EXP-2384.md); reads 201 to 211; `evidence/names.tsv`; `evidence/twins.tsv`.
+
+## Second-game unread routines: a cut data table file, the counts of a map file (EXP-2385)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ASSET-590 | ROM2 (EN = RU) data.bin ending early gives "Invalid or outdated", result 2; a cut in the last row's values is silent. The program start ignores result 2, the server start reads again and gives up. Later bytes are not read. | High / Medium | ● active (branch candidate) | [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) |
+| R2-ASSET-591 | ROM2 (EN = RU) map file: units, buildings, sacks and script records have no limit but memory. With a count above the file, each missing building repeats the last; triggers are zeros, other records hold leftover memory (Medium). | High / Medium | ● active (branch candidate) | [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) |
+
+### R2-ASSET-590
+
+EN `allods2.exe`. Reader `L2.03916` (RU `R2.0016`), opened by `L2.04071` (RU `R2.0004`), called by `L2.15043`.
+
+- **Order.** Eleven tables: shapes, materials, item effects, then five tables of item kinds and items, units, humans, buildings, spells. Each has a count as a dword; the table is set to that length, then each row reads itself: name, number of values, the values; the rows of some kinds seven more words.
+- **The end of the file.** A count, a word or a text that is not there raises the archive's error 3. `L2.04071` catches this one class of error, writes "Invalid or outdated ... Data.bin" to the log and returns 2.
+- **A gap without an error.** The values of a row are taken as one block, and nobody looks at how many bytes came. A file cut inside the last row's values is taken as whole; the missing values are 0, for `L2.15070` clears new places.
+- **After result 2** the mark "loaded" (+0xf0) stays 0 and the rows read so far stay in the tables. The program start (`L2.22863`) does not look at the result. The server start (`L2.22864`) reads the file again and leaves on any result but 0; what then follows is R2-ENGINE-5999.
+- **A count above the rows in the file** ends the same way, at the first row that is not there. A count for which no memory can be had raises another class of error, which this place does not catch (Medium).
+- **More bytes** than the tables take: the archive is closed, nothing compares.
+- **The arrays' own save routines** `L2.22865`, `L2.22866`, `L2.22867`, `L2.22868`, `L2.22869`, `L2.22870`, `L2.22871`, `L2.22872`, with their movers `L2.22873`, `L2.22874`, `L2.22875`, `L2.22876`, `L2.22877`, `L2.22878`, `L2.22879`, `L2.22880`, would read whole tables as raw blocks. They stand only in slot +8 of the eight array classes and no call to it was found: the file is read row by row.
+
+**Confidence.** High for the reader, the catcher and its class, and the two callers. Medium that the eight routines never run (R2-SESSION-995).
+
+**Unknown.** What the client shows from half-filled tables. Run: EN original, a copy of the install with a loose `World\Data\Data.bin` cut in the Humans table; start it, read the log and try to begin a campaign.
+
+**Builds on.** R2-ASSET-026, R2-ASSET-495, R2-ENGINE-5999.
+
+**Evidence.** [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) question 2; `evidence/reads.tsv` 201 to 227; `evidence/containers.tsv`, `evidence/twins.tsv`.
+
+### R2-ASSET-591
+
+EN `allods2.exe`, reader `L2.02484` (RU `R2.0002`). It builds on R2-ASSET-129 for the counts and R2-ENGINE-6298 for the short read.
+
+- **Counts.** Each loop starts at 0 and runs while the index is below the count, signed: players, buildings, units, sacks, a sack's items, both lists of script nodes, special records with their short entries, and types 10 to 12. A count of 0 or below reads nothing. No separate count of groups is named in this list; the per-group entries are those of type 10 (R2-ASSET-120). No loop compares the count with the record's size or with a limit.
+- **The triggers** are the exception. Their array is set to the count at once (`L2.12662`), 0xb8 bytes for each. A count below 0 asks for almost 4 GB there (Medium: the refusal was not read).
+- **Growth.** The other arrays take one entry at a time. When full, an array grows by an eighth of its length, at least 4 and at most 1,024 places, and is copied. The script nodes are linked lists.
+- **Past the end of the file** a read gives 0 bytes and no error (`R2.0111`).
+
+  | Record | What a missing one holds |
+  |---|---|
+  | building | the reader's own variables, so kind, place and owner of the last building read |
+  | unit, sack, script node, special record | the new block as memory gave it, less the fields the reader fills itself |
+  | trigger | zeros |
+
+- **Routines** of the arrays, eight of one text each: growth `L2.22881`, `L2.22882`, `L2.22883`, `L2.22884`, `L2.22885`, `L2.22886`, `L2.22887`, `L2.12664`; clearing of new places `L2.22888`, `L2.22889`, `L2.22890`, `L2.22891`, `L2.22892`, `L2.22893`, `L2.22894`, `L2.12800`; empty loops over the old `L2.22895`, `L2.22896`, `L2.22897`, `L2.22898`, `L2.22899`, `L2.22900`, `L2.22901`, `L2.12806`. The last of each group is equal in masked body and was not read.
+- **Not used.** The arrays' save routines `L2.22902`, `L2.22903`, `L2.22904`, `L2.22905`, `L2.22906`, `L2.22907`, `L2.22908`, `L2.22909`, `L2.22910` and movers `L2.22911`, `L2.22912`, `L2.22913`, `L2.22914`, `L2.22915`, `L2.22916`, `L2.22917`, `L2.22918`, `L2.22919`, `L2.22920`, `L2.09255`: a loaded map file is never put into an archive (R2-SESSION-995).
+
+**Confidence.** High for the loops, the growth and the building's variables. Medium for the content of the other missing records: the allocation clears nothing (R2-ENGINE-6298).
+
+**Unknown.** Whether the mission build refuses such records. Run: EN original, a copy of a small map whose header names one building more than the record holds and whose building record is the last of the file; look for two buildings on one cell or a log line.
+
+**Builds on.** R2-ASSET-120, R2-ASSET-129, R2-ENGINE-1324, R2-ENGINE-6298.
+
+**Evidence.** [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) question 3; `evidence/reads.tsv` 301 to 311; `evidence/shapes.tsv`.
+
 ## Second-game unread routines, second choice: files and their names (EXP-2378)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-554 | ROM2 (EN = RU) text tables: a short row leaves 0, an empty cell -1 (Shapes, Materials: 0; their short row unread), extra columns and members drop. Keywords count in small letters only. A row over 2,560 bytes overruns (Medium). | High / Medium | ● active (branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
+| R2-ASSET-554 | ROM2 (EN = RU) text tables: a short row leaves 0, an empty cell -1 (Shapes, Materials: 0 for both), extra columns and members drop. Keywords count in small letters only. A row over 2,560 bytes overruns (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
 | R2-ASSET-555 | ROM2 (EN = RU): the .reg string reader `L2.22409` cuts a text at 2,048 bytes and then leaves no end mark; lists have no limit; a list of numbers read as bytes keeps the low byte of each. In play it reads one text (Medium). | High / Medium | ● active (branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
 | R2-ASSET-556 | ROM2 (EN = RU) paths in an archive: both slashes part a path, only 15 characters of a name count, a doubled slash misses, a slash at the end is ignored. A folder's name opens as a false file, a root marked as sorted excepted. | High / Medium | ● active (branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
 
@@ -245,7 +464,7 @@ The parser of the eleven tables runs only without a data.bin (R2-ASSET-495). EN 
 
 | In the row | Stored |
 |---|---|
-| fewer columns than the table has | the row's array has the table's length and is cleared first (`L2.15070`, `L2.08406`); the missing columns stay 0. Shapes and Materials write into the row itself, which was not followed |
+| fewer columns than the table has | the row's array has the table's length and is cleared first (`L2.15070`, `L2.08406`); the missing columns stay 0. Shapes and Materials write into the row itself, which was cleared too (R2-ASSET-626) |
 | empty cell | -1 (`L2.22410`, `L2.22411`) |
 | empty cell of Shapes and Materials, which hold real numbers | 0: the test for an empty cell stands only in the way of whole numbers |
 | more columns | the loop ends at the table's number (`L2.22411`) |
@@ -269,6 +488,8 @@ The parser of the eleven tables runs only without a data.bin (R2-ASSET-495). EN 
 **Amends.** R2-ASSET-495: a missing cell at the end of a row is 0, not -1; the keyword test is exact.
 
 **Builds on.** R2-ASSET-495.
+
+**Amended.** R2-ASSET-626: in Shapes and Materials a missing column is 0 as well; a line under 12 characters is passed over, and an eighth shape or a 17th material is written past the table. R2-ASSET-627: the text after the last tab does not look at the number of columns.
 
 **Evidence.** [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) question 4; `evidence/reads.tsv` 401 to 404; `evidence/twins.tsv`.
 
@@ -3646,6 +3867,7 @@ equals RU in all 482 row-title pairs.
 **Confidence.** High for the values. A stored -1 keeps the constructor default (R2-ENGINE-777).
 
 **Evidence.** [EXP-2143](../experiments/EXP-2143-rom2-creature-thresholds/RESULTS.md)
+
 ### R2-ASSET-230
 
 The population is 142 maps (EN 59: 13 loose and 46 in `scenario.res`; RU 83: 37 and 46), every chain ending at end
@@ -4600,6 +4822,7 @@ exactly a row of `known-spell-books.tsv` (EXP-2082 derived it; its rule is not r
 Orc_Sword 4 and 5 can pay Teleport's cost of 60 depends on their manaMax, not read here.
 
 **Evidence.** EXP-2181 `RESULTS.md` questions 3 and 4.
+
 ## ROM2 Units and Humans movementType
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -4648,6 +4871,7 @@ listings), before the template load. So a Human and a Humanoid have kind 1 unles
 is taken from R2-ENGINE-319, and no census of every writer of byte +0x4a was made.
 
 **Evidence.** [EXP-2188](../experiments/EXP-2188-rom2-area-spells/RESULTS.md) question 1.
+
 ## ROM2 Units rows: damage digits the sheet derives
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -5047,6 +5271,7 @@ No EN loose map holds action 21 or 24. Action 21 has no node with p5 = 0 in eith
 **Unknown.** How often Valley2 trigger 0 fires. The run that settles it: in the original RU program, load the loose Valley2 map, destroy object 551 and count the Stone Curse casts at unit 556.
 
 **Evidence.** [EXP-2202](../experiments/EXP-2202-rom2-script-actions/RESULTS.md) `evidence/census.py`, `evidence/census/target-nodes.tsv`, `action21-24-triggers.tsv`, `action21-24-checks.tsv`, `inputs.tsv`, `evidence/README.md` (reproduction receipt).
+
 ## ROM2 loose root maps: census of type-0 dwords 0x84 and 0x88 (EXP-2209)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -5402,3 +5627,4 @@ Data.bin.
 
 **Amended.** R2-ASSET-554: a column missing at the end of a row is 0 (Shapes and Materials were not followed), an empty cell is -1, an empty cell of Shapes and Materials is 0. The keywords are compared exactly, in small letters. The bodies equal their RU twins.
 
+**Amended.** R2-ASSET-620: Materials and Shapes have room for 16 and 7 rows; a row is numbered by its place among the lines not passed over.

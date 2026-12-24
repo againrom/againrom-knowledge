@@ -410,3 +410,18 @@ pixel right and down. — TEXT-326
 ## Ten named questions about the first game
 
 - First game, statistic panel: on the five rows of the right column (x 0x4a to 0x9e, y 0x7a to 0xab) the hover text is slot 176 + row from level 6 on, for every unit type; at level 7 the left column answers first for x below 0x50 (MENU-593, High, amending TEXT-209).
+- First game: a plain dialog text stands at the upper edge of its rectangle: 21 calls place it at the left edge and 24 centred. Right and bottom are possible and never used. A text wider than its rectangle is neither cut nor wrapped (Medium) (TEXT-361, High / Medium).
+
+## Unread routines of the client, third part (first game)
+
+- First game reads its 15 global text tables once, at the start of the program, and drops them only at its end. The credits, the one other table of the same reader, are read at each opening. A change in one of the 15 files needs a restart; one in credits.txt does not (TEXT-356, High).
+- First game: a dialog with the text "Static text" and 15 more routines of 0x400000 to L25697, mostly second constructors of live windows and records, have no call and no stored address; no way for a player to reach them was found (Medium) (TEXT-357, Medium).
+- First game: the compare `R0911` ignores the case of A to Z, not of Russian letters (Medium): the forbidden names `Self` and `Computer`, the word `Gold` of a typed command, word columns of the text tables and a map name in the host's list. Hot-key letters are lowered by another routine, which folds CP866 on RU (TEXT-406, High / Medium).
+
+## Unread routines of the client, fourth part (first game)
+
+- First game's class names ("CUnit") and picture descriptions ("Spirtes(16 colors)") serve kind tests and debug text only. No key, switch or file was found that shows them, and no file can make such an object (Medium) (TEXT-371, High / Medium).
+
+## Unread routines of the client, sixth part (first game)
+
+- First game hero name field: every accepted letter and every Backspace plays one sound, Letter1, unless it still sounds. Letter2 and Letter3 are loaded and never chosen ("never": Medium) (TEXT-391, High / Medium).

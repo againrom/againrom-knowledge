@@ -1677,7 +1677,7 @@ changed nothing.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | HERO-187 | The unit shot R0603 and the cast producer R0620 take a hero's class only from the client drawable's 32-bit +0x20; the server keeps its own typeID at actor+0xe, which neither origin window reads. | High | ✔ promoted (branch candidate) | [EXP-0630](../experiments/EXP-0630-hero-class-read/) |
-| HERO-188 | On a CUnit drawable +0x20 is written at creation (L02143), by the hero-range force (L03169), by the 17 arms of R0551, by the virtual init L17134 and by the base copy L17135; the image-wide store census is unreduced. | High / Medium | ✔ promoted (branch candidate) | [EXP-0630](../experiments/EXP-0630-hero-class-read/) |
+| HERO-188 | On a CUnit drawable +0x20 is written at creation (L02143), by the hero-range force (L03169), by the 17 arms of R0551, by the virtual init L17134 and by the base copy L17135; the image-wide store census is unreduced. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0630](../experiments/EXP-0630-hero-class-read/) |
 | HERO-189 | A weapon put on, taken off or dropped by the item-move command sends an equipment message in that command; the class first changes when the client handles it, and a later producer reads it; whether one runs before that handling is Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate, amended) | [EXP-0630](../experiments/EXP-0630-hero-class-read/) |
 | HERO-190 | Outside action 6, an empty weapon slot derives `unarmed`: class 1, 2 with a shield, 23 for a mage without a shield; R0551 skips every store when the body name is unchanged, and a name no arm matches keeps the class held before. | High | ✔ promoted (branch candidate) | [EXP-0630](../experiments/EXP-0630-hero-class-read/) |
 | HERO-191 | A hero's drawable taking the stage 0→1 or 1→1 arm holds 1 or 24 (mage) while its action stays 6, whatever its items; after LOAD a hero dead at stage 1 does too, one at stage 2 to 4 gets no action 6 and derives from its body's slots. | High / Medium | ✔ promoted (branch candidate) | [EXP-0630](../experiments/EXP-0630-hero-class-read/) |
@@ -1741,6 +1741,8 @@ hero (settle by tracing the server sender of that opcode); who calls `R0664` thr
 a CUnit); who calls `L17162` (settle by a caller search for `L17162`, including vtable
 dwords). Two further CUnit constructions, a static
 object (`L02806`) and `L02808`, are followed by no force or derive call.
+
+**Amended.** `HERO-329` answers the three Unknowns: the arm at `L17160` is that of kind 0x7a and holds sacks; `R0664` is called at `L25199` and `L25200` with the value 1; `L17162` is a jump to the destructor, and the copy routine is `R0596`, which has no caller.
 
 ### HERO-189
 
@@ -1942,6 +1944,7 @@ outside the census.
 the corpus values equal the sum is Unknown. Settle with an original run: start a mission
 whose map places a Human with worn items, SAVE on the first frame and compare `+0x8e` with
 the sum of the worn items' `+0x4a`.
+
 ## Phases of a blow, a hand cast and an item cast
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2639,6 +2642,7 @@ and the EN totals reproduce an independent earlier count.
 **Unknown.** A mission join rewrites cells between human participants and a reference player
 (`AI-DIPLO-005`), and script action 10 can change a cell; the counts are the loader's, not those
 of a running mission. Whether RU `Horror.alm` loads players by another route is not read.
+
 ## A Human's kill value against skill gain and item change (EXP-0705)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2756,6 +2760,7 @@ the `L08852` setter call, is not read here (the registry's description of `R0656
 after its first level-up.
 
 **Amends.** None. **Extends.** `MAGIC-BOOK-002` (its `callto` census of `R0842` finds 0 hits; this card adds the dword census, also 0), `SAV-1029`, `AI-842` (the 8 sites of `R0462` and the receiver at `actor+0x140`), `SAV-EMBED-039` (`R0462` builds the Spellbook, not re-read here).
+
 ## Spellbook allocation conditions at the eight constructor sites (EXP-0708)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2803,6 +2808,7 @@ the EN `rom.exe`; the RU `rom.exe` has the same SHA-256 (`d1-counts.tsv`), which
 dump `+0x140` before and after each, and after a save and load.
 
 **Amends.** None. **Extends.** `HERO-274` (the condition before each of its 8 sites), `AI-843`.
+
 ## Original corpse decay cadence run (EXP-0710)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2863,3 +2869,49 @@ a whole block would not show.
 **Unknown.** Nothing the question asks.
 
 **Amends.** `HERO-215` (`+0x54` counts deaths, now High). **Extends.** `HERO-209`, `HERO-265`, `PARTY-CARRY-005`, `MENU-555`.
+
+## Unread routines of windows, Shop, network and archives (EXP-0790)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-319 | ROM1 voices of the eight hero banks: the start makes only the names. A file is read at the first request for it and kept until the program ends. A missing file is silent, with no message, and is looked for again at each request. | High | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
+
+### HERO-319
+
+Windows `q7-*`; callers `q7-who`.
+
+- **Names.** `R0585` in the start step `R2048` calls `R0583` eight times. That makes eleven sample objects per bank from the patterns of `HERO-FIGURE-061`. The constructor `R0584` stores the name and two zeros and opens nothing.
+- **First request.** `R0386` calls the loader `L22792` while the object's loaded field `+0xc` is 0. The loader opens the file, makes the sound buffers and sets the field.
+- **Missing file.** The loader returns with the field still 0, and the request ends without a sound. The next request opens the file again.
+- **End.** `L23745` frees the table of effects and then the eight banks, eleven samples each (`L25201`). Its one caller is the destruction of the main window. No end of a mission frees a voice.
+- **Users of the banks.** `R0577` picks one; it is called at eight places.
+
+**Confidence.** High. The loader, the request and the freeing were read.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `HERO-FIGURE-061`, `ANIM-439`, `TOWN-731`.
+
+## Unread routines of the client, sixth part (EXP-0792)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-329 | ROM1: only loading a character file and making a character set a unit drawable's look through class slot +0x54, always to 1 ("only": Medium). The arm L17160 belongs to sacks, L17162 is a destructor. | High / Medium | ● active (branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/) |
+
+### HERO-329
+
+Windows, tables and censuses `q6-*` of `evidence/windows.tsv` (plan r6).
+
+- **Slot `+0x54`.** `R0664` takes ten values (`evidence/slot54-callers.tsv`). The second goes to `+0x20` and `+0x24`. Two calls through the slot pass ten values: `L25199` (a character file is loaded) and `L25200` (a character is made). Both follow the constructor `R0593` at once, and
+  both pass 1 for the look, 1 for the number and the first entry of the player table.
+- **Sack.** Kind 0x7a leads to `L04890`. Its drawable is found by number; if there is none, the sack constructor `R1014` makes one (`L04896`). `+0x20` there is the size step of the sack (`ITEM-136`), at most 5. A hero is not meant.
+- **`L17162`.** One jump to the destructor `R0893`. Its caller is the deleting destructor `L25202` in the flyer table. The copy routine at `L02805` is a separate one, `R0596`; no call and no address of it was found in the image.
+- **Bridges.** In the tables of the two wooden bridges and of the structure with its own size, the slot stores width and height (`L25203`). No call with two values was found.
+
+**Confidence.** High for the two calls, the sack and the destructor. Medium for "only": the calls of this slot number are 41 routines, sorted by the values they pass and by the class of the object.
+
+**Unknown.** The 1543 stores outside the bands of `HERO-188` stay unsorted.
+
+**Amends.** `HERO-188`: its three open points.
+
+**Extends.** `ITEM-136`, `TERR-STRUCT-105`.

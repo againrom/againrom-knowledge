@@ -254,12 +254,13 @@ cursor pump posts `400h`. This does not decide OS-generated pointer messages
 after a room closes. (`TOWN-481`)
 
 The root view gives pointer messages to its capture child `+34` alone; without
-one it offers them in list order to the children under the point. A shown view
+one it calls the first child in list order whose rectangle holds the point, and no
+second one (`MENU-636`). A shown view
 takes capture and focus and saves the former holder one level deep; hiding gives
 them back. A room's exit posts `42Eh`. The routine that brings the town back empties
 the root view and clears its capture and focus, and the town takes both again, so
 neither survives a visit. A panel or dialogue over the town takes both: the town gets no pointer
-message until it closes. (`TOWN-715`)
+message until it closes. (`TOWN-715`, partially retracted: its walk that goes on after a zero result; see `MENU-636`)
 
 The 96 guard-displacement stores outside the town/merchant clusters belong to
 33 owners. None is reached by the direct-call closure of 62 town roots and
@@ -982,3 +983,21 @@ The tip window passes no key-down to its children, so Enter does not press its C
 the focus (Medium). (TOWN-817, TOWN-207, MENU-124, High / Medium)
 
 - First game: no found code sends or posts 0x200. The one game `SetCursorPos`, `L25035`, runs only after a received 0x200, and no found call on the town's idle path moves a window or the pointer. A late one is Windows' own (Medium) (TOWN-826, High / Medium, amending TOWN-750).
+- First game, talk window: each turn first stops the old voice; Enter and Escape turn like the button; the turn after the last page stops the voice and closes. A close by another way would leave the voice playing (Medium: none was found) (TOWN-867, High / Medium).
+
+## Unread routines of the client, third part (first game)
+
+- First game global map: each opening reads its 12 pictures, sounds, route matrix, titles and marker pictures anew; closing frees them. Old cards go at the next opening. The places are read at the start of the program and in one message arm (TOWN-842, High / Medium).
+- First game: the lists of side missions, documents, markers and window pictures have no largest number of entries. They grow by an eighth, 4 to 1024 places at a time. If memory is refused an error is thrown and the old entries stay (Medium: the handler at run time); that it ends the game is Medium (SESSION-440, High / Medium).
+- First game, Inn: its windows are made once per run; at each entry pictures, sounds and lists are made anew and the first cell is chosen. The last figure picture stays with its name (Medium) (TAVERN-197, High / Medium).
+- First game, main menu: the picture and the lit button are painted only while the screen word is exactly 0x80. The press and release slots do not test the word (MENU-639, High).
+
+## Unread routines of the client, fourth part (first game)
+
+- First game global map: a route passes no place twice. If no chain of roads joins two places, the route is empty: no dots, no moving mark, no arrival; the card stays chosen. The lists have no size limit (Medium). Shipped pairs: not checked (TOWN-857, High / Medium / Unknown).
+- First game page before the character generator: the choice changes on the press, not on the release, and also when the held button is dragged over a picture. Off all pictures the pointer mark goes and the choice stays (TOWN-858, High / Medium).
+
+## Unread routines of the client, sixth part (first game)
+
+- First game: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map should scroll under the pack while the right button is held (Medium) (MENU-636, High / Medium).
+- First game hero name field: every accepted letter and every Backspace plays one sound, Letter1, unless it still sounds. Letter2 and Letter3 are loaded and never chosen ("never": Medium) (TEXT-391, High / Medium).

@@ -191,7 +191,7 @@ Escape reach a base action is withdrawn. — FAME-029, FAME-031
 
 Escape does not close the hall from outside it either. The main frame forwards the key to the root and posts
 nothing. The other root children are the map view, the right column and the main menu (Medium for that list); none
-acts on the key. — MISSION-181
+acts on the key. — MISSION-181 (partially retracted: its older reading of the state word belongs to the page of picture logos)
 
 The terminal route and the new-game arm clear the campaign record through the
 same routine, which itself sets step 10; they differ only in frame state, and the
@@ -252,3 +252,11 @@ The Nival and Buka pictures roll with the text at the lines that hold these word
 
 The page shows no button picture while the pointer is elsewhere, `Ok_l_off.bmp` under the pointer and `Ok_l_on.bmp` with the left button down there. A press
 there requests `Ok.wav`. A release there closes the page, wherever the press was; the close stops the sound. (MENU-533, High / Medium)
+
+## Readings of routines without a claim (first game)
+
+- First game: message 0x427 opens the page of picture logos, and no found instruction sends it (Medium). It would show Buka, Nival, Allods and Intro, then the main menu; no route read shows `Web.bmp` or the four splash pictures. The hall of fame is another page: message 0x429, bit 0x1000 of the state word (MENU-624, High / Medium, amending SESS-337; MISSION-181 is partially retracted).
+
+## Readings of routines without a claim (first game)
+
+- First game: Alt+F4 in a mission closes without a question (Medium) and no save was found on that way (Medium); the mission is ended first. When the system ends its session, only the last step of the program runs: no end of the mission and no `famehall.dat` (Medium: what the system sends afterwards was not read) (SESSION-441, High / Medium).

@@ -182,3 +182,8 @@ copies the saved 400 bytes over them without a test. No read of dwords 2 to 99 w
 
 Dword 0 prints the time of each turn and the line for an unknown instant type. Dword 1 prints a line for each fired trigger and each instant. All go to the players as
 message 0x91. — TRIG-275 (High / Medium)
+- First game, mission text file `<n>.ini`: the later of two sections of one name replaces the earlier whole, the first of two equal keys counts, and sections stay for later missions of the session until one of the same name comes. — TRIG-338 (High), MISSION-222
+- First game: a condition becomes an 80-byte record and an action a 72-byte one, with ten typed parameters and without a name; one naming a missing unit, group, player or building is not built. A trigger takes up to three comparisons and four actions; one whose first condition number is 0 is dropped. — TRIG-339 (High / Medium)
+- First game: numbers of units, groups, players and structures become pointers once, when the map or a save is loaded. A unit that enters later is not reached by its number through these records (Medium). — TRIG-340 (High / Medium)
+
+- First game: the arrays by number of the uncalled script loader and of the uncalled group filing grow to any number; the places between are zero and no large number is refused (TRIG-348, High / Medium).

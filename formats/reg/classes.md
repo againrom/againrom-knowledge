@@ -314,3 +314,7 @@ literal path outside the loop and are in no section.
 
 The id space is shared with `units.reg`, whose `Projectile` key selects a unit's shot from the same
 array; 9 of the 34 shipped classes carry one, and two of those point at a spell's art.
+
+## Unread routines of the client, sixth part (first game)
+
+- First game: of bodies in one draw plane on one cell one is drawn, the last written: the higher group (id/16 modulo 17), in a group the older. A stage-1 body is in the living units' plane, not in that of later corpses (in play: Medium) (ANIM-670, High / Medium).

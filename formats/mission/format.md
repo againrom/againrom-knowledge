@@ -42,6 +42,10 @@ The walk is not the only reader of `+0x20`: the server's end-of-mission cull wal
 join removes an actor from the old owner's index (`PARTY-ENDCULL-026`, `PARTY-JOIN-025`). The
 complete reader set of `+0x20` is Unknown (`PARTY-ORIGIN-010`, as partially retracted).
 
+At a mission end emptying the world's list of living units deletes no unit. A deleted Player's units are deleted as members of his
+groups (Medium: every unit is in one). A kept Player's units outside type words 0x21 to 0x3f are deleted too. Sacks, dead units, effects, structures and casters are deleted with their lists. At a session end the same
+holds for every Player (first game). — `UNIT-841`
+
 ## Starting
 
 ```
@@ -258,6 +262,7 @@ roots, so no shipped campaign payment meets that refusal (`MISSION-173`).
 Mission 20 makes mission 30 current before the town view activates. The first activation consumes mission 30's `AddHero = 22` and clears the array. The companion therefore exists before mission 30 starts.
 
 Command `0x49` assigns the existing player as owner, inserts the actor into the player's flat actor index, creates a group, inserts that group into the player's group list, and inserts the actor into the group. It does not replace the primary character pointer and does not use the mercenary path. The companion is a persistent player character with separate actor state and inventory. Save persistence follows from the serialized group list. Complete mission-to-mission in-memory persistence remains Medium.
+
 ## New-campaign state at mission 10
 
 The new-campaign path constructs the session, resets the campaign record, and loads mission 10
@@ -488,6 +493,9 @@ not stand. With an outcome counter of 1, a lose counter other than 1 and a livin
 (Medium). — `MISSION-VICTORY-034` (amended), `MISSION-LATCH-014` (amended), `MENU-388`,
 `SAV-1825`
 
+Nothing of a script reaches the next mission: the mission end deletes the script object with its registers, marks, counters, lists
+and tables, and the map loader makes a new one whose registers, marks, counters and lists start empty (first game). — `TRIG-328`
+
 ## First minimap paint and the terrain light (first game)
 
 The mission start paints the whole root at its end, before the first idle pass. It does not wait for the opening message (Medium in play). — `MENU-505`
@@ -505,6 +513,23 @@ A key matches the first line of its section that begins with it, in exact letter
 `Groups`. The value is the text after the first `=` without its leading spaces. A missing key or a line without `=` gives empty
 text, and as a number 0. A later section of the same name replaces the earlier one. — MISSION-222
 
+### Rows of `Outposts` and of a group
+
+A line of these sections is left out only when `=` stands before a `{` in it; every other line is a row, a key line too. A row is
+`name;count;x;y;radius`. The name is
+taken exactly, spaces included. The other columns are whole numbers: an absent one is 0, an empty one -1, a word 0. A `;` at the end of a row opens
+one more column, an empty one: `name;2;10;20;` has radius -1. Columns after the fifth are dropped. Nothing is reported for a missing or malformed column. The rows are read at the start of a mission from its map, not at a LOAD.
+
+| Column | `Outposts` | Group |
+|---|---|---|
+| `name` | Units row, else Humans row; unknown: a text is logged and the outpost builds nothing | Units row, else Humans; unknown: no unit |
+| `count` | units built at each return, low word, signed | number of units |
+| `x`, `y` | cell of the outpost, low bytes | cell, low bytes; `x` = -1 takes the place and radius of the first row whose `x` is not 0 |
+| `radius` | how far from the cell a unit may be set, low byte | the same |
+
+Every row of `Outposts` makes one outpost, owned by the computer Player `Outposts`. Its first units come at the 121st step after the start. A cell
+outside the map is moved to the nearest one inside its border. — MISSION-286, MISSION-287
+
 ## A fixed controller without a caller (first game)
 
 - `L00518` is a fixed mission controller with its own Group index and four picked actors (`L24604`). No call of it was found (Medium), so no path that makes a Group follow it
@@ -512,3 +537,12 @@ text, and as a number 0. A later section of the same name replaces the earlier o
 - First game: with an automatic mission at or below the won main one the world map opens and nothing moves on: no scroll, no arrival, and no key or click helps. A road to another place may be drawn (Medium) (MISSION-240, High / Medium / Unknown, amending MISSION-186).
 - First game: over a mission only a network map opens the Shop page, and no page opens in the campaign. A script message is drawn above the page, is not queued, is dropped while a panel is up, and does not stop the steps there (MISSION-241, High / Medium).
 - First game: `Stats.lst` is never written. The writer has no direct caller, and no byte offset of the image holds its address (MISSION-244, High / Medium).
+- First game: a new campaign begun in the same run of the program keeps the documents of the one before; sub-missions, offers and map markers are emptied. A LOAD replaces the documents with those of the file. The page the player then sees was not run (MISSION-261, High / Medium).
+- First game: the lists of objects, structures and shots are read anew at every mission start and freed at its end; the unit list (Medium) and the character table are read once per run. Unit pictures load at the first drawing and go at the mission's end (MISSION-281, High / Medium).
+
+- First game: a side mission's record gives -1 as its number. The roster message, the hire message, the road on the world map, the talk in the Inn, the next main mission, the end of a mission and one arm of the drawable's state sync ask the campaign record, so they get the main mission's number also while a side mission is selected; no caller that asks a side mission was found (Medium) (MISSION-296, High / Medium).
+- First game: the lists of side missions, documents, markers and window pictures have no largest number of entries. They grow by an eighth, 4 to 1024 places at a time. If memory is refused an error is thrown and the old entries stay (Medium: the handler at run time); that it ends the game is Medium (SESSION-440, High / Medium).
+- First game, documents page: made once per run. Each opening reads the picture or text of every document of the list again, closing frees them; a missing picture ends the program at the opening, whichever document is shown (MENU-640, High).
+
+- First game: in a section of rows of a mission's `.ini` file (`Outposts`, `Items`, `Humans`, units) a line is passed over only when it has both `=` and `{` with `=` first. A line with `=` and no `{` is a row, with the whole text up to `;` as its name (MISSION-306, High).
+- First game: kills by kind are not kept for the unused `Stats.lst`. Each player's number of killed monsters is kept, saved and shown on the character page (MISSION-307, High).

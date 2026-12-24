@@ -107,7 +107,7 @@ Level 2 ledger. Index: [registry.md](registry.md) · spec: [`formats/alm/format.
 | ALM-UNIT-048 | The type-6 record's two id words, corrected: `+0x40` (u16) is the UNIT id and `+0x42` (u32) is the GROUP id. | Medium | ● active | [EXP-0045](../experiments/EXP-0045-alm-triggers/) |
 | ALM-TRIG-049 | type-9 = `[u32 count]` + `count` records of `26 + 6n` bytes | Medium | ● active (amended, partially retracted) | [EXP-0045](../experiments/EXP-0045-alm-triggers/), [EXP-0227](../experiments/EXP-0227-authored-enchantments-death-drops/) |
 | ALM-TRIG-050 | type-8 has NO count word | Medium / Unknown | ● active (amended) | [EXP-0045](../experiments/EXP-0045-alm-triggers/) |
-| ALM-CLS-051 | `ALM-CLS-035`'s 64 residual type-3 cells are head-of-buffer residue, not placements — and the contaminated span is wider than 64 cells. | Medium / Low / Unknown | ● active | [EXP-0045](../experiments/EXP-0045-alm-triggers/) |
+| ALM-CLS-051 | `ALM-CLS-035`'s 64 residual type-3 cells are head-of-buffer residue, not placements — and the contaminated span is wider than 64 cells. | Medium / Low / Unknown | ● active (amended) | [EXP-0045](../experiments/EXP-0045-alm-triggers/) |
 | ALM-CLS-052 | The type-6 → definition resolution, closed over the shipped file. | High / Medium | ● active | [EXP-0049](../experiments/EXP-0049-placeable-db/) |
 | ALM-CLS-053 | The type-4 `kind` law, completed: `kind` subscripts the Buildings table of `Data.bin`, 1-based because the file skips entry 0. | High | ● active | [EXP-0049](../experiments/EXP-0049-placeable-db/) |
 | ALM-CLS-054 | The client creation message's class byte becomes drawable `+0x20` at `L02143`, and its server source is `actor+0x0e`. | High / Medium | ● active (amended, partially retracted) | [EXP-0049](../experiments/EXP-0049-placeable-db/), [EXP-0192](../experiments/EXP-0192-mission20-party-boundary/) |
@@ -752,6 +752,8 @@ The 8-byte file trailer is **not read by the map parser** (`R0478` reads exactly
 **Original status.** ● active
 
 **Evidence.** [EXP-0045](../experiments/EXP-0045-alm-triggers/)
+
+**Amended.** `UNIT-848`: This answers how a code past the array end is handled at these four sites: no bound is tested. Whether their loops reach rows 0..2, where its 64 cells lie, was not read.
 
 ### ALM-CLS-052
 

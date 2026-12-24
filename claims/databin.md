@@ -450,7 +450,7 @@ Data.bin keeps only the stored values.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| DAT-LOAD-032 | ROM1 reads no version in Data.bin. A library archive error, as from a short file (Medium), logs "Invalid or outdated ...Data.bin" and stops the load with no `.csv` fallback. One missing `.csv` stops the text load and no Data.bin is written. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| DAT-LOAD-032 | ROM1 reads no version in Data.bin. A library archive error, as from a short file (Medium), logs "Invalid or outdated ...Data.bin" and stops the load with no `.csv` fallback. One missing `.csv` stops the text load and no Data.bin is written. | High / Medium | ✔ promoted (amended) | [EXP-0770](../experiments/EXP-0770-start-files/) |
 | DAT-CELLTEXT-033 | ROM1 reads `.csv` cells of Materials and Shapes with `atof`, an empty one as 0.0. Elsewhere an empty cell is -1 and text goes through `atoi`, save for word columns of Weapons, Armors, Shields, Units, Humans, Buildings and Spells. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
 | DAT-PARENT-034 | ROM1's loader of named records with a "Parent" has no direct caller or stored address (Medium: computed calls). It copies no field from the parent: it stores the parent's row number, and finds only an earlier parent. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
 | DAT-LIST-035 | In ROM1's `.csv` tables only Units and Humans have an equipment list, of 2 and 10 entries; entries past that are dropped. The titles are the file's first line and the loader never compares them, so another column order changes the values. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
@@ -474,6 +474,8 @@ Windows `evidence/nav/r12-rom1/q9-*.txt`, `r13-rom1/q9-*.txt`, `r14-rom1/q9-*.tx
 **Unknown.** What is visible. Run: a copy of the EN install with a loose `World\Data\Data.bin` cut to half; start, New Game; read the screen after the start of the mission.
 
 **Extends.** `DAT-LOC-001`.
+
+**Amended.** `DAT-106` raises to High that a short file causes the archive error, at whatever place it ends.
 
 ### DAT-CELLTEXT-033
 
@@ -639,3 +641,210 @@ Windows `q14-*` of `evidence/windows.tsv` (plans r37, r38, r39, r43).
 **Unknown.** What a player sees with such a text. Run: a copy of the EN install with a `Picture` of 3000 characters in a loose `Scenario\GlobalMap.reg`; start, open the global map; note the text of the box that names the missing picture.
 
 **Extends.** `REG-TEXT-036`, `REG-REC-032`, `RES-CODE-020`.
+
+## Unread routines at L02478 to L15278 (EXP-0787)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DAT-ROWCOUNT-066 | ROM1 takes the number of rows of each `Data.bin` table from the file and tests it against nothing. Rows the file leaves out are not in memory; row 0 of eight of the eleven tables is made empty and is never read from the file. | High / Medium | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
+
+### DAT-ROWCOUNT-066
+
+Windows `q1-*` of `evidence/windows.tsv`; census `q1-callers`.
+
+- **Reader.** `R0681`, load half: for each table it reads a 32-bit count (`R0686`), sets the table to that size and then calls the read slot `+8` of each row. Only the shipped file fixes the shipped numbers.
+- **Resizers.** `L25108` (Shapes, Materials), `L16699` (Armors, Shields, Weapons), `L25109` (Magic Items), `L25110` (Magic), `L15495` (Units), `R0684` (Humans), `L25111` (Buildings), `L25112` (Spells). One pattern: the first time it
+  takes count * row size bytes and builds each row empty (`L25113` and its seven siblings up to `L25114`, constructors `L25115`..`L25116`: no name, no numbers). A smaller size destroys the rows behind it; size 0 frees the table; a later growth
+  keeps the old rows.
+- **First row read.** 0 for Shapes, Materials and Magic; 1 for the other eight. The count includes row 0, so in those eight a count of 1 gives one empty row and no read.
+- **No test.** No compare of the count with a limit stands in the reader or in a resizer. The loops compare signed, so a count below 0 reads no row.
+- **Block readers.** `L25117`, `L25118`, `L25119`, `L25120`, `L25121`, `L25122`, `L25123` and `L25124` read or write a whole table as one block. They stand in class tables only; the reader above does not call them.
+
+**Confidence.** High for the count, the resizers and the first rows. Medium for the effect of a count below 0 or of a very large one: the request for memory fails, and what the program then shows was not followed (`DAT-LOAD-032`).
+
+**Unknown.** What a lookup by number does with a row that the shorter table does not have. A run settles it: a mod of `Data.bin` with fewer Weapons rows, a new game, the first shop; read the shelf and whether the program ends.
+
+**Extends.** `DAT-LOAD-032`, `DAT-ROWLEN-050`.
+
+## Unread routines at L02478 to L15278, second part (EXP-0789)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DAT-RUNTABLE-076 | ROM1 loads the `Data.bin` tables once per run of the program. A new game, map or session after a good load reads nothing again; the tables are freed only at the end of the program. After a failed load the next start tries again. | High | ● active (branch candidate) | [EXP-0789](../experiments/EXP-0789-unread-g/) |
+
+### DAT-RUNTABLE-076
+
+Windows `q1-*` of `evidence/windows.tsv`; censuses `q1-callers`, `q1-flag`, `q1-flag-word`; `evidence/census/shapes.tsv`.
+
+- **Loader.** `R0679` returns 0 at once when the word `+0xf0` of the table object `L02110` is not 0. It has two callers: the opener of the main menu `R0816` and the start of a game `R0119`. It sets the word to 1 only after a good load.
+- **The word.** The constructor `L23963` clears it. No other instruction names its address `L25125`, and no other write to `+0xf0` stands in a routine of this object.
+- **The end.** `L25126` registers `L25127` for the end of the program. That is the only call of the object's destructor `L25128`. It ends the twelve arrays of the object: eight destructors of one shape, `L25129` to `L25130`, each walk the
+  rows through their deleting slot (`L25131` and its siblings) and free the array.
+- **After a failure.** Tables read before the error stay in memory (`DAT-LOAD-032`) and the word stays 0, so the next opening of the menu or the next start of a game runs the load again.
+- **Changes in play.** A row changed in memory keeps the change for all later maps and sessions of the run. No routine that changes a row was searched for.
+
+**Confidence.** High: one loader, two callers, one flag, one destructor, each with a full census.
+**Extends.** `DAT-LOAD-032`, `DAT-LOC-001`.
+
+## Unread routines of windows, Shop, network and archives (EXP-0790)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DAT-081 | ROM1 looks for an archive in each registered folder in turn, not in the first alone. If none has it, the start goes on without music, video or speech; without graphics, main, patch, sfx, movies or scenario it does not (end: Medium). | High / Medium | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
+
+### DAT-081
+
+Windows `q12-*`. The claim belongs to the archives; the experiment had no number of that ledger.
+
+- **Loop.** `R1464` starts with folder 0 and ends at the count `+0x1c` (`L07686`). An error of the file class thrown while one file is opened is caught (`L25132`), and the opener goes on with the next folder (`L25133..L25134`). A file with a wrong mark counts as such an error. After the last folder it
+  throws "file not found" itself (`L25135`).
+- **Folders.** The order is that of `RES-DIR-037`: the folder at the start of the program, the installed folder, the temporary folder, the folder on the CD.
+- **What the start catches.** The start routine has four guarded parts (`q12-ehstart`): 1 the search for the CD, 3 the music, 5 the video archives, 7 the speech.
+
+| Archives, in order | Guard | When no folder has one |
+|---|---|---|
+| `graphics.res`, `main.res`, `patch.res` | none | the error leaves the start |
+| `music.res` | part 3 | music is switched off (`L12817` = 0) |
+| `video4.res`, `video8.res` | part 5, both together | without the first the second is not tried; the flag "no CD" is set |
+| `sfx.res`, `movies.res`, `scenario.res` | none | the error leaves the start |
+| `speech.res` | part 7 | nothing |
+
+- In both installs `MUSIC.RES`, `VIDEO4.RES` and `VIDEO8.RES` lie in the inner folder `Allods`. The start adds the folder `Allods` under the registry value `CD` last, so they open when that value names the install or a disc (Medium: the value was not looked at).
+- The main routine `L22607` has no guard. So the program should end at once with the runtime's own message (Medium: the runtime was not read).
+- **How long open.** An archive is opened once, with sharing for all (0x40), and stays open to the end of the program (`L25136`, `L25137`).
+- **Same name twice.** The first folder with a good file wins, and only that file is opened. Two archives with the same inner path: the first registered wins (`RES-ORDER-033`).
+
+**Confidence.** High for the loop, the guards and the closing. Medium for the end of the program.
+
+**Unknown.** What the player sees without `patch.res`. Run: a copy of the EN original with that one file moved away and no other folder registered; start it and note the box.
+
+**Amends.** Partially retracted: `RES-DIR-037` (an archive beside the current folder only), `RES-SET-032` (every failed open is swallowed), `RES-COLL-038` (the three names that are never live). **Extends.** `RES-ORDER-033`, `RES-OPEN-026`.
+
+## Unread routines at L06645 to L15278, and the rows of a mission text file (EXP-0791)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DAT-TITLES-086 | ROM1: the column titles of `Data.bin` are read and written with it. The routines that later use a title have no direct call (Medium), so a changed title changes no text and no value in play; the order of the columns counts. | High / Medium | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
+
+### DAT-TITLES-086
+
+Windows `q13-*`; censuses `q13-callers`, `q13-titles-1` to `q13-titles-8`.
+
+- **Where from.** From the first line of each `.csv` (eight splitters, `L25138` to `L25139`), or from `Data.bin` (`R0681`). Eight arrays of texts, one per table class.
+- **All uses by address** were listed for the 20 bytes of each array: constructor, end, the reader and writer of `Data.bin`, the splitter, for four of them (rows of gear, of materials and shapes, of buildings and of spells) a loader that finds a column by its title, and the
+  loader of a named record for Humans.
+- **That loader** (`L16861`, through `L25140`, `L25141`, `L25142`, `L25143`) looks up each title as a key of a `.reg` file. All its callers stand in `R1470`, which has no direct call and no stored address.
+- **The titles of Humans** are also read by the loader of a named record `L24522`. Its one caller has no call (`DAT-PARENT-034`).
+- **The list writer** `R2309` leaves at once (`ITEM-232`).
+- The title arrays of Magic, Magic Items and Units have no reader at all.
+
+**Confidence.** High for the list of uses and the direct calls. Medium that no later use runs: a computed call of `R1470` or a pointer into an array is outside the census.
+**Extends.** `DAT-LIST-035`, `DAT-SCHEMA-004`, `DAT-PARENT-034`, `ITEM-232`.
+
+## Unread routines of messages, connections and tables (EXP-0794)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DAT-101 | ROM1: the column titles of the data tables are read, cut into lists and written back, but no rule of play was found to look at them (Medium). Only the loader of `.reg` tables, which nothing calls, finds a field by its title. | High / Medium | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
+| DAT-102 | ROM1: 25 more routines of windows, network and tables are never reached in play (Medium). Six are handlers of two loaders of `.reg` tables that nothing calls; the five-table loader leaves a failed file out and goes on. | High / Medium | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
+| DAT-103 | ROM1: a missing registry file and a wrong first number each end in an exception with a text of its own. A file cut short is not noticed. Each opening makes a new object, so no old value stays. | High / Medium | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
+| DAT-104 | ROM1: after a damaged `Data.bin` the file is closed and the next start reads it again over the tables. A save is closed before its world is built, so a failed build leaves no save file open. A new start replaces the server's lists. | High / Medium | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
+
+### DAT-101
+
+Windows `q7-*`; the users of each of the eight lists in the `abs` rows of plan `r1`.
+
+- **Made.** Eight texts and eight lists are made at the program's start and freed at its end: `L25144`, `L25145`, `L25146`, `L25147`, `L25148`, `L25149`, `L25150`, `L25151`. The tables beside them: `L25152`, `L25153`, `L25154`, `L25155`, `L25156`,
+  `L25157`, `L25158`, `L25159`.
+- **Filled.** The first line of each `.csv` file is the title text (`R0682`). `L24532` cuts it at each `;` and takes the blanks off. `Data.bin` holds the lists; `R0681` reads and writes them.
+- **Users.** Besides these the image names the lists only in the readers of a row from a registry (`L25140`, `L25141`, `L25142`, `L25143`) and in `L24522`. These are reached from `R1470` and `L24524` alone, which have no caller.
+- **In play** a parameter is found by its place in the row (`DAT-SCHEMA-004`). Another title text in a `.csv` file changes nothing; another order of the columns does.
+
+**Confidence.** High for the users of the list addresses. Medium for "never in play": a computed address would not be found.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `DAT-SCHEMA-004`, `DAT-PARENT-034`.
+
+**Overlaps.** DAT-TITLES-086: the same census of the title lists, read independently from the same image; it is one witness. New here: the lists are made and freed with the program, and the first line of a `.csv` file is cut into them.
+
+### DAT-102
+
+Windows `q8-*`; table `evidence/census/refs.tsv`: no call, no jump and no stored address leads to them, or only a routine of the same kind does.
+
+| Routine | What it is |
+|---|---|
+| `R1470` with the handlers `L25160`, `L25161`, `L25162`, `L25163`, `L25164` | reads five tables from registry files; a file that fails is left out and the next one is read; then it calls the export of `Data_updated.lst`, whose body is never run (`ITEM-232`) |
+| `L24524` with the handler `L25165` | loader of records with a name (`DAT-PARENT-034`) |
+| `L25166`, `L25167`, `L25168`, `L25169`, `L25170`, `L25171`, `L25172`, `L25173`, `L25174` | second constructors of a text line, a list, a slider, a picture and an arrow button; the game uses the others |
+| `L25175`, `L25176` | one byte out of a packet; copy of a connection's buffers |
+| `L25177` | the saving of the byte coder in per cent |
+| `L25178`, `L25179` | the size of the line's send buffer |
+| `L25180` | setter of a text record |
+| `L25181`, `L25182`, `L25183`, `L25184` | an error box and three warnings of the network code |
+
+The handlers are catch blocks: each frees the text of a registry error and lets the loader go on. They do not destroy a scheduler or a policy, as their registry names say.
+
+**Confidence.** High for the bodies. Medium for "never reached": a computed call would not be found. The count of 25 leaves out `R1470` and `L24524`, known before. The warning `L25181` is called only from catch blocks of the byte coder
+`L24981` and `L24982`, which themselves have no caller (`evidence/census/refs.tsv`).
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SESSION-408`, `DAT-PARENT-034`.
+
+### DAT-103
+
+Windows `q9-*`.
+
+- **Opening.** `R1452` is the constructor of a registry. It clears the pointers of the object itself, and `L25185` sets the root's place to 0. Nothing of an earlier file is in it.
+- **Missing.** The opener throws a text that says the registry file could not be created, with the cause.
+- **Wrong file.** `R1389` compares the first four bytes with 0x31415926 and throws "bad signature" when they differ.
+- **Cut short.** The number of bytes each read gave is not looked at. The records and texts beyond the end keep what the new memory held (Medium: no run). The counts are taken from the file as they are.
+- **Beside it.** `L25186` makes the root record anew; only a converter without a caller uses it (`R1398`).
+
+**Confidence.** High for the tests that are there and for the one that is missing.
+
+**Unknown.** What a registry cut short shows in play. A run settles it: a mod with one `.reg` file cut in the middle of its texts.
+
+**Extends.** `SESS-339`.
+
+### DAT-104
+
+Windows `q10-*`.
+
+- **`Data.bin`.** The handler `L24510` shows "Invalid or outdated ... Data.bin", closes the archive, deletes the file object and gives 2. The word "loaded" `+0xf0` stays 0. The next call of `R0679` reads the file from its start; each table's length is set anew and its rows
+  are written over.
+- **First opening.** `L25187` is the handler of the packed copy: it gives 1, and the `.csv` tables are read (`DAT-LOAD-032`).
+- **LOAD.** `R1305` reads the save's block into memory and closes the file. Only then it decodes the block and builds the world (`R0414`). The handler `L25188` frees the error and the buffers and gives 1; the session starter then gives 4.
+- **Next start.** `R0512` makes three new lists and puts them into the server before it reads the save or the map.
+- **Archive files.** `L25189` takes an open file out of the list of its archive and frees it.
+
+**Confidence.** High for the closing and the repeated read. Medium that nothing of the failed LOAD reaches the next game: other fields of the server were not followed.
+
+**Unknown.** A failure while the save's block is being read was not followed. Which fields outside the three lists keep values of a failed LOAD. A run settles it: LOAD a save cut in its world block, then start a new game and compare it with one started at once.
+
+**Extends.** `DAT-LOAD-032`.
+
+## Unread routines at L13259 to L15278 (EXP-0795)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DAT-106 | ROM1: the shipped `Data.bin` cut off at any place is refused. Blocks of numbers do not notice the end, but each later number or text does, and the last thing in the file is a text. The groups before the cut stay in memory. | High | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+
+### DAT-106
+
+Windows `q3-*` and `q2-*` of `evidence/windows.tsv`; census `q3-callers`.
+
+- **Whole-table readers.** Eight routines read a table as one block of rows: `L25190`, `L25191`, `L25192`, `L25193`, `L25194`, `L25195`, `L25196`, `L25197`. Each is called by one routine only, a slot of its table's class (`L25118` for
+  rows of 0x3c bytes). The reader of the file `R0681` does not call them; it reads row by row (`DAT-ROWCOUNT-066`).
+- **A row.** `L08399` reads the name as a text and then the list of numbers, `L08400`: the count, room for it filled with 0 by `L24857`, and one block through `L25198`, whose length nobody tests.
+- **The end.** A cut inside a block leaves zeros in that list and no error at once. The next read is a count or a text, and both raise the archive's error 3 (`SAV-2073`). The last table is Spells, and its row ends with a text at `+0x1c` (`L24862`). Even an empty
+  text has a length byte. A cut inside that last text, or before its last byte, is noticed as well: `L16691` compares the bytes that came with the length. That nothing follows the text in the shipped file is `DAT-GRAM-003`.
+- **After it.** The error is a `CArchiveException`, by the type record that `L08676` hands over, the type which `DAT-LOAD-032` catches. The program refuses the file and does not go on to the `.csv` files. The groups before the cut stay in memory. The group of the cut has its full number of
+  rows, those after the cut empty.
+
+**Confidence.** High: both kinds of read, the type and the last item were read.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `DAT-LOAD-032`: that a short file raises the caught error was Medium and is High. **Extends.** `DAT-ROWCOUNT-066`, `DAT-ROWLEN-050`, `DAT-GRAM-003`.

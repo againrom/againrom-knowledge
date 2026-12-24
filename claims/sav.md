@@ -8824,7 +8824,7 @@ mechanism outside this decode; it is not ruled out.
 |---|---|---|---|---|
 | SAV-662 | Across the full preserved corpus, `Player+0x30`'s 32-byte block holds only `AI-FORM-037`'s formation byte at `+0x1f`; the other 31 bytes are zero in all 410 records. | High | ✔ promoted | [EXP-0313](../experiments/EXP-0313-player-diary-container/) |
 | SAV-663 | Three functions beyond `AI-FORM-037`'s setter share its `[this+0x30]`-relative `+0x1f` access and have no direct caller or stored-dword reference anywhere in the image. | Medium | ✔ promoted | [EXP-0313](../experiments/EXP-0313-player-diary-container/) |
-| SAV-664 | `Player+0x2c` (u16) is `1 << (slot mod 16)` for the participant's registration slot, computed only when it owns the map (`Player+0x28==0`); the corpus shows only the value for slot 1. | High / Medium | ✔ promoted | [EXP-0313](../experiments/EXP-0313-player-diary-container/) |
+| SAV-664 | `Player+0x2c` (u16) is `1 << (slot mod 16)` for the participant's registration slot, computed only when it owns the map (`Player+0x28==0`); the corpus shows only the value for slot 1. | High / Medium | ✔ promoted (amended) | [EXP-0313](../experiments/EXP-0313-player-diary-container/) |
 | SAV-665 | `Player+0x50` (u32) is 0 in every preserved record, matching its constructor default; the bounded search run located no writer. | Medium | ✔ promoted | [EXP-0313](../experiments/EXP-0313-player-diary-container/) |
 
 ### SAV-662
@@ -8953,6 +8953,8 @@ for "the corpus never differs from slot 1": a population fact over 410 records
 across 45 saves, not proof that the other branches are unreachable in play. The
 two unexercised branches are read from the same disassembly, not inferred from
 their absence.
+
+**Amended.** `SESSION-451` corrects the second branch: `L08570` tells that two texts differ, so the scan starts at 16 for a Player whose name is not `Self`, in a network game only.
 
 ### SAV-665
 
@@ -14569,7 +14571,7 @@ Medium: five saves; the money mechanism is a hypothesis.
 
 **Unknown.** The hash's consumer and what a loaded game does with it. A save held after the burst's call 4 and before call 8 would hold its content if it were serialized.
 
-**Amended.** `MAGIC-948`: the hash is the table of burning cells: an entry lives 22 passes of 0x401, draws a flame and gives light. After a LOAD it is empty.
+**Amended.** `MAGIC-948`: the hash is the table of burning cells: an entry lives 22 passes of 0x401, draws a flame and gives light. `MAGIC-972`: a LOAD does not empty it; it is empty then only when the run of the program has left no entry in it.
 
 ### SAV-1152
 
@@ -22784,3 +22786,163 @@ not every routine that runs before the first save.
 **Unknown.** The writer of the 14 fields of player 1's Groups. The meaning of Player `+10`.
 
 **Extends.** `SAV-1248`, `SAV-1249`, `SAV-1213`, `SAV-1219`, `SAV-HUMGAPS-449`, `SAV-TOKENLOAD-095`, `SAV-GRPNEW-576`, `UNIT-CTOR-004`, `TERR-239`.
+
+## Unread routines at L02478 to L15278 (EXP-0787)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2033 | ROM1 packer of a SAVE: runs to 127 words, literal blocks to 126, or 127 at the very end. The unpacker gives all back (Medium: a model). Data without repeats passes the buffer by 4 bytes and 1 more for each literal block of up to 126 words. | High / Medium | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
+
+### SAV-2033
+
+Windows `q11-*` of `evidence/windows.tsv`; census `q11-callers`; `packcheck.py`, table `evidence/census/packer.tsv`.
+
+- **Run.** `L25351` counts equal words up to 127 or the end of the input and writes 0x80 + n and the word. 127 gives 0xff, so the length never reaches the mark bit.
+- **Literal.** `L25352` stops at two equal neighbours, which are left for the run behind it, at 127 or at the end. It writes n - 1 words, at the end of the input n. So a block holds 1 to 126 words, at the end up to 127. Its first byte stays below 0x80.
+- **Exact (Medium).** A model of the two routines and of the reader gave back every one of 112,178 word lists: all of 1 to 9 words over three values, 20,000 random ones, one value only, and no repeat at all.
+- **Length.** Output = 4 + 3 for each run + (1 + 2n) for each literal block of n words. The buffer is twice the number of words (`SAV-CODEC-022`). A run of 2 words saves 1 byte, one of c words 2c - 3. Data is written past the buffer when 4 + the number
+  of literal blocks is more than the runs save: 50,000 words without repeats pass it by 401 bytes.
+- **One word behind the end.** For the last word the packer also reads the word behind the input. This decides only between a run of 1 and a literal of 1, both 3 bytes. So two SAVEs of one state can differ in that byte.
+
+**Confidence.** High for the limits, the form and the overrun of data without repeats. Medium for the exactness, which rests on a model written from the read routines. Medium that a SAVE stays below the limit: the world's data is mostly repeats, but no save was
+read here.
+
+**Unknown.** The effect of an overrun in play. A run settles it: a map whose packed part has few repeats, SAVE, LOAD of that file.
+
+**Extends.** `SAV-CODEC-022`.
+
+## Unread routines of the client and the network (EXP-0786)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2028 | ROM1: a file in an archive is read-only. Write, set length, copy and lock end with "access denied"; flush does nothing. A read past the end gives fewer bytes, a seek past it is an error. No route asks for a refused step (Medium). | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
+
+### SAV-2028
+
+Windows `q14-*`; census `q14-callers`. The class is `L02300`. Game files and the campaign record of a save are read through it (`SAV-1283`, `ALM-STREAM-100`).
+
+| Step | Result |
+|---|---|
+| copy, set length, write, lock, unlock | file error, cause 5 |
+| flush, abort | nothing, no error |
+| read or seek on a name not found | file error, cause 6 |
+| seek from the start or from the current place past the end | file error, cause 9 |
+| seek from the end | backward past the start: cause 9; forward past the end is taken |
+| read | at most the bytes left; it sets the archive's place first each time, so several files of one archive do not disturb each other |
+| read from a place past the end | cause 14 |
+
+- **Reach.** The five refused steps have no direct call; only the class table holds them. The routines that make the object read, seek and close it.
+- **Missing file.** The open returns 0 and raises nothing. The error comes at the first read. That is why a missing text throws (`TOWN-728`) and a missing film does not.
+
+**Confidence.** High for the bodies. Medium for "no route": a call through the table by the library's archive reader was not followed; reading needs none of the five.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TOWN-728`, `RES-OPEN-026`, `SAV-1283`, `ALM-STREAM-100`.
+
+## Unread routines at L02478 to L15278, second part (EXP-0789)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2043 | ROM1: 21 write and read routines of lists, arrays and tables stand only in class tables; no save or load reaches them (Medium). An inn's men for hire and a shop's shelves and customers are held in such containers and are not in a save. | High / Medium | ● active (branch candidate) | [EXP-0789](../experiments/EXP-0789-unread-g/) |
+
+### SAV-2043
+
+Windows `q2-*`; census `q2-callers`; tables `evidence/census/slot8.tsv`, `shapes.tsv`.
+
+- **The 21.** Ten arrays of one shape: `L25316`, `L25353`, `L25354`, `L25355`, `L25356`, `L25357`, `L25358`, `L25359`, `L25360`, `L25361`. Ten lists of two shapes: `L25362`, `L25363`, `L25364`, `L25365`, `L25366`,
+  `L25367`, `L25368`, `L25369`; `L25370`, `L25371`. One table by key: `L25372`. Each stands in slot `+8` of one class table. None has a direct call.
+- **Who calls slot `+8`.** The code section holds 328 calls through a slot `+8`; 312 stand below `L25373`. 42 of these stand in 13 routines that also call an archive helper. Their receivers are: the rows of `Data.bin` (`R0681`), a unit's spell book
+  and two word lists (`R0210`), a player's diary (`R0415`) and its two arrays (`L08081`), an outpost's stock (`L08390`), a group's word list (`R1143`), order word lists (`R0199`, `R1350`), the cell planes (`R1360`),
+  and four library or display objects (`L08399`, `L16688`, `L25026`, `L25374`). None is of the 21 classes.
+- **Owners.** The 21 classes hold: the server's root list, the world's sacks, the array inside a spell book, local text lists, network connections, the effects of a Token, the list of players, the men for hire of an inn, the shelves and pools and the
+  customers of a shop, the bell table, a pack, a player's groups, the structures, and the lists of a map file.
+- **What is saved otherwise.** The players, sacks, effects, groups, structures and packs are in a save because other routines write them one element after another. The slot `+8` of an inn (`L08391`) and of a shop (`R1726`) writes the building
+  and one number (`+0x9c`, `+0x70`). So the men for hire, the shelves and the customers are lost at a LOAD.
+- **Block routines.** 27 routines that move elements of such containers as one block are called by these routines, by readers of the same kind, or by nobody.
+
+**Confidence.** High for the bodies, the direct calls and the save routines of the inn and the shop. Medium for "not reached": the receivers were named by the member that the caller loads, and a call through a computed offset is outside the census.
+The calls through a slot `+8` in routines without an archive helper (270 of the 312 below `L25373`) were not read.
+**Extends.** `SAV-2012`, `SAV-2006`, `SHOP-SAVE-015`.
+
+## Unread routines at L06645 to L15278, and the rows of a mission text file (EXP-0791)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2053 | ROM1: the script's number tables are not in a save. A LOAD fills them from the numbers the loaded things carry; of two equal numbers the last thing counts. A unit made in play gets no number: its makers never write that word (Medium). | High / Medium | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
+| SAV-2054 | ROM1: at a LOAD the list of sacks and the lists of effects are emptied first and then filled by the count in the save. Each reference read is added at the end, an empty one too, so it takes a place in the list. | High | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
+
+### SAV-2053
+
+Windows `q8-*`; census `q8-callers`.
+
+- **Maker.** `R0067` builds the tables on its stack at both of its calls: the start of a mission from its map (`L00959`) and the reader of a save (`L01841`). They end with it.
+- **Sources.** Structures by their word `+8`; units by `+8` from three lists, the world's, the dead at server `+0xc` and each Player's own; players by `+8`; groups by `+0x1c`. A later thing of the same number replaces the earlier one.
+- **The six write and read routines** of these tables (`L25375`, `L25376`, `L22500`, `L25377`, `L25378`, `L25379`) could store such a table. Each stands in one class table and has no direct call, and `R0067` holds
+  no archive call.
+- **No number.** The map's units get the number of their record at `+8` (`L06792`). The makers of a unit from a table row (`R0501`, `R0497`) and what they call write nothing there, nor do the outpost (`R0432`), the mission text
+  file (`R0062`) and the command that sets units on the map (`R0066`). The word keeps what the memory held before (Medium, `UNIT-697`).
+- So such a unit has no number a script could rely on. If the old content happens to equal the number of a map's unit, a LOAD would file the made one under it when it stands later in the lists.
+
+**Confidence.** High for the maker and its sources. Medium that nothing stores the tables (a computed call is outside the census) and that the word of a made unit is never written (the makers were read, not every later routine).
+**Unknown.** Whether the old content ever equals a script number in play.
+**Extends.** `UNIT-BIND-131`, `TRIG-SAVE-008`, `TRIG-309`, `UNIT-697`.
+
+### SAV-2054
+
+Windows `q10-*`; census `q10-callers`.
+
+- **Two routines of one kind.** `R0951`: the effects of an item or a unit (`R0949`). `R1593`: the sacks of the world (`R1592`, called by the reader of a save); it makes each sack through `L25380`.
+- **LOAD.** The list is emptied (`L25381`, `L25382`), the count is read, and as many references as it says are read and added at the tail. No reference is compared with 0.
+- **SAVE.** The count, then the references from the head to the tail.
+- **The count** is compared as a signed number and tested against nothing else. A negative one adds none.
+- **Emptying** gives back the places of the list only. The things they pointed to are not deleted by it.
+
+**Confidence.** High: both routines and what they call are read to their ends. What a later pass does with an empty place was not read.
+**Unknown.** Whether a save of the original ever holds an empty reference here. A SAVE writes what stands in the list, and no routine was found that puts a 0 there.
+The question also named the records of a player; no load of such a list was read.
+**Extends.** `SAV-2012`.
+
+## Unread routines at L13259 to L15278 (EXP-0795)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2073 | ROM1 LOAD: a number, text or class name past the save's end fails the LOAD; a short block of numbers is not noticed there, so an end inside the last block loads. Bytes not unpacked are read as old memory (Medium). | High / Medium | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+| SAV-2074 | ROM1: all 28 game classes are on the list of names before the main routine runs, each once and under its own name. A LOAD searches the list from the last registered to the first, so the order decides nothing. | High | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+
+### SAV-2073
+
+Windows `q2-*` of `evidence/windows.tsv`.
+
+- **Stated size.** `R1305` does not compare the number of packed bytes it got with the number asked for. The unpacker `R1515` makes a buffer of twice the first number of the block and runs until the packed bytes end. It
+  tests no end of the output and clears nothing. The file in memory gets the stated size. So a block that unpacks to less leaves the rest of the buffer as the memory was, and LOAD reads it as data. A block that unpacks to more writes behind the buffer.
+- **Single number.** `L25383` (32 bits) and `R0282` (16 bits) refill the archive through `L25384` when fewer bytes are left than they need. When the refill gives too few, `L08676` raises a `CArchiveException` with cause 3, end of file.
+- **Text.** `L16691` compares the bytes that came with the length and raises the same error. A class name is read as a block whose length `L08666` compares, so it notices too.
+- **Block.** `R0272` returns how many bytes came and raises nothing. None of the readers of lists looks at that number: `L25385`, `L25386`, `L25387`, `L25388`, `L25389`, `L25390`, `L25198`, `L25391`, `L25392`, `L25393`,
+  `L25394`, `L25395`. The places not reached keep what they held. The next single number raises the error.
+- **The one blind place.** The session loader ends with the 400 bytes of the script's registers (`R1491`), a block. A stream that ends inside them loads without an error; the rest of the registers keep the values of the new script object.
+- **Result.** The catch in `R1305` returns 1 and `R0512` returns 4 (`SAV-1643`).
+
+**Confidence.** High for the reads, the tests, the error and the last block. Medium for the content of the bytes that were not unpacked: the memory comes from the ordinary allocator, whose earlier use was not followed.
+
+**Unknown.** What the player sees after the failure: the caller at `L06688` does not read the result, and the way from there was not followed. Run: `rom.exe`, campaign, save in a mission; in a copy of the save raise the count of one list so that the
+stream ends early; load the copy and read the screen and the message line. Which of the list readers a save of a mission reaches was not listed.
+
+**Extends.** `SAV-1643`, `SAV-2011`, `SAV-CODEC-022`.
+
+### SAV-2074
+
+Windows `q10-*` of `evidence/windows.tsv`; census `q10-callers`; table `q10-table`.
+
+- **When.** The runtime's start `L03695` calls `R0803`, which runs the table of start-up routines `L14049..L20340` before the main routine. For each class one place of the table holds a routine such as `L25396` (Spellbook), which hands the class record to `L24962`.
+- **The table.** 135 routines, no address twice. The classes of this range stand together in the order of their addresses: `L25396`, `L25397`, `L25398`, `L25399`, `L25400`, `L25401`, `L25402`, `L25403`, `L25404`, `L25405`, `L25406`,
+  `L25407`, `L25408`, `L25409`, `L25410` (Spellbook, Effect, Effect_DirectDamage, Building, Outpost, Tavern, Shop, the three shop parts, Item, Armor, Shield, Weapon, Sack).
+- **Order.** `L25411` puts each new class in front. `L08666` walks from the front and stops at the first equal name.
+- **Missing or double.** 28 registrations with 28 different names from the game's code. None depends on a condition, and no other caller of `L24962` belongs to the game. So none is missing and none stands twice.
+- The short routines at `L25412`, `L25413`, `L25414`, `L25415`, `L25416`, `L25417`, `L25418` and `L25419` give the address of a class record and register nothing.
+
+**Confidence.** High: the table, the callers and the walk were read whole.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SAV-2011`, `SAV-CLASS-033`.

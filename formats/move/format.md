@@ -34,6 +34,10 @@ helpers. Diagonal and straight costs, stopping conditions and failure paths
 are explicit in the linked procedures. — MOVE-SEARCH-001, MOVE-REFRESH-012,
 MOVE-TICK-013, MOVE-RATE-029
 
+A world pass reads the next unit before it runs the present one, so a unit may leave the list in its own turn. A unit added during
+the pass goes to the end and gets its turn in it, unless the last unit added it. No routine was found that takes off the next unit
+(Medium). — MOVE-501
+
 The near (dynamic) route stores every cell from the step after the start to its goal, but the
 landing on the first cell frees the whole list, so one search drives one step (read as
 instructions; not observed). — MOVE-205
@@ -71,3 +75,9 @@ byte order are stated separately in the relevant layouts.
 - The walk takes the next unit before it runs a slot, and it unlinks a finished unit after its own slot, so no other unit is skipped or run twice (MOVE-471, High / Medium).
 - At a mission start the party stands behind the map's units, in the order of its Player's list; a hire or a companion added in town only joins that list. After a LOAD the walk goes
   by Player, Group and member (MOVE-472, High / Medium).
+- First game: thirteen more routines are not reached in play (Medium), among them one that would take a spell out of a spell book and one that adds a good to a map's loot record. (MOVE-511, High / Medium)
+
+- First game: taking a thing off a list of the world where it does not stand leaves the list as it is. When it stands twice only the first place goes (MOVE-521, High).
+- First game: the world's lists have no limit of length. Places come in blocks of ten. A freed place is used next and memory goes back when the list is empty or ends (release read in one list class; Medium for the others) (MOVE-522, High / Medium).
+
+- First game: 65,535 numbers exist for units, structures and other things, given lowest first. An order finds a target or a unit only by a number up to 32,767. With no number free the search leaves its table (whether play reaches either is Unknown) (MOVE-541, High / Unknown).

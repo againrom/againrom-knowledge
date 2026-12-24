@@ -4319,7 +4319,7 @@ press composition with TOWN-066 and TAVERN-027.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | TOWN-714 | ROM1: none of the 42 pictures under `interface/town`, and no frame seen of the 41 sheets under `interface/townbirds` (not all were), shows a crowd. `townmain.bmp` is an empty square with a statue. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
-| TOWN-715 | ROM1: the root view sends pointer messages to its capture child alone. The town's return empties the root's capture and focus and the town takes both again, so neither survives a visit; a panel takes both and gives them back on close. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
+| TOWN-715 | ROM1: the root view sends pointer messages to its capture child alone. The town's return empties the root's capture and focus and the town takes both again, so neither survives a visit; a panel takes both and gives them back on close. | High / Medium / Unknown | ✔ promoted (amended, partially retracted) | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 | TOWN-716 | ROM1: `R0361` sets mask 8 of `campaign+0x3dc` for each panel it adds to the root view, except the one at `+0x3a8`; close clears it. A film and message `0x443` set it too. The shop's idle check for `shop2` waits while it is set. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 | TOWN-717 | ROM1: the inn picture series and school families load through constructor `R1176`. A file that does not open hands "FATAL ERROR: can't load" plus the path to the application's message slot and aborts; no frame is skipped. | High / Medium | ✔ promoted (amended) | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
 | TOWN-718 | ROM1: chapter load `R1297` fills the shop's and school's marker missions from Scenario.reg, talk fills the inn's list. All five marker pictures are 640x480, like the map, and are drawn at the map view's origin. | High / Medium | ✔ promoted | [EXP-0741](../experiments/EXP-0741-rom1-town-4/EXP-0741.md) |
@@ -4379,7 +4379,7 @@ without moving the mouse; log the messages at `R0390` with the root's `+0x34` an
 **Amends.** `TOWN-484` (a press outside the npc35 dialogue does not reach the town). **Extends.** `TOWN-481`, `TOWN-480`,
 `DLG-KEYS-040`, `MENU-INPUT-016`.
 
-**Amended.** `TOWN-750` answers the run line for three exits from the shop.
+**Amended.** `TOWN-750` answers the run line for three exits from the shop. `MENU-636` corrects the clause "until one returns nonzero" for pointer messages. The walk calls the first child whose rectangle holds the point and stops there, also after a zero result.
 
 ### TOWN-716
 
@@ -5399,3 +5399,91 @@ Windows `q12-*` of `evidence/windows.tsv` (plans r31 to r34).
 **Unknown.** The sounds that a screen asks from a shared object and that play on into the next screen were not listed. Whether the four sounds of the network character page (`MENU-554`) are cut on leaving was not read.
 
 **Extends.** `TOWN-495`, `TOWN-551`, `SHOP-249`, `VIDEO-SFX-100`.
+
+## Unread routines of the client, third part (EXP-0785)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-842 | ROM1 global map: each opening reads its 12 pictures, sounds, route matrix, titles and marker pictures anew; closing frees them. Old cards go at the next opening. The places are read at the start of the program and in one message arm. | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+
+### TOWN-842
+
+Windows `q5-*` of `evidence/windows.tsv` (plan r5).
+
+| Part | Made | Freed |
+|---|---|---|
+| map object | once, with the root view (`L24677`) | end of the program |
+| places `R1659` | start of the program (`L25730`); message arm `L11320` | destructor |
+| 12 pictures `R1933`, sounds `L24678` | each opening `R1409` | each closing `L13698` (`L25731`, `L24679`) |
+| route matrix, from the path map and the cards | each opening: set to 0, then filled | each closing |
+| cards, with `title.txt` and `briefmap.txt` | each opening | the next opening, not the closing |
+| marker pictures `R1490` | each opening | each closing |
+
+- An opening therefore shows the cards of that moment. A changed picture or title file shows at the next opening; a changed file of places does not.
+- The message arm also puts the party on the place of mission 10. It belongs to a new campaign (Medium: the arm itself was not read here).
+- The chosen place left from the last visit is `TOWN-528`.
+
+**Confidence.** High for the calls of the opening and the closing. Medium for the meaning of the message arm.
+
+## Unread routines of the client, fourth part (EXP-0788)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-857 | ROM1 global map: a route passes no place twice. If no chain of roads joins two places, the route is empty: no dots, no moving mark, no arrival; the card stays chosen. The lists have no size limit (Medium). Shipped pairs: not checked. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+| TOWN-858 | ROM1 page before the character generator: the choice changes on the press, not on the release, and also when the held button is dragged over a picture. Off all pictures the pointer mark goes and the choice stays. | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+
+### TOWN-857
+
+Windows `q9-*` of `evidence/windows.tsv` (plan r9).
+
+- **No place twice.** The search `R1493` asks `R2360` whether a place already stands in the chain and passes it over. It therefore ends in every graph. A place between two segments stands twice in the list of points (`TOWN-802`).
+- **No road.** The best cost starts at 2,000,000,000 and the best chain is empty. If no chain reaches the goal, the route list `+0xd4` is emptied.
+- **What is seen.** The paint `R1530` tests the count of the list at `L13729` and goes past the dots, the mark and the sound. The step counter does not run, and the arrival is never reached. The click routine `R1945` has marked
+  the card and stored the goal before.
+- **Same place.** When start and goal are both the first point of the map, the list gets this point twice and nothing else.
+- **Size.** The lists of places and points grow without a test (Medium). Place numbers have 16 bits. The grid of the walk has 640 by 480 cells.
+- **A point that is no place.** The two search numbers are then not set before their use (`L25732..L25733`). Whether the program ever passes such a point was not checked.
+
+**Confidence.** High for the search, the empty list and the paint. Medium for the look: nothing was run.
+
+**Unknown.** Whether two shipped places lack a road, and whether another click frees the player from the chosen card. Run: a copy of the EN install with one corridor of the route picture cut; click the card behind the gap, then another card.
+
+**Extends.** `TOWN-802`, `TOWN-119`, `UNIT-733`.
+
+### TOWN-858
+
+Windows `q11-*` of `evidence/windows.tsv` (plan r11). The regions and the order of the hit test are those of `TOWN-520`.
+
+- Each of the four portraits and three levels has two mask values: 1 chosen (bit 0), 2 pointed at (bit 1). The paint takes one picture for value 1, another for 2 and a third for 3. Value 0 draws nothing over the background.
+- Every pointer move clears all marks of value 2 first, then sets one for the region under the pointer. Region 0 sets none.
+- The mark of value 1 changes only in the same test when the left button is down. The press slot passes 1, the move slot passes the button's state. The release slot `+0x58` is empty.
+- A choice made by dragging changes the portrait or level alone. The name, the voice and the step of the tip follow a press only (`TEXT-074`, `TOWN-518`).
+- The pictures of the amulet and of OK are cleared at each move too and set again only under the pointer.
+- Each opening sets the choice again (`R1475`).
+
+**Confidence.** High for the hit test, the paint and the slots. Medium for the drag as a sight, as in `TEXT-074`.
+
+**Unknown.** Whether the pointer can leave the window without a last move message. Run: EN original in a window mode, portrait under the pointer, Alt+Tab; look whether the mark stays.
+
+**Extends.** `TOWN-520`, `TOWN-518`, `TEXT-074`.
+
+## Unread routines of windows, Shop, network and archives (EXP-0790)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-867 | ROM1 talk window: a turn stops the old voice first; Enter and Escape turn like the button. The turn after the last page stops the voice and closes. A close by another way would leave the voice playing (Medium: none was found). | High / Medium | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
+
+### TOWN-867
+
+Windows `q14-*`; callers `q14-who`.
+
+- **Turn.** `R0711` first stops the sound that still plays, frees it and sets `+0x70` to 0. Only then it looks for the page. So the voice also ends when there is no further page.
+- **Close.** Message 0x46f turns; if no page came, the window sends 0x445 to itself (`R0715`). The button sends 0x46f, and so do Enter and Escape (`R0714`). Escape does not skip the talk.
+- **New page.** The new voice is read and asked for, then the portrait of the old speaker is freed and a new one made, then the music changes if the page names a track. A page without a voice file is silent.
+- **Leave.** The leave slot `L12197` frees the text (`L25734`), the destructor `L25735` the name of the file. Neither touches the voice `+0x70`. If the window were closed without a turn, the sample would play to its end and its memory would stay.
+
+**Confidence.** High for the turn, the keys and what the leave frees. Medium for "none was found": the ways that end a mission from outside while a talk is open were not followed.
+
+**Unknown.** Whether a voice goes on in the main menu. Run: EN original, two machines, a talk with a long voice open on the guest; end the game on the host and listen on the guest.
+
+**Extends.** `TOWN-484` (its Unknown on the voice after a close), `DLG-SOUND-028`, `DIALOGUE-080`.

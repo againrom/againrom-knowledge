@@ -52,3 +52,4 @@ actor's position less one cell on each axis. If it is a Shop, it answers with me
 1 to 4 as codes 5 to 8. Otherwise there is no list. — SHOP-202
 
 - First game: a nod or a refusal of the merchant waits until a running idle movement ends: up to 28 steps of at least 100 ms each (2.8 s, longer when the program is slow). A nod asked during a refusal goes on from the same picture number, and the refusal then plays whole again. Leaving the shop drops all (SHOP-364, High / Medium).
+- First game, buttons of the Shop and the Inn: with the button held only the pressed one can be lit. In the panel, off it, all are dark; back on it, lit again. Entering another area of the page (for the Inn, any place outside the panel) forgets the press; a release there does nothing (Medium) (SHOP-387, High / Medium).

@@ -4906,3 +4906,227 @@ Windows `q7-*`; census `q7-block-callers`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `HERO-FOLD-033`, `HERO-EQUIP-017`.
+
+## Unread routines at L02478 to L15278 (EXP-0787)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-841 | ROM1: emptying the world's unit list deletes no unit. A deleted Player's units go with his groups (Medium: each is in one); a mission end also deletes a kept Player's units outside types 0x21 to 0x3f. Elements of other lists are deleted. | High / Medium | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
+| UNIT-842 | ROM1 has a list class whose walk calls slot `+0x14` of each element, but it never makes such a list (Medium: direct calls and stored addresses): the walk `L25748` and the constructor `L25749` have no caller. | High / Medium | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
+
+### UNIT-841
+
+Windows `q2-*` of `evidence/windows.tsv`; censuses `q2-callers`, `q2-group-callers`.
+
+| | Mission end `R0826` | Session end `R1540` |
+|---|---|---|
+| First | units still in a shop of the map are taken out of it | the server's thread is ended |
+| World lists | `L09062`: sacks, structures, effects, dead units, casters, temporary casters | after script and map: `L17266`: sacks, dead units, effects, structures, casters, temporary casters |
+| List of dead units | emptied, the list object stays | emptied and deleted |
+| Script, then map | deleted after the world lists | deleted before the world lists |
+| World list of units `[L00240]` | emptied (`R0033`), no unit deleted | deleted last (`L25750`), no unit deleted |
+| Players | those with `+0x28` not 0 or the name "Self" deleted (`PARTY-ENDCULL-026`) | all deleted, then their list |
+
+- **Taking off and deleting.** `L16019`, `L22541`, `L24089`, `L25751` and `R1131` take the first element off (`R1133` and its siblings) and call its deleting slot `+4` with 1 until the list is empty. The clearing `R0251` of the unit list
+  only frees the nodes; its step for an element, `R2249`, calls nothing.
+- **Units of a deleted Player.** The destructor `L16017` first deletes his own list of units, again without the units, then deletes each of his groups (`R2284`, `R1582`). The destructor of a group, `R2061`, empties its member list with
+  `L16019`, so each member is deleted.
+- **Kept Player at a mission end.** The effects on his units are ended first; his units outside type words 0x21 to 0x3f are deleted one by one (`R1388`).
+- **A sack** takes its item list with it (`L17000`).
+
+**Confidence.** High for the order, the drains and the group destructor. Medium that every living unit stands in a group: a unit in none would leave the list and stay in memory until the program ends.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `UNIT-341`, `PARTY-ENDCULL-026`, `SAV-1387`.
+
+### UNIT-842
+
+Windows `q10-*` of `evidence/windows.tsv`; censuses `q10-callers`, `q10-table`.
+
+- **Class.** Table `L25752`; constructor `L25753` over `L25754`, archive slot `L25755`, destructor `L25756`. Elements are pointers. The walk finds each next element by a search for the present one (`L25757`, `L25758`, `L25759`), another
+  form than the cursors of the world's lists (`MOVE-501`).
+- **Not made.** The only store of the table's address is in `L25754`; it is called from `L25753`, that from `L25749`, and that from nowhere. No dword of the program holds the address of `L25749` or `L25748`.
+- So neither sacks nor groups get a turn through this walk. The sacks have their own pass (`R0948`).
+
+**Confidence.** High for the bodies and the counts. Medium that the class is unused, since an address made at run time is not seen by a count.
+
+**Unknown.** Which objects the list was meant for.
+
+## Unread routines of the client, third part (EXP-0785)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-831 | ROM1 reads unit records at the start (again in two message arms, sender unread), map objects, structures, shots at each mission. Pictures load at first use and go at mission end only (Medium); a missing file then ends the program. | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+
+### UNIT-831
+
+Windows `q3-*` of `evidence/windows.tsv` (plan r3).
+
+| Kind | Records read | Pictures dropped | Records dropped |
+|---|---|---|---|
+| units | `R0395`, by `R2048` at the start of the program and in two message arms | mission end `L25288` | end of the program `R1367` |
+| map objects | `R1395`, each mission start | mission end | mission end `L25289` |
+| structures | `R1400`, each mission start | mission end | mission end `L25290` |
+| shots | `R0606`, each mission start | mission end | mission end `R1366` |
+
+- **Mission start.** `R0099` reads the three kinds (`L25760`, `L25761`, `L25762`) unless the session mode is 3, the server without a player.
+- **Mission end.** `R1302`, seven calls, drops the pictures of all four kinds and the terrain tiles (`L25763`).
+- **Pictures.** The four loaders `R2112`, `R1825`, `R0604` and `R1421` are called at the draw or at the first use of a record and keep the picture until the drop. So a kind of unit that first comes into view late is read from the
+  archive then.
+- **Missing file.** The picture reader `R0753` shows its fatal text with the name and aborts. All four loaders read through it. Because the load comes at the first use, this can happen in the middle of a mission.
+
+**Confidence.** High for the calls and the drops. Medium that no picture is dropped during a mission: the callers of the four release routines are a census of direct calls and stored addresses.
+
+**Unknown.** Who sends the two messages whose arms read the unit records again.
+
+## Unread routines at L02478 to L15278, second part (EXP-0789)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-851 | ROM1: ending one of the lists, arrays or tables read here frees only its places; the caller must delete what they point to. Two kinds delete their elements: the spell book its spells, the Data.bin row arrays their rows. | High | ● active (branch candidate) | [EXP-0789](../experiments/EXP-0789-unread-g/) |
+
+### UNIT-851
+
+Windows `q7-*`; table `evidence/census/shapes.tsv` (groups `q7-*`, `q12-*`); census `q7-slots`. The subject is general; the claim stands in this ledger because of the reserved range.
+
+- **Deleting slots.** 33 routines of one shape run the destructor and give the object back on request. Four more (`L25764` to `L25765`) end the lists of the cell planes.
+- **Destructors.** 20 lists and tables of one shape set the class table, clear and end the base. Six arrays of one shape free the block of places.
+- **Clears.** Nine lists of one shape and seven tables of one shape call a step routine for the elements of each node, then free the blocks of nodes.
+- **The step.** 21 step routines have an empty loop: they count the elements and touch none. 19 are equal; the other two (`L25766`, `L25767`) differ only in the size of an element.
+- **Exceptions.** The destructor of a spell book `R1041` calls the deleting slot of each spell, then frees the array. The row arrays of the
+  `Data.bin` object delete their rows (`DAT-RUNTABLE-076`).
+- **What follows.** A container that is cleared while a pointer in it is the last one loses that memory until the program ends. The mission end deletes the elements itself before (`UNIT-841`).
+
+**Confidence.** High for the routines listed: their code is equal but for the addresses they name. It says nothing on containers outside the list.
+**Extends.** `UNIT-841`.
+
+## Unread routines of the client, fourth part (EXP-0788)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-846 | ROM1 map things share one operation table. Wooden bridges and shots have an empty shadow slot; sacks and shots have empty bar and minimap-mark slots. The paint never asks a sack for a bar. Other drawers of these: not searched (Medium). | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+| UNIT-847 | ROM1: a thing deleted from the map frees its own lists and children; a dressed unit also its worn-item records and its own two picture sheets, a shot its trail list. Pictures of the kind stay. No own memory left behind was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+| UNIT-848 | ROM1: no size limit found for picture, record, palette and shot lists (Medium). A structure, or a unit of a type outside 0x20..0x3f, without a record is not made, told only under -trace. A map object code is read with no bound test. | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+
+### UNIT-846
+
+Windows `q1-*` of `evidence/windows.tsv` (plan r1). Nine class tables of 22 slots. "Nothing" means a body that returns at once.
+
+| Slot | Operation | Structures, CBridge | Two wooden bridges | Sack | Units, flyers | Shot |
+|---|---|---|---|---|---|---|
+| `+0x14` | selection | sets two fields | same | same | own routine | same as structures |
+| `+0x20`, `+0x24` | size in cells | from the record; bridges their own two fields | their own two fields | 1 and 1 | from the record | 1 and 1 |
+| `+0x28` | draw | yes | yes | yes | yes | yes |
+| `+0x2c` | shadow | yes | nothing | yes | yes | nothing |
+| `+0x30` | bar over the thing | yes | yes | nothing | yes | nothing |
+| `+0x34` | minimap mark | yes | yes | nothing | yes | nothing |
+| `+0x38` | entry in the cell plane | structures | structures | sacks | units; flyers their own | nothing |
+| `+0x3c` | step | yes | yes | sight only, no picture | yes | yes |
+| `+0x40` | light | yes | yes | nothing | nothing | yes |
+
+- **Base class.** `L16171` draws nothing, has size 0 and answers every drawing slot with nothing.
+- **Bars.** The map paint asks `+0x30` of three planes: a structure only when it is selected (`L07856`), a unit (`L10323`) and a flyer (`L10324`) when selected, or when the view field `+0xaa0` is set and the thing is in sight. The sack
+  plane is not asked, so the sack's empty slot is not reached there.
+- **Numbers.** Slots `+0x18` and `+0x1c` give 0, or 0x30 and 0x50 for units and flyers. No call on a map thing was found in the map code 0x400000 to L25768 (Medium).
+- **Slot `+0x54`** of the bridge tables stores the two size fields. No call on a bridge was found in the same range (Medium).
+
+**Confidence.** High for the tables and the bodies. High for the three calls for bars. Medium that a wooden bridge and a shot show no shadow at all: another routine could draw one, and nothing was run. Medium that a sack and a shot have no minimap mark at all: another painter was not searched.
+
+**Unknown.** The sight of a wooden bridge. Run: EN original, Shadows on, a map with a wooden bridge; look at the ground and the water beside it.
+
+**Extends.** `ANIM-575`.
+
+### UNIT-847
+
+Windows `q2-*` of `evidence/windows.tsv` (plan r2).
+
+- **All kinds.** Every destructor ends in `R2302`. It deletes each child in the list `+0xcc` through its destructor and frees the four lists `+0x124`, `+0x110`, `+0xc8` and `+0xa8`. The list `+0x110` holds marks of 8 bytes.
+  Bridges, structures and sacks free nothing more.
+- **Units and flyers.** `R0893` runs first. It drops twelve worn-item records and deletes the two sheets `+0x194` and `+0x198`. `R0551` loads these for one dressed unit; a change of clothes deletes the old ones.
+- **Shots.** `R2300` also frees the list `+0x138`.
+- **What stays.** The picture record of the kind is shared and is not touched by these bodies.
+- **Routes to the deletion.** A step that returns 0 makes the unit walk `R0334` delete the thing. If it was selected, the walk clears view `+0x99c`, empties the panel list and sends 0x40b. The unit message arm at `L02768` clears the
+  selection, counts the group anew, takes the unit out of the table `+0x9b8` and deletes it.
+
+**Confidence.** High for the four bodies and the two routes. Medium that nothing is left: the fields were compared with the bodies read, not with every writer of the class.
+
+**Unknown.** Whether another thing that aims at the deleted one keeps its address. Run: EN original under a debugger; kill the target of a flying shot and of a following unit; look for the freed address in their fields.
+
+**Extends.** `ANIM-163`, `ANIM-176`.
+
+### UNIT-848
+
+Windows `q8-*` of `evidence/windows.tsv` (plan r8).
+
+| List | Holds |
+|---|---|
+| `L25769`, `L10219` | picture files and records of map objects |
+| `L10415`, `L05326` | picture files and records of units |
+| `L25770` | palettes of units |
+| `L16039` | shots |
+| `L25771` | structures |
+
+- Each list starts empty and grows to the highest number read. No upper limit was found (Medium).
+- **Unit.** The unit message tests the number against the count and the entry against 0 (`L25772..L09185`). On failure it writes "Invalid unit type %d." and leaves; the unit is not made. Types 0x20 to 0x3f, the people who wear
+  things, pass this test by.
+- **Structure.** The same, with "Invalid building type %d." (`L25773..L25774`).
+- **The text** goes to the message line for 5000 ms only when the switch `-trace` was given. Without it nothing is said.
+- **Shot.** In the spell message the drawn shot is made only for a number with an entry (`L05317..L03012`). Without one there is no drawn shot and no launch sound; the arm goes on with the caster. The paint and the step of a shot test the entry too.
+- **Map object.** Four routines take the cell code less 1 as the number and read the record without a test: `L25775`, `L25776`, `L02101`, `L02100`. For `ALM-CLS-051` this answers how a code past the array end is handled at these four sites: no bound is tested. Whether their loops reach rows 0..2, where its 64 cells lie, was not read.
+
+**Confidence.** High for the tests, the texts and the four reads. Medium for shots made by other messages: only the arm of the spell message was read.
+
+**Unknown.** What a wrong object code does on the screen. Run: a copy of a small map with one inner cell of the object layer set to 200, loaded in the EN original from the map list; look at the cell or note the fault.
+
+**Extends.** `ALM-CLS-035`, `REG-KEY-044`, `MISSION-MSGPOST-058`.
+
+**Amends.** `ALM-CLS-051`: how a code past the array end is handled.
+
+## Unread routines of messages, connections and tables (EXP-0794)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-876 | ROM1: class names of game objects serve play too. The game has 29 calls that ask an object's class: for a Shop, a Sack, a laid area, a damage effect or Armor, and on the client for a unit, structure or flier. | High / Medium | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
+
+### UNIT-876
+
+Windows `q1-*`. Table `evidence/census/classes.tsv`: 38 direct calls of `R0214`, of them 21 in the client, 8 in the server and 9 in the library.
+
+- **Server.** A unit that arrives at a building gets message 0x83 if the building is a Shop (`L25777`). The visit order looks for a Shop by the same test (`R1707`). A Sack goes out as message 0x7a (`L03104`). A joining player gets a picture message
+  for each effect that is an area and has its byte `+0x48` set (`L25778`).
+- **Damage mark.** A wall, a diamond and a blast (`R1066`, `R1067`, `R0630`) mark their cells as damaging when the inner effect is a direct damage effect and its byte `+0x5c` is above 0.
+- **Armor.** The routine `R0933` asks for Armor, and both answers make the same call. The test has no effect there.
+- **Client.** The frame selection leaves structures out of the own units (`L25779`). A click with an order asks for a unit (`L25780`). Fliers are asked for in drawing.
+- **Not asked for.** No call names Unit, Humanoid, Human, Diary, Player, Token, VirtualCaster, SpellEffect, PointEffect, Spell or SpellTransport. The class objects of these are used by their own class routines and by the reader of a save.
+
+Class routines read (the slot that gives the class, the registration at the start, the maker for a save): `L25781`, `L25782`, `L25783`, `L25784`, `L25785`, `L25786`, `L25787`, `L25788`, `L25789`, `L25790`, `L25791`, `L25792`, `L25793`,
+`L25794`, `L25795`, `L25796`, `L25797`, `L25798`, `L25799`, `L25800`, `L25801`, `L25802`, `L25803`, `L25804`, `L25805`, `L25806`, `L25807`, `L25808`, `L25809`, `L25810`, `L25811`, `L25812`, `L25813`, `L25814`, `L25815`,
+`L25816`, `L25817`, `L25818`, `L25819`.
+
+**Confidence.** High for the calls listed. Medium for "not asked for": a class compared by a computed address would not be found.
+
+**Unknown.** Nothing the question asks.
+
+## Unread routines at L13259 to L15278 (EXP-0795)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-881 | ROM1: at health 0 a map shop still sells and an outpost still sends out units: no health test stops them. A map inn has no use at any health; hiring is the town inn's. A map object is deleted only with the world (Medium: none other found). | High / Medium | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+
+### UNIT-881
+
+Windows `q8-*` of `evidence/windows.tsv`; census `q8-callers`.
+
+- **Shop.** The use arm of a unit's step (`R0037`) finds the building at the unit's cell and, when its class is Shop, sends record 0x83. The server's arms for entering and for a move or purchase (`R0061`) find the shop with `R1707` and go to `R2071` and `L25820`. None of them reads the building's
+  health.
+- **Inn.** The use arm has nothing for an inn on a map. The two server arms of the inn (the men for hire, the hire) take the town's inn at `L08104` and no building of a map. So a map inn has no use at any health.
+- **Outpost.** The step `L12568` first calls `R0538`, which reads health only to repair (`UNIT-STRUCTZERO-080`); the sending of units tests the living units of its group and its countdown, not its health.
+- **End.** The deleting slots are `L25821` with `L25822` for an outpost, `L25823` with `L18988` for an inn, `L25824` with `L25825` for a shop; the shop's goods go with `L25826` and `L25827`. The two emptiers of the world `L17266` and `L09062` reach them through the list of
+  structures. The town's shop and inn are ended with the program.
+
+**Confidence.** High for the arms, the steps and the ends named. Medium that nothing else deletes a structure: a call through the class table is not in a census of direct calls. `SAV-1163` agrees, since destroyed structures stay in the saves.
+
+**Unknown.** Whether the client lets a player point at a destroyed shop. Run: `rom.exe`, a network map with a shop; destroy the shop, send a hero in, buy one thing, and read whether the shop page opens.
+
+**Extends.** `UNIT-547`, `SAV-1163`, `SAV-1370`, `UNIT-616`, `UNIT-STRUCTZERO-080`, `SHOP-213`.

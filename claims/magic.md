@@ -8820,7 +8820,7 @@ Windows `q2-*`, `q1-timer`, `q1-attach` of `evidence/windows.tsv`; `evidence/sav
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-948 | ROM1: a burst's fifth driver call (phase 4) marks cells of its 3x3 block in a view table wall_of_fire also fills. An entry lives 22 passes of 0x401, a repeat restarts it; it draws a flame and light (no other remover found: Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+| MAGIC-948 | ROM1: a burst's fifth driver call (phase 4) marks cells of its 3x3 block in a view table wall_of_fire also fills. An entry lives 22 passes of 0x401, a repeat restarts it; it draws a flame and light (no other remover found: Medium). | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
 
 ### MAGIC-948
 
@@ -8834,7 +8834,7 @@ Windows `q1-*` of `evidence/windows.tsv`.
   call in pass N is therefore gone in pass N + 22. A second mark on the same cell sets the value to 0 again.
 - **Picture.** On a cell with an object the paint `L24885..L10878` draws picture 15, frame value / 2. On a tile of type 8 to 11 the paint `L13429..L24249` draws picture 8, frame value / 2, while the value is
   below 0x12. The light pass `L24886..L24887` adds a light chosen by value / 2.
-- **After LOAD.** The table is not in the save (Medium, `SAV-1151`), so it is empty after a LOAD, and a flame seen before the SAVE does not come back.
+- **After LOAD.** The table is not in the save (Medium, `SAV-1151`). A LOAD starts with an empty table only when the run of the program has left no entry in it; the entries of any map played earlier in the run, the map being left included, are still there (`MAGIC-972`).
 - **Targets wider than one cell.** The area is 3x3 for every target. No word of the client's record holds a side of the footprint. The server's target slot `+0x1c` byte only moves the aimed point
   (`MAGIC-289`): size 2 gives the anchor cell, size 3 the centre cell.
 
@@ -8844,6 +8844,8 @@ immediate; a block copy or an address formed in two steps is outside. The census
 **Unknown.** Nothing the question asks.
 
 **Amends.** `SAV-1151`, `MAGIC-WALLFIRE-058`. **Extends.** `ANIM-103`, `ANIM-123`, `MAGIC-289`, `MAGIC-245`.
+
+**Amended.** `MAGIC-972`: no reset of the map view empties the table, so entries left earlier in the run of the program live on after a LOAD or a map change. The clause that the table is empty after a LOAD is narrowed to a LOAD in a run that has left no entry in it.
 
 ## A cast whose target died or left the map before the install (EXP-0779)
 
@@ -8940,3 +8942,83 @@ Windows `q9-*` of `evidence/windows.tsv`; censuses of the callers of `R0002`, `R
 **Unknown.** Other writers of the health, script and regeneration among them, were not listed. Run: EN, a mage with 3 health below 0 in stage 1 and an armour with healthMax 20 in his pack; put it on him, read `+0x94` and `+0x13c`, then cast Drain Life and listen.
 
 **Amends.** `ANIM-130`: the reset its literal mask 1 leaves out cannot happen for a caster who drains another. **Extends.** `AI-826`, `AI-666`, `AI-1658`, `ANIM-126`.
+
+## Unread routines of the client, third part (EXP-0785)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-972 | ROM1: no map view reset empties the burning cell table. Entries left at a map's end keep their cells and run out the rest of 22 passes on the next map or after a LOAD in the same run (picture, light only; no other emptying: Medium). | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+
+### MAGIC-972
+
+Windows `q1-*` of `evidence/windows.tsv` (plan r1).
+
+| Table of the map view | Full reset `R1301` | Clean-up at a mission end `R0809` |
+|---|---|---|
+| units `+0x9b8` | deleted, emptied | pruned |
+| shots `+0x9d4` | deleted, emptied | emptied |
+| cell overlays `+0x9f0` | emptied (`L25211`) | emptied (`L25212`) |
+| numerals `+0x3f3c` | emptied (`L25097`) | emptied (`L25098`) |
+| player list `+0x9a0`, message queue | emptied | not touched |
+| burning cells `+0xa7c` | not touched | not touched |
+
+- **When.** The full reset has 11 calls, among them the LOAD arm (`L13685`), the tear-down of a session (`L25213`) and the end of the program (`L25214`). The clean-up has one call (`L07290`).
+- **Burning cells.** Thirteen instructions address `+0xa7c`: the constructor, the destructor and their unwind code, the light pass, two paints, three places in the ageing routine `L09258`, the add arm of wall_of_fire and two
+  in the shot driver. The ageing alone removes an entry, one at a time, when its value reaches 22.
+- **One view.** The view is built once in a run of the program (`R0391`, one call `L06468`), so its destructor is no reset between two maps.
+- **Result.** An entry holds the cell number y * 256 + x and its age, no map. The ageing runs only in a 0x401 pass. An entry left at the end of a map waits, then burns out at the same cell numbers of the next map, with picture and light if the
+  cell there meets the conditions of the paint (`MAGIC-948`). The same holds for any LOAD in the same run, also after the session was left for the main menu.
+- **No harm.** The table feeds picture and light; no routine that addresses it does damage (Medium, by the same census).
+
+**Confidence.** High for what the two resets do and do not address, and for the single build of the view. Medium that nothing else empties the table: the censuses see displacements and immediates, not an address formed in two
+steps. Medium for what the player sees; nothing was run.
+
+**Unknown.** The sight on the next map. Run: EN original, save a mission; near its end cast Wall of Fire, and within 22 passes load that save; look at the same cells for flames.
+
+**Amends.** `MAGIC-948`, `SAV-1151`: the table is empty after a LOAD only when the run of the program has left no entry in it.
+
+## Unread routines at L02478 to L15278, second part (EXP-0789)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-992 | ROM1: a bare SpellEffect would do nothing and never end by itself; a bare Token has no end byte, and the pass reads past its object. Play makes neither (Medium): only the makers by class name do, which a LOAD of a save with that name uses. | High / Medium | ● active (branch candidate) | [EXP-0789](../experiments/EXP-0789-unread-g/) |
+
+### MAGIC-992
+
+Windows `q5-*`; census `q5-callers`.
+
+- **The pass.** `R0641` walks the world's effects. For each it calls slot `+0x18` and then takes the effect out of the list when its byte `+0x40` is not 0.
+- **Slot `+0x18`.** Empty for SpellEffect (`L25215`), Token and VirtualCaster (`L08380`). PointEffect has `R1065`, AreaEffect `R0629`. The constructor `L08020` sets `+0x40` to 0. So a bare SpellEffect in the list would stay in it.
+  A Token is 0x3c bytes (class record `L08311`), so the pass, which reads `+0x3c` and `+0x40`, reads outside a bare one. What then happens is Unknown.
+- **Slot `+0x38`.** Empty (`L25216`) for SpellEffect and PointEffect; only AreaEffect has one of its own (`R1114`).
+- **Other slots.** Token's slots `+0x14`, `+0x1c`, `+0x20` and `+0x28` to `+0x34` (`L25217` to `L16248`) do nothing and return nothing, 0 or 1. The effect classes inherit them.
+- **Who makes which.** A bare Token: only `L25218`. A bare SpellEffect: only `L09007`. Both are makers by class name; their addresses stand in the class records `L08311` and `L05929` and in no call. PointEffect and AreaEffect come from the cast
+  `R0003` and from their own makers by name. A VirtualCaster comes from the map loader `R0461` and from its maker by name.
+- **Saved.** The save routine of a SpellEffect (`R1600`) moves the bytes `+0x40` and `+0x41`. So an effect ended but not yet removed is removed at the first pass after the LOAD.
+
+**Confidence.** High for the bodies, the class tables and the direct calls. Medium for "play makes none": a computed call is outside the census. A save written by the game holds no bare one unless one existed.
+**Extends.** `SAV-1055`, `MAGIC-187`, `MAGIC-213`.
+
+## Unread routines of windows, Shop, network and archives (EXP-0790)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-997 | ROM1 bolt: if shot and target share a display point, none is drawn. Under 6 units it has 2 to 5 pictures, one a part; a longer one has about one per 6 units and up to one more per part. The bend grows with the length. | High / Medium | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
+
+### MAGIC-997
+
+Windows `q8-*`. The parts of the path are those of `MAGIC-275` to `MAGIC-282`.
+
+- **Same point.** The length is 0. All knots lie on one point. The loop of `R1092` gives points only while its x is below the end of the part, so there are none. The band test `L25219` and the turn `L25220` both leave when the count is 0; the division by the length 0 happens and its
+  result is not used. The list of the shot is empty and the drawing has nothing to do. There is no retry.
+- **Chain bolt.** Each victim has his own path. An empty one adds no points and the others are drawn.
+- **Near points.** A raw walk has 4 to 7 knots with both ends, so 2 to 5 parts. Every part with a length above 0 gives at least its first point.
+- **Far points.** A part gives its first point and one more for each further 6 units. So the count lies between the larger of (parts, length/6) and length/6 plus parts; 5 parts over 12 units give at least 5.
+  The 6 units run along the line from shot to target, not along the curve (`MAGIC-277`). The end point itself is never one of them.
+- **Bend.** The knots leave the straight line by at most 0.03 * 3 of the length. A curve that passes 0.15 of the length is thrown away and drawn anew with new random numbers. Both are parts of the length, so a long and a short bolt have the same shape.
+
+**Confidence.** High for the count of points and the shape. Medium for "no bolt is drawn" in play: whether a shot and its target can have the same display point was not looked for.
+
+**Unknown.** What the player sees when a mage strikes a unit on his own cell. Run: EN original, single player, a mage with the lightning bolt beside an enemy, then one who stands under a flying unit; cast and look at the frames of the bolt.
+
+**Extends.** `MAGIC-277`, `MAGIC-278`, `MAGIC-282`, `MAGIC-BOLTSHAPE-070`.

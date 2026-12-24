@@ -88,3 +88,7 @@ message call and helper R0754. Its complete termination/callback outcome
 and the other figure-layer paths remain Unknown; read those callees and
 their installed dispatch bindings to settle them. A missing node therefore
 has no established universal blank-picture fallback. — ITEM-225
+
+## Readings of routines without a claim (first game)
+
+- First game: the loader of Items, Shapes, Materials, Buildings and Spells from `.reg` files has no caller (Medium). It would leave a failed file out and read the next (DAT-102, High / Medium).

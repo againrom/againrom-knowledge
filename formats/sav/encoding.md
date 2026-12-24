@@ -25,6 +25,11 @@ literal otherwise. Pad the logical input to even length first and write its
 word count before the packets. Its own buffer is only `2 * inWords` bytes,
 with no expansion allowance. — SAV-CODEC-022
 
+The packer writes runs of 1 to 127 words and literal blocks of 1 to 126 words, 127 at the very end. A literal block stops before two
+equal neighbours. Data without repeats needs 4 bytes more, and 1 for each literal block of up to 126 words, so it passes the buffer.
+That the unpacker gives all back rests on a model (Medium). For the last word the packer
+also reads the word behind the input, which only decides between a run of 1 and a literal of 1. — SAV-2033
+
 ## Counts and strings
 
 `Count(n)` is the generic MFC collection count. `list32<T>` instead uses an

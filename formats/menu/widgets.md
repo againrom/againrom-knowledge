@@ -358,7 +358,7 @@ that the byte depends on the layout. — TEXT-140, TEXT-LOWER-006
 
 - Up and Down inside a radio group move its row and stop at its ends; the focus stays. A checkbox group of one row passes the arrows on, and the dialog moves the focus
   along fixed neighbour links. Tab walks the enabled controls in the order they were added, backward with Shift. — MENU-501
-- Links of the other dialogs. Load and Save: Right from Ok to Cancel, Left from Ok to Delete, Up to the list. The list's downward link is Cancel (whether the list passes Down on was not read). Question boxes: left to right, no way round the ends. No link was found in a
+- Links of the other dialogs. Load and Save: Right from Ok to Cancel, Left from Ok to Delete, Up to the list. The list's downward link goes to Cancel, but the list answers Up and Down itself, and no arrow follows that link (MENU-602). Question boxes: left to right, no way round the ends. No link was found in a
   dialog that is not named in the claim (Medium). — MENU-587
 - A press on the slider between its end zones first maps the pointer to a value and moves the knob. A drag starts only when the point then lies in
   the knob. — MENU-502
@@ -387,3 +387,30 @@ that the byte depends on the layout. — TEXT-140, TEXT-LOWER-006
 
 A move with the left button down over a radio group acts as a press: it selects the row under the pointer and sends `0x46d`, again at every move, wherever
 the press was. A check box ignores the button flag of a move, so a drag changes no bit. Game Options stores the result only with OK. — MENU-534
+
+## Unread routines of the client, third part (first game)
+
+- First game Save and Load: the list answers Up and Down also at its ends, so no arrow leaves it; Tab does. In Save, Down on the last row writes its title over a typed one. The name field keeps editing keys; Up, Down, Tab and Enter pass on (MENU-602, High / Medium).
+
+## Readings of routines without a claim (first game)
+
+- First game: a window gets its place from four numbers at 209 places in the code and from a ready rectangle at 56, all of these in the builders of dialogs and of the generation screen. The third constructor, without a place, is never run (Medium) (MENU-604, High / Medium).
+- First game: new content of a list box replaces only the rows; first shown row and choice keep their numbers, and a missing row is not drawn. In the diplomacy list a press below its visible rows changes nothing (MENU-605, High / Medium).
+- First game: the end pieces and the knob of a scroll bar get their places from a message posted at the making. Before a value is set the knob stands at the start: the top of a vertical bar, the left of a horizontal one (MENU-606, High, amending MENU-078).
+- First game: a plain dialog text stands at the upper edge of its rectangle: 21 calls place it at the left edge and 24 centred. Right and bottom are possible and never used. A text wider than its rectangle is neither cut nor wrapped (Medium) (TEXT-361, High / Medium).
+- First game, Serial Settings: a drop field with the focus differs only in the colour of its text; its arrow has a second picture while pressed; the first row added is the value shown (MENU-644, High).
+- First game, diplomacy: every command of the scroll bar (knob, line, page) sets the first shown row and the chosen row to the same number, held between 0 and the count less the rows shown (MENU-645, High, amending MENU-546).
+
+## Unread routines of the client, fourth part (first game)
+
+- First game dialog controls each hand over 4 bytes: a number, a text address or a row list. A list's row test lets a number equal to or above the row count read one past the end; a damaged stored serial setting reaches it (effect: Unknown) (MENU-615, High / Medium / Unknown).
+
+## Readings of routines without a claim (first game)
+
+- First game: a window that is freed frees its inner windows first to last and does not tell its parent; the caller takes it out before. The 84 class tables found to reach the common teardown end there. No route to a freed window was seen (Medium) (MENU-625, High / Medium).
+- First game: in a mission a right press, release or double click on the pack strip does nothing and does not reach the map under it. The buttons and the roster of the Inn and the documents page have no hover text of their own (MENU-626, High).
+
+## Unread routines of the client, sixth part (first game)
+
+- First game Sound Options: after Esc the player goes on posting title and time; no arm that was read uses them, and the page's own is empty, so no time is shown. A seen effect of Esc against OK: none found (Medium) (MENU-634, High / Medium).
+- First game: a held mouse button repeats in 7 of 96 window classes: characteristics panel, pack, two item strips of the shop, spell book, text box, scroll bar. The panel acts on the button now under the pointer (MENU-635, High / Medium).

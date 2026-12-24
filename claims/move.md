@@ -3805,3 +3805,106 @@ Windows `evidence/nav/r1-rom1/q4-*.txt`, `r5-rom1/q4-stepper.txt`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `MOVE-426`, `MAGIC-435`, `AI-474`, `SESS-283`.
+
+## Unread routines at L02478 to L15278 (EXP-0787)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-501 | ROM1: a world pass reads the next element before it runs the present one, so an element may take itself off. If it took off the next one, the pass would skip the rest; no routine found does (Medium). One added in a pass gets its turn in it. | High / Medium | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
+
+### MOVE-501
+
+Windows `q3-*` of `evidence/windows.tsv`; census `q3-callers`.
+
+- **Walk.** The cursors over units, effects, sacks, structures and structure casters (`R0028`/`R0029`, `R0648`/`R0649`, `L25317`/`L25318`, `L14621`/`L14622`, `L19180`/`L19181`) take element and next node together. The next node is held
+  while the element's slot runs.
+- **Itself.** The unit pass `R0427` takes off a unit in state 16 after its slot `+0x18`; the effect pass `R0641` takes off an effect with byte `+0x40` set. Both have the next node by then.
+- **The next one.** A freed node goes to the head of the free chain: its first dword becomes the old free head, its element stays (`L25319`, `R0072`). A pass that held this node would run the removed element once more and then follow the free chain, so
+  the rest of the list would get no turn. The list itself stays whole.
+- **Who takes a unit off.** Of the callers of `R1133` on the world list: the unit pass itself; the shop's entry (`R0121`) and the join and leave routines, which run on commands or at phase 12, outside the pass; script instants `R0262`, called from
+  the script pass, the map loader and the outpost's fill. A hit on a structure (`R0653`) takes that structure's casters off with a cursor of its own.
+- **Added.** New elements go to the tail (`R0412`). One added while an earlier element runs is reached in the same pass; one added while the last element runs is not, since the next node was 0 when that turn began.
+
+**Confidence.** High for the cursors, the free chain and the two self-removals. Medium that no element's turn takes off its neighbour: the direct callers were counted and placed; calls through slots inside a unit's turn were not all followed.
+
+**Unknown.** Nothing the question asks beyond that limit.
+
+**Extends.** `MOVE-TICK-013`.
+
+## Unread routines at L02478 to L15278, second part (EXP-0789)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-511 | ROM1: seven more routines have no call and no stored address, and six are named only by dead code or a class record; play reaches none (Medium). One would take a spell out of a spell book. | High / Medium | ● active (branch candidate) | [EXP-0789](../experiments/EXP-0789-unread-g/) |
+
+### MOVE-511
+
+Windows `q10-*`; census `q10-callers`. The routines are of several subjects; the claim stands in this ledger because of the reserved range.
+
+- **Spell book.** `L25320` deletes the spell of one place and empties the place.
+- **Loot.** `L25321` copies a loot record, `L25322` adds a good to one. The map reader fills the records without them.
+- **World.** `L25323` and `L25324` are constructors of the script object without a map.
+- **Direction.** `L25325` gives a direction in 16 parts, like the live `R0051`.
+- **Mission.** `L25294` passes its arguments to the reader of the mission's players.
+- **Sight.** `L24701` and the dead body before it (`L24704`) are the only callers of `L25326` (`UNIT-760`).
+- **Text stream.** `L25327` is called twice, both times inside the body of `R2309` that stands behind an unconditional jump. `R2309` itself is live and does nothing but free its text (`ITEM-232`).
+- **Array pack.** `L25328` stands only in the class table of the container that nothing makes (`ITEM-405`).
+- **By name only.** `L25329` (a customer) and `L25330` (a shop's stock) stand only in class records, as makers by class name. A LOAD would use them for an object of that name; the save routine of a shop writes no such object (`SAV-2043`).
+
+**Confidence.** High for the bodies and for the absence of direct calls and stored addresses in the whole image. Medium for "not reached": a computed call is outside the census.
+**Extends.** `UNIT-760`, `ITEM-405`, `ITEM-232`.
+
+## Unread routines at L06645 to L15278, and the rows of a mission text file (EXP-0791)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-521 | ROM1: taking a thing off a list of the world leaves the list as it is when the thing does not stand there. When it stands twice only the first place goes; the second one stays. | High | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
+| MOVE-522 | ROM1: the world's lists have no limit of length. Places come in blocks of ten. A freed place is used next and memory goes back when the list is empty or ends (release read in one list class; Medium for the others). | High / Medium | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
+
+### MOVE-521
+
+Windows `q9-*`; census `q9-callers`.
+
+- **Removers.** Six routines of one code shape: `L02016`, `L22543`, `L12561`, `R1133`, `L25331`, `R2068`. Each searches from the head for the first place that holds the same pointer (five searchers of one shape,
+  `L25332`, `L25333`, `L25334`, `L25335`, `L25336`). Found: that place is taken out and the count falls by 1. Not found: links and count stay.
+- **With deletion.** `L22542`, `L25337` and `L12560` also delete the thing. They do so whether or not it stood in the list. A second place would then point to freed memory.
+- No doubled entry was found in this read; whether play can make one was not asked.
+
+**Confidence.** High: all removers, searchers and comparisons are read, with their callers.
+**Extends.** `MOVE-501`.
+
+### MOVE-522
+
+Windows `q11-*`; census `q11-callers`.
+
+- **Taking a place.** `L25338`, `L25339`, `L25340`, `L25341`, `L25342` and `L25343` have one code shape of 75 instructions. When the free chain `+0x10` is empty they take a block of as many places as the word `+0x18` says
+  (ten by default), 12 bytes each, and chain it. The count `+0xc` grows and is compared with nothing.
+- **Reuse.** `L25344` puts a freed place at the head of the free chain, so the next one added gets it. The new place is cleared first.
+- **Giving back.** Only when the count reaches 0 does `L25345` free all blocks. A list that once held a thousand things keeps the memory of a thousand until it is empty.
+- What happens when the system has no memory left was not read.
+
+**Confidence.** High for the taking (six routines of equal shape) and for the list whose release was read. Medium that the other lists release and reuse in the same way.
+**Extends.** `MOVE-521`.
+
+## Unread routines at L13259 to L15278 (EXP-0795)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-541 | ROM1: units, structures and other things share 65,535 numbers. An order finds a target only up to 32,767, since its 16-bit field is read with a sign. With none free the search runs past its table. Whether play gets that far is Unknown. | High / Unknown | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+
+### MOVE-541
+
+Windows `q4-*` of `evidence/windows.tsv`.
+
+- **Table.** `L06793` holds 0x2000 bytes, 65,536 bits. `R1339` clears them and marks 0, so 1 to 65,535 can be given.
+- **None free.** `R0936` looks for the lowest clear bit and tests no end. With all bits set it goes on into the memory behind the table; the number found there is cut to 16 bits and can repeat one in use.
+- **Look-up.** The number of a unit is kept as an unsigned value (`R0411`). `R1571` finds a unit and `R2077` a structure. Both extend the 16-bit field of the order with its sign and compare 32 bits. A number from 32,768 on becomes negative and equals none.
+  `R2077` walks the list of structures with `L25346`, `L25347`, `L25348`, `L25349` and `L25350`.
+- **Effect.** An order at such a unit or structure ends as for a target that is gone (`AI-1018`). The units an order names go through the same look-up, so such a unit takes no orders.
+- **Reach.** The lowest free number is always given next, so 32,768 things must have numbers at one time. The numbers of items and effects are never freed (`SAV-1370`), so a long session comes nearer to it.
+
+**Confidence.** High for the table, the allocator and both look-ups. The reach in play is Unknown: the numbers a long session uses were not counted.
+
+**Unknown.** Whether a real session reaches 32,768 numbers.
+
+**Extends.** `MOVE-ID-016`, `SAV-1370`, `AI-1018`, `AI-1019`.

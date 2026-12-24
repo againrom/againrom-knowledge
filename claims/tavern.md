@@ -1653,3 +1653,72 @@ Windows `q3-*` of `evidence/windows.tsv`. `evidence/ids/saves.tsv`: the runtime 
 **Unknown.** The ids in one named play after two missions. Run: EN original, new game, mission 10 and mission 20 without a LOAD; read `L06793` and `+0x04` of the 15 stock actors at each inn entry.
 
 **Amends.** `TAVERN-077`, `TAVERN-ORDER-038`. **Extends.** `SAV-1370`, `TAVERN-ORDER-015`.
+
+## Unread routines at L02478 to L15278 (EXP-0787)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TAVERN-166 | ROM1: the server hires by the row numbers in the client's message. It does not look at the list of men it offered, the mission's offer or the purse, and a row past its price table is read from the memory behind it (Medium: crash). | High / Medium | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
+
+### TAVERN-166
+
+Windows `q9-*` of `evidence/windows.tsv`; census `q9-callers`.
+
+- **List.** `R1555`, command 0x37, sets the Building's list to 16 places and sets each to 0. Place 0 stays empty, 1 and 2 are the two engines, 3 to 15 the men. The old pointers are cleared without a delete, so a second 0x37 without a hire or a leave between
+  them leaves 15 objects in memory. The men hired before are dismissed and their price is given back (`PARTY-043`).
+- **Hire.** `R1142`, command 0x38, takes the first word of the message as the mission and removes it. Row n of the rest is a number of men. A row of 0 is passed over. For the others it reads the price of row n + 1 from the table `L02112`, makes the group and
+  builds new men by name. It never reads the list.
+- **No test.** The loop runs to the number of words in the message. `R1285` and `R2246` return an address without a compare. Neither the offer of the mission nor the purse is tested here; the sum is taken off the purse at the end.
+- **After the hire** places 1 to 15 are deleted and cleared. The leave does the same (`L18988`).
+- For the player this shows only with a changed client: the program's own window sends 15 rows.
+
+**Confidence.** High for the list and the missing tests. Medium for the crash: the memory behind the table was not read. Medium that the program's own client never sends a row it did not offer (`PARTY-040`, `PARTY-043` hold the window's side).
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `PARTY-040`, `PARTY-043`, `TAVERN-153`.
+
+## Unread routines of the town windows, the lists and the menu (EXP-0793)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TAVERN-196 | ROM1 Inn figure window: a picture is read into a fixed table of 160 by 240 cells and its size is not tested. More pixels than that run past the table's end (effect Medium), fewer leave old cells. All 167 shipped files fit. | High / Medium | ● active (branch candidate) | [EXP-0793](../experiments/EXP-0793-unread-k/) |
+| TAVERN-197 | ROM1 Inn: its windows are made once per run. At each entry its pictures, sounds and lists are made anew and the first cell is chosen. The last figure picture and its name stay, so the same one is not read again (Medium). | High / Medium | ● active (branch candidate) | [EXP-0793](../experiments/EXP-0793-unread-k/) |
+
+### TAVERN-196
+
+Windows `q9-*`; sizes from `experiments/EXP-0138-actor-pictures/evidence/picture-geometry.csv`.
+
+- **Tables.** The constructor's body `L25686` makes two: 16-bit cells for the picture (`+0x70`, `R0744`) and 8-bit cells for the part under the pointer (`+0x74`, `R2032`). Both are 0xa0 by 0xf0. Only the second is cleared. The destructor `L25687` frees both.
+- **Read.** `L20570` takes width and height from the file's own header, reads width times height times 3 bytes and writes the cells one after another from the table's start. It compares neither number with the table and does not change the table's own size.
+- **More than 38,400 pixels.** The cells go past the table's 76,800 bytes into memory next to it.
+- **Fewer pixels.** Only the first width times height cells change. The draw `L20661` always takes 160 by 240, so rows of another width run on and the rest is the old picture.
+- **Shipped files.** `graphics\infowindow`: 86 in EN and 81 in RU, every one 160 by 240.
+- **Kept name.** The window keeps the name of the picture at `+0x60`, 16 bytes before the table's pointer `+0x70`. The same name again is not read. The class's `InfoPicture` field has 16 bytes too (`REG-PICT-083`), and the copy runs to the zero byte: a name of 16 or more characters reaches the pointer.
+- **Item names.** For a flat picture the second table is cleared, so the pointer finds no worn item.
+
+**Confidence.** High for the tables, the read and the shipped sizes. Medium for the effect: what stands behind the table was not read and nothing was run.
+
+**Unknown.** What a picture with more pixels does. Run: EN original with a 320 by 240 `infowindow` picture for one hired creature, open the Inn, choose it and leave.
+
+**Extends.** `TAVERN-065` (its open point on a smaller file), `SESS-340`, `HERO-FIGURE-058`.
+
+### TAVERN-197
+
+Windows `q10-*`, `q9-*`.
+
+- **Once.** The root's constructor `R0315` makes the Inn (`R1996`, its one caller). The Inn's body `R1939` makes three inner windows: figure (0x44d), buttons (0x44e), roster (0x450).
+- **Entry** `R1412`:
+  - the list of hired men and the list of talkers are filled anew;
+  - the chosen cell `+0xb8` is 0, or -1 when the first list is empty;
+  - the shown hero `+0xbc` is searched anew;
+  - four picture series are read: candle 10, cauldron 21, tender 24 and 40 pictures;
+  - the button pictures, the middle pictures and the two backgrounds of the figure window are read;
+  - the list of heard missions `+0x110` is emptied, then the sounds are read.
+- **Leave** `R0786`: the heard missions are entered one by one, the hire message is sent, and all these pictures, series, sounds and lists are freed. The tip box is deleted.
+- **What stays.** The figure window's two tables and the kept name (`TAVERN-196`). Neither the entry nor the leave writes them.
+- **End.** The destructors run when the root frees its windows: `L25688`, `L25689`, `L25690` and `L25691` for the lists.
+
+**Confidence.** High for the entry, the leave and the one constructor call. Medium for the kept picture: no store to the name was found in the routines read, and an equipped figure with changed things is drawn anew in any case (`SESS-340`).
+
+**Extends.** `TAVERN-ROUTE-031`, `TAVERN-023`, `TOWN-730`.

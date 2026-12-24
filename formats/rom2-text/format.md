@@ -638,3 +638,17 @@ The client reads `scenario\npc.reg` at one site, for four multiplayer face keys.
 - Second game: on the failure page reasons 1 and 0 read 4 and 8 bytes before the text array, memory outside the array; one above the last entry reads an unfilled slot of the array's own block. No mission text stands there for them (value: Unknown) (R2-ENGINE-6264, High / Unknown, amending R2-ENGINE-5435, R2-ENGINE-629 and R2-ENGINE-631).
 - Second game: cell event 23: a flier tries once at each arrival at the cell's centre and stores no word. A ground unit tries at the centre and once more from command +0xb0; the word is then 0, moved or not. A SAVE between entry and centre keeps the word and LOAD brings it back (R2-ENGINE-6291, High / Medium, amending R2-ENGINE-3834).
 - Second game: a party member whom a script took off the map returns to town with the rest and keeps bit 0x08 of byte +0x4c in the town save. Neither the victory routine nor the party placement of the next mission clears it (no such town save was found: Medium) (R2-ENGINE-6297, High / Medium, amending R2-ENGINE-1920).
+- Second game: the message log holds 14, 17 or 22 lines at 640x480, 800x600 or 1024x768 (Medium: the view is as high as the screen), in a network game 14, 24 or 38 (R2-ENGINE-6467, High / Medium, amending R2-ENGINE-5523).
+
+- Second game: the start makes a spare unit, the pointer, a class record and a pair of lists before the first window; the end frees three of them and nine fonts and writes no file or setting (Medium) (R2-ENGINE-6616, High / Medium).
+- Second game: a layout that sets text to both margins and cuts it at its box, and a book of pictures, have no way in (Medium) (EN) (R2-ENGINE-6617, High / Medium).
+- Second game: the ground under a hint is kept in a picture of 640 x 117 pixels, 8 lines. No test limits a hint; a ninth line, or a hint over 640 wide, writes outside the picture (damage Medium). The 50 shipped map texts stay far below (EN) (R2-ENGINE-6621, High / Medium, amending R2-ENGINE-385).
+- Second game: font1 to font3 are one class with `.16` letters, font4 a second with `.16a`; slot +0x14 draws, slot +0x18 gives a colour table. A missing letter file ends the program (Medium), a missing width table is not tested for (EN) (R2-ENGINE-6622, High / Medium).
+
+- Second game: the growing lists of the client have no limit but memory; by default they grow by an eighth of the count, 4 to 1024 entries. Refused memory raises an exception. Reads and plain stores test no number; only the growing store lengthens the list (R2-ENGINE-6559, High / Medium).
+- Second game: seven client routines have no caller in EN (Medium; RU bodies equal): a box with a free text, a colour rule that rounds instead of cutting, the removal of an aimed scroll from the pack at the client, and four helpers. None holds a text, picture or sound that a player misses (R2-ENGINE-6560, High / Medium).
+
+- Second game: each opening of the credits reads `credits.txt` and its pictures anew; closing lets them go (EN) (R2-ENGINE-6674, High).
+- Second game: the message log shows a line break as a blank and cuts a text at its width; the way in used for the speed notices (Medium) drops a one-row text equal to the last row (EN) (R2-ENGINE-6676, High / Medium).
+
+- Second game: the objectives window makes its rows and marks once, when it opens; a change that comes while it is open, possible in a network game, is not shown until it is opened again (Medium), while the quest list on the map reads the quests at each paint (R2-ENGINE-6735, High / Medium).

@@ -114,3 +114,7 @@ populations and runtime heap history remain Unknown. — SAV-1245
 
 In one EN run the health readout of a hero and of a hostile goblin, both with health set by a memory edit before the
 SAVE, took the actor's own value at LOAD; the goblin's prototype value 30 was overwritten (UNIT-385).
+
+## Unread routines of the client, fourth part (first game)
+
+- First game map things share one operation table. Wooden bridges and shots have an empty shadow slot; sacks and shots have empty bar and minimap-mark slots. The paint never asks a sack for a bar. Other drawers of these: not searched (Medium) (UNIT-846, High / Medium).

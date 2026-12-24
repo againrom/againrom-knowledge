@@ -721,3 +721,4 @@ advance sum plus 2 per byte: in font 1 a comma measures 4 and a digit 8 (the
 digit 2 measures 9 and 4 measures 10), so "1,000" measures 36. — TEXT-180
 
 - First game: a party member keeps the id of his making; no mission entry gives a new one. With ids below 272 Brian speaks before Danath, and Fergard before Rood Glaen, as the lower bucket (numbers: Medium) (SESSION-369, High / Medium, amending DLG-ORDER-085).
+- First game, talk window: each turn first stops the old voice; Enter and Escape turn like the button; the turn after the last page stops the voice and closes. A close by another way would leave the voice playing (Medium: none was found) (TOWN-867, High / Medium).

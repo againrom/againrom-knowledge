@@ -75,3 +75,12 @@ vertex resolve by map order, not by brightness (ANIM-449).
 
 EN run: a man who fell cried once with kind 3; while he lay, the observed loss steps and the rises after a write of 60 called kind 2 (one man). A Heal that
 raised him at once gave no second cry. — ANIM-586 (High / Medium)
+
+## Unread routines of the client, fourth part (first game)
+
+- First game picture kinds share one drawing table with empty slots: 16-colour sprites lack three draws, bitmaps lack two, sprites lack the row flip. The four flip calls found are for 64K bitmaps. Whether a draw call meets an empty slot: Unknown (ANIM-650, High / Unknown).
+- First game: deleting a picture frees its frame table, pixel buffer (with a palette held in it) and shade table. A copy of a 256-colour sprite keeps a palette address in the source buffer. Whether each screen deletes its pictures: not read (ANIM-651, High / Unknown).
+
+## Unread routines of the client, sixth part (first game)
+
+- First game: of bodies in one draw plane on one cell one is drawn, the last written: the higher group (id/16 modulo 17), in a group the older. A stage-1 body is in the living units' plane, not in that of later corpses (in play: Medium) (ANIM-670, High / Medium).

@@ -1637,3 +1637,62 @@ Windows `q15-*` of `evidence/windows.tsv` (plans r38 to r41).
 **Confidence.** High for the references and the table. Medium for "nothing else draws one": the holders were searched by their field and the call that follows it, not by a run.
 
 **Extends.** `SESS-337`, `MENU-MASK-003`, `SESS-341`.
+
+## Unread routines of the client and the network (EXP-0786)
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| VIDEO-135 | ROM1: by direct calls, the containers of the unused (Medium, `VIDEO-113`) second display class serve only that class; no call from terrain, menus or live drawing was found, nor any text written with its Arial font of height 0x50. | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
+| VIDEO-136 | ROM1: a film that cannot be found or opened, or gets no drawing buffer, is skipped without a word: what was opened is freed and the game goes on as if the film had ended. The buffer has the size of the film. | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
+
+### VIDEO-135
+
+Censuses `q7-callers` (311 direct calls), `q7-font-object`, `q7-start-callers`; windows `q7-*`.
+
+- **Callers.** Every direct caller of the 46 named routines in `L01319..L25828` stands in the same range, or is an unwinding stub of it, or is the display's end `L24715`. That one calls the class only behind bit 1 of
+  `[L10964]`, the switch of `VIDEO-113`. The five named routines in `L25829..L25830` are not part of this statement: `L25831` also serves the NPC table loader `R0499`.
+- **Start.** `L01319` has one caller, `L24711`, and that has one, `R1691`, behind the same bit.
+- **Font.** `L25832` makes the font in the object `L25833` at the class's start. The other uses of the object are its start and its end. No routine takes it for a text.
+
+**Confidence.** High for the direct calls. Medium for the font: a pointer to the object passed on in memory is outside the census.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `VIDEO-113`, `VIDEO-124`, `VIDEO-126`.
+
+### VIDEO-136
+
+Windows `q13-*`; census `q13-callers`.
+
+- **Three failures.** `R2096` returns 0 when the name is not in the archives, when the film library opens nothing, and when `R2361` gets no buffer. No box and no line of text is made.
+- **After it.** The loader `R1399` returns 0. The player `R0719` leaves out its loop, closes what is open (film, buffer, drawing object), frees the tables of the settings file and returns 1, the value of a film that ran to its end.
+- **Scenes.** `R1658`, which plays the films of a scene, first looks for each file by name and leaves a missing one out.
+- **Order.** The settings file is read before the film. When it is missing the program stops with an error (`VIDEO-083`), even when the film is missing too.
+- **Size.** The buffer is opened with width and height of the film. The picture is put in its middle. A film of height 480 uses the whole 640 by 480 field, any other the field that starts 60 lines lower (`VIDEO-072`).
+
+**Confidence.** High for the returns and the frees. Medium that no sound is heard after a missing buffer: the film library was not read for it, but no step of the film runs before the close.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `VIDEO-071`, `VIDEO-072`, `VIDEO-083`.
+
+## Unread routines of the town windows, the lists and the menu (EXP-0793)
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| VIDEO-170 | ROM1: of 24 catch blocks in L09260..L25614 19 belong to the second display class, unused (Medium: VIDEO-113): 12 hand the error on, 7 show a message box. Of the 5 in live code only the frame step's hands the error on. | High / Medium | ● active (branch candidate) | [EXP-0793](../experiments/EXP-0793-unread-k/) |
+
+### VIDEO-170
+
+Sweep `evidence/census/catches.tsv` (exception tables of the image); windows `q6-*`.
+
+- **Population.** Every exception table with a try block whose routine starts in L09260..L25614: 24 blocks in 14 routines.
+- **Second display class**, `L01319` to `L25067`, 19 blocks, all for one error type (`L25834`):
+  - 12 throw the same error again: `L25835`, `L25836`, `L18238`, `L25837`, `L25838`, `L25839`, `L25840`, `L25841`, `L25842`, `L25843`, `L25844`, `L25845`. `L25837` first gives back a device object, `L25836` first takes the picture out of the cache. The column of the table prints "no" for `L25836`, because its zeros come in a register.
+  - 7 show the error's text in a message box: `L25059`, `L25060`, `L25061`, `L25846`, `L25062`, `L25063`, `L25064`.
+- **Live code**, 5 blocks: four in the start `R0326`, which delete the error and do not throw it again. Each calls only `L25847` on the error, so none shows a text of its own. The fifth is one for any error in the frame step `R0560`. Its block `L23212` restores the display and throws the error again (`SESS-238`).
+- **For the player.** An error in the range's live code outside the start gets no text from a catch block here.
+
+**Confidence.** High for the blocks, their routines and what they do. Medium for "unused": it is `VIDEO-113`'s premise.
+
+**Extends.** `VIDEO-113`, `VIDEO-135`, `SESS-238`.

@@ -630,6 +630,9 @@ merges into the stack. The pack route sends the move command with equal source a
 
 The clear runs for the Undo button (command 0x35) and for leaving the shop (command 0x36). No direct call on entry exists (SHOP-321, High / Medium).
 
+On a multiplayer map a customer whose line ends inside the shop loses everything on his table, his own things too: the visit ends without the clear. The end of a mission does the same. A shop takes 250 customers at one time; the next one gets no
+shelves (SHOP-392, High / Medium).
+
 ## A figure that refuses weapon and shield after a mission
 
 No store between the mission's end and the shop clears the draw state `+0x74`. A hero whose last drawn state was 3, 7 or 8 is refused slots 0 and 1 until the next mission or a LOAD. (SHOP-345, High / Medium)
@@ -646,3 +649,17 @@ High / Medium)
 
 - First game, Map Shop page: with no living marked hero the index -1 is kept as a word and read back as 65535; the page calls through that far list element with no test (outcome: Medium). Without an answer to request 0x32 the shelves and the table stay empty, Buy and Sell do nothing, Undo and Exit work (SHOP-376, High / Medium, amending TOWN-827, partially retracted on that element).
 - First game: a take from a shelf lowers the count of the shared piece at once for every open instance. The other customers are sent that shelf before the piece reaches the table; the taker is sent nothing. A request above the count takes the rest; from an empty piece he gets his shelf again. A return is told to the others only when it merges (SHOP-377, High).
+
+- First game: the mission pack strip has (screen width - 160)/80 - 1 cells, a whole-number division, in one row: 5, 7 or 9 at 640, 800 or 1024. The Shop has 5 pack cells, 5 table cells and a shelf of 2 by 3 at every size. A unit's pack keeps its scroll place on the unit, not in the grid (INV-026, High / Medium).
+- First game: each shelf is sent as one record, an empty one too. It has room for 16384 bytes, at most 2340 goods. Neither side tests the length; more goods would write over the server's data behind the record (Medium that play gets there). (SHOP-403, High / Medium)
+
+- First game: another shelf stops and restarts the depart sound, reads eleven pictures and opens the list at its top; the old shelf's picture ends at the next step. The trade table stays and no request is sent. The same shelf again does nothing (SHOP-407, High).
+- First game: Undo puts pack goods at the end of the pack in the order of the table, or on an equal stack. Shelf goods go by their old place number into the shelf shown now, even if from another; the lists the server sends then correct it (Medium) (SHOP-408, High / Medium).
+- First game: the amount of an item move travels as one byte. A whole stack of more than 255 moves only its count modulo 256; 256 pieces count as 0. A failed test gets no answer. An unknown target code, or a trade with no Shop, loses the item (Medium in play) (ITEM-438, High / Medium).
+
+- First game, Shop shelf: an arrow is drawn only if the list goes on that way; at a bound there is no arrow, only the background. With the pointer on it the upper arrow is `ShopArrow1` and the lower `ShopArrow2`, else `ShopArrow3` and `ShopArrow4` (SHOP-422, High).
+- First game: the shelf frees its pieces with itself; the trade table frees its list but not the pieces in it; the strip of the pack has no list of its own. The Shop's Exit button and Esc give the table's entries back before the leave (Medium); other ways out were not followed (SHOP-423, High / Medium).
+
+## Unread routines of the client, sixth part (first game)
+
+- First game: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map should scroll under the pack while the right button is held (Medium) (MENU-636, High / Medium).

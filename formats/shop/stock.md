@@ -447,3 +447,8 @@ order changes no chance and not the shelf. The drawn stock gets its own sort. Ne
 
 Each stock run fills 1024 doubles with exp(-x*x) for x from -1.6 to 1.6. Their only reader has no caller, so the curve changes no goods, chances or prices
 (Medium). (SHOP-358, High / Medium)
+- First game: a shelf whose price window passes no goods gets none from the draw; the filler reads nothing outside the empty list. The books shelf still gets the six fixed potions. With one candidate, only that one is drawn. (SHOP-402, High)
+
+- First game: a Shop that nobody sets has a value limit of 10,000,000. The filler reads a copy of the limit that a LOAD does not restore, so a loaded Shop of a network map fills its shelves with the limit 10,000,000 (Medium: whether play can load such a map is Unknown) (SHOP-412, High / Medium).
+
+- First game, map shop: each customer has his own list of the goods, copied at entry, so another's purchase shifts none of his rows. Taking a good that is gone only sends him the shelf again; a take is cut to the pieces left. Empty goods leave the shelf at the end of a visit (SHOP-432, High).

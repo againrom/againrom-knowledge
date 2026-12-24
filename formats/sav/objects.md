@@ -498,3 +498,12 @@ Each Spellbook slot holds a Spell of its own in play (Medium). A LOAD shares one
 ## Ten named questions about the first game
 
 - First game, start files of missions 10, 20, 30 and 41 as the original writes them: 29 fields have no origin found; many Unit and Human fields are tied to the map and `Data.bin` only by repeating for one map record and row (Medium). Free for a writer, for no constructor read stores them (Medium): position `+06` of every object; Unit `+bc`, `+bd`, `+12a`, `+12b`, `+6c`; Building Token `+0c` and `+46`; Sack Token `+08`, `+0c`, `+0e`. In the Groups of player 1, `+1c` and AI `+0a`, `+0b`, `+24`..`+2c`, `+44`, `+48` are left from before (writer Unknown). The cost and height planes are not in the file (SAV-2017, High / Medium).
+- First game: 21 write and read routines of lists, arrays and tables stand only in class tables; no save or load reaches them (Medium). An inn's men for hire and a shop's shelves and customers are held in such containers and are not in a save. — SAV-2043
+
+- First game: the script's number tables are not in a save. A LOAD fills them from the numbers of the loaded units, groups, players and structures; the last of equal numbers counts. A unit made in play is given no number (Medium) (SAV-2053, High / Medium).
+- First game: at a LOAD the list of sacks and the lists of effects are emptied, then filled by the count in the save. An empty reference takes a place too (SAV-2054, High).
+
+- First game: each of the 20 list stream routines at `L25420` to `L25421` calls both the count writer and the count reader, stands in one class table and has no direct caller (SESSION-392, High / Medium, amended).
+
+- First game LOAD: a single number, a text or a class name past the end of the unpacked save raises an error and the whole LOAD fails. A block of numbers that comes short is not noticed at that block, and the next number fails; a stream that ends inside the last 400 bytes, the script's registers, loads. The part that a damaged packed block does not yield is read as whatever memory held (Medium) (SAV-2073, High / Medium).
+- First game: all 28 class names are registered before the main routine runs, each once; LOAD searches from the last registered to the first (SAV-2074, High).

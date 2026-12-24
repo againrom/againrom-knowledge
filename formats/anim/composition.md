@@ -50,3 +50,7 @@ completed earlier phase regardless of cell coordinates. Within a drawable
 phase, later cells have greater row or equal row and smaller column
 (`ANIM-WALKORDER-088`). Pixel coverage, opaque overlap and native lifecycle
 equivalence remain outside these static dispatch results.
+
+## Unread routines of the client, sixth part (first game)
+
+- First game: of bodies in one draw plane on one cell one is drawn, the last written: the higher group (id/16 modulo 17), in a group the older. A stage-1 body is in the living units' plane, not in that of later corpses (in play: Medium) (ANIM-670, High / Medium).

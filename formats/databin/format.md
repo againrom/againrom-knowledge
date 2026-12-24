@@ -228,6 +228,8 @@ book, and a spell already known is not taught again (`ITEM-353`, repeated-read o
   — DAT-LIST-035
 - Length of a row. The number list of a row in Data.bin has the length the file gives. The number accessor reads a number by its place without a test, so a longer row works and a shorter one gives the memory behind the list (effect Medium). The
   fields behind the list have a fixed form for each row class. — DAT-ROWLEN-050
+- Number of rows. Each table of Data.bin has the number of rows the file gives, row 0 included; no limit is tested. A row the file leaves out is not in memory. Row 0 of Shapes, Materials and Magic is read from
+  the file; in the other eight tables it is made empty and never read. — DAT-ROWCOUNT-066
 - Materials and Shapes. Their cells are read as real numbers; an empty one is 0.0. — DAT-CELLTEXT-033
 - Other tables. An empty cell is -1. The word columns of Units, Humans, Buildings and Spells are listed below, those of Weapons, Armors
   and Shields are DAT-CSVCELL-028; other text is read as a decimal integer, 0 for a word. Only `knownSpells` is trimmed.
@@ -251,3 +253,12 @@ The table is DAT-CELLTEXT-033. Letter case counts except in `Spell Target`, `Del
   instead and take the first; Units skip rows 1 to 25 and 28 to 62. — DAT-NAMEROW-036
 - The loader of records with a `Parent` key has no direct caller or stored address (Medium: computed calls). It would store the parent's row number and copy no field. — DAT-PARENT-034
 - First game: thirteen whole routines that were tested are reached by no call from live code and no stored address, among them a writer of `.ini` texts, a table writer and reader and a change of the display driver (DAT-044, High / Medium).
+- First game: the tables are loaded once per run of the program and freed only at its end. A new game, map or session after a good load reads nothing again; after a failed load the next start tries again. — DAT-RUNTABLE-076
+
+- First game: the column titles of `Data.bin` are read and written with it. The routines that later use a title have no direct call (Medium), so a changed title changes no text and no value in play; the order of the columns counts (DAT-TITLES-086, High / Medium).
+
+- First game: the column titles are read and written back but no rule of play was found to look at them (Medium); a parameter is found by its place. Only a loader of `.reg` tables that nothing calls looks at titles (DAT-101, High / Medium).
+- First game: the loader of Items, Shapes, Materials, Buildings and Spells from `.reg` files has no caller (Medium). It would leave a failed file out and read the next (DAT-102, High / Medium).
+- First game: a damaged `Data.bin` is closed, and the next start reads it again over the tables. A save is closed before its world is built, so a failed build leaves no save file open (DAT-104, High / Medium).
+
+- First game: the shipped `Data.bin` cut off at any place is refused, since the last thing in the file is a text and a text notices the end. The groups before the cut stay in memory (DAT-106, High).

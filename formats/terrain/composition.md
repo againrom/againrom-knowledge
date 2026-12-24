@@ -141,3 +141,7 @@ default arm, which draws the class id in the shadow and the light level in the b
 which is the standing reason to think those two states never reach a draw.
 
 Unit health and mana bars: left = unit `+0x60` + class `+0x84` - class `+0x34`, right the same with class `+0x8c`, top = unit `+0x64` + class `+0x88` - class `+0x38` - unit `+0x10` - unit `+0x68`; the caps sit at top - 2 and the mana row at top + 4; no TileSize term enters (`UNIT-268`).
+
+## Unread routines of the client, sixth part (first game)
+
+- First game: of bodies in one draw plane on one cell one is drawn, the last written: the higher group (id/16 modulo 17), in a group the older. A stage-1 body is in the living units' plane, not in that of later corpses (in play: Medium) (ANIM-670, High / Medium).

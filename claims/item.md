@@ -345,7 +345,7 @@ three per-class `Equip` bodies the Medium clause left unread, and
 | ITEM-SACK-010 | A sack is a `Token`, not an actor, an item or a building, and there is one per cell. | High | ● active (amended) | [EXP-0079](../experiments/EXP-0079-items-and-sacks/) |
 | ITEM-SACK-011 | A sack does not tick and does not expire; the engine has no such mechanism. | High / Medium | ● active (amended) | [EXP-0079](../experiments/EXP-0079-items-and-sacks/) |
 | ITEM-DEATH-012 | Death passes the corpse's container to the sack merge/adopt wrapper, unless the template is an NPC, in which case the inventory is destroyed. | High / Unknown | ● active (amended, partially retracted) | [EXP-0079](../experiments/EXP-0079-items-and-sacks/), [EXP-0134](../experiments/EXP-0134-corpse-worn-armour/), [EXP-0285](../experiments/EXP-0285-whole-item-transfer/) |
-| ITEM-SPAWN-013 | Map load calls two further sack makers, a mission `.ini` `"Items"` reader and a random treasure scatter; the claim that no sack comes from the `.alm` is retracted. | High / Medium | ● active (partially retracted) | [EXP-0079](../experiments/EXP-0079-items-and-sacks/) |
+| ITEM-SPAWN-013 | Map load calls two further sack makers, a mission `.ini` `"Items"` reader and a random treasure scatter; the claim that no sack comes from the `.alm` is retracted. | High / Medium | ● active (partially retracted, amended) | [EXP-0079](../experiments/EXP-0079-items-and-sacks/), [EXP-0787](../experiments/EXP-0787-unread-e/) |
 | ITEM-SAVE-014 | `Item::Serialize` writes the 37-byte Token head, the effect list and a fixed scalar tail; one container per actor and one per sack is serialized. | High | ● active (amended) | [EXP-0079](../experiments/EXP-0079-items-and-sacks/), [EXP-0225](../experiments/EXP-0225-item-effect-grammar/) |
 | ITEM-CARRY-015 | A hero's equipment and backpack cross a mission boundary inside its carried object graph; nothing of a mercenary's crosses. | High | ● active | [EXP-0079](../experiments/EXP-0079-items-and-sacks/) |
 | ITEM-PICK-016 | Picking up a sack is one execution path with two entry points: session source 3 for a sack underfoot and order opcode `0x21`, which walks to a named cell. | High | ● active | [EXP-0090](../experiments/EXP-0090-commands/) |
@@ -638,6 +638,9 @@ the `.alm`, in the type-8 section (`ALM-SACK-065`). The reading of
 does not. The map-load call site of `R0945` is gated too, on
 `server+0x120`, which makes the random scatter multiplayer-only at both sites
 (`ITEM-SPAWN-027`).
+
+**Amended.** `ITEM-423`: the random function includes its upper bound. So a random sack holds 0 to 3 items and not 0 to 2, gold is 100 to 500 and not 100 to 499,
+the cells run from 10 to size - 10, and the top-up is drawn in 2 of 21 parts and not 2 of 20.
 
 ### ITEM-SAVE-014
 
@@ -6195,3 +6198,58 @@ Windows `q4-*` of `evidence/windows.tsv`. Class of `R1014`: table `L10100`, pict
 **Confidence.** High for both slots and the place routine. Medium that a sack stands on the centre: the client takes the point from message 0x7a as it is, and the writer of the server's point was not read.
 
 **Extends.** `ITEM-321`, `ANIM-550`, `TERR-LIGHT-112`.
+
+## Unread routines at L02478 to L15278 (EXP-0787)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-423 | ROM1, random sacks of a multiplayer map: a sack holds 0 to 3 items, or 100 to 500 gold when it has none; cells run from 10 to size - 10. A top-up lays one in 2 of 21 draws while fewer than W * H / 400 lie. One on a blocked cell is lost. | High / Medium | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
+
+### ITEM-423
+
+Windows `q13-*` and `q3-sacks` of `evidence/windows.tsv`; census `q13-callers`.
+
+- **Random function.** `R0861(n)` gives 0 to n, n included (`MAGIC-284`). The numbers of `ITEM-SPAWN-013` read it as n excluded.
+- **Start.** `L25205` = W * H / 400, whole number (`L25206`, `L25207` read the map's size). The start lays half of it, at least 10: 10 sacks up to a map of 8,799 cells, 81 on 256 x 256.
+- **Later.** Once in 16 sub-ticks, in the pass over the sacks (`R0948`), a draw of 0 to 20 below 2 lays one sack while the number of sacks is below W * H / 400: 3,121 of 32,768 random numbers, 9.5 %. All sacks count, also those players drop.
+- **Content.** 0 to 3 items by a draw of 4 even parts, each of the shop's kind with a limit of 500. A sack without items gets 100 to 500 gold.
+- **Cell.** x = 10 + (0 to W - 20), y = 10 + (0 to H - 20). A cell that has a sack takes the content into it (`R0472`). A cell the map refuses (`R0938`) loses the sack: it is deleted and not laid elsewhere, so fewer than the number can lie.
+- **Small maps.** W - 20 and H - 20 are used as bytes and not tested. At 20 every sack has the coordinate 10. Below 20 the byte wraps to 236 to 255 and most cells lie outside the map (Medium).
+
+**Confidence.** High for the counts, the bounds and the content. Medium for maps below 20: no such map was sought and the map's answer for a cell outside was not read.
+
+**Unknown.** Nothing else the question asks.
+
+**Amends.** `ITEM-SPAWN-013` (the bounds of four draws).
+
+**Extends.** `ITEM-SPAWN-027`, `SAV-1663`.
+
+## Unread routines of windows, Shop, network and archives (EXP-0790)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-438 | ROM1 item move 0x22: the amount travels as one byte, so a stack above 255 moves only its count modulo 256 (300: 44; 256: 0). A failed test gets no answer. An unknown target code, or a trade with no Shop, loses the item (Medium in play). | High / Medium | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
+
+### ITEM-438
+
+Windows `q5-*`: the client's sender `R0238` and the server's arm `L25208..L25209`.
+
+- **Fields.** Player, unit, source code and place, target code and place, amount. The client passes the count of the held stack (`R0242`); the sender stores its low byte at `+0x12`.
+- **Taking** (`R0095`). An amount at or above the count takes the whole stack. A smaller one leaves the rest. With amount 0 the stack keeps its count and a new piece with the count 0 goes to the target.
+
+| Tested by the server | If it fails |
+|---|---|
+| the unit is in the list of the named player (`R0195`) | nothing happens |
+| the pack place is below the number of entries; a worn place is 1 to 12 (`R0095`, `L25210`) | nothing happens |
+| from the ground: a sack lies on the unit's own cell | a line for the log, nothing else |
+| from or to the trade table: a Shop is found for the unit (`R1707`) | see below |
+
+- **Not tested.** The amount, the target place and the target code. Codes 1, 2, 3 and 4 are known. With another one, when the source is the pack or the body, the item is already taken and put nowhere.
+- **Trade table without a Shop.** The item is taken from the pack first and the Shop is looked for after. If none is found, the arm ends and the item is in no list: it is lost.
+- **No answer.** An order that fails a test sends nothing back. One that reaches the end sends the unit's record (`R0059`).
+
+**Confidence.** High for the fields, the byte, the tests and their order. Medium for the loss in play: no route of the client was found that sends an unknown code or trades without a Shop, and a stack above 255 was not moved in a run. One client call of the builder was read for the amount (`L00211`, in `R0242`).
+
+**Unknown.** What the player sees after the move. Run: EN original, single player, a hero with 300 equal potions by the typed command; drag the stack with Shift to another cell of the pack and then to the ground; read both counts.
+
+**Extends.** `ITEM-CMD-007`, `SHOP-TRAY-025`, `ITEM-269`, `ITEM-DROP-008`, `SHOP-228`, `SHOP-377`.

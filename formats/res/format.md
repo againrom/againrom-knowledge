@@ -162,13 +162,15 @@ normally of the form:
 The resolver searches registered archives in registration order and returns the first
 match, then falls back to configured loose-file directories. Because normal paths carry
 an archive identity, the shipped archives mostly form disjoint namespaces rather than a
-single overlay-by-priority system. — `RES-SET-032`, `RES-ORDER-033`, `RES-IDENT-034`
+single overlay-by-priority system. — `RES-SET-032` (partially retracted: the clause on failed opens),
+`RES-ORDER-033`, `RES-IDENT-034`
 
 The leading path segment is compared case-sensitively with the archive's
 stored name; subsequent components use the parent-selected comparator.
 The resolver lowercases the path before these comparisons. Its loose-file
 tier uses the process working directory captured before entry.
-— RES-IDENT-024, RES-DIR-037, RES-041
+— RES-IDENT-024, RES-DIR-037 (partially retracted: the clause that archives are
+looked for in that directory alone), RES-041
 
 The original also supports an update-list mechanism that can mark an archive node so
 resolution falls through to a loose file. A compatible implementation may model this as
@@ -228,3 +230,11 @@ original packer.
 The complete malformed-input behavior and a general non-ASCII entry-name
 mapping remain unspecified. Reserved node words have no established
 semantic value beyond the writer and lookup rules above.
+
+## Readings of routines without a claim (first game)
+
+- First game: a file in an archive is read-only. Write, set length, copy and lock end with "access denied"; flush does nothing. A read past the end gives fewer bytes, a seek past it is an error. No route of the game was found to ask for a refused step (SAV-2028, High / Medium).
+
+## Readings of routines without a claim (first game)
+
+- First game: an archive is looked for in every registered folder in turn. If none has it, the start goes on without the music, video or speech archives; without `graphics.res`, `main.res`, `patch.res`, `sfx.res`, `movies.res` or `scenario.res` it does not (how it ends: Medium). An archive stays open to the end of the program (DAT-081, High / Medium, by which RES-DIR-037, RES-SET-032 and RES-COLL-038 are partially retracted).

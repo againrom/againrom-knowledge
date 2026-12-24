@@ -4457,3 +4457,49 @@ Windows `q10-*` of `evidence/windows.tsv`.
 **Unknown.** What one broken file does in play: the count of records in the file header still bounds the loop, but the type taken from data picks the next arm.
 
 **Amends.** `ALM-TILEMAIN-121`, `ALM-LOAD-320`. **Extends.** `ALM-GRID-325`.
+
+## Unread routines at L02478 to L15278, second part (EXP-0789)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TERR-373 | ROM1 frees the map file object whole right after the mission is built: planes, players, structures, conditions, actions, triggers, loot and casters. The world keeps a pointer to it that nothing was found to read. | High / Medium | ● active (branch candidate) | [EXP-0789](../experiments/EXP-0789-unread-g/) |
+
+### TERR-373
+
+Windows `q9-*`; census `q9-callers`. The subject belongs to the `alm` ledger; the claim stands here because of the reserved range.
+
+- **Where.** The destructor `R0522` runs through `L14427` at the end of the mission loader `R0128` (also on its way out after an error) and in the reader of a save `R0414`. The world constructor `R0277`, which reads the file by itself,
+  calls it directly.
+- **Freed first.** The planes at `+0x14`, `+0xc`, `+0x10`; the records of `+0x304` and `+0x318`; the players of `+0x28` through their own deleting slot; the nodes of actions (`+0x40`) and conditions (`+0x5c`); the loot records (`+0x2dc`) and the casters
+  (`+0x2f0`) with their own arrays.
+- **Then** the containers. The triggers (`+0x78`) stand in their array by value and go with it.
+- **Complete.** Each loop runs from place 0 to the last. No element of these containers is left.
+- **What outlives it.** Only copies: the maker of the script copies what it needs into its own records (`TRIG-339`), the world its planes. The pointer at world `+0x540d0` is not cleared after the free (`ALM-MAPLIFE-226`).
+
+**Confidence.** High for the destructor and its callers. Medium for the pointer: that no reader exists is taken from `ALM-MAPLIFE-226` and was not searched again.
+**Extends.** `ALM-MAPLIFE-226`, `ALM-TAILHOLD-080`.
+
+## Unread routines at L02478 to L15278 (EXP-0787)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TERR-363 | ROM1 map loader: a loot record's caster number is not tested. A number past the list, or loot before the casters in the file, makes the loader take a pointer from a place that holds no caster and write two dwords through it (effect Medium). | High / Medium | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
+
+### TERR-363
+
+Windows `q12-*` of `evidence/windows.tsv`; census `q12-callers`.
+
+- **Lists.** The reader `R0478` adds loot, casters, structures and units one by one (`L02205`, `L16937`, `L25091`, `L02248`), each at the place equal to the count. The list of triggers is sized once from its count (`L14639`).
+- **Growth.** `L25692`, `L25693`, `L25694` and `L15875` copy the pointers of the earlier records and clear the new places. The step is an eighth of the count, at least 4 and at most 1024. So earlier records stay as they were read, and since each record is
+  added at the end no place stays empty.
+- **Caster number in loot.** Each element of a type-8 record ends with a 4-byte number; 0 means none. The reader takes place number - 1 of the caster list (`L15904`, `R2279`: address = start + 4 * place), reads the pointer there and stores two dwords through
+  it (`L02159`..`L02231`). It compares the number with 0 only.
+  A place past the count but inside the grown list holds 0. With no caster read yet the list has no memory, and the read itself is at a small address. So where the two dwords go differs by case. The binder `R0461` uses the number again without a test (`L25695`).
+- **Loot number in a unit.** -1 means none. A number not below the count the type-0 record states becomes -1 (`L25696`..`L02229`). The compare is signed, so another negative number passes and is used as a place.
+- **Order in the file.** Casters must stand before the loot that names them, and loot before the units that name it (`ALM-ORD-057`). The shipped order does this.
+
+**Confidence.** High for the lists, the missing test and the signed compare. Medium for the effect: a pointer from a place without a caster most likely ends the program at the start of the map.
+
+**Unknown.** Nothing the question asks. The claim stands here because the map-file ledger has no reserved ID.
+
+**Extends.** `ALM-LOAD-320`, `ALM-SACK-065`, `ALM-ORD-057`.
