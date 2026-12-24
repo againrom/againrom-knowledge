@@ -5563,7 +5563,7 @@ Evidence is a static read of the EN `rom.exe` (SHA256 `942e9b72610eeba2f3d74930e
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-259 | Getter `R2173` returns 0 for a list whose dword `+0xc` is zero; scroll arm `L00038` ends the order for 0 with no restore in its window; the unit staying out of the pack is Medium (`ITEM-USE-113`, `ITEM-WHOLE-128`, `ITEM-250`). | High / Medium | ● active (amended) | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
+| ITEM-259 | Getter `R2173` returns 0 for a list whose dword `+0xc` is zero; scroll arm `L00038` ends the order for 0 with no restore in its window; the unit staying out of the pack is Medium (`ITEM-USE-113`, `ITEM-WHOLE-128`, `ITEM-250`). | High / Medium | ● active (amended) | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 | ITEM-260 | Item use `R0935` at health above 0 deletes the potion; a charges-only (mode 4) Effect is applied once through `vt+0x40` by `R0612` and stored nowhere, and a health kind adds to health capped at `+0x96`. | High / Medium | ● active | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
 | ITEM-261 | A mana potion drunk from the pack by a fighter with a mana pool is deleted at health above 0; kind 9 adds its operand to `+0x9a` capped at `+0x9c` with no mage gate. | High / Medium | ● active (amended) | [EXP-0665](../experiments/EXP-0665-rom1-spell-items/) |
 
@@ -5586,6 +5586,9 @@ So an item whose list has dword `+0xc` zero gives a null record and the order en
 returns with no call. The unit's absence from the pack stays Medium.
 
 **Unknown.** Settle with the original: order a hero to use, from its pack, an item whose effect list is empty (a hand-built save item); record the pack before and after the order and whether a cast starts.
+
+**Amended.** By `MAGIC-917`: in one EN run a warrior's double click on an effectless scroll did not reach this arm. It sent the wear command 0x22 instead and
+used the scroll up; no cast started.
 
 ### ITEM-260
 
@@ -5873,7 +5876,7 @@ SHA-256.
 | ITEM-363 | ROM1: the merge called by script action 28 has no test of the receiving pack's entry count as a limit. The count is read once, to choose append or insert, after the search for an equal item; the wanted place is 10000, so it appends. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
 | ITEM-364 | ROM1: an actor of the Units table puts a shield on. Its equip slot calls the shield's own equip, which refuses only a shield of row number 0 and tests nothing of the wearer; the old shield, or a two-handed weapon, goes to the pack. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
 | ITEM-365 | ROM1: the scroll arm does not test the kind of the item. It tests that the item exists, that it has a first effect, and that the effect's kind equals 0x29; any item with such a first effect passes. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
-| ITEM-366 | ROM1: a held item goes back to the pack shown, at its first visible cell, when a group key takes the selection from its holder. A release over a hired man selects nobody and drops it on the ground, at the holder's cell (Medium). | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| ITEM-366 | ROM1: a held item returns to the pack when a group key takes the selection from its holder. Released over a hired man it drops at the holder's cell (Medium). The release read selects nobody; the EN click also selected him (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 
 ### ITEM-362
 
@@ -5961,6 +5964,9 @@ of the bit for a hired man was not read here.
 hero's feet.
 
 **Extends.** `UNIT-603`, `UNIT-440`.
+
+**Amended.** By `MENU-524`: the run asked for was made with a scroll. The item fell to the ground and the hand was empty. The hired man was selected by the same
+click, which the reading here does not give.
 
 ## Item byte 0x47 and a staff without its Spell (EXP-0763)
 

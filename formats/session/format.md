@@ -501,3 +501,6 @@ are the figure pictures of the inn page and the character page. A fatal error do
 
 When the sound device does not open, a box "Error Initializing Sound:" with a reason appears, possibly again on a later start arm (Medium), and the game goes on silent. Later failures of the music
 buffer, a file, a sample, a channel or the play call show nothing. (SESS-333, High / Medium / Unknown)
+
+- First game: the steps of a host stop neither for the pause key nor for an open window, with or without other players (SESSION-363, High).
+- First game: a joining player gives every other machine one white line for 5 seconds: "New player <name> has joined the game", or "Player <name> returned to the game" for a known name. The arm plays no sound (SESSION-364, High / Medium).

@@ -4474,7 +4474,7 @@ are SAV-1129's). Damage of the shot follows the simulation's own countdown
 |---|---|---|---|---|
 | MAGIC-397 | ROM1 duration helper returns integer N unchanged; the outer Effects parser stores low16(16*N), with complete CString/CRT input conversion still Medium. | High / Medium | ✔ promoted (branch candidate) | [EXP-0594](../experiments/EXP-0594-effect-lifetimes/) |
 | MAGIC-398 | Selected ROM1 EN/RU spell 7/12/17 builders retain Effects counters 320/16/16 independently of power; fresh attachment copies the counter without rescaling. | High / Medium | ✔ promoted (branch candidate) | [EXP-0594](../experiments/EXP-0594-effect-lifetimes/) |
-| MAGIC-399 | The selected ROM1 live-actor path ticks each attachment once per simulation step; terminal actor removal instead forces its word to 1 before a timer call. | High / Medium | ✔ promoted (branch candidate) | [EXP-0594](../experiments/EXP-0594-effect-lifetimes/) |
+| MAGIC-399 | The selected ROM1 live-actor path ticks each attachment once per simulation step; terminal actor removal instead forces its word to 1 before a timer call. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0594](../experiments/EXP-0594-effect-lifetimes/) |
 | MAGIC-400 | ROM1 same-id duration landings reset +42; under a single-target final-pulse model, Freezing retires 318 ticks after area teardown and Light/Darkness 14; actual teardown side effects remain Unknown. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0594](../experiments/EXP-0594-effect-lifetimes/) |
 
 ### MAGIC-397
@@ -4506,6 +4506,8 @@ The timer subtracts one at L05762, stores+42 at L14764, and on zero invokes nonc
 **Confidence.** High for ordered local calls, branch gates, stores and conditional recurrence. Medium for dynamic receiver/container/callback completion and composition into game-tick lifetime. No complete scheduler or writer enumeration is claimed; raw linear Capstone ranges and inherited class-slot claims have those blind spots.
 
 **Unknown.** Other scheduler entries, cancellation/writers and native completion. Record world counter, receiver vtables, each admitted timer call and last counter write through retirement on a stationary living target; record terminal removal separately.
+
+**Amended.** `MAGIC-942`: the forced timer call of the terminal loop is followed by the unlink in the same turn of the loop: High.
 
 ### MAGIC-400
 
@@ -5073,7 +5075,7 @@ the spell table `+0x2c` values of the other spells were not read, and one spell 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-426 | A map-placed human with a hero typeID (0x21..0x24) is drawn class 1, or 23 for a mage, until its first equipment message: creation derives over empty slots, and the server typeID is not set from items. | High / Medium | ✔ promoted (branch candidate) | [EXP-0630](../experiments/EXP-0630-hero-class-read/) |
+| MAGIC-426 | A map-placed human with a hero typeID (0x21..0x24) is drawn class 1, or 23 for a mage, until its first equipment message: creation derives over empty slots, and the server typeID is not set from items. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0630](../experiments/EXP-0630-hero-class-read/) |
 
 ### MAGIC-426
 
@@ -5100,6 +5102,8 @@ serializer call sites pass `-1` or a register mask, and others pass `0xbf7fff7f`
 **Unknown.** Settle with the original: a mission whose map places an npc with the `Hero` flag
 and a weapon; on the first frames record that human's client drawable `+0x20`, and whether an
 equipment message reaches it before it first attacks or casts.
+
+**Amended.** `ANIM-602`: the entry of a player sends him every unit with all mask bits, so the field and the equipment message of a person placed by the map come in one call (Medium).
 
 ## Retained creature casts and the Dragon draw
 
@@ -5947,7 +5951,7 @@ Evidence is a static read of `rom.exe` (one image, SHA256 `942e9b72610eeba2f3d74
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MAGIC-463 | A staged AreaEffect built in a world step's actor pass is first driven in a later step's area pass: stage k on relative step 1 + 3k (Medium); a DirectDamage occupant loses health in the stage call (Medium). | High / Medium | ● active (amended) | [EXP-0650](../experiments/EXP-0650-rom1-fidelity-unknowns/) |
-| MAGIC-464 | A body's attachments tick before the health branch, so poison keeps lowering a fallen unit's health; health at or below -10 sets action 0x10 only after the death countdown ends. | High / Medium | ● active | [EXP-0650](../experiments/EXP-0650-rom1-fidelity-unknowns/) |
+| MAGIC-464 | A body's attachments tick before the health branch, so poison keeps lowering a fallen unit's health (seen in an EN run). Health at or below -10 sets action 0x10 only after the death countdown; that step unlinks every effect (read). | High / Medium | ● active (amended) | [EXP-0650](../experiments/EXP-0650-rom1-fidelity-unknowns/), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
 | MAGIC-465 | A hero mage's book Heal at a hostile Player's unit has paid mana at admission and, when `ebp-0x10` is 0, trains the school before the per-id dispatch; the Heal arm's diplomacy test then skips the heal (Medium). | High / Medium | ● active (amended) | [EXP-0650](../experiments/EXP-0650-rom1-fidelity-unknowns/) |
 
 ### MAGIC-463
@@ -5981,6 +5985,15 @@ Actor tick rows of EXP-0163 `evidence/listing-actor-tick.txt` (`L17878..L04388`)
 **Confidence.** High for the listed branches (one committed body read in this range, one image). Medium for the per-call values: the counter phase and remaining count, cloud refreshes, the magnitude after power and resistance, the countdown from `vt+0x6c`, the byte `+0x4a` and the body of `R0208` are not read here.
 
 **Unknown.** Settle with the original: poison a unit with Poison Cloud, bring it to -3 health with a blow outside the cloud, and record its health word, the attachment count and `+0x6c` after each of the next 30 timer calls and on the tick its action becomes 0x10.
+
+**Amended.** `EXP-0768`, EN run (`readings-d.tsv`, Q10): Poison Cloud of a mage with Water 0 on a companion, then her health written to -3. One line per call of
+`R0037`. The health at the entry was -3 at calls 27 to 29, -5 at 30 to 37, -7 at 38 to 45 and -9 at 46 to 53, and call 53 was the last. The poison took 2 at
+every eighth call and nothing else lowered the health. Stage `+0x13c` was 1 from call 27 and `+0x6c` went 7 to 0 over calls 27 to 34. The attachment count was
+not logged.
+
+**Amended.** `EXP-0778`, read of the program (`MAGIC-942`): in the step that sets action 0x10 each effect of the list gets one forced timer call and is unlinked at that call (High). This closes "its removal after action 0x10 is unread". A SAVE of the body holds an empty list and mask 0, unless a script casts on it later (Medium).
+
+The run and the read do not contradict each other. The run shows the falling health and the countdown before that step; that its last call 53 is the step of action 0x10 fits the loss due in it, from -9 to -11, with the countdown at 0 (Medium: the health after call 53 and the action word were not logged, and the mission was lost then). The run logged neither the attachment count nor the effect list, so the unlink rests on the read alone.
 
 ### MAGIC-465
 
@@ -6086,7 +6099,7 @@ Evidence is a static read of the EN `rom.exe` (the RU image has the same SHA-256
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-570 | Control Spirit arm: the corpse's health maximum halved toward zero goes to Ghost `+0x96`, `+0x94` with no test or floor in the 209 instructions read, `L05128..L20124` (tail `L05879`, nine callees unread); 0, 1 or -1 gives 0. | High / Medium | ● active (amended) | [EXP-0680](../experiments/EXP-0680-rom1-ai-magic-reads/) |
+| MAGIC-570 | Control Spirit arm: the corpse's health maximum halved toward zero goes to Ghost `+0x96`, `+0x94` with no test or floor in the 209 instructions read, `L05128..L20124` (tail `L05879`, nine callees unread); 0, 1 or -1 gives 0. | High / Medium | ● active (amended) | [EXP-0680](../experiments/EXP-0680-rom1-ai-magic-reads/), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 
 ### MAGIC-570
 
@@ -6104,6 +6117,9 @@ Listing `evidence/n10/listings/w-L05128-0.txt` (`L05128..L20125`, 209 decoded in
 **Amends.** None. **Extends.** `MAGIC-249` (the halving is signed and rounds toward zero; its seven stores are re-read), `MAGIC-250`, `MAGIC-251`, `MAGIC-539`, `HERO-ZERO-070`, `MOVE-DOM-028`.
 
 **Amended.** `UNIT-224` ([EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/)): the zero-case sentence (the dying arm stores nothing) holds for movement byte 0 or 1 only; for byte 2 the arm stores health -1000 at the count's end.
+
+**Amended.** By `MAGIC-916`: with a mage that can heal near, the Ghost of maximum 0 does not live to be struck; the heal search divides by its maximum at
+`L00068` and the program ends.
 
 ## EXP-0680 Q5 claims
 
@@ -6966,7 +6982,7 @@ away; save at the use and after arrival and read `+0x50`, `+0x54`, `+0x58`, `+0x
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-682 | A book caster (`+0x4c` bit 2 set, `+0x68` zero) makes the training call `L02776`; Heal (id 6) then reaches the jump `L03243`, so the arm's exits come after the call if its table entry is the arm `MAGIC-465` read (Medium). | High / Medium | ● active | [EXP-0705](../experiments/EXP-0705-rom1-magic-2/) |
+| MAGIC-682 | A book caster (`+0x4c` bit 2 set, `+0x68` zero) makes the training call `L02776`; Heal (id 6) then reaches the jump `L03243`, so the arm's exits come after the call if its table entry is the arm `MAGIC-465` read (Medium). | High / Medium | ● active (amended) | [EXP-0705](../experiments/EXP-0705-rom1-magic-2/), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 
 ### MAGIC-682
 
@@ -7014,6 +7030,12 @@ record the mana word `+0x9a` and the Heal school's experience before the order a
 **Amends.** `HERO-256`: the jump at `L19086` is a five-way switch on `[ebp-0x14]` on the path to `L14298`; the
 per-spell arm is selected at `L03243`; and `[ebp-0x10]` is 0 for a caster with the book bit. `MAGIC-465`:
 `[ebp-0x10]` is read. **Extends.** `MAGIC-TRAIN-018`, `MAGIC-ARM-014`.
+
+**Amended.** `EXP-0768`, EN run (`readings-a.tsv`, Q9): a mage's book Heal at a monster whose health was written to -12 after the order reached the admission
+`R0268`, the apply `R0003`, the training call `L02776` and `R1053` with spell 6. The health went on falling by one a second. Payment of mana at that
+cast was not seen. Mana left at the admission of the companion cast (5, 212 to 207), where the apply was not reached. So such a target reaches the apply. Party
+from a save the original wrote after loading a save of another program; party values are not facts of the original. The Water word did not change, but the
+mage's Water stood at 100, so the gain of a lower school stays Unknown.
 
 ## Cast producer distance, cue class record, admission target reads, scroll Teleport message (EXP-0706)
 
@@ -8700,3 +8722,90 @@ Windows `evidence/nav/r1-rom1/q1-attach.txt`, `q1-ptick.txt`, `q1-walk.txt`, `q1
 **Confidence.** High: the attach is read whole, and the order of the visits is that of the list (`MAGIC-187`, `MAGIC-938`).
 
 **Extends.** `MAGIC-ATTACH-016`, `MAGIC-CONSUME-143`, `MAGIC-938`.
+
+## Runs of the original, set 4 (EXP-0768)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-916 | ROM1: Raise Spirit on a body with health maximum 1 makes a Ghost of maximum 0; the heal search of a mage near it divides by that maximum at `L00068` and the program ends. The 1 was a write (Medium). | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| MAGIC-914 | EN run: a Teleport asks for one sound through `L13062`, at the mage's cell after the apply, within 120 ms: three book casts on screen, one off it, four of a written scroll. Off screen, volume -10544, nothing heard. | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| MAGIC-917 | EN run: a warrior's double click on a scroll that carries no effect (two, made by the typed command) uses it up: the scroll goes to body slot 0x0e by command 0x22, leaves the pack, and nothing is cast. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+
+### MAGIC-916
+
+Launch 9, mission 10, the hero a mage with Heal. A summoned squirrel was killed (health written to -11) and its maximum `+0x96` written to 1. Row Q11 of
+`evidence/runs/readings-c.tsv`; window `R0015` in `evidence/nav/windows.tsv` and `roles.tsv`.
+
+- The apply ran at 20:20:04.593. The divide fault c0000094 at `L00068` came 0.37 s later and ended the process.
+- Window `L24821..L24822`: for each unit of the searched cells the heal routine `R0015` loads health `+0x94` and maximum `+0x96` as signed words and
+  divides the first by the second at `L00068` with no test of the maximum. The test of the word `+0x98` comes after the division.
+- `MAGIC-570` reads the halving: a maximum of 1 gives a Ghost with maximum 0 and health 0.
+- So the Ghost was never struck: the program did not live to the first blow.
+
+**Confidence.** High for the division without a test and for the fault: window and run agree. Medium for play: the maximum was a write, and no body of maximum 0
+or 1 is known from play. The Ghost's maximum and the divided unit were not read at the fault; that the divisor was the Ghost's maximum 0 is inferred from the
+write, `MAGIC-570` and the timing.
+
+**Unknown.** The Ghost's stage and the blow at it with no healer near.
+
+**Extends.** `MAGIC-570`.
+
+### MAGIC-914
+
+Launches 2 and 12. Rows Q1 and Q8 of `evidence/runs/readings-e.tsv`. The scroll was a plain one given the worn staff's effect by writes. Party from a save the
+original wrote after loading a save of another program; party values are not facts of the original. This holds for the book casts of launch 2; the scroll casts
+ran on the party of a New Game.
+
+- Hook `L13062` ran once per cast: three casts from the book with the destination on the screen, one off it, and four from a scroll. In the on-screen book
+  casts and in the first scroll cast its raw point was the destination already at the call, because the apply `R0003` had moved the caster. Three later
+  scroll casts did not move him, and the hook ran for them too.
+- Recording with the music off, a scroll cast on the screen: 0.8 s at -30 to -34 dB over a ground of -48 dB, a fall in the next 0.2 s, one piece, both channels
+  equal.
+- Volume and pan follow the destination: -742 to -873 and -444 to +296 for three places on the screen; -10544 for a cell off the screen, where nothing was heard.
+- The hook ran once per cast, so no second request at the origin passed through it. Other sound routines were not hooked.
+
+**Confidence.** High for one request per cast through this hook, at the caster's cell after the apply: `MAGIC-TELEPORT-359` and `VIDEO-SFX-089` read the hook
+and its point, and eight casts agree. Medium for the length: one clean recording.
+
+**Extends.** `MAGIC-TELEPORT-359`, `VIDEO-SFX-089`.
+
+### MAGIC-917
+
+Launch 2, a warrior, `Scroll Fire` and `Scroll Water` made by the typed `#create`. Row Q2 of `evidence/runs/readings-e.tsv`. Party from a save the original
+wrote after loading a save of another program; party values are not facts of the original.
+
+- The client takes such an item for a thing to wear, so the cast commands 0x25 and 0x26 of `AI-617` do not go out and the arm that `ITEM-259` reads is not reached.
+- The scroll does not come back to the pack.
+
+**Confidence.** Medium: one warrior, two scrolls, both from the typed command.
+
+**Unknown.** A mage; a scroll whose first effect exists and is not a spell. No such item was met in play.
+
+**Extends.** `ITEM-259`.
+
+## The effects of a dying unit (EXP-0778)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-942 | ROM1: the step that sets action 0x10 ends each effect of the dying unit by one timer call and unlinks it at once. A SAVE of the body then holds an empty list and mask 0, unless a script casts on the body later (Medium). | High / Medium | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+
+### MAGIC-942
+
+Windows `q2-*`, `q1-timer`, `q1-attach` of `evidence/windows.tsv`; `evidence/saves/effects-by-state.tsv`.
+
+- **Place.** The actor walk `R0427` calls the unit's slot. When the slot has set action 0x10, the same visit takes the unit from its Player and from the world list and puts it on
+  the dead list.
+- **The forced call.** For each effect of the list it stores count 1 and clears byte `+0x44`, then calls the timer `R0673`. The count becomes 0, so the timer calls the inverse of a
+  noncontinuous effect, clears the mask bit in `+0x144` and marks the effect retired.
+- **The unlink.** The next instructions of the same turn of the loop test the retired bit (`R2312`) and unlink the effect (`L24827..L24828`). So it leaves the list at that call, not at a later one.
+  An effect of the list has always passed the admission `R0674`, so the forced count applies to each.
+- **Before that step.** A fallen unit whose action is not yet 0x10 is still in the world list. Its slot ticks and removes effects in the ordinary way (`L16462..L16464`), and a SAVE then holds
+  them with their present counts.
+- **After it.** The dead list is not walked by the actor walk, so nothing ticks there.
+- **Saves.** In the 31 original-authored files 118 of 118 units with action 0x10 hold an empty list and mask 0; so do the 4 fallen units before that step. One living unit holds an effect.
+
+**Confidence.** High for the order and the unlink, read as instructions. The files agree with the read and do not test it: no body in them is shown to have died under an effect. The run in `MAGIC-464` (EXP-0768) agrees up to the last call of the slot and did not log the list. Medium for one case: an effect laid by a script on a body already torn down (`MAGIC-872`) would stay in the list and never tick.
+
+**Unknown.** A file with a fallen unit that still has a running effect. Run: EN original, let poison bring a unit to between -1 and -9, SAVE at once.
+
+**Amends.** `MAGIC-464`: the body of the teardown visit, which it did not read. `MAGIC-399`: its Medium on the completion of the forced call. **Extends.** `MAGIC-304`, `SAV-1787`, `MAGIC-872`.

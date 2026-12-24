@@ -45,6 +45,40 @@ Population: the 25 files of the sets 1 to 3 of `experiments/EXP-2341-rom2-saves-
 
 **Evidence.** [EXP-2372](../experiments/EXP-2372-rom2-runs-3/EXP-2372.md) question 21; `regorder.py`; `evidence/data/regplace.tsv`, `evidence/data/regentries.tsv`.
 
+## Second-game wanted player number in the character file (EXP-2374)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-910 | ROM2 (EN; RU by comparison): the next join asks for byte A +0x30 of the player's own `.a2c`. The server's loader never reads it and no client routine stores the given number (Medium: a keeping server in the same folder overwrites the file). | High / Medium | ● active (branch candidate) | [EXP-2374](../experiments/EXP-2374-last-reads-2/EXP-2374.md) |
+
+### R2-SESSION-910
+
+EN `allods2.exe`.
+
+**The way of the number.**
+
+| Step | Place |
+|---|---|
+| own file, A +0x30 | client loader `L2.01814` stores it at list object +0x88 (`L2.22403`), which is app +0x4d8 |
+| join record type 2 | byte 1 of dword +0x12 is that word (`L2.22404`) |
+| server | the join `L2.00197` takes it as the wanted number, 0 means the lowest free one of 1 to 15 (R2-ENGINE-773) |
+
+- **The server's file.** The server writer stores the given number in A +0x30 (R2-SESSION-514). The server loader `L2.01818` does not read the byte. A server file therefore has no effect on a later number.
+- **Writers of the client word.** The loader, the `:N` suffix of a name (1 to 16, else 0; list page `L2.22405`, New Character `L2.21381`) and a clear (`L2.22406`). A search of the displacements 0x88 and 0x4d8 and of the immediate 0x4d8 shows no store of a received number.
+- **Client writes.** All three writers of the own file put the word back as it was read. So the own file keeps the number of its `:N` suffix, or 0.
+
+**One folder for both.** A server that keeps characters (Session +0x1a8 = 0, a box of the server-only page) writes the file `%u%u.a2c` into its current folder. The own file has the same name. If a client on the same machine uses that folder, the server's file takes the place of the own one, and the next join asks for the server's number (Medium: composed, no run). A usual host has +0x1a8 = 1 and writes no such file.
+
+**RU.** The loader differs by field offsets and by one added block that tests list object +0x64; the full write and the write at Esc differ by offsets and one added test; the server loader is equal. The RU join record takes the byte from app +0x4f0.
+
+**Confidence.** High for the reads, the writers and the server loader. Medium for the case of one folder.
+
+**Amends.** R2-SESSION-514 (the use of A +0x30 after a client load).
+
+**Builds on.** R2-ENGINE-773, R2-ENGINE-1841, R2-ENGINE-2630, R2-ENGINE-2633, R2-ENGINE-5285, R2-ENGINE-6114.
+
+**Evidence.** [EXP-2374](../experiments/EXP-2374-last-reads-2/EXP-2374.md) question 4; `evidence/reads.tsv` 401 to 410, `evidence/pairs.tsv`.
+
 ## Mission save fields and their restore (EXP-2238)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -6573,6 +6607,8 @@ offsets of the server writer's fields.
 **Amended.** R2-SESSION-670: a new multiplayer character's A+0x2f is 5 (creation stores `this+0x30` = 1, the Detail
 Accept arm ORs 4). R2-ENGINE-2630: after a client load the join submit reads `this+0x30` bit 0 and sends packet 0x48
 (statistics) when it is set, else uploads the file; the server loader's row mapping is read and equals the client's.
+
+**Amended.** R2-SESSION-910: the own file's A+0x30 is the number the next join asks for; no server routine reads the byte.
 
 **Evidence.** [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) question 2;
 `evidence/generated/scans/en-switch-loader-L2.08800.txt`, `en-switch-template-L2.08802.txt`;

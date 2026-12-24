@@ -812,7 +812,7 @@ power range the word can wrap; that case is Unknown. — MAGIC-446, TERR-FOG-081
 
 ## Poison on a body and Heal at a hostile unit
 
-A body's attachments tick before the health branch, so poison keeps lowering a fallen unit's health; health at or below -10 sets the terminal action only once the death countdown has ended (High for the branches; per-call counts Medium). — MAGIC-464
+A body's attachments tick before the health branch, so poison keeps lowering a fallen unit's health; health at or below -10 sets the terminal action only once the death countdown has ended (High for the branches; per-call counts Medium). In one EN run a body at -3 lost 2 at every eighth tick, nothing in between, and died on the tick after -9 (Medium). — MAGIC-464
 
 A hero mage's book Heal at a hostile unit has paid its mana at admission and, under the prelude's gate, trains the school before the per-id dispatch; the Heal arm's diplomacy test then skips the heal (Medium: polarity from the diplomacy filter, admission target tests unread). A zero amount still calls the healing helper. — MAGIC-465
 
@@ -838,12 +838,11 @@ At a cast release the stored target `actor+0x5c` is passed as is; the prelude of
 
 Of the shipped weapon spells, Fire Arrow, Lightning and Stone Curse read the target's virtual predicates `vt+0x2c` and `vt+0x34`, its owner and, for Stone Curse, the word `+0xca` at application, and, in the bodies read, no distance or sight; Prismatic Spray's selector ranks by distance and gates by visibility; the transport flight of Fire Arrow and Lightning is unread (MAGIC-645, Medium).
 
-A book caster (`+0x4c` bit 2 set, `+0x68` zero) makes the school-training call `L02776` (guards and branches read
-in MAGIC-682; the span `L21838..L05223` is the read of MAGIC-465, unread in MAGIC-682); Heal
-(id 6) then reaches the per-spell jump `L03243` through `L21855`, and the Heal arm's exits at health -10 or below
-and at `+0x98` zero come after the call if the id-6 table entry is the arm MAGIC-465 read (Medium; MAGIC-404 reads the
-entry as `L03244`). Whether a target at -10 or below reaches the apply is unread (MAGIC-682, High / Medium;
-MAGIC-465, HERO-256). — MAGIC-682, MAGIC-465, HERO-256
+A book caster (`+0x4c` bit 2 set, `+0x68` zero) makes the school-training call `L02776` (guards and branches read in MAGIC-682; the span `L21838..L05223`
+is the read of MAGIC-465, unread in MAGIC-682); Heal (id 6) then reaches the per-spell jump `L03243` through `L21855`, and the Heal arm's exits at health
+-10 or below and at `+0x98` zero come after the call if the id-6 table entry is the arm MAGIC-465 read (Medium; MAGIC-404 reads the entry as `L03244`). In one
+EN run a target at -12 reached the apply and the training call and was not healed (mana was seen to leave only at a cast whose apply was not reached); the gain
+of a school below 100 was not seen (MAGIC-682, High / Medium; MAGIC-465, HERO-256). — MAGIC-682, MAGIC-465, HERO-256
 
 The dead-list word `[[L00285]+0x14]+0xc` that Control Spirit and the phase-12 pass `R0860` both test for zero before walking has one writer found in four zones, `L22079` in the game data load `R0119`, which stores the list built by `R0120` or 0 on the arm that skips the constructor (condition unread); that the stored-to object is the session object's `+0x14` target is not read; whether the word is 0 while a mission runs is Unknown (`UNIT-260`, Medium; it amends `MAGIC-539` and `MAGIC-657`).
 
@@ -879,6 +878,8 @@ The teardown, the retire pass and the walkers of the World effect list do not cl
 counted). The tick applies the payload if the body still has an owner, skips it if not, and ends the effect in
 both cases (MAGIC-901, High / Medium).
 
+A Ghost of maximum 0 ends the program when a mage with Heal is near: the heal search divides by the maximum. — MAGIC-570, MAGIC-916
+
 ## Bounds of a protection and the end of one of two effects (first game)
 
 The derive of a Human stores each of the five protections as trunc(Spirit/2) plus the modifier word, held between 0 and min(100, Spirit/2+70). The modifier word itself has no
@@ -890,3 +891,4 @@ the part the bound hid. A second timed effect with the same id replaces the firs
 - First game: a lasting effect laid on a unit in step R first runs in the effect pass of step R+1, before any unit of that step, and the target's property changes in that same call (MAGIC-938, High, amending MAGIC-435 and MAGIC-702).
 - First game: a point, scroll or weapon spell released in step R changes its target in R+1, a projectile after its flight, a cloud at its first pulse, R+2 or later. A worn item or a potion acts in the step of its own command (Medium) (MAGIC-939, High / Medium).
 - First game: two effects of one spell laid on one unit in one step both wait. In the next effect pass the first attaches its copy; the second gives that record its time and, unless the second is continuous, its amount, and links nothing (MAGIC-940, High).
+- First game: the step that sets action 0x10 ends each effect of the dying unit by one timer call and unlinks it at once. A SAVE of the body then holds an empty effect list and mask 0, unless a script casts on the body later (Medium) (MAGIC-942, High / Medium, amending MAGIC-464 and MAGIC-399).

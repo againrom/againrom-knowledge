@@ -42,3 +42,14 @@ In `R0037`, health 0 takes the wind-down arm: action and state 0; with `+0x13c` 
 
 Runtime member offsets identify original in-memory fields. Wire offsets and
 byte order are stated separately in the relevant layouts.
+
+EN run: `#summon hero` with `F_Kadagan` and with `M141_MageTooth` makes persons of drawn classes 0x22 and 0x24. SAVE and LOAD keep figure, class, place and
+health. — UNIT-747 (Medium)
+
+EN run: the five skill words at `+0xaa` of two placed persons of mission 41 held 70 five times (unit 38) and 50 five times (unit 40) at the first tick and 9 s
+later; word 0 was 0x14. — UNIT-749 (Medium)
+
+EN run: a unit a script took off the map leaves nothing in its cell: no figure, no map dot, no pointer change, no id under the pointer. An attack order there
+goes out as a move and the hero walks onto the cell. — UNIT-750 (Medium)
+
+- First game: a script stores defence or absorption in the live word only. A person loses it at his next derive, as at a protection's start and end; a creature keeps it through a derive. A SAVE writes the live word and LOAD restores it (UNIT-786, High / Medium).

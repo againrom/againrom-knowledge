@@ -520,9 +520,9 @@ as target, had an empty Withdraw list after the filter in 59 of 59 tests, and st
 - The direct calls of the teardown from `L04740` to its return include no cell, slot, claim, plane or on-map-list
   routine; callees and virtual targets are unread, so that the claim bits and later slots stay set after an early
   release is Medium (MOVE-332, MOVE-309).
-- A Stand Ground setter that replaces pending row 8 or 9 leaves the scroll item in `actor+0x68` and the parked Spell in
-  `+0x44`; on the player's path the dispatcher helper `R0014` runs first and may clear `+0x64` and `+0x68` (AI-1360,
-  AI-351).
+- A Stand Ground setter that replaces pending row 8 or 9 leaves the scroll item in `actor+0x68` and the parked Spell in `+0x44`; on the player's path the
+  dispatcher helper `R0014` runs first and may clear `+0x64` and `+0x68` (AI-1360, AI-351). In one EN run `+0x44` read 0 on the approach, before Stand
+  Ground, so the parked Spell was not found there (AI-1360).
 - The near search aimed at a cell whose dynamic plane byte meets the mover mask (the equivalence with terrain closure
   is Medium, AI-943) never labels it; picker A returns the least-labelled cell of the first ring 1..7 holding a label,
   else no route is built (AI-1362).
@@ -920,7 +920,7 @@ Second game, common set 2:
 - Second game: the multiplayer character page prints section E +0x10 as gold, +0 as Monsters Killed, +4 as Players Killed and +0xc as Died; nothing for the New Character row (R2-ENGINE-5858, High / Medium, amending R2-SESSION-517).
 - Second game: Rename on the multiplayer character page edits the text after the bar in the row itself; the limit is the width (under 198 points), Enter stores, Escape drops, and an ending `:N` with N from 1 to 16 is cut and stored as a number (R2-ENGINE-5860, High / Medium, amending R2-ENGINE-3932).
 - Second game: in the multiplayer character list the top and bottom pictures of the column do not move with the rows; they light only under the pointer when there is a row above or below; New Character is drawn in the common ink; when the pictures light is read in EN only (R2-ENGINE-5861, High).
-- Second game: in teamplay of the RU server each team has a rune (Quest RuneF, Quest RuneA) that the server lays on the team's start cell; the enemy's one is no item for its carrier but a mark in the session: it refuses him the five scroll kinds, Teleport, Stone Curse and Invisibility, and scores `flagscore` for his team when he comes within 2 cells of his own start cell; the shipped `srv.cfg` leave `flagscore` unset, so 0 (Medium) (R2-ENGINE-5863, High / Medium, amending R2-ENGINE-5615, R2-ENGINE-4566).
+- Second game: in teamplay of the RU server each team has a rune (Quest RuneF, Quest RuneA) that the server lays on the team's start cell; the enemy's one is no item for its carrier but a mark in the session: it refuses him the five scroll kinds, Teleport, Stone Curse and Invisibility, and scores `flagscore` for his team when the hero of the player in the carrier word, whichever unit took the rune (R2-ENGINE-6260), comes within 2 cells of his own start cell; the shipped `srv.cfg` leave `flagscore` unset, so 0 (Medium) (R2-ENGINE-5863, High / Medium, amending R2-ENGINE-5615, R2-ENGINE-4566).
 
 ## Commands and defence around a SAVE and a mission entry (first game)
 
@@ -957,6 +957,24 @@ Second game, common set 2:
   (TRIG-275, High / Medium).
 
 ROM2 EN shop spell book is the mission's: icons, covers, popup; a left press picks. A double click on ten cells sends 0x1e for a book spell and 0x25, spending a scroll, for a carried one (shop effect Medium). RU sender not read (R2-ENGINE-5837, High / Medium).
+
+In EN runs of the original:
+
+- After a cast at a cell (also his own) a mage with a standing attack order goes back to his first victim with no new order; without one he stands until an
+  enemy comes near; a cast at a unit was not made (AI-1638, Medium).
+- One hero mage with his staff taken off took an attack order and stood; the attack began when the staff was put back on (AI-1639, Medium).
+- A unit with a book and no Heal that defends a hurt unit ends the program at `L18495` (AI-1640, High / Medium).
+- A summoned bat over its ground target did not move: it turned to heading 0xE0 and struck from its place (AI-1641, Medium).
+- One book order of an attack spell is one cast (a Heal order gave three casts); a target written dead on the walk gets one cast at its body (AI-1642, Medium).
+- A Move whose member cell was written to 0 during the walk goes on past the ordered cell; the read aim is cell 0,0, not reached in the run (AI-1643, Medium).
+- A Stand Ground on the way to the target of a scroll ended the program at `L21185`: the return of the scroll reads through `+0x64`, which was 0 (AI-1644,
+  AI-1360, High / Medium).
+- With a mage that can heal near, a Ghost of maximum 0 ends the program: the heal search divides by the maximum at `L00068` (MAGIC-916, MAGIC-570, High /
+  Medium).
+- A book Heal at a unit at -12 reached the apply and the training call and healed nothing; mana was seen to leave only at a cast whose apply was not reached
+  (MAGIC-682, High / Medium).
+- A click on a hired man with an item in the hand drops the item on the ground and selects him (MENU-524, High / Medium).
+- The lift of a worn item needs a move point on the picture of the item (TOWN-774, Medium for the run).
 
 - Second game: the network New Character page changes the face by two 32 x 32 arrows of the hero panel at (481, 205) and (599, 205); each release steps one list per class and sex and wraps; before a click, with the record's face 0, the start row's face stands, the list's first (Medium) (R2-ENGINE-5900, High / Medium, amending R2-ENGINE-5226).
 - Second game: the character list's arrows are 80 x 60 at (280, 0) and 80 x 52 at (280, 392); a press moves the selection one row and stops at the ends; RU lights them as EN does (R2-ENGINE-5901, High, amending R2-ENGINE-5861).
@@ -1014,7 +1032,7 @@ The heading of the zero vector is 224 and the distance is 1, so the in-position 
 - Second game: the name field of the multiplayer character list is in font4, x 216 to 422 of the page, 20 high. In EN no routine tests the length: first part, bar and name of 32 bytes or more write over the flags of the character file, of 36 over the class too, of 40 over a saved pointer (the end of the program: Medium); RU cuts the typed name to 11 characters (R2-ENGINE-6140, High / Medium, amending R2-ENGINE-5860, R2-ENGINE-3932).
 - Second game: after an arena round (reason 3) the RU client closes its connection as the window opens; after OK the mission ends and the connect window opens, where the player must press OK; no routine read joins the next map by itself (Medium) (R2-ENGINE-6141, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-5761, R2-ENGINE-5766).
 - Second game: in teamplay (RU a2server) side 0 starts at the map's first start cell and side 1 at the second, with no test of the count; with one cell side 1 takes the word behind the list (Medium: heap), and a zero coordinate gives random ones from 30 to 99 (R2-ENGINE-6143, High / Medium, amending R2-ENGINE-5863, R2-ENGINE-5902).
-- Second game: the RU client draws score record 0xc2 in a panel at (10,20) that key W toggles in a score game from the server list; in the arena F2 or the panel's button opens the full list (R2-ENGINE-6144, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-5761).
+- Second game: the RU client draws score record 0xc2 in a panel at (10,20) that key W toggles in a score game from the server list; in the arena F2 or control 5 of the game menu opens the full list (R2-ENGINE-6259; the older clause on a button of the panel is retracted) (R2-ENGINE-6144, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-5761).
 - Second game: notices 0x100 to 0x107 of the runes are rows 0xc2 to 0xc9 of patch.txt; units of the map players `Red` and `Blue` count kills for the sides; who takes a sack with a rune gets the rest of the sack (RU) (R2-ENGINE-6145, High / Medium, amending R2-ENGINE-5615, R2-ENGINE-5863, R2-ENGINE-5760).
 - Second game: unit word +0xa0 is the largest mana +0x9c while the unit has no owner, else +0x9c x Player +0xa5c (95) / 100, rounded down; a new hero's word is full until his first recompute after he has an owner, as at a change of gear (R2-ENGINE-6146, High / Medium, amending R2-ENGINE-5853).
 - Second game: a numbered group is a bit of client unit +0x88. After a won campaign mission the party units (bit 0 of +0x1b8 as the party: Medium) stay with their numbers, and the town file lists their ids; after a loss or at the main menu the numbers are gone. Ctrl+digit takes a unit's other number away (R2-ENGINE-6149, High / Medium, amending R2-SESSION-577, R2-ENGINE-3087, R2-ENGINE-6021).
@@ -1062,3 +1080,17 @@ The heading of the zero vector is 224 and the distance is 1, so the in-position 
 - Second game: the victory routine stores no command or movement byte of a kept member. The town save carries his cast or step under way in command `+9`; the unit's own action words are cleared (R2-ENGINE-6253, High / Medium).
 - Second game: the pending command and the queued target words of a kept member stay as old addresses that name no record of the town save; the unit's own target words are 0 (R2-ENGINE-6254, High, amending R2-ENGINE-2392).
 - Second game: in 25 original saves only the root of the REG section is in name order, with header flags 0x11; no section is flagged as sorted, and three are out of name order. This agrees with the walk of R2-ENGINE-2480 (R2-SESSION-900, High / Medium).
+- Second game: in 25 EN saves of the original the root block of the named-value store is in name order and flagged, and no other parent is flagged (R2-ENGINE-5930, High / Medium, amending R2-ENGINE-2480 and R2-ENGINE-2462). The files are those R2-SESSION-900 reads, so the two are not independent evidence.
+- Second game: in a run of the EN original the dword `0x6cc4a8` that picks the arm of the name compare is 0 in the menu and in a mission (R2-ENGINE-5942, High, amending R2-ENGINE-2483).
+- First game: a script stores defence or absorption in the live word only. A person loses it at his next derive, as at a protection's start and end; a creature keeps it through a derive. A SAVE writes the live word and LOAD restores it (UNIT-786, High / Medium).
+- First game: no code read writes a creature's authored Shooting byte after placement (Medium: no block copy); a person loses it at his first derive. The two mission-110 files read that hold 0 have no recorded writer (UNIT-787, High / Medium / Unknown, amending UNIT-352).
+- First game: the step that sets action 0x10 ends each effect of the dying unit by one timer call and unlinks it at once. A SAVE of the body then holds an empty effect list and mask 0, unless a script casts on the body later (Medium) (MAGIC-942, High / Medium, amending MAGIC-464 and MAGIC-399).
+- First game: both Group setters write a destination for every member. Script and command joins build a new Group and an Outpost rebuild ends in guard; no decoded shipped map is found to reach a member without a destination (Medium) (AI-1664, High / Medium, amending AI-1473).
+- First game: an equipment command does not stop a running strike or cast. Its release can fall in the unit walk of the same step, after the command and before the client changes the class; the picture of the shot already has the new class on the local path (Medium: delivery). A person placed by the map gets both messages at the entry (Medium) (ANIM-602, High / Medium / Unknown, amending MISSION-108 and MAGIC-426).
+- First game: the steps of a host stop neither for the pause key nor for an open window, with or without other players (SESSION-363, High).
+
+- Second game: any unit that a player orders to pick up takes a rune, not only a hero, and loses its timed effects. The return is scored at the cell of that player's hero, whichever unit took it, and the refusals go by the player number. When any unit of that player dies, the rune falls into the sack on that unit's cell (RU a2server) (R2-ENGINE-6260, High / Medium, amending R2-ENGINE-5863 and R2-ENGINE-6145).
+- Second game: an event text that comes while a Shop or Inn page is open is drawn at once above the darkened page and takes mouse and keys; its close gives both back to the page. Further texts wait until the page is left (R2-ENGINE-6261, High / Medium, amending R2-ENGINE-5138).
+- Second game: a player alone on the map he hosts cannot pause: the Pause key and the stop under an open window need the campaign, and no routine of the tick chain tests the number of players (their callees: Medium) (R2-ENGINE-6262, High / Medium, amending R2-ENGINE-1181 and R2-ENGINE-5011, which is partially retracted in another clause).
+- Second game: when a player connects to a running map the others read main.txt rows 0xcc, name, 0xcd (new) or 0xce, name, 0xcf (his name was still on the server) for 5000 ms, without a sound; one who returns reads rows 0xd0, name, 0xd1 (R2-ENGINE-6263, High / Medium).
+- Second game: the number a player asks for at the next join is byte A +0x30 of his own `.a2c`; the server's loader does not read that byte and no client routine stores the given number (Medium: a server that keeps characters in the same folder overwrites the file) (R2-SESSION-910, High / Medium, amending R2-SESSION-514).

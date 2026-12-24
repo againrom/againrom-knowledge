@@ -697,3 +697,12 @@ In one EN run four Heal casts whose target read 380 at the apply (one cast after
 - The client sends a cast order without a look at the caster's mana. The server's refusal sends nothing, and the order is tried again (MAGIC-897, High / Medium).
 - A scroll used between the start and the release of a staff blow is lost when no further command or death comes before the release. The release overwrites `+0x68` with the staff. The scroll's Spell is cast later and
   the mage pays its mana, since `+0x68` is then 0 (MAGIC-896, High / Medium).
+
+ROM1: Raise Spirit on a body with health maximum 1 makes a Ghost of maximum 0; the heal search of a mage near it divides by that maximum at `L00068` and the
+program ends. The 1 was a write (Medium). — MAGIC-916 (High / Medium)
+
+EN run: a Teleport asks for one sound through `L13062`, at the cell the mage stands on after the apply, within 120 ms of it, from the book and from a scroll
+whose effect was written. Off the screen it was asked at volume -10544 and nothing was heard. — MAGIC-914 (High / Medium)
+
+EN run: a warrior's double click on a scroll that carries no effect uses it up: the scroll goes to body slot 0x0e by command 0x22, leaves the pack, and nothing
+is cast. — MAGIC-917 (Medium)

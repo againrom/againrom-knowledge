@@ -674,7 +674,7 @@ Coordinates are shifted arithmetically by 8; R1145 keeps low8 x/y/r. The radius0
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-163 | Unit LOAD restores health `+0x94` and maximum `+0x96` as stored and SAVE writes them as held; no LOAD step read rescales them. Both Troll.3 of the inputs keep maximum 1152 through the original's LOAD and SAVE. | High | ● active (branch candidate) | [EXP-0576](../experiments/EXP-0576-difficulty-weapon-spell/) |
-| UNIT-164 | The drawable fill scales the prototype maximum by `+0x84`, which holds the head value while LOAD's client loop runs; Medium that the card shows the fill built there. Troll.3 (prototype 768): 1152 under head 3, 768 under head 2. | High / Medium | ● active (branch candidate) | [EXP-0576](../experiments/EXP-0576-difficulty-weapon-spell/) |
+| UNIT-164 | The drawable fill scales the prototype maximum by `+0x84`, which holds the head value while LOAD's client loop runs; Medium that the card shows the fill built there. Troll.3 (prototype 768): 1152 under head 3, 768 under head 2. | High / Medium | ● active (amended, branch candidate) | [EXP-0576](../experiments/EXP-0576-difficulty-weapon-spell/), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 
 ### UNIT-163
 
@@ -736,6 +736,11 @@ overwrite (768). They do not say which troll the owner looked at.
 **Unknown.** Whether a later server message replaces the drawable's figure with
 the actor's own words (UNIT-PANEL-011); the dispatch arm that reaches `L03117`
 and the caller chain that creates each loaded unit's drawable.
+
+**Amended.** `EXP-0768`, EN run (`readings-d.tsv`, Q14): a Troll.3 entered with the words `campaign+0x65c` and server `+0x84` written to 0 and 1 (Easy) has 506
+of 506. The words written to 2 and 3 before the LOAD read 0 and 1 after it (`SAV-1270`), and the card says 506/506 before the SAVE and after the LOAD. Words
+written between SAVE and LOAD therefore did not reach the card: the LOAD restored 0 and 1 (Medium; no change through the game's own control was tried). The
+mission was entered by writing the mission word and start cell.
 
 ## Installed usable structure pools and saved use state
 
@@ -2025,7 +2030,7 @@ double-click rectangle; note which item is used. Double click a worn piece with 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-351 | ROM1 placed Human is derived again (`vt+0x50`) by load change `R0451`, weapon attach and removal, revive `R0672`, training `R0838`, effect tail `L06977`, walks over its Player's units; class 0x21..0x3f also by skill gain. | High / Medium | ● active | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md) |
-| UNIT-352 | ROM1 spawner stores each nonzero skill byte 1..5, with no test of the others, only in `+0xa8+2i`; the next Human derive, or for class 0x21..0x3f an experience call `R0810`, copies the base words `+0x116+2i` over all five. | High / Medium | ● active | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md) |
+| UNIT-352 | ROM1 spawner stores each nonzero skill byte 1..5, with no test of the others, only in `+0xa8+2i`; the next Human derive, or for class 0x21..0x3f an experience call `R0810`, copies the base words `+0x116+2i` over all five. | High / Medium | ● active (amended) | [EXP-0724](../experiments/EXP-0724-rom1-ai-6/EXP-0724.md) |
 
 ### UNIT-351
 
@@ -2106,6 +2111,8 @@ heavy item.
 **Amends.** `UNIT-321`: the clause that skills lie outside the derive is withdrawn.
 
 **Extends.** `UNIT-PLACESKILL-086`, `UNIT-PLACEFRONTIER-099`, `HERO-SKILL-009`, `HERO-SKILLUP-073`.
+
+**Amended.** `UNIT-787`: two original-authored files of mission 41 hold the spawner's store before any derive, 70 and 50 in all five live words over base words 20, 20, 0, 0, 0.
 
 ## Actor construction facts for three divergence questions (EXP-0719)
 
@@ -3556,7 +3563,7 @@ moved by the minimap.
 |---|---|---|---|---|
 | UNIT-385 | EN run, health words poked before the SAVE: in the LOAD's state message the drawable's `+0xfc` went from 0 to 90 (own hero, maximum 145) and from 30 to 12 (hostile goblin, maximum 30), each the actor's own `+0x94`. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
 | UNIT-386 | EN runs: two double clicks across the edge of two pack cells took the index under the second point (one was followed by a use); a worn piece double-clicked with the pack scrolled by 1 and by 3 went into the first visible slot. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
-| UNIT-387 | EN run: after LOAD the script lookup `R0507` of number 51 returned the map unit that a health poke had brought below 0 before the SAVE (health -6, body still present). | Medium / Unknown | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
+| UNIT-387 | EN run: after LOAD the script lookup `R0507` of number 51 returned the map unit that a health poke had brought below 0 before the SAVE (health -6, body still present). | Medium / Unknown | ✔ promoted (amended) | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 | UNIT-388 | EN run: orc archers (class 65: ShootDelay 22, `+0x100` 20) built 152 of 152 paired shots at phase 22, Goblin_Sling (79: 10, 6) 33 of 33 at phase 10, so a `+0x100` below ShootDelay does not drop the shot. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
 | UNIT-389 | EN runs, mission 151: unit 205, target of the script's Stone Curse and Bless, starts with authored `+0xc0` 240 and protections 100; the first effect applied to it, by sub-tick 11, runs the derive; then they read 0 and five times 8. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
 
@@ -3610,6 +3617,9 @@ Table `evidence/derived/resolver.tsv`.
 **Unknown.** The binding of a number whose actor has left the unit list.
 
 **Extends.** `UNIT-342`, `UNIT-BIND-131`.
+
+**Amended.** By `SAV-1968`: a unit whose body was gone before the SAVE (death by a write) is found by its number after the LOAD, though it is not in the actor
+list.
 
 ### UNIT-388
 
@@ -4666,3 +4676,120 @@ followed by the register that holds the list.
 **Unknown.** Whether the memory of the units taken off is ever freed; no free was met in the pass. Whether the tick of a Ghost ends it: that tick was not read.
 
 **Extends.** `SESS-248`, `MAGIC-219`, `MAGIC-249`, `AI-719`, `PARTY-CARRY-005`.
+
+## Runs of the original, set 4 (EXP-0768)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-747 | EN run: `#summon hero` with `F_Kadagan` and with `M141_MageTooth` makes persons of drawn classes 0x22 and 0x24. SAVE and LOAD keep figure, class, place and health. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| UNIT-749 | EN run: the five skill words at `+0xaa` of two placed persons of mission 41 held 70 five times (unit 38) and 50 five times (unit 40) at the first tick and 9 s later; word 0 was 0x14. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| UNIT-750 | EN run: a unit a script took off the map leaves nothing in its cell: no figure, no map dot, no pointer change, no id under the pointer. An attack order there goes out as a move and the hero walks onto the cell. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+
+### UNIT-747
+
+Launch 6, mission 10. Rows Q24 of `evidence/runs/readings-a.tsv`.
+
+- Before the SAVE and after the LOAD: type 0x22 with health 70 at 16,67 and type 0x24 with health 163 at 18,66. The pictures of the two moments show the same figures.
+- A creature is made by `#summon <count> <catalogue name>`: `Bat_Sonic.4` and `Squirrel.4` worked, `Squirrel.1`, `Bat_Sonic.1` and
+  `Bat` made nothing.
+
+**Confidence.** Medium: two of the persons, one run.
+
+### UNIT-749
+
+Launch 4, mission 41, both of drawn class 0x18 with maximum health 31. Row Q28 of `evidence/runs/readings-a.tsv`. The mission was entered by writing the mission
+word and start cell.
+
+- The six words at `+0xa8`: 0x14, then five times 0x46 for unit 38; 0x14, then five times 0x32 for unit 40. The five words after
+  word 0 hold the value.
+
+**Confidence.** Medium: two persons, one run.
+
+**Unknown.** A record with a lone 3, creature and person: mission 110 was not entered.
+
+### UNIT-750
+
+Launch 4, mission 60, units 168 at 84,107 and 70 at 16,23. Rows Q35 of `evidence/runs/readings-a.tsv`. The mission was entered by writing the mission word and
+start cell. Party from a save the original wrote after loading a save of another program; party values are not facts of the original.
+
+- Neither unit is in the server's actor list after the start trigger.
+- The cell in sight, and the cell explored but out of sight: nothing is drawn. The view's hovered id is 0 with the right cell under the pointer. The pointer is the one of empty ground.
+- The click sends opcode 0x16 with the cell; the hero stood on 84,107 afterwards.
+- The return: when the sacks were taken the unit was back at 16,23 with health 480 of 480, drawn, with bar, dot and card. The run did not have a hero on that cell then.
+
+**Confidence.** Medium: one run. The client flag 0x80 for such a unit is read in `UNIT-712`.
+
+**Unknown.** The return onto a cell where somebody stands.
+
+**Extends.** `UNIT-712`.
+
+## A script value of absorption; the skill words of a placed unit (EXP-0778)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-786 | ROM1: a script stores defence or absorption in the live word only. A person loses it at his next derive, as at a protection's start and end; a creature keeps it through a derive. A SAVE writes the live word and LOAD restores it. | High / Medium | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+| UNIT-787 | ROM1: no code read writes a creature's authored Shooting byte after placement (Medium: no block copy); a person loses it at his first derive. The two mission-110 files read that hold 0 have no recorded writer. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+
+### UNIT-786
+
+Windows `q1-*` of `evidence/windows.tsv`.
+
+- **The store.** Script instant 34 (`R0873`), selector 16, stores the low word of its first parameter in live `actor+0xc0`; selector 15 stores in `+0xbe`. It then
+  announces the unit. No modifier and no base word is written, and nothing marks the value as a script's.
+- **Effects that derive.** The start (`R0565`) and the end (`R1004`) of an attached effect of any id but 8, 12 and 17 call the property routine `R0843` with plus 1 and
+  minus 1; all its arms end in one tail (`L06977`, `ITEM-EFFARM-146`), which calls the derive slot `+0x50` of the target. Ids 8 (at its start), 12 and 17 (at both) return
+  without that call. A continuous effect's expiry calls no inverse.
+- **Person.** The derive `R0280` clears the 22 bytes from `+0xbe` (`L22480`), adds the modifiers from `+0xd4` on (`L03969`) and raises a negative absorption to 0
+  (`L22482`). So the script's value is gone at the first run of the protection, stays gone after its end and after each later derive. What stands there is the
+  modifier word `+0x100`: the worn items and the running effects.
+- **Creature.** The derive `R0836` writes only `+0xa0`. The script's value stands after the laying, after the end and after a derive.
+- **Which effect.** The five sphere protections (kinds 20 to 25) write the modifiers `+0x102..+0x10c` only. Kind 16, absorption, writes the modifier `+0x100` of a person, but adds
+  its signed amount to the live word of a creature (`L24835`). A script store during such an effect is therefore lowered by the amount when the effect ends.
+
+  | target | after the script | after the laying | after the end | after a later derive |
+  |---|---|---|---|---|
+  | person | V | modifier sum | modifier sum | modifier sum |
+  | creature, sphere protection | V | V | V | V |
+  | creature, absorption of amount A | V | V + A | V | V |
+
+- **SAVE and LOAD.** One routine (`R1630`) carries the raw 22 bytes from `+0xbe` in both directions, so the value of the moment is written and comes back. No derive is called
+  by the LOAD bodies (`SAV-HUMLOAD-445`); the file of `SAV-1128` that the original saved again holds 200.
+
+**Confidence.** High for the store, the two derives, the tail and the save. Medium that no caller outside these windows derives a person between LOAD and his next effect or item change.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `AI-999`, `TRIG-PROPERTY-036`, `SAV-1128`, `UNIT-321`, `UNIT-389`, `MAGIC-484`, `SAV-1031`, `SAV-HUMLOAD-445`, `ITEM-EFFARM-146`.
+
+### UNIT-787
+
+Windows `q6-*` of `evidence/windows.tsv`; `evidence/census/skills.tsv`; `evidence/saves/skills-*.tsv`.
+
+- **Census of the maps.** 33 decoded RU maps with 3,991 units and 38 EN maps with 8,094 units (one RU map, `Horror.alm`, was not decoded). In each root 119 records hold a skill
+  byte, and 115 of them hold only the Shooting byte, value 3: 28 on map 110 and 87 on map 120. On map 110 eleven are creatures (units 7, 9, 16, 47 to 54) and 17 persons.
+- **Writers of live Shooting `+0xb2`**, from the census of the displacements `0xa8..0xb2` and of the addresses of the block:
+
+  | Routine | When | Whom |
+  |---|---|---|
+  | constructors | before the placement | all: 0 |
+  | `R0184` | class constants, before the authored bytes | classes with a shot |
+  | `L12755` in the spawner | byte not 0 | placed units: the authored value |
+  | `R0280`, `R0825`, `R0838` | derive and raise | persons |
+  | `R0810` | experience | classes 0x21 to 0x3f |
+  | `R0837` | build of a hero | heroes |
+  | `L04521` | temporary caster | not a placed unit |
+  | `R0210` | LOAD | the saved words |
+
+  None of those after the spawner but LOAD takes a creature: no writer read after the spawner makes a creature's 0. So 3 stands in the first SAVE of a creature, and in that of a person until his first derive, which copies the base words
+  `+0x116..+0x120`.
+- **Witness.** In two original-authored files of mission 41 (`99168dca43e8`, `e0515abeb683`) persons 38 and 40, whose records hold 70 and 50 in every byte, hold 70 and 50 in all
+  five live words, with base words 20, 20, 0, 0, 0. That is the spawner's store before any derive. An EN run saw the same ten values at
+  the first tick and 9 s later (`UNIT-749`, Medium).
+- **The zeros.** The only mission-110 saves known are the five files of `SAV-1254`. Two were read here; all eleven creatures hold 0. No mark or claim shows which program
+  started that mission, and the Building records carry bytes that `UNIT-392` could not give to the original. They are no evidence of an original writer.
+
+**Confidence.** High for the writers with a displacement and for the witness. Medium that no block copy through a computed address writes the words.
+
+**Unknown.** An original file of a fresh mission 110. Run: EN original, start mission 110, SAVE at once, read `+0xb2` of units 7, 9, 16 and 47 to 54. The value 3 is expected.
+
+**Amends.** `UNIT-352`: its store has an original witness. **Extends.** `UNIT-392`, `SAV-1254`, `UNIT-749`.

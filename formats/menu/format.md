@@ -756,7 +756,7 @@ not read. — MENU-243
   panel returns it to the pack; the map drops it. The minimap and button panels clear the hold with no command,
   and gold released there leaves the client's purse reduced. — MENU-460
 - A worn item is lifted by the first move with the button held, unless the lift refuses: a foreign unit, or the two lowest slots in draw
-  state 3, 7 or 8. Released on the panel it is worn again; if the panel refuses, it goes to the pack. — TOWN-774
+  state 3, 7 or 8. Released on the panel it is worn again; if the panel refuses, it goes to the pack. The point of the move must lie on the picture of the item; a mage's staff comes off the same way (one EN run). — TOWN-774
 - The experience row of the sheet prints the experience total, for hero and mage the sum of the six skill experiences, with no limit, at level 7 and for a drawable with flag bit 0.
   A hired unit has no such row (Medium). — UNIT-662
 - The unit sheet uses level 7 for the local player's hero and 0 (name and side label) for another player's, except a player who holds the local
@@ -891,6 +891,20 @@ Gold in the hand stays there through Escape and F1 to F3, and the saved purse ho
 On the first generator page Tab and the arrows move only the focus and Backspace deletes a letter. No key changes the portrait or the difficulty. (MENU-488, High / Medium)
 
 The demo's arm for message 0x425, New Game in the release (MENU-168), shows no character page. It builds the male fighter "Danath" with 40, 36, 25 and 17 and starts mission 41. The demo's main menu was not read; that this arm is its New Game button is Medium. (MENU-486, High / Medium)
+
+The two hand slots of the figure refuse both ways while the unit's draw state is 3, 7 or 8. In one EN run a sword went on 0.55 s after an arrow and no further
+arrow flew; in the wind-up it was put back. (TOWN-350, High / Medium)
+
+In one EN run a click on a hired man with an item in the hand did both: the item fell to the ground and he was selected. (ITEM-366, MENU-524, Medium)
+
+EN run: a click on a hired man with a scroll in the hand selects him and lets the scroll fall to the ground. Over him the pointer is a sack. The scroll stays in
+the hand after a release over the statistics panel. — MENU-524 (High / Medium)
+
+EN run: the mission tip is one box. An open one goes over from mission 10 to 20 with its last text; the next tip replaces the text; the town shows its own tip
+instead, and mission 30 starts with none. — MENU-525 (Medium)
+
+EN run: the last page of New Game shows the figure of the chosen hero in a framed oval in the lower right, 466..640 by 238..480 of the 640 by 480 page. —
+MENU-526 (Medium)
 
 ## Network character page, connection pages and chat line (first game)
 

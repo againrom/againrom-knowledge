@@ -153,3 +153,6 @@ acceptance limits and remaining Unknowns. In particular, original application
 restore reads four `SpellBook/Shortcuts` dwords; an empty array is insufficient.
 — SAV-FRAME-021, SAV-CODEC-022, SAV-ARCHREL-253,
 SAV-TRAIL-026, SAV-ORIGFAULT-335, SAV-WRITERAUDIT-380
+
+EN run: after LOAD the script lookup finds a dead unit (death by a write) whose body is gone and a unit taken off the map; both have an object that is not in
+the actor list. The dead one holds health -10001, action 0x10 and stage 5. — SAV-1968 (Medium)

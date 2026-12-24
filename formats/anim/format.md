@@ -71,3 +71,7 @@ vertex resolve by map order, not by brightness (ANIM-449).
   strip, child 3 the spell book panel (names Medium). — ANIM-388, AI-CURSOR-231
 - The marquee is drawn when both its width and its height are nonzero, so from 1 px on both axes. — ANIM-388
 - In one EN run a 1 px drag drew one white pixel and its release acted as a move click (ANIM-481, Medium).
+- In one EN run the transport of a catapult shot fired on its third tick, and the burst's first tick came on the next step. — ANIM-114 (Medium for the run)
+
+EN run: a man who fell cried once with kind 3; while he lay, the observed loss steps and the rises after a write of 60 called kind 2 (one man). A Heal that
+raised him at once gave no second cry. — ANIM-586 (High / Medium)

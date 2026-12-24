@@ -1725,7 +1725,7 @@ Windows `evidence/nav/r1-rom1/q12-loader.txt`, `q12-loader-2.txt`, `q12-loader-3
 |---|---|---|---|---|
 | SESSION-211 | A sack of value 0 draws frame 0; values 1, 10, 100, 1000 and 10,000 draw frames 0 to 4, and 100,000 and above frame 5; the sender has no test for 0 and relies on the converted minus infinity (Medium). | High / Medium | ● active (amended) | [EXP-0732](../experiments/EXP-0732-rom1-saves-2/), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 | SESSION-212 | Roam (group order 0x11) redraws a direction with no count limit: a rectangle that holds none of the eight cells 20 away from the post loops forever; the generator state is one clock-seeded per-thread word no serializer read here writes. | High / Medium / Unknown | ● active | [EXP-0732](../experiments/EXP-0732-rom1-saves-2/) |
-| SESSION-213 | The entry message gives an actor off its cell centre the centre of its mover's cell `+0x06/+0x07`, not its position; with stage 0 in the message its new drawable starts there with action `+0x84` 0 (Medium); later frames are Unknown. | High / Medium / Unknown | ● active | [EXP-0732](../experiments/EXP-0732-rom1-saves-2/) |
+| SESSION-213 | The entry message gives an actor off its cell centre the centre of its mover's cell `+0x06/+0x07`, not its position; with stage 0 in the message its new drawable starts there with action `+0x84` 0 (Medium); later frames are Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-0732](../experiments/EXP-0732-rom1-saves-2/) |
 
 ### SESSION-211
 
@@ -1823,6 +1823,8 @@ statement and was not checked again, and no tick may move an actor before the me
 
 **Extends.** `ANIM-194`, `ANIM-195`, `SAV-1119`.
 
+**Amended.** `ANIM-601`: later frames keep the point `+0x08/+0x0c`; nothing changes it until the next step starts at that centre (Medium: no other message counted). Action `+0x84` stays 0 and `+0x94` only turns the idle picture.
+
 ## The session block of a ROM1 SAVE: relation matrix, header and result area (EXP-0747)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -1904,7 +1906,7 @@ base would not show in the searches.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESS-307 | EN run: mission 10 won, Continue pressed, SAVE, then LOAD of that save: the server sends the success message again (`L23779` a second time) and the Mission Completed panel is on screen within 3 s of the LOAD. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| SESS-307 | EN run: mission 10 won, Continue pressed, SAVE, then LOAD of that save: the server sends the success message again (`L23779` a second time) and the Mission Completed panel is on screen within 3 s of the LOAD. | High / Medium | ✔ promoted (amended) | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 | SESS-308 | EN run: from the win of mission 10 to the start of mission 20 the pack strip, the spell book, the open tip box and the selection of the hero all stay as they were. The permanent list `campaign+0x5f8` goes from 0 to 9 entries. | Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
 | SESS-309 | EN runs: a mission tip left open stays over the mission menu, the End Quest panel, a SAVE and a LOAD of one process, also over another mission. A new process shows none: the client keeps the box, the save does not hold it. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
 
@@ -1924,6 +1926,10 @@ EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3. The hero was made safe
 **Unknown.** A second Continue after the LOAD.
 
 **Amends.** `MENU-388`.
+
+**Amended.** `EXP-0768`, EN run (`readings-d.tsv`, Q16): a save of a won mission 10 showed the panel after the LOAD again. Continue there was followed by
+Mission Failed, within 4 s in one try and by the look at 45 s in the other; the cause was not read. A mission 10 won by the typed command, continued for 13 s
+and saved, showed no panel after its LOAD. So a win typed as a command did not reproduce it; this is not the trigger win of the card.
 
 ### SESS-308
 
@@ -2317,3 +2323,47 @@ Windows `evidence/nav/r2-rom1/q7-*.txt`, `r3-rom1/q7-*.txt`, `r4-rom1/q7-*.txt`.
 whether a second one comes after the logos.
 
 **Amends.** `TOWN-731` (its "reported once at program start"). **Extends.** `MENU-176`.
+
+## A host alone; a player who enters a running map (EXP-0778)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-363 | ROM1: a host's steps never stop for the pause key or an open window, with or without other players: the key works in the campaign mode only, the window test too, and no gate of the step reads the number of players. | High | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+| SESSION-364 | ROM1: a joining player gives every other machine one white line for 5 s: "New player <name> has joined the game" (rows 204, 205), or "Player <name> returned to the game" (206, 207) for a known name. The arm plays no sound. | High / Medium | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+
+### SESSION-363
+
+Windows `q8-keys`, `q9-idle`, `q10-*` of `evidence/windows.tsv`.
+
+- **Pause key.** Key code 0x13 has selector 4 of the key handler `R0231`. Its arm (`L11455`) opens the pause panel only when the mode `+0x6bc` is 2 and the screen word is 1. A host that plays has mode 1, so the key does
+  nothing and no panel opens.
+- **Window.** The idle routine skips the pacer for a panel or the documents only in mode 2 (`L03332..L03334`). In mode 1, with bit 0 of the screen word and the run flag
+  `+0x6b8` set, it calls a pacer whether or not a panel is up: `R0260` when `+0x40c` is not 0, else `R0454`.
+- **Step.** The world step `R0147` has one gate, the run dword of the server object, which the start of a map sets and its end clears (`MISSION-STOP-016`). The sub-tick `R0193` has none.
+- **Players.** None of these tests reads the Player list or a count of connections. So nobody joined and the last one left are the same case as a full game.
+- Ctrl with keypad plus lets the steps run without the clock in every mode; Ctrl with keypad minus ends that. Neither stops them.
+
+**Confidence.** High. The key table, the arm, the idle routine, the pacer and the step's entry were read whole up to the call of the world step.
+
+**Unknown.** Nothing the question asks. Whether the leaving of the last player ends the map by another route was not read.
+
+**Extends.** `MENU-390`, `MENU-376`, `MENU-052`, `SESS-DEFEAT-065`, `SESS-IDLE-019`, `MENU-256`.
+
+### SESSION-364
+
+Windows `q11-*` of `evidence/windows.tsv`; rows of `main.txt` of both installs.
+
+- **When.** The server's login arm `R0910` sends it, before the hero enters the map. It searches the name among the Players of the session. No match makes a new Player and gives notice 3; a match keeps the
+  old Player and gives notice 4 (`L24831..L24832`).
+- **To whom.** Message 0x92 with receiver 0, which goes to every connection (`R0217`).
+- **Client.** The arm `L24833` of notice 3 leaves without a line when the number is the machine's own. The arm `L24834` of notice 4 shows the returning player himself "Welcome back, <name> !" (rows 208, 209).
+- **Look.** One line of the map's message list, white, 5000 ms. Rows 204 to 207 are the same rows in the RU file.
+- **Sound.** Neither arm calls the sound routine.
+- **The entry itself.** `R0131` then sends the world, the sacks, the purse, the levels and the relation row to the entering player only. The others get the new Player's record 0x96 at the login, which posts no line
+  (`MISSION-MSGPOST-058`), and see the hero by the ordinary unit messages.
+
+**Confidence.** High for the senders, the rows, the colour and the time. Medium for "no sound" over the whole join: the arms of the later unit messages were not read for one.
+
+**Unknown.** The line while a page covers the map: it is in the list and runs out behind it.
+
+**Extends.** `MISSION-MSGPOST-058`, `PAL-JOIN-023`, `MENU-517`, `HERO-214`, `ANIM-439`.

@@ -276,9 +276,9 @@ The rows lie below the child's own rectangle. That this child is the card the
 page shows is Medium: a second painter, whose class and gate were not read,
 passes the sheet a rectangle with the same top (`TOWN-539`).
 
-The class `L14068` of that second painter is not a child of the final stage; it is a child of a separate page
-object built by the same frame constructor (child `0x462`, rectangle (0,0)-(160,480), of a class `L21316` page).
-Whether that page is shown with the final page is Unknown, so alternative (a) stays open (`MENU-215`).
+The class `L14068` of that second painter is not a child of the final stage; it is a child of a separate page object built by the same frame constructor
+(child `0x462`, rectangle (0,0)-(160,480), of a class `L21316` page). Whether that page is shown with the final page is Unknown, so alternative (a) stays open
+(`MENU-215`). In one EN run the lower right of the final page showed the figure of the chosen hero in an oval (`MENU-526`).
 
 ## Starting templates and non-item state
 

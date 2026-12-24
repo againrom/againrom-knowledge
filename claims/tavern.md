@@ -1587,3 +1587,37 @@ EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 2. Table `evidence/derive
 **Unknown.** The full range of the wait.
 
 **Amends.** `TAVERN-103`.
+
+## Runs of the original, set 4 (EXP-0768)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TAVERN-149 | EN run: with one kind of mercenary the inn's order is the same at each entry. With two kinds the first entry after mission 30 shows clubmen, archers and every later entry of that stay archers, clubmen. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| TAVERN-150 | EN run: a town SAVE made before the inn, after a mission won with three hired men, loads with the men gone and on offer again. Entering and leaving the inn changes no gold. | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+
+### TAVERN-149
+
+Launches 6 and 8, Plagat. Rows Q21 of `evidence/runs/readings-a.tsv` and `evidence/runs/readings-b.tsv`.
+
+- After mission 20: the mercenary, then the person; two entries in one run and four in the other.
+- After mission 30: 780 and 1155 with two persons after them at the first entry; 1155, 780 and the same two persons at entries two to five.
+- The persons kept their places.
+
+**Confidence.** Medium: one run with two kinds. The order is the walk of the client's actor map (`TAVERN-ORDER-015`), and the entry builds the actors anew.
+
+**Unknown.** The unit ids at each entry were not read.
+
+**Extends.** `TAVERN-ORDER-015`.
+
+### TAVERN-150
+
+Launch 8, game with three hired clubmen, mission 20 won, Plagat. Rows Q22 of `evidence/runs/readings-b.tsv`.
+
+- The purse shows 5744 before the SAVE, after the LOAD and at both later entries. The offer is 3 of 3 for 520.
+- `R1555` ran at each exit of the inn with its fee word `+0x9c` 0, so `R0449` added 0.
+
+**Confidence.** High that the leaving routine pays back the fee word (`SAV-1136`). Medium that nothing is paid after such a LOAD: one save.
+
+**Unknown.** The fifteen flags of the tavern record were not read in the run.
+
+**Extends.** `SAV-1136`.

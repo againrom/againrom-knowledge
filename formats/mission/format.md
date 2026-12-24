@@ -452,8 +452,8 @@ opens, record `+0x118`. The two differ after a side mission. — MISSION-180
 | request | main | selected | what follows |
 |---|---|---|---|
 | -1 | next main mission after a main mission, else kept | the main mission | completion and the city |
-| equal to main | kept | main | after the main mission no walk and no arrival (Medium); after a side mission a walk to the main object, where the main map opens |
-| below main | kept | kept | after the main mission no walk and no arrival (Medium); after a side mission a walk to the main object, where the side map opens |
+| equal to main | kept | main | after the main mission no arrival (MISSION-240, High); after a side mission a walk to the main object, where the main map opens |
+| below main | kept | kept | after the main mission no arrival (MISSION-240, High); after a side mission a walk to the main object, where the side map opens |
 | above main | the request | the request | walk to its object; without a `MissionObjects` key, the city |
 
 The registry loader refuses a number above 150, but the number is stored all the same. What the record then holds is
@@ -471,8 +471,9 @@ When the sub-tick counter modulo 16 is 12 the stepper first walks the live actor
 step. The teardown happens in the world step, which moves the body to the dead list in the same pass. The body's first
 walk is therefore 1 to 16 stepper calls later; the teardown itself has run the decay routine once. — MISSION-185
 
-In one EN run a mission won, continued and saved showed the Mission Completed panel again right after the LOAD
-(SESS-307, Medium). Continue itself did not bring it back during 8 s of play.
+In one EN run a mission won, continued and saved showed the Mission Completed panel again right after the LOAD (SESS-307, Medium). Continue itself did not bring
+it back during 8 s of play. After a win by the typed command (not the trigger win), 13 s of play and a SAVE, the LOAD showed no panel; what decides is Unknown
+(SESS-307, Medium).
 
 In one EN run the open pack, the open spell book, the open tip box and the selected hero were carried from mission 10
 into mission 20 (SESS-308, Medium).
@@ -508,3 +509,5 @@ text, and as a number 0. A later section of the same name replaces the earlier o
 
 - `L00518` is a fixed mission controller with its own Group index and four picked actors (`L24604`). No call of it was found (Medium), so no path that makes a Group follow it
   in play was found (MISSION-226, High / Medium).
+- First game: with an automatic mission at or below the won main one the world map opens and nothing moves on: no scroll, no arrival, and no key or click helps. A road to another place may be drawn (Medium) (MISSION-240, High / Medium / Unknown, amending MISSION-186).
+- First game: over a mission only a network map opens the Shop page, and no page opens in the campaign. A script message is drawn above the page, is not queued, is dropped while a panel is up, and does not stop the steps there (MISSION-241, High / Medium).

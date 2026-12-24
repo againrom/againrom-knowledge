@@ -79,14 +79,14 @@ R2-SESSION-513
 | 0x2d | 1 | unit byte +0x4b | R2-SESSION-514 |
 | 0x2e | 1 | unit byte +0x23c | R2-SESSION-514 |
 | 0x2f | 1 | client field; a new character's first file holds 5 (creation stores 1, the Detail Accept ORs 4); the server writer stores 4; the Esc write clears bit 0 | R2-SESSION-514, R2-SESSION-670 |
-| 0x30 | 1 | client field; the rename stores N of a `:N` name suffix (1..16, else 0); the server writer stores owner byte +0xa44 | R2-SESSION-514 |
+| 0x30 | 1 | client field; the rename stores N of a `:N` name suffix (1..16, else 0); the server writer stores owner byte +0xa44; the next join asks for this number, and the server loader does not read it | R2-SESSION-514, R2-SESSION-910 |
 | 0x31..0x33 | 3 | not read by the client or server loader bodies read; Unknown | R2-SESSION-514 |
 
 Cross-reference (R2-ENGINE-2157): a mission started from one map constructs owners with `+0x38` cleared when Session `+0x74` is nonzero (set by mode below 2 or by map dword 0x84 above 1; Medium, R2-ENGINE-108, R2-ENGINE-334); the join refuses a character outside the bound read from map dword 0x88 (Medium for that identity, R2-ENGINE-1842); party placement draws from a drop list at Session `+0xc0` whose writer is not found; a Player without a hero joins with no party; a campaign mission is marked and targeted only for records on the `scenario.dll` available list (R2-ENGINE-430) and entered through the 0x468 case (R2-ENGINE-523), and IsMissionAvailable has no client caller (Medium, R2-ENGINE-421), so no further availability test is shown.
 
 The server loader reads only +0x2c, +0x2d and +0x2e of A (Medium). After a client load
-the join submit reads +0x2f bit 0: set sends the statistics packet 0x48, clear uploads the file. The use of +0x30 after
-a client load is Unknown. — R2-SESSION-514, R2-ENGINE-2630
+the join submit reads +0x2f bit 0: set sends the statistics packet 0x48, clear uploads the file. Byte +0x30 is the player
+number that the next join asks for (0: any). — R2-SESSION-514, R2-ENGINE-2630, R2-SESSION-910
 
 ## Section B
 
@@ -505,5 +505,7 @@ EN `allods2.exe`, static reads.
 - Second game: the name field of the multiplayer character list is in font4, x 216 to 422 of the page, 20 high. In EN no routine tests the length: first part, bar and name of 32 bytes or more write over the flags of the character file, of 36 over the class too, of 40 over a saved pointer (the end of the program: Medium); RU cuts the typed name to 11 characters (R2-ENGINE-6140, High / Medium, amending R2-ENGINE-5860, R2-ENGINE-3932).
 - Second game: after an arena round (reason 3) the RU client closes its connection as the window opens; after OK the mission ends and the connect window opens, where the player must press OK; no routine read joins the next map by itself (Medium) (R2-ENGINE-6141, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-5761, R2-ENGINE-5766).
 - Second game: a player who leaves by the menu and one who loses his link get the same mark, Player +0xa50; no leave record was found (Medium). The hero is gone 14 to 29 ticks after the server sees the end of the link (Medium); over Winsock the mark is the clock + 300, about 4800 ticks more (EN) (R2-ENGINE-6142, High / Medium, amending R2-ENGINE-5992, R2-ENGINE-3083, R2-ENGINE-5613).
-- Second game: the RU client draws score record 0xc2 in a panel at (10,20) that key W toggles in a score game from the server list; in the arena F2 or the panel's button opens the full list (R2-ENGINE-6144, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-5761).
+- Second game: the RU client draws score record 0xc2 in a panel at (10,20) that key W toggles in a score game from the server list; in the arena F2 or control 5 of the game menu opens the full list (R2-ENGINE-6259; the older clause on a button of the panel is retracted) (R2-ENGINE-6144, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-5761).
 - Second game: notices 0x100 to 0x107 of the runes are rows 0xc2 to 0xc9 of patch.txt; units of the map players `Red` and `Blue` count kills for the sides; who takes a sack with a rune gets the rest of the sack (RU) (R2-ENGINE-6145, High / Medium, amending R2-ENGINE-5615, R2-ENGINE-5863, R2-ENGINE-5760).
+- Second game: the kill counts of a character file reach the unit card: the server copies section B to the Player and sends the block after the load and again at the entry to the map; a class with 2 or more opens at once (in play: Medium, no run) (R2-ENGINE-6266, High / Medium, amending R2-ENGINE-5225).
+- Second game: the number a player asks for at the next join is byte A +0x30 of his own `.a2c`; the server's loader does not read that byte and no client routine stores the given number (Medium: a server that keeps characters in the same folder overwrites the file) (R2-SESSION-910, High / Medium, amending R2-SESSION-514).

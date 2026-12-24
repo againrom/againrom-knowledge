@@ -171,3 +171,5 @@ repeated-stage feasibility. Computed callers, indirect callback dirty/stage
 writes, unresolved aliases, drawable/id reuse, message ordering and native
 frequency remain Unknown. Native playback/device audibility is outside this
 static population. — ANIM-129, ANIM-131, ANIM-132, ANIM-133
+
+- First game: after a LOAD in mid-step the unit is drawn still at the centre of the cell the step ends in until its next step starts there. No message found corrects the rest of the step (Medium) (ANIM-601, High / Medium, amending SESSION-213).

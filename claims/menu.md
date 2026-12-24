@@ -2902,7 +2902,7 @@ window here.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-215 | In the instructions censused, the sheet painter class `L14068` is constructed only as child `0x462`, (0,0)-(160,480), of a `L21316` page built by the main screen constructor `R0315`; it is not a child of the final stage. | High / Medium | ● active (branch candidate) | [EXP-0696](../experiments/EXP-0696-rom1-div-fresh2-a/) |
+| MENU-215 | In the instructions censused, the sheet painter class `L14068` is constructed only as child `0x462`, (0,0)-(160,480), of a `L21316` page built by the main screen constructor `R0315`; it is not a child of the final stage. | High / Medium | ● active (amended, branch candidate) | [EXP-0696](../experiments/EXP-0696-rom1-div-fresh2-a/), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 
 ### MENU-215
 
@@ -2951,6 +2951,8 @@ final page and a hero detail page; compare the two left columns.
 `TOWN-245`: its placement of `R2017` as a slot of the `+0x7c` child's vtable at `+0xb4` is contradicted by the
 class `L14068` vtable placement read in `TOWN-539` W12; the sibling page's own `+0x7c` child `0x463` at
 (160,0)-(480,480) shares the final stage's geometry; not resolved here. **Builds on.** `TOWN-232`, `TOWN-242`.
+
+**Amended.** By `MENU-526`: in the EN run the final stage shows the figure of the chosen hero in an oval whose frame lies at x [466,640), y [238,480).
 
 ## Armed Cast sound and the spellbook close (EXP-0685)
 
@@ -6470,3 +6472,51 @@ was looked at.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `MENU-516`, `MENU-472`, `MENU-052`.
+
+## Runs of the original, set 4 (EXP-0768)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-524 | EN run: a click on a hired man with a scroll in the hand selects him and lets the scroll fall to the ground. Over him the pointer is a sack. The scroll stays in the hand after a release over the statistics panel. | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| MENU-525 | EN run: the mission tip is one box. An open one goes over from mission 10 to 20 with its last text; the next tip replaces the text; the town shows its own tip instead, and mission 30 starts with none. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| MENU-526 | EN run: the last page of New Game shows the figure of the chosen hero in a framed oval in the lower right, 466..640 by 238..480 of the 640 by 480 page (the frame; 14 px left of x 480). | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+
+### MENU-524
+
+Launch 8, mission 20, one of three scrolls lifted from the hero's strip. Rows Q15 of `evidence/runs/readings-b.tsv`.
+
+- The scroll was made by the typed `#create`. After the release over the panel below the figure the scroll was still on the pointer and the strip showed 2.
+- The click on the hired man: his figure and card came up, the hand was empty, two commands went out within 3 ms, the hero's strip still showed 2.
+- `#pickup all` then named the scroll with the count 3, so it had been on the ground.
+- So a click on him does not bring his figure up with the item still in the hand.
+
+**Confidence.** High for the drop on the ground: `ITEM-366` reads the release, and the run shows the drop. Medium for the selection: one run; `ITEM-366` reads that a
+release with a unit selected selects nobody, so the way of the selection is open.
+
+**Unknown.** The selection by a group key with this item: the instrument sends no Ctrl chord. `UNIT-603` has it for an axe.
+
+**Extends.** `ITEM-366`, `UNIT-603`, `MENU-438`.
+
+### MENU-525
+
+Launch 6. Rows Q17 of `evidence/runs/readings-a.tsv`.
+
+- Mission 10: a second tip came while the first was open. One box was seen, with the new text.
+- Mission 10 won with the box open: it stands over the first pictures of mission 20 behind the speech. In mission 20 its own tip took the box.
+- Mission 20 won with the box open: the town shows the town's tip in its own place and the mission's box is not there.
+- Through the gate with the town's tip open: the first picture of mission 30 has no tip box.
+
+**Confidence.** Medium: one run.
+
+**Extends.** `SESS-308`.
+
+### MENU-526
+
+Launch 6, a fighter and a mage. Row Q23 of `evidence/runs/readings-a.tsv`.
+
+- The page stands centred on the 1024 by 768 screen. The oval lies at 658..832 by 382..624 of the screen, which is 466..640 by 238..480 of the page, with the
+  hero, his weapon and nothing else in it.
+
+**Confidence.** Medium: pictures of two of the four heroes. `MENU-215` reads that the sheet painter is not a child of this stage.
+
+**Extends.** `MENU-215`.

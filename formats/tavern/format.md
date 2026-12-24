@@ -509,3 +509,9 @@ compares the money with the price. — UNIT-361
 
 Hired squads 8 and 9 are mounted: their rows have type 0x15 and 0x13, which add 10 to the speed. Squad 8 has a computed speed of 28, or 27 at
 level 4 through its load; squad 9 has 29. The lancers placed on map 71 have 28. (`TAVERN-090`, Medium for the load)
+
+EN run: with one kind of mercenary the inn's order is the same at each entry. With two kinds the first entry after mission 30 shows clubmen, archers and every
+later entry of that stay archers, clubmen. — TAVERN-149 (Medium)
+
+EN run: a town SAVE made before the inn, after a mission won with three hired men, loads with the men gone and on offer again. Entering and leaving the inn
+changes no gold. — TAVERN-150 (High / Medium)

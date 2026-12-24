@@ -2004,7 +2004,7 @@ do not establish that aliases or bulk writes cannot change its object.
 | ANIM-111 | Every Fire_Ball area effect, from any actor or the siege rider, is built by `R0003`, waits in a SpellTransport of distance/384 ticks and ends in one blast-arm 0x86 (picture 13, 22 calls); shipped data gives no second 0x86. | High / Medium | ● active | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
 | ANIM-112 | An area effect stores spell id at +0x0c and picture 2*spell+9 at +0x0e; in shipped data only spells 2, 4, 9 and 21 send that picture in an 0x86 (13, 17, 27, 51), the other area-effect spells send 0x87 masks. | High | ● active | [EXP-0432](../experiments/EXP-0432-projectile-pictures/) |
 | ANIM-113 | In `R0260` and `R0454` one timer step runs the simulation step, the client dispatcher, then the 0x401 pass, which sweeps the actor map (CUnit driver `R0548`) before the record map (CProjectile driver `R0558`). | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
-| ANIM-114 | A Fire_Ball burst record is built by client arm 0x86 from a message the inner effect's first tick sends; an effect appended in the walk's last visit waits for the next walk, and same-step delivery is not traced. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
+| ANIM-114 | A Fire_Ball burst record is built by client arm 0x86 from a message the inner effect's first tick sends; an effect appended in the walk's last visit waits for the next walk, and same-step delivery is not traced. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 | ANIM-115 | A catapult or ballista Fire_Ball rider builds one area effect and one SpellTransport and appends only the transport; the damage message 0x73 follows, and the burst 0x86 comes later from the inner effect. | High / Medium | ● active (amended) | [EXP-0441](../experiments/EXP-0441-shot-timing/) |
 | ANIM-121 | On the local peer path the flush `R0611` appends the packets to the client endpoint's receive list in the same call, so the client dispatcher of the same timer step dequeues them: the flush-to-dequeue delay is 0 ticks. | High / Medium | ● active | [EXP-0453](../experiments/EXP-0453-shot-burst/) |
 | ANIM-122 | No routine read builds a world record for a projectile picture of 14 or above except the cast spawner, the loader and client arms 0x86, 0x8b and 0x8c; the writers `ANIM-110` left open write no projectile opcode. | Medium / Unknown | ● active | [EXP-0453](../experiments/EXP-0453-shot-burst/) |
@@ -2138,6 +2138,11 @@ with them. `AI-1533`: the loop was `R0454`.
 **Unknown.** Whether another effect can follow the transport in the list when it fires (it would make the inner effect run in the same walk).
 
 **Amended.** `EXP-0453`: the flush-to-dequeue path delivers in the sending timer step on the local path (`ANIM-121`).
+
+**Amended.** `EXP-0768`, EN run (`readings-c.tsv`, Q31), a LOAD of a mission 150 save with a catapult shot in the air. The transport `R0634` ran at steps 12,
+13 and 14 after the LOAD with the word `+0x4c` 3, 2 and 1. The inner effect's first tick `R0629` came at step 15, from the same walk `L24818`. This agrees
+with the append rule: the burst starts on the step after the transport fires. The World effect list was not recorded; the agreement with the append rule assumes
+the transport was the last node.
 
 ### ANIM-115
 
@@ -5047,3 +5052,82 @@ Windows `evidence/nav/r1-rom1/q20-*.txt`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `ANIM-550`, `ANIM-AREAOFFSET-030`.
+
+## Runs of the original, set 4 (EXP-0768)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-586 | EN run: a man who fell cried once with kind 3; while he lay, the observed loss steps and the rises after a write of 60 called kind 2 (one man). A Heal that raised him at once gave no second cry. | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+
+### ANIM-586
+
+Launch 9, mission 141, a companion of 380. The falls were writes of his health. Rows Q12 of `evidence/runs/readings-c.tsv`. Party from a save the original wrote
+after loading a save of another program; party values are not facts of the original. This covers the mage and the companion of 380.
+
+- Fall to -9 with a mage near: `R0575` with kind 3 (caller `L24819`), a Heal 0.6 s later, he stands with 55; six more heals, no call.
+- Fall to -3 with no healer: kind 3; health -4 at 1.1 s and kind 2 (caller `L24820`); -1 written, no call; -2 and kind 2.
+- Health written to 60 while he lies: he stays down, his health rises by 22 or 23 every 2 s (83, 106, 128, 151), and each step calls kind 2.
+- A Heal too small to raise a man was not made.
+
+**Confidence.** High that kind 2 is the hurt voice and 3 the death voice (`ANIM-094`). Medium for the rule: one man, one run.
+
+**Unknown.** Whether each call is heard: the recordings were not separated from the music. A Heal too small to raise him, which the question asks for, was not
+made. The source of the rises of 22 or 23 every 2 s was not logged, nor was it read what lets him stand (55 after a Heal stood; 151 after a write lay).
+
+**Extends.** `ANIM-094`.
+
+## The point of a loaded walker; the order of an equipment change (EXP-0778)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-601 | ROM1: after a LOAD in mid-step the unit is drawn still at the centre of the cell the step ends in until its next step starts there. Each frame copies point +0x08/+0x0c; no message found corrects the rest of the step (Medium). | High / Medium | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+| ANIM-602 | ROM1: equipment command, unit walk (a running strike or cast may release), flush and client class change run in this order in one step. A server release can fall between; a client shot on the local path cannot (Medium: delivery). | High / Medium / Unknown | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+
+### ANIM-601
+
+Windows `q3-*` of `evidence/windows.tsv`.
+
+- **First point.** The entry message gives a unit off its centre the centre of the cell in mover word `+0x06` (`L23229..L09197`, `SESSION-213`). The start of a step stores its destination
+  there (`R0054`). So the point is the end of the step, ahead of the unit.
+- **Each frame.** The driver `R0548` tests the run counter `+0xa0`. At 0 it copies `+0x08/+0x0c` to the drawn point `+0x28/+0x2c` and clears `+0x74`. Action `+0x84` stays 0; clock `+0x94` only
+  turns the idle picture. Neither moves the point.
+- **The simulation goes on.** The unit walks the rest of its step (`R0178`, `R0039`, `R0047`). The sender of the step message, `R0550`, is called after the executor. It sends 0x6b only when the
+  position changed and both sub-cell bytes were 0x80 before the call, that is, for a step that starts at a centre. In the rest of a loaded step it sends nothing.
+- **Arrival.** `R0039` sends nothing at the end of a step, except the full state of a unit of order type 0x1a that is moved to another place.
+- **Then.** At the centre the unit stands where it is drawn. The next step sends 0x6b, and the drawable runs from the same point. A full state message in between gives the same centre.
+
+So the player should see no jump (Medium): the unit waits at the end of its step until the simulation has caught up.
+
+**Confidence.** High for the driver, the sender's test and the end of the step. Medium for "no message": other senders of a state with the position bit during these steps were not counted.
+
+**Unknown.** The turn message 0x6d in that time: the sender sends it only when the position did not change.
+
+**Amends.** `SESSION-213`: its Unknown on the later frames. **Extends.** `ANIM-194`, `ANIM-195`, `ANIM-327`, `SAV-1119`.
+
+### ANIM-602
+
+Windows `q4-*` of `evidence/windows.tsv`.
+
+| Order in one timer step | What |
+|---|---|
+| 1 | command drain: the item moves, the weapon's fields change, the equipment message is queued |
+| 2 | effect and structure pass |
+| 3 | unit walk: a strike or cast already running can reach its release here |
+| 4 | flush of the queue to the local client |
+| 5 | client dispatcher: field message, then equipment message, then the new class |
+| 6 | presentation tick 0x401: the client's own shot or cast picture |
+
+- **No stop.** The item-move arm (`L24826..L03270`) and the weapon attach `R0850` store none of the unit's action words, and the arm does not call the cancel routine `R0014` that
+  the group commands call. A wind-up goes on.
+- **First release.** It can therefore come in the unit walk of the same step, with the new weapon's fields on the server, before the client has the new class. The client's picture of that release is made
+  in part 6, so it has the new class.
+- **Without the world step** (`R0192`, a paused session) the drain and the flush run and the walk does not.
+- **Person placed by the map.** The entry of a player sends him every unit of the world list and the dead list with all mask bits (`L03114`). That is the field message and the equipment message in one
+  call. So on the local path the drawable has the class of its equipment before the first presentation tick after the entry.
+
+**Confidence.** High for the server order and the missing stop. Medium for the client's handling in the same step, and so for no client shot in between (`ANIM-121`). Medium for the placed person: a message sent before the entry with a smaller mask was not excluded; the full one follows it. The delivery is that of
+`ANIM-121`.
+
+**Unknown.** The socket path: the delay between 4 and 5 there. Run: two machines, a bow-armed hero on the second, put on a sword during the wind-up; log the message and the class at the shot.
+
+**Amends.** `MISSION-108`: which server production can fall between. `MAGIC-426`: the first message of a person placed by the map. **Extends.** `HERO-189`, `ANIM-113`, `ANIM-121`, `MAGIC-938`.

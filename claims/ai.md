@@ -11700,11 +11700,11 @@ Listings `evidence/nav/p1/q7-blow-R0246.txt`, `evidence/nav/p3/q7-blow-caller-R0
 | AI-962 | In the EN image 18 rel32 sites call the spell-record lookup `R0017` and no virtual-address dword names it; the AI-run Heal deciders are `R0113`, `R0015`, `R0305`, the `R0394` tail and the unreached `L14677` and slot arm. | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
 | AI-963 | The computer mage's Heal decision `R0113` tests mana once, `cmp word ptr [actor+0x9a], 0xa` then `jle` to its return: it goes on only with signed 16-bit mana above the constant 10. | High | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
 | AI-964 | The participant heal arm `R0015` returns on mana word 0 and on mana not above the floor word `actor+0xa0` (sign-extended 16-bit `cmp`, `jle`); it compares no spell cost. | High | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
-| AI-965 | The escort healer `R0305` casts when the record's cost word is not above the mana word (signed 16-bit, `jg` skips); the floor word picks any-damage (floor 0) or below-half-health, and its lookup result has no null test. | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
+| AI-965 | The escort healer `R0305` casts when the record's cost word is not above the mana word (signed 16-bit, `jg` skips); the floor word picks any-damage (floor 0) or below-half-health, and its lookup result has no null test. | High / Medium | ● active (amended) | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 | AI-966 | Other Heal-capable bodies hold no mana compare before the cast (`R0394` arms; slot caster arm of `R0209` per `MAGIC-237`) or one cost compare (`L14677`); no class slot holds Heal; `L14677` has no caller (Medium). | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
 | AI-967 | No two Heal paths share a mana-test routine: `R0113`, `R0015` and `R0305` each hold their compare inline with three different operands; the one shared mana test is the cast admission after `R0018`. | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
 | AI-968 | The floor word `actor+0xa0` is a percentage of maximum mana set by `Player+0x58` (constructor default 95, command-written); no roster record field was found reaching it (Medium), and `R0113` reads neither. | High / Medium | ● active (amended) | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
-| AI-969 | With no Heal in its book `R0113` and `R0015` return without a cast or buff; `R0305` reads the cost word of a null record when the protected unit is damaged (`L14677`, unreached, the same); a fault is Unknown. | High / Medium | ● active | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/) |
+| AI-969 | With no Heal in its book `R0113` and `R0015` return without a cast or buff; `R0305` reads the cost word of a null record when the protected unit is damaged (`L14677`, unreached, the same); a fault is Unknown. | High / Medium | ● active (amended) | [EXP-0661](../experiments/EXP-0661-rom1-heal-mana/), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 
 ### AI-962
 
@@ -11771,6 +11771,8 @@ The caller `R0138` (window `evidence/p1/listings/w-R0138.txt`; rows `evidence/de
 
 **Unknown.** In the original, an escort group whose protected unit is damaged and whose member holds a book without Heal (for example a slot class of `AI-966`, if it holds a book): record whether the process faults at `L18495`.
 
+**Amended.** By `AI-1640`: the run asked for was made; the process faults at `L18495`.
+
 ### AI-966
 
 - `R0394` Heal arms (`experiments/EXP-0549-route-refusal-and-hit/evidence/listings/r06-fn-R0394.txt`, rows in `evidence/derived/mana-tests.tsv`): the caster arm `cmp ax, word ptr [ebx + 0x96]`, `je` skip, lookup of id 6, `call R0018` (`L18524`..`L17519`); the drawn-unit arm `L18525`..`L17525`. Neither arm reads a mana word. The mana compares in the routine are `cmp ax, word ptr [ebx + 0x9c]` (`L15293`, mana against maximum mana) and the cost compare `cmp cx, word ptr [ebx + 0x9a]` (`L17528`, `jg` skips); both follow the two Heal arms and gate the buff draw (`AI-786`, `MAGIC-340`; rows in `evidence/derived/mana-tests.tsv`). The routine is entered from `R0113` only (`AI-786`), after that routine's mana-above-10 test (`AI-963`); the caster arm is unreachable there and the drawn-unit arm needs health above maximum (`AI-786`, Medium).
@@ -11824,6 +11826,9 @@ Units with a book and no Heal at id 6: not enumerated. The twelve slot classes h
 **Confidence.** High for the first, second and fifth rows (read in listings). Medium for the null reads: the listing shows no guard, the effect of a read at address `0xc` was not observed, and whether a unit with a book and no Heal is ever in the defend state is not read.
 
 **Unknown.** As `AI-965`: an escort group of a slot-class creature protecting a damaged unit, one pass, recording whether the process faults and what `ord+8` holds.
+
+**Amended.** By `AI-1640`: the read faults. A unit with a book and no Heal that defended a hurt unit ended the EN program with c0000005 at `L18495`. The Heal
+record had been removed by a write.
 
 ## Retreat with no route
 
@@ -14866,7 +14871,7 @@ hero 3 cells away, logging `R0106`'s return and the list count; then end its pur
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| AI-1360 | A Stand Ground setter replacing pending row 8 or 9 leaves the scroll item in `actor+0x68` and the parked Spell in `+0x44`; on the player path the dispatcher helper `R0014` runs first and may clear `+0x64`, `+0x68`. | High / Medium | ● active | [EXP-0713](../experiments/EXP-0713-rom1-ai-1/EXP-0713.md) |
+| AI-1360 | A Stand Ground setter replacing pending row 8 or 9 leaves the scroll item in `actor+0x68` and the parked Spell in `+0x44`; on the player path the dispatcher helper `R0014` runs first and may clear `+0x64`, `+0x68`. | High / Medium | ● active (amended) | [EXP-0713](../experiments/EXP-0713-rom1-ai-1/EXP-0713.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 
 ### AI-1360
 
@@ -14901,6 +14906,9 @@ inventory before and after; repeat with a computer group whose order 3 setter ru
 
 **Amends.** `AI-351`: its Unknown on `R0072` is answered by `AI-531` (an Amended line there). **Extends.** `AI-352`,
 `AI-357`, `AI-490`. Root: EN `rom.exe`; the RU image has the same SHA-256.
+
+**Amended.** By `AI-1644`: the read of address 8 faults and ends the program (EN run; the scroll's effect list was made by writes). In that run `actor+0x44`
+read 0 during the approach, before Stand Ground, so the parked Spell this card places there was not found; the store that empties it is unread.
 
 ## Dead actors on the on-map list and LOAD (EXP-0713)
 
@@ -15399,7 +15407,7 @@ slots `evidence/nav/r4-rom1/q8-dw-vt*.txt`.
 | AI-1470 | ROM1 adds actors to the world list `[L00240]` at ten call sites found in nine routines, all at the tail (`R0292`): LOAD, join, party record, spawner, `.ini` groups, returns to the map, summon, side fill; no other add: Medium. | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
 | AI-1471 | ROM1 group arms 1, 2, 3 and 5 reissue a pursuit through `R0009`, whose pursuit branch stores order fields only: the static list, `mover+0x76` and `mover+0x7c` stay and the next out-of-stop pass uses them (computer mages: Medium). | High / Medium | ● active (amended) | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
 | AI-1472 | ROM1 map load appends one Player per type-5 record in array order, its ordinal as id, except that record 1 can reuse a sole existing Player; the group map is read only by `R0421` (Medium), at four sites of the script binder `R0067`. | High / Medium | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
-| AI-1473 | ROM1 group Move arm `R0154` never tests whether member cell `ord+0x0a` was written: unwritten it is the constructor zero, taken as cell (0,0), and the walk is reissued to it; whether play reaches this is Unknown. | High / Medium / Unknown | ● active | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
+| AI-1473 | ROM1 group Move arm `R0154` never tests whether member cell `ord+0x0a` was written: unwritten it is the constructor zero, taken as cell (0,0), and the walk is reissued to it; whether play reaches this is Unknown. | High / Medium / Unknown | ● active (amended) | [EXP-0722](../experiments/EXP-0722-rom1-ai-4/EXP-0722.md) |
 
 ### AI-1470
 
@@ -15527,6 +15535,8 @@ pattern. Unknown whether play reaches it.
 `ord+0x08`, `mover+0x76` and `mover+0x98` for 100 sub-ticks.
 
 **Extends.** `AI-MOVE-023`, `AI-659`.
+
+**Amended.** `AI-1664`: both setters write every member; the script and command joins build a new Group and an Outpost rebuild ends in a guard order; no decoded shipped map is found to reach a member without a destination (Medium). `AI-1643` (an EN run) wrote the word to 0 in a hero's own Move: the word stayed 0 and he went on past the ordered cell, away from x 0. That does not show the walk to (0,0) this card reads, and the Group Move arm was not run.
 
 ## Candidate order of the sight builder (EXP-0723)
 
@@ -16721,3 +16731,164 @@ cast (`MAGIC-TELEPORT-370`).
 **Unknown.** Nothing the question asks.
 
 **Extends.** `AI-474`, `SESS-283`, `MAGIC-464`, `HERO-XPKILL-203`, `HERO-209`, `UNIT-625`, `MOVE-GATE-039`.
+
+## Runs of the original, set 4 (EXP-0768)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1638 | EN run: a mage with a standing attack order casts once at a cell (also his own cell) and goes back to his first victim with no new order; without an attack order, after one cast at a cell, he stands until an enemy comes near. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| AI-1639 | EN run: one hero mage of mission 141 without his staff took an attack order and stood 9 to 15 s, at a monster 22 cells off and a companion 4 cells off or adjacent. The order stayed; the attack began when the staff was put back on. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| AI-1640 | ROM1: a unit with a book but no Heal that defends a hurt unit faults at `L18495` and the program ends; while the defended unit is whole it follows normally. The Heal record was removed by a write (Medium). | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| AI-1641 | EN run: a summoned bat ordered to attack a companion exactly under it did not move: it turned to heading 0xE0, the direction byte for a zero offset, and struck from where it was; no pursuit cell was chosen. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| AI-1642 | EN run: one book order of Fire Arrow or Fireball is one cast (one mage); a living Fire Arrow target got no repeat. A Heal order gave three casts. A target written dead on the mage's walk into range gets one cast at its body. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| AI-1643 | EN run: a Move with cell `ord+0x0a` written to 0 on the walk goes on past the ordered cell (17,66 to 34,52 in 10 s); the word stayed 0. The aim cell 0,0 is read from AI-1473, not observed (Medium). | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| AI-1644 | ROM1: a Stand Ground given to a mage who walks towards the target of a scroll ends the program: the scroll's return reads through `+0x64`, which is 0 then, at `L21185`. The scroll's effect was written (Medium). | High / Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+
+### AI-1638
+
+Launch 5, mission 121, Fireball from the book, one mage. Rows Q4 and Q5 of `evidence/runs/readings-a.tsv`. The health and the maximum of the victim were written
+to 9000 so that he lived through the test. The mission was entered by writing the mission word and start cell. Party from a save the original wrote after
+loading a save of another program; party values are not facts of the original.
+
+- With the attack order: state `+0x50` 3 and pending `ord+0x08` 5 before; state 0x0e at the cast order; pending 9; one admission at `R0268`; state 0x0c and
+  pending 0 with the cast action.
+- Return: 0.43 to 0.50 s after the cast pending 6 and action 3 stand, and `ord+0x0c` still holds the first victim. The three aims (a cell where a second monster had
+  stood, an empty cell, the mage's own cell) gave the same row.
+- He hits the first victim with the spell of the staff. The state stays 0x0c, not 3: the attack goes on as the act of a standing unit.
+- Without an attack order: the same cast at a cell beside monsters, then state 0x0c, pending 0 and no act for 8.0 s. Pending 6 comes when a monster has come near.
+
+**Confidence.** Medium: one mage, one mission, one run; the victim's health and maximum were writes of 9000. The install pass and the held victim are read in
+`AI-1293`.
+
+**Unknown.** A victim out of the reach of the staff after the cast. The same after a cast at a unit (the aim the question names first).
+
+**Extends.** `AI-1293`.
+
+### AI-1639
+
+Launch 9, mission 141. The staff was dragged from the figure to the pack. Rows Q6 of `evidence/runs/readings-c.tsv`. Party from a save the original wrote after
+loading a save of another program; party values are not facts of the original. This covers the mage and the companion of 380.
+
+- Orders: a monster 22 cells away (14 s watched), a companion 4 cells away (9 s), the same companion on the next cell (15 s).
+- Each time state `+0x50` is 3 and `ord+0x0c` is the victim. Pending `ord+0x08` stays 0, action `+0x54` stays 0 and the cell does not change.
+- The staff worn again by a double click, the order still standing: pending 5 at once, the turn, then action 3.
+
+**Confidence.** Medium: one mage, one run.
+
+**Unknown.** The test that holds the order back was not read. Whether the book had a spell armed (not recorded). Another class of unit without a weapon. An
+adjacent monster.
+
+**Extends.** `AI-1161`.
+
+### AI-1640
+
+Launch 6, mission 30. A new mage hero, his book record for spell 6 written to 0. Rows Q7 of `evidence/runs/readings-a.tsv`.
+
+- With Heal in the book the mage heals the defended companion until she is whole, and follows when she walks away.
+- Without the record and with a whole companion the escort routine `R0305` runs once a second and nothing fails.
+- Then her health was written to 5. The next pass gave c0000005 at `L18495`, 5 ms after the write. No handler took it; the process ended with that code.
+- `AI-965` and `AI-969` read the instruction: the cost word of the looked-up record is loaded with no test for a null record.
+
+**Confidence.** High that the null record faults at that instruction and ends the program: the static read and the run agree. Medium for play: the state was made by
+two writes.
+
+**Unknown.** Whether a unit with a book and no Heal can be given the order in play. A new mage hero has Heal in his book.
+
+**Extends.** `AI-965`, `AI-969`.
+
+### AI-1641
+
+Launch 11, mission 10, a summoned `Bat_Sonic.4` of the hero's side over a companion, both at cell 16,67 with fractions 128,128. Row Q33 of
+`evidence/runs/readings-d.tsv`.
+
+- The first direction call `R0051` runs with the two units and x87 control word 0x027f. The heading goes 128, 151, 174, 197, 220, 224 in steps of 23.
+- Then the reach gate `R0041` calls the direction and the gap `R0036` once per strike, and action 3 follows. The cell and the word `ord+0x0a` do not change.
+- The gate opens at once: the heading is reached by the turn, and the distance is within any reach (`AI-405`).
+
+**Confidence.** Medium: one flier kind, one run.
+
+**Unknown.** The cell of a pursuit that starts at a zero offset: the gate opens first, so no pursuit ran.
+
+### AI-1642
+
+Launch 3, mission 121, Fire Arrow and Fireball. Rows Q34 of `evidence/runs/readings-a.tsv`; the Heal row is Q9, launch 5. The mission was entered by writing the
+mission word and start cell. Party from a save the original wrote after loading a save of another program; party values are not facts of the original.
+
+- One order of Fire Arrow at a unit gave one admission `R0268` and one apply `R0003`. Mana fell by the cost once. Then state 0x0c, pending 0, no act.
+- When enemies come near he fights with the staff's own spell: pending 6, action 3, no admission of the book spell, no mana. When they are dead he stands.
+- The target written to health -30 during the walk: two more cells, one cast 1.3 s after the write, then he stands.
+- One order of Fireball also gave one admission.
+- Q9: a book Heal at a companion of 200 of 380 gave three casts for one order, with the routine `R1053` called at each.
+
+**Confidence.** Medium: one mage, one run; the death was a write, not a blow of a companion.
+
+**Unknown.** A target whose body is gone before the mage is in range.
+
+**Extends.** `AI-1293`.
+
+### AI-1643
+
+Launch 13, mission 10, the hero of a new game. Rows Q3 of `evidence/runs/readings-e.tsv`.
+
+- The order went to cell 23,62 (word 0x3e17). In the walk the word was written to 0, the constructor's value.
+- He passed near the ordered cell and went on north-east: 23,61, 27,58, 34,52 after 10 s. The word stayed 0.
+- x grew from 17 to 34, away from x 0. The run does not show where the walk goes.
+
+**Confidence.** High that the arm does not test the word (`AI-1473`). Medium for the aim 0,0: the run moved away from x 0 and did not reach it. The run used the
+player hero's own Move, not the Group Move of a computer group that `AI-1473` names.
+
+**Unknown.** Whether play gives a Move to a member with no cell written: every setter read so far writes it.
+
+**Extends.** `AI-1473`.
+
+### AI-1644
+
+Launch 12, mission 10. Rows Q8 of `evidence/runs/readings-e.tsv`; window `R0014` in `evidence/nav/windows.tsv` and `roles.tsv`.
+
+- Window. `R0014` goes on when `+0x68` holds an item whose byte `+0x44` is not 2 and whose first effect is of kind 0x29, and the action word is not 0xd or 0xe with
+  completion 0. It then loads `[actor+0x64]` and reads its byte `+8` (`L21184`, `L21185`). There is no test for 0 on that way.
+- Run. 1.3 s after the order at cell 44,38 the mage at 18,65 had state 0x0e, action 1, `+0x44` 0, `+0x64` 0 and the scroll item in `+0x68`. The pack had one scroll less.
+- The T key: c0000005 at `L21185` 0.1 s later. No handler took it and the process ended.
+- A scroll with the target in range is cast 1.3 to 1.9 s after the order. The same key came too late in three such orders.
+- The scroll was a plain one from the typed `#create`. Writes gave it the effect of the worn staff, with spell 26 and power 10.
+
+**Confidence.** High that the routine reads through `+0x64` with no test and that the fault ends the program: window and run agree. Medium for play: one order, and the
+scroll's effect list was made by writes.
+
+**Unknown.** The same with a scroll from a shop or a sack: it would show whether `+0x64` is 0 on every approach. Whether the scroll comes back when `+0x64` holds the Spell of the
+scroll. The store that empties `+0x44` before that moment. Setup: a mage, a SAVE with two scrolls, LOAD, an order at a cell out of reach, T within 1 s, no write.
+
+**Extends.** `AI-1360`, `AI-490`, `AI-617`.
+
+## A Group Move and its member destinations (EXP-0778)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1664 | ROM1: both Group setters write a destination for every member. Script and command joins build a new Group and an Outpost rebuild ends in guard; no decoded shipped map is found to reach a member without a destination (Medium). | High / Medium | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+
+### AI-1664
+
+Windows `q7-*` of `evidence/windows.tsv`; `evidence/census/moves.tsv`.
+
+- **Issuers.** Group order 4 is stored by the setter `R0108`, called from the player's command handler (`L01928`, `L24825`) and from the script's Group command of kind 4
+  (`L13762`). Its twin `R0157`, order 5, is called from the script (`L01845`) and from the wrapper `R0189`.
+- **Every member.** The routine that writes the member's destination, `R0301`, has four callers, all in these two setters. Both branches of each setter, with a formation and without, call it for each listed member,
+  with no test of the member.
+- **Joins.** The member add `R0152` has 15 call sites. These four add to a Group that already exists:
+  - the spawner, before any script runs;
+  - LOAD (`L08194`), which restores the member's own order record;
+  - the join walk of a player's party, into its head Group;
+  - the rebuild of an Outpost (`R0432`), which ends in the guard setter `R0125` (`L00950`), so the order is no longer 4.
+
+  The script joins, instants 19 and 22, and the player's command build a new Group.
+- **Census.** 38 EN and 33 RU maps (`Horror.alm` RU not decoded), the same numbers in both: 135 nodes of instant 6. By kind: 29 of kind 4, 40 of kind 5, 1 of 1, 6 of 2, 24 of 3, 5 of 10, 6 of 11,
+  14 of 14, 10 of 15. There are 14 nodes of instant 19 and 14 of instant 22. The instants that take a unit off the map leave its Group membership.
+
+No way for a script or Group record of a decoded shipped map to give the arm of `AI-1473` a member without a destination was found (Medium). The party's join into its head
+Group was not read for a Group under a scripted Move.
+
+**Confidence.** High for the callers, both branches of the setters and the counts. Medium for "every join": a direct store in the Group's list outside the add routine was not searched.
+
+**Unknown.** The party's join into a head Group under order 4. A file made by hand can hold the case.
+
+**Amends.** `AI-1473`: its Unknown, whether play reaches the case. **Extends.** `AI-MOVE-023`, `AI-659`, `AI-1643` (its Unknown: which play gives such a Move).

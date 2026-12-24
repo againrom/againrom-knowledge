@@ -370,3 +370,5 @@ of the hero pack; the release over the hired figure did nothing (UNIT-603, Mediu
 
 The speaker chooser reads one cell past its list on a draw of 32767 and uses it without a test (UNIT-722). For lists of up to 41 members the cell lies in the spare bytes
 of the list's own 16-byte heap paragraph. Neither the chooser nor the heap pool writes it; it keeps what an earlier owner left. Its value is Unknown. — UNIT-734
+
+- First game: an equipment command does not stop a running strike or cast. Its release can fall in the unit walk of the same step, after the command and before the client changes the class; the picture of the shot already has the new class on the local path (Medium: delivery). A person placed by the map gets both messages at the entry (Medium) (ANIM-602, High / Medium / Unknown, amending MISSION-108 and MAGIC-426).

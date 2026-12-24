@@ -14537,6 +14537,8 @@ Medium: five saves; the money mechanism is a hypothesis.
 
 **Amended.** The third bullet's open points are read in `EXP-0441`: the list of `R0426` is the actor list and the actor pass precedes the effect walk (`ANIM-113`), a node appended during the last visit of a walk waits for the next walk (`ANIM-114`), and the dispatcher that builds the burst record runs in the sending tick's timer step, so the burst record is built in the sending tick's timer step if the flush-to-queue path is same-tick, which was not traced; the fourth bullet's "drain on the next tick" stays a candidate. The code chain gives the record 2 or 3 ticks after the rider tick (`SAV-1154`).
 
+**Amended.** `MAGIC-435` and `MAGIC-939`: the transport is first visited on R+1 and fires on R+3; the inner effect, behind the last node, first runs on R+4 and the record exists in that step. The delivery adds nothing on the local path (`ANIM-121`). The fourth tick is this first visit (Medium, `MAGIC-435`).
+
 ### SAV-1150
 
 - Bit 0x2000 of the tile word is set by the client mask arm for wall_of_fire (`L05664`, `MAGIC-WALLFIRE-058`) and by the Fire_Ball burst's driver arm (`ANIM-103`); it is tested at `L05660`.
@@ -14599,6 +14601,8 @@ Medium: five saves; the money mechanism is a hypothesis.
 **Unknown.** Candidates for the leftover tick: a one-tick delay on the untraced path from the flush `R0611` to the queue `R0509` drains; the transport's first visit on R + 1; the rider tick dating. The effect list's contents at the fire tick are not read. A save held at ticks 3098 to 3101 of the mission-150 catapult battle would show the transport's `+0x4c` and decide the second candidate.
 
 **Amended.** `EXP-0453`: the delivery delay from the flush to the dispatcher is 0 on the local path (`ANIM-121`), which excludes the first candidate on that path and leaves it open for a non-local path; the effect list at the fire tick is not read (`SAV-1156`); the extra tick is still unexplained.
+
+**Amended.** `MAGIC-435` holds the difference: the effect pass runs before the unit walk, so the transport's first visit is on R+1, not on R. It fires on R+3, and as the last node its inner effect runs, sends 0x86 and gives the record on R+4 (`MAGIC-939`). The fourth tick is explained (Medium, as in `MAGIC-435`), and the headline's unexplained ticks are withdrawn. An EN run of EXP-0768 (`ANIM-114`) loaded a file of tick 3087 and saw the transport run at steps 12, 13 and 14 with the count 3, 2, 1 and the inner effect first run at step 15, which are ticks 3099 to 3102. With the release at 3098 (`SAV-1145`) that is R+1 to R+4 (Medium: the run did not log the release).
 
 ### SAV-1155
 
@@ -22568,3 +22572,25 @@ Windows `evidence/nav/r2-rom1/q6-cull-*.txt`, `q6-cut.txt`, `q7-*.txt`; table `e
 **Confidence.** High: the cull and its cancel are read whole and store none of these Order words, and the one original file agrees.
 
 **Extends.** `SAV-1990`, `SAV-1903`, `SAV-1356`.
+
+## Runs of the original, set 4 (EXP-0768)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1968 | EN run: after LOAD the script lookup finds a dead unit whose body is gone and a unit taken off the map; both have an object that is not in the actor list. The dead one holds health -10001, action 0x10 and stage 5. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+
+### SAV-1968
+
+Launch 4, mission 60. Unit 116 killed by a write of health -1200, SAVE after the body was gone; unit 70 off the map by a script. Rows Q29 and Q30 of
+`evidence/runs/readings-a.tsv`. The death was a write. The mission was entered by writing the mission word and start cell. Party from a save the original wrote
+after loading a save of another program; party values are not facts of the original.
+
+- The binder's lookup `R0507` answered an object for 116 and for 70 (caller `L24823`).
+- The object of 116: map id at `+4`, state and action 0x10, health word 0xd8ef, stage byte `+0x13c` 5. The actor list of the server did not hold it.
+- The object of 70: in no actor list after the LOAD. When the sacks were picked up it came back at its cell 16,23 with health 480 at the same address.
+
+**Confidence.** Medium: one save each.
+
+**Unknown.** What a script condition reads from the dead unit's object.
+
+**Extends.** `UNIT-387`, `SAV-1705`.

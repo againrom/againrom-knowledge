@@ -1155,9 +1155,9 @@ and stored new addresses (MOVE-436).
 - The direct calls of the teardown from `L04740` to its return include no cell, slot, claim, plane or on-map-list
   routine; callees and virtual targets are unread, so that the claim bits and later slots stay set after an early
   release is Medium (MOVE-332, MOVE-309).
-- A Stand Ground setter that replaces pending row 8 or 9 leaves the scroll item in `actor+0x68` and the parked Spell in
-  `+0x44`; on the player's path the dispatcher helper `R0014` runs first and may clear `+0x64` and `+0x68` (AI-1360,
-  AI-351).
+- A Stand Ground setter that replaces pending row 8 or 9 leaves the scroll item in `actor+0x68` and the parked Spell in `+0x44`; on the player's path the
+  dispatcher helper `R0014` runs first and may clear `+0x64` and `+0x68` (AI-1360, AI-351). In one EN run `+0x44` read 0 on the approach, before Stand
+  Ground, so the parked Spell was not found there (AI-1360). With `+0x64` 0 it faults (AI-1644).
 - The near search aimed at a cell whose dynamic plane byte meets the mover mask (the equivalence with terrain closure
   is Medium, AI-943) never labels it; picker A returns the least-labelled cell of the first ring 1..7 holding a label,
   else no route is built (AI-1362).
@@ -1520,6 +1520,26 @@ First-game structures that cast (type-9 entries with a building id):
 - Trace lines. The D flag prints the turn time and unknown instants, the T flag each fired trigger and instant. They go to the players as message 0x91
   (TRIG-275, High / Medium).
 
+ROM1: a Stand Ground given to a mage who walks towards the target of a scroll ends the program: the scroll's return reads through `+0x64`, which is 0 then, at
+`L21185`. The scroll's effect was written (Medium). — AI-1644 (High / Medium)
+
+In EN runs of the original:
+
+- After a cast at a cell (also his own) a mage with a standing attack order goes back to his first victim with no new order; without one he stands until an
+  enemy comes near; a cast at a unit was not made (AI-1638, Medium).
+- One hero mage with his staff taken off took an attack order and stood; the attack began when the staff was put back on (AI-1639, Medium).
+- A unit with a book and no Heal that defends a hurt unit ends the program at `L18495` (AI-1640, High / Medium).
+- A summoned bat over its ground target did not move: it turned to heading 0xE0 and struck from its place (AI-1641, Medium).
+- One book order of an attack spell is one cast (a Heal order gave three casts); a target written dead on the walk gets one cast at its body (AI-1642, Medium).
+- A Move whose member cell was written to 0 during the walk goes on past the ordered cell; the read aim is cell 0,0, not reached in the run (AI-1643, Medium).
+- With a mage that can heal near, a Ghost of maximum 0 ends the program: the heal search divides by the maximum at `L00068` (MAGIC-916, MAGIC-570, High /
+  Medium).
+- A book Heal at a unit at -12 reached the apply and the training call and healed nothing; mana was seen to leave only at a cast whose apply was not reached
+  (MAGIC-682, High / Medium).
+- A warrior's double click on a scroll with no effect used it up by the wear command 0x22 and cast nothing (MAGIC-917, ITEM-259, Medium).
+- A click on a hired man with an item in the hand drops the item on the ground and selects him (MENU-524, High / Medium).
+- The lift of a worn item needs a move point on the picture of the item (TOWN-774, Medium for the run).
+
 ## Walk to a book cast, a shared centre and a cast during an attack (first game)
 
 - A unit that walks to the target of a book cast loads the target's cell at every call and uses it at each centred pass, never in transit. The loaded cell reaches the route only with a full search or a rebuild,
@@ -1569,3 +1589,10 @@ A wide unit placed on a taken cell holds only the cells before it in row order; 
 - Second game: of two effects of one spell laid on one unit in one tick the first attaches its copy in the next pass; the second raises that record to the larger amount and the larger time and links nothing (R2-ENGINE-6252, High).
 - Second game: the victory routine stores no command or movement byte of a kept member. The town save carries his cast or step under way in command `+9`; the unit's own action words are cleared (R2-ENGINE-6253, High / Medium).
 - Second game: the pending command and the queued target words of a kept member stay as old addresses that name no record of the town save; the unit's own target words are 0 (R2-ENGINE-6254, High, amending R2-ENGINE-2392).
+- First game: a script stores defence or absorption in the live word only. A person loses it at his next derive, as at a protection's start and end; a creature keeps it through a derive. A SAVE writes the live word and LOAD restores it (UNIT-786, High / Medium).
+- First game: no code read writes a creature's authored Shooting byte after placement (Medium: no block copy); a person loses it at his first derive. The two mission-110 files read that hold 0 have no recorded writer (UNIT-787, High / Medium / Unknown, amending UNIT-352).
+- First game: the step that sets action 0x10 ends each effect of the dying unit by one timer call and unlinks it at once. A SAVE of the body then holds an empty effect list and mask 0, unless a script casts on the body later (Medium) (MAGIC-942, High / Medium, amending MAGIC-464 and MAGIC-399).
+- First game: both Group setters write a destination for every member. Script and command joins build a new Group and an Outpost rebuild ends in guard; no decoded shipped map is found to reach a member without a destination (Medium) (AI-1664, High / Medium, amending AI-1473).
+- First game: after a LOAD in mid-step the unit is drawn still at the centre of the cell the step ends in until its next step starts there. No message found corrects the rest of the step (Medium) (ANIM-601, High / Medium, amending SESSION-213).
+- First game: an equipment command does not stop a running strike or cast. Its release can fall in the unit walk of the same step, after the command and before the client changes the class; the picture of the shot already has the new class on the local path (Medium: delivery). A person placed by the map gets both messages at the entry (Medium) (ANIM-602, High / Medium / Unknown, amending MISSION-108 and MAGIC-426).
+- First game: the steps of a host stop neither for the pause key nor for an open window, with or without other players (SESSION-363, High).

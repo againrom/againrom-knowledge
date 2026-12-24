@@ -672,3 +672,5 @@ except the second record of picture 60, which takes its aim z. Aim z is a drawab
 The burst enters its 3x3 cells into the view's table at action phase 4 and marks their tile words at phase 8. The cell comes from the cached point, which a SAVE does not
 carry. At the first driver call after a LOAD the cell is (0,0), so a burst saved at phase 3 or 7 acts on the map corner. A paint after that call restores the cell.
 (MAGIC-909, High / Medium)
+
+- First game: the burst record of a catapult shot over 1448 units exists four steps after the release. The transport is first visited one step after the release, fires on the third and its inner effect, behind the last node, runs on the fourth (Medium) (SAV-1154 and SAV-1149, amended by the order of MAGIC-435).

@@ -270,7 +270,7 @@ Each of four format literals has one referencing family loader, each loader has 
 | TOWN-416 | An active bird paint composes each nonterminal selected sprite before keyed `Town_add.bmp`, and clears bit80h only after every selected sprite is terminal. | High / Unknown | ✔ promoted | [EXP-0302](../experiments/EXP-0302-town-bird-star-crowd/), painter/hub ranges, anchors, 57-frame asset rows and terminal vectors |
 | TOWN-417 | Town entry resets the effective per-view bird episode but not the three exact-address process statics on any direct measured path. | High / Medium | ✔ promoted | [EXP-0302](../experiments/EXP-0302-town-bird-star-crowd/), `references.tsv`, `reference-sites.tsv`, entry/armer/painter bodies and re-entry vector |
 | TOWN-418 | The statue-star is a selector16-armed nine-picture episode with a separately stored paint pointer. | High / Medium | ✔ promoted | [EXP-0302](../experiments/EXP-0302-town-bird-star-crowd/), star anchors/ranges, mask/path tables, assets and vectors |
-| TOWN-419 | The statue-star does not autonomously wrap: terminal calls retain a process-static every-ten rearm counter. | High / Medium | ✔ promoted | [EXP-0302](../experiments/EXP-0302-town-bird-star-crowd/), `anchors.tsv`, exact references, star body and terminal/re-entry vectors |
+| TOWN-419 | The statue-star does not autonomously wrap: terminal calls retain a process-static every-ten rearm counter. | High / Medium | ✔ promoted (amended) | [EXP-0302](../experiments/EXP-0302-town-bird-star-crowd/), `anchors.tsv`, exact references, star body and terminal/re-entry vectors, [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 | TOWN-420 | Crowd is a town-entry repeating sound request on the measured route, independent of bird/star frame state; no crowd paint/progression owner was found in the bounded town range. | High / Medium | ✔ promoted | [EXP-0302](../experiments/EXP-0302-town-bird-star-crowd/), direct-call census, analysis population, sound anchors/path/assets and cleanup body |
 
 ### TOWN-415
@@ -302,6 +302,11 @@ Loader `R1906` binds nine distinct 64×44 `Town/stars/S00..S08.bmp` payloads at 
 When star step increments current to 9 or above, it increments `L11528`, clears selected pointer `+1bc` and bit10h, and returns. If that static reaches 10, the same terminal arm resets current and the static to 0 but still ends hidden/inactive; only a subsequent selector16 arm starts at 0, can request `Stars.wav`, and selects S01. Consequently the first post-entry arm advances S01..S08 then hides; later arms with retained current≥9 terminate immediately until the tenth terminal call resets the pair. Entry independently repeats loader `-1→0`, restoring S00 without clearing `L11528`. The static has exactly3 image-wide references, all in `R1918`; alias/bulk reset remains outside the census.
 
 **Confidence.** High for local terminal/rearm/reset instructions; Medium for universal process-cross-entry retention; visible repetition Unknown
+
+**Amended.** `EXP-0768`, EN run (`readings-b.tsv`, Q20): on the first rest of the pointer the step `R1918` ran nine times, 70 ms apart, with the count
+`+0x1c0` 0 to 8, then once at 15.3 s and once at 35.3 s with no picture. On a second rest the count went 12 to 15 in 45 s, one step per delivered message 0x200,
+and the picture pointer `+0x1bc` stayed 0. So in this run the star was seen once and not again in the calls made (count at most 15, fewer than ten terminal
+calls); the replay after the tenth terminal call, read above, was not reached (Medium).
 
 ### TOWN-420
 
@@ -2017,7 +2022,7 @@ No widget using both fields, and no third mechanism, was found, but this experim
 | TOWN-347 | What each of the six rectangles does: five post an engine message through `vt+0x48`, one posts a Win32 message through `PostMessageA`, and one also writes a map-view field directly. | High / Medium / Unknown | ● active (amended, partially retracted) | [EXP-0210](../experiments/EXP-0210-figure-panel-controls/), **[EXP-0230](../experiments/EXP-0230-non-music-sfx-events/)** |
 | TOWN-348 | A held item pre-empts all six rectangles: `R0332` inspects `[sess+0x3cc]+0x18` before any point-in-rect call and returns early on six of its values, in two arms. | High | ● active (partially retracted) | [EXP-0210](../experiments/EXP-0210-figure-panel-controls/), [EXP-0573](../experiments/EXP-0573-shop-sounds/) |
 | TOWN-349 | The widget's principal control surface is not a rectangle: it is a per-pixel slot-id map in the second of its two `0xa0` x `0xf0` surfaces, sampled by double-click and by left-button drag. | High | ● active | [EXP-0210](../experiments/EXP-0210-figure-panel-controls/) |
-| TOWN-350 | `vt+0x78` (`R0339`) is the slot pick-up and it names every field it moves; `vt+0x7c` (`R0240`) is its inverse. | High / Medium | ● active | [EXP-0210](../experiments/EXP-0210-figure-panel-controls/) |
+| TOWN-350 | `vt+0x78` (`R0339`) is the slot pick-up and it names every field it moves; `vt+0x7c` (`R0240`) is its inverse. | High / Medium | ● active (amended) | [EXP-0210](../experiments/EXP-0210-figure-panel-controls/), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 | TOWN-351 | `this+0x5c` is the map view, not the parent: it is written only by message `0x403`, posted with `wParam = campaign+0xd0` to `campaign+0xd4` from three call sites of one shape. | High | ● active (amended, partially retracted) | [EXP-0210](../experiments/EXP-0210-figure-panel-controls/), **[EXP-0230](../experiments/EXP-0230-non-music-sfx-events/)** |
 | TOWN-352 | `campaign+0x3dc` is a bitmask, not an enumeration, and bit 1 is the shop; a shop entered from a mission leaves at least bits 0 and 1 set. | Medium | ● active | [EXP-0210](../experiments/EXP-0210-figure-panel-controls/) |
 | TOWN-353 | The shop screen carries the same regions because it carries the same object: there is one instance of this widget, re-parented, and every screen difference is a runtime branch on `campaign+0x3dc`. | High | ● active | [EXP-0210](../experiments/EXP-0210-figure-panel-controls/) |
@@ -2090,6 +2095,10 @@ Both require `[this+0x5c]+0x140 == 1` and `[[this+0x5c]+0x138]+0x18c & 1`; `R202
 `R0240` places `sess+0x3cc` into `member+0x15c + slot*4`, with arms for stacking and splitting (`R2033`, `R0747`), for two-handed displacement between `member+0x15c` and `member+0x160`, for `sess+0xe8`'s `vt+0xa4`, `vt+0x78` and `vt+0x94`, and for `R0238` on `sess+0xd0`; it ends at `R0340`, which zeroes `sess+0x3cc` and `sess+0x3d8` and sets `sess+0x3d0` and `sess+0x3d4` to -1. The equipment array is therefore `member+0x15c`, indexed by the slot id the pixel map supplies (`evidence/listing-R0339-pickup.txt`, `listing-R0240-drop.txt`)
 
 **Confidence.** High for `R0339`'s four preconditions, its refusal rule and all five of its writes, all read at instruction level; **Medium** for the enumeration of `R0240`'s arms, which were identified by their calls and their destination fields rather than read to the end of each arm
+
+**Amended.** `EXP-0768`, windows `R0339` and `R0240` in `evidence/nav/windows.tsv` and `roles.tsv`: both routines test the draw state `+0x74` of the member for slots 0 and 1 and
+refuse in states 3, 7 and 8 (`L24210..L24824`, `L05031..L04844`). EN run (`readings-e.tsv`, Q25): a sword put on an archer 0.55 s after a shot was taken
+and no further arrow flew; in the wind-up and in the shot the item went back.
 
 ### TOWN-351
 
@@ -4949,7 +4958,7 @@ Windows `evidence/nav/r2-rom1/q1-win-L23504.txt`, `r2-rom1/q9-win-L22847.txt`, `
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TOWN-750 | EN run: after the shop closes with the mouse still, no pointer message 0x200..0x206 reached the root router `R0390` in 16.7, 10.6 and 5.4 s. The town words, read in the last span only, stood. A 1 px move brought 0x200 and the hover. | High / Medium | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
+| TOWN-750 | EN run: after the shop closes with the mouse still, no pointer message 0x200..0x206 reached the root router `R0390` in 16.7, 10.6 and 5.4 s. The town words, read in the last span only, stood. A 1 px move brought 0x200 and the hover. | High / Medium | ✔ promoted (amended) | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 | TOWN-751 | EN run, school: idle `R0560` ran 1241 times a second under one breakpoint; the yard paint equals the idle count and the icon shine is one less. With the yard paint alone counted, 1766 a second. The rate without a breakpoint is unread. | High / Medium / Unknown | ✔ promoted | [EXP-0755](../experiments/EXP-0755-rom1-runs-2/EXP-0755.md) |
 
 ### TOWN-750
@@ -4972,6 +4981,9 @@ without a move, and one such message was seen.
 **Unknown.** The town words after the first two exits. Exits from the school and the inn with the mouse still. The sender of the single 0x200.
 
 **Amends.** `TOWN-715`, `TOWN-727`.
+
+**Amended.** `EXP-0768`, EN run (`readings-b.tsv`, Q19): a still pointer on the shop got message 0x200 at 0.0, 0.06 and 5.2 s of 30 s, and at 0.0 and 11.3 s of
+45 s. The frame word `town+0x1e0` stood at 0 for the 45 s, so the shopkeeper's picture did not start. The sender of the late messages was not read.
 
 ### TOWN-751
 
@@ -5042,7 +5054,7 @@ Census `r2-rom1/q8-block.txt` (14 rows); windows `q8-gate.txt` (`R1487`), `q8-pr
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TOWN-774 | ROM1 figure: a move with the left button held lifts a worn item unless the lift refuses; no distance test. Released on the panel it is worn again or, if refused, packed; over the pack it goes to the pointed cell, over the map to the ground. | High / Medium | ✔ promoted | [EXP-0760](../experiments/EXP-0760-rom1-misc-2/EXP-0760.md) |
+| TOWN-774 | ROM1 figure: a move with the left button held lifts a worn item unless the lift refuses; no distance test. Released on the panel it is worn again or, if refused, packed; over the pack it goes to the pointed cell, over the map to the ground. | High / Medium | ✔ promoted (amended) | [EXP-0760](../experiments/EXP-0760-rom1-misc-2/EXP-0760.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 
 ### TOWN-774
 
@@ -5088,6 +5100,9 @@ these windows with `SHOP-212`, with no run.
 onto the minimap, release, and read the hero's `+0x15c` slots at once and after the next equipment message.
 
 **Extends.** `TOWN-349`, `TOWN-350`, `TOWN-348`, `SHOP-101`, `SHOP-200`.
+
+**Amended.** `EXP-0768`, EN runs (`readings-c.tsv`, Q6): the lift needs a move point on the picture of the item. Ten drags over a mage whose points missed the
+staff lifted nothing. With the point on it the move handler `R2026` called `R0339` with slot 0 and the staff came off.
 
 ## Inn lists, the generator's sheet and the world-map gate
 
@@ -5283,3 +5298,18 @@ the focused box: no run was made. Medium that no neighbour link is set: the buil
 **Unknown.** Nothing the question asks.
 
 **Amends.** `TOWN-207` (its Enter route: the binding exists, but the window passes no key to it). **Extends.** `MENU-473`, `TOWN-480`, `MENU-124`, `MENU-179`.
+
+## Runs of the original, set 4 (EXP-0768)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-806 | EN run: Close takes away the tip of the school or the inn, not the town's, which stands again on the way out. The room's tip was back at the next entry. The box for next time was not changed in the run. | Medium | ✔ promoted | [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+
+### TOWN-806
+
+Launch 6, Plagat after mission 20. Rows Q18 of `evidence/runs/readings-a.tsv`.
+
+- School: Close, picture without the tip, Exit, the town with its own tip still open. The next entry shows the school's tip again. Inn: the same.
+- The town's tip was open the whole time and was never touched by the rooms.
+
+**Confidence.** Medium: one run.

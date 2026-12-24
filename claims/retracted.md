@@ -1908,3 +1908,9 @@ on evidence already committed.
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
 | `R2-ENGINE-5834` (the count of the value 19 in list 3 only; the length 47, the other lists, the choice and the step stand) | Verbatim: "19 eleven times" | High | [EXP-2370](../experiments/EXP-2370-left-rows-2/EXP-2370.md), R2-ENGINE-6153 | The value 19 stands ten times in list 3 of both programs (EN `L2.21745`, RU `L2.22267`); 6 + 13 + 10 + 10 + 8 = 47. | **NARROWED** |
+
+## EXP-2374: the button of the arena's list window and the unit under a rune flag
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-6144` (the place of the button and the unit under the flag only; the panel, its rows, the keys and the window stand) | Verbatim: "In arena games F2 or the panel's button opens the full list window." and "Key F2 or the button on the panel posts it." and "In teamplay a flag picture is drawn over the unit whose number is a carrier word (`L2.22310`)." | High, the button's name Medium | [EXP-2374](../experiments/EXP-2374-last-reads-2/EXP-2374.md), R2-ENGINE-6259 | The panel's constructor makes no child. Message 0x420 is pushed at `L2.22368` and `L2.22369`, both in the in-game menu `L2.12751`, and at `L2.22370` (F2). The button is control 5 of that menu. The painter compares the carrier word with the number of the unit's owner (`L2.22371`, `L2.22372`), so every shown unit of that player has the flag. | **REFUTED** — partially retracted |

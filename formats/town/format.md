@@ -291,6 +291,7 @@ message: the first step needs a pointer message. (`TOWN-727`, `TOWN-481`)
 
 In one EN run no pointer message arrived after the shop closed until the mouse moved: the town showed no hover, and
 the guards did not step in the 5.4 s in which their words were read; the first 1 px move gave both (TOWN-750, Medium).
+In a second EN run a still pointer on the shop got two such messages in 45 s, and the shopkeeper's picture did not start (TOWN-750, Medium).
 
 ## Clock and independent ambience
 
@@ -956,6 +957,12 @@ and stands twice in the route.
 At MapPoint 0 the entry lists the latched missions as scroll entries and builds no route. A click or the mission's end builds one. It is walked at once and drawn with a mark at every eighth point. (TOWN-788, High / Medium)
 
 On the way to the city the client sends record 0x3f with two dwords. The server uses the second for the new shop stock and does not read the first. (TOWN-788, High)
+
+In one EN run the star of the statue played once, nine pictures 70 ms apart, at the first rest of the pointer. It did not start again in 30 s, nor in 45 s of a
+second rest. Fewer than ten terminal calls were made; the replay after the tenth was not reached. (TOWN-419, Medium for the run)
+
+EN run: Close takes away the tip of the school or the inn, not the town's, which stands again on the way out. The room's tip was back at the next entry; the box
+for next time was not changed in the run. — TOWN-806 (Medium)
 
 ## World-map right button and sounds, keys in the school and the town (first game)
 

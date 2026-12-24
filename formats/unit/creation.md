@@ -322,8 +322,8 @@ shield, or a two-handed weapon in hand, goes to the pack. — ITEM-364
 Units of classes 0x47 and 0x48 get their spells from constants in the code. Class 0x47 has four lists by its tier byte `+0x4b`:
 1 has 2, 3, 13; 2 has 2, 3, 11, 13, 27; 3 has 2, 8, 11, 14, 27; 4 has 2, 8, 11, 14, 17, 20. Class 0x48 always has the last list. — MAGIC-884
 
-In one EN run a script number still named its actor after the LOAD, though a memory edit had brought its health below
-0 before the SAVE; a unit whose body was gone was not tested (UNIT-387).
+In one EN run a script number still named its actor after the LOAD, though a memory edit had brought its health below 0 before the SAVE (UNIT-387). In another
+EN run the number of a unit whose body was gone (death by a write) still named an object that is not in the actor list (SAV-1968).
 
 ## Numbers and placement of made actors (first game)
 
@@ -338,3 +338,5 @@ In one EN run a script number still named its actor after the LOAD, though a mem
 The map objects of the client carry a check of position, offsets and picture number. X and Y must lie from 7 cells inside the near edge to 7 cells before the far edge, the picture
 number in 0..256, the offsets from -1 cell to 8 cells before the far edge. Its nine tables share one body. No call of it was found, so no path that shows its report was found
 (UNIT-758, High / Medium).
+
+- First game: no code read writes a creature's authored Shooting byte after placement (Medium: no block copy); a person loses it at his first derive. The two mission-110 files read that hold 0 have no recorded writer (UNIT-787, High / Medium / Unknown, amending UNIT-352).

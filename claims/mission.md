@@ -2139,7 +2139,7 @@ Listings in `experiments/EXP-0683-rom1-sav-sim/evidence/` (`n1`, `n2`, `n3`, `n6
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-108 | In one sub-tick `R0193` the item-move command runs in the drain before the actor walk and the flush; on the local path the client dispatcher dequeues its equipment message after the flush in the same timer step (0 ticks). | High / Medium | ● active | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
+| MISSION-108 | In one sub-tick `R0193` the item-move command runs in the drain before the actor walk and the flush; on the local path the client dispatcher dequeues its equipment message after the flush in the same timer step (0 ticks). | High / Medium | ● active (amended) | [EXP-0683](../experiments/EXP-0683-rom1-sav-sim/) |
 
 ### MISSION-108
 
@@ -2157,6 +2157,8 @@ Listings: `experiments/EXP-0683-rom1-sav-sim/evidence/n10` (`w01`..`w06`, `calle
 **Unknown.** Whether a `0x401` pass without a preceding dispatcher exists on a path the saved play uses (the `R0455` and `L03780` paths); the latency on the socket path; whether `R0059` reads the fields the command wrote. Settle with the original: in a session with a second network player, put a sword on a bow-armed hero during the wind-up and log, per timer step, the dequeue of the equipment message and the first `0x401` pass.
 
 **Amends.** `HERO-189` (its Unknown on the interval: this claim places the command, the actor walk, the flush and the dequeue in order for the local path). **Extends.** `ANIM-113`, `ANIM-121`, `SESS-TICK-006`.
+
+**Amended.** `ANIM-602`: the item move does not stop a running strike or cast, so its release can fall in the unit walk of the same step, before the client has the new class.
 
 ## A computer group's Outpost: build at map load and the members' return (EXP-0692)
 
@@ -2666,7 +2668,7 @@ school and the map from the town and click the rectangle of C.
 | MISSION-183 | The mission menu's Game Options button is built enabled in every phase; the arm it reaches asks only for state word 1, which the menu's own close restores. The 19 control rectangles read again equal `MENU-073` (Medium). | High / Medium | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
 | MISSION-184 | In mode 0 every teardown of an actor of type `0x21..0x3f` whose Player has `+0x28` = 0, companion or primary, sends the loss message with no latch test; the client's latch `frame+0x3c0` lets one failure panel open per mission. | High | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
 | MISSION-185 | The decay walk runs before the world step in the same stepper call, when the sub-tick counter modulo 16 is 12, so a body torn down in a call is first walked 1 to 16 calls later. The teardown itself runs the decay routine once. | High | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
-| MISSION-186 | A request below the main mission writes nothing and the party walks to the main object: from that object no arrival follows (Medium), after a side mission the side map opens again. A higher request becomes main and selected first. | High / Medium / Unknown | ✔ promoted | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
+| MISSION-186 | A request below the main mission writes nothing and the party walks to the main object: from that object no arrival follows (Medium), after a side mission the side map opens again. A higher request becomes main and selected first. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0740](../experiments/EXP-0740-rom1-campaign-2/EXP-0740.md) |
 
 ### MISSION-180
 
@@ -2842,6 +2844,8 @@ save with `AutoGetMission` 0, 25 and 35 in turn; finish the mission and read the
 
 **Extends.** `SAV-1329`, `SAV-1094`, `SAV-1331`, `SAV-891`, `TOWN-119`, `REG-SCN-059`, `REG-SCN-065`.
 
+**Amended.** `MISSION-240`: that no arrival follows from the main object is High: the counter the arrival needs stays 0 whatever the leftover word is (writers of `+0x128` as swept in `TOWN-530`). No scroll is shown and no input moves on. The leftover is 0, so a road may be drawn (Medium).
+
 ## The key reader of a mission `.ini` (EXP-0770)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -2900,3 +2904,53 @@ Windows `evidence/nav/q8-*.txt`; field census `q8-disp.txt`; jump tables `q8-tab
 **Unknown.** Nothing the question asks.
 
 **Extends.** `AI-ORDER-031`, `AI-1363`, `MISSION-LATCH-014`, `SAV-658`.
+
+## A stale automatic mission; a script message over a Shop page (EXP-0778)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-240 | ROM1: with an automatic mission at or below the won main one the world map opens, the party stands on that mission's place and nothing moves on: no scroll, no arrival, and Esc, Return and clicks do nothing. A road may be drawn (Medium). | High / Medium / Unknown | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+| MISSION-241 | ROM1: in the campaign no Shop or Inn page opens over a mission. On a network map only the Shop opens; a script message is drawn above it, is not queued, is dropped while a panel is up, and the steps go on. | High / Medium | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+
+### MISSION-240
+
+Windows `q8-*` of `evidence/windows.tsv`; `evidence/census/globalmap.tsv`.
+
+- **The arm.** The mission end (`L17970..L24829`) opens the world map, bit 4 of the screen word, and asks `R1411`. A request at or below the main mission writes nothing new (`MISSION-186`), and the answer 1 skips the completion and
+  the city. The party's target becomes the main mission's map object, where it already stands.
+- **No scroll.** The entry `R1409` makes scroll entries only when the party stands on map point 0, the city. Here the list stays empty, although the main mission is latched again.
+- **No arrival.** The paint raises the counter `+0x128` only when the target differs from the present place or that place is the city (`L24830..L13735`). The entry has set the counter to 0, so it stays 0, and the arrival needs a
+  value above the frame count of the cross plus 1 (`L21998`). No message 0x467 is posted, and neither a mission nor the town opens.
+- **Input.** Esc, Return and the arrows go to the helper `R1948`, and a click ends there too, because the hit test finds no entry. With progress 0 the helper does nothing. With a road it sets the counter to the frame count plus 1, which is still not
+  above it. F1 to F3 and Pause test the screen word and do nothing. No key or click read moves the campaign on.
+- **The road.** With equal ends the builder `R1947` leaves the target node unset: it takes a word of the stack that the registry object of the call before (`R1324`) filled with the file's dword at offset 0x14
+  (`R1389`). In `GlobalMap.reg` of both roots that is 0, a valid node of the 81. So a road from the party's place to node 0 may be drawn (Medium). The arrival fails all the same.
+
+The only way out found is to end the program and LOAD an earlier file. The owner's run of `SAV-1094`, a world map with nothing further, agrees.
+
+**Confidence.** High for the empty list, the failed arrival and the helper. Medium for the road: it follows a stack word through two routines without a run.
+
+**Unknown.** What closing the window does. Run: EN original, the save of `SAV-1094`; finish mission 10, note whether a road is drawn, then press Esc, Return and F1 to F3 and click on the map.
+
+**Amends.** `MISSION-186`: "no arrival follows" is High and does not depend on the leftover word. **Extends.** `SAV-1094`, `SAV-1329`, `TOWN-788`, `MENU-473`, `MOVE-319`.
+
+### MISSION-241
+
+Windows `q9-*` of `evidence/windows.tsv`.
+
+- **Pages.** The Shop message 0x42a over a mission needs mode 0 or 1 (`L19842`), and the campaign has 2. The Inn (0x42b, `L12115`) and the school (0x42c) need a screen word of 0, which is the town. So the case exists for a Shop on a
+  network map only.
+- **Drawn above.** The client arm of message 0xb6 posts 0x433. Its arm (`L03537..L03545`) reads the text file `battle\m<mission>\event<number>` and hands the panel to `R0361`. That routine appends the panel after the page to the
+  root's list, darkens the whole screen, page included, and paints the panel last. Later repaints go through the list in order.
+- **Not queued.** With bit 3 of the screen word set, that is, with another panel open, the arm leaves at once and the message is lost (`L03312`). The Shop page sets bit 1, not bit 3, so it does not hold the message back.
+- **Steps.** The idle routine tests a panel only in mode 2 (`L03332`). In modes 0 and 1 the steps go on behind the page and behind the panel.
+- **Which text.** The arm does not test the mode. The mission number is that of the campaign record, which is 10 in a program that has played no other mission (`R0757`). So a map's message N shows mission 10's text N,
+  or nothing when that file is missing.
+
+A line of text of the map view, unlike the panel, lies below the page: the view is painted before it.
+
+**Confidence.** High for the gates, the opening order and the idle test. Medium for later repaints, which rest on the order of the child list, and for the number 10.
+
+**Unknown.** The picture. Run: a hosted map with a Shop and a script message; stand in the Shop when it comes.
+
+**Extends.** `DLG-LIFE-005`, `DLG-MISSION-026`, `DLG-STOP-012`, `SESS-IDLE-019`, `SHOP-202`, `SHOP-203`, `MENU-322`, `MENU-239`.
