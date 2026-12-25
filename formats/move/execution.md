@@ -560,8 +560,9 @@ clause of MOVE-084 is retracted; its transit-cost and crossing facts stand.
 Full-frame and pixel-paint order remain Unknown. — AI-474 (amended)
 
 The measured Unit destructor passes Mover `+154` and Orders `+158` to separate
-cleanup callees and zeros both pointers. Internal static/dynamic route-node
-disposal and destruction timing remain Unknown. — MOVE-137
+cleanup callees and zeros both pointers (MOVE-137). Both route lists and the
+patrol points of the order block are freed with it. The moment of the
+destruction after death remains Unknown. — MOVE-562
 
 The step's callees store mover `+0xa6`, `+0x86`..`+0x89`, `+0x72`, `+0x82`..`+0x85`, claim-flag bits and cell-record slots; `R0048` stores nothing (`MOVE-156`). `R1544`, which has no inventory path to the step, stores mover `+1` and links a dynamic-list node at `actor+0x17c` (tail) and `actor+0x180` (head) (`MOVE-156`). The pickers `R0392` and `R0435` store nothing outside their stack frames (`MOVE-157`, `MOVE-ALT-019`, `MOVE-ALT-020`). The cell-record hash at manager `+0x540b4` and the position record builder are read in `MOVE-158`.
 
@@ -624,3 +625,7 @@ walks the same order, clears each slot without comparing the holder, and ends at
 - One slot of a unit runs its attached effects, tests health, runs the order (a step moves the unit there), then one arm: a blow or a cast. A fallen unit gets no order;
   the kill award and the kill count follow its teardown in the walk, at the victim's place; the award for a blow is paid in the striker's slot (AI-1658, High / Medium).
 - First game: a lasting effect laid on a unit in step R first runs in the effect pass of step R+1, before any unit of that step, and the target's property changes in that same call (MAGIC-938, High, amending MAGIC-435 and MAGIC-702).
+
+## Unread routines of the client, seventh part (first game)
+
+- Map file unit on a border cell: moved into 8..size-9, then tested; only a taken or blocked cell removes it (ROM1, mission and multiplayer). ROM2 EN moves it too, but with Session +0x74 set a row under 12 is refused (R2-ENGINE-2094) (TERR-408, High / Medium).

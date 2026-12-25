@@ -2915,3 +2915,62 @@ Windows, tables and censuses `q6-*` of `evidence/windows.tsv` (plan r6).
 **Amends.** `HERO-188`: its three open points.
 
 **Extends.** `ITEM-136`, `TERR-STRUCT-105`.
+
+## Unread routines of the client, seventh part (EXP-0796)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-349 | ROM1 multiplayer: a kill of a non-humanoid creature pays its whole XPvalue in gold to the killer's Player, if the killer is a humanoid or a hero. The creature's owner is not asked and loses nothing. A creature that kills pays nobody. | High | ● active (branch candidate) | [EXP-0796](../experiments/EXP-0796-unread-n/) |
+
+### HERO-349
+
+Windows and tables `q2-*` of `evidence/windows.tsv` (plan r2).
+
+- **Who kills.** The death step `R0427` (one call, `L01867`) takes the killer from the victim's field `+0x40`. The killer needs a Player, a type word from 0x21 to 0x3f and health that is not negative. Its class slot `+0x48` is then called with the victim, before the
+  slot of the experience.
+- **The killer** is the actor last stored at the victim's `+0x40`: a blow stores it even on a failed roll (`AI-801`), and spell damage stores its caster (`MAGIC-473`). A dead caster whose spell lands later is paid nothing if its health is negative at the death step. On the
+  two paths of the Drain Life arm read by `AI-826` nothing is stored (Medium beyond the arm), so an earlier attacker stays in the field.
+- **Payment.** `L08088` fills that slot for the humanoid and the hero classes (`L00002`, `L00003`). It pays only while `[L00285]+0xc` is not 0, that is in a multiplayer game, only for a victim that is not of a humanoid class (slot `+0x30`), and only while the
+  killer's health is not negative.
+- **Amount.** The victim's `+0x1c`, whole, is added to the money `+0x38` of the killer's Player (`R0449`). That field is the last of the type record's stream and is the XPvalue column (`HERO-KILL-027`). There is no factor and no draw.
+- **No text.** The money goes out as message 0x67 with the flag that keeps the "gold" line away (`ITEM-PICKTEXT-145`).
+- **Owner.** No compare of the two Players was found on the way. A creature of another player, and the killer's own creature, pay the same. On this path the owner's money is not touched, and no third player gets a share.
+- **A creature as killer.** The plain unit class has an empty slot `+0x48` (`L08087`) and an empty experience slot (`R1554`), so a monster or a summoned creature pays nobody, its owner neither.
+- **Single player.** This route pays nothing there.
+- **Besides.** The gold sack that a dead creature leaves is a different matter (`ITEM-DEATH-012`). Of the 14 direct calls of `R0449`, this one alone follows a kill (`q2-callers-R0449`).
+
+**Confidence.** High: the step, the payment and the three class tables are read to their ends, and no other of the 14 direct calls of `R0449` follows a kill; a direct store to Player `+0x38` elsewhere was not censused.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `HERO-KILL-027`, `HERO-XPKILL-203`, `SAV-958`, `ITEM-PICKTEXT-145`, `AI-801`, `AI-826`, `MAGIC-473`.
+
+## Unread routines at L25878 to L06030 (EXP-0804)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-389 | ROM1: for a "Hero" template name with no dot the code takes the dword before the female names, 0 at start, for a text and reads address 0xfffffff4. Not run: a fault is concluded from that; the end of the game is Medium. | High / Medium | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
+
+### HERO-389
+
+Windows `q13-*` of `evidence/windows.tsv`; census `q13-abs-L25945`. The claim stands here because the session range is used up.
+
+| Template name | Name of the person |
+|---|---|
+| `Hero...` without a dot | number -1, female: the dword `L09567` is taken for a text; no name |
+| `Hero....f0`, `Hero....m0`, or a dot, a letter and no number | place 0 of the list: empty |
+| `Hero....f1` to `f6`, `Hero....m1` to `m9` | that name of the list |
+| `f7` and more, `m10` and more | "Unknown" |
+
+- **Parts.** `R0656` sets the number to -1 and the sex to female, then looks for a dot. The letter behind it is the sex (`f` female, else male), the digits behind that the number.
+- **Test.** The number is compared with 7 or 10 with a sign and only from above. So -1 passes.
+- **The dword `L09567`.** The female list begins at `L07955`. In front of it stands the text `L25945` of 4 bytes, made by `L25145`. No instruction names `L09567`. The file has no bytes for this part of the data, so it starts as 0.
+- **The read.** `R0906` copies a text by its counter 12 bytes before the letters. For the address 0 that is `0xfffffff4`, from which a fault is concluded.
+- **Lists.** `L25946` makes the female one (`R1519`) and enters its end (`L25947`); `L25948` does so for the male one (`R1520`, `L25949`).
+- **Reach.** No shipped name begins so (`SESS-NAMEGATE-033`). A changed map or `Data.bin` can have one: `R0497` is called for map units, script groups and men for hire.
+
+**Confidence.** High for the number, the test and the read. Medium that the game ends: no handler above was looked for, and nothing was run.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `SESS-NAMEGATE-033`: its Unknown is answered. **Extends.** `SESS-DEFNAME-032`.

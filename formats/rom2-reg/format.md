@@ -238,8 +238,9 @@ releases at counter 0. `CenterX`/`CenterY` (+0x34/+0x38) and
 place a Teleport image. Mage types 23 and 24 carry AttackPhases 6,
 AttackAnimTime 2 x 6, AttackDelay 8, ShootDelay 8, Center 64/78 and
 Selection 48, 48, 80, 90. A type with a `Parent` and no `AttackAnimTime` of its own takes the list
-and `AttackAnimFrame` from the parent's section; the case of a type with
-neither a list nor a `Parent` is Unknown. — R2-ASSET-180, R2-ENGINE-704
+and `AttackAnimFrame` from the parent's section; a type with neither
+a list nor a `Parent` gets no list of its own: a missing key leaves the reader's list as it was
+(R2-ENGINE-7036). — R2-ASSET-180, R2-ENGINE-704
 
 `ShootOffset` (type +0x108) is 8 (x, y) sprite points, one per draw
 direction, in 25 of the 61 types; types 23 and 24 carry their own, within
@@ -354,7 +355,7 @@ A cell effect of ID 51 finds no picture type and plays no sound in the creation 
 
 - Second game: item casts and creature casts reach the client through record 0x86 and its caster arm, but for a fighter who casts from his held weapon, row 11, class word 0 and, for a spell that does not fly, a caster without a data row (R2-ENGINE-5775, High / Medium, amending R2-ENGINE-2807, R2-ENGINE-929).
 - Second game: the client drops a strike record while the unit's picture still runs; nothing is queued (R2-ENGINE-5776, High / Medium).
-- Second game (EN): a missing needed .res, a bad .reg head or a number or list key of another type raises an exception that ends the program (its message: Medium); a missing key gives its default. In map.reg, ai.reg and scripts a bad head is caught (R2-ENGINE-6002, High / Medium, amending R2-ENGINE-921 (partially retracted)).
+- Second game (EN): a missing needed .res, a bad .reg head or a number or list key of another type raises an exception, fatal at the start and in the game loop (its message: Medium); a missing key gives its default. In map.reg, ai.reg and scripts a bad head is caught (R2-ENGINE-6002, High / Medium, amending R2-ENGINE-921 (partially retracted)); inside a window message the library shows a box and the program goes on (R2-ENGINE-6914).
 
 - Second game: the loader of Items.reg, Shapes.reg, Materials.reg, Buildings.reg and Spells.reg has no caller and the writer of `Data_updated.lst` jumps to its end, so no value comes from these files (R2-ENGINE-6124, High).
 - Second game: at server start `BaseDir` of section `Allods Server` is read from win.ini; the `.ini` reader object is built with empty names, its eight read routines and the reader of `c:\structures.ini` have no caller (R2-ENGINE-6125, High / Medium).
@@ -380,3 +381,10 @@ A cell effect of ID 51 finds no picture type and plays no sound in the creation 
 - Second game: the lists of numbers in the client part of a save (selection, groups, projectile numbers, spell shortcuts, fog) are always written as lists of 4-byte numbers, also for one number or none, so they come back as saved; an empty group is left out and read as empty (R2-ENGINE-6730, High / Medium).
 - Second game: a loose file is opened without sharing and closed before its reader returns, except the current tune and a map refused for its mark, version or number of records, which stays open and shut to everybody until the program ends; a loose file held by another program counts as missing; that a refused map breaks the next map choice is Medium (R2-ENGINE-6731, High / Medium).
 - Second game: the record of an order cannot be overrun by its count; a map part, a word list and an item list longer than their room (65,536, 131,072 and 32,768 bytes) reach other data of the program 2, 2 and 1 bytes further on, for the item list also the object list, the unit registry and the rules; only bytes that wait on the line are written, and no sender with such a length was found (Medium) (R2-SESSION-1035, High / Medium).
+- Second game (EN; RU loaders equal) lists of unit kinds, structures and missiles have no fixed limit: a record stands at its ID, a gap holds nothing, the later of two equal IDs counts. Two readers do not test a gap (crash: Medium) (R2-ENGINE-6821, High / Medium).
+
+- Second game: animal sounds near the view come from three groups by the cell's object: `DeadObject` and more than one phase, `DeadObject` and one phase, `FireObject` -2 without `DeadObject`. A draw over all such cells picks the group, the hour day or night. A draw can take the first sound of the next folder (1 in 7 to 1 in 11 by group and hour, never for the third group by night); the pause is 5 to 9.7 s (R2-ENGINE-6790, High).
+- Second game EN: with no registry values the first start runs on values set in the program: GameSpeed 4, FormationMode 1, WimpyMode 0, AutoCasting 0x19, three volumes -700, MusicEnabled 1, picture options on. A missing value keeps its start value (R2-ENGINE-6971, High / Medium).
+
+- Second game units.reg, objects.reg and structures.reg (the same files in EN and RU): every time list is as long as its picture list. One object, 7, names pictures past its phase number; its picture file is one of seven that the archive lacks (R2-ASSET-680, High).
+- Second game (EN; RU in part) units, objects, structures: time and picture lists are read side by side to the end of the shorter; the phase number is not asked. A unit's inherited idle pictures are read from the wrong key (R2-ENGINE-7036, High).

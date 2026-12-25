@@ -61,5 +61,13 @@ goes out as a move and the hero walks onto the cell. — UNIT-750 (Medium)
 
 ## Unread routines of the client, fourth part (first game)
 
-- First game: a thing deleted from the map frees its own lists and children; a dressed unit also its worn-item records and its own two picture sheets, a shot its trail list. Pictures of the kind stay. No own memory left behind was found (Medium) (UNIT-847, High / Medium).
+- First game: a thing deleted from the map frees its own lists and children; a dressed unit also its worn-item records and its own two picture sheets, a shot its trail list. Pictures of the kind stay. No own memory left behind was found (Medium) (UNIT-847, High / Medium, amended: ANIM-725).
 - First game: no size limit found for picture, record, palette and shot lists (Medium). A structure, or a unit of a type outside 0x20..0x3f, without a record is not made, told only under -trace. A map object code is read with no bound test (UNIT-848, High / Medium).
+
+## Readings of routines without a claim, part t (first game)
+
+- First game: when the world is emptied each thing leaves its list before it ends, and an end that reaches map or script tests a pointer that is 0 once these are gone. No double end was found (UNIT-916, High / Medium).
+
+## Dialogs, pages and settings of the client, unread routines (first game)
+
+- First game: a shot asks for its target by number, so a new thing under that number gives it a new aim. A deletion counts the selection anew; the walk of the map things also drops an armed command. A damage number keeps the address of its unit and reads freed memory until its second is over (what is seen: Medium). Other holders were not read (ANIM-725, High / Medium, amending ANIM-635 and UNIT-847).

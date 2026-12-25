@@ -407,8 +407,13 @@ On a mission LOAD the program joins under the name `Self` and then overwrites it
 
 One map-view object serves the whole process. A town SAVE therefore writes the cell, the four display options and the pack state that the last mission left. Entering the shop or the inn closes the book. (SAV-1952, SAV-1470, High / Medium)
 
-A LOAD posts the formation and retreat commands from the view's fields, and the autohealing command from the global `[L06258]`, which the save does not hold, before it reads the file's `GameOptions`. After a LOAD the three party commands come from the values the process already holds, not from the file. The file's values reach the view, not the commands. (MENU-484, High / Medium)
+A LOAD posts the formation and retreat commands from the view's fields, and the autohealing command from the global `[L06258]`, which the save does not hold, before it reads the file's `GameOptions`. After a LOAD the three party commands come from the values the process already holds, not from the file. The file's values reach the view, not the commands. (MENU-484, High / Medium, amended: MENU-693)
 
 ## Readings of routines without a claim (first game)
 
 - First game: a damaged `Data.bin` is closed, and the next start reads it again over the tables. A save is closed before its world is built, so a failed build leaves no save file open (DAT-104, High / Medium).
+
+## Dialogs, pages and settings of the client, unread routines (first game)
+
+- First game: options are read from the registry at the start and not tested. A number outside its button group marks no row, and Ok stores it again. Play takes a wrong retreat value as 0, a wrong formation as 1, an autohealing value of 3 to 100 as that per cent of mana, and keeps the old value for any other (MENU-693, High / Medium, amending MENU-484).
+- First game: Load opens the chosen save by name only after the mission in play is torn down. A file gone, or without the save mark or with an old version, loads nothing and the mission is lost (what is seen: Medium). Save keeps the free number found at its opening and empties a file that has got this number since (SAV-2113, High / Medium).

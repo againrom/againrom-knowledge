@@ -1851,7 +1851,7 @@ The complete cell-release body clears its selected nonempty occupancy slot witho
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MOVE-137 | The measured Unit destructor passes its Mover and Orders to separate cleanup callees and zeros both actor pointers; internal route-node disposal remains Unknown. | High / Unknown | ● active (branch candidate) | [EXP-0528](../experiments/EXP-0528-death-lifecycle/) |
+| MOVE-137 | The measured Unit destructor passes its Mover and Orders to separate cleanup callees and zeros both actor pointers; internal route-node disposal remains Unknown. | High / Unknown | ● active (amended, branch candidate) | [EXP-0528](../experiments/EXP-0528-death-lifecycle/) |
 
 ### MOVE-137
 
@@ -1880,6 +1880,8 @@ callees through route headers and frees, plus all destruction callers, to settle
 [w45](../experiments/EXP-0528-death-lifecycle/evidence/w45-unit-scalar-destructor.txt),
 [w60](../experiments/EXP-0528-death-lifecycle/evidence/w60-unit-destructor.txt),
 [w67](../experiments/EXP-0528-death-lifecycle/evidence/w67-route-list-clear.txt).
+
+**Amended.** `MOVE-562`: the inner callees are read. Both route lists and the list of the order block are freed with the unit.
 
 ## Mission-start construction order and the carried rate
 
@@ -3859,7 +3861,7 @@ Windows `q10-*`; census `q10-callers`. The routines are of several subjects; the
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MOVE-521 | ROM1: taking a thing off a list of the world leaves the list as it is when the thing does not stand there. When it stands twice only the first place goes; the second one stays. | High | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
-| MOVE-522 | ROM1: the world's lists have no limit of length. Places come in blocks of ten. A freed place is used next and memory goes back when the list is empty or ends (release read in one list class; Medium for the others). | High / Medium | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
+| MOVE-522 | ROM1: the world's lists have no limit of length. Places come in blocks of ten. A freed place is used next and memory goes back when the list is empty or ends (release read in one list class; Medium for the others). | High / Medium | ● active (amended, branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
 
 ### MOVE-521
 
@@ -3886,11 +3888,13 @@ Windows `q11-*`; census `q11-callers`.
 **Confidence.** High for the taking (six routines of equal shape) and for the list whose release was read. Medium that the other lists release and reuse in the same way.
 **Extends.** `MOVE-521`.
 
+**Amended.** `MOVE-561`: the release was read in 14 list classes of one shape, so its Medium is lifted for them.
+
 ## Unread routines at L13259 to L15278 (EXP-0795)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MOVE-541 | ROM1: units, structures and other things share 65,535 numbers. An order finds a target only up to 32,767, since its 16-bit field is read with a sign. With none free the search runs past its table. Whether play gets that far is Unknown. | High / Unknown | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+| MOVE-541 | ROM1: units, structures and other things share 65,535 numbers. An order finds a target only up to 32,767, since its 16-bit field is read with a sign. With none free the search runs past its table. Whether play gets that far is Unknown. | High / Unknown | ● active (amended, branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
 
 ### MOVE-541
 
@@ -3908,3 +3912,46 @@ Windows `q4-*` of `evidence/windows.tsv`.
 **Unknown.** Whether a real session reaches 32,768 numbers.
 
 **Extends.** `MOVE-ID-016`, `SAV-1370`, `AI-1018`, `AI-1019`.
+
+**Amended.** `TAVERN-241`: each opening of a hire list also uses 15 numbers that are not freed before the next game or LOAD, so at most about 2,180 openings in one session would reach 32,768.
+
+## Unread routines at L15031 to L15278 (EXP-0799)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-561 | ROM1: 14 linked lists give memory back alike: a freed place goes to the head of the free chain, and when the last one is taken out all blocks are freed. The one keyed table read does the same. | High | ● active (branch candidate) | [EXP-0799](../experiments/EXP-0799-unread-q/) |
+| MOVE-562 | ROM1: when a unit object ends, its routes and patrol points end with it. Both route lists are emptied and their memory is freed, and the order block frees its own list. No route place is left behind. | High | ● active (branch candidate) | [EXP-0799](../experiments/EXP-0799-unread-q/) |
+
+### MOVE-561
+
+Windows `q4-*`; table `evidence/census/shapes.tsv`, groups `q4-*`. The subject is general; the claim stands beside `MOVE-522`.
+
+- **Giving back.** `R2280`, `L25319`, `L23162`, `R0303`, `L26151`, `L26152`, `L05983`, `L25344`, `L26153`, `L25856`, `L26154`, `L26155`, `L26156` and `L26157` have one shape of 29 instructions. The place goes to the head of the chain at `+0x10`, the count `+0x0c` falls by 1, and at 0 the list's clear runs.
+- **Clearing.** 16 clears have one shape of 35 instructions, among them `L26158`, `L26159`, `L26160`, `L26161` and `L26162`. Each sets the pointers to 0 and frees the chain of blocks (`R1355`).
+- **Taking.** 19 routines of 75 instructions, `L25338` to `R2187`. 17 are equal; `L26163` and `L26164` differ in the shape of one operand. The new place is the last one given back.
+- **Ending.** 14 ends (`L26165` to `L26166`) set the class table and run the clear.
+- **Tables by key.** `L26167` gives a place back in the same way and calls the clear `L26168`. Seven table clears have one shape.
+- So a list keeps its largest memory until it is empty once. It never frees a single block earlier.
+
+**Confidence.** High: equal shape means the same instructions but for the addresses they name, and one routine of each shape was read whole.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `MOVE-522`: its Medium for the lists it did not read is lifted for these 14. **Extends.** `UNIT-851`.
+
+### MOVE-562
+
+Windows `q10-*`; censuses `q10-callers`, `q10-abs-wordlist`.
+
+- **Routes.** The two route lists stand inside the unit at `+0x15c` (static) and `+0x178` (dynamic). The end of the unit `R1136` calls `L08741` for each. That sets the class table `L08172` and runs the clear `R0439`, which frees all blocks of places.
+- **Mover.** The block at `+0x154` is 0xb4 bytes. Its constructor `R0206` makes no other object, and `R1136` frees it as plain memory.
+- **Orders.** The block at `+0x158` holds a list of the same class at `+0x90`, made by `R0286` and filled with the patrol points of the map (`R0163`). `R1379` calls `L26169`, which deletes the list through its deleting routine `L26170`, and then frees the block.
+- **Group.** The order block of a group (`R0150`) has such a list too. The end of a group `R2061` deletes the block with its list (`L16020`, `L21371`) and ends the group'+"'"+'s own word list at `+0x20`.
+- **New level data.** `R0825` deletes both blocks of a living unit by the same routines and makes new ones; the patrol points in the old order block are gone then.
+- **During the search** `R0053` also empties the static list by the clear `R0439` when no route is kept.
+
+**Confidence.** High: the end of the unit and each routine it calls for these fields were read whole, and the census shows every place that stores the class table.
+
+**Unknown.** At which moment after death the unit object ends; that was not asked here.
+
+**Amends.** `MOVE-137`: its Unknown on the inner callees is answered. **Extends.** `SAV-WLIST-040`.

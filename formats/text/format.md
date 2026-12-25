@@ -425,3 +425,9 @@ pixel right and down. — TEXT-326
 ## Unread routines of the client, sixth part (first game)
 
 - First game hero name field: every accepted letter and every Backspace plays one sound, Letter1, unless it still sounds. Letter2 and Letter3 are loaded and never chosen ("never": Medium) (TEXT-391, High / Medium).
+- First game: a missing one of the 15 text table files ends the program at its start. With an empty one it starts (Medium), and the numbers of all later tables' lines in the common list are shifted. A last line without a line end runs on into the memory behind the file (TEXT-416, High / Medium).
+
+## Unread routines of the client, seventh part (first game)
+
+- First game hover box: its under-picture buffer is 640 by 117, room for 8 lines; no test guards it, and from 9 lines the copy writes before the buffer (Medium what follows). Box and drag frame are never drawn together (TEXT-411, High / Medium).
+- First game: a font picture missing at the start shows the box "FATAL ERROR: can't load" and ends the program; a missing width table (.dat) ends it without the game's box (Medium). A damaged one is used unchecked. The base font never draws (TEXT-412, High / Medium).

@@ -1872,3 +1872,10 @@ Script action 24, the cast at a unit, passes its power to the caster's sphere sk
 
 - Second game: a loose file is opened without sharing and closed before its reader returns, except the current tune and a map refused for its mark, version or number of records, which stays open and shut to everybody until the program ends; a loose file held by another program counts as missing; that a refused map breaks the next map choice is Medium (R2-ENGINE-6731, High / Medium).
 - Second game: the objectives window makes its rows and marks once, when it opens; a change that comes while it is open, possible in a network game, is not shown until it is opened again (Medium), while the quest list on the map reads the quests at each paint (R2-ENGINE-6735, High / Medium).
+
+## Unread routines of the client, seventh part (first game)
+
+- Map file unit on a border cell: moved into 8..size-9, then tested; only a taken or blocked cell removes it (ROM1, mission and multiplayer). ROM2 EN moves it too, but with Session +0x74 set a row under 12 is refused (R2-ENGINE-2094) (TERR-408, High / Medium).
+
+- Second game: in the 142 installed maps no two units, buildings, checks or actions share a number and no group has two owners, so "the last wins" decides nothing. Unit numbers over 10,000 aside, one is missing: a check in map 42 (R2-ASSET-681, High).
+- Second game (EN; RU but one trigger of map 52): checks 15 and 16 stand in 51 trigger conditions, in campaign maps only. 48 ask for nearness and stay false with nobody there; three ask for distance and come true (maps 21, 63, 85; in play: Medium) (R2-ASSET-682, High / Medium).

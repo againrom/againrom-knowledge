@@ -238,3 +238,8 @@ semantic value beyond the writer and lookup rules above.
 ## Readings of routines without a claim (first game)
 
 - First game: an archive is looked for in every registered folder in turn. If none has it, the start goes on without the music, video or speech archives; without `graphics.res`, `main.res`, `patch.res`, `sfx.res`, `movies.res` or `scenario.res` it does not (how it ends: Medium). An archive stays open to the end of the program (DAT-081, High / Medium, by which RES-DIR-037, RES-SET-032 and RES-COLL-038 are partially retracted).
+- First game: an opened loose file stays in the file manager's list only while it is open. The list of folders gets at most four entries a run; the two other places that add one have no caller (Medium) (DAT-151, High / Medium).
+
+## Readings of routines without a claim, part s (first game)
+
+- First game: `World.res` is opened once, only when no loose `World\Data\Data.bin` stands, and stays open to the end of the program. After a loose `Data.bin`, `ai.reg` and `map.reg` come from another archive or a folder, else defaults apply (DAT-137, High; the last sentence: Medium).

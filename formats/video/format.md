@@ -338,3 +338,6 @@ its key with read access, so its effect is Unknown (VIDEO-093).
 - First game: a film that is missing, cannot be opened or gets no drawing buffer is skipped without a word, and the game goes on as if it had ended. The buffer has the size of the film (VIDEO-136, High / Medium).
 - First game: of 24 catch blocks in the routines L09260..L25614, 19 belong to the second display class, unused (Medium). In the live code outside the start there is one, in the frame step, and it hands the error on (VIDEO-170, High / Medium).
 - First game: the lists of side missions, documents, markers and window pictures have no largest number of entries. They grow by an eighth, 4 to 1024 places at a time. If memory is refused an error is thrown and the old entries stay (Medium: the handler at run time); that it ends the game is Medium (SESSION-440, High / Medium).
+- First game: after Alt+Tab the show step sets the mode again and restores the primary surface; the other pictures stay in system memory. The second display class has no part in it (Medium) (VIDEO-190, High / Medium).
+
+- First game: a sound buffer that the system takes away is never restored. The music service tests no answer of a lock or of the play position (fault or silence: Medium) (VIDEO-205, High / Medium).

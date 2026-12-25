@@ -340,3 +340,7 @@ number in 0..256, the offsets from -1 cell to 8 cells before the far edge. Its n
 (UNIT-758, High / Medium).
 
 - First game: no code read writes a creature's authored Shooting byte after placement (Medium: no block copy); a person loses it at his first derive. The two mission-110 files read that hold 0 have no recorded writer (UNIT-787, High / Medium / Unknown, amending UNIT-352).
+
+## Unread routines of the client, seventh part (first game)
+
+- Map file unit on a border cell: moved into 8..size-9, then tested; only a taken or blocked cell removes it (ROM1, mission and multiplayer). ROM2 EN moves it too, but with Session +0x74 set a row under 12 is refused (R2-ENGINE-2094) (TERR-408, High / Medium).

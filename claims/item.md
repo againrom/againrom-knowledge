@@ -3662,7 +3662,7 @@ Population: EN `rom.exe` (SHA-256 `942e9b72610eeba2f3d74930ee47cbc4476b85a942c14
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-LOAD-180 | ROM1 loot build skips null factory results; its stock path locally dereferences the actor. | High / Medium | ● active | [EXP-0568](../experiments/EXP-0568-map-load-bounds/) |
+| ITEM-LOAD-180 | ROM1 loot build skips null factory results; its stock path locally dereferences the actor. | High / Medium | ● active (amended) | [EXP-0568](../experiments/EXP-0568-map-load-bounds/) |
 
 ### ITEM-LOAD-180
 
@@ -3673,6 +3673,8 @@ In complete consumer R0461, a null factory result skips only the element and con
 **Confidence.** High for masks, null factory returns and caller branches in whole bodies. Medium for missing stock/cell-entry bounds and possible faults: no section scans or runtime tests, and the lookup, item constructors, virtual calls and sack/cell helpers remain unread. ITEM-MAGROW-177's class14 initialization conclusions retain their published grades; reading the factory's final return does not close the initializer.
 
 **Unknown.** Invalid rows/materials/shapes inside constructors, null lookup representation, effects of insufficient type9 tails, later item validity and native fault/display outcome.
+
+**Amended.** `ITEM-498` answers one Unknown: the lookup of a missing unit makes an entry that holds 0 and gives a pointer 0.
 
 ## Shop speech selection
 
@@ -6253,3 +6255,117 @@ Windows `q5-*`: the client's sender `R0238` and the server's arm `L25208..L25209
 **Unknown.** What the player sees after the move. Run: EN original, single player, a hero with 300 equal potions by the typed command; drag the stack with Shift to another cell of the pack and then to the ground; read both counts.
 
 **Extends.** `ITEM-CMD-007`, `SHOP-TRAY-025`, `ITEM-269`, `ITEM-DROP-008`, `SHOP-228`, `SHOP-377`.
+
+## Unread routines of the client, seventh part (EXP-0796)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-468 | ROM1 random sack of a multiplayer map: up to 3 things, each weapon 40%, armour 25%, shield 15%, potion 20%. No ring, amulet, staff, book, scroll, quest item or magic; price at most 500 except after 50 refused draws (potion 20). | High / Medium | ● active (branch candidate) | [EXP-0796](../experiments/EXP-0796-unread-n/) |
+| ITEM-469 | ROM1: a star of light on an item's picture is mixed point by point and cut at the edge of the drawing area; no colour runs into another. The bar over an unselected unit cannot run over either. | High | ● active (branch candidate) | [EXP-0796](../experiments/EXP-0796-unread-n/) |
+
+### ITEM-468
+
+Windows `q1-*` of `evidence/windows.tsv` (plan r1); shares in `evidence/census/sackpool.tsv`, made by `sackpool.py` from the committed tables of EXP-0226 and EXP-0227.
+
+- **Number.** The scatter `R0945` draws 0 to 3 things for a sack, each with `L13569(0, 500)`. The gold of 100 to 500 comes only with no thing (`ITEM-423`).
+- **Kind.** One draw u: below 0.4 a weapon, below 0.65 an armour, below 0.8 a shield, else a potion (constants of `MAGIC-285`).
+- **Row and make** (`L13570`). The row is drawn evenly from the start row to the last: weapons from 2, armours from 3, shields from 1. So the ring and amulet rows never come. The two staff rows 13 and 14 are drawn again. A row with no tier is drawn again.
+  The tier and the material are drawn evenly and drawn again until the row allows them.
+- **Potion.** Row 1 to 13 of the magic items, evenly.
+- **Price.** The thing's price must lie within 0 to 500, else it is thrown away and all is drawn anew for the same kind. The thing of the 51st try, for a potion of the 21st, stays at any price.
+- **What passes.** Weapons: 19 rows pass, 36.6% of the single tries. Armour: 28 rows, 36.1%. Shields: 9 rows, 42.6%. Potions: four, a quarter each: Health Regeneration (50), Medium Healing (500), Mana Regeneration (50), Medium Mana (500). A dearer potion stays
+  about once in 2,257 potions; a dearer thing of the other kinds less than once in 10^9.
+- **No magic.** The routines read add no effect to the thing.
+- **The map.** Its size sets the number of tries, and the multiplayer gate opens the scatter (`ITEM-SPAWN-027`). No list or field of the map file names a thing.
+
+**Confidence.** High for the draws, the limits and the kinds. Medium for the tier index 5: the draw reaches a sixth word behind the five tiers, taken as 0 here. The shares of single tries that pass (36.6%, 36.1%, 42.6%) and the chances of a dearer thing rest on that and on an even draw. The kind shares 40, 25, 15 and 20 do not.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ITEM-423`, `ITEM-SPAWN-013`, `ITEM-SPAWN-027`, `MAGIC-285`.
+
+### ITEM-469
+
+Windows and tables `q12-*` of `evidence/windows.tsv` (plan r12).
+
+- **Edge.** Each of a star's 13 points goes through `R2362`, which drops a point outside the clip rectangle (`L01503..L01506`). The star's own places keep it within 6 to 74 of the 80 by 80 picture (`ITEM-STARPIX-098`).
+- **Colour.** Per channel the result is colour * a / 255 + ground * (255 - a) / 255, with a from 0 to 255. The sum of the two parts is at most 255, so nothing carries over, on white ground either. The channel is then cut to the bits of the screen.
+- **Bar.** `L25950` adds two pixel words and tests no overflow. The caller `R1824`, the only one, has halved the ground before, and the colour comes halved (`TERR-225`). Two halves are at most 15 + 15 of 31, or 31 + 31 of 63 for green. It cuts at the same rectangle on
+  all four sides.
+
+**Confidence.** High: the pixel routines and all their callers are read to their ends.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ITEM-STARPIX-098`, `TERR-225`.
+
+## Unread routines at L06645 to L16114 (EXP-0802)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-498 | ROM1: loot whose unit number belongs to no unit on the map makes the loader read near address 0 when it holds a valid item (crash: Medium). The lookup makes an empty entry instead of failing. Unit number 0 means a sack on the ground. | High / Medium | ● active (branch candidate) | [EXP-0802](../experiments/EXP-0802-unread-t/) |
+| ITEM-499 | ROM1: a pack joins stacking pieces of equal code and never compares effects, so a potion takes the effects of the entry it joins (that play has such pairs: Medium). The count is 16 bits: at 65,536 it starts again from 0, with no test. | High / Medium | ● active (branch candidate) | [EXP-0802](../experiments/EXP-0802-unread-t/) |
+
+### ITEM-498
+
+Windows `q4-*` of `evidence/windows.tsv`.
+
+- **Two tables.** `R0461` makes a table of the units on the map (`[L00240]`) and one of the structures, each by the number `+8` of the map file. Both live only during this routine.
+- **Two with one number.** Each store writes over the entry of that number, so the last one in the list counts (`ITEM-270`).
+- **Lookup.** `R0968` looks a number up and, when it is missing, makes an entry that holds 0 and gives that. So a missing unit is a pointer 0, not a refusal.
+- **Loot of a unit.** With a number other than 0 the item is made, then the unit's pack `+0x7c` or its slot `+0x3c` is used with no test. For a missing unit this reads near address 0. A record without items, or with items the factory refuses only, never gets there.
+- **Its gold** is not used (`ALM-OWNGOLD-339`): only a record with number 0 makes a sack.
+- **Casters.** A missing unit or structure is tested, reported and skipped (`ITEM-LOAD-180`).
+- **Who counts as missing.** The table is filled from the world list, so a unit of the file that got no free cell and was deleted is missing too.
+- **Routines read for this.** The two tables, their nodes and lists: `L25951`, `L25952`, `L25953`, `L25954`, `L25955`, `L25956`, `L25957`, `L25958`, `L25959`, `L25960`, `L25961`, `L25962`, `L25963`, `L25964`, `L25965`, `L25966`.
+
+**Confidence.** High for the tables, the made entry and the missing test. Medium for the crash and for the unit without a cell: composed from the routines, no run.
+
+**Unknown.** What a player sees. Run: `rom.exe`, a copy of a map whose loot record with one valid item names unit 9999; start it and read whether the mission opens.
+
+**Amends.** `ITEM-LOAD-180`: its Unknown, what the lookup gives for a missing number. **Extends.** `ITEM-OWNED-028`, `ITEM-270`, `ALM-OWNGOLD-339`, `ALM-T9BIND-334`.
+
+### ITEM-499
+
+Windows `q10-*` of `evidence/windows.tsv`; census `q8-callers`.
+
+- **Stacks.** `R0927`: a potion (kind 3) always, any other piece only when it has no effects.
+- **Pack** (`R0930`). Both pieces must stack and have the same code word `+0x40`. Nothing else is compared. The new piece is deleted after its count is added; its effects go with it. Its flag word `+8` is joined to the entry's.
+- **Shelf and table** (`R0928`). Equal codes first. Two pieces that stack are equal. One that stacks and one that does not are different. Two that do not stack must have the same effects in the same order: kind, mode and value of each (`R1002`), and lists of one length.
+- **Joining on the shelf** (`R1743`). A piece with effects joins only an entry whose count is 0, so it goes back to the place it was taken from. It never makes a stack.
+- **Limit.** Both add 16-bit counts with no test, so 65,535 and 1 give 0. The pack's weight is a separate 32-bit sum and is not corrected. The same width is saved (`ITEM-286`).
+- **Copies.** `L25967`, `L25968` and `L25969` copy a plain item, an armour and a shield with all effects in their order, so a copy is equal to its source.
+- **Routines read for this.** Compare, copies and parts of the pack: `L25970`, `L25967`, `L25968`, `L25969`, `L25971`, `L25972`, `L25973`, `L25974`, `L25975`, `L25976`.
+
+**Confidence.** High for the two rules, the order of effects and the width. Medium that play has two potions of one code with other effects: the shipped rows give one code one effect list, and no way to change a potion was looked for.
+
+**Unknown.** What an entry with count 0 shows. Run: `rom.exe`, single player with cheats, `#create 65535` of one potion and then one more; read the pack.
+
+**Extends.** `ITEM-STACK-003`, `ITEM-EFFOBJ-072`, `ITEM-248`, `ITEM-286`, `SHOP-DUP-028`.
+
+## Unread routines at L25878 to L06030 (EXP-0804)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-508 | ROM1: the class slots for a turn, a step and a kill are empty in all four item classes, so no piece changes through them. The walks that call them go over units, buildings, temporary casters and effects only (Medium: other calls). | High / Medium | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
+
+### ITEM-508
+
+Windows `q9-*` of `evidence/windows.tsv`; census `evidence/census/itemslots.tsv`, made by `itemslots.py`.
+
+| Slot | Items | What other classes do there | Who calls it |
+|---|---|---|---|
+| `+0x14` | `L25977`: nothing | unit: health and mana grow back (`R0654`); building: a well fills (`R0538`); map shop: customers and new goods (`R1724`) | `R0860` for units, `L18971` for buildings |
+| `+0x18` | `L25978`: nothing | unit: the step of its action (`R0037`); effect: its step | `R0427`, `R0426`, `R0641` |
+| `+0x48` | `L25979`: 0 | a person who kills: gold (`L08088`); effect: puts its change on a unit | `R0427` on the killer; `R0565`, `R1004` on an effect |
+
+- The item tables are `L04580`, `L04581`, `L04582` and `L04583`.
+- **So** through these slots a thing in a pack, on a shelf or on the ground does not wear, mend, spoil or load. Other ways of change were not searched.
+- **Other calls** of these slots in the program part `L23800` to `L25980`: rows of the text tables, streams and DirectPlay. A list class whose walk would call `+0x14` of any element is never made (`UNIT-842`).
+- **Ends and copies.** An armour ends by `L25981`, a shield by `L25982`; both only call the end of a plain item. `L25983` copies an armour (`ITEM-406`). `L25984` has no caller and no stored address (`evidence/census/stored.tsv`).
+
+**Confidence.** High for the slots and the walks. Medium that no other call reaches a piece: the census finds a call through a table loaded in the same routine.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `UNIT-901`, `UNIT-842`, `ITEM-406`, `HERO-349`.

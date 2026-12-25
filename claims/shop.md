@@ -508,6 +508,8 @@ claim is made.
 
 **Amended.** The source claim and status above retain their amendment scope. The standing correction is recorded in `retracted.md`.
 
+**Amended.** `SHOP-468` refutes the clause on random draws: `R1711` puts each drawn piece in through the merge `L13166`, so equal pieces that stack share one entry. The compare, the stack rule and the callers of `R1743` stand.
+
 ### SHOP-DOC-029
 
 **Shop generation cannot provide `Quest Documents` at campaign start.** A new campaign enters mission 10 without visiting town; mission 10 routes directly to mission 20, and the first stock generation occurs after mission 20. Live stock generation uses weapons, armor, shields, spells, and six literal potions. The MagicItems name-filter routine has no live caller. Its independent price exclusion also applies: `Quest Documents` has price -1 and every live pool floor is 0
@@ -2712,6 +2714,8 @@ screen: no run was made.
 
 **Amended.** By `MENU-460`, with an entry in `retracted.md`: `L22586` is the move handler of the mission pack grid; its press is `L10015`, which takes nothing. The clauses on the shop grids stand.
 
+**Amended.** `SHOP-443` (and `SHOP-356`) limit the `0x203` row in one direction, shelf to table: when the table is full the thing stays in the hand until the release and is not put on the table. A double click on the table itself is not limited.
+
 ## Shop view: prompt, quantities, art, table command and merging
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3523,7 +3527,7 @@ Windows `q7-*` of `evidence/windows.tsv`. Names as in `SHOP-ANIMATION-083`: idle
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SHOP-376 | ROM1 Map Shop page with no living marked hero: the index -1 is kept as a word and read back as 65535. The page uses list element 65535, not the one before the first, and tests nothing. With no answer to 0x32 shelves and table stay empty. | High / Medium | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
-| SHOP-377 | ROM1: a take of n pieces cuts the shared piece at once, so all open instances have the lower count; the others are sent that shelf, the taker nothing. A request above the count takes the rest. A return that merges is told to the others. | High | ● active (branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
+| SHOP-377 | ROM1: a take of n pieces cuts the shared piece at once, so all open instances have the lower count; the others are sent that shelf, the taker nothing. A request above the count takes the rest. A return that merges is told to the others. | High | ● active (amended, branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/) |
 
 ### SHOP-376
 
@@ -3589,11 +3593,13 @@ released on that path.
 
 **Extends.** `SHOP-162`, `SHOP-164`, `SHOP-195`, `SHOP-228`.
 
+**Amended.** `SHOP-463` answers the Unknown: a good with the count 0 is an empty cell.
+
 ## Unread routines at L02478 to L15278 (EXP-0787)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SHOP-392 | ROM1, multiplayer map: when a customer's line or the mission ends while he is in a shop, all on his table is deleted, his own things too; only a command of his own clears it back (Undo, 0x35, or leave, 0x36). A shop holds 250 customers. | High / Medium | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
+| SHOP-392 | ROM1, multiplayer map: when a customer's line or the mission ends while he is in a shop, all on his table is deleted, his own things too; only a command of his own clears it back (Undo, 0x35, or leave, 0x36). A shop holds 250 customers. | High / Medium | ● active (amended, branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
 
 ### SHOP-392
 
@@ -3614,6 +3620,8 @@ Windows `q6-*` of `evidence/windows.tsv`; census `q6-callers`.
 the shelf.
 
 **Extends.** `SHOP-321`, `SESSION-388`.
+
+**Amended.** `SHOP-467` answers the Unknown: the shop's goods on the lost table do not return, and the shelf keeps its lowered counts until it is filled anew.
 
 ## Unread routines of the client and the network (EXP-0786)
 
@@ -3808,7 +3816,7 @@ Windows `q4-*`, `q3-make`, `q3-dtor`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SHOP-432 | ROM1 map shop: each customer has his own lists, copied at entry; another's purchase shifts none of his rows. A command for a gone good takes nothing and sends him the shelf again; a take is cut to the pieces left. | High | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+| SHOP-432 | ROM1 map shop: each customer has his own lists, copied at entry; another's purchase shifts none of his rows. A command for a gone good takes nothing and sends him the shelf again; a take is cut to the pieces left. | High | ● active (amended, branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
 
 ### SHOP-432
 
@@ -3827,3 +3835,213 @@ Windows `q7-*` of `evidence/windows.tsv`; text `q7-text`.
 **Unknown.** How the client draws a good with the count 0 was not read.
 
 **Extends.** `SHOP-377`, `SHOP-392`, `SHOP-213`, `SHOP-OBJ-002`, `SHOP-LIFE-013`.
+
+**Amended.** `SHOP-463` answers the Unknown: the client draws a good with the count 0 as an empty cell.
+
+## Unread routines at L26095 to L26096 (EXP-0797)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-442 | ROM1 grids for things: each cell holds one picture and a mark that it is right; a paint makes it when the mark is clear. The routes read clear the mark on a change of list, unit, size or place; no old picture was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0797](../experiments/EXP-0797-unread-o/) |
+| SHOP-443 | ROM1 Shop: the trade table takes five different things, with any count of each. A sixth is refused before it is put down. A double click takes it off the shelf first and leaves it in the hand; the release then gives it back (Medium). | High / Medium | ● active (branch candidate) | [EXP-0797](../experiments/EXP-0797-unread-o/) |
+| SHOP-444 | ROM1 merchant: three pictures are read at the entry, eleven when a shelf is chosen, twelve at each nod or refusal, one at each idle step. A nod's or refusal's twelve go when it ends. A missing file ends the program with its name. | High | ● active (branch candidate) | [EXP-0797](../experiments/EXP-0797-unread-o/) |
+
+### SHOP-442
+
+Windows `q8-*` of `evidence/windows.tsv` (plan r5); census `q8-refresh-callers`.
+
+- **Cell.** A grid has, for each of rows times columns, the address of a picture (`+0x60`), a mark (`+0x74`) and the word of the coloured trail (`+0x2098`). The picture is the thing's `graphics\inventory\<code>.16a`, read from the archive for this cell alone: two cells with one thing hold two pictures.
+- **Making.** `L09985` goes over the shown cells. Where the mark is clear it frees the old picture, reads the new one and sets the mark. The painters of the mission strip (`R1772`) and of the Shop's grids (`R0994`) call it first.
+- **Clearing.** `L09915` (another unit), `L25204` (another list), `L26444` (another size, all cells emptied) and `R1767` (a Shop grid after a take, a put or another shelf) clear all marks. In a mission each take and put binds the unit again (`L26445`, `L24414`), and so does the server's message with a new pack
+  (`L26446`).
+- **Scroll by one.** `R1752` and `R1751` move the pictures by one cell and clear the mark of the cell that comes in. The others are not read again.
+- **Emptied place.** A thing with the count 0 and the purse keep the cell's old picture in memory, with the mark set. The Shop's painter draws only the background for the first and the picture of money for the second. The mission strip draws the picture of money too.
+- **Fewer things than cells.** The cells behind the last thing are painted empty; their pictures stay in memory until they are replaced or the grid ends (`L25677`).
+- **Shop, another list.** The Shop's binding `L22415` stores the list and leaves the marks. Every place that uses it is followed by `R1767`.
+
+Parts: `L26447`, `L26448`, `L26449`, `L26450`, `L26451`, `L26452`, `L26453`, `L26454`, `L26455` (grids: make and end); `L26456`, `L26457`, `L26458`, `L26459`, `L26460`, `L26461` (fixed answers); `L26462`; `L26463` (end of a thing).
+
+**Confidence.** High for the marks and the routines that make and clear. Medium for "no old picture": the places that change a unit's list without a message were not searched.
+
+**Unknown.** Nothing more the question asks.
+
+**Extends.** `SHOP-423`, `INV-026`, `MENU-626`, `SHOP-SCREEN-031`.
+
+### SHOP-443
+
+Windows `q9-*` of `evidence/windows.tsv` (plan r5); census `q9-full-callers`.
+
+- **The limit.** `L01290` answers "full" when the table has as many entries as cells, 5 by 1, and no entry can join the thing. Joining needs the same code, the same owner's stamp and no effect flag on either. The count of an entry has no limit here.
+- **Three questions.** The move over the table (`L19865`), the release (`L19866`) and the double click (`L09947`) ask it. The first two store 0 in the Shop's word `+0x144`, and the release sends the thing back to where it came from (`SHOP-309`).
+- **The adder has none.** The drop goes `L09858`, `R0244`, `L26464`, `R1783`: it joins or adds an entry and tests no limit. The adder `R1735`, which does test the room, was found on no route of a drop. So the question before the drop is the only guard.
+- **Double click.** `L09947` takes the thing into the hand (slot `+0xa0`) and asks after that. When the table is full it stops there. The thing is off the shelf and hangs on the pointer. The second release of the double click then comes to `L09946`, which puts it on the shelf or sends it back.
+- **Hidden entries.** A sixth entry could not be seen: the table has five cells and no arrows. None can arise by the routes above.
+
+The Shop page's small list routines, none of which tests a number: `L26465`, `L26466`, `L26467`, `L26468`, `L26469`, `L26470`, `L26471` (things and figures); `L26472`, `L26473`, `L26474`, `L26475`, `L26476`, `L26477`, `L26478` (pictures and figures).
+
+**Confidence.** High for the limit, the three questions and the adder. Medium for the end of the double click: the second release was read in the code and not run. Whether the server has a limit of its own was not read.
+
+**Unknown.** The sight of a double click with a full table. Run: `rom.exe`, a campaign with a Shop, five different goods on the table; double click a sixth; read the pointer and the shelf.
+
+`SHOP-356` states the double click with a full table already; this read agrees with it. New here are the limit, the join and the adder without a test.
+
+**Amends.** `SHOP-204`: a double click on a shelf thing does not move it to a full table. **Extends.** `SHOP-356`, `SHOP-423`, `SHOP-212`, `SHOP-309`, `SHOP-TRAY-024`.
+
+### SHOP-444
+
+Windows `q10-*` of `evidence/windows.tsv` (plan r6); census `q10-callers`; text `q10-text`.
+
+| Pictures | Read | Freed |
+|---|---|---|
+| panel, 3 | at the entry, `L23896` | at the leave |
+| the shelf's, 11, `graphics\interface\shopanim\` | when a shelf is chosen, `R1527` | one step after another is chosen (`L26479`; `SHOP-407`), or at the leave |
+| nod, 12: `Pose2-3\1` and `Yes\2..12` | at each nod, `R1754` | at the twelfth step (`L26480`), or at the leave |
+| refusal, 12: `Pose2-3\1` and `No\2..12` | at each refusal, `L26481` | at the twelfth step (`L26482`), or at the leave |
+| idle movement, one of `Pose2-3\2..29` | at each step, `L09663` | at the next step (`L26483`), or at the leave |
+
+- **From the archive each time.** Nothing is kept between two answers. A second nod during the first frees its twelve and reads them again.
+- **What stays.** After an answer or an idle movement at most one picture of the idle movement stays until the next one or the leave. The leave frees all of them by `L26069`.
+- **Missing file.** `R1176` shows "FATAL ERROR: can't load " with the name and ends the program (`R0754`). It does so at the moment of the reading. So a missing picture of the refusal is noticed at the first refusal, not at the entry.
+- **Other parts.** `L26484` takes the trade table out of the page. `L26485` and `L26486` clear and set a word of the pointer object around the entry. `L26487`, `L26488`, `L26489`, `L26490` end the page's parts.
+
+**Confidence.** High. The readers, the releases, their callers and the reader of bitmaps were read.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SHOP-407`, `SHOP-364`, `SHOP-SCREEN-032`, `SESS-339`.
+
+## Unread routines at L15031 to L15278 (EXP-0799)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-452 | ROM1: the arrays of goods, customers, men for hire and map data grow by an eighth, 4 to 1024 places at a time. They keep the old content, zero the new places, know no limit and do not shrink until they are emptied. | High | ● active (branch candidate) | [EXP-0799](../experiments/EXP-0799-unread-q/) |
+
+### SHOP-452
+
+Windows `q5-*`; table `evidence/census/shapes.tsv`, groups `q5-*`.
+
+- **Growing.** `L25282` and `L26491` (elements of 8 bytes), `L26492`, `L26493`, `L26494`, `L25692`, `L25693`, `L25694`, `L15875` (4 bytes) and `L14639` (184 bytes) follow one rule.
+
+| Wanted size | What happens |
+|---|---|
+| 0 | the memory is freed |
+| no array yet | exactly as many places are taken |
+| above the places held | new block of the held places plus a step, or the wanted size when that is more; old content copied; old block freed |
+| within the places held | only the count changes |
+
+- **Step.** The array's own step at `+0x10`; when that is 0, the count divided by 8, at least 4 and at most 1024.
+- **New places** are set to zero (`L26495`, `L26496`, `L26497`, `L26498`).
+- **Making smaller.** The step routines for the places cut off touch nothing. An object whose pointer stood there is not deleted by the array.
+- **Taking out** (`L25685`, `L25683`) moves the rows behind to the front and lowers the count.
+- **No bound.** The accessors `L26499`, `L26500` and `L26501` compute the address from the number alone.
+- **Uses.** `L26493` the goods of a shelf, `L26494` the customers, `L26492` the men of an inn (first 16 places, `TAVERN-166`), `L26491` the table of the shelf draw (1024 rows, `SHOP-358`), `L14639` to `L15875` the records of a map file.
+- A limit is the business of the user of the array: 250 customers (`SHOP-392`). For goods none was found in the routines read.
+
+**Confidence.** High: the growers differ only in the size of an element, and two of them were read whole.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SHOP-432`, `SHOP-392`, `UNIT-851`, `MOVE-521`.
+
+## Unread routines at L25878 to L15278 (EXP-0801)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-462 | ROM1 Shop, no open visit: Buy and Sell do nothing, Undo and moves log a line; Leave on a network map reseats the unit, still on the map, and lists it twice (read, not run: Medium). The visit belongs to the Player, not the unit. | High / Medium | ● active (branch candidate) | [EXP-0801](../experiments/EXP-0801-unread-s/) |
+| SHOP-463 | ROM1 map shop: a good whose count another customer brought to 0 keeps its place on the shelf as an empty cell: no picture, number, price or hover text. A drag or double click there puts nothing into the hand. | High | ● active (branch candidate) | [EXP-0801](../experiments/EXP-0801-unread-s/) |
+| SHOP-464 | ROM1 enchantment chances: only the text loader makes running totals and counts a negative or empty cell as 0; `Data.bin` must hold totals already. With a column of zeros the selector fails 100 draws and the item is not made. | High / Medium | ● active (branch candidate) | [EXP-0801](../experiments/EXP-0801-unread-s/) |
+
+### SHOP-462
+
+Windows `q3-*` of `evidence/windows.tsv`; census `q3-c-seat`.
+
+- **Whose visit.** `L22744` finds the record by the Player of its unit. Another unit of the same Player that stands at the Shop uses the open visit.
+- **Buy 0x33, Sell 0x34.** `L22745` and `L08232` give 0 without a record. Nothing is sent or logged.
+- **Undo 0x35.** `L08237` logs "Invalid shop transaction - no such customer". The moves do the same (`SHOP-432`).
+- **Leave 0x36.** On every map the server first runs Undo, so that line appears. `R1723` gives 1 without a record, and `R2072` does not look at the answer. On a network map it then calls `R0123`.
+- **Seating.** `R0123` puts the unit back on the map. It does not test the unit's off-map bit, bit 8 of `+0x4c`. It asks for the unit's own cell first, which the unit itself occupies, then for a free cell within radius 3 (`R1145`, `R1287`).
+- **Twice in the list.** `R0032` appends the unit to the list of units through `R0292`, which does not look for it there. A unit that never left stands in the list twice.
+
+**Confidence.** High for the four answers and the missing tests, each read to its end. Medium that the unit moves to a cell beside, keeps its old cells marked and acts twice in a step: composed from the routines, not run. Medium that play never sends it: the client's own Leave `L24315` goes out when the shop panel closes.
+
+**Unknown.** Whether a player reaches it. Run: `rom.exe`, a network map with a shop, a changed client that sends 0x36 for a hero beside the shop who has not entered; read the hero's cell and whether he moves twice as fast.
+
+**Amends.** `SESSION-407`: its Unknown on 0x33 to 0x36 without a visit. **Extends.** `SHOP-392`, `SHOP-432`, `SHOP-321`.
+
+### SHOP-463
+
+Windows `q5-*` of `evidence/windows.tsv`; class table `q5-d-shelf`.
+
+- **Drawing.** The shelf's painter `R0994` draws the ground of the cell and leaves the good at count 0 (`L26502`). The number is drawn only above 1, the price only for a good.
+- **Pointer.** The hit test `R1734` does not look at the count, so the cell is still found. The hover text `R1019` is empty.
+- **Hand.** A drag and a double click end in the shelf's take slot `R1742` (`R1264`; `SHOP-229`). It gives nothing at count 0, so nothing is held and no command goes out.
+- **The purse** is the exception in all three: the cell with the code 0xffff is not judged by its count.
+- The place goes away with the clean-up at the end of a visit (`SHOP-432`).
+
+**Confidence.** High: the painter, the hit test, the hover text and the take were read to their ends, and the class table names the take.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `SHOP-377` and `SHOP-432`: the Unknown on the drawing of a good with count 0. **Extends.** `SHOP-229`.
+
+### SHOP-464
+
+Windows `q11-*` of `evidence/windows.tsv`; census `q11-c-totals`.
+
+- **Totals.** `L26503` runs over the columns 4 to 27 of the Magic table. Row 0 becomes 0. In each later row a value below 0 becomes 0, and the total of the row above is added. An empty cell is -1 and so counts as 0.
+- **Only for text.** Its one call stands in the reader of the `.csv` files (`L26504`). The reader of `Data.bin` takes all rows, row 0 too, as they stand in the file (`L26505`). The program's own writer writes the totals.
+- **Draw.** `R1035` draws a number from 1 to the last total (`R1715`) and takes the first row with a name whose total reaches it while the total of the row above is below it. A number that falls to a row without a name is drawn again.
+- **Zero column.** The last total is 0 and the draw is always 1. No row fits. After the given 100 tries the routine gives nothing, and the item maker drops this item and tries the next one (`SHOP-EFFRETRY-068`).
+- **Shipped table.** 50 rows, EN and RU alike (table `magic-table.tsv` of `SHOP-EFFPOOL-061`'s evidence): no negative cell and no step down in the 24 columns, so the totals are ready. The table columns 6, 14, 17, 18, 24 and 26, the 3rd, 11th, 14th, 15th, 21st and
+  23rd of the 24, are zero in every row. Whether a shipped item asks for one of them was not checked.
+- **Plain chances in `Data.bin`.** Where a value is not above the one in the row before, the row can never be drawn. Its neighbour below gets the difference only.
+
+**Confidence.** High for the totals, their one caller and the draw. Medium for the last point in play: it follows from the compare, no mod was run.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SHOP-EFFPOOL-061`, `SHOP-EFFWEIGHT-062`, `SHOP-EFFRETRY-068`, `SHOP-146`, `SHOP-148`.
+
+## Unread routines at L06645 to L16114 (EXP-0802)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-467 | ROM1 map shop: the shop's goods on a lost customer's table do not come back to the shelf. The shelf's counts stay lowered for all; a sold-out entry goes when its last holder has left. Only a new filling of the shelves replaces them. | High | ● active (branch candidate) | [EXP-0802](../experiments/EXP-0802-unread-t/) |
+| SHOP-468 | ROM1 shelf draw: one kind can be drawn again and again. Drawn pieces that stack share one entry; pieces with effects, potions apart, each take their own. Plain arms then get a new count by shape: 1 to 8, 1 to 4, 1 to 2, or 1. | High | ● active (branch candidate) | [EXP-0802](../experiments/EXP-0802-unread-t/) |
+
+### SHOP-467
+
+Windows `q7-*` of `evidence/windows.tsv`; census `q8-callers`.
+
+- **Taking.** A move from shelf to table (`R1719`) splits the pieces off by `R1718`. The shelf's own entry is lowered at once, for all customers, because each customer's shelves hold pointers to the same entries (`R1498`). The others are told (`R2319`).
+- **Lost line.** `R1725` calls `R2072` and `R1723` for him. The clear `R1573`, which alone puts goods back, is not called (`SHOP-392`). His record is deleted with every piece on the table, the shop's too.
+- **His marks.** Its end `R1499` takes 1 off the mark `+0x4c` of each entry he held and off the shop's count of customers.
+- **Sold-out entries.** `R1723` then takes each entry with count 0 and mark 0 off the shelf. An entry that another customer still holds stays, with count 0.
+- **Next customer.** `R1498` copies only entries whose count is not 0. He sees the lowered counts.
+- **New goods.** `R1709` fills the shelves anew when the shop has no customer and at least one mark of 180 sub-ticks has passed. It runs after each departure. A customer who enters while the first shelf has no entry has them filled too (`R1708`). That clears the old shelves whole (`SHOP-402`).
+- **Routines read for this.** Shelves, customers and their lists: `L26506`, `L26507`, `L26508`, `L26509`, `L26510`, `L26511`, `L26512`, `L26513`, `L26514`, `L26515`, `L26516`, `L26517`, `L26518`, `L26519`, `L26520`, `L26521`, `L26522`, `L26523`.
+
+**Confidence.** High: the split, the end of a customer, the clean-up, the copy for the next one and the filling were read to their ends.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `SHOP-392`: its Unknown. **Extends.** `SHOP-162`, `SHOP-402`, `SHOP-LIFE-013`, `SHOP-LIFE-014`.
+
+### SHOP-468
+
+Windows `q8-*` of `evidence/windows.tsv`; census `q8-callers`.
+
+- **Draw.** `R1711` takes a random place of the candidate list, both ends included (`R0861`), makes a copy and leaves the candidate in the list.
+- **Putting in.** `L26171` hands the copy to `L13166`. That routine looks for an entry that `R0928` finds equal. `SHOP-118` names this merge and the count by shape; new here are the uses for pieces with effects and the contradiction with `SHOP-DUP-028`. For a piece that stacks (`R0927`: a potion, or no effect) it adds the counts and deletes the copy. A piece with effects goes to the end, also beside an equal one.
+- **Count.** A piece that stacks starts with a random count, any other with 1.
+- **Weapons, shields and armour.** After the draw and the sort `R2111` writes a new count over each entry by the shape byte `+0x45`: 0 gives 1 to 8, 1 gives 1 to 4, 2 gives 1 to 2, 3 and 4 give 1. The counts added before are lost, so 100 draws can give fewer than 100 entries.
+- **Books shelf.** Each candidate of kind 5 is put in once before the random draws, straight into the list.
+- **Order.** The candidates are sorted by price, the drawn list by `SHOP-155`. The price range is that of the candidate walk (`SHOP-118`, `SHOP-402`); the draw itself tests no price.
+- **Unused draw.** `R1779` would draw near a chosen price with a table of 1024 numbers (`R2343`). It has no caller (`SHOP-358`).
+- **Routines read for this.** The table of numbers, the lists and their ends: `L26524`, `L26525`, `L26526`, `L26527`, `R2370`, `L26528`, `L26529`, `L26530`, `L26531`, `L26532`.
+
+**Confidence.** High. The draw, the merge, the compare and the count were read whole, and the census shows both calls of the merge.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `SHOP-DUP-028`: its clause that random draws are only appended is wrong. **Extends.** `SHOP-118`, `SHOP-402`, `SHOP-155`, `SHOP-357`, `SHOP-358`.

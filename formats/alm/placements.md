@@ -654,3 +654,8 @@ On a hosted map every record makes its own Player and a joined human gets anothe
 - First game: row 0 is an empty row that no file fills. A creature with an unknown class is logged and skipped. A person with an unknown class or definition id makes the loader read a null array, which ends the program (Medium) (UNIT-795, High / Medium, amending UNIT-LOAD-159).
 - First game: the tile record's own size is ignored, the object record takes the height record's size, and the next header is read where the last read stopped. Missing tiles hold the bytes of the next record (TERR-337, High / Medium, amending ALM-TILEMAIN-121 and ALM-LOAD-320).
 - First game: the map file object is freed whole right after the mission is built. The world keeps a pointer to it that nothing was found to read (Medium). (TERR-373, High / Medium)
+
+## Readings of routines without a claim, part t (first game)
+
+- First game, map file with two records of one kind: the size record and the planes are replaced by the second; structures, players, units, loot, casters, conditions and instants add up; the trigger list is replaced (TERR-438, High).
+- First game: loot that names a unit by a number no unit on the map has makes the loader read near address 0 when the record holds a valid item (crash Medium). Number 0 means a sack on the ground (ITEM-498, High / Medium).

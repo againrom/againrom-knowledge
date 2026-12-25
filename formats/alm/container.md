@@ -523,3 +523,11 @@ With a Building victim the swing start runs as for a unit: an invisible attacker
 ## Unread routines of the client, fourth part (first game)
 
 - First game: no size limit found for picture, record, palette and shot lists (Medium). A structure, or a unit of a type outside 0x20..0x3f, without a record is not made, told only under -trace. A map object code is read with no bound test (UNIT-848, High / Medium).
+
+## Unread routines of the client, seventh part (first game)
+
+- First game host map search: an .alm whose first record claims a length past some 60 bytes and holds them ends the program, as does an empty one (Medium). A right head with no map record or under two records is passed over with no text (SESSION-456, High / Medium).
+
+## Readings of routines without a claim, part t (first game)
+
+- First game, map file with two records of one kind: the size record and the planes are replaced by the second; structures, players, units, loot, casters, conditions and instants add up; the trigger list is replaced (TERR-438, High).

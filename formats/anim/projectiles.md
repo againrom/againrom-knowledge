@@ -683,3 +683,4 @@ carry. At the first driver call after a LOAD the cell is (0,0), so a burst saved
 ## Unread routines of the client, third part (first game)
 
 - First game: no reset of the map view empties its table of burning cells. Entries left when a map ends keep their cells and run out the rest of their 22 passes on the next map or after a LOAD in the same run (picture and light only, and no other emptying: Medium; the sight: not run) (MAGIC-972, High / Medium).
+- First game, tables of the map view: no limit but the 16-bit number. A record for a unit number already there updates that thing. A shot takes the next number untested, so after 65,536 shots a former one still there is replaced and not freed (Medium) (ANIM-710, High / Medium).

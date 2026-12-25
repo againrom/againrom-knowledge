@@ -518,3 +518,4 @@ candidate, copied by the base copy, and still takes the [min, max] price test (R
 - Second game (EN = RU) text tables: the text of Spells, Magic Items, Units and Humans is what follows the line's last tab. A line ending in a number gives that number as the text; a line without a tab gives the whole line, name included (R2-ASSET-627, High).
 
 - Second game: in the text tables of the rules a row is numbered by its place among the lines not passed over; Materials and Shapes have room for 16 and 7 rows and a longer file runs past it; the column titles are saved in data.bin, and only those of Humans are used afterwards (R2-ASSET-620, High / Medium).
+- Second game EN: an item number without a record is read as 3 bytes; only a counted piece in a list with no extra byte is that long, else the next item starts inside it (what shows: Medium). A shop drops the piece; a card has empty text (R2-ENGINE-6972, High / Medium).

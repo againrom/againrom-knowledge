@@ -81,3 +81,9 @@ byte order are stated separately in the relevant layouts.
 - First game: the world's lists have no limit of length. Places come in blocks of ten. A freed place is used next and memory goes back when the list is empty or ends (release read in one list class; Medium for the others) (MOVE-522, High / Medium).
 
 - First game: 65,535 numbers exist for units, structures and other things, given lowest first. An order finds a target or a unit only by a number up to 32,767. With no number free the search leaves its table (whether play reaches either is Unknown) (MOVE-541, High / Unknown).
+- First game: a freed place of a list goes to the head of the free chain, and the list's memory is given back when its last place is freed. This holds for 14 lists of one shape and for the keyed table that was read (MOVE-561, High, amending MOVE-522).
+- First game: when a unit object ends, both route lists and the patrol points of its order block end with it and their memory is freed (MOVE-562, High, amending MOVE-137).
+
+## Readings of routines without a claim, part t (first game)
+
+- First game, hire list: the 15 units shown are made for the visit and stand in no list of the world. The hire or the building's end deletes them; a repeated list request before that leaves them in memory. Their 15 thing numbers come back only with the next game or a LOAD (TAVERN-241, High).

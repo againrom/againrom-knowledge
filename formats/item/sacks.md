@@ -290,3 +290,7 @@ wanted cell when that is within 2 cells of the unit on both axes, else to the un
 ## Ten named questions about the first game
 
 - First game: a sack on the centre of cell (cx, cy) has its 32 x 32 picture at x = 32(cx - view), y = 32(cy - view) - ground height - 4. The shadow has the same y and its x is less by trunc(16 tan a), a the reduced angle of the light: left for a positive angle, right for a negative one (the centre as its place: Medium) (ITEM-410, High / Medium).
+
+## Unread routines of the client, seventh part (first game)
+
+- First game random sack of a multiplayer map: up to 3 things, each weapon 40%, armour 25%, shield 15%, potion 20%. No ring, amulet, staff, book, scroll, quest item or magic; price at most 500 except after 50 refused draws (potion 20) (ITEM-468, High / Medium).

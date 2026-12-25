@@ -3565,3 +3565,76 @@ Windows `q6-*` of `evidence/windows.tsv`; censuses `q6-callers`, `q6-locale`, `q
 **Unknown.** Nothing the question asks.
 
 **Extends.** `HERO-CHARGEN-084` (its exact test of the forbidden names ignores Latin case), `DAT-CELLTEXT-033`, `RES-LOOKUP-023`, `RES-CASE-036`, `TEXT-LOWER-006`, `UNIT-344`.
+
+## Unread routines of the client, seventh part (EXP-0796)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-411 | ROM1 hover box: its under-picture buffer is 640 by 117, room for 8 lines; no test guards it, and from 9 lines the copy writes before the buffer (Medium what follows). Box and drag frame are never drawn together. | High / Medium | ● active (branch candidate) | [EXP-0796](../experiments/EXP-0796-unread-n/) |
+| TEXT-412 | ROM1: a font picture missing at the start shows the box "FATAL ERROR: can't load" and ends the program; a missing width table (.dat) ends it without the game's box (Medium). A damaged one is used unchecked. The base font never draws. | High / Medium | ● active (branch candidate) | [EXP-0796](../experiments/EXP-0796-unread-n/) |
+
+### TEXT-411
+
+Windows and tables `q7-*` of `evidence/windows.tsv` (plan r7); lines of the shipped texts in `evidence/census/hintlines.tsv`, made by `hintlines.py`. The object is the pointer's, static at `L01181`.
+
+- **Fields.** `+0x60` is 1 while the hover box stands. `+0x9c` is 1 while the drag frame stands. These are the two that `AI-CURSOR-223` left open.
+- **Buffers.** The constructor `L22988` makes two pictures of 640 by 117 for the box and eight strips of 1600 by 2 or 2 by 1600 for the four sides of the frame.
+- **Box.** It is 14 pixels per line and 5 more high (`TEXT-HOVERPAINT-053`): 8 lines give 117, 9 give 131. The layout `L11147` moves the box in at the right and the top edge and limits neither side.
+- **Copy.** `R0352` cuts at the edges of the screen only. It fills the buffer from its last row towards the first. So the rows past the 117th go to the memory before the buffer, 1,280 bytes each: 14 rows for 9 lines. The box is then drawn whole, and the ground comes back only
+  from the rows that are there.
+- **Width.** A box wider than 640 pixels would run into the neighbouring rows of the buffer. That needs a screen wider than 640.
+- **Frame.** A side of up to 1,600 pixels fits. No screen of the game is wider, so the frame has no such limit in play.
+- **Both.** The poll `R0370` makes no box while the frame stands. When both fields were set, the box is drawn and the frame is skipped (`L01447`).
+- **Can it happen?** No row of the shipped text tables has more than 6 lines. An item's box has its name and one line per property (`ITEM-154`), with no limit in the formatter. Eight properties on one item are needed.
+
+**Confidence.** High for the sizes, the copy without a test and the order of the two. Medium for what follows a box of 9 lines: the write goes into other blocks of the heap, which may end the program at once, later or not at all.
+
+**Unknown.** Whether an item with 8 lines of properties exists in the game. Run: EN original, single player, an item with eight effects on a map; hold the pointer over it for a second, then move away and play on.
+
+**Amends.** `AI-CURSOR-223`: its Unknown on the two fields. **Extends.** `TEXT-HOVERPAINT-053`, `ITEM-154`.
+
+### TEXT-412
+
+Windows and tables `q8-*` of `evidence/windows.tsv` (plan r8); exception tables in `evidence/census/trymap.tsv`, made by `trymap.py`.
+
+- **Order.** `R1788` makes the four fonts once, at `L26580` in the start, after the text tables and before the game data. Fonts 1 to 3 read `.16` and `.dat` (`R1789`), font 4 `.16a` and `.dat` (`R1790`).
+- **Picture missing.** The sprite loaders `R1511` and `R0753` test the opening, show the box with the file's name and call the abort.
+- **Width table missing.** The answer of the opening is not tested. The first read then throws a file exception (`SESS-339`). The start has four try blocks, all for the archives of videos, music and speech; the call of the fonts lies outside them, and `R1788` and the two
+  constructors have none. So the exception leaves the start and the program ends.
+- **Damaged.** The width table is read at the length it has, with no check of a count. The pictures are read by the lengths they name. A short or false file gives wrong widths or wrong glyphs, or a crash later; no text says so.
+- **Base class.** `L26581` has a draw slot that does nothing and a slot that answers 0 (`L26582`, `L26583`). Its table stands in a font only while one is made or destroyed (`L11086`, `L26584`). No object of the base class alone is made, so no text vanishes through it.
+
+**Confidence.** High for the tests, the try blocks and the base class. Medium for the look of the end after a missing `.dat`: no catch was found, and what the library shows then was not read.
+
+**Unknown.** That look. Run: a copy of the EN install whose `graphics.res` lacks `font2.dat`; start it and read the box.
+
+**Extends.** `SESS-339`, `TEXT-066`, `SESS-284`.
+
+## Unread routines at L26095 to L26096 (EXP-0797)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-416 | ROM1: a missing text table file ends the program at its start. An empty file starts (Medium) and shifts the whole-list number of every later table's line. A last line without a line end runs on into the memory behind it. | High / Medium | ● active (branch candidate) | [EXP-0797](../experiments/EXP-0797-unread-o/) |
+
+### TEXT-416
+
+Windows `q1-*` of `evidence/windows.tsv` (plan r1); census `q1-readers`.
+
+- **Tables.** Fifteen starters (`L25699` to `L26585`) make 15 empty tables before the main routine, each followed by a routine that registers its clean-up (`L26586` to `L26587`). The start then calls the reader `R0661` 15 times (`L11417`..`L11118`): main, heropicture, stats,
+  spells, spell, dialogs, unitname, building, itemname, sites, npcnames, cutscene, cutpaths, tunes, patch.
+- **Missing.** `R0535` gives 0 and `R0661` does not look at it. The read `R0533` finds nothing open and raises file error 6 (`R1455`). The start has four guarded parts (record `L26588`); none of them covers these calls, and the frames above (`L22607`, `L20330`, `L03695`) have none.
+  The filter for errors nobody takes, `L22304`, recognizes the error and calls `L22330`, which goes to the abort `L16707`: the library's box, then exit code 3.
+- **What is lost.** Everything. The tables read before it stay in memory and are of no use; the settings, the title of the window, the fonts, the global map and the persons are read later in the start and are not reached.
+- **Empty.** The length is 0 and the loop runs once. It makes one line out of the memory behind the block and ends it at the first carriage return it finds there. The game then starts (Medium). All tables share one list of lines. A number inside a table still finds the right line of that table; a number over the whole list is
+  too small by the missing lines for every later table.
+- **No line end after the last line.** The search for the carriage return leaves the block, stops at the next one in memory and writes 0 there. The last line shows its own text and then that tail.
+- **Reading a line.** `R0668` gives a line by its number in the table and tests nothing.
+
+Parts of the 15 tables: `L26589`, `L26590`, `L26591`, `L26592`, `L26593`, `L26594`, `L26595`, `L26596`, `L26597`, `L26598`, `L26599`, `L26600`, `L26601` (make); `L26602`, `L26603`, `L26604`, `L26605`, `L26606`, `L26607`, `L26608`, `L26609`, `L26610`, `L26611`,
+`L26612`, `L26613`, `L26614` (register the clean-up).
+
+**Confidence.** High for the missing tests, the frames, the abort and the loops. Medium for what stands in the tail, and for the start after an empty file: the search for the line end runs through whatever memory holds and writes 0 there; the effect of that write was not assessed.
+
+**Unknown.** How the abort box looks. Run: a copy of the install in which the text archive lacks `building.txt`; start `rom.exe` and read the box.
+
+**Extends.** `TEXT-356`, `TEXT-STRTAB-023`, `SESS-339` (the frames above these loaders).

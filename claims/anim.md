@@ -5142,8 +5142,8 @@ Windows `q4-*` of `evidence/windows.tsv`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-607 | ROM1: the host takes 2 connections on serial and modem, 16 otherwise. Over DirectPlay without guaranteed delivery each packet is resent until confirmed; a peer whose oldest packet waits over 3 s (modem 10 s) is dropped. No count limit. | High / Medium | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
-| ANIM-608 | ROM1's byte coder, which play does not use (SESSION-373, Medium), gives every byte value a code. With equal tables on both sides a block of up to 2024 bytes comes back exact; codes longer than 32 bits were not examined. | High / Unknown | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| ANIM-607 | ROM1: the host takes 2 connections on serial and modem, 16 otherwise. Over DirectPlay without guaranteed delivery each packet is resent until confirmed; a peer whose oldest packet waits over 3 s (modem 10 s) is dropped. No count limit. | High / Medium | ● active (amended, branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| ANIM-608 | ROM1's byte coder, which play does not use (SESSION-373, Medium), gives every byte value a code. With equal tables on both sides a block of up to 2024 bytes comes back exact; codes longer than 32 bits were not examined. | High / Unknown | ● active (branch candidate, amended) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
 | ANIM-609 | ROM1: a text record holds its length in one byte. 255 characters arrive whole. Of 256 + k characters the first k + 1 arrive, with no end mark, before old bytes of the buffer. If the chat line admits so many is Unknown. | High / Unknown | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
 | ANIM-610 | ROM1: no network record carries its total length. The kind byte fixes it, 1 to 45 bytes, or names a record that counts its own list. An unknown kind is taken as one byte, and the bytes after it are read as the next record. | High | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
 
@@ -5165,6 +5165,8 @@ Windows `q11-*` of `evidence/windows.tsv`. A network answer in this ledger becau
 
 **Extends.** `ANIM-121`, `MENU-556`.
 
+**Amended.** `ANIM-705`: the driver's delay is the latency DirectPlay reports for it. The drop time stays at 10000 ms after a modem, and the option `-waitforever` switches the drop off for a joining client.
+
 ### ANIM-608
 
 Windows `q2-*` of `evidence/windows.tsv`. A network answer in this ledger because the session range is used up.
@@ -5181,6 +5183,8 @@ Windows `q2-*` of `evidence/windows.tsv`. A network answer in this ledger becaus
 **Unknown.** Codes longer than 32 bits. They need very uneven counts.
 
 **Extends.** `SESSION-373`.
+
+**Amended.** `ANIM-700` settles the long codes: none passes 32 bits while the sums stay below 2^31, and a code of exactly 32 bits at the start of a word spoils the block. The round trip holds for codes of up to 31 bits.
 
 ### ANIM-609
 
@@ -5256,7 +5260,7 @@ Windows `q5-*` of `evidence/windows.tsv`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-635 | ROM1 damage numerals: no limit of number. They are drawn oldest first; each leaves 1000 ms of wall clock after its start, at a paint, even while the world stands. A map change or a LOAD drops all. One of a deleted unit runs on (Medium). | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+| ANIM-635 | ROM1 damage numerals: no limit of number. They are drawn oldest first; each leaves 1000 ms of wall clock after its start, at a paint, even while the world stands. A map change or a LOAD drops all. One of a deleted unit runs on (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
 
 ### ANIM-635
 
@@ -5275,6 +5279,8 @@ Windows `q2-*` of `evidence/windows.tsv` (plan r2).
 **Unknown.** What a record does whose unit was deleted within its second.
 
 **Extends.** `ANIM-071`.
+
+**Amended.** By `ANIM-725`: the number of a deleted unit goes on reading the unit's freed memory at each paint until its second is over.
 
 ## Unread routines of the client, fourth part (EXP-0788)
 
@@ -5349,3 +5355,113 @@ Windows `q7-*` of `evidence/windows.tsv` (plan r7).
 **Amends.** `ANIM-REGISTER-083`: its Unknown on the last writer.
 
 **Extends.** `ANIM-449`, `ANIM-330`.
+
+## Unread routines at L06464 to L25849 (EXP-0798)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-700 | ROM1's byte coder: no code passes 32 bits while the sums of the counts stay below 2^31. A code of exactly 32 bits already spoils the block when it starts a new word, and it needs counts of about 2^31 bytes in all. | High | ● active (branch candidate) | [EXP-0798](../experiments/EXP-0798-unread-p/) |
+
+### ANIM-700
+
+Windows `q9-*` of `evidence/windows.tsv`; census `q9-callers`; model `coder.py`, which follows the sorted counts, the tree, the codes, the packer and the unpacker and prints the table below.
+
+| Counts | Longest code | Blocks of 25 bytes that come back changed |
+|---|---|---|
+| all 0 | 8 | 0 of 256 |
+| powers of two from 2^29 down | 30 | 0 of 256 |
+| powers of two from 2^30 down | 31 | 0 of 256 |
+| 232 times 2^23 down to 232, the rest 0 | 32 | 211 of 256 |
+| 3000 drawn tables with sums past 2^31, the worst | 33 | 42 of 256 |
+
+- **Tree.** The byte values go in by falling count, each to the side that is lighter so far (`L24839`). So a part of the tree weighs at least twice its own part below it, less the last value put in. From this a code of d bits needs a sum of at least 2^(d-2) + 1 on its side of the root and about twice that in all. That sum is a number of 32 bits
+  with a sign: for 33 bits it would have to pass 2^31.
+- **Codes.** `L24840` keeps the code in 32 bits. A code of 33 bits loses its first bit.
+- **Packer.** `L25850` puts the part of a code that does not fit into the next word by shifting it right by 32 less the place. For a code of 32 bits at the start of a word that is a shift by 32, which the processor takes as 0. The next word then starts with the code again instead of 0, and the values after it are
+  mixed with it.
+- **Unpacker.** `L25851` walks the tree bit by bit and has no limit of its own.
+- **In play** the coder is not used (`SESSION-373`), and neither install has a file of counts.
+
+**Confidence.** High for the routines, the bound and the two faults.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `ANIM-608`. **Extends.** `SESSION-373`.
+
+## Unread routines at L15031 to L15278 (EXP-0799)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-705 | ROM1 over DirectPlay without guaranteed delivery: a packet is sent again after the latency the driver reports, 1 s for a modem; no answer time is measured. The option `-waitforever` turns the drop off for a joining client. | High | ● active (branch candidate) | [EXP-0799](../experiments/EXP-0799-unread-q/) |
+
+### ANIM-705
+
+Windows `q3-*` and `q2-R1323` of `evidence/windows.tsv`; censuses `q2-disp-c0`, `q2-disp-3c8`, `q3-abs-L17965`; text `q3-asc-L17963`. A network answer: it stands here beside `ANIM-607`, which it completes.
+
+- **Delay.** `L25852` (client) and `L02814` (host) ask DirectPlay for its abilities, a structure of 0x28 bytes. The flag 0x40 in it means guaranteed delivery. The reported latency goes into the connection's `+0xc0`; for a modem 1000 is written instead.
+- **First sending.** A new packet is due at once.
+- **Again.** Each pump (`L25468`) walks the packets that wait for confirmation. It sends one when the time since its last sending (`L25853`, `L25854`) has reached the delay. With a reported latency of 0 that is at every pump.
+- **Confirmed.** `L10206` takes a confirmed packet out of the list (`L25855`, `L25856`).
+- **Drop.** `L10207` compares the age of the oldest packet (`L25857`, `L25858`) with the connection's `+0x3c8` without sign and ends the line when the age is above it.
+- **`-waitforever`.** Both routines of a joining client, `R1323` and `R1664`, look for this text in the command line. When it is there they store 0xffffffff as the drop time, which no age passes. The host has no such test.
+- **After a modem.** The 10000 ms stay for every later connection of the same run (`SESSION-471`).
+
+**Confidence.** High: both openings, the resend pass, the drop and every named store of the two numbers were read.
+
+**Unknown.** Which latency the drivers of a current Windows report.
+
+**Amends.** `ANIM-607`: its "driver's delay" is the reported latency, and its drop time can be switched off. **Extends.** `ANIM-121`.
+
+## Unread routines at L25859 to L25860 (EXP-0800)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-710 | ROM1 map view tables: no limit but the 16-bit number. A record for a unit number already there updates that thing. A shot takes the next number untested; after 65,536 shots a former one still there is replaced, not freed (Medium). | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
+
+### ANIM-710
+
+Windows `q10-*` of `evidence/windows.tsv` (plan r11).
+
+- **Shape.** Units and structures (`+0x9b8`), shots (`+0x9d4`), cell overlays (`+0x9f0`) and burning cells (`+0xa7c`) are tables of 17 groups with a chain in each. Entries are taken from blocks of ten (`L16891`, `L25861`); a new block is asked for when none is free. No count is
+  tested.
+- **A known unit number.** The arms of a unit (`L24784`) and of a structure (`L25862`) look the number up first. When it stands there, no new thing is made: the record's values are written into the old one.
+- **A shot.** The view gives the number itself from the counter `+0xa0c`, 16 bits, one more for each (`L09235`, `L22518`). It does not look whether the number is taken. A taken one gets the new shot as its value. The old shot leaves the table and is never deleted.
+- **A missing number.** The cast record that names a unit not in the table is dropped. With the trace option the line "Invalid unit #%d. Command Cast spell." appears (`L25863`).
+- **Emptied.** One entry at a time (`L25864`); the last one also frees the groups and all blocks. All at once by the resets of `MAGIC-972`, which leave the burning cells.
+
+**Confidence.** High for the lookups, the insertions and the counter. Medium for the replaced shot: it needs a shot that lives through 65,536 others. Medium for a record that names an old number with another class: whether the server gives a number twice was not read.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MAGIC-972`, `ANIM-449`, `SAV-1189`.
+
+## Unread routines at L25865 to L25866 (EXP-0803)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-725 | ROM1: a shot asks for its target by number and a deletion counts the selection anew, but a damage number keeps the unit's address and reads freed memory until its second ends (what is seen: Medium). Other holders were not read. | High / Medium | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
+
+### ANIM-725
+
+Windows `q3-*` of `evidence/windows.tsv` (plan r2); census `q3-number`.
+
+| What refers | How | After the deletion |
+|---|---|---|
+| shot `R0558` | 16-bit number, looked up at each step | keeps its last aim; a new thing under the same number gives it a new aim (`ANIM-164`) |
+| selection `R0082` | table of the map view | counted anew by both deleting routes |
+| armed command, view `+0x99c` | state of the view | cleared by the walk `R0334` when the deleted thing was selected; the message arm does not write `+0x99c` (`AI-1284`) |
+| damage number, view `+0x3f3c` | address of the unit, record `+0x1c` | stays |
+
+- **Damage number.** `L25867` stores the address. At each paint `R0570` calls `L14584` for each record, which reads a mark (`+0x78`) and the place (`+0x60`, `+0x64`, `+0x68`) from that address until 1000 ms have passed. It does not test whether the unit is still there. The step `L02672`
+  only moves the number and does not read the unit.
+- **Deleting routes.** The walk `R0334`, when a step returns 0, and the message arm `L02768` to `L25868`. Neither touches the list of numbers.
+- **What can follow.** Freed memory mostly keeps its content for a while, so the number stands where the unit was; after a new use of the memory it can stand elsewhere or vanish. The words read are used as numbers only, so the program would end only if the
+  system had taken the memory back (all Medium).
+- **A new unit at the same address.** `R0568` merges a blow into a record only when the victim's address (`L02941`) and the sub-tick (`L02942`) both match (`ANIM-071`). A later blow to a unit at that address makes its own record. A merge
+  would need the deletion, the new unit and its blow within one sub-tick (not read).
+
+**Confidence.** High for the numbers, the addresses and the two routes. Medium for what is seen, since nothing was run.
+
+**Unknown.** The thing under the pointer, orders that follow or attack a unit, and what refers to a deleted structure or sack were not read. Whether units are deleted within a second of a blow in ordinary play. Run: EN original under a debugger, a break at the deletion of a unit whose number still stands; read record `+0x1c` and the picture.
+
+**Amends.** `ANIM-635`: its Unknown, what the record of a deleted unit does; `UNIT-847`: its Unknown, for shot, selection, armed command and damage number. **Extends.** `ANIM-071`, `ANIM-164`, `AI-1284`.

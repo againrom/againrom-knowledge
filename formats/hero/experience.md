@@ -200,3 +200,7 @@ build and a price Effect also write it (HERO-216), and seven slot-`0x54` callers
   relation to the map's Player "Self" has bits 0..2 clear. The cast award does not read it. In a campaign it is always 0 (UNIT-675, High / Medium).
 - An attacker with no owner strikes nobody, so a melee or missile blow pays him nothing. The experience sink itself has no owner test and would read
   through the null pointer (UNIT-676, High / Medium).
+
+## Unread routines of the client, seventh part (first game)
+
+- First game multiplayer: a kill of a non-humanoid creature pays its whole XPvalue in gold to the killer's Player, if the killer is a humanoid or a hero. The creature's owner is not asked and loses nothing. A creature that kills pays nobody (HERO-349, High).

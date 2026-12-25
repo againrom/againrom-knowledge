@@ -503,7 +503,14 @@ Each Spellbook slot holds a Spell of its own in play (Medium). A LOAD shares one
 - First game: the script's number tables are not in a save. A LOAD fills them from the numbers of the loaded units, groups, players and structures; the last of equal numbers counts. A unit made in play is given no number (Medium) (SAV-2053, High / Medium).
 - First game: at a LOAD the list of sacks and the lists of effects are emptied, then filled by the count in the save. An empty reference takes a place too (SAV-2054, High).
 
-- First game: each of the 20 list stream routines at `L25420` to `L25421` calls both the count writer and the count reader, stands in one class table and has no direct caller (SESSION-392, High / Medium, amended).
+- First game: each of the 20 list stream routines at `L25420` to `L25421` calls both the count writer and the count reader, stands in one class table and has no direct caller (SESSION-392, High / Medium, amended: SESSION-476).
 
 - First game LOAD: a single number, a text or a class name past the end of the unpacked save raises an error and the whole LOAD fails. A block of numbers that comes short is not noticed at that block, and the next number fails; a stream that ends inside the last 400 bytes, the script's registers, loads. The part that a damaged packed block does not yield is read as whatever memory held (Medium) (SAV-2073, High / Medium).
 - First game: all 28 class names are registered before the main routine runs, each once; LOAD searches from the last registered to the first (SAV-2074, High).
+- First game LOAD: every number of an armour or a shield comes from the save but two: the row address is made again from the row number, and the byte `+0x4c`, a map shop's count of customers, starts at 0 (SAV-2088, High).
+- First game, LOAD: a field that names a thing accepts its class and derived classes; another kind raises archive error 6. A place for a worn thing takes any item (SAV-2118, High).
+
+## Readings of routines without a claim (first game)
+
+- First game: of the client classes of pictures, bridges, sack, unit and shot only the class CDib of the screenshot is on the list of names. A file that names another of them gets the archive error and never the object (SAV-2098, High / Medium).
+- First game: 16 more list stream routines of the client write a count and the elements as they lie in memory. At least five kinds of list would write addresses that mean nothing in another run; for ten the elements were not read. No call from the client was found (computed: Medium) (SESSION-476, High / Medium, amending SESSION-392).

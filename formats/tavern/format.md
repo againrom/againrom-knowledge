@@ -531,3 +531,7 @@ changes no gold. — TAVERN-150 (High / Medium)
 ## Unread routines of the client, sixth part (first game)
 
 - First game: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map should scroll under the pack while the right button is held (Medium) (MENU-636, High / Medium).
+
+## Readings of routines without a claim, part t (first game)
+
+- First game, hire list: the 15 units shown are made for the visit and stand in no list of the world. The hire or the building's end deletes them; a repeated list request before that leaves them in memory. Their 15 thing numbers come back only with the next game or a LOAD (TAVERN-241, High).

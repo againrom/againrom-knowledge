@@ -118,3 +118,10 @@ With a Building victim the swing start runs as for a unit: an invisible attacker
 - First game: row 0 is an empty row that no file fills. A creature with an unknown class is logged and skipped. A person with an unknown class or definition id makes the loader read a null array, which ends the program (Medium) (UNIT-795, High / Medium, amending UNIT-LOAD-159).
 - First game: the tile record's own size is ignored, the object record takes the height record's size, and the next header is read where the last read stopped. Missing tiles hold the bytes of the next record (TERR-337, High / Medium, amending ALM-TILEMAIN-121 and ALM-LOAD-320).
 - First game: a loot record's caster number, when not 0, is used without a test. A number past the caster list, or loot before the casters in the file, makes the loader take a pointer from a place that holds no caster and write two dwords through it (effect Medium). A unit's loot number at or above the stated count becomes "none"; a negative one other than -1 is used (TERR-363, High / Medium).
+- First game: the map loader checks no count. Zero or negative reads nothing, but a player record then reads address 0. A count too high makes that many objects although the file has ended; the trigger count (the third of type 7) asks for one block of any size and the result is not tested (what a player sees: Medium) (TERR-424, High / Medium).
+- First game: after a failed load all that was read from the map is freed. The file object is not deleted when the mark, the record count or the version is refused (Medium that the file stays open) (TERR-425, High / Medium).
+
+## Readings of routines without a claim, part t (first game)
+
+- First game, map file with two records of one kind: the size record and the planes are replaced by the second; structures, players, units, loot, casters, conditions and instants add up; the trigger list is replaced (TERR-438, High).
+- First game: loot that names a unit by a number no unit on the map has makes the loader read near address 0 when the record holds a valid item (crash Medium). Number 0 means a sack on the ground (ITEM-498, High / Medium).

@@ -331,3 +331,8 @@ The second row is the string `+0xf0` of the record. The accept of the first page
 ## Unread routines of the client, sixth part (first game)
 
 - First game hero name field: every accepted letter and every Backspace plays one sound, Letter1, unless it still sounds. Letter2 and Letter3 are loaded and never chosen ("never": Medium) (TEXT-391, High / Medium).
+
+## Unread routines of the client, seventh part (first game)
+
+- First game: leaving the network character page cuts its four sounds, as on the other pages. Accept and Cancel sound at the press and leave at the release, so a fast click cuts them (Medium) (TOWN-897, High / Medium).
+- First game: for a template name that begins with "Hero" and has no dot the code reads address 0xfffffff4 instead of giving a name. A fault is concluded from that, not run; the end of the game is Medium. No shipped name begins so (HERO-389, High / Medium, amending SESS-NAMEGATE-033).

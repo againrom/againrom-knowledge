@@ -973,14 +973,14 @@ the bytes after the NUL of REG record names differ (Medium that they are
 uncleared memory), so they are not stable between saves. Label bytes after
 the NUL are zero. — R2-SESSION-287
 
-The LOAD body returns 1 only on open failure, a magic other than
-`0x26677342` and a version below `0x0BAD0002`, and tests no length or sum
-itself; failures inside its callees and the archive were not followed, and
-the second caller (the map caller) was not read. The load entry does not test
+The LOAD body returns 1 on open failure, a magic other than `0x26677342`,
+a version below `0x0BAD0002` and a caught archive exception (R2-ENGINE-6880),
+and tests no length or sum itself. The load entry does not test
 the result. The town tail seeks past the label by blobEnd. The town branch
 does not request `SpellBook/Shortcuts`, `Inventory/IsOpen`, `Projectiles` or
 `Fog`; that holds for the body read, not for the image. What the player sees
-after a refused file is Medium to Unknown. — R2-ENGINE-723
+after a refused file is Medium to Unknown. — R2-ENGINE-723 (partially
+retracted: its word "only" and its count of three returns)
 
 The REG getter returns the stored integer, throws on a non-integer record and
 returns its default on a missing key. The town branch stores Character/Name
@@ -3023,7 +3023,7 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 - Second game: a party member whom a script took off the map returns to town with the rest and keeps bit 0x08 of byte +0x4c in the town save. Neither the victory routine nor the party placement of the next mission clears it (no such town save was found: Medium) (R2-ENGINE-6297, High / Medium, amending R2-ENGINE-1920).
 - Second game: one original save of the entry of mission 10 (`game9999.sav`, set 1) holds 13 group records: programme 3 for the hero's, 18 for the others, goal +0 = mean cell +0x28, radius +0x2d = +0x38 = the spread or 20, +0x30 = 0, and +0x45 = 1 in 9 of them (R2-SESSION-916, High / Medium).
 
-- Second game (EN = RU) save: the unpacker stops only by the packed length. No run is held to the room its own head word gives, none to the end of the block, so a damaged save can write past its buffer (what follows: Unknown) (R2-SESSION-938, High / Medium, amending R2-ENGINE-723).
+- Second game (EN = RU) save: the unpacker stops only by the packed length. No run is held to the room its own head word gives, none to the end of the block, so a damaged save can write past its buffer (what follows: Unknown) (R2-SESSION-938, High / Medium, amending R2-ENGINE-723, which is partially retracted).
 - Second game (EN = RU) LOAD: at all 19 places read, the object behind a reference must be of the place's class or built on it, else archive error 6; a number past the list gives 5. An empty reference passes everywhere; a unit list then faults (R2-SESSION-941, High / Medium).
 - Second game: sixteen list classes of the client have a routine to save and load themselves, named only by slot +0x8 of their own tables. No call of it was found, so no save writes a list through it (Medium); other code can write the same data, as the file of the Hall of Fame shows (R2-ENGINE-1064) (EN; RU bodies equal) (R2-ENGINE-6490, High / Medium).
 - Second game: the road net of the global map is made anew from its picture at each opening of the map and freed at the close. The table is N by N for the N nodes found, without a limit test. Each search resets the best path and empties the shown route before filling it (EN; RU bodies equal) (R2-ENGINE-6496, High / Medium).
@@ -3057,3 +3057,18 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 ## Readings of routines without a claim (first game)
 
 - First game: the lists of connection kinds, modems and found games grow without a limit; a refused memory request is not tested. Without DirectPlay only the own TCP/IP kind is listed (SESSION-447, High / Medium).
+- Second game (EN): no SAVE or LOAD goes through the save slot of a client list: numbers over units, burning cells, messages and sounds are in no save by that way (computed calls: Medium) (R2-ENGINE-6798, High / Medium).
+- Second game: a copy of a save, such as `game0000 - Copy.sav`, counts as a second number 0, and Empty Slot then takes the number after it even when that save exists, and replaces it without a question (Medium); a `game*.sav` without `Bsg&` can be replaced too (Medium) (R2-ENGINE-6802, High / Medium).
+
+- Second game EN LOAD: a thing that gets no memory is not left out; the exception ends the LOAD. A broken archive is caught in the LOAD, the world stays half read, and the menu's way goes on to the join as if all were well (R2-ENGINE-6880, High / Medium).
+- Second game (EN = RU): a LOAD gives 0 to unsaved fields the maker sets: a summoned creature is saved (Medium) but leaves its caster's count, a map unit loses Inn offer marks. +0x150 stays unset; no harmful use found (Medium) (R2-ENGINE-6881, High / Medium).
+- Second game: EN and RU have equal archive bodies, names and schemas for 28 classes, one signature and one least version, so each should LOAD the other's save (a whole save Medium: not run) (R2-ENGINE-6884, High / Medium).
+
+- Second game EN campaign SAVE: the slot's file is cut to nothing before any write, so a write that fails for lack of space loses the old save and leaves a broken part. A file not opened stays. An empty box, then the game goes on (both Medium) (R2-SESSION-1091, High / Medium).
+- Second game EN save rows show the last write time in local time; Windows takes today's offset, so rows move an hour at the clock change (Medium). Equal times, as a copy keeps (Medium), stand by a side effect of the sort, not by name (R2-ENGINE-6980, High / Medium).
+
+- Second game (EN): on the save, load and delete pages the pointer resting on a row shows the label with date and time of the file as a hint; the row shows the label only, Empty Slot has no hint (R2-ENGINE-7011, High).
+- Second game (EN): the program's window keeps the label and the file name of the save last chosen, 256 bytes each, both empty at the start; no copy tests a length (a longer label in play: not reached, Medium) (R2-ENGINE-7012, High / Medium).
+
+- Second game EN: a LOAD does not enter a map's Inns in the quest table (High). In a fresh program that loads a hosted save, no bring, escort or unit quest could then be met at an Inn (Medium: that such a save loads was not followed; no run) (R2-ENGINE-7031, High / Medium).
+- Second game EN LOAD, damaged client part, opened after the world is in: a wrong signature, or a number or list key of another kind, ends the program (Medium: no catcher); a cut is not tested; no battle mark counts as a mission (R2-ENGINE-7039, High / Medium).

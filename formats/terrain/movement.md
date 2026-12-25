@@ -72,8 +72,10 @@ The actual footprint tests apply `block & mask`, independently of cost.
 These are immediate-ingest rules. Later structures, cell records and
 occupants can change both planes. — TERR-TILECONTROL-163
 
-Mission 100 authors two turtle placements on border cells; by static read the loader's seat call
-returns 0 for such a cell and the listing then logs and deletes the actor (`TERR-PLACE-208`).
+Mission 100 authors two turtle placements on border cells (`TERR-PLACE-208`, whose clause on their deletion is
+retracted). The loader moves such a
+cell into 8..size-9 on each axis before the test, so the unit stands on the nearest allowed cell; it is
+deleted only when that cell is blocked or taken (`TERR-408`).
 
 Bits 10–12 and 14–15 do not affect the selected ingest rules, even though
 the render grid retains them. Off-corpus non-water groups 13–15 can read
@@ -142,3 +144,7 @@ registration, recompute, masks, detach and saved state.
 ## Cost of each terrain type at mission start
 
 The world constructor reads ten `Cost` keys of `map.reg` over program defaults; the installed values are Land 8, Grass 8, Flowers 8, Sand 14, Cracked 6, Stones 12, Savanna 8, Mountain 16, Water 8 and Road 6. No censused map changes a cost: the reg object the key reads query is not read, so a per-mission override is excluded only for the five censused maps. A water cell does not consume the Water cost (TERR-310).
+
+## Unread routines of the client, seventh part (first game)
+
+- Map file unit on a border cell: moved into 8..size-9, then tested; only a taken or blocked cell removes it (ROM1, mission and multiplayer). ROM2 EN moves it too, but with Session +0x74 set a row under 12 is refused (R2-ENGINE-2094) (TERR-408, High / Medium).

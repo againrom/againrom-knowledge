@@ -528,8 +528,7 @@ buffer, a file, a sample, a channel or the play call show nothing. (SESS-333, Hi
 ## Network packets and records (first game)
 
 - A packet has 8 bytes of head and at most 2024 bytes of data. A record of any size is cut over packets. The receiver reads only when record 0x64, the end of a step, is in the packets that wait. (SESSION-378, High)
-- Packets go uncoded; `Packer1.dat` and `Packer2.dat` are neither needed nor written (Medium: no caller of the mode setter was found). (SESSION-373) The unused coder gives a block of up to 2024 bytes back exact; codes above 32 bits are Unknown.
-  (ANIM-608)
+- Packets go uncoded; `Packer1.dat` and `Packer2.dat` are neither needed nor written (Medium: no caller of the mode setter was found). (SESSION-373) The unused coder gives a block of up to 2024 bytes back exact at codes of up to 31 bits. (ANIM-608, amended by ANIM-700)
 - Over DirectPlay without guaranteed delivery a packet is resent until confirmed. A peer whose oldest packet waits over 3 s, on a modem 10 s, is dropped. (ANIM-607, High)
 - No record carries its total length: the kind byte fixes it, 1 to 45 bytes, or names a record that counts its own list. An unknown kind is taken as one byte, and the next bytes are read as the next record. The table of kinds is in the
   claim. (ANIM-610, High)
@@ -548,18 +547,18 @@ buffer, a file, a sample, a channel or the play call show nothing. (SESS-333, Hi
 ## Unread routines of the client, third part (first game)
 
 - First game console panel of a server without a player: a row of 10 pixels per connected player, in the order of a hash table by connection number, not player number. No scroll (Medium); a 17th row, if any, runs into the rule below (Medium) (SESSION-400, High / Medium).
-- First game screenshot (Alt+S): numbers restart at Allods0000.bmp in each run and overwrite older files. On a full disk the program raises a box "write error" (its sight over the game: Medium), the cut file stays and the game goes on; a file that cannot be made gives another box (Medium) (SESSION-401, High / Medium).
+- First game screenshot (Alt+S): numbers restart at Allods0000.bmp in each run and overwrite older files. On a full disk the program raises a box "write error" (its sight over the game: Medium), the cut file stays and the game goes on; a file that cannot be made gives another box (Medium) (SESSION-401, High / Medium, amended: SESSION-477).
 
 ## Readings of routines without a claim (first game)
 
 - First game: when a host ends a game, the bytes that wait for each client and the end message are handed to the send routine before the close. On own TCP/IP they reach Windows before the line closes; on DirectPlay a packet still held back, which may be among them, is dropped (Medium) (SESSION-405, High / Medium).
 - First game: the record with a fixed block of 158 bytes, one word and three rows of 26 words, has no routine that was found to make, send or read one, and no routine read puts a text into it (SESSION-406, High / Medium).
 - First game: the server answers a join only on a line with a login mark. Own TCP/IP lines get it from an accepted login, all others when they open. A join whose "CD" word is above 0 and differs from the server's is refused; so is one with a taken name and other numbers, unless server `+0xc` is 0. The shop commands 0x32 to 0x36 carry one word, the unit; it must be the sender's own and stand at a Shop (SESSION-407, High / Medium, amending SESSION-379).
-- First game: before its first own step the program fills memory, asks for the current folder and checks it on the disk, and starts COM; after its last step it frees memory, closes the network and stops COM. No file or registry entry was found to be written (Medium) (SESSION-408, High / Medium).
+- First game: before its first own step the program fills memory, asks for the current folder and checks it on the disk, and starts COM; after its last step it frees memory, closes the network and stops COM. No file or registry entry was found to be written (Medium) (SESSION-408, High / Medium, amended by SESSION-465).
 - First game, network: the server answers 0x08 and 0x09 with a text (0x09 also asks it to end) and 0x1c with a move order, but nothing was found that sends them. Eight more kinds are known to the reader alone. No kind is made without a reader (all Medium) (SESSION-445, High / Medium).
 - First game, orders: the record of an order is not cleared, so 0x14, 0x17 to 0x1b, 0x1e and 0x1f carry bytes of an earlier order. In the server arms read (all but 0x1f) only fields the sender set are read; the server looks up a target for 0x19, 0x1b, 0x1e and 0x25 alone (SESSION-446, High / Medium, amending SESSION-385).
 - First game: the lists of connection kinds, modems and found games grow without a limit; a refused memory request is not tested. Without DirectPlay only the own TCP/IP kind is listed (SESSION-447, High / Medium).
-- First game, own TCP/IP: a program that connects and stays silent holds one of the places as long as its line stands; no timer was found. It gets no message meant for all players (Medium). A player who stops reading may hold the host (Medium: the thread of the send was not read) (SESSION-448, High / Medium).
+- First game, own TCP/IP: a program that connects and stays silent holds one of the places as long as its line stands; no timer was found. It gets no message meant for all players (Medium). A player who stops reading may hold the host (Medium: no run; the send runs on the thread of his window) (SESSION-448, High / Medium, amended by SESSION-466).
 - First game, DirectPlay without promised delivery: a late or doubled packet is dropped, an early one waits. The own TCP/IP kind takes packets as they arrive and does not look at the number (SESSION-449, High).
 - First game: the loader of Items, Shapes, Materials, Buildings and Spells from `.reg` files has no caller (Medium). It would leave a failed file out and read the next (DAT-102, High / Medium).
 - First game: a missing registry file and a wrong first number each end in an exception. A registry cut short is not noticed. Each opening makes a new object (DAT-103, High / Medium).
@@ -588,3 +587,48 @@ buffer, a file, a sample, a channel or the play call show nothing. (SESS-333, Hi
 - First game network map page: each change of the host's choice goes to all players, and a joined player's mark follows (as seen: Medium); his click does not choose. A name missing from his list leaves the old mark (SESSION-435, High / Medium).
 - First game network map page: a new filling of the player list keeps every second old row. Players arriving one by one, one filling each: 3 give 4 rows, 4 give 6, and the colours shift (as seen: Medium) (SESSION-436, High / Medium).
 - First game: the figure picture read back from the temporary folder equals the painted one in colours and pointer areas. The reader checks neither owner nor size; the unit number in the name is the only tie (SESSION-437, High / Medium).
+- First game main window: no frame, at 0,0, 640x480, 800x600 or 1024x768 by a start option, else by the value `RESOLUTION` in the system's registry. The class name is the framework's `Afx:` form; the title is line 150 of `main.txt` (SESSION-460, High).
+
+- First game: a return to the main menu deletes the server object with its lists, script, map and spells; the next game makes them anew. The emptied holder of the world lists and the `Data.bin` tables stay (SESSION-467, High / Medium).
+- First game, unused byte coder: codes stay within 32 bits while the sums of the counts stay below 2^31. A code of exactly 32 bits at the start of a word spoils the block; it needs counts of about 2^31 bytes in all (ANIM-700, High).
+- First game: at the program's end the network closes in the order of use: ready-made records, connection, client packet store, server packet store. No end was found that uses freed memory (Medium) (SESSION-465, High / Medium).
+- First game, own TCP/IP: the host sends on the thread of his window over a socket that waits. A client whose machine stops taking data should stop the host's game and the packets of all others (Medium: no run); the program has no packet queue and no send time limit (SESSION-466, High / Medium).
+
+- First game: 16 record classes of the network have a fixed length of 1 to 159 bytes, the kind byte included; six take it from fields of the record. No sender or reader read compares a length with the room. Medium that play cannot pass it (the word list holds 65,536 words), except for goods, where play may (SHOP-403, Medium) (SESSION-470, High / Medium).
+- First game: a second network game of one run starts with new lines, places and byte counters. Kept are the serial number of joins, the spare packets, the drop time of a modem (10 s) or of `-waitforever` (none) and, after an earlier local game, the old local line, for whose waiting records no reading path was found (Medium; Medium that they grow in number) (SESSION-471, High / Medium).
+- First game: a campaign opens no network session. Its commands go over two line objects inside the program. Pump, send and close test the connection's state first and do nothing (Medium after a visit to the network pages) (SESSION-472, High / Medium).
+- First game, DirectPlay without guaranteed delivery: a packet is sent again after the latency the driver reports, 1 s for a modem; no answer time is measured. The command-line option `-waitforever` turns the drop off for a joining client (ANIM-705, High, amending ANIM-607).
+
+- First game, list of games: two games of one name are two rows, and Join takes the chosen row by its number. After a new search the last row of the chosen name is chosen, perhaps the other game (SESSION-475, High / Medium, amending MENU-556).
+- First game screenshot: the whole visible screen in 24 bits, with the pointer (Medium). Rows are taken at the screen width, not at the row length the system reports. Ctrl and numpad plus store a picture in each frame until Ctrl and numpad minus (SESSION-477, High / Medium, amending SESSION-401).
+
+## Unread routines of the client, seventh part (first game)
+
+- First game: the screenshot picture class reads no .bmp for a player: no direct call or stored address leads to its second reader or writer (computed call: Medium). The screenshot only makes, writes and destroys a picture (SESSION-455, High / Medium).
+- First game host map search: an .alm whose first record claims a length past some 60 bytes and holds them ends the program, as does an empty one (Medium). A right head with no map record or under two records is passed over with no text (SESSION-456, High / Medium).
+- First game: in a host the server part and the client part run in turn on the main thread, so they never use one shared record at once. The other threads reach no record by direct calls. Indirect calls and server passes nested in client calls are Medium (SESSION-495, High / Medium, amending SESSION-385).
+- First game: no network record is kept whole through the copy routine of its class. Only 10 of 720 calls through slot +4 hand over no delete argument, and none is on a record; a target in a register would not be seen (SESSION-496, High / Medium, amending SESSION-411).
+- First game: the record of a unit's changed fields holds at most 66 bytes of fields, 73 in all, in a room of 1024 (SESSION-497, High, amending SESSION-470).
+- First game: the byte coder, which play leaves off, would not notice that two machines have different tables. Only a result above 2024 bytes drops the packet (SESSION-498, High).
+- First game: by the code, not run, only a normal end of the program runs the network's end steps. A fatal picture box and an uncaught error exit past them, and so, inferred, does a fault (Medium) (SESSION-499, High / Medium).
+- First game: for a template name that begins with "Hero" and has no dot the code reads address 0xfffffff4 instead of giving a name. A fault is concluded from that, not run; the end of the game is Medium. No shipped name begins so (HERO-389, High / Medium, amending SESS-NAMEGATE-033).
+
+## Readings of routines without a claim, part s (first game)
+
+- First game: the number in command 100 is the server's count of sub-ticks. The client keeps it as its clock and takes the time of day from it (SESSION-480, High).
+- First game, map shop: without an open visit Buy and Sell do nothing and Undo logs a line. Leave on a network map seats the unit again though it never left, so that it stands in the list of units twice (Medium in play). A visit belongs to the Player, not to the unit (SHOP-462, High / Medium).
+- First game, DirectPlay host: a packet whose sender has left the table of lines is dropped with a warning. So a late packet of a gone player does not reach the one who took the place (Medium: it needs that DirectPlay gives no old number again). A program with one line does not look at the sender (SESSION-481, High / Medium).
+- First game: a player who enters a running game is told of units, bodies below stage 5, structures with durability, sacks, lasting spells on units and spells lying on cells; not of shots in flight (SESSION-482, High; shots: Medium).
+
+## Readings of routines without a claim, part t (first game)
+
+- First game: a packet can hold 404 step ends at most and counts them in one byte. Play stays far below 256; repeated commands that add a bare step end (0x48 for a player with a hero, 0x4a for one with no unit) can pass it, and that client then lags for good (SESSION-485, High / Medium).
+- First game, network: a line's packets, the free packets, the new and closed lines and the table of connections each have a lock; all other lists are used by the main thread only. A line cannot be closed twice by two threads. A modem close or a failed thread start can stand still (SESSION-486, High; the standstills Medium).
+
+## Dialogs, pages and settings of the client, unread routines (first game)
+
+- First game: titles of music, item names, help text and picture paths are made once at the start and never change. The text of the objectives and the two unit lists of the global map change; nothing of a former game was found to be shown (Medium) (SESSION-490, High / Medium).
+- First game, list of games: the players of every found game are asked for once, at the end of the search, and kept. Another chosen game shows its kept list; who joins or leaves later appears only after a new search (SESSION-491, High).
+- First game screenshot: all memory of a picture is given back when its file could be opened. If it cannot be opened, three bytes per pixel stay lost until the end of the program. If the memory is refused, the copy writes to address 0 and no file is made (as seen: Medium) (SESSION-492, High / Medium).
+- First game, last line of the server console: "monsters" counts all living units on the map, heroes too; corpses and sacks have their own numbers, and a sack counts as one. "cpu" is the time spent in 16 world steps, in ms, divided by 10: a per cent only at 16 steps a second. It is painted once in 16 steps while the window has the focus (Medium) (SESSION-493, High / Medium).
+- First game, diplomacy window: the rows are made anew from the present players at each opening. The old rows stay in memory after a game and are not shown before the next making, so a second network game shows only its own players (Medium) (SESSION-494, High / Medium).

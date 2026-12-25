@@ -407,10 +407,25 @@ the press was. A check box ignores the button flag of a move, so a drag changes 
 
 ## Readings of routines without a claim (first game)
 
-- First game: a window that is freed frees its inner windows first to last and does not tell its parent; the caller takes it out before. The 84 class tables found to reach the common teardown end there. No route to a freed window was seen (Medium) (MENU-625, High / Medium).
+- First game: a window that is freed frees its inner windows first to last and does not tell its parent; the caller takes it out before. The 84 class tables found to reach the common teardown end there. No route to a freed window was seen (Medium) (MENU-625, High / Medium, amended: MENU-690).
 - First game: in a mission a right press, release or double click on the pack strip does nothing and does not reach the map under it. The buttons and the roster of the Inn and the documents page have no hover text of their own (MENU-626, High).
 
 ## Unread routines of the client, sixth part (first game)
 
 - First game Sound Options: after Esc the player goes on posting title and time; no arm that was read uses them, and the page's own is empty, so no time is shown. A seen effect of Esc against OK: none found (Medium) (MENU-634, High / Medium).
 - First game: a held mouse button repeats in 7 of 96 window classes: characteristics panel, pack, two item strips of the shop, spell book, text box, scroll bar. The panel acts on the button now under the pointer (MENU-635, High / Medium).
+
+## Unread routines of the client, seventh part (first game)
+
+- First game hover box: its under-picture buffer is 640 by 117, room for 8 lines; no test guards it, and from 9 lines the copy writes before the buffer (Medium what follows). Box and drag frame are never drawn together (TEXT-411, High / Medium).
+- First game outcome pages, EN letters: with no Alt, V (either case) presses Victory; only small e, l press Exit, Load Game; Continue has no working letter. At opening Enter presses Victory or Exit. RU letters: Medium (MENU-656, High / Medium).
+- First game: 18 classes of inner windows free at their end the texts, lists, boxes and pictures their constructors made. The script text of a talk window is freed by its closing step (MENU-694, High).
+- First game: the town and training pages free their pictures and sounds when closed and again at their end. Closing the training page frees the school view's too, closing the Shop the merchant view's (MENU-695, High).
+
+## Readings of routines without a claim, part s (first game)
+
+- First game, diplomacy list: no limit of rows. A rebuild deletes the old list with its boxes; the old scroll bar stays in the window without effect (MENU-680, High).
+
+## Dialogs, pages and settings of the client, unread routines (first game)
+
+- First game: a parent window remembers one former holder of capture and one of focus. In the two routines read, of 35 that take a window out, no way was found for a freed window to come back as holder (Medium); after three windows one over the other the lowest has neither (MENU-690, High / Medium, amending MENU-625).

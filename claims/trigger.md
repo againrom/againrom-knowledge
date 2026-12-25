@@ -1945,3 +1945,88 @@ Windows `q14-*`; censuses `q14-callers`, `q14-refs`, `q14-refs-b`.
 **Confidence.** High for the arrays. Medium that both are never run: a computed call is outside the census.
 **Unknown.** What the dispatcher of the instants does with an empty place. No run can show it while the loader has no caller.
 **Extends.** `TRIG-291`, `TRIG-292`, `MISSION-226`.
+
+## Unread routines at L06464 to L25849 (EXP-0798)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-383 | ROM1: a map script's unit, group, player and structure numbers are whole 32-bit numbers; 0, a negative and a large one are ordinary and two different ones never fall together. No script number names a unit numbered above 10000. | High | ● active (branch candidate) | [EXP-0798](../experiments/EXP-0798-unread-p/) |
+| TRIG-384 | ROM1: two triggers that name one condition or one instant share it. Each condition is worked out once in a pass for all triggers, also when no trigger names it. | High | ● active (branch candidate) | [EXP-0798](../experiments/EXP-0798-unread-p/) |
+
+### TRIG-383
+
+Windows `q2-*` of `evidence/windows.tsv`.
+
+- **Tables.** The binder `R0067` makes a table for units, groups, players and structures on its stack. Each has 17 places. The place is the number shifted right by 4, without a sign, modulo 17 (`L17588`). Numbers in one place are kept in a chain and compared in all 32 bits (`L02075`).
+- **Missing number.** The search for a number that no object has makes an empty entry and gives 0. The binder then logs that it cannot resolve the name, and the node is dropped.
+- **Units.** `R0507` compares the script's number with a sign. Below 10001 it looks in the table of units. From 10001 to 11000 it takes the hero range, and above that a name of a unit template. So 0 and negatives go to the table, and a placed unit with a number of 10001 or more cannot be named.
+- **Source of a unit's number.** The map loader stores the unit's own number from 16 bits with a sign (`L26643`). A structure's number is taken as 32 bits (`L14613`), a group's too.
+
+**Confidence.** High: the place, the compare, the two limits and the stores were read.
+
+**Unknown.** The source of a player's number was not read here (`TRIG-309`).
+
+**Extends.** `TRIG-309`, `UNIT-BIND-131`, `TRIG-340`.
+
+### TRIG-384
+
+Windows `q4-*` of `evidence/windows.tsv`; census `q4-callers`.
+
+- **Condition.** The binder makes one record of 0x50 bytes for each condition of the map and puts it in the list at `+0xc2ac` of the script (`L26644`). A trigger keeps no copy. It holds up to three triples: two places in the result numbers `+0xbd34` and a compare (`L26645`, `L26646`).
+- **Instant.** A trigger holds the places of its instants in the array `+0xc2b0` (`R2177`), so two triggers can start the same one.
+- **Pass.** `R0433` walks the conditions once and writes each result into its place. `R0428` then compares the results for every trigger. All triggers of a pass see the same result.
+- **Count.** For each place where a trigger names a condition, the binder adds 1 to a word of the condition's record, `+0x4c`, and writes the record back (`L26647..L26648`, `L26649`). `R0433` does not read the word. A condition with the count 0 is worked out like the others.
+- **What is left.** The number tables the binder uses to find conditions and instants are on its stack and end with it.
+
+**Confidence.** High: the lists, the binder's two places and both walks were read.
+
+**Unknown.** Whether anything outside the two walks reads the count.
+
+**Extends.** `TRIG-STORE-002`, `TRIG-FIRE-007`, `TRIG-BIND-010`.
+
+## Unread routines at L15031 to L15278 (EXP-0799)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-388 | ROM1: no script list or table goes into a save: the script's archive routine moves fixed fields, and no call of the containers' writers was found (Medium). One keyed table class is never made; the trigger list writer would store addresses. | High / Medium | ● active (branch candidate) | [EXP-0799](../experiments/EXP-0799-unread-q/) |
+
+### TRIG-388
+
+Windows `q9-*`; censuses `q9-callers-*`, `q9-abs-tables`.
+
+- **No direct call.** No call through a class table was found (Medium, `SAV-2006`). The twelve write and read routines `L26650`, `L26651`, `L26652`, `L26653`, `L26654`, `L26655`, `L26656`, `L26657`, `L26658`, `L26659`, `L26660` and `L26661` are named only in their class tables (`SAV-2006`).
+- **The unnamed table.** The keyed table class `L26174` is built by the code at `L26662`, which nothing calls or names. So its writer `L26663`, its second end `L25743`, its deleting routine `L26664` and its end `L26665` never run.
+- **Trigger list.** `L26656` would write 24 bytes per trigger. The first 8 are the addresses of the trigger's two lists. On reading they would overwrite the addresses of two lists it has just made. The contents of the two lists are not written.
+- **What a LOAD has.** Registers, fired marks and counters come from the save. Units, groups, players, conditions, actions and triggers are built again from the map file. A running script changes none of these lists, so nothing of the script is missing.
+- **Ends.** The deleting routines `L26666` to `L26667` and the ends `L26668`, `L26669`, `L26670`, `L26671` run when the script object ends (`TRIG-328`) or when a list used for one calculation goes out of use (`L17712`, `R0393`, `R0394`).
+
+**Confidence.** High for the direct callers, the class table without a maker and the 24 bytes. Medium that no computed call reaches the writers (`SAV-2006`). High that the session's routine writes a fixed region (`SAV-SESS-031`). Medium that nothing is missing: that no running script changes its lists rests on the older claims on the binder and was not searched again.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `SAV-2006`: the owner of its third hash table is named, and it is none. **Extends.** `TRIG-328`, `SAV-2043`, `SAV-SESS-031`.
+
+## Unread routines at L06645 to L16114 (EXP-0802)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-403 | ROM1 LOAD: the script's number tables are made anew; a dead unit is still found in the list of dead. For a name that is gone the condition or instant is left out and later conditions move up a slot, off their saved values (Medium). | High / Medium | ● active (branch candidate) | [EXP-0802](../experiments/EXP-0802-unread-t/) |
+
+### TRIG-403
+
+Windows `q5-*` of `evidence/windows.tsv`.
+
+- **Tables.** The binder `R0067` makes tables of units, players, groups and structures, one of conditions and one of instants. They hold numbers and pointers only. All six stand on its stack and end with it, so nothing of them is saved.
+- **Units.** Three sources in this order: the units on the map, the list of dead, each player's own list. A dead unit stays in the list of dead to the mission's end and is saved there (`SAV-DEADLOAD-124`), so its conditions are built as before.
+- **Lookup.** `R0507` takes numbers up to 10,000 from the table, 10,001 to 11,000 as heroes by their place, and larger ones by name. `L00177` finds a player and `R0421` a group.
+- **Group.** A computer player's empty group is kept and saved. An empty group of a human player is deleted (`TRIG-276`), so after the LOAD its number finds nothing.
+- **Gone.** One line goes to the log. The condition or instant is not built. A trigger that names it then uses place 0 (`TRIG-BINDORDER-101`), and every later condition takes a place one lower (`SAV-711`).
+- **Saved slots.** The result slots and the "fired once" flags are read before the binder runs (`TRIG-SAVE-008`). When the LOAD misses a condition that the start of the mission had found, every later condition and mission variable takes a slot one lower than the one its value was saved in (`SAV-711`). The "fired once" flags are kept by the trigger's place (`TRIG-FIRE-007`) and do not move.
+- **What the shift does.** Little by itself: each pass writes a condition's result anew before the triggers compare it (`TRIG-384`), and the binder writes the starting value of a mission variable again. A variable the script names by its slot number stays where it is, so a condition can now stand on it or no longer stand on it (`MISSION-SLOT-008`).
+- **Routines read for this.** The six tables, their nodes and cells: `L26672`, `L26673`, `L26674`, `L26675`, `L26676`, `L26677`, `L26678`, `L26679`, `L26680`, `L26681`, `L26682`, `L26683`, `L26684`, `L26685`, `L26686`, `L26687`, `L26688`, `L26689`, `L26690`, `L26691`, `L12503`, `L26692`, `L26693`, `L26694`, `L26695`, `L26696`, `L26697`, `L26698`, `L26699`, `L26700`, `L26701`, `L26702`, `L26703`, `L26704`.
+
+**Confidence.** High for the tables, their sources, the lookups and the left out record. Medium for the shifted slots in play: composed from the claims named, no save with such a miss was found or made.
+
+**Unknown.** Whether a shipped map can lose a name in play. Run: `rom.exe`, a map whose script names a human player's group; empty the group, save, LOAD; compare the slots of the later conditions before and after.
+
+**Extends.** `TRIG-BIND-010`, `TRIG-BINDORDER-101`, `SAV-711`, `TRIG-276`, `TRIG-SAVE-008`, `TRIG-FIRE-007`, `TRIG-384`.

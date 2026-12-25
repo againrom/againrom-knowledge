@@ -267,3 +267,7 @@ when both apply. The Game Options receivers of `patch.txt` 52, 53 and 54 are Sha
 - `dialogs.txt` 117 is the hint of a network address edit, not of an option dialog. — TEXT-219
 - The generator's statistic hints go to the same shared box; no pane of the page was found to receive them (Medium). —
   TEXT-220
+
+## Unread routines of the client, seventh part (first game)
+
+- First game hover box: its under-picture buffer is 640 by 117, room for 8 lines; no test guards it, and from 9 lines the copy writes before the buffer (Medium what follows). Box and drag frame are never drawn together (TEXT-411, High / Medium).

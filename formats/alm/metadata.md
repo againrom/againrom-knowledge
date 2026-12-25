@@ -408,3 +408,7 @@ The loaded `+0x08`..`+0x14`, name, `+0x70`, `+0x74` and the 512-byte block at
 these fields writes them back unchanged. — ALM-SAVE-240
 
 - First game: the tile record's own size is ignored, the object record takes the height record's size, and the next header is read where the last read stopped. Missing tiles hold the bytes of the next record (TERR-337, High / Medium, amending ALM-TILEMAIN-121 and ALM-LOAD-320).
+
+## Readings of routines without a claim, part t (first game)
+
+- First game, map file with two records of one kind: the size record and the planes are replaced by the second; structures, players, units, loot, casters, conditions and instants add up; the trigger list is replaced (TERR-438, High).

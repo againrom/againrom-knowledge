@@ -1722,3 +1722,26 @@ Windows `q10-*`, `q9-*`.
 **Confidence.** High for the entry, the leave and the one constructor call. Medium for the kept picture: no store to the name was found in the routines read, and an equipped figure with changed things is drawn anew in any case (`SESS-340`).
 
 **Extends.** `TAVERN-ROUTE-031`, `TAVERN-023`, `TOWN-730`.
+
+## Unread routines at L06645 to L16114 (EXP-0802)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TAVERN-241 | ROM1 hire list: a visit's 15 units are in no world list, so none is ended in use; the hire or the building's end deletes them, a repeated list request leaks them. An outpost's stock is numbers; units are made with the group. | High | ● active (branch candidate) | [EXP-0802](../experiments/EXP-0802-unread-t/) |
+
+### TAVERN-241
+
+Windows `q11-*` of `evidence/windows.tsv`; census `q11-callers`.
+
+- **Made.** Command 0x37 (`R1555`) makes 2 engines and 13 men, gives each the player as owner and a number (`R0936`), and sends them to him. They enter no group and no list of units, so the world's step never meets them.
+- **Ended.** The hire 0x38 (`R1142`) deletes all 15 after it has made new units for the men taken. The end of the building (`L18988`) does the same. A second 0x37 before that writes 0 over the pointers and leaves the 15 in memory (`TAVERN-166`).
+- **In use.** The hire makes its own units and does not take one from the list. No routine read keeps a pointer to a unit of the list past its end.
+- **Numbers.** The end of a unit (`R1136`, `R1130`) does not free its number, and the 15 numbers of a visit are none of the four freed cases of `TAVERN-153`. They come back at the start of a game or at a LOAD (`TAVERN-077`).
+- **Outpost.** Its stock is an array of four 16-bit numbers for each entry (`L17269`): what to make and how many. No unit exists until the group is built (`R0432`). The array ends with the outpost.
+- **Routines read for this.** Both arrays: `L26533`, `L26534`, `L26535`, `L26536`, `L26537`, `L26538`, `L26539`, `L26540`.
+
+**Confidence.** High: the makers, the hire, both ends of the list and the parts of both arrays were read, with their callers.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `MOVE-541`: a further source of numbers that are not given back. **Extends.** `TAVERN-166`, `TAVERN-077`, `TAVERN-153`, `PARTY-043`, `MISSION-266`.

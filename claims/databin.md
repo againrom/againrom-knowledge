@@ -646,7 +646,7 @@ Windows `q14-*` of `evidence/windows.tsv` (plans r37, r38, r39, r43).
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| DAT-ROWCOUNT-066 | ROM1 takes the number of rows of each `Data.bin` table from the file and tests it against nothing. Rows the file leaves out are not in memory; row 0 of eight of the eleven tables is made empty and is never read from the file. | High / Medium | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
+| DAT-ROWCOUNT-066 | ROM1 takes the number of rows of each `Data.bin` table from the file and tests it against nothing. Rows the file leaves out are not in memory; row 0 of eight of the eleven tables is made empty and is never read from the file. | High / Medium | ● active (amended, branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
 
 ### DAT-ROWCOUNT-066
 
@@ -665,6 +665,8 @@ Windows `q1-*` of `evidence/windows.tsv`; census `q1-callers`.
 **Unknown.** What a lookup by number does with a row that the shorter table does not have. A run settles it: a mod of `Data.bin` with fewer Weapons rows, a new game, the first shop; read the shelf and whether the program ends.
 
 **Extends.** `DAT-LOAD-032`, `DAT-ROWLEN-050`.
+
+**Amended.** `DAT-136` answers the Unknown: for the readers it names, which test the row number and which do not.
 
 ## Unread routines at L02478 to L15278, second part (EXP-0789)
 
@@ -848,3 +850,156 @@ Windows `q3-*` and `q2-*` of `evidence/windows.tsv`; census `q3-callers`.
 **Unknown.** Nothing the question asks.
 
 **Amends.** `DAT-LOAD-032`: that a short file raises the caught error was Medium and is High. **Extends.** `DAT-ROWCOUNT-066`, `DAT-ROWLEN-050`, `DAT-GRAM-003`.
+
+## Unread routines at L06464 to L25849 (EXP-0798)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DAT-121 | ROM1: units, humans, buildings, items and spells keep the address of their `Data.bin` row. Growth of a table would move the rows, but its length changes only while the tables are read, before any world exists (Medium: direct calls). | High / Medium | ● active (branch candidate) | [EXP-0798](../experiments/EXP-0798-unread-p/) |
+| DAT-122 | ROM1 `.csv`: a line under 2 characters (12 in Materials and Shapes) or starting with `;` takes no row. Missing last cells are 0, empty ones -1 (0.0 in Materials and Shapes). Those two never grow: a 17th or 6th row runs past the end. | High / Medium | ● active (branch candidate) | [EXP-0798](../experiments/EXP-0798-unread-p/) |
+
+### DAT-121
+
+Windows `q6-*` of `evidence/windows.tsv`; censuses `q6-resize`, `q6-block`.
+
+- **Kept address.** A unit, a human, a building and an item hold it at `+0x3c`, a spell at `+0x04`. A save keeps the row's number, not the address; LOAD takes the address again from the number (`SAV-2088`).
+- **Growth.** The eight routines that give a table a length (`L25108`, `L16699`, `L25109`, `L25110`, `L15495`, `R0684`, `L25111`, `L25112`) take new memory, move the rows and free the old memory when the room is used up. An address taken before would then be wrong.
+- **Callers.** The census finds the reader of the text tables `R0682`, the reader of `Data.bin` `R0681`, the eight block readers, which stand in class tables only, `L24524` with its helper `L25869`, and nothing else. `L24524` has no caller.
+- **Time.** Both readers run from `R0679`, once per run after a good load (`DAT-RUNTABLE-076`). After a failed load they run again at the next start, and then no world was made.
+- **Rows.** The makers and ends of rows (`L25870..L25871`, `L25872..L25873`, `L25874..L25875`) run inside these routines and at the end of the program.
+
+**Confidence.** High for the kept addresses, the move and the direct callers. Medium for "only": a computed call of a block reader is outside the census.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `DAT-RUNTABLE-076`, `DAT-104`, `DAT-ROWCOUNT-066`.
+
+### DAT-122
+
+Windows `q12-*` of `evidence/windows.tsv`; census `q12-callers`; words `q12-t0` to `q12-t3`.
+
+| Table | Length at the start | First row filled | Shortest line | `rem` |
+|---|---|---|---|---|
+| Spells | 25 | 1 | 2 | leaves a row empty |
+| Armors | 15 | 1 | 2 | an ordinary row |
+| Materials | 16, never more | 0 | 12 | an ordinary row |
+| Shapes | 5, never more | 0 | 12 | an ordinary row |
+| Magic | 24 | 1 | 2 | an ordinary row |
+| Weapons | 20 | 1 | 2 | an ordinary row |
+| Shields | 4 | 1 | 2 | an ordinary row |
+| Magic Items | 10 | 1 | 2 | an ordinary row |
+| Units | 64 | 64, then 26 | 2 | leaves a row empty |
+| Humans | 5 | 1 | 2 | leaves a row empty |
+| Buildings | 20 | 1 | 2 | an ordinary row |
+
+- **Line.** `R0682` reads the title line first and does not count it. It then takes the lines one by one. A line that is too short or begins with `;` changes no row number. The tables that can grow get one more row when the number passes the end.
+- **`rem`.** In Spells, Units and Humans a line that begins with these three letters is skipped, but the row number goes up, so an empty row without numbers stays.
+- **`goto`.** In Units a line that begins with this word sets the row number to 26, whatever follows. The first lines of the file fill rows 64 and up, the lines after `goto` rows 26 and up. More than 38 of them would write over row 64.
+- **Cells.** `R0688` adds a `;` to the line, gives the row all its numbers as 0 and fills one for each cell. An empty cell gives -1 (0.0 in Materials and Shapes, `DAT-CELLTEXT-033`). Cells the line does not have stay 0. Cells past the last column are not read.
+- **Overrun.** The loops of Materials and Shapes have no call that makes the table longer (`L25876..L25877`). A 17th or a 6th row is written behind the table's memory.
+- **Fewer rows** than the length at the start leave the rest of the rows empty; the table is not made shorter.
+- **Last line.** The line reader `L20468` gives back a last line without its end. Only when that line's length is a whole multiple of 128 characters is it lost: the reader asks for more, gets nothing and reports the end (Medium: the library routine under it was not read).
+
+**Confidence.** High for the tests, the numbers and the loops. Medium for the lost line.
+
+**Unknown.** What an overrun does: the memory behind the two tables was not followed.
+
+**Extends.** `DAT-LOAD-032`, `DAT-CSVCELL-028`, `DAT-CELLTEXT-033`, `DAT-LIST-035`.
+
+## Unread routines at L25878 to L15278 (EXP-0801)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DAT-136 | ROM1: LOAD (units, persons, buildings, spells, armour, shields, weapons), a spell by number and the effect kinds use a `Data.bin` row number without a test against the count (effect in play: Medium). A name search and a new building test. | High / Medium | ● active (branch candidate) | [EXP-0801](../experiments/EXP-0801-unread-s/) |
+| DAT-137 | ROM1 opens `World.res` once, at the first table load, and keeps it. A loose `Data.bin` leaves it unopened; `ai.reg` and `map.reg` then come from other archives or folders, else defaults apply (Medium). A second add is not refused. | High / Medium | ● active (branch candidate) | [EXP-0801](../experiments/EXP-0801-unread-s/) |
+
+### DAT-136
+
+Windows `q1-*` of `evidence/windows.tsv`.
+
+- **Row address.** The address is the table's start plus number times row size, with no test: effect kinds `L25879`, units `L08214`, persons `L07761`, buildings `R2305`, spells `L16441`.
+- **Not tested.** LOAD of a unit takes the row byte `+0x0c` (`L25880`). LOAD of a person takes the byte below 0x21, else row 5 (`L25881`). LOAD of a building (`R1585`) and a spell by its number (`R0624`) refuse only 0; LOAD of a spell (`R1013`)
+  goes straight to the row. The effect kind byte `+0x3c` is used in the same way (`L09850`, `R1780`, `L09842`, `L16745`).
+- **Made by number.** `R0432` makes units and persons from a list of entries. It hands the number of the entry to the unit and the person lookup with no test (`L25882`, `L25883`).
+- **Tested.** A building made new takes a row only from 1 to the last one (`R0486`). A search by name runs to the count. A spell name that is not found gives number 0 and a warning in the message line (`R1040`).
+- **Items.** LOAD of armour, shield and weapon takes the row with no test (`SAV-1088`). Class Item (`L04588`) and the class-14 initializer compare it with the count (`ITEM-MAGROW-177`).
+
+**Confidence.** High for the addresses and for the tests that are there or not. High covers the readers named here; the other callers of the unit, person and spell lookups were not all read. Medium for the effect: the rows stand in one block, so the bytes behind it are read as a name and a list; a wrong list address then ends the program or gives chance numbers. No run was made.
+
+**Unknown.** What a player sees. Run: `rom.exe`, a mod whose `Data.bin` lacks the last Units rows; LOAD a save of the unchanged game that holds such a unit; read whether the LOAD ends the program.
+
+**Amends.** `DAT-ROWCOUNT-066`: its Unknown, the lookup of a missing row. **Extends.** `SAV-1088`, `ITEM-MAGROW-177`, `SAV-2088`, `DAT-121`.
+
+### DAT-137
+
+Windows `q7-*` of `evidence/windows.tsv`; census `q7-c-archive`; texts `q7-t-*`.
+
+- **When.** The tables are read once per run (`DAT-RUNTABLE-076`). `R0680` first opens the loose file `World\Data\Data.bin`. Only when that fails does it add `World.res` (`L07637`) and open the file through the archives.
+- **Contents.** `World.res` of both installs holds three files: `ai.reg`, `data.bin` and `map.reg`. Nothing else adds it, so after a loose `Data.bin` the other two are looked for in the other archives and then in the folders.
+- **Twice.** The add `R1464` appends to the list and does not look for the name. The one way to a second add is a repeated load after a failed one: a damaged `Data.bin` in the archive (`DAT-LOAD-032`). The first copy then still answers first (`RES-ORDER-033`).
+- **End.** No routine takes one archive out. The list is ended by `L25136`, which closes every archive; its only call is registered for the end of the program (`L07677`).
+- **Without the two files.** The two readers catch the error (`L25884`, `L25885`) and go on with an empty registry, whose reads give the default handed over: 10 for `Scanning` of the computer players, 7 for `ScanShift`.
+
+**Confidence.** High for the order, the single add, the missing test and the end. Medium for where `ai.reg` and `map.reg` then come from and for the defaults in play: composed from the routines, no run.
+
+**Unknown.** How the game plays without the two files. Run: a copy of the install with only `Data.bin` loose, a new game; read whether the mission starts and how computer units search.
+
+The claim stands here because the ledger of archives has no reserved ID.
+
+**Extends.** `RES-SET-032`, `RES-ORDER-033`, `DAT-RUNTABLE-076`, `DAT-104`, `DAT-LOAD-032`.
+
+## Unread routines at L06645 to L16114 (EXP-0802)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DAT-141 | ROM1: an empty `Data.bin` row has no name and no number list. A maker given row 0 of weapons, armour, shields or magic items does not refuse it and reads a number at an address near 0 (crash: Medium); building and spell makers refuse row 0. | High / Medium | ● active (branch candidate) | [EXP-0802](../experiments/EXP-0802-unread-t/) |
+
+### DAT-141
+
+Windows `q6-*` of `evidence/windows.tsv`.
+
+- **What it holds.** The table's block is set to 0 and each row is then constructed: an empty name and a number list of length 0 with address 0. The longer rows add empty parts: Magic Items one text, Units a list of 2 texts, Humans a list of 10. No value is made up.
+- **Read of a number.** `R0476` gives list address plus 4 times the place, with no test. For an empty row that is the place itself times 4.
+
+| Made from row 0 | What the maker does |
+|---|---|
+| Weapon (`R0887`) | tests only that the number is below the count, then reads the row's numbers |
+| Armour (`R0890`), shield (`R0888`) | no test at all, reads the numbers |
+| Magic item (`R0891`) | below the count is enough; the name fits none of the three kinds, then the price is read (`R1005`) |
+| Building (`R0693`, `R0486`), spell (`R0624`) | row 0 refused |
+| Unit, person | `UNIT-795`: a unit is skipped, a person reads address 0 |
+
+- **How row 0 gets there.** The low 5 bits of an item code in a map's loot or script, 0 for classes 1 to 13; the low byte for class 14 (`ITEM-CODE-029`). The searches by name start at row 1.
+- **Shapes, Materials and Magic** have a row 0 from the file (`DAT-ROWCOUNT-066`), so theirs is not empty.
+- **Routines read for this.** Rows and tables, made and ended: `L25886`, `L25887`, `L25888`, `L25889`, `L25890`, `L25891`, `L25892`, `L25893`, `L25894`, `L25895`, `L25896`, `L25897`, `L25898`, `L25899`, `L25900`, `L25901`, `L25902`, `L25903`, `L25904`, `L25905`, `L25906`, `L25907`, `L25908`, `L25909`, `L25910`, `L25911`, `L25912`, `L25913`, `L25914`, `L25915`, `L25916`, `L25917`, `L25918`, `L25919`, `L25920`, `L25921`, `L25922`, `L25923`, `L25924`.
+
+**Confidence.** High for the empty row, the address and the tests that are there or not. Medium for the crash: a read below 64 KiB ends a program under Windows; no run was made.
+
+**Unknown.** What a player sees. Run: `rom.exe`, a copy of a map with the loot code 0x0100 (weapon, row 0) in a sack; start it.
+
+**Extends.** `DAT-ROWCOUNT-066`, `DAT-ROWLEN-050`, `UNIT-795`, `ITEM-CODE-029`, `ITEM-222`.
+
+## Unread routines at L25878 to L06030 (EXP-0804)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DAT-151 | ROM1: an opened loose file stays in the file manager's list only while it is open: every routine that opens one closes it. The list of folders gets at most four entries a run, as the two other places that add one have no caller (Medium). | High / Medium | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
+
+### DAT-151
+
+Windows `q8-*` of `evidence/windows.tsv`; censuses `q8-callers-*`, `q8-dwr-*`, `evidence/census/stored.tsv`. The claim stands here because the ledger of archives has no reserved ID.
+
+- **Opening.** `R0536` asks the archives first, then each folder. A loose file that opens is added at the end of the list at `+0x28` of the manager `L07608` (`L25925`). A second opening of the same name adds a second entry. A folder without the file costs a try and leaves nothing.
+- **Closing.** `L10924` takes the file out of the list and deletes it (`L25189`). The end `L10925` of a file object and its deleting form `L25926` call it too. For a file from an archive the walk finds nothing and nothing is freed; the archive stays open.
+- **Users.** 34 places make a file object with `L02299` and two with `L24615`. In all of them the object ends in the same routine, but for the music: it keeps one file, and `L24282` ends the old one before it opens the next.
+- **Cost of an opening.** A block of 12 bytes tells where the file lies; `R0535` copies and frees it. An archive and a folder add one entry when registered and nothing when used.
+- **Folders.** `R1465` appends a name without looking for it (`L25927`, `L25928`). The start adds the working folder and up to three more (`RES-DIR-037`). `R1471` and `R1470` would add one at each call; no call and no stored address of them exists.
+- **Room.** The list's memory grows by blocks and is not made smaller at a closing.
+- **At the end of the program** `L25136` ends the three lists: `L25929`, `L25930`, `L25931`, with the deleting forms `L25932`, `L25933`, `L25934`. `L25935` and `L25936` end the error object of a failed opening.
+- **Small steps.** `L25937` goes to the start of the file. `L25938`, `L25939`, `L25940`, `L25941`, `L25942` and `L25943` are the refused steps (`SAV-2028`). `L25944` takes a caught file error, hands its cause to the caller, and the opening gives 0.
+
+**Confidence.** High for the list, the openings and the closings. Medium that the two other adders never run: a computed call would not be seen.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `RES-DIR-037`, `DAT-104`, `SAV-2028`, `RES-ORDER-033`, `TRIG-291`.

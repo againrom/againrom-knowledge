@@ -231,6 +231,169 @@ Classifying `allods2.exe`'s Data.bin-reading population against `a2server.exe`'s
 
 **Confidence.** High for the dispatcher and the 7 substantive group-level Serialize call sites (all but the 11-instruction wrapper): two independent methods sharing no code — a function census keyed on mnemonic-sequence hash, instruction count plus byte length, and a raw relocation-tolerant byte search of the target's whole file image — both return 0 matches in `a2server.exe`, while the self-collision census shows every one of these addresses is unique even inside `allods2.exe`'s own function population. The byte-level method rules out the alternative the strict tier alone could not exclude: that a genuinely shared, byte-identical function is merely relocated differently between the two binaries and so hashes differently — a relocation-tolerant search would find that function anyway, and does not. Medium remains for the classification's treatment of the wrapper and the SetSize shapes specifically: both are now measured, not merely argued, as generic/multiply-instantiated within `allods2.exe` itself (self-collision 102, 11, 5; the byte method further resolves the two mnemHash buckets into 2 true byte-identical pairs (B~G, E~F) plus 4 byte-unique singles (A, C, D, H), all eight individually 0 in `a2server.exe`), so they are excluded from the positive count for a demonstrated reason rather than a structural assumption alone — but no non-Data.bin negative-control population was run, and the SetSize byte-pairing is not traced past this experiment's own 18 named addresses, so this pass does not independently establish which other MFC template instantiations, if any, they collide with beyond what is named here
 
+## Second-game unread routines: which files become which class of sprite (EXP-2399)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ASSET-674 | ROM2 EN: .16, .256 and .16a sprites make three classes, chosen by the caller. CA16 is read like .256; only drawing differs, a brightness in each pixel. Flags, some missiles and town life use it (endings: Medium). | High / Medium | ● active (branch candidate) | [EXP-2399](../experiments/EXP-2399-unread-2u/EXP-2399.md) |
+
+### R2-ASSET-674
+
+EN `allods2.exe`.
+
+| Class | Maker | Calls | Files | Table | Delete step, end |
+|---|---|---|---|---|---|
+| CSprite16 | `L2.24466` | 1 | `.16`, the letters | `L2.23590` | `L2.24467`, `L2.24468` |
+| CSprite256 | `L2.00643` | 34, one of them for CA16 | `.256` | `L2.00855` | `L2.24469`, `L2.07293` |
+| CA16 | `L2.00639` | 29 | `.16a` | `L2.00640` | `L2.24470`, `L2.24471` |
+
+- **The maker chooses, not the file.** No maker looks at the ending or at a mark in the file. The caller names both. `evidence/sprites.tsv` lists the ending of the text before each call; the calls at `L2.24472` and `L2.24473` for the pointer's pictures take their text from a list.
+- **Reading is the same.** `L2.00639` runs the maker of CSprite256 whole and then only sets its own table. Count, offsets, records and the palette of 1024 bytes at the front, when bit 31 of the count is set, are read by the same code.
+- **What differs.** Of twelve slots compared only +4, the delete step, and +0x18, the drawing, are CA16's own (`L2.00641`). It passes the records to `L2.00642` or, mirrored, `L2.23596`, where each pixel is a word that holds colour and brightness (R2-ASSET-059, R2-ENGINE-5347). The other drawing slots are those of CSprite256 and would take each byte for a colour.
+- **What is drawn through CA16:** the flags, crosses and marks of the global map, money, part of the missiles and their smoke, pictures of spells, people and birds of the squares, figures of the inn, the main menu's fire and the generator's cube.
+- `L2.24474` is the delete step of the base picture `L2.23589`. All ends lead to `L2.23033`.
+
+**Confidence.** High for the makers, the slots and the reading. Medium for the endings: they are the last text named before a call, not a value followed into it. The two missile makers choose between `.256` and `.16a` by a field of their record.
+
+**Unknown.** None by reading.
+
+**Builds on.** R2-ASSET-007, R2-ASSET-059, R2-ENGINE-5347, R2-ENGINE-6461, R2-ENGINE-6681.
+
+**Evidence.** [EXP-2399](../experiments/EXP-2399-unread-2u/EXP-2399.md) question 15; `evidence/reads.tsv` rows 15001 and on; `evidence/pairs.tsv`; `evidence/named-refs.tsv`; `evidence/sprites.tsv`.
+
+## Second-game installed files: picture and time lists, numbers in map scripts, script checks of distance (EXP-2400)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ASSET-680 | ROM2 units.reg, objects.reg and structures.reg (the same files in EN and RU): every time list is as long as its picture list. One object, 7, names pictures past its phase number; its picture file is one of seven that the archive lacks. | High | ● active (branch candidate) | [EXP-2400](../experiments/EXP-2400-unread-2v/EXP-2400.md) |
+| R2-ASSET-681 | ROM2: in the 142 installed maps no two units, buildings, checks or actions share a number and no group has two owners, so "the last wins" decides nothing. Unit numbers over 10,000 aside, one is missing: a check in map 42. | High | ● active (branch candidate) | [EXP-2400](../experiments/EXP-2400-unread-2v/EXP-2400.md) |
+| R2-ASSET-682 | ROM2 (EN; RU but one trigger of map 52): checks 15 and 16 stand in 51 trigger conditions, in campaign maps only. 48 ask for nearness and stay false with nobody there; three ask for distance and come true (maps 21, 63, 85; in play: Medium). | High / Medium | ● active (branch candidate) | [EXP-2400](../experiments/EXP-2400-unread-2v/EXP-2400.md) |
+
+### R2-ASSET-680
+
+Input: `graphics.res` of both installs; the three files are named by SHA-256 in `evidence/lists.tsv` and are equal in EN and RU.
+
+| File | Sections | Pairs of lists looked at | Lists of unequal length | Picture number not below the phase number |
+|---|---:|---:|---:|---:|
+| `units/units.reg` | 61 | 183 | 0 | 0 |
+| `objects/objects.reg` | 192 | 192 | 0 | 1 |
+| `structures/structures.reg` | 179 | 179 | 0 | 0 |
+
+- The lists were compared after the loaders' own step to the parent (R2-ENGINE-7036). No section mixes own times with a parent's pictures, no time is 0 or below, and no list is written as a single number.
+- **Idle lists.** Five units have `IdleAnimTime` and `IdleAnimFrame`, and none of the five has or is a parent that lends them. So the wrong key of R2-ENGINE-7036 has no effect.
+- **Object 7** has 35 times and pictures 0 to 16 and `Phases` 7. Its file number 7 names a burning bush. The archive holds no `.256` of that name. The same is true of the files 1, 4, 10, 13, 16 and 19 of `objects.reg`, seven of 142.
+
+**Confidence.** High: a count over whole files, repeated by `lists.py`. The missing files were looked for in `graphics.res` alone.
+
+**Unknown.** Whether the game ever shows one of the seven objects.
+
+**Builds on.** R2-ASSET-180, R2-ENGINE-7036.
+
+**Evidence.** [EXP-2400](../experiments/EXP-2400-unread-2v/EXP-2400.md) question 7; `evidence/lists.tsv`.
+
+### R2-ASSET-681
+
+Input: per root the 46 maps of `scenario.res` and the loose maps of the root folder, 13 (EN) and 37 (RU).
+
+| | EN campaign | EN loose | RU campaign | RU loose |
+|---|---:|---:|---:|---:|
+| units | 4,212 | 3,249 | 4,234 | 11,248 |
+| buildings | 1,721 | 1,549 | 1,721 | 4,360 |
+| checks | 986 | 0 | 986 | 8 |
+| actions | 1,334 | 21 | 1,334 | 72 |
+| triggers | 715 | 4 | 714 | 14 |
+| equal numbers of units, buildings, checks or actions | 0 | 0 | 0 | 0 |
+| one group number in units of two owners | 0 | 0 | 0 | 0 |
+| units, groups, players, buildings named and not there | 0 | 0 | 0 | 0 |
+| checks or actions named by a trigger and not there | 1 | 0 | 1 | 0 |
+
+- **The one.** Trigger 16 of map 42 names check 4,294,967,295 (R2-ASSET-248). By R2-ENGINE-6521 such a check reads register 0.
+- **What is counted as named.** The slots of type group, player, unit and building of all checks and actions, without the constants of word 65538. Unit numbers above 10,000 name heroes and companions and are left out; whether one of them is absent depends on the party (R2-ENGINE-5801).
+- **Not covered.** A unit that stands in the map and is not built (R2-ENGINE-2283) is counted as there.
+
+**Confidence.** High: a count over whole maps by `mapnumbers.py`.
+
+**Unknown.** None.
+
+**Amends.** R2-ENGINE-6521: its Unknown, whether an installed map holds equal numbers.
+
+**Builds on.** R2-ASSET-237, R2-ASSET-248, R2-ENGINE-085, R2-ENGINE-2280, R2-ENGINE-2283, R2-ENGINE-5801, R2-ENGINE-6521.
+
+**Evidence.** [EXP-2400](../experiments/EXP-2400-unread-2v/EXP-2400.md) question 8; `evidence/mapnumbers.tsv`.
+
+### R2-ASSET-682
+
+Input: the maps of R2-ASSET-681. RU has 50 conditions. The loose maps have none.
+
+- **Check 15** (least distance of a player's grouped units from a point): 47 conditions, 46 for player 1 and one for player 4. 44 read "at most" 2 to 36 or "below" 3.
+- **Check 16** (distance of a carrier): four conditions, "at most 4", for the hero and the two companions; map 21 for item 59, map 102 for item 60. With no carrier the value is 255 and the condition is false.
+- **The three that ask for distance:**
+
+| Map, trigger | Condition | Other conditions | Actions | With nobody there |
+|---|---|---|---|---|
+| 21, 6 | player 4 at least 10 cells from 20, 20 | the hero within 4 cells of 20, 20; no sack on 60, 18 | 2, 10, 8 | true once all units of player 4 (8 at the start) are gone or ungrouped |
+| 63, 1 | player 1 more than 30 cells from 39, 135 | none | 6: an order for group 12 | true without a unit of player 1 |
+| 85, 10 | player 1 at least 15 cells from 39, 10 | none | 8: register 72 | true without a unit of player 1 |
+
+- **RU.** Map 52 lacks one of these triggers there, and in its trigger 11 the third condition is another.
+- **What it means.** On map 21 it fits the sense: no unit of player 4 is near. On maps 63 and 85 the player must have lost his last grouped unit, and then the mission is lost in any case, so nothing changes for him (Medium). All three have the flag that lets them run once.
+
+**Confidence.** High for the count and the conditions. Medium for play: whether the script runs once before the party stands on the map, which would set off 63 and 85 at once, was not followed here.
+
+**Unknown.** That first pass. Run: EN original, mission 63, save in the first second; read register and latch of trigger 1.
+
+**Amends.** R2-ENGINE-6581: its Unknown, which installed maps use the checks 15 and 16.
+
+**Builds on.** R2-ASSET-379, R2-ENGINE-1316, R2-ENGINE-6581.
+
+**Evidence.** [EXP-2400](../experiments/EXP-2400-unread-2v/EXP-2400.md) question 9; `evidence/distance.tsv`; `evidence/reads.tsv` 901.
+
+## Second-game unread routines: the text tables of the client (EXP-2393)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-ASSET-638 | ROM2 (EN; RU readers equal): 14 line tables and help.txt are read at the start; no read routine fills the map-hint table. A row number past a file's end reads the next file's lines. A missing file raises an exception (program ends: Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2393](../experiments/EXP-2393-unread-2o/EXP-2393.md) |
+
+### R2-ASSET-638
+
+EN `allods2.exe`. The start routine `L2.01428` reads the files in this order; the close `L2.14582` lets them go in the reverse order. No other routine read fills them, so a changed file is seen at the next start only. credits.txt is a further table of the same kind, read at each opening of Credits (R2-ENGINE-6674).
+
+| Order | File, in `main\text\` but the last | Table |
+|---|---|---|
+| 1 | help.txt, as one text | `L2.01477` |
+| 2 | main.txt | `L2.24475` |
+| 3 | heropicture.txt | `L2.03695` |
+| 4 | stats.txt | `L2.24476` |
+| 5 | spells.txt | `L2.24477` |
+| 6 | spell.txt | `L2.24478` |
+| 7 | dialogs.txt | `L2.04002` |
+| 8 | unitname.txt | `L2.05451` |
+| 9 | building.txt | `L2.24479` |
+| 10 | itemname.txt | `L2.09500` |
+| 11 | npcnames.txt | `L2.05411` |
+| 12 | cutscene.txt | `L2.02066` |
+| 13 | cutpaths.txt | `L2.24480` |
+| 14 | tunes.txt | `L2.24481` |
+| 15 | `patch\patch.txt`, of `patch.res` | `L2.00859` |
+
+- **The table without a file** is `L2.21943`. Only the hint of the global map (`L2.21942`) reads it.
+- **Lines** (`L2.02962`). The file is read whole and cut at each byte 0x0d. The byte after it is passed over without a look. Each line goes through CharToOemA (R2-ENGINE-5373). The lines of all files go to one common list, `L2.02397`; a table keeps its first place in that list and its count of lines.
+- **Row number** (`L2.01929`). The row is taken from the common list at the table's first place plus the number. The count is not tested. So a number past the end of a file gives a line of the file read after it; after patch.txt, the last, there is none. The callers of the routine, 335 calls, were not read for a count test of their own.
+- **A last line without 0x0d** enters the common list but not the count, is not converted and gets no end mark. At the close one entry is left in the list.
+- **A file that is missing.** The answer of the opening (`L2.03656`) is not looked at. The reading (`R2.0111`) then finds no open file and raises the program's exception 6.
+
+**Player effect.** Where a reader asks by row number without a test of its own, a shortened file shows lines of a later file.
+
+**Confidence.** High for the order, the tables, the lines and the row number: bodies read whole, the reader and the row routine equal in RU under the address mask. The part of the start routine was read in EN only. Medium that nothing fills the hint table: it rests on a scan for its address (R2-ENGINE-6065). Medium for the end of the program: the exception was read, its handler was not, and the length asked for before it is not set, so the memory request may fail first.
+
+**Unknown.** The text on the screen when a file is missing. Run: a copy of the EN install with one text file taken out of the archive; start it and read the box.
+
+**Builds on.** R2-ENGINE-5373, R2-ENGINE-6065, R2-ENGINE-6557, R2-ENGINE-6674.
+
+**Amended.** R2-ENGINE-6970: no routine catches the error of a missing file. The program ends with code 3 and the box "Runtime Error!" of the C library, without the file's name (the box as seen: Medium).
+
+**Evidence.** [EXP-2393](../experiments/EXP-2393-unread-2o/EXP-2393.md) question 1; reads 1001 to 1024; `evidence/reads.tsv`, `evidence/named-refs.tsv`, `evidence/twins.tsv`.
+
 ## Second-game unread routines: short lines of the text tables (EXP-2391)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3099,7 +3262,7 @@ R2-ASSET-177.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-180 | ROM2 units.reg is one file in EN and RU; mage types 23 and 24 have AttackPhases 6, AttackAnimTime 2 x 6, AttackDelay 8, ShootDelay 8, Center 64/78 and Selection 48, 48, 80, 90; 61 types are tabulated. | High / Medium | ● active (branch candidate) | [EXP-2090](../experiments/EXP-2090-rom2-teleport/) |
+| R2-ASSET-180 | ROM2 units.reg is one file in EN and RU; mage types 23 and 24 have AttackPhases 6, AttackAnimTime 2 x 6, AttackDelay 8, ShootDelay 8, Center 64/78 and Selection 48, 48, 80, 90; 61 types are tabulated. | High / Medium | ● active (amended, branch candidate) | [EXP-2090](../experiments/EXP-2090-rom2-teleport/) |
 
 ### R2-ASSET-180
 
@@ -3155,6 +3318,8 @@ grandparent's list is not consulted by this read.
 Parent, such as type 107 (AttackPhases 0, so it shows no cast).
 
 **Format surface.** units.reg keys; `formats/rom2-reg/format.md`.
+
+**Amended.** R2-ENGINE-7036: the number reader `R2.0113` and the list reader `L2.03128` are read. A missing key gives the default and leaves a list as it was.
 
 **Evidence.** [EXP-2090](../experiments/EXP-2090-rom2-teleport/RESULTS.md), question 2.
 

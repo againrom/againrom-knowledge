@@ -499,13 +499,13 @@ yes without reading effects; one stackable → no; **neither** stackable → onl
 effect lists at `+0x20` agree. Differing enchantment therefore separates equal-code non-stackable
 items. Equal-code Potions are stackable even with effects and compare equal without examining them.
 
-The 100/100/20/`rand(1..8)` random draws use plain `CObArray::Add`, so equal draws remain separate.
-The six literal Potions and items *returned* to a shelf instead use the merging insert
+The 100/100/20/`rand(1..8)` random draws go through a merge of their own, `L13166`: a drawn piece
+that stacks adds its count to an equal entry, a piece with effects is appended beside an equal one
+(`SHOP-468`). The six literal Potions and items *returned* to a shelf use the merging insert
 `R1743`; the family's other merge routine, `R1744`, has 0 callers. A fresh shelf can
-therefore hold duplicate random draws as separate objects — 200 draws from at most 367 admitted
-triples — while literal-Potion additions and returned equal items merge (partially retracted
-`SHOP-DUP-028`; random append, return-path merge and caller counts stand, while universal
-enchantment separation is withdrawn).
+therefore hold equal enchanted pieces as separate entries, but not equal plain ones. Two clauses of
+the partially retracted `SHOP-DUP-028` are withdrawn: that random draws are only appended, and that
+enchantment always separates two pieces.
 
 ## Shelf names, readout origin and caption colours
 
@@ -663,3 +663,16 @@ High / Medium)
 ## Unread routines of the client, sixth part (first game)
 
 - First game: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map should scroll under the pack while the right button is held (Medium) (MENU-636, High / Medium).
+- First game Shop: a double click moves a thing between the trade table and its shelf or pack at once, except from a shelf onto a full table (SHOP-204, High / Medium, amended by SHOP-443).
+- First game Shop: the trade table takes five different things, with any count of each. A sixth is refused before it is put down; a double click leaves it in the hand (Medium for the release after it) (SHOP-443, High / Medium).
+
+## Readings of routines without a claim, part s (first game)
+
+- First game, map shop: without an open visit Buy and Sell do nothing and Undo logs a line. Leave on a network map seats the unit again though it never left, so that it stands in the list of units twice (Medium in play). A visit belongs to the Player, not to the unit (SHOP-462, High / Medium).
+- First game, map shop: a good that another customer bought out stays as an empty cell without picture, number, price or hover text, and nothing can be taken from it (SHOP-463, High).
+
+## Readings of routines without a claim, part t (first game)
+
+- First game, map shop: the shop's own goods on the table of a customer whose line is lost are deleted with it. The shelf keeps the lowered counts for everybody until the shelves are filled anew (SHOP-467, High).
+- First game: a shelf's draw can take one kind many times. Drawn pieces that stack share one entry; pieces with effects, potions apart, stay separate. Plain arms get a new count by shape, at most 8 (SHOP-468, High).
+- First game: a pack joins two pieces when both stack and their codes are equal, without a look at effects. The shelf compares the effects of pieces that do not stack, in order. Counts are 16-bit and wrap at 65,536 (ITEM-499, High / Medium).

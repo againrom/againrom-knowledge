@@ -2259,7 +2259,7 @@ actual C18 history and other writers.
 |---|---|---|---|---|
 | TERR-GMAP-206 | Mission 90 (Fortress Kargallas) is world-map object `MapObject15`, point (478, 298), rectangle (477, 287, 27, 36), with no `Picture` entry; the rectangle covers the castle drawn in the 640x480 `GMap.bmp`, in EN and RU. | High / Medium | ● active | [EXP-0479](../experiments/EXP-0479-dialogue-art/) |
 | TERR-STRUCT-207 | Mission 90 Castle lies at columns 104..114, rows 9..13 inside the playable rectangle; its former 4 px top-margin projection is partially retracted by TERR-221. | High / Medium | ● active (partially retracted) | [EXP-0479](../experiments/EXP-0479-dialogue-art/) |
-| TERR-PLACE-208 | Mission 100's `100.alm` places 2 of its 11 class-76 turtles on border-ring cells (43,136) and (53,137); by static read the loader's seat call returns 0 on a ring cell, after which the listing logs and deletes the actor. | High / Medium | ● active | [EXP-0479](../experiments/EXP-0479-dialogue-art/) |
+| TERR-PLACE-208 | Mission 100's `100.alm` places 2 of its 11 class-76 turtles on border-ring cells (43,136) and (53,137), block byte 0x1f; the campaign has 4 such placements in 2,333. What the loader does with them is TERR-408. | High | ● active (partially retracted) | [EXP-0479](../experiments/EXP-0479-dialogue-art/) |
 
 ### TERR-GMAP-206
 
@@ -2334,6 +2334,8 @@ call chain from `R1145` to the predicate `R1287` and the block byte was read fro
 claims and a listing, and no run observed the log line.
 
 **Unknown.** Whether the log string surfaces anywhere visible; the in-game turtle count at start.
+
+**Amended.** By `TERR-408`: the cell is moved into 8..size-9 before the test, so a unit on the border is seated on the nearest allowed cell and is not deleted for the border. The clause on the refusal and the deletion is withdrawn (`retracted.md`); the cells, tiles, block values and the census stand.
 
 ## Structure destruction
 
@@ -4503,3 +4505,157 @@ Windows `q12-*` of `evidence/windows.tsv`; census `q12-callers`.
 **Unknown.** Nothing the question asks. The claim stands here because the map-file ledger has no reserved ID.
 
 **Extends.** `ALM-LOAD-320`, `ALM-SACK-065`, `ALM-ORD-057`.
+
+## Unread routines at L25878 to L15278 (EXP-0801)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TERR-433 | ROM1: the flat-map, small-map and map-copy makers have no caller, and the map signature has only reading users, so no map writer was found (Medium: computed calls; byte copies of a file not censused). | High / Medium | ● active (branch candidate) | [EXP-0801](../experiments/EXP-0801-unread-s/) |
+
+### TERR-433
+
+Windows `q12-*` of `evidence/windows.tsv`; censuses `q12-c-maps`, `q12-s-*`.
+
+- **Makers.** `R0523` makes a map with one height and one ground in all cells, `R0524` a small one with height 0x3f and ground 0x11, `R0504` a copy of another. All three work in memory only.
+- **Reached by nothing.** No call, no jump and no stored address leads to them.
+- **Readers.** `R0478` reads a map file and is called at three places (`L02287`, `L02288`, `L02289`).
+- **No writer.** The signature text stands three times in the image. Each copy has one user: `L26541` in that reader, `L26542` in the test of the map list and `L26543` in the client's own reader. All three compare.
+
+**Confidence.** High for the three makers and the users of the signature. Medium for no writer and no copy of a map file: computed calls, and writers that do not use the signature text, are outside the census. A routine that copies the bytes of a file would not be seen.
+
+**Unknown.** Nothing the question asks. The claim stands here because the map-file ledger has no reserved ID.
+
+**Extends.** `ALM-RDR-059`, `ALM-MAPLIFE-226`.
+
+## Unread routines at L15031 to L15278 (EXP-0799)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TERR-423 | ROM1: a map keeps the extra records of its cells in a table of 100 chains, found by the cell number. A record that becomes empty is taken out. There is no limit; one cell has one record at most. | High | ● active (branch candidate) | [EXP-0799](../experiments/EXP-0799-unread-q/) |
+| TERR-424 | ROM1: the map loader checks no count. 0 or less reads nothing, yet with 0 players address 0 is read. A count too high makes objects past the end of the file; the trigger count asks for one block of any size (effect seen: Medium). | High / Medium | ● active (branch candidate) | [EXP-0799](../experiments/EXP-0799-unread-q/) |
+| TERR-425 | ROM1: when a map cannot be loaded, all that was read from it is freed: planes, players, structures, units, actions, loot. Only the opened file stays open when its head is refused (mark, record count, version). | High / Medium | ● active (branch candidate) | [EXP-0799](../experiments/EXP-0799-unread-q/) |
+
+### TERR-423
+
+Windows `q8-*`; censuses `q8-disp-list`, `q8-disp-count`.
+
+- **Table.** It stands in the world object at `+0x540b4`: chains `+0x540b8`, number of chains `+0x540bc`, number of records `+0x540c0`. The constructor writes 17 chains; `R0116`, which all four world constructors call, then sets 100.
+- **Finding.** The key is the cell word (x in the low byte, y in the high byte). Its chain is the key divided by 16, modulo the number of chains (`R1537`; the same code stands in `R0453`). So 16 neighbouring cells of a row share a chain.
+- **Adding.** `R1596` takes a place of 0x40 bytes: link, chain, key and 52 bytes of content. Places come in blocks of ten and new content is zero. Nothing compares the count with a limit. The key has 16 bits, so there are at most 65,536 records.
+- **Taking out.** `R0447`, `R1358` and `R1078` take a record out when nothing is left in it. With the last record `L26544` frees places and chains. The next record makes the chains again with the same number (`L14472`).
+- **In a save.** `R1521` writes the count and 54 bytes per record. A LOAD finds or makes the record of each key.
+- **Beside it** stands a list at `+0xa451c` with ends `L26545`, `L26546`, `L26547`. No routine was found that puts a thing in it (`SAV-2013`). `L26548` adds at the tail of a list that is only used while a save is written.
+
+**Confidence.** High: the table's making, finding, adding, removal and end were read whole, and the census shows every named use of its two counts.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SAV-CELLREC-017`, `SAV-2013`, `SAV-2012`.
+
+### TERR-424
+
+Windows `q11-*`; census `q11-callers`. The subject belongs to the `alm` ledger; the claim stands here because of the reserved range.
+
+- **Loops.** The counts of `ALM-LOAD-320` are compared with sign. 0 and every value from 0x80000000 on run no turn.
+- **Players, count 0 or negative.** After the loop the reader asks the array of players for place 0 (`R0129`, `R2276`) and reads a pointer from the answer. The array holds no block then, so the read goes to address 0. A map without a type-5 record is safe: a player is made for it (`ALM-REQ-056`).
+- **Third count of type 7** (triggers, `ALM-TRIGSTORAGE-163`). It goes to `L14639` before the loop.
+
+| Count | What `L14639` does |
+|---|---|
+| 0 | keeps an empty array |
+| above 0 | asks for count * 184 bytes in one block and sets them to zero |
+| negative | the same with the product cut to 32 bits, then counts through up to 4,294,967,295 empty steps; 0x80000000 asks for 0 bytes |
+
+- **Too high, other records.** Each turn makes a new object and reads it. A read at the end of the file returns 0 bytes and changes nothing (`TERR-337`, `SAV-1283`). For structures the fields are first read into places of the routine, so the last structure of the file is made again at the same cell in each further turn. For units, actions and loot the new object keeps what the memory held.
+- **No memory.** `R0747` asks its handler and otherwise returns 0. `L14639` uses the block without a test.
+- **Loot elements** go into arrays that grow on demand (`L26549`, `L26550`), so their number is not bounded either.
+
+**Confidence.** High for the loops, the player record, the array of triggers and the missing tests. Medium for what a player sees: the system handler for refused memory and the world's build from such objects were not read.
+
+**Unknown.** The visible end of each case. Run: EN original, a copy of `10.alm`; set the type-0 dword `+0x1c` (players) to 0, or the trigger count (the third of the type-7 record) to 0xffffffff, or the count of structures to 200 more than there are; start the mission and note crash, message or the doubled structures.
+
+**Extends.** `ALM-LOAD-320`, `TERR-337`, `ALM-LINK-321`, `TERR-363`.
+
+### TERR-425
+
+Windows `q13-*`, `q11-512451`; census `q11-callers`. The subject belongs to the `alm` ledger; the claim stands here because of the reserved range.
+
+- **One end for all.** A failed and a good load end the map object by the same routine `R0522` (through `L14427`).
+- **Works on a part.** The constructor sets the three planes and the lists to empty before the file is opened. The end frees a plane only when its pointer is not 0, and every loop runs over the places that are there. A list with nothing in it is no problem.
+- **Records.** Structures and the first list behind them are taken out one by one (`L26551`, `L26157`) and deleted (`L14638`). Loot records end through `L17575`, casters through `L26552`, which ends their array of six-byte elements (`L18472`). Players end through their own class.
+
+| Status | Reason | File object |
+|---|---|---|
+| 1 | cannot be opened | deleted |
+| 2 | wrong mark | not deleted |
+| 3 | fewer than 3 records | not deleted |
+| 4 | version above 1001 | not deleted |
+| 5, 6 | no tiles, no heights | deleted before the test (`L26553`) |
+
+- The pointer to the file object stands only in the reader's own frame. After status 2 to 4 nothing can reach it, so it stays until the program ends.
+- **After it.** `R0128` shows the message and returns; a later try makes a new map object and a new file object.
+- **Two other callers** do not look at the result: the reader of a save (`R0414`) and the world constructor `R0277`, which nothing calls, build from the map object at once.
+
+**Confidence.** High for the end routine, the exits of the reader and the lost pointer. Medium that a system file handle stays open with it: the class of the file object was read only in part.
+
+**Unknown.** Whether the file can still be written or deleted after such a failure. Run: EN original, a loose map file with a wrong first byte; start it, keep the program running and try to rename the file.
+
+**Extends.** `ALM-OUTCOME-323`, `TERR-373`.
+
+## Unread routines of the client, seventh part (EXP-0796)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TERR-408 | Map file unit on a border cell: moved into 8..size-9, then tested; only a taken or blocked cell removes it (ROM1, mission and multiplayer). ROM2 EN moves it too, but with Session +0x74 set a row under 12 is refused (R2-ENGINE-2094). | High / Medium | ● active (branch candidate) | [EXP-0796](../experiments/EXP-0796-unread-n/) |
+
+### TERR-408
+
+Windows `q3-*` of `evidence/windows.tsv` (plan r3; second game: plan s3, `allods2.exe` EN); cells in `evidence/census/bordercells.tsv`, made by `bordercells.py`.
+
+- **Order.** The loader calls `R1145(x, y, 0)` for each unit (`L11042`). It stores the cell of the file as it is (`R0289`). Each try then goes through the clamp `R0290`, also with radius 0, and only then comes the test of the ground and the occupancy
+  `R1287`. So the test never sees a border cell.
+- **Clamp.** Each axis on its own: below 8 becomes 8, above size-9 becomes size-9. The unit stands on the nearest allowed cell of its row or column.
+- **Refusal.** With radius 0 the same cell is tried twice and there is no search around it. If the moved cell is blocked or taken, the answer is 0. The loader then reports "Can't place unit %d during loading on the tile(%d, %d)." with the cell of the file and deletes the unit.
+- **Doors.** The spawner `R0151` has one call, in the map loader `R0128`, and that has one call, `L07873`. A mission and a multiplayer map both go this way; the value that tells them apart is set before and is not read by the placing. The other 12 calls of
+  `R1145` (party, script, spell, computer groups, return to the map) go through the same clamp.
+- **Shipped maps.** Of 8,094 units on the 38 maps of the EN root and 3,991 on 33 of the 34 maps of the RU root (`horror.alm` was not read), 4 stand in the border in each root, all in the campaign: `100.alm` (43,136) and (53,137), `80.alm` (77,136), `90.alm` (54,136). They come to (43,135), (53,135), (77,135) and
+  (54,135). All four cells are free by the tile rule, and no other unit of the file stands there, so all four units are kept.
+- **Second game.** `L21259` does the same with the clamp `L26554` before the test `L26555`. One more rule: when Session `+0x74` is not 0, a cell of the rows below 12 is passed over (`R2-ENGINE-531`). A unit
+  whose moved row is below 12 is then skipped (`R2-ENGINE-2094`). The loader's call with radius 0 is `R2-ENGINE-1325`; it was not read here.
+
+**Confidence.** High for the order, the clamp, the refusal and the one door. Medium that the four units stand at the start: a structure's cells and units placed before them were compared by the file only, and no run was made.
+
+**Unknown.** The four units in play. Run: EN original, mission 100, a new map; look at cell (43,135) for a turtle.
+
+**Amends.** `TERR-PLACE-208`: the two turtles are not deleted for standing on the border. `MISSION-115` and `MISSION-172` hold. **Extends.** `UNIT-239`, `R2-ENGINE-2094`.
+
+## Unread routines at L06645 to L16114 (EXP-0802)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TERR-438 | ROM1 map file with two records of one kind: a second header, height, ground or object plane replaces the first. Structures, players, units, loot and casters add up. Conditions and instants add up, but the trigger list is replaced. | High | ● active (branch candidate) | [EXP-0802](../experiments/EXP-0802-unread-t/) |
+
+### TERR-438
+
+Windows `q3-*` of `evidence/windows.tsv`. The subject belongs to the `alm` ledger; the claim stands here because of the reserved range.
+
+`R0478` runs once for each record that the file's head counts and goes to an arm by the record's kind. No arm asks whether its kind was read before, so nothing is refused.
+
+| Kind | Second record | Why |
+|---|---|---|
+| 0, size and counts | replaces | the same fields are read again |
+| 1, 2, 3, planes | replaces | a new block is made and its address stored over the old one; the old block is never freed |
+| 4 structures, 5 players, 6 units, 8 loot | adds | each element goes to the end of its list. The number read comes from the last record of kind 0 |
+| 9 casters | adds | the record brings its own count |
+| 7 script | conditions and instants add, triggers are replaced | the first two go to lists (`R2186`); the array of triggers is set to the new count (`L14639`) and filled from place 0 |
+
+- **Players.** A second block numbers its players from 1 again, so two players of the file hold one number. `TRIG-309` says which one the script takes.
+- **Naming.** Loot and casters name by number, and a second block of units adds numbers to the same table (`ITEM-498`).
+- **Shipped maps.** The 38 maps counted by `ALM-SEC-003` hold each kind once. Only that count is relied on here; its rule that a file must hold all ten kinds in one order is retracted.
+- **Routines read for this.** Lists and arrays of the records: `L26556`, `L26557`, `L26558`, `L26559`, `L26560`, `L26561`, `L26562`, `L26563`, `L26564`, `L26565`, `L26566`, `L26567`, `L26568`, `L26569`, `L26570`, `L26571`, `L26572`, `L26573`, `L26574`, `L26575`, `L26576`, `L26577`, `L26578`, `L26579`.
+
+**Confidence.** High: the whole reader and the list parts were read. How such a map plays was not run.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ALM-LOAD-320`, `ALM-ORD-057`, `ALM-TRIGSTORAGE-163`.

@@ -3203,3 +3203,157 @@ Windows `q12-*` of `evidence/windows.tsv`; census `q12-callers`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `MISSION-244`, `AI-1658`, `UNIT-147`, `HERO-247`, `MENU-555`.
+
+## Unread routines at L26095 to L26096 (EXP-0797)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-316 | ROM1 campaign lists: documents and map markers refuse a second entry with the same number. Side missions and the top ten do not. A doubled side mission shows one card: only its first copy is marked. A copied document keeps its text. | High | ● active (branch candidate) | [EXP-0797](../experiments/EXP-0797-unread-o/) |
+| MISSION-317 | ROM1: the table of persons has 256 places, 0 to 255; a section `npc.reg` lacks is an empty place. Only the search for a unit in play tests for it. Dialog, portrait, map, hire and companion read on, through address 0. | High / Medium | ● active (branch candidate) | [EXP-0797](../experiments/EXP-0797-unread-o/) |
+
+### MISSION-316
+
+Windows `q7-*` of `evidence/windows.tsv` (plan r4).
+
+| List of the campaign record | How an entry comes | The same entry again |
+|---|---|---|
+| documents, `+0x144` | `R1403` (text), `R1404` (picture) | refused when number and kind are equal; a text and a picture may share a number |
+| map markers, `+0x158` | `R1325` | refused when the mission's number is equal |
+| side missions, `+0x48` | `R1297`, at the opening of a main mission | added without a test |
+| top ten, `+0x130` | `L03688` | put in its order by score; equal names and scores stand side by side |
+
+- **Side missions twice.** Three keys of the main mission give their numbers. One number in two of the keys, or in the keys of two main missions one after the other, makes two entries: an entry lives until the second opening after its own (`REG-SCN-065`).
+- **What the player sees.** `R1410` marks the first entry with the number and stops, and `R1416` with `R1408` give only marked entries. So the global map has one card. `R1414` takes the first entry out when the mission is finished; the second stays unmarked until its age ends it, or until a talk offers the mission again.
+- **Copies.** `R2363` copies a document: the numbers and, by `R0906`, a share in its text. The text has a counter and goes only with its last holder, so the end of the first entry takes nothing from the copy. The picture of a document is not loaded before it is opened, and a new entry has none.
+- **A side mission's copy** (`L26097`, `L26098`) has its own two lists of numbers.
+
+Parts: `R2364`, `L26099`, `R2365`, `R2366` (a document); `L26100`, `L26101` (a side mission); `L26102` (pictures of the markers); `L26103`, `L26104`, `L26105`, `L26106`, `L26107` with their deleting forms `L26108`, `L26109`, `L26110`, `L26111`, `L26112` (the five lists); `L26113`,
+`L26114`, `L26115`, `L26116` (single entries).
+
+**Confidence.** High. The adders, the marking, the taking out and the copies were read.
+
+**Unknown.** Nothing the question asks. Whether the shipped registry has a number twice is `REG-SCN-062`'s matter.
+
+**Extends.** `REG-SCN-065`, `REG-SCN-097`, `MISSION-261`, `TOWN-041`, `FAME-INSERT-011`.
+
+### MISSION-317
+
+Windows `q11-*` of `evidence/windows.tsv` (plan r6); censuses `q11-callers`, `q11-table-uses`.
+
+- **The table.** `R0499` looks for the sections `npc0` to `npc255` and stores a person, or 0 when the section has no `Flags`. It reads once in a run; a later call finds the table filled and returns. A section above 255 is never read.
+- **The place.** `R2246` (through `R1285`) works out the address of a number and tests nothing. The other readers take the table's address themselves and test nothing either.
+
+| Who asks | Number | An empty place |
+|---|---|---|
+| the text of a dialog, `L26117` | `<npc=N>`, up to five characters | read at once, when it looks for the word `Start` |
+| who speaks, `R0742` | the same | the one test: "nobody" |
+| the stand-in for a speaker not in play, `R0743` | the same | read |
+| portrait, `L03666` | the same | read |
+| a person set on a map, `L03198` | cut to one byte, 0 to 255 | read |
+| hired men, `L26118` | the place in the list of kinds, from 1 | read |
+| a companion, `R1155` | from the campaign's list | read |
+| a person's numbers for a client, `L26119` | one byte; 0 is left out | read |
+| the script's companions, `L12514` | 21 and the ordinal | read |
+
+- **Result of "read".** The routine takes a field through address 0. Windows stops such an access. No default person is made.
+- **Past the table.** Only a dialog's number and a companion's can be above 255. Then the memory behind the table is taken as the address of a person.
+- **In the shipped file** the sections are sparse (`REG-NPC-058`), so a wrong number in a changed dialog or map meets this at once.
+
+Parts: `R2367`, `L26120`, `L26121`, `L26122`, `L26123` (the table, made before the start); `L26124`, `L26125` (one person).
+
+**Confidence.** High for the table, the readers and the missing tests. Medium for what the player sees: the access error was not run.
+
+**Unknown.** The end of the program after such an access. Run: a copy of the install where a dialog of the first mission names `<npc=133>`; play to the dialog and read what appears.
+
+**Extends.** `DLG-NPCTAG-018`, `TRIG-HEROTPL-076`, `REG-NPC-058`, `REG-NPC-088`.
+
+## Unread routines at L06464 to L25849 (EXP-0798)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-321 | ROM1: when a script turns a computer group into an outpost's stock, it counts by class and by the row's low byte: Units first, then Humans, not in the map's order. Rows 256 apart would count as one kind. | High / Medium | ● active (branch candidate) | [EXP-0798](../experiments/EXP-0798-unread-p/) |
+
+### MISSION-321
+
+Windows `q3-*` of `evidence/windows.tsv`; census `q3-callers`.
+
+- **Two tables.** The arm for instant 0x10003 of the binder `R0067` (`L17034..L12310`) walks the group and asks each member's class (slot `+0x30`: 0 for a Unit, 1 for a Human). It adds 1 at the member's row number in the table of that class.
+- **Key.** The number is the one byte `+0x0c` of the member. The place is its high four bits, modulo 17 (`L26126`), and the compare is of the one byte (`L26127`).
+- **Order of the stock.** All kinds of Units go in first, then all kinds of Humans (`L17038`). Inside a class the kinds come by sixteens, 0 to 15 first. Within one sixteen the kind met last in the group comes first, because a new entry goes to the head of its chain.
+- **Entry.** Kind, class word 0 or 1, number of members, and one more value of the node. The members are then deleted.
+- **Why the order counts.** The outpost sets the entries out one after the other, and a unit without a free cell ends its entry (`R0432`), so the kinds at the end are the first to find the cells taken.
+- **Network.** Outposts made from every group of a hosted map take another way, one entry for each member in the group's order (`MISSION-112`).
+
+**Confidence.** High for the tables, the key and the order. Medium that two rows 256 apart are ever met: the shipped tables are shorter, and no shipped map is known with this instant (`SAV-1430`).
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `MISSION-112`, `MISSION-113`, `MISSION-266`, `SAV-1430`.
+
+## Unread routines at L25878 to L15278 (EXP-0801)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-336 | ROM1 key `Humans`: the number of rows and people has no limit. People are seated in file order after the party. One without a free cell is deleted without a message and the next is tried. Each seating of the party makes them anew (Medium). | High / Medium | ● active (branch candidate) | [EXP-0801](../experiments/EXP-0801-unread-s/) |
+
+### MISSION-336
+
+Windows `q10-*` of `evidence/windows.tsv`; census `q10-c-seatparty`.
+
+- **Row.** `name#number;count;x;y;radius` (`AI-453`). The rows are kept in a list that grows by ten; each is appended at the end and taken from the front, so the order is that of the file.
+- **Count.** The loop runs from 1 to the count. A missing count is 0 and an empty one -1 (`MISSION-286`): both make nobody.
+- **Place.** With `x` = -1, an empty part, the person is seated around the party's own cell with radius 8. Else the low bytes of `x`, `y` and `radius` are used. An absent `x` is 0 and is taken as a cell (`MISSION-172`).
+- **No free cell.** The person is deleted at once (`L26128`). Nothing is logged, and the loop goes on with the next one. A member of the party in the same case stays in play and a warning is logged.
+- **Unknown name.** Neither a person nor a unit of that name: deleted without a message.
+- **Again.** `R0065` reads the key at each call. It is called when a player enters who is not seated yet (`L06675`), when the reporter makes a hero anew (`L06590`, `MISSION-DEFEAT-045`) and by the watchdog (`L13863`, `HERO-255`).
+
+**Confidence.** High for the rows, the order, the failed place and the callers. Medium for the people made again in play: no shipped file has the key, and the last two calls were not run.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `AI-453`, `MISSION-306`, `MISSION-286`, `MISSION-172`, `HERO-255`.
+
+## Unread routines at L06645 to L16114 (EXP-0802)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-341 | ROM1: the table that keeps the sections of all missions' `.ini` files has no limit of sections or lines. A replaced section is never freed. The table and the sections it still holds end with the session. | High | ● active (branch candidate) | [EXP-0802](../experiments/EXP-0802-unread-t/) |
+
+### MISSION-341
+
+Windows `q12-*` of `evidence/windows.tsv`; census `q12-callers`.
+
+- **Table.** The server object holds one hash table of section name to section, made with it (`R0967`). Its nodes come in blocks of ten that are added as needed. More sections only make the search longer.
+- **Section.** An object with an array of lines that grows by one line at a time (`L26129`). No count is compared.
+- **Replaced.** `L09069` stores the new section over the old pointer. Only two routines delete a section, its own `L26130` and the table's end `L25744`; neither is called there. So the old section stays in memory until the program ends (`TRIG-338`).
+- **End.** `R1540`, the end of a session, calls `L25744`. That walks the whole table, deletes each section with its lines and then the table. The end of a mission does not touch it.
+- **Lists of entries.** The rows of a section are copied to a list of the caller (`R0475`, `L26131`). That list ends with the caller's routine and frees nothing of the table.
+- **Another object.** `L25157` and `L25159` make and end an array with one text at `L26132` at the program's start and end. It is not this table.
+- **Routines read for this.** Table, section and list of entries: `L26133`, `L26134`, `L26135`, `L26136`, `L26137`, `L26130`, `L26138`, `L26139`, `L26140`, `L26141`, `L26131`, `L26142`, `L26143`, `L26144`, `L26145`, `L26146`.
+
+**Confidence.** High: the makers, the one store, both ends and their callers were read. The library's hash table was read in its walk and its clear only.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TRIG-338`, `MISSION-222`, `MISSION-286`.
+
+## Unread routines at L25878 to L06030 (EXP-0804)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-351 | ROM1: "Rating" in the unused statistics file is the hero's field for what a kill of a creature is worth. A person's is never set, so "Best Rating" should have no row (inferred; stores by a computed address: Medium). | High / Medium | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
+
+### MISSION-351
+
+Windows `q12-*` of `evidence/windows.tsv`; censuses `q12-callers-*`.
+
+- **The number.** `L26147` prints the dword `+0x1c` of the hero as "Rating" and `L25310` puts it into the player's row at `+0x0c`. It is the field of the XPvalue (`HERO-349`).
+- **Who has one.** Every thing starts with 0 (`R1624`). `R0184` stores column 37 of the unit table, when above 0. It is called only by `R0185` for a name that is not empty. A person's maker `R0902` goes through `R0901`, which hands over the empty text. The makers of a hero `L08215` and `R0497` store nothing there.
+- **Nothing raises it.** In the program part `L23800` to `L25980` no instruction adds to this field of a unit. The save keeps the value it finds.
+- **The tables.** The three comparers take the first row's number from the second's: `L26148` for Best Rating, `L26149` and `L26150` for the two others. So the greatest stands first, 0 behind it and a negative number last. A table ends at the first 0 (`MISSION-244`), so a negative number is never printed either.
+
+**Confidence.** High for the source and the order. Medium that no store by a computed address sets it. Medium that Best Rating would have no row.
+
+**Unknown.** Whether a page shows the same field: the client's part was not searched.
+
+**Extends.** `MISSION-244`, `MISSION-307`, `HERO-349`.

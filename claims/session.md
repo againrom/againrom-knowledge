@@ -51,7 +51,7 @@ handler's four arms let the two diverge.
 | SESS-VIEW-030 | The scroll band is `8 <= origin <= dim − 8 − span` on each axis, enforced in four places by the same arithmetic — which answers `TERR-EDGE-026`'s Medium clause and `formats/terrain/format.md`'s standing "how far may the camera scroll". | High / Medium | ● active | [EXP-0118](../experiments/EXP-0118-map-view/) |
 | SESS-VIEW-031 | One window message moves the view — `0x406` — and the image contains exactly five in-engine senders of it, which is the complete inventory of how the camera moves other than by scrolling. | High / Medium | ● active (amended) | [EXP-0118](../experiments/EXP-0118-map-view/), [EXP-0211](../experiments/EXP-0211-column-controls/) |
 | SESS-DEFNAME-032 | Closes `SESS-HERO-014`'s Unknown, and corrects its two counts: nothing fills the default-name arrays from a resource — they are `.rdata` string literals, and slot 0 of each is the empty string. | High | ● active | [EXP-0143](../experiments/EXP-0143-actor-names/) |
-| SESS-NAMEGATE-033 | The default-name arrays are unreachable from shipped content, and so is the literal `"Unknown"` beside them. | High / Unknown | ● active | [EXP-0143](../experiments/EXP-0143-actor-names/) |
+| SESS-NAMEGATE-033 | The default-name arrays are unreachable from shipped content, and so is the literal `"Unknown"` beside them. | High / Unknown | ● active (amended) | [EXP-0143](../experiments/EXP-0143-actor-names/) |
 | SESS-START-034 | The new-campaign state exists in separate session, campaign-record and participant objects before play, in a fixed dependency order. | High | ✔ promoted (amended) | [EXP-0154](../experiments/EXP-0154-campaign-start/), [EXP-0156](../experiments/EXP-0156-start-money/) |
 | SESS-PLAYER-035 | (rom.exe) Session message `0x96` announces one player to the interface, and its four payload fields are the index, the colour slot, an AI flag and the recipient. | High / Medium | ● active | [EXP-0180](../experiments/EXP-0180-shade-select/) |
 | SESS-START-036 | (rom.exe) The client mission start loads the map and then emits the mission-entry message; the join-then-start path suppresses the map load. | High / Medium | ● active | [EXP-0181](../experiments/EXP-0181-owner-colour-rule/) |
@@ -455,6 +455,8 @@ witness. High rests on the two resolved switches, the paired call and dword scan
 **Status.** ● active
 
 **Evidence.** [EXP-0143](../experiments/EXP-0143-actor-names/)
+
+**Amended.** `HERO-389`: the dword `L09567` is 0 at the start, so the branch without a dot reads address `0xfffffff4`; a fault is concluded from that (not run).
 
 ### SESS-START-034
 
@@ -2114,7 +2116,7 @@ EN `rom.exe`, 1024x768, run by `tools/origrun`; launch 3, mission 31, from a tow
 | SESS-338 | If ROM1 cannot start its display it aborts without a retry after "Error initializing video" (first "Unable to set video mode" if its mode call failed), or after the latter alone at the second mode call. A lost primary is retried endlessly. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
 | SESS-339 | A name `R0535` cannot open gives, by caller, a named fatal box and abort (pictures), a library box while play goes on (messages; empty, Medium), an uncaught exception and abort, or no report there (sound, movie, script, map). | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
 | SESS-340 | ROM1's figure painter writes a picture only as a cache for its own reader: `%TEMP%\allods<N>.$$$`, when a named repaint meets changed equipment. It is not a valid BMP, is overwritten each time and is deleted at a normal exit. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
-| SESS-341 | No picture of ROM1 was found that reaches the reader with the text "Invalid bitmap file": its class is made for the screenshot, which only writes, and in a factory without a caller. The reader tests two reads and no later one. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
+| SESS-341 | No picture of ROM1 was found that reaches the reader with the text "Invalid bitmap file": its class is made for the screenshot, which only writes, and in a factory without a caller. The reader tests two reads and no later one. | High / Medium | ✔ promoted (amended) | [EXP-0770](../experiments/EXP-0770-start-files/) |
 | SESS-342 | ROM1's `.ppm` reader is not reached: its two callers are a routine without a caller and the texture code of a display class not made (Medium). A name with `.pcx` is kind 3, `.ppm` kind 1, `.bmp` or `.dib` kind 2. | High / Medium | ✔ promoted | [EXP-0770](../experiments/EXP-0770-start-files/) |
 
 ### SESS-337
@@ -2212,6 +2214,8 @@ Windows `evidence/nav/r8-rom1/q15-*.txt`, `r9-rom1/q15-*.txt`.
 - The game's `.bmp` pictures go through `R1176` and `R1152` instead, which test no signature.
 
 **Confidence.** High for the tests and the call sites. Medium that the reader is not reached: an indirect call through a computed pointer is not excluded.
+
+**Amended.** By `SESSION-455`: the factory `L24631` has one pointer, the dword at `L26219` in the class record; the clause "no pointer" is corrected. It still has no caller.
 
 ### SESS-342
 
@@ -2527,7 +2531,7 @@ Windows `q1-*` of `evidence/windows.tsv`.
 
 **Unknown.** Nothing the question asks.
 
-**Extends.** `SESS-248`.
+**Extends.** `SESS-248`. **See.** `ANIM-608` and `ANIM-700` for the coder itself.
 
 ### SESSION-374
 
@@ -2625,7 +2629,7 @@ Windows `q7-*` of `evidence/windows.tsv`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SESSION-385 | ROM1: each of the 21 record classes has one static object, used by server and client, for sending and reading; some server arms send a record of their own. A sent record's bytes are copied at once; an unset receiver keeps the old one. | High / Medium | ● active (branch candidate, amended) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
-| SESSION-386 | ROM1: commands 14 and 100 answer a login that passbase.txt holds: the server number, then server +4. The number is the one after -serverid, 28 if none or 0, on an -internetserver server. Other servers refuse (`SESSION-379`). | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+| SESSION-386 | ROM1: commands 14 and 100 answer a login that passbase.txt holds: the server number, then server +4. The number is the one after -serverid, 28 if none or 0, on an -internetserver server. Other servers refuse (`SESSION-379`). | High / Medium | ● active (amended, branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
 | SESSION-387 | ROM1: a join without the CD mark needs 1, 2, 3 or 4 marked players for 0 to 2, 3 to 5, 6 to 9 or 10 and more human players; else "too few CDs". The panel and the text file print the human count; a computer player is never counted. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
 | SESSION-388 | ROM1: when a line of the own TCP/IP mode ends, the units stay 300 full ticks more (Medium: the flag +0x3d is set), about 5 min. A return under the same name with the same character stops the time. In other modes they go at the next pass. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
 
@@ -2655,6 +2659,8 @@ Tables `evidence/census/records.tsv`, `shared.tsv`; windows `q2-*`.
 
 **Amended.** By `SESSION-446`: "the senders write all their fields" does not hold for eight orders of the client, nor, for a cast without a target unit, for the sender of a cast at a unit `R0617` (whether that is reached was not read). The senders of a shot, an area and a building set every field they send.
 
+**Amended.** `SESSION-495`: the two loops of one program run one after the other on the main thread, so its Unknown is answered: neither writes into a record the other is using (Medium for indirect calls of other threads and for server passes nested in client calls).
+
 ### SESSION-386
 
 Windows `q3-*`; census `q3-pair-callers`.
@@ -2676,6 +2682,8 @@ come from its own menu, and the case was not run.
 **Unknown.** What server `+4` counts was not read here. What the client does with command 100 was not read here.
 
 **Amends.** `HERO-242`: its Unknown, the value of message 14 and its sender. **Extends.** `SESS-CMD-016` (command 0x0c), `HERO-240`, `MENU-168`, `SESSION-379`.
+
+**Amended.** `SESSION-480` answers the Unknown: server `+0x04` is the count of sub-ticks, and the client keeps the number of command 100 as its clock.
 
 ### SESSION-387
 
@@ -2773,12 +2781,14 @@ Their bodies were not read whole in EXP-0793. Each stands once in `.rdata` and h
 
 **Extends.** `SAV-CLASS-033`, `SAV-CONTSER-188`.
 
+**Amended.** By `SESSION-476`: 16 more bodies are read. At least five of the kinds would write addresses of the running program. A census of slot 8 over the whole code finds no call from the client.
+
 ## Unread routines at L02478 to L15278 (EXP-0787)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SESSION-410 | ROM1: the server takes each message from the first connection in its list that has a complete step. The list is in the order of joining, the host's own first (Medium), so of orders that wait together the host's is carried out first. | High / Medium | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
-| SESSION-411 | ROM1: nothing copies a network record as an object (Medium); each receiver gets a copy of its bytes. Some copy routines could not keep a record: eight of the 21 classes would lose content or take their length from the new object. | High / Medium | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
+| SESSION-411 | ROM1: nothing copies a network record as an object (Medium); each receiver gets a copy of its bytes. Some copy routines could not keep a record: eight of the 21 classes would lose content or take their length from the new object. | High / Medium | ● active (amended, branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
 
 ### SESSION-410
 
@@ -2818,12 +2828,14 @@ Windows `q5-*` of `evidence/windows.tsv`; census `q5-callers`; table row `q5-tab
 
 **Extends.** `SESSION-385`.
 
+**Amended.** `SESSION-496`: all 720 calls through slot `+4` were counted; the ten without a delete argument are on other objects. The Medium stays for a call whose target stands in a register.
+
 ## Unread routines of the client, third part (EXP-0785)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SESSION-400 | ROM1 console panel of a server without a player: a row of 10 pixels per connected player, in the order of a hash table by connection number, not player number. No scroll (Medium); a 17th row, if any, runs into the rule below (Medium). | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
-| SESSION-401 | ROM1 screenshot (Alt+S): numbers restart at Allods0000.bmp in each run and overwrite older files. On a full disk a box "write error" is raised (its sight over the game: Medium), the cut file stays, play goes on; a failed opening: Medium. | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+| SESSION-401 | ROM1 screenshot (Alt+S): numbers restart at Allods0000.bmp in each run and overwrite older files. On a full disk a box "write error" is raised (its sight over the game: Medium), the cut file stays, play goes on; a failed opening: Medium. | High / Medium | ● active (amended, branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
 
 ### SESSION-400
 
@@ -2859,14 +2871,16 @@ Windows `q12-*` of `evidence/windows.tsv` (plan r12).
 
 **Extends.** `SESS-341`, `SESS-339`.
 
+**Amended.** By `SESSION-477`: `[frame+0xbc]` is the focus. The second caller runs only after Ctrl and numpad plus, and then stores one picture in each frame.
+
 ## Unread routines of the client and the network (EXP-0786)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SESSION-405 | ROM1: a host that ends a game hands the bytes waiting for each client and the end message to the send routine before the close. Own TCP/IP gives them to Windows first; a DirectPlay packet still held, maybe one of them, is dropped (Medium). | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
 | SESSION-406 | ROM1: the record with a fixed block of 158 bytes, one word and three rows of 26 words, is a leftover. Nothing makes one, sends one or reads one (Medium), and no routine read puts a text into it. | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
-| SESSION-407 | ROM1: the server takes a join only from a line with a login, but every line that is not own TCP/IP gets that mark when it opens. The shop commands 0x32 to 0x36 name only a unit; it must be the sender's own and stand at a Shop. | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
-| SESSION-408 | ROM1: before its first own step the program fills memory, asks for the current folder and checks it on the disk, and starts COM. After its last it frees memory and closes network and COM. No file or registry entry is written (Medium). | High / Medium | ● active (branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
+| SESSION-407 | ROM1: the server takes a join only from a line with a login, but every line that is not own TCP/IP gets that mark when it opens. The shop commands 0x32 to 0x36 name only a unit; it must be the sender's own and stand at a Shop. | High / Medium | ● active (amended, branch candidate) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
+| SESSION-408 | ROM1: before its first own step the program fills memory, asks for the current folder and checks it on the disk, and starts COM. After its last it frees memory and closes network and COM. No file or registry entry is written (Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0786](../experiments/EXP-0786-unread-d/) |
 
 ### SESSION-405
 
@@ -2928,6 +2942,8 @@ Windows `q9-new`, `q11-*`; censuses `q9-login-field`, `q11-callers`.
 
 **Amends.** `SESSION-379`: why a line of another kind passes the test of command 2. **Extends.** `SHOP-202`, `SHOP-321`, `SHOP-376`, `SESSION-385`, `SAV-1796`.
 
+**Amended.** `SHOP-462` answers the second Unknown: what 0x33 to 0x36 do when no visit is open.
+
 ### SESSION-408
 
 Table `evidence/census/start.tsv` (135 entries of the start table at `L25476`); windows `q12-*`.
@@ -2949,6 +2965,8 @@ Table `evidence/census/start.tsv` (135 entries of the start table at `L25476`); 
 **Unknown.** Whether a clean-up touches an object already freed. The end after Quit with an access violation in `MENU-ROUTE-166` lies outside the image and stays open. Run: EN original without a debugger, Quit, read the exit code of the process.
 
 **Extends.** `MENU-ROUTE-166`, `RES-DIR-037`.
+
+**Amended.** `SESSION-465` reads the ends of the network objects one by one: they close in the order of use and no end was found that touches freed memory (Medium). The exit code after Quit stays open.
 
 ## Unread routines at L02478 to L15278, second part (EXP-0789)
 
@@ -3117,10 +3135,10 @@ Windows `q9-*` of `evidence/windows.tsv` (plan r9).
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-430 | ROM1: a new client's line number is a free place plus a serial number that grows with each join. A lost client's place is used again, his number is not (for 65,535 joins), and the old line's queues are emptied. | High | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
+| SESSION-430 | ROM1: a new client's line number is a free place plus a serial number that grows with each join. A lost client's place is used again, his number is not (for 65,535 joins), and the old line's queues are emptied. | High | ● active (amended, branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
 | SESSION-431 | ROM1: the server's table by line number holds byte counters of what was sent to each line: this tick, last tick, sum, maximum, ticks. It sets no limit and holds no transfer (Medium); it goes with the line, so nobody inherits it. | High / Medium | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
 | SESSION-432 | ROM1: whether a line needs a login is a mark set when the line is opened: 0 on connection kind 4 (`-internetserver`), -1 on every other kind. Only 0 blocks an entry, so on other servers a client enters without a login. | High | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
-| SESSION-433 | ROM1: a line that fails twice is closed once. The place that queues it clears its pointer, and the receive thread queues nothing. So its player ends once and its object is freed once (Medium for two threads at one moment). | High / Medium | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
+| SESSION-433 | ROM1: a line that fails twice is closed once. The place that queues it clears its pointer, and the receive thread queues nothing. So its player ends once and its object is freed once (Medium for two threads at one moment). | High / Medium | ● active (amended, branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
 
 ### SESSION-430
 
@@ -3137,6 +3155,8 @@ Windows `q4-*`; census `q4-callers`.
 **Confidence.** High: both joins, the lookup and the end of a line are read, with their callers.
 **Unknown.** Where the DirectPlay receive path puts a packet of a gone peer that arrives after the next join; that path was not read.
 **Extends.** `SESSION-377`, `ANIM-607`.
+
+**Amended.** `SESSION-481` answers the Unknown: the host drops a DirectPlay packet of a gone peer with a warning.
 
 ### SESSION-431
 
@@ -3176,6 +3196,8 @@ Windows `q7-*`; census `q7-callers`.
 **Confidence.** High for the four callers, the clearing and the pass. Medium that two threads never queue one line at the same moment: test and clearing are two steps with no lock seen in these routines.
 **Extends.** `SESSION-377`, `SESSION-388`.
 
+**Amended.** `SESSION-486` settles the Medium: while threads run, test and clearing are done under one lock, and a close of the whole network first waits for the threads.
+
 ## Unread routines of messages, connections and tables (EXP-0794)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -3183,7 +3205,7 @@ Windows `q7-*`; census `q7-callers`.
 | SESSION-445 | ROM1: no message kind is made without a reader at the other end (Medium). No maker was found for three kinds the server answers (0x08, 0x09, which asks it to end, 0x1c) nor for eight that only the reader names. | High / Medium | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
 | SESSION-446 | ROM1: an order record is not cleared. Orders 0x14, 0x17 to 0x1b, 0x1e and 0x1f go out with bytes of an earlier order. In the server arms read (all but 0x1f) only fields their senders set are read. | High / Medium | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
 | SESSION-447 | ROM1 connection page: the lists of kinds, of modems and ports, and of found games have no limit and grow by one row. A refused memory request is not tested and faults (Medium). Without DirectPlay only the own TCP/IP kind is listed. | High / Medium | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
-| SESSION-448 | ROM1 own TCP/IP: a program that connects and says nothing takes a place at once and keeps it while its line stands; no timer was found. It gets none of the messages for all players (Medium). | High / Medium | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
+| SESSION-448 | ROM1 own TCP/IP: a program that connects and says nothing takes a place at once and keeps it while its line stands; no timer was found. It gets none of the messages for all players (Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
 | SESSION-449 | ROM1: over DirectPlay without promised delivery a packet that comes late or twice is dropped, and one that comes early waits. The own TCP/IP kind does not look at the number and takes packets in the order of arrival. | High | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
 
 ### SESSION-445
@@ -3271,6 +3293,8 @@ Windows `q5-*`.
 **Unknown.** Whether a player who stops reading really holds the host. A run settles it: a client that logs in over the own TCP/IP kind and then reads nothing; watch the host's clock.
 
 **Extends.** `SESSION-377`, `ANIM-607`.
+
+**Amended.** `SESSION-466` reads the thread: the send runs on the thread of the host's window and the socket is never made not to wait, so a client that stops reading holds the host (Medium: no run).
 
 ### SESSION-449
 
@@ -3396,3 +3420,623 @@ Windows `q13-*` of `evidence/windows.tsv`; census `q13-callers`; texts `q13-self
 **Unknown.** Whether 17 humans can be in one session. Run: `rom.exe`, a playing host with 16 clients on a network map; read the message line at the last join.
 
 **Amends.** `SAV-664`: the search from 16 is for a name that differs from `Self`, not for one the test finds. **Extends.** `ALM-410`, `ANIM-607`, `HERO-CHARGEN-084`.
+
+## Unread routines of the client, seventh part (EXP-0796)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-455 | ROM1: the screenshot picture class reads no .bmp for a player: no direct call or stored address leads to its second reader or writer (computed call: Medium). The screenshot only makes, writes and destroys a picture. | High / Medium | ● active (branch candidate) | [EXP-0796](../experiments/EXP-0796-unread-n/) |
+| SESSION-456 | ROM1 host map search: an .alm whose first record claims a length past some 60 bytes and holds them ends the program, as does an empty one (Medium). A right head with no map record or under two records is passed over with no text. | High / Medium | ● active (branch candidate) | [EXP-0796](../experiments/EXP-0796-unread-n/) |
+
+### SESSION-455
+
+Windows and tables `q6-*` of `evidence/windows.tsv` (plan r6). `SESS-341` settled the first reader; this is the rest of the class with the table `L24628`.
+
+- **Second reader.** The code at `L26220` maps a whole file into memory and holds the texts "Empty bitmap file" and "Invalid bitmap file". It passes the picture to `L26221`. No call and no stored address leads to it.
+- **Second writer.** The code at `L26222`, which writes through a mapped file, and `L15533`, which tells the size of the file, have neither.
+- **Others without a call.** `L26223`, which would make a picture handle for a window. `L26221` is called only by the second reader.
+- **Screenshot.** `R1200` makes an empty 24-bit picture with `L26224`, writes it with the first writer `L24632` and destroys it with `L18237` (`SESSION-401`). It reads nothing.
+- **By its class name.** The class has a factory in its record at `L26182`. The record is named in three places, all inside the class's own three small routines.
+- So neither text of the second reader can come up. A `.bmp` of the game is read by the picture loaders, which are other code (`SESS-341`).
+
+**Confidence.** High for the direct calls and the stored addresses, counted over the whole image. Medium that nothing reaches the code: a call through a computed address is not excluded.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `SESS-341`: the factory has one pointer, `L26219` in the class record; it still has no caller. **Extends.** `SESSION-401`.
+
+### SESSION-456
+
+Windows and tables `q10-*` of `evidence/windows.tsv` (plan r10); exception tables in `evidence/census/trymap.tsv`.
+
+- **Test.** For each `*.alm` the search thread makes a record and reads the head through `R0479`. A head that is not "M7R", a record count below 2, no record of type 0, or a value `+0x70` below 2 gives the answer 0. The record is then deleted and the search goes to the next
+  file (`ALM-MAPLIST-310`). Nobody is told.
+- **Length first.** The head's reader `R0465` looks at the first 8 bytes, takes the second dword as the head's length and reads that many bytes into 20 bytes on the stack. The length is not tested; only the end of the file limits it. This comes before the test of "M7R".
+- **Foreign file.** In a file of another kind the second dword is almost any number. When it and the file both pass some 60 bytes, the read runs over the saved handler and the return address of `R0479`. The routine then goes back to a false address and the program ends.
+- **Damaged map.** The same reader takes the head of every record up to type 0, so a false length there does the same.
+- **Empty file, or one under 8 bytes.** The look at 8 bytes gives fewer, and the step back by 8 leaves the file. That throws a file exception (`L23869`).
+- **A file that cannot be opened.** The opening is not tested, and the first read throws (`SESS-339`).
+- **No catch.** The search, the test and the thread's start routine hold no try block around the search (`L22606` has one for its set-up only). An exception there ends the program.
+- **Cut inside the first record.** A place past the end throws as well. A file that ends later gives fewer bytes: the row then shows what the memory held.
+- **Freed.** A refused record is freed at once, an accepted one with the page. The stream is closed on every way that returns.
+
+**Confidence.** High for the reads without a test, the order and the missing catch. Medium for the end of the program: it is inferred from the overwritten return address and the missing catch, and nothing was run.
+
+**Unknown.** What the player sees at that end. Run: a copy of the EN install with a text file of 1 KB named `a.alm` in the map folder; open Multiplayer, host, the map page. Then the same with an empty file.
+
+**Extends.** `SESS-100`, `ALM-MAPLIST-310`, `MENU-585`, `SESS-339`.
+
+## Unread routines at L26095 to L26096 (EXP-0797)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-460 | ROM1's main window has no frame and stands at 0,0. Its size, 640x480 to 1024x768, comes from a start option, else from the system's registry. Its class name is the framework's; the title starts as `Allods` and then comes from main.txt. | High | ● active (branch candidate) | [EXP-0797](../experiments/EXP-0797-unread-o/) |
+
+### SESSION-460
+
+Windows `q13-*` of `evidence/windows.tsv` (plan r7); text `q13-format`.
+
+- **Size.** The constructor `R0341` looks in the command line for `-800`, then `-1024`, then `-640`. Without any it looks for the first two in the text the start read from the registry value `RESOLUTION` of `HKEY_LOCAL_MACHINE\SOFTWARE\1C\Allods` (`L26225`). Else, and with an unknown text, it is 640x480. The first option
+  found wins, wherever it stands in the line.
+- **Style.** 0x80000000: a window without frame, title bar or menu, at 0,0. The title is seen only outside the window, in the system's list of windows.
+- **Class.** `R2191` makes the name from the form `Afx:%x:%x`, with the program's address in memory and the class style 0x0b, and registers it without an icon, a pointer or a background of its own. The name `CMainWindow` belongs to the program's own type record (`L26226`) and is not known to the system. `L26227` leaves the
+  framework's preparation as it is.
+- **Title.** `Allods` at the making. After the text files are read the start sets line 150 of `main.txt` (`L03692`).
+- **What a player can change.** The size, by an option or the registry value; the title, by `main.txt`. `-window` changes neither: it only leaves out the setting of the mode (`VIDEO-111`).
+- **Made.** `L26228` answers the message that the window is made: it calls the framework's part and gives -1 on its failure and 0 otherwise. The list of messages is at `L26229`.
+- **Ended.** `L26230` and `L26231` end the window's members, among them the campaign record. `L26232`, `L26233`, `L26234` and `L26235` end single parts.
+- **Before the start.** `L26236`, `L26237`, `L26238` make and end the program object; `R2368`, `L26239` one empty text.
+
+**Confidence.** High. The constructor, the maker of the class name, the title and the reads of the registry value were read.
+
+**Unknown.** Nothing the question asks.
+
+The order of the size was settled by `VIDEO-108`; this read agrees with it.
+
+**Extends.** `VIDEO-108`, `SESSION-426`, `SESS-OBJ-001`, `MENU-320`, `VIDEO-111`.
+
+## Unread routines at L06464 to L25849 (EXP-0798)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-465 | ROM1 at its end closes the network in the order of use: ready-made records, connection, client packet store, server packet store. A later end reads the ended connection's state word, set to 0; no use of freed memory was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0798](../experiments/EXP-0798-unread-p/) |
+| SESSION-466 | ROM1 own TCP/IP: the host sends on its window's thread over a socket that waits, so a client that stops taking data should stall the host's game (Medium: not run). No packet queue or send time limit; a failed send drops the line. | High / Medium | ● active (branch candidate) | [EXP-0798](../experiments/EXP-0798-unread-p/) |
+| SESSION-467 | ROM1: a game after a return to the main menu gets a new server object, lists of units, players, structures, sacks and effects, and spells. Of the server's things only the emptied list holder and `Data.bin` tables are seen to stay (Medium). | High / Medium | ● active (branch candidate) | [EXP-0798](../experiments/EXP-0798-unread-p/) |
+
+### SESSION-465
+
+Windows `q1-*` of `evidence/windows.tsv`; tables `q1-table`, `q1-slots`; census `q1-callers`.
+
+- **Order.** The start table `L14049` makes the server's packet store `L00522` (`L25477`), the client's `L00625` (`L25478`), the connection `L12800` (`L25479`) and then the 21 ready-made records (`L25481..L26240`). Each start step enters its end in one list
+  (`R1860`, `L26241`). `L26242` walks that list from the last entry to the first, so each thing ends before the things it was built on.
+- **Records.** The end of a record stores the address of the base class table and nothing else.
+- **Connection.** `L25480` closes the lines through `R1668` while both stores live, takes the closed lines out of its store (`R2085`), frees its buffers and its lock, and sets the state words `+0x04` and `+0xb4` to 0. Its second close `L25596` closes again only if `+0xb4` says it is on; it
+  ends Winsock or DirectPlay once, guarded by the mode word 5.
+- **Stores.** `L24980` hands the local line `+0x18b4` to the closed queue, empties three queues and deletes two locks. For each closed line it calls `L24961`. That routine reads the word `+0xb4` of the connection, whose object ended before it: the object is fixed memory of the program and the
+  word is 0, so nothing is started again. It then asks for the server object at `L00285`, which `R1303` sets to 0 when a session ends.
+- **Server tables.** Two fixed objects of the server (`L26243`, `L18987`) and the data tables (`L25152`) end after the network.
+
+**Confidence.** High for the order, the words and the guards. Medium for "no freed memory": the library's ends and an end of the program without `R1303` were not followed.
+
+**Unknown.** Nothing the question asks. The exit code after Quit stays with `SESSION-408`.
+
+**Amends.** `SESSION-408`. **Extends.** `SESSION-405`, `SESSION-420`, `SESSION-450`.
+
+### SESSION-466
+
+Windows `q8-*` of `evidence/windows.tsv`; census `q8-callers`; the list of imported socket routines `q8-imports`.
+
+- **Send.** `L25467` repeats `send` until every byte is taken. It leaves early only when `send` fails; then the line is closed.
+- **The socket waits.** The program imports 14 routines of the socket library by number: 1 to 4, 7, 10, 13, 16, 19, 21, 23, 52, 115 and 116. Number 12 (`ioctlsocket`) and number 101 (`WSAAsyncSelect`), the two that turn waiting off, are not among them. The options set are level 6, option 1.
+- **Thread.** The only starter of a thread for the server's steps, `R0456`, has no caller. The steps `R0147` are called from `R0260`, `R0454`, `R0455` and `R0099`, the first three from the idle routine `R0560` of the window. The sender is called in these steps
+  (`R0643`, `L02449`, `R2264`). So the host's window, its own game and the packets for every other client wait too.
+- **What waits in the program.** `L02447` fills one buffer of the line. `L02449` sends the part in use when it is full or when the step sends out what waits. There is no packet queue and no send time limit; a failed send drops the line. The rest waits in Windows' own buffers.
+- **Receiving goes on.** Each line has its own receive thread (`L13592`), so what comes in is still put into the store.
+
+**Confidence.** High for the loop, the imports, the missing caller and the thread. Medium for the standstill: it follows from the rule that a socket waits unless told otherwise, and no run was made. DirectPlay is another path (`ANIM-607`).
+
+**Unknown.** How long a real player holds the host before Windows gives up the connection. Run: `rom.exe`, a playing host and two clients on any network map over TCP/IP; suspend the process of one client in the first minute; read the host's clock and
+the second client's picture until the line drops.
+
+**Amends.** `SESSION-448`. **Extends.** `SESSION-377`, `ANIM-607`.
+
+### SESSION-467
+
+Windows `q11-*` of `evidence/windows.tsv`; censuses `q11-callers`, `q11-server`.
+
+| | Mission end `R0826` | Return to the main menu `R1540` |
+|---|---|---|
+| Server object `L00285` | stays | deleted, address set to 0 (`R1303`) |
+| Structures, sacks, effects | lists deleted; `R0512` makes new ones | lists deleted |
+| Dead units | list emptied, object stays | list deleted |
+| Script, map | deleted, addresses set to 0 | deleted, addresses set to 0 |
+| Units on the map | list emptied | list deleted |
+| Players | computer players deleted, humans stay | all deleted with the list |
+| 28 spell records | stay | deleted |
+
+- **Next game.** `R1304` makes a new server object. Its constructor `R0967` sets the four addresses of lists, script and map to 0. `R0119` clears the table of unit numbers (`R1339`), makes the 28 spells and the lists of units and players. `R0512` makes the other lists and seeds the random
+  numbers from the clock.
+- **What stays.** The holder `L05906` of the world lists is a fixed object of the program (`L26244`). `L17266` sets its four addresses to 0 and empties its two lists of casters. The tables of `Data.bin` are read once per run (`DAT-RUNTABLE-076`).
+- **Player numbers.** The list of players begins with the counter 1. A mission end sets it to 2 outside a hosted game (`R2369`); a hosted game keeps it. The counter only matters when no number from 1 to 31 is free (`SESSION-451`).
+- **A start that fails.** `R1304` does not delete the server object when `R0119` gives an error. The next start puts a new one in its place and the old one is lost memory.
+
+**Confidence.** High for the server's objects above. Medium for "only": the client's own tables and the campaign record are other subjects (`MAGIC-972`, `MISSION-261`), and a word outside the server object was not searched for.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `UNIT-841`, `DAT-104`, `DAT-RUNTABLE-076`, `SESSION-451`.
+
+## Unread routines at L15031 to L15278 (EXP-0799)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-470 | ROM1: 16 record classes have a fixed length of 1 to 159 bytes; six take it from the record. No sender or reader read compares it with the room. Medium that play cannot pass it, except for goods (SHOP-403: play may, Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0799](../experiments/EXP-0799-unread-q/) |
+| SESSION-471 | ROM1: a second network game of one run starts with new lines, places and byte counters. The serial number, the spare packets and a modem's 10 s drop time stay; so does the old local line of an earlier local game. | High / Medium | ● active (branch candidate) | [EXP-0799](../experiments/EXP-0799-unread-q/) |
+| SESSION-472 | ROM1: a campaign opens no network session. Its commands go over two line objects inside the program; the connection object is closed, and pump, send and close test that first and do nothing (Medium after a visit to the network pages). | High / Medium | ● active (branch candidate) | [EXP-0799](../experiments/EXP-0799-unread-q/) |
+
+### SESSION-470
+
+Windows `q1-*` of `evidence/windows.tsv`; censuses `q1-callers-*`, `q1-abs-*`.
+
+Slot `+0x10` of the 22 record classes gives the length of the content, the kind byte included.
+
+| Routine | Bytes | Routine | Bytes |
+|---|---|---|---|
+| `L25453` | 1 | `L26245` | 9 |
+| `L25454` | 3 | `L26246` | 8 |
+| `L25455` | 10 | `L26247` | 4 |
+| `L25456` | 45 | `L26248` | 19 |
+| `L25457` | 159 | `L26249` | 9 |
+| `L26250` | 9 | `L26251` | 11 |
+| `L26252` | 5 | `L25640` | 27 |
+| `L26253` | 5 | `L25641` | 5 |
+
+| Routine | Length from the record | Use |
+|---|---|---|
+| `L24836` | 2 * byte `+0x12` + 10 | unit lists |
+| `L26254` | byte `+0x0e` + 7 | text (`ANIM-609`) |
+| `L26255` | dword `+0x0a` + 5 | object `L24872`, used by nobody (`SESSION-450`) |
+| `L08059` | 2 * dword `+0x0a` + 5 | object `L07299`, a list of words |
+| `L26256` | word `+0x0f` + 10 | goods (`SHOP-403`) |
+| `L25642` | dword `+0x0e` + dword `+0x0a` + 3 | changed fields (`ANIM-610`) |
+
+- **Reader of a fixed record.** `L26257` reads the length less 1 behind the kind byte.
+- **The long one.** `L07299` has room for 0x20000 bytes, 65,536 words. Its reader `L08061` takes a count of 4 bytes and, when it is above 0, reads twice as many bytes to the object. `L26258` does the same for the unused class. Neither compares the count with the room.
+- **Who sends it.** `R1653` (0x38), `L24234` (0x45), `R0619` (0x8a, 0x8c), `R0131` (0x9b), `R0127` (0xb9), `L08064` (0xba, always 17 words), `R1377` and `R1375` (0xbe). None compares its count with the room.
+- **What limits the others.** The unit list has a byte count, so at most 520 bytes. Text is cut to its length modulo 256 (`ANIM-609`). For goods see `SHOP-403`. For the changed fields the limit was not read. No record read is a file record.
+- **On the way** the record is cut over packets of any number (`SESSION-378`). So the transport refuses no length either.
+
+**Confidence.** High for the lengths, the two readers and the senders. Medium that play cannot pass the room of the word list: the lists of units or cells that an unchanged program builds are far shorter. This does not cover goods: the room is 16384 bytes and goods sold by players have no found limit (`SHOP-403`, Medium).
+
+**Unknown.** What the bytes behind `L26259` hold and what follows when they are overwritten. The value length of `L25642` as its sender builds it was not read.
+
+**Extends.** `SESSION-450`, `SESSION-378`, `ANIM-609`, `ANIM-610`, `SHOP-403`.
+
+**Amended.** `SESSION-497`: the changed fields take at most 66 bytes, 73 with the head, in a room of 1024; the sender's appends agree with the table.
+
+### SESSION-471
+
+Windows `q2-*` of `evidence/windows.tsv`; censuses `q2-callers-*`, `q2-disp-*`, `q2-abs-*`.
+
+- **Made once.** The driver of the host (`L00522`), the driver of the client (`L00625`) and the connection object (`L12800`) are made before the program starts and end with it.
+- **Closing.** `R1303` calls `R1668`. For own TCP/IP `L26260` ends each connection through `L23222`: it closes the socket, waits for the thread and puts the line on the list of closed lines (`L25001`). For DirectPlay `L02816` does it through `L25514`, which also empties the two record lists of the place.
+- **Lines.** `R2085` then runs the pass of new lines (`L03090`) and the pass of closed lines (`L24990`). The second deletes the line with the packets that wait in it (`L26261`, `L25604`, `L25605`) and its row of byte counters (`L24961`).
+- **Places.** At the next start `L24838` (host) or `L25852` (client) ends the arrays at `+0x144` and `+0x148` (`L26262`, `L26263`) and makes them anew.
+
+| Kept | Where | Effect |
+|---|---|---|
+| spare packets of 2048 bytes | list `+0x44` of the driver | `R2260` takes one and `R2261` resets its counters first; `L02434` gives it back. Freed at the program's end (`L26264`, `L26159`) |
+| serial number of joins | `SESSION-430` | the next line gets a number not used before |
+| drop time | connection `+0x3c8` | 3000 ms is set only by the constructor (`L26265`); a modem raises it to 10000, nothing lowers it. `-waitforever` stores 0xffffffff (`ANIM-705`), which also stays for a later connection of the run, a hosted one too (inference from the stores; no run) |
+| local line of each driver | `+0x18b4` | made by `L03089` at a local start; ended by the next local start or at the program's end (`L24980`) |
+
+- **The old local line.** `R0912` makes the pair of local lines for a campaign and for a host that plays, and not for a network client. A client that played a campaign before still has them. A record sent to all goes over all lines (`R0217`, `L02449`), so to the old one too. There it waits unread. No path was found on which the new game reads it.
+
+**Confidence.** High for the close, the new start and each thing kept. Medium that no reading path exists for the records on the old line: it was not found on the routes read. Medium that the old line's queue grows in play: that a client of a network game sends records to all was not followed.
+
+**Unknown.** The size of that queue. Run: EN original, start a campaign, go back to the menu, join a network game as a client, play a minute and count the packets on the line at `+0x18b4` of `L00522` and `L00625`.
+
+**Extends.** `SESSION-430`, `SESSION-385`, `ANIM-607`.
+
+### SESSION-472
+
+Windows `q2-R0912`, `q2-R1667`, `q2-L24988`, `q3-L25468`, `q2-R1668`; censuses `q2-callers-L24838`, `q2-callers-L03089`, `q2-abs-kind`.
+
+- **Start.** `R0912` looks at the phase byte (`MENU-256`). For 1 (a host that plays) and 2 (a campaign) it makes the two local lines with `L03089` and connects nothing. For the other phases it calls the connecting routine `L24988`.
+- **Opening.** A session is opened only by `L24838`, called from `L26266`, `L22605`, `R1665`, `R1666` and `R1667`, and joined only by `L24988`, called from `R0912` and `R1664`. The start `R1667` opens one only when the kind of connection at `L06743` is 2 or 3.
+- **The test.** `L26267` answers whether the connection's state `+4` is 1. The pump `L25468`, the two senders `R2264` and `L25597` and the close `R1668` ask it and return at 0.
+- So in a campaign no socket and no DirectPlay object is made by the start of the game. The records themselves are the same as in a network game.
+
+**Confidence.** High for the callers and the test. Medium that the state is 0 when a campaign starts after a visit to the network pages: the pages `L17937` and `L24977` call the close, and their paths were not read whole.
+
+**Unknown.** Whether a leftover session can stand open in a campaign. Run: EN original, open the network page, create a session, go back, start a campaign and read the dword `L26268`.
+
+**Extends.** `MENU-256`, `SESSION-385`.
+
+## Unread routines at L25878 to L15278 (EXP-0801)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-480 | ROM1: the number in command 100 is the server's running count of sub-ticks. The same record ends each step; the client keeps it as its clock and takes the time of day from it. It counts no players or logins. | High | ● active (branch candidate) | [EXP-0801](../experiments/EXP-0801-unread-s/) |
+| SESSION-481 | ROM1 DirectPlay host: a packet whose sender has left the table of lines is dropped with a warning, before it is stored or confirmed. So a late packet of a gone peer does not reach the next player on that place (Medium). | High / Medium | ● active (branch candidate) | [EXP-0801](../experiments/EXP-0801-unread-s/) |
+| SESSION-482 | ROM1: a player who enters a running game is told of all units, bodies below stage 5, structures with their durability, sacks, lasting spells on units and the six that lie on cells; not of shots in flight (Medium) or bursts under way. | High / Medium | ● active (branch candidate) | [EXP-0801](../experiments/EXP-0801-unread-s/) |
+
+### SESSION-480
+
+Windows `q2-*` of `evidence/windows.tsv`; census `q2-c-clock`; table `q2-r-arms`.
+
+- **Counter.** `R0193`, one sub-tick of the server, adds 1 to server `+0x04`. The scheduler `R0147` picks its work by this number modulo 16.
+- **Senders.** `L24996` sends command 14 with the server number and then command 100 with the counter. `R1675` sends the same record 100 by itself; ten direct calls lead to it, most of them at the end of a step (`SESSION-378`).
+- **Client.** The arm of 100 (`L09477`) stores the number into client `+0x3e0` and does nothing else with it.
+- **Use.** `R0532` takes the time of day from the stored number divided by 16. `L02938`, which draws damage numbers, and the main window read it too.
+
+**Confidence.** High: the routine that counts, both senders with their census, the client's arm through its two tables, and a reader were read whole.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `SESSION-386`: its Unknown, what server `+0x04` counts and what the client does with command 100. **Extends.** `SESSION-378`.
+
+### SESSION-481
+
+Windows `q4-*` of `evidence/windows.tsv`; census `q4-c-line`.
+
+- **Lookup.** `L10206` takes one packet and looks for the sender's DirectPlay number in a sorted table, a pair of number and line for each open line (`L25602`). Then `L25597` tests that the line's record is marked active.
+- **Not found, or not active.** A warning goes to the message line and the packet is dropped.
+- **Size.** A packet shorter than 8 bytes or longer than 0x7f0 is dropped with a warning too.
+- **End of a line.** `L25514` clears the record's mark, empties both of its queues and moves the later pairs of the table down over the ended one. A line that takes the place later has its own number in the table.
+- **One line only.** A program that holds a single line, a client, takes its record without a look at the sender.
+
+**Confidence.** High for the lookup, the tests and the end of a line. Medium for "does not reach the next player": it needs that DirectPlay does not give the number of a gone player to a new one, which is a property of DirectPlay and was not read.
+
+**Unknown.** Nothing else the question asks.
+
+**Amends.** `SESSION-430`: its Unknown on the DirectPlay path. **Extends.** `SESSION-449`, `SESSION-377`.
+
+### SESSION-482
+
+Windows `q9-*` of `evidence/windows.tsv`; census `q9-c-entry`.
+
+- **Order.** `R0131` clears the player's "has seen" bit on units, bodies and sacks and then sends: the relations, his hero, the world (`L03114`), the sacks (`R1016`), the Diary, the spells on cells.
+- **Units and bodies.** The world is the list of units whole, then the list of bodies without those at stage 5 and above.
+- **Structures.** One record 0x82 each, with owner, cell, kind and durability; 1000 stands for a structure without durability. A ruined one is sent like any other. A structure of kind 0 is left out.
+- **Sacks.** One record 0x7a each, with the cell and a size class (`ANIM-436`).
+- **Spells on units.** The first state message of a unit to a player ends with one record 0x88 for each lasting effect on it, except kind 0 (`L26269`). The time left is not in it.
+- **Spells on cells.** Of the area effects only those with the byte `+0x48` set are sent, as a map of their cells (`R0635`). `R1067` and `R1066` set it when they lay a spell on the map, `R0637` clears it.
+- **Not sent.** Shots in flight, and area effects that work by bursts: they send a record at each burst, so the newcomer sees the next one. No sender for shots was found in the entry.
+
+**Confidence.** High for the senders and their tests, read to their ends. Medium for shots: that no part of the entry sends them rests on the calls of `R0131`.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `ANIM-436`, `MAGIC-MARK-060`, `MAGIC-MAPLAYER-040`, `ANIM-259`, `SESSION-448`.
+
+## Unread routines at L25859 to L25860 (EXP-0800)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-475 | ROM1 game list: two games with one name are two rows, and Join takes the row chosen, by its number. After a new search the choice goes by name: the last row of that name is chosen, perhaps the other game. | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
+| SESSION-476 | ROM1: 16 more list stream routines of the client read. At least five list kinds would write addresses; for ten the elements were not read. No call of the stream slot from the client was found (computed: Medium). | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
+| SESSION-477 | ROM1 screenshot: the whole visible screen, 24 bits, with the pointer (Medium). It steps by the screen width, not the surface's row length. Ctrl and numpad plus store a picture each frame until Ctrl and numpad minus. | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
+
+### SESSION-475
+
+Windows `q8-*` of `evidence/windows.tsv` (plans r9, r10).
+
+- **One order.** `L26270` sorts the found games themselves, 0x110 bytes each with name and number. The rows of the list and the lists of players are then made from the sorted games, one for one.
+- **Join.** The page stores the number of the chosen row. `L26271` takes the game at that number and gives it to the connection, which joins it by its own number (GUID), not by its name. So the row the player sees chosen is the game he joins.
+- **Equal names.** The comparison `L24548` gives 0 for them. The library's sort promises no order among equals, so two equal rows can change places after a search.
+- **Search again.** `L24549` keeps the text of the chosen row, fills the list anew and goes through all rows without stopping at the first hit. Each row with the same text becomes the chosen one, so the last stays.
+- **Telling them apart.** The row holds the name alone. The second list shows the players of the chosen game and is the only difference on the page.
+
+**Confidence.** High for the rows, the choice and the record taken. Medium for the join by number in the system's library, and for the two rows changing places.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `MENU-556`: "the chosen name survives a search" means the last row of that name.
+
+### SESSION-476
+
+Windows `q12-*` of `evidence/windows.tsv` (plans r13, r15); census `evidence/census/slot08.tsv`.
+
+| Routine | One element | What it is |
+|---|---|---|
+| `L26272` | key of 2 bytes, value of 4 | units and shots of the map view: the value is an address |
+| `L26273` | 4 bytes | maps of the host page: addresses |
+| `L26274` | 4 bytes | lists of players of the found games: addresses |
+| `L26275` | 36 bytes | records that hold a text by its address |
+| `L26276` | 76 bytes | records that hold a text and a list by their addresses |
+| `L26277` | 4 bytes | lists inside a shot and other things of the map; what an element means was not read |
+| `L26278` | key of 2 bytes, value of 4 | cell overlays and burning cells: the value is a number |
+| `L26279`, `L26280` | 16 bytes | records copied whole; their fields were not read |
+| `L26281` | 8 bytes | records copied whole; their fields were not read |
+| `L26282`, `L26283`, `L26284`, `L26285`, `L26286`, `L26287` | 4 bytes | written as they are; what an element means was not read |
+
+- **Form.** Each writes the count and then the elements as they lie in memory, or reads both back. None follows an address. `L26288`, `L26289` and `L26290` move the elements of three of them.
+- **Reached.** Each stream routine stands in one class table and has no direct call. 329 calls and jumps go through slot 8 in the whole code. Below L06029 all but one give the object itself as the argument, which is the release of a system object; the one left, `L26291`, hands
+  a question for a number from a side mission to its record. Calls with a stream begin at `L26292`. The census marks eight rows below that
+  address as "other"; they were told apart by reading.
+
+**Confidence.** High for the bodies and for the census of the slot. Medium that none is reached: a call through a computed table is not excluded. Medium for the owners of the lists named by their tables.
+
+**Unknown.** What the elements of `L26277`, `L26282`, `L26283`, `L26284`, `L26285`, `L26286` and `L26287` mean, numbers or addresses, and whether a field of the records of `L26279`, `L26280` and `L26281` is an address. Read their fillers.
+
+**Amends.** `SESSION-392`: 16 more of its bodies are read.
+
+### SESSION-477
+
+Windows and callers `q13-*` of `evidence/windows.tsv` (plan r14).
+
+- **Source.** `R1200` locks the visible surface `[L01451]` (`R0357`), not the back surface. The poll draws the pointer into the visible surface (`AI-CURSOR-222`), so the pointer is in the file.
+- **Part.** Width times height of the chosen screen mode, from the first pixel of the surface. With `-window` that is the upper left part of the display, wherever the window stands.
+- **Rows.** The next row is taken at width times 2 bytes. The row length that the system reports (`[L01511]`) is not used. Where a driver has longer rows, the picture is slanted.
+- **Colours.** Each pixel is taken as 16 bits and parted by the masks of the surface, read at the start. 5 bits become 8 by shifting, so full white is 248 (252 for a channel of 6 bits). 5-5-5 and 5-6-5 both come out right.
+- **File.** Rows from the lowest up, no colour table; the widths 640, 800 and 1024 need no filling at the row's end.
+- **A picture each frame.** The second call, `L21686`, stands in the frame routine `R0260`. The idle routine takes that routine when `[frame+0x40c]` is not 0. Ctrl and numpad plus set it (`L22247`), Ctrl and numpad minus clear it (`L22248`). While it runs, one step of the
+  game, one paint and one file go together, without the clock. The field `[frame+0xbc]` before the call is the focus: 1 from `L26293`, 0 from `L26294`. In the client of a network game the routine is not taken.
+
+**Confidence.** High for the surface, the part, the step and the two keys as read. Medium for the pointer: whether it is lifted from the surface at that moment was not tested. Medium for the sight of the slant and of `-window`: nothing was run.
+
+**Unknown.** The look of the files. Run: EN original, a mission, Alt+S with the pointer over the map; then Ctrl and numpad plus for one second, Ctrl and numpad minus; count the files and look at the first.
+
+**Amends.** `SESSION-401`: its open question who sets `[frame+0xbc]`, and when the second caller runs. **Extends.** `MENU-058`, `SPR256-144`, `AI-CURSOR-222`, `MENU-236`, `MENU-376`, `SESS-CLOCK-005`, `AI-1365`.
+
+## Unread routines at L06645 to L16114 (EXP-0802)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-485 | ROM1: a packet holds at most 404 step ends, counted in one byte. Play stays far below 256; repeated commands that add a bare step end (0x48; 0x4a for a player with no unit) can pass it, and that client then lags for good (Medium). | High / Medium | ● active (branch candidate) | [EXP-0802](../experiments/EXP-0802-unread-t/) |
+| SESSION-486 | ROM1 network: each list that two threads use has a lock: a line's packets, free packets, new and closed lines, connections. Other lists are the main thread's alone. A modem close or a failed thread start can stand still (Medium). | High / Medium | ● active (branch candidate) | [EXP-0802](../experiments/EXP-0802-unread-t/) |
+
+### SESSION-485
+
+Windows `q1-*` of `evidence/windows.tsv`; census `q1-callers`.
+
+- **Count.** The 8th byte of a packet's head counts the ends of steps (`SESSION-378`). `R2215` raises it through `R2244` for record 0x64 only. A record 0x64 is 5 bytes (`ANIM-610`) and a packet holds 2,024, so 404 would fit.
+- **Sum.** The reader `L02425` adds the bytes of all waiting packets as a 32-bit number, so many waiting packets do no harm. `L25442` lowers the first count that is not 0 through `L26295`.
+- **Client to server.** The client sends its packet right after each step end (`R0611`), so a packet holds one.
+- **Server to client.** `R0193` ends one step in each sub-tick and sends the packets. `R1675` writes further step ends without sending; its ten callers answer one event or one command each.
+- **Arms that can add 5 bytes only.** Command 0x48 for a player who already has a hero (`L26296`: `R0823` writes nothing). Command 0x4a for a player with no hero and no unit (`L09395`, `R0655`). 256 such step ends in one packet bring the count back to where it was. The other callers were not shown to write other bytes on every path.
+- **Effect.** The records stay in order and none is lost. 256 steps fewer are counted than sent, so the client of the player named in the command stops reading that many steps early and stays behind.
+- **Line inside the program.** It uses the same packets and the same byte (`L02449`, `L03093`), so the same bound holds.
+- **Routines read for this.** Packet and list of packets: `L26297`, `L26298`, `L26299`, `L26300`, `L26301`, `L26302`, `L26303`, `L26304`, `L26305`, `L26306`, `L26307`, `L26308`, `L26309`, `L26310`, `L26311`, `L26312`, `L26295`.
+
+**Confidence.** High for the size, the byte, the sum and the ten callers with their census. Medium for the lag and for "far below": no traffic was counted, and the program's own client was not seen to repeat either command. No claim that these two arms are the only ones.
+
+**Unknown.** Whether a changed client gets 256 commands 0x48 or 0x4a into one sub-tick. Run: `rom.exe` as host, a changed client that repeats 0x48 with its own player number 300 times in one packet, and in a second run 0x4a before it has a hero; compare its clock with the host's.
+
+**Extends.** `SESSION-378`, `ANIM-610`.
+
+### SESSION-486
+
+Windows `q9-*` of `evidence/windows.tsv`; censuses `q9-callers`, `q9-threads`.
+
+| List | Lock | Who |
+|---|---|---|
+| packets that wait in a line | line `+0x1030` | receive thread adds, main thread reads |
+| free packets | driver `+0x78` | both |
+| new lines, closed lines | driver `+0x60` | accept or receive thread adds, main thread takes |
+| table of connections | network `+0x3b0` | accept thread, DirectPlay thread, main thread |
+| open lines, players by line, a line's packet being filled | none | main thread only |
+
+- **Threads.** The accept thread `L13593`, one receive thread `L13592` for each line, one loop `L13597` for DirectPlay. The thread `L13596` answers a request for the count of clients; it reads that one number without a lock. The server's own thread is never started (`AI-702`), so the server's step runs in the main thread (`R0560`).
+- **Closing twice (`SESSION-433`).** Its Medium is settled. Test, queueing and clearing of a connection's line run in `L23222` and `L25514`. While threads run they are called under `+0x3b0`; the close of the whole network (`L26260`, `L02816`) first waits for the accept thread or the loop to end, and for each receive thread before its line is queued. The driver's own line is touched by the main thread only.
+- **Standstill, modem.** `L24990` holds `+0x60` while `L24961` closes the session, and `L02816` there waits without limit for the DirectPlay loop. If the loop is just then queueing a line it waits for `+0x60`, and neither goes on.
+- **Standstill, TCP.** When a receive thread cannot be started, `L13593` closes the place while it holds `+0x3b0`; `L23222` then waits for an event that only that thread would set.
+- **Routines read for this.** Lists of lines, packets and connections: `L26313`, `L26314`, `L26315`, `L26316`, `L26317`, `L26318`, `L26319`, `L26320`, `L26321`, `L26322`, `L26323`, `L26324`, `L26325`, `L26326`, `L26327`, `L26328`, `L26329`, `L26330`, `L26331`, `L26332`, `L26333`, `L26334`, `L26335`, `L26336`, `L26337`, `L26338`, `L26339`, `L26340`.
+
+**Confidence.** High for the locks, the threads with their census and the closing. Medium for both standstills: read from the order of the locks, not seen; each needs a rare moment or a refused thread.
+
+**Unknown.** Whether the modem case is ever met. No run can force the moment.
+
+**Amends.** `SESSION-433`: its Medium for two threads at one moment. **Extends.** `SESSION-377`, `AI-702`.
+
+## Unread routines at L25878 to L06030 (EXP-0804)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-495 | ROM1: a host's server and client parts never use a shared record at once: both run in turn on the main thread; five other threads reach no send, reader or record (Medium: indirect calls; server passes nested in client calls). | High / Medium | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
+| SESSION-496 | ROM1: no network record is kept whole through the copy routine of its class. Of 720 calls through slot +4 only 10 hand over no delete argument, none on a record. A slot address first put in a register would not be seen (Medium). | High / Medium | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
+| SESSION-497 | ROM1: the network record of a unit's changed fields holds at most 66 bytes of fields, 73 in all, in a room of 1024. What its sender appends for each of the 32 mask bits agrees with the length table. | High | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
+| SESSION-498 | ROM1's byte coder, which play leaves off, would not notice that two machines have different tables: the receiver decodes with its own, and only a result above 2024 bytes drops the packet. In play only its start and end run. | High | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
+| SESSION-499 | ROM1: by the code, not run, only a normal end runs the network's end steps. A fatal picture box and an uncaught error exit past them, and so, inferred, does a fault (Medium): the program then tells other players nothing. | High / Medium | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
+
+### SESSION-495
+
+Windows `q3-*` of `evidence/windows.tsv`; census `evidence/census/threads.tsv`, made by `threads.py`.
+
+- **Main thread.** The idle step `R0560` runs in this order: the server's step (`R0455`, `R0260` or `R0454`, then `R0147`), the server's queue pass `R0192` (at `L03774`), the client's queue pass `R0509` (at `L02962`), and the packet passes of both lines (`R2085`). No part starts before the one in front of it returns.
+- **Other threads.** Five entries run: receive over own TCP/IP `L13592`, two that accept (`L13593`, `L13596`), receive over DirectPlay `L13597`, and the map search `L13591`. By direct calls they reach 110 to 232 routines. Neither the send `R0217` nor the reader `L02428` is among them, and none names a record. The thread for a server's loop `R0261` is never started (`SESS-082`).
+- **A server pass inside a client call.** `R0192` has six more calls: `L03772`, `L03773`, `L03775`, `L03776`, `L03777` and `L03778`. They stand behind a send of the client that is complete, not in an arm of its message reader (Medium).
+- **The records** are made before the program starts and end after it: `L26341`, `L26342`, `L26343`, `L26344`, `L26345`, `L26346`, `L26347`, `L26348`, `L26349`, `L26350`, `L26351`, `L26352`, `L26353`, `L26354`, `L26355`, `L26356`, `L26357`, `L26358`, `L26359`, `L26360`, `L26361`, `L26362`, `L26363`, `L26364`, `L26365`, `L26366`, `L26367`, `L26368` and `L26369` each make one, enter its end or end it. `L26370` ends the text record, `L26371` that of kinds 0x76 to 0x78.
+
+**Confidence.** High for the order and the direct calls. Medium for the threads: 159 to 223 indirect calls of each were counted and not followed. Medium that no nested server pass runs while the client reads a record.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `SESSION-385`: its Unknown is answered. **Extends.** `SESS-082`, `SESSION-445`.
+
+### SESSION-496
+
+Windows `q4-*` of `evidence/windows.tsv`; census `evidence/census/slot4.tsv`, made by `slot4.py` over all routines of the function list.
+
+- **Count.** 684 calls hand over the constant 1 (delete). The others hand over a register or another constant, but for 10 without an argument.
+- **The ten.** `L26372` and `L26373` are on the mission record (`R1420`), `L08763` on the list of units `[L00240]` and `L08757` on another object of the world, both in the LOAD `R0414`. Six stand in stream routines of the library: `L26374`, `L26375`, `L26376`, `L26377`, `L26378` and `L26379`.
+- **The copy routines** of the 22 record classes `L06687` to `L03708` stand in these slots only: `L26380`, `L26381`, `L26382`, `L26383`, `L26384`, `L26385`, `L26386`, `L26387`, `L26388`, `L26389`, `L26390` and `L26391` are their bodies.
+- **Not covered:** a record that a routine builds for itself, such as that of `L24994` (`SESSION-385`).
+- **Later players.** One who joins later gets records made for him from the world (`SESSION-482`), not kept ones.
+
+**Confidence.** High for the count and the ten objects. Medium for calls whose target stands in a register.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `SESSION-411`: its Medium is narrowed to calls through a register.
+
+### SESSION-497
+
+Windows `q5-*` of `evidence/windows.tsv`; table `q5-dw-L26392`; census `q5-callers-R0881`.
+
+- **Table.** `L26392`, bits 0 to 31: 2 2 4 1 1 4 1 0, 2 2 2 1 4 2 2 2, 1 1 1 1 1 1 4 0, 1 1 1 1 1 4 3 12. The sum is 66. `L26393` adds the lengths of the set bits.
+- **Sender.** `R0059` appends each field through `R0881` (one byte), `R2231` (two) or `L03694` (four). These add to the length at `+0x0a` and set the bit. Bit 29 is four single bytes, bit 30 three. Bit 31, the name, is always 12 bytes; its last is 0.
+- **Not sent here.** Bits 7 and 23 have length 0. The sender takes them out of the mask and sends worn things and the pack by records of their own. Bits 30 and 31 are dropped when there is nothing to tell.
+- **Head.** The mask takes one to four bytes (`L26394`). The length is 3 + mask bytes + field bytes (`L25642`), so 73 at most.
+- **Room.** The object has 0x418 bytes (`L26395`), the fields begin at `+0x18`: 1024 bytes are free.
+- **Receiver.** It takes the mask, computes the length from the same table and reads that many bytes. The counted records' senders `L26396`, `L26397` and `L26398` take their length from the record (`SESSION-470`, `SHOP-403`).
+
+**Confidence.** High: the sender and the table were compared bit by bit.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `SESSION-470`: the length of this record is settled. **Extends.** `UNIT-802`.
+
+### SESSION-498
+
+Windows `q6-*` of `evidence/windows.tsv`; census `q6-callers-L26399`.
+
+- **What runs in play.** The making of a driver (`L24979`) sets the roots of two code trees to 0 (`L26400`). Its end (`L24980`) frees them (`L26401`, `L26402`, `L26403`), and there is nothing to free. The coder `L26399` and the decoder `L26404` are called only when a line's mode or a packet's mark is not 0 (`L02449`, `L03093`), and it is 0 (`SESSION-373`).
+- **What a coded packet carries:** the mark (1 or 2) and the exact number of coded bits. No number of the table and no check sum of the content was found in the two routines.
+- **Other table.** `L25851` walks the receiver's own tree for that number of bits. It gives other bytes, perhaps another count of them. Up to 2024 bytes the packet is taken as good. Above that `L03093` writes an error line and drops it.
+- **Mode 1** only counts the bytes of each value (`L26405`) and sends them plain.
+- **Behind the setter `L24981`**, which has no caller: the counts at 0 (`L26406`), reading a table (`L26407`), order and tree (`L26408`, `L26409`), codes (`L26410`), writing a table (`L26411`, by `L24982`), and the two error handlers `L26412` and `L26413`. A table file under 1024 bytes raises a stream error. `L26414` rounds bits up to bytes.
+
+**Confidence.** High for the bodies.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SESSION-373`, `ANIM-608`, `ANIM-700`.
+
+### SESSION-499
+
+Windows `q11-*` of `evidence/windows.tsv`; censuses `q11-callers-*`.
+
+| End | Way | End steps |
+|---|---|---|
+| menu, close button, Alt+F4 | `0x10`, `R1322`, `R1283`, return of the main routine, `L26415` | all |
+| fatal box: a picture (`SESS-339`), no DirectDraw or display (`L24613`, `L26416`), a failed start (`R1382`) | `R0754` or `L16707`, then `L17420` with code 3 | none |
+| an uncaught error of the program | `L22304`, `L22330`, `L16707` | none |
+| a fault, for example a read at address 0 | `L22304` hands it on to the system | none |
+
+- **The list.** The end steps stand in one list. `L26242` walks it only when its second argument is 0. `L26415` hands over 0, `L17420` 1.
+- **What stands in it for the network:** the ends of the server's line store `L26417`, of the client's `L26418` and of the connection `L26419` (`L25480`), entered by `L26420`, `L26421` and `L26422`; `L26423` makes the connection. Each has no other caller. The two fixed objects of the server are entered by `L26424` and `L26425`.
+- **The game's own step** `R1283`, which ends the mission, is not on the hard ways either.
+- **Other players.** Windows closes the sockets of a dead process, so they should see a lost line, as with any broken connection (Medium).
+
+**Confidence.** High for the first three rows. Medium for the last: whether an older handler was set at the start was not read. No run.
+
+**Unknown.** How soon the others see it over DirectPlay. Run: two EN originals over DirectPlay, end one by the Task Manager, count the seconds until the other shows the message.
+
+**Extends.** `SESSION-465`, `SESSION-408`, `SESS-339`, `MENU-318`.
+
+## Unread routines at L25865 to L25866 (EXP-0803)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-490 | ROM1: of six tables made at the start, titles, item names, help and picture paths never change. The objectives text and the two unit lists of the global map change, but nothing of a former game was found to be shown (Medium). | High / Medium | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
+| SESSION-491 | ROM1 Available games: the players of every found game are asked for once, at the end of a search, and kept. Another chosen game shows its kept list; who joins or leaves later appears only after a new search. | High | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
+| SESSION-492 | ROM1 screenshot: a written picture, or a failed writing, leaves no memory; a file that cannot be opened loses three bytes per pixel. If the memory is refused, the copy writes to address 0 and no file is made (as seen: Medium). | High / Medium | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
+| SESSION-493 | ROM1 console, last line: "monsters" counts living units, heroes too; corpses and sacks stand apart. "cpu" is ms of 16 world steps / 10, a per cent at 16 steps a second. Painted every 16 steps while the window has the focus (Medium). | High / Medium | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
+| SESSION-494 | ROM1 diplomacy: the rows are made anew from the present players at each opening and are never emptied at the end of a game. They are not shown before the next making, so a second network game shows only its own players (Medium). | High / Medium | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
+
+### SESSION-490
+
+Windows and tables `q4-*` of `evidence/windows.tsv` (plans r2, r7).
+
+| Table | Filled | Read | A second game |
+|---|---|---|---|
+| `L12950` titles of music | start, `L25032` | Sound Options `L06329` | same |
+| `L04790` item names | start, `R0988` | item texts | same |
+| `L06232` help text | start | help sheet | same |
+| `L26426` 16 picture paths | start, `R0616` | dressed units | same |
+| `L13533` text of the objectives | each campaign mission entry, `R0099` | objectives sheet | new text |
+| `L07285` two lists of units (`L13700`) | `R1373`, `R0746` | inn, school, shop, global map | made anew |
+
+- **Objectives.** The entry reads the text only in a campaign (mode `+0x6bc` = 2). A missing file gives the fixed text "No objectives available. Do what you want." In a network game the old text stays in memory. The mission menu `R0362` switches the
+  row of the objectives off when the mode is not 2, and this row is the only sender of the message found.
+- **Lists of units.** They hold addresses of the party's and the hired units. The opening of the global map (`R1409`) empties both and fills the first. The inn, the school and the shop fill
+  the first again at their entry (census `q4-fill`: five calls of `R1373`), the inn also the second (`R0746`, one call). The other uses are in the school's own routines, after its entry, and in `L24671`, which takes only the number of entries. `L26427` and `L26428` free the lists at the end of the program.
+
+**Confidence.** High for the fills and the readers named: every direct use of the six addresses was listed (`q4-strings` to `q4-map`). Medium for "nothing shown": a use through a kept address is not in such a list.
+
+**Unknown.** Tip texts and other records of the global map were not traced; the settings objects (`MENU-389`) are outside the six tables.
+
+**Extends.** `TEXT-344`, `ITEM-DISPNAME-036`, `MENU-ITEM-011`, `SHOP-214`.
+
+### SESSION-491
+
+Windows and tables `q7-*` of `evidence/windows.tsv` (plans r4, r7).
+
+- **Search.** `L24546` searches and calls `L26270`. That routine frees the former lists, sorts the games and asks for the players of each game (`R1607`); it makes one list of names per game. This is its only caller, and the only call of `R1607`.
+- **Choice.** The arm of 0x46d in `L17937` stores the row and calls `L26429`, which shows the kept list of that row and its number of names. It asks nobody.
+- **When a search runs.** At the opening of the page, which posts 0x450 (`L17959`), and at the button that sends the same message. These are the only two places in the page's code with that number.
+- **No game found.** Both lists are empty.
+- **Join** takes the chosen game's record and frees the lists of players. A game that has ended since the search stays in the list and can be chosen.
+
+**Confidence.** High: the two routines were read whole and their callers counted.
+
+**Unknown.** What the player sees after Join on a game that has ended. Run: two EN originals on one network; one ends its game while it stands chosen in the other's list; press Join.
+
+**Extends.** `MENU-556`, `SESSION-475` (the same sorted games and the same lists).
+
+### SESSION-492
+
+Windows `q9-*` of `evidence/windows.tsv` (plan r5).
+
+- **Memory of one picture.** A head of 40 bytes (`L26224`) and the pixels, width times height times 3, asked for by `R1200` itself (`R0722`).
+- **Ordinary end.** `R1200` frees the pixels after the writing and closes the file; `L18237` calls `L26430`, which frees the head. No palette and no mapped file exists here (`L26431`, `L26432`, `L26433`). Any number of pictures leaves nothing.
+- **Failed writing.** The writer catches the error (`SESSION-401`), so the same end follows.
+- **Failed opening.** The error leaves `R1200`. Its clean-up (`L26434`) ends the picture object, and this frees the head only: the field that says "the pixels are mine" (`+0x1c`) is 0. The pixels stay until the program ends, 921,600 bytes at
+  640 by 480.
+- **Refused memory.** The answer of `R0722` is not tested. The screen is locked and the first pixel goes to address 0, an access error. The name's number has gone up already; the file is not yet opened, so none is made.
+
+**Confidence.** High for the requests, the releases and the missing test. Medium for what is seen after the access error: nothing was run.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SESSION-401`, `SESSION-455`, `SESSION-477`.
+
+### SESSION-493
+
+Windows and tables `q10-*` of `evidence/windows.tsv` (plans r5, r7, r8). Paint `R1277`; the line is row 66 of `patch.txt`.
+
+| Word | What is counted |
+|---|---|
+| players | human players (`L24998`, `SESSION-387`) |
+| monsters | the list of all actors on the map, `[L00240]` (`R0197`, `R1369`): the computer's units, the heroes and all other units of the players (`AI-1470`) |
+| buildings | the first list of the world object `[server+0x14]` (`L26435`, `L26436`) |
+| corpses | the list of the dead, `+0x0c` (`R0197`) |
+| sacks | the list of sacks on the ground, `+0x08` (`L26437`, `L26438`) |
+| cpu | server `+0x15c` / 10 |
+| cpu avg | server `+0x164` / `+0x168` / 10 |
+| map | the name of the chosen map, main window `+0x6b4` |
+
+- **Time.** `R0147` measures each world step with the system's clock in ms and adds the times of 16 steps. The sum becomes the present value; it is also added to a total, and the number of such groups goes up. Paint and network work outside the step
+  are not in it.
+- **Per cent.** 16 steps last about one second at the ordinary speed (`ANIM-280`), so ms / 10 is a per cent there. At a faster pace the number is too small, at a slower one too large.
+- **Average.** Since the server object was made (`R0512` sets the four fields to 0), not over a last minute.
+- **Items in a sack** are not counted; a sack is one.
+- **Drawing.** The loop of a server without a player, `R0455`, paints the panel in one of 16 steps, when the step number is 1, the focus mark `+0xbc` is set (`SESSION-477`) and the panel object `+0x39c`
+  exists.
+
+**Confidence.** High for the lists and the arithmetic. Medium for the drawing: a paint asked for by the system was not searched for, and the focus reading of `+0xbc` is that of `SESSION-477`.
+
+**Unknown.** Whether outposts stand in the list of buildings.
+
+**Extends.** `SESSION-400`, `SESSION-387`, `SESSION-477`.
+
+### SESSION-494
+
+Windows and tables `q11-*` of `evidence/windows.tsv` (plans r5, r8).
+
+- **The list.** It belongs to the main window (`+0x334`) and lives as long as the program. `L24228` frees the old rows and makes one for each present human player, with a copy of the name and three flags (`L24918`). It has four callers: the opening of
+  the window (`L26439`) and three messages in play (`MENU-586`).
+- **End of a game.** No routine empties the list then. The rows of the last making stay in memory. `L26440`, which frees them all (one row: `L26441`), has one caller, the end of the main window `L26231`.
+- **No old row on the screen.** The window is made only right after the rows, in the same arm.
+- **The players themselves.** `R1301` clears the map view. With 1 it deletes every player; the end of a mission, `R1283`, and most other callers pass 1. `R1283` makes the call only when the client's line
+  has data or a neighbour (`L06708`) and the mode is not 3 (`MISSION-LOAD-060`). With 0 only the computer's players go: so in the arm at `L26442` for a network client
+  and in one case of the arm at `L26443`.
+- **Relations.** They lie in the player's own record and go with it; a new game brings its own.
+
+**Confidence.** High for the list, its callers and the two ways of `R1301`. Medium that every way out of a network game passes `R1283`: the ways after a lost connection were not all followed.
+
+**Unknown.** The list after a lost connection. Run: two EN originals; the host ends its program in play; the client starts a second game and opens Diplomacy.
+
+**Extends.** `MENU-586`, `MENU-680` (the list widget of the window; it agrees), `AI-1611`, `MISSION-LOAD-060`.

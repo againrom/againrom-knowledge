@@ -53,3 +53,11 @@ once word at+0xb4. It publishes separate compiled records. No direct access
 to the opaque+0x40..0x7f span is demonstrated in this block; forwarded key
 pointers, unexpanded calls and other aliases prevent a global no-use claim.
 — TRIG-BIND-063
+- First game: script numbers of units, groups, players and structures are whole 32-bit numbers; 0, negative and large ones are ordinary, and two different ones never fall together. A unit numbered 10001 or more cannot be named by a script (TRIG-383, High).
+- First game: triggers share a condition or an instant they both name. Each condition is worked out once in a pass, also when no trigger names it (TRIG-384, High).
+
+- First game: no list or table of a running script goes into a save: the script's archive routine moves fixed fields, and no call of the containers' writers was found (Medium). They are built again from the map, and a running script does not change them (Medium). One keyed table class of the script is never made (TRIG-388, High / Medium, amending SAV-2006).
+
+## Readings of routines without a claim, part t (first game)
+
+- First game, LOAD: the script finds a dead unit still, because the list of dead is one source of its number table. A name that is gone drops the condition or instant, and later conditions move up a slot, off their saved values, which the next pass writes anew. The fired-once flags are kept by the trigger's place and do not move (TRIG-403, High / Medium).

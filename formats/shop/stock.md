@@ -452,3 +452,13 @@ Each stock run fills 1024 doubles with exp(-x*x) for x from -1.6 to 1.6. Their o
 - First game: a Shop that nobody sets has a value limit of 10,000,000. The filler reads a copy of the limit that a LOAD does not restore, so a loaded Shop of a network map fills its shelves with the limit 10,000,000 (Medium: whether play can load such a map is Unknown) (SHOP-412, High / Medium).
 
 - First game, map shop: each customer has his own list of the goods, copied at entry, so another's purchase shifts none of his rows. Taking a good that is gone only sends him the shelf again; a take is cut to the pieces left. Empty goods leave the shelf at the end of a visit (SHOP-432, High).
+- First game: the arrays of goods, customers, men for hire and map data grow by an eighth of their size, at least 4 and at most 1024 places. New places are zero, no limit is tested, and taking rows out moves the rows behind to the front (SHOP-452, High).
+
+## Readings of routines without a claim, part s (first game)
+
+- First game, map shop: a good that another customer bought out stays as an empty cell without picture, number, price or hover text, and nothing can be taken from it (SHOP-463, High).
+- First game: the enchantment columns 4 to 27 of the Magic table hold running totals in `Data.bin`. Only the `.csv` loader makes them from plain chances, with a negative or empty cell as 0. With a column of zeros all 100 draws fail and the item is not made (SHOP-464, High).
+
+## Readings of routines without a claim, part t (first game)
+
+- First game: a shelf's draw can take one kind many times. Drawn pieces that stack share one entry; pieces with effects, potions apart, stay separate. Plain arms get a new count by shape, at most 8 (SHOP-468, High).

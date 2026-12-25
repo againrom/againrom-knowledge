@@ -1696,3 +1696,85 @@ Sweep `evidence/census/catches.tsv` (exception tables of the image); windows `q6
 **Confidence.** High for the blocks, their routines and what they do. Medium for "unused": it is `VIDEO-113`'s premise.
 
 **Extends.** `VIDEO-113`, `VIDEO-135`, `SESS-238`.
+
+## Unread routines at L26095 to L26096 (EXP-0797)
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| VIDEO-190 | ROM1: after Alt+Tab one routine of the live display brings the picture back: the show step sets the mode again and restores the primary surface. The other pictures stay in system memory. The second display class has no part (Medium). | High / Medium | ● active (branch candidate) | [EXP-0797](../experiments/EXP-0797-unread-o/) |
+| VIDEO-191 | ROM1 sounds: `SfxN` stands at place N of `SfxCount` + 1 places. No sound is silent for units, spells and shots; fixed numbers are not tested (Medium). No number is compared with the table's end. | High / Medium | ● active (branch candidate) | [EXP-0797](../experiments/EXP-0797-unread-o/) |
+
+### VIDEO-190
+
+Windows `q6-*` of `evidence/windows.tsv` (plan r4); censuses `q6-callers` (84 routines), `q6-lost-callers`; the message list `q6-messages`.
+
+- **Who restores.** `R0351` shows a rectangle. When the primary surface is lost it sets the exclusive level and the mode, calls the surface's restore and asks again, until it is there (`SESS-338`). It draws nothing while the main window has no focus: the word `+0xbc`, cleared by `R0230`, set by `R0221`.
+- **What is kept.** The two pictures the game draws into are made with the flags 0x840, a plain surface in system memory (`R1691`). Such a surface does not get lost, and no routine of the live display clears it or draws it anew after the return. The system's paint message (`R1479`) and the next frames copy it to the screen.
+- **Mode.** `R1692` sets the mode at the start only (`VIDEO-111`). The size never changes: the main window answers 12 messages and none is a change of size, of the display or of activation.
+- **A second test.** `R0358` and `R1688` test another surface for a loss and restore it. All their callers stand in the map view's arm for the second class and in `R0355` and `R0356`, which only that arm calls (`VIDEO-113`).
+- **The second class.** Of its 84 routines no one cites, 82 are called or stored somewhere. Every one of those places is in the class's own range, in its class tables, in an unwinding stub, once in the end of the display behind the same bit (`L26812`), or in the picture-file helpers at `L24640..L26813`, whose chains end in the class or in a routine with no direct call. None is in live code.
+
+The 84, by address: `L26814`, `L26815`, `L26816`, `L26817`, `L26818`, `L26819`, `L26820`, `L26821`, `L26822`, `L26823`, `L26824`, `L26825`, `L26826`, `L26827`, `L26828`, `L26829`, `L26830`, `L26831`, `L26832`, `L26833`, `L26834`, `L26835`, `L26836`, `L26837`, `L26838`,
+`L26839`, `L26840`, `L26841`, `L26842`, `L26843`, `L26844`, `L26845`, `L26846`, `L26847`, `L26848`, `L26849`, `L26850`, `L26851`, `L26852`, `L26853`, `L26854`, `L26855`, `L26856`, `L26857`, `L26858`, `L26859`, `L26860`, `L26861`, `L26862`, `L26863`, `L26864`, `L26865`,
+`L26866`, `L26867`, `L26868`, `L26869`, `L26870`, `L26871`, `L26872`, `L26873`, `L26874`, `L26875`, `L26876`, `L26877`, `L26878`, `L26879`, `L26880`, `L26881`, `L26882`, `L26883`, `L26884`, `L26885`, `L26886`, `L26887`, `L26888`, `L26889`, `L26890`, `L26891`, `L26892`,
+`L26893`, `L26894`, `L26895`, `L26896`, `L26897`.
+
+**Confidence.** High for the show step, the flags of the two pictures, the messages and the census. Medium for "no part": it rests on `VIDEO-113` and, for the named routines, agrees with `VIDEO-135`. `VIDEO-113` says that the bit which makes the class is never set. The bodies of the 84 were not read one by one.
+
+**Unknown.** Whether the whole screen is right at once after the return, or fills with the next frames. Run: `rom.exe` in full screen, a campaign mission standing still; Alt+Tab away and back; read the first pictures.
+
+**Extends.** `VIDEO-135`, `VIDEO-113`, `VIDEO-111`, `SESS-338`, `MENU-401`.
+
+### VIDEO-191
+
+Windows `q12-*` of `evidence/windows.tsv` (plan r7); censuses `q12-uses`, `q12-callers`.
+
+- **The table.** `R0585` reads `SfxCount` and then `Sfx1` to `Sfx<SfxCount>`. A name that is missing or empty leaves 0 at its place. A name above the count is not read. Only names are kept; the sound itself is read at its first use (`L26898`).
+- **Four banks of voices** for units with a voice stand beside it, two sets of 12 places each. They are made before the program's start.
+
+| Who asks | Number | Sound missing |
+|---|---|---|
+| the five sounds of a unit that is no hero, `R0573`, `R0575` | from the unit's kind; 0 is no sound | silent |
+| spell cast, `L13062` | 500 and the picture's number | silent |
+| spell and hit messages, `L13638`, `L26899` and the arm before | 500 and the picture's number | silent; picture 51 never has a sound |
+| one kind of shot, `L26900` | 551 | silent |
+| a unit's reply, `R0578` | a bank | silent |
+| buttons, panels, the figure, windows of a mission, river, fire, birds | fixed numbers up to 100 | not tested: the player `R0386` reads the sound's record through address 0 |
+
+- **Past the end.** `L14378` and all other places take the address without a test. A unit's kind or a picture with a number above `SfxCount` takes the memory behind the table as a sound.
+- **Without a sound device** `R0386` returns before it touches the record, so then nothing happens in any of the cases.
+- **Freeing.** `L23745` frees the sounds, the table and the banks.
+
+In the shipped `sfx.reg` every number a unit's kind names has a sound (`REG-SFX-057`).
+
+Parts: `L26901`, `L26902`, `L26903`, `L26904`, `L26905`, `L26906`, `L26907`, `L26908`, `L26909`, `L26910`, `L26911`, `L26912` (the table and the banks, made and ended).
+
+**Confidence.** High for the table, the tests of the units, spells and shots, and the player. Medium for the row of fixed numbers: the places were taken from the census of uses, and the ambient routine was not read whole.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `REG-SFX-057`, `HERO-319`, `ANIM-314`, `VIDEO-135`.
+
+## Unread routines at L25859 to L25860 (EXP-0800)
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| VIDEO-205 | ROM1: a sound buffer the system takes away is never restored. The music service tests no answer: a refused lock is written through, a refused position leaves an unset number (fault or silence: Medium). | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
+
+### VIDEO-205
+
+Windows `q11-*` of `evidence/windows.tsv` (plan r12); calls of the sound objects in L24396 to L26913.
+
+- **Lost buffer.** No call of the sound code uses the system's Restore: slot `+0x50` has no row in L24396 to L26913 in `evidence/census/slotq3.tsv`. The two places that ask a sample's state look at the bit "playing" alone (`L26914`, `L26915`). So a lost sample stays silent for the rest of the run, or until its record is made anew.
+- **Music, lock.** The service `L13584` and the start of a list entry `R1232` ask for half of the buffer and copy the sound to the address that comes back. The answer of the call is not looked at. When the lock is refused, the address is whatever the system left there,
+  or an unset word: silence, or an access error.
+- **Music, position.** The service takes the play position without a look at the answer. After a refusal the number is an unset word of the stack. It then decides which half is filled: a half can be missed or filled early, and the end of a track found at a wrong time.
+- **Music, start.** The answer of the start is not looked at. The player counts as started, and its service runs on.
+- **Refused at the making.** A refused music buffer leaves the pointer 0 (`L26916`). Every entry of the player tests it first, so there is no music and no text (`SESS-333`).
+- **Unread helpers.** `L26917` hangs the service into the main window, `L26918` takes it out, `L26919` computes its period. `L26920` has no caller.
+
+**Confidence.** High for the missing call and the untested answers. Medium for what follows: it depends on the system, and nothing was run.
+
+**Unknown.** Whether a present-day system takes a buffer away at all. Run: EN original, music on; unplug or switch off the sound device, plug it in again; listen for the music and for a sample; note a fault.
+
+**Extends.** `SESS-333`, `MENU-584`.

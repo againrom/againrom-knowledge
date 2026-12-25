@@ -1,5 +1,24 @@
 # Overturn history
 
+## EXP-0796: a unit on the border of a map
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `TERR-PLACE-208` (the refusal and the deletion only; the cells, the tiles, the block values and the census of four placements stand) | Verbatim: "by static read the loader's seat call returns 0 on a ring cell, after which the listing logs and deletes the actor" | Medium | [EXP-0796](../experiments/EXP-0796-unread-n/EXP-0796.md), TERR-408 | `R1145` puts the cell through the clamp `R0290` before the test `R1287`, also with radius 0. The unit is seated on the nearest cell inside 8..size-9; only a blocked or taken cell there deletes it. | REFUTED |
+
+## EXP-2392: the default name of a hero, and the cut of the message log
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-6552` (the random name only; the empty name, the figure, the difficulty, the clan line and the return stand) | Verbatim: "A default name becomes a random one", "a default name is replaced by a random one of the list `npcnames`" and "so the page opens with a random name." | High | [EXP-2392](../experiments/EXP-2392-unread-2n/EXP-2392.md), R2-ENGINE-6791 | `L2.01117` asks the text table for the fixed number 0x14, and `L2.01929` returns the line of that number without a draw. The RU routine is the same but for a field offset. R2-ENGINE-285 holds. | **REFUTED** — partially retracted |
+| `R2-ENGINE-6676` (the cut of a long text only; the blank for a line break, the limit of rows and the second way in stand) | Verbatim: "long text is cut at the log's width" | High | [EXP-2392](../experiments/EXP-2392-unread-2n/EXP-2392.md), R2-ENGINE-6795 | The wrap `L2.01260` breaks at blanks only. One word wider than the log is neither cut nor dropped; it takes a row of its own. | **REFUTED** — partially retracted |
+
+## EXP-2395: the returns of the second game's LOAD
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-723` (the word "only" and the count of three returns; the three cases named, the ignored return in the load entry, the missing tests and the keys stand) | Verbatim: "returns 1 only on open failure, magic or version below 0x0BAD0002" and "High for the three returns of `L2.00289`" | High | [EXP-2395](../experiments/EXP-2395-unread-2q/EXP-2395.md), R2-ENGINE-6880 | The clause `L2.24465` of the same body catches an archive exception, deletes it and returns 1 too. | **REFUTED** — partially retracted |
+
 ## EXP-2388: the client's row of the map list
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
@@ -1972,3 +1991,9 @@ on evidence already committed.
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
 |---|---|---|---|---|---|
 | `TOWN-715` (the clause on the walk for pointer messages only; the capture, the show and hide, the return to the town and the panel stand) | Verbatim: "With no capture the walk `R0642` offers them in list order to each child whose rectangle holds the point, until one returns nonzero." | High | [EXP-0792](../experiments/EXP-0792-unread-j/EXP-0792.md), MENU-636 | For messages 0x200 to 0x206 and 0x400 the walk calls the first child whose rectangle holds the point and leaves the loop after that call, also after a zero result (`L06297..L25258`). The view's own slot follows. | **REFUTED** — partially retracted |
+
+## EXP-0802: equal pieces of a shelf's random draw
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `SHOP-DUP-028` (the clause on random draws only; the compare, the stack rule, the callers of `R1743` and the merge of potions and returned pieces stand) | Verbatim: "Randomly drawn stock is never deduplicated", "Random draws from `R1711` use plain `CObArray::Add`" and "Randomly drawn equals remain separate" | High | [EXP-0802](../experiments/EXP-0802-unread-t/EXP-0802.md), SHOP-468 | `R1711` hands each drawn piece to `L13166` (`L26171`). That routine walks the drawn list, asks `R0928` for an equal entry when the piece stacks, adds the count to it and deletes the piece (`L26172..L26173`). Only a piece that does not stack is appended beside an equal one. | **REFUTED** — partially retracted |

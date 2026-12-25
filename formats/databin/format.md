@@ -262,3 +262,19 @@ The table is DAT-CELLTEXT-033. Letter case counts except in `Spell Target`, `Del
 - First game: a damaged `Data.bin` is closed, and the next start reads it again over the tables. A save is closed before its world is built, so a failed build leaves no save file open (DAT-104, High / Medium).
 
 - First game: the shipped `Data.bin` cut off at any place is refused, since the last thing in the file is a text and a text notices the end. The groups before the cut stay in memory (DAT-106, High).
+- First game: units, humans, buildings, items and spells keep the address of their row. A table changes its length only while the tables are read, before any world exists (Medium: direct calls) (DAT-121, High / Medium).
+- First game, `.csv` tables: a line under 2 characters (12 in Materials and Shapes) or starting with `;` takes no row; `rem` leaves an empty row in Spells, Units and Humans; `goto` in Units goes on at row 26. Missing last cells are 0, empty ones -1 (0.0 in Materials and Shapes). Materials and Shapes hold 16 and 5 rows; a longer file writes past the end (DAT-122, High / Medium).
+
+## Unread routines of the client, seventh part (first game)
+
+- First game multiplayer: a kill of a non-humanoid creature pays its whole XPvalue in gold to the killer's Player, if the killer is a humanoid or a hero. The creature's owner is not asked and loses nothing. A creature that kills pays nobody (HERO-349, High).
+
+## Readings of routines without a claim, part s (first game)
+
+- First game: LOAD of units, persons, buildings, spells, armour, shields and weapons, a spell by number and the effect kinds use a row number without comparing it with the count. A search by name, a new building and class Item compare it (DAT-136, High for the readers named; the effect of a missing row: Medium).
+- First game: `World.res` is opened once, only when no loose `World\Data\Data.bin` stands, and stays open to the end of the program. After a loose `Data.bin`, `ai.reg` and `map.reg` come from another archive or a folder, else defaults apply (DAT-137, High; the last sentence: Medium).
+- First game: the enchantment columns 4 to 27 of the Magic table hold running totals in `Data.bin`. Only the `.csv` loader makes them from plain chances, with a negative or empty cell as 0. With a column of zeros all 100 draws fail and the item is not made (SHOP-464, High).
+
+## Readings of routines without a claim, part t (first game)
+
+- First game: an empty `Data.bin` row has no name and no number list. Weapon, armour, shield and magic item makers do not refuse row 0 and read near address 0 (crash Medium); building and spell makers refuse it (DAT-141, High / Medium).

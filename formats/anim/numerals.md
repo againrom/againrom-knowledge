@@ -87,4 +87,8 @@ first. Levels 2j and 2j+1 give the same colour. — ANIM-501
 
 ## Unread routines of the client, third part (first game)
 
-- First game damage numerals: no limit of number. They are drawn oldest first; each leaves 1000 ms of wall clock after its start, at a paint, even while the world stands. A map change or a LOAD drops all. One of a deleted unit runs on (Medium) (ANIM-635, High / Medium).
+- First game damage numerals: no limit of number. They are drawn oldest first; each leaves 1000 ms of wall clock after its start, at a paint, even while the world stands. A map change or a LOAD drops all. One of a deleted unit runs on (Medium) (ANIM-635, High / Medium, amended: ANIM-725).
+
+## Dialogs, pages and settings of the client, unread routines (first game)
+
+- First game: a shot asks for its target by number, so a new thing under that number gives it a new aim. A deletion counts the selection anew; the walk of the map things also drops an armed command. A damage number keeps the address of its unit and reads freed memory until its second is over (what is seen: Medium). Other holders were not read (ANIM-725, High / Medium, amending ANIM-635 and UNIT-847).

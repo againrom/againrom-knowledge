@@ -76,3 +76,5 @@ remain Unknown. This P allocation is distinct from M and the editor map E.
 — TERR-METALIFE-175
 
 The light-path selector word `L10964` has 12 direct references, all instruction operands; its two direct writes store 0 and OR 1, so no direct write sets bit 1. Three base loads of `L01509` (that address plus 0x80 is the word) and its pushed callees are unread, so the claim is Medium; the bolt draw's native framebuffer words are Unknown (`MAGIC-738`).
+
+- First game: the extra records of cells stand in a table of 100 chains, found by the cell number, one record per cell at most and without a limit. A record that becomes empty is taken out (TERR-423, High).

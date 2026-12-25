@@ -117,4 +117,8 @@ SAVE, took the actor's own value at LOAD; the goblin's prototype value 30 was ov
 
 ## Unread routines of the client, fourth part (first game)
 
-- First game map things share one operation table. Wooden bridges and shots have an empty shadow slot; sacks and shots have empty bar and minimap-mark slots. The paint never asks a sack for a bar. Other drawers of these: not searched (Medium) (UNIT-846, High / Medium).
+- First game map things share one operation table. Wooden bridges and shots have an empty shadow slot; sacks and shots have empty bar and minimap-mark slots. The paint never asks a sack for a bar. No other slot call or sheared draw gives a wooden bridge or a shot a shadow, or a sack or a shot a bar or a mark (UNIT-846, High / Medium, amended: UNIT-907).
+- First game: the pictures of map objects and units are loaded once for each file and shared; structures and shots load them for each kind. File and parent numbers are not tested, and a parent must stand before its children (UNIT-891, High).
+- First game: units, shots and structures stand in their lists by `ID`, map objects by their place in the file. In the first three the later of two records with one ID wins, one without an ID is written before the list, and a hole is an empty place. A person of the types 0x20 to 0x3f that names a hole is made and then read through address 0 (UNIT-892, High).
+- First game: 14 routines that would write the class name of a picture, a unit, a sack, a shot, a player or a base control are not asked by play, an error or a start option (a computed call: Medium) (UNIT-906, High / Medium).
+- First game: one painter calls each of the shadow, bar and minimap slots of map things. By no slot call or sheared draw does a wooden bridge get a shadow, or a shot a shadow, bar or mark; a sack has a shadow, no bar and no mark (sight: Medium) (UNIT-907, High / Medium, amending UNIT-846).

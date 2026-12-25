@@ -546,3 +546,22 @@ outside the map is moved to the nearest one inside its border. — MISSION-286, 
 
 - First game: in a section of rows of a mission's `.ini` file (`Outposts`, `Items`, `Humans`, units) a line is passed over only when it has both `=` and `{` with `=` first. A line with `=` and no `{` is a row, with the whole text up to `;` as its name (MISSION-306, High).
 - First game: kills by kind are not kept for the unused `Stats.lst`. Each player's number of killed monsters is kept, saved and shown on the character page (MISSION-307, High).
+- First game campaign lists: documents and map markers refuse a second entry with the same number; side missions and the top ten do not. A doubled side mission shows one card, since only the first copy is marked (MISSION-316, High).
+- First game: the table of persons has the places 0 to 255; a section that `npc.reg` lacks is an empty place. Only the search for a unit in play tests for it; dialog, portrait, map, hire and companion read through address 0 (what follows Medium) (MISSION-317, High / Medium).
+
+- First game: a group that a script turns into an outpost's stock is counted by class and by the low byte of the row: Units first, then Humans, by sixteens of the row number. Rows 256 apart would count as one kind (Medium that such rows are met) (MISSION-321, High / Medium).
+
+## Unread routines of the client, seventh part (first game)
+
+- Map file unit on a border cell: moved into 8..size-9, then tested; only a taken or blocked cell removes it (ROM1, mission and multiplayer). ROM2 EN moves it too, but with Session +0x74 set a row under 12 is refused (R2-ENGINE-2094) (TERR-408, High / Medium).
+- First game outcome pages, EN letters: with no Alt, V (either case) presses Victory; only small e, l press Exit, Load Game; Continue has no working letter. At opening Enter presses Victory or Exit. RU letters: Medium (MENU-656, High / Medium).
+- First game: "Rating" in the unused statistics file is the hero's field for what a kill of a creature is worth. A person's is never set, so "Best Rating" should have no row (inferred; stores by a computed address: Medium). Whether a page shows the field was not searched (MISSION-351, High / Medium).
+
+## Readings of routines without a claim, part s (first game)
+
+- First game, key `Humans` of a mission's `.ini` file: no limit of rows. People are seated in file order after the party; one without a free cell is deleted without a message (MISSION-336, High; made again at a new seating of the party: Medium).
+
+## Readings of routines without a claim, part t (first game)
+
+- First game: when the world is emptied each thing leaves its list before it ends, and an end that reaches map or script tests a pointer that is 0 once these are gone. No double end was found (UNIT-916, High / Medium).
+- First game: the sections of all missions' `.ini` files share one table without a limit. A replaced section stays in memory; the table ends with the session (MISSION-341, High).

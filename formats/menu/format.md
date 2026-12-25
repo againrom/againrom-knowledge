@@ -887,7 +887,7 @@ for the serial kind and belongs to the network game; no single-player route was 
 
 ## Waiting options, held gold, the first generator page and the demo (first game)
 
-After OK in Game Options the new values are in the view at once and their commands wait. A SAVE at that moment writes the values and not the effect of the commands. (MENU-484, High / Medium)
+After OK in Game Options the new values are in the view at once and their commands wait. A SAVE at that moment writes the values and not the effect of the commands. (MENU-484, High / Medium, amended: MENU-693)
 
 A SAVE between the client debit of a gold drop and its command holds the whole purse. (SAV-1951, MENU-095, High / Medium)
 
@@ -943,7 +943,8 @@ Character page:
 Game list and connection pages:
 
 - Rows of the game list hold the session name, in byte order. No server start read adds dashes to a name, so a game on the own computer has no place of its own (Medium). The second list holds the players of the chosen game. After a new
-  search the same name stays chosen, else row 0. With nothing found the list is empty and Join is disabled. — MENU-556
+  search the same name stays chosen, else row 0. With nothing found the list is empty and Join is disabled. Of two games of one name the last
+  row is chosen (SESSION-475). — MENU-556
 - Escape stops a running search on the game list (Medium) and leaves the page open. On the serial, address and phone pages it returns to Select Connection; there and in the map dialog it is Cancel.
   — MENU-557
 - Connection kind, address and serial settings are kept in memory at Ok, before the connection is tried. The registry write follows at exit or before a cutscene; whether it takes effect is
@@ -971,7 +972,7 @@ The text "No Name" is copied once at start and no reader was found. No save gets
 
 - First game: a drop list of the serial page opens by its arrow button or by Down with the focus. Up, Down, Page Up, Page Down or a press moves the row; only Enter or a mouse release on the list takes it. A press outside keeps the old value, and Escape leaves the page (MENU-580, High).
 - First game: on the phone page Dial puts a new number first in the list before dialling, and a known one keeps its place. Delete drops the chosen row without a question, even with the focus on a button. A stored number over 63 characters would come back as the one before it (Medium) (MENU-581, High / Medium).
-- First game: the Load and Save dialogs list the saves by the last write time of the file, newest first. Files of one time have no order of their own, and a file without the save tag gets no row (MENU-582, High).
+- First game: the Load and Save dialogs list the saves by the last write time of the file, newest first. Files of one time have no order of their own, and a file with another tag gets no row, but an empty file does (MENU-582, High, amended: MENU-677).
 - First game: a press in a text line sets the caret and drops the selection, and a drag selects. A typed letter deletes the selection first, even if it then finds no room. A drag back over its start leaves letters selected (MENU-583, High).
 - First game: the music buffer holds 8 s, or 4 s with under 24,000,000 bytes of physical memory (times Medium), and the pointer poll refills it by halves. Concluded from this: a pause under about half of it is not heard, one of the whole buffer or more repeats old sound, and between the two it depends on the play position. Tracks join with no silence added (MENU-584, High / Medium).
 - First game: the map search of the map dialog runs in a thread of its own while the list can be used. Ok, Cancel and the start by message 0x45e tell the thread to stop and wait for it without a limit; it asks once per file (MENU-585, High / Medium).
@@ -986,7 +987,7 @@ The text "No Name" is copied once at start and no reader was found. No save gets
 - First game: the main menu reads its 18 pictures and its sound from the archives each time it opens and frees them each time it closes. A missing picture ends the program, a missing sound is silent (Medium) (MENU-607, High / Medium).
 
 - First game: message 0x427 opens the page of picture logos, and no found instruction sends it (Medium). It would show Buka, Nival, Allods and Intro, then the main menu; no route read shows `Web.bmp` or the four splash pictures. The hall of fame is another page: message 0x429, bit 0x1000 of the state word (MENU-624, High / Medium, amending SESS-337; MISSION-181 is partially retracted).
-- First game: a window that is freed frees its inner windows first to last and does not tell its parent; the caller takes it out before. The 84 class tables found to reach the common teardown end there. No route to a freed window was seen (Medium) (MENU-625, High / Medium).
+- First game: a window that is freed frees its inner windows first to last and does not tell its parent; the caller takes it out before. The 84 class tables found to reach the common teardown end there. No route to a freed window was seen (Medium) (MENU-625, High / Medium, amended: MENU-690).
 - First game: in a mission a right press, release or double click on the pack strip does nothing and does not reach the map under it. The buttons and the roster of the Inn and the documents page have no hover text of their own (MENU-626, High).
 
 ## Unread routines of the client, third part (first game)
@@ -1015,3 +1016,31 @@ The text "No Name" is copied once at start and no reader was found. No save gets
 - First game Sound Options: after Esc the player goes on posting title and time; no arm that was read uses them, and the page's own is empty, so no time is shown. A seen effect of Esc against OK: none found (Medium) (MENU-634, High / Medium).
 - First game: a held mouse button repeats in 7 of 96 window classes: characteristics panel, pack, two item strips of the shop, spell book, text box, scroll bar. The panel acts on the button now under the pointer (MENU-635, High / Medium).
 - First game: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map should scroll under the pack while the right button is held (Medium) (MENU-636, High / Medium).
+- First game: a press goes to the first inner window under the pointer and the walk ends there, so a change of the list by that press skips and repeats nothing. A key or notice walk reads length and address again at each step and can pass one window over after a removal (MENU-664, High / Medium).
+
+- First game: the end of a dialog gives memory back; no message, setting or pointer call is in it. One end among 60 class tables, the school room's cell view, stops its sound; the end of the map dialog also closes the handle of its search thread (MENU-674, High / Medium).
+- First game: the pages and panels under the root window are made in one routine at the start and deleted with the main window. Of 32 ends read eight stop sounds and none stores an entry (MENU-675, High / Medium).
+- First game: neither the clean-up at a map end nor the reset of a LOAD disarms a pressed command. The armed command and the lit cell of the command panel stay until a click that selects or orders, the right button or a command without a target (in play: Medium) (MENU-676, High / Medium).
+- First game, Load and Save: file name and title (256 bytes) are neither cut nor counted. An empty save shows the title of the file read before it; a file that cannot be opened faults (Medium) (MENU-677, High / Medium, amending MENU-582).
+- First game, map page of the host: a map found just before Ok or Cancel still reaches the page (order of delivery: Medium), because the page waits for the search before it posts its closing message. All entries are freed with the page (MENU-678, High / Medium).
+
+## Unread routines of the client, seventh part (first game)
+
+- First game phone page: Dial is always on, even with an empty number. Answer is off if music.res was missing at start and the video archives were not. Without a modem neither is switched off (Medium) (MENU-654, High / Medium).
+- First game Delete in Load and Save: afterwards the row that moved up is chosen, or the last one. A file that Windows does not delete gets no message: its row goes and is back at the next opening (MENU-655, High).
+- First game host map search: an .alm whose first record claims a length past some 60 bytes and holds them ends the program, as does an empty one (Medium). A right head with no map record or under two records is passed over with no text (SESSION-456, High / Medium).
+- First game outcome pages, EN letters: with no Alt, V (either case) presses Victory; only small e, l press Exit, Load Game; Continue has no working letter. At opening Enter presses Victory or Exit. RU letters: Medium (MENU-656, High / Medium).
+
+## Readings of routines without a claim, part s (first game)
+
+- First game: seven more routines of windows and text have no caller, and four that would write arrays to a file stand only in class tables (MENU-679, High; computed calls: Medium).
+- First game: a pointer set again restarts at frame 0, unless the same picture is noticed before the call. The pointer of a held thing has one frame and does not animate (MENU-681, High).
+
+## Dialogs, pages and settings of the client, unread routines (first game)
+
+- First game: a dialog closes once, at its first answer; a box or sheet would keep a later code. The main window never forgets the addresses of the loss page and of the film list, so a later window that gets such an address could act as they do (Medium) (MENU-689, High / Medium).
+- First game: a parent window remembers one former holder of capture and one of focus. In the two routines read, of 35 that take a window out, no way was found for a freed window to come back as holder (Medium); after three windows one over the other the lowest has neither (MENU-690, High / Medium, amending MENU-625).
+- First game, Sound Options during the two-second fade after Stop: a second Stop ends the music at once, Play ends the fade and sets the loudness of the slider, and a moved slider is stored but not heard until Play (MENU-691, High).
+- First game, map page of the host: each opening reads the folder anew and chooses the first map found, not the map of the former game. A map whose file goes after that stays in the list and can be chosen; the start then fails (Medium) (MENU-692, High / Medium).
+- First game: options are read from the registry at the start and not tested. A number outside its button group marks no row, and Ok stores it again. Play takes a wrong retreat value as 0, a wrong formation as 1, an autohealing value of 3 to 100 as that per cent of mana, and keeps the old value for any other (MENU-693, High / Medium, amending MENU-484).
+- First game: Load opens the chosen save by name only after the mission in play is torn down. A file gone, or without the save mark or with an old version, loads nothing and the mission is lost (what is seen: Medium). Save keeps the free number found at its opening and empties a file that has got this number since (SAV-2113, High / Medium).

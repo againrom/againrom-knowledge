@@ -75,3 +75,11 @@ arithmetic, invalid-placement decisions, shipped ranges and bounded Unknowns.
 — ALM-LOAD-320, ALM-OUTCOME-323, ALM-CORP-326
 
 - First game: the tile record's own size is ignored, the object record takes the height record's size, and the next header is read where the last read stopped. Missing tiles hold the bytes of the next record (TERR-337, High / Medium, amending ALM-TILEMAIN-121 and ALM-LOAD-320).
+
+## Readings of routines without a claim, part s (first game)
+
+- First game: the routines of `rom.exe` that make an empty map or copy one in memory have no caller, and the map signature has only reading users, so no map writer was found (TERR-433, High / Medium; computed calls and byte copies of a file were not censused).
+
+## Readings of routines without a claim, part t (first game)
+
+- First game, map file with two records of one kind: the size record and the planes are replaced by the second; structures, players, units, loot, casters, conditions and instants add up; the trigger list is replaced (TERR-438, High).

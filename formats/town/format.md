@@ -1001,3 +1001,16 @@ the focus (Medium). (TOWN-817, TOWN-207, MENU-124, High / Medium)
 
 - First game: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map should scroll under the pack while the right button is held (Medium) (MENU-636, High / Medium).
 - First game hero name field: every accepted letter and every Backspace plays one sound, Letter1, unless it still sounds. Letter2 and Letter3 are loaded and never chosen ("never": Medium) (TEXT-391, High / Medium).
+- First game: each new campaign begun in one run appends the places of `GlobalMap.reg` once more; the marks, hover and clicks take the first copy, so nothing changes on the screen and a changed file needs a restart (TOWN-902, High).
+- First game global map: mission cards are made anew at each entry. The last two characters of `title.txt` are always cut. A missing `title.txt` or `briefmap.txt` stops the entry: no card from there on (look after it Medium) (TOWN-903, High / Medium).
+
+- First game: the school reads its 62 figure pictures from the archive at each entry and frees them when the player leaves (TOWN-907, High).
+
+## Unread routines of the client, seventh part (first game)
+
+- First game: leaving the network character page cuts its four sounds, as on the other pages. Accept and Cancel sound at the press and leave at the release, so a fast click cuts them (Medium) (TOWN-897, High / Medium).
+- First game: the town and training pages free their pictures and sounds when closed and again at their end. Closing the training page frees the school view's too, closing the Shop the merchant view's (MENU-695, High).
+
+## Dialogs, pages and settings of the client, unread routines (first game)
+
+- First game, global map: on arrival the map closes itself within the same paint and then posts the start of the place. A click or key after that does nothing; one arrival gives one start (order of messages: Medium) (TOWN-932, High / Medium).

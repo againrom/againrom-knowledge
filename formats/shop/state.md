@@ -31,8 +31,9 @@ The full 28-row runtime-class population, including the unit/spell/effect side, 
 - Sell payment rounds the whole stack; displayed totals halve per unit and
   can exceed payment by `floor(qty/2)` for odd item prices.
 - Both sides share five trade places. Failed affordability stops the commit.
-- Randomly drawn stock is not deduplicated. Literal potions and returned
-  items use merging insertion; equal-code Potions ignore effect differences.
+- Drawn pieces that stack share one entry; drawn pieces with effects stay
+  separate (`SHOP-468`). Literal potions and returned items use merging
+  insertion; equal-code Potions ignore effect differences.
 
 These are the same lifecycle, rounding and duplicate rules specified in the
 sections above. Shop `+0x0c` is a varying price parameter, not durability.
@@ -45,3 +46,10 @@ generation occurs before mission 10, and mission 10 routes directly to mission 2
 generation uses weapons, armor, shields, spells, and six literal potions. The MagicItems name-filter
 routine has no live caller. `Quest Documents` also has price -1, below the live pool floor 0
 (`SHOP-DOC-029`).
+
+- First game: each cell of a grid for things holds one picture and a mark that it is right. A paint makes the picture when the mark is clear; the routes read clear it on a change of the list, the unit, the size or the place; no old picture was found (Medium) (SHOP-442, High / Medium).
+
+## Readings of routines without a claim, part t (first game)
+
+- First game, map shop: the shop's own goods on the table of a customer whose line is lost are deleted with it. The shelf keeps the lowered counts for everybody until the shelves are filled anew (SHOP-467, High).
+- First game: a shelf's draw can take one kind many times. Drawn pieces that stack share one entry; pieces with effects, potions apart, stay separate. Plain arms get a new count by shape, at most 8 (SHOP-468, High).

@@ -22608,7 +22608,7 @@ after loading a save of another program; party values are not facts of the origi
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SAV-2005 | ROM1 LOAD: worn slots, the two item fields and the pack ask only for class Item, so the reference read lets any item class into any slot. A reference may be the named class or one derived from it; 18 of 28 typed readers have no direct call. | High | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
-| SAV-2006 | ROM1: script lists and tables are not read from a save. The session's archive routine moves fixed fields only, and the eleven container readers have no direct call; no indirect one was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
+| SAV-2006 | ROM1: script lists and tables are not read from a save. The session's archive routine moves fixed fields only, and the eleven container readers have no direct call; no indirect one was found (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
 | SAV-2007 | ROM1: a LOAD from the menu deletes the running server with its session, then builds both anew. So the saved script registers are read on a LOAD over a running mission too, not only in a fresh process (Medium: one start routine). | High / Medium | ● active (branch candidate) | [EXP-0780](../experiments/EXP-0780-unread-world/EXP-0780.md) |
 
 ### SAV-2005
@@ -22652,6 +22652,8 @@ Windows `q13-*` of `evidence/windows.tsv`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `SAV-650`, `SAV-1106`, `AI-654`.
+
+**Amended.** `TRIG-388`: the third hash table (class table `L26174`) has no owner; the code that builds it is never called.
 
 ### SAV-2007
 
@@ -22946,3 +22948,111 @@ Windows `q10-*` of `evidence/windows.tsv`; census `q10-callers`; table `q10-tabl
 **Unknown.** Nothing the question asks.
 
 **Extends.** `SAV-2011`, `SAV-CLASS-033`.
+
+## Unread routines at L06464 to L25849 (EXP-0798)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2088 | ROM1 LOAD: every number of an armour or a shield comes from the save, over the values the maker set, but two: the row address is made again from the row number, and the byte `+0x4c`, a map shop's count of customers, starts at 0. | High | ● active (branch candidate) | [EXP-0798](../experiments/EXP-0798-unread-p/) |
+
+### SAV-2088
+
+Windows `q7-*` of `evidence/windows.tsv`; census `q7-callers`.
+
+- **Maker.** `L26175` (armour) and `L26176` (shield) run only when LOAD makes the class from its name (`R0920`, `R0921`). The base `R0884` gives count 1, an effect word 1 at `+0x4a`, and 0 to the row address `+0x3c`, `+0x40`, `+0x44..+0x46`, `+0x4c` and the row number `+0x0c`.
+- **Head.** `R0950`: `+0x04`, `+0x08`, the row number `+0x0c`, `+0x0e`, the position, `+0x14`, `+0x18`, `+0x1c`. The list of effects follows (`R0951`).
+- **Item.** `R0949`: price and count words `+0x40`, `+0x42`, the bytes `+0x44` to `+0x47`, the words `+0x48`, `+0x4a`.
+- **Own part.** `R1630` reads 22 bytes in one block: at `+0x52` for an armour, at `+0x50` for a shield. An armour has one byte more, `+0x50` (`L17048`).
+- **Made again.** The address `+0x3c` is taken from the table of Armors or Shields by the row number, without a test of the range (`SAV-1088`).
+- **Not saved.** The byte `+0x4c`. A map shop adds 1 to it for each customer whose lists hold the thing (`SHOP-432`); after a LOAD it is 0. Between the fields only filler bytes keep what the memory held.
+- **No caller.** `L26177`, `L26178` and `L26179`, which would read an object of a named class, are called by nothing.
+
+**Confidence.** High: makers and readers were read whole.
+
+**Unknown.** What the count does to a thing saved while a customer is in the shop was not read.
+
+**Extends.** `ITEM-SAVE-014`, `ITEM-374`, `SAV-2011`, `SAV-1088`.
+
+## Unread routines at L25859 to L25860 (EXP-0800)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2098 | ROM1: of the client's classes of pictures, bridges, sack, unit and shot, only the screenshot's CDib is on the list of names. A file that names another of them gets the archive error, never the object. | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
+
+### SAV-2098
+
+Windows and rows `q2-*` of `evidence/windows.tsv` (plans r2 to r4).
+
+- **Records.** CMousePointer, CA16, CGamePalette, CGameBitmap, CSprite16, CSprite256, CBmp64k, CBmp256, CBridge, CVerticalWoodenBridge, CHorisontalWoodenBridge, CBackPack, CUnit, CAirUnit and CProjectile have a class record (`L25722`
+  to `L26180`, `L26181` to `L10353`). Its schema is 0xffff and it has no maker. No start-up routine hands one to `L24962`.
+- **In a file.** The reader looks the name up in the list and finds nothing. By `SAV-2011` that is archive exception 6, and nothing after it is read.
+- **CDib.** Its record `L26182` has size 0x38, schema 0 and the maker `L24631`. `L26183` registers it before the main routine. It is one of the seven classes of schema 0 of `SAV-SERPOP-047`. Its stream slot `L24627` reads and
+  writes a bitmap file.
+- **Play.** The program asks an object for the names CUnit, CStructure and CAirUnit. The records of the pictures, the bridges and the sack are used only by their own short getters `L26184` to `L26185`, `L26186`, `L26187`, `L26188`
+  and as the base of another record.
+
+**Confidence.** High for the records and the missing registration. Medium for the end of the LOAD, as in `SAV-2011`, and for a save that names CDib: the reader of a field then tests the class, and no such save was read.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SAV-2011`, `SAV-SERPOP-047`, `TEXT-371`.
+
+## Unread routines at L25878 to L06030 (EXP-0804)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2118 | ROM1 LOAD: a field that names a thing accepts its class and classes derived from it; another kind raises archive error 6. A place for a worn thing takes any item. 18 of the 28 class readers have no caller. | High | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
+
+### SAV-2118
+
+Windows `q7-*` of `evidence/windows.tsv`; censuses `q7-callers-L05928`, `q7-callers-L26189`, `q7-callers-L08346`.
+
+| Class asked for | Reader | Fields and lists |
+|---|---|---|
+| Item | `R2291` | Unit `+0x68`, `+0x74`, `+0x78`; twelve worn things of a Humanoid (`R0954`); lists of goods (`R0953`) |
+| Diary | `L08077` | Humanoid `+0x1e4` |
+| Spell | `L08325` | Weapon `+0x80`; the spell book's list (`R1584`) |
+| SpellEffect | `R1124` | SpellTransport `+0x44`; the world's effects (`R1109`) |
+| AreaEffect | `L08906` | SpellTransport `+0x48` |
+| Effect | `L08128` | effects of a unit and of an item (`R0951`), and two more |
+| Unit | `L08346` | lists of units (`R1341`, `R1143`); the packed character (`R1378`) |
+| Player | `L08109` | the list of players (`R1558`) |
+| Building | `L19113` | the list of buildings (`R1591`) |
+| Sack | `L25380` | the list of sacks (`R1593`) |
+
+- **What it lets through.** The test walks up the classes (`SAV-774`). So the place of a weapon takes an armour or a plain item, and the list of units takes a Human. The class is not compared with the place.
+- **What it stops.** Any other kind: error 6 of the archive.
+- **Without a caller:** `L24864`, `L25786`, `L26189` (VirtualCaster), `L26190` (Humanoid), `L26191` (Human), `L26192` (PointEffect), `L26193` (SpellTransport), `L26194` (Spellbook), `L26195` (Effect_DirectDamage), `L26196`, `L18928`, `R1728`, `L26197`, `L26198`, `L26199` (three parts of a map shop), `L26177`, `L26178`, `L26179`. No dword of the data holds the address of one of them (`evidence/census/stored.tsv`).
+- **Elsewhere.** The library's table of names `L26200` asks for no class and takes everything; it has no direct call. Seven more calls of the common reader `L05928`, at `L26201` and in the library from `L26202` to `L26203`, were not read.
+- **Start only.** `L26204`, `L26205`, `L26206`, `L26207`, `L26208`, `L26209`, `L26210`, `L26211`, `L26212`, `L26213`, `L26214` and `L26215` put a class on the list of names (`SAV-2011`). `L26216` and `L26217` make an Outpost and a shop shelf; `L26218` gives the shelf's class.
+
+**Confidence.** High for the readers, their callers and the class each asks for.
+
+**Unknown.** What the game does with an armour in the place of a weapon. Run: EN original, a save of a hero with a weapon and an armour, the two references exchanged; LOAD it and strike.
+
+**Extends.** `SAV-774`, `SAV-1042`, `SAV-2011`, `SAV-2074`, `ITEM-204`, `HERO-170`.
+
+## Unread routines at L25865 to L25866 (EXP-0803)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2113 | ROM1: Load opens the chosen save by name only after the mission in play is torn down. A file gone, without the save mark or outdated loads nothing and the mission is lost (what is seen: Medium). Save keeps the free number of its opening. | High / Medium | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
+
+### SAV-2113
+
+Windows `q8-*` of `evidence/windows.tsv` (plans r4, r7); census `q8-load`.
+
+- **List.** The Load page (`R0737`) and the Save page (`R1221`) read the folder when they open. Nothing reads it again while they stand, except after their own Delete.
+- **Load, order.** Ok copies the file name. The arm at `L06707` tears the mission down (`R1283`), when one is open, and calls `R1284`. Only `R1305` then opens the file.
+- **Ways in.** The load key and the menus all go through the Load panel and message 0x419, the one caller of `R1284` (`MENU-282`, `SAV-1717`). From the title and the town there is no mission to tear down (`MISSION-LOAD-060`).
+- **File gone.** `R1305` returns 1 (`SAV-1643`) without a world and without a message of its own. `R1284` does not look at that. It asks its own server to join (`R0912`, `R0644`; the wait ends after 15 seconds at most). A refusal leads to the
+  message of the main menu (`MISSION-LOAD-061`). After an acceptance `R1578` opens the file again and reads; with nothing open `L23869` raises file error 6.
+- **Another file under that name.** It is loaded as it is. The title shown in the list is not compared. A file without the save mark or with an old version ends as a missing one does, with a line of text ("Invalid save file.", "Outdated save file.").
+  A file damaged behind mark and version was not followed.
+- **Save.** The number for a new save is chosen when the page opens (`MENU-472`). A file that gets this number afterwards is opened with the flags of a new file and is lost, unasked (emptying: Medium, `SAV-1628`). A listed file that has gone is made anew.
+
+**Confidence.** High for the order and the missing tests. Medium for what the player sees, since the answer of the join without a world was not read and nothing was run.
+
+**Unknown.** The answer of the join. Run: EN original, a mission in play, open Load, delete the chosen file outside the game, press Ok; note the screen and whether the main menu comes.
+
+**Extends.** `MISSION-LOAD-061`, `MISSION-LOAD-060`, `MENU-472`, `SAV-1628`, `MENU-282`, `SAV-1643`, `SAV-1717`, `MENU-677` (a file that is empty or cannot be opened when the list is read).

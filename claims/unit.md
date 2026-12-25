@@ -5005,8 +5005,8 @@ Windows `q7-*`; table `evidence/census/shapes.tsv` (groups `q7-*`, `q12-*`); cen
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-846 | ROM1 map things share one operation table. Wooden bridges and shots have an empty shadow slot; sacks and shots have empty bar and minimap-mark slots. The paint never asks a sack for a bar. Other drawers of these: not searched (Medium). | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
-| UNIT-847 | ROM1: a thing deleted from the map frees its own lists and children; a dressed unit also its worn-item records and its own two picture sheets, a shot its trail list. Pictures of the kind stay. No own memory left behind was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+| UNIT-846 | ROM1 map things share one operation table. Wooden bridges and shots have an empty shadow slot; sacks and shots have empty bar and mark slots. The paint never asks a sack for a bar. No other slot call draws these (UNIT-907). | High / Medium | ● active (amended, branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+| UNIT-847 | ROM1: a thing deleted from the map frees its own lists and children; a dressed unit also its worn-item records and its own two picture sheets, a shot its trail list. Pictures of the kind stay. No own memory left behind was found (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
 | UNIT-848 | ROM1: no size limit found for picture, record, palette and shot lists (Medium). A structure, or a unit of a type outside 0x20..0x3f, without a record is not made, told only under -trace. A map object code is read with no bound test. | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
 
 ### UNIT-846
@@ -5037,6 +5037,8 @@ Windows `q1-*` of `evidence/windows.tsv` (plan r1). Nine class tables of 22 slot
 
 **Extends.** `ANIM-575`.
 
+**Amended.** By `UNIT-907`: the slots' callers were searched in the whole program. No other slot call or sheared draw gives a wooden bridge or a shot a shadow, or a sack or a shot a bar or a minimap mark. The numbers of `+0x18` and `+0x1c` have no call.
+
 ### UNIT-847
 
 Windows `q2-*` of `evidence/windows.tsv` (plan r2).
@@ -5054,6 +5056,8 @@ Windows `q2-*` of `evidence/windows.tsv` (plan r2).
 **Unknown.** Whether another thing that aims at the deleted one keeps its address. Run: EN original under a debugger; kill the target of a flying shot and of a following unit; look for the freed address in their fields.
 
 **Extends.** `ANIM-163`, `ANIM-176`.
+
+**Amended.** By `ANIM-725`: a shot refers to its target by number, selection is counted anew, the walk clears an armed command, a damage number keeps the address. The other holders stay Unknown.
 
 ### UNIT-848
 
@@ -5130,3 +5134,165 @@ Windows `q8-*` of `evidence/windows.tsv`; census `q8-callers`.
 **Unknown.** Whether the client lets a player point at a destroyed shop. Run: `rom.exe`, a network map with a shop; destroy the shop, send a hero in, buy one thing, and read whether the shop page opens.
 
 **Extends.** `UNIT-547`, `SAV-1163`, `SAV-1370`, `UNIT-616`, `UNIT-STRUCTZERO-080`, `SHOP-213`.
+
+## Unread routines at L26095 to L26096 (EXP-0797)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-891 | ROM1: pictures of map objects and units load once for each file, shared by all kinds that name it. Structures and shots load once for each kind. No file or parent number is tested: one past the list, or a later parent, reads wrong memory. | High | ● active (branch candidate) | [EXP-0797](../experiments/EXP-0797-unread-o/) |
+| UNIT-892 | ROM1: units, shots and structures stand in their lists by `ID`: the later of two records with one ID wins, one without an ID is written before the list, a hole is an empty place. Map objects stand by their place in the file. | High | ● active (branch candidate) | [EXP-0797](../experiments/EXP-0797-unread-o/) |
+
+### UNIT-891
+
+Windows `q4-*` of `evidence/windows.tsv` (plan r3).
+
+| Things | What holds the pictures | Two kinds, one file |
+|---|---|---|
+| map objects | one record for each `FileN` (`L26705`, loader `R2112`), list `L25769` | loaded once |
+| units | one record for each `FileN` (`L26706`, loader `R1825`), list `L10415` | loaded once |
+| structures | each kind its own (`L26707`, loader `R1421`) | loaded twice |
+| shots | each kind its own (`R1422`, loader `R0604`) | loaded twice |
+
+- **When.** A drawing routine takes the record by the kind's file number, looks at its "loaded" word `+0x10` and loads at the first use (`L10880`..`L26708`, `L07263`..`L26709`).
+- **File number.** It is an index into the list of files. No user and no reader compares it with the number of files. A number past the end gives the memory behind the list. The default is the parent's number, or -1 without a parent: the dword before the list.
+- **Parent number.** The reader takes the parent's record at once, by its place in the list of kinds, only when the number is not -1 (`L07413`, `L07412`). A parent that comes later in the file is past the list, or an empty place: the read goes through whatever stands there, or through address 0, in the middle of the
+  loading. So parents must stand before their children.
+- **Freeing.** All four kinds of records have one release routine that frees the sheets and clears the word: `L26710`, `L25288`, `L26711`, `L26712`. A unit's kind also frees up to four palettes and four colour tables when it has palettes of its own (`L26713`).
+
+Ends of the records: `L26714`, `L26715` (object file); `L26716`, `L26717` (object kind); `L26718`, `L26719` (unit file); `L26713`, `L26720` (unit kind); `L26721`, `L26722` (structure); `L26723`, `L26724` (shot). `L26725` and `L26726` belong to a pointer picture, not to a unit.
+
+**Confidence.** High. The four readers, the loaders, the releases and the users named were read.
+
+**Unknown.** Nothing the question asks. The shipped files do not test it: their numbers are in range (`REG-KEY-045`).
+
+**Extends.** `UNIT-831`, `REG-KEY-044`, `REG-KEY-045`.
+
+### UNIT-892
+
+Windows `q5-*` and the four readers `q4-*` of `evidence/windows.tsv` (plan r3); census `q5-callers`.
+
+| List | Reader | Place of a record |
+|---|---|---|
+| map objects, `L10219` | `R1395` | the number of records read so far; the ID is kept in the record and not used for the place |
+| units, `L05326` | `R0395` | `ID` |
+| shots, `L16039` | `R0606` | `ID` |
+| structures, `L25771` | `R1400` | `ID` |
+| files of objects and of units, `L25769`, `L10415` | the same two readers | the place in the file |
+
+- **Growing.** A list grows to ID + 1 places and the new places are 0. A **hole** stays 0. The clean-ups (`R1367`, `L25289`, `R1366`, `L25290`) and the routine that makes the colour tables anew (`R1368`) pass over it.
+- **One ID twice.** For units, shots and structures the later record is stored over the earlier one. The earlier is in no list and is not freed until the program ends. Two map objects with one ID both stay.
+- **A thing that names an empty place.** A structure, and a unit of a type outside 0x20..0x3f, is not made; a shot is not drawn (`UNIT-848`). A unit of the types 0x20..0x3f, a person who wears things, passes that test by (`L16293`..`L26727`). It is made (`R0593`, table `L02468`) and keeps the number (`L02143`).
+  Its size (`R0586`, `L10957`) and its paint (`R0552`) take the record without a test, so they read through address 0.
+- **Map objects have no holes.** Each record goes to the place after the last, so no place inside the list is empty. A cell of the map with a number past the end is `UNIT-848`'s matter.
+- **Count too large.** A section that is not there gives the defaults of all keys, and the default of `ID` is -1. The comparison is signed, so the list does not grow and the record is written to the place before the list: the memory of the allocator. For map objects one more record is appended, with a file number of -1.
+- **Count too small.** The rest of the file is not read.
+- **Second reading.** The start step `R2048` reads the units each time it runs, without a clean-up before (`UNIT-831` names two message arms that run it). The list of files would then hold every file twice; the numbers of the file still point into the first half.
+- **The lists.** Seven lists are made empty before the program's own start and registered for a clean-up: `L26728`, `L26729`, `L26730`, `L26731`, `L26732`, `L26733`, `L26734`, `L26735`, `L26736`, `L26737`, `L26738`, `L26739`, `L26740`, `L26741`. Their makers, ends and deleting ends are
+  `L26742`, `L26743`, `L26744`, `L26745`, `L26746`, `L26747`, `L26748`, `L26749`, `L26750`, `L26751`, `L26752`, `L26753`, `L26754`, `L26755`, `L26756`, `L26757`, `L26758`, `L26759`, `L26760`, `L26761`, `L26762`; each frees only the block of addresses.
+
+**Confidence.** High. All four readers, the growth and the clean-ups were read.
+
+**Unknown.** Whether play runs the start step a second time (`UNIT-831`). What the player sees when a person's record is an empty place. Run: a copy of the install whose `units.reg` gives the record of one person type another free ID; a mission with a person of that type in sight; read what appears.
+
+**Extends.** `UNIT-831`, `UNIT-848`, `SESSION-415`.
+
+## Unread routines at L15031 to L15278 (EXP-0799)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-901 | ROM1: class slots answer what an object is: item, unit, humanoid, building, and for buildings outpost. Spells, effects and the sack answer no. No routine found asks a world object the item question (Medium). | High / Medium | ● active (branch candidate) | [EXP-0799](../experiments/EXP-0799-unread-q/) |
+
+### UNIT-901
+
+Windows `q6-*`; tables `evidence/census/kindslots.tsv` and `evidence/census/kindcalls.tsv`.
+
+| Slot | Yes (1) | Routine | No (0) |
+|---|---|---|---|
+| `+0x28` item | the four item classes `L04580`, `L04581`, `L04582`, `L04583` | `L26763` | `L26764` |
+| `+0x2c` unit | Unit `L00001`, Humanoid `L00002`, Human `L00003` | `L16247`, `L14949` | shared routine of the base |
+| `+0x30` humanoid | Humanoid, Human | `R0183` | `R0182` for a Unit, `L26765` |
+| `+0x34` building | Building `R0492`, Outpost `L17267`, Inn `L10143`, Shop `R0491` | `L19155` | `L16248` |
+| `+0x38` outpost | Outpost | `L25285` | `L26766` for the three other buildings |
+
+- **`+0x38` is a question only at buildings.** In the unit classes the same slot holds another routine.
+- **A sack** (`L04622`) is neither item nor building: it answers 0 four times.
+- **Who asks**, in the program part from `L23800` on: unit 15 places, humanoid 25, building 4 (`R0562`, `R0001`, `R0266`, `R0564`). The outpost question stands in `R0169`, which walks the list of buildings.
+- **The item question.** The three calls of slot `+0x28` there (`L26767`, `L26768`, `L26769`) open a file: they pass three values to a stream. So no routine found asks an object whether it is an item.
+
+**Confidence.** High for the answers: every class table was read. Medium for who asks: the census finds calls through a table loaded in the same routine, and tells the kind of object by the slot and the arguments.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `AI-1452`, `MAGIC-528`, `UNIT-649`.
+
+## Unread routines at L25859 to L25860 (EXP-0800)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-906 | ROM1: 14 routines that write a class name or description (pictures, unit, sack, shot, player, base control) are not asked by play, an error or a start option (computed call: Medium). The writer object they need is never made. | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
+| UNIT-907 | ROM1: one painter calls each of shadow, bar and minimap slot of map things. By no slot call or sheared draw does a wooden bridge get a shadow, or a shot a shadow, bar or mark; a sack has a shadow, no bar, no mark (sight: Medium). | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
+
+### UNIT-906
+
+Windows `q1-*` of `evidence/windows.tsv` (plan r1); census `evidence/census/slot10.tsv`.
+
+- **The routines.** `L26770`, `L26771`, `L26772`, `R2371`, `L26773`, `L26774`, `L26775`, `L26776`, `L26777`, `L26778`, `L26779`, `L26780`, `L06492` and `R0529`. Each stands at
+  slot `+0x10` of its class table and hands its class name, such as "CGamePalette", to a writer object (`L26781`, `L26782`). The picture classes add counts and sizes. `L06492` writes "CVisualObject" and stands in 96 tables, the base of the controls.
+- **Who asks.** One routine of the library, `L25724`, calls slot `+0x10` with a writer (`L25723`). Its only caller is `L25725`, which has no caller and stands in no table. The constructor of the writer, `L26783`, has no caller either.
+- **Census.** 25 computed calls go through slot `+0x10` in the whole code. The other 24 are calls on sound, picture and network objects of the system and on streams.
+- **Where a line would go.** `L26784` gives it to the system's debug output, or to a file when one is set. No line reaches the screen.
+
+**Confidence.** High for the bodies, the direct calls (rel32), the stored addresses and the calls through slot `+0x10` of one linear decode. Medium that nothing else asks: a call through an address computed at run time is not excluded.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TEXT-371`.
+
+### UNIT-907
+
+Windows `q3-*` of `evidence/windows.tsv` (plans r5, r6); censuses `evidence/census/slotq3.tsv` and `slot3c.tsv` over the whole code (rows 0x18 to 0x50 and 0x3c).
+
+| Slot | Calls on a map thing | Things asked |
+|---|---|---|
+| `+0x2c` shadow | five, all in the map paint `R0379`: `L22454`, `L02983`, `L02985`, `L02988`, `L02993` | structures, bodies, sacks, units, flyers; with the option Shadows on |
+| `+0x30` bar | three, in the same paint: `L07856`, `L10323`, `L10324` | structures, units, flyers |
+| `+0x34` minimap mark | one, `L26785` in the minimap painter `R0310` | every entry of the table `+0x9b8`: units, structures, sacks |
+| `+0x18`, `+0x1c` numbers | none | none |
+| `+0x50` | `R0548` and `R0558` | the unit's and the shot's own step |
+
+- **Wooden bridges.** They stand in the plane of the structures and are asked for a shadow; their slot is empty. Their draw bodies `R1843` and `R1844` use the plain picture slots only.
+- **Shots.** They stand in a table of their own, `+0x9d4`. No shadow plane holds one, and the minimap painter does not walk that table. Their draw body `R0556` does not call the picture's sheared draw.
+- **The sheared draw.** Shadows use slot `+0x3c` of a picture. It is called in the map paint for objects of the map, and in the shadow bodies of the sack, the structure and the unit. No other routine of the client calls it.
+- **Sack.** It has a shadow. It is asked for a minimap mark, and the slot is empty.
+- **Numbers.** 0, 0x30 and 0x50 decide nothing.
+
+**Confidence.** High for the callers, over the whole code. The receivers of the slot calls were told apart by reading; the census tables do not record them. Medium for the sight: nothing was run, and a call through a computed table is not excluded.
+Drawing written into a painter without a slot call was not searched.
+
+**Unknown.** Nothing the question asks beyond the sight named in `UNIT-846`.
+
+**Amends.** `UNIT-846`: the callers of its slots are now searched in the whole program. **Extends.** `ANIM-575`, `SPR256-167`, `TERR-SHDW-130`.
+
+## Unread routines at L06645 to L16114 (EXP-0802)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-916 | ROM1: at a mission's or session's end nothing is seen to end twice. A thing leaves its list before its end runs; ends that reach map or script test a global pointer that is set to 0 when these are gone (Medium: not every inner end read). | High / Medium | ● active (branch candidate) | [EXP-0802](../experiments/EXP-0802-unread-t/) |
+
+### UNIT-916
+
+Windows `q2-*` of `evidence/windows.tsv`. The order of the lists is `UNIT-841`.
+
+- **Taking off first.** The drains `L16019`, `L22541`, `L24089`, `L25751` and `R1131` take the first element off its list and only then call its end. An end that looks through that list no longer finds itself.
+- **What an end reaches.** A unit (`R1136`) ends its pack, weapon, shield and spell book. A caster (`L12563`), a spell in flight and an area spell (`L05905`, `L05962`, `R1062`) end the effect they own. A sack (`L17000`) gives its number back and ends its items.
+- **Buildings.** `R1833` gives the number back and takes the cells off the map only when the global map pointer `[L04624]` is not 0. At a mission's end the map still lives and the cells are freed. At a session's end the map goes first, its pointer becomes 0 and the step is left out.
+- **Players.** `L16017` calls the script only when `[L00004]` is not 0.
+- **Spells with a caster.** At a mission's end the lasting effects on the kept units are ended after the world lists. `R0826` first writes 0 over the effect's pointer to its caster, so a deleted caster is not used. It also clears the pointers of kept units to targets and spells.
+- **Units.** A unit not kept is taken out of its group and lists (`R2059`) before it is deleted. A dead unit stands in the list of dead only (`SAV-DEATH-051`).
+- **Routines read for this.** Lists of units, dead, sacks, structures, casters and players: `L26786`, `L26787`, `L26788`, `L26789`, `L26790`, `L26791`, `L26792`, `L26793`, `L26794`, `L26795`, `L26796`, `L26797`, `L26798`, `L26799`, `L26800`, `L26801`, `L26802`, `L26803`, `L26804`, `L26805`, `L26806`, `L26807`, `L26808`, `L26809`, `L26810`, `L26811`.
+
+**Confidence.** High for the drains, the order and the tests of the two globals. Medium for "nothing twice": the ends of items and of effects were read to their callees, not below.
+
+**Unknown.** Nothing the question asks. A run would show a use of freed memory only by chance.
+
+**Extends.** `UNIT-841`, `PARTY-ENDCULL-026`, `SAV-1387`.

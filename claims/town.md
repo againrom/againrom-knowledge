@@ -5373,7 +5373,7 @@ Windows `q11-*` of `evidence/windows.tsv`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TOWN-836 | ROM1: leaving the pre-create, detailed character, training or shop page stops and frees its sounds, even in mid-play. On the detailed page Accept and Back sound at the press and leave at the release, so a fast click cuts the sound (Medium). | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
+| TOWN-836 | ROM1: leaving the pre-create, detailed character, training or shop page stops and frees its sounds, even in mid-play. On the detailed page Accept and Back sound at the press and leave at the release, so a fast click cuts the sound (Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
 
 ### TOWN-836
 
@@ -5399,6 +5399,8 @@ Windows `q12-*` of `evidence/windows.tsv` (plans r31 to r34).
 **Unknown.** The sounds that a screen asks from a shared object and that play on into the next screen were not listed. Whether the four sounds of the network character page (`MENU-554`) are cut on leaving was not read.
 
 **Extends.** `TOWN-495`, `TOWN-551`, `SHOP-249`, `VIDEO-SFX-100`.
+
+**Amended.** `TOWN-897` answers the Unknown on the network character page: its four sounds are cut on leaving.
 
 ## Unread routines of the client, third part (EXP-0785)
 
@@ -5487,3 +5489,114 @@ Windows `q14-*`; callers `q14-who`.
 **Unknown.** Whether a voice goes on in the main menu. Run: EN original, two machines, a talk with a long voice open on the guest; end the game on the host and listen on the guest.
 
 **Extends.** `TOWN-484` (its Unknown on the voice after a close), `DLG-SOUND-028`, `DIALOGUE-080`.
+
+## Unread routines of the client, seventh part (EXP-0796)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-897 | ROM1: leaving the network character page cuts its four sounds, as on the other pages. Accept and Cancel sound at the press and leave at the release, so a fast click cuts them (Medium). | High / Medium | ● active (branch candidate) | [EXP-0796](../experiments/EXP-0796-unread-n/) |
+
+### TOWN-897
+
+Windows and tables `q9-*` of `evidence/windows.tsv` (plan r9).
+
+- The leave slot of the page's table `L21316` is `L19205`. It calls `L26615`, which goes through the four sounds `Click_Ok`, `Rename`, `Delete` and `Undo` at `+0x88` to `+0x94`.
+- For each it asks for a copy that plays (`R1476`). It stops the copy, sets it back to its start and forgets it, then deletes the sound object, whose destructor stops what still plays (`TOWN-836`).
+- The same routine runs before the four names are bound and in the page's destructor.
+- Accept and Cancel sound at the press (`MENU-554`) and the page is left after the release. The sound is therefore cut when the button is held for less time than the sound lasts. Delete and Rename stay on the page and are heard whole.
+
+**Confidence.** High for the leave slot and the stop. Medium for the cut being heard, as in `TOWN-836`.
+
+**Unknown.** Nothing the question asks.
+
+**Amends.** `TOWN-836`: its Unknown on this page. **Extends.** `MENU-554`.
+
+## Unread routines at L26095 to L26096 (EXP-0797)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-902 | ROM1: each new campaign begun in one run of the program adds the list of places of the global map once more. The marks, hover and clicks use the first copy, so nothing changes on the screen; a changed `GlobalMap.reg` needs a restart. | High | ● active (branch candidate) | [EXP-0797](../experiments/EXP-0797-unread-o/) |
+| TOWN-903 | ROM1 global map: cards are made anew at each entry, so none shows old text. A title loses its last two characters, line end or not. If `title.txt` or `briefmap.txt` is missing, the entry stops: no card from there on (look: Medium). | High / Medium | ● active (branch candidate) | [EXP-0797](../experiments/EXP-0797-unread-o/) |
+
+### TOWN-902
+
+Windows `q2-*` of `evidence/windows.tsv` (plan r2); census `q2-callers`.
+
+- **Reading.** `R1529` opens `GlobalMap.reg` and appends, for each place, a rectangle to the list at `+0xac`, a point to the list at `+0xc0` (new points are filled with 0 by `L26616`) and a word to `+0x98`. It does not empty them. It is called through `R1659` at the start (`L25730`) and in the message arm of a
+  new campaign (`L11320`). A LOAD does not call it.
+- **Emptying.** Only `L26617` empties the three lists. Its one caller is the end of the page object (`L26618`). The page is made once: its constructor `L25708` has one direct call (`L24677`, in `R0315`), and `R0315` one (`L13470`, at the start; census `q2-page`). So after n new campaigns in one run each place stands n + 1 times.
+- **By number.** `R1324` gives the place of a mission from the registry's number. The marker, the party's place and the way take the entry with that number and so hit the first copy.
+- **By search.** The hover text `R1863` and the arrival (`L26619`..`L26620`) stop at the first place that fits: the first copy again.
+- **Roads.** They are not made from this list. `R1531` and `R1943` find the nodes in the route picture and build their own lists of points (`L26621`, `L26622`, `L26623`); `L26624` and `L26625` free them.
+- **For the player.** No mark, road or click changes. The cost is a little memory for each new campaign. A `GlobalMap.reg` changed while the program runs is read, but its places stand behind the old ones; by number they are not used. The search by point can reach one where no earlier rectangle covers it; what follows was not read.
+
+**Confidence.** High. The reader, its callers, the emptying and all users of the lists were read.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TOWN-842`, `TOWN-038`, `TOWN-857`.
+
+### TOWN-903
+
+Windows `q3-*` of `evidence/windows.tsv` (plan r2).
+
+- **Anew.** The entry `R1409` first sets the number of cards to 0 (`L26626`, which ends each old card by `L26627`). Cards are made only when the party stands at the first place (`L26628`). Each card reads its own two files by the number of its mission. A list of rows is replaced as a whole. So neither another
+  mission's text nor an earlier one can show.
+- **Title.** `R1293` reads `main\text\battle\m<n>\title.txt` into one text. The entry then writes 0 two places before its end without a test (`L20678`). The shipped files end with a line end of two characters; a title without it loses its last two letters. An empty title gives an empty line and does no harm.
+- **Body.** `briefmap.txt` is cut into rows. An empty file gives no rows (`R0792`): the card has the title and, if the mission pays, the line with the payment.
+- **Missing file.** `R1293` does not look at the result of the opening, so the read raises file error 6. The entry ends there. Cards made before stay; this card, the later ones and the card of the town, which is added last, are missing. `R1317` does not come to its last steps: the word that marks the open page,
+  the music and the ordinary pointer.
+- **After it.** The error reaches the framework's handler of messages, which shows a box without a text while the game goes on (`SESS-339`).
+
+Parts of the list of cards: `L26629`, `L26630`, `L26631`, `L26632`, `L26633`, `L26634`.
+
+**Confidence.** High for the steps, the missing tests and the order. Medium for the look after the error: it rests on `SESS-339` and was not run.
+
+**Unknown.** The screen after the error. Run: a copy of the install without `main\text\battle\m11\briefmap.txt`; campaign with mission 11 offered; open the map from the town; read the cards, the pointer and the box.
+
+**Extends.** `TOWN-122`, `TEXT-328`, `SESS-339`.
+
+## Unread routines at L06464 to L25849 (EXP-0798)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-907 | ROM1: the school's 62 figure pictures, mage and fighter, turning and idle, are read from the archive at each entry and freed when the player leaves. Nothing is kept between visits; closing the program frees them too. | High | ● active (branch candidate) | [EXP-0798](../experiments/EXP-0798-unread-p/) |
+
+### TOWN-907
+
+Windows `q13-*` of `evidence/windows.tsv`; census `q13-callers`.
+
+- **Entry.** The entry slot `R0706` calls `R1486` at every visit without a test (`L12080`). It first frees what is there, then reads the fighter's pictures (`L07744`) and the mage's (`L07743`), whatever the hero is.
+- **Where.** Turning pictures stand in the lists `+0xe4` (mage) and `+0x198` (fighter), idle pictures in the series `+0x164` and `+0x218`.
+- **Leaving.** `R1915` calls `L26635` and `L26636`. Each deletes its turning pictures one by one and then its idle series (`L11541`). `R1969` frees the page's other pictures: the background, the frame over it, the columns and the buttons.
+- **End of the program.** The page itself lives as long as the main window (`TOWN-730`). Its destructor `L11524` calls the same three routines, so a window closed in the school frees them as well.
+- **Deleting slots.** `L26637` and its siblings run a destructor and free the memory.
+
+**Confidence.** High: the entry, both readers and all three routes to the frees were read.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TOWN-427`, `TOWN-717`, `TOWN-730`.
+
+## Unread routines at L25865 to L25866 (EXP-0803)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-932 | ROM1 global map: on arrival the map closes itself within the same paint and then posts the start of the mission or town. A click or key after that finds a closed map and does nothing; one arrival gives one start (order of messages: Medium). | High / Medium | ● active (branch candidate) | [EXP-0803](../experiments/EXP-0803-unread-u/) |
+
+### TOWN-932
+
+Windows `q5-*` of `evidence/windows.tsv` (plan r3). Class table `L11605`.
+
+- **Arrival.** The last part of the paint `R1530` calls `L26638`. That is a direct call of the map's own handler `R1949` with the answer 0x445, not a posted message.
+- **Closing.** The common router `R0716` calls the map's slot `+0x84`, `L13698`: it frees the pictures, the sounds and the routes, clears `+0x188` and the mark `+0x5c`, and 0x44c is posted.
+- **Start.** The same paint then posts 0x467 with the number of the place.
+- **A click or key in between.** `L12203` and `L12202` go to the skip `R1948`. It acts only while a travel or a reveal runs. The router does nothing when the mark `+0x5c` is 0. The release `L26639` and the slot `L26640` do nothing at all.
+- **Order.** Both messages wait before any later click or key, which the system hands out after posted messages (Medium).
+- **Small ones.** `L26641` sets the map's own pointer again at each move of the mouse; `L26642` frees the picture of the path.
+
+**Confidence.** High for the calls and the cleared marks. Medium for the order, which is the system's.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `TOWN-121`, `MENU-233`, `TOWN-815`.
