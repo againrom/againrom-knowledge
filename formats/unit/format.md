@@ -53,6 +53,7 @@ EN run: a unit a script took off the map leaves nothing in its cell: no figure, 
 goes out as a move and the hero walks onto the cell. — UNIT-750 (Medium)
 
 - First game: a script stores defence or absorption in the live word only. A person loses it at his next derive, as at a protection's start and end; a creature keeps it through a derive. A SAVE writes the live word and LOAD restores it (UNIT-786, High / Medium).
+- First game, mission 151: the script renews four Protections on four guards every 16 sub-ticks; the four Protection words read 95, also in a SAVE and after its LOAD; Astral reads 25. Its absorption of 200 stands for 2 sub-ticks of each 16 (UNIT-997, High / Medium).
 
 ## Unread routines of the client, third part (first game)
 

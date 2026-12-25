@@ -235,15 +235,15 @@ runs the full write. The new file holds (Medium where marked):
 | A +8 | the application list key |
 | A +0xc | text 1 of the pre-create screen, or text 1, a separator string (unread, Medium) and text 2 before its `:` |
 | A +0x2c | the pre-create code shifted left by 6: 0, 0x40, 0x80 or 0xc0 |
-| A +0x2d | client object +0x28: the chosen face (R2-ENGINE-5226) |
+| A +0x2d | client object +0x28: the chosen face (R2-ENGINE-5226 as amended) |
 | A +0x2e | the chosen skill, else the Start unit's +0x23c |
 | A +0x2f | 5 |
 | A +0x30 | N of a `:N` suffix of text 2 when 1..16, else 0 |
 | E +0..+0xc | 0 |
 | E +0x10 | 1000 |
 | E +0x14..+0x17 | the preview unit's four statistics after the template |
-| E +0x18 | client object +0x1c: 0 (R2-ENGINE-5226) |
-| E +0x1c | client object byte +0x118: 0 (R2-ENGINE-5226) |
+| E +0x18 | client object +0x1c: 0 (R2-ENGINE-5226 as amended) |
+| E +0x1c | client object byte +0x118: 0 (R2-ENGINE-5226 as amended) |
 | E +0x20..+0x30 | the preview unit's skill experience +0x240..+0x250 |
 | B | the client copy +0x3f70, which creation zeroes |
 | D | from the static buffer: three header bytes the template's copy does not write, two zero words, the records' length, then the preview unit's 12 worn records (unit +0x74, +0x78, slots 3..12) |
@@ -561,3 +561,10 @@ EN, Medium for other screens assuming continued rendering. No immediate in-missi
 - Second game: flag bit 0x40 of an item record is item +8, "just picked up"; a character file's reader drops it (R2-SESSION-516, R2-SESSION-671, R2-ENGINE-5972, High / Medium).
 - Second game: a character file is written without a word; no use asks for the text row for it by a fixed number (Medium: computed rows) (R2-ENGINE-7540, High / Medium).
 - Second game: a slider and a scroll bar have no click of their own; the Close button of the tip window clicks at the press like every button (EN) (R2-ENGINE-5963, R2-ENGINE-3933, High).
+
+- Second game: seen in play, a save made between the edge and the centre of an event cell keeps the word +0xb0, and the move goes on after LOAD (EN) (R2-ENGINE-6291, Medium).
+- Second game: seen in play, a `first|name` of 34 bytes is written cut to 32 and the character list still opens; one of 39 bytes is written with wrong flags and ends the program at the next opening of the list; one of 43 bytes ends it at Enter (EN) (R2-ENGINE-6140, Medium).
+- Second game: seen in play, a new character always starts with the first face of the list for his class and sex; no face carries over from a listed or an earlier character (EN) (R2-ENGINE-5226 as amended, Medium).
+- Second game: the face arrows of the New Character page stand at y 445 to 477 of the 640 x 480 page, the panel's 205 to 237 counted from its top at 240 (EN) (R2-ENGINE-5900, Medium).
+- Second game: seen in play in mission 53, cell (15, 121) moves a ground unit and a flier to (13, 22) without message or change of the view; a unit standing on (13, 22) stops ground units, not a flier (EN) (R2-ENGINE-1778, Medium).
+- Second game: seen in play, the character file is also written in a campaign mission whose map has dword 0x84 above 1 (EN) (R2-ENGINE-1841, Medium).

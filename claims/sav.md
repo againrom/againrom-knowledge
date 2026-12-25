@@ -22481,7 +22481,7 @@ story's mage, who stood among the guests of the inn in between; a hired man was 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SAV-1981 | ROM1: in two first saves of mission 10 all 35 map units match, the 7 bytes no constructor read sets included (other missions differ: SAV-1982); only the facing bytes and words that hold addresses differ. | High / Medium / Unknown | ● active (amended) | [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md) |
-| SAV-1982 | ROM1: across three starts of mission 100 in one process the 7 bytes no constructor read sets differ in 7 to 55 of 113 map units each; every other compared number is equal but facing and addresses. | High / Medium | ● active (amended) | [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
+| SAV-1982 | ROM1: across three starts of mission 100 in one process the 7 bytes no constructor read sets differ in 7 to 55 of 113 map units each; every other compared number is equal but facing and addresses. | High / Medium | ● active (amended) | [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
 
 ### SAV-1981
 
@@ -22530,7 +22530,7 @@ Tables `evidence/runs/mission100-repeat.tsv`, `mission100-repeat-2.tsv`, `starts
 
 **Confidence.** High for the counts. Medium for the cause: that no constructor read sets the bytes is `SAV-1813`, the older content of the memory was not read.
 
-**Unknown.** The first saves of 20, 30, 41, 131 and 141, and any of the RU edition.
+**Unknown.** Any first save of the RU edition.
 Why the two files of mission 10 hold equal values in the 7 bytes.
 
 **Extends.** `SAV-1981`, `SAV-1813`.
@@ -22539,6 +22539,9 @@ Why the two files of mission 10 hold equal values in the 7 bytes.
 are 0 in all twelve. Of 1,174 map units `+0x6c` is not 0 in 235, `+0xbc` in 225, `+0x12a` in 131, Position `+0x06` in 67; `+0x112` and `+0x114` are 0 in all. In 28 files of
 21 missions, all but 120, the save holds the units of the map and the 4 party members, every structure stands on its map cell, and so does every unit but those the map puts on
 the outer ring of 8 cells (1 in 80, 1 in 90, 2 in 100). Not made: 20, 30, 41, 131, 141, and any file of the RU edition. Tables `evidence/runs/starts.tsv`, `unset.tsv`, `firstsave.tsv`.
+
+**Amended.** EXP-0817 adds the first saves of 20, 30, 41, 131 and 141 (EN), one each. Sub-tick 1; the listed session words are 0; the 427 map units, the 4 party members and the structures stand on their map cells
+and none is missing. `+0x6c` is not 0 in 82, `+0xbc` in 76, `+0x12a` in 28, Position `+0x06` in 28; `+0x112` and `+0x114` are 0 in all. No file of the RU edition was read.
 
 ## A laid effect in a save; a running action and its targets over the mission's end (EXP-0777)
 
@@ -23390,3 +23393,27 @@ Windows by address in `windows.tsv` of EXP-0816, question 4.
 **Confidence.** High for the opens, the two stores and the writers of the pair. Medium for the act behind the one file.
 
 **Amends.** `SAV-1392`. **Extends.** `SESS-VIEW-029`, `SESS-VIEW-030`, `SAV-1952`, `SAV-POSTLOAD-220`.
+
+## Two saves of mission 10 with a LOAD and a minute of walking between them (EXP-0817)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2207 | ROM1, new campaign, mission 10: SAVE, LOAD, a minute of walking, SAVE. Clocks, addresses and units' facing, action, route and step words differ. The listed session, campaign, Player, Group and Diary numbers are equal, addresses apart. | High / Medium | ● active | [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
+
+### SAV-2207
+
+Table `evidence/runs/q4-twosaves.tsv`, script `twosaves.py` over `tools/savfull -fields` and `-unit-effects`; Players, Groups and Diaries by `tools/savdoc -mode structured-records` and `player-diary-container`. EN, the hero alone, no write.
+
+- Files. `a013353e71d62da6` at sub-tick 121, `e0fa21d856630020` at sub-tick 1519. The first was loaded at once; the hero then walked 17,66 to 20,64, back and there again. The hero was selected and obeyed after this LOAD.
+- Head. `world+0x04` 121 to 1519 and `world+0x00` 7 to 95. The eleven listed session words from `+0x11c` to `+0x148` are 0 in both.
+- Units, 36 in all, 10,248 words compared, 32 fields differ. In all 36 the pointer `+0x90` of the order block. In 12 the Mover's facing `+0x00` and the actor's `+0x138`, a number below the sub-tick of the file. In 10 Mover `+0x9c`, in 6 `+0xa4`. The rest
+  differs in at most 3: the hero and two other people who walked, cells and route words of the Mover and the order.
+- The hero alone: order `+0x50` and `+0x6c` and Mover `+0x6c` go from 0 to 1.
+- Not one unit changed in `+0x6c`, `+0xbc`, `+0x12a` or Position `+0x06`: SAVE and LOAD carry these unset bytes (`SAV-1813`).
+- Items, Players, Groups: keys and owner keys, which are addresses. No other number of theirs that the readers list differs.
+
+**Confidence.** High for the numbers the readers list. Medium for the rest of the file: its body grew by 116 bytes, and of the parts that changed in length only a route list, 8 bytes shorter, was traced.
+
+**Unknown.** Where the other bytes were added. The same with a party of four.
+
+**Extends.** `SAV-1100`, `SAV-1101`, `SAV-1813`, `SAV-1981`.

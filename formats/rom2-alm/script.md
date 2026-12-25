@@ -1371,3 +1371,7 @@ RU Valley2 trigger 0 requests one Stone Curse on 556 and increments register 74.
 - Second game: of two building slots in one script action or check the last is kept (R2-ENGINE-1680, High).
 - Second game: a unit is drawn in shade row 3 by day and row 8 by night, less where a light falls on its cell, and row 0 under the pointer; the kind's palette number falls back to that of its parent kind, else 0 (R2-ENGINE-7568, R2-ENGINE-956, R2-ENGINE-957, R2-ENGINE-996, R2-ENGINE-5310, High).
 - Second game: in the 25 saves that the original wrote in its own play a fallen member has order 0 and may keep a prepared order (1 or 11) (R2-ENGINE-7519, High).
+
+- Second game: seen in play, a save made between the edge and the centre of an event cell keeps the word +0xb0, and the move goes on after LOAD (EN) (R2-ENGINE-6291, Medium).
+- Second game: seen in play in mission 53, cell (15, 121) moves a ground unit and a flier to (13, 22) without message or change of the view; a unit standing on (13, 22) stops ground units, not a flier (EN) (R2-ENGINE-1778, Medium).
+- Second game: seen in play, a mage ordered to cast at a unit keeps order, target and spell when the target leaves by Teleport out of sight, and walks to its new cell (EN) (R2-ENGINE-1923, Medium).

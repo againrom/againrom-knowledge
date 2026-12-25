@@ -190,7 +190,10 @@ facing bytes of the Mover are random and differ; the others that differ in the u
 saves the 7 bytes are not 0 in some units, so zero is not a rule. — SAV-1981
 In three starts of mission 100 in one process those bytes differ from start to start in up to half of the units, and all other compared numbers but the facing and
 addresses are equal. A first save has no fixed value for them. In the first saves of 21 missions every structure stands on its map cell, and so does every unit but
-those the map puts on the outer ring of 8 cells. — SAV-1982
+those the map puts on the outer ring of 8 cells. The first saves of 20, 30, 41, 131 and 141 agree. — SAV-1982
+
+After a SAVE, its LOAD and a minute of walking the next SAVE of a new campaign differs in the clocks, in addresses and in units' facing, action, route and step words. The listed session, campaign, Player, Group and Diary numbers are equal, addresses apart, and so are
+the unset bytes. — SAV-2207
 
 The shipped nonempty Human weapon definitions produce selectors 1..5. Signed attackType values below 10 are narrowed to
 a byte; values at least 10 and removal produce 0. Positive types 10/42 do not

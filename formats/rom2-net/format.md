@@ -320,3 +320,6 @@ EN, Medium for other screens assuming continued rendering. No immediate in-missi
 
 - Second game: a character file is written without a word; no use asks for the text row for it by a fixed number (Medium: computed rows) (R2-ENGINE-7540, High / Medium).
 - Second game: in the 25 saves that the original wrote in its own play the class byte of the Retreat setting is 0 in all 879 group members, 45 of them of the human player (R2-ENGINE-7492, High).
+
+- Second game, RU: a server list read from a web page leads only to DirectPlay games over TCP/IP; the way to `a2server.exe`, over Winsock, goes through a hat (R2-ENGINE-7149, High).
+- Second game: seen in play, an EN copy whose mode word +0x5d8 was written to 3 by memory shows a console with an empty player table and a map list (EN) (R2-ENGINE-6114, Medium).

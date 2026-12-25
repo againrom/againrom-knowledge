@@ -554,3 +554,7 @@ EN, High for parsing. With both binary sources absent, missing trailing cells st
 
 - Second game (EN = RU): a shop's shelf gets one copy of each admitted book, with quantity 1 (R2-ENGINE-265, R2-ENGINE-5199, High).
 - Second game: a unit felled in mid-step keeps both cells of the step closed until its death routine or a raise; death opens both, a raise the second one; at health 0 a walker's body keeps them. A SAVE holds the marks, the occupant and the walk record, and a LOAD closes the same cells again (R2-ENGINE-7570, R2-ENGINE-1213, R2-ENGINE-1215, R2-ENGINE-1222, High / Medium).
+
+- Second game: seen in play, a save made between the edge and the centre of an event cell keeps the word +0xb0, and the move goes on after LOAD (EN) (R2-ENGINE-6291, Medium).
+- Second game: seen in play, a Shield with a counter above 9600 does not run out: 10931 stood through 10540 timer calls and through SAVE and LOAD, while a Shield of 6043 fell by 1 at each call (EN) (R2-ENGINE-6183, Medium).
+- Second game: seen in play in mission 53, cell (15, 121) moves a ground unit and a flier to (13, 22) without message or change of the view; a unit standing on (13, 22) stops ground units, not a flier (EN) (R2-ENGINE-1778, Medium).

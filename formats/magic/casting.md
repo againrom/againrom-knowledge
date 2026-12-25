@@ -711,6 +711,7 @@ EN run: a warrior's double click on a scroll that carries no effect uses it up: 
 is cast. — MAGIC-917 (Medium)
 
 - First game: a hand cast at a unit that dies, is torn down or leaves the map before the install goes on: the caster walks to its last cell, the cast installs and the order ends there. No found release path returns the mana (no run: Medium) (MAGIC-949, High / Medium, amending MAGIC-541). The target object is not freed (MAGIC-949).
+- First game, seen once each: a target that dies on the walk is cast at as a body; one that teleports within reach is cast at in its new cell (MAGIC-1138, High / Medium).
 - First game: a scroll with no spell effect goes by command 0x22 and is used up, for warrior and mage alike. One whose spell is not its first effect arms a cast; the server then drops the scroll and nothing is cast (in play: Medium) (ITEM-394, High / Medium, amending MAGIC-917 and ITEM-USE-113).
 
 ## ROM1 program paths

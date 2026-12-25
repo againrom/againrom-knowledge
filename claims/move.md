@@ -3968,7 +3968,7 @@ Windows `q10-*`; censuses `q10-callers`, `q10-abs-wordlist`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MOVE-618 | First game: two ground units can claim one cell, and both enter it. The one that needs no turn enters first. The later one steps in without a test, gets no cell slot there, and the two stand on the same cell. | High | ✔ promoted | [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+| MOVE-618 | First game: two ground units can claim one cell, and both enter it. The one that needs no turn enters first. The later one steps in without a test, gets no cell slot there, and the two stand on the same cell. | High | ✔ promoted (amended) | [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
 
 ### MOVE-618
 
@@ -3982,6 +3982,8 @@ Windows `q10-*`; censuses `q10-callers`, `q10-abs-wordlist`.
 **Confidence.** High: the claim, the test, the step, the crossing, the occupy and the release are read whole. No run has shown the case; 462 crossings of `MOVE-438` did not contain it.
 
 **Unknown.** How often play leads there.
+
+**Amended.** `MOVE-645`: two orders to one cell given in one stop of the clock did not lead there in four cases; the second search met the first claim.
 
 **Amends.** `MOVE-406`, `MOVE-438`, `UNIT-452`.
 
@@ -4007,3 +4009,34 @@ Windows `q10-*`; censuses `q10-callers`, `q10-abs-wordlist`.
 **Confidence.** High for the stores, the clears and the saved fields. Medium for the cell left closed after a raise: the raise and the start of the next step were read and drop only the cell at `mover+0x80`, other writers were not searched, and nothing was run.
 
 **Extends.** `MOVE-096`, `HERO-DWELL-065`.
+
+## Two men ordered to one next cell (EXP-0817)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-645 | ROM1, four cases, the same two men, ordered to one free cell in one stop of the clock: the first in the list claims it, also when he must turn. The second never faced it. He stays and asks every 16 sub-ticks. | High / Medium | ● active | [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
+
+### MOVE-645
+
+Table `evidence/runs/q7-onecell.tsv`; readings `evidence/runs/readings.md`, "Two men and one cell". EN, a save in mission 141. The men stand on both sides of the cell 36,38; a snapshot of the cell's byte in the claim plane, of both Positions and
+of the movement words each sub-tick.
+
+| Case | Man 1 | Man 2 | Who enters |
+|---|---|---|---|
+| 1 | faces the cell, clicked first | faces away from it | man 1 |
+| 2 | must turn 128 of 256, clicked first | does not face it | man 1, after 8 sub-ticks of turning |
+| 3 | must turn, clicked second | does not face it | man 1, after 8 sub-ticks of turning |
+| 4 | must turn, clicked second | does not face it | man 1, after 8 sub-ticks of turning |
+
+- The claim. In the pass that gives both men the order the byte of the cell goes from 0x20 to 0x60 and `mover+0x80` of man 1 to the cell. It holds through the turn and the step.
+- The step. Man 1's fraction leaves 128 in the sub-tick of the claim, or 1 sub-tick after the end of the turn; he is centred in the cell 11 sub-ticks after the step began.
+- The other man. His `mover+0x80` stays 0 and his Position does not change. His state is 0xc with the ordered cell in `ord+0xa`. In each later pass, 16 sub-ticks apart, pending 1 stands for one sub-tick and a move action for one more; he does not turn. This went
+  on for the 230 sub-ticks watched in case 1.
+- Man 1 comes before man 2 in the unit list. The order of the clicks did not change who got the cell.
+- No overlap. The state in which two units both claim the cell, `MOVE-618`, needs route lists built before the first claim; here the search of man 2 already met it.
+
+**Confidence.** High for the four cases. Medium that the list order decides and not the facing: the same two men in all, and in no case did man 2 face the cell while man 1 had to turn.
+
+**Unknown.** The case of `MOVE-618`, two men whose routes are older than the claim. The second man facing the cell while the first must turn. Run: that pair of orders in one stop of the clock.
+
+**Extends.** `MOVE-618`, `MOVE-406`, `MOVE-STEP-010`, `MOVE-CLOCK-032`, `SAV-UNITPROG-156`.

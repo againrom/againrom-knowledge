@@ -103,6 +103,31 @@ EN `allods2.exe`. LOAD `L2.00826` calls the server's reader `L2.00289`, ignores 
 
 **Evidence.** [EXP-2415](../experiments/EXP-2415-last-unknowns-2/EXP-2415.md) question 4; `evidence/reads.tsv` 405 to 422; `evidence/twins.tsv`.
 
+## The second game in play: what the launches of EXP-2411 showed (EXP-2411)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-1223 | ROM2 EN: a campaign save of a map with dword 0x84 above 1 holds a second 256-byte label; the list shows "Server Multiplayer save file." The load reads past it and throws; both loads tried ended the program (Medium). | High / Medium | ● active (branch candidate) | [EXP-2411](../experiments/EXP-2411-rom2-runs-4/EXP-2411.md) |
+
+### R2-SESSION-1223
+
+The server writes a label of its own into a save when its word +0x74 is set (R2-SESSION-283). At a campaign start that word is set when the map's dword 0x84 is above 1 (R2-ENGINE-2651), the same condition that gives a map its Outposts. The client then adds its own label behind it.
+
+1. **The file.** Two saves of one changed mission 10 (dword 0x84 = 2 instead of 1): the entry save and one made by hand. In both the REG magic stands 512 bytes after the blob end. In an ordinary save it is 256 bytes (R2-SESSION-900).
+2. **The list.** The load page reads the first 256 bytes at the blob end, so both rows show the server's text and not the name the player gave.
+3. **The load.** The client's reader `L2.01830` goes to the blob end plus 0x100 and hands the place to the REG reader `L2.26595` -> `L2.06955`. That compares the dword there with 0x31415926 and, if it differs, makes the text "bad signature" and throws (`L2.11401`, to `L2.05734`).
+4. **In play.** Launch B8: LOAD of the hand-made file from the game's menu. Launch B8b: an ordinary save loaded, then LOAD of the entry save. Both times the Outposts were built, the exception e06d7363 came and the program ended with code 0xe06d7363. In B8b the throw's return address was `L2.26596`, the one behind item 3.
+
+No shipped campaign map is affected: all have dword 0x84 = 1 (R2-ASSET-122). A campaign map made with a higher number plays, but no save of it can be used, the automatic one included.
+
+**Confidence.** High for the reader, its test and the two files. Medium for the end of the program: two loads, one of each file, on one map. That no handler catches the exception is seen, not read.
+
+**Unknown.** Whether the RU program does the same. Its save writer has the same two labels (R2-SESSION-283); its reader was not read here.
+
+**Builds on.** R2-SESSION-283, R2-ENGINE-2651, R2-SESSION-900, R2-ASSET-122, R2-ENGINE-6001.
+
+**Evidence.** [EXP-2411](../experiments/EXP-2411-rom2-runs-4/EXP-2411.md) question 5; `evidence/runs/b8-files.tsv`, `evidence/runs/b8-end.tsv`.
+
 ## EXP-2395: messages between unlike programs, before and after their time (R2-SESSION-1075..1079)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -1609,7 +1634,7 @@ The shared ALM record-header primitive is a three-way byte-identical match acros
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-017 | A ROM2 single-player `game*.sav` uses the ROM1 envelope with magic `Bsg&` (0x26677342): same 16-byte header, version 0x0BAD0002, word-codec blob and 256-byte label at the blob end. | High | ✔ promoted | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
+| R2-SESSION-017 | A ROM2 single-player `game*.sav` uses the ROM1 envelope with magic `Bsg&` (0x26677342): same 16-byte header, version 0x0BAD0002, word-codec blob and 256-byte label at the blob end. | High | ✔ promoted (amended) | [EXP-2005](../experiments/EXP-2005-rom2-save-format/), [EXP-2411](../experiments/EXP-2411-rom2-runs-4/EXP-2411.md) |
 | R2-SESSION-018 | The ROM2 document serializer reproduces the ROM1 head, Player-list position, world-present byte, world-half order and 400-byte trailer; ROM2 adds one object list after the last world list. | High / Medium | ✔ promoted (amended) | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
 | R2-SESSION-019 | ROM2 session raw data is 10,374 bytes against ROM1's 4,374, and ROM2 terrain is a sparse key list over cell indices 0x807 up to 0xedee (exclusive) plus a sub-object, not the ROM1 cell table. | High / Medium | ✔ promoted (amended) | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
 | R2-SESSION-020 | The ROM2 Player body keeps ROM1's 51-byte scalar prefix widths and adds a 2,560-byte raw block, a 36-byte raw suffix and no Diary; Player grows 112 to 2,688 runtime bytes. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2005](../experiments/EXP-2005-rom2-save-format/) |
@@ -1625,6 +1650,9 @@ The 256-byte label follows the blob at the stored blob end. Two slot-list routin
 **Confidence.** High. The magic and version are immediate operands in the writer and reader; the codec grammar is read from `R2.0167` and `R2.0163`. Alternative D1 (identical container and codec) is correct except for the magic word; alternatives D2 and D3 are excluded for the envelope and codec. No ROM2 save was decoded: this is a static read.
 
 **Unknown.** Whether a multiplayer save (the label path under the flag at `+0x74`) differs in layout; whether the compressed length and the stored blob end are always consistent in a written file; which byte values the label holds beyond the first NUL; the meaning of the zero second header dword on write (the writer patches it after the blob).
+
+**Amended.** R2-SESSION-1223 answers the first Unknown for a save made by the campaign program with server +0x74 set: two texts of 256 bytes stand at the blob end, the server's and the client's, and both loads tried of such a file ended the program (EN, Medium).
+
 
 ### R2-SESSION-018
 
@@ -7752,7 +7780,7 @@ arm (`L2.08737`) is unread. Unknown what the server does when a map's time ends.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-502 | RU/EN Outpost calls Building Serialize. RU direct fields are identified. Slot 1 remains open. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
-| R2-SESSION-503 | A ROM2 load builds an Outpost through its class record (new 0xcc, default constructor, init): empty lists, group number 0, reload 120, no +0xb4 store (Medium); it re-creates no member; regrouping after a load is Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
+| R2-SESSION-503 | A ROM2 load builds an Outpost through its class record (new 0xcc, default constructor, init): empty lists, group number 0, reload 120, no +0xb4 store (Medium); it re-creates no member; regrouping after a load is Unknown. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md), [EXP-2408](../experiments/EXP-2408-runs-2d/), [EXP-2411](../experiments/EXP-2411-rom2-runs-4/EXP-2411.md) |
 
 ### R2-SESSION-502
 
@@ -7808,6 +7836,8 @@ the Outpost's owner (+0x14) after a load are not read here, and the load routine
 **Unknown.** The value of +0xb4 after a load, and whether a loaded game re-forms Outpost groups at all. Run: on a root
 map in a mode that allows saving (whether one does is Unknown), wipe a type-10 group, save during the countdown, load,
 wait more than e1 + 1 container passes, and compare with the same run without the save and load.
+
+**Amended.** R2-SESSION-1223: both loads tried of a campaign save of a map with Outposts ended the program (Medium), so the state described here is not reached in the campaign (EN). It stays open for a load by the server of a network game.
 
 **Evidence.** [EXP-2207](../experiments/EXP-2207-rom2-outpost/RESULTS.md) question 4;
 `evidence/generated/gen1/listings/ru-outpost-class-L2.08611.txt`, `en-outpost-class-L2.08612.txt`;

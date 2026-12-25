@@ -72,6 +72,7 @@ raise   if xp[slot] > S(skill[slot]):  skill[slot] += 1     ONE level, never two
 after   a raise re-snapshots base[1..5] and calls vt+0x50 (the whole derive);
         on the +0x4c & 4 arm it also re-powers every spell in the book,
         power = clamp(skill[Sphere] + Mind - 30, 0, 100)
+credit  a spell, and as read a weapon blow, that hits the body before it leaves the live list takes the kill over (MAGIC-1139)
 no raise -> skill[i] = min(base[i] + bonus[i], 100) for i = 1..5. Such a blow pays min(chop(chop(0.5*V*d/M + 1) * (Mind/30 + 0.25)), one level step), d being the whole damage.
 ```
 

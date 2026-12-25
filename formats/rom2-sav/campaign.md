@@ -1128,3 +1128,4 @@ EN, High for the cut in R2-ENGINE-5257, Medium for the live human bindings in ta
 EN, Medium for other screens assuming continued rendering. No immediate in-mission removal on the traced path. The hero can remain through a blocked send or retry until removal with 0x97 after the clock passes the mark. Winsock adds 300 clock steps. DirectPlay TCP/IP stops a client over 65536 queued bytes; equality alone passes. Delay depends on link and scheduling. See R2-ENGINE-5992.
 
 - Second game: at a mission's start EN moves a flier the map placed for the player to the drop and RU leaves him; walkers stay; no installed campaign map places such a flier (R2-ENGINE-530, High).
+- Second game: 164 of 353 items of the players in 36 saves hold a key other than 0, and several share one (EN) (R2-ENGINE-6150, Medium).

@@ -270,7 +270,7 @@ Each of four format literals has one referencing family loader, each loader has 
 | TOWN-416 | An active bird paint composes each nonterminal selected sprite before keyed `Town_add.bmp`, and clears bit80h only after every selected sprite is terminal. | High / Unknown | ✔ promoted | [EXP-0302](../experiments/EXP-0302-town-bird-star-crowd/), painter/hub ranges, anchors, 57-frame asset rows and terminal vectors |
 | TOWN-417 | Town entry resets the effective per-view bird episode but not the three exact-address process statics on any direct measured path. | High / Medium | ✔ promoted | [EXP-0302](../experiments/EXP-0302-town-bird-star-crowd/), `references.tsv`, `reference-sites.tsv`, entry/armer/painter bodies and re-entry vector |
 | TOWN-418 | The statue-star is a selector16-armed nine-picture episode with a separately stored paint pointer. | High / Medium | ✔ promoted | [EXP-0302](../experiments/EXP-0302-town-bird-star-crowd/), star anchors/ranges, mask/path tables, assets and vectors |
-| TOWN-419 | The statue-star does not autonomously wrap: terminal calls retain a process-static every-ten rearm counter. | High / Medium | ✔ promoted (amended) | [EXP-0302](../experiments/EXP-0302-town-bird-star-crowd/), `anchors.tsv`, exact references, star body and terminal/re-entry vectors, [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
+| TOWN-419 | The statue-star does not autonomously wrap: terminal calls retain a process-static every-ten rearm counter. | High / Medium | ✔ promoted (amended) | [EXP-0302](../experiments/EXP-0302-town-bird-star-crowd/), `anchors.tsv`, exact references, star body and terminal/re-entry vectors, [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
 | TOWN-420 | Crowd is a town-entry repeating sound request on the measured route, independent of bird/star frame state; no crowd paint/progression owner was found in the bounded town range. | High / Medium | ✔ promoted | [EXP-0302](../experiments/EXP-0302-town-bird-star-crowd/), direct-call census, analysis population, sound anchors/path/assets and cleanup body |
 
 ### TOWN-415
@@ -307,6 +307,8 @@ When star step increments current to 9 or above, it increments `L11528`, clears 
 `+0x1c0` 0 to 8, then once at 15.3 s and once at 35.3 s with no picture. On a second rest the count went 12 to 15 in 45 s, one step per delivered message 0x200,
 and the picture pointer `+0x1bc` stayed 0. So in this run the star was seen once and not again in the calls made (count at most 15, fewer than ten terminal
 calls); the replay after the tenth terminal call, read above, was not reached (Medium).
+
+**Amended.** `TOWN-1009`: in another run the star again played once, nine pictures, and the later steps, counts 9 to 16, showed none. The tenth terminal call was not reached.
 
 ### TOWN-420
 
@@ -5330,7 +5332,7 @@ Launch 6, Plagat after mission 20. Rows Q18 of `evidence/runs/readings-a.tsv`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TOWN-826 | ROM1: no found code sends or posts 0x200. The one game `SetCursorPos`, `L25035`, runs only after a received 0x200, and no found call on the town's idle path moves a window or the pointer. A late one is Windows' own (Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+| TOWN-826 | ROM1: no found code sends or posts 0x200. The one game `SetCursorPos`, `L25035`, runs only after a received 0x200, and no found call on the town's idle path moves a window or the pointer. A late one is Windows' own (Medium). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
 
 ### TOWN-826
 
@@ -5351,6 +5353,9 @@ Windows `q9-*` of `evidence/windows.tsv`. `evidence/window-calls.tsv`: every ref
 **Unknown.** Whether Windows answers `ClipCursor` or `SetCursor` with a 0x200 was not tested. What made Windows send them. Run: EN original in town, pointer at rest for 60 s; log each 0x200 with its time, the foreground window and `GetMessageExtraInfo`.
 
 **Amends.** `TOWN-750`. **Extends.** `TOWN-401`.
+
+**Amended.** `TOWN-1009`: the run was made, without `GetMessageExtraInfo`. In four rests of 60 s nine late 0x200 came through the queue, and none of twelve window calls that could cause one was made. That `SetCursor` answers a message and
+does not cause it fits the order seen: one call after each message.
 
 ## The selected unit round a Shop page of a map (EXP-0779)
 
@@ -5616,3 +5621,32 @@ Windows `q5-*` of `evidence/windows.tsv` (plan r3). Class table `L11605`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `TOWN-121`, `MENU-233`, `TOWN-815`.
+
+## What wakes the pointer over the statue (EXP-0817)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TOWN-1009 | ROM1 town, seen: with the mouse at rest a mouse-move message still comes 1 to 4 times a minute through the queue. None of twelve logged window calls was made: Windows sends it (Medium). On the statue each one is a step of its star. | High / Medium | ● active | [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
+
+### TOWN-1009
+
+Readings `evidence/runs/readings.md`, "The statue at rest". EN, the town of an original-written save, four rests of 60 s: three on the statue, one beside it. Logged: `DispatchMessage`, the main window's handler, the root router
+`R0390`, the star step `R1918`, and the entries of twelve functions of `user32.dll`.
+
+| Rest | Messages 0x200, seconds after the pointer stopped |
+|---|---|
+| 1, on the statue | 0.2, 2.3, 29.6, 38.6, 43.6 |
+| 2, beside it | 0.3, 3.3, 8.8, 10.0 |
+| 3, on the statue | 0.3, 7.2 |
+| 4, on the statue | 0.3, 33.5 |
+
+- The first message of each rest is the last move of the pointer itself. The other nine carry the same point and a time of their own. They were taken from the message queue by the game's own pump and dispatched to the main window.
+- In the rests the program called none of `SetCursorPos`, `ClipCursor`, `SetWindowPos`, `MoveWindow`, `ShowWindow`, `PostMessage`, `SendMessage`, `mouse_event`, `SendInput`, `SetForegroundWindow`, `SetCapture`, `ReleaseCapture`. It called `SetCursor` once per message, from `L28018`.
+- No input of a person was logged by the harness at these times.
+- Steps of the star: nine in the first second of rest 1, with a picture for counts 0 to 8. After that one step for each message, count 9 to 16, and no picture. The star was seen once in the four rests.
+
+**Confidence.** High for the messages, their times and the calls not made at the logged entries. Medium that Windows sends them: it is what is left; a sender inside the display wrapper that posts below these entries is not excluded.
+
+**Unknown.** Why Windows sends them at these moments; the original without the wrapper `ddraw.dll`.
+
+**Amends.** `TOWN-826`. **Extends.** `TOWN-399`, `TOWN-419`, `TOWN-750`.

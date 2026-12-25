@@ -967,6 +967,9 @@ On the way to the city the client sends record 0x3f with two dwords. The server 
 In one EN run the star of the statue played once, nine pictures 70 ms apart, at the first rest of the pointer. It did not start again in 30 s, nor in 45 s of a
 second rest. Fewer than ten terminal calls were made; the replay after the tenth was not reached. (TOWN-419, Medium for the run)
 
+With the mouse at rest a mouse-move message still comes 1 to 4 times a minute through the queue, with the same point. None of twelve logged window calls was made; the sender is Windows (Medium). Each one is a step of the statue without a picture once the star
+has played. (TOWN-826, TOWN-1009, High / Medium)
+
 EN run: Close takes away the tip of the school or the inn, not the town's, which stands again on the way out. The room's tip was back at the next entry; the box
 for next time was not changed in the run. — TOWN-806 (Medium)
 

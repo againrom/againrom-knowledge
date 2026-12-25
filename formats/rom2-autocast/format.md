@@ -576,3 +576,8 @@ Blizzard is eligible for offensive book choice at mana 100 or above (R2-ENGINE-1
 - Second game: of two building slots in one script action or check the last is kept (R2-ENGINE-1680, High).
 - Second game: in the 14 mission saves that the original wrote in its own play the diagonal of the relation matrix is 0x12 for each player (R2-ENGINE-826, High).
 - Second game: in the 25 saves that the original wrote in its own play the class byte of the Retreat setting is 0 in all 879 group members, 45 of them of the human player (R2-ENGINE-7492, R2-ENGINE-1795, High).
+
+- Second game: seen in play, a save made between the edge and the centre of an event cell keeps the word +0xb0, and the move goes on after LOAD (EN) (R2-ENGINE-6291, Medium).
+- Second game: seen in play, automatic Heal goes to a wounded flier of the player's own as to a walker, and automatic Bless and Haste too (EN) (R2-ENGINE-6174, Medium).
+- Second game: seen in play in mission 53, cell (15, 121) moves a ground unit and a flier to (13, 22) without message or change of the view; a unit standing on (13, 22) stops ground units, not a flier (EN) (R2-ENGINE-1778, Medium).
+- Second game: of the 36 preference bytes only +0x1f and +0x20 are set; +0x20 becomes 25 at the first mission and stays through town, SAVE and LOAD (EN) (R2-ENGINE-2459, High / Medium).

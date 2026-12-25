@@ -5600,7 +5600,7 @@ D is `DyingPhases` of the class that draws the corpse; the installed classes tha
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-775 | ROM1: the server allows a weapon change in a swing: the blow takes the new reach and damage, a begun cast the old spell. A player's drag is refused while the blow is drawn (Medium). The client shoots at the new class's tick. | High / Medium | ✔ promoted (amended) | [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
+| ANIM-775 | ROM1: the server allows a weapon change in a swing: the blow takes the new reach and damage, a staff's swing casts by the staff worn at release. A player's drag is refused while the blow is drawn (Medium). The client shoots at the new tick. | High / Medium | ✔ promoted (amended) | [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
 
 ### ANIM-775
 
@@ -5644,11 +5644,14 @@ taken (Medium; the test is that of `ITEM-WEAR-057`). The drawing state was writt
 28 damage, the crossbow's block, no bolt; this distance does not tell the two reaches apart. Crossbow to pike at 4 cells: no damage in two cases, no bolt in the one changed at
 countdown 11. The health of the victim was written. A cast under way was not tried.
 
+**Amended.** `ANIM-789`: a mage's staff was changed in the swing, six times. The clause that a mage who began with a spell weapon stays in action 0xd and releases the OLD weapon's spell does not hold for a
+staff's swing: the action is 3 again one sub-tick after the install, and the release looks at the weapon worn then. The refusal of a drop while the swing is drawn was seen four times more.
+
 ## A flying unit in motion (EXP-0812)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-770 | ROM1: flyers use the walker draw routines. They never rise or land (Medium, bats only): height 0 in flight and in logged shot calls. A standing bat casts its shadow on the ground beside it. | High / Medium | ● active | [EXP-0812](../experiments/EXP-0812-rom1-runs-6/EXP-0812.md) |
+| ANIM-770 | ROM1: flyers use the walker draw routines. They never rise or land (Medium; bats and one dragon): height 0 in flight and in logged shot calls. A standing bat casts its shadow on the ground beside it. | High / Medium | ● active (amended) | [EXP-0812](../experiments/EXP-0812-rom1-runs-6/EXP-0812.md), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
 
 ### ANIM-770
 
@@ -5665,6 +5668,43 @@ Windows `f1-*` of `evidence/nav`; readings `evidence/runs/readings.md`, "Flyers"
 
 **Confidence.** High for the shared slots and the three places. Medium for "never": it joins the readings with `ANIM-561`, where no message with a height above 0 was found.
 
-**Unknown.** A dragon, a bee and a ghost in motion were not seen. The health of the bats was written to 30000 to keep them alive, and the start cell was written.
+**Unknown.** A bee and a ghost in motion were not seen. The health of the bats was written to 30000 to keep them alive, and the start cell was written.
 
 **Extends.** `ANIM-561`.
+
+**Amended.** EXP-0817: a dragon of mission 151 (type 71) flew over water from 49,77 to 47,79 and, in another start, to 51,79. Its height was 0 in every reading of eight series; the clock stood in at least four of them. One reading, with a picture, fell between two cells.
+The body is drawn level with its ground point and no shadow was seen on the water. The order of the flight was written. Six dragons in the mission have the flyers' table `L02585`; eleven bees of mission 10 (type 73) have the
+walkers' table `L02468`. A bee and a ghost in motion were not seen.
+
+## A mage's staff changed during his swing (EXP-0817)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-789 | ROM1 mage, staff changed in the wind-up: at the release the staff worn now decides. Lightning staff to Stone Curse staff: both spells strike. The reverse: neither. No mana is spent. A player's drop is refused then. | High / Medium | ● active | [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
+
+### ANIM-789
+
+Table `evidence/runs/q6-staffs.tsv`, readings `evidence/runs/readings.md`, "A staff changed in the swing". EN, a save in mission 141, the mage ordered to attack a member of his own party; three staffs, two with spell 14 (Lightning)
+and one with spell 20 (Stone Curse).
+
+- The swing. `actor+0x54` is 0xd for the one sub-tick of the install and one of the release, else 3. `actor+0x64` holds the Spell from the install to the release.
+- Two kinds of staff. Spell 14 is applied (`R0003`) in the sub-tick of the install; its damage falls 2 to 4 sub-ticks after the release. Spell 20 is applied at the release.
+
+| Change, countdown | Seen | What was cast |
+|---|---|---|
+| spell 14 to 14, recovery | once | the bolt under way; the next swing casts from the new staff |
+| spell 14 to 20 or back, recovery | twice | the same |
+| spell 20 to 14, wind-up, 7 | twice | nothing at the release, no damage; the next swing casts Lightning |
+| spell 14 to 20, wind-up, 6 | once | the Lightning laid at the install struck, and Stone Curse was applied at the release |
+
+- Cost. The mana of the mage read 342 at every reading. A staff's spell takes none.
+- Screen. The figure in the panel and on the map shows the new staff at the next reading. The mage does not stop his swing.
+- The client. Four drops made while the swing was drawn (drawing state 8) were put back into the pack. In the recovery the drop is taken as soon as the drawing state is 0. For the three changes in the wind-up the drawing state was written to 0
+  at the drop, so a player does not reach them with the mouse.
+- Written by hand: that state, and the health of the victim, 380, at each reading.
+
+**Confidence.** High for the casts and blows logged in these cases. Medium as the rule for other spells.
+
+**Unknown.** A cast from the book. Four casts of Fire Wall were seen: the action is 0xe from the install to the end and the stored Spell is applied at the release (`L06168`), but no drop fell into the 8 sub-ticks of the wind-up. As read at `L20962..L00008`, action 0xe releases the stored `actor+0x64`, so a change would not touch it (not run).
+
+**Amends.** `ANIM-775`. **Extends.** `ITEM-WEAR-057`.

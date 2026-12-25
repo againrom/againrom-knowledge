@@ -673,7 +673,7 @@ z moves like x and y, by (aim z - z) / steps left, and lifts the picture by z pi
 except the second record of picture 60, which takes its aim z. Aim z is a drawable's height `+0x10`: the target's, or the caster's in the cast maker (Medium for
 "every producer"). Pictures 0x14 and 0x1e and the bolts leave z alone (ANIM-561, High / Medium).
 A standing flyer has height 0 and is drawn at the ground point of its cell; the 16 of its constructor was never seen after the start (ANIM-561, seen for six bats).
-A flying unit is drawn by the routines of a walking unit. It never rises when it moves or lands when it stops (Medium, bats only): its height is 0 in flight and in every logged call of the shot driver. A standing bat casts its shadow on the ground beside it (ANIM-770, High / Medium).
+A flying unit is drawn by the routines of a walking unit. It never rises when it moves or lands when it stops (Medium; bats and one dragon): its height is 0 in flight and in every logged call of the shot driver. A standing bat casts its shadow on the ground beside it (ANIM-770, High / Medium). A dragon in flight reads height 0 too (one reading between cells). (ANIM-770)
 
 ## The burst of picture 13 after a LOAD
 

@@ -601,7 +601,7 @@ resolver, and a null pointer takes the null-attacker route; what happens when th
 freed while the Effect lives is Unknown. — MAGIC-454, HERO-205
 
 A direct-damage Effect that lands on a torn-down body of a computer's unit still subtracts and still pays a Human caster the experience of the blow: the damage step reads no
-health. The kill is not paid again. That it occurs in play is Medium. — MAGIC-922
+health. The kill is not paid again. It occurs in play. If a damaging spell lands before the body leaves the live list, it also takes over the credit, and the kill is paid to its caster. — MAGIC-922, MAGIC-1139
 
 ## Applied lifetime operands
 

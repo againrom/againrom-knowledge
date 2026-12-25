@@ -2508,7 +2508,7 @@ record the experience after each kill; save, load and kill one more; then enter 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | HERO-XPCELL-202 | Experience is refused on bit 1 of `matrix[source player][payer player]`: the struck or killed side's row, not the payer's. | High | ● active (branch candidate) | [EXP-0647](../experiments/EXP-0647-rom1-xp-relation/) |
-| HERO-XPKILL-203 | Both refusals need source health >= 0: a kill award that is paid, and a strike leaving -9..-1, skip them (other blow producers not followed). | High / Medium | ● active (amended, branch candidate) | [EXP-0647](../experiments/EXP-0647-rom1-xp-relation/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+| HERO-XPKILL-203 | Both refusals need source health >= 0: a kill award that is paid, and a strike leaving -9..-1, skip them (other blow producers not followed). | High / Medium | ● active (amended, branch candidate) | [EXP-0647](../experiments/EXP-0647-rom1-xp-relation/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
 | HERO-XPMAP-204 | Loader-written bit 1 is one-sided in 9 ordered player pairs over 4 of 38 EN maps and in 6 over 3 of 34 RU maps (33 of which yield a type-5 record under this parser; `Horror.alm` yields none). | High | ● active (branch candidate) | [EXP-0647](../experiments/EXP-0647-rom1-xp-relation/) |
 
 ### HERO-XPCELL-202
@@ -2606,6 +2606,8 @@ writers of `actor+0x54 = 0x10` other than `L01710` and the teardown it calls wer
 **Amends.** `HERO-SKILLGATE-074`'s "an already-dead source bypasses both" is exactly a signed
 health below zero; a source felled to exactly 0, dead by the death arm's `<= 0`, keeps both
 refusals. `HERO-KILL-027`'s two refusals never apply to the kill award.
+
+**Amended.** `MAGIC-1139`: between health below 0 and the release from the live list a spell, and as read a weapon blow, can still rewrite the credit; two kill awards went to a mage whose bolt hit the body in that span.
 
 **Amended.** EXP-0809. The blow that leaves an allied victim at -9 to -1 pays x = chop(0.5 * V * d / M + 1) with V the victim's `+0x1c`, d the whole damage of the blow, not cut to the health that was left, and M its maximum health; the sink pays min(chop(x * (Mind/30 + 0.25)), step), step being the experience between the current skill level and the next, a fifth of it in a network game. It needs a victim whose Player has `+0x28` nonzero, a fighter whose skill of the weapon is below 100, and a victim above 0 before the blow. A mage's plain blow pays 0. So a blow of yours that leaves your own party member at -9 to -1 pays nothing, because your Player's `+0x28` is 0; the award is for an allied Player with `+0x28` nonzero.
 

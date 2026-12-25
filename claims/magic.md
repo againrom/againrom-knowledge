@@ -8617,7 +8617,7 @@ Windows `evidence/nav/r2-rom1/q12-*.txt`. The record's cell is `+0x34`, `+0x38`;
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-922 | ROM1: a direct-damage effect landing on a torn-down body of a computer's unit still pays a Human caster the experience of the blow: the damage step has no test of the victim's health. The kill is not paid again. In play: Medium. | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+| MAGIC-922 | ROM1: a direct-damage effect landing on a torn-down body of a computer's unit still pays a Human caster the experience of the blow: the damage step has no test of the victim's health. The kill is not paid again. In play: Medium. | High / Medium | ✔ promoted (amended) | [EXP-0773](../experiments/EXP-0773-left-rows-1/), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
 | MAGIC-923 | ROM1 spell lifetimes stay below 9600 up to power 100: at most 6312, 5670, 2835 and 1890 (Stone Curse with Earth resistance not below 0). The stored word depends on the power routine at power 1 only. No Effect counter above 960 in 31 saves. | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
 
 ### MAGIC-922
@@ -8637,10 +8637,12 @@ Windows `evidence/nav/r1-rom1/q5-*.txt`.
 **Confidence.** High for the instructions. Medium in play: that a projectile keeps the pointer of a target that died before it landed rests on the
 owner-store census of this experiment, which was not read to its end.
 
-**Unknown.** The experience after a second arrow of fire on the same victim. Run: EN original, a mage with Fire Arrow and a second attacker on one
-orc; read `+0x1cc` of the mage before and after a bolt that lands on the body.
+**Unknown.** Narrowed by `MAGIC-1139`: the blow on the body is paid; `+0x1d0` grew by 1 in the Fire Arrow case (health written to -12). A second attacker's blow with a skill below 100 was not logged in words.
 
 **Extends.** `HERO-XPKILL-203`, `MAGIC-473`.
+
+**Amended.** `MAGIC-1139`, seen in play: the blow on the body is paid (three cases). "The kill is not paid again" holds: each troll paid one kill award. But a bolt that lands before the body leaves
+the live list writes the credit word while it still has its reader, and the kill goes to the mage.
 
 ### MAGIC-923
 
@@ -8878,7 +8880,7 @@ immediate; a block copy or an address formed in two steps is outside. The census
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-949 | ROM1: a hand cast at a unit that dies, is torn down or leaves the map before the install goes on: the caster walks to its last cell, the cast installs and the order ends there. No found release path returns the mana (no run: Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+| MAGIC-949 | ROM1: a hand cast at a unit that dies, is torn down or leaves the map before the install goes on: the caster walks to its last cell, the cast installs and the order ends there. No found release path returns the mana (no run: Medium). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
 
 ### MAGIC-949
 
@@ -8907,6 +8909,8 @@ not excluded).
 **Unknown.** The picture on the screen for the third row. Run: a book Fire Arrow at a unit that leaves the map while the caster walks; read `ord+0x28`, `ord+0x08` and the caster's cell to the end.
 
 **Amends.** `MAGIC-541`. **Extends.** `MAGIC-406`, `MAGIC-428`, `MAGIC-540`, `AI-1291`, `AI-1599`, `MAGIC-872`.
+
+**Amended.** `MAGIC-1138`: the death on the walk was seen in play, once: the walk, the install at the body and state 0xc are as read. A target that teleported into reach was met at its new cell, once; the gate reads its Position of now. A jump out of reach was not run. A target that leaves the map was not run.
 
 ## Unread routines of the world, second part (EXP-0782)
 
@@ -9157,3 +9161,56 @@ So the caster gets 0 points for every tick and every hit after LOAD. He gets the
 **Confidence.** High: each way is followed to the routine that measures, and the callers of the two gates and of the measure are counted.
 
 **Amends.** `MAGIC-REACH-179`. **Extends.** `MAGIC-340`, `AI-1646`.
+
+## A target that dies or teleports while the mage walks to it (EXP-0817)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-1138 | ROM1, seen once each: a mage walks to cast at a hostile. If it dies, he walks on and casts at the body. If it teleports into reach, he finishes his step, turns and casts at its new cell. He then stands. | High / Medium | ● active | [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
+
+### MAGIC-1138
+
+Tables `evidence/runs/q1-death.tsv`, `q1-teleport.tsv`; readings `evidence/runs/readings.md`, "The target of a walk". EN, mission 121, the mage of the player, a book spell at a troll out of reach.
+
+- Death. The click gives command state 0xd; the next group pass, 13 sub-ticks later, pending 8 with the target in `ord+0x28`. The troll died 24 sub-ticks after that. State, pending order and target
+  stayed as they were. The mage walked two more cells and installed the cast 38 sub-ticks after the death, at the body. The state became 0xc and pending 0. `ord+0x28` kept the address of the dead
+  troll for the 210 sub-ticks watched after it.
+- Teleport. The troll jumped from 49,57 to 34,66 while the mage stood between 38,68 and 39,68. State, pending order and target did not change. The mage finished the step in 11 sub-ticks, turned, and
+  installed the cast 18 sub-ticks after the jump, at the troll in its new cell, which was in reach. He did not walk to the old cell. State 0xc and pending 0 followed; the pass after that chose the same troll as
+  the nearest enemy (pending 6).
+- Written by hand: the health of the troll, -20, for the death; the cast words, mana, repeat counter and completion byte of the troll for its Teleport; health of the party 9000 and of the trolls 3000. The spells of the
+  mage come from a code typed in the chat line. The order of the mage was a click of the pointer.
+
+**Confidence.** High for the order words in these two cases. Medium for the rule: one case each, and in the second the new cell was in reach.
+
+**Unknown.** A target that leaves the map, and one that jumps out of reach.
+
+**Extends.** `MAGIC-541`, `MAGIC-949`, `AI-1599`.
+
+## A bolt on a body that still stands in the live list (EXP-0817)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-1139 | ROM1: a damaging spell that hits a computer's unit below 0 health, before its body leaves the live list, pays the blow and takes over the kill: the mage gets the kill's experience. Later it pays the blow only. Two spells were run. | High / Medium | ● active | [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
+
+### MAGIC-1139
+
+Readings `evidence/runs/readings.md`, "Experience for a blow on a body". EN, mission 121, a mage and a second party member on one troll. Logged: the damage step `R0564`, the sink `R0810` with its amount and
+receiver, and the words `+0x1cc..` of the mage.
+
+| Case | First blow | Bolt of the mage | Kill award, 213 |
+|---|---|---|---|
+| staff spell 14, no write at the blows (trolls' health written 3000 earlier) | member 2, health of the troll to -40 | 10 sub-ticks later, on the body; blow award 1 | to the mage, 1 sub-tick after the bolt |
+| staff spell 14, no write at the blows (trolls' health written 3000 earlier) | member 2 | 16 ms after the kill award; blow award 1 | to member 2; no second one |
+| book Fire Arrow | health written to -12 | on the body; blow award 1 | to the mage |
+
+- The third case in numbers: the experience word of the fire skill, `+0x1d0`, went from L28015 to L28016 for the blow and to L28017 for the kill.
+- In the first two cases the words did not grow: the skill of that school was 100, where the sink pays nothing.
+- The kill is paid when the body leaves the live list, to the unit that `victim+0x40` names then. The damage step of the bolt writes that word. So the last hit before that moment counts, not the hit that took
+  the health below 0.
+
+**Confidence.** High for the three cases as logged. Medium that every spell of this kind does the same: two spells were cast.
+
+**Unknown.** A weapon blow on such a body (not run). As read, the strike `R0246` has no refusal for a body (`L02045` is the range test) and its damage routine writes `victim+0x40` (`L04123`), so a swing that lands on the body before it leaves the live list takes the kill over too (Medium).
+
+**Amends.** `MAGIC-922`. **Extends.** `HERO-XPKILL-203`.

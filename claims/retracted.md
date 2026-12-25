@@ -37,6 +37,12 @@
 | `R2-ENGINE-6497` (the release at the Druids only; the other loaders and releases stand) | Verbatim: "slot +0x84 of the middle (`L2.23162`, Druids `L2.23163`), from the close" | High | [EXP-2412](../experiments/EXP-2412-cited-asks-2b/EXP-2412.md), R2-ENGINE-6497 | `L2.23163` is the empty maker of the first Inn's page. The Druids' release is `L2.26501`, Kaarg's `L2.03666`. | **REFUTED** — partially retracted |
 | `R2-ENGINE-6856` (which maker belongs to which page; that both are made anew and deleted stands) | Verbatim: "Save (`L2.01860`, application +0x13c), Load (`L2.02038`, +0x140)" | High | [EXP-2412](../experiments/EXP-2412-cited-asks-2b/EXP-2412.md), R2-ENGINE-6856 | `L2.01860` is Load, `L2.02038` is Save. | **REFUTED** — partially retracted |
 
+## EXP-2411: the face of a new character
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-5226` (item 4 only; the deletion, the constructor values, the path of the face byte and the D bytes stand) | Verbatim: "**It carries over.** Creation does not reset +0x60, so without a click A +0x2d is the face of the character loaded or played last." | Medium | [EXP-2411](../experiments/EXP-2411-rom2-runs-4/EXP-2411.md), R2-ENGINE-5226 | When the detail page opens, list object +0x60 becomes the first face of the list for the chosen class and sex, so no face carries over to a new character (one run, EN). | **REFUTED** — partially retracted |
+
 ## EXP-0810: questions that waited for a run
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |

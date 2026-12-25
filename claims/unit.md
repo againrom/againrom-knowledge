@@ -3586,7 +3586,7 @@ moved by the minimap.
 | UNIT-386 | EN runs: two double clicks across the edge of two pack cells took the index under the second point (one was followed by a use); a worn piece double-clicked with the pack scrolled by 1 and by 3 went into the first visible slot. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
 | UNIT-387 | EN run: after LOAD the script lookup `R0507` of number 51 returned the map unit that a health poke had brought below 0 before the SAVE (health -6, body still present). | Medium / Unknown | ✔ promoted (amended) | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md) |
 | UNIT-388 | EN run: orc archers (class 65: ShootDelay 22, `+0x100` 20) built 152 of 152 paired shots at phase 22, Goblin_Sling (79: 10, 6) 33 of 33 at phase 10, so a `+0x100` below ShootDelay does not drop the shot. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
-| UNIT-389 | EN runs, mission 151: unit 205, target of the script's Stone Curse and Bless, starts with authored `+0xc0` 240 and protections 100; the first effect applied to it, by sub-tick 11, runs the derive; then they read 0 and five times 8. | High / Medium | ✔ promoted | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md) |
+| UNIT-389 | EN runs, mission 151: unit 205, target of the script's Stone Curse and Bless, starts with authored `+0xc0` 240 and protections 100; the first effect applied to it, by sub-tick 11, runs the derive; then they read 0 and five times 8. | High / Medium | ✔ promoted (amended) | [EXP-0728](../experiments/EXP-0728-rom1-runs-ai-1/EXP-0728.md), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
 
 ### UNIT-385
 
@@ -3682,6 +3682,8 @@ them, for a campaign party, and that the first effect is the scripted Stone Curs
 id.
 
 **Extends.** `UNIT-321`, `SAV-1128`.
+
+**Amended.** `UNIT-997`: a SAVE holds 0 and 8 for this unit and a LOAD keeps them.
 
 ## EXP-0757: queued victim and the cast message
 
@@ -4810,7 +4812,7 @@ start cell. Party from a save the original wrote after loading a save of another
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-786 | ROM1: a script stores defence or absorption in the live word only. A person loses it at his next derive, as at a protection's start and end; a creature keeps it through a derive. A SAVE writes the live word and LOAD restores it. | High / Medium | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+| UNIT-786 | ROM1: a script stores defence or absorption in the live word only. A person loses it at his next derive, as at a protection's start and end; a creature keeps it through a derive. A SAVE writes the live word and LOAD restores it. | High / Medium | ● active (amended, branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
 | UNIT-787 | ROM1: no code read writes a creature's authored Shooting byte after placement (Medium: no block copy); a person loses it at his first derive. The two mission-110 files read that hold 0 have no recorded writer. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
 ### UNIT-786
@@ -4843,6 +4845,8 @@ Windows `q1-*` of `evidence/windows.tsv`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `AI-999`, `TRIG-PROPERTY-036`, `SAV-1128`, `UNIT-321`, `UNIT-389`, `MAGIC-484`, `SAV-1031`, `SAV-HUMLOAD-445`, `ITEM-EFFARM-146`.
+
+**Amended.** `UNIT-997`, seen in play on two of the four units the script names: the absorption stands for 2 sub-ticks of each 16, since the same script renews both the store and the Protections.
 
 ### UNIT-787
 
@@ -5625,3 +5629,34 @@ Readings `evidence/runs/readings.md`, "The word past the speaker list". EN, a ne
 **Unknown.** The share of 0 in a long play and with 5, 9 or 13 units selected.
 
 **Amends.** `UNIT-722`. **Extends.** `UNIT-734`, `VIDEO-068`.
+
+## The guards of mission 151 whose protections the script renews (EXP-0817)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-997 | ROM1, mission 151: the script lays four Protections on two mages and two axemen again every 16 sub-ticks. Those four words read 95 before a SAVE, in it and after its LOAD; Astral 25. Its absorption of 200 lasts 2 of each 16. | High / Medium | ● active | [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
+
+### UNIT-997
+
+Table `evidence/runs/q8-each-tick.tsv`; readings `evidence/runs/readings.md`, "The protections of mission 151". EN, map units 250, 251 (type 24, mages), 252, 253 (type 9) and 205. The triggers of the four casts and the one named "Absorb Units" repeat
+and their only check is a constant that is true.
+
+| Moment | 250, 251: Fire, Water, Air, Earth, Astral | 252, 253 | 205 |
+|---|---|---|---|
+| first SAVE, sub-tick 1 | 55 55 55 50 25 | 55 55 54 56 25 | 100 each, absorption 240 |
+| live, first reading after the entry and two later | 95 95 95 95 25 | 95 95 95 95 25 | 8 each, absorption 0 |
+| SAVE of the original after that | the same; modifiers 80 80 80 75 0 | the same; modifiers 80 80 79 81 0 | 8 each, absorption 0 |
+| live after the LOAD of it, twice | 95 95 95 95 25 | 95 95 95 95 25 | 8 each, absorption 0 |
+| a second SAVE after the LOAD | the same | the same | 8 each, absorption 0 |
+
+- The number. Each has Spirit / 2 = 25 and worn modifiers 25 to 31; the spell adds 50. The sum passes the bound Spirit / 2 + 70 of `MAGIC-908`, so 95 is stored.
+- The effects. Each of the four has four effects of amount 50 in both saves. The remaining times are 5662 in the first and 5660 in the second, after 25 s more of play: the script lays them anew, and the protections of these guards do not run out.
+- Absorption. In 285 sub-ticks watched for 250 and 252, `+0xc0` was 200 in 2 of every 16 and else 0 and 10. The script stores 200; two sub-ticks later the Protections land and their derive takes it away.
+- 205 loses his authored 240 and 100 to the first effect, as `UNIT-389` says. A LOAD does not bring them back.
+- Written by hand: the mission word before the entry, and the health of the party and of a few creatures.
+
+**Confidence.** High for the words read. Medium that a blow in those 2 sub-ticks meets the 200: no blow was made.
+
+**Unknown.** The sub-ticks between the first SAVE and the first reading.
+
+**Extends.** `UNIT-786`, `UNIT-389`, `UNIT-321`, `MAGIC-908`, `SAV-1813`.

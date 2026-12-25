@@ -641,3 +641,6 @@ A reservation alone does not reset layered cost. Two admitted steps reading one 
 After a release stops early, the examined actor and effect callbacks do not directly retry it. Later cleanup remains open. (MOVE-355)
 
 First game: two ground units whose routes were made before either claimed a cell can both claim it. The one that already faces it goes in first, and the other follows without a test, so both stand on one cell. (MOVE-618, High)
+
+First game, four cases: two men beside a free cell are ordered to it in one stop of the clock. The first in the list claims the cell in that pass and keeps the claim while he turns. The other finds no route, stays, and asks
+again every 16 sub-ticks. The order of the clicks did not change it. The second man never faced the cell in these cases. (MOVE-645, High / Medium)

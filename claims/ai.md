@@ -16600,7 +16600,7 @@ Windows `evidence/nav/r1/q22-*.txt`; tables `r5/q22-table.txt`, `r5/q22-book-tab
 |---|---|---|---|---|
 | AI-1634 | ROM1 book cast at a unit out of reach: the walk loads the target's cell at every call and uses it only on a cell centre, never in transit. `R0040` stores nothing; the four other callees store the mover and route fields listed. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
 | AI-1635 | ROM1: by the code a flier (domain 3) and a ground unit can come to one centre (composition Medium): each tests its own layer only. A centred pursuer finds distance 1, heading 224, turns and strikes. The pursuit walk has no step apart. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
-| AI-1636 | ROM1 cast by hand during an attack: the order writers set pending 0 and leave the queued victim `ord+0xc` and the running swing. After the cast the state is 0xc and the group pass acquires the nearest enemy in reach (sequence Medium). | High / Medium | ✔ promoted (amended) | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+| AI-1636 | ROM1 cast by hand during an attack: the order writers set pending 0 and leave the queued victim `ord+0xc` and the running swing. After the cast the state is 0xc and the group pass acquires the nearest enemy in reach (sequence Medium). | High / Medium | ✔ promoted (amended) | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md), [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
 
 ### AI-1634
 
@@ -16656,6 +16656,8 @@ Windows `evidence/nav/r2-rom1/q9-*.txt`, `q6-castrow.txt`.
 
 **Extends.** `AI-1293`, which composed the same end state from older cards at Medium; the setters, the reset and the acquisition are read here. Also `AI-355`, `AI-356`, `AI-487`, `AI-489`, `AI-530`,
 `MAGIC-311`.
+
+**Amended.** `AI-1853`: the sequence was seen in play, twice, with a cast on the mage himself and on a cell. It is as read here.
 
 **Amended.** `AI-1670`: the install of a cell cast holds the reset inline and does not call `R0401`; the state is the same. The old victim is taken up only as the nearest in reach.
 
@@ -17115,3 +17117,30 @@ Tables `evidence/runs/q20-far.tsv`, `q20-near.tsv`; readings `evidence/runs/read
 **Unknown.** Groups under orders other than 1.
 
 **Amends.** `AI-752`. **Extends.** `AI-750`, `AI-740`.
+
+## After a cast in the middle of an ordered attack (EXP-0817)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1853 | ROM1, seen: a mage ordered to attack a far troll and then to cast, on himself or on a cell, does not resume the attack. After the cast he takes the nearest enemy; with none in reach he stands. | High / Medium | ● active | [EXP-0817](../experiments/EXP-0817-rom1-runs-8/EXP-0817.md) |
+
+### AI-1853
+
+Tables `evidence/runs/q2-ordered-self.tsv`, `q2-ordered-cell.tsv`; readings `evidence/runs/readings.md`, "A cast during an ordered attack". EN, mission 121, the mage of the player, two hostile trolls, the ordered one 4 cells off,
+the other 2.
+
+| Step | On himself, Protection from Fire | On a cell, Fire Wall |
+|---|---|---|
+| before | state 3, pending 5, victim the ordered troll | the same |
+| click | state 0xd, pending 0 | state 0xe, pending 0 |
+| next group pass | pending 8 | pending 9 |
+| install | 1 sub-tick later | 8 sub-ticks later, when the running swing had ended |
+| next group pass | 15 sub-ticks after the install: state 0xc, pending 6, the nearer troll | 8 sub-ticks after: the same |
+| to the end of the watch | the nearer troll, over 380 sub-ticks | the nearer troll |
+
+- The ordered troll lived through both cases. The order of the attack was a click; health of the party 9000 and of the trolls 3000 was written.
+- With no enemy in reach after the cast the mage stood with pending 0 (two cases). With a hurt friend near he got pending 8 with Heal (one case).
+
+**Confidence.** High for the words in these cases. Medium as the rule for each spell and reach.
+
+**Extends.** `AI-1636`, `AI-1670`, `AI-RETREAT-272`, `AI-RETREAT-275`.
