@@ -2036,6 +2036,23 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 - Second game EN server page: the table shows 16 players and nothing scrolls it (Medium). Every key but Enter goes to the typed line, so Escape and Tab do not act. Enter sends even an empty line to all; an unknown # order is dropped without a word (R2-ENGINE-6983, High / Medium).
 
 - Second game (EN): a full deal table takes an item only beside one of the same item word and source without flag 0x20; effects and price are not compared. A worn item is refused beside the hero's own equal one (in play: Medium) (R2-ENGINE-7006, High / Medium).
-
 - Second game (EN = RU) shop page: ground, shelf, heroes' row, deal table, keeper, buttons, painted so. Arrows come after the goods and beside them. Only the buttons lie over another part: 16 columns of the keeper's (repaints of one part: Medium) (R2-ENGINE-7032, High / Medium).
 - Second game (EN = RU) shop: Buy and Sell take a thing out of the table by the thing itself, not by kind or name. The search would pay for a thing it does not find, but both take each thing from the same list they search, so it is always there (R2-ENGINE-7034, High).
+
+- ROM2 EN diplomacy constructs an empty 20-byte row container. Each entry takes four bytes. (R2-ENGINE-6981)
+
+- ROM2 EN connection kinds 0 and 1 center a 296 × 168 box after rounding down a 380 × 196 request. (R2-ENGINE-6982)
+
+- ROM2 EN server window helpers target the handle at +0x1c. Message 0xb1 takes two unsigned halves of one argument. (R2-ENGINE-6983)
+
+- ROM2 EN shop and inn hero insertion passes the previous count as the slot and returns that index. (R2-ENGINE-6979)
+
+- ROM2 EN shop row arrows test the opposite picture pointer on the same side before drawing. The shelf hover paths test their own picture. (R2-ENGINE-6082)
+
+- ROM2 EN the eight individual strings and the eight text tables have separate end callbacks. The table end guards each call with its own bit. (R2-ENGINE-6558)
+
+- ROM2 EN item generator comparator orders signed prices at +0x1c ascending and returns zero on a tie. Use in play remains unconfirmed. (R2-ENGINE-6094)
+
+- ROM2 EN three shop deleting wrappers run the type end before testing flag bit 0 for release of the receiver. (R2-ENGINE-6381)
+
+- ROM2 EN wrapper L2.18632 forwards three arguments through +0x6c to the shop path that first searches for the customer. (R2-ENGINE-5971)

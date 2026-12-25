@@ -1711,7 +1711,7 @@ drawable map": it rests on `UNIT-712`, and no census of removals was made. Wheth
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | TRIG-291 | ROM1 has a loader of mission variables from `World\Mission\scr_<name>.reg` (`R1471`). No direct call or stored pointer to it was found (Medium: computed addresses) and neither install holds such a file; no start was found that runs it. | High / Medium | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
-| TRIG-292 | ROM1 `L24684` numbers Players, Groups and Units from 1 in list order and files them in three hash tables. A script line names each by one byte per part. Only the uncalled loader `R1471` uses them (Medium). | High / Medium | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
+| TRIG-292 | ROM1 `L24684` numbers Players, Groups and Units from 1 in list order and files them in three hash tables. A script line names each by one byte per part. Only the uncalled loader `R1471` uses them (Medium). | High / Medium | ● active (amended) | [EXP-0771](../experiments/EXP-0771-mission-screen/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 
 ### TRIG-291
 
@@ -1757,6 +1757,19 @@ Windows `evidence/nav/q9-*.txt`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `TRIG-BIND-063`.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. The three lookups write the bucket index before checking for an absent bucket array. Each uses the full key at node+8. The builder passes +bcb4, +bcd0 and +bcec to the unit, group and player paths respectively.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27694` | Unit lookup, return node or zero. | call L27695 |
+| `L27696` | Group find or insert. Allocate missing buckets and take a pooled node on miss, prepend with key +8 and zero value +c. Return address of +c. | call L27697 |
+| `L27698` | Group lookup, return node or zero. | call L27699 |
+| `L27700` | Player lookup, return node or zero. | call L27701 |
+| `L27702` | Unit buckets. Free +4 if present. Allocate and clear count dwords only on request. Store count +8 either way. | call L27703 |
+| `L27704` | Unit pool. Refill empty +10 via R0540 with +18 nodes of size 10 hex. Pop one, increment +c, zero node +8 and +c. | call L27705 |
+| `L27706` | Player buckets, same conditional allocation and count update as the unit path. | call L27707 |
+| `L27708` | Player pool, same refill, pop, count and two cleared fields as the unit path. | call L27709 |
 
 ## The number of script passes in a condition (EXP-0773)
 
@@ -2030,3 +2043,76 @@ Windows `q5-*` of `evidence/windows.tsv`.
 **Unknown.** Whether a shipped map can lose a name in play. Run: `rom.exe`, a map whose script names a human player's group; empty the group, save, LOAD; compare the slots of the later conditions before and after.
 
 **Extends.** `TRIG-BIND-010`, `TRIG-BINDORDER-101`, `SAV-711`, `TRIG-276`, `TRIG-SAVE-008`, `TRIG-FIRE-007`, `TRIG-384`.
+
+## Fixed record operations
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-423 | The ROM1 helpers used around R0067 include a twenty-dword copy, a repeated clear of three dwords and cleanup of a pointer pair. Nearby clear helpers use different extents. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### TRIG-423
+
+The ROM1 helpers used around R0067 include a twenty-dword copy, a repeated clear of three dwords and cleanup of a pointer pair. Nearby clear helpers use different extents.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27710` | Clear +4 then +0. Return receiver. | call L27711 |
+| `L27712` | Copy 20 dwords from argument into receiver. | call L27713 |
+| `L27714` | Clear 18 dwords and return receiver. | call L27715 |
+| `L27716` | Clear +0,+4,+8 twice, return receiver. | call L27717 |
+| `L27718` | For non-null pointers at +0 then +4 call virtual +4 with 1. Leave both slots unchanged in this body. | call L27719 |
+
+**Unknown.** Record identity across call sites. Copy and clear lengths alone cannot match the types.
+
+## Bucket array teardown
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-424 | The listed ROM1 bucket cleanup paths walk chains from +4 using count +8. They release the pointer array then the pool, clearing +4, +0xc, +0x10 and +0x14 but retaining +8. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### TRIG-424
+
+The listed ROM1 bucket cleanup paths walk chains from +4 using count +8. They release the pointer array then the pool, clearing +4, +0xc, +0x10 and +0x14 but retaining +8.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27720` | Call 572860 on buffer then R1355 on pool. No table store. | call L27721 |
+| `L27722` | Call L25740, tables L27723 then L00575. Call 572860 on receiver on bit 0. | pointer L27724 |
+| `L27725` | Call L25741, tables L27726 then L00575. Call 572860 on receiver on bit 0. | pointer L27727 |
+| `L27728` | Call L18483, tables L08336 then L00575. Call 572860 on receiver on bit 0. | pointer L27729 |
+
+## Linked script collection teardown
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-425 | ROM1 list cleanup walks the links from +4, clears +4 through +0x10 and releases +0x14 via R1355 before clearing it. The L00574 path also dispatches on two held pointers per node. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### TRIG-425
+
+ROM1 list cleanup walks the links from +4, clears +4 through +0x10 and releases +0x14 via R1355 before clearing it. The L00574 path also dispatches on two held pointers per node.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27730` | Table L27731. Follow links then end pool and install L00575. | call L27732 |
+| `L27733` | 540810 walks L12299 list. Release receiver via 572860 on bit 0. | pointer L27734 |
+| `L27735` | 540920 walks L00574. Call virtual +4(1) on non-null node+8 then node+c. Release receiver via 572860 on bit 0. | pointer L27736 |
+| `L27737` | L26671 walks L27738 list. Release receiver via 572860 on bit 0. | pointer L27739 |
+| `L27740` | 540030 walks L27731 list. Release receiver via 572860 on bit 0. | pointer L27741 |
+| `L27742` | L26668 walks L27743 list. Release receiver via 572860 on bit 0. | pointer L27744 |
+| `L27745` | 540530 walks L27746 list. Release receiver via 572860 on bit 0. | pointer L27747 |
+| `L27748` | Table L27749. Follow links then end pool and install L00575. Called by 550520. | call 550523 |
+
+## Flat script buffers
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-426 | Two ROM1 deletion slots release a non-null +4 buffer through 572860, restore table L00575 and release the receiver through 572860 only on flag bit 0. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### TRIG-426
+
+Two ROM1 deletion slots release a non-null +4 buffer through 572860, restore table L00575 and release the receiver through 572860 only on flag bit 0.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27750` | L25742 first installs L27751. Return receiver. | pointer L27752 |
+| `L27753` | L25737 first installs L12300. Return receiver. | pointer L27754 |

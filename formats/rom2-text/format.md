@@ -669,3 +669,11 @@ The client reads `scenario\npc.reg` at one site, for four multiplayer face keys.
 - Second game (EN): the pointer is seen while its count +0x20 is not 0; its flag +0xa0 only allows hints. Fifteen openings switch hints off while they run; the credits, the Hall of Fame and the main menu have none for their whole stay (Medium) (R2-ENGINE-7001, High / Medium).
 - Second game (EN): server texts with a number reach a log window and a log file in the server-only mode alone, never a player (Medium); eight other texts are thrown away in every mode (R2-ENGINE-7007, High / Medium).
 - Second game (EN): the credits with an empty file close at once; a last row without a line end is not shown; a missing picture ends the program and too wide a row loses both ends (both: Medium) (R2-ENGINE-7009, High / Medium).
+
+- ROM2 EN save button L2.25646 requires slot +0x20 to accept 4 before the Enter handler can send the control message. (R2-ENGINE-6912)
+
+- ROM2 EN string helpers: a join path passes 15 for each input append, while the control helpers assign or release individual string members. (R2-ENGINE-7062)
+
+- ROM2 EN three script lookups choose a bucket with the key shifted right four bits, then compare the entire key at node +8. (R2-ENGINE-6035)
+
+- ROM2 EN two growth routines use the same count and capacity rule for different element widths. They zero new slots in units of eight and four bytes respectively. (R2-ENGINE-6559)

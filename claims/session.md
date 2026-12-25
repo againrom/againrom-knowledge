@@ -930,7 +930,7 @@ windows).
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESS-100 | The map dialog lists map files of one directory (unread `L17991`), skips subdirectories and hides type-0 `+0x70 < 2`; 10 EN and 5 of 6 RU root maps pass if the root is the directory (Medium). | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
+| SESS-100 | The map dialog lists map files of one directory (unread `L17991`), skips subdirectories and hides type-0 `+0x70 < 2`; 10 EN and 5 of 6 RU root maps pass if the root is the directory (Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 | SESS-101 | Switch strings at `L17968`, `L17948`..`L17949`, `L17975`, `L17977`, `L17963` preset the start; those at `L17992` or `L17993` store 0 into `server+0x150` (Medium: texts uncommitted). | High / Medium | ● active (branch candidate) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 | SESS-102 | The join builds a per-name server character file and lock file (`L17994`, `L17995`) or a bare file (`L17996`); a lock file that opens skips the read; a read file is imported, then the lock file is created. | High / Medium | ● active (branch candidate, amended) | [EXP-0652](../experiments/EXP-0652-rom1-mp-solo/) |
 
@@ -968,6 +968,12 @@ map dialog and captures its rows settles them and the count.
 
 **Amends.** `ALM-META-058` names the browser's screen and caller as unread: the screen is the
 `0x459` map dialog and the caller is `L15881`'s registration; the directory stays unread.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. The scan requests 0x30 bytes at L27397 and passes the non-null result to the constructor at L27398.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27399` | Install L10958, clear +c,+10,+14,+18 and return receiver. | call L27398 |
 
 ### SESS-101
 
@@ -2436,7 +2442,7 @@ Windows `q13-*` of `evidence/windows.tsv`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-379 | ROM1: only a server started with -internetserver has a list of logins, `passbase.txt`: four lines a record, exact match. Any other server refuses a login record, and so does a missing file. "Incorrect login name or password." ends the game. | High / Medium | ● active (branch candidate, amended) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+| SESSION-379 | ROM1: only a server started with -internetserver has a list of logins, `passbase.txt`: four lines a record, exact match. Any other server refuses a login record, and so does a missing file. "Incorrect login name or password." ends the game. | High / Medium | ● active (branch candidate, amended) | [EXP-0781](../experiments/EXP-0781-unread-client/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 | SESSION-380 | ROM1 never shows "Turn %d. %d players online": the line belongs to the turn loop of a separate world thread, and the routine that would start that thread has no caller and no stored address. A computed call is Medium. | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
 | SESSION-381 | ROM1 search for games: the page still answers, one waiting message per pass of about 10 ms. Cancel ends the search and leaves at once. A program close ends it too, but its quit message is lost, so the process may stay (Medium). | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
 
@@ -2469,6 +2475,14 @@ Windows `q5-*` of `evidence/windows.tsv`; boxes from `patch.txt` rows 0 to 3 of 
 **Amended.** By `SESSION-407`: a line that is not own TCP/IP gets the value -1 in the login field when it opens, so it passes the test of record 0x02 without a login.
 
 **Amended.** `SESSION-432` answers why a connection of another server kind passes the test of the arm of record 0x02: its mark is -1 from the opening on, and only 0 blocks.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. At L27400 the check saves +18. On search success it refreshes +18 and compares at L27401. Strictly greater reaches L24969, equality and smaller values skip that call.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27402` | Assign path +14. On search success request time into +18 and call L24969. On failure clear +14 through 572947. | call L27403 |
+| `L27404` | Copy one pointed dword into the receiver, return receiver. | call L27400 |
+| `L27405` | Return 1 if the receiver dword exceeds the argument as signed, else 0. | call L27401 |
 
 ### SESSION-380
 
@@ -2736,7 +2750,7 @@ Windows `q14-*`; censuses `q14-callers`, `q14-stamps`, `q14-queue-callers`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SESSION-391 | ROM1: a client of a server that saves writes no file. It sends message 0x07 with the file name, and the server writes a save of that name on its own disk. No way there was found for a client: Save Game is greyed, F2 needs mode 2 (Medium). | High / Medium | ● active (branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/) |
-| SESSION-392 | ROM1: 44 list classes of the player's side carry a stream routine for files. No instruction calls one by address and no caller of a list's stream slot was found to hold such a list, so no save, load or character file uses them (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/), [EXP-0793](../experiments/EXP-0793-unread-k/) |
+| SESSION-392 | ROM1: 44 list classes of the player's side carry a stream routine for files. No instruction calls one by address and no caller of a list's stream slot was found to hold such a list, so no save, load or character file uses them (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0783](../experiments/EXP-0783-unread-client-b/), [EXP-0793](../experiments/EXP-0793-unread-k/), [EXP-0805](../experiments/EXP-0805-families-a/) |
 
 ### SESSION-391
 
@@ -2783,12 +2797,22 @@ Their bodies were not read whole in EXP-0793. Each stands once in `.rdata` and h
 
 **Amended.** By `SESSION-476`: 16 more bodies are read. At least five of the kinds would write addresses of the running program. A census of slot 8 over the whole code finds no call from the client.
 
+**Amended.** EXP-0805 adds the following ROM1 entry points. The element mover called at L27406 in L25025 uses the same length for output and input.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27407 | Stream +0x14 bit 0 clear selects R0271, set selects R0272. Both receive 320n | 1 (L25025) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+High for these static paths. The low bit is inverted by 449630. The two buffered copies reverse the source and destination. This does not establish a live call of the stream slot.
+
 ## Unread routines at L02478 to L15278 (EXP-0787)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SESSION-410 | ROM1: the server takes each message from the first connection in its list that has a complete step. The list is in the order of joining, the host's own first (Medium), so of orders that wait together the host's is carried out first. | High / Medium | ● active (branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
-| SESSION-411 | ROM1: nothing copies a network record as an object (Medium); each receiver gets a copy of its bytes. Some copy routines could not keep a record: eight of the 21 classes would lose content or take their length from the new object. | High / Medium | ● active (amended, branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/) |
+| SESSION-411 | ROM1: nothing copies a network record as an object (Medium); each receiver gets a copy of its bytes. Some copy routines could not keep a record: eight of the 21 classes would lose content or take their length from the new object. | High / Medium | ● active (amended, branch candidate) | [EXP-0787](../experiments/EXP-0787-unread-e/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 
 ### SESSION-410
 
@@ -2830,11 +2854,25 @@ Windows `q5-*` of `evidence/windows.tsv`; census `q5-callers`; table row `q5-tab
 
 **Amended.** `SESSION-496`: all 720 calls through slot `+4` were counted; the ten without a delete argument are on other objects. The Medium stays for a call whose target stands in a register.
 
+**Amended.** ROM1 RU and EN, High for the listed instructions. Each selected slot requests the size shown from 572824, returns zero on a null result and otherwise calls the constructor with the old receiver. The copy starts at +9. The base R1291 sets +9 but leaves +a untouched. Sizes and lengths below are hexadecimal.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27408` | Size e, L26382 sets L27409, length 5. | pointer L27410 |
+| `L27411` | Size e, L26384 sets L27412, length 5. | pointer L27413 |
+| `L27414` | Size 12, L26385 sets L27415, length 9. | pointer L27416 |
+| `L27417` | Size 11, L26386 sets L05359, length 8. | pointer L27418 |
+| `L27419` | Size d, L26387 sets L27420, length 4. | pointer L27421 |
+| `L27422` | Size 1c, L26388 sets L27423, length 13. | pointer L27424 |
+| `L27425` | Size 1000e, L25458 sets L27426, length destination [+a] plus 5. | pointer L27427 |
+| `L27428` | Size 2000e, L25459 sets L08056, length twice destination [+a] plus 5. | pointer L27429 |
+| `L27430` | Size 24, L26391 sets L27431, length 1b. | pointer L27432 |
+
 ## Unread routines of the client, third part (EXP-0785)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-400 | ROM1 console panel of a server without a player: a row of 10 pixels per connected player, in the order of a hash table by connection number, not player number. No scroll (Medium); a 17th row, if any, runs into the rule below (Medium). | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+| SESSION-400 | ROM1 console panel of a server without a player: a row of 10 pixels per connected player, in the order of a hash table by connection number, not player number. No scroll (Medium); a 17th row, if any, runs into the rule below (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/), [EXP-0805](../experiments/EXP-0805-families-a/) |
 | SESSION-401 | ROM1 screenshot (Alt+S): numbers restart at Allods0000.bmp in each run and overwrite older files. On a full disk a box "write error" is raised (its sight over the game: Medium), the cut file stays, play goes on; a failed opening: Medium. | High / Medium | ● active (amended, branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
 
 ### SESSION-400
@@ -2851,6 +2889,17 @@ Windows `q11-*` of `evidence/windows.tsv` (plan r11). Panel class `L06670`, pain
 **Confidence.** High for the walk, the counts and the places. Medium that the field `+0x74` stays 0: a census of displacements, matched with the class's own routines. Medium for the crossing: the height of the letters was not read here.
 
 **Unknown.** How a connection number is made, and so the order in a real session. Run: a server started without a player, three clients that join one after another; read the rows.
+
+**Amended.** EXP-0805 adds the following ROM1 entry points. The initial mask is −1 for nonzero +0xc and zero otherwise. For a valid nonempty table the −1 cursor starts a search at bucket zero. A node with no next link resumes at its bucket number plus one.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27433 | Convert dword +0xc to all bits set or zero | 2 (R1277) | - |
+| L27434 | Scan +0x4 buckets bounded by +0x8, store next cursor, copy current node +0x8 and +0xc to outputs | 2 (R1277) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+High for these static paths. The two outputs still use the current node after the cursor changes. The row order in a live session remains open.
 
 ### SESSION-401
 
@@ -2972,7 +3021,7 @@ Table `evidence/census/start.tsv` (135 entries of the start table at `L25476`); 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-420 | ROM1: network records are made once per kind before the program starts, and none is freed in play. The entry of a player makes one more record of 1039 bytes, sends it and never frees it. One record class is never made (Medium). | High / Medium | ● active (branch candidate) | [EXP-0789](../experiments/EXP-0789-unread-g/) |
+| SESSION-420 | ROM1: network records are made once per kind before the program starts, and none is freed in play. The entry of a player makes one more record of 1039 bytes, sends it and never frees it. One record class is never made (Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0789](../experiments/EXP-0789-unread-g/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 
 ### SESSION-420
 
@@ -2990,11 +3039,35 @@ Windows `q3-*`; censuses `q3-makers`, `q3-slots`, `q3-watchdog-gate`.
 **Confidence.** High for the bodies and the direct calls. Medium for "never made" (a computed call is outside the census) and for "no record 0xab in normal play" (it rests on the writers of `+0x148`).
 **Extends.** `SESSION-385`, `SESSION-411`, `SAV-WHEADWATCH-524`.
 
+**Amended.** ROM1 RU and EN, High for the listed instructions. The 19 entries below use 572860 for the outer release. The ends at L26370 and L26371 restore L02439 and L27435 respectively before calling 521570.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27436` | Run 521670, then 572860 on flag bit 0. Return receiver. | pointer L25448 |
+| `L27437` | Run 521690, then 572860 on flag bit 0. Return receiver. | pointer L25449 |
+| `L27438` | Run L27439, then 572860 on flag bit 0. Return receiver. | pointer L25450 |
+| `L27440` | Run 522060, then 572860 on flag bit 0. Return receiver. | pointer L25451 |
+| `L27441` | Run L27442, then 572860 on flag bit 0. Return receiver. | pointer L02445 |
+| `L27443` | Run L27444, then 572860 on flag bit 0. Return receiver. | pointer L27409 |
+| `L27445` | Run L26370, then 572860 on flag bit 0. Return receiver. | pointer L02439 |
+| `L27446` | Run 521750, then 572860 on flag bit 0. Return receiver. | pointer L27412 |
+| `L27447` | Run 521770, then 572860 on flag bit 0. Return receiver. | pointer L27415 |
+| `L27448` | Run 521790, then 572860 on flag bit 0. Return receiver. | pointer L05359 |
+| `L27449` | Run L27450, then 572860 on flag bit 0. Return receiver. | pointer L27420 |
+| `L27451` | Run L27452, then 572860 on flag bit 0. Return receiver. | pointer L27423 |
+| `L27453` | Run L27454, then 572860 on flag bit 0. Return receiver. | pointer L27455 |
+| `L27456` | Run 521730, then 572860 on flag bit 0. Return receiver. | pointer L27426 |
+| `L27457` | Run 521710, then 572860 on flag bit 0. Return receiver. | pointer L08056 |
+| `L27458` | Run L26371, then 572860 on flag bit 0. Return receiver. | pointer L27435 |
+| `L27459` | Run 521810, then 572860 on flag bit 0. Return receiver. | pointer L27460 |
+| `L27461` | Run 521870, then 572860 on flag bit 0. Return receiver. | pointer L27431 |
+| `L27462` | Run 521830, then 572860 on flag bit 0. Return receiver. | pointer L25446 |
+
 ## Unread routines of the client, fourth part (EXP-0788)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-415 | ROM1's ordinary closing releases the map lists and the text tables and sets their pointers to 0. The clean-ups registered with the runtime come after that and find these empty. A second release was not found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+| SESSION-415 | ROM1's ordinary closing releases the map lists and the text tables and sets their pointers to 0. The clean-ups registered with the runtime come after that and find these empty. A second release was not found (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/), [EXP-0805](../experiments/EXP-0805-families-a/) |
 
 ### SESSION-415
 
@@ -3026,6 +3099,20 @@ and class only.
 **Unknown.** None for a player.
 
 **Extends.** `TOWN-730`, `SESS-332`.
+
+**Amended.** EXP-0805 adds the following ROM1 entry points. The two callbacks reuse the respective initialization addresses. The second callback at L27463 transfers to L26954 on L01181.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27464 | Run L22565 (R0593 on L16294), then L27465 | 0 | stored at L27466 |
+| L27465 | Submit L27467 to R1860 | 1 (402380) | - |
+| L27467 | Run R0893 on L16294 | 0 | - |
+| L27468 | Transfer to L06369 on L01181 | 0 | - |
+| L27469 | Submit L27463 to R1860 | 0 | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists. The cells marked “stored at” report separate dword checks.
+
+High for these static paths. The two submitted addresses are executable callbacks on the matching static objects. Successful registration was not measured.
 
 ## Unread routines of windows, Shop, network and archives (EXP-0790)
 
@@ -3076,7 +3163,7 @@ Windows `q11-*`; censuses `q11-find`, `q11-openevent`; the 471 imports listed by
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SESSION-435 | ROM1 network map page: each change of the host's choice goes to all players, and a joined player's mark follows (as seen: Medium); his click does not choose. A name missing from his list leaves the old mark. | High / Medium | ● active (branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/) |
-| SESSION-436 | ROM1 network map page: a new filling of the player list keeps every second old row. Players arriving one by one, one filling each: 3 give 4 rows, 4 give 6, and the colours shift (as seen: Medium). | High / Medium | ● active (branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/) |
+| SESSION-436 | ROM1 network map page: a new filling of the player list keeps every second old row. Players arriving one by one, one filling each: 3 give 4 rows, 4 give 6, and the colours shift (as seen: Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/), [EXP-0805](../experiments/EXP-0805-families-a/) |
 | SESSION-437 | ROM1: the figure picture read back from the temporary folder equals the painted one in colours and pointer areas. The reader checks neither owner nor size; the unit number in the name is the only tie. | High / Medium | ● active (branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/) |
 
 ### SESSION-435
@@ -3115,6 +3202,21 @@ Windows `q5-*` of `evidence/windows.tsv` (plan r5).
 
 **Extends.** `SESS-PLAYER-035`, `SESSION-435`, `AI-1612`.
 
+**Amended.** EXP-0805 adds the following ROM1 entry points. The list stores the array at +0x64. A removal passes the supplied index and count one to R2359. The count helper R0729 reads the array dword +0x8, hence list +0x6c. The loop at L27470 increments the index while the test reads the new count through slot +0x84. The list helper decrements +0x88 only for a zero remaining count.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27471 | Return +0x4 | 3 (R0737) | - |
+| L27472 | Return dword +0x88 | 12 (R0737) | - |
+| L27473 | Store argument at +0x88 | 6 (L06329) | - |
+| L27474 | Ask R0729 for the count of +0x64 | 0 | 598698+0x84 |
+| L27475 | Remove one from +0x64, subtract the zero-count indicator from +0x88 | 6 (R0737) | - |
+| L27476 | Return +0x60 | 2 (R0737) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+High for these static paths. After the count test the decrement is one for an empty list and zero otherwise. The visible result retains its earlier grade.
+
 ### SESSION-437
 
 Windows `q9-*` of `evidence/windows.tsv` (plan r9).
@@ -3137,7 +3239,7 @@ Windows `q9-*` of `evidence/windows.tsv` (plan r9).
 |---|---|---|---|---|
 | SESSION-430 | ROM1: a new client's line number is a free place plus a serial number that grows with each join. A lost client's place is used again, his number is not (for 65,535 joins), and the old line's queues are emptied. | High | ● active (amended, branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
 | SESSION-431 | ROM1: the server's table by line number holds byte counters of what was sent to each line: this tick, last tick, sum, maximum, ticks. It sets no limit and holds no transfer (Medium); it goes with the line, so nobody inherits it. | High / Medium | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
-| SESSION-432 | ROM1: whether a line needs a login is a mark set when the line is opened: 0 on connection kind 4 (`-internetserver`), -1 on every other kind. Only 0 blocks an entry, so on other servers a client enters without a login. | High | ● active (branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
+| SESSION-432 | ROM1: whether a line needs a login is a mark set when the line is opened: 0 on connection kind 4 (`-internetserver`), -1 on every other kind. Only 0 blocks an entry, so on other servers a client enters without a login. | High | ● active (branch candidate, amended) | [EXP-0791](../experiments/EXP-0791-unread-i/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 | SESSION-433 | ROM1: a line that fails twice is closed once. The place that queues it clears its pointer, and the receive thread queues nothing. So its player ends once and its object is freed once (Medium for two threads at one moment). | High / Medium | ● active (amended, branch candidate) | [EXP-0791](../experiments/EXP-0791-unread-i/) |
 
 ### SESSION-430
@@ -3182,6 +3284,12 @@ Windows `q6-*`; censuses `q6-callers`, `q6-mark`.
 
 **Confidence.** High: every use of the word at `+0x1050` in the program was listed (six) and the four outside the constructors read.
 **Amends.** `SESSION-379`: why a connection of another server kind passes the test. **Extends.** `MENU-558`.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. The call at L27477 feeds the zero test at L27478 directly.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27479` | Return the dword at +1050 without a mask. | call L27480 |
 
 ### SESSION-433
 
@@ -3364,7 +3472,7 @@ Windows `q11-*`; sweep `evidence/census/reach.tsv`; tables `q11-table`, `q11-app
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-450 | ROM1: the 21 ready-made network records are built before the program starts, their head zeroed. Six get a kind there (0x91, 0x76, 0x6b, 0x86, 0x87, 0x82); the others hold kind 0 until a sender sets one. One is used by nobody. | High / Medium | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+| SESSION-450 | ROM1: the 21 ready-made network records are built before the program starts, their head zeroed. Six get a kind there (0x91, 0x76, 0x6b, 0x86, 0x87, 0x82); the others hold kind 0 until a sender sets one. One is used by nobody. | High / Medium | ● active (branch candidate, amended) | [EXP-0795](../experiments/EXP-0795-unread-m/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 | SESSION-451 | ROM1 net game: a joining human not named `Self` gets the lowest free number from 16 to 31. With none free he gets a counter's number and a warning is logged; two could then share a sight bit (reach Medium). 9999 marks only a refused line. | High / Medium | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
 
 ### SESSION-450
@@ -3403,6 +3511,29 @@ Windows `q11-*` of `evidence/windows.tsv`; census `q11-unused`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `SESSION-385`, `SESSION-411`, `ANIM-610`.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. The 17 selected wrappers each pass the receiver directly to 521570, which installs L06687. The row at 522060 is reached from a deletion slot. These rows do not imply program exit registration for every class.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27481` | Construct L25633 via L25578. Install L27455 and clear words +e and +10. | call L27482 |
+| `L27483` | End via 521570. Deletion caller L25487. | call L27484 |
+| `L27485` | End via 521570. Deletion caller L27437. | call L27486 |
+| `L27439` | End via 521570. Deletion caller L27438. | call L27487 |
+| `L27442` | End via 521570. Deletion caller 522110. | call L27488 |
+| `L27444` | End via 521570. Deletion caller L27443. | call L27489 |
+| `L27490` | End via 521570. Deletion caller L27457. | call L27491 |
+| `L27492` | End via 521570. Deletion caller L27456. | call L27493 |
+| `L27494` | End via 521570. Deletion caller 522360. | call L27495 |
+| `L27496` | End via 521570. Deletion caller 522420. | call L27497 |
+| `L27498` | End via 521570. Deletion caller L27448. | call L27499 |
+| `L27450` | End via 521570. Deletion caller L27449. | call L27500 |
+| `L27452` | End via 521570. Deletion caller 522660. | call L27501 |
+| `L27454` | End via 521570. Deletion caller 522720. | call L27502 |
+| `L27503` | End via 521570. Deletion caller L27459. | call L27504 |
+| `L27505` | End via 521570. Deletion caller L27462. | call L27506 |
+| `L27507` | End via 521570. Deletion caller L27461. | call L27508 |
+| `L27509` | End via 521570. Deletion caller 522030. | call L27510 |
 
 ### SESSION-451
 
@@ -3836,7 +3967,7 @@ Windows `q9-*` of `evidence/windows.tsv`; censuses `q9-callers`, `q9-threads`.
 |---|---|---|---|---|
 | SESSION-495 | ROM1: a host's server and client parts never use a shared record at once: both run in turn on the main thread; five other threads reach no send, reader or record (Medium: indirect calls; server passes nested in client calls). | High / Medium | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
 | SESSION-496 | ROM1: no network record is kept whole through the copy routine of its class. Of 720 calls through slot +4 only 10 hand over no delete argument, none on a record. A slot address first put in a register would not be seen (Medium). | High / Medium | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
-| SESSION-497 | ROM1: the network record of a unit's changed fields holds at most 66 bytes of fields, 73 in all, in a room of 1024. What its sender appends for each of the 32 mask bits agrees with the length table. | High | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
+| SESSION-497 | ROM1: the network record of a unit's changed fields holds at most 66 bytes of fields, 73 in all, in a room of 1024. What its sender appends for each of the 32 mask bits agrees with the length table. | High | ● active (branch candidate, amended) | [EXP-0804](../experiments/EXP-0804-unread-v/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 | SESSION-498 | ROM1's byte coder, which play leaves off, would not notice that two machines have different tables: the receiver decodes with its own, and only a result above 2024 bytes drops the packet. In play only its start and end run. | High | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
 | SESSION-499 | ROM1: by the code, not run, only a normal end runs the network's end steps. A fatal picture box and an uncaught error exit past them, and so, inferred, does a fault (Medium): the program then tells other players nothing. | High / Medium | ● active (branch candidate) | [EXP-0804](../experiments/EXP-0804-unread-v/) |
 
@@ -3888,6 +4019,12 @@ Windows `q5-*` of `evidence/windows.tsv`; table `q5-dw-L26392`; census `q5-calle
 
 **Amends.** `SESSION-470`: the length of this record is settled. **Extends.** `UNIT-802`.
 
+**Amended.** ROM1 RU and EN, High for the listed instructions. L26394 compares the unsigned mask at +14 against successive powers of 256 and stores width at +e. The four targets in L27511 lead to distinct code stores.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L03709` | Set +9 from mask width. Send one byte at +9, width plus two at +12, then the +a count at +18 through L02447. | pointer L27512 |
+
 ### SESSION-498
 
 Windows `q6-*` of `evidence/windows.tsv`; census `q6-callers-L26399`.
@@ -3925,6 +4062,105 @@ Windows `q11-*` of `evidence/windows.tsv`; censuses `q11-callers-*`.
 **Unknown.** How soon the others see it over DirectPlay. Run: two EN originals over DirectPlay, end one by the Task Manager, count the seconds until the other shows the message.
 
 **Extends.** `SESSION-465`, `SESSION-408`, `SESS-339`, `MENU-318`.
+
+## Static object registration
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-505 | Nine ROM1 stubs pass distinct addresses to R1860. Three supplied initializers name the same objects as their respective registered targets. One registered target returns immediately. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### SESSION-505
+
+Nine entry pointers from L27513 and L27514 through L27515 (excluding L27516) lead to call and jump pairs. The registration helper R1860 passes the target to L26241, whose success path stores it and advances the cursor at L27517 by four.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27518` | Register 463020, which passes L07285 to L26428. | jump L27519 |
+| `L27520` | Initialize L12950 via 571843 with 10 decimal. | call 468040 |
+| `L27521` | Register 468070, which passes L12950 to L27522. | jump 468045 |
+| `L27523` | Initialize L13533 via 572871. | call L27524 |
+| `L27525` | Register L27526, which passes L13533 to R1687. | jump L27527 |
+| `L27528` | Register 468130, which passes L06232 to R1687. | jump 468105 |
+| `L27529` | Initialize L26426 via L12087. | call 468140 |
+| `L27530` | Register 468170, which passes L26426 to R2040. | jump 468145 |
+| `L27531` | Register L27532, which passes L04790 to L27533. | jump 468185 |
+| `L27534` | Register L27535, whose first block tests the pointer at L27536. | jump L27537 |
+| `L27538` | Register 468240, which passes L06413 to L27539. | jump 468215 |
+| `L27540` | Register L27541, an immediate return. | jump 468255 |
+
+**Unknown.** Which registrations succeed, subsequent branches at L27535 and runtime order.
+
+## Packet buffer assignment
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-507 | The ROM1 call at L27542 copies from source +8 to destination +8 with a length of source [+0x7f8] plus eight, then assigns four explicit dwords. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### SESSION-507
+
+The third argument of R0544 is a length. Its overlap test adds it to the source address. The aligned forward path uses the quotient by four as its dword count.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L14600` | Use L26299 for length and L26298 for both addresses. Call R0544, copy +7f8,+7fc,+0,+4 in order. Return 1. | call L27542 |
+
+**Unknown.** The largest actual packet and which connections take this branch.
+
+## Receiver and field access
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-508 | Four ROM1 accessors return the receiver itself. The listed field readers instead return one dword, subtract one, or follow a nullable object pointer. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### SESSION-508
+
+Four ROM1 accessors return the receiver itself. The listed field readers instead return one dword, subtract one, or follow a nullable object pointer.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27543` | Return the receiver unchanged. | call L27544 |
+| `L27545` | Return the receiver unchanged. | call L27546 |
+| `L27547` | Return the receiver unchanged. | call L27548 |
+| `L27549` | Read dword +8. | call L27550 |
+| `L27551` | Return the receiver unchanged. | call L27552 |
+| `L27553` | Read dword +8. | call L27554 |
+| `L27555` | Read dword +8. | call L27556 |
+| `L27557` | Read dword +8. | call L27558 |
+| `L27559` | Read dword +8. | call L27560 |
+| `L27561` | Read dword +8. | call L27562 |
+| `L27563` | Read dword +8. | call L13857 |
+| `L27564` | Read +9c. For null return zero, otherwise call L27565 on that object. | call L27566 |
+| `L27565` | Return dword +94. | call L27567 |
+| `L27568` | Read dword +8. | call L27569 |
+| `L27570` | Read +8 and subtract one. | call L27571 |
+| `L27572` | Read first dword. | call L27573 |
+| `L27574` | Read dword +4. | call L27575 |
+| `L27576` | Read dword +c. | call 512095 |
+
+**Unknown.** Field meanings outside these call paths. Equal offsets do not establish equal classes.
+
+## Number table storage
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-509 | Six ROM1 number table deletion slots call different end routines, then free the object through 401960 on flag bit 0. Bucket storage, chain walks and pool storage have separate cleanup steps. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### SESSION-509
+
+Six ROM1 number table deletion slots call different end routines, then free the object through 401960 on flag bit 0. Bucket storage, chain walks and pool storage have separate cleanup steps.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27577` | Separate reset from R0420. Free old +4 if present. Allocate and clear count dwords only on request, always write count +8. | call L27578 |
+| `L27579` | Restore L27580 through L25952, clear via L25953, end via 401940. Test outer bit 0. | pointer L27581 |
+| `L27582` | Restore L27583 through L26678, clear via L27584, end via 401940. Test outer bit 0. | pointer L27585 |
+| `L27586` | Restore L27587 through L26680, clear via L26689, end via 401940. Test outer bit 0. | pointer L27588 |
+| `L27589` | Restore L27590 through L25955, clear via L25956, end via 401940. Test outer bit 0. | pointer L27591 |
+| `L27592` | Restore L27593 through L26682, clear via L26690, end via 401940. Test outer bit 0. | pointer L27594 |
+| `L27595` | Restore L27596 through L26686, clear via L26692, end via 401940. Test outer bit 0. | pointer L27597 |
+| `L27584` | For table L27583 walk +8 buckets at +4, call L16662 on node+c then L25307 on node+8. Free +4. Clear +4,+c,+10. Pass +14 to R1355, clear +14. | call L27598 |
+
+**Unknown.** The per-node work of the five other clear targets.
 
 ## Unread routines at L25865 to L25866 (EXP-0803)
 
@@ -4040,3 +4276,114 @@ Windows and tables `q11-*` of `evidence/windows.tsv` (plans r5, r8).
 **Unknown.** The list after a lost connection. Run: two EN originals; the host ends its program in play; the client starts a second game and opens Diplomacy.
 
 **Extends.** `MENU-586`, `MENU-680` (the list widget of the window; it agrees), `AI-1611`, `MISSION-LOAD-060`.
+
+## Connection page cleanup
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-501 | In ROM1, one of four connection page pairs runs an array destructor at +0x80 and the other three forward directly to base cleanup. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### SESSION-501
+
+Each wrapper has slot +0x4 and gates 401960 on bit 0. The constructor at L27092 installs L24554.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27599 | Run L27384, then 401960 on self if bit 0 | 0 | 598588+0x4 |
+| L27384 | Run 449540 on +0x80 then L25233 on page | 1 (L27599) | - |
+| L27600 | Run 448050, then 401960 on self if bit 0 | 0 | 598610+0x4 |
+| L27601 | Forward receiver to L25233 | 1 (448020) | - |
+| L27602 | Run 448280, then 401960 on self if bit 0 | 0 | 598728+0x4 |
+| L27603 | Forward receiver to L25233 | 1 (448250) | - |
+| L27604 | Run L27605, then 401960 on self if bit 0 | 0 | L24554+0x4 |
+| L27605 | Forward receiver to L27242 | 1 (L27604) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The first cleanup adjusts the receiver by 0x80 and restores it for the second call. The other bodies each have a single call.
+
+**Unknown.** Whether each page has a live instance.
+
+## Map selection controls
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-502 | In ROM1, the builder at L06389 calls four constructors. One copies a parameter to +0x94 and two initialize embedded objects there. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### SESSION-502
+
+The map view key slot and list constructors use different bases. Deletion wrappers call the paired cleanup before the low-bit test.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27606 | 598840 slot +0x6c passes one argument to R0818 | 0 | 598840+0x6c |
+| L27607 | Run L26014, then 401960 on self if bit 0 | 0 | 598840+0x4 |
+| L27608 | Call R0762, store argument 11 at +0x94, install L11178 | 1 (L06389) | - |
+| L27609 | Run 448510, then 401960 on self if bit 0 | 0 | L11178+0x4 |
+| L27610 | Forward receiver to 448200 | 1 (L27609) | - |
+| L27611 | Call R1183 then L27612 at +0x94, install 598958 | 1 (L06389) | - |
+| L27613 | Run L27614, then 401960 on self if bit 0 | 0 | 598958+0x4 |
+| L27615 | Call R1183 then L27612 at +0x94, install L27616 | 1 (L06389) | - |
+| L27617 | Run L27618, then 401960 on self if bit 0 | 0 | L27616+0x4 |
+| L27619 | Call L21331, install L27114 | 1 (L06389) | - |
+| L27620 | Run 448830, then 401960 on self if bit 0 | 0 | L27114+0x4 |
+| L27621 | Forward receiver to 448850 | 1 (448800) | - |
+| L27622 | Return +0x8 to caller R0526 | 1 (R0526) | - |
+| L27623 | Return +0x4 through result of R1877 | 2 (L18001) | - |
+| L27624 | Call slot +0x24 with zero on object from +0x4 | 4 (L23366) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The four direct sites share a caller. The installed tables contain the corresponding deletion wrappers.
+
+**Unknown.** Dynamic objects behind the last indirect call.
+
+## Cleanup forwarding
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-503 | In ROM1, the two direct sites for L27625 found in the registered listings reach the same head removal through a tail transfer. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### SESSION-503
+
+The target obtains the head location through L27626, calls L25847 if the head member +0x4 is nonnull, then replaces the head with its link.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27625 | Transfer to 574782 from sites in L24981 and L24982 | 2 (L24981) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The target stores the old head’s first dword into the head location. The site count covers registered listing starts only.
+
+**Unknown.** The node payload and indirect callers.
+
+## List capacity
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SESSION-504 | In ROM1, two four-byte array resizers separate stored length and capacity. Shrinking to a positive count keeps storage while a zero request releases it. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### SESSION-504
+
+The resizers keep data at +0x4, count at +0x8, capacity at +0xc and increment at +0x10. An increment argument of −1 preserves the field. Reallocation takes the larger of request and capacity plus increment, defaulting to count/8 clamped to 4..1024 for zero increment.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27627 | Request 0x14 bytes via R1147, store L27628 result or null at offset zero | 1 (471790) | - |
+| L27629 | Request size zero and increment −1 via R0728 | 6 (L26270) | - |
+| L27630 | Resize with walk L27383 and fill L27631 | 3 (L26270) | - |
+| L27632 | Request size zero and increment −1 via L27630 | 3 (441742) | - |
+| L27383 | Advance by four per element without dereference | 3 (L27630) | - |
+| L27631 | Zero 4n bytes then call R2253 per slot | 3 (L27630) | - |
+| L27633 | Resize with walk L27387 and fill L27634 | 2 (449790) | - |
+| L27387 | Advance by four without dereference | 3 (449710) | - |
+| L27396 | Advance by four without dereference for L27394 | 3 (L27394) | - |
+| L27634 | Zero 4n bytes then call R2253 per slot | 3 (L27633) | - |
+| L27635 | Same fill for caller L01356 | 3 (L01356) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The copy sizes use four times the old count. The three walks change local pointers only. Helper R2253 returns its second argument.
+
+**Unknown.** Which indices callers retain across reallocations.

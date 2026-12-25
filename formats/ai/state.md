@@ -243,7 +243,7 @@ sub-ticks, after the actors' pass and before that call's per-sub-tick pass; its
 compares are 32-bit and the member count and old `+0x88` are tested signed.
 The scope is the stepper `R0147`; a second routine `L19015` that calls
 the same pair and loops the per-sub-tick pass is not read as to whether it runs.
-The slot `+0x14` bodies of the Building and Shop classes read create no spell effect (SAV-1457), and the same phase-12 walker then announces every sack to the players not yet told of it (ANIM-436); the Outpost body reaches the instant dispatcher `R0262`, which calls temporary-caster wrappers (SAV-1388, MAGIC-235), and whether it starts a spell effect is Unknown. The Building, Outpost, Tavern and Shop vtables hold the same `+0x2c` and `+0x34` targets (MAGIC-528), and a Prismatic Spray selector word at `+0x158` lies past a Building from the allocation at `L19151` (MAGIC-529); so do the Stone Curse child's stores at `+0x144` and `+0x150` (MAGIC-530), and ids 1 and 13 reach the Building rule (MAGIC-531). The type-9 structure caster is ticked by no routine read, and the list accessor sites in `L02158..L19165` are unread (SAV-1458 (partially retracted)).
+The slot `+0x14` bodies of the Building and Shop classes read create no spell effect (SAV-1457), and the same phase-12 walker then announces every sack to the players not yet told of it (ANIM-436); the Outpost body reaches the instant dispatcher `R0262`, which calls temporary-caster wrappers (SAV-1388, MAGIC-235), and whether it starts a spell effect is Unknown. The Building, Outpost, Tavern and Shop vtables hold the same `+0x2c` and `+0x34` targets (MAGIC-528), and a Prismatic Spray selector word at `+0x158` lies past a Building from the allocation at `L19151` (MAGIC-529); so do the Stone Curse child's stores at `+0x144` and `+0x150` (MAGIC-530), and ids 1 and 13 reach the Building rule (MAGIC-531). The type-9 structure caster is ticked by no routine read, and the list accessor sites in `L02158..L19165` are unread (SAV-1458 (partially retracted)). The Building deletion slot starts at R1833. The Token base destructor is R1130 (UNIT-938).
 — SAV-1410, AI-449, SAV-1427, SAV-1409
 
 In one EN run 100 gold dropped by the hero lay in his own cell, hidden behind him, and was seen at once when he walked
@@ -935,7 +935,7 @@ ROM1: a join without the CD mark needs 1, 2, 3 or 4 marked players for 0 to 2, 3
 - First game: the server answers a join only on a line with a login mark. Own TCP/IP lines get it from an accepted login, all others when they open. A join whose "CD" word is above 0 and differs from the server's is refused; so is one with a taken name and other numbers, unless server `+0xc` is 0. The shop commands 0x32 to 0x36 carry one word, the unit; it must be the sender's own and stand at a Shop (SESSION-407, High / Medium, amending SESSION-379).
 
 - Second game (EN; RU but the weapon) map things go with what they carry (items: Medium). A sack frees its number at once; a unit of kind +0x4a above 1 when settled as fallen, kind 0 or 1 when his body is dust. The lowest free number is next (R2-ENGINE-6527, High / Medium).
-ROM1: ending one of the lists, arrays or tables read here frees only its places; the caller must delete what they point to. Two kinds delete their elements: the spell book its spells, the Data.bin row arrays their rows (UNIT-851, High).
+ROM1: ending one of the lists, arrays or tables read here frees only its places; the caller must delete what they point to. Two kinds delete their elements: the spell book its spells, the Data.bin row arrays their rows (UNIT-851, High). The spell book clears each deleted spell’s slot before the array walks the pointers without reading them and releases the buffer (MAGIC-1077, INV-126).
 
 ROM1: numbers of units, groups, players and structures in a script become pointers once, when the map or a save is loaded. The tables for it are locals and are gone after the load; later no number is looked up (Medium) (TRIG-340, High / Medium).
 
@@ -1036,6 +1036,15 @@ ROM1: LOAD (units, persons, buildings, spells, armour, shields, weapons), a spel
 ROM1: no network record is kept whole through the copy routine of its class. Of 720 calls through slot +4 only 10 hand over no delete argument, none on a record. A slot address first put in a register would not be seen (Medium) (SESSION-496, High / Medium).
 
 ROM2 EN: the client empties its table of units at once in three places: a join, Back on the character page, the opening of the main menu. That frees no unit; the one shown there is freed next. A number met again finds the same unit (R2-ENGINE-7004, High / Medium).
+The login file check reloads records when the new signed time value is greater than the saved value (SESSION-379).
+
+Entry checks the whole connection mark at +0x1050 against zero (SESSION-432).
+
+The statistics array cleanup walks backward from count minus one and releases each non-null row before ending the array (MISSION-307).
+
+- ROM2 EN shop and inn hero insertion passes the previous count as the slot and returns that index. (R2-ENGINE-6979)
+
+- In ROM2 EN the destructor of the holder of worn things (table L27891) deletes each item and zeroes its slot. The holder appears unused (Medium) because the EN section scan found no direct caller of its maker. (R2-ENGINE-6948)
 
 ## Dialogs, pages and settings of the client, unread routines (first game)
 

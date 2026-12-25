@@ -426,6 +426,12 @@ the press was. A check box ignores the button flag of a move, so a drag changes 
 
 - First game, diplomacy list: no limit of rows. A rebuild deletes the old list with its boxes; the old scroll bar stays in the window without effect (MENU-680, High).
 
+Three panel destructors go straight to child cleanup. The panel with table L01176 releases two held objects first (MENU-625).
+
 ## Dialogs, pages and settings of the client, unread routines (first game)
 
 - First game: a parent window remembers one former holder of capture and one of focus. In the two routines read, of 35 that take a window out, no way was found for a freed window to come back as holder (Medium); after three windows one over the other the lowest has neither (MENU-690, High / Medium, amending MENU-625).
+
+## Control slots and list storage
+
+The four selected size slots return four bytes (MENU-615). Other slots return constants or leave the result register unspecified (MENU-699). The selection controls share a cleanup target, one through an extra forwarding step (MENU-701). Seven index helpers return a slot address at four-byte pitch. Count accessors read the field at +8. The helper at R2378 subtracts the dword at offset zero from the dword at +8 (MENU-703).

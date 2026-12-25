@@ -747,7 +747,7 @@ Windows `q13-*`; censuses `q13-callers`, `q13-titles-1` to `q13-titles-8`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| DAT-101 | ROM1: the column titles of the data tables are read, cut into lists and written back, but no rule of play was found to look at them (Medium). Only the loader of `.reg` tables, which nothing calls, finds a field by its title. | High / Medium | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
+| DAT-101 | ROM1: the column titles of the data tables are read, cut into lists and written back, but no rule of play was found to look at them (Medium). Only the loader of `.reg` tables, which nothing calls, finds a field by its title. | High / Medium | ● active (branch candidate, amended) | [EXP-0794](../experiments/EXP-0794-unread-l/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 | DAT-102 | ROM1: 25 more routines of windows, network and tables are never reached in play (Medium). Six are handlers of two loaders of `.reg` tables that nothing calls; the five-table loader leaves a failed file out and goes on. | High / Medium | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
 | DAT-103 | ROM1: a missing registry file and a wrong first number each end in an exception with a text of its own. A file cut short is not noticed. Each opening makes a new object, so no old value stays. | High / Medium | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
 | DAT-104 | ROM1: after a damaged `Data.bin` the file is closed and the next start reads it again over the tables. A save is closed before its world is built, so a failed build leaves no save file open. A new start replaces the server's lists. | High / Medium | ● active (branch candidate) | [EXP-0794](../experiments/EXP-0794-unread-l/) |
@@ -769,6 +769,17 @@ Windows `q7-*`; the users of each of the eight lists in the `abs` rows of plan `
 **Extends.** `DAT-SCHEMA-004`, `DAT-PARENT-034`.
 
 **Overlaps.** DAT-TITLES-086: the same census of the title lists, read independently from the same image; it is one witness. New here: the lists are made and freed with the program, and the first line of a `.csv` file is cut into them.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. Each row copies a title through 572881 and passes the copy and the indicated list to L24532. The common caller is R0682.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L26956` | Text L26957 to list L03287. | call L26958 |
+| `L26959` | Text L26960 to list L03290. | call L26961 |
+| `L26962` | Text L26963 to list L03288. | call L26964 |
+| `L26965` | Text L25945 to list L03291. | call L26966 |
+| `L26967` | Text L26968 to list L03292. | call L26969 |
+| `L26970` | Text L26971 to list L03293. | call L26972 |
 
 ### DAT-102
 
@@ -1003,3 +1014,42 @@ Windows `q8-*` of `evidence/windows.tsv`; censuses `q8-callers-*`, `q8-dwr-*`, `
 **Unknown.** Nothing the question asks.
 
 **Extends.** `RES-DIR-037`, `DAT-104`, `SAV-2028`, `RES-ORDER-033`, `TRIG-291`.
+
+## Table reader text arguments
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DAT-161 | Two ROM1 table reader wrappers pass a text copy, a global dword and zero to virtual slot +0x14. They differ in the source of the dword. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### DAT-161
+
+Two ROM1 table reader wrappers pass a text copy, a global dword and zero to virtual slot +0x14. They differ in the source of the dword.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L26973` | Copy via 572881, pass [L26974], end incoming text via R1687. | call L26975 |
+| `L26976` | Copy via 572881, pass [L26977], end incoming text via R1687. | call L26978 |
+
+**Unknown.** The concrete virtual targets and the meaning of the two global values.
+
+## Table entry addresses and values
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| DAT-162 | ROM1 distinguishes the address of a table element from the dword it contains. The listed address paths scale by 28 or four bytes. The embedded array path returns the value. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### DAT-162
+
+ROM1 distinguishes the address of a table element from the dword it contains. The listed address paths scale by 28 or four bytes. The embedded array path returns the value.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L26979` | Forward to L25879. Return [+4] plus index times 1c. | call L26980 |
+| `L26981` | Forward to L26982. | call L26983 |
+| `L26982` | Return [+4] plus index times four. | call L26984 |
+| `L26985` | Call L19119 at receiver+8. Read its +8, outer +10. | call L26986 |
+| `L26987` | Forward index at receiver+8 to L26988. | call L26989 |
+| `L26988` | Forward index to L26990 without adjusting receiver. | call L26991 |
+| `L26990` | Return the dword at buffer [+4] indexed with stride four. | call L26992 |
+
+**Unknown.** Bounds enforced by callers outside the selected paths.

@@ -278,3 +278,5 @@ The table is DAT-CELLTEXT-033. Letter case counts except in `Spell Target`, `Del
 ## Readings of routines without a claim, part t (first game)
 
 - First game: an empty `Data.bin` row has no name and no number list. Weapon, armour, shield and magic item makers do not refuse row 0 and read near address 0 (crash Medium); building and spell makers refuse it (DAT-141, High / Medium).
+
+Six title wrappers supply separate text and list addresses to the same splitter (DAT-101).

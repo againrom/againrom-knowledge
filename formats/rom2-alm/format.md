@@ -1876,6 +1876,7 @@ Script action 24, the cast at a unit, passes its power to the caster's sphere sk
 ## Unread routines of the client, seventh part (first game)
 
 - Map file unit on a border cell: moved into 8..size-9, then tested; only a taken or blocked cell removes it (ROM1, mission and multiplayer). ROM2 EN moves it too, but with Session +0x74 set a row under 12 is refused (R2-ENGINE-2094) (TERR-408, High / Medium).
-
 - Second game: in the 142 installed maps no two units, buildings, checks or actions share a number and no group has two owners, so "the last wins" decides nothing. Unit numbers over 10,000 aside, one is missing: a check in map 42 (R2-ASSET-681, High).
 - Second game (EN; RU but one trigger of map 52): checks 15 and 16 stand in 51 trigger conditions, in campaign maps only. 48 ask for nearness and stay false with nobody there; three ask for distance and come true (maps 21, 63, 85; in play: Medium) (R2-ASSET-682, High / Medium).
+
+- ROM2 EN item generator comparator orders signed prices at +0x1c ascending and returns zero on a tie. Use in play remains unconfirmed. (R2-ENGINE-6094)

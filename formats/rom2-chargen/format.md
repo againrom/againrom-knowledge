@@ -266,5 +266,5 @@ A New Character's A +0x2d is the chosen face, stored through `L2.03694`; E +0x18
 
 - Second game (EN; RU in part): the character sheet and the character list keep the lit mark of a button at the close: the button that closed the page is lit at the next opening until the pointer moves (as seen: Medium) (R2-ENGINE-6911, High / Medium).
 - Second game (EN): the flash of the generator's first page jumps among five places, three levels, Cancel and OK; 3 of 32768 draws take a sixth record that is not there (outcome Unknown) (R2-ENGINE-6921, High / Medium).
-- Second game (EN): on the generator's second page, the character page and its list the second press of a fast pair is lost on the picture buttons and the skills; it stores nothing and its release does nothing. Plus, minus and the list take it (R2-ENGINE-7000, High).
+- In ROM2 EN the picture buttons and skills ignore the second press of a fast pair on the generator's second page and the character page. They store nothing and ignore its release. Plus, minus and the character list accept the second press (R2-ENGINE-7000, High).
 - Second game (EN): under a box over the generator's pages or the character page no ground is kept, and the next idle step paints the page again; no trace of the box and no motion under it (Medium: parts cover the page, every box uses one loop) (R2-ENGINE-7010, High / Medium).

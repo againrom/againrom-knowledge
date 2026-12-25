@@ -1036,6 +1036,14 @@ The text "No Name" is copied once at start and no reader was found. No save gets
 - First game: seven more routines of windows and text have no caller, and four that would write arrays to a file stand only in class tables (MENU-679, High; computed calls: Medium).
 - First game: a pointer set again restarts at frame 0, unless the same picture is noticed before the call. The pointer of a held thing has one frame and does not animate (MENU-681, High).
 
+On the Hall of Fame page the sound belongs to a separate holder at +0xc8. Destruction releases pictures before sound (MENU-616).
+
+Three panel destructors go straight to child cleanup. The panel with table L01176 releases two held objects first (MENU-625).
+
+Both sides of the cursor equality test use the dword at +4 (MENU-681).
+
+The map browser initializes four numeric fields to zero before filling a file entry (SESS-100).
+
 ## Dialogs, pages and settings of the client, unread routines (first game)
 
 - First game: a dialog closes once, at its first answer; a box or sheet would keep a later code. The main window never forgets the addresses of the loss page and of the film list, so a later window that gets such an address could act as they do (Medium) (MENU-689, High / Medium).
@@ -1044,3 +1052,11 @@ The text "No Name" is copied once at start and no reader was found. No save gets
 - First game, map page of the host: each opening reads the folder anew and chooses the first map found, not the map of the former game. A map whose file goes after that stays in the list and can be chosen; the start then fails (Medium) (MENU-692, High / Medium).
 - First game: options are read from the registry at the start and not tested. A number outside its button group marks no row, and Ok stores it again. Play takes a wrong retreat value as 0, a wrong formation as 1, an autohealing value of 3 to 100 as that per cent of mana, and keeps the old value for any other (MENU-693, High / Medium, amending MENU-484).
 - First game: Load opens the chosen save by name only after the mission in play is torn down. A file gone, or without the save mark or with an old version, loads nothing and the mission is lost (what is seen: Medium). Save keeps the free number found at its opening and empties a file that has got this number since (SAV-2113, High / Medium).
+
+## Page messages and storage
+
+One dispatch test requires the entire state at +0x3dc to equal one. Another tests bit 3 alone (MENU-322). The character list consumes message 0x402 after drawing. Credits forward it (MENU-600) and release their pictures before the embedded table on teardown (MENU-616). Page deletion tests the low flag bit after cleanup (MENU-700).
+
+The chat painter adds the underscore to a temporary copy when the caret flag is set (MENU-559). The control size slots report four bytes (MENU-615). The file list copies 320 bytes per find record (MENU-677) and zeroes newly added storage on growth (MENU-582).
+
+The phone book writer submits a count and then numbered strings including their terminators (MENU-581). Serial settings take 20 bytes and the protocol takes four. Registry acceptance remains unknown (MENU-558).

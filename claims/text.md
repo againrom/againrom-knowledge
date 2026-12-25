@@ -3638,3 +3638,91 @@ Parts of the 15 tables: `L26589`, `L26590`, `L26591`, `L26592`, `L26593`, `L2659
 **Unknown.** How the abort box looks. Run: a copy of the install in which the text archive lacks `building.txt`; start `rom.exe` and read the box.
 
 **Extends.** `TEXT-356`, `TEXT-STRTAB-023`, `SESS-339` (the frames above these loaders).
+
+## Text holder copies
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-461 | ROM1 uses two paths for the leading text in these holders. The short forms clear +4 while the larger copy preserves eight following dwords. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### TEXT-461
+
+ROM1 uses two paths for the leading text in these holders. The short forms clear +4 while the larger copy preserves eight following dwords.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27667` | Initialize via 572871, assign via R1774, clear +4. | call L27668 |
+| `L27669` | Initialize via 572871, assign via R0906, clear +4. | call L27670 |
+| `L27671` | Initialize and assign via L18410 and R0906, copy dwords +4 through +20. | unresolved |
+| `L27672` | Advance by 24 per record and call R0587 on each, skipping zero count. | call 456127 |
+| `L27673` | Copy from receiver+1c4 to supplied holder via 572881 and return that holder. | call L11315 |
+
+**Unknown.** Whether the 24-hex stride walk and the larger copy run on the same live array.
+
+## Font deletion
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-462 | Three ROM1 font slots reach the same body, which releases +8 before dispatching on a non-null +4. The wrappers test bit 0 before freeing the receiver. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### TEXT-462
+
+Three ROM1 font slots reach the same body, which releases +8 before dispatching on a non-null +4. The wrappers test bit 0 before freeing the receiver.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27674` | Run 456290, then 572860 on flag bit 0. Return receiver. | pointer L27675 |
+| `L27676` | Run 458980, then 572860 on flag bit 0. Return receiver. | pointer L27677 |
+| `L27678` | Jump to 456290. It installs 599108, calls 554460 on +8, then virtual +4(1) on the held object and sets L00575. | call 458963 |
+| `L27679` | Run L27680, then 572860 on flag bit 0. Return receiver. | pointer L27681 |
+| `L27680` | Jump to 456290. It installs 599108, calls 554460 on +8, then virtual +4(1) on the held object and sets L00575. | call 458993 |
+
+
+## Indexed holders
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-456 | In ROM1, indexed holders separate the reset of embedded storage from final teardown and use four-byte source slots for text copies. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### TEXT-456
+
+The reset retains the embedded object at +0x1c. Final cleanup calls its destructor. The slot wrappers return the incoming address.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27682 | 401630, empty +0x1c, destroy +0x1c, free nonnull +0x4, install L00575 | 6 (L11543) | - |
+| L27683 | Empty +0x1c, free +0x4, zero +0x4/+0x8/+0xc/+0x14, set +0x18 to −1 | 1 (401000) | - |
+| L27684 | Pass [+0x4] + 4i to 572881 with output as receiver, return output | 4 (L27685) | - |
+| L27686 | Install L00575, delete self on bit 0 | 0 | L00575+0x4 |
+| L27687 | Run 401990 (free nonnull +0x4), then delete self on bit 0 | 0 | 597058+0x4 |
+| L27688 | Zero count dwords starting at argument one | 20 (401120) | - |
+| L27689 | Run R1199 (R1197, then members +0x2c/+0x18/+0x4), then delete self on bit 0 | 0 | 597070+0x4 |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The separate call to R2040 and the final table store distinguish teardown from the zero-count request to R0728.
+
+**Unknown.** Which rows the caller displays.
+
+## Record cleanup
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TEXT-457 | In ROM1, three cleanup helpers act on a stack argument, three adjacent members or a deletable receiver. A fourth routine, L27690, clears the bytes at +0x0 and +0x100 without releasing anything. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### TEXT-457
+
+The three-field path visits members in reverse address order. The initializer at L27690 clears the first byte of each of two regions and returns the receiver.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27691 | Run R0587 (tail to R1687), then delete self on bit 0 | 4 (L09211) | - |
+| L27692 | Transfer to R1687 with the address of the first stack argument | 8 (R0065) | - |
+| L27690 | Clear bytes at zero and +0x100, return receiver | 1 (471790) | - |
+| L27693 | Call R1687 on +0x8, +0x4, then receiver | 1 (448350) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** Receiver adjustment distinguishes three calls to the same target. The two initial stores are byte wide.
+
+**Unknown.** Contents of the two regions beyond their first bytes.

@@ -3167,7 +3167,7 @@ Windows `q7-*`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MISSION-306 | ROM1 mission text file: one rule makes the rows of `Outposts`, `Items`, `Humans` and unit sections: a line is dropped only when `=` stands before `{`. `StandGround=Y` is a row too. In `Items` braces hold effects. Rows are freed after use. | High | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
-| MISSION-307 | ROM1 keeps no table of kills by kind for the unused statistics file: its writer would count the dead list at that moment. Each player's number of killed monsters is kept in play, goes into the save and is shown on the character page. | High | ● active (branch candidate) | [EXP-0795](../experiments/EXP-0795-unread-m/) |
+| MISSION-307 | ROM1 keeps no table of kills by kind for the unused statistics file: its writer would count the dead list at that moment. Each player's number of killed monsters is kept in play, goes into the save and is shown on the character page. | High | ● active (branch candidate, amended) | [EXP-0795](../experiments/EXP-0795-unread-m/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 
 ### MISSION-306
 
@@ -3203,6 +3203,22 @@ Windows `q12-*` of `evidence/windows.tsv`; census `q12-callers`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `MISSION-244`, `AI-1658`, `UNIT-147`, `HERO-247`, `MENU-555`.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. L25314 indexes through L27299 and frees each held row with flag 1. Its final 517050 frees the buffer after a four-byte walk. The file writer uses additional field and virtual call helpers.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27300` | Call 517050 then 401960 on flag bit 0. | pointer L27301 |
+| `L27302` | Return count +8 minus one. | call L27303 |
+| `L27299` | Forward index to L27304. | call L27305 |
+| `L27304` | Return address [+4] plus four times index. | call L27306 |
+| `L27307` | Call L27308 then 572860 on bit 0. | call L27309 |
+| `L27308` | Forward to R1687, the same helper used to end text holders. | call L27310 |
+| `L27311` | Writer calls slot +30 with 0 and 2. | call L27312 |
+| `L27313` | Return dword +8. | call L27314 |
+| `L27315` | Return dword +4. | call L27316 |
+| `L27317` | Forward to L27318. | call L27319 |
+| `L27318` | Return dword +c. | call L27320 |
 
 ## Unread routines at L26095 to L26096 (EXP-0797)
 
@@ -3357,3 +3373,35 @@ Windows `q12-*` of `evidence/windows.tsv`; censuses `q12-callers-*`.
 **Unknown.** Whether a page shows the same field: the client's part was not searched.
 
 **Extends.** `MISSION-244`, `MISSION-307`, `HERO-349`.
+
+## Status and outcome page cleanup
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-356 | In ROM1, the deleting wrappers of the server console, both outcome pages and the cutscene list lead to four different cleanups. The button of table L13371, built by 447580, uses a fifth. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### MISSION-356
+
+Table L06670 (server console, SESSION-400) reaches L26013, L06593 (outcome page after a loss, MENU-509) reaches L25233, L12929 (cutscene list, VIDEO-075) reaches L27242 and L24467 (outcome page after a win, MENU-509) reaches L27241.
+
+All five wrappers return the incoming pointer after conditional deletion through 401960. The button constructor supplies the table that contains its wrapper.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27321 | Run L27322, then 401960 on self if bit 0 | 0 | L06670+0x4 |
+| L27322 | Forward receiver to L26013 | 1 (448970) | - |
+| L27323 | Run L27324, then 401960 on self if bit 0 | 0 | L06593+0x4 |
+| L27324 | Forward receiver to L25233 | 1 (L27323) | - |
+| L27325 | Run L27326, then 401960 on self if bit 0 | 0 | L12929+0x4 |
+| L27326 | Forward receiver to L27242 | 1 (L27325) | - |
+| L27327 | Run L27328, then 401960 on self if bit 0 | 0 | L24467+0x4 |
+| L27328 | Forward receiver to L27241 | 1 (L27327) | - |
+| L27329 | Pass eight arguments to L18595, install L13371 | 2 (447580) | - |
+| L27330 | Run 449230, then 401960 on self if bit 0 | 0 | L13371+0x4 |
+| L27331 | Forward receiver to L26031 | 1 (L27330) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The first targets lead to distinct forwarding bodies. Each slot pointer agrees with the image.
+
+**Unknown.** Whether the different cleanups change anything a player sees.

@@ -235,7 +235,7 @@ Classifying `allods2.exe`'s Data.bin-reading population against `a2server.exe`'s
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-ASSET-674 | ROM2 EN: .16, .256 and .16a sprites make three classes, chosen by the caller. CA16 is read like .256; only drawing differs, a brightness in each pixel. Flags, some missiles and town life use it (endings: Medium). | High / Medium | ● active (branch candidate) | [EXP-2399](../experiments/EXP-2399-unread-2u/EXP-2399.md) |
+| R2-ASSET-674 | ROM2 EN: .16, .256 and .16a sprites make three classes, chosen by the caller. CA16 is read like .256; only drawing differs, a brightness in each pixel. Flags, some missiles and town life use it (endings: Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2399](../experiments/EXP-2399-unread-2u/EXP-2399.md), [EXP-2401](../experiments/EXP-2401-families-2a/) |
 
 ### R2-ASSET-674
 
@@ -260,6 +260,12 @@ EN `allods2.exe`.
 **Builds on.** R2-ASSET-007, R2-ASSET-059, R2-ENGINE-5347, R2-ENGINE-6461, R2-ENGINE-6681.
 
 **Evidence.** [EXP-2399](../experiments/EXP-2399-unread-2u/EXP-2399.md) question 15; `evidence/reads.tsv` rows 15001 and on; `evidence/pairs.tsv`; `evidence/named-refs.tsv`; `evidence/sprites.tsv`.
+
+**Amended.** [EXP-2401](../experiments/EXP-2401-families-2a/) adds the EN operations below (High for the listed paths). The base writes table L2.23589, calls L2.19581 on +0xc then +0x10, then L2.23034 and L2.24832 on the member at +0x14 before L2.13855.
+
+| EN entry | Role | EN reference site |
+|---|---|---|
+| L2.07293 | Pass self to L2.23033 | call L2.25823 |
 
 ## Second-game installed files: picture and time lists, numbers in map scripts, script checks of distance (EXP-2400)
 

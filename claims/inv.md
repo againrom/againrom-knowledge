@@ -93,3 +93,29 @@ Windows `q2-*`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `ITEM-246`, `MENU-478`, `SHOP-110`, `SHOP-129`.
+
+## Counted array initialization and end walks
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| INV-126 | ROM1 distinguishes empty four-byte element walks from zero fills. After bulk clearing, the selected four- and six-byte loops call R2253, which simply returns the pointer argument. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### INV-126
+
+The empty four-byte walks have the loop shape counted in UNIT-851. After bulk clearing, the selected four- and six-byte loops call R2253, which simply returns the pointer argument.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27029` | Clear eight bytes per element with no follow-up call. | call L27030 |
+| `L27031` | Step local pointer by four, count down, no element access. | call L27032 |
+| `L27033` | Clear four bytes per element, then pass size four and each pointer to R2253. | call L27034 |
+| `L27035` | Step local pointer by four, count down, no element access. | call 517095 |
+| `L27036` | Step local pointer by four, count down, no element access. | call L27037 |
+| `L27038` | Clear four bytes per element, then pass size four and each pointer to R2253. | call 518025 |
+| `L27039` | Step local pointer by four, count down, no element access. | call L27040 |
+| `L27041` | Step local pointer by four, count down, no element access. | call L27042 |
+| `L27043` | Clear four bytes per element, then pass size four and each pointer to R2253. | call L27044 |
+| `L27045` | Step local pointer by four, count down, no element access. | unresolved |
+| `L27046` | Step local pointer by four, count down, no element access. | call L27047 |
+| `L27048` | Clear four bytes per element, then pass size four and each pointer to R2253. | unresolved |
+| `L27049` | Clear six bytes per element and use size and stride six. | call L27050 |

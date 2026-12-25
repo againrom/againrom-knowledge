@@ -71,3 +71,9 @@ goes out as a move and the hero walks onto the cell. — UNIT-750 (Medium)
 ## Dialogs, pages and settings of the client, unread routines (first game)
 
 - First game: a shot asks for its target by number, so a new thing under that number gives it a new aim. A deletion counts the selection anew; the walk of the map things also drops an armed command. A damage number keeps the address of its unit and reads freed memory until its second is over (what is seen: Medium). Other holders were not read (ANIM-725, High / Medium, amending ANIM-635 and UNIT-847).
+
+## Array and bucket operations
+
+Six array destructors walk buffers with strides of 2, 4, 16 or 36 bytes. Only the last stride calls a cleanup for each record (UNIT-931). Word append returns the old count. A separate dword buffer replacement can retain a count without allocating storage (UNIT-933).
+
+Two lookups shift an unsigned word right by four before taking the remainder by bucket count. Both compare the full word. One copies the matched value and one returns the node and reports the bucket even on a miss (UNIT-932).

@@ -22977,7 +22977,7 @@ Windows `q7-*` of `evidence/windows.tsv`; census `q7-callers`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-2098 | ROM1: of the client's classes of pictures, bridges, sack, unit and shot, only the screenshot's CDib is on the list of names. A file that names another of them gets the archive error, never the object. | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
+| SAV-2098 | ROM1: of the client's classes of pictures, bridges, sack, unit and shot, only the screenshot's CDib is on the list of names. A file that names another of them gets the archive error, never the object. | High / Medium | ● active (amended, branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/), [EXP-0805](../experiments/EXP-0805-families-a/) |
 
 ### SAV-2098
 
@@ -22996,6 +22996,24 @@ Windows and rows `q2-*` of `evidence/windows.tsv` (plans r2 to r4).
 **Unknown.** Nothing the question asks.
 
 **Extends.** `SAV-2011`, `SAV-SERPOP-047`, `TEXT-371`.
+
+**Amended.** EXP-0805 adds the following ROM1 entry points. Slot zero returns a constant record address. The CDib maker leads to the table that pairs its getter and deletion wrapper.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27332 | CA16 record L27333 | 0 | L07521+0x0 |
+| L27334 | CGamePalette record 5972e8 | 0 | 597378+0x0 |
+| L27335 | CGameBitmap record 597300 | 0 | 597390+0x0 |
+| L27336 | CSprite16 record 597318 | 0 | L10048+0x0 |
+| L27337 | CSprite256 record 597330 | 0 | 597418+0x0 |
+| L27338 | CBmp64k record 597348 | 0 | 597460+0x0 |
+| L27339 | CDib record L26182 | 0 | L24628+0x0 |
+| L27340 | Install L24628, clear +0x28/+0x8/+0x34/+0x1c/+0x18, call L26430 | 1 (L24631) | - |
+| L27341 | Run L18237, then delete self on bit 0 | 0 | L24628+0x4 |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+High for these static paths. The returned records point to the respective names in the image. These slots alone do not establish archive registration.
 
 ## Unread routines at L25878 to L06030 (EXP-0804)
 
@@ -23056,3 +23074,80 @@ Windows `q8-*` of `evidence/windows.tsv` (plans r4, r7); census `q8-load`.
 **Unknown.** The answer of the join. Run: EN original, a mission in play, open Load, delete the chosen file outside the game, press Ok; note the screen and whether the main menu comes.
 
 **Extends.** `MISSION-LOAD-061`, `MISSION-LOAD-060`, `MENU-472`, `SAV-1628`, `MENU-282`, `SAV-1643`, `SAV-1717`, `MENU-677` (a file that is empty or cannot be opened when the list is read).
+
+## Counted archive blocks
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2128 | ROM1 uses the low bit at archive +0x14 to select block direction. Clear writes via R0271 and set reads via R0272. The helpers scale the count by four or six. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### SAV-2128
+
+ROM1 uses the low bit at archive +0x14 to select block direction. Clear writes via R0271 and set reads via R0272. The helpers scale the count by four or six.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27342` | Table slot L27343. Write count +8 or read and resize buffer +4, freeing it for zero. Transfer four bytes per element. | pointer L27343 |
+| `L27344` | Test 449630. Transfer four times count bytes at the supplied pointer. | call L27345 |
+| `L27346` | Test 449630. Transfer four times count bytes at the supplied pointer. | call L27347 |
+| `L27348` | Test 449630. Transfer four times count bytes at the supplied pointer. | call L27349 |
+| `L27350` | Append only, with no direction test. Forward the low byte to 518800, which checks +24 plus one against +28, writes and advances +24. Return receiver. | call 510696 |
+| `L27351` | Test 449630. Transfer four times count bytes at the supplied pointer. | unresolved |
+| `L27352` | Test 449630. Transfer four times count bytes at the supplied pointer. | call L27353 |
+| `L27354` | Test 449630. Transfer four times count bytes at the supplied pointer. | call L27355 |
+| `L27356` | Test 449630. Transfer four times count bytes at the supplied pointer. | call L27357 |
+| `L27358` | Test 449630. Transfer four times count bytes at the supplied pointer. | call L27359 |
+| `L27360` | Slot L27361. Call 401950. Write count +8 or read it and resize through L26550 with hint -1. Pass +4 buffer to L27362. | pointer L27361 |
+| `L27363` | Slot L27364 ends via L18472 and calls 401960 on bit 0. | pointer L27364 |
+| `L27362` | Test 449630. Transfer six times count bytes. | call L27365 |
+
+**Unknown.** Which of these generic archive methods run on a particular save or connection.
+
+## Collection deletion during map processing
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2129 | The five ROM1 collections also ended from 513910 have distinct scalar deletion slots. Four end routines process a non-null +4 buffer with count +8 and free it before base cleanup. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### SAV-2129
+
+The five ROM1 collections also ended from 513910 have distinct scalar deletion slots. Four end routines process a non-null +4 buffer with count +8 and free it before base cleanup.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27366` | Call 528240 for table L27367, delegate to L26162. Call 401960 on bit 0. | pointer L27368 |
+| `L27369` | Call L26557 for table L27370, process via L26560 then free. Call 401960 on bit 0. | pointer L27371 |
+| `L27372` | Call 528770 for table L27373, process via 529280 then free. Call 401960 on bit 0. | pointer L27374 |
+| `L27375` | Call L16939 for table L27376, process via 529510 then free. Call 401960 on bit 0. | pointer L27377 |
+| `L27378` | Call L26558 for table L27379, process via L26562 then free. Call 401960 on bit 0. | pointer L27380 |
+
+**Unknown.** Payload interpretation and which archives reach these classes.
+
+
+## Row array teardown
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2123 | In ROM1, four row tables share a deletion sequence but use separate array walks, one advancing 320 bytes at a time. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### SAV-2123
+
+Each destructor installs its own table. For nonnull +0x4 it walks count +0x8 then frees the buffer. Each ends at 401940. The paired wrappers conditionally invoke 401960 on the receiver.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27381 | L27382 uses L27383, step 4 | 2 (L27384) | - |
+| L27385 | L27386 uses L27387, step 4 | 2 (L26014) | - |
+| L27388 | L27389 uses L27106, step 320 | 3 (R1220) | - |
+| L27390 | Run 449540, then 401960 on self if bit 0 | 0 | L27382+0x4 |
+| L27391 | Run 449710, then 401960 on self if bit 0 | 0 | L27386+0x4 |
+| L27392 | Run L27388, then 401960 on self if bit 0 | 0 | L27389+0x4 |
+| L27393 | Run L27394, then 401960 on self if bit 0 | 0 | L27395+0x4 |
+| L27394 | L27395 uses L27396, step 4 | 1 (L27393) | - |
+| L27106 | Advance by 320 per record without dereference | 4 (449950) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The installed tables contain the matching wrappers and each walk changes only local pointers and counts.
+
+**Unknown.** Whether the caller destroys any payload separately.

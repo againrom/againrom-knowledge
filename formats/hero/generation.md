@@ -336,3 +336,9 @@ The second row is the string `+0xf0` of the record. The accept of the first page
 
 - First game: leaving the network character page cuts its four sounds, as on the other pages. Accept and Cancel sound at the press and leave at the release, so a fast click cuts them (Medium) (TOWN-897, High / Medium).
 - First game: for a template name that begins with "Hero" and has no dot the code reads address 0xfffffff4 instead of giving a name. A fault is concluded from that, not run; the end of the game is Medium. No shipped name begins so (HERO-389, High / Medium, amending SESS-NAMEGATE-033).
+
+## Panel data and drawing
+
+The network character page consumes the draw message after calling its draw slot. The credits page forwards it after drawing (MENU-600). The panel lookup requires a nonzero owner field at +0x104. It subtracts the mapped origin and another 12 pixels on each axis (HERO-395).
+
+The card reset prepares four text slots and four 32 by 32 rectangles at vertical intervals of 33 pixels (HERO-396). Two separate reset loops clear mask 2 on three and four dwords (HERO-397). Page arrays use strides 16 and 4 with the same capacity rule (HERO-398). Eight panel cleanups end at L25246. The page cleanups of tables R1312, L21316 and L07691 use a separate base at L26013 (HERO-394).

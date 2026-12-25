@@ -514,3 +514,7 @@ Each Spellbook slot holds a Spell of its own in play (Medium). A LOAD shares one
 
 - First game: of the client classes of pictures, bridges, sack, unit and shot only the class CDib of the screenshot is on the list of names. A file that names another of them gets the archive error and never the object (SAV-2098, High / Medium).
 - First game: 16 more list stream routines of the client write a count and the elements as they lie in memory. At least five kinds of list would write addresses that mean nothing in another run; for ten the elements were not read. No call from the client was found (computed: Medium) (SESSION-476, High / Medium, amending SESSION-392).
+
+## Class getters and list storage
+
+The picture getters return class records, including CA16 and CDib (SAV-2098). Three array destructors step by four bytes and one by 320 bytes (SAV-2123). The 320-byte stream helper uses the same length in both directions. Its presence does not establish a save path through that slot (SESSION-392).

@@ -325,7 +325,7 @@ Manual Retreat after a LOAD: the policy pass carries no actor test (`AI-1046`); 
 
 Under explicit Retreat a refused flee walk keeps state `0x16` and falls back to the strike-or-turn routine `R0004` (AI-1076, Medium).
 
-A mage's weapon cast at a Building takes no mana and is applied through `R0003` except for spell id 14 (MAGIC-516, Medium). Ids 1 and 13 reach the Building rule (MAGIC-528, MAGIC-531); ids 14 and 20 load or write past a Building from the allocation at `L19151` (0x6c bytes) (MAGIC-529, MAGIC-530, Medium). The load's archive creators call no cast-time effect constructor; each has one caller, inside `R0003` (SAV-1459). A point-spell kill credited after the PointEffect tail pays the killing spell's own Sphere (MAGIC-517, Medium).
+A mage's weapon cast at a Building takes no mana and is applied through `R0003` except for spell id 14 (MAGIC-516, Medium). Ids 1 and 13 reach the Building rule (MAGIC-528, MAGIC-531); ids 14 and 20 load or write past a Building from the allocation at `L19151` (0x6c bytes) (MAGIC-529, MAGIC-530, Medium). The load's archive creators call no cast-time effect constructor; each has one caller, inside `R0003` (SAV-1459). A point-spell kill credited after the PointEffect tail pays the killing spell's own Sphere (MAGIC-517, Medium). The Building deletion slot starts at R1833. The Token base destructor is R1130 (UNIT-938).
 
 An attack order on a Building by a mage whose weapon carries a Spell is not refused by the guard: reach above 1 reads matrix row 0, which has no zero, and the Building's `vt+0x20` is 0. Fire Arrow and Lightning then take max(B+r-5, 0) hit points with r drawn from 0..S; 11 of the 22 Fire Arrow cells of the Humans table with the mage bit can take 0 (the Generator table holds 4 more, 2 with minimum 0) (Medium, `MAGIC-617`). In a run of the EN original, at one Tower with one hero, a main-view click under the attack cursor built the move order `0x16` (High / Medium, `AI-1232`) and two minimap clicks built no order (Medium, `AI-1233`), so no attack order on a Building was received and the weapon Spell did not strike the Tower (Medium, `MAGIC-622`); group and script orders and other Buildings were not tried.
 
@@ -1163,7 +1163,7 @@ ROM1: a join without the CD mark needs 1, 2, 3 or 4 marked players for 0 to 2, 3
 - Second game (EN; RU but the weapon) map things go with what they carry (items: Medium). A sack frees its number at once; a unit of kind +0x4a above 1 when settled as fallen, kind 0 or 1 when his body is dust. The lowest free number is next (R2-ENGINE-6527, High / Medium).
 - Second game EN, DirectPlay without guaranteed delivery: the game numbers packets, keeps each until its number returns, resends after a set wait or twice the mean delay, reorders early ones. Over 64 KB waiting or too old a packet drops the client (R2-SESSION-979, High / Medium).
 - Second game EN, second network game in a run: a host gets new client records and tables, a joiner only new packet numbers and delay. Connection numbers go on. A joiner's unanswered DirectPlay packets are not cleared and meet the new host (Medium) (R2-SESSION-980, High / Medium).
-ROM1: ending one of the lists, arrays or tables read here frees only its places; the caller must delete what they point to. Two kinds delete their elements: the spell book its spells, the Data.bin row arrays their rows (UNIT-851, High).
+ROM1: ending one of the lists, arrays or tables read here frees only its places; the caller must delete what they point to. Two kinds delete their elements: the spell book its spells, the Data.bin row arrays their rows (UNIT-851, High). The spell book clears each deleted spell’s slot before the array walks the pointers without reading them and releases the buffer (MAGIC-1077, INV-126).
 
 ROM1: numbers of units, groups, players and structures in a script become pointers once, when the map or a save is loaded. The tables for it are locals and are gone after the load; later no number is looked up (Medium) (TRIG-340, High / Medium).
 
@@ -1347,7 +1347,7 @@ ROM1: LOAD (units, persons, buildings, spells, armour, shields, weapons), a spel
 ROM1: no network record is kept whole through the copy routine of its class. Of 720 calls through slot +4 only 10 hand over no delete argument, none on a record. A slot address first put in a register would not be seen (Medium) (SESSION-496, High / Medium).
 
 - Second game (EN): on the generator's second page, the character page and its list the second press of a fast pair is lost on the picture buttons and the skills; it stores nothing and its release does nothing. Plus, minus and the list take it (R2-ENGINE-7000, High).
-- Second game (EN): the client numbers a cell of a lasting area x OR 256y and tests no edge; past the left edge the area marks columns 252 to 255 of its rows, and its cells inside the map on even rows go one row down. Not expected in play (Medium: border of 8 cells) (R2-ENGINE-7003, High / Medium).
+- Second game (EN): the client numbers a cell of a lasting area x OR 256y and tests no edge; past the left edge the area marks columns 252 to 255 of its rows, and its cells inside the map on even rows go one row down. Not expected in play (Medium: border of 8 cells) (R2-ENGINE-7003, High / Medium). The client dispatchers at EN L27892 and RU L27893 correspond (R2-SESSION-530). The area calculation was checked in EN only.
 - Second game (EN): the client's table of units is emptied at once at a join, at Back on the character page and at the opening of the main menu; that frees no unit, the one shown there is freed next. A number met again finds the same unit (R2-ENGINE-7004, High / Medium).
 - Second game (EN): Stone Curse picks a unit's colours, invisibility the way it is drawn, apart from each other: a petrified unseen unit that is drawn at all (its owner shares sight) is grey and half through (as seen: Medium) (R2-ENGINE-7005, High / Medium).
 - Second game (EN): a full deal table takes an item only beside one of the same item word and source without flag 0x20; effects and price are not compared. A worn item is refused beside the hero's own equal one (in play: Medium) (R2-ENGINE-7006, High / Medium).
@@ -1355,6 +1355,29 @@ ROM1: no network record is kept whole through the copy routine of its class. Of 
 - Second game (EN): the credits with an empty file close at once; a last row without a line end is not shown; a missing picture ends the program and too wide a row loses both ends (both: Medium) (R2-ENGINE-7009, High / Medium).
 - Second game (EN): under a box over the generator's pages or the character page no ground is kept, and the next idle step paints the page again; no trace of the box and no motion under it (Medium: parts cover the page, every box uses one loop) (R2-ENGINE-7010, High / Medium).
 - Second game (EN): the program's window keeps the label and the file name of the save last chosen, 256 bytes each, both empty at the start; no copy tests a length (a longer label in play: not reached, Medium) (R2-ENGINE-7012, High / Medium).
+The statistics array cleanup walks backward from count minus one and releases each non-null row before ending the array (MISSION-307).
+
+- ROM2 EN group readout scans bits 0 through 31 and returns −1 for an empty mask. (R2-ENGINE-6922)
+
+- ROM2 EN save button L2.25646 requires slot +0x20 to accept 4 before the Enter handler can send the control message. (R2-ENGINE-6912)
+
+- ROM2 EN bolt cleanup empties the two eight-byte arrays at +0x90 and +0xa4 before calling the helper on +0x7c. (R2-ENGINE-6918)
+
+- ROM2 EN map and unit picture ends run distinct cleanup calls before releasing the +0xc string and ending the base. (R2-ENGINE-6975)
+
+- ROM2 EN shop and inn hero insertion passes the previous count as the slot and returns that index. (R2-ENGINE-6979)
+
+- ROM2 EN message ends here converge on table L27894. Their deleting wrappers free self only when argument bit 0 is set. (R2-SESSION-1078)
+
+- ROM2 EN the eight individual strings and the eight text tables have separate end callbacks. The table end guards each call with its own bit. (R2-ENGINE-6558)
+
+- In ROM2 EN the destructor of the holder of worn things (table L27891) deletes each item and zeroes its slot. The holder appears unused (Medium) because the EN section scan found no direct caller of its maker. (R2-ENGINE-6948)
+
+- ROM2 EN three shop deleting wrappers run the type end before testing flag bit 0 for release of the receiver. (R2-ENGINE-6381)
+
+- ROM2 EN wrapper L2.18632 forwards three arguments through +0x6c to the shop path that first searches for the customer. (R2-ENGINE-5971)
+
+- ROM2 EN the send and release paths share an active-record test that requires transport +4 and the first record dword both equal to 1. (R2-SESSION-1015)
 
 ## Dialogs, pages and settings of the client, unread routines (first game)
 

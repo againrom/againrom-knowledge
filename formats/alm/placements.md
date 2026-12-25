@@ -659,3 +659,5 @@ On a hosted map every record makes its own Player and a joined human gets anothe
 
 - First game, map file with two records of one kind: the size record and the planes are replaced by the second; structures, players, units, loot, casters, conditions and instants add up; the trigger list is replaced (TERR-438, High).
 - First game: loot that names a unit by a number no unit on the map has makes the loader read near address 0 when the record holds a valid item (crash Medium). Number 0 means a sack on the ground (ITEM-498, High / Medium).
+
+The building lookup uses the shifted key for bucket selection and the complete dword for equality. The spell deletion slot tests its flag after base cleanup (ALM-T9ACTOR-176).

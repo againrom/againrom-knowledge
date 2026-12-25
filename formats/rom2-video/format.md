@@ -231,5 +231,8 @@ The application mode word +0x5d8 is 0 for a joined client, 1 for a host with its
 - Second game (EN = RU) film: while the main window has no focus the film stands: no frame, fade or pan goes on, and it resumes at the same frame. Alt or any key pressed before the switch has already ended it. Sound and a lost screen: Medium (R2-ENGINE-6942, High / Medium).
 
 - Second game: Alt+S with a file that cannot be made or written gives a box (as seen: Medium), the program goes on and the number is spent; a cut file stays when the disk is full. In the shots of each tick a file that cannot be made ends the program (R2-ENGINE-6915, High / Medium).
-
 - Second game (EN; RU in part): in a film the main thread serves only window messages: no session tick, no client message is taken in; network threads were not read. It waits without a pause (High). No film over a running map (Medium) (R2-ENGINE-7033, High / Medium).
+
+- ROM2 EN movie tick with argument bit 0 set calls a loop that reads the movie pointer anew on each SmackWait attempt. (R2-ENGINE-5256)
+
+- ROM2 EN movie plan cleanup frees the blocks at relative offsets 0, 0xc and 0x18 in that order. (R2-ENGINE-6500)

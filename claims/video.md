@@ -780,8 +780,8 @@ witness. High rests on the decoded and executed bodies.
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| VIDEO-071 | The player copies the sidecar start to the blit source origin once after open, arms each fade at its start frame, scales the decoder palette per frame, and adds each pan step to the source origin after the frame advance. | High / Medium / Unknown | ● active (amended, partially retracted) | [EXP-0447](../experiments/EXP-0447-cutscene-presentation/), [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
-| VIDEO-072 | A movie is drawn doubled when twice its width fits the 640 wide output region or twice its height fits the 360 high region; a 480 high movie then takes its own size as the blit region. Display size does not enter. | High / Medium / Unknown | ● active (amended) | [EXP-0447](../experiments/EXP-0447-cutscene-presentation/), [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
+| VIDEO-071 | The player copies the sidecar start to the blit source origin once after open, arms each fade at its start frame, scales the decoder palette per frame, and adds each pan step to the source origin after the frame advance. | High / Medium / Unknown | ● active (amended, partially retracted) | [EXP-0447](../experiments/EXP-0447-cutscene-presentation/), [EXP-0460](../experiments/EXP-0460-cutscene-sound/), [EXP-0806](../experiments/EXP-0806-families-b/) |
+| VIDEO-072 | A movie is drawn doubled when twice its width fits the 640 wide output region or twice its height fits the 360 high region; a 480 high movie then takes its own size as the blit region. Display size does not enter. | High / Medium / Unknown | ● active (amended) | [EXP-0447](../experiments/EXP-0447-cutscene-presentation/), [EXP-0460](../experiments/EXP-0460-cutscene-sound/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 | VIDEO-073 | Frame pacing is the decoder wait: the sound playback position when a track is open and on, else a timer in 10 microsecond units from the header interval. The player adds no floor or ceiling to the interval. | High / Medium / Unknown | ● active (amended) | [EXP-0447](../experiments/EXP-0447-cutscene-presentation/), [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
 | VIDEO-074 | Both roots hold 33 movies each; every header has flags 0 and one 16-bit 22050 Hz audio track with the compression flag set, mono in 15 or 16 movies and stereo in the rest. Intervals: -4000, -6666, -6673, -8333. | High | ● active | [EXP-0447](../experiments/EXP-0447-cutscene-presentation/) |
 | VIDEO-081 | With a track open and on, the frame wait compares a DirectSound byte position, wall-clock interpolated, with a byte target; no time or count bounds it. Without an opened track the timer paces (read, not executed; no sound output opened). | High / Medium / Unknown | ● active (amended) | [EXP-0460](../experiments/EXP-0460-cutscene-sound/) |
@@ -812,6 +812,13 @@ Frame step `R2090`, called by the player `R0719` with argument 1, runs in this o
 
 **Amended.** The clause that the palette scaled at step 4 is the previous decode's is withdrawn (`retracted.md`); `VIDEO-084` records the current frame's palette. The reader's result for a missing sidecar, a negative count and equal start and end frames is in `VIDEO-083`, and the clip of an out-of-range source origin in `VIDEO-084`.
 
+**Amended.** ROM1 RU and EN, High for the listed instructions. R2100 initializes the embedded record at +10. The loader R1399 passes the same offset to cleanup. Offsets below are relative to that record.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27871` | Zero dwords +0 through +18. Return receiver. | call L27872 |
+| `L27873` | Release non-null +0, +c, +18 in order via 572860. Clear those and +8, +14. Leave +4 and +10 alone. | call L27874 |
+
 ### VIDEO-072
 
 - **Region.** The player calls the loader with width 0x280 and height 0x168 (`L12893`), stored in `+0x350` and `+0x354`, and the destination origin `(L09808, L09809 + 0x3c)`. After the loader returns, a movie of height 0x1e0 replaces the region with its own size (`R2097`, `L12894` to `L12895`) and the origin with `(L09808, L09809)`. The doubling decision below runs inside the loader, before that replacement, so it uses 640x360 for every movie.
@@ -823,6 +830,12 @@ Frame step `R2090`, called by the player `R0719` with argument 1, runs in this o
 **Confidence.** **High** for the decision, the constants, the halving arithmetic and the indexed blit kinds: whole routines read and the blitter executed. **Medium** that no other call of the loader sets a different region: `R1399` has the single call site `L12893`, but a computed call is outside the read. **Unknown** whether ROM1 ever runs in a 16-bit surface mode.
 
 **Amended.** The blit output for the two 16-bit modes and the effect of the halving on an odd destination origin are in `VIDEO-084`.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. On the successful open path, L27875 requests the pair and L12894 tests the second value against 480.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27876` | Copy +4 and +8 of the object at +0 into the supplied pair or clear both values. Return the destination. | call L27875 |
 
 ### VIDEO-073
 
@@ -988,7 +1001,7 @@ The save runs in the campaign teardown (`L12953`) and before a cutscene (`L12943
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | VIDEO-SFX-085 | The 112 recovered ROM1 direct SFX requests use distinct sample selectors, priorities, repeat modes and effects/speech gains; 13 priorities depend on pre-setting attenuation. | High / Medium | ✔ promoted | [EXP-0473](../experiments/EXP-0473-sfx-delivery/) |
-| VIDEO-SFX-086 | ROM1 admits a nonplaying sample buffer before choosing a global SFX channel; equal priorities cannot evict, and sample destruction releases buffers that priority eviction retains. | High | ✔ promoted | [EXP-0473](../experiments/EXP-0473-sfx-delivery/) |
+| VIDEO-SFX-086 | ROM1 admits a nonplaying sample buffer before choosing a global SFX channel; equal priorities cannot evict, and sample destruction releases buffers that priority eviction retains. | High | ✔ promoted (amended) | [EXP-0473](../experiments/EXP-0473-sfx-delivery/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 | VIDEO-SFX-087 | The inspected ROM1 music streaming and movie decoder routes own playback separately from the shared SFX request allocator. | High | ✔ promoted | [EXP-0473](../experiments/EXP-0473-sfx-delivery/) |
 
 ### VIDEO-SFX-085
@@ -1086,6 +1099,12 @@ creation failures, driver HRESULTs, teardown after device loss and arbitrary
 malformed state remain unobserved. Unchecked duplicate creation is not a
 guarantee of graceful refusal. Eviction itself supplies no loop restart;
 later requests depend on the caller.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. The body reached from slot +4 of table 599048 checks the device and sample before walking duplicates. The slot tests the flag on return.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27877` | Run 453564, then 401960 on flag bit 0. Return receiver. | pointer L27878 |
 
 ### VIDEO-SFX-087
 
@@ -1759,7 +1778,7 @@ Parts: `L26901`, `L26902`, `L26903`, `L26904`, `L26905`, `L26906`, `L26907`, `L2
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| VIDEO-205 | ROM1: a sound buffer the system takes away is never restored. The music service tests no answer: a refused lock is written through, a refused position leaves an unset number (fault or silence: Medium). | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
+| VIDEO-205 | ROM1: a sound buffer the system takes away is never restored. The music service tests no answer: a refused lock is written through, a refused position leaves an unset number (fault or silence: Medium). | High / Medium | ● active (branch candidate, amended) | [EXP-0800](../experiments/EXP-0800-unread-r/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 
 ### VIDEO-205
 
@@ -1771,10 +1790,35 @@ Windows `q11-*` of `evidence/windows.tsv` (plan r12); calls of the sound objects
 - **Music, position.** The service takes the play position without a look at the answer. After a refusal the number is an unset word of the stack. It then decides which half is filled: a half can be missed or filled early, and the end of a track found at a wrong time.
 - **Music, start.** The answer of the start is not looked at. The player counts as started, and its service runs on.
 - **Refused at the making.** A refused music buffer leaves the pointer 0 (`L26916`). Every entry of the player tests it first, so there is no music and no text (`SESS-333`).
-- **Unread helpers.** `L26917` hangs the service into the main window, `L26918` takes it out, `L26919` computes its period. `L26920` has no caller.
+- **Service helpers.** `L26917` hangs the service into the main window, `L26918` takes it out, `L26919` computes its period. `L26920` has no caller.
 
 **Confidence.** High for the missing call and the untested answers. Medium for what follows: it depends on the system, and nothing was run.
 
 **Unknown.** Whether a present-day system takes a buffer away at all. Run: EN original, music on; unplug or switch off the sound device, plug it in again; listen for the music and for a sample; note a fault.
 
 **Extends.** `SESS-333`, `MENU-584`.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. L26917 passes L13598 and L26918 passes zero. In L06448 the result of the position helper is compared with +78 as unsigned. No device failure was induced.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27879` | Return +8 of the subobject at +2c, used as an iteration bound by R1230 and R2337. | call L27880 |
+| `L27881` | Return zero for null +9c. Otherwise call its slot +10 and return the first output without a status test. | call L27882 |
+| `L27883` | Write the supplied callback or zero to +c4. | call 452203 |
+
+## Stream and sound record deletion
+
+| ID | Public functional claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| VIDEO-235 | ROM1 uses flag bit 0 for scalar sound deletion. The 16-byte record wrapper also has a bit 1 path with a count preceding the array. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### VIDEO-235
+
+ROM1 uses flag bit 0 for scalar sound deletion. The 16-byte record wrapper also has a bit 1 path with a count preceding the array.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27884` | L27885 restores 599030. If +9c is non-null, call R1233, delete the non-null object at +80 if +10 is nonzero, call slot +8 on +9c and free +84. End +40 then +2c on either path. Wrapper calls 401960 on bit 0. | pointer 599034 |
+| `L27886` | Bit 1 selects R1686 with count at -4, stride 10 and 454660, then 572860 at -4. Else call 454660 once then 401960 on bit 0. | pointer 599064 |
+| `L27887` | After L08171 set table 599060. Zero byte +4 and dwords +8 and +c. | pointer L27888 |
+| `L27889` | End one record through 401940, replacing its table with L00575. | call L27890 |

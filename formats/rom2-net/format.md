@@ -242,5 +242,22 @@ EN `allods2.exe`, static reads.
 - Second game (EN; RU in part): map choice page: the chat list starts empty at each opening, takes a row for each message and has no limit, a wrapped message gives its last piece; the players' list is the client's table from entry 16 up, in the order of the numbers (R2-ENGINE-6913, High).
 - Second game: a second press of Sell or Buy before the answer sends a second order, which names the unit and no goods; the server finds the goods gone and pays or takes nothing twice (R2-ENGINE-6916, High).
 - Second game (EN): the client's table of units is emptied at once at a join, at Back on the character page and at the opening of the main menu; that frees no unit, the one shown there is freed next. A number met again finds the same unit (R2-ENGINE-7004, High / Medium).
-
 - Second game EN: a field that a sender leaves unset is 0 in the first message of its class in a run, sent or received; only later ones carry old bytes. Ends and copies of message objects do nothing in play (Medium: copies) (R2-SESSION-1115, High / Medium).
+
+- ROM2 EN static messages in the 21 pairs examined use the same object for creation and the registered end. (R2-SESSION-981)
+
+- ROM2 EN fixed message copy routines read here start the byte range at +9. The base takes only one byte. (R2-SESSION-939)
+
+- ROM2 EN text message copy includes the byte following the counted characters. Two other makers set only the class table after base initialization. (R2-SESSION-1036)
+
+- ROM2 EN table L2.22004 points to a deleting wrapper that restores the base table before testing the delete flag. (R2-ENGINE-6123)
+
+- ROM2 EN message ends here converge on table L2.16383. Their deleting wrappers free self only when argument bit 0 is set. (R2-SESSION-1078)
+
+- ROM2 EN the eight individual strings and the eight text tables have separate end callbacks. The table end guards each call with its own bit. (R2-ENGINE-6558)
+
+- ROM2 EN the send and release paths share an active-record test that requires transport +4 and the first record dword both equal to 1. (R2-SESSION-1015)
+
+- ROM2 EN the unread test used within L2.22001 requires signed +0xa0 strictly greater than +0xa4. Equality fails. (R2-ENGINE-6122)
+
+- ROM2 EN the turn step uses the unsigned speed at +0xa in the block addressed by unit +0x1c0. A remaining turn equal to the speed finishes in that step. (R2-ENGINE-6384)

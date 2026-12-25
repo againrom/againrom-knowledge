@@ -4217,7 +4217,7 @@ Windows `evidence/nav/r2/q12-*.txt`; dispatch table `q12-table.txt`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | ANIM-387 | The map view builds one damage rectangle, the whole view in four cases. The pointer hits registered unit and structure rectangles, last first. One routine asks for a minimap rebuild, every 320 ticks or forced (Medium: only it). | High / Medium | ● active (amended) | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
-| ANIM-388 | Map view plane `+0x98` holds one sack drawable pointer per cell. Children 2 and 3 are the pack strip and the spell book panel (names Medium). The marquee draws once its width and height are both nonzero, at 1 px. | High / Medium | ● active (amended) | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
+| ANIM-388 | Map view plane `+0x98` holds one sack drawable pointer per cell. Children 2 and 3 are the pack strip and the spell book panel (names Medium). The marquee draws once its width and height are both nonzero, at 1 px. | High / Medium | ● active (amended) | [EXP-0738](../experiments/EXP-0738-rom1-client-5/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 
 ### ANIM-387
 
@@ -4289,6 +4289,12 @@ message.
 **Extends.** `ANIM-REGISTER-083`, `AI-INPUT-121`. **Amends.** `AI-CURSOR-231`: the class held by the plane.
 
 **Amended.** `ANIM-481` answers the run line.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. The pointer at 599318 leads to the selector wrapper.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L26934` | Pass zero to R0613 with the same receiver. | pointer 599318 |
 
 ## Runs of the original: message order, Teleport and Lightning records (EXP-0728)
 
@@ -5287,7 +5293,7 @@ Windows `q2-*` of `evidence/windows.tsv` (plan r2).
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | ANIM-650 | ROM1 picture kinds share one drawing table with empty slots: 16-colour sprites lack three draws, bitmaps lack two, sprites lack the row flip. The four flip calls found are for 64K bitmaps. Whether a draw call meets an empty slot: Unknown. | High / Unknown | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
-| ANIM-651 | ROM1: deleting a picture frees its frame table, pixel buffer (with a palette held in it) and shade table. A copy of a 256-colour sprite keeps a palette address in the source buffer. Whether each screen deletes its pictures: not read. | High / Unknown | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+| ANIM-651 | ROM1: deleting a picture frees its frame table, pixel buffer (with a palette held in it) and shade table. A copy of a 256-colour sprite keeps a palette address in the source buffer. Whether each screen deletes its pictures: not read. | High / Unknown | ● active (amended, branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/), [EXP-0805](../experiments/EXP-0805-families-a/) |
 
 ### ANIM-650
 
@@ -5331,6 +5337,31 @@ Windows `q4-*` of `evidence/windows.tsv` (plan r4).
 **Unknown.** Whether every screen deletes every picture it opened. Run: EN original, note the memory of the process; open and close the hall of fame and the credits 20 times each; compare.
 
 **Extends.** `UNIT-831`, `TOWN-842`.
+
+**Amended.** EXP-0805 adds the following ROM1 entry points. The five derived cleanup entries jump directly to R1690. Deleting wrappers run cleanup before testing their low flag bit.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L26935 | Run L26936, then delete self on bit 0 | 0 | 597378+0x4 |
+| L26936 | 597378 calls R1817, restores L00575 | 3 (L26935) | - |
+| L26937 | Run R1690, then delete self on bit 0 | 0 | 597390+0x4 |
+| L26938 | Start with L00575, call R1364 on +0x14, install 597390 | 5 (R0753) | - |
+| L26939 | Run L26940, then delete self on bit 0 | 0 | L10048+0x4 |
+| L26940 | Forward to R1690 for CSprite16 | 1 (L26939) | - |
+| L26941 | Forward to R1690 from R1830 | 1 (R1830) | - |
+| L26942 | Run 429510, then delete self on bit 0 | 0 | 597460+0x4 |
+| L26943 | Forward to R1690 for CBmp64k | 1 (L26942) | - |
+| L26944 | Run L26945, then delete self on bit 0 | 0 | L09601+0x4 |
+| L26945 | Forward to R1690 for table L09601 | 1 (L26944) | - |
+| L26946 | Table L09601 returns first dword through +0x10, pops one argument | 0 | L09601+0x20 |
+| L26947 | Run L26948, then delete self on bit 0 | 0 | L07521+0x4 |
+| L26948 | Forward to R1690 for CA16 | 1 (L26947) | - |
+| L26949 | Install L26950, call L26951, restore L00575 | 1 (L25101) | - |
+| L26952 | Run L25102, then delete self on bit 0 | 0 | L26950+0x4 |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+High for these static paths. The tail destinations match and the wrapper calls precede the flag tests. The common target does not identify the lifetime of every screen.
 
 ## Unread routines of the client, sixth part (EXP-0792)
 
@@ -5465,3 +5496,44 @@ Windows `q3-*` of `evidence/windows.tsv` (plan r2); census `q3-number`.
 **Unknown.** The thing under the pointer, orders that follow or attack a unit, and what refers to a deleted structure or sack were not read. Whether units are deleted within a second of a blow in ordinary play. Run: EN original under a debugger, a break at the deletion of a unit whose number still stands; read record `+0x1c` and the picture.
 
 **Amends.** `ANIM-635`: its Unknown, what the record of a deleted unit does; `UNIT-847`: its Unknown, for shot, selection, armed command and damage number. **Extends.** `ANIM-071`, `ANIM-164`, `AI-1284`.
+
+## Pointer resources
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-735 | In ROM1, table L06370 calls slot +0x4 with 1 on up to twelve pointers before releasing the member at +0x3c. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### ANIM-735
+
+The cleanup visits +0x8, +0xc and +0x68, then eight pointers from +0x7c through +0x98, then +0x64. Each call skips a null pointer.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L26953 | Run L26954, then delete self on bit 0 | 0 | L06370+0x4 |
+| L26954 | Install L06370, visit pointers in order, call R1687 on +0x3c and install L00575 | 1 (L26953) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The loop starts at eight and advances by four. Four conditional calls lie outside it.
+
+**Unknown.** Which entries are populated on each screen.
+
+## DIB palette creation
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-736 | In ROM1, a zero count skips palette replacement and a nonzero count leads to a return of 1 even for a null handle. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### ANIM-736
+
+For a positive count at +0x24 the DIB routine deletes a nonnull old handle, allocates 4 + 4n bytes, writes version 0x300 and a word count and maps each quartet from the buffer at +0x4 to channels 2, 1, 0 and zero flags.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L26955 | Zero count returns 0. Otherwise store CreatePalette result at +0x34, free temporary, return 1 | 2 (L26221) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The import entries identify DeleteObject and CreatePalette. No branch tests the returned handle before the constant return.
+
+**Unknown.** The displayed result after failure.

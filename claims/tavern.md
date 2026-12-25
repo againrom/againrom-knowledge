@@ -236,7 +236,7 @@ was looked for on this class.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MERC-DEATH-006 | At every mission end a hired type's pool becomes its live tally, an idle type regains one head up to `MercenaryCount`, and every hire flag is cleared. | High | ● active (amended) | [EXP-0062](../experiments/EXP-0062-mercenaries/) |
-| MERC-POOL-011 | The shelf filter and the inn's price preview read one location, the working-pool `CWordArray` at campaign-record `+0x5c`; the server's own `n` is a different storage. | High / Unknown | ● active | [EXP-0395](../experiments/EXP-0395-mercenary-pool-persistence/) |
+| MERC-POOL-011 | The shelf filter and the inn's price preview read one location, the working-pool `CWordArray` at campaign-record `+0x5c`; the server's own `n` is a different storage. | High / Unknown | ● active (amended) | [EXP-0395](../experiments/EXP-0395-mercenary-pool-persistence/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 | MERC-POOL-012 | Nothing inside the tavern writes the pool; its four element writers and three storage routines are reached only from record construction, new-campaign reset, mission end, LOAD and record destruction. | High / Medium | ● active | [EXP-0395](../experiments/EXP-0395-mercenary-pool-persistence/) |
 
 ### MERC-DEATH-006
@@ -323,6 +323,12 @@ reading the client's location: `L08142` is `ElementAt` on a stack array, not a
 campaign-object displacement.
 
 **Unknown.** `MERC-PRICE-004`'s flat-450 mode, which this claim does not touch.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. In the paint path the two unsigned words become dwords. The product at L10130 stays a dword through formatting. The two formats at L04526 and L02664 distinguish the output order.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `R2379` | Format outputs one and two of R1557 as current/full, then output three as price. | call L27637 |
 
 ### MERC-POOL-012
 
@@ -1682,7 +1688,7 @@ Windows `q9-*` of `evidence/windows.tsv`; census `q9-callers`.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TAVERN-196 | ROM1 Inn figure window: a picture is read into a fixed table of 160 by 240 cells and its size is not tested. More pixels than that run past the table's end (effect Medium), fewer leave old cells. All 167 shipped files fit. | High / Medium | ● active (branch candidate) | [EXP-0793](../experiments/EXP-0793-unread-k/) |
+| TAVERN-196 | ROM1 Inn figure window: a picture is read into a fixed table of 160 by 240 cells and its size is not tested. More pixels than that run past the table's end (effect Medium), fewer leave old cells. All 167 shipped files fit. | High / Medium | ● active (branch candidate, amended) | [EXP-0793](../experiments/EXP-0793-unread-k/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 | TAVERN-197 | ROM1 Inn: its windows are made once per run. At each entry its pictures, sounds and lists are made anew and the first cell is chosen. The last figure picture and its name stay, so the same one is not read again (Medium). | High / Medium | ● active (branch candidate) | [EXP-0793](../experiments/EXP-0793-unread-k/) |
 
 ### TAVERN-196
@@ -1702,6 +1708,13 @@ Windows `q9-*`; sizes from `experiments/EXP-0138-actor-pictures/evidence/picture
 **Unknown.** What a picture with more pixels does. Run: EN original with a 320 by 240 `infowindow` picture for one hired creature, open the Inn, choose it and leave.
 
 **Extends.** `TAVERN-065` (its open point on a smaller file), `SESS-340`, `HERO-FIGURE-058`.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. The outer pair links the existing buffer routines to table L11816.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27638` | Call L25687, then 572860 if bit 0 is set. Return receiver. | pointer L27639 |
+| `R2380` | Call R0773 with a trailing zero, install L11816, store stack argument six at +5c, call L25686. | call 480213 |
 
 ### TAVERN-197
 

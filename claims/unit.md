@@ -4,12 +4,18 @@
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-T9CTOR-110 | The building-associated type9 arm constructs a separate VirtualCaster and leaves two payload bytes without an initializer. | High / Unknown | ✔ promoted | [EXP-0354](../experiments/EXP-0354-type9-lifetime/) |
-| UNIT-T9LIFE-111 | VirtualCaster has a typed local deletion route, but the selected chain does not close activation or loaded-object lifetime. | High / Medium / Unknown | ✔ promoted | [EXP-0354](../experiments/EXP-0354-type9-lifetime/) |
+| UNIT-T9CTOR-110 | The building-associated type9 arm constructs a separate VirtualCaster and leaves two payload bytes without an initializer. | High / Unknown | ✔ promoted (amended) | [EXP-0354](../experiments/EXP-0354-type9-lifetime/), [EXP-0806](../experiments/EXP-0806-families-b/) |
+| UNIT-T9LIFE-111 | VirtualCaster has a typed local deletion route, but the selected chain does not close activation or loaded-object lifetime. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0354](../experiments/EXP-0354-type9-lifetime/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 
 ### UNIT-T9CTOR-110
 
 **The building-associated type9 arm constructs a separate VirtualCaster and leaves two payload bytes without an initializer.** L02077 constructs a0x44-byte object with vtable L09291, a distinct12-byte Position and 6-byte payload at+40. Payload constructorL12555 only returns ECX. After constructionL12556..L12557 copies building Position fields throughL05872, writes caster+3c from low8(runtime record+0), payload0..3 from low8(spellRaw), byte2(spellRaw), low8(X), low8(Y), and caster+14 from building+14 owner. It appends the caster pointer to builder.this+24 pointee+10 viaL12558/L12559. This chain does not pass authored A to the constructor or store a continuing building object pointer. Two supplied allocation fills survive in payload4..5; Position padding6..7 is also not copied. | **High** for exact constructor/caller writes, distinct allocation and append operands: full bodies, two original-instruction fill controls and the complete14-slot class binding exclude zero initialization and shared Position. Native allocator contents, later payload writers and the builder container's published identity remain **Unknown**.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. The payload entry supplies no default value.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L12555` | Return the receiver unchanged, without stores. | call L27755 |
 
 ### UNIT-T9LIFE-111
 
@@ -27,6 +33,14 @@ non-hero actor uses, and the second body derives nothing. [`claims/databin.md`](
 the file the template lives in; [`claims/anim.md`](anim.md) owns the client drawable's *animation*. The two `UNIT-PANEL-*`
 rows below sit on the boundary — they are about which of this ledger's values cross to the
 drawable, so they are filed here rather than there.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. L12563 supplies flag 1 for a non-null +40, clears that field and calls R1130. The outer flag is tested after this path.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L12562` | Table L09291 slot +4 calls L12563, then 401960 on bit 0. | pointer L27756 |
+| `L27757` | For the payload call L27758, then 572860 on bit 0. | call L27759 |
+| `L27758` | Return immediately, leaving deletion to the wrapper. | call L16909 |
 
 ## Non-hero units and structure interactions
 
@@ -5296,3 +5310,172 @@ Windows `q2-*` of `evidence/windows.tsv`. The order of the lists is `UNIT-841`.
 **Unknown.** Nothing the question asks. A run would show a use of freed memory only by chance.
 
 **Extends.** `UNIT-841`, `PARTY-ENDCULL-026`, `SAV-1387`.
+
+## Typed list construction and teardown
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-936 | Five ROM1 list constructors set distinct tables with the same five cleared dwords from +4 through +0x14 and an argument at +0x18. Three wrappers supply ten. List end paths select different walkers. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### UNIT-936
+
+Five ROM1 list constructors set distinct tables with the same five cleared dwords from +4 through +0x14 and an argument at +0x18. Three wrappers supply ten. List end paths select different walkers.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27760` | R1615 uses +10. Supply ten to L27761. | call L27762 |
+| `L27763` | Run L27764, then 401960 on flag bit 0. Return receiver. | pointer L27765 |
+| `L27764` | Restore L12360, call 518320 to walk nodes then 401940. | call L27766 |
+| `L27761` | Call L08171, install L27767, initialize fields and return receiver. | call L27768 |
+| `L27769` | Restore L27767, call 519070 to walk nodes then 401940. | call L27770 |
+| `L27771` | L08537 uses +10. Call L27769 with no outer release. | call L27772 |
+| `L27773` | Run R2267, then 401960 on flag bit 0. Return receiver. | pointer L27774 |
+| `L27775` | Supply ten to 523780. | call L27776 |
+| `L27777` | Call L08171, install L27778, initialize fields and return receiver. | call L27779 |
+| `L27780` | Run L27781, then 401960 on flag bit 0. Return receiver. | pointer L27782 |
+| `L27781` | Restore L27778, call L16638 to walk nodes then 401940. | call L27783 |
+| `L27784` | Restore L25752, call L26161 to walk nodes then 401940. | call L27785 |
+| `L27786` | Call L08171, install L27787, initialize fields and return receiver. | call L27788 |
+| `L27789` | Run 527340, then 401960 on flag bit 0. Return receiver. | pointer L27790 |
+| `L27791` | Restore L27787, call R2283 to walk nodes then 401940. | call L27792 |
+| `L27793` | Call L08171, install L27794, initialize fields and return receiver. | call L27795 |
+| `L27796` | Run 527560, then 401960 on flag bit 0. Return receiver. | pointer L27797 |
+| `L27798` | Restore L27794, call L25345 to walk nodes then 401940. | call L27799 |
+| `L27800` | Supply ten to 527820. | call L27801 |
+| `L27802` | Call L08171, install L27803, initialize fields and return receiver. | call L27804 |
+| `L27805` | Run 527950, then 401960 on flag bit 0. Return receiver. | pointer L27806 |
+
+**Unknown.** Contents of the list elements beyond the offsets used in the walks.
+
+## List cursors and payloads
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-937 | Five ROM1 helpers advance a supplied cursor to the next node without unlinking or releasing the old one. Two return its payload dword, three its payload address. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### UNIT-937
+
+Five ROM1 helpers advance a supplied cursor to the next node without unlinking or releasing the old one. Two return its payload dword, three its payload address.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27807` | Return +4, copied to a cursor by the caller. | call L27808 |
+| `L27809` | Advance the cursor field of the iterator. Return old node [+8]. | call L27810 |
+| `L27811` | Return +4, copied to a cursor by the caller. | call 524274 |
+| `L27812` | Advance the cursor field of the iterator. Return old node [+8]. | call 524294 |
+| `L27813` | Forward to 527160, returning zero for zero count +c or the dword at head+8 otherwise. | call L27814 |
+| `L27815` | Advance a local cursor. Return old node plus eight. | call L27816 |
+| `L27817` | Return argument plus eight without advancing. | call L27818 |
+| `L27819` | Return [+4] plus eight. | call L27820 |
+| `L27821` | Compare two pointed dwords for equality in the 527100 search. | call 527143 |
+| `L27822` | Advance a local cursor. Return old node plus eight. | call L27823 |
+| `L27824` | Advance a local cursor. Return old node plus eight. | call L27825 |
+
+## Map and effect deletion slots
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-938 | Three ROM1 deletion slots test the same flag. Slot L27826 calls the Token base destructor R1130, L27827 reaches it through L05960, and Building slot L27828 starts at R1833. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### UNIT-938
+
+L08020 and L05979 store L27829. The distinct end body L05905 installs L05356 and joins the same base at L05960. A shared base does not identify a derived class.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27830` | Slot L27826 calls the Token base destructor R1130, which sets L05965 (SAV-1058). Release via 401960 on bit 0. | pointer L27826 |
+| `L27831` | Slot L27827 calls L05960 which calls R1130. Release via 401960 on bit 0. | pointer L27827 |
+| `L27832` | Slot L27828 (+4 of the Building table R0492, MAGIC-528) calls R1833, which sets R0492. Release via 401960 on bit 0. | pointer L27828 |
+
+**Unknown.** The dynamic type at a particular dispatch through these tables.
+
+
+## Contiguous list deletion
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-931 | In ROM1, six array destructors walk storage at +0x4 with count +0x8. Only the 0x24 stride calls a per-element cleanup in this set. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### UNIT-931
+
+The six destructors free a nonnull buffer after the walk and install L00575. The wrappers test bit 0 after cleanup. Two additional wrappers converge on 459120 through distinct forwarding routines.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27833 | Table L27834, step 2 | 1 (426410) | - |
+| L27835 | Table L27836, step 4 | 1 (426440) | - |
+| L27837 | Table 597160, step 0x10 | 1 (426470) | - |
+| L27838 | Table 597148, step 4 | 2 (L27839) | - |
+| L27840 | Table 597100, step 0x24, call R0587 per element, inner delete flag constant zero | 1 (426530) | - |
+| L27841 | Run L27842, then delete self on bit 0 | 0 | stored at L27843 |
+| L27842 | Forward receiver to 459120 | 1 (L27841) | - |
+| L27844 | Run L27845, then delete self on bit 0 | 0 | stored at L27846 |
+| L27845 | Forward receiver to 459120 | 1 (L27844) | - |
+| L27847 | Table L27848, step 4 | 10 (R2089) | - |
+| L27849 | Run 423870, then delete self on bit 0 | 0 | L27834+0x4 |
+| L27850 | Run L27835, then delete self on bit 0 | 0 | L27836+0x4 |
+| L27851 | Run L27837, then delete self on bit 0 | 0 | 597160+0x4 |
+| L27839 | Run 424520, then delete self on bit 0 | 0 | 597148+0x4 |
+| L27852 | Run L27840, then delete self on bit 0 | 0 | 597100+0x4 |
+| L27853 | Run 426000, then delete self on bit 0 | 0 | L27848+0x4 |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists. The cells marked “stored at” report separate dword checks.
+
+**Confidence.** The loop strides and calls distinguish a pointer walk from nested destruction. The two forwarders pass the receiver unchanged.
+
+**Unknown.** Element identities outside these paths.
+
+## Word-key buckets
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-932 | In ROM1, two word lookups use (key >> 4) modulo the bucket count. One copies the value and the other returns the node. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### UNIT-932
+
+Both lookups divide by +0x8 before testing the bucket array +0x4. Links are at node offset zero. Cleanup walks buckets and links, frees +0x4, clears +0x4/+0xc/+0x10, calls R1355 on +0x14 and clears +0x14.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27854 | Compare node word +0x8, copy +0xc on hit and return 1, else 0 | 0 | - |
+| L27855 | Clear chains, retain table identity | 4 (L09211) | - |
+| L27856 | Install 597130, clear chains, install L00575 | 1 (L27857) | - |
+| L27858 | Clear chains, retain table identity | 3 (L09211) | - |
+| L27859 | Install 597118, clear chains, install L00575 | 1 (426500) | - |
+| L27857 | Run L27856, then delete self on bit 0 | 0 | 597130+0x4 |
+| L27860 | Run 425480, then delete self on bit 0 | 0 | 597118+0x4 |
+| L27861 | Read key through pointer, write bucket index even on miss, return matching node or null | 1 (R0483) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The same shift, division and word comparisons lead to different output stores. The clearing loops retain the bucket count.
+
+**Unknown.** Protection against a zero divisor upstream.
+
+## Buffer sizing
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-933 | In ROM1, word append and two dword resizers preserve old entries on growth, while the independent replacement helper can store a count without allocating. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### UNIT-933
+
+The word and dword growth paths use +0x4 data, +0x8 count, +0xc capacity and +0x10 increment. For an existing buffer with zero increment they clamp count/8 to 4..1024 and take the larger of capacity plus increment and the request. New elements are zeroed before use.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27862 | Fixed zero request, free nonnull +0x4 and clear +0x4/+0x8/+0xc. Larger-size arms bypassed | 0 | - |
+| L27863 | Append low word at old count, stride 2, return old count | 0 | - |
+| L27864 | Read dword +0x8 | 0 | - |
+| L27865 | Resize stride 4, update increment unless −1 | 17 (R1783) | - |
+| L27866 | Zero 0x10 bytes per record, walk addresses only | 4 (R0391) | - |
+| L27867 | Second stride 4 resizer, same −1 rule | 4 (R0391) | - |
+| L27868 | Release +0x4, allocate and zero 4n only if argument two is nonzero, always store n at +0x8 | 2 (R0483) | - |
+| L27869 | Zero 0x24 bytes per record, then L25867 on nonnull addresses sets +0x14 to zero and +0x18 to one | 2 (L26275) | - |
+| L27870 | Zero 4 bytes per record, then walk addresses | 0 | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The fixed request, old-count store and conditional allocation separate clear, append and replacement. The 0x24 loop contains a second call.
+
+**Unknown.** Use with negative sizes and overflow.

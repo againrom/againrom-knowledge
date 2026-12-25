@@ -9022,3 +9022,40 @@ Windows `q8-*`. The parts of the path are those of `MAGIC-275` to `MAGIC-282`.
 **Unknown.** What the player sees when a mage strikes a unit on his own cell. Run: EN original, single player, a mage with the lightning bolt beside an enemy, then one who stands under a flying unit; cast and look at the frames of the bolt.
 
 **Extends.** `MAGIC-277`, `MAGIC-278`, `MAGIC-282`, `MAGIC-BOLTSHAPE-070`.
+
+## Spell pointer ownership
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-1077 | In ROM1 the spell book destructor 500877 deletes each held spell and clears its slot. The embedded array releases only the pointer storage after a walk that touches no element. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### MAGIC-1077
+
+The spell deletion in R1041 is the one described in UNIT-851. The destructor installs L08319. For each non-null pointer it calls virtual +4 with 1 and clears the slot. It passes the embedded array at +4 to L27071 after the loop.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27072` | Run L27071, then 401960 on flag bit 0. Return receiver. | pointer L27073 |
+| `L27071` | Set L27074. If +4 is non-null, walk +8 entries via L27036 and free +4 through 572860. Finish at 401940. | call 500935 |
+| `L27075` | Run 500877, then 401960 on flag bit 0. Return receiver. | pointer L27076 |
+
+**Unknown.** Whether live pointers can be shared across arrays.
+
+## Cast record kind bytes
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MAGIC-1078 | The four ROM1 setters reached from R0003 copy the low bytes of the same two argument positions to +0x5b and +0x5c. Only the kind byte at +0x5d varies. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### MAGIC-1078
+
+The four ROM1 setters reached from R0003 copy the low bytes of the same two argument positions to +0x5b and +0x5c. Only the kind byte at +0x5d varies.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27077` | Kind 2 from L27078. | call L27078 |
+| `L27079` | Kind 3 from L27080. | call L27080 |
+| `L27081` | Kind 4 from L27082. | call L27082 |
+| `L27083` | Kind 5 from L27084. | call L27084 |
+
+**Unknown.** How a later reader interprets each kind.

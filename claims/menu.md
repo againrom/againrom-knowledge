@@ -4527,7 +4527,7 @@ from `scenario.res`, start that mission and time the screen until it changes; re
 | MENU-319 | Readers of the four render option dwords by absolute operand: Shadows 1 routine, Lighting 4, Animation 12, Smoothing 8 plus its key arm. That the list is complete is Medium. | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
 | MENU-320 | Partial answer: the screen builder uses frame-sized or frame-edge rectangles, 640x480 pages centred by four words, literals in the 160 px column, and a literal Drop Gold box at x 100, y H-200. Other builders are not swept. | High / Unknown | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/), [EXP-0758](../experiments/EXP-0758-rom1-runs-3/EXP-0758.md) |
 | MENU-321 | Drop Gold reopens with text "0", the caret and selection of its last use, and focus on the next focusable child (Medium as seen); held gold released on the map is the only other caller of its command sender. | High / Medium | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
-| MENU-322 | The bits of `+0x3dc` are named by routine and child; bit 3 has several setters and bit 8 no sender found (Medium). `inn_ssi.wav` is the credits' track; `tune=N` is a track index, and an N outside the list leaves the current index. | High / Medium | ● active | [EXP-0735](../experiments/EXP-0735-rom1-client-4/) |
+| MENU-322 | The bits of `+0x3dc` are named by routine and child; bit 3 has several setters and bit 8 no sender found (Medium). `inn_ssi.wav` is the credits' track; `tune=N` is a track index, and an N outside the list leaves the current index. | High / Medium | ● active (amended) | [EXP-0735](../experiments/EXP-0735-rom1-client-4/), [EXP-0805](../experiments/EXP-0805-families-a/) |
 
 ### MENU-316
 
@@ -4749,6 +4749,17 @@ text uses the tag (`VIDEO-MUSIC-009`).
 
 **Amends.** `TOWN-373` (its Unknown bits 3, 8, 10, 12, 14, 15), `VIDEO-076` and `MISSION-174` (their
 "second inn").
+
+**Amended.** EXP-0805 adds the following ROM1 entry points. Two slots read +0x3dc through the result of slot +0x7c on the object from 573196. The first uses exact equality, the second tests mask 8.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27085 | If +0xd8 is zero and +0x3dc equals 1, send 0x405 via +0x48. Clear +0xd8, query +0x20(8), call +0x24(0) on success, return 1 | 0 | 597088+0x64 |
+| L27086 | Return 0 for +0x3dc bit 3 set, else 1 | 0 | 597088+0x74 |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+High for these static paths. The equality check uses the entire dword. The second slot isolates one bit and reverses the result. The validity of the returned object at runtime remains open.
 
 ## Runs of the original: town rooms, menu, mission 10 to its win (EXP-0755)
 
@@ -5923,8 +5934,8 @@ Windows `evidence/nav/r1-rom1/q3-*.txt`.
 | MENU-555 | ROM1 character page: files list newest first by write time; row 0 opens chosen. A stored character shows its figure and, once played, the unit card, gold, monsters killed, players killed and deaths; New Character no figure, an empty sheet. | High / Medium | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 | MENU-556 | ROM1 game list: rows hold the session name only, in byte order. A name "-COMPUTER-" would stand first, but no server start read adds the dashes (Medium). The second list holds the chosen game's players; the chosen name survives a search. | High / Medium | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
 | MENU-557 | ROM1 Escape: in the game list it only stops a running search (Medium). The serial, address and phone pages return to Select Connection, which, like the map dialog, takes it as Cancel. The page with two fields has no caller found. | High / Medium | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
-| MENU-558 | ROM1 remembers connection kind, address and serial settings in memory at each page's Ok, before the connection is tried, and asks the registry to store them at exit or a cutscene. Whether Windows accepts that write is Unknown. | High / Medium / Unknown | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
-| MENU-559 | ROM1 chat line: unsent text is lost when the line closes, and the line opens empty. Up brings back all rows of the last message sent, one message only. Enter on an empty line clears that memory. | High | ✔ promoted | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md) |
+| MENU-558 | ROM1 remembers connection kind, address and serial settings in memory at each page's Ok, before the connection is tried, and asks the registry to store them at exit or a cutscene. Whether Windows accepts that write is Unknown. | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md), [EXP-0805](../experiments/EXP-0805-families-a/) |
+| MENU-559 | ROM1 chat line: unsent text is lost when the line closes, and the line opens empty. Up brings back all rows of the last message sent, one message only. Enter on an empty line clears that memory. | High | ✔ promoted (amended) | [EXP-0772](../experiments/EXP-0772-mp-pages/EXP-0772.md), [EXP-0805](../experiments/EXP-0805-families-a/) |
 
 ### MENU-550
 
@@ -6168,6 +6179,21 @@ In one EN run on Windows 11 a changed music volume did not reach the key (`MENU-
 
 **Extends.** `VIDEO-077`, `MENU-498`.
 
+**Amended.** EXP-0805 adds the following ROM1 entry points. The settings helpers distinguish binary serial data, a protocol dword and a terminated address. The address page keeps its sixth argument at +0x78.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27087 | Initialize five dwords to 1, 14400, 0, 0, 4 | 2 (L24560) | - |
+| L27088 | Submit comportsettings as type 3, 20 bytes | 1 (R1984) | - |
+| L27089 | Zero destination and request four bytes of lastprotocol | 1 (R1985) | - |
+| L27090 | Submit lastprotocol as type 4, four bytes | 1 (R1984) | - |
+| L27091 | Copy address to stack, submit lastip as type 1, length plus one | 1 (R1984) | - |
+| L27092 | Request text indices 0x95 and 0x74, call R1180, install L24554, set +0x78 | 1 (473110) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+High for these static paths. The key pointers, imported query and setter and explicit sizes distinguish the directions. These requests do not settle registry acceptance.
+
 ### MENU-559
 
 Windows `evidence/nav/r24/{clear,settext,rowsout,keep,back,key,char,blink,openchat,closechat}.txt`, `r26/chatsw.txt`.
@@ -6183,6 +6209,22 @@ Windows `evidence/nav/r24/{clear,settext,rowsout,keep,back,key,char,blink,opench
 Read past the preregistered window limit (plans r26 to r30, `AMENDMENT.md`): the key table of the chat line, so which key reaches which arm (r26 `chatsw`).
 
 **Extends.** `MENU-087`.
+
+**Amended.** EXP-0805 adds the following ROM1 entry points. The chat painter uses a temporary for the current text. It selects a distinct first-row routine even when there are no preceding rows.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27093 | Run R2023, then delete self on bit 0 | 0 | L06361+0x4 |
+| L27094 | Convert argument through R0473, assign +0x84 and release temporary | 0 | L06361+0x44 |
+| L27095 | First row via L24645, later rows via renderer +0x14. With +0x9c set combine +0x84 with underscore for drawing. With no earlier row draw current via L24645 | 0 | L06361+0x2c |
+| L27096 | Run L27097, then delete self on bit 0 | 0 | L26015+0x4 |
+| L27098 | Clear +0xc0 of the object returned via +0x7c and own +0x16c, forward argument to R1228 | 0 | L26015+0x84 |
+| L27099 | Pass all three arguments to R0716 | 0 | L26015+0x48 |
+| L27100 | Transfer to R1311 only when +0x16c is nonzero | 0 | L26015+0x2c |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+High for these static paths. The two paths join on the temporary. Only the nonzero flag arm passes character 0x5f. This does not measure blink timing.
 
 ## Selection frame, command panel, spell book, help text and diplomacy list under the mouse (EXP-0771)
 
@@ -6546,8 +6588,8 @@ Launch 6, a fighter and a mage. Row Q23 of `evidence/runs/readings-a.tsv`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MENU-580 | ROM1 Serial Settings drop lists: the arrow button or Down opens one, Up, Down, Page Up, Page Down or a press moves the row, and only Enter or a mouse release on it takes it. A press beside it keeps the old value; Escape leaves the page. | High | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
-| MENU-581 | ROM1 phone page: Dial puts a new number first before dialling; a known one keeps its place. Delete drops the chosen row unasked, even with focus on a button. A stored number over 63 characters would come back as the one before it (Medium). | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
-| MENU-582 | ROM1 Load and Save dialogs list saves by last write time, newest first. Files of one time have no order of their own; a file with another tag gets no row (an empty file does, MENU-677), and the reading sets no limit of rows. | High | ● active (amended, branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
+| MENU-581 | ROM1 phone page: Dial puts a new number first before dialling; a known one keeps its place. Delete drops the chosen row unasked, even with focus on a button. A stored number over 63 characters would come back as the one before it (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/), [EXP-0805](../experiments/EXP-0805-families-a/) |
+| MENU-582 | ROM1 Load and Save dialogs list saves by last write time, newest first. Files of one time have no order of their own; a file with another tag gets no row (an empty file does, MENU-677), and the reading sets no limit of rows. | High | ● active (amended, branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/), [EXP-0805](../experiments/EXP-0805-families-a/) |
 | MENU-583 | ROM1 text line: a press puts the caret before the letter under the pointer and drops the selection; a drag selects. A typed letter first deletes the selection, even if it finds no room. A drag back over its start leaves letters selected. | High | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
 | MENU-584 | ROM1 music buffer: 8 s, or 4 s under 24,000,000 bytes of physical memory (times Medium), refilled by halves. Concluded: a pause under about half is not heard, one of the whole or more repeats old sound, else the position decides. | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
 | MENU-585 | ROM1 map dialog: its map search runs in a thread of its own, and the list can be used meanwhile. Ok, Cancel and the start by message 0x45e each tell the thread to stop and wait for it without a limit; it asks once per file. | High / Medium | ● active (branch candidate) | [EXP-0781](../experiments/EXP-0781-unread-client/) |
@@ -6600,6 +6642,19 @@ Windows `q2-*` of `evidence/windows.tsv`. Class table `L06384`; the list has the
 
 **Extends.** `MENU-558`, `MENU-557`, `TOWN-548`.
 
+**Amended.** EXP-0805 adds the following ROM1 entry points. The phone book writer passes a four-byte count and one terminated string per index. The list constructor and its paired deletion entries identify the table used on the page.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27101 | Use array +0x8, submit phonebooksize then phone%d from index zero with length plus one | 1 (R1984) | - |
+| L27102 | Call R1183, store eighth argument at +0x94 and install 598698 | 1 (L06383) | - |
+| L27103 | Run L27104, delete via 401960 on bit 0 | 0 | 598698+0x4 |
+| L27104 | Call 448200 on list | 1 (L27103) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+High for these static paths. The loop compares each unsigned index with the saved count. The import identifies the value setter. Successful persistence remains unverified.
+
 ### MENU-582
 
 Windows `q3-*` of `evidence/windows.tsv`.
@@ -6620,6 +6675,17 @@ Windows `q3-*` of `evidence/windows.tsv`.
 **Extends.** `MENU-472`, `SESS-087`, `MENU-144`.
 
 **Amended.** By `MENU-677`: an empty file does get a row, with the title of the file read before it.
+
+**Amended.** EXP-0805 adds the following ROM1 entry points. For an existing buffer with default increment the capacity becomes the larger of the request and old capacity plus count/8 clamped to 4..1024 when reallocation is needed.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27105 | Resize +0x4 buffer with 320-byte stride, walk L27106, fill L27107, copy old count times 320 on reallocation | 2 (L25025) | - |
+| L27107 | Zero 320n bytes then call R2253 per record | 3 (L27105) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+High for these static paths. The old count sets the copy length and only the growth sets the trailing fill length. Allocation failure was not exercised.
 
 ### MENU-583
 
@@ -6909,7 +6975,7 @@ The senders of 0x463 found are the use of an item on the figure (`R0240`) and tw
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MENU-599 | ROM1 detailed and network character pages are built once per run. Each opening loads pictures and sounds, reads hero or files anew and resets marks and row. Not reset: a button held while Enter closes the page (look: Medium). | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
-| MENU-600 | ROM1 detailed character page: Enter is Play, also with a tip open, and Escape does nothing (panels' own keys unread: Medium). Message 0x402 here, on the network page, credits and hall of fame is the draw step. | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
+| MENU-600 | ROM1 detailed character page: Enter is Play, also with a tip open, and Escape does nothing (panels' own keys unread: Medium). Message 0x402 here, on the network page, credits and hall of fame is the draw step. | High / Medium | ● active (amended, branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/), [EXP-0805](../experiments/EXP-0805-families-a/) |
 | MENU-601 | ROM1 message boxes, objectives sheet: each button closes with its own code, which stays in the box for the caller (two callers read); Escape gives the code of Cancel, in a Yes/No box too. The sheet cannot open over itself or another panel. | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
 | MENU-602 | ROM1 Save and Load: the list answers Up and Down also at its ends, so no arrow leaves it; Tab does. In Save, Down on the last row writes its title over a typed one. The name field keeps editing keys; Up, Down, Tab and Enter pass on. | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
 | MENU-603 | ROM1 map list of the host page: a map the search finds goes to the end; choice and view stay. With no choice the first row becomes chosen, without the message of a choice. Of the page's two lists only the chat list follows its last line. | High / Medium | ● active (branch candidate) | [EXP-0785](../experiments/EXP-0785-unread-c/) |
@@ -6952,6 +7018,19 @@ Windows `q7-*` of `evidence/windows.tsv` (plan r7).
 **Confidence.** High for the slots, the arms and the button codes. Medium that no panel of the detailed page takes Enter or Escape first: the key slots of its panels were not read one by one.
 
 **Extends.** `MENU-550`, `FAME-031`.
+
+**Amended.** EXP-0805 adds the following ROM1 entry points. The two draw handlers differ in forwarding. Two button helpers both send 0x445 through slot +0x48 with zero payload.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27108 | Send 0x445 from R2166 | 2 (R2166) | - |
+| L27109 | On 0x402 call +0x34 and return 1, otherwise forward to R0716 | 0 | 597920+0x48 |
+| L27110 | Send 0x445 from R2115 | 2 (R2115) | - |
+| L27111 | On 0x402 call +0x34, then forward this or any other message to R0716 | 0 | L08083+0x48 |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+High for these static paths. The credits branch rejoins the router call. The character page returns directly. The earlier qualification on keyboard delivery still applies.
 
 ### MENU-601
 
@@ -7091,8 +7170,8 @@ Windows `q8-*`; census `q8-callers`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MENU-614 | ROM1 dialogs of the tables L25232 to L12929 are made anew at each opening and deleted at the closing, so an unconfirmed entry is lost. Two objects stay: the Drop Gold box and the server console. No third was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
-| MENU-615 | ROM1 dialog controls each hand over 4 bytes: a number, a text address or a row list. A list's row test lets a number equal to or above the row count read one past the end; a damaged stored serial setting reaches it (effect: Unknown). | High / Medium / Unknown | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
-| MENU-616 | ROM1 credits and hall of fame read pictures and text anew at each opening and free them at the closing. A missing picture ends the program with a box; a missing Ok.wav is silent; a missing credits.txt raises a file error (its look: Medium). | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
+| MENU-615 | ROM1 dialog controls each hand over 4 bytes: a number, a text address or a row list. A list's row test lets a number equal to or above the row count read one past the end; a damaged stored serial setting reaches it (effect: Unknown). | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/), [EXP-0805](../experiments/EXP-0805-families-a/) |
+| MENU-616 | ROM1 credits and hall of fame read pictures and text anew at each opening and free them at the closing. A missing picture ends the program with a box; a missing Ok.wav is silent; a missing credits.txt raises a file error (its look: Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/), [EXP-0805](../experiments/EXP-0805-families-a/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 | MENU-617 | ROM1 Sound Options marks the first title at every opening, not the track that plays. Play then starts that title unless the player is on it. With an empty track list Play, Stop, Random Order and the music slider are off. | High / Medium | ● active (branch candidate) | [EXP-0788](../experiments/EXP-0788-unread-f/) |
 
 ### MENU-614
@@ -7137,6 +7216,19 @@ Windows `q7-*` of `evidence/windows.tsv` (plan r7).
 
 **Extends.** `MENU-498`, `MENU-558`, `MENU-580`.
 
+**Amended.** EXP-0805 adds the following ROM1 entry points. Four slot +0x40 implementations each return four bytes.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27112 | Return 4 | 0 | L06361+0x40 |
+| L27113 | Return 4 | 0 | L27114+0x40 |
+| L27115 | Return 4 | 0 | L06340+0x40 |
+| L27116 | Return 4 | 0 | 598698+0x40 |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+High for these static paths. The slot pointers and constant returns agree across these text, selection and list controls. The row test has its own bounds.
+
 ### MENU-616
 
 Windows `q10-*` of `evidence/windows.tsv` (plan r10).
@@ -7157,6 +7249,29 @@ Windows `q10-*` of `evidence/windows.tsv` (plan r10).
 **Unknown.** The state of the credits page after the box. Run: a copy of the EN install without `main\text\credits.txt`; open the credits; read the box; press Escape.
 
 **Extends.** `MENU-489`, `MENU-533`, `SESS-339`.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. The Hall of Fame table is 599078. The sound path at L27117 identifies the binding. The deletion flag governs the outer allocation only.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27118` | Run 455170, then 572860 on bit 0. Return receiver. | pointer L27119 |
+| `L27120` | Restore 599078. Call 455780 then 455800. Free non-null buffers of +94, +80, +6c in order, then call L26013. | call 455093 |
+| `R2374` | Bind the Ok wave path to +c8 through R2107. | call L27121 |
+| `L27122` | For message 402 first call virtual +34. Forward all three arguments to R0716 in either case. | pointer L27123 |
+| `L27124` | Slot at L27125 returns without work, dropping four argument bytes. | pointer L27125 |
+
+**Amended.** EXP-0805 adds the following ROM1 entry points. The credits destructor releases pictures before its embedded text table and the page base. The standalone table shares the inner cleanup.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27126 | Run 438070, then delete self on bit 0 | 0 | L08083+0x4 |
+| L27127 | L08083 calls 438800, installs L26012 at +0x74, calls 468780 there, restores L00575 there, calls L26013 on page | 1 (L27126) | - |
+| L27128 | Install L26012, call 468780 and restore L00575 | 1 (L27129) | - |
+| L27129 | Run 438860, then delete self on bit 0 | 0 | L26012+0x4 |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+High for these static paths. The receiver changes to +0x74 only for the table. The earlier missing-file qualification stands.
 
 ### MENU-617
 
@@ -7180,7 +7295,7 @@ Windows `q14-*` of `evidence/windows.tsv` (plan r14).
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MENU-624 | ROM1 page of picture logos: message 0x427 opens it, and no found instruction sends it (Medium). It would show Buka, Nival, Allods and Intro, then the main menu; no route read shows Web.bmp or the four splash pictures. | High / Medium | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
-| MENU-625 | ROM1 windows: the 84 class tables found to reach the common teardown free the inner windows first to last. It does not tell the parent, so the caller must take the window out first; the routes read do. No route to a freed one seen (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
+| MENU-625 | ROM1 windows: the 84 class tables found to reach the common teardown free the inner windows first to last. It does not tell the parent, so the caller must take the window out first; the routes read do. No route to a freed one seen (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 | MENU-626 | ROM1 in a mission: a right press, release or double click on the pack strip does nothing and does not reach the map under it. The buttons and the roster of the Inn and the documents page have no hover text of their own. | High | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
 
 ### MENU-624
@@ -7225,6 +7340,20 @@ Windows `q2-*`; table `evidence/census/teardown.tsv` (84 class tables, 167 routi
 **Unknown.** The saved capture: if window A holds the capture, B takes it over, A is removed and freed, and B then gives it back, the parent gets the address of A. No route with this order was found or searched for.
 
 **Extends.** `TOWN-715`, `MENU-401`, `MENU-586`, `MENU-588`.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. L25246 drains +1c before ending +3c and +1c. Three tail jumps contrast with the conditional calls through the two extra holders.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27130` | Run L27131, then 572860 on flag bit 0. Return receiver. | pointer L27132 |
+| `L27131` | Tail call L25246. | call L27133 |
+| `L27134` | After R1219 set L01176 and zero +60 and +64. | unresolved |
+| `L27135` | Run L27136, then 572860 on flag bit 0. Return receiver. | pointer L27137 |
+| `L27136` | Set L01176. Call slot +4 with 1 on non-null +60 then +64. Finish at L25246. | call L27138 |
+| `L27139` | Run L27140, then 572860 on flag bit 0. Return receiver. | pointer L27141 |
+| `L27140` | Tail call L25246. | call L27142 |
+| `R2375` | Run 492820, then 572860 on flag bit 0. Return receiver. | pointer L27143 |
+| `L27144` | Tail call L25246. | call 492803 |
 
 **Amended.** By `MENU-690`: the order was looked for in two of the 35 callers of the removal and not found.
 
@@ -7500,7 +7629,7 @@ Windows `q10-*` of `evidence/windows.tsv`; census `q10-callers`.
 |---|---|---|---|---|
 | MENU-679 | ROM1: seven more routines of windows and text are never called (Medium: computed calls). Four stream routines stand only in class tables. The routine that lists the players of a found DirectPlay session is live and leaves out empty names. | High / Medium | ● active (branch candidate) | [EXP-0801](../experiments/EXP-0801-unread-s/) |
 | MENU-680 | ROM1 diplomacy list: its number of rows has no limit of its own. A rebuild deletes the old list with all its boxes and arrays, so no old box takes a press. Only the old scroll bar stays in the window, and the new list does not answer it. | High | ● active (branch candidate) | [EXP-0801](../experiments/EXP-0801-unread-s/) |
-| MENU-681 | ROM1: a pointer set again restarts at frame 0, unless the caller or the setter `L09894` finds the same picture shown. A thing in the hand does not animate: all its shipped pictures have one frame. | High | ● active (branch candidate) | [EXP-0801](../experiments/EXP-0801-unread-s/) |
+| MENU-681 | ROM1: a pointer set again restarts at frame 0, unless the caller or the setter `L09894` finds the same picture shown. A thing in the hand does not animate: all its shipped pictures have one frame. | High | ● active (branch candidate, amended) | [EXP-0801](../experiments/EXP-0801-unread-s/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 
 ### MENU-679
 
@@ -7553,6 +7682,13 @@ Windows `q13-*` of `evidence/windows.tsv`; census `q13-c-pointer`.
 
 **Amends.** `MENU-344`: the held thing's pointer, there unread, does not animate. **Extends.** `AI-CURSOR-172`, `AI-CURSOR-192`.
 
+**Amended.** ROM1 RU and EN, High for the listed instructions. L09894 skips a null argument. Equal values skip the setter, unequal values reach R0320.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27145` | Read +4 on global L01181. | call L27146 |
+| `L27147` | Read +4 on the supplied object. | call L27148 |
+
 ## Unread routines at L25859 to L25860 (EXP-0800)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -7560,7 +7696,7 @@ Windows `q13-*` of `evidence/windows.tsv`; census `q13-c-pointer`.
 | MENU-674 | ROM1: of 60 class tables no dialog's end posts a message or stores a setting; one end, of the school room's cell view, stops its sound. The map dialog's end also closes the handle of its search thread. | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
 | MENU-675 | ROM1: pages and panels under the root window are made at the start and deleted with the main window. Of 32 ends read, eight stop sounds (menu, fame, two character pages, shop, inn, training, town); none stores an entry. | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
 | MENU-676 | ROM1: map end and LOAD do not disarm a pressed command: neither reset writes the armed command or the panel's lit cell. A selecting or ordering click, the right button or a no-target command ends it (in play: Medium). | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
-| MENU-677 | ROM1 Load and Save rows: file name whole, title 256 bytes, neither cut nor counted. The read is not tested: an empty save gets a row with the title of the file read before it; a file that cannot be opened faults (Medium). | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
+| MENU-677 | ROM1 Load and Save rows: file name whole, title 256 bytes, neither cut nor counted. The read is not tested: an empty save gets a row with the title of the file read before it; a file that cannot be opened faults (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/), [EXP-0805](../experiments/EXP-0805-families-a/) |
 | MENU-678 | ROM1 host map page: a map found just before Ok or Cancel still reaches the page (order of delivery: Medium): the page waits for the search and only then posts its closing message. All entries are freed with the page. | High / Medium | ● active (branch candidate) | [EXP-0800](../experiments/EXP-0800-unread-r/) |
 
 ### MENU-674
@@ -7637,6 +7773,19 @@ Windows `q7-*` of `evidence/windows.tsv` (plan r8).
 **Unknown.** The picture of both cases. Run: a copy of the EN install with two good saves; add an empty file `game0500.sav` with an older time than theirs; open Load. Then hold `game0001.sav` open without sharing in another program and open Load.
 
 **Amends.** `MENU-582`: a file without the tag gets no row, but an empty file is taken for the one before it. **Extends.** `MENU-472`, `SAV-1576`.
+
+**Amended.** EXP-0805 adds the following ROM1 entry points. The file scan calls the append routine twice in its code, once at L27149 and once at L27150. Appending returns the old count. Indexing and copying use the same stride.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27151 | Copy 80 dwords by value to L27152 at old count | 2 (L14116) | - |
+| L27153 | Forward index to L27154 | 4 (R1220) | - |
+| L27154 | Return pointer at +0x4 plus 320 times index | 1 (449930) | - |
+| L27152 | Grow through L27105 if index reaches count, store 80 dwords | 1 (L27151) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+High for these static paths. The 80-dword copy length equals the 320-byte index multiplier. This copy does not test the title read.
 
 ### MENU-678
 
@@ -7835,3 +7984,237 @@ Windows and tables `q13-*` of `evidence/windows.tsv` (plan r6).
 **Unknown.** Whether an unmarked group looks like that on the screen. Run: EN original, registry value `WimpyMode` = 5, start, open Game Options in a mission.
 
 **Amends.** `MENU-484`: a fresh process does read stored settings at its start, so its first mission sends the formation and the retreat of the registry, not always 1 and 0. **Extends.** `MENU-073`, `MENU-074`, `MENU-123`, `MENU-124`, `MENU-501`, `MENU-135`, `MENU-615`.
+
+## Empty handlers and fixed replies
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-704 | ROM1 distinguishes bare returns that leave the result register alone from handlers that explicitly supply a constant. The bare returns also differ in argument cleanup. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### MENU-704
+
+ROM1 distinguishes bare returns that leave the result register alone from handlers that explicitly supply a constant. The bare returns also differ in argument cleanup.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27155` | Return, dropping c argument bytes. | pointer L27156 |
+| `L27157` | Return zero. | pointer 599290 |
+| `L27158` | Return zero. | pointer 599294 |
+| `L27159` | Return, dropping c argument bytes. | pointer 599298 |
+| `L27160` | Return, dropping c argument bytes. | pointer L27161 |
+| `L27162` | Return immediately without dropping arguments. | pointer L27163 |
+| `L27164` | Return one. | pointer 599300 |
+| `L27165` | Return one. | pointer 599304 |
+| `R2376` | Return 0x50 (80 decimal). | pointer 599404 |
+| `L27166` | Return immediately without dropping arguments. | pointer L27167 |
+| `L27168` | Return immediately without dropping arguments. | pointer L27169 |
+| `L27170` | Return immediately without dropping arguments. | pointer L27171 |
+| `L27172` | Return immediately without dropping arguments. | pointer L27173 |
+| `L27174` | Return zero. | pointer L27175 |
+| `L27176` | Return zero. | pointer L27177 |
+| `L27178` | Return zero. | pointer L27179 |
+| `L27180` | Return, dropping four argument bytes. | pointer L27181 |
+| `L27182` | Return, dropping four argument bytes. | pointer L27183 |
+| `L27184` | Return zero. | pointer L27185 |
+| `L27186` | Return zero. | pointer L27187 |
+| `L27188` | Return 100 decimal. | pointer L27189 |
+| `L27190` | Return 101 decimal. | pointer L27191 |
+| `L27192` | Return, dropping four argument bytes. | pointer L27193 |
+| `L27194` | Return, dropping c argument bytes. | pointer L27195 |
+| `L27196` | Return immediately without dropping arguments. | call L27197 |
+| `L27198` | Return immediately without dropping arguments. | call L27199 |
+| `L27200` | Return immediately without dropping arguments. | call L27201 |
+| `L27202` | Return immediately without dropping arguments. | call L27203 |
+| `L27204` | Return immediately without dropping arguments. | call L27205 |
+
+**Unknown.** Which callers use each result. A pointer hit alone does not demonstrate dispatch.
+
+## Window deletion and forwarding
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-705 | The listed ROM1 page and text wrappers call distinct cleanup bodies before testing bit 0. The control message wrapper instead passes all three arguments to the same receiver. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### MENU-705
+
+The listed ROM1 page and text wrappers call distinct cleanup bodies before testing bit 0. The control message wrapper instead passes all three arguments to the same receiver.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27206` | Run L11122, then 572860 on flag bit 0. Return receiver. | pointer 599634 |
+| `L27207` | Run L25278, then 572860 on flag bit 0. Return receiver. | pointer L27208 |
+| `L27209` | Run L25279, then 572860 on flag bit 0. Return receiver. | pointer L27210 |
+| `L27211` | Pass three arguments to R1238 and return its result. | pointer L27212 |
+
+**Unknown.** The specific controls selected by the forwarded message.
+
+## Control number arrays
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-706 | ROM1 uses the same dword array methods on the objects at +0x98, +0x9c and +0xa0 in R1190. Element address and store both use a four-byte stride with no local range test. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### MENU-706
+
+ROM1 uses the same dword array methods on the objects at +0x98, +0x9c and +0xa0 in R1190. Element address and store both use a four-byte stride with no local range test.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27213` | Read count +8. | call L27214 |
+| `L27215` | Set +10 unless hint is -1. Zero count frees +4 and clears +4,+8,+c. Reuse up to capacity +c. On growth initialize new entries through L27216. | call L27217 |
+| `L27218` | Write argument two to buffer +4 indexed by argument one. | call L27219 |
+| `L27220` | Pass index directly to L27221. | call L27222 |
+| `L27221` | Return [+4] plus four times index. | call L27223 |
+| `L27224` | On removal advance local cursor by four per element without touching elements. | call L27225 |
+
+**Unknown.** Validation by other callers.
+
+
+## Constant and empty slots
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-699 | In ROM1, the selected callbacks return 0, 1 or 2 or leave the return register unspecified. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### MENU-699
+
+The empty entries discard either no argument or one dword. Constant results below apply to these bodies alone.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27226 | Return 0 | 0 | 599270+0x18 |
+| L27227 | Return 0 | 0 | 599270+0x1c |
+| L27228 | Empty, plain return | 0 | 599270+0x50 |
+| L27229 | Empty, plain return | 0 | 597390+0x2c |
+| L27230 | Return 2 | 0 | 597390+0x30 |
+| L27231 | Return 1 | 0 | L09601+0x30 |
+| L26999 | Empty, plain return | 1 (L26998) | - |
+| R2377 | Return 0, pop three arguments | 0 | L11783+0x58 |
+| L27232 | Empty, plain return | 1 (L26013) | 597730+0x7c |
+| L27233 | Empty, pop one argument | 0 | 597920+0x30 |
+| L27234 | Empty, pop one argument | 0 | L07691+0x30 |
+| L27235 | Empty, pop one argument | 0 | L26015+0x30 |
+| L27236 | Empty, pop one argument | 0 | L08083+0x30 |
+| L27237 | Empty, pop one argument | 0 | 598228+0x8c |
+| L27238 | Return 0 | 1 (441742) | - |
+| L27239 | Return 1 | 3 (441742) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** Comparison of the result register and stack adjustment separates the stubs. The jump at L27240 goes directly to the epilogue.
+
+**Unknown.** The meaning assigned by each indirect caller.
+
+## Page cleanup chains
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-700 | In ROM1, slot +0x4 wrappers call the page cleanup before testing bit 0 for deletion. Two pages destroy +0x6c before the shared base. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### MENU-700
+
+The scalar wrappers pass the original pointer to 401960 on the low flag bit and return that pointer. Table stores and call targets separate paths that end in L25233 directly, through L27241 or through L27242.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27243 | Install 598118, call L26013 | 1 (L27244) | - |
+| L27242 | Install 598228, call L25233 | 7 (L27245) | - |
+| L27246 | Install 598348, call L27247 | 1 (L27248) | - |
+| L27245 | Install L06364, call L27242 | 1 (L27249) | - |
+| L27250 | Install 598468, call L27242 | 1 (L27251) | - |
+| L27252 | Run 447800, then 401960 on self if bit 0 | 0 | L06363+0x4 |
+| L27253 | Forward receiver to L25233 | 1 (L27252) | - |
+| L27254 | Run 447850, then 401960 on self if bit 0 | 0 | L06374+0x4 |
+| L27255 | Forward receiver to L25233 | 1 (447820) | - |
+| L27256 | Run L27257, then 401960 on self if bit 0 | 0 | L06375+0x4 |
+| L27257 | Destroy +0x6c via R2040, then L25233 | 1 (447870) | - |
+| L27258 | Run L27259, then 401960 on self if bit 0 | 0 | L06376+0x4 |
+| L27259 | Destroy +0x6c via R2040, then L25233 | 1 (447980) | - |
+| L27260 | Run L27261, then 401960 on self if bit 0 | 0 | L16067+0x4 |
+| L27261 | Forward receiver to L26031 | 1 (L27260) | - |
+| L27262 | Run L27263, then 401960 on self if bit 0 | 0 | L06202+0x4 |
+| L27263 | Forward receiver to L27241 | 1 (L27262) | - |
+| L27264 | Run L27265, then 401960 on self if bit 0 | 0 | L27266+0x4 |
+| L27265 | Forward receiver to L27241 | 1 (L27264) | - |
+| L27267 | Run L27268, then 401960 on self if bit 0 | 0 | 598008+0x4 |
+| L27268 | Forward receiver to L27241 | 1 (L27267) | - |
+| L27269 | Run L27270, then 401960 on self if bit 0 | 0 | 598090+0x4 |
+| L27270 | Forward receiver to L27241 | 1 (L27269) | - |
+| L27244 | Run L27243, then 401960 on self if bit 0 | 0 | 598118+0x4 |
+| L27271 | Run L21867, then 401960 on self if bit 0 | 0 | L06377+0x4 |
+| L27272 | Run L27242, then 401960 on self if bit 0 | 0 | 598228+0x4 |
+| L27273 | Run L27247, then 401960 on self if bit 0 | 0 | L06233+0x4 |
+| L27247 | Forward receiver to L27242 | 2 (L27246) | - |
+| L27248 | Run L27246, then 401960 on self if bit 0 | 0 | 598348+0x4 |
+| L27249 | Run L27245, then 401960 on self if bit 0 | 0 | L06364+0x4 |
+| L27251 | Run 440239, then 401960 on self if bit 0 | 0 | 598468+0x4 |
+| L27274 | Run L27275, then 401960 on self if bit 0 | 0 | L24553+0x4 |
+| L27275 | Forward receiver to L27242 | 1 (L27274) | - |
+| L27276 | Run L27241, then 401960 on self if bit 0 | 0 | L27277+0x4 |
+| L27241 | Forward receiver to L25233 | 6 (L27263) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** Each wrapper has two direct targets with the test between them. The +0x6c paths change receiver for the first call.
+
+**Unknown.** Flags supplied at each indirect call in play.
+
+## Selection controls
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-701 | In ROM1, two direct cleanup paths converge on L26035. A third reaches it through L27278. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### MENU-701
+
+Each of the three tables uses a distinct slot +0x4 wrapper. The extra forwarding step belongs to table L12175.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27279 | Run L27278, then 401960 on self if bit 0 | 0 | L06340+0x4 |
+| L27278 | Forward receiver to L26035 | 2 (L27279) | - |
+| L27280 | Run L27281, then 401960 on self if bit 0 | 0 | L12175+0x4 |
+| L27281 | Forward receiver to L27278 | 1 (L27280) | - |
+| L27282 | Run L27283, then 401960 on self if bit 0 | 0 | L13387+0x4 |
+| L27283 | Forward receiver to L26035 | 1 (L27282) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The target of L27281 is the cleanup already used by the first pair.
+
+**Unknown.** Which deletion flags each screen supplies.
+
+## List accessors
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-703 | In ROM1, seven direct index helpers return the address of a four-byte slot. The count accessors return the value at +0x8. The helper at R2378 returns dword +0x8 minus dword +0x0. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### MENU-703
+
+For four-byte storage the indexed result is the pointer at +0x4 plus four times the index. The accessors that forward an index do so unchanged.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27284 | Return address of slot i | 1 (447940) | - |
+| R2378 | Return dword +0x8 minus dword at offset zero | 168 (L06329) | - |
+| L27285 | Pass index to 448430 | 3 (L23366) | - |
+| L27286 | Return address of slot i | 1 (448410) | - |
+| L27287 | Return dword +0x8 | 4 (441742) | - |
+| L27288 | Pass index to L27289 | 7 (441742) | - |
+| L27290 | Return dword +0x8 | 4 (L26014) | - |
+| L27291 | Return dword +0x8 | 5 (L14116) | - |
+| L27292 | Return storage pointer +0x4 | 1 (L14116) | - |
+| L27293 | Return dword +0x8 | 10 (L26440) | - |
+| L27294 | Pass index to L27295 | 4 (L26440) | - |
+| L27296 | Return address of slot i | 1 (L08152) | - |
+| L27289 | Return address of slot i | 1 (449520) | - |
+| L27297 | Return address of slot i | 1 (L15876) | - |
+| L27298 | Return address of slot i | 0 | - |
+| L27295 | Return address of slot i | 1 (L27294) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The seven address calculations return without a load through the computed pointer. The count getters load the field itself.
+
+**Unknown.** Bounds enforcement by callers.

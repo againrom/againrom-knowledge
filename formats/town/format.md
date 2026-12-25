@@ -1014,3 +1014,7 @@ the focus (Medium). (TOWN-817, TOWN-207, MENU-124, High / Medium)
 ## Dialogs, pages and settings of the client, unread routines (first game)
 
 - First game, global map: on arrival the map closes itself within the same paint and then posts the start of the place. A click or key after that does nothing; one arrival gives one start (order of messages: Medium) (TOWN-932, High / Medium).
+
+## Frame state checks
+
+The dispatch guard checks the entire frame dword at +0x3dc for one. The second callback returns one when bit 3 is clear (MENU-322).

@@ -4659,3 +4659,63 @@ Windows `q3-*` of `evidence/windows.tsv`. The subject belongs to the `alm` ledge
 **Unknown.** Nothing the question asks.
 
 **Extends.** `ALM-LOAD-320`, `ALM-ORD-057`, `ALM-TRIGSTORAGE-163`.
+
+## Map object deletion
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TERR-458 | Five ROM1 map object deletion slots reach 459120, which deletes each non-null object in the +cc array via slot +4 with 1, then ends +124, +110, +c8 and +a8. One path first checks 14 additional pointers for deletion. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### TERR-458
+
+Five ROM1 map object deletion slots reach 459120, which deletes each non-null object in the +cc array via slot +4 with 1, then ends +124, +110, +c8 and +a8. One path first checks 14 additional pointers for deletion.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27640` | Run 459120, then 572860 on flag bit 0. Return receiver. | pointer 599274 |
+| `L27641` | Run L27642, then 572860 on flag bit 0. Return receiver. | pointer L27643 |
+| `L27642` | Jump to 459120, which restores 599270. While +d0 is nonzero, call slot +4 with 1 on the first entry of +cc if non-null, then remove the entry. | call L27644 |
+| `L27645` | Run L27646, then 572860 on flag bit 0. Return receiver. | pointer L27647 |
+| `L27648` | Run L27649, then 572860 on flag bit 0. Return receiver. | pointer 599394 |
+| `L27650` | Table L02468. Run R0893, then 572860 on bit 0. R0893 calls slot +4 with 1 on each non-null pointer at +15c through +188 (twelve), +194 and +198, then calls 459120. | pointer L13167 |
+| `L27649` | Jump to 459120, which restores 599270. While +d0 is nonzero, call slot +4 with 1 on the first entry of +cc if non-null, then remove the entry. | call L27651 |
+| `L27646` | Jump to 459120, which restores 599270. While +d0 is nonzero, call slot +4 with 1 on the first entry of +cc if non-null, then remove the entry. | call L27652 |
+
+ANIM-176 describes the same loop in 459120 for the projectile path.
+
+**Unknown.** Payload types are unresolved.
+
+## Array teardown with a shared final table
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TERR-459 | Three ROM1 arrays install different tables before freeing a non-null buffer at +4 through 572860 and installing L00575. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### TERR-459
+
+Three ROM1 arrays install different tables before freeing a non-null buffer at +4 through 572860 and installing L00575.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27653` | First table R2011, also installed at +110 in 459120. | call L27654 |
+| `L27655` | Run L27653, then 572860 on flag bit 0. Return receiver. | pointer L27656 |
+| `L27657` | First table L27658. | call L27659 |
+| `L27660` | Run L27657, then 572860 on flag bit 0. Return receiver. | pointer L27661 |
+| `L27662` | First table L11026. | call 481793 |
+
+## Table clearing and row disposal
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TERR-460 | ROM1 has separate fixed and variable table cleanup paths. One clears 128 dwords in place. The other releases rows before their pointer array. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### TERR-460
+
+ROM1 has separate fixed and variable table cleanup paths. One clears 128 dwords in place. The other releases rows before their pointer array.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27663` | Zero 0x80 dwords from L10218. | call L27664 |
+| `L27665` | For positive signed count +c free each row in [receiver] via 572860, then free the outer array even if no row ran. | call L27666 |
+
+**Unknown.** The row contents and the relationship, if any, between the two tables.

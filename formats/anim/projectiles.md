@@ -226,7 +226,7 @@ pointer in data +0xcc receives slot +4 with argument 1; the base shifts the
 remaining dwords and decrements count. It then submits own +0x124, +0x110,
 +0xc8 and +0xa8 buffers to R0525. Dynamic child identity and the lower
 heap primitive remain Unknown. No complete target-mark removal rule follows
-from these bodies. — ANIM-176
+from these bodies. — ANIM-176 Five selected map object slots reach this loop. One path first checks 14 other pointers for deletion (TERR-458).
 
 The geometry routine derives cell and screen fields from cached +0x28/+0x2c,
 using projectile size slots that both return 1, then interpolates terrain

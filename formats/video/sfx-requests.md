@@ -433,3 +433,5 @@ Bit 2 of the diplomacy word mutes one player's chat: the client drops his text l
 UNIT-723
 
 - First game sounds: `SfxN` stands at place N. A number without a sound is silent for units, spells and shots; the program's fixed numbers are not tested (Medium), and no number is compared with the end of the table (VIDEO-191, High / Medium).
+
+The sample deletion flag controls release of the outer object after duplicate cleanup (VIDEO-SFX-086).

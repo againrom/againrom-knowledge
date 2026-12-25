@@ -2633,7 +2633,7 @@ computed targets remain outside the instrument.
 |---|---|---|---|---|
 | ITEM-STARFLAG-096 | The normal compact item-display route adds bit `0x20` for a nonzero-picture item with a nonempty Effect list, except that a Potion explicitly loses it. | High / Unknown | ● active | [EXP-0256](../experiments/EXP-0256-enchanted-item-star-animation/) |
 | ITEM-STARSURF-097 | The extra item-cell pixels have two direct renderer calls: mission inventory, and one shared shop painter reached by shelf, shown-member backpack and trade-tray wrappers. | Medium | ● active | [EXP-0256](../experiments/EXP-0256-enchanted-item-star-animation/) |
-| ITEM-STARPIX-098 | The extra layer is procedural RGB `(255,0,255)`, not archive frames. | High / Unknown | ● active | [EXP-0256](../experiments/EXP-0256-enchanted-item-star-animation/) |
+| ITEM-STARPIX-098 | The extra layer is procedural RGB `(255,0,255)`, not archive frames. | High / Unknown | ● active (amended) | [EXP-0256](../experiments/EXP-0256-enchanted-item-star-animation/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 
 ### ITEM-STARFLAG-096
 
@@ -2698,6 +2698,12 @@ on this code read is not independent corroboration.
 
 **Unknown.** The exact seed, and the intervening CRT draws before a grid is
 constructed.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. The seven calls from R1006 share this kernel. For the stated alphas, the signed divisions truncate to the listed floors.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `R2373` | Call R2362 once at centre, four times each at axial distances 1 and 2 and on diagonals. | call L27051 |
 
 ## Enchanted-item trail: phase and placement
 
@@ -6123,7 +6129,7 @@ Windows `q10-*` of `evidence/windows.tsv`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | ITEM-404 | ROM1: the information record of an item has no limit of lines. Count and byte length are single bytes and wrap at 256; the writers add a line without a test. No census of items was made; 256 bytes need about 120 effects. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
-| ITEM-405 | ROM1: a second kind of item container, an array, exists in the program but nothing makes one (Medium). Its merge adds two 16-bit counts without a limit. Play uses the list container only. | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+| ITEM-405 | ROM1: a second kind of item container, an array, exists in the program but nothing makes one (Medium). Its merge adds two 16-bit counts without a limit. Play uses the list container only. | High / Medium | ● active (branch candidate, amended) | [EXP-0782](../experiments/EXP-0782-unread-world-b/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 | ITEM-406 | ROM1: a piece taken from a stack of armour or shields, or a copy of an armour, shield or plain item, has all its source's properties and own effect copies; a piece gets count 1. A weapon's spell object is made anew (`ITEM-187`). | High / Medium | ● active (branch candidate) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
 
 ### ITEM-404
@@ -6160,6 +6166,12 @@ Windows `q5-*`; census `q5-list-callers`.
 **Unknown.** Nothing the question asks.
 
 **Extends.** `ITEM-STACK-003`.
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. The table store and +4 receiver distinguish this array from the list.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27052` | Install L24875, call L24880, end +4 via L26506, finish via 401940. | call L27053 |
 
 ### ITEM-406
 
@@ -6369,3 +6381,38 @@ Windows `q9-*` of `evidence/windows.tsv`; census `evidence/census/itemslots.tsv`
 **Unknown.** Nothing the question asks.
 
 **Extends.** `UNIT-901`, `UNIT-842`, `ITEM-406`, `HERO-349`.
+
+## Counted item storage
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-518 | The ROM1 object with table L27054 embeds a dword array at +8. The clear loop over a separate array at +0x20 dispatches on each non-null entry before dropping storage. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### ITEM-518
+
+The ROM1 object with table L27054 embeds a dword array at +8. The clear loop over a separate array at +0x20 dispatches on each non-null entry before dropping storage.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27055` | Call L08171 and construct +8 via L27056 with table L27057. Set L27054 and +4 to -1. | call 506046 |
+| `L27058` | Restore L27054, end +8 via L26506 then call 401940. | call L27059 |
+| `L27060` | For +20 compare index with count through L19119. Use 525250 to fetch slots, call virtual +4(1) on non-null elements. Resize to zero via 525350. | call L27061 |
+
+**Unknown.** Concrete element destructors in the +20 array.
+
+## Pooled list append and clear
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ITEM-519 | The ROM1 list with table L27062 appends a dword at node +8, updates both ends when empty and releases pool storage when cleared. | High | ● active (branch candidate) | [EXP-0806](../experiments/EXP-0806-families-b/) |
+
+### ITEM-519
+
+The ROM1 list with table L27062 appends a dword at node +8, updates both ends when empty and releases pool storage when cleared.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27063` | Call L08171, install L27062, clear +4 through +14, set +18 to block count. | call L27064 |
+| `L27065` | L26165 calls L27066 then 401940. Wrapper calls 401960 on bit 0. | pointer L27067 |
+| `L27068` | Get node via L25338 with old tail and null successor. Set payload. Link from old tail or set head +4, then set tail +8. Return node. | call L27069 |
+| `L27066` | Walk +4 via node links. 518040 only advances locally over payload. Zero +4,+8,+c,+10, pass +14 to R1355 then clear it. | call L27070 |

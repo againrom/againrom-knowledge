@@ -262,3 +262,5 @@ cell record operations, member commands, ownership moves and population checks.
 
 - No entry of the EN editor's 22 conditions names the number of script passes. Register 93 holds it and rises by 1 before the conditions are read. The entry
   "Return value of variable" with number 93 reads it, and no limit on the number was found (Medium); a map with 94 or more conditions overwrites it. (TRIG-297, High / Medium)
+
+The unit and player lookups return nodes. Group insertion returns the address of the value at node +0x0c, also on a hit (TRIG-292).

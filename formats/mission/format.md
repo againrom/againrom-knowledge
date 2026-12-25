@@ -565,3 +565,10 @@ outside the map is moved to the nearest one inside its border. — MISSION-286, 
 
 - First game: when the world is emptied each thing leaves its list before it ends, and an end that reaches map or script tests a pointer that is 0 once these are gone. No double end was found (UNIT-916, High / Medium).
 - First game: the sections of all missions' `.ini` files share one table without a limit. A replaced section stays in memory; the table ends with the session (MISSION-341, High).
+
+The statistics array cleanup walks backward from count minus one and releases each non-null row before ending the array (MISSION-307).
+
+
+## Status and outcome controls
+
+The server console, loss page, cutscene list and win page have distinct cleanup targets. The button wrapper of table L13371 uses a fifth target. All five call cleanup before testing the low bit for deletion (MISSION-356).

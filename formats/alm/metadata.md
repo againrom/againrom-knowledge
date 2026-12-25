@@ -412,3 +412,7 @@ these fields writes them back unchanged. — ALM-SAVE-240
 ## Readings of routines without a claim, part t (first game)
 
 - First game, map file with two records of one kind: the size record and the planes are replaced by the second; structures, players, units, loot, casters, conditions and instants add up; the trigger list is replaced (TERR-438, High).
+
+The initial receive test sums unsigned bytes. The separate remaining length is a dword difference (ALM-RECVSOURCE-207).
+
+Removing the first receive node returns its payload and repairs either the next link back or the empty tail (ALM-RECVREAD-208).

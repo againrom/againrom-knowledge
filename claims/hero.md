@@ -2974,3 +2974,132 @@ Windows `q13-*` of `evidence/windows.tsv`; census `q13-abs-L25945`. The claim st
 **Unknown.** Nothing the question asks.
 
 **Amends.** `SESS-NAMEGATE-033`: its Unknown is answered. **Extends.** `SESS-DEFNAME-032`.
+
+## Panel ownership
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-394 | In ROM1, eight panel cleanups end at L25246 and three page cleanups, of tables R1312, L21316 and L07691, end at L26013. The members released before the common end differ. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### HERO-394
+
+The eleven wrappers test bit 0 after cleanup. The 597550 wrapper calls R2006, which releases the array at +0x1bc and calls L25246 at L26993. Pointer cleanup through slot +0x4 passes 1 for each nonnull object. The group at +0x120 is a separate path from the arrays at +0x78.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L26994 | Run R2006 (597550, ends at L25246), then delete self on bit 0 | 0 | 597550+0x4 |
+| L26995 | Run L26996, then delete self on bit 0 | 0 | L11781+0x4 |
+| L26996 | L11781 calls L26997, zeroes +0x5c, calls L25246 | 1 (L26995) | - |
+| L26998 | Call empty L26999, zero +0x60 | 2 (L25701) | - |
+| L26997 | Release +0x60 through slot +0x4 and clear it | 3 (L26996) | - |
+| L27000 | Run L27001, then delete self on bit 0 | 0 | 597640+0x4 |
+| L27001 | 597640 calls L24952, clears +0x5c, destroys +0x60 via R2040, calls L25246 | 1 (L27000) | - |
+| L27002 | Run L27003, then delete self on bit 0 | 0 | L11783+0x4 |
+| L27003 | L11783 calls L27004 then L25246 | 1 (L27002) | - |
+| L27004 | Release and clear +0x60/+0x68/+0x6c/+0x70, clear +0x74, release and clear +0x64, then five triples at +0x78/+0x8c/+0xa0 with step 4 | 3 (L27003) | - |
+| R2372 | For +0x120..+0x130 step 4, resolve by R1476, invoke slots +0x48 then +0x34 through nonnull result member +0x8 and clear it, release and clear outer pointer | 1 (L13551) | - |
+| L27005 | Run L27006, then delete self on bit 0 | 0 | 597730+0x4 |
+| L27006 | 597730 passes +0x68 value to R0384, clears it, calls R2350, passes +0xa0, 0x14, 4 and L10166 to R1686, ends at L26013 | 1 (L27005) | - |
+| L27007 | Run L21325 (L14068, ends at L25246), then delete self on bit 0 | 0 | L14068+0x4 |
+| L27008 | Release and clear +0x60/+0x64/+0x8c | 3 (L21325) | - |
+| L27009 | Run L27010, then delete self on bit 0 | 0 | 597830+0x4 |
+| L27010 | 597830 calls 431340, clears +0x5c, destroys +0x60 via R2040, calls L25246 | 1 (L27009) | - |
+| L27011 | Run 431480, then delete self on bit 0 | 0 | L27012+0x4 |
+| L27013 | L27012 calls 431980 then L25246 | 1 (L27011) | - |
+| L27014 | Run 432030 (597920, ends at L26013), then delete self on bit 0 | 0 | 597920+0x4 |
+| L27015 | Run R1884 (L07729, ends at L25246), then delete self on bit 0 | 0 | L07729+0x4 |
+| L27016 | Run 433150 (L07691, ends at L26013), then delete self on bit 0 | 0 | L07691+0x4 |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The member offsets and loop limits separate the two five-way walks. Slot +0x4 pointers connect the deletion wrappers to their tables.
+
+**Unknown.** Contents of the indirect targets at runtime.
+
+## Display lookup
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-395 | In ROM1, the L11781 panel returns zero when its owner field +0x104 is zero and otherwise subtracts a further 12 pixels on each axis before the lookup. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### HERO-395
+
+Slot +0x14 uses owner [+0x5c]. The coordinates come from L01257 and L01258 minus the first two outputs of R1224 on the rectangle at +0x8, minus 12 each.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27017 | Gate on owner +0x104, return zero or result of R0916 on owner pointer +0x94 | 0 | L11781+0x14 |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The early return precedes both subtractions and both arguments reach the same call.
+
+**Unknown.** The text returned for a particular character and pointer position.
+
+## Character card layout
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-396 | In ROM1, the card reset prepares four text slots and four 32 by 32 rectangles separated vertically by one pixel. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### HERO-396
+
+The reset sets +0x60/+0x64/+0x8c to zero and copies four fields at +0x3c through +0x48 of the object at L04369 into the resized array. Two geometry helpers distinguish translation from construction.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27018 | Return dword +3f54 through +0x6c | 1 (R1870) | - |
+| L27019 | Resize +0x68 to four, set +0x7c..+0x88 to 30..33, build four rectangles from +0x90 with x=112..144 and top=49+33i | 2 (L21321) | - |
+| L27020 | Translate a temporary copy through OffsetRect and return the output pointer | 12 (R1211) | - |
+| L27021 | Store left, top, left plus width, top plus height. Return receiver | 8 (433390) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** The four pairs of edges give width and height 32 and a top increment of 33. The import identifies the translation operation.
+
+**Unknown.** Which four labels appear in a given game.
+
+## Generator tables
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-397 | In ROM1, two loops clear mask 2 on three and four consecutive dwords respectively. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### HERO-397
+
+The paired operations called from R1879 preserve the other bits of each dword.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27022 | Through +0x14c, offsets 0, 4, 8 | 1 (R1879) | - |
+| L27023 | Through +0x138, offsets 0, 4, 8, c | 1 (R1879) | - |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** Both use the same mask. Loop exits compare the byte index against 12 and 16.
+
+**Unknown.** Meaning of this bit for each row.
+
+## Page arrays
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| HERO-398 | In ROM1, two helpers called by 433390 resize 16-byte and four-byte rows with the same capacity rule. | High | ● active | [EXP-0805](../experiments/EXP-0805-families-a/) |
+
+### HERO-398
+
+Both update +0x10 unless the second argument is −1. Zero size releases storage and clears +0x4/+0x8/+0xc. Initial allocation uses the request. Growth past capacity copies old rows, zeroes the added rows and frees the old buffer. The increment defaults to count/8 clamped to 4..1024 when +0x10 is zero.
+
+| Entry | Role | Listed rel32 sites (first caller) | Sample slot |
+|---|---|---|---|
+| L27024 | Separate counted walk, call supplied function on successive receivers at supplied stride, skip if count minus one has sign bit set | 10 (L13174) | - |
+| L27025 | Step 16, capacity becomes max(request, capacity plus increment) on reallocation | 12 (433390) | - |
+| L27026 | Install L11778, free nonnull +0x4, install L00575 | 1 (L27027) | - |
+| L27028 | Step 4, same capacity rule | 18 (433390) | - |
+| L27027 | Run L27026, then delete self on bit 0 | 0 | L11778+0x4 |
+
+Sites are five-byte calls and jumps in the first listing block of 7,607 registry entries. The slot column covers 196 selected dwords. A 0 and a dash do not show that no call or stored address exists.
+
+**Confidence.** Allocation and copy lengths distinguish the strides. The independent walker takes a stride parameter and calls a register.
+
+**Unknown.** Record contents and the callback chosen at each call site.

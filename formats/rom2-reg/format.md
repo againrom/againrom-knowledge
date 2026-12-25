@@ -385,6 +385,13 @@ A cell effect of ID 51 finds no picture type and plays no sound in the creation 
 
 - Second game: animal sounds near the view come from three groups by the cell's object: `DeadObject` and more than one phase, `DeadObject` and one phase, `FireObject` -2 without `DeadObject`. A draw over all such cells picks the group, the hour day or night. A draw can take the first sound of the next folder (1 in 7 to 1 in 11 by group and hour, never for the third group by night); the pause is 5 to 9.7 s (R2-ENGINE-6790, High).
 - Second game EN: with no registry values the first start runs on values set in the program: GameSpeed 4, FormationMode 1, WimpyMode 0, AutoCasting 0x19, three volumes -700, MusicEnabled 1, picture options on. A missing value keeps its start value (R2-ENGINE-6971, High / Medium).
-
 - Second game units.reg, objects.reg and structures.reg (the same files in EN and RU): every time list is as long as its picture list. One object, 7, names pictures past its phase number; its picture file is one of seven that the archive lacks (R2-ASSET-680, High).
 - Second game (EN; RU in part) units, objects, structures: time and picture lists are read side by side to the end of the shorter; the phase number is not asked. A unit's inherited idle pictures are read from the wrong key (R2-ENGINE-7036, High).
+
+- ROM2 EN registry row wrappers pass two strings and a table to L2.22009. Of the four here only L2.26020 supplies the member at +0x20. (R2-ENGINE-6124)
+
+- ROM2 EN forces relocation by clearing the cached parent before passing the store itself as parent. (R2-ENGINE-2481)
+
+- ROM2 EN registry cleanup: one path releases both buffers unconditionally before the exception call, another checks each pointer separately. (R2-ENGINE-7061)
+
+- ROM2 EN three script lookups choose a bucket with the key shifted right four bits, then compare the entire key at node +8. (R2-ENGINE-6035)

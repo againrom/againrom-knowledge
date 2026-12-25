@@ -47,7 +47,7 @@ what a duplicate is — is [EXP-0061](../experiments/EXP-0061-shop-trade/); its 
 | SHOP-BUY-009 | Buying: `gold −= quantity × unitPrice`, and an unaffordable item aborts the whole commit. | High / Unknown | ● active (amended) | [EXP-0057](../experiments/EXP-0057-shop/), **[EXP-0058](../experiments/EXP-0058-shop-lifecycle/)**, **[EXP-0061](../experiments/EXP-0061-shop-trade/)** |
 | SHOP-SELL-010 | Selling exists, and the shop pays exactly half: `gold += ftol(0.5 × (quantity × unitPrice) + 0.5)`. | High / Unknown | ● active (amended) | [EXP-0057](../experiments/EXP-0057-shop/), **[EXP-0058](../experiments/EXP-0058-shop-lifecycle/)**, **[EXP-0061](../experiments/EXP-0061-shop-trade/)** |
 | SHOP-PRICE-011 | The price charged is a property of the item, not of the customer. | High | ● active (amended) | [EXP-0057](../experiments/EXP-0057-shop/), **[EXP-0058](../experiments/EXP-0058-shop-lifecycle/)** |
-| SHOP-LIFE-013 | A shop's stock is torn down and rebuilt from nothing every time the generator runs, and the only thing that can stop it is a customer standing in the shop. | High / Medium / Unknown | ● active | **[EXP-0058](../experiments/EXP-0058-shop-lifecycle/)** |
+| SHOP-LIFE-013 | A shop's stock is torn down and rebuilt from nothing every time the generator runs, and the only thing that can stop it is a customer standing in the shop. | High / Medium / Unknown | ● active (amended) | **[EXP-0058](../experiments/EXP-0058-shop-lifecycle/)**, [EXP-0806](../experiments/EXP-0806-families-b/) |
 | SHOP-LIFE-014 | The restock timer is real, it is multiplayer-only, its period is 180, and the rebuild is deferred until the shop is empty of customers. | High | ● active (amended) | **[EXP-0058](../experiments/EXP-0058-shop-lifecycle/)**, **[EXP-0076](../experiments/EXP-0076-session-lifecycle/)** |
 | SHOP-SAVE-015 | No part of a shop's stock is written to a save. | High | ● active | **[EXP-0058](../experiments/EXP-0058-shop-lifecycle/)** |
 | SHOP-ENTRY-016 | `server+0x14c` is the single-player condition, and it is why a shop placed on a campaign map can never be opened. | High | ● active (amended, contested, partially retracted) | **[EXP-0058](../experiments/EXP-0058-shop-lifecycle/)**, **[EXP-0061](../experiments/EXP-0061-shop-trade/)**, **[EXP-0076](../experiments/EXP-0076-session-lifecycle/)** |
@@ -313,6 +313,12 @@ the first building within distance 2.
 **Recorded status.** ● active
 
 **Evidence.** **[EXP-0058](../experiments/EXP-0058-shop-lifecycle/)**
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. The non-null arm reaches R1501, which calls 506670 four times from +c at stride 1c. Runtime use of this wrapper remains unknown.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L27636` | Skip a null +6c, otherwise pass that object to R1501. | unresolved |
 
 ### SHOP-LIFE-014
 

@@ -21,7 +21,7 @@ Of 35 kind comparisons none has an immediate of 43..45 or 49..51; 14 compare wor
 a band that contains both kind sets, and whether the object tested there can be a Building was not read (Medium)
 (TAVERN-049). No purse call or Tavern-class object found belongs to such an inn (TAVERN-046, TAVERN-048, Medium).
 The static Tavern's `+0x9c` purse word is read and written by commands `0x37` and `0x38`
-over the zones searched; a map-placed Tavern as their receiver stays Unknown (SAV-1411, TAVERN-048). The Tavern vtable holds the Building slot targets (MAGIC-528), and the Shop and Building slot `+0x14` bodies read create no spell effect (SAV-1457). The same phase-12 walker then announces every sack to the players not yet told of it (ANIM-436). A weapon spell at a Building reaches the Building rule for ids 1 and 13 (MAGIC-531), and no routine read ticks the type-9 structure caster (SAV-1458 (partially retracted)).
+over the zones searched; a map-placed Tavern as their receiver stays Unknown (SAV-1411, TAVERN-048). The Tavern vtable holds the Building slot targets (MAGIC-528), and the Shop and Building slot `+0x14` bodies read create no spell effect (SAV-1457). The same phase-12 walker then announces every sack to the players not yet told of it (ANIM-436). A weapon spell at a Building reaches the Building rule for ids 1 and 13 (MAGIC-531), and no routine read ticks the type-9 structure caster (SAV-1458 (partially retracted)). The Building deletion slot starts at R1833. The Token base destructor is R1130 (UNIT-938).
 No inn action is read to send the shop command `0x3f`, to open the shop or to raise the restock request; the senders
 of the caller at `L19123` of the shop open wrapper are unsearched (SHOP-173, TAVERN-047).
 A fountain's charge is spent before any test of the receiver (ITEM-257).
@@ -1162,7 +1162,7 @@ ROM1: a join without the CD mark needs 1, 2, 3 or 4 marked players for 0 to 2, 3
 - First game: by direct calls, the containers of the second display class, unused (Medium, VIDEO-113), are called only by that class; no call from terrain, menus or live drawing was found. It makes an Arial font of height 0x50, but nothing was found that writes with it (VIDEO-135, High / Medium).
 
 - Second game (EN; RU but the weapon) map things go with what they carry (items: Medium). A sack frees its number at once; a unit of kind +0x4a above 1 when settled as fallen, kind 0 or 1 when his body is dust. The lowest free number is next (R2-ENGINE-6527, High / Medium).
-ROM1: ending one of the lists, arrays or tables read here frees only its places; the caller must delete what they point to. Two kinds delete their elements: the spell book its spells, the Data.bin row arrays their rows (UNIT-851, High).
+ROM1: ending one of the lists, arrays or tables read here frees only its places; the caller must delete what they point to. Two kinds delete their elements: the spell book its spells, the Data.bin row arrays their rows (UNIT-851, High). The spell book clears each deleted spell’s slot before the array walks the pointers without reading them and releases the buffer (MAGIC-1077, INV-126).
 
 ROM1: numbers of units, groups, players and structures in a script become pointers once, when the map or a save is loaded. The tables for it are locals and are gone after the load; later no number is looked up (Medium) (TRIG-340, High / Medium).
 
@@ -1286,6 +1286,21 @@ ROM1: no network record is kept whole through the copy routine of its class. Of 
 - Second game (EN): Stone Curse picks a unit's colours, invisibility the way it is drawn, apart from each other: a petrified unseen unit that is drawn at all (its owner shares sight) is grey and half through (as seen: Medium) (R2-ENGINE-7005, High / Medium).
 
 ROM2 EN: the client empties its table of units at once in three places: a join, Back on the character page, the opening of the main menu. That frees no unit; the one shown there is freed next. A number met again finds the same unit (R2-ENGINE-7004, High / Medium).
+The login file check reloads records when the new signed time value is greater than the saved value (SESSION-379).
+
+Entry checks the whole connection mark at +0x1050 against zero (SESSION-432).
+
+The width of the changed-field mask selects the record code. Widths one through four select 0x6e, 0x6f, 0x70 and 0x6c respectively (SESSION-497).
+
+Table L10100 supplies the zero selector through slot +0x38 (ANIM-388).
+
+The statistics array cleanup walks backward from count minus one and releases each non-null row before ending the array (MISSION-307).
+
+- ROM2 EN map and unit picture ends run distinct cleanup calls before releasing the +0xc string and ending the base. (R2-ENGINE-6975)
+
+- ROM2 EN shop and inn hero insertion passes the previous count as the slot and returns that index. (R2-ENGINE-6979)
+
+- In ROM2 EN the destructor of the holder of worn things (table L27891) deletes each item and zeroes its slot. The holder appears unused (Medium) because the EN section scan found no direct caller of its maker. (R2-ENGINE-6948)
 
 ## Dialogs, pages and settings of the client, unread routines (first game)
 
@@ -1298,3 +1313,7 @@ ROM2 EN: the client empties its table of units at once in three places: a join, 
 
 - Second game (EN; RU in part): in a film the main thread serves only window messages: no session tick, no client message is taken in; network threads were not read. It waits without a pause (High). No film over a running map (Medium) (R2-ENGINE-7033, High / Medium).
 - Second game EN: 18 deleting forms of page parts, lists and the shop free the memory only on a mark. A second end does no harm to lists and an item's effects, but frees an array twice. No second end in play was found (Medium) (R2-ENGINE-7038, High / Medium).
+
+## Dialog and list data
+
+The selected size slots report four bytes per control (MENU-615). The serial settings writer submits 20 bytes. Registry acceptance remains unknown (MENU-558). The file scan copies 320 bytes per record (MENU-677). Growing the list preserves the old rows and zeroes the added rows (MENU-582).

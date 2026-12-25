@@ -155,3 +155,5 @@ The name is `game%04d.chr`. A new character takes the lowest number from 0 that 
 
 - First game: the number in command 100 is the server's count of sub-ticks. The client keeps it as its clock and takes the time of day from it (SESSION-480, High).
 - First game, map shop: without an open visit Buy and Sell do nothing and Undo logs a line. Leave on a network map seats the unit again though it never left, so that it stands in the list of units twice (Medium in play). A visit belongs to the Player, not to the unit (SHOP-462, High / Medium).
+
+The login file check reloads records when the new signed time value is greater than the saved value (SESSION-379).

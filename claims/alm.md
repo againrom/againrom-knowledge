@@ -31,7 +31,7 @@ Level 2 ledger. Index: [registry.md](registry.md) · spec: [`formats/alm/format.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | ALM-T9CONTROL-175 | Type9 A has interacting predicates in the complete builder and an arithmetic use on the linked-item arm. | High / Unknown | ✔ promoted | [EXP-0354](../experiments/EXP-0354-type9-lifetime/) |
-| ALM-T9ACTOR-176 | The A&8 path supplies an actor Spellbook entry before the A&4 building path; neither receives A as a constructor parameter. | High / Unknown | ✔ promoted | [EXP-0354](../experiments/EXP-0354-type9-lifetime/) |
+| ALM-T9ACTOR-176 | The A&8 path supplies an actor Spellbook entry before the A&4 building path; neither receives A as a constructor parameter. | High / Unknown | ✔ promoted (amended) | [EXP-0354](../experiments/EXP-0354-type9-lifetime/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 
 ### ALM-T9CONTROL-175
 
@@ -52,6 +52,14 @@ Level 2 ledger. Index: [registry.md](registry.md) · spec: [`formats/alm/format.
 **Original status.** ✔ promoted
 
 **Evidence.** [EXP-0354](../experiments/EXP-0354-type9-lifetime/)
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. The key path uses L17588 then L02075. The replacement path can be distinguished by the Spell table.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L26924` | Set L05044 then call 401940, which installs L00575. | call L26925 |
+| `L02074` | Save (key shifted right four) modulo +8. Search the +4 bucket chain by node+8. Return matching node or zero. | call L26926 |
+| `L02076` | Table L05044 slot +4 calls L26924 then 401960 on flag bit 0. | pointer L26927 |
 
 ## ALM claims (continued)
 
@@ -1564,8 +1572,8 @@ Primary header gate controls95 combinations: unsigned recordCount>=3, then unsig
 | ALM-TRIGEDITOR-164 | The selected editor dialog and writer copy/submit the whole184-byte Trigger. | High / Unknown | ✔ promoted | [EXP-0353](../experiments/EXP-0353-trigger-storage/) |
 | ALM-TRIGZERO-165 | The game Trigger initializer zero-fills count*184 bytes before per-record debug checks. | High / Unknown | ✔ promoted | [EXP-0353](../experiments/EXP-0353-trigger-storage/) |
 | ALM-TRIGMETA-166 | The selected editor writer produces metadata+0x28 as the modulo2^32 sum of its three type7 cardinalities. | High | ✔ promoted | [EXP-0353](../experiments/EXP-0353-trigger-storage/) |
-| ALM-RECVSOURCE-207 | The selected frontend receive path reads from entries requested through manager+0x18b8. | High / Unknown | ✔ promoted | [EXP-0360](../experiments/EXP-0360-alm-receive-source/) |
-| ALM-RECVREAD-208 | The source reader consumes a linked sequence of buffer payloads, with separate cursor and removal operations. | High / Unknown | ✔ promoted | [EXP-0360](../experiments/EXP-0360-alm-receive-source/) |
+| ALM-RECVSOURCE-207 | The selected frontend receive path reads from entries requested through manager+0x18b8. | High / Unknown | ✔ promoted (amended) | [EXP-0360](../experiments/EXP-0360-alm-receive-source/), [EXP-0806](../experiments/EXP-0806-families-b/) |
+| ALM-RECVREAD-208 | The source reader consumes a linked sequence of buffer payloads, with separate cursor and removal operations. | High / Unknown | ✔ promoted (amended) | [EXP-0360](../experiments/EXP-0360-alm-receive-source/), [EXP-0806](../experiments/EXP-0806-families-b/) |
 | ALM-RECVOBJ-209 | Received type6 selects a shared object and an in-place variable-length reader, separate from the type4 request object. | High / Unknown | ✔ promoted | [EXP-0360](../experiments/EXP-0360-alm-receive-source/) |
 | ALM-SUBMIT-210 | The selected type4 request serializes nine bytes into an indexed send-side region;L02443 is a counter update request. | High / Unknown | ✔ promoted | [EXP-0360](../experiments/EXP-0360-alm-receive-source/) |
 | ALM-EDITTIME-205 | The EN editor interprets metadata+0x0c as Starting Time in minutes and uses it in its color pipeline. | High / Unknown | ✔ promoted | [EXP-0358 semantic result](../experiments/EXP-0358-alm-headers-metadata/SEMANTIC-RESULTS.md); editor-semantic products |
@@ -1660,6 +1668,13 @@ Complete originalR0278 and calleesR0469/R0470 execute in 304 additional controls
 
 **Evidence.** [EXP-0360](../experiments/EXP-0360-alm-receive-source/)
 
+**Amended.** ROM1 RU and EN, High for the listed instructions. The two access widths and offsets distinguish these calculations.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L02427` | Return dword +7f8 minus dword +7fc. | call L26928 |
+| `L02426` | Return zero-extended byte +f. | call L26929 |
+
 ### ALM-RECVREAD-208
 
 **The source reader consumes a linked sequence of buffer payloads, with separate cursor and removal operations.** Under the S+0x1030 lock,L02429 selects the head at list+4 throughL02430.L02431 advances its iteration pointer through node+0 and returns node+8, which the reader dereferences as B. It compares signed B+0x7f8 minus B+0x7fc against the requested length. For an exhausted short buffer it submits the remaining count toL02432, advances destination/count, and requests head removal and release throughL02433/L02434.L02432 bounds cursor+count against B+0x7f8, passes destination, B+0x10+cursor and count toR0544, then advances B+0x7fc. Copy, removal and release callees remain explicit frontiers; no native success or complete ownership proof is implied.
@@ -1669,6 +1684,14 @@ Complete originalR0278 and calleesR0469/R0470 execute in 304 additional controls
 **Original status.** ✔ promoted
 
 **Evidence.** [EXP-0360](../experiments/EXP-0360-alm-receive-source/)
+
+**Amended.** ROM1 RU and EN, High for the listed instructions. The source reader and a second list share the removal shape but call different node handlers.
+
+| Entry | Operation (hex offsets) | Example reference (hex) |
+|---|---|---|
+| `L02430` | Read head +4. | call L26930 |
+| `L02433` | Save node+8. Replace +4 by next, clear its back link or clear +8. Call 520100 on old head and return saved value. | call L26931 |
+| `L26932` | Same removal and return, using 521410 from the list reached by R2260. | call L26933 |
 
 ### ALM-RECVOBJ-209
 

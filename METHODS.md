@@ -8,7 +8,7 @@ Each claim ID in the ledgers carries one label for how its finding was acquired.
 
 Retracted claims keep their label and show their ledger status.
 
-Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
+Claims labelled: 8993. Observation: 143. Static analysis: 8012. Mixed: 838.
 
 ## Ledger ai
 
@@ -771,7 +771,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | ID | Method | Status |
 |---|---|---|
 | ALM-T9CONTROL-175 | static analysis | ✔ promoted |
-| ALM-T9ACTOR-176 | static analysis | ✔ promoted |
+| ALM-T9ACTOR-176 | static analysis | ✔ promoted (amended) |
 | ALM-HDR-001 | static analysis | ● active (amended) |
 | ALM-SEC-002 | static analysis | ● active (amended) |
 | ALM-SEC-003 | static analysis | ● active (partially retracted) |
@@ -899,8 +899,8 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | ALM-TRIGEDITOR-164 | static analysis | ✔ promoted |
 | ALM-TRIGZERO-165 | static analysis | ✔ promoted |
 | ALM-TRIGMETA-166 | static analysis | ✔ promoted |
-| ALM-RECVSOURCE-207 | static analysis | ✔ promoted |
-| ALM-RECVREAD-208 | static analysis | ✔ promoted |
+| ALM-RECVSOURCE-207 | static analysis | ✔ promoted (amended) |
+| ALM-RECVREAD-208 | static analysis | ✔ promoted (amended) |
 | ALM-RECVOBJ-209 | static analysis | ✔ promoted |
 | ALM-SUBMIT-210 | static analysis | ✔ promoted |
 | ALM-EDITTIME-205 | static analysis | ✔ promoted |
@@ -1206,12 +1206,14 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | ANIM-631 | static analysis | ● active (branch candidate) |
 | ANIM-635 | static analysis | ● active (amended, branch candidate) |
 | ANIM-650 | static analysis | ● active (branch candidate) |
-| ANIM-651 | static analysis | ● active (branch candidate) |
+| ANIM-651 | static analysis | ● active (amended, branch candidate) |
 | ANIM-670 | static analysis | ● active (branch candidate) |
 | ANIM-700 | static analysis | ● active (branch candidate) |
 | ANIM-705 | static analysis | ● active (branch candidate) |
 | ANIM-710 | static analysis | ● active (branch candidate) |
 | ANIM-725 | static analysis | ● active (branch candidate) |
+| ANIM-735 | static analysis | ● active |
+| ANIM-736 | static analysis | ● active |
 
 ## Ledger databin
 
@@ -1245,7 +1247,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | DAT-RUNTABLE-076 | static analysis | ● active (branch candidate) |
 | DAT-081 | static analysis | ● active (branch candidate) |
 | DAT-TITLES-086 | static analysis | ● active (branch candidate) |
-| DAT-101 | static analysis | ● active (branch candidate) |
+| DAT-101 | static analysis | ● active (branch candidate, amended) |
 | DAT-102 | static analysis | ● active (branch candidate) |
 | DAT-103 | static analysis | ● active (branch candidate) |
 | DAT-104 | static analysis | ● active (branch candidate) |
@@ -1256,6 +1258,8 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | DAT-137 | static analysis | ● active (branch candidate) |
 | DAT-141 | static analysis | ● active (branch candidate) |
 | DAT-151 | static analysis | ● active (branch candidate) |
+| DAT-161 | static analysis | ● active (branch candidate) |
+| DAT-162 | static analysis | ● active (branch candidate) |
 
 ## Ledger dialogue
 
@@ -1543,6 +1547,11 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | HERO-329 | static analysis | ● active (branch candidate) |
 | HERO-349 | static analysis | ● active (branch candidate) |
 | HERO-389 | static analysis | ● active (branch candidate) |
+| HERO-394 | static analysis | ● active |
+| HERO-395 | static analysis | ● active |
+| HERO-396 | static analysis | ● active |
+| HERO-397 | static analysis | ● active |
+| HERO-398 | static analysis | ● active |
 
 ## Ledger inv
 
@@ -1555,6 +1564,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | INV-SCOPE-005 | mixed | ● active |
 | INV-016 | static analysis | ● active |
 | INV-026 | static analysis | ● active (branch candidate) |
+| INV-126 | static analysis | ● active (branch candidate) |
 
 ## Ledger item
 
@@ -1641,7 +1651,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | ITEM-PRODUCER-091 | static analysis | ● active |
 | ITEM-STARFLAG-096 | static analysis | ● active |
 | ITEM-STARSURF-097 | static analysis | ● active |
-| ITEM-STARPIX-098 | mixed | ● active |
+| ITEM-STARPIX-098 | static analysis | ● active (amended) |
 | ITEM-STARPHASE-099 | static analysis | ● active |
 | ITEM-STARCOMP-100 | static analysis | ● active |
 | ITEM-WHOLE-128 | static analysis | ● active (amended) |
@@ -1742,7 +1752,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | ITEM-394 | static analysis | ✔ promoted (branch candidate) |
 | ITEM-398 | static analysis | ● active (branch candidate) |
 | ITEM-404 | static analysis | ● active (branch candidate) |
-| ITEM-405 | static analysis | ● active (branch candidate) |
+| ITEM-405 | static analysis | ● active (branch candidate, amended) |
 | ITEM-406 | static analysis | ● active (branch candidate) |
 | ITEM-410 | static analysis | ● active (branch candidate) |
 | ITEM-423 | static analysis | ● active (branch candidate) |
@@ -1752,6 +1762,8 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | ITEM-498 | static analysis | ● active (branch candidate) |
 | ITEM-499 | static analysis | ● active (branch candidate) |
 | ITEM-508 | static analysis | ● active (branch candidate) |
+| ITEM-518 | static analysis | ● active (branch candidate) |
+| ITEM-519 | static analysis | ● active (branch candidate) |
 
 ## Ledger magic
 
@@ -2135,6 +2147,8 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | MAGIC-972 | static analysis | ● active (branch candidate) |
 | MAGIC-992 | static analysis | ● active (branch candidate) |
 | MAGIC-997 | static analysis | ● active (branch candidate) |
+| MAGIC-1077 | static analysis | ● active (branch candidate) |
+| MAGIC-1078 | static analysis | ● active (branch candidate) |
 
 ## Ledger menu
 
@@ -2328,7 +2342,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | MENU-319 | static analysis | ● active |
 | MENU-320 | static analysis | ● active (amended) |
 | MENU-321 | static analysis | ● active (amended) |
-| MENU-322 | static analysis | ● active |
+| MENU-322 | static analysis | ● active (amended) |
 | MENU-424 | static analysis | ✔ promoted |
 | MENU-425 | static analysis | ✔ promoted |
 | MENU-426 | static analysis | ✔ promoted |
@@ -2387,8 +2401,8 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | MENU-555 | static analysis | ✔ promoted |
 | MENU-556 | static analysis | ✔ promoted (amended) |
 | MENU-557 | static analysis | ✔ promoted (amended) |
-| MENU-558 | static analysis | ✔ promoted |
-| MENU-559 | static analysis | ✔ promoted |
+| MENU-558 | static analysis | ✔ promoted (amended) |
+| MENU-559 | static analysis | ✔ promoted (amended) |
 | MENU-542 | static analysis | ● active |
 | MENU-543 | static analysis | ● active |
 | MENU-544 | static analysis | ● active |
@@ -2404,7 +2418,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | MENU-525 | mixed | ✔ promoted |
 | MENU-526 | mixed | ✔ promoted |
 | MENU-580 | static analysis | ● active (branch candidate) |
-| MENU-581 | static analysis | ● active (branch candidate) |
+| MENU-581 | static analysis | ● active (amended, branch candidate) |
 | MENU-582 | static analysis | ● active (amended, branch candidate) |
 | MENU-583 | static analysis | ● active (branch candidate) |
 | MENU-584 | static analysis | ● active (branch candidate) |
@@ -2419,7 +2433,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | MENU-593 | static analysis | ● active (branch candidate) |
 | MENU-594 | static analysis | ● active (branch candidate) |
 | MENU-599 | static analysis | ● active (branch candidate) |
-| MENU-600 | static analysis | ● active (branch candidate) |
+| MENU-600 | static analysis | ● active (amended, branch candidate) |
 | MENU-601 | static analysis | ● active (branch candidate) |
 | MENU-602 | static analysis | ● active (branch candidate) |
 | MENU-603 | static analysis | ● active (branch candidate) |
@@ -2428,8 +2442,8 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | MENU-606 | static analysis | ● active (branch candidate) |
 | MENU-607 | static analysis | ● active (branch candidate) |
 | MENU-614 | static analysis | ● active (branch candidate) |
-| MENU-615 | static analysis | ● active (branch candidate) |
-| MENU-616 | static analysis | ● active (branch candidate) |
+| MENU-615 | static analysis | ● active (amended, branch candidate) |
+| MENU-616 | static analysis | ● active (amended, branch candidate) |
 | MENU-617 | static analysis | ● active (branch candidate) |
 | MENU-624 | static analysis | ● active (branch candidate) |
 | MENU-625 | static analysis | ● active (amended, branch candidate) |
@@ -2447,11 +2461,11 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | MENU-664 | static analysis | ● active (branch candidate) |
 | MENU-679 | static analysis | ● active (branch candidate) |
 | MENU-680 | static analysis | ● active (branch candidate) |
-| MENU-681 | static analysis | ● active (branch candidate) |
+| MENU-681 | static analysis | ● active (branch candidate, amended) |
 | MENU-674 | static analysis | ● active (branch candidate) |
 | MENU-675 | static analysis | ● active (branch candidate) |
 | MENU-676 | static analysis | ● active (branch candidate) |
-| MENU-677 | static analysis | ● active (branch candidate) |
+| MENU-677 | static analysis | ● active (amended, branch candidate) |
 | MENU-678 | static analysis | ● active (branch candidate) |
 | MENU-694 | static analysis | ● active (branch candidate) |
 | MENU-695 | static analysis | ● active (branch candidate) |
@@ -2460,6 +2474,13 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | MENU-691 | static analysis | ● active (branch candidate) |
 | MENU-692 | static analysis | ● active (branch candidate) |
 | MENU-693 | static analysis | ● active (branch candidate) |
+| MENU-704 | static analysis | ● active (branch candidate) |
+| MENU-705 | static analysis | ● active (branch candidate) |
+| MENU-706 | static analysis | ● active (branch candidate) |
+| MENU-699 | static analysis | ● active |
+| MENU-700 | static analysis | ● active |
+| MENU-701 | static analysis | ● active |
+| MENU-703 | static analysis | ● active |
 
 ## Ledger mission
 
@@ -2571,13 +2592,14 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | MISSION-287 | static analysis | ● active (branch candidate) |
 | MISSION-296 | static analysis | ● active (branch candidate) |
 | MISSION-306 | static analysis | ● active (branch candidate) |
-| MISSION-307 | static analysis | ● active (branch candidate) |
+| MISSION-307 | static analysis | ● active (branch candidate, amended) |
 | MISSION-316 | static analysis | ● active (branch candidate) |
 | MISSION-317 | static analysis | ● active (branch candidate) |
 | MISSION-321 | static analysis | ● active (branch candidate) |
 | MISSION-336 | static analysis | ● active (branch candidate) |
 | MISSION-341 | static analysis | ● active (branch candidate) |
 | MISSION-351 | static analysis | ● active (branch candidate) |
+| MISSION-356 | static analysis | ● active |
 
 ## Ledger move
 
@@ -2995,7 +3017,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-ASSET-031 | mixed | ✔ promoted |
 | R2-ASSET-032 | mixed | ✔ promoted |
 | R2-ASSET-033 | static analysis | ✔ promoted |
-| R2-ASSET-674 | static analysis | ● active (branch candidate) |
+| R2-ASSET-674 | static analysis | ● active (amended, branch candidate) |
 | R2-ASSET-680 | mixed | ● active (branch candidate) |
 | R2-ASSET-681 | mixed | ● active (branch candidate) |
 | R2-ASSET-682 | mixed | ● active (branch candidate) |
@@ -3179,16 +3201,16 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-ENGINE-6972 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6973 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6974 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6975 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6975 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6976 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6977 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6978 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6979 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6980 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6981 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6982 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6983 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6984 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6978 | static analysis | ● active (amended, branch candidate) |
+| R2-ENGINE-6979 | static analysis | ● active (amended, branch candidate) |
+| R2-ENGINE-6980 | static analysis | ● active (amended, branch candidate) |
+| R2-ENGINE-6981 | static analysis | ● active (amended, branch candidate) |
+| R2-ENGINE-6982 | static analysis | ● active (amended, branch candidate) |
+| R2-ENGINE-6983 | static analysis | ● active (amended, branch candidate) |
+| R2-ENGINE-6984 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-7000 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-7001 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-7002 | static analysis | ● active (branch candidate) |
@@ -3266,20 +3288,20 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-ENGINE-6945 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6946 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6947 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6948 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6948 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6910 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6911 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6912 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6912 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6913 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6914 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6915 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6916 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6917 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6918 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6919 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6920 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6918 | static analysis | ● active (amended, branch candidate) |
+| R2-ENGINE-6919 | static analysis | ● active (amended, branch candidate) |
+| R2-ENGINE-6920 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6921 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6922 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6922 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6700 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6701 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6702 | static analysis | ● active (branch candidate) |
@@ -3323,11 +3345,11 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-ENGINE-6497 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6498 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6499 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6500 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6500 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6501 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6520 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6521 | static analysis | ● active (amended, branch candidate) |
-| R2-ENGINE-6522 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6522 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6523 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6524 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6525 | static analysis | ● active (branch candidate) |
@@ -3371,7 +3393,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-ENGINE-6556 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6557 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6558 | static analysis | ● active (amended, branch candidate) |
-| R2-ENGINE-6559 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6559 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6560 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6640 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6641 | static analysis | ● active (branch candidate) |
@@ -3404,7 +3426,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-ENGINE-6320 | static analysis | ● active |
 | R2-ENGINE-6321 | static analysis | ● active |
 | R2-ENGINE-6322 | static analysis | ● active (amended) |
-| R2-ENGINE-6323 | static analysis | ● active |
+| R2-ENGINE-6323 | static analysis | ● active (amended) |
 | R2-ENGINE-6324 | static analysis | ● active |
 | R2-ENGINE-6288 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6289 | static analysis | ● active (branch candidate) |
@@ -3434,7 +3456,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-ENGINE-6381 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6382 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6383 | mixed | ● active (branch candidate) |
-| R2-ENGINE-6384 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6384 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6200 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6408 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6409 | static analysis | ● active (branch candidate) |
@@ -3528,8 +3550,8 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-ENGINE-6120 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6121 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6122 | static analysis | ● active (amended, branch candidate) |
-| R2-ENGINE-6123 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6124 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6123 | static analysis | ● active (amended, branch candidate) |
+| R2-ENGINE-6124 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6125 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6126 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6127 | static analysis | ● active (branch candidate) |
@@ -3562,7 +3584,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-ENGINE-6032 | static analysis | ● active |
 | R2-ENGINE-6033 | static analysis | ● active |
 | R2-ENGINE-6034 | static analysis | ● active |
-| R2-ENGINE-6035 | static analysis | ● active |
+| R2-ENGINE-6035 | static analysis | ● active (amended) |
 | R2-ENGINE-6036 | static analysis | ● active |
 | R2-ENGINE-5900 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-5901 | static analysis | ● active (amended, branch candidate) |
@@ -6192,7 +6214,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-ENGINE-5843 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6080 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6081 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6082 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6082 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-6083 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6084 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6085 | static analysis | ● active (branch candidate) |
@@ -6204,7 +6226,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-ENGINE-6091 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6092 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-6093 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-6094 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-6094 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-5960 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-5961 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-5962 | static analysis | ● active (branch candidate) |
@@ -6216,7 +6238,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-ENGINE-5968 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-5969 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-5970 | static analysis | ● active (branch candidate) |
-| R2-ENGINE-5971 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-5971 | static analysis | ● active (amended, branch candidate) |
 | R2-ENGINE-5972 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-5973 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-5974 | static analysis | ● active (branch candidate) |
@@ -6233,6 +6255,17 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-ENGINE-5940 | static analysis | ● active (partially retracted, branch candidate) |
 | R2-ENGINE-5941 | static analysis | ● active (branch candidate) |
 | R2-ENGINE-5942 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-7060 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-7061 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-7062 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-7063 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-7064 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-7065 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-7066 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-7067 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-7068 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-7069 | static analysis | ● active (branch candidate) |
+| R2-ENGINE-7070 | static analysis | ● active (branch candidate) |
 
 ## Ledger rom2-session
 
@@ -6241,7 +6274,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-SESSION-1075 | static analysis | ● active (branch candidate) |
 | R2-SESSION-1076 | static analysis | ● active (branch candidate) |
 | R2-SESSION-1077 | static analysis | ● active (branch candidate) |
-| R2-SESSION-1078 | static analysis | ● active (branch candidate) |
+| R2-SESSION-1078 | static analysis | ● active (amended, branch candidate) |
 | R2-SESSION-1079 | static analysis | ● active (branch candidate) |
 | R2-SESSION-1107 | static analysis | ● active (branch candidate) |
 | R2-SESSION-1091 | static analysis | ● active (branch candidate) |
@@ -6261,11 +6294,11 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-SESSION-1012 | static analysis | ● active (branch candidate) |
 | R2-SESSION-1013 | static analysis | ● active (branch candidate) |
 | R2-SESSION-1014 | static analysis | ● active (branch candidate) |
-| R2-SESSION-1015 | static analysis | ● active (branch candidate) |
+| R2-SESSION-1015 | static analysis | ● active (amended, branch candidate) |
 | R2-SESSION-1016 | static analysis | ● active (branch candidate) |
 | R2-SESSION-1017 | static analysis | ● active (branch candidate) |
 | R2-SESSION-1018 | static analysis | ● active (amended, branch candidate) |
-| R2-SESSION-995 | static analysis | ● active (branch candidate) |
+| R2-SESSION-995 | static analysis | ● active (amended, branch candidate) |
 | R2-SESSION-996 | static analysis | ● active (branch candidate) |
 | R2-SESSION-997 | static analysis | ● active (branch candidate) |
 | R2-SESSION-922 | static analysis | ● active (amended) |
@@ -6525,6 +6558,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | R2-SESSION-672 | static analysis | ● active (amended) |
 | R2-SESSION-890 | static analysis | ● active |
 | R2-SESSION-891 | static analysis | ● active |
+| R2-SESSION-1123 | static analysis | ● active (branch candidate) |
 
 ## Ledger sav
 
@@ -7287,9 +7321,12 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | SAV-2073 | static analysis | ● active (branch candidate) |
 | SAV-2074 | static analysis | ● active (branch candidate) |
 | SAV-2088 | static analysis | ● active (branch candidate) |
-| SAV-2098 | static analysis | ● active (branch candidate) |
+| SAV-2098 | static analysis | ● active (amended, branch candidate) |
 | SAV-2118 | static analysis | ● active (branch candidate) |
 | SAV-2113 | static analysis | ● active (branch candidate) |
+| SAV-2128 | static analysis | ● active (branch candidate) |
+| SAV-2129 | static analysis | ● active (branch candidate) |
+| SAV-2123 | static analysis | ● active |
 
 ## Ledger session
 
@@ -7352,7 +7389,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | SESS-088 | static analysis | ✔ promoted |
 | SESS-090 | static analysis | ✔ promoted |
 | SESS-091 | static analysis | ✔ promoted |
-| SESS-100 | static analysis | ● active (branch candidate) |
+| SESS-100 | static analysis | ● active (branch candidate, amended) |
 | SESS-101 | static analysis | ● active (branch candidate) |
 | SESS-102 | static analysis | ● active (branch candidate, amended) |
 | SESSION-121 | static analysis | ● active (branch candidate) |
@@ -7422,22 +7459,22 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | SESSION-392 | static analysis | ● active (amended, branch candidate) |
 | SESSION-410 | static analysis | ● active (branch candidate) |
 | SESSION-411 | static analysis | ● active (amended, branch candidate) |
-| SESSION-400 | static analysis | ● active (branch candidate) |
+| SESSION-400 | static analysis | ● active (amended, branch candidate) |
 | SESSION-401 | static analysis | ● active (amended, branch candidate) |
 | SESSION-405 | static analysis | ● active (branch candidate) |
 | SESSION-406 | static analysis | ● active (branch candidate) |
 | SESSION-407 | static analysis | ● active (amended, branch candidate) |
 | SESSION-408 | static analysis | ● active (branch candidate, amended) |
-| SESSION-420 | static analysis | ● active (branch candidate) |
-| SESSION-415 | static analysis | ● active (branch candidate) |
+| SESSION-420 | static analysis | ● active (branch candidate, amended) |
+| SESSION-415 | static analysis | ● active (amended, branch candidate) |
 | SESSION-425 | static analysis | ● active (branch candidate) |
 | SESSION-426 | static analysis | ● active (branch candidate) |
 | SESSION-435 | static analysis | ● active (branch candidate) |
-| SESSION-436 | static analysis | ● active (branch candidate) |
+| SESSION-436 | static analysis | ● active (amended, branch candidate) |
 | SESSION-437 | static analysis | ● active (branch candidate) |
 | SESSION-430 | static analysis | ● active (amended, branch candidate) |
 | SESSION-431 | static analysis | ● active (branch candidate) |
-| SESSION-432 | static analysis | ● active (branch candidate) |
+| SESSION-432 | static analysis | ● active (branch candidate, amended) |
 | SESSION-433 | static analysis | ● active (amended, branch candidate) |
 | SESSION-445 | static analysis | ● active (branch candidate) |
 | SESSION-446 | static analysis | ● active (branch candidate) |
@@ -7446,7 +7483,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | SESSION-449 | static analysis | ● active (branch candidate) |
 | SESSION-440 | static analysis | ● active (branch candidate) |
 | SESSION-441 | static analysis | ● active (branch candidate) |
-| SESSION-450 | static analysis | ● active (branch candidate) |
+| SESSION-450 | static analysis | ● active (branch candidate, amended) |
 | SESSION-451 | static analysis | ● active (branch candidate) |
 | SESSION-455 | static analysis | ● active (branch candidate) |
 | SESSION-456 | static analysis | ● active (branch candidate) |
@@ -7467,14 +7504,22 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | SESSION-486 | static analysis | ● active (branch candidate) |
 | SESSION-495 | static analysis | ● active (branch candidate) |
 | SESSION-496 | static analysis | ● active (branch candidate) |
-| SESSION-497 | static analysis | ● active (branch candidate) |
+| SESSION-497 | static analysis | ● active (branch candidate, amended) |
 | SESSION-498 | static analysis | ● active (branch candidate) |
 | SESSION-499 | static analysis | ● active (branch candidate) |
+| SESSION-505 | static analysis | ● active (branch candidate) |
+| SESSION-507 | static analysis | ● active (branch candidate) |
+| SESSION-508 | static analysis | ● active (branch candidate) |
+| SESSION-509 | static analysis | ● active (branch candidate) |
 | SESSION-490 | static analysis | ● active (branch candidate) |
 | SESSION-491 | static analysis | ● active (branch candidate) |
 | SESSION-492 | static analysis | ● active (branch candidate) |
 | SESSION-493 | static analysis | ● active (branch candidate) |
 | SESSION-494 | static analysis | ● active (branch candidate) |
+| SESSION-501 | static analysis | ● active |
+| SESSION-502 | static analysis | ● active |
+| SESSION-503 | static analysis | ● active |
+| SESSION-504 | static analysis | ● active |
 
 ## Ledger shop
 
@@ -7498,7 +7543,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | SHOP-BUY-009 | static analysis | ● active (amended) |
 | SHOP-SELL-010 | static analysis | ● active (amended) |
 | SHOP-PRICE-011 | static analysis | ● active (amended) |
-| SHOP-LIFE-013 | static analysis | ● active |
+| SHOP-LIFE-013 | static analysis | ● active (amended) |
 | SHOP-LIFE-014 | static analysis | ● active (amended) |
 | SHOP-SAVE-015 | static analysis | ● active |
 | SHOP-ENTRY-016 | static analysis | ● active (amended, contested, partially retracted) |
@@ -7788,7 +7833,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | MERC-LEVEL-005 | static analysis | ● active |
 | MERC-CMD-007 | static analysis | ● active (amended) |
 | MERC-DEATH-006 | static analysis | ● active (amended) |
-| MERC-POOL-011 | static analysis | ● active |
+| MERC-POOL-011 | static analysis | ● active (amended) |
 | MERC-POOL-012 | static analysis | ● active |
 | TAVERN-MERCVOICE-008 | mixed | ● active (amended) |
 | TAVERN-ORDER-015 | static analysis | ● active |
@@ -7837,7 +7882,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | TAVERN-150 | static analysis | ✔ promoted |
 | TAVERN-153 | static analysis | ✔ promoted (branch candidate) |
 | TAVERN-166 | static analysis | ● active (branch candidate) |
-| TAVERN-196 | static analysis | ● active (branch candidate) |
+| TAVERN-196 | static analysis | ● active (branch candidate, amended) |
 | TAVERN-197 | static analysis | ● active (branch candidate) |
 | TAVERN-241 | static analysis | ● active (branch candidate) |
 
@@ -8087,6 +8132,9 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | TERR-425 | static analysis | ● active (branch candidate) |
 | TERR-408 | static analysis | ● active (branch candidate) |
 | TERR-438 | static analysis | ● active (branch candidate) |
+| TERR-458 | static analysis | ● active (branch candidate) |
+| TERR-459 | static analysis | ● active (branch candidate) |
+| TERR-460 | static analysis | ● active (branch candidate) |
 
 ## Ledger text
 
@@ -8244,6 +8292,10 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | TEXT-411 | static analysis | ● active (branch candidate) |
 | TEXT-412 | static analysis | ● active (branch candidate) |
 | TEXT-416 | static analysis | ● active (branch candidate) |
+| TEXT-461 | static analysis | ● active (branch candidate) |
+| TEXT-462 | static analysis | ● active (branch candidate) |
+| TEXT-456 | static analysis | ● active |
+| TEXT-457 | static analysis | ● active |
 
 ## Ledger town
 
@@ -8741,7 +8793,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | TRIG-277 | static analysis | ✔ promoted |
 | TRIG-287 | mixed | ✔ promoted |
 | TRIG-291 | static analysis | ● active |
-| TRIG-292 | static analysis | ● active |
+| TRIG-292 | static analysis | ● active (amended) |
 | TRIG-297 | static analysis | ✔ promoted |
 | TRIG-309 | static analysis | ● active (branch candidate, amended) |
 | TRIG-315 | static analysis | ● active (branch candidate) |
@@ -8754,13 +8806,17 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | TRIG-384 | static analysis | ● active (branch candidate) |
 | TRIG-388 | static analysis | ● active (branch candidate) |
 | TRIG-403 | static analysis | ● active (branch candidate) |
+| TRIG-423 | static analysis | ● active (branch candidate) |
+| TRIG-424 | static analysis | ● active (branch candidate) |
+| TRIG-425 | static analysis | ● active (branch candidate) |
+| TRIG-426 | static analysis | ● active (branch candidate) |
 
 ## Ledger unit
 
 | ID | Method | Status |
 |---|---|---|
-| UNIT-T9CTOR-110 | static analysis | ✔ promoted |
-| UNIT-T9LIFE-111 | static analysis | ✔ promoted |
+| UNIT-T9CTOR-110 | static analysis | ✔ promoted (amended) |
+| UNIT-T9LIFE-111 | static analysis | ✔ promoted (amended) |
 | UNIT-STRUCTUSE-090 | static analysis | ✔ promoted |
 | UNIT-STRUCTUSE-091 | static analysis | ✔ promoted (amended) |
 | UNIT-STRUCTCONT-078 | static analysis | ✔ promoted |
@@ -8997,6 +9053,12 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | UNIT-906 | static analysis | ● active (branch candidate) |
 | UNIT-907 | static analysis | ● active (branch candidate) |
 | UNIT-916 | static analysis | ● active (branch candidate) |
+| UNIT-936 | static analysis | ● active (branch candidate) |
+| UNIT-937 | static analysis | ● active (branch candidate) |
+| UNIT-938 | static analysis | ● active (branch candidate) |
+| UNIT-931 | static analysis | ● active |
+| UNIT-932 | static analysis | ● active |
+| UNIT-933 | static analysis | ● active |
 
 ## Ledger video
 
@@ -9069,7 +9131,7 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | VIDEO-078 | static analysis | ● active |
 | VIDEO-079 | static analysis | ● active |
 | VIDEO-SFX-085 | static analysis | ✔ promoted |
-| VIDEO-SFX-086 | static analysis | ✔ promoted |
+| VIDEO-SFX-086 | static analysis | ✔ promoted (amended) |
 | VIDEO-SFX-087 | static analysis | ✔ promoted |
 | VIDEO-SFX-088 | static analysis | ● active |
 | VIDEO-SFX-089 | static analysis | ● active |
@@ -9098,4 +9160,5 @@ Claims labelled: 8930. Observation: 143. Static analysis: 7948. Mixed: 839.
 | VIDEO-170 | static analysis | ● active (branch candidate) |
 | VIDEO-190 | static analysis | ● active (branch candidate) |
 | VIDEO-191 | static analysis | ● active (branch candidate) |
-| VIDEO-205 | static analysis | ● active (branch candidate) |
+| VIDEO-205 | static analysis | ● active (branch candidate, amended) |
+| VIDEO-235 | static analysis | ● active (branch candidate) |

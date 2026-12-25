@@ -625,6 +625,22 @@ buffer, a file, a sample, a channel or the play call show nothing. (SESS-333, Hi
 - First game: a packet can hold 404 step ends at most and counts them in one byte. Play stays far below 256; repeated commands that add a bare step end (0x48 for a player with a hero, 0x4a for one with no unit) can pass it, and that client then lags for good (SESSION-485, High / Medium).
 - First game, network: a line's packets, the free packets, the new and closed lines and the table of connections each have a lock; all other lists are used by the main thread only. A line cannot be closed twice by two threads. A modem close or a failed thread start can stand still (SESSION-486, High; the standstills Medium).
 
+The figure panel installs its own table before preparing its two picture buffers (TAVERN-196).
+
+The login file check reloads records when the new signed time value is greater than the saved value (SESSION-379).
+
+Entry checks the whole connection mark at +0x1050 against zero (SESSION-432).
+
+The width of the changed-field mask selects the record code. Widths one through four select 0x6e, 0x6f, 0x70 and 0x6c respectively (SESSION-497).
+
+The map browser initializes four numeric fields to zero before filling a file entry (SESS-100).
+
+Nine copy slots allocate distinct record layouts. Two use a destination count before copying the source (SESSION-411).
+
+The selected scalar deletion slots call the record end first, then release the receiver only on the low flag bit (SESSION-420).
+
+The record at L25633 sets table L27455. Its end helper, like the other listed end wrappers, installs the common base table (SESSION-450).
+
 ## Dialogs, pages and settings of the client, unread routines (first game)
 
 - First game: titles of music, item names, help text and picture paths are made once at the start and never change. The text of the objectives and the two unit lists of the global map change; nothing of a former game was found to be shown (Medium) (SESSION-490, High / Medium).
@@ -632,3 +648,11 @@ buffer, a file, a sample, a channel or the play call show nothing. (SESS-333, Hi
 - First game screenshot: all memory of a picture is given back when its file could be opened. If it cannot be opened, three bytes per pixel stay lost until the end of the program. If the memory is refused, the copy writes to address 0 and no file is made (as seen: Medium) (SESSION-492, High / Medium).
 - First game, last line of the server console: "monsters" counts all living units on the map, heroes too; corpses and sacks have their own numbers, and a sack counts as one. "cpu" is the time spent in 16 world steps, in ms, divided by 10: a per cent only at 16 steps a second. It is painted once in 16 steps while the window has the focus (Medium) (SESSION-493, High / Medium).
 - First game, diplomacy window: the rows are made anew from the present players at each opening. The old rows stay in memory after a game and are not shown before the next making, so a second network game shows only its own players (Medium) (SESSION-494, High / Medium).
+
+## List traversal and object lifetime
+
+The console iterator follows a connection link before scanning later buckets (SESSION-400). The map page removes one row per iteration and tests the updated count. Advancing the index leaves alternate old rows. The visible effect remains Medium (SESSION-436).
+
+The map page builds four controls. Two construct an object at +0x94, one stores an argument there (SESSION-502). Two four-byte resizers keep storage on a positive shrink and release it at zero (SESSION-504). Four connection pages share conditional deletion, one after an extra array cleanup (SESSION-501). The settings writer submits a protocol dword and a 20-byte serial record (MENU-558).
+
+Two static cleanup callbacks use the receivers from initialization (SESSION-415). A separate cleanup helper removes the list head after processing its nonnull second field (SESSION-503).

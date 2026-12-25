@@ -456,3 +456,5 @@ padding. — SAV-CAMPPROG-071, SAV-599, SAV-600, SAV-602
 ## Readings of routines without a claim (first game)
 
 - First game: a new campaign begun in the same run of the program keeps the documents of the one before; sub-missions, offers and map markers are emptied. A LOAD replaces the documents with those of the file. The page the player then sees was not run (MISSION-261, High / Medium).
+
+The inn formats the working count over the full count and prints the price separately as a signed decimal (MERC-POOL-011).

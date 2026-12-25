@@ -341,3 +341,11 @@ its key with read access, so its effect is Unknown (VIDEO-093).
 - First game: after Alt+Tab the show step sets the mode again and restores the primary surface; the other pictures stay in system memory. The second display class has no part in it (Medium) (VIDEO-190, High / Medium).
 
 - First game: a sound buffer that the system takes away is never restored. The music service tests no answer of a lock or of the play position (fault or silence: Medium) (VIDEO-205, High / Medium).
+
+The sample deletion flag controls release of the outer object after duplicate cleanup (VIDEO-SFX-086).
+
+The fade path takes the first position output without testing the call result. Installation and removal write the same main window field (VIDEO-205).
+
+The movie player clears seven configuration fields at construction and resets five on cleanup (VIDEO-071).
+
+The movie height test uses the second dword of a pair and gets zero for an absent handle (VIDEO-072).

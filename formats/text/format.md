@@ -431,3 +431,7 @@ pixel right and down. — TEXT-326
 
 - First game hover box: its under-picture buffer is 640 by 117, room for 8 lines; no test guards it, and from 9 lines the copy writes before the buffer (Medium what follows). Box and drag frame are never drawn together (TEXT-411, High / Medium).
 - First game: a font picture missing at the start shows the box "FATAL ERROR: can't load" and ends the program; a missing width table (.dat) ends it without the game's box (Medium). A damaged one is used unchecked. The base font never draws (TEXT-412, High / Medium).
+
+## Indexed text storage
+
+Reset empties the embedded array. Final cleanup also destroys it. An indexed copy uses a four-byte source slot (TEXT-456). Three adjacent text members are released in reverse order. Separate helpers clean up a stack argument and a deletable receiver. The initializer at L27690 clears bytes +0x0 and +0x100 and releases nothing (TEXT-457).

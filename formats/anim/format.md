@@ -84,3 +84,12 @@ raised him at once gave no second cry. — ANIM-586 (High / Medium)
 ## Unread routines of the client, sixth part (first game)
 
 - First game: of bodies in one draw plane on one cell one is drawn, the last written: the higher group (id/16 modulo 17), in a group the older. A stage-1 body is in the living units' plane, not in that of later corpses (in play: Medium) (ANIM-670, High / Medium).
+
+Table L10100 supplies the zero selector through slot +0x38 (ANIM-388).
+
+
+## Picture and pointer cleanup
+
+Five derived picture destructors share the same final cleanup (ANIM-651). The pointer object visits four single pointers and an array of eight, skipping nulls, before releasing the text member (ANIM-735).
+
+With zero colours the DIB palette builder leaves the old handle alone and returns zero. With a positive count it reverses the three source channels, sets flags to zero and stores the new handle. The return value is one even for a null result (ANIM-736).

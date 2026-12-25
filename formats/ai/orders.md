@@ -935,7 +935,7 @@ Heal decision claims for this machine: AI-962, AI-963, AI-964, AI-965, AI-966, A
 
 A unit under explicit Retreat (state `0x16`) whose flee walk is refused keeps state `0x16`. The executor tail stores pending kind 0 and calls `R0004`, which strikes or turns toward a hostile inside reach. Without a pick it stores pending kind `0xb` for an AI owner's unit and 0 for a human owner's unit; a human participant's refused member also runs the walker tail's withdrawal after the arm on the same pass. Each Retreat group pass with a positive-health entry in the occupancy square writes the flee move again; whether each such walk is refused again depends on `mover+0x90`, `mover+0x76` and `mover+9`, which are not read for state `0x16`. The install overwrites a patrol or escort command state; the patrol list and the escort fields are not among the stores the install is read to make (AI-1076, AI-659, AI-661, Medium).
 
-A mage's weapon cast ordered at a Building spends no mana and is applied through `R0003`, except for spell id 14, which the admission `R0268` applies over the collector list; what that list holds for a Building target is unread (MAGIC-516, Medium). The four Building constructors install one vtable whose slot targets `+0x2c` and `+0x34` are read as false and true (MAGIC-528), so ids 1 and 13 reach the Building rule, which changes the state words when its result is positive (MAGIC-531); the selector of id 14 loads a pointer at `+0x158` and stores through it, and the id 20 child writes at `+0x144` and `+0x150`, past a Building from the allocation at `L19151` (0x6c bytes) (MAGIC-529, MAGIC-530, Medium). The load's archive creators call no cast-time effect constructor; each has one caller, inside `R0003` (SAV-1459). A point-spell kill credited after the PointEffect tail pays the killing spell's own Sphere (MAGIC-517, Medium).
+A mage's weapon cast ordered at a Building spends no mana and is applied through `R0003`, except for spell id 14, which the admission `R0268` applies over the collector list; what that list holds for a Building target is unread (MAGIC-516, Medium). The four Building constructors install one vtable whose slot targets `+0x2c` and `+0x34` are read as false and true (MAGIC-528), so ids 1 and 13 reach the Building rule, which changes the state words when its result is positive (MAGIC-531); the selector of id 14 loads a pointer at `+0x158` and stores through it, and the id 20 child writes at `+0x144` and `+0x150`, past a Building from the allocation at `L19151` (0x6c bytes) (MAGIC-529, MAGIC-530, Medium). The load's archive creators call no cast-time effect constructor; each has one caller, inside `R0003` (SAV-1459). A point-spell kill credited after the PointEffect tail pays the killing spell's own Sphere (MAGIC-517, Medium). The Building deletion slot starts at R1833. The Token base destructor is R1130 (UNIT-938).
 
 An attack order on a Building by a mage whose weapon carries a Spell is not refused by the guard: reach above 1 reads matrix row 0, which has no zero, and the Building's `vt+0x20` is 0. Fire Arrow and Lightning then take max(B+r-5, 0) hit points with r drawn from 0..S; 11 of the 22 Fire Arrow cells of the Humans table with the mage bit can take 0 (the Generator table holds 4 more, 2 with minimum 0) (Medium, `MAGIC-617`). In a run of the EN original, at one Tower with one hero, a main-view click under the attack cursor built the move order `0x16` (High / Medium, `AI-1232`) and two minimap clicks built no order (Medium, `AI-1233`), so no attack order on a Building was received and the weapon Spell did not strike the Tower (Medium, `MAGIC-622`); group and script orders and other Buildings were not tried.
 
@@ -1630,7 +1630,7 @@ ROM1: a join without the CD mark needs 1, 2, 3 or 4 marked players for 0 to 2, 3
 - First game: the mission pack strip has (screen width - 160)/80 - 1 cells, a whole-number division, in one row: 5, 7 or 9 at 640, 800 or 1024. The Shop has 5 pack cells, 5 table cells and a shelf of 2 by 3 at every size. A unit's pack keeps its scroll place on the unit, not in the grid (INV-026, High / Medium).
 
 - Second game (EN; RU but the weapon) map things go with what they carry (items: Medium). A sack frees its number at once; a unit of kind +0x4a above 1 when settled as fallen, kind 0 or 1 when his body is dust. The lowest free number is next (R2-ENGINE-6527, High / Medium).
-ROM1: ending one of the lists, arrays or tables read here frees only its places; the caller must delete what they point to. Two kinds delete their elements: the spell book its spells, the Data.bin row arrays their rows (UNIT-851, High).
+ROM1: ending one of the lists, arrays or tables read here frees only its places; the caller must delete what they point to. Two kinds delete their elements: the spell book its spells, the Data.bin row arrays their rows (UNIT-851, High). The spell book clears each deleted spell’s slot before the array walks the pointers without reading them and releases the buffer (MAGIC-1077, INV-126).
 
 ROM1: numbers of units, groups, players and structures in a script become pointers once, when the map or a save is loaded. The tables for it are locals and are gone after the load; later no number is looked up (Medium) (TRIG-340, High / Medium).
 
@@ -1736,6 +1736,17 @@ ROM1: LOAD (units, persons, buildings, spells, armour, shields, weapons), a spel
 - First game: when the world is emptied each thing leaves its list before it ends, and an end that reaches map or script tests a pointer that is 0 once these are gone. No double end was found (UNIT-916, High / Medium).
 
 ROM2 EN: the client empties its table of units at once in three places: a join, Back on the character page, the opening of the main menu. That frees no unit; the one shown there is freed next. A number met again finds the same unit (R2-ENGINE-7004, High / Medium).
+The width of the changed-field mask selects the record code. Widths one through four select 0x6e, 0x6f, 0x70 and 0x6c respectively (SESSION-497).
+
+Nine copy slots allocate distinct record layouts. Two use a destination count before copying the source (SESSION-411).
+
+The statistics array cleanup walks backward from count minus one and releases each non-null row before ending the array (MISSION-307).
+
+The record at L25633 sets table L27455. Its end helper, like the other listed end wrappers, installs the common base table (SESSION-450).
+
+- ROM2 EN shop and inn hero insertion passes the previous count as the slot and returns that index. (R2-ENGINE-6979)
+
+- In ROM2 EN the destructor of the holder of worn things (table L27891) deletes each item and zeroes its slot. The holder appears unused (Medium) because the EN section scan found no direct caller of its maker. (R2-ENGINE-6948)
 
 ## Dialogs, pages and settings of the client, unread routines (first game)
 

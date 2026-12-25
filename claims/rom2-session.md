@@ -27,7 +27,7 @@ committed and are reproducible only by running `tools/ghidra/DecompAddrs.java` a
 | R2-SESSION-1075 | ROM2: an EN and an RU program look for the same network games and no version test was found in the join (Medium). 96 of 106 message kinds have one length; the ten with a text do not, and the join holds one: the map's name. | High / Medium | ● active (branch candidate) | [EXP-2395](../experiments/EXP-2395-unread-2q/EXP-2395.md) |
 | R2-SESSION-1076 | ROM2 (EN; class equal in RU): the first 0x9c about clothes that a program which has sent none receives is read 22 bytes short: that person gets no clothes, the rest is taken as messages. The next ones are whole (Medium: play). | High / Medium | ● active (branch candidate) | [EXP-2395](../experiments/EXP-2395-unread-2q/EXP-2395.md) |
 | R2-SESSION-1077 | ROM2 EN: the number that a message object is made with goes out in one case found, the talk (0x91, six sends). The other senders store the number. Records for the map's name and text 0xbf are never freed (1,039 bytes each). | High / Medium | ● active (branch candidate) | [EXP-2395](../experiments/EXP-2395-unread-2q/EXP-2395.md) |
-| R2-SESSION-1078 | ROM2 EN: a leave that still waits at the program's end does no harm. The ended message object keeps a full table of the base class, so one byte 0x97 goes into packets that nobody sends, and the log gets the line about the player. | High / Medium | ● active (branch candidate) | [EXP-2395](../experiments/EXP-2395-unread-2q/EXP-2395.md) |
+| R2-SESSION-1078 | ROM2 EN: a leave that still waits at the program's end does no harm. The ended message object keeps a full table of the base class, so one byte 0x97 goes into packets that nobody sends, and the log gets the line about the player. | High / Medium | ● active (amended, branch candidate) | [EXP-2395](../experiments/EXP-2395-unread-2q/EXP-2395.md), [EXP-2401](../experiments/EXP-2401-families-2a/) |
 | R2-SESSION-1079 | ROM2 (EN = RU): the host's own player gets messages in the same packets as others, handed over in memory, not packed or sent by transport. With the other end gone the packet is dropped, unreported (Medium). | High / Medium | ● active (branch candidate) | [EXP-2395](../experiments/EXP-2395-unread-2q/EXP-2395.md) |
 
 ### R2-SESSION-1075
@@ -123,6 +123,44 @@ EN `allods2.exe`.
 
 **Evidence.** [EXP-2395](../experiments/EXP-2395-unread-2q/EXP-2395.md) question 4; `evidence/reads.tsv` 401, 402; `evidence/twins.tsv`.
 
+**Amended.** [EXP-2401](../experiments/EXP-2401-families-2a/) adds the EN operations below (High for the listed paths). Plain ends call L2.25795, which stores the base table. Each Delete row calls the indicated end first, tests bit 0, conditionally calls L2.07040 and returns the original receiver. The dword sites identify the respective table slots.
+
+| EN entry | Role | EN reference site |
+|---|---|---|
+| L2.25814 | Restore L2.26158 before base end | call L2.26159 |
+| L2.25815 | Restore L2.12459 before base end | call L2.26160 |
+| L2.25813 | Base end for L2.05708 | call L2.26161 |
+| L2.26162 | Base end for L2.01877 | call L2.26163 |
+| L2.26164 | Base end for L2.12203 | call L2.26165 |
+| L2.26166 | Base end for L2.08388 | call L2.26167 |
+| L2.26168 | Base end for L2.07223 | call L2.26169 |
+| L2.26170 | Base end for L2.19645 | call L2.26171 |
+| L2.26172 | Base end for L2.07224 | call L2.26173 |
+| L2.26174 | Base end for L2.22417 | call L2.26175 |
+| L2.26176 | Base end for L2.26177 | call L2.26178 |
+| L2.26179 | Base end for L2.16027 | call L2.26180 |
+| L2.26181 | Base end for L2.26182 | call L2.26183 |
+| L2.26184 | Base end for L2.25810 | call L2.26185 |
+| L2.26186 | Base end for L2.26187 | call L2.26188 |
+| L2.26189 | Base end for L2.25811 | call L2.26190 |
+| L2.26191 | Base end for L2.26192 | call L2.26193 |
+| L2.26194 | Base end for L2.26195 | call L2.26196 |
+| L2.26197 | Base end for L2.24273 | call L2.26198 |
+| L2.25816 | Delete via L2.15793 | dword L2.15797 |
+| L2.26199 | Delete via L2.26164 | dword L2.26200 |
+| L2.26201 | Delete via L2.26166 | dword L2.09471 |
+| L2.26202 | Delete via L2.26168 | dword L2.26203 |
+| L2.26204 | Delete via L2.25814 | dword L2.26158 |
+| L2.26205 | Delete via L2.26174 | dword L2.26206 |
+| L2.26207 | Delete via L2.26179 | dword L2.26208 |
+| L2.26209 | Delete via L2.26181 | dword L2.26210 |
+| L2.26211 | Delete via L2.26184 | dword L2.26212 |
+| L2.26213 | Delete via L2.26197 | dword L2.26214 |
+| L2.26215 | Delete via L2.26172 | dword L2.26216 |
+| L2.26217 | Delete via L2.26170 | dword L2.26218 |
+| L2.26219 | Delete via L2.26189 | dword L2.26220 |
+| L2.26221 | Delete via L2.26191 | dword L2.26222 |
+
 ### R2-SESSION-1079
 
 EN `allods2.exe`; the RU bodies are equal but for `L2.24379`.
@@ -166,7 +204,7 @@ EN `allods2.exe`. The packed part has tag `0x55555555` and holds the counts of k
 
 **Builds on.** R2-SESSION-022, R2-SESSION-512, R2-ENGINE-1271.
 
-**Evidence.** [EXP-2399](../experiments/EXP-2399-unread-2u/EXP-2399.md) question 14; `evidence/reads.tsv` rows 14001 and on; `evidence/pairs.tsv`; `evidence/named-refs.tsv`; `evidence/packed.tsv`.
+**Evidence.** [EXP-2399](../experiments/EXP-2399-unread-2u/EXP-2399.md) question 14; `evidence/reads.tsv` rows 14001 and on; `evidence/pairs.tsv` ([comparison limits](../experiments/EXP-2399-unread-2u/EXP-2399.md#method)); `evidence/named-refs.tsv`; `evidence/packed.tsv`.
 
 ## Second-game saves that cannot be written, a name used twice (EXP-2397)
 
@@ -334,7 +372,7 @@ EN `allods2.exe`. The field +0x2a0 of a connection's record is written by `L2.24
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-1035 | ROM2 EN messages longer than their record: an order never leaves its room; a map part, a word list or an item list reaches other data 2, 2 and 1 bytes past the room. No sender with such a length was found (Medium). | High / Medium | ● active (branch candidate) | [EXP-2390](../experiments/EXP-2390-unread-2l/EXP-2390.md) |
-| R2-SESSION-1036 | ROM2 (EN; RU in part) counted bodies: seven classes write and read alike; class 0x9c is read by the mask of the message before (effect Medium). Three copies take an unset length; no copy was found in play (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2390](../experiments/EXP-2390-unread-2l/EXP-2390.md) |
+| R2-SESSION-1036 | ROM2 (EN; RU in part) counted bodies: seven classes write and read alike; class 0x9c is read by the mask of the message before (effect Medium). Three copies take an unset length; no copy was found in play (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2390](../experiments/EXP-2390-unread-2l/EXP-2390.md), [EXP-2401](../experiments/EXP-2401-families-2a/) |
 | R2-SESSION-1037 | ROM2 (EN; RU in part) packet records: a connection starts with an empty supply, makes a record when it runs out and gives none back until the connection object ends with the program. A read takes only what a record holds. | High / Medium | ● active (branch candidate) | [EXP-2390](../experiments/EXP-2390-unread-2l/EXP-2390.md) |
 | R2-SESSION-1038 | ROM2 EN `passbase.txt`: read at each server start and at a login when its time is later. An empty line after a whole last record makes an empty login and password; that a client can send one is Medium. | High / Medium | ● active (branch candidate) | [EXP-2390](../experiments/EXP-2390-unread-2l/EXP-2390.md) |
 
@@ -395,6 +433,14 @@ EN `allods2.exe`. n is the count; the number of the message is included.
 
 **Evidence.** [EXP-2390](../experiments/EXP-2390-unread-2l/EXP-2390.md); reads 201 to 239; `evidence/twins.tsv`.
 
+**Amended.** [EXP-2401](../experiments/EXP-2401-families-2a/) adds the EN operations below (High for the listed paths). The text path reads +0xe after writing it from the source.
+
+| EN entry | Role | EN reference site |
+|---|---|---|
+| L2.25819 | Table L2.26158, copy byte +9, word +5, dword +0xa, unsigned byte +0xe and that many bytes plus one from +0xf | call L2.26223 |
+| L2.26224 | Install table L2.26216 after L2.12268 | call L2.26225 |
+| L2.26226 | Install table L2.26218 after L2.12268 | call L2.26227 |
+
 ### R2-SESSION-1037
 
 EN `allods2.exe`.
@@ -447,7 +493,7 @@ EN `allods2.exe`. One list, `L2.22551`, lives as long as the program.
 |---|---|---|---|---|
 | R2-SESSION-979 | ROM2 EN, DirectPlay without guaranteed delivery: the game numbers packets, keeps each until its number returns, resends after a set wait or twice the mean delay, reorders early ones. Over 64 KB waiting or too old a packet drops the client. | High / Medium | ● active (branch candidate) | [EXP-2383](../experiments/EXP-2383-unread-2e/EXP-2383.md) |
 | R2-SESSION-980 | ROM2 EN, second network game in a run: a host gets new client records and tables, a joiner only new packet numbers and delay. Connection numbers go on. A joiner's unanswered DirectPlay packets are not cleared and meet the new host (Medium). | High / Medium | ● active (branch candidate) | [EXP-2383](../experiments/EXP-2383-unread-2e/EXP-2383.md) |
-| R2-SESSION-981 | ROM2 messages: each served number has one object, EN 106 numbers, RU 136, over 22 objects. EN: an unserved number is logged and taken as one byte; its body is not skipped, so its bytes are read as next numbers. | High / Medium | ● active (amended, branch candidate) | [EXP-2383](../experiments/EXP-2383-unread-2e/EXP-2383.md) |
+| R2-SESSION-981 | ROM2 messages: each served number has one object, EN 106 numbers, RU 136, over 22 objects. EN: an unserved number is logged and taken as one byte; its body is not skipped, so its bytes are read as next numbers. | High / Medium | ● active (amended, branch candidate) | [EXP-2383](../experiments/EXP-2383-unread-2e/EXP-2383.md), [EXP-2401](../experiments/EXP-2401-families-2a/) |
 
 ### R2-SESSION-979
 
@@ -507,7 +553,7 @@ EN `allods2.exe`, decoder `L2.15719`; RU `L2.09399` for the table. `evidence/num
 - **No class.** For 150 numbers in EN, 0, 1 and 0xc2 to 0xff among them, the arm `L2.15798` hands "Drv: unknown cmd type!" to the log routine `L2.01042`. Then the object of the messages without a body `L2.08900` reads the message: nothing after the number is taken.
 - **The rest of the packet.** Neither the arm nor its callers `L2.16336` and `L2.03122` throw the packet away or look for the end mark. The next byte is taken as a number. If the unknown message had a body, its bytes are read as messages, until the reading happens to fall in step again.
 - **RU has 30 numbers more** and lacks none of EN: 0x10, 0x4e, 0x5a, 0x5b, 0x5c, 0xc2, 0xc3, 0xc8 to 0xd6, 0xd8 to 0xdf. An EN program that got one of these would take it so.
-- **Objects.** Seven of the short routines that make an object at the program's start or register its end were read (`L2.24344`, `L2.24345`, `L2.24346`, `L2.24347`, `L2.24348`, `L2.24349`, `L2.24350`), with nine makers and deleting forms of the classes (`L2.24351`, `L2.24352`, `L2.24353`, `L2.24246`, `L2.24354`, `L2.24355`, `L2.24356`, `L2.24357`, `L2.24358`). None knows a number but the one it is given. The other 58 of this kind that question 12 names were not read.
+- **Objects.** Seven of the short routines that make an object at the program's start or register its end were read (`L2.24344`, `L2.24345`, `L2.24346`, `L2.24347`, `L2.24348`, `L2.24349`, `L2.24350`), with nine makers and deleting forms of the classes (`L2.24351`, `L2.24352`, `L2.24353`, `L2.24246`, `L2.24354`, `L2.24355`, `L2.24356`, `L2.24357`, `L2.24358`). None knows a number but the one it is given. EXP-2383 left the other 58 routines of question 12 unread.
 
 **Confidence.** High for the tables, the EN arm and the one-byte reading. Medium for RU beyond its table: its arm was not read. Medium that the player sees nothing: the log shows a line only with application +0x5d8 equal to 3 (R2-ENGINE-3107).
 
@@ -519,6 +565,32 @@ EN `allods2.exe`, decoder `L2.15719`; RU `L2.09399` for the table. `evidence/num
 
 **Evidence.** [EXP-2383](../experiments/EXP-2383-unread-2e/EXP-2383.md) question 12; `evidence/reads.tsv` 1201 to 1204; `evidence/numbers.tsv`; `evidence/twins.tsv`.
 
+**Amended.** [EXP-2401](../experiments/EXP-2401-families-2a/) adds the EN operations below (High for the listed paths). Each Start calls Make then Register. Make calls Maker on Object. Register passes End to L2.08594. End calls Finalizer on that same Object. Of the 58 previously unread routines, this table covers 36. Other EN windows in EXP-2401 cover 15 more. It does not enumerate decoder cases.
+
+| Start | Make | Register | End | Object | Maker | Finalizer |
+|---|---|---|---|---|---|---|
+| L2.25808 | L2.26228 | L2.24344 | L2.26229 | L2.08900 | L2.12268 | L2.25795 |
+| L2.26230 | L2.24345 | L2.24346 | L2.26231 | L2.05708 | L2.26232 | L2.25813 |
+| L2.26233 | L2.26234 | L2.26235 | L2.26236 | L2.03033 | L2.15790 | L2.15793 |
+| L2.26237 | L2.24347 | L2.26238 | L2.26239 | L2.01877 | L2.25812 | L2.26162 |
+| L2.26240 | L2.26241 | L2.26242 | L2.26243 | L2.12203 | L2.17508 | L2.26164 |
+| L2.26244 | L2.26245 | L2.26246 | L2.26247 | L2.08388 | L2.09472 | L2.26166 |
+| L2.24348 | L2.26248 | L2.26249 | L2.26250 | L2.07223 | L2.26251 | L2.26168 |
+| L2.26252 | L2.26253 | L2.26254 | L2.26255 | L2.00869 | L2.24359 | L2.25814 |
+| L2.26256 | L2.12271 | L2.26257 | L2.24349 | L2.08462 | L2.12267 | L2.25815 |
+| L2.26258 | L2.26259 | L2.26260 | L2.26261 | L2.19645 | L2.26226 | L2.26170 |
+| L2.26262 | L2.26263 | L2.26264 | L2.26265 | L2.07224 | L2.26224 | L2.26172 |
+| L2.26266 | L2.26267 | L2.26268 | L2.26269 | L2.22417 | L2.25785 | L2.26174 |
+| L2.26270 | L2.26271 | L2.26272 | L2.26273 | L2.26177 | L2.24351 | L2.26176 |
+| L2.26274 | L2.26275 | L2.26276 | L2.26277 | L2.16027 | L2.25782 | L2.26179 |
+| L2.26278 | L2.26279 | L2.26280 | L2.26281 | L2.26182 | L2.26282 | L2.26181 |
+| L2.26283 | L2.26284 | L2.24350 | L2.26285 | L2.25810 | L2.25784 | L2.26184 |
+| L2.26286 | L2.26287 | L2.26288 | L2.26289 | L2.26187 | L2.26290 | L2.26186 |
+| L2.26291 | L2.26292 | L2.26293 | L2.26294 | L2.25811 | L2.25783 | L2.26189 |
+| L2.26295 | L2.26296 | L2.26297 | L2.26298 | L2.26192 | L2.24353 | L2.26191 |
+| L2.26299 | L2.26300 | L2.26301 | L2.26302 | L2.26195 | L2.26303 | L2.26194 |
+| L2.25809 | L2.26304 | L2.26305 | L2.26306 | L2.24273 | L2.24352 | L2.26197 |
+
 ## Second-game unread routines from L2.08099 to L2.24113: messages, packets, connection lists (EXP-2387)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -527,7 +599,7 @@ EN `allods2.exe`, decoder `L2.15719`; RU `L2.09399` for the table. `evidence/num
 | R2-SESSION-1012 | ROM2 EN: client and server share each program-long message object, and 13 server arms can refill the one they are handling. Each copies what it needs first and reads nothing of it afterwards, so no order is garbled (Medium). | High / Medium | ● active (branch candidate) | [EXP-2387](../experiments/EXP-2387-unread-2i/EXP-2387.md) |
 | R2-SESSION-1013 | ROM2 EN: the game never packs a packet (Medium) but takes one marked packed. With mark 1 or 2 and bits to unpack it reads address 0, a fault (Medium: not run). Mark 3 or more gives an empty packet. The RU server never packs (Medium). | High / Medium | ● active (branch candidate) | [EXP-2387](../experiments/EXP-2387-unread-2i/EXP-2387.md) |
 | R2-SESSION-1014 | ROM2 EN: the lists of modems, connection kinds, found games and players grow by one record, with no limit and no test for lack of memory. A repeated search frees the list of games, and until it ends the program keeps the old address. | High / Medium | ● active (branch candidate) | [EXP-2387](../experiments/EXP-2387-unread-2i/EXP-2387.md) |
-| R2-SESSION-1015 | ROM2 EN Winsock host: an ended line keeps its place until the host's next pass finds nothing left to send to it; then the place is free for a new client. The new one has another number, so old packets never count as his. | High / Medium | ● active (branch candidate) | [EXP-2387](../experiments/EXP-2387-unread-2i/EXP-2387.md) |
+| R2-SESSION-1015 | ROM2 EN Winsock host: an ended line keeps its place until the host's next pass finds nothing left to send to it; then the place is free for a new client. The new one has another number, so old packets never count as his. | High / Medium | ● active (amended, branch candidate) | [EXP-2387](../experiments/EXP-2387-unread-2i/EXP-2387.md), [EXP-2401](../experiments/EXP-2401-families-2a/) |
 | R2-SESSION-1016 | ROM2 EN: a packet is at most 142 bytes over every kind of connection, by a fixed number. The program can ask the transport what it takes, but nothing calls that routine (Medium: direct references). | High / Medium | ● active (branch candidate) | [EXP-2387](../experiments/EXP-2387-unread-2i/EXP-2387.md) |
 | R2-SESSION-1017 | ROM2 EN: one sender serves four bare messages, given only a number: 0xb7 (map ready), 0xb8 (mission left), 0xaf (host shuts down) to all, 0xb7 and 3 to one joiner. Clients do nothing on 3; the host's own on none of them (Medium). | High / Medium | ● active (branch candidate) | [EXP-2387](../experiments/EXP-2387-unread-2i/EXP-2387.md) |
 | R2-SESSION-1018 | ROM2 EN: another player's unit, unless of a hero's class number, has its clothes sent by 0x9c only while he does not know it; a later change is not told him (Medium). Marks 0xffb of the full state leave out worn slot 3 (+0x214). | High / Medium | ● active (amended, branch candidate) | [EXP-2387](../experiments/EXP-2387-unread-2i/EXP-2387.md) |
@@ -632,6 +704,12 @@ EN `allods2.exe`, kind 4 (Winsock). RU was not read: `L2.19958`, `L2.19960`, `L2
 
 **Evidence.** [EXP-2387](../experiments/EXP-2387-unread-2i/EXP-2387.md) question 8; `evidence/reads.tsv` 801 to 810.
 
+**Amended.** [EXP-2401](../experiments/EXP-2401-families-2a/) adds the EN operations below (High for the listed paths). L2.24378 and L2.24380 branch before further lookup. On failure the send path calls L2.12839 for non-null argument two, calls L2.12688 and returns zero. The predicates are those of R2-ENGINE-3242.
+
+| EN entry | Role | EN reference site |
+|---|---|---|
+| L2.26307 | Resolve ID through L2.12182, return 0 on null else test via L2.12183 | call L2.26308 |
+
 ### R2-SESSION-1016
 
 EN `allods2.exe`; `L2.24381`, `L2.24382` and `L2.24383` have no equal RU body and RU was not read there.
@@ -691,7 +769,7 @@ EN `allods2.exe`; `L2.02683` has no equal RU body as a whole (R2-ENGINE-2657 com
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-995 | ROM2 (EN) save: only units, groups and the cell planes hand lists to a list's own save slot, and those are other lists. None of 46 more list, table and array routines of that kind runs in a SAVE or LOAD (Medium: calls scanned). | High / Medium | ● active (branch candidate) | [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) |
+| R2-SESSION-995 | ROM2 (EN) save: only units, groups and the cell planes hand lists to a list's own save slot, and those are other lists. None of 46 more list, table and array routines of that kind runs in a SAVE or LOAD (Medium: calls scanned). | High / Medium | ● active (amended, branch candidate) | [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md), [EXP-2401](../experiments/EXP-2401-families-2a/) |
 | R2-SESSION-996 | ROM2 (EN = RU) LOAD empties the lists of effects, casters, buildings, sacks and spell effects, then adds one entry per count: an empty reference or an object named twice becomes an entry, a count of 0 or below adds none. | High / Medium | ● active (branch candidate) | [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) |
 | R2-SESSION-997 | ROM2 (EN) `passbase.txt` is read again only when its time is later than at the last login; an older file is passed over. A login while it is missing shuts out all until the server restarts (Medium: no other setter of the name). | High / Medium | ● active (branch candidate) | [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) |
 
@@ -722,6 +800,13 @@ EN `allods2.exe`. `evidence/containers.tsv` lists, for 46 method tables, the sav
 **Builds on.** R2-ENGINE-2880, R2-ENGINE-3080, R2-ENGINE-6126, R2-ENGINE-6319.
 
 **Evidence.** [EXP-2385](../experiments/EXP-2385-unread-2g/EXP-2385.md) question 1; `evidence/containers.tsv`, `evidence/shapes.tsv`, `evidence/reads.tsv` 101 to 122.
+
+**Amended.** [EXP-2401](../experiments/EXP-2401-families-2a/) adds the EN operations below (High for the listed paths). L2.05978 uses L2.24435 with count one. Archive +0x14 bit 0 selects read when set. Refill requests L2.18908 with block count +0x18 and stride 12, chains nodes from last to first, then takes the first. L2.05105 uses the old tail and null as links. This EN entry differs from RU L2.05978 in R2-ENGINE-2394. Invocation by SAVE or LOAD is not inferred.
+
+| EN entry | Role | EN reference site |
+|---|---|---|
+| L2.05978 | Write +0xc then node +8 from head +4 along link 0, or read a count and append each value via L2.05105 | dword L2.26309 |
+| L2.26310 | Refill empty free list +0x10 from block +0x14, take a node, set links +4 and 0, increment +0xc, initialize payload +8 | call L2.26311 |
 
 ### R2-SESSION-996
 
@@ -970,7 +1055,7 @@ The player and group are places in the file, from 0. Dword +0x24 is the mean fin
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | R2-SESSION-938 | ROM2 (EN = RU) save: the unpacker stops only by the packed length. No run is held to the room its own head word gives, none to the end of the block, so a damaged save can write past its buffer (what follows: Unknown). | High / Medium | ● active (branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
-| R2-SESSION-939 | ROM2 EN messages: 15 of 23 classes have a fixed length, 1 to 159 bytes with the number; the line carries no length. A copy made by the class loses the body in five classes; no copy was found in play (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
+| R2-SESSION-939 | ROM2 EN messages: 15 of 23 classes have a fixed length, 1 to 159 bytes with the number; the line carries no length. A copy made by the class loses the body in five classes; no copy was found in play (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md), [EXP-2401](../experiments/EXP-2401-families-2a/) |
 | R2-SESSION-940 | ROM2 (EN; RU in part): one packet can close at most 29 batches, so its one-byte count of end marks cannot wrap; no limit on the waiting list was found (Medium). Bytes and marks are taken strictly in the order of the list. | High / Medium | ● active (branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
 | R2-SESSION-941 | ROM2 (EN = RU) LOAD: at all 19 places read, the object behind a reference must be of the place's class or built on it, else archive error 6; a number past the list gives 5. An empty reference passes everywhere; a unit list then faults. | High / Medium | ● active (amended, branch candidate) | [EXP-2378](../experiments/EXP-2378-unread-world-2b/EXP-2378.md) |
 
@@ -1030,6 +1115,26 @@ EN `allods2.exe`. `evidence/messages.tsv` holds all classes with maker, length, 
 **Amended.** R2-SESSION-1043: the search for copies of messages was widened to the whole program and found none either (Medium: calls through a stored address are outside it).
 
 **Amended.** R2-SESSION-1036: the copies of the map part, the character file and the word list take their length from the new object, where it is not set.
+
+**Amended.** [EXP-2401](../experiments/EXP-2401-families-2a/) adds the EN operations below (High for the listed paths). Except for the base copy, these constructors first call L2.12268, which clears bytes +4 through +9. Byte counts denote transfers between source and destination +9 through L2.04443. The other rows give additional initial values.
+
+| EN entry | Role | EN reference site |
+|---|---|---|
+| L2.25817 | Set table L2.16383 directly and copy one byte at +9 | call L2.26312 |
+| L2.26232 | Table L2.26313, zero word +0xa | call L2.26314 |
+| L2.25812 | Table L2.26315, zero bytes +0xc/+0xd and words +0xe/+0x10, set word +0x12 to one | call L2.26316 |
+| L2.25818 | Table L2.09471, L2.00024 gives 9 bytes | call L2.26317 |
+| L2.26251 | Table L2.26203, zero dword +0xa | call L2.26318 |
+| L2.26319 | Table L2.26203, L2.25754 gives 5 bytes | call L2.26320 |
+| L2.26321 | Table L2.26206, L2.25755 gives 5 bytes | call L2.26322 |
+| L2.26323 | Table L2.26324, L2.00025 gives 9 bytes | call L2.26325 |
+| L2.26326 | Table L2.26208, L2.25756 gives 8 bytes | call L2.26327 |
+| L2.26282 | Table L2.26210, zero byte +0xc | call L2.26328 |
+| L2.26329 | Table L2.26210, L2.25757 gives 4 bytes | call L2.26330 |
+| L2.26331 | Table L2.26212, L2.25758 gives 19 bytes | call L2.26332 |
+| L2.26290 | Table L2.26333, zero word +0xc | call L2.26334 |
+| L2.25821 | Table L2.26220, immediate 5 bytes | call L2.26335 |
+| L2.25822 | Table L2.26222, immediate 5 bytes | call L2.26336 |
 
 ### R2-SESSION-940
 
@@ -9125,3 +9230,23 @@ section is removed and the other checksums kept; join and record whether the joi
 **Evidence.** [EXP-2322](../experiments/EXP-2322-rom2-epic134-r4/EXP-2322.md) Q100; pass 01; EXP-2052
 `out/code/listings/en-charfile-server.txt`; EXP-2248 `evidence/native/07-ru-srv/code-L2.12154.txt`; EXP-2303
 `evidence/native/08/code-L2.08681.txt`.
+
+## ROM2 EN archive arrays
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-1123 | ROM2 EN archive arrays: two handlers transfer a count followed by one block, with four bytes or one byte per entry according to the handler. | High | ● active (branch candidate) | [EXP-2401](../experiments/EXP-2401-families-2a/) |
+
+### R2-SESSION-1123
+
+Both array entries pass through L2.02232. With archive +0x14 bit 0 clear, L2.01537 returns 1 and L2.04220 writes count +8. Otherwise L2.04177 reads the count for the resize. The transfer uses data +4 and count +8 with L2.01538 for output or L2.01539 for input. A count below 65535 fits one word. At or above it, the writer puts 0xffff then the dword.
+
+| EN entry | Role | EN reference site |
+|---|---|---|
+| L2.26337 | Read resize L2.24034(count,−1), transfer count × 4 bytes via L2.26338 | dword L2.26339 |
+| L2.09129 | Read resize L2.24225(count,−1), transfer count bytes via L2.24224 | dword L2.26340 |
+| L2.26341 | Dword output for extended count, call L2.26342 when cursor + 4 exceeds end, store and advance +0x24 by four | call L2.26343 |
+
+**Confidence.** Both movers test direction. Only L2.26338 scales the count by four before calling the buffered transfer.
+
+**Unknown.** Which document operations dispatch through the two stored addresses, and short-read handling.
