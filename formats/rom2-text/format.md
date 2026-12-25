@@ -696,3 +696,9 @@ EN reason 1 selects the preceding heap dword even for unit 32. The body depends 
 EN at 1024 by 768 uses (268,268) to (756,500) for the signpost page in either selection. Frame layout uses right 748 and bottom 492. (High / Medium, R2-ENGINE-608)
 
 - Second game: the line under a key letter is one pixel longer than the letter and one shorter than the step to the next (R2-ENGINE-6917, High).
+- Second game: Ctrl+T shows a joined client a box `Traffic (IN)` with the present, mean and highest rate in bps; it changes no pointer (EN) (R2-ENGINE-7493, R2-ENGINE-1180, R2-ENGINE-1195, R2-ENGINE-4176, High).
+- Second game: Alt+U counts the units of the world's list, standing and fallen; the dead, units off the map and buildings are not in it, and idle and group choices take their candidates from the same list (R2-ENGINE-5551, R2-ENGINE-5051, High).
+- Second game: key E selects every unit of the player on the map, with fliers, summoned and fallen ones, and drops all else; an ally's units, the dead and those inside a shop are left out (R2-ENGINE-7517, R2-ENGINE-1180, High).
+
+- Second game: a character file is written without a word; no use asks for the text row for it by a fixed number (Medium: computed rows) (R2-ENGINE-7540, High / Medium).
+- Second game: a click order for a sack that is gone is dropped without a word to any player; the unit gets a new group and goes on with what it did (R2-ENGINE-7566, R2-ENGINE-2977, R2-ENGINE-7007, High).

@@ -513,6 +513,12 @@ their current fractions until teardown. Motion exclusion is High; composed
 body/occupancy outcomes and callback effects are bounded separately.
 — MOVE-133, MOVE-096
 
+In the first game a unit felled in mid-step closes two cells to the dynamic search: the
+cell it stands in, until its teardown, and its claim, the next cell before the border or
+the old cell after it, until the teardown or an earlier recompute of that cell. A SAVE
+carries both. Raised past the border it leaves the claimed cell
+closed (Medium). — MOVE-641
+
 Teardown releases the footprint at that stored cell and calls the recentre
 helper: the fractions become `0x80/0x80`, without changing the stored cell or
 returning to the transit source. Claim clear runs only after every footprint

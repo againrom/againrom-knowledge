@@ -359,7 +359,7 @@ opaque direct fields and the first computed ticks are unresolved. A different
 route input independent of shape is not established by a fixed-bytes crossing;
 the loader can select resume/fresh construction from SAV shape itself.
 — SAV-RECON-268 (its universal Human saved-row clause is partially retracted;
-Human binding follows SAV-ACTORBIND-544), SAV-RECON-269, SAV-RECON-270,
+Human binding follows SAV-ACTORBIND-544, its effects SAV-2198), SAV-RECON-269, SAV-RECON-270,
 SAV-SUFF-302, SAV-SUFF-303
 
 ## Actor crossing and local cell refusal

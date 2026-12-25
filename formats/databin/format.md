@@ -152,6 +152,10 @@ can differ. Preserve the values of the selected definition source.
 — DAT-HUMANS-008 (unconditional slot-16 overwrite clause partially retracted;
 23-slot map retained)
 
+The whole difference between the two files is 16 bytes in nine Humans rows: `typeID` is 3 in EN and 4 in RU in rows 54, 67, 80, 93, 159, 162, 165
+and 168; `face` is 1 and 29 in the last four; skill slots 11, 13, 14 and 15 of row 215 are 99 and 0.
+— UNIT-772
+
 The Buildings presence mask is consumed as `(row*width+col)&31`, with byte width/height and a
 32-bit mask; it is not an arbitrary-size bitset. Registration visits only its set positions and
 can stop at the first occupied Building slot. The declared rectangle therefore does not prove

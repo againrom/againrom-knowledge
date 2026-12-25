@@ -2135,7 +2135,7 @@ Blind spot 2: the orphan hit has **no containing function**, `callto:L00316` →
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | AI-CMD-032 | The player's order vocabulary is nineteen slots of which four are empty, and it is a different table from the session's. | High / Medium | ● active | [EXP-0090](../experiments/EXP-0090-commands/) |
-| AI-CMD-033 | Every player order builds a brand-new group at group order 0 — so `grpAI+0x20 == 0` is not a precondition the player must arrange, it is what the dispatcher establishes… | High / Medium | ● active (amended) | [EXP-0090](../experiments/EXP-0090-commands/) |
+| AI-CMD-033 | Every player order builds a brand-new group at group order 0 — so `grpAI+0x20 == 0` is not a precondition the player must arrange, it is what the dispatcher establishes… | High / Medium | ● active (amended) | [EXP-0090](../experiments/EXP-0090-commands/), [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
 | AI-PROGRESS-034 | `R0016` is the per-actor order-progress routine, it has two switches, and it is the bridge from the order object to the actor's act state. | High / Medium | ● active (amended, superseded) | [EXP-0090](../experiments/EXP-0090-commands/), [EXP-0179](../experiments/EXP-0179-effect-action/) |
 | AI-DEAD-035 | Two routines sweep every actor in the world with no group test, and neither is reachable — positively, not for want of looking. | High | ● active | [EXP-0090](../experiments/EXP-0090-commands/) |
 
@@ -2158,6 +2158,8 @@ From each order routine's own final store: **guard leaves 1** (`L00314`), **aggr
 **Confidence.** High (the allocation chain, the constructor's zero and each routine's final `+0x20` and `actor+0x50` stores are all named instructions, and the stored register is zero in every routine quoted, each zeroing it at its own head) / **Medium** that the family split is complete: it rests on each routine's *last* `+0x20` store in program order, which cannot see a store made by a callee this experiment did not read
 
 **Amended.** Cleanup scope, see `retracted.md` and `SAV-GRPCMD-578`. Every-rejected-Group cleanup clause only: A rejected old Group is removed/deleted, then `L00536` jumps directly to allocation at `L00537`; at most the first rejected Group is deleted in that invocation (narrowed, EXP-0291). `retracted.md` holds the full entries.
+
+**Amended.** EXP-0813. A second equal Guard, Stand Ground or Retreat goes the same way as the first, with a new Group; `AI-1838` lists the words that get new values and those that are kept.
 
 ### AI-PROGRESS-034
 
@@ -3449,7 +3451,7 @@ This experiment reads them the same way and adds the population: `R0346` has 85 
 | AI-CURSOR-227 | Two clauses of `AI-CURSOR-052` are refuted. The hostility bit `0x4` is tested alone at two addresses, and at one of them it selects `attack` with no modifier key held; and the Alt latch does not force `move` "regardless". | High | ● active | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
 | AI-CURSOR-228 | The selection local (frame offset -0x28) of `R0219` has 48 writers, and on entry to the modifier cascade at `L00633` it holds `cast` or `move`, never the zero it was initialised to. | High | ● active | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
 | AI-CURSOR-229 | `R0219`'s first cascade has four gates, a `cast` default and three replacements, two of them driven by three parallel 24-entry boolean tables. Its own default and one of its gates read as a cast-target test, at Medium. | High / Medium / Unknown | ● active (amended) | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
-| AI-CURSOR-230 | Five replacements run after the ordinary cascade of `R0219` in a fixed order and four of the five after the first cascade, and the last two are this routine's own use of the held-item cursor that `AI-CURSOR-192` left unread. | High | ● active | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
+| AI-CURSOR-230 | Five replacements run after the ordinary cascade of `R0219` in a fixed order and four of the five after the first cascade, and the last two are this routine's own use of the held-item cursor that `AI-CURSOR-192` left unread. | High | ● active (amended) | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 | AI-CURSOR-231 | The hover hit test's capability mask has exactly seven bits. Bit `0x400` is set when the four corners of the hovered cell do not OR to `0xc000` and bit `0x40` when they do and the cell carries a drawable on the `CMapView+0x98` plane.… | High / Medium / Unknown | ● active (amended) | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
 | AI-CURSOR-232 | The mission view of the `AI-CURSOR` and `AI-PANEL` rows and the `CMapView` of the `TERR` rows are one object. `AI-CURSOR-208`'s unidentified widget rectangle is read from the map's own grid fields. | High / Medium | ● active | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/) |
 | AI-CURSOR-233 | `R0219` has one `RET` and exactly four exits that call no cursor adapter, so `AI-CURSOR-193`'s exit enumeration is now complete for this routine; and its entry gate is an equality test against a field `TOWN-352` reads as a bitmask. | High / Medium | ● active (amended, partially retracted) | [EXP-0218](../experiments/EXP-0218-hover-cursor-cascades/), [EXP-0219](../experiments/EXP-0219-mapview-panel-messages/) |
@@ -3503,7 +3505,9 @@ In order: (1) `L01572`-`L01545`, the marquee, which runs on the ordinary-cascade
 
 `R0376`, called twice for the two differences, is five instructions (`R0376`-`L01578`) and is `abs`. The three imports behind the indirect calls are `PtInRect` `[L01178]`, `IsRectEmpty` `[L01579]` and `CopyRect` `[L01508]`, resolved from the PE import directory rather than by name guess. This makes `R0219` the eighth of `AI-CURSOR-192`'s thirteen `+0x3d8` routines to be read; the five not read are `L01288`, `R0341`, `R0343`, `L01289` and `L01290`
 
-**Confidence.** High for the order and the five replacements. The live alternative excluded is that they are arms of one chain rather than a sequence: each is a separate `CMP`/`JZ` whose taken and not-taken edges both converge on the next test, which the extracted predecessor set shows directly, so a later replacement overwrites an earlier one rather than being skipped by it. What is **not** established: what `R0375`'s children 2 and 3 are on the mission view. `TOWN-347` reads the same accessor with the same two indices on the town screen, and whether those are the same widgets was not tested
+**Confidence.** High for the order and the five replacements. The live alternative excluded is that they are arms of one chain rather than a sequence: each is a separate `CMP`/`JZ` whose taken and not-taken edges both converge on the next test, which the extracted predecessor set shows directly, so a later replacement overwrites an earlier one rather than being skipped by it. What children 2 and 3 are on the mission view is closed by EXP-0815, below.
+
+**Amended.** EXP-0815. Child 2 is the pack grid (constructor `L09896`, object `T+0xe8`), child 3 the spell book (`R0083`, `T+0xec`). Each is a child of the map view only while it is open. Over either rectangle the pointer becomes the default one, and a held thing then replaces it. High (`ANIM-388`).
 
 ### AI-CURSOR-231
 
@@ -10699,7 +10703,7 @@ the remaining overlap/address-formation population and computed write routes.
 |---|---|---|---|---|
 | AI-750 | After a pursued unit's Teleport, each Guard pursuer's order record keeps its kind (5 in B1 and B2), the actor as target, its post cell and assigned target; no field takes a cell for the target (EN original, three relocations). | High / Medium | ✔ promoted (branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/) |
 | AI-751 | Of four Guard pursuers that still saw the teleported unit, three walked on and one held the target without a step; the three Mover goals took the new cell 17 to 51 sub-ticks later (EN, hops of 2 and 3 cells). | Medium | ✔ promoted (branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/) |
-| AI-752 | A Guard group drops the hero on a pass where no member sees it: kind 1 to each post, assigned target 0, `ord+0x0c` kept; three EN drops all preceded the relocation, so a teleport out of sight is Unknown. | Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/) |
+| AI-752 | A Guard group drops the hero on a pass where no member sees it: kind 1 to each post, target 0, `ord+0x0c` kept. A far teleport did the same to a mage once (`AI-1843`, Medium); what the members saw was not logged. | Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
 | AI-753 | A pursuer struck before the target teleports keeps the pre-teleport cell in `ord+0x58` until the next blow, its stamp count continuing; sight at a pass is not a function of the offset alone (EN, Guard). | Medium | ✔ promoted (branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/) |
 | AI-754 | After a teleport from out of sight into a Guard group's sight, the group engaged at the first group pass, 6 sub-ticks after the relocation (EN, one observation). | Medium | ✔ promoted (amended, branch candidate) | [EXP-0621](../experiments/EXP-0621-teleport-pursuit/), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
 
@@ -10759,11 +10763,12 @@ and the member's own update, and the writer was not watched.
 
 This matches the Guard pass of AI-740: a member with no winner walks to its post.
 
-**Confidence.** Medium for the drop by sight loss (three drops, one mechanism). Unknown for a
-teleport out of sight: each drop came 3 to 20 sub-ticks before the relocation.
+**Confidence.** Medium for the drop by sight loss (three drops, one mechanism). Medium for a far
+teleport (`AI-1843`); the three drops here each came 3 to 20 sub-ticks before the relocation.
 
-**Unknown.** A lone pursuer on open ground that keeps sight until a relocation timed before the
-next group pass settles the out-of-sight case.
+**Amended.** EXP-0814: a mage who teleported 14 cells away was dropped at the pass of the same sub-tick (`AI-1843`; one case; sight not logged).
+
+**Unknown.** Whether the members saw the mage at that pass in `AI-1843`.
 
 ### AI-753
 
@@ -11291,7 +11296,7 @@ pass.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | AI-784 | Caster cast decisions, rel32 and dword census of 14 entries in the EN image (RU same SHA256): `R0113` and `R0015` have 8 sites each, `R0394` one; `R2211`, `R2212`, `R1048`, `L14879` and `L14880` none. | High / Medium | ● active (branch candidate) | [EXP-0643](../experiments/EXP-0643-rom1-mage-support/EXP-0643.md) |
-| AI-785 | `R0113` (computer mage, Heal in book, mana above 10) heals itself when damaged, else the first kept unit below maximum health within Heal's 6 cells, else calls the buff tail `R0394`. | High / Medium | ● active (branch candidate, amended) | [EXP-0643](../experiments/EXP-0643-rom1-mage-support/EXP-0643.md) |
+| AI-785 | `R0113` (computer mage, Heal in book, mana above 10) heals itself when its health differs from its maximum, else the first kept unit below maximum health within Heal's 6 cells, else calls the buff tail `R0394`. | High / Medium | ● active (branch candidate, amended) | [EXP-0643](../experiments/EXP-0643-rom1-mage-support/EXP-0643.md), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 | AI-786 | `R0394` draws one kept unit; a unit of the caster's own Player, caster mana full, gets an affordable non-Heal Defensive spell drawn with equal weight up to the modulus, if its Effects bit is clear; an empty draw can cast Slow. | High / Medium | ● active (branch candidate, amended) | [EXP-0643](../experiments/EXP-0643-rom1-mage-support/EXP-0643.md) |
 | AI-787 | `R0018` searches for a target only when passed none; of its 13 sites only the state-0xd re-issue `L14884` can pass a null target with a Defensive spell, so its ally search is not shown reachable. | Medium | ● active (branch candidate) | [EXP-0643](../experiments/EXP-0643-rom1-mage-support/EXP-0643.md) |
 | AI-788 | Of 28 spell rows the 17 non-Defensive go at enemies (Slow also at an own unit); Heal at the caster and units the diplomacy filter keeps (which Players: Medium); the other 10 Defensive rows at own-Player units, 4 also at the caster by slot. | High / Medium | ● active (branch candidate, amended) | [EXP-0643](../experiments/EXP-0643-rom1-mage-support/EXP-0643.md) |
@@ -11375,6 +11380,8 @@ its own Player, one of an allied computer Player and one neutral within 6 cells:
 `ord+0x28` after each pass.
 
 **Amended.** `AI-800` reads the block builder `R0020`: it has no identity test and the caster's cell is the block's centre cell, so the caster can be in the list this routine walks and hands to `R0394`; whether `R0034` and `R0035` pass the caster's cell is Medium.
+
+**Amended.** EXP-0815. "Damaged" in the headline was too narrow: the test at `L17510` is for a difference, so a computer mage above his maximum heals himself too. `R0015` has the same test. High.
 
 ### AI-786
 
@@ -12149,7 +12156,7 @@ Evidence is a static read of the EN `rom.exe` (the RU image has the same SHA-256
 |---|---|---|---|---|
 | AI-1111 | An attack order moves exactly the resolved selected actors into one fresh order-0 Group; a living member leaves it only by a later add, join, stock rebuild, discard or R2284, whose Group destructor deletes members. | High / Medium | ● active | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/) |
 | AI-1112 | A latched refused member strikes a hostile only after a group-pass pick, a cycling one on its next refusal; a found route keeps its tail in mover+0x76, a claim release unlatches; Wimpy stores ord+8 = 1, not actor+0x50. | High / Medium | ● active (amended) | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/) |
-| AI-1113 | Under orders 3 and 5 a human participant's member with no group target gets only the heal branch (pending 0, or pending 8 on itself or the first damaged ally); order 5 takes the Move arm when the candidate count is 0. | High / Medium | ● active (amended) | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/) |
+| AI-1113 | Under orders 3 and 5 a human participant's member with no group target gets only the heal branch (pending 0, or pending 8 on itself or the first damaged ally); order 5 takes the Move arm when the candidate count is 0. | High / Medium | ● active (amended) | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 | AI-1114 | A dead victim keeps owner +0x14; the first AI call reading its action word is an attacker's R0008 at the next AI slot (counter route R0147, Medium); the drop R1132 zeroes owner, sets health -50, no action 0x10. | High / Medium | ● active | [EXP-0676](../experiments/EXP-0676-rom1-city-save-orders/) |
 
 ### AI-1111
@@ -12213,7 +12220,7 @@ Composed from published bodies and the committed dispatcher listing EXP-0451 `ev
   The group walker tail follows at `L00483` (`AI-661`).
 - Order 5 arm, `R0026` (`AI-332`, `AI-SWARM2GATE-107`; the order 5 addresses are from `AI-SWARM2GATE-107` and `AI-332`, not from the committed listing). With a nonzero candidate count `+0xbb4`, it walks the members with the same three branches (`L00775`, `L01708`, `L01028`). With a zero count it walks no member and calls the order 4 arm `R0154` (`L00463`). That arm re-issues the walk to `ord+0xa` (`ord+8` = 1) for a member with `ord+0x50` = 0, latches a member standing on `mover+0x76` after a refusal, and runs the acquisition `R0022` once `ord+0x50` = 1 (`AI-660`, `AI-658`). The acquisition stores `ord+8` = 6 and a victim within reach. With no pick, a human participant's member gets `ord+8` = 0 through `R0015` (`AI-886`, `AI-349`).
 - No target. A human participant's member with no group-assigned target therefore gets only the heal branch, while the candidate count is above 0. Order 5 then stores no walk and no engage; the member's `ord+8` is what `R0015` stores. When the candidate count is 0 (the count includes corpses, `AI-GROUPSEE-068`, `AI-SWARM2GATE-107`), order 5 becomes the Move arm. Order 3 never takes the Move arm: it runs the heal branch whatever the candidate count.
-- Heal branch, `R0015` (`AI-349`, `AI-964`, `AI-968`, `AI-969`, `AI-789`). It stores `ord+8` = 0 and returns in five cases: no spell book (`actor+0x140` = 0); mana word `+0x9a` = 0; mana not above the floor word `+0xa0`, which is a percentage of maximum mana set by `Player+0x58` (constructor default 95); no Heal (spell id 6) in the book; or no ally scan candidate below 1.0. With its own health below maximum it heals itself: `ord+0x60` = 1, then `R0018(actor, actor, spell)`. Otherwise it scans the candidates around its cell within the spell's byte range `spell+9`, filtered by diplomacy (`R0021`). It takes the first candidate in list order whose integer quotient `+0x94 / +0x96` is 0 (health below maximum) and whose `+0x98` is nonzero, and calls `R0018` with it. `R0018` stores `ord+8` = 8, `ord+0x28` = target, `ord+0x30` = spell and `ord+0x14` = the spell range. It stores no `ord+9`, `ord+0xa` or `ord+0xc`. The executor then installs the cast from pending 8. The cast admission refuses a caster whose mana is below the cost and otherwise subtracts it (`AI-967`). The cast runs at progress 2 (`AI-667`). The branch runs once per group pass and compares no spell cost before the install.
+- Heal branch, `R0015` (`AI-349`, `AI-964`, `AI-968`, `AI-969`, `AI-789`). It stores `ord+8` = 0 and returns in five cases: no spell book (`actor+0x140` = 0); mana word `+0x9a` = 0; mana not above the floor word `+0xa0`, which is a percentage of maximum mana set by `Player+0x58` (constructor default 95); no Heal (spell id 6) in the book; or no ally scan candidate below 1.0. With its own health different from its maximum it heals itself: `ord+0x60` = 1, then `R0018(actor, actor, spell)`. Otherwise it scans the candidates around its cell within the spell's byte range `spell+9`, filtered by diplomacy (`R0021`). It takes the first candidate in list order whose integer quotient `+0x94 / +0x96` is 0 (health below maximum) and whose `+0x98` is nonzero, and calls `R0018` with it. `R0018` stores `ord+8` = 8, `ord+0x28` = target, `ord+0x30` = spell and `ord+0x14` = the spell range. It stores no `ord+9`, `ord+0xa` or `ord+0xc`. The executor then installs the cast from pending 8. The cast admission refuses a caster whose mana is below the cost and otherwise subtracts it (`AI-967`). The cast runs at progress 2 (`AI-667`). The branch runs once per group pass and compares no spell cost before the install.
 - After the arm. The walker tail runs for every member and can replace `ord+8` with a flee walk below the Withdraw or Wimpy bound (`AI-661`, `AI-383`). The stop routines of the setters leave a running strike's progress (`AI-381`, `AI-632`).
 
 **Confidence.** High for the order 3 arm's branches, which are instructions in the committed listing, and for the bodies cited. Medium for the composed per-pass behaviour, for three reasons. First, which members `R0153` gives a nonzero `ord+0x20` is not read here (the candidate build `R0110` is unread, `AI-662`). Second, `Player+0x28` per controller is taken from `AI-633` at Medium. Third, no native run of either order was observed.
@@ -12226,6 +12233,8 @@ Composed from published bodies and the committed dispatcher listing EXP-0451 `ev
 there; the Unknown above is answered statically: under order 5 every member is assigned while a candidate exists,
 except a melee member whose domain row vetoes every candidate; under order 3 only a member with a candidate within
 its reach; the owner enters neither scorer.
+
+**Amended.** EXP-0815. The wording of `MENU-221` is right: the test is "differs from the maximum" (`L24226`, `L00060`), so health above the maximum also leads to the heal of himself. An ally above his maximum has quotient 1 or more and is not picked. High.
 
 ### AI-1114
 
@@ -17051,3 +17060,58 @@ Windows `q1-*` of `evidence/windows.tsv`; census `q1-callers`.
 **Confidence.** High: the press, the release, the hover choice and the click handler are read whole.
 
 **Extends.** `AI-CURSOR-052`, `AI-CURSOR-126`. **Amends.** `AI-INPUT-121`, `AI-CLICK-050`.
+
+## An order given a second time (EXP-0813)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1838 | ROM1: an equal second Guard, Stand Ground or Retreat builds a new Group and stores the members' order words again. Guard and Stand Ground take the home cells of now; Guard also centre and radii, and clears its latch and counter. | High | ✔ promoted | [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
+
+### AI-1838
+
+The prologue `R0061` to `L00533` does not look at the order the units hold. It makes a new Group with zeroed order block (`R0150`), moves the named units into it and calls the setter:
+Retreat `R0103`, Guard `R0125`, Stand Ground `R0060`. Units of the old Group that are not named stay in it.
+
+| Word | Guard | Stand Ground | Retreat |
+|---|---|---|---|
+| Group order `+0x20` | 1 | 3 | 0 |
+| centre `+0x24`, `+0x28`, post `+0x00` | mean of the places of now | 0 | 0 |
+| radii `+0x2a`, `+0x2b`, `+0x2c` | measured anew | 0 | 0 |
+| notice radius `+0x2d`, `+0x38` | larger of `+0x2c` and MinimalGuardRange (8) | 0 | 0 |
+| latch `+0x30`, counter `+0x34`, `+0x39` | 0 | 0 | 0 |
+| member state `actor+0x50` | 0xb | 0xc | 0x16 |
+| home cell `ord+0x00` | cell of now; in a step the cell he enters | cell of now | kept |
+
+- **Every member, all three orders.** `mover+0x01` = `mover+0x00`; `ord+0x14` = his reach; 0 into `ord+0x08`, `ord+0x38`, `ord+0x50`, `ord+0x60`, `mover+0x7c` and `actor+0x54`. A cell claimed
+  ahead is given back when he stands on a cell centre. A scroll loaded for a cast goes back to the pack (`R0014`).
+- **Not stored.** Progress `ord+0x09`, the cells and targets `ord+0x0a`, `ord+0x0c`, `ord+0x28`, the victim `actor+0x5c`, the phase `actor+0x58` and the countdown `+0x6c`. A strike or a step
+  under way keeps its clock.
+- **What a second Guard changes in play.** Units on their way home or behind an enemy take the place where they stand as home. The next pass looks with the plain radius; its latch is 0 again, so when the Group has members
+  it draws a random number once more and stores radius + 4 + (-1, 0 or 1) (`L00369` to `L00370`).
+- **Stand Ground** changes only the home cell, the pending order and the walk target. **Retreat** changes no cell: its state picks the flight cell anew in every pass (`R0100`).
+
+**Confidence.** High: the prologue, the constructor, the three setters and the member reset are read whole.
+
+**Amends.** `AI-CMD-033`, `MENU-731`.
+
+## A mage teleports away from a guard group (EXP-0814)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| AI-1843 | ROM1, seen once: a mage teleports 14 cells from a guard group fighting him; at that pass all five drop him and walk to their posts. After another hop, with the party's hero 7 cells from one of them, they took the hero. | Medium | ● active | [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
+
+### AI-1843
+
+Tables `evidence/runs/q20-far.tsv`, `q20-near.tsv`; readings `evidence/runs/readings.md`, "A teleport away from a guard group". EN, mission 121, five units of type 74, group order 1.
+
+- **Far.** The mage goes from 51,64 to 36,67. The first sub-tick at the new cell, 3814, is a pass of the group. In it all five take order kind 1 to their own posts and assigned target
+  0; `ord+0xc` keeps the mage. They reach the posts at 3926 to 3992.
+- **Near.** The mage goes from 47,66 to 38,69 at 5816. The next pass is 5830, 16 x 126 sub-ticks after the first. All five take the party's hero at 40,65, 7 cells from the nearest of them, as target and walk to him.
+- No post taken at the drop was the cell the mage had left. After the mage left it, members stepped onto that cell: one in the far case, three in the near one, the first of them a sub-tick before the pass.
+- The health of the party and of the group was written high before and during the fight.
+
+**Confidence.** Medium: one relocation of each kind, one group. What the members saw at the pass was not logged; the drop is that of `AI-740`.
+
+**Unknown.** Groups under orders other than 1.
+
+**Amends.** `AI-752`. **Extends.** `AI-750`, `AI-740`.

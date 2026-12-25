@@ -50,7 +50,7 @@ dimension or termination beyond the narrowed counters. — ALM-GRID-325
 | Building kind | Low8 kind zero or above count-1 skips definition setup | Constructor/walker still have continuation paths; later validity Unknown |
 | Structure owner miss | Report and continue registration | Completed world/display outcome depends on callees |
 | Unit owner miss | Report and skip before construction | Later mission completion is not proven |
-| Unit row lookup miss | Returns 0; walker forwards that row | Row0 contents and constructors remain prerequisites |
+| Unit row lookup miss | Returns 0; walker forwards that row | A class at or above 0x1a with no Units row: row 0 has no name, the id stays 0, the unit is reported and deleted (UNIT-773, as UNIT-795); the player sees no creature and a warning line with the unit's number |
 | Unit actor-id zero or placement-result zero | Report, delete and skip | Message receiver and admission predicate remain unread |
 | Unit/structure/ground-loot coordinates | Shift by 8 where specified, then low-byte coordinates | Truncation is not a geometric clamp |
 | Unit group | Compare dword equality; request group on no match | Allocation and arbitrary group limits remain unresolved |
@@ -117,6 +117,7 @@ With a Building victim the swing start runs as for a unit: an invisible attacker
 
 - First game: row 0 is an empty row that no file fills. A creature with an unknown class is logged and skipped. A person with an unknown class or definition id makes the loader read a null array, which ends the program (Medium) (UNIT-795, High / Medium, amending UNIT-LOAD-159).
 - First game: the tile record's own size is ignored, the object record takes the height record's size, and the next header is read where the last read stopped. Missing tiles hold the bytes of the next record (TERR-337, High / Medium, amending ALM-TILEMAIN-121 and ALM-LOAD-320).
+- First game, ten broken copies of one map, each run once: heights or objects of a wrong size, or tiles one row too long, end at the world map with a box that has no text. Tiles too short give no box, and the next LOAD ends the program. A file cut inside the header of the Player record opens as a mission with the party alone. A file cut inside a unit record or the script ends the program (TERR-488, Medium).
 - First game: a loot record's caster number, when not 0, is used without a test. A number past the caster list, or loot before the casters in the file, makes the loader take a pointer from a place that holds no caster and write two dwords through it (effect Medium). A unit's loot number at or above the stated count becomes "none"; a negative one other than -1 is used (TERR-363, High / Medium).
 - First game: the map loader checks no count. Zero or negative reads nothing, but a player record then reads address 0. A count too high makes that many objects although the file has ended; the trigger count (the third of type 7) asks for one block of any size and the result is not tested (what a player sees: Medium) (TERR-424, High / Medium).
 - First game: after a failed load all that was read from the map is freed. The file object is not deleted when the mark, the record count or the version is refused (Medium that the file stays open) (TERR-425, High / Medium).

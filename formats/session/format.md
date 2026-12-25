@@ -584,8 +584,8 @@ buffer, a file, a sample, a channel or the play call show nothing. (SESS-333, Hi
 ## Readings of routines without a claim (first game)
 
 - First game: message 0x427 opens the page of picture logos, and no found instruction sends it (Medium). It would show Buka, Nival, Allods and Intro, then the main menu; no route read shows `Web.bmp` or the four splash pictures. The hall of fame is another page: message 0x429, bit 0x1000 of the state word (MENU-624, High / Medium, amending SESS-337; MISSION-181 is partially retracted).
-- First game, network: shots, blows, steps, damage, effect marks, areas, sacks and buildings go to every player, wherever they happen (Medium: the callers were not read). No sender tests sight; hiding is left to the player's own machine (SESSION-425, High / Medium).
-  A blow out of sight is heard: its volume depends on the distance to the centre of the view only. (SESSION-425)
+- First game, network: shots, blows, steps, damage, effect marks, areas, sacks and buildings go to every player, wherever they happen (Medium: the callers were read for shots, blows and damage only). No sender tests sight; hiding is left to the player's own machine (SESSION-425, High / Medium).
+  A blow out of sight is heard, in a mission played alone too: its volume depends on the distance to the centre of the view only, and from 37 cells it is silent. (SESSION-425)
 - First game: a second start on the same computer is not noticed and runs like the first. The start does not test whether the main window was made (SESSION-426, High / Medium).
 
 ## Unread routines of the client, sixth part (first game)

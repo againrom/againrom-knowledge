@@ -313,6 +313,7 @@ trunc((108+17r)/64)*64+104. (MENU-516)
 The Save window is 488×360 at (76,60). Relative to its corner: title (40,32)-(448,56), name field (40,68)-(448,92), label (40,104)-(448,128), file list
 (40,128)-(424,263), scroll bar (424,128)-(448,263), and the buttons Save (73,287)-(170,311), Delete (195,287)-(292,311) and Cancel (317,287)-(414,311).
 (MENU-516; list edge and button rows Medium)
+The label is row 144 of `dialogs.txt` and the list's hint row 31, both "Saved Games" in EN; Load draws row 24 over its list. (MENU-516)
 
 The first button reads "Ok" (id 4, message `0x478`, default), the second "Delete" (id 6, `0x474`), the third "Cancel" (id 5, `0x479`): rows 0, 157 and 1 of
 `dialogs.txt`, with the tips of rows 32, 158 and 33. Delete alone asks, in a message box 296 wide and as high as its text needs: 232 for two to five rows, then at
@@ -373,7 +374,7 @@ speed keys without Ctrl, in a campaign session on the map screen, step the speed
 one within 0..8 and post slot 108 plus the clamped index through the post that drops a
 duplicate of the newest line; the Ctrl variants post nothing (`MENU-058`).
 
-Autoheal's states 0, 1 and 2 send `Player+0x58` = 100, 50 and 0, the percentage of maximum mana a human participant's mage must exceed before its group-pass heal arm casts Heal. There is no direct call to the heal routines in the key handler or the record's arm; the patient is the mage itself when damaged, else the first damaged ally of the block list, centre first, then rings 1..R. At 100 the arm does not heal while mana is at most its maximum. The escort heal `R0305` is not covered (`MENU-221`, Medium).
+Autoheal's states 0, 1 and 2 send `Player+0x58` = 100, 50 and 0, the percentage of maximum mana a human participant's mage must exceed before its group-pass heal arm casts Heal. There is no direct call to the heal routines in the key handler or the record's arm; the patient is the mage itself when its health differs from its maximum, else the first damaged ally of the block list, centre first, then rings 1..R. At 100 the arm does not heal while mana is at most its maximum. The escort heal `R0305` is not covered (`MENU-221`, Medium).
 
 All of these lines are grey and live 2000 ms on the message line of `MISSION-MSGLINE-056`:
 each is appended below the existing lines, the oldest is removed past the capacity of that
@@ -464,12 +465,15 @@ mission end, the town and the next mission start (Medium) for a Player with `+0x
 | `#modify self\|army +god` | modifier protection and damage-kind bytes to 100 | `MENU-105` |
 | `#modify self +spell <id>`, `+spells` | spell id, spells 1 to 28 into the spellbook | `MENU-105` |
 | `#modify self\|army +knowledge` | Diary resend to the client | `MENU-105` |
-| `#summon [hero ]<name>` | N creatures or one hero; with `hero` a Human in hero mode, class 0x21 to 0x24, with his row's equipment, who belongs to the caller and passes the end-of-mission cull (Medium for the next map) | `MENU-106`, `UNIT-741` |
+| `#summon [hero ]<name>` | N creatures or one hero; with `hero` a Human in hero mode, class 0x21 to 0x24, with his row's equipment, who belongs to the caller and passes the end-of-mission cull (Medium for the next map). The words are read as count, hero, name; with `hero` the count is 1; without a name the program ends (Medium) | `MENU-106`, `UNIT-741` |
 | `#killall`, `#kill all`, `#kill cheaters`, `#kill <name>` | kill the actors of the targets | `MENU-107` |
 | `#pickup all` | every Sack picked up by the hero | `MENU-108` |
 | `#show map`, `#hide map`, `#victory` | opcode `0xaa` selector 1, 0, 2; the last sets no saved win latch (`SAV-1825`) | `MENU-109` |
 | revealed map and the book strip | none of the six absolute references to `L01661` lies in the selection fold, the book receiver or the spell bar | `AI-1358` |
 | `#event <n>` | event text panel n | `MENU-110` |
+
+Both commands compare a name byte by byte: case, underscore and blank count, only blanks in front are cut. `#create` searches each item table from the last row to row 1.
+`#summon` takes the first equal row: creatures in rows 26, 27 and 63 upward of Units, heroes from row 1 of Humans. No installed name stands twice (`MENU-104`, `MENU-106`, amended, High).
 
 `#summon` tries 6 random cells from -1 to +2 around the hero on each axis, then the 3 by 3 square in order. With no free cell the creature is
 deleted without a message (Medium), and the next one follows (`UNIT-698`, High / Medium).
@@ -560,11 +564,10 @@ Slider changes send `0x46d`; captured release sends `0x473`. Effects release
 requests `units/sword` at effects attenuation and speech release requests the
 fixed `sfx/mf_merc/select2.wav` at speech attenuation, through the DirectSound
 sample service. Both use pan 0, repeat 0, priority 220 and frequency 0.
-Music has no dialog-local release preview. The read input/base bodies contain
-no direct shared-click request, but associated-control calls remain unread. The
-map view answers the effects change's `0x484` with one ambient scan (ANIM-448).
-Complete press/drag requests and native audibility are Unknown. — MENU-149
-(amended), MENU-150
+Music has no dialog-local release preview. No press, drag or release of a slider
+asks for the shared click (High); a press on an end piece gives no test sound.
+The map view answers the effects change's `0x484` with one ambient scan
+(ANIM-448). Native audibility is Unknown. — MENU-149 (amended), MENU-150
 
 Speech slider id 8 sets `[L02739]`, default -700, saved as `SoundSpeechPos`;
 effects id 7 sets `[L02733]`. Voices add speech once to distance attenuation;
@@ -688,7 +691,7 @@ widget paints into the back surface and presents its own rectangle; the cursor i
 | 2 | black edge fills | `R0718` from `R0379` (MENU-238) | locals `[ebp-0x64]`, `[ebp-0x38]`, width 800 (meaning not read) |
 | 3 | 16-px strip at the view's right edge (pieces 158, 80, 242 px high) | sprite slot `+0x38` from `R0379` (MENU-238) | always; the piece art depends on view and panel state |
 | 4 | damage numerals | `R0570` (MENU-238) | — |
-| 5 | message lines | `R1276` (MENU-238) | — |
+| 5 | message lines, clipped to the view (0, 0) to (W-160, H), so over the strip and never on the panel | `R1276` (MENU-238) | — |
 | 6 | F12 rate box | `R0379` (MENU-238) | `[L06275]` set |
 | 7 | the map view's children, in list order | each child's slot `+0x2c` through `R1991` (MENU-238) | `vt+0x20(this,0x20)` returns 0 |
 | 8 | map view present (dirty rectangle, then the F12 box) | `R0351` (MENU-238) | — |
@@ -760,6 +763,7 @@ not read. — MENU-243
   and gold released there leaves the client's purse reduced. — MENU-460. A pack item released on panel 5 or 6 comes back with the next change of the pack.
 - A worn item is lifted by the first move with the button held, unless the lift refuses: a foreign unit, or the two lowest slots in draw
   state 3, 7 or 8. Released on the panel it is worn again; if the panel refuses, it goes to the pack. The point of the move must lie on the picture of the item; a mage's staff comes off the same way (one EN run). — TOWN-774. A worn item released there stays worn on the server; the next change of worn items shows it again.
+  In the shop, over the strip of the pack, it goes in front of the item under the pointer, onto an equal stack, or else to the end before the gold. — TOWN-774
 - The experience row of the sheet prints the experience total, for hero and mage the sum of the six skill experiences, with no limit, at level 7 and for a drawable with flag bit 0.
   A hired unit has no such row (Medium). — UNIT-662
 - The unit sheet uses level 7 for the local player's hero and 0 (name and side label) for another player's, except a player who holds the local
@@ -882,7 +886,7 @@ Bit 9 of `+0x3dc` is set when the statistics page `+0x358` opens and cleared whe
 - The drawn pointer takes its position from a poll of the system pointer. A move alone is copied to the visible surface at once, without a map
   paint. — MENU-497
 - Shadows off removes the shadows of units, buildings, trees and sacks. Lighting off removes the cell light and the glow over water. Animation off holds
-  water, scenery and buildings at the first frame and stores Lighting off. Smoothing off removes the overlay sheets found, not the ghost's (Medium that the list is
+  water, scenery and buildings at the first frame and stores Lighting off. Smoothing off removes the overlay sheets found, not the ghost's and not the second sheet of a sack's shadow (Medium that the list is
   complete). — ANIM-575
 
 ## Serial Settings (first game)
@@ -969,7 +973,7 @@ Chat line:
 - With the left button held, each mouse move over the command panel is a press. Attack, Move, Defend, Cast, Swarm and Patrol arm once per entry. Guard, Stand Ground
   and Retreat order again at every move, since the order's answer clears the current cell. A right release cancels the armed mode, or the selection when none is armed. A
   right press does nothing (MENU-543, High / Medium).
-  A repeated Guard, Stand Ground or Retreat clears the pending orders of its group; a record in every sub-tick keeps the units standing (Medium). Swarm only arms (MENU-731).
+  A repeated Guard, Stand Ground or Retreat clears the pending orders of its group; a record in every sub-tick keeps the units standing (Medium). Swarm only arms (MENU-731). Each Guard and Stand Ground takes the cells of now as home cells (AI-1838).
 - With the left button held, each available cell of the spell book that the pointer crosses becomes the choice; with the right button held the choice is cleared. Only the
   moves go on to the map view, which pans on a held right button (the pan from a drag that begins on the book is Medium) (MENU-544, High / Medium).
 

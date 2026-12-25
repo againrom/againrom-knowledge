@@ -1671,7 +1671,7 @@ read out of a third file.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ITEM-DISPNAME-036 | The displayed item name is a stored `itemname.txt` line selected through a `CMap<u16,const char*>` at `L04790`, not composed and not the `Data.bin` row name. | High / Medium | ● active | [EXP-0142](../experiments/EXP-0142-item-names/) |
+| ITEM-DISPNAME-036 | The displayed item name is a stored `itemname.txt` line selected through a `CMap<u16,const char*>` at `L04790`, not composed and not the `Data.bin` row name. | High / Medium | ● active (amended) | [EXP-0142](../experiments/EXP-0142-item-names/), [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
 | ITEM-NAMEKEY-037 | The name key is the packed item code: material `k>>12`, class `(k>>8)&0xf`, shape `(k>>5)&7`, row `k&0x1f`; class 14 spends the whole low byte on the row. | High | ● active | [EXP-0142](../experiments/EXP-0142-item-names/) |
 | ITEM-NAMEPOP-038 | 416 items have a name; 5 648 further keys the same encoding can address do not, and the shipped name set is not a product of its fields. | High / Medium | ● active (amended) | [EXP-0142](../experiments/EXP-0142-item-names/) |
 | ITEM-NAMEMISS-039 | An inventory element whose code is not in the name map is dropped, not shown under a fallback name, so the name table is the inventory's admission list. | Medium | ● active (amended) | [EXP-0142](../experiments/EXP-0142-item-names/), [EXP-0408](../experiments/EXP-0408-price-message-line/) |
@@ -1706,6 +1706,8 @@ with every immediate quoted, and the model re-executed over the whole shipped
 corpus with 0 unresolved keys and 0 duplicates. Medium for the onward path: the
 returned pointer is handed to interface code and is a `char*`, but no listing
 was followed from there to `claims/text.md`'s converter.
+
+**Amended.** EXP-0813. An empty line counts. `R0661` stores the start of a line before it tests for the line end (`L03183`), so an empty line is an entry with an empty name and the next line has the next index. `R0988` gives line i to key i. A line blanked in place leaves that one item without a name and moves nothing. An empty line put in between moves every later name to the next key, and the names past the last key are lost. The installed files hold 416 keys and 416 lines, none empty, in both languages. The line entries are those of `ANIM-108`. High.
 
 ### ITEM-NAMEKEY-037
 

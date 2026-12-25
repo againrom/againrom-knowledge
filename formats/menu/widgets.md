@@ -71,10 +71,9 @@ conversion and speed-at-OK application are separate owner contracts.
 The speed setter clamps 0..8 and uses rates `8,10,12,14,16,20,24,28,32`,
 with integer `1000/rate` sub-tick intervals. — MENU-148
 
-The read slider/base bodies contain no direct shared-click request. Captured
-effects/speech release invokes the dialog preview; music release has no
-dialog-local preview. Associated focus calls prevent complete sound closure; the
-effects change's `0x484` runs one ambient scan (ANIM-448). Capture outlives a
+No press, drag or release of a slider asks for the shared click: every slot of
+its class is followed (High). Captured effects/speech release invokes the dialog
+preview; music and speed release have none. The effects change's `0x484` runs one ambient scan (ANIM-448). Capture outlives a
 focus loss (MENU-401). — MENU-149 (amended), MENU-150
 — MENU-118, MENU-074 (amended), MENU-076 (amended; row-retention clause partially retracted)
 
@@ -359,6 +358,7 @@ that the byte depends on the layout. — TEXT-140, TEXT-LOWER-006
 
 - Up and Down inside a radio group move its row and stop at its ends; the focus stays. A checkbox group of one row passes the arrows on, and the dialog moves the focus
   along fixed neighbour links. Tab walks the enabled controls in the order they were added, backward with Shift. — MENU-501
+- Enter goes to the text button in focus, else to the first enabled text button in the order of adding: OK in Game Options and in Sound Options, where it stands before Play and Stop. — MENU-748
 - Links of the other dialogs. Load and Save: Right from Ok to Cancel, Left from Ok to Delete, Up to the list. The list's downward link goes to Cancel, but the list answers Up and Down itself, and no arrow follows that link (MENU-602). Question boxes: left to right, no way round the ends. No link was found in a
   dialog that is not named in the claim (Medium). — MENU-587
 - A press on the slider between its end zones first maps the pointer to a value and moves the knob. A drag starts only when the point then lies in

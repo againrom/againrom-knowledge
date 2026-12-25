@@ -683,6 +683,9 @@ Coordinates are shifted arithmetically by 8; R1145 keeps low8 x/y/r. The radius0
 
 **Unknown.** Arbitrary invalid class/NPC/definition admission, row0 content, group allocation, R1287's out-of-map rule, message receiver and actual running mission. No global clamp or universal refusal is established.
 
+**Amended.** `UNIT-773`, as `UNIT-795`: row 0 has no name, so for a class that no Units row has the constructor takes no row, `+0x0e` stays 0 and the walker's zero-id branch
+deletes the unit.
+
 **Amended.** `UNIT-795`: row 0 is an empty row. A creature that misses is reported and skipped; a person that misses makes the constructor or the id lookup read through a null pointer.
 
 ## Difficulty-derived values across LOAD
@@ -1726,7 +1729,7 @@ RU/EN identity in `evidence/derived/d1-counts.tsv`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-281 | A raised Ghost is built by `R0501` (vtable `L00001`), whose initialiser stores `+0x13c` = 0; the raise arm writes `+0x13c` = 5 only on the corpse; vt+0x6c returns, if `R0476` gives the element address, slot 33 (Ghost: 12). | High / Medium | ● active (amended) | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
-| UNIT-282 | The untraced caller `L19732` of `R0066` is the `#summon ` chat command of `R0430`: it passes mode 1 and count 1 when the rest of the line starts with `hero`, else mode 0 and the parsed count. | High / Medium | ● active | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md) |
+| UNIT-282 | The untraced caller `L19732` of `R0066` is the `#summon ` chat command of `R0430`: it passes mode 1 and count 1 when the rest of the line starts with `hero`, else mode 0 and the parsed count. | High / Medium | ● active (amended) | [EXP-0716](../experiments/EXP-0716-div-research-2/EXP-0716.md), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 
 ### UNIT-281
 
@@ -1773,6 +1776,8 @@ Windows `evidence/nav/p2/q20-cheat-pre-L22379.txt`, `evidence/nav/p1/q20-cheat-L
 **Unknown.** Whether any summon spell's creation path reaches a mode-1 construction; no spell path was searched here.
 
 **Amends.** None. **Extends.** `HERO-252`, `UNIT-140`.
+
+**Amended.** EXP-0815. The words are read in the order count, hero, name. `L13235` takes the part before the first space as a number; without a space, or not above 0, the count is 1 and the text stays whole. Then "hero" at the start makes the count 1. So `#summon 5 hero X` makes one X, and `#summon hero 5 X` looks for the name "5 X". High. `L13235` is read here, so the Medium above on it ends. `R0996` is read too: it returns the place that the search `L12522` found, counted from the start of the text, or -1. That search stays unread.
 
 ## Spawner overrides after the derive; nearby-Building lookups of the use and fountain arms (EXP-0721)
 
@@ -4068,7 +4073,7 @@ Windows `evidence/nav/r1-rom1/q15-*.txt`, `q1-writer-1.txt`, `r3-rom1/q15-getter
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-673 | ROM1: the fog trigger and stamp of a unit test only bit 3 of the local player's word for its owner, then its sight word. The bit stands for the local player and for each player who holds him as an ally, so several entries can hold it. | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
-| UNIT-674 | ROM1: the starting hero is torn down at decay stage 1. With health -10 or less that is 8 sub-ticks after the death sub-tick for a fighter, 12 for a mage. The full tick's reporter can send the loss message before that. | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
+| UNIT-674 | ROM1: the starting hero is torn down at decay stage 1. With health -10 or less that is 8 sub-ticks after the death sub-tick for a fighter, 12 for a mage. The full tick's reporter can send the loss message before that. | High / Medium | ✔ promoted (amended) | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 | UNIT-675 | ROM1: Player `+0x5c` is 1 when his relation to the map's Player "Self" has bits 0..2 clear at map load, in multiplayer only. Then the kill and blow awards for that Player's units pay nothing; the cast award does not read it. | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
 | UNIT-676 | ROM1: an attacker without an owner earns nothing by a melee or missile strike, because the strike itself refuses him. The experience sink has no such test and would read through the null owner; no way there was shown (Medium). | High / Medium | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
 
@@ -4121,6 +4126,8 @@ the hero's own actor tick in that sub-tick was not read, which can add 1. Medium
 
 **Extends.** `MISSION-184`, `HERO-DYETICK-067`, `AI-1001`, `UNIT-214`.
 
+**Amended.** EXP-0815. After a LOAD a mage hero's count is 8, not 12 (`SAV-2198`).
+
 ### UNIT-675
 
 Windows `evidence/nav/r3-rom1/q21-*.txt`, `r2-rom1/q21-kill.txt`, `q21-blow.txt`; censuses `evidence/census/q21-stores5c.txt` (39 dword stores at `+0x5c` in
@@ -4167,7 +4174,7 @@ player; watch the program at `L17665`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-721 | ROM1 `#kill <name>` with a name that no Player has does nothing and sends no notice, neither 6 nor 7. When it kills, notice 7 carries the killed Player's number, not that of the Player who typed it. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
-| UNIT-722 | ROM1 speaker chooser: a draw of 32767 reads one past the array: outside the block when the member count equals a block capacity (1, 5, 9, 13 and so on), else a never-cleared spare cell; used as a unit untested. Value Unknown. | High / Unknown | ✔ promoted (amended) | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+| UNIT-722 | ROM1 speaker chooser: a draw of 32767 reads one past the array (past the block at 1, 5, 9, 13 and so on) and uses the word as a unit untested. With one unit it was 0 or an address near the list (Medium, `UNIT-987`). | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
 | UNIT-723 | ROM1 diplomacy bit 2 (value 4) mutes one player's chat: the client drops his text lines and their sound. No other reader of the bit alone was found; the server stores it and sends it back. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
 | UNIT-724 | ROM1 world-map route: the pixel list holds start node, corridor pixels and end node. The walk tries neighbours x-1, x, x+1, inside each y-1, y, y+1. Only a node pixel ends it; a side branch without a node leaves its pixels in the list. | High | ✔ promoted (amended, partially retracted) | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
 
@@ -4192,9 +4199,9 @@ Windows `evidence/nav/r2-rom1/q14-*.txt`. Chooser `R2089`, append `L24454`.
 - Append: the first element makes a block of 1 cell. A full block grows by size/8 cells, at least 4 and at most 1024. The capacities are 1, 5, 9, 13 and so on.
 - The new block is not cleared. Only the cells up to the new size are.
 
-**Confidence.** High for the allocation and the missing test. The value in the cell is Unknown: it is what the heap held.
+**Confidence.** High for the allocation and the missing test. The value is what the heap held: with one unit selected see `UNIT-987` (Medium); other sizes Unknown.
 
-**Unknown.** The word past the list. The heap of the process decides it: what an earlier owner of that paragraph left there. Run: EN original, one selected hero, force the draw to 32767 and read the word.
+**Unknown.** The word with 5, 9 or 13 units selected, in a long play, and in the RU edition.
 
 **Extends.** `VIDEO-068`.
 
@@ -4202,6 +4209,8 @@ Windows `evidence/nav/r2-rom1/q14-*.txt`. Chooser `R2089`, append `L24454`.
 block. What it holds stays Unknown.
 
 EXP-0809. The command itself is safe in every case: the order record goes to the server before the speaker is chosen (`L21302`, `L12836`). Then a word of 0 gives no reply. Any other word is used as a unit with no test that it is one: its `+0x74` is read and, unless that is 1, its virtual slot `+0x6c` is called (`L27959..L27960`). A word that is no readable address ends the program; other leftovers can end it or pass without a reply (by reading; no run).
+
+**Amended.** EXP-0814: the word was read in ten answers and the draw was forced twice (`UNIT-987`).
 
 ### UNIT-723
 
@@ -4236,7 +4245,7 @@ without a node. The end nodes, the neighbour order, the marks and the kept pixel
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| UNIT-709 | ROM1: a hero lying fallen at the victory keeps halved defence `+0xbe` into town and SAVE unless an item, load step, training or effect derives him (Medium for no other derive). The next mission entry derives him (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+| UNIT-709 | ROM1: a hero lying fallen at the victory keeps halved defence `+0xbe` into town and SAVE unless an item, load step, training or effect derives him (Medium for no other derive). The next mission entry derives him (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
 | UNIT-711 | ROM1: a mission start gives the map's structures their runtime ids in file order and inserts them in the client's object map in the same order. In one bucket the later file record is therefore visited first. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 | UNIT-712 | ROM1: message 0x74 sets drawable `+0x18c` bit 0x80 for an actor taken off the map and clears it on return; the owner's client is cleared at once. Scripts do this by instants 16, 18, 32; entering a structure does it too. | High / Medium | ✔ promoted | [EXP-0764](../experiments/EXP-0764-rom1-misc-3/EXP-0764.md) |
 
@@ -4260,6 +4269,8 @@ the absence of another derive in the town (a caller census of slot `+0x50`, `UNI
 **Extends.** `AI-1000`, `UNIT-351`, `PARTY-ENDCULL-026`.
 
 **Amended.** EXP-0809. The town SAVE taken before any change of equipment or training holds the halved `+0xbe`. Two more ways that derive him are read. The second loop of the cull ends each effect he carries through its slot `+0x38`; an effect on a characteristic ends in a derive (`L06977`) before his stage is cleared. The settings panel, when its automatic-healing row is sent (`L21862`), makes the server derive every actor of the Player. The sender `R1192` has three callers: the key in a mission, that panel and the mission entry. Entry into the town is none of them.
+
+**Amended.** EXP-0813. The settings panel derives nobody in a town. The server arm `L00565` starts with a test of `[L00004]` and leaves without any store when the word is 0. Five direct dword stores into that word exist: the constructor `L07318`, the mission end `L16383` and `L18252` store 0; the map load `L00978` and the LOAD of a session with a map (`L12540`) store the map. So with no map running the three records that OK sends (`L24411`, `L16845`, `L21862`) are dropped, and the panel leaves the halved `+0xbe` as it is. In a mission the same record derives every actor of the Player. High: the arm is read whole and the stores are counted.
 
 ### UNIT-711
 
@@ -4517,7 +4528,7 @@ the join.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | UNIT-740 | ROM1 wide unit placed on a taken cell: the cells before it in row order keep the unit; the taken cell and all later ones never get it. The occupy undoes nothing. The next cell crossing or removal clears them, up to the first empty slot. | High / Medium | ✔ promoted (amended) | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
-| UNIT-741 | ROM1 `#summon hero <name>`: the creature of that name, else a Human in hero mode: class 0x21 or 0x22, for a mage 0x23 or 0x24, with his row's equipment. He belongs to the caller's Player and passes the end-of-mission cull. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+| UNIT-741 | ROM1 `#summon hero <name>`: the creature of that name, else a Human in hero mode: class 0x21 or 0x22, for a mage 0x23 or 0x24, with his row's equipment. He belongs to the caller's Player and passes the end-of-mission cull. | High / Medium | ✔ promoted (amended) | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 
 ### UNIT-740
 
@@ -4550,9 +4561,11 @@ Windows `evidence/nav/r2-rom1/q11-*.txt`.
 
 **Confidence.** High for the constructor's arguments, the class, the owner and the two tests. Medium for the next map, a composition with no run.
 
-**Unknown.** What a bare `#summon hero` builds: the name is then empty and whether a table row matches it was not checked. Run: EN original, `#Chicken`, `#summon hero`, then read the new unit's class word and row byte.
+**Unknown.** Closed by EXP-0815, below.
 
 **Amends.** `HERO-253` (a creation path that reaches the hero arm). **Extends.** `MENU-106`, `HERO-252`, `PARTY-ENDCULL-026`, `ANIM-106`.
+
+**Amended.** EXP-0815. A bare `#summon hero` has an empty name. No creature is built for it, so `R0656` compares it with the Humans rows, and row 2 of the installed table, empty in RU and EN, is equal. `R0657` then reads the numbers of that row through a null pointer, and the program ends (Medium: `UNIT-795`, no run). A name that no row has makes a person with the constructor's own values and no message.
 
 ## The coordinate check, the Outpost question and the unused sight stamps (EXP-0771)
 
@@ -4697,6 +4710,55 @@ followed by the register that holds the list.
 **Unknown.** Whether the memory of the units taken off is ever freed; no free was met in the pass. Whether the tick of a Ghost ends it: that tick was not read.
 
 **Extends.** `SESS-248`, `MAGIC-219`, `MAGIC-249`, `AI-719`, `PARTY-CARRY-005`.
+
+## The rows that differ between the editions, and a class without a row (EXP-0774)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-772 | ROM1 EN and RU `data.bin` differ in 16 bytes, all in nine Humans rows: `typeID` in 8, `face` in 4, four skills of `M120_BrigandChief` (99 EN, 0 RU). By definition id they reach 5 units of mission 41 and 1 of mission 120. | High / Medium | ● active | [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md) |
+| UNIT-773 | ROM1: a map creature of class 200 matches no Units row, takes the empty row 0 and keeps type 0; the spawner reports it and deletes it, and the walk goes on (as UNIT-795). | High / Unknown | ● active (amended) | [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md), [EXP-0812](../experiments/EXP-0812-rom1-runs-6/EXP-0812.md) |
+
+### UNIT-772
+
+Tables `evidence/tables/humans-en-ru.tsv`, `placed-en.tsv`, `placed-ru.tsv`; scripts `editions.py`, `placed.py`.
+
+- Input. `world.res:data/data.bin` of both installs, 88,327 bytes each, SHA-256 `96a10beb...` (EN) and `3b65650d...` (RU), walked with the grammar of `DAT-GRAM-003`.
+  The walk reads 215 Humans rows, 210 of them with numbers. 16 bytes differ and all 16 stand in the numbers listed here.
+- Slot 16, `typeID`: 3 in EN and 4 in RU in rows 54, 67, 80, 93 (`NPC10_1..4`) and 159, 162, 165, 168 (`F_Kadagan1..4`).
+- Slot 17, `face`: 1 in EN and 29 in RU in rows 159, 162, 165, 168.
+- Row 215, `M120_BrigandChief`: slots 11, 13, 14 and 15 (Blade, Bludgeon, Pike, Shooting) are 99 in EN and 0 in RU. Slot 12, Axe, is 99 in both.
+- Placed units. In the 28 maps of `scenario.res` a type-6 record names such a row by definition id six times, the same in both installs: mission 41, units 34 and 35
+  (row 159) and 64, 65, 66 (row 54); mission 120, unit 133 (row 215).
+- A placement by class key takes the first row with that `typeID`. For 3, 4 and 9 that is row 3, 4 and 9 in both installs.
+
+**Confidence.** High for the numbers and the six records. Medium that no other placed unit gets a differing row: the arm for an authored person was not followed here.
+
+**Unknown.** Whether the chief of mission 120 fights differently in RU: which weapon he carries was not read, and only his Axe skill is equal. Hired mercenaries of
+type 10 are built from the same four `NPC10_` rows (`SAV-622`); what the player sees of a type 3 against a type 4, there and in mission 41, was not read.
+
+**Amends.** `ANIM-127`: slot 16 differs in eight rows, not four.
+
+**Extends.** `DAT-HUMANS-008`.
+
+### UNIT-773
+
+Windows `evidence/nav/q12-*.txt`; table `evidence/tables/class-200-en.txt`, the same for RU; script `classkeys.py`.
+
+- Data. None of the 56 Units rows with numbers has 200 in the low byte of slot 29. The same holds in both installs.
+- Lookup. `R0495` sends a class of 0x40 or more to Units, starts at row 1 and returns 0 when none fits (`L28011`, `L28012`, `L28013`).
+- Constructor. `R0501` gets the name of row 0, which is empty (`UNIT-795`: the loader reads from row 1 on and row 0 is zeroed memory). The constructor clears
+  `+0x0e` (`L03174`) and takes the class setup `R0184` only for a name longer than 0 (`L14143..L00493`).
+- Spawner. It finds `+0x0e` equal to 0 (`L23587`), formats a text with the unit's number, gives it to `R0422`, deletes the actor and goes to the next record
+  (`L28014..L14133`).
+
+**Confidence.** High for the data, the lookup and the three branches. The empty name of row 0 and the deletion of the creature are High in `UNIT-795`.
+
+**Unknown.** The RU program, and more than one run. How long the warning line stands (between 5 s and 15 s after the entry).
+
+**Amended.** EXP-0812. Seen in play (EN, one run, map 12 of `EXP-0774`): the mission opens, the creature is not there (a member of the party that entered there stands on its cell), 46 units are there instead of 47, and a warning line at the top of the screen names the unit's number.
+The line stood 5 s after the entry and was gone 10 s later.
+
+**Amends.** `UNIT-LOAD-159`. **Extends.** `UNIT-795`.
 
 ## Runs of the original, set 4 (EXP-0768)
 
@@ -5542,3 +5604,24 @@ choose storage, link, stream and cleanup operations.
 **Unknown.** Runtime use through calculated addresses, including dispatch
 through the two stored pointers. Missing listings and computed branches
 prevent a complete caller claim.
+
+## The word past the speaker list, in play (EXP-0814)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| UNIT-987 | ROM1, one unit selected: the word past the speaker list was 0 in 7 of 10 answers, an address near the list in 3. One written draw of 32767 met 0 and play went on; another met base+0x10 and the program ended. | Medium | ● active | [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
+
+### UNIT-987
+
+Readings `evidence/runs/readings.md`, "The word past the speaker list". EN, a new game, mission 10, the hero selected by a marquee; list of 1, capacity 1.
+
+- Word at list base + 4, read at the draw `L12874`: 0 seven times, base + 0x10 twice, base + 0x18 once. It is the address of memory in the heap, not of a unit.
+- The random state was written so that the draw was 0x7fff. In both answers the word past the list was taken at `L24486`.
+- With 0 there the order went on, no unit was taken as the speaker, and play continued.
+- With base + 0x10 there the program called address 0 (fault `c0000005`) and ended. No written draw met base + 0x18.
+
+**Confidence.** Medium: ten answers of one session, one forced draw of each kind. The draw of 32767 was written, not waited for: one draw in 32,768.
+
+**Unknown.** The share of 0 in a long play and with 5, 9 or 13 units selected.
+
+**Amends.** `UNIT-722`. **Extends.** `UNIT-734`, `VIDEO-068`.

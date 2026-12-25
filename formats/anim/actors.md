@@ -341,8 +341,10 @@ stage source stands in ANIM-DEATH-007; only its 0 → 0 clause is retracted.
 — ANIM-194, ANIM-DEATH-007
 
 One first-game attack posts its attack message or the cast admission's 0x86, not both (Medium). A 0x72 or an even 0x86 that
-meets `+0xa0` nonzero is dropped, and a weapon change neither tests nor clears `+0xa0`.
-— ANIM-313
+meets `+0xa0` nonzero is dropped, and a weapon change neither tests nor clears `+0xa0`. The shot then follows the class of now: its ShootDelay on
+the running clock and its Projectile. A bow changed for a melee weapon before tick 21 shows no arrow (Medium: delivery).
+In play a drag is refused while the blow or shot is drawn (Medium). With that test passed by a write, a pike changed for a crossbow in the
+blow gave no bolt, and a crossbow changed for a pike at countdown 11 gave none. — ANIM-313, ANIM-775
 
 First-game start and end of the walking state: draw state `+0x74` becomes 1 on the first driver pass after message 0x6b of
 the first position step, not when the order is accepted. It lasts `mover+0xaa` passes per crossing, and the pass that finds

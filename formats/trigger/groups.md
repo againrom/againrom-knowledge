@@ -253,8 +253,9 @@ Triggers of nine campaign maps take 125 units off the field: 60, 70, 80, 90, 120
 
 ## Readings of routines without a claim (first game)
 
-- First game: when a map gives one number to two units, players, groups or structures, its script uses the last one entered (Medium which structure is last: the order of their list was not read). Units are entered from the map, then the dead, then each player's own list. Items have no number (TRIG-309, High / Medium).
+- First game: when a map gives one number to two units, players, groups or structures, its script uses the last one entered. No installed map holds two structures of one number. Units are entered from the map, then the dead, then each player's own list. Items have no number (TRIG-309, High / Medium).
 
 ## Ten named questions about the first game
 
 - First game: structures stand in the list the script binder walks in the order of the type-4 records of the map file, each new one at the end. So at the load of the map, with two records of one number, the script uses the last in the file. Structures of a mission `.ini` and outposts are appended after the walk and do not enter the binder's table at a map load. SAVE and LOAD keep list order. With unchanged numbers the last duplicate in the saved list wins, including later additions (TRIG-315, High / Medium, amending TRIG-309).
+- First game: after the binding only outposts can join that list: one for each check of opcode 0x10003, one for each computer group of a network map, one for each row of `Outposts` in the mission text. Nothing read gives them a map number; the field keeps old memory (Medium). No installed map or text adds one in a solo game, so a script finds the same structure before and after LOAD (TRIG-462, High / Medium).

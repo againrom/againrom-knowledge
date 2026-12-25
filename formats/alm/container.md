@@ -216,7 +216,8 @@ The structural size relation is `20 + sum(20+payloadSize) = fileSize` for
 the standard complete form. Types 1 and 2 are required by the primary loader;
 the complete installed type set is not an acceptance requirement.
 — ALM-FRAME-031 (amended; framing retained), ALM-ORD-057, ALM-ORD-068, ALM-TRIG-044,
-ALM-TRIG-045, ALM-TRIG-046, ALM-TRIG-047 (amended: opaque-region gloss withdrawn), ALM-CORP-060
+ALM-TRIG-045, ALM-TRIG-046, ALM-TRIG-047 (amended: opaque-region gloss withdrawn), ALM-CORP-060.
+A `Target_Unit` number above 11000 is no record ID; it names a person by his `Data.bin` row (TRIG-456).
 
 ## Map editor writer
 

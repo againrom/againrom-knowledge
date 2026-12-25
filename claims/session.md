@@ -1119,7 +1119,7 @@ Instrument: Capstone linear decode, passes N14 to N16. Counts are in `evidence/d
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-124 | Scatter draws follow srand(time(0)) at L00376; a cell is refused on a bit shared with the mover byte in two planes; coordinates clamp to 8..size-9; a refused seat reaches `L06599` and `R1347` (`MISSION-SEAT-012`: the log). | High / Medium | ● active (partially retracted, branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/) |
+| SESSION-124 | Scatter draws follow srand(time(0)) at L00376; a cell is refused on a bit shared with the mover byte in two planes; coordinates clamp to 8..size-9; a refused seat reaches `L06599` and `R1347` (`MISSION-SEAT-012`: the log). | High / Medium | ● active (partially retracted, amended, branch candidate) | [EXP-0684](../experiments/EXP-0684-rom1-client-editor/), [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
 
 ### SESSION-124
 
@@ -1140,6 +1140,8 @@ Instrument: Capstone linear decode, passes N18 to N20; counts in `evidence/deriv
 
 **Amended.** `MISSION-172` (`claims/retracted.md`): the coordinates are clamped as unsigned bytes, so a sum below 0 wraps
 and becomes the far edge, not the nearest allowed cell. The clamp of a sum within 0..255 stands.
+
+**Amended.** EXP-0813. The four bodies are read, and with them the fate of an unplaced actor (`MISSION-401`). `R0032` adds him to the world list, `R0206` and `R0286` make zeroed records, and `R0063` sets Stand Ground. None reads the result of the placing. The second half of the Unknown is closed.
 
 ## The client tick message 0x401
 
@@ -2382,7 +2384,7 @@ Windows `q11-*` of `evidence/windows.tsv`; rows of `main.txt` of both installs.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-369 | ROM1: a party member keeps the id of his making; no mission entry gives a new one. With ids below 272 Brian speaks before Danath, and Fergard before Rood Glaen, as the lower bucket (numbers: Medium). | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+| SESSION-369 | ROM1: a party member keeps the id of his making; no mission entry gives a new one. With ids below 272 Brian speaks before Danath, and Fergard before Rood Glaen, as the lower bucket (numbers: Medium). | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
 | SESSION-370 | ROM1: the damage number comes with message 0x73. The receiving machine makes it when it drains the packets of that server step; nothing waits for a tick of its own. It lives 1,000 ms of real time, through any pause. | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
 
 ### SESSION-369
@@ -2413,9 +2415,12 @@ Windows `q12-*`, `q3-*` of `evidence/windows.tsv`; `evidence/ids/companions.tsv`
 
 **Confidence.** High for the giving of ids, the sending order and the walk. Medium for the ids in the table and so for the speakers: they hold while the ids stay below 272, which no file of mission 70 or later shows.
 
-**Unknown.** The ids in a long unbroken play. Run: EN original, female hero, a SAVE in mission 70 or 80 with Brian and Danath; read both ids, then open a page of `npc23`.
+**Unknown.** The ids in a long unbroken play.
 
 **Amends.** `DLG-ORDER-085`. **Extends.** `MOVE-472`, `MOVE-ID-016`, `DLG-ROLE-084`, `HERO-JOIN-120`.
+
+**Amended.** EXP-0814, seen in play in one campaign of the woman fighter: in mission 70 Brian had id 14 and Danath 196, buckets 0 and 12, and the page of `npc23` showed Brian. Before
+Brian had joined, Danath had id 149 and the same page showed Danath. The campaign was advanced by written mission words and typed victory codes.
 
 ### SESSION-370
 
@@ -3119,7 +3124,7 @@ High for these static paths. The two submitted addresses are executable callback
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SESSION-425 | ROM1 network game: shots, blows, steps, damage, effect marks, areas, sacks and buildings are sent to every player, wherever they happen. No sender tests what a player sees; hiding is left to his own machine (Medium: callers unread). | High / Medium | ● active (branch candidate, amended) | [EXP-0790](../experiments/EXP-0790-unread-h/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
+| SESSION-425 | ROM1, alone or in a network game: shots, blows, steps, damage, marks, areas, sacks and buildings go to every player, wherever they happen, with no test of sight (Medium: callers read for shots, blows and damage only). | High / Medium | ● active (branch candidate, amended) | [EXP-0790](../experiments/EXP-0790-unread-h/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 | SESSION-426 | ROM1 has no test for a copy of itself: a second start runs like the first. The start does not test that the main window was made; no message of its own was found (Medium). Without a display it reports an error and aborts. | High / Medium | ● active (branch candidate) | [EXP-0790](../experiments/EXP-0790-unread-h/) |
 
 ### SESSION-425
@@ -3141,6 +3146,18 @@ Windows `q4-*`; table `evidence/census/records.tsv` (19 ready-made records, thei
 **Extends.** `ANIM-631`, `SAV-1848`, `SESSION-385`, `ANIM-125`.
 
 **Amended.** EXP-0810. He hears it. The swing (`L02693`, `L02694`) and the cry of the victim (`L02698`, `L02760`, `L02761`) ask for their sound with no test of sight or of the hidden word `+0x78`. Volume and side come from the distance to the centre of the view (`R0574`). With the camera on the fight the sound is full, with it far away the sound is faint or silent. High for the routines, Medium in play.
+
+**Amended.** EXP-0815. The callers for blows, shots and damage are read. `R0549` has one caller, the start of a swing `R0245`; `R0561` has five call sites (`L02654`, `L03108`, `L02979`, `L03110`, `L03109`), in `R0246`, `R0563`, `R0565` and `R0564`. None tests the mode of the game, sight or place. A mission played alone runs the same path as a network game.
+
+| Step | Test |
+|---|---|
+| server `R1661`, `R0675`, `R0562` | the player is marked at `+0x3f`, or owns the unit |
+| client `L02661` (damage), swing at its frame in `R0548` | the unit is known to the client; not whether it is seen |
+| cry `R0575` | kinds 1 and 2 once in 1500 ms for each unit |
+| distance `R0574` | volume -100 x (e^(cells / 8) - 1) hundredths of a decibel from the view's centre: -1.7 dB at 8 cells, -19 dB at 24, silent from 37 |
+| start `R0386` | a sound device, a loaded sample, a free buffer. A silent sound is started too |
+
+High for blows, shots and damage. The callers for steps, marks, areas, sacks and buildings stay unread (Medium).
 
 ### SESSION-426
 

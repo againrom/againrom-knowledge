@@ -190,8 +190,9 @@ After LOAD an own unit at rest is stamped on the first step; one saved between t
 The acquired paint path rebuilds the vertex grid at `+0xa0` and copies it to
 `+0xa4` from the tile high pair. The stamp's `+0x17cc` LOS accumulator and
 drawable `+0x78/+0x7c` gates are distinct stores. Their last values at LOAD
-completion and the first rendered picture remain Unknown. — TERR-FOG-236
+completion remain Unknown. — TERR-FOG-236
 The first picture after LOAD shows explored cells at half light and none in sight; the first step adds the sight. (TERR-FOG-236)
+In a run the half light stayed on the screen while the Load panel was open. After the panel went, the ground was darker still and then reached full light within some 25 sub-ticks (order High for that save, durations Medium). (TERR-FOG-236)
 
 The two acquired executables are byte-identical. The bounded raw `.text`
 decode and selected `.rdata` pointer scan leave computed pointers, bulk

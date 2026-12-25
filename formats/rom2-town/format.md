@@ -621,7 +621,7 @@ Mask bits select materials, classes and item tables; admission price is
 trunc(column2 x material factor x class factor) within the range
 (`R2-ENGINE-264`, High). Each draw picks a random admitted candidate.
 Stackable items take quantity 1 plus a random 0..bound and merge with
-equal items. Books enter at quantity 2 and the six potions at 51..100.
+equal items. Books enter one copy each and the six potions at 51..100.
 Category 2 adds one tag-41 spell effect from five usable spells at a
 random level, giving 160 possible variants priced 649..1442 (`R2-ENGINE-265`,
 High). Every fill is random.
@@ -1903,11 +1903,11 @@ The click on the gate of town 1 asks for variable 0x301 only: 0 opens the dialog
 Town 1 square: the pointer requests a sound at the shop, the inn, the gate and the menu, not at the school or the four figures; the first hover of a visit off a shut gate requests Guard2, wherever it is (R2-ENGINE-5739, High).
 Town square with the pointer at rest: the paint makes the first hover call once more than 67 ms have passed since the last one (R2-ENGINE-5752, High).
 Shop shelf: a whole item taken leaves an empty record at its index and an empty cell; later items stay. The hero row and the deal table close the gap (R2-ENGINE-5740, High).
-The mission strip shows the pack of the one selected unit with the human bit (types 0x20..0x3f); otherwise it draws main.txt row 0x33. Hires 1..7 have other types and get the text (Medium), and the hero panel does not serve them (R2-ENGINE-5754, High / Medium, amending R2-ENGINE-5671).
+The mission strip shows the pack of the one selected unit with the human bit (types 0x20..0x3f); otherwise it draws main.txt row 0x33. Hires 1..7 have other types and get the text, and the hero panel does not serve them (R2-ENGINE-5754, High / Medium, amending R2-ENGINE-5671, partially retracted: hired men have other classes).
 Every well that is not full gains one charge per 960 session ticks, in sight or not (R2-ENGINE-5556, amending R2-ENGINE-1817).
 On a networked map the death call of a hero sends the sack, if one is made, and then the health; the two lines normally come with that health record (Medium). The return waits for Space, and the sack stays until a pickup (Medium) (R2-ENGINE-5559, High / Medium, amending R2-ENGINE-5075).
 That gold rule is the mission strip's. In the hero row of the shop a press stores the cell, motion takes 1 gold, with Shift all, at any purse, and no amount window opens; a double click takes 1 and puts it back. Let go, the gold returns to the row and raises the client's own purse number by the held sum (Medium: no run). The item the strips refuse is Quest Treasure, not money. The inn has no strip (R2-ENGINE-5586, High / Medium, amending R2-ENGINE-5557 and R2-ENGINE-5012).
-In the shop's hero row a double click (Medium) gives a potion to the same use routine as in a mission; whether an effect that lasts for ticks runs on in a town was not read (Medium). A scroll goes back to the row and leaves the view in the cast mode with no aiming pointer; the step to the next person ends the mode but leaves both persons selected, so the hero panel refuses items (Medium: no run). A book is used up only by a mage without the spell. The RU place routine has one more test, for a game joined through its connect window (R2-ENGINE-5672, High / Medium, amending R2-ENGINE-5012). The mission strip and the mission's hero panel follow the same item rules (R2-ENGINE-5670, R2-ENGINE-5671).
+In the shop's hero row a double click (Medium) gives a potion to the same use routine as in a mission; whether an effect that lasts for ticks runs on in a town was not read (Medium). A scroll goes back to the row and leaves the view in the cast mode with no aiming pointer; the step to the next person ends the mode but leaves both persons selected, so the hero panel refuses items (Medium: no run). A book is used up only by a mage without the spell. The RU place routine has one more test, for a game joined through its connect window (R2-ENGINE-5672, High / Medium, amending R2-ENGINE-5012). The mission strip and the mission's hero panel follow the same item rules (R2-ENGINE-5670, R2-ENGINE-5671, partially retracted: hired men have other classes).
 
 The click pickup order carries the first shown cell of the hero's strip; the server stores it as the bag's insert index +0x1c and inserts picked-up items there, while equal stackables merge (R2-ENGINE-5705, High / Medium, amending R2-ENGINE-2977 and R2-ENGINE-5524).
 
@@ -2134,3 +2134,17 @@ EN, Medium for file lookup and the installed error handler. With no unit for spe
 - Second game: of two item slots in one action or check the last is used (EN) (R2-ENGINE-1680, High).
 - Second game: a group's order is written into the command block of a dying member too, but his order word is set back to 0 at each step and is saved as 0 (R2-ENGINE-1696, High).
 - Second game: a press on the shelf that is already open leaves the list where it is; another shelf opens at its first cell (R2-ENGINE-1355, High).
+- Second game: the middle panel of an Inn frees its pictures at the close of the page in all three Inns (R2-ENGINE-6497, High, partially retracted: the name of the release at the Druids).
+- Second game: in Game Options and Sound Options Enter is Ok, whether a check box, a radio row, a slider or nothing has the focus; only a button in focus takes it first (R2-ENGINE-7515, R2-ENGINE-5965, High).
+- Second game: no poison heals with the installed tables, as protection from water is at most 100 (other writers: Medium); a heal gives a fallen man order 0xc (R2-ENGINE-7519, R2-ENGINE-1696, High / Medium).
+- Second game: of two building slots in one script action or check the last is kept (R2-ENGINE-1680, High).
+
+- Second game: 19 of the 20 quest things cost -1; such a thing can be laid on the deal table by a drag from the hero's row that crosses no shelf, merchant's picture or command button, or by a double click, counts 0 and alone cannot be sold (EN; RU but the server's message arm) (R2-ENGINE-7541, R2-ENGINE-5507, High).
+- Second game (EN = RU): a shop's shelf gets one copy of each admitted book, with quantity 1 (R2-ENGINE-265, R2-ENGINE-5199, High).
+- Second game: Credits opened from the main menu close to the Hall of Fame while campaign variable 768 is 120 or more, as after the last mission until New Game, a LOAD or the end of the program; else to the main menu (R2-ENGINE-442, High).
+- Second game: a worn thing let go over the pack, in a mission or in a shop, joins the first equal stack, else stands in front of the thing under the pointer; past the end it goes last, before the money (R2-ENGINE-5671, High; R2-ENGINE-5671 partially retracted: hired men have other classes).
+- Second game (EN = RU): goods laid on the deal table while the keeper's phrase on goods runs do not cut it; the new phrase is dropped, the sound of laying plays each time (R2-ENGINE-7544, R2-ENGINE-862, High).
+- Second game: a slider and a scroll bar have no click of their own; the Close button of the tip window clicks at the press like every button (EN) (R2-ENGINE-5963, R2-ENGINE-3933, High).
+- Second game: a click order for a sack that is gone is dropped without a word to any player; the unit gets a new group and goes on with what it did (R2-ENGINE-7566, R2-ENGINE-2977, R2-ENGINE-7007, High).
+- Second game: hired men 1 to 7 have class words 15, 5, 100, 102, 101, 23 and 26, so with one of them alone selected the pack stays shut, the figure gives nothing and he lifts no sack (EN) (R2-ENGINE-7567, R2-ENGINE-5671, R2-ENGINE-5754, High; R2-ENGINE-5671 partially retracted: hired men have other classes).
+- Second game: in the 25 saves that the original wrote in its own play a fallen member has order 0 and may keep a prepared order (1 or 11) (R2-ENGINE-7519, High).

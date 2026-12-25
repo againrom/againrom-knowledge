@@ -98,7 +98,8 @@ at `[0]`.
 `R0065` never reads the type-6 array. It iterates the **player's own unit list** at
 `player+0x20`, placing the hero (`player+0x34`) at the drop cell exactly and everything else
 within `ftol(max(5.0, sqrt(nUnits) + K))` of it (`MISSION-START-001`, whose count of map units and
-clause that the walk moves them are retracted).
+clause that the walk moves them are retracted). A member for whom no cell is free keeps the last cell searched and is in the world list,
+but in no cell until his first step (`MISSION-401`). He is drawn and can be selected (`MISSION-407`, Medium).
 
 The walk passes over a ground unit that already stands in its cell of the new map. The spawner has placed
 every type-6 unit before the walk, so ground units of the map keep their authored cell, their facing and

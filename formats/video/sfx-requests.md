@@ -181,12 +181,10 @@ remains Unknown. — VIDEO-SFX-091
 
 Captured effects/speech release requests the two terminal rows below. The
 music slider has no dialog-local release-preview arm. Press/drag send value
-changes; the read slider/base bodies contain no direct shared-click request.
-Associated focus calls and the effects change's posted `0x484` receiver remain
-unread, so complete press/drag requests are Unknown. Shared click01 is not
-established as a slider request. Local previews use the DirectSound sample
+changes. No press, drag or release of a slider requests the shared click01
+(High); the effects change's `0x484` starts one ambient scan (ANIM-448). Local previews use the DirectSound sample
 service at their current effects/speech attenuation; output success and EN/RU
-payload equality are unmeasured. — MENU-149, MENU-150
+payload equality are unmeasured. — MENU-149 (amended), MENU-150
 
 ## Terminal request tuples
 

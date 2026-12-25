@@ -78,7 +78,7 @@ R2-SESSION-513
 | 0x2c | 1 | flag; bits 6 and 7 pick the unit row `Start_MF` (0), `Start_MM` (0x40), `Start_FF` (0x80), `Start_FM` (0xc0) in the client loader, the creation template and the server loader | R2-SESSION-514, R2-ENGINE-2630 |
 | 0x2d | 1 | unit byte +0x4b | R2-SESSION-514 |
 | 0x2e | 1 | unit byte +0x23c | R2-SESSION-514 |
-| 0x2f | 1 | client field; a new character's first file holds 5 (creation stores 1, the Detail Accept ORs 4); the server writer stores 4; the Esc write clears bit 0 | R2-SESSION-514, R2-SESSION-670 |
+| 0x2f | 1 | client field; a new character's first file holds 5 (creation stores 1, the Detail Accept ORs 4); the server writer stores 4; the Esc write clears bit 0 | R2-SESSION-514, R2-SESSION-670 (partially retracted: the staff of a new mage) |
 | 0x30 | 1 | client field; the rename stores N of a `:N` name suffix (1..16, else 0); the server writer stores owner byte +0xa44; the next join asks for this number, and the server loader does not read it | R2-SESSION-514, R2-SESSION-910 |
 | 0x31..0x33 | 3 | not read by the client or server loader bodies read; Unknown | R2-SESSION-514 |
 
@@ -148,7 +148,7 @@ decoded 0x34 bytes.
 | 16 | 4 | 4 | `+ f0*3 - 0x21524542` | Player +0x3c, money (Medium); 1000 in a new file only if that file is a new character's first (Medium) | R2-SESSION-517, R2-ENGINE-1853 |
 | 20..23 | 1 each | 5..8 | b5 `+ low byte of (f4*0x11 + f0*0x13)`; b6 `+ b5*3`; b7 `+ b5 + b6*5`; b8 `+ b5*7 + b7*9` | writer: unit word less its bonus byte (+0xd4..+0xd7 on the server writer); loaders: the word; unit words +0x84..+0x8a, the four base stats (names Medium) | R2-SESSION-517 |
 | 24 | 4 | 14 | `- 0x10121974` | spell mask: bit s for each filled book slot s >= 1 | R2-SESSION-517 |
-| 28 | 4 | 13 | none | byte +0x78 of unit +0x1c4 | R2-SESSION-517 |
+| 28 | 4 | 13 | none | byte +0x78 of unit +0x1c4, the selected spell; a server load loses it | R2-SESSION-517 |
 | 32..48 | 4 each | 9..13 | g0 `^ 0xdadedade`; g(i) `- g(i-1)*0x771` | unit +0x240..+0x250, skill experience | R2-SESSION-517 |
 
 The client loader reads every field except +24 and +28. The meanings of Player
@@ -194,7 +194,7 @@ and U in bytes 2 and 3 of its packed dword. The EN join refuses with code 0xe ("
 dword 0x88) is below L and with 0xf ("too weak") when it is above U, after the Player loop left `[ebp-0x14]` at 0 and
 when +0x1cc is not -1. Medium that the request reads the bounds of the loaded file: the two objects are matched by
 their fields, not by a read store; New Character creation stores L = U = 1 in the list object. — R2-ENGINE-2633,
-R2-ENGINE-1842, R2-SESSION-670
+R2-ENGINE-1842, R2-SESSION-670 (partially retracted: the staff of a new mage)
 
 ## Client writes
 
@@ -205,7 +205,7 @@ step reaches them, and the reading of the arguments of `L2.08764` and
 
 | Event | Sections passed | Claim |
 |---|---|---|
-| result of the app +0x36c screen other than 0x446 (Accept 0x445 by R2-ENGINE-283 on the New Game route; on the multiplayer route the Detail Accept, R2-SESSION-670), mode not 2 | A, B, C, D, E | R2-ENGINE-1854, R2-SESSION-670 |
+| result of the app +0x36c screen other than 0x446 (Accept 0x445 by R2-ENGINE-283 on the New Game route; on the multiplayer route the Detail Accept, R2-SESSION-670), mode not 2 | A, B, C, D, E | R2-ENGINE-1854, R2-SESSION-670 (partially retracted: the staff of a new mage) |
 | rename | A | R2-ENGINE-1854 |
 | key 0x1b of `L2.06472` when app +0x404 is 1 and the mode is not 2 | A, E | R2-ENGINE-1854 |
 | hotkey assignment | C | R2-ENGINE-1854 |
@@ -252,7 +252,7 @@ runs the full write. The new file holds (Medium where marked):
 
 The preview unit is the creation template's Start unit after the chosen
 statistics and the chosen skill at 20. That no other writer of the static
-buffer runs between the template and Accept is Medium. — R2-SESSION-670
+buffer runs between the template and Accept is Medium. — R2-SESSION-670 (partially retracted: the staff of a new mage)
 
 The full write reads no application field for D: it passes the address of the static buffer, which the template's
 copy fills (in the branch where unit virtual +0x30 returns nonzero, Medium). The buffer's constructors write offsets
@@ -260,9 +260,9 @@ copy fills (in the branch where unit virtual +0x30 returns nonzero, Medium). The
 process leaves a unit word at +0xa and 1 or 2 at +0xc there. Each record follows the serializer forms of the Sections D
 and F table. The preview hero wears what the Humans template load equips (Medium: R2-ENGINE-2281) from its Start
 row: Iron Long Sword, Iron Plate Cuirass, Iron Plate Boots, Iron Plate Bracers, Iron Scale Gauntlets and Hard Leather
-Mail for a fighter; Wood Staff with castSpell Fire_Arrow:1, Uncommon Robe and Uncommon Cloak for a mage (Medium:
+Mail for a fighter; Uncommon Robe and Uncommon Cloak for a mage, whose staff is that of the chosen skill (Medium:
 R2-ENGINE-2281). The slot of each item, and so which of
-the 12 records hold one, is Unknown. — R2-SESSION-672
+the 12 records hold one, is Unknown. — R2-SESSION-672 (partially retracted: the staff of a new mage)
 
 A `BlCh` (`0x68436c42`) first dword marks a different variant whose flags at
 offset 0x4c drive a cleanup scan; its writer was not found. — R2-SESSION-022
@@ -489,7 +489,7 @@ EN `allods2.exe`, static reads.
 - Second game: no direct branch or stored address in the RU server reaches its own-file loader (that it never runs is Medium); a hero comes in the join record, and a bad one is refused with code 5 (R2-ENGINE-5620, High / Medium, amending R2-SESSION-775 and R2-ENGINE-2631).
 - Second game: a client that is removed by record 0x97 or loses its link closes its windows, ends the mission and opens the session window of its transport; no page tells why (Medium). The RU server has the arm of the Multiplayer Church (R2-ENGINE-5613, High / Medium, amending R2-ENGINE-5436 and R2-ENGINE-1913).
 - Second game: in the arena of the RU server a kill of a person by a living person gives the killer 1, allies included; a death by a monster, or by a killer who has fallen, takes 1 from the dead. The key `fraglimit` of `[settings]` sets the limit; the shipped files have none (R2-ENGINE-5760, High / Medium, amending R2-ENGINE-5617).
-- Second game: the arena's result window is centred, with a title by the reason (1 score, 2 time), the players by falling score, the own row in another colour. The -50 of the round's end does not reach a hero whose fall is over (state 0x10): he left the owner's unit list; his score is cleared and he asks for the return as usual (R2-ENGINE-5761, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4583).
+- Second game: the arena's result window is centred, with a title by the reason (1 score, 2 time), the players by falling score, the own row in another colour. The -50 of the round's end does not reach a hero whose fall is over (state 0x10): he left the owner's unit list; his score is cleared and he asks for the return as usual (R2-ENGINE-5761, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4583, partially retracted: when a living hero dies).
 - Second game: unit word +0x94 is the current health and +0x96 its maximum: the damage object subtracts the blow from it (R2-ENGINE-5762, High, amending R2-ENGINE-4583).
 - Second game: the countdown line plays `Sfx15` "message" and has the common colour of message lines, white by default (R2-ENGINE-5763, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4582).
 - Second game: the RU server loads the next `[Maps]` entry by itself after the last human Player is gone, in a new session; the clients have to join again. The server-only mode of the EN `allods2.exe` goes to its main state (both Medium) (R2-ENGINE-5766, High / Medium, amending R2-ENGINE-5616, R2-ENGINE-4581).
@@ -525,7 +525,7 @@ EN `allods2.exe`, static reads.
 
 - ROM2 EN the eight individual strings and the eight text tables have separate end callbacks. The table end guards each call with its own bit. (R2-ENGINE-6558)
 
-Section E +0x1c is the selected spell. Message 0x46 selector 4 toggles it. Party placement preserves it and the range routine reads it (R2-ENGINE-2042, R2-ENGINE-2995, R2-ENGINE-2692). (R2-SESSION-517)
+Section E +0x1c is the selected spell. A server load loses it. Message 0x46 selector 4 toggles it. Party placement preserves it and the range routine reads it (R2-ENGINE-2042, R2-ENGINE-2995, R2-ENGINE-2692). (R2-SESSION-517)
 
 EN equip and removal can both reach Human +58 via generic effect children independently of a weight quotient change. An individual armour taking this path is Medium. (R2-ENGINE-2966)
 
@@ -545,7 +545,7 @@ EN equip and removal can both reach Human +58 via generic effect children indepe
 
 ## Static findings and limits
 
-EN, Medium for successful template item resolution. Fresh C has nine empty keys. A previous file read supplies its keys until edited. D is rebuilt for each preview. Fighter slots 1/7/8/9/10/12 predict Iron Long Sword, Hard Leather Mail, Iron Plate Cuirass, Iron Plate Bracers, Iron Scale Gauntlets and Iron Plate Boots. Mage 1/7/8 predict Wood Staff with Fire Arrow 1, Uncommon Robe and Uncommon Cloak. Other slots carry word 0 and flag 0x81. See R2-SESSION-670, R2-SESSION-672.
+EN, Medium for successful template item resolution. Fresh C has nine empty keys. A previous file read supplies its keys until edited. D is rebuilt for each preview. Fighter slots 1/7/8/9/10/12 predict Iron Long Sword, Hard Leather Mail, Iron Plate Cuirass, Iron Plate Bracers, Iron Scale Gauntlets and Iron Plate Boots. Mage 1/7/8 predict the staff of the chosen skill with power 20, Uncommon Robe and Uncommon Cloak. Other slots carry word 0 and flag 0x81. See R2-SESSION-670, R2-SESSION-672 (partially retracted: the staff of a new mage).
 
 EN, High for the record distinction. Ordinary potion counts survive, including 64. Effect records restore quantity one and skip the stored price. Tag 1 is omitted. Medium for the final loadout because worn items are equipped again. An unchanged round trip for all fields is ruled out. See R2-SESSION-671.
 
@@ -553,3 +553,11 @@ EN, Medium for other screens assuming continued rendering. No immediate in-missi
 
 
 - Second game: with an open quest of the Inn its page has no offer: About quest opens nothing, sends nothing and makes no direct sound, the first plaque reads `Cancel quest` and the second is empty (EN) (R2-ENGINE-3930, R2-ENGINE-3931, High).
+- Second game: the middle panel of an Inn frees its pictures at the close of the page in all three Inns (R2-ENGINE-6497, High, partially retracted: the name of the release at the Druids).
+- Second game, arena: a living hero who gets the -50 of a round's end dies when his fall is over; with a monster as last attacker his player's score word is then -1 while the list still shows 0 (R2-ENGINE-5760, R2-ENGINE-5761, High; R2-ENGINE-5761 partially retracted: when he dies).
+
+- Second game: a new network mage enters with the staff of the chosen skill: Fire Arrow, Ice Missile, Lightning, Diamond Dust or Drain Life with power 20, the man with an Uncommon Wood Staff, the woman with a Wood Staff (R2-SESSION-672, R2-SESSION-670, High, partially retracted: the staff of a new mage).
+- Second game: the selected spell of a character file (section E +0x1c) is lost at a server load; the byte +0x78 of the unit's block is 0 afterwards (R2-SESSION-517, R2-ENGINE-2630, High).
+- Second game: flag bit 0x40 of an item record is item +8, "just picked up"; a character file's reader drops it (R2-SESSION-516, R2-SESSION-671, R2-ENGINE-5972, High / Medium).
+- Second game: a character file is written without a word; no use asks for the text row for it by a fixed number (Medium: computed rows) (R2-ENGINE-7540, High / Medium).
+- Second game: a slider and a scroll bar have no click of their own; the Close button of the tip window clicks at the press like every button (EN) (R2-ENGINE-5963, R2-ENGINE-3933, High).

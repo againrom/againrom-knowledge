@@ -208,7 +208,7 @@ corpse-stage retraction stand.
 | TRIG-MAPGROUP-043 | Instants 32 and 33 are instants 16 and 17 applied to every member of a group, and instant 18 removes the FIRST referenced unit and places the SECOND at that unit's cell. | High / Medium | ● active | [EXP-0169](../experiments/EXP-0169-instant-arms/) |
 | TRIG-CASTACTOR-044 | The temporary casting actor of instants 21 and 24 is built by one routine with exactly two callers, and every shipped instant-21 node leaves the power at zero. | High | ● active (amended, partially retracted) | [EXP-0169](../experiments/EXP-0169-instant-arms/), [EXP-0187](../experiments/EXP-0187-general-skill/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 | TRIG-CELLEFFECT-045 | Instant 29's cell lookup is a 16-bit-keyed hash over the map's dynamic cell records, and the arm writes server state only — it sends nothing. | High / Medium | ● active | [EXP-0169](../experiments/EXP-0169-instant-arms/) |
-| TRIG-INSTCENSUS-046 | These instants bind no string, item or building parameter, none reaches the hero-ordinal band, and every trigger that names one fires at most once. | High / Medium | ● active | [EXP-0169](../experiments/EXP-0169-instant-arms/) |
+| TRIG-INSTCENSUS-046 | These instants bind no string, item or building parameter, none reaches the hero-ordinal band, and every trigger that names one fires at most once. | High / Medium | ● active (partially retracted) | [EXP-0169](../experiments/EXP-0169-instant-arms/), [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
 | TRIG-GRPARM-047 | The three script group sub-commands the campaign still authors without a per-arm row, read end to end — and sub-command 10 refuses the order it was given whenever the target-preference matrix vetoes the pair. | High / Medium | ● active | [EXP-0170](../experiments/EXP-0170-last-arms/) |
 | TRIG-GRPLIMIT-048 | What the three group-command arms let a consumer customise, and what each limit costs. | High / Medium | ● active | [EXP-0170](../experiments/EXP-0170-last-arms/) |
 | TRIG-MSGCORPUS-049 | The whole shipped instant-2 corpus, resolved against the resources the client would open, on both roots. | High | ● active | [EXP-0171](../experiments/EXP-0171-script-message/) |
@@ -420,9 +420,11 @@ Arm `L12474` passes `&rec` and the session object to `R1076`, which computes the
 
 ### TRIG-INSTCENSUS-046
 
-A per-node walk of `scenario.res` on both preserved roots — 28 maps each, exact ALM and type-7 tiling required, the builder's reference gate, packed-parameter rule and zero-left binding rule applied, sharing no code with `trigclosure` or `trigdecide` — produces 279 rows in `evidence/node-census.csv`. Authored / trigger-referenced per root: instant 16 = **29 / 17**, 17 = **27 / 14**, 21 = **35 / 28**, 29 = **23 / 23**, and the corollary arms 18 = 3 / 3, 32 = 11 / 11, 33 = 11 / 11. The authored figures reproduce `TRIG-CLOSURE-037`'s matrix exactly, so a consumer planning against the authored counts is planning to build nodes no trigger can reach. **All 98 triggers that name a node of opcodes 16, 17, 21 or 29 carry `once = 1`**, so no shipped map re-fires a removal, a return, a cast or an effect-time write, although `TRIG-FIRE-007` permits it. Every census row is identical between EN and RU, the editor-stamped English parameter names included, which the RU campaign ships unchanged (`TRIG-CAT-026`). No node of any of these opcodes declares an `Item` (type 8) or `Building` (type 9) parameter and none declares a string — the builder has no string arm at all (`TRIG-PARAM-030`) — and the only parameter types present are 0, 1, 2, 4, 5 and 6. Every unit reference of instants 16, 17 and 18 is below 10001, the map's own type-6 band, so the multiplayer hero-ordinal question EXP-0136 and EXP-0160 left open does not reach these arms. **Limits the decodes imply.** The cell-record key is 16 bits with `x` in the low byte and its gate array at `map+0x10000` is 65536 entries, so the space instants 25 and 29 can address is **256 × 256**; the largest shipped campaign map is exactly **256 × 256** (`140.alm`, both roots), so the shipped data meets the limit and never exceeds it. `effect+0x4c` and the cast actor's power slot are words, so a duration or power above 65535 truncates; the largest shipped duration is 60000. Instant 17's placement search reaches at most the 3 × 3 square around the retained cell, and instant 18's at most the 3 × 3 square around the removed unit's cell. Every one of these limits is an engine width or an engine search bound rather than a stored field, so raising any of them changes no byte of any shipped file
+A per-node walk of `scenario.res` on both preserved roots — 28 maps each, exact ALM and type-7 tiling required, the builder's reference gate, packed-parameter rule and zero-left binding rule applied, sharing no code with `trigclosure` or `trigdecide` — produces 279 rows in `evidence/node-census.csv`. Authored / trigger-referenced per root: instant 16 = **29 / 17**, 17 = **27 / 14**, 21 = **35 / 28**, 29 = **23 / 23**, and the corollary arms 18 = 3 / 3, 32 = 11 / 11, 33 = 11 / 11. The authored figures reproduce `TRIG-CLOSURE-037`'s matrix exactly, so a consumer planning against the authored counts is planning to build nodes no trigger can reach. **All 98 triggers that name a node of opcodes 16, 17, 21 or 29 carry `once = 1`**, so no shipped map re-fires a removal, a return, a cast or an effect-time write, although `TRIG-FIRE-007` permits it. Every census row is identical between EN and RU, the editor-stamped English parameter names included, which the RU campaign ships unchanged (`TRIG-CAT-026`). No node of any of these opcodes declares an `Item` (type 8) or `Building` (type 9) parameter and none declares a string — the builder has no string arm at all (`TRIG-PARAM-030`) — and the only parameter types present are 0, 1, 2, 4, 5 and 6. Every unit reference of instants 16, 17 and 18 is below 10001, the map's own type-6 band, so the multiplayer hero-ordinal question EXP-0136 and EXP-0160 left open does not reach these arms. **Limits the decodes imply.** The cell-record key is 16 bits with `x` in the low byte and its gate array at `map+0x10000` is 65536 entries, so the space instants 25 and 29 can address is **256 × 256**; the largest shipped campaign map is exactly **256 × 256** (`140.alm`, both roots), so the shipped data meets the limit and never exceeds it. `effect+0x4c` and the cast actor's power slot are words, so a duration or power above 65535 truncates; the largest shipped duration is 60000. Instant 17 tries the retained cell twice. Then instant 17, and instant 18 from its start around the removed unit's cell, draw up to six cells with radius 3, each axis -1, 0, +1 or +2 with the same chance, so the draws reach a 4 × 4 square; the last scan covers the 3 × 3 square. Every cell is clamped to 8..size-9. Every one of these limits is an engine width or an engine search bound rather than a stored field, so raising any of them changes no byte of any shipped file
 
 **Confidence.** High for the widths, the search bounds and the map extents, which are named instructions, `PUSH` immediates and a header field read over the whole corpus / **Medium** for the counts, the once-flag universal, the parameter-type surface and the EN/RU identity, which are corpus agreement between two parsers sharing no code and nothing stronger
+
+**Amended.** EXP-0813. The clause on the reach of instants 17 and 18 is retracted: it gave the 3 × 3 square of the last scan for the whole search. `MISSION-SCATTER-053` has the rule of the draw, 0 to r with both ends. `retracted.md` holds the wording.
 
 ### TRIG-GRPARM-047
 
@@ -1810,7 +1812,7 @@ Windows `evidence/nav/r2-rom1/q11-*.txt`; list `evidence/editor/checks.txt`, mad
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TRIG-309 | ROM1: when a map gives one number to two units, players, groups or structures, its script uses the last one entered (Medium which structure is last: the order of their list was not read). Items have no number. | High / Medium | ● active (branch candidate, amended) | [EXP-0782](../experiments/EXP-0782-unread-world-b/) |
+| TRIG-309 | ROM1: when a map gives one number to two units, players, groups or structures, its script uses the last one entered (Medium which structure is last: the order of their list was not read). Items have no number. | High / Medium | ● active (branch candidate, amended) | [EXP-0782](../experiments/EXP-0782-unread-world-b/), [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
 
 ### TRIG-309
 
@@ -1833,17 +1835,19 @@ Windows `q13-*`.
 
 **Confidence.** High for the stores and the order of the three passes. Medium for the order inside the list of structures: its writer was not read.
 
-**Unknown.** Whether a shipped map has such a pair of structures or players.
+**Unknown.** Whether a shipped map has such a pair of players.
 
 **Extends.** `UNIT-BIND-131`, `AI-366`.
 
 **Amended.** `TRIG-315` reads the writer of the list of structures: new ones go to its end in the order of the type-4 records, so at the load of the map the last record of the file wins. High for the order.
 
+**Amended.** EXP-0816. No structure number stands twice in any installed map (34 maps RU, 38 EN), so the rule is never put to use for structures. What can join their list later is `TRIG-462`.
+
 ## Ten named questions about the first game (EXP-0784)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TRIG-315 | ROM1 binds the last structure with a number in list order. SAVE and LOAD preserve list order. Rebinding keeps the winner for unchanged keys and membership (Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
+| TRIG-315 | ROM1 binds the last structure with a number in list order. SAVE and LOAD preserve list order. Rebinding keeps the winner for unchanged keys and membership. | High / Medium | ● active (amended, branch candidate) | [EXP-0784](../experiments/EXP-0784-last-rows-rom1/), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md), [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
 
 ### TRIG-315
 
@@ -1859,11 +1863,11 @@ Windows `q1-*` of `evidence/windows.tsv`.
 
 **Confidence.** High for the order, the end and the overwrite. Medium that nothing takes a structure out of the list between the two calls: the routines between them were read for calls on this list only.
 
-**Unknown.** Whether a shipped map holds two structures with one number.
-
 **Amends.** `TRIG-309`: the order inside the list of structures.
 
 **Amended.** EXP-0807. High for list order through R1591. STORE follows next links from the head, LOAD appends in file order. Medium for rebinding with preserved numbers. The same last duplicate wins unless the list or keys changed. A later appended duplicate can enter the new walk.
+
+**Amended.** EXP-0816. No installed map holds two structures with one number. Between the two walks of the binder nothing takes one structure out: the list's class has an insert (`L18982`), a routine that empties it whole (`L19112`), called at its end and before a LOAD fills it, and no routine that releases a single node. The release of one node that stands next to them, `L25344`, has one caller, `L28010`, which belongs to another list (`evidence/census.txt`). This replaces the Medium of the Confidence paragraph: High. Medium remains for the numbers: later writers of the field `+8` were not counted. `TRIG-462` names what can join.
 
 ## Unread routines at L02478 to L15278 (EXP-0787)
 
@@ -2130,3 +2134,70 @@ Two ROM1 deletion slots release a non-null +4 buffer through 572860, restore tab
 |---|---|---|
 | `L27750` | L25742 first installs L27751. Return receiver. | pointer L27752 |
 | `L27753` | L25737 first installs L12300. Return receiver. | pointer L27754 |
+
+## Names of persons in a script (EXP-0813)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-456 | ROM1: a script unit number above 11000 names a person by a table of eight names. The answer is the first actor whose template row begins with `PC_` and that name: the first player's list, then the world list. A network map gives none. | High | ✔ promoted | [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
+
+### TRIG-456
+
+- `R0507` sends a number above 11000 to the dword at `L02135 + 4 * number` and hands that text to `L28005`.
+- `L28005` returns 0 on a network map (`[[L00285]+0xc]` not 0). It puts `PC_` before the name and compares the result with the name of the actor's template
+  (`actor+0x3c`, text at `+4`). `R0996` must answer place 0, so the template name begins with it, letter case included.
+- Order of the search: the list `+0x20` of the first player, head to tail, then the world list `[L00240]`. The first match ends it. With no match the answer is 0.
+- So a number names a person by his row and not by his place in the party.
+
+| Number | Name | Rows of `Data.bin` that match, EN and RU |
+|---|---|---|
+| 11001 | Danath | 26, 30, 34, 38 |
+| 11002 | Reniesta | 29, 33, 37, 41 |
+| 11003 | Fergard | 28, 32, 36, 40 |
+| 11004 | Naira | 27, 31, 35, 39 |
+| 11005 | Treyrak | none: row 44 is spelled `PC_Treyrack` |
+| 11006, 11007, 11008 | Brian, Glaen, Woman | none |
+
+- 11009 and 11010 hold no text. From 11011 on the dwords are other data, not texts.
+- The installed maps of both languages use 10001 to 10006 at most, so no shipped script reaches this arm.
+
+**Confidence.** High: the three routines and the text search are read whole, `L28005` has one caller, and the table and the rows were matched by a script over both languages.
+
+**Unknown.** What a number of 11011 or above does; it would hand a wrong address to the search.
+
+**Amends.** `ALM-TRIG-046`.
+
+## Structures that join the list after the binding (EXP-0816)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TRIG-462 | ROM1: after the script is bound only outposts can join the list of structures, and nothing read gives one a map number. Installed maps add none in a solo game, so a script finds the same structure before and after LOAD. | High / Medium | ✔ promoted | [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
+
+### TRIG-462
+
+Windows by address in `windows.tsv` of EXP-0816, question 5; `evidence/census.txt`, `evidence/structures.txt`.
+
+**Who adds.** The insert `R1337` has four callers and no stored address. The first runs before the binder `R0067` walks the list, the others after.
+
+| Caller | Adds | When |
+|---|---|---|
+| `L14620` | the structures of the map file | before the binding |
+| `L17016` | an outpost for each check of opcode 0x10003 | in the binder, after its walk; at map load and at LOAD |
+| `L17017` | an outpost for each group of a computer player, network map only | after the binder |
+| `L17018` | an outpost for each row of `Outposts` in the mission text | after the map load |
+
+The other way in is the LOAD of the list itself (`R1591`). No code makes a building, a shop or a bridge during play.
+
+**Number.** An outpost comes from the constructor `L14269`. Neither it, nor the routines below it, nor the three callers store the field `+8` that holds a map number. So the field has what the memory held before. The insert gives only the runtime number `+4`.
+
+**What a script finds.**
+
+- **Before a SAVE.** The table is made before an outpost joins. A script finds the structure of the map, or nothing.
+- **After LOAD.** The binder walks the restored list, now with the saved outposts at its end, and the last one with a number wins (`TRIG-315`). An outpost whose leftover number equals one of the map would take the place of that structure. The saved field is loaded as it was (`R0950`).
+- **Shipped data.** None of the 34 RU and 38 EN maps has a check of opcode 0x10003, and neither install has a mission text, loose or in an archive (`evidence/structures.txt`). In a solo game on them the list never grows, and the answer is the same before and after LOAD.
+
+**Confidence.** High for the callers, the order, the missing store and the data. Medium for "old memory": the allocator clears nothing in the bodies `SAV-1430` read, one small-block helper excepted.
+
+**Unknown.** The leftover number of one outpost: it depends on what the process freed before.
+
+**Extends.** `TRIG-315`, `TRIG-309`, `SAV-1373`, `SAV-1430`, `SAV-1429`.

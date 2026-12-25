@@ -570,3 +570,9 @@ Blizzard is eligible for offensive book choice at mana 100 or above (R2-ENGINE-1
 
 - Second game: of two item slots in one action or check the last is used (EN) (R2-ENGINE-1680, High).
 - Second game: the automatic heal tests neither the regeneration nor the kind of a wounded friend; one with a regeneration word of 0 is chosen again and again and gets nothing (R2-ENGINE-6235, High).
+- Second game: after a LOAD the diplomacy record 0xb9 reaches the client before the first stamp of the fog; with diagonal 2 in the relation matrix the player's own units uncover nothing, with 0x12 they do (R2-ENGINE-826, High).
+- Second game: the class byte of the Retreat setting is 0 for every hired man; he flees at the set 0, 10 or 30 percent of his full health and never backs off (R2-ENGINE-7492, R2-ENGINE-1606, R2-ENGINE-1795, R2-ENGINE-3610, High).
+- Second game: the player's own hero is treated by the Retreat setting like a hired man: class byte 0, back-off 0, flight at 0, 10 or 30 percent, whatever he wields (R2-ENGINE-7492, R2-ENGINE-506, R2-ENGINE-1499, High).
+- Second game: of two building slots in one script action or check the last is kept (R2-ENGINE-1680, High).
+- Second game: in the 14 mission saves that the original wrote in its own play the diagonal of the relation matrix is 0x12 for each player (R2-ENGINE-826, High).
+- Second game: in the 25 saves that the original wrote in its own play the class byte of the Retreat setting is 0 in all 879 group members, 45 of them of the human player (R2-ENGINE-7492, R2-ENGINE-1795, High).

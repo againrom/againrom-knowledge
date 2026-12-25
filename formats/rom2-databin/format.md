@@ -550,3 +550,7 @@ EN, High for parsing. With both binary sources absent, missing trailing cells st
 
 
 - Second game: of two item slots in one action or check the last is used (EN) (R2-ENGINE-1680, High).
+- Second game: of two building slots in one script action or check the last is kept (R2-ENGINE-1680, High).
+
+- Second game (EN = RU): a shop's shelf gets one copy of each admitted book, with quantity 1 (R2-ENGINE-265, R2-ENGINE-5199, High).
+- Second game: a unit felled in mid-step keeps both cells of the step closed until its death routine or a raise; death opens both, a raise the second one; at health 0 a walker's body keeps them. A SAVE holds the marks, the occupant and the walk record, and a LOAD closes the same cells again (R2-ENGINE-7570, R2-ENGINE-1213, R2-ENGINE-1215, R2-ENGINE-1222, High / Medium).

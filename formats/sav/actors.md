@@ -755,7 +755,7 @@ For the 113 observed mode-1 attachments, the listed isolated countdown invocatio
 does not reach expiry. This local result is Medium; all intervening LOAD hooks,
 actual tick count and next action remain Unknown. — SAV-1396
 
-A Human's `+0x3c` after LOAD is stored by the Human LOAD body after the Unit tail clears it (`SAV-ACTORBIND-544`, read earlier; `SAV-1421` confirms it and adds the executor gate, High / Medium).
+A Human's `+0x3c` after LOAD is stored by the Human LOAD body after the Unit tail clears it (`SAV-ACTORBIND-544`, read earlier; `SAV-1421` confirms it and adds the executor gate, High / Medium). For a person of type 33 or more that is Humans row 5: a mage hero then dies in 8 sub-ticks, not 12, and no value of the row is found shown (`SAV-2198`, High / Medium).
 
 ### Dead record below stage 5 with health under -10000
 

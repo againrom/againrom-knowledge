@@ -65,7 +65,7 @@ what a duplicate is — is [EXP-0061](../experiments/EXP-0061-shop-trade/); its 
 | SHOP-TRAY-027 | The screen halves per unit; the shop pays per stack — so `SHOP-SELL-010`'s per-stack `ceil` is observable without splitting anything. | High / Medium / Unknown | ● active | **[EXP-0061](../experiments/EXP-0061-shop-trade/)** |
 | SHOP-DUP-028 | Randomly drawn stock is never deduplicated; the six literal-Potion additions and returned items do use the merging insert. | High / Medium | ● active (amended, partially retracted) | [EXP-0061](../experiments/EXP-0061-shop-trade/), [EXP-0225](../experiments/EXP-0225-item-effect-grammar/) |
 | SHOP-DOC-029 | Shop generation cannot provide `Quest Documents` at campaign start. | High | ✔ promoted | [EXP-0154](../experiments/EXP-0154-campaign-start/) |
-| SHOP-SCREEN-030 | The shop screen is five children of one view, and every rect is a literal in one builder. | High | ● active | [EXP-0164](../experiments/EXP-0164-shop-screen/) |
+| SHOP-SCREEN-030 | The shop screen is five children of one view, and every rect is a literal in one builder. | High | ● active (amended) | [EXP-0164](../experiments/EXP-0164-shop-screen/), [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
 | SHOP-SCREEN-031 | Each grid tiles 80x80 cells from its own first edge rect, and the three formulas differ in their offsets. | High | ● active | [EXP-0164](../experiments/EXP-0164-shop-screen/) |
 | SHOP-SCREEN-032 | Which shipped resource paints each region, and the one place the code asks for more pixels than the file has. | High / Medium | ● active | [EXP-0164](../experiments/EXP-0164-shop-screen/) |
 | SHOP-SCREEN-033 | The shelf grid scrolls, by whole rows, from two arrow rects, and it is the only one of the three that scrolls. | High / Medium | ● active | [EXP-0164](../experiments/EXP-0164-shop-screen/) |
@@ -535,6 +535,8 @@ claim is made.
 **Recorded status.** ● active
 
 **Evidence.** [EXP-0164](../experiments/EXP-0164-shop-screen/)
+
+**Amended.** EXP-0816. The builder adds the parts to the page in the order shelf, pack, table, merchant, buttons; it makes them in another (table, pack, shelf, merchant, buttons). The order of painting is `SHOP-517`.
 
 ### SHOP-SCREEN-031
 
@@ -4053,3 +4055,27 @@ Windows `q8-*` of `evidence/windows.tsv`; census `q8-callers`.
 **Unknown.** Nothing the question asks.
 
 **Amends.** `SHOP-DUP-028`: its clause that random draws are only appended is wrong. **Extends.** `SHOP-118`, `SHOP-402`, `SHOP-155`, `SHOP-357`, `SHOP-358`.
+
+## Order of painting on the shop page (EXP-0816)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SHOP-517 | ROM1 shop page: the entry paints shelf, pack, table, merchant, buttons, hero figure, then shows the page once. Each frame repaints and shows, one by one, merchant, pack, shelf, table, figure, buttons. Hover of a button paints nothing. | High | ✔ promoted | [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
+
+### SHOP-517
+
+Windows by address in `windows.tsv` of EXP-0816, question 6; `evidence/census.txt`.
+
+- **Entry** (`R0705`). The page paints its own strip, then its children in the order of its list: shelf, pack, table, merchant, buttons and last the figure panel, which the entry has added. The merchant paints the tip card, his child, after himself. The page is then shown as one rectangle.
+- **Each frame.** The page gets the message 0x402 and repaints every part, changed or not: merchant (with the tip), pack, shelf, table, figure; then it counts the four sums anew and paints the buttons. Each part is shown on its own as soon as it is painted. With the spell book open the book is painted in the place of the table. Nothing is painted while the pause bit 8 is set.
+- **One part alone.** Taking a piece, putting one down and a double click repaint that grid at once (`L16054`, `L09946`, `L09947`). A press on another shelf of the merchant repaints the shelf (`L28006`). The next frame repaints the whole row again.
+- **Hover of a button** (`L28007`, `L25646`). The move only stores which of the four buttons the pointer is on. The next frame paints it, buttons last. Their painter draws the panel picture, the captions (`SHOP-248`) and, for a button held down under the pointer, its pressed picture and captions over them (`SHOP-107`).
+- **Repaint bits.** The word `+0x14c` of the page collects bits for changed parts. No code of the shop tests it.
+- **Overlap.** Of the five parts only the merchant and the buttons share pixels: x 464 to 479, y 0 to 237. The buttons come later in both orders and stand on top. So the order cannot be seen elsewhere.
+- **After the spell book.** The table leaves the page while the book is open and comes back at the end of the list. A later whole paint then has it last; it overlaps nothing.
+
+**Confidence.** High. Entry, frame arm, walk, five painters and the handlers are read, and each painter has one place in one table and no direct call.
+
+**Unknown.** Nothing the question asks.
+
+**Extends.** `SHOP-SCREEN-030`, `SHOP-FIGURE-041`, `SHOP-248`, `SHOP-107`.

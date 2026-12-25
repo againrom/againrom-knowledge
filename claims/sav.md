@@ -2090,7 +2090,7 @@ and runtime visible values also remain open.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-ACTORBIND-544 | Loaded Unit, exact Humanoid and Human have different definition laws; every saved Human type word 33..65535 selects row 5. | High / Unknown | ✔ promoted | [EXP-0287](../experiments/EXP-0287-actor-definition-binding/) |
+| SAV-ACTORBIND-544 | Loaded Unit, exact Humanoid and Human have different definition laws; every saved Human type word 33..65535 selects row 5. | High / Unknown | ✔ promoted (amended) | [EXP-0287](../experiments/EXP-0287-actor-definition-binding/), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 | SAV-ACTORDISPLAY-545 | The saved display backing dword `+148` and the effective byte `+14c` can diverge during load. | High / Unknown | ✔ promoted (amended) | [EXP-0287](../experiments/EXP-0287-actor-definition-binding/), [EXP-0318](../experiments/EXP-0318-human-unit-residuals/) |
 | SAV-ACTORCTOR-546 | Archive construction is not actor reconstruction from definitions after restore. | High / Unknown | ✔ promoted | [EXP-0287](../experiments/EXP-0287-actor-definition-binding/) |
 | SAV-ACTORINPUT-547 | The selected load and hook slice retains saved mover and visual inputs, not a fresh definition projection. | High / Unknown | ✔ promoted (amended, superseded) | [EXP-0287](../experiments/EXP-0287-actor-definition-binding/) |
@@ -2113,6 +2113,8 @@ predicates and the lookup helpers, independently decoded and executed in bounded
 vectors.
 
 **Unknown.** Valid external row contents and original input acceptance.
+
+**Amended.** EXP-0815. What row 5 is read for after LOAD: `SAV-2198`. Two rules change, the length of a mage hero's dying and the pack of a person made from an NPC row.
 
 ### SAV-ACTORDISPLAY-545
 
@@ -6497,7 +6499,7 @@ survival.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SAV-ORIGLOAD-332 | The original EN process does not accept either selected independently generated positive fixture through a successful load transition. | High / Medium / Unknown | ✔ promoted | [EXP-0257](../experiments/EXP-0257-sav-original-acceptance/) |
-| SAV-ORIGCHOOSER-333 | For the exact tested neighbours, chooser admission separates valid generated outer framing from invalid outer magic. | Medium / Unknown | ✔ promoted | [EXP-0257](../experiments/EXP-0257-sav-original-acceptance/) |
+| SAV-ORIGCHOOSER-333 | For the exact tested neighbours, chooser admission separates valid generated outer framing from invalid outer magic. | Medium / Unknown | ✔ promoted (amended) | [EXP-0257](../experiments/EXP-0257-sav-original-acceptance/), [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
 | SAV-SAVEDIR-334 | Launching a copied `rom.exe` with a disposable working directory does not isolate SAV discovery when the installed registry value exists. | High / Unknown | ✔ promoted | [EXP-0257](../experiments/EXP-0257-sav-original-acceptance/) |
 | SAV-ORIGFAULT-335 | Both generated positives fail at the same first located incompatibility: they encode `SpellBook/Shortcuts` with zero bytes, while the original unconditionally consumes sixteen. | High | ✔ promoted | [EXP-0257](../experiments/EXP-0257-sav-original-acceptance/), [EXP-0273](../experiments/EXP-0273-quick-slots/) |
 
@@ -6534,8 +6536,7 @@ fixture binding.
 **Confidence.** Medium. Owner-observed enumeration over three exact staged
 digests, with no committed screenshot.
 
-**Unknown.** Other malformed neighbours, the exact internal chooser predicate
-and RU.
+**Amended.** EXP-0816. The predicate is the first dword of the file alone (`R1220`; `MENU-582`, `MENU-677`), and it is the same in RU, whose program is the same file. What a file cut short shows and does is `SAV-2202`. High.
 
 ### SAV-SAVEDIR-334
 
@@ -16898,7 +16899,7 @@ qualification and unobserved native completion/OS outcome stand.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SAV-1283 | The campaign reader ignores bounded-file short-read returns: EOF leaves destinations unchanged, and a 1..3-byte scalar read replaces only its prefix. | High | ● active | [EXP-0580](../experiments/EXP-0580-campaignless-load/EXP-0580.md) |
-| SAV-1284 | With the entire campaign tail absent, reused argument slots supply the stack file pointer as campaign counts, reaching nested allocations instead of a missing-record fallback. | High / Medium | ● active | [EXP-0580](../experiments/EXP-0580-campaignless-load/EXP-0580.md) |
+| SAV-1284 | With the entire campaign tail absent, reused argument slots supply the stack file pointer as campaign counts, reaching nested allocations instead of a missing-record fallback. | High / Medium | ● active (amended) | [EXP-0580](../experiments/EXP-0580-campaignless-load/EXP-0580.md), [EXP-0812](../experiments/EXP-0812-rom1-runs-6/EXP-0812.md), [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
 | SAV-1285 | On a returning campaign-reader path, difficulty becomes the held record index + 1; SAVE emits that server value in the head and the held record index in the campaign. | High | ● active | [EXP-0580](../experiments/EXP-0580-campaignless-load/EXP-0580.md) |
 
 ### SAV-1283
@@ -16969,9 +16970,14 @@ A read-only host range probe failed AuthorizationManager before producing
 measurements; the refusal was not bypassed. PE characteristics `010b` alone does
 not measure the original stack.
 
+**Amended.** EXP-0812: `SAV-2178` ran this case (a save cut after the application state, EN, mission 10, two loads): a box without text with a yellow sign, then the mission screen with a black map; a later LOAD works. The route to the box was not read.
+
 **Unknown.** The actual stack pointer, first failure, handler state, OS result
-and elapsed time. No original runtime was launched. There is no established
+and elapsed time. EXP-0580 launched no original runtime; the first failure and the time it takes
+are still not read. There is no established
 completed-session or subsequent-SAVE contract for that interrupted route.
+
+**Amended.** EXP-0816. The route to the box (Medium: inferred from the yellow sign of `SAV-2178`; the throw of the allocator was not read here): the failed allocation throws a memory error, the window procedure `L12198` catches it, and `L12199` shows it with the yellow sign (`SAV-2178`).
 
 ### SAV-1285
 
@@ -18058,8 +18064,8 @@ install's save folder and its archive keys are pointer-like; the writing session
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | SAV-1364 | In three EN LOADs of game9609, the first sub-tick's client projectile map held Prj266 only and the effect list one SpellTransport; Prj266 reached target 157's centre in three driver steps and ended at sub-tick 3457. | High | ✔ promoted (branch candidate) | [EXP-0623](../experiments/EXP-0623-flight-corner/) |
-| SAV-1365 | The record that moves to map point (0,0) after LOAD of game9609 is Prj267, built at sub-tick 3462 with target 0 and aim (0,0,0); it steps 167 times to (0,0). LOADs of the resave and of game0018 built no such record. | High | ✔ promoted (branch candidate, amended) | [EXP-0623](../experiments/EXP-0623-flight-corner/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
-| SAV-1366 | Read in LOAD 4 of game9609: the admission at 3453 saw a null caster target `+0x5c`; the send carried target 0 in LOADs 2 and 4, the creator in LOADs 1, 2 and 4. In game0018 the first cast names target 79. | High / Medium | ✔ promoted (branch candidate) | [EXP-0623](../experiments/EXP-0623-flight-corner/) |
+| SAV-1365 | The record that moves to map point (0,0) after LOAD of game9609 is Prj267, built at sub-tick 3462 with target 0 and aim (0,0,0); it steps 167 times to (0,0). LOADs of the resave and of game0018 built no such record. | High | ✔ promoted (branch candidate, amended) | [EXP-0623](../experiments/EXP-0623-flight-corner/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md), [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
+| SAV-1366 | Read in LOAD 4 of game9609: the admission at 3453 saw a null caster target `+0x5c`; the send carried target 0 in LOADs 2 and 4, the creator in LOADs 1, 2 and 4. In game0018 the first cast names target 79. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0623](../experiments/EXP-0623-flight-corner/), [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
 
 ### SAV-1364
 
@@ -18116,6 +18122,8 @@ LOADs, and the control LOADs show none.
 
 **Amended.** EXP-0810. The three LOADs are LOADs in the original program, so the original shows the stray shot too: a Fire Arrow picture that leaves its caster at (18904, 27784) and flies toward the map's upper left corner, 25 pixels a step (14 left, 21 up), for 167 steps. It is seen as long as its way lies in the view. Its end is not seen: map point (0,0) is always outside the view (`SAV-1812`). High for the record, Medium for the picture.
 
+**Amended.** EXP-0813. The cast was not aimed at a unit that went away. The file itself holds no target for the caster (`SAV-1366`), so the server casts at nobody and sends target 0. `R0620` then copies the caster picture's own aim (`L16993`), which is still (0, 0, 0). A target that is gone gives another result: with a number that the client does not find `R0620` builds no picture at all (`L21904`). High for the two branches.
+
 ### SAV-1366
 
 - At sub-tick 3453 the actor phase body calls the cast admission `R0268` from `L01994`
@@ -18138,6 +18146,7 @@ spell.
 **Unknown.** The LOAD writer of actor `+0x5c`; a LOAD of `game0018.sav` with only the target
 reference removed separates it from the other resets.
 
+**Amended.** EXP-0813. The LOAD writer of `+0x5c` is read. The archive routine stores the saved key (`L04071`), and the repair after LOAD (`L08770`, `R1108`) replaces it with the object of that key, or with 0 when the key names none. The saved key is 0, so the target is 0. The saved action is 3 with phase 0; the first tick turns a mage's strike with a spell weapon into a cast (`L15298` to `L13664`) and admits it with no test of the target (`L01994`). So the missing key alone leaves the target null: High. The other two reset fields only decide that the action starts anew. The Unknown is closed.
 
 ## Runtime ids of Sacks, Items and Effects, their release and their LOAD
 
@@ -18659,7 +18668,7 @@ observed.
 |---|---|---|---|---|
 | SAV-1390 | A hero's sack pickup stamps Item Token `+0x08` = 1 and clears it before it returns, through `R0059`, `R0670` and `R0883`; no other event read sets it, so on the paths read a STORE holds 0. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0634](../experiments/EXP-0634-sav-town-fields/) |
 | SAV-1391 | The Player record's reference is Group AI `+0x4c` and a Human's record `+0x1f7` is Order `+0x90`: each is the address of a `0x1c`-byte word list its constructor allocates, or 0 if that fails; no other direct store scanned nulls it. | High / Medium | ✔ promoted (branch candidate) | [EXP-0634](../experiments/EXP-0634-sav-town-fields/) |
-| SAV-1392 | Head map name `world+0x28` is `1.alm` until `R0512` stores a mission's map name; the mission-end arm keeps the world, so a town STORE after a mission carries that name; the arm calling `R1284` rebuilds it and skips `R0512`. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0634](../experiments/EXP-0634-sav-town-fields/) |
+| SAV-1392 | Head map name `world+0x28` is `1.alm` until `R0512` stores a mission's map name; the mission-end arm keeps the world, so a town STORE after a mission carries that name; the arm calling `R1284` rebuilds it and skips `R0512`. | High / Medium / Unknown | ✔ promoted (branch candidate, amended) | [EXP-0634](../experiments/EXP-0634-sav-town-fields/), [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
 | SAV-1393 | In a mode-2 world (`R1382`, `R1284`) a kept actor's town Position is the last mission cell, sub-cell and the deleted terrain's address; in a mode-0 world the cull re-places each hero first; the join walk reads only the packed cell. | High / Medium / Unknown | ✔ promoted (branch candidate) | [EXP-0634](../experiments/EXP-0634-sav-town-fields/) |
 
 ### SAV-1390
@@ -18770,6 +18779,8 @@ for a sub-map: no routine read enters or leaves one.
 
 **Unknown.** Settle with an original run: enter a map reached from inside a mission, return,
 SAVE in town and decode the head map name.
+
+**Amended.** EXP-0816, `SAV-2203`: a town LOAD only reads the name as text and opens no map file with it, so an empty name or the name of an absent map does no harm there. The next mission start stores its own name over it (`L17310`).
 
 ### SAV-1393
 
@@ -19509,7 +19520,7 @@ Listings `evidence/listings/pass10/forced.txt` (`R1543..R1356`, 195 instructions
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-1628 | A frontend SAVE onto an existing name opens it with flags that, by MFC's documented behaviour (Medium), empty it; the writer then writes header and blob, patches offset 4, closes; the driver reopens it and appends label, store, record. | High / Medium | ● active (branch candidate) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/) |
+| SAV-1628 | A frontend SAVE onto an existing name empties the file as it opens it; the writer then writes header and blob, patches offset 4, closes; the driver reopens it and appends label, store, record. | High / Medium | ● active (branch candidate, amended) | [EXP-0686](../experiments/EXP-0686-rom1-owner14/), [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
 
 ### SAV-1628
 
@@ -19567,6 +19578,8 @@ writer is counted, not read.
 **Unknown.** The run that settles it: in the original, overwrite an existing save while a file monitor records the
 calls (create with truncation, writes, seek, close, second open, writes, close); then end the process after the first
 close and load that file.
+
+**Amended.** EXP-0816. The library bodies are read. `L18022` turns the flags into "create always, no sharing", so the open itself empties the file. This replaces the Medium of the Confidence paragraph on the flags and the emptying: High. After a failed first open the second one, which asks for an existing file, may fail too; the seek of the unopened file then throws. What the player gets and what is left of the file is `SAV-2201`.
 
 ## The map a mid-mission reopen opens (EXP-0691)
 
@@ -20191,7 +20204,7 @@ naming `L08064` were not searched.
 | SAV-1810 | After a ROM1 LOAD a script node reaches the last inserted Group with its id: a runtime Group appended to a Player hides that Player's authored Group of the same id, and a later Player's Group hides both (Medium). | High / Medium | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
 | SAV-1811 | Cell 64,65 of two mission-91 saves not written by ROM1 holds dynamic 0x60, static 0, no record and no mover's claim; with no event there no tick routine found changes them (Medium). A claimed cell in original saves looks the same. | High / Medium / Unknown | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
 | SAV-1812 | After a ROM1 LOAD a projectile's cell, screen place and height derive from map point 0,0, not from its saved x,y, until its first driver call and the next view rebuild; picture, frame and heading come from the save. | High / Medium | ✔ promoted (amended) | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
-| SAV-1813 | A map-born ROM1 Unit or Human starts from constructor values and its row; the first SAVE also writes 7 bytes no constructor read here sets: `+0x6c`, `+0xbc/bd`, `+0x12a/12b` and Position `+6/7` (Medium: later stores). | High / Medium / Unknown | ✔ promoted | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
+| SAV-1813 | A map-born ROM1 Unit or Human starts from constructor values and its row; the first SAVE also writes 7 bytes no constructor read here sets: `+0x6c`, `+0xbc/bd`, `+0x12a/12b` and Position `+6/7` (Medium: later stores). | High / Medium / Unknown | ✔ promoted (amended) | [EXP-0739](../experiments/EXP-0739-rom1-saves-5/EXP-0739.md) |
 
 ### SAV-1807
 
@@ -20403,6 +20416,9 @@ census `evidence/census/saves.tsv`.
 SAVE. Unknown which actor fields the first sub-tick changes: the idle arm of the actor tick was not listed for a new Unit.
 
 **Unknown.** Run: start map 10, SAVE before any input, and compare the actor bytes with this list; repeat once to see which bytes differ.
+
+**Amended.** `SAV-1981`: in two first saves of mission 10 the 7 bytes are equal and the random facing bytes of the Mover differ. `SAV-1982`: between starts of
+mission 100 the 7 bytes differ, so a first save does not fix them. The comparison of the actor bytes with this list and the fields the first sub-tick changes stay open.
 
 **Extends.** `SAV-HUMNEW-505`.
 
@@ -22433,7 +22449,7 @@ original-authored (`SAV-1141` says so; `EXP-0750` found no mark of its own).
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| SAV-1975 | ROM1: a group digit lives through a won mission, the town and a town save: the clean-up keeps the own living units' drawables and leaves the digit. In the next mission the unit is found by its id and keeps it (Medium: same id). | High / Medium | ✔ promoted | [EXP-0773](../experiments/EXP-0773-left-rows-1/) |
+| SAV-1975 | ROM1: a group digit lives through a won mission, the town and a town save: the clean-up keeps the own living units' drawables and leaves the digit. In the next mission the unit is found by its id and keeps it (Medium: same id). | High / Medium | ✔ promoted (amended) | [EXP-0773](../experiments/EXP-0773-left-rows-1/), [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md) |
 
 ### SAV-1975
 
@@ -22452,10 +22468,77 @@ Windows `evidence/nav/r3-rom1/q18-*.txt`; census `q18-disp-80.txt`.
 **Confidence.** High for the clean-up, both LOADs, the look-up and the stores of the digit. Medium for the next mission: the unit must come back with the id it had, and the id
 of a carried unit is composed from older claims, not read here.
 
-**Unknown.** The digit seen in play after the change. Run: EN original, campaign, mission 10; Ctrl+1 on the hero and a hired man; win; go to the next mission; press 1 and
-read the selection.
+**Unknown.** The same with a hired man; the run used the hero and the story's mage, and the win was made by a typed command.
 
 **Extends.** `SAV-1437`, `SAV-1360`, `SAV-1487`, `PARTY-CULL-004`.
+
+**Amended.** EXP-0774. Seen in play (EN, launch 5): hero and companion in mission 31, both selected, Ctrl+1; mission won by a typed command; town; inn; mission 30 entered by the
+road. Both units came with the ids they had, 1 and 2. The digit 1 stood beside both before any key. Key 1 changed the selection from one unit to both. The companion was the
+story's mage, who stood among the guests of the inn in between; a hired man was not tested.
+
+## Two first saves of one mission (EXP-0774)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-1981 | ROM1: in two first saves of mission 10 all 35 map units match, the 7 bytes no constructor read sets included (other missions differ: SAV-1982); only the facing bytes and words that hold addresses differ. | High / Medium / Unknown | ● active (amended) | [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md) |
+| SAV-1982 | ROM1: across three starts of mission 100 in one process the 7 bytes no constructor read sets differ in 7 to 55 of 113 map units each; every other compared number is equal but facing and addresses. | High / Medium | ● active (amended) | [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
+
+### SAV-1981
+
+Tables `evidence/starts/`; scripts `startcensus.py`, `startdiff.py`, `repeat.py` over the output of `tools/savfull`.
+
+- Input. Five files of the restart slot that the original wrote at a mission start, each at sub-tick 1 and difficulty 2: mission 10 twice, 20, 30 and 41. The
+  census of `SAV-1808` lists all five as original-authored. The two files of mission 10 have different SHA-256 and different object addresses.
+- Repeat. The two files of mission 10 hold 35 map units, 16 Humans and 19 Units, in the same order. In all 35 pairs the actor words, the Position and the Token
+  words are equal. Mover `+0x00` and `+0x01` differ in all 35: the constructor puts a random number there (`SAV-1813`). Order `+0x92` differs in 35 and
+  `+0x91` in 2: they are bytes of the list pointer at `+0x90` (`SAV-1220`). In the unit records the other differences are object keys and the Player address. Item and
+  effect records also differ in a few words (table `mission10-fields.txt`); they are not explained here. The hero is not a map unit; his numbers come from the character page.
+- The 7 bytes. Position `+0x06` is not 0 in 5 of the 35 units, `+0x6c` in 2, `+0xbc` in 2 and `+0x12a` in 2, with the same values in both files.
+- All five files. Of 207 map units, Position `+0x06` is not 0 in 37, `+0x6c` in 61, `+0xbc` in 63, `+0x12a` in 11. `+0x112` and `+0x114` are 0 in all.
+- Session words. `+0x11c` and `+0x124..+0x148` of the document are 0 in the five files. There is no spell effect and no dead unit.
+
+**Confidence.** High for the counts and the equal values: they are read from the files. Medium that a start of mission 10 gives the same 7 bytes each time: two files.
+
+**Unknown.** Whether the 7 bytes are equal on another machine or after another mission in the same process. Run: enter mission 10 once more after another mission. First
+saves kept since: `SAV-1982` (11 more missions, not compared field by field with a second start except mission 100).
+
+**Extends.** `SAV-1813`, `SAV-1221`, `SAV-1220`.
+
+**Amended.** The equality of the 7 bytes does not hold for other missions: `SAV-1982`.
+
+### SAV-1982
+
+Tables `evidence/runs/mission100-repeat.tsv`, `mission100-repeat-2.tsv`, `starts-l1.tsv`, `unset-l1.tsv`; script `repeat.py`.
+
+- Input. Fourteen files of the restart slot that the original wrote at a mission start in launch 1: missions 31, 40, 50, 51, 60, 61, 70, 71, 80, 81 once and 100 four times. Each
+  entry came from the same town save after a LOAD, with the mission word written.
+- Mission 100. 113 map units (69 Units, 44 Humans) in the same order. Pairs of starts compared: the first kept file with the third, the third with the fourth.
+
+| Number | Pairs of units that differ, first comparison | Second comparison |
+|---|---:|---:|
+| `+0x6c` | 45 | 55 |
+| `+0xbc` | 47 | 54 |
+| `+0x12a` | 46 | 40 |
+| Position `+0x06` | 9 | 7 |
+| Mover `+0x00`, `+0x01` (random facing) | 113 | 112 |
+| Order `+0x90..+0x92` (bytes of an address) | up to 113 | up to 113 |
+
+- All else that `repeat.py` compares, at most 33 numbers per unit, is equal.
+- So the 7 bytes may carry what the memory held before the unit (Medium). Why the two files of mission 10 gave equal values is Unknown.
+- In the 1,055 map units of the 14 files `+0x6c` is not 0 in 265, `+0xbc` in 251, `+0x12a` in 158, Position `+0x06` in 97; `+0x112` and `+0x114` are 0 in all. The session
+  words `+0x11c` and `+0x124..+0x148` are 0 in all 14.
+
+**Confidence.** High for the counts. Medium for the cause: that no constructor read sets the bytes is `SAV-1813`, the older content of the memory was not read.
+
+**Unknown.** The first saves of 20, 30, 41, 131 and 141, and any of the RU edition.
+Why the two files of mission 10 hold equal values in the 7 bytes.
+
+**Extends.** `SAV-1981`, `SAV-1813`.
+
+**Amended.** EXP-0814 adds the first saves of 90, 91, 101, 110, 111, 120, 121, 130, 140, 150 and 151 and one more of 81 (EN). Sub-tick 1, and the session words `+0x11c` and `+0x124..+0x148`
+are 0 in all twelve. Of 1,174 map units `+0x6c` is not 0 in 235, `+0xbc` in 225, `+0x12a` in 131, Position `+0x06` in 67; `+0x112` and `+0x114` are 0 in all. In 28 files of
+21 missions, all but 120, the save holds the units of the map and the 4 party members, every structure stands on its map cell, and so does every unit but those the map puts on
+the outer ring of 8 cells (1 in 80, 1 in 90, 2 in 100). Not made: 20, 30, 41, 131, 141, and any file of the RU edition. Tables `evidence/runs/starts.tsv`, `unset.tsv`, `firstsave.tsv`.
 
 ## A laid effect in a save; a running action and its targets over the mission's end (EXP-0777)
 
@@ -23158,3 +23241,152 @@ Sites are five-byte calls and jumps in the first listing block of 7,607 registry
 **Unknown.** The run: an edited map with one node, SAVE in the countdown with and without the group alive, LOAD.
 
 **Amends.** `SAV-1428`, `SAV-1430`, `SAV-1410`.
+
+## Cut save files in play (EXP-0812)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2178 | ROM1, a save cut after the document, label or application state, loaded in a mission: an empty box. First case: the Load panel stays. Other two: black map, stopped clock, LOAD of a whole save works. | High / Medium | ● active (amended) | [EXP-0812](../experiments/EXP-0812-rom1-runs-6/EXP-0812.md), [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
+
+### SAV-2178
+
+Readings `evidence/runs/readings.md`, "Cut saves"; files and hashes in `EXP-0774`, `RUN-PLAN.md`. EN, mission 10, each file loaded twice.
+
+| Cut after | Sign in the box | After the box |
+|---|---|---|
+| the packed document | red cross | the Load panel stays open over the mission |
+| the label | yellow sign | the mission screen with a black map and no unit; Escape menu and LOAD work |
+| the application state | yellow sign | the same |
+
+- The server has taken the world of the file in all three cases: 36 units, world word 1, and its clock does not move: 12:206 (cut after the document), 13:207 (the other two); the file's own value was not read.
+- The mission and session words keep their values.
+
+**Confidence.** Medium: two runs of each file, one save. The branch that makes each box was not read.
+
+**Unknown.** The same from the main menu, where no mission stands behind the panel. LOAD after the first file: the script pressed a wrong button.
+
+**Amends.** `SAV-1284`. **Extends.** `SAV-1283`.
+
+**Amended.** EXP-0816 reads the branches. High for the two routes. This replaces "The branch that makes each box was not read"; the pictures stay Medium.
+
+- **Cut after the document.** The driver seeks to the end of the label, behind the end of the file (`L23869`); that throws a file error, and the box has the red cross. The routine that closes the panel is left before its last repaint, so its picture stays.
+- **Cut after the label.** The reader of the state store tests no count, and its constructor has put in the right signature beforehand. The store counts as empty, `InBattle` is then 1 by default, and the file goes the way of a mission, also when it is a town save.
+- **Cut after the state store.** The campaign reader takes the file pointer left in its argument slots as its counts (`SAV-1284`) and asks for a huge block. The yellow sign is that of a memory error (Medium: the throw of the allocator was not read). Both last cases end here.
+
+The boxes have no text because `rom.exe` holds no string table (`SESS-339`).
+
+## Questions left open by cited claims, third part (EXP-0815)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2198 | ROM1: after LOAD a person of type 33 or more has Humans row 5. A mage hero then dies in 8 sub-ticks, not 12, and a person made from an NPC row drops his pack. No value of row 5 is found shown (Medium: a census by displacement). | High / Medium | ✔ promoted | [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
+
+### SAV-2198
+
+| Reader of the definition | What it takes | After LOAD |
+|---|---|---|
+| LOAD itself `L28004` | "NPC" in the name | not in row 5: byte `+0x14c` becomes 0 |
+| length of dying `R0692` (slot `+0x6c`) | number 0x17, -1 means 8 | -1 in row 5, so 8. The 59 rows of mages hold 12, 151 rows hold -1 |
+| teardown `L23840` | "NPC" in the name: the pack is deleted | not in row 5: the pack is dropped. Only `#summon hero` with an NPC name makes such a person |
+| script lookup `L28005` | the name after "PC_", for numbers above 11000 | such a number no longer finds a person of type 33 or more. No installed map uses one (`TRIG-456`) |
+| `R0416`, nine calls | is there a definition | the same answer |
+
+- The constructors that read a whole row do not run at LOAD. The numbers 0x26 to 0x28 are read at the teardown for types above 0x40 only.
+- Rows and counts are the same in the RU and the EN install (`evidence/rows.txt`).
+
+**Confidence.** High for the readers named. Medium that there are no more: reads of a dword at `+0x3c` from `L17286` to `L15278` were sorted by hand by the object held; that sorting is not kept in the evidence, and a pointer copied elsewhere is outside it.
+
+**Extends.** `SAV-ACTORBIND-544`, `SAV-1856`, `UNIT-674`.
+
+## Writing that fails, files cut short, the view of a town save (EXP-0816)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| SAV-2201 | ROM1: a failed SAVE says nothing in words. A name that cannot be created leaves the old file whole; a full disk leaves it cut. A game SAVE shows an empty box (picture Medium); a failed write in the server's save ends the program (Medium). | High / Medium | ✔ promoted | [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
+| SAV-2202 | ROM1: the list tests only the first 4 bytes of a save. No test refuses a cut one in words: by the cut, LOAD loads it, gives an empty box or black map, or (Medium) ends the program. A missing state store reads as a mission. | High / Medium | ✔ promoted | [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
+| SAV-2203 | ROM1: a town LOAD opens no map file, whatever map name the save holds, and puts the saved view X and Y back untested. In town only closing the open spell book bounds Y, by the last map loaded; with none loaded Y goes negative. | High / Medium | ✔ promoted | [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
+
+### SAV-2201
+
+Windows by address in `windows.tsv` of EXP-0816, question 3.
+
+Two ways lead into the driver `R0084`: the Save page and the automatic save of a mission start (`L03821`, `game9999.sav`). F2 only opens the Save page; there is no quick save.
+
+| Step | Test | On failure |
+|---|---|---|
+| Open of the document, "create always", no sharing (`R0804`, `L18022`) | yes | the writer returns 1, which the driver does not look at |
+| Each write of the document (`R2316`) | yes: error, or fewer bytes than asked | throws; the file is closed on the way out |
+| Patch of the dword at 4 and close | as above | throws |
+| Second open, "existing file" | none | the seek behind it throws |
+| Writes of label, state store, campaign record | as the first writes | throws |
+
+Neither the writer nor the driver has a handler. The window procedure `L12198` catches the error and shows a system box with the stop sign (`L12199`). Its text is a string of a table `rom.exe` does not have, so it is empty (`SESS-339`). Any sound is the one the system gives that box.
+
+**What is left of the earlier file.**
+
+- **Not opened** (read-only attribute, held by another program, folder missing): the earlier file is untouched. In a missing folder nothing is made.
+- **No room.** The open has already emptied the earlier file. What was written so far stays. If the room ends within the document, the dword at 4 is still 0: such a file has no place of a label (`SAV-2202`). If it ends later, the document is whole and the tail is cut.
+- Nothing is written to a second name, deleted, renamed or tried again.
+
+**After the box.** The game goes on. From the Save page the panel is gone and the pause of the page is lifted, but the last repaint is skipped. F2 opens a new page. After a failed automatic save only the time marks of the saves are missing.
+
+**The save by the server** (message 7, `R0061`) uses the same writer. A failed open is silent. A failed write is thrown out of the idle step, which only passes it on (`L23212`), so the program ends (Medium: `SESS-339`).
+
+**Confidence.** High for the steps, the tests, the handlers and the state of the file: writer, driver, library bodies and exception tables are read. Medium for the picture of the box, which no run has shown for a SAVE.
+
+**Unknown.** The sound of the box: it is a setting of the system.
+
+**Amends.** `SAV-1628`. **Extends.** `SESS-339`.
+
+### SAV-2202
+
+Windows by address in `windows.tsv` of EXP-0816, question 7. Sizes of the parts: `evidence/saves.txt`.
+
+A file is head and packed document, label (0x100 bytes at the place the dword at 4 names), state store, campaign record. The last three take 1281 to 1583 bytes in the files listed.
+
+**The list** (`R1220`). A file gets a row when its first dword is the mark. The dword at 4 and the length are not tested, and the reads are not counted. The title buffer is not emptied between files.
+
+| Cut | Title in the list |
+|---|---|
+| below 4 bytes | `MENU-677` |
+| before the label | the title of the file read before it |
+| within the label | its own first letters, then the rest of the former title |
+| after the label | its own |
+| dword at 4 still 0 (`SAV-2201`) | the first bytes of the file itself: `Asg&` |
+
+**LOAD.** The running mission is taken down first. The reader of the document (`R1305`) catches the error of a short read and returns 1; the driver `R1284` does not look at it.
+
+| Cut | What LOAD does |
+|---|---|
+| within the block, own player not yet read | the join takes the first player of an empty list and reads at address 0x18: the program ends (Medium) |
+| within the block, own player read | the join is accepted; the seek behind the end gives the empty box |
+| at the end of the document or within the label | the empty box with the red cross; the Load panel stays |
+| exactly at the end of the label | the store counts as empty, `InBattle` is 1 by default: a mission, also for a town save; then the empty box with the yellow sign and a black map |
+| within the state store | the leaves that are there count; for a missing `InBattle` as above |
+| at its end, or early in the campaign record | the empty box with the yellow sign (`SAV-1284`) |
+| in the last numbers of the campaign record | the file loads; the numbers keep their former values (`SAV-1283`) |
+| dword at 4 still 0 | if the join passes: the bytes at 0x100 are no state store, and an error no window handler catches ends the program (Medium) |
+
+- **Why the program ends in the last case.** `R1389` throws an error of the class of the state store, which is not an MFC exception. The window procedure catches only those.
+- **Runs.** Three rows were seen by `SAV-2178`.
+
+**Confidence.** High for the list and for the branches of LOAD. Medium for the two ends of the program: nothing was run, and the frames above were not all searched for a handler.
+
+**Unknown.** What a block cut within gives in detail. The unpacker (`R1515`) goes on into memory the read did not fill, so it depends on what lay there. A run: cut one save at each quarter of its block and load each from the main menu.
+
+**Amends.** `SAV-ORIGCHOOSER-333`, `SAV-2178`. **Extends.** `MENU-582`, `MENU-677`, `SAV-1283`, `SAV-1284`.
+
+### SAV-2203
+
+Windows by address in `windows.tsv` of EXP-0816, question 4.
+
+- **Map name.** The document of a town save has the world flag `+0x2c` at 0. Its LOAD arm builds the map object (`R0478`) only when that flag is set, so the name is read as text and no more. The town restore `R0098` and the test of town or mission (`R1578`) open one file, the save. An empty name and the name of an absent map take the same way.
+- **View.** `R0098` puts `View/X` and `View/Y` into the map view at `+0x5c` and `+0x60` with no test (`L09519`, `L06693`). An absent leaf keeps the value the view has.
+- **What bounds it.** The two clamps of the frame step (`R1678`, `R1679`) run in a mission only. In town one routine is left: `R0387`, at the end of closing the spell book. It cuts Y to the map height less 8 less the rows shown. It runs when an open book closes: by its toggle, at the entry of the shop or the inn, at the leave of the shop. X is not bounded.
+- **Which height.** `R0515` writes the size of the map, and only the client's map loader calls it. After a mission it is that mission's height. In a process that has loaded no map it is 0, and Y becomes minus 8 minus the rows.
+- **Seen.** `game0002.sav` of the originals (SHA-256 `cfbf582c...`), a town save made after the LOAD of one with X 8 and Y 8, holds X 8 and Y -32: 0 less 8 less 24 rows at 1024 x 768 (`evidence/saves.txt`). That a closed book caused it is inferred from the rule (Medium).
+- **Afterwards.** The next town SAVE writes the pair back as it stands. A mission start brings the view to the hero (`MISSION-VIEW-019`).
+
+**Confidence.** High for the opens, the two stores and the writers of the pair. Medium for the act behind the one file.
+
+**Amends.** `SAV-1392`. **Extends.** `SESS-VIEW-029`, `SESS-VIEW-030`, `SAV-1952`, `SAV-POSTLOAD-220`.

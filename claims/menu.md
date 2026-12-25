@@ -1219,9 +1219,9 @@ Population: the `rom.exe` image (one image for the EN and RU installs), the chat
 | MENU-101 | Nine arms of the 12 commands test the privilege byte through `R0444` (10 direct call sites, all in the parser); `#modify`, `#event` and `#Chicken` call no such test, so `#modify +knowledge` is not privilege-gated. | High | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-102 | `#Chicken` is a prefix match that sets the sender's privilege byte to `0xff`, logs one line naming the Player and sends notice 5; it has no gate besides MENU-100. | High | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-103 | The privilege byte `Player+0x68` is 0 from the constructor, 0xff after `#Chicken`, 0 after `#kill cheaters`, and is not written by `Player::Serialize`, so SAVE does not carry it and a LOAD restores 0 by the constructor (Medium). | High / Medium / Unknown | ✔ promoted (branch candidate, amended) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
-| MENU-104 | `#create [N ]<name>` credits N gold for the name `Gold` and otherwise adds a named item of count N to the hero's inventory, under the participant flag, the single-player flag, the privilege byte and a hero test. | High / Unknown | ✔ promoted (amended, branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
+| MENU-104 | `#create [N ]<name>` credits N gold for the name `Gold` and otherwise adds a named item of count N to the hero's inventory, under the participant flag, the single-player flag, the privilege byte and a hero test. | High / Unknown | ✔ promoted (amended, branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/), [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
 | MENU-105 | `#modify <self\|army>` has four arms with no privilege test: `+god` (self or whole army), `+spell <id>` and `+spells` (self only) and `+knowledge` (either); each ends in notice 7. | High | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
-| MENU-106 | `#summon [hero ]<name>` spawns N creatures or one hero by type name at the caller's hero, under the privilege byte, owned by the caller. | High / Unknown | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
+| MENU-106 | `#summon [hero ]<name>` spawns N creatures or one hero by type name at the caller's hero, under the privilege byte, owned by the caller. | High / Unknown | ✔ promoted (branch candidate, amended) | [EXP-0492](../experiments/EXP-0492-cheat-commands/), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md), [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
 | MENU-107 | The four kill commands require the privilege byte and set every actor of the target Players to a health word of `0xffce` (death on the next tick is Medium); `#kill cheaters` also clears the targets' privilege byte and sends no notice. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-108 | `#pickup all` moves every Sack on the server's list into the caller's hero through the ordinary pickup routine, crediting its gold and inventory, under the privilege byte. | High | ✔ promoted (branch candidate) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
 | MENU-109 | `#show map`, `#hide map` and `#victory` send opcode `0xaa` with selector 1, 0 and 2 to the caller; the client reveals the whole map and sets a runtime flag, clears the flag, or runs the mission-win arm; no server state is written. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-0492](../experiments/EXP-0492-cheat-commands/) |
@@ -1293,6 +1293,8 @@ For the name `Gold` the arm calls `R0449(Player, count, 0)`, which adds to `Play
 
 **Amended.** EXP-0601 reads `R0947` whole (`MENU-CREATELINE-159`): it tries `L04589` with `R0971`, `L04593` with `R0969`, the name without a ` Shield` suffix in `L04591` with `R0970`, then the `L04587` rows from the last down to index 1 with `R0972`; row 0 is never compared. This narrows the Unknown to the names those tables hold; the accepted name set stays undecoded, and the other grades stand.
 
+**Amended.** EXP-0816. High. Names are compared byte by byte (`R0750`, `R0751`): case, underscore and blank all count. Weapons, armours and shields (`R0666`) and magic items (`R0947`) are each searched from the last row down to row 1, and the first equal one wins. Blanks before the name are cut (`R0799`), blanks after it are not and spoil the match. In both languages no name stands twice in one table, not even once case and underscore are folded.
+
 ### MENU-105
 
 `#modify ` is followed by `self` or `army` and then one of the `+` words, tested in this order: `+god`, `+spell `, `+spells`, `+knowledge`. The arms:
@@ -1311,6 +1313,15 @@ None tests the privilege byte; each ends with notice 7.
 After the privilege test and a non-null `Player+0x34`, `#summon ` takes an optional `hero ` word. With `hero` the count is forced to 1 and the hero flag is set. Otherwise the token before the first space is the count as in MENU-104. The arm loops `R0066(server, &name, actor, heroflag)`, which tries `R0501(name)` and, when the type word is 0, falls back to `R0497(name, flag, 0)`. The owner is the owner of the actor passed in, which is the caller's hero.
 
 **Confidence.** High for the gates and the loop. Unknown for the accepted name set and for the placement cell of each spawn: `R0501` and `R0497` were not read.
+
+**Amended.** EXP-0815. The words are read in the order count, hero, name (`UNIT-282`): with "hero" the count is always 1. A bare `#summon hero` most likely ends the program (`UNIT-741`).
+
+**Amended.** EXP-0816. The search of the name is closed, High; the cell of each spawn is not part of it (`UNIT-698`). The compare is that of `MENU-104`: exact, no folding, only blanks in front are cut.
+
+- **Creature** (`R0184`). Rows of Units 26, 27, then 63 upward; the first equal one wins. All 56 named creatures stand there.
+- **Hero** (`R0656`). The word `hero` must stand first, in small letters. Rows of Humans from 1 upward; the first equal one wins. The name given ends at its first `.`; what follows is a mark or a number. A name that begins with `Hero` goes another way.
+- **Data.** In both languages no name stands twice in either table, also not once case and underscore are folded, and none is in both. Most names of Humans hold an underscore, so one typed with a blank finds nothing.
+- **Bare `#summon hero`.** The empty name skips the creature search (`R0185`). Row 2 of Humans has no name either and is the first that matches. What then happens: `UNIT-741`.
 
 ### MENU-107
 
@@ -2129,7 +2140,7 @@ were not enumerated.
 |---|---|---|---|---|
 | MENU-147 | In the read Game Options builder, phase 0 or 1 disables speed; the named writers are transport setup/shutdown and session construction paths, while playable-screen reachability remains unresolved. | High / Medium / Unknown | ● active (branch candidate, amended) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
 | MENU-148 | The read speed setter clamps positions to 0..8 and selects rates 8,10,12,14,16,20,24,28,32 with integer 1000/rate sub-tick intervals; actual native cadence is unmeasured. | High / Unknown | ● active (amended, branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
-| MENU-149 | The read slider paths emit value-change 0x46d and captured-release 0x473; no direct click request appears in the selected input/base bodies, but inherited and asynchronous sound closure remains incomplete. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
+| MENU-149 | ROM1: no press, drag or release of an option slider asks for the shared click. A move posts 0x46d, the release 0x473. Only the effects and speech sliders answer the release, each with its test sound. | High | ● active (amended, branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/), [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
 | MENU-150 | Captured effects/speech release requests units/sword or the fixed mf_merc select2 recording through the DirectSound sample service at effects/speech attenuation; music has no dialog-local release preview. | High / Medium / Unknown | ● active (branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
 | MENU-151 | Esc exports no Game Options control and discards Sound Acknowledgments and local row selection; immediate sound/player changes remain, while the read close path clears modal state without proving the visible destination. | High / Medium / Unknown | ● active (amended, branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
 | MENU-152 | Random Order clicks copy the checkbox value to config and call the player setter: with a buffer it rebuilds sequential order or performs n random swaps; without a buffer config changes but the setter leaves player state unchanged. | High / Unknown | ● active (amended, branch candidate) | [EXP-0534](../experiments/EXP-0534-settings-remainder/) |
@@ -2240,13 +2251,17 @@ speech stores L02739. MENU-076 supplies attenuation arithmetic.
 for absence of a direct sound call in the named bodies. This excludes
 neither virtual callees nor posted-message effects.
 
-**Unknown.** Complete press/drag sound requests. The associated-control
-callee L14372, label binding L14377 and receiver of 0x484 are unread. Sound candidate/stream operations
-can also change already-playing music. An owner run pressing, dragging
-and releasing each slider with request-site tracing, including 0x484
-delivery, would settle complete request timing. Silence is not established.
+**Unknown.** Native audibility of the two test sounds.
 
 **Amended.** By `ANIM-448`: the map view's arm of message `0x484` forces one scan of the ambient owner. It requests river, fire, bird or crow sounds and no click.
+
+**Amended.** EXP-0816 closes the Unknown and replaces the headline, which had left the inherited arms open. This replaces the Medium of the Confidence paragraph and the open points of the text above (`L14372`, later rebinding). High: direct calls from the listed slots; a virtual call inside a followed routine is not followed by the probe. `0x484` is `ANIM-448`.
+
+- **Slider.** The mouse slots of its table `L06344` are move `R1236`, held button `L14371`, press `R1235`, release `R1237` and double click `L25229`; capture, focus, paint and repaint are `L23762`, `R0777`, `R2140`, `L09648`. All direct calls from these and from the message slot make 73 routines. Neither the sound request `R0386` nor the shared click `L03645` is among them.
+- **Virtual calls.** Every control class the two windows make was followed the same way, in ten slots each. Only the push button (`L03644`) reaches a sound, by its press and by the click routine its release calls with 0.
+- **Label.** `L14372` changes the colour of the text by the focus and repaints; `L14377` stores a text pointer. No request.
+- **Windows with a slider.** Game Options has one (speed), Sound Options three (music, effects, speech). There is no separate Graphics Options window: the picture switches are check boxes of Game Options.
+- **Release.** `0x473` goes out only when the knob was held. Effects answers with `units/sword`, speech with the fixed mercenary recording (`MENU-150`); music and speed answer with nothing. A press on an end piece holds no knob, so it gives no test sound.
 
 ### MENU-150
 
@@ -3102,7 +3117,7 @@ Instrument: dword table dumps of three vtables (pass N25) and the stub body (pas
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-221 | Ctrl+U sends `Player+0x58` 100, 50 or 0; no direct call to the heal routines in the key handler or the record's arm; a human's mage heals above that floor: itself, else the first damaged ally of the block list, centre first then rings 1..R. | Medium | ● active (amended) | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
+| MENU-221 | Ctrl+U sends `Player+0x58` 100, 50 or 0; no direct call to the heal routines in the key handler or the record's arm; a human's mage heals above that floor: itself, else the first damaged ally of the block list, centre first then rings 1..R. | Medium | ● active (amended) | [EXP-0698](../experiments/EXP-0698-rom1-div-fresh3-a/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 
 ### MENU-221
 
@@ -3140,6 +3155,8 @@ label names each state is not read here.
 **Amends.** None. **Extends.** `MENU-057`, `SAV-726`, `AI-1113`, `AI-789`, `AI-969`.
 
 **Amended.** `MAGIC-485`: `+0x98` is 0 for Catapult and Ballista alone, and no store by a fixed offset in `L17286`..`L27909` changes it after the constructor, the Units row and LOAD.
+
+**Amended.** EXP-0815. "Differs from its maximum" is the right wording for both arms, `R0015` and the computer mage's `R0113` (`L17510`); health above the maximum is admitted. High.
 
 ## World-map keys and the world-map paint gate (EXP-0702)
 
@@ -4052,7 +4069,7 @@ and count the text rows.
 |---|---|---|---|---|
 | MENU-236 | In a mission each idle pass sends 0x402 once to the root `campaign+0xcc` by a direct slot `+0x48` call when `campaign+0xbc` is nonzero: after the pacer's step loop and edge scroll, or on the paused path (Medium: other senders unread). | High / Medium | ● active | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/) |
 | MENU-237 | 0x402 goes to the root's children in list order: the map view offers it to its own children and runs its frame routine only if they all return 0 (`jne L01232`), then the column passes it to its four children, each under its own gate. | High / Medium | ● active | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/) |
-| MENU-238 | The map view frame routine ends with edge fills, a 16-px strip, damage numerals, message lines, the F12 box, its children in list order (if `vt+0x20(this,0x20)` returns 0), the hover cursor choice, then presents of the dirty rectangle. | High / Medium | ● active | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/) |
+| MENU-238 | The map view frame routine ends with edge fills, a 16-px strip, damage numerals, message lines, the F12 box, its children in list order (if `vt+0x20(this,0x20)` returns 0), the hover cursor choice, then presents of the dirty rectangle. | High / Medium | ● active (amended) | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/), [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
 | MENU-239 | The paint and 0x402 walks go from index 0 up and read no position or z field (walks read in older claims); a later-appended sibling paints over an earlier one if AddChild appends (Medium: its array insert was not read). | High / Medium | ● active | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/) |
 | MENU-240 | The mission tip popup is child 0x10 of the map view and paints in the frame's child walk after the message lines; both Esc menus and Drop Gold are root children that share its paint slot (31 dword locations hold it; 27 unclassified). | High / Medium | ● active | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/) |
 | MENU-241 | Message lines are drawn in the map frame routine before its children, so its popups and the chat entry cover them; the chat entry's bottom edge is laid out at the owner's bottom minus the open inventory and spellbook heights (Medium). | High / Medium | ● active | [EXP-0703](../experiments/EXP-0703-rom1-paint-layers/) |
@@ -4198,6 +4215,8 @@ read) and the meaning of `[ebp-0x50]`.
 whether the tip and the inventory cover the message lines and which pixels at x 464..479 are filled.
 
 **Amends.** None. **Extends.** `MISSION-MSGLINE-056`, `MENU-060`, `SESS-COMPOSE-057`, `TERR-SPR-137`.
+
+**Amended.** EXP-0813. The clip rectangle is read. `R0373` copies four numbers into the clip words `L01503` to `L01506`; right and bottom are outside (`R1251`). For the numerals and the message lines it is set at `L21721` to the rectangle of the map view on the screen, (0, 0) to (W-160, H): 480 x 480, 640 x 600 and 864 x 768 in the three modes. The 16-px strip, x from W-176 to W-161, lies inside and is drawn before them, so a long line is painted over the strip. The panel from x = W-160 on lies outside. The children come later with a clip rectangle of their own frame (`R1975`), so an open tip, (10, 20) to (370, 188), covers the lines under it and never reaches the strip. This replaces the Medium on the contents of the clip rectangle set at `L21721` and answers the Unknown, except the pixels of the strip's pieces. High.
 
 ### MENU-239
 
@@ -5867,7 +5886,7 @@ Windows `evidence/nav/r11-rom1/q4-*.txt` to `r16-rom1/q4-*.txt`; sizes and rows 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MENU-516 | ROM1: the Esc panels, the objectives sheet and Save share one dialog base (`R0758`, frame `R0760`) that snaps the size and centres. At 640x480: Esc 296x296, town 296x232, objectives 488 wide, Save 488x360. | High / Medium | ✔ promoted | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md) |
+| MENU-516 | ROM1: the Esc panels, the objectives sheet and Save share one dialog base (`R0758`, frame `R0760`) that snaps the size and centres. At 640x480: Esc 296x296, town 296x232, objectives 488 wide, Save 488x360. | High / Medium | ✔ promoted (amended) | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 | MENU-517 | ROM1 message 0xb9: the client compares its old row with the new one. Bit 3 set posts texts 142+143, cleared 144+145; bit 0 set 148+149, cleared 146+147, 3 s each, sound slot 15. The first row after a join gives no line (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0767](../experiments/EXP-0767-rom1-client-routes/EXP-0767.md), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
 
 ### MENU-516
@@ -5903,6 +5922,8 @@ Windows `evidence/nav/r1-rom1/q4-*.txt`.
 **Confidence.** High for the classes, the snap and the arithmetic. Medium for the list's lower edge and the button rows: they use the font height 15 of `FAME-030`.
 
 **Amends.** `MENU-ESC-010` (the drawn size), `MENU-ART-014` (the 44-pixel band). **Extends.** `MENU-127`, `MENU-ITEM-011`, `MENU-ITEM-012`.
+
+**Amended.** EXP-0815. Row 144 of `dialogs.txt` is "Saved Games" in EN and "Сохраненные игры" in RU; row 31 holds the same words in both. Save (`R1221`) draws row 144 over its list (`L27994`) and gives row 31 to the list as its hint (`L27995`). Load (`R1220`) uses neither: row 24 stands over its list ("Load the Game", "Сохраненные игры") and row 25 is the hint. High.
 
 ### MENU-517
 
@@ -6237,7 +6258,7 @@ High for these static paths. The two paths join on the temporary. Only the nonze
 |---|---|---|---|---|
 | MENU-542 | ROM1 selection frame: the pointer is confined to the map view, whose bottom becomes the top of the spell book if open, else of the pack if open. Button up, both toggles and any panel restore the older clip; the focus handlers do not. | High / Medium / Unknown | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
 | MENU-543 | ROM1 command panel: a mouse move with the left button down is a press. Attack, Move, Defend, Cast, Swarm and Patrol arm once per entry; over Guard, Stand Ground, Retreat each move orders again. Right up cancels, right down is idle. | High / Medium | ● active (amended) | [EXP-0771](../experiments/EXP-0771-mission-screen/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
-| MENU-544 | ROM1 spell book: a move with the left button down picks each available cell it crosses, one with the right button down clears the choice. A double click is a press. Of these events only moves go on to the map view. | High / Medium | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
+| MENU-544 | ROM1 spell book: a move with the left button down picks each available cell it crosses, one with the right button down clears the choice. A double click is a press. Of these events only moves go on to the map view. | High | ● active (amended) | [EXP-0771](../experiments/EXP-0771-mission-screen/), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 | MENU-545 | ROM1 help text: a held left button moves it a line per repeat, up in the upper half, down in the lower. Only the two help builders call its enabler, when a scroll bar is needed; tips do not (Medium: writers of `+0x90`). Real rate: Unknown. | High / Medium / Unknown | ● active | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
 | MENU-546 | ROM1 diplomacy: above 8 rows (font line: Medium) it scrolls. A row click only selects. Hidden rows' boxes are not drawn, but the first row below still takes clicks (same Medium font line). Enemy and alliance exclude. No key acts (Medium). | High / Medium | ● active (amended) | [EXP-0771](../experiments/EXP-0771-mission-screen/) |
 
@@ -6324,13 +6345,14 @@ Windows `evidence/nav/q4-*.txt`; table `L16050` in `q4-vtable.txt`.
 - The move returns 0, so the router `R0390` offers it to the map view's own slot `R1680`. That routine acts only while the right button is down: it sends 0x406 and pans.
 - A press of the map's right button sets a capture (`L24586`); one on the book does not.
 
-**Confidence.** High for the book's handlers and what they return. Medium that a drag with the right button that begins on the book pans the map: the start point
-`[L01257]`, `[L01258]` stands still while the button is down (`R0370`), but the pan itself was not followed to the picture.
+**Confidence.** High for the book's handlers and what they return. A drag with the right button that begins on the book pans the map (EXP-0815): the start point
+`[L01257]`, `[L01258]` stands still while the button is down (`R0370`).
 
-**Unknown.** Nothing the question asks beyond that Medium. Run: EN original, mission with a mage, book open, press the right button on a spell and drag 100 pixels; compare the
-view's corner cell before and after.
+**Unknown.** Closed by EXP-0815, below.
 
 **Extends.** `AI-1282`, `MENU-065`, `AI-INPUT-127`.
+
+**Amended.** EXP-0815. The pan is followed to the picture. The book answers 0 to the move, the map view's own slot `R1680` takes the distance from the start point, `R1677` clamps it, and the painter adds it to the corner of the view (`L27996`). High for the path; it was not seen in a run. How such a pan ends: `MENU-749`.
 
 ### MENU-545
 
@@ -7399,7 +7421,7 @@ Windows `q3-*`: eleven class tables and the routines with a fixed answer. The ev
 |---|---|---|---|---|
 | MENU-634 | ROM1 Sound Options: after Esc the player goes on posting title and time; no arm that was read uses them, and the page's own is empty, so no time is shown. A seen effect of Esc against OK: none found (Medium). | High / Medium | ● active (branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/) |
 | MENU-635 | ROM1: a held mouse button repeats in 7 of 96 window classes: characteristics panel, pack, two item strips of the shop, spell book, text box, scroll bar. The panel acts on the button now under the pointer. | High / Medium | ● active (branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/) |
-| MENU-636 | ROM1: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map should scroll under the pack while the right button is held (Medium). | High / Medium | ● active (branch candidate) | [EXP-0792](../experiments/EXP-0792-unread-j/) |
+| MENU-636 | ROM1: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map scrolls under the open pack while the right button is held. | High | ● active (branch candidate, amended) | [EXP-0792](../experiments/EXP-0792-unread-j/), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 
 ### MENU-634
 
@@ -7456,13 +7478,15 @@ Windows and tables `q12-*` of `evidence/windows.tsv` (plan r12).
 - **Move.** The move slots of the pack (`L22586`) and of the book (`L24582`, `MENU-544`) end with 0. The map's own move slot `R1680` then runs. It acts only with the right button held: it moves the view by an eighth of the way from the stored pointer place.
 - The shared empty routines, such as `L25259`, answer 0. In a view with such a slot the event therefore ends with the owner of the view, not with a window below it.
 
-**Confidence.** High for the walk, the router and the slots. Medium for the scrolling as a sight: nothing was run.
+**Confidence.** High for the walk, the router and the slots. The scrolling is read to the painter (EXP-0815).
 
-**Unknown.** The sight. Run: EN original, a mission with the pack open; hold the right button and move over the pack; look whether the map moves.
+**Unknown.** Closed by EXP-0815, below.
 
 **Amends.** `TOWN-715`: the walk does not go on after an answer of 0 to a pointer message.
 
 **Extends.** `MENU-544`, `SHOP-200`, `SESS-VIEW-031`.
+
+**Amended.** EXP-0815. The map moves under an open pack and an open book: both are children of the map view and answer 0 to the move, and the pan is read to the painter (`MENU-544`). The pack itself does nothing with the right button (`L25249`, `L25250`, `L22586`); the book clears the choice. The figure is a child of the root view (`L09790`), so the map does not move under it. High as read; no run.
 
 ## Unread routines of messages, connections and tables (EXP-0794)
 
@@ -8241,7 +8265,7 @@ Sites are five-byte calls and jumps in the first listing block of 7,607 registry
 |---|---|---|---|---|
 | MENU-729 | ROM1 main menu: with Shift or Ctrl held, a press on a button gives no sound and no pressed picture. The release then posts the command of the button under the pointer, even after a press elsewhere. Alt changes nothing. | High | ✔ promoted | [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
 | MENU-730 | ROM1 text line: only a mouse drag uses the routine that loses the start point. Shift with Left, Right, Home or End keeps the fixed end. A double click marks nothing, a press with Shift does not extend, and Ctrl with a letter does nothing. | High | ✔ promoted | [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
-| MENU-731 | ROM1: a repeated Guard, Stand Ground or Retreat record clears the orders pending in its group, so units fed with one each sub-tick stand and take none (Medium). Repeats within one sub-tick act as the last. Swarm only arms. | High / Medium | ✔ promoted | [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
+| MENU-731 | ROM1: a repeated Guard, Stand Ground or Retreat record clears the orders pending in its group, so units fed with one each sub-tick stand and take none (Medium). Repeats within one sub-tick act as the last. Swarm only arms. | High / Medium | ✔ promoted (amended) | [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md), [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
 
 ### MENU-729
 
@@ -8292,3 +8316,34 @@ Sites are five-byte calls and jumps in the first listing block of 7,607 registry
 **Unknown.** How many mouse moves Windows delivers in a second. Run: the one named in `MENU-543`.
 
 **Amends.** `MENU-543`.
+
+**Amended.** EXP-0813. The mode words are the same, the places are not: each Guard record takes centre, radii and home cells from where the units stand, and each Stand Ground record the home cells (`AI-1838`).
+
+## Questions left open by cited claims, third part (EXP-0815)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MENU-748 | ROM1 options dialogs: unless a text button has the focus, Enter goes to the first enabled text button in the list of controls. That is OK in Game Options and in Sound Options, where Play and Stop take Enter only with the focus. | High | ✔ promoted | [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
+| MENU-749 | ROM1: a map pan let go over the open pack or book leaves the pan mark set, so the next right click on the map cancels nothing. A right click on the figure cancels the armed mode or, with none, drops the selection. | High | ✔ promoted | [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
+
+### MENU-748
+
+- **Who is asked.** The dialog offers the key to the child in focus (`R0390`). If that one answers 0, it asks all children in the order they were added (`R0642`), and only then its own key slot, which knows Esc, Tab and the arrows (`R0818`, `R0717`).
+- **Who takes Enter.** Only the text button (`R0713`): it posts its command and answers 1, and it does not ask whether it has the focus. The check box (`L24408`) and the radio row (`L24406`) know Up and Down alone, the slider and the scroll bar (`R1187`) Left and Right, the list (`R0731`) the eight keys 0x21 to 0x28. A label answers 0.
+- **Game Options** (`R1217`): OK is added at `L27997`, Cancel at `L27998`. Enter exports all options, sends the three party commands and closes. With Cancel in focus Enter is Cancel.
+- **Sound Options** (`L06329`), order of the list: two labels, OK (id 1, `L27999`), check boxes 2 and 0x28, list 3, scroll bar 0xa, Play (id 4, `L28000`), Stop (id 5, `L28001`), then the labels and sliders 6, 7, 8. OK stands before Play and Stop. Its arm `L25254` stores 0 through `L25255` and the check box 0x28, and closes.
+
+**Confidence.** High: the walk and every key slot of the controls named are read whole. That the window procedure hands the key to the dialog is `MENU-501`.
+
+**Extends.** `MENU-501`, `MENU-124`.
+
+### MENU-749
+
+- A pan stores 1 at view `+0xd8` (`L28002` in `R1680`). Only the right release of the map view clears it (`L27085`): it then sends no cancel message `0x405`.
+- Pack (`L25250`) and book answer 1 to the right release, so the map view does not get it. The mark stays until the next right release on the map.
+- The figure answers 1 to the right press (`R2029`). Its right release (`R2030`) sends `0x405` to the map view, in a mission: `R0318` clears the armed mode and the chosen scroll or, with no mode, drops the selection.
+- A press that begins on the map takes the capture (`L24586`). Its release comes to the map view, whose router gives it to the open pack or book under the point (`R0333`, `R0390`); the view's own slot `L27085` then does not run, so the mark stays and the capture is not given back. What the kept capture does to later clicks outside the map view was not read.
+
+**Confidence.** High: the three releases, the mark's store and its clear are read whole. Nothing was run.
+
+**Extends.** `MENU-544`, `MENU-636`.

@@ -20,6 +20,89 @@ routines of `allods2.exe` statically; see `experiments/EXP-2005-rom2-save-format
 `experiments/EXP-2005-rom2-save-format/evidence/operands.tsv`; the decompiled bodies are not
 committed and are reproducible only by running `tools/ghidra/DecompAddrs.java` at the cited addresses.
 
+## A save that fails, and a save cut short (EXP-2415)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| R2-SESSION-1249 | ROM2 EN: when a campaign save cannot be written, the page is already shut and the game goes on. The player gets a system box without text (Medium), no game sound. Only a file that opens loses its old content. | High / Medium | ● active (branch candidate) | [EXP-2415](../experiments/EXP-2415-last-unknowns-2/EXP-2415.md) |
+| R2-SESSION-1250 | ROM2 EN: the Load and Save lists show any file that starts with Bsg&, also a cut one. Cut at or before the label, it takes the label of the file read before it, or a mix. An empty file repeats that label too. | High | ● active (branch candidate) | [EXP-2415](../experiments/EXP-2415-last-unknowns-2/EXP-2415.md) |
+| R2-SESSION-1251 | ROM2 EN: LOAD of a cut save tests no result and says nothing of the file. Cut before the client's mark, it ends the program (Medium: read, not run); cut after the mark, the game opens in part. | High / Medium | ● active (branch candidate) | [EXP-2415](../experiments/EXP-2415-last-unknowns-2/EXP-2415.md) |
+
+### R2-SESSION-1249
+
+EN `allods2.exe`. Save exists in the campaign only: the menu row is grey elsewhere (`L2.12733`), key S asks for mode 2 (`L2.19917`), and the driver `L2.00860` has two callers, the page's end (`L2.20377`) and the program's own save (`L2.20376`).
+
+There is no quick save among the callers of the driver: the two are the Save page and the program's own save (message 0x442, `game9998` or `game9999`). The server's save has a second caller, `L2.14117` in the order dispatcher; it ignores the result too.
+
+| Step | Test | When it fails | The old file |
+|---|---|---|---|
+| the server's part opens the file (`L2.00861`) | yes, returns 1; the driver ignores it | goes on | untouched |
+| head, size and packed data are written | the write routine raises an exception (`L2.03885`) | box | cut to nothing; the new beginning stays |
+| the end of the packed part goes to offset 4 | as above | box | as above; offset 4 holds 0 |
+| the driver opens the file again | none (`L2.00862`) | the first seek raises an exception (`L2.03884`), box | untouched when the first opening failed too |
+| the client's part is written | the write routine raises | box | the new file without a whole end |
+
+- **The box.** The exception reaches `L2.25672`, which asks it for a report (`L2.25673`). The text would be string resource 0xf1a0 + cause (`L2.25675`); the program has no string resource, so the text is empty. `L2.26563` shows the box of Windows with the stop sign and the application's name. The game starts no sound of its own.
+- **After the box** the game goes on. The page has left the screen (`L2.26564`) and the bit that holds the game is clear (`L2.26565`) before the save begins. Left out are the restart of the clock, the deletion of the page object, a repaint and one posted message. The clock `L2.03527` makes up for at most about 17 ticks. After the program's own save only the clock follows (`L2.00857`).
+- **A hidden or system file** (Medium: a rule of Windows). The first opening, which makes the file anew, is refused; the second one may succeed, and then the client's part is added to the old save.
+
+**Confidence.** High for the tests, the order and what is skipped. Medium for the look of the box and the hidden file, which rest on Windows. `L2.00861` and `L2.03885` have equal RU bodies, and the RU driver differs in field offsets only; the page's end was read in EN only.
+
+**Amends.** R2-SESSION-1091.
+
+**Builds on.** R2-SESSION-283, R2-SESSION-690, R2-SESSION-1091, R2-ENGINE-6002.
+
+**Evidence.** [EXP-2415](../experiments/EXP-2415-last-unknowns-2/EXP-2415.md) question 3; `evidence/reads.tsv` 301 to 319; `evidence/twins.tsv`.
+
+### R2-SESSION-1250
+
+EN `allods2.exe`. The Load page `L2.02021` and the Save page `L2.02042` read each file in the same way: 8 bytes of head, the test of `Bsg&`, a jump to the offset in the second word, 256 bytes of label. Neither read is asked how much it got (`L2.26566` copies what there is). The two buffers are not cleared from one file to the next.
+
+| The file ends | Row of a file that is not the first | Row of the first file |
+|---|---|---|
+| in the client's part | own label | own label |
+| inside the label | the start of its own, then the rest of the file before | the start of its own, then what the stack held |
+| before the label, in the packed part, or after 4 to 12 bytes | the label of the file before | what the stack held |
+| at 0 bytes | the label of the file before | no row |
+| save broken off before offset 4 was written | `Bsg&` and the first bytes of the file | the same |
+
+- The row stands for the damaged file all the same: Ok, Delete and an overwriting save use its own name.
+- No picture, mark or text tells the player that the file is damaged.
+- Of the 25 different saves that the original wrote in its own play none is cut; `evidence/shortsave.tsv` holds the cases as run through a model of the reading.
+
+**Confidence.** High for EN. RU: the Load page has an equal body; the Save page and the read of the runtime have none and were not read there.
+
+**Amends.** R2-ENGINE-438, R2-SESSION-1091.
+
+**Builds on.** R2-ENGINE-438, R2-SESSION-283, R2-SESSION-690.
+
+**Evidence.** [EXP-2415](../experiments/EXP-2415-last-unknowns-2/EXP-2415.md) question 4; `evidence/reads.tsv` 401 to 404; `evidence/shortsave.tsv`.
+
+### R2-SESSION-1251
+
+EN `allods2.exe`. LOAD `L2.00826` calls the server's reader `L2.00289`, ignores its result, and joins as the player `Self` (`L2.01829`, `L2.00197`).
+
+| The file ends | What happens |
+|---|---|
+| in the first 12 bytes | the reader returns 1; "Outdated save file." or "Invalid save file." goes to the server-only log; no player exists, as below |
+| in the packed part | the missing bytes are what the memory held; they are unpacked without a bound (`L2.02973`, `L2.16754`, `L2.22735`) and read as records. An exception of the reader is caught (`L2.24465`); the world is made in part |
+| so that no player was read | the join takes the head of an empty list (`L2.26567`), and `L2.11934` reads address 0x18: a memory fault, so the program ends (Medium) |
+| in the label or before the client's mark | the world stands and the join passes; the reader of the client's part finds no mark and raises "bad signature" (`L2.06955`); no handler for it stands in the LOAD routines read, so the program ends (Medium, as R2-ENGINE-7039) |
+| after the client's mark | nothing tests it; the values that are missing are what the memory held, and the mission or the town opens |
+
+- **The way back to the main menu** exists only for a join that is refused (`L2.26568`), with a line of main.txt for the reason of the refusal. A damaged file does not take it.
+- **The file wrapper** gives what is left and raises nothing at the end of a file (`R2.0111`, `L2.05470`).
+
+**Confidence.** High for the missing tests and the order. Medium for both ends of the program, which were read and not run, and for a file cut in the packed part, whose outcome hangs on the bytes in memory. The callers above LOAD were not searched for a handler. RU: the reader `L2.00289`, the unpacking and the test of the client's mark have equal bodies, LOAD and `L2.01829` differ in field offsets only; the join `L2.00197` was not read there.
+
+**Unknown.** How far a file cut in the packed part gets, since that hangs on what the memory held before. Run: EN original in a copy of the install, a save cut in the middle of its packed part, loaded from the main menu.
+
+**Amends.** R2-ENGINE-439, R2-SESSION-1091.
+
+**Builds on.** R2-ENGINE-439, R2-ENGINE-6002, R2-ENGINE-6378, R2-ENGINE-7039, R2-SESSION-1091.
+
+**Evidence.** [EXP-2415](../experiments/EXP-2415-last-unknowns-2/EXP-2415.md) question 4; `evidence/reads.tsv` 405 to 422; `evidence/twins.tsv`.
+
 ## EXP-2395: messages between unlike programs, before and after their time (R2-SESSION-1075..1079)
 
 | ID | Claim | Confidence | Status | Evidence |
@@ -214,7 +297,7 @@ EN `allods2.exe`. The packed part has tag `0x55555555` and holds the counts of k
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-1091 | ROM2 EN campaign SAVE: the slot's file is cut to nothing before any write, so a write that fails for lack of space loses the old save and leaves a broken part. A file not opened stays. An empty box, then the game goes on (both Medium). | High / Medium | ● active (amended, branch candidate) | [EXP-2397](../experiments/EXP-2397-unread-2s/EXP-2397.md), [EXP-2407](../experiments/EXP-2407-runs-2c/) |
+| R2-SESSION-1091 | ROM2 EN campaign SAVE: the slot's file is cut to nothing before any write, so a write that fails for lack of space loses the old save and leaves a broken part. A file not opened stays. An empty box (Medium), then the game goes on. | High / Medium | ● active (amended, branch candidate) | [EXP-2397](../experiments/EXP-2397-unread-2s/EXP-2397.md), [EXP-2407](../experiments/EXP-2407-runs-2c/), [EXP-2415](../experiments/EXP-2415-last-unknowns-2/EXP-2415.md) |
 | R2-SESSION-1092 | ROM2 EN network game: a join under a name in use, a computer player's too, is refused; the same character (Medium: two identity words) whose connection is gone takes his old place. So joins give no name twice. | High / Medium | ● active (branch candidate) | [EXP-2397](../experiments/EXP-2397-unread-2s/EXP-2397.md) |
 
 ### R2-SESSION-1091
@@ -229,9 +312,7 @@ EN `allods2.exe`. A campaign save runs the driver `L2.00860`, which calls the se
 - **After the box** the message loop goes on. The save page has left the screen before the save began. The rest of the page's end is skipped: its object is not freed, and the clock restart and the repaint that stand there do not run.
 - **Both ways in** use this driver: Ok on the save page and the program's own save under game9998 or game9999 (message 0x442). The second caller of `L2.00861`, `L2.14117` (R2-SESSION-690), was not read.
 
-**Confidence.** High for the order, the two ignored results, the exceptions and the missing clauses. Medium for what the player sees: nothing was run. Medium for the statement that the game goes on: the state after the skipped part was not followed. RU: `L2.00861`, `L2.03885` and `L2.03883` have equal bodies; the driver and the page's end have none and were not read.
-
-**Unknown.** What the load page and LOAD do with the broken file. Run: EN original in a copy of the install on a small volume, mission 10; fill the volume to its last byte; save over a slot whose file is much smaller than a new save; note the box and the page, then free space and load that slot.
+**Confidence.** High for the order, the two ignored results, the exceptions and the missing clauses. Medium for what the player sees: nothing was run. High that the game goes on (R2-SESSION-1249). RU: `L2.00861`, `L2.03885` and `L2.03883` have equal bodies; the driver and the page's end have none and were not read.
 
 **Amends.** R2-SESSION-690: what happens when the opening or a write fails.
 
@@ -240,6 +321,8 @@ EN `allods2.exe`. A campaign save runs the driver `L2.00860`, which calls the se
 **Amended.** EN a partial slot can appear if its signature survives. Another intact slot remains independently loadable if page construction succeeds. [Static case 37](../experiments/EXP-2407-runs-2c/EXP-2407.md#q37) (Medium / Unknown).
 
 **Evidence.** [EXP-2397](../experiments/EXP-2397-unread-2s/EXP-2397.md) question 1; `evidence/reads.tsv` 101 to 120; `evidence/catches.tsv`; `evidence/twins.tsv`.
+
+**Amended.** [EXP-2415](../experiments/EXP-2415-last-unknowns-2/EXP-2415.md) questions 3 and 4 (High / Medium, EN): the game goes on after the box, since the page and the hold on the game are gone before the save begins; every step and its test stand in R2-SESSION-1249. The broken file is listed (R2-SESSION-1250), and LOAD of it ends the program (Medium: read, not run) or opens it in part (R2-SESSION-1251). The second caller `L2.14117` ignores the result too. This closes the Unknown.
 
 ### R2-SESSION-1092
 
@@ -6394,7 +6477,7 @@ stored value, and for the field each body serves, taken from R2-SESSION-314. The
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-326 | ROM2 EN summoned Unit members store owner +0x14 and +0x1a0. The ordinary constructor leaves +0x148 zero on LOAD, excluding them from the caster count (Medium for group survival). | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2104](../experiments/EXP-2104-rom2-summon-lifetime/RESULTS.md), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
+| R2-SESSION-326 | ROM2 EN summoned Unit members store owner +0x14 and +0x1a0. The ordinary constructor leaves +0x148 zero on LOAD, excluding them from the caster count. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2104](../experiments/EXP-2104-rom2-summon-lifetime/RESULTS.md), [EXP-2408](../experiments/EXP-2408-runs-2d/), [EXP-2412](../experiments/EXP-2412-cited-asks-2b/EXP-2412.md) |
 
 ### R2-SESSION-326
 
@@ -6416,15 +6499,8 @@ creature into a mission file is not shown.
 
 **Confidence.** High for the slot value and for the stored field list (R2-ENGINE-209's grade,
 which covers the load branch of the programme). Medium for the Group (R2-SESSION-196) and for
-`+0x1a0` after LOAD (R2-ENGINE-535, whose save and load sites are Medium). Unknown for the
-selection of units written and for `+0x148` after LOAD: the class factory path (the E8 caller
-`L2.04417` of the constructor `L2.01273`, the base constructor `L2.01295`, the allocator
-`L2.03294`) was not read, and the constructor window has no `+0x148` store.
-
-**Unknown.** Whether a mission save writes a summoned creature at all, and whether a loaded one is
-counted by the cap. Reading the unit-selection path of the save settles the first; reading the
-factory path settles the value; a run of the original that saves with two summoned creatures of one caster,
-loads, and waits 10 minutes of game time settles the behaviour.
+`+0x1a0` after LOAD (R2-ENGINE-535, whose save and load sites are Medium). The selection of units written and
+`+0x148` after a LOAD were read later (the last paragraph).
 
 **Format surface.** `formats/rom2-sav/format.md`, First Group member.
 
@@ -6435,6 +6511,8 @@ loads, and waits 10 minutes of game time settles the behaviour.
 **Evidence.** [EXP-2104](../experiments/EXP-2104-rom2-summon-lifetime/RESULTS.md), question 4.
 
 **Amended.** [EXP-2408 Q21](../experiments/EXP-2408-runs-2d/EXP-2408.md#q21). EN, Medium for a living group member returning alive. Its owner link can survive but the saved summon no longer counts for the old caster. With one new summon that caster has one counted creature even if several old ones remain. This gives no immunity from unrelated deaths.
+
+**Amended.** [EXP-2412](../experiments/EXP-2412-cited-asks-2b/EXP-2412.md) Q6 (High, EN = RU): a mission save writes the summoned creature with its group, the reader leaves +0x148 at 0, and the list of raised units is empty after the LOAD (R2-ENGINE-7494). This closes the Unknown.
 
 ## Spell 22 raised units in a mission save
 
@@ -7748,8 +7826,8 @@ wait more than e1 + 1 container passes, and compare with the same run without th
 | R2-SESSION-513 | ROM2 EN `.a2c` writer L2.07265 pre-reads an existing file, replaces each section its caller passes, needs an A, writes A, B, C, D, E, F skipping null ones, with random 15-bit keys and E pad bytes. | High / Medium | ✔ promoted (branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
 | R2-SESSION-514 | ROM2 EN `.a2c` A after the name: +0x2c bits 6-7 pick the Start unit row (client, template; server Medium), +0x2d unit byte +0x4b, +0x2e +0x23c; +0x2f, +0x30 client fields only; +0x31..+0x33 Unknown; +8 list key. | High / Medium / Unknown | ✔ promoted (amended, branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
 | R2-SESSION-515 | ROM2 EN `.a2c` C is nine entries (u16 kind, u16 value, u32 n, n bytes) written from and read into list object +0x8c, R2-ENGINE-768's hotkey entries (Medium); the server ignores C; both files hold 9 entries with n 0. | High / Medium | ✔ promoted (branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
-| R2-SESSION-516 | ROM2 EN `.a2c` D is 12 worn-item records (unit +0x74, +0x78, slots 3..12) that both loaders pass to unit slot +0x44; F is the bag list +0x7c, loaded by the server only; a record is u16 item word, u8 flags, count or effects. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
-| R2-SESSION-517 | ROM2 EN `.a2c` E: +0..+0xc Player +0xa48, +0xa4c, +0xa58, +0xa54; +0x10 Player +0x3c; +0x14..+0x17 unit words +0x84..+0x8a (writer less bonus bytes); +0x18 spell mask; +0x1c unit +0x1c4 byte; +0x20..+0x30 skill experience; writer = inverse. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md) |
+| R2-SESSION-516 | ROM2 EN `.a2c` D is 12 worn-item records (unit +0x74, +0x78, slots 3..12) that both loaders pass to unit slot +0x44; F is the bag list +0x7c, loaded by the server only; a record is u16 item word, u8 flags, count or effects. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md), [EXP-2414](../experiments/EXP-2414-cited-asks-2d/EXP-2414.md) |
+| R2-SESSION-517 | ROM2 EN `.a2c` E: +0..+0xc Player +0xa48, +0xa4c, +0xa58, +0xa54; +0x10 +0x3c; +0x14..+0x17 unit +0x84..+0x8a (writer less bonus); +0x18 spell mask; +0x1c selected spell, lost on server load; +0x20..+0x30 skill experience; writer = inverse. | High / Medium | ✔ promoted (branch candidate, amended) | [EXP-2210](../experiments/EXP-2210-rom2-a2c-sections/RESULTS.md), [EXP-2414](../experiments/EXP-2414-cited-asks-2d/EXP-2414.md) |
 
 ### R2-SESSION-512
 
@@ -7930,6 +8008,8 @@ writes no +0x4d byte.
 committed `out/code/listings/en-charfile-client.txt`, `en-charfile-server.txt` (EXP-2052),
 `evidence/generated/listings/en-chr-writer-L2.08323.txt` (EXP-2209), `evidence/listings/en-sync-L2.08783.txt` (EXP-2109).
 
+**Amended.** R2-ENGINE-5972 names item +8 behind flag bit 0x40: "just picked up". Things of a sack and quest rewards set it, the serializer sends it once and clears it, the client's reader writes the line on the thing and clears the bit; a character file's reader drops it ([EXP-2414](../experiments/EXP-2414-cited-asks-2d/EXP-2414.md) Q12).
+
 ### R2-SESSION-517
 
 Section E fields after the reader's chain (EN reader `L2.08376`), with each EN body's source or destination:
@@ -7973,6 +8053,8 @@ committed `out/code/listings/en-charfile-client.txt`, `en-charfile-server.txt` (
 **Amended.** R2-ENGINE-5858: the page's labels name section E +0, +4 and +0xc: monsters killed, players killed, deaths.
 
 **Amended.** Section E +0x1c is the selected spell. Message 0x46 selector 4 toggles it. Party placement preserves it and the range routine reads it (R2-ENGINE-2042, R2-ENGINE-2995, R2-ENGINE-2692). [EXP-2404 Q5](../experiments/EXP-2404-gaps-2c/EXP-2404.md#q5).
+
+**Amended.** [EXP-2414](../experiments/EXP-2414-cited-asks-2d/EXP-2414.md) Q2 (High, EN = RU): a server load loses section E +0x1c. The loader stores the byte at +0x78 of the old block (`L2.14298`), later deletes that block and puts a new one at +0x1c4 (`L2.26569` to `L2.26570`). The maker `L2.14285` clears all 0xb8 bytes, and neither it nor any routine read after it (the direct calls from `L2.26555`, `L2.01668` and the unit's virtual +0x58 `L2.00318`; nine calls through pointers not followed) has an operand at +0x78 or unit +0x1c4. So the byte is 0 at the return, whatever the file holds, and the server loader's cell of the table holds only until then.
 
 ## ROM2 session messages after the record header (EXP-2222)
 
@@ -9036,9 +9118,9 @@ cells are not written by a New Game, mission start or town entry routine in the 
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| R2-SESSION-670 | ROM2 EN multiplayer New Character: full write `L2.07266` on Accept; A+0x2f = 5, E+0x10 = 1000, D the preview hero's 12 worn items. | High / Medium | ● active (amended) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
-| R2-SESSION-671 | ROM2 EN server `.a2c` item: flags 0x80 + count or u16 count unless it has effects, else 0x20 + n, price, units; empty slot 3 bytes. | High / Medium | ● active (amended) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
-| R2-SESSION-672 | ROM2 EN New Character D: copy `R2.0075` writes 12 worn records of the preview hero to `L2.08462`, which the full write passes. | High / Medium | ● active (amended) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/), [EXP-2408](../experiments/EXP-2408-runs-2d/) |
+| R2-SESSION-670 | ROM2 EN multiplayer New Character: full write `L2.07266` on Accept; A+0x2f = 5, E+0x10 = 1000, D the preview hero's 12 worn items. | High / Medium | ● active (amended, partially retracted) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/), [EXP-2408](../experiments/EXP-2408-runs-2d/), [EXP-2414](../experiments/EXP-2414-cited-asks-2d/EXP-2414.md) |
+| R2-SESSION-671 | ROM2 EN server `.a2c` item: flags 0x80 + count or u16 count unless it has effects, else 0x20 + n, price, units; empty slot 3 bytes. | High / Medium | ● active (amended) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/), [EXP-2408](../experiments/EXP-2408-runs-2d/), [EXP-2414](../experiments/EXP-2414-cited-asks-2d/EXP-2414.md) |
+| R2-SESSION-672 | ROM2 EN New Character D: copy `R2.0075` writes 12 worn records of the preview hero to `L2.08462`, which the full write passes. | High / Medium | ● active (amended, partially retracted) | [EXP-2248](../experiments/EXP-2248-rom2-mp-character/), [EXP-2408](../experiments/EXP-2408-runs-2d/), [EXP-2414](../experiments/EXP-2414-cited-asks-2d/EXP-2414.md) |
 
 ### R2-SESSION-670
 
@@ -9127,6 +9209,8 @@ R2-SESSION-022, R2-SESSION-416, R2-SESSION-514, R2-SESSION-515, R2-SESSION-516, 
 
 **Amended.** [EXP-2408 Q7](../experiments/EXP-2408-runs-2d/EXP-2408.md#q7). EN, Medium for successful template item resolution. Fresh C has nine empty keys. A previous file read supplies its keys until edited. D is rebuilt for each preview. Fighter slots 1/7/8/9/10/12 predict Iron Long Sword, Hard Leather Mail, Iron Plate Cuirass, Iron Plate Bracers, Iron Scale Gauntlets and Iron Plate Boots. Mage 1/7/8 predict Wood Staff with Fire Arrow 1, Uncommon Robe and Uncommon Cloak. Other slots carry word 0 and flag 0x81.
 
+**Amended.** [EXP-2414](../experiments/EXP-2414-cited-asks-2d/EXP-2414.md) Q1 (High, EN; RU bodies equal but for object sizes): the weapon in D is that of the chosen skill, and a mage's staff holds that skill's spell with power **20**, not Fire Arrow 1. The skill step `L2.16131` runs before the copy `L2.03388`; R2-SESSION-672 gives the names.
+
 ### R2-SESSION-671
 
 EN `allods2.exe`. Committed listings of earlier experiments: server writer `en-chr-writer-L2.08323.txt` and
@@ -9191,6 +9275,8 @@ the server file). R2-ENGINE-1841 (the call site `L2.08678` is in the player remo
 
 **Amended.** [EXP-2408 Q15](../experiments/EXP-2408-runs-2d/EXP-2408.md#q15). EN, High for the record distinction. Ordinary potion counts survive, including 64. Effect records restore quantity one and skip the stored price. Tag 1 is omitted. Medium for the final loadout because worn items are equipped again. An unchanged round trip for all fields is ruled out.
 
+**Amended.** R2-ENGINE-5972 names item +8: "just picked up", set for things of a sack and for quest rewards. In a file the bit is read and dropped (`L2.07628`) ([EXP-2414](../experiments/EXP-2414-cited-asks-2d/EXP-2414.md) Q12).
+
 ### R2-SESSION-672
 
 EN `allods2.exe`. Committed listings of earlier experiments: full write `en-full-write-L2.07266.txt`, template
@@ -9239,6 +9325,8 @@ field).
 **Amended.** R2-ENGINE-3730: the header bytes at `L2.16121..L2.16135` lie in the zero-fill part of `.data`, so they are 0 until a 0x76 bag message is built.
 
 **Amended.** [EXP-2408 Q7](../experiments/EXP-2408-runs-2d/EXP-2408.md#q7). EN, Medium for successful template item resolution. Fresh C has nine empty keys. A previous file read supplies its keys until edited. D is rebuilt for each preview. Fighter slots 1/7/8/9/10/12 predict Iron Long Sword, Hard Leather Mail, Iron Plate Cuirass, Iron Plate Bracers, Iron Scale Gauntlets and Iron Plate Boots. Mage 1/7/8 predict Wood Staff with Fire Arrow 1, Uncommon Robe and Uncommon Cloak. Other slots carry word 0 and flag 0x81.
+
+**Amended.** [EXP-2414](../experiments/EXP-2414-cited-asks-2d/EXP-2414.md) Q1 (High, EN; RU bodies equal but for object sizes): the hand of D. The template `L2.04094` calls the skill step `L2.01135`(skill, 20) at `L2.16131` and the copy into D only after it, at `L2.03388`. The step deletes the thing in the hand and puts the weapon of the chosen skill there. A mage gets a staff whose spell is Fire Arrow, Ice Missile, Lightning, Diamond Dust or Drain Life for skill 1 to 5, with power **20**; the man's is `Uncommon Wood Staff`, the woman's `Wood Staff`. A fighter gets the weapon of R2-ENGINE-290. The template runs at every change on the page, so D follows the last chosen skill. The record's effect units hold the spell and then 20 (`L2.04797`). The Start row's own staff with power 1 never reaches D.
 
 ## ROM2 LOAD of campaign state and the server's character file without worn items (EXP-2322)
 

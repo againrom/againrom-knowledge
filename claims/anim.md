@@ -2254,7 +2254,8 @@ transition away from stage 1, not a repeated-stage source.
 
 **Unknown.** The loader's store. Hero-mode persons (`0x21`/`0x23`) take their sex bit from the class, so this claim does not cover them.
 
-**Amended.** `ANIM-096`: the source of the setter's parameter bit `0x80`.
+**Amended.** `ANIM-096`: the source of the setter's parameter bit `0x80`. `UNIT-772`: slot 16 differs between the installs in eight rows, the four `NPC10_` rows and
+the four `F_Kadagan` rows, not in four.
 
 ### ANIM-128
 
@@ -4103,7 +4104,7 @@ has equal `start` and `end`; play that movie from the cutscene list and note the
 |---|---|---|---|---|
 | ANIM-311 | None of the five indirect calls `VIDEO-067` leaves open is read as a unit voice slot (Medium); a ROM1 sample request with no free buffer is dropped, one with no free channel displaces a lower priority or is dropped; nothing queues. | High / Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
 | ANIM-312 | A ROM1 unit shot and a spell's first record start with raw equal to cached position; the same 0x401 makes the first driver call, before the next 0x402 draws (Medium): pictures 10 and 12 have moved a step, 34, 36 and 60 have not. | High / Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
-| ANIM-313 | One ROM1 attack posts its attack message or the admission's 0x86, not both (Medium); a 0x72 or even 0x86 that meets drawable `+0xa0` nonzero is dropped; a weapon change leaves `+0xa0`; a fighter's weapon spell sends no admission. | High / Medium | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
+| ANIM-313 | One ROM1 attack posts its attack message or the admission's 0x86, not both (Medium); a 0x72 or even 0x86 that meets drawable `+0xa0` nonzero is dropped; a weapon change leaves `+0xa0`; a fighter's weapon spell sends no admission. | High / Medium | ● active (amended) | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md), [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
 | ANIM-314 | In the ROM1 client arms of 0x86 (odd picture), 0x8b and 0x8c the transient object is built and inserted before the one sound request of the message; the request is skipped for picture 0x33 and for a null sample. | High | ● active | [EXP-0726](../experiments/EXP-0726-rom1-client-1/EXP-0726.md) |
 
 ### ANIM-311
@@ -4200,6 +4201,10 @@ at `L02519` and `L05328`, then change the weapon during a swing.
 
 **Extends.** `ANIM-135`, `ANIM-123`, `AI-412`, `MISSION-108`.
 
+**Amended.** EXP-0813. The last Unknown is answered by reading (`ANIM-775`): the change is allowed during a swing, the counter `+0xa0` runs on, a blow still in action 3 and the client's shot follow the new weapon; a cast already begun keeps the old spell (`ANIM-775`).
+
+**Amended.** EXP-0814: a player's drag is refused while the blow is drawn (Medium; the EXP-0814 paragraph of `ANIM-775`).
+
 ### ANIM-314
 
 Windows `evidence/nav/r2/q12-*.txt`; dispatch table `q12-table.txt`.
@@ -4226,7 +4231,7 @@ Windows `evidence/nav/r2/q12-*.txt`; dispatch table `q12-table.txt`.
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | ANIM-387 | The map view builds one damage rectangle, the whole view in four cases. The pointer hits registered unit and structure rectangles, last first. One routine asks for a minimap rebuild, every 320 ticks or forced (Medium: only it). | High / Medium | ● active (amended) | [EXP-0738](../experiments/EXP-0738-rom1-client-5/) |
-| ANIM-388 | Map view plane `+0x98` holds one sack drawable pointer per cell. Children 2 and 3 are the pack strip and the spell book panel (names Medium). The marquee draws once its width and height are both nonzero, at 1 px. | High / Medium | ● active (amended) | [EXP-0738](../experiments/EXP-0738-rom1-client-5/), [EXP-0806](../experiments/EXP-0806-families-b/) |
+| ANIM-388 | Map view plane `+0x98` holds one sack drawable pointer per cell. Children 2 and 3 are the pack strip and the spell book panel. The marquee draws once its width and height are both nonzero, at 1 px. | High / Medium | ● active (amended) | [EXP-0738](../experiments/EXP-0738-rom1-client-5/), [EXP-0806](../experiments/EXP-0806-families-b/), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 
 ### ANIM-387
 
@@ -4289,8 +4294,8 @@ Listings `evidence/nav/r3-rom1/q11-*.txt`.
 - This does not depend on the click limit of 10 px at 640 (`R0212`, `q7-select-1.txt`): a small drag shows an
   outline and still acts as a click.
 
-**Confidence.** High for the plane, the ids and constructors of the children and the painter's test. Medium for their
-names (`AI-CURSOR-234`). Medium for the first frame seen, since the outline follows the poll and not each pointer
+**Confidence.** High for the plane, the ids and constructors of the children and the painter's test. The names are High by
+EXP-0815, below. Medium for the first frame seen, since the outline follows the poll and not each pointer
 message.
 
 **Unknown.** Run: EN original, mission, press on open ground, move 1 px right and 1 px down, capture the screen.
@@ -4304,6 +4309,8 @@ message.
 | Entry | Operation (hex offsets) | Example reference (hex) |
 |---|---|---|
 | `L26934` | Pass zero to R0613 with the same receiver. | pointer 599318 |
+
+**Amended.** EXP-0815. The names are High: id 2 is built by `L09896` at `L09895` as the pack grid, id 3 by `R0083` at `L06303` as the spell book. In a mission `R0382` and `R0383` add them to the map view (the book goes to `campaign+0xf0` when bit 1 of `campaign+0x3dc` is set), `R0381` and `R0335` take them out.
 
 ## Runs of the original: message order, Teleport and Lightning records (EXP-0728)
 
@@ -4979,7 +4986,7 @@ Windows `evidence/nav/r1-rom1/q7-*.txt`.
 |---|---|---|---|---|
 | ANIM-573 | ROM1 minimap terrain is darkened per cell by 96 minus a quarter of the sum of the cell's four corner light bytes, the same at every scale. At half a pixel per cell only the first cell of each 2x2 block counts. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
 | ANIM-574 | ROM1 shroud and ground light are drawn in 32 columns per cell. Column k holds left + k/32 of the difference, so the right corner's value is never reached; down a column the first pixel takes the top value. | High | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
-| ANIM-575 | ROM1 options off, at guards found (Medium that complete): Shadows drops unit, building, tree, sack shadows; Lighting cell light, water glow; Animation holds water, scenery, buildings on frame 0; Smoothing drops overlays found, not ghost's. | High / Medium | ✔ promoted | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md) |
+| ANIM-575 | ROM1 options off, at guards found (Medium that complete): Shadows drops all shadows; Lighting cell light, water glow; Animation holds water, scenery, buildings on frame 0; Smoothing drops overlays, not ghost's nor sack shadow's. | High / Medium | ✔ promoted (amended) | [EXP-0765](../experiments/EXP-0765-rom1-client-11/EXP-0765.md), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 
 ### ANIM-573
 
@@ -5023,11 +5030,13 @@ Windows `evidence/nav/r2-rom1/q18-*.txt`.
 
 **Extends.** `MENU-319`, `TOWN-GRAPHICS-459`, `TERR-SPR-144`, `TERR-ANIM-009`, `TERR-LIGHT-285`.
 
+**Amended.** EXP-0815. The b sheet of a sack's shadow is not under Smoothing. `R1796` draws both shadow sheets with no test of `[L04367]` (`ITEM-410`); the sack's picture `R1795` tests it (`L27982`). The shadow passes of structures (`L10834`), of units and fliers (`L04366`, `L10981`) and of static objects (`L27983`) test it. The shadow slots of bridges, the base class and shots are empty. So with Smoothing off only a sack's shadow keeps its second sheet. High: all nine drawable tables and the 19 uses of the word are read.
+
 ## Altitude of a projectile record (EXP-0763)
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| ANIM-561 | ROM1: z moves by (aim z - z) / steps left and lifts the picture. Start z is 0 but for picture 60's second record, aim z the target's or caster's height ("every producer": Medium). A flyer is made at 16; its state message sets 0 (High). | High / Medium | ✔ promoted (amended) | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md), [EXP-0808](../experiments/EXP-0808-gaps-town/) |
+| ANIM-561 | ROM1: z moves by (aim z - z) / steps left and lifts the picture. Start z is 0 but for picture 60's second record, aim z the target's or caster's height ("every producer": Medium). A flyer is made at 16; its state message sets 0 (High). | High / Medium | ✔ promoted (amended) | [EXP-0763](../experiments/EXP-0763-rom1-orders-3/EXP-0763.md), [EXP-0808](../experiments/EXP-0808-gaps-town/), [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md), [EXP-0812](../experiments/EXP-0812-rom1-runs-6/EXP-0812.md) |
 
 ### ANIM-561
 
@@ -5052,6 +5061,14 @@ Windows `evidence/nav/r3/q13-*.txt`, `r3/q14-ctor.txt`, `r6/q13-draw.txt`.
 **Extends.** `MAGIC-713`, `ANIM-144`, `ANIM-149`, `SAV-1857`, `SAV-1823`.
 
 **Amended.** EXP-0808 Q22. The flyer's constructor `R0594` stores height 16 (`L17132`); the state arm, which makes it, stores 0 for every unit whether or not the mask has a point (`L16034`). The placement call at `L04897`, also 0, is that of a sack. The two calls of slot `+0x54` for a unit (`HERO-329`: `L25199`, `L25200`) pass 0 as height. So no movement message was found that lifts a target, a flyer included.
+
+**Amended.** EXP-0774. Seen in play (EN, launch 5, mission 100, six bats). Height `+0x10` is 16 when the constructor returns, in all six, and 0 in every later reading: the first later reading
+was 17 s after the constructor, and more followed for some 100 s. All 157 other drawables have 0. In a picture two standing bats have the middle of the health bar 20 pixels above the ground point of their
+cell, their highest pixel 13 above it and their lowest 3 to 4 below it. So a standing flyer is drawn at the ground, not 16 pixels above it. No shadow could be told from the ground in that picture.
+
+**Unknown.** The same while a flyer moves, its shadow, and a shot that reaches it: the bats died before a picture in two attempts.
+
+**Amended.** EXP-0812: `ANIM-770` answers this Unknown in part, for moving bats: height 0 in motion and in every logged call of the shot driver. The shadow was seen on standing bats only.
 
 ## When the place of an area effect is worked out (EXP-0773)
 
@@ -5578,3 +5595,76 @@ D is `DyingPhases` of the class that draws the corpse; the installed classes tha
 (`L08057`), and the contents of the connection list were taken from its use.
 
 **Amends.** `ANIM-DEATH-007`, `ANIM-095`, `ANIM-126`.
+
+## Weapon change during a swing (EXP-0813)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-775 | ROM1: the server allows a weapon change in a swing: the blow takes the new reach and damage, a begun cast the old spell. A player's drag is refused while the blow is drawn (Medium). The client shoots at the new class's tick. | High / Medium | ✔ promoted (amended) | [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
+
+### ANIM-775
+
+- **Server.** The item arm `L24826` to `L03270` tests no action and no phase. The countdown `actor+0x6c` was loaded from the old weapon's charge (`L02726`) and runs on.
+  A mage who began the swing with a spell weapon is already in action 0xd (`L15298` to `L13664`). The change
+  does not touch it: at the end he casts the spell stored in `actor+0x64`, the OLD weapon's (`L27984` to
+  `L00007`), and its time is added to the recovery (`L27985` to `L04383`). A swing still in action 3 looks
+  at the weapon worn now (`L27986`): a mage with a spell weapon casts its spell. Any other strike measures the
+  distance against the reach `actor+0x12c` of now (`L02045`). Too far gives no damage and no message. The damage
+  block `+0xa6`, the weapon's own spell and the recovery of such a strike are those of the new weapon.
+- **Client.** The message of the attack loads the counter `+0xa0` from the run of the old class. Each tick `R0548` takes the record of the class of now (`L02636`).
+  Arm 7 (`L02711`) builds the shot when the clock `+0x94` equals ShootDelay of that record and its Projectile is not 0. The change resets neither counter nor clock.
+- **Installed numbers**, EN and RU alike:
+
+| Class | Run | ShootDelay | Projectile |
+|---|---|---|---|
+| 14, archer | 25 | 21 | 1 |
+| 15, crossbow | 24 | 9 | 2 |
+| 24, mage | 12 | 8 | 10 |
+| melee classes 1 to 24 | | | 0 |
+
+| Change | Before the tick | Picture |
+|---|---|---|
+| bow to a melee weapon | 21 or earlier | none |
+| bow to crossbow | 9 or earlier | bolt at 9 |
+| bow to crossbow | 10 to 21 | none |
+| crossbow to bow | 9 or earlier | arrow at 21 |
+| crossbow to bow | 10 to 21 | bolt at 9 and an arrow at 21: no mark of a shot already made is kept |
+
+- The blow and the picture are apart: a strike without an arrow still does its damage if the new reach allows it.
+
+**Confidence.** High for the server arm, the release, the client tick and the table. Medium that the class change reaches the drawable inside the run: the order in one step is that of
+`ANIM-602`, and the socket path was not read.
+
+**Unknown.** The frames drawn when the old run is longer than the picture list of the new class.
+
+**Amends.** `ANIM-313`. **Extends.** `ANIM-602`.
+
+**Amended.** EXP-0814, seen in play, one unit, pike and crossbow. Drops made while the blow was drawn were put back into the pack; one drop at countdown 2 of the recovery was
+taken (Medium; the test is that of `ITEM-WEAR-057`). The drawing state was written to 0 at five drops; four reached the server. The countdown ran on. Pike to crossbow at 1 cell: 27 and
+28 damage, the crossbow's block, no bolt; this distance does not tell the two reaches apart. Crossbow to pike at 4 cells: no damage in two cases, no bolt in the one changed at
+countdown 11. The health of the victim was written. A cast under way was not tried.
+
+## A flying unit in motion (EXP-0812)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| ANIM-770 | ROM1: flyers use the walker draw routines. They never rise or land (Medium, bats only): height 0 in flight and in logged shot calls. A standing bat casts its shadow on the ground beside it. | High / Medium | ● active | [EXP-0812](../experiments/EXP-0812-rom1-runs-6/EXP-0812.md) |
+
+### ANIM-770
+
+Windows `f1-*` of `evidence/nav`; readings `evidence/runs/readings.md`, "Flyers".
+
+- **One drawing.** The tables of walkers `L02468` and flyers `L02585` hold the same routine in the slots `+0x28` (picture, `R0552`), `+0x2c` (shadow, `R0553`) and `+0x30` (bar, `R1106`).
+  Of the first 30 slots only `+0x0`, `+0x4`, `+0x10` and `+0x38` differ.
+- **Height.** Picture and bar subtract the height `+0x10` and the ground height `+0x68` from the point's y (`L27987..L27988`, `L27989..L22285`). The shadow subtracts `+0x68` alone (`L27990..L10333`), so it would
+  stay on the ground under a raised unit.
+- **In play.** Six bats of mission 100, EN: 324 readings, height 0 in all, 90 of them while the bats followed a walking party. In two pictures taken between two cells the middle of the bat is at most 3 pixels above
+  its ground point.
+- **Shadow.** On standing bats it lies about 14 pixels to the left of the body and level with it.
+- **Shots.** All 1734 logged calls of the shot driver `R0558` had height 0. 55 flights ended in one archer's cell; 54 were seen to start at the bats' cells, one was logged only at its end. An arrow flew level with the ground points.
+
+**Confidence.** High for the shared slots and the three places. Medium for "never": it joins the readings with `ANIM-561`, where no message with a height above 0 was found.
+
+**Unknown.** A dragon, a bee and a ghost in motion were not seen. The health of the bats was written to 30000 to keep them alive, and the start cell was written.
+
+**Extends.** `ANIM-561`.

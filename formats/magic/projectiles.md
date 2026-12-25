@@ -51,7 +51,8 @@ inference (Medium), as no screenshot was matched to record positions. With a non
 take the target drawable's centre. The unit-shot creator builds no record
 without a found target. The rule is High for the measured spell and Medium for
 other spells. — MAGIC-424, SAV-1365
-The original shows the stray shot of that file too: it flies 25 pixels a step toward the upper left corner and leaves the view. (SAV-1365)
+The original shows the stray shot of that file too: it flies 25 pixels a step toward the upper left corner and leaves the view. A nonzero target that the client does not find gives no picture, so a target
+that is gone never sends a missile to the corner. (SAV-1365)
 
 The ordinary physical application rereads the simulation target actor+0x5c
 at countdown expiry and tests its current footprint-aware reach. Its live

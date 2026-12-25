@@ -557,3 +557,5 @@ EN five accepted U commands at full 142 health give 141 through 137 and five eas
 ## Static findings and limits
 
 EN, Medium assuming an attack reaches or remains on the client. A nonzero blow can sound under fog. The event has no sight gate. This network sender withholds fresh unseen state. Single player bypasses that gate. Actual audibility depends on channel availability and mixer output. See R2-ENGINE-6024.
+
+- Second game (EN = RU): goods laid on the deal table while the keeper's phrase on goods runs do not cut it; the new phrase is dropped, the sound of laying plays each time (R2-ENGINE-7544, R2-ENGINE-862, High).

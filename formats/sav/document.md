@@ -35,8 +35,8 @@ and receive no Boolean normalization or difficulty clamp.
 
 The campaign overwrite describes a returning campaign-reader path. A wholly
 absent tail feeds retained stack-pointer values into campaign counts and
-reaches nested allocations; it has no defined fallback. Exact native
-failure/recovery was not observed. On a returning path the held index may
+reaches nested allocations; it has no defined fallback. The game then shows an
+empty error box (SAV-2202). On a returning path the held index may
 include bytes retained by a truncated read. The next ordinary SAVE uses the
 current server value for this head and the held index for the campaign.
 SAV-1275's local ordering stands; only its missing-byte and returning-path
@@ -112,7 +112,14 @@ a town STORE after a mission carries the last mission map's name and a town
 LOAD restores it (Medium: other arms that start a mission were not read). The
 arm that calls the builder `R1284` rebuilds the world and starts with
 argument 1, where `R0512` is skipped. What a map entered from inside a
-mission leaves there is Unknown. — SAV-1392
+mission leaves there is Unknown. — SAV-1392 (amended)
+
+A town LOAD reads that name as text and opens no map file, so an empty name or
+the name of an absent map does no harm there. It puts the saved `View/X` and
+`View/Y` back untested. In town only the closing of an open spell book bounds Y,
+by the height of the last map loaded less 8 less the rows shown. In a process
+that has loaded no map the height is 0 and Y goes negative; an original town
+save holds -32. — SAV-2203 (High / Medium)
 
 A town save's head name is that of the last map started: two original town saves hold `20.alm` and `31.alm` with mission
 word 0 (High). The mission-end cull clears the Mission word and leaves the name. An entry into a map from inside a running

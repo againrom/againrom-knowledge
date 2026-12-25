@@ -1381,8 +1381,8 @@ A Human's definition is the unsigned u16 pair +0xc, +0xe at Human payload
 bytes 16 and 18 (base bytes 16 and 18). SAVE writes the stored words as they
 are; the template load sets them at creation (Medium that nothing else changes
 them). It sets +0xc to the first Humans row whose name it finds equal to the
-template name (the compare is Medium) and +0xe from that row, or to 0x21 or
-more for a hero (the exact hero value is Medium). — R2-ENGINE-739
+template name (byte for byte, R2-ENGINE-7565) and +0xe from that row, or to 0x21 or
+more for a hero (the exact hero value is Medium). — R2-ENGINE-739 (R2-ENGINE-739 is partially retracted: the name is cut at its last dot.)
 
 | +0xe | LOAD sets row pointer +0x3c to | Note |
 |---|---|---|
@@ -2420,7 +2420,7 @@ In EN a Units row of attack kind 1 or 2 draws its spread with U[0, spread] and a
 
 Calls of the EN hit resolver `L2.04116` in an oracle process whose entry point never runs give the recorded kind-1 amounts in 147 of 147 blows and the kind-2 base-4 amounts in 146 of 146 (text callees substituted) (R2-ENGINE-3473). Over 5184 cells (base 0..255, water -50..200) the kind-1 cut is max(0, chop(x(100 - w)/100 + 0.75)) with x = base + draw; round-half-up fails in the 1089 cells with a nonnegative product whose fraction lies in [0.25, 0.5), so in the oracle base 10 at water 17 gives 9 (no run blow in such a cell) (R2-ENGINE-3474, amending R2-ENGINE-3274). A magic kind byte 1..5 cuts the kind-2 part by target word `+0xc4`, `+0xc6`, `+0xc8`, `+0xca` or `+0xcc` with the same formula; kind byte 0 adds it uncut (a Units row is read to leave 0, Medium, R2-ENGINE-2920) (R2-ENGINE-3475). The first pair is cut by the target byte [`+0xce` + block byte `+0x10`] (R2-ENGINE-478; `+0x10` = 0 in the grid), not by the water word (R2-ENGINE-3476). These are values in the oracle's state; off the recorded cells they are Medium for play.
 
-In EN the summon cap pass walks the global unit list from its head; Summon reuses the first unit of kind 5 or more from the head in place and otherwise appends the new unit at the tail, so the caster's summon nearest the head, the older of two fresh summons, dies first; the order after LOAD is Medium (R2-ENGINE-830) (R2-ENGINE-3109; narrows R2-ENGINE-3039 and R2-ENGINE-1255). One EN run (one caster, one launch) observed: of two fresh summons the cap pass killed the first cast, and a third Summon that reused that kind-5 unit died next, before the other fresh summon; the list position is not read, and both killed units differ from the survivor in Mind word, maximum health and address (Medium that position decided them) (R2-ENGINE-3270, amending R2-ENGINE-3109).
+In EN the summon cap pass walks the global unit list from its head; Summon reuses the first unit of kind 5 or more from the head in place and otherwise appends the new unit at the tail, so the caster's summon nearest the head, the older of two fresh summons, dies first; after a LOAD the list is new and empty (R2-ENGINE-7494) (R2-ENGINE-3109; narrows R2-ENGINE-3039 and R2-ENGINE-1255). One EN run (one caster, one launch) observed: of two fresh summons the cap pass killed the first cast, and a third Summon that reused that kind-5 unit died next, before the other fresh summon; the list position is not read, and both killed units differ from the survivor in Mind word, maximum health and address (Medium that position decided them) (R2-ENGINE-3270, amending R2-ENGINE-3109).
 
 ## Save-file questions settled in EN (additions)
 
@@ -3061,7 +3061,7 @@ The click pickup order carries the first shown cell of the hero's strip; the ser
 - Second game: a copy of a save, such as `game0000 - Copy.sav`, counts as a second number 0, and Empty Slot then takes the number after it even when that save exists, and replaces it without a question (Medium); a `game*.sav` without `Bsg&` can be replaced too (Medium) (R2-ENGINE-6802, High / Medium).
 
 - Second game EN LOAD: a thing that gets no memory is not left out; the exception ends the LOAD. A broken archive is caught in the LOAD, the world stays half read, and the menu's way goes on to the join as if all were well (R2-ENGINE-6880, High / Medium).
-- Second game (EN = RU): a LOAD gives 0 to unsaved fields the maker sets: a summoned creature is saved (Medium) but leaves its caster's count, a map unit loses Inn offer marks. +0x150 stays unset; no harmful use found (Medium) (R2-ENGINE-6881, High / Medium).
+- Second game (EN = RU): a LOAD gives 0 to unsaved fields the maker sets: a summoned creature is saved but leaves its caster's count, a map unit loses Inn offer marks. +0x150 stays unset; no harmful use found (Medium) (R2-ENGINE-6881, High / Medium).
 - Second game: EN and RU have equal archive bodies, names and schemas for 28 classes, one signature and one least version, so each should LOAD the other's save (a whole save Medium: not run) (R2-ENGINE-6884, High / Medium).
 
 - Second game EN campaign SAVE: the slot's file is cut to nothing before any write, so a write that fails for lack of space loses the old save and leaves a broken part. A file not opened stays. An empty box, then the game goes on (both Medium) (R2-SESSION-1091, High / Medium).
@@ -3232,3 +3232,22 @@ EN, Medium for other screens assuming continued rendering. No immediate in-missi
 - Second game: with an open quest of the Inn its page has no offer: About quest opens nothing, sends nothing and makes no direct sound, the first plaque reads `Cancel quest` and the second is empty (EN) (R2-ENGINE-3930, R2-ENGINE-3931, High).
 - Second game: of two item slots in one action or check the last is used (EN) (R2-ENGINE-1680, High).
 - Second game: Guard and Stand Ground leave the old destination in the command block, and a SAVE writes it (R2-ENGINE-6148, High).
+- Second game: after a LOAD the diplomacy record 0xb9 reaches the client before the first stamp of the fog; with diagonal 2 in the relation matrix the player's own units uncover nothing, with 0x12 they do (R2-ENGINE-826, High).
+- Second game: after a LOAD the list of raised units is empty; the saved ones count against no caster, and a caster is counted only from his next Summon (R2-ENGINE-7494, R2-ENGINE-1255, R2-ENGINE-1256, R2-ENGINE-3109, R2-ENGINE-6881, R2-SESSION-326, High).
+- Second game, Stand Ground: only enemies in reach count and distance within reach plays no part; the lowest score of turn and class weight is taken, and of two equal ones the first in the actor list (R2-ENGINE-7491, R2-ENGINE-2176, High).
+- Second game: the middle panel of an Inn frees its pictures at the close of the page in all three Inns (R2-ENGINE-6497, High, partially retracted: the name of the release at the Druids).
+- Second game: with nothing, a foreign unit or a building selected the keys of the order letters (Move, Swarm and the rest) arm nothing and send nothing; there is no key for a patrol (R2-ENGINE-1178, High).
+- Second game: the player's own hero is treated by the Retreat setting like a hired man: class byte 0, back-off 0, flight at 0, 10 or 30 percent, whatever he wields (R2-ENGINE-7492, R2-ENGINE-506, R2-ENGINE-1499, High).
+- Second game: of two building slots in one script action or check the last is kept (R2-ENGINE-1680, High).
+
+- Second game: the selected spell of a character file (section E +0x1c) is lost at a server load; the byte +0x78 of the unit's block is 0 afterwards (R2-SESSION-517, R2-ENGINE-2630, High).
+- Second game: flag bit 0x40 of an item record is item +8, "just picked up"; a character file's reader drops it (R2-SESSION-516, R2-SESSION-671, R2-ENGINE-5972, High / Medium).
+- Second game: a slider and a scroll bar have no click of their own; the Close button of the tip window clicks at the press like every button (EN) (R2-ENGINE-5963, R2-ENGINE-3933, High).
+- Second game: a table row is found by its name byte for byte; the makers by name take the first match and `#create` the last, and of the shipped tables only Buildings has equal names (rows 77 to 79). A person's name is made ready before the compare (R2-ENGINE-7565, R2-ENGINE-301, R2-ENGINE-739, R2-ENGINE-2670, High; R2-ENGINE-739 partially retracted: the name is cut at its last dot).
+- Second game: the Load and Save lists show a save cut short; cut at or before the label, it has the label of the file read before it, or a mix (EN) (R2-SESSION-1250, R2-ENGINE-438, High).
+- Second game: LOAD of a save cut short says nothing of the file; cut before the client's mark it ends the program (Medium: read, not run), cut after it the game opens in part (EN) (R2-SESSION-1251, R2-ENGINE-439, High / Medium).
+- Second game: a campaign save that cannot be written gives a system box without text and the game goes on; only a file that opens loses its old content (EN) (R2-SESSION-1249, R2-SESSION-1091, High / Medium).
+- Second game: a click order for a sack that is gone is dropped without a word to any player; the unit gets a new group and goes on with what it did (R2-ENGINE-7566, R2-ENGINE-2977, R2-ENGINE-7007, High).
+- Second game: a unit felled in mid-step keeps both cells of the step closed until its death routine or a raise; death opens both, a raise the second one; at health 0 a walker's body keeps them. A SAVE holds the marks, the occupant and the walk record, and a LOAD closes the same cells again (R2-ENGINE-7570, R2-ENGINE-1213, R2-ENGINE-1215, R2-ENGINE-1222, High / Medium).
+- Second game: in the 14 mission saves that the original wrote in its own play the diagonal of the relation matrix is 0x12 for each player (R2-ENGINE-826, High).
+- Second game: in the 25 saves that the original wrote in its own play the class byte of the Retreat setting is 0 in all 879 group members, 45 of them of the human player (R2-ENGINE-7492, High).

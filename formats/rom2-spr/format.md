@@ -61,8 +61,8 @@ palette 0; other values select type palette `unit DWORD +0x28 - 1`
 (High for the read branches; Medium that the record is the unit's type
 and that unit +0x14 is the owner object).
 The owner getter returns that field directly. The type-loader local
-stores the `Palette` integer getter's return in +0x98. Unknown includes
-the default pushed for Palette. The bounded producer paths below do not
+stores the `Palette` integer getter's return in +0x98. Its default is
+that of the kind's parent kind, else 0. The bounded producer paths below do not
 close event ordering on START MISSION, Restart or LOAD; mission 42's
 runtime values follow below. — R2-ENGINE-955,
 R2-ENGINE-956
@@ -138,8 +138,8 @@ L = 16 - r, every channel is
 Row 8 is the truncated mean of the three source bytes, rows below 8 are
 brighter and saturate, rows above 8 darker (greatest value 127 at row 12,
 31 at row 15). The device masks come from the surface pixel format: shift is
-the lowest set bit, width the highest minus the shift plus 1. Which row reaches
-the screen on a mission is Unknown (High / Medium / Unknown). — R2-ENGINE-5310
+the lowest set bit, width the highest minus the shift plus 1. On a mission
+the cell of the unit picks the row (High / Medium). — R2-ENGINE-5310, R2-ENGINE-7568
 
 Mode 2 writes rows for L=16 down to 1. Each channel is
 `clamp(trunc((source + current channel byte)*2*L/16),0,255)`, then packed
@@ -521,3 +521,4 @@ EN, Medium assuming an attack reaches or remains on the client. A nonzero blow c
 
 - Second game: a fallen body plays its dying frames once; every later record of the unit replays the last two, for the owner at each point lost by bleeding and for all at a heal (EN) (R2-ENGINE-7425, R2-ENGINE-4914, High).
 - Second game: a sloped ground cell stretches the 32 pattern rows over the height of each of its 32 columns and runs the light evenly from the top edge to the bottom edge (R2-ENGINE-7426, R2-ENGINE-996, R2-ENGINE-6416, High).
+- Second game: a unit is drawn in shade row 3 by day and row 8 by night, less where a light falls on its cell, and row 0 under the pointer; the kind's palette number falls back to that of its parent kind, else 0 (R2-ENGINE-7568, R2-ENGINE-956, R2-ENGINE-957, R2-ENGINE-996, R2-ENGINE-5310, High).

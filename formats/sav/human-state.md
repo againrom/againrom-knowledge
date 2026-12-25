@@ -185,6 +185,13 @@ in the claim start from a constructor value, the class row or the map record, an
 health, and in some cases two stats, of a non-Human unit by difficulty; one server sub-tick runs before the first frame, and its
 changes were not listed. — SAV-1813
 
+Two first saves of mission 10 hold equal numbers for all 35 map units, those 7 bytes included. The two
+facing bytes of the Mover are random and differ; the others that differ in the unit records belong to addresses. Item and effect records also differ in a few words, not explained. In five first
+saves the 7 bytes are not 0 in some units, so zero is not a rule. — SAV-1981
+In three starts of mission 100 in one process those bytes differ from start to start in up to half of the units, and all other compared numbers but the facing and
+addresses are equal. A first save has no fixed value for them. In the first saves of 21 missions every structure stands on its map cell, and so does every unit but
+those the map puts on the outer ring of 8 cells. — SAV-1982
+
 The shipped nonempty Human weapon definitions produce selectors 1..5. Signed attackType values below 10 are narrowed to
 a byte; values at least 10 and removal produce 0. Positive types 10/42 do not
 produce the corresponding malformed tail aliases. Negative/custom inputs,

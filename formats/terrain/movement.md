@@ -75,7 +75,7 @@ occupants can change both planes. — TERR-TILECONTROL-163
 Mission 100 authors two turtle placements on border cells (`TERR-PLACE-208`, whose clause on their deletion is
 retracted). The loader moves such a
 cell into 8..size-9 on each axis before the test, so the unit stands on the nearest allowed cell; it is
-deleted only when that cell is blocked or taken (`TERR-408`).
+deleted only when that cell is blocked or taken (`TERR-408`). In play both turtles stand there (`TERR-PLACE-208`).
 
 Bits 10–12 and 14–15 do not affect the selected ingest rules, even though
 the render grid retains them. Off-corpus non-water groups 13–15 can read

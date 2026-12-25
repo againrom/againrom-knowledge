@@ -331,7 +331,8 @@ its bit `0x80` becomes drawable bit `0x4`. A map-placed person takes the byte fr
 (secondary key low byte, bit 7 from placement flag bit 2) when the placement's secondary key
 word is non-zero, and from the Humans-row constructor otherwise (row slot 17, with bit 7 from row
 slot 18). A tavern hire takes the constructor value of the row named `NPC%02d_%d`. A summon
-builds a Units actor and never takes this branch (`ANIM-127`).
+builds a Units actor and never takes this branch (`ANIM-127`). Slot 17 is 1 in EN and 29 in RU in the four
+`F_Kadagan` rows; slot 16, the drawn class, is 3 and 4 there and in the four `NPC10_` rows (`UNIT-772`).
 
 **Five readers play the other bank fields.** `CUnit` and `CAirUnit` `vt+0x6c`, `+0x70`, `+0x74`,
 `+0x78` and `+0x7c` read the fields `+0x04`..`+0x20`, each behind the unit's voice stamp `+0x190`
@@ -373,9 +374,10 @@ In one EN run selecting a hired unit by its group key while the hero held a pack
 of the hero pack; the release over the hired figure did nothing (UNIT-603, Medium). It holds for every kind of item (PARTY-072).
 
 The speaker chooser reads one cell past its list on a draw of 32767 and uses it without a test that it is a unit (UNIT-722). For lists of up to 41 members the cell lies in the spare bytes
-of the list's own 16-byte heap paragraph. Neither the chooser nor the heap pool writes it; it keeps what an earlier owner left. Its value is Unknown. — UNIT-734. The order is sent before the speaker is chosen. A leftover 0 gives silence; another leftover is used as a unit without a test. What a leftover word does is in UNIT-722.
+of the list's own 16-byte heap paragraph. Neither the chooser nor the heap pool writes it; it keeps what an earlier owner left. With more than one unit selected its value is Unknown. — UNIT-734. The order is sent before the speaker is chosen. A leftover 0 gives silence; another leftover is used as a unit without a test. What a leftover word does is in UNIT-722.
+In play with one unit selected that word was 0 in 7 of 10 answers and a heap address near the list in 3. A forced draw past the list gave no reply with 0 and, the one time the word was an address, ended the program (UNIT-987, Medium).
 
-- First game: an equipment command does not stop a running strike or cast. Its release can fall in the unit walk of the same step, after the command and before the client changes the class; the picture of the shot already has the new class on the local path (Medium: delivery). A person placed by the map gets both messages at the entry (Medium) (ANIM-602, High / Medium / Unknown, amending MISSION-108 and MAGIC-426).
+- First game: an equipment command does not stop a running strike or cast. Its release can fall in the unit walk of the same step, after the command and before the client changes the class; the picture of the shot already has the new class on the local path (Medium: delivery). A person placed by the map gets both messages at the entry (Medium) (ANIM-602, High / Medium / Unknown, amending MISSION-108 and MAGIC-426). A blow still under way ends with the reach and the damage of the new weapon; a cast already begun keeps the old weapon's spell. The client shoots at the tick of the new class or not at all. A player's drag is refused while the blow is drawn (seen in play: Medium); a drop at the end of the recovery is taken (ANIM-775, High / Medium).
 - First game: a hero loaded dead in stage 2 to 4 takes his class from slots 0 and 1; armour only picks the sheet folder. The death took all three off, so a fighter shows bones and a mage's body is not drawn (Medium) (UNIT-794, High / Medium, amending UNIT-500).
   The cell of a loaded dead mage shows no body, because both picture guards skip a frame past the end of the sheet. (UNIT-794)
 - First game: the wave files of the eight hero voices are read at the first request and kept to the end of the program. A missing one is silent and is looked for again at each request (HERO-319, High).

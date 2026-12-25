@@ -59,7 +59,20 @@ The campaign reader ignores short-read returns. At EOF a destination stays
 unchanged; a partial scalar read replaces only its available low bytes. A
 wholly absent record also leaves incoming stack file pointers in reused count
 slots and reaches nested allocations. There is no defined missing-campaign
-fallback. Exact native failure/recovery was not observed. — SAV-1283, SAV-1284
+fallback. — SAV-1283, SAV-1284 (amended)
+
+A save cut at the end of the label or of the application state, loaded in a
+mission, gives a box without text; then the mission screen stands with a black
+map and a stopped clock, and a LOAD of a whole save works. A save cut at the end
+of the packed document gives the box and leaves the Load panel open.
+— SAV-2178 (High for the routes, Medium for the pictures)
+
+The list of saves tests only the first dword of a file. No test refuses a cut file
+in words: a cut before the end of the label gives the box
+or, within the packed block, can end the program (Medium), a missing state store
+counts as an empty one and reads as a mission, also for a town save, and a file
+whose dword at 4 is still 0 ends the program (Medium). A cut in the last numbers of
+the campaign record loads and keeps their former values. — SAV-2202
 
 On a returning reader path, server difficulty becomes the held campaign index
 plus one, including an index whose bytes a truncated record retained. The next

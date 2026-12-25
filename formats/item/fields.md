@@ -30,7 +30,8 @@ that ITEM-DEF-002 described is partially retracted for those three classes.
 Neither item lookup extends unchanged to actors. Unit uses its saved Units row
 without a bounds check; exact Humanoid leaves a null definition; Human uses
 its saved Humans row only below type 33, otherwise row 5. Its saved row byte
-is not rewritten. — SAV-1088, ITEM-DEF-002, SAV-ACTORBIND-544
+is not rewritten. Two rules are known to change with row 5, the dying time of a mage hero
+and the pack of a person from an NPC row. — SAV-1088, ITEM-DEF-002, SAV-ACTORBIND-544, SAV-2198
 
 Only the fields this specification pins. `+0x00..+0x3b` is the `Token` base, whose head
 `R0950` serializes as `SAV-TOKEN-034`'s 37 bytes.

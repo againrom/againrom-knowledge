@@ -1230,7 +1230,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs) with 
 | MOVE-093 | The step routine at L07128..L07129, with no direct reference found, releases the old footprint, sets the claim at the old cell, rewrites the position, then occupies, with no arrival compare and no test of the occupy return. | High / Medium / Unknown | ● active (amended) | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
 | MOVE-094 | In the live step a transit from the centre crosses on tick ceil(128/s) on a positive axis and floor(128/s)+1 on a negative one, start tick 1; the step calls release and occupy on that tick only, whatever the slots hold. | High / Medium | ● active | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
 | MOVE-095 | A removal whose release ends early on an empty slot returns before the claim clear: the transit's claim bits and the later cells' slots stay as they were; no store of the claim bits follows in the teardown body or R0866. | Medium / Unknown | ● active (amended) | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
-| MOVE-096 | A unit with health at or below 0 is not stepped; its slot, claim bits and +0xa6 stay frozen through the death countdown, and the teardown releases at the stored cell and clears the claim when +0xa6 is not the current packed cell. | High / Medium / Unknown | ● active | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md) |
+| MOVE-096 | A unit with health at or below 0 is not stepped; its slot, claim bits and +0xa6 stay frozen through the death countdown, and the teardown releases at the stored cell and clears the claim when +0xa6 is not the current packed cell. | High / Medium / Unknown | ● active (amended) | [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 
 ### MOVE-093
 
@@ -1296,6 +1296,8 @@ Through the countdown the occupancy slot, the claim bits, `+0xa6`, `+0x80` and `
 **Unknown.** Other writers of `+0x54`. Observed play. Whether a unit dies in the tick it crosses.
 
 **Evidence.** [EXP-0452](../experiments/EXP-0452-area-cost/EXP-0452.md), `evidence/listings/rom-death.txt`, `evidence/listings/rom-removal.txt`
+
+**Amended.** EXP-0815. Which cells stay closed, what opens them and what a SAVE carries: `MOVE-641`. The cell crossing itself stores the old cell at `+0xa6` (`L02037`), so a unit felled after the border holds the old cell, before it the next one.
 
 ## Contact-ring picker geometry and dynamic labels
 
@@ -3982,3 +3984,26 @@ Windows `q10-*`; censuses `q10-callers`, `q10-abs-wordlist`.
 **Unknown.** How often play leads there.
 
 **Amends.** `MOVE-406`, `MOVE-438`, `UNIT-452`.
+
+## Questions left open by cited claims, third part (EXP-0815)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MOVE-641 | ROM1: a unit felled in mid-step closes two cells to the dynamic search: its own and its claim (next cell before the border, old after), until teardown or an earlier recompute. Raised past the border it leaves the claim closed (Medium). | High / Medium | ✔ promoted | [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
+
+### MOVE-641
+
+| Part of the step | Slot of the cell record | Claim bit alone (0x40, flier 0x80) | `mover+0xa6` | `mover+0x80` |
+|---|---|---|---|---|
+| start to border (`R0054`, `R0257`) | the old cell | the next cell | next | next |
+| border to centre (`R0047`, `R0058`) | the new cell | the old cell | old | new |
+
+- **Who sees it.** The dynamic search tests the plane that holds these bits. The static search reads the other plane and does not see them (`MOVE-PLANE-005`). A larger unit closes its whole footprint in both places.
+- **Until when.** The teardown `R0208` opens both: `R0865` frees the slots, recomputes the cells and clears the claim. It comes after the dying time and at health -10 or lower. From -1 to -9 one point goes every 4 full ticks (`HERO-DECAY-069`); at exactly 0 it never comes (`HERO-ZERO-070`).
+- **Earlier.** Anything that recomputes the claimed cell from its record (`R0453`: a unit that enters, a sack, an area effect) wipes the bare bit.
+- **Raised.** `R0672` centres the unit where it stands, and `R0044` releases the claim only if `mover+0x80` is not the cell under it. Before the border it is released. After the border the two are equal: the old cell keeps its bit with no owner (Medium), like the cell of `SAV-1811`.
+- **SAVE carries it.** The mover's 180 bytes and the Position's 12 go raw, with `+0x06`, `+0x70`, `+0x80` and `+0xa6`; so do the dying time `+0x6c`, the health `+0x94`, the cell records and the block rows (`SAV-1406`, `SAV-1098`).
+
+**Confidence.** High for the stores, the clears and the saved fields. Medium for the cell left closed after a raise: the raise and the start of the next step were read and drop only the cell at `mover+0x80`, other writers were not searched, and nothing was run.
+
+**Extends.** `MOVE-096`, `HERO-DWELL-065`.

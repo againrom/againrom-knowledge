@@ -110,7 +110,7 @@ Level 2 ledger. Index: [registry.md](registry.md) · spec: [`formats/alm/format.
 | ALM-TERR-043 | `world.res:data/map.reg` in full — and the half of it the engine never reads. | High / Medium | ● active | [EXP-0041](../experiments/EXP-0041-terrain-passability/) |
 | ALM-TRIG-044 | The type-7 payload is THREE counted arrays, not one. | Medium | ● active | [EXP-0045](../experiments/EXP-0045-alm-triggers/) |
 | ALM-TRIG-045 | The 796-byte node record, field by field | Medium / Unknown | ● active | [EXP-0045](../experiments/EXP-0045-alm-triggers/) |
-| ALM-TRIG-046 | The nine parameter type codes, and the identifier domain each names. | Medium / Unknown | ● active (amended) | [EXP-0045](../experiments/EXP-0045-alm-triggers/) |
+| ALM-TRIG-046 | The nine parameter type codes, and the identifier domain each names. | Medium / Unknown | ● active (amended) | [EXP-0045](../experiments/EXP-0045-alm-triggers/), [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
 | ALM-TRIG-047 | The 184-byte trigger record, field by field. | Medium / Unknown | ● active (partially retracted) | [EXP-0045](../experiments/EXP-0045-alm-triggers/) |
 | ALM-UNIT-048 | The type-6 record's two id words, corrected: `+0x40` (u16) is the UNIT id and `+0x42` (u32) is the GROUP id. | Medium | ● active | [EXP-0045](../experiments/EXP-0045-alm-triggers/) |
 | ALM-TRIG-049 | type-9 = `[u32 count]` + `count` records of `26 + 6n` bytes | Medium | ● active (amended, partially retracted) | [EXP-0045](../experiments/EXP-0045-alm-triggers/), [EXP-0227](../experiments/EXP-0227-authored-enchantments-death-drops/) |
@@ -704,6 +704,8 @@ The 8-byte file trailer is **not read by the map parser** (`R0478` reads exactly
 **Evidence.** [EXP-0045](../experiments/EXP-0045-alm-triggers/)
 
 **Amended.** EXP-0565 settles the `Target_Item` domain at instruction level: the binder stores `(V + 0xe18) mod 0x10000` as an item code (`TRIG-ITEMBIND-121`); for V 0..231 that code names MagicItems row 24 + V, with completed creation/binding and pack traversal, first-match order and whole-pack absence graded Medium (`TRIG-ITEMKEY-124`); the installed values 2..36 are rows 26..60 (`TRIG-ITEMCORPUS-125`). The type-4 `+0x12` comparison above does not bear on that domain.
+
+**Amended.** EXP-0813. The numbers above 11000 are read to the end: the table holds eight names, 11001 to 11008, and the number stands for the first actor whose template row begins with `PC_` and that name (`TRIG-456`). No installed map uses a number above 10006.
 
 ### ALM-TRIG-047
 

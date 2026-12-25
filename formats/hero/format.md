@@ -140,7 +140,7 @@ no other writer exists is Medium, and a second raise of `+0x48` has no found way
 
 The client's hero arm takes class ids 32..63. A raised Ghost has class 69 and does
 not reach it. — HERO-253 (amended). A figure made by the chat word
-`#summon hero` has class 0x21 to 0x24 and does reach it. — UNIT-741
+`#summon hero` with a name has class 0x21 to 0x24 and does reach it. — UNIT-741
 
 ## Name of the network character file
 

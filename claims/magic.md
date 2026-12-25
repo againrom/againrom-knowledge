@@ -2095,7 +2095,7 @@ Evidence is a static read of `rom.exe` (one image on both lawful installs, sha25
 
 | ID | Public functional claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MAGIC-249 | The Control Spirit arm builds the new actor from the first Units row named `Ghost`; the corpse supplies seven listed stores and the row the rest; EN and RU rows are identical. | High / Medium | ● active | [EXP-0464](../experiments/EXP-0464-control-spirit/EXP-0464.md) |
+| MAGIC-249 | The Control Spirit arm builds the new actor from the first Units row named `Ghost`; the corpse supplies seven listed stores and the row the rest; EN and RU rows are identical. | High / Medium | ● active (amended) | [EXP-0464](../experiments/EXP-0464-control-spirit/EXP-0464.md), [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
 | MAGIC-250 | The mission difficulty is not applied to the raised actor by the arm or by the constructor chain; only the corpse's copied to-hit and defence words can carry it. | Medium | ● active | [EXP-0464](../experiments/EXP-0464-control-spirit/EXP-0464.md) |
 | MAGIC-251 | The item entry reaches the Control Spirit arm for id 25; the arm consumes the corpse before placement, finds it by cell, never reads or writes the target object and leaves the corpse on the dead list. | High / Medium | ● active (amended) | [EXP-0464](../experiments/EXP-0464-control-spirit/EXP-0464.md) |
 | MAGIC-252 | No authored Data.bin weapon or item, no executable shop weapon-spell table entry and no raw-scanned file carries spell id 25 on EN or RU; a shop-generated Scroll or Book can. | Medium | ● active | [EXP-0464](../experiments/EXP-0464-control-spirit/EXP-0464.md) |
@@ -2111,6 +2111,8 @@ From the corpse the arm makes seven stores: reaction as `corpse/2 + 1` (`+0x86`)
 **Unknown.** Whether code other than the arm reaches `Ghost.2` to `Ghost.4`. What the later words of the two blocks hold for the raised actor.
 
 **Evidence.** [EXP-0464](../experiments/EXP-0464-control-spirit/EXP-0464.md), `evidence/controlspirit.txt`, `evidence/anchors.tsv`, `evidence/exe.tsv`
+
+**Amended.** EXP-0816. The compare is byte by byte with no folding of case, underscore or blank. The walk takes rows 26, 27 and then 63 to the last; row 63 itself is compared. One row alone is named `Ghost`, so no second match exists in the installed table. High.
 
 ### MAGIC-250
 
@@ -8329,7 +8331,7 @@ Arm `L24174..L05229` of `R0003` (EXP-0163 `evidence/listing-spell-arms.txt`), wi
 |---|---|---|---|---|
 | MAGIC-884 | ROM1: a second read of `UNIT-167` agrees: classes 0x47 and 0x48 get their books from constants in the code. For 0x47 the tier byte `+0x4b` picks one of four lists; for 0x48 the list is always 2, 8, 11, 14, 17, 20. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
 | MAGIC-885 | ROM1: the arrival arm of Spell 0x1a (Teleport) relocates the caster at once: it calls `R1055` with the target cell and tests no movement kind itself. The relocation asks the actor's slot `+0x1c` (size) and its pass mask, never `+0x20`. | High | ✔ promoted | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md) |
-| MAGIC-886 | ROM1 uses the scroll index in the last listed unit's pack. Completing a mouse selection disarms a scroll chosen before grouping. Other ways of preserving a group scroll order remain uncertain (Medium). | High / Medium | ✔ promoted (amended) | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md) |
+| MAGIC-886 | ROM1 uses the scroll index in the last listed unit's pack. A click or frame that selects, an ordering click and the right button drop a chosen scroll; group digits, the key E and a frame over nothing keep it, so a group can get the order. | High / Medium | ✔ promoted (amended) | [EXP-0761](../experiments/EXP-0761-rom1-orders-2/EXP-0761.md), [EXP-0807](../experiments/EXP-0807-gaps-fight/EXP-0807.md), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 
 ### MAGIC-884
 
@@ -8388,11 +8390,25 @@ Windows `evidence/nav/r2-rom1/q11-*.txt`, `r3-rom1/q11-actor.txt`, `r2-rom1/q20-
 
 **Confidence.** High for the record, the loop and the arm. Medium for a game: the multi-unit record requires a still armed scroll, and a wrong item at the same index of the last pack would be used only if it is a scroll (`ITEM-365`).
 
-**Unknown.** Other ways of forming the group or arming the scroll after grouping.
+**Unknown.** Closed by EXP-0815, below.
 
 **Extends.** `MAGIC-TELEPORT-365`.
 
 **Amended.** EXP-0807. High on normal return from the mouse selection tail. R0212 clears mode and calls L00204. That clears +0x74 to -1, so a retained +0x78 cannot select the scroll even with matching items in the other packs.
+
+**Amended.** EXP-0815. High for each way as read; no game was run.
+
+| Way | The chosen scroll |
+|---|---|
+| a click or a frame that selects (`L01241`) | cleared |
+| a click that gives the order (`L21277`) | cleared after the order is sent |
+| the right button without a pan (`R0318`) | cleared, the selection stays |
+| another armed mode (`L27991`) | cleared only while the spell book is open |
+| a frame that catches no own unit, without Shift (`L19764`) | kept, the selection too |
+| a digit (`R1682`), Alt and a digit (`R1681`), E for all own units (`L24129`) | kept |
+| death of the owner | kept: `L02768` deselects him with no clear. Two removal arms (`L27992`, `L27993`) clear for an object still selected; no unit reaches the first |
+
+A scroll is armed only with exactly one unit selected (`L04842`). A group recalled by a key after that leaves mode 5 and the place at `+0x78`, so the next click orders the whole new group: that is the case of the headline.
 
 ## Scroll lost in a staff blow, silent mana refusal, shape column, effect kinds, marks, dead targets, book slots (EXP-0763)
 

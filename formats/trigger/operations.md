@@ -227,6 +227,13 @@ operation classes; their authored node counts can differ. `TRIG-CLOSURE-037` is 
 supersedes its completeness clause. — TRIG-CLOSURE-037,
 TRIG-INSTCENSUS-046
 
+A unit parameter above 11000 names a person: 11001 Danath, 11002 Reniesta, 11003 Fergard, 11004 Naira. The first actor of the first player's
+list, then of the world list, whose template name begins with `PC_` and that name answers. The numbers 11005 to 11008 match no installed row, and a
+network map answers with nobody. No installed map uses these numbers. — TRIG-456
+
+Instant 17 tries the cell the unit was taken from twice. Then instants 17 and 18 draw up to six cells, each axis from one cell before to two
+cells after the centre, and scan the 3 x 3 square last. The clause that kept the whole search to that square is retracted. — TRIG-INSTCENSUS-046
+
 The **editor's** names for these arms live in `Description Checks.ini` / `Description
 Instants.ini` at the EN install root. Those are Map Editor files — `rom.exe` contains none
 of their literals and the RU root ships neither them nor the editor — so a name in them is a

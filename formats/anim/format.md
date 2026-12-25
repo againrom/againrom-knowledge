@@ -64,12 +64,13 @@ vertex resolve by map order, not by brightness (ANIM-449).
 - The view builds one damage rectangle. It becomes the whole view after a scroll, after a forced refresh, when child 2 or
   child 3 appears or goes or view `+0xa1c` changes, and while child 2 has its field `+0x20a8` set. The rectangle of children 2 and 3
   is presented by itself while that set is unchanged. — ANIM-387, MENU-238
+- Numerals and message lines are clipped to the view rectangle, (0, 0) to (W-160, H), right and bottom outside. — MENU-238
 - The pointer hits the registered unit and structure rectangles, last registered first, with a 2x2 box. No picture pixel is
   read. A selection box takes an object when it covers more than half of its rectangle. — ANIM-387
 - In one EN run with a still party the damage rectangle covered the seen part of the view with Animation on and was
   empty with it off (ANIM-482, Medium).
 - Plane `+0x98` holds the sack drawable of each cell, so bit `0x40` of the hover mask means a sack. Child 2 is the pack
-  strip, child 3 the spell book panel (names Medium). — ANIM-388, AI-CURSOR-231
+  strip, child 3 the spell book panel. — ANIM-388, AI-CURSOR-231
 - The marquee is drawn when both its width and its height are nonzero, so from 1 px on both axes. — ANIM-388
 - In one EN run a 1 px drag drew one white pixel and its release acted as a move click (ANIM-481, Medium).
 - In one EN run the transport of a catapult shot fired on its third tick, and the burst's first tick came on the next step. — ANIM-114 (Medium for the run)

@@ -335,7 +335,7 @@ loop and the Mind-gated walk. Two more are published elsewhere: the defender's o
 (`R0305`, `AI-FOLLOWHEAL-118`), and the support arms of a member with no group-assigned
 target (`AI-784`). A computer Player's mage holding Heal heals itself or the first kept damaged unit
 within Heal's range, else may cast a Defensive spell other than Heal at one drawn unit of its own
-Player (`R0113` → `R0394`; `AI-785`, `AI-786`, random reachability `AI-340`). `R0015` (a human participant's unit with no group-assigned target) and `R0305` (the defender) cast only Heal (`AI-789`); the engage class-slot draw is a separate route (`MAGIC-322`). `R0018` searches
+Player (`R0113` → `R0394`; `AI-785`, `AI-786`, random reachability `AI-340`). `R0015` (a human participant's unit with no group-assigned target) and `R0305` (the defender) cast only Heal (`AI-789`); each of the first two heals its own mage whenever his health differs from its maximum, also above it (`AI-785`); the engage class-slot draw is a separate route (`MAGIC-322`). `R0018` searches
 for its own target only when passed none (`AI-787`). Per spell row, the 17 non-Defensive rows go at
 enemies, Heal at the caster and at units the diplomacy filter keeps, and the other 10 Defensive rows at units of the caster's
 own Player (`AI-788`).

@@ -38,7 +38,7 @@ Creation sets list object +0x30 (application +0x480) to 1. The Detail Accept ORs
 when the mode is not 2, writes the new character's first file from the pre-create texts and code,
 the chosen statistics and skill, and the preview unit's statistics, skill experience and 12 worn
 items; its section A +0x2f is 5. The pre-create and detail stores read carry no mode test.
-— R2-SESSION-670
+— R2-SESSION-670 (partially retracted: the staff of a new mage)
 
 Cross-reference (R2-ENGINE-2157): a mission started from one map constructs owners with `+0x38` cleared when Session `+0x74` is nonzero (set by mode below 2 or by map dword 0x84 above 1; Medium, R2-ENGINE-108, R2-ENGINE-334); the join refuses a character outside the bound read from map dword 0x88 (Medium for that identity, R2-ENGINE-1842); party placement draws from a drop list at Session `+0xc0` whose writer is not found; a Player without a hero joins with no party; a campaign mission is marked and targeted only for records on the `scenario.dll` available list (R2-ENGINE-430) and entered through the 0x468 case (R2-ENGINE-523), and IsMissionAvailable has no client caller (Medium, R2-ENGINE-421), so no further availability test is shown.
 
@@ -225,7 +225,7 @@ A New Character's A +0x2d is the chosen face, stored through `L2.03694`; E +0x18
 - Second game: in EN and RU the number of a `[maps]` entry limits a map's time in the server-only mode to number x 57600 session ticks; its parser has no key for a game type or another time limit (R2-ENGINE-5616, High / Medium).
 - Second game: the RU client shows notice codes 0xc and 0xd as a countdown for 5000 ms, keeps the arena score through 0x5a, 0x5b and 0x5c and leaves the map on 0xc3; the EN client has no arm for them (R2-ENGINE-5617, High / Medium, amending R2-ENGINE-4582 and R2-ENGINE-4583).
 - Second game: in the arena of the RU server a kill of a person by a living person gives the killer 1, allies included; a death by a monster, or by a killer who has fallen, takes 1 from the dead. The key `fraglimit` of `[settings]` sets the limit; the shipped files have none (R2-ENGINE-5760, High / Medium, amending R2-ENGINE-5617).
-- Second game: the arena's result window is centred, with a title by the reason (1 score, 2 time), the players by falling score, the own row in another colour. The -50 of the round's end does not reach a hero whose fall is over (state 0x10): he left the owner's unit list; his score is cleared and he asks for the return as usual (R2-ENGINE-5761, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4583).
+- Second game: the arena's result window is centred, with a title by the reason (1 score, 2 time), the players by falling score, the own row in another colour. The -50 of the round's end does not reach a hero whose fall is over (state 0x10): he left the owner's unit list; his score is cleared and he asks for the return as usual (R2-ENGINE-5761, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4583, partially retracted: when a living hero dies).
 - Second game: unit word +0x94 is the current health and +0x96 its maximum: the damage object subtracts the blow from it (R2-ENGINE-5762, High, amending R2-ENGINE-4583).
 - Second game: the countdown line plays `Sfx15` "message" and has the common colour of message lines, white by default (R2-ENGINE-5763, High / Medium, amending R2-ENGINE-5617, R2-ENGINE-4582).
 - Second game: the RU server loads the next `[Maps]` entry by itself after the last human Player is gone, in a new session; the clients have to join again. The server-only mode of the EN `allods2.exe` goes to its main state (both Medium) (R2-ENGINE-5766, High / Medium, amending R2-ENGINE-5616, R2-ENGINE-4581).
@@ -234,7 +234,7 @@ A New Character's A +0x2d is the chosen face, stored through `L2.03694`; E +0x18
 - Second game: the network New Character page changes the face by two 32 x 32 arrows of the hero panel at (481, 205) and (599, 205); each release steps one list per class and sex and wraps; before a click, with the record's face 0, the start row's face stands, the list's first (Medium) (R2-ENGINE-5900, High / Medium, amending R2-ENGINE-5226).
 - Second game: the character list's arrows are 80 x 60 at (280, 0) and 80 x 52 at (280, 392); a press moves the selection one row and stops at the ends; RU lights them as EN does (R2-ENGINE-5901, High, amending R2-ENGINE-5861).
 - Second game: on the New Character detail page Enter is Accept and tests no points left; Escape does nothing and no attribute or skill moves by a key (R2-ENGINE-6054, High).
-- Second game: plus and minus of the generator act on the press and repeat while held; a skill acts on the press; Accept, Reset and Back sound on the press and act on the release (R2-ENGINE-6055, High).
+- Second game: plus and minus of the generator act on the press and repeat while held; a skill acts on the press; Accept, Reset and Back sound on the press and act on the release (R2-ENGINE-6055, High, partially retracted: the first delay).
 - Second game: the hero sheet's hints are rows 155 to 180, 188 and 192 of `text/main.txt` by place, the same on every page (R2-ENGINE-6056, High).
 - Second game: the name field plays `Letter1.wav` for every accepted character and Backspace; `Letter2.wav` and `Letter3.wav` are never chosen (R2-ENGINE-6057, High).
 - Second game: the network character list shows 14 rows of 16 pixels; a held arrow does not repeat, a double click is one more press, a press on an empty place changes nothing (R2-ENGINE-6058, High, amending R2-ENGINE-5901).
@@ -275,8 +275,15 @@ EN L2.00160 copies maximum health into current health after recomputation. Its r
 
 ## Static findings and limits
 
-EN, Medium for successful template item resolution. Fresh C has nine empty keys. A previous file read supplies its keys until edited. D is rebuilt for each preview. Fighter slots 1/7/8/9/10/12 predict Iron Long Sword, Hard Leather Mail, Iron Plate Cuirass, Iron Plate Bracers, Iron Scale Gauntlets and Iron Plate Boots. Mage 1/7/8 predict Wood Staff with Fire Arrow 1, Uncommon Robe and Uncommon Cloak. Other slots carry word 0 and flag 0x81. See R2-SESSION-670.
+EN, Medium for successful template item resolution. Fresh C has nine empty keys. A previous file read supplies its keys until edited. D is rebuilt for each preview. Fighter slots 1/7/8/9/10/12 predict Iron Long Sword, Hard Leather Mail, Iron Plate Cuirass, Iron Plate Bracers, Iron Scale Gauntlets and Iron Plate Boots. Mage 1/7/8 predict the staff of the chosen skill with power 20, Uncommon Robe and Uncommon Cloak. Other slots carry word 0 and flag 0x81. See R2-SESSION-670 (partially retracted: the staff of a new mage).
 
 EN, Medium for other screens assuming continued rendering. No immediate in-mission removal on the traced path. The hero can remain through a blocked send or retry until removal with 0x97 after the clock passes the mark. Winsock adds 300 clock steps. DirectPlay TCP/IP stops a client over 65536 queued bytes; equality alone passes. Delay depends on link and scheduling. See R2-ENGINE-5992.
 
 - Second game: with an open quest of the Inn its page has no offer: About quest opens nothing, sends nothing and makes no direct sound, the first plaque reads `Cancel quest` and the second is empty (EN) (R2-ENGINE-3930, R2-ENGINE-3931, High).
+- Second game: the middle panel of an Inn frees its pictures at the close of the page in all three Inns (R2-ENGINE-6497, High, partially retracted: the name of the release at the Druids).
+- Second game, arena: a living hero who gets the -50 of a round's end dies when his fall is over; with a monster as last attacker his player's score word is then -1 while the list still shows 0 (R2-ENGINE-5760, R2-ENGINE-5761, High; R2-ENGINE-5761 partially retracted: when he dies).
+
+- Second game: a new network mage enters with the staff of the chosen skill: Fire Arrow, Ice Missile, Lightning, Diamond Dust or Drain Life with power 20, the man with an Uncommon Wood Staff, the woman with a Wood Staff (R2-SESSION-672, R2-SESSION-670, High, partially retracted: the staff of a new mage).
+- Second game: Credits opened from the main menu close to the Hall of Fame while campaign variable 768 is 120 or more, as after the last mission until New Game, a LOAD or the end of the program; else to the main menu (R2-ENGINE-442, High).
+- Second game: plus and minus of the generator repeat while held, first after more than 150 ms, then after more than 66 ms each (R2-ENGINE-6055, High, partially retracted: the first delay).
+- Second game: a slider and a scroll bar have no click of their own; the Close button of the tip window clicks at the press like every button (EN) (R2-ENGINE-5963, R2-ENGINE-3933, High).

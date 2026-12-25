@@ -11,7 +11,9 @@ TRIG-CMP-006, TRIG-FIRE-007, TRIG-CLOSURE-037
 
 The reference covers the installed campaign's reachable operation vocabulary.
 Dormant arms, catalogue-only subcommand 18 and authored but unreferenced
-actions do not inherit that coverage. — TRIG-INSTCENSUS-046
+actions do not inherit that coverage. The random part of the placement of instants 17 and 18 reaches two cells to the right
+and below, one to the left and above; the clause of TRIG-INSTCENSUS-046 that kept it to the 3 x 3 square is
+retracted. — TRIG-INSTCENSUS-046
 
 Stored node layouts are in [ALM](../alm/format.md); clock/pool execution is in
 [SESSION](../session/format.md); persistent state is in [SAV](../sav/format.md).

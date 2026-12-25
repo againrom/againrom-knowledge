@@ -77,6 +77,9 @@ The hero tries the computed radius only after its radius 0 attempt fails.
 The caller takes the computed radius's low byte. Controlled population 63,504
 computes 256 and calls placement with 0; native reachability of that population
 is Unknown. Constants and controlled original execution: MISSION-SCATTER-053.
+A refused member keeps the last cell of the scan and joins the world list, but no cell lists him. An order moves him, and the first change of
+cell enters him in the new one; the old cell is cleared without a look at its holder. Two such members stand on one spot and are drawn as one figure;
+a click takes one of them, and the other can be selected when the first has left (Medium: one run). — MISSION-407, MISSION-401, MISSION-SCATTER-053, SESSION-124
 A candidate is clamped, not skipped, as an unsigned byte per axis: below 8 it becomes 8, above
 `size - 9` it becomes `size - 9`, and a value below 0 wraps to a high byte and so becomes the far
 edge. The footprint must then be clear in two bit planes against the mover byte `+5`; owner, height
@@ -540,7 +543,7 @@ outside the map is moved to the nearest one inside its border. — MISSION-286, 
 
 - `L00518` is a fixed mission controller with its own Group index and four picked actors (`L24604`). No call of it was found (Medium), so no path that makes a Group follow it
   in play was found (MISSION-226, High / Medium).
-- First game: with an automatic mission at or below the won main one the world map opens and nothing moves on: no scroll, no arrival, and no key or click helps. A road to another place may be drawn (Medium) (MISSION-240, High / Medium / Unknown, amending MISSION-186).
+- First game: with an automatic mission at or below the won main one the world map opens and nothing moves on: no scroll, no arrival, and no key or click helps. A road to another place may be drawn (Medium); two runs showed none (MISSION-240, High / Medium / Unknown, amending MISSION-186).
 - First game: over a mission only a network map opens the Shop page, and no page opens in the campaign. A script message is drawn above the page, is not queued, is dropped while a panel is up, and does not stop the steps there (MISSION-241, High / Medium).
 - First game: `Stats.lst` is never written. The writer has no direct caller, and no byte offset of the image holds its address (MISSION-244, High / Medium).
 - First game: a new campaign begun in the same run of the program keeps the documents of the one before; sub-missions, offers and map markers are emptied. A LOAD replaces the documents with those of the file. The page the player then sees was not run (MISSION-261, High / Medium).

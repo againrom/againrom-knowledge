@@ -414,3 +414,9 @@ EN, High for the record distinction. Ordinary potion counts survive, including 6
 EN and RU setup writes remain Unknown because the installed scripts delegate to an absent executable. EN starts with GameSpeed 4, FormationMode 1, WimpyMode 0 and AutoCasting 25 when values are absent. Those defaults do not identify setup writes. Run: on a clean system, export the registry before and after the external installer that the setup script names (the file is in neither installed tree), before the first launch. See R2-ENGINE-6971.
 
 EN, Medium assuming an attack reaches or remains on the client. A nonzero blow can sound under fog. The event has no sight gate. This network sender withholds fresh unseen state. Single player bypasses that gate. Actual audibility depends on channel availability and mixer output. See R2-ENGINE-6024.
+
+- Second game: Ctrl+T shows a joined client a box `Traffic (IN)` with the present, mean and highest rate in bps; it changes no pointer (EN) (R2-ENGINE-7493, R2-ENGINE-1180, R2-ENGINE-1195, R2-ENGINE-4176, High).
+- Second game: key E selects every unit of the player on the map, with fliers, summoned and fallen ones, and drops all else; an ally's units, the dead and those inside a shop are left out (R2-ENGINE-7517, R2-ENGINE-1180, High).
+
+- Second game: the selected spell of a character file (section E +0x1c) is lost at a server load; the byte +0x78 of the unit's block is 0 afterwards (R2-SESSION-517, R2-ENGINE-2630, High).
+- Second game: flag bit 0x40 of an item record is item +8, "just picked up"; a character file's reader drops it (R2-SESSION-516, R2-SESSION-671, R2-ENGINE-5972, High / Medium).

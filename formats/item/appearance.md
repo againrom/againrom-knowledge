@@ -14,6 +14,9 @@ main\text\itemname.txt   N lines, one display name each          (shipped: 416 l
 map[key[i]] = line[i]     R0988, count = filesize(bin)/2
 ```
 
+An empty line is an entry like any other: a line blanked in place leaves that item without a name, and an empty line put in between moves all
+later names to the next key (`ITEM-DISPNAME-036`).
+
 The key is the **packed item code** — the same `u16` an authored `.alm` element carries
 (`ITEM-CODE-029`) — and its fields are fixed by the diagnostic formatter `R0886`
 (`ITEM-NAMEKEY-037`):

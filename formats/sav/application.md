@@ -18,7 +18,7 @@ encoding apply directly; state entries have no CArchive tags. — SAV-EXT-009,
 SAV-EMB-004 (its run-to-EOF extent clause is partially retracted by
 SAV-TAILEXT-062), SAV-TAILEXT-062, SAV-CAMPTAIL-070, REG-FMT-017, REG-099
 
-The label region, the state store and the campaign record are appended by the frontend driver through a second open of the save name after the document writer has closed it (`SAV-1628`).
+The label region, the state store and the campaign record are appended by the frontend driver through a second open of the save name after the document writer has closed it (`SAV-1628`, amended). That second open is not tested (`SAV-2201`).
 
 Both located save dialogs read the label's fixed buffer, but the
 selection-to-writer path passes only the NUL-terminated string. Bytes after
@@ -105,7 +105,7 @@ item; whether an object listed in `Objects/Selection` or `Objects/Group<n>`
 can be an item is Unknown. — SAV-1437, SAV-1438, SAV-1301
 
 A group digit lives through a won mission, the town and a town save: the clean-up keeps the drawables of the player's own living units and does not write
-their digit `+0x80`, and both LOADs store it from the lists. The next mission finds the unit by its id (Medium: the id is the same). A lost mission, the main
+their digit `+0x80`, and both LOADs store it from the lists. The next mission finds the unit by its id; in a run the hero and a companion kept theirs (Medium for others). A lost mission, the main
 menu and a LOAD delete every drawable. — SAV-1975
 
 The other leaves of the save arm take current values at SAVE; none is an
@@ -332,10 +332,10 @@ is an inference (Medium), as no screenshot was matched to record positions. It
 is built at sub-tick 3462 with target 0 and aim (0, 0, 0) and steps 167 times
 to (0, 0). Its cast was read at sub-tick 3453 in LOAD 4 with the caster's
 target `+0x5c` null; the send carried target 0 in LOADs 2 and 4. The input has no
-target reference for that caster. Whether that missing reference alone causes
-the null is Medium. LOADs of the original resave and of `game0018.sav` build no
+target reference for that caster. LOAD turns the saved key into the object it names, or into 0, and no step of the cast tests
+the target for 0, so the missing reference alone causes the null (High). LOADs of the original resave and of `game0018.sav` build no
 such record. — SAV-1364, SAV-1365, SAV-1366, MAGIC-424
-The original shows the stray shot of that file too: it flies 25 pixels a step toward the upper left corner and leaves the view. (SAV-1365)
+The original shows the stray shot of that file too: it flies 25 pixels a step toward the upper left corner and leaves the view. The cast was not aimed at a unit that had gone. (SAV-1365)
 
 The reached mission consumer stores the low u16 of FreeIndex into the live counter before it builds
 the records, and SAVE writes that counter back, so a round trip keeps it and

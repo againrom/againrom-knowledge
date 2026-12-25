@@ -115,6 +115,12 @@ child   rect (l,t,r,b)   cols x rows   container code (vt+0xa8)   what it is
 +0x6c   0,390,480,480      5 x 1 = 5   2                          the party backpack, scrolling
 ```
 
+The entry paints the page in the order shelf, pack, table, merchant, buttons, hero
+figure and shows it once. Each frame repaints and shows, one by one, merchant (with
+the tip card), pack, shelf, table or open spell book, figure, buttons. A hover of a
+button paints nothing: the next frame shows it. Only merchant and buttons share
+pixels (x 464 to 479), and the buttons lie on top. — SHOP-517 (High)
+
 The other two children and the whole layout are `SHOP-SCREEN-030`…`SHOP-SCREEN-039`,
 whose claim rows carry every number with its citing address:
 
@@ -645,7 +651,7 @@ A double click moves one piece at once: tray to its origin, shelf to the tray, p
 nothing. With a full tray the piece from a shelf goes back at the release (Medium). The right button does nothing on tray, shelf and pack. (SHOP-356,
 High / Medium)
 
-- First game: flag 0x20 marks the first unit the client got, its own hero, for the whole map, whoever enters the Shop. The page selects him alone while he lives, and after it only the unit shown last stays selected (clicks under the page: Medium) (TOWN-827, High / Medium, partially retracted: only its clause on the page without him, see SHOP-376; amending SHOP-213).
+- First game: flag 0x20 marks the first unit the client got, its own hero, for the whole map, whoever enters the Shop. The page selects him alone while he lives, and after it only the unit shown last stays selected (clicks under the page: Medium; seen in play when the hero, member 2 or member 4 was sent) (TOWN-827, High / Medium, partially retracted: only its clause on the page without him, see SHOP-376; amending SHOP-213).
   When the marked hero is dead and another enters, the pack strip gets the living hero's pack and the program then calls through a foreign word before the first paint: play stops (Medium). (TOWN-827)
   The far element is used before the paint flag is set, so no frame of the page is seen before the stop (Medium: the content of that word). (SHOP-376)
 
@@ -666,7 +672,7 @@ High / Medium)
 
 ## Unread routines of the client, sixth part (first game)
 
-- First game: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map should scroll under the pack while the right button is held (Medium) (MENU-636, High / Medium).
+- First game: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map scrolls under the pack while the right button is held (MENU-636, High).
 - First game Shop: a double click moves a thing between the trade table and its shelf or pack at once, except from a shelf onto a full table (SHOP-204, High / Medium, amended by SHOP-443).
 - First game Shop: the trade table takes five different things, with any count of each. A sixth is refused before it is put down; a double click leaves it in the hand (Medium for the release after it) (SHOP-443, High / Medium).
 

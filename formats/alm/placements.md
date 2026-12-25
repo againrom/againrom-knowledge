@@ -348,7 +348,7 @@ Parameter **type codes** (`ALM-TRIG-046`), and what a value of that type names:
 | 1 | `int`, `Enum` | a literal |
 | 2 | `Target_Group` | the type-6 record's `+0x42` group id |
 | 3 | `Target_Player` | 1..8 |
-| 4 | `Target_Unit` | the type-6 record's `+0x40` unit id |
+| 4 | `Target_Unit` | below 10001 the type-6 record's `+0x40` unit id; 10001..11000 a hero ordinal; 11001..11008 a person by name (`TRIG-456`); no installed map goes above 10006 (`ALM-TRIG-046`) |
 | 5 / 6 | `X` / `Y` | a plain tile coordinate in `[0,W)×[0,H)` for installed records |
 | 7 | `Const` | the literal the `.ini` declares for this variant; it is what selects among the eleven signatures sharing opcode 6 |
 | 8 | `Target_Item` | the binder stores the low word of `V + 0xe18` (High, `TRIG-ITEMBIND-121`); V 0..231 decodes to class 14, row 24 + V; completed creation, pack traversal, first-match order and whole-pack absence are Medium (`TRIG-ITEMKEY-124`); installed values 2..36, rows 26..60 (`TRIG-ITEMCORPUS-125`) |
@@ -616,7 +616,8 @@ admission check (`AI-449`, `AI-GROUP-009`).
 truncation and pointer-index arithmetic from completed native behavior.
 Building setup can skip a definition without refusing the map; a missing
 structure owner continues registration, while a missing unit owner skips
-construction. Item classes0/15 skip an element. Nonzero loot-to-caster links
+construction. A unit class that no Units row has, 200 for one, gives a unit
+with id 0, which is reported and deleted (UNIT-773). Item classes0/15 skip an element. Nonzero loot-to-caster links
 use unchecked local slot arithmetic, and missing stock actors reach local
 dereferences. These are bounded code paths, not observed faults.
 — ALM-STRUCT-324, ALM-127 (amended), ALM-CLS-036 (amended),

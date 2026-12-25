@@ -2261,7 +2261,7 @@ actual C18 history and other writers.
 |---|---|---|---|---|
 | TERR-GMAP-206 | Mission 90 (Fortress Kargallas) is world-map object `MapObject15`, point (478, 298), rectangle (477, 287, 27, 36), with no `Picture` entry; the rectangle covers the castle drawn in the 640x480 `GMap.bmp`, in EN and RU. | High / Medium | ● active | [EXP-0479](../experiments/EXP-0479-dialogue-art/) |
 | TERR-STRUCT-207 | Mission 90 Castle lies at columns 104..114, rows 9..13 inside the playable rectangle; its former 4 px top-margin projection is partially retracted by TERR-221. | High / Medium | ● active (partially retracted) | [EXP-0479](../experiments/EXP-0479-dialogue-art/) |
-| TERR-PLACE-208 | Mission 100's `100.alm` places 2 of its 11 class-76 turtles on border-ring cells (43,136) and (53,137), block byte 0x1f; the campaign has 4 such placements in 2,333. What the loader does with them is TERR-408. | High | ● active (partially retracted) | [EXP-0479](../experiments/EXP-0479-dialogue-art/) |
+| TERR-PLACE-208 | Mission 100's `100.alm` places 2 of its 11 class-76 turtles on border-ring cells (43,136) and (53,137), block byte 0x1f; the campaign has 4 such placements in 2,333. What the loader does with them is TERR-408. | High | ● active (partially retracted, amended) | [EXP-0479](../experiments/EXP-0479-dialogue-art/), [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md) |
 
 ### TERR-GMAP-206
 
@@ -2331,13 +2331,14 @@ captured frame.
   above, a class-76 unit at (77,136) in `80.alm` (group Beits) and a class-64 unit at (54,136) in
   `90.alm` (group Monsters).
 
-**Confidence.** High for the cell, tile and block values. Medium for the refusal and destruction: the
-call chain from `R1145` to the predicate `R1287` and the block byte was read from
-claims and a listing, and no run observed the log line.
+**Confidence.** High for the cell, tile and block values. The refusal and destruction are withdrawn (`TERR-408`).
 
-**Unknown.** Whether the log string surfaces anywhere visible; the in-game turtle count at start.
+**Unknown.** The count at start of the 3 turtles of group Beists and of the 8 of group Friends; in the runs only units 106 and 108 were read.
 
 **Amended.** By `TERR-408`: the cell is moved into 8..size-9 before the test, so a unit on the border is seated on the nearest allowed cell and is not deleted for the border. The clause on the refusal and the deletion is withdrawn (`retracted.md`); the cells, tiles, block values and the census stand.
+
+**Amended.** EXP-0774. Seen in play (EN, launch 1): in five starts of mission 100 units 106 and 108 stand at (43,135) and (53,135) with health 154. A picture of the south edge with the
+map revealed shows a turtle at each of the two places. The two lines on the screen at the start name the hero 10002 and the instant 97, no unit.
 
 ## Structure destruction
 
@@ -2792,7 +2793,7 @@ later cost writer" stays Medium.
 |---|---|---|---|---|
 | TERR-FOG-234 | ROM1's local fog-clear phase is 32-(counter&31) counted calls. The counter counts pacer steps since the program started: after a cold LOAD the first clear and restamp come on the 32nd call, after a warm one on call 32-(c&31). | High / Medium | ● active (branch candidate, amended) | [EXP-0539](../experiments/EXP-0539-fog-after-load/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
 | TERR-FOG-235 | ROM1 stamps sight after LOAD from the first step: each own unit standing centred in its cell is stamped on call 1. A unit saved between two cells is stamped at the next centre or by the periodic restamp, whichever comes first. | High / Medium | ● active (branch candidate, amended) | [EXP-0539](../experiments/EXP-0539-fog-after-load/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
-| TERR-FOG-236 | ROM1's frame path rebuilds two vertex shroud grids from the tile high pair. The first picture after LOAD comes before the first step: explored cells at half light, no cell in sight (Medium in play). | High / Medium | ● active (branch candidate, amended) | [EXP-0539](../experiments/EXP-0539-fog-after-load/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
+| TERR-FOG-236 | ROM1's frame path rebuilds two vertex shroud grids from the tile high pair. The first picture after LOAD comes before the first step: explored cells at half light, no cell in sight (Medium in play). | High / Medium | ● active (branch candidate, amended) | [EXP-0539](../experiments/EXP-0539-fog-after-load/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md), [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md) |
 | TERR-FOG-237 | The two acquired ROM1 executables are byte-identical; their bounded writer census does not exclude additional visible-bit writers or locale-data timing differences. | High / Medium / Unknown | ● active (branch candidate, amended) | [EXP-0539](../experiments/EXP-0539-fog-after-load/) |
 
 ### TERR-FOG-234
@@ -2873,9 +2874,27 @@ at `+0x7c`; TERR-FOG-086's individual-corner equivalence remains retracted.
 **Confidence.** High for the acquired frame/projection order and these local
 store effects. They do not prove the last writer at the end of LOAD, the
 initial contents of allocated vertex grids, a completed first draw, or
-the player-visible first-frame extent. Those are Unknown.
+the player-visible first-frame extent. Those are Unknown. Seen for one save since: see Amended (EXP-0774).
 
 **Amended.** EXP-0810. LOAD restores the explored bits and stamps nothing. The full paint that ends the start (`MENU-505`, `MENU-508`) comes before the first idle pass, so before the first 0x401. It reads tiles with the explored bit and without the sight bit. The first step then stamps (`TERR-FOG-235`).
+
+**Amended.** EXP-0774. Seen in play (EN, launches 5 and 6; one save of mission 10, LOADed from another mission, 1024x768). The clock runs: the first two paints are at the saved
+sub-tick 207, the third at 208, the fourth at 214 or 215.
+
+| Paints done | Sub-tick | Level 8 in the vertex grid | Picture |
+|---|---:|---:|---|
+| 1 | 207 | 175 vertices | still the old mission |
+| 2 | 208 | 175 | the loaded ground at half light around the party, no unit, no sack, the Load panel still open; mean ground brightness 35.9 |
+| 3, 4, 5, 7 | 214 to 246 | none | the same picture, 35.9 |
+| 11 | 279 | none | the same brightness, 35.9; picture not looked at |
+| 17 | 328 | none | the panel is gone, hero and sack stand, the ground is darker still: 23.1 |
+| 20 | 352 | none | full light: 48.1, as in a later picture |
+
+The column Sub-tick is read at the last hold, which is the entry of the next paint.
+
+So the vertex grid loses its half light with the third paint, but the player sees it change only when the panel goes; then the ground goes from dark to full light within some
+25 sub-ticks. Each row is one LOAD with the program held at that paint, and every paint before it was held for up to 0.6 s. The order is High for these LOADs; the number of paints
+and sub-ticks in free play is Medium.
 
 ### TERR-FOG-237
 
@@ -3645,7 +3664,7 @@ one window. Whether the existing-record exit is reachable in play.
 | TERR-248 | The EN editor draws tile variants with the CRT rand (LCG, seed 1; no srand caller in the direct-call scan) in pick L14577, column-major; at least 85% of up to 60 cells match the seed-1 stream in 72 map instances (38 EN, 34 RU). | High / Medium | ● active | [EXP-0552](../experiments/EXP-0552-editor-unknowns/) |
 | TERR-249 | Of 21,810 EN and 16,390 RU palette-centred cells the fixer test did not reproduce, 80 each differ only through the 2x2 transition words; the rest differ at a ring neighbour and stay unexplained. | Medium | ● active | [EXP-0552](../experiments/EXP-0552-editor-unknowns/) |
 | TERR-250 | Five sites store the editor's anchor words L14540/L14541: initialisation, three button-down or drag handlers and the bit-0x2000 arm; the terrain arm stores none (High), so a drag reruns per cell (Medium). | High / Medium | ● active | [EXP-0552](../experiments/EXP-0552-editor-unknowns/) |
-| TERR-251 | The height spread blends h+(anchor-h)*cos(d*3.1415926/2R) in the ring (k-1)^2<d^2<=k^2, truncated to a byte, limits steps to 31; High for the loop, ring, limiter, arithmetic, Medium for the cos and sqrt values. | High / Medium | ● active (amended) | [EXP-0552](../experiments/EXP-0552-editor-unknowns/) |
+| TERR-251 | The height spread blends h+(anchor-h)*cos(d*3.1415926/2R) in the ring (k-1)^2<d^2<=k^2, truncated to a byte, limits steps to 31; High for the loop, ring, limiter, arithmetic, Medium for the cos and sqrt values. | High / Medium | ● active (amended) | [EXP-0552](../experiments/EXP-0552-editor-unknowns/), [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
 | TERR-252 | The pair table's 288 of 311 entries fit a per-block 13-entry rule, 11 differ in one word, 12 are zero; 97.6 percent of 998,330 EN on-rule first lookups agree in class; 34 EN entries (32 RU) never do. | Medium | ● active (amended) | [EXP-0552](../experiments/EXP-0552-editor-unknowns/) |
 | TERR-253 | With L14608 set, L14609 sets the footprint of each object of one class in the dragged box to its origin cell's height through L15099; the class test L14492 is unread. | Medium | ● active | [EXP-0552](../experiments/EXP-0552-editor-unknowns/) |
 | TERR-254 | The editor's cos and sqrt wrappers L14602 and L14601 load a finite operand with FLD and apply FCOS and FSQRT; their exit returns ST(0) unchanged when the entry control word is 0x27f, so the spread's values are the FPU's. | High / Medium | ● active (amended) | [EXP-0554](../experiments/EXP-0554-editor-script-and-newmap/) |
@@ -4045,6 +4064,7 @@ bodies at `L15124` and `L15125` (the operand loader and the exit of the `FSQRT`/
 
 **Amended.** The Medium clause for the cos and sqrt values is settled on the normal path: `L15124` and `L15125` were read (`TERR-254`). The value is the FPU's `FCOS` and `FSQRT` of the operand; the Medium that remains is the control word at entry and the unread branch `L15252`. The Unknown on the two bodies is answered.
 
+**Amended.** EXP-0813. Order of the walk in `L14599`, read whole (EN editor only): the ring k from 1 to R, inside it the column offset dx from -k to k, inside it dy from 0 up to -(k+4) and then from 1 down to k+4. In each cell the ring blend comes first and the limiter second, so a limited cell is the base of the next cell outward. The limiter acts where |dx| < |dy| and in one direction only: above the anchor a cell lower than its inner neighbour by more than 30 is raised to 31 below it; below the anchor a cell higher than its inner neighbour by more than 30 is lowered to 31 above it. A fall below the anchor and a rise above it are not limited. With R = 1, anchor 0, the next cell 0 and all further ones 100, the cells below become 0, 31, 62, 93, 100. With anchor 100 on flat ground 0 the cells above become 69, 38, 7, 0 and those below stay 0. High for the order and the numbers, which a model of the loop prints.
 
 ### TERR-252
 
@@ -4413,7 +4433,7 @@ excluded by the four reads.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TERR-337 | ROM1: the tile record's own size is ignored, the object record takes the height record's size, and the next header is read where the last read stopped. Missing tiles hold the bytes of the next record. | High / Medium | ✔ promoted (branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/) |
+| TERR-337 | ROM1: the tile record's own size is ignored, the object record takes the height record's size, and the next header is read where the last read stopped. Missing tiles hold the bytes of the next record. | High / Medium | ✔ promoted (amended, branch candidate) | [EXP-0779](../experiments/EXP-0779-last-reads-3/), [EXP-0812](../experiments/EXP-0812-rom1-runs-6/EXP-0812.md) |
 
 ### TERR-337
 
@@ -4432,12 +4452,14 @@ Windows `q10-*` of `evidence/windows.tsv`.
   next one.
 - **Too short.** For tiles the read runs on into the next record: the missing cells hold its 20 header bytes and then its data, and the next header is taken from inside that record. The same holds for objects against the heights' size.
 - **Too long.** The cells are right, but the rest of the record is read as the next header.
-- **Heights of a wrong size** do not shift the stream. A short block leaves the cells past its end to whatever lies behind it in memory when the world is built (Medium). Extra bytes are read and not used.
+- **Heights of a wrong size** do not shift the stream at their own record; the object record after it is then read at their size. A short block leaves the cells past its end to whatever lies behind it in memory when the world is built (Medium). Extra bytes are read and not used.
 - **End of the file.** The stream clips a read to the bytes left of its archive member and returns a smaller count (`R0533`). The cells not filled keep what the memory block held.
 
 **Confidence.** High for the three arms, the loop, the skip and the clip. Medium for the world build's reads past a short block: `ALM-GRID-325` gives its index law; the sizes were not followed there.
 
 **Unknown.** What one broken file does in play: the count of records in the file header still bounds the loop, but the type taken from data picks the next arm.
+
+**Amended.** EXP-0812: `TERR-488` gives what ten broken files do in play.
 
 **Amends.** `ALM-TILEMAIN-121`, `ALM-LOAD-320`. **Extends.** `ALM-GRID-325`.
 
@@ -4700,3 +4722,30 @@ ROM1 has separate fixed and variable table cleanup paths. One clears 128 dwords 
 | `L27665` | For positive signed count +c free each row in [receiver] via 572860, then free the outer array even if no row ran. | call L27666 |
 
 **Unknown.** The row contents and the relationship, if any, between the two tables.
+
+## Broken map files in play (EXP-0812)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| TERR-488 | ROM1, ten broken maps: bad height or object rows or a spare tile row give an empty box on the world map; short tiles end the next LOAD; a cut Player header leaves only the party; a cut unit record or script ends the program. | Medium | ● active | [EXP-0812](../experiments/EXP-0812-rom1-runs-6/EXP-0812.md) |
+
+### TERR-488
+
+Readings `evidence/runs/readings.md`, "Broken maps"; files and hashes in `EXP-0774`, `RUN-PLAN.md`. EN, each file once, entered from the town.
+
+| File | What the player gets | Then |
+|---|---|---|
+| heights or objects one row longer or shorter; tiles one row longer | the world map and a box: red cross, no text, one button | the world map stands; its menu and LOAD work |
+| tiles one row shorter; file cut in the tiles | the world map, no box | the next LOAD ends the program (`L28008`) |
+| file cut in the header of the Player record | the mission opens with ground and party; no other unit, no building | the clock runs, LOAD works |
+| file cut in a unit record | the program ends while loading (`L04682`) | - |
+| file cut in the script | the box, although the server holds a world with 47 units | closing the box ends the program (`L28009`) |
+
+- The unchanged copy opens as the mission it was taken from, so the way of entry is not the cause.
+- In the first two rows the server's world word stays 0. The campaign's mission word keeps the number of the map that failed.
+
+**Confidence.** Medium: one run of each file, one map. What the missing bytes hold depends on memory (`ALM-STALE-196`), so another run can end otherwise.
+
+**Unknown.** The text the box was meant to have. Whether the box looks the same without the windowed-mode wrapper.
+
+**Amends.** `TERR-337`. **Extends.** `ALM-STALE-196`.

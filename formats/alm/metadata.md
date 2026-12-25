@@ -384,7 +384,8 @@ fall-off (the square-root and cosine wrappers apply the FPU's `FSQRT` and `FCOS`
 finite operand on their normal path; the exception helpers behind them return the value unchanged, rounded to a double; the control word at entry is not observed, and the bound of the cosine argument is Medium): a cell at distance `d` in the ring `(k-1)^2 < d^2 <= k^2` becomes its
 height plus the difference to the anchor times `cos(d * 3.1415926 / (2R))`,
 truncated. In the cells nearer the anchor's column than its row, the step from
-a cell to the cell below it is bounded: lower minus upper is at most 31. Every
+a cell to the cell below it is bounded: lower minus upper is at most 31. The rings go outward and each cell is limited right after its blend, so the bound runs on for up to four
+cells past the ring: anchor 0 with 100 around it from the second cell gives 0, 31, 62, 93, 100. The other direction of a step is not bounded. Every
 installed height lies in 0..127. — TERR-245, TERR-251, TERR-254, ALM-388
 
 When a flag at `L14608` is set, a height drag then sets the footprint of each

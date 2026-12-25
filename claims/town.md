@@ -3401,7 +3401,7 @@ A clear latch jumps to `L14368`, which still calls `L13110` at `L12289` with the
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TOWN-547 | The tip window requests one sound, `click01.wav`, when its Close button is pressed; release, Enter, the check box, the list, opening and retexting request none, in every room and the mission tip. | High / Medium | ● active (branch candidate) | [EXP-0574](../experiments/EXP-0574-town-sounds/) |
+| TOWN-547 | The tip window requests one sound, `click01.wav`, when its Close button is pressed; release, Enter, the check box, the list, opening and retexting request none, in every room and the mission tip. | High / Medium | ● active (branch candidate, amended) | [EXP-0574](../experiments/EXP-0574-town-sounds/), [EXP-0816](../experiments/EXP-0816-last-unknowns-1/EXP-0816.md) |
 | TOWN-548 | Every press of the base button class and of the `L13371` table requests `click01.wav` without a status check at priority 220; two more tables reuse the press slot (Medium); no release read requests a sound. | High / Medium | ● active (branch candidate) | [EXP-0574](../experiments/EXP-0574-town-sounds/) |
 | TOWN-549 | Town square sounds follow the pointer, not the click: hovering shop, tavern, school and statue leads to `Shop/enter`, `Point`, `School/Point` and `Stars`; the click slot requests none. | High / Medium | ● active (branch candidate) | [EXP-0574](../experiments/EXP-0574-town-sounds/) |
 | TOWN-550 | `Flag.wav` and `Flugel.wav` start from random draws in the square's timed hub step, not from input; the entry loader primes their animations while the sound fields are still null. | High / Medium | ● active (branch candidate) | [EXP-0574](../experiments/EXP-0574-town-sounds/) |
@@ -3425,7 +3425,9 @@ The sound heard when a tip window closes by mouse is therefore `click01.wav`, re
 
 **Confidence.** High for every listed body, slot and argument: the ranges are committed instruction listings and the three tables are committed dword listings; EN and RU run one byte-equal program. Medium that the window requests nothing else: the search was direct calls to `R0386` and `L03645` inside the listed bodies. Virtual callees such as the repaint slot and base routing were not read, and the shop's close arm `L12181` was not read.
 
-**Unknown.** Native audibility and timing of the press request, and whether an unread virtual path requests a sound on a press elsewhere on the window. A native run with request tracing on press, release and Enter would settle it.
+**Unknown.** Native audibility and timing of the press request. A native run with request tracing on press, release and Enter would settle it.
+
+**Amended.** EXP-0816 follows the virtual paths. Every slot from `+18` to `+84` of the tip window, of its list and of its check box was followed through direct calls: no request. This replaces the Medium of the Confidence paragraph. High through direct calls from those slots; a virtual call inside a followed routine was not followed. The shop's arm that closes the tip, `L12181`, takes it out of the page and deletes it without a sound. The one request is the press of Close.
 
 ### TOWN-548
 
@@ -5063,7 +5065,7 @@ Census `r2-rom1/q8-block.txt` (14 rows); windows `q8-gate.txt` (`R1487`), `q8-pr
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TOWN-774 | ROM1 figure: a move with the left button held lifts a worn item unless the lift refuses; no distance test. Released on the panel it is worn again or, if refused, packed; over the pack it goes to the pointed cell, over the map to the ground. | High / Medium | ✔ promoted (amended) | [EXP-0760](../experiments/EXP-0760-rom1-misc-2/EXP-0760.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md) |
+| TOWN-774 | ROM1 figure: a move with the left button held lifts a worn item unless the lift refuses; no distance test. Released on the panel it is worn again or, if refused, packed; over the pack it goes to the pointed cell, over the map to the ground. | High / Medium | ✔ promoted (amended) | [EXP-0760](../experiments/EXP-0760-rom1-misc-2/EXP-0760.md), [EXP-0768](../experiments/EXP-0768-rom1-runs-4/EXP-0768.md), [EXP-0809](../experiments/EXP-0809-runs-1a/EXP-0809.md), [EXP-0815](../experiments/EXP-0815-cited-asks-1c/EXP-0815.md) |
 
 ### TOWN-774
 
@@ -5111,6 +5113,8 @@ these windows with `SHOP-212`, with no run.
 staff lifted nothing. With the point on it the move handler `R2026` called `R0339` with slot 0 and the staff came off.
 
 EXP-0809. The slot after a release on panel 5 or 6: empty on the client, and the item object belongs to no list (`R0340` only clears the hold). The server was sent nothing, so its worn slot still holds the helmet. Message 0x76 with list 1 rebuilds all twelve client slots from the server's (loop at `L27953`), and message 0x9c does the same for other players. The server sends list 1 after every command 0x22 that takes from or puts on the body (`L17164`, `L17165`: mask bit 0x80, `R0669`). The helmet is then back in its slot. If that command puts on another helmet, the server moves the old one into the pack.
+
+**Amended.** EXP-0815. The strip of the shop's pack, High by reading. `L09946` takes the place under the pointer (`R1734`) and puts the thing in front of the item drawn there (`R0242`, command 0x22 with target 2). An equal stack takes it instead. Over a gap, an arrow, past the last item or over the gold it goes to the end of the pack, before the gold. The pointer must have moved over the strip after the lift (`L13925`), else the thing goes back to the body. A thing of price 0 is taken there too. This replaces the Medium above for the strip row; the table and the shelf stay Medium.
 
 ## Inn lists, the generator's sheet and the world-map gate
 
@@ -5352,7 +5356,7 @@ Windows `q9-*` of `evidence/windows.tsv`. `evidence/window-calls.tsv`: every ref
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| TOWN-827 | ROM1: flag 0x20 marks the first unit the client got, its own hero, for the whole map, whoever enters the Shop. The page selects him alone while he lives, and after it only the unit shown last stays selected (clicks under the page: Medium). | High / Medium | ✔ promoted (branch candidate, amended, partially retracted) | [EXP-0779](../experiments/EXP-0779-last-reads-3/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md) |
+| TOWN-827 | ROM1: flag 0x20 marks the first unit the client got, its own hero, for the whole map, whoever enters the Shop. The page selects him alone while he lives, and after it only the unit shown last stays selected (clicks under the page: Medium). | High / Medium | ✔ promoted (branch candidate, amended, partially retracted) | [EXP-0779](../experiments/EXP-0779-last-reads-3/), [EXP-0810](../experiments/EXP-0810-runs-1b/EXP-0810.md), [EXP-0812](../experiments/EXP-0812-rom1-runs-6/EXP-0812.md), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
 
 ### TOWN-827
 
@@ -5373,6 +5377,13 @@ Windows `q11-*` of `evidence/windows.tsv`.
 
 **Amended.** `SHOP-376` refutes the clause "the list element before the first" of the case left open: the index is kept as a word and read back as 65535, with no test. `retracted.md` holds the entry.
 EXP-0810. The page with the marked hero dead never comes up properly. The list holds the living heroes of the Player; the pack strip takes element 0, the entering hero's pack. Before the first paint `R0705` reads the word at list base + 262140 for the figure and calls slot `+0x14` through it (`L23337`). Play stops there unless that foreign word is the address of an object (Medium).
+
+**Amended.** EXP-0812. Seen in play (EN, a Shop put into a copy of map 121, session word `+0x6bc` written to 1 for the click): member 2 was sent. On a second visit no other member was selected, and the hero, still
+selected after the first page, was sent. Both times the page showed member 1, the hero, and he alone was selected on the page and after it.
+The actor the server took for the visit (`R2071`) was member 4 both times: neither the one sent nor the one shown. A visit with member 4 as the one sent was not run.
+
+**Amended.** EXP-0814. Each of the members 2 and 4 was selected alone, read before the click, and sent, with `+0x6bc` written to 1 for the click. Both times the page showed the hero, he alone was selected on it and after it, and
+the actor of the visit was member 4. This is the visit EXP-0812 did not run.
 
 ## Sounds at the leave of a screen (EXP-0783)
 

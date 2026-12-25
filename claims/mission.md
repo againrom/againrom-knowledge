@@ -173,7 +173,7 @@ producers send message `0x92` subtypes 3..7, message `0xbe` and frame message
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-SCATTER-053 | Mission entry seats each unit around the drop cell at radius trunc(max(5, sqrt(n)+4)) of the flat unit count, passed as its low byte; the hero first tries radius 0. | High / Unknown | ✔ promoted (amended) | [EXP-0365](../experiments/EXP-0365-start-scatter/) |
+| MISSION-SCATTER-053 | Mission entry seats each unit around the drop cell at radius trunc(max(5, sqrt(n)+4)) of the flat unit count, passed as its low byte; the hero first tries radius 0. | High / Unknown | ✔ promoted (amended) | [EXP-0365](../experiments/EXP-0365-start-scatter/), [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
 
 ### MISSION-SCATTER-053
 
@@ -203,6 +203,8 @@ scheduler and the subsequent off-map actor lifetime. Native reachability of the
 n=63504 count.
 
 **Amended.** EXP-0684 (`SESSION-124`): the native seeding is `srand` at `L00376` through `R0124`, and the cell test and clamp are read (`R1287`, `R0290`); the off-map actor lifetime stays Unknown.
+
+**Amended.** EXP-0813. The fate of a refused member is read (`MISSION-401`). The Unknown on it is closed.
 
 ## Defeat branches and the failure panel
 
@@ -265,7 +267,7 @@ witnessed GUI or a successful load.
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-START-001 | `R0065` puts the player's own unit list on the map and never reads the type-6 array; a campaign map usually places nobody for the player, but 4 of the 28 do. | High | ● active (amended, partially retracted, superseded) | [EXP-0096](../experiments/EXP-0096-campaign-mission/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md) |
+| MISSION-START-001 | `R0065` puts the player's own unit list on the map and never reads the type-6 array; a campaign map usually places nobody for the player, but 4 of the 28 do. | High | ● active (amended, partially retracted, superseded) | [EXP-0096](../experiments/EXP-0096-campaign-mission/), [EXP-0811](../experiments/EXP-0811-cited-asks/EXP-0811.md), [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
 | MISSION-DROP-002 | The map's whole contribution to the start is one packed cell, and the engine picks from the drop array at random rather than taking the first entry. | High | ● active (amended, superseded) | [EXP-0096](../experiments/EXP-0096-campaign-mission/) |
 
 ### MISSION-START-001
@@ -308,6 +310,8 @@ so the lookup runs on `server+0x44`, the map sub-object; its instructions and
 behaviour are unchanged. The positive half is otherwise unamended.
 
 **Amended.** `MISSION-389`: the count by the colour id and the clause that the drop overwrites the places of the map are retracted. The owner word is the slot number, the player owns 9 records on 4 maps, and the walk skips each ground unit that stands on the map. `retracted.md` holds the wording.
+
+**Amended.** EXP-0813. A member for whom the search finds no cell is still put into the world list, with the last cell searched as his place (`MISSION-401`).
 
 ### MISSION-DROP-002
 
@@ -615,7 +619,7 @@ to 15. The 14 is in [`retracted.md`](retracted.md).
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
 | MISSION-DROP-011 | Exactly one instruction writes `player+0x60`, in session opcode `0x32`, and its value is the current cell of one of the player's own units; the campaign path never reads it. | High / Medium | ● active (amended) | [EXP-0100](../experiments/EXP-0100-party-origin/) |
-| MISSION-SEAT-012 | Seating a unit is a bounded random-then-raster search around the drop cell; it can fail per unit, leaving the surplus off the map, and the mission starts anyway. | High / Medium | ● active (amended, partially retracted) | [EXP-0100](../experiments/EXP-0100-party-origin/) |
+| MISSION-SEAT-012 | Seating a unit is a bounded random-then-raster search around the drop cell; it can fail per unit, leaving the surplus off the map, and the mission starts anyway. | High / Medium | ● active (amended, partially retracted) | [EXP-0100](../experiments/EXP-0100-party-origin/), [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) |
 
 ### MISSION-DROP-011
 
@@ -709,6 +713,8 @@ radius-0 call at `L06656` skips the computed-radius call (`L06657`,
 the branch to `L06589` at `L06658`). A seated hero keeps radius 0; only a failed hero and
 every nonhero enter the computed-radius call. Both phases, the radius expression
 and the failure return stand.
+
+**Amended.** EXP-0813. The member without a place is followed (`MISSION-401`): he keeps the last cell of the scan, is in the world list but in no cell, and enters the map's cells with his first step.
 
 ## Mission end: counters, latch, close and stepping
 
@@ -2898,7 +2904,7 @@ Windows `evidence/nav/q8-*.txt`; field census `q8-disp.txt`; jump tables `q8-tab
 
 | ID | Claim | Confidence | Status | Evidence |
 |---|---|---|---|---|
-| MISSION-240 | ROM1: with an automatic mission at or below the won main one the world map opens, the party stands on that mission's place and nothing moves on: no scroll, no arrival, and Esc, Return and clicks do nothing. A road may be drawn (Medium). | High / Medium / Unknown | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
+| MISSION-240 | ROM1: with an automatic mission at or below the won main one the world map opens and nothing moves on: no scroll or arrival; Esc, Return and clicks do nothing. A road may be drawn (Medium; none seen in two runs). | High / Medium / Unknown | ● active (branch candidate, amended) | [EXP-0778](../experiments/EXP-0778-last-reads-1/), [EXP-0774](../experiments/EXP-0774-rom1-runs-5/EXP-0774.md) |
 | MISSION-241 | ROM1: in the campaign no Shop or Inn page opens over a mission. On a network map only the Shop opens; a script message is drawn above it, is not queued, is dropped while a panel is up, and the steps go on. | High / Medium | ● active (branch candidate) | [EXP-0778](../experiments/EXP-0778-last-reads-1/) |
 
 ### MISSION-240
@@ -2919,9 +2925,14 @@ The only way out found is to end the program and LOAD an earlier file. The owner
 
 **Confidence.** High for the empty list, the failed arrival and the helper. Medium for the road: it follows a stack word through two routines without a run.
 
-**Unknown.** What closing the window does. Run: EN original, the save of `SAV-1094`; finish mission 10, note whether a road is drawn, then press Esc, Return and F1 to F3 and click on the map.
+**Unknown.** What closing the window does, and F1 to F3 in this state. Why no road was seen, against the stack-word reading above.
 
 **Amends.** `MISSION-186`: "no arrival follows" is High and does not depend on the leftover word. **Extends.** `SAV-1094`, `SAV-1329`, `TOWN-788`, `MENU-473`, `MOVE-319`.
+
+**Amended.** EXP-0774. Seen in play (EN, launches 2 and 5): mission 10 won with the request word written to 10 and, in the other launch, to 1. Both times the world map opened after
+Continue, with the party's mark at the lower right, no scroll and no road. `R0755` was called once with the written value; request, mission and main words stayed 10 or 1, 10, 10.
+In the case of 10 the map stood 60 s more under clicks on the mark and on the town, a right click, Space, Return and Escape. In the case of 1 it was watched for 20 s with one Escape.
+With the loaded value 20 the same save opened mission 20. So no road was drawn in these two runs.
 
 ### MISSION-241
 
@@ -3422,3 +3433,53 @@ Sites are five-byte calls and jumps in the first listing block of 7,607 registry
 **Confidence.** High: the test, the spawner's placing and the owner word are read, both map sets give the same nine records, and the saved cells agree.
 
 **Amends.** `MISSION-START-001`.
+
+## A party member without a place (EXP-0813)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-401 | ROM1: a party member with no free cell keeps the last cell searched, in the world list but in no cell's list. Orders move him; his first step lists him (seen, Medium) and by code clears the old cell blindly. | High / Medium | ✔ promoted (amended) | [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md), [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
+
+### MISSION-401
+
+- **Cell.** `R1145` writes each try into his position record. The last try is the last cell of the scan: (x + r/2, y + r/2), each axis clamped to 8..size-9. The drop at (20, 30) with a party of
+  1 leaves (22, 32), with 4 to 5 (23, 33), with 16 (24, 34). Every refused member of one entry keeps the same cell.
+- **State.** The walk does not test the answer. He gets the same tail as the others (`L20498` to `L14161`): a place in the world list `[L00240]`, a new mover and order record, and Stand Ground with
+  this cell as his post. The off-map bit 8 of `actor+0x4c` is not set. Only the entry in the cell is missing: `R0050` is not called, so cell searches do not find him and others may
+  walk through or stop on his cell.
+- **Orders.** The world walk `R0427` ticks him like any other. The route search `R0053` labels the start cell 0 with no test of its ground (`L01965`), so a route from a blocked
+  cell is found if a free cell lies next to it.
+- **First step.** On the change of cell the stepper clears the old cell (`L07125`, `L07020`, `L28003`), writes the new position and calls `R0050` (`L07127`, `L02042`,
+  `L07169`). From then on he is listed. The clearing `R0057` does not compare the holder. With an empty record it returns 0 and changes nothing; with another unit in that cell it takes that unit out of the
+  list, as in `AI-387`.
+- He stays unlisted until he changes his cell.
+
+**Confidence.** High for the cell, the tail, the missing entry, the start label and the clearing: the bodies are read. Medium for the course of the first step in play: it was seen once per member (`MISSION-407`); the clearing of a cell that holds another unit was not seen.
+
+**Unknown.** Closed by `MISSION-407`; why a click takes the first of two on one spot stays open there.
+
+**Amends.** `MISSION-SEAT-012`, `SESSION-124`, `MISSION-SCATTER-053`, `MISSION-START-001`: the open fate of a member without a place.
+
+**Amended.** EXP-0814, seen in play: the kept cell, the order, the first step and the entry in the list are as read. `MISSION-407` answers the Unknown.
+
+## Party members without a cell, in play (EXP-0814)
+
+| ID | Claim | Confidence | Status | Evidence |
+|---|---|---|---|---|
+| MISSION-407 | ROM1: two party members left without a cell at the start stand on one spot and are drawn as one figure. A click or a marquee takes one of them. When he has walked away, the other can be selected, and his own first step lists him. | Medium | ● active | [EXP-0814](../experiments/EXP-0814-rom1-runs-7/EXP-0814.md) |
+
+### MISSION-407
+
+Readings `evidence/runs/readings.md`, "Two party members without a cell". EN, mission 120, the start cell written to 60,63, where the square of 7 by 7 cells has two free
+cells. Two entries.
+
+- Members 3 and 4 both keep 63,66. No cell lists them. Each has a drawable; the two are drawn over each other.
+- A click on the spot and a marquee around it select member 3. A marquee around two members who stand apart selects both.
+- An order moves member 3; at his first new cell he is in its list. Member 4 stays unlisted, and now a click and a marquee select him.
+- His first step enters him too. No fault and no message was seen.
+
+**Confidence.** Medium: one map, one pair. The pick routine was not read, so why the first of the two wins is not known.
+
+**Unknown.** A member who shares his kept cell with a unit that is listed there.
+
+**Amends.** `MISSION-401`.

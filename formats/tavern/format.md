@@ -532,7 +532,7 @@ changes no gold. — TAVERN-150 (High / Medium)
 
 ## Unread routines of the client, sixth part (first game)
 
-- First game: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map should scroll under the pack while the right button is held (Medium) (MENU-636, High / Medium).
+- First game: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map scrolls under the pack while the right button is held (MENU-636, High).
 
 ## Readings of routines without a claim, part t (first game)
 

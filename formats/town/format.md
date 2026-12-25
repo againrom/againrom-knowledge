@@ -752,10 +752,10 @@ LOAD. A missing tips file leaves an older popup in place and opens none.
 The popup's one sound is `click01.wav`, requested when Close is pressed, by
 the shared click routine at priority 220 with no status check. The release
 that posts `45ah`, Enter, the check box, the list, opening and the `shop2`
-retext request none in the bodies read; unread virtual callees keep that
-absence Medium. Every press of the base button class and of the town menu's table
+retext request none, the virtual slots of the window, its list and its check box
+included (High). Every press of the base button class and of the town menu's table
 (reached from the statue) requests the same file, and (Medium) so does a press
-of two more tables that reuse its press slot. — TOWN-547, TOWN-548
+of two more tables that reuse its press slot. — TOWN-547 (amended), TOWN-548
 
 ## School idle slot and speech boundaries
 
@@ -1003,7 +1003,7 @@ the focus (Medium). (TOWN-817, TOWN-207, MENU-124, High / Medium)
 
 ## Unread routines of the client, sixth part (first game)
 
-- First game: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map should scroll under the pack while the right button is held (Medium) (MENU-636, High / Medium).
+- First game: without a capture a pointer event goes to the first child whose area holds the point and to no second one, even after 0. The owner's handler comes next, so the map scrolls under the pack while the right button is held (MENU-636, High).
 - First game hero name field: every accepted letter and every Backspace plays one sound, Letter1, unless it still sounds. Letter2 and Letter3 are loaded and never chosen ("never": Medium) (TEXT-391, High / Medium).
 - First game: each new campaign begun in one run appends the places of `GlobalMap.reg` once more; the marks, hover and clicks take the first copy, so nothing changes on the screen and a changed file needs a restart (TOWN-902, High).
 - First game global map: mission cards are made anew at each entry. The last two characters of `title.txt` are always cut. A missing `title.txt` or `briefmap.txt` stops the entry: no card from there on (look after it Medium) (TOWN-903, High / Medium).

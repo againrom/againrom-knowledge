@@ -1,5 +1,42 @@
 # Overturn history
 
+## EXP-2414: the staff of a new network mage, the first repeat of a held button
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-SESSION-672` (the staff of a new mage only; the source of D, its header, its order and the other slots stand) | Verbatim: "Mage 1/7/8 predict Wood Staff with Fire Arrow 1, Uncommon Robe and Uncommon Cloak." | Medium | [EXP-2414](../experiments/EXP-2414-cited-asks-2d/EXP-2414.md) | The skill step `L2.16131` replaces the hand's thing before the copy `L2.03388`. The staff holds the spell of the chosen skill with power 20; the man's is Uncommon Wood Staff. | **REFUTED** — partially retracted |
+| `R2-SESSION-670` (the staff of a new mage only; the route, the table and the other slots stand) | Verbatim: "Mage 1/7/8 predict Wood Staff with Fire Arrow 1, Uncommon Robe and Uncommon Cloak." | Medium | [EXP-2414](../experiments/EXP-2414-cited-asks-2d/EXP-2414.md), R2-SESSION-672 | The same: the chosen skill's spell with power 20. | **REFUTED** — partially retracted |
+| `R2-ENGINE-6055` (the first delay only; what acts on the press and on the release stands) | Verbatim: "There is no longer first delay." | High | [EXP-2414](../experiments/EXP-2414-cited-asks-2d/EXP-2414.md), R2-ENGINE-5736 | The press sets a wait of 150 ms (`L2.21473`); only the later repeats wait 66 ms (`L2.00714`). | **REFUTED** — partially retracted |
+
+## EXP-0813: reach of a placement and the settings panel in a town
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `TRIG-INSTCENSUS-046` (the reach of instants 17 and 18 only; the census, the widths and the once flag stand) | Verbatim: "Instant 17's placement search reaches at most the 3 × 3 square around the retained cell, and instant 18's at most the 3 × 3 square around the removed unit's cell." | High | [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md), `MISSION-SCATTER-053` | The draw `R0861` gives 0 to 3 with both ends for radius 3, and `R1145` takes 1 from it. So a random try lies -1 to +2 on each axis. Only the scan after six refused tries keeps to -1 to +1. | **REFUTED** — the square of the last scan was taken for the whole search |
+| `UNIT-709` (the settings panel in a town only; the panel in a mission, the cull and the saved value stand) | Verbatim: "The settings panel, when its automatic-healing row is sent (`L21862`), makes the server derive every actor of the Player." | High | [EXP-0813](../experiments/EXP-0813-cited-asks-1b/EXP-0813.md) | The server arm `L00565` returns at once while no map runs (`[L00004]` 0). In a town the record changes nothing. | **NARROWED** — the arm was taken as always open |
+
+## EXP-2413: the end of an arena round
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-5761` (when a living hero dies after the round's -50; the window, the rows and the fallen hero stand) | Verbatim: "A living hero gets -50, dies in his next step (Medium, R2-ENGINE-4583)" | Medium | [EXP-2413](../experiments/EXP-2413-cited-asks-2c/EXP-2413.md), R2-ENGINE-5761 | The next step begins the fall (`R2.0154`); death follows when its count is over. | **REFUTED** — partially retracted |
+
+## EXP-2415: the name of a person, the class of hired men
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-739` (the place where the name is cut only; the fields, the search and the save stand) | Verbatim: "cuts the name at its first '.'" | High | [EXP-2415](../experiments/EXP-2415-last-unknowns-2/EXP-2415.md), R2-ENGINE-7565 | `L2.26498` calls the runtime's search from the end (`L2.26499`), so the cut is at the last dot. | **REFUTED** — partially retracted |
+| `R2-ENGINE-5671` (the class of hired persons only; the panel, its gates and its routes stand) | Verbatim: "So a hired person or companion of such a class answers in the same way" and "Medium [...] that the class word of each hired person lies in 0x20 to 0x3f" | Medium | [EXP-2415](../experiments/EXP-2415-last-unknowns-2/EXP-2415.md), R2-ENGINE-7567 | The class words of persons 1 to 7 are 15, 5, 100, 102, 101, 23 and 26. | **REFUTED** — partially retracted |
+
+## EXP-2412: sacks, waiting quest events, two pages of the menu, the pictures of the Druids' Inn
+
+| Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
+|---|---|---|---|---|---|
+| `R2-ENGINE-5825` (what the picture of a sack follows; the messages, their arms and the steps stand) | Verbatim: "The size grows with the logarithm of the sack's gold (+0x1c)." | High | [EXP-2412](../experiments/EXP-2412-cited-asks-2b/EXP-2412.md), R2-ENGINE-7490 | +0x1c is the gold +0x3c plus the price of each piece in the bag (`L2.26500`). | **REFUTED** — partially retracted |
+| `R2-ENGINE-6525` (the events left at a map change with the party kept; the list, its order and its use stand) | Verbatim: "there the quests stay too, and a left event can still count for them (Medium: composition)." | Medium | [EXP-2412](../experiments/EXP-2412-cited-asks-2b/EXP-2412.md), R2-ENGINE-6525 | The next map is loaded by `L2.00222`, which deletes all quests at `L2.20211`; no tick runs before. | **REFUTED** — partially retracted |
+| `R2-ENGINE-6497` (the release at the Druids only; the other loaders and releases stand) | Verbatim: "slot +0x84 of the middle (`L2.23162`, Druids `L2.23163`), from the close" | High | [EXP-2412](../experiments/EXP-2412-cited-asks-2b/EXP-2412.md), R2-ENGINE-6497 | `L2.23163` is the empty maker of the first Inn's page. The Druids' release is `L2.26501`, Kaarg's `L2.03666`. | **REFUTED** — partially retracted |
+| `R2-ENGINE-6856` (which maker belongs to which page; that both are made anew and deleted stands) | Verbatim: "Save (`L2.01860`, application +0x13c), Load (`L2.02038`, +0x140)" | High | [EXP-2412](../experiments/EXP-2412-cited-asks-2b/EXP-2412.md), R2-ENGINE-6856 | `L2.01860` is Load, `L2.02038` is Save. | **REFUTED** — partially retracted |
+
 ## EXP-0810: questions that waited for a run
 
 | Claim | Former wording | Confidence when believed | Evidence | Correction | Kind |
